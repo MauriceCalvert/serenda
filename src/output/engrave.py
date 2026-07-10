@@ -15,7 +15,6 @@ from pathlib import Path
 from annotation.build import build_annotation
 from annotation.model import Annotation
 from annotation.provenance import Provenance, brief_hash
-from annotation.render import timeline_text
 from annotation.validate import assert_annotation_valid
 from common.domain import FormalPlan, HarmonicGrid, Note, ResolvedBrief, Scoring
 from output.layout_check import check_layout
@@ -61,7 +60,6 @@ def engrave_score(
     plan: FormalPlan | None = None,
     scores: PieceScores | None = None,
     annotate_lilypond: bool = False,
-    timeline: bool = False,
     gen_commit: str | None = None,
 ) -> tuple[Path, Path]:
     """Emit `<out_stem>.mxl` (compressed MusicXML) and `<out_stem>.ly`; returns both paths.
@@ -75,10 +73,9 @@ def engrave_score(
     LilyPond `.ly` only, so the MusicXML MuseScore imports carries no marks or
     analysis lyrics that would break the import (operator 2026-07-09).
     Annotation (annotation.md) is OFF by default: `annotate_lilypond` writes the
-    plan header + boundary marks into the `.ly`; `timeline` writes the
-    operator-facing `<out_stem>.timeline.txt`. Either requires `plan` and
-    `scores` (the annotation is a pure function of them, S3); the annotation is
-    validated against the notes before write (S9)."""
+    plan header + boundary marks into the `.ly` (never the `.mxl`). It requires
+    `plan` and `scores` (the annotation is a pure function of them, S3); the
+    annotation is validated against the notes before write (S9)."""
     when: str = composed_on if composed_on is not None else date.today().strftime("%y/%m/%d")
     stream, header = build_score_source(
         notes=notes, grid=grid, brief=brief, scoring=scoring,
@@ -90,7 +87,7 @@ def engrave_score(
     tags = resolve_layout(notes=stream, header=header, config=config)
     check_layout(notes=stream, tags=tags, header=header, config=config)
     annotation: Annotation | None = None
-    if annotate_lilypond or timeline:
+    if annotate_lilypond:
         assert plan is not None and scores is not None, (
             "annotation needs the FormalPlan and the PieceScores (annotation.md "
             "S3); pass plan= and scores= or turn every annotation toggle off"
@@ -114,9 +111,6 @@ def engrave_score(
     write_lilypond(
         notes=stream, tags=tags, header=header, config=config,
         path=lilypond_path,
-        annotation=annotation if annotate_lilypond else None,
+        annotation=annotation,   # None unless annotate_lilypond built it
     )
-    if timeline and annotation is not None:
-        timeline_path: Path = out_stem.parent / f"{out_stem.name}.timeline.txt"
-        timeline_path.write_text(timeline_text(annotation), encoding="utf-8")
     return mxl_path, lilypond_path

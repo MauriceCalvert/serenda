@@ -41,9 +41,7 @@ def engrave_pdf(
     (modulations, the final cadence) engrave into the ``.ly`` and so into the PDF,
     making it a self-describing score. The ``.mxl`` stays the clean urtext (the
     MuseScore import carries no marks or analysis lyrics -- ``write_musicxml``
-    never receives the annotation). The bundle also ships the operator timeline
-    (annotation.md S8): a ``<out_mxl stem>.timeline.txt`` beside the MusicXML, the
-    reading-order companion for a score the operator cannot read as notation."""
+    never receives the annotation)."""
     assert result.brief is not None and result.scoring is not None and result.tempo is not None, (
         "publish PDF needs a ComposeResult carrying brief/scoring/tempo; "
         "compose() populates them"
@@ -63,15 +61,9 @@ def engrave_pdf(
             composed_on=composed_on,
             plan=result.plan,
             scores=result.scores,
-            annotate_lilypond=True,  # annotations engrave into the PDF (.ly)...
-            timeline=True,           # ...the MXL stays clean; +the reading companion
+            annotate_lilypond=True,  # annotations engrave into the PDF (.ly); MXL stays clean
         )
         shutil.copyfile(mxl_path, out_mxl)
-        timeline_tmp: Path = stem.parent / f"{stem.name}.timeline.txt"
-        assert timeline_tmp.exists(), (
-            f"the annotator did not write {timeline_tmp.name}; timeline=True was passed"
-        )
-        shutil.copyfile(timeline_tmp, out_mxl.parent / f"{out_mxl.stem}.timeline.txt")
         if not pdf:
             return None
         return compile_pdf(ly_path=ly_path, out_pdf=out_pdf)

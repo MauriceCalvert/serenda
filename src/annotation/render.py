@@ -1,11 +1,9 @@
-"""ASCII text renderers for the header block and the operator timeline
-(annotation.md S4, S8).
+"""ASCII text renderers for the header block (annotation.md S4).
 
 `header_lines` returns the header as text lines with the keys still ASCII
-(`Eb`), so a sink can upgrade the accidental to its glyph; `timeline_text` is
-the terminal operator artifact, so it upgrades the glyphs itself. The
-structural separators (middle dot, em dash) are produced from their code points
-(L019), never written as literal glyphs in source.
+(`Eb`), so a sink can upgrade the accidental to its glyph. The structural
+separators (middle dot, em dash) are produced from their code points (L019),
+never written as literal glyphs in source.
 """
 
 from annotation import vocab
@@ -65,12 +63,3 @@ def header_lines(header: PlanHeader) -> list[str]:
         f"  {line.name:<18} {line.value:<8} {line.gloss}" for line in header.scores
     )
     return lines
-
-
-def timeline_text(annotation: Annotation) -> str:
-    """The operator timeline (S8) as glyph-upgraded reading-order text."""
-    rows: list[str] = [
-        f"bar {row.bar:>3}   " + f" {_DOT} ".join(row.cells)
-        for row in annotation.timeline
-    ]
-    return vocab.to_glyphs("\n".join(rows) + "\n")

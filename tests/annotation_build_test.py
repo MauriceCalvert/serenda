@@ -8,7 +8,7 @@ the validator's reject fixtures.
 from fractions import Fraction
 
 from annotation.build import build_annotation
-from annotation.render import header_lines, timeline_text
+from annotation.render import header_lines
 from annotation.model import (
     LAYER_TEXTURAL,
     LAYER_THEMATIC,
@@ -168,16 +168,3 @@ class CheckRunning:
         )
         assert all(m.bar <= plan.total_bars for m in marks), "no mark past the piece end"
         assert not [m for m in marks if m.layer == "rhetorical"], "no phantom Section mark"
-
-
-class CheckTimeline:
-    def check_bar_one_carries_the_baseline(self) -> None:
-        row = next(r for r in _annotation().timeline if r.bar == 1)
-        assert row.cells[0] == "Occasion invention"
-        assert "Key C major" in row.cells
-        assert "subject (sopr)" in row.cells, "the initial passage function, voice-tagged"
-
-    def check_modulation_renders_as_words(self) -> None:
-        text = timeline_text(_annotation())
-        assert "Mod G major" in text, "the timeline expands the key to words (S8)"
-        assert "PAC (final)" in text

@@ -141,9 +141,8 @@ def _maybe_engrave(
     to MusicXML + LilyPond at the IO edge. Opt-in (the SERENDA_NOTATION=1 knob, or an
     explicit caller override): the corpus paths are untouched when off. `annotate`
     (annotation.md) forces engraving on and writes the plan header + boundary marks
-    into the LilyPond `.ly` plus the operator timeline (`<stem>.timeline.txt`); the
-    `.mxl` stays the clean urtext MuseScore imports (operator 2026-07-09). Annotation
-    is OFF by default (a clean urtext everywhere)."""
+    into the LilyPond `.ly`; the `.mxl` stays the clean urtext MuseScore imports
+    (operator 2026-07-09). Annotation is OFF by default (a clean urtext everywhere)."""
     engrave: bool = annotate or (NOTATION_OUTPUT if notation is None else notation)
     if not engrave:
         return None, None
@@ -151,7 +150,7 @@ def _maybe_engrave(
         notes=all_notes, grid=plan.harmonic_grid, brief=brief,
         scoring=scoring, total_bars=plan.total_bars, tempo_bpm=tempo,
         out_stem=out_stem, plan=plan, scores=scores,
-        annotate_lilypond=annotate, timeline=annotate,
+        annotate_lilypond=annotate,
     )
     _logger.info("engraved %s and %s", musicxml_path, lilypond_path)
     return musicxml_path, lilypond_path

@@ -33,7 +33,7 @@ class CheckLilyPondSink:
         annotation = Annotation(
             header=_annotation().header,
             marks=(Mark(bar=2, layer=LAYER_TONAL, text="Mod F#m"),),
-            spans=(), timeline=(),
+            spans=(),
         )
         sharp: str = chr(0x266F)   # ASCII source, glyph from code point (L019)
         assert f"F{sharp}m" in annotation_ly.mark_tokens(annotation)[2]

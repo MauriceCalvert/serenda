@@ -9,20 +9,21 @@ actually do, carried inside the engraved artifact and the MIDI.
 package `src/annotation/` builds the annotation IR from the `FormalPlan` /
 resolved `.brief` / `PieceScores` / note stream (deterministic, domain-only
 imports); the LilyPond sink (`output/annotation_ly.py`) emits it. It is OFF by
-default and toggled at `engrave_score` (`annotate_lilypond`, `timeline`);
-`compose --annotate` turns both on, and the publish bundle always ships the
-operator timeline beside a clean urtext PDF. **Annotations engrave to the `.ly`
-only.** The MusicXML `.mxl` is always the clean urtext: MuseScore choked on the
-in-score rehearsal marks / analysis lyrics, so the MusicXML sink was removed
-(operator 2026-07-09). **Delivered:** the plan header (§4, `.ly`), the operator
-timeline (§8), the Tonal + Rhetorical rehearsal marks (§5 boundaries, `.ly`), and
-the validator (§9, with reject fixtures). **Deferred, as the design stages
-them:** the Schematic layer (§5 step 5 — the planner exposes no schema instances
-yet); rhetorical section *names* (exordium…peroratio) and the Metric `hemiola`
-(no per-bar schedule in the plan); and the per-voice Thematic + Textural span
-text (§5 spans) in the LilyPond PDF — the PDF stays the clean audition urtext,
-and the operator timeline carries that detail. (Those span lyric lines were
-previously emitted only as MusicXML, and were retired with that sink.)
+default and toggled at `engrave_score` (`annotate_lilypond`); `compose --annotate`
+turns it on, and the publish bundle ships the annotated PDF beside a clean urtext
+`.mxl`. **Annotations engrave to the `.ly` only.** The MusicXML `.mxl` is always
+the clean urtext: MuseScore choked on the in-score rehearsal marks / analysis
+lyrics, so the MusicXML sink was removed (operator 2026-07-09). **Delivered:** the
+plan header (§4, `.ly`), the Tonal + Rhetorical rehearsal marks (§5 boundaries,
+`.ly`), and the validator (§9, with reject fixtures). The operator-facing timeline
+sidecar (§8) was **REMOVED** (operator 2026-07-10: it served no purpose once the
+annotations engrave into the PDF). **Deferred, as the design stages them:** the
+Schematic layer (§5 step 5 — the planner exposes no schema instances yet);
+rhetorical section *names* (exordium…peroratio) and the Metric `hemiola` (no
+per-bar schedule in the plan); and the per-voice Thematic + Textural span text (§5
+spans) in the LilyPond PDF — the PDF stays the clean audition urtext. (Those span
+lyric lines were previously emitted only as MusicXML, and were retired with that
+sink.)
 
 All vocabulary is defined in `docs/Tier1_Normative/definitions.md`; the layered
 model is `docs/Tier1_Normative/ontology.md`. This design added the `Occasion`,
@@ -244,7 +245,13 @@ in definitions.md:
 
 ---
 
-## 8. Operator-facing companion (plain-reading timeline)
+## 8. Operator-facing companion (plain-reading timeline) — REMOVED 2026-07-10
+
+**Removed (operator 2026-07-10):** the `.timeline.txt` sidecar "served no purpose"
+once the annotations engrave into the PDF (§4–§5). The `build_timeline` builder,
+the `Annotation.timeline` view and the `timeline_text` renderer were excised, and
+neither the publisher nor the compose path writes the sidecar. The original design
+is kept below for history.
 
 Because the operator cannot read a staff, the same annotation data is also
 rendered as a **bar-by-bar text/HTML timeline** in reading order — one row per

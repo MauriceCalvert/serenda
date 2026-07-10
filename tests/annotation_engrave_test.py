@@ -1,12 +1,11 @@
 """End-to-end: a composed piece engraved SELF-DESCRIBING (annotation.md S10).
 
 `compose(..., annotate=True)` must write the plan header + boundary marks into
-the ``.ly`` and the operator timeline beside it; the annotated ``.ly`` must still
-compile. The ``.mxl`` stays the clean urtext MuseScore imports even under
-annotate=True -- annotations engrave to the ``.ly`` only (operator 2026-07-09).
-OFF (the default), no timeline is written and the score is the clean urtext (also
-guarded in the notation_*_test suite). The two composes are module-scoped
-fixtures, so the heavy pipeline runs once per mode.
+the ``.ly``; the annotated ``.ly`` must still compile. The ``.mxl`` stays the
+clean urtext MuseScore imports even under annotate=True -- annotations engrave to
+the ``.ly`` only (operator 2026-07-09). No ``.timeline.txt`` sidecar is written
+in either mode (operator 2026-07-10: it served no purpose). The two composes are
+module-scoped fixtures, so the heavy pipeline runs once per mode.
 """
 
 import shutil
@@ -48,17 +47,18 @@ def plain(tmp_path_factory) -> Path:
 
 
 class CheckAnnotatedEngraving:
-    def check_annotate_writes_the_timeline(self, annotated) -> None:
-        timeline = annotated.parent / f"{_STEM}.timeline.txt"
-        assert timeline.exists(), "the operator timeline must be written (S8)"
-        text = timeline.read_text(encoding="utf-8")
-        assert "Occasion invention" in text and "PAC (final)" in text
-
-    def check_off_writes_no_timeline(self, plain) -> None:
-        assert plain.with_suffix(".mxl").exists(), "notation still engraves"
-        assert not (plain.parent / f"{_STEM}.timeline.txt").exists(), (
-            "OFF by default: no annotation artifacts on the clean urtext (S2.1)"
+    def check_no_timeline_sidecar_is_written(self, annotated, plain) -> None:
+        # The operator-timeline sidecar was removed (operator 2026-07-10:
+        # ".timeline.txt serves no purpose"); the annotations live in the .ly/PDF.
+        # NEITHER the annotated nor the plain engraving writes a .timeline.txt.
+        # Falsifiable: the pre-removal annotate=True wrote the sidecar.
+        assert annotated.with_suffix(".mxl").exists() and plain.with_suffix(".mxl").exists(), (
+            "notation still engraves"
         )
+        for stem in (annotated, plain):
+            assert not (stem.parent / f"{_STEM}.timeline.txt").exists(), (
+                "the .timeline.txt sidecar is suppressed everywhere"
+            )
 
     def check_off_lilypond_has_no_marks(self, plain) -> None:
         ly = plain.with_suffix(".ly").read_text(encoding="utf-8")

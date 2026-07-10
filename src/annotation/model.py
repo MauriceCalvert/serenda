@@ -3,9 +3,8 @@
 Six ontology layers are *simultaneous and overlapping* (ontology.md), so a
 single merged lyric alphabet cannot carry two coincident labels. The IR keeps
 them apart: **marks** are point events above a barline (boundaries -- Rhetorical
-sections, Tonal modulations and cadences), **spans** are voice-anchored ranges
-(Thematic passage function, Textural treatment), and the **timeline** is the
-same data merged in reading order for the operator. Every text field is stored
+sections, Tonal modulations and cadences) and **spans** are voice-anchored ranges
+(Thematic passage function, Textural treatment). Every text field is stored
 ASCII-canonical (definitions.md S6); the sink upgrades accidentals to glyphs.
 """
 
@@ -85,21 +84,8 @@ class Span:
 
 
 @dataclass(frozen=True)
-class TimelineRow:
-    """One reading-order row of the operator timeline (S8): a bar and the
-    change-cells that land on it, all layers merged."""
-    bar:   int
-    cells: tuple[str, ...]
-
-    def __post_init__(self) -> None:
-        assert self.bar >= 1, f"TimelineRow bar {self.bar} is not 1-based"
-        assert self.cells, f"TimelineRow at bar {self.bar} has no cells"
-
-
-@dataclass(frozen=True)
 class Annotation:
-    """The whole annotation: the header plus the three running views."""
+    """The whole annotation: the header plus the two running views."""
     header:   PlanHeader
     marks:    tuple[Mark, ...]        # sorted by (bar, layer)
     spans:    tuple[Span, ...]        # sorted by (voice, start_bar, layer)
-    timeline: tuple[TimelineRow, ...] # sorted by bar
