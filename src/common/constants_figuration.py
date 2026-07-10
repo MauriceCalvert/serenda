@@ -147,7 +147,7 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # distinct figuration surface; the figure idioms are selectable via `--idiom`, and
 # the sectional Form assigns a family PER SECTION (FigurationSpec.figure_family).
 VALID_FIGURE_FAMILIES: frozenset[str] = frozenset(
-    {"arpeggio", "chromatic", "walk", "scalar", "chordal"})
+    {"arpeggio", "chromatic", "walk", "scalar", "chordal", "bariolage"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
 

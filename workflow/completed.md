@@ -1,5 +1,223 @@
 # Completed
 
+## 2026-07-10 (15:08) — Bind harpsichord ensemble to the fantaisies -> publishable, NNN_-numbered
+
+Operator: "bind the harpsichord ensemble and number them" (the published minuet
+folder lacked the NNN_ prefix).
+
+ROOT CAUSE of the publish blocker: publisher/publish.py requires brief.ensemble (no
+default-instrument render since FluidSynth retired), but `ensemble: harpsichord`
+failed COMPOSE -- scoring_from_ensemble routed every ensemble through
+scoring_from_forces, which rejects the harpsichord (ONE instrument, TWO hand
+actuators) as a multi-actuator "forces voice". This was already fixed on master by
+commit cd28e08 ("score a single-keyboard ensemble as the harpsichord pair"), but
+s/fantaisie was branched off master BEFORE cd28e08 landed (13:05 today), so my branch
+lacked it -- and cd28e08 also introduced a new driver_capability module my branch
+doesn't have, so a surgical file-checkout broke on the import.
+
+FIX: re-implemented cd28e08's keyboard branch in this branch's driver_scoring.py,
+self-contained (a local _instrument_actuator_count reading the instrument YAML, no
+driver_capability dep): a binding whose every voice names one multi-actuator
+instrument scores through harpsichord_scoring (the keyboard pair = the no-ensemble
+default). Plus a resolver refinement (brief_resolver_instrument._instrument_is_keyboard):
+a keyboard ensemble does NOT populate forces, so the subject generator's compass clamp
+never sees the harpsichord as a forces voice (belt-and-suspenders for the imitative
+canon). Bound `ensemble: harpsichord` on all 4 fantaisie genres.
+
+RESULT: all 4 compose with the ensemble, 0 errors, BYTE-IDENTICAL .note to the pre-
+ensemble versions (keyboard scoring == default -- binding changes nothing composed,
+only enables publishing). `--publish` now works and numbers them:
+  001_Fantaisie_moto_F_Major, 002_Fantaisie_cantabile_F_Minor,
+  003_Fantaisie_canon_D_Minor, 004_Fantaisie_dacapo_F_Major.
+Tests: 85 pass; the 1 failure (ensemble_mix check_harpsichord_seats...) is PRE-EXISTING
+(stale test: expects bass -2.5 dB, harpsichord.yaml is -6.0) -- fails with my changes
+stashed too, unrelated.
+
+NOTE: the operator's publish/minuet_circle-of-fifths_D (no NNN_) was NOT produced by
+publisher/publish.py (which always prefixes NNN_ via piece_stem) -- its genre_label_key
+shape matches no code path in the tree; source unidentified.
+BRANCH NOTE: s/fantaisie is behind master (cd28e08 + driver_capability etc.); a full
+master merge is needed before integration.
+
+## 2026-07-10 (13:43) — Refine (galant pulse cantabile) + full da-capo ternary fantaisie
+
+Operator: "refine and then full da-capo." Both done.
+
+REFINE -- the cantabile galant throb. The melody-core bass was a thin one-note-per-
+strong-beat line; grammar S4 (No.13) calls for a repeated-quarter-note chordal bass.
+Added `_emit_bass` in melody_core/melody_bass.py: env-gated (SERENDA_CANTABILE_CHORDS=1)
+it RE-STRIKES the same consonant bass root on every beat (a pulse) -- no new pitch, so
+no new dissonance. Minuet byte-identical (env off). Cantabile re-rendered F minor /
+tempo 138 with the pulse: 93 notes, 0 errors (7 cosmetic wide-spacing warnings at the
+melody's arch-peaks). moto + canon left as-is (liked/settled).
+
+FULL DA-CAPO -- fantaisie_dacapo, the whole-piece ABA' form (grammar S9). Built on the
+`sectional` model + a NEW `da_capo` brief knob (domain_brief + brief_resolver +
+sectional.plan_spine override): when set, the sectional model hand-builds a
+home | excursion | home key journey at ~0.4/0.6 (constants _DACAPO_A_FRACTION), so two
+~40% toccata frames flank a ~20% middle. idiom bariolage -> the sectional palette makes
+the sections bariolage / chordal / bariolage = A B A'; the running texture RETURNS home
+for A' (a recomposed da capo). continuous_flow -> ONE final cadence; sections cut by
+TEXTURE-CLIFFS not cadences (grammar S9). Verified: A bars 1-12 (F bariolage) / B 13-18
+(C=dominant chordal block) / A' 19-30 (F bariolage return) / final PAC b32. 0 errors.
+Caveat (grammar S9.7, genre S1): authentic middle ACCELERATES (32nd->64th); engine
+currency fixed at 1/8, so B contrasts by TEXTURE (chordal) not speed -- the fast-slow-
+fast chordal-middle variant (authentic, 5/25). A true medial-seam cadence + accelerating
+middle are the next refinements.
+
+== Bob (perceptual) ==
+CANTABILE now breathes as an aria: a chord pulses under the sung F-minor line on every
+beat instead of a bare held bass -- fuller, more galant.
+DA-CAPO is a whole fantaisie at last: the bariolage toccata spins, drops into a firm
+block-chord panel in the dominant, then the running figuration comes back home and drives
+to the close -- you hear the ABA' arch, not just an opening.
+
+== Chaz (architectural) ==
+Two new genre knobs, both clean D016 knobs defaulting off (existing genres byte-
+identical): SERENDA_CANTABILE_CHORDS (env, the pulse) and `da_capo` (brief, the ABA'
+spine). fantaisie_dacapo reuses the sectional model + the bariolage family wholesale; the
+only new code is the ~25-SLOC plan_spine override + the pulse helper. Regression clean:
+fantasia (sectional, no da_capo) 0 err/0 warn unchanged; minuet (melody-core, no pulse)
+byte-identical; 57 sectional/model/resolver tests pass. Four genres now: three sections +
+one whole-piece form.
+
+## 2026-07-10 (13:25) — Telemann fantaisie WHOLE-PIECE FORM analysis folded into grammar
+
+Operator: "analyse the full pieces and fold into the grammar." Done.
+
+CONTEXT / bug the operator caught: extract_features.py wrongly claimed the input was
+the .note samples "never the corpus DB". Fixed -- it now reads gestures/corpus/
+telemann.db directly (SQL), reproducing the opening features exactly (--limit 128) and
+reading full pieces (--limit 0). While fixing it I found the corpus DBs were REBUILT to
+full depth at 11:55 today (telemann.db 1.38MB opening-extract -> 20.5MB full pieces;
+corelli/handel/pachelbel/purcell/rameau/vivaldi too; bach/scarlatti already full). My
+earlier "128-note cap" was correct for the DB at session start; it now has full pieces.
+
+FORM ANALYSIS (form_digest.py -> a windowed texture/tonal/return digest per piece; a
+34-agent workflow: profile 25 forms -> cluster -> 4 lenses -> adversarial verify;
+form_result.json). Folded into telemann_fantaisie_grammar.md as a new S9 "Whole-piece
+form" (S1-8 stay the opening/head grammar).
+
+Key findings:
+- ONE metre per piece (no time-sig changes); sections are cut by a CURRENCY CLIFF (note-
+  value jump) + register + homorhythm, NOT metre/tempo. Master parsing rule.
+- 5 form types: A da-capo ternary toccata ABA' (10/25, DOMINANT); B fast-slow-fast
+  (5/25, the only real tempo contrast, longest pieces); C ritornello/rondeau (3/25);
+  D through-composed toccata, no head return (4/25); E rounded/recapitulatory binary
+  (3/25).
+- Telemann SIGNATURE: the contrasting middle usually ACCELERATES (32nd->64th display),
+  the inverse of the galant slow-middle. Plus carrier-swap development, monothematic
+  Fortspinnung as the SOLE engine, a near-metronomic ritornello period.
+- The full pieces VALIDATE law D017: most "arrest" windows are textural sparsenings, not
+  cadences; real interior cadences are rare and structural (one MedialSeamCadence at the
+  A|B seam, DominantPillarRetransition, the final). Continuous flow confirmed at whole-
+  piece scale.
+- Head-return (da capo) lands late, frac ~0.56-0.77. da-capo RETURN vs ||: :|| repeat
+  carefully distinguished.
+
+GENRE IMPLICATION (grammar S9.7, genre doc S1): the 3 genres model the OPENING/A-section
+only -- a real fantaisie is ABA' multi-section. Honest follow-up: a sectional/da-capo
+fantaisie on the `sectional` model (A . accelerating middle . head-return . final) with
+ONE MedialSeamCadence at the seam (D017 idiomatic exception) and continuous_flow else.
+Not built -- flagged as the next step.
+
+New annex tools: form_digest.py, form_workflow.js, form_result.json. extract_features.py
+rewritten to read the DB (+ --limit).
+
+## 2026-07-10 (12:04) — Fantaisie iteration: bariolage variety, law D017 (continuous flow), faster cantabile
+
+Operator audition round 1 feedback folded in.
+
+1. LAW D017 (laws.md) -- promoted the no-interior-cadences ruling: interior
+cadences only where idiomatic/called-for (mark a modulation), must be light and
+not break the flow; a continuous genre inserts zero. Enforced by a new genre knob
+`continuous_flow` (ResolvedBrief -> brief_resolver -> base.plan_spine ->
+plan_cadences `continuous=`, skipping all interior candidates). Default False, so
+existing genres are unchanged (invention 3 cadences, minuet 2, prelude/toccata 3 --
+verified). moto + canon now show 1 cadence (final PAC only).
+
+2. MOTO VARIETY -- operator: "excellent but a bit boring, just repeated scales".
+Root cause: the scalar family cycles ONE fixed contour/bar and must stay pure
+stepwise (idiom_fingerprint >=0.55 steps, shared with fantasia). Built a NEW
+`bariolage` idiom + figuration_bariolage.py family (79 SLOC): rotates 6 figures/bar
+(arches, broken-triad spin, turning run, + two bariolage axis figures = the "2.5
+voices" the operator asked about). Consonant + parallel-clean by construction (two
+import asserts). Answered the 3rd/5th question: parallel 3rds/6ths legal, parallel
+5ths are forbidden -- the safe 2.5-voice is a STATIC axis-drone (bariolage), not a
+parallel fifth.
+
+3. CANTABILE -- melody-core variant re-rendered at tempo 126 (was "far too slow" at
+98).
+
+Delivered .mid + .flac for all three to D:/Downloads (operator: "output the .mid as
+well").
+
+== Bob (perceptual) ==
+MOTO now breathes: each bar takes a different shape -- a scale arch, a broken-triad
+roll, or a bariolage where one repeated tone rings against the moving line -- and it
+spins on without stopping until the single final close. Far less repetitive; the
+harpsichord's reiterated axis gives it body.
+CANON spins its two voices continuously, modulating without a single mid-piece stop,
+one final cadence.
+CANTABILE (melody-core, 126) moves now instead of dragging -- a singing line over the
+bass.
+
+== Chaz (architectural) ==
+Composition clean: moto 278 notes / 0 err / 3 warn (wide spacing near the final bar
+-- a high bariolage figure, warning tier), canon 368 / 0 err / 7 warn, cantabile 69 /
+0 err. 98 targeted tests green (idiom_fingerprint now passes -- scalar reverted to
+pure; cadence_planner/vector_resolver/brief_resolver/composition_model all green).
+The bariolage family reuses the held-bass span frame verbatim; the only new surface is
+the idiom registration (4 lines across 2 constants files + legality + the dispatch
+map). continuous_flow is a clean D016 big-knob. Regression: 4 existing genres keep
+their budgeted cadences.
+
+## 2026-07-10 (10:39) — Telemann TWV33 fantaisie analysis + 3 distinct fantaisie genres
+
+Data-driven analysis of Telemann's 36 keyboard fantaisies (TWV 33), then three
+very distinct fantaisie genres built from it. Analysis technique modelled on
+bwv1054_grammar.md. Corpus DB holds opening extracts only (<=128 notes), so this
+is an opening/head-grammar analysis. Deduped the 51 TWV33 entries to 25 distinct
+works (two MIDI encodings per fantaisie; picked the 2-track encoding). A workflow
+of 35 agents profiled all 25, clustered 5 archetypes, mined vocabulary under 5
+lenses, surveyed reuse, and adversarially verified the 3 picks against raw notes.
+Docs: telemann_fantaisie_grammar.md, telemann_fantaisie_genre.md, annex in
+telemann_fantaisie_analysis/. Zero new model/render code: 3 genre YAMLs
+(fantaisie_moto/cantabile/canon) + 1 `fantaisie` occasion in legality.yaml.
+
+== Bob (perceptual) ==
+Three pieces an ear cannot confuse.
+MOTO (F major): a bright, tireless right hand spinning scalar arches over a slow
+held bass -- a running toccata that trots cheerfully; the eighth-note grid keeps
+it a canter, not a gallop.
+CANTABILE (C minor): a stepwise sighing tune -- down from the tonic 1-b7-b6-5 --
+arching to a high C over a sparse slow bass; genuinely singing, but the
+accompaniment is thin (single tones, no chordal throb), so it reads as an
+unaccompanied arioso rather than a full galant aria.
+CANON (D minor): the right hand announces a subject alone, the left answers an
+octave below a bar later -- you hear the two voices chase each other; graver,
+learned; a few rough moments where the hands cross and rub.
+
+== Chaz (architectural) ==
+Three archetypes from the TWV33 opening taxonomy, each realised on a DIFFERENT
+composition_model (figuration / periodic / imitative), so the distinctness is
+structural, not cosmetic. Reuse is total: FigurationModel+scalar,
+PeriodicModel+gait, ImitativeModel+dialogue, all pre-existing; the delta is 3
+genre YAMLs + one legality occasion row (new French `fantaisie`, separate from the
+English sectional `fantasia`, zero regression). Composition clean: moto 262 notes
+0 warn, cantabile 88 notes 0 warn, canon 322 notes 6 warn (voice-crossing /
+spacing / exposed-2nd blemishes from the octave answer in two voices -- warning
+tier, not errors). Two structural compromises, both documented as deferred
+findings: (1) the cantabile's repeated-block-chord galant accompaniment is not
+emitted by any existing family (periodic's light bass is the baseline; ~50 SLOC
+enhancement deferred); (2) the authentic 2/4 of Nos 3/26 is blocked by a missing
+cadence-template bucket AND imitative km-rhythm coverage, so moto/cantabile/canon
+all run 4/4. The strongest Telemann dialect fingerprint -- the carrier-swap relay
+with migrating axis -- was deliberately NOT among the picks (a running-figuration
+sibling; would narrow the three-way contrast) and is the natural v2 (a bariolage
+figure family). Rendered to D:/Downloads via reaper_render --ensemble harpsichord
+for audition.
+
 ## 2026-07-09 (23:55) — Per-instrument articulation ungated for Sforzando renders + florence recorder/viol tuning
 
 Branch s/publish-outputs. Operator ear-feedback on the florence minuet: "the

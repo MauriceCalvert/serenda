@@ -8,8 +8,20 @@ supersedes forces. brief_resolver re-imports resolve_instrument.
 from dataclasses import dataclass
 from fractions import Fraction
 
+import yaml
+
 from common.domain import InstrumentProfile
 from common.constants import ENSEMBLES_DIR, INSTRUMENTS_DIR
+
+
+def _instrument_is_keyboard(instrument: str) -> bool:
+    """True if *instrument* is a polyphonic KEYBOARD -- more than one actuator (the
+    harpsichord's two hands) -- not a single-line consort voice. A keyboard ensemble
+    is a render-only binding: it must NOT populate forces, because driver_scoring
+    rejects a multi-actuator instrument as a (single-line) forces voice."""
+    path = INSTRUMENTS_DIR / f"{instrument}.yaml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return len(data.get("actuators", [])) > 1
 
 
 @dataclass(frozen=True)
@@ -118,8 +130,14 @@ def _resolve_ensemble(
         # .note would change for any seed whose subject needs the consort re-span.
         # The render-mix half is loaded separately by the driver (the loader split).
         from mix.ensemble import load_ensemble_binding
-        forces = load_ensemble_binding(
+        instruments = load_ensemble_binding(
             ensemble_raw, voice_count=voice_count).instruments
+        # ...EXCEPT a KEYBOARD ensemble (one polyphonic instrument, both hands): it
+        # is a render-only binding, so the piece keeps the DEFAULT keyboard scoring
+        # and forces stays unpopulated (driver_scoring rejects a multi-actuator
+        # instrument as a forces voice). A multi-INSTRUMENT consort populates forces.
+        if not all(_instrument_is_keyboard(i) for i in instruments):
+            forces = instruments
     return ensemble, forces
 
 

@@ -1,0 +1,43 @@
+name:                fantaisie_moto
+# Telemann TWV 33 fantaisie, archetype B -- the single-carrier RH moto-perpetuo
+# toccata (telemann_fantaisie_grammar.md S2/S4; genre design
+# telemann_fantaisie_genre.md). The French `fantaisie` occasion (free group) over the
+# figuration Form: the RH owns unbroken running figuration, the LH a strictly
+# subordinate bass -- the `bariolage` idiom (_render_bariolage_span) rotates a
+# repertoire of passaggi / broken-triad spins / reiterated-axis figures per bar so
+# the line never repeats one contour, and the bariolage figures give the 2.5-voice
+# body (a static axis-tone against a moving line). Speed is the tempo, not a 1/32
+# lift (FIGURATION_FIGURE_NOTE_VALUE is fixed at 1/8; fantasia-1-16-grid ruling).
+# Render with --home-key F.
+occasion:            fantaisie
+form:                figuration
+idiom:               bariolage
+# Continuous flow (law D017): a Telemann fantaisie spins on without interior
+# cadences -- it modulates through passing modulations and closes only with the
+# final PAC. No heavy interior stamps.
+continuous_flow:     true
+humanisation_intensity: 0.4
+tempo:               108
+default_affect:      Freude
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+# A figuration genre states no subject, so it carries none of the imitative knobs.
+# The tonic-framed development tour (brief_resolver wraps it [I] ... [I]); a medium
+# fantaisie spins through three key areas before the single final cadence.
+development_journey_major: [V, vi, ii]
+development_journey_minor: [v, III, iv]
+
+# Bind the harpsichord ensemble (data/ensembles/harpsichord.yaml) so the piece is
+# PUBLISHABLE (publisher requires an ensemble for the Werckmeister/415 FLAC render);
+# it supersedes forces and feeds the same compass clamp. The audition already renders
+# through --ensemble harpsichord, so this only makes compose + publish consistent.
+ensemble:            harpsichord
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

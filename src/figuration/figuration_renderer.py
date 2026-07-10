@@ -34,6 +34,7 @@ from common.domain import (
     Scoring,
 )
 from figuration.figuration_arpeggio import _render_arpeggio_span
+from figuration.figuration_bariolage import _render_bariolage_span
 from figuration.figuration_chordal import _render_chordal_span
 from figuration.figuration_chromatic import _render_chromatic_span
 from figuration.figuration_scalar import _render_scalar_span
@@ -62,6 +63,7 @@ _FIGURE_FAMILIES = {
     "scalar": _render_scalar_span,
     "walk": _render_walk_span,
     "chordal": _render_chordal_span,
+    "bariolage": _render_bariolage_span,
 }
 
 

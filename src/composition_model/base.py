@@ -174,6 +174,7 @@ class CompositionModel(ABC):
             templates_path=templates_path,
             inversion_interval=inversion_interval,
             cadence_rng=cadence_rng,
+            continuous=brief.continuous_flow,
             tracer=tracer,
         )
         return key_journey, cadences
