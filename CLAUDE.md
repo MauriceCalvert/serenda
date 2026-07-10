@@ -4,37 +4,41 @@ You **MUST** read these files now and keep them in the foreground:
 1. `docs/Tier1_Normative/laws.md`
 2. `workflow/chaz.md` — your architectural diagnosis persona
 3. `workflow/bob.md` — your musical ear
-4. `samples/README.md` — how to parse `.note` files, the one source for musical analysis
+4. `samples/README.md` — how to parse `.note` files (for **gesture** analysis; musical analysis reads the corpus DB — see below)
 
 ## Musical Analysis
 
-**Musical analysis is ALWAYS performed on the `.note` samples in `samples/`,
-never by parsing the corpus DB or a raw `.mid`.** A `.note` file is a piece's
-opening as legible text — a `## key value` metadata header (key, mode, metre,
-tempo, tracks, instruments) plus a note-per-row CSV (offset/duration in whole
-notes, bar, beat, pitch name). Reading it is immediate and reliable; MIDI is
-binary and lossy and the corpus DB is a maze of `vPiece`/datalayer machinery.
-Before any analysis, **read `samples/README.md` (mandatory)** — it is the parsing
-guide. To mine the head-gesture vocabulary, run `gestures/run_extract_vocab.py`
-(it reads the samples, never the DB).
+**Musical analysis is performed on the corpus DB, not the `.note` samples**
+(operator ruling 2026-07-10 — this reverses the former "always on `.note`" rule).
+Harmony, form, whole-piece structure, cadence architecture, feature extraction:
+read `gestures/corpus/<composer>.db` directly. The DB is the ground truth; a `.note`
+file is only a lossy opening serialisation of it, kept for **gesture analysis**
+(below). The read is not a maze: `tPiece(ID, file)` holds pieces, `tTrack(ID, piece)`
+their voices, `tNote(track, midiNote, Offset, rawOffset, Duration, rawDuration, bar,
+beat)` their notes, `tMeta(piece, type, value)` the header — all surfaced through the
+`vPiece` view. Order a piece's notes by **`rawOffset`** (the un-quantised onset;
+`Offset` is quantised). Read a worked precedent before writing query code (API
+Discovery): `docs/Tier3_Design/telemann_fantaisie_analysis/extract_features.py`
+(features + canonical-set dedup) and its `form_digest.py` (whole-piece structural
+digest) are the templates, and `gestures/tools/build_samples.py` is the reference
+reader. The baroque corpus DBs hold **full pieces**, so form and development are
+already present — no extraction step.
 
-**Openings vs. whole pieces.** The `samples/` files are the *opening* (first ≤128
-notes) — enough for head-gesture and opening grammar, which is most analysis. When you
-need the whole piece (form, development, the cadence architecture past the opening),
-do **not** parse the DB by hand: extract that one piece at full depth **on demand** —
-`gestures/tools/build_samples.py --full --piece <id> <composer>` writes every note to
-`samples_full/<composer>/<id>_<name>.note` (identical format) — then analyse *that*
-file. One piece lazily, never the whole corpus: blanket full extraction bloats the
-common path (openings) for content that is almost never read, and forces a partial-read
-on every opening. A corpus-*wide* scan across all pieces is a job for a DB-reading tool
-(e.g. `run_extract_vocab.py`), not hand-reading thousands of files.
+**The `.note` samples are for GESTURE analysis only.** Head-gesture vocabulary is
+mined from the `.note` openings in `samples/` — `gestures/run_extract_vocab.py` reads
+the samples (never the DB) and `gestures/pipeline/notesload.py` is its `.note` reader.
+A `.note` file is a piece's opening as legible text (a `## key value` header plus a
+note-per-row CSV: offset/duration in whole notes, bar, beat, pitch). For gesture work
+**read `samples/README.md`** — the `.note` parsing guide. Reserve the `.note` route
+for gesture/head-motif work; for anything harmonic, formal, or whole-piece, go to the
+DB.
 
-Direct corpus-DB access is for **special cases only** — regenerating the samples
-(`gestures/tools/build_samples.py`) and corpus prep (`setmetadata`,
-`corpus_normalise`, `ensure_vpiece`, `build_baroque`). Never reach for the DB to
-*analyse* music; if a `.note` sample is missing — or you need it at full depth —
-regenerate it, then analyse the sample. If the samples are absent, build them first
-(`build_samples.py`).
+The corpus DBs live in `gestures/corpus/` (`bach`, `corelli`, `handel`, `pachelbel`,
+`purcell`, `rameau`, `scarlatti`, `telemann`, `vivaldi`) and are gitignored
+(main-checkout only). Their *writers* — corpus prep (`setmetadata`, `corpus_normalise`,
+`ensure_vpiece`, `build_baroque`) and gesture-sample generation (`build_samples.py`) —
+are the only tools that change the DB; run `ensure_vpiece.py` first so every DB carries
+the `vPiece` view.
 
 ## GIT
 
