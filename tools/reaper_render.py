@@ -58,12 +58,12 @@ _RENDER_TAIL_MS: int = 3000       # trailing silence (ms) after the notes for th
 # tail must live in the item -- content + tail_ms. It must exceed the longest instrument's
 # natural decay or the final chord is truncated (a French harpsichord bass rings ~4-6s).
 _DEFAULT_TEMPO_BPM: float = 120.0
-# Audition master level. The saved fx_source projects render quiet (a VCSL
-# harpsichord lands ~-13 dBFS peak), which reads as "lacking punch"; a post-render
-# peak-normalise brings every render to one present level. -3 dBFS leaves headroom
-# for inter-sample peaks (operator 2026-07-09). REAPER's own RENDER_NORMALIZE token
-# proved unreliable via -renderproject, so this is done here at the render edge.
-_RENDER_NORMALIZE_DBFS: float = -3.0
+# Audition master level: the saved fx_source projects render quiet (a VCSL
+# harpsichord lands ~-13 dBFS peak), so a post-render UNIFORM makeup gain
+# (_RENDER_MAKEUP_DB, defined by _normalize_flac below) brings every render into the
+# present band. It is deliberately NOT a peak-normalise -- that would re-pin the
+# loudest note and undo per-voice level_db seats (operator 2026-07-09). Done here at
+# the render edge (REAPER's own RENDER_NORMALIZE token is unreliable via -renderproject).
 
 
 # ---------------------------------------------------------------------------
@@ -616,11 +616,24 @@ def _reaper_startupinfo() -> "subprocess.STARTUPINFO | None":
     return info
 
 
-def _normalize_flac(out_flac: Path, target_dbfs: float) -> None:
-    """Peak-normalise the rendered FLAC to *target_dbfs* in place. Render-edge IO
-    (A008); numpy/soundfile are imported lazily so the --no-render path and the
-    non-audio tooling never load them. The original subtype (bit depth) is
-    preserved so only the level changes."""
+# Render leveling is a fixed uniform MAKEUP gain, NOT a peak-normalise. A peak-
+# normalise re-pins the loudest note -- a plucked keyboard bass -- to the ceiling,
+# which silently undoes a per-voice level_db seat: the left hand never gets quieter,
+# only the right louder (the fugue-bass complaint, operator 2026-07-09). A uniform
+# makeup preserves the seat's balance, so deepening the seat genuinely lowers the
+# left hand; the gain is clamped so the full signal stays a hair under full-scale.
+# The harpsichord's raw render sits ~-13 dBFS, so +11 dB lands it in the present band.
+_RENDER_MAKEUP_DB: float = 11.0
+_NORMALIZE_CLIP_CEILING: float = 10.0 ** (-0.5 / 20.0)   # -0.5 dBFS, inter-sample headroom
+
+
+def _normalize_flac(out_flac: Path) -> None:
+    """Apply the fixed uniform makeup gain (``_RENDER_MAKEUP_DB``) to the FLAC in
+    place, clamped so the full signal never exceeds ``_NORMALIZE_CLIP_CEILING``. NOT
+    a peak-normalise: a peak-normalise re-pins the loudest note (the plucked bass) and
+    undoes any per-voice ``level_db`` seat, whereas a uniform makeup keeps the seat's
+    balance so a deeper seat truly lowers the left hand. Render-edge IO (A008);
+    numpy/soundfile are lazy; the original subtype (bit depth) is preserved."""
     import numpy as np
     import soundfile as sf
     subtype: str = sf.info(str(out_flac)).subtype
@@ -630,10 +643,11 @@ def _normalize_flac(out_flac: Path, target_dbfs: float) -> None:
         f"{out_flac} is digital silence; the render produced no signal "
         f"(check the SFZ loaded and the MIDI has notes)"
     )
-    gain: float = 10.0 ** (target_dbfs / 20.0) / peak
+    gain: float = min(10.0 ** (_RENDER_MAKEUP_DB / 20.0), _NORMALIZE_CLIP_CEILING / peak)
     sf.write(str(out_flac), data * gain, sr, subtype=subtype)
-    logger.info("normalised %s to %.1f dBFS peak (%+.1f dB)",
-                out_flac, target_dbfs, 20.0 * float(np.log10(gain)))
+    logger.info("makeup %+.1f dB (applied %+.1f dB -> peak %.1f dBFS) on %s",
+                _RENDER_MAKEUP_DB, 20.0 * float(np.log10(gain)),
+                20.0 * float(np.log10(peak * gain)), out_flac)
 
 
 def main() -> None:
@@ -665,8 +679,8 @@ def main() -> None:
                              "(docs/Tier5_Guides/reverb_setup.md); --no-reverb "
                              "renders dry. Default on")
     parser.add_argument("--no-normalize", action="store_true",
-                        help=f"skip the post-render peak-normalise to "
-                             f"{_RENDER_NORMALIZE_DBFS} dBFS (keep the raw render level)")
+                        help="skip the post-render uniform makeup gain "
+                             "(keep the raw render level)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -751,7 +765,7 @@ def main() -> None:
     )
     logger.info("rendered %s", out_flac)
     if not args.no_normalize:
-        _normalize_flac(out_flac, _RENDER_NORMALIZE_DBFS)
+        _normalize_flac(out_flac)
 
 
 if __name__ == "__main__":

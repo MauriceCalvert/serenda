@@ -10,6 +10,10 @@ idiom:               dialogue
 # 0 = mechanical, ~1 = blatant). Twiddle to taste per genre.
 humanisation_intensity: 0.4
 default_affect:      Klage
+# Sovereign tempo (resolve_tempo): the affect-derived bpm was a dirge-slow ~41
+# (Klage = lament); a fugue wants a lively moderato (operator 2026-07-09, "should
+# be 130"). --tempo still overrides per-render.
+tempo:               130
 metre:               [4, 4]
 voice_count:         2
 subject_length_bars: 3

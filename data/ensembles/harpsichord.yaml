@@ -11,15 +11,17 @@
 # profile stays `harpsichord` (the timing/velocity humanisation profile). Both hands
 # sit centre -- it is one instrument; the stereo width is the sample's own.
 # send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
-# §5.2): one instrument, one distance -> uniform send on both hands. Ear-tuned.
-# level_db = static loudness seat (render_mix §5.3): the LEFT hand (voice 1, the
-# bass) is seated -2.5 dB under the right (operator ear-verdict 2026-07-09 -- the
-# bass was "a bit overpowering"). This is a track gain, not a velocity trim: the
-# Sforzando harpsichord ignores note velocity, so the duck's velocity_trim below is
-# inaudible and only a VOLPAN seat actually gentles a hand. Ear-tuned.
+# section 5.2): one instrument, one distance -> uniform send on both hands. Ear-tuned.
+# level_db = static loudness seat (render_mix section 5.3): the LEFT hand (voice 1, the
+# bass) is seated -6.0 dB under the right (fugue ear-verdict 2026-07-09; the minuet was
+# -2.5). A track gain, not a velocity trim (the Sforzando harpsichord ignores note
+# velocity). The seat only bites because reaper_render applies a UNIFORM makeup gain,
+# NOT a peak-normalise -- a peak-normalise re-pins the loudest note (the plucked bass)
+# to the ceiling and undoes the seat. Residual low boom is the church reverb's own low
+# end (fed by both hands), which no per-voice seat reaches; ear-verdict "good enough".
 voices:
   - {index: 0, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25}
-  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25, level_db: -2.5}
+  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25, level_db: -6.0}
 
 balance:
   ramp_ms: 120.0
