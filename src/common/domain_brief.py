@@ -149,3 +149,10 @@ class ResolvedBrief:
     # `bass_idiom:`. Defaults "none" so every existing genre is byte-identical;
     # inert for every non-fortspinnung model.
     bass_idiom:             str = "none"
+    # Drone-bass opt-in (periodic gait only, the Rameau musette): when True the
+    # gait bass becomes a re-struck tonic PEDAL -- the local key's root on every
+    # strong beat, held bar to bar -- in place of the fresh per-beat chord tone.
+    # Read from the genre YAML `bass_drone:` and carried onto each periodic
+    # FigurationSpec. Defaults False so every existing genre is byte-identical;
+    # inert for every non-periodic model.
+    bass_drone:             bool = False

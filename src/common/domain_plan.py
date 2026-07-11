@@ -178,6 +178,16 @@ class FigurationSpec:
     # slice by absolute bar. None (the default) for every other model -- byte-identical,
     # since only the gesture_stream model populates it.
     gesture_stream: "GestureStreamPlan | None" = None
+    # Drone-bass idiom (periodic gait only, the Rameau musette): the fixed pedal
+    # pitch (concert MIDI) the gait bass re-strikes on every strong beat, held
+    # unchanged across the WHOLE span -- the home key's tonic, a bagpipe drone
+    # under the moving harmony, NOT the per-bar chord root. One pitch then sounds
+    # continuously for the whole span, so the checker's _is_pedal_at auto-exempts
+    # the melody's dissonances over it (R015 as amended). Planner-computed once
+    # from brief.home_key (A005). None (the default) means no drone -- the bass
+    # picks a fresh chord tone per beat -- so every existing periodic/figuration
+    # span is byte-identical.
+    drone_pitch:  int | None = None
 
     def __post_init__(self) -> None:
         assert self.lead_role in FIGURATION_LEAD_ROLES, (

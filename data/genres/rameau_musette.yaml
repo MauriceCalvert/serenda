@@ -1,0 +1,34 @@
+name:                rameau_musette
+# Rameau clavecin, opening archetype A3 -- an ornamented dance-air over a
+# re-struck open-fifth/tonic DRONE (exemplar 9486 Tambourin). The pastoral
+# musette: a singing galant tune above a bagpipe pedal that never leaves the
+# ground. The French `fantaisie` occasion over the periodic Form -- the only
+# model whose charter surface is a phrased melody over a bass (render_gait) --
+# with the new bass_drone idiom pinning that bass to the local key's root.
+#
+# The drone is a SINGLE-voice tonic pedal: the historical musette sounds the
+# open fifth (root + fifth), but the fifth needs a third voice we do not have
+# (voice_count 2), so we keep the root pedal alone. Because one pitch then
+# sounds continuously for >= 1 bar, the checker's _is_pedal_at auto-exempts the
+# melody's dissonances over it (R015 as amended) -- the ornamented tune may
+# lean on the pedal without a hard fault. Render with --home-key E.
+occasion:            fantaisie
+form:                periodic
+idiom:               chordal
+# The drone-bass opt-in (this genre's identity): the gait bass re-strikes the
+# home key's TONIC -- one fixed pedal pitch, held unchanged across the whole
+# piece -- on every strong beat, instead of picking a fresh chord tone per beat.
+bass_drone:          true
+humanisation_intensity: 0.5
+tempo:               120
+default_affect:      Freude
+metre:               [3, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+ensemble:            harpsichord
+
+# A periodic genre carries no subject/answer knobs and no development_journey:
+# the periodic model's plan_spine builds the binary I -> V || V -> I motion
+# itself.

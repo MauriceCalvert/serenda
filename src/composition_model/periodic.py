@@ -36,6 +36,7 @@ from common.constants import (
     CADENCE_POLICY_PATH,
     CADENCE_SLOT_DOUBLE_BAR,
     CADENCE_SLOT_FINAL,
+    FIGURATION_LOWER_TARGET_MIDI,
     GAIT_CONTOURS,
     GAIT_DENSITY_CHOICES,
     GAIT_PEAK_FRACTION_CHOICES,
@@ -51,6 +52,7 @@ from common.constants import (
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
 from composition_model.periodic_development import _mark_development_span
+from figuration._skeleton import tonic_pedal_midi
 from figuration.gait_renderer import render_gait, render_gait_development
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
@@ -126,6 +128,24 @@ def _circle_of_fifths_anchors(
         f"key areas must tile {total_bars} bars exactly; tiled up to {bar - 1}"
     )
     return anchors
+
+
+def _drone_pitch(
+    *, brief: ResolvedBrief, scoring: Scoring, lead_voice: int,
+) -> int | None:
+    """The fixed drone-pedal pitch for a bass_drone periodic genre (the Rameau
+    musette): the HOME key's tonic placed in the bass instrument's register, or
+    None when the genre declares no drone (so the spec's drone_pitch stays None and
+    the gait bass is byte-identical). Computed once, from the home key, so every
+    gait span re-strikes the SAME pitch -- a bagpipe drone under the moving
+    harmony, not the per-bar chord root."""
+    if not brief.bass_drone:
+        return None
+    bass_inst = scoring.assignments[1 - lead_voice]
+    return tonic_pedal_midi(
+        key=brief.home_key, target_midi=FIGURATION_LOWER_TARGET_MIDI,
+        inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+    )
 
 
 class PeriodicModel(CompositionModel):
@@ -396,6 +416,13 @@ class PeriodicModel(CompositionModel):
                 register_targets=register_targets, bass_targets=bass_targets,
                 density=density,
             )
+        # The fixed drone pedal (the Rameau musette bass_drone idiom): computed
+        # ONCE from the HOME key so every gait bar of every span re-strikes the
+        # SAME home-tonic pitch (a bagpipe drone) under the moving harmony, not the
+        # per-bar chord root. None when the genre declares no drone (byte-identical).
+        drone_pitch: int | None = _drone_pitch(
+            brief=brief, scoring=scoring, lead_voice=figurations[0].lead_voice,
+        )
         figurations = [
             replace(
                 fg,
@@ -403,6 +430,7 @@ class PeriodicModel(CompositionModel):
                 progression=plan_figuration_progression(
                     span_bars=fg.bars, cycle=cycle,
                 ),
+                drone_pitch=drone_pitch,
             )
             for fg in figurations
         ]

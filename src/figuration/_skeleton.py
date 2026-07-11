@@ -118,6 +118,26 @@ def key_pos_midi(key: str) -> PosMidi:
     return lambda pos: diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
 
 
+def tonic_pedal_midi(
+    key: str, target_midi: int, inst_low: int, inst_high: int,
+) -> int:
+    """The MIDI of *key*'s tonic (scale degree 1) placed in the octave nearest
+    *target_midi* within [*inst_low*, *inst_high*] -- a single FIXED pedal pitch,
+    the drone bass.
+
+    Like voice_base_pos pinned to degree 1 (the KEY tonic) instead of the per-bar
+    chord root, then resolved straight to a concrete pitch: the whole gait span
+    then sounds ONE held tonic (a bagpipe drone) under the moving harmony above,
+    rather than a bass that follows each bar's chord root. Diatonic in the piece's
+    keys (the tonic of the home key is diatonic in its dominant too), so it spells
+    without a break wherever the grid modulates."""
+    octave: int = _voice_octave(
+        root_degree=1, frame_key=key, target_midi=target_midi,
+        max_offset=0, inst_low=inst_low, inst_high=inst_high,
+    )
+    return key_pos_midi(key=key)(octave * 7)
+
+
 def voice_base_pos(
     slot: HarmonicSlot,
     frame_key: str,
