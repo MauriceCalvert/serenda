@@ -101,6 +101,7 @@ def render_prelude(
     pedal_ramp: tuple[int, int] | None = None,
     cadence: bool = False,
     bass_climax: bool = False,
+    leap_head: HeadGesture | None = None,
 ) -> tuple[list[PeriodEvent], Fraction]:
     """The planned prelude's events from whole-note offset ``base``, and the
     offset just past its close. Every texture decision -- who leads, the
@@ -118,7 +119,10 @@ def render_prelude(
     ``bass_climax`` (default False = byte-identical; fix A) transfers the interior
     bass DOWN one octave across the climax build (arch.bass_widen_drop), so the
     span WIDENS toward the dominant -- the soprano climbs, the bass descends to
-    meet the doorstep pedal (the lock keeps its own low pedal, never doubled)."""
+    meet the doorstep pedal (the lock keeps its own low pedal, never doubled).
+    ``leap_head`` (default None = byte-identical) is the Rameau pedal_leap low
+    carrier: on a dialogue chord led by the LOW voice it rides this wide-leap head
+    instead of ``head``, and the follower is forced to the held pedal (dialogue.py)."""
     assert plan, "an empty plan renders nothing -- compile a journey first"
     peak, plateau = (None, None) if climax is None else climax
     spans: tuple[Fraction, ...] = step_spans(plan, head)
@@ -143,7 +147,7 @@ def render_prelude(
             spread=None if spreads is None else spreads[i], fig=ps.figure,
             next_bass_pc=_bass_pc_of(plan[i + 1]) if i + 1 < len(plan) else None,
             climax=climax, figure_anchor=pedal_ramp_anchor(reg, i, len(plan), pedal_ramp),
-            prev_bass=prev_bass, prev_lead=prev_lead)
+            prev_bass=prev_bass, prev_lead=prev_lead, leap_head=leap_head)
         if bass_climax:
             chord = _widen_bass(chord, bass_widen_drop(i, len(plan), peak, plateau),
                                 floor=reg.bass_anchor - reg.ladder_half)

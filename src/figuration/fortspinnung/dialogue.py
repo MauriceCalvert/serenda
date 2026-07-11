@@ -63,6 +63,7 @@ def render_dialogue_chord(
     pin_from: int | None = None,
     seam_bass: int | None = None,
     seam_high: int | None = None,
+    leap_head: HeadGesture | None = None,
 ) -> tuple[list[PeriodEvent], int | None, int | None, int, int | None]:
     """Both voices for one chord: the lead runs the figure in its register, the
     follower is a voice-led answer in the other. Returns ``(events, next_foll,
@@ -79,7 +80,13 @@ def render_dialogue_chord(
     before the second voice enters (Bach opens with the subject solo; the
     partner's first sound is taking it over). ``follow_from``/``pin_from``
     transpose the seats one diatonic step below the previous chord's (the
-    rosalia); a pinned low lead threads from ``pin_from``."""
+    rosalia); a pinned low lead threads from ``pin_from``.
+
+    ``leap_head`` (the Rameau pedal_leap idiom; default None = byte-identical)
+    changes ONLY the low voice's character: when the LOW voice leads it rides this
+    wide-leap arpeggio instead of ``head``, and the follower (the idle voice) is
+    forced to the HELD pedal regardless of the leg's configured follower -- so the
+    high carrier runs over a sustained low pedal, the low carrier leaps."""
     assert follower in FOLLOWER_INTENSITIES, (
         f"follower intensity must be one of {list(FOLLOWER_INTENSITIES)} "
         f"(broken/running lose the lead), got {follower!r}"
@@ -88,8 +95,14 @@ def render_dialogue_chord(
     foll_anchor: int = reg.bass_anchor if is_high_lead else high_anchor
     lead_voice, foll_voice = (0, 1) if is_high_lead else (1, 0)
     low_leads: bool = not is_high_lead
+    # The pedal_leap idiom (leap_head set): the LOW carrier rides the wide-leap
+    # head; the idle voice holds the pedal. Both guarded on leap_head, so None is
+    # byte-identical.
+    lead_head: HeadGesture = leap_head if (leap_head is not None and low_leads) else head
+    if leap_head is not None:
+        follower = "held"
     mids, durs = ride_figure(
-        head, pcs, lead_anchor, reg,
+        lead_head, pcs, lead_anchor, reg,
         seat_pc=pin_pc if low_leads else None,
         follow_from=pin_from if low_leads and pin_pc is not None else follow_from,
     )

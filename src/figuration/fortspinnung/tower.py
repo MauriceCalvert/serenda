@@ -50,6 +50,10 @@ class TowerPlan:
     spans: tuple[Fraction, ...]
     onsets: tuple[Fraction, ...]
     end: Fraction
+    # The Rameau ``pedal_leap`` low carrier's wide-leap head (heads.leaping_head):
+    # when set, the carrier-swap dialogue rides it for the LOW lead and holds the
+    # follower pedal. None (default) = the classic stepwise carrier, byte-identical.
+    leap_head: HeadGesture | None = None
 
 
 def render_full_prelude(tp: TowerPlan) -> list[PeriodEvent]:
@@ -61,7 +65,7 @@ def render_full_prelude(tp: TowerPlan) -> list[PeriodEvent]:
     events, end = render_prelude(
         plan=tp.plan, head=tp.head, reg=tp.reg, base=Fraction(0), voiced=tp.voiced,
         climax=tp.climax, pedal_ramp=tp.pedal_ramp, cadence=tp.cadence,
-        bass_climax=tp.bass_climax)
+        bass_climax=tp.bass_climax, leap_head=tp.leap_head)
     assert end == tp.end, (
         f"tower render end {end} != planned end {tp.end}: period_cadence.close_end "
         f"disagrees with render_prelude's close -- keep the two in lockstep"

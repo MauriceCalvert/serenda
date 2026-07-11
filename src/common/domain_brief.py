@@ -142,3 +142,10 @@ class ResolvedBrief:
     # (the Telemann fantaisie's dominant whole-piece form). Read from the genre YAML
     # `da_capo:`. Defaults False (the default sectional block-contrast is unchanged).
     da_capo:                bool = False
+    # The bass idiom (figuration/fortspinnung only): "pedal_leap" is the Rameau
+    # clavecin carrier-swap-tied pedal+leap bass -- when the HIGH voice carries the
+    # low voice HOLDS a pedal, and when the LOW voice carries (swap) it rides a
+    # WIDE-LEAP arpeggio instead of the stepwise head. Read from the genre YAML
+    # `bass_idiom:`. Defaults "none" so every existing genre is byte-identical;
+    # inert for every non-fortspinnung model.
+    bass_idiom:             str = "none"

@@ -112,6 +112,7 @@ def render_chord(
     fig: StepFigure = CLASSIC, next_bass_pc: int | None = None,
     climax: tuple[int, int] | None = None, figure_anchor: int | None = None,
     prev_bass: int | None = None, prev_lead: int | None = None,
+    leap_head: HeadGesture | None = None,
 ) -> list[PeriodEvent]:
     """Render circle chord ``i`` at ``onset``, mutating the threaded state ``st``;
     returns the chord's events. STATIC (``lead_high`` None): the soprano runs
@@ -127,7 +128,10 @@ def render_chord(
     the dialogue answer machinery rides the classic surface). ``figure_anchor``
     (default None = the register arch) overrides the FIGURE's register only --
     the dominant-pedal build climbs the soprano over the held low pedal (the
-    846 climax); the bass and the voicing spine's floor stay put."""
+    846 climax); the bass and the voicing spine's floor stay put. ``leap_head``
+    (default None = byte-identical) is the Rameau pedal_leap low carrier, passed
+    to the dialogue renderer: on a low-led chord it rides the wide-leap head and
+    the follower is forced to the held pedal (see dialogue.render_dialogue_chord)."""
     peak, plateau = (None, None) if climax is None else climax
     anchor: int = (arch_anchor(reg, i, steps, peak=peak, plateau=plateau)
                    if figure_anchor is None else figure_anchor)
@@ -168,7 +172,7 @@ def render_chord(
                 prev_lead=st.dialogue.prev_lead, pin_pc=pin, solo=solo,
                 follow_from=follow_target(step.follow, key_pc, mode, st.lead.prev_seat),
                 pin_from=follow_target(step.follow, key_pc, mode, st.low.prev_low),
-                seam_bass=prev_bass, seam_high=prev_lead))
+                seam_bass=prev_bass, seam_high=prev_lead, leap_head=leap_head))
         st.dialogue.prev_high = lead_high
         st.pedal.prev_bass_pc = None  # the dialogue's low voice moves; no held pedal
     st.low.prev_low = st.low.prev_low if low is None else low

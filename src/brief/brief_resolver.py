@@ -44,6 +44,13 @@ def resolve(
     subject_modulates = bool(merged.get("subject_modulates", False))
     continuous_flow = bool(merged.get("continuous_flow", False))
     da_capo = bool(merged.get("da_capo", False))
+    # The bass idiom (fortspinnung only): "none" (default, byte-identical) or the
+    # Rameau "pedal_leap" carrier-swap-tied pedal+leap bass. Defensive: external data.
+    bass_idiom = str(merged.get("bass_idiom", "none"))
+    assert bass_idiom in ("none", "pedal_leap"), (
+        f"bass_idiom must be 'none' or 'pedal_leap', got {bass_idiom!r}; "
+        f"fix the genre file or brief"
+    )
     opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
@@ -96,6 +103,7 @@ def resolve(
         subject_modulates=subject_modulates,
         continuous_flow=continuous_flow,
         da_capo=da_capo,
+        bass_idiom=bass_idiom,
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
         forces=instrument.forces,

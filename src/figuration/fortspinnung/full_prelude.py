@@ -33,7 +33,7 @@ from figuration.fortspinnung.head_gate import (
     walk_metrics,
 )
 from figuration.fortspinnung.head_space import enumerate_heads
-from figuration.fortspinnung.heads import HeadGesture
+from figuration.fortspinnung.heads import HeadGesture, leaping_head
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.period_cadence import close_end
 from figuration.fortspinnung.plan import PlanStep, compile_prelude, compile_vordersatz
@@ -188,7 +188,7 @@ def plan_full_prelude(
     textures: tuple[LegTexture, ...] | None = None, voiced: bool = True,
     form: PreludeForm | None = None, head: HeadGesture | None = None,
     bass_climax: bool = False, applied: bool = False, register: str | None = None,
-    seed: int | None = None,
+    seed: int | None = None, bass_idiom: str = "none",
 ) -> TowerPlan:
     """The tower's PLAN half: the whole prelude as a ``TowerPlan`` -- the PlanStep
     stream (form/lock/tour/gated-head/compile, the Vordersatz prepended so every
@@ -239,13 +239,21 @@ def plan_full_prelude(
         onsets.append(t)
         t += s
     cadence: bool = recipe.pedal is not None
+    # The Rameau pedal_leap low carrier's wide-leap head (heads.leaping_head), or
+    # None when the idiom is off (default) -- then the tower is byte-identical. The
+    # leap head shares ``chosen``'s notes/rhythm, so it changes no timing (spans).
+    assert bass_idiom in ("none", "pedal_leap"), (
+        f"bass_idiom must be 'none' or 'pedal_leap', got {bass_idiom!r}"
+    )
+    leap_head: HeadGesture | None = (
+        leaping_head(chosen, reg) if bass_idiom == "pedal_leap" else None)
     return TowerPlan(
         plan=plan, head=chosen, reg=reg, voiced=voiced,
         climax=climax_span(plan, len(lock)),
         pedal_ramp=None if recipe.pedal is None else (len(lock), _PEDAL_BUILD_RISE),
         cadence=cadence, bass_climax=bass_climax, vlen=vlen,
         fill_level=recipe.vordersatz_fill, spans=spans, onsets=tuple(onsets),
-        end=close_end(t=t, cadence=cadence))
+        end=close_end(t=t, cadence=cadence), leap_head=leap_head)
 
 
 def compose_full_prelude(

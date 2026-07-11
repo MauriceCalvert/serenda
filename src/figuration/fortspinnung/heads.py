@@ -14,6 +14,8 @@ from pathlib import Path
 
 import yaml
 
+from figuration.fortspinnung.engine_library import RegisterProfile
+
 _SIXTEENTH: Fraction = Fraction(1, 16)
 _VOCAB_PATH: Path = (
     Path(__file__).resolve().parents[3] / "gestures" / "vocab" / "bach_gestures.yaml"
@@ -90,3 +92,27 @@ def select_heads(*, count: int, allowed_notes: frozenset[int]) -> list[HeadGestu
     if count == 1:
         return [pool[0]]
     return [pool[round(i * (len(pool) - 1) / (count - 1))] for i in range(count)]
+
+
+def leaping_head(template: HeadGesture, reg: RegisterProfile) -> HeadGesture:
+    """A wide up-then-down ARCH twin of ``template`` (the Rameau ``pedal_leap``
+    low carrier): the same ``notes`` and ``rhythm``, the ``name`` suffixed
+    ``_leap``, but every ``intervals_raw`` entry replaced by a leap whose
+    magnitude is ``reg.leap_threshold`` -- so ``ride_figure`` reads each as a
+    genuine move (``abs(iv) >= leap_threshold``) and steps ``reg.leap_reach``
+    chord-tone rungs per interval. The first half of the entries ascend, the
+    second half descend, so the low voice sweeps up ~2 octaves of chord tones
+    then arches back. Deterministic (A005); no clamp on the seat -- the ladder
+    ends bound the reach in ``ride_figure``."""
+    n: int = len(template.intervals_raw)
+    assert n >= 1, (
+        f"leaping_head needs a template with >= 1 interval, got {template!r}"
+    )
+    half: int = (n + 1) // 2
+    ivs: tuple[int, ...] = tuple(
+        reg.leap_threshold if i < half else -reg.leap_threshold for i in range(n)
+    )
+    return HeadGesture(
+        name=template.name + "_leap", notes=template.notes,
+        intervals_raw=ivs, rhythm=template.rhythm,
+    )

@@ -44,24 +44,28 @@ def prelude_form(seed: int) -> str:
     return PRELUDE_FORMS[seed % len(PRELUDE_FORMS)]
 
 
-def _plan(home: Key, seed: int) -> TowerPlan:
+def _plan(home: Key, seed: int, bass_idiom: str = "none") -> TowerPlan:
     """The wrapper's one fortspinnung PLAN call -- kept in ONE place so plan_tower,
     compose_tower and emergent_total_bars stay in sync. bass_climax (fix A) +
     applied (fix C) + voiced=False (2-voice, finding 0128); the seed picks the FORM
     (prelude_form) and, within it, the gate-passing head -- a different seed is a
-    different prelude, down to the harmonic gait of its legs. No render."""
+    different prelude, down to the harmonic gait of its legs. ``bass_idiom``
+    (default "none" = byte-identical) threads the Rameau pedal_leap low carrier.
+    No render."""
     return plan_full_prelude(
         home=home, voiced=False, bass_climax=True, applied=True,
         form=load_form(prelude_form(seed)), final_repeats=PRELUDE_FINAL_REPEATS,
-        seed=seed)
+        seed=seed, bass_idiom=bass_idiom)
 
 
 def plan_tower(brief: ResolvedBrief) -> TowerPlan:
     """Plan the tower for ``brief`` (no note render) -- the prelude in the brief's
     home key, the seed picking the form AND the head. Deterministic per (home,
     seed), so plan_spine, build_sections and render_body each call it and get the
-    same plan, timing and grid; only render_body then renders (render_tower_notes)."""
-    return _plan(key_from_name(brief.home_key), brief.seed)
+    same plan, timing and grid; only render_body then renders (render_tower_notes).
+    ``brief.bass_idiom`` threads the Rameau pedal_leap low carrier ("none" =
+    byte-identical)."""
+    return _plan(key_from_name(brief.home_key), brief.seed, brief.bass_idiom)
 
 
 def render_tower_notes(tp: TowerPlan) -> list[PeriodEvent]:
