@@ -8,7 +8,7 @@ lockstep by construction.
 from common.domain import HarmonicGrid, Note
 from ritornello.bar_interpreter import run_program
 from grammar.plan_types import Segment
-from ritornello.states import frame_for
+from grammar.emit import frame_for
 
 
 def render_segment(*, seg: Segment, grid: HarmonicGrid) -> list[Note]:

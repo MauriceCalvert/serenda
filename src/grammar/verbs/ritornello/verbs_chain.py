@@ -13,11 +13,11 @@ the dominant joint (bwv1054_grammar.md S2/S3).
 from fractions import Fraction
 
 from common.domain import HarmonicSlot, Note
-from ritornello.states import (
+from grammar.emit import (
     Frame, HALF, LH, LH_COMPASS, LH_TUTTI_TARGET, QUARTER, RH, RH_COMPASS,
     S8, S16, bar_onset, chord_steps, emit, octave_below, root_pos, slot_of,
 )
-from ritornello.tables import cell_rows
+from grammar.tables import cell_rows
 
 _RH_MOTOR_TARGET: int = 76   # the drum sits high (witness: A5 region)
 # The returning cell (data/ritornello/cells.yaml, shared with verbs_walkup).

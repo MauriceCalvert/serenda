@@ -9,11 +9,11 @@ then the halt on the held dominant (the carrier-swap window).
 from fractions import Fraction
 
 from common.domain import HarmonicSlot, Note
-from ritornello.states import (
+from grammar.emit import (
     Frame, HALF, LH, LH_TUTTI_TARGET, QUARTER, RH, RH_TUTTI_TARGET, S16,
     bar_onset, chord_steps, emit, root_pos, slot_of,
 )
-from ritornello.tables import cell_rows
+from grammar.tables import cell_rows
 
 # The returning cell (data/ritornello/cells.yaml, shared with verbs_chain).
 _CELLS: tuple[tuple[int, ...], ...] = cell_rows("returning_cells")

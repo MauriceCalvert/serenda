@@ -10,11 +10,11 @@ planner-drawn variant (V001); dissonances are entered and left by step.
 from fractions import Fraction
 
 from common.domain import HarmonicSlot, Note
-from ritornello.states import (
+from grammar.emit import (
     Frame, HALF, LH, LH_COMPASS, LH_SOLO_TARGET, QUARTER, RH, RH_SOLO_TARGET,
     S8, S16, bar_onset, chord_steps, emit, octave_below, root_pos, slot_of,
 )
-from ritornello.tables import cell_row, cell_rows
+from grammar.tables import cell_row, cell_rows
 
 # Vocabulary tables live in data/ritornello/cells.yaml (A003); the rationale
 # for each contour is documented there with the data.

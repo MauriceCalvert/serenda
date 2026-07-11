@@ -11,11 +11,11 @@ per the bar-accounting convention.
 from fractions import Fraction
 
 from common.domain import Note
-from ritornello.states import (
+from grammar.emit import (
     Frame, HALF, LH, LH_TUTTI_TARGET, QUARTER, RH, RH_COMPASS,
     RH_TUTTI_TARGET, S8, S16, bar_onset, emit, octave_below, root_pos, slot_of,
 )
-from ritornello.tables import cell_row, cell_rows
+from grammar.tables import cell_row, cell_rows
 
 # The Y/P/K/Z cell tables live in data/ritornello/cells.yaml (A003); each
 # contour's rationale is documented there with the data.

@@ -11,7 +11,7 @@ import yaml
 from ritornello.bar_interpreter import load_bar_programs, parse_programs
 from ritornello.program_loader import load_program, parse_program
 from ritornello.skeleton_composer import compose, parse_skeletons
-from ritornello.tables import cell_rows, parse_cells
+from grammar.tables import cell_rows, parse_cells
 
 _DATA_DIR: Path = Path(__file__).resolve().parents[1] / "data" / "ritornello"
 

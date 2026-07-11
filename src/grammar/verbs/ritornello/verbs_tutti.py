@@ -12,11 +12,11 @@ class contract (strike rhythm + triad unfold + gap + ignite) is fixed.
 from fractions import Fraction
 
 from common.domain import HarmonicSlot, Note
-from ritornello.states import (
+from grammar.emit import (
     Frame, LH, LH_COMPASS, LH_TUTTI_TARGET, QUARTER, RH, RH_TUTTI_TARGET,
     S8, S16, bar_onset, chord_steps, emit, pos_of, root_pos, slot_of,
 )
-from ritornello.tables import cell_row, cell_rows
+from grammar.tables import cell_row, cell_rows
 
 # Anacrusis window: beats 4.5 and 4.75 (the gap is beat 4 itself).
 _ANACRUSIS_1: Fraction = Fraction(7, 8)

@@ -7,12 +7,12 @@ minor quarter before the third-relation splice (bwv1054_grammar.md S5/S6).
 from fractions import Fraction
 
 from common.domain import HarmonicSlot, Note
-from ritornello.states import (
+from grammar.emit import (
     Frame, HALF, LH, LH_COMPASS, LH_SOLO_TARGET, LH_TUTTI_TARGET, QUARTER, RH,
     RH_COMPASS, RH_SOLO_TARGET, S8, S16, bar_onset, chord_steps, emit,
     octave_below, root_pos, slot_of,
 )
-from ritornello.tables import cell_rows
+from grammar.tables import cell_rows
 
 _PAIRS_PER_BAR: int = 8
 # Bariolage LH register shapes as 0/1 pedal/upper selectors (rationale with

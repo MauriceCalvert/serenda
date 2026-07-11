@@ -9,19 +9,19 @@ segment's drawn cell_variant -- the scripts stay free of planner state.
 from typing import Callable
 
 from common.domain import Note
-from ritornello.render_epilog import close_bar, p_bar, y_bar
-from ritornello.render_far import (
+from grammar.verbs.ritornello.render_epilog import close_bar, p_bar, y_bar
+from grammar.verbs.ritornello.render_far import (
     bariolage_bar, dim7_bar, evasion_bar, gate_bars, station_bar,
 )
-from ritornello.states import Frame
-from ritornello.verbs_b import b5_close_bar, lament_bar, lift_bar
-from ritornello.verbs_chain import cascade_bars, motor_bar, tip_bar
-from ritornello.verbs_solo import (
+from grammar.emit import Frame
+from grammar.verbs.ritornello.verbs_b import b5_close_bar, lament_bar, lift_bar
+from grammar.verbs.ritornello.verbs_chain import cascade_bars, motor_bar, tip_bar
+from grammar.verbs.ritornello.verbs_solo import (
     axis_bar, chain_cell_bar, crest_close_bar, dialogue_bar, scaffold_bar,
     spin_bar,
 )
-from ritornello.verbs_tutti import hammer_bar, turn_bar
-from ritornello.verbs_walkup import walkup_bar
+from grammar.verbs.ritornello.verbs_tutti import hammer_bar, turn_bar
+from grammar.verbs.ritornello.verbs_walkup import walkup_bar
 
 _GATE_SPAN_BARS: int = 2
 Verb = Callable[..., int]

@@ -17,8 +17,8 @@ import yaml
 
 from common.domain import Note
 from grammar.plan_types import SegmentParams
-from ritornello.states import Frame
-from ritornello.verb_registry import VERBS
+from grammar.emit import Frame
+from grammar.verbs.ritornello.verb_registry import VERBS
 
 _PROGRAMS_PATH: Path = (
     Path(__file__).resolve().parents[2] / "data" / "ritornello"
