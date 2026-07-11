@@ -58,6 +58,37 @@ class CheckStems:
         [t] = [t for n, t in zip(stream, tags) if not n.is_rest]
         assert t.stem == "none"
 
+    def check_beamed_run_crossing_inner_voice_opposes_by_number(self) -> None:
+        # finding 0154: a beamed sixteenth run (v0) and a sustained inner voice
+        # (v1) share ONE staff and the run CROSSES it -- v0 starts at C4 BELOW
+        # v1's E4, then rises to E5 ABOVE v1's A3. A beam is one stem direction,
+        # so per-onset physical position is self-contradictory (v1 higher at
+        # onset 0, v0 higher at onset 1/4). The run and the voice it crosses must
+        # oppose by engraving voice number instead: the run (voice 1) stems up
+        # throughout, the inner voice (voice 2) down -- and check_layout accepts
+        # it (it rejected the old 'both stem down' at onset 1/4).
+        high_scoring = a_scoring(assignments={
+            0: a_instrument(name="rh", body="harpsichord"),
+            1: a_instrument(name="rh2", body="harpsichord"),
+        }, preferences={0: "high", 1: "high"})
+        notes = _sixteenths(0, _f(0), 8, [60, 64, 69, 76, 69, 65, 62, 65],
+                            [1, 3, 6, 3, 6, 4, 2, 4])
+        notes += [
+            a_note(pitch=64, onset=_f(0), duration=_f(1, 4), voice=1, degree=3),
+            a_note(pitch=57, onset=_f(1, 4), duration=_f(1, 4), voice=1, degree=6),
+        ]
+        stream, _, tags, _ = _resolve(notes, scoring=high_scoring, total_bars=1)
+        by_key = {
+            (n.voice, n.onset): t.stem
+            for n, t in zip(stream, tags) if not n.is_rest
+        }
+        assert by_key[(0, _f(0))] == "up" and by_key[(0, _f(1, 4))] == "up", (
+            "the beamed run is engraving voice 1: it stems up across the crossing"
+        )
+        assert by_key[(1, _f(0))] == "down" and by_key[(1, _f(1, 4))] == "down", (
+            "the inner voice it crosses (engraving voice 2) stems down throughout"
+        )
+
 
 class CheckBeams:
     def check_half_bar_primary_with_per_beat_secondary(self) -> None:

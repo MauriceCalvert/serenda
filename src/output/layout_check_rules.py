@@ -50,7 +50,19 @@ def check_staff_and_stem_rules(
             f"REJECT shared-staff stems: voices {va}/{vb} both stem "
             f"{stems[va]} on staff {staff} at onset {onset}"
         )
-        if tops[va] != tops[vb]:
+        # A beamed run sharing a staff with another voice opposes it by engraving
+        # voice number, not per-onset position (stem_assign._by_number): a beam
+        # takes ONE direction, so where the run CROSSES the other voice within
+        # its span (starts below it, rises above -- or vice-versa) the physically
+        # higher voice may stem down. Opposition (asserted above) still holds and
+        # keeps the two voices legible; the higher-stems-up refinement is a
+        # physical-position rule that no longer applies once a beam has fixed the
+        # direction (finding 0154). It stands for two free (unbeamed) voices.
+        beamed = any(
+            tags[i].beam_group is not None
+            for v in (va, vb) for i in voices[v]
+        )
+        if tops[va] != tops[vb] and not beamed:
             assert stems[va] == "up" and stems[vb] == "down", (
                 f"REJECT inverted stems at onset {onset}: the physically "
                 f"higher voice ({va}) must stem up (identity never decides)"

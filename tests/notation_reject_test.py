@@ -74,6 +74,31 @@ class CheckRejectFixtures:
         with pytest.raises(AssertionError, match="both stem"):
             _check_layout(notes=stream, tags=tuple(bad), header=header, config=config)
 
+    def check_rejects_beamed_shared_staff_same_direction(self) -> None:
+        # finding 0154 relaxes the higher-stems-up assert for a beamed crossing,
+        # but OPPOSITION stays mandatory even with a beam present: two shared-
+        # staff voices at one onset must never carry the same stem, beam or not.
+        # Same run-crosses-inner-voice geometry as the passing fixture, stems
+        # forced all-up -> the beamed run and the inner voice collide at 1/4.
+        high_scoring = a_scoring(assignments={
+            0: a_instrument(name="rh", body="harpsichord"),
+            1: a_instrument(name="rh2", body="harpsichord"),
+        }, preferences={0: "high", 1: "high"})
+        notes = _sixteenths(0, _f(0), 8, [60, 64, 69, 76, 69, 65, 62, 65],
+                            [1, 3, 6, 3, 6, 4, 2, 4])
+        notes += [
+            a_note(pitch=64, onset=_f(0), duration=_f(1, 4), voice=1, degree=3),
+            a_note(pitch=57, onset=_f(1, 4), duration=_f(1, 4), voice=1, degree=6),
+        ]
+        stream, header, tags, config = _resolve(
+            notes, scoring=high_scoring, total_bars=1, validate=False)
+        bad = [
+            dataclasses.replace(t, stem="up") if not n.is_rest else t
+            for n, t in zip(stream, tags)
+        ]
+        with pytest.raises(AssertionError, match="both stem"):
+            _check_layout(notes=stream, tags=tuple(bad), header=header, config=config)
+
     def check_rejects_suppressed_cross_relation_glyph(self) -> None:
         notes = [
             a_note(pitch=66, onset=_f(0), duration=_f(1, 4), voice=0, degree=4),

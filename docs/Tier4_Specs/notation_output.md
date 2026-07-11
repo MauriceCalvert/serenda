@@ -463,6 +463,18 @@ branching). Rules, in order:
   correctly, because the decision reads register, not identity. Ties to the
   same pitch (unison) are handled by the shared-notehead rule (section 3.9),
   not by opposed stems. This override wins over the single-voice rule.
+- **A BEAMED run sharing a staff with another voice opposes it by engraving
+  VOICE NUMBER, not per-onset position** (the run's voice: 1/3 up, 2/4 down;
+  the voice it shares with takes the opposite). A beam is ONE stem direction for
+  the whole group, so where the run CROSSES the other voice inside the group --
+  starts below it, then rises above (the 2.5-voice keyboard texture of a running
+  line over a sustained inner tone) -- no per-onset rule can keep the higher
+  voice's stem up at BOTH ends of the crossing. The voice-number fallback is the
+  same identity rule the exact unison already uses, and the case the shared-staff
+  numbering (section 3.3) exists for. Where the two voices do NOT cross this
+  changes nothing: the numbering is register-derived, so number and position
+  agree. `check_layout` keeps the opposition requirement here but drops the
+  higher-stems-up refinement once a beam is present (finding 0154).
 - Single voice on a staff => relative to the staff middle line (B4 on treble,
   D3 on bass): on/above the middle line stems down, below stems up. A beamed
   group takes ONE direction, decided by the note farthest from the middle line.
