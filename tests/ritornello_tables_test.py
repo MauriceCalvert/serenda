@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+import grammar.verbs.ritornello.verb_registry  # noqa: F401 (registers the ritornello verbs the bar-program validator checks against)
 from ritornello.bar_interpreter import load_bar_programs, parse_programs
 from ritornello.program_loader import load_program, parse_program
 from ritornello.skeleton_composer import compose, parse_skeletons

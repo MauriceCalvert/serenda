@@ -18,7 +18,7 @@ import yaml
 from common.domain import Note
 from grammar.plan_types import SegmentParams
 from grammar.emit import Frame
-from grammar.verbs.ritornello.verb_registry import VERBS
+from grammar.registry import known_verbs, verb_for
 
 _PROGRAMS_PATH: Path = (
     Path(__file__).resolve().parents[2] / "data" / "ritornello"
@@ -68,8 +68,8 @@ def _step(*, program: str, raw: object, source: str) -> Step:
         assert isinstance(args, dict), (
             f"{where}: {verb} args must be a mapping, got {args!r}"
         )
-    assert verb in VERBS, (
-        f"{where}: unknown verb {verb!r}; known: {sorted(VERBS)}"
+    assert verb in known_verbs(), (
+        f"{where}: unknown verb {verb!r}; known: {sorted(known_verbs())}"
     )
     repeat: object = args.get("repeat", 1)
     plain: tuple[tuple[str, object], ...] = tuple(
@@ -138,8 +138,8 @@ def run_program(notes: list[Note], *, frame: Frame) -> None:
                 k: _resolved(value=v, params=frame.seg.params, index=i)
                 for k, v in step.args
             }
-            cursor += VERBS[step.verb](notes, frame=frame, cursor=cursor,
-                                       args=args)
+            cursor += verb_for(step.verb)(notes, frame=frame, cursor=cursor,
+                                          args=args)
     assert cursor == frame.seg.bars, (
         f"{frame.seg.kind}/{frame.seg.recipe}: bar program covered {cursor} "
         f"bars but the skeleton spans {frame.seg.bars}; the two must mirror "

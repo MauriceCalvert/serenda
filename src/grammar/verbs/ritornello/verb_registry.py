@@ -1,19 +1,23 @@
-"""The verb table for the bar-program interpreter (A001: a dict registry).
+"""Ritornello verb registrations: fill the engine registry with the genre verbs.
 
-Each adapter runs one verb at the interpreter's bar cursor and returns the
-bars it consumed (most 1; cascade its `bars` arg; gate 2). The variant verbs
-(spin/turn/dialogue/lift) take a `variant_offset` script arg, added to the
-segment's drawn cell_variant -- the scripts stay free of planner state.
+Importing this module registers every ritornello verb into `grammar.registry`
+(the entry-point pattern). The shared interpreter dispatches by name over that
+registry and never imports this genre module; the ritornello model imports this
+module so registration happens when the genre is selected (like
+`composition_model.__init__` importing each model for its side effect).
+
+The variant verbs (spin/turn/dialogue/lift) take a `variant_offset` script arg,
+added to the segment's drawn cell_variant -- the scripts stay free of planner
+state. `cascade` spans its `bars` arg; `gate` spans two bars.
 """
 
-from typing import Callable
-
 from common.domain import Note
+from grammar.emit import Frame
+from grammar.registry import Verb, bar_verb, register, variant_verb
 from grammar.verbs.ritornello.render_epilog import close_bar, p_bar, y_bar
 from grammar.verbs.ritornello.render_far import (
     bariolage_bar, dim7_bar, evasion_bar, gate_bars, station_bar,
 )
-from grammar.emit import Frame
 from grammar.verbs.ritornello.verbs_b import b5_close_bar, lament_bar, lift_bar
 from grammar.verbs.ritornello.verbs_chain import cascade_bars, motor_bar, tip_bar
 from grammar.verbs.ritornello.verbs_solo import (
@@ -24,26 +28,6 @@ from grammar.verbs.ritornello.verbs_tutti import hammer_bar, turn_bar
 from grammar.verbs.ritornello.verbs_walkup import walkup_bar
 
 _GATE_SPAN_BARS: int = 2
-Verb = Callable[..., int]
-
-
-def _bar_verb(fn: Callable[..., None]) -> Verb:
-    """A plain one-bar verb: script args pass through as keywords."""
-    def run(notes: list[Note], *, frame: Frame, cursor: int, args: dict) -> int:
-        fn(notes, frame=frame, bar_index=cursor, **args)
-        return 1
-    return run
-
-
-def _variant_verb(fn: Callable[..., None]) -> Verb:
-    """A one-bar verb whose `variant` = drawn cell_variant + variant_offset."""
-    def run(notes: list[Note], *, frame: Frame, cursor: int, args: dict) -> int:
-        rest: dict = {k: v for k, v in args.items() if k != "variant_offset"}
-        fn(notes, frame=frame, bar_index=cursor,
-           variant=frame.seg.params.cell_variant + args.get("variant_offset", 0),
-           **rest)
-        return 1
-    return run
 
 
 def _cascade(notes: list[Note], *, frame: Frame, cursor: int,
@@ -62,28 +46,33 @@ def _gate(notes: list[Note], *, frame: Frame, cursor: int, args: dict) -> int:
     return _GATE_SPAN_BARS
 
 
-VERBS: dict[str, Verb] = {
-    "hammer": _bar_verb(hammer_bar),
-    "turn": _variant_verb(turn_bar),
-    "walkup": _bar_verb(walkup_bar),
-    "motor": _bar_verb(motor_bar),
-    "tip": _bar_verb(tip_bar),
+# Verb name -> engine adapter (A001: a dict, no if-chain). Registered into the
+# engine-owned registry below.
+_VERBS: dict[str, Verb] = {
+    "hammer": bar_verb(hammer_bar),
+    "turn": variant_verb(turn_bar),
+    "walkup": bar_verb(walkup_bar),
+    "motor": bar_verb(motor_bar),
+    "tip": bar_verb(tip_bar),
     "cascade": _cascade,
-    "y": _bar_verb(y_bar),
-    "p": _bar_verb(p_bar),
-    "close": _bar_verb(close_bar),
-    "scaffold": _bar_verb(scaffold_bar),
-    "spin": _variant_verb(spin_bar),
-    "chain_cell": _bar_verb(chain_cell_bar),
-    "crest_close": _bar_verb(crest_close_bar),
-    "dialogue": _variant_verb(dialogue_bar),
-    "axis": _bar_verb(axis_bar),
-    "lament": _bar_verb(lament_bar),
-    "lift": _variant_verb(lift_bar),
-    "b5_close_bar": _bar_verb(b5_close_bar),
-    "station": _bar_verb(station_bar),
-    "bariolage": _bar_verb(bariolage_bar),
-    "dim7": _bar_verb(dim7_bar),
+    "y": bar_verb(y_bar),
+    "p": bar_verb(p_bar),
+    "close": bar_verb(close_bar),
+    "scaffold": bar_verb(scaffold_bar),
+    "spin": variant_verb(spin_bar),
+    "chain_cell": bar_verb(chain_cell_bar),
+    "crest_close": bar_verb(crest_close_bar),
+    "dialogue": variant_verb(dialogue_bar),
+    "axis": bar_verb(axis_bar),
+    "lament": bar_verb(lament_bar),
+    "lift": variant_verb(lift_bar),
+    "b5_close_bar": bar_verb(b5_close_bar),
+    "station": bar_verb(station_bar),
+    "bariolage": bar_verb(bariolage_bar),
+    "dim7": bar_verb(dim7_bar),
     "gate": _gate,
-    "evasion": _bar_verb(evasion_bar),
+    "evasion": bar_verb(evasion_bar),
 }
+
+for _name, _verb in _VERBS.items():
+    register(name=_name, verb=_verb)

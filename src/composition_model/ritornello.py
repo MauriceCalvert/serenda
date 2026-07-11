@@ -36,6 +36,7 @@ from ritornello.key_stations import mediant_minor
 from ritornello.plan_builder import bar_degree_progression, plan_movement
 from grammar.plan_types import Segment
 from grammar.verbs.ritornello.plan import RitornelloPlan
+import grammar.verbs.ritornello.verb_registry  # noqa: F401 (side effect: registers the ritornello verbs into the engine)
 from grammar.render_dispatch import render_segment
 from grammar.replay import shifted, truncated_at
 from rng import RngSource
