@@ -7,7 +7,7 @@ Each 4-bar window yields a legible stats line plus the fields the digest accumul
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from analysis.corpus_reader import Row, dur_name, voices
 
@@ -51,6 +51,23 @@ def similar(a: tuple[int, ...], b: tuple[int, ...]) -> float:
 
 def window_rows(rows: list[Row], lo: int, hi: int) -> list[Row]:
     return [r for r in rows if lo <= r.bar < hi]
+
+
+def bar_of(offset: float, bar_len: float) -> int:
+    """1-indexed bar for a whole-note `offset` under a constant `bar_len` (whole
+    notes per bar). The corpus tNote.bar/beat are unreliable -- the corpus builder
+    mis-computed them for most pieces (confirmed against the raw MIDI; see
+    workflow/findings/0155). Derive the bar from the reliable offset + the header
+    metre rather than trusting the stored field."""
+    assert bar_len > 0, f"bar_of: bar_len must be > 0 whole notes, got {bar_len!r}"
+    return int(offset // bar_len) + 1
+
+
+def rebar(rows: list[Row], bar_len: float) -> list[Row]:
+    """New rows with `bar` derived from offset + metre (defensive re-bar over the
+    corrupt tNote.bar). Frozen input rows are left untouched; beat is not recomputed
+    (the digest never reads it)."""
+    return [replace(r, bar=bar_of(r.offset, bar_len)) for r in rows]
 
 
 def _return_marker(sig: tuple[int, ...], sigs: list[tuple[int, tuple[int, ...]]]) -> str:

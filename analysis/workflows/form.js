@@ -17,6 +17,13 @@ const LABEL = A.label || A.workset || 'the work-set'
 if (!digests || !Object.keys(digests).length) throw new Error('form.js: args needs {form_digests}; run analysis/run.py first')
 const NUMS = (A.nums && A.nums.length ? A.nums : Object.keys(digests).map(Number)).sort((a, b) => a - b)
 const digestPath = (n) => digests[String(n)]
+// Optional authoritative anchor (scholarly catalogue) carried on A.feats; no-op for a
+// work-set whose feats carry no key_auth. The digest's inferred key is noise.
+const anchorOf = (n) => {
+  const f = (A.feats || []).find((x) => x.n === n) || {}
+  if (!f.key_auth) return ''
+  return `AUTHORITATIVE home key from a scholarly catalogue (trust over the digest's inferred key): ${f.key_auth}, key_signature ${f.key_sig}, meter_class ${f.meter_class}${f.catalogue_note ? '; NOTE: ' + f.catalogue_note : ''}.\n\n`
+}
 
 const READ = 'A FORM DIGEST is a whole-piece structural summary read from the corpus DB (the FULL piece). It lists, per 4-bar window: the fastest currency, notes/bar, the RH:LH onset split, the homorhythm (0=independent voices, 1=locked), the register lo-hi (MIDI), the bass pitch-class, and a `~bX` marker when that window RECURS earlier material (`~b1(OPENING)` = the head returns = a ritornello/da-capo). Below the table: the TONAL PATH (bass root per window -> the modulation journey), the CADENCE/ARREST windows (a long note or sparse texture = a phrase/section close), and a RETURNS summary. The inferred key is noise -- read the tonic from the bass path; the metre is only the INITIAL signature (changes are unrecorded, so infer a new section from a currency/feel/register shift + a cadence + fresh texture).'
 
@@ -69,6 +76,7 @@ phase('FormProfile')
 const profiles = (await parallel(NUMS.map((n) => () =>
   agent(
     `Analyse the WHOLE-PIECE FORM of ${LABEL} piece ${n}. Read its form digest: ${digestPath(n)}\n\n${READ}\n\n` +
+    anchorOf(n) +
     `Determine: (1) the FORM SCHEME (binary / rounded-binary / da-capo-ternary / ritornello / through-composed / fast-slow(-fast) / fugato-then-dance / sectional-toccata / variation -- pick the best fit and say why); (2) the SECTIONS as bar ranges with a one-phrase character each (texture + currency + key), reading boundaries from currency/register/homorhythm shifts + cadence windows + fresh material; (3) the DEVELOPMENT -- how material is spun/sequenced/varied across the span; (4) the CADENCE + TONAL architecture -- where the real structural cadences fall and the overall modulation journey and home-key return; (5) the THEMATIC RETURNS (the ~bX / ~b1(OPENING) markers -- does the head come back? a ritornello refrain? a da capo?); (6) 2-4 DISTINCTIVE form features. Cite window bar-numbers. Note if a section recurring verbatim early is a written-out ||: :|| repeat, not a development.`,
     { label: `form:${n}`, phase: 'FormProfile', schema: PROFILE_SCHEMA },
   ),

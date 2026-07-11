@@ -20,6 +20,13 @@ const ROOT = A.repo_root
 if (!canonical || !feats || !feats.length) throw new Error('opening.js: args needs {opening_notes, feats}; run analysis/run.py first')
 const nums = (A.nums && A.nums.length ? A.nums : Object.keys(canonical).map(Number)).sort((a, b) => a - b)
 const featOf = (n) => feats.find((f) => f.n === n)
+// Optional authoritative anchor (scholarly catalogue) folded into feats by run.py /
+// an enrichment step; no-op for a work-set whose feats carry no key_auth.
+const anchorOf = (n) => {
+  const f = featOf(n) || {}
+  if (!f.key_auth) return ''
+  return `AUTHORITATIVE key/metre for piece ${n} from a scholarly catalogue -- trust this over the inferred header key: key=${f.key_auth}, key_signature=${f.key_sig}, meter_class=${f.meter_class}${f.catalogue_note ? '; NOTE: ' + f.catalogue_note : ''}.\n\n`
+}
 
 const PARSE = 'A .note file is a text score: `## key value` header lines (inferpitch/infermode = a NOISY inferred key, timenum/timeden = metre, tempo, tracks) then a CSV whose columns are offset,midi,duration,track,bar,beat,pitch,lyric. All times are in WHOLE notes (0.0625=16th, 0.03125=32nd, 0.125=8th, 0.25=quarter, 0.5=half, 1=whole). Distinct `track` values are separate voices/hands; group by track to read each line. Same offset across tracks = simultaneity. A pitch recurring at successive offsets in one voice = a pedal/axis tone. Trust the notes over the inferred header key.'
 
@@ -121,6 +128,7 @@ const profiles = (await parallel(nums.map((n) => () =>
     `You are analysing ONE opening from ${LABEL} (piece ${n}, first <=128 notes only -- do NOT speculate past the extract).\n\n` +
     `Read the .note file: ${canonical[n]}\n\n${PARSE}\n\n` +
     `Mechanical features already computed (a GUIDE, not gospel; verify against the notes): ${JSON.stringify(featOf(n))}\n\n` +
+    anchorOf(n) +
     `Produce a rigorous structural profile of the opening. Determine the true home key + mode from the notes (the header key is often wrong). Describe: the head gesture (bar 1 -- contour, rhythm, texture); the two-voice relationship (imitative/fugato? homophonic melody+accompaniment? bariolage with a repeated inner axis-tone? dialogue/carrier-swap between hands? which hand leads?); the rhythmic currency and any pedal/axis-tone recurrence and its period; 2-5 figuration/motivic cells described ABSTRACTLY (contour + rhythm + function -- NEVER a literal pitch template); the bass character (walking/stepwise vs arpeggiated/leaping vs sustained-pedal vs slow harmonic); the opening harmonic motion (first progression, any sequence/Fortspinnung, tonicisation, cadence within the extract); and the 2-4 most DISTINCTIVE features. End with a concise texture label.`,
     { label: `profile:${n}`, phase: 'Profile', schema: PROFILE_SCHEMA },
   ),

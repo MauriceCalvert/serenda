@@ -23,3 +23,11 @@ def telemann_db() -> str:
     if not os.path.isfile(path):
         pytest.skip(f"telemann.db not available at {path} (set SERENDA_CORPUS)")
     return path
+
+
+@pytest.fixture
+def bach_db() -> str:
+    path = os.path.join(_corpus_dir(), "bach.db")
+    if not os.path.isfile(path):
+        pytest.skip(f"bach.db not available at {path} (set SERENDA_CORPUS)")
+    return path
