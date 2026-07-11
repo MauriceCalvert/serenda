@@ -1,5 +1,42 @@
 # Completed
 
+## 2026-07-11 (14:28) — Gesture-stream ruler (finding #118 D1) + falsifiable validator
+
+ï»¿Built the gesture-stream acceptance RULER (finding #118 Deliverable 1) -- the
+composer-CHARACTER instrument -- as a maintained repo tool + falsifiable validator.
+On s/gesture-stream (design milestone already on master @e3dc445).
+
+WHAT: analysis/gesture_{verbs,features,regions,stats,ruler}.py + tests/gesture_ruler_test.py.
+- gesture_verbs: the FROZEN 6-tonal + 6-rhythm alphabet + declarative first-match
+  classifiers (A001), lifted from the validated validate_method2.py so the proof holds.
+- gesture_features: the 29-d vector (melody/bass reduction + coordination); tonic-invariant.
+- gesture_regions: bulk-load a region from the sanctioned gestures/corpus/*.db (InferPitch
+  tonic, not keypitch). ONE query, not per-piece corpus_reader.load_piece (7s/piece ->
+  ~1h/region on these unindexed DBs -- caught + fixed during verification).
+- gesture_stats: z-score/centroid/LOO/permutation-p + the NEW set-vs-region membership
+  scorer (the acceptance semantics the prototype lacked).
+- gesture_ruler: API + CLI + the battery.
+
+VALIDATOR (cannot-fail-proves-nothing): 10 tests pass. UNIT tier (no corpus, always runs):
+classifiers read contour/duration, identical distributions do NOT separate, disjoint ones
+DO, membership ranks correctly, shuffle preserves the grid. CORPUS tier (skip when the
+gitignored DBs are absent; runs in the main checkout): must-flag Bach vs Telemann (p<0.05,
+LOO>0.6), must-not-flag Bach vs Bach (null LOO<0.6), order-scramble collapses the separation.
+
+RULINGS honoured (2026-07-11): the ruler is a CHARACTER/provenance floor, EXEMPT from "ear
+is the only oracle" (measures provenance, not quality), never a taste score; regions =
+sanctioned corpus DBs, not all.db. Finding #118 D1 -> IMPLEMENTED (D2/D3 open); rules
+D009->V001; the cited gesture_stream_method.md revived (doc-drift closed).
+
+VERIFY: lawcheck clean (M008/A001/A009/no-print) on all 5 modules + the test; 10/10 pytest;
+validate.py OK (146 findings).
+
+BOB (perceptual): nothing to hear -- a measuring instrument, not a generator.
+CHAZ (architectural): the throwaway research ruler (raw SQL on all.db, module-global RNG,
+keypitch) is now a maintained tool routed through the sanctioned corpus reader, seeded
+explicitly, split into small single-purpose modules, with a falsifiable validator that runs
+in the harness -- the reverse of the prototype's sins.
+
 ## Bob (perceptual)
 
 The fore-statement no longer clangs. The bass had been marching in bare octaves

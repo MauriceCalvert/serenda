@@ -3,7 +3,7 @@ id: 118
 slug: gesture-stream-2voice-composer
 severity: medium
 scope: src/subject_generator, src/composition_model (2-voice), gestures/, tools (ruler)
-rules: [A003, A005, D004, D009]
+rules: [A003, A005, D004, V001]
 blocked_by: []
 disposition: open
 ---
@@ -55,6 +55,24 @@ failure). The ruler now supplies one. Acceptance is no longer ear-only.
      existing `subject_generator`** (the boundary, §4 of the design note:
      gestures own texture, NOT melodic identity), answered by the other voice
      for contrapuntal composers (imitation degree is mined, per composer).
+
+## Progress
+
+- **D1 (ruler) — IMPLEMENTED** (2026-07-11, s/gesture-stream). Promoted to
+  `analysis/gesture_{verbs,features,regions,stats,ruler}.py` + the falsifiable
+  validator `tests/gesture_ruler_test.py` (unit tier + corpus battery: must-flag
+  Bach vs Telemann, must-not-flag Bach vs Bach, order-scramble collapse — all
+  green). Deltas from the deliverable-1 text, per operator rulings 2026-07-11
+  (gesture_stream_method.md §8, [[character-ruler-exempt-from-ear-oracle]]): regions
+  score against the sanctioned per-composer `gestures/corpus/*.db` (NOT `all.db`);
+  the tonic is the INFERRED key (`InferPitch`), not `keypitch`; the 6-verb ruler
+  alphabet is frozen (the "7 tonal verbs" above is the finer GENERATOR vocab). The
+  ruler is a CHARACTER floor, exempt from "ear is the only oracle," never a taste
+  score. (Region loading is bulk-queried — the per-piece corpus_reader path is ~7s
+  each on these unindexed DBs.)
+- **D2** (authored grammar) + **D3** (the four layers as a GestureStreamModel)
+  remain OPEN; design in `docs/Tier3_Design/gesture_stream_method.md` (now revived,
+  closing the doc-drift this finding cited).
 
 ## Acceptance
 
