@@ -62,8 +62,10 @@ def prepare(workset_name: str, corpus_dir: str, out_dir: str, *, limit: int = 12
                                   note_text(load_piece(conn, pid, limit=limit)))
         forms[str(i)] = _write(os.path.join(fm_dir, f"{i}.txt"), digest(conn, i, pid))
     assert feats, f"workset {ws.name}: no features; refusing to launch a workflow on nothing"
-    return {"workset": ws.name, "db": ws.db, "nums": sorted(chosen),
-            "feats": feats, "opening_notes": openings, "form_digests": forms}
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    return {"workset": ws.name, "label": ws.name, "repo_root": repo_root, "db": ws.db,
+            "nums": sorted(chosen), "feats": feats, "opening_notes": openings,
+            "form_digests": forms}
 
 
 def main() -> None:

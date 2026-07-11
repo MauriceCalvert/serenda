@@ -20,7 +20,13 @@ rhythm/figuration, harmony/tonal, plagiarism); every lens claim and the three
 genre picks were adversarially re-verified against the raw note rows. The full
 profiles, lens reports, verdicts and the deterministic feature table are archived
 in [telemann_fantaisie_analysis/](telemann_fantaisie_analysis/)
-(`workflow_result.json`, `features.json`, `extract_features.py`).*
+(`workflow_result.json`, `features.json`).*
+
+*Tooling note: the `extract_features.py` / `form_digest.py` / `*_workflow.js` that ran
+this pass have since been generalised into the reusable `analysis/` harness
+([analysis_harness.md](analysis_harness.md)) — `analysis/features.py` +
+`analysis/form_digest.py` over `analysis/corpus_reader.py`, driven by `analysis/run.py`
++ `analysis/workflows/`. The committed JSON above remains the numeric record.*
 
 *Method mirrors [bwv1054_grammar.md](bwv1054_grammar.md): the abstract verbs,
 contracts, proportions and joints are grammar and may be reused; **quoted pitch

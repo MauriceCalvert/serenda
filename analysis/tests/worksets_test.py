@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import os
 import sqlite3
-import sys
 
 import pytest
 
@@ -11,9 +10,6 @@ from analysis.worksets import Workset, _sort_key, load_workset, select_workset
 
 _WS_DIR = os.path.normpath(
     os.path.join(os.path.dirname(__file__), "..", "data", "worksets"))
-_EXTRACT_DIR = os.path.normpath(os.path.join(
-    os.path.dirname(__file__), "..", "..", "docs", "Tier3_Design",
-    "telemann_fantaisie_analysis"))
 
 
 def check_load_shipped_worksets() -> None:
@@ -42,16 +38,15 @@ def check_sort_key_full_tiebreak() -> None:
     assert hi > lo                  # same tracks + named -> max id wins
 
 
-def check_select_reproduces_canonical_set(telemann_db) -> None:
-    if _EXTRACT_DIR not in sys.path:
-        sys.path.insert(0, _EXTRACT_DIR)
-    from extract_features import canonical_set  # the golden the port must reproduce
-
+def check_select_telemann_25_fantaisies(telemann_db) -> None:
+    # Phase A proved select_workset == extract_features.canonical_set exactly; that
+    # original is retired, so the ongoing guard is the stable TWV-33 invariant.
     conn = sqlite3.connect(f"file:{telemann_db}?mode=ro", uri=True)
     ws = load_workset(os.path.join(_WS_DIR, "telemann_fantaisie.yaml"))
     got = select_workset(conn, ws)
-    assert got == canonical_set(conn)
+    assert set(got) == set(range(1, 14)) | set(range(25, 37))   # the 25 canonical numbers
     assert len(got) == 25
+    assert all(isinstance(pid, int) and pid > 0 for pid in got.values())
 
 
 def check_empty_match_throws(telemann_db) -> None:

@@ -18,10 +18,9 @@ their voices, `tNote(track, midiNote, Offset, rawOffset, Duration, rawDuration, 
 beat)` their notes, `tMeta(piece, type, value)` the header — all surfaced through the
 `vPiece` view. Order a piece's notes by **`rawOffset`** (the un-quantised onset;
 `Offset` is quantised). Read a worked precedent before writing query code (API
-Discovery): `docs/Tier3_Design/telemann_fantaisie_analysis/extract_features.py`
-(features + canonical-set dedup) and its `form_digest.py` (whole-piece structural
-digest) are the templates, and `gestures/tools/build_samples.py` is the reference
-reader. The baroque corpus DBs hold **full pieces**, so form and development are
+Discovery): the `analysis/` harness — `corpus_reader.py` (the DB reader), `features.py`
+(features; work-set dedup via `worksets.py`) and `form_digest.py` (whole-piece
+structural digest) — plus `gestures/tools/build_samples.py` (the reference reader). The baroque corpus DBs hold **full pieces**, so form and development are
 already present — no extraction step.
 
 **The `.note` samples are for GESTURE analysis only.** Head-gesture vocabulary is
