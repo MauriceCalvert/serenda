@@ -7,6 +7,7 @@ export const meta = {
     { title: 'Vocabulary', detail: 'head-gesture / two-voice / rhythm / harmony / plagiarism lenses' },
     { title: 'Reuse', detail: 'minimal code delta over existing models/idioms' },
     { title: 'Verify', detail: 'adversarial check of the picks against raw notes' },
+    { title: 'Synthesis', detail: 'render the prose dossier' },
   ],
 }
 
@@ -181,4 +182,11 @@ const verds = (await parallel(taxonomy.three_picks.map((p) => () =>
   ),
 ))).filter(Boolean)
 
-return { profiles, taxonomy, vocab, reuse, verds }
+// ---- Phase 6: synthesise the prose dossier (analysis/dossier.py is the fallback) ----
+phase('Synthesis')
+const result = { profiles, taxonomy, vocab, reuse, verds }
+const dossier = await agent(
+  `Write a concise analysis DOSSIER (markdown) for ${LABEL} from this structured opening analysis. Cover: the archetypes and the 3 maximally-distinct picks (key/metre/tempo/model each); the vocabulary by lens (flag dialect vs generic vs off-limits); the reuse map (composition_model + minimal new code per pick); and the verification verdicts. Ground every claim in piece numbers; prose + short lists, no code.\n\nRESULT:\n${JSON.stringify(result)}`,
+  { label: 'synthesis', phase: 'Synthesis' },
+)
+return { ...result, dossier }

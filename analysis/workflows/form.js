@@ -6,6 +6,7 @@ export const meta = {
     { title: 'FormTaxonomy', detail: 'cluster whole-piece forms' },
     { title: 'FormVocab', detail: 'section-grammar / development / cadence-tonal / reprise' },
     { title: 'FormVerify', detail: 'adversarial check against the digests' },
+    { title: 'Synthesis', detail: 'render the prose dossier' },
   ],
 }
 
@@ -115,4 +116,11 @@ const verds = (await parallel(claims.map((c) => () =>
   ),
 ))).filter(Boolean)
 
-return { profiles, taxonomy, vocab, verds }
+// ---- Phase 5: synthesise the prose dossier (analysis/dossier.py is the fallback) ----
+phase('Synthesis')
+const result = { profiles, taxonomy, vocab, verds }
+const dossier = await agent(
+  `Write a concise whole-piece FORM dossier (markdown) for ${LABEL} from this structured analysis. Cover: the form types + the dominant architecture; the section grammar; the development/travel grammar; the cadence + tonal architecture; the reprise grammar; and the verification verdicts. Ground claims in piece numbers + window bars; prose + short lists, no code.\n\nRESULT:\n${JSON.stringify(result)}`,
+  { label: 'synthesis', phase: 'Synthesis' },
+)
+return { ...result, dossier }
