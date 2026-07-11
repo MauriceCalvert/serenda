@@ -31,6 +31,7 @@ class Workset:
     tiebreak: tuple[str, ...] = ()       # ordered subset of _TIEBREAKS
     named_token: str = ""                # substring marking the 'named' encoding
     pieces: tuple[int, ...] = ()         # ad-hoc explicit ids (skips regex/dedup)
+    voice_roles: str = "keyboard_2hand"  # how features.py splits voices (S10.3, ratified)
 
 
 def load_workset(path: str) -> Workset:
@@ -52,7 +53,8 @@ def load_workset(path: str) -> Workset:
     assert "prefer_named" not in tiebreak or named, (
         f"workset {raw['name']}: tiebreak 'prefer_named' needs a 'named_token'")
     return Workset(name=str(raw["name"]), db=str(raw["db"]), index_patterns=patterns,
-                   tiebreak=tiebreak, named_token=named, pieces=pieces)
+                   tiebreak=tiebreak, named_token=named, pieces=pieces,
+                   voice_roles=str(raw.get("voice_roles", "keyboard_2hand")))
 
 
 def _index_of(source_file: str, patterns: tuple[str, ...]) -> int | None:
@@ -88,3 +90,16 @@ def select_workset(conn: sqlite3.Connection, ws: Workset) -> dict[int, int]:
     assert cands, (f"workset {ws.name}: no vPiece.sourceFile matched "
                    f"{list(ws.index_patterns)} in {ws.db}")
     return {idx: max(c)[1] for idx, c in cands.items()}
+
+
+def workset_path(name: str) -> str:
+    """Resolve a work-set name to its descriptor under analysis/data/worksets/."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    return name if name.endswith(".yaml") else os.path.join(
+        here, "data", "worksets", f"{name}.yaml")
+
+
+def default_corpus() -> str:
+    """The corpus dir: $SERENDA_CORPUS, else <repo>/gestures/corpus (gitignored DBs)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    return os.environ.get("SERENDA_CORPUS") or os.path.join(here, "..", "gestures", "corpus")
