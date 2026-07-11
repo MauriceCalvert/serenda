@@ -109,3 +109,15 @@ def dur_name(d: float) -> str:
     """Nearest note-value name for a whole-note duration, else the raw number."""
     best = min(_DUR_NAMES, key=lambda k: abs(k - d))
     return _DUR_NAMES[best] if abs(best - d) < 1e-4 else f"{d:.4f}"
+
+
+def note_text(piece: Piece) -> str:
+    """Serialise a Piece to the `.note` text format (header + CSV) -- the opening/gesture
+    digest the analysis workflows read. Mirrors build_samples' serialisation (DRY debt,
+    workflow/todo.md): a piece's opening dumped from the DB, never from samples/."""
+    lines = [f"## sourceFile {piece.header.get('sourcefile', '')}"]
+    lines += [f"## {f.lower()} {piece.header.get(f.lower(), '')}" for f in _META_FIELDS]
+    lines.append("offset,midi,duration,track,length,bar,beat,pitch,lyric")
+    lines += [f"{r.offset:g},{r.midi},{r.duration:g},{r.track},,{r.bar},{r.beat:g},{r.pitch},"
+              for r in piece.rows]
+    return "\n".join(lines) + "\n"
