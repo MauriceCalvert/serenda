@@ -11,10 +11,10 @@ recipes are key-free in length (the program fit never sees the home key).
 from dataclasses import fields as dataclass_fields
 from fractions import Fraction
 
-from ritornello.bar_interpreter import load_bar_programs
+from grammar.bar_interpreter import load_bar_programs
 from grammar.plan_types import SegmentParams
 from grammar.program_types import Entry, ProgramTable
-from ritornello.skeleton_composer import compose, load_skeletons, recipe_kind
+from grammar.skeleton_lang import compose, load_skeletons, recipe_kind
 
 # Planner-owned SegmentParams draws: never bindable from the program table.
 _PLANNER_OWNED: frozenset[str] = frozenset({"cell_variant", "scalar_bias"})

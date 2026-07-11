@@ -9,9 +9,9 @@ import pytest
 import yaml
 
 import grammar.verbs.ritornello.verb_registry  # noqa: F401 (registers the ritornello verbs the bar-program validator checks against)
-from ritornello.bar_interpreter import load_bar_programs, parse_programs
-from ritornello.program_loader import load_program, parse_program
-from ritornello.skeleton_composer import compose, parse_skeletons
+from grammar.bar_interpreter import load_bar_programs, parse_programs
+from grammar.program_loader import load_program, parse_program
+from grammar.skeleton_lang import compose, parse_skeletons
 from grammar.tables import cell_rows, parse_cells
 
 _DATA_DIR: Path = Path(__file__).resolve().parents[1] / "data" / "ritornello"

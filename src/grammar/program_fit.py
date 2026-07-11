@@ -15,8 +15,8 @@ against a fixed internal key.
 import random
 
 from grammar.plan_types import ProgramFit, fit_value
-from ritornello.program_loader import load_program
-from ritornello.program_segments import expand_entries, spec_bars
+from grammar.program_loader import load_program
+from grammar.segments import expand_entries, spec_bars
 from grammar.program_types import ProgramTable
 
 _SEED_PROGRAM_SALT: int = 1054

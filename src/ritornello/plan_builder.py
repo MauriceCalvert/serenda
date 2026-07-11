@@ -9,8 +9,8 @@ from fractions import Fraction
 
 from grammar.plan_types import Segment
 from grammar.verbs.ritornello.plan import RitornelloPlan
-from ritornello.program import fit_program
-from ritornello.program_segments import build_segments
+from grammar.program_fit import fit_program
+from grammar.segments import build_segments
 
 _SEED_SEGMENTS_SALT: int = 10541
 

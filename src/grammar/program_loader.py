@@ -11,9 +11,9 @@ from pathlib import Path
 
 import yaml
 
-from ritornello.key_stations import key_symbols
+from grammar.key_resolver import key_symbols
 from grammar.program_types import Entry, FieldRange, ProgramTable
-from ritornello.program_validate import validate_program
+from grammar.program_validate import validate_program
 
 _PROGRAM_PATH: Path = (
     Path(__file__).resolve().parents[2] / "data" / "ritornello" / "program.yaml"

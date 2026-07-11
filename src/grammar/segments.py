@@ -12,11 +12,11 @@ assembled -- RitornelloPlan replays the A segments (bwv1054_genre.md S4).
 from dataclasses import dataclass
 from fractions import Fraction
 
-from ritornello.key_stations import resolve_key
+from grammar.key_resolver import resolve_key
 from grammar.plan_types import ProgramFit, Segment, SegmentParams
-from ritornello.program_loader import load_program
+from grammar.program_loader import load_program
 from grammar.program_types import Entry, ProgramTable
-from ritornello.skeleton_composer import compose
+from grammar.skeleton_lang import compose
 from rng import RngSource
 
 _CELL_VARIANTS: int = 4

@@ -32,7 +32,7 @@ from planner import arc_planner, cadence_planner
 from planner.key_planner import dominant, relative
 from planner.plan_invariants import validate_figuration_invariants
 from ritornello.grid_builder import build_grid
-from ritornello.key_stations import mediant_minor
+from grammar.key_resolver import mediant_minor
 from ritornello.plan_builder import bar_degree_progression, plan_movement
 from grammar.plan_types import Segment
 from grammar.verbs.ritornello.plan import RitornelloPlan
