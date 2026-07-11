@@ -41,3 +41,18 @@ in-copyright ones are **not** redistributed with this repository.
 
 If you want the modern works, buy them -- they are worth it, and the
 authors deserve the royalty.
+
+## Datasets (included)
+
+- `docs/Tier6_Reference/bach_catalogue/` -- a J.S. Bach works catalogue with
+  key, time signature and meter, built 2026-07-11 from public web sources
+  (see its `README.md` for columns, coverage and rebuild steps). Two provenances,
+  both redistributable:
+  - Work list (title/key/scoring/date, complete BWV) -- the English Wikipedia
+    *List of compositions by Johann Sebastian Bach* (CC-BY-SA 4.0).
+  - Per-piece time signature + meter + key signature -- parsed from digitised
+    Humdrum **kern editions (craigsapp/{bach-370-chorales, art-of-the-fugue,
+    bach-musical-offering}, humdrum-tools/{bach-wtc, inventions},
+    musedata/{humdrum-bach-chorales-185, humdrum-bach-brandenburg}), aggregated
+    by humdrum-tools/humdrum-data. These are free scholarly encodings of
+    public-domain scores.
