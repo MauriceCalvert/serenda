@@ -43,6 +43,16 @@ _CADENCE_ATTACK: Fraction = Fraction(1, 8)   # the two short pre-cadential chord
 _CADENCE_ARRIVAL: Fraction = Fraction(1)     # the long, weighty tonic (DAAH)
 
 
+def close_end(*, t: Fraction, cadence: bool) -> Fraction:
+    """The offset just past a close beginning at ``t``: the ta-da-DAAH cadential
+    flourish (``cadence`` True, ``cadential_close``) or the half-note held-tonic PAC
+    (``close_pac``). The ONE source of the close's total span, so the planner can
+    size the piece from the plan alone (no note render) and ``render_full_prelude``
+    can assert its executed close matches -- the two branches ``render_prelude``
+    returns, kept here beside the closes they mirror."""
+    return t + (2 * _CADENCE_ATTACK + _CADENCE_ARRIVAL) if cadence else t + CLOSE_DURATION
+
+
 def _octave_near(pc: int, anchor: int) -> int:
     """The pitch of pitch-class ``pc`` in the octave nearest ``anchor``."""
     base: int = anchor - anchor % 12 + pc

@@ -1,28 +1,28 @@
 """Tower-plan bridge for the FortspinnungModel registry wrapper.
 
 The fortspinnung tower composes a full prelude as a self-contained
-``list[PeriodEvent]`` + ``PlanStep`` stream (figuration/fortspinnung/
-full_prelude.py), never through ``compose()``. This module is the model
-layer's read-only bridge to it: it runs the tower once for a brief and exposes
-the derived quantities the registry seams need -- the per-step onsets (from the
-pure ``step_spans`` clock, prelude_planner_design.md), the per-step spans, and
-the sounded end offset. Nothing here mutates the tower (A009 downward import,
-composition_model -> fortspinnung); the run is deterministic per (home, seed)
-(A005), so the three seams that call it independently agree.
+``list[PeriodEvent]`` + ``PlanStep`` stream (figuration/fortspinnung/), now split
+into a cheap PLAN phase (``plan_full_prelude`` -> ``TowerPlan``) and a RENDER phase
+(``render_full_prelude``). This module is the model layer's bridge to it: it PLANS
+the tower for a brief -- deterministic per (home, seed), A005 -- and exposes the
+plan to the registry seams, which read the length, key journey and modulating grid
+off it; only ``render_body`` renders notes (``render_tower_notes``). Nothing here
+mutates the tower (A009 downward import, composition_model -> figuration). The plan
+is cheap, so the three planning seams recompute it (like RitornelloModel) rather
+than reverse-engineering it from a render -- planning precedes rendering (A008).
 """
 
 import math
-from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import ResolvedBrief
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.forms_load import load_form
-from figuration.fortspinnung.full_prelude import compose_full_prelude
+from figuration.fortspinnung.full_prelude import plan_full_prelude
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.keys import Key, key_from_name
 from figuration.fortspinnung.plan import PlanStep
-from figuration.fortspinnung.prelude import step_spans
+from figuration.fortspinnung.tower import TowerPlan, render_full_prelude
 from theory.metre import bar_length
 
 # The fortspinnung genre's prelude recipes (forms.yaml), BOTH ear-approved
@@ -44,56 +44,49 @@ def prelude_form(seed: int) -> str:
     return PRELUDE_FORMS[seed % len(PRELUDE_FORMS)]
 
 
-def compose_tower(home: Key, seed: int) -> tuple[
-    list[PeriodEvent], tuple[PlanStep, ...], HeadGesture, Fraction,
-]:
-    """The wrapper's one fortspinnung tower call -- kept in ONE place so
-    render_tower and emergent_total_bars stay in sync. bass_climax (fix A) +
-    applied (fix C) + voiced=False (2-voice, finding
-    0128); the seed picks the FORM (prelude_form) and, within it, the
-    gate-passing head -- a different seed is a different prelude, down to the
-    harmonic gait of its legs."""
-    return compose_full_prelude(
+def _plan(home: Key, seed: int) -> TowerPlan:
+    """The wrapper's one fortspinnung PLAN call -- kept in ONE place so plan_tower,
+    compose_tower and emergent_total_bars stay in sync. bass_climax (fix A) +
+    applied (fix C) + voiced=False (2-voice, finding 0128); the seed picks the FORM
+    (prelude_form) and, within it, the gate-passing head -- a different seed is a
+    different prelude, down to the harmonic gait of its legs. No render."""
+    return plan_full_prelude(
         home=home, voiced=False, bass_climax=True, applied=True,
         form=load_form(prelude_form(seed)), final_repeats=PRELUDE_FINAL_REPEATS,
         seed=seed)
 
 
-@dataclass(frozen=True)
-class TowerRender:
-    """One deterministic run of the fortspinnung tower for a brief: its events,
-    the PlanStep stream, and the per-step timing derived from step_spans (the
-    one clock the executor and any window analysis share)."""
-
-    events: list[PeriodEvent]
-    plan: tuple[PlanStep, ...]
-    onsets: tuple[Fraction, ...]     # whole-note start offset of each PlanStep
-    spans: tuple[Fraction, ...]      # whole-note span of each PlanStep
-    end: Fraction                    # offset just past the final close
-
-
-def render_tower(brief: ResolvedBrief) -> TowerRender:
-    """Run the tower for ``brief`` (compose_tower) -- the prelude in the brief's
+def plan_tower(brief: ResolvedBrief) -> TowerPlan:
+    """Plan the tower for ``brief`` (no note render) -- the prelude in the brief's
     home key, the seed picking the form AND the head. Deterministic per (home,
     seed), so plan_spine, build_sections and render_body each call it and get the
-    same events, plan and timing; a different seed is a different prelude."""
-    events, plan, head, end = compose_tower(key_from_name(brief.home_key), brief.seed)
-    spans: tuple[Fraction, ...] = step_spans(plan, head)
-    onsets: list[Fraction] = []
-    t: Fraction = Fraction(0)
-    for s in spans:
-        onsets.append(t)
-        t += s
-    return TowerRender(
-        events=events, plan=plan, onsets=tuple(onsets), spans=spans, end=end,
-    )
+    same plan, timing and grid; only render_body then renders (render_tower_notes)."""
+    return _plan(key_from_name(brief.home_key), brief.seed)
+
+
+def render_tower_notes(tp: TowerPlan) -> list[PeriodEvent]:
+    """The tower's events for a planned ``tp`` -- the SINGLE note render, called
+    only by render_body. The pitches/onsets/durations/voices are the tower's
+    verbatim (byte-for-byte); the grid is not consulted here."""
+    return render_full_prelude(tp)
+
+
+def compose_tower(home: Key, seed: int) -> tuple[
+    list[PeriodEvent], tuple[PlanStep, ...], HeadGesture, Fraction,
+]:
+    """Plan AND render the tower in one call: (events, plan, head, end). The bridge
+    seams no longer use this (they plan cheaply and render only in render_body); it
+    is the one-shot convenience the audition / leg-engine tests compare against."""
+    tp: TowerPlan = _plan(home, seed)
+    return render_full_prelude(tp), tp.plan, tp.head, tp.end
 
 
 def emergent_total_bars(brief: ResolvedBrief) -> int:
     """The whole-bar count the spun tour occupies (rounded up) -- fortspinnung's
-    OWN length, emergent from (home_key, seed). The model self-sizes to this and
-    IGNORES any requested total_bars (operator ruling 2026-07-06: fortspinnung
-    naturally has N bars; other genres use total_bars). One source: every seam
-    (FortspinnungModel.resolve_total_bars, the plan_spine coverage assert) reads
-    the same number, so the frame can never diverge from the tour it holds."""
-    return math.ceil(render_tower(brief).end / bar_length(metre=brief.metre))
+    OWN length, emergent from (home_key, seed), read off the PLAN (no render). The
+    model self-sizes to this and IGNORES any requested total_bars (operator ruling
+    2026-07-06: fortspinnung naturally has N bars; other genres use total_bars). One
+    source: every seam (FortspinnungModel.resolve_total_bars, the plan_spine
+    coverage assert) reads the same number, so the frame can never diverge from the
+    tour it holds."""
+    return math.ceil(plan_tower(brief).end / bar_length(metre=brief.metre))

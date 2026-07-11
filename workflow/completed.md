@@ -1,5 +1,61 @@
 # Completed
 
+## 2026-07-11 (12:55) — Fortspinnung plan-first split (tower plan/render; S7 first step)
+
+ï»¿Split the fortspinnung tower into a PLAN phase and a RENDER phase so the registry
+seams plan cheaply and render once -- the operator-directed "plan-first split
+only" (the byte-safe endpoint of the genre_taxonomy.md S7 "two figuration
+planners" convergence). On s/fortspinnung-planfirst.
+
+WHY: FortspinnungModel was the sole model that composed the whole prelude up front
+and REVERSE-ENGINEERED a FormalPlan from the finished events -- render_tower ran
+the full composition up to 4x per piece (resolve_total_bars, plan_spine,
+build_sections, render_body), agreeing only by A005 determinism; the grid was
+cosmetic (events_to_notes read it for a degree label only) and the notes were
+copied verbatim. That inverts the codebase invariant "plan precedes render; render
+reads the plan; only render_body renders notes."
+
+WHAT:
+- figuration/fortspinnung/tower.py (new): TowerPlan dataclass + render_full_prelude
+  (render_prelude + vordersatz_fill; asserts rendered end == plan-predicted end).
+- figuration/fortspinnung/full_prelude.py: plan_full_prelude (plan half -- form/
+  lock/tour/gated-head/compile + timing, no render); compose_full_prelude now =
+  render_full_prelude(plan_full_prelude(...)), byte-identical for its ~15 callers.
+- figuration/fortspinnung/period_cadence.py: close_end (one source of the close's
+  span, so length is plan-derivable without a render).
+- composition_model/fortspinnung_plan.py: render_tower/TowerRender -> plan_tower ->
+  TowerPlan + render_tower_notes; emergent_total_bars now render-free; compose_tower
+  kept as a one-shot compat shim (test-pinned).
+- composition_model/fortspinnung_model.py: resolve_total_bars/plan_spine/
+  build_sections call the cheap plan_tower; only render_body calls render_tower_notes.
+
+RESULT: whole-tower recomposition 4x -> 1x per piece; plan precedes render; grid
+upstream of the notes; the determinism-crutch for the render replaced by an
+explicit end cross-check. BYTE-IDENTICAL (SHA-256 over 4510 tower events across
+C/Am/G/Em x seeds 42/43 and 2248 pipeline notes across C/Am x 42/43).
+
+VERIFY: byte-identity PASS; lawcheck clean (M008/A009) on all touched+new files;
+170 targeted tests pass (145 fortspinnung/prelude/composition_model + 25 driver/
+compose); validate.py OK. compose fortspinnung C/42 -> 537 notes, 27 bars, 0 shared
+cadences, 70 grid slots (unchanged; the 179 traced-not-raised faults are
+pre-existing -- identical notes+plan -> identical checker output).
+
+NOT DONE (deferred, filed as finding 0152): the full convergence -- folding the
+tower's chord-grained PlanStep planner into the figuration form's bar-quantised
+FigurationSpec planner (needs new shared domain vocabulary; the balloon Phase 1
+refused; risks the ear-approved sound). genre_taxonomy.md S7 updated.
+
+BOB (perceptual): nothing to hear -- the render is byte-identical to the ear-
+approved fortspinnung_C_42; same tour, same perpetual 16ths, same 2.5-voice fore-
+statement, same ta-da-DAAH close. An architectural refactor, not a musical change.
+
+CHAZ (architectural): the reverse-engineering is gone. Planning precedes rendering
+(A008): the three planning seams read length/journey/grid off a cheap plan and only
+render_body renders. One tower composition per piece, not four; the grid derives
+from the plan, not the render; the plan-vs-executor end agreement is asserted, not
+trusted. The tower keeps its own chord-grained plan (still a second planner beside
+the figuration form's -- 0152), but is no longer a black box back-filled by the wrapper.
+
 ## 2026-07-10 (15:45) — Remove timeline sidecar; ensemble in publish name + --index slot
 
 Two operator-driven publish changes (2026-07-10).

@@ -35,11 +35,12 @@ from figuration.fortspinnung.head_gate import (
 from figuration.fortspinnung.head_space import enumerate_heads
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.keys import Key
-from figuration.fortspinnung.fill import vordersatz_fill
+from figuration.fortspinnung.period_cadence import close_end
 from figuration.fortspinnung.plan import PlanStep, compile_prelude, compile_vordersatz
 from figuration.fortspinnung.plan_data import load_ending_lock
-from figuration.fortspinnung.prelude import climax_span, render_prelude, step_spans
+from figuration.fortspinnung.prelude import climax_span, step_spans
 from figuration.fortspinnung.textures import LegTexture
+from figuration.fortspinnung.tower import TowerPlan, render_full_prelude
 
 # The default recipe: the operator-approved #0120 Tier-1 full-length tour,
 # byte-identical to the pre-migration Python constants (forms.yaml ``grand``).
@@ -181,6 +182,72 @@ def gated_head(
     return random.Random(seed).choice(ordered)
 
 
+def plan_full_prelude(
+    *, home: Key, journey: tuple[Key, ...] | None = None, notes: int | None = None,
+    repeats: int = 3, final_repeats: int | None = 2, solo_chords: int = 3,
+    textures: tuple[LegTexture, ...] | None = None, voiced: bool = True,
+    form: PreludeForm | None = None, head: HeadGesture | None = None,
+    bass_climax: bool = False, applied: bool = False, register: str | None = None,
+    seed: int | None = None,
+) -> TowerPlan:
+    """The tower's PLAN half: the whole prelude as a ``TowerPlan`` -- the PlanStep
+    stream (form/lock/tour/gated-head/compile, the Vordersatz prepended so every
+    arch/climax/lock index spans the full piece), the render knobs the plan phase
+    decides, and the timing on the shared ``step_spans`` clock -- built WITHOUT
+    rendering a note. ``end`` comes from ``close_end`` (the plan-derived close span),
+    so the registry can size and grid the piece from this cheap object and only
+    render_body renders. Same knobs as ``compose_full_prelude``; see it for the
+    per-argument contract."""
+    recipe = load_form(_DEFAULT_FORM) if form is None else form
+    reg = load_register(recipe.register if register is None else register)
+    lock = load_ending_lock()
+    if recipe.pedal is not None:
+        lock = _lengthen_pedal(lock, recipe.pedal)   # the 846 climax build (form-specific)
+    tour = grand_journey(home, recipe) if journey is None else journey
+    # The Kopfmotiv length is the form's (``kopfmotiv_notes``) unless the caller
+    # overrides it -- ALSO the base harmonic rhythm (each chord spans one figure).
+    n_notes: int = recipe.kopfmotiv_notes if notes is None else notes
+    # home too: the PAC is in home. A caller-supplied head bypasses the gate.
+    chosen: HeadGesture = (
+        gated_head(journey=(*tour, home), notes=n_notes, form=recipe,
+                   register=register, seed=seed)
+        if head is None else head)
+    plan = compile_prelude(
+        journey=tour, engine=load_engine(recipe.engine), lock=lock, repeats=repeats,
+        final_repeats=final_repeats,
+        # A Vordersatz plants the bass from beat 1, so it REPLACES the bassless
+        # opening solo flourish -- the wheel then opens accompanied (solo 0).
+        solo_chords=0 if recipe.vordersatz is not None else solo_chords, lock_key=home,
+        textures=recipe.textures if textures is None else textures, applied=applied,
+        seed=seed,
+        # root (i): each journey leg rides its own motor (the form's per-leg
+        # engine: overrides; the lock's trailing entry is not a journey leg).
+        leg_engines=tuple(load_engine(n) for n in recipe.leg_engines[:len(tour)]))
+    vlen: int = 0
+    if recipe.vordersatz is not None:
+        vsteps = compile_vordersatz(
+            home=home, engine=load_engine(recipe.vordersatz),
+            intensity=_VORDERSATZ_BASS_INTENSITY, solo=_VORDERSATZ_SOLO_CHORDS)
+        vlen = len(vsteps)
+        plan = vsteps + plan
+    # The one clock (step_spans) and its running-sum onsets, over the FULL plan
+    # (Vordersatz + spin + lock); the executor and the grid share them.
+    spans: tuple[Fraction, ...] = step_spans(plan, chosen)
+    onsets: list[Fraction] = []
+    t: Fraction = Fraction(0)
+    for s in spans:
+        onsets.append(t)
+        t += s
+    cadence: bool = recipe.pedal is not None
+    return TowerPlan(
+        plan=plan, head=chosen, reg=reg, voiced=voiced,
+        climax=climax_span(plan, len(lock)),
+        pedal_ramp=None if recipe.pedal is None else (len(lock), _PEDAL_BUILD_RISE),
+        cadence=cadence, bass_climax=bass_climax, vlen=vlen,
+        fill_level=recipe.vordersatz_fill, spans=spans, onsets=tuple(onsets),
+        end=close_end(t=t, cadence=cadence))
+
+
 def compose_full_prelude(
     *, home: Key, journey: tuple[Key, ...] | None = None, notes: int | None = None,
     repeats: int = 3, final_repeats: int | None = 2, solo_chords: int = 3,
@@ -213,61 +280,9 @@ def compose_full_prelude(
     composes in -- the head is RE-GATED on it and the figure renders in it, so the
     engine genuinely rewrites the prelude at the new register (the operator's
     target tessiture, engines.yaml ``concert``), not a byte-shifted copy."""
-    recipe = load_form(_DEFAULT_FORM) if form is None else form
-    reg = load_register(recipe.register if register is None else register)
-    lock = load_ending_lock()
-    if recipe.pedal is not None:
-        lock = _lengthen_pedal(lock, recipe.pedal)   # the 846 climax build (form-specific)
-    tour = grand_journey(home, recipe) if journey is None else journey
-    # The Kopfmotiv length is the form's (``kopfmotiv_notes``) unless the caller
-    # overrides it -- ALSO the base harmonic rhythm (each chord spans one figure).
-    n_notes: int = recipe.kopfmotiv_notes if notes is None else notes
-    # home too: the PAC is in home. A caller-supplied head bypasses the gate.
-    chosen: HeadGesture = (
-        gated_head(journey=(*tour, home), notes=n_notes, form=recipe,
-                   register=register, seed=seed)
-        if head is None else head)
-    plan = compile_prelude(
-        journey=tour, engine=load_engine(recipe.engine), lock=lock, repeats=repeats,
-        final_repeats=final_repeats,
-        # A Vordersatz plants the bass from beat 1, so it REPLACES the bassless
-        # opening solo flourish -- the wheel then opens accompanied (solo 0).
-        solo_chords=0 if recipe.vordersatz is not None else solo_chords, lock_key=home,
-        textures=recipe.textures if textures is None else textures, applied=applied,
-        seed=seed,
-        # root (i): each journey leg rides its own motor (the form's per-leg
-        # engine: overrides; the lock's trailing entry is not a journey leg).
-        leg_engines=tuple(load_engine(n) for n in recipe.leg_engines[:len(tour)]))
-    # Prepend the fore-statement (Vordersatz -> Fortspinnung): the tonic STATED,
-    # root in the bass on the downbeat, before the wheel spins out of it. Prepended
-    # into ``plan`` so the arch/climax/lock indices all span the full piece below.
-    vlen: int = 0
-    if recipe.vordersatz is not None:
-        vsteps = compile_vordersatz(
-            home=home, engine=load_engine(recipe.vordersatz),
-            intensity=_VORDERSATZ_BASS_INTENSITY, solo=_VORDERSATZ_SOLO_CHORDS)
-        vlen = len(vsteps)
-        plan = vsteps + plan
-    ramp = None if recipe.pedal is None else (len(lock), _PEDAL_BUILD_RISE)
-    events, end = render_prelude(plan=plan, head=chosen, reg=reg, base=Fraction(0),
-                                 voiced=voiced, climax=climax_span(plan, len(lock)),
-                                 pedal_ramp=ramp, cadence=recipe.pedal is not None,
-                                 bass_climax=bass_climax)
-    # The pseudo-3rd 'fill' voice under the Vordersatz statement (operator 2.5-voice
-    # ruling): the chord's sustained THIRD (voice 2), the harmonic body two bare
-    # lines lack. Only the fore-statement's steps (the plan prefix); the spin stays
-    # two sounding voices. Computed on the shared step_spans clock (base 0).
-    if vlen:
-        spans: tuple[Fraction, ...] = step_spans(plan, chosen)
-        onsets: list[Fraction] = []
-        t: Fraction = Fraction(0)
-        for s in spans:
-            onsets.append(t)
-            t += s
-        voice0 = [e for e in events if e.voice == 0]
-        voice1 = [e for e in events if e.voice == 1]
-        events = events + vordersatz_fill(
-            level=recipe.vordersatz_fill, vordersatz=plan[:vlen],
-            onsets=tuple(onsets[:vlen]), spans=spans[:vlen], reg=reg,
-            voice0=voice0, voice1=voice1)
-    return events, plan, chosen, end
+    tp: TowerPlan = plan_full_prelude(
+        home=home, journey=journey, notes=notes, repeats=repeats,
+        final_repeats=final_repeats, solo_chords=solo_chords, textures=textures,
+        voiced=voiced, form=form, head=head, bass_climax=bass_climax,
+        applied=applied, register=register, seed=seed)
+    return render_full_prelude(tp), tp.plan, tp.head, tp.end

@@ -380,6 +380,13 @@ The last milestone; unlocks mixed-idiom occasions and the operator's
   each own a planner/journey. Phase 1 co-locates; a later convergence finding
   should fold the tower's engines into the figuration form's planner so the two
   idioms share one spine. Cost is real — track it, don't let Phase 1 balloon.
+  **Now filed as finding 0152.** A first step landed 2026-07-11 (the plan-first
+  split, s/fortspinnung-planfirst): the tower no longer reverse-engineers a
+  FormalPlan from a finished render — it PLANS cheaply (`plan_full_prelude` →
+  `TowerPlan`) in the three planning seams and RENDERS once (`render_body`), so
+  planning precedes rendering and the grid + notes derive from one plan
+  (byte-identical). What remains — folding the tower's chord-grained planner into
+  the figuration form's bar-quantised one — is the balloon, tracked in 0152.
 - **Idiom ⟂ Form legality is genuinely partial.** Some idioms are only
   meaningful on some forms (scalar-passaggi on a minuet is nonsense). The
   legality YAML must be authored conservatively and expanded by audition, not

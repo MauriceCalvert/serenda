@@ -4,15 +4,20 @@ registry (prelude_refactor_plan.md item 1a.1, finding 0124).
 Routes the self-contained fortspinnung tower (figuration/fortspinnung/) through
 ``compose()``, so the prelude gains the shared pipeline's dynamics, engraving and
 humanisation it lacked, and opens the Note-stream + modulating-grid slots the
-Phase-2 content (structural bass, applied dominants) writes into. Byte-identical
-in the COMPOSED notes: render_body emits the tower's exact events as Notes; the
-tower is not edited. The single PAC is the tower's own close (in render_body's
-events), so plan_spine returns zero SHARED cadences -- legal because
-build_sections runs the fortspinnung coverage invariant, not the figuration one
-(which requires a shared final PAC). The emergent tour length is reconciled with
-the bar-centric planner by SELF-SIZING: resolve_total_bars returns the tour's own
-bar count (ignoring any requested total_bars), which the driver feeds the planner
-before it plans, so the frame always matches the tour from every entry point.
+Phase-2 content (structural bass, applied dominants) writes into. PLAN-FIRST
+(genre_taxonomy.md S7): the three planning seams (resolve_total_bars, plan_spine,
+build_sections) call the cheap ``plan_tower`` and read the length, key journey and
+modulating grid off the plan; only ``render_body`` renders notes, via
+``render_tower_notes`` of the SAME plan. So planning precedes rendering (A008) and
+the plan is the single source both the grid and the notes derive from -- the tower
+is composed once per piece, not reverse-engineered from a finished render. The
+single PAC is the tower's own close (in render_body's events), so plan_spine
+returns zero SHARED cadences -- legal because build_sections runs the fortspinnung
+coverage invariant, not the figuration one (which requires a shared final PAC). The
+emergent tour length is reconciled with the bar-centric planner by SELF-SIZING:
+resolve_total_bars returns the tour's own bar count (ignoring any requested
+total_bars), read off the plan, which the driver feeds the planner before it plans,
+so the frame always matches the tour from every entry point.
 """
 
 from fractions import Fraction
@@ -30,9 +35,10 @@ from common.domain import (
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.fortspinnung_grid import build_grid
 from composition_model.fortspinnung_plan import (
-    TowerRender,
+    TowerPlan,
     emergent_total_bars,
-    render_tower,
+    plan_tower,
+    render_tower_notes,
 )
 from composition_model.fortspinnung_render import events_to_notes
 from composition_model.fortspinnung_sections import (
@@ -106,14 +112,14 @@ class FortspinnungModel(CompositionModel):
         cadence_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         bl: Fraction = bar_length(metre=metre)
-        tr: TowerRender = render_tower(brief)
-        assert total_bars * bl >= tr.end, (
+        tp: TowerPlan = plan_tower(brief)
+        assert total_bars * bl >= tp.end, (
             f"total_bars {total_bars} ({total_bars * bl} WN) is shorter than the "
-            f"tour's {tr.end} WN -- fortspinnung self-sizes via resolve_total_bars() "
+            f"tour's {tp.end} WN -- fortspinnung self-sizes via resolve_total_bars() "
             f"(the driver calls it before planning); this fails only if the planner "
             f"was fed a smaller total_bars directly"
         )
-        kj: list[tuple[int, str]] = key_journey(tr.plan, tr.onsets, total_bars, bl)
+        kj: list[tuple[int, str]] = key_journey(tp.plan, tp.onsets, total_bars, bl)
         # Zero SHARED cadences: the tour's own close is the single PAC (render_body).
         return kj, []
 
@@ -126,12 +132,12 @@ class FortspinnungModel(CompositionModel):
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         bl: Fraction = bar_length(metre=brief.metre)
-        tr: TowerRender = render_tower(brief)
-        figs = figurations(tr.plan, total_bars)
+        tp: TowerPlan = plan_tower(brief)
+        figs = figurations(tp.plan, total_bars)
         validate_fortspinnung_invariants(figs, total_bars)
         return PlanSections(
             entries=[], episodes=[], figurations=figs,
-            harmonic_grid=build_grid(tr.plan, tr.onsets, tr.spans, total_bars, bl),
+            harmonic_grid=build_grid(tp.plan, tp.onsets, tp.spans, total_bars, bl),
         )
 
     # --- Seam 3b: render -----------------------------------------------------
@@ -141,8 +147,8 @@ class FortspinnungModel(CompositionModel):
         pair: GeneratedSubjectPair | None, scoring: Scoring,
         bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
-        tr: TowerRender = render_tower(brief)
-        notes: list[Note] = events_to_notes(tr.events, plan.harmonic_grid)
+        tp: TowerPlan = plan_tower(brief)
+        notes: list[Note] = events_to_notes(render_tower_notes(tp), plan.harmonic_grid)
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
             lo: Fraction = (fg.start_bar - 1) * bar_length
             hi: Fraction = (fg.start_bar - 1 + fg.bars) * bar_length
