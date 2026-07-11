@@ -266,10 +266,12 @@ was finding #0109 (recover from git history if reactivated).
 
 The A-E harness + `banalyser` skill (operator: "build it", S10 ratified 2026-07-10:
 `analysis/` package home; `src/grammar/` engine built now, proven by re-homing
-ritornello; one superset feature table with work-set-declared voice roles). Phase A
-(`analysis/corpus_reader.py` + `analysis/worksets.py` + descriptors + tests) built &
-green; B-D pending; E is the `src/grammar/` decomposition (checkpoint before it
-touches `src/`).
+ritornello; one superset feature table with work-set-declared voice roles). **A-D + banalyser DONE & integrated @507b2d2** (state + resume pointer in memory
+`analysis-harness-build-state`). Phase E (`src/ritornello` -> `src/grammar` re-home of
+ritornello; byte-identical E1 then generalise E2) is the only remainder -- the full
+map-derived plan, the two RNG salts (1054 / 10541) + draw order, the 4/4 metre asserts,
+the bridge, and the byte-equivalence baseline (bwv1054 seeds 13/3331) live in
+**analysis_harness.md §13**.
 
 - **DRY debt (Phase A).** `analysis/corpus_reader.py` duplicates the note/meta SQL of
   `gestures/tools/build_samples.py` (`_load_notes`/`_load_meta`) -- the `.note` read

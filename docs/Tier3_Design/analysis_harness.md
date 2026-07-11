@@ -578,6 +578,67 @@ vocabulary (§6), and this **honesty gradient** as the stated output contract. S
 Baroque (the Form axis, the counterpoint rules, the cadence templates) — generic across
 Baroque composers and genres, not across all music.
 
+## 13. Phase E execution plan (map-derived, 2026-07-11)
+
+A–D + `banalyser` are built and integrated (`master` @ `507b2d2`). Phase E is all that
+remains. A parallel read of all 23 `src/ritornello/` modules (workflow
+`ritornello-decomposition-map`, re-runnable) produced the split below. **Sequence: re-home
+byte-identical (E1), then generalise (E2)** — the N-parts + metre generalisation §7.1 calls
+for is a *build, not a lift* (flagged independently by multiple readers), so it follows the
+provable re-home.
+
+### E1 — re-home ritornello, byte-identical
+
+Move each module to its target, splitting the 14 mixed ones; preserve 4/4, the A/B da-capo,
+and both RNG streams verbatim. Gate EVERY step on the byte-equivalence baseline below.
+
+- **Shared → `src/grammar/`:** skeleton mini-language (`skeleton_composer`→`skeleton_lang`),
+  stretch-fit solver (`program.fit_program`→`program_fit`), segment expander (`program_segments`
+  →`segments`), cursor interpreter (`bar_interpreter`, split parser/runtime for M008), tables
+  loader, slot/grid primitives (`grid_builder` shared half→`grid`), emission primitives
+  (`states.emit`→`emit`), `replay`, `render_dispatch`, `verb_registry`'s `Verb`+wrapper factories
+  →`registry`, `plan_types`' `Chord`/`ProgramFit`/`Segment`. The loader's `key_symbols` check
+  becomes data (a genre-supplied vocabulary), not an import of `key_stations`.
+- **Genre → `src/grammar/verbs/ritornello/`:** every `verbs_*` + `render_epilog/far` (split
+  `verbs_solo`, 83 SLOC, for M008), `key_stations`, `grid_builder.build_grid`+`_cadence_chords`,
+  `SegmentParams`+`RitornelloPlan`, `plan_movement` (da-capo geometry + salt wiring), the model
+  (`composition_model/ritornello.py`→`verbs/ritornello/model.py`), and the genre halves of the
+  mixed modules (SegmentParams-vocab + rung closure, compass/register constants, `_PROGRAMS_PATH`,
+  the tables catalogue + arity map). **Invert `verb_registry`:** each verb module *registers into*
+  an engine-owned registry; shared code never imports a genre (entry-point pattern, like
+  `composition_model.MODELS`).
+- **Determinism — preserve byte-exactly (do NOT swap to `RngSource`):**
+  - `seed + 1054` (`program.fit_program`): `randint(lo,hi)` per `FieldRange` in `table.ranges`
+    order, THEN `choice(rung_choices)`.
+  - `seed + 10541` (`plan_builder.plan_movement`→`build_segments`): `randrange(4)` per Segment,
+    part A(0) then B(1) in spec order.
+- **Metre — leave 4/4 in E1** (ritornello IS 4/4). The hard asserts stay put:
+  `program_segments.spec_bars` (`denominator==1`), `skeleton_composer._fragment`
+  (`denominator==1`), `grid_builder._BAR=Fraction(1)`, `states.BAR=Fraction(1)`, `tables` y_cells
+  16ths/bar. E2 threads `bar_length`.
+- **Bridge:** add `grammar` to `ResolvedBrief` (`brief_resolver_genre`); a `get_grammar` registry
+  in `src/grammar/__init__.py`; one `base.render_body` that consults `brief.grammar` (the da-capo
+  A-B-A′ orchestration stays in the model). Move `data/ritornello/`→`data/grammars/ritornello/`;
+  update the ~4 path constants (`program_loader`, `skeleton_composer`, `bar_interpreter`,
+  `tables`). The da-capo DECISION + `_cadence_chords` are ritornello policy, not shared.
+
+**Byte-equivalence gate (the safety net).** On `master` `507b2d2`, `bwv1054` composes to fixed
+`.note`: seed 13 → sha1 `455d8b90af10f7d4e336ce0e0cbe28dc0876ce0a`, seed 3331 →
+`de6663092e961470eb436bdf285493cb5701198b` (seed 42 fails pre-existing — pitch 87 above compass
+at bar 93). After EVERY step: `mkdir <dir>; python tools/compose.py --genre bwv1054 --seed 13
+--seed 3331 --out <dir>`, then `sha1sum` the two `.note` — they MUST match. A drift means
+determinism broke: revert the step.
+
+### E2 — generalise (only after E1 is proven)
+
+Generalise `ProgramTable` A/B → **N named parts + a `performance` block**; thread `bar_length`
+through the metre asserts (`sum == bars * bar_length`); the `grammar:` field on a genre YAML lets
+a Form model consume the deep stack. Adds generality without changing ritornello's bytes.
+
+### Acceptance
+The sha1 gate proves determinism; **operator audition of `bwv1054`** (unchanged to the ear) is
+the acceptance oracle — the one gate the session cannot close itself.
+
 ---
 
 *Parents:* [bwv1054_genre.md](bwv1054_genre.md) / [bwv1054_grammar.md](bwv1054_grammar.md)
