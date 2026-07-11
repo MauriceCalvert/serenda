@@ -46,6 +46,13 @@ forms:
   # legal-idiom set is empty and the resolver leaves its idiom unset.
   assembly:
     legal_idioms: []
+  # The gesture_stream Form (finding #118): a 2-voice through-composed surface
+  # driven by a composer's mined gesture grammar (DIRECTION + SUCCESSION). Its
+  # surface is the gesture stream itself, not an idiom-dispatched figure, so the
+  # model ignores the idiom; `scalar` is a placeholder legal idiom (the closest
+  # existing surface) to satisfy the resolver's idiom draw.
+  gesture_stream:
+    legal_idioms: [scalar]
 
 # ---------------------------------------------------------------------------
 # Occasion -> group, default Form, the legal Forms it may take, and the genre
@@ -68,6 +75,9 @@ occasions:
   overture:  {group: free, default_form: sectional,  legal_forms: [sectional]}
   rondeau:   {group: free, default_form: sectional,  legal_forms: [sectional]}
   concerto:  {group: free, default_form: ritornello, legal_forms: [ritornello], preset: bwv1054}
+  # The gesture-stream 2-voice composer (finding #118): a free rhetorical function
+  # over its own Form; the surface is the deployed gesture grammar.
+  gesture_stream: {group: free, default_form: gesture_stream, legal_forms: [gesture_stream], default_idiom: scalar, preset: gesture_stream}
 
   # --- imitative ------------------------------------------------------------
   invention: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}

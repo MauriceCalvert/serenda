@@ -1,4 +1,4 @@
-"""The per-composer gesture GRAMMAR: a frozen A003 data contract (finding #118, D2).
+"""The per-composer gesture GRAMMAR: a frozen A003 data contract (finding #118).
 
 The mined statistics of one composer's two-voice texture, frozen into YAML (corpus =
 data, not a runtime sampler): per-voice marginal verb frequencies, per-voice tonal +
@@ -7,14 +7,15 @@ melody_rhythm), and the IMITATION degree + bass-sustain fraction. All counts are
 integer (the mined data); deployment (D3) reads them and selects DETERMINISTICALLY
 by position via ``ordered_preference`` -- never rng.choices (A005; the runtime-Markov
 ceiling prove_v2 hit). The loader validates defensively (A003): a malformed grammar
-raises, it does not degrade.
+raises, it does not degrade. This is the READ side; the mining that WRITES the YAML
+lives in ``analysis/gesture_mine.py`` (analysis produces data/, A009).
 """
 
 from dataclasses import dataclass
 
 import yaml
 
-from analysis.gesture_grammar_verbs import GEN_RHYTHM, GEN_TONAL
+from gesture_stream.grammar_verbs import GEN_RHYTHM, GEN_TONAL
 
 _VOICES: tuple[str, str] = ("melody", "bass")
 
@@ -80,13 +81,3 @@ def load_grammar(path: str) -> GestureGrammar:
         imitation=raw["imitation"])
     _validate(grammar)
     return grammar
-
-
-def save_grammar(g: GestureGrammar, path: str) -> None:
-    """Serialise a grammar to YAML (block style, stable key order)."""
-    doc = {"composer": g.composer, "pieces": g.pieces, "marginals": g.marginals,
-           "succession": g.succession, "conversation": g.conversation,
-           "imitation": g.imitation}
-    with open(path, "w", encoding="utf-8") as handle:
-        yaml.safe_dump(doc, handle, sort_keys=False, default_flow_style=False,
-                       allow_unicode=False)

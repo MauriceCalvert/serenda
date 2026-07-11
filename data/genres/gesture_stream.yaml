@@ -1,0 +1,30 @@
+name:                gesture_stream
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S4). The gesture-stream 2-voice
+# composer (finding #118): a through-composed surface deployed from a composer's mined
+# gesture GRAMMAR -- DIRECTION (arc-shaped register trajectory) + SUCCESSION (frozen
+# grammar), P3. The Form is its own (gesture_stream); the idiom is a placeholder the
+# model ignores (its surface IS the gesture stream). Render with --home-key C.
+occasion:            gesture_stream
+form:                gesture_stream
+idiom:               scalar
+# Continuous flow (law D017): the stream speaks on without interior cadences, closing
+# only with the final PAC (no-interior-cadences ruling).
+continuous_flow:     true
+humanisation_intensity: 0.4
+tempo:               112
+default_affect:      Full
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+# A gesture_stream states no subject (P3: no imitation), so it carries none of the
+# imitative subject/answer knobs. journey_labels frames it tonic -> V -> tonic; a
+# minimal development tour is declared for the resolver's plumbing.
+development_journey_major: [V]
+development_journey_minor: [v]
+
+# Bind the harpsichord ensemble so the piece is PUBLISHABLE and auditions through the
+# same keyboard render (data/ensembles/harpsichord.yaml).
+ensemble:            harpsichord

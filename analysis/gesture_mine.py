@@ -13,9 +13,10 @@ the ONLY corpus read; deployment (D3) is deterministic off the frozen YAML.
 import sys
 from collections import Counter, defaultdict
 
+import yaml
+
 from analysis.corpus_reader import open_ro
 from analysis.gesture_features import melody_bass
-from analysis.gesture_grammar import GestureGrammar, save_grammar
 from analysis.gesture_grammar_verbs import bar_verbs
 from analysis.gesture_regions import piece_notes, piece_tonics
 
@@ -44,8 +45,10 @@ def _tally(marginals: dict, succession: dict, bars: dict[int, tuple[str, str]]) 
             succession[plane][a][b] += 1
 
 
-def mine_composer(db_path: str, composer: str) -> GestureGrammar:
-    """The frozen grammar of every clean two-voice piece in ``db_path``."""
+def mine_composer(db_path: str, composer: str) -> dict:
+    """The frozen grammar MAPPING of every clean two-voice piece in ``db_path`` -- the
+    plain data (analysis produces data/, A009) the loader ``gesture_stream.grammar``
+    reads back and validates."""
     conn = open_ro(db_path)
     tonics, notes = piece_tonics(conn), piece_notes(conn)
     conn.close()
@@ -66,15 +69,23 @@ def mine_composer(db_path: str, composer: str) -> GestureGrammar:
     assert pieces >= 1, f"{composer}: no clean two-voice pieces in {db_path}"
     run = conversation.get("run", Counter())
     b_rhythm = b_marg["rhythm"]
-    return GestureGrammar(
-        composer=composer, pieces=pieces,
-        marginals={"melody": {k: _counts(v) for k, v in m_marg.items()},
-                   "bass": {k: _counts(v) for k, v in b_marg.items()}},
-        succession={"melody": {k: _bigrams(v) for k, v in m_succ.items()},
-                    "bass": {k: _bigrams(v) for k, v in b_succ.items()}},
-        conversation=_bigrams(conversation),
-        imitation={"degree": run.get("run", 0) / (sum(run.values()) or 1),
-                   "bass_sustain": b_rhythm.get("sustain", 0) / (sum(b_rhythm.values()) or 1)})
+    return {
+        "composer": composer, "pieces": pieces,
+        "marginals": {"melody": {k: _counts(v) for k, v in m_marg.items()},
+                      "bass": {k: _counts(v) for k, v in b_marg.items()}},
+        "succession": {"melody": {k: _bigrams(v) for k, v in m_succ.items()},
+                       "bass": {k: _bigrams(v) for k, v in b_succ.items()}},
+        "conversation": _bigrams(conversation),
+        "imitation": {"degree": run.get("run", 0) / (sum(run.values()) or 1),
+                      "bass_sustain": b_rhythm.get("sustain", 0) / (sum(b_rhythm.values()) or 1)}}
+
+
+def save_grammar(doc: dict, path: str) -> None:
+    """Serialise a mined grammar mapping to YAML (block style, stable key order) -- the
+    WRITE side; the loader lives in ``gesture_stream.grammar`` (src/, A009)."""
+    with open(path, "w", encoding="utf-8") as handle:
+        yaml.safe_dump(doc, handle, sort_keys=False, default_flow_style=False,
+                       allow_unicode=False)
 
 
 def main() -> None:

@@ -1,18 +1,16 @@
-"""Bar-level GENERATOR verbs for the gesture grammar (finding #118, D2).
+"""Bar-level GENERATOR-verb CLASSIFIERS for gesture mining (finding #118, D2).
 
-The grammar mines and deploys the finer GENERATOR alphabet (gesture_stream_method.md
-S3): 7 tonal verbs classified from a bar's pitch sequence, 6 rhythmic verbs from a
-bar's (beat, duration) sequence -- ONE verb per bar, the granularity prove_v2/v3
-mined and the operator ear-approved. Distinct from the ruler's 6-verb window-level
-measurement alphabet (gesture_verbs); the two are reconciled at deployment (S9).
-Early-return classifiers (no if/elif dispatch, A001), ported from prove_v2.
+Classify one voice's bars into the finer GENERATOR alphabet (gesture_stream_method.md
+S3): 7 tonal verbs from a bar's pitch sequence, 6 rhythmic verbs from a bar's (beat,
+duration) sequence -- ONE verb per bar, the granularity prove_v2/v3 mined and the
+operator ear-approved. Distinct from the ruler's 6-verb window-level measurement
+alphabet (gesture_verbs); the two are reconciled at deployment (S9). Early-return
+classifiers (no if/elif dispatch, A001), ported from prove_v2. This is the MINING
+side (analysis produces data/, A009); the alphabet CONSTANTS the composer consumes
+live in ``gesture_stream.grammar_verbs`` (src/), and the deployer + loader with them.
 """
 
 from analysis.gesture_verbs import Line
-
-GEN_TONAL: tuple[str, ...] = (
-    "scale_up", "scale_down", "skip_up", "skip_down", "neighbour", "leap", "repeat")
-GEN_RHYTHM: tuple[str, ...] = ("run", "sustain", "dotted", "syncope", "plain", "other")
 
 _LEAP: int = 5           # a bar with any interval this wide (semitones) is a leap
 _STEP: int = 2           # <= a whole tone is scalar motion

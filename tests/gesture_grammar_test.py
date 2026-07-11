@@ -13,9 +13,9 @@ import os
 import pytest
 import yaml
 
-from analysis.gesture_grammar import load_grammar, ordered_preference
 from analysis.gesture_grammar_verbs import bar_rhythm, bar_tonal, bar_verbs
 from analysis.gesture_mine import mine_composer
+from gesture_stream.grammar import load_grammar, ordered_preference
 
 _CORPUS = os.environ.get("SERENDA_CORPUS_DIR") or os.path.join(
     os.path.dirname(os.path.dirname(__file__)), "gestures", "corpus")
@@ -107,7 +107,7 @@ def check_corpus_mining_recovers_contrapuntal_ordering() -> None:
     (imitation degree Bach >> Telemann), and Bach reads contrapuntal (>=0.25)."""
     bach = mine_composer(os.path.join(_CORPUS, "bach.db"), "bach")
     telemann = mine_composer(os.path.join(_CORPUS, "telemann.db"), "telemann")
-    assert bach.pieces >= 8 and telemann.pieces >= 8, (bach.pieces, telemann.pieces)
-    assert bach.imitation["degree"] > telemann.imitation["degree"], (
-        bach.imitation, telemann.imitation)
-    assert bach.imitation["degree"] >= 0.25, bach.imitation
+    assert bach["pieces"] >= 8 and telemann["pieces"] >= 8, (bach["pieces"], telemann["pieces"])
+    assert bach["imitation"]["degree"] > telemann["imitation"]["degree"], (
+        bach["imitation"], telemann["imitation"])
+    assert bach["imitation"]["degree"] >= 0.25, bach["imitation"]
