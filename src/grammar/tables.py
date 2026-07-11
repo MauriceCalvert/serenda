@@ -1,4 +1,4 @@
-"""Vocabulary-table loader: data/ritornello/cells.yaml -> the verbs' cells.
+"""Vocabulary-table loader: data/grammars/ritornello/cells.yaml -> the verbs' cells.
 
 The tables are the A003 data half of the verbs; each verb module binds its
 module constants from `cell_row`/`cell_rows`, so the musical logic reads
@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 
 _CELLS_PATH: Path = (
-    Path(__file__).resolve().parents[2] / "data" / "ritornello" / "cells.yaml"
+    Path(__file__).resolve().parents[2] / "data" / "grammars" / "ritornello" / "cells.yaml"
 )
 
 # table name -> row arity. _ROW_ARITY tables are ONE flat integer row;

@@ -21,7 +21,7 @@ from grammar.tables import cell_row, cell_rows
 # Anacrusis window: beats 4.5 and 4.75 (the gap is beat 4 itself).
 _ANACRUSIS_1: Fraction = Fraction(7, 8)
 _ANACRUSIS_2: Fraction = Fraction(15, 16)
-# TURN contours + LH pedal walk live in data/ritornello/cells.yaml (A003);
+# TURN contours + LH pedal walk live in data/grammars/ritornello/cells.yaml (A003);
 # the contour rationale is documented there with the data.
 _TURN_VARIANTS: tuple[tuple[int, ...], ...] = cell_rows("turn_variants")
 _TURN_BASS: tuple[int, ...] = cell_row("turn_bass")

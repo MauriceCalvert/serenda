@@ -20,7 +20,7 @@ from grammar.emit import (
 from grammar.tables import cell_rows
 
 _RH_MOTOR_TARGET: int = 76   # the drum sits high (witness: A5 region)
-# The returning cell (data/ritornello/cells.yaml, shared with verbs_walkup).
+# The returning cell (data/grammars/ritornello/cells.yaml, shared with verbs_walkup).
 _CELLS: tuple[tuple[int, ...], ...] = cell_rows("returning_cells")
 _CELLS_PER_BAR: int = 4
 _RESET_STEPS: int = 3        # the register reset: down a diatonic 4th

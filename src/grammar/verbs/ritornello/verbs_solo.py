@@ -17,7 +17,7 @@ from grammar.emit import (
 )
 from grammar.tables import cell_row, cell_rows
 
-# Vocabulary tables live in data/ritornello/cells.yaml (A003); the rationale
+# Vocabulary tables live in data/grammars/ritornello/cells.yaml (A003); the rationale
 # for each contour is documented there with the data.
 _SPIN_SHAPES: tuple[tuple[int, ...], ...] = cell_rows("spin_shapes")
 _SCAFFOLD: tuple[int, ...] = cell_row("scaffold")

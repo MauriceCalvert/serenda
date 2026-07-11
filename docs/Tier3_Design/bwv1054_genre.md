@@ -93,7 +93,7 @@ seed-draw inside the band. Far-point check: B6b's evasion must land at
 ## 3. Vocabulary and parameters (data, A003)
 
 Cell classes and bass classes are exactly bwv1054_grammar.md §3; sequence-model
-parameter ranges §5. They ship as YAML under `data/ritornello/` — the whole
+parameter ranges §5. They ship as YAML under `data/grammars/ritornello/` — the whole
 BWV-1054 dialect lives there and the code is a reusable concerto-allegro
 machine: `cells.yaml` (the verbs' vocabulary tables — turn/spin/chain/Y/P/K/Z
 contours, arity-validated), `skeletons.yaml` (named harmonic FRAGMENTS of
@@ -101,7 +101,7 @@ contours, arity-validated), `skeletons.yaml` (named harmonic FRAGMENTS of
 part language is deliberately dumb — names, params, repeats, nothing else),
 `program.yaml` (the stretchable-length table whose order is the draw AND walk
 order, the odd-delta field set, the rung ladders, and the ordered A/B segment
-lists with key symbols resolved in `ritornello/key_stations.py`; segment bar counts
+lists with key symbols resolved in `grammar/key_resolver.py`; segment bar counts
 DERIVE from the composed skeleton span sums), and `bar_programs.yaml` (per-
 recipe verb scripts a generic interpreter walks over the verb registry).
 Seed-drawn per-instance parameters (contour start degree, turn direction, echo
@@ -195,22 +195,27 @@ floor C2–D3; solo states: ≤2 octaves, LH floor lifted. Homorhythm ⇔ tutti.
   `vector_resolver_test` gains the concerto/bwv1054 triples + illegal-cell
   fixtures.
 
-Module layout (M008: every new module ≤80 SLOC, functions ≤30):
-`src/composition_model/ritornello.py` (thin strategy) delegating to
-`src/ritornello/`. Plan side: `plan_types.py` (frozen records + the generic
-`ProgramFit`), `program_types.py` / `program_loader.py` / `program_validate.py`
-(the `data/ritornello/program.yaml` table: parse + the load-time closure that
-replaced the SEGMENT_KINDS set — every kind must have a skeleton recipe AND a
-bar program), `program.py` (fit walk; totals derive from composed skeletons),
-`program_segments.py` (entry expansion → frozen Segments), `plan_builder.py`,
-`keys.py` (key-symbol resolver registry), `skeleton_composer.py`
-(`skeletons.yaml` fragments/recipes), `grid_builder.py`. Render side:
-`tables.py` (`cells.yaml` vocabulary loader), `states.py` (emission
-primitives), `verb_registry.py` (verb→adapter dict, A001),
-`bar_interpreter.py` (`bar_programs.yaml` script walker),
-`render_dispatch.py` (entry), the verbs (`verbs_tutti.py`, `verbs_solo.py`,
-`verbs_chain.py`, `verbs_walkup.py`, `verbs_b.py`, `render_epilog.py`,
-`render_far.py`) and `replay.py`.
+Module layout (M008: every new module ≤80 SLOC, functions ≤30). Re-homed onto
+the shared grammar engine (analysis_harness.md move E): a thin strategy
+`RitornelloModel` registered in `composition_model.MODELS` but living in the
+genre package. **Shared engine — `src/grammar/`:** `plan_types.py` (frozen
+records + the generic `ProgramFit`/`Segment`), `program_types.py` /
+`program_loader.py` / `program_validate.py` (the
+`data/grammars/ritornello/program.yaml` table: parse + the load-time closure
+that replaced the SEGMENT_KINDS set — every kind must have a skeleton recipe AND
+a bar program), `program_fit.py` (fit walk; totals derive from composed
+skeletons), `segments.py` (entry expansion → frozen Segments), `key_resolver.py`
+(key-symbol resolver registry), `skeleton_lang.py` (`skeletons.yaml`
+fragments/recipes), `tables.py` (`cells.yaml` vocabulary loader), `emit.py`
+(emission primitives), `registry.py` (the engine-owned verb registry, A001 dict
+dispatch), `bar_interpreter.py` (`bar_programs.yaml` script walker),
+`render_dispatch.py` (entry), `replay.py` (the da-capo replay). **Genre half —
+`src/grammar/verbs/ritornello/`:** `model.py` (the strategy + the da-capo
+A-B-A′ orchestration), `plan.py` (`RitornelloPlan`), `plan_builder.py`,
+`grid_builder.py`, `verb_registry.py` (REGISTERS the genre verbs into the
+engine registry), and the verbs (`verbs_tutti.py`, `verbs_solo.py`,
+`verbs_episode.py`, `verbs_chain.py`, `verbs_walkup.py`, `verbs_b.py`,
+`render_epilog.py`, `render_far.py`).
 
 ## 7. Plagiarism gate (mechanical, falsifiable)
 

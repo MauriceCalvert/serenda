@@ -16,7 +16,7 @@ from grammar.tables import cell_rows
 
 _PAIRS_PER_BAR: int = 8
 # Bariolage LH register shapes as 0/1 pedal/upper selectors (rationale with
-# the data in data/ritornello/cells.yaml).
+# the data in data/grammars/ritornello/cells.yaml).
 _BARIOLAGE_MASKS: tuple[tuple[int, ...], ...] = cell_rows("bariolage_masks")
 # The bariolage pedal's upper octave stays below this MIDI: a hard margin
 # under the RH streams so the pedal never crosses the fixed voice (L004).

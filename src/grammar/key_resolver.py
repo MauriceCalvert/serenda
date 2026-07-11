@@ -4,7 +4,7 @@ The tour (bwv1054_grammar.md S6): home, dominant, relative minor, the
 subdominant-side loop stations (IV, v, ii), and the mediant-minor far point.
 Built on planner.key_planner's parse/naming primitives (A007) -- sharp-default
 internal spelling throughout (L026). `resolve_key` is the program table's
-symbol resolver (data/ritornello/program.yaml `key:` entries): a dict
+symbol resolver (data/grammars/ritornello/program.yaml `key:` entries): a dict
 registry (A001), one callable per symbol.
 """
 
@@ -73,6 +73,6 @@ def resolve_key(*, symbol: str, home_key: str) -> str:
     fn: Callable[[str], str] | None = _KEY_RESOLVERS.get(symbol)
     assert fn is not None, (
         f"unknown key symbol {symbol!r}; known: {sorted(_KEY_RESOLVERS)} -- "
-        f"fix the entry in data/ritornello/program.yaml"
+        f"fix the entry in data/grammars/ritornello/program.yaml"
     )
     return fn(home_key)

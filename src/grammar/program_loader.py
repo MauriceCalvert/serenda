@@ -1,4 +1,4 @@
-"""Parser for the ritornello program table (data/ritornello/program.yaml).
+"""Parser for the ritornello program table (data/grammars/ritornello/program.yaml).
 
 Defensive parse into program_types records; `load_program` also runs the
 load-time closure checks (program_validate): every entry's kind must have a
@@ -16,7 +16,7 @@ from grammar.program_types import Entry, FieldRange, ProgramTable
 from grammar.program_validate import validate_program
 
 _PROGRAM_PATH: Path = (
-    Path(__file__).resolve().parents[2] / "data" / "ritornello" / "program.yaml"
+    Path(__file__).resolve().parents[2] / "data" / "grammars" / "ritornello" / "program.yaml"
 )
 _TOP_KEYS: frozenset[str] = frozenset(
     {"ranges", "odd_delta", "rung_step", "ladders", "a_segments", "b_segments"}

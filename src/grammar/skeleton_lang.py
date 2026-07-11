@@ -1,4 +1,4 @@
-"""Harmonic-skeleton composer: data/ritornello/skeletons.yaml -> Chord rows.
+"""Harmonic-skeleton composer: data/grammars/ritornello/skeletons.yaml -> Chord rows.
 
 Fragments are named chord-row lists [degree, quality, span] (+ optional
 trailing "raised"); recipes compose fragments per segment kind with the
@@ -19,7 +19,7 @@ import yaml
 from grammar.plan_types import CHORD_QUALITIES, Chord
 
 _SKELETONS_PATH: Path = (
-    Path(__file__).resolve().parents[2] / "data" / "ritornello"
+    Path(__file__).resolve().parents[2] / "data" / "grammars" / "ritornello"
     / "skeletons.yaml"
 )
 _SPAN_RE: re.Pattern = re.compile(r"^[1-9]\d*(/[1-9]\d*)?$")
@@ -165,7 +165,7 @@ def compose(*, recipe: str,
     found: Recipe | None = recipes.get(recipe)
     assert found is not None, (
         f"unknown skeleton recipe {recipe!r}; known: {sorted(recipes)} "
-        f"(data/ritornello/skeletons.yaml)"
+        f"(data/grammars/ritornello/skeletons.yaml)"
     )
     bound: dict[str, int] = dict(bindings)
     out: list[Chord] = []
@@ -181,7 +181,7 @@ def _repeat_of(*, recipe: str, param: str | None, bound: dict[str, int]) -> int:
     assert param is not None and param in bound, (
         f"skeleton recipe {recipe!r} needs ${param} but the program entry "
         f"binds only {sorted(bound)}; add it to the entry's params in "
-        f"data/ritornello/program.yaml"
+        f"data/grammars/ritornello/program.yaml"
     )
     count: int = bound[param]
     assert count >= 0, f"recipe {recipe!r}: ${param} repeat {count} is negative"

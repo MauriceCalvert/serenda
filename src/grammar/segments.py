@@ -1,6 +1,6 @@
 """Segment assembly: ProgramFit + home key -> the movement's Segment lists.
 
-`expand_entries` interprets data/ritornello/program.yaml's ordered entries
+`expand_entries` interprets data/grammars/ritornello/program.yaml's ordered entries
 under a fit: recipe-name substitution ($field), key-symbol resolution
 (ritornello/key_stations.py), the built-in `foreach: rungs` construct, and the
 SegmentParams bindings. `build_segments` composes each spec's skeleton and
@@ -72,7 +72,7 @@ def _rung_specs(*, entry: Entry, bound: dict[str, int], home_key: str,
     step: int = bound[table.rung_field]
     assert step in ladders, (
         f"rung step {step} has no ladder; known: {sorted(ladders)} "
-        f"(data/ritornello/program.yaml)"
+        f"(data/grammars/ritornello/program.yaml)"
     )
     named: dict[str, str] = dict(entry.rung_recipes)
     out: list[SegmentSpec] = []

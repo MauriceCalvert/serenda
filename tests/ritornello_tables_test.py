@@ -1,5 +1,5 @@
 """Ritornello dialect-table loader tests (E007): every load-time validator is
-falsifiable -- each negative check doctors the REAL data/ritornello/ file and
+falsifiable -- each negative check doctors the REAL data/grammars/ritornello/ file and
 asserts the throw -- plus a good-load sanity pass over the shipped tables.
 """
 
@@ -14,7 +14,7 @@ from grammar.program_loader import load_program, parse_program
 from grammar.skeleton_lang import compose, parse_skeletons
 from grammar.tables import cell_rows, parse_cells
 
-_DATA_DIR: Path = Path(__file__).resolve().parents[1] / "data" / "ritornello"
+_DATA_DIR: Path = Path(__file__).resolve().parents[1] / "data" / "grammars" / "ritornello"
 
 
 def _raw(name: str) -> dict:

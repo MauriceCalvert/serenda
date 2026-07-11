@@ -15,7 +15,7 @@ from grammar.emit import (
 )
 from grammar.tables import cell_rows
 
-# The returning cell (data/ritornello/cells.yaml, shared with verbs_chain).
+# The returning cell (data/grammars/ritornello/cells.yaml, shared with verbs_chain).
 _CELLS: tuple[tuple[int, ...], ...] = cell_rows("returning_cells")
 
 

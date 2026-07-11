@@ -1,4 +1,4 @@
-"""Bar-program interpreter: data/ritornello/bar_programs.yaml -> verb calls.
+"""Bar-program interpreter: data/grammars/ritornello/bar_programs.yaml -> verb calls.
 
 Each recipe's program is an ordered verb script mirroring its skeleton recipe
 bar for bar; the interpreter walks a bar cursor and each verb consumes its
@@ -21,7 +21,7 @@ from grammar.emit import Frame
 from grammar.registry import known_verbs, verb_for
 
 _PROGRAMS_PATH: Path = (
-    Path(__file__).resolve().parents[2] / "data" / "ritornello"
+    Path(__file__).resolve().parents[2] / "data" / "grammars" / "ritornello"
     / "bar_programs.yaml"
 )
 _INDEX_REF: str = "index"
@@ -126,7 +126,7 @@ def run_program(notes: list[Note], *, frame: Frame) -> None:
         frame.seg.recipe)
     assert program is not None, (
         f"segment recipe {frame.seg.recipe!r} has no bar program; known: "
-        f"{sorted(load_bar_programs())} (data/ritornello/bar_programs.yaml)"
+        f"{sorted(load_bar_programs())} (data/grammars/ritornello/bar_programs.yaml)"
     )
     cursor: int = 0
     for step in program:

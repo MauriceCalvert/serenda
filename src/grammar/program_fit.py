@@ -6,7 +6,7 @@ strategy, A005 -- all RNG here, none in the renderers). total = 2*A + B (the da
 capo replays A's plan). An explicit --total-bars is honoured by walking the
 stretchables toward it; outside the legal band it throws naming the band (L021).
 The stretchable table (draw order = walk order) and the odd-delta field set are
-data (data/ritornello/program.yaml); totals DERIVE from the composed skeletons'
+data (data/grammars/ritornello/program.yaml); totals DERIVE from the composed skeletons'
 span sums -- there is no hand-written length arithmetic. The fit is key-free
 (program_validate pins rung-length key-independence), so lengths are computed
 against a fixed internal key.

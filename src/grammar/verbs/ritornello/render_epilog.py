@@ -17,7 +17,7 @@ from grammar.emit import (
 )
 from grammar.tables import cell_row, cell_rows
 
-# The Y/P/K/Z cell tables live in data/ritornello/cells.yaml (A003); each
+# The Y/P/K/Z cell tables live in data/grammars/ritornello/cells.yaml (A003); each
 # contour's rationale is documented there with the data.
 _Y_CELLS: tuple[tuple[int, ...], ...] = cell_rows("y_cells")
 _Y_PICKUP: tuple[int, ...] = cell_row("y_pickup")

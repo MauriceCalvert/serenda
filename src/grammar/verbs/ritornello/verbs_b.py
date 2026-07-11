@@ -18,7 +18,7 @@ from grammar.emit import (
 )
 from grammar.tables import cell_row
 
-# The lament cell + relaunch run live in data/ritornello/cells.yaml (A003).
+# The lament cell + relaunch run live in data/grammars/ritornello/cells.yaml (A003).
 _LAMENT_CELL: tuple[int, ...] = cell_row("lament_cell")
 _RELAUNCH: tuple[int, ...] = cell_row("relaunch")
 
