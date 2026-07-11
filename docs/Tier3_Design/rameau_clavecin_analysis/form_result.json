@@ -1,0 +1,1390 @@
+{
+  "profiles": [
+    {
+      "num": 9465,
+      "form_scheme": "da-capo-ternary",
+      "sections": [
+        {
+          "bars": "1-16",
+          "character": "A / refrain: continuous running-eighth moto perpetuo in C major (fastest currency 8th, ~8 notes/bar, single collapsed line, homorhythm trivially 0). An 8-bar figure (b1-8) is stated, then restated with an register-identical profile at b9-16 (48-79 high / 36-79 low, same onset counts, bass PC C throughout) -- almost certainly a written-out ||: :|| repeat of the refrain, not development. Each 8-bar unit terraces: bars 1-4/9-12 sit high (floor C3=48), bars 5-8/13-16 drop the compass an octave (floor C2=36). Stays entirely in C; 4-bar arrests punctuate."
+        },
+        {
+          "bars": "17-24",
+          "character": "B / central digression: the SAME running-eighth figure transposed to the sharp side -- b17-20 on G, b21-24 on D (applied dominant of G). Register contracts (ceiling falls from G5=79 to D5=74; floors 43/38). This 8-bar span carries the piece's only tonal motion -- everything before and after is locked on C."
+        },
+        {
+          "bars": "25-32",
+          "character": "A / refrain return: verbatim tonic restatement of the opening 8-bar figure (b25-28 = b1-4 profile 48-79, b29-32 = b5-8 profile 36-79, bass PC C), register and terracing fully restored, closing the piece in C major. This is the rounding / da capo of the head."
+        }
+      ],
+      "development": "Monothematic by transposition, not by motivic fragmentation. Every 4-bar window is flagged ~b1(OPENING) -- a single perpetual-motion eighth-note figure fills all 32 bars and never yields to a contrasting theme. \"Development\" here is purely the harmonic/registral journey applied to an invariant surface: the figure is stated in C, echoed an octave lower (the built-in high-then-low terracing of each 8-bar unit), sequenced up a fifth to G and on to D across the middle, then brought home to C. There is no fugal working, no thematic contrast, no textural build -- the interest is the tonal excursion under a constant motoric skin (a perpetuum-mobile / rondeau-couplet manner where the \"episode\" is refrain figuration in a new key).",
+      "cadence_tonal_architecture": "Regular 4-bar arrests throughout (every window flagged as a long-note/sparse close) = strictly periodic 4-bar phrasing. Structural cadences: tonic close ending the doubled A refrain (b16); the dominant-region articulations inside B at b20 (G) and b24 (D); and the final tonic cadence closing A' (b32). Modulation arch: C (b1-16) -> G (b17-20) -> D (b21-24) -> C (b25-32) -- a symmetric out-and-back that reaches only the near sharp side (dominant G and its dominant D) and never touches the flat side. Tonally very closed and stable: the entire first half is a tonic prolongation, all motion is packed into the 8-bar middle, and the home key is regained cleanly for the rounded return.",
+      "thematic_returns": "The head never leaves -- every window carries ~b1(OPENING), so the whole piece is spun from the opening figure. The perceptually load-bearing returns are the key/register-defined ones: the opening 8-bar block returns VERBATIM in the tonic at b25-32 (the rounding / da-capo of the refrain), and the opening block is itself doubled at b9-16 (a written-out ||: :|| repeat, NOT a development -- identical key, register profile, and onset counts). It is not a multi-episode ritornello (the tonic refrain returns essentially twice, framing a single couplet); the shape is AABA.",
+      "distinctive": [
+        "Monothematic moto perpetuo: one running-eighth figure fills all 32 bars (every window == the opening); form is carried entirely by KEY and REGISTER, never by contrasting themes.",
+        "Octave terracing: each 8-bar unit states the figure high (floor C3) then restates it an octave lower (floor C2) -- a built-in echo baked into the phrase.",
+        "Symmetric, fully closed tonal arch reaching only the sharp side (C->G->D->C) with no flat-side excursion; the first 16 bars never modulate -- all tonal motion is compressed into the short central couplet (b17-24).",
+        "AABA with a written-out repeat: b1-8 = b9-16 = b25-32 are register/key-identical, so the opening doubling is a notated ||: :|| repeat of the refrain, not development."
+      ],
+      "one_line": "A 32-bar C-major keyboard perpetuum mobile in monothematic AABA (da-capo-ternary / French-rondeau) shape: a doubled tonic refrain (b1-16), a single central couplet spinning the same figure through G and D (b17-24), and a verbatim tonic refrain return (b25-32); alternatively parsable as rounded-binary if b17-32 is one repeated second reprise."
+    },
+    {
+      "num": 9466,
+      "form_scheme": "binary",
+      "sections": [
+        {
+          "bars": "b1-4",
+          "character": "Opening flourish: 32nd perpetuum, RH-led (15:6), mid register 45-74, tonic A; stated once, never repeated (no ~b1 marker anywhere)."
+        },
+        {
+          "bars": "b5-72",
+          "character": "Strain A statement: unbroken 32nd two-hand perpetual motion touring A>D>B>F>C>G>D>G>A>F#>C>G>B>E>B>D; distinctive high RH-solo pillar at b13 (36:4, reg 60-81, LH near-tacet), locked-hands batterie b49-57 (homo up to 0.82), LH-solo dip b69 (6:19, homo 0.05); home key A."
+        },
+        {
+          "bars": "b73-76",
+          "character": "Strain-A cadential tag back to A (wide 33-74 span, 15:7) — first-ending join before the repeat."
+        },
+        {
+          "bars": "b77-144",
+          "character": "Written-out repeat of Strain A (~b5 through ~b69): verbatim same 32nd texture and tonal tour. A ||: :|| repeat, NOT development (only b141 is a slight variant of b69)."
+        },
+        {
+          "bars": "b145-184",
+          "character": "Strain B opening: new 32nd material starting on A, settling into a G/E (dominant/relative) region with locked-hands drive (b149/b157 homo 0.74-0.75) and LH-dominant flourishes (b153/b157 = 16:26 / 21:27); key A region."
+        },
+        {
+          "bars": "b185-224",
+          "character": "Development inside Strain B: re-quotes Strain-A signatures — b193 high RH pillar (~b13), b201 (~b49), b209 (~b57), b213 16th (~b61), b217 (~b65), b221 (~b69) — over a D>E>D>B>F>C>E>A>E>C bass circling the dominant and turning home toward A."
+        },
+        {
+          "bars": "b225-304",
+          "character": "Written-out repeat of Strain B (~b145 through ~b189, then ~b13/~b197/~b49/~b205/~b57/~b61/~b65/~b69): verbatim, same developmental quotations (b273~b13, b281~b49, b293~b61 16th), driving home to A. A ||: :|| repeat, NOT development."
+        },
+        {
+          "bars": "b305",
+          "character": "Final cadence: single half-note full stop, bass A, low register 33-45 — the only sustained arrest in the whole perpetual-motion span."
+        }
+      ],
+      "development": "Material is spun three ways. (1) An unbroken 32nd-note perpetuum mobile runs across all ~305 bars — the texture never truly stops until b305. (2) Tonal wandering by sequence: the bass tours related keys (sharp side F#/B, flat side F/C/G, dominant E) rather than making functional cadences, so motion is generated by circling rather than arriving. (3) Register-polarised textural alternation: a high RH-solo flourish (b13-type window, RH:LH 36:4, up to reg 81/84, LH near-silent) is answered by low LH-solo flourishes (b69 = 6:19; b153/b157 = LH-dominant) and by locked-hands batteries (b49-57, homo 0.71-0.82) — the brilliant French clavecin cross-hands idiom. The genuine DEVELOPMENT lives in Strain B (b185-224): it does not introduce wholly new figuration but re-quotes and recombines Strain-A signature windows (the b13 high pillar, the b49 batterie, the b61 16th gearing-down, the b69 LH dip) inside the fresh b145-184 material.",
+      "cadence_tonal_architecture": "Home key is A (A major; the inferred \"F# min\" is relative-noise — sharp-side neighbours F#/B and a strong dominant E confirm A major). The piece opens on A (b1) and the only true full stop is the b305 half note on A (33-45), the sole sustained arrest in an otherwise continuous 32nd texture. The dense CADENCE/ARREST list is an artifact of the perpetual-motion phrasing, not real functional cadences. Structural articulation falls only at the strain division (~b72-76, back to A, first-ending) and the final PAC (b305). Both strains are tonic-anchored departure-and-return arcs — each opens on A, tours the flat/sharp neighbours plus the dominant E (E especially prominent in Strain B: b153/b161/b173/b189/b209/b217/b269/b289/b297/b301), and always circles home. No interior functional cadence; continuous flow to the single closing cadence.",
+      "thematic_returns": "No da capo, no ritornello refrain, no ~b1(OPENING) marker anywhere — the opening head (b1-4) never returns, so this is neither ritornello nor da-capo-ternary. The returns are of two kinds. (i) Written-out ||: :|| repeats: Strain A (b5-72) is restated verbatim at b77-144 (~b5…~b69), and Strain B (b145-224) is restated verbatim at b225-304 (~b145…). These are repeats, not development. (ii) Developmental re-quotation: Strain B weaves Strain-A signature windows back in — b13 returns at b193/b273, b49 at b201/b281, b57 at b209/b289, b61 at b213/b293, b65 at b217/b297, b69 at b221/b301. Note this recaps the END-cluster of Strain A (b49-b69), transposed into Strain B's flow, over non-tonic bass (b13 returns on D), rather than restating the opening head in the tonic — so it is a quasi-rounded, developmental quotation, not a clean rounded-binary tonic reprise.",
+      "distinctive": [
+        "Moto-perpetuo clavecin texture: near-unbroken 32nd-note motion across all 305 bars, with the ONLY rhythmic relief being recurring 16th-note 'gearing-down' windows fixed at the same structural spots (b61/b133 in Strain A + its repeat; b213/b293/b301 in Strain B + its repeat).",
+        "Register-polarised hand alternation (the brilliant French cross-hands/batteries idiom): a signature HIGH RH-solo flourish (b13/b85/b193/b273, RH:LH 36:4, reg up to 81/84, LH near-tacet) answered by LOW LH-solo flourishes (b69 = 6:19; b153/b157 LH-dominant 16:26) and locked-hands batteries (b49-57, homo to 0.82).",
+        "Both strains written out with their repeats verbatim (b5-72 = b77-144; b145-224 = b225-304) — decisive evidence of a large binary rather than through-composed; the early verbatim recurrence is a ||: :|| repeat, not development.",
+        "The second strain is developmental/quasi-rounded: it re-quotes the first strain's signature windows (b13 high pillar, b49 batterie, b61 16th, b69 LH dip) inside fresh material and recaps Strain-A's closing cluster to drive home — a rounding-toward gesture without a literal tonic reprise of the opening head."
+      ],
+      "one_line": "A large moto-perpetuo binary for clavecin in A — two strains each written out twice in unbroken 32nd-note motion, the register-polarised second strain developing by re-quoting the first's high-RH and low-LH signature flourishes, closing on the single half-note cadence at b305."
+    },
+    {
+      "num": 9467,
+      "form_scheme": "sectional-toccata",
+      "sections": [
+        {
+          "bars": "b1-40",
+          "character": "Opening cascade: 32nd perpetual motion, RH-dominant, independent voices; register spills from the top (45-83) down to the bass, i(A)-G#(lead-tone)-V(E) then a descending G-F-G-F# sequence, easing to a 16th relaxation on E->B at b33-40. A minor."
+        },
+        {
+          "bars": "b41-64",
+          "character": "High re-entry: figuration re-launches at the top (b45 57-84); the interior block b49-64 (bass A-B-B-A, ~b49 at b61) that will return later, circling i and B (V-of-V/dominant region). 32nds, A minor."
+        },
+        {
+          "bars": "b65-108",
+          "character": "Descent and rebuild: register collapses (b65 35-64), texture thins to a sparse arrest on G# (b69, homo 0.14), then figuration rebuilds through an A-G-F-G-E descent echoing the opening, reaching a second 16th relaxation on D->B at b101-108. 32nds, A minor."
+        },
+        {
+          "bars": "b109-148",
+          "character": "Drive to the first pillar: continuous 32nds circling B and A, a thinning on G# (b137-140), then the cadential formula G#->F->E with voices locking homorhythmic (0.72->0.92) and currency easing 32nd->16th at b145-148 — a chordal Phrygian half-cadence on V (E). Main interior structural cadence."
+        },
+        {
+          "bars": "b149-212",
+          "character": "Central development span: re-launch high (b153 53-84), figuration spun through G-A-G-D-B-D, then the b49 refrain block RESTATED transposed and re-harmonised over E/D (b177 ~b57, b189 ~b57, b193 ~b49); a thinning at b201-204, then the SAME F->E formula (homo 0.81->0.92, 16th at b209-212) — second Phrygian pillar on E. 32nds, A minor."
+        },
+        {
+          "bars": "b213-263",
+          "character": "Final drive home: re-launch high (b217 53-84), figuration through A-E-G-D, a late excursion to the relative major C (b233, b245 — the only strong non-i/V colour), b229 recurring b169, then a descent D-E-C-E-E-D and the closing arrest on A (b261-263, n/bar 4.5). Home cadence in A minor."
+        }
+      ],
+      "development": "Development is by re-registration, transposition and sequence, not fugal motivic work. A descending fifth/step sequence (the A-G-F-G-E cell) is the spinning engine, recurring at b13-33, b81-101 and again inside the central span. Each figuration paragraph launches from a top-of-keyboard reset and cascades downward (b1, b45, b73, b117, b153, b217), the paragraphs being of unequal length (28-64 bars apart), so this is figuration-spinning rather than equal variation units. The one genuinely thematic idea that returns is the b49-64 block: it comes back transposed and re-harmonised a fourth up over E/D at b177-196 (flagged ~b49/~b57). Smaller cells recombine locally (b121->b133, b169->b229, b241->b253). None of these returns is a verbatim written-out ||: :|| repeat — register and bass differ each time, so they read as transposed development, not a literal reprise.",
+      "cadence_tonal_architecture": "Home key A minor (open A, leading-tone G#, dominant E, close A; the \"F# min\" inference is noise). The two real structural cadences are chordal Phrygian half-closes on V (E) at b145-148 and b209-212, each signalled by the identical triple cue: a texture thinning, a ♭VI->V bass (F->E), homorhythm spiking to ~0.9, and currency easing 32nd->16th. The final authentic-type arrival on A at b261-263 closes the piece. Between these, the writing prolongs i and V with descending fifth/step sequences and only introduces the relative major C late (b233-248) as fresh colour before the home return — so the journey is prolongation-plus-sequence around i and V rather than a goal-directed modulation plan. The CADENCE list flags almost every window (a persistent local downbeat arrest under the continuous texture); the structural cadences are the rare homorhythmic E-pillars, not each flagged window.",
+      "thematic_returns": "The head does NOT return: there is no ~b1(OPENING) marker anywhere, so this is neither a da capo nor an opening-refrain rondeau. All returns are interior: the b49-64 block recurs at b177-196 transposed and re-harmonised over E/D (b177 ~b57, b189 ~b57, b193 ~b49); plus local re-spinnings b121->b133 (~b121), b169->b229 (~b169), b241->b253 (~b241). Cohesion comes from transposed re-spinning of interior material, not from a refrain; every return differs in register/bass, so none is a written-out repeat.",
+      "distinctive": [
+        "Wall-to-wall 32nd perpetual motion in a 1/4 metre (whirlwind/toccata figuration), RH-dominant over an independent LH — homorhythm sits at 0.3-0.5 nearly throughout, locking chordal only at the two cadence pillars.",
+        "Two matched chordal Phrygian half-cadence pillars on E (b145-148, b209-212), each built from the SAME cue stack — thinning, F->E (♭VI->V) bass, homorhythm ~0.9, and a 32nd->16th slowdown — carving the span into large paragraphs.",
+        "A signature 'reset to the top of the keyboard then cascade down' launch opening each figuration paragraph (b1, b45, b73, b117, b153, b217), at irregular ~28-64-bar spacings.",
+        "The relative major C is withheld until the final paragraph (b233-248) as the only strong non-i/V colour, freshening the approach to the home cadence; the head never returns, so the piece is held together by a transposed interior block (b49->b177), not a refrain."
+      ],
+      "one_line": "A 263-bar A-minor perpetual-motion clavecin toccata: unbroken 32nd figuration cascading from the top of the keyboard, sectioned by two chordal Phrygian half-cadences on the dominant (b145, b209), with an interior block re-spun transposed (b49->b177) and no return of the head — a sectional-toccata, not a da capo, binary, or variation set."
+    },
+    {
+      "num": 9468,
+      "form_scheme": "rounded-binary",
+      "sections": [
+        {
+          "bars": "1-6",
+          "character": "Strain A, tonic A major: continuous fast RH ornamental division (currency 1/64, ~20 notes/bar) over a slower, rhythmically independent LH (homo 0.33); the rising A-major head E-G#-A-C# opens a 6-bar period that walks the bass A->C#->E and cadences PAC in E major, the dominant, at bar 6."
+        },
+        {
+          "bars": "7-12",
+          "character": "Strain A written out VERBATIM (both hands note-for-note identical to bars 1-6) = the ||: A :|| repeat of the binary; same texture, 1/64 currency and I->V tonal move. A written-out repeat, NOT development."
+        },
+        {
+          "bars": "13-27",
+          "character": "Strain B, harmonically mobile but same continuous-division texture: opens in the dominant E (bar 13), sequences through C#/D (14-16), restates the opening head in the tonic A at bar 17 (rounded reprise), tonicizes F# (vi, bar 20) and dwells on C# (21-24, iii / V-of-vi), reaches widest register (A1 at bar 18), then closes PAC in home A major at bars 26-27. Not written-out repeated."
+        }
+      ],
+      "development": "Fortspinnung-like continuous spinning of one figurative cell rather than motivic contrast: the head's rising A-major arpeggio-plus-turn is re-sequenced through changing harmonies while the running RH division never stops (homorhythm stays 0.24-0.36 the whole span, so the two hands never lock). Strain A grows a 6-bar period by walking the bass A->C#->E into the dominant; strain B re-routes the identical figuration through the dominant (E), vi (F#, bar 20) and iii (C#, bars 21-24) before the tonic head-reprise (bar 17) and the drive home. Development is harmonic re-routing of a fixed texture, not thematic fragmentation.",
+      "cadence_tonal_architecture": "Closed, all-diatonic orbit of A major. Two load-bearing cadences: a medial PAC in E major (the dominant) ending strain A at bar 6 (LH ...B->E, restated at bar 12 by the written-out repeat), and the final PAC in A major at bars 26-27 (LH E->A, RH resolving onto A-C#-E; final notes LH A1, RH C#4). Strain B departs from the dominant, touches vi (F#, bar 20) and iii (C#, bars 21-24) but never leaves A's diatonic field. The digest flags every 4-bar window as an arrest because the slow sarabande leans agogically on each phrase-end; only the V-cadence at bar 6/12 and the I-cadence at bar 27 are structural.",
+      "thematic_returns": "The digest marks NO ~bX returns — a false negative. Two real returns exist: (1) the entire first strain returns note-for-note, bars 7-12 == bars 1-6 in BOTH hands = a written-out ||: :|| repeat, NOT development; (2) the opening 4-note head E-G#-A-C# returns over a tonic-A bass at bar 17 = the rounded-binary reprise (compressed to a single head-quote, after which the music proceeds straight to the final cadence rather than restating the whole strain). The window detector missed both because the real 6-bar strain is out of phase with the 4-bar windows (the repeat begins mid-window at bar 7).",
+      "distinctive": [
+        "Divided/ornamented sarabande: a slow triple dance carried as unbroken fast RH figuration (currency 1/64, ~22 notes/bar) over a rhythmically independent LH (homorhythm 0.24-0.36 throughout) — a 'double' texture, not a chordal sarabande.",
+        "Digest return-detector false-negative: strain A is written out twice VERBATIM (bars 7-12 = 1-6, both hands) yet no ~bX is flagged, so a written-out repeat reads as through-composed — the 6-bar strain is out of phase with the 4-bar windows.",
+        "Degenerate metre: the source MIDI carries a broken 1/4 time signature (timenum=1, timeden=4), so the DB/digest 'bars' are whole-note (4-beat) groupings, not the true triple sarabande measure; the '27 bars / metre 1/4' header is an artifact.",
+        "The inferred key (D# minor) is flatly wrong — the badkey meta logs the source-vs-inferred mismatch; true home key is A major, confirmed by the final A-major PAC."
+      ],
+      "one_line": "A divided (ornamented) Rameau sarabande in A major in rounded binary: a 6-bar first strain (bars 1-6) written out verbatim (7-12) that cadences in the dominant, then a mobile second strain (13-27) that quotes the opening head back in the tonic at bar 17 before the final A-major PAC."
+    },
+    {
+      "num": 9469,
+      "form_scheme": "sectional-toccata",
+      "sections": [
+        {
+          "bars": "b1-32",
+          "character": "Opening toccata paragraph — RH 32nd flourishes (b1 27:1, pure right-hand) over an A(minor) bass, pushing to the E/G# dominant by b17-21 (G# locked, homo 0.82) with a brief C (relative-major) touch at b29; A-minor establishment, wide 45-84 register."
+        },
+        {
+          "bars": "b33-64",
+          "character": "Cross-hand figuration episode — the fast material jumps to the LEFT hand (b33 RH:LH 16:48), 64th-note currency enters (b53-61 curr 0.0156), bass drops to 36; an E-dominant prolongation studded with arrests (b37, b41 homo 0.16, b45 on A). Very independent voices."
+        },
+        {
+          "bars": "b65-100",
+          "character": "Dominant-lock and flat-side excursion — G# re-struck locked (b65 homo 0.82), then drifting F-C-B-G with the texture thinning to a low point (b85 n/bar 11) and dense arrests (b81, b85, b89, b97); related/relative area, still 64th-note florid."
+        },
+        {
+          "bars": "b101-177",
+          "character": "Reprise / couplet zone — nearly every window carries a ~bX marker; mid-piece cells restated in reshuffled order (b101~b33, b117~b69, b125~b77, b141~b93, b149~b33, b157~b109, b161~b65, b169~b77), cycling A-C-G-E-D-B and closing on a big A arrest at b177 (n/bar collapses to 5.5, RH:LH 14:1)."
+        },
+        {
+          "bars": "b178-512",
+          "character": "Late span sparsely digested — surfaced only by two identical held single C#5 cadential pillars (b373, b509-512; curr 16th, n/bar 0.2, homo 0.0, reg 73-73), the final one a tierce-de-Picardie A-major close of the home key."
+        }
+      ],
+      "development": "Development is by continuous figurative spinning and cell reshuffling rather than motivic argument. One perpetuum-mobile idiom (32nd/64th figuration, notes/bar 11-21) runs unbroken; contrast comes from WHICH HAND carries the fast line — the digest shows the figuration repeatedly handed from RH to LH (RH:LH flips to ~16:48 at b33, ~13:48 at b77/b121/b169, ~36:48 at b93, ~8:48 at b145/b149), a cross-hand clavecin-brilliance device. Harmonically it sequences a small pole-set (A, E/G#, C, F, B, G, D) rather than a directed key-plan. The whole b33-b109 stock of figuration cells is then re-deployed across b101-b177 in permuted order, with the two most distinctive LH-heavy cells (b33, b77) each returning TWICE — the couplet/refrain machinery of a rondeau grafted onto a toccata. No thematic liquidation or fugato; intensity is managed by arrest density (sparse in the opening, thick in b81-b177) and by currency lifting from 32nd to 64th (b53-61, b73-97).\"",
+      "cadence_tonal_architecture": "Home key A minor (inferred 'C maj' discarded; read from the bass). Journey: open i on A (b1-8) → dip to F/E → dominant arrival E/G# by b17-21 → relative-major C touch (b29) → E-dominant prolongation (b41-61) → dominant lock G# (b65) → flat/related excursion C-B-G with the texture thinning (b85-97) → reprise cycling A-C-G-E-D-B (b101-177). Structural cadences: the recurring G# dominant pillars with locked homorhythm (b21, b65, echoed b161) are the interior half-close points; the drastic thinning arrest on A at b177 (n/bar 5.5) closes the densely-notated span; then two identical held-C#5 pillars at b373 and b509-512 are the major cadential arrests, the last confirming a tierce-de-Picardie A-MAJOR close over the A-minor home. The full arrest list (b1, b37, b41, b45, b81-97, b105-153, b173, b177, b373, b509) shows punctuation clustering heavily in the reprise zone and only isolated pillars thereafter.\"",
+      "thematic_returns": "No head/da-capo: the opening never recurs — `~b1(OPENING)` fires nowhere, so this is NOT a ritornello or rounded-binary. Instead eight mid-piece figuration cells return, all inside b101-177: b101~b33 and b149~b33 (the b33 LH-cross cell twice), b125~b77 and b169~b77 (the b77 LH cell twice), plus b117~b69, b141~b93, b157~b109, b161~b65. The returns are reshuffled, not verbatim-in-order, so this is refrain-like recurrence (rondeau cells within a toccata), not a written-out ||: :|| repeat and not a developmental restatement of a subject.\"",
+      "distinctive": [
+        "Cross-hand figuration: the fast line is repeatedly handed RH->LH (RH:LH flips to 13-16:48 at b33/b77/b121/b169, 8:48 at b145/b149) — a clavecin brilliance idiom, not a melody-plus-accompaniment split.",
+        "No head return at all (~b1 never fires); the refrains are scattered mid-piece cells, two of them (b33, b77) returning twice — a rondeau of textures grafted onto an unbroken toccata.",
+        "Two identical held single-note C#5 pillars far apart (b373, b509-512) — the only sparse windows in the piece — act as structural cadential arrests, the last a tierce-de-Picardie A-major close.",
+        "Relentless 32nd->64th (0.0156) currency across all 512 bars with no slow, homophonic, or fugal contrast (homorhythm mostly 0.16-0.58); a plausible SECONDARY reading is a Gavotte-with-doubles / variation set, since a fixed harmonic frame and G# dominant pillar keep recurring."
+      ],
+      "one_line": "A-minor perpetuum-mobile clavecin toccata: relentless 32nd/64th cross-hand figuration whose mid-piece cells refrain rondeau-like (b33/b77 return twice, b101-177) with NO head da-capo, over a dominant-lock (G# at b21/b65) tonal frame closing on a tierce-de-Picardie C#5."
+    },
+    {
+      "num": 9470,
+      "form_scheme": "binary",
+      "sections": [
+        {
+          "bars": "1-32",
+          "character": "Strain I (A): moto-perpetuo 32nds, 2 voices, RH-led (up to 29:17), E-major tonic region prolonging E/G#/B bass roots; dominant arrival on B (b29-32)."
+        },
+        {
+          "bars": "33-64",
+          "character": "Strain II opening (B): fresher, more balanced two-voice weave (homo ~0.44-0.55), continuous 32nds sequenced through C#-F#-D-A and back toward E — a subdominant/relative excursion."
+        },
+        {
+          "bars": "65-72",
+          "character": "Relief episode: texture thins to ~6 notes/bar, voices maximally independent (homo 0.15), register lifts (61-83 then 45-73), over D then A — the 'eye of the storm'."
+        },
+        {
+          "bars": "73-80",
+          "character": "Homorhythmic drive to the tonic: b73-76 locks both hands in rhythmic unison (homo 1.0, LH busier at 20:25) on C#, then busy tonic close on E (b77-80)."
+        },
+        {
+          "bars": "81-128",
+          "character": "Written-out repeat of strain II (=b33-80), near-verbatim: re-entry b81 transposed up ~a 4th (bass C# vs G#, reg 45-81) then identical from b85; same journey, tonic close on E (b125-128), incl. the homo-1.0 lock at b121-124."
+        },
+        {
+          "bars": "129-132",
+          "character": "Codetta / petite-reprise tag: restates the b33 head figure once more, closing on C#."
+        }
+      ],
+      "development": "Continuous 32nd-note perpetual motion carries the entire span; the RH normally leads the onset count (22:10, 29:17, 26:13) while the LH supplies a running complement. Strain II spins its material by falling sequence — the C#-F#-D-A bass chain (b45-60) is a step/fifth-wise descent — rather than by motivic fragmentation of the opening head. Two engineered contrasts break the moto perpetuo: a sparse, high-lying relief episode (b65-72, n/bar collapses to ~6, homo 0.15) and a rhythmically locked homorhythmic surge (b73-76, homo 1.0, LH momentarily busiest at 20:25) that gathers both hands for the tonic cadence. There is no true developmental reworking after b80: strain II simply returns whole (b81-128).",
+      "cadence_tonal_architecture": "Home key E major. Strain I prolongs the tonic through its triad roots (E/G#/B) and arrives on the dominant B at b29-32 — the binary double-bar / half-cadence midpoint. Strain II departs flatward/subdominant (C# vi, F# ii, D, A IV; b45-72) and steers back to a tonic close on E at b77-80. The written-out repeat traces the identical journey to a second tonic close on E at b125-128. The real structural cadences are thus the dominant arrival (b29-32) and the two tonic returns (b77-80, b125-128); the four-bar tag then drifts to C# (vi) as a lead-back/close. The per-window 'arrest' list flags every 4-bar unit, so it marks phrase punctuation of the dance, not the load-bearing cadences.",
+      "thematic_returns": "The opening head (b1-32) never recurs — there is no ~b1(OPENING), no rondeau refrain, and no da capo. The only marked returns are the block b81-128 restating b33-80 and the b129-132 tag restating the b33 figure. These are a written-out ||: strain II :|| repeat (near-verbatim, only the seam window b81 varied/transposed up a 4th) plus a petite-reprise-style codetta — mechanical restatement, not development.",
+      "distinctive": [
+        "Moto perpetuo: 32nds are the fastest currency in every one of the 33 windows (n/bar 6-11.5) — a two-voice perpetual-motion clavecin piece.",
+        "Full homorhythm points (homo 1.0) at b73-76 and its repeat b121-124, where both hands lock in rhythmic unison and the LH briefly out-runs the RH (20:25) to drive the tonic cadence.",
+        "A sparse, high-register relief episode (b65-72): n/bar drops to ~6, voices go maximally independent (homo 0.15), register lifts to 61-83 — a clear textural clearing inside the storm.",
+        "Large written-out repeat b81-128 = b33-80 nearly verbatim; only the re-entry window b81 is transposed up ~a 4th (bass C# vs G#) before snapping back to identical from b85 — an engraved second-strain repeat, not a developmental return."
+      ],
+      "one_line": "A two-voice E-major moto-perpetuo binary: tonic strain to a dominant midpoint (b29-32), a spinning subdominant second strain closing back on E (b77-80), then that second strain written out again verbatim (b81-128) plus a C# tag — head never returns."
+    },
+    {
+      "num": 9471,
+      "form_scheme": "da-capo-ternary",
+      "sections": [
+        {
+          "bars": "b1-12",
+          "character": "Refrain (A): RH-led perpetual 32nds over a lighter walking bass (~35:18, ~2:1), full ~4-octave span (A1-B5, MIDI 33-83), home A opening and cadencing to the mediant C# (b9 window). The closed head-strain."
+        },
+        {
+          "bars": "b13-24",
+          "character": "Written-out repeat of the refrain -- b13~b1, b17~b5, b21~b9 verbatim, same 32nd texture, same A->C# path. A notated ||: :|| repeat of the first strain, NOT development."
+        },
+        {
+          "bars": "b25-52",
+          "character": "Couplet, wave 1: motion first tightens toward homorhythm (b25 homo 0.58, hands balance 31:25), then an 8th-note arrest on B (b29-32, homo 0.12) halts the runs; 32nds resume and sequence the head-figuration through B->A->C# (b41 ~b9 on A), lightening into a compressed high register (b45-52, reg 42-76/48-72, hands 24:24)."
+        },
+        {
+          "bars": "b53-60",
+          "character": "Couplet, wave 2: a second 8th-note arrest on G (b53-56, homo 0.17) -- the remotest, flat-side excursion -- passing through F# minor (b57-60, bass F#, vi) to prepare the reprise."
+        },
+        {
+          "bars": "b61-72",
+          "character": "Da-capo return of the refrain: b61 ~b1(OPENING), b65 ~b5, b69 ~b9 verbatim -- full-range RH-led 32nds back on home A, closing the piece."
+        }
+      ],
+      "development": "Strictly monothematic. The only material is the opening RH 32nd-note figuration; the 36-bar central couplet (b25-60) spins it four ways: (a) it tightens the two independent voices toward a homorhythmic lock (b25, homo 0.58; hands balance 31:25 then 24:24), (b) it twice halts the perpetual 32nds into 8th-note punctuations (b29-32 on B, b53-56 on G), (c) it sequences the refrain's third-phrase figuration onto new roots (b41 ~b9 restated on A -- genuine development, not a literal repeat), and (d) it transposes the run through a modulating chain B -> A -> C# -> G -> F# minor. No fresh theme is introduced -- development is by re-harmonisation, sequence, and register shift of the single head-motive.",
+      "cadence_tonal_architecture": "Home tonic is A (bass path A A C# A A C# A B B A A A C# G F# A A C#; A dominates 10/18 windows and every head-return sits on A -- the digest's inferred E maj is noise). The real structural cadences are NOT the digest's blanket \"every window\" list (that heuristic is saturated by the fast texture); the genuine breath-points are: the close of the first strain on the mediant C# (b12, echoed at b24 -- the central double bar), the two 8th-note arrests that punctuate the couplet (b29-32 on B, b53-56 on G), and the final close (b72). Tonal journey: A home -> mediant C#(m) as the first-strain goal -> [written-out repeat] -> supertonic/dominant-region B -> back to A -> C# -> a G-natural flat-side excursion (the tonal high-water mark) -> F# minor (vi) -> refrain returns on A. NB the last window reads bass C# only because the reprise is verbatim (it reproduces the b9 C# window); the functional home is A.",
+      "thematic_returns": "Yes -- the head returns verbatim, marked twice: first as the written-out repeat of the first strain (b13 ~b1, b17 ~b5, b21 ~b9), then as the closing da capo (b61 ~b1(OPENING), b65 ~b5, b69 ~b9). Mid-couplet the third-phrase figuration recurs sequenced onto A (b41 ~b9) -- that instance is development, not a literal repeat. The overall frame is refrain -- couplet -- refrain (A B A), the outer A's being the same closed 12-bar unit stated verbatim.",
+      "distinctive": [
+        "Monothematic moto perpetuo in 32nds at tempo 160 across ~4 octaves (A1-B5); the ONLY textural relief is two 8th-note arrest windows (b29-32 on B, b53-56 on G).",
+        "The 12-bar refrain is notated twice at the start (b1-12 = b13-24 verbatim, a written-out ||: :||) and returns verbatim to close (b61-72) -- a strict da-capo/refrain frame, not a re-routed rounding tail.",
+        "A G-natural window (b53-56) is a flat-side/subtonic surprise -- the remotest tonal point -- placed immediately before the reprise and approached via F# minor (b57-60).",
+        "Register and hand-balance dramatise the form: the refrain is RH-dominant (~37:19) over a low A1 bass using the full span, while the couplet lightens and balances the hands (b49-52 24:24, reg 48-72) before the full-range refrain slams back."
+      ],
+      "one_line": "A fast, monothematic Rameau clavecin moto perpetuo in A: a closed 12-bar 32nd-note refrain stated twice, a modulating 36-bar couplet punctuated by two 8th-note arrests and reaching out to G and F# minor, then a verbatim da-capo of the refrain -- an A-B-A frame (readable as rounded binary)."
+    },
+    {
+      "num": 9472,
+      "form_scheme": "variation (sectional couplet/doubles chain — NOT rounded, NOT da-capo, NOT ritornello)",
+      "sections": [
+        {
+          "bars": "b1-32",
+          "character": "Theme/exposition: locked-chord 32nd figuration (homo 0.82→0.4), balanced RH:LH, A-centred (roots D-E-A-E); stated b1-16 then written-out repeat b17-32."
+        },
+        {
+          "bars": "b33-96",
+          "character": "First elaboration: 32nd/8th, register climbs to 84, more voices (23:8 at b37); two 32-bar strains each ||: :|| (b33-64 | b65-96); roving E-F-C-D-A."
+        },
+        {
+          "bars": "b97-124",
+          "character": "Treble-brilliant double: 8th+32nd, RH-dominant high register 57-84 (16:6, 18:7), homo low; D-A-C-D; repeated b97-108 | b113-124."
+        },
+        {
+          "bars": "b125-188",
+          "character": "Roving developmental couplet: densest yet (8.5-9 n/bar at b125), wide roots D-F-G-E-C, internal rounded reprise (b161-188 restates b129-160)."
+        },
+        {
+          "bars": "b189-288",
+          "character": "Left-hand-figuration double: LH carries the running voice (splits 10:16, 9:17), 32nd, A-axis; big strain b225-256 written-out-repeated b257-288."
+        },
+        {
+          "bars": "b289-416",
+          "character": "Light contrapuntal zone: shift to 8th currency, homorhythm collapses to 0.0 (fully independent, b337-393), thinned two-hand dialogue (3:16, 15:1); D then E-B-G, sparse A-A-A-E prep."
+        },
+        {
+          "bars": "b417-480",
+          "character": "Virtuosic RH etude: 8th runs over a near-static bass (15:1, 21:1; homo 0.0), C-D-G-E; repeated b417-444 | b449-476."
+        },
+        {
+          "bars": "b481-576",
+          "character": "Harmonic-return variation: homorhythm relocks (0.44-0.53), 8th/16th, opening D-E-A-E skeleton refigured at b481; heavy internal ~b485 refrain-cell; then C-D-F-G."
+        },
+        {
+          "bars": "b577-672",
+          "character": "Bass-driven finale drive: LH-dominant (12:16, 10:16), 8th/16th perpetual motion, ~b581 reprises; final homo 0.83 lock on A at b669."
+        },
+        {
+          "bars": "b721",
+          "character": "Final arrest: half-note, homo 0, bass G (anomalous — b673-720 absent from digest; likely a run-off/coda or digest gap)."
+        }
+      ],
+      "development": "Material is developed four ways, all variation-type rather than motivic argument. (1) Written-out repetition: nearly every strain is a period stated then restated verbatim (b1-16→b17-32, b33-64→b65-96, b225-256→b257-288, b289-304→b305-320, b385-400→b401-416, b481-496→b497-512, b577-592→b593-608) — notated ||: :|| repeats, not development. (2) A migrating running voice: the perpetual-motion figuration hands off across sections — balanced (b1-96) → right hand (b97-124, b417-480) → left hand (b189-288, b577-672); the RH:LH onset ratio is the primary variation parameter, classic doubles technique. (3) Progressive figural/density escalation: the same harmonic language is recast from locked 32nd chords → treble brilliance → LH running figuration → thin free counterpoint → RH-over-static-bass → 16th drive. (4) Internal rounded reprise inside strains (b161-188 restating b129-160; ~b485 recurring through b481-576; ~b581 within b609-672) plus sequential modulation of couplet material through A-C-F-G-D-E.",
+      "cadence_tonal_architecture": "Home tonic is A (the \"F# min\" inference is relative-key confusion — same 3-sharp signature); the D-E-A subdominant-dominant-tonic cell and the recurrent A arrests confirm A. The digest's CADENCE list flags nearly every window (its long-note/sparse test is non-discriminating here), so read structural cadences from the strain-ends: b32, b96, b124, b188, b224, b288, b320, b384, b416, b480, b576, b608, b672. Modulation journey: A (b1-32) → excursions to E/C/F (b33-96) → D/C treble zone (b97-124) → widest roving D-F-G-E (b125-188) → back to the A axis (b189-288) → D then an E-B-G dialogue (b289-416) → C/G etude (b417-480) → harmonic return of the opening D-E-A-E over A (b481-576) → A-centred drive to the close (b577-672). Home return is harmonic (b481 opening cell refigured) and the final locked A arrest at b669; the isolated G half-note at b721 does not fit the A close and is flagged as anomalous.",
+      "thematic_returns": "The opening head returns literally ONLY as its immediate written-out repeat — ~b1(OPENING) at b17 is the sole such marker, and there is NO later da-capo of the head and NO recurring ritornello refrain. Every other ~bX marker is either a written-out ||: :|| repeat of a strain (b65-96, b113-124, b209-224, b257-288, b305-320, b401-416, b497-512, b593-608) or an internal rounded reprise within a section (b161-188, the ~b485 cell across b481-576, ~b581 across b609-672). The one return of true structural weight is untagged: the opening D-E-A-E harmonic skeleton reappears at b481 under transformed figuration (a variation-rhyme, not a repeat), giving the vast span a sense of arrival without a literal reprise.",
+      "distinctive": [
+        "Pervasive written-out repeats: nearly every strain is stated then immediately restated verbatim (b1-16→b17-32, b33-64→b65-96, b225-256→b257-288, etc.) — these are notated ||: :|| repeats, NOT development.",
+        "Migrating running voice: the perpetual-motion figuration hands off hand-to-hand — balanced (b1-96), right hand (b97-124, b417-480), left hand (b189-288, b577-672) — the RH:LH onset split is the chief variation lever (doubles technique).",
+        "Homorhythm as a shaping arc, not noise: locked chords open (0.82), dissolve to fully independent counterpoint mid-piece (0.0 at b337-341, b389-393), then re-lock (0.83) at the final drive on A (b669).",
+        "Harmonic rhyme instead of literal reprise: the opening D-E-A-E cell returns at b481 in fresh figuration (untagged), anchoring a huge, otherwise through-flowing span without any da-capo or refrain."
+      ],
+      "one_line": "A very large A-centred Rameau clavecin piece built as a chain of internally-repeated, figurally-escalating strains (couplet/doubles-type variation): the running voice migrates hand-to-hand and the texture arcs from locked chords to free counterpoint and back, with the opening harmony rhyming at b481 but no literal da-capo or ritornello return."
+    },
+    {
+      "num": 9473,
+      "form_scheme": "ritornello",
+      "sections": [
+        {
+          "bars": "1-16",
+          "character": "Refrain R (G major): 8th-note hand-dialogue head (b1-4, balanced 12:12, homo 0, independent voices, bass B) then RH-led running-32nd figuration (b5-16, homo ~0.5, 27:21); cadences home on G (b13-16, LH descends to reg 31)."
+        },
+        {
+          "bars": "17-32",
+          "character": "Couplet 1 (refrain-derived): high departure-bridge (b17-24, 32nd, F#) then the head (~b1, b25, F#) and figuration (~b13, b29, A) sequenced in low register (33-62); sharp-side / supertonic excursion."
+        },
+        {
+          "bars": "33-48",
+          "character": "Refrain R return (~b1,~b5,~b9,~b13 = b1-16 core): 32nd figuration byte-identical, but head-entry reharmonised (bass G vs B) — a functional refrain return, not a mechanical repeat."
+        },
+        {
+          "bars": "49-72",
+          "character": "Couplet 2 (new, non-recurring material): recurring bridge (b49-52, ~b17) on D# pivot, then fresh episode b53-72 — sustained 8th dialogue (b53-60, high 51-71) dissolving to 32nds; deepest excursion through E minor (vi, b57-64) and D (V, b65, widest/most-locked window 36-67), F# retransition (b69)."
+        },
+        {
+          "bars": "73-88",
+          "character": "Refrain R final statement (~b1,~b5,~b9,~b13 = b1-16): home region restored (bass B-B-B-G), final structural cadence on G (b85-88) — the refrain has the last word."
+        }
+      ],
+      "development": "Almost everything is spun from the 16-bar refrain: a fixed 8th-note head-gesture (independent hand-dialogue, 12:12, homo 0) and a RH-led running-32nd carrier that get transposed and reharmonised. Couplet 1 (b17-32) develops the refrain directly — sequencing the head (~b1 at b25 on F#) and the figuration (~b13 at b29 on A) low through F#/A. Couplet 2 (b53-72) is the only genuinely new material (no return markers): it opens with sustained 8th-note dialogue in high register (b53-60) before dissolving back into 32nds and driving through the relative minor and dominant. At each refrain return the figuration core stays identical while the head-entry and cadence bass are recomposed to re-aim the modulation.",
+      "cadence_tonal_architecture": "Home key G major (bass path lands on G at every refrain cadence: b13, b45, b85; final window b85-88 = G). The refrain gravitates to a B bass (tonic 6/3) at its head. Couplet 1 leans to the sharp/supertonic side, F#-A (arrest window b29 on A). Couplet 2 is the tonal apex — a D# pivot (b49) into the relative minor E (b57-64, vi), then the dominant D (b65, the widest and most rhythmically locked window, homo 0.64), with an F# retransition (b69). Each refrain snaps the tonic back; the piece closes on the refrain's home cadence on G (b85-88). Structural arrests fall at b13/b45/b85 (home G), b29 (A), b65 (D).",
+      "thematic_returns": "Rondeau refrain, not a da capo. The head (~b1 OPENING) returns three times as the full 16-bar refrain (b1, b33, b73) and once developmentally — transposed to F# — inside Couplet 1 (b25). The whole refrain block (~b1+~b5+~b9+~b13) recurs with its 32nd figuration verbatim at b33-48 and b73-88. A recurring departure-bridge (b17-20, recurring as ~b17 at b49-52) hinges each exit from the refrain into a couplet.",
+      "distinctive": [
+        "Rondeau ABACA: a 16-bar refrain (b1-16) returns three full times (b1, b33, b73) framing two couplets, and the piece ENDS on the refrain (b73-88) rather than a couplet.",
+        "Refrain returns are functional, NOT written-out |: :| repeats: the 32nd figuration core is byte-identical but the head-entry/cadence bass is reharmonised (G at b33 vs B at b1; D# at b49 vs F# at b17) to re-steer the modulation.",
+        "Asymmetric couplets: Couplet 1 (b17-32) is spun entirely from transposed refrain material, while Couplet 2 (b53-72) is the only genuinely new, non-recurring music (and the tonal high point, reaching E minor and D).",
+        "Texture-rhythm inside the refrain itself: an independent 8th-note hand-dialogue head (homo 0, 12:12) alternating with RH-led locked running-32nds (homo ~0.5, 27:21)."
+      ],
+      "one_line": "A G-major rondeau (ritornello ABACA) whose 16-bar refrain returns three times (b1/b33/b73) — reharmonised at its edges, not mechanically repeated — around a refrain-derived first couplet and a genuinely new second couplet that dips to the relative minor."
+    },
+    {
+      "num": 9474,
+      "form_scheme": "binary — two strains, each repeat WRITTEN OUT in full (||: A :|| ||: B :||); simple, not rounded (the opening head never returns inside strain B). Strain A is internally a miniature rondeau/refrain [A X A Y].",
+      "sections": [
+        {
+          "bars": "1-16",
+          "character": "Strain A. Running-32nd two-voice perpetuum-mobile toccata (3/4, tempo 110), G minor drenched in Bb(III) relative-major color — bass A#/Bb across b1-12, reg 55-81, voices independent (homo ~0.5). Internal refrain design: head at b1 and again b9(~b1) framing two spun couplets (b5 continuation; b13 descent, bass drops to reg 38, bassPC D). Cadences on D (V) at window b13-16."
+        },
+        {
+          "bars": "17-32",
+          "character": "Strain A repeated VERBATIM — written-out ||: :||. b17~b1, b21~b5, b25~b1, b29~b13 reproduce b1-16 window-for-window: same head/couplet alternation, same D (V) arrest at b29-32. A notated repeat, NOT development."
+        },
+        {
+          "bars": "33-52",
+          "character": "Strain B. Fresh figuration, no head. Opens with hands locked and high (b33 homo 0.84, reg 60-82, bassPC D#/Eb), then a modulating sequential descent Eb->Bb->C->Bb->G. b41-44 thins from 32nd to 8th-note currency (bassPC C, lowest reg 36) — a written-out breath — then increasingly RH-dominated bravura runs (b45 34:15, b49 36:12) cadence home to G (i) at window b49-52."
+        },
+        {
+          "bars": "53-72",
+          "character": "Strain B repeated VERBATIM — written-out ||: :||. b53~b33, b57~b37, b61~b41, b65~b45, b69~b49 reproduce b33-52: same Eb->...->G modulation, same 8th-note breath at b61, final G (i) cadence at b69-72. A notated repeat, NOT development."
+        }
+      ],
+      "development": "Wall-to-wall 32nd-note perpetual motion in 2 voices. Genuine spinning happens only across b1-16 and b33-52 (their second halves are written-out repeats, so half the 72 bars is duplication). Strain A develops by refrain/couplet alternation: the head (b1) recurs at b9 with two contrasting spun episodes — a continuation (b5-type) and a register-dropping descent to the dominant (b13-type, bass to reg 38). Strain B abandons the head and develops by register/harmonic SEQUENCE: it starts locked and high (b33, homo 0.84, reg 60-82) then spins a modulating descent through Eb-Bb-C-Bb to G, progressively shifting onset density to the right hand (balanced 24:27 hands in A becomes 34:15 at b45 and 36:12 at b49) for a bravura RH sweep, punctuated by the single 8th-note thinning at b41 that acts as a written-out arrest before the home cadence.",
+      "cadence_tonal_architecture": "Home key G minor — both structural closes land on G (arrest windows b49-52 and b69-72, the latter final). The opening is saturated with Bb=III (bass A#/Bb across b1-12). Strain A cadences to D=V (arrests b13, b29): the textbook i->V reprise plan. Strain B excursions through Eb(VI)->Bb(III)->C(iv)->Bb(III) and closes home on G=i (arrests b49, b69). The load-bearing structural cadences are the two D arrivals ending strain A (b16/b32) and the two G arrivals ending strain B (b52/b72, final). The longer arrest-window list (b1 b9 b13 b17 b25 b29 b37 b41 b45 b49 b57 b61 b65 b69) otherwise flags internal phrase breaks and the head returns rather than section cadences; note b41/b61 is a textural arrest (8th-note breath), not a harmonic cadence.",
+      "thematic_returns": "The head returns as ~b1(OPENING) at b9, b17, and b25 — but every occurrence lives inside strain A or its written-out repeat, functioning as a refrain WITHIN the first strain, not a whole-piece ritornello and not a da capo. Strain B (b33-72) carries no head return at all; the piece does not end with the opening material. The two large recurrences — b17-32 = b1-16 and b53-72 = b33-52 — are written-out ||: :|| repeats of each strain, not thematic development. No rounded-binary reprise, no da capo.",
+      "distinctive": [
+        "Both reprises are fully written out — b17-32 duplicates b1-16 and b53-72 duplicates b33-52 window-for-window, with no first/second endings recorded: the score notates ||: A :|| ||: B :|| in full (36 of 72 bars are literal repeats).",
+        "Strain A is a miniature rondeau [A X A Y]: head at b1/b9 (and b17/b25 in the repeat) alternating with two couplets (b5, b13); strain B has no refrain — the head never appears after b32.",
+        "One currency change in the entire piece: the b41/b61 window drops from 32nd to 8th notes (bassPC C, lowest register 36) — a deliberate written-out breath before the home cadence in an otherwise unbroken 32nd-note perpetuum mobile.",
+        "Onset split migrates from balanced hands in strain A (24:27) to RH-dominated bravura runs in strain B (34:15 at b45, 36:12 at b49); strain B also opens with a homorhythm spike (0.84 at b33/b53, hands locked) against strain A's independent voices (~0.5)."
+      ],
+      "one_line": "A G-minor perpetual-motion clavecin binary: strain A a refrain-based [A X A Y] 32nd-note toccata cadencing to the dominant, strain B a new RH-bravura modulating spin home to the tonic — both strains' repeats written out in full."
+    },
+    {
+      "num": 9475,
+      "form_scheme": "da-capo-ternary",
+      "sections": [
+        {
+          "bars": "b1-16",
+          "character": "Refrain: moto-perpetuo 32nds, balanced two-hand figuration (RH:LH ~19:16→23:21, homo 0.4-0.6, reg 59-83), anchored on the tonic D; an 8-bar head+answer period stated twice (b1-8, then re-voiced lower b9-16, ~b1 OPENING). Home key."
+        },
+        {
+          "bars": "b17-48",
+          "character": "Couplet 1: thinner, airier, higher texture (n/bar 7-10, RH-led 15:14→25:17, reg up to 84, homo 0.6→0.3), a diatonic sequence descending by thirds D-F#-B-G (I-iii-vi-IV); the 16-bar strain (b17-32) is then repeated VERBATIM as b33-48 (written-out ||: :|| repeat, not development)."
+        },
+        {
+          "bars": "b49-64",
+          "character": "Couplet 2: denser continuous 32nds (n/bar 10.5), chromatic — the A# bass (sharpest in the piece) tonicises vi (B) before settling back to D; internal 8-bar strain repeat (b49-56 = b57-64), closing the first big span back on the tonic."
+        },
+        {
+          "bars": "b65-96",
+          "character": "Central episode / arrest (the contrasting B): mixed currency — 16th at b65 (on V=A), a locked homorhythmic 8th-note passage at b73 (homo 1.0, the ONE place perpetual motion stops and the hands move as chords), and 32nd bursts (b69/b77); tour A-D-F#-G. The whole 16 bars are repeated verbatim (b65-80 = b81-96). The still centre of the piece."
+        },
+        {
+          "bars": "b97-128",
+          "character": "Reprise (da capo of the head): the refrain returns wholesale on D (b97-112 = b1-16, ~b1 OPENING at b97 and b105), then Couplet 1 returns (b113-128 = b17-32), rounding the form and driving the final cadence."
+        }
+      ],
+      "development": "Development is Baroque presentation-by-repetition and sequence, not motivic working. The refrain (b1-16) is a self-repeating period. Couplet 1 spins its figure through a clean sequence descending by thirds (D-F#-B-G = I-iii-vi-IV) in a thinned, high register, then is stamped down verbatim (b33-48). Couplet 2 raises the tension with chromaticism (A# tonicising vi) before resolving back to D, again with an internal repeat. The central episode (b65-96) develops by SLOWING the currency and switching texture: a 16th-note lead-in (b65), a homorhythmic 8th-note chordal arrest (b73, homo 1.0), and 32nd interjections — the only real textural contrast in an otherwise wall-to-wall 32nd-note piece — and is itself repeated (b65-80 = b81-96). Roughly half the span is literal restatement (b33-48, b57-64, b81-96, b97-128), so the piece works by juxtaposing repeated blocks rather than transforming a motif.",
+      "cadence_tonal_architecture": "The digest flags every 4-bar window as an arrest because the perpetual 32nds are punctuated each unit, so the real structural cadences sit at the block boundaries: end of refrain (~b16), Couplet 1 closing on G/IV (b32, repeated b48), Couplet 2 back to D (b64), the central episode closing toward G (b96), and the final at b128. Tonal centre is D (inferred 'G maj' is noise): the head/refrain is anchored on D at every appearance (b1, b9, b97, b105), and D frames the whole piece. Excursions tour the diatonic degrees — F# (iii), B (vi), G (IV), A (V) — plus the chromatic A# that applies to vi. The first big span (b1-64) is tonally CLOSED, leaving and returning to D (a rondeau/ternary trait, not an open binary half). The home-key return is the reprise at b97, re-anchoring D; the piece then closes through Couplet 1's IV-heavy approach (bass PC G at b125-128, low-register pedal) into the final tonic cadence.",
+      "thematic_returns": "The head returns emphatically. ~b1(OPENING) is marked at b9 (the internal restatement that makes the refrain a repeated period), and again at b97 AND b105 — the two statements of the opening period reprised together, i.e. a genuine da capo of the head, NOT an interspersed rondeau refrain (the head never returns between b17 and b96). Couplet 1 recurs three times (b17, its verbatim repeat b33, and the reprise b113), Couplet 2 has an internal repeat (b49→b57, b53→b61), and the central episode is fully doubled (b65→b81, b69→b85, b73→b89, b77→b93). The b97-128 block is a wholesale return of b1-32; the b33-48 and b81-96 recurrences are written-out ||: :|| strain repeats, not development.",
+      "distinctive": [
+        "Moto-perpetuo 32nd-note clavecin texture almost end to end (nearly every window is 32nd currency) — a virtuoso toccata-étude surface, with one deliberate exception.",
+        "A single homorhythmic arrest at b73/b89 (homo 1.0, 8th notes, RH:LH 13:13) — the one moment the perpetual motion locks into chords and stops, forming the still centre of the contrasting B section.",
+        "Pervasive written-out strain repeats — Couplet 1 (b17-32 = b33-48), Couplet 2 internal (b49-56 = b57-64), and the whole central episode (b65-80 = b81-96) — so roughly half the piece is literal restatement rather than development.",
+        "A da-capo reprise that is PARTIAL: b97-128 brings back only the opening period (b1-16) plus Couplet 1 (b17-32), rounding the form on the tonic D while leaving Couplet 2 out — a Rameau rondeau/rounded design rather than a full ABA da capo."
+      ],
+      "one_line": "A D-anchored moto-perpetuo clavecin rondeau: a tonic 32nd-note refrain plus two repeated couplets (b1-64), a slower homorhythmic central arrest (b65-96), then a da-capo reprise of the head and first couplet closing in the tonic (b97-128)."
+    },
+    {
+      "num": 9476,
+      "form_scheme": "binary (moto-perpetuo; strain 2 opens by restating the head in the dominant; not rounded, not a written-out repeat)",
+      "sections": [
+        {
+          "bars": "b1-16",
+          "character": "Continuous 32nds, G-major tonic launch; RH-led running figuration (17:8, 16:4) rising to a brilliant high peak at b9 (F# bass, reg 62-83) — the head/Kopf material."
+        },
+        {
+          "bars": "b17-36",
+          "character": "Same 32nd currency, sequential drive off the tonic; hands begin trading the carrier (b25 flips LH-heavy 7:15 with a bass plunge to MIDI 38); bass A/D/G — modulatory spinning."
+        },
+        {
+          "bars": "b37-60",
+          "character": "Sequential figuration episode: a block at b37 (B bass) restated transposed at b53 (~b37, C bass); LH-active and most independent (b45 7:23, homo 0.39), register widens (b49 E, low 40); closes strain 1 on the dominant D."
+        },
+        {
+          "bars": "b61-76",
+          "character": "Head returns transposed to the DOMINANT (b61 ~b1(OPENING), D bass, high 62-84) — the binary pivot; brilliant high figuration mirrors the opening, circling D/G/D."
+        },
+        {
+          "bars": "b77-92",
+          "character": "LH-carried developmental sweep (b77 1:16, b81 5:18, b85 6:22), widest registral spread; flat/subdominant-side excursion through A/C/E (b89 E, low 40) — the modulatory core."
+        },
+        {
+          "bars": "b93-119",
+          "character": "Figure of b77 restated (b93 ~b77, B); reconvergence to tonic G (b109), plagal C→G (b113→b117); the moto perpetuo brakes to a low G1 close (b117, reg 31-67, 5.8 n/bar)."
+        }
+      ],
+      "development": "There is no thematic contrast — the whole span is continuous-variation spinning of a single 32nd-note figuration cell. The engine is a carrier-swap fortspinnung: the running line migrates between the hands (RH-dominant 17:8/21:8 at the bright peaks vs LH-dominant 1:16/7:23/5:18 in the working passages), so \"development\" is the same figure re-voiced, re-registered, and transposed over a shifting harmonic frame. Rameau sequences a recurring ~16-bar figuration block at a new pitch level in each half (b37→b53 in strain 1; b77→b93 in strain 2) and periodically plunges the bass to a low register for structural weight (b25→38, b49/b89→40, final b117→31). Register arcs up to a high peak (b9, b61 reach 83-84) and widens dramatically in the developmental sweep (b25, b49, b89 span ~40 up to ~78).",
+      "cadence_tonal_architecture": "Home key G major (bass opens on G, closes with a plagal C→G and a low G1 final at b117; the pervasive D is the dominant). Strain 1 drives from tonic G to a dominant-D arrival at the midpoint (~b60/b61). Strain 2 opens on that dominant (head in D at b61), works through the subdominant/mediant flat side (A/C/E around b81-89), then reconverges to tonic G (b109), a subdominant C (b113), and the final G cadence (b117-119). The digest flags an \"arrest\" almost every 4 bars — that is phrase punctuation inside the perpetual motion, not structural cadence; the only two true STRUCTURAL cadences are the mid-point dominant arrival (end of strain 1, ~b60) and the low-G tonic close (b117-119).",
+      "thematic_returns": "One structural head-return: b61 ~b1(OPENING), transposed to the DOMINANT (D) at the very start of the second strain — the classic Baroque binary pivot, NOT a tonic da capo and NOT a written-out ||: :|| repeat (it is transposed, not verbatim). The head does not return again in the tonic, so the form is straight binary, not rounded. Two smaller figure-rhymes recur 16 bars later and transposed: b53~b37 (within strain 1) and b93~b77 (within strain 2) — sequence restatements of an episode, not full reprises.",
+      "distinctive": [
+        "Uniform 32nd-note moto perpetuo across all 119 bars — one continuous currency, no slow contrast (rules out fast-slow and sectional-toccata).",
+        "Carrier-swap between the hands: the RH:LH onset split oscillates from RH-led (17:8, 21:8) at the peaks to LH-led (1:16, 7:23, 5:18) in the working passages — the running line trades hands, a Rameau clavecin idiom.",
+        "Second strain opens by restating the head in the dominant (b61, D bass, high 62-84) with no tonic reprise of the head — straight binary pivot, not rounded.",
+        "Recurring low-bass plunges (b25→38, b49/b89→40, final b117→31 = G1) punctuate the perpetual motion with registral weight and mark the structural cadence."
+      ],
+      "one_line": "A 119-bar G-major moto-perpetuo in straight binary form (tonic→dominant | dominant→tonic), its 32nd-note figuration traded between the hands and its head restated in the dominant at b61 to open the second strain."
+    },
+    {
+      "num": 9478,
+      "form_scheme": "binary (dance/moto-perpetuo, both strains written out with their repeats: ||: A :|| ||: B :||)",
+      "sections": [
+        {
+          "bars": "1-84",
+          "character": "Section A (first pass) — relentless 32nd-note perpetual motion in two independent streams (homo ~0.28-0.47), home key G minor; broad register (MIDI 31-81) with high-register contrast lifts at b29 and b49, a fully homorhythmic (homo 1.0) cadential lock at b69-76 (narrow 49-67), and a close that reuses its own b61/b65 relaxation figures (b77-84, ~b61/~b65) half-cadencing toward the dominant D."
+        },
+        {
+          "bars": "85-168",
+          "character": "Section A written-out repeat — verbatim recurrence of bars 1-84 (the ~b1(OPENING)…~b81 marker chain). A notated ||: :|| repeat, NOT development."
+        },
+        {
+          "bars": "169-276 (Section B first pass; continues to ~b328 beyond the digest's 70-window cap)",
+          "character": "Section B — fresh 32nd figuration opening in the Bb/A region, touring C (iv), Eb=D# (VI) and a brighter E/B-natural region; denser and more locked than A (homo peaks 0.78 at b213, 0.88-1.0 at b261-268; a 25:10 RH-heavy burst at b193), reworking A's b53/b61/b65 figures (b209, b241-245, b257, b269, b273); quarter-note structural halts on bass D at b189 and b213; drives back toward G minor."
+        },
+        {
+          "bars": "~329-488 (Section B written-out repeat — inferred, beyond the digest window cap)",
+          "character": "Inferred verbatim ||: B :|| repeat: the bar arithmetic 168 + 2×160 + 3 = 491 fits a 160-bar B strain heard twice (169-328, 329-488). Unwindowed in this digest, so not directly confirmed."
+        },
+        {
+          "bars": "489-491",
+          "character": "Final structural cadence — a single sustained G, the tonic arrival that closes the piece."
+        }
+      ],
+      "development": "Material is spun almost entirely from one perpetual 32nd-note figure passed between the hands (RH:LH onset weighting swings widely: 16:11 -> 20:9 -> 13:16 -> 25:10 as the carrier swaps). Section A develops it by sequencing the same figure down a G-minor bass ladder (F-G-F-D#-D-C-A#-D) and lifting it into high register for episodic contrast at b29 (homo drops to 0.17, reg 61-76) and b49 (homo 0.73, reg 67-79), before a homorhythmic cadential lock (b69-76) and a rounded close on its own b61/b65 figure. Section B does not introduce a new theme; it takes the A-strain figuration units (the b53/b61/b65 cells, flagged ~b53 at b209/b241/b245, ~b65 at b257/b273, ~b61 at b269) and re-sequences them through remote roots (A#, C, D#/Eb, E), thickening toward homorhythm (b261-268 homo 1.0) and inserting rhythmic relaxations (8th-note episode b229-237, quarter-note halts b189/b213) as structural articulation before the return home.",
+      "cadence_tonal_architecture": "Home key is G minor (the inferred 'B min' is noise): the sharp-spelled bass roots F/G/A#/C/D/D# are exactly VII/i/Bb/iv/v/Eb of G minor, and the piece ends on a sustained G (b489-491). Classic binary tonal plan — A opens on the VII/i (F->G) and travels out through Bb(A#) to a bright B-natural inflection (b49) and settles on the dominant D (b53-73), half-closing there; its written-out repeat (85-168) retraces the same path. B pushes further afield — Bb/A opening, iv (C), VI (Eb=D#) and a raised-sixth E region (b241) — before returning to G for the close. The digest's CADENCE/ARREST list flags nearly every 4-bar window because the uniform 32nd texture with micro-lifts trips the heuristic constantly, so it is low-information here; the genuinely discriminating structural halts are the two quarter-note windows b189 and b213 (both on bass D, the dominant pillar) and the final sustained tonic G at b489-491.",
+      "thematic_returns": "The only ~b1(OPENING) return is at b85 — i.e. the A-strain written-out repeat, not a reprise. No opening-head return appears inside B within the windowed span, so there is no visible rounded-binary reprise, da capo, or rondeau refrain; the ~b53/~b61/~b65 markers in B reference A's figuration cells being developed, not the head coming back. Because bars 277-488 are beyond the digest's window cap, a rounded-binary head-return buried in that tail cannot be positively excluded, but nothing in the visible data supports one — the best-fit reading is a simple (continuous) binary whose second strain develops the first strain's figures.",
+      "distinctive": [
+        "Moto-perpetuo 32nd-note surface at tempo 176 across virtually the whole piece; currency drops below 32nd only at a handful of lifts (16th at b61/b77/b145/b161/b269, 8th at b229-237, quarter at b189/b213).",
+        "The entire 84-bar first strain is written out twice (bars 1-84 identical to bars 85-168, the ~b1(OPENING)…~b81 chain) — a notated ||: :|| repeat, not a reprise or development; bar arithmetic (168+2×160+3=491) implies the B strain is likewise written out twice.",
+        "Hand carrier-swap figuration: the RH:LH onset weighting oscillates hard (16:11 -> 20:9 -> 13:16 -> 25:10), the two streams tossing the figure between hands, punctuated by brief full homorhythmic locks (homo 1.0 at b69-76 and b265-268).",
+        "Wide bass tour that plunges to MIDI 31 (b25/b109) and, while diatonic to G minor, reaches the Eb/D#, E and B-natural regions in B — the harmony ranges far before the plain single-note G close."
+      ],
+      "one_line": "A brilliant G-minor moto-perpetuo binary for harpsichord — an 84-bar 32nd-note first strain written out twice (bars 1-84 = 85-168 verbatim), then a wider-ranging second strain that develops the same figuration through remote keys before a plain sustained-G close."
+    },
+    {
+      "num": 9479,
+      "form_scheme": "binary (balanced binary): strain 1 written out twice verbatim, strain 2 develops strain-1 material and closes with the same cadential gesture transposed",
+      "sections": [
+        {
+          "bars": "b1-36",
+          "character": "Strain A. Continuous 32nd-note RH figuration over a sparse LH (splits ~32:12), 2 rhythmically independent voices (homo 0.17-0.31), high register opening (55-79) that widens; a descending Fortspinnung sequence down the bass (A#/Bb-F-D-A#-C#-G-D-A) cresting in density at b13-16 (16.0 n/bar), then relaxing to a 16th-note cadence at b33-36 on the dominant (bass D). Tonic area G minor."
+        },
+        {
+          "bars": "b37-72",
+          "character": "Verbatim written-out repeat of strain A (a notated ||: :|| repeat, NOT development): every window mirrors b1-36 with identical metrics -- ~b1(OPENING) at b37 through ~b29 at b65 -- and cadences again on D. Only the final window b69-72 differs slightly (n/bar 10.8 vs 12.0), a prima/seconda-volta variant into the second half."
+        },
+        {
+          "bars": "b73-112",
+          "character": "Strain B. Re-spins strain-A cells over a fresh bass -- reopens on Bb/A# with the widest register yet (34-82), sequences through A-D-G with the one chromatic inflection (D# bass at b89) -- redistributes the 32nds toward the LH (b97-100 split 31:25, most balanced of the piece), reaches peak activity at b85-88 (16.5 n/bar) and register extremes (36-84, 50-84). Closes with A's cadential material transposed (b105~b29, b109~b33): a 16th-note cadence on the tonic G at b109-112, register plunging to its lowest bass (31)."
+        }
+      ],
+      "development": "Development is Fortspinnung + sequence, not thematic contrast. Strain A is a chain of 4-bar figuration units each anchored to a step of a descending bass sequence (A#-F-D-A#-C#-G-D-A), the same 32nd-note cell transposed down, cresting in density at b13-16 before winding into its cadence. B introduces no new theme: it recombines A's cells over a new bass path, redistributes the figuration between the hands (the LH takes its busiest, most equal share at b97-100, 31:25 -- figuration migrating left / hand-crossing), expands to the piece's widest registral spans (b81-108), pushes activity to its maximum at b85-88 (16.5 n/bar), and injects the only chromatic bass note (D# at b89) before rhyming A's cadence. So strain 2 intensifies and re-spins strain 1 rather than opposing it.",
+      "cadence_tonal_architecture": "The arrest list flags nearly every window (each 4-bar figure ends sparsely), so the reliable structural cadences are the three currency drops to 16th notes -- the ONLY currency changes in the piece: b33-36 (close of A, bass D), b69-72 (close of A's repeat, bass D), and b109-112 (close of the piece, bass G). Bass PCs are noisy but D is by far the most frequent root, so the tonal center reads as G minor with D its dominant (opening figuration on the G-minor triad tones Bb/A# and D). Journey: A moves from the tonic area out to a dominant close on D (b33-36); the repeat re-does it; B reopens on Bb, ranges through A/D/G with a chromatic D# push (b89), and drives back to a tonic G cadence at b109-112. Home return = that final G close. Classic binary tonal arch: strain 1 to the dominant, strain 2 back to the tonic.",
+      "thematic_returns": "The head returns exactly ONCE: ~b1(OPENING) fires at b37 and launches a verbatim re-run of the whole A strain (b37-72 mirrors b1-36 window-for-window with identical metrics). This is a written-out ||: :|| repeat of strain 1, NOT a ritornello refrain and NOT a da capo. Inside strain B the returns are ~b25 (b77), ~b29 (b105) and ~b33 (b109) -- B recalls only A's later/cadential material, transposed, never the opening head. So there is no rounded-binary reprise of b1; instead the piece rhymes its two closes (b105-112 reuses b29-36 transposed down a fifth: A cadences on the dominant D, the piece on the tonic G) -- the balanced-binary signature.",
+      "distinctive": [
+        "Perpetual-motion 32nd-note surface in strict 2 voices: a single currency runs the entire span except the three 16th-note cadence windows, and homorhythm never exceeds ~0.4, so the hands stay rhythmically independent (running RH over sparse LH) end to end -- a brilliant harpsichord moto-perpetuo.",
+        "Strain 1 is notated twice verbatim (b1-36 identical to b37-72 in every metric; only the last window b69-72 varies slightly -- a prima/seconda-volta ending). This is a written-out repeat, not development.",
+        "Balanced-binary cadence rhyme: B's close (b105-112) reuses A's cadential figure (b29-36) transposed down a fifth, so both strains end with the same gesture -- A on the dominant D, the piece on the tonic G.",
+        "The second strain intensifies rather than contrasts: it migrates the figuration into the LH (b97-100 split 31:25), opens the register to its extremes (b81-108, spans to 84 top / 31 bottom), peaks in bar-activity at b85-88 (16.5 n/bar), and slips in the sole chromatic bass note (D# at b89) before the final cadence."
+      ],
+      "one_line": "A brilliant G-minor moto-perpetuo binary for harpsichord: a Fortspinnung first strain written out twice verbatim, then a longer second strain that re-spins the same 32nd-note figuration through fresh keys (with hands redistributing and register opening) and closes with the first strain's cadence transposed home to the tonic."
+    },
+    {
+      "num": 9480,
+      "form_scheme": "ritornello (rondeau)",
+      "sections": [
+        {
+          "bars": "1-32",
+          "character": "Refrain in the home key D — running 8th-note figuration, RH-led (19:5), locked to a I-V-I bass (D-A-D-D-D-A-D-D), punctuated by LH 32nd-note flourishes where the hands swap (b13-16, b29-32, split flips to ~5:19). The 16-bar refrain is itself stated twice (b17-32 ~ b1-16)."
+        },
+        {
+          "bars": "33-64",
+          "character": "Modulating figurative couplet — dense 32nd-note runs sequenced through E-B-E-G-C-A-C-E, register arching to the top of the keyboard (MIDI 89 at b57) with the voices locking into parallel figuration (homo 0.06->0.24). The virtuoso developmental sweep away from the tonic."
+        },
+        {
+          "bars": "65-128",
+          "character": "Verbatim written-out REPEAT of b1-64 (refrain + couplet): b65 marked ~b1(OPENING), every window ~ to its b1-64 twin, the tonal path literally duplicated. A notated ||: :|| repeat, NOT development."
+        },
+        {
+          "bars": "129-228",
+          "character": "Not printed in the digest (middle windows truncated). Inferred further couplet(s)/refrain returns — reasoned, not observed; almost no notes are attributed here, consistent with a display truncation rather than 100 bars of real silence."
+        },
+        {
+          "bars": "229-247",
+          "character": "Close/coda — texture collapses to sustained single notes in the top register (whole-note B b229, half A b233, half A b245); the structural final cadence, settling on A."
+        }
+      ],
+      "development": "Real development is confined to the couplet (b33-64): 32nd-note figuration is sequenced along a wandering bass chain (E B E G C A C E) while the register arches upward (~50-81 -> 60-89 at b57) and the two hands tighten from independent toward locked parallel motion (homo 0.06 -> 0.24). The refrain (b1-32) does not develop — it is a rounded 16-bar unit repeated (b17-32 ~ b1-16). Crucially the whole b65-128 span is a note-for-note repeat, so nothing develops there; even the second couplet windows differ only trivially from their models (b117~/b53, b121~b57, b125~b61). This piece spins its material by figurative sequence within one episode, then relies on wholesale restatement rather than motivic working-out.",
+      "cadence_tonal_architecture": "Home key centres on D, the refrain oscillating I-V (D-A-D-D-D-A-D-D) with no midpoint modulation — this rules out binary (whose first strain would cadence in the dominant). Modulation is quarantined in the couplet (E, B, G, C, A on the flat/sharp neighbours) and resolves back to D for the refrain's re-entry at b65: a tonic-refrain / modulating-episode contrast, i.e. ritornello behaviour. Arrests fall every 4 bars (phrase-scaled); the load-bearing ones sit at the refrain edges and the couplet's registral peak (b57). The displayed tail cadences B->A and holds A alone (b233, b245, RH only, 1:0) — read against a D tonic this is a dominant / half-close in the captured data, so the true tonic resolution is either in the untruncated middle or the piece closes open (flag as ambiguous; the inferred F#min label is noise).",
+      "thematic_returns": "Yes, the head returns, at two scales. Internally the 16-bar refrain repeats (b17-32 ~ b1-16; b25~b9, b29~b13). At the large scale b65 is explicitly marked ~b1(OPENING) — the tonic head re-enters after the modulating couplet, the ritornello/rondeau signature. But b65-128 then reproduces b1-64 verbatim (b69~b5, b73~b9, b81~b17, b85~b21, b89~b9, b97~b33, b109~b45, b113~b49, b121~b57, b125~b61), so THIS particular return is a written-out ||: :|| repeat, not a developed reprise. The refrain-returns-in-tonic principle is what pins the form as ritornello/rondeau; the couplet contrast that would separate multiple statements presumably lives in the truncated b129-228.",
+      "distinctive": [
+        "Hand-alternation toccata figuration: the RH:LH onset split flips from 19:5 (RH-led refrain) to ~5:19 (LH-led 32nd-note bursts at b13-16 and b29-32) — the two hands trade the fast passagework, a signature Rameau clavecin gesture.",
+        "Currency oscillates as a structural marker: steady 8ths (refrain) vs 32nd-note bursts (flourishes and couplet) toggle window-to-window and flag the phrase edges rather than a single running currency.",
+        "Large-scale verbatim repeat: b1-64 reproduced exactly at b65-128 with the tonal path literally duplicated — a written-out repeat, explicitly NOT a variation or development.",
+        "Registral arch inside the couplet: figuration climbs from ~50-81 up to 60-89 (b57), then resets when the tonic refrain returns — a deliberate ascent-and-reset that shapes the episode."
+      ],
+      "one_line": "A Rameau clavecin rondeau centred on D: a tonic refrain of hand-alternating running-8th figuration alternates with a modulating 32nd-note virtuoso couplet, the whole strain written out twice (b1-64 = b65-128) and closing on a sustained cadence."
+    },
+    {
+      "num": 9481,
+      "form_scheme": "ritornello",
+      "sections": [
+        {
+          "bars": "b1-8",
+          "character": "Refrain 1: busy 8th-note chordal head (homo ~0.82, reg 33/40-81), restated at b5 with added 32nd flourish (~OPENING); D-major home framed by bass G->A (subdominant->dominant)"
+        },
+        {
+          "bars": "b9-16",
+          "character": "Couplet 1: brilliant running 32nds, voices independent (homo 0.58-0.60), higher register (57-81); a 4-bar cell over D (b9-12) sequenced up a fifth to A (b13-16, ~b9). Tonic->dominant"
+        },
+        {
+          "bars": "b17-28",
+          "character": "Refrain 2 + development: head returns (~OPENING) and is sequenced through E(b17)-D(b21)-A(b25); currency relaxes to 8ths at b21-28 (homo up to 0.89, most locked), tonicizing the dominant/A side"
+        },
+        {
+          "bars": "b29-40",
+          "character": "Couplet 2 (climax): sharpward far-point excursion, bass G#(b29)->B(b33)->C#(b37); 32nds then 16ths, register lifts high (to MIDI 83) with the piece's activity peak at b37-40 (15.5 n/bar)"
+        },
+        {
+          "bars": "b41-48",
+          "character": "Refrain 3 (final): head returns in the home zone (~OPENING) over G(b41)->A(b45); 8th-note refrain plus closing 32nd figuration driving to the cadence"
+        },
+        {
+          "bars": "b49",
+          "character": "Close: a single held whole-note D (n/bar 0.2, 1:0 split) - the one structural full stop, a PAC in D major"
+        }
+      ],
+      "development": "Material is spun by sequencing rather than literal repetition: every head-recurrence lands on a fresh bass root (b5 G->A; couplet-1 cell up a fifth at b13 D->A; the head threaded through E-D-A at b17-25), so the ~return markers denote transposed developmental restatements, NOT written-out ||: :|| repeats. The two couplets contrast the refrain by currency - 32nd/16th figuration (b9-16, b29-40) against the refrain's 8ths - and by pushing the register upward. Couplet 2 (b29-40) sequences a figure sharpward (G#-B-C#), reaching the harmonic far point and the activity peak (b37-40, 15.5 n/bar) before the home refrain (b41-48) reclaims D.",
+      "cadence_tonal_architecture": "Only b49 - a held whole-note D - is a true structural close (whole-piece PAC in D major). The interior arrest windows (b5, b17, b21, b25, b33, b41, b45) are phrase-breaths and refrain seams, not full stops, giving continuous through-flow. Tonal journey: D home framed by G-A (subdominant-dominant) at b1-8 -> tonic/dominant D-A in couplet 1 (b9-16) -> refrain sequenced toward the dominant side E-D-A (b17-28) -> sharpward far point G#-B-C# in couplet 2 (b29-40) -> home refrain G-A (b41-48) -> single D cadence (b49). TONAL PATH: G A D A E D A G# B C# G A D.",
+      "thematic_returns": "Yes, decisively. The OPENING head recurs at b5, b17, b21, b25, b41, b45 (all ~b1 OPENING) - a pervasive rondeau refrain that saturates the piece. Couplet 1 additionally restates its own cell (b13 ~b9, sequenced up a fifth). There is no literal da capo and no verbatim ||: :|| repeat: every recurrence sits on a different bass root, so the returns are transposed sequences. The final refrain (b41-48) is the last rondeau statement before the b49 close.",
+      "distinctive": [
+        "Refrain-saturated: the head returns 6x (b5,b17,b21,b25,b41,b45), transposed through G/A/E/D - an unusually dense rondeau reading as a ritornello-rondeau hybrid",
+        "Two-tier texture marks the form: an 8th-note chordal refrain (homo ~0.82) alternates with 32nd-note brilliant couplets (homo 0.58-0.72, voices independent)",
+        "Couplet 2 (b29-40) is the harmonic AND registral climax: sharpward G#->B->C#, register lifted to MIDI 83, activity peak 15.5 n/bar at b37-40, just before the home refrain",
+        "A single structural full-close (b49 held D); all interior 'arrests' are phrase-breaths, yielding continuous flow consistent with the house continuous-flow aesthetic"
+      ],
+      "one_line": "A Rameau rondeau read as ritornello form: a head-refrain returns six times (transposed through G/A/E/D) framing two brilliant 32nd-note couplets, with a sharpward, high-register second-couplet climax (b29-40) and a single structural D-major close at b49."
+    },
+    {
+      "num": 9482,
+      "form_scheme": "through-composed",
+      "sections": [
+        {
+          "bars": "1-8",
+          "character": "opening sweep: unbroken RH-led 16ths (9-10 n/bar, RH:LH ~2:1), voices loosely independent (homo 0.19-0.23), register held 50-74, bass anchored on F# — a mediant-region prolongation, not yet the tonic"
+        },
+        {
+          "bars": "9-12",
+          "character": "rising middle: same 16th perpetual motion but register lifts to 57-78 and voices lock tighter (homo 0.32) as the bass moves to C# — a dominant-region push"
+        },
+        {
+          "bars": "13-16",
+          "character": "homecoming: bass arrives on D (home tonic), texture at its most locked (homo 0.36), register blows open downward to 38-74 as the LH plunges toward the low-D cadential bass"
+        },
+        {
+          "bars": "17",
+          "character": "arrest: a single held low D (currency collapses to 0.0156, 0.2 n/bar, reg 38-38) — the piece's one true stop, the final cadence on the tonic"
+        }
+      ],
+      "development": "Pure fortspinnung: one running-16th figure is spun continuously across the whole 16-bar span with no change of currency, affect, or texture. Development is entirely harmonic-and-textural rather than motivic — the single figuration is carried through a bass journey (F# → C# → D) while two parameters intensify monotonically: homorhythm climbs 0.19 → 0.23 → 0.32 → 0.36 (the voices progressively lock from independent to near-parallel), and the register, static at 50-74/57-78 for twelve bars, suddenly spans 38-74 at b13 as the bass drives down to the cadence. No sequenced block recurs (no ~bX markers), so nothing is restated or varied — the material advances once and does not look back.",
+      "cadence_tonal_architecture": "The only real structural cadence is the final one: the bass reaches home D at b13 and the motion arrests on a held low D at b17. The digest flags an \"arrest\" at every window (b1/b5/b9/b13/b17), but that is the uniform 4-bar windowing, not genuine interior cadences — the 16th currency never breaks until b17, consistent with continuous-flow (D017). Tonal journey (home key D major, read from the tonic arrival + arrest, the inferred key being noise): the piece opens off-tonic, anchored on the mediant F# for eight bars (b1-8), lifts through C# — the dominant region — at b9, then descends to the home D at b13 and closes there. A single wide arch: mediant-anchored opening, dominant-region apex, tonic close.",
+      "thematic_returns": "None. No ~bX or ~b1(OPENING) markers anywhere — the head never returns, there is no ritornello refrain and no da capo. Every 4-bar window is fresh material; nothing recurs verbatim, so there is also no written-out ||: :|| repeat. A genuinely one-directional, through-composed sweep.",
+      "distinctive": [
+        "Monochrome perpetual motion: unbroken 16th-note figuration for all sixteen bars, arrested only by the single held final note at b17 — one texture, one affect, no sectional contrast",
+        "Off-tonic (mediant) opening: the bass sits on F# for eight bars before the home tonic D is even reached (b13), so the tonic is withheld until the final third",
+        "Monotonic textural convergence: homorhythm climbs steadily 0.19 → 0.23 → 0.32 → 0.36, the voices tightening from independent toward locked as they drive into the cadence",
+        "Late registral blow-out: register holds a narrow 50-74/57-78 for twelve bars, then abruptly spans 38-74 at b13 as the bass plunges to low D — the widest spread saved for the close"
+      ],
+      "one_line": "A 17-bar through-composed perpetual-motion clavecin sweep: one unbroken RH-led 16th texture spun from an off-tonic F# opening, tightening in homorhythm and register down to a single held low-D cadence — no returns, no repeats."
+    },
+    {
+      "num": 9483,
+      "form_scheme": "ritornello",
+      "sections": [
+        {
+          "bars": "b1-8",
+          "character": "Refrain (rondeau head): brilliant continuous 32nd-note figuration, hands interlocked (18:18, homo ~0.65), high register (55-79) with the bass dropping in at b5 (40-79); B minor tonic (i) oscillating to VI (G)."
+        },
+        {
+          "bars": "b9-16",
+          "character": "Written-out verbatim repeat of the refrain (b9~b1 OPENING, b13~b5) — same 32nd figuration, i/VI, a notated ||: :|| not development."
+        },
+        {
+          "bars": "b17-32",
+          "character": "Couplet 1: texture opens out, RH-dominant over a sparse bass (24:11, 24:10), currency relaxes to 8th/16th and hands de-couple (homo dips to 0.33 at b21); modulates i(B)->iv(E,b21)->relative major D(III,b25)->VI(G,b29)."
+        },
+        {
+          "bars": "b33-36",
+          "character": "Refrain return: B-minor tonic head texture re-anchors (B, 32nd, homo 0.67) after the couplet's wandering."
+        },
+        {
+          "bars": "b37-48",
+          "character": "Couplet 2 / developmental climax: 32nd figuration intensifies to the densest window of the piece (11.5 n/bar, b41), RH-driven (30:16), rising sequence E(iv,b37)->F#(V,b41)->A#(leading tone,b45) locking into near-homorhythm (homo 0.92) — the structural peak; no 4-bar arrest through b41/b45 = continuous drive."
+        },
+        {
+          "bars": "b49-56",
+          "character": "Refrain return / descent to tonic: settles onto B minor (i), 16th then 32nd head texture (homo 0.8 -> 0.67), tonic reasserted."
+        },
+        {
+          "bars": "b57-90",
+          "character": "Cadential flourish + close: fastest currency (1/64 flourish at b57, ~b53), [digest gap b61-88], resolving to a sustained F#3 dominant arrest at b89 (V -> home B minor)."
+        }
+      ],
+      "development": "A single head cell — a 6/8 sweep of interlocked 32nd-note figuration — is the generative kernel. It is stated and repeated verbatim (b1-16), then between refrain-returns it is developed by textural loosening/tightening and by sequential transposition, never by motivic fragmentation. In couplet 1 (b17-32) the currency is relaxed (32nd -> 8th/16th) and the hands de-couple (homo 0.67 -> 0.33) to open harmonic space, sequencing the figure through iv-III-VI. In couplet 2 (b37-48) the same figure is re-tightened and accelerated into a rising sequence E->F#->A# that peaks in near-homorhythm (homo 0.92) at b45-48. Development is thus registral/textural and sequential around the B-minor orbit, not thematic-fragmentary.",
+      "cadence_tonal_architecture": "Home key is B minor (the inferred G-major label is noise; B is the dominant bass root and A# at b45 is the leading tone that fixes the key). 4-bar phrase arrests punctuate nearly every window (dance-like periodicity: b1,b5,b9,b13,b17,b21,b25,b29,b33,b37,b49,b53,b57,b89) — the one exception is the b37-48 climb, which drives continuously with NO arrest at b41/b45, marking it as the developmental peak. Tonal journey: i-VI oscillation (b1-16) -> iv-III(relative major D)-VI couplet (b17-32) -> i refrain (b33) -> iv-V-leadingtone climax (b37-48, F#->A#) -> i return (b49-56) -> sustained V (F#) arrest at b89 closing to home. Structural poles: relative major D (b25) and leading-tone A# (b45). Note the digest under-captures b61-88 (windows absent), so the very final tonic resolution past the b89 dominant arrest is not shown.",
+      "thematic_returns": "The head returns, which is the rondeau/ritornello signature. VERBATIM: b9-16 restates b1-8 (~b1 OPENING, ~b5) — a written-out ||: :|| repeat of the 8-bar refrain, NOT development. The tonic 32nd-figuration head also re-anchors at b33 and b53 (same currency, homo, and B-minor tonic) — refrain returns, though these are freely re-spun rather than byte-verbatim so the strict detector does not flag them. b57 recurs b53 (~b53). Refrain (tonic) alternating with modulating couplets = a French rondeau, i.e. the ritornello scheme; no single end-return (which would be rounded binary) and no slow-fast contrast.",
+      "distinctive": [
+        "A# leading-tone climax at b45 in near-homorhythm (homo 0.92) — the only moment the interlocked hands lock together, and the harmonic apex that fixes the key as B minor.",
+        "Written-out verbatim repeat of the 8-bar refrain (b1-8 -> b9-16): a ||: :|| notated out rather than a repeat sign, not a development.",
+        "b37-48 is the only span without a 4-bar arrest — continuous 32nd-note drive to the dominant/leading-tone peak, standing out against an otherwise 4-bar-periodic surface.",
+        "Brilliance is back-loaded: densest window (11.5 n/bar, b41) and fastest currency (1/64 flourish, b57) both fall in the second half, toward the climax and close."
+      ],
+      "one_line": "A B-minor rondeau (ritornello): a brilliant 6/8 interlocked-32nd refrain (stated then written out verbatim, b1-16) alternates with modulating couplets, peaking in a near-homorhythmic leading-tone (A#) climax at b45 before the tonic refrain returns and a dominant arrest closes at b89."
+    },
+    {
+      "num": 9484,
+      "form_scheme": "sectional-toccata",
+      "sections": [
+        {
+          "bars": "1-16",
+          "character": "Running-figuration opening: b1-4 an 8th-note incipit, then a 16th moto bursts in at b5 in the high register (reg 55-79); near-locked homorhythm (0.7-0.87); E-minor orbit oscillating dominant B / relative-major G, with the b5 figure restated at b13 (~b5)."
+        },
+        {
+          "bars": "17-28",
+          "character": "Contrasting episode: currency drops back to 8ths, register sinks (35-71), the two voices turn independent (homorhythm 0.35-0.5) - a lighter contrapuntal dialogue modulating B->E->D (D=V of G) toward the relative-major orbit."
+        },
+        {
+          "bars": "29-44",
+          "character": "Return of the 16th figuration as the climax: densest writing (14.5 n/bar at b33), homorhythm locks (0.79-0.94), full-keyboard span (reg 31-79), driving G->E->B and settling onto a long dominant B at b37-44."
+        },
+        {
+          "bars": "45-48 (->121)",
+          "character": "Cadential collapse: texture thins to ~2 n/bar, register narrows (40-64), arrival on tonic E; a single held E tagged at bar 121 closes it - all 535 notes actually lie in b1-48, so the long tail is a held final / digest artifact."
+        }
+      ],
+      "development": "A single running-16th figure (introduced at b5) is the generative cell: restated/sequenced at b13 (~b5), then re-deployed and intensified across b29-44, peaking at 14.5 notes/bar with homorhythm 0.94. Between the two figuration blocks a sparser panel (b17-28) thins to two independent voices (homo 0.35) and drops the register for contrast and to carry the modulation. The growth logic is fortspinnung-by-texture - spin the 16th cell, set it against a lighter contrapuntal episode, then reprise the figuration as a full-keyboard drive that locks onto the dominant. No motivic argument returns the actual head; sections are delimited by currency and homorhythm shifts, not theme.",
+      "cadence_tonal_architecture": "Home key is E minor (ignore the inferred 'G maj'; the bass path B G B G B E D G E B B E E ends firmly on E). It opens on the dominant B, oscillates B/G (dominant / relative major) through b1-16, drifts through E and D (b21-28, D = V of G) into a G/relative-major passage at b29, then a sustained dominant lock on B at b37-44 resolves to tonic E at b45 - the one real structural cadence - held to the close (b121). A minor-key plan built on dominant emphasis and the relative major, closed by a single decisive V-i. The other ARREST windows (b1 b5 b9 b13 b21 b25) are 4-bar phrase punctuations inside the figuration, not sectional cadences.",
+      "thematic_returns": "No head recapitulation: there is no ~b1(OPENING) marker anywhere, so no da capo and no ritornello refrain. The only recurrence is local - b13-16 restates the b5-8 figure (~b5), a phrase repeat/sequence within the opening block, not a large-scale return and not a written-out ||: :|| of a whole half. The b29-44 climax reuses the same 16th-note TEXTURE but is flagged as fresh material, not a recap of b1 or b5.",
+      "distinctive": [
+        "Texture-arch with NO theme recap: running-16ths (b5-16) -> sparse independent-voice episode (b17-28) -> running-16ths climax (b29-44) -> collapse (b45); the homorhythm swing 0.35<->0.94 is the primary structural signal.",
+        "Full-keyboard sweep - figuration climbs to E5 (reg 79) while the climax plunges to G1 (reg 31 at b29-33), a moto-perpetuo/toccata gesture across the compass.",
+        "Minor-key plan that opens ON the dominant (B) and closes with a long dominant lock (b37-44) -> tonic E at b45, the sole structural cadence.",
+        "Data caveat: all 535 notes sit in b1-48; the final tonic is tagged at bar 121, so the '121-bar' length is a held final note / digest artifact, not 73 bars of further music."
+      ],
+      "one_line": "A through-composed sectional toccata / moto-perpetuo prelude in E minor: a running-16th cell spun in the high register, contrasted by a sparse two-voice episode, then reprised as a full-keyboard drive to a single V-i cadence - with no return of the head."
+    },
+    {
+      "num": 9485,
+      "form_scheme": "binary (continuous / through-spun, asymmetric halves)",
+      "sections": [
+        {
+          "bars": "b1-8",
+          "character": "Head, stated twice: b5-8 = ~b1(OPENING) verbatim restatement of b1-4 (a written-out repeat of the opening phrase, NOT development). Two-voice 8th-note texture, balanced hands (23:17, 19:17), moderate voice-independence (homo ~0.57), mid register (35-79). E major but the phrase already leans on B (dominant) in the bass."
+        },
+        {
+          "bars": "b9-16",
+          "character": "Continuation. Homorhythm locks up (0.85->0.77), LH becomes as busy as RH (24:26), register opens to the top of the whole piece (40-84 at b13). Tonic E arrival at b13-16 = first-part climax/close. 8ths, E major."
+        },
+        {
+          "bars": "b17-24",
+          "character": "Central figuration episode / the textural pivot. Currency jumps 8th->32nd (the ONLY fast-note passage), voices go independent (homo 0.45), register drops and narrows (35-73), RH-driven (22:15, 20:15), sitting on B (dominant). A brilliant clavecin flourish, diminution of the running texture."
+        },
+        {
+          "bars": "b25-44",
+          "character": "Second-reprise spinning over a long dominant (B) prolongation, back in 8ths. b25-28 chordal/locked (homo 0.89, 18:16); b29-32 RH-driven (29:15); b33-36 bass lifts (47-81); b37-44 most independent counterpoint (homo 0.36/0.35) with very busy RH (28:15, 31:15). The developmental core: sequenced RH figuration over B."
+        },
+        {
+          "bars": "b45-57",
+          "character": "Tonic return and close. E arrivals at b45-48 (40-80) and b53-56; b49-52 dips to B once more with the busiest RH of the piece (35:15, homo 0.29) as a final flourish. b57 = register collapse to a low E chord (40-56), 1 note/bar, homo 0.0 — the structural full close. E major."
+        }
+      ],
+      "development": "Material is spun continuously in running 8ths (fortspinnung-like) and never rounds back to a restated theme after the opening. The one big transformation is a diminution into 32nds at b17-24 — a \"double\"-like acceleration of the texture that pivots the two halves. The second half works by sequencing/spinning RH figuration over a sustained dominant (B) bass across b29-44; the busiest-RH windows (31:15 at b41, 35:15 at b49) are the drive into the cadence. Homorhythm oscillates between locked chordal punctuation (0.85-0.89 at b9, b25) and free two-voice counterpoint (0.29-0.36 at b37-49), and that swing is the main phrase-shaping mechanism.",
+      "cadence_tonal_architecture": "Home key E major (confirmed by the register-collapsed low E chord at b57, 40-56). Long-note/sparse (cadence) windows recur roughly every 4 bars — a regular 4-bar phrase grid. Real structural arrivals: tonic E at b13-16 (first-part climax/close), a long dominant (B) prolongation across b25-44 (the \"second-key\"/retransition span), tonic return at b45-48, and the final E cadence at b57. The pervasive B in the bass path (11 of 15 windows) = a dominant-saturated profile: most 4-bar phrases lean to / half-cadence on B, with E reserved for the true structural closes. Journey: E-head -> dominant-leaning phrases -> central 32nd episode on B -> long B prolongation -> E return and close.",
+      "thematic_returns": "Exactly one literal recurrence in the entire piece: ~b1(OPENING) at b5, i.e. bars 5-8 restate bars 1-4 — the opening phrase stated twice (a written-out repeat, not development). The head does NOT return later: no ritornello refrain, no da capo, no rounded-binary reprise of the theme in the tonic. That single early restatement is the only marked return, which is why the piece reads as through-spun rather than rondeau/ternary.",
+      "distinctive": [
+        "Dominant-saturated bass: 11 of 15 windows sit on B (the dominant of E); the tonic E is rare and reserved for structural cadences (b13, b45, b53, b57) — a piece that lives on its own dominant.",
+        "A single central diminution episode (b17-24) where the currency accelerates 8th->32nd — the only fast-note passage, a brilliant clavecin flourish that pivots the two halves.",
+        "No thematic rounding: the head is stated twice at the very start (b5 ~b1) and never comes back; strongly asymmetric halves (~16 bars vs ~41 bars) mark it as continuously spun, not a symmetric dance binary.",
+        "Homorhythm swings wide — from locked chordal punctuation (0.85-0.89) to free two-voice counterpoint (0.29-0.36) — and that swing (not a returning theme) is what paces the phrases and drives the busiest-RH run (35:15, b49) into the final cadence."
+      ],
+      "one_line": "A continuously-spun E-major clavecin binary that lives on its dominant (B), pivots on a single central 32nd-note flourish at b17-24, states its head twice at the outset (b5), and closes on a low E chord without ever rounding back."
+    },
+    {
+      "num": 9486,
+      "form_scheme": "ritornello (French rondeau)",
+      "sections": [
+        {
+          "bars": "b1-8",
+          "character": "Rondeau refrain (head): perpetual 32nd-note moto, two-phrase unit — A (b1-4, low reg 40-71, RH-led 13:7) + B (b5-8, higher reg 40-79); E major tonic."
+        },
+        {
+          "bars": "b9-32",
+          "character": "Refrain restated / written-out repeat — same A/B alternation (b9~b1, b13~b5 in 16ths, b17~b1, b21~b5, b25~b1, b29~b5 slowing to an 8th-note cadential arrest); E. Verbatim recurrence = a written-out ||: :|| repeat, not development."
+        },
+        {
+          "bars": "b33-48",
+          "character": "Couplet 1: new figuration (b33/b37) then a brilliant RH batterie (b41/b45, RH:LH 22:6, reg to 81, homo 0.09); still an E tonic pedal."
+        },
+        {
+          "bars": "b49-64",
+          "character": "Refrain return — A/B ×2 (~b1,~b5,~b1,~b5), closing 8th-note arrest at b61-64; E."
+        },
+        {
+          "bars": "b65-88",
+          "character": "Couplet 2 (developmental): new material b65/b69, then a LOCKED-homorhythm, LH-dominated block b73-80 (homo 0.89, RH:LH 10:18 — a hand-crossing batterie), then b81/b85; E."
+        },
+        {
+          "bars": "b89-104",
+          "character": "Refrain return — A/B ×2 (~b1,~b5,~b1,~b5), closing arrest b101-104; E."
+        },
+        {
+          "bars": "b105-128",
+          "character": "Couplet 3 (the modulating one): independent-voice new material b105/b109, highest-register climax b113/b117 (reg to 83), then the sole tonal excursion — RH-only cadential gestures on A bass (b121, IV) and F# bass (b125, V/V)."
+        },
+        {
+          "bars": "b129-148",
+          "character": "Final refrain / coda — fuses refrain-B (~b5) with couplet-2 material (~b81) in alternation, ending ~b13; home E."
+        }
+      ],
+      "development": "Rameau develops by SURFACE, not by key. The refrain contour is respun in different currencies (32nds at b1, 16ths at b13, 8ths at b29/b61 — a rhythmic augmentation that also functions as the cadential brake). The couplets are figuration episodes over a near-static tonic: registral expansion climbs the ceiling from 79 → 81 → 83 (b41 → b113), and texture is inverted at b73-80 where the hands lock (homo 0.89) and the LH carries (RH:LH 10:18) — a hand-crossing batterie, the one real textural event. Genuine harmonic development is reserved for couplet 3, whose IV/V-of-V feint (b121/b125) is the only place the bass leaves E.",
+      "cadence_tonal_architecture": "Almost monotonic E-major tonic anchoring: the bass root is E in 35 of 37 windows. Structural cadences fall at the refrain-closes — b29-32, b61-64, b101-104 (each braking to 8th/16th arrest) and the final b145-148. The ONLY modulation in the whole span is couplet 3's RH-only feint: A bass at b121 (subdominant IV) then F# bass at b125 (V-of-V / supertonic), immediately snapping back to E at b129. Harmonic interest is carried by register and figuration, not by travel — the refrain never leaves the tonic.",
+      "thematic_returns": "Yes — classic rondeau refrain, not a single da capo. The head returns as ~b1(OPENING) at b9, b17, b25, b49, b57, b89, b97; its partner phrase ~b5 recurs at b13, b21, b53, b61, b93, b129, b137. The refrain always comes back in the tonic between couplets (R–C1–R–C2–R–C3–R). The opening b1-8 recurs verbatim at b9-16 as a written-out repeat (not development). The coda (b129-148) does not restate a clean refrain but interleaves refrain-B (~b5) with couplet-2 material (~b81), ending on a refrain-B variant (~b13).",
+      "distinctive": [
+        "Extreme tonic anchoring — bass root E for 35/37 windows; the entire harmonic journey is one brief IV(A,b121)→V/V(F#,b125) feint in couplet 3 before the snap home.",
+        "Perpetual 32nd-note toccata/batterie brilliance at tempo 219, RH-dominated passagework peaking at RH:LH 22:6 (b41); harmonic stasis offset by relentless surface motion.",
+        "A single striking texture inversion at b73-80: hands lock in homorhythm (0.89) and the LEFT hand dominates (RH:LH 10:18) — a hand-crossing batterie couplet amid otherwise RH-led writing.",
+        "Refrain respun by currency (32nd→16th→8th) so the same contour also serves as the phrase brake; the coda fuses refrain and couplet-2 material rather than a plain da-capo return."
+      ],
+      "one_line": "A brilliant E-major rondeau (French rondo/ritornello) in perpetual 32nd-note batterie style: a two-phrase tonic refrain returns five times between three figuration couplets, with the only key motion a brief IV→V/V feint in the last couplet and a coda that fuses refrain with episode material."
+    }
+  ],
+  "taxonomy": {
+    "form_types": [
+      {
+        "name": "Moto-perpetuo binary (two-strain tonal arch, NO structural return)",
+        "traits": [
+          "Two strains under unbroken perpetual-motion figuration: strain 1 tonic->dominant half-close, strain 2 spins back to a single tonic cadence (continuous flow, one full stop)",
+          "Strain repeats WRITTEN OUT verbatim (||: :|| notated in full), inflating 2 strains into 3-4 blocks: 9478 b1-84 = b85-168, 9479 b1-36 = b37-72, 9466 b5-72 = b77-144 — a performance repeat, NOT a return",
+          "No tonic head recap: the head either never returns, reappears only in the DOMINANT to launch strain 2 (9476 b61, textbook binary pivot), or the strains merely rhyme cadences a fifth apart (balanced binary, 9479 b105-112 = b29-36 transposed)",
+          "Contrast by register, by the running line swapping hands (carrier-swap fortspinnung: 9476, 9478, 9479), and by homorhythm spikes at cadences (9470 homo 1.0 lock) — never by metre, tempo, or a new theme",
+          "Some strains are internally a mini-refrain design (9474 strain A = [A X A Y]) but the refrain is local to the strain, never a whole-piece return"
+        ],
+        "members": [
+          9466,
+          9470,
+          9474,
+          9476,
+          9478,
+          9479,
+          9485
+        ],
+        "exemplars": [
+          9476,
+          9479
+        ]
+      },
+      {
+        "name": "Ritornello / French rondeau (multiple tonic refrain RETURNS, ABACA...)",
+        "traits": [
+          "A tonic refrain returns 3-6 times framing two-plus modulating couplets: 9473 b1/b33/b73, 9486 5x, 9481 6x, 9483 refrain re-anchors at b33/b53",
+          "Returns are FUNCTIONAL — the refrain snaps back to the tonic between modulating couplets — reharmonised at the edges (9473 G bass at b33 vs B at b1) or transposed (9481), distinct from a written-out repeat",
+          "Couplets carry the modulation and the brilliance: batteries, register climbs, far-side excursions (9483 A# leading-tone climax b45, 9486 IV->V/V feint b121-125, 9481 sharpward G#-B-C#)",
+          "Piece typically ENDS on the refrain or a refrain-derived coda (9473 b73-88, 9486 fused coda b129-148)",
+          "Beware the opening doubling: several refrains are written out twice at the start (9483 b9-16 = b1-8, 9486 b9-16 = b1-8) — that is a repeat, the RETURN is the later tonic re-entry"
+        ],
+        "members": [
+          9473,
+          9480,
+          9481,
+          9483,
+          9486
+        ],
+        "exemplars": [
+          9473,
+          9486
+        ]
+      },
+      {
+        "name": "Da-capo ternary (refrain–couplet–refrain, single tonic RETURN)",
+        "traits": [
+          "ABA: a closed tonic refrain, ONE central couplet, then a VERBATIM da-capo of the refrain in the tonic — one true structural return (9465 b25-32, 9471 b61-72, 9475 b97-128)",
+          "The refrain is often DOUBLED at the start by a written-out repeat — do not mistake that opening doubling for the return (9465 b9-16, 9471 b13-24)",
+          "Tonally closed: the first span leaves and returns to the tonic, modulation confined to the short couplet (9465 C->G->D->C, 9471 out to G / F# minor)",
+          "Monothematic — the couplet is the same figure transposed (9465, 9471) — or with a genuine contrasting centre (9475 homorhythmic 8th-note arrest b73 as B)",
+          "Continuous perpetual-motion surface; the return is a key/texture event, not a tempo change"
+        ],
+        "members": [
+          9465,
+          9471,
+          9475
+        ],
+        "exemplars": [
+          9471,
+          9475
+        ]
+      },
+      {
+        "name": "Sectional toccata (cadence-pillared, no head return)",
+        "traits": [
+          "Wall-to-wall fast figuration cascading across the compass, carved into large paragraphs by structural CADENCE PILLARS, not by theme (9467 two Phrygian half-cadences on E b145/b209, 9484 dominant-lock -> V-i, 9469 held C#5 pillars b373/b509)",
+          "No head da-capo — cohesion is transposed re-spinning of INTERIOR cells (9467 b49->b177), which may even recur rondeau-like (9469 b33/b77 return twice), but the opening never comes back",
+          "Irregular paragraph lengths (~28-64 bars) with a 'reset to top of keyboard then cascade down' launch (9467 b1/b45/b73/b117); cross-hand clavecin brilliance (9469)",
+          "Minor-key, dominant-emphasis plans; relative major withheld as late colour (9467 C at b233, 9484 opens on and locks the dominant)"
+        ],
+        "members": [
+          9467,
+          9469,
+          9484
+        ],
+        "exemplars": [
+          9467,
+          9469
+        ]
+      },
+      {
+        "name": "Rounded binary (binary with a TRUE tonic reprise)",
+        "traits": [
+          "Binary tonal arch (strain A cadences to the dominant E at b6) but strain B QUOTES the opening head E-G#-A-C# back over a tonic-A bass at b17 — a genuine rounded RETURN, not a repeat",
+          "Strain A written out verbatim twice (b1-6 = b7-12, both hands) — the one written-out repeat, distinct from the rounded return",
+          "Divided/ornamented sarabande: a slow triple dance carried as fast 1/64 RH division over a rhythmically independent LH (homo 0.24-0.36)",
+          "Closed, all-diatonic orbit of A major; touches vi (F#) and iii (C#) but never leaves the tonic field"
+        ],
+        "members": [
+          9468
+        ],
+        "exemplars": [
+          9468
+        ]
+      },
+      {
+        "name": "Doubles / continuous-variation chain",
+        "traits": [
+          "A very large chain of internally-repeated strains that ESCALATE figurally rather than developing a motif (9472, ~720 bars)",
+          "The running voice MIGRATES hand-to-hand (balanced b1-96 -> RH b97-124 -> LH b189-288) — classic doubles technique; the RH:LH onset split is the chief variation lever",
+          "Homorhythm arcs as a shaping device (locked chords 0.82 -> fully independent counterpoint 0.0 -> re-lock 0.83 on the final A)",
+          "Cohesion by HARMONIC RHYME — the opening D-E-A-E cell refigured at b481 — NOT a literal da-capo or ritornello return; every ~bX marker is a written-out strain repeat or internal rounded reprise"
+        ],
+        "members": [
+          9472
+        ],
+        "exemplars": [
+          9472
+        ]
+      },
+      {
+        "name": "Through-composed sweep",
+        "traits": [
+          "One texture spun once to a single home arrival; no recurrence of any kind — no refrain, no da-capo, no written-out repeat (9482, 17 bars)",
+          "Off-tonic opening (bass anchored on mediant F#) with the tonic D withheld until the final third (arrival b13)",
+          "Monotonic intensification is the only development: homorhythm climbs 0.19->0.36, register blows open (50-74 -> 38-74) at the cadence",
+          "Miniature scale, single held-D final stop"
+        ],
+        "members": [
+          9482
+        ],
+        "exemplars": [
+          9482
+        ]
+      }
+    ],
+    "dominant_pattern": "Moto-perpetuo binary with strain-repeats written out.",
+    "section_count_stats": "At the analytic-window level the profiles list 3-10 blocks per piece (median ~5), but the underlying FORMAL section count is small: 2 strains for the binary plurality, 3 for the ternary/rounded pieces (ABA), and 5-9 alternations for the rondeaux — the higher block counts come from written-out ||: :|| repeats inflating 2 strains into 4 blocks and from refrain returns, NOT from extra musical material. Metre and tempo are FIXED within every piece — there is no metre or tempo contrast between sections anywhere in the set. Currency is usually fixed too (mono-32nd or mono-16th perpetual motion); genuine currency contrast is rare and local — a central homorhythmic 8th-note arrest (9475 b73), a single central 32nd flourish among 8ths (9485 b17-24), a refrain respun to slower currency as a cadential brake (9483 32nd->8th, 9486 32nd->16th->8th), or brief 8th/16th 'breaths' at cadences (9474 b41, 9479 the three 16th windows). Sectional articulation is therefore delineated by KEY, REGISTER, HAND-BALANCE and HOMORHYTHM — not by metre or tempo, and only occasionally by currency.",
+    "rationale": "Primary clustering axis is the one the prompt flags: does the head/refrain make a TRUE structural return in the tonic, versus a mere written-out ||: :|| performance repeat? Nine pieces have a real return (9465, 9468, 9471, 9473, 9475, 9480, 9481, 9483, 9486); twelve do not (9466, 9467, 9469, 9470, 9472, 9474, 9476, 9478, 9479, 9482, 9484, 9485). Within the returning group I split by NUMBER of refrain statements: da-capo ternary states the refrain only at the start and end framing one couplet (9465/9471 monothematic ABA, 9475 with a contrasting homorhythmic B), while ritornello/rondeau returns the tonic refrain 3-6 times framing multiple modulating couplets (9473 b1/b33/b73, 9481 6x, 9486 5x, 9483, 9480). 9468 sits apart as the one rounded binary — a binary tonal arch whose strain B quotes the head back over a tonic bass (b17), a genuine reprise distinct from its verbatim strain-A repeat (b7-12 = b1-6). Within the non-returning group I split by tonal architecture: two-strain tonal arch = binary (9466, 9470, 9474, 9476, 9478, 9479, 9485 — 9476's head-in-the-dominant at b61 and 9479's cadence-rhyme are the diagnostic 'not a return' cases); paragraphs cut by cadence pillars with interior cells re-spun transposed = sectional toccata (9467's Phrygian pillars b145/b209 and interior block b49->b177, 9469's C#5 pillars, 9484's V-lock->V-i); a doubles chain escalating figuration with the running voice migrating hand-to-hand and only a harmonic rhyme at b481 = variation (9472); and a single continuously-spun arch with zero recurrence = through-composed (9482). The pervasive confound is the written-out repeat: the digest's ~bX / ~b1(OPENING) markers fire on notated repeats (9466 b77, 9478 b85, 9483 b9, 9486 b9) that must NOT be read as returns — I treated a marker as a RETURN only when the material comes back in the tonic after intervening contrast (da-capo/rounded/rondeau), and as a REPEAT otherwise."
+  },
+  "vocab": [
+    {
+      "lens": "section_grammar",
+      "summary": "Across the 21 Rameau clavecin FORM profiles the SECTION grammar is built from a small alphabet of recurring section-types, and the ordering is remarkably uniform: HEAD-SPIN (tonic statement of the generative figuration cell) -> optional WRITTEN-OUT DOUBLING -> then a chain of {MODULATING DEPARTURE / COUPLET, optionally an interior RELIEF PANEL} each sealed by a CADENTIAL BRAKE -> optional TONIC REPRISE (or a DOMINANT-PIVOT that only looks like one) -> TERMINAL COLLAPSE. The four whole-form families are just different re-orderings of this alphabet: binary = HEAD(->dominant) | DEPARTURE(->tonic) with no true reprise (9466,9470,9474,9476,9478,9479,9485); da-capo ternary = HEAD-COUPLET-REPRISE (9465,9471,9475); rondeau/ritornello = HEAD-(COUPLET-REPRISE)xn (9473,9480,9481,9483,9486); sectional toccata = HEAD-cascade cut by CADENTIAL PILLARS with interior cells re-spun and NO head reprise (9467,9469,9484). THE MASTER CONTRAST RULE: sections are delineated by KEY, REGISTER, HAND-BALANCE (RH:LH onset split) and HOMORHYTHM -- and only occasionally by CURRENCY -- NEVER by metre or tempo, which are fixed within every piece in the set. The single biggest confound for a section grammar is the WRITTEN-OUT DOUBLING: the digest's ~bX / ~b1(OPENING) markers fire on notated ||: :|| performance-repeats (9478 b85, 9483 b9, 9486 b9) that must NOT be read as structural returns -- a marker is a RETURN only when the head comes back in the TONIC after intervening contrast, and a REPEAT otherwise. Plagiarism-sensitive signatures are three: the near-identical cadential cue-STACK reused twice within one piece (9467's two Phrygian pillars), the carrier-swap hand-migration idiom, and the collapse-to-a-single-held-note (often tierce-de-Picardie) close.",
+      "classes": [
+        {
+          "name": "Head-spin exposition (tonic statement of the generative cell)",
+          "description": "The obligatory opening section: state the piece's single generative figuration cell over a tonic (or tonic-oscillating I-V) bass, fixing key + currency + figure before any modulation. It is the referent every later section is measured against. Contract: no tonal departure, register/hand-balance set the 'home' profile, and the cell -- not a tune -- is what recurs.",
+          "evidence": [
+            9465,
+            9466,
+            9467,
+            9468,
+            9469,
+            9470,
+            9471,
+            9472,
+            9473,
+            9474,
+            9475,
+            9476,
+            9478,
+            9479,
+            9480,
+            9481,
+            9482,
+            9483,
+            9484,
+            9485,
+            9486
+          ],
+          "note": "Generic baroque incipit and near-universal here (all 21); the I-V-oscillating refrain-head is a French rondeau dialect (9473 b1-16, 9480 b1-32, 9486 b1-8). Variant: 9482 opens OFF-tonic on the mediant (bass F# b1-8), withholding the tonic until b13."
+        },
+        {
+          "name": "Written-out doubling (notated repeat, NOT a return)",
+          "description": "Immediately restate the just-heard strain or refrain VERBATIM -- register/key-identical, same onset counts -- as an engraved ||: :|| performance repeat. A section-grammar unit that inflates a 2-strain piece into 3-4 blocks and trips the return-detector, but adds no new material and is neither development nor a structural return.",
+          "evidence": [
+            9465,
+            9466,
+            9468,
+            9470,
+            9471,
+            9472,
+            9473,
+            9474,
+            9475,
+            9478,
+            9479,
+            9480,
+            9483,
+            9485,
+            9486
+          ],
+          "note": "Generic baroque notation practice and THE central confound of this lens. Diagnostic bars: 9465 b9-16=b1-8, 9468 b7-12=b1-6, 9478 b85-168=b1-84, 9479 b37-72=b1-36, 9483 b9-16=b1-8, 9486 b9-32 doubling the refrain. Read as repeat, never as reprise."
+        },
+        {
+          "name": "Modulating departure / couplet",
+          "description": "After the tonic head, carry the piece's tonal motion: transpose and sequence the SAME cell through a modulation (sharp- or flat-side), typically with a register climb and heightened brilliance. This is the only section that actually travels; in binary it is strain 2 driving home, in rondeau it is the couplet between refrains.",
+          "evidence": [
+            9465,
+            9466,
+            9470,
+            9471,
+            9473,
+            9475,
+            9476,
+            9478,
+            9479,
+            9480,
+            9481,
+            9483,
+            9485,
+            9486
+          ],
+          "note": "Generic baroque episode/second-strain. A Rameau monothematic DIALECT when the couplet is merely the refrain figuration transposed (9465 b17-24 G->D, 9471 b25-60); contrast is by key+register, not new theme."
+        },
+        {
+          "name": "Cadential brake (currency-slowdown + homorhythm-lock pillar)",
+          "description": "Seal a section by braking the perpetual motion: thin the texture, drop the currency (32nd->16th/8th), spike homorhythm toward a lock, and land on a long note. The primary section-BOUNDARY signal in a texture that otherwise never stops; distinguishes a structural cadence from the digest's every-4-bar phrase-arrest heuristic.",
+          "evidence": [
+            9466,
+            9467,
+            9469,
+            9470,
+            9474,
+            9475,
+            9479,
+            9481,
+            9482,
+            9483,
+            9484,
+            9486
+          ],
+          "note": "PLAGIARISM-SENSITIVE as a cue-STACK: 9467 reuses a near-identical pillar twice (b145-148 & b209-212 -- both a F=bVI->E bass, homo 0.92, 32nd->16th, thinning). Also 9470/9475 homo-1.0 8th-note locks; 9479's three 16th cadence windows (b33/b69/b109). The recipe is a Rameau signature -- do not reproduce the stack verbatim."
+        },
+        {
+          "name": "Contrasting relief panel (texture-inversion still-centre)",
+          "description": "Insert a section that INVERTS the prevailing texture rather than transposing it -- either collapse notes/bar and maximise voice-independence (the sparse high 'eye of the storm') or, conversely, lock the hands into homorhythmic chords. A genuine contrast panel, rarer than the couplet, usually placed centrally.",
+          "evidence": [
+            9470,
+            9473,
+            9475,
+            9484,
+            9486
+          ],
+          "note": "A Rameau DIALECT: the deliberate textural clearing inside moto perpetuo, achieved by homorhythm+register, never by tempo. Bars: 9470 b65-72 (n/bar 6.0, homo 0.15, reg 61-83); 9475 b73-76 (8th, homo 1.0, RH:LH 13:13); 9486 b73-80 (homo 0.89, LH-carried hand-crossing batterie); 9484 b17-28 (sparse independent dialogue)."
+        },
+        {
+          "name": "Tonic reprise (true structural return)",
+          "description": "Bring the head BACK in the tonic after intervening contrast -- the real return, whether a verbatim da-capo, a compressed rounded head-quote over a tonic bass, or a ritornello refrain snapping home. Defined strictly against the written-out doubling: return = tonic + after contrast; repeat = adjacent + no contrast.",
+          "evidence": [
+            9465,
+            9468,
+            9471,
+            9473,
+            9475,
+            9480,
+            9481,
+            9483,
+            9486
+          ],
+          "note": "Generic baroque, and the CRUX of the grammar (return-vs-repeat). Bars: 9465 b25-32, 9471 b61-72, 9475 b97-128 (da-capo); 9468 b17 (rounded head-quote); 9473 b33/b73, 9486 5x (rondeau refrain). Rondeaux END on the refrain or a refrain-derived coda (9473 b73-88, 9486 b129-148)."
+        },
+        {
+          "name": "Carrier-swap re-voicing (hand-migration development)",
+          "description": "Develop without fragmenting a motif: hand the running figuration line between the hands so the RH:LH onset split flips (RH-led <-> LH-led), re-registering and transposing the identical cell. Fortspinnung by re-voicing -- the running voice migrates hand-to-hand across sections as the chief variation lever.",
+          "evidence": [
+            9469,
+            9472,
+            9476,
+            9478,
+            9479,
+            9480,
+            9486
+          ],
+          "note": "PLAGIARISM-SENSITIVE: the brilliant French clavecin cross-hands/batteries idiom is a Rameau signature (9476 17:8 vs 1:16; 9478 16:11->25:10; 9480 19:5 vs 5:19; 9472 balanced->RH->LH). Exact swap-points recurring would read as copying."
+        },
+        {
+          "name": "Dominant-pivot false return (binary anti-reprise)",
+          "description": "Open the second strain by restating the head in the DOMINANT (not the tonic), or rhyme the two strains' cadence-gestures a fifth apart. Looks like a return but is a transposition -- the textbook binary pivot and the diagnostic that a piece is NOT rounded/rondeau.",
+          "evidence": [
+            9476,
+            9479
+          ],
+          "note": "Textbook baroque binary; a generic diagnostic, not a signature. Bars: 9476 b61 (head in the dominant D launches strain 2); 9479 b105-112 = b29-36 transposed down a fifth (balanced-binary cadence-rhyme)."
+        },
+        {
+          "name": "Terminal collapse (single held-note coda)",
+          "description": "Close the piece by collapsing the perpetual texture to one sustained tonic (occasionally a dominant arrest, or a short refrain-figure tag) -- the single true full stop after continuous flow. The only genuinely non-moto section in most pieces.",
+          "evidence": [
+            9466,
+            9469,
+            9470,
+            9472,
+            9481,
+            9482,
+            9483,
+            9484,
+            9485
+          ],
+          "note": "Generic close, but the 'single held note after unbroken perpetual motion' and the tierce-de-Picardie major-third close are a Rameau close SIGNATURE. Bars: 9466 b305 half-note; 9469 b509-512 C#5 tierce-de-Picardie; 9481 b49 held D; 9482 b17 held low D; 9485 b57 low-E chord; 9470 b129-132 refrain-tag."
+        }
+      ]
+    },
+    {
+      "lens": "development",
+      "summary": "Across the 21 Rameau clavecin form-profiles, \"development\" is almost never motivic argument (no fugato, no fragmentation-liquidation) — it is the spinning of ONE fixed figuration cell through changing harmony, register, hand-balance and voice-lock. Eight reusable development VERBS recur, and pieces combine several. The core forward-motion engine is DIRECTED SEQUENTIAL SPIN — a cell transposed rung-by-rung down/along a goal-aimed bass ladder (C1) — which is what lets a mono-currency surface TRAVEL rather than circle. Layered on top are the Rameau-dialect CARRIER-SWAP (the running line migrating hand-to-hand, RH:LH as the lever, C2), TEXTURAL-ESCALATION arcs (homorhythm/density ramps to a climax or cadential lock, C3), REGISTER-TRANSFER/terracing (octave echo, top-of-keyboard reset-and-cascade, registral arch, C4), CURRENCY RE-GEARING (rare diminution episodes / augmentation brakes against a mono-currency skin, C5), PERMUTED CELL RECOMBINATION (interior windows re-deployed out of order, C6), INVARIANT-SURFACE HARMONIC TRAVEL (monothematic anti-stall — modulate, don't transform, C7), and the large FAR-POLE EXCURSION + retransition that gives the perpetuum-mobile a goal instead of a loop (C8). The anti-stall principle throughout: a directed root-ladder and/or a monotonic intensification vector supplies a target, so the unchanging figure always seems to be going somewhere. Dialect/fingerprint risk concentrates in C2 (cross-hands/batterie) and the C4 reset-cascade launch — a generator leaning on those reads unmistakably as \"brilliant French clavecin.\"",
+      "classes": [
+        {
+          "name": "Directed sequential spin (bass-ladder Fortspinnung)",
+          "description": "CONTRACT: advance the body by transposing one fixed figuration cell onto successive steps of a DIRECTED bass progression (typically a descending step/fifth ladder, one rung per ~4-bar window), so forward motion is generated by a goal-aimed root-progression rather than by circling a pole. This is the primary travel engine of the set. Grounding: 9479 the 32nd cell steps down a descending bass ladder across b1-32 (each 4-bar window a rung), re-run verbatim b37-72; 9467 a descending step/fifth cell is the spinning engine at b13-33 and b81-101; 9470 strain II falls by a step/fifth chain b45-60; 9475 couplet-1 sequences descending by thirds b17-32; 9476 a ~16-bar block is re-pitched once per half (b37->b53, b77->b93); 9478 sequences down a minor-key bass ladder b1-84; 9480 the couplet spins along a wandering bass chain b33-64; 9481 couplet-2 sequences sharpward b29-40; 9483 a rising sequence drives b37-48.",
+          "evidence": [
+            9467,
+            9470,
+            9475,
+            9476,
+            9478,
+            9479,
+            9480,
+            9481,
+            9483
+          ],
+          "note": "Generic baroque Fortspinnung, NOT a distinctive fingerprint; the load-bearing detail is that the ladder is DIRECTED (has a target), which is what separates travel from stall."
+        },
+        {
+          "name": "Carrier-swap fortspinnung (migrating running voice)",
+          "description": "CONTRACT: hold one perpetual currency unbroken but migrate the running line between the hands; the RH:LH onset split becomes the development lever — RH-led at bright/high peaks, LH-led (or hand-crossed) in working passages. Grounding: 9476 the split swings 17:8/21:8 at RH peaks (b1/b9) to 1:16/5:18/7:23 in LH working passages (b77/b81/b45); 9479 flips to 31:25 (LH busiest) at b97-100; 9478 oscillates 16:11->20:9->13:16->25:10; 9472 the running voice hands off balanced (b1-96) -> RH (b97-124) -> LH (b189-288), the split being the chief variation parameter; 9466 a high RH-solo flourish (36:4, b13) is answered by low LH-solo windows (b69, b153); 9469 the split flips to ~13-16:48 at b33/b77/b121/b169; 9480 alternates 19:5 RH-led to ~5:19 LH bursts (b13-16, b29-32); 9486 a hand-crossing batterie locks the LH as carrier (10:18) at b73-80.",
+          "evidence": [
+            9466,
+            9469,
+            9472,
+            9476,
+            9478,
+            9479,
+            9480,
+            9486
+          ],
+          "note": "DIALECT SIGNATURE — the French clavecin cross-hands/batterie idiom; plagiarism-sensitive, a generator leaning on RH:LH migration reads unmistakably as 'brilliant French keyboard.'"
+        },
+        {
+          "name": "Textural-escalation arc (homorhythm / density ramp)",
+          "description": "CONTRACT: intensify a fixed surface by ramping voice-lock (homorhythm) and/or note-density toward a structural climax or a cadential brake — the homorhythm CURVE, not a new theme, is the shaping mechanism (independent->locked drive, or a mid-piece dissolve-then-relock arc). Grounding: 9482 homorhythm climbs monotonically 0.19->0.23->0.32->0.36 into the sole cadence (the entire development); 9484 fortspinnung-by-texture, homo swings 0.35<->0.94 with the density climax at b29-44 (14.5 n/bar); 9472 homo arcs 0.82 (locked chords) -> 0.0 (free counterpoint, b337) -> 0.83 (final lock on the tonic, b669); 9483 tightens to near-homorhythm 0.92 at the b45 leading-tone climax; 9470 locks homo 1.0 to drive the tonic cadence b73-76; 9479 peaks at 16.5 n/bar with register extremes b85-88; 9474 a homo spike 0.84 opens strain B (b33); 9485 homo oscillates 0.29-0.89 as the phrase-pacing device.",
+          "evidence": [
+            9470,
+            9472,
+            9474,
+            9479,
+            9482,
+            9483,
+            9484,
+            9485
+          ],
+          "note": "Universal cadence-building, but the homorhythm-1.0 lock planted at a FIXED structural spot (9470 b73/b121; 9475 b73/b89) is a specific recurring tell worth watching for plagiarism."
+        },
+        {
+          "name": "Register transfer & terracing",
+          "description": "CONTRACT: re-state or re-spin the same material in a SHIFTED register as a development act — octave-terrace echo (state high, restate an octave lower), a top-of-keyboard reset-and-cascade launching each paragraph, or a registral arch that climbs to a ceiling peak before resetting. Grounding: 9465 octave terracing is baked into every 8-bar unit (high floor at b1-4, dropped an octave at b5-8); 9467 a 'reset to the top then cascade down' launches each figuration paragraph at b1/b45/b73/b117/b153/b217; 9466 a high RH flourish (reg to 81/84, b13) is answered by low LH windows (b69); 9480 a registral arch lifts 50-81 -> 60-89 at b57 then resets at the refrain; 9486 the ceiling climbs 79 -> 81 -> 83 across b41->b113; 9479 the register opens to its extremes 36-84 at b81-108; 9478 lifts into the high register for episodic contrast at b29/b49.",
+          "evidence": [
+            9465,
+            9466,
+            9467,
+            9478,
+            9479,
+            9480,
+            9486
+          ],
+          "note": "The octave-terrace echo is generic; the top-of-keyboard reset-and-cascade launch (9467, and toccata siblings 9469) is a dialect launch-gesture — mildly fingerprint-like."
+        },
+        {
+          "name": "Currency re-gearing (diminution episode / augmentation brake)",
+          "description": "CONTRACT: change the running CURRENCY itself as a development act against an otherwise mono-currency surface — accelerate (diminution) to open a brilliant central episode, or decelerate (augmentation) to brake a cadence. Grounding: 9485 a diminution 8th->32nd at b17-24 is the sole fast-note passage and pivots the two halves; 9486 the refrain is respun 32nd->16th->8th so its slowing doubles as the cadential brake (b13/b29); 9483 couplets relax 32nd->8th/16th (b17-32) then re-tighten into the climax; 9481 couplets contrast 32nd/16th figuration against the 8th-note refrain (b9-16, b29-40); 9475 the central episode slows to 16th plus a homorhythmic 8th arrest (b65-73); 9484 alternates 16th and 8th panels (b17-28 sparse vs b29-44 drive).",
+          "evidence": [
+            9475,
+            9481,
+            9483,
+            9484,
+            9485,
+            9486
+          ],
+          "note": "Generic baroque doubles/diminution, but RARE in this set (most pieces are strictly mono-currency), so a marked event and a mild signature whenever it appears."
+        },
+        {
+          "name": "Permuted cell recombination",
+          "description": "CONTRACT: develop by re-deploying interior figuration cells in PERMUTED (non-linear) order — recombining and re-scoring signature windows rather than restating them in sequence, a 'rondeau of textures' in which cells recur out of order and some recur twice. Grounding: 9469 the b33-b109 stock is re-deployed across b101-177 in shuffled order, two cells (b33, b77) each returning twice (b101/b149~b33, b125/b169~b77); 9466 strain B re-quotes and recombines strain-A signature windows (b193~b13, b201~b49, b213~b61) over non-tonic bass; 9467 recombines cells locally (b121->b133, b169->b229, b241->b253) plus lifts an interior block b49 -> b177 transposed; 9472 recalls the opening harmony as a rhyme at b481 and nests internal rounded reprises (b161-188 restating b129-160).",
+          "evidence": [
+            9466,
+            9467,
+            9469,
+            9472
+          ],
+          "note": "Distinctive — cells treated as movable objects (recombination logic) rather than linear spinning; edges toward variation/rondeau construction, so it reads as a compositional stance more than a texture."
+        },
+        {
+          "name": "Invariant-surface harmonic travel (monothematic anti-stall)",
+          "description": "CONTRACT: the figure NEVER transforms — the entire 'development' is the harmonic-plus-registral excursion under a constant motoric skin. The piece stalls-proofs itself by MODULATION and register alone, treating the surface as a fixed variable; travel is the key journey, not motivic work. Grounding: 9465 every window is flagged ~b1, and 'development' is only the excursion C->G->D->C under an invariant 8th figure; 9471 strictly monothematic — the central couplet is the head merely transposed through a modulating chain b25-60; 9482 one running-16th figure is spun once, opening off-tonic (bass on the mediant) with the tonic withheld until the final third (b13); 9468 a fixed 1/64 division is harmonically re-routed through the dominant, vi and iii (b13-27) while the RH never stops.",
+          "evidence": [
+            9465,
+            9468,
+            9471,
+            9482
+          ],
+          "note": "The perpetuum-mobile contract — a solution to 'travel without a second theme'; generic to the genre, but the operative anti-stall PRINCIPLE (modulate, don't transform) is the reusable lesson."
+        },
+        {
+          "name": "Far-pole excursion + retransition",
+          "description": "CONTRACT: the body drives to a tonal FAR POINT (leading-tone, V-of-V, a remote flat/sharp root, or a late-withheld relative major) and then RETRANSITIONS home — the large harmonic arch (depart -> apex -> homecoming) that gives a perpetuum-mobile a goal instead of a circle, with the apex often placed just before the reprise. Grounding: 9481 couplet-2 climbs a sharpward apex (b29-40) then the home refrain reclaims the tonic; 9483 a leading-tone apex at b45 (which fixes the key) precedes the tonic refrain at b49; 9486 the single modulation is a couplet-3 IV -> V-of-V feint (b121/b125) immediately snapping home at b129; 9467 withholds the relative major until the final paragraph (b233-248) as fresh colour into the home cadence; 9478 strain B reaches remote flat/sharp regions before the plain tonic close; 9473 couplet-2 dips to the relative minor and dominant (b53-72) as the tonal high point before the refrain returns.",
+          "evidence": [
+            9467,
+            9473,
+            9478,
+            9481,
+            9483,
+            9486
+          ],
+          "note": "Generic tonal-baroque departure-and-return architecture, but the shared TACTIC here — the far pole withheld to just before the reprise — is the specific travel-shaping move that keeps these pieces goal-directed."
+        }
+      ]
+    },
+    {
+      "lens": "cadence_tonal",
+      "summary": "Across all 21 Rameau clavecin pieces the OPENING never cadences (universal, consistent with D017), and the digest's per-window CADENCE/ARREST list is non-discriminating noise — under the perpetual figuration nearly every 4-bar window is flagged, so real structural cadences are the rare few at block boundaries, identifiable only as multi-parameter TEXTURAL EVENTS (currency drop, homorhythm spike, register/bass plunge, sparse held note). Six cadence/tonal contracts emerge, four about WHERE the structural cadences fall and how many, one about the closed da-capo arch, and one orthogonal contract about a near-null modulation journey. D017 (continuous flow / no interior cadence) is NOT uniformly obeyed: the terminal-only (class 1) and near-static (class 6) pieces honor it (one or effectively no interior close); the binary arch (class 2) has exactly ONE interior cadence, the dominant midpoint half-close; but the ritornello/rondeau (class 3) and the minor-key sectional toccata (class 4) pieces genuinely DO cadence internally — recurring tonic cadences at each refrain seam, and dominant half-cadence pillars respectively — the two families that contradict the house no-interior-cadence ideal. Home key is regained by five mechanisms: braking to rest (1), bass plunge to the low tonic plus a homorhythm lock or a plagal approach (2), repeated refrain snap-back (3), an authentic/tierce-de-Picardie close after a sustained dominant lock (4), or a verbatim tonic da-capo (5). Modulation is timid everywhere — reaching only the near sharp side (C-G-D) or the flat/subdominant side (VI-III-iv); no piece travels far, and several barely modulate at all.",
+      "classes": [
+        {
+          "name": "terminal_only_cadence",
+          "description": "CONTRACT: the whole piece is a single unbroken tonal breath with exactly ONE genuine structural cadence — the terminal tonic arrival, the first and only place the perpetual figuration brakes to a sustained rest. Every interior 4-bar 'arrest' is a phrase-breath/refrain-seam, not a functional close; the digest CADENCE list is entirely artifact. Home key is regained simply by arriving and stopping. The purest realization of D017 continuous flow.",
+          "evidence": [
+            9482,
+            9481,
+            9466
+          ],
+          "note": "9482 b17 held low D (tonic withheld off a mediant-F# opening until b13); 9481 b49 held whole-note D PAC with b1-45 all seams; 9466 b305 half-note A, the sole sustained arrest in ~305 bars of 32nds. Generic house continuous-flow ideal, not a signature."
+        },
+        {
+          "name": "binary_dominant_pivot_arch",
+          "description": "CONTRACT: exactly TWO load-bearing cadences and no more — a dominant (or dominant-region) half-close dividing the two strains, then the terminal tonic close. Strain 1 prolongs the tonic and arrives on V; strain 2 excursions to the flat/subdominant side and drives home. Home regained by a bass plunge to the low tonic and/or a homorhythm lock, occasionally a plagal approach; balanced-binary variants RHYME the same cadential formula a fifth apart (V-close and I-close identical).",
+          "evidence": [
+            9474,
+            9479,
+            9470,
+            9476,
+            9478,
+            9485,
+            9468,
+            9472
+          ],
+          "note": "9474 V=D b16/b32 -> i=G b52/b72; 9479 D b36 -> G b112 with B-close = A's cadence figure transposed down a 5th; 9470 B b29-32 -> E b77/b125, homo-1.0 lock b73-76; 9476 V ~b60 -> plagal C->G, low-G1 plunge b117; 9478 D pillars b189/b213 -> sustained G b489; 9485 I b13-16 -> long V/B prolongation b25-44 -> E b57; 9468 E-maj PAC b6 -> A-maj PAC b27; 9472 (doubles, large scale) many strain-cadences, home by harmonic rhyme b481 + A lock b669. Generic baroque binary tonal plan; 9476's head-in-the-dominant pivot and 9479's cadence-rhyme are dialect."
+        },
+        {
+          "name": "recurring_tonic_refrain_cadence",
+          "description": "CONTRACT: the tonic cadence RECURS — it lands at each refrain close, framing couplets that carry all the modulation, so the home key is regained repeatedly rather than once, and the piece ends on a refrain cadence. Distinct from class 1's flowing refrains: here each refrain seam is a real tonic full-close. This family genuinely cadences internally and so partly CONTRADICTS the D017 no-interior-cadence ideal.",
+          "evidence": [
+            9473,
+            9486,
+            9480,
+            9483
+          ],
+          "note": "9473 G cadence at b13/b45/b85, couplets modulate to A/D (apex D b65); 9486 E cadence at b29/b61/b101/b145, couplets over near-static tonic with one IV->V/V feint b121-125; 9480 refrain-edge cadences, I-V oscillation D-A, modulation quarantined to couplets (tail ambiguous); 9483 B-minor refrain re-anchors b33/b53, leading-tone A# climax b45, terminal V arrest b89 (minor-key member, data partial past b60). Generic French-rondeau/ritornello scheme."
+        },
+        {
+          "name": "dominant_cadence_pillar_cuestack",
+          "description": "CONTRACT: a wall-to-wall figured span carved by interior HALF-cadences on the dominant, each realized not as a phrase-end but as a distinctive multi-parameter TEXTURAL EVENT — texture thinning, a flat-VI->V bass, a homorhythm spike to ~0.9, and a currency ease (32nd->16th) — the strongest genuine internal cadences in the entire set. Minor-key, dominant-emphasis; tonal motion is prolongation-plus-sequence around i and V, the relative major withheld as late colour; final authentic / tierce-de-Picardie tonic close.",
+          "evidence": [
+            9467,
+            9469,
+            9484
+          ],
+          "note": "PLAGIARISM-SENSITIVE SIGNATURE. 9467 twin Phrygian half-closes on E, VERIFIED: b141-144 (bass F, homo 0.72) -> b145-148 (E, 16th, homo 0.92) and b205-208 (F, homo 0.81) -> b209-212 (E, 16th, homo 0.92); final A sparse-arrest b261-263; relative major C withheld to b233-248. 9469 locked G# dominant pillars homo 0.82 at b21/b65, sole sparse windows are held C#5 pillars b373 & b509-512 (homo 0.0, n/bar 0.2), tierce-de-Picardie close. 9484 sustained dominant-lock B b37-44 -> single V-i at b45, opens ON the dominant. The reproducible cue-stack (thin + flatVI->V + homo~0.9 + 32nd->16th) is a fingerprint — an engine emitting it would read as Rameau-derived."
+        },
+        {
+          "name": "closed_excursion_arch",
+          "description": "CONTRACT: the outer spans are a tonic prolongation and ALL modulation is compressed into a short central couplet that reaches only near neighbours and returns symmetrically, so the first span is tonally CLOSED (it leaves and returns to I before the double bar). Home regained by a verbatim tonic da-capo of the head; interior 'cadences' exist only at the couplet boundaries.",
+          "evidence": [
+            9465,
+            9475,
+            9471
+          ],
+          "note": "9465 b1-16 pure C tonic, all motion packed into b17-24 (C->G->D, symmetric out-and-back reaching only the near sharp side), verbatim return b25-32; 9475 closed D span b1-64 with couplet excursions to IV/vi and a homorhythmic arrest centre b73, da-capo b97 re-anchors D; 9471 A da-capo, couplet reaches flat-side G-natural b53 and F# minor b57 — but its first strain cadences to the MEDIANT C# at b12, not the dominant (a distinctive local twist). Generic da-capo tonal design."
+        },
+        {
+          "name": "near_static_tonal_field",
+          "description": "ORTHOGONAL JOURNEY CONTRACT: the modulation journey is essentially null. The bass sits on the tonic — or merely oscillates I-V — for the vast majority of windows; at most a single neighbour-key feint that is immediately snapped back. Harmonic interest is displaced entirely onto register, figuration and hand-balance rather than travel. (These pieces also belong to a cadence-placement class above; this class names their flat harmonic terrain, the answer to 'the modulation journey' for the static subset.)",
+          "evidence": [
+            9486,
+            9480,
+            9485
+          ],
+          "note": "9486 bass root E in 35/37 windows, the only motion a lone IV->V/V feint b121-125 (tonic-saturated); 9480 refrain I-V oscillation D-A, no midpoint modulation; 9485 dominant-SATURATED — bass B in 11/15 windows, a piece that lives on its own dominant with I reserved for the cadences. Dialect (harmonic stasis under a brilliant surface), not a per-piece signature."
+        }
+      ]
+    },
+    {
+      "lens": "reprise",
+      "summary": "Sorted by the one axis the lens demands — is a recurrence a TRUE reprise (head/refrain back in the TONIC after intervening contrast) or merely a written-out performance repeat / a transposed false-return? Nine of the 21 pieces carry a genuine tonic return (9465, 9468, 9471, 9473, 9475, 9480, 9481, 9483, 9486); twelve do not. The pervasive confound is that the digest's ~b1(OPENING)/~bX markers fire indiscriminately on notated ||: :|| repeats, so the marker alone is worthless — a return counts only when the material re-enters IN THE TONIC AFTER a modulating couplet. Eight reprise contracts emerge, differing by (a) fraction of form at which the head re-enters, (b) at-pitch vs transposed, and (c) how the return is prepared. Metre and tempo never change across sections in the whole set, so every reprise is signalled by key + register + hand-balance + homorhythm, never by a tempo/metre shift.",
+      "classes": [
+        {
+          "name": "Written-out at-pitch repeat (||: :||) — the false-positive return",
+          "description": "CONTRACT: a strain is stated then IMMEDIATELY restated verbatim at the SAME pitch, adjacent, with ZERO preparation (no retransition, no arrest bridging in — the music simply plays again). This is a performance repeat, NOT a structural return, yet it is exactly what fires the digest's ~b1(OPENING)/~bX markers, so it is the dominant confound the lens must strip out. Fraction: the repeat begins right where the strain ends (opening doubling near b9 of a 32-bar piece; whole-strain doubling at the mid-point). At pitch, verbatim (only prima/seconda-volta seam windows differ). Grounding: opening-refrain doubling 9465 b9-16=b1-8, 9471 b13-24=b1-12, 9483/9486 b9-16=b1-8; whole-strain doublings 9478 b85-168=b1-84, 9479 b37-72=b1-36, 9470 b81-128=b33-80, 9474 b17-32=b1-16 & b53-72=b33-52, 9466 b77-144=b5-72 & b225-304=b145-224, 9480 b65-128=b1-64; strain-A rounded-binary doubling 9468 b7-12=b1-6; opening-phrase doubling 9485 b5-8=b1-4; pervasive throughout 9472/9475.",
+          "evidence": [
+            9465,
+            9466,
+            9468,
+            9470,
+            9471,
+            9472,
+            9474,
+            9475,
+            9478,
+            9479,
+            9480,
+            9483,
+            9485,
+            9486
+          ],
+          "note": "Generic baroque engraving practice, NOT a signature — the load-bearing negative rule: never score a written-out repeat as a reprise."
+        },
+        {
+          "name": "Tonic da-capo of the closed refrain (single return, back third, at pitch, prepared by a remote-side excursion)",
+          "description": "CONTRACT: after a single modulating couplet, the closed head-strain returns EXACTLY ONCE, VERBATIM, IN THE TONIC, at the back third of the form, rounding an ABA; the return is prepared by the couplet reaching its remotest (usually flat-side) point + a cadential arrest, then the tonic head slams back. Fraction ~0.76–0.85: 9465 b25/32≈0.78 (couplet G→D, then verbatim tonic return b25-32=b1-8 profile), 9471 b61/72≈0.85 (couplet reaches G-natural then F# minor at b57-60, THEN da-capo b61-72=b1-12), 9475 b97/128≈0.76 (contrasting homorhythmic 8th-note arrest b73 as the B centre, then wholesale return b97-128=b1-32, but PARTIAL — head + first couplet only, Couplet 2 dropped). At pitch (tonic) in every case.",
+          "evidence": [
+            9465,
+            9471,
+            9475
+          ],
+          "note": "Generic baroque ternary; the specific preparation — a flat-side/subtonic swerve immediately before the reprise (9471 G♮→F#m) — is a mild Rameau clavecin dialect tell worth flagging in a provenance check."
+        },
+        {
+          "name": "Rondeau/ritornello refrain cycle (repeated tonic returns framing modulating couplets, edges reharmonised, ends on the refrain)",
+          "description": "CONTRACT: a tonic refrain RETURNS 3–6 times (ABACA…), each time snapping back to the tonic after a modulating, brilliance-carrying couplet; the piece ENDS on the refrain or a refrain-derived coda, never on a couplet. The returns are FUNCTIONAL, not mechanical: the figuration core is preserved but the head's edges are REHARMONISED (9473 head-entry on G bass at b33 vs B at b1) or the whole refrain is TRANSPOSED/sequenced onto fresh roots (9481 head at b5/b17/b21/b25/b41/b45 threaded through G/A/E/D). Preparation: each couplet cadences and a recurring departure-bridge hinges the re-entry (9473 ~b17 bridge recurring at b49). Fraction: refrains recur periodically across the span — 9473 b1/b33/b73 (≈0.0/0.38/0.83), 9486 five statements, 9481 six, 9483 re-anchors at b33/b53, plus 9480 written-out then presumed further returns in its truncated tail. Distinguish from Class 1: the opening refrain is often DOUBLED at the start (9483/9486 b9-16=b1-8) — that is a repeat; the RETURN is the later tonic re-entry after a couplet.",
+          "evidence": [
+            9473,
+            9480,
+            9481,
+            9483,
+            9486
+          ],
+          "note": "Generic French rondeau/ritornello; the refinement of REHARMONISING the head's edge on return (rather than repeating it) to re-steer the next modulation is a Rameau dialect trait."
+        },
+        {
+          "name": "Rounded-binary head-quote (compressed tonic reprise inside strain 2)",
+          "description": "CONTRACT: within a binary tonal arch (strain A cadences to the dominant), strain B — after touring the dominant and near degrees (vi, iii) — QUOTES THE OPENING HEAD back over a TONIC bass, but COMPRESSED to a single head-quote (not a full strain restatement), after which the music proceeds straight to the final tonic cadence. This is the one genuine rounded RETURN, at pitch, and is categorically distinct from the strain-A written-out repeat that also occurs. Fraction ~0.63: 9468 b17 (of 27), the head returns over tonic-A bass after strain B opened in the dominant (b13) and dwelt on vi (F#, b20) / iii (C#, b21-24). Preparation: the vi/iii dwelling resolves and the head snaps home; note the window-detector MISSED this (false negative) because the 6-bar strain is out of phase with the 4-bar windows.",
+          "evidence": [
+            9468
+          ],
+          "note": "Generic rounded binary; compression of the reprise to a single head-quote (not a full A′) is a common galant/baroque economy — textbook, not a signature."
+        },
+        {
+          "name": "Dominant-pivot false return (head recurs transposed to the dominant at the strain seam, never returns in the tonic)",
+          "description": "CONTRACT: the head RECURS — flagged ~b1(OPENING) — but TRANSPOSED to the DOMINANT at the mid-form strain boundary, launching the second strain; it then never comes back in the tonic. Diagnostically this is NOT a reprise but the textbook binary pivot: a return of MATERIAL divorced from a return of KEY, which is precisely what keeps the form straight (not rounded) binary. Fraction ~0.51 (mid-form): 9476 b61 (of 119), head restated on D (dominant) with high 62-84 register mirroring the opening, then the strain works the flat side (A/C/E) home to a single tonic G close. Preparation: strain 1 drives to a dominant arrival, and the head simply re-enters on that dominant. A related-but-distinct case is 9470's second-strain seam (b81 transposed up a fourth before snapping to identical) — there the transposition is only a written-out-repeat seam, not a pivot.",
+          "evidence": [
+            9476
+          ],
+          "note": "Generic/textbook binary; a strong NEGATIVE diagnostic — transposed head-return = pivot, not reprise. Not a plagiarism signature on its own."
+        },
+        {
+          "name": "Rhyme-return (the cadential gesture or the harmonic skeleton returns, not the head)",
+          "description": "CONTRACT: the head never reprises; instead a NON-HEAD element returns. Two sub-forms. (i) Cadence-rhyme (balanced binary): the two strains CLOSE with the same cadential figure transposed a fifth apart — strain A to the dominant, the piece to the tonic — so the 'return' is of the closing gesture only. 9479 b105-112 = b29-36 transposed down a fifth (final ≈0.94 of form; strain B recalls only A's cadential material at ~b25/b29/b33, never the opening head). (ii) Harmonic-rhyme (doubles/variation chain): the OPENING harmonic skeleton is REFIGURED much later under transformed figuration — a variation-rhyme that gives arrival without any literal restatement. 9472 opening cell refigured at b481 (≈0.67 of a ~720-bar span), untagged by any ~bX. Both are at-pitch in harmony but re-voiced/re-figured in surface; preparation is simply the strain/section cadence, not a retransition.",
+          "evidence": [
+            9472,
+            9479
+          ],
+          "note": "Generic balanced-binary (cadence-rhyme) and doubles-chain (harmonic-rhyme) devices; useful because both would evade a literal-recurrence plagiarism detector — the tell is structural (a rhyme), not a copied string."
+        },
+        {
+          "name": "Interior-cell recurrence with the head absent (transposed/reshuffled cells return; the opening never does)",
+          "description": "CONTRACT: cohesion is supplied by RECURRENCE OF INTERIOR CELLS while the OPENING head NEVER returns (~b1(OPENING) fires nowhere). The returning cells are transposed and/or reshuffled, sometimes rondeau-like (a cell returning twice), but they are not the incipit, so there is no da-capo and no rounded reprise; large paragraphs are instead delimited by structural cadence PILLARS. Grounding: 9467 the b49-64 block re-spun transposed & reharmonised at b177-196 (over E/D, a fourth up), between two Phrygian E-pillars at b145/b209; 9469 eight mid-piece cells return inside b101-177, the b33 and b77 cells each returning TWICE (reshuffled, not in order), with two held-C#5 pillars at b373/b509 as the only sparse arrests; 9484 only a local phrase-repeat b13-16=b5-8 (~b5), the head never recurring. Preparation: cadence pillars and 'reset-to-top-of-keyboard' launches punctuate, not a retransition to a refrain.",
+          "evidence": [
+            9467,
+            9469,
+            9484
+          ],
+          "note": "Generic sectional toccata; the 'rondeau of interior textures' (a non-head cell returning twice, 9469 b33/b77) grafted onto an unbroken toccata is a Rameau clavecin dialect worth noting."
+        },
+        {
+          "name": "No structural return (through-composed / continuously-spun; the head never recurs)",
+          "description": "CONTRACT: material advances ONCE and never looks back — no refrain, no da-capo, no rounded reprise; the ONLY recurrence permitted is a local opening-phrase DOUBLING (a written-out repeat of the incipit) after which nothing returns. Two grades: (i) pure through-composed with zero recurrence of any kind — 9482, one 16-bar arch, off-tonic (mediant F#) opening, tonic D withheld to b13, single held-D final stop, monotonic homorhythm climb 0.19→0.36 as the only 'development'; (ii) continuously-spun binary where the head is stated twice at the very start (9485 b5-8=b1-4, ~b1 at ≈0.09 of form) and then NEVER returns — strongly asymmetric halves (~16 vs ~41 bars), dominant-saturated, closing on a low tonic chord without rounding. Preparation is irrelevant — there is nothing to prepare a return for.",
+          "evidence": [
+            9482,
+            9485
+          ],
+          "note": "Generic through-composed/continuous-spun writing; the absence of any reprise is itself the diagnostic — a piece in this class cannot be watermarked by return grammar."
+        }
+      ]
+    }
+  ],
+  "verds": [
+    {
+      "claim": "Moto-perpetuo binary with strain-repeats written out.",
+      "verdict": "PARTIAL",
+      "evidence": "MOTO-PERPETUO holds for both: 9476 is 32nd currency every window b1-b119 (n/bar 8-13); 9479 is 32nd every window (16th only at cadence dips b33/b69/b109), n/bar 11-16.5. WRITTEN-OUT STRAIN REPEAT is real in 9479 but for ONE strain only: b37~b1(OPENING), b41~b5, b45~b9, b49~b13, b53~b17, b57~b21, b61~b25, b65~b29, b69~b33 — a nine-window consecutive block, so b37-72 reproduces strain A (b1-36) verbatim; the tonal path prints 'A# F D A# C# G D A D' twice. But strain B (b73-112, path 'A# A D G D# D D G D G') occurs ONCE — no second copy; its markers b77~b25, b105~b29, b109~b33 point back into strain A, not to a B-repeat. So 9479 = A A B, not A A B B. 9476 REFUTES binary-with-written-repeats entirely: its only returns are isolated single windows b53~b37, b61~b1(OPENING), b93~b77 — no consecutive block run (b65 does not ~b5, b69 does not ~b9), and the tonal path never doubles a block. The lone b61~b1 head return is a rondeau-style refrain, not a written-out strain.",
+      "correction": "Both pieces are moto-perpetuo, but the 'binary with strain-repeats written out' half is not uniformly supported. 9479 writes out only the FIRST strain's repeat (b1-36 = b37-72, nine consecutive ~bX windows); its second strain (b73-112) is not repeated — an asymmetric binary, not a fully-written-out A A B B. 9476 has NO written-out strain repeat at all: its returns (b53~b37, b61~b1, b93~b77) are isolated single-window refrains over a continuously wandering bass, i.e. a rondeau/through-composed moto-perpetuo rather than binary. State the form per-piece: 9479 = moto-perpetuo binary with only strain A's repeat written out; 9476 = moto-perpetuo with isolated refrain returns (rondeau-like), not binary."
+    },
+    {
+      "claim": "Form type \"Ritornello / French rondeau\": a tonic refrain returns 3-6x framing 2+ modulating couplets (9473 b1/b33/b73; 9486 5x), returns functional/reharmonised, couplets carry the modulation, piece ends on the refrain or a refrain-derived coda.",
+      "verdict": "PARTIAL",
+      "evidence": "9473 CONFIRMS the rondeau: `~b1(OPENING)` at b33 and b73 (b1 initial), giving A(b1-16)-B(b17-32)-A'(b33-48)-C(b49-72)-A''(b73-88); couplets genuinely modulate at the bass (couplet-1 F#->A across b17-b29; couplet-2 D#->A->E->D->F# across b49-b69); refrain reharmonised (b1 bassPC B vs b33 bassPC G); piece ends on the refrain block b73-88 cadencing to tonic G (b85 bassPC G). b25 is `~b1(OPENING)` too but sits inside couplet-1 over F# bass, correctly excluded. 9486 REFUTES the modulation plank: the TONAL PATH is E for 35 of 37 windows; the ONLY non-tonic windows in the whole 148-bar piece are b121-124 (A) and b125-128 (F#) -- a single 8-bar A->F# feint. The couplets do not modulate, contradicting \"couplets carry the modulation and the brilliance.\" 9486 refrain count is also wrong: `~b1(OPENING)` recurs at b9,b17,b25,b49,b57,b89,b97 = 7 times (6 after discounting the b9 opening-repeat the claim flags), not 5; the opening is four back-to-back head statements (b1/b9/b17/b25). Confirmed 9486 sub-points: opening doubling b9-16 = b1-8; IV->V/V feint at b121-128 (A->F#); fused coda b129-148 = ~b5/~b81/~b13 recombination.",
+      "correction": "The form FAMILY (recurring tonic refrain / rondeau, ending on refrain-or-coda) is genuine and holds cleanly for 9473, but two load-bearing specifics fail against the digests. (1) \"Couplets carry the modulation\" is false for 9486, which is tonic-locked: bass is E throughout except one 8-bar A->F# feint at b121-128. 9486 is better described as a tonic-anchored rondeau/ritornello whose episodes stay in E, not a modulating-couplet rondeau. Only 9473 exhibits real couplet modulation. (2) The \"9486 5x\" refrain count is inaccurate -- the digest shows 7 `~b1(OPENING)` recurrences (b9,b17,b25,b49,b57,b89,b97), with the head stated four times back-to-back at the opening (b1/b9/b17/b25). Cited 9481/9483 evidence could not be verified from the two supplied digests."
+    },
+    {
+      "claim": "Form type \"Da-capo ternary (refrain–couplet–refrain, single tonic RETURN)\": ABA with a closed tonic refrain (often written-out doubled at the start), ONE central couplet, then a verbatim da-capo of the refrain in the tonic = one true structural return; monothematic couplet or a genuine contrasting centre; continuous perpetual-motion surface. Exemplars 9465, 9471, 9475.",
+      "verdict": "PARTIAL",
+      "evidence": "9471 CONFIRMS the ternary reading: refrain head block b1-12 (windows b1,b5,b9), written-out doubled at b13-24 (~b1(OPENING),~b5,~b9 — matches cited doubling), single couplet b25-60, da-capo return at b61-72 (~b1(OPENING),~b5,~b9 — matches cited return). Only two ~b1(OPENING) markers exist (b13 doubling, b61 return) = one true structural return. Modulation confined to the couplet: refrain windows are all A/C# bass, and the excursion to G (b53-56) and F# (b57-60) lies inside the couplet (matches \"out to G / F# minor\"). The two 8th-note windows (b29,b53) are internal arrests, not tempo changes. HOWEVER 9475 REFUTES the \"ONE central couplet / single verbatim da-capo\" reading: the digest shows THREE distinct internally-doubled central sections between refrain (b1-16) and return, not one couplet — Q=b17-48 (b17-32 doubled at b33-48: ~b17 ~b21 ~b25 ~b29), R=b49-64 (chromatic A# bass, b49-56 doubled at b57-64), S=b65-96 (b65-80 doubled at b81-96). That middle spans b17-96 = 80 of 128 bars, the MAJORITY of the piece, not a \"short couplet.\" The return b97-128 is a compound recap, not a verbatim da-capo of the refrain alone: b97-112 restates the doubled refrain (~b1 ~b5 ~b1 ~b5) AND b113-128 recapitulates the Q material (~b17 ~b21 ~b25 ~b29). ~b1(OPENING) appears at b9, b97 AND b105 (more than one head-return). One 9475 sub-claim does hold: the genuine contrasting centre — b73 homo=1.0, 8th currency (arrest), recurring at b89 (~b73) — CONFIRMED.",
+      "correction": "9471 (and, per the claim's internal logic, 9465) fits strict da-capo ternary — keep it. But 9475 is NOT ABA-with-one-couplet: its window/return markers (P P Q Q R R S S | P P Q) describe a rondeau-like / multi-couplet perpetual-motion form. Between refrain and return there are three distinct doubled sections (b17-48, b49-64 chromatic A#, b65-96 with the b73/b89 arrest), the \"middle\" is 80/128 bars (not short), and the return b97-128 recapitulates BOTH the refrain and the first couplet (Q), with the head stated twice (b97, b105). So the label should read: da-capo ternary for 9465/9471; 9475 should be filed as a rondeau/multi-section form with a partial (refrain+first-couplet) recap, not as ABA with one central couplet or a single verbatim refrain-only da-capo."
+    }
+  ],
+  "dossier": "# Rameau — Clavecin: Whole-Piece FORM Dossier\n\nScope: 21 pieces (9465–9486), all keyboard, all under a near-continuous perpetual-motion surface. Metre and tempo are **fixed within every piece** — no section anywhere is marked off by a metre or tempo change. Sectional boundaries are carried instead by **key, register, hand-balance (right-hand:left-hand onset split) and homorhythm**, and only rarely by note-currency.\n\n---\n\n## 1. Form types & dominant architecture\n\nSeven families, split first by whether the head/refrain makes a **true tonic return** (9 pieces) or only a written-out performance repeat (12 pieces).\n\n- **Moto-perpetuo binary** — two strains, tonic→dominant then spun home to a single tonic close, no head recap. Members 9466, 9470, 9474, 9476, 9478, 9479, 9485. Exemplars **9476, 9479**.\n- **Ritornello / French rondeau** — a tonic refrain returns 3–6× framing modulating couplets, piece ends on the refrain. Members 9473, 9480, 9481, 9483, 9486. Exemplars **9473, 9486**.\n- **Da-capo ternary** — closed refrain, one central couplet, verbatim tonic return. Members 9465, 9471, 9475. Exemplars **9471, 9475**.\n- **Sectional toccata** — figuration cascades cut by cadence pillars, interior cells re-spun transposed, head never returns. Members 9467, 9469, 9484. Exemplars **9467, 9469**.\n- **Rounded binary** — binary arch whose second strain quotes the head back over a tonic bass. Sole member **9468** (b17).\n- **Doubles / continuous-variation chain** — a large chain of internally-repeated strains escalating figurally, cohesion by harmonic rhyme, not reprise. Sole member **9472** (~720 bars).\n- **Through-composed sweep** — one texture spun once to a single arrival, zero recurrence. Sole member **9482** (17 bars).\n\n**Dominant architecture: moto-perpetuo binary with strain-repeats written out** — the largest family (7 pieces). At window level the digest lists 3–10 blocks per piece (median ~5), but the true formal section count is small: 2 strains for the binary plurality, 3 for the ternary/rounded pieces, 5–9 alternations for the rondeaux. The inflated block counts come from **written-out `||: :||` repeats and refrain returns, not extra material**.\n\n---\n\n## 2. Section grammar\n\nA small alphabet in a near-uniform order: **HEAD-SPIN → (WRITTEN-OUT DOUBLING) → chain of {MODULATING COUPLET, optional RELIEF PANEL} each sealed by a CADENTIAL BRAKE → (TONIC REPRISE or DOMINANT-PIVOT) → TERMINAL COLLAPSE**. The four whole-form families are just re-orderings of this alphabet.\n\n- **Head-spin exposition** — tonic statement of the single generative figuration cell; obligatory, all 21. Variant: 9482 opens off-tonic on the mediant (F♯ bass, b1–8).\n- **Written-out doubling** — verbatim adjacent restatement; the central confound (it fires the `~b1(OPENING)` markers) but is a performance repeat, never a return: 9465 b9–16=b1–8, 9478 b85–168=b1–84, 9483/9486 b9–16=b1–8.\n- **Modulating departure / couplet** — the only travelling section; often the refrain figure merely transposed (9465 b17–24, 9471 b25–60).\n- **Cadential brake** — thin texture + currency drop + homorhythm spike to a long note; the primary boundary signal. **Plagiarism-sensitive cue-stack**: 9467 reuses a near-identical pillar twice (b145–148 and b209–212, both B♭→dominant bass, homorhythm 0.92, 32nd→16th).\n- **Contrasting relief panel** — a texture *inversion* (sparse \"eye of the storm\" or a homorhythmic lock): 9470 b65–72, 9475 b73–76, 9486 b73–80, 9484 b17–28.\n- **Tonic reprise** — head back in the tonic after contrast: 9465 b25–32, 9471 b61–72, 9475 b97–128, 9468 b17.\n- **Carrier-swap re-voicing** — the running line migrates hand-to-hand; the French cross-hands/batterie signature (9476, 9478, 9479, 9480).\n- **Dominant-pivot false return** — head restated in the *dominant* to open strain 2 (9476 b61) or a cadence-rhyme a fifth apart (9479 b105–112 = b29–36).\n- **Terminal collapse** — one held note after unbroken motion, often a tierce-de-Picardie close (9469 b509–512 C♯5, 9482 b17 held D, 9481 b49 held D).\n\n---\n\n## 3. Development / travel grammar\n\n\"Development\" is almost never motivic argument — it is the **spinning of one fixed cell** through changing harmony, register, hand-balance and voice-lock. Eight reusable verbs, combined per piece:\n\n- **Directed sequential spin** (bass-ladder Fortspinnung) — the primary travel engine: one cell stepped down a goal-aimed bass ladder (9479 b1–32, 9467 b13–33/b81–101, 9470 b45–60).\n- **Carrier-swap fortspinnung** — right-hand↔left-hand onset split as the lever; **dialect signature** (9476 17:8 vs 1:16; 9478 16:11→25:10; 9472 balanced→right→left).\n- **Textural-escalation arc** — homorhythm/density ramp as the shaping curve (9482 climbs 0.19→0.36; 9472 arcs 0.82→0.0→0.83; 9470 locks 1.0 at b73–76).\n- **Register transfer & terracing** — octave echo, or a \"reset to top of keyboard then cascade down\" launch (9465 built-in octave terracing; 9467 b1/b45/b73/b117; 9486 ceiling climbs 79→81→83).\n- **Currency re-gearing** — rare diminution episode / augmentation brake against a mono-currency skin (9485 8th→32nd at b17–24; 9486 refrain respun 32nd→16th→8th).\n- **Permuted cell recombination** — interior cells re-deployed out of order (9469 b101–177 reshuffles the b33/b77 stock, each twice; 9466 strain B re-quotes strain-A windows).\n- **Invariant-surface harmonic travel** — the monothematic anti-stall: modulate, don't transform (9465 C→G→D→C; 9471; 9482).\n- **Far-pole excursion + retransition** — the apex withheld to just before the reprise (9483 leading-tone A♯ climax b45; 9486 subdominant→dominant-of-dominant feint b121–125; 9467 relative major C withheld to b233–248).\n\n**Anti-stall principle:** a directed root-ladder and/or a monotonic intensification vector always supplies a target, so the unchanging figure seems to be going somewhere.\n\n---\n\n## 4. Cadence & tonal architecture\n\nThe opening never cadences (all 21), and the per-window CADENCE list is **non-discriminating noise** — structural cadences are the rare few at block boundaries, identifiable only as multi-parameter textural events (currency drop, homorhythm spike, bass/register plunge, held note). Six contracts:\n\n- **Terminal-only cadence** — one genuine close, the final arrival (9482 b17, 9481 b49, 9466 b305).\n- **Binary dominant-pivot arch** — exactly two: a dominant half-close dividing the strains, then the tonic close (9474 dominant b16/b32 → tonic b52/b72; 9476 → plagial C→G, low-G plunge b117; 9479 cadence-rhyme).\n- **Recurring tonic-refrain cadence** — the tonic close recurs at each refrain seam (9473 G at b13/b45/b85; 9486 E at b29/b61/b101/b145).\n- **Dominant cadence-pillar cue-stack** — interior half-cadences on the dominant as textural events; **the strongest internal cadences in the set and a plagiarism-sensitive fingerprint** (9467 twin Phrygian half-closes on E, b145–148 & b209–212; 9469 held C♯5 pillars b373/b509; 9484 dominant lock → dominant-to-tonic at b45).\n- **Closed excursion arch** — outer spans prolong the tonic, all modulation packed into a short central couplet, verbatim da-capo home (9465 C→G→D→C; 9475; 9471, whose first strain cadences to the *mediant* C♯ at b12).\n- **Near-static tonal field** — the journey is essentially null; interest displaced onto register/figuration (9486 tonic bass in 35/37 windows; 9485 dominant-saturated, B bass in 11/15 windows).\n\n**Continuous-flow law (D017) is NOT uniformly obeyed.** Terminal-only and near-static pieces honour it; the binary arch has exactly one interior cadence (the dominant midpoint); but the **ritornello/rondeau and sectional-toccata families genuinely cadence internally** (refrain seams; dominant pillars) and so contradict the house no-interior-cadence ideal. Modulation is timid everywhere — only the near sharp side (C–G–D) or the flat/subdominant side; no piece travels far.\n\n---\n\n## 5. Reprise grammar\n\nSorted on the one axis the lens demands: a **true reprise** (head/refrain back in the **tonic after intervening contrast**) versus a mere written-out repeat or a transposed false-return. **Nine pieces carry a genuine return** (9465, 9468, 9471, 9473, 9475, 9480, 9481, 9483, 9486); **twelve do not**. The pervasive confound: the digest's `~b1(OPENING)`/`~bX` markers fire indiscriminately on notated repeats, so the marker alone is worthless. Eight contracts:\n\n- **Written-out at-pitch repeat** — the false-positive; strip it out (9478 b85–168=b1–84, 9483/9486 b9–16=b1–8, 9468 b7–12=b1–6).\n- **Tonic da-capo of the closed refrain** — one verbatim return in the back third, prepared by a flat-side swerve (9465 b25, 9471 b61 after the G♮/F♯-minor swerve b53–60, 9475 b97 — *partial*: head + first couplet only).\n- **Rondeau/ritornello refrain cycle** — repeated tonic returns, edges reharmonised (9473 b1/b33/b73 with head-entry on G bass at b33 vs B at b1; 9481 six statements transposed through G/A/E/D).\n- **Rounded-binary head-quote** — a single compressed head-quote over a tonic bass (9468 b17, ~0.63 of form; the 4-bar window detector missed it).\n- **Dominant-pivot false return** — head transposed to the dominant at the strain seam, never returning in the tonic; the diagnostic that keeps a form *straight* binary (9476 b61).\n- **Rhyme-return** — the cadential gesture or harmonic skeleton returns, not the head (9479 cadence-rhyme b105–112 = b29–36 down a fifth; 9472 opening skeleton refigured at b481).\n- **Interior-cell recurrence, head absent** — cohesion from transposed/reshuffled interior cells while the incipit never returns (9467 b49→b177; 9469 b33/b77 each twice).\n- **No structural return** — through-composed or continuously-spun; only a local opening-phrase doubling (9482 zero recurrence; 9485 head stated twice at b5, never again).\n\n---\n\n## 6. Verification verdicts\n\nAll three headline claims came back **PARTIAL** — the form *families* hold, but load-bearing specifics fail against the digests.\n\n- **\"Moto-perpetuo binary with strain-repeats written out.\"** → **PARTIAL.** Moto-perpetuo holds for both exemplars. But 9479 writes out only **strain A's** repeat (b1–36 = b37–72, nine consecutive `~bX` windows); strain B occurs once — so **A A B, not A A B B**. And 9476 has **no** written-out strain repeat at all: its returns (b53~b37, b61~b1, b93~b77) are isolated single-window refrains over a continuously wandering bass — **rondeau-like moto-perpetuo, not binary**. *Correction:* state form per-piece.\n\n- **Ritornello / French rondeau** (couplets carry the modulation; 9486 refrain 5×) → **PARTIAL.** 9473 confirms cleanly (returns b33/b73, real couplet modulation, ends on the refrain). 9486 **refutes the modulation plank** — it is tonic-locked, bass E in 35/37 windows, the only non-tonic motion a single 8-bar A→F♯ feint at b121–128; and its refrain recurs **7×** (b9/b17/b25/b49/b57/b89/b97), with the head stated four times back-to-back at the opening, not 5×. *(9481/9483 not verifiable from the supplied digests.)*\n\n- **Da-capo ternary** (ABA, one central couplet, verbatim refrain-only da-capo; 9475) → **PARTIAL.** 9471 fits strict ABA (doubling b13–24, single couplet b25–60, da-capo b61–72). But **9475 is not ABA-with-one-couplet**: it has **three** distinct doubled central sections (b17–48, b49–64 chromatic A♯, b65–96 with the homorhythmic arrest b73/b89), the middle spans **80 of 128 bars**, and the return b97–128 recapitulates **both** the refrain **and** the first couplet, with the head stated twice (b97, b105). *Correction:* file 9475 as a **rondeau/multi-couplet perpetual-motion form with a partial (refrain + first-couplet) recap**, not strict da-capo ternary."
+}

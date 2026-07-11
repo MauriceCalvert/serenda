@@ -1,5 +1,32 @@
 # Completed
 
+## 2026-07-11 (14:33) — banalyse rameau_clavecin (solo harpsichord, grammar depth)
+
+Ran banalyser on Rameau's solo harpsichord corpus. Authored work-set
+rameau_clavecin (analysis/data/worksets/): the 21 rameau.db pieces with
+NumInstruments==1 (Pieces de clavecin + Nouvelles suites), excluding the
+operas/ballets and the orchestrated Les Sauvages (9477). Ran opening.js +
+form.js at grammar depth (32/32 opening agents clean; form 30/31, one verify
+agent hit the retry cap -> 3 of 4 PARTIAL verdicts).
+
+Persisted docs/Tier3_Design/rameau_clavecin_analysis/ (README + opening/form
+dossiers + result.json each validating against analysis/schema.py + features).
+
+Findings, honesty order:
+- VOCAB: DIALECT fingerprint = agrement saturation, echange-de-mains carrier-swap,
+  trois-mains+bariolage, musette/tambourin drone. NEVER-REPRODUCE = named head-motif,
+  verbatim rondeau refrain, chromatic-lament complex (esp. L'Enharmonique 9478 pivot).
+- FORM: 7 families; sections marked by key/register/hand-balance/homorhythm, never
+  metre/tempo. ~b1 markers fire on notated repeats, not returns. Law D017 continuous_flow
+  NOT uniformly obeyed (rondeau + sectional-toccata cadence internally).
+- GRAMMAR (reuse map): 3 maximally-distinct opening picks route onto existing audited
+  models -- figuration/fortspinnung (Am), periodic/chordal (G menuet), imitative/dialogue
+  (Em rigaudon); picks 1&3 pure data, pick 2 the only render-code touch (default-OFF).
+
+Faithfulness verified; musical value is the operator's ear. All headline claims PARTIAL
+(families hold; per-piece key/metre/tempo corrected). Grammar-scaffold assembly is full-depth,
+not run.
+
 ## 2026-07-11 (14:28) — Gesture-stream ruler (finding #118 D1) + falsifiable validator
 
 ï»¿Built the gesture-stream acceptance RULER (finding #118 Deliverable 1) -- the

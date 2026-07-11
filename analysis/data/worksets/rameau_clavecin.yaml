@@ -1,0 +1,12 @@
+# Rameau's SOLO harpsichord pieces (Pieces de clavecin / Nouvelles suites), i.e.
+# every rameau.db piece with NumInstruments == 1 (a single keyboard part). This
+# deliberately excludes the operas/ballets (Dardanus, Hippolyte, Les Boreades,
+# Pygmalion) and the ORCHESTRATED "Les Sauvages" encoding (9477: Harpsichord +
+# String Ensemble + Bassoon) -- that arrangement is not a solo encoding. An ad-hoc
+# id list (the bach_concerto pattern): index = the id, no regex family, no dedup.
+# 9465 (Minuet in C) is a single-track encoding, so its RH/LH split has an empty
+# LH -- keep it (it is a solo keyboard piece) but its bass features are void.
+name: rameau_clavecin
+db: rameau.db
+pieces: [9465, 9466, 9467, 9468, 9469, 9470, 9471, 9472, 9473, 9474, 9475, 9476,
+         9478, 9479, 9480, 9481, 9482, 9483, 9484, 9485, 9486]
