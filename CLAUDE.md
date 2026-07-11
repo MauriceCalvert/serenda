@@ -132,12 +132,17 @@ in `workflow/archive/`.
 - Larger or looser work items without a single repro live in
   `workflow/todo.md`. Prefer a finding when there is a concrete repro
   so the queue stays complete.
-- `workflow/completed.md` is the activity log: `log.cmd "Short title"` (body on
-  stdin) prepends a dated `## ` block, newline-safe (never churns LF/CRLF), and
-  `cleanup.py` trims it, archiving older dated blocks under `workflow/archive/`.
-  Do **not** hand-edit the head. When two parallel branches each prepended a
-  block, the integrator resolves the head-conflict by **keeping both** (newest
-  first); the tail stays byte-verbatim, so the conflict is local to the head.
+- `workflow/completed.d/` is the activity log — **one file per entry** (a
+  news-fragment layout). `log.cmd "Short title"` (body on stdin) writes ONE new
+  file per call (`<YYYYMMDD-HHMMSSffffff>_<slug>.md`, LF, no BOM), never editing a
+  shared head, so **parallel branches never conflict on the log and integration
+  never has to re-thread it** (this replaces the old single-file `completed.md`
+  prepend, which cost a head-conflict + hand re-threading on almost every
+  integration — operator ruling 2026-07-11). Read the whole log newest-first with
+  `completed.cmd` (→ `workflow/tools/completed.py`); `cleanup.py` archives old
+  entries to `workflow/archive/completed.d/`. The pre-cutover `workflow/completed.md`
+  stays as the frozen historical tail (the reader appends it). Do **not** hand-edit
+  entries; write them with `log.cmd`.
 
 If there is no instruction from the user, run `todo.cmd` and propose
 the top READY finding.
@@ -185,8 +190,9 @@ After completing all code changes, you MUST:
    Bob's assessment first (perceptual only), then Chaz's diagnosis
    (architectural only). Never mix the two vocabularies.
 
-3. **Document what you did at the top of completed.md** via
-   `log.cmd "Short title"` (date and timestamp are stamped for you).
+3. **Document what you did** via `log.cmd "Short title"` (body on stdin; date and
+   timestamp are stamped for you). It writes one new `workflow/completed.d/` entry
+   file — no shared head, so it never conflicts on integration.
 
 4. **If the work closes a finding**, flip its `disposition` to
    `implemented` and append `## Resolution` in the same commit as the

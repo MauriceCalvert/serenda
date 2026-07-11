@@ -52,14 +52,23 @@ Run from anywhere; paths resolve relative to this file.
 from __future__ import annotations
 import pathlib
 import re
+import sys
 
 from findings_lib import ARCHIVE_SUBDIR, FindingStore
+
+
+def _say(message: str) -> None:
+    """Report a housekeeping count to stdout (L016: not print)."""
+    sys.stdout.write(message + "\n")
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent  # workflow/
 COMPLETED: pathlib.Path = ROOT / "completed.md"
 ARCHIVE_DIR: pathlib.Path = ROOT / "archive"
 ARCHIVE_GLOB: str = "completed_*.md"
 FINDINGS_DIR: pathlib.Path = ROOT / "findings"
+# The one-file-per-entry activity log (log.py) and where old entries retire to.
+LOG_DIR: pathlib.Path = ROOT / "completed.d"
+LOG_ARCHIVE: pathlib.Path = ARCHIVE_DIR / "completed.d"
 NEWLINE: str = "\r\n"
 HEADING_RE: re.Pattern[str] = re.compile(r"^## ", re.MULTILINE)
 # A dated block is a `## ` section whose HEADING LINE contains an ISO
@@ -172,16 +181,16 @@ def trim_completed() -> None:
 
     kept_blocks: int = sum(len(by_date[d]) for d in recent)
     arch_blocks: int = sum(len(by_date[d]) for d in older)
-    print(
+    _say(
         f"completed.md     {kept_blocks} block(s) across {len(recent)} "
         f"date(s): {', '.join(recent) or '(none)'}"
     )
     if older:
-        print(
+        _say(
             f"archived         {arch_blocks} block(s) across {len(older)} "
             f"date(s) -> {len(older)} file(s) (oldest {older[-1]})"
         )
-    print(f"deduped          {len(blocks_live) + len(blocks_archive) - len(merged)} "
+    _say(f"deduped          {len(blocks_live) + len(blocks_archive) - len(merged)} "
           f"duplicate block(s) dropped")
 
 
@@ -217,11 +226,35 @@ def archive_findings(findings_dir: pathlib.Path = FINDINGS_DIR) -> int:
     return moved
 
 
+def archive_log_entries(keep_recent: int = KEEP_RECENT) -> int:
+    """Move completed.d/ entries older than the ``keep_recent`` most-recent dates
+    into archive/completed.d/ (bytes preserved -- rename, never rewrite), keeping the
+    live log small. Entry filenames are date-led (YYYYMMDD...), so the date is the
+    name prefix. Idempotent; returns the number moved."""
+    if not LOG_DIR.is_dir():
+        return 0
+    files: list[pathlib.Path] = sorted(LOG_DIR.glob("*.md"))
+    recent: set[str] = set(sorted({f.name[:8] for f in files}, reverse=True)[:keep_recent])
+    moved: int = 0
+    for path in files:
+        if path.name[:8] in recent:
+            continue
+        LOG_ARCHIVE.mkdir(parents=True, exist_ok=True)
+        dest: pathlib.Path = LOG_ARCHIVE / path.name
+        assert not dest.exists(), f"{dest} already exists; refusing to overwrite an entry"
+        path.rename(dest)
+        moved += 1
+    return moved
+
+
 def main() -> None:
-    """Run both housekeeping jobs: trim completed.md, archive closed findings."""
+    """Run the housekeeping jobs: trim completed.md, archive old log entries and
+    closed findings."""
     trim_completed()
+    entries: int = archive_log_entries()
+    _say(f"log entries      {entries} old entry file(s) archived -> archive/completed.d/")
     moved: int = archive_findings()
-    print(
+    _say(
         f"findings         {moved} closed finding(s) archived "
         f"-> findings/{ARCHIVE_SUBDIR}/"
     )

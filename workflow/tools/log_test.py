@@ -1,63 +1,49 @@
-"""Falsifiable checks for the completed.md log writer.
+"""Falsifiable checks for the per-entry activity-log writer (log.py).
 
-The writer's whole point is to NOT churn line endings, so the checks assert it
-(a) inserts newest-first under the title, (b) leaves the tail byte-verbatim,
-(c) matches the file's own EOL on both LF and CRLF files, and (d) refuses a file
-whose head is not the '# Completed' anchor.
+Each entry is its OWN file, so parallel branches never conflict on the log. The
+checks assert the entry block is a dated header + body, the filename is timestamp-led
+and slugged (a name sort is a time sort), a body's CRLF/BOM is normalised away, and
+write_entry lands exactly one self-contained LF file without disturbing any other.
 """
 from __future__ import annotations
 
+import datetime
 import sys
 from pathlib import Path
-
-import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import log  # noqa: E402
 
-LF_FILE: str = "# Completed\n\n## 2026-06-01 (09:00) — older entry\n\nold body\n\n"
-CRLF_FILE: str = LF_FILE.replace("\n", "\r\n")
+_WHEN: datetime.datetime = datetime.datetime(2026, 6, 22, 18, 25, 30, 123456)
 
 
-def _has_no_lone_lf(text: str) -> bool:
-    """True iff every LF in *text* is part of a CRLF (i.e. genuinely CRLF)."""
-    return "\n" not in text.replace("\r\n", "")
+def check_slug_is_bounded_ascii_kebab() -> None:
+    assert log.slug("Fortspinnung plan-first split!") == "fortspinnung-plan-first-split"
+    assert log.slug("###") == "entry"
+    assert len(log.slug("x" * 200)) <= log._SLUG_MAX
 
 
-def check_prepends_under_title() -> None:
-    out: str = log.prepend(LF_FILE, title="new work", body="did a thing", stamp="2026-06-22 (18:25)")
-    assert out.startswith("# Completed\n\n## 2026-06-22 (18:25) — new work\n")
-    # newest is above the older entry
-    assert out.index("new work") < out.index("older entry")
+def check_render_entry_has_dated_header() -> None:
+    block: str = log.render_entry("new work", "did a thing", "2026-06-22 (18:25)")
+    assert block.startswith(f"## 2026-06-22 (18:25) {log.EM_DASH} new work\n\n")
+    assert block.rstrip().endswith("did a thing")
 
 
-def check_tail_is_byte_verbatim() -> None:
-    """Everything from the previous head entry onward is untouched."""
-    out: str = log.prepend(LF_FILE, title="x", body="y", stamp="2026-06-22 (18:25)")
-    old_first_entry: str = "## 2026-06-01 (09:00) — older entry\n\nold body\n\n"
-    assert out.endswith(old_first_entry)
+def check_render_entry_normalises_crlf_body() -> None:
+    block: str = log.render_entry("t", "line one\r\nline two", "s")
+    assert "line one\nline two" in block and "\r" not in block
 
 
-def check_preserves_lf() -> None:
-    out: str = log.prepend(LF_FILE, title="x", body="y", stamp="2026-06-22 (18:25)")
-    assert "\r" not in out
+def check_entry_filename_is_timestamp_led() -> None:
+    name: str = log.entry_filename(_WHEN, "A Title")
+    assert name.startswith("20260622-182530") and name.endswith("_a-title.md")
 
 
-def check_preserves_crlf() -> None:
-    out: str = log.prepend(CRLF_FILE, title="x", body="y", stamp="2026-06-22 (18:25)")
-    assert out.startswith("# Completed\r\n\r\n## 2026-06-22 (18:25) — x\r\n")
-    assert _has_no_lone_lf(out)
-    assert out.endswith("## 2026-06-01 (09:00) — older entry\r\n\r\nold body\r\n\r\n")
-
-
-def check_multiline_body_reflows_to_file_eol() -> None:
-    """A body pasted with LF endings must adopt the CRLF file's convention."""
-    out: str = log.prepend(CRLF_FILE, title="t", body="line one\nline two", stamp="s")
-    assert "line one\r\nline two" in out
-    assert _has_no_lone_lf(out)
-
-
-def check_rejects_non_anchor_head() -> None:
-    with pytest.raises(AssertionError):
-        log.prepend("# Something Else\n\nbody\n", title="t", body="b", stamp="s")
+def check_write_entry_lands_one_lf_file(tmp_path) -> None:
+    path: Path = log.write_entry(
+        "my work", "body text", _WHEN, "2026-06-22 (18:25)", log_dir=tmp_path)
+    assert path.parent == tmp_path and path.name.endswith("_my-work.md")
+    raw: bytes = path.read_bytes()
+    assert b"\r" not in raw and not raw.startswith(b"\xef\xbb\xbf")   # LF, no BOM
+    assert raw.decode("utf-8").startswith("## 2026-06-22 (18:25) ")
