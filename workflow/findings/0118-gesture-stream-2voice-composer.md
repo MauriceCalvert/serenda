@@ -70,9 +70,19 @@ failure). The ruler now supplies one. Acceptance is no longer ear-only.
   ruler is a CHARACTER floor, exempt from "ear is the only oracle," never a taste
   score. (Region loading is bulk-queried — the per-piece corpus_reader path is ~7s
   each on these unindexed DBs.)
-- **D2** (authored grammar) + **D3** (the four layers as a GestureStreamModel)
-  remain OPEN; design in `docs/Tier3_Design/gesture_stream_method.md` (now revived,
-  closing the doc-drift this finding cited).
+- **D2 (mining + authored grammar) — IMPLEMENTED** (2026-07-11). `analysis/
+  gesture_grammar_verbs.py` (bar-level 7-tonal + 6-rhythm classifiers),
+  `gesture_grammar.py` (frozen `GestureGrammar` YAML + falsifiable loader +
+  deterministic `ordered_preference` curation — no sampling, V001), `gesture_mine.py`
+  (mine a corpus DB → grammar). Mined `data/gesture_grammar/{bach,telemann}.yaml`.
+  Tests `tests/gesture_grammar_test.py` (bar classifiers, curation determinism, 5
+  loader-rejection fixtures, corpus mining smoke). **DATA CAVEAT:** on the sanctioned
+  corpus DBs the Bach-vs-Telemann IMITATION contrast is muted (Bach 0.59 vs Telemann
+  0.51) vs the all.db proof (0.59 vs 0.11) — `telemann.db` has only 49 two-voice
+  pieces, skewing contrapuntal; the ruler still separates them on the full 29-d
+  vector. Bears on D3's galant-vs-contrapuntal expressivity.
+- **D3** (the four layers as a GestureStreamModel) remains OPEN; design in
+  `docs/Tier3_Design/gesture_stream_method.md` (revived, closing the doc-drift).
 
 ## Acceptance
 

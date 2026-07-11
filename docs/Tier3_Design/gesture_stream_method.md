@@ -269,7 +269,12 @@ Per the design discipline — the honest gaps:
    *contrapuntal vs. galant* strongly (Bach vs Telemann) but the boundary (§2)
    showed melodic-identity-only pairs (Telemann≡Zipoli) are invisible. The layer
    can deliver *texture-family* character, not a full composer fingerprint — set
-   expectations accordingly.
+   expectations accordingly. **Confirmed weaker on the corpus DBs (D2, 2026-07-11):**
+   mined imitation is Bach 0.59 (matches the all.db proof) but Telemann **0.51**, not
+   the proof's 0.11 — `gestures/corpus/telemann.db` has only 49 two-voice pieces, which
+   skew contrapuntal. The galant-vs-contrapuntal contrast the grammar expresses via
+   imitation is muted (the ruler still separates the two on the full vector); D3 must
+   not lean on imitation degree alone for composer character.
 5. **Missing precedent for DIRECTION on 2-voice.** #0113 (the arc/contour source)
    was superseded when 3-voice was excised; which current 2-voice path consumes
    the arc-driven apex must be re-derived against live code before P3.

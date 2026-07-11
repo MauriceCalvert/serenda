@@ -1,0 +1,244 @@
+composer: telemann
+pieces: 49
+marginals:
+  melody:
+    tonal:
+      leap: 3365
+      scale_down: 753
+      scale_up: 311
+      skip_down: 564
+      skip_up: 263
+      repeat: 731
+      neighbour: 469
+    rhythm:
+      other: 749
+      run: 4431
+      plain: 68
+      sustain: 392
+      syncope: 816
+  bass:
+    tonal:
+      leap: 3249
+      skip_down: 336
+      scale_up: 315
+      neighbour: 439
+      repeat: 1470
+      skip_up: 196
+      scale_down: 433
+    rhythm:
+      other: 1134
+      run: 2880
+      plain: 347
+      sustain: 977
+      syncope: 1100
+succession:
+  melody:
+    tonal:
+      leap:
+        scale_down: 303
+        leap: 2228
+        scale_up: 90
+        skip_down: 269
+        neighbour: 132
+        repeat: 208
+        skip_up: 109
+      scale_down:
+        leap: 256
+        skip_down: 30
+        repeat: 135
+        skip_up: 45
+        neighbour: 90
+        scale_down: 169
+        scale_up: 28
+      scale_up:
+        skip_down: 29
+        neighbour: 31
+        leap: 117
+        scale_up: 37
+        repeat: 54
+        skip_up: 7
+        scale_down: 36
+      skip_down:
+        skip_up: 26
+        repeat: 58
+        leap: 251
+        scale_up: 32
+        skip_down: 107
+        scale_down: 51
+        neighbour: 37
+      skip_up:
+        skip_up: 21
+        skip_down: 14
+        neighbour: 17
+        leap: 141
+        repeat: 30
+        scale_up: 26
+        scale_down: 14
+      repeat:
+        leap: 166
+        repeat: 182
+        scale_down: 108
+        scale_up: 52
+        neighbour: 98
+        skip_up: 27
+        skip_down: 77
+      neighbour:
+        leap: 172
+        neighbour: 61
+        scale_up: 41
+        skip_up: 28
+        scale_down: 72
+        repeat: 59
+        skip_down: 36
+    rhythm:
+      other:
+        run: 338
+        plain: 19
+        sustain: 71
+        other: 291
+        syncope: 28
+      run:
+        run: 3543
+        other: 327
+        sustain: 152
+        plain: 25
+        syncope: 372
+      plain:
+        other: 23
+        run: 31
+        sustain: 8
+        plain: 6
+      sustain:
+        run: 142
+        sustain: 81
+        other: 67
+        syncope: 74
+        plain: 8
+      syncope:
+        run: 337
+        sustain: 79
+        other: 37
+        syncope: 338
+        plain: 10
+  bass:
+    tonal:
+      leap:
+        skip_down: 142
+        leap: 2036
+        scale_up: 128
+        repeat: 442
+        skip_up: 99
+        scale_down: 204
+        neighbour: 171
+      skip_down:
+        leap: 159
+        scale_up: 17
+        repeat: 66
+        skip_up: 14
+        neighbour: 15
+        scale_down: 32
+        skip_down: 33
+      scale_up:
+        neighbour: 8
+        leap: 172
+        skip_down: 18
+        skip_up: 6
+        repeat: 68
+        scale_up: 18
+        scale_down: 25
+      neighbour:
+        neighbour: 72
+        scale_up: 43
+        skip_up: 5
+        leap: 163
+        scale_down: 45
+        repeat: 94
+        skip_down: 17
+      repeat:
+        leap: 453
+        repeat: 673
+        scale_down: 73
+        neighbour: 110
+        scale_up: 52
+        skip_up: 36
+        skip_down: 53
+      skip_up:
+        leap: 94
+        skip_down: 28
+        repeat: 37
+        skip_up: 7
+        neighbour: 8
+        scale_up: 8
+        scale_down: 12
+      scale_down:
+        leap: 152
+        skip_up: 27
+        repeat: 80
+        neighbour: 48
+        scale_up: 42
+        skip_down: 42
+        scale_down: 42
+    rhythm:
+      other:
+        run: 266
+        sustain: 254
+        syncope: 24
+        other: 545
+        plain: 36
+      run:
+        plain: 75
+        other: 294
+        run: 2114
+        syncope: 287
+        sustain: 95
+      plain:
+        other: 47
+        sustain: 125
+        run: 57
+        plain: 106
+        syncope: 12
+      sustain:
+        other: 211
+        sustain: 379
+        run: 116
+        syncope: 130
+        plain: 122
+      syncope:
+        run: 304
+        other: 24
+        syncope: 640
+        sustain: 121
+        plain: 5
+conversation:
+  other:
+    run: 215
+    sustain: 213
+    other: 207
+    syncope: 25
+    plain: 62
+  run:
+    plain: 237
+    other: 755
+    run: 2202
+    syncope: 728
+    sustain: 437
+  plain:
+    other: 27
+    run: 27
+    plain: 8
+    sustain: 6
+  sustain:
+    run: 116
+    sustain: 116
+    syncope: 43
+    other: 70
+    plain: 10
+  syncope:
+    run: 297
+    other: 57
+    syncope: 271
+    sustain: 135
+    plain: 26
+imitation:
+  degree: 0.5051617343427391
+  bass_sustain: 0.1517552034793414

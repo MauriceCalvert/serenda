@@ -32,15 +32,17 @@ _NOTES_SQL: str = (
 )
 
 
-def _tonics(conn: sqlite3.Connection) -> dict[int, int]:
-    """{piece_id: tonic_pc} for every two-track piece with a readable inferred key."""
+def piece_tonics(conn: sqlite3.Connection) -> dict[int, int]:
+    """{piece_id: tonic_pc} for every two-track piece with a readable inferred key.
+    Shared by the ruler (load_region) and the miner (gesture_mine)."""
     rows = conn.execute(
         "SELECT ID, InferPitch FROM vPiece WHERE Tracks = ?", (_TWO_VOICE,)).fetchall()
     return {pid: _PITCH_CLASS[str(p)] for pid, p in rows if str(p) in _PITCH_CLASS}
 
 
-def _notes_by_piece(conn: sqlite3.Connection) -> dict[int, list[Row]]:
-    """Every two-track piece's notes as {piece_id: [Row, ...]}, in ONE bulk query."""
+def piece_notes(conn: sqlite3.Connection) -> dict[int, list[Row]]:
+    """Every two-track piece's notes as {piece_id: [Row, ...]}, in ONE bulk query.
+    Shared by the ruler and the miner."""
     out: dict[int, list[Row]] = {}
     for pid, off, midi, dur, track, bar, beat in conn.execute(_NOTES_SQL, (_TWO_VOICE,)):
         out.setdefault(pid, []).append(
@@ -53,8 +55,8 @@ def load_region(db_path: str, rng: random.Random | None = None) -> list[list[flo
     """The composer's region: the 29-d gesture vector of every clean two-voice
     piece in ``db_path`` (``rng`` given => contour-scrambled, the order control)."""
     conn = open_ro(db_path)
-    tonics = _tonics(conn)
-    notes = _notes_by_piece(conn)
+    tonics = piece_tonics(conn)
+    notes = piece_notes(conn)
     conn.close()
     region: list[list[float]] = []
     for pid, tonic in tonics.items():
