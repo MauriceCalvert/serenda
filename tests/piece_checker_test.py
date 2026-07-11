@@ -429,8 +429,11 @@ def check_rejects_out_of_range_pitch() -> None:
     assert "range" in _kinds(faults), f"Expected range fault, got {faults}"
 
 
-def check_rejects_excessive_spacing() -> None:
-    """Voices 32 semitones apart at a common offset (ceiling 30)."""
+def check_wide_spacing_is_not_a_fault() -> None:
+    """The spacing-ceiling gate was removed 2026-07-11 (Bach's own WTC preludes
+    routinely exceed 30 semitones). Voices 32 semitones apart must NOT raise a
+    'spacing' fault -- the ear judges wide spacing now, not the checker. This fails
+    (re-flagging) if the gate is ever reinstated."""
     notes: list[Note] = [
         _n(84, Fraction(0), Q, 0),   # C6
         _n(83, Q, Q, 0),
@@ -438,7 +441,7 @@ def check_rejects_excessive_spacing() -> None:
         _n(53, Q, Q, 1),
     ]
     faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
-    assert "spacing" in _kinds(faults), f"Expected spacing fault, got {faults}"
+    assert "spacing" not in _kinds(faults), f"spacing gate should be gone, got {faults}"
 
 
 def check_respects_custom_voice_ranges() -> None:
@@ -449,6 +452,42 @@ def check_respects_custom_voice_ranges() -> None:
         voice_ranges={0: (60, 71), 1: (60, 71)},  # C5(72) now out of range
     )
     assert "range" in _kinds(faults), f"Expected range fault under custom range, got {faults}"
+
+
+# ---------------------------------------------------------------------------
+# Mutation: literal repeats (operator ruling 2026-07-11 -- 3 identical in a row = hard)
+# ---------------------------------------------------------------------------
+
+
+def _repeat_bar(base: Fraction) -> list[Note]:
+    """One bar of a 3-distinct-pitch figure (C5 E5 G5 E5) at `base` whole notes, voice 0."""
+    return [
+        _n(72, base, Q, 0), _n(76, base + Q, Q, 0),
+        _n(79, base + H, Q, 0), _n(76, base + Q * 3, Q, 0),
+    ]
+
+
+def check_rejects_a_set_of_notes_repeated_identically_three_times() -> None:
+    """Operator ruling: the same set of notes played IDENTICALLY 3x in a row is a HARD
+    fault. Three byte-identical bars of a 3-pitch figure must raise `literal_repeat`."""
+    notes: list[Note] = _repeat_bar(Fraction(0)) + _repeat_bar(Fraction(1)) + _repeat_bar(Fraction(2))
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "literal_repeat" in _kinds(faults), f"Expected literal_repeat, got {faults}"
+
+
+def check_two_identical_bars_are_not_a_literal_repeat() -> None:
+    """Two copies is a restatement (an echo), not a rut -- must NOT fault."""
+    notes: list[Note] = _repeat_bar(Fraction(0)) + _repeat_bar(Fraction(1))
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "literal_repeat" not in _kinds(faults), faults
+
+
+def check_a_reiterated_pedal_pitch_is_not_a_literal_repeat() -> None:
+    """A single reiterated pitch (a pedal) has one distinct pitch -- not a 'set of notes'
+    -- so it is exempt even under the hard rule (real Bach pedals must pass)."""
+    notes: list[Note] = [_n(60, Fraction(i, 4), Q, 0) for i in range(16)]  # 4 bars of C4 quavers
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "literal_repeat" not in _kinds(faults), faults
 
 
 # ---------------------------------------------------------------------------

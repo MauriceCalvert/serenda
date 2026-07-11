@@ -1,18 +1,19 @@
-"""Range and spacing checks for the piece checker.
+"""Range and physical-leap checks for the piece checker.
 
-Each voice stays in its declared register (range) and adjacent voices stay
-within the spacing ceiling at every common offset. Split out of
-piece_checker (M008); re-exported from checker.piece_checker.
+Each voice stays in its declared register (range) and within its instrument's
+physical leap ceiling. Split out of piece_checker (M008); re-exported from
+checker.piece_checker.
+
+(Vertical SPACING is no longer checked: the operator removed the spacing ceiling
+gate 2026-07-11 -- Bach's own WTC preludes routinely exceed it, so it flagged real
+music; wide two-voice spacing is now judged by the ear, not a mechanical proxy. The
+PIECE_MAX_SPACING_SEMITONES constant survives only as a generator voicing guide.)
 """
 
 from common.constants import PIECE_DEFAULT_RANGE
 from common.domain import Note
 
-from checker.piece_checker_applicator import (
-    _adjacent_voice_pairs,
-    for_simultaneous_pairs,
-)
-from checker.piece_checker_faults import PieceFault, VerticalPair
+from checker.piece_checker_faults import PieceFault
 
 
 def _check_ranges(
@@ -76,31 +77,3 @@ def _check_physical_leaps(
                 ),
             ))
     return faults
-
-
-def _check_spacing(
-    by_voice: dict[int, list[Note]],
-    max_spacing_semitones: int,
-) -> list[PieceFault]:
-    """Adjacent voices (by index) must stay within the spacing ceiling
-    at every common offset."""
-    def rule(verticals: list[VerticalPair]) -> list[PieceFault]:
-        faults: list[PieceFault] = []
-        for vp in verticals:
-            gap: int = abs(vp.na.pitch - vp.nb.pitch)
-            if gap <= max_spacing_semitones:
-                continue
-            faults.append(PieceFault(
-                kind="spacing",
-                onset=vp.t,
-                voices=(vp.va, vp.vb),
-                detail=(
-                    f"voices {vp.va}/{vp.vb} are {gap} semitones apart "
-                    f"(ceiling {max_spacing_semitones})"
-                ),
-            ))
-        return faults
-
-    return for_simultaneous_pairs(
-        by_voice=by_voice, rule=rule, pair_selector=_adjacent_voice_pairs,
-    )

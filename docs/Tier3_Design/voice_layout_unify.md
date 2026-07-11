@@ -1,0 +1,139 @@
+# Voice-Layout Unify — canonical `VoiceLayout` + one inner-fill core
+
+**Status:** design for sign-off (2026-07-11). Parked (operator: "hold, file as todo").
+Product of a 7-agent mapping/design pass over the whole codebase (finding #0156). The
+smell: "which voice INDEX plays which ROLE" (figure/soprano/top, bass/bottom, inner/fill,
+lead, follower) is re-derived **inconsistently** across figuration, periodic, episode,
+cadence, fortspinnung and scoring — the *same* expression means different things, which is
+why the 3-voice held-inner arpeggio hit a false bass-rhythm stall (finding #0156 repro).
+
+## The smell (evidence)
+
+| Module | "bass voice" derived as | truly means |
+|---|---|---|
+| `driver_scoring.harpsichord_scoring` | `voice_count - 1` | register-bass (the SEAT truth: idx 0 = highest, idx n-1 = lowest) |
+| `figuration_checker` (`bass_voice`) | `1 - figure_voice` | the **walk** (mislabelled) → the flagship stall |
+| `figuration_span_frame._line_roles` (walk) | `1 - lead_voice` | register-bass |
+| `periodic` / gait / melody-core | `1 - lead_voice` / `1 - mel_voice` | register-bass (safe only at vc2/lead-0) |
+| `cadence_render_pipeline` | `min/max(spec.octaves)` | register outer pair |
+| `episode_planner_build` (lead) | `(vc-1) if even else 0` | lead (may be the LOW voice) |
+| `episode_planner_octaves` (follower) | `(vc-1) - lead_voice` | the non-lead outer voice |
+| fortspinnung `fill` | `1` (bass), `(2,3)` (fills) | an **EMIT** convention (emit-idx ≠ register) |
+| my arpeggio fill | `1` (fill), `2` (bass) | register-inner / register-bass |
+
+Two `*_fill` functions (`vordersatz_fill`, `arpeggio_inner_fill`) also hand-roll the
+identical seat-in-tenor / voice-lead / `find_pair_parallels`-veto / try-third-fifth-root.
+
+## Canonical API — three orthogonal layers (conflating them IS the bug)
+
+**LAYER 1 — REGISTER: `src/common/voice_layout.py`** (frozen, pure, no figuration import).
+Index == register rank, honouring the scoring seat (idx 0 highest, idx n-1 lowest). It is
+a **SEAT**, not the sounding truth — the OUTPUT (`score_source._register_stable_inner`,
+`staff_assign`, `stem_assign`) stays the register authority by *actual median pitch*.
+- ctors: `dense(voice_count)` (present = range(n)); `from_present(indices)` (top=min,
+  bass=max, inner=middle — used where the renderer holds no voice_count: cadence keys of
+  `spec.octaves`, episode keys of `scoring.assignments`); `from_scoring(scoring)`.
+- props: `top` (min present), `bass` (max present), `inner` (middle, ascending),
+  `voice_count`, `preferences()` → `{top:"high", bass:"low", inner:"mid"}` (single-sources
+  driver_scoring's pref dict), `other_outer(v)` → `top+bass-v` (asserts v ∈ {top,bass}) —
+  this IS episode's `pair_other` AND the imitation follower-of-a-lead; it never collapses
+  to bass.
+
+**LAYER 2 — ROLE: `SpanRoles`** (in `figuration_span_frame.py` so it may read the
+`FIGURATION_*_TARGET_MIDI`; built FROM a VoiceLayout). Replaces `_LineRoles`, **keeps the
+field names** `fig_voice/walk_voice/fig_is_upper/fig_target/walk_target` so the untouched
+families (chromatic/scalar/bariolage/chordal/walk) need no change. `for_figuration(spec, layout)`:
+- `soprano`: fig=`top`, walk=`bass`, fig_is_upper=True. **If `spec.held_inner`** the held
+  fill occupies `inner[0]` and the walk STAYS `bass` — so at vc3 fig=0/fill=1/walk=2, and
+  the current `replace(roles, walk_voice=_BASS_VOICE)` hack in `figuration_arpeggio.py`
+  **dissolves** (the frame over vc3 already returns walk=bass=2).
+- `bass` (bass-leads): fig=`bass`, walk=`top`, targets swapped. Invariant: role is keyed to
+  `lead_role`, **never** hardwired to register.
+
+**LAYER 3 — EMIT: `VoiceLayout.spin_frame()`** (fortspinnung only). The tower emits a
+2-voice spin (emit 0=soprano, emit 1=bass) then appends fills at emit (2,3) that sit in
+register *between* top and bass — emit-index ≠ register, and the piece renders only because
+the output re-registers by pitch. `spin_frame()` names this (top=0, bass=1, fill_slots=…)
+so fortspinnung is expressible without pretending emit-1 is register-bass. `harpsichord_scoring`
+stays a SEAT (idx n-1 seated 'low'); the layout must NOT globally assert "idx n-1 = musical
+bass" (at fortspinnung vc4 the sounding bass is emit-1 while idx 3 is a tenor fill).
+
+## One inner-fill core — `src/figuration/inner_fill_core.py`
+
+`realise_inner_fill(*, units, fill_voices, degrees_for, pc_of, seat, veto_against)` — the
+shared skeleton (unit × fill-voice loop; try degrees; seat pc in tenor; veto each candidate
+with `find_pair_parallels` across rests; `used` unison-guard; omit on veto). The three real
+differences are injected strategies, not the core:
+- **seat**: arpeggio = windowed prev-tracking (`_seat_between` over `[max(walk)+1, min(fig)-1]`,
+  empty-bar skip by pre-filtering units); vordersatz = fixed-anchor `_seat_near` (ignores prev).
+- **degrees_for**: arpeggio = const (third,fifth,root); vordersatz = `_fill_degrees` per
+  (voice, ordinal) from `_FILL_LEVELS`.
+- **fill_voices + veto set**: arpeggio = `[inner[0]]`, veto vs [fig, walk]; vordersatz =
+  `(2,3)`, veto vs [fixed0, fixed1] + sibling emitted.
+
+Key: `find_pair_parallels`'s `va/vb` are only fault **labels** (detection is pitch/onset;
+callers consume only truthiness), so a shared core calling the 2-arg form is byte-identical
+for both. `fill_voices` are caller-supplied INDICES → the fill-core is orthogonal to the
+layout (arpeggio passes `layout.inner[0]`; fortspinnung passes its emit slots (2,3)). So the
+fill unification lands **independently of and before** any fortspinnung re-index, byte-identical.
+
+## Migration plan (19 steps; byte-identical unless noted)
+
+1. **NEW** `common/voice_layout.py` (LAYER 1 + `spin_frame`). *test:* new `voice_layout_test.py`.
+2. **NEW** `figuration/inner_fill_core.py`. *test:* new `inner_fill_core_test.py`.
+3. `figuration_span_frame.py`: `_LineRoles`→`SpanRoles` over VoiceLayout (thread voice_count;
+   honour held_inner). Keep field names. **Coupled with 4-6.**
+4. `figuration_arpeggio.py`: build layout+roles; **drop** the `replace(roles, walk_voice=_BASS_VOICE)` override; pass indices + voice_count to the fill + the bass-rhythm guard.
+5. `figuration_inner_fill.py`: delete hardcoded `INNER_FILL_VOICE=1/_BASS_VOICE=2`; take indices as params; delegate to `inner_fill_core`.
+6. **`figuration_checker.py` — THE BUG FIX (not byte-identical).** Thread voice_count; compute the walk via `SpanRoles…walk_voice` not `1-figure_voice`. At vc3 held_inner the guard inspects voice 2 (varied bass) not voice 1 (held fill). Flips wtc_prelude from stall-crash → render. **Ship falsifiable fixtures BOTH ways** (uniform fill + varied bass PASSES; genuinely uniform bass still REJECTED).
+7. `data/genres/wtc_prelude.yaml`: fix the doc comment (figure 0 / inner 1 / bass 2). Comment only.
+8. `fortspinnung/fill.py`: adopt `inner_fill_core` (keep FILL_VOICES=(2,3) as injected emit slots). *test:* fortspinnung vordersatz/seat-veto tests.
+9. `periodic.py`: read lead once (`layout.lead`); bass = `layout.bass`; drop `1-lead_voice` (144/397).
+10. BATCH gait/melody-core (`gait_span:236`, `dev_span:218`, `melody_core:57`, `melody_skeleton:116`): `1-mel_voice`→`layout.bass`.
+11. `cadence_planner_octaves.py`: `layout.top/bass` for soprano/bass.
+12. `cadence_render_pipeline.py`: `VoiceLayout.from_present(spec.octaves keys)` (works with scoring=None).
+13. `episode_renderer.py`: build ctx top/bottom from layout; `pair_other`→`layout.other_outer`.
+14. `episode_planner_build.py`: `lead = layout.bass if even else layout.top` (do NOT collapse lead→top).
+15. `episode_planner_octaves.py`: `follower = layout.other_outer(lead)` (fixes latent vc≥3 divergence).
+16. `render_finalise.py`: `follower = layout.other_outer(leader)` via `from_present(opening_octave keys)`.
+17. BATCH episode top-hardcodes (`render_free_tail_voices:342/402`, `render_repetition_solve:141/152/207`, `render_repetition_lines:292/344`): `== 0`→`== layout.top`.
+18. `driver_scoring.py`: single-source `preferences()` via `VoiceLayout.dense(vc).preferences()`. Keep `bass_voice=voice_count-1` as the SEAT.
+19. **OPTIONAL, AUDITION-GATED, LAST** `fortspinnung/tower.py` (+ bass/engines/ornament/prelude/period_cadence/dialogue/answer/fill) — option B re-index to register-canonical (bass emit1→n-1; fills→inner) AND move `harpsichord4.yaml`'s −3 dB LH seat idx1→3 in lockstep. Engraving byte-identical (output re-derives by pitch); audio byte-identical only if the mix seat moves in lockstep. **Ear-gate.** Default = keep the LAYER-3 SpinFrame (option A) and only fix the doc/mix comment.
+
+## Reconciliations (the tricky cases)
+
+- **Flagship stall** (`figuration_checker:41`): renderer and checker seated the bass by two
+  divergent formulas; both must consume ONE `SpanRoles`. A naive `bass=voice_count-1` would
+  ALSO break bass-leads vc2 (walk sits high at idx 0) — the fix must be **role-keyed**, not
+  register-hardwired.
+- **Bass-leads**: separate REGISTER (`top/bass/inner` = index arithmetic) from ROLE. "The
+  non-lead outer voice" is always `other_outer(lead)`, never `bass`. "The register bass"
+  (drone, dominant pedal) is always `bass`, whoever leads.
+- **Periodic/gait `1-lead_voice`**: means register-bass but computed as the non-lead complement
+  — register-WRONG if a span ever led from the bass. Read `layout.lead` once; take `layout.bass`
+  directly.
+- **Cadence `min/max(octaves)`**: genuinely register, no lead concept; route through
+  `from_present(spec.octaves)` (works with scoring=None).
+- **Fortspinnung EMIT vs SEAT** (smoking gun: `harpsichord4.yaml` declares vc4 → scorer seats
+  idx3='low' (a tenor fill) and idx1='mid' (the real bass); the mix hand-authors LH −3 dB onto
+  idx1, agreeing with the tower, disagreeing with the scorer; renders only because output
+  re-registers by pitch). Option A (default, byte-safe): explicit LAYER-3 SpinFrame, fix only
+  the doc/mix comment. Option B (audition-gated): re-index + move the mix seat in lockstep.
+- **Fortspinnung polyphonic emit-1**: `render_bass`/cadence stack 2-3 simultaneous tones on
+  one emit index (incl. the 846 dyad); the ta-da-DAAH final writes only emit 0/1 in a vc4
+  piece. A monophonic layout can't represent a chord-on-one-index — leave to the output's
+  pitch-split, do NOT force onto `layout.bass`.
+
+## Risks
+
+- Rests on `voice_count = len(scoring.assignments)` being available at each call site, and on
+  `lead_voice` pinned to 0 EXCEPT at genuine bass-leads sites. Do NOT bake lead=0.
+- Step 6 is the one non-byte-identical figuration change and the only unblock for the 3-voice
+  held-inner; MUST ship falsifiable fixtures both ways.
+- Steps 3-6 are a coupled bundle; render stays byte-identical only because dropping the walk
+  override (4) and the frame returning walk=bass (3) net the same seat. Landed out of order it
+  still renders but the checker keeps stalling until 6.
+- Do NOT route the OUTPUT register oracle (`_register_stable_inner`, `staff_assign`,
+  `stem_assign`) through an index layout — they are median-pitch authorities; the layout is a SEAT.
+- Episode `== 0` / `(vc-1)-lead` byte-identical at vc2 but diverge at vc≥3; routing through the
+  layout FIXES latent vc3 bugs but changes untested paths — validate by layout fixtures + vc2 tests.

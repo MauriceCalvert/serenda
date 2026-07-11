@@ -157,6 +157,8 @@ from common.constants_humanisation import (
 
 from common.constants_figuration import (
     DESCENDING_FIFTHS_DEGREE_CYCLE,
+    HARMONIC_SHAPE_DEFAULT,
+    VALID_HARMONIC_SHAPES,
     FIGURAL_CHROMATIC_MAX_DURATION,
     FIGURATION_BASS_BAND_RADIUS,
     FIGURATION_BASS_COMPLEMENT_TOTAL,

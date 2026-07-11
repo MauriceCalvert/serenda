@@ -101,6 +101,13 @@ class ResolvedBrief:
     # Defaults off so a composed prelude is byte-identical; an opt-in auditioned
     # by ear. Inert for every non-figuration model.
     figure_trading:         bool = False
+    # Harmonic-shape selector for the figuration model (opt-in per genre YAML). "cycle"
+    # (default) is the historical per-span descending-fifths walk (byte-identical);
+    # "wtc_arc" is the whole-body single tonic-anchored arc -- a tonic-prolongation head,
+    # one directed excursion, a dominant pedal and a tonic close (846) -- so the WTC
+    # prelude harmony reposes and travels instead of churning one root per bar. Inert for
+    # every non-figuration model.
+    harmonic_shape:         str = "cycle"
     # The Forces axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
     # monophonic instrument file name per voice, e.g.
     # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the

@@ -1,0 +1,25 @@
+name:                wtc_prelude
+# The Bach WTC C-major prelude (846) architecture: the SAME broken-chord arpeggio
+# surface as `prelude` (occasion prelude / form figuration / idiom broken_chord), but
+# with the whole-body harmonic ARC (harmonic_shape: wtc_arc) instead of the per-span
+# descending-fifths cycle. The arc keeps the whole body in the home key and gives the
+# harmony stages -- a tonic-prolongation head, one directed excursion, a dominant pedal,
+# a tonic close -- so it reposes and travels rather than churning one root per bar
+# (docs/Tier3_Design/wtc_prelude_analysis). Texture engine = render_arpeggio_span.
+occasion:            prelude
+form:                figuration
+idiom:               broken_chord
+harmonic_shape:      wtc_arc
+humanisation_intensity: 0.4
+default_affect:      Full
+metre:               [4, 4]
+# 2 voices for now (figure + walking bass). The 846 held INNER voice (the 2.5-voice fill)
+# is PARKED at voice_count 2 -- it needs the voice-layout unify (finding #0156) to land
+# before it renders; the scaffolding (figuration_inner_fill, FigurationSpec.held_inner) is
+# dormant. See docs/Tier3_Design/voice_layout_unify.md + workflow/todo.md.
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+# The WTC arc owns the whole-body key plan (single home key; the dominant is a V pedal
+# in the grid, not a key area), so no development_journey_* is read here.

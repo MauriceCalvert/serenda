@@ -188,6 +188,12 @@ class FigurationSpec:
     # picks a fresh chord tone per beat -- so every existing periodic/figuration
     # span is byte-identical.
     drone_pitch:  int | None = None
+    # 846 held-inner-voice cell (arpeggio family, opt-in): sustain the figure's LOWEST
+    # chord tone across the bar so it rings under the arpeggiated upper -- an implied
+    # inner voice that MOVES bar to bar as the chord changes (the BWV 846 richness the
+    # bare 3-tone arpeggio lacks). False (the default) leaves every span byte-identical;
+    # only the wtc_arc prelude sets it.
+    held_inner:   bool = False
 
     def __post_init__(self) -> None:
         assert self.lead_role in FIGURATION_LEAD_ROLES, (

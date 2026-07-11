@@ -28,7 +28,7 @@ from planner import key_journey_resolver
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
-from planner.progression_planner import plan_figuration_progression
+from planner.progression_planner import plan_figuration_progression, plan_prelude_arc
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
@@ -42,18 +42,29 @@ _MIN_TRADE_SPAN_BARS: int = 2
 
 def _span(
     start_bar: int, bars: int, from_key: str, lead_role: str,
+    harmonic_shape: str = "cycle",
 ) -> FigurationSpec:
     """One figuration span carrying its model-supplied through-composed
-    progression -- the descending circle of fifths sized to the span
-    (progression_planner.plan_figuration_progression). *lead_role* selects which
-    register runs the figure this span (finding #0072): "soprano" (the default,
-    figure high over a slow line below) or "bass" (figure low under a slow line
-    above). The voice INDEX each maps to is owned by the renderer (voice 0 stays
-    above voice 1)."""
+    progression. *harmonic_shape* selects it: "cycle" (default) is the per-span
+    descending circle of fifths sized to the span
+    (progression_planner.plan_figuration_progression); "wtc_arc" is the whole-body 846
+    arc (plan_prelude_arc) -- prolongation head, directed excursion, dominant pedal,
+    tonic close -- used when the WTC prelude runs the whole body as ONE home-key span.
+    *lead_role* selects which register runs the figure this span (finding #0072):
+    "soprano" (the default, figure high over a slow line below) or "bass" (figure low
+    under a slow line above). The voice INDEX each maps to is owned by the renderer
+    (voice 0 stays above voice 1)."""
+    progression: tuple[int, ...] = (
+        plan_prelude_arc(span_bars=bars) if harmonic_shape == "wtc_arc"
+        else plan_figuration_progression(span_bars=bars)
+    )
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=0,
-        progression=plan_figuration_progression(span_bars=bars),
-        lead_role=lead_role,
+        progression=progression, lead_role=lead_role,
+        # 846 held inner voice PARKED: it needs the voice-layout unify (#0156) to render
+        # (the 3-voice bass-rhythm guard stalls on the held fill until then). Re-enable by
+        # setting this to (harmonic_shape == "wtc_arc") + wtc_prelude voice_count 3.
+        held_inner=False,
     )
 
 
@@ -90,6 +101,7 @@ def _figuration_spans(
     key_journey: list[tuple[int, str]],
     total_bars: int,
     figure_trading: bool = False,
+    harmonic_shape: str = "cycle",
 ) -> list[FigurationSpec]:
     """The figuration body: maximal runs of non-cadence bars, split at
     key-journey boundaries so each span sounds in ONE local key
@@ -127,7 +139,8 @@ def _figuration_spans(
         spans=placements, figure_trading=figure_trading,
     )
     return [
-        _span(start_bar=s, bars=b, from_key=k, lead_role=role)
+        _span(start_bar=s, bars=b, from_key=k, lead_role=role,
+              harmonic_shape=harmonic_shape)
         for (s, b, k), role in zip(placements, lead_roles)
     ]
 
@@ -190,6 +203,11 @@ class FigurationModel(CompositionModel):
                 dominant_label=dominant_label, answer_interval=answer_interval,
                 seed=seed, scope=scope,
             )
+        # The WTC arc keeps the WHOLE body in the home key (846): the dominant is a
+        # harmonic GOAL (a V pedal in plan_prelude_arc's grid), never a key area, so the
+        # body is ONE span the arc spans. No I -> V -> I key modulation.
+        if merged.get("harmonic_shape") == "wtc_arc":
+            return [tonic]
         # Figuration key plan (prelude_probe.md S4): no subject/answer
         # exposition pair -- a tonic-framed development route. The route is
         # the genre's development_journey_* if it ships one, else the minimal
@@ -288,7 +306,7 @@ class FigurationModel(CompositionModel):
             )
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
-            figure_trading=brief.figure_trading,
+            figure_trading=brief.figure_trading, harmonic_shape=brief.harmonic_shape,
         )
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,

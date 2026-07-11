@@ -31,10 +31,12 @@ PIECE_STEP_MAX_SEMITONES: int = 2
 # sounding notes carry at least this much weight.
 PIECE_VERTICAL_MIN_DURATION: Fraction = Fraction(1, 8)
 
-# Spacing ceiling between adjacent voices, in semitones. Two and a
-# half octaves: keyboard two-voice writing exceeds two octaves
-# transiently, but past this the texture decouples into independent
-# monodies (cf. entry_planner S11 at the register level).
+# Spacing GUIDE between adjacent voices, in semitones, used by the GENERATORS
+# (arpeggio voicing/walk, cadence-octave planning, ground variation) to keep a
+# voicing reasonable. It is NOT a checker verdict: the operator removed the
+# spacing-ceiling gate 2026-07-11 because Bach's own WTC preludes routinely
+# exceed it (pooled p99 = 36 st, max 44; all 48 breach 30), so it flagged real
+# music. Wide two-voice spacing is judged by the ear now, never this proxy.
 PIECE_MAX_SPACING_SEMITONES: int = 30
 
 # Fault vocabulary emitted by check_piece.
@@ -42,7 +44,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "parallel_perfect",       # D013
     "unprepared_dissonance",  # R015
     "range",                  # voice outside instrument range
-    "spacing",                # adjacent voices wider than the ceiling
+    "literal_repeat",         # same set of notes repeated identically 3+x (ruling 2026-07-11)
     "section_boundary",       # R016
     "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
     "cross_relation",         # R014 class 4 (v1_3_plan item 6)
@@ -61,12 +63,12 @@ PIECE_FAULT_SEVERITIES: frozenset[str] = frozenset({"error", "warning"})
 PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "parallel_perfect",
     "range",
+    "literal_repeat",   # a set of notes played identically 3+x in a row (ruling 2026-07-11)
     "section_boundary",
     "unwarranted_chromatic",
     "physical_leap",    # a leap the carrying actuator cannot make is unplayable
 })
 PIECE_WARNING_KINDS: frozenset[str] = frozenset({
-    "spacing",
     "cross_relation",   # R014 class 4 (v1_3_plan item 6)
     "voice_crossing",   # L004 outside intentional contexts (item 7)
     "exposed_second",   # #0062: never a gate -- informs and steers the generators

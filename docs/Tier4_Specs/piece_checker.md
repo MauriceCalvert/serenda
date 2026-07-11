@@ -95,7 +95,6 @@ def check_piece(
     metre: tuple[int, int],
     sections: list[PieceSection] | None = None,
     voice_ranges: dict[int, tuple[int, int]] | None = None,
-    max_spacing_semitones: int = PIECE_MAX_SPACING_SEMITONES,
     harmonic_grid: HarmonicGrid | None = None,
 ) -> list[PieceFault]:
 ```
@@ -183,11 +182,14 @@ Every note's concert pitch must lie within its voice's
 `(low, high)`. Voices without an entry in `voice_ranges` use
 `PIECE_DEFAULT_RANGE` (harpsichord sounding span, 29..89).
 
-### `spacing`
+### `spacing` — REMOVED (2026-07-11)
 
-At every common offset of voices adjacent in index order, the gap
-must not exceed `max_spacing_semitones` (default
-`PIECE_MAX_SPACING_SEMITONES` = 24).
+The vertical-spacing ceiling was removed as a checker verdict: Bach's own WTC
+preludes routinely exceed 30 semitones between the outer voices (pooled p99 = 36,
+max 44; all 48 breach 30), so the gate flagged real music. Wide two-voice spacing
+is judged by the ear now (operator ruling 2026-07-11), never a mechanical proxy.
+`PIECE_MAX_SPACING_SEMITONES` survives only as a *generator* voicing guide
+(arpeggio voicing/walk, cadence-octave planning, ground variation).
 
 ### `section_boundary` (R016)
 

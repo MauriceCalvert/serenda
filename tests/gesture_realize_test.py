@@ -10,7 +10,12 @@ from fractions import Fraction
 
 from common.domain import GestureStreamPlan
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot
-from composition_model.gesture_stream_direction import _needs
+from composition_model.gesture_stream_direction import (
+    _density_needs,
+    _gather_signals,
+    _late_arch_signals,
+    _needs,
+)
 from figuration.figuration_gesture import render_gesture
 from figuration.figuration_gesture_figures import contour_offsets, rhythm_slots
 
@@ -85,3 +90,39 @@ def check_direction_need_ascends_then_descends() -> None:
     needs = _needs((60, 64, 68, 66, 62))
     assert needs[0] == 1 and needs[1] == 1 and needs[2] == 1, needs
     assert needs[3] == -1 and needs[4] == -1, needs
+
+
+def check_melody_arc_peaks_late_not_mid() -> None:
+    """The WTC melody arc climaxes at the dominant-preparation seam (~70%), NOT the
+    middle -- the line ascends through most of the piece. A symmetric mid-peak arch
+    (the pre-WTC shape) would peak at n//2 and fail this."""
+    n = 20
+    sig = _late_arch_signals(n)
+    assert len(sig) == n, sig
+    peak = max(range(n), key=lambda i: sig[i])
+    assert peak >= n // 2 + 2, (peak, sig)          # late apex, reject the symmetric mid-peak
+    assert sig[0] < 0 and sig[-1] < 0, sig           # low at both ends, high at the late apex
+
+
+def check_bass_gathers_to_a_held_low_pedal() -> None:
+    """The WTC bass SINKS to a low pedal and HOLDS it -- a monotone non-increasing
+    descent, flat at the floor across the close. A symmetric arch (rise then fall back
+    to the middle) is non-monotone and would fail here."""
+    n = 20
+    sig = _gather_signals(n)
+    assert len(sig) == n, sig
+    assert all(sig[i] >= sig[i + 1] for i in range(n - 1)), sig   # monotone descent, never an arch
+    assert sig[0] > sig[-1], sig                                  # sinks: starts high, ends low
+    assert sig[-1] == -1 and sig[-2] == -1, sig                   # low pedal HELD flat at the close
+
+
+def check_density_is_uniform_busy_then_thins() -> None:
+    """The WTC moto perpetuo runs uniform note-currency and breaks it once, at the
+    terminal cadence (the final phrase thins). The pre-WTC symmetric density arch was
+    SPARSE at bar 0 (a start-stop opening); this must be BUSY from the very top."""
+    n = 16
+    density = _density_needs(n)
+    assert len(density) == n, density
+    assert density[0] == 1, density                               # busy from the top (reject sparse-start arch)
+    assert density[: n - 4] == [1] * (n - 4), density             # uniform-busy body
+    assert density[-1] == -1 and density[-2] == -1, density       # thins across the final phrase

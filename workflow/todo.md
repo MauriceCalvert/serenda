@@ -301,3 +301,45 @@ the bridge, and the byte-equivalence baseline (bwv1054 seeds 13/3331) live in
   -> it and `analysis/` -> `gestures/` -> it both hold, respecting A009), once the
   harness is proven. Until then the two MUST NOT diverge the ORDER BY
   `(rawOffset, -midiNote, rawDuration)` or the values (quantised Offset/Duration).
+
+## WTC prelude thread — parked 2026-07-11 (operator "hold, file as todo")
+
+All three items below live on branch `s/gesture-stream-wtc`, a LARGE unaudited,
+uncommitted pile: the WTC-prelude arpeggio routing + harmony arc (`plan_prelude_arc`,
+the 846 tonic-arch) + the `<=2 bars/chord` cap + the `literal_repeat` HARD checker
+(3 identical in a row = error, DONE + verified) + the checker spacing-ceiling removal
++ a half-built 3-voice held-inner fill + the voice-layout design (#0156). Consolidate
+first: audition the wtc_prelude, then land the keepers (harmony arc, literal-repeat
+checker, spacing removal are independently good) or pare back. See memory
+`wtc-prelude-hybrid-c-state`.
+
+- **Junk the gesture_stream COMPOSER (keep the ruler).** The gesture_stream model was
+  ear-rejected ("modern player improvising Bach"); the note-MAKING is dead, the
+  MEASURING (ruler D1 + grammar D2) survives. Cleanly separable — verified: the ruler
+  (`analysis/gesture_*`) imports nothing from the generator; the generator's only hooks
+  are 3 spots (registry `composition_model/__init__.py:12`, `domain.py:50` GestureStreamPlan
+  re-export, `FigurationSpec.gesture_stream` field). **JUNK:** `composition_model/
+  gesture_stream{,_direction}.py`, `src/gesture_stream/` (deploy/grammar/grammar_verbs),
+  `figuration/figuration_gesture{,_figures}.py`, `common/domain_gesture_stream.py`,
+  `data/genres/gesture_stream{,_telemann}.yaml`, gesture-GENERATION tests
+  (gesture_deploy/gesture_realize/sg_gestures/gesture_vocab_port), the 3 hooks, optionally
+  the published `007_Gesture_stream_*` bundle. **KEEP:** `analysis/gesture_{verbs,features,
+  regions,stats,ruler,grammar_verbs,grammar,mine}.py`, `data/gesture_grammar/*.yaml`,
+  gesture_ruler/gesture_grammar tests. Do it on its OWN branch `s/junk-gesture-stream` off
+  master (not tangled with the WTC pile).
+
+- **Voice-layout full-unify (finding #0156; design in
+  docs/Tier3_Design/voice_layout_unify.md).** Canonical `common/voice_layout.py`
+  (VoiceLayout) + `SpanRoles` + one `inner_fill_core`; 19-step migration, mostly
+  byte-identical. Operator chose FULL scope (all modules: figuration/periodic/episode/
+  cadence/fortspinnung/scoring). Step 6 (the checker fix) is the one behavioural change and
+  the UNBLOCK for the held-inner arpeggio.
+
+- **846 held-inner-voice on the arpeggio prelude (blocked_by #0156).** Half-built: the
+  2.5-voice inner fill (`figuration_inner_fill.arpeggio_inner_fill`), the
+  `FigurationSpec.held_inner` flag, and `wtc_prelude.yaml voice_count: 3` are in place, but
+  it crashes on the false bass-rhythm stall until the voice-layout step-6 checker fix lands.
+  After it works: audition (D major, fresh seed), then the harmony richness (7ths / applied
+  dominants so a full-length prelude fills with FRESH chords instead of a long tonic-
+  prolongation head). This is the naive->Bach "cell + harmony" enrichment the operator asked
+  for; ear-gated.

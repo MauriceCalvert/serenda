@@ -48,6 +48,9 @@ _MIN_VOICE_EVENTS: int = 8
 # ...and the looping span must cover at least this many bars (a one- or two-bar
 # echo is not the "repetitive after bar X" complaint).
 _MIN_LOOP_BARS: int = 3
+# The HARD gate (operator's 3-in-a-row rule) needs no minimum span: three identical
+# copies IS the fault, whatever the bars covered.
+_HARD_MIN_LOOP_BARS: int = 1
 
 
 @dataclass(frozen=True)
@@ -65,17 +68,19 @@ class RepetitionWarning:
 def find_loops_in_notes(
     notes: list[Note],
     metre: tuple[int, int],
+    hard: bool = False,
 ) -> list[RepetitionWarning]:
     """Group a flat note list by voice, then detect literal loops per voice."""
     by_voice: dict[int, list[Note]] = {}
     for n in notes:
         by_voice.setdefault(n.voice, []).append(n)
-    return find_loops(by_voice=by_voice, metre=metre)
+    return find_loops(by_voice=by_voice, metre=metre, hard=hard)
 
 
 def find_loops(
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
+    hard: bool = False,
 ) -> list[RepetitionWarning]:
     """Every literal loop in the piece, one warning per maximal looping span
     per voice, ordered by (start_bar, voice).
@@ -92,7 +97,7 @@ def find_loops(
     warnings: list[RepetitionWarning] = []
     for voice in sorted(by_voice):
         events: list[Note] = sorted(by_voice[voice], key=lambda n: (n.onset, -n.pitch))
-        warnings.extend(_voice_loops(voice=voice, events=events, bl=bl))
+        warnings.extend(_voice_loops(voice=voice, events=events, bl=bl, hard=hard))
     warnings.sort(key=lambda w: (w.start_bar, w.voice))
     return warnings
 
@@ -106,12 +111,13 @@ def _voice_loops(
     voice: int,
     events: list[Note],
     bl: Fraction,
+    hard: bool = False,
 ) -> list[RepetitionWarning]:
     """Literal loops in one voice's ordered event stream."""
     if len(events) < _MIN_VOICE_EVENTS:
         return []
     symbols: list[tuple[int, Fraction]] = [(n.pitch, n.duration) for n in events]
-    runs: list[tuple[int, int, int]] = literal_runs(symbols=symbols, bl=bl)
+    runs: list[tuple[int, int, int]] = literal_runs(symbols=symbols, bl=bl, hard=hard)
     if not runs:
         return []
 
@@ -134,6 +140,7 @@ def _voice_loops(
         warning: RepetitionWarning | None = _group_warning(
             voice=voice, events=events, bl=bl,
             first=group_start, last=prev, period_at=period_at,
+            min_loop_bars=_HARD_MIN_LOOP_BARS if hard else _MIN_LOOP_BARS,
         )
         if warning is not None:
             out.append(warning)
@@ -150,12 +157,13 @@ def _group_warning(
     first: int,
     last: int,
     period_at: dict[int, int],
+    min_loop_bars: int,
 ) -> RepetitionWarning | None:
     """Build a warning for one maximal covered group [first, last], or None if
-    it spans fewer than `_MIN_LOOP_BARS` bars."""
+    it spans fewer than `min_loop_bars` bars."""
     start_bar: int = _bar_of(onset=events[first].onset, bl=bl)
     end_bar: int = _bar_of(onset=events[last].onset, bl=bl)
-    if end_bar - start_bar + 1 < _MIN_LOOP_BARS:
+    if end_bar - start_bar + 1 < min_loop_bars:
         return None
     period: int = min(period_at[k] for k in range(first, last + 1))
     copies: int = (last - first + 1) // period

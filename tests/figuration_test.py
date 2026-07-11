@@ -28,7 +28,7 @@ from common.domain import (
 from driver import compose
 from figuration.figuration_renderer import render_figuration
 from planner import formal_planner
-from planner.progression_planner import plan_figuration_progression
+from planner.progression_planner import plan_figuration_progression, plan_prelude_arc
 
 
 @pytest.fixture
@@ -128,6 +128,52 @@ def check_imitative_genre_still_requires_subject_length(dirs, tmp_path):
 # ---------------------------------------------------------------------------
 # Figuration invariants
 # ---------------------------------------------------------------------------
+
+
+def _longest_run(seq: tuple[int, ...], val: int) -> int:
+    best = cur = 0
+    for d in seq:
+        cur = cur + 1 if d == val else 0
+        best = max(best, cur)
+    return best
+
+
+def check_prelude_arc_prolongs_the_tonic_head() -> None:
+    """The WTC arc anchors a tonic-prolongation head (the cadential I-ii-V cell), unlike
+    the cycle which leaves the tonic at bar 2. Falsifiable: fails if the arc walks off the
+    tonic immediately like the cycle."""
+    arc = plan_prelude_arc(30)
+    cyc = plan_figuration_progression(30)
+    assert cyc[1] == 4, cyc                                # cycle: off to IV at bar 2
+    assert arc[0] == 1, arc                                # arc opens on the tonic
+    assert set(arc[:8]) <= {1, 2, 5}, arc[:8]             # a tonic-prolongation head (no excursion yet)
+
+
+def check_prelude_arc_never_holds_a_chord_over_two_bars() -> None:
+    """Operator ruling: NO chord held more than 2 bars (a longer hold is a rut). Falsifiable
+    -- fails on the earlier 6-bar excursion stall or any 3-bar hold."""
+    arc = plan_prelude_arc(30)
+    for degree in set(arc):
+        assert _longest_run(arc, degree) <= 2, (degree, arc)
+
+
+def check_prelude_arc_excursion_travels_descending_fifths() -> None:
+    """The excursion visits IV vii iii vi ii ONE-WAY (descending fifths), each degree once,
+    then reaches the dominant and closes on the tonic. Fails if it mis-orders or loops."""
+    arc = plan_prelude_arc(30)
+    # IV opens the excursion (it is not in the I-ii-V head); from there the back half is
+    # exactly the one-way descent -> dominant -> tonic close.
+    distinct: list[int] = []
+    for d in arc[arc.index(4):]:
+        if not distinct or distinct[-1] != d:
+            distinct.append(d)
+    assert distinct == [4, 7, 3, 6, 2, 5, 1], distinct    # descending fifths -> V -> I close
+
+
+def check_prelude_arc_short_span_falls_back_to_cycle() -> None:
+    """Too short for the staged arc -> the directed cycle (no room for head+excursion+pedals)."""
+    for n in (1, 5, 11):
+        assert plan_prelude_arc(n) == plan_figuration_progression(n), n
 
 
 def check_figuration_invariants_accept_full_coverage():

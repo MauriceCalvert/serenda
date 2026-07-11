@@ -39,16 +39,30 @@ _MIN_CELL_BAR_FRACTION: Fraction = Fraction(3, 4)
 # and because a "rut" is a short/medium cell, not a piece-length reprise.
 _MAX_PERIOD_EVENTS: int = 256
 
+# HARD-fault thresholds (operator ruling 2026-07-11: the same set of notes played
+# IDENTICALLY 3+ times in a row is a hard fault, not merely a warning). A pedal is
+# still exempt (period 1, handled by _MIN_PERIOD_EVENTS), but the idiom-sparing floors
+# the WARNING gate uses are dropped: a "set of notes" is >= 2 distinct pitches, of any
+# length. A broken-chord prelude is still spared because over CHANGING harmony its
+# pitches change bar to bar (never a LITERAL loop); only a literally identical repeat
+# bites.
+_HARD_MIN_CELL_DISTINCT_PITCHES: int = 2
+_HARD_MIN_CELL_BAR_FRACTION: Fraction = Fraction(0)
+
 
 def literal_runs(
     symbols: list[tuple[int, Fraction]],
     bl: Fraction,
+    hard: bool = False,
 ) -> list[tuple[int, int, int]]:
     """Every maximal run whose (pitch,duration) symbol stream has period `p`
     (`_MIN_PERIOD_EVENTS <= p <= _MAX_PERIOD_EVENTS`) sustained for at least
-    `_MIN_LOOP_COPIES` full copies AND whose cell qualifies as a melodic
-    gesture. Returns (start_index, end_index, period), end exclusive.
-    O(n * _MAX_PERIOD_EVENTS)."""
+    `_MIN_LOOP_COPIES` full copies AND whose cell qualifies. `hard` (the operator's
+    3-in-a-row rule) drops the idiom-sparing distinct-pitch / bar-fraction floors,
+    keeping only the pedal exemption. Returns (start_index, end_index, period), end
+    exclusive. O(n * _MAX_PERIOD_EVENTS)."""
+    min_distinct: int = _HARD_MIN_CELL_DISTINCT_PITCHES if hard else _MIN_CELL_DISTINCT_PITCHES
+    min_fraction: Fraction = _HARD_MIN_CELL_BAR_FRACTION if hard else _MIN_CELL_BAR_FRACTION
     n: int = len(symbols)
     max_period: int = min(_MAX_PERIOD_EVENTS, n // _MIN_LOOP_COPIES)
     runs: list[tuple[int, int, int]] = []
@@ -65,6 +79,7 @@ def literal_runs(
                     i - run_start >= _MIN_LOOP_COPIES * period
                     and _cell_qualifies(
                         symbols=symbols, start=run_start, period=period, bl=bl,
+                        min_distinct=min_distinct, min_fraction=min_fraction,
                     )
                 ):
                     runs.append((run_start, i, period))
@@ -77,15 +92,17 @@ def _cell_qualifies(
     start: int,
     period: int,
     bl: Fraction,
+    min_distinct: int,
+    min_fraction: Fraction,
 ) -> bool:
-    """True if the repeating cell is a melodic gesture worth flagging: enough
-    distinct pitches to be more than a pedal / tremolo / oscillation
-    (`_MIN_CELL_DISTINCT_PITCHES`), AND long enough to be a whole gesture rather
-    than a sub-beat chord-sustaining arpeggiation (`_MIN_CELL_BAR_FRACTION`)."""
+    """True if the repeating cell qualifies: at least `min_distinct` distinct pitches
+    (a pedal / oscillation has fewer), AND at least `min_fraction` of a bar long. The
+    WARNING gate passes the idiom-sparing floors; the HARD gate passes the relaxed ones
+    (module docstring)."""
     distinct: set[int] = {symbols[k][0] for k in range(start, start + period)}
-    if len(distinct) < _MIN_CELL_DISTINCT_PITCHES:
+    if len(distinct) < min_distinct:
         return False
     cell_duration: Fraction = sum(
         (symbols[k][1] for k in range(start, start + period)), Fraction(0)
     )
-    return cell_duration >= _MIN_CELL_BAR_FRACTION * bl
+    return cell_duration >= min_fraction * bl

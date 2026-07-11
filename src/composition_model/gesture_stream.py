@@ -3,7 +3,9 @@
 A 2-voice, through-composed Form driven by a composer's mined gesture GRAMMAR: the
 non-imitative sibling of the figuration model. It reuses the figuration span-splitter
 and the shared harmonic grid, but its surface is the deployed gesture stream
-(DIRECTION from the arc-shaped register trajectory + SUCCESSION from the frozen
+(DIRECTION shaped as the Bach WTC prelude's single tonic-anchored arc -- late-apex
+melody, register-descent bass pedal-gathering, uniform-currency-with-terminal-thinning
+density; see docs/Tier3_Design/wtc_prelude_analysis -- + SUCCESSION from the frozen
 grammar, gesture_stream_direction.build_gesture_plan) realised by the gesture
 figuration family (figuration_gesture). P3 is DIRECTION + SUCCESSION only: no subject
 or imitation (generate_pair -> None); that is P4. Through-composed (no reprises,

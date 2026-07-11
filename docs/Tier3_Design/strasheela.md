@@ -2,8 +2,9 @@
 
 **Status:** §2 **delivered** (v1.6 Phase A1, 2026-06-20). The
 `for_simultaneous_pairs` applicator and the `VerticalPair` record live in
-`src/checker/piece_checker.py`; the three sites (`_check_voice_crossing`,
-`_check_spacing`, `_check_parallel_perfects`) consume it, and
+`src/checker/piece_checker.py`; the sites (`_check_voice_crossing`,
+`_check_parallel_perfects`; `_check_spacing` also, until the spacing gate was
+removed 2026-07-11) consume it, and
 `find_pair_parallels` shares the `_verticals_for_pair` offset walk. Landed
 bit-for-bit identical on Full/{13,42,3331} with the falsifiable applicator
 fixture §6.4 names. §1's "leave" rows and §3/§5's "do not lift" boundaries

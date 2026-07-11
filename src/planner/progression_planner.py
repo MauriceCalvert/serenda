@@ -1,19 +1,19 @@
-"""Progression planner — composed functional progressions for the
+"""Progression planner -- composed functional progressions for the
 non-imitative models (the through-composed harmonic engine).
 
 A composition_model supplies the *shape* of a span's harmony; this module
 is the shared shape library that turns a span length into a real,
 goal-directed progression of root degrees. It is the engine the prelude,
-the minuet and (later) the ground bass all draw on — the lift out of the
+the minuet and (later) the ground bass all draw on -- the lift out of the
 old four-chord bar-loop the operator's ear read as "a series of arpeggios,
 not a prelude" (2026-06-22): a loop is not a progression.
 
-The figuration (prelude) shape is the DESCENDING CIRCLE OF FIFTHS — the
-canonical prelude backbone — anchored on the tonic at both ends so the
+The figuration (prelude) shape is the DESCENDING CIRCLE OF FIFTHS -- the
+canonical prelude backbone -- anchored on the tonic at both ends so the
 sequence resolves home before the cadence stamp takes over (no V -> IV
 retrogression into a self-prepared cadence's pre-dominant, #0053).
 
-Determinism (A005): a progression is a pure function of the span length —
+Determinism (A005): a progression is a pure function of the span length --
 no RNG, no piece state. The returned degrees are diatonic scale degrees in
 the span's local key; chord quality per mode (and the leading tone where a
 V resolves down a fifth into a tonic) is assigned downstream by
@@ -34,7 +34,7 @@ def plan_figuration_progression(
     The cycle selects the harmonic flavour (the minuet draws one per piece from
     GAIT_PROGRESSION_CYCLES for harmonic variety; the prelude keeps the default).
     Whatever the cycle, the tail is resolved home so the sequence hands cleanly
-    to the cadence — the variety lives in the phrase interior.
+    to the cadence -- the variety lives in the phrase interior.
 
     One degree per bar. The walk opens on the tonic (cycle[0] == 1) and is
     resolved home at the close so the harmony hands cleanly to the cadence:
@@ -44,7 +44,7 @@ def plan_figuration_progression(
     - span_bars >= 3: the penultimate bar is the dominant, so the sequence
       closes with a real V -> I rather than an arbitrary mid-cycle chord.
 
-    Interior V -> I arrivals fall out of the cycle for free (… ii V | I …),
+    Interior V -> I arrivals fall out of the cycle for free (... ii V | I ...),
     giving the leading tones a circle-of-fifths prelude colours through
     _resolve's dominant upgrade. Examples (degrees):
 
@@ -65,3 +65,45 @@ def plan_figuration_progression(
     if span_bars >= 3:
         degrees[-2] = 5   # ... approached by its dominant (a real V -> I)
     return tuple(degrees)
+
+
+# The WTC prelude's single tonic-anchored harmonic arc (846 architecture;
+# docs/Tier3_Design/wtc_prelude_analysis/form_dossier.md S1/S4). Module-private -- only
+# plan_prelude_arc composes it. The cycle walk above is a per-bar churn; this arc gives
+# the harmony STAGES that TRAVEL, with no chord ever held more than _ARC_MAX_BARS_PER_
+# CHORD bars (operator ruling 2026-07-11: "no more than 2 bars" -- a longer hold reads as
+# a rut with the current static figure).
+_ARC_MIN_BARS: int = 12                          # below this the arc has no room; use the cycle
+_ARC_MAX_BARS_PER_CHORD: int = 2                 # the operator's harmonic-rhythm cap
+_ARC_HEAD_CELL: tuple[int, ...] = (1, 2, 5, 1)   # 846's cadential tonic prolongation (I-ii-V-I)
+_ARC_EXCURSION: tuple[int, ...] = (4, 7, 3, 6, 2)  # descending-fifths interior (head owns 1, dominant owns 5)
+
+
+def plan_prelude_arc(span_bars: int) -> tuple[int, ...]:
+    """The WTC prelude's whole-body harmonic arc for one home-key span: a tonic-
+    PROLONGATION head (the cadential I-ii-V-I cell, chords changing every bar), ONE
+    directed descending-fifths EXCURSION, a DOMINANT arrival and a TONIC close that hands
+    home to the cadence stamp (846; wtc_prelude_analysis). NO chord is held more than
+    _ARC_MAX_BARS_PER_CHORD bars, so the harmony always travels and never stalls in a rut
+    (operator ruling: "no more than 2 bars"). A short span (< _ARC_MIN_BARS) has no room
+    and falls back to the directed cycle. Deterministic (A005): a pure function of the
+    span length. NB the diatonic circle is only ~7 chords, so a LONG span fills with a
+    long tonic-prolongation head -- richer chords (7ths / applied dominants) are the next
+    lever to fill length with fresh harmony rather than more head."""
+    assert span_bars >= 1, f"a prelude arc span must have >= 1 bar, got {span_bars}"
+    if span_bars < _ARC_MIN_BARS:
+        return plan_figuration_progression(span_bars)
+    hold: int = _ARC_MAX_BARS_PER_CHORD
+    # The directed second half: excursion (<= hold bars/degree) -> dominant -> tonic.
+    tail: list[int] = []
+    for degree in _ARC_EXCURSION:
+        tail += [degree] * hold
+    tail += [5] * hold + [1] * hold
+    if len(tail) > span_bars - len(_ARC_HEAD_CELL):
+        # Not enough room for a doubled tail + a real head: walk each stage ONCE.
+        tail = list(_ARC_EXCURSION) + [5, 1]
+    head_bars: int = span_bars - len(tail)
+    # Head: the cadential cell tiled -- the chord changes every bar, and the only repeat
+    # is a two-bar tonic at each cell seam (<= hold), so the head never stalls either.
+    head: list[int] = [_ARC_HEAD_CELL[i % len(_ARC_HEAD_CELL)] for i in range(head_bars)]
+    return tuple((head + tail)[:span_bars])

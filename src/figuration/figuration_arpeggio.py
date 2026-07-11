@@ -12,6 +12,7 @@ figure constants -- no RNG. Chromatic spelling is the shared grid-driven
 spell_and_emit tail.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import (
@@ -37,6 +38,11 @@ from figuration.figuration_arpeggio_voicing import (
     _bar_voicing,
 )
 from figuration.figuration_arpeggio_walk import _bar_walk_notes
+from figuration.figuration_inner_fill import (
+    INNER_FILL_VOICE,
+    _BASS_VOICE,
+    arpeggio_inner_fill,
+)
 from theory.harmony import parse_key
 from tracer import NULL_TRACER, Tracer
 
@@ -75,6 +81,10 @@ def _render_arpeggio_span(
     voice 1 (L004), and every parallel/seam guard holds whichever line leads
     because it is an interval-class (mod-12) predicate, not a register test."""
     roles: _LineRoles = _line_roles(spec=spec)
+    if spec.held_inner:
+        # 3-voice: the walking bass seats at the LOW voice (harpsichord_scoring puts the
+        # bass at the highest index) so voice 1 is free for the held inner fill.
+        roles = replace(roles, walk_voice=_BASS_VOICE)
     fig_voice: int = roles.fig_voice
     walk_voice: int = roles.walk_voice
     frame_key: str = spec.from_key
@@ -116,6 +126,15 @@ def _render_arpeggio_span(
             bar_fig=bar_fig, s_count=s_count, s_durs=s_durs, drive=drive,
             bar_start=bar_start, bar_end=bar_end, pos_midi=pos_midi,
         ))
+    if spec.held_inner:
+        # 846 held inner voice (2.5-voice fill): a sustained chord tone per bar, seated
+        # in the tenor between the walk and the figure, voice-led + parallel-vetoed. A
+        # real monophonic voice (voice 2), NOT an intra-voice overlap.
+        raw[INNER_FILL_VOICE] = arpeggio_inner_fill(
+            fig_raw=raw[fig_voice], walk_raw=raw[walk_voice],
+            progression=spec.progression, start_bar=spec.start_bar,
+            frame_key=frame_key, bar_length=bar_length,
+        )
     tracer.trace_decision(
         f"L2f Figuration bars {spec.start_bar}-"
         f"{spec.start_bar + spec.bars - 1} in {frame_key}: arpeggio "

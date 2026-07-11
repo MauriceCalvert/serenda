@@ -25,7 +25,7 @@ Spec: docs/Tier4_Specs/piece_checker.md.
 import logging
 from fractions import Fraction
 
-from common.constants import PIECE_MAX_SPACING_SEMITONES, PIECE_VALID_METRE_DENOMINATORS
+from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from common.domain import HarmonicGrid, Note
 
 from checker.piece_checker_applicator import (
@@ -59,8 +59,8 @@ from checker.piece_checker_faults import PieceFault, PieceSection, VerticalPair
 from checker.piece_checker_geometry import (
     _check_physical_leaps,
     _check_ranges,
-    _check_spacing,
 )
+from checker.piece_checker_repetition import _check_literal_repeats
 from checker.piece_checker_parallels import (
     _check_pair_parallels,
     _check_parallel_perfects,
@@ -86,7 +86,6 @@ def check_piece(
     metre: tuple[int, int],
     sections: list[PieceSection] | None = None,
     voice_ranges: dict[int, tuple[int, int]] | None = None,
-    max_spacing_semitones: int = PIECE_MAX_SPACING_SEMITONES,
     harmonic_grid: HarmonicGrid | None = None,
     voice_bodies: dict[int, str] | None = None,
     voice_max_leap: dict[int, int | None] | None = None,
@@ -130,13 +129,13 @@ def check_piece(
         by_voice=by_voice,
         voice_ranges=voice_ranges,
     ))
-    faults.extend(_check_spacing(
-        by_voice=by_voice,
-        max_spacing_semitones=max_spacing_semitones,
-    ))
     faults.extend(_check_physical_leaps(
         by_voice=by_voice,
         voice_max_leap=voice_max_leap,
+    ))
+    faults.extend(_check_literal_repeats(
+        by_voice=by_voice,
+        metre=metre,
     ))
     faults.extend(_check_parallel_perfects(by_voice=by_voice))
     faults.extend(_check_strong_beat_dissonance(

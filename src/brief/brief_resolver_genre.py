@@ -15,6 +15,8 @@ from composition_model.base import CompositionModel, ModelKnobs
 from common.constants import (
     FIGURATION_FIGURE_TRADING_DEFAULT,
     FIGURE_FAMILY_DEFAULT,
+    HARMONIC_SHAPE_DEFAULT,
+    VALID_HARMONIC_SHAPES,
     FORTSPINNUNG_IDIOM,
     IDIOM_FIGURE_FAMILY,
     LEAD_STRATEGY_DEFAULT,
@@ -97,6 +99,7 @@ class GenreResolution:
     model: CompositionModel
     figure_family: str
     figure_trading: bool
+    harmonic_shape: str
     lead_strategy: str
     knobs: ModelKnobs
     harmonic_rhythm: str
@@ -164,9 +167,20 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
 
 def _resolve_form_knobs(
     *, merged: dict, model: CompositionModel, voice_count: int,
-) -> tuple[str, bool, str, ModelKnobs, str, str]:
+) -> tuple[str, bool, str, str, ModelKnobs, str, str]:
     """Resolve figure/lead knobs, the model's subject knobs, and rhythm/scope."""
     figure_family = _resolve_figure_family(merged=merged, model=model)
+
+    # Harmonic-shape opt-in (figuration model only): "cycle" (default, the per-span
+    # descending-fifths walk) or "wtc_arc" (the whole-body 846 arc). Validated against
+    # the closed set -- a typo'd shape is a hard error, not a silent fall-through
+    # (defensive: the genre YAML is untrusted external data).
+    harmonic_shape = str(merged.get("harmonic_shape", HARMONIC_SHAPE_DEFAULT))
+    if harmonic_shape not in VALID_HARMONIC_SHAPES:
+        raise ValueError(
+            f"harmonic_shape must be in {sorted(VALID_HARMONIC_SHAPES)}, "
+            f"got {harmonic_shape!r}; fix the genre file or brief"
+        )
 
     # Figure-trading opt-in (finding #0072, figuration model only): when True the
     # model alternates the running figure between the soprano and bass registers
@@ -207,16 +221,17 @@ def _resolve_form_knobs(
     scope = merged.get("scope")
     if scope not in VALID_SCOPE:
         raise ValueError(f"scope must be in {VALID_SCOPE}, got {scope!r}")
-    return figure_family, figure_trading, lead_strategy, knobs, harmonic_rhythm, scope
+    return (figure_family, figure_trading, harmonic_shape, lead_strategy, knobs,
+            harmonic_rhythm, scope)
 
 
 def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
     """Load+overlay the genre, validate core fields, and resolve the form knobs."""
     merged = _load_and_overlay(genres_dir=genres_dir, brief=brief)
     metre, voice_count, composition_model, model = _validate_core(merged=merged)
-    figure_family, figure_trading, lead_strategy, knobs, harmonic_rhythm, scope = (
-        _resolve_form_knobs(merged=merged, model=model, voice_count=voice_count)
-    )
+    (figure_family, figure_trading, harmonic_shape, lead_strategy, knobs,
+     harmonic_rhythm, scope) = _resolve_form_knobs(
+        merged=merged, model=model, voice_count=voice_count)
     return GenreResolution(
         merged=merged,
         metre=metre,
@@ -227,6 +242,7 @@ def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
         model=model,
         figure_family=figure_family,
         figure_trading=figure_trading,
+        harmonic_shape=harmonic_shape,
         lead_strategy=lead_strategy,
         knobs=knobs,
         harmonic_rhythm=harmonic_rhythm,
