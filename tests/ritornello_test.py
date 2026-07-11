@@ -9,8 +9,8 @@ from fractions import Fraction
 import pytest
 
 from common.domain import CadenceSpec, Note
-from ritornello.grid_builder import build_grid
-from ritornello.plan_builder import plan_movement
+from grammar.verbs.ritornello.grid_builder import build_grid
+from grammar.verbs.ritornello.plan_builder import plan_movement
 from grammar.plan_types import Chord
 from grammar.program_fit import fit_program, legal_band, total_bars_of
 from grammar.render_dispatch import render_segment

@@ -8,7 +8,7 @@ docs/Tier3_Design/bwv1054_genre.md; verified grammar: bwv1054_grammar.md.
 
 The model is stateless: plan_spine, build_sections and render_body each
 reproduce the identical RitornelloPlan from (seed, home_key, total_bars)
-via ritornello.plan_builder (A005 -- all draws are salted planner streams).
+via plan_builder (A005 -- all draws are salted planner streams).
 """
 
 from fractions import Fraction
@@ -31,9 +31,9 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from planner import arc_planner, cadence_planner
 from planner.key_planner import dominant, relative
 from planner.plan_invariants import validate_figuration_invariants
-from ritornello.grid_builder import build_grid
+from grammar.verbs.ritornello.grid_builder import build_grid
 from grammar.key_resolver import mediant_minor
-from ritornello.plan_builder import bar_degree_progression, plan_movement
+from grammar.verbs.ritornello.plan_builder import bar_degree_progression, plan_movement
 from grammar.plan_types import Segment
 from grammar.verbs.ritornello.plan import RitornelloPlan
 import grammar.verbs.ritornello.verb_registry  # noqa: F401 (side effect: registers the ritornello verbs into the engine)
