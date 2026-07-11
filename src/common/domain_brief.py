@@ -156,3 +156,8 @@ class ResolvedBrief:
     # FigurationSpec. Defaults False so every existing genre is byte-identical;
     # inert for every non-periodic model.
     bass_drone:             bool = False
+    # The gesture_stream model's grammar composer (finding #118): whose mined gesture
+    # GRAMMAR (data/gesture_grammar/<composer>.yaml) drives the texture -- the composer
+    # KNOB that lets one genre A/B Bach vs Telemann character. Read from the genre YAML
+    # `gesture_composer:`. Defaults "bach"; inert for every non-gesture_stream model.
+    gesture_composer:       str = "bach"

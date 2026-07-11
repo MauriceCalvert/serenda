@@ -7,6 +7,10 @@ name:                gesture_stream
 occasion:            gesture_stream
 form:                gesture_stream
 idiom:               scalar
+# The character KNOB (finding #118): whose mined gesture grammar drives the texture.
+# `gesture_stream` speaks Bach; `gesture_stream_telemann` is the same genre voiced by
+# Telemann's grammar -- an A/B of order-borne composer character.
+gesture_composer:    bach
 # Continuous flow (law D017): the stream speaks on without interior cadences, closing
 # only with the final PAC (no-interior-cadences ruling).
 continuous_flow:     true

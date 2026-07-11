@@ -1,0 +1,25 @@
+name:                gesture_stream_telemann
+# The gesture_stream genre (finding #118) voiced by TELEMANN's mined grammar instead of
+# Bach's -- the composer-character A/B. Identical to gesture_stream.yaml in every axis
+# (occasion/form/key-plan/metre/tempo/ensemble) so the ONLY difference the ear hears is
+# the order-borne gesture character (density / direction / rhythm) of the grammar. NB
+# Telemann's grammar has a far less sustained bass (bass_sustain 0.15 vs Bach 0.39), so
+# its texture should read busier / more galant. Render with --home-key C.
+occasion:            gesture_stream
+form:                gesture_stream
+idiom:               scalar
+gesture_composer:    telemann
+continuous_flow:     true
+humanisation_intensity: 0.4
+tempo:               112
+default_affect:      Full
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+development_journey_major: [V]
+development_journey_minor: [v]
+
+ensemble:            harpsichord

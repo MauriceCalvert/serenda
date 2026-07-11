@@ -37,17 +37,13 @@ from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
-# The grammar whose order-borne character the stream speaks (finding #118 P3). One
-# composer's mined YAML; a genre-YAML knob (telemann, ...) is P4 debt. Module-private
-# at minimal scope by reach.
-_GESTURE_COMPOSER: str = "bach"
-
-
-def _grammar_path() -> str:
-    path: Path = _ROOT / "data" / "gesture_grammar" / f"{_GESTURE_COMPOSER}.yaml"
+def _grammar_path(composer: str) -> str:
+    """The mined-grammar YAML for the genre's `gesture_composer:` -- the character knob
+    (finding #118) that lets one genre A/B Bach vs Telemann."""
+    path: Path = _ROOT / "data" / "gesture_grammar" / f"{composer}.yaml"
     assert path.is_file(), (
-        f"gesture grammar not found: {path}. Mine it (analysis/gesture_mine.py) or set "
-        f"_GESTURE_COMPOSER to a composer with a data/gesture_grammar/*.yaml.")
+        f"gesture grammar not found: {path}. Set the genre YAML `gesture_composer:` to a "
+        f"composer with a data/gesture_grammar/*.yaml, or mine it (analysis/gesture_mine.py).")
     return str(path)
 
 
@@ -93,8 +89,8 @@ class GestureStreamModel(CompositionModel):
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars)
         plan: GestureStreamPlan = build_gesture_plan(
-            grammar_path=_grammar_path(), scoring=scoring, total_bars=total_bars,
-            melody_voice=figurations[0].lead_voice)
+            grammar_path=_grammar_path(brief.gesture_composer), scoring=scoring,
+            total_bars=total_bars, melody_voice=figurations[0].lead_voice)
         figurations = [replace(fg, gesture_stream=plan) for fg in figurations]
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars)

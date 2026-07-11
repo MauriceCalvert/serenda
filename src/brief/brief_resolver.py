@@ -54,6 +54,8 @@ def resolve(
     # Drone-bass opt-in (periodic gait only, the Rameau musette): a re-struck
     # tonic pedal in place of the per-beat chord tone. Defensive: external data.
     bass_drone = bool(merged.get("bass_drone", False))
+    # The gesture_stream grammar composer (finding #118 knob). Defensive: external data.
+    gesture_composer = str(merged.get("gesture_composer", "bach"))
     opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
@@ -108,6 +110,7 @@ def resolve(
         da_capo=da_capo,
         bass_idiom=bass_idiom,
         bass_drone=bass_drone,
+        gesture_composer=gesture_composer,
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
         forces=instrument.forces,
