@@ -141,6 +141,13 @@ def cascade_bars(notes: list[Note], *, frame: Frame, first_bar_index: int,
     emit(notes, frame=frame, voice=RH, onset=joint, dur=QUARTER, pos=landing)
     emit(notes, frame=frame, voice=RH, onset=joint + QUARTER, dur=QUARTER,
          pos=landing)
+    _cascade_lh(notes, frame=frame, onset0=onset0, bars=bars)
+
+
+def _cascade_lh(notes: list[Note], *, frame: Frame, onset0: Fraction,
+                bars: int) -> None:
+    """The cascade's LH bass: per-half roots with an octave-hop, and a contrary
+    entry at the opening seam (split from cascade_bars for M008)."""
     for b in range(bars):
         b_onset: Fraction = onset0 + b
         for half in (Fraction(0), HALF):

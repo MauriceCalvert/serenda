@@ -20,10 +20,10 @@ from grammar.verbs.ritornello.render_far import (
 )
 from grammar.verbs.ritornello.verbs_b import b5_close_bar, lament_bar, lift_bar
 from grammar.verbs.ritornello.verbs_chain import cascade_bars, motor_bar, tip_bar
-from grammar.verbs.ritornello.verbs_solo import (
-    axis_bar, chain_cell_bar, crest_close_bar, dialogue_bar, scaffold_bar,
-    spin_bar,
+from grammar.verbs.ritornello.verbs_episode import (
+    axis_bar, chain_cell_bar, crest_close_bar, dialogue_bar,
 )
+from grammar.verbs.ritornello.verbs_solo import scaffold_bar, spin_bar
 from grammar.verbs.ritornello.verbs_tutti import hammer_bar, turn_bar
 from grammar.verbs.ritornello.verbs_walkup import walkup_bar
 
