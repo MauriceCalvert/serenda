@@ -113,6 +113,28 @@ not co-equal; G2 3-voice exposition unscoped; G3 register budget. A
 joint N-voice DP (approach A) is the deferred purity upgrade, gated on
 T4's ear verdict.
 
+**Parked Rameau clavecin forms gated on capability (2026-07-11).** The
+`rameau_clavecin` analysis (`docs/Tier3_Design/rameau_clavecin_analysis`) found
+four textural poles; two are built and live (`rameau_moto` = figuration/carrier-swap,
+`rameau_musette` = pastoral drone), two are PARKED on capability that is not yet here:
+
+- **La Gracieuse (menuet, homophonic pole) — gated on THIS 3-voice milestone.**
+  Its faithful Rameau texture (exemplar 9475) is an RH tune DOUBLED in parallel
+  SIXTHS over a held tonic pedal — three simultaneous strands, which the committed
+  2-voice periodic model cannot voice (a bare re-key just duplicates the house
+  minuet). Build it once a third/fill voice lands: the 6th-doubling line over the
+  pedal on the `render_gait` path. A clean concrete T4-audition use case — a galant
+  parallel-6th menuet.
+- **L'Écho (rigaudon, imitative pole) — gated on IMITATIVE-MODEL development, not
+  voices.** Built then parked by ear (memory `rameau-rigaudon-parked-imitative-spins`;
+  `invention` re-key, octave answer, Em): the ImitativeModel SPINS — ~3 subject
+  entries in 35 bars, long episodes looping one neighbour cell, static-reading rhythm
+  (the "engine spins, Bach travels" wall). Re-attempt a standalone imitative Rameau
+  dance only after the imitative episodes RE-ENTER / DEVELOP the subject in the tour
+  keys instead of looping (the same block that parked imitative/CS genres). Note: the
+  verbatim octave answer (`answer_interval: 8`) also parallel-octaves the two hands
+  where they track — a tonal 5th avoids that.
+
 check_piece should DETECT a crossed minor 2nd (the lower-role voice a
 semitone above the upper at a common offset), so composed PIECES are
 guarded for it, not just subject generation. #0067 prevents it at the
