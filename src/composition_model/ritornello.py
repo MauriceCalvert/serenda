@@ -34,7 +34,8 @@ from planner.plan_invariants import validate_figuration_invariants
 from ritornello.grid_builder import build_grid
 from ritornello.key_stations import mediant_minor
 from ritornello.plan_builder import bar_degree_progression, plan_movement
-from ritornello.plan_types import RitornelloPlan, Segment
+from grammar.plan_types import Segment
+from grammar.verbs.ritornello.plan import RitornelloPlan
 from ritornello.render_dispatch import render_segment
 from ritornello.replay import shifted, truncated_at
 from rng import RngSource

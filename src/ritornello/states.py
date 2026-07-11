@@ -16,7 +16,7 @@ from fractions import Fraction
 from common.domain import HarmonicGrid, HarmonicSlot, Note
 from figuration._skeleton import PosMidi, _root_degree_in_frame, key_pos_midi
 from figuration.figuration_chromatic import _spell_chord_tone
-from ritornello.plan_types import Segment
+from grammar.plan_types import Segment
 from theory.grid_harmony import slot_at
 
 RH: int = 0

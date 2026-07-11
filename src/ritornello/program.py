@@ -14,10 +14,10 @@ against a fixed internal key.
 
 import random
 
-from ritornello.plan_types import ProgramFit, fit_value
+from grammar.plan_types import ProgramFit, fit_value
 from ritornello.program_loader import load_program
 from ritornello.program_segments import expand_entries, spec_bars
-from ritornello.program_types import ProgramTable
+from grammar.program_types import ProgramTable
 
 _SEED_PROGRAM_SALT: int = 1054
 _MAX_FIT_STEPS: int = 64

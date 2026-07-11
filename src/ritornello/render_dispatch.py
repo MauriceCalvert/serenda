@@ -7,7 +7,7 @@ lockstep by construction.
 
 from common.domain import HarmonicGrid, Note
 from ritornello.bar_interpreter import run_program
-from ritornello.plan_types import Segment
+from grammar.plan_types import Segment
 from ritornello.states import frame_for
 
 

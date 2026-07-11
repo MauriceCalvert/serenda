@@ -15,7 +15,8 @@ precedent): contiguity over [0, total), triad-or-larger slots.
 from fractions import Fraction
 
 from common.domain import CadenceSpec, HarmonicGrid, HarmonicSlot
-from ritornello.plan_types import Chord, RitornelloPlan, Segment
+from grammar.plan_types import Chord, Segment
+from grammar.verbs.ritornello.plan import RitornelloPlan
 from theory.grid_harmony import natural_scale_pcs, raised_from_chord
 
 _BAR: Fraction = Fraction(1)  # 4/4, the Form's fixed metre (one whole note)

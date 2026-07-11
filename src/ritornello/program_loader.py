@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 
 from ritornello.key_stations import key_symbols
-from ritornello.program_types import Entry, FieldRange, ProgramTable
+from grammar.program_types import Entry, FieldRange, ProgramTable
 from ritornello.program_validate import validate_program
 
 _PROGRAM_PATH: Path = (

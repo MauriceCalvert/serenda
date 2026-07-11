@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from ritornello.plan_types import CHORD_QUALITIES, Chord
+from grammar.plan_types import CHORD_QUALITIES, Chord
 
 _SKELETONS_PATH: Path = (
     Path(__file__).resolve().parents[2] / "data" / "ritornello"

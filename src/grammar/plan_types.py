@@ -1,12 +1,16 @@
-"""Frozen plan types for the ritornello Form (docs/Tier3_Design/bwv1054_genre.md).
+"""Frozen record vocabulary shared by the grammar engine (move E).
 
-The planner (program.py) draws every seed-varying choice and freezes it into
-these records (A005); the renderers are pure functions of them. A Segment's
-harmony is a contiguous chord list in its local key -- grid_builder turns it
-into HarmonicSlots; the renderers re-read the same chords through the grid.
-The segment-kind set is no longer a hard-coded closed tuple: program.yaml's
-entries are validated at load against the skeleton recipes and bar programs
-(program_validate.py) -- a kind exists exactly when it has both.
+The planner draws every seed-varying choice and freezes it into these records
+(A005); the renderers are pure functions of them. A Segment's harmony is a
+contiguous chord list in its local key -- the grid builder turns it into
+HarmonicSlots; the renderers re-read the same chords through the grid. The
+segment-kind set is not a hard-coded closed tuple: a program's entries are
+validated at load against the skeleton recipes and bar programs -- a kind exists
+exactly when it has both.
+
+(`SegmentParams` carries ritornello-verb fields for now: it is the parameter bag
+of the shared `Segment`, so it stays here to keep `Segment` self-contained; the
+E2 generalisation lifts it to a genre-supplied param schema.)
 """
 
 from dataclasses import dataclass, field
@@ -40,8 +44,8 @@ class Chord:
 @dataclass(frozen=True)
 class ProgramFit:
     """The fitted stretchable-length draw: (field, value) pairs in the program
-    table's declared order (the draw AND walk order, data/ritornello/
-    program.yaml), plus the rung-step choice. Field names are dialect data."""
+    table's declared order (the draw AND walk order, the program YAML), plus the
+    rung-step choice. Field names are dialect data."""
 
     values: tuple[tuple[str, int], ...]
     rung_step: int
@@ -51,8 +55,7 @@ def fit_value(*, fit: ProgramFit, name: str) -> int:
     matches: list[int] = [v for f, v in fit.values if f == name]
     assert matches, (
         f"program fit has no field {name!r}; known: "
-        f"{[f for f, _ in fit.values]} -- fix the $-reference in "
-        f"data/ritornello/program.yaml"
+        f"{[f for f, _ in fit.values]} -- fix the $-reference in the program YAML"
     )
     return matches[0]
 
@@ -79,7 +82,7 @@ class SegmentParams:
 class Segment:
     """One planned segment: placement, key, harmonic skeleton, choices."""
 
-    kind: str                  # program.yaml segment kind (R1..B7)
+    kind: str                  # program segment kind (R1..B7)
     recipe: str                # skeleton recipe = bar-program key (resolved)
     start_bar: int             # 1-based
     bars: int
@@ -90,20 +93,6 @@ class Segment:
     def __post_init__(self) -> None:
         assert self.kind and self.recipe, (
             f"Segment needs a kind and a recipe, got kind={self.kind!r} "
-            f"recipe={self.recipe!r}; fix program.yaml"
+            f"recipe={self.recipe!r}; fix the program table"
         )
         assert self.bars >= 1, f"Segment {self.kind}: bars must be >= 1"
-
-
-@dataclass(frozen=True)
-class RitornelloPlan:
-    """The whole movement: part A segments, part B segments, and the da capo
-    replay window. A-prime is an exact plan replay of the A segments shifted to
-    `dacapo_start_bar` (bwv1054_genre.md S4): the same frozen Segments are
-    re-rendered at the offset -- composition-level return, not a MIDI copy."""
-
-    home_key: str
-    a_segments: tuple[Segment, ...]   # R1..R5, bars 1..a_bars
-    b_segments: tuple[Segment, ...]   # B1..B7
-    dacapo_start_bar: int             # 1-based bar where A-prime begins
-    total_bars: int                   # includes the engine-rendered final close

@@ -13,9 +13,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ritornello.key_stations import resolve_key
-from ritornello.plan_types import ProgramFit, Segment, SegmentParams
+from grammar.plan_types import ProgramFit, Segment, SegmentParams
 from ritornello.program_loader import load_program
-from ritornello.program_types import Entry, ProgramTable
+from grammar.program_types import Entry, ProgramTable
 from ritornello.skeleton_composer import compose
 from rng import RngSource
 

@@ -12,8 +12,8 @@ from dataclasses import fields as dataclass_fields
 from fractions import Fraction
 
 from ritornello.bar_interpreter import load_bar_programs
-from ritornello.plan_types import SegmentParams
-from ritornello.program_types import Entry, ProgramTable
+from grammar.plan_types import SegmentParams
+from grammar.program_types import Entry, ProgramTable
 from ritornello.skeleton_composer import compose, load_skeletons, recipe_kind
 
 # Planner-owned SegmentParams draws: never bindable from the program table.

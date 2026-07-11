@@ -7,7 +7,8 @@ A005: the only RNG is the two salted planner streams inside).
 import random
 from fractions import Fraction
 
-from ritornello.plan_types import RitornelloPlan, Segment
+from grammar.plan_types import Segment
+from grammar.verbs.ritornello.plan import RitornelloPlan
 from ritornello.program import fit_program
 from ritornello.program_segments import build_segments
 

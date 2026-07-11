@@ -11,7 +11,7 @@ import pytest
 from common.domain import CadenceSpec, Note
 from ritornello.grid_builder import build_grid
 from ritornello.plan_builder import plan_movement
-from ritornello.plan_types import Chord
+from grammar.plan_types import Chord
 from ritornello.program import fit_program, legal_band, total_bars_of
 from ritornello.render_dispatch import render_segment
 from composition_model import get_model

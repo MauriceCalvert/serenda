@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 from common.domain import Note
-from ritornello.plan_types import SegmentParams
+from grammar.plan_types import SegmentParams
 from ritornello.states import Frame
 from ritornello.verb_registry import VERBS
 

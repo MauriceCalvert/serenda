@@ -1,6 +1,8 @@
-"""Frozen record types for the loaded ritornello program table
-(data/ritornello/program.yaml). Parsing lives in program_loader, the
-load-time closure checks in program_validate.
+"""Frozen record types for a loaded program table (the Form-program YAML layer).
+
+Parsing lives in the program loader, the load-time closure checks in program
+validation. Generic across grammars: a program is ranges + parity set + rung
+draw/ladders + the ordered part entries.
 """
 
 from dataclasses import dataclass
