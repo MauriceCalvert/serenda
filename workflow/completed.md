@@ -1,5 +1,53 @@
 # Completed
 
+## 2026-07-11 (13:17) — Phase E1: re-home ritornello onto the shared grammar engine
+
+Executed Phase E1 of the analysis harness (analysis_harness.md S13): decomposed
+`src/ritornello/` (23 modules) into a shared, genre-agnostic engine
+`src/grammar/` + a genre package `src/grammar/verbs/ritornello/`, with the
+four-layer data stack at `data/grammars/ritornello/`. Six gated slices, each
+byte-identical on `bwv1054` seeds 13/3331 (sha1 455d8b90.../de666309...) and
+ff'd to master+maurice:
+
+- S1 shared type layer (plan_types/program_types + genre RitornelloPlan)
+- S2 emission + verb-surface relocation (emit/replay/render_dispatch/tables +
+  the verbs, pure renames)
+- S3a **registry inversion** â€” engine-owned `grammar.registry`; the genre
+  `verb_registry` registers into it; the shared interpreter imports no genre
+- S3b the two real M008 splits (verbs_solo->+verbs_episode; cascade_bars->
+  _cascade_lh) -- the checker's logical-statement metric flagged only these two,
+  not S13's raw-SLOC list of seven
+- S4 the shared engine cluster (program_fit/segments/loader/validate/
+  skeleton_lang/bar_interpreter + key_stations->grammar/key_resolver)
+- S5a genre model/grid/plan_builder -> verbs/ritornello/; src/ritornello/ removed
+- S5b data -> data/grammars/ritornello/ + path constants + doc-drift
+
+BOB (perceptual): nothing to hear that changed. Every slice regenerated
+`bwv1054` 13/3331 to a byte-identical `.note` (sha1-gated), so the audition is
+the same piece the operator already approved ("3331 is brilliant"). E1 makes no
+perceptual claim; acceptance is the operator's ear on an unchanged render.
+
+CHAZ (architectural): the split is real. `bar_interpreter` (shared) now
+dispatches over the engine-owned `grammar.registry`; the ritornello verbs
+register into it via the entry-point pattern (the model imports `verb_registry`
+for its side effect), so no shared module imports a genre -- the crux of S7.2 is
+met. Layering: `src/grammar/` is the genre-agnostic core; `verbs/ritornello/`
+holds the model + da-capo orchestration + verbs + genre plan/grid. Determinism
+preserved exactly (raw `random.Random(seed+1054)` in program_fit, `seed+10541`
+in plan_builder, unchanged draw order); the 4/4 metre asserts stay put. Residual
+genre-couplings deliberately kept in shared modules to preserve bytes / avoid
+import cycles -- SegmentParams + the compass constants (in plan_types/emit) and
+the tables arity map -- are the E2 seam, documented in S13's E1-status block.
+
+Out of scope (pre-existing, filed #0153): `bwv1054 --seed 42` fails to compose
+(RH pitch 87 above compass at bar 94); reproduces on the pre-re-home baseline,
+not a regression -- memory had wrongly listed seed 42 as clean.
+
+Deferred to E2 (matches the task's "byte-identical E1 then generalise E2"):
+N named parts + performance block, bar_length metre threading, and the
+`data/genres/` bridge (ResolvedBrief.grammar + get_grammar + base.render_body
+dispatch) -- dead scaffolding until a second grammar exists.
+
 ## 2026-07-11 (12:55) — Fortspinnung plan-first split (tower plan/render; S7 first step)
 
 ï»¿Split the fortspinnung tower into a PLAN phase and a RENDER phase so the registry

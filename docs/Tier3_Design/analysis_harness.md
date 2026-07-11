@@ -580,12 +580,16 @@ Baroque composers and genres, not across all music.
 
 ## 13. Phase E execution plan (map-derived, 2026-07-11)
 
-A–D + `banalyser` are built and integrated (`master` @ `507b2d2`). Phase E is all that
-remains. A parallel read of all 23 `src/ritornello/` modules (workflow
-`ritornello-decomposition-map`, re-runnable) produced the split below. **Sequence: re-home
-byte-identical (E1), then generalise (E2)** — the N-parts + metre generalisation §7.1 calls
-for is a *build, not a lift* (flagged independently by multiple readers), so it follows the
-provable re-home.
+A–D + `banalyser` are built and integrated. **E1 is now landed** (2026-07-11, `master`
+@ the S5b commit): `src/ritornello/` is gone; the ritornello grammar is re-homed onto the
+shared engine `src/grammar/` + the genre package `src/grammar/verbs/ritornello/`, with the
+four-layer stack at `data/grammars/ritornello/`. Every step was gated on the byte-equivalence
+baseline (below): `bwv1054` seeds 13/3331 compose to the identical `.note` before and after.
+See the **E1 status** subsection for what landed vs deferred to E2. A parallel read of all 23
+`src/ritornello/` modules (workflow `ritornello-decomposition-map`, re-runnable) produced the
+split below. **Sequence: re-home byte-identical (E1), then generalise (E2)** — the N-parts +
+metre generalisation §7.1 calls for is a *build, not a lift* (flagged independently by multiple
+readers), so it follows the provable re-home.
 
 ### E1 — re-home ritornello, byte-identical
 
@@ -638,6 +642,44 @@ a Form model consume the deep stack. Adds generality without changing ritornello
 ### Acceptance
 The sha1 gate proves determinism; **operator audition of `bwv1054`** (unchanged to the ear) is
 the acceptance oracle — the one gate the session cannot close itself.
+
+### E1 status — landed 2026-07-11 (what happened vs this plan)
+
+Delivered in six gated slices (S1 shared types; S2 emission + verb relocation; S3a registry
+inversion; S3b the M008 splits; S4 the shared engine cluster; S5a genre model/grid/plan; S5b
+data move), each byte-identical on `bwv1054` 13/3331 and ff'd to `master`+`maurice`. Final
+layout: shared engine `src/grammar/` (`plan_types`, `program_types`, `program_fit`, `segments`,
+`program_loader`, `program_validate`, `key_resolver`, `skeleton_lang`, `tables`, `emit`,
+`registry`, `bar_interpreter`, `render_dispatch`, `replay`) + genre package
+`src/grammar/verbs/ritornello/` (`model`, `plan`, `plan_builder`, `grid_builder`,
+`verb_registry`, the verbs) + `data/grammars/ritornello/`. The **registry inversion** is real:
+`bar_interpreter` dispatches over the engine-owned `grammar.registry`; the genre `verb_registry`
+registers into it (entry-point pattern), and the shared engine imports no genre.
+
+Deviations from this plan's letter, each deliberate and gated:
+- **Only two modules needed splitting, not seven.** The seven-module list rested on a raw-SLOC
+  count; the *binding* metric is the M008 checker's logical-statement count, by which only
+  `verbs_solo` (module, 101) and `verbs_chain.cascade_bars` (function, 31) exceed a cap. Split:
+  `verbs_solo`→`verbs_solo`+`verbs_episode`; `cascade_bars`→ a `_cascade_lh` helper. The other
+  five moved whole (each already ≤ the caps), so `bar_interpreter` was **not** split into
+  parser/runtime.
+- **`key_stations`→`grammar/key_resolver.py` (shared), not genre.** §2's target arch lists
+  `key_resolver.py` as shared; the resolvers are generic symbol→key relations and the genre
+  *tour* is already data (the `program.yaml` ladders/keys). This decouples the shared loader/
+  segments from a genre import **without** the resolver-injection build, so §13's "the loader's
+  key_symbols check becomes data" is met by a shared resolver rather than a data vocabulary.
+- **The `data/genres/` bridge is deferred to E2.** Adding `grammar` to `ResolvedBrief` + a
+  `get_grammar` registry + a generic `base.render_body` dispatch (§7.4) is the *generalisation*
+  that lets a genre YAML consume the deep stack — dead scaffolding until a second grammar or a
+  grammar-consuming Form model exists, and `RitornelloModel` keeps its own `render_body` (the
+  da-capo orchestration, §7.3) for byte-identity. It belongs with E2, matching the task's own
+  E1/E2 split ("byte-identical E1 then generalise E2").
+
+E2 remainder (unchanged in scope, plus the above): N named parts + `performance` block; thread
+`bar_length` through the 4/4 metre asserts; the `grammar:` bridge; and the E1 residual
+genre-couplings kept in the shared modules to preserve bytes / avoid import cycles —
+`SegmentParams` + the compass/register constants (in `plan_types`/`emit`) and the `tables`
+arity map — lifted to a genre-supplied schema.
 
 ---
 
