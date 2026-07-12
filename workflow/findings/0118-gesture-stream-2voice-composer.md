@@ -5,7 +5,7 @@ severity: medium
 scope: src/subject_generator, src/composition_model (2-voice), gestures/, tools (ruler)
 rules: [A003, A005, D004, V001]
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # Build the validated gesture-stream layer into serenda's 2-voice composer
@@ -98,3 +98,19 @@ Attacks the blandness ceiling [[0070]] with a measurable acceptance. Sits
 `acceptance_instrument.md`, extends the altitude of `gesture_extraction.md`.
 Design: `docs/Tier3_Design/gesture_stream_method.md`. Reference impls:
 `gestures/research/{validate_method,validate_method2,prove_gestures,prove_v2,prove_v3}.py`.
+
+## Wontfix (2026-07-12, operator ruling)
+
+D3 — the note-MAKING layer (`GestureStreamModel`, the composer knob) — was
+**ear-REJECTED**: `gesture_stream` Bach vs Telemann produced nearly identical
+pieces (see [[gesture-stream-118-state]], [[wtc-prelude-hybrid-c-state]]), and the
+prelude was ultimately routed through the existing arpeggio family instead. The
+deliverable-3 direction is not being pursued.
+
+What SURVIVES and stays in the tree (not reverted by this wontfix): D1 the
+character ruler (`analysis/gesture_*`, exempt from the ear-oracle per
+[[character-ruler-exempt-from-ear-oracle]]) and D2 the mining + authored grammar
+(`gesture_grammar*`, `data/gesture_grammar/`). The deploy defect inside the
+rejected layer is #0157, also wontfix. Reviving the gesture-stream generator would
+be a fresh finding predicated on a clean single-composer grammar (WTC-mined J.S.),
+not a resumption of this one.

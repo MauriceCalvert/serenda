@@ -2,7 +2,7 @@
 id: 0157
 slug: gesture-stream-deploy-washes-out-character
 severity: medium
-disposition: open
+disposition: wontfix
 scope: gesture_stream/deploy
 rules: [A005, V001]
 blocked_by: []
@@ -60,3 +60,14 @@ was mined by `gesture_mine.py` (a naive count over ALL 2-voice pieces) -- NOT th
 banalyser harness (no work-set dedup / genre coherence). Operator is running banalyser
 on **WTC** to produce a clean J.S. grammar. A clean grammar is NECESSARY but NOT
 SUFFICIENT: the deployment fix above is required for any character to survive.
+
+## Wontfix (2026-07-12, operator ruling)
+
+This is a defect *inside* the `gesture_stream` note-MAKING layer, which was
+ear-REJECTED as a whole (parent #0118, also wontfix). The prelude was routed
+through the existing arpeggio family instead (see [[wtc-prelude-hybrid-c-state]]),
+so the `gesture_stream.deploy` path is no longer a live composition surface and the
+deployment-proportion fix will not be built. The diagnosis is retained here as the
+record of *why* the deterministic port washed out character — if the gesture-stream
+generator is ever revived (on a clean single-composer grammar), the soft-weighting +
+proportional-selection fix direction above is the starting point, as a fresh finding.
