@@ -132,7 +132,7 @@ in `workflow/archive/`.
 - Larger or looser work items without a single repro live in
   `workflow/todo.md`. Prefer a finding when there is a concrete repro
   so the queue stays complete.
-- `workflow/completed.d/` is the activity log — **one file per entry** (a
+- `workflow/completed/` is the activity log — **one file per entry** (a
   news-fragment layout). `log.cmd "Short title"` (body on stdin) writes ONE new
   file per call (`<YYYYMMDD-HHMMSSffffff>_<slug>.md`, LF, no BOM), never editing a
   shared head, so **parallel branches never conflict on the log and integration
@@ -140,9 +140,11 @@ in `workflow/archive/`.
   prepend, which cost a head-conflict + hand re-threading on almost every
   integration — operator ruling 2026-07-11). Read the whole log newest-first with
   `completed.cmd` (→ `workflow/tools/completed.py`); `cleanup.py` archives old
-  entries to `workflow/archive/completed.d/`. The pre-cutover `workflow/completed.md`
-  stays as the frozen historical tail (the reader appends it). Do **not** hand-edit
-  entries; write them with `log.cmd`.
+  entries to `workflow/archive/completed/`. The pre-cutover monolith
+  `workflow/completed.md` is retired to `workflow/archive/completed.md` (operator
+  ruling 2026-07-12); the live reader shows only `completed/` entries — read the
+  archive directly for older history. Do **not** hand-edit entries; write them with
+  `log.cmd`.
 
 If there is no instruction from the user, run `todo.cmd` and propose
 the top READY finding.
@@ -191,7 +193,7 @@ After completing all code changes, you MUST:
    (architectural only). Never mix the two vocabularies.
 
 3. **Document what you did** via `log.cmd "Short title"` (body on stdin; date and
-   timestamp are stamped for you). It writes one new `workflow/completed.d/` entry
+   timestamp are stamped for you). It writes one new `workflow/completed/` entry
    file — no shared head, so it never conflicts on integration.
 
 4. **If the work closes a finding**, flip its `disposition` to

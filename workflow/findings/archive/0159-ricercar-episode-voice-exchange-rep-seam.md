@@ -4,9 +4,15 @@ slug: ricercar-episode-voice-exchange-rep-seam
 severity: medium
 scope: composition_model/imitative / episode
 rules: [L003]
-disposition: implemented
+disposition: wontfix
 blocked_by: []
 ---
+
+> **Shelved 2026-07-12 (operator): ricercar abandoned — "tried hard but failed."**
+> The episode rep-seam reseat below DID ship (`reseat_rep_seams`), but ricercar as
+> a genre is off the operator publish path and is not being pursued further, so this
+> finding is closed `wontfix` (its residual register bug #0160 likewise). The shipped
+> fix stays in the tree; nothing more is owed here. Reopen only if ricercar revives.
 
 # ricercar overshoots the physical leap ceiling at an episode voice-exchange rep seam
 

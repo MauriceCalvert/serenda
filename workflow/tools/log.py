@@ -1,12 +1,12 @@
-"""Write a dated activity-log ENTRY as its own file under workflow/completed.d/.
+"""Write a dated activity-log ENTRY as its own file under workflow/completed/.
 
 The activity log is ONE FILE PER ENTRY (a news-fragment layout), not a single
-prepended completed.md. A shared prepend-point conflicts on every integration when
-two parallel branches both log, and re-threading the head by hand is pure overhead.
-Each entry is an independent file ``<YYYYMMDD-HHMMSSffffff>_<slug>.md``, so parallel
-branches never touch the same bytes -- the log is conflict-free to integrate. Read
-the whole log with ``completed.cmd`` (workflow/tools/completed.py); ``cleanup.py``
-archives old entries.
+prepended completed.md (the old monolith is retired to workflow/archive/). A shared
+prepend-point conflicts on every integration when two parallel branches both log,
+and re-threading the head by hand is pure overhead. Each entry is an independent file
+``<YYYYMMDD-HHMMSSffffff>_<slug>.md``, so parallel branches never touch the same bytes
+-- the log is conflict-free to integrate. Read the whole log with ``completed.cmd``
+(workflow/tools/completed.py); ``cleanup.py`` archives old entries.
 
 Usage:
     echo "what I did" | python workflow/tools/log.py "Short title"
@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 EM_DASH: str = chr(0x2014)          # ascii source (CLAUDE.md L026/L019); glyph at runtime
-LOG_DIR: Path = Path(__file__).resolve().parent.parent / "completed.d"
+LOG_DIR: Path = Path(__file__).resolve().parent.parent / "completed"
 _SLUG_MAX: int = 48
 
 
@@ -61,7 +61,7 @@ def write_entry(title: str, body: str, when: datetime.datetime, stamp: str,
 
 def main() -> int:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
-        description="Write a dated activity-log entry file under completed.d/.")
+        description="Write a dated activity-log entry file under completed/.")
     parser.add_argument("title", help="the ## header text (quote it)")
     parser.add_argument("--at", default=None, help='stamp override "YYYY-MM-DD HH:MM:SS"')
     args: argparse.Namespace = parser.parse_args()

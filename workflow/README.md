@@ -13,11 +13,12 @@ workflow/
   chaz.md          architectural-diagnosis persona
   rules.md         CP-SAT solver constraint reference (technical doc)
   todo.md          loose work items without a single repro
-  completed.md     activity log; one dated entry per major piece of work
+  completed/       activity log; ONE file per entry (news-fragment layout, log.py)
   findings/        one markdown file per finding: NNNN-slug.md
     archive/       closed findings, moved here by tools/cleanup.py
   tools/           findings_lib.py, todo.py, validate.py, cleanup.py, log.py, wt.py
-  archive/         retired conductor/player docs, old completed logs
+  archive/         retired conductor/player docs; completed.md (pre-cutover monolith)
+                   and completed/ (old log entries), retired by tools/cleanup.py
 ```
 
 Root `todo.cmd` prints the queue (`tools/todo.py`) then checks
@@ -29,10 +30,11 @@ out at the repo's sibling `serenda-wt/<topic>`. It refuses a topic that
 is not a flat slug, or whose branch/path already exists, before touching
 git, so no half-made worktree is left behind. See CLAUDE.md GIT.
 
-`tools/cleanup.py` is the housekeeping pass: it trims `completed.md`
-(archiving older dated blocks under `archive/`) and moves every CLOSED
-finding (disposition != `open`) out of `findings/` into
-`findings/archive/`, keeping the live finding dir to open work only.
+`tools/cleanup.py` is the housekeeping pass: it archives activity-log
+entries older than the two most-recent dates (`completed/` →
+`archive/completed/`) and moves every CLOSED finding (disposition !=
+`open`) out of `findings/` into `findings/archive/`, keeping the live
+finding dir to open work only.
 The move is physical only — `findings_lib.FindingStore` reads both
 `findings/` and `findings/archive/`, so `#id` references, id-uniqueness,
 and `blocked_by` integrity hold regardless of where a finding lives.

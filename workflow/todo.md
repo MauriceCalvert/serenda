@@ -3,6 +3,20 @@
 Loose work items without a single repro. Concrete defects go to
 `workflow/findings/` (run `todo.cmd` at the repo root for the queue).
 
+## Shelved (tried hard, failed)
+
+Directions the operator abandoned by ear. Recorded so they are not re-proposed
+as ready work; revive only on a fresh, sharper goal.
+
+- **Chromatic idiom** — shelved 2026-07-12 ("tried hard but failed"). The
+  chromatic figuration idiom never reached the ear bar: a free chromatic melodic
+  line just clashes, and the harmonised descending-chromatic-bass (passus
+  duriusculus) was analysed but never landed as a distinct, approved idiom. Kept
+  in the taxonomy as a figure family; not pursued.
+- **Ricercar** — shelved 2026-07-12 ("tried hard but failed"). See findings
+  #0159 / #0160 (both wontfix): the episode rep-seam reseat shipped, but the
+  deeper voice-0 register bug and the genre as a whole are off the publish path.
+
 ## Operator decisions needed
 
 (none — all previously listed decisions were ruled 2026-06-11 and

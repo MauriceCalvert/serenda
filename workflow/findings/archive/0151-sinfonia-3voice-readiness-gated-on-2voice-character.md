@@ -4,11 +4,25 @@ slug: sinfonia-3voice-readiness-gated-on-2voice-character
 severity: medium
 scope: src/composition_model/imitative, src/episode, src/exordium, src/checker, src/planner, data/genres, data/exordia
 rules: [D004, D005, D009, A005]
-blocked_by: [118]
-disposition: open
+blocked_by: []
+disposition: wontfix
 ---
 
 # 3-voice sinfonias are gated on 2-voice character (#0118), not on missing plumbing
+
+> **Reassessment 2026-07-12 (operator "reassess 151"): SHELVED / wontfix.** The
+> premise below — "sinfonia is `blocked_by` #0118; make two voices sing first, then
+> character transfers up" — no longer has a live path: **#0118 is itself now
+> `wontfix`** (the gesture-stream 2-voice composer was ear-rejected and its code
+> removed, @bb671a5). With the prerequisite abandoned and `voice_count` charter-locked
+> at 2 (sinfonia 🔒), there is no active route to the musical gate, so the 3-voice
+> sinfonia is shelved. This analysis is kept as the architectural record of WHY — do
+> **not** rebuild the ~2,700-line interior-voice plumbing on spec. `blocked_by` cleared
+> (the blocker is closed, not open). **Still correct regardless of the shelving**, worth
+> extracting as their own small findings on demand (they improve the 2-voice base
+> today, un-gated by the sinfonia): the checker's fourth-over-a-lower-third over-flag
+> (§"The validator is 2-voice-shaped"), the now-unguarded #0076 cs2 contract, and the
+> three doc-drift spots (§"Small independent cleanups").
 
 ## Verdict
 
