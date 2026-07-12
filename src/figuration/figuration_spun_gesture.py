@@ -124,6 +124,14 @@ def _render_spun_gesture_span(
             inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
             pos_midi=pos_midi,
         )
+        # Alternate the rotation direction by bar parity: odd bars sweep the cell UP the
+        # chord (root->3rd->5th), even bars DOWN (5th->3rd->root). This arches the figure
+        # bar to bar instead of climbing the same staircase every bar, and de-correlates a
+        # repeating harmonic sequence -- a station recurring an odd number of bars later
+        # (the descending-fifths cycle re-tiles every 5) lands on the opposite parity, so
+        # the two cycles are no longer byte-identical bars.
+        if bar % 2 == 0:
+            anchors = list(reversed(anchors))
         fig_notes = spin_bar_figure(
             cell=cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
             bar_end=bar_end, metre=metre, pos_midi=pos_midi,

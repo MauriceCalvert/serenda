@@ -77,6 +77,35 @@ def check_prelude_arch_spins_one_invariant_mined_cell():
         cell.intervals, cell.durations)   # a real, rhythm-coupled gesture
 
 
+def _voice0_by_bar(r, bars: range) -> list[tuple[int, ...]]:
+    """Voice-0 pitch sequence per bar (whole-note bars) over *bars*."""
+    from fractions import Fraction
+    out: list[tuple[int, ...]] = []
+    for b in bars:
+        notes = sorted(
+            (n for n in r.notes
+             if n.voice == 0 and Fraction(b - 1) <= n.onset < Fraction(b)),
+            key=lambda n: n.onset,
+        )
+        out.append(tuple(n.pitch for n in notes))
+    return out
+
+
+def check_prelude_arch_spin_does_not_repeat_bars_verbatim():
+    """The SPIN's descending-fifths stations RE-TILE (5 stations over a 10-bar spin), but
+    the figure must NOT emit the two cycles as byte-identical bars -- the per-bar rotation
+    alternates direction, so a station recurring 5 bars later reads differently. Falsifiable:
+    the pre-alternation build emitted bars 5-9 == bars 10-14 verbatim (the 'says it twice'
+    blemish)."""
+    r = _prelude()
+    block_a = _voice0_by_bar(r, range(5, 10))    # SPIN-A first cycle
+    block_b = _voice0_by_bar(r, range(10, 15))   # SPIN-A second cycle (same stations)
+    assert block_a != block_b, "SPIN emits its two harmonic cycles as identical bars"
+    # and no adjacent same-station pair is identical either
+    for a, b in zip(block_a, block_b):
+        assert a != b, f"a spin bar repeats verbatim one cycle later: {a}"
+
+
 def check_prelude_arch_seeds_draw_different_cells():
     """Different seeds draw DIFFERENT mined openings -- the whole piece differs, not just
     its final cadence (the seed-near-determinism the fixed arpeggio left). Falsifiable: a
