@@ -4,9 +4,14 @@ slug: ricercar-voice0-register-overflow
 severity: medium
 scope: composition_model/imitative / episode
 rules: [L003]
-disposition: open
+disposition: wontfix
 blocked_by: []
 ---
+
+> **Shelved 2026-07-12 (operator): ricercar abandoned — "tried hard but failed."**
+> The voice-0 register overflow below is a real, pre-existing bug, but ricercar is
+> off the operator publish path and is not being pursued, so it is closed `wontfix`
+> rather than carried as open work. Reopen only if ricercar revives.
 
 # ricercar voice 0 wanders out of the instrument range (pre-existing register bug)
 

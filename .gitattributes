@@ -25,5 +25,6 @@
 # Files we prepend to or edit in place: pin LF in the working tree too, so a
 # checkout is LF regardless of a contributor's core.autocrlf. (text=auto would
 # already store them LF; this is belt-and-braces on the files that fouled.)
-workflow/completed.md   text eol=lf
+workflow/completed/**       text eol=lf
+workflow/archive/completed.md   text eol=lf
 workflow/findings/*.md  text eol=lf
