@@ -88,6 +88,66 @@ def _score_octave_penalty(
     )
 
 
+def _seam_ok_octaves(
+    *,
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    seam_prev_pitch: int,
+    seam_max_leap: int,
+) -> set[int]:
+    """The opening octaves whose FIRST note stays within *seam_max_leap*
+    semitones of *seam_prev_pitch* (the voice's preceding sounded note).
+
+    The entry seam -- a voice's last note under one event abutting its first
+    under the next -- is a melodic move the carrying actuator must physically
+    make (#0150). *seam_max_leap* is the actuator's own ceiling
+    (VoiceCapability.max_leap, the one the piece checker's physical_leap fault
+    enforces), so the octave chooser prevents at source (D010) exactly what the
+    guard would otherwise reject (L003 Tier-1 physical bound)."""
+    ok: set[int] = set()
+    for octave in range(1, 8):
+        first: int = degrees_to_midi_with_octave(
+            degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+            opening_degree=degrees[0], opening_octave=octave,
+        )[0]
+        if abs(first - seam_prev_pitch) <= seam_max_leap:
+            ok.add(octave)
+    return ok
+
+
+def _allowed_octaves(
+    *,
+    in_band_octaves: set[int],
+    band_is_hard: bool,
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    seam_prev_pitch: int | None,
+    seam_max_leap: int | None,
+) -> set[int] | None:
+    """The hard-constrained octave set the collision dodge may pick from, or
+    None when no hard filter applies. Two Tier-1 physical filters compose: the
+    consort compass (*band_is_hard*, R014/#0079) and the entry-seam leap
+    ceiling (#0150, L003). When both bind, the intersection is used if it is
+    non-empty; otherwise the compass wins -- range is never relaxed (R014),
+    the seam is the softer of the two hard bounds."""
+    allowed: set[int] | None = (
+        set(in_band_octaves) if band_is_hard and in_band_octaves else None
+    )
+    if seam_prev_pitch is None or seam_max_leap is None:
+        return allowed
+    seam_ok: set[int] = _seam_ok_octaves(
+        degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+        seam_prev_pitch=seam_prev_pitch, seam_max_leap=seam_max_leap,
+    )
+    if not seam_ok:
+        return allowed
+    if allowed is None:
+        return seam_ok
+    return (allowed & seam_ok) or allowed
+
+
 def _find_safe_octave(
     degrees: list[int],
     pitch_levels: list[int],
@@ -100,6 +160,8 @@ def _find_safe_octave(
     floor: int = SUBJECT_MIDI_FLOOR,
     ceiling: int = SUBJECT_MIDI_CEILING,
     band_is_hard: bool = False,
+    seam_prev_pitch: int | None = None,
+    seam_max_leap: int | None = None,
 ) -> int:
     """Find an opening octave that avoids collisions with already-rendered events.
 
@@ -114,7 +176,16 @@ def _find_safe_octave(
     never drive a consort line off its instrument. The keyboard frame floor
     is a SOFT preference (the left hand lives below it), so the keyboard
     leaves band_is_hard False and the historic soft pricing stands --
-    byte-identical. Voice-agnostic (D011)."""
+    byte-identical. Voice-agnostic (D011).
+
+    *seam_prev_pitch* / *seam_max_leap* (#0150): when the voice continues from
+    an earlier event, the chosen octave must keep this event's first note
+    within the carrying actuator's physical leap ceiling of that preceding note
+    -- a Tier-1 physical bound (L003) the octave chooser honours at source
+    (D010) so the exposition seam can never hand the checker an unplayable
+    leap. Any octave that keeps SOME candidate within the ceiling excludes the
+    ceiling-breaching octaves outright; the soft collision/crossing pricing
+    then decides among the survivors."""
     assert floor < ceiling, (
         f"_find_safe_octave: band floor {floor} must be below ceiling "
         f"{ceiling}; fix the instrument compass passed by the caller"
@@ -127,22 +198,27 @@ def _find_safe_octave(
         )
         if band_is_hard else set()
     )
-    # Default to an in-band octave when the band is hard and one exists, so a
-    # default_octave that itself leaves the compass is never the fallback
-    # (R014). Nearest to the requested default, ties to the lower octave.
+    allowed: set[int] | None = _allowed_octaves(
+        in_band_octaves=in_band_octaves, band_is_hard=band_is_hard,
+        degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+        seam_prev_pitch=seam_prev_pitch, seam_max_leap=seam_max_leap,
+    )
+    # Default to an allowed octave when a hard filter applies and one exists, so
+    # a default_octave that itself breaches a hard bound is never the fallback
+    # (R014/#0150). Nearest to the requested default, ties to the lower octave.
     best_oct: int = default_octave
-    if band_is_hard and in_band_octaves and default_octave not in in_band_octaves:
-        best_oct = min(in_band_octaves, key=lambda o: (abs(o - default_octave), o))
+    if allowed is not None and default_octave not in allowed:
+        best_oct = min(allowed, key=lambda o: (abs(o - default_octave), o))
     best_penalty: float = float("inf")
     for offset in range(0, 4):
         for direction in (0, 1, -1):
             oct: int = default_octave + direction * offset
             if oct < 1 or oct > 7:
                 continue
-            if band_is_hard and in_band_octaves and oct not in in_band_octaves:
-                # R014: a consort voice's compass is hard. When an in-band
-                # octave exists, never let the collision dodge pick one that
-                # leaves the instrument (#0079).
+            if allowed is not None and oct not in allowed:
+                # A hard bound (consort compass, R014; or the entry-seam leap
+                # ceiling, #0150) excludes this octave while a compliant one
+                # exists -- never let the collision dodge breach it.
                 continue
             penalty: float = _score_octave_penalty(
                 oct=oct, degrees=degrees, pitch_levels=pitch_levels,

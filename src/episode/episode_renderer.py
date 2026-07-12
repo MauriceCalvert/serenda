@@ -48,6 +48,7 @@ from episode.render_seams import (  # noqa: F401
 )
 from episode.render_repetition import _render_repetition
 from episode.render_free_tail import _render_free_tail
+from episode.render_rep_reseat import reseat_rep_seams
 # _degrees_to_notes re-exported so the documented emit-path name still resolves
 # from this module path (`from episode.episode_renderer import _degrees_to_notes`).
 from episode.render_finalise import _finalise_notes
@@ -176,6 +177,15 @@ def render_episode(
     if tail_out is not None:
         results.append(tail_out)
         leader_voices.append(leader_voices[-1])
+
+    # Register continuity across the repetition seams (#0159): a voice that
+    # alternates leader (high) and uncross-shifted follower (low) via the
+    # voice-exchange can jump past its actuator's physical leap ceiling at a rep
+    # boundary. Shift the whole later rep-line by octaves to close any such seam
+    # -- breach-only, so a clean episode is byte-identical.
+    results = reseat_rep_seams(
+        results=results, leader_voices=leader_voices, ctx=ctx,
+    )
 
     # 14-17. Emit (grid spelling + R016 truncation), tie suspensions, and
     #     assert the R016 end boundary -- extracted to _finalise_notes.

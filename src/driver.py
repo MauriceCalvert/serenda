@@ -79,6 +79,7 @@ from driver_pipeline import (
     _resolve_scoring,
     _start_tracer,
 )
+from driver_cadence_reseat import reseat_cadence_seams
 from driver_outputs import _OutputPaths, _write_outputs
 from forces.breath import apply_breaths
 
@@ -243,6 +244,16 @@ def compose(
     _render_episodes(
         plan=plan, sections=sections, brief=brief, scoring=scoring,
         bl=bl, all_notes=all_notes, tracer=tracer,
+    )
+
+    # #0150 (D002): the final cadence's octave was chosen before the adaptive
+    # episode preceding it was realised (cadence stamps render first for the
+    # #0008 seam contract). Now that the predecessor exists, finalise the
+    # cadence's whole-octave placement so the entry seam stays within the
+    # actuator's physical leap ceiling. A no-op on a reachable cadence.
+    reseat_cadence_seams(
+        plan=plan, brief=brief, scoring=scoring,
+        all_notes=all_notes, tracer=tracer,
     )
 
     all_notes.sort(key=lambda n: (n.onset, n.voice))
