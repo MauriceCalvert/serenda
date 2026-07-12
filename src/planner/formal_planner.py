@@ -94,7 +94,7 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
 # ranges are a multiple of the ground length (4) so whole cycles tile the body.
 _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     "imitative": 12, "figuration": 12, "periodic": 8, "variation": 8,
-    "sectional": 12, "ritornello": 128, "gesture_stream": 12,
+    "sectional": 12, "ritornello": 128,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "figuration": (30, 40),
@@ -102,9 +102,6 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # Ritornello self-sizes via resolve_total_bars (total = 2A + B within the
     # program band); this range is the required registry entry, not the sizer.
     "ritornello": (128, 162),
-    # gesture_stream is through-composed; a figuration-length medium piece, well
-    # above the arc's 8-bar floor (MIN_ARC_BARS) so DIRECTION has room to shape.
-    "gesture_stream": (30, 40),
 }
 
 

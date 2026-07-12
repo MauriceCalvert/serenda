@@ -173,11 +173,6 @@ class FigurationSpec:
     # -- byte-identical for every figuration/periodic/ground span, which never sets
     # it. Only the sectional model populates it.
     figure_family: "str | None" = None
-    # The deployed per-bar gesture stream (finding #118, P3): the gesture_stream model
-    # stamps ONE whole-piece plan on each of its spans; the gesture realiser reads its
-    # slice by absolute bar. None (the default) for every other model -- byte-identical,
-    # since only the gesture_stream model populates it.
-    gesture_stream: "GestureStreamPlan | None" = None
     # Drone-bass idiom (periodic gait only, the Rameau musette): the fixed pedal
     # pitch (concert MIDI) the gait bass re-strikes on every strong beat, held
     # unchanged across the WHOLE span -- the home key's tonic, a bagpipe drone

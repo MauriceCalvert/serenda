@@ -313,20 +313,18 @@ first: audition the wtc_prelude, then land the keepers (harmony arc, literal-rep
 checker, spacing removal are independently good) or pare back. See memory
 `wtc-prelude-hybrid-c-state`.
 
-- **Junk the gesture_stream COMPOSER (keep the ruler).** The gesture_stream model was
-  ear-rejected ("modern player improvising Bach"); the note-MAKING is dead, the
-  MEASURING (ruler D1 + grammar D2) survives. Cleanly separable — verified: the ruler
-  (`analysis/gesture_*`) imports nothing from the generator; the generator's only hooks
-  are 3 spots (registry `composition_model/__init__.py:12`, `domain.py:50` GestureStreamPlan
-  re-export, `FigurationSpec.gesture_stream` field). **JUNK:** `composition_model/
-  gesture_stream{,_direction}.py`, `src/gesture_stream/` (deploy/grammar/grammar_verbs),
+- **Junk the gesture_stream COMPOSER (keep the ruler). — DONE 2026-07-12**
+  (branch `s/rm-gesture-stream`). Removed the note-making layer (`GestureStreamModel`,
+  `src/gesture_stream/`, `composition_model/gesture_stream{,_direction}.py`,
   `figuration/figuration_gesture{,_figures}.py`, `common/domain_gesture_stream.py`,
-  `data/genres/gesture_stream{,_telemann}.yaml`, gesture-GENERATION tests
-  (gesture_deploy/gesture_realize/sg_gestures/gesture_vocab_port), the 3 hooks, optionally
-  the published `007_Gesture_stream_*` bundle. **KEEP:** `analysis/gesture_{verbs,features,
-  regions,stats,ruler,grammar_verbs,grammar,mine}.py`, `data/gesture_grammar/*.yaml`,
-  gesture_ruler/gesture_grammar tests. Do it on its OWN branch `s/junk-gesture-stream` off
-  master (not tangled with the WTC pile).
+  the `gesture_stream{,_telemann}` genres + Form/occasion, the `gesture_composer` knob,
+  and the deploy/realize tests). KEPT the ruler (`analysis/gesture_{ruler,regions,
+  features,stats,verbs}.py`) and the grammar mining (`analysis/gesture_{grammar_verbs,
+  mine}.py` + `data/gesture_grammar/*.yaml`) as standalone corpus tooling (operator
+  ruling: keep D2). DEVIATION from this item's junk-list: `sg_gestures_test.py` and
+  `gesture_vocab_port_test.py` were NOT deleted — they test the older `theory.gestures`
+  /kopfmotiv/melody_head machinery (unrelated to the stream, still live). Findings #118
+  and #157 → wontfix.
 
 - **Voice-layout full-unify (finding #0156; design in
   docs/Tier3_Design/voice_layout_unify.md).** Canonical `common/voice_layout.py`

@@ -114,3 +114,17 @@ character ruler (`analysis/gesture_*`, exempt from the ear-oracle per
 rejected layer is #0157, also wontfix. Reviving the gesture-stream generator would
 be a fresh finding predicated on a clean single-composer grammar (WTC-mined J.S.),
 not a resumption of this one.
+
+## Removal (2026-07-12, s/rm-gesture-stream)
+
+The D3 code was subsequently **removed** (operator: "remove the gesture stream
+entirely (keep the ruler)") — updating the "not reverted" note above for D3 only.
+Deleted: `src/gesture_stream/`, `composition_model/gesture_stream{,_direction}.py`,
+`common/domain_gesture_stream.py`, `figuration/figuration_gesture{,_figures}.py`,
+the `gesture_stream{,_telemann}` genres + Form/occasion (`legality.yaml`), the
+`gesture_composer` brief knob, the 3 wiring hooks, and the deploy/realize tests.
+**Unchanged:** D1 ruler (`analysis/gesture_{ruler,regions,features,stats,verbs}.py`)
+and D2 grammar mining (`analysis/gesture_{grammar_verbs,mine}.py` +
+`data/gesture_grammar/*.yaml`) stay in-tree as standalone analysis tooling. Prelude
+output byte-identical vs the pre-removal master tip; the runtime grammar loader
+(`gesture_stream.grammar`) went with the removed layer.

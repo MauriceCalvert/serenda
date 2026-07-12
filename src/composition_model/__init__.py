@@ -9,7 +9,6 @@ not an edit to any orchestrator.
 
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import FigurationModel
-from composition_model.gesture_stream import GestureStreamModel
 from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
 from grammar.verbs.ritornello.model import RitornelloModel
@@ -25,7 +24,7 @@ from composition_model.variation import VariationModel
 MODELS: dict[str, CompositionModel] = {
     m.name: m for m in (
         ImitativeModel(), FigurationModel(), PeriodicModel(), VariationModel(),
-        SectionalModel(), RitornelloModel(), GestureStreamModel(),
+        SectionalModel(), RitornelloModel(),
     )
 }
 

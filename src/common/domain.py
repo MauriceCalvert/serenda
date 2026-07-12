@@ -47,6 +47,5 @@ from common.domain_plan import (
     PairedSkeleton,
     TREATMENT_VOCABULARY,
 )
-from common.domain_gesture_stream import GestureStreamPlan
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_form import FormalPlan

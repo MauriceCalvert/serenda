@@ -1,5 +1,18 @@
 # Gesture-Stream Method — 2-Voice Composer Design (finding #118)
 
+> **REMOVED (2026-07-12).** The note-making layer this document designs — the
+> `GestureStreamModel` composer, its deploy/realise stack (`src/gesture_stream/`,
+> `composition_model/gesture_stream{,_direction}.py`, `figuration/
+> figuration_gesture{,_figures}.py`), the `gesture_stream` genre/Form/occasion, and
+> the `gesture_composer` knob — was **ear-rejected** ("modern player improvising
+> Bach") and deleted at operator request. What SURVIVES is the MEASURING half: the
+> **ruler** (`analysis/gesture_{ruler,regions,features,stats,verbs}.py`, D1) and the
+> **grammar mining** (`analysis/gesture_{grammar_verbs,mine}.py` +
+> `data/gesture_grammar/*.yaml`, D2), kept as standalone corpus-analysis tooling.
+> §§ below describing the four generative layers (DIRECTION / SUCCESSION /
+> CONVERSATION / MOTIVIC IDENTITY) are retained as the historical design record
+> only; the ruler and mining sections still describe live code.
+
 **Status:** design for sign-off (2026-07-11). Revives the write-up finding #118
 cites but which was never committed (doc-drift: `gesture_stream_method.md` and
 `acceptance_instrument.md` are absent; their content survives only in
