@@ -73,17 +73,21 @@ def key_journey(
 def figurations(
     plan: tuple[PlanStep, ...], total_bars: int,
 ) -> list[FigurationSpec]:
-    """ONE FigurationSpec spanning the whole piece. Placement only: render_body
-    renders the tower events directly via the harmonic grid, not from these spans.
-    The tower is one continuous perpetual-motion prelude with NO interior formal
-    boundaries -- the single PAC is its own close -- so a single section is both
-    accurate AND avoids the R016 section-boundary faults a per-key-run tiling
-    caused (#0122): the tower's chords sit on a 5/16 grid, so a sustained bass
-    crosses a BAR-quantised key-run tile edge and R016 flags it. The per-bar key
-    journey lives separately in ``key_journey`` (tracing)."""
+    """ONE CONTINUOUS FigurationSpec spanning the whole piece (#0152). The tower is
+    one continuous perpetual-motion prelude with NO interior formal boundaries -- the
+    single PAC is its own close -- so a single section is accurate AND avoids the
+    R016 section-boundary faults a per-key-run tiling caused (#0122): the tower's
+    chords sit on a 5/16 grid, so a sustained bass would cross a BAR-quantised
+    key-run tile edge. The span is marked ``continuous``: its harmony lives in the
+    modulating HarmonicGrid (``build_grid``), NOT in a per-bar progression, so it
+    carries an EMPTY progression -- the pre-#0152 ``(1,)*total_bars`` placeholder was
+    a lie (a tonic-every-bar degree list the render never read). The shared
+    FigurationModel.render_body renders it via ``render_continuous_section`` (the
+    tower events over the grid); the per-bar key journey lives separately in
+    ``key_journey`` (tracing)."""
     home: str = key_name(Key(plan[0].key_pc, plan[0].mode))
     return [FigurationSpec(start_bar=1, bars=total_bars, from_key=home,
-                           lead_voice=0, progression=tuple([1] * total_bars))]
+                           lead_voice=0, progression=(), continuous=True)]
 
 
 def validate_fortspinnung_invariants(

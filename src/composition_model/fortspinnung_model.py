@@ -5,15 +5,18 @@ Routes the self-contained fortspinnung tower (figuration/fortspinnung/) through
 ``compose()``, so the prelude gains the shared pipeline's dynamics, engraving and
 humanisation it lacked, and opens the Note-stream + modulating-grid slots the
 Phase-2 content (structural bass, applied dominants) writes into. PLAN-FIRST
-(genre_taxonomy.md S7): the three planning seams (resolve_total_bars, plan_spine,
-build_sections) call the cheap ``plan_tower`` and read the length, key journey and
-modulating grid off the plan; only ``render_body`` renders notes, via
-``render_tower_notes`` of the SAME plan. So planning precedes rendering (A008) and
-the plan is the single source both the grid and the notes derive from -- the tower
-is composed once per piece, not reverse-engineered from a finished render. The
-single PAC is the tower's own close (in render_body's events), so plan_spine
-returns zero SHARED cadences -- legal because build_sections runs the fortspinnung
-coverage invariant, not the figuration one (which requires a shared final PAC). The
+(genre_taxonomy.md S7): the planning seams (resolve_total_bars, plan_spine,
+build_sections, journey_labels) call the cheap ``plan_tower`` and read the length,
+key journey and modulating grid off the plan. This model NO LONGER RENDERS (#0152
+convergence): its body is ONE continuous FigurationSpec, rendered by the SHARED
+FigurationModel.render_body via ``render_continuous_section`` (the tower events over
+the plan's modulating grid), so the two figuration idioms share one render path.
+Planning still precedes rendering (A008) and the plan is the single source both the
+grid and the notes derive from -- the tower is composed once per piece, not
+reverse-engineered from a finished render. The single PAC is the tower's own close
+(in those rendered events), so plan_spine returns zero SHARED cadences -- legal
+because build_sections runs the fortspinnung coverage invariant, not the figuration
+one (which requires a shared final PAC). The
 emergent tour length is reconciled with the bar-centric planner by SELF-SIZING:
 resolve_total_bars returns the tour's own bar count (ignoring any requested
 total_bars), read off the plan, which the driver feeds the planner before it plans,
@@ -38,9 +41,7 @@ from composition_model.fortspinnung_plan import (
     TowerPlan,
     emergent_total_bars,
     plan_tower,
-    render_tower_notes,
 )
-from composition_model.fortspinnung_render import events_to_notes
 from composition_model.fortspinnung_sections import (
     figurations,
     key_journey,
@@ -147,12 +148,17 @@ class FortspinnungModel(CompositionModel):
         pair: GeneratedSubjectPair | None, scoring: Scoring,
         bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
-        tp: TowerPlan = plan_tower(brief)
-        notes: list[Note] = events_to_notes(render_tower_notes(tp), plan.harmonic_grid)
-        for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            lo: Fraction = (fg.start_bar - 1) * bar_length
-            hi: Fraction = (fg.start_bar - 1 + fg.bars) * bar_length
-            tracer.trace_render_section(
-                spec=fg, notes=[n for n in notes if lo <= n.onset < hi], plan=plan,
-            )
-        return notes
+        # #0152 convergence: the tower no longer renders through its own model seam.
+        # Its body is ONE continuous FigurationSpec, rendered by the SHARED
+        # FigurationModel.render_body (via render_continuous_section) -- so the two
+        # figuration idioms share one render path. FortspinnungModel now contributes
+        # PLANNING seams only (resolve_total_bars, plan_spine, build_sections,
+        # journey_labels); this render seam is unreachable, because
+        # FigurationModel.render_body handles the continuous span WITHOUT delegating
+        # render. Kept only to satisfy the abstract CompositionModel contract.
+        assert False, (
+            "FortspinnungModel.render_body is unreachable after #0152: the shared "
+            "FigurationModel.render_body renders the continuous tower section via "
+            "render_continuous_section. The tower model contributes planning seams "
+            "only -- nothing should route rendering here."
+        )

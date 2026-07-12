@@ -170,6 +170,13 @@ def _figuration_bar_proto(
         f"bar {bar} outside figuration span "
         f"[{figuration.start_bar}, {figuration.start_bar + figuration.bars})"
     )
+    assert not figuration.continuous, (
+        f"figuration span at bar {figuration.start_bar} is CONTINUOUS "
+        f"(through-composed) -- its harmony lives in the HarmonicGrid, so it must "
+        f"never reach the bar-quantised proto builder (#0152). The continuous idiom "
+        f"builds its modulating grid directly; only the shared figure engine tiles "
+        f"a per-bar progression."
+    )
     assert len(figuration.progression) == figuration.bars, (
         f"figuration span at bar {figuration.start_bar} has "
         f"{len(figuration.progression)} progression degrees for "

@@ -9,7 +9,8 @@ knows the key; the degree is what the .note engraving, the checker and the
 scorer consume, so it is derived here at the boundary, not inside the tower.
 """
 
-from common.domain import HarmonicGrid, Note
+from common.domain import HarmonicGrid, Note, ResolvedBrief
+from composition_model.fortspinnung_plan import plan_tower, render_tower_notes
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.scale import scale_pcs
 from theory.grid_harmony import slot_at
@@ -46,3 +47,21 @@ def events_to_notes(
             degree=_degree(e.midi % 12, key_pc, mode),
         ))
     return notes
+
+
+def render_continuous_section(
+    *, brief: ResolvedBrief, grid: HarmonicGrid,
+) -> list[Note]:
+    """Render a CONTINUOUS figuration section (#0152): the fortspinnung tower's
+    whole perpetual-motion body as Notes over ``grid``.
+
+    The convergence render seam. The shared FigurationModel.render_body calls this
+    for a ``continuous`` FigurationSpec instead of the bar-tiled figure engine: the
+    tower re-plans deterministically for the brief (``plan_tower`` -- A005, same
+    (home, seed) => same plan the grid was built from) and its events become Notes
+    re-keyed to local-key degrees against ``grid``. Pitches/onsets/durations/voices
+    are the tower's verbatim (byte-for-byte); only the degree is derived. This
+    replaces the old FortspinnungModel.render_body bypass, so the tower is now a
+    first-class citizen of the shared figuration render path rather than a
+    special-cased side door."""
+    return events_to_notes(render_tower_notes(plan_tower(brief)), grid)

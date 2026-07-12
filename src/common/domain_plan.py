@@ -189,10 +189,32 @@ class FigurationSpec:
     # bare 3-tone arpeggio lacks). False (the default) leaves every span byte-identical;
     # only the wtc_arc prelude sets it.
     held_inner:   bool = False
+    # THROUGH-COMPOSED (continuous) span (#0152): the span's harmony lives ENTIRELY
+    # in the HarmonicGrid -- a modulating, off-bar (chord-grained) slot stream -- not
+    # in a per-bar ``progression``, and it is rendered by the idiom's own continuous
+    # generator (the fortspinnung tower) rather than the shared bar-tiled figure
+    # engine. It is therefore a first-class section kind, NOT a bar-tiled
+    # FigurationSpec with a placeholder degree list. The fortspinnung idiom sets it;
+    # a continuous span carries an EMPTY progression (asserted below). Distinct from
+    # the brief-level ``continuous_flow`` (keep only the final cadence): this marks
+    # the SECTION's harmony source, that marks the piece's cadence policy. False (the
+    # default) leaves every figure-engine span byte-identical.
+    continuous:   bool = False
 
     def __post_init__(self) -> None:
         assert self.lead_role in FIGURATION_LEAD_ROLES, (
             f"FigurationSpec.lead_role must be one of "
             f"{sorted(FIGURATION_LEAD_ROLES)}, got {self.lead_role!r}; fix the "
             f"figuration model's span builder, not the spec"
+        )
+        # A continuous (through-composed) span carries no per-bar progression: its
+        # harmony is the HarmonicGrid's modulating slots, read at render time by the
+        # idiom's own generator. A non-empty progression here would be a placeholder
+        # lie (the pre-#0152 fortspinnung span) -- reject it at construction so the
+        # section vocabulary stays honest.
+        assert not (self.continuous and self.progression), (
+            f"a continuous FigurationSpec carries an EMPTY progression -- its harmony "
+            f"lives in the HarmonicGrid, not a per-bar degree list; got "
+            f"progression={self.progression!r}. Build the modulating grid (the tower's "
+            f"slots), do not fabricate a bar-tiled progression."
         )
