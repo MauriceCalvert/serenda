@@ -24,8 +24,18 @@ _PEDAL_UPPER_CAP_MIDI: int = 60
 
 
 def station_bar(notes: list[Note], *, frame: Frame, bar_index: int) -> None:
-    """The augmented head in one-beat canon: RH unfolds the station triad in
-    half+quarters; the LH answers one beat later -- a literal 2-voice canon."""
+    """The far-point (B7) station as a SUSTAINED HARMONIC PILLAR, not an
+    arrival gesture: both hands hold the station triad in re-struck halves (the
+    engine's sustain idiom -- VALID_DURATIONS caps at a half, L006), the upper
+    voice settling fifth -> third rather than unfolding the triad UPWARD.
+
+    The former one-beat quarter-note canon (root->third->fifth over a lagging
+    answer) read in two voices as a thin *arrival* landing just before B7's
+    four-bar dominant pedal -- "dominant preparation after the arrival it
+    should prepare" (finding #0146). Held as a pillar it reads as a bar-long
+    harmonic freeze (the witness's orchestral station is a sustained chord),
+    so the following bariolage pedal prepares the cadence rather than trailing
+    a false arrival."""
     onset: Fraction = bar_onset(frame=frame, bar_index=bar_index)
     slot: HarmonicSlot = slot_of(frame=frame, onset=onset)
     rh: tuple[int, ...] = chord_steps(
@@ -33,18 +43,15 @@ def station_bar(notes: list[Note], *, frame: Frame, bar_index: int) -> None:
         from_pos=root_pos(frame=frame, slot=slot, target_midi=RH_SOLO_TARGET - 4),
         count=3, step=1,
     )
-    emit(notes, frame=frame, voice=RH, onset=onset, dur=HALF, pos=rh[0])
-    emit(notes, frame=frame, voice=RH, onset=onset + HALF, dur=QUARTER, pos=rh[1])
-    emit(notes, frame=frame, voice=RH, onset=onset + HALF + QUARTER,
-         dur=QUARTER, pos=rh[2])
-    lh: tuple[int, ...] = chord_steps(
-        frame=frame, slot=slot,
-        from_pos=root_pos(frame=frame, slot=slot, target_midi=LH_SOLO_TARGET),
-        count=3, step=1,
-    )
-    emit(notes, frame=frame, voice=LH, onset=onset + QUARTER, dur=HALF, pos=lh[0])
-    emit(notes, frame=frame, voice=LH, onset=onset + HALF + QUARTER,
-         dur=QUARTER, pos=lh[1])
+    # Upper pillar: the sonorous fifth held, then settling to the third -- a
+    # relaxation, the exact opposite of the old ascending arrival climb.
+    emit(notes, frame=frame, voice=RH, onset=onset, dur=HALF, pos=rh[2])
+    emit(notes, frame=frame, voice=RH, onset=onset + HALF, dur=HALF, pos=rh[1])
+    # Bass pillar: the station root re-struck at the half (a sustained bar,
+    # not a re-attacked figure), anchoring the freeze under the upper voice.
+    lh: int = root_pos(frame=frame, slot=slot, target_midi=LH_SOLO_TARGET)
+    emit(notes, frame=frame, voice=LH, onset=onset, dur=HALF, pos=lh)
+    emit(notes, frame=frame, voice=LH, onset=onset + HALF, dur=HALF, pos=lh)
 
 
 def bariolage_bar(notes: list[Note], *, frame: Frame, bar_index: int,

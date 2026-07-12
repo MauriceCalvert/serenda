@@ -61,6 +61,22 @@ y_cells:
   - [10, 0, 1]
   - [11, 1, 1]
   - [12, 0, 1]
+# Suspension timing [prep_slot16, hold16, resolve_dur16] (finding #0145): the
+# upper strand's ONE tied dissonance per paragraph. A chord-tone preparation is
+# struck at prep_slot16 (a weak sixteenth), HELD hold16 sixteenths ACROSS the
+# beat-3 accent (slot 8) into a dissonance against the changed harmony, then
+# resolves DOWN a step at slot prep_slot16+hold16, sounding resolve_dur16
+# sixteenths. Only the RHYTHM is data; the pitches are harmony-derived
+# (suspension.py) so the resolution always lands a diatonic step lower on a
+# chord tone. hold16 = 3 makes it a dotted-8th ache (the sanctioned Y-sigh
+# value); prep on slot 6 (beat 2.5) sounds a consonant preparation for a
+# sixteenth before the accent. Used by the B2 axis engine and the Epilog P cell.
+suspension_timing: [6, 3, 1]
+# The Epilog K+Z close's CADENTIAL suspension: same prep/hold, but the
+# resolution is the terminal tonic and must sustain to beat 4 (resolve_dur16 =
+# 3, the displaced Z quarter's tail) so the 16th surface is unbroken into the
+# elision window. The 4-3/7-6 ache on the tonic is the Epilog's cadential sigh.
+cadence_suspension: [6, 3, 3]
 # 3 rising 16ths into the P bar.
 y_pickup: [-3, -2, -1]
 # Y bass: walking ascent 8ths; the tail turns down then holds STATIC so the

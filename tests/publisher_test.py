@@ -94,13 +94,30 @@ def check_stem_appends_the_ensemble() -> None:
     ) == "005_Minuet_D_Major_Florence"
 
 
+def check_stem_title_supersedes_genre_and_ensemble() -> None:
+    # An explicit genre title (e.g. bwv1054 -> "Bach_ritornello") replaces the
+    # genre string AND suppresses the ensemble suffix. Falsifiable: with no
+    # title the SAME call keeps the genre + ensemble (check_stem_appends...).
+    assert naming.piece_stem(
+        index=9, genre="bwv1054", home_key="G", mode="major",
+        ensemble="harpsichord", title="Bach_ritornello",
+    ) == "009_Bach_ritornello_G_Major"
+
+
+def check_title_supersedes_genre_in_metadata_title() -> None:
+    assert naming.piece_title(
+        genre="bwv1054", home_key="G", mode="major", title="Bach_ritornello",
+    ) == "Bach ritornello in G Major"
+
+
 def check_allocate_bundle_honours_explicit_index(tmp_path: Path) -> None:
     from types import SimpleNamespace
 
     from publisher.publish import _allocate_bundle
 
     brief = SimpleNamespace(
-        genre="minuet", home_key="D", mode="major", ensemble="florence")
+        genre="minuet", home_key="D", mode="major", ensemble="florence",
+        title=None)
     idx, bundle = _allocate_bundle(brief, tmp_path, index=5)
     assert idx == 5 and bundle.name == "005_Minuet_D_Major_Florence" and bundle.is_dir()
     # An explicit slot that is already taken is REFUSED (not silently bumped).

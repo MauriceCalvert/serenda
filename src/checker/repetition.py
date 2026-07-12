@@ -48,9 +48,17 @@ _MIN_VOICE_EVENTS: int = 8
 # ...and the looping span must cover at least this many bars (a one- or two-bar
 # echo is not the "repetitive after bar X" complaint).
 _MIN_LOOP_BARS: int = 3
-# The HARD gate (operator's 3-in-a-row rule) needs no minimum span: three identical
-# copies IS the fault, whatever the bars covered.
+# The HARD gate (operator's 3-in-a-row rule) needs no minimum span for a real
+# FIGURE: three identical copies IS the fault, whatever the bars covered.
 _HARD_MIN_LOOP_BARS: int = 1
+# ...but a genuine 2-pitch OSCILLATION -- a bariolage, an octave drum, a tremolo:
+# a low-distinct perpetual-motion idiom, not a melodic rut -- is spared under the
+# hard gate UNLESS it drones across a multi-bar span (operator ruling 2026-07-12,
+# #0158). A cell with more than this many distinct pitches is a real figure and
+# stays caught at any span (the original 3-pitch arpeggio-rut the hard gate was
+# built for is 3 distinct, so it is unaffected); a cell at or below it must span
+# `_MIN_LOOP_BARS` bars to count. The pedal (1 distinct) is already exempt upstream.
+_HARD_OSCILLATION_MAX_DISTINCT: int = 2
 
 
 @dataclass(frozen=True)
@@ -139,8 +147,7 @@ def _voice_loops(
             continue
         warning: RepetitionWarning | None = _group_warning(
             voice=voice, events=events, bl=bl,
-            first=group_start, last=prev, period_at=period_at,
-            min_loop_bars=_HARD_MIN_LOOP_BARS if hard else _MIN_LOOP_BARS,
+            first=group_start, last=prev, period_at=period_at, hard=hard,
         )
         if warning is not None:
             out.append(warning)
@@ -150,6 +157,20 @@ def _voice_loops(
     return out
 
 
+def _min_loop_bars(
+    events: list[Note], first: int, period: int, hard: bool,
+) -> int:
+    """The span floor a loop must reach to count. The WARNING gate always needs
+    `_MIN_LOOP_BARS`. The HARD gate catches a real FIGURE (> `_HARD_OSCILLATION_MAX_
+    DISTINCT` distinct pitches in its cell) at any span, but spares a genuine
+    low-distinct 2-pitch oscillation (bariolage / drum / tremolo) unless it drones
+    for `_MIN_LOOP_BARS` bars (operator ruling 2026-07-12)."""
+    if not hard:
+        return _MIN_LOOP_BARS
+    distinct: int = len({events[k].pitch for k in range(first, first + period)})
+    return _MIN_LOOP_BARS if distinct <= _HARD_OSCILLATION_MAX_DISTINCT else _HARD_MIN_LOOP_BARS
+
+
 def _group_warning(
     voice: int,
     events: list[Note],
@@ -157,15 +178,17 @@ def _group_warning(
     first: int,
     last: int,
     period_at: dict[int, int],
-    min_loop_bars: int,
+    hard: bool,
 ) -> RepetitionWarning | None:
-    """Build a warning for one maximal covered group [first, last], or None if
-    it spans fewer than `min_loop_bars` bars."""
+    """Build a warning for one maximal covered group [first, last], or None if it
+    spans fewer bars than its (mode- and distinctness-dependent) floor requires."""
     start_bar: int = _bar_of(onset=events[first].onset, bl=bl)
     end_bar: int = _bar_of(onset=events[last].onset, bl=bl)
-    if end_bar - start_bar + 1 < min_loop_bars:
-        return None
     period: int = min(period_at[k] for k in range(first, last + 1))
+    if end_bar - start_bar + 1 < _min_loop_bars(
+        events=events, first=first, period=period, hard=hard,
+    ):
+        return None
     copies: int = (last - first + 1) // period
     detail: str = (
         f"voice {voice} loops a {period}-event cell {copies}x across bars "

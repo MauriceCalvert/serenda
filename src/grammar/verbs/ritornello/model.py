@@ -42,6 +42,15 @@ from grammar.replay import shifted, truncated_at
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
+# The ritornello closes at full tilt on the grand descent (bwv1054_grammar.md S6,
+# finding #0148): the concerto tutti demands the broad 3-bar `cadenza_grande`
+# (6-5-4-3-2-1 over a grounded bass), NOT the seed-drawn thin 2-bar turn -- the
+# final gesture is fixed grammar (genre design S8), so the model PINS it rather
+# than letting the seeded realisation draw a light close. The 3-bar span also
+# lands the da-capo truncation on a clean Epilog cell seam (render_body), so the
+# replay drops whole trailing cells instead of orphaning the P-cell octave-drop.
+_FINAL_CLOSE_TEMPLATE: str = "cadenza_grande"
+
 
 class RitornelloModel(CompositionModel):
     name = "ritornello"
@@ -99,6 +108,7 @@ class RitornelloModel(CompositionModel):
             scoring=scoring, total_bars=total_bars, metre=metre,
             templates_path=templates_path, policy=policy,
             inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+            force_template=_FINAL_CLOSE_TEMPLATE,
         )
         return key_journey, [final]
 
@@ -136,8 +146,10 @@ class RitornelloModel(CompositionModel):
         for seg in movement.a_segments + movement.b_segments:
             notes.extend(render_segment(seg=seg, grid=plan.harmonic_grid))
         final: CadenceSpec = plan.cadences[-1]
-        boundary: Fraction = (final.bar - final.bars) * bar_length
         shift: Fraction = (movement.dacapo_start_bar - 1) * bar_length
+        boundary: Fraction = _truncation_seam(
+            movement=movement, final=final, bar_length=bar_length, shift=shift,
+        )
         for seg in movement.a_segments:
             replayed: list[Note] = shifted(
                 render_segment(seg=seg, grid=plan.harmonic_grid),
@@ -145,6 +157,33 @@ class RitornelloModel(CompositionModel):
             )
             notes.extend(truncated_at(replayed, boundary=boundary))
         return notes
+
+
+def _truncation_seam(
+    *, movement: RitornelloPlan, final: CadenceSpec, bar_length: Fraction,
+    shift: Fraction,
+) -> Fraction:
+    """The da-capo truncation boundary: the start of the engine's final close,
+    which the replay hands its trailing bars to (bwv1054_genre.md S6).
+
+    Asserted to be a LIMB SEAM (finding #0148): it falls on a whole bar (every
+    Epilog cell is bar-long, so a bar seam is a cell seam) and no earlier than
+    the last ritornello's (R5's) replayed start -- so the close replaces only
+    R5's trailing Epilog cells, never clipping into an earlier segment's figure.
+    `truncated_at` then drops those whole cells rather than clipping note-tails."""
+    boundary: Fraction = (final.bar - final.bars) * bar_length
+    assert boundary % bar_length == 0, (
+        f"final-close boundary {boundary} is not on a bar/limb seam "
+        f"(bar_length {bar_length}); a mid-cell cut orphans the Epilog (#0148)"
+    )
+    last_a: Segment = movement.a_segments[-1]
+    r5_replay_start: Fraction = (last_a.start_bar - 1) * bar_length + shift
+    assert boundary >= r5_replay_start, (
+        f"final close starts at bar-offset {boundary} but R5's replay starts at "
+        f"{r5_replay_start}: a {final.bars}-bar close would truncate an earlier "
+        f"segment, not just R5's trailing Epilog cells (#0148)"
+    )
+    return boundary
 
 
 def _key_journey(plan: RitornelloPlan) -> list[tuple[int, str]]:

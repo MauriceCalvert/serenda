@@ -42,7 +42,8 @@ def hammer_bar(notes: list[Note], *, frame: Frame, bar_index: int,
     opens on the degree-5 axis (a TURN or the walk-up)."""
     onset: Fraction = bar_onset(frame=frame, bar_index=bar_index)
     slot: HarmonicSlot = slot_of(frame=frame, onset=onset)
-    base: int = root_pos(frame=frame, slot=slot, target_midi=RH_TUTTI_TARGET - 6)
+    base: int = root_pos(frame=frame, slot=slot, target_midi=RH_TUTTI_TARGET - 6,
+                         tie_high=True)
     members: tuple[int, ...] = chord_steps(
         frame=frame, slot=slot, from_pos=base, count=3 + inversion, step=1,
     )

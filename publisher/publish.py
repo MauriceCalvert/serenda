@@ -76,7 +76,7 @@ def _allocate_bundle(
     while True:
         stem: str = naming.piece_stem(
             index=idx, genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
-            ensemble=brief.ensemble,
+            ensemble=brief.ensemble, title=brief.title,
         )
         bundle: Path = publish_dir / stem
         if not bundle.exists():
@@ -146,7 +146,8 @@ def publish_piece(
         )
         flac_tags.write_vorbis_comments(staged_flac, {
             "TITLE": naming.piece_title(
-                genre=brief.genre, home_key=brief.home_key, mode=brief.mode),
+                genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
+                title=brief.title),
             "COMPOSER": _PUBLISH_COMPOSER,
             "ARTIST": _PUBLISH_COMPOSER,
             "GENRE": brief.genre.capitalize(),

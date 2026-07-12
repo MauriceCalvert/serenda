@@ -18,6 +18,14 @@ harmonic_rhythm:     bar
 scope:               extended
 opening_octave:      4
 tempo:               120
+# Two voices played by ONE harpsichord (the keyboard-concerto reduction); binds
+# the shared harpsichord consort so the genre is publishable (VCSL Flemish Full,
+# Werckmeister III / A4=415 -- audition condition, operator 2026-07-09).
+ensemble:            harpsichord
+# Publish TITLE (operator 2026-07-12): the bundle is named for the composer + Form
+# (a GENERATED ritornello-form concerto-allegro), not the source catalogue number
+# `bwv1054` -- so publish emits `NNN_Bach_ritornello_<Key>_<Mode>`.
+title:               Bach_ritornello
 
 # The concerto tour (tonic-framed): dominant, relative minor, mediant minor.
 # The ritornello model pins its own arrival bars in plan_spine; these labels

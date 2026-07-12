@@ -113,6 +113,7 @@ def resolve(
         exordium=journey.exordium_name,
         forces=instrument.forces,
         ensemble=instrument.ensemble,
+        title=merged.get("title"),
         lead_strategy=genre.lead_strategy,
         seed=journey.seed,
         sequenceability_weight=affect.sequenceability_weight,

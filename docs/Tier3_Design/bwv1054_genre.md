@@ -20,8 +20,16 @@ Designing): (a) minor-mode home keys — the verified minor schema differs
 structurally (dominant-minor stations, flat-side gravity) and is **out of v1
 scope** (throw on minor `--home-key` with a message naming this doc); (b) the
 inner-string suspension-chain tension in the B section is reduced to what two
-voices can carry — flagged untested-by-ear in the dossier (IV.6.7); the
-audition decides whether the LH-arpeggio-top evocation suffices.
+voices can carry — flagged untested-by-ear in the dossier (IV.6.7).
+**Addressed (finding #0145):** the B2 axis engine's upper strand now carries a
+real prepared-suspension chain (a held dotted-8th chord tone resolving down by
+step at every half-bar harmony change), and the Epilog P/K cells carry 4-3
+suspensions — the two-voice realisation of the inner-string chains, no longer a
+struck-only monoculture. The *remaining* gap this approach does NOT address: the
+suspension resolves ACROSS a mid-bar strong beat (beat 3), not across the
+barline, so consecutive bars do not tie one held note into the next (per-bar
+renderer purity forbids cross-bar coupling without a two-bar verb); a true
+barline-tied chain would need a suspension-pair verb spanning two axis legs.
 
 ---
 
@@ -75,7 +83,7 @@ Keys relative to major home key K. Arrival enum:
 | B6a | 4–6 | ii → V7-of-K | F11 falling-fifths retransition, progressive re-sharpening | PLATEAU (held V of K) |
 | B6b | 4+1 | K (false) | **false home reprise**: C-cascade + climb material at tonic pitch, full tutti-state drive to the held dominant — then **EVADED**: bass leaves degree 5 by chromatic step-descent (1 bar) | EVADED; **subvert/hijack** |
 | B7 | 10–12 | iii (minor) | far point: 3 bar-long stations (V7-of-iii over its 3rd → iii → iv-of-iii) with **H augmented in one-beat canon** (RH halves, LH answer at 1 beat); **4-bar dominant pedal** (PEDAL-BARIOLAGE, peak +1 step/bar); **2-bar dim7 plateau** (F12 over frozen bass, bar 2 = keyboard-only echo an octave down); Epilog-vocabulary cadence in iii; **cadenza gate** (half cadence on V-of-iii, written silence, ~2-octave solo sweep touching the summit, bare iii quarter-chord) | PAC_PILLAR in iii then the gate; **third-relation splice** |
-| A′ | = A | K | **exact plan replay of R1…R5** with the final bar recomposed: truncate at its beat-3 PAC + written-out closing turn; no retransition | final PAC, held |
+| A′ | = A | K | **exact plan replay of R1…R5** with R5's trailing Epilog cells (its P/K+Z close) dropped at the limb seam and replaced by the pinned grand close (`cadenza_grande`, 3 bars); no retransition (#0148) | final PAC, held |
 
 Standings budget (critique gap 9): A-part gates are **≤1-bar dominant holds**
 (half-bar to 1 bar); 2-bar standings are B-section normal; the single 4-bar
@@ -112,10 +120,14 @@ renderers are pure functions of the plan.
 ## 4. Re-instantiation policy (critique gap 8)
 
 - **A′ = exact plan replay** of A's segment plans (same cell instances — the
-  witness's da capo is pitch-literal), except the final bar: truncated at the
-  PAC + a fresh closing-turn figure. Implementation: A′ renders from the SAME
-  frozen segment plans; no re-roll, no MIDI copy (the notes are re-emitted by
-  the same pure renderers — composition-level, unlike A004 performance repeats).
+  witness's da capo is pitch-literal), except R5's trailing Epilog cells: the
+  replay is truncated at the limb seam where the pinned grand close begins, so
+  R5's own P/K+Z close cells are dropped and the `cadenza_grande` engine close
+  takes their 3 bars (finding #0148, S6). Implementation: A′ renders from the
+  SAME frozen segment plans; no re-roll, no MIDI copy (the notes are re-emitted
+  by the same pure renderers — composition-level, unlike A004 performance
+  repeats); `replay.truncated_at` drops whole cells at the seam and asserts no
+  note-tail is clipped.
 - **R5 vs R3/R1** (mandatory transforms, the 2-voice translation of Bach's
   ~30% re-elaboration): fresh sub-seeded instance parameters for T-turn and
   C-cascade contours; motor bass octave displacement; echo count re-drawn;
@@ -137,9 +149,9 @@ Limb→state bindings (critique gap 11):
 | M | RECITE (octave-alternated motor pitch / rising octave 16th sweep, then both hands contrary-motion arpeggio of the applied dominant = cell D) |
 | C | SPIN (chained returning cells / stepwise broken-octave descent converging on the dominant) |
 | Y | SPIN — RH sigh-pairs displaced one 16th past the beat over walking LH bass (**ruling**: accept the inner-suspension loss; the displaced re-attacks carry the dissonance clock; audition judges) |
-| P | statement→answer (RH pairs, LH rests or anchor; restated with LH answering in parallel 10ths, octave-leaped) |
+| P | statement→answer (RH pairs, LH rests or anchor; restated with LH answering in parallel 10ths, octave-leaped); the statement top is HELD over the IV→V7 beat-3 change into a 4-3 suspension resolving down by step (finding #0145) |
 | K | SPIN (zigzag climb / octave-hop walk) |
-| Z | close: RH overlapped step-descents; LH cadence-walk 1-6-4-5-1 in half-beats |
+| Z | close: RH overlapped step-descents; LH cadence-walk 1-6-4-5-1 in half-beats. The terminal tonic lands on beat 3 as a **cadential 4-3 suspension** — the descent is held over the V7→I change into a dissonance resolving down to the tonic third, sustained to beat 4 (finding #0145); the beat-3 arrival stands, now with ache, honouring the light-interior-close rule (D017) |
 | E1/E3 travel | SPIN; E2 plateau | PAD-SPIN (octave-rocking pedal LH) |
 | B3 links, echoes | DIALOGUE | B7 pedal | PEDAL-BARIOLAGE | gate | CADENZA |
 
@@ -154,9 +166,18 @@ floor C2–D3; solo states: ≤2 octaves, LH floor lifted. Homorhythm ⇔ tutti.
   tour as `[(arrival_bar, key)]` from the fitted program; `cadences` =
   **exactly one engine CadenceSpec — the final PAC** via
   `cadence_planner.build_cadence_spec(bar=total_bars, slot=CADENCE_SLOT_FINAL,
-  local_key=home)`. The shared driver renders those 2–3 final bars with the
-  ear-approved cadence engine (the one sanctioned hard close under the house
-  flow rule); A′'s Epilog leads into it (…Y P P K → engine close). ALL
+  local_key=home, force_template="cadenza_grande")`. The close is **PINNED to
+  the grand 3-bar descent** (`force_template`, finding #0148): the concerto
+  tutti demands the broad `cadenza_grande` (6-5-4-3-2-1 over a grounded bass),
+  the operator's catalogued grand final flourish — NOT the seed-drawn thin
+  2-bar turn, whose light rhetoric and 2-bar span left the da-capo truncation
+  cutting mid-Epilog (the register cliff). The final gesture is fixed grammar
+  (§8), so the model pins it rather than letting the seeded realisation draw a
+  light close; `build_cadence_spec`/`realise` assert the pinned template is a
+  legal final-PAC candidate. The shared driver renders those 3 final bars with
+  the ear-approved cadence engine (the one sanctioned hard close under the
+  house flow rule); A′'s Epilog runs full-tilt into it (…M · C · Y → grand
+  close), the replay dropping its own trailing P/close cells at the seam. ALL
   interior landings (R1/R3/R5 closes, B5 interior, B7 far-key) are composed by
   the limb renderers (Z + cadence-walk), elided/covered per the flow rule —
   they are deliberately NOT engine cadences, so the budget-demotion default
@@ -187,7 +208,15 @@ floor C2–D3; solo states: ≤2 octaves, LH floor lifted. Homorhythm ⇔ tutti.
   segment). Renderers query `slot_at`/`chord_degrees_in_frame` **at each
   note's own onset** — never once per bar — because the grid is sub-bar
   (this is also why the existing figuration/gait renderers, which sample the
-  barline slot only, are not reused for chain spans).
+  barline slot only, are not reused for chain spans). The da-capo replay of A
+  is truncated where the pinned grand close begins: `_truncation_seam` computes
+  the boundary as `(total_bars − final.bars)` bars and **asserts it is a limb
+  seam** (bar-aligned — every Epilog cell is bar-long — and no earlier than
+  R5's replayed start), so `replay.truncated_at` **drops whole trailing Epilog
+  cells rather than clipping a note-tail** (finding #0148). Because the grand
+  close spans 3 bars and R5's Epilog always trails ≥3 bar-long cells (Y · P …
+  · K+Z), the cut lands cleanly after Y and never orphans the P-cell's
+  octave-drop mid-figure.
 - **`resolve_total_bars`**: band-check + seed-draw as §2.
 - **Registry/tests**: `MODELS` + `VALID_COMPOSITION_MODELS` gain `ritornello`;
   `_FORM_DEFAULT_MIN_BARS`/`_FORM_DEFAULT_BARS_RANGE` gain its geometry;
@@ -238,15 +267,16 @@ third keeping the common tone; M×3; Epilog ≈3 bars with Y before Z; key-stamp
 certificate (head or tonic-pedal-motor plateau); gearbox freeze→walk→sprint
 with pre-cadential freeze; standings budget (§2); exactly one EVADED arrival;
 B owns the minors + register ceiling; far point = iii in the 0.58–0.66 band;
-da-capo frame + third-relation splice; texture-state freeze inside blocks +
-≥3-flip seam rule; 16th currency, 32nds only at cadence eruptions/cadenza;
-summit rationing.
+da-capo frame + third-relation splice; **the grand final close is pinned
+(`cadenza_grande`, 3 bars) — the concerto tutti closes at full tilt, not on a
+seed-drawn light turn (#0148)**; texture-state freeze inside blocks + ≥3-flip
+seam rule; 16th currency, 32nds only at cadence eruptions/cadenza; summit
+rationing.
 
 **Seed-varied**: home key (CLI); idiom draw; all cell instance contours within
 class schemes; chain legs/lengths in range; rung step (−2nd/−5th); B5 loop
 extent (2 vs 3 rungs); episode lengths in range; echo counts; E2 plateau
-length; cascade insertion point in R5's Epilog; da-capo closing-turn figure;
-total bars in band.
+length; cascade insertion point in R5's Epilog; total bars in band.
 
 ## 9. Tests (E003/E004 acceptance)
 
@@ -277,7 +307,12 @@ total bars in band.
 3. **Ear risk** — Y's 2-voice sigh evocation and the B-section tension are
    flagged untested; the audition (3 seeds, standing chain) is the gate; if
    flat, the fallback design is MORE dissonance clock in DIALOGUE states, not
-   texture fattening (voice_count is charter-fixed).
+   texture fattening (voice_count is charter-fixed). **Partly retired
+   (finding #0145):** the B-section tension is no longer struck-only — the B2
+   axis engine and the Epilog P/K cells carry real prepared suspensions (held
+   chord tone → dissonance → down-step resolution) at every half-bar harmony
+   change, the "MORE dissonance clock" the fallback foresaw, realised as genuine
+   held suspensions rather than added re-attacks. The ear still judges quantity.
 4. **Repetition gate** — M motors and pedal states are <3-bar loops or
    climb per bar; the da capo is separated, not consecutive; expected clean.
    If the gate warns on the A′ replay, that is a gate-calibration finding, not

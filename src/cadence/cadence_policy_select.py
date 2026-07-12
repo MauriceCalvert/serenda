@@ -106,6 +106,7 @@ def realise(
     templates_path: Path,
     is_final: bool,
     is_minor: bool,
+    force_template: str | None = None,
 ) -> str:
     """Choose the realisation template: keep the candidates whose gates pass
     and whose template exists for the metre, then pick by the seeded variant.
@@ -121,7 +122,13 @@ def realise(
     keeps the turn finale -- #0045). Interior cadences never draw a
     requires_final candidate. The ungated, non-final, mode-agnostic default
     (cross-validated as the last candidate) guarantees a non-empty result
-    everywhere else."""
+    everywhere else.
+
+    `force_template` lets a composition_model PIN its final gesture (the
+    ritornello's grand tutti close is fixed grammar, not a seed-varied draw,
+    finding #0148) -- but only among this type's legal candidates for the
+    strength/metre/mode/slot, so a model can never smuggle in a template the
+    policy would not itself draw. It suppresses the seeded pick, nothing else."""
     assert ctype in policy.realisation, (
         f"no realisation menu for cadence type {ctype!r}; "
         f"known: {sorted(policy.realisation)}"
@@ -139,18 +146,27 @@ def realise(
             return False
         return metre_key in metres.get(cand.template, frozenset())
 
-    if is_final:
-        final_avail: list[str] = [
-            c.template for c in policy.realisation[ctype]
-            if c.requires_final and _passes(c)
-        ]
-        if final_avail:
-            return final_avail[variant % len(final_avail)]
-
+    final_avail: list[str] = (
+        [c.template for c in policy.realisation[ctype]
+         if c.requires_final and _passes(c)]
+        if is_final else []
+    )
     avail: list[str] = [
         c.template for c in policy.realisation[ctype]
         if not c.requires_final and _passes(c)
     ]
+
+    if force_template is not None:
+        legal: frozenset[str] = frozenset(final_avail) | frozenset(avail)
+        assert force_template in legal, (
+            f"forced cadence template {force_template!r} is not a legal {ctype} "
+            f"candidate at strength {strength}, metre {metre_key} "
+            f"(is_final={is_final}, is_minor={is_minor}); legal: {sorted(legal)}"
+        )
+        return force_template
+
+    if final_avail:
+        return final_avail[variant % len(final_avail)]
     assert avail, (
         f"no realisation for {ctype!r} at strength {strength}, metre {metre_key}; "
         f"the policy's last candidate must be ungated and metre-complete"

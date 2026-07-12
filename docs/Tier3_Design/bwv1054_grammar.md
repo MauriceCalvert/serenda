@@ -225,7 +225,9 @@ observed in Bach): interior PACs land beat 3 and are *always* elided — the nex
 unit's first attack is on the landing beat, or the landing bar's second half is
 already the next unit's link (tail-run, lament link, flat-7 anacrusis). Or
 weakened: texture-thinned landings, soprano off degree 1, instant
-contradiction (tonic → its own dominant-7th in the pickup). Only the final Z +
+contradiction (tonic → its own dominant-7th in the pickup), or covered by a
+cadential 4-3 suspension on beat 3 resolving down to the tonic third (finding
+#0145 — the interior Epilog closes ache without stamping). Only the final Z +
 cadence-walk closes hard, once, struck on beat 3 and held.
 
 **Bass declares the texture**: doubled-octave motor/sweep/walk = tutti;

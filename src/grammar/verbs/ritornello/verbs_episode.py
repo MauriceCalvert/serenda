@@ -15,37 +15,61 @@ from grammar.emit import (
     S16, bar_onset, emit, octave_below, root_pos, slot_of,
 )
 from grammar.tables import cell_row, cell_rows
+from grammar.verbs.ritornello.suspension import emit_suspension, plan_suspension
 from grammar.verbs.ritornello.verbs_solo import _SPIN_SHAPES, _members
 
 _AXIS_CELL: tuple[int, ...] = cell_row("axis_cell")
 _AXIS_CELL_2: tuple[int, ...] = cell_row("axis_cell_2")
+# The bar as one 16-slot diatonic contour (half 1 then half 2): the suspension
+# variant splices a held preparation over a contiguous slot window of it.
+_AXIS_16: tuple[int, ...] = _AXIS_CELL + _AXIS_CELL_2
 _CHAIN_CELLS: tuple[tuple[int, ...], ...] = cell_rows("chain_cells")
+# [prep_slot16, hold16, resolve_dur16] for the beat-3 suspension (cells.yaml).
+_SUSPENSION: tuple[int, ...] = cell_row("suspension_timing")
+
+
+def _axis_lh(notes: list[Note], *, frame: Frame, onset: Fraction) -> None:
+    """Per-half roots with an octave re-strike -- static pitch class per half
+    (oblique against the cell restarts; a stepping quarter walk makes parallel
+    12ths with the axis). The beat-3 root is the suspension's dissonant bass."""
+    for half in (Fraction(0), HALF):
+        hslot: HarmonicSlot = slot_of(frame=frame, onset=onset + half)
+        broot: int = root_pos(frame=frame, slot=hslot, target_midi=LH_SOLO_TARGET)
+        emit(notes, frame=frame, voice=LH, onset=onset + half, dur=QUARTER,
+             pos=broot)
+        emit(notes, frame=frame, voice=LH, onset=onset + half + QUARTER,
+             dur=QUARTER, pos=octave_below(frame=frame, pos=broot, voice=LH))
 
 
 def axis_bar(notes: list[Note], *, frame: Frame, bar_index: int,
-             descent: int) -> None:
-    """F9: the B-section axis-oscillation motor; the axis (and its peak)
-    sit `descent` diatonic steps below the segment's opening axis."""
+             descent: int, suspend: bool = False) -> None:
+    """F9: the B-section axis-oscillation motor; the axis (and its peak) sit
+    `descent` diatonic steps below the segment's opening axis. `suspend` grafts
+    the inner-strand beat-3 suspension chain (finding #0145) where the half-bar
+    harmony changes -- a held dotted-8th preparation resolving down by step."""
     onset: Fraction = bar_onset(frame=frame, bar_index=bar_index)
     slot: HarmonicSlot = slot_of(frame=frame, onset=onset)
     axis: int = root_pos(frame=frame, slot=slot,
                          target_midi=RH_SOLO_TARGET) - descent
-    for half, cell in ((Fraction(0), _AXIS_CELL), (HALF, _AXIS_CELL_2)):
-        for i, off in enumerate(cell):
-            emit(notes, frame=frame, voice=RH,
-                 onset=onset + half + i * S16, dur=S16, pos=axis + off)
-    # LH: per-half roots with an octave re-strike -- static pitch class per
-    # half (oblique against the cell restarts; a stepping quarter walk makes
-    # parallel 12ths with the axis).
-    for half in (Fraction(0), HALF):
-        hslot: HarmonicSlot = slot_of(frame=frame, onset=onset + half)
-        broot: int = root_pos(frame=frame, slot=hslot,
-                              target_midi=LH_SOLO_TARGET)
-        emit(notes, frame=frame, voice=LH, onset=onset + half, dur=QUARTER,
-             pos=broot)
-        emit(notes, frame=frame, voice=LH, onset=onset + half + QUARTER,
-             dur=QUARTER,
-             pos=octave_below(frame=frame, pos=broot, voice=LH))
+    _axis_lh(notes, frame=frame, onset=onset)
+    prep_slot, hold16, resolve16 = _SUSPENSION
+    sus: tuple[int, int] | None = plan_suspension(
+        frame=frame, prep_onset=onset + prep_slot * S16,
+        accent_onset=onset + HALF, target=RH_SOLO_TARGET) if suspend else None
+    if sus is None:
+        for i, off in enumerate(_AXIS_16):
+            emit(notes, frame=frame, voice=RH, onset=onset + i * S16, dur=S16,
+                 pos=axis + off)
+        return
+    first_cont: int = prep_slot + hold16 + resolve16
+    for i, off in enumerate(_AXIS_16):
+        if prep_slot <= i < first_cont:
+            continue
+        emit(notes, frame=frame, voice=RH, onset=onset + i * S16, dur=S16,
+             pos=axis + off)
+    emit_suspension(notes, frame=frame, prep_onset=onset + prep_slot * S16,
+                    hold16=hold16, resolve_dur16=resolve16,
+                    prep_pos=sus[0], resolve_pos=sus[1])
 
 
 def chain_cell_bar(notes: list[Note], *, frame: Frame, bar_index: int) -> None:

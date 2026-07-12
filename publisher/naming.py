@@ -39,22 +39,32 @@ def _key_root(home_key: str, mode: str) -> str:
 
 
 def piece_stem(
-    *, index: int, genre: str, home_key: str, mode: str, ensemble: str | None = None,
+    *, index: int, genre: str, home_key: str, mode: str,
+    ensemble: str | None = None, title: str | None = None,
 ) -> str:
     """The folder-and-artifact stem, e.g. ``001_Prelude_D_Major``. When the piece
     names an ensemble it is appended -- ``005_Minuet_D_Major_Florence`` -- so two
-    renders of the SAME piece through different ensembles get distinct bundles."""
+    renders of the SAME piece through different ensembles get distinct bundles. An
+    explicit `title` (genre YAML) supersedes the genre string AND the ensemble
+    suffix -- ``009_Bach_ritornello_G_Major`` -- the operator's human name for a
+    genre whose registry key (``bwv1054``) is not the piece's title."""
+    name: str = title if title else genre.capitalize()
     stem: str = (
-        f"{index:0{_INDEX_PAD}d}_{genre.capitalize()}_"
+        f"{index:0{_INDEX_PAD}d}_{name}_"
         f"{_key_root(home_key, mode)}_{mode.capitalize()}"
     )
+    if title:
+        return stem
     return f"{stem}_{ensemble.capitalize()}" if ensemble else stem
 
 
-def piece_title(*, genre: str, home_key: str, mode: str) -> str:
+def piece_title(*, genre: str, home_key: str, mode: str,
+                title: str | None = None) -> str:
     """The human title for metadata, e.g. ``Prelude in C Major`` /
-    ``Chaconne in A Minor``."""
-    return f"{genre.capitalize()} in {_key_root(home_key, mode)} {mode.capitalize()}"
+    ``Chaconne in A Minor``. An explicit `title` (underscores read as spaces)
+    supersedes the genre string: ``Bach ritornello in G Major``."""
+    name: str = title.replace("_", " ") if title else genre.capitalize()
+    return f"{name} in {_key_root(home_key, mode)} {mode.capitalize()}"
 
 
 def roman_date(when: date) -> str:

@@ -23,12 +23,18 @@ _ROW_ARITY: dict[str, int] = {
     "turn_bass": 8, "scaffold": 8, "axis_cell": 8, "axis_cell_2": 8,
     "z_descents": 4, "tail_run": 4, "y_bass": 8, "y_pickup": 3,
     "p_ascent": 8, "lament_cell": 16, "relaunch": 4,
+    "suspension_timing": 3, "cadence_suspension": 3,
 }
 _ROWS_ARITY: dict[str, int] = {
     "turn_variants": 16, "spin_shapes": 8, "chain_cells": 8, "pad_walks": 4,
     "k_climbs": 4, "y_cells": 3, "returning_cells": 4, "bariolage_masks": 4,
 }
 _Y_SLOT_MAX: int = 15   # y_cells rows are [slot16, offset, dur16ths]
+# Suspension timing rows are [prep_slot16, hold16, resolve_dur16]; a hold that
+# does not span 2+ sixteenths cannot cross the accent, so the note would be
+# re-struck ON the beat -- an appoggiatura, never a suspension (finding #0145).
+_SUSPENSION_TIMINGS: tuple[str, ...] = ("suspension_timing", "cadence_suspension")
+_SUSPENSION_HOLD_MIN: int = 2
 
 
 def parse_cells(*, data: object, source: str) -> dict[str, tuple]:
@@ -77,6 +83,12 @@ def _check_special(*, tables: dict[str, tuple], source: str) -> None:
         assert all(v in (0, 1) for v in mask), (
             f"{source}: bariolage_masks are 0/1 selectors (0 = pedal, "
             f"1 = upper octave), got {mask}"
+        )
+    for name in _SUSPENSION_TIMINGS:
+        _prep, hold16, _resolve = tables[name]
+        assert hold16 >= _SUSPENSION_HOLD_MIN, (
+            f"{source}: {name} hold {hold16} < {_SUSPENSION_HOLD_MIN} sixteenths "
+            f"cannot cross the accent -- a re-struck beat is no suspension"
         )
 
 

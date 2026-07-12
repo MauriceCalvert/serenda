@@ -84,6 +84,7 @@ def build_cadence_spec(
     policy: CadencePolicy,
     inversion_interval: int,
     cadence_rng: RngSource,
+    force_template: str | None = None,
 ) -> CadenceSpec:
     """The canonical per-cadence pipeline shared by every composition_model:
     slot -> (strength, type) -> tells -> realisation template -> octaves.
@@ -91,6 +92,11 @@ def build_cadence_spec(
     Two seeded draws (A005: RNG in the planner) decorrelate the type choice
     from the realisation choice, so two same-type cadences can still wear
     different gestures.
+
+    `force_template` PINS the realisation (a model whose final gesture is fixed
+    grammar, e.g. the ritornello's grand tutti close, finding #0148); it must be
+    a legal candidate for this slot/type/metre/mode or `realise` asserts. The
+    strength/type/tells and the template-driven span all still flow normally.
     """
     is_minor: bool = not is_major(key=local_key)
     is_triple: bool = metre[0] == 3
@@ -107,7 +113,7 @@ def build_cadence_spec(
     template_name: str = realise(
         policy=policy, ctype=cadence_type, strength=strength, tells=tells,
         metre=metre, variant=real_variant, templates_path=templates_path,
-        is_final=is_final, is_minor=is_minor,
+        is_final=is_final, is_minor=is_minor, force_template=force_template,
     )
     # Span follows the CHOSEN TEMPLATE (P3 template-driven span), so a 1-bar
     # light close, a 2-bar full cadence and the 3-bar grande all flow through one

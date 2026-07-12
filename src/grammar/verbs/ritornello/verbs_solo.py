@@ -56,33 +56,71 @@ def spin_half(notes: list[Note], *, frame: Frame, onset: Fraction,
              pos=members[m])
 
 
-# The plateau/standing texture (PAD): the WITNESS's annexation motor -- the
-# RH recites ONE chord tone in octave alternation (static pitch class =
-# oblique against anything) while the LH carries the animated 1-2-3-2 walk.
-# An RH spin over a moving bass correlates step-for-step and littered the
-# piece with parallel 12ths; the reciting swap is both safer and truer
-# (bwv1054_grammar.md S6: the plateau IS head-motor texture).
+# The plateau/standing texture (PAD): the WITNESS's annexation motor -- the RH
+# recites the triad in octave oscillations (one chord tone per sub-cell, a static
+# pitch class PER MOMENT = oblique against the walking 1-2-3-2 bass) while the LH
+# carries that walk. An RH spin over a moving bass correlates step-for-step and
+# littered the piece with parallel 12ths; the octave recite is both safer and
+# truer (bwv1054_grammar.md S6: the plateau IS head-motor texture). Reciting ONE
+# tone for a whole plateau droned literally, though (#0158), so the recited tone
+# arpeggiates the triad across the plateau -- see the sub-cell constants below.
 _PAD_WALKS: tuple[tuple[int, ...], ...] = cell_rows("pad_walks")
+
+# The PAD reciting arpeggio tiles each half-bar as _PAD_SUBCELLS sub-cells of
+# _PAD_SUBCELL_SIXTEENTHS sixteenths; each sub-cell octave-alternates one of the
+# triad's _PAD_ARPEGGIO_TONES members (root/third/fifth) and the member steps on
+# per sub-cell and per half-bar. Two copies per sub-cell -- never three -- is
+# what keeps a static-harmony plateau off the literal_repeat hard gate while
+# staying the witness's reciting octave-oscillation motor (#0158).
+_PAD_ARPEGGIO_TONES: int = 3
+_PAD_SUBCELLS: int = 2
+_PAD_SUBCELL_SIXTEENTHS: int = 4
+assert _PAD_SUBCELLS * _PAD_SUBCELL_SIXTEENTHS == int(HALF / S16), (
+    "the PAD sub-cells must tile exactly one half-bar of sixteenths; "
+    f"got {_PAD_SUBCELLS}*{_PAD_SUBCELL_SIXTEENTHS} != {int(HALF / S16)}"
+)
 
 
 def spin_bar(notes: list[Note], *, frame: Frame, bar_index: int, variant: int,
              pedal_lh: bool) -> None:
-    """SPIN (travel): RH spins, LH sparse roots. PAD (plateau/standing):
-    RH reciting octave-alternation on the chord third, LH walking pedal."""
+    """SPIN (travel): RH spins, LH sparse roots. PAD (plateau/standing): RH
+    recites the triad in octave oscillations, arpeggiated across the plateau so
+    it never literally loops (#0158); LH walks the pedal."""
     onset: Fraction = bar_onset(frame=frame, bar_index=bar_index)
     for h, half in enumerate((Fraction(0), HALF)):
         slot: HarmonicSlot = slot_of(frame=frame, onset=onset + half)
         broot: int = root_pos(frame=frame, slot=slot, target_midi=LH_SOLO_TARGET)
         if pedal_lh:
-            third: int = chord_steps(frame=frame, slot=slot,
-                                     from_pos=root_pos(frame=frame, slot=slot,
-                                                       target_midi=RH_SOLO_TARGET),
-                                     count=2, step=1)[1]
-            low: int = octave_below(frame=frame, pos=third, voice=RH)
-            recite: tuple[int, int] = (third, low) if (bar_index + h) % 2 == 0 else (low, third)
-            for i in range(8):
-                emit(notes, frame=frame, voice=RH, onset=onset + half + i * S16,
-                     dur=S16, pos=recite[i % 2])
+            # PAD plateau: the witness's reciting octave-oscillation motor, but
+            # ARPEGGIATING the chord across the plateau rather than droning ONE
+            # tone. Each half-bar is two 4-sixteenth sub-cells; each sub-cell
+            # octave-alternates a SINGLE chord tone (a static pitch class per
+            # moment -- still oblique against the walking bass, no parallel
+            # 12ths), and the recited tone steps through the triad members per
+            # sub-cell and per half-bar. So no (pitch,duration) cell survives
+            # three literal copies: the old single-tone recite droned an octave
+            # dyad for whole plateaus (the literal_repeat x16/x24 ruts, #0158);
+            # the arpeggiated recite keeps the plateau alive and loops never.
+            members: tuple[int, ...] = _members(frame=frame, slot=slot,
+                                                target=RH_SOLO_TARGET)
+            half_index: int = 2 * bar_index + h
+            for sub in range(_PAD_SUBCELLS):
+                # A strictly monotonic per-sub-cell index over the whole
+                # plateau: the recited tone advances one triad member and the
+                # octave phase flips EVERY sub-cell, so no two adjacent
+                # sub-cells are identical (the half-bar boundary otherwise
+                # repeats a member and reforms a period-2 rut, #0158).
+                cell_index: int = _PAD_SUBCELLS * half_index + sub
+                tone: int = members[cell_index % _PAD_ARPEGGIO_TONES]
+                low: int = octave_below(frame=frame, pos=tone, voice=RH)
+                pair: tuple[int, int] = (
+                    (tone, low) if cell_index % 2 == 0 else (low, tone)
+                )
+                for i in range(_PAD_SUBCELL_SIXTEENTHS):
+                    emit(notes, frame=frame, voice=RH,
+                         onset=onset + half
+                         + (sub * _PAD_SUBCELL_SIXTEENTHS + i) * S16,
+                         dur=S16, pos=pair[i % 2])
             walk: tuple[int, ...] = _PAD_WALKS[(bar_index + h) % len(_PAD_WALKS)]
             for i, off in enumerate(walk):
                 emit(notes, frame=frame, voice=LH,

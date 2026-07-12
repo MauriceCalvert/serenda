@@ -122,6 +122,13 @@ class ResolvedBrief:
     # half drives the post-engraving render. None = no ensemble (forces or the
     # keyboard default). Mutually exclusive with forces.
     ensemble:               str | None = None
+    # Optional publish TITLE (genre YAML `title:`): the human name the publish
+    # bundle carries in place of the genre string, e.g. "Bach_ritornello" for
+    # the bwv1054 concerto-allegro (a GENERATED ritornello piece, not literally
+    # BWV 1054). When set, the publish stem is `NNN_<title>_<Key>_<Mode>` with
+    # no ensemble suffix; when None the historical `NNN_<Genre>_<Key>_<Mode>[_
+    # <Ensemble>]` naming applies, so every other genre is unchanged.
+    title:                  str | None = None
     # The Form-axis lead-rotation strategy (Phase 4): how the lead hands off
     # across the development/peroration entries. "round_robin" is the
     # historical fixed alternation; "woven" is seed-varied. Drawn in the

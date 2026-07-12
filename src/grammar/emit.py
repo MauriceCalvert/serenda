@@ -64,14 +64,22 @@ def pos_of(*, degree: int, octave: int) -> int:
     return octave * 7 + (degree - 1)
 
 
-def root_pos(*, frame: Frame, slot: HarmonicSlot, target_midi: int) -> int:
-    """The slot chord's root as a diatonic position nearest target_midi."""
+def root_pos(*, frame: Frame, slot: HarmonicSlot, target_midi: int,
+             tie_high: bool = False) -> int:
+    """The slot chord's root as a diatonic position nearest target_midi. On an
+    exact equidistant tie between two octaves, `tie_high` picks the higher one;
+    the default keeps the lower (the historical choice all approved keys were
+    voiced against). `tie_high` is for anchors that must not drop a register
+    below a high neighbour in the sharp keys, where the root can fall exactly
+    between octaves of the target (#0153); it is a no-op wherever one octave is
+    strictly nearer (so G, D and the like stay byte-identical)."""
     degree: int = _root_degree_in_frame(slot=slot, frame_key=frame.seg.local_key)
     best: int | None = None
     for octave in range(0, 9):
         p: int = pos_of(degree=degree, octave=octave)
-        if best is None or abs(frame.pos_midi(p) - target_midi) < abs(
-                frame.pos_midi(best) - target_midi):
+        dp: int = abs(frame.pos_midi(p) - target_midi)
+        db: int = abs(frame.pos_midi(best) - target_midi) if best is not None else -1
+        if best is None or dp < db or (tie_high and dp == db):
             best = p
     assert best is not None, "no octave found for the slot root"
     return best
@@ -105,16 +113,43 @@ def octave_below(*, frame: Frame, pos: int, voice: int) -> int:
 
 def emit(notes: list[Note], *, frame: Frame, voice: int, onset: Fraction,
          dur: Fraction, pos: int) -> None:
-    """One natural-position note, chord-spelled against the slot at onset."""
+    """One natural-position note, chord-spelled against the slot at onset and
+    re-seated inside the compass if the key transposition pushed it out."""
     slot: HarmonicSlot = slot_of(frame=frame, onset=onset)
     midi: int = _spell_chord_tone(natural_midi=frame.pos_midi(pos), slot=slot)
+    midi = _seat_in_compass(midi=midi, slot=slot, voice=voice)
     emit_midi(notes, voice=voice, onset=onset, dur=dur, midi=midi,
               degree=pos % 7 + 1)
 
 
+def _seat_in_compass(*, midi: int, slot: HarmonicSlot, voice: int) -> int:
+    """Re-seat a chord tone the key transposition pushed past the compass onto
+    the NEAREST chord tone inside the compass (finding #0153's "cap the peak
+    member" option, not an octave fold): the figure keeps its place, so no
+    unplayable leap opens against its neighbour, and the harmony is preserved
+    (the seat is another member of the SAME chord). A note already in compass is
+    returned unchanged, so a key that never overflows (G, D) is byte-identical.
+    Deterministic (A005)."""
+    lo, hi = RH_COMPASS if voice == RH else LH_COMPASS
+    if lo <= midi <= hi:
+        return midi
+    ladder: range = range(hi, lo - 1, -1) if midi > hi else range(lo, hi + 1)
+    seated: int | None = next(
+        (p for p in ladder if p % 12 in slot.chord_pcs), None
+    )
+    assert seated is not None, (
+        f"no chord tone of pcs {sorted(slot.chord_pcs)} fits the compass "
+        f"[{lo}, {hi}] for voice {voice}; the chord cannot be seated"
+    )
+    return seated
+
+
 def emit_midi(notes: list[Note], *, voice: int, onset: Fraction, dur: Fraction,
               midi: int, degree: int) -> None:
-    """One explicit-pitch note (chromatic figuration path). Compass-asserted."""
+    """One explicit-pitch note (chromatic figuration path). Compass-asserted:
+    natural-position figures are re-seated in `emit` before they reach here, so
+    a compass breach at this guard is a real register bug (an un-seatable
+    chromatic anchor), not a key transposition."""
     lo, hi = RH_COMPASS if voice == RH else LH_COMPASS
     assert lo <= midi <= hi, (
         f"voice {voice} pitch {midi} outside compass [{lo}, {hi}] at {onset}; "

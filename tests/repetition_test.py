@@ -119,6 +119,38 @@ def check_empty_and_short_voices_are_safe() -> None:
 
 
 # --------------------------------------------------------------------------
+# HARD gate: a 2-pitch oscillation (bariolage / drum / octave tremolo) is an
+# idiom below a multi-bar span, but a real FIGURE is caught at any span, and a
+# multi-bar 2-pitch DRONE is still a rut (operator ruling 2026-07-12, #0158).
+# Each exemption is paired with the fixture the same rule must still catch (E007).
+# --------------------------------------------------------------------------
+
+
+def check_hard_short_octave_bariolage_is_not_flagged() -> None:
+    """Two bars of an octave oscillation (C5<->C4) -- a genuine bariolage/drum
+    idiom, 2 distinct pitches under the multi-bar span floor -- is spared."""
+    notes = _voice(cells=[72, 60] * 8, dur=Fraction(1, 8))  # 16 eighths = 2 bars
+    assert find_loops_in_notes(notes=notes, metre=_METRE, hard=True) == []
+
+
+def check_hard_multibar_octave_drone_is_flagged() -> None:
+    """...but the SAME octave oscillation droning for three bars IS a rut -- the
+    exemption must not swallow the multi-bar drone (E007)."""
+    notes = _voice(cells=[72, 60] * 12, dur=Fraction(1, 8))  # 24 eighths = 3 bars
+    warnings = find_loops_in_notes(notes=notes, metre=_METRE, hard=True)
+    assert warnings and any(w.end_bar - w.start_bar + 1 >= 3 for w in warnings), warnings
+
+
+def check_hard_short_three_pitch_figure_is_still_flagged() -> None:
+    """A real figure (3 distinct pitches) looped three times is a hard fault at
+    ANY span -- the 2-pitch idiom exemption must not spare a >2-distinct rut, the
+    3-pitch arpeggio the hard gate was built to catch (E007)."""
+    notes = _voice(cells=[72, 76, 79, 76] * 3, dur=Fraction(1, 8))  # 12 eighths < 3 bars
+    warnings = find_loops_in_notes(notes=notes, metre=_METRE, hard=True)
+    assert warnings, "a short 3-distinct figure loop was wrongly spared"
+
+
+# --------------------------------------------------------------------------
 # Falsifiable fixtures: real generator output and real Bach.
 # --------------------------------------------------------------------------
 

@@ -14,11 +14,11 @@
 # permutation, shifted cascade cells, the rationed summit -- phase order and
 # downbeat harmonies invariant, surface fresh.
 r1_c1: [hammer, turn, {walkup: {hold_only: false}}, motor, motor, tip,
-        {cascade: {bars: 1}}, y, {p: {echo: false}},
-        {close: {tail_run: true}}]
+        {cascade: {bars: 1}}, y, {p: {echo: false, suspend: true}},
+        {close: {tail_run: true, suspend: true}}]
 r1_c2: [hammer, turn, {walkup: {hold_only: false}}, motor, motor, tip,
-        {cascade: {bars: 2}}, y, {p: {echo: false}},
-        {close: {tail_run: true}}]
+        {cascade: {bars: 2}}, y, {p: {echo: false, suspend: true}},
+        {close: {tail_run: true, suspend: true}}]
 e1_2: [scaffold, chain_cell]
 e1_3: [scaffold, {spin: {variant_offset: 0, pedal_lh: false}}, chain_cell]
 r2_2: [{hammer: {with_anacrusis: false}}, {walkup: {hold_only: true}}]
@@ -27,12 +27,12 @@ e2: [{spin: {repeat: $plateau_bars, variant_offset: $index, pedal_lh: true}},
      {spin: {variant_offset: 0, pedal_lh: false}},
      {spin: {variant_offset: 1, pedal_lh: false}},
      crest_close]
-r3_c1: [motor, motor, tip, {cascade: {bars: 1}}, y, {p: {echo: false}},
+r3_c1: [motor, motor, tip, {cascade: {bars: 1}}, y, {p: {echo: false, suspend: true}},
         {p: {repeat: $echo_count, echo: true, degree_shift: $index}},
-        {close: {tail_run: true}}]
-r3_c2: [motor, motor, tip, {cascade: {bars: 2}}, y, {p: {echo: false}},
+        {close: {tail_run: true, suspend: true}}]
+r3_c2: [motor, motor, tip, {cascade: {bars: 2}}, y, {p: {echo: false, suspend: true}},
         {p: {repeat: $echo_count, echo: true, degree_shift: $index}},
-        {close: {tail_run: true}}]
+        {close: {tail_run: true, suspend: true}}]
 e3_3: [{chain_cell: {repeat: 2}}, crest_close]
 e3_4: [{chain_cell: {repeat: 3}}, crest_close]
 e3_5: [{chain_cell: {repeat: 4}}, crest_close]
@@ -47,29 +47,36 @@ r4_5: [{hammer: {with_anacrusis: false}},
        {spin: {variant_offset: 1, pedal_lh: false}}, crest_close]
 r5_c1: [{motor: {invert: true}}, {motor: {invert: true}},
         {tip: {invert: true}}, {cascade: {bars: 1, variant_shift: 1}}, y,
-        {p: {echo: false}},
+        {p: {echo: false, suspend: true}},
         {p: {repeat: $echo_count, echo: true, degree_shift: $index}},
-        {close: {tail_run: true, summit: true}}]
+        {close: {tail_run: true, summit: true, suspend: true}}]
 r5_c2: [{motor: {invert: true}}, {motor: {invert: true}},
         {tip: {invert: true}}, {cascade: {bars: 2, variant_shift: 1}}, y,
-        {p: {echo: false}},
+        {p: {echo: false, suspend: true}},
         {p: {repeat: $echo_count, echo: true, degree_shift: $index}},
-        {close: {tail_run: true, summit: true}}]
+        {close: {tail_run: true, summit: true, suspend: true}}]
 
 # B part.
 b1: [{lament: {repeat: 4}}]
-b2_4: [{axis: {descent: 0}}, {axis: {descent: 0}}, {axis: {descent: 1}},
-       {axis: {descent: 1}},
+# The axis steps carry suspend:true -- the F9 engine suspends its upper strand
+# wherever the half-bar harmony changes at beat 3 (finding #0145; a single-
+# harmony leg self-gates to no suspension). This is the 2-voice evocation of
+# the witness's inner-string suspension chains (bwv1054_genre.md S10 risk 3).
+b2_4: [{axis: {descent: 0, suspend: true}}, {axis: {descent: 0, suspend: true}},
+       {axis: {descent: 1, suspend: true}}, {axis: {descent: 1, suspend: true}},
        {spin: {repeat: 2, variant_offset: 0, pedal_lh: true}}]
-b2_5: [{axis: {descent: 0}}, {axis: {descent: 0}}, {axis: {descent: 1}},
-       {axis: {descent: 1}}, {axis: {descent: 2}},
+b2_5: [{axis: {descent: 0, suspend: true}}, {axis: {descent: 0, suspend: true}},
+       {axis: {descent: 1, suspend: true}}, {axis: {descent: 1, suspend: true}},
+       {axis: {descent: 2, suspend: true}},
        {spin: {repeat: 2, variant_offset: 0, pedal_lh: true}}]
-b2_6: [{axis: {descent: 0}}, {axis: {descent: 0}}, {axis: {descent: 1}},
-       {axis: {descent: 1}}, {axis: {descent: 2}}, {axis: {descent: 2}},
+b2_6: [{axis: {descent: 0, suspend: true}}, {axis: {descent: 0, suspend: true}},
+       {axis: {descent: 1, suspend: true}}, {axis: {descent: 1, suspend: true}},
+       {axis: {descent: 2, suspend: true}}, {axis: {descent: 2, suspend: true}},
        {spin: {repeat: 2, variant_offset: 0, pedal_lh: true}}]
-b2_7: [{axis: {descent: 0}}, {axis: {descent: 0}}, {axis: {descent: 1}},
-       {axis: {descent: 1}}, {axis: {descent: 2}}, {axis: {descent: 2}},
-       {axis: {descent: 3}},
+b2_7: [{axis: {descent: 0, suspend: true}}, {axis: {descent: 0, suspend: true}},
+       {axis: {descent: 1, suspend: true}}, {axis: {descent: 1, suspend: true}},
+       {axis: {descent: 2, suspend: true}}, {axis: {descent: 2, suspend: true}},
+       {axis: {descent: 3, suspend: true}},
        {spin: {repeat: 2, variant_offset: 0, pedal_lh: true}}]
 b3_launch: [hammer, turn]
 b3_rung_maj: [dialogue, hammer, turn]
@@ -85,7 +92,7 @@ b6b: [{cascade: {bars: 3}}, {spin: {variant_offset: 0, pedal_lh: true}},
       evasion]
 b7_2: [{station: {repeat: 2}}, {bariolage: {repeat: 4, climb: $index}},
        {dim7: {echo_octave_down: false}}, {dim7: {echo_octave_down: true}},
-       {p: {echo: false}}, {close: {tail_run: false}}, gate]
+       {p: {echo: false, suspend: true}}, {close: {tail_run: false, suspend: true}}, gate]
 b7_3: [{station: {repeat: 3}}, {bariolage: {repeat: 4, climb: $index}},
        {dim7: {echo_octave_down: false}}, {dim7: {echo_octave_down: true}},
-       {p: {echo: false}}, {close: {tail_run: false}}, gate]
+       {p: {echo: false, suspend: true}}, {close: {tail_run: false, suspend: true}}, gate]
