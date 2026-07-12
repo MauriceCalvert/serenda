@@ -25,11 +25,11 @@ def _phases(r):
 
 def check_prelude_arch_builds_the_phase_bank():
     """The body is the HEAD -> SPIN -> SPIN -> GATHER -> PEDAL phase-bank (5 typed spans +
-    the cadence), each in its own figure family -- NOT one uniform arpeggio span. Falsifiable:
-    the plain `prelude` genre is a single figuration span."""
+    the cadence): the HEAD and two SPIN spans spin the drawn gesture, the two pedals hold.
+    NOT one uniform span. Falsifiable: the plain `prelude` genre is a single figuration span."""
     phases = _phases(_prelude())
     assert [f.figure_family for f in phases] == [
-        "arpeggio", "arpeggio", "arpeggio", "pedal", "pedal",
+        "spun_gesture", "spun_gesture", "spun_gesture", "pedal", "pedal",
     ], [f.figure_family for f in phases]
     for a, b in zip(phases, phases[1:]):
         assert b.start_bar == a.start_bar + a.bars, (a.start_bar, a.bars, b.start_bar)
@@ -52,7 +52,7 @@ def check_prelude_arch_pedals_are_three_then_two():
 def check_prelude_arch_spin_carrier_swaps():
     """The two SPIN spans TRADE the figure hand-to-hand -- soprano then bass (form_dossier
     S3.2, carrier-swap). Falsifiable: a non-trading prelude keeps both soprano."""
-    spins = [f for f in _phases(_prelude()) if f.figure_family == "arpeggio"][1:3]
+    spins = [f for f in _phases(_prelude()) if f.figure_family == "spun_gesture"][1:3]
     assert [f.lead_role for f in spins] == ["soprano", "bass"], [f.lead_role for f in spins]
 
 
@@ -60,8 +60,32 @@ def check_prelude_arch_spin_withholds_the_tonic():
     """The SPIN body withholds the tonic (no degree 1) so it never cadences internally
     (form_dossier S3.10). Falsifiable: the tonic-anchored figuration cycle resolves home
     mid-body."""
-    for sp in [f for f in _phases(_prelude()) if f.figure_family == "arpeggio"][1:3]:
+    for sp in [f for f in _phases(_prelude()) if f.figure_family == "spun_gesture"][1:3]:
         assert 1 not in sp.progression, (sp.start_bar, sp.progression)
+
+
+def check_prelude_arch_spins_one_invariant_mined_cell():
+    """The HEAD and both SPIN spans carry the SAME drawn cell -- one invariant gesture
+    (shape + coupled rhythm) over travelling harmony, not a per-phase re-draw. Falsifiable:
+    the pre-gesture fixed arpeggio carried no cell; a per-bar-variety engine would differ."""
+    spun = [f for f in _phases(_prelude()) if f.figure_family == "spun_gesture"]
+    cells = [f.spun_cell for f in spun]
+    assert all(c is not None for c in cells), cells
+    assert len({(c.intervals, c.durations) for c in cells}) == 1, [c.intervals for c in cells]
+    cell = cells[0]
+    assert cell.intervals and len(cell.durations) == len(cell.intervals) + 1, (
+        cell.intervals, cell.durations)   # a real, rhythm-coupled gesture
+
+
+def check_prelude_arch_seeds_draw_different_cells():
+    """Different seeds draw DIFFERENT mined openings -- the whole piece differs, not just
+    its final cadence (the seed-near-determinism the fixed arpeggio left). Falsifiable: a
+    seed-independent cell yields one distinct shape across every seed."""
+    heads = {
+        _phases(_prelude(seed=s))[0].spun_cell.intervals
+        for s in (1000, 1001, 1002, 1003, 1004, 1005)
+    }
+    assert len(heads) > 1, f"every seed drew the same cell {heads} -- no seed variety"
 
 
 def check_prelude_arch_composes_fault_clean():

@@ -154,12 +154,15 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # (homophonic block chords) is the Phase 4 sectional-contrast surface; pedal (a
 # broken-chord figure over a held tonic drone) is the pedal-point idiom; suspension
 # (a descending 7-6 chain of prepared suspensions, durezze e ligature) is the
-# suspension_chain idiom. Each is a distinct figuration surface; the figure idioms
+# suspension_chain idiom; spun_gesture (a mined head gesture -- shape AND coupled
+# rhythm -- tiled to fill each chord and sequenced through travelling harmony) is the
+# prelude-arch's invariant SPIN cell (composition_model.prelude_arch). Each is a
+# distinct figuration surface; the figure idioms
 # are selectable via `--idiom`, and the sectional Form assigns a family PER SECTION
 # (FigurationSpec.figure_family).
 VALID_FIGURE_FAMILIES: frozenset[str] = frozenset(
     {"arpeggio", "chromatic", "walk", "scalar", "chordal", "bariolage", "pedal",
-     "suspension"})
+     "suspension", "spun_gesture"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
 

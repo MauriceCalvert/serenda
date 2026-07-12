@@ -8,6 +8,22 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 @dataclass(frozen=True)
+class GestureCell:
+    """The prelude-arch's INVARIANT spun cell: one mined head gesture as a signed diatonic
+    interval SHAPE plus its coupled RHYTHM, drawn once per piece in the planner (A005) and
+    spun -- shape AND rhythm, tiled -- through every HEAD/SPIN chord of the phase-bank arch
+    (composition_model.prelude_arch, the spun_gesture family). One cell per piece: a prelude
+    states one figure, so the choice is shared across the phases and transposed to each
+    successive harmony -- the invariant cell over travelling harmony (form_dossier S3).
+
+    Carried as primitive tuples (NOT a theory.gestures.GestureSeed) because common.domain
+    cannot import the subject generator (which imports domain -- a cycle), exactly as
+    GaitVariant carries its head_intervals/head_durations."""
+    intervals: tuple[int, ...]        # the cell's signed diatonic intervals
+    durations: tuple[Fraction, ...]   # the cell's coupled rhythm (len == len(intervals) + 1)
+
+
+@dataclass(frozen=True)
 class SubjectZones:
     kopfmotiv_end:    int        # exclusive: degrees[0:kopfmotiv_end] is the Kopfmotiv
     fortspinnung_end: int        # exclusive: degrees[kopfmotiv_end:fortspinnung_end] is Fortspinnung

@@ -217,6 +217,14 @@ class FigurationSpec:
     # the SECTION's harmony source, that marks the piece's cadence policy. False (the
     # default) leaves every figure-engine span byte-identical.
     continuous:   bool = False
+    # The prelude-arch's INVARIANT spun cell (spun_gesture family only): the mined
+    # head gesture drawn per seed in the planner and spun -- shape AND coupled rhythm,
+    # tiled -- through each of this span's chords (the HEAD states it, the two SPIN
+    # spans sequence it through the descending fifths, carrier-swapped by lead_role).
+    # None (the default) for every other family/genre, which never sets it -- so they
+    # are byte-identical; the spun_gesture renderer asserts it is present (A005: the
+    # planner must have drawn and carried the cell).
+    spun_cell:    "GestureCell | None" = None
 
     def __post_init__(self) -> None:
         assert self.lead_role in FIGURATION_LEAD_ROLES, (

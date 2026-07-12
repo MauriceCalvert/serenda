@@ -7,10 +7,11 @@ are the grammar (form_dossier S3/S4). This Form realises that phase-bank:
 
     HEAD -> SPIN (carrier-swapped) -> GATHER -> PEDAL -> [terminal cadence]
 
-- **HEAD**   -- a short tonic-prolongation cell (arpeggio over I-ii-V-I), establishes home.
-- **SPIN**   -- the body's developmental heart: the invariant arpeggio cell over a
-  DIATONIC descending-fifths sequence with the tonic WITHHELD (no interior cadence),
-  split into two spans that CARRIER-SWAP the figure hand-to-hand (form_dossier S3.2).
+- **HEAD**   -- states the invariant cell over a short tonic prolongation (I-ii-V-I),
+  establishing both the home key and the figure the whole piece spins.
+- **SPIN**   -- the body's developmental heart: the invariant cell over a DIATONIC
+  descending-fifths sequence with the tonic WITHHELD (no interior cadence), split into
+  two spans that CARRIER-SWAP the figure hand-to-hand (form_dossier S3.2).
 - **GATHER** -- the bass gathers onto a held DOMINANT pedal, the figure spinning above:
   the tension arrival that gives the arch a goal (S3.5, register-descent pedal-gathering).
 - **PEDAL**  -- a held TONIC pedal, the resolution, before the one terminal cadence (S4:
@@ -19,14 +20,24 @@ are the grammar (form_dossier S3/S4). This Form realises that phase-bank:
   shared cadence stamp.
 
 It is the phase-bank on the PROVEN figuration renderers (A007): each phase is a typed
-FigurationSpec carrying its own figure family (arpeggio / pedal), harmonic function and
-register role, rendered by the shared figuration engine -- the variety comes from the
+FigurationSpec carrying its own figure family (spun_gesture / pedal), harmonic function
+and register role, rendered by the shared figuration engine -- the variety comes from the
 CONTRAST between phases (the anti-loop the catalogue prescribes), not from re-authoring
-note production. Determinism (A005): the phase layout is a fixed function of the length;
-no RNG. Single home key (v1): the travel is the arch's harmonic-function + textural
-journey, not key modulation.
+note production.
+
+The invariant cell is a MINED head gesture drawn per seed (choose_head, the per-composer
+mined vocabulary): a signed interval SHAPE plus its coupled RHYTHM, spun -- tiled to fill
+each chord -- through the HEAD and the two SPIN spans (the spun_gesture family). Different
+seeds draw different real Bach openings, so the whole piece differs, not just its final
+cadence (the seed-near-determinism the earlier fixed arpeggio left). "Gestures, not
+templates" (operator 2026-07-12): the cell is a drawn gesture, never a hand-authored
+degree/harmony template. Determinism (A005): the gesture is drawn ONCE in the planner
+(build_sections, off content_rng) and carried on the spans; the executor draws no RNG.
+Single home key (v1): the travel is the arch's harmonic-function + textural journey, not
+key modulation.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -36,6 +47,7 @@ from common.domain import (
     FigurationSpec,
     FormalPlan,
     GeneratedSubjectPair,
+    GestureCell,
     HarmonicGrid,
     Note,
     ResolvedBrief,
@@ -43,9 +55,12 @@ from common.domain import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from figuration.figuration_renderer import render_figuration
+from figuration.melody_core.melody_head import choose_head
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
+from theory.gestures import GestureSeed
+from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
 # Phase bar budgets (form_dossier S1/S4: a SHORT head and short pedals frame a long
@@ -56,7 +71,7 @@ _HEAD_BARS: int = 4
 _GATHER_BARS: int = 3
 _PEDAL_BARS: int = 2
 _MIN_SPIN_BARS: int = 4          # the body must have room to travel (and to carrier-swap)
-_ARPEGGIO_FAMILY: str = "arpeggio"
+_SPUN_FAMILY: str = "spun_gesture"   # HEAD + the two SPIN spans spin the drawn gesture
 _PEDAL_FAMILY: str = "pedal"
 _DOMINANT_DEGREE: int = 5        # the GATHER pedal degree (the dominant pedal)
 _TONIC_DEGREE: int = 1           # the PEDAL degree (the tonic pedal) and head close
@@ -71,13 +86,17 @@ def _tiled(cell: tuple[int, ...], bars: int) -> tuple[int, ...]:
     return tuple(cell[i % len(cell)] for i in range(bars))
 
 
-def _arpeggio_span(
+def _spun_span(
     *, start_bar: int, bars: int, key: str, progression: tuple[int, ...],
     lead_role: str,
 ) -> FigurationSpec:
+    """A HEAD/SPIN span in the spun_gesture family. ``spun_cell`` is left None here --
+    the phase layout is a fixed function of the length (no RNG, so the budget assert is
+    testable standalone); the planner draws the mined cell in build_sections (A005) and
+    fills it onto every spun span before rendering."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
-        progression=progression, figure_family=_ARPEGGIO_FAMILY, lead_role=lead_role,
+        progression=progression, figure_family=_SPUN_FAMILY, lead_role=lead_role,
     )
 
 
@@ -108,15 +127,15 @@ def _phase_spans(*, home_key: str, body_end: int) -> list[FigurationSpec]:
     spin_b: int = spin_total - spin_a
     spans: list[FigurationSpec] = []
     bar: int = 1
-    spans.append(_arpeggio_span(
+    spans.append(_spun_span(
         start_bar=bar, bars=_HEAD_BARS, key=home_key,
         progression=_tiled(_HEAD_CELL, _HEAD_BARS), lead_role="soprano"))
     bar += _HEAD_BARS
-    spans.append(_arpeggio_span(
+    spans.append(_spun_span(
         start_bar=bar, bars=spin_a, key=home_key,
         progression=_tiled(_SPIN_STATIONS, spin_a), lead_role="soprano"))
     bar += spin_a
-    spans.append(_arpeggio_span(
+    spans.append(_spun_span(
         start_bar=bar, bars=spin_b, key=home_key,
         progression=_tiled(_SPIN_STATIONS, spin_b), lead_role="bass"))
     bar += spin_b
@@ -174,6 +193,24 @@ class PreludeArchModel(CompositionModel):
         spans: list[FigurationSpec] = _phase_spans(
             home_key=brief.home_key, body_end=total_bars - final.bars,
         )
+        # Draw the piece's INVARIANT cell here in the planner (A005): one mined head
+        # gesture (choose_head -- the per-composer mined vocabulary, mode-congruent),
+        # spun -- shape AND coupled rhythm -- through every HEAD/SPIN chord. A different
+        # seed draws a different real Bach opening, so the whole piece differs, not just
+        # its final cadence (the seed-variety gap the fixed arpeggio left). Filled onto
+        # the spun_gesture spans; the pedal/cadence phases are untouched. "Gestures, not
+        # templates" (operator 2026-07-12).
+        head: GestureSeed = choose_head(
+            brief=brief, span_bars=total_bars, bl=bar_length(metre=brief.metre),
+            rng=content_rng,
+        )
+        cell: GestureCell = GestureCell(
+            intervals=head.intervals, durations=head.durations,
+        )
+        spans = [
+            replace(fg, spun_cell=cell) if fg.figure_family == _SPUN_FAMILY else fg
+            for fg in spans
+        ]
         validate_figuration_invariants(
             figurations=spans, cadences=cadences, total_bars=total_bars,
         )
