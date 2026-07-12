@@ -41,6 +41,12 @@ forms:
   # Form's own and are not idiom-switched.
   ritornello:
     legal_idioms: [broken_chord, scalar]
+  # The prelude-arch Form (wtc_prelude_analysis): the WTC 846-family phase-bank
+  # (HEAD -> SPIN -> GATHER -> PEDAL -> cadence). The idiom names the SPIN/HEAD figure
+  # family (broken_chord -> arpeggio); the GATHER/PEDAL pedal texture is the Form's own
+  # phase, not an idiom the resolver switches.
+  prelude_arch:
+    legal_idioms: [broken_chord]
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.
@@ -56,7 +62,7 @@ forms:
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
-  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional]}
+  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional, prelude_arch]}
   toccata:   {group: free, default_form: sectional,  legal_forms: [sectional, figuration]}
   fantasia:  {group: free, default_form: sectional,  legal_forms: [sectional]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French

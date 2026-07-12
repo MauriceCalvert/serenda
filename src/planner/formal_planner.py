@@ -95,6 +95,9 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
 _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     "imitative": 12, "figuration": 12, "periodic": 8, "variation": 8,
     "sectional": 12, "ritornello": 128,
+    # prelude_arch needs room for the phase-bank: HEAD 4 + SPIN (>=4) + GATHER 4 +
+    # PEDAL 4 + a 2-bar cadence = 18 minimum; 20 leaves a real spin.
+    "prelude_arch": 20,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "figuration": (30, 40),
@@ -102,6 +105,9 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # Ritornello self-sizes via resolve_total_bars (total = 2A + B within the
     # program band); this range is the required registry entry, not the sizer.
     "ritornello": (128, 162),
+    # A WTC prelude is a ~30-40-bar arch (form_dossier); the fixed head/pedals frame
+    # a spin proportional to the length.
+    "prelude_arch": (30, 40),
 }
 
 

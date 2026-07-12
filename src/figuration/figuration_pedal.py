@@ -17,6 +17,7 @@ reach here on the FigurationSpec; the render is a pure function of them. Reuses 
 arpeggio components wholesale (A007): only the per-bar drone/walk bass switch is new.
 """
 
+from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants import (
@@ -32,8 +33,10 @@ from common.domain import (
     Scoring,
 )
 from figuration._emit import spell_and_emit
-from figuration._skeleton import PosMidi, key_pos_midi, tonic_pedal_midi
-from figuration.figuration_span_frame import _LineRoles, _bar_base_positions, _line_roles
+from figuration._skeleton import PosMidi, key_pos_midi, pedal_midi
+from figuration.figuration_span_frame import (
+    _LineRoles, _bar_base_positions, _imperfect_above, _line_roles,
+)
 from figuration.figuration_arpeggio_voicing import (
     RawNote,
     _BarVoicing,
@@ -54,23 +57,168 @@ PEDAL_FIGURE_VARIANT_COUNT: int = len(FIGURATION_MELODY_PEAK_INDICES)
 # each strike, abutting within the bar and across the seam, so the run sounds as ONE
 # continuous pedal (_is_pedal_at reads it as a pedal point).
 _PEDAL_STRIKE: Fraction = Fraction(1, 2)
-# The drone bass note's scale degree (metadata): the drone IS the frame key's tonic.
-_PEDAL_SCALE_DEGREE: int = 1
+def _seam_safe_open_peak(
+    *, figure_variant: int, peak_indices: tuple[int, ...], ladder: tuple[int, ...],
+    fig_base_pos: int, pedal_pitch: int, pos_midi: PosMidi,
+) -> int:
+    """A DRONE span's OPENING figure peak: the seed-drawn peak (figure_variant), advanced to
+    the first menu peak IMPERFECT against the fixed drone so the seam INTO the span (from a
+    foreign previous span -- the prelude arch's bass-led spin abutting the GATHER pedal) can
+    never be a parallel PERFECT (D013): a third/sixth vertical cannot form parallel
+    fifths/octaves with the previous bar's close. Searching FROM the seed index (wrapping)
+    keeps the opening SEED-VARIED -- different seeds still open differently, they just skip a
+    perfect peak. The triad always has an imperfect member above the drone root, so the search
+    normally clears; the seed's own peak is the defensive fallback."""
+    n: int = len(peak_indices)
+    for step in range(n):
+        off: int = ladder[peak_indices[(figure_variant + step) % n]]
+        pk: int = pos_midi(fig_base_pos + off)
+        if _imperfect_above(max(pk, pedal_pitch), min(pk, pedal_pitch)):
+            return off
+    return ladder[peak_indices[figure_variant % n]]
 
 
 def _pedal_bass_notes(
-    bar_start: Fraction, bar_end: Fraction, pedal_midi: int,
+    bar_start: Fraction, bar_end: Fraction, pedal_pitch: int, pedal_degree: int,
 ) -> list[RawNote]:
-    """One drone bar's bass: the fixed tonic pedal re-struck each _PEDAL_STRIKE and
-    held to the next (a bagpipe drone). The same pitch every strike, abutting within
-    the bar and across the bar seam, so the run sounds as one continuous pedal."""
+    """One drone bar's bass: the fixed pedal (tonic degree 1, or dominant degree 5 for
+    the GATHER phase) re-struck each _PEDAL_STRIKE and held to the next (a bagpipe drone).
+    The same pitch every strike, abutting within the bar and across the bar seam, so the
+    run sounds as one continuous pedal."""
     out: list[RawNote] = []
     strike: Fraction = bar_start
     while strike < bar_end:
         strike_end: Fraction = min(strike + _PEDAL_STRIKE, bar_end)
-        out.append((strike, strike_end - strike, pedal_midi, _PEDAL_SCALE_DEGREE))
+        out.append((strike, strike_end - strike, pedal_pitch, pedal_degree))
         strike = strike_end
     return out
+
+
+@dataclass(frozen=True)
+class _PedalCtx:
+    """The per-span pedal-render invariants, built once so the bar loop stays small (M008)."""
+    spec:           FigurationSpec
+    scoring:        Scoring
+    bar_length:     Fraction
+    metre:          tuple[int, int]
+    harmonic_grid:  HarmonicGrid
+    roles:          _LineRoles
+    fig_voice:      int
+    walk_voice:     int
+    frame_key:      str
+    frame_tonic_pc: int
+    ladder:         tuple[int, ...]
+    max_offset:     int
+    peak_indices:   tuple[int, ...]
+    walk_inst:      Instrument
+    pos_midi:       PosMidi
+    pedal_pitch:    int
+
+
+def _pedal_ctx(
+    spec: FigurationSpec, scoring: Scoring, bar_length: Fraction,
+    metre: tuple[int, int], harmonic_grid: HarmonicGrid,
+) -> _PedalCtx:
+    """Resolve the span's register roles, figure ladder and fixed pedal pitch once."""
+    roles: _LineRoles = _line_roles(spec=spec)
+    frame_key: str = spec.from_key
+    ladder: tuple[int, ...] = FIGURATION_CHORD_TONE_LADDER
+    peak_indices: tuple[int, ...] = (
+        FIGURATION_MELODY_PEAK_INDICES if roles.fig_is_upper
+        else FIGURATION_MELODY_TROUGH_INDICES
+    )
+    walk_inst: Instrument = scoring.assignments[roles.walk_voice]
+    return _PedalCtx(
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
+        harmonic_grid=harmonic_grid, roles=roles, fig_voice=roles.fig_voice,
+        walk_voice=roles.walk_voice, frame_key=frame_key,
+        frame_tonic_pc=parse_key(key=frame_key)[0], ladder=ladder,
+        max_offset=max(ladder), peak_indices=peak_indices, walk_inst=walk_inst,
+        pos_midi=key_pos_midi(key=frame_key),
+        pedal_pitch=pedal_midi(
+            key=frame_key, degree=spec.pedal_degree, target_midi=roles.walk_target,
+            inst_low=walk_inst.sounding_low, inst_high=walk_inst.sounding_high,
+        ),
+    )
+
+
+def _walk_bar(
+    ctx: _PedalCtx, *, bar: int, prev_peak_midi: int | None,
+    prev_walk_midi: int | None, bar_start: Fraction, bar_end: Fraction,
+) -> tuple[list[RawNote], list[RawNote], int, int]:
+    """One WALK bar: the arpeggio figure over the arpeggio family's own veto-at-source
+    walking bass. Returns (figure notes, bass notes, next peak MIDI, next walk MIDI)."""
+    voicing: _BarVoicing = _bar_voicing(
+        bar=bar, roles=ctx.roles, scoring=ctx.scoring, bar_length=ctx.bar_length,
+        harmonic_grid=ctx.harmonic_grid, frame_key=ctx.frame_key,
+        max_offset=ctx.max_offset, ladder=ctx.ladder, peak_indices=ctx.peak_indices,
+        walk_inst=ctx.walk_inst, pos_midi=ctx.pos_midi,
+        prev_peak_midi=prev_peak_midi, prev_walk_midi=prev_walk_midi,
+    )
+    bar_fig, s_count, s_durs, drive = _bar_figure_notes(
+        bar=bar, spec=ctx.spec, slot=voicing.slot, tones=voicing.tones,
+        bar_start=bar_start, bar_length=ctx.bar_length, metre=ctx.metre,
+        pos_midi=ctx.pos_midi,
+    )
+    bass: list[RawNote] = _bar_walk_notes(
+        bar=bar, spec=ctx.spec, roles=ctx.roles, scoring=ctx.scoring,
+        bar_length=ctx.bar_length, metre=ctx.metre, harmonic_grid=ctx.harmonic_grid,
+        frame_key=ctx.frame_key, frame_tonic_pc=ctx.frame_tonic_pc,
+        max_offset=ctx.max_offset, walk_inst=ctx.walk_inst, voicing=voicing,
+        bar_fig=bar_fig, s_count=s_count, s_durs=s_durs, drive=drive,
+        bar_start=bar_start, bar_end=bar_end, pos_midi=ctx.pos_midi,
+    )
+    return bar_fig, bass, voicing.prev_peak_midi, voicing.prev_walk_midi
+
+
+def _drone_peak_off(
+    *, ctx: _PedalCtx, fig_base_pos: int, prev_peak_midi: int | None,
+) -> int:
+    """This drone bar's figure-peak offset: the seam-safe open peak (the span follows
+    another -- guard the seam against a parallel perfect), the raw seed peak (a piece
+    opening), or the threaded emergent-melody peak (mid-span)."""
+    if prev_peak_midi is None and ctx.spec.start_bar > 1:
+        return _seam_safe_open_peak(
+            figure_variant=ctx.spec.figure_variant, peak_indices=ctx.peak_indices,
+            ladder=ctx.ladder, fig_base_pos=fig_base_pos, pedal_pitch=ctx.pedal_pitch,
+            pos_midi=ctx.pos_midi,
+        )
+    if prev_peak_midi is None:
+        return ctx.ladder[ctx.peak_indices[ctx.spec.figure_variant % len(ctx.peak_indices)]]
+    peak_idx: int = min(
+        ctx.peak_indices,
+        key=lambda i: abs(ctx.pos_midi(fig_base_pos + ctx.ladder[i]) - prev_peak_midi),
+    )
+    return ctx.ladder[peak_idx]
+
+
+def _drone_bar(
+    ctx: _PedalCtx, *, bar: int, prev_peak_midi: int | None,
+    bar_start: Fraction, bar_end: Fraction,
+) -> tuple[list[RawNote], list[RawNote], int]:
+    """One DRONE bar: the SAME arpeggio figure closing IMPERFECT above the fixed pedal (so
+    the bar seam is imperfect), over the re-struck drone. The emergent-melody peak threads
+    across drone and walk bars alike. Returns (figure notes, bass notes, next peak MIDI)."""
+    slot, fig_base_pos, _walk_base_pos = _bar_base_positions(
+        bar=bar, roles=ctx.roles, scoring=ctx.scoring, bar_length=ctx.bar_length,
+        harmonic_grid=ctx.harmonic_grid, frame_key=ctx.frame_key, max_offset=ctx.max_offset,
+    )
+    peak_off: int = _drone_peak_off(
+        ctx=ctx, fig_base_pos=fig_base_pos, prev_peak_midi=prev_peak_midi,
+    )
+    tones: list[int] = _figure_tones(
+        fig_base_pos=fig_base_pos, walk_midi=ctx.pedal_pitch, ladder=ctx.ladder,
+        peak_off=peak_off, fig_is_upper=ctx.roles.fig_is_upper, pos_midi=ctx.pos_midi,
+        bar=bar,
+    )
+    bar_fig, _s_count, _s_durs, _drive = _bar_figure_notes(
+        bar=bar, spec=ctx.spec, slot=slot, tones=tones, bar_start=bar_start,
+        bar_length=ctx.bar_length, metre=ctx.metre, pos_midi=ctx.pos_midi,
+    )
+    bass: list[RawNote] = _pedal_bass_notes(
+        bar_start, bar_end, ctx.pedal_pitch, ctx.spec.pedal_degree,
+    )
+    return bar_fig, bass, ctx.pos_midi(fig_base_pos + peak_off)
 
 
 def _render_pedal_span(
@@ -81,99 +229,41 @@ def _render_pedal_span(
     harmonic_grid: HarmonicGrid,
     tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
-    """Render the pedal idiom's body: a continuous arpeggio figure over a bass that is
-    a held tonic DRONE on the drone bars and a voice-led WALK on the rest
-    (spec.pedal_walk_bars). Held drone, so no figure-trading: lead_role must be
-    soprano."""
+    """Render the pedal idiom's body: a continuous arpeggio figure over a bass that is a
+    held DRONE on the drone bars (spec.pedal_degree: tonic, or the dominant for the prelude
+    arch's GATHER) and a voice-led WALK on the rest (spec.pedal_walk_bars). Held drone, so no
+    figure-trading: lead_role must be soprano."""
     assert spec.lead_role == "soprano", (
         f"the pedal idiom runs the figure high over the bass; lead_role must be "
         f"'soprano', got {spec.lead_role!r}. Fix the figuration model."
     )
+    ctx: _PedalCtx = _pedal_ctx(
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
+        harmonic_grid=harmonic_grid,
+    )
     walk_bars: frozenset[int] = spec.pedal_walk_bars or frozenset()
-    roles: _LineRoles = _line_roles(spec=spec)
-    fig_voice: int = roles.fig_voice
-    walk_voice: int = roles.walk_voice
-    frame_key: str = spec.from_key
-    frame_tonic_pc: int = parse_key(key=frame_key)[0]
-    ladder: tuple[int, ...] = FIGURATION_CHORD_TONE_LADDER
-    max_offset: int = max(ladder)
-    peak_indices: tuple[int, ...] = (
-        FIGURATION_MELODY_PEAK_INDICES if roles.fig_is_upper
-        else FIGURATION_MELODY_TROUGH_INDICES
-    )
-    walk_inst: Instrument = scoring.assignments[walk_voice]
-    pos_midi: PosMidi = key_pos_midi(key=frame_key)
-    pedal_midi: int = tonic_pedal_midi(
-        key=frame_key, target_midi=roles.walk_target,
-        inst_low=walk_inst.sounding_low, inst_high=walk_inst.sounding_high,
-    )
-    # The seed-drawn OPENING figure peak (A005): the emergent melody threads from it.
-    open_peak_off: int = ladder[peak_indices[spec.figure_variant % len(peak_indices)]]
-
-    raw: dict[int, list[RawNote]] = {fig_voice: [], walk_voice: []}
+    raw: dict[int, list[RawNote]] = {ctx.fig_voice: [], ctx.walk_voice: []}
     prev_peak_midi: int | None = None
     prev_walk_midi: int | None = None
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         bar_start: Fraction = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length
         if bar in walk_bars:
-            voicing: _BarVoicing = _bar_voicing(
-                bar=bar, roles=roles, scoring=scoring, bar_length=bar_length,
-                harmonic_grid=harmonic_grid, frame_key=frame_key,
-                max_offset=max_offset, ladder=ladder, peak_indices=peak_indices,
-                walk_inst=walk_inst, pos_midi=pos_midi,
-                prev_peak_midi=prev_peak_midi, prev_walk_midi=prev_walk_midi,
+            fig, bass, prev_peak_midi, prev_walk_midi = _walk_bar(
+                ctx, bar=bar, prev_peak_midi=prev_peak_midi,
+                prev_walk_midi=prev_walk_midi, bar_start=bar_start, bar_end=bar_end,
             )
-            prev_peak_midi = voicing.prev_peak_midi
-            prev_walk_midi = voicing.prev_walk_midi
-            bar_fig, s_count, s_durs, drive = _bar_figure_notes(
-                bar=bar, spec=spec, slot=voicing.slot, tones=voicing.tones,
-                bar_start=bar_start, bar_length=bar_length, metre=metre,
-                pos_midi=pos_midi,
-            )
-            raw[fig_voice].extend(bar_fig)
-            raw[walk_voice].extend(_bar_walk_notes(
-                bar=bar, spec=spec, roles=roles, scoring=scoring,
-                bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
-                frame_key=frame_key, frame_tonic_pc=frame_tonic_pc,
-                max_offset=max_offset, walk_inst=walk_inst, voicing=voicing,
-                bar_fig=bar_fig, s_count=s_count, s_durs=s_durs, drive=drive,
-                bar_start=bar_start, bar_end=bar_end, pos_midi=pos_midi,
-            ))
-            continue
-        # DRONE bar: the SAME arpeggio figure, closing IMPERFECT above the fixed pedal
-        # (so the bar seam is imperfect), over a held tonic drone. The emergent-melody
-        # peak threads across drone and walk bars alike, so the figure never leaps.
-        slot, fig_base_pos, _walk_base_pos = _bar_base_positions(
-            bar=bar, roles=roles, scoring=scoring, bar_length=bar_length,
-            harmonic_grid=harmonic_grid, frame_key=frame_key, max_offset=max_offset,
-        )
-        if prev_peak_midi is None:
-            peak_off: int = open_peak_off
         else:
-            threaded: int = prev_peak_midi
-            peak_idx: int = min(
-                peak_indices,
-                key=lambda i: abs(pos_midi(fig_base_pos + ladder[i]) - threaded),
+            fig, bass, prev_peak_midi = _drone_bar(
+                ctx, bar=bar, prev_peak_midi=prev_peak_midi,
+                bar_start=bar_start, bar_end=bar_end,
             )
-            peak_off = ladder[peak_idx]
-        tones: list[int] = _figure_tones(
-            fig_base_pos=fig_base_pos, walk_midi=pedal_midi, ladder=ladder,
-            peak_off=peak_off, fig_is_upper=roles.fig_is_upper, pos_midi=pos_midi,
-            bar=bar,
-        )
-        bar_fig, _s_count, _s_durs, _drive = _bar_figure_notes(
-            bar=bar, spec=spec, slot=slot, tones=tones, bar_start=bar_start,
-            bar_length=bar_length, metre=metre, pos_midi=pos_midi,
-        )
-        raw[fig_voice].extend(bar_fig)
-        raw[walk_voice].extend(_pedal_bass_notes(bar_start, bar_end, pedal_midi))
-        prev_peak_midi = pos_midi(fig_base_pos + peak_off)
-        prev_walk_midi = pedal_midi
-
+            prev_walk_midi = ctx.pedal_pitch
+        raw[ctx.fig_voice].extend(fig)
+        raw[ctx.walk_voice].extend(bass)
     tracer.trace_decision(
         f"L2f Figuration bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{frame_key}: pedal sections -- arpeggio figure (v{fig_voice}) over "
-        f"drone/walk bass (v{walk_voice}), {len(walk_bars)} walk bar(s)"
+        f"{ctx.frame_key}: pedal sections -- arpeggio figure (v{ctx.fig_voice}) over "
+        f"drone/walk bass (v{ctx.walk_voice}), {len(walk_bars)} walk bar(s)"
     )
     return spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)

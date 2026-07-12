@@ -200,6 +200,12 @@ class FigurationSpec:
     # seed-drawn drone/walk section layout. None (the default) means not a sectioned
     # pedal piece; every other span leaves it None and is byte-identical.
     pedal_walk_bars: "frozenset[int] | None" = None
+    # The pedal idiom's drone scale DEGREE (pedal render only): 1 = the tonic drone (the
+    # default, byte-identical for every existing pedal/gait span); 5 = the DOMINANT pedal,
+    # the WTC prelude's GATHER phase (the bass gathers onto a held dominant as the tension
+    # arrival before the tonic-pedal close, wtc_prelude_analysis form_dossier S3). Only the
+    # prelude-arch model's gather span sets it to 5.
+    pedal_degree: int = 1
     # THROUGH-COMPOSED (continuous) span (#0152): the span's harmony lives ENTIRELY
     # in the HarmonicGrid -- a modulating, off-bar (chord-grained) slot stream -- not
     # in a per-bar ``progression``, and it is rendered by the idiom's own continuous
@@ -211,6 +217,14 @@ class FigurationSpec:
     # the SECTION's harmony source, that marks the piece's cadence policy. False (the
     # default) leaves every figure-engine span byte-identical.
     continuous:   bool = False
+    # The prelude-arch's INVARIANT spun cell (spun_gesture family only): the mined
+    # head gesture drawn per seed in the planner and spun -- shape AND coupled rhythm,
+    # tiled -- through each of this span's chords (the HEAD states it, the two SPIN
+    # spans sequence it through the descending fifths, carrier-swapped by lead_role).
+    # None (the default) for every other family/genre, which never sets it -- so they
+    # are byte-identical; the spun_gesture renderer asserts it is present (A005: the
+    # planner must have drawn and carried the cell).
+    spun_cell:    "GestureCell | None" = None
 
     def __post_init__(self) -> None:
         assert self.lead_role in FIGURATION_LEAD_ROLES, (

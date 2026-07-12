@@ -11,6 +11,7 @@ rationale.
 from common.constants_root import _ROOT
 
 from common.constants_taxonomy import (
+    CONTINUOUS_FLOW_IDIOMS,
     FORTSPINNUNG_IDIOM,
     IDIOM_FIGURE_FAMILY,
     LEGALITY_PATH,

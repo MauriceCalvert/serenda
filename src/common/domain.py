@@ -21,6 +21,7 @@ from common.domain_note import (
 from common.domain_subject import (
     ContinuationCandidate,
     GeneratedSubjectPair,
+    GestureCell,
     SubjectPair,
     SubjectScore,
     SubjectZones,

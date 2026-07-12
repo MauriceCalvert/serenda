@@ -3,8 +3,8 @@ src/brief/brief_resolver_genre.py::_resolve_figure_family) plus the figuration-F
 idiom legality (data/taxonomy/legality.yaml, resolved by vector_resolver).
 
 The built figure idioms map to a family; a legal-but-unbuilt idiom
-(suspension_chain / dialogue / batterie) is a HARD, named error -- never a silent
-fall-through to arpeggio. These fixtures ship WITH the pedal/chordal wiring: the
+(dialogue / batterie) is a HARD, named error -- never a silent fall-through to
+arpeggio. These fixtures ship WITH the pedal/chordal/suspension wiring: the
 reject case (an unbuilt idiom must still throw) is the falsifiable guard.
 """
 
@@ -34,6 +34,7 @@ def check_built_idioms_map_to_their_families() -> None:
     assert _family("broken_chord") == "arpeggio"
     assert _family("scalar") == "scalar"
     assert _family("bariolage") == "bariolage"
+    assert _family("suspension_chain") == "suspension"
 
 
 def check_unbuilt_idiom_is_a_hard_error() -> None:
@@ -41,7 +42,7 @@ def check_unbuilt_idiom_is_a_hard_error() -> None:
     its family throws (obvious-default-or-throw, never a silent arpeggio). This is
     the falsifiable reject fixture: were pedal/chordal wired by widening the map to
     swallow everything, this would stop raising."""
-    for idiom in ("suspension_chain", "dialogue", "batterie"):
+    for idiom in ("dialogue", "batterie"):
         with pytest.raises(ValueError, match="no figure realisation"):
             _family(idiom)
 

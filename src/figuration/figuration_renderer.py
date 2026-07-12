@@ -39,6 +39,8 @@ from figuration.figuration_chordal import _render_chordal_span
 from figuration.figuration_chromatic import _render_chromatic_span
 from figuration.figuration_pedal import _render_pedal_span
 from figuration.figuration_scalar import _render_scalar_span
+from figuration.figuration_spun_gesture import _render_spun_gesture_span
+from figuration.figuration_suspension import _render_suspension_span
 from figuration.figuration_walk import _render_walk_span
 from figuration.figuration_walk_line import _first_legal_bass, _walk_parallel
 from tracer import NULL_TRACER, Tracer
@@ -65,12 +67,16 @@ _FIGURE_FAMILIES = {
     "walk": _render_walk_span,
     "chordal": _render_chordal_span,
     "bariolage": _render_bariolage_span,
+    "suspension": _render_suspension_span,
 }
-# The metre-aware families (a walking bass): the arpeggio family and the pedal idiom
-# (a continuous arpeggio figure over an alternating drone/walk bass).
+# The metre-aware families (they need the metre to place the strong beats their
+# bass rides): the arpeggio family, the pedal idiom (a continuous arpeggio figure
+# over an alternating drone/walk bass), and the spun_gesture cell (a mined head
+# gesture tiled per chord over a strong-beat support voice -- the prelude-arch SPIN).
 _METRE_FAMILIES = {
     "arpeggio": _render_arpeggio_span,
     "pedal": _render_pedal_span,
+    "spun_gesture": _render_spun_gesture_span,
 }
 
 
