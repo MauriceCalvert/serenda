@@ -41,10 +41,11 @@ def check_rejects_unknown_idiom() -> None:
 
 
 def check_rejects_idiom_illegal_for_form() -> None:
-    # chordal is not a legal idiom on the figuration Form.
+    # chromatic is not a legal idiom on the sectional Form (a prelude may take
+    # sectional, but sectional admits only fortspinnung/scalar/chordal/pedal/bariolage).
     with pytest.raises(AssertionError, match="illegal for Form"):
-        _resolve({"occasion": "prelude", "form": "figuration",
-                  "idiom": "chordal", "seed": 42})
+        _resolve({"occasion": "prelude", "form": "sectional",
+                  "idiom": "chromatic", "seed": 42})
 
 
 def check_rejects_unknown_occasion() -> None:

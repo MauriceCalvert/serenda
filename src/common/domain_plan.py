@@ -189,6 +189,17 @@ class FigurationSpec:
     # bare 3-tone arpeggio lacks). False (the default) leaves every span byte-identical;
     # only the wtc_arc prelude sets it.
     held_inner:   bool = False
+    # The pedal idiom's per-piece opening figure peak (pedal render only): an index
+    # into the figure peak menu, seed-drawn in the planner (A005). The emergent melody
+    # threads from the opening peak, so the drawn peak steers the whole top line and
+    # different seeds open differently. 0 (the default) leaves every non-pedal span
+    # byte-identical (only the pedal render reads it).
+    figure_variant: int = 0
+    # The pedal idiom's per-bar bass mode (pedal render only): the ABSOLUTE bars that
+    # WALK (a voice-led walking bass) rather than DRONE (a held tonic pedal) -- the
+    # seed-drawn drone/walk section layout. None (the default) means not a sectioned
+    # pedal piece; every other span leaves it None and is byte-identical.
+    pedal_walk_bars: "frozenset[int] | None" = None
 
     def __post_init__(self) -> None:
         assert self.lead_role in FIGURATION_LEAD_ROLES, (

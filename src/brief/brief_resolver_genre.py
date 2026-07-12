@@ -35,13 +35,14 @@ def _resolve_figure_family(*, merged: dict, model: CompositionModel) -> str:
     (IDIOM_FIGURE_FAMILY: broken_chord -> arpeggio, chromatic -> chromatic); an
     explicit ``figure_family:`` in the YAML/brief still overrides (the legacy
     control). broken_chord is the historical default, so a genre that pins
-    ``idiom: broken_chord`` is byte-identical. The four built figure idioms
-    (broken_chord, chromatic, walking_bass, scalar) map to a family; the
-    fortspinnung idiom renders through the TOWER (not a figure family), so it is
-    inert here (FigurationModel dispatches it before the figure engine). Any other
-    figuration idiom (pedal, dialogue, suspension_chain, batterie) is legal in the
-    matrix but has no figure realisation yet -- a hard, named error, NOT a silent
-    fall-through to arpeggio (obvious-default-or-throw).
+    ``idiom: broken_chord`` is byte-identical. The built figure idioms
+    (broken_chord, chromatic, walking_bass, scalar, bariolage, chordal, pedal) map
+    to a family (IDIOM_FIGURE_FAMILY); the fortspinnung idiom renders through the
+    TOWER (not a figure family), so it is inert here (FigurationModel dispatches it
+    before the figure engine). Any other figuration idiom (dialogue,
+    suspension_chain, batterie) is legal in the matrix but has no figure
+    realisation yet -- a hard, named error, NOT a silent fall-through to arpeggio
+    (obvious-default-or-throw).
 
     Off the figuration Form the field is inert (periodic/variation/imitative
     ignore it), so it keeps the historical arpeggio default unvalidated against
@@ -75,7 +76,7 @@ def _resolve_figure_family(*, merged: dict, model: CompositionModel) -> str:
         raise ValueError(
             f"idiom {idiom!r} has no figure realisation on the figuration Form. "
             f"Built figure idioms: {sorted(IDIOM_FIGURE_FAMILY)} (plus fortspinnung "
-            f"via the tower). pedal / suspension_chain / dialogue / batterie are "
+            f"via the tower). suspension_chain / dialogue / batterie are "
             f"legal on figuration but not yet built (genre_taxonomy.md debt)."
         )
     assert derived in VALID_FIGURE_FAMILIES, (

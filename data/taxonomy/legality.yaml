@@ -25,7 +25,7 @@
 forms:
   figuration:
     legal_idioms: [broken_chord, chromatic, walking_bass, fortspinnung, scalar,
-                   dialogue, pedal, suspension_chain, batterie, bariolage]
+                   dialogue, pedal, suspension_chain, batterie, bariolage, chordal]
   imitative:
     legal_idioms: [dialogue, fortspinnung]
   periodic:

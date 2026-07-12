@@ -37,6 +37,7 @@ from figuration.figuration_arpeggio import _render_arpeggio_span
 from figuration.figuration_bariolage import _render_bariolage_span
 from figuration.figuration_chordal import _render_chordal_span
 from figuration.figuration_chromatic import _render_chromatic_span
+from figuration.figuration_pedal import _render_pedal_span
 from figuration.figuration_scalar import _render_scalar_span
 from figuration.figuration_walk import _render_walk_span
 from figuration.figuration_walk_line import _first_legal_bass, _walk_parallel
@@ -55,15 +56,21 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 # The held-bass / held-upper figure families, keyed by figure_family. Each takes
 # the same (spec, scoring, bar_length, harmonic_grid, tracer) signature. The
-# arpeggio family is dispatched separately (it needs the metre for its walking
-# bass); this map covers the others (genre_taxonomy.md idioms chromatic, scalar,
-# walking_bass).
+# arpeggio and pedal families are dispatched separately (they need the metre for
+# their walking bass); this map covers the others (genre_taxonomy.md idioms
+# chromatic, scalar, walking_bass).
 _FIGURE_FAMILIES = {
     "chromatic": _render_chromatic_span,
     "scalar": _render_scalar_span,
     "walk": _render_walk_span,
     "chordal": _render_chordal_span,
     "bariolage": _render_bariolage_span,
+}
+# The metre-aware families (a walking bass): the arpeggio family and the pedal idiom
+# (a continuous arpeggio figure over an alternating drone/walk bass).
+_METRE_FAMILIES = {
+    "arpeggio": _render_arpeggio_span,
+    "pedal": _render_pedal_span,
 }
 
 
@@ -90,11 +97,11 @@ def render_figuration(
     assert figure_family in VALID_FIGURE_FAMILIES, (
         f"unknown figure_family {figure_family!r}"
     )
-    # The held-bass/held-upper families take a common signature; the arpeggio
-    # family additionally needs the metre (its walking bass is metre-aware).
+    # The held-bass/held-upper families take a common signature; the metre-aware
+    # families (arpeggio, pedal) additionally need the metre for their walking bass.
     # Declarative dispatch (A001: no if-chain) -- adding a family is one entry.
-    if figure_family == "arpeggio":
-        return _render_arpeggio_span(
+    if figure_family in _METRE_FAMILIES:
+        return _METRE_FAMILIES[figure_family](
             spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
             harmonic_grid=harmonic_grid, tracer=tracer,
         )

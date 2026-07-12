@@ -151,11 +151,12 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # which family the figuration renderer realises.
 # arpeggio (broken_chord) and chromatic are the original two; walk (walking_bass)
 # and scalar (passaggi) are the genre_taxonomy.md Phase 2 additions; chordal
-# (homophonic block chords) is the Phase 4 sectional-contrast surface. Each is a
+# (homophonic block chords) is the Phase 4 sectional-contrast surface; pedal (a
+# broken-chord figure over a held tonic drone) is the pedal-point idiom. Each is a
 # distinct figuration surface; the figure idioms are selectable via `--idiom`, and
 # the sectional Form assigns a family PER SECTION (FigurationSpec.figure_family).
 VALID_FIGURE_FAMILIES: frozenset[str] = frozenset(
-    {"arpeggio", "chromatic", "walk", "scalar", "chordal", "bariolage"})
+    {"arpeggio", "chromatic", "walk", "scalar", "chordal", "bariolage", "pedal"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
 

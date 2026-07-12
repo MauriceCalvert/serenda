@@ -53,10 +53,18 @@ _DACAPO_A_FRACTION: float = 0.4
 _DACAPO_A2_FRACTION: float = 0.6
 
 # The idiom -> figure-family map the sectional model draws its section textures
-# from: the four figure idioms plus chordal (the homophonic contrast block). An
-# idiom outside this set (fortspinnung via the tower, pedal) is not yet a sectional
-# section texture -- a hard, named error, no silent fallback.
-_SECTION_FAMILY: dict[str, str] = {**IDIOM_FIGURE_FAMILY, "chordal": "chordal"}
+# from: a CURATED SUBSET of IDIOM_FIGURE_FAMILY -- the figure idioms whose family is
+# a self-contained per-section texture, plus chordal (the homophonic contrast
+# block). Deliberately decoupled from IDIOM_FIGURE_FAMILY's full membership: adding
+# a figuration idiom (e.g. pedal, a WHOLE-PIECE drone, not a section texture) does
+# NOT silently become a sectional section. An idiom outside this set (fortspinnung
+# via the tower, pedal) is not yet a sectional section texture -- a hard, named
+# error, no silent fallback.
+_SECTION_IDIOMS: frozenset[str] = frozenset(
+    {"broken_chord", "chromatic", "walking_bass", "scalar", "bariolage", "chordal"})
+_SECTION_FAMILY: dict[str, str] = {
+    idiom: IDIOM_FIGURE_FAMILY[idiom] for idiom in _SECTION_IDIOMS
+}
 
 
 def _section_families(running_idiom: str | None) -> tuple[str, str]:

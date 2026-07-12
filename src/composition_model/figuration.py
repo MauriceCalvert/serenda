@@ -6,6 +6,7 @@ toccata figuration. This strategy holds the behaviour that used to live
 behind `is_figuration` in brief_resolver, formal_planner and driver.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -20,7 +21,8 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from common.constants import FORTSPINNUNG_IDIOM
+from common.constants import FORTSPINNUNG_IDIOM, PEDAL_IDIOM
+from figuration.figuration_pedal import PEDAL_FIGURE_VARIANT_COUNT
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.fortspinnung_model import FortspinnungModel
 from figuration.figuration_renderer import render_figuration
@@ -38,6 +40,38 @@ from tracer import NULL_TRACER, Tracer
 # single bar. Module-private (only the figuration model's lead-role planner
 # reads it), so it lives here at minimal scope.
 _MIN_TRADE_SPAN_BARS: int = 2
+
+# The pedal idiom renders "as a section" (operator 2026-07-12): the bass alternates
+# a held DRONE and a voice-led WALK in blocks of a few bars, starting AND finishing on
+# a drone. Each block's length is SEED-DRAWN from these choices (A005), so the section
+# layout differs across seeds. Module-private (only the pedal planner reads them).
+_PEDAL_SECTION_BAR_CHOICES: tuple[int, ...] = (3, 4, 5)
+
+
+def _draw_pedal_walk_bars(
+    spans: list[FigurationSpec], content_rng: "RngSource",
+) -> frozenset[int]:
+    """The seed-drawn drone/walk section layout for the pedal idiom: alternating blocks
+    of a few bars (drawn from _PEDAL_SECTION_BAR_CHOICES, A005), STARTING on a drone and
+    FINISHING on a drone. Returns the set of bars that WALK (a voice-led walking bass);
+    the rest DRONE (a held tonic pedal). Runs across the whole body so the texture keeps
+    alternating through any span/key seam. The single continuous figure over these bars
+    is what the pedal render lays down -- only the bass mode switches (figuration_pedal)."""
+    body: list[int] = sorted(
+        b for sp in spans for b in range(sp.start_bar, sp.start_bar + sp.bars)
+    )
+    blocks: list[tuple[list[int], bool]] = []
+    idx: int = 0
+    i: int = 0
+    while i < len(body):
+        length: int = content_rng.choice(_PEDAL_SECTION_BAR_CHOICES)
+        blocks.append((body[i:i + length], idx % 2 == 1))  # even block = drone, odd = walk
+        i += length
+        idx += 1
+    if blocks and blocks[-1][1]:
+        # "finish with drone": a trailing walk block closes on a drone instead.
+        blocks[-1] = (blocks[-1][0], False)
+    return frozenset(b for block, is_walk in blocks if is_walk for b in block)
 
 
 def _span(
@@ -304,6 +338,11 @@ class FigurationModel(CompositionModel):
                 cadences=cadences, key_journey=key_journey, total_bars=total_bars,
                 content_rng=content_rng, tracer=tracer,
             )
+        if brief.idiom == PEDAL_IDIOM:
+            return self._build_pedal_sections(
+                brief=brief, cadences=cadences, key_journey=key_journey,
+                total_bars=total_bars, content_rng=content_rng, tracer=tracer,
+            )
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
             figure_trading=brief.figure_trading, harmonic_shape=brief.harmonic_shape,
@@ -328,6 +367,40 @@ class FigurationModel(CompositionModel):
             harmonic_grid=harmonic_grid,
         )
 
+    def _build_pedal_sections(
+        self, *, brief: ResolvedBrief, cadences: list[CadenceSpec],
+        key_journey: list[tuple[int, str]], total_bars: int,
+        content_rng: "RngSource", tracer: Tracer,
+    ) -> PlanSections:
+        """The pedal idiom's SEED-DRAWN sectioned plan (operator 2026-07-12): the
+        figuration span(s) carry a per-bar drone/walk layout and an opening figure peak,
+        both drawn HERE in the planner (A005). The render (figuration_pedal) lays ONE
+        continuous figure over the whole body and only switches the bass drone<->walk,
+        so every seam is clean by construction. Seeds differ in the section layout and
+        the opening figure trajectory, not just the cadence."""
+        spans: list[FigurationSpec] = _figuration_spans(
+            cadences=cadences, key_journey=key_journey, total_bars=total_bars,
+            figure_trading=False, harmonic_shape=brief.harmonic_shape,
+        )
+        walk_bars: frozenset[int] = _draw_pedal_walk_bars(
+            spans=spans, content_rng=content_rng,
+        )
+        figure_variant: int = content_rng.randrange(PEDAL_FIGURE_VARIANT_COUNT)
+        spans = [
+            replace(sp, pedal_walk_bars=walk_bars, figure_variant=figure_variant)
+            for sp in spans
+        ]
+        validate_figuration_invariants(
+            figurations=spans, cadences=cadences, total_bars=total_bars,
+        )
+        harmonic_grid: HarmonicGrid = plan_harmonic_grid(
+            key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
+            total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
+        )
+        return PlanSections(
+            entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
+        )
+
     # --- Seam 3b: render -----------------------------------------------------
 
     def render_body(
@@ -350,12 +423,16 @@ class FigurationModel(CompositionModel):
         # over a voice-led bass, realised from the progression grid. Each span's
         # rhythm is COMPUTED per bar from a musical budget (finding #0073), so no
         # cross-span cursor is needed -- variety emerges from the arc and harmony.
+        # A pedal block carries its OWN figure_family (drone or walk) and figure_variant,
+        # planned in build_sections; other idioms render the single resolved
+        # brief.figure_family with figure_variant 0.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
+            family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
             figuration_notes: list[Note] = render_figuration(
                 spec=fg, scoring=scoring, bar_length=bar_length,
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-                figure_family=brief.figure_family, tracer=tracer,
+                figure_family=family, tracer=tracer,
             )
             notes.extend(figuration_notes)
             tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)

@@ -14,6 +14,7 @@ from common.constants_taxonomy import (
     FORTSPINNUNG_IDIOM,
     IDIOM_FIGURE_FAMILY,
     LEGALITY_PATH,
+    PEDAL_IDIOM,
     TAXONOMY_DIR,
     VALID_IDIOMS,
     VALID_OCCASION_GROUPS,

@@ -45,6 +45,13 @@ VALID_IDIOMS: frozenset[str] = frozenset({
 # idiom dispatch and the resolver reference one spelling.
 FORTSPINNUNG_IDIOM: str = "fortspinnung"
 
+# The pedal idiom name. On the figuration Form the pedal idiom renders "as a
+# section" (operator 2026-07-12): the figuration model splits the body into
+# alternating drone (pedal family) and walking-bass (walk family) blocks rather
+# than one whole-piece drone. Named so the model's render dispatch references one
+# spelling (like FORTSPINNUNG_IDIOM).
+PEDAL_IDIOM: str = "pedal"
+
 # Idioms the figuration Form renders through the existing figure engine, mapped
 # to the `figure_family` the figuration renderer already realises (Phase 2). An
 # idiom NOT in this map is either the tower (fortspinnung, dispatched separately)
@@ -57,6 +64,8 @@ IDIOM_FIGURE_FAMILY: dict[str, str] = {
     "walking_bass": "walk",
     "scalar":       "scalar",
     "bariolage":    "bariolage",
+    "chordal":      "chordal",
+    "pedal":        "pedal",
 }
 
 # The occasion groups (genre_taxonomy.md S5.3): a display/organisation heading,

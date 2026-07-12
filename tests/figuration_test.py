@@ -471,15 +471,16 @@ def check_figure_family_validated(dirs):
 
 
 def check_unbuilt_figuration_idiom_rejected(dirs):
-    """A legal-but-unbuilt figuration idiom (pedal is legal on figuration in the
-    matrix but has no figure realisation) is a hard, named error -- NOT a silent
-    fallback to arpeggio (genre_taxonomy.md debt). Falsifiable: the four built
-    figure idioms (broken_chord/chromatic/walking_bass/scalar) resolve fine, so the
-    gate is scoped to the unbuilt idioms."""
+    """A legal-but-unbuilt figuration idiom (suspension_chain is legal on figuration
+    in the matrix but has no figure realisation) is a hard, named error -- NOT a
+    silent fallback to arpeggio (genre_taxonomy.md debt). Falsifiable: the built
+    figure idioms (broken_chord/chromatic/walking_bass/scalar/bariolage/chordal/
+    pedal) resolve fine, so the gate is scoped to the still-unbuilt idioms."""
     with pytest.raises(ValueError, match="no figure realisation"):
         resolve(
             genres_dir=dirs["genres_dir"], affects_dir=dirs["affects_dir"],
-            brief={"occasion": "prelude", "form": "figuration", "idiom": "pedal"},
+            brief={"occasion": "prelude", "form": "figuration",
+                   "idiom": "suspension_chain"},
         )
 
 
