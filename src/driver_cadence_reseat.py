@@ -113,7 +113,14 @@ def reseat_cadence_seams(
     Re-seats every voice's whole-octave placement so its entry seam stays within
     the actuator's physical leap ceiling, then re-renders the stamp and replaces
     its provisional notes in *all_notes* in place. A no-op on a reachable cadence
-    (byte-identical)."""
+    (byte-identical), and a no-op on a genre with NO shared cadence (#0161)."""
+    # A through-composed genre whose only close is internal to its own body (the
+    # fortspinnung tour's own PAC) takes ZERO shared cadences -- plan_spine returns
+    # [] -- so there is no final cadence stamp to finalise. Early-return before the
+    # empty max() below (#0161: an unguarded max(plan.cadences) crashed every
+    # zero-shared-cadence compose, e.g. compose_fortspinnung).
+    if not plan.cadences:
+        return
     voice_max_leap: dict[int, int | None] = {
         v: cap.max_leap for v, cap in scoring.voice_capabilities().items()
     }
