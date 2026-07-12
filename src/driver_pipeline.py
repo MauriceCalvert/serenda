@@ -16,11 +16,13 @@ from checker.piece_checker import (
 )
 from common.constants import CADENCE_TEMPLATES_PATH
 from common.domain import (
+    Instrument,
     Note,
     ResolvedBrief,
     Scoring,
     FormalPlan,
 )
+from composition_model import get_model
 from mix.ensemble import EnsembleMix, load_ensemble
 from episode.episode_renderer import render_episode
 from scorer.evaluation_scorer import PieceScores, score_piece
@@ -60,7 +62,38 @@ def _resolve_scoring(
         scoring = scoring_from_forces(brief.forces)
     else:
         scoring = harpsichord_scoring(voice_count=brief.voice_count)
+    _assert_ambitus_overlap(brief=brief, scoring=scoring)
     return scoring, ensemble_mix
+
+
+def _assert_ambitus_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:
+    """An interweaving grammar (imitative counterpoint -- invention / sinfonia /
+    ricercar) needs its ADJACENT voices' instrument ambitus to overlap: the voices
+    state the subject, trade it and cross, which is impossible if their registers do
+    not share a band. Without overlap the voices are pinned into separate octaves
+    and the generator is forced into parallel perfects (D013). Fail fast HERE,
+    before generation, naming the offending pair -- rather than emit a piece the
+    checker then rejects (and which no seed can rescue, because the ambitus, not the
+    seed, is the constraint). A grammar that does not interweave declares
+    `min_voice_overlap_semitones = 0` (the default) and is skipped."""
+    need: int = get_model(brief.composition_model).min_voice_overlap_semitones
+    if need <= 0:
+        return
+    voices: list[Instrument] = [
+        scoring.assignments[v] for v in sorted(scoring.assignments)
+    ]
+    for hi_voice, lo_voice in zip(voices, voices[1:]):
+        overlap: int = (
+            min(hi_voice.sounding_high, lo_voice.sounding_high)
+            - max(hi_voice.sounding_low, lo_voice.sounding_low)
+        )
+        assert overlap >= need, (
+            f"In genre {brief.genre}, the voices' ambitus must overlap to fulfil "
+            f"the grammar (interweaving counterpoint). "
+            f"{hi_voice.name} ({hi_voice.sounding_low}-{hi_voice.sounding_high}) and "
+            f"{lo_voice.name} ({lo_voice.sounding_low}-{lo_voice.sounding_high}) "
+            f"only overlap by {overlap} semitones (need >= {need})."
+        )
 
 
 def _start_tracer(

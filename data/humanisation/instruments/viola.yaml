@@ -1,0 +1,4 @@
+# Viola -- warm middle bowed string; a touch broader and less bright than the violin.
+dynamics: {velocity_min: 42, velocity_max: 106, contour_range: 14, harmonic_tension_boost: 14, voice_balance_melody: 11}
+timing:   {melodic_lead_ms: 26.0, agogic_peak_ms: 40.0, motor_interval_coef: 7.0}
+enabled_models: [timing, dynamics, articulation]

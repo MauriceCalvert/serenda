@@ -183,6 +183,16 @@ def _build_parser() -> argparse.ArgumentParser:
         help="render a mechanical .mid (disable the default humanisation)",
     )
     parser.add_argument(
+        "--target", type=str, default=None, metavar="NAME",
+        help="render-engine target (data/humanisation/targets/<name>.yaml): maps "
+             "the performance dynamics/articulation into a sampler's MIDI dialect "
+             "-- e.g. 'vpo' puts the dynamic curve on CC1 for Virtual Playing "
+             "Orchestra (its sfz de-emphasises velocity). Default: none "
+             "(velocity-only -- right for the plucked harpsichord path, but VPO / "
+             "SINE sustained instruments need their cc target or they render one "
+             "flat dynamic)",
+    )
+    parser.add_argument(
         "--publish", action="store_true",
         help="publish each seed to publish/NNN_Title_Key_Mode_Ensemble/ (bundle: "
              ".note, .mid, .flac Werckmeister-III/415, .pdf, resolved .brief, "
@@ -246,14 +256,12 @@ def main() -> int:
         brief_dict=brief_dict, seeds=seeds, args=args, humanise=humanise,
     )
 
-    total_faults: int = 0
     dashboard: list[str] = [
         "seed  bars  notes  errors  warns  smooth  stepw0  stepw1  "
         "mean_iv  harm_q  key_corr",
     ]
     for r in results:
         dashboard.append(r.row)
-        total_faults += r.errors
         if r.ok:
             _logger.info(
                 "seed %d: %d bars, %d notes, %d error(s), %d warning(s) -> %s",
@@ -261,6 +269,7 @@ def main() -> int:
             )
         else:
             _logger.warning("seed %d: %s", r.seed, r.row)
+    total_faults: int = sum(r.errors for r in results)
     summary: str = "\n".join(dashboard) + "\n"
     print(summary, file=sys.stdout)   # deliberate CLI stdout (L016-exempt)
     if args.out is not None:

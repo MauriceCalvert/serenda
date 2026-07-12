@@ -1,0 +1,27 @@
+# Violin + cello duo (render_mix spec section 2): a solo violin over a cello bass
+# -- the baroque solo-sonata melody + basso pairing. This is the monophonic
+# substitute for a violin + keyboard continuo: the per-voice scoring cannot voice a
+# keyboard as a consort line (a keyboard is two hands, not one forces actuator --
+# driver_scoring `_monophonic_instrument`), so the continuo is a bowed single-line
+# bass instead. Voice 0 = violin (treble), voice 1 = cello (the bass line).
+# Rendered through their fx_sources (reaper.yaml): VPO violin + VPO cello,
+# Werckmeister III / A4=415. pan: the violin a touch left, the cello a touch right;
+# send: the violin forward (drier), the bass a touch back. level_db unity --
+# ear-tune at audition.
+# profile: the humanisation is single-profile per piece today, so both voices name
+# `violin` (the string family's dedicated profile); per-voice humanisation (voice 1
+# -> `cello`) is the pending enabler. Render with --humanise violin/cantabile.
+voices:
+  - {index: 0, instrument: violin, profile: violin, mix: violin, pan: -0.2, send: 0.15}
+  - {index: 1, instrument: cello,  profile: violin, mix: cello,  pan:  0.2, send: 0.22}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 6
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}

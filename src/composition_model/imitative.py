@@ -55,6 +55,15 @@ _logger: logging.Logger = logging.getLogger(__name__)
 class ImitativeModel(CompositionModel):
     name = "imitative"
 
+    # invention / sinfonia / ricercar INTERWEAVE: each voice states the subject and
+    # they trade and cross, which is impossible unless their ambitus overlap.
+    # Empirically the parallel-perfect (D013) error rate tracks the overlap
+    # (violin+cello 19 st and flute+cello 14 st compose clean; the recorder duo at
+    # 11 st is borderline-but-viable; an oboe over a contrabass violone at 0 st fails
+    # systematically). A perfect fifth of shared register is the floor a two-voice
+    # interweave needs to trade and cross without being pinned into parallels.
+    min_voice_overlap_semitones = 7
+
     # --- Seam 1: resolve -----------------------------------------------------
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:

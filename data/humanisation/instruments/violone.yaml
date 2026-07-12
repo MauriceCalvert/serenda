@@ -1,0 +1,4 @@
+# Violone -- the 16' bowed contrabass floor; deep, slow, a narrow dynamic residual.
+dynamics: {velocity_min: 40, velocity_max: 92, contour_range: 8, harmonic_tension_boost: 10, voice_balance_melody: 8}
+timing:   {melodic_lead_ms: 30.0, agogic_peak_ms: 44.0, motor_interval_coef: 10.0}
+enabled_models: [timing, dynamics, articulation]

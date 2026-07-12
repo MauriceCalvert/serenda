@@ -40,8 +40,54 @@ from entry.entry_renderer_treatments import (
     _emit_treatment,
     _inverted_degrees,
 )
+from theory.grid_harmony import natural_scale_pcs, slot_at
 
 _logger: logging.Logger = logging.getLogger(__name__)
+
+# Nearest-pitch search order when snapping a straddled chromatic back into the
+# slot's scale: a semitone up first (a lowered/flat chromatic usually wants the
+# leading-tone resolution), then down, then whole tones.
+_SNAP_DELTAS: tuple[int, ...] = (1, -1, 2, -2)
+
+
+def _refit_counter_voice(
+    items: list[tuple[Fraction, Fraction, int, int]],
+    harmonic_grid: HarmonicGrid,
+    entry_key: str,
+) -> list[tuple[Fraction, Fraction, int, int]]:
+    """Re-fit the entry's FREE counter-voice to each bar's active key.
+
+    The whole entry -- subject AND counter-subject -- is emitted in one
+    ``spec.local_key``. When an entry STRADDLES a key change (its span crosses a
+    journey arrival -- common once continuous_flow removes the interior cadences
+    that used to sit at those seams, D017), the counter-voice keeps sounding the
+    entry-key scale against the NEW key's grid slots, dragging that key's
+    chromatics across the joint (unwarranted_chromatic). The SUBJECT is a fixed
+    transposed statement and is left untouched. The free counter-voice, in any bar
+    whose slot key differs from the entry key, snaps a note that is NOT licit in
+    that slot (not in its scale, chord, or raised naturals) to the nearest scale
+    pitch -- register and contour preserved, the wrong note gone. A degree re-key
+    would transpose the whole line by the key interval; this only nudges the
+    genuinely-chromatic notes. An entry that stays in its own key is byte-identical
+    (every slot key equals the entry key, so nothing is touched)."""
+    out: list[tuple[Fraction, Fraction, int, int]] = []
+    for onset, dur, deg, midi in items:
+        slot = slot_at(grid=harmonic_grid, onset=onset)
+        if slot.local_key == entry_key:
+            out.append((onset, dur, deg, midi))
+            continue
+        scale: frozenset[int] = frozenset(natural_scale_pcs(key=slot.local_key))
+        licit: frozenset[int] = scale | slot.chord_pcs | slot.raised_natural_pcs
+        if midi % 12 in licit:
+            out.append((onset, dur, deg, midi))
+            continue
+        snapped: int = midi
+        for delta in _SNAP_DELTAS:
+            if (midi + delta) % 12 in scale:
+                snapped = midi + delta
+                break
+        out.append((onset, dur, deg, snapped))
+    return out
 
 
 def render_entry(
@@ -70,6 +116,17 @@ def render_entry(
             key=key, start=start, end=end, anacrusis=anacrusis,
         )
     )
+
+    # An entry that straddles a key change drags its (single-key) counter-voice
+    # scale across the joint; re-fit the FREE counter-voice to each bar's slot key
+    # so it cannot sound the old key's chromatics against the new key (the subject
+    # is left as its transposed statement). No-op when the entry stays in one key.
+    if (cs_voice is not None and harmonic_grid is not None
+            and cs_voice in raw_by_voice):
+        raw_by_voice[cs_voice] = _refit_counter_voice(
+            items=raw_by_voice[cs_voice], harmonic_grid=harmonic_grid,
+            entry_key=key,
+        )
 
     seat_into_compass(raw_by_voice=raw_by_voice, scoring=scoring)
 

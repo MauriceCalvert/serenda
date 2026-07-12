@@ -1,0 +1,4 @@
+# Oboe -- penetrating double reed; strong dynamic reach, defined tongue.
+dynamics: {velocity_min: 46, velocity_max: 106, contour_range: 15, harmonic_tension_boost: 15, voice_balance_melody: 12}
+timing:   {melodic_lead_ms: 22.0, agogic_peak_ms: 36.0, motor_interval_coef: 6.0}
+enabled_models: [timing, dynamics, articulation]

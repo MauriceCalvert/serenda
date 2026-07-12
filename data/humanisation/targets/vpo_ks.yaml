@@ -1,0 +1,37 @@
+# Virtual Playing Orchestra (VPO) -- the SOLO-PERF-KS keyswitch patches
+# (render_target spec 2). Identical dynamic dialect to `vpo` (CC1 IS the dynamic:
+# the patch sets gain_cc1 + amp_veltrack=60, so the performance dynamic curve MUST
+# ride CC1 or the instrument sits dead-flat at set_cc1=64), but articulation is now
+# selected by KEYSWITCH rather than note duration, because the loaded SFZ is the
+# `-SOLO-PERF-KS-C2` variant that bundles sustain/tremolo/staccato/pizzicato behind
+# out-of-range switch keys (c2..f2 = MIDI 36..41; sw_default=c2 = Performance):
+#   key switch c2 (36) = Performance (sustain -- legato/detache by playing)
+#   key switch c#2 (37) = Performance Tremolo
+#   key switch e2 (40) = Staccato
+#   key switch f2 (41) = Performance Pizzicato
+# Our abstract labels (humanisation.articulation) map onto the switch keys:
+#   legato / tenuto / non_legato -> Performance sustain
+#   staccato                     -> Staccato
+# (tremolo/pizzicato have no abstract-labeler rule, so they are unmapped -- an
+# unmapped label is a silent no-op in the emitter, not an error.) Vibrato is baked
+# into the samples (no CC).
+#
+# THE MAP BELOW IS A FALLBACK, not the whole story. Each VPO instrument's `-KS`
+# patch places its switch keys at a DIFFERENT octave to clear that instrument's
+# range (violin/viola/winds at c2/e2 = 36/40; cello/bassoon/horn at c6/e6 = 84/88),
+# so the switch notes are PER-INSTRUMENT, carried in each
+# data/humanisation/mix/<stem>.yaml `keyswitch:` block. In an ensemble render the
+# emitter uses the voice's instrument map -- and a non-KS voice's EMPTY map arms
+# nothing, so a mixed KS/non-KS consort is safe (no piece-global gate needed). This
+# target map applies only when there is NO ensemble mix (the single-instrument
+# audition path); it holds the common c2/e2 layout. See
+# docs/Tier5_Guides/bowed_string_dynamics.md §5.
+# attack_velocity pins every played note-on to a fixed attack weight (74): the
+# dynamic rides CC1, so a varying velocity would double-count loudness through the
+# patch's amp_veltrack=60 (operator ear 2026-07-12 -- "volume varies wildly" was
+# CC1 and velocity both carrying the phrase dynamic). 74 sits just into VPO's
+# bright-layer crossfade (xfin_lovel=63) for a clean detache bow-speak, not a
+# marcato overshoot.
+dynamic:      {mode: cc, dynamic_cc: 1, attack_velocity: 74}
+articulation: {mode: keyswitch, map: {legato: 36, tenuto: 36, non_legato: 36, staccato: 40}}
+vibrato:      none

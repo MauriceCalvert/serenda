@@ -1,0 +1,6 @@
+# Organ -- sustained pipes with NO per-note dynamic (velocity-flat): a tight,
+# near-constant window, minimal contour. Pair with the flat /baroque style, not
+# /cantabile -- an organ does not swell note-to-note; its expression is time + registration.
+dynamics: {velocity_min: 62, velocity_max: 76, contour_range: 5, harmonic_tension_boost: 8, voice_balance_melody: 8}
+timing:   {melodic_lead_ms: 14.0, agogic_peak_ms: 26.0, motor_interval_coef: 9.0}
+enabled_models: [timing, dynamics, articulation]

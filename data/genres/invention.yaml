@@ -19,6 +19,15 @@ harmonic_rhythm:     bar
 scope:               medium
 codetta:             optional
 subject_modulates:   false
+# Continuous flow (law D017): the invention's running-16th surface is a continuous
+# texture -- Bach's inventions modulate through ELIDED cadences, the semiquavers
+# spinning straight through the arrival. So it inserts NO stamped interior cadence:
+# every interior key arrival is a covered passing modulation (heard harmonically,
+# not rhythmically), and only the final PAC closes hard. Without this the one
+# surviving interior cadence was stamped with the same slow template as a final --
+# a 1.5-bar rhythmic halt mid-flow ("all the lightness of an anvil", operator
+# 2026-07-12), breaking the running surface D017 says an interior arrival must keep.
+continuous_flow:     true
 opening_octave:      4
 answer_interval:     8
 exordium:            standard_exposition

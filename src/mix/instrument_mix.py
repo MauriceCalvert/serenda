@@ -88,6 +88,15 @@ class InstrumentMix:
     by_label: dict[str, ArticFill] = field(default_factory=dict)
     default_fill: Fraction = Fraction(2, 5)
     rest_threshold: Fraction = Fraction(3, 10)
+    # The instrument's OWN keyswitch layout: abstract label -> MIDI switch note,
+    # matching whichever `-KS` sample patch its fx_source loaded. Empty for an
+    # instrument with no keyswitch patch (a VCSL recorder/keyboard, or a plain
+    # -SOLO-PERF VPO patch) -- that voice then articulates by note-length (`fill`)
+    # only. The map is per-INSTRUMENT, not per-target, because the VPO KS patches
+    # place their switch keys at different octaves to clear each instrument's
+    # range (violin/viola/winds at c2/e2 = 36/40; cello/bassoon/horn at c6/e6 =
+    # 84/88), so one piece-global target map cannot serve a mixed consort.
+    keyswitch: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         n: str = self.name
@@ -97,6 +106,17 @@ class InstrumentMix:
             f"{sorted(unknown)}; the legal set is {sorted(ARTICULATION_LABELS)} "
             f"(A003 drift guard)"
         )
+        ks_unknown: set[str] = set(self.keyswitch) - ARTICULATION_LABELS
+        assert not ks_unknown, (
+            f"instrument mix {n!r}: keyswitch has unknown label(s) "
+            f"{sorted(ks_unknown)}; the legal set is {sorted(ARTICULATION_LABELS)}"
+        )
+        for label, note in self.keyswitch.items():
+            assert isinstance(note, int) and not isinstance(note, bool) and (
+                0 <= note <= MIDI_DATA_MAX), (
+                f"instrument mix {n!r}: keyswitch {label!r} -> note {note} must be "
+                f"an int in 0..{MIDI_DATA_MAX} (a MIDI switch key)"
+            )
         assert isinstance(self.default_fill, Fraction) and self.default_fill > 0, (
             f"instrument mix {n!r}: default_fill {self.default_fill} must be a "
             f"Fraction > 0"
@@ -170,11 +190,18 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         data.get("articulation", {}), f"instrument mix {name!r} articulation")
     default_raw: Any = data.get("default_fill", "2/5")
     rest_raw: Any = data.get("rest_threshold", "3/10")
+    ks_raw: Any = data.get("keyswitch", {})
+    assert isinstance(ks_raw, dict), (
+        f"instrument mix {name!r}: keyswitch must be a mapping of label -> MIDI "
+        f"switch note, got {type(ks_raw).__name__}"
+    )
+    keyswitch: dict[str, int] = {str(label): note for label, note in ks_raw.items()}
     return InstrumentMix(
         name=name,
         by_label=by_label,
         default_fill=fraction_field(default_raw, f"instrument mix {name!r} default_fill"),
         rest_threshold=fraction_field(rest_raw, f"instrument mix {name!r} rest_threshold"),
+        keyswitch=keyswitch,
     )
 
 

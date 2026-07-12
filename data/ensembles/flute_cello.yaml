@@ -1,0 +1,28 @@
+# Flute + cello duo (render_mix spec section 2): a concert flute over a cello bass
+# -- a single-line melody + basso pairing. This is the monophonic substitute for a
+# flute + keyboard continuo: the per-voice scoring cannot voice a keyboard as a
+# consort line (a keyboard is two hands, not one forces actuator -- driver_scoring
+# `_monophonic_instrument`), so the continuo is a bowed single-line bass instead.
+# Voice 0 = flute_concert (treble), voice 1 = cello (the bass line). Rendered
+# through their fx_sources (reaper.yaml): VPO flute + VPO cello, Werckmeister III /
+# A4=415. pan: the flute a touch left, the cello a touch right; send: the flute
+# forward (drier), the bass a touch back. level_db unity -- ear-tune at audition.
+# profile: single-profile-per-piece today, so both voices name `flute_concert`
+# (the flute lead's own sustained profile) -- NOT the stale `harpsichord` (a
+# plucked/keyboard touch that mis-phrased the sustained flute + cello). Render with
+# --humanise flute_concert/cantabile. Per-voice humanisation (cello -> its own
+# profile) is the pending enabler, same interim as violin_cello.
+voices:
+  - {index: 0, instrument: flute_concert, profile: flute_concert, mix: flute_concert, pan: -0.2, send: 0.15}
+  - {index: 1, instrument: cello,         profile: flute_concert, mix: cello,         pan:  0.2, send: 0.22}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 6
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}

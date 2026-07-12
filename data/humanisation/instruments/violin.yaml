@@ -1,0 +1,5 @@
+# Violin -- agile, bright bowed string. Wide, contoured dynamic window; quick,
+# forward timing. The cantabile style adds the bow bite + bounce.
+dynamics: {velocity_min: 42, velocity_max: 112, contour_range: 18, harmonic_tension_boost: 16, voice_balance_melody: 12}
+timing:   {melodic_lead_ms: 24.0, agogic_peak_ms: 38.0, motor_interval_coef: 6.0}
+enabled_models: [timing, dynamics, articulation]

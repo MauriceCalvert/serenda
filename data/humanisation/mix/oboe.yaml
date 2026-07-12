@@ -1,0 +1,21 @@
+# Oboe (VPO oboe-SOLO-PERF) -- articulation character (render_mix spec section 1).
+# A double-reed wind: on a slur the air is continuous, so a legato note sustains
+# nearly full; every tongued note keeps a defined reed onset, so the default touch
+# is a shorter, clearly-articulated non_legato and a staccato is a pointed tongue
+# stroke with a bite. Sings more than the edge-blown recorder (higher fills) but is
+# still tongued. Timbre-agnostic -- this file only shapes played length + attack.
+# Soft targets, ear-tuned at audition.
+articulation:
+  legato:     {fill: 0.90}
+  non_legato: {fill: 0.66}
+  tenuto:     {fill: 0.94}
+  staccato:   {fill: 0.32, velocity_boost: 8}
+default_fill:   0.66
+rest_threshold: 0.30
+
+# Keyswitch layout for this instrument's VPO -KS patch (oboe-SOLO-PERF-KS-C2): sustain = 36,
+# staccato = 40 (the abstract labeler only reaches sustain + staccato). INERT
+# unless rendered through a keyswitch-mode target (vpo_ks), and REQUIRES the
+# fx_source .rpp to load the matching -KS patch (the manual REAPER step). See
+# docs/Tier5_Guides/bowed_string_dynamics.md §5.
+keyswitch: {legato: 36, tenuto: 36, non_legato: 36, staccato: 40}

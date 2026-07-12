@@ -1,0 +1,22 @@
+# Baroque harp (arpa doppia / triple harp) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The plucked, two-handed harp: a chordophone, not bowed, so — like the lute —
+# the bowed-string `combinable` geometry does not apply. Any subset of strings
+# can sound together, bounded by the two hands' reach across the string field and
+# the eight plucking fingers (four per hand; the little fingers do not pluck).
+# Modelled as one polyphonic unit with a `span` reach (the two-hand pitch spread)
+# — the closest fit the schema offers for a plucked, un-fretted instrument.
+# Playable compass G1–G6 (a baroque triple-harp range, matching the VCSL Concert
+# Harp voicing the fx_source loads); adjust the bounds if the ear wants them.
+
+name: harp
+
+actuators:
+  - name: hands
+    range: [31, 91]
+    max_simultaneous: 8
+    max_leap: 28
+    reach:
+      method: span
+      span: 38

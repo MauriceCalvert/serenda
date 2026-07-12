@@ -7,10 +7,9 @@
 #
 # level_db = the LEFT-hand seat (render_mix section 5.3): voice 1 (the bass) is
 # seated under the right so the plucked low strings do not dominate -- the same
-# lever the 2-voice `harpsichord` ensemble uses. -3.0 dB is the operator's ear
-# verdict for this fuller 4-voice texture (2026-07-10; the 2-voice `harpsichord`
-# sits at -6.0, but the inner fill tones here mask the bass so it needs less
-# trim). A track gain, not a velocity trim -- the Sforzando harpsichord ignores
+# lever the 2-voice `harpsichord` ensemble uses. -3.0 dB is the operator's seat,
+# unified across the harpsichord ensembles (2026-07-12). A track gain, not a
+# velocity trim -- the Sforzando harpsichord ignores
 # note velocity -- and it only bites under reaper_render's UNIFORM makeup gain (a
 # peak-normalise would re-pin the loudest bass note and undo the seat).
 voices:

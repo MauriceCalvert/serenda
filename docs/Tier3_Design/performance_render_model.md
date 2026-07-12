@@ -86,8 +86,12 @@ The **target adapter** decides the realisation:
   curve at `t = onset` → one velocity.** A flat curve and a shaped curve collapse
   to the same number — which is precisely why the keyboard loses nothing.
 - **Sustained target** (SINE wind/string): **emit the whole curve** as the
-  target's dynamic CC (commonly CC1) + an expression trim (CC11). The messa di
-  voce *is* the curve.
+  target's dynamic CC (commonly CC1) + an expression trim (CC11). The within-note
+  envelope *is* the curve — shipped as a **settle** (hold then taper, never
+  swelling above the onset), reversed 2026-07-12 from the original messa-di-voce
+  bloom after a bowed VPO string crescendoed on every long note (the "wah-wah"
+  failure mode below). See [`../Tier5_Guides/bowed_string_dynamics.md`](../Tier5_Guides/bowed_string_dynamics.md)
+  §7.
 
 So `dynamics.apply_dynamics` is generalised, not replaced: the five existing
 models still run; instead of summing to one velocity they parameterise a curve,

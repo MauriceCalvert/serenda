@@ -24,11 +24,17 @@ Scope of the port versus this plan:
 - **Implemented — sustained-instrument continuous control** (the 2026-06-21
   Addendum's "open problem", built since this status was first written).
   `src/humanisation/curve.py` emits a per-voice continuous **dynamic curve**:
-  a phrase-contour line carrying a within-note **messa-di-voce bloom** on
-  exposed sustained notes. This *is* the §4.2 Attack Shaping work, generalised
+  a phrase-contour line carrying a within-note **settle** on sustained notes —
+  the note holds its attack level then tapers, never swelling above the onset
+  (a bowed/blown note loses energy; operator ear 2026-07-12, reversing the
+  former +15 % messa-di-voce bloom, which crescendoed every long note into the
+  "wah-wah" failure mode). This *is* the §4.2 Attack Shaping work, generalised
   from attack-only to a full per-note envelope. Abstract **articulation
   labels** (`legato` / `tenuto` / `staccato` / `non_legato`) are derived per
-  note and, on keyswitch targets, emitted as keyswitches. The CC numbers and
+  note and, on keyswitch targets, emitted as keyswitches. For the whole
+  velocity / CC1 / keyswitch / detachment story on a sampled bowed string — and
+  the acoustic and industry evidence behind it — see
+  [`bowed_string_dynamics.md`](bowed_string_dynamics.md). The CC numbers and
   keyswitch layout are per-target **config** in `data/humanisation/targets/`
   (`src/humanisation/target.py`, `RenderTarget`), never hard-coded, keyed by
   `dynamic.mode` (`velocity` | `cc`) and `articulation.mode` (`duration` |
@@ -770,9 +776,11 @@ None of it is built, and it is the gate on R1. To build:
   different instrument entirely; it is not this and does not substitute for it.
 
 > §4.2 Attack Shaping, the one Module-4 item the original plan listed as
-> unbuilt, is **done** — it shipped as the per-note messa-di-voce bloom in
-> `src/humanisation/curve.py`, so it is not remaining work despite the design
-> text below still reading as aspirational.
+> unbuilt, is **done** — it shipped as the per-note within-note **settle** in
+> `src/humanisation/curve.py` (originally a messa-di-voce bloom, reversed to a
+> decay 2026-07-12; see [`bowed_string_dynamics.md`](bowed_string_dynamics.md)
+> §7), so it is not remaining work despite the design text below still reading
+> as aspirational.
 
 ---
 
@@ -1022,9 +1030,13 @@ each voice on its own track/channel:
 1. **Continuous intensity curve.** A controller stream that moves throughout
    the note — commonly CC1 for the dynamic-layer crossfade (which controls
    both loudness and brightness), with CC11 as a volume trim on top. A held
-   note must not sit at a flat level; it wants shape (the messa di voce —
-   grow, peak, taper). A flat sustained note is the single clearest tell that
-   no human played it. Because the analysis layer already knows phrase
+   note must not sit at a flat level; it wants shape. A flat sustained note is
+   the single clearest tell that no human played it. (The *shipped* shape is a
+   **settle** — hold then taper, never rising above the onset — not the classic
+   messa-di-voce grow-peak-taper: on a bowed VPO string the ear rejected any
+   within-note crescendo. An articulation-aware curve that restores a legato
+   swell is deferred; see [`bowed_string_dynamics.md`](bowed_string_dynamics.md)
+   §7.) Because the analysis layer already knows phrase
    position (§1.1) and harmonic tension (§1.3), the curve is derivable from
    data we already compute: rise into the phrase peak, relax at cadences,
    shape each long note. This is the natural home for the work §4.2 Attack

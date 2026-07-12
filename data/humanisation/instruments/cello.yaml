@@ -1,0 +1,4 @@
+# Cello -- broad, singing bowed bass; deep dynamic reach, slower bow.
+dynamics: {velocity_min: 40, velocity_max: 108, contour_range: 14, harmonic_tension_boost: 14, voice_balance_melody: 11}
+timing:   {melodic_lead_ms: 28.0, agogic_peak_ms: 42.0, motor_interval_coef: 8.0}
+enabled_models: [timing, dynamics, articulation]

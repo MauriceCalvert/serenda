@@ -20,7 +20,7 @@ from mix.instrument_mix import InstrumentMix
 
 def _voice(index: int, **over) -> dict:
     base: dict = {"index": index, "instrument": "recorder_alto",
-                  "profile": "harpsichord", "mix": "bfo_solo_flute"}
+                  "profile": "harpsichord", "mix": "flute_concert"}
     base.update(over)
     return base
 
@@ -141,11 +141,12 @@ def check_load_splits_into_two_surfaces() -> None:
 
 
 def check_harpsichord_seats_the_bass_below_the_treble() -> None:
-    # the real harpsichord consort: the left hand (voice 1) is seated -2.5 dB under
-    # the right (operator ear-verdict 2026-07-09). Falsifiable: drop the level_db
-    # from data/ensembles/harpsichord.yaml and levels[1] returns to 0.0 == levels[0].
+    # the real harpsichord consort: the left hand (voice 1) is seated -3.0 dB under
+    # the right (operator seat 2026-07-12, unified across the harpsichord ensembles).
+    # Falsifiable: drop the level_db from data/ensembles/harpsichord.yaml and
+    # levels[1] returns to 0.0 == levels[0].
     _binding, mix = load_ensemble("harpsichord", voice_count=2)
-    assert mix.levels == (0.0, -2.5)
+    assert mix.levels == (0.0, -3.0)
     assert mix.levels[1] < mix.levels[0], "the bass hand sits under the treble"
 
 

@@ -1,8 +1,0 @@
-# VCSL Baroque tenor recorder (Sforzando) -- the MIDDLE voice of the consort.
-# Edge-blown: pure, warm, vibrato-free. Fills start from the ear-approved
-# bfo_solo_flute numbers (per-instrument-tunable; see vcsl_recorder_alto.yaml).
-articulation:
-  legato:   {fill: 0.60}
-  staccato: {fill: 0.20, velocity_boost: 20}
-default_fill:   0.40
-rest_threshold: 0.30

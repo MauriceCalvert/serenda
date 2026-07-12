@@ -9,3 +9,10 @@ articulation:
   staccato: {fill: 0.35, velocity_boost: 10}
 default_fill:   0.85
 rest_threshold: 0.30
+
+# Keyswitch layout for this instrument's VPO -KS patch (cello-SOLO-PERF-KS-C6 (viol stand-in)): sustain = 84,
+# staccato = 88 (the abstract labeler only reaches sustain + staccato). INERT
+# unless rendered through a keyswitch-mode target (vpo_ks), and REQUIRES the
+# fx_source .rpp to load the matching -KS patch (the manual REAPER step). See
+# docs/Tier5_Guides/bowed_string_dynamics.md §5.
+keyswitch: {legato: 84, tenuto: 84, non_legato: 84, staccato: 88}

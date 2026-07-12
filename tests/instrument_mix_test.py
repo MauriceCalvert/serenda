@@ -72,16 +72,40 @@ def check_artic_fill_invariants_on_every_path() -> None:
         ArticFill(fill=Fraction(1, 2), velocity_boost=-1)
 
 
-def check_shipped_bfo_flute_mix_is_exact() -> None:
-    # The BFO flute mix reproduces the writer's old _KS_* LEAD constants EXACTLY
-    # (Fraction(60, 100) == 3/5, etc.) -- the byte-identity anchor for M1.
-    mix = load_instrument_mix("bfo_solo_flute")
-    assert mix.fill_for("legato") == Fraction(60, 100)
-    assert mix.fill_for("staccato") == Fraction(20, 100)
-    assert mix.boost_for("staccato") == 20
-    # tenuto / non_legato take the 0.40 detach default (no separate entry today).
-    assert mix.fill_for("tenuto") == Fraction(40, 100)
-    assert mix.fill_for("non_legato") == Fraction(40, 100)
-    assert mix.fill_for(None) == Fraction(40, 100)
-    assert mix.boost_for("legato") == 0
+def check_shipped_flute_mix_is_exact() -> None:
+    # The concert-flute mix's ear-tuned values (operator 2026-07-12: more tongue
+    # attack, longer notes, legato connects). A regression guard on the shipped
+    # articulation -- retune the YAML and this assertion together.
+    mix = load_instrument_mix("flute_concert")
+    assert mix.fill_for("legato") == Fraction(92, 100)
+    assert mix.fill_for("non_legato") == Fraction(72, 100)
+    assert mix.fill_for("tenuto") == Fraction(96, 100)
+    assert mix.fill_for("staccato") == Fraction(34, 100)
+    assert mix.boost_for("non_legato") == 10
+    assert mix.boost_for("staccato") == 16
+    # the unlabelled note takes the default fill.
+    assert mix.fill_for(None) == Fraction(72, 100)
+    assert mix.boost_for("legato") == 6
     assert mix.rest_threshold == Fraction(3, 10)
+
+
+def check_keyswitch_map_builds_and_reads() -> None:
+    mix = build_instrument_mix(
+        data={**_GOOD, "keyswitch": {"legato": 84, "staccato": 88}}, name="probe")
+    assert mix.keyswitch == {"legato": 84, "staccato": 88}
+
+
+def check_keyswitch_defaults_empty() -> None:
+    # No keyswitch block -> empty map (the instrument articulates by fill only).
+    mix = build_instrument_mix(data=_GOOD, name="probe")
+    assert mix.keyswitch == {}
+
+
+def check_rejects_keyswitch_unknown_label() -> None:
+    with pytest.raises(AssertionError):
+        _build({"keyswitch": {"spiccato": 40}})   # not an ARTICULATION_LABEL
+
+
+def check_rejects_keyswitch_note_out_of_range() -> None:
+    with pytest.raises(AssertionError):
+        _build({"keyswitch": {"staccato": 200}})   # outside 0..127

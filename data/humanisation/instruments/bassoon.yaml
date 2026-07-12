@@ -1,0 +1,4 @@
+# Bassoon -- agile bass double reed; its signature pointed articulation.
+dynamics: {velocity_min: 42, velocity_max: 102, contour_range: 12, harmonic_tension_boost: 13, voice_balance_melody: 10}
+timing:   {melodic_lead_ms: 24.0, agogic_peak_ms: 38.0, motor_interval_coef: 8.0}
+enabled_models: [timing, dynamics, articulation]

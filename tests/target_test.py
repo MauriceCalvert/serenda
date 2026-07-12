@@ -123,6 +123,40 @@ def check_rejects_velocity_mode_carrying_an_expression_cc() -> None:
         )
 
 
+def check_ships_vpo_ks_pins_attack_velocity() -> None:
+    t: RenderTarget = load_target("vpo_ks")
+    assert t.dynamic_mode == "cc" and t.dynamic_cc == 1
+    assert t.artic_mode == "keyswitch"
+    assert t.keyswitch == {
+        "legato": 36, "tenuto": 36, "non_legato": 36, "staccato": 40}
+    assert t.attack_velocity == 74   # CC1 owns loudness; velocity is a fixed attack
+
+
+def check_accepts_cc_mode_attack_velocity() -> None:
+    t: RenderTarget = build_target(
+        data={"dynamic": {"mode": "cc", "dynamic_cc": 1, "attack_velocity": 70}},
+        name="cc_pinned")
+    assert t.attack_velocity == 70
+
+
+def check_rejects_velocity_mode_with_attack_velocity() -> None:
+    # velocity IS the dynamic in velocity mode, so it cannot also be pinned.
+    with pytest.raises(AssertionError):
+        build_target(
+            data={"dynamic": {"mode": "velocity", "attack_velocity": 74}},
+            name="bad_velocity_pin",
+        )
+
+
+def check_rejects_attack_velocity_out_of_range() -> None:
+    with pytest.raises(AssertionError):
+        build_target(
+            data={"dynamic": {"mode": "cc", "dynamic_cc": 1,
+                              "attack_velocity": 200}},
+            name="bad_attack_vel",
+        )
+
+
 def check_rejects_negative_chord_roll_ms() -> None:
     with pytest.raises(AssertionError):
         build_target(

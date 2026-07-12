@@ -1,0 +1,22 @@
+# Solo harp -- one instrument, both hands (render_mix spec section 2), for the
+# 2-voice keyboard-style genres. Both voices bind the SAME harp instrument / mix /
+# fx_source (reaper.yaml -> publisher/fx_sources/harp.rpp, VCSL "Concert Harp",
+# Werckmeister III / A4=415, FLAC); reaper_render clones that one saved track per
+# hand's MIDI channel. Both hands sit centre (one instrument) with a uniform room
+# send. level_db: the LEFT hand (voice 1, the bass) is seated -3 dB under the right
+# so the low strings do not boom -- the same lever the harpsichord ensemble uses
+# (operator seat 2026-07-12); a track gain, ear-tunable at audition.
+voices:
+  - {index: 0, instrument: harp, profile: harp, mix: harp, pan: 0.0, send: 0.25}
+  - {index: 1, instrument: harp, profile: harp, mix: harp, pan: 0.0, send: 0.25, level_db: -3.0}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 6
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}

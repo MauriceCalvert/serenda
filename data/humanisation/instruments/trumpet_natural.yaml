@@ -1,0 +1,4 @@
+# Natural (clarino) trumpet -- bright, penetrating brass; the widest, hardest attack.
+dynamics: {velocity_min: 48, velocity_max: 112, contour_range: 14, harmonic_tension_boost: 16, voice_balance_melody: 12}
+timing:   {melodic_lead_ms: 20.0, agogic_peak_ms: 34.0, motor_interval_coef: 6.0}
+enabled_models: [timing, dynamics, articulation]

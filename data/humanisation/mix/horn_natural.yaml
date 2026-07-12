@@ -1,0 +1,20 @@
+# Natural horn (VPO french-horn proxy) articulation character (render_mix spec
+# section 1). A valveless brass wind: warm and broad, it SUSTAINS on the breath, so
+# a slurred note connects nearly full while a tongued note keeps a defined onset.
+# The default touch is a rounded non_legato; a staccato is a short tongued note
+# with a bite. Timbre-agnostic; this only shapes played length + attack. Soft
+# targets, ear-tuned.
+articulation:
+  legato:     {fill: 0.92}
+  non_legato: {fill: 0.72}
+  tenuto:     {fill: 0.96}
+  staccato:   {fill: 0.34, velocity_boost: 8}
+default_fill:   0.72
+rest_threshold: 0.30
+
+# Keyswitch layout for this instrument's VPO -KS patch (french-horn-SOLO-PERF-KS-C6): sustain = 84,
+# staccato = 88 (the abstract labeler only reaches sustain + staccato). INERT
+# unless rendered through a keyswitch-mode target (vpo_ks), and REQUIRES the
+# fx_source .rpp to load the matching -KS patch (the manual REAPER step). See
+# docs/Tier5_Guides/bowed_string_dynamics.md §5.
+keyswitch: {legato: 84, tenuto: 84, non_legato: 84, staccato: 88}

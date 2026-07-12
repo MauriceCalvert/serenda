@@ -1,0 +1,5 @@
+# Treble viol -- gentler than the violin family (gut strings, softer attack),
+# narrower dynamic reach, more legato.
+dynamics: {velocity_min: 46, velocity_max: 98, contour_range: 12, harmonic_tension_boost: 12, voice_balance_melody: 10}
+timing:   {melodic_lead_ms: 22.0, agogic_peak_ms: 36.0, motor_interval_coef: 7.0}
+enabled_models: [timing, dynamics, articulation]

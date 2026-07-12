@@ -6,15 +6,16 @@
 # carries each voice's GM program (recorder 74; viol -> GM Cello 42, the
 # compatible proxy "for now", operator ruling 2026-07-07).
 #
-# profile stays `harpsichord` (a timing/velocity humanisation profile, timbre-
-# agnostic) as the recorder duo does. The mixes are the per-instrument articulation
+# profile is `recorder_alto` (the recorder lead's sustained profile; not the stale
+# `harpsichord`, which gave a plucked touch) -- a timing/velocity humanisation
+# profile, timbre-agnostic, as the recorder duo does. The mixes are the per-instrument articulation
 # characters used by the FLAC render (unused for a .mid-only run, but the ensemble
 # validates all three libraries, so both must resolve).
 # send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
 # §5.2): the alto sits forward (drier), the bass viol a touch further back. Ear-tuned.
 voices:
-  - {index: 0, instrument: recorder_alto, profile: harpsichord, mix: vcsl_recorder_alto, pan: -0.2, send: 0.15}
-  - {index: 1, instrument: viol_bass,     profile: harpsichord, mix: viol_bass,          pan:  0.2, send: 0.22}
+  - {index: 0, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, pan: -0.2, send: 0.15}
+  - {index: 1, instrument: viol_bass,     profile: recorder_alto, mix: viol_bass,          pan:  0.2, send: 0.22}
 
 balance:
   ramp_ms: 120.0

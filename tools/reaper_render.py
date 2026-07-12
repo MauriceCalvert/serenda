@@ -266,6 +266,44 @@ def _voice_tracks(mid: "mido.MidiFile") -> list["mido.MidiTrack"]:
             if any(m.type == "note_on" for m in t)]
 
 
+# The dynamic-CC a cc-mode sampler reads its volume from (VPO/SINE = CC1). A voice
+# with notes but no MOVING stream on it renders dead-flat, because such a sampler
+# de-emphasises note velocity (VPO: amp_veltrack=60).
+_DYNAMIC_CC: int = 1
+_DYNAMICS_CHECK_NOTES: int = 100    # the span each voice must carry dynamics over
+
+
+def _voice_has_dynamics(track: "mido.MidiTrack") -> bool:
+    """True if the voice carries a MOVING dynamic-CC (`_DYNAMIC_CC`) stream over its
+    first `_DYNAMICS_CHECK_NOTES` sounding notes. A constant CC (or none) is flat."""
+    notes: int = 0
+    cc_values: list[int] = []
+    for msg in track:
+        if msg.type == "control_change" and msg.control == _DYNAMIC_CC:
+            cc_values.append(msg.value)
+        elif msg.type == "note_on" and msg.velocity > 0:
+            notes += 1
+            if notes >= _DYNAMICS_CHECK_NOTES:
+                break
+    return len(set(cc_values)) >= 2
+
+
+def assert_dynamics_present(mid: "mido.MidiFile") -> None:
+    """Hard-fail (the reaper interface refuses a lifeless render) if any sounding
+    voice lacks a moving CC dynamic stream over its first notes -- the exact
+    signature of a cc-mode render (VPO) whose dynamic curve was dropped, e.g.
+    composed with no target: every note lands at one dead level. A genuinely
+    velocity/plucked render (harpsichord, organ) opts out with --allow-flat-dynamics."""
+    for v, track in enumerate(_voice_tracks(mid)):
+        assert _voice_has_dynamics(track), (
+            f"voice {v}: no moving CC{_DYNAMIC_CC} dynamic stream over its first "
+            f"{_DYNAMICS_CHECK_NOTES} notes -- this render would be dead-flat. Compose "
+            f"the ensemble through its cc dynamic target (e.g. --target vpo) so the "
+            f"dynamic curve reaches the sampler; pass --allow-flat-dynamics only for a "
+            f"true velocity/plucked render (harpsichord, organ)."
+        )
+
+
 # ---------------------------------------------------------------------------
 # Project assembly
 # ---------------------------------------------------------------------------
@@ -681,6 +719,12 @@ def main() -> None:
     parser.add_argument("--no-normalize", action="store_true",
                         help="skip the post-render uniform makeup gain "
                              "(keep the raw render level)")
+    parser.add_argument("--allow-flat-dynamics", action="store_true",
+                        help="skip the dynamics guard (which hard-fails a render "
+                             "whose voices carry no moving CC dynamic stream). Use "
+                             "ONLY for a genuine velocity/plucked render "
+                             "(harpsichord, organ); a cc sampler like VPO renders "
+                             "dead-flat without its dynamic CC")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -694,6 +738,8 @@ def main() -> None:
     else:
         mid_path, resolved = _compose(args)
     mid = mido.MidiFile(str(mid_path))
+    if not args.allow_flat_dynamics:
+        assert_dynamics_present(mid)
     bpm: float = _tempo_bpm(mid)
     ppq: int = mid.ticks_per_beat
 

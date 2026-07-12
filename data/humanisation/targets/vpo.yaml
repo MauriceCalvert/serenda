@@ -1,0 +1,11 @@
+# Virtual Playing Orchestra (VPO) -- the SOLO-PERF sfz patches (render_target spec
+# 2). The patch itself sets `gain_cc1` + `amp_veltrack=60`: CC1 IS the dynamic
+# (volume) and velocity is deliberately de-emphasised, so the performance dynamic
+# curve MUST ride CC1 -- with no CC1 the instrument sits at one static level
+# (set_cc1=64) and sounds dead-flat (operator ear-verdict 2026-07-12). The
+# -SOLO-PERF patches auto-select legato/detache by playing (no keyswitches), so
+# articulation is carried by note DURATION, not a keyswitch. Vibrato is baked into
+# the samples (no CC).
+dynamic:      {mode: cc, dynamic_cc: 1}
+articulation: {mode: duration}
+vibrato:      none

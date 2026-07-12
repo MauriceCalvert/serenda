@@ -1,0 +1,4 @@
+# Natural horn -- warm, broad brass; wide dynamic reach, rounded attack.
+dynamics: {velocity_min: 44, velocity_max: 108, contour_range: 14, harmonic_tension_boost: 15, voice_balance_melody: 11}
+timing:   {melodic_lead_ms: 24.0, agogic_peak_ms: 40.0, motor_interval_coef: 7.0}
+enabled_models: [timing, dynamics, articulation]

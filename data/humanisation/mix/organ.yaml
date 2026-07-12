@@ -1,0 +1,11 @@
+# Organ (VCSL Renaissance Organ) articulation character (render_mix spec section
+# 1). Wind-blown pipes SUSTAIN at full power with no decay and no dynamic (a pipe
+# speaks flat-out until the key lifts), so notes hold their full length and a line
+# is bound legato by the fingers. Even a detached note is only shorter, never
+# accented — the organ is velocity-flat, so no velocity_boost. Soft targets, ear-tuned.
+articulation:
+  legato:   {fill: 1.0}
+  tenuto:   {fill: 1.0}
+  staccato: {fill: 0.6}
+default_fill:   1.0
+rest_threshold: 0.30

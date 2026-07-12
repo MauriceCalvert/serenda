@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from driver import compose
+from humanisation.target import load_target
 
 _logger: logging.Logger = logging.getLogger("compose")
 
@@ -30,6 +31,7 @@ class _SeedTask(NamedTuple):
     humanise: str | None
     annotate: bool
     pdf: bool
+    target: str | None
 
 
 class _SeedResult(NamedTuple):
@@ -71,6 +73,7 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
         humanise_profile=task.humanise,
         annotate=task.annotate,
         pdf=task.pdf,
+        target=load_target(task.target) if task.target else None,
     )
     s = result.scores
     errors: int = sum(1 for f in result.faults if f.severity == "error")
@@ -105,6 +108,11 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
     surfaced, not swallowed."""
     from publisher.publish import publish_piece
 
+    assert not args.target, (
+        "--target is not yet wired into --publish (publish_piece composes with no "
+        "target); compose to --out with --target and render the .human.mid "
+        "separately"
+    )
     assert args.index is None or len(seeds) == 1, (
         f"--index publishes ONE seed into the chosen slot; got {len(seeds)} seeds "
         f"-- drop --index (auto-indexed) or publish one seed at a time"
@@ -134,7 +142,7 @@ def _run_batch(
         _SeedTask(
             brief_dict=brief_dict, seed=seed, out=args.out,
             tempo=args.tempo, bars=args.bars, humanise=humanise,
-            annotate=args.annotate, pdf=args.pdf,
+            annotate=args.annotate, pdf=args.pdf, target=args.target,
         )
         for seed in seeds
     ]

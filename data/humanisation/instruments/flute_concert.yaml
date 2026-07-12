@@ -1,0 +1,4 @@
+# Concert flute -- agile edge-blown wind; wide breath dynamics, quick tonguing.
+dynamics: {velocity_min: 44, velocity_max: 108, contour_range: 16, harmonic_tension_boost: 14, voice_balance_melody: 12}
+timing:   {melodic_lead_ms: 22.0, agogic_peak_ms: 36.0, motor_interval_coef: 6.0}
+enabled_models: [timing, dynamics, articulation]

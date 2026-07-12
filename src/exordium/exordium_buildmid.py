@@ -55,6 +55,16 @@ def _build_channel_track(
     voice_curves: VoiceCurves | None = (
         curves.get(ch) if curves is not None else None
     )
+    # The effective keyswitch map for THIS voice: its instrument's own map when an
+    # ensemble mix is present (each VPO instrument's `-KS` patch places its switch
+    # keys at a different octave, so a mixed consort needs per-voice maps, and a
+    # non-KS voice's empty map simply arms nothing), else the target's map (the
+    # single-instrument / no-mix audition path).
+    voice_instrument = mix.instrument_for(ch) if mix is not None else None
+    ks_map: dict[str, int] = (
+        voice_instrument.keyswitch if voice_instrument is not None
+        else (target.keyswitch if target is not None else {})
+    )
     emit_cc: bool = (
         target is not None
         and target.dynamic_mode == "cc"
@@ -64,14 +74,27 @@ def _build_channel_track(
     emit_ks: bool = (
         target is not None
         and target.artic_mode == "keyswitch"
+        and bool(ks_map)
         and voice_curves is not None
         and bool(voice_curves.articulation)
+    )
+    # A cc-mode target whose loudness rides the dynamic CC pins the note-on
+    # velocity to a fixed attack weight: the CC owns loudness, so a varying
+    # velocity would double-count it through the engine's amp_veltrack (spec 3.1,
+    # operator ear 2026-07-12). `None` (or a velocity-mode target) keeps the
+    # composed per-note velocity.
+    pin_velocity: int | None = (
+        target.attack_velocity
+        if target is not None and target.dynamic_mode == "cc"
+        else None
     )
     for ev in chan_events:
         abs_on: int = _to_ticks(ev.onset)
         abs_off: int = _to_ticks(ev.onset + ev.duration)
         raw.append((abs_on, 1, mido.Message(
-            "note_on", channel=ch, note=ev.pitch, velocity=ev.velocity, time=0,
+            "note_on", channel=ch, note=ev.pitch,
+            velocity=pin_velocity if pin_velocity is not None else ev.velocity,
+            time=0,
         )))
         raw.append((abs_off, 0, mido.Message(
             "note_off", channel=ch, note=ev.pitch, velocity=0, time=0,
@@ -81,7 +104,7 @@ def _build_channel_track(
             _append_keyswitch(
                 raw=raw, ch=ch, onset_tick=abs_on,
                 label=voice_curves.articulation.get(abs_on),
-                target=target,
+                keyswitch=ks_map,
             )
     if emit_cc:
         assert voice_curves is not None and voice_curves.dynamic is not None

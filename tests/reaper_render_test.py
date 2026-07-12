@@ -193,7 +193,7 @@ def check_no_reverb_means_no_aux() -> None:
 
 
 def _host(**over) -> dict:
-    base: dict = {"executable": "reaper.exe", "fx_sources": {"bfo_solo_flute": "f.rpp"}}
+    base: dict = {"executable": "reaper.exe", "fx_sources": {"flute_concert": "f.rpp"}}
     base.update(over)
     return base
 
@@ -204,7 +204,7 @@ def check_reaper_host_builds_and_defaults() -> None:
     assert host.render_verb == "-renderproject"
     assert host.midi_ppq == 480 and host.tail_ms == 1500
     assert host.reverb_bus is None
-    assert host.fx_source_for("bfo_solo_flute", "ens") == "f.rpp"
+    assert host.fx_source_for("flute_concert", "ens") == "f.rpp"
 
 
 def check_reaper_host_rejects_bad_format() -> None:

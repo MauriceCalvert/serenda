@@ -114,6 +114,8 @@ def build_target(data: dict, name: str) -> RenderTarget:
         dynamic_cc=_cc_int(dyn.get("dynamic_cc"), f"{name}.dynamic.dynamic_cc"),
         expression_cc=_cc_int(
             dyn.get("expression_cc"), f"{name}.dynamic.expression_cc"),
+        attack_velocity=_cc_int(
+            dyn.get("attack_velocity"), f"{name}.dynamic.attack_velocity"),
         artic_mode=str(artic_mode),
         keyswitch=keyswitch,
         vibrato_cc=_cc_int(vib.get("cc"), f"{name}.vibrato.cc"),

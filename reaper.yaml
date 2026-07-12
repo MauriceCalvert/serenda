@@ -20,16 +20,38 @@ tail_ms:           3000                      # trailing silence after the notes 
                                              # extra item length with silence (operator 2026-07-08).
 render_format:     inherit                   # inherit the base project's <RENDER_CFG>
 fx_sources:
-  # SAVED (committed under publisher/fx_sources/, ear-approved):
-  harpsichord:           "publisher/fx_sources/harpsichord.rpp"         # VCSL "Harpsichord, Flemish - Full.sfz" (8'+4') -- the keyboard voicing (operator 2026-07-09, after an A/B of French/Italian/English/Flemish)
-  vcsl_recorder_alto:    "publisher/fx_sources/vcsl_recorder_alto.rpp"   # VCSL Baroque Alto Recorder - Sustain
-  viol_bass:             "publisher/fx_sources/viol_bass.rpp"            # VPO cello-SOLO-PERF (viole de gambe stand-in)
-  # NOT YET SAVED -- add the .rpp under publisher/fx_sources/ to enable (Sforzando +
-  # the SFZ + Werckmeister-III/415 microtuning + a FLAC render format, then save):
-  bfo_solo_flute:        "publisher/fx_sources/flute.rpp"
-  vcsl_recorder_soprano: "publisher/fx_sources/vcsl_recorder_soprano.rpp"
-  vcsl_recorder_tenor:   "publisher/fx_sources/vcsl_recorder_tenor.rpp"
-  vcsl_recorder_bass:    "publisher/fx_sources/vcsl_recorder_bass.rpp"
+  # One entry per registered instrument, keyed by the instrument's own name (stem
+  # = data/instruments/<name>.yaml = data/humanisation/mix/<name>.yaml = the .rpp
+  # filename), so an ensemble binds `instrument: X` / `mix: X` uniformly. Each .rpp
+  # holds that instrument's opaque Sforzando plugin state (the SFZ + Werckmeister-
+  # III/415 microtuning + a FLAC <RENDER_CFG>), authored once in REAPER (design
+  # 8.2) and cloned across voices by tools/reaper_render.py.
+  # -- keyboards --
+  harpsichord:      "publisher/fx_sources/harpsichord.rpp"      # VCSL "Harpsichord, Flemish - Full.sfz" (8'+4', operator 2026-07-09)
+  clavichord:       "publisher/fx_sources/clavichord.rpp"       # VCSL harpsichord (soft) stand-in
+  organ:            "publisher/fx_sources/organ.rpp"            # VCSL "Renaissance Organ"
+  piano:            "publisher/fx_sources/piano.rpp"            # VCSL "Grand Piano, Steinway B" (anachronistic, kept as an option)
+  # -- bowed strings --
+  violin:           "publisher/fx_sources/violin.rpp"           # VPO Strings/1st-violin-SOLO-PERF
+  viola:            "publisher/fx_sources/viola.rpp"            # VPO Strings/viola-SOLO-PERF
+  cello:            "publisher/fx_sources/cello.rpp"            # VPO Strings/cello-SOLO-PERF
+  viol_treble:      "publisher/fx_sources/viol_treble.rpp"      # VPO Strings/viola-SOLO-PERF (viol stand-in)
+  viol_tenor:       "publisher/fx_sources/viol_tenor.rpp"       # VPO Strings/cello-SOLO-PERF (viol stand-in)
+  viol_bass:        "publisher/fx_sources/viol_bass.rpp"        # VPO cello-SOLO-PERF (viole de gambe stand-in)
+  violone:          "publisher/fx_sources/violone.rpp"          # VPO Strings/bass-SOLO-PERF (double-bass proxy)
+  # -- plucked --
+  harp:             "publisher/fx_sources/harp.rpp"             # VCSL "Concert Harp.sfz"
+  # -- winds --
+  recorder_soprano: "publisher/fx_sources/recorder_soprano.rpp" # VCSL Baroque Soprano Recorder - Sustain
+  recorder_alto:    "publisher/fx_sources/recorder_alto.rpp"    # VCSL Baroque Alto Recorder - Sustain
+  recorder_tenor:   "publisher/fx_sources/recorder_tenor.rpp"   # VCSL Baroque Tenor Recorder - Sustain
+  recorder_bass:    "publisher/fx_sources/recorder_bass.rpp"    # VCSL Baroque Bass Recorder - Sustain
+  flute_concert:    "publisher/fx_sources/flute_concert.rpp"    # VPO Woodwinds/flute-SOLO-PERF
+  oboe:             "publisher/fx_sources/oboe.rpp"             # VPO Woodwinds/oboe-SOLO-PERF
+  bassoon:          "publisher/fx_sources/bassoon.rpp"          # VPO Woodwinds/bassoon-SOLO-PERF
+  # -- natural brass --
+  horn_natural:     "publisher/fx_sources/horn_natural.rpp"     # VPO Brass/french-horn-SOLO-PERF (natural-horn proxy)
+  trumpet_natural:  "publisher/fx_sources/trumpet_natural.rpp"  # VPO Brass/trumpet-SOLO-PERF (natural-trumpet proxy)
 # reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ). null disables
 # reverb (per-voice `send` is then ignored). A repo-relative path is resolved
 # against the repo root (like fx_sources, via reaper_render._resolve_fx); an

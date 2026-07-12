@@ -42,23 +42,22 @@ def check_every_shipped_instrument_validates() -> None:
 # ---------------------------------------------------------------------------
 # The Baroque instrument library -- inventory and per-family shape
 # ---------------------------------------------------------------------------
-# The Forces-axis registry is the full Baroque collection. These checks are
+# The Forces-axis registry is the Baroque collection. These checks are
 # falsifiable on the library itself: a deleted file fails the inventory (a
 # missing file silently narrows what a genre can score), and a member
 # authored in the wrong physical shape -- a wind given polyphony, a viol given
-# 4 strings, a plucked continuo made monophonic -- fails its family check.
+# 4 strings, a plucked harp made monophonic -- fails its family check.
 
 _BOWED_VIOLIN_FAMILY = ("violin", "viola", "cello")  # curved bridge: double stops
 _VIOL_CONSORT = ("viol_treble", "viol_tenor", "viol_bass", "violone")  # flat, fretted
 _MONOPHONIC_WINDS = (
-    "recorder_sopranino", "recorder_soprano", "recorder_alto",
+    "recorder_soprano", "recorder_alto",
     "recorder_tenor", "recorder_bass",
-    "flute_concert", "oboe", "oboe_damore", "oboe_caccia",
-    "bassoon", "cornett",
-    "sackbut_alto", "sackbut_tenor", "sackbut_bass",
+    "flute_concert", "oboe",
+    "bassoon",
     "trumpet_natural", "horn_natural",
 )
-_PLUCKED = ("lute", "theorbo", "baroque_guitar")  # one polyphonic span unit
+_PLUCKED = ("harp",)  # a plucked polyphonic span unit
 _KEYBOARDS = ("harpsichord", "organ", "clavichord", "piano")  # two-hand span
 
 
@@ -104,7 +103,7 @@ def check_viol_consort_is_flat_bridge_fretted_six_string() -> None:
         assert set(act.geometry.finger_reach) >= {0, 1, 2, 3, 4}, stem
 
 
-def check_plucked_continuo_is_a_polyphonic_span_unit() -> None:
+def check_plucked_is_a_polyphonic_span_unit() -> None:
     for stem in _PLUCKED:
         reach = _reach(stem)
         assert len(reach.actuators) == 1, stem

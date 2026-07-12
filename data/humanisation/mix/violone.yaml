@@ -1,0 +1,21 @@
+# Violone (VPO double-bass proxy) articulation character (render_mix spec section
+# 1). The 16' bowed contrabass of the viol family — a deep, sustaining floor: a
+# legato bow connects almost fully and barely re-attacks; even its detached stroke
+# stays fairly long (a big string speaks slowly). Timbre-agnostic; this only
+# shapes played length + attack. Soft targets, ear-tuned.
+articulation:
+  legato:     {fill: 0.95}
+  non_legato: {fill: 0.85}
+  tenuto:     {fill: 0.98}
+  staccato:   {fill: 0.40, velocity_boost: 8}
+default_fill:   0.88
+rest_threshold: 0.30
+
+# Keyswitch layout for the violone's VPO bass -KS patch. CONFIRMED 2026-07-12
+# against the loaded bass-SOLO-PERF-KS-C5.sfz: sw_lokey=c5..sw_hikey=f5, no
+# transpose opcode (the patch's "c6" comment only applies if the part is
+# transposed down in the DAW -- we send raw MIDI), so sustain = c5 = 72, staccato
+# = e5 = 76. The switch keys sit 12 semitones above the violone ceiling (compass
+# tops at MIDI 60), so they never collide with a played note. INERT unless rendered
+# through vpo_ks. See docs/Tier5_Guides/bowed_string_dynamics.md §5.
+keyswitch: {legato: 72, tenuto: 72, non_legato: 72, staccato: 76}

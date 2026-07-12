@@ -39,7 +39,7 @@ _VALID_RENDER_FORMATS: frozenset[str] = frozenset({"inherit", "flac"})
 @dataclass(frozen=True)
 class ReaperHost:
     """The REAPER host descriptor (spec section 3). ``fx_sources`` maps a rendered
-    timbre -- a ``mix`` stem, e.g. ``bfo_solo_flute`` -- to the saved ``.rpp`` whose
+    timbre -- a ``mix`` stem, e.g. ``flute_concert`` -- to the saved ``.rpp`` whose
     track carries that instrument's opaque FX state; the generator clones it as the
     per-voice base track (section 5.5). ``reverb_bus`` is the saved aux ``.rpp``
     (ReaVerb + IR + pre-delay + EQ); ``None`` disables reverb (section 5.4)."""

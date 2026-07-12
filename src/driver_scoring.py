@@ -26,6 +26,12 @@ GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
 
 
+def _opt_int(value: object) -> int | None:
+    """An optional int actuator field (a tessitura hint): the int of a present
+    value, else None."""
+    return int(value) if value is not None else None
+
+
 def resolve_tension_curve(brief_dict: dict, affect: str) -> str:
     """Brief field wins; otherwise the affect's default (ruling 4)."""
     if "tension_curve" in brief_dict:
@@ -40,27 +46,31 @@ def resolve_tension_curve(brief_dict: dict, affect: str) -> str:
     return str(data["default_tension_curve"])
 
 
-def harpsichord_scoring(voice_count: int = 2) -> Scoring:
-    """Keyboard scoring: all voices ride ONE harpsichord (one body), the top
-    voice on the right hand, the bottom on the left, any inner voices on the
-    right hand's register too.
+def keyboard_scoring(instrument: str, voice_count: int = 2) -> Scoring:
+    """Keyboard scoring for ANY two-hand keyboard (harpsichord, clavichord, organ,
+    piano): all voices ride ONE keyboard body, the top voice on the right hand, the
+    bottom on the left, any inner voices on the right hand's register too.
 
-    The instrument file models actuators (hands), not abstract voices; mapping
-    hand ranges to voices gives each voice a real, playable register. For the
-    historical duet (voice_count == 2) this is byte-identical to the old
-    right-hand/left-hand pair. A chordal keyboard texture (voice_count == 3)
-    seats the extra upper voice on the right hand -- every voice still shares the
-    `harpsichord` body, so the playability veto (#0075) groups them under one
-    physical instrument (the two-hands / hand-span check), not a consort."""
+    The instrument file models actuators (hands), not abstract voices; mapping hand
+    ranges to voices gives each voice a real, playable register. For the historical
+    harpsichord duet (voice_count == 2) this is byte-identical to the old
+    right-hand/left-hand pair. A chordal keyboard texture (voice_count == 3) seats
+    the extra upper voice on the right hand -- every voice still shares the one
+    `instrument` body, so the playability veto (#0075) groups them under one
+    physical keyboard (the two-hands / hand-span check), not a consort."""
     assert voice_count >= 2, (
         f"keyboard scoring needs at least two voices (a line per hand), "
         f"got {voice_count}"
     )
-    path: Path = INSTRUMENTS_DIR / "harpsichord.yaml"
+    path: Path = INSTRUMENTS_DIR / f"{instrument}.yaml"
     assert path.exists(), f"Instrument file not found: {path}"
     with path.open(encoding="utf-8") as fh:
         data: dict = yaml.safe_load(fh)
     actuators: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
+    assert {"right_hand", "left_hand"} <= actuators.keys(), (
+        f"keyboard scoring needs `right_hand` and `left_hand` actuators, but "
+        f"{instrument!r} declares {sorted(actuators)}; a keyboard is two hands"
+    )
     rh: dict = actuators["right_hand"]
     lh: dict = actuators["left_hand"]
 
@@ -68,8 +78,6 @@ def harpsichord_scoring(voice_count: int = 2) -> Scoring:
 
     def _inst(name: str, actuator: dict) -> Instrument:
         rng: list[int] = actuator["range"]
-        tess_high: object = actuator.get("tessitura_high")
-        tess_low: object = actuator.get("tessitura_low")
         return Instrument(
             name=name,
             sounding_low=int(rng[0]),
@@ -78,13 +86,13 @@ def harpsichord_scoring(voice_count: int = 2) -> Scoring:
             written_high=int(rng[1]),
             transposition=0,
             monophonic=True,
-            tessitura_high=int(tess_high) if tess_high is not None else None,
-            tessitura_low=int(tess_low) if tess_low is not None else None,
+            tessitura_high=_opt_int(actuator.get("tessitura_high")),
+            tessitura_low=_opt_int(actuator.get("tessitura_low")),
             gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
-            # Both hands ride ONE physical harpsichord: same body, so the
-            # compass clamp (#0074) unions them -- a line crossing into the
-            # other hand's register is keyboard writing (S001), not a fault.
-            body="harpsichord",
+            # Both hands ride ONE physical keyboard: same body, so the compass
+            # clamp (#0074) unions them -- a line crossing into the other hand's
+            # register is keyboard writing (S001), not a fault.
+            body=instrument,
             **_capability_fields(actuator),
         )
 
@@ -95,12 +103,20 @@ def harpsichord_scoring(voice_count: int = 2) -> Scoring:
     preferences: dict[int, str] = {}
     for v in range(voice_count):
         if v == bass_voice:
-            assignments[v] = _inst(name="harpsichord_lh", actuator=lh)
+            assignments[v] = _inst(name=f"{instrument}_lh", actuator=lh)
             preferences[v] = "low"
         else:
-            assignments[v] = _inst(name="harpsichord_rh", actuator=rh)
+            assignments[v] = _inst(name=f"{instrument}_rh", actuator=rh)
             preferences[v] = "high" if v == 0 else "mid"
     return Scoring(assignments=assignments, preferences=preferences)
+
+
+def harpsichord_scoring(voice_count: int = 2) -> Scoring:
+    """The default keyboard scoring: a genre that names no ensemble/forces rides the
+    harpsichord. A thin alias for `keyboard_scoring('harpsichord', ...)`, kept
+    because the driver's default-keyboard path and the keyboard genres call it by
+    name."""
+    return keyboard_scoring("harpsichord", voice_count=voice_count)
 
 
 def _monophonic_instrument(name: str) -> Instrument:
@@ -127,8 +143,6 @@ def _monophonic_instrument(name: str) -> Instrument:
         f"{name!r} actuator range must be [low, high] with low < high, "
         f"got {rng!r}"
     )
-    tess_high: object = actuator.get("tessitura_high")
-    tess_low: object = actuator.get("tessitura_low")
     gm: object = data.get("gm_program")
     return Instrument(
         name=name,
@@ -138,8 +152,8 @@ def _monophonic_instrument(name: str) -> Instrument:
         written_high=int(rng[1]),
         transposition=0,
         monophonic=True,
-        tessitura_high=int(tess_high) if tess_high is not None else None,
-        tessitura_low=int(tess_low) if tess_low is not None else None,
+        tessitura_high=_opt_int(actuator.get("tessitura_high")),
+        tessitura_low=_opt_int(actuator.get("tessitura_low")),
         gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
         # One consort voice = its own physical instrument: its own body, so
         # the compass clamp (#0074) gates this voice on THIS instrument's
@@ -188,11 +202,11 @@ def scoring_from_ensemble(binding: EnsembleBinding) -> Scoring:
     `forces:` already used -- so a MONOPHONIC consort (recorders, viols) delegates
     to `scoring_from_forces` and the Scoring (and thus the engraved .note) is
     byte-identical to the equivalent `forces:` genre. A KEYBOARD ensemble instead
-    names ONE multi-actuator instrument (the harpsichord's two hands) for every
-    voice: those actuators are hands, not monophonic forces, so it scores through
-    the keyboard pair (`harpsichord_scoring`) -- the same scoring the keyboard
-    genres get with no ensemble at all -- which is what lets a keyboard genre
-    publish through the harpsichord fx_source (reaper.yaml). The `isinstance` gate
+    names ONE multi-actuator instrument (a keyboard's two hands) for every voice:
+    those actuators are hands, not monophonic forces, so it scores through
+    `keyboard_scoring` for that keyboard -- the same scoring the keyboard genres get
+    with no ensemble at all -- which is what lets a keyboard genre publish through
+    that keyboard's fx_source (reaper.yaml). The `isinstance` gate
     is the machine-enforced A005 boundary: a render-bearing `EnsembleMix` can never
     reach the scoring pass (spec row 3)."""
     assert isinstance(binding, EnsembleBinding), (
@@ -203,12 +217,10 @@ def scoring_from_ensemble(binding: EnsembleBinding) -> Scoring:
     )
     instruments: tuple[str, ...] = binding.instruments
     if len(set(instruments)) == 1 and _instrument_actuator_count(instruments[0]) > 1:
-        assert instruments[0] == "harpsichord", (
-            f"the only multi-actuator keyboard is 'harpsichord'; ensemble binds "
-            f"every voice to {instruments[0]!r} -- add a keyboard scorer for it "
-            f"before publishing through it"
-        )
-        return harpsichord_scoring(voice_count=len(instruments))
+        # any two-hand keyboard (harpsichord, clavichord, organ, piano) scores
+        # through the keyboard pair; the per-voice forces path is for single-line
+        # instruments only (`_monophonic_instrument`).
+        return keyboard_scoring(instruments[0], voice_count=len(instruments))
     return scoring_from_forces(instruments)
 
 

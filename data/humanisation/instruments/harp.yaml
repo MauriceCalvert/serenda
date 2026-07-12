@@ -1,0 +1,5 @@
+# Harp -- plucked, ringing chordophone; dynamics live at the pluck (velocity),
+# each note decays. A moderate, contoured window; quick, light onset.
+dynamics: {velocity_min: 44, velocity_max: 104, contour_range: 14, harmonic_tension_boost: 12, voice_balance_melody: 11}
+timing:   {melodic_lead_ms: 18.0, agogic_peak_ms: 32.0, motor_interval_coef: 7.0}
+enabled_models: [timing, dynamics, articulation]

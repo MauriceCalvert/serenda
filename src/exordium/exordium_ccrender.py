@@ -59,15 +59,17 @@ def _append_keyswitch(
     ch: int,
     onset_tick: int,
     label: str | None,
-    target: RenderTarget,
+    keyswitch: dict[str, int],
 ) -> None:
     """Arm the note's articulation keyswitch a tick before its onset (spec
     3.2): an out-of-range note_on/note_off pair, velocity 1, on the same
-    channel. An unmapped label (e.g. a gm soundfont's empty map) is a silent
-    no-op -- an unsupported feature does nothing, it does not throw."""
+    channel. `keyswitch` is the effective label -> switch-note map for THIS
+    voice (the voice's instrument map in an ensemble, else the target's). An
+    unmapped label (e.g. a gm soundfont's empty map) is a silent no-op -- an
+    unsupported feature does nothing, it does not throw."""
     if label is None:
         return
-    ks_note: int | None = target.keyswitch.get(label)
+    ks_note: int | None = keyswitch.get(label)
     if ks_note is None:
         return
     ks_on: int = max(0, onset_tick - 1)

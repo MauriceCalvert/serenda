@@ -1,0 +1,4 @@
+# Soprano recorder -- the bright top of the consort; narrow breath window.
+dynamics: {velocity_min: 50, velocity_max: 98, contour_range: 12, harmonic_tension_boost: 11, voice_balance_melody: 10}
+timing:   {melodic_lead_ms: 18.0, agogic_peak_ms: 32.0, motor_interval_coef: 6.0}
+enabled_models: [timing, dynamics, articulation]

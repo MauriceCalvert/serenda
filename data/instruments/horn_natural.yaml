@@ -6,11 +6,18 @@
 # Like the natural trumpet, it sounds only the harmonic series of its crook's
 # fundamental (#0106). Its tube is an octave longer, so its fundamental is D1
 # (26) — and because the partials crowd together up high, the reachable set
-# within `range` [50,86] is nearly chromatic in the top octave (clarino horn)
+# within `range` [50,77] is nearly chromatic in the upper reaches (clarino horn)
 # while staying gapped low, exactly the natural-horn behaviour. The
 # `harmonic_veto` enforces the set; the generator-side preventer is deferred
 # until a brass genre exists (built-but-inert guard, like the trumpet). See
 # workflow/findings/0106-natural-brass-harmonic-series.md.
+#
+# RENDER LIMIT (2026-07-12): the ceiling is f5 (77), NOT the idealised clarino
+# d6 (86). The VPO french-horn `-KS-C6` patch (its fx_source) tops its playable
+# samples at f5 and reserves c6..e6 (84..88) as articulation KEYSWITCHES -- a note
+# written at 84..88 would be swallowed as a switch and sound nothing. So the
+# playable compass must stop below the switch region; f5 is the true VPO sample
+# top. See docs/Tier5_Guides/bowed_string_dynamics.md §5 and the mix keyswitch map.
 #
 # Transposing but authored at concert (sounding) pitch (playability.md §6).
 
@@ -18,7 +25,7 @@ name: horn_natural
 
 actuators:
   - name: breath
-    range: [50, 86]
+    range: [50, 77]
     max_simultaneous: 1
     max_leap: 12
     requires_rest: true

@@ -47,6 +47,11 @@ def _render_cmd(
         cmd += ["--reaper-config", str(reaper_config)]
     if not reverb:
         cmd += ["--no-reverb"]
+    # publish composes velocity-mode (no cc dynamic target is wired into the
+    # publish path yet), so its .human.mid legitimately carries no dynamic CC --
+    # opt out of the reaper interface's cc-dynamics guard here. A cc render (VPO)
+    # keeps the guard on via a direct reaper_render call.
+    cmd += ["--allow-flat-dynamics"]
     return cmd
 
 

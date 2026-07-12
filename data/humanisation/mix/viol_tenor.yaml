@@ -1,0 +1,19 @@
+# Tenor viol (VPO cello stand-in) articulation character (render_mix spec section
+# 1). A bowed gut-string viol — softer than the violin family, and like the rest
+# of the consort it SUSTAINS: a legato bow connects with a near-full fill and
+# barely re-attacks; a detached stroke lifts with a light bite. Timbre-agnostic;
+# this only shapes played length + attack. Soft targets, ear-tuned.
+articulation:
+  legato:     {fill: 0.95}
+  non_legato: {fill: 0.82}
+  tenuto:     {fill: 0.98}
+  staccato:   {fill: 0.35, velocity_boost: 8}
+default_fill:   0.85
+rest_threshold: 0.30
+
+# Keyswitch layout for this instrument's VPO -KS patch (cello-SOLO-PERF-KS-C6 (viol stand-in)): sustain = 84,
+# staccato = 88 (the abstract labeler only reaches sustain + staccato). INERT
+# unless rendered through a keyswitch-mode target (vpo_ks), and REQUIRES the
+# fx_source .rpp to load the matching -KS patch (the manual REAPER step). See
+# docs/Tier5_Guides/bowed_string_dynamics.md §5.
+keyswitch: {legato: 84, tenuto: 84, non_legato: 84, staccato: 88}

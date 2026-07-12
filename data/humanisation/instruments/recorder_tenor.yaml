@@ -1,0 +1,4 @@
+# Tenor recorder -- the middle of the consort; gentle, narrow window.
+dynamics: {velocity_min: 48, velocity_max: 94, contour_range: 11, harmonic_tension_boost: 11, voice_balance_melody: 10}
+timing:   {melodic_lead_ms: 20.0, agogic_peak_ms: 34.0, motor_interval_coef: 7.0}
+enabled_models: [timing, dynamics, articulation]

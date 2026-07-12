@@ -48,6 +48,15 @@ class RenderTarget:
     chord_roll_ms: float
     chord_roll_up: bool
     cc_resolution_per_whole: int
+    # For a cc-mode target whose loudness rides the dynamic CC, the note-on
+    # velocity is NOT the dynamic -- it only sets the sample's attack/layer. When
+    # set, EVERY played note is emitted at this fixed velocity so the CC owns
+    # loudness and the humanised phrase-dynamic does not double-count through the
+    # engine's amp_veltrack (operator ear 2026-07-12: a VPO string with both a CC1
+    # ride and a varying note velocity swings loudness twice). `None` keeps the
+    # humanised/lead-duck velocity (today's behaviour). Forbidden in velocity mode,
+    # where velocity IS the dynamic.
+    attack_velocity: int | None = None
 
     def __post_init__(self) -> None:
         n: str = self.name
@@ -78,6 +87,16 @@ class RenderTarget:
                 f"dynamic_cc/expression_cc (velocity IS the dynamic); remove "
                 f"them or switch to mode 'cc'"
             )
+            assert self.attack_velocity is None, (
+                f"render target {n!r}: dynamic_mode 'velocity' forbids "
+                f"attack_velocity (velocity IS the dynamic, so it cannot also be "
+                f"pinned); remove it or switch to mode 'cc'"
+            )
+        assert self.attack_velocity is None or (
+            1 <= self.attack_velocity <= MIDI_DATA_MAX), (
+            f"render target {n!r}: attack_velocity {self.attack_velocity} must be "
+            f"in 1..{MIDI_DATA_MAX} (a MIDI note-on velocity) or null"
+        )
         assert self.artic_mode in _VALID_ARTIC_MODES, (
             f"render target {n!r}: artic_mode {self.artic_mode!r} is not one "
             f"of {sorted(_VALID_ARTIC_MODES)}"

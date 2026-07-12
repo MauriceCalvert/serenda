@@ -92,19 +92,18 @@ def constant_curve(value: float, onset: Fraction = Fraction(0)) -> ControlCurve:
 # velocities already carry the five dynamics models' shaping (phrase envelope,
 # metric, tension, contour, balance), the polyline IS the phrase contour, and it
 # hands off continuously across a connected line (no re-attack dip). On TOP of
-# that contour, an exposed sustained note gets a within-note messa di voce -- a
-# modulation, NOT a per-note swell on every note (the wah-wah failure mode).
+# that contour, a sustained note SETTLES within itself: it holds the attack level
+# then tapers, and NEVER swells above the onset. A bowed/blown note loses energy
+# as it sounds, so a held note must grow softer, not louder (operator ear
+# 2026-07-12: under the former +15% mid-note messa-di-voce bloom a held VPO violin
+# note crescendoed as it lengthened -- exactly the "per-note swell on every note"
+# wah-wah failure mode the old model named but fell into). The within-note
+# envelope is therefore a decay, never a bloom.
 # ---------------------------------------------------------------------------
 
-_BLOOM_MIN_DURATION: Fraction = Fraction(3, 8)   # dotted quarter and longer
-_BLOOM_PEAK_POSITION: Fraction = Fraction(1, 2)  # peak at the note's middle
-_BLOOM_TAIL_POSITION: Fraction = Fraction(9, 10)  # taper near the end
-_BLOOM_PEAK_GAIN: float = 1.15                   # peak ~15% above the onset level
-_BLOOM_TAIL_FACTOR: float = 0.80                 # taper to ~80% of the onset level
-# A silent gap after the note shorter than this fraction of its sounded length
-# reads as connected (the next note hands off): no closing taper, so there is no
-# dip before the re-attack -- the slur-hand-off model of design 3.
-_BLOOM_CONNECT_GAP_RATIO: Fraction = Fraction(1, 2)
+_SETTLE_MIN_DURATION: Fraction = Fraction(3, 8)   # dotted quarter and longer
+_SETTLE_POSITION: Fraction = Fraction(19, 20)     # the taper point, at the note's very end
+_SETTLE_FACTOR: float = 0.82                      # taper to ~82% of the onset level
 
 
 class DynamicEvent(Protocol):
@@ -128,7 +127,11 @@ def _voice_breakpoints(
     by_onset: dict[Fraction, tuple[int, Fraction]],
 ) -> tuple[Breakpoint, ...]:
     """The breakpoints for one voice: a contour anchor at every onset, plus a
-    messa-di-voce bloom inside each exposed sustained note."""
+    within-note SETTLE (a single taper point below the onset level) inside each
+    sustained note, so a held note loses energy rather than swelling. Short notes
+    carry only their onset anchor (the wah-wah guard). The taper point sits before
+    the next onset, so a connected note decays through its body then hands off over
+    the last sliver of its span; an exposed note rings out softer into the rest."""
     points: list[Breakpoint] = []
     count: int = len(onsets_sorted)
     for i, onset in enumerate(onsets_sorted):
@@ -142,25 +145,13 @@ def _voice_breakpoints(
         upper: Fraction = (
             sound_end if next_onset is None else min(sound_end, next_onset)
         )
-        if duration < _BLOOM_MIN_DURATION or upper <= onset:
+        if duration < _SETTLE_MIN_DURATION or upper <= onset:
             continue
         span: Fraction = upper - onset
-        gap_after: Fraction | None = (
-            None if next_onset is None else next_onset - sound_end
-        )
-        exposed: bool = (
-            gap_after is None
-            or gap_after >= duration * _BLOOM_CONNECT_GAP_RATIO
-        )
         points.append(Breakpoint(
-            onset=onset + span * _BLOOM_PEAK_POSITION,
-            value=_clamp_unit(level * _BLOOM_PEAK_GAIN),
+            onset=onset + span * _SETTLE_POSITION,
+            value=_clamp_unit(level * _SETTLE_FACTOR),
         ))
-        if exposed:
-            points.append(Breakpoint(
-                onset=onset + span * _BLOOM_TAIL_POSITION,
-                value=_clamp_unit(level * _BLOOM_TAIL_FACTOR),
-            ))
     return tuple(points)
 
 

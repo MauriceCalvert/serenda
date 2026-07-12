@@ -1,0 +1,11 @@
+# Clavichord (VCSL, a soft harpsichord stand-in) articulation character
+# (render_mix spec section 1). A struck-tangent keyboard: very quiet, the tangent
+# stays on the string so a note sustains a touch longer than a plucked
+# harpsichord, but there is still no dynamic swell and no legato glide. Notes play
+# nearly to the next onset; a detached note lifts with a small bite. Timbre lives
+# in the SFZ; this only shapes played length. Soft targets, ear-tuned.
+articulation:
+  legato:   {fill: 1.0}
+  staccato: {fill: 0.5, velocity_boost: 6}
+default_fill:   0.92
+rest_threshold: 0.30

@@ -1,0 +1,25 @@
+# Cantabile / espressivo playing STYLE for the bowed & blown singing line
+# (operator 2026-07-12). Shared MANNERS only -- each instrument profile owns its
+# own dynamic window/contour (its dedicated humanisation); this style supplies the
+# expressive shaping and articulation every sustained instrument shares:
+#  - STRONG phrase envelope + metric accent so the dynamics DRIVE with direction
+#    (fixes "volumes wander aimlessly"); a keyboard's flat /baroque style keeps the
+#    weak envelope instead;
+#  - CRISP detache default (0.66) + metric lift + notes inegales = the bounce;
+#  - the melody SINGS legato (melody_legato) above the crisp accompaniment.
+timing:
+  rubato_max_accel: 1.10
+  rubato_max_decel: 0.80
+  rubato_cadence_start: 0.84
+dynamics:
+  phrase_envelope_strength: 0.95
+  metric_weight_range: 22
+articulation:
+  default_gate: 0.66
+  staccato_gate: 0.42
+  fast_passage_gate: 0.70
+  phrase_end_gate: 0.80
+  metric_articulation: 0.55
+  melody_legato: 1.28
+  notes_inegales_ratio: 1.4
+  notes_inegales_threshold: 0.125

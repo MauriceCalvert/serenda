@@ -13,7 +13,7 @@ import mido
 
 from exordium.exordium_writer import _Event, _write_mid
 from humanisation.curve import Breakpoint, ControlCurve, constant_curve
-from humanisation.target import VoiceCurves, load_target
+from humanisation.target import VoiceCurves, build_target, load_target
 
 
 def _keyboard_events() -> list[_Event]:
@@ -35,7 +35,7 @@ def _held_wind_event() -> list[_Event]:
 
 
 def _bloom_curve() -> ControlCurve:
-    """Rise to a mid-note peak, then taper — a messa di voce across [0, 2]."""
+    """Rise to a mid-note peak, then taper -- a messa di voce across [0, 2]."""
     return ControlCurve(points=(
         Breakpoint(onset=Fraction(0), value=0.20),
         Breakpoint(onset=Fraction(1), value=0.95),
@@ -62,7 +62,7 @@ def _abs_messages(path: Path, channel: int) -> list[tuple[int, mido.Message]]:
 
 
 # ---------------------------------------------------------------------------
-# Row 2 — byte-identity (the keystone).
+# Row 2 -- byte-identity (the keystone).
 # ---------------------------------------------------------------------------
 
 
@@ -86,7 +86,7 @@ def check_no_target_and_velocity_target_are_byte_identical(tmp_path: Path) -> No
 
 
 # ---------------------------------------------------------------------------
-# Row 3 — CC emission (the bloom).
+# Row 3 -- CC emission (the bloom).
 # ---------------------------------------------------------------------------
 
 
@@ -104,7 +104,7 @@ def check_cc_mode_emits_a_nonflat_dynamic_stream(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Row 4 — no-CC modes.
+# Row 4 -- no-CC modes.
 # ---------------------------------------------------------------------------
 
 
@@ -121,7 +121,7 @@ def check_velocity_mode_emits_no_cc(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Row 5 — keyswitch.
+# Row 5 -- keyswitch.
 # ---------------------------------------------------------------------------
 
 
@@ -167,7 +167,7 @@ def check_keyswitch_silent_on_velocity_duration_target(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Row 6 — gm soundfont (CC11, keyswitch no-op).
+# Row 6 -- gm soundfont (CC11, keyswitch no-op).
 # ---------------------------------------------------------------------------
 
 
@@ -189,3 +189,122 @@ def check_gm_emits_cc11_not_cc1_and_keyswitch_noops(tmp_path: Path) -> None:
         m.type in ("note_on", "note_off") and m.note == 26
         for t in mid.tracks for m in t
     ), "gm_soundfont is duration-mode; its keyswitch labels must no-op"
+
+
+def check_cc_attack_velocity_pins_note_on(tmp_path: Path) -> None:
+    # A cc-mode target with attack_velocity emits EVERY played note-on at that
+    # fixed velocity (CC1 owns loudness, so the composed velocity must not
+    # double-count through the engine's amp_veltrack) -- while the keyswitch
+    # ARMING note keeps its own velocity 1. The two events carry different
+    # composed velocities (55, 99); both must come out pinned.
+    target = build_target(
+        data={"dynamic": {"mode": "cc", "dynamic_cc": 1, "attack_velocity": 74},
+              "articulation": {"mode": "keyswitch", "map": {"staccato": 40}}},
+        name="pin_test")
+    events = [
+        _Event(onset=Fraction(0), duration=Fraction(1, 4), pitch=72,
+               channel=0, velocity=55),
+        _Event(onset=Fraction(1, 4), duration=Fraction(1, 4), pitch=74,
+               channel=0, velocity=99),
+    ]
+    path: Path = tmp_path / "pinned.mid"
+    _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
+               tempo_bpm=100, target=target,
+               curves={0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),
+                                      articulation={0: "staccato"})})
+    mid = mido.MidiFile(str(path))
+    played = [m.velocity for t in mid.tracks for m in t
+              if m.type == "note_on" and m.velocity > 0 and m.note >= 48]
+    ks = [m.velocity for t in mid.tracks for m in t
+          if m.type == "note_on" and m.velocity > 0 and m.note == 40]
+    assert played and all(v == 74 for v in played), (
+        f"a cc attack_velocity target must pin every played note-on to 74; "
+        f"got {played}"
+    )
+    assert ks and all(v == 1 for v in ks), (
+        f"the keyswitch arming note keeps velocity 1, not the pin; got {ks}"
+    )
+
+
+def check_cc_without_attack_velocity_keeps_composed_velocity(tmp_path: Path) -> None:
+    # The pin is opt-in: a cc-mode target with NO attack_velocity leaves the
+    # composed note-on velocities untouched (today's behaviour).
+    target = build_target(
+        data={"dynamic": {"mode": "cc", "dynamic_cc": 1}}, name="unpinned")
+    events = [
+        _Event(onset=Fraction(0), duration=Fraction(1, 4), pitch=72,
+               channel=0, velocity=55),
+        _Event(onset=Fraction(1, 4), duration=Fraction(1, 4), pitch=74,
+               channel=0, velocity=99),
+    ]
+    path: Path = tmp_path / "unpinned.mid"
+    _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
+               tempo_bpm=100, target=target,
+               curves={0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)))})
+    mid = mido.MidiFile(str(path))
+    played = sorted(m.velocity for t in mid.tracks for m in t
+                    if m.type == "note_on" and m.velocity > 0 and m.note >= 48)
+    assert played == [55, 99], (
+        f"no attack_velocity -> composed velocities are untouched; got {played}"
+    )
+
+
+def check_keyswitch_uses_per_voice_instrument_map(tmp_path: Path) -> None:
+    # Two voices under ONE keyswitch-mode target, each bound to an instrument with
+    # its OWN keyswitch octave (voice 0 staccato -> 40 = e2, voice 1 staccato ->
+    # 88 = e6). The emitter must arm EACH voice at its own switch note, not one
+    # global target map for both -- a mixed VPO consort places its switch keys at
+    # different octaves to clear each instrument's range.
+    from mix.ensemble import DuckTreatment
+    from mix.instrument_mix import InstrumentMix
+    from mix.mix_resolve_types import MixPlan, VoicePhrasing
+    v0 = InstrumentMix(name="hi", keyswitch={"staccato": 40})
+    v1 = InstrumentMix(name="lo", keyswitch={"staccato": 88})
+    span = ((Fraction(0), Fraction(4)),)
+    mix = MixPlan(voices={0: VoicePhrasing(v0, span), 1: VoicePhrasing(v1, span)},
+                  duck=DuckTreatment(level_db=0.0))
+    events = [
+        _Event(onset=Fraction(0), duration=Fraction(1, 8), pitch=72,
+               channel=0, velocity=80),
+        _Event(onset=Fraction(0), duration=Fraction(1, 8), pitch=50,
+               channel=1, velocity=80),
+    ]
+    curves = {
+        0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),
+                       articulation={0: "staccato"}),
+        1: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),
+                       articulation={0: "staccato"}),
+    }
+    path: Path = tmp_path / "perkey.mid"
+    _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
+               tempo_bpm=100, target=load_target("vpo_ks"), curves=curves, mix=mix)
+    v0_ks = {m.note for _t, m in _abs_messages(path, channel=0)
+             if m.type == "note_on" and m.note in (40, 88)}
+    v1_ks = {m.note for _t, m in _abs_messages(path, channel=1)
+             if m.type == "note_on" and m.note in (40, 88)}
+    assert v0_ks == {40}, f"voice 0 must arm its own staccato switch (40); got {v0_ks}"
+    assert v1_ks == {88}, f"voice 1 must arm its own staccato switch (88); got {v1_ks}"
+
+
+def check_non_ks_voice_in_ks_ensemble_arms_nothing(tmp_path: Path) -> None:
+    # A voice whose instrument has NO keyswitch map (a VCSL patch) must arm NO
+    # switch notes even under a keyswitch-mode target -- otherwise a c2/e2 switch
+    # would SOUND on a non-KS patch. Per-voice gating, not piece-global.
+    from mix.ensemble import DuckTreatment
+    from mix.instrument_mix import InstrumentMix
+    from mix.mix_resolve_types import MixPlan, VoicePhrasing
+    v0 = InstrumentMix(name="novks")   # no keyswitch map
+    span = ((Fraction(0), Fraction(4)),)
+    mix = MixPlan(voices={0: VoicePhrasing(v0, span)}, duck=DuckTreatment(level_db=0.0))
+    events = [_Event(onset=Fraction(0), duration=Fraction(1, 8), pitch=72,
+                     channel=0, velocity=80)]
+    curves = {0: VoiceCurves(dynamic=constant_curve(Fraction(1, 2)),
+                             articulation={0: "staccato"})}
+    path: Path = tmp_path / "noks.mid"
+    _write_mid(events=events, metre=(4, 4), home_key="C", path=path,
+               tempo_bpm=100, target=load_target("vpo_ks"), curves=curves, mix=mix)
+    switch_notes = [m.note for _t, m in _abs_messages(path, channel=0)
+                    if m.type in ("note_on", "note_off") and m.note < 55]
+    assert not switch_notes, (
+        f"a non-KS voice must arm no switch notes; got {switch_notes}"
+    )

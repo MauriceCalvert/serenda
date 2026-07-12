@@ -1,0 +1,410 @@
+# Bowed-string dynamics: velocity, CC1, keyswitches, and the within-note envelope
+
+How Sérenda makes a **sampled bowed string** (the Virtual Playing Orchestra
+violin) sound like a bow on a string instead of "a wind with no attack". This is
+the render/humanisation side of the problem — the notes are already composed; the
+question is how the performance layer drives the sampler so a held note breathes,
+a fast note bites, and the dynamics don't swing wildly.
+
+Normative specs: [`../Tier4_Specs/performance_render.md`](../Tier4_Specs/performance_render.md)
+(the render-target dialect) and [`../Tier4_Specs/render_mix.md`](../Tier4_Specs/render_mix.md)
+(the ensemble mix / articulation `fill`). This guide is the *how* and *why*, and
+the acoustic + industry evidence behind the numbers; those specs are the *what
+must hold*. Architectural home: [`humanisation.md`](humanisation.md) (the whole
+performance pass). Everything here sits **past the engraving boundary**, so it is
+performance data, not composition — the A005 determinism law bounds the engraved
+`.note`, not this layer (operator ruling 2026-06-22).
+
+> **Origin.** This guide was written from a 2026-07-12 debugging thread that took
+> the VPO violin from "mushy / halfway between an oboe and an alto recorder" to a
+> bowed détaché. The section numbers below follow the order we actually learned
+> it: the industry method, the acoustics, what the sample library really is, then
+> the four levers we built.
+
+---
+
+## 1. The problem, stated precisely
+
+A hand-built diagnostic — `C4 E4 G4 C5` (rest) × 3, played normal / staccato /
+legato at **constant** dynamics through the raw `-SOLO-PERF` (sustain) patch —
+came out as *"notes at different lengths, but no bounce, no bow: halfway between
+an oboe and an alto recorder."* Note-lengths reached the sampler (articulation
+worked), but the **timbre** had no attack.
+
+The trap was the word *constant*. A flat-velocity, flat-CC test is exactly the
+condition that strips a bowed sample of everything that makes it read as a bow —
+because on this library both the attack transient **and** the bright dynamic
+layer are driven by controllers we had pinned flat. The rest of this guide is why,
+and what to drive instead.
+
+---
+
+## 2. The industry method: three controllers, three jobs
+
+The settled canon for programming sampled orchestral dynamics (see
+[§9 References](#9-references)) is that **velocity, CC1 and CC11 do three
+different jobs and must never be conflated**:
+
+| Control | Job | Applies to |
+|---|---|---|
+| **Velocity** | note-on **attack** — *which* short sample fires and how hard the bow bites | **short** articulations: détaché, staccato, spiccato, pizzicato |
+| **CC1** ("Dynamics", mod wheel) | crossfades **dynamic layers** — changes **timbre + volume together** (pp = dull/soft, ff = bright/raspy) | **long** articulations: sustain, legato |
+| **CC11** (Expression) | *secondary volume only* — no timbre change; fades to true silence; mix balance | everything |
+
+Rules that recur verbatim across the guides:
+
+1. **Split by articulation length.** Short → velocity, long → CC1. Velocity
+   cannot decrescendo a note that is *already sounding*, which is why sustains
+   need a continuous controller.
+2. **Ride, never draw.** A mouse-drawn straight CC1 diagonal reads as synthetic
+   — "the ear detects the mathematical perfection". Perform it (hand jitter
+   humanises), then clean up.
+3. **Shape every long note.** Real bowed notes start under, move, and taper — no
+   flat sustains.
+4. **Order of operations.** Neutral CC11 (~50 %) → get velocity in the ballpark →
+   draw the dynamic arc with CC1.
+5. **Timing.** A small **negative track delay** (−10…−40 ms) offsets the sample's
+   attack latency; soft-quantise 70–85 %, not 100 %.
+
+### 2.1 The catch that decides everything
+
+That canon assumes a **multi-dynamic-layer library** (Spitfire / VSL / OT) where
+CC1 crossfades pp→ff *samples*. A velocity-mapped freeware patch may have **no
+CC1 crossfade at all** — then CC1-riding is wasted effort and velocity (or a
+CC-driven low-pass `cutoff`) is your only real dynamic axis. **So before writing
+any CC1 automation, read the actual `.sfz`** and grep it for `xfin_` / `xfout_`
+(velocity/CC crossfades) and `cutoff`. What you find there — not the canon —
+tells you which controller is live. For VPO the answer is a surprise; see §4.
+
+---
+
+## 3. The acoustic ground truth: the bowed attack
+
+The measured reference is **Guettler & Askenfelt (1997)**, the acceptance-limit
+study for bowed-string attack transients ([§9](#9-references)). A bowed note does
+**not** speak instantly: the string first slips chaotically in a **pre-Helmholtz
+transient** before the tone locks into stable Helmholtz motion. Their perceptual
+acceptance limits (open G string):
+
+- **≤ 50 ms** (≤ 10 periods) — a clean "prolonged-period" attack;
+- **up to ~90 ms** (≤ 18 periods) — tolerated for "multiple-flyback" attacks;
+- **~200 ms** (≈ 20 periods) — heard as a **fault** (a botched, too-slow attack);
+- violin **body rise time ≈ 16–18 ms** when driven at the bridge.
+
+That window is the whole game: **shorter than ~10 ms sounds synthetic / clicky;
+longer than ~90 ms is the "wind, no bow" of §1.** Real players live at 10–50 ms.
+
+### 3.1 Envelope by articulation
+
+The amplitude-vs-time shape a real bowed note traces, by articulation:
+
+| Articulation | Attack (to speak) | Peak shape | Body / sustain | Release |
+|---|---|---|---|---|
+| **Sustain / legato** | 50–100 ms, soft S-curve | swells *after* onset (messa di voce) | 80–90 %, never flat | 300–600 ms |
+| **Détaché** (our KS default) | 20–40 ms | clean, slight settle | ~85 %, steady | 150–300 ms |
+| **Accent / marcato** | 10–20 ms, **overshoot to 100 %** then drop | the "bite" *is* the overshoot | settles ~70–75 % | 250–400 ms |
+| **Spiccato / staccato** | < 10 ms, percussive | spike, no sustain phase | decays straight to 0 | short (bow off string) |
+
+Two mechanisms this table separates, which must not be confused:
+
+1. **The attack transient is baked into a good sample.** For détaché / spiccato,
+   leave the amp-envelope attack at ~0 and let the recording's own onset speak.
+   Adding `ampeg_attack` *re-softens* the note — that is precisely what turns a
+   violin into a flute. Use `ampeg_attack` only to *lengthen* a too-sharp onset
+   toward the 50–100 ms sustain figure, never to sharpen.
+2. **The swell is a performance gesture, not an amp envelope.** The messa di voce
+   arc happens over the *whole* note under player control; the amp envelope can't
+   produce it. It has to be a **CC1/CC11 ride (or a volume LFO)** across the
+   note's duration — a humanisation-layer job.
+
+The trap to avoid is a flat `ampeg_sustain=100` behind a slow attack — that is a
+synth pad. Real strings are **attack-in-the-Guettler-window → settle → shaped
+body → ring-off**, every note slightly different.
+
+---
+
+## 4. What VPO actually is (read the `.sfz`, per §2.1)
+
+Grepping `P:/Virtual-Playing-Orchestra3/Strings/1st-violin-SOLO-PERF-KS-C2.sfz`
+(and its component patches) on 2026-07-12 gave a picture that **contradicts the
+canon's freeware assumption**:
+
+- **`gain_cc1 = 34`** — CC1 adds up to **+34 dB** of gain. It is a pure *volume*
+  rider (no layer crossfade), and it is hyper-sensitive: a CC1 span of ~43/127
+  (the range our phrase contour used) is **~11 dB of swing**. This is a large
+  part of why early renders sounded like the volume "varied wildly".
+- **`amp_veltrack = 60`** — velocity still controls ~60 % of amplitude.
+- **`xfin_lovel = 63, xfin_hivel = 127`** — VPO **does** have dynamic layers, but
+  they are **crossfaded by VELOCITY**, not CC1: a soft layer below velocity 63,
+  a brighter layer fading in to 127. So on VPO, **velocity changes timbre + attack**
+  (compounded by `ampeg_vel2attack = -2`, i.e. *higher velocity → faster attack*),
+  and **CC1 is volume only**.
+- Violin compass floor is MIDI **55** (G3), so the keyswitch keys (§5) at MIDI
+  36–41 never collide with a played note.
+
+So the job assignment on VPO is a re-map of the canon, not the textbook one:
+
+| note type | dynamic axis on VPO | canon slot |
+|---|---|---|
+| **short** (staccato KS) | **velocity** — layer + bow-bite + attack sharpness | "short → velocity" ✓ |
+| **long** (sustain KS) | **CC1** — shapes the sounding note (volume only) | "long → CC1" ✓ |
+
+The two failure modes we hit both fall out of this table:
+
+- **"Wind, no bow"** = the §1 flat-velocity test sat velocity in the *soft* layer
+  with a *slow* attack (`ampeg_vel2attack`), and pinned CC1 flat — every mechanism
+  that says "bow" was switched off at once.
+- **"Volume varies wildly"** = CC1 (11 dB from `gain_cc1=34`) *and* the note
+  velocity (via `amp_veltrack=60`) were **both** carrying the humanised phrase
+  dynamic — the loudness was counted twice — on top of an ensemble-balance duck
+  (CC7) that was ducking the violin behind a partner that wasn't in a solo render.
+
+---
+
+## 5. Lever 1 — articulation by keyswitch
+
+VPO's `-SOLO-PERF-KS-C2` patch bundles four articulations behind out-of-range
+**keyswitch keys** (`sw_default = c2`, range c2–f2):
+
+| keyswitch | MIDI | articulation |
+|---|---|---|
+| c2 | 36 | Performance (sustain / legato) — **default** |
+| c♯2 | 37 | Performance Tremolo |
+| e2 | 40 | Staccato |
+| f2 | 41 | Performance Pizzicato |
+
+Pick the **C2** variant over C3: the C2 switches sit ≥ 15 semitones below the
+violin floor (G3 = 55), so they can never collide with a played note; we emit the
+switch notes programmatically, so keyboard ergonomics (the only reason C3 exists)
+are irrelevant.
+
+Sérenda's keyswitch pipeline was **already built** before this thread — the only
+gap was target *data*. The chain:
+
+- Abstract labels `{legato, tenuto, staccato, non_legato}` are derived per note
+  from the analysis context ([`../../src/humanisation/articulation.py`](../../src/humanisation/articulation.py),
+  `articulation_label`), keyed by humanised onset tick by `humanise_with_labels`
+  ([`../../src/humanisation/engine.py`](../../src/humanisation/engine.py)).
+- The render target declares `artic_mode: keyswitch` and a `label → MIDI note`
+  map ([`../../src/humanisation/target.py`](../../src/humanisation/target.py),
+  `RenderTarget`).
+- The emitter arms the switch **a tick before onset, at velocity 1**, on the
+  voice's own channel ([`../../src/exordium/exordium_ccrender.py`](../../src/exordium/exordium_ccrender.py),
+  `_append_keyswitch`); the SFZ's `sw_lokey/hikey` layer consumes it, so it selects
+  the articulation and never sounds. An unmapped label is a silent no-op.
+
+The `vpo_ks` target ([`../../data/humanisation/targets/vpo_ks.yaml`](../../data/humanisation/targets/vpo_ks.yaml))
+carries the **dialect** (`dynamic.mode: cc` on CC1, `attack_velocity`,
+`articulation.mode: keyswitch`) — shared by every VPO instrument. But the
+switch-note **map is per-instrument**, because each VPO `-KS` patch places its
+switch keys at a different octave to clear that instrument's range:
+
+| instrument group | `-KS` patch | sustain | staccato |
+|---|---|---|---|
+| violin, viola, viol_treble, flute, oboe, trumpet | `…-KS-C2` | c2 = **36** | e2 = **40** |
+| cello, viol_tenor, viol_bass, bassoon, french-horn | `…-KS-C6` | c6 = **84** | e6 = **88** |
+| bass / violone | `…-KS-C5` | c5 = **72** | e5 = **76** |
+
+So the map lives in each [`../../data/humanisation/mix/<stem>.yaml`](../../data/humanisation/mix)
+`keyswitch:` block ([`InstrumentMix.keyswitch`](../../src/mix/instrument_mix.py)),
+not on the target. In an ensemble render the emitter uses **the voice's own
+instrument map** ([`../../src/exordium/exordium_buildmid.py`](../../src/exordium/exordium_buildmid.py),
+`_build_channel_track`); the target map is only a fallback for the
+single-instrument / no-mix path.
+
+> **Mixed KS / non-KS consorts are safe.** A voice whose instrument has an **empty**
+> keyswitch map (a VCSL recorder or keyboard, or a plain `-SOLO-PERF` patch not yet
+> KS-authored) simply arms **nothing** — the per-voice gate never fires, so no
+> switch note sounds on a non-KS patch. This replaced the former piece-global gate,
+> which forced every voice under a `vpo_ks` render to be a KS patch.
+>
+> **The one coupling to respect:** a mix descriptor's `keyswitch:` map must match
+> the patch its fx_source actually loaded. The maps ship for all 12 VPO instruments
+> but stay **inert** until (a) the render uses `vpo_ks` and (b) that instrument's
+> `.rpp` loads the matching `-KS` patch (the manual REAPER step, §4 of
+> [`../../publisher/_readme.md`](../../publisher/_readme.md)). Add the map and author
+> the patch together.
+
+---
+
+## 6. Lever 2 — the cc-mode velocity policy (stop the double-count)
+
+On a `cc`-mode target the dynamic rides the CC, so the **note-on velocity is not
+the dynamic** — it only sets the sample's attack/layer. But the humaniser writes
+the phrase dynamic into *both* the CC1 curve **and** the note velocity; on VPO's
+`amp_veltrack=60` that velocity then swings loudness a second time, fighting CC1.
+
+Fix: [`RenderTarget.attack_velocity`](../../src/humanisation/target.py). When set
+(cc-mode only — it is forbidden in velocity mode, where velocity *is* the
+dynamic), **every played note-on is pinned to that fixed attack weight**; the CC
+owns loudness. The keyswitch arming note keeps its own velocity 1. The pin is
+applied at emission in [`../../src/exordium/exordium_buildmid.py`](../../src/exordium/exordium_buildmid.py)
+(`_build_channel_track`).
+
+`vpo_ks.yaml` sets `attack_velocity: 74` — chosen by ear to sit *just* into VPO's
+bright-layer crossfade (`xfin_lovel=63`) for a clean détaché bow-speak, short of
+a marcato overshoot (§3.1). Lower = softer / duller layer; higher = a harder
+bite.
+
+> **Deferred refinement.** A flat velocity discards the per-articulation
+> `velocity_boost` in the mix (a staccato's extra bite). The canon says short
+> notes *should* take their attack from velocity, so a future policy could be
+> `attack_velocity + per-label boost` — a narrow velocity band driven by
+> articulation, not by the phrase dynamic. For now the staccato *sample* (via the
+> e2 keyswitch) supplies the bite, and flat 74 was ear-approved.
+
+---
+
+## 7. Lever 3 — the within-note envelope: settle, don't bloom
+
+The per-voice dynamic curve ([`../../src/humanisation/curve.py`](../../src/humanisation/curve.py),
+`build_dynamic_curves`) is a polyline through the note onsets (each breakpoint =
+that note's velocity/127, the phrase contour) **plus a within-note shape** on
+long notes.
+
+That within-note shape used to be a **+15 % messa-di-voce bloom** peaking at the
+note's middle. On VPO's `gain_cc1=34` that +15 % became an audible ~5 dB
+crescendo on *every* long note — the very *"per-note swell on every note (the
+wah-wah failure mode)"* the code comment had warned against. The operator's ear
+was unambiguous: *"as the note lengthens it gets louder, when it should be the
+reverse."*
+
+So the envelope was flipped to a **settle**: hold the attack level, then taper to
+~82 % by the note's very end (`_SETTLE_FACTOR = 0.82`, `_SETTLE_POSITION = 19/20`),
+**never rising above the onset**. A bowed note loses energy as it sounds. The
+onset breakpoint stays at the note's velocity (the byte-identity anchor a
+velocity-mode target samples), so only the cc-mode within-note tail changes.
+
+Two subtleties this shape handles:
+
+- **The tail into a louder next note.** A connected note's last sliver ramps to
+  the next onset's (higher) level; putting the taper point at 19/20 compresses
+  that ramp into the final 5 %, where it reads as *the next note's attack*, not a
+  swell of this one.
+- **Detachment finishes the job** (§8): once a connected note has a real
+  re-attack gap, the tail-ramp falls into silence entirely.
+
+> **Reconciling with §3.1.** The acoustics say sustain/legato *should* swell
+> (messa di voce) while détaché *settles*. The current envelope settles
+> uniformly — correct for the détaché-dominant line we tuned on, and safe against
+> the operator's "no louder" verdict. Making it **articulation-aware** (détaché
+> settle vs legato messa-di-voce-then-taper) is the natural next step: the labels
+> are already threadable into `build_dynamic_curves` via
+> [`../../src/driver_sidecar.py`](../../src/driver_sidecar.py) (`_build_render_curves`,
+> which holds both the events and the per-voice labels). It is deferred because a
+> legato swell reintroduces a rise the ear must re-approve. See §10.
+
+---
+
+## 8. Lever 4 — detachment (the mix `fill`)
+
+A sustained-library Performance patch in mono/legato mode **glides** between notes
+that touch, and re-attacks only across a clear gap. So a near-full note length
+smears a connected line into one slur — the operator's *"the legato notes don't
+detach"*.
+
+Detachment is the mix **`fill`**: the played length as a fraction of the gap to
+the next onset ([`../Tier4_Specs/render_mix.md`](../Tier4_Specs/render_mix.md)
+§5.1, [`../../src/mix/instrument_mix.py`](../../src/mix/instrument_mix.py)). It is
+applied **at compose time**, baked into the `.human.mid` note-offs (the mechanical
+`.mid` has zero gaps; the `.human.mid` has them). The per-label fills for the
+violin live in [`../../data/humanisation/mix/violin.yaml`](../../data/humanisation/mix/violin.yaml):
+
+| label | fill | character |
+|---|---|---|
+| legato | **0.85** | connected bow, but still re-attacks |
+| non_legato | 0.80 | the default détaché |
+| tenuto | **0.90** | held / sings, a touch longer than legato |
+| staccato | 0.38 | spiccato |
+
+The legato/tenuto fills were **lowered** (from 0.95 / 0.98) in this thread: the
+old values left only a ~10-tick gap — too small for the Performance patch to
+re-attack, so it glided. A bowed détaché re-articulates every note.
+
+---
+
+## 9. The isolation rig (auditioning a voice solo)
+
+Auditioning one voice of a contrapuntal piece has two hazards, both handled by
+[`../../data/ensembles/violin_solo.yaml`](../../data/ensembles/violin_solo.yaml):
+
+- **Register separation (S10).** Two violins in an invention overlap registers
+  and the planner rejects the compose. So the isolation rig pairs the violin with
+  a **cello** as an unsounded, register-separating lower voice; render only voice
+  0 (`reaper_render --voice 1`).
+- **The phantom duck.** The ensemble-balance **duck** (a CC7 level ride) drops the
+  soloed voice ~5 dB to make room for a partner that isn't in the render — audible
+  as wild level swings. The rig **neutralises** it: lead and duck both at 0 dB
+  (flat CC7 = no ride), `velocity_trim: 0`, and the duck's per-label fills mirror
+  the instrument's, so the violin detaches identically whether the balance calls
+  it lead or duck.
+
+For a **real consort** the duck is correct and must come back — the rig is only
+for isolation.
+
+### 9.1 The diagnostic playbook
+
+The method that found all of the above, reusable for any sampled instrument:
+
+1. **Read the loaded patch.** The fx_source `.rpp` carries the Sforzando VST3
+   state as an opaque base64 chunk. Decode the **STATE** chunk (not the whole
+   `<VST>` block): base64-decode → find the zlib header `\x78\x9c` (`eJy…`) →
+   `zlib.decompress` → grep the bytes for the `.sfz` path. Confirm you loaded the
+   patch you think you did.
+2. **Then read the `.sfz`** (§2.1 / §4): `xfin_`/`xfout_`, `cutoff`, `gain_ccN`,
+   `amp_veltrack`, `ampeg_*`. This tells you which controller is live before you
+   automate anything.
+3. **Isolate with flat-then-vary tests.** A constant-dynamics articulation test
+   isolates note-length from timbre. Then vary **one axis at a time** (strip CC7,
+   flatten velocity, change the envelope) via MIDI filters on the `.human.mid` and
+   render each — the operator's ear ranks them, which names the culprit.
+4. **Solo before ensemble.** Get one voice right in the isolation rig, then put
+   the duck back for the consort.
+
+Renders for audition always go dry, mechanical `.mid` + `.flac` to `D:/Downloads`
+(never the `.rpp`); see [`../../publisher/_readme.md`](../../publisher/_readme.md).
+
+---
+
+## 10. Open problems
+
+- **Articulation-aware envelope** (§7) — détaché settle vs legato messa-di-voce.
+  Threadable today; deferred pending an ear pass on the legato swell.
+- **Per-voice keyswitch maps** (§5) — **done** (2026-07-12): each instrument's
+  switch octave lives in its mix descriptor, gated per-voice, so mixed KS/non-KS
+  consorts render safely. What remains is the **manual** step: authoring each VPO
+  instrument's `.rpp` to load its `-KS` patch. Note that per-voice *humanisation*
+  (a piece is still single-profile) is a separate, still-open refactor.
+- **`attack_velocity` + per-label boost** (§6) — restore a narrow articulation-
+  driven velocity band for short notes without the phrase-dynamic double-count.
+- **The unused canon levers** — a neutral **CC11** expression trim, a small
+  **negative track delay** for attack latency, and **ride-not-draw** jitter (a
+  render-time RNG draw is sanctioned here — the A005 exception) are all available
+  and untried.
+- **The quartet** — cello and viola need their own `-KS` fx_sources before a full
+  VPO string consort can render with per-note articulation.
+
+---
+
+## 11. References
+
+- **K. Guettler & A. Askenfelt**, "Acceptance limits for the duration of
+  pre-Helmholtz transients in bowed string attacks," *Journal of the Acoustical
+  Society of America* **101**(5), 1997, pp. 2903–2913. — the measured attack-time
+  acceptance window (§3).
+- **Sound On Sound**, "The Sampled Orchestra," Parts 1–6 (Part 3 = strings).
+  <https://www.soundonsound.com/techniques/sampled-orchestra-part3> — the standard
+  DAW-agnostic tutorial (§2).
+- **ModWheel**, "Understanding MIDI CCs for Orchestral Programming."
+  <https://modwheel.net/guides/understanding-midi-ccs> — the cleanest single-page
+  velocity vs CC1 vs CC11 treatment (§2).
+- **Evenant**, "Utilizing Dynamics for Realism."
+  <https://www.evenant.com/articles/utilizing-dynamics-for-realism> (§2).
+- **ProjectSAM**, "Getting Started: Library Basics."
+  <https://projectsam.com/getting-started-library-basics/> (§2).
+- **VI-Control**, "The difference between Dynamics (CC1) and Expression (CC11)."
+  <https://vi-control.net/community/threads/the-difference-between-dynamics-cc-1-and-expression-cc-11.58127/>
+  — the community reference the guides echo (§2).
+- **Virtual Playing Orchestra 3** SFZ patches (`P:/Virtual-Playing-Orchestra3/`) —
+  the primary source read directly for §4 (`gain_cc1`, `amp_veltrack`, `xfin_*`,
+  `ampeg_*`, the keyswitch layout).

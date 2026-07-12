@@ -79,6 +79,16 @@ class CompositionModel(ABC):
     #: the `composition_model` value this strategy answers to.
     name: str
 
+    #: Minimum semitone overlap the grammar needs between ADJACENT voices'
+    #: instrument ambitus. 0 (the default) means no requirement: a melody +
+    #: accompaniment or keyboard grammar does not interweave, so its voices may
+    #: sit in wholly separate registers. A POSITIVE value means the voices must
+    #: SHARE register to fulfil the grammar (interweaving counterpoint) -- checked
+    #: before generation (`driver_pipeline._assert_ambitus_overlap`) so an ensemble
+    #: that cannot possibly interweave fails fast with a clear message instead of
+    #: the generator being forced into parallel perfects (D013).
+    min_voice_overlap_semitones: int = 0
+
     # --- Seam 1: resolve -----------------------------------------------------
 
     @abstractmethod

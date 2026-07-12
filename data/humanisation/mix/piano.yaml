@@ -1,0 +1,10 @@
+# Piano (VCSL Grand Piano) articulation character (render_mix spec section 1). A
+# struck string that RINGS and decays, and is velocity-dynamic (unlike the plucked
+# keyboards): a held note rings most of the way to the next onset (the sampled
+# decay does the rest), a detached note lifts short with a bite. Anachronistic for
+# the Baroque, kept as a render option. Soft targets, ear-tuned.
+articulation:
+  legato:   {fill: 1.0}
+  staccato: {fill: 0.4, velocity_boost: 6}
+default_fill:   0.9
+rest_threshold: 0.30

@@ -355,3 +355,17 @@ checker, spacing removal are independently good) or pare back. See memory
   dominants so a full-length prelude fills with FRESH chords instead of a long tonic-
   prolongation head). This is the naive->Bach "cell + harmony" enrichment the operator asked
   for; ear-gated.
+
+## Replace `harpsichord_scoring` with `keyboard_scoring` (2026-07-12)
+
+`driver_scoring.py` was generalised this session: `keyboard_scoring(instrument,
+voice_count)` scores any two-hand keyboard (harpsichord/clavichord/organ/piano),
+and `harpsichord_scoring(voice_count)` is now a thin backward-compat alias
+(`return keyboard_scoring("harpsichord", voice_count)`) kept only so the existing
+call sites keep working. Finish the rename: replace every `harpsichord_scoring(...)`
+call with `keyboard_scoring("harpsichord", ...)` and delete the alias. Call sites:
+`src/driver.py` (re-export, line ~54), `src/driver_pipeline.py:62` (the no-ensemble
+keyboard default), and the tests `driver_test.py`, `episode_infeasible_fallback_test.py`,
+`episode_renderer_solo_test.py`, `melody_core_test.py`, `playability_compass_test.py`,
+`voice_capability_test.py`. Pure rename, no behaviour change (the alias already
+delegates) -- byte-identical render; run the touched tests + lawcheck after.

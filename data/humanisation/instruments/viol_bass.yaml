@@ -1,0 +1,4 @@
+# Bass viol (viole de gambe) -- warm sustaining bowed bass, gentle attack.
+dynamics: {velocity_min: 42, velocity_max: 94, contour_range: 10, harmonic_tension_boost: 11, voice_balance_melody: 9}
+timing:   {melodic_lead_ms: 26.0, agogic_peak_ms: 40.0, motor_interval_coef: 9.0}
+enabled_models: [timing, dynamics, articulation]
