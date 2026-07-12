@@ -380,13 +380,23 @@ The last milestone; unlocks mixed-idiom occasions and the operator's
   each own a planner/journey. Phase 1 co-locates; a later convergence finding
   should fold the tower's engines into the figuration form's planner so the two
   idioms share one spine. Cost is real — track it, don't let Phase 1 balloon.
-  **Now filed as finding 0152.** A first step landed 2026-07-11 (the plan-first
-  split, s/fortspinnung-planfirst): the tower no longer reverse-engineers a
+  **Filed as finding 0152.** Two steps have landed. (1) The plan-first split
+  (2026-07-11, s/fortspinnung-planfirst): the tower no longer reverse-engineers a
   FormalPlan from a finished render — it PLANS cheaply (`plan_full_prelude` →
-  `TowerPlan`) in the three planning seams and RENDERS once (`render_body`), so
-  planning precedes rendering and the grid + notes derive from one plan
-  (byte-identical). What remains — folding the tower's chord-grained planner into
-  the figuration form's bar-quantised one — is the balloon, tracked in 0152.
+  `TowerPlan`) in its planning seams and the grid + notes derive from one plan
+  (byte-identical). (2) The shared-spine convergence (2026-07-12, s/fs-converge,
+  operator "bounded" scope): the tower is now a first-class citizen of the shared
+  spine — its body is ONE **continuous** `FigurationSpec` (a real section kind whose
+  harmony lives in the modulating grid, not a `(1,)*N` placeholder progression), and
+  the RENDER path is unified — the shared `FigurationModel.render_body` renders both
+  the bar-tiled figure spans and the continuous tower section (via
+  `render_continuous_section`), so `FortspinnungModel` contributes PLANNING seams
+  only. Byte-identical (`fortspinnung_C_42` note-stream sha unchanged). The full
+  balloon — hoisting the tower's chord-grained tour/engine/head-rider LOGIC up into
+  the bar-quantised figure engine — was DECLINED: the two note generators are
+  genuinely different idioms and cannot fuse byte-safely, so the idiom's native
+  planner stays behind the continuous-section boundary (the residual, intentional
+  debt). See finding 0152 Resolution.
 - **Idiom ⟂ Form legality is genuinely partial.** Some idioms are only
   meaningful on some forms (scalar-passaggi on a minuet is nonsense). The
   legality YAML must be authored conservatively and expanded by audition, not

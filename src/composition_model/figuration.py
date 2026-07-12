@@ -25,6 +25,7 @@ from common.constants import FORTSPINNUNG_IDIOM, PEDAL_IDIOM
 from figuration.figuration_pedal import PEDAL_FIGURE_VARIANT_COUNT
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.fortspinnung_model import FortspinnungModel
+from composition_model.fortspinnung_render import render_continuous_section
 from figuration.figuration_renderer import render_figuration
 from planner import key_journey_resolver
 from planner.harmonic_planner import plan_harmonic_grid
@@ -189,9 +190,13 @@ class FigurationModel(CompositionModel):
     # figuration behaviour, byte-identical. The `fortspinnung` idiom re-homes the
     # self-contained tower (genre_pluralism.md S6): it owns a whole content
     # generator (its own emergent length, modulating spine and event stream), so
-    # it is delegated to the tower strategy, kept as an object but REMOVED from
-    # the MODELS registry (no `form: fortspinnung` any more). Phase 1 co-locates;
-    # convergence of the two figuration planners is tracked as debt (S7).
+    # its PLANNING seams delegate to the tower strategy (kept as an object but
+    # REMOVED from the MODELS registry -- no `form: fortspinnung`). #0152
+    # convergence: the RENDER no longer diverges -- the tower's through-composed
+    # body is ONE first-class CONTINUOUS FigurationSpec that the shared render_body
+    # below renders (render_continuous_section), so the two figuration idioms share
+    # one render path. The chord-grained tour / engine / head-rider planner stays
+    # the idiom's native content behind that boundary (the remaining debt, S7).
     _fortspinnung: FortspinnungModel = FortspinnungModel()
 
     def _idiom_delegate(self, idiom: str | None) -> CompositionModel | None:
@@ -413,14 +418,13 @@ class FigurationModel(CompositionModel):
         bar_length: Fraction,
         tracer: Tracer,
     ) -> list[Note]:
-        delegate = self._idiom_delegate(brief.idiom)
-        if delegate is not None:
-            return delegate.render_body(
-                brief=brief, plan=plan, pair=pair, scoring=scoring,
-                bar_length=bar_length, tracer=tracer,
-            )
-        # The figuration body (prelude_probe.md S4.5, prelude_full.md): figure
-        # over a voice-led bass, realised from the progression grid. Each span's
+        # The figuration body (prelude_probe.md S4.5, prelude_full.md): figure over a
+        # voice-led bass, realised from the progression grid. Idiom-AGNOSTIC (#0152):
+        # the render seam no longer delegates. A CONTINUOUS span -- the fortspinnung
+        # tower's through-composed body, whose harmony lives in the modulating grid --
+        # renders via render_continuous_section (the tower events over that grid); a
+        # bar-tiled span renders via the shared figure engine, parametrised by
+        # figure_family. Both share this one loop and its tracing. Each figure span's
         # rhythm is COMPUTED per bar from a musical budget (finding #0073), so no
         # cross-span cursor is needed -- variety emerges from the arc and harmony.
         # A pedal block carries its OWN figure_family (drone or walk) and figure_variant,
@@ -428,12 +432,19 @@ class FigurationModel(CompositionModel):
         # brief.figure_family with figure_variant 0.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
-            figuration_notes: list[Note] = render_figuration(
-                spec=fg, scoring=scoring, bar_length=bar_length,
-                metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-                figure_family=family, tracer=tracer,
-            )
-            notes.extend(figuration_notes)
-            tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)
+            if fg.continuous:
+                span_notes: list[Note] = render_continuous_section(
+                    brief=brief, grid=plan.harmonic_grid,
+                )
+            else:
+                # Per-SECTION figure family (sectional Form): a span may carry its own
+                # idiom, else the brief's whole-piece family (#0152 keeps this override).
+                family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
+                span_notes = render_figuration(
+                    spec=fg, scoring=scoring, bar_length=bar_length,
+                    metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                    figure_family=family, tracer=tracer,
+                )
+            notes.extend(span_notes)
+            tracer.trace_render_section(spec=fg, notes=span_notes, plan=plan)
         return notes
