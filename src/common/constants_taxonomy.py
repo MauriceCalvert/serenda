@@ -45,6 +45,14 @@ VALID_IDIOMS: frozenset[str] = frozenset({
 # idiom dispatch and the resolver reference one spelling.
 FORTSPINNUNG_IDIOM: str = "fortspinnung"
 
+# Idioms that FLOW continuously (D017): a durezze e ligature suspension chain is a
+# continuous genre -- it must not be punctuated by interior cadences, only the final
+# close. The brief resolver defaults `continuous_flow` True for these so the idiom
+# flows whether composed from a genre preset or inline vectors (an explicit
+# `continuous_flow:` in the YAML still applies). Scoped to the idioms that are
+# inherently continuous; other idioms keep the D017 default (False).
+CONTINUOUS_FLOW_IDIOMS: frozenset[str] = frozenset({"suspension_chain"})
+
 # The pedal idiom name. On the figuration Form the pedal idiom renders "as a
 # section" (operator 2026-07-12): the figuration model splits the body into
 # alternating drone (pedal family) and walking-bass (walk family) blocks rather
@@ -66,6 +74,7 @@ IDIOM_FIGURE_FAMILY: dict[str, str] = {
     "bariolage":    "bariolage",
     "chordal":      "chordal",
     "pedal":        "pedal",
+    "suspension_chain": "suspension",
 }
 
 # The occasion groups (genre_taxonomy.md S5.3): a display/organisation heading,

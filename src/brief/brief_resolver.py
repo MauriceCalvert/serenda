@@ -5,6 +5,7 @@ from pathlib import Path
 
 from common.domain import ResolvedBrief
 from common.constants import (
+    CONTINUOUS_FLOW_IDIOMS,
     GROUND_DEGREES,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
 )
@@ -42,7 +43,11 @@ def resolve(
     merged = genre.merged
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
     subject_modulates = bool(merged.get("subject_modulates", False))
-    continuous_flow = bool(merged.get("continuous_flow", False))
+    # D017: a continuous idiom (a durezze suspension chain) flows to one final
+    # cadence -- default it on even from inline vectors, unless the YAML pins it.
+    continuous_flow = bool(
+        merged.get("continuous_flow", merged.get("idiom") in CONTINUOUS_FLOW_IDIOMS)
+    )
     da_capo = bool(merged.get("da_capo", False))
     # The bass idiom (fortspinnung only): "none" (default, byte-identical) or the
     # Rameau "pedal_leap" carrier-swap-tied pedal+leap bass. Defensive: external data.
