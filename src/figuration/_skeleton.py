@@ -118,24 +118,34 @@ def key_pos_midi(key: str) -> PosMidi:
     return lambda pos: diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
 
 
+def pedal_midi(
+    key: str, degree: int, target_midi: int, inst_low: int, inst_high: int,
+) -> int:
+    """The MIDI of *key*'s scale *degree* placed in the octave nearest *target_midi*
+    within [*inst_low*, *inst_high*] -- a single FIXED pedal pitch, the drone bass.
+
+    Like voice_base_pos pinned to a KEY degree (not the per-bar chord root), then
+    resolved straight to a concrete pitch: the whole span then sounds ONE held pitch
+    under the moving figure above. degree 1 is the tonic drone (the gait musette / the
+    prelude's closing tonic pedal); degree 5 is the DOMINANT pedal -- the WTC prelude's
+    GATHER phase, where the bass gathers onto a held dominant as the tension arrival
+    (wtc_prelude_analysis form_dossier S3, register-descent pedal-gathering). Both are
+    diatonic in the piece's keys, so they spell without a break wherever the grid moves."""
+    assert 1 <= degree <= 7, f"pedal degree {degree} outside [1, 7]"
+    octave: int = _voice_octave(
+        root_degree=degree, frame_key=key, target_midi=target_midi,
+        max_offset=0, inst_low=inst_low, inst_high=inst_high,
+    )
+    return key_pos_midi(key=key)(octave * 7 + (degree - 1))
+
+
 def tonic_pedal_midi(
     key: str, target_midi: int, inst_low: int, inst_high: int,
 ) -> int:
-    """The MIDI of *key*'s tonic (scale degree 1) placed in the octave nearest
-    *target_midi* within [*inst_low*, *inst_high*] -- a single FIXED pedal pitch,
-    the drone bass.
-
-    Like voice_base_pos pinned to degree 1 (the KEY tonic) instead of the per-bar
-    chord root, then resolved straight to a concrete pitch: the whole gait span
-    then sounds ONE held tonic (a bagpipe drone) under the moving harmony above,
-    rather than a bass that follows each bar's chord root. Diatonic in the piece's
-    keys (the tonic of the home key is diatonic in its dominant too), so it spells
-    without a break wherever the grid modulates."""
-    octave: int = _voice_octave(
-        root_degree=1, frame_key=key, target_midi=target_midi,
-        max_offset=0, inst_low=inst_low, inst_high=inst_high,
-    )
-    return key_pos_midi(key=key)(octave * 7)
+    """The tonic-drone pitch (degree 1): pedal_midi pinned to the KEY tonic. The gait
+    musette's bagpipe drone and the pedal idiom's default drone."""
+    return pedal_midi(key=key, degree=1, target_midi=target_midi,
+                      inst_low=inst_low, inst_high=inst_high)
 
 
 def voice_base_pos(
