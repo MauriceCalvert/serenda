@@ -98,6 +98,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # prelude_arch needs room for the phase-bank: HEAD 4 + SPIN (>=4) + GATHER 4 +
     # PEDAL 4 + a 2-bar cadence = 18 minimum; 20 leaves a real spin.
     "prelude_arch": 20,
+    # baroque_grammar's ThroughComposed leaf IS the same arch (HEAD 4 + spin + 3 + 2
+    # pedals + cadence); the deploy sizer floors the spin at 4, so 20 matches.
+    "baroque_grammar": 20,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "figuration": (30, 40),
@@ -108,6 +111,8 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # A WTC prelude is a ~30-40-bar arch (form_dossier); the fixed head/pedals frame
     # a spin proportional to the length.
     "prelude_arch": (30, 40),
+    # baroque_grammar's ThroughComposed leaf is the same arch geometry.
+    "baroque_grammar": (30, 40),
 }
 
 

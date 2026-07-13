@@ -41,6 +41,14 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
+from common.constants_prelude import (
+    DOMINANT_PEDAL_BARS as _GATHER_BARS,
+    HEAD_BARS as _HEAD_BARS,
+    MIN_SPIN_BARS as _MIN_SPIN_BARS,
+    STATIONS_HEAD as _HEAD_CELL,
+    STATIONS_SPIN as _SPIN_STATIONS,
+    TONIC_PEDAL_BARS as _PEDAL_BARS,
+)
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -67,19 +75,14 @@ from tracer import NULL_TRACER, Tracer
 # spinning body). The SPIN takes the remainder; the pedals are the arrival + resolution.
 # The two pedals are ASYMMETRIC -- 3 bars of dominant tension resolving to a shorter 2-bar
 # tonic (operator 2026-07-12: "3 and then 2 is nicer" -- equal 4+4 drones over-repeat).
-_HEAD_BARS: int = 4
-_GATHER_BARS: int = 3
-_PEDAL_BARS: int = 2
-_MIN_SPIN_BARS: int = 4          # the body must have room to travel (and to carrier-swap)
+# The budgets + station patterns are NORMATIVE and SHARED with the baroque_grammar
+# deploy, so they live in common.constants_prelude (L002); imported at the top under
+# this module's historical private names (_HEAD_BARS/_GATHER_BARS/_PEDAL_BARS/
+# _MIN_SPIN_BARS/_HEAD_CELL/_SPIN_STATIONS).
 _SPUN_FAMILY: str = "spun_gesture"   # HEAD + the two SPIN spans spin the drawn gesture
 _PEDAL_FAMILY: str = "pedal"
 _DOMINANT_DEGREE: int = 5        # the GATHER pedal degree (the dominant pedal)
 _TONIC_DEGREE: int = 1           # the PEDAL degree (the tonic pedal) and head close
-# The head's tonic-prolongation cell and the spin's descending-fifths stations (one
-# chord/bar), tiled to each phase's length. The spin withholds the tonic (no degree 1)
-# so the body never cadences internally (form_dossier S3.10, tonic-withholding).
-_HEAD_CELL: tuple[int, ...] = (1, 2, 5, 1)          # I-ii-V-I
-_SPIN_STATIONS: tuple[int, ...] = (4, 7, 3, 6, 2)   # IV vii iii vi ii (descending fifths)
 
 
 def _tiled(cell: tuple[int, ...], bars: int) -> tuple[int, ...]:

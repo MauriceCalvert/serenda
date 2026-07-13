@@ -45,10 +45,16 @@ sanctioned RNG.
 
 ## 1. The shared verb vocabulary (14 verbs)
 
-Grouped by what they act on. **Every note body — including the frame and surface verbs — is
-derived from the bound mined cell's motivic material, never an independent chord-arpeggiator**
-(the cell-derived-surface constraint), so the mined-material-only rule holds across the whole
-surface, not just the "material" phases.
+Grouped by what they act on. **Every note body — including the surface verbs — is derived
+from the bound mined cell's motivic material, never an independent chord-arpeggiator** (the
+cell-derived-surface constraint), so the mined-material-only rule holds across the FIGURED
+surface, not just the "material" phases. **Sanctioned exception — the GATHER pedal point:**
+GATHER's contribution is the sustained pedal itself (the tonal skeleton, a held scale
+degree), and its idiomatic above-pedal figuration is the proven pedal-family renderer, not
+a cell derivation. This is a deliberate carve-out (the pedal point is a structural anchor,
+not figured material), required so the reproduced arch matches the shipped prelude's pedal
+spans (§10 regression anchor); threading the cell through the above-pedal figure is a
+possible later refinement, not a correctness obligation.
 
 ### Material verbs — deploy the per-piece mined cell(s)
 

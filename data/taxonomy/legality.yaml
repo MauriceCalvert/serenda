@@ -47,6 +47,11 @@ forms:
   # phase, not an idiom the resolver switches.
   prelude_arch:
     legal_idioms: [broken_chord]
+  # The baroque_grammar Form (baroque_grammar_engine.md): the unified grammar-
+  # inheritance tree. Its verb bodies own the surface (spun_gesture / pedal), so
+  # the idiom is a brief default only -- broken_chord mirrors prelude_arch.
+  baroque_grammar:
+    legal_idioms: [broken_chord]
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.
@@ -62,7 +67,7 @@ forms:
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
-  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional, prelude_arch]}
+  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional, prelude_arch, baroque_grammar]}
   toccata:   {group: free, default_form: sectional,  legal_forms: [sectional, figuration]}
   fantasia:  {group: free, default_form: sectional,  legal_forms: [sectional]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French

@@ -7,13 +7,17 @@ Major/Minor leaves, plus the two mode mixins. A genre YAML addresses a leaf id
 wanted later. The ThroughComposed sentence is the shipped ``_phase_spans`` arch
 (SS10) -- the regression anchor. No logic here, only tree construction.
 """
+from common.constants_prelude import (
+    DOMINANT_PEDAL_BARS, HEAD_BARS, STATIONS_HEAD, STATIONS_SPIN, TONIC_PEDAL_BARS,
+)
+
 from baroque_grammar.grammar_node import GrammarNode, grammar_node
 from baroque_grammar.phase import phase
 from baroque_grammar.prelude_ids import (
-    CAD_INTERIOR_AWAY, CAD_INTERIOR_HOME, CAD_TERMINAL_HOME, HEAD, MIXIN_MAJOR,
-    MIXIN_MINOR, PRELUDE, RB_MAJOR, RB_MINOR, ROOT, ROUNDED_BINARY, TC_MAJOR,
-    TC_MINOR, THROUGH_COMPOSED, TRAIT_MINOR_THIRD, TRAIT_SPINNABLE,
-    TRAIT_SWAP_COMPLEMENTARY,
+    CAD_INTERIOR_AWAY, CAD_INTERIOR_HOME, CAD_TERMINAL_HOME, CADENCE_RESERVE_BARS,
+    HEAD, LEAD_BASS, LEAD_SOPRANO, MIXIN_MAJOR, MIXIN_MINOR, PRELUDE, RB_MAJOR,
+    RB_MINOR, ROOT, ROUNDED_BINARY, TC_MAJOR, TC_MINOR, THROUGH_COMPOSED,
+    TRAIT_MINOR_THIRD, TRAIT_SPINNABLE, TRAIT_SWAP_COMPLEMENTARY,
 )
 from baroque_grammar.sentence_patch import Bind, Insert, Override
 from baroque_grammar.sigma_state import Region
@@ -25,12 +29,18 @@ _PICARDY = (Override(target="fin", params=(("picardy", "allowed"),)),)
 def _arch_base() -> tuple:
     """The Prelude family body: STATE -> SPIN -> SWAP -> GATHER(tonic) -> CLOSE(terminal)."""
     return (
-        phase(id="state", verb=Verb.STATE, params={"referent": HEAD}),
-        phase(id="spin", verb=Verb.SPIN, params={"referent": HEAD}),
-        phase(id="swap", verb=Verb.SWAP, params={"referent": HEAD}),
-        phase(id="gather", verb=Verb.GATHER, params={"target_region": Region.home}),
-        phase(id="fin", verb=Verb.CLOSE,
-              params={"finality": "terminal", "locus_region": Region.home}),
+        phase(id="state", verb=Verb.STATE, params={
+            "referent": HEAD, "stations": STATIONS_HEAD, "lead_role": LEAD_SOPRANO,
+            "bars_fixed": HEAD_BARS}),
+        phase(id="spin", verb=Verb.SPIN, params={
+            "referent": HEAD, "stations": STATIONS_SPIN, "lead_role": LEAD_SOPRANO}),
+        phase(id="swap", verb=Verb.SWAP, params={
+            "referent": HEAD, "stations": STATIONS_SPIN, "lead_role": LEAD_BASS}),
+        phase(id="gather", verb=Verb.GATHER, params={
+            "target_region": Region.home, "bars_fixed": TONIC_PEDAL_BARS}),
+        phase(id="fin", verb=Verb.CLOSE, params={
+            "finality": "terminal", "locus_region": Region.home,
+            "bars_fixed": CADENCE_RESERVE_BARS}),
     )
 
 
@@ -38,7 +48,8 @@ def _tc_inserts() -> tuple:
     """ThroughComposed inserts the DOMINANT pedal before the tonic pedal (3-then-2)."""
     return (Insert(anchor="gather", before=True, phase=phase(
         id="gather_dom", verb=Verb.GATHER,
-        params={"target_region": Region.dominant_of_home})),)
+        params={"target_region": Region.dominant_of_home,
+                "bars_fixed": DOMINANT_PEDAL_BARS})),)
 
 
 def _rb_inserts() -> tuple:

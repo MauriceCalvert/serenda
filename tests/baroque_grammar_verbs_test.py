@@ -29,9 +29,10 @@ def check_every_verb_is_load_bearing():
 
 
 def check_unimplemented_body_refused_at_source():
-    """A verb with no registered body is a located error, never a fallback (L021)."""
+    """A verb with no registered body is a located error, never a fallback (L021).
+    COMBINE has no step-9 body (only the Prelude verbs are realised so far)."""
     with pytest.raises(AssertionError, match=r"no realisation body yet"):
-        body_for(verb=Verb.STATE)
+        body_for(verb=Verb.COMBINE)
 
 
 def check_transit_retransition_locks_but_spin_does_not():

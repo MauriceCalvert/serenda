@@ -6,6 +6,8 @@ the draw is deterministic (A005) yet varies the mined cell across seeds; the
 empty-pool DIAGNOSTIC fires with the culprit trait (doc SS8 decision 10); a minor
 final draws Picardy; an abstract node refuses a seed.
 """
+import random
+
 import pytest
 
 from baroque_grammar.cell_pool import build_pool
@@ -50,8 +52,10 @@ def check_draw_is_deterministic():
     """Same (node, seed) yields a byte-identical Plan (A005)."""
     gg = resolve(registry=registry(), leaf_id=RB_MINOR)
     cells = _cells()
-    p1 = draw_plan(ground=gg, cells=cells, seed=1000, home_keys=_HOME_KEYS, away_poles=_AWAY_POLES)
-    p2 = draw_plan(ground=gg, cells=cells, seed=1000, home_keys=_HOME_KEYS, away_poles=_AWAY_POLES)
+    p1 = draw_plan(ground=gg, cells=cells, rng=random.Random(1000), seed=1000,
+                   home_keys=_HOME_KEYS, away_poles=_AWAY_POLES)
+    p2 = draw_plan(ground=gg, cells=cells, rng=random.Random(1000), seed=1000,
+                   home_keys=_HOME_KEYS, away_poles=_AWAY_POLES)
     assert p1 == p2
     assert p1.away_pole in _AWAY_POLES and p1.picardy is True
 
@@ -60,8 +64,9 @@ def check_seeds_draw_varied_cells():
     """Distinct seeds draw distinct mined cells (the mined-variety property)."""
     gg = resolve(registry=registry(), leaf_id=TC_MAJOR)
     cells = _cells()
-    drawn = {draw_plan(ground=gg, cells=cells, seed=s, home_keys=_HOME_KEYS,
-                       away_poles=_AWAY_POLES).cell.id for s in range(1000, 1012)}
+    drawn = {draw_plan(ground=gg, cells=cells, rng=random.Random(s), seed=s,
+                       home_keys=_HOME_KEYS, away_poles=_AWAY_POLES).cell.id
+             for s in range(1000, 1012)}
     assert len(drawn) >= 2
 
 
@@ -74,7 +79,7 @@ def check_empty_pool_diagnostic_names_the_culprit():
 def check_major_final_takes_no_picardy():
     """Picardy is a minor-only point-narrow: a Major leaf never sets it."""
     gg = resolve(registry=registry(), leaf_id=RB_MAJOR)
-    plan = draw_plan(ground=gg, cells=_cells(), seed=1000,
+    plan = draw_plan(ground=gg, cells=_cells(), rng=random.Random(1000), seed=1000,
                      home_keys=_HOME_KEYS, away_poles=_AWAY_POLES)
     assert plan.picardy is False
 
@@ -83,5 +88,5 @@ def check_abstract_node_refuses_a_seed():
     """Only instantiable leaves accept a seed; an abstract node is a located error."""
     gg = resolve(registry=registry(), leaf_id=THROUGH_COMPOSED)
     with pytest.raises(AssertionError, match=r"is abstract"):
-        draw_plan(ground=gg, cells=_cells(), seed=1000,
+        draw_plan(ground=gg, cells=_cells(), rng=random.Random(1000), seed=1000,
                   home_keys=_HOME_KEYS, away_poles=_AWAY_POLES)

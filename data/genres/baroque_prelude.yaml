@@ -1,0 +1,19 @@
+name:                baroque_prelude
+# The WTC-family prelude driven by the unified BaroqueGrammarModel (form
+# baroque_grammar, src/baroque_grammar + docs/Tier3_Design/baroque_grammar_engine.md).
+# The genre resolves a grammar leaf -- prelude.through_composed.{major|minor} by mode --
+# whose sentence STATE -> SPIN -> SWAP -> GATHER(dominant) -> GATHER(tonic) -> CLOSE is
+# the shipped _phase_spans arch (doc SS10 regression anchor). One mined head gesture is
+# drawn per seed and spun through the arch; the two pedals hold (dominant 3, tonic 2)
+# before one terminal cadence. Same audible shape as wtc_prelude, produced by the engine.
+occasion:            prelude
+form:                baroque_grammar
+idiom:               broken_chord     # unused by the grammar (verb bodies set the family); brief default only
+continuous_flow:     true             # ONE terminal cadence (D017): the prelude flows to a single close
+humanisation_intensity: 0.4
+default_affect:      Full
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4

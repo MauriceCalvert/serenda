@@ -32,3 +32,12 @@ TRAIT_MINOR_THIRD = "minor_third"
 CAD_TERMINAL_HOME = "terminal_home"
 CAD_INTERIOR_HOME = "interior_home"
 CAD_INTERIOR_AWAY = "interior_away"
+
+# Phase realisation data (build step 9 deploy) OWNED by the grammar engine. The
+# fixed bar budgets + harmonic-station patterns SHARED with prelude_arch live in
+# common.constants_prelude (L002 single source); only the engine-only tokens are
+# here. SPIN/SWAP carry NO bars_fixed -- they absorb the remainder (the carrier-swap
+# split), floored by common.constants_prelude.MIN_SPIN_BARS.
+CADENCE_RESERVE_BARS = 0              # CLOSE: reserves the shared terminal-cadence window
+LEAD_SOPRANO = "soprano"
+LEAD_BASS = "bass"                    # SWAP flips the carrier to the low voice

@@ -20,6 +20,22 @@ def flatten(*, node: str, phases: tuple[Phase, ...]) -> tuple[WalkStep, ...]:
     return tuple(steps)
 
 
+def flatten_phases(*, node: str, phases: tuple[Phase, ...]) -> tuple[Phase, ...]:
+    """The flat ATOMIC-phase sequence for deployment (SS6 stage 8): transparent GROUPs
+    inlined, atoms + CONTRAST panels kept as units. Carries every phase param (unlike
+    the Sigma WalkSteps); a surviving HOLE is fatal."""
+    out: list[Phase] = []
+    for phase in phases:
+        assert not phase.hole, located(
+            node=node, dimension="sentence",
+            fix=f"phase {phase.id!r} is a surviving HOLE -- bind it before deploy")
+        if is_group(phase=phase):
+            out.extend(flatten_phases(node=node, phases=phase.sub))
+            continue
+        out.append(phase)
+    return tuple(out)
+
+
 def _flatten_phase(*, node: str, phase: Phase) -> list[WalkStep]:
     assert not phase.hole, located(
         node=node, dimension="sentence",
