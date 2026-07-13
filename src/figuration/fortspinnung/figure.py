@@ -12,44 +12,14 @@ from fractions import Fraction
 
 from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.heads import HeadGesture
-
-
-def chord_tone_ladder(pcs: frozenset[int], anchor: int, half: int) -> list[int]:
-    """The ascending MIDI notes within ``[anchor-half, anchor+half]`` whose
-    pitch class is a chord tone -- the rungs the figure steps between."""
-    return [m for m in range(anchor - half, anchor + half + 1) if m % 12 in pcs]
-
-
-def _nearest_index(ladder: list[int], anchor: int) -> int:
-    """The ladder index nearest ``anchor``; ties resolve to the lower rung
-    (ascending scan with a strict improve, matching the probe's ``min``)."""
-    best: int = 0
-    for k in range(1, len(ladder)):
-        if abs(ladder[k] - anchor) < abs(ladder[best] - anchor):
-            best = k
-    return best
-
-
-def seat_on_pc(ladder: list[int], seat_pc: int, target: int) -> int:
-    """The ladder index of the pitch-class-``seat_pc`` rung nearest ``target``
-    (ties resolve to the lower rung -- descent-friendly). ``target`` is the
-    register anchor at a sequence seam, or the exact diatonic step below the
-    previous seat inside a sequence (``scale.step_below``), so a pinned stepwise
-    line stays CONTINUOUS instead of wrapping at an octave boundary. Throws if
-    the pin is not a chord tone: a
-    pin dissonant against its chord cannot ride the chord-tone ladder (fix the
-    engine's bass degree, or render it with a held texture)."""
-    rungs = [k for k, m in enumerate(ladder) if m % 12 == seat_pc]
-    assert rungs, (
-        f"pinned bass pitch class {seat_pc} is not a chord tone of "
-        f"{sorted({m % 12 for m in ladder})} -- fix the engine's bass degree, "
-        f"or use a held texture"
-    )
-    best: int = rungs[0]
-    for k in rungs[1:]:
-        if abs(ladder[k] - target) < abs(ladder[best] - target):
-            best = k
-    return best
+# The chord-tone ladder and pitch-class seat are RE-HOMED to theory (finding 0162 /
+# design step 1); re-imported here (and re-exported for the tower's own callers -- a
+# noqa keeps them in the module namespace) so no behaviour changes before deletion.
+from theory.chord_ladder import (  # noqa: F401
+    chord_tone_ladder,
+    nearest_index as _nearest_index,
+    seat_on_pc,
+)
 
 
 def ride_figure(

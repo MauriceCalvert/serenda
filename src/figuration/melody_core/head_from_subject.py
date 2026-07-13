@@ -1,0 +1,150 @@
+"""Adapt a generated subject pair into the spun material the figuration renderer eats.
+
+The fortspinnung Form (composition_model.fortspinnung) draws its material from the
+imitative subject generator (``subject_source.generate``) rather than the mined head
+pool (``choose_head``), because a piece's subject/cell MUST come from the subject
+generator, never a raw mined head (operator LAW 2026-07-13). This module carries the two
+adapters that reduce a generated pair to a ``GestureCell`` (a signed diatonic interval
+SHAPE plus coupled rhythm):
+
+- ``cell_from_subject_pair`` -- the KOPFMOTIV as the HEAD's statement cell (the
+  ``spun_gesture`` family). A tiny head fragment: the Vordersatz states it.
+- ``spin_model_from_subject_pair`` -- the FORTSPINNUNG zone as the WHEEL's spin model
+  (the ``spun_thread`` family, design 4.1). The largest, variable-length zone, whose
+  CP-SAT objective sequences the head figure over the harmony -- spun-forth material by
+  construction, so the wheel is no longer reduced to a near-fixed tiny incipit.
+
+Both read ``subject_pitch_levels`` (cumulative diatonic offsets, pl[0]=0), NOT
+``subject_degrees`` (which octave-wraps to 1..7, so its diffs lose the real melodic
+leap): the intervals are consecutive pitch-level differences, the durations the source
+notes' own durations. Zone boundaries are ``zones.kopfmotiv_end`` /
+``zones.fortspinnung_end`` (exclusive).
+
+Reach is BOUNDED, but the two adapters have DIFFERENT budgets because their renderers bound
+compass differently:
+
+- ``_KOPFMOTIV_REACH_CAP`` (5) -- the HEAD's ``spun_gesture`` seat RESERVES the cell's reach
+  both ways and throws HARD on overflow (no fallback, L021), so a wider kopfmotiv is rejected
+  at source; the same tight budget ``choose_head`` enforces on the mined pool.
+- ``_SPIN_MODEL_REACH_CAP`` (12) -- the WHEEL's ``spun_thread`` renderer bounds compass by
+  the LADDER CLAMP + the band refold (safe for ANY reach, proven in spun_thread_seat_test),
+  not by reserving the model's reach, so a reach-5 cap would needlessly reject the real,
+  wider fort zones the subject generator produces (a compact reach-5 spinning cell is not
+  what Bach spins). The cap here is a defensive SANITY bound against a corrupt pitch-level
+  array, not a compass-safety gate (design 4.1's cap, reconciled to the ladder-clamp seat).
+
+Either way the reject names the fix (tighten the subject interval vocabulary), never a silent
+clamp.
+"""
+
+from common.domain import GeneratedSubjectPair, GestureCell
+
+# The HEAD (spun_gesture) seat reserves the cell's reach both ways and throws on overflow, so
+# a step is 1 diatonic degree and 5 = up to a sixth -- the same ceiling choose_head enforces.
+_KOPFMOTIV_REACH_CAP: int = 5
+# The WHEEL (spun_thread) renderer clamps the figure inside the chord-tone ladder window (the
+# refold keeps the window in compass), so it is compass-safe for any reach; this cap is a
+# defensive sanity bound (~two octaves) that admits real fort zones and rejects only corrupt
+# input. NOT a compass gate (the ladder clamp + seat-safety proof are).
+_SPIN_MODEL_REACH_CAP: int = 12
+
+
+def _reach(intervals: tuple[int, ...]) -> int:
+    """The total diatonic span the cell sweeps from its anchor: the running sum's
+    range (highest minus lowest cumulative point). 0 for a cell that never leaves the
+    anchor. Mirrors figuration.melody_core.melody_head._reach (the head-pool filter)."""
+    prefix = hi = lo = 0
+    for iv in intervals:
+        prefix += iv
+        hi = max(hi, prefix)
+        lo = min(lo, prefix)
+    return hi - lo
+
+
+def cell_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
+    """The generated subject's KOPFMOTIV as a spun ``GestureCell`` (signed diatonic
+    intervals + coupled rhythm). Pure and deterministic: a function of the pair only.
+
+    Rejects at source (no fallback) a kopfmotiv too short to carry an interval, a pair
+    whose parallel arrays disagree, or a kopfmotiv wider than the spun seat's reach
+    budget -- each with a message naming the fix."""
+    k: int = pair.zones.kopfmotiv_end
+    assert k >= 2, (
+        f"kopfmotiv has {k} note(s); a spun cell needs at least 2 (one interval). "
+        f"Widen the subject generator's kopfmotiv zone (zones.kopfmotiv_end)."
+    )
+    levels: list[int] = pair.subject_pitch_levels
+    durations: list = pair.subject_durations
+    assert len(levels) >= k and len(durations) >= k, (
+        f"subject pair too short for its kopfmotiv_end={k}: "
+        f"pitch_levels={len(levels)}, durations={len(durations)}. The pair's parallel "
+        f"arrays must each cover the kopfmotiv."
+    )
+    intervals: tuple[int, ...] = tuple(
+        levels[i + 1] - levels[i] for i in range(k - 1)
+    )
+    cell_durations: tuple = tuple(durations[:k])
+    assert len(cell_durations) == len(intervals) + 1, (
+        f"cell shape mismatch: {len(cell_durations)} durations vs "
+        f"{len(intervals)} intervals (GestureCell requires durations == intervals + 1)."
+    )
+    reach: int = _reach(intervals)
+    assert reach <= _KOPFMOTIV_REACH_CAP, (
+        f"kopfmotiv reach {reach} diatonic steps exceeds the spun-seat budget "
+        f"{_KOPFMOTIV_REACH_CAP}; a wider cell overflows the compass and the seat "
+        f"throws (no fallback). Tighten the subject generator's interval vocabulary "
+        f"(max_leap) or the kopfmotiv zone so its reach fits."
+    )
+    return GestureCell(intervals=intervals, durations=cell_durations)
+
+
+def spin_model_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
+    """The generated subject's FORTSPINNUNG zone as the WHEEL's spin model (design 4.1):
+    a variable-length ``GestureCell`` reading ``subject_pitch_levels[kopfmotiv_end-1 :
+    fortspinnung_end]`` -- the joining interval OUT of the head plus the whole fort zone,
+    so the first wheel note threads out of the head. Its length varies with the subject,
+    so the wheel is no longer a near-fixed tiny incipit (the fixed-length-cell defect
+    fixed at source). Pure and deterministic: a function of the pair only.
+
+    A DEGENERATE (0-1-note) fort zone falls back to concatenating KM+fort as the spin
+    source (still subject-generator material, still deterministic) rather than crashing
+    the seed; the >= 2-note assert is only the last-resort guard. Rejects at source (no
+    fallback) a model wider than the spun-seat reach budget, with a fix-naming message."""
+    k: int = pair.zones.kopfmotiv_end
+    f: int = pair.zones.fortspinnung_end
+    assert f >= 2, (
+        f"fortspinnung_end={f}: the km+fort span carries no interval; a spin model "
+        f"needs at least 2 notes. Widen the subject generator's fortspinnung zone."
+    )
+    levels: list[int] = pair.subject_pitch_levels
+    durations: list = pair.subject_durations
+    assert len(levels) >= f and len(durations) >= f, (
+        f"subject pair too short for its fortspinnung_end={f}: pitch_levels={len(levels)}, "
+        f"durations={len(durations)}. The pair's parallel arrays must each cover the zone."
+    )
+    # Normal path: the joining interval (from kopfmotiv_end-1) plus the whole fort zone.
+    # Degenerate fort zone (0-1 note): concatenate KM+fort (from 0) so the model still
+    # varies with the subject instead of collapsing.
+    lo: int = (k - 1) if (f - k) >= 2 else 0
+    seg_levels: list[int] = levels[lo:f]
+    seg_durations: tuple = tuple(durations[lo:f])
+    assert len(seg_levels) >= 2, (
+        f"spin model has {len(seg_levels)} note(s) from [{lo}:{f}]; needs >= 2 (one "
+        f"interval). Widen the subject generator's fortspinnung zone."
+    )
+    intervals: tuple[int, ...] = tuple(
+        seg_levels[i + 1] - seg_levels[i] for i in range(len(seg_levels) - 1)
+    )
+    assert len(seg_durations) == len(intervals) + 1, (
+        f"spin model shape mismatch: {len(seg_durations)} durations vs {len(intervals)} "
+        f"intervals (GestureCell requires durations == intervals + 1)."
+    )
+    reach: int = _reach(intervals)
+    assert reach <= _SPIN_MODEL_REACH_CAP, (
+        f"fort-zone spin-model reach {reach} diatonic steps exceeds the sanity budget "
+        f"{_SPIN_MODEL_REACH_CAP} (~two octaves); such a span is a corrupt pitch-level array, "
+        f"not a spinnable contour. Check the subject generator's fortspinnung zone / interval "
+        f"vocabulary. (The spun_thread renderer is compass-safe for any reach in budget via "
+        f"the ladder clamp -- this cap is a defensive sanity bound, not a compass gate.)"
+    )
+    return GestureCell(intervals=intervals, durations=seg_durations)

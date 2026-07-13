@@ -47,6 +47,13 @@ forms:
   # phase, not an idiom the resolver switches.
   prelude_arch:
     legal_idioms: [broken_chord]
+  # The fortspinnung Form (fortspinnung_circle_of_fifths.md, design v2): a
+  # circle-of-fifths spun-cell Form (HEAD Vordersatz -> descending-fifths WHEEL ->
+  # cadence). Its cell comes from the SUBJECT generator, not an idiom figure engine, so
+  # the idiom is vestigial (the Form always spins the spun_gesture family); broken_chord
+  # is the placeholder, as for prelude_arch.
+  fortspinnung:
+    legal_idioms: [broken_chord]
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.
@@ -62,7 +69,7 @@ forms:
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
-  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional, prelude_arch]}
+  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional, prelude_arch, fortspinnung]}
   toccata:   {group: free, default_form: sectional,  legal_forms: [sectional, figuration]}
   fantasia:  {group: free, default_form: sectional,  legal_forms: [sectional]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French

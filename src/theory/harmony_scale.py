@@ -8,6 +8,12 @@ KEY_PC: dict[str, int] = {
 
 MAJOR_SCALE_ST: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
 MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)
+# HARMONIC minor (raised 7th, 11), DISTINCT from the natural MINOR_SCALE_ST above:
+# a minor dominant must carry its leading tone. The chord-tone spin (fortspinnung
+# thread) and the tower ride chord tones, so its scale/degree arithmetic
+# (scale_pcs/degree_pc/chord_pcs/step_below below) uses THIS tuple -- reusing
+# MINOR_SCALE_ST would silently drop every minor leading tone (finding 0162 trap).
+MINOR_HARMONIC_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 11)
 
 
 def parse_key(key: str) -> tuple[int, str]:
@@ -69,3 +75,103 @@ def degrees_to_midi_with_octave(
         )
         result.append(midi)
     return result
+
+
+# --- harmonic-minor diatonic / chord-tone arithmetic --------------------------
+# Re-homed from the doomed fortspinnung tower's scale.py (finding 0162 /
+# fortspinnung_circle_of_fifths.md step 1) so the new spun_thread renderer and the
+# tower share ONE definition and no live code imports the doomed package. Triads
+# stack on the MAJOR / HARMONIC-minor scale of the home key -- the pitch-class
+# arithmetic the S1 probe proved "pure Bach"; the figure rides absolute chord-tone
+# pitch classes, not scale degrees.
+
+
+def scale_pcs(key_pc: int, mode: str) -> tuple[int, ...]:
+    """The seven pitch classes of ``key_pc``'s scale (major / HARMONIC minor)."""
+    assert mode in ("major", "minor"), f"mode must be major|minor, got {mode!r}"
+    offs: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_HARMONIC_ST
+    return tuple((key_pc + x) % 12 for x in offs)
+
+
+def degree_pc(key_pc: int, mode: str, degree: int) -> int:
+    """The pitch class of scale degree ``degree`` (1-7) in ``key_pc``'s scale."""
+    assert 1 <= degree <= 7, f"scale degree must be in 1-7, got {degree}"
+    return scale_pcs(key_pc, mode)[degree - 1]
+
+
+def chord_pcs(
+    key_pc: int, mode: str, degree: int, *, seventh: bool = False,
+) -> tuple[frozenset[int], int]:
+    """The (pitch-class set, root pitch class) of the diatonic chord on ``degree``
+    (1-7) of ``key_pc``'s scale -- stacked thirds 1-3-5, plus the diatonic 7th above
+    the root when ``seventh`` (the dominant/diminished sevenths the rosalia rides)."""
+    sp: tuple[int, ...] = scale_pcs(key_pc, mode)
+    i: int = degree - 1
+    tones: set[int] = {sp[i % 7], sp[(i + 2) % 7], sp[(i + 4) % 7]}
+    if seventh:
+        tones.add(sp[(i + 6) % 7])
+    return frozenset(tones), sp[i % 7]
+
+
+def triad(key_pc: int, mode: str, degree: int) -> tuple[frozenset[int], int]:
+    """The (pitch-class set, root pitch class) of the diatonic triad on ``degree``
+    (1-7) of ``key_pc``'s scale -- stacked thirds 1-3-5."""
+    return chord_pcs(key_pc, mode, degree)
+
+
+def step_below(key_pc: int, mode: str, midi: int) -> int:
+    """The MIDI note one diatonic scale-step below ``midi`` (itself a scale tone of
+    ``key_pc``'s scale). A diatonic second is one, two, or -- across the harmonic-minor
+    6th-to-7th augmented second -- three semitones, read off the scale rather than
+    guessed at a fixed 2. This is what makes a ``follow`` rosalia land one true degree
+    down every chord."""
+    scale: set[int] = set(scale_pcs(key_pc, mode))
+    assert midi % 12 in scale, (
+        f"step_below expects a scale tone: MIDI {midi} (pc {midi % 12}) is not in "
+        f"the {key_pc}/{mode} scale {sorted(scale)}"
+    )
+    for d in (1, 2, 3):
+        if (midi - d) % 12 in scale:
+            return midi - d
+    assert False, (
+        f"no scale tone within 3 semitones below {midi} -- a 7-note scale always has one"
+    )
+
+
+def snap_to_scale(midi: int, key_pc: int, mode: str) -> int:
+    """The nearest MIDI whose pitch class is a scale tone of ``(key_pc, mode)`` (ties to
+    the lower). Guards ``step_below`` against a chromatic chord tone -- a secondary-dominant
+    raised pc that is not a scale tone (design 6, the chromatic seam): the thread snaps the
+    elision source to the nearest scale degree before stepping down, so the seam never
+    throws. An already-diatonic pitch is returned unchanged."""
+    scale: set[int] = set(scale_pcs(key_pc, mode))
+    best: int | None = None
+    for cand in range(midi - 6, midi + 7):
+        if cand % 12 not in scale:
+            continue
+        if best is None or abs(cand - midi) < abs(best - midi):
+            best = cand
+    assert best is not None, (
+        f"no scale tone within 6 semitones of {midi} in {key_pc}/{mode} -- impossible for "
+        f"a 7-note scale"
+    )
+    return best
+
+
+def local_degree(pc: int, key_pc: int, mode: str) -> int:
+    """The 1-based diatonic degree of pitch-class ``pc`` in ``(key_pc, mode)``
+    (harmonic minor, so a minor leading tone reads as degree 7). The figure rides
+    chord tones -- scale tones -- so an exact match is the normal path; a rare
+    off-ladder chromatic tone borrows the nearest scale degree (ties to the lower).
+    The MIDI->degree bridge for a figure carried in absolute chord-tone MIDI (the
+    fortspinnung thread), keeping the .note degree column, the checker and the scorer
+    defined for every pitch."""
+    sp: tuple[int, ...] = scale_pcs(key_pc, mode)
+    if pc in sp:
+        return sp.index(pc) + 1
+    best_d, best_dist = 1, 12
+    for d in range(1, 8):
+        dist: int = min((pc - sp[d - 1]) % 12, (sp[d - 1] - pc) % 12)
+        if dist < best_dist:
+            best_d, best_dist = d, dist
+    return best_d

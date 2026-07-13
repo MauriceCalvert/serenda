@@ -9,6 +9,7 @@ not an edit to any orchestrator.
 
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import FigurationModel
+from composition_model.fortspinnung import FortspinnungModel
 from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
 from composition_model.prelude_arch import PreludeArchModel
@@ -16,16 +17,18 @@ from grammar.verbs.ritornello.model import RitornelloModel
 from composition_model.sectional import SectionalModel
 from composition_model.variation import VariationModel
 
-# The closed Form set (genre_taxonomy.md S5.1: the 5 spine-grammars). Keys MUST
-# match each strategy's `name` and the `form:` values a genre YAML may declare.
-# `fortspinnung` is NOT a Form: it was retired into an IDIOM on the figuration Form
-# (genre_taxonomy.md Phase 1, honouring genre_pluralism.md S6). FigurationModel
-# delegates to the tower when idiom == fortspinnung; the tower object is not
-# registered here, so `form: fortspinnung` is now an error naming the migration.
+# The closed Form set (genre_taxonomy.md S5.1). Keys MUST match each strategy's `name`
+# and the `form:` values a genre YAML may declare. `fortspinnung` is now its OWN Form
+# again -- a circle-of-fifths spun-cell Form, sibling of prelude_arch
+# (fortspinnung_circle_of_fifths.md, design v2, reversing the Phase-1 "fortspinnung is
+# an idiom" ruling). During migration the retired self-sizing TOWER still runs as the
+# `idiom: fortspinnung` surface on the figuration Form (FigurationModel delegates to it);
+# the two names sit on different axes (Form vs Idiom) and do not collide. The tower is
+# deleted once the new Form is ear-approved.
 MODELS: dict[str, CompositionModel] = {
     m.name: m for m in (
-        ImitativeModel(), FigurationModel(), PeriodicModel(), VariationModel(),
-        SectionalModel(), RitornelloModel(), PreludeArchModel(),
+        ImitativeModel(), FigurationModel(), FortspinnungModel(), PeriodicModel(),
+        VariationModel(), SectionalModel(), RitornelloModel(), PreludeArchModel(),
     )
 }
 

@@ -98,6 +98,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # prelude_arch needs room for the phase-bank: HEAD 4 + SPIN (>=4) + GATHER 4 +
     # PEDAL 4 + a 2-bar cadence = 18 minimum; 20 leaves a real spin.
     "prelude_arch": 20,
+    # fortspinnung (design v2): HEAD 4 + WHEEL (>=4) + a ~2-bar cadence = 10 minimum;
+    # 16 leaves a real wheel to spin the descending fifths and carrier-swap.
+    "fortspinnung": 16,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "figuration": (30, 40),
@@ -108,6 +111,9 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # A WTC prelude is a ~30-40-bar arch (form_dossier); the fixed head/pedals frame
     # a spin proportional to the length.
     "prelude_arch": (30, 40),
+    # fortspinnung is a ~30-40-bar spun arch like its prelude_arch sibling; the fixed
+    # head frames a wheel proportional to the length.
+    "fortspinnung": (30, 40),
 }
 
 

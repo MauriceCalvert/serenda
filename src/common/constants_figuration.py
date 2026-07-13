@@ -160,9 +160,13 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # distinct figuration surface; the figure idioms
 # are selectable via `--idiom`, and the sectional Form assigns a family PER SECTION
 # (FigurationSpec.figure_family).
+# spun_thread (the fortspinnung WHEEL, design 4): the fort-zone spin model rides a
+# chord-tone ladder in uniform running semiquavers, THREADED across the barline (step_below
+# + refold) over an active descending-fifths bass -- the circle-of-fifths rosalia the poor
+# per-bar-re-anchored spun_gesture could not spin.
 VALID_FIGURE_FAMILIES: frozenset[str] = frozenset(
     {"arpeggio", "chromatic", "walk", "scalar", "chordal", "bariolage", "pedal",
-     "suspension", "spun_gesture"})
+     "suspension", "spun_gesture", "spun_thread"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
 

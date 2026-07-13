@@ -21,7 +21,7 @@ from fractions import Fraction
 from checker.piece_checker import find_pair_parallels
 from common.domain import Note
 from figuration.figuration_arpeggio_voicing import RawNote
-from figuration.fortspinnung.scale import degree_pc
+from theory.harmony_scale import degree_pc
 from theory.harmony import parse_key
 
 # The 3-voice arpeggio layout: figure = voice 0 (high), the held inner FILL = voice 1
@@ -58,6 +58,32 @@ def _notes(raw: list[RawNote], voice: int) -> list[Note]:
             for o, d, m, _deg in raw]
 
 
+def _choose_inner_tone(
+    *, root_degree: int, key_pc: int, mode: str, anchor: int, floor: int, ceil: int,
+    bar_start: Fraction, bar_length: Fraction, fill: list[RawNote],
+    fig_notes: list[Note], walk_notes: list[Note],
+) -> tuple[int, int] | None:
+    """One bar's tenor chord tone as (midi, scale-degree): the colour THIRD first, then the
+    fifth and root; nearest the previous inner note, inside the [floor, ceil] window, and
+    vetoed by the checker's OWN D013 authority against the figure and walk. None if none
+    clears (the bar rests -- the textbook incomplete chord)."""
+    root, third, fifth = _triad_degrees(root_degree)
+    for degree in (third, fifth, root):
+        midi: int | None = _seat_between(
+            degree_pc(key_pc, mode, degree), anchor, floor, ceil)
+        if midi is None:
+            continue
+        candidate: Note = Note(pitch=midi, onset=bar_start, duration=bar_length,
+                               voice=INNER_FILL_VOICE, degree=degree)
+        seq: list[Note] = _notes(fill, voice=INNER_FILL_VOICE) + [candidate]
+        if find_pair_parallels(fig_notes, seq, 0, INNER_FILL_VOICE):
+            continue
+        if find_pair_parallels(walk_notes, seq, _BASS_VOICE, INNER_FILL_VOICE):
+            continue
+        return (midi, degree)
+    return None
+
+
 def arpeggio_inner_fill(
     fig_raw: list[RawNote],
     walk_raw: list[RawNote],
@@ -86,22 +112,10 @@ def arpeggio_inner_fill(
         if ceil - floor + 1 < _MIN_WINDOW:
             continue
         anchor: int = prev_midi if prev_midi is not None else (floor + ceil) // 2
-        root, third, fifth = _triad_degrees(root_degree)
-        chosen: tuple[int, int] | None = None   # (midi, scale-degree)
-        for degree in (third, fifth, root):   # the colour third first, then fifth, root
-            midi: int | None = _seat_between(
-                degree_pc(key_pc, mode, degree), anchor, floor, ceil)
-            if midi is None:
-                continue
-            candidate: Note = Note(pitch=midi, onset=bar_start, duration=bar_length,
-                                   voice=INNER_FILL_VOICE, degree=degree)
-            seq: list[Note] = _notes(fill, voice=INNER_FILL_VOICE) + [candidate]
-            if find_pair_parallels(fig_notes, seq, 0, INNER_FILL_VOICE):
-                continue
-            if find_pair_parallels(walk_notes, seq, _BASS_VOICE, INNER_FILL_VOICE):
-                continue
-            chosen = (midi, degree)
-            break
+        chosen: tuple[int, int] | None = _choose_inner_tone(
+            root_degree=root_degree, key_pc=key_pc, mode=mode, anchor=anchor, floor=floor,
+            ceil=ceil, bar_start=bar_start, bar_length=bar_length, fill=fill,
+            fig_notes=fig_notes, walk_notes=walk_notes)
         if chosen is not None:
             fill.append((bar_start, bar_length, chosen[0], chosen[1]))
             prev_midi = chosen[0]
