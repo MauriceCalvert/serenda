@@ -76,6 +76,7 @@ surface, not just the "material" phases.
 | **SWAP** | *Carrier-swap.* Trade the SAME running figure between voices/hands while material and harmony stay invariant, sustaining perpetual motion in a thin texture (the WTC-prelude idiom; the durezze chain). Its two halves must be swap-complementary — a relation proven over the cell-tuple. **A mandatory sentence phase in Prelude** (carrier-swap non-negotiable), not a toggleable default. | carrier_from, carrier_to, figure, period |
 | **CONTRAST** | *Sectioning + recursion + composition.* Open a discontinuous panel along `axis ∈ {metre, tempo, texture, scoring}` hosting its own nested sub-sentence OR a `delegate=<node-id>` (resolved in a fresh Σ cadence frame). `axis=scoring` realises tutti↔solo (the concerto). The one verb that opens a panel *bracket* (counted against `panel_ceiling`) and the tree's cross-family embedding point; `cell_inherit` threads the parent cell across a delegate seam. | axis, new_surface, sub_sentence, delegate, cell_inherit, return_after |
 | **BREATHE** | *Negative space.* Insert a caesura: rhetorical silence or held/fermata sonority that suspends motion with **no** harmonic arrival (stylus fantasticus, phrase separation). Leaves `terminal_owed` unchanged (unlike CLOSE). | length, fill, locus |
+| **LIQUIDATE** | *Dissolution.* Fragment a founded referent into cadential figuration (the run-up to a close): identity is broken down rather than converged (distinct from GATHER, which pools register with identity intact). The 14th verb. | referent, target_currency, span |
 
 ### Cadence verb — the sole arrival
 
@@ -83,8 +84,9 @@ surface, not just the "material" phases.
 |---|---|---|
 | **CLOSE** | The sole arrival-maker: `strength ∈ {half, authentic, deceptive, plagal, phrygian-half}`, at a named `locus` key, with `finality ∈ {interior, terminal}` and a Picardy raised third at a minor final. It clears `terminal_owed` **only** when `finality=terminal ∧ locus=home`; an interior close at `locus=home` articulates (rondeau refrain, binary double-bar in home) *without* discharging the terminal obligation. Exactly one terminal home close per atomic resolved node. | strength, locus, finality, picardy, approach |
 
-Partition for the recipe: **MATERIAL** = {STATE, RESTATE, ANSWER, COMBINE, SPIN, GROUND};
-**FRAME** = {TRANSIT, GATHER, CLOSE}; **SURFACE** = {INTENSIFY, SWAP, CONTRAST, BREATHE}.
+Partition for the recipe (14 verbs): **MATERIAL** = {STATE, RESTATE, ANSWER, COMBINE,
+SPIN, GROUND}; **FRAME** = {TRANSIT, GATHER, CLOSE}; **SURFACE** = {INTENSIFY, SWAP,
+CONTRAST, BREATHE, LIQUIDATE}.
 
 ---
 
@@ -552,7 +554,30 @@ the engraving boundary.
 
 ---
 
-## 8. Open decisions
+## 8. Resolved decisions (operator, 2026-07-12)
+
+All ten open decisions below were **resolved by the operator** and are now the build
+contract (implemented in `src/baroque_grammar`, build steps 1-7):
+
+1. **Σ region-slots ~10** — as designed (`sigma_state.Region`, 10 slots).
+2. **Variation family / GROUND: YES** — the alphabet stays 14, GROUND included.
+3. **COMBINE is its own verb** — not a param of ANSWER.
+4. **Scoring = a `forces` dimension + CONTRAST(axis=scoring)** — no new verb.
+5. **National-style & character = mixins** — constraint+default only, never spine nodes.
+6. **`cell_inherit` = an explicit per-CONTRAST flag, default FALSE** (draw fresh);
+   inheritance is the marked case declared where identity threads.
+7. **Mixin precedence spine≺mode≺national≺character + same-class-collision hard error** —
+   agreed (`default_cascade`).
+8. **Accept the binary-skeleton duplication** — RoundedBinary/TwoRepriseBinary authored
+   under Prelude and re-specialised under Dance.
+9. **A first-class proportion / hypermetre-quality model IS wanted** — but built AFTER the
+   engine, as its own first-principles pass; sizing stays feasibility-only for the engine.
+10. **Add the read-only empty-pool DIAGNOSTIC** — reports which trait/relation emptied the
+    pool; explicitly NOT a degrading fallback.
+
+The original open-decision analysis is retained below for provenance.
+
+### Original open-decision analysis
 
 1. **Σ region-slot count.** Fixed here at a bounded set of ~10. More slots = more
    distant-modulation schemes typeable (a long chromatic fantasia); fewer = a smaller, faster
