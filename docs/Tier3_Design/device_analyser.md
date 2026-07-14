@@ -50,3 +50,22 @@ A catalogue: for each discovered V/D/R — its name, operational definition, inc
 count, the pieces + bars it fires in, and its **major vs minor** split. Plus the
 `.x` (unnamed) list — the discovery frontier. Deterministic Part 1 + reproducible naming
 make the catalogue a re-runnable artefact, not a one-off read.
+
+## Per-TYPE mining (operator 2026-07-14)
+
+The schedule (Part 3 relations) is mined **per prelude TYPE**, not over a pooled "prelude"
+work-set — a pool averages incompatible forms (its length spread alone is 18..673 bars). The
+54-piece pool splits, by core device-set, into ≥5 types: **imitative** (always `D.imitate`),
+**solo / moto-perpetuo** (always `D.solo`), **fortspinnung** (always `D.trade`+`D.sequence.down`),
+**cadential-miniature** (~1–2 devices), **figural** (the residue). Each type is a **work-set**
+(`analysis/data/worksets/<type>.yaml`) → one `analysis/device_relations` run → one
+`grammar.yaml`. **Mode is orthogonal** (each type is ~evenly maj/min) — it stays a weighting
+inside the type, not a split. The 5 are a starting cut, to be refined (form + idiom + a tighter
+length band) later.
+
+**Degenerate single-piece grammar.** Mining ONE BWV yields a schedule where every transition is
+seen once → probability 1 → a deterministic path (that piece's FORM). The composer interpolates
+between a piece's degenerate table and the type-aggregate via **λ** (see
+`grammar_yaml_schema.md` §schedule): λ=0 = "in the mold of BWV X" (form only — subject/harmony
+stay generated), λ=1 = full type variety. Length is then governed by **R** (the repeatability
+knob), not a mined band.

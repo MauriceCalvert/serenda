@@ -98,25 +98,68 @@ came back with no bars. That's an assumption, not a finding. A constraint has a 
 constraint isn't wrongly applied everywhere. (Re-running discovery with a scope question is a
 TODO — the current catalogue's rules are provisionally all `global`.)
 
-### schedule (the device chain — Markov + chronology)
+### schedule (the device chain — a length-controlled walk, ONE grammar PER TYPE)
+
+**One grammar.yaml per prelude TYPE**, not one per "prelude" (operator 2026-07-14). The
+54-piece pool is not a single form — it splits into ≥5 types with distinct device vocabularies
+(imitative [always `D.imitate`], solo/moto-perpetuo [always `D.solo`], fortspinnung [always
+`D.trade` + `D.sequence.down`], cadential-miniature [~1–2 devices], figural). A pooled schedule
+averages incompatible forms; mine one schedule per type. **Mode stays a weighting** inside each
+type (every type is ~evenly maj/min) — never a separate grammar.
+
 ```yaml
 schedule:
-  # phases = named groups of the schedule; a rule's {phase: X} scope refers to these.
-  phases: {state: [D.imitate], develop: [D.trade, D.sequence.down, D.pedal, D.modulate, D.solo], close: [D.close]}
-  start:  {D.trade: 28, D.sequence.down: 22, D.pedal: 20, D.imitate: 15, D.solo: 7, D.modulate: 4, D.sequence.up: 2, D.close: 2}
-  # REAL mined transition % (every successor, incl. END); integer rounding may make a row
-  # total 99-101 -- the executor normalizes. NOT hand-tuned to sum to 100.
+  # start + transitions are the FULL-EMPIRICAL mined bigram COUNTS (integers = raw counts, NOT
+  # percentages, NOT tidied to sum to 100). START = the first-device distribution; END is a
+  # real successor. The walk normalizes each row at sample time. (Counts below = the pooled 54,
+  # shown for shape; each TYPE ships its own, mined from that type's slice.)
+  start: {D.trade: 15, D.sequence.down: 12, D.pedal: 11, D.imitate: 8, D.solo: 4, D.modulate: 2, D.sequence.up: 1, D.close: 1}
   transitions:
-    D.imitate:       {D.trade: 50, D.pedal: 20, D.solo: 10, D.sequence.up: 10, D.sequence.down: 10}
-    D.trade:         {D.sequence.down: 47, D.close: 22, D.pedal: 19, D.modulate: 6, D.imitate: 3, D.solo: 3}
-    D.sequence.down: {D.close: 37, D.pedal: 22, D.modulate: 20, END: 10, D.trade: 10, D.solo: 2}
-    D.pedal:         {D.close: 44, D.sequence.down: 16, D.modulate: 12, D.solo: 9, D.trade: 9, D.sequence.up: 6, D.imitate: 3}
-    D.modulate:      {D.close: 39, D.sequence.down: 22, D.trade: 11, D.pedal: 11, END: 11, D.solo: 6}
-    D.solo:          {D.close: 42, D.sequence.down: 25, D.pedal: 17, END: 8, D.modulate: 8}
-    D.sequence.up:   {D.trade: 75, D.solo: 25}
-    D.close:         {END: 96, D.sequence.down: 2, D.modulate: 2}
-  length_bars: {min: 12, max: 40}      # the genre's length band
+    D.imitate:       {D.trade: 5, D.pedal: 2, D.solo: 1, D.sequence.up: 1, D.sequence.down: 1}
+    D.trade:         {D.sequence.down: 15, D.close: 7, D.pedal: 6, D.modulate: 2, D.imitate: 1, D.solo: 1}
+    D.sequence.down: {D.close: 15, D.pedal: 9, D.modulate: 8, END: 4, D.trade: 4, D.solo: 1}
+    D.pedal:         {D.close: 14, D.sequence.down: 5, D.modulate: 4, D.solo: 3, D.trade: 3, D.sequence.up: 2, D.imitate: 1}
+    D.modulate:      {D.close: 7, D.sequence.down: 4, D.trade: 2, D.pedal: 2, END: 2, D.solo: 1}
+    D.solo:          {D.close: 5, D.sequence.down: 3, D.pedal: 2, END: 1, D.modulate: 1}
+    D.sequence.up:   {D.trade: 3, D.solo: 1}
+    D.close:         {END: 47, D.sequence.down: 1, D.modulate: 1}
+  R: 0.90     # repeatability — the LENGTH knob (below); per-type default, mined-tuned
 ```
+`phases` and a `length_bars` band are GONE: phases were a mislabel of the opening texture, not a
+gate (the corpus opens on `D.trade` 28% because the decorator tags the running texture, not a
+literal carrier-swap — the device self-primes via its own opening verb), and length is emergent
+from R, not a fixed band.
+
+#### R — the length knob (replaces the length band)
+Length is neither specified nor drawn from a band; a piece composed on a random subject has a
+random length, governed by ONE knob **R ∈ [0, 1)** (repeatability). At each transition the
+running chance of CONTINUING to develop is multiplied by R (so after *k* transitions the
+continue-probability is `R^k`); when the walk stops continuing it goes to `D.close → END`.
+- **R → 0** short (close almost at once); **R → 1** long (many stations, revisiting); **R = 1
+  is forbidden** (never terminates — hence the strict `< 1`).
+- Monotone and self-limiting: the `R^k` decay caps the tail — no runaway (0 in 40k sim walks).
+- R **auto-fixes device coverage**: raising R lengthens the develop phase and lifts each
+  device's incidence to the corpus level, so no separate "don't close too early" gate is needed.
+  On the pooled corpus R≈0.9 reproduces the mined device frequencies (seq.down 72 vs 76, trade
+  60 vs 59, pedal 64 vs 59). Each type carries its own mined-tuned default R.
+- NB the naive **per-edge decay** reading ("halve the taken edge") is INERT on a
+  close-attracting matrix — the walk ends before any edge is revisited enough to decay; R must
+  act on the continue/close decision, not on the taken edge.
+
+#### λ — one BWV ↔ full type variety (the fidelity/variety dial)
+A single BWV mined alone gives a DEGENERATE schedule (each transition seen once → probability 1
+→ a deterministic path). Blending several pieces and perturbing one piece are the SAME axis: a
+mixing weight **λ ∈ [0, 1]** between a chosen piece's degenerate table and the type-aggregate
+table, per edge: `W(λ) = (1−λ)·W_piece + λ·W_type`.
+- **λ = 0** reproduce that piece's FORM ("in the mold of BWV X") — many melodically distinct
+  pieces (the subject is freshly generated each seed) sharing X's device skeleton.
+- **λ = 1** full type variety.
+- `0 < λ < 1` variations on X drifting toward the genre norm (every intermediate stays
+  stylistically valid — it perturbs TOWARD the type, not toward noise).
+- **"Close to a BWV" means its FORM, no more** (operator 2026-07-14): the schedule pins the
+  device sequence + idiom + proportions, never the subject / harmony / figuration — those stay
+  generated. A recognizable near-copy is explicitly OUT of scope (it would require pinning the
+  subject, which violates the random-subject law).
 
 ### key_plan (mode-conditioned tonal journey)
 ```yaml
@@ -128,16 +171,27 @@ key_plan:
 ## 3. The executor loop (what runs the YAML)
 
 ```
-plan   = walk schedule from START, sampling transitions with `seed`, to D.close→END
-harmony = fold each device's `harmony` op along the plan -> a chord/key per bar (the grid)
-draw the piece `subject` from the subject generator (LAW: the one mined cell)
+# PLANNER (RNG here, A005): produces the plan, frozen; realization is a pure function of it.
+W       = (1-λ)·piece_table + λ·type_table          # λ dial (default λ=1: full type variety)
+plan    = []; cur = sample(W.start, seed); m = 1
+while cur not in {D.close, END}:
+    plan.append(cur); m *= R                         # R = the length knob (running continue chance)
+    if random(seed) < m and cur has develop successors:
+        cur = sample(develop successors of cur, seed) # keep developing
+    else:
+        cur = D.close                                 # stop -> cadence
+plan.append(D.close)
+harmony = fold each device's harmony op along the plan -> a chord/key per bar (the grid)
+subject = subject_generator (LAW: the one GENERATED cell; the piece spins it)
+# REALIZATION (deterministic): drive the shared renderers, one ISA op per device
 for device in plan:
-    for verb in device.verb_order (payload-weighted):
-        realise verb via its primitive onto (this bar's harmony, register, active voice)
-    apply device.harmony/texture op (sequence transpose, pedal, trade carrier, imitate answer)
-assemble two voices; enforce rules (metric_consonance, role_braid, no_parallels) as constraints
+    sequence.down -> descending-fifths grid + figuration ; pedal -> pedal figure ;
+    trade -> carrier-swap figuration ; solo -> single-voice figuration ;
+    modulate -> key move ; imitate -> subject statement + answer ; close -> cadence
+enforce rules (metric_consonance, role_braid, no_parallels) as constraints
 ```
-Deterministic given `(grammar, seed, key, mode, length)` — A005.
+Deterministic given `(grammar, seed, key, mode, R, λ)` — A005. ONE executor; the TYPE is
+selected purely by which `grammar.yaml` is loaded.
 
 ## 4. Contracts & tests
 
