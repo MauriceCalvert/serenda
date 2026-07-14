@@ -15,6 +15,7 @@ proven figure-over-bass engine, not a stated subject (a spun mined cell is the n
 from __future__ import annotations
 
 import random
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -24,12 +25,14 @@ from common.domain import (
     FigurationSpec,
     FormalPlan,
     GeneratedSubjectPair,
+    GestureCell,
     HarmonicGrid,
     Note,
     ResolvedBrief,
     Scoring,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.grammar_deploy.subject_cell import generate_subject_cell
 from device_schedule.grammar_load import ScheduleGrammar, load_schedule_grammar
 from device_schedule.walk import walk_schedule
 from figuration.figuration_renderer import render_figuration
@@ -45,16 +48,16 @@ from tracer import NULL_TRACER, Tracer
 _GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
 
 # The device ISA -> figure family (the executor's realisation binding, authored once per
-# executor, NOT per genre -- see the schema honesty ledger). First cut: two contrasting proven
-# textures so the mined FORM is audible as distinct sections (arpeggiated spin vs running
-# scales); richer per-device textures + a spun mined cell are later iterations. Avoids the
-# shelved spun_dialogue surface.
+# executor, NOT per genre -- see the schema honesty ledger). The SPIN devices spin the piece's
+# INVARIANT mined cell (spun_gesture -- the recurring identity, "gestures not templates"); the
+# others contrast with running scales. Avoids the shelved spun_dialogue surface.
+_SPUN_FAMILY: str = "spun_gesture"
 _DEVICE_FIGURE_FAMILY: dict[str, str] = {
-    "D.sequence.down": "arpeggio",   # the descending-fifths spin
-    "D.sequence.up":   "arpeggio",
-    "D.modulate":      "arpeggio",
-    "D.imitate":       "arpeggio",
-    "D.trade":         "scalar",     # running scales -- a contrasting texture
+    "D.sequence.down": _SPUN_FAMILY,   # spin the mined cell down the fifths
+    "D.sequence.up":   _SPUN_FAMILY,
+    "D.modulate":      _SPUN_FAMILY,
+    "D.imitate":       _SPUN_FAMILY,
+    "D.trade":         "scalar",       # running scales -- a contrasting texture
     "D.pedal":         "scalar",
     "D.solo":          "scalar",
 }
@@ -68,6 +71,9 @@ _CADENCE_ALLOWANCE_BARS: int = 2
 # Salt for the schedule RNG stream (A005: seed-derived, so resolve_total_bars and
 # build_sections walk identically). Distinct from the planner's other salted streams.
 _SCHEDULE_RNG_SALT: int = 0x5C4ED
+# Salt for the mined-cell draw (a separate seed-derived stream so the walk and the cell do not
+# consume the same RNG). A005: deterministic per seed.
+_CELL_RNG_SALT: int = 0xCE11
 
 
 class DeviceScheduleModel(CompositionModel):
@@ -153,6 +159,16 @@ class DeviceScheduleModel(CompositionModel):
             _device_span(dev=dev, start_bar=s, bars=b, key=k)
             for (start, bars, dev) in placements
             for (k, s, b) in _split_by_key(start_bar=start, bars=bars, key_journey=key_journey)
+        ]
+        # Draw the piece's INVARIANT cell via the subject generator (LAW: search_kopfmotiv, never
+        # choose_head) and thread it through every SPIN span -- the recurring identity spun down
+        # the fifths. A005: seed-derived, deterministic.
+        cell: GestureCell = generate_subject_cell(
+            brief=brief, rng=random.Random(brief.seed + _CELL_RNG_SALT),
+        )
+        figurations = [
+            replace(fg, spun_cell=cell) if fg.figure_family == _SPUN_FAMILY else fg
+            for fg in figurations
         ]
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
