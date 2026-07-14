@@ -1,0 +1,104 @@
+# BWV piece 8  tonic A minor  bars 25  metre 4/?
+
+-- bar  1  harm 1:m|1:m  (U:11 L:11) --
+  U: E4:5:s.P A4:1:s.P C5:b3:s. B4:2:sx~ E4:5:s.P B4:2:sx D5:4:sx~ C5:b3:e. E5:5:e.P G#4:7:ex E5:5:e.~
+  L: A2:1:e. A3:1:q.P G#3:7:ex A3:1:s. E3:5:s. A3:1:s.P C4:b3:s. B3:2:sx E3:5:s. B3:2:sx~ D4:4:sx~
+
+-- bar  2  harm 1:m|1:m  (U:10 L:12) --
+  U: A4:1:s. E4:5:s. A4:1:s.P C5:b3:s. B4:2:sx E4:5:s. B4:2:sxP D5:4:sx~ C5:b3:e. A4:1:e.P
+  L: C4:b3:e. A3:1:e.P G#3:7:ex E3:5:e.P A3:1:s. E3:5:s. A3:1:s.P C4:b3:s. B3:2:sx E3:5:s. B3:2:sx D4:4:sx
+
+-- bar  3  harm 1:m|4:m  (U:11 L:12) --
+  U: E5:5:s. C5:b3:s. E5:5:s.P A4:1:s. C5:b3:s.P E4:5:s.P G4:b7:sx~ F4:b6:e. A4:1:e. D5:4:e.P F5:b6:q.
+  L: C4:b3:e. A3:1:e. C4:b3:e. A3:1:e.P D4:4:s. A3:1:s. F3:b6:s. A3:1:s.P D3:4:s.P F3:b6:s. A2:1:s. C3:b3:sx~
+
+-- bar  4  harm b7:M|b3:M  (U:11 L:11) --
+  U: D5:4:s. B4:2:s. D5:4:s.P G4:b7:s.P B4:2:s. D4:4:s. F4:b6:sx~ E4:5:e.~ G4:b7:e. C5:b3:e.P E5:5:q.
+  L: B2:2:e.~ D3:4:e. G3:b7:e.P B3:2:q. G3:b7:s. E3:5:s. G3:b7:s.P C3:b3:s.P E3:5:s. G2:b7:s. B2:2:sx~
+
+-- bar  5  harm 4:m|b3:M  (U:10 L:12) --
+  U: C5:b3:sx A4:1:s. C5:b3:sxP F4:b6:e. D5:4:q. B4:2:sx G4:b7:s. B4:2:sxP E4:5:e. C5:b3:q.
+  L: A2:1:e.P C3:b3:ex D3:4:s. F3:b6:s.P B2:2:sx D3:4:s.P G2:b7:e.P B2:2:ex C3:b3:s. E3:5:s.P A2:1:sx C3:b3:s.P
+
+-- bar  6  harm 4:m|b3:M  (U:6 L:14) --
+  U: A4:1:s. F4:b6:s. A4:1:s.P D4:4:e.P B4:2:ex~ C5:b3:e.P
+  L: F2:b6:e.P D2:4:e. G2:b7:sxP G3:b7:sxP F3:b6:s.~ G3:b7:sx C3:b3:s.P G3:b7:s.~ C4:b3:s. E4:5:s. D4:4:sx G3:b7:s. D4:4:sx F4:b6:sx
+
+-- bar  7  harm b3:M|b3:M  (U:11 L:12) --
+  U: G4:b7:s. C5:b3:s.P E5:5:s. D5:4:sx G4:b7:s. D5:4:sxP F5:b6:sx~ E5:5:e. G5:b7:e.P B4:2:ex G5:b7:e.~
+  L: E4:5:e. C4:b3:e.P B3:2:ex G3:b7:e.P C4:b3:s. G3:b7:s. C4:b3:s.P E4:5:s. D4:4:sx G3:b7:s. D4:4:sx~ F4:b6:sx~
+
+-- bar  8  harm b3:M|b3:M  (U:12 L:9) --
+  U: C5:b3:s. G4:b7:s. C5:b3:s.P E5:5:s. D5:4:sx G4:b7:s. D5:4:sx F5:b6:sx E5:5:e. C5:b3:e. G5:b7:e.P E5:5:e.
+  L: E4:5:e. C4:b3:e.P G4:b7:s. E4:5:s. G4:b7:s.~ C4:b3:s.P E4:5:s. G3:b7:s. B3:2:sx~
+
+-- bar  9  harm 1:m|4:M  (U:12 L:12) --
+  U: C6:b3:s. A5:1:s.P E5:5:s. A5:1:s. C5:b3:s. E5:5:s.P A4:1:s.~ C5:b3:s.~ D5:4:e. F#5:6:e. A5:1:e.P C6:b3:ex~
+  L: A3:1:e. C4:b3:e. E4:5:e. G4:b7:ex~ F#4:6:s. A4:1:s.~ D4:4:s. F#4:6:s.P A3:1:s.P D4:4:s.P F#3:6:s.~ A3:1:s.
+
+-- bar 10  harm b7:M|b3:M  (U:12 L:12) --
+  U: B5:2:s. G5:b7:s.P D5:4:s. G5:b7:s. B4:2:s. D5:4:s.P G4:b7:s.~ B4:2:s.~ C5:b3:e. E5:5:e. G5:b7:e.P B5:2:exP
+  L: G3:b7:e. B3:2:e. D4:4:e. F#4:6:ex~ E4:5:s. G4:b7:s.~ C4:b3:s. E4:5:s.P G3:b7:s.P C4:b3:s.P E3:5:s.P G3:b7:s.
+
+-- bar 11  harm #4:d|b3:M  (U:13 L:11) --
+  U: A5:1:s. F#5:6:s.P D#5:#4:s.~ F#5:6:s. B4:2:sxP D#5:#4:s. F#4:6:s. A4:1:s.~ G4:b7:e. G5:b7:q.P E5:5:s. C5:b3:s. E5:5:s.
+  L: F#3:6:e. A3:1:e.~ B3:2:exP D#4:#4:e. E4:5:s. C4:b3:s.P E4:5:s. A3:1:sx~ C4:b3:s. E4:5:s. G4:b7:s.
+
+-- bar 12  harm 2:m|1:m  (U:10 L:15) --
+  U: A4:1:ex F#5:6:q.P D5:4:s. B4:2:s. D5:4:s. G4:b7:ex E5:5:q.P C5:b3:s. A4:1:s. C5:b3:s.P
+  L: F#4:6:s. D4:4:s.P B3:2:s.P D4:4:s. G3:b7:sx~ B3:2:s. D4:4:s. F#4:6:s. E4:5:s. C4:b3:s.P A3:1:s.P C4:b3:s. F#3:6:sx~ A3:1:s. C4:b3:q.
+
+-- bar 13  harm 2:M|5:m  (U:9 L:13) --
+  U: F#4:6:s.~ G5:b7:sx F#5:6:s.~ E5:5:sxP D#5:#4:s. F#5:6:s.P B4:2:s.P D#5:#4:s. E5:5:e.P
+  L: B3:2:s. C4:b3:sx~ A3:1:sxP B3:2:e. B2:2:e.P E3:5:s.P E4:5:s.P B3:2:s. G3:b7:s. E3:5:s. B2:2:s. G2:b7:s. B2:2:s.
+
+-- bar 14  harm 5:d|3:d  (U:12 L:8) --
+  U: G5:b7:s. A#5:b2:s.~ G5:b7:s. E5:5:s. G5:b7:s.P C#5:3:sx E5:5:s.~ G5:b7:s.~ E5:5:s. C#5:3:s. E5:5:s. A4:1:sx
+  L: E2:5:e. E3:5:e.~ G3:b7:e. A#3:b2:e. C#3:3:e.~ G4:b7:s. F#4:6:sx E4:5:s.
+
+-- bar 15  harm 4:d|2:d  (U:12 L:8) --
+  U: F5:b6:s. A5:1:sxP F5:b6:s. D5:4:s. F5:b6:s.P B4:2:sx D5:4:s.~ F5:b6:s.~ D5:4:s. B4:2:s. D5:4:s. G4:b7:sx
+  L: D4:4:e. D3:4:e.P F3:b6:e. G#3:7:e. B2:2:e.~ F4:b6:s. E4:5:sx D4:4:s.
+
+-- bar 16  harm b3:M|1:d  (U:12 L:8) --
+  U: E5:5:s. G5:b7:s.P E5:5:s. C5:b3:s. E5:5:s.P A4:1:sx C5:b3:s.~ D#5:#4:s.~ C5:b3:s. A4:1:s. C5:b3:s. F#4:6:sx
+  L: C4:b3:e. C3:b3:e.P E3:5:e. F#3:6:ex A2:1:e.~ E4:5:sx D#4:#4:s. C#4:3:sx
+
+-- bar 17  harm 2:d|7:d  (U:12 L:8) --
+  U: D5:4:s. F5:b6:s.~ D5:4:s. B4:2:s. D5:4:s.P G#4:7:sx B4:2:s.~ D5:4:s.~ B4:2:s. G#4:7:s. B4:2:s. E4:5:sx
+  L: B3:2:e. B2:2:e.~ D3:4:e. F3:b6:e. G#2:7:e.~ D4:4:s. C4:b3:sx B3:2:s.
+
+-- bar 18  harm 1:m|1:m  (U:11 L:12) --
+  U: E4:5:s. A4:1:s.P C5:b3:s. B4:2:sx E4:5:s. B4:2:sxP D5:4:sx~ C5:b3:e. A4:1:e.P G#4:7:ex E4:5:e.~
+  L: C4:b3:e. A3:1:e.P G#3:7:ex E3:5:e.P A3:1:s. E3:5:s. A3:1:s.P C4:b3:s. B3:2:sx E3:5:s. B3:2:sx~ D4:4:sx~
+
+-- bar 19  harm 1:m|6:d  (U:16 L:16) --
+  U: A4:1:s. C5:b3:s. E5:5:s.P C5:b3:s. A4:1:s. C5:b3:s. F#4:6:sx A4:1:s. C5:b3:s.~ A4:1:s.P F#4:6:s.~ A4:1:s.P D#4:#4:sx C5:b3:s. B4:2:sx A4:1:s.
+  L: C4:b3:s. E4:5:s. A4:1:s.P E4:5:s. C4:b3:s. E4:5:s. A3:1:s. C4:b3:s. F#3:6:s.~ A3:1:s.P C4:b3:s.~ A3:1:s.P F#3:6:s. A3:1:s. D#3:#4:sx F#3:6:s.
+
+-- bar 20  harm 5:M|5:M  (U:16 L:8) --
+  U: G#4:7:s. B4:2:s.P D5:4:sx~ B4:2:s. G#4:7:s. B4:2:s.P D4:4:sx~ F4:b6:sx G#4:7:s. F4:b6:sx~ D4:4:sx F4:b6:sx~ B3:2:s. F4:b6:sx E4:5:s.P D4:4:sx~
+  L: E3:5:e. G#3:7:e.~ B3:2:e. G#3:7:e.~ E3:5:e. B2:2:e. G#2:7:e. E2:5:e.P
+
+-- bar 21  harm 1:m|1:d  (U:16 L:7) --
+  U: C4:b3:s. E4:5:s.P A4:1:s. E4:5:s. C4:b3:s. E4:5:s.P A3:1:s. C4:b3:s.P D#4:#4:s.~ C4:b3:s. A3:1:s. C4:b3:s.P F#3:6:sx C4:b3:s. B3:2:sx A3:1:s.
+  L: A2:1:e. C3:b3:e. E3:5:e. C3:b3:e. A2:1:e.~ C3:b3:e. D#2:#4:e.
+
+-- bar 22  harm 5:M|5:M  (U:11 L:11) --
+  U: G#3:7:e. B4:2:e. G#4:7:e.~ E4:5:e. E4:5:s. A4:1:sx~ C5:b3:sx B4:2:s. E4:5:s. B4:2:s.P D5:4:sx~
+  L: B3:2:s. G#3:7:s. E3:5:s.P D3:4:sx~ B3:2:s. G#3:7:s. D3:4:sx~ C3:b3:ex E3:5:e.~ G#2:7:e. E3:5:e.P
+
+-- bar 23  harm 4:M|1:m  (U:16 L:8) --
+  U: C5:b3:sx A4:1:s.P C5:b3:sx~ E5:5:sx~ D5:4:s. B4:2:sxP D5:4:s.~ F5:b6:sx E5:5:s. C5:b3:s.P E5:5:s.P G5:b7:sx~ F5:b6:sx E5:5:s.~ D5:4:sx C5:b3:s.~
+  L: A2:1:e. F#3:6:e.~ B2:2:ex G#3:7:ex~ C3:b3:e. A3:1:e.P D3:4:ex A#3:b2:ex
+
+-- bar 24  harm 4:d|4:m  (U:16 L:8) --
+  U: B4:2:sx C5:b3:sx D5:4:s. E5:5:sx~ F5:b6:s. D5:4:s.P G#5:7:s. D5:4:s. B5:2:sx D5:4:s.~ C5:b3:sx A5:1:s.P F5:b6:s. D5:4:s.P B4:2:sxP D5:4:s.~
+  L: G#3:7:e. F3:b6:e. D3:4:e. B2:2:ex G#2:7:ex A2:1:e. D2:4:e. E2:5:exP
+
+-- bar 25  harm 5:M|1:m  (U:13 L:5) --
+  U: G#4:7:s. B4:2:s.~ C5:b3:sx A4:1:sx~ E4:5:s.P A4:1:sx~ B4:2:s.P G#4:7:s. A4:1:s.P E4:5:s.P C4:b3:s. E4:5:s.P A3:1:w.P
+  L: F2:b6:ex D#2:#4:ex E2:5:e.P E3:5:e.P A2:1:w.P
+
+# legend: PITCH:degree:rhythm(s=16 e=8 q=quarter t=32 h=half w=whole; '.'=dotted)
+#   '.'=chord tone  'x'=non-chord tone  '~'=dissonant vs other voice  'P'=perfect interval vs other

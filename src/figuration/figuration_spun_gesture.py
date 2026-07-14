@@ -17,6 +17,7 @@ cell's reach both ways and the single-exit range guard is the net.
 """
 
 from fractions import Fraction
+from typing import Callable
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from common.range_guard import assert_in_range
@@ -24,13 +25,21 @@ from figuration._emit import spell_and_emit
 from figuration._skeleton import key_pos_midi, voice_base_pos
 from figuration.figuration_span_frame import _LineRoles, _line_roles
 from figuration.figuration_spun_cell import (
+    RawNote,
     rotation_anchors,
+    spin_bar_descend,
     spin_bar_figure,
     spin_bar_support,
 )
 from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range
 from tracer import NULL_TRACER, Tracer
+
+# A second-voice builder: given the bar's figure notes + the support seat + the bar frame,
+# produce the second voice's notes and its last position (threaded for voice-leading). The
+# spun_gesture family passes the strong-beat HELD support; the spun_dialogue family passes a
+# MOVING peer -- the one axis the two textures differ on (the rest of the span is shared).
+SecondVoice = Callable[..., tuple[list[RawNote], int]]
 
 # Diatonic-step headroom beyond the cell's bare reach: the strong/skip snap can round
 # a note up to the next triad member (~a third) past its literal position, so the seat
@@ -85,20 +94,25 @@ def _bar_bases(
     return fig_base, sup_base
 
 
-def _render_spun_gesture_span(
+def render_spun_span(
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    *,
+    second_voice: SecondVoice,
+    label: str,
     tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
-    """Render one HEAD/SPIN span: the drawn cell tiled per chord over an imperfect
-    strong-beat support, carrier-swapped by ``spec.lead_role``."""
+    """Render one spun span: the drawn cell tiled per chord in the figure voice, over a
+    SECOND voice the caller supplies -- the held strong-beat support (spun_gesture) or the
+    moving peer counter-line (spun_dialogue). Everything except the second voice (seating,
+    rotation, carrier-swap by ``spec.lead_role``, spelling, range guard) is shared here."""
     assert spec.spun_cell is not None, (
-        "spun_gesture span carries no cell -- the prelude-arch planner must draw the "
-        "mined gesture (choose_head) and carry it on the FigurationSpec (A005); an "
-        "empty cell means the executor ran without its planner draw. Fix the planner."
+        f"{label} span carries no cell -- the planner must draw the mined gesture and "
+        "carry it on the FigurationSpec (A005); an empty cell means the executor ran "
+        "without its planner draw. Fix the planner."
     )
     cell = spec.spun_cell
     roles: _LineRoles = _line_roles(spec)
@@ -107,9 +121,7 @@ def _render_spun_gesture_span(
     up, down = _cell_reach(cell.intervals)
     fig_inst = scoring.assignments[roles.fig_voice]
     sup_inst = scoring.assignments[roles.walk_voice]
-    raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
-        roles.fig_voice: [], roles.walk_voice: [],
-    }
+    raw: dict[int, list[RawNote]] = {roles.fig_voice: [], roles.walk_voice: []}
     prev_sup_pos: int | None = None
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         bar_start: Fraction = (bar - 1) * bar_length
@@ -119,40 +131,77 @@ def _render_spun_gesture_span(
             slot=slot, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
             sup_inst=sup_inst, up=up, down=down,
         )
-        anchors = rotation_anchors(
-            base_pos=fig_base, up_reach=up, down_reach=down,
-            inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
-            pos_midi=pos_midi,
-        )
-        # Alternate the rotation direction by bar parity: odd bars sweep the cell UP the
-        # chord (root->3rd->5th), even bars DOWN (5th->3rd->root). This arches the figure
-        # bar to bar instead of climbing the same staircase every bar, and de-correlates a
-        # repeating harmonic sequence -- a station recurring an odd number of bars later
-        # (the descending-fifths cycle re-tiles every 5) lands on the opposite parity, so
-        # the two cycles are no longer byte-identical bars.
-        if bar % 2 == 0:
-            anchors = list(reversed(anchors))
-        fig_notes = spin_bar_figure(
-            cell=cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
-            bar_end=bar_end, metre=metre, pos_midi=pos_midi,
-        )
+        # DEVELOP the cell: a "descend" span rides it as a descending rosalia (the motif
+        # marches down per statement -- travel/develop); otherwise the cell rotates the
+        # chord (root/3rd/5th, arched by bar parity) -- a STATEMENT of the head (byte-
+        # identical for spun_gesture, which never sets spun_develop).
+        if spec.spun_develop == "descend":
+            fig_notes = spin_bar_descend(
+                cell=cell, start_anchor=fig_base, bar_start=bar_start, bar_end=bar_end,
+                pos_midi=pos_midi,
+            )
+        else:
+            anchors = rotation_anchors(
+                base_pos=fig_base, up_reach=up, down_reach=down,
+                inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
+                pos_midi=pos_midi,
+            )
+            # Alternate rotation direction by bar parity: odd bars sweep the cell UP the
+            # chord (root->3rd->5th), even bars DOWN. This arches the figure bar to bar
+            # instead of climbing the same staircase, and de-correlates a repeating harmonic
+            # sequence (a station recurring an odd number of bars later lands on the opposite
+            # parity, so the two cycles are no longer byte-identical bars).
+            if bar % 2 == 0:
+                anchors = list(reversed(anchors))
+            fig_notes = spin_bar_figure(
+                cell=cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
+                bar_end=bar_end, metre=metre, pos_midi=pos_midi,
+            )
         raw[roles.fig_voice].extend(fig_notes)
-        sup_notes, prev_sup_pos = spin_bar_support(
-            fig_notes=fig_notes, sup_base_pos=sup_base, fig_is_upper=roles.fig_is_upper,
-            strong_onsets=strong_beat_onsets_in_range(
-                start=bar_start, end=bar_end, metre=metre),
-            bar_end=bar_end, inst_low=sup_inst.sounding_low,
-            inst_high=sup_inst.sounding_high, prev_pos=prev_sup_pos, pos_midi=pos_midi,
+        sup_notes, prev_sup_pos = second_voice(
+            fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=roles.fig_is_upper,
+            bar_start=bar_start, bar_end=bar_end, metre=metre,
+            inst_low=sup_inst.sounding_low, inst_high=sup_inst.sounding_high,
+            prev_pos=prev_sup_pos, pos_midi=pos_midi,
         )
         raw[roles.walk_voice].extend(sup_notes)
     tracer.trace_decision(
-        f"L2s SpunGesture bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
+        f"L2s {label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
         f"{frame_key}: cell {cell.intervals} ({spec.lead_role}-led figure "
-        f"v{roles.fig_voice} over support v{roles.walk_voice})"
+        f"v{roles.fig_voice} over v{roles.walk_voice})"
     )
     notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
     assert_in_range(
         notes=notes, scoring=scoring,
-        where=f"spun_gesture bars {spec.start_bar}-{spec.start_bar + spec.bars - 1}",
+        where=f"{label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1}",
     )
     return notes
+
+
+def _strong_beat_support(
+    *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
+    bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
+    prev_pos: int | None, pos_midi,
+) -> tuple[list[RawNote], int]:
+    """The spun_gesture second voice: a held chord tone per strong beat (the drone)."""
+    return spin_bar_support(
+        fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
+        strong_onsets=strong_beat_onsets_in_range(start=bar_start, end=bar_end, metre=metre),
+        bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos,
+        pos_midi=pos_midi)
+
+
+def _render_spun_gesture_span(
+    spec: FigurationSpec,
+    scoring: Scoring,
+    bar_length: Fraction,
+    metre: tuple[int, int],
+    harmonic_grid: HarmonicGrid,
+    tracer: Tracer = NULL_TRACER,
+) -> list[Note]:
+    """Render one HEAD/SPIN span: the drawn cell tiled per chord over an imperfect
+    strong-beat support, carrier-swapped by ``spec.lead_role`` (the shipped prelude_arch
+    texture; byte-unchanged)."""
+    return render_spun_span(
+        spec, scoring, bar_length, metre, harmonic_grid,
+        second_voice=_strong_beat_support, label="SpunGesture", tracer=tracer)

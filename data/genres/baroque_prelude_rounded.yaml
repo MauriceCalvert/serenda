@@ -1,0 +1,20 @@
+name:                baroque_prelude_rounded
+# The rounded-binary prelude driven by the BaroqueGrammarModel: a two-reprise arch
+# that modulates home -> away -> home. STATE(head, home) -> SPIN(strain A, away) ->
+# [elided medial] -> RESTATE(head, away) -> SPIN(wider) -> TRANSIT(retransition) ->
+# RESTATE(head recap, home) -> SWAP -> GATHER(tonic) -> one terminal cadence. In a
+# MINOR home the away pole is drawn from {relative-major, minor-dominant}; the head
+# recap and the light V->I seams give it the rounded-binary shape. grammar_node names
+# the abstract leaf-family; the mode (from the home key) selects .major/.minor.
+occasion:            prelude
+form:                baroque_grammar
+grammar_node:        prelude.rounded_binary
+idiom:               broken_chord     # unused by the grammar (verb bodies own the surface)
+continuous_flow:     true             # ONE terminal cadence (D017): the medial is elided
+humanisation_intensity: 0.4
+default_affect:      Full
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4

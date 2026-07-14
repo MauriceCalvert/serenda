@@ -8,7 +8,7 @@ of this Plan + the GroundGrammar, so ``(node, seed)`` is byte-reproducible (A005
 """
 from dataclasses import dataclass
 
-from baroque_grammar.mined_cell import MinedCell
+from common.domain import GestureCell
 
 
 @dataclass(frozen=True)
@@ -16,6 +16,6 @@ class Plan:
     node_id: str
     seed: int
     home_key: str
-    cell: MinedCell
+    cell: GestureCell
     away_pole: "str | None"
     picardy: bool

@@ -39,6 +39,7 @@ from figuration.figuration_chordal import _render_chordal_span
 from figuration.figuration_chromatic import _render_chromatic_span
 from figuration.figuration_pedal import _render_pedal_span
 from figuration.figuration_scalar import _render_scalar_span
+from figuration.figuration_spun_dialogue import _render_spun_dialogue_span
 from figuration.figuration_spun_gesture import _render_spun_gesture_span
 from figuration.figuration_suspension import _render_suspension_span
 from figuration.figuration_walk import _render_walk_span
@@ -77,6 +78,7 @@ _METRE_FAMILIES = {
     "arpeggio": _render_arpeggio_span,
     "pedal": _render_pedal_span,
     "spun_gesture": _render_spun_gesture_span,
+    "spun_dialogue": _render_spun_dialogue_span,
 }
 
 

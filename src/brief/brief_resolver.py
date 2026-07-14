@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 
 from common.domain import ResolvedBrief
+from common.domain_brief import DEFAULT_GRAMMAR_NODE
 from common.constants import (
     CONTINUOUS_FLOW_IDIOMS,
     GROUND_DEGREES,
@@ -89,6 +90,7 @@ def resolve(
         idiom=genre.idiom,
         ground_degrees=_resolve_ground_degrees(merged),
         composition_model=genre.composition_model,
+        grammar_node=str(merged.get("grammar_node", DEFAULT_GRAMMAR_NODE)),
         figure_family=genre.figure_family,
         figure_trading=genre.figure_trading,
         harmonic_shape=genre.harmonic_shape,

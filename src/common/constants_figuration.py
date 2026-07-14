@@ -162,7 +162,7 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # (FigurationSpec.figure_family).
 VALID_FIGURE_FAMILIES: frozenset[str] = frozenset(
     {"arpeggio", "chromatic", "walk", "scalar", "chordal", "bariolage", "pedal",
-     "suspension", "spun_gesture"})
+     "suspension", "spun_gesture", "spun_dialogue"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
 

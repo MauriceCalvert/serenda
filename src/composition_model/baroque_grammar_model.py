@@ -22,7 +22,6 @@ from common.domain import (
     Scoring,
 )
 
-from baroque_grammar.prelude_ids import TC_MAJOR, TC_MINOR
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.grammar_deploy.deploy_sections import deploy_sections
 from figuration.figuration_renderer import render_figuration
@@ -34,9 +33,14 @@ class BaroqueGrammarModel(CompositionModel):
     name = "baroque_grammar"
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+        # A real subject: the invariant spun cell comes from the subject generator
+        # (LAW 2026-07-13). subject_length_bars=2 so the kopfmotiv zone has room. The
+        # archetype is TRIADIC (arpeggic): the spun figure snaps its notes to CHORD
+        # TONES, so a chord-tone (broken-chord) cell spins cleanly, whereas a scalar
+        # cell collapses adjacent steps onto the same chord tone (a stutter).
         return ModelKnobs(
-            subject_length_bars=1, inversion_distances=[7] * (voice_count - 1),
-            stretto="none", opening_degree=1, codetta="none", archetype_bias=["scalar"])
+            subject_length_bars=2, inversion_distances=[7] * (voice_count - 1),
+            stretto="none", opening_degree=1, codetta="none", archetype_bias=["triadic"])
 
     def prepare_exordium(self, *, exordium_name: str, exordia_dir: Path) -> None:
         return None
@@ -61,11 +65,13 @@ class BaroqueGrammarModel(CompositionModel):
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: RngSource, tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
-        leaf: str = TC_MINOR if brief.mode == "minor" else TC_MAJOR
+        # The genre YAML addresses the abstract leaf-family (brief.grammar_node);
+        # the mode picks the Major/Minor leaf (doc SS10). key_journey is rebuilt
+        # inside deploy_sections from the sized phases (the modulating grid).
+        suffix: str = "minor" if brief.mode == "minor" else "major"
         return deploy_sections(
-            leaf_id=leaf, home_key=brief.home_key, seed=brief.seed, metre=brief.metre,
-            cadences=cadences, key_journey=key_journey, total_bars=total_bars,
-            content_rng=content_rng, tracer=tracer)
+            brief=brief, leaf_id=f"{brief.grammar_node}.{suffix}", cadences=cadences,
+            total_bars=total_bars, content_rng=content_rng, tracer=tracer)
 
     def render_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,

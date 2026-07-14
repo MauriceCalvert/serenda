@@ -16,8 +16,8 @@ from baroque_grammar.phase import phase
 from baroque_grammar.prelude_ids import (
     CAD_INTERIOR_AWAY, CAD_INTERIOR_HOME, CAD_TERMINAL_HOME, CADENCE_RESERVE_BARS,
     HEAD, LEAD_BASS, LEAD_SOPRANO, MIXIN_MAJOR, MIXIN_MINOR, PRELUDE, RB_MAJOR,
-    RB_MINOR, ROOT, ROUNDED_BINARY, TC_MAJOR, TC_MINOR, THROUGH_COMPOSED,
-    TRAIT_MINOR_THIRD, TRAIT_SPINNABLE, TRAIT_SWAP_COMPLEMENTARY,
+    RB_MINOR, RETRANS_BARS, ROOT, ROUNDED_BINARY, TC_MAJOR, TC_MINOR,
+    THROUGH_COMPOSED, TRAIT_MINOR_THIRD, TRAIT_SPINNABLE, TRAIT_SWAP_COMPLEMENTARY,
 )
 from baroque_grammar.sentence_patch import Bind, Insert, Override
 from baroque_grammar.sigma_state import Region
@@ -55,22 +55,33 @@ def _tc_inserts() -> tuple:
 def _rb_inserts() -> tuple:
     """RoundedBinary: strain A goes away, medial close, relaunch, wider spin,
     retransition (locks the dominant), then the head recap (doc SS5 worked example)."""
+    # The figure TRADES between the hands so the texture is not 22 uniform bars of
+    # soprano-figure-over-bass (operator 2026-07-13). The mandatory Prelude SWAP stays
+    # in strain A (the inserts go AFTER it), and each material span alternates the
+    # carrier: state/spin soprano -> swap/relaunch bass -> spinB soprano -> retrans bass
+    # -> reprise soprano (the recap recalls the head's treble).
+    head_sop: dict = {"stations": STATIONS_HEAD, "lead_role": LEAD_SOPRANO, "bars_fixed": HEAD_BARS}
+    head_bass: dict = {"stations": STATIONS_HEAD, "lead_role": LEAD_BASS, "bars_fixed": HEAD_BARS}
+    spin_sop: dict = {"stations": STATIONS_SPIN, "lead_role": LEAD_SOPRANO}
+    spin_bass: dict = {"stations": STATIONS_SPIN, "lead_role": LEAD_BASS}
+    away: dict = {"target_region": Region.away1}
     return (
-        Override(target="spin", params=(("target_region", Region.away1),)),
-        Insert(anchor="spin", before=False, phase=phase(
-            id="medial", verb=Verb.CLOSE,
-            params={"finality": "interior", "locus_region": Region.away1})),
+        Override(target="spin", params=(("target_region", Region.away1),)),   # strain A -> away
+        Override(target="swap", params=(("target_region", Region.away1),)),   # swap stays in strain A (away, bass)
+        Insert(anchor="swap", before=False, phase=phase(
+            id="medial", verb=Verb.CLOSE, params={
+                "finality": "interior", "locus_region": Region.away1,
+                "bars_fixed": CADENCE_RESERVE_BARS})),  # elided (D017): 0 bars, no span
         Insert(anchor="medial", before=False, phase=phase(
-            id="relaunch", verb=Verb.RESTATE,
-            params={"referent": HEAD, "target_region": Region.away1})),
+            id="relaunch", verb=Verb.RESTATE, params={"referent": HEAD, **away, **head_bass})),
         Insert(anchor="relaunch", before=False, phase=phase(
-            id="spinB", verb=Verb.SPIN,
-            params={"referent": HEAD, "target_region": Region.away1})),
+            id="spinB", verb=Verb.SPIN, params={"referent": HEAD, **away, **spin_sop})),
         Insert(anchor="spinB", before=False, phase=phase(
-            id="retrans", verb=Verb.TRANSIT, params={"purpose": "retransition"})),
+            id="retrans", verb=Verb.TRANSIT,
+            params={"purpose": "retransition", "bars_fixed": RETRANS_BARS, **spin_bass})),
         Insert(anchor="retrans", before=False, phase=phase(
             id="reprise", verb=Verb.RESTATE,
-            params={"referent": HEAD, "recap": True, "target_region": Region.home})),
+            params={"referent": HEAD, "recap": True, "target_region": Region.home, **head_sop})),
     )
 
 

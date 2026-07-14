@@ -225,8 +225,18 @@ class FigurationSpec:
     # are byte-identical; the spun_gesture renderer asserts it is present (A005: the
     # planner must have drawn and carried the cell).
     spun_cell:    "GestureCell | None" = None
+    # How a spun_dialogue span DEVELOPS the cell (the grammar's travel/develop rework,
+    # 2026-07-13). None (the default) = STATE the whole cell tiled (byte-identical for
+    # spun_gesture and every non-develop span). "descend" = a rosalia: restate the cell as
+    # a DESCENDING diatonic sequence (each statement a step below the last) so the material
+    # TRAVELS instead of rotating in place -- the SPIN/SWAP/TRANSIT development verbs set it,
+    # the STATE/RESTATE statement verbs leave it None.
+    spun_develop: "str | None" = None
 
     def __post_init__(self) -> None:
+        assert self.spun_develop in (None, "descend"), (
+            f"FigurationSpec.spun_develop must be None or 'descend', got "
+            f"{self.spun_develop!r} -- extend the develop modes in the renderer first")
         assert self.lead_role in FIGURATION_LEAD_ROLES, (
             f"FigurationSpec.lead_role must be one of "
             f"{sorted(FIGURATION_LEAD_ROLES)}, got {self.lead_role!r}; fix the "

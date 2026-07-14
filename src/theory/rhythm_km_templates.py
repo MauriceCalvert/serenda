@@ -59,12 +59,32 @@ def _load_km_templates() -> dict[str, list[list[Fraction]]]:
     return result
 
 
+def _running_patterns_at_speed(
+    *, speed: Fraction, km_min: int, km_max: int, km_dur_cap: Fraction,
+) -> list[list[Fraction]]:
+    """Short RUNNING kopfmotiv rhythms on demand at the requested note length.
+
+    A uniform run of ``speed``-length notes, from km_min to km_max notes, capped at
+    the zone duration -- a SHORT fast cell (a 4-note run of 16ths is a quarter-bar),
+    which is what a spun prelude needs (tiled per bar it becomes a running figure).
+    The ``speed`` floor deliberately RELAXES the >=1/3-bar zone minimum, which a
+    curated head honours but a short moto cell cannot (operator 2026-07-13)."""
+    out: list[list[Fraction]] = [
+        [speed] * n for n in range(km_min, km_max + 1) if speed * n <= km_dur_cap
+    ]
+    assert out, (
+        f"no running KM at speed {speed} fits {km_min}-{km_max} notes within "
+        f"cap {km_dur_cap}; widen km_max or the zone cap")
+    return out
+
+
 def enumerate_km_rhythm_patterns(
     total_dur: Fraction,
     length_bars: int,
     bl: Fraction,
     rhythmic_archetype: str = "running",
     min_duration: Fraction = Fraction(1, 16),
+    speed: "Fraction | None" = None,
 ) -> list[list[Fraction]]:
     """Return kopfmotiv rhythm patterns from curated templates only.
 
@@ -75,6 +95,11 @@ def enumerate_km_rhythm_patterns(
 
     Zone duration constraints: dur(fort) >= dur(km) >= dur(kad), and every
     zone >= 1/3 bar. This gives km_dur_cap = (total - min_zone) / 2.
+
+    ``speed`` (operator 2026-07-13): the required note length. When set (e.g. 1/16),
+    the head must MOVE at that speed -- short running runs of that note value are
+    generated on demand (bypassing the curated head templates), so a prelude cell
+    spins fast. None keeps the curated-template behaviour byte-identical.
     """
     km_min: int = KM_MIN_NOTES
     km_max: int = length_bars + KM_MAX_NOTES_OFFSET
@@ -85,6 +110,9 @@ def enumerate_km_rhythm_patterns(
         f"Subject too short for 3 zones: total_dur={total_dur}, "
         f"min_zone={min_zone}, km_dur_cap={km_dur_cap}"
     )
+    if speed is not None:
+        return _running_patterns_at_speed(
+            speed=speed, km_min=km_min, km_max=km_max, km_dur_cap=km_dur_cap)
 
     seen: set[tuple[Fraction, ...]] = set()
     result: list[list[Fraction]] = []

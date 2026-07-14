@@ -1,0 +1,33 @@
+# Minimal hand-written grammar for the executor/round-trip PROOF (operator 2026-07-13).
+# Not a mined grammar -- a tiny fixed program to prove: grammar.yaml -> executor -> notes
+# -> analyser recovers the grammar's structure. Grounded in the discovered schema.
+meta: {name: proof, mode: minor, tonic: A, metre: [4, 4]}
+
+subject:
+  intervals: [-3, -1, 2, -1]          # a fixed test cell (BWV784-shaped); the piece spins this
+  durations: [16, 16, 16, 16, 16]     # running 16ths
+
+verbs:
+  V.arpeggio:   {realize: broken_chord, currency: 16, pitch_source: chord_tones, contour: up}
+  V.scale:      {realize: scale, currency: 16, direction: down}
+  V.suspension: {realize: suspend, prep: held, resolve: down_step, on: strong_beat}
+
+devices:
+  D.sequence.down:
+    harmony:    {op: sequence, direction: down, interval: fifth, units: 4}
+    expands:    [V.arpeggio]
+    verb_order: [V.arpeggio]
+  D.close:
+    harmony:    {op: cadence, strength: authentic, locus: home}
+    expands:    [V.suspension, V.scale]
+    verb_order: [V.suspension, V.scale]
+
+rules:
+  R.metricConsonance: {enforce: metric_consonance}
+  R.roleBraid:        {enforce: role_braid}
+
+schedule:
+  start:       {D.sequence.down: 100}          # weights are integers 0..100
+  transitions:
+    D.sequence.down: {D.close: 100}
+    D.close:         {END: 100}

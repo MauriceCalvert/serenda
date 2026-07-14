@@ -39,5 +39,6 @@ CAD_INTERIOR_AWAY = "interior_away"
 # here. SPIN/SWAP carry NO bars_fixed -- they absorb the remainder (the carrier-swap
 # split), floored by common.constants_prelude.MIN_SPIN_BARS.
 CADENCE_RESERVE_BARS = 0              # CLOSE: reserves the shared terminal-cadence window
+RETRANS_BARS = 2                      # TRANSIT(retransition): the drive back toward home
 LEAD_SOPRANO = "soprano"
 LEAD_BASS = "bass"                    # SWAP flips the carrier to the low voice

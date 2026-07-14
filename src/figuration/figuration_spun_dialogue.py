@@ -1,0 +1,52 @@
+"""The spun_dialogue figuration family: the spun cell as a lead figure over a MOVING
+peer counter-line -- genuine two-voice dialogue, not a soloist over a held drone.
+
+The stage-1 dialogue texture for the BaroqueGrammar verbs (operator 2026-07-13), grounded
+in the real Bach 2-part inventions (docs/Tier3_Design/baroque_grammar_dialogue_rework.md):
+the LEAD voice tiles the drawn cell per chord exactly as spun_gesture does, but the second
+voice is no longer one held chord tone per strong beat -- it MOVES at 8th-note currency as
+a consonant, non-crossing, contrary-motion counter-line, so the two voices run at near-equal
+density and interlock (~50%) instead of a 16-vs-2 figure-over-drone. The carrier-swap
+(``spec.lead_role``) still trades which voice leads, so across the piece BOTH voices take
+turns running the figure -- the invention's dialogue of peers.
+
+Everything except the second voice is shared with spun_gesture via ``render_spun_span``
+(A007): the seating, the cell tiling, the rotation arch, the carrier-swap register frame,
+the spelling and the range guard. Only the counter-line differs, so the shipped prelude_arch
+(spun_gesture) is byte-unchanged; only the grammar verbs route here. Determinism (A005):
+every pitch is a pure function of the drawn cell and the grid; no render-time RNG.
+"""
+from fractions import Fraction
+
+from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from figuration.figuration_spun_cell import RawNote, peer_onsets_in_bar, spin_bar_peer
+from figuration.figuration_spun_gesture import render_spun_span
+from tracer import NULL_TRACER, Tracer
+
+
+def _moving_peer(
+    *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
+    bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
+    prev_pos: int | None, pos_midi,
+) -> tuple[list[RawNote], int]:
+    """The spun_dialogue second voice: a moving 8th-note peer counter-line; the metre marks
+    which peer onsets are strong beats (chord-tone-consonant) vs weak (passing tones)."""
+    return spin_bar_peer(
+        fig_notes=fig_notes, peer_base_pos=base_pos, fig_is_upper=fig_is_upper,
+        peer_onsets=peer_onsets_in_bar(bar_start=bar_start, bar_end=bar_end),
+        bar_end=bar_end, metre=metre, inst_low=inst_low, inst_high=inst_high,
+        prev_pos=prev_pos, pos_midi=pos_midi)
+
+
+def _render_spun_dialogue_span(
+    spec: FigurationSpec,
+    scoring: Scoring,
+    bar_length: Fraction,
+    metre: tuple[int, int],
+    harmonic_grid: HarmonicGrid,
+    tracer: Tracer = NULL_TRACER,
+) -> list[Note]:
+    """Render one dialogue span: the cell-tiled lead over a moving peer counter-line."""
+    return render_spun_span(
+        spec, scoring, bar_length, metre, harmonic_grid,
+        second_voice=_moving_peer, label="SpunDialogue", tracer=tracer)
