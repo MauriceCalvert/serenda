@@ -182,3 +182,19 @@ class ResolvedBrief:
     # (.major/.minor). Read from the genre YAML `grammar_node:`. Defaults to the
     # ThroughComposed prelude so every non-grammar genre is byte-identical and inert.
     grammar_node:           str = DEFAULT_GRAMMAR_NODE
+
+    # --- Device-schedule model (operator 2026-07-14) -------------------------------
+    # The prelude TYPE selecting the mined device grammar.yaml
+    # (data/grammars/device_schedule/<type>.yaml): fortspinnung / imitative /
+    # solo_moto_perpetuo / cadential_miniature / figural. "" = inert (every non-schedule
+    # model ignores it). Read from the genre YAML `schedule_type:`.
+    schedule_type:          str = ""
+    # R override for the length knob (repeatability in [0,1)); None = the grammar's default R.
+    # Read from `schedule_r:` (or --schedule-r).
+    schedule_r:             float | None = None
+    # lambda in [0,1] (the fidelity dial): 1.0 = full type variety; <1 leans toward the
+    # schedule_mold piece's form. Read from `schedule_lambda:`.
+    schedule_lambda:        float = 1.0
+    # The mold piece_id for lambda<1 ("in the mold of BWV X"); None = pure type variety.
+    # Read from `schedule_mold:`.
+    schedule_mold:          int | None = None

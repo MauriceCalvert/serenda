@@ -1,0 +1,106 @@
+"""Device-schedule loader + walk (operator 2026-07-14).
+
+The loader ships fixtures it MUST reject (a validator that never fails proves nothing). The
+walk asserts: lambda=0 reproduces a member's exact form, the R length knob is monotone, R=1 is
+refused, and every plan cadences.
+"""
+import copy
+import random
+
+import pytest
+
+from device_schedule.grammar_load import parse_schedule_grammar
+from device_schedule.walk import walk_schedule
+
+_MEMBER_PATH = ["D.trade", "D.sequence.down", "D.pedal", "D.close"]
+
+
+def _raw() -> dict:
+    return {
+        "meta": {"type": "toy"},
+        "schedule": {
+            "R": 0.9,
+            "start": {"D.trade": 3, "D.sequence.down": 1},
+            "transitions": {
+                "D.trade": {"D.sequence.down": 5, "D.close": 2},
+                "D.sequence.down": {"D.close": 4, "D.pedal": 2, "END": 1},
+                "D.pedal": {"D.close": 3},
+            },
+        },
+        "members": [{"piece_id": 1, "mode": "major", "bars": 20, "path": list(_MEMBER_PATH)}],
+    }
+
+
+def _grammar():
+    return parse_schedule_grammar(_raw(), source="toy")
+
+
+# --- loader: the valid case parses --------------------------------------------------------
+
+def check_parses_valid_grammar():
+    g = _grammar()
+    assert g.type_name == "toy"
+    assert g.r_default == 0.9
+    assert g.start["D.trade"] == 3
+    assert g.member(1).path == tuple(_MEMBER_PATH)
+
+
+# --- loader: MUST-REJECT fixtures (falsifiable) -------------------------------------------
+
+@pytest.mark.parametrize("mutate, needle", [
+    (lambda d: d["schedule"].__setitem__("R", 1.0), "R must be"),           # R=1 never terminates
+    (lambda d: d["schedule"].__setitem__("R", -0.1), "R must be"),
+    (lambda d: d["schedule"]["start"].__setitem__("D.bogus", 2), "unknown device"),
+    (lambda d: d["schedule"]["transitions"]["D.trade"].__setitem__("D.bogus", 1), "unknown successor"),
+    (lambda d: d["schedule"].__setitem__("start", {}), "empty"),
+    (lambda d: d["schedule"]["start"].__setitem__("D.trade", 0), "positive integer"),
+    (lambda d: d["schedule"]["start"].__setitem__("D.trade", 1.5), "positive integer"),
+    (lambda d: d.pop("schedule"), "missing top keys"),
+    (lambda d: d["schedule"].pop("transitions"), "needs R+start+transitions"),
+    (lambda d: d["members"][0]["path"].append("D.bogus"), "unknown device"),
+])
+def check_rejects_malformed(mutate, needle):
+    data = copy.deepcopy(_raw())
+    mutate(data)
+    with pytest.raises(AssertionError) as excinfo:
+        parse_schedule_grammar(data, source="bad")
+    assert needle in str(excinfo.value)
+
+
+# --- walk: behaviour ----------------------------------------------------------------------
+
+def check_lambda0_reproduces_member_form():
+    g = _grammar()
+    for s in range(30):
+        assert walk_schedule(g, rng=random.Random(s), lam=0.0, mold_piece=1) == _MEMBER_PATH
+
+
+def check_every_plan_cadences():
+    g = _grammar()
+    for s in range(60):
+        assert walk_schedule(g, rng=random.Random(s))[-1] == "D.close"
+
+
+def check_R_is_monotone_in_length():
+    g = _grammar()
+
+    def mean_len(r: float) -> float:
+        return sum(len(walk_schedule(g, rng=random.Random(s), r=r)) for s in range(400)) / 400
+
+    lo, mid, hi = mean_len(0.0), mean_len(0.6), mean_len(0.95)
+    assert lo < mid < hi, f"length must rise with R, got {lo} {mid} {hi}"
+
+
+def check_deterministic_per_seed():
+    g = _grammar()
+    assert walk_schedule(g, rng=random.Random(7)) == walk_schedule(g, rng=random.Random(7))
+
+
+def check_R1_is_refused():
+    with pytest.raises(AssertionError):
+        walk_schedule(_grammar(), rng=random.Random(0), r=1.0)
+
+
+def check_lambda_below_1_needs_a_mold():
+    with pytest.raises(AssertionError):
+        walk_schedule(_grammar(), rng=random.Random(0), lam=0.5, mold_piece=None)

@@ -52,6 +52,12 @@ forms:
   # the idiom is a brief default only -- broken_chord mirrors prelude_arch.
   baroque_grammar:
     legal_idioms: [broken_chord]
+  # The device_schedule Form (grammar_yaml_schema.md, operator 2026-07-14): the mined
+  # per-type device Markov schedule walked with the R length knob + lambda fidelity dial.
+  # The device ISA owns the surface (figure families per device), so the idiom is a brief
+  # default only -- broken_chord, mirroring baroque_grammar.
+  device_schedule:
+    legal_idioms: [broken_chord]
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.
@@ -67,7 +73,7 @@ forms:
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
-  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional, prelude_arch, baroque_grammar]}
+  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional, prelude_arch, baroque_grammar, device_schedule]}
   toccata:   {group: free, default_form: sectional,  legal_forms: [sectional, figuration]}
   fantasia:  {group: free, default_form: sectional,  legal_forms: [sectional]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French

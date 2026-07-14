@@ -1,0 +1,27 @@
+name:                prelude_fortspinnung
+# A prelude whose FORM is the mined device schedule (operator 2026-07-14): the
+# fortspinnung type (always D.trade + D.sequence.down) walked with the R length knob.
+# Occasion/Form/Idiom: prelude x device_schedule x broken_chord (the idiom is a brief
+# default -- the device ISA picks the per-device figure family). See
+# docs/Tier3_Design/grammar_yaml_schema.md.
+occasion:            prelude
+form:                device_schedule
+idiom:               broken_chord
+# The device grammar (data/grammars/device_schedule/<schedule_type>.yaml) + its knobs.
+schedule_type:       fortspinnung
+# schedule_r:        omit -> the grammar's mined default R (0.90); set to tune length.
+schedule_lambda:     1.0          # full type variety (lambda<1 needs schedule_mold)
+# Length is EMERGENT from the walk (resolve_total_bars self-sizes), so no total_bars here.
+# Keep only the final cadence (D017): the prelude flows continuously to one close.
+continuous_flow:     true
+humanisation_intensity: 0.4
+default_affect:      Full
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+# A device_schedule genre carries none of the imitative subject/answer knobs (it states no
+# subject on the first-cut figure surface); brief_resolver gates those on the model.
+development_journey_major: [V]
+development_journey_minor: [v]

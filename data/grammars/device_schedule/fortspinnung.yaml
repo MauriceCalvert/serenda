@@ -1,0 +1,34 @@
+# Device-schedule grammar -- prelude type 'fortspinnung'.
+# FULL-EMPIRICAL mined bigram counts (incl START/END). ONE executor consumes this.
+# start/transitions = raw counts; the walk normalises each row at sample time.
+meta:
+  type: fortspinnung
+  n_pieces: 14
+  modes: {major: 7, minor: 7}
+schedule:
+  R: 0.90          # length knob (repeatability), operator-tuneable
+  start: {D.trade: 8, D.pedal: 3, D.sequence.down: 3}
+  transitions:
+    D.close: {END: 13}
+    D.modulate: {D.close: 3, D.sequence.down: 1, END: 1}
+    D.pedal: {D.close: 4, D.modulate: 2, D.sequence.down: 2, D.sequence.up: 1, D.trade: 1}
+    D.sequence.down: {D.close: 4, D.pedal: 4, D.trade: 4, D.modulate: 2}
+    D.sequence.up: {D.trade: 1}
+    D.trade: {D.sequence.down: 8, D.pedal: 3, D.close: 2, D.modulate: 1}
+# members[] -- each piece's device PATH, for the lambda fidelity dial
+# (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).
+members:
+  - {piece_id: 1496, mode: major, bars: 18, path: [D.trade, D.sequence.down, D.pedal, D.close]}
+  - {piece_id: 1499, mode: major, bars: 24, path: [D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1746, mode: major, bars: 245, path: [D.pedal, D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1753, mode: minor, bars: 88, path: [D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1762, mode: major, bars: 19, path: [D.trade, D.pedal, D.sequence.down, D.close]}
+  - {piece_id: 1810, mode: minor, bars: 40, path: [D.sequence.down, D.trade, D.pedal, D.close]}
+  - {piece_id: 1840, mode: major, bars: 229, path: [D.pedal, D.modulate, D.sequence.down, D.trade, D.close]}
+  - {piece_id: 1842, mode: minor, bars: 403, path: [D.pedal, D.sequence.down, D.trade, D.modulate]}
+  - {piece_id: 1846, mode: minor, bars: 225, path: [D.trade, D.sequence.down, D.modulate, D.close]}
+  - {piece_id: 1849, mode: minor, bars: 64, path: [D.trade, D.sequence.down, D.modulate, D.close]}
+  - {piece_id: 1855, mode: major, bars: 145, path: [D.trade, D.sequence.down, D.pedal, D.close]}
+  - {piece_id: 1862, mode: minor, bars: 127, path: [D.trade, D.sequence.down, D.pedal, D.close]}
+  - {piece_id: 1865, mode: major, bars: 673, path: [D.sequence.down, D.trade, D.pedal, D.modulate, D.close]}
+  - {piece_id: 1868, mode: minor, bars: 61, path: [D.sequence.down, D.pedal, D.sequence.up, D.trade, D.close]}

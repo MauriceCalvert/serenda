@@ -101,6 +101,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # baroque_grammar's ThroughComposed leaf IS the same arch (HEAD 4 + spin + 3 + 2
     # pedals + cadence); the deploy sizer floors the spin at 4, so 20 matches.
     "baroque_grammar": 20,
+    # device_schedule self-sizes via resolve_total_bars (sum of the walked devices'
+    # spans + the final cadence); this floor is the required registry entry, not the sizer.
+    "device_schedule": 8,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "figuration": (30, 40),
@@ -113,6 +116,9 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "prelude_arch": (30, 40),
     # baroque_grammar's ThroughComposed leaf is the same arch geometry.
     "baroque_grammar": (30, 40),
+    # device_schedule self-sizes (resolve_total_bars); this range is the required
+    # registry entry, not the sizer -- the walk's emergent length overrides it.
+    "device_schedule": (16, 30),
 }
 
 
