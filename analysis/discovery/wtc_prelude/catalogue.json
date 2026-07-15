@@ -1,0 +1,892 @@
+{
+ "corpus": {
+  "pieces": 48,
+  "minor": 17,
+  "major": 31
+ },
+ "verbs": {
+  "V.hold": {
+   "total": 47,
+   "maj": 30,
+   "min": 17,
+   "ex": [
+    "1744:1-34",
+    "1747:S:1,2,4-9,11,13,14,16,18,21;A:35-37",
+    "1753:1,5,12,17,22"
+   ]
+  },
+  "V.scale": {
+   "total": 46,
+   "maj": 29,
+   "min": 17,
+   "ex": [
+    "1747:S:3,38,40",
+    "1750:S:17",
+    "1753:9,19-20"
+   ]
+  },
+  "V.arpeggio": {
+   "total": 41,
+   "maj": 29,
+   "min": 12,
+   "ex": [
+    "1744:1-34",
+    "1747:S:19",
+    "1750:S:1-2,5,8,11,16;A:6"
+   ]
+  },
+  "V.suspension": {
+   "total": 38,
+   "maj": 23,
+   "min": 15,
+   "ex": [
+    "1747:41",
+    "1753:6",
+    "1756:S:10"
+   ]
+  },
+  "V.neighbour": {
+   "total": 35,
+   "maj": 21,
+   "min": 14,
+   "ex": [
+    "1747:1-37",
+    "1750:S:1-2,5-8,14",
+    "1753:1,3,10"
+   ]
+  },
+  "V.trill": {
+   "total": 30,
+   "maj": 21,
+   "min": 9,
+   "ex": [
+    "1747:S:10,12,20",
+    "1750:S:3-4,9-10,13;A:3-4,9-10,14-15",
+    "1753:2,4,8,10"
+   ]
+  },
+  "V.turn": {
+   "total": 20,
+   "maj": 15,
+   "min": 5,
+   "ex": [
+    "1747:S:1,10,20",
+    "1750:A:18",
+    "1756:S:5,6"
+   ]
+  },
+  "V.subject": {
+   "total": 13,
+   "maj": 7,
+   "min": 6,
+   "ex": [
+    "1756:S:2,9,22,25",
+    "1771:1,2,9",
+    "1798:S:1,3; T:2,4"
+   ]
+  },
+  "V.x.bariolage": {
+   "total": 9,
+   "maj": 6,
+   "min": 3,
+   "ex": [
+    "1756:S:4",
+    "1762:S:4,10;A:5,9",
+    "1765:S:7,11"
+   ]
+  },
+  "V.x.reiter-note": {
+   "total": 3,
+   "maj": 3,
+   "min": 0,
+   "ex": [
+    "1771:24",
+    "1774:S:1,7,17,20",
+    "1859:T:1-24"
+   ]
+  },
+  "V.x.osc-brokenint": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "ex": [
+    "1786:S:1-2,17",
+    "1865:34,74"
+   ]
+  },
+  "V.x.halfbar-echo-16": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "ex": [
+    "1804:S:16-17",
+    "1855:3,4,5,6,33"
+   ]
+  },
+  "V.x.turn-descent": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "ex": [
+    "1807:S:2,3,4",
+    "1853:T:21,39,50,66,72"
+   ]
+  },
+  "V.x.pedal-in-fig": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1750:S:13"
+   ]
+  },
+  "V.x.brokenthird-return-16": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1759:4,6,20,23"
+   ]
+  },
+  "V.x.run32-lead": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "ex": [
+    "1820:3-4,12,22,51-52,60,70"
+   ]
+  },
+  "V.x.reit-stepdown": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "ex": [
+    "1826:1-4,9-16,29-32,37-44,57-60,85,99-102,127"
+   ]
+  },
+  "V.x.quick16-fill": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1844:S:9,19,21"
+   ]
+  },
+  "V.x.ornflick": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1859:S:25;T:25"
+   ]
+  }
+ },
+ "devices": {
+  "D.close": {
+   "total": 48,
+   "maj": 31,
+   "min": 17,
+   "ex": [
+    "1744:34-35",
+    "1747:40-42",
+    "1750:17-18"
+   ]
+  },
+  "D.trade": {
+   "total": 42,
+   "maj": 27,
+   "min": 15,
+   "ex": [
+    "1747:34-39",
+    "1750:3-4,9-10,13-15",
+    "1753:1-20"
+   ]
+  },
+  "D.sequence.down": {
+   "total": 28,
+   "maj": 16,
+   "min": 12,
+   "ex": [
+    "1744:11-17",
+    "1747:4-9;27-29",
+    "1750:9-10"
+   ]
+  },
+  "D.pedal": {
+   "total": 26,
+   "maj": 17,
+   "min": 9,
+   "ex": [
+    "1744:24-31,32-34",
+    "1747:T:38-39",
+    "1753:12,17"
+   ]
+  },
+  "D.cadence.extended": {
+   "total": 23,
+   "maj": 13,
+   "min": 10,
+   "ex": [
+    "1744:24-35",
+    "1753:19-22",
+    "1759:17-19"
+   ]
+  },
+  "D.modulate": {
+   "total": 19,
+   "maj": 11,
+   "min": 8,
+   "ex": [
+    "1747:17-21",
+    "1756:9-16",
+    "1780:11-16"
+   ]
+  },
+  "D.sequence.up": {
+   "total": 16,
+   "maj": 12,
+   "min": 4,
+   "ex": [
+    "1750:3-4",
+    "1762:6-9",
+    "1768:39-40"
+   ]
+  },
+  "D.imitate": {
+   "total": 10,
+   "maj": 4,
+   "min": 6,
+   "ex": [
+    "1753:S:1;T:2",
+    "1768:1,3",
+    "1771:1,2,9"
+   ]
+  },
+  "D.x.section-repeat": {
+   "total": 10,
+   "maj": 5,
+   "min": 5,
+   "ex": [
+    "1792:18-34,65-94",
+    "1820:49-96,157-216",
+    "1834:17-32,65-96"
+   ]
+  },
+  "D.x.reprise-head": {
+   "total": 7,
+   "maj": 5,
+   "min": 2,
+   "ex": [
+    "1774:1-2,20-21",
+    "1780:22-23",
+    "1795:55-61"
+   ]
+  },
+  "D.solo": {
+   "total": 6,
+   "maj": 5,
+   "min": 1,
+   "ex": [
+    "1777:A:25-27,34-39",
+    "1780:T:16; A:18",
+    "1817:2"
+   ]
+  },
+  "D.x.duet-run": {
+   "total": 5,
+   "maj": 3,
+   "min": 2,
+   "ex": [
+    "1747:23-33",
+    "1813:14",
+    "1842:9-15,33-39,49-54,75-80"
+   ]
+  },
+  "D.x.susp-chain": {
+   "total": 3,
+   "maj": 1,
+   "min": 2,
+   "ex": [
+    "1786:16-17,20-21",
+    "1798:6-9,22-24",
+    "1807:15,17,19,21,23"
+   ]
+  },
+  "D.x.picardy": {
+   "total": 2,
+   "maj": 2,
+   "min": 0,
+   "ex": [
+    "1771:29",
+    "1780:26-28"
+   ]
+  },
+  "D.x.voice-accrete": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "ex": [
+    "1771:28-29",
+    "1804:1-26"
+   ]
+  },
+  "D.x.dom-prolong": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "ex": [
+    "1783:16-17",
+    "1849:45,61"
+   ]
+  },
+  "D.x.circle5": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "ex": [
+    "1834:45-48,77-80",
+    "1857:9-12"
+   ]
+  },
+  "D.x.halfbar-echo": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1744:1-32"
+   ]
+  },
+  "D.x.chrom-predominant": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1744:21-23"
+   ]
+  },
+  "D.x.strata3": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "ex": [
+    "1747:1-14,16-21"
+   ]
+  },
+  "D.x.recur-block": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1765:7,11"
+   ]
+  },
+  "D.x.osc-lt-ostinato": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1780:T:1-3,22-23"
+   ]
+  },
+  "D.x.echo-diminution": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1783:11,13,15"
+   ]
+  },
+  "D.x.pair-echo": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1795:63-72,87-96"
+   ]
+  },
+  "D.x.chrom-drift": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1795:32-46,76-86"
+   ]
+  },
+  "D.x.running-bass": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "ex": [
+    "1798:29,32-33"
+   ]
+  },
+  "D.x.minor-inflect": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1801:29-32"
+   ]
+  },
+  "D.x.flourish-32-pedal": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1807:8,9"
+   ]
+  },
+  "D.x.octave-double-run": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1807:1,7"
+   ]
+  },
+  "D.x.melody-accomp": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1810:1-13"
+   ]
+  },
+  "D.x.cell-reiterate": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1813:5-6"
+   ]
+  },
+  "D.x.chromatic-excursion": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1817:15-16,23,25-26"
+   ]
+  },
+  "D.x.accrue-tutti": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1817:1-4"
+   ]
+  },
+  "D.x.figure-return": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1837:2-3,9-10"
+   ]
+  },
+  "D.x.motto-return": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1840:1,3,17,19,34,36,50"
+   ]
+  },
+  "D.x.sustain-over-runbass": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1840:24,26,28,52,54,56,58,59,69"
+   ]
+  },
+  "D.x.caesura": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "ex": [
+    "1846:11-12,23-24,39-40"
+   ]
+  },
+  "D.x.spin": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": [
+    "1859:1-24"
+   ]
+  },
+  "D.x.voice-drop": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "ex": [
+    "1862:18,27"
+   ]
+  }
+ },
+ "rules": {
+  "R.metricConsonance": {
+   "total": 48,
+   "maj": 31,
+   "min": 17,
+   "ex": []
+  },
+  "R.roleBraid": {
+   "total": 46,
+   "maj": 30,
+   "min": 16,
+   "ex": []
+  },
+  "R.x.motoPerpetuo": {
+   "total": 16,
+   "maj": 11,
+   "min": 5,
+   "ex": []
+  },
+  "R.subjectTail": {
+   "total": 16,
+   "maj": 9,
+   "min": 7,
+   "ex": []
+  },
+  "R.x.noParallelPerfect": {
+   "total": 4,
+   "maj": 2,
+   "min": 2,
+   "ex": []
+  },
+  "R.x.halfbar-echo": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "ex": []
+  },
+  "R.x.bass-reserved": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": []
+  },
+  "R.x.susp-resolve-step": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "ex": []
+  },
+  "R.x.figuration-invariant": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": []
+  },
+  "R.x.compound-braid": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "ex": []
+  },
+  "R.x.ternary-group": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "ex": []
+  }
+ },
+ "unnamed_frontier": {
+  "R.x.motoPerpetuo": {
+   "total": 16,
+   "maj": 11,
+   "min": 5,
+   "def": "For every bar of the piece, at least one voice sustains an unbroken stream of the fastest present subdivision (16th-note or faster) with no rest-gap spanning the bar; the running pulse migrates betwee"
+  },
+  "V.x.bariolage": {
+   "total": 10,
+   "maj": 6,
+   "min": 4,
+   "def": "One voice reiterates a single fixed axis/pedal pitch on alternate (every-other) grid positions while the interleaved positions state a changing stepwise or triadic line (bariolage / murmuring pedal-os"
+  },
+  "D.x.section-repeat": {
+   "total": 10,
+   "maj": 5,
+   "min": 5,
+   "def": "A contiguous multi-bar block (a whole strain/section) is note-for-note identical to a later equal-length block; detect by hashing per-bar token sequences across all voices and finding a span [a,b] who"
+  },
+  "D.x.reprise-head": {
+   "total": 8,
+   "maj": 6,
+   "min": 2,
+   "def": "The opening head/subject material returns verbatim (or in the home key) later in the piece after a contrasting body; detect a later bar-block whose per-voice token sequence matches the opening bars (b"
+  },
+  "D.x.duet-run": {
+   "total": 5,
+   "maj": 3,
+   "min": 2,
+   "def": "Texture reduces to exactly two sounding voices (an inner voice tacet, so the n vector carries a 0 slot) with the two active voices carrying continuous running figuration (>=~12 sixteenths per bar, or "
+  },
+  "R.x.noParallelPerfect": {
+   "total": 4,
+   "maj": 2,
+   "min": 2,
+   "def": "For each voice-pair, no two consecutive onsets both carrying a perfect interval against the bass (flag 'P', 5th or 8ve) move in the same direction; successive perfects are always separated by contrary"
+  },
+  "V.x.reiter-note": {
+   "total": 3,
+   "maj": 3,
+   "min": 0,
+   "def": "A single pitch struck on N consecutive equal-value notes within a bar (reiterated-note pulse or repeated tune-note), whether sustaining a harmony or projecting the melody; measure >=2 consecutive equa"
+  },
+  "V.x.osc-brokenint": {
+   "total": 3,
+   "maj": 1,
+   "min": 2,
+   "def": "One voice rapidly rocks between exactly two chord-tones a 3rd-5th apart across the bar (murmuring broken-interval oscillation), the interval preserved while the pair may transpose stepwise; measure >="
+  },
+  "D.x.susp-chain": {
+   "total": 3,
+   "maj": 1,
+   "min": 2,
+   "def": "Prepared-resolved suspensions (flag s) recur in three or more near-consecutive bars, each resolution feeding the next, forming a suspension chain (often melodically descending); measure >=3 s-flags in"
+  },
+  "D.x.picardy": {
+   "total": 2,
+   "maj": 2,
+   "min": 0,
+   "def": "A minor-mode piece raises the third of the FINAL tonic chord to major (b3 heard throughout the body, natural 3 at the close); measure the tonic-degree harm quality flipping minor->major with DEG 3 in "
+  },
+  "D.x.voice-accrete": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "def": "The per-bar sounding-voice count rises monotonically approaching the final cadence, with one or more voices dormant through the body entering only near the close to thicken to the full complement; mea"
+  },
+  "D.x.osc-lt-ostinato": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "def": "One voice sustains a fixed two-note oscillation (a neighbour/leading-tone pair) in continuous 16ths as a standing ostinato across two or more consecutive bars, whether under static or bar-to-bar-stepp"
+  },
+  "D.x.dom-prolong": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "def": "The harmony is held on the dominant (harm 5:M) across two or more consecutive bars to prepare the tonic return, whether the bass oscillates or descends stepwise by doubled tones; measure a run of cons"
+  },
+  "V.x.halfbar-echo-16": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "def": "The bar's running figure is two byte-identical halves (a verbatim intra-bar repeat of a >=half-bar window); measure by comparing a voice's first-half against its second-half note-sequence for exact pi"
+  },
+  "V.x.turn-descent": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "def": "A recurring single-voice cell that couples a neighbour/turn figure around a pitch with an immediately following stepwise descent (at 8th or 16th grid); measure a turn (3-4 notes) glued to a falling sc"
+  },
+  "V.x.run32-lead": {
+   "total": 2,
+   "maj": 0,
+   "min": 2,
+   "def": "A short stepwise run of demisemiquavers (2-4 :32 notes) functioning as a pickup/lead-in that resolves onto the following longer note or the bar's figuration; measure >=2 consecutive :32 stepwise notes"
+  },
+  "D.x.circle5": {
+   "total": 2,
+   "maj": 1,
+   "min": 1,
+   "def": "A descending circle-of-fifths harmonic sequence: the bass/harmonic root falls a perfect fifth each bar across >=3 consecutive bars (e.g. A-D-G-C) while upper voices spin figuration above; measure cons"
+  },
+  "D.x.halfbar-echo": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "Within a bar the second half-bar reproduces the first half-bar's cell note-for-note (immediate call-and-echo); measure token-equality of the two half-bar windows of a bar across a span."
+  },
+  "D.x.chrom-predominant": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "The bar-initial bass rises chromatically (e.g. F2-F#2-G#2) under diminished/altered harmonies to intensify the pre-dominant just before a dominant arrival; measure a stepwise chromatic ascent of bass "
+  },
+  "D.x.strata3": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "def": "Three simultaneous rhythmic strata, one per voice: a sustained melody (half/whole notes), an oscillating eighth-note middle voice, and a running-sixteenth voice; measure three concurrent voices each h"
+  },
+  "V.x.pedal-in-fig": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A single voice simultaneously sustains a long held pedal (RHY=1 whole-note) and sounds fast oscillation around it (latent two-part inner pedal); measure a whole-note-duration pitch coexisting with 16t"
+  },
+  "V.x.brokenthird-return-16": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A four-16th cell that steps down through a third (X, X-step, X-third) then leaps back up to the starting pitch X, recurring in a voice; measure 4 consecutive 16ths whose first three descend stepwise s"
+  },
+  "D.x.recur-block": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A multi-voice texture module is restated intact but TRANSPOSED to a new scale degree (e.g. a tonic module recurring on the subdominant); measure matching per-voice figuration-type sequences between tw"
+  },
+  "R.x.halfbar-echo": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "def": "Within each figuration bar the second half-bar exactly repeats the first per voice; measure notes[0:8] == notes[8:16] (period-8 within-bar echo) holding across the body bars."
+  },
+  "D.x.echo-diminution": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A pitch group is stated then immediately restated at half rhythmic value (e.g. a chord arpeggiated in quarters, then the same pitches as 16ths); measure an equal-pitch chord-tone group whose immediate"
+  },
+  "R.x.bass-reserved": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "The lowest voice's per-bar note-count n[B] is 0 through the entire spin and first becomes non-zero only at the final cadence bars, i.e. the true bass is withheld until the close."
+  },
+  "D.x.pair-echo": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "Consecutive bars are note-for-note identical one-bar echoes (bar N == bar N+1), typically over a stationary pedal; measure token-equality of adjacent bars across a paired-bar span."
+  },
+  "D.x.chrom-drift": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "An extended chromatic-development region: dense non-chord-tone (x-flagged) figuration over diminished/altered harmonies; measure per-bar NCT fraction and the count of diminished (:d) / flat-degree har"
+  },
+  "D.x.running-bass": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "def": "A continuous stepwise eighth-note bass line (e.g. twelve eighths per bar) drives a pre-cadential passage; measure a bass voice with continuous 8th onsets moving predominantly by step across consecutiv"
+  },
+  "R.x.susp-resolve-step": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "def": "Every 's'-flagged suspension is prepared as a chord tone on the preceding sub-beat and resolves downward by step to a chord tone, governing dissonance treatment across the whole surface."
+  },
+  "D.x.minor-inflect": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "Pre-cadential modal mixture: borrowed lowered degrees b3, b6, b7 inflect the major tonic before the final cadence (harm turns 1:m / b3:d); measure the appearance of flat-degree / parallel-minor harm l"
+  },
+  "R.x.figuration-invariant": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "One broken-chord figuration contour (e.g. one bass-8th plus four 16ths per beat) is the sole textural surface, its per-beat contour reused unchanged and merely reharmonized on each successive chord ac"
+  },
+  "R.x.compound-braid": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A single notated voice reads as a compound (two-line) melody: measure one low/mid 8th-note per beat carrying four upper-register 16th-notes, a stepping bass implied beneath a running 16th arpeggio."
+  },
+  "R.x.ternary-group": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "def": "The running figuration segments into consistent 3-note broken-chord groups (sextuplet feel, 6 per beat), each group an arpeggio fragment of the prevailing chord; measure as period-3 chord-fragment seg"
+  },
+  "D.x.flourish-32-pedal": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "One voice runs a 32nd-note scalar-plus-trill flourish while the remaining voices hold whole-note pedal tones; measure a bar with a single voice at 32nd density over sustained (>= whole-note) held pitc"
+  },
+  "D.x.octave-double-run": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "The running 16th figure is doubled in parallel octaves between two voices (the same figure an octave or two apart); measure two voices carrying identical pitch-classes/contour separated by an octave o"
+  },
+  "D.x.melody-accomp": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A cantabile arrangement where one voice carries the longest-duration singing melody while the lower voice(s) supply faster repeated broken-chord/oscillating chordal figures; measure one voice with the"
+  },
+  "D.x.cell-reiterate": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A short melodic cell is restated at the SAME pitch (no transposition) three or more times over a prolonged/shifting harmonic region; measure an identical pitch-set (arpeggio or motif) reiterated >=3x "
+  },
+  "D.x.chromatic-excursion": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "Runs of half-bar harmonies foreign to the home key that depart and return WITHOUT a confirmed foreign cadence; measure a span of consecutive harmonies outside the diatonic set that resolves back to th"
+  },
+  "D.x.accrue-tutti": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "Over the OPENING, the per-bar sounding-voice count grows from thin to full (e.g. 2 voices, a 1-voice dip, 3, then tutti 4); measure a rise in sounding-voice count across the first bars up to the full "
+  },
+  "V.x.reit-stepdown": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "def": "An 8th-note motto that reiterates a pitch (2-3 equal 8ths, the repeated note a non-chord tone) then steps down a tone/semitone; measure >=2 consecutive equal-pitch 8ths in a voice immediately followed"
+  },
+  "D.x.figure-return": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "An earlier single-bar figuration module is restated note-for-note in the carrier (figuration) voice later (e.g. bar 10 soprano == bar 3 soprano); measure token-equality of one voice's bar against an e"
+  },
+  "D.x.motto-return": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A fixed multi-voice homophonic head-motto (a matched rhythmic/voicing template) recurs several times through the piece, some statements literal and some transposed; measure repeated occurrences of the"
+  },
+  "D.x.sustain-over-runbass": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "At a cadential pillar, two or more upper voices sustain a chord/broken dyad (values >= quarter) while the bass alone carries continuous 16ths; measure upper-voice sustains simultaneous with >=6 contin"
+  },
+  "V.x.quick16-fill": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A 16th-note pair (or lone 16th) accelerating the prevailing 8th-note flow just before an accented target note; measure two consecutive RHY=16 tokens, or a single RHY=16 resolving into a longer note, w"
+  },
+  "D.x.caesura": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "def": "The continuous running (16th) figuration halts onto a sustained half/quarter triad for a bar-pair, marking an interior section boundary; measure a bar-pair where the running voice loses its 16th strea"
+  },
+  "V.x.ornflick": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "A sub-16th ornamental flick (a 32nd/64th grace) decorating a sustained note at a texture seam; measure a note <=32nd immediately adjacent to a note >=quarter in the same voice."
+  },
+  "D.x.spin": {
+   "total": 1,
+   "maj": 1,
+   "min": 0,
+   "def": "Fortspinnung: an invariant multi-role figuration cell recurs bar after bar with the texture held constant while the half-bar harmony travels through the key; measure a fixed per-voice figuration templ"
+  },
+  "D.x.voice-drop": {
+   "total": 1,
+   "maj": 0,
+   "min": 1,
+   "def": "A single voice falls silent for a whole bar, momentarily thinning the texture to a duo (a different voice may drop in a different bar); measure a bar missing one of the S/A/T voice lines while the oth"
+  }
+ }
+}

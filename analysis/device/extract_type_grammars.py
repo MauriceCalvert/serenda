@@ -19,7 +19,8 @@ import os
 import sqlite3
 from pathlib import Path
 
-from analysis.device.device_relations import _CORE_DEV, _span, parse_bars, total_bars
+from analysis.device.device_bars import span, total_bars
+from analysis.device.device_relations import _CORE_DEV
 from analysis.io.worksets import default_corpus
 
 _HERE = Path(__file__).resolve().parent          # analysis/device/
@@ -46,7 +47,7 @@ _TYPE_DEFAULT_R: dict[str, float] = {
 
 def _core_path(piece: dict) -> list[str]:
     """The piece's core devices ordered by start bar (the schedule() linearisation)."""
-    devs = [(d["name"].strip(), _span(d)) for d in piece.get("devices", []) or []]
+    devs = [(d["name"].strip(), span(d)) for d in piece.get("devices", []) or []]
     devs = [(n, sp) for n, sp in devs if sp and n in _CORE_DEV]
     devs.sort(key=lambda x: x[1][0])
     return [n for n, _sp in devs]
@@ -89,23 +90,26 @@ def emit(type_name: str, members: list[dict]) -> str:
     paths = [m["path"] for m in members]
     start, trans = _bigrams(paths)
     modes = collections.Counter(m["mode"] for m in members)
-    lines: list[str] = []
-    lines.append(f"# Device-schedule grammar -- prelude type '{type_name}'.")
-    lines.append("# FULL-EMPIRICAL mined bigram counts (incl START/END). ONE executor consumes this.")
-    lines.append("# start/transitions = raw counts; the walk normalises each row at sample time.")
-    lines.append("meta:")
-    lines.append(f"  type: {type_name}")
-    lines.append(f"  n_pieces: {len(members)}")
-    lines.append(f"  modes: {{major: {modes.get('major', 0)}, minor: {modes.get('minor', 0)}}}")
-    lines.append("schedule:")
-    lines.append(f"  R: {_TYPE_DEFAULT_R[type_name]:.2f}          # length knob (repeatability), operator-tuneable")
-    lines.append(f"  start: {_yaml_map(start)}")
-    lines.append("  transitions:")
+    lines = [
+        f"# Device-schedule grammar -- prelude type '{type_name}'.",
+        "# FULL-EMPIRICAL mined bigram counts (incl START/END). ONE executor consumes this.",
+        "# start/transitions = raw counts; the walk normalises each row at sample time.",
+        "meta:",
+        f"  type: {type_name}",
+        f"  n_pieces: {len(members)}",
+        f"  modes: {{major: {modes.get('major', 0)}, minor: {modes.get('minor', 0)}}}",
+        "schedule:",
+        f"  R: {_TYPE_DEFAULT_R[type_name]:.2f}          # length knob (repeatability), operator-tuneable",
+        f"  start: {_yaml_map(start)}",
+        "  transitions:",
+    ]
     for pred in sorted(trans, key=lambda p: (p != "START", p)):
         lines.append(f"    {pred}: {_yaml_map(trans[pred])}")
-    lines.append("# members[] -- each piece's device PATH, for the lambda fidelity dial")
-    lines.append("# (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).")
-    lines.append("members:")
+    lines += [
+        "# members[] -- each piece's device PATH, for the lambda fidelity dial",
+        "# (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).",
+        "members:",
+    ]
     for m in sorted(members, key=lambda x: x["piece_id"]):
         path = ", ".join(m["path"])
         lines.append(f"  - {{piece_id: {m['piece_id']}, mode: {m['mode']}, bars: {m['bars']}, path: [{path}]}}")

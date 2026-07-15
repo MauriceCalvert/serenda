@@ -19,39 +19,14 @@ the printable report live in the sibling `device_relations_cli.py`, run as
 from __future__ import annotations
 
 import collections
-import re
 import sqlite3
+
+from analysis.device.device_bars import parse_bars, span, total_bars
 
 # The core (non-rare) devices/verbs the schedule is reported over; .x frontier items are
 # kept in the data but excluded from the transition matrix so it is not noise-dominated.
 _CORE_DEV = ("D.imitate", "D.trade", "D.modulate", "D.sequence.down", "D.sequence.up",
              "D.pedal", "D.solo", "D.close")
-
-
-def parse_bars(s: object) -> set[int]:
-    """The set of bar numbers a 'bars' string references (ranges a-b, lists, voice-prefixed)."""
-    if not s:
-        return set()
-    out: set[int] = set()
-    clean = re.sub(r"[A-Za-z]+\s*:", "", str(s))
-    for tok in re.split(r"[;,]", clean):
-        m = re.match(r"^\s*(\d+)\s*-\s*(\d+)\s*$", tok)
-        if m:
-            out.update(range(int(m.group(1)), int(m.group(2)) + 1))
-        elif tok.strip().isdigit():
-            out.add(int(tok.strip()))
-    return out
-
-
-def total_bars(conn: sqlite3.Connection, pid: int) -> int:
-    r = conn.execute("SELECT MAX(n.bar) FROM tNote n JOIN tTrack t ON n.track=t.ID "
-                     "WHERE t.piece=:p", {"p": pid}).fetchone()
-    return int(r[0]) if r and r[0] else 1
-
-
-def _span(item: dict) -> "tuple[int, int] | None":
-    bs = parse_bars(item.get("bars", ""))
-    return (min(bs), max(bs)) if bs else None
 
 
 def chronology(pieces: list[dict], conn: sqlite3.Connection) -> dict:
@@ -60,7 +35,7 @@ def chronology(pieces: list[dict], conn: sqlite3.Connection) -> dict:
         tb = total_bars(conn, p["piece_id"])
         for cat in ("verbs", "devices"):
             for it in p.get(cat, []) or []:
-                sp = _span(it)
+                sp = span(it)
                 if sp:
                     pos[it["name"].strip()].append(sp[0] / tb)
     return {k: sum(v) / len(v) for k, v in pos.items() if len(v) >= 4}
@@ -94,7 +69,7 @@ def schedule(pieces: list[dict]) -> dict:
     only), bracketed by START/END. Returns per-predecessor successor probabilities."""
     bigram, from_ct = collections.Counter(), collections.Counter()
     for p in pieces:
-        devs = sorted(((d["name"].strip(), _span(d)) for d in p.get("devices", []) or []),
+        devs = sorted(((d["name"].strip(), span(d)) for d in p.get("devices", []) or []),
                       key=lambda x: (x[1][0] if x[1] else 1e9))
         seq = ["START"] + [n for n, s in devs if s and n in _CORE_DEV] + ["END"]
         for a, b in zip(seq, seq[1:]):
@@ -112,7 +87,7 @@ def verb_order(pieces: list[dict]) -> dict:
     rel: dict[tuple, list[float]] = collections.defaultdict(list)
     for p in pieces:
         for d in p.get("devices", []) or []:
-            dsp = _span(d)
+            dsp = span(d)
             if not dsp or dsp[1] == dsp[0]:
                 continue
             for v in p.get("verbs", []) or []:
