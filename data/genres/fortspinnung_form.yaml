@@ -1,0 +1,39 @@
+name:                fortspinnung_form
+# SCRATCH genre for the fortspinnung Form rebuild (fortspinnung_circle_of_fifths.md,
+# design v2). Routes through the NEW `form: fortspinnung` (the circle-of-fifths
+# spun-cell Form), NOT the retired tower -- `--genre fortspinnung` still names the tower
+# (fortspinnung.yaml) during migration. This preset is repointed / renamed once the new
+# Form is ear-approved (design step 6); it exists so the build can compose and Bob-check
+# without touching the tower's genre.
+occasion:            prelude
+form:                fortspinnung
+idiom:               broken_chord     # vestigial: the Form spins the subject cell (spun_gesture), not an idiom figure
+humanisation_intensity: 0.4
+default_affect:      Full
+metre:               [4, 4]
+# Two sounding voices: the spun figure (voice 0) + its held support (voice 1). The cell
+# is the generated subject's kopfmotiv; the countersubject is generated but unused.
+voice_count:         2
+# Subject-SHAPED (design 5.1): a real multi-note subject so the kopfmotiv carries a
+# spinnable cell -- not prelude_arch's inert length 1. Only the kopfmotiv is used.
+subject_length_bars: 2
+inversion_distances: [7]
+stretto:             none
+opening_degree:      1
+codetta:             none
+subject_modulates:   false            # one-key wheel (design decision 3)
+answer_interval:     5                 # inert (the answer is unused); a valid 5th
+archetype_bias:      [scalar, triadic]
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+# 96 BPM -- the standing Zell/Werckmeister@415 listening condition (as the tower genre).
+tempo:               96
+# One terminal cadence (D017): the wheel withholds the tonic and flows to a single
+# close; no interior cadences (as wtc_prelude).
+continuous_flow:     true
+
+# Inert here (journey_labels returns [tonic], the one-key wheel): kept for the brief's
+# subject_key_path placeholder.
+development_journey_major: [V]
+development_journey_minor: [v]

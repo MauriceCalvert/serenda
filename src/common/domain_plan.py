@@ -234,6 +234,13 @@ class FigurationSpec:
     # D.sequence.down. The SPIN/SWAP/TRANSIT development devices set descend/ascend; the
     # STATE/RESTATE statement devices leave it None.
     spun_develop: "str | None" = None
+    # The fortspinnung WHEEL's spin model (spun_thread family only, design 4.1): the
+    # SUBJECT's fortspinnung zone as a variable-length GestureCell (the joining interval
+    # out of the head plus the whole fort zone -- spin_model_from_subject_pair), drawn
+    # per seed in the planner (A005). DISTINCT from spun_cell (the HEAD's statement cell):
+    # the WHEEL spins the developmental fort zone, not the tiny head incipit. None (the
+    # default) for every other family/genre; the spun_thread renderer asserts it present.
+    spin_model:   "GestureCell | None" = None
 
     def __post_init__(self) -> None:
         assert self.spun_develop in (None, "descend", "ascend"), (

@@ -42,6 +42,7 @@ from figuration.figuration_pedal import _render_pedal_span
 from figuration.figuration_scalar import _render_scalar_span
 from figuration.figuration_spun_dialogue import _render_spun_dialogue_span
 from figuration.figuration_spun_gesture import _render_spun_gesture_span
+from figuration.figuration_spun_thread import _render_spun_thread_span
 from figuration.figuration_suspension import _render_suspension_span
 from figuration.figuration_walk import _render_walk_span
 from figuration.figuration_walk_line import _first_legal_bass, _walk_parallel
@@ -83,6 +84,7 @@ _METRE_FAMILIES = {
     # head_descent needs the metre to size its per-beat crotchets (the descending-tetrachord
     # opening announcement, operator ear 2026-07-15).
     "head_descent": _render_head_descent_span,
+    "spun_thread": _render_spun_thread_span,
 }
 
 

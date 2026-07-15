@@ -517,7 +517,8 @@ minimally with the frozen interfaces preserved. Each is a *narrowing*, not a red
 - **`D.pedal.expands` ships as `{V.arpeggio: 100}`, not the mined `{arpeggio, scale}`.** The
   shipped pedal renderer (`figuration_pedal`) realises the arpeggio family only, so drawing
   `V.scale` and labelling a bar with it would lie about what the renderer did (D003). The mined
-  richer distribution + per-bar scale figuration in the gather is deferred -> **finding 0162**.
+  richer distribution + per-bar scale figuration in the gather is deferred -> **finding 0165**
+  (renumbered from 0162 at integration -- id collided with master's 0162-degree-pc-rehome).
   The distributional draw MECHANISM (`verb_schedule.draw_verb`) still ships + is tested (S12); the
   shipped policies use single-verb expands so the trace stays honest.
 

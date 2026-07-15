@@ -104,6 +104,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # device_schedule self-sizes via resolve_total_bars (sum of the walked devices'
     # spans + the final cadence); this floor is the required registry entry, not the sizer.
     "device_schedule": 8,
+    # fortspinnung (design v2): HEAD 4 + WHEEL (>=4) + a ~2-bar cadence = 10 minimum;
+    # 16 leaves a real wheel to spin the descending fifths and carrier-swap.
+    "fortspinnung": 16,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "figuration": (30, 40),
@@ -119,6 +122,9 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # device_schedule self-sizes (resolve_total_bars); this range is the required
     # registry entry, not the sizer -- the walk's emergent length overrides it.
     "device_schedule": (16, 30),
+    # fortspinnung is a ~30-40-bar spun arch like its prelude_arch sibling; the fixed
+    # head frames a wheel proportional to the length.
+    "fortspinnung": (30, 40),
 }
 
 
