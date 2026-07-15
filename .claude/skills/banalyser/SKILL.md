@@ -82,6 +82,26 @@ evidence and attaches the **distinctiveness-labelled vocabulary** to Layers 3–
 **verbs are authored by hand/agent**, then the genre is auditioned. This step is a human/agent
 authoring loop, not an automatic emit.
 
+## Device-schedule grammar (Part 3 move)
+
+A separate harness move mines the **device schedule** — the device→device Markov chain + verb
+order a `device_schedule` genre executes (see `docs/Tier3_Design/device_analyser.md`). It is the
+third part of the device analyser: Part 1 `analysis/device_probe.py` DECORATES a piece; Part 2 (an
+agent discovery pass) emits a `discovery_raw.json` of concrete verbs/devices/rules per piece; Part
+3 `analysis/device_relations.py` turns that discovery into a `grammar` (chronology, hierarchy,
+schedule, verb-order, global rules). Part 3 is corpus-parameterised (the DB resolves via
+`analysis.worksets`, as `run.py`) and **work-set aware** — `--workset` subsets the discovery to
+that set's pieces, so one shared discovery serves several genre slices:
+
+    python -m analysis.device_relations_cli --workset <name> \
+        --discovery analysis/prelude_devices/discovery/discovery_raw.json --corpus <corpus_dir> \
+        --out analysis/runs/<name>/device_grammar.json
+
+It prints the schedule + verb-order report and writes `device_grammar.json`. It needs a Part-2
+discovery that COVERS the work-set; if the discovery and the work-set do not intersect it fails
+loud (run Part 1/2 over the set first). Reads the corpus DB only for per-piece total-bar
+normalisation (position 0=open..1=close), never the `.note` samples.
+
 ## Report
 
 Lead with the three tiers, in the honesty order: the **vocabulary** (with each cell's

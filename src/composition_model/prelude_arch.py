@@ -75,10 +75,9 @@ from tracer import NULL_TRACER, Tracer
 # spinning body). The SPIN takes the remainder; the pedals are the arrival + resolution.
 # The two pedals are ASYMMETRIC -- 3 bars of dominant tension resolving to a shorter 2-bar
 # tonic (operator 2026-07-12: "3 and then 2 is nicer" -- equal 4+4 drones over-repeat).
-# The budgets + station patterns are NORMATIVE and SHARED with the baroque_grammar
-# deploy, so they live in common.constants_prelude (L002); imported at the top under
-# this module's historical private names (_HEAD_BARS/_GATHER_BARS/_PEDAL_BARS/
-# _MIN_SPIN_BARS/_HEAD_CELL/_SPIN_STATIONS).
+# The budgets + station patterns are NORMATIVE, so they live in common.constants_prelude
+# (L002); imported at the top under this module's historical private names
+# (_HEAD_BARS/_GATHER_BARS/_PEDAL_BARS/_MIN_SPIN_BARS/_HEAD_CELL/_SPIN_STATIONS).
 _SPUN_FAMILY: str = "spun_gesture"   # HEAD + the two SPIN spans spin the drawn gesture
 _PEDAL_FAMILY: str = "pedal"
 _DOMINANT_DEGREE: int = 5        # the GATHER pedal degree (the dominant pedal)

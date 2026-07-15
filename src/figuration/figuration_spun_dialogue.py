@@ -1,8 +1,8 @@
 """The spun_dialogue figuration family: the spun cell as a lead figure over a MOVING
 peer counter-line -- genuine two-voice dialogue, not a soloist over a held drone.
 
-The stage-1 dialogue texture for the BaroqueGrammar verbs (operator 2026-07-13), grounded
-in the real Bach 2-part inventions (docs/Tier3_Design/baroque_grammar_dialogue_rework.md):
+The two-voice dialogue texture used by the device-schedule spin policy (operator 2026-07-13),
+grounded in the real Bach 2-part inventions (docs/Tier3_Design/dialogue_texture_grounding.md):
 the LEAD voice tiles the drawn cell per chord exactly as spun_gesture does, but the second
 voice is no longer one held chord tone per strong beat -- it MOVES at 8th-note currency as
 a consonant, non-crossing, contrary-motion counter-line, so the two voices run at near-equal

@@ -40,7 +40,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
-from composition_model.grammar_deploy.subject_cell import generate_subject_cell
+from subject_generator.spun_cell import generate_subject_cell
 from device_schedule import plan_tree
 from device_schedule.device_isa import realise_device
 from device_schedule.grammar_load import ScheduleGrammar, load_schedule_grammar
@@ -65,22 +65,18 @@ _MIN_TOTAL_BARS: int = 8
 _SCHEDULE_RNG_SALT: int = 0x5C4ED   # the walk stream (A005: seed-derived, replicated by plan_spine)
 _CELL_RNG_SALT: int = 0xCE11        # the mined-cell stream (separate so the walk and cell don't collide)
 
-# The soft PLAGAL TAG (operator ear 2026-07-15: "a subtle, unusual ending instead of a classic
-# PAC"). After the final V->I arrival, a gentle IV->I "amen" -- two chordal bars, appended by the
-# model past the shared cadence (which has no plagal type). The cadential-trill tell is dropped so
-# the arrival is clean and the tag is the ending gesture.
-_PLAGAL_TAG_BARS: int = 2
-_PLAGAL_TAG_FAMILY: str = "chordal"           # block chords -- an amen, not a busy spin
-_PLAGAL_PROGRESSION: tuple[int, ...] = (4, 1)  # IV then I (degrees of the home key)
+# The piece ends on the final V->I PERFECT AUTHENTIC CADENCE (operator ear 2026-07-15: the earlier
+# plagal IV->I "amen" tag after the PAC did not work and was removed). The shared cadence is the
+# ending gesture; the cadential-trill tell is dropped (_drop_trill) so the arrival is clean rather
+# than a long trill.
 
 # The opening HEAD INTRO (operator ear 2026-07-15: "diving in with the full descending sequence is
-# too abrupt; how about 1 bar of crotchets C5 B4 A4 G4"). A model-authored bar prepended BEFORE the
-# walk's devices -- the symmetric partner of the plagal tag -- announcing the descending gesture in
-# plain crotchets over a held tonic, then the spin engages. NOT a mined device (kept out of the
-# device vocabulary AND the round-trip, exactly as the plagal tag is), so bar 1 is reserved from the
-# tiling and never enters a recovered section.
+# too abrupt"). A model-authored bar prepended BEFORE the walk's devices -- a minim-rest anacrusis
+# then the descending gesture as four quavers (figuration_head_descent), then the spin engages. NOT
+# a mined device (kept out of the device vocabulary AND the round-trip), so bar 1 is reserved from
+# the tiling and never enters a recovered section.
 _INTRO_BARS: int = 1
-_INTRO_FAMILY: str = "head_descent"     # a descending crotchet tetrachord (figuration_head_descent)
+_INTRO_FAMILY: str = "head_descent"     # a minim-rest anacrusis + descending quaver tetrachord
 
 # The shared device recipes, loaded once (S2: not per type). A module cache -- the file is read a
 # single time across every compose in the process.
@@ -124,13 +120,12 @@ class DeviceScheduleModel(CompositionModel):
     def _tiled_blocks(
         self, brief: ResolvedBrief, total_bars: int, cadence_bars: set[int],
     ) -> list[tuple[int, int, str]]:
-        """(start_bar, bars, device) blocks over the bars that are neither cadence, plagal-tag nor
-        opening-head. Same call in plan_spine and build_sections so the key journey and the spans
-        stay in lock-step (A005). The first ``_INTRO_BARS`` bars are reserved for the opening head
-        and the last ``_PLAGAL_TAG_BARS`` for the plagal amen -- both model-authored framing, not
-        tiled devices, so neither enters a recovered section (round-trip stays green)."""
+        """(start_bar, bars, device) blocks over the bars that are neither cadence nor opening-head.
+        Same call in plan_spine and build_sections so the key journey and the spans stay in lock-step
+        (A005). The first ``_INTRO_BARS`` bars are reserved for the opening head -- model-authored
+        framing, not a tiled device, so it never enters a recovered section (round-trip stays green)."""
         body = self._body(self._plan_devices(brief))
-        reserved = cadence_bars | _tag_bars(total_bars) | _intro_bars()
+        reserved = cadence_bars | _intro_bars()
         free = [b for b in range(1, total_bars + 1) if b not in reserved]
         return _tile(free_bars=free, devices=body)
 
@@ -165,10 +160,10 @@ class DeviceScheduleModel(CompositionModel):
 
     def resolve_total_bars(self, *, brief: ResolvedBrief, requested: int | None) -> int | None:
         chain = self._plan_devices(brief)                # the R-driven walk, INCLUDING D.close
-        # length = Sigma span_bars over the walked chain (data) + the opening head (1 bar) + the
-        # soft plagal tag (2 bars) -- the two model-authored framing bars around the walked body.
-        total = sum(_recipes().span_bars(dev) for dev in chain) + _PLAGAL_TAG_BARS + _INTRO_BARS
-        return max(_MIN_TOTAL_BARS + _PLAGAL_TAG_BARS + _INTRO_BARS, total)   # floor guards R->0
+        # length = Sigma span_bars over the walked chain (data) + the opening head (1 bar) -- the one
+        # model-authored framing bar before the walked body; the piece ends on the walk's final PAC.
+        total = sum(_recipes().span_bars(dev) for dev in chain) + _INTRO_BARS
+        return max(_MIN_TOTAL_BARS + _INTRO_BARS, total)                      # floor guards R->0
 
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
 
@@ -179,10 +174,10 @@ class DeviceScheduleModel(CompositionModel):
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home: str = brief.home_key
         # continuous_flow -> only the FINAL cadence, in the home key regardless of the interior
-        # journey, so a home-anchored provisional journey suffices to place it. The V->I arrival
-        # lands ``_PLAGAL_TAG_BARS`` before the end, leaving room for the plagal amen (build_sections);
-        # the cadential trill is dropped so the arrival is clean and the tag is the ending gesture.
-        arrival_bar: int = total_bars - _PLAGAL_TAG_BARS
+        # journey, so a home-anchored provisional journey suffices to place it. The V->I arrival is
+        # the piece's ending gesture (lands on the last bar); the cadential trill is dropped so the
+        # arrival is clean rather than a long trill.
+        arrival_bar: int = total_bars
         cadences: list[CadenceSpec] = plan_cadences(
             key_journey=[(1, home)], arc=arc, total_bars=arrival_bar, metre=metre, scoring=scoring,
             templates_path=templates_path, inversion_interval=inversion_interval,
@@ -214,7 +209,6 @@ class DeviceScheduleModel(CompositionModel):
                 recipe=_recipes().device(dev), start_bar=start, bars=bars, key=key,
                 cell=cell, cursor=cursor,
             ))
-        figurations.append(_plagal_tag_spec(total_bars=total_bars, home=brief.home_key))
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
         )
@@ -284,41 +278,24 @@ class DeviceScheduleModel(CompositionModel):
 
 # --- module helpers -------------------------------------------------------------------------
 
-def _tag_bars(total_bars: int) -> set[int]:
-    """The last ``_PLAGAL_TAG_BARS`` bars -- reserved for the plagal amen (not tiled to a device)."""
-    return set(range(total_bars - _PLAGAL_TAG_BARS + 1, total_bars + 1))
-
-
 def _intro_bars() -> set[int]:
-    """The first ``_INTRO_BARS`` bars -- reserved for the opening head (not tiled to a device); the
-    symmetric partner of _tag_bars at the front of the piece."""
+    """The first ``_INTRO_BARS`` bars -- reserved for the opening head (not tiled to a device)."""
     return set(range(1, _INTRO_BARS + 1))
 
 
 def _head_intro_spec(*, home: str) -> FigurationSpec:
-    """The opening head: a descending crotchet tetrachord over the first ``_INTRO_BARS`` bars, in
-    the home key (operator ear 2026-07-15). Announces the descending gesture before the spin engages
-    -- a model-authored curtain-up, the symmetric partner of the plagal tag (block-authored, not a
-    walked device)."""
+    """The opening head: a minim-rest anacrusis then a descending quaver tetrachord over the first
+    ``_INTRO_BARS`` bars, in the home key (operator ear 2026-07-15). Announces the descending gesture
+    before the spin engages -- a model-authored curtain-up (block-authored, not a walked device)."""
     return FigurationSpec(
         start_bar=1, bars=_INTRO_BARS, from_key=home, lead_voice=0,
         progression=(1,) * _INTRO_BARS, figure_family=_INTRO_FAMILY, lead_role="soprano",
     )
 
 
-def _plagal_tag_spec(*, total_bars: int, home: str) -> FigurationSpec:
-    """The soft plagal amen: a chordal IV->I over the last two bars, in the home key (operator ear
-    2026-07-15). A gentle afterthought past the V->I arrival, block-chord rather than a busy spin."""
-    return FigurationSpec(
-        start_bar=total_bars - _PLAGAL_TAG_BARS + 1, bars=_PLAGAL_TAG_BARS, from_key=home,
-        lead_voice=0, progression=_PLAGAL_PROGRESSION, figure_family=_PLAGAL_TAG_FAMILY,
-        lead_role="soprano",
-    )
-
-
 def _drop_trill(cadence: CadenceSpec) -> CadenceSpec:
-    """Drop the cadential-trill tell so the V->I arrival is clean and the plagal tag is the ending
-    gesture (operator ear 2026-07-15: the trill was too long)."""
+    """Drop the cadential-trill tell so the final V->I arrival is clean rather than a long trill
+    (operator ear 2026-07-15: the trill was too long)."""
     return dataclasses.replace(
         cadence, tells=tuple(t for t in cadence.tells if t != CADENCE_TELL_TRILL))
 

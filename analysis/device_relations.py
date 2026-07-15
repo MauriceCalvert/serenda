@@ -10,20 +10,18 @@ device-scheduling composer needs -- grounded in the corpus, not invented:
   3. SCHEDULE    -- device->device transition probabilities (with START/END): what follows what.
   4. VERB-ORDER  -- each verb's mean RELATIVE position inside the devices that contain it.
 
-Designed to fold into the banalyser harness (a new move alongside form_digest/opening):
-pure, reads the Part-2 JSON, emits a `grammar` dict + a printable report. Deterministic.
-
-  python -m analysis.device_relations analysis/prelude_devices/discovery/discovery_raw.json
+The pure computation half of the banalyser Part-3 move (the CLI, work-set/corpus resolution, and
+the printable report live in the sibling `device_relations_cli.py`, run as
+`python -m analysis.device_relations_cli`). Pure over the Part-2 discovery JSON:
+`grammar(pieces, conn)` emits the grammar dict. Deterministic. The corpus connection is passed IN
+(the CLI resolves it via `analysis.worksets`, exactly as `run.py` -- never a hardcoded DB path).
 """
 from __future__ import annotations
 
 import collections
-import json
 import re
 import sqlite3
-import sys
 
-_DB = r"D:\projects\Barok\barok\source\serenda\gestures\corpus\bach.db"
 # The core (non-rare) devices/verbs the schedule is reported over; .x frontier items are
 # kept in the data but excluded from the transition matrix so it is not noise-dominated.
 _CORE_DEV = ("D.imitate", "D.trade", "D.modulate", "D.sequence.down", "D.sequence.up",
@@ -72,8 +70,8 @@ def hierarchy(pieces: list[dict]) -> dict:
     contain: collections.Counter = collections.Counter()
     inside = free = 0
     for p in pieces:
-        devs = [(d["name"].strip(), parse_bars(d.get("bars", ""))) for d in p.get("devices", []) or []]
-        devs = [(n, s) for n, s in devs if s]
+        devs = [(d["name"].strip(), s) for d in p.get("devices", []) or []
+                if (s := parse_bars(d.get("bars", "")))]
         for v in p.get("verbs", []) or []:
             vs = parse_bars(v.get("bars", ""))
             if not vs:
@@ -94,8 +92,7 @@ def hierarchy(pieces: list[dict]) -> dict:
 def schedule(pieces: list[dict]) -> dict:
     """Device->device bigrams over each piece's devices ordered by start bar (core devices
     only), bracketed by START/END. Returns per-predecessor successor probabilities."""
-    bigram: collections.Counter = collections.Counter()
-    from_ct: collections.Counter = collections.Counter()
+    bigram, from_ct = collections.Counter(), collections.Counter()
     for p in pieces:
         devs = sorted(((d["name"].strip(), _span(d)) for d in p.get("devices", []) or []),
                       key=lambda x: (x[1][0] if x[1] else 1e9))
@@ -131,8 +128,9 @@ def verb_order(pieces: list[dict]) -> dict:
     return {k: sorted(v, key=lambda x: x[1]) for k, v in out.items()}
 
 
-def grammar(pieces: list[dict]) -> dict:
-    conn = sqlite3.connect(f"file:{_DB}?mode=ro", uri=True)
+def grammar(pieces: list[dict], conn: sqlite3.Connection) -> dict:
+    """The device grammar (chronology/hierarchy/schedule/verb_order/rules) over `pieces`, using an
+    already-open corpus connection (the harness resolves + opens it; no hardcoded DB path)."""
     rules = collections.Counter(r["name"].strip() for p in pieces for r in p.get("rules", []) or [])
     return {
         "chronology": chronology(pieces, conn),
@@ -143,26 +141,3 @@ def grammar(pieces: list[dict]) -> dict:
     }
 
 
-def report(g: dict) -> str:
-    L = ["== SCHEDULE: device -> device (prob, n); START/END bracket the piece =="]
-    for a in ["START", "D.imitate", "D.trade", "D.sequence.down", "D.pedal", "D.modulate",
-              "D.solo", "D.close"]:
-        if a in g["schedule"]:
-            top = "  ".join(f"{b}={pr}" for b, pr, _ in g["schedule"][a][:4])
-            L.append(f"  {a:16s} -> {top}")
-    L.append("\n== VERB-ORDER within each device (mean rel-pos 0=start..1=end) ==")
-    for dn in ("D.imitate", "D.trade", "D.sequence.down", "D.pedal", "D.close"):
-        if dn in g["verb_order"]:
-            seq = " -> ".join(f"{vn.replace('V.','')}@{pos}" for vn, pos, _ in g["verb_order"][dn])
-            L.append(f"  {dn:16s}: {seq}")
-    return "\n".join(L)
-
-
-if __name__ == "__main__":
-    path = sys.argv[1] if len(sys.argv) > 1 else "analysis/prelude_devices/discovery/discovery_raw.json"
-    pieces = json.load(open(path, encoding="utf-8"))
-    g = grammar(pieces)
-    print(report(g))
-    out = path.replace("discovery_raw.json", "grammar.json")
-    json.dump(g, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    print(f"\ngrammar written: {out}")

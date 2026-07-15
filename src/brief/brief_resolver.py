@@ -4,7 +4,6 @@ import logging
 from pathlib import Path
 
 from common.domain import ResolvedBrief
-from common.domain_brief import DEFAULT_GRAMMAR_NODE
 from common.constants import (
     CONTINUOUS_FLOW_IDIOMS,
     GROUND_DEGREES,
@@ -90,7 +89,6 @@ def resolve(
         idiom=genre.idiom,
         ground_degrees=_resolve_ground_degrees(merged),
         composition_model=genre.composition_model,
-        grammar_node=str(merged.get("grammar_node", DEFAULT_GRAMMAR_NODE)),
         schedule_type=str(merged.get("schedule_type", "")),
         schedule_r=(None if merged.get("schedule_r") is None else float(merged["schedule_r"])),
         schedule_lambda=float(merged.get("schedule_lambda", 1.0)),

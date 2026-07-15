@@ -8,7 +8,6 @@ not an edit to any orchestrator.
 """
 
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
-from composition_model.baroque_grammar_model import BaroqueGrammarModel
 from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.figuration import FigurationModel
 from composition_model.fortspinnung import FortspinnungModel
@@ -31,7 +30,7 @@ MODELS: dict[str, CompositionModel] = {
     m.name: m for m in (
         ImitativeModel(), FigurationModel(), FortspinnungModel(), PeriodicModel(),
         VariationModel(), SectionalModel(), RitornelloModel(), PreludeArchModel(),
-        BaroqueGrammarModel(), DeviceScheduleModel(),
+        DeviceScheduleModel(),
     )
 }
 

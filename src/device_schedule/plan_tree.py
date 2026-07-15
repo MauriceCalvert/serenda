@@ -52,8 +52,8 @@ def build_plan_tree(*, inputs: TreeInputs) -> TraceNode:
 
 def _intro_node(i: TreeInputs) -> "TraceNode | None":
     """The opening head -- any figuration BEFORE the first tiled device block -- surfaced so the
-    tree accounts for every bar (D003): a descending crotchet announcement, then the spin engages.
-    The symmetric partner of the plagal tag leaf under the close."""
+    tree accounts for every bar (D003): a minim-rest anacrusis then a descending quaver tetrachord,
+    then the spin engages."""
     if not i.blocks:
         return None
     first_block: int = min(s for s, _b, _d in i.blocks)
@@ -63,7 +63,7 @@ def _intro_node(i: TreeInputs) -> "TraceNode | None":
     end: int = intro[-1].start_bar + intro[-1].bars - 1
     span: str = f"bar {intro[0].start_bar}" if intro[0].start_bar == end else f"bars {intro[0].start_bar}-{end}"
     return TraceNode(
-        label=f"INTRO    descending crotchet head ({intro[0].figure_family}, {span})")
+        label=f"INTRO    minim-rest anacrusis + quaver descent ({intro[0].figure_family}, {span})")
 
 
 def _root_label(i: TreeInputs) -> str:
@@ -120,17 +120,11 @@ def _close_node(i: TreeInputs) -> TraceNode:
     rules = TraceNode(label=f"rules    {labels}  (minor only -- {active})")
     tells = TraceNode(label=f"tells    {_tells_line(c)}")
     realise = TraceNode(label=f"realise  cadence  bars {cstart}-{cend}")
-    # A soft plagal amen (any figuration after the V->I arrival) -- surfaced so the tree accounts
-    # for every bar (D003): the running close arrives, then a gentle IV->I tag.
-    tag_figs = [f for f in sorted(i.figurations, key=lambda f: f.start_bar) if f.start_bar > cend]
-    extra: tuple[TraceNode, ...] = ()
-    if tag_figs:
-        tend: int = tag_figs[-1].start_bar + tag_figs[-1].bars - 1
-        extra = (TraceNode(
-            label=f"tag      plagal IV->I amen ({tag_figs[0].figure_family}, bars {tag_figs[0].start_bar}-{tend})"),)
+    # The V->I PAC is the piece's ending gesture (the plagal IV->I tag was removed, operator ear
+    # 2026-07-15): no figuration follows the close.
     return TraceNode(
         label=f"b{cstart}-{cend}   D.close   final PAC (home {i.brief.home_key})",
-        children=(rules, tells, realise, *extra))
+        children=(rules, tells, realise))
 
 
 def _tells_line(c: CadenceSpec) -> str:

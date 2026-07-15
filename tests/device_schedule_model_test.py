@@ -41,7 +41,7 @@ def check_all_five_types_compose():
 
 def check_form_is_sectional_and_tiles_contiguously():
     # the figuration spans tile without overlap; the ONLY gap between consecutive spans is the
-    # final cadence bars (the V->I arrival sits between the body and the plagal-tag span).
+    # final cadence bars (the V->I arrival is the ending; no figuration follows it).
     result = _compose()
     figs = sorted(result.plan.figurations, key=lambda f: f.start_bar)
     assert len(figs) >= 2, "a schedule prelude should have multiple sections"
@@ -102,16 +102,16 @@ def check_key_journey_steps_at_modulate():
 
 def check_total_bars_is_sum_of_span_bars():
     # length is EMERGENT: total bars == sum of each walked device's recipe span_bars (S1.2) PLUS
-    # the two model-authored framing bars (the opening head + the plagal tag), floored. Falsifies
-    # any code path where length ignores the recipe spans or the framing bars.
+    # the one model-authored framing bar (the opening head), floored. The piece ends on the walk's
+    # final PAC -- there is no trailing tag. Falsifies any code path where length ignores the recipe
+    # spans or the intro bar.
     from composition_model.device_schedule_model import (
-        _recipes, _PLAGAL_TAG_BARS, _INTRO_BARS, _MIN_TOTAL_BARS)
+        _recipes, _INTRO_BARS, _MIN_TOTAL_BARS)
     r = _compose()
     model = get_model("device_schedule")
     chain = model._plan_devices(r.brief)
-    frame = _PLAGAL_TAG_BARS + _INTRO_BARS
-    expected = max(_MIN_TOTAL_BARS + frame,
-                   sum(_recipes().span_bars(d) for d in chain) + frame)
+    expected = max(_MIN_TOTAL_BARS + _INTRO_BARS,
+                   sum(_recipes().span_bars(d) for d in chain) + _INTRO_BARS)
     assert model.resolve_total_bars(brief=r.brief, requested=None) == expected
 
 

@@ -16,12 +16,6 @@ from common.domain_instrument import (
     IntervalVocabulary,
 )
 
-# The default BaroqueGrammarModel leaf-family a genre addresses when its YAML omits
-# `grammar_node:` -- the ThroughComposed prelude. Single source (L002): also the
-# fallback the brief resolver uses when reading the YAML field.
-DEFAULT_GRAMMAR_NODE: str = "prelude.through_composed"
-
-
 @dataclass(frozen=True)
 class ResolvedBrief:
     genre:                  str
@@ -176,12 +170,6 @@ class ResolvedBrief:
     # FigurationSpec. Defaults False so every existing genre is byte-identical;
     # inert for every non-periodic model.
     bass_drone:             bool = False
-
-    # The BaroqueGrammarModel tree node a genre addresses (doc SS10): the ABSTRACT
-    # leaf-family id (e.g. "prelude.rounded_binary"); the model appends the mode
-    # (.major/.minor). Read from the genre YAML `grammar_node:`. Defaults to the
-    # ThroughComposed prelude so every non-grammar genre is byte-identical and inert.
-    grammar_node:           str = DEFAULT_GRAMMAR_NODE
 
     # --- Device-schedule model (operator 2026-07-14) -------------------------------
     # The prelude TYPE selecting the mined device grammar.yaml

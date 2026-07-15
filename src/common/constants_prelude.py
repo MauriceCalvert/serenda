@@ -3,10 +3,9 @@
 The fixed bar budgets and harmonic-station patterns of the 846-family prelude arch
 (HEAD -> SPIN -> GATHER(dominant) -> GATHER(tonic) -> cadence). These carry
 NORMATIVE force (they define the arch's proportions and its tonic-withheld spin),
-so per L002 they live here in common, imported by BOTH the shipped
-``composition_model.prelude_arch`` and the ``baroque_grammar`` deploy path -- never
-duplicated across those files. The byte-equality regression test
-(deploy spans == _phase_spans) then guards ONE definition, not two copies.
+so per L002 they live here in common, imported by ``composition_model.prelude_arch``
+rather than inlined -- one definition, never a magic number duplicated at the phase
+budgets.
 """
 
 HEAD_BARS: int = 4                          # STATE / HEAD: the tonic-prolongation span

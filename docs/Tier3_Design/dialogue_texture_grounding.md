@@ -1,6 +1,8 @@
-# BaroqueGrammar rework: distinct verb textures + genuine two-voice dialogue
+# Two-voice dialogue texture: grounding targets (spun_dialogue)
 
-Grounding target for the "verbs → real music" rework (operator directive 2026-07-13).
+Grounding target for the genuine two-voice dialogue texture (`figuration_spun_dialogue`, live in
+the device-schedule spin policy; the old BaroqueGrammar verb engine that first motivated it has
+been excised). Originally the "verbs → real music" rework (operator directive 2026-07-13).
 Every number below is measured from real Bach — the 2-part inventions BWV 772–786 in
 `gestures/corpus/bach.db`, via `analysis/corpus_reader.py` — by a 9-agent analysis
 (`workflows/scripts/ground-grammar-rework-*.js`). These are the falsifiable targets the
