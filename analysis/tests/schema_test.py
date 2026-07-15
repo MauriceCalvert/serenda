@@ -8,7 +8,7 @@ from dataclasses import asdict
 
 import pytest
 
-from analysis.schema import load
+from analysis.contract.schema import load
 
 _JSON = os.path.normpath(os.path.join(
     os.path.dirname(__file__), "..", "..", "docs", "Tier3_Design",

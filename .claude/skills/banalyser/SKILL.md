@@ -40,11 +40,11 @@ they diverge sharply, analyse per-family.
 
 ## Procedure
 
-**1. Resolve the work-set.** Either an existing descriptor in `analysis/data/worksets/*.yaml`
+**1. Resolve the work-set.** Either an existing descriptor in `analysis/worksets/*.yaml`
 (e.g. `telemann_fantaisie`, `bach_concerto`), or a new one you author for the requested set:
 a regex family (`index_patterns` + `tiebreak`) or an ad-hoc id list (`pieces: [...]`), plus
 `db` and optional `voice_roles` (default `keyboard_2hand`; a non-keyboard set needs its splitter
-built first — it will throw, not fall back). See `analysis/worksets.py` for the schema.
+built first — it will throw, not fall back). See `analysis/io/worksets.py` for the schema.
 
 **2. Run the driver** (from the repo; from a worktree point `--corpus` at the main checkout's
 `gestures/corpus`, or set `SERENDA_CORPUS`):
@@ -71,9 +71,9 @@ Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the s
 result `{profiles, taxonomy, vocab, [reuse,] verds}`.
 
 **4. Persist the outputs** under `docs/Tier3_Design/<name>_analysis/`:
-- the structured `result.json` (the checkable record; validate it with `analysis/schema.py`);
+- the structured `result.json` (the checkable record; validate it with `analysis/contract/schema.py`);
 - `dossier.md` — the workflow's synthesised `dossier`, or the deterministic fallback:
-  `python -m analysis.dossier --kind opening|form --result <result.json> --out dossier.md`.
+  `python -m analysis.contract.dossier --kind opening|form --result <result.json> --out dossier.md`.
 
 **5. (`full` only) Assemble the grammar scaffold** in `data/grammars/<name>/` — the four-layer
 stack (program → skeletons → bar_programs → cells, see `data/grammars/ritornello/`). banalyser
@@ -93,8 +93,8 @@ schedule, verb-order, global rules). Part 3 is corpus-parameterised (the DB reso
 `analysis.worksets`, as `run.py`) and **work-set aware** — `--workset` subsets the discovery to
 that set's pieces, so one shared discovery serves several genre slices:
 
-    python -m analysis.device_relations_cli --workset <name> \
-        --discovery analysis/prelude_devices/discovery/discovery_raw.json --corpus <corpus_dir> \
+    python -m analysis.device.device_relations_cli --workset <name> \
+        --discovery analysis/discovery/bach_prelude/discovery_raw.json --corpus <corpus_dir> \
         --out analysis/runs/<name>/device_grammar.json
 
 It prints the schedule + verb-order report and writes `device_grammar.json`. It needs a Part-2

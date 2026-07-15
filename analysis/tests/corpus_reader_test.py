@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import os
 
-from analysis.corpus_reader import dur_name, load_piece, open_ro
-from analysis.worksets import load_workset, select_workset
+from analysis.io.corpus_reader import dur_name, load_piece, open_ro
+from analysis.io.worksets import load_workset, select_workset
 
 _WS_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), "..", "data", "worksets"))
+    os.path.join(os.path.dirname(__file__), "..", "worksets"))
 
 
 def _a_piece(db: str) -> int:

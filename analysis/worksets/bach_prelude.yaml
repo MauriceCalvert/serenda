@@ -1,0 +1,17 @@
+# The 54 curated keyboard preludes (WTC mode-balanced + little preludes; organ /
+# chorale / fugue excluded) that the device-analyser mined. Promoted from the
+# former analysis/prelude_devices/corpus/corpus_ids.json (operator roadmap item 3).
+#
+# Ad-hoc `pieces:` route (index == piece id), NOT a regex family: this is a
+# hand-curated selection, so no `Well_tempered...1.Prelude` regex reproduces it
+# (that would yield all 48 WTC preludes and miss the little preludes + the
+# mode-balancing). bach_prelude (54) and wtc_prelude (48, regex) are DIFFERENT
+# sets over the same bach.db -- keep both; this one is authoritative over the
+# retired corpus_ids.json.
+name: bach_prelude
+db: bach.db
+pieces: [45, 1496, 1497, 1498, 1499, 1500, 1612, 1746, 1747, 1750, 1753, 1756,
+         1759, 1762, 1765, 1768, 1771, 1774, 1777, 1780, 1783, 1786, 1789, 1792,
+         1797, 1798, 1803, 1804, 1807, 1810, 1813, 1817, 1820, 1826, 1829, 1832,
+         1834, 1837, 1840, 1842, 1844, 1846, 1849, 1851, 1853, 1855, 1857, 1859,
+         1862, 1865, 1868, 1871, 1874, 1877]

@@ -6,10 +6,10 @@ import sqlite3
 
 import pytest
 
-from analysis.worksets import Workset, _sort_key, load_workset, select_workset
+from analysis.io.worksets import Workset, _sort_key, load_workset, select_workset
 
 _WS_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), "..", "data", "worksets"))
+    os.path.join(os.path.dirname(__file__), "..", "worksets"))
 
 
 def check_load_shipped_worksets() -> None:

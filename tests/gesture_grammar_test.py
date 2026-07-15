@@ -11,8 +11,8 @@ import os
 
 import pytest
 
-from analysis.gesture_grammar_verbs import bar_rhythm, bar_tonal, bar_verbs
-from analysis.gesture_mine import mine_composer
+from analysis.gesture.gesture_grammar_verbs import bar_rhythm, bar_tonal, bar_verbs
+from analysis.gesture.gesture_mine import mine_composer
 
 _CORPUS = os.environ.get("SERENDA_CORPUS_DIR") or os.path.join(
     os.path.dirname(os.path.dirname(__file__)), "gestures", "corpus")

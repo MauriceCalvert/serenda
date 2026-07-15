@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import re
 
-from analysis.corpus_reader import open_ro
-from analysis.form_digest import digest
-from analysis.worksets import load_workset, select_workset, workset_path
+from analysis.io.corpus_reader import open_ro
+from analysis.form.form_digest import digest
+from analysis.io.worksets import load_workset, select_workset, workset_path
 
 
 def check_digest_over_telemann(telemann_db) -> None:

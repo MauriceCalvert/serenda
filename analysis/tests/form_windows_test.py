@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import pytest
 
-from analysis.corpus_reader import Row
-from analysis.form_windows import bar_of, rebar, window_rows
+from analysis.io.corpus_reader import Row
+from analysis.form.form_windows import bar_of, rebar, window_rows
 
 
 def _row(offset: float, bad_bar: int) -> Row:

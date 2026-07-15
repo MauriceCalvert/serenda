@@ -13,10 +13,10 @@ import random
 
 import pytest
 
-from analysis import gesture_ruler
-from analysis.gesture_features import shuffle_line
-from analysis.gesture_stats import membership, separate
-from analysis.gesture_verbs import FEATURES, TONAL, rhythm_histogram, sequence_fraction, tonal_histogram
+from analysis.gesture import gesture_ruler
+from analysis.gesture.gesture_features import shuffle_line
+from analysis.gesture.gesture_stats import membership, separate
+from analysis.gesture.gesture_verbs import FEATURES, TONAL, rhythm_histogram, sequence_fraction, tonal_histogram
 
 _CORPUS = os.environ.get("SERENDA_CORPUS_DIR") or os.path.join(
     os.path.dirname(os.path.dirname(__file__)), "gestures", "corpus")
@@ -57,7 +57,7 @@ def check_tonal_classifier_reads_contour() -> None:
 
 def check_rhythm_classifier_reads_duration() -> None:
     """A 16th line reads as run, a half-note line as sustain."""
-    from analysis.gesture_verbs import RHYTHM
+    from analysis.gesture.gesture_verbs import RHYTHM
     run = rhythm_histogram(_line([60] * 6, [0.0625] * 6))
     assert run[RHYTHM.index("run")] == 1.0, run
     sus = rhythm_histogram(_line([60] * 6, [0.5] * 6))

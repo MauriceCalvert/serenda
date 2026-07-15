@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import os
 
-from analysis.dossier import render
+from analysis.contract.dossier import render
 
 _JSON = os.path.normpath(os.path.join(
     os.path.dirname(__file__), "..", "..", "docs", "Tier3_Design",

@@ -58,7 +58,7 @@ work-set — a pool averages incompatible forms (its length spread alone is 18..
 54-piece pool splits, by core device-set, into ≥5 types: **imitative** (always `D.imitate`),
 **solo / moto-perpetuo** (always `D.solo`), **fortspinnung** (always `D.trade`+`D.sequence.down`),
 **cadential-miniature** (~1–2 devices), **figural** (the residue). Each type is a **work-set**
-(`analysis/data/worksets/<type>.yaml`) → one `analysis/device_relations` run → one
+(`analysis/worksets/<type>.yaml`) → one `analysis/device_relations` run → one
 `grammar.yaml`. **Mode is orthogonal** (each type is ~evenly maj/min) — it stays a weighting
 inside the type, not a split. The 5 are a starting cut, to be refined (form + idiom + a tighter
 length band) later.

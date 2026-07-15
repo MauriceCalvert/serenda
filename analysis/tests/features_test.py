@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from analysis.corpus_reader import open_ro
-from analysis.features import features
-from analysis.worksets import load_workset, select_workset, workset_path
+from analysis.io.corpus_reader import open_ro
+from analysis.features.features import features
+from analysis.io.worksets import load_workset, select_workset, workset_path
 
 
 def _telemann(db: str):

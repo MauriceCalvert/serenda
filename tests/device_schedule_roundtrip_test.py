@@ -6,7 +6,7 @@ in the .note" defect: each device must leave a signature recoverable from the no
 three seeds together exercise all six devices (sequence.down, trade, pedal, solo, modulate,
 close).
 """
-from analysis.device_recover import matches, read_note, recover
+from analysis.device.device_recover import matches, read_note, recover
 from composition_model import get_model
 from driver import compose
 

@@ -3,7 +3,7 @@
 Analysis of the **48 preludes of the Well-Tempered Clavier** (Books 1 & 2, BWV 846–893),
 run through the `analysis/` harness at **`grammar` depth** (`opening.js` + `form.js`).
 
-- **Work-set:** `analysis/data/worksets/wtc_prelude.yaml` — the operator's query
+- **Work-set:** `analysis/worksets/wtc_prelude.yaml` — the operator's query
   `sourceFile LIKE '%1.prelude%' AND '%Well_tempered%'`. `1.Prelude` is the movement
   label, so the set spans **both books** (48 preludes; the paired fugues are excluded by
   a preludes-only regex, indexed by BWV).
@@ -13,7 +13,7 @@ run through the `analysis/` harness at **`grammar` depth** (`opening.js` + `form
   (`docs/Tier6_Reference/bach_catalogue/bach_meter_kern.csv`).
 - **Files here:** `opening_result.json` / `opening_dossier.md` (opening grammar),
   `form_result.json` / `form_dossier.md` (whole-piece form). Both `*_result.json` validate
-  against `analysis/schema.py` (`opening` / `form` kinds).
+  against `analysis/contract/schema.py` (`opening` / `form` kinds).
 
 ## Data-integrity note (read first)
 

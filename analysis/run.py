@@ -18,11 +18,11 @@ import os
 import sys
 from dataclasses import asdict
 
-from analysis.corpus_reader import load_piece, note_text, open_ro
-from analysis.features import features
-from analysis.feature_types import Feat
-from analysis.form_digest import digest
-from analysis.worksets import default_corpus, load_workset, select_workset, workset_path
+from analysis.io.corpus_reader import load_piece, note_text, open_ro
+from analysis.features.features import features
+from analysis.features.feature_types import Feat
+from analysis.form.form_digest import digest
+from analysis.io.worksets import default_corpus, load_workset, select_workset, workset_path
 
 # Feat field -> the short key the workflow indexes by f.n (the old DATA_FEATS shape).
 _PROJECT = {
@@ -70,7 +70,7 @@ def prepare(workset_name: str, corpus_dir: str, out_dir: str, *, limit: int = 12
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Prepare workflow args for a work-set.")
-    ap.add_argument("--workset", required=True, help="descriptor under analysis/data/worksets/")
+    ap.add_argument("--workset", required=True, help="descriptor under analysis/worksets/")
     ap.add_argument("--corpus", default=default_corpus(), help="corpus dir (gitignored DBs)")
     ap.add_argument("--out", default=None, help="run dir (default analysis/runs/<workset>)")
     ap.add_argument("--limit", type=int, default=128, help="opening window in notes")

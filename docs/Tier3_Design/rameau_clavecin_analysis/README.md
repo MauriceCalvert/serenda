@@ -1,6 +1,6 @@
 # Rameau — Solo Clavecin: banalyser analysis
 
-Work-set **`rameau_clavecin`** (`analysis/data/worksets/rameau_clavecin.yaml`): the 21
+Work-set **`rameau_clavecin`** (`analysis/worksets/rameau_clavecin.yaml`): the 21
 `rameau.db` pieces with `NumInstruments == 1` — the *Pièces de clavecin* and *Nouvelles
 suites de pièces de clavecin* dances and character pieces. The four operas/ballets and the
 **orchestrated** "Les Sauvages" encoding (9477: Harpsichord + Strings + Bassoon) are
@@ -17,7 +17,7 @@ Files:
 - `form_dossier.md` / `form_result.json` — whole-piece form (taxonomy, section/cadence/reprise grammar).
 - `features.json` — the projected feature table (21 pieces).
 
-Both result JSONs validate against `analysis/schema.py` (`OpeningResult` / `FormResult`).
+Both result JSONs validate against `analysis/contract/schema.py` (`OpeningResult` / `FormResult`).
 
 ---
 
