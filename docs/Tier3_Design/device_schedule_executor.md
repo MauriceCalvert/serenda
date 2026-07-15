@@ -549,3 +549,46 @@ minimally with the frozen interfaces preserved. Each is a *narrowing*, not a red
   halves the cross-seed parallel faults of finding 0163 in the spin sections. The `pedal` device keeps
   its held drone (its dominant gather is the point); `S3`/`S4` describe the held support that
   `wtc_prelude` still uses.
+
+---
+
+## 14. Ear-iteration 2026-07-15 (intro head + descent-break + peer sustain + veto root-fix)
+
+Operator ear on `prelude_fortspinnung_C_1000` ("passable"): three surface asks, plus one root-cause
+fix the first ask surfaced. All within the frozen interfaces; the round-trip gate stays green.
+
+- **Opening head intro (S1/S2b).** "Diving in with the full descending sequence is too abrupt." A
+  MODEL-AUTHORED framing bar is prepended before the walk's devices -- the symmetric partner of the
+  plagal tag (`_head_intro_spec`, reserved by `_intro_bars()`, symmetric to `_tag_bars`): a bare
+  descending crotchet tetrachord (degrees 1-7-6-5 from the tonic octave -- `C5 B4 A4 G4` in C) over a
+  held tonic, then the spin engages. New figure family `head_descent` (`figuration_head_descent.py`,
+  a metre family; degrees natural so a minor key descends through its natural 6/7, L007). NOT a mined
+  device: bar 1 is reserved from the tiling and never enters a recovered section, so the round-trip is
+  untouched (exactly as the plagal tag). `resolve_total_bars` gains `+ _INTRO_BARS`.
+
+- **Descent-break (S4 spin policy).** "6 bars descending in a row is too much; alternate material
+  after 3 descending bars (continuing E,A,D)." The spin policy caps a monotonic develop rosalia at
+  `_MAX_DEVELOP_RUN` (=3) bars: `device_isa._develop_specs` breaks a >3-bar descend/ascend span into
+  <=3-bar chunks alternating the develop direction with an in-place rotation (`state`), the
+  descending-fifths **cursor continuing across every chunk** (so a 6-bar `sequence.down` renders
+  `descend x3` on C-F-B then `state x3` on E-A-D). The bass fifths are unchanged, so the round-trip
+  still recovers `sequence.down`. The trace op line reflects the per-chunk develop honestly
+  (`develop=descend x3 then state x3`, D003).
+
+- **Peer sustain (spun_dialogue, `figuration_spun_cell.spin_bar_peer`).** "Bar-2 bass crotchets too
+  short, too much breath -- make them dotted?" The peer note formerly capped at an 8th, leaving the
+  calm/syncopated rhythm patterns gappy. It now SUSTAINS to its next onset, so the calm `(0,2,4,6)`
+  bar flows as crotchets, the syncopated `(0,3,4,7)` bar breathes as dotted crotchets, and the
+  running `(0..7)` bar stays 8ths.
+
+- **Root-cause fix the sustain surfaced (L017/A007).** Sustaining the peer created intervening common
+  offsets the checker sees, exposing a latent parallel the peer's veto could not catch. Root cause:
+  `spin_bar_peer` was the ONLY generator that hand-rolled its own D013 check (`_is_direct_perfect`) --
+  attack-sampled and direction-blind -- instead of the shared authority `find_pair_parallels` /
+  `is_parallel_perfect_pair` every other generator uses. Deleted the private copy and routed each peer
+  candidate through `find_pair_parallels` at source (`_first_parallel_free`, mirroring
+  `figuration_inner_fill.py`): the authority walks every common offset (including the sustained
+  verticals), so no checker-flaggable parallel can slip through -- the leak-class is closed at the
+  source, not patched per instance. The spun_GESTURE held support and the figure seam register-leap /
+  narrow-compass seat crash remain **finding 0163** (a separate, pre-existing seating root cause,
+  deferred by the operator 2026-07-15).

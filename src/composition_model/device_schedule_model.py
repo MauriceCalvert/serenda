@@ -73,6 +73,15 @@ _PLAGAL_TAG_BARS: int = 2
 _PLAGAL_TAG_FAMILY: str = "chordal"           # block chords -- an amen, not a busy spin
 _PLAGAL_PROGRESSION: tuple[int, ...] = (4, 1)  # IV then I (degrees of the home key)
 
+# The opening HEAD INTRO (operator ear 2026-07-15: "diving in with the full descending sequence is
+# too abrupt; how about 1 bar of crotchets C5 B4 A4 G4"). A model-authored bar prepended BEFORE the
+# walk's devices -- the symmetric partner of the plagal tag -- announcing the descending gesture in
+# plain crotchets over a held tonic, then the spin engages. NOT a mined device (kept out of the
+# device vocabulary AND the round-trip, exactly as the plagal tag is), so bar 1 is reserved from the
+# tiling and never enters a recovered section.
+_INTRO_BARS: int = 1
+_INTRO_FAMILY: str = "head_descent"     # a descending crotchet tetrachord (figuration_head_descent)
+
 # The shared device recipes, loaded once (S2: not per type). A module cache -- the file is read a
 # single time across every compose in the process.
 _RECIPES_CACHE: "Recipes | None" = None
@@ -115,11 +124,13 @@ class DeviceScheduleModel(CompositionModel):
     def _tiled_blocks(
         self, brief: ResolvedBrief, total_bars: int, cadence_bars: set[int],
     ) -> list[tuple[int, int, str]]:
-        """(start_bar, bars, device) blocks over the bars that are neither cadence nor plagal-tag.
-        Same call in plan_spine and build_sections so the key journey and the spans stay in
-        lock-step (A005). The last ``_PLAGAL_TAG_BARS`` bars are reserved for the plagal amen."""
+        """(start_bar, bars, device) blocks over the bars that are neither cadence, plagal-tag nor
+        opening-head. Same call in plan_spine and build_sections so the key journey and the spans
+        stay in lock-step (A005). The first ``_INTRO_BARS`` bars are reserved for the opening head
+        and the last ``_PLAGAL_TAG_BARS`` for the plagal amen -- both model-authored framing, not
+        tiled devices, so neither enters a recovered section (round-trip stays green)."""
         body = self._body(self._plan_devices(brief))
-        reserved = cadence_bars | _tag_bars(total_bars)
+        reserved = cadence_bars | _tag_bars(total_bars) | _intro_bars()
         free = [b for b in range(1, total_bars + 1) if b not in reserved]
         return _tile(free_bars=free, devices=body)
 
@@ -154,9 +165,10 @@ class DeviceScheduleModel(CompositionModel):
 
     def resolve_total_bars(self, *, brief: ResolvedBrief, requested: int | None) -> int | None:
         chain = self._plan_devices(brief)                # the R-driven walk, INCLUDING D.close
-        # length = Sigma span_bars over the walked chain (data) + the soft plagal tag (2 bars).
-        total = sum(_recipes().span_bars(dev) for dev in chain) + _PLAGAL_TAG_BARS
-        return max(_MIN_TOTAL_BARS + _PLAGAL_TAG_BARS, total)   # floor guards the degenerate R->0 piece
+        # length = Sigma span_bars over the walked chain (data) + the opening head (1 bar) + the
+        # soft plagal tag (2 bars) -- the two model-authored framing bars around the walked body.
+        total = sum(_recipes().span_bars(dev) for dev in chain) + _PLAGAL_TAG_BARS + _INTRO_BARS
+        return max(_MIN_TOTAL_BARS + _PLAGAL_TAG_BARS + _INTRO_BARS, total)   # floor guards R->0
 
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
 
@@ -195,7 +207,7 @@ class DeviceScheduleModel(CompositionModel):
             brief=brief, rng=random.Random(brief.seed + _CELL_RNG_SALT),
         )
         cursor = [0]                                   # continuous descending-fifths phase
-        figurations: list[FigurationSpec] = []
+        figurations: list[FigurationSpec] = [_head_intro_spec(home=brief.home_key)]
         for start, bars, dev in blocks:
             key = key_at_bar(key_journey=key_journey, bar=start)
             figurations.extend(realise_device(
@@ -275,6 +287,23 @@ class DeviceScheduleModel(CompositionModel):
 def _tag_bars(total_bars: int) -> set[int]:
     """The last ``_PLAGAL_TAG_BARS`` bars -- reserved for the plagal amen (not tiled to a device)."""
     return set(range(total_bars - _PLAGAL_TAG_BARS + 1, total_bars + 1))
+
+
+def _intro_bars() -> set[int]:
+    """The first ``_INTRO_BARS`` bars -- reserved for the opening head (not tiled to a device); the
+    symmetric partner of _tag_bars at the front of the piece."""
+    return set(range(1, _INTRO_BARS + 1))
+
+
+def _head_intro_spec(*, home: str) -> FigurationSpec:
+    """The opening head: a descending crotchet tetrachord over the first ``_INTRO_BARS`` bars, in
+    the home key (operator ear 2026-07-15). Announces the descending gesture before the spin engages
+    -- a model-authored curtain-up, the symmetric partner of the plagal tag (block-authored, not a
+    walked device)."""
+    return FigurationSpec(
+        start_bar=1, bars=_INTRO_BARS, from_key=home, lead_voice=0,
+        progression=(1,) * _INTRO_BARS, figure_family=_INTRO_FAMILY, lead_role="soprano",
+    )
 
 
 def _plagal_tag_spec(*, total_bars: int, home: str) -> FigurationSpec:

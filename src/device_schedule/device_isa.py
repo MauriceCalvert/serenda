@@ -35,6 +35,11 @@ _PEDAL_FAMILY: str = "pedal"
 _FIFTHS_CYCLE: tuple[int, ...] = (1, 4, 7, 3, 6, 2, 5)
 # develop mode -> the FigurationSpec.spun_develop value ("state" rotates in place -> None).
 _SPUN_DEVELOP: dict[str, "str | None"] = {"state": None, "descend": "descend", "ascend": "ascend"}
+# operator ear 2026-07-15: a monotonic develop rosalia running past this many bars reads as
+# monotony ("6 bars descending is too much; alternate material after 3 descending bars"). A develop
+# span breaks into <= this-long runs, alternating the develop direction with an in-place rotation
+# (state) while the descending-fifths harmony CONTINUES via the shared cursor.
+_MAX_DEVELOP_RUN: int = 3
 
 
 def next_progression(*, bars: int, cursor: list[int]) -> tuple[int, ...]:
@@ -64,22 +69,67 @@ def _spin(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, cursor: list[int],
 ) -> list[FigurationSpec]:
-    """Spin the invariant cell. A trade (swap_period_bars set) hands the figure between the
-    voices every swap period; a plain spin runs one carrier for the whole span."""
+    """Spin the invariant cell. A trade (swap_period_bars set) hands the figure between the voices
+    every swap period; a develop rosalia (descend/ascend) breaks its monotonic run at
+    _MAX_DEVELOP_RUN bars, then rotates in place while the harmony descends on; a plain state spin
+    runs one carrier for the whole span."""
     develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
-    if recipe.swap_period_bars is None:
+    if recipe.swap_period_bars is not None:
+        return _trade_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
+                            cursor=cursor, develop=develop, swap=recipe.swap_period_bars)
+    if develop is None:
         return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                           cursor=cursor, role="soprano", develop=develop)]
+                           cursor=cursor, role="soprano", develop=None)]
+    return _develop_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
+                          cursor=cursor, develop=develop)
+
+
+def _trade_specs(
+    *, start_bar: int, bars: int, key: str, cell: GestureCell, cursor: list[int],
+    develop: "str | None", swap: int,
+) -> list[FigurationSpec]:
+    """The carrier-swap: hand the figure between the voices every *swap* bars (lead_role
+    alternates soprano/bass), so both voices take turns running the cell -- the invention dialogue."""
     out: list[FigurationSpec] = []
     bar, remaining, role = start_bar, bars, "soprano"
     while remaining > 0:
-        chunk: int = min(recipe.swap_period_bars, remaining)
+        chunk: int = min(swap, remaining)
         out.append(_spun_spec(start_bar=bar, bars=chunk, key=key, cell=cell,
                               cursor=cursor, role=role, develop=develop))
         bar += chunk
         remaining -= chunk
         role = "bass" if role == "soprano" else "soprano"
     return out
+
+
+def _develop_specs(
+    *, start_bar: int, bars: int, key: str, cell: GestureCell, cursor: list[int], develop: str,
+) -> list[FigurationSpec]:
+    """A develop rosalia with its monotonic run capped (operator ear 2026-07-15). The first
+    <=_MAX_DEVELOP_RUN-bar chunk develops (descend/ascend); the next rotates in place (state) while
+    the descending-fifths harmony CONTINUES via the shared cursor; and so on -- so no single
+    direction runs past _MAX_DEVELOP_RUN bars. The bass fifths are unchanged (the cursor advances
+    across every chunk), so the round-trip still recovers a sequence."""
+    out: list[FigurationSpec] = []
+    bar: int = start_bar
+    for i, n in enumerate(_chunk_sizes(bars)):
+        mode: "str | None" = develop if i % 2 == 0 else None
+        out.append(_spun_spec(start_bar=bar, bars=n, key=key, cell=cell,
+                              cursor=cursor, role="soprano", develop=mode))
+        bar += n
+    return out
+
+
+def _chunk_sizes(bars: int) -> list[int]:
+    """Greedy chunk sizes, each at most _MAX_DEVELOP_RUN, tiling *bars* (6 -> [3, 3], 4 -> [3, 1],
+    3 -> [3]) -- so a develop span alternates develop/state in <=3-bar runs."""
+    sizes: list[int] = []
+    remaining: int = bars
+    while remaining > 0:
+        n: int = min(_MAX_DEVELOP_RUN, remaining)
+        sizes.append(n)
+        remaining -= n
+    return sizes
 
 
 def _spun_spec(

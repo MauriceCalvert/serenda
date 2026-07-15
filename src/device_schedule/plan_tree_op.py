@@ -16,9 +16,18 @@ def _cell_sig(specs: tuple[FigurationSpec, ...]) -> str:
 
 
 def _op_sequence(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
+    if recipe.swap_period_bars:
+        return f"{_cell_sig(specs)}  develop=state  swap every {recipe.swap_period_bars} bars"
+    runs: str = _develop_runs(specs) if specs else recipe.develop
     tag: str = " (rosalia)" if recipe.develop in ("descend", "ascend") else ""
-    swap: str = f"  swap every {recipe.swap_period_bars} bars" if recipe.swap_period_bars else ""
-    return f"{_cell_sig(specs)}  develop={recipe.develop}{tag}{swap}"
+    return f"{_cell_sig(specs)}  develop={runs}{tag}"
+
+
+def _develop_runs(specs) -> str:
+    """The per-chunk develop summary, e.g. ``descend x3 then state x3`` -- honest about the
+    monotonic-run cap (device_isa._develop_specs breaks a long rosalia), not the recipe's nominal
+    single mode (D003: the trace reflects what the executor did, per chunk)."""
+    return " then ".join(f"{s.spun_develop or 'state'} x{s.bars}" for s in specs)
 
 
 def _op_modulate(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:

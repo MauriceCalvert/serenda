@@ -42,9 +42,28 @@ class TreeInputs:
 def build_plan_tree(*, inputs: TreeInputs) -> TraceNode:
     """The whole trace tree root."""
     children: list[TraceNode] = [_grammar_node(inputs), _walk_node(inputs), _key_node(inputs)]
+    intro: "TraceNode | None" = _intro_node(inputs)
+    if intro is not None:
+        children.append(intro)
     children.extend(_body_nodes(inputs))
     children.append(_close_node(inputs))
     return TraceNode(label=_root_label(inputs), children=tuple(children))
+
+
+def _intro_node(i: TreeInputs) -> "TraceNode | None":
+    """The opening head -- any figuration BEFORE the first tiled device block -- surfaced so the
+    tree accounts for every bar (D003): a descending crotchet announcement, then the spin engages.
+    The symmetric partner of the plagal tag leaf under the close."""
+    if not i.blocks:
+        return None
+    first_block: int = min(s for s, _b, _d in i.blocks)
+    intro = [f for f in sorted(i.figurations, key=lambda f: f.start_bar) if f.start_bar < first_block]
+    if not intro:
+        return None
+    end: int = intro[-1].start_bar + intro[-1].bars - 1
+    span: str = f"bar {intro[0].start_bar}" if intro[0].start_bar == end else f"bars {intro[0].start_bar}-{end}"
+    return TraceNode(
+        label=f"INTRO    descending crotchet head ({intro[0].figure_family}, {span})")
 
 
 def _root_label(i: TreeInputs) -> str:

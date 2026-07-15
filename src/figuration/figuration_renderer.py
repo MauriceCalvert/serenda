@@ -37,6 +37,7 @@ from figuration.figuration_arpeggio import _render_arpeggio_span
 from figuration.figuration_bariolage import _render_bariolage_span
 from figuration.figuration_chordal import _render_chordal_span
 from figuration.figuration_chromatic import _render_chromatic_span
+from figuration.figuration_head_descent import _render_head_descent_span
 from figuration.figuration_pedal import _render_pedal_span
 from figuration.figuration_scalar import _render_scalar_span
 from figuration.figuration_spun_dialogue import _render_spun_dialogue_span
@@ -79,6 +80,9 @@ _METRE_FAMILIES = {
     "pedal": _render_pedal_span,
     "spun_gesture": _render_spun_gesture_span,
     "spun_dialogue": _render_spun_dialogue_span,
+    # head_descent needs the metre to size its per-beat crotchets (the descending-tetrachord
+    # opening announcement, operator ear 2026-07-15).
+    "head_descent": _render_head_descent_span,
 }
 
 

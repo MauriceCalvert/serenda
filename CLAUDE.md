@@ -172,12 +172,15 @@ file a finding rather than leaving the disagreement silent.
 ## Testing
 
 Write tests for what you build (pytest; this project uses `check_`
-functions and `Check*` classes per pytest.ini). Run targeted tests for
-the code you touch as you work.
+functions and `Check*` classes per pytest.ini).
 Never invent your own test runner.
-
+Write tests as you go along but never run them whilst developing and fixing.
 Validators must be falsifiable: any new checker ships with fixtures it
 must reject. A validator that has never failed proves nothing.
+Run validators, tests, lawcheck, sweeps, etc *ONLY* when everything is complete,
+just before presenting final results to the operator.
+do not run those that are done automatically by hooks.
+
 
 ## Pipeline and Evaluation
 
@@ -236,6 +239,8 @@ would. See `docs/Tier5_Guides/humanisation.md` and v1.6 plan item C3.
 
 Quick fixes are forbidden. Changes must be canonical and robust, regardless of effort.
 Don't show changes, make them.
+When you identify a problem, *DO NOT* read the code, make a root cause analysis first.
+This means that you must explicitly avoid whack-a-mole code changes.
 
 ## API Discovery
 

@@ -46,3 +46,20 @@ descending spin — either give the develop spans the dialogue peer's active par
 voice, or add a D013 common-offset check to the held support's selection; (b) the figure seat must
 widen or re-octave when a narrow compass cannot hold `root + span` (fix `_voice_octave` / the seat,
 never clamp the pitch — L003). Both are spun_gesture-texture work, out of scope for the VM rework.
+
+## Update 2026-07-15 (ear-iteration; operator "address root causes")
+
+- **Class 1 (parallels) for the spun_dialogue PEER is resolved.** `spin_bar_peer` had hand-rolled
+  its own attack-sampled D013 check (`_is_direct_perfect`) instead of the shared authority. Replaced
+  it with `find_pair_parallels` at source (mirroring `figuration_inner_fill.py`) — the peer now
+  consults the same detector the checker does, so a sustained peer over the moving figure cannot
+  slide into hidden octaves/fifths (L017). The `prelude_fortspinnung` sweep no longer shows peer
+  `parallel_perfect` errors. Class 1 as it bites the spun_GESTURE **held support** (wtc_prelude) is
+  unchanged — that texture still needs a D013 check on its held-support selection (fix (a)).
+- **New class 3 — figure seam register-leap (`physical_leap`).** On some seeds (e.g. 1008/1013/1014
+  in C) voice 0 (the figure) leaps >24 semitones at a section seam (`84->57 = 27st`). Root cause:
+  the figure is seated per-bar near a register target with mode-dependent lifts (`_DEVELOP_SEAT_LIFT`
+  +12 for descend, the bass-led lift) with **no continuous voice-leading thread across span/block
+  seams**, so a seam between spans of different lift jumps the register. Fix: thread the figure seat
+  from the previous span's ending register (or clamp the seam leap <= octave) at source — a companion
+  to the class-2 seat rework. Still open; operator deferred to a focused change (2026-07-15).

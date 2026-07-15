@@ -52,13 +52,18 @@ def check_form_is_sectional_and_tiles_contiguously():
 
 
 def check_repeated_spins_differ():
-    # seed 1000's plan revisits sequence.down; the continuous fifths cursor must give the two
-    # spins different harmony (no literal repeat) even though both sit in the home key.
+    # seed 1000's plan revisits sequence.down; the continuous fifths cursor must give the spins
+    # different harmony (no literal repeat) even though both sit in the home key. The descent-break
+    # (device_isa._develop_specs) splits each long descend block into descend+state chunks, so a
+    # short 3-progression can recur across sections (the 7-slot fifths cycle) -- but never with the
+    # SAME develop mode, so (progression, develop) stays unique: no two spins render identically.
     spins = [f for f in sorted(_compose().plan.figurations, key=lambda f: f.start_bar)
              if f.figure_family == "spun_dialogue"]
     assert len(spins) >= 2, "seed 1000 should spin at least twice"
-    assert len({f.progression for f in spins}) == len(spins), \
-        f"two spins share a progression -> literal repeat: {[f.progression for f in spins]}"
+    keys = {(f.progression, f.spun_develop) for f in spins}
+    assert len(keys) == len(spins), \
+        f"two spins share (progression, develop) -> literal repeat: " \
+        f"{[(f.progression, f.spun_develop) for f in spins]}"
 
 
 def check_modulate_seed_travels():
@@ -97,13 +102,16 @@ def check_key_journey_steps_at_modulate():
 
 def check_total_bars_is_sum_of_span_bars():
     # length is EMERGENT: total bars == sum of each walked device's recipe span_bars (S1.2) PLUS
-    # the fixed plagal tag, floored. Falsifies any code path where length ignores the recipe spans.
-    from composition_model.device_schedule_model import _recipes, _PLAGAL_TAG_BARS, _MIN_TOTAL_BARS
+    # the two model-authored framing bars (the opening head + the plagal tag), floored. Falsifies
+    # any code path where length ignores the recipe spans or the framing bars.
+    from composition_model.device_schedule_model import (
+        _recipes, _PLAGAL_TAG_BARS, _INTRO_BARS, _MIN_TOTAL_BARS)
     r = _compose()
     model = get_model("device_schedule")
     chain = model._plan_devices(r.brief)
-    expected = max(_MIN_TOTAL_BARS + _PLAGAL_TAG_BARS,
-                   sum(_recipes().span_bars(d) for d in chain) + _PLAGAL_TAG_BARS)
+    frame = _PLAGAL_TAG_BARS + _INTRO_BARS
+    expected = max(_MIN_TOTAL_BARS + frame,
+                   sum(_recipes().span_bars(d) for d in chain) + frame)
     assert model.resolve_total_bars(brief=r.brief, requested=None) == expected
 
 

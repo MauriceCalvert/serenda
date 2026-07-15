@@ -26,14 +26,21 @@ Determinism (A005): every pitch is a function of the drawn cell and the grid; no
 
 from fractions import Fraction
 
+from checker.piece_checker import find_pair_parallels
 from common.constants import (
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_PERFECT_SEMITONE_CLASSES,
 )
-from common.domain import GestureCell
+from common.domain import GestureCell, Note
 from figuration._skeleton import PosMidi
 from figuration.gait_renderer_melody_walk import _nearest_chord_tone
 from theory.metre import is_strong_beat_onset
+
+# The two-voice pair the peer's parallel veto checks: the figure and the peer. Any distinct pair of
+# indices works (find_pair_parallels reads pitches from the two lists, not the Note.voice field);
+# these name the pair for the shared D013 authority.
+_FIG_V: int = 0
+_PEER_V: int = 1
 
 # The pre-spelling tuple shape shared with the figuration family: (onset, duration,
 # natural-midi, degree).
@@ -378,37 +385,23 @@ def _fig_dir_at(*, fig_notes: list[RawNote], onset: Fraction, prev_onset: "Fract
     return (now > then) - (now < then)
 
 
-def _is_direct_perfect(
-    *, cand_midi: int, fig_midi: int, prev_peer_midi: int, prev_fig_midi: "int | None",
-) -> bool:
-    """True if landing on *cand_midi* makes a perfect octave/unison/fifth with the figure
-    reached by SIMILAR motion (both voices moving the same direction) from the previous
-    vertical -- a parallel/direct perfect (D013). Oblique motion (a voice holding) is exempt."""
-    if prev_fig_midi is None:
-        return False
-    if (fig_midi - cand_midi) % 12 not in PIECE_PERFECT_SEMITONE_CLASSES:
-        return False
-    peer_mv: int = (cand_midi > prev_peer_midi) - (cand_midi < prev_peer_midi)
-    fig_mv: int = (fig_midi > prev_fig_midi) - (fig_midi < prev_fig_midi)
-    return peer_mv != 0 and peer_mv == fig_mv
-
-
-def _peer_pos(
+def _ranked_peer_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
-    prev_pos: int | None, prev_fig_midi: "int | None", fig_dir: int, is_strong: bool,
+    prev_pos: int | None, fig_dir: int, is_strong: bool,
     inst_low: int, inst_high: int, pos_midi: PosMidi,
-) -> int:
-    """One note of the moving PEER voice -- the dialogue counter-line. A real melodic walk,
-    not a chord-tone hop: candidates are EVERY diatonic scale position within a 6th of the
-    previous note (so the line can STEP by a 2nd, the backbone of Bach melody, not only
-    arpeggiate 3rds), on the peer's own side of the figure so the lines never cross (L004).
+) -> list[int]:
+    """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
+    but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
+    (find_pair_parallels), not a hand-rolled copy (L017: one parallel detector for the whole
+    project). Candidates are every diatonic position within a 6th of the previous note (so the line
+    STEPS by a 2nd, the backbone of Bach melody, not only arpeggiates 3rds), on the peer's own side
+    of the figure so the lines never cross (L004).
 
-    Selection differs by metric weight. On a STRONG beat the note must be a consonance
-    against the figure (a chord tone; a strong-beat clash is a real dissonance), so
-    consonance dominates. On a WEAK 8th, voice-leading dominates and consonance is only a
-    tiebreak -- so a stepwise PASSING TONE between two consonances is admitted (idiomatic).
-    Among equal moves the peer prefers CONTRARY motion to the figure (an independent line,
-    not a parallel-thirds doubling) then actually moving. A005: pure function of the grid."""
+    Ranking differs by metric weight. On a STRONG beat the note must be a consonance against the
+    figure (a strong-beat clash is a real dissonance), so consonance dominates. On a WEAK 8th,
+    voice-leading dominates and consonance is only a tiebreak -- a stepwise PASSING TONE between two
+    consonances is admitted (idiomatic). Among equal moves the peer prefers CONTRARY motion to the
+    figure then actually moving. A005: pure function of the grid."""
     prev: int = prev_pos if prev_pos is not None else base_pos
     cands: list[tuple[int, int]] = []
     for pos in range(prev - _PEER_MAX_STEP, prev + _PEER_MAX_STEP + 1):
@@ -423,26 +416,39 @@ def _peer_pos(
     if not cands:                       # window fully blocked -- fall back to the seat
         cands = [(base_pos, _consonance_rank(fig_midi - pos_midi(base_pos)))]
 
-    prev_peer_midi: int = pos_midi(prev)
-
     def peer_dir(pos: int) -> int:
         return (pos > prev) - (pos < prev)
 
     def key(ps: tuple[int, int]) -> tuple:
         pos, cons = ps
-        # A parallel/direct perfect (D013) is forbidden first -- only taken if nothing else
-        # fits, so the moving peer can never slide into octaves/fifths with the figure.
-        par: int = 1 if _is_direct_perfect(
-            cand_midi=pos_midi(pos), fig_midi=fig_midi, prev_peer_midi=prev_peer_midi,
-            prev_fig_midi=prev_fig_midi) else 0
         step: int = abs(pos - prev)
         contrary: int = 0 if (fig_dir != 0 and peer_dir(pos) == -fig_dir) else 1
         if is_strong:
-            return (par, cons, step, contrary)             # strong beat: a consonant chord tone, nearest
-        melodic: int = 0 if 1 <= step <= 2 else 1          # weak 8th: prefer a real 2nd/3rd step
-        return (par, melodic, step, cons, contrary)        # then smallest, then passing consonance
+            return (cons, step, contrary)              # strong beat: a consonant chord tone, nearest
+        melodic: int = 0 if 1 <= step <= 2 else 1      # weak 8th: prefer a real 2nd/3rd step
+        return (melodic, step, cons, contrary)         # then smallest, then passing consonance
 
-    return min(cands, key=key)[0]
+    return [pos for pos, _c in sorted(cands, key=key)]
+
+
+def _first_parallel_free(
+    *, ranked: list[int], onset: Fraction, dur: Fraction, prev_notes: list[RawNote],
+    fig_objs: list[Note], pos_midi: PosMidi,
+) -> int:
+    """The first ranked peer position whose realised (SUSTAINED) note adds no D013 parallel against
+    the figure. The check is the checker's OWN authority (find_pair_parallels), which walks EVERY
+    common offset -- including the intervening 16ths where the peer sustains over the moving figure
+    -- so no parallel the checker would flag can slip through (the leak the hand-rolled attack-
+    sampled veto could not see). Falls back to the best-ranked position if every candidate parallels
+    (rare; the checker then logs it and generation continues, D012/D015)."""
+    prev_objs: list[Note] = [
+        Note(pitch=m, onset=o, duration=d, voice=_PEER_V, degree=0) for o, d, m, _g in prev_notes]
+    base: int = len(find_pair_parallels(fig_objs, prev_objs, _FIG_V, _PEER_V))
+    for pos in ranked:
+        cand = Note(pitch=pos_midi(pos), onset=onset, duration=dur, voice=_PEER_V, degree=0)
+        if len(find_pair_parallels(fig_objs, prev_objs + [cand], _FIG_V, _PEER_V)) <= base:
+            return pos
+    return ranked[0]
 
 
 def spin_bar_peer(
@@ -450,31 +456,35 @@ def spin_bar_peer(
     peer_onsets: list[Fraction], bar_end: Fraction, metre: tuple[int, int],
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
 ) -> tuple[list[RawNote], int]:
-    """One bar's PEER voice for the dialogue texture: a moving melodic line, one 8th-note per peer
+    """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per peer
     onset -- so the second voice runs near the figure's density and interlocks with it, instead of
-    a drone. Each note is capped at an 8th (never HELD across a skipped slot), so a sparse rhythm
-    pattern breathes as 8th-notes-with-rests rather than a sustained note; a held note over the
-    moving 16th figure would complete a D013 parallel the attack-time veto cannot see. Strong beats
-    land on chord tones consonant with the figure; weak 8ths admit stepwise passing tones; the line
-    never crosses the figure and prefers contrary motion. Returns the notes + last position."""
+    a drone. Each note SUSTAINS to its next onset (operator ear 2026-07-15: the former 8th-cap left
+    the calm/syncopated bars gappy -- 'crotchets too short, too much breath'), so the calm (0,2,4,6)
+    bar flows as crotchets, the syncopated (0,3,4,7) bar breathes as dotted crotchets, the running
+    (0..7) bar stays 8ths. Every candidate is parallel-vetoed by the checker's OWN D013 authority
+    (find_pair_parallels, sustain-aware, _first_parallel_free) -- the SAME single source of truth
+    every other generator uses (L017), so a sustained note over the moving figure cannot slide into
+    hidden octaves/fifths. Strong beats land on chord tones consonant with the figure; weak 8ths
+    admit stepwise passing tones; the line never crosses the figure. Returns the notes + last pos."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     fig_pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
     clear_midi: int = min(fig_pitches) if fig_is_upper else max(fig_pitches)
+    fig_objs: list[Note] = [
+        Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
     for j, onset in enumerate(peer_onsets):
         end: Fraction = peer_onsets[j + 1] if j + 1 < len(peer_onsets) else bar_end
         prev_onset: "Fraction | None" = peer_onsets[j - 1] if j > 0 else None
-        prev_fig_midi: "int | None" = (
-            _fig_sounding(fig_notes=fig_notes, onset=prev_onset)
-            if prev_onset is not None else None)
-        pos: int = _peer_pos(
+        ranked: list[int] = _ranked_peer_positions(
             fig_midi=_fig_sounding(fig_notes=fig_notes, onset=onset), clear_midi=clear_midi,
             base_pos=peer_base_pos, fig_is_upper=fig_is_upper, prev_pos=prev,
-            prev_fig_midi=prev_fig_midi,
             fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
             is_strong=is_strong_beat_onset(onset, metre),
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
-        notes.append((onset, min(end - onset, _PEER_STEP), pos_midi(pos), (pos % 7) + 1))
+        pos: int = _first_parallel_free(
+            ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
+            fig_objs=fig_objs, pos_midi=pos_midi)
+        notes.append((onset, end - onset, pos_midi(pos), (pos % 7) + 1))
         prev = pos
     assert prev is not None, "a dialogue bar has no peer onset"
     return notes, prev
