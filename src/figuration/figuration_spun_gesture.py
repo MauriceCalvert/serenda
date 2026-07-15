@@ -27,6 +27,7 @@ from figuration.figuration_span_frame import _LineRoles, _line_roles
 from figuration.figuration_spun_cell import (
     RawNote,
     rotation_anchors,
+    spin_bar_ascend,
     spin_bar_descend,
     spin_bar_figure,
     spin_bar_support,
@@ -54,6 +55,18 @@ _REACH_CUSHION: int = 2
 # register-continuous into the GATHER's high figure re-entry (no phase-seam physical leap).
 _BASS_LED_SUPPORT_LIFT: int = 12
 
+# The develop-rosalia dispatch (A001: declarative, no if-chain): a spun_develop mode -> its
+# per-bar figure builder. STATE (None) takes the rotation path below, not this table.
+_ROSALIA = {"descend": spin_bar_descend, "ascend": spin_bar_ascend}
+
+# Semitones a DEVELOP span shifts the figure SEAT so its within-bar march has room in the right
+# direction and stays in a singing register (operator ear 2026-07-15: a descend that opens at the
+# mid-register chord root "immediately goes far too low"). A descend opens an octave HIGH (near
+# C5) and marches down into the middle; an ascend opens an octave LOW and climbs. voice_base_pos
+# clamps a lift that would exit the compass, so this never overshoots. A state span (not in the
+# table) keeps its register target, so spun_gesture / wtc_prelude are byte-unchanged.
+_DEVELOP_SEAT_LIFT: dict[str, int] = {"descend": 12, "ascend": -12}
+
 
 def _cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:
     """The cell's (up, down) diatonic reach from its anchor -- the running sum's range.
@@ -70,15 +83,18 @@ def _cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:
 
 def _bar_bases(
     *, slot, roles: _LineRoles, frame_key: str, fig_inst, sup_inst,
-    up: int, down: int,
+    up: int, down: int, develop: "str | None",
 ) -> tuple[int, int]:
     """Seat the figure root and the support root for one bar's chord, each near its
     register role's target (finding #0072). The figure seat only reserves the ROOT
     anchor's own cell -- its up-reach above and, via a raised floor, its down-reach below,
     each plus the snap cushion -- so the seating window stays wide; the higher rotation
-    anchors (third, fifth) are kept in compass by rotation_anchors itself, not the seat."""
+    anchors (third, fifth) are kept in compass by rotation_anchors itself, not the seat.
+    A DEVELOP span shifts the figure target by ``_DEVELOP_SEAT_LIFT`` so a descend opens high
+    and marches down (an ascend the mirror); a state span keeps the plain target."""
+    fig_target: int = roles.fig_target + _DEVELOP_SEAT_LIFT.get(develop, 0)
     fig_base: int = voice_base_pos(
-        slot=slot, frame_key=frame_key, target_midi=roles.fig_target,
+        slot=slot, frame_key=frame_key, target_midi=fig_target,
         max_offset=up + _REACH_CUSHION,
         inst_low=fig_inst.sounding_low + 2 * (down + _REACH_CUSHION),
         inst_high=fig_inst.sounding_high,
@@ -92,6 +108,34 @@ def _bar_bases(
         max_offset=0, inst_low=sup_inst.sounding_low, inst_high=sup_inst.sounding_high,
     )
     return fig_base, sup_base
+
+
+def _bar_fig_notes(
+    *, spec: FigurationSpec, cell, fig_base: int, up: int, down: int, fig_inst,
+    bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
+) -> list[RawNote]:
+    """One bar's figure notes. A DEVELOP span rides the cell as a rosalia (marches down/up per
+    statement -- travel/develop); otherwise the cell rotates the chord (root/3rd/5th, arched by
+    bar parity: odd bars sweep up, even bars down, so the figure arches bar to bar and a repeating
+    harmonic sequence de-correlates) -- a STATEMENT of the head, byte-identical for spun_gesture,
+    which never sets spun_develop."""
+    rosalia = _ROSALIA.get(spec.spun_develop)
+    if rosalia is not None:
+        return rosalia(
+            cell=cell, start_anchor=fig_base, bar_start=bar_start, bar_end=bar_end,
+            pos_midi=pos_midi, up_reach=up, down_reach=down,
+            inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
+        )
+    anchors = rotation_anchors(
+        base_pos=fig_base, up_reach=up, down_reach=down,
+        inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, pos_midi=pos_midi,
+    )
+    if bar % 2 == 0:
+        anchors = list(reversed(anchors))
+    return spin_bar_figure(
+        cell=cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
+        bar_end=bar_end, metre=metre, pos_midi=pos_midi,
+    )
 
 
 def render_spun_span(
@@ -129,34 +173,12 @@ def render_spun_span(
         slot = slot_at(grid=harmonic_grid, onset=bar_start)
         fig_base, sup_base = _bar_bases(
             slot=slot, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
-            sup_inst=sup_inst, up=up, down=down,
+            sup_inst=sup_inst, up=up, down=down, develop=spec.spun_develop,
         )
-        # DEVELOP the cell: a "descend" span rides it as a descending rosalia (the motif
-        # marches down per statement -- travel/develop); otherwise the cell rotates the
-        # chord (root/3rd/5th, arched by bar parity) -- a STATEMENT of the head (byte-
-        # identical for spun_gesture, which never sets spun_develop).
-        if spec.spun_develop == "descend":
-            fig_notes = spin_bar_descend(
-                cell=cell, start_anchor=fig_base, bar_start=bar_start, bar_end=bar_end,
-                pos_midi=pos_midi,
-            )
-        else:
-            anchors = rotation_anchors(
-                base_pos=fig_base, up_reach=up, down_reach=down,
-                inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
-                pos_midi=pos_midi,
-            )
-            # Alternate rotation direction by bar parity: odd bars sweep the cell UP the
-            # chord (root->3rd->5th), even bars DOWN. This arches the figure bar to bar
-            # instead of climbing the same staircase, and de-correlates a repeating harmonic
-            # sequence (a station recurring an odd number of bars later lands on the opposite
-            # parity, so the two cycles are no longer byte-identical bars).
-            if bar % 2 == 0:
-                anchors = list(reversed(anchors))
-            fig_notes = spin_bar_figure(
-                cell=cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
-                bar_end=bar_end, metre=metre, pos_midi=pos_midi,
-            )
+        fig_notes = _bar_fig_notes(
+            spec=spec, cell=cell, fig_base=fig_base, up=up, down=down, fig_inst=fig_inst,
+            bar=bar, bar_start=bar_start, bar_end=bar_end, metre=metre, pos_midi=pos_midi,
+        )
         raw[roles.fig_voice].extend(fig_notes)
         sup_notes, prev_sup_pos = second_voice(
             fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=roles.fig_is_upper,

@@ -1,0 +1,48 @@
+# base_recipes.yaml -- the shared device-schedule ISA bindings (authored-as-data, A003).
+# docs/Tier3_Design/device_schedule_executor.md S2. Loaded ONCE by the executor (not per
+# type): the per-type files keep schedule+members; the verb/device/rule VOCABULARY is shared.
+#
+# All weights are integers 0..100 (grammar_yaml_schema.md notation). A verb binds to ONE
+# realisation primitive; a device binds to ONE policy + its harmony op + span_bars; a rule binds
+# to ONE checker + a scope. Unknown primitive/policy/checker or a bad scope -> fail loud
+# (grammar_recipes.py).
+verbs:
+  V.subject:    {realize: state_subject}                       # the drawn invariant cell
+  V.arpeggio:   {realize: broken_chord}                        # chord-tone arpeggiation
+  V.scale:      {realize: scale}                               # stepwise run
+  V.hold:       {realize: hold}                                # a sustained pedal tone
+  V.suspension: {realize: suspend}                             # a prepared 4-3 suspension
+  V.trill:      {realize: oscillate}                           # a written-out trill/neighbour
+
+# span_bars = the device's characteristic length (data); R (not this) is the length knob (S1.2).
+# develop: state = the cell rotates in place | descend/ascend = a rosalia (restate a step lower/
+# higher). expands is CONSULTED where a policy draws (pedal upper verb, close tells) and
+# descriptive for spin (the figure IS the invariant cell, honesty ledger S10).
+#
+# D.pedal.expands is {V.arpeggio: 100}, NOT the mined {arpeggio ~60, scale ~40}: the shipped pedal
+# renderer (figuration_pedal) realises the arpeggio family only, so drawing V.scale would label a
+# bar with a verb the renderer did not realise (D003). Per-bar scale figuration in the gather is a
+# finding (device_schedule_executor.md S13 / workflow/findings).
+devices:
+  D.sequence.down: {policy: spin,    harmony: {op: sequence, dir: down}, develop: descend, span_bars: 6, expands: {V.subject: 100}}
+  D.sequence.up:   {policy: spin,    harmony: {op: sequence, dir: up},   develop: ascend,  span_bars: 6, expands: {V.subject: 100}}
+  D.trade:         {policy: spin,    harmony: {op: sequence, dir: down}, develop: state, swap_period_bars: 2, span_bars: 4, expands: {V.subject: 100}}
+  D.modulate:      {policy: spin,    harmony: {op: modulate, step: fifth}, develop: descend, span_bars: 4, expands: {V.subject: 100}}
+  D.solo:          {policy: spin,    harmony: {op: solo}, develop: state, span_bars: 6, expands: {V.subject: 100}}
+  # D.imitate is realised as a plain SPIN this pass (the prior executor's fallback): REAL two-voice
+  # imitation is deferred (device_schedule_executor.md S11) and unreachable in the fortspinnung
+  # transition matrix, but the imitative TYPE emits it, so the executor must still size + realise
+  # it. Kept a state spin so every type composes; the imitative rework will re-bind it (S11/S13).
+  D.imitate:       {policy: spin,    harmony: {op: sequence, dir: down}, develop: state, span_bars: 4, expands: {V.subject: 100}}
+  D.pedal:         {policy: pedal,   harmony: {op: pedal, degree: 5}, span_bars: 3, expands: {V.arpeggio: 100}, bass_verb: V.hold}
+  D.close:         {policy: cadence, harmony: {op: cadence, strength: 5, locus: home}, span_bars: 2, expands: {V.suspension: 55, V.trill: 45}}
+
+# A rule binds a checker to a scope: global (every note) | {phase: X} | {device: X}. The global
+# rules are ENFORCED by piece_checker post-realisation (A007, not reimplemented); R.roleBraid /
+# R.picardy are realisation LEVERS wired where they bite; ALL rules are DECLARED here and SURFACED
+# in the trace with their scope (S5/S10).
+rules:
+  R.metricConsonance: {enforce: metric_consonance, scope: global}
+  R.roleBraid:        {enforce: role_braid,        scope: global}
+  R.noParallels:      {enforce: no_parallels,      scope: global}
+  R.picardy:          {enforce: raise_final_third, scope: {phase: close}}

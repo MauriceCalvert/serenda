@@ -21,6 +21,7 @@ from common.domain import (
 )
 from tracer_faults import Fault
 from tracer_plan_lines import plan_lines
+from tracer_tree import TraceNode, TraceTreeSink
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -32,6 +33,10 @@ class PipelineTracer:
         self._lines: list[str] = []
         self._name: str = "trace"
         self._output_dir: Path | None = None
+        # Tree mode (device_schedule): a model hands over a whole indented tree; the sink also
+        # collects the faults/scores for the footer (S8.4). A fresh tracer per run (reset_tracer),
+        # so no reset in start() is needed.
+        self._tree: TraceTreeSink | None = None
 
     def start(
         self,
@@ -63,6 +68,13 @@ class PipelineTracer:
         if not TRACE_ENABLED:
             return
         self._lines.append(line)
+
+    def trace_tree(self, root: TraceNode) -> None:
+        """Open tree mode with a whole indented trace tree (device_schedule VM, S8). When present
+        it REPLACES the flat line dump at serialise time; the sink also collects the faults/scores
+        (reported by the gate after render) for the footer."""
+        if not TRACE_ENABLED: return   # noqa: E701  (one-line guard: M008 footprint)
+        self._tree = TraceTreeSink(root)
 
     def trace_render_section(
         self,
@@ -103,6 +115,7 @@ class PipelineTracer:
             return
         errors: int = sum(1 for f in faults if f.severity == "error")
         warnings: int = len(faults) - errors
+        if self._tree is not None: self._tree.set_faults(errors=errors, warnings=warnings)  # noqa: E701
         self._lines.append(
             f"Faults: {errors} error(s), {warnings} warning(s) "
             f"(criterion 2 counts errors; D012 tiers)"
@@ -116,11 +129,16 @@ class PipelineTracer:
         """Evaluation scorer dashboard block (v1_plan ruling 7)."""
         if not TRACE_ENABLED:
             return
+        if self._tree is not None: self._tree.set_scores(scores)   # tree-mode SCORES footer (S8.4)  # noqa: E701
         self._lines.append("Scores:")
         for name, value in scores.items():
             self._lines.append(f"  {name}: {value:.4f}")
 
     def get_output(self) -> str:
+        # Tree mode (a model handed over a whole tree): legend + indented tree + faults/scores
+        # footer, rendered by the sink -- the flat line dump is superseded. Every other model keeps
+        # the flat lines, unchanged (S8.4).
+        if self._tree is not None: return self._tree.render()   # noqa: E701
         return "\n".join(self._lines) + ("\n" if self._lines else "")
 
     def write(self, output_dir: Path | None = None) -> Path | None:

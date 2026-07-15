@@ -27,6 +27,7 @@ from tracer_pipeline import (  # noqa: F401  (re-exported for callers)
     PipelineTracer,
     set_trace_enabled,
 )
+from tracer_tree import TraceNode  # noqa: F401  (re-exported for callers)
 import tracer_pipeline as _tracer_pipeline
 
 
@@ -38,6 +39,8 @@ class Tracer(typing.Protocol):
     effect, gated by `TRACE_ENABLED`, and never reaches the engraved `.note`."""
 
     def trace_decision(self, line: str) -> None: ...
+
+    def trace_tree(self, root: "TraceNode") -> None: ...
 
     def trace_render_section(
         self,
@@ -79,6 +82,9 @@ class NullTracer:
     (Phase 2). Production wires the real `PipelineTracer` at the driver edge."""
 
     def trace_decision(self, line: str) -> None:
+        return None
+
+    def trace_tree(self, root: "TraceNode") -> None:
         return None
 
     def trace_render_section(

@@ -1,0 +1,60 @@
+"""Parse + validate one device recipe (split from grammar_recipes for M008).
+
+Defensive: base_recipes.yaml is external data, assumed faulty until proven otherwise -- every
+field is type/range/vocabulary checked with a message that names the fix (S9/S12 must-reject
+fixtures: unknown policy, unknown harmony op, bad develop mode, unknown verb in expands).
+"""
+from __future__ import annotations
+
+from device_schedule.device_isa import DEVELOP_MODES, HARMONY_OPS, POLICIES
+from device_schedule.recipe_types import DeviceRecipe, HarmonyOp
+
+
+def parse_device(
+    name: str, raw: object, *, known_verbs: frozenset[str], source: str,
+) -> DeviceRecipe:
+    """One ``devices:`` entry -> a validated DeviceRecipe."""
+    assert isinstance(raw, dict), f"{source}: device {name!r} must be a map, got {type(raw).__name__}"
+    policy: object = raw.get("policy")
+    assert policy in POLICIES, (
+        f"{source}: device {name!r} policy {policy!r} is unknown; known: {sorted(POLICIES)}")
+    span: object = raw.get("span_bars")
+    assert isinstance(span, int) and span > 0, (
+        f"{source}: device {name!r} span_bars must be a positive int, got {span!r}")
+    develop: object = raw.get("develop", "state")
+    assert develop in DEVELOP_MODES, (
+        f"{source}: device {name!r} develop {develop!r} is unknown; known: {sorted(DEVELOP_MODES)}")
+    swap: object = raw.get("swap_period_bars")
+    assert swap is None or (isinstance(swap, int) and swap > 0), (
+        f"{source}: device {name!r} swap_period_bars must be a positive int or absent, got {swap!r}")
+    bass: object = raw.get("bass_verb")
+    assert bass is None or bass in known_verbs, (
+        f"{source}: device {name!r} bass_verb {bass!r} is not a known verb; known: {sorted(known_verbs)}")
+    return DeviceRecipe(
+        name=name, policy=str(policy), harmony=_harmony(name, raw.get("harmony"), source=source),
+        span_bars=int(span), develop=str(develop),
+        expands=_expands(name, raw.get("expands", {}), known_verbs=known_verbs, source=source),
+        swap_period_bars=swap, bass_verb=None if bass is None else str(bass))
+
+
+def _harmony(name: str, raw: object, *, source: str) -> HarmonyOp:
+    assert isinstance(raw, dict) and "op" in raw, (
+        f"{source}: device {name!r} needs a harmony map carrying an 'op'")
+    op: object = raw["op"]
+    assert op in HARMONY_OPS, (
+        f"{source}: device {name!r} harmony op {op!r} is unknown; known: {sorted(HARMONY_OPS)}")
+    return HarmonyOp(op=str(op), dir=raw.get("dir"), step=raw.get("step"),
+                     degree=raw.get("degree"), strength=raw.get("strength"), locus=raw.get("locus"))
+
+
+def _expands(
+    name: str, raw: object, *, known_verbs: frozenset[str], source: str,
+) -> tuple[tuple[str, int], ...]:
+    assert isinstance(raw, dict) and raw, (
+        f"{source}: device {name!r} expands must be a non-empty map of verb->weight")
+    for verb, weight in raw.items():
+        assert verb in known_verbs, (
+            f"{source}: device {name!r} expands names unknown verb {verb!r}; known: {sorted(known_verbs)}")
+        assert isinstance(weight, int) and weight > 0, (
+            f"{source}: device {name!r} expands[{verb!r}] must be a positive int weight, got {weight!r}")
+    return tuple(sorted((str(v), int(w)) for v, w in raw.items()))

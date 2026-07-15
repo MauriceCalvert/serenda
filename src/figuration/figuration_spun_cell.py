@@ -51,6 +51,12 @@ _IMPERFECT_CONSONANCES: frozenset[int] = (
 # searched an octave either side so it can sit on the figure's side within compass.
 _SUPPORT_OFFSETS: tuple[int, ...] = (0, 2, 4)
 _SUPPORT_OCTAVES: tuple[int, ...] = (-2, -1, 0, 1, 2)
+# The support stays within this many diatonic positions (one octave) of its register SEAT
+# (base_pos), so it cannot drift into the deep bass over a long descending-fifths sequence -- it
+# re-octaves (an idiomatic octave reset) rather than plunging note-by-note and then leaping back
+# at the next section seam. A PREFERENCE (not a hard filter): an out-of-band chord tone is still
+# taken when the band + the clear/consonance constraints leave nothing in band.
+_SUPPORT_BAND: int = 7
 # The peer counter-line moves at most a 6th (5 diatonic steps) per onset, so it steps/
 # arpeggiates within a register band instead of leaping octaves between chord tones.
 _PEER_MAX_STEP: int = 5
@@ -154,32 +160,54 @@ def spin_bar_figure(
     return notes
 
 
-_DESCEND_STEP: int = 1        # a diatonic 2nd: each rosalia restatement steps one scale degree down
-_ARTIC_LAST: Fraction = Fraction(1, 8)   # the descending motif LEANS on its last note (an 8th)
+# Each rosalia restatement steps one diatonic degree in the develop direction (a 2nd).
+_ROSALIA_STEP: dict[str, int] = {"descend": -1, "ascend": 1}
+_ARTIC_LAST: Fraction = Fraction(1, 8)   # the develop motif LEANS on its last note (an 8th)
+# Whole-octave wraps the marching anchor may take to stay born-in-compass -- a small bound; a
+# compass too narrow for the cell at all is a config error the exit guard then names (L003).
+_MAX_OCTAVE_WRAPS: int = 4
 
 
 def _articulated(durations: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
-    """The motif's rhythm with an agogic LEAN on its final note (at least an 8th), so a
-    descending rosalia ARTICULATES each restatement instead of running solid 16ths -- a
-    developed rhythm (a treatment), not the mined contour changed. A no-op if the last note
-    is already long enough."""
+    """The motif's rhythm with an agogic LEAN on its final note (at least an 8th), so a develop
+    rosalia ARTICULATES each restatement instead of running solid 16ths -- a developed rhythm
+    (a treatment), not the mined contour changed. A no-op if the last note is already long."""
     assert durations, "cannot articulate an empty rhythm"
     return durations[:-1] + (max(durations[-1], _ARTIC_LAST),)
 
 
-def spin_bar_descend(
-    *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
+def _in_compass_anchor(
+    *, anchor: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
     pos_midi: PosMidi,
+) -> int:
+    """Wrap *anchor* by whole octaves until the cell's whole reach (anchor + up_reach down to
+    anchor - down_reach) fits the instrument compass, so a marching rosalia never overshoots the
+    born-in-compass bound (L003): at the ceiling it drops an octave and keeps travelling, at the
+    floor it leaps one. Bounded; the exit guard is the final net for a pathologically narrow
+    compass."""
+    a: int = anchor
+    for _ in range(_MAX_OCTAVE_WRAPS):
+        if pos_midi(a + up_reach) > inst_high:
+            a -= 7
+        elif pos_midi(a - down_reach) < inst_low:
+            a += 7
+        else:
+            break
+    return a
+
+
+def _spin_bar_rosalia(
+    *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
+    pos_midi: PosMidi, step: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
 ) -> list[RawNote]:
-    """Tile the cell across [bar_start, bar_end) as a DESCENDING SEQUENCE -- a rosalia.
-    Each successive statement opens one diatonic step below the last (``_DESCEND_STEP``),
-    so the mined motif MARCHES DOWN the scale instead of rotating root/third/fifth in place:
-    the fortspinnung ``follow`` device (the BWV 779 sequence) expressed in diatonic-position
-    space (a step down = anchor - 1). Each statement is ARTICULATED (an agogic lean on its
-    last note) so the develop sections carry a rhythmic profile, not a solid-16th ribbon.
-    The anchor re-seats to *start_anchor* (this bar's chord seat) at the bar line, so the
-    descent stays within the bar's harmony -- a directed descending gesture per chord as the
-    stations travel."""
+    """Tile the cell across [bar_start, bar_end) as a diatonic SEQUENCE -- a rosalia. Each
+    successive statement opens one diatonic *step* from the last (-1 = down, +1 = up), so the
+    mined motif MARCHES instead of rotating root/third/fifth in place: the fortspinnung ``follow``
+    device (the BWV 779 sequence) in diatonic-position space. Each statement is ARTICULATED (an
+    agogic lean on its last note) so the develop sections carry a rhythmic profile, not a
+    solid-16th ribbon. The anchor re-seats to *start_anchor* at each bar (this bar's chord seat)
+    and octave-wraps to stay in compass, so the directed gesture stays within the bar's harmony
+    and its instrument."""
     durs: tuple[Fraction, ...] = _articulated(cell.durations)
     cell_span: Fraction = sum(durs, Fraction(0))
     assert cell_span > 0, f"spun cell has non-positive total duration {cell_span}"
@@ -187,6 +215,9 @@ def spin_bar_descend(
     t: Fraction = bar_start
     anchor: int = start_anchor
     while t < bar_end:
+        anchor = _in_compass_anchor(
+            anchor=anchor, up_reach=up_reach, down_reach=down_reach,
+            inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
         stmt: list[tuple[Fraction, Fraction]] = _statement_notes(
             start=t, durations=durs, limit=bar_end)
         positions: list[int] = _cell_positions(
@@ -194,24 +225,60 @@ def spin_bar_descend(
         for (onset, dur), p in zip(stmt, positions):
             notes.append((onset, dur, pos_midi(p), (p % 7) + 1))
         t = t + cell_span
-        anchor = anchor - _DESCEND_STEP
+        anchor = anchor + step
     return notes
 
 
-_PEER_STEP: Fraction = Fraction(1, 8)   # the peer's base currency: an 8th note (half the 16th figure)
+def spin_bar_descend(
+    *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
+    pos_midi: PosMidi, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
+) -> list[RawNote]:
+    """A DESCENDING rosalia: each statement opens one diatonic step below the last."""
+    return _spin_bar_rosalia(
+        cell=cell, start_anchor=start_anchor, bar_start=bar_start, bar_end=bar_end,
+        pos_midi=pos_midi, step=_ROSALIA_STEP["descend"], up_reach=up_reach,
+        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high)
+
+
+def spin_bar_ascend(
+    *, cell: GestureCell, start_anchor: int, bar_start: Fraction, bar_end: Fraction,
+    pos_midi: PosMidi, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
+) -> list[RawNote]:
+    """The MIRROR rosalia: each statement opens one diatonic step ABOVE the last, so
+    D.sequence.up genuinely rises rather than folding onto D.sequence.down."""
+    return _spin_bar_rosalia(
+        cell=cell, start_anchor=start_anchor, bar_start=bar_start, bar_end=bar_end,
+        pos_midi=pos_midi, step=_ROSALIA_STEP["ascend"], up_reach=up_reach,
+        down_reach=down_reach, inst_low=inst_low, inst_high=inst_high)
+
+
+_PEER_STEP: Fraction = Fraction(1, 8)   # the peer's base grid: an 8th note (half the 16th figure)
+# Per-bar peer rhythm patterns (present 8th-slots of a bar), cycled by bar index so the counter-
+# line is NOT wall-to-wall quavers (operator ear 2026-07-15): running 8ths, calm quarters, a mixed
+# bar, a syncopated long-short bar. Position-driven (V001) -> deterministic. Slot 0 (the downbeat)
+# is always present; a note is held to the NEXT onset, so the gaps become quarters / dotted values.
+_PEER_RHYTHMS: tuple[tuple[int, ...], ...] = (
+    (0, 1, 2, 3, 4, 5, 6, 7),   # running 8ths (busy)
+    (0, 2, 4, 6),               # quarters (calm, breathing)
+    (0, 1, 2, 4, 6, 7),         # mixed: 8-8-q-q-8-8
+    (0, 3, 4, 7),               # syncopated: long-short-long-short
+)
 
 
 def peer_onsets_in_bar(*, bar_start: Fraction, bar_end: Fraction) -> list[Fraction]:
-    """The peer voice's onsets across one bar: an 8th-note grid. Half the figure's 16th
-    currency, so the two voices interlock at near-equal density (the moving counter-line
-    of a Bach 2-part invention) rather than a held drone. Metre-general: an 8th always
-    aligns to the 16th figure grid."""
-    onsets: list[Fraction] = []
-    t: Fraction = bar_start
-    while t < bar_end:
-        onsets.append(t)
-        t = t + _PEER_STEP
-    return onsets
+    """The peer voice's onsets across one bar, from a per-bar rhythm pattern cycled by bar index
+    (V001), so the counter-line varies -- running 8ths, calm quarters, mixed, syncopated -- instead
+    of a wall of quavers. Metre-general: slots are 8th positions; only those inside the bar are
+    kept and the downbeat is always present, so a note held to the next onset yields the pattern's
+    quarter/dotted values."""
+    bar_length: Fraction = bar_end - bar_start
+    bar_index: int = int(bar_start / bar_length) if bar_length > 0 else 0
+    pattern: tuple[int, ...] = _PEER_RHYTHMS[bar_index % len(_PEER_RHYTHMS)]
+    onsets: list[Fraction] = [
+        bar_start + slot * _PEER_STEP for slot in pattern
+        if bar_start + slot * _PEER_STEP < bar_end
+    ]
+    return onsets or [bar_start]
 
 
 def _fig_sounding(*, fig_notes: list[RawNote], onset: Fraction) -> int:
@@ -268,9 +335,10 @@ def _support_pos(
     )
     target: int = prev_pos if prev_pos is not None else base_pos
     return min(cands, key=lambda ps: (
-        ps[1],                                     # an imperfect consonance first
-        0 if (ps[0] - base_pos) % 7 == 0 else 1,   # then the root
-        abs(ps[0] - target),                       # then voice-led (stepwise)
+        ps[1],                                          # an imperfect consonance first
+        0 if abs(ps[0] - base_pos) <= _SUPPORT_BAND else 1,  # then stay near the register seat
+        0 if (ps[0] - base_pos) % 7 == 0 else 1,        # then the root
+        abs(ps[0] - target),                            # then voice-led (stepwise)
     ))[0]
 
 
@@ -382,13 +450,13 @@ def spin_bar_peer(
     peer_onsets: list[Fraction], bar_end: Fraction, metre: tuple[int, int],
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
 ) -> tuple[list[RawNote], int]:
-    """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per
-    peer onset (8th-note currency), held to the next onset -- so the second voice runs at
-    NEAR-EQUAL density to the figure and interlocks with it, instead of holding one drone
-    chord tone per strong beat. Strong beats land on chord tones consonant with the figure;
-    weak 8ths admit stepwise passing tones; the line never crosses the figure and prefers
-    contrary motion (real Bach 2-voice invention texture, docs/Tier3_Design/
-    baroque_grammar_dialogue_rework.md). Returns the notes + last position."""
+    """One bar's PEER voice for the dialogue texture: a moving melodic line, one 8th-note per peer
+    onset -- so the second voice runs near the figure's density and interlocks with it, instead of
+    a drone. Each note is capped at an 8th (never HELD across a skipped slot), so a sparse rhythm
+    pattern breathes as 8th-notes-with-rests rather than a sustained note; a held note over the
+    moving 16th figure would complete a D013 parallel the attack-time veto cannot see. Strong beats
+    land on chord tones consonant with the figure; weak 8ths admit stepwise passing tones; the line
+    never crosses the figure and prefers contrary motion. Returns the notes + last position."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     fig_pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
@@ -406,7 +474,7 @@ def spin_bar_peer(
             fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
             is_strong=is_strong_beat_onset(onset, metre),
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
-        notes.append((onset, end - onset, pos_midi(pos), (pos % 7) + 1))
+        notes.append((onset, min(end - onset, _PEER_STEP), pos_midi(pos), (pos % 7) + 1))
         prev = pos
     assert prev is not None, "a dialogue bar has no peer onset"
     return notes, prev

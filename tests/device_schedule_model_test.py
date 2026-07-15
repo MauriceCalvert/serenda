@@ -8,7 +8,8 @@ NOTE signatures are asserted by the round-trip test (device_schedule_roundtrip_t
 from driver import compose
 
 from composition_model import MODELS, get_model
-from composition_model.device_schedule_model import _key_journey, _prog, _tile
+from composition_model.device_schedule_model import _key_journey, _tile
+from device_schedule.device_isa import next_progression
 
 
 def _compose(genre: str = "prelude_fortspinnung", seed: int = 1000, home_key: str = "C"):
@@ -39,17 +40,22 @@ def check_all_five_types_compose():
 
 
 def check_form_is_sectional_and_tiles_contiguously():
-    figs = sorted(_compose().plan.figurations, key=lambda f: f.start_bar)
+    # the figuration spans tile without overlap; the ONLY gap between consecutive spans is the
+    # final cadence bars (the V->I arrival sits between the body and the plagal-tag span).
+    result = _compose()
+    figs = sorted(result.plan.figurations, key=lambda f: f.start_bar)
     assert len(figs) >= 2, "a schedule prelude should have multiple sections"
+    cad_bars = {b for c in result.plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
     for a, b in zip(figs, figs[1:]):
-        assert b.start_bar == a.start_bar + a.bars, f"gap/overlap at bar {a.start_bar}->{b.start_bar}"
+        gap = set(range(a.start_bar + a.bars, b.start_bar))
+        assert gap <= cad_bars, f"unexpected gap {sorted(gap)} between figs at {a.start_bar}->{b.start_bar}"
 
 
 def check_repeated_spins_differ():
     # seed 1000's plan revisits sequence.down; the continuous fifths cursor must give the two
     # spins different harmony (no literal repeat) even though both sit in the home key.
     spins = [f for f in sorted(_compose().plan.figurations, key=lambda f: f.start_bar)
-             if f.figure_family == "spun_gesture"]
+             if f.figure_family == "spun_dialogue"]
     assert len(spins) >= 2, "seed 1000 should spin at least twice"
     assert len({f.progression for f in spins}) == len(spins), \
         f"two spins share a progression -> literal repeat: {[f.progression for f in spins]}"
@@ -89,8 +95,37 @@ def check_key_journey_steps_at_modulate():
     assert keys[0] == "C" and "G" in keys and keys[-1] == "C", f"journey must C -> G -> home, got {j}"
 
 
+def check_total_bars_is_sum_of_span_bars():
+    # length is EMERGENT: total bars == sum of each walked device's recipe span_bars (S1.2) PLUS
+    # the fixed plagal tag, floored. Falsifies any code path where length ignores the recipe spans.
+    from composition_model.device_schedule_model import _recipes, _PLAGAL_TAG_BARS, _MIN_TOTAL_BARS
+    r = _compose()
+    model = get_model("device_schedule")
+    chain = model._plan_devices(r.brief)
+    expected = max(_MIN_TOTAL_BARS + _PLAGAL_TAG_BARS,
+                   sum(_recipes().span_bars(d) for d in chain) + _PLAGAL_TAG_BARS)
+    assert model.resolve_total_bars(brief=r.brief, requested=None) == expected
+
+
+def check_R_is_the_length_knob():
+    # R is the SOLE length knob: over many seeds the mean length at a low R is strictly less than
+    # at a high R (falsifies any path where length ignores R).
+    import dataclasses
+    model = get_model("device_schedule")
+    base = _compose().brief
+
+    def mean_len(r):
+        return sum(model.resolve_total_bars(
+            brief=dataclasses.replace(base, seed=s, schedule_r=r), requested=None,
+        ) for s in range(1000, 1040)) / 40
+
+    assert mean_len(0.3) < mean_len(0.95), "R must drive length: low R must be shorter than high R"
+
+
 def check_prog_advances_cursor():
+    # the fifths cursor lives in device_isa now (next_progression); it must advance so
+    # successive spans get a different harmonic phase (no literal repeat).
     cur = [0]
-    a = _prog(3, cur)
-    b = _prog(3, cur)
+    a = next_progression(bars=3, cursor=cur)
+    b = next_progression(bars=3, cursor=cur)
     assert cur[0] == 6 and a != b, f"cursor must advance so successive spans differ: {a} {b}"
