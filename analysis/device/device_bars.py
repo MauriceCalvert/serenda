@@ -11,19 +11,34 @@ import re
 import sqlite3
 
 
-def parse_bars(s: object) -> set[int]:
-    """The set of bar numbers a 'bars' string references (ranges a-b, lists, voice-prefixed)."""
+def parse_voice_bars(s: object) -> list[tuple[str | None, int]]:
+    """The (voice, bar) cells a 'bars' string references, in order. Voice is 'S'/'A'/'T'/'B'/'Bn'
+    or None (voiceless). Tolerates the model's messy formats: 'S:1,17 A:3' (space-separated voice
+    switch), 'B2:4-6' (digit-suffixed voice), '17 A:3' (a bare bar then a voice switch). A voice
+    prefix applies to every following bar-term until the next prefix. This is the single source of
+    truth for the 'bars' grammar; `parse_bars` is its voice-agnostic projection (L017)."""
     if not s:
-        return set()
-    out: set[int] = set()
-    clean = re.sub(r"[A-Za-z]+\s*:", "", str(s))
-    for tok in re.split(r"[;,]", clean):
-        m = re.match(r"^\s*(\d+)\s*-\s*(\d+)\s*$", tok)
+        return []
+    text = re.sub(r"\s+([SATB]\d?\s*:)", r";\1", str(s))     # a space before a voice token -> ';'
+    out: list[tuple[str | None, int]] = []
+    cur: str | None = None
+    for tok in re.split(r"[;,]", text):
+        tok = tok.strip()
+        m = re.match(r"^([SATB]\d?)\s*:\s*(.*)$", tok)
         if m:
-            out.update(range(int(m.group(1)), int(m.group(2)) + 1))
-        elif tok.strip().isdigit():
-            out.add(int(tok.strip()))
+            cur, tok = m.group(1), m.group(2).strip()
+        rng = re.match(r"^(\d+)\s*-\s*(\d+)$", tok)
+        if rng:
+            out.extend((cur, b) for b in range(int(rng.group(1)), int(rng.group(2)) + 1))
+        elif tok.isdigit():
+            out.append((cur, int(tok)))
     return out
+
+
+def parse_bars(s: object) -> set[int]:
+    """The set of bar numbers a 'bars' string references -- the voice-agnostic projection of
+    `parse_voice_bars` (L017: one parser, one grammar)."""
+    return {b for _voice, b in parse_voice_bars(s)}
 
 
 def span(item: dict) -> "tuple[int, int] | None":

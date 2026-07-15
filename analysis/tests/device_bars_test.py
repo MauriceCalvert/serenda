@@ -1,7 +1,7 @@
 """Falsifiable guards for the device-analyser bar-span helpers (device_bars)."""
 from __future__ import annotations
 
-from analysis.device.device_bars import parse_bars, span, total_bars
+from analysis.device.device_bars import parse_bars, parse_voice_bars, span, total_bars
 from analysis.io.corpus_reader import open_ro
 
 _BWV846 = 1744  # bach.db piece id: WTC I Prelude 1 in C (the #0155 corrupt-bar case)
@@ -30,3 +30,24 @@ def check_total_bars_rebars_corrupt_bwv846(bach_db) -> None:
     conn = open_ro(bach_db)
     n = total_bars(conn, _BWV846)
     assert 20 <= n < 60, f"total_bars(BWV846)={n}; expected ~37 (SELECT MAX(tNote.bar) regressed if ~145)"
+
+
+def check_parse_voice_bars_keeps_voice_and_bar() -> None:
+    assert parse_voice_bars("S:1-2,5;A:6") == [("S", 1), ("S", 2), ("S", 5), ("A", 6)]
+    assert parse_voice_bars("1-34") == [(None, b) for b in range(1, 35)]
+
+
+def check_parse_voice_bars_fixes_dropped_bars() -> None:
+    """The three messy model formats the OLD parse_bars silently mangled (space-separated voice
+    switch, digit-suffixed voice, a bare bar then a voice). Rejects the pre-fix dropped-bar bug:
+    every asserted bar was LOST by the old regex."""
+    assert parse_voice_bars("S:1,17 A:3") == [("S", 1), ("S", 17), ("A", 3)]
+    assert parse_bars("S:1,17 A:3") == {1, 3, 17}          # old dropped 17 and 3
+    assert parse_bars("B2:4-6") == {4, 5, 6}               # old dropped all (Bn: unmatched)
+    assert parse_bars("17 A:3") == {3, 17}                 # old dropped both
+
+
+def check_parse_bars_is_projection_of_voice_bars() -> None:
+    """L017: parse_bars is exactly the bar-set projection of parse_voice_bars."""
+    for s in ("S:1,17 A:3,19", "3,5,7-10", "B2:10;A:50", ""):
+        assert parse_bars(s) == {b for _v, b in parse_voice_bars(s)}
