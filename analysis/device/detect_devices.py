@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from analysis.device.decorated_read import DecoratedPiece
 from analysis.device.detect_seq import sequence_devices
+from analysis.device.detect_texture import imitate_bars, trade_bars
 from analysis.device.device_bars import format_voice_bars
 
 _PEDAL_MIN_BARS: int = 2
@@ -61,7 +62,8 @@ def detect_devices(piece: DecoratedPiece) -> list[dict]:
     """Discovery-schema device entries detected over the piece (voiceless bars)."""
     body = _body(piece)
     spans: dict = {"D.solo": [b for b in body if len(piece.bars[b]) == 1],
-                   "D.pedal": _pedal(piece, body), "D.close": _close(piece, body)}
+                   "D.pedal": _pedal(piece, body), "D.close": _close(piece, body),
+                   "D.trade": trade_bars(piece, body), "D.imitate": imitate_bars(piece, body)}
     spans.update(sequence_devices(piece, body))
     return [{"name": name, "bars": format_voice_bars([(None, b) for b in bars]),
              "definition": f"detected: {len(bars)} bars"}
