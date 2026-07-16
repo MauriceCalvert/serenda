@@ -18,6 +18,13 @@ humanisation_intensity: 0.4
 default_affect:      Full
 metre:               [4, 4]
 voice_count:         2
+# The render binding: two voices played by ONE harpsichord (harpsichord.yaml).
+# A keyboard genre MUST name an ensemble to be publishable -- there is no
+# default-instrument render (FluidSynth retired 2026-07-08), so publish_piece
+# refuses a genre that binds none. The binding is composition-invariant here: a
+# device_schedule genre states no subject, so the consort compass clamp does not
+# re-span the .note.
+ensemble:            harpsichord
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4
