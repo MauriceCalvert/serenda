@@ -21,7 +21,9 @@ _VOICE = re.compile(r"^\s+([SATBv]\d?):\s+(.*)$")
 @dataclass(frozen=True)
 class Tok:
     """One decorated note: midi pitch, scale-degree token, note-value denominator (0 = unknown),
-    dotted?, chord-tone?, decorator-flagged suspension?, and the raw FLAGS string."""
+    dotted?, chord-tone?, decorator-flagged suspension?, and the raw FLAGS string. `offset` and
+    `duration` (whole-note units) are populated only by the DB-structured path (db_structured); the
+    offset-free `.txt` leaves them 0.0 (finding #0166)."""
     midi:      int
     deg:       str
     rhy_denom: int
@@ -29,6 +31,8 @@ class Tok:
     chordtone: bool
     susp:      bool
     flags:     str
+    offset:    float = 0.0
+    duration:  float = 0.0
 
 
 @dataclass(frozen=True)
@@ -41,8 +45,8 @@ class DecoratedPiece:
     harm:     dict[int, tuple[str, str]]                # bar -> (first-half, second-half) harm labels
 
 
-def _tok(s: str) -> Tok:
-    """Parse one `PITCH:DEG:RHY:FLAGS` token (e.g. `A#4:b6:32:=P`)."""
+def parse_token(s: str) -> Tok:
+    """Parse one `PITCH:DEG:RHY:FLAGS` token (e.g. `A#4:b6:32:=P`) to a Tok (offset/duration 0)."""
     parts = s.split(":")
     assert len(parts) == 4, f"decorated token {s!r} is not PITCH:DEG:RHY:FLAGS (4 fields)"
     pitch, deg, rhy, flags = parts
@@ -72,6 +76,6 @@ def parse(text: str) -> DecoratedPiece:
             continue
         vm = _VOICE.match(line)
         if vm and bar:
-            bars[bar][vm.group(1)] = tuple(_tok(t) for t in vm.group(2).split())
+            bars[bar][vm.group(1)] = tuple(parse_token(t) for t in vm.group(2).split())
     return DecoratedPiece(piece_id=int(head.group(1)), tonic=head.group(2), mode=head.group(3),
                           n_voices=int(head.group(5)), bars=bars, harm=harm)

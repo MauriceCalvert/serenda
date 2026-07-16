@@ -31,3 +31,19 @@ def check_band_is_p25_p75_of_run_lengths() -> None:
     runs = [[_t(60)] * n for n in (2, 3, 4, 5)]
     assert vm.band(runs) == [3, 5]
     assert vm.band([]) == []
+
+
+def _ot(midi: int, offset: float, dur: float) -> Tok:
+    return Tok(midi=midi, deg="1", rhy_denom=16, dotted=False, chordtone=True, susp=False,
+               flags="=", offset=offset, duration=dur)
+
+
+def check_span_beats_measured_from_offsets() -> None:
+    """A run from onset 0.0 to 1.0 whole notes spans 4 quarter-note beats (#0166)."""
+    run = [_ot(60, 0.0, 0.25), _ot(62, 0.25, 0.25), _ot(64, 0.5, 0.25), _ot(65, 0.75, 0.25)]
+    assert vm.span_beats([run]) == [4, 4]
+
+
+def check_span_beats_skips_offsetless_txt_runs() -> None:
+    """`.txt` Toks carry duration 0 (no offsets) -> span_beats yields nothing, not a bogus 0."""
+    assert vm.span_beats([[_t(60), _t(62)]]) == []

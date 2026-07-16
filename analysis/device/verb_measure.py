@@ -80,3 +80,17 @@ def band(runs: list[Run]) -> list:
     if not xs:
         return []
     return [xs[len(xs) // 4], xs[(3 * len(xs)) // 4]]
+
+
+BEATS_PER_WHOLE: int = 4      # a beat = a quarter note (offset/duration are whole-note units)
+
+
+def span_beats(runs: list[Run]) -> list:
+    """[p25, p75] of each run's beat-extent, measured from onsets (finding #0166 -- needs
+    offset-bearing Toks from db_structured; runs off the offset-free `.txt` carry duration 0 and
+    are skipped). last_onset + last_dur - first_onset, in quarter-note beats, integer, min 1."""
+    xs = sorted(max(1, round((r[-1].offset + r[-1].duration - r[0].offset) * BEATS_PER_WHOLE))
+                for r in runs if r and r[-1].duration > 0)
+    if not xs:
+        return []
+    return [xs[len(xs) // 4], xs[(3 * len(xs)) // 4]]
