@@ -17,7 +17,7 @@ from analysis.device.verb_shapes import classify
 
 CORE: tuple[str, ...] = ("V.arpeggio", "V.scale", "V.trill", "V.osc_axis", "V.turn",
                          "V.neighbour", "V.hold", "V.suspension", "V.subject")
-_BIND: dict[str, str] = {"V.x.bariolage": "V.osc_axis", "V.x.osc-brokenint": "V.osc_axis",
+BIND: dict[str, str] = {"V.x.bariolage": "V.osc_axis", "V.x.osc-brokenint": "V.osc_axis",
                          "V.x.brokenthird-return-16": "V.osc_axis"}
 
 
@@ -55,7 +55,7 @@ def _collect(pieces: list, decos: dict) -> dict:
         if deco is None:
             continue
         for v in (p.get("verbs") or []):
-            resolved = _BIND.get(v["name"].strip(), v["name"].strip())
+            resolved = BIND.get(v["name"].strip(), v["name"].strip())
             for voice, bar in parse_voice_bars(v.get("bars")):
                 if resolved not in CORE:
                     residue[resolved] += 1

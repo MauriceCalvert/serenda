@@ -1,7 +1,8 @@
 """Falsifiable guards for the device-analyser bar-span helpers (device_bars)."""
 from __future__ import annotations
 
-from analysis.device.device_bars import parse_bars, parse_voice_bars, span, total_bars
+from analysis.device.device_bars import (format_voice_bars, parse_bars, parse_voice_bars, span,
+                                          total_bars)
 from analysis.io.corpus_reader import open_ro
 
 _BWV846 = 1744  # bach.db piece id: WTC I Prelude 1 in C (the #0155 corrupt-bar case)
@@ -51,3 +52,11 @@ def check_parse_bars_is_projection_of_voice_bars() -> None:
     """L017: parse_bars is exactly the bar-set projection of parse_voice_bars."""
     for s in ("S:1,17 A:3,19", "3,5,7-10", "B2:10;A:50", ""):
         assert parse_bars(s) == {b for _v, b in parse_voice_bars(s)}
+
+
+def check_format_voice_bars_inverts_parse() -> None:
+    """format_voice_bars is the inverse of parse_voice_bars (the DETECT pass emits with it)."""
+    assert format_voice_bars([("S", 1), ("S", 2), ("S", 3), ("S", 5), ("A", 7)]) == "S:1-3,5;A:7"
+    assert format_voice_bars([(None, 1), (None, 2), (None, 34)]) == "1-2,34"
+    cells = [("S", 1), ("S", 2), ("A", 5)]
+    assert set(parse_voice_bars(format_voice_bars(cells))) == set(cells)

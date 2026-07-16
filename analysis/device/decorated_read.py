@@ -14,7 +14,7 @@ from dataclasses import dataclass
 _PC = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 _PITCH = re.compile(r"^([A-G]#?)(-?\d+)$")
 _HEADER = re.compile(r"# piece (\d+)\s+tonic (\S+) (\w+)\s+bars (\d+)\s+voices (\d+)")
-_BAR = re.compile(r"^-- bar\s+(\d+)\b")
+_BAR = re.compile(r"^-- bar\s+(\d+)(?:\s+harm\s+(\S+)\|(\S+))?")
 _VOICE = re.compile(r"^\s+([SATBv]\d?):\s+(.*)$")
 
 
@@ -38,6 +38,7 @@ class DecoratedPiece:
     mode:     str
     n_voices: int
     bars:     dict[int, dict[str, tuple[Tok, ...]]]     # bar -> voice-label -> notes in order
+    harm:     dict[int, tuple[str, str]]                # bar -> (first-half, second-half) harm labels
 
 
 def _tok(s: str) -> Tok:
@@ -59,15 +60,18 @@ def parse(text: str) -> DecoratedPiece:
     head = _HEADER.search(text)
     assert head, "decorated text has no '# piece ... tonic ... bars ... voices ...' header"
     bars: dict[int, dict[str, tuple[Tok, ...]]] = {}
+    harm: dict[int, tuple[str, str]] = {}
     bar = 0
     for line in text.splitlines():
         bm = _BAR.match(line)
         if bm:
             bar = int(bm.group(1))
             bars[bar] = {}
+            if bm.group(2):
+                harm[bar] = (bm.group(2), bm.group(3))
             continue
         vm = _VOICE.match(line)
         if vm and bar:
             bars[bar][vm.group(1)] = tuple(_tok(t) for t in vm.group(2).split())
     return DecoratedPiece(piece_id=int(head.group(1)), tonic=head.group(2), mode=head.group(3),
-                          n_voices=int(head.group(5)), bars=bars)
+                          n_voices=int(head.group(5)), bars=bars, harm=harm)

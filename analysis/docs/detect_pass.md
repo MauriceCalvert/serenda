@@ -1,0 +1,83 @@
+# The DETECT pass + single-pass `analyse.py` (Item 3) — design
+
+Operator 2026-07-15. Model DISCOVERY (Part 2) finds NEW vocabulary by pattern-matching; it is a
+Workflow fan-out, one agent per piece — fine for 48 preludes, ruinous for 555 Scarlatti sonatas.
+**DETECT** is its deterministic counterpart: given the CATALOGUED vocabulary, re-derive the
+verb/device/rule labels over a decorated piece with **no model**. Discover a saturating *sample*
+to extend the catalogue; DETECT the whole corpus. This is the Scarlatti-scale enabler.
+
+## 1. The contract: DETECT emits the discovery schema (drop-in)
+
+`device_relations.grammar(pieces, conn)` and `extract_type_grammars` already consume the Part-2
+discovery JSON — a list of pieces, each `{piece_id, mode, tonic, voices, verbs[], devices[],
+rules[]}` where each item is `{name, bars, definition}` and `bars` is the voice-scoped string
+`parse_voice_bars` reads. **DETECT emits exactly that schema**, so relations + per-type grammars
+run unchanged on detected labels. DETECT is a deterministic substitute for the discovery step —
+nothing downstream knows the difference.
+
+## 2. Verbs — reuse the item-1 partition (already built)
+
+`verb_shapes.classify` is the verb detector. Over every voice-bar of a decorated piece it names
+the verbs present; aggregate the (voice, bar) cells per verb and format them back into a `bars`
+string (`format_voice_bars`, the inverse of `parse_voice_bars`). Coverage and the confusion
+profile are the item-1 numbers (95% on wtc_prelude). No new verb logic — item 1 built it
+detect-ready on purpose.
+
+## 3. Devices — structural detectors, ranked by feasibility (item-1 critique)
+
+Over the decorated piece (which now carries the per-half-bar `harm N:M` labels —
+`decorated_read` extended to keep them):
+- **`D.sequence.down` / `.up`** — EASY. The bar-initial harmonic root falls / rises by a
+  consistent interval across ≥ `SEQ_MIN_BARS` bars (read the root straight off `harm`).
+- **`D.pedal`** — a single bass scale-degree sustained or restruck across ≥ `PEDAL_MIN_BARS`.
+- **`D.solo`** — a run of bars with exactly one sounding voice.
+- **`D.close`** — the final cadence: a dominant→tonic `harm` motion in the last bars.
+- **`D.modulate`** — a sustained shift of the `harm` key-area (a tonicisation held ≥2 bars).
+- **`D.trade`** — HARD + ill-posed: the decorator tags running texture, not a literal
+  carrier-swap, and a single-voice piece has no voice to swap to (grammar_yaml_schema.md:130).
+  DETECT scopes it to a **decorator-observable running-texture marker** (≥2 voices each carrying
+  the fastest subdivision, alternating bar-to-bar), and drops the ambiguous single-voice case to
+  residue. A per-device DETECT-vs-model agreement number is reported so an ill-posed detector
+  fails visibly, not silently.
+- **`D.imitate`** — a subject-shaped head restated in another voice at a bar lag (basic; the real
+  imitative core is deferred, as in the executor).
+
+## 4. Rules — structural substrate detectors
+- **`R.metricConsonance`** — chord-tone (`=`) on the strong sub-beats across the body.
+- **`R.roleBraid`** — no held tone exceeds the hold-cap while another voice runs.
+- **`R.motoPerpetuo`** — every body bar carries an unbroken stream of the fastest present
+  subdivision in ≥1 voice.
+
+## 5. `analyse.py` — the single pass
+`read → decorate → detect → relations → grammar.yaml`, folded beside `run.py`/`form_digest`.
+For one piece: `load_piece → device_probe.decorate → decorated_read.parse → detect.detect_piece
+→ (discovery-schema dict)`. For a workset: map over its pieces, emit a `discovery_raw.json`
+(byte-compatible with the model's), then `device_relations.grammar` + `extract_type_grammars`.
+`total_bars` is ~7.5 s/piece — batch it with ONE `GROUP BY` query over the workset, never
+per-piece (the Scarlatti cost driver).
+
+## 6. Acceptance — the label-level round-trip (precision/recall)
+`detect_eval.py`: run DETECT over wtc_prelude and compare to the committed model
+`discovery_raw.json` (ground truth) — per-category, per-verb/device **precision & recall** at
+cell granularity. This is the objective gate the ear-oracle problem does not block (the
+label-level analogue of the executor round-trip). A detector below a stated floor is reported,
+not tuned. Verbs inherit the item-1 confusion; devices get their own agreement table.
+
+## 7. Scarlatti scale (the payoff, a follow-on run)
+Not 555 model agents. `cluster` pieces by a cheap texture/feature signature → model-discover a
+**saturating SAMPLE** per cluster (loop-until-dry: keep sampling until K rounds add no new vocab)
+→ **author a detector per new recurring primitive (an explicit manual step, not automatic
+detect-all)** → DETECT all 555 deterministically → cluster device-paths into types →
+per-type grammar. DETECT reproduces only vocabulary with an authored detector; the residue
+fraction is a first-class metric.
+
+## 8. Modules (M008; pure core, IO shell)
+`decorated_read` (+harm), `voice_bars_format` (or a `format_voice_bars` in `device_bars`),
+`detect_verbs.py`, `detect_devices.py`, `detect_rules.py`, `detect.py` (orchestrate →
+discovery-schema piece), `detect_eval.py` (the P/R gate), `analyse.py` (the DB→grammar driver).
+Each ships positive+negative tests (E004) and the P/R gate is the falsifiable acceptance.
+
+## 9. Milestone vs follow-on
+This item ships the DETECT machinery + `analyse.py` + the wtc_prelude P/R gate (the core, fully
+testable). The 555-sonata Scarlatti RUN (needs the big DBs + the sample-discover loop) is the
+documented next application, not part of the first landing.

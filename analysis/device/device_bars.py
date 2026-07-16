@@ -41,6 +41,36 @@ def parse_bars(s: object) -> set[int]:
     return {b for _voice, b in parse_voice_bars(s)}
 
 
+def _compress(bars: list[int]) -> str:
+    """Sorted bar list -> compact ranges, e.g. [1,2,3,5] -> '1-3,5'."""
+    out: list[str] = []
+    i = 0
+    while i < len(bars):
+        j = i
+        while j + 1 < len(bars) and bars[j + 1] == bars[j] + 1:
+            j += 1
+        out.append(f"{bars[i]}-{bars[j]}" if j > i else str(bars[i]))
+        i = j + 1
+    return ",".join(out)
+
+
+_VOICE_RANK: dict = {None: -1, "S": 0, "A": 1, "T": 2, "B": 3, "B2": 4, "B3": 5}
+
+
+def format_voice_bars(cells: list) -> str:
+    """The inverse of `parse_voice_bars`: (voice|None, bar) cells -> a compact 'bars' string
+    ('S:1-3,5;A:7', or '1-34' voiceless), voices in high->low decoration order. The DETECT pass
+    emits the discovery schema with this."""
+    by_voice: dict = {}
+    for voice, bar in cells:
+        by_voice.setdefault(voice, set()).add(bar)
+    parts: list[str] = []
+    for voice in sorted(by_voice, key=lambda v: _VOICE_RANK.get(v, 99)):
+        rng = _compress(sorted(by_voice[voice]))
+        parts.append(f"{voice}:{rng}" if voice else rng)
+    return ";".join(parts)
+
+
 def span(item: dict) -> "tuple[int, int] | None":
     """The (min, max) bar of a discovered item, or None if it parses to no bars."""
     bs = parse_bars(item.get("bars", ""))

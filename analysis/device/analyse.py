@@ -1,0 +1,57 @@
+"""Single-pass analyser (item 3): DB -> decorate -> DETECT -> the discovery schema.
+
+The deterministic replacement for the model-discovery Workflow. For one piece: infer the key,
+decorate (device_probe), parse (decorated_read), DETECT (detect.detect_piece) -> a discovery-schema
+dict. For a workset: map over its pieces and write a detected `discovery_raw.json` (byte-compatible
+with the model's), which `device_relations_cli`/`extract_type_grammars` then turn into a grammar --
+no model step. The heavy `total_bars` lives downstream in relations (batch it there for scale).
+
+  python -m analysis.device.analyse --piece 1744 --corpus <dir>      # one-piece smoke
+  python -m analysis.device.analyse --workset wtc_prelude --corpus <dir>
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+from analysis.device.detect import detect_piece
+from analysis.device.device_probe import decorate, guess_key
+from analysis.device.decorated_read import parse
+from analysis.io.corpus_reader import load_piece, open_ro
+from analysis.io.worksets import default_corpus, load_workset, select_workset, workset_path
+
+_PKG = Path(__file__).resolve().parent.parent            # analysis/
+
+
+def analyse_piece(conn, pid: int) -> dict:
+    """DB piece id -> the DETECTed discovery-schema dict (decorate is deterministic)."""
+    tonic, mode = guess_key(load_piece(conn, pid).rows)
+    return detect_piece(parse(decorate(conn, pid, tonic, mode)))
+
+
+def run(workset: str, corpus_dir: str) -> list:
+    """DETECT every piece of a workset -> the discovery-schema list (model-discovery drop-in)."""
+    ws = load_workset(workset_path(workset))
+    conn = open_ro(os.path.join(corpus_dir, ws.db))
+    ids = sorted(select_workset(conn, ws).values())
+    return [analyse_piece(conn, pid) for pid in ids]
+
+
+if __name__ == "__main__":                               # CLI entry (L016: print only here)
+    ap = argparse.ArgumentParser(description="Single-pass DETECT analyser (item 3).")
+    ap.add_argument("--workset", default=None)
+    ap.add_argument("--piece", type=int, default=None)
+    ap.add_argument("--corpus", default=default_corpus())
+    ns = ap.parse_args()
+    if ns.piece is not None:
+        _conn = open_ro(os.path.join(ns.corpus, "bach.db"))
+        print(json.dumps(analyse_piece(_conn, ns.piece), indent=1))
+    else:
+        assert ns.workset, "give --piece <id> or --workset <name>"
+        _pieces = run(ns.workset, ns.corpus)
+        _out = _PKG / "runs" / ns.workset / "detected_raw.json"
+        _out.parent.mkdir(parents=True, exist_ok=True)
+        _out.write_text(json.dumps(_pieces, indent=1), encoding="utf-8")
+        print(f"DETECTed {len(_pieces)} pieces -> {_out}")

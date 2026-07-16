@@ -34,6 +34,12 @@ def check_token_fields() -> None:
     assert p.bars[2]["S"][0].rhy_denom == 32
 
 
+def check_harm_labels_captured() -> None:
+    p = parse(_TEXT)
+    assert p.harm[1] == ("1:M", "1:M")                   # both half-bars, from '-- bar 1 harm 1:M|1:M'
+    assert p.harm[2] == ("5:M", "5:M")
+
+
 def check_rejects_headerless_text() -> None:
     """A text with no piece header is a hard error (fail loud, not silent empty)."""
     with pytest.raises(AssertionError):

@@ -13,25 +13,14 @@ import argparse
 import json
 from pathlib import Path
 
-from analysis.device import verb_mine, verb_recipes
-from analysis.device.decorated_read import parse
+from analysis.device import discovery_io, verb_mine, verb_recipes
 
 _PKG = Path(__file__).resolve().parent.parent            # analysis/
 
 
-def _load_decorated(workset: str) -> dict:
-    decos: dict = {}
-    for f in sorted((_PKG / "discovery" / workset / "decorated").glob("*.txt")):
-        deco = parse(f.read_text(encoding="utf-8"))
-        decos[deco.piece_id] = deco
-    return decos
-
-
 def run(workset: str) -> tuple:
-    disc = _PKG / "discovery" / workset / "discovery_raw.json"
-    assert disc.is_file(), f"discovery not found: {disc} -- run the analyser discovery first"
-    pieces = json.loads(disc.read_text(encoding="utf-8"))
-    recipes, evidence = verb_mine.mine(pieces, _load_decorated(workset))
+    pieces = discovery_io.load_discovery(workset)
+    recipes, evidence = verb_mine.mine(pieces, discovery_io.load_decorated(workset))
     out = _PKG / "runs" / workset
     out.mkdir(parents=True, exist_ok=True)
     (out / "verb_recipes.yaml").write_text(verb_recipes.emit_yaml(recipes), encoding="utf-8")
