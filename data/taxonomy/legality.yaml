@@ -29,7 +29,7 @@ forms:
   imitative:
     legal_idioms: [dialogue, fortspinnung]
   periodic:
-    legal_idioms: [chordal, broken_chord, walking_bass, batterie]
+    legal_idioms: [chordal, broken_chord, walking_bass, batterie, arioso]
   variation:
     legal_idioms: [broken_chord, chromatic, walking_bass, chordal, pedal,
                    suspension_chain, scalar]

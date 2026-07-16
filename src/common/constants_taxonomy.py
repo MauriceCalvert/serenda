@@ -37,6 +37,7 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "suspension_chain",   # durezze e ligature
     "batterie",           # broken-octave hammering
     "bariolage",          # varied single-carrier passaggi with a reiterated axis
+    "arioso",             # cantabile singing melody over a pulsing chordal accompaniment
 })
 
 # The fortspinnung idiom name -- the load-bearing migration target (Phase 1):

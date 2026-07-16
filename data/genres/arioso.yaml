@@ -1,0 +1,42 @@
+name:                arioso
+# The cantabile arioso prelude (docs/Tier3_Design/arioso_prelude.md, WTC opening
+# archetype A4). A singing, ornamented top line -- sustained values punctuated by
+# sparse melismatic bursts and strong-beat appoggiatura/sigh figures resolving down
+# -- over a PULSING TRIAD accompaniment (bass + two inner voices struck on a
+# half-note pulse), slow chromatic harmony. The `idiom: arioso` surface on the
+# periodic Form's circle-of-fifths continuous spine: continuous modulation
+# (Am->Dm->Gm->Cm->Am) with ONE final PAC, no interior cadences. BWV853's fabric,
+# in A minor. Render with --home-key Am (a genre home_key is ignored by the
+# resolver; the Sehnsucht affect leads with Am, mode minor, if --home-key is omitted).
+occasion:            aria
+form:                periodic
+idiom:               arioso
+continuous_flow:     true
+humanisation_intensity: 0.5
+tempo:               66
+# Seufzer (the sigh) -- a minor lament affect whose rhythmic_archetype is
+# `suspensive`, the arioso's own suspension/appoggiatura character (and a VALID
+# curated km rhythm archetype; `mixed` has no templates). --home-key Am forces minor.
+default_affect:      Seufzer
+metre:               [4, 4]
+# The singing head comes from the subject generator (operator LAW): a SCALAR
+# (stepwise, cantabile) or triadic kopfmotiv suits a lyrical line. Without a bias
+# the archetype resolves to 'mixed', which has no curated kopfmotiv rhythm templates.
+archetype_bias:      [scalar, triadic]
+# A 2-bar subject: a 1-bar kopfmotiv leaves km_dur_cap == min_zone (a razor window
+# only running's shortest cells hit); 2 bars widen the cap so the suspensive lament
+# templates fit. Only the head's INTERVALS feed the arioso line (the surface rhythm
+# is arioso_rhythm), so the longer subject shapes the singing contour, nothing more.
+subject_length_bars: 2
+# harpsichord4: melody (voice 0) + a full-triad accompaniment (bass + two inner
+# voices) -- one keyboard, four note-streams, so the inner tones are real voices
+# that spell_and_emit spells together (not a struck chord crammed into one line).
+voice_count:         4
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+# A periodic genre carries no subject/answer knobs: PeriodicModel.plan_spine builds
+# the spine itself. The arioso rides the circle-of-fifths continuous variant.
+
+ensemble:            harpsichord4

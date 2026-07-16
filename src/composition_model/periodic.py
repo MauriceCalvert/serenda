@@ -51,9 +51,11 @@ from common.constants import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
+from composition_model.periodic_arioso import draw_arioso_sections
 from composition_model.periodic_development import _mark_development_span
 from figuration._skeleton import tonic_pedal_midi
 from figuration.gait_renderer import render_gait, render_gait_development
+from subject_source import DEFAULT_SUBJECT_SOURCE
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant, subdominant
@@ -79,6 +81,16 @@ _FINAL_CADENCE_SPANS: frozenset[int] = frozenset({2, 3})
 # comfortably covers the retransition plus the final cadence (<= 3 bars). The
 # floor the anchor allocator asserts against the requested length.
 _CIRCLE_MIN_AREA_BARS: int = 4
+
+
+def _is_arioso(brief: ResolvedBrief) -> bool:
+    """The cantabile-arioso surface idiom (arioso_prelude.md): a singing line over a
+    pulsing triad on the circle-of-fifths continuous spine. Selected BRIEF-DRIVEN (the
+    genre YAML's `idiom: arioso`), NOT by an env flag -- so an arioso genre is
+    self-contained at audition. Every circle-spine gate below reads
+    `PERIODIC_CIRCLE_OF_FIFTHS or _is_arioso(brief)`, so when the idiom is not arioso
+    the predicate equals the legacy env flag and the dance path stays byte-identical."""
+    return brief.idiom == "arioso"
 
 
 def _circle_of_fifths_areas(home_key: str, out_steps: int) -> list[str]:
@@ -154,15 +166,18 @@ class PeriodicModel(CompositionModel):
     # --- Seam 1: resolve -----------------------------------------------------
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
-        # Like figuration, the periodic model states no subject; supply inert,
-        # schema-valid defaults so the shared ResolvedBrief stays typed.
+        # Most periodic genres state no subject; supply inert, schema-valid defaults
+        # so the shared ResolvedBrief stays typed. The arioso idiom (alone among
+        # periodic genres) DOES draw a subject-generator head, so it may pin
+        # subject_length_bars/archetype_bias in its YAML -- read from merged with the
+        # legacy defaults, so every existing periodic genre is byte-identical.
         return ModelKnobs(
-            subject_length_bars=1,
+            subject_length_bars=int(merged.get("subject_length_bars", 1)),
             inversion_distances=[7] * (voice_count - 1),
             stretto="none",
             opening_degree=1,
             codetta="none",
-            archetype_bias=["scalar"],
+            archetype_bias=list(merged.get("archetype_bias", ["scalar"])),
         )
 
     def prepare_exordium(self, *, exordium_name: str, exordia_dir: Path) -> None:
@@ -194,6 +209,21 @@ class PeriodicModel(CompositionModel):
     def generate_pair(
         self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
+        # The arioso idiom's singing head MUST come from the subject generator
+        # (operator LAW 2026-07-13): draw the pair here so build_sections can reduce
+        # its kopfmotiv to the head cell (draw_arioso_sections). Every other periodic
+        # genre states no subject and returns None (byte-identical).
+        #
+        # The arioso uses ONLY the kopfmotiv as its singing cell -- it needs no
+        # multi-voice counterpoint. The 4-voice harpsichord RENDER would otherwise make
+        # the generator solve three countersubjects (which does not survive), so the
+        # head is drawn from a 2-VOICE sub-brief (one countersubject, reliably solvable,
+        # the fortspinnung config). The rendering voice_count (4) is untouched.
+        if _is_arioso(brief):
+            sub_brief: ResolvedBrief = replace(
+                brief, voice_count=2, inversion_distances=[7],
+            )
+            return DEFAULT_SUBJECT_SOURCE.generate(brief=sub_brief)
         return None
 
     # --- Seam 2a: spine (binary I->V || V->I, the override) ---------------------
@@ -212,11 +242,12 @@ class PeriodicModel(CompositionModel):
         cadence_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
-        if PERIODIC_CIRCLE_OF_FIFTHS:
+        if PERIODIC_CIRCLE_OF_FIFTHS or _is_arioso(brief):
             # The continuous, modulating spine (operator 2026-07-08): the tune
             # spins DOWN the circle of fifths and back, cadencing only home. This
             # replaces the whole binary I->V || V->I spine below, so it returns
-            # early -- the two time-governors do not mix.
+            # early -- the two time-governors do not mix. The arioso idiom rides
+            # this spine brief-driven (arioso_prelude.md); no env flag needed.
             return self._plan_circle_of_fifths_spine(
                 brief=brief, total_bars=total_bars, arc=arc, scoring=scoring,
                 metre=metre, templates_path=templates_path,
@@ -434,6 +465,20 @@ class PeriodicModel(CompositionModel):
             )
             for fg in figurations
         ]
+        if _is_arioso(brief):
+            # The cantabile-arioso surface (arioso_prelude.md): overlay the subject-
+            # generator head cell, the singing/bass register trajectories, the per-bar
+            # rhythm-class schedule and the slow lingering cycle onto every span. Drawn
+            # here (A005), consuming content_rng AFTER the legacy variant/cycle draws so
+            # the dance stream is untouched.
+            assert pair is not None, (
+                "the arioso idiom needs a subject pair -- PeriodicModel.generate_pair "
+                "draws it when idiom == 'arioso'; a None pair means the seam did not run"
+            )
+            figurations = draw_arioso_sections(
+                figurations=figurations, pair=pair, scoring=scoring,
+                total_bars=total_bars, content_rng=content_rng,
+            )
         if PERIODIC_USE_MELODY_CORE:
             # Stage 2: every span after the first is a DEVELOPMENT (the binary's
             # second half / a return), so the melody core differentiates it from
@@ -460,9 +505,10 @@ class PeriodicModel(CompositionModel):
             figurations = _mark_development_span(
                 figurations=figurations, total_bars=total_bars,
             )
-        if PERIODIC_CIRCLE_OF_FIFTHS:
+        if PERIODIC_CIRCLE_OF_FIFTHS or _is_arioso(brief):
             # The continuous, modulating contract (one final PAC home, a journey
             # that actually travels the circle) -- the binary set would reject it.
+            # The arioso rides this same continuous contract (arioso_prelude.md).
             validate_periodic_continuous_invariants(
                 figurations=figurations, cadences=cadences, total_bars=total_bars,
                 home_key=brief.home_key, key_journey=key_journey,
@@ -482,8 +528,9 @@ class PeriodicModel(CompositionModel):
             figurations=figurations,
             tracer=tracer,
             # Circle mode gives each modulation a subtle V -> I arrival (operator
-            # 2026-07-08); the binary dance leaves the seams untouched.
-            tonicise_key_seams=PERIODIC_CIRCLE_OF_FIFTHS,
+            # 2026-07-08); the binary dance leaves the seams untouched. The arioso
+            # takes the same tonicised seams for its slow chromatic colour.
+            tonicise_key_seams=PERIODIC_CIRCLE_OF_FIFTHS or _is_arioso(brief),
         )
         return PlanSections(
             entries=[],
@@ -510,7 +557,19 @@ class PeriodicModel(CompositionModel):
         # every non-cadence bar), now realised as a tune, not a figure.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            if (
+            if _is_arioso(brief):
+                # The cantabile-arioso surface (arioso_prelude.md): a singing line
+                # (subject-generator head over sustained/melisma/sigh rhythm) over a
+                # pulsing triad accompaniment, on the circle-of-fifths spine. Lazy
+                # import so the OFF path warms no arioso machinery and stays
+                # byte-identical.
+                from figuration.arioso_renderer import render_arioso
+                gait_notes: list[Note] = render_arioso(
+                    spec=fg, scoring=scoring, bar_length=bar_length,
+                    metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                    tracer=tracer,
+                )
+            elif (
                 PERIODIC_USE_FORTSPINNUNG and fg.melody_develops
                 and not PERIODIC_CIRCLE_OF_FIFTHS
             ):
@@ -518,7 +577,7 @@ class PeriodicModel(CompositionModel):
                 # melody spun down in sequence over a soft-cost solver-voiced
                 # counterpoint, in the dance's own rhythm (render_gait_development).
                 # Gated so the OFF corpus is byte-identical; ear-gated, not guarded.
-                gait_notes: list[Note] = render_gait_development(
+                gait_notes = render_gait_development(
                     spec=fg, scoring=scoring, bar_length=bar_length,
                     metre=brief.metre, harmonic_grid=plan.harmonic_grid,
                     tracer=tracer,

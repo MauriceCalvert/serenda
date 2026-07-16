@@ -241,6 +241,12 @@ class FigurationSpec:
     # the WHEEL spins the developmental fort zone, not the tiny head incipit. None (the
     # default) for every other family/genre; the spun_thread renderer asserts it present.
     spin_model:   "GestureCell | None" = None
+    # The cantabile-arioso surface schedule (idiom: arioso, arioso_prelude.md): the
+    # planner-drawn per-bar rhythm classes + accompaniment voicing the arioso renderer
+    # reads. None (the default) for every other genre/idiom, which never sets it -- so
+    # they are byte-identical; render_arioso asserts it is present (A005: the planner
+    # must have drawn and carried it).
+    arioso_plan:  "AriosoPlan | None" = None
 
     def __post_init__(self) -> None:
         assert self.spun_develop in (None, "descend", "ascend"), (
