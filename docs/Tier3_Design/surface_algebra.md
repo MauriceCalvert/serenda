@@ -1,0 +1,237 @@
+# Tier3_Design — The Surface Algebra (a new sub-genre in minutes, not hours)
+
+Status: DESIGN (E001 — full design before code). No code here.
+Thesis: **a new sub-genre must be a DECLARATION over reusable note-making primitives,
+not a new set of renderers.** Today it is the latter, and that is the entire "hours" tax.
+
+Lineage: this is not greenfield. `src/realizer/` (the recipe-driven figuration realizer,
+`docs/Tier3_Design/recipe_driven_realizer.md`) is **already** a declarative primitive
+library — a `_REALIZERS` table (`realize_broken_chord`/`realize_scale`/`realize_osc_axis`/
+`realize_hold`), a `RealizeCtx` bundle, `pack_runs`, a `realize_companion` second voice, and
+the shared `spell_and_emit` tail. It stops at **figuration verbs**. The surface algebra
+generalises that same pattern to the whole note-making layer, so the composition_model's
+`render_body` becomes ONE recipe-driven dispatch instead of nine bespoke ones.
+
+Owner rulings this completes: **A002** (same engine for all transforms), **A003** (rules are
+data), **A001** (declarative dispatch), **D005** (compute patterns from a budget, don't
+predefine variants). Spine, harmony, cadence, and spelling already obey them; the **surface
+is the last unshared layer**.
+
+---
+
+## 1. Problem and root cause
+
+The composition_model layer already shares everything ABOVE the notes: `plan_spine`
+(key-journey + cadences), `plan_harmonic_grid`, the cadence engine, `subject_source`,
+`spell_and_emit`, `find_pair_parallels`, the register-seating primitives (`_skeleton`). What
+is NOT shared is **note-making**: each of the nine models has its own `render_body`
+(`composition_model/{imitative,figuration,fortspinnung,periodic,variation,sectional,
+ritornello,prelude_arch,device_schedule}.py`), each hand-wiring a bespoke pile of renderers
+(`render_figuration`, `render_spun_span`, `render_gait`, `render_melody_core`, `render_arioso`,
+`render_gait_development`, …).
+
+**Root cause (one sentence):** the note surface is produced by **per-genre renderers**, not by
+**per-genre CONFIGURATIONS of shared primitives**, so every new sub-genre re-implements —
+and re-debugs — the same four things (rhythm, melodic deployment, accompaniment texture,
+voicing/register), rediscovering register seating, chord-tone semantics, and voice-leading
+each time. The arioso cost five new modules and a 30-minute mole-whack for exactly this
+reason (build ledger: `arioso-prelude-idiom-built`; the mole-whack was register/chord-tone/
+voice-leading — all things a shared primitive would own once).
+
+---
+
+## 2. Goal and non-goals
+
+### 2.1 Goal
+A **surface algebra**: a small library of composable note-making primitives with fixed
+interfaces, and a **genre recipe** that selects them. A new sub-genre whose sound is a
+combination of existing primitives is a YAML declaration (minutes). One whose sound needs a
+new texture is that declaration **plus one ~40-SLOC primitive** — never five modules and a
+rediscovery of the substrate.
+
+### 2.2 Non-goals
+- **Not** a rewrite of the working layers. Spine, harmony, cadence, subject generator,
+  `spell_and_emit`, `find_pair_parallels`, `_skeleton`, and the entire `src/realizer/`
+  figuration library stay verbatim — they BECOME the algebra's primitives.
+- **Not** a big-bang migration. Strangler-fig: the recipe-driven `render_body` runs
+  alongside the bespoke ones, one model migrated at a time, each ear-gated before the old
+  path is deleted (A005 gives byte-reproducibility to check equivalence within a run).
+- **Not** an idiom/genre-content system. The mined grammar (`device_schedule` verb recipes)
+  is the **content** that parameterises the figuration primitives; the algebra is the
+  **authored form** it spins through. Consistent with `mined-grammar-is-the-only-way`.
+
+### 2.3 What the goal requires that this does NOT deliver (analysis, not deferral — D014)
+- **Musical judgement stays authored + ear-gated.** The algebra makes the ENGINEERING of a
+  sub-genre minutes; deciding what it should *sound* like, and the audition, remain a
+  conversation (`musical-life-and-no-automated-oracle`). That is where the time SHOULD go.
+- **A genuinely novel texture still costs one primitive.** The floor is ~40 SLOC + a
+  declaration — minutes, not zero. Escalation: §6, the primitive-authoring discipline.
+- **The contrapuntal genres do not fit the lead+accompaniment shape.** Imitative / fugue are
+  a solver-voiced N-part texture, not a lead over an accompaniment. The algebra covers the
+  **homophonic + figuration + melody-led** genres cleanly; imitative keeps its solver
+  `render_body` (or, later, becomes a distinct `contrapuntal` accompaniment primitive). Honest
+  boundary — §5.
+- **Each primitive must still be built RIGHT** (the tractability lesson): a construction
+  contract + a standalone isolation harness, §6. That discipline is paid once per primitive,
+  not once per genre — which is the whole point.
+
+---
+
+## 3. Architecture — five families, one engine, a recipe
+
+```
+  GENRE RECIPE (YAML, data — A003)
+    surface: {rhythm, deployment, accompaniment, voicing}      # + spine from the model
+        │
+        ▼
+  render_surface(recipe, spec, grid, scoring, carry)   ── ONE function, replaces 9 render_body
+    frame  = register_layout[recipe.register](ensemble, spec, grid)      # (5) register
+    rhythm = RHYTHM[recipe.rhythm](span=spec, frame, metre, bl)          # (2) rhythm
+    lead   = DEPLOY[recipe.deployment](cell, frame, rhythm, grid, spec)  # (3) deployment
+    lower  = ACCOMPANY[recipe.accompaniment](                            # (4) accompaniment
+                 lead, frame, grid, ranges, voicer=VOICER[recipe.voicing])
+    notes  = spell_and_emit({0: lead, **lower}, grid)   ── shared TAIL (verbatim)
+    assert_in_range(notes, scoring) ; seam_veto(notes, carry)
+    return notes, carry
+```
+
+Each `RHYTHM`/`DEPLOY`/`ACCOMPANY`/`VOICER`/`register_layout` is a **declarative table**
+(A001), exactly like `realize_table._REALIZERS` today. A sub-genre picks one key from each.
+The three RNG-free tables are the executor; every choice they need was drawn in the planner
+and carried on the spec (A005), unchanged from how `GaitVariant`/`AriosoPlan`/`MinedVerbRecipe`
+already work.
+
+---
+
+## 4. The five frozen interfaces (E002)
+
+All keyword-only (L020); all consume/produce the family's existing pre-spelling tuple
+`RawNote = (onset, duration, natural_midi, degree)` and `RawVoices = dict[int, list[RawNote]]`
+(`figuration/_emit.py`), so the shared `spell_and_emit` tail is untouched.
+
+**(1) Spine** — *already exists, not new.* `CompositionModel.plan_spine` + `build_sections`
+(registry-dispatched by composition_model name). Produces the key-journey, cadence plan,
+figuration spans, and `HarmonicGrid`. The algebra reuses it verbatim; the recipe's `spine` IS
+the composition_model + its params.
+
+**(2) Rhythm** — a bar's duration cells.
+```python
+Rhythm = Callable[..., list[list[Fraction]]]      # (*, span, frame, metre, bl) -> per-bar durs
+RHYTHM: dict[str, Rhythm]   # "uniform_currency" | "cantabile" | "dotted" | "gait_cell" | "alberti_pulse"
+```
+Existing instances to extract: `pack_runs`+mined currency (`realizer`), `arioso_rhythm`
+(sustain/melisma/sigh), the gait `_phrase_rhythm`.
+
+**(3) Deployment** — the LEAD voice's pitch line from a cell + goals + rhythm.
+```python
+Deploy = Callable[..., list[RawNote]]   # (*, cell, frame, rhythm, grid, span) -> lead line
+DEPLOY: dict[str, Deploy]   # "broken_chord" | "scale" | "osc_axis" | "spin" | "sequence_head" | "voice_led_cantabile"
+```
+Existing instances: the `realize_*` verb primitives (`realizer/`), `render_spun_span`
+(spin), `melody_core.fill_line` (sequence_head), `arioso_fill` (voice_led_cantabile).
+
+**(4) Accompaniment** — the LOWER voices from the realised lead + the grid.
+```python
+Accompany = Callable[..., RawVoices]    # (*, lead, frame, grid, ranges, voicer) -> lower voices
+ACCOMPANY: dict[str, Accompany]   # "companion" | "pulsing_triad" | "alberti" | "walking_bass" | "figure_complement" | "consonant_line"
+```
+Existing instances: `realize_companion` (support/peer/drone), `arioso_accompaniment`
+(pulsing_triad), the gait bass (`consonant_line`), the figuration bass-complement.
+
+**(5) Voicing + Register** — shared SERVICES injected into (4).
+```python
+Voicer = Callable[..., tuple[int, ...]]   # (*, candidates, prev, mel, committed) -> parallel-clean voicing
+VOICER: dict[str, Voicer]   # "consonant_line" | "voice_led_veto"
+register_layout: dict[str, Callable]      # "two_voice" | "keyboard_4voice" | "trio" -> per-voice ranges/frame
+```
+Existing instances: the gait `_gait_bass_pos` consonance walk, the arioso `voice_led_veto`
+(`candidate_voicings` ordered by voice-leading cost + `find_pair_parallels`), the
+`harpsichord`/`harpsichord4` hand-range split.
+
+**The tail is fixed, not a family:** `spell_and_emit(raw, grid)` → `assert_in_range` →
+`seam_veto` (`find_pair_parallels` vs the previous span's carry). Every genre gets it free.
+
+---
+
+## 5. Coverage — every existing genre as a recipe (validation)
+
+| Genre | rhythm | deployment | accompaniment | voicing |
+|---|---|---|---|---|
+| prelude / 846 arpeggio | uniform_currency | broken_chord | figure_complement (held_inner) | consonant_line |
+| fortspinnung | uniform_currency | spin | companion (thread) | consonant_line |
+| minuet (periodic gait) | gait_cell | sequence_head | consonant_line | consonant_line |
+| **arioso** | cantabile | voice_led_cantabile | pulsing_triad | voice_led_veto |
+| chaconne / ground | (per-variation) | (per-variation) | ground_bass | consonant_line |
+
+The five lead+accompaniment / figuration genres map cleanly — proof the algebra covers the
+built surface. **Boundary (honest):** `imitative` / `fugue` are solver-voiced N-part
+counterpoint, NOT a lead over an accompaniment; they keep their own `render_body` until (if
+ever) a `contrapuntal` accompaniment primitive earns its place. The recipe schema simply does
+not apply a `surface:` block to a contrapuntal Form.
+
+---
+
+## 6. The primitive-authoring discipline (why this also fixes tractability)
+
+Each primitive is built ONCE, standalone — which is what makes it cheap and correct, and
+what the arioso build skipped (the mole-whack diagnosis). Every new primitive ships with:
+
+1. **A construction contract** — an `ensure` at the mint point, on the primitive's domain
+   invariant: an accompaniment tone `ensure`s it is a chord tone of the slot; a melody note
+   `ensure`s it is in the singing band; a voicing `ensure`s no `find_pair_parallels` fault it
+   introduced. This converts a downstream symptom (a weird sonority ten bars later) into a
+   local, named failure at the source — the single biggest lever against the arioso-style
+   mole-whack. (Enforceable by lawcheck: a function returning `RawNote`/`RawVoices` with no
+   domain assert is a violation.)
+2. **A standalone harness fixture** — a hand-built `(grid, frame, cell)` fed straight to the
+   primitive, asserting the invariant on the output, runnable in milliseconds without the
+   full CP-SAT pipeline. This is what catches the MODEL errors a contract can't (you *see*
+   "both inner voices are B") — the discipline the arioso build lacked.
+
+The library is therefore not just a speed win; it is where the "build behaviour once,
+correctly" discipline finally has a home. A primitive's hard-won semantics (the corrected
+`chord_tone_degrees`, the harpsichord4 hand split, the voice-led veto) are captured once and
+every future genre inherits them.
+
+---
+
+## 7. Extraction plan — strangler-fig, seeded from the arioso
+
+The algebra is built INCREMENTALLY; nothing is rewritten big-bang.
+
+1. **Seed the library from what exists.** Create `src/surface/` with the four tables
+   (`RHYTHM`/`DEPLOY`/`ACCOMPANY`/`VOICER`) + `render_surface`. Register the arioso's
+   primitives (`cantabile`, `voice_led_cantabile`, `pulsing_triad`, `voice_led_veto`,
+   `keyboard_4voice`) — they already exist as `arioso_*` modules; give each the frozen
+   interface + a construction contract + a harness fixture (§6). `src/realizer/`'s figuration
+   verbs register as `DEPLOY` entries.
+2. **Prove "minutes" on the next sub-genre.** Author ONE new melody-led sub-genre (e.g. a
+   siciliano: `rhythm: dotted_compound`, reuse `pulsing_triad` + `voice_led_veto`) as a pure
+   recipe + at most one new rhythm primitive. Time it. This is the acceptance test of the
+   whole design.
+3. **Migrate one model at a time behind the recipe.** Point `periodic.render_body` at
+   `render_surface` when the brief carries a `surface:` block; keep the bespoke path otherwise.
+   Ear-gate the recipe path against the old one, then delete the old. Repeat for figuration,
+   fortspinnung, ground.
+4. **Let the interface emerge from TWO real users, not one.** Freeze each family's signature
+   only after two genres use it (arioso + the §7.2 sub-genre), so the abstraction is not
+   over-fit to a single texture.
+
+---
+
+## 8. Acceptance — the "minutes" test
+The design succeeds iff, after the seed (§7.1), a new lead+accompaniment sub-genre whose sound
+is a recombination of existing primitives is implemented as **a genre YAML `surface:` block +
+zero-to-one new primitive**, composes clean, and reaches an audition — timed in **minutes**.
+The musical design + ear-gate are excluded from that clock (they are the point, not the tax).
+
+## 9. Risks & deferred
+- **Interface leakage** — a primitive needs something the interface does not pass. Mitigation:
+  §7.4 (two users before freezing); the RawVoices/frame/grid trio already carries what all six
+  existing renderers use.
+- **The contrapuntal boundary** (§5) — imitative/fugue stay separate; a future `contrapuntal`
+  accompaniment primitive (solver-voiced) is the escalation, not v1.
+- **Migration risk** — mechanical refactors break imports (the arioso lesson). Strangler-fig
+  + per-primitive harness (§6) + A005 byte-reproducibility bound it; no big-bang.
+- **Deferred:** the mined-grammar CONTENT layer (verb-recipe mining) is orthogonal and already
+  exists (`analysis/device`); the algebra consumes it as figuration `DEPLOY` params.
