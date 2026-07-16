@@ -47,11 +47,12 @@ from device_schedule.grammar_load import ScheduleGrammar, load_schedule_grammar
 from device_schedule.grammar_recipes import load_recipes
 from device_schedule.recipe_types import Recipes
 from device_schedule.walk import walk_schedule
-from figuration.figuration_renderer import render_figuration
 from planner.cadence_planner import plan_cadences
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant, key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
+from composition_model.device_schedule_vm_route import render_one_span, resolved_plan
+from realizer.realize_seam import SpanCarry, empty_carry
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
@@ -225,13 +226,14 @@ class DeviceScheduleModel(CompositionModel):
         scoring: Scoring, bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
         solo_bars = self._solo_bars(brief, plan)
+        resolved = resolved_plan(brief=brief, plan=plan)         # None unless realizer=="vm"
         notes: list[Note] = []
         counts: dict[int, tuple[int, ...]] = {}
+        carry: SpanCarry = empty_carry()
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
-            span_notes = render_figuration(
-                spec=fg, scoring=scoring, bar_length=bar_length, metre=brief.metre,
-                harmonic_grid=plan.harmonic_grid, figure_family=family, tracer=tracer,
+            span_notes, carry = render_one_span(
+                fg=fg, brief=brief, plan=plan, scoring=scoring, bar_length=bar_length,
+                resolved=resolved, carry=carry, tracer=tracer,
             )
             if fg.start_bar in solo_bars:              # a solo device: drop the bass voice
                 span_notes = [n for n in span_notes if n.voice == 0]

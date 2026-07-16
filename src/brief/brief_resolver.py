@@ -93,6 +93,8 @@ def resolve(
         schedule_r=(None if merged.get("schedule_r") is None else float(merged["schedule_r"])),
         schedule_lambda=float(merged.get("schedule_lambda", 1.0)),
         schedule_mold=(None if merged.get("schedule_mold") is None else int(merged["schedule_mold"])),
+        realizer=str(merged.get("realizer", "legacy")),
+        base_subdivision=int(merged.get("base_subdivision", 16)),
         figure_family=genre.figure_family,
         figure_trading=genre.figure_trading,
         harmonic_shape=genre.harmonic_shape,

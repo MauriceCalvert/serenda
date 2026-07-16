@@ -113,6 +113,8 @@ def _brief_dict_from_args(args: argparse.Namespace) -> dict:
     if args.home_key is not None:
         _assert_home_key(args.home_key)
         brief["home_key"] = args.home_key
+    if getattr(args, "realizer", None) is not None:
+        brief["realizer"] = args.realizer      # the figuration engine knob (legacy|vm), D016
     return brief
 
 
@@ -157,6 +159,11 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--seed", type=int, action="append", default=None)
     parser.add_argument("--out", type=Path, default=Path("output") / "v1")
+    parser.add_argument(
+        "--realizer", choices=("legacy", "vm"), default=None,
+        help="figuration engine (device_schedule genres): 'vm' = the mined-grammar realizer "
+             "(src/realizer/); default legacy. Overrides the genre YAML `realizer:`.",
+    )
     parser.add_argument(
         "--tempo", type=int, default=None,
         help="override playback tempo (BPM); default uses the genre's tempo",

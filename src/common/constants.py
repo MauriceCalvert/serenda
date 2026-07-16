@@ -23,6 +23,8 @@ from common.constants_taxonomy import (
 
 from common.constants_piece import (
     DUCK_DB_MIN,
+    FIGURATION_DENOM_MIN,
+    FRAME_DENOM_MAX,
     LEAD_DB_MAX,
     MAX_FILL,
     MAX_RAMP_MS,
@@ -35,6 +37,7 @@ from common.constants_piece import (
     PIECE_ERROR_KINDS,
     PIECE_FAULT_KINDS,
     PIECE_FAULT_SEVERITIES,
+    PIECE_LEAP_MIN_SEMITONES,
     PIECE_MAX_SPACING_SEMITONES,
     PIECE_PERFECT_SEMITONE_CLASSES,
     PIECE_STEP_MAX_SEMITONES,
@@ -42,6 +45,7 @@ from common.constants_piece import (
     PIECE_VERTICAL_MIN_DURATION,
     PIECE_WARNING_KINDS,
     PL_ANCHOR_REGISTER_MARGIN_SEMITONES,
+    VERB_RUN_MIN_NOTES,
     VOICE_CROSSING_MIN_BAR_FRACTION,
 )
 

@@ -1,0 +1,34 @@
+"""The companion (holder) voice (recipe_driven_realizer.md S4.6 / S7.4).
+
+The runner runs the figure; the companion holds the frame the runner braids against (R.roleBraid).
+Phase 1's pedal-GATHER companion is a DRONE: the held pedal degree (dominant, degree 5) re-struck
+each strike and sustained -- a static pitch that can never form a parallel PERFECT by motion (D013)
+and whose dissonances the pedal exemption covers (R015 amended). The MOVING companions (`support`,
+`peer`) that enumerate chord-tone candidates and veto each via find_pair_parallels (S7.4.1) are a
+Phase-3 extension; Phase 1 needs only the drone.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+
+from realizer.realize_context import RawNote
+
+# The pedal re-strike period (a half note): the same pitch re-struck and held to the next, so the
+# span sounds as ONE continuous pedal on a plucked keyboard (mirrors figuration_pedal._PEDAL_STRIKE).
+_DRONE_STRIKE: Fraction = Fraction(1, 2)
+
+
+def drone_bar(
+    *, bar_start: Fraction, bar_end: Fraction, pedal_pitch: int, pedal_degree: int,
+) -> list[RawNote]:
+    """One drone bar: the fixed *pedal_pitch* re-struck each _DRONE_STRIKE and held to the next."""
+    out: list[RawNote] = []
+    strike = bar_start
+    max_strikes = int((bar_end - bar_start) / _DRONE_STRIKE) + 2      # L011 iteration bound
+    for _ in range(max_strikes):
+        if strike >= bar_end:
+            break
+        strike_end = min(strike + _DRONE_STRIKE, bar_end)
+        out.append((strike, strike_end - strike, pedal_pitch, pedal_degree))
+        strike = strike_end
+    return out

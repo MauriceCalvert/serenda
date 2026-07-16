@@ -186,3 +186,17 @@ class ResolvedBrief:
     # The mold piece_id for lambda<1 ("in the mold of BWV X"); None = pure type variety.
     # Read from `schedule_mold:`.
     schedule_mold:          int | None = None
+
+    # --- Recipe-driven realizer (recipe_driven_realizer.md, 2026-07-16) --------------
+    # The figuration engine (the "one big knob", D016): "legacy" (the budget-compute figure
+    # renderers) or "vm" (the mined-grammar realizer, src/realizer/). The VM lands DARK and is
+    # flipped per genre only after that genre's round-trip passes; a genre's surface is produced
+    # ENTIRELY by one engine (A002 migration invariant). Read from the genre YAML `realizer:` /
+    # the --realizer CLI override. Defaults "legacy" so every existing genre is unchanged; inert
+    # for every non-device_schedule model (only its render_body branches on it).
+    realizer:               str = "legacy"
+    # The genre's figuration GRAIN (the subdivision the mined currency is conditioned onto,
+    # condition_currency S6.4): 16 = the corpus dominant (a 16th-note prelude). A brief/genre knob
+    # (D016), NOT a corpus read. Read from the genre YAML `base_subdivision:`. Inert unless
+    # realizer=="vm"; defaults 16.
+    base_subdivision:       int = 16
