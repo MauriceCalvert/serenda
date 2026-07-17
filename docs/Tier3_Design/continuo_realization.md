@@ -1,304 +1,297 @@
-# Tier3_Design — Continuo Realization as a Texture
+# Tier3_Design — Continuo Realization as a Texture (single-companion form)
 
 Status: DESIGN (E001 — full end-to-end design before code; E002 — interfaces frozen here).
 No code in this document. This is the "separate document" deferred by
 `line_engine_socket.md` §11 (basso continuo as a texture that consumes the socket).
 
-This is a forward design (E008 — no byte-identity, no golden diff, no "sounds like the
-old one" gate). Acceptance is the falsifiable checkers of §9, not a comparison with any
-prior output.
+This is a forward design (E008 — no byte-identity, no golden diff, no "sounds like the old
+one" gate). Acceptance is the falsifiable checkers of §10.
 
-Owner subsystems unchanged: the surface algebra (`src/surface/`), the line-engine socket
-(`src/realizer/`), `HarmonicGrid`, `spell_and_emit`, and `find_pair_parallels` (the single
-L017/D013 authority). This document adds **one accompaniment primitive**, **one register
-layout**, and **one planner legality rule** — all additive.
+**This revision supersedes the first draft** (commit 10a5661). An adversarial pre-mortem across
+the real checker / scoring / spelling / notation code refuted the first draft's two framings —
+"continuo is an `ACCOMPANY` primitive" and "continuo is a post-pass over finished Notes." Both
+assumed an "untracked fill" the engine does not support. §2 records the invariants that forced
+this rewrite; the musical decisions (register partition, bass-gated rest, footprint refuse,
+legality) survive, re-homed onto a shape the engine can actually carry.
 
----
-
-## 0. Verdict — continuo is a SURFACE over two tracked voices, not a third voice
-
-Under the standing 2-voice ontology (soprano + bass are the only tracked lines; a chord is
-one harmonic gesture, not N voices), a basso-continuo texture is:
-
-- **soprano** — voice 0, a tracked line (a runner, or a fixed external soloist).
-- **continuo bass (LH)** — voice 1, a tracked line; *any narrow-band low bass idiom* selected
-  through the line-engine socket. Nothing new; walking bass is one legal choice among many.
-- **RH realization** — **untracked chordal fill** seated in the middle band. It is an
-  `ACCOMPANY` surface primitive (`surface_algebra.md` S4.4), a **sibling of `pulsing_triad`**
-  (`surface_accompany.py:42`), *not* a voice and *not* a line-engine companion.
-
-The RH realization is a pure function of `(HarmonicGrid, placed[bass], placed[soprano])` — the
-figured bass **determines** the realization, silences included. It is deterministic and
-engraved (A005/A008): two engravings of the same piece are byte-reproducible; only the
-humanisation pass past the engraving boundary may differ.
-
-**This is the historically exact texture, not a compromise.** A solo/trio sonata *is* two
-contrapuntal lines with a realized middle. The fullness comes from a **surface**, never from a
-third tracked line — which is precisely why it does not reintroduce the excised four-voice
-arioso texture (`harpsichord4`, deleted).
-
-**Relation to `line_engine_socket.md`.** The socket doc (§0, §11) frames continuo as a
-monophonic *follower* under `placed[upper] = soloist`. That is the **thin, "2.5-voice"
-reading** — a single inner line. This document specifies the **full** engraved realization: a
-multi-voice chordal `ACCOMPANY` surface. The two are the low- and high-density ends of one
-axis (§7); the socket follower remains valid for the 2.5-voice case and is not superseded.
+Owner subsystems unchanged: `HarmonicGrid`, `spell_and_emit` / `spell_lines`, `find_pair_parallels`
+(the single L017 authority), `check_piece`, and the scoring layer. This document adds **one
+co-emitting render path**, **one companion voicer**, **one narrow continuo-bass producer**, and
+**one register/refuse rule** — all additive.
 
 ---
 
-## 1. Root cause — why continuo is a surface, and where it already half-exists
+## 0. Verdict — continuo is a THREE-voice co-emitted texture; the RH is one subordinate voice
 
-The composer's fullness so far came either from tracked voices (the excised four-voice arioso)
-or from a single companion line (the socket follower). Neither is a figured-bass realization:
-the first is too many *voices*, the second too few *notes*. The realization is a **vertical
-stack of chord tones re-struck under a lead, seated in a register window, voice-led against the
-lines already placed** — which is exactly the `ACCOMPANY` family's job.
+The standing 2-voice rule governs the two independent **lines** (soprano, bass). Continuo adds
+**one subordinate companion voice** between them. Crucially: **the engine has no "untracked"
+category.** Every emitted note is a scored, monophonic, co-spelled, all-pairs-checked voice
+(§2). So this design does not pretend the RH is outside the voice system — it makes the third
+voice **pass every gate** rather than hide from them.
 
-That family already ships one member that is **90 % of a rhythmic continuo**: `pulsing_triad`
-(`surface_accompany.py:21`) — "the three lower voices as a parallel-clean triad struck on each
-metrical pulse," each bar's voicing the first the `find_pair_parallels` veto clears. It is
-merely seated *below* an arioso melody rather than *between* two outer voices. The file comment
-already reserves the slot: *"A companion ... and a walking_bass are the next entries (S7.4)."*
-The realization is one more entry beside them.
+- **soprano** — voice **0** (top register), a real line from the existing machinery.
+- **continuo companion (RH)** — voice **1** (middle register), ONE monophonic inner line,
+  subordinate: bass-gated to rest (§7), voice-led against **both** outer lines (§4). Not a
+  chord, not "untracked."
+- **continuo bass** — voice **2** (low register), from a **dedicated narrow-band producer** (§5),
+  not "any bass idiom."
 
-**Root cause (one sentence):** there is no `ACCOMPANY` primitive that seats a chord *between*
-two placed outer voices, vetoes against **both**, and gates itself to rest when the bass rises
-— so continuo cannot be expressed even though every ingredient exists.
+Voice indices are **register-ordered** (0 highest → 2 lowest) because the crossing check is
+index-based (§2.5). All three lines are produced as **raw natural-midi** and handed to **one**
+`spell_and_emit` together (§8), so chromatic spelling coordinates across them. The texture is
+deterministic (A005) and engraved before the humanisation boundary.
+
+**A chordal RH (2–3 note stacks) is deferred (§11).** The pre-mortem showed it is a genuine
+N-voice texture that re-enters the deleted four-voice arioso territory and arms fill-internal
+parallels plus the notation staff cap. The single companion is the safe, ear-first cut; it is
+also exactly the follower/companion `line_engine_socket.md` originally named for continuo.
 
 ---
 
-## 2. The three-band register layout
+## 1. Root cause — the first draft mis-modelled the engine
 
-The bands come from **one place** — the `register_layout` family (`surface_frame.py:42`), which
-produces a `SurfaceFrame` carrying `ranges: dict[int, tuple[int,int]]` per voice. A new entry
-`continuo` (the "two-voice / trio register" deferred at `surface_frame.py:8`, S7.4) partitions
-the instrument's compass into three non-overlapping bands:
+The first draft treated the RH as fill that lived outside the voice system: an `ACCOMPANY`
+primitive (which is melody-first and generates its own bass, so it cannot host an independent
+placed bass) or a post-pass over finished Notes (which cannot join cross-voice spelling). Both
+framings assumed the engine would let a "fill" escape the checker and scoring. It does not.
+
+**Root cause (one sentence):** in this engine a "note" IS a scored voice, subject to the full
+whole-piece vertical battery and cross-voice spelling — so continuo cannot be modelled as
+anything less than a real, co-emitted, gate-passing voice, and the design must be built around
+that, not around an "untracked" escape hatch.
+
+---
+
+## 2. The engine invariants this design obeys (the pre-mortem's confirmed constraints)
+
+These are the hard facts the design is built on. Each was confirmed by independent re-reading of
+the cited code.
+
+**2.1 Every emitted voice must be SCORED.** The born-in-compass exit `assert_in_range` throws
+"note is in unscored voice" for any note whose voice is absent from `scoring.assignments`
+(`range_guard.py:~22`); the crossing pair-selector asserts `voice_bodies` has a body for every
+voice present (`piece_checker_crossing.py:~100`). → The companion voice **must** be registered in
+`Scoring` (assignments, body, compass, capabilities). There is no "untracked" voice.
+
+**2.2 A voice must be MONOPHONIC.** `_split_by_voice` asserts each voice is monophonic
+(`piece_checker_timeline.py:~21`). → An RH **chord cannot be one voice**; a chord is N voices.
+The single companion has exactly one note at a time — this is why the thin form sidesteps the
+entire problem.
+
+**2.3 The WHOLE-PIECE vertical battery runs over ALL voice pairs.** `check_piece` runs
+parallel-perfects, strong-beat dissonance (R015), exposed-seconds, and voice-crossing over
+`_all_voice_pairs` (`piece_checker_applicator.py:~16,64`), and errors GATE the piece
+(`driver_pipeline.py:~209`). → A "two-sided veto" is not enough on its own; the companion must be
+clean against the same all-pairs walk the checker runs. With **one** companion voice the new
+pairs are exactly (0,1) and (1,2) — there is no fill-internal pair (the chordal form's hazard).
+
+**2.4 Consonance is defined; a strong-beat 4th/2nd/7th gates.** The consonant set excludes the
+perfect fourth and all seconds/sevenths (`PIECE_CONSONANT_SEMITONE_CLASSES = {0,3,4,7,8,9}`,
+`constants_piece.py:~18`). → The companion must be consonant with **both** outer lines on strong
+beats, or model a genuine suspension that resolves down by step. Parallels and dissonance are
+**independent** checks; clearing one does not clear the other.
+
+**2.5 Voice-crossing is INDEX-based.** For a pair `(va < vb)`, crossed ⇔ `na.pitch < nb.pitch`
+(`piece_checker_crossing.py:~67`) — it assumes the lower index is the higher-pitched line, and on
+a single harpsichord all voices share one body so every pair is visited. → Indices **must**
+descend by register: soprano 0, companion 1, bass 2. The continuo render path owns this indexing
+(it re-labels the bass from its usual voice 1 to voice 2).
+
+**2.6 Spelling is CROSS-VOICE and works on RAW lines.** `spell_lines` suppresses a raised leading
+tone in one line when another line emits the natural pc in the same slot window (false-relation
+avoidance, `grid_harmony_spelling.py:~140`), operating on raw natural-midi before concert
+pitch. → The companion must be produced as **raw natural-midi** and spelled in the **same**
+`spell_and_emit` call as soprano+bass; a pass over already-spelled Notes engraves false relations
+and vetoes in the wrong representation.
+
+**2.7 `candidate_voicings` synthesizes its own bass.** It computes and seats a bass at a fixed
+target (`_ARIOSO_BASS_TARGET_MIDI = 43`), floors inner voices on static ranges, takes only a
+melody *ceiling* as dynamic input, and does **no** parallel filtering — its caller keeps a
+known-residual `cands[0]` fallback (`arioso_voicing.py:~21,100`). → It **cannot** be reused
+verbatim to voice against a placed bass; the companion needs its own voicer (§4).
+
+**2.8 Notation caps 2 native voices per staff.** `staff_assign` homes voices by median register
+and asserts ≤2 native per staff (`staff_assign.py:~57`), grand-staff split at MIDDLE_C=60. → With
+**one** companion (soprano+companion on the treble = 2, bass on the bass staff = 1) the cap holds.
+A chordal RH would break it — another reason the chordal form is deferred.
+
+**2.9 There is no first-class "bass idiom" registry.** The planner-selectable axis names the
+UPPER-voice figure; the genuinely-wide low line lives in producers the idiom axis cannot see
+(`constants_taxonomy.py` VALID_IDIOMS; the wide runner in `dialogue_model`). → "Each bass idiom
+declares `min_band_width`, planner refuses" is unrealisable as stated; continuo ships its **own**
+narrow bass producer instead (§5).
+
+---
+
+## 3. The texture — three raw lines, one spelling call
+
+Continuo is a **co-emitting render path** (parity with `render_arioso` / `dialogue_notes`), NOT a
+post-pass and NOT an `ACCOMPANY` entry. In one place it produces three raw natural-midi lines and
+spells them together:
 
 ```
-                        ┌───────────────── instrument compass ceiling
-   soprano band   [sop_low , sop_high]        voice 0 (singing band)
-   ─── sop_low ──────────────────────────  ← upper bound of the middle
-   RH continuo    [rh_low  , rh_high ]        untracked fill (acc voices)
-   ─── bass_high ────────────────────────  ← lower bound of the middle
-   bass band      [bass_low, bass_high]       voice 1 (low band, capped)
-                        └───────────────── instrument compass floor
+soprano_raw  (voice 0)  ── existing line machinery
+bass_raw     (voice 2)  ── the narrow continuo-bass producer (§5)
+companion_raw(voice 1)  ── the companion voicer (§4), reading bass_raw + soprano_raw
+        │
+        └── spell_and_emit(raw={0:soprano_raw, 1:companion_raw, 2:bass_raw}, grid)  # ONE call (2.6)
+        └── assert_in_range (all three voices scored, 2.1)
+        └── check_piece all-pairs battery must pass (2.3/2.4/2.5)
 ```
 
-The middle band available to the RH is `[bass_high, sop_low]` — **defined by the bottom of the
-soprano and the top of the bass** (the operator's framing).
+The soprano and bass are produced first (raw); the companion reads them (raw) and fills between.
+Because everything is raw at this point, cross-voice spelling (2.6) and same-representation
+vetoing (2.6) are both satisfied. The render path returns the span's/piece's spelled `Note` list
+— the same `list[Note]` contract a composition model already consumes.
 
-**The partition is a planner decision, delivered by the frame — never a message between
-renderers.** The bass idiom reads `ranges[1]` and fills it exactly as it fills any window; it
-never learns *why* its ceiling is capped. Every line reads its own band from the frame. A
-renderer→renderer coupling (the RH reaching into the bass) is forbidden (A006/A009); a
-planner→bass coupling through the frame is correct and is the whole mechanism.
-
-**One bound decision, not two knobs.** Selecting the continuo *texture* selects the continuo
-*register layout*. The planner cannot land in the incoherent state "RH continuo requested, bass
-still in a high 2-voice band with no room above it," because the texture choice and the register
-partition are one recipe selection.
+**Scoring.** The render path registers all three voices in `Scoring` (assignments/body/compass)
+before emit (2.1), with the register-ordered indices of 2.5.
 
 ---
 
-## 3. Bass-idiom legality — continuo requires a narrow-band bass
+## 4. The companion voicer — one monophonic inner line, hard-vetoed both sides
 
-RH continuo is idiomatic only over a **narrow, low-ambitus** bass (stepwise / functional /
-walking / sustained). An **arpeggiated** bass is excluded — not because it *might* rise, but
-because it is **intrinsically wide**: it needs an octave-plus to be itself. Cramp it into the
-low band and it is no longer arpeggiated; leave it wide and there is no middle band for the RH,
-so the realization never sounds and there is no continuo texture at all.
+A new voicer (NOT `candidate_voicings`, per 2.7) produces the companion as one line, per onset:
 
-**Encoded as a property, not an allow-list (A001/A003).** Each bass idiom declares the band
-width it needs to stay in character (`min_band_width`); the continuo layout declares the maximum
-bass band it can leave (`max_bass_band`, the residual after reserving the RH minimum footprint of
-§5). The pairing is **illegal** when `idiom.min_band_width > layout.max_bass_band`:
+- **Floor** — the placed **bass** at that onset plus `clear_below` (2.7 fix: a per-onset bass
+  floor, not a static range floor).
+- **Ceiling** — the placed **soprano** at that onset minus `clear_above`.
+- **Candidate set** — chord tones of the slot (from the `HarmonicGrid`) inside `[floor, ceiling]`.
+- **Hard veto, no fallback** — a candidate is admissible only if it clears `find_pair_parallels`
+  against **both** outer lines (0,1) and (1,2) **and** is consonant with both on strong beats (or
+  a step-resolved suspension) (2.3/2.4). Selection among admissible candidates is by smoothness
+  (nearest to the previous companion note). If **none** is admissible, the companion **rests** —
+  never a `cands[0]` residual-parallel fallback (2.7). Resting is idiomatic here (§7), so the
+  "no clean candidate" case degrades to silence, not to a fault.
 
-- the planner **never generates** the illegal pairing; and
-- a hand-authored recipe that declares it **throws at construction** with a named message
-  (surface-contract style, `surface_contract.py`), never a silent re-seat.
+Because the companion is a single voice, there is no fill-internal pair to police (the chordal
+form's failure mode is absent by construction, 2.3).
 
-No degrading fallback (fallback is a sin): an incompatible request is an error at source, not an
-accommodation.
-
----
-
-## 4. The RH is bass-gated — it rests, gesture-wise, when the bass rises
-
-The RH realization is **not a fixed chord grid**. It reads `placed[bass]` and **rests when the
-bass rises to or near the RH floor**, sounding a chord on a metrical pulse only when the bass is
-comfortably below it. This is the socket's `intensity: tacet` applied per-slot — deterministic
-(it reads the already-placed bass; no RNG, A005), engraved.
-
-This is what lets §3's narrow-band constraint stay **soft**: the bass is not hard-capped to
-*never* cross up (which would fight its character); it keeps its line, and the RH yields. The RH
-is the flexible party. The bass need only be *prevailingly* low.
-
-**Gate at the gesture/slot level, with hysteresis — never per-beat.** Naive per-note gating
-flickers (chord / rest / chord / rest as the bass wobbles around the threshold). Real continuo
-drops out for a whole gesture when the bass climbs and re-enters at a stable low point.
-Therefore the sound-vs-rest decision resolves over a **slot or gesture window**, with a
-re-entry hysteresis, not instantaneously. This is the line between "idiomatic continuo" and
-"chord machine with holes in it" and is a first-class acceptance property (§9).
+The veto runs as a **whole-line** pass across rests (so a rest / re-entry seam is covered), not
+merely per-gesture, matching how the existing inner-fill vets across rests.
 
 ---
 
-## 5. "Tight" — the refuse threshold is a footprint, not a magic number
+## 5. The continuo bass — a dedicated narrow-band producer
 
-The RH continuo has a **minimum footprint**, three stacked requirements (three named constants
-at the primitive's scope, each musically justified and ear-tuned — never one inlined global,
-per the constants rule):
+Rather than gate "any bass idiom" (unrealisable, 2.9), continuo ships **one** bass producer the
+planner selects directly, carrying its own declared register footprint (`min_band_width` /
+band ceiling). It is a narrow, low, stepwise/functional line — the room above it is what the
+companion fills. Selecting the continuo texture selects this producer; there is no compatibility
+matrix over the upper-figure `idiom` axis (which does not name the bass, 2.9).
 
-| term          | requirement                                             | ≈ semitones |
-|---------------|---------------------------------------------------------|-------------|
-| `min_chord_span` | a believable realization is ≥3 notes, close-voiced 6th–octave | 8–12 |
-| `clear_below`    | the stack must not sit on the bass (same-timbre mud), ≥ a third | 3–4 |
-| `clear_above`    | stay clear under the melody so the tune reads, ≥ a tone/third   | 2–3 |
+This makes "RH over any bass idiom" **false and abandoned**: continuo comes with its own bass.
+The generality we keep is that the companion voicer reads the bass's *raw notes* — so a **future**
+second narrow bass producer drops in without touching the voicer.
 
-`min_footprint = min_chord_span + clear_below + clear_above` ≈ **13–19 st**.
+---
 
-**"Tight" is a STATIC band-geometry check, made at plan time, per instrument:**
+## 6. Register bands + "tight" refuse (single-line footprint)
+
+The three bands are sourced from the scored voices' compass (available at emit; the register-band
+"phantom dependency" concern was refuted — `scoring` carries the compass). The middle available
+to the companion is `available_middle = sop_low − bass_high`.
+
+The footprint is now a **single-line** footprint (no chord span):
 
 ```
-available_middle = sop_low − bass_high        # from the register layout
+min_footprint = clear_below + line_room + clear_above
 REFUSE continuo iff  available_middle < min_footprint(setup)
 ```
 
-- **comfortable** — `available_middle ≥ ~19 st` (an octave and a half): full realization.
-- **thin** — `min_footprint ≤ available_middle < comfortable`: thin the realization (§6).
-- **refuse** — `available_middle < min_footprint`: no continuo for this instrument/tessitura.
+- `clear_below` / `clear_above` — the anti-mud / melody-clear margins (named constants at the
+  voicer's scope; ear-tuned; never one inlined global).
+- `line_room` — a minimum vertical span for the companion to actually move (a static line is a
+  negative-musical fixture, §10).
+- `min_footprint(setup)` is actuator-parameterized: for a **distinct-timbre soloist** on top,
+  `clear_above → ~0` (timbre keeps them distinct) so it is rarely tight; for a **single keyboard**
+  the margin is real. The refuse is a **static** plan-time check per instrument (distinct from the
+  dynamic rest of §7 — a momentary bass rise is a rest, not a refuse).
 
-**Keep the static refuse distinct from the dynamic rest (§4).** A momentary bass rise is *not*
-"tight" — it is a rest. A genuinely cramped *layout* is a refuse. Do not let a transient squeeze
-trigger a refuse, nor let a cramped layout pass because "the RH can just rest a lot."
-
-**`min_footprint` is parameterized by the actuator — which is why there is no single number:**
-
-- **distinct-timbre soloist on top** (violin over harpsichord continuo): `clear_above → ~0` —
-  the RH may overlap the melody's register because timbre keeps them distinct. Effectively never
-  tight.
-- **single keyboard**: `clear_above` is real (same timbre) *and* a hand-span ceiling caps the RH
-  from above. Tight is common.
-
-So the threshold is `min_footprint(setup)`, not a constant — the "instrument/actuator" is what
-sets the `clear_above` term and whether a hand-span cap applies.
+The graded full/thin/refuse density of the first draft applied to a **chord** thinning to fewer
+notes; with a single companion it collapses to **sound-or-rest**. Density grading returns only
+with the chordal form (§11).
 
 ---
 
-## 6. Graded density — full / thin / refuse (not binary)
+## 7. Bass-gated rest — gesture-level, hysteresis
 
-Between *comfortable* and *minimum*, the primitive **thins** the realization rather than
-refusing: a 3-note stack drops to a 6th, or to a single supporting tenth above the bass. This is
-**idiomatic** continuo (players thin their chords in tight tessitura), a legitimate
-geometry-keyed voicing choice resolved deterministically — **not** a degrading fallback, so it
-is law-clean. Refuse applies only below the 2-note floor. The density is thus a pure function of
-`available_middle`, decided at plan time and fixed in the engraving.
-
----
-
-## 7. The density axis — one family, two arities
-
-| framing              | arity      | home                                             |
-|----------------------|------------|--------------------------------------------------|
-| "2.5-voice" one line | monophonic | socket `Companion` — `echo_follower`             |
-| full continuo (chord)| multi-voice| surface `ACCOMPANY` — `continuo_realization`     |
-
-Same conceptual object (untracked fill determined by the harmony + placed voices); the density
-knob is *how many lower voices the surface emits*. The socket follower (`realize_follower.py`)
-serves the thin end and is unchanged; this document builds the chordal end.
+The companion **rests** when the bass rises to/near the companion floor, sounding only when the
+bass is comfortably below. It reads the **raw** placed bass (2.6), so it is deterministic
+(A005). The gate resolves over a **slot/gesture window with re-entry hysteresis**, never per-note
+— per-note gating flickers as the bass wobbles around the threshold. This is what lets §5's bass
+stay *prevailingly* low rather than hard-capped: the bass keeps its line; the companion yields.
 
 ---
 
-## 8. The contract — the new `ACCOMPANY` primitive
+## 8. Determinism & spelling
 
-`continuo_realization` joins the `ACCOMPANY` table (`surface_accompany.py:42`) beside
-`pulsing_triad`, reusing its voicing spine (`candidate_voicings`, `find_pair_parallels`-clean per
-slot). The one **additive** shape change over `pulsing_triad`:
-
-- it takes the **placed bass** as an input (today `pulsing_triad` sees only the `lead`), so it can
-  (a) seat above it in the middle band, (b) veto against it, and (c) read it for the §4 gate.
-
-**Veto against BOTH outer voices.** `introduced_parallels` (`surface_contract.py:47`) today
-checks the fill against the lead only. Continuo fill sits between soprano *and* bass and must
-clear parallels against **both**: extend the check to also run the fill against `placed[bass]`.
-The single L017 authority (`find_pair_parallels`) is unchanged; only its call sites grow. The
-chord-tone contract (`assert_accompaniment_chord_tones`, `surface_contract.py:33`) already covers
-"every fill tone is a chord tone of its slot" and is reused verbatim.
-
-**No new line engine.** The bass is an existing socket line; the RH is a surface primitive. The
-only new *code* is one `ACCOMPANY` entry, one `register_layout` entry, one legality predicate,
-and the two-sided veto extension.
+- All three lines are produced as **raw natural-midi** and spelled in **one** `spell_and_emit`
+  (2.6) — cross-voice false-relation coordination and same-representation vetoing both hold.
+- The companion voicer is pure: a function of the raw soprano, raw bass, grid, and frame — no RNG
+  (A005), no render-time clock. Two engravings are byte-reproducible.
+- The whole texture sits **before** the humanisation boundary; the one sanctioned RNG (the
+  performance pass) is downstream and untouched.
 
 ---
 
-## 9. Tests & acceptance (E003/E004)
+## 9. Scope boundaries — what stays outside
 
-Acceptance is falsifiable checkers, specced before code (E003). Each ships the E004 quartet
-(positive/negative technical, positive/negative musical). Tests run at the gate (E009), not
-between edits. Every validator ships a fixture it **must reject** (a validator that never fails
-proves nothing).
-
-1. **Chord-tone** — every RH tone is a chord tone of its slot; negative fixture: a non-chord RH
-   tone **raises** (`assert_accompaniment_chord_tones`).
-2. **Two-sided parallel veto** — `find_pair_parallels(rh, soprano) == []` **and**
-   `find_pair_parallels(rh, bass) == []` in every slot; negative fixtures: a realization that
-   parallels the soprano, and one that parallels the bass, each **raise**.
-3. **Bass-gate rest** — a rising-bass fixture: the RH **rests** every slot where the bass is at
-   or above the threshold, and never sounds above the RH floor.
-4. **No flicker (hysteresis)** — a bass wobbling around the threshold: the RH does **not** stutter
-   on/off per beat; it drops for the gesture and re-enters at a stable low point.
-5. **Refuse (static)** — a tight-layout fixture (`available_middle < min_footprint`): the planner
-   **refuses** continuo (raises / offers bare 2-voice), and does **not** emit a squeezed stack.
-6. **Legality** — a recipe pairing an arpeggiated (wide-band) bass with continuo **throws** at
-   construction with a named message.
-7. **Graded density** — a mid-gap fixture (`min ≤ available < comfortable`): the RH emits a
-   **thinned** realization, not a full triad; a comfortable-gap fixture emits the full stack.
-8. **Determinism** — two independent engravings of the same piece are identical (A005/V001).
-
-Negative-musical fixtures reject a realization that never rests under a rising bass, and a
-per-beat-flickering realization (E004).
+- **Thematic-object generation** (`subject_generator.generate`) — upstream of every voice; feeds
+  the soprano its fragments.
+- **The soprano and bass line engines** — the companion consumes their raw output; it does not
+  co-optimise them. (The bass producer of §5 is the one new line engine.)
 
 ---
 
-## 10. Scope boundaries — what stays outside
+## 10. Tests & acceptance (E003/E004)
 
-Unchanged from `line_engine_socket.md` §7:
+Falsifiable checkers, specced before code (E003); the E004 quartet each; every validator ships a
+fixture it must reject. Tests run at the gate (E009), not between edits.
 
-- **Thematic-object generation** (`subject_generator.generate`) — a per-piece object, upstream of
-  every surface; it feeds the soprano its realized fragments and is not part of this texture.
-- **Pair-producers** (the episode CP solver, both-voice span renderers) — a named producer
-  category above the socket, keeping their own contract. Continuo consumes the two placed voices
-  they (or the socket) produce; it does not co-optimise them.
+1. **Scored & monophonic** — the companion is registered in `Scoring` and is monophonic; negative:
+   an unscored companion note **raises** `assert_in_range`; a two-note "companion chord" **raises**
+   `_split_by_voice` (proving the single-voice invariant, 2.1/2.2).
+2. **Whole-piece all-pairs clean** — the emitted 3-voice piece passes `check_piece`
+   (parallels over (0,1)/(1,2), R015 dissonance, exposed-seconds, crossing) with **zero** ERRORs;
+   negative: a companion that parallels the soprano, one that parallels the bass, and one that
+   sits a strong-beat 4th above the bass each **raise** (2.3/2.4).
+3. **No crossing under register-ordered indices** — soprano 0 > companion 1 > bass 2 in pitch at
+   every onset; negative: a mis-indexed bass (voice 1) makes the crossing check flag the whole
+   piece (proving 2.5).
+4. **Co-spelled, no false relation** — a bar with a raised degree spells the companion coherently
+   with the outer lines (one `spell_and_emit`); negative: spelling the companion separately (post-
+   pass) produces a false relation the co-spell fixture does **not** (proving 2.6).
+5. **Bass-gate rest, no flicker** — a rising-bass fixture: the companion rests through the climb
+   and re-enters at a stable low point; a wobbling-bass fixture does **not** stutter per beat
+   (§7).
+6. **Static refuse** — a tight-layout fixture (`available_middle < min_footprint`): the planner
+   **refuses** continuo and does not emit a squeezed line (§6).
+7. **Narrow bass legality** — the continuo texture selects its dedicated narrow bass producer; a
+   recipe that tries to pair it with a wide low line **refuses** at construction (§5/2.9).
+8. **Determinism** — two engravings are identical (A005).
 
-The soprano and the continuo bass are produced by the existing line machinery; this texture only
-adds the fill *between* them.
-
----
-
-## 11. Contract delta (the new surface)
-
-Additive; nothing existing is rewritten in place:
-
-1. `continuo_realization` in the `ACCOMPANY` table — reuses `pulsing_triad`'s voicing spine, takes
-   `placed[bass]`, gates to rest (§4), thins by geometry (§6).
-2. `continuo` in the `register_layout` table — the three-band partition (§2), with the bass-band
-   cap and the reserved middle footprint.
-3. A **legality predicate** — `idiom.min_band_width ≤ layout.max_bass_band` (§3); planner filter +
-   construction-time assert.
-4. `introduced_parallels` grows a **second side** — the fill vetoes against `placed[bass]` as well
-   as the lead (§8). `find_pair_parallels` untouched.
-5. The **footprint constants** — `min_chord_span`, `clear_below`, `clear_above`, at the primitive's
-   scope, with the `clear_above`/hand-span parameterisation by setup (§5).
-
-Every new module is M008-bound (≤80 SLOC / ≤30-line functions). No layer boundary is crossed
-(A006/A009): this is within-surface vocabulary, import-legal.
+Negative-musical fixtures reject a static (non-moving) companion and a companion that never rests
+under a rising bass (E004).
 
 ---
 
-## 12. Deferred
+## 11. Deferred — the chordal (N-voice) form, eyes open
 
-- **Per-slot adaptive middle seating** — the fixed middle band (§2) is the first cut; seating the
-  RH a fixed interval above the *current* bass note and below the *current* soprano (still
-  deterministic, reads `placed`) is richer and built only if the fixed band sounds static.
-- **Figured-bass literals** — this design reads harmony from the `HarmonicGrid` directly, not from
-  written figures; a figure-annotated input path is out of scope.
-- **Non-keyboard continuo bodies** (lute, organ registration) — the `ACCOMPANY` primitive is
-  instrument-agnostic, but body-specific voicing idioms are separate entries.
+A 2–3 note RH realization is a genuine N-voice texture and is deferred until the single companion
+is auditioned. Owning its full cost up front:
+
+- It is **N monophonic inner voices** (2.2), so it arms **fill-internal** parallel pairs (2.3) and
+  needs genuine internal voice-leading, not block chords.
+- It must stay **≤2 native voices per staff** (2.8) — so at most one added treble voice beside the
+  soprano and one added bass-staff voice; a full triad on the treble is refused by notation.
+- Density grading (full/thin) returns here (§6).
+- It re-enters the four-voice arioso territory that was deleted for cause — build it only if the
+  ear demands the fuller sound, and only on top of the single-companion machinery proven first.
+
+## 12. Also deferred
+
+- **Per-slot adaptive middle seating** beyond the per-onset floor/ceiling of §4.
+- **Figured-bass literals** — harmony is read from the `HarmonicGrid`, not written figures.
+- **A second narrow bass producer** — the voicer already reads raw bass notes, so it drops in
+  without change (§5).

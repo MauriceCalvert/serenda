@@ -311,9 +311,11 @@ vocabulary, so it is import-legal.
   chord are the same socket with a different companion; specced here (`§2`), built after the
   follower.
 - **Continuo realization as a texture** is designed in `continuo_realization.md`. That document
-  refines the "RH follower under `placed[upper]`" framing above: a follower is the thin,
-  "2.5-voice" (monophonic) reading; the full engraved realization is a multi-voice chordal
-  `ACCOMPANY` surface (a sibling of `pulsing_triad`), not a line-engine companion. The socket
-  follower still serves the thin end.
+  vindicates the "RH companion" framing above: continuo is a THREE-voice co-emitted texture whose
+  RH is ONE subordinate monophonic companion voice (soprano 0 / companion 1 / bass 2), voice-led
+  against both outer lines and co-spelled with them — a line-engine companion, exactly as §0/§2
+  anticipated, NOT an `ACCOMPANY` surface. An adversarial pre-mortem killed the surface/chordal
+  framing: this engine has no "untracked fill" (every note is a scored, monophonic, all-pairs-
+  checked voice), so a multi-note chordal RH is a genuine N-voice texture and is deferred there.
 - **Pair-producers** (`§7`) keep their own contract; unifying them with the single-line socket is
   explicitly not attempted here.
