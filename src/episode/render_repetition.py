@@ -62,6 +62,24 @@ def _render_repetition(
     back-off loop to a resolved `_LoopWin`, then finalise it to the stored result
     and offset advance."""
     frame = _build_rep_frame(ctx=ctx, r=r, cumulative_offset=cumulative_offset)
+    # Illegal-stretch guard (fix-at-source, no fallback): a no-free-tail episode's
+    # last statement must REACH the boundary on its own material -- else the renderer
+    # would pad the remainder with dead filler (the old grid-stretch noodling). The
+    # planner's _fill_schedule keeps this true (whole statements + a directed free
+    # tail for any remainder); fail loudly and name it if ever violated. An augment
+    # last statement legitimately spans 2x its neighbours.
+    if frame.is_last_rep and not frame.has_free_tail:
+        last_span: Fraction = ctx.statement_span * (
+            2 if ctx.spec.transform_schedule[-1].startswith("augment") else 1
+        )
+        assert frame.rep_onset + last_span >= ctx.episode_end, (
+            f"episode fill UNDERFILLS its gap: the last statement at "
+            f"{frame.rep_onset} spans {last_span} but the episode ends at "
+            f"{ctx.episode_end}. The renderer would pad the remainder with dead "
+            f"filler (the old grid-stretch noodling). Fix the PLANNER, not the "
+            f"renderer: episode_planner_build._fill_schedule must leave any "
+            f"remainder to the directed free tail, never a short last statement."
+        )
     sl = _build_rep_slice(ctx=ctx, r=r, frame=frame)
     boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
     win = _run_transform_loop(

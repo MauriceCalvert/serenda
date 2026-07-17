@@ -15,33 +15,52 @@ from planner.entry_planner_octaves import (
 )
 
 
+# Development device arc (grounded in the Bach two-part inventions, BWV 775/780):
+# the subject re-enters densely under prime + INVERSION (~1/3 of entries, BWV775's
+# ~30%), with STRETTO concentrated near the dramaturgic peak. Augmentation and
+# diminution are fugue/sinfonia devices -- ABSENT from the two-part inventions --
+# so the invention/dialogue arc does not deploy them (a fugue may, on its own band).
+INVERSION_DEV_PERIOD: int = 3        # every 3rd development entry inverts (~30%)
+STRETTO_DEV_TENSION: float = 0.75    # stretto only near the dramaturgic peak
+
+
 def treatment_for(
     section: str,
     tension: float,
     voice_count: int,
     pair: GeneratedSubjectPair,
+    dev_index: int = 0,
 ) -> str:
-    """Treatment table (entry_planner.md). Stretto requires a viable
-    offset on the pair (the generator only stores one after its stretto
+    """Select the contrapuntal DEVICE the subject enters under (entry_planner.md).
+
+    The development travels the tour keys re-stating the subject densely under a
+    device arc: prime between, INVERSION on a rotating ~1/3 schedule
+    (INVERSION_DEV_PERIOD), and STRETTO near the climax (STRETTO_DEV_TENSION) --
+    the shape a real invention's middle draws (BWV 775/780). Stretto requires a
+    viable offset on the pair (the generator only stores one after its stretto
     gates pass, so presence == viability).
 
-    The table PROPOSES; _build_entry's realisation gate disposes: a
-    proposed treatment is admitted only if some anchor candidate
-    renders fault-free, otherwise the entry falls back to statement
-    (v1.1 item 2, finding #0009)."""
+    The table PROPOSES; _build_entry's realisation gate disposes: a proposed
+    device is admitted only if some anchor candidate renders fault-free, else the
+    entry falls back to statement (v1.1 item 2, finding #0009)."""
     stretto_viable: bool = pair.stretto_offset is not None
     if section == "exposition":
         return "statement"
     if section == "development":
-        if tension >= 0.7 and voice_count >= 2:
+        if tension >= STRETTO_DEV_TENSION and voice_count >= 2:
+            # The peak deploys the tightest device: a stretto if the pair admits
+            # one, else the subject inverted against itself.
             return "stretto" if stretto_viable else "inversion"
-        if 0.5 <= tension < 0.7 and voice_count >= 2:
+        if (
+            voice_count >= 2
+            and dev_index % INVERSION_DEV_PERIOD == INVERSION_DEV_PERIOD - 1
+        ):
             return "inversion"
-        if 0.3 <= tension < 0.5:
-            return "fragmentation"
         return "statement"
     if section == "peroration":
-        if tension >= 0.6 and voice_count >= 2 and stretto_viable:
+        # The climactic entry driving into the close: the tightest statement (a
+        # stretto) when viable, else a plain statement.
+        if voice_count >= 2 and stretto_viable:
             return "stretto"
         return "statement"
     assert False, f"Unknown section {section!r}"

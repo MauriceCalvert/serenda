@@ -20,12 +20,19 @@ from driver import compose
 
 
 def check_dense_cadence_fugue_composes_without_overlap(tmp_path: Path) -> None:
+    # The imitative form now defaults to continuous_flow (interior cadences
+    # forbidden, operator 2026-07-17), which removes the dense interior cadences
+    # this #0091 repro depends on. Pin `continuous_flow: false` explicitly so the
+    # scheduler that #0091 guards is still exercised -- the override remains
+    # authoritative over the form default, and the double-booking must still not
+    # abort the compose.
     result = compose(
         brief_dict={
             "genre": "fugue",
             "affect": "Klage",
             "home_key": "Am",
             "tension_curve": "arch",
+            "continuous_flow": False,
             "seed": 42,
         },
         output_dir=tmp_path,

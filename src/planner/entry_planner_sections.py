@@ -12,6 +12,7 @@ from fractions import Fraction
 from common.constants import (
     DOMINANT_PREP_BARS_FINAL,
     DOMINANT_PREP_BARS_INTERMEDIATE,
+    MIN_EPISODE_BARS,
 )
 from common.domain import (
     CadenceSpec,
@@ -75,6 +76,16 @@ def _append_exposition_entries(
         ))
 
 
+# The connective episode between two development re-entries (bars). A real
+# invention re-enters the subject roughly every (subject + a short episode) --
+# BWV 775/780 run ~1 entry per 3 bars -- so the gap is short: episodes are
+# connective tissue, not the 6-9 bar voids the old per-cadence rule left (and which
+# no fill can develop). It equals MIN_EPISODE_BARS -- the tightest renderable gap
+# (a shorter one is < 2 knots and cannot be built) -- so the grid is as dense as
+# the renderer allows.
+DEVELOPMENT_EPISODE_GAP_BARS: int = MIN_EPISODE_BARS
+
+
 def _append_development_entries(
     entries: list[EntrySpec],
     cadences: list[CadenceSpec],
@@ -89,53 +100,56 @@ def _append_development_entries(
     voice_count: int,
     anacrusis: Fraction,
 ) -> int:
-    """Development: one entry 1 bar after each intermediate cadence.
+    """Development: the subject RE-ENTERS on a density grid across the whole
+    development span -- one statement every (entry_bars +
+    DEVELOPMENT_EPISODE_GAP_BARS) bars, keyed by the journey, so it travels the
+    tour keys under a device arc (prime, inversion ~1/3, stretto near the climax).
+    Grounded in the Bach two-part inventions (BWV 775/780: ~1 entry per 3 bars,
+    ~30% inverted).
 
-    Returns the number of development entries placed (dev_index), which
-    the peroration uses to pick its lead from the schedule."""
+    Entries are NO LONGER hung off intermediate cadences: continuous_flow removes
+    those, and a real invention re-enters far more densely than its cadences allow
+    (the old per-cadence rule left 3 entries in 32 bars over 7-bar static-tonic
+    episodes -- the noodling root). The peroration + its dominant preparation are
+    reserved before the final cadence, so the grid stops short of them.
+
+    Returns the number of development entries placed (dev_index), which the
+    peroration uses to pick its lead from the schedule."""
     final_cadence: CadenceSpec = max(cadences, key=lambda c: c.bar)
-    intermediate: list[CadenceSpec] = sorted(
-        (c for c in cadences if c is not final_cadence), key=lambda c: c.bar,
-    )
-    dev_index: int = 0
-    # Bars already occupied by placed entries (exposition first, then each
-    # development entry as it is scheduled). The shift below must avoid these
-    # as well as cadence bars, or two development entries from densely-spaced
-    # intermediate cadences double-book a bar (#0091, D008).
+    final_start: int = final_cadence.bar - final_cadence.bars + 1
+    # The peroration entry lands here; the grid stops before it so the climactic
+    # entry + its dominant-prep episode are not overwritten.
+    peroration_bar: int = final_start - entry_bars - DOMINANT_PREP_BARS_FINAL
+    dev_start: int = 1 + voice_count * entry_bars
+    period: int = entry_bars + DEVELOPMENT_EPISODE_GAP_BARS
+
     taken: set[int] = set()
     for e in entries:
         taken.update(range(e.bar, e.bar + e.entry_bars))
-    for c in intermediate:
-        bar = c.bar + 1
-        # Shift earlier if the entry would land inside a cadence OR overlap an
-        # already-placed entry, but never below bar 1.
-        while bar >= 1 and any(
-            b in cadence_bars or b in taken
-            for b in range(bar, bar + entry_bars)
-        ):
-            bar -= 1
-        if (
-            bar < 1
-            or bar + entry_bars - 1 > total_bars
-            or any(
-                b in cadence_bars or b in taken
-                for b in range(bar, bar + entry_bars)
-            )
-        ):
-            _logger.warning(
-                "development entry after cadence at bar %d does not fit "
-                "(no clear non-overlapping slot); skipped",
-                c.bar,
-            )
+
+    dev_index: int = 0
+    bar: int = dev_start
+    while bar + entry_bars <= peroration_bar:
+        # Never strand a sub-2-bar gap before the peroration: a 1-bar leftover is
+        # an unrenderable episode (< MIN_EPISODE_BARS knots), so abut the peroration
+        # (gap 0) instead -- the gap BEFORE this entry absorbs the extra bar.
+        if 0 < peroration_bar - (bar + entry_bars) < MIN_EPISODE_BARS:
+            bar = peroration_bar - entry_bars
+        bars_used: range = range(bar, bar + entry_bars)
+        # A slot colliding with the reserved final cadence or a placed entry:
+        # nudge forward a bar and retry rather than drop the re-entry.
+        if any(b in cadence_bars or b in taken for b in bars_used):
+            bar += 1
             continue
         lead: int = lead_schedule.lead_for(dev_index)
-        local_key = key_at_bar(key_journey=key_journey, bar=bar)
+        local_key: str = key_at_bar(key_journey=key_journey, bar=bar)
         tension: float = arc_planner.tension_at(arc=arc, bar=bar)
         treatment: str = treatment_for(
             section="development",
             tension=tension,
             voice_count=voice_count,
             pair=pair,
+            dev_index=dev_index,
         )
         entries.append(_build_entry(
             bar=bar,
@@ -155,8 +169,11 @@ def _append_development_entries(
                 pair=pair, anacrusis=anacrusis,
             ),
         ))
-        taken.update(range(bar, bar + entry_bars))
+        taken.update(bars_used)
         dev_index += 1
+        if bar + entry_bars >= peroration_bar:
+            break  # abutted the peroration; no room for another re-entry
+        bar += period
     return dev_index
 
 

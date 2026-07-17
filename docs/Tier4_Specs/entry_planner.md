@@ -57,14 +57,23 @@ Note: for 3–5 voice fugues the opening voice is musically significant
 The caller should derive `entry_voice_order` from the affect or pass
 None to accept the default.
 
-**Development:** One entry placed 1 bar after each intermediate cadence
-resolution. Treatment chosen by `treatment_for("development", tension,
-voice_count, pair)`. Lead voice alternates: even-indexed development
-entries use voice 0; odd-indexed use voice 1 (cycling for N voices).
-When the chosen treatment is `"stretto"`, set `spec.delay` to the
-best viable offset: `max(pair.stretto_offsets, key=lambda t: t[1])[0]`.
-For all other treatments, set `spec.delay = None`. (This invariant is
-stated in domain.md: delay is None iff treatment != "stretto".)
+**Development:** The subject re-enters on a DENSITY GRID across the whole
+development span -- one entry every `entry_bars + DEVELOPMENT_EPISODE_GAP_BARS`
+bars (the gap floored at 2 so each connective episode has >= 2 knots), keyed by
+the journey so the subject travels the tour keys. Grounded in the Bach two-part
+inventions (BWV 775/780: ~1 entry per 3 bars, ~30% inverted). The grid runs from
+the end of the exposition to the reserved peroration bar. This REPLACES the former
+"one entry 1 bar after each intermediate cadence" rule: `continuous_flow` (the
+imitative-form default) removes interior cadences, and a real invention re-enters
+far more densely than its cadences allow (the old rule left ~3 entries in 32 bars
+over 6-9 bar static-tonic episodes -- the noodling root). Device chosen by
+`treatment_for("development", tension, voice_count, pair, dev_index)`: prime
+between, INVERSION on a rotating ~1/3 schedule (`INVERSION_DEV_PERIOD`), STRETTO
+near the dramaturgic peak (`STRETTO_DEV_TENSION`); augmentation/diminution are
+fugue devices, not deployed on the invention arc. Lead voice cycles the lead
+schedule. When the chosen treatment is `"stretto"`, set `spec.delay` to the best
+viable offset; for all other treatments, set `spec.delay = None` (domain.md: delay
+is None iff treatment != "stretto").
 
 **Peroration:** One entry ending `DOMINANT_PREP_BARS_FINAL` (2) bars
 before the final cadence begins (v1.2 Phase H item 4): the gap left

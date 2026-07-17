@@ -23,6 +23,14 @@ HARMONIC_FUNCTIONS: frozenset[str] = frozenset({"T", "PD", "D"})
 DOMINANT_PREP_BARS_FINAL: int = 2
 DOMINANT_PREP_BARS_INTERMEDIATE: int = 1
 
+# Minimum renderable episode length, in bars. With harmonic_rhythm=bar a 1-bar
+# episode has a single grid slot = one knot, but the episode joint-solver needs
+# >= 2 knots (two points to interpolate the directed line between), so the
+# shortest episode that renders is two bars. Both the development entry-density
+# grid (its connective gap) and the journey-split (which must not cut a gap below
+# this) honour it -- a shared floor, one source.
+MIN_EPISODE_BARS: int = 2
+
 # ---------------------------------------------------------------------------
 # Seed-aware form (v1_3_plan items 1-2, OD-1 tier 1 / OD-2)
 # ---------------------------------------------------------------------------

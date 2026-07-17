@@ -63,12 +63,23 @@ def transposition_for(from_key: str, to_key: str, bars: int) -> int:
 
     Returns the transposition (in diatonic steps) to apply per sequential
     repetition so that the episode moves from *from_key* toward *to_key*.
+
+    A genuine same-key gap (d == 0) returns 0: the sequence stays in place and
+    its motion comes from the moving local harmony under it, NOT from a forced
+    per-rep drift. The former `d == 0 -> return +-1` clamp made every same-key
+    episode march a diatonic step higher on each repetition -- a monotone drift
+    that walks the line out of its register over a long gap (and, paired with the
+    floored rep count, was half of the noodling defect). A non-zero d whose
+    per-bar rate merely ROUNDS to 0 still returns +-1, so a slow modulation makes
+    at least one real step toward its target.
     """
     assert bars >= 1, f"bars must be >= 1, got {bars}"
     d: int = _key_distance(from_key=from_key, to_key=to_key)
+    if d == 0:
+        return 0
     raw: int = round(d / bars)
     if raw == 0:
-        return 1 if d >= 0 else -1
+        return 1 if d > 0 else -1
     if abs(raw) in {4, 5}:
         return -4
     return raw

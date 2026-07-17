@@ -24,6 +24,7 @@ from episode.episode_planner_register import _compute_register
 from episode.episode_planner_schedule import (
     _compute_fragmentation_schedule,
     _compute_total_planned,
+    _statement_span,
 )
 from episode.episode_planner_skeleton import (
     _select_skeleton,
@@ -33,9 +34,6 @@ from episode.episode_planner_transposition import transposition_for
 from episode.rhythm_transform import TransformSpec, select_transform
 
 logger: logging.Logger = logging.getLogger(__name__)
-
-# Bound on the repetition-reduction loop that trims a plan to fit its gap.
-_MAX_REDUCTION_ITERATIONS: int = 10
 
 
 def _build_transform_schedule(
@@ -64,42 +62,61 @@ def _build_transform_schedule(
     return tuple(transform_names)
 
 
-def _reduce_to_fit(
+def _fill_schedule(
+    *,
     skeleton: PairedSkeleton,
-    n_reps: int,
-    frag_schedule: tuple[int, ...],
-    transform_schedule: tuple[str, ...],
-    total_planned: Fraction,
     available: Fraction,
+    statement_span: Fraction,
+    trans_interval: int,
     scope: str,
     episode_tension: float,
     transforms: list[TransformSpec],
     metre: tuple[int, int],
-) -> tuple[int, tuple[int, ...], tuple[str, ...], Fraction]:
-    """Drop repetitions until the plan fits *available* (or the floor of 1).
+    gap_start: int,
+    gap_bars: int,
+) -> tuple[int, tuple[int, ...], tuple[str, ...], bool]:
+    """Whole statements tiling the gap, plus whether a directed free tail is needed.
 
-    Returns the reduced (n_reps, frag_schedule, transform_schedule,
-    total_planned).  Bounded by _MAX_REDUCTION_ITERATIONS.
-    """
-    iteration: int = 0
-    while total_planned > available and n_reps > 1 and iteration < _MAX_REDUCTION_ITERATIONS:
-        n_reps -= 1
-        frag_schedule = _compute_fragmentation_schedule(
-            skeleton=skeleton, repetition_count=n_reps, scope=scope,
-            tension=episode_tension,
+    n_reps is the number of whole statement-spans that fit (floor, >= 1), so a
+    statement is never truncated below the joint-solver's 2-knot floor (the
+    sliver-rep crash) -- the sub-span left over is the free tail's, not a padded
+    last rep. A modulating sequence is additionally drift-capped: past the cap the
+    free tail also takes over (a long one would dive off the instrument). The free
+    tail is DIRECTED voice-leading (#0024), never the static grid-pad the
+    illegal-stretch assert forbids. When the statements cover the gap exactly / over-
+    run it (no tail), the final statement is forced FULL so it reaches or overruns
+    the boundary and is R016-truncated (a clip), never grid-padded. Returns
+    (n_reps, frag_schedule, transform_schedule, drift_capped)."""
+    n_reps: int = max(1, int(available / statement_span))
+    if trans_interval != 0:
+        n_reps = min(n_reps, EPISODE_DRIFT_CAP_DIATONIC // abs(trans_interval) + 1)
+    frag_schedule: tuple[int, ...] = _compute_fragmentation_schedule(
+        skeleton=skeleton, repetition_count=n_reps, scope=scope,
+        tension=episode_tension,
+    )
+    transform_schedule: tuple[str, ...] = _build_transform_schedule(
+        skeleton=skeleton, frag_schedule=frag_schedule, n_reps=n_reps,
+        scope=scope, episode_tension=episode_tension, transforms=transforms,
+    )
+    total_planned: Fraction = _compute_total_planned(
+        skeleton=skeleton, frag_schedule=frag_schedule,
+        transform_schedule=transform_schedule, metre=metre,
+    )
+    drift_capped: bool = total_planned < available
+    if drift_capped:
+        logger.info(
+            "episode at bar %d: %d-bar gap leaves a remainder past %d whole "
+            "statements; the directed free tail fills it",
+            gap_start, gap_bars, n_reps,
         )
+    elif frag_schedule:
+        full_notes: int = len(skeleton.upper_degrees)
+        frag_schedule = (*frag_schedule[:-1], full_notes)
         transform_schedule = _build_transform_schedule(
             skeleton=skeleton, frag_schedule=frag_schedule, n_reps=n_reps,
             scope=scope, episode_tension=episode_tension, transforms=transforms,
         )
-        total_planned = _compute_total_planned(
-            skeleton=skeleton,
-            frag_schedule=frag_schedule,
-            transform_schedule=transform_schedule,
-            metre=metre,
-        )
-        iteration += 1
-    return n_reps, frag_schedule, transform_schedule, total_planned
+    return n_reps, frag_schedule, transform_schedule, drift_capped
 
 
 def _plan_one_episode(
@@ -137,79 +154,25 @@ def _plan_one_episode(
         from_key=from_key, to_key=to_key, bars=gap_bars,
     )
 
-    # 4. Repetition count
+    # 4. Repetition count -- GROW real statements to cover the whole gap; never
+    # floor-and-stretch (the former contract that produced the noodling).
     available: Fraction = gap_bars * bl
-    # floor: guarantees total_planned <= available.  The renderer
-    # extends the last repetition's grid to fill any remainder --
-    # the solver stretches the final statement naturally.
-    n_reps: int = max(1, int(available / skeleton.total_duration))
+    statement_span: Fraction = _statement_span(skeleton=skeleton, metre=pair.metre)
 
-    # Sequential drift cap (v1_5 N4): every repetition transposes
-    # by trans_interval, so the cumulative drift is
-    # |trans| * (n_reps - 1) -- unbounded on the long gaps the
-    # OD-B cadence demotion creates, and a long sequence dove a
-    # fifth below the instrument (knots widen the solver's range).
-    # Bach sequences run 2-4 statements and then change fabric:
-    # cap the drift and hand the remaining bars to the directed
-    # free tail, which recenters on the last statement's frame.
-    max_drift_reps: int = (
-        EPISODE_DRIFT_CAP_DIATONIC // abs(trans_interval) + 1
-        if trans_interval != 0
-        else n_reps
-    )
-    drift_capped: bool = n_reps > max_drift_reps
-    n_reps = min(n_reps, max_drift_reps)
-
-    # Episode tension (v1.1 item 3): the arc value at the gap's
-    # first bar drives fragmentation acceleration and rhythm
-    # transform density.
+    # Episode tension (v1.1 item 3): the arc value at the gap's first bar drives
+    # fragmentation acceleration and rhythm-transform density. Computed before the
+    # fill so the grow loop reads it.
     tension_idx: int = min(max(gap_start - 1, 0), len(arc.tension_curve) - 1)
     episode_tension: float = arc.tension_curve[tension_idx]
 
-    # 5. Fragmentation schedule
-    frag_schedule: tuple[int, ...] = _compute_fragmentation_schedule(
-        skeleton=skeleton, repetition_count=n_reps, scope=scope,
-        tension=episode_tension,
+    # 5-6. Fill: whole statements tile the gap; a directed free tail takes any
+    # remainder (never a static pad, never a sliver last rep). See _fill_schedule.
+    n_reps, frag_schedule, transform_schedule, drift_capped = _fill_schedule(
+        skeleton=skeleton, available=available, statement_span=statement_span,
+        trans_interval=trans_interval, scope=scope, episode_tension=episode_tension,
+        transforms=transforms, metre=pair.metre, gap_start=gap_start,
+        gap_bars=gap_bars,
     )
-
-    # 6. Transform schedule
-    transform_schedule: tuple[str, ...] = _build_transform_schedule(
-        skeleton=skeleton, frag_schedule=frag_schedule, n_reps=n_reps,
-        scope=scope, episode_tension=episode_tension, transforms=transforms,
-    )
-
-    # Duration accounting (spec section 4)
-    total_planned: Fraction = _compute_total_planned(
-        skeleton=skeleton,
-        frag_schedule=frag_schedule,
-        transform_schedule=transform_schedule,
-        metre=pair.metre,
-    )
-
-    # Reduce repetitions if plan exceeds available bars
-    n_reps, frag_schedule, transform_schedule, total_planned = _reduce_to_fit(
-        skeleton=skeleton, n_reps=n_reps, frag_schedule=frag_schedule,
-        transform_schedule=transform_schedule, total_planned=total_planned,
-        available=available, scope=scope, episode_tension=episode_tension,
-        transforms=transforms, metre=pair.metre,
-    )
-
-    # A gap shorter than a single statement span arises when a longer
-    # subject grows entry_bars and the tiling leaves a 1-bar connective
-    # between an entry and a cadence. One statement is the floor (the
-    # span is fixed and n_reps cannot drop below 1), so it cannot be
-    # reduced further; the renderer clips the statement to the episode
-    # boundary via R016 truncation (rep_end = min(episode_end, ...)),
-    # exactly as it clips episode tails. D015: a short gap is a
-    # fillable connective, not an instability -- emit the single
-    # statement and let the boundary truncate it.
-    if total_planned > available:
-        logger.info(
-            "episode at bar %d: gap %s shorter than one statement span "
-            "%s; the single statement is truncated to the gap boundary "
-            "(R016)",
-            gap_start, available, total_planned,
-        )
 
     # 7. Lead of the skeleton's outer pair alternates between the two
     # outer voices, starting at the bottom voice. For two voices that is

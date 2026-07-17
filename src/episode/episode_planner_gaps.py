@@ -6,6 +6,7 @@ active at a given bar.  Split out of episode_planner for M008 size.
 """
 from __future__ import annotations
 
+from common.constants import MIN_EPISODE_BARS
 from common.domain import CadenceSpec, EntrySpec
 
 
@@ -72,16 +73,28 @@ def split_gaps_at_journeys(
     sub-episode gets its own frame, register anchor and drift
     budget -- the fabric runs through the joint, re-anchored, with no
     cadence and no entry, which is what a passing modulation IS.
+
+    A cut is taken ONLY when BOTH sides stay renderable (>=
+    MIN_EPISODE_BARS): with dense re-entries a connective episode can be
+    two bars, and cutting it at an interior key arrival would strand a
+    one-bar sub-gap the joint-solver cannot build (< 2 knots -- a hard
+    render abort). A skipped cut leaves the gap whole across the boundary
+    (one frame; the checker may flag a passing cross-key natural), which
+    is strictly better than a crash (D015: do not abort).
     """
     out: list[tuple[int, int]] = []
     for gap_start, gap_bars in gaps:
-        cuts: list[int] = [
-            jb for jb, _k in key_journey
-            if gap_start < jb < gap_start + gap_bars
-        ]
-        bounds: list[int] = [gap_start] + sorted(set(cuts)) + [
-            gap_start + gap_bars
-        ]
+        gap_end: int = gap_start + gap_bars
+        cuts: list[int] = sorted(
+            jb for jb, _k in key_journey if gap_start < jb < gap_end
+        )
+        bounds: list[int] = [gap_start]
+        for jb in cuts:
+            # Take the cut only if the segment it closes and the remainder are
+            # both renderable; else leave the boundary uncut (the gap spans it).
+            if jb - bounds[-1] >= MIN_EPISODE_BARS and gap_end - jb >= MIN_EPISODE_BARS:
+                bounds.append(jb)
+        bounds.append(gap_end)
         for seg_start, seg_end in zip(bounds, bounds[1:]):
             out.append((seg_start, seg_end - seg_start))
     return out

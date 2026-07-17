@@ -232,27 +232,34 @@ def check_suspension_table() -> None:
 
 
 def check_treatment_table() -> None:
-    """v1.1 item 2: the table proposes treatments again (the
-    realisation gate in _build_entry disposes)."""
+    """The device arc the development deploys (the table PROPOSES; the
+    realisation gate in _build_entry disposes). Grounded in the Bach two-part
+    inventions: prime between, INVERSION on a rotating ~1/3 schedule (by
+    dev_index), STRETTO near the dramaturgic peak."""
     pair = _make_pair()
+    # Exposition is always a plain statement.
     assert entry_planner.treatment_for(
         section="exposition", tension=0.9, voice_count=2, pair=pair,
     ) == "statement"
+    # The peak (tension >= STRETTO_DEV_TENSION) deploys a stretto when viable.
     assert entry_planner.treatment_for(
         section="development", tension=0.8, voice_count=2, pair=pair,
     ) == "stretto"
+    # Below the peak, INVERSION lands on the rotating 1/3 slot (dev_index % 3 == 2)
+    # and prime elsewhere -- independent of the exact tension.
     assert entry_planner.treatment_for(
-        section="development", tension=0.6, voice_count=2, pair=pair,
+        section="development", tension=0.6, voice_count=2, pair=pair, dev_index=2,
     ) == "inversion"
     assert entry_planner.treatment_for(
-        section="development", tension=0.4, voice_count=2, pair=pair,
-    ) == "fragmentation"
+        section="development", tension=0.6, voice_count=2, pair=pair, dev_index=0,
+    ) == "statement"
     assert entry_planner.treatment_for(
-        section="development", tension=0.2, voice_count=2, pair=pair,
+        section="development", tension=0.4, voice_count=2, pair=pair, dev_index=1,
     ) == "statement"
     no_stretto = GeneratedSubjectPair(
         **{**pair.__dict__, "stretto_offset": None},
     )
+    # The peak without a viable stretto still deploys a device: inversion.
     assert entry_planner.treatment_for(
         section="development", tension=0.8, voice_count=2, pair=no_stretto,
     ) == "inversion"
@@ -365,15 +372,17 @@ def check_irreducible_stretto_parallel_is_rejected_at_source(monkeypatch) -> Non
 
 
 def _force_flush_peroration_args() -> dict:
-    """A layout where the full 2-bar dominant-prep peroration position
-    collides with a development entry, so the pre-#0035 code fell back to
-    the flush position (entry ending one bar before the cadence, leaving
-    no episode bar for the close's preparation).
+    """A layout where the full 2-bar dominant-prep peroration position is
+    blocked, so the peroration must take the one-bar-prep fallback rather than
+    landing flush against the close (leaving no episode bar for its preparation).
 
-    total_bars 20, entry_bars 2, final PAC at 20 ([19, 20]). Full-prep
-    candidate = 19 - 2 - 2 = bar 15; an intermediate cadence at 13 places
-    a development entry at [14, 15], so bar 15 is taken and the full-prep
-    position is rejected -- exactly the #0035 squeeze."""
+    total_bars 20, entry_bars 2, final PAC at 20 ([19, 20]). Full-prep candidate
+    = 19 - 2 - 2 = bar 15; an intermediate cadence at 15 (bars [14, 15]) occupies
+    it, so the full-prep position is rejected and the peroration takes the
+    one-bar-prep fallback at bar 16 (ending at 17) -- exactly the #0035 squeeze.
+    (Under the density-grid development this is a `continuous_flow: false` shape:
+    the block is the interior cadence itself, not a per-cadence development
+    entry, which the grid no longer plants.)"""
     scoring = _make_scoring()
     total_bars: int = 20
     arc = arc_planner.plan_arc(
@@ -401,7 +410,7 @@ def _force_flush_peroration_args() -> dict:
             template=template_name,
         )
 
-    cadences = [_cad(bar=13, is_final=False), _cad(bar=20, is_final=True)]
+    cadences = [_cad(bar=15, is_final=False), _cad(bar=20, is_final=True)]
     return dict(
         key_journey=[(1, "C")],
         cadences=cadences,

@@ -1,0 +1,8 @@
+# The 15 canonical Bach two-part inventions (BWV 772-786). index = the invention
+# number (No.1-15). The regex requires the "2_Part Inventions" prefix so the
+# three-part sinfonias (BWV 787-801, "3_Part Inventions (Sinfonias)") are excluded.
+name: bach_invention
+db: bach.db
+index_patterns:
+  - '2_Part Inventions.*No\.(\d+)'
+tiebreak: [most_tracks, max_id]

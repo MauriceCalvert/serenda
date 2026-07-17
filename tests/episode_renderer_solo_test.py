@@ -4,6 +4,8 @@ solos (the sixth listening's prep complaint)."""
 
 from fractions import Fraction
 
+import pytest
+
 from common.domain import (
     EpisodeSpec,
     HarmonicGrid,
@@ -80,4 +82,39 @@ def check_free_tail_keeps_both_voices_to_the_boundary() -> None:
             f"voice {voice} falls silent at {last_end} -- "
             f"{float(episode_end - last_end)} whole notes before the "
             f"episode end (the #0024 solo)"
+        )
+
+
+def check_underfilled_episode_is_rejected_loudly() -> None:
+    """The illegal grid-stretch guard (fix-at-source): a no-free-tail episode
+    whose planned statements do NOT cover the gap must RAISE, not silently pad the
+    remainder with dead beat-aligned filler (the former "extend the last
+    repetition's grid to fill any remainder" -- the noodling). Here one 1-bar
+    statement is asked to fill a 4-bar gap with no free tail; the renderer must
+    refuse in `_build_rep_frame` and name the planner. Falsifiable fixture the
+    guard must reject -- the planner's _grow_to_cover is what keeps this from ever
+    arising in a real plan."""
+    spec: EpisodeSpec = EpisodeSpec(
+        start_bar=1,
+        bars=4,                          # 4-bar gap
+        from_key="C",
+        to_key="C",
+        lead_voice=0,
+        skeleton=_skeleton(),            # total_duration = 1 bar
+        transposition_interval=0,
+        repetition_count=1,              # ONE statement -- deliberately short
+        fragmentation_schedule=(4,),
+        transform_schedule=("original",),
+        follower_transform_schedule=("original",),
+        register={0: (60, 84), 1: (45, 67)},
+        opening_octave={0: 5, 1: 4},
+        target_pitch_level=None,         # no free tail -> the last-rep extend path
+    )
+    with pytest.raises(AssertionError, match="UNDERFILL"):
+        render_episode(
+            spec=spec,
+            scoring=harpsichord_scoring(),
+            bar_length=BL,
+            metre=METRE,
+            harmonic_grid=_grid(end=Fraction(4)),
         )
