@@ -172,13 +172,14 @@ file a finding rather than leaving the disagreement silent.
 
 ## Testing
 
+You must respect law E008 strictly.
 Write tests for what you build (pytest; this project uses `check_`
 functions and `Check*` classes per pytest.ini).
 Never invent your own test runner.
-Write tests as you go along but never run them whilst developing and fixing.
+Write and run tests as you go along whilst developing and fixing.
 Validators must be falsifiable: any new checker ships with fixtures it
 must reject. A validator that has never failed proves nothing.
-Run validators, tests, lawcheck, sweeps, etc *ONLY* when everything is complete,
+Run validators, regression tests, lawcheck, sweeps, etc *ONLY* when everything is complete,
 just before presenting final results to the operator.
 do not run those that are done automatically by hooks.
 
@@ -192,8 +193,9 @@ After completing all code changes, you MUST:
    Until a driver exists, evaluation is done by reading generated
    output files directly.
 
-2. **Run the Bob → Chaz checkpoint.** Read the output files. Write
-   Bob's assessment first (perceptual only), then Chaz's diagnosis
+2. **Run the Bob → Chaz checkpoint.** Read the output files. 
+   If Bob is not happy, the music is not fit to audition, fix and iterate.
+   Write Bob's assessment first (perceptual only), then Chaz's diagnosis
    (architectural only). Never mix the two vocabularies.
 
 3. **Document what you did** via `log.cmd "Short title"` (body on stdin; date and
