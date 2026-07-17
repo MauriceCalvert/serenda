@@ -15,6 +15,7 @@ from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import resolve_journey
 from brief.brief_resolver_tempo import resolve_tempo
 from brief.vector_resolver import resolve_vectors
+from surface.surface_recipe import surface_recipe_from_block
 
 logger = logging.getLogger(__name__)
 
@@ -95,6 +96,7 @@ def resolve(
         schedule_mold=(None if merged.get("schedule_mold") is None else int(merged["schedule_mold"])),
         realizer=str(merged.get("realizer", "legacy")),
         base_subdivision=int(merged.get("base_subdivision", 16)),
+        surface=surface_recipe_from_block(merged.get("surface")),
         figure_family=genre.figure_family,
         figure_trading=genre.figure_trading,
         harmonic_shape=genre.harmonic_shape,

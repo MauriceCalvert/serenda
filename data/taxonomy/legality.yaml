@@ -26,6 +26,10 @@ forms:
   figuration:
     legal_idioms: [broken_chord, chromatic, walking_bass, fortspinnung, scalar,
                    dialogue, pedal, suspension_chain, batterie, bariolage, chordal]
+  # The carrier-swap dialogue Form (line_engine_socket.md): a broken-chord runner + the echo
+  # follower trading lead over the figuration spine. Reuses the figuration idioms (the runner figure).
+  line_engine:
+    legal_idioms: [broken_chord]
   imitative:
     legal_idioms: [dialogue, fortspinnung]
   periodic:
@@ -80,7 +84,7 @@ forms:
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
-  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional, prelude_arch, baroque_grammar, device_schedule, fortspinnung]}
+  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional, prelude_arch, baroque_grammar, device_schedule, fortspinnung, line_engine]}
   toccata:   {group: free, default_form: sectional,  legal_forms: [sectional, figuration]}
   fantasia:  {group: free, default_form: sectional,  legal_forms: [sectional]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French

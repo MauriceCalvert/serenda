@@ -15,6 +15,7 @@ from common.constants import (
 from common.domain_instrument import (
     IntervalVocabulary,
 )
+from common.domain_surface import SurfaceRecipe
 
 @dataclass(frozen=True)
 class ResolvedBrief:
@@ -200,3 +201,11 @@ class ResolvedBrief:
     # (D016), NOT a corpus read. Read from the genre YAML `base_subdivision:`. Inert unless
     # realizer=="vm"; defaults 16.
     base_subdivision:       int = 16
+
+    # --- Surface algebra (surface_algebra.md S7.3) -----------------------------------
+    # The surface DECLARATION (a SurfaceRecipe: one primitive from each of the five families) when the
+    # genre YAML carries a `surface:` block. When set, a periodic body span renders through the ONE
+    # recipe-driven render_surface instead of the bespoke render_arioso/render_gait (strangler-fig,
+    # ear-gated). Read from the genre YAML `surface:` via surface_recipe_from_block. Defaults None so
+    # every existing genre keeps its bespoke render_body (byte-identical).
+    surface:                "SurfaceRecipe | None" = None

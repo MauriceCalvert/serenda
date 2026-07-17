@@ -67,10 +67,17 @@ def draw_arioso_sections(
     scoring: Scoring,
     total_bars: int,
     content_rng: RngSource,
+    uniform_melisma: bool = False,
 ) -> list[FigurationSpec]:
     """Stamp the arioso surface on every body span: the subject-generator head cell,
     the global singing/bass register trajectories, the per-bar rhythm-class schedule,
-    and a lingering slow root cycle. Deterministic given the seed (A005)."""
+    and a lingering slow root cycle. Deterministic given the seed (A005).
+
+    `uniform_melisma` (surface_algebra.md S7.3): a surface sub-genre whose RHYTHM is not the
+    cantabile (a siciliano's dotted_compound) owns its own per-bar cell lengths, so the pitch
+    deployment must match its onset count -- the ONE class that adapts to any onset count is
+    melisma. When set, every bar is melisma-class, decoupling pitch from the rhythm plane; the
+    cantabile arioso keeps its drawn sustain/melisma/sigh schedule (whose cells match the classes)."""
     cell = cell_from_subject_pair(pair)
     contour: str = content_rng.choice(GAIT_CONTOURS)
     register_offset: int = content_rng.choice(GAIT_REGISTER_OFFSETS)
@@ -105,9 +112,12 @@ def draw_arioso_sections(
         contour=contour, register_offset=register_offset,
         register_targets=mel_targets, bass_targets=bass_targets, density=0,
     )
-    bar_class: tuple[str, ...] = tuple(
-        _draw_bar_class(content_rng=content_rng, opening=(b == 0))
-        for b in range(total_bars)
+    bar_class: tuple[str, ...] = (
+        ("melisma",) * total_bars if uniform_melisma
+        else tuple(
+            _draw_bar_class(content_rng=content_rng, opening=(b == 0))
+            for b in range(total_bars)
+        )
     )
     plan: AriosoPlan = AriosoPlan(
         bar_class=bar_class,

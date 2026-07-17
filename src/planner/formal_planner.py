@@ -104,6 +104,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # fortspinnung (design v2): HEAD 4 + WHEEL (>=4) + a ~2-bar cadence = 10 minimum;
     # 16 leaves a real wheel to spin the descending fifths and carrier-swap.
     "fortspinnung": 16,
+    # line_engine (line_engine_socket.md): a carrier-swap dialogue over the figuration spine; a
+    # prelude-length two-part texture (reuses the figuration geometry).
+    "line_engine": 12,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "figuration": (30, 40),
@@ -120,6 +123,8 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # fortspinnung is a ~30-40-bar spun arch like its prelude_arch sibling; the fixed
     # head frames a wheel proportional to the length.
     "fortspinnung": (30, 40),
+    # line_engine: a ~20-32-bar two-part dialogue (like the figuration prelude it rides).
+    "line_engine": (20, 32),
 }
 
 

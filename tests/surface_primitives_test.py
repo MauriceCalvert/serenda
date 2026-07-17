@@ -1,0 +1,86 @@
+"""Standalone isolation harnesses per seeded surface primitive (surface_algebra.md S6.2).
+
+S6.2 mandates a hand-built fixture fed STRAIGHT to each primitive, asserting its invariant in ms
+without the CP-SAT pipeline -- the discipline the arioso build skipped. The render test drives the
+four seeded primitives only THROUGH render_surface; these exercise each ALONE (register frame ->
+rhythm -> deployment -> accompaniment -> voicing), asserting each stage's own construction contract.
+"""
+from fractions import Fraction
+
+from figuration._skeleton import key_pos_midi
+from figuration.arioso_voicing import candidate_voicings
+from theory.gestures import GestureSeed
+
+from surface.surface_accompany import pulsing_triad
+from surface.surface_contract import assert_accompaniment_chord_tones, assert_lead_in_band
+from surface.surface_deploy import voice_led_cantabile
+from surface.surface_frame import keyboard_4voice
+from surface.surface_rhythm import cantabile, dotted_compound
+
+from tests.surface_fixtures import (
+    SICILIANO_BL, SICILIANO_METRE, am_grid, arioso_plan, harpsichord4_scoring, melisma_plan,
+    melody_led_spec,
+)
+
+_BARS = 8
+
+
+def _stage():
+    """The frame + head + rhythm a siciliano span deploys from -- built ONCE for the primitive harnesses."""
+    spec = melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS))
+    grid = am_grid(bars=_BARS, bl=SICILIANO_BL)
+    frame = keyboard_4voice(
+        spec=spec, scoring=harpsichord4_scoring(), bar_length=SICILIANO_BL, metre=SICILIANO_METRE,
+        harmonic_grid=grid,
+    )
+    v = spec.gait_variant
+    head = GestureSeed(name=v.head_name, intervals=v.head_intervals, durations=v.head_durations)
+    rhythm = dotted_compound(span=spec, frame=frame, metre=SICILIANO_METRE, bl=SICILIANO_BL)
+    return spec, grid, frame, head, rhythm
+
+
+def check_keyboard_4voice_layout_splits_lead_and_accompaniment() -> None:
+    _spec, _grid, frame, _head, _rhythm = _stage()
+    assert frame.lead_voice == 0 and frame.acc_voices == (1, 2, 3)
+    assert set(frame.ranges) == {1, 2, 3}
+
+
+def check_cantabile_rhythm_cells_fill_each_bar() -> None:
+    spec = melody_led_spec(bars=_BARS, plan=arioso_plan(bars=_BARS))
+    frame = keyboard_4voice(
+        spec=spec, scoring=harpsichord4_scoring(), bar_length=Fraction(1), metre=(4, 4),
+        harmonic_grid=am_grid(bars=_BARS, bl=Fraction(1)),
+    )
+    cells = cantabile(span=spec, frame=frame, metre=(4, 4), bl=Fraction(1), plan=spec.arioso_plan)
+    assert all(sum(cell, Fraction(0)) == Fraction(1) for cell in cells)
+
+
+def check_voice_led_cantabile_seats_the_melody_in_the_singing_band() -> None:
+    spec, grid, frame, head, rhythm = _stage()
+    lead = voice_led_cantabile(
+        cell=head, frame=frame, rhythm=rhythm, grid=grid, span=spec, plan=spec.arioso_plan,
+        metre=SICILIANO_METRE,
+    )
+    assert lead
+    assert_lead_in_band(lead=lead, frame=frame)          # the deployment's own construction contract (S6.1)
+
+
+def check_pulsing_triad_seats_chord_tones_twice_a_bar() -> None:
+    spec, grid, frame, head, rhythm = _stage()
+    lead = voice_led_cantabile(
+        cell=head, frame=frame, rhythm=rhythm, grid=grid, span=spec, plan=spec.arioso_plan,
+        metre=SICILIANO_METRE,
+    )
+    lower = pulsing_triad(lead=lead, span=spec, frame=frame, grid=grid, ranges=frame.ranges, voicer=candidate_voicings)
+    assert_accompaniment_chord_tones(lower=lower, grid=grid)   # the accompaniment's construction contract
+    for voice in (1, 2, 3):
+        assert len(lower[voice]) == 2 * _BARS, "two dotted-beat strikes per bar (the 6/8 cradle-rock)"
+
+
+def check_candidate_voicings_orders_non_empty_seatings() -> None:
+    slot = am_grid(bars=1, bl=SICILIANO_BL).slots[0]
+    cands = candidate_voicings(
+        slot=slot, local_key="Am", degrees=[1, 3, 5], mel_min=79,
+        ranges={1: (29, 89), 2: (29, 89), 3: (29, 89)}, pos_midi=key_pos_midi("Am"), prev_midi=None,
+    )
+    assert cands and all(len(c) == 3 for c in cands), "the voicer returns ordered (upper,lower,bass) seatings"

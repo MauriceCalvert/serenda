@@ -1,15 +1,31 @@
 name:                bourree
-# genre_taxonomy.md S5.3: a dance occasion over the periodic Form. Lively duple;
-# the quarter-note upbeat is the dance overlay (deferred). Composes the periodic
-# gait in 4/4 (cut-time feel) meanwhile.
+# The bourree as a SURFACE sub-genre (surface_algebra.md S7.2/S7.3): a brisk dance felt in TWO,
+# a cantabile melody in driving crotchet+quaver figures over a pulsing triad -- the arioso's four
+# primitives verbatim, with ONLY the rhythm plane swapped to the `bourree` cell. In 4/4 the
+# accompaniment strikes on beats 1 and 3 (two strikes a bar, the "felt in two" tread) free from the
+# metre. Allegro, MAJOR -- render --home-key D (a Werckmeister III-friendly bright key). This
+# replaces the earlier bespoke 2-voice periodic gait (whose dance upbeat was deferred).
 occasion:            bourree
 form:                periodic
-idiom:               chordal
+idiom:               arioso            # the singing manner: triggers the periodic arioso planner draw
+continuous_flow:     true
 humanisation_intensity: 0.5
-tempo:               120
-default_affect:      Freude
+tempo:               126               # Allegro -- brisk and driving (Bob: 126-138)
+default_affect:      Freude            # joy: a bright MAJOR affect (mode forced by --home-key D)
 metre:               [4, 4]
-voice_count:         2
+archetype_bias:      [scalar, triadic]
+subject_length_bars: 2
+voice_count:         4
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4
+
+# The surface DECLARATION (S4): the arioso's four primitives verbatim + the ONE new rhythm `bourree`.
+surface:
+  register:      keyboard_4voice
+  rhythm:        bourree
+  deployment:    voice_led_cantabile
+  accompaniment: pulsing_triad
+  voicing:       voice_led_veto
+
+ensemble:            harpsichord4

@@ -40,6 +40,7 @@ from common.domain_exordium import (
 )
 from common.domain_brief import ResolvedBrief
 from common.domain_arioso import AriosoPlan
+from common.domain_surface import SurfaceRecipe
 from common.domain_plan import (
     EntrySpec,
     EpisodeSpec,

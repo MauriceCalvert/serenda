@@ -478,6 +478,9 @@ class PeriodicModel(CompositionModel):
             figurations = draw_arioso_sections(
                 figurations=figurations, pair=pair, scoring=scoring,
                 total_bars=total_bars, content_rng=content_rng,
+                # A surface sub-genre with a non-cantabile rhythm (the siciliano's dotted_compound)
+                # owns its own cell lengths, so the pitch deployment must melisma-adapt per bar (S7.3).
+                uniform_melisma=(brief.surface is not None and brief.surface.rhythm != "cantabile"),
             )
         if PERIODIC_USE_MELODY_CORE:
             # Stage 2: every span after the first is a DEVELOPMENT (the binary's
@@ -557,6 +560,20 @@ class PeriodicModel(CompositionModel):
         # every non-cadence bar), now realised as a tune, not a figure.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
+            if brief.surface is not None:
+                # The surface algebra (surface_algebra.md S7.3): ONE recipe-driven render_surface
+                # replaces the bespoke per-idiom renderers when the genre declares a `surface:` block.
+                # A guard-clause OPT-IN (early continue), so the bespoke ladder below is untouched and
+                # byte-identical for every existing genre (brief.surface is None); a genre opts in via
+                # its recipe, ear-gated. Lazy import so the OFF path warms no surface machinery.
+                from surface.surface_render import render_surface
+                surface_notes: list[Note] = render_surface(
+                    recipe=brief.surface, spec=fg, scoring=scoring, bar_length=bar_length,
+                    metre=brief.metre, harmonic_grid=plan.harmonic_grid, tracer=tracer,
+                )
+                notes.extend(surface_notes)
+                tracer.trace_render_section(spec=fg, notes=surface_notes, plan=plan)
+                continue
             if _is_arioso(brief):
                 # The cantabile-arioso surface (arioso_prelude.md): a singing line
                 # (subject-generator head over sustained/melisma/sigh rhythm) over a
