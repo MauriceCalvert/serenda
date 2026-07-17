@@ -4,14 +4,15 @@ slug: ricercar-voice0-register-overflow
 severity: medium
 scope: composition_model/imitative / episode
 rules: [L003]
-disposition: wontfix
+disposition: implemented
 blocked_by: []
 ---
 
-> **Shelved 2026-07-12 (operator): ricercar abandoned — "tried hard but failed."**
-> The voice-0 register overflow below is a real, pre-existing bug, but ricercar is
-> off the operator publish path and is not being pursued, so it is closed `wontfix`
-> rather than carried as open work. Reopen only if ricercar revives.
+> **Reopened & fixed 2026-07-17: the imitative 6/8 GIGUE (#0136) revived this.**
+> The physical_leap seam was the dominant fault blocking a clean gigue (3/8 seeds),
+> so the register-continuity gap below is now closed at source. See `## Resolution`.
+> (The original 2026-07-12 shelving stands as the reason it lay dormant: ricercar was
+> off the publish path.)
 
 # ricercar voice 0 wanders out of the instrument range (pre-existing register bug)
 
@@ -77,3 +78,28 @@ preceding episode nor pass `voice_max_leap` to `check_piece`.
 baseline is heavy), and it is not on the operator publish path. Filed so the boundary
 of #0159 is explicit: #0159 closes the rep-seam class on valid renders; this register
 bug is the remaining, larger, pre-existing work.
+
+## Resolution (2026-07-17)
+
+Root cause was narrower than the finding first read: the live residual is not the range
+OVERFLOW (union-compass / #0079 / #0111 seat work has effectively closed that) but the
+physical-leap at the **episode's OPENING seam**. `reseat_rep_seams`
+(`src/episode/render_rep_reseat.py`) — the one pass that both sees a voice's realised
+preceding pitch and can shift a whole line by whole octaves within compass — closed the
+within-episode rep seams (#0159) but by design LEFT THE FIRST REP ALONE
+(`prev_last=None`), so the between-section opening seam (against the preceding
+cadence/entry/episode) was never reseated.
+
+**Fix:** seed the continuity walk from the section boundary — `prev_last =
+ctx.prev_seam.get(voice)` (the #0008 seam authority already carrying that vertical,
+`_EpisodeContext.prev_seam`) instead of `None`. The existing whole-octave
+`_continuity_shift` then closes the opening seam too, clamped to compass. Breach-only by
+construction (`_continuity_shift` returns 0 unless `abs(first - prev_last) > max_leap`),
+so a clean render is byte-identical; re-crossing is a soft cost (#0059), not a new hard
+error.
+
+**Verified:** `ricercar --home-key Dm --seed 1000` 1 physical_leap error → **0**; the
+imitative 6/8 gigue `physical_leap` cleared on all its seeds (2/8 → 0, G major 42-49);
+previously-clean seeds unchanged (breach-only). Shipped on `s/metre-relative-heads`
+alongside the #0136 gigue landing. Doc: `reseat_rep_seams` docstring updated to state
+the opening seam is now in scope.

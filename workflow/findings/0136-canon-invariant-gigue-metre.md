@@ -75,18 +75,24 @@ only cadence templates, no km subject rhythm. Delivered:
   3/4 / 4/4 genres unaffected (additive: only new metre keys, and the broadening
   set only ever permits MORE); 184 cadence/notation tests green.
 
+**gigue blocker 1 (km running heads) -- FIXED 2026-07-17.** The metre-relative
+head engine (`docs/Tier4_Specs/gigue_0136_closure.md` Change 1) makes a head rhythm
+a metre-agnostic proportion and, STARVATION-GATED, down-scales each ratio onto the
+metre's grid only where the authored catalogue is empty -- so `running` yields six
+6/8 heads (total 3/8) where it formerly hard-asserted, while every 4/4 genre and the
+6/8 siciliano are byte-unchanged (no blind global add; no per-metre variant). The
+gigue now ships as an IMITATIVE 6/8 preset (`data/genres/gigue.yaml`, `answer_interval
+8`) and composes real 6/8 subjects. The dominant residual fault was NOT the parallel
+the finding predicted but a voice-0 register seam-leap -- finding
+[#0160](archive/0160-ricercar-voice0-register-overflow.md), now fixed (opening-seam
+reseat). With both, the gigue is **7/8 clean** (G major, seeds 42-49).
+
 **Still open:**
-- **gigue (6/8, imitative).** Needs `running` km rhythm templates that fit the
-  6/8 subject's `km_dur_cap` (<= 5/8; the shipped `running` templates all sum to
-  3/4). Adding shorter `running` templates PERTURBS the existing 4/4 fugue /
-  invention subject selection (the km filter is not metre-keyed) -- an ear-gated
-  change to auditioned genres, so it must NOT be a blind global add: it needs a
-  metre-scoped archetype (a `running` variant the gigue selects, or a metre gate
-  in `enumerate_km_rhythm_patterns`). Even with km templates a first gigue draft
-  showed seed-dependent `parallel_perfect` in the imitative counterpoint at 6/8
-  (2 of 8 seeds) -- the imitative model's strong-beat/voice-leading in compound
-  metre needs the same hardening the 4/4 R015 work did. Preset reverted (kept in
-  `legality.yaml` only) until this lands.
+- **gigue blocker 2 (development parallel).** The one remaining gigue fault (seed 47,
+  an episode sustain-straddle `parallel_perfect`) is split to finding
+  [#0167](0167-imitative-development-sustain-straddle-parallel.md): route the imitative
+  development through `find_pair_parallels` (Change 2). Ear-gated (re-auditions the
+  imitative corpus); the gigue is auditionable at 7/8 without it.
 - **canon.** Unchanged: a strict-imitation invariant (fixed temporal distance +
   interval between the two voices for the whole piece) is a genuine new generation
   mode on the imitative model (voice 2 mechanically derived from voice 1), not a
