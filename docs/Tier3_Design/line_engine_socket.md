@@ -310,8 +310,10 @@ vocabulary, so it is import-legal.
 - **The `walk` and `tacet` companions** beyond the follower: the walking bass and the solo/tacet
   chord are the same socket with a different companion; specced here (`§2`), built after the
   follower.
-- **Continuo realization as a texture** (a self-sufficient supporting bass + a self-standing
-  soloist melody, RH follower under `placed[upper]`) is a genre-level design that consumes this
-  socket; it is a separate document.
+- **Continuo realization as a texture** is designed in `continuo_realization.md`. That document
+  refines the "RH follower under `placed[upper]`" framing above: a follower is the thin,
+  "2.5-voice" (monophonic) reading; the full engraved realization is a multi-voice chordal
+  `ACCOMPANY` surface (a sibling of `pulsing_triad`), not a line-engine companion. The socket
+  follower still serves the thin end.
 - **Pair-producers** (`§7`) keep their own contract; unifying them with the single-line socket is
   explicitly not attempted here.
