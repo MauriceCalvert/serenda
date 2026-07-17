@@ -1,23 +1,42 @@
 name:                gigue
-# genre_taxonomy.md S5.3 / finding #0136: a dance occasion. The gigue's canonical
-# Form is IMITATIVE (its fugal tell), but the imitative-6/8 path is not shipped
-# (finding #0136: needs `running` km subject rhythms + compound-metre voice-leading
-# hardening). This preset takes the gigue's OTHER legal Form -- PERIODIC (see the
-# legal_forms in legality.yaml) -- so a lively binary (non-fugal) gigue composes
-# now on shipped machinery. A fast compound duple in 6/8 with a running broken-chord
-# surface. The fugal gigue stays deferred to #0136.
+# genre_taxonomy.md S5.3 / finding #0136: a dance occasion whose canonical Form is
+# IMITATIVE (its fugal tell). Now shippable: blocker 1 (metre-relative `running` km
+# heads that fit the 6/8 km_dur_cap -- gigue_0136_closure.md Change 1) and blocker 2
+# (the imitative development routed through the realised-pitch parallel authority --
+# Change 2) are fixed. A fast compound duple in 6/8 with a running fugal surface.
 occasion:            gigue
-form:                periodic
-idiom:               broken_chord
+form:                imitative
+idiom:               dialogue
 humanisation_intensity: 0.5
-# tempo is CROTCHET BPM. A gigue is fast, felt in 2 DOTTED-QUARTER beats per 6/8
-# bar; a felt pulse of ~112 converts to 112 x (dotted-quarter / quarter) =
-# 112 x 1.5 = 168 crotchet BPM (#0136 tempo note; the felt-beat overlay is the
-# deferred #0134 build).
-tempo:               168
 default_affect:      Freude
 metre:               [6, 8]
 voice_count:         2
+# MANDATORY 2: in 6/8 a 1-bar subject gives km_dur_cap = 1/4, which rejects even the
+# scaled 3/8 running head; L=2 gives cap 5/8, which admits it (gigue_0136_closure.md
+# S3.2).
+subject_length_bars: 2
+inversion_distances: [7]
+stretto:             expected
+opening_degree:      1
 harmonic_rhythm:     bar
 scope:               medium
+codetta:             optional
+subject_modulates:   false
+# Continuous flow (D017): the gigue's running compound surface spins straight through
+# interior arrivals; only the final PAC closes hard.
+continuous_flow:     true
 opening_octave:      4
+# 8 = real (octave) answer, the proven invention setting. The tonal FIFTH answer (5)
+# was tried and is WORSE for the 2-voice 6/8 gigue -- it produces literal_repeat and
+# range faults on most seeds (the fifth answer tiles repetitive material at this
+# length). gigue_0136_closure.md S3.1 / empirical 2026-07-17.
+answer_interval:     8
+exordium:            standard_exposition
+# A gigue characteristically springs from an upbeat; one eighth in 6/8.
+anacrusis:           1/8
+development_journey_major: [V, vi, ii]
+development_journey_minor: [III, v, iv]
+archetype_bias: [scalar, sequence, triadic, compound]
+# tempo is CROTCHET BPM. A gigue is felt in 2 dotted-quarter beats a bar; a felt pulse
+# of ~112 converts to 112 x 1.5 = 168 crotchet BPM (#0136 tempo note).
+tempo:               168

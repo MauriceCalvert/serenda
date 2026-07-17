@@ -26,13 +26,16 @@ that the `ricercar` rep-seam class is closed on the seeds where it applies, and
 that the two longer imitative genres stay clean. Pre-fix, the seed-42 checks FAIL
 (1 physical_leap error each).
 
-Excluded from the ricercar assertions (a distinct, PRE-EXISTING voice-0 register
-bug, not the rep-seam class this fix closes -- see #0160):
-  - `ricercar --seed 13` is a pre-existing broken piece (baseline: 344 range +
-    119 parallel_perfect faults; its leap is at an episode->episode boundary);
-  - `ricercar --seed 1000` carries voice 0 out of the instrument range (pitch 91)
-    and a rep seam with no compass-fitting octave shift.
-Both live inside the #0160 register bug, so neither is asserted here.
+A fourth seam class closes #0160 (2026-07-17, revived by the imitative 6/8 gigue):
+  - the episode's OPENING seam -- the boundary against the PRECEDING section
+    (cadence/entry/episode), not a within-episode rep boundary -- was never reseated,
+    because `reseat_rep_seams` started its continuity walk at `prev_last=None`. Seeding
+    it from `ctx.prev_seam` (the #0008 seam authority) closes the opening leap too.
+    `ricercar --seed 1000` (voice 0 A5=81 at a cadence, then F3=53 opening the next
+    episode, a 28-semitone plunge) is now clean of physical_leap and is asserted below.
+
+Still excluded: `ricercar --seed 13` is a pre-existing broken piece (heavy range +
+parallel_perfect baseline unrelated to the seam classes here), so it is not asserted.
 """
 
 from driver import compose
@@ -91,3 +94,12 @@ class CheckImitativeSeamLeap:
                 f"ricercar Dm seed {seed} overshoots the physical leap ceiling "
                 f"at an episode voice-exchange rep seam (#0159)"
             )
+
+    def check_ricercar_opening_seam_within_ceiling(self) -> None:
+        # #0160: the episode OPENING seam (against the preceding cadence/entry) is now
+        # reseated from ctx.prev_seam. Pre-fix, ricercar Dm 1000 carried a 28-semitone
+        # voice-0 plunge (A5->F3) -> 1 physical_leap error; this check FAILS pre-fix.
+        assert _physical_leap_errors("ricercar", 1000) == [], (
+            "ricercar Dm seed 1000 overshoots the physical leap ceiling at the "
+            "episode opening seam against the preceding cadence (#0160)"
+        )

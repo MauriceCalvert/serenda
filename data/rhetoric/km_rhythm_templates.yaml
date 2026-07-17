@@ -1,8 +1,11 @@
 # Kopfmotiv rhythm templates per rhythmic_archetype.
-# Each pattern defines a rhythmic CHARACTER.
-# All durations must be in VALID_DURATIONS.
-# Templates at multiple total durations (1/2, 5/8, 3/4) ensure
-# coverage across subject lengths and note counts (3-4 notes).
+# Each pattern defines a rhythmic CHARACTER. All durations must be in VALID_DURATIONS.
+# Templates at multiple total durations (1/2, 5/8, 3/4) ensure coverage across subject
+# lengths and note counts (3-4 notes).
+# Each entry is the AUTHORED grid instantiation of a metre-agnostic PROPORTION: the
+# selector (theory/rhythm_km_templates.enumerate_km_rhythm_patterns) derives the ratio
+# (slot-counts / gcd) and, for a metre whose authored set is empty, down-scales it onto
+# the grid -- so these lists are 4/4's instantiation, not the only one.
 
 running:
   # 3-note patterns

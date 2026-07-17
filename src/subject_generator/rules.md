@@ -48,12 +48,19 @@ Rules:
 
 ### 3.1 Rhythm Enumeration
 
-**Module:** `rhythm_enum.py`, function `enumerate_km_rhythm_patterns`
+**Module:** `theory/rhythm_km_templates.py`, function `enumerate_km_rhythm_patterns`
 
 Rules:
 - Note count range: `[KM_MIN_NOTES, length_bars + KM_MAX_NOTES_OFFSET]`
-  (KM_MIN_NOTES = 3; KM_MAX_NOTES_OFFSET is a tunable, default 2 —
+  (KM_MIN_NOTES = 3; KM_MAX_NOTES_OFFSET is a tunable, default 3 —
   raise it to admit longer head gestures).
+- **Metre-relative selection (starvation-gated, gigue_0136_closure.md):** a head
+  rhythm is a metre-agnostic PROPORTION; the authored templates are one grid
+  instantiation of it. Where the authored templates already fit the metre's zone band
+  they are returned unchanged; only where the whole set is empty (e.g. a `running`
+  head in 6/8, whose authored templates all sum to 3/4 and overflow the 5/8 cap) is
+  each ratio down-scaled onto the metre's 1/SLOTS grid (largest fitting), so one
+  character serves 4/4 and 6/8 with no per-metre catalogue.
 - All note durations must belong to `VALID_DURATIONS` = {1/2, 1/4, 1/8, 1/16}.
 - No single note may exceed `SUBJECT_MAX_DURATION` (1/2 whole note).
 - Minimum duration per note: 1/8 (quaver) for kopfmotiv.

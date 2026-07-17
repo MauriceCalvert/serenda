@@ -16,6 +16,7 @@ from fractions import Fraction
 
 from common.domain import ResolvedBrief
 from theory.gestures_vocab_load import load_head_gestures
+from theory.rhythm_km_templates import km_zone_admits
 from theory.sg_constants import (
     KM_GESTURE_MAX_INSTANTIATIONS,
     KM_LEAP_FLOOR_DIATONIC,
@@ -25,8 +26,8 @@ from theory.sg_constants import (
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-# Minimum duration admitted into kopfmotiv rhythms (mirrors
-# enumerate_km_rhythm_patterns' default).
+# Minimum duration admitted into kopfmotiv rhythms (the enumerate_km_rhythm_patterns
+# default; passed to the SHARED km_zone_admits predicate so the two paths cannot drift).
 _KM_MIN_DURATION: Fraction = Fraction(1, 16)
 
 
@@ -124,12 +125,13 @@ def gesture_seeds(
         if g["metre_filter"] is not None and metre_key not in g["metre_filter"]:
             continue
         durations: tuple[Fraction, ...] = g["durations"]
-        pat_dur: Fraction = sum(durations, Fraction(0))
-        if pat_dur < min_zone or pat_dur > km_dur_cap:
-            continue
-        if not km_min <= len(durations) <= km_max:
-            continue
-        if any(d < _KM_MIN_DURATION for d in durations):
+        # SHARED predicate (A007): identical zone/note-count/min-duration verdict as
+        # the km-template selector, so admit decisions -- and thus the per-admitted
+        # rng.random() draw below -- cannot drift from the curated path.
+        if not km_zone_admits(
+            durations, min_zone=min_zone, km_dur_cap=km_dur_cap,
+            km_min=km_min, km_max=km_max, min_duration=_KM_MIN_DURATION,
+        ):
             continue
         if g["force_direction"] is not None:
             direction: int = 1 if g["force_direction"] == "ascending" else -1
