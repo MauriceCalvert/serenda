@@ -18,13 +18,11 @@ realised lead + the grid + the injected voicer. Two entries ship:
 from __future__ import annotations
 
 from common.domain import HarmonicGrid
-from figuration._skeleton import PosMidi, _root_degree_in_frame, key_pos_midi
 from figuration.arioso_accompaniment import pulse_accompaniment
-from figuration.arioso_voicing import _ARIOSO_BASS_TARGET_MIDI, _seat_degree, candidate_voicings
-from figuration.gait_renderer import _strong_beat_offsets
+from figuration.arioso_voicing import candidate_voicings
 from figuration.melody_core.melody_fill import RawNote as MelodyRawNote
-from theory.grid_harmony import slot_at
 
+from surface.surface_continuo import continuo_realize, root_bass_pulses
 from surface.surface_types import Accompany, RawNote, RawVoices, SurfaceFrame
 
 
@@ -34,30 +32,12 @@ def bass_line(
 ) -> RawVoices:
     """The single harmonic bass: the bar chord's ROOT seated low (near `_ARIOSO_BASS_TARGET_MIDI`, inside
     the bass band), re-struck on each metrical pulse and held to the next -- the arioso's own root bass,
-    standalone. `lead` is unused (a root bass is harmony-driven, not melody-consonant); it stays on the
-    interface. Pure/deterministic."""
-    mf = frame.melody_frame
+    standalone. `lead`/`voicer` are unused (a root bass is harmony-driven, not melody-consonant); they stay
+    on the interface. The line is the shared `root_bass_pulses` (A007), which `continuo_realize` also uses."""
     bass_voice: int = frame.acc_voices[0]
-    lo, hi = ranges[bass_voice]
-    out: list[RawNote] = []
-    for i in range(span.bars):
-        bar_start = (mf.start_bar - 1 + i) * mf.bar_length
-        bar_end = bar_start + mf.bar_length
-        local_key: str = mf.local_keys[i]
-        pos_midi: PosMidi = key_pos_midi(local_key)
-        slot = slot_at(grid=grid, onset=bar_start)
-        root_deg: int = _root_degree_in_frame(slot=slot, frame_key=local_key)
-        bass_pos: int = _seat_degree(
-            degree=root_deg, local_key=local_key, target_midi=_ARIOSO_BASS_TARGET_MIDI,
-            inst_low=lo, inst_high=hi,
-        )
-        midi: int = pos_midi(bass_pos)
-        degree: int = (bass_pos % 7) + 1
-        pulses: list = [bar_start + o for o in _strong_beat_offsets(mf.bar_length, mf.metre)]
-        ends = pulses[1:] + [bar_end]
-        for onset, end in zip(pulses, ends):
-            out.append((onset, end - onset, midi, degree))
-    return {bass_voice: out}
+    return {bass_voice: root_bass_pulses(
+        span=span, frame=frame, grid=grid, ranges=ranges, bass_voice=bass_voice,
+    )}
 
 
 def pulsing_triad(
@@ -84,4 +64,5 @@ def pulsing_triad(
 ACCOMPANY: dict[str, Accompany] = {
     "pulsing_triad": pulsing_triad,
     "bass_line": bass_line,
+    "continuo_realize": continuo_realize,
 }

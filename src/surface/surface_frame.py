@@ -19,6 +19,8 @@ from surface.surface_types import RegisterLayout, SurfaceFrame
 
 _KEYBOARD4_ACC_VOICES: tuple[int, int, int] = (1, 2, 3)   # upper-inner, lower-inner, bass (L004)
 _TWO_VOICE_BASS: int = 1                                   # the single bass voice (L004: below voice 0)
+_CONTINUO_COMPANION: int = 1                               # the middle RH companion (L004: below voice 0)
+_CONTINUO_BASS: int = 2                                    # the narrow root bass (L004: below the companion)
 _LEAD_VOICE: int = 0
 
 
@@ -61,7 +63,32 @@ def two_voice(
     )
 
 
+def continuo(
+    *, spec: FigurationSpec, scoring: Scoring, bar_length: Fraction, metre: tuple[int, int],
+    harmonic_grid: HarmonicGrid,
+) -> SurfaceFrame:
+    """The 3-voice continuo layout: voice 0 sings over ONE middle companion (voice 1) and a narrow root
+    bass (voice 2). Each lower voice seats in its own PLANNING band (tessitura, like `two_voice`), so the
+    companion lands strictly between the bass band and the lead's singing band -- register-ordered
+    0 > 1 > 2 (continuo_realization.md S2.5). The companion voicer clamps its seat to this band AND to the
+    dynamic bass-floor / lead-ceiling; the bass mirrors `bass_line`, seated in its low planning band."""
+    melody_frame = build_frame(
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
+    )
+    companion_inst = scoring.assignments[_CONTINUO_COMPANION]
+    bass_inst = scoring.assignments[_CONTINUO_BASS]
+    ranges: dict[int, tuple[int, int]] = {
+        _CONTINUO_COMPANION: (companion_inst.planning_low(), companion_inst.planning_high()),
+        _CONTINUO_BASS: (bass_inst.planning_low(), bass_inst.planning_high()),
+    }
+    return SurfaceFrame(
+        melody_frame=melody_frame, ranges=ranges, lead_voice=_LEAD_VOICE,
+        acc_voices=(_CONTINUO_COMPANION, _CONTINUO_BASS),
+    )
+
+
 register_layout: dict[str, RegisterLayout] = {
     "keyboard_4voice": keyboard_4voice,
     "two_voice": two_voice,
+    "continuo": continuo,
 }
