@@ -14,11 +14,12 @@ from common.domain import Note
 
 from figuration.melody_core.melody_skeleton import MelodyFrame
 from surface.surface_companion import (
-    _consonant, _lead_midi_at, _no_parallel, companion_line,
+    _ARP_QUAVER, _consonant, _lead_midi_at, _no_parallel, companion_line,
 )
 from surface.surface_continuo import continuo_realize
 from surface.surface_contract import assert_accompaniment_chord_tones
 from surface.surface_types import SurfaceFrame
+from theory.metre import is_strong_beat_onset
 
 from tests.surface_fixtures import am_grid, melisma_plan, melody_led_spec
 
@@ -89,25 +90,38 @@ def check_continuo_no_parallels_with_either_line() -> None:
 
 def check_continuo_companion_consonant_with_both_lines() -> None:
     lower, lead = _run()
-    by_onset_bass: dict = {o: m for o, _d, m, _g in lower[2]}
     for onset, _d, companion_midi, _g in lower[1]:
-        bass_midi: int = by_onset_bass[onset]
-        lead_midi = _lead_midi_at(lead=lead, onset=onset)
-        assert abs(companion_midi - bass_midi) % 12 in PIECE_CONSONANT_SEMITONE_CLASSES
-        assert abs(companion_midi - lead_midi) % 12 in PIECE_CONSONANT_SEMITONE_CLASSES
+        bass_midi = _lead_midi_at(lead=lower[2], onset=onset)   # bass sounding at the (off-grid) quaver
+        assert abs(companion_midi - bass_midi) % 12 in PIECE_CONSONANT_SEMITONE_CLASSES, (
+            "an arpeggio tone is a chord tone over the root bass -> always consonant with it"
+        )
+        if is_strong_beat_onset(onset, _METRE):   # R015 gates strong beats only; off-beats may pass
+            lead_midi = _lead_midi_at(lead=lead, onset=onset)
+            assert abs(companion_midi - lead_midi) % 12 in PIECE_CONSONANT_SEMITONE_CLASSES, (
+                "consonant with the lead on strong beats (R015)"
+            )
 
 
 def check_continuo_register_ordered_lead_over_companion_over_bass() -> None:
     lower, lead = _run()
-    by_onset_bass: dict = {o: m for o, _d, m, _g in lower[2]}
     for onset, _d, companion_midi, _g in lower[1]:
-        assert by_onset_bass[onset] < companion_midi < _lead_midi_at(lead=lead, onset=onset), (
+        bass_midi = _lead_midi_at(lead=lower[2], onset=onset)
+        lead_midi = _lead_midi_at(lead=lead, onset=onset)
+        assert bass_midi < companion_midi < lead_midi, (
             "voice 0 (lead) > voice 1 (companion) > voice 2 (bass) at every companion onset (2.5)"
         )
 
 
 def check_continuo_is_deterministic() -> None:
     assert _run()[0] == _run()[0], "two runs of the pure producer are byte-identical (A005)"
+
+
+def check_companion_arpeggiates_in_quavers() -> None:
+    lower, _lead = _run()
+    companion = lower[1]
+    assert all(d == _ARP_QUAVER for _o, d, _m, _g in companion), "the companion moves in quavers, not minims"
+    assert len({m for _o, _d, m, _g in companion}) >= 3, "it breaks the chord (>=3 distinct pitches)"
+    assert len(companion) > 2 * _BARS, "quaver arpeggiation is denser than the old one-per-strong-beat minim"
 
 
 # ---- bass-gate rest + hysteresis (S7) --------------------------------------------------------------
@@ -141,9 +155,32 @@ def check_companion_does_not_flicker_on_a_wobbling_bass() -> None:
         lead=lead, bass=wobble_bass, frame=frame, grid=grid, ranges=frame.ranges, companion_voice=1,
     )
     onsets = [o for o, _d, _m, _g in companion]
-    assert onsets == [Fraction(0)], (
-        f"hysteresis: the companion enters once (room 8) then stays silent through room 5 dips; "
-        f"a per-pulse re-enter would also sound at 1 and 2 -- got onsets {onsets}"
+    assert onsets and max(onsets) < Fraction(1, 2), (
+        f"hysteresis: the companion arpeggiates only the first slot (room 8) then stays silent through "
+        f"the room-5 dips; a per-slot re-enter would also sound at 1 and 2 -- got onsets {onsets}"
+    )
+
+
+# ---- seam veto across the stateless render_surface span boundary (#0122) --------------------------
+
+def check_seam_seed_prevents_a_cross_span_parallel() -> None:
+    """The previous span's tail (companion 64 over bass 52, an octave) is fed as the seam; this span's
+    bass has dropped to A2=45. Without the seed the first companion note (nearest 64, i.e. A3=57) would
+    parallel the octave 64/52 -> 57/45; the seam seed vetoes it, so seam+line is parallel-clean."""
+    grid = am_grid(bars=_BARS, bl=_BL)
+    frame = _frame()
+    h: Fraction = Fraction(1, 2)
+    bass = [(Fraction(i, 2), h, 45, 1) for i in range(2 * _BARS)]   # constant A2 root
+    lead = _flat_lead(midi=81)
+    companion = companion_line(
+        lead=lead, bass=bass, frame=frame, grid=grid, ranges=frame.ranges,
+        companion_voice=1, seam=(64, 52, 81),
+    )
+    assert companion, "the companion still sounds (the seam only vetoes the parallel candidate)"
+    seam_c = Note(pitch=64, onset=Fraction(-1, 2), duration=h, voice=1, degree=1)
+    seam_b = Note(pitch=52, onset=Fraction(-1, 2), duration=h, voice=2, degree=1)
+    assert find_pair_parallels([seam_c] + _notes(1, companion), [seam_b] + _notes(2, bass), 1, 2) == [], (
+        "the seam seed prevents the first note from completing a parallel perfect with the bass"
     )
 
 

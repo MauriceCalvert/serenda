@@ -28,12 +28,12 @@ from surface.surface_types import Accompany, RawNote, RawVoices, SurfaceFrame
 
 def bass_line(
     *, lead: list[RawNote], span, frame: SurfaceFrame, grid: HarmonicGrid,
-    ranges: dict[int, tuple[int, int]], voicer,
+    ranges: dict[int, tuple[int, int]], voicer, placed: list = (),
 ) -> RawVoices:
     """The single harmonic bass: the bar chord's ROOT seated low (near `_ARIOSO_BASS_TARGET_MIDI`, inside
     the bass band), re-struck on each metrical pulse and held to the next -- the arioso's own root bass,
-    standalone. `lead`/`voicer` are unused (a root bass is harmony-driven, not melody-consonant); they stay
-    on the interface. The line is the shared `root_bass_pulses` (A007), which `continuo_realize` also uses."""
+    standalone. `lead`/`voicer`/`placed` are unused (a root bass is harmony-driven, not melody-consonant);
+    they stay on the interface. The line is the shared `root_bass_pulses` (A007), used by `continuo_realize`."""
     bass_voice: int = frame.acc_voices[0]
     return {bass_voice: root_bass_pulses(
         span=span, frame=frame, grid=grid, ranges=ranges, bass_voice=bass_voice,
@@ -42,9 +42,10 @@ def bass_line(
 
 def pulsing_triad(
     *, lead: list[RawNote], span, frame: SurfaceFrame, grid: HarmonicGrid,
-    ranges: dict[int, tuple[int, int]], voicer,
+    ranges: dict[int, tuple[int, int]], voicer, placed: list = (),
 ) -> RawVoices:
-    """The three lower voices as a parallel-clean triad struck on each metrical pulse. The seed's voicer
+    """The three lower voices as a parallel-clean triad struck on each metrical pulse. `placed` (the seam
+    context) is unused here -- the triad re-voices per bar with its own veto. The seed's voicer
     is baked into `pulse_accompaniment` (the arioso stays verbatim), so this asserts the injected voicer
     IS that one -- the injection point becomes live when a second accompaniment uses a different voicer."""
     assert voicer is candidate_voicings, (

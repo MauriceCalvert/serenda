@@ -1,0 +1,42 @@
+name:                continuo
+# The continuo texture (continuo_realization.md): the arioso's singing melody (voice 0) over a THREE-voice
+# realisation -- a narrow root bass (voice 2) plus ONE subordinate RH companion (voice 1) seated in the
+# middle band, voice-led (hard veto, L017) against both outer lines and bass-gated to rest. The RH is a
+# real scored voice (this engine has no untracked fill) but subordinate: a light basso-continuo body under
+# the cantabile line, the one sanctioned third voice. On the periodic circle-of-fifths continuous spine
+# with ONE final PAC, no interior cadences. Render with --home-key Am.
+occasion:            aria
+form:                periodic
+idiom:               arioso
+continuous_flow:     true
+humanisation_intensity: 0.5
+tempo:               90
+# Seufzer (the sigh) -- the arioso lament affect; --home-key Am forces minor.
+default_affect:      Seufzer
+metre:               [4, 4]
+# The singing head comes from the subject generator (operator LAW): a scalar/triadic kopfmotiv suits a
+# lyrical line; the head's INTERVALS feed the cantabile contour.
+archetype_bias:      [scalar, triadic]
+subject_length_bars: 2
+# THREE voices: melody (voice 0) + a middle companion (voice 1) + a narrow root bass (voice 2), all on one
+# harpsichord -- the one sanctioned subordinate third voice (continuo_realization.md S0).
+voice_count:         3
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+# The surface DECLARATION (surface_algebra.md S4): the arioso cantabile melody (the voice_led_cantabile
+# deployment over the cantabile sustain/melisma/sigh rhythm) over the `continuo_realize` accompaniment
+# (a middle companion + a narrow root bass) in the 3-voice `continuo` register. Voicing is inert for
+# continuo_realize -- its companion runs its own at-source veto.
+surface:
+  register:      continuo
+  rhythm:        cantabile
+  deployment:    voice_led_cantabile
+  accompaniment: continuo_realize
+  voicing:       voice_led_veto
+
+# The 3-voice harpsichord binding (all three note-streams on one harpsichord; the LH bass seated -3 dB).
+# scoring_from_ensemble sees one keyboard instrument and delegates to keyboard_scoring(voice_count=3),
+# the same scoring the default keyboard path gives -- and it lets the render/publish cover all 3 voices.
+ensemble:            harpsichord3

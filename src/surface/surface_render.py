@@ -45,8 +45,11 @@ def _select(*, table: dict, key: str, family: str):
 def render_surface(
     *, recipe: SurfaceRecipe, spec: FigurationSpec, scoring: Scoring, bar_length: Fraction,
     metre: tuple[int, int], harmonic_grid: HarmonicGrid, tracer: Tracer = NULL_TRACER,
+    placed: list[Note] = (),
 ) -> list[Note]:
-    """Render one surface span from its recipe. Same contract as render_arioso/render_gait: list[Note]."""
+    """Render one surface span from its recipe. Same contract as render_arioso/render_gait: list[Note].
+    `placed` is the piece rendered before this span (the seam context, S4.4): a producer may veto its
+    first note against the previous span's tail (#0122). The melody-first producers ignore it."""
     variant = spec.gait_variant
     assert variant is not None and variant.head_name and spec.arioso_plan is not None, (
         "render_surface needs a GaitVariant with a subject-generator head and an AriosoPlan on the spec "
@@ -68,6 +71,7 @@ def render_surface(
     voicer = _select(table=VOICER, key=recipe.voicing, family="voicing")
     lower: RawVoices = _select(table=ACCOMPANY, key=recipe.accompaniment, family="accompaniment")(
         lead=lead, span=spec, frame=frame, grid=harmonic_grid, ranges=frame.ranges, voicer=voicer,
+        placed=placed,
     )
     assert_lead_in_band(lead=lead, frame=frame)
     assert_accompaniment_chord_tones(lower=lower, grid=harmonic_grid)

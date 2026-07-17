@@ -41,6 +41,6 @@ class SurfaceFrame:
 # render_surface passes, mirroring the realizer's RealizeCtx pattern (one bundle, per-family reads).
 Rhythm = Callable[..., list[list[Fraction]]]        # (*, span, frame, metre, bl, plan) -> per-bar durs
 Deploy = Callable[..., list[RawNote]]               # (*, cell, frame, rhythm, grid, span, plan, metre)
-Accompany = Callable[..., RawVoices]                # (*, lead, span, frame, grid, ranges, voicer)
+Accompany = Callable[..., RawVoices]                # (*, lead, span, frame, grid, ranges, voicer, placed)
 Voicer = Callable[..., list[tuple[int, int, int]]]  # the voice-leading service injected into Accompany
 RegisterLayout = Callable[..., SurfaceFrame]        # (*, spec, scoring, bar_length, metre, harmonic_grid)

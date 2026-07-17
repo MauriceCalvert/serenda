@@ -10,7 +10,7 @@ ACCOMPANY interface. Pure/deterministic (A005): a function of the lead, the grid
 """
 from __future__ import annotations
 
-from common.domain import HarmonicGrid
+from common.domain import HarmonicGrid, Note
 from figuration._skeleton import PosMidi, _root_degree_in_frame, key_pos_midi
 from figuration.arioso_voicing import _ARIOSO_BASS_TARGET_MIDI, _seat_degree
 from figuration.gait_renderer import _strong_beat_offsets
@@ -19,8 +19,30 @@ from theory.grid_harmony import slot_at
 from surface.surface_companion import companion_line
 from surface.surface_types import RawNote, RawVoices, SurfaceFrame
 
+_LEAD_VOICE: int = 0
 _COMPANION_VOICE: int = 1
 _BASS_VOICE: int = 2
+
+
+def _sounding_pitch_at(*, placed: list[Note], voice: int, onset) -> int | None:
+    """The pitch of `voice` sounding AT onset in the already-placed piece (the last note of that voice
+    starting at/before onset); None if the voice has no note by then."""
+    earlier: list[Note] = [n for n in placed if n.voice == voice and n.onset <= onset]
+    return max(earlier, key=lambda n: n.onset).pitch if earlier else None
+
+
+def _seam_seed(*, placed: list[Note]) -> tuple[int, int, int] | None:
+    """The previous span's tail vertical (companion, bass, lead) the companion vetoes its first note
+    against across the stateless render_surface seam (#0122). None on the first span (no companion yet)."""
+    companions: list[Note] = [n for n in placed if n.voice == _COMPANION_VOICE]
+    if not companions:
+        return None
+    last: Note = max(companions, key=lambda n: n.onset)
+    prev_bass: int | None = _sounding_pitch_at(placed=placed, voice=_BASS_VOICE, onset=last.onset)
+    prev_lead: int | None = _sounding_pitch_at(placed=placed, voice=_LEAD_VOICE, onset=last.onset)
+    if prev_bass is None or prev_lead is None:
+        return None
+    return (last.pitch, prev_bass, prev_lead)
 
 
 def root_bass_pulses(
@@ -55,15 +77,17 @@ def root_bass_pulses(
 
 def continuo_realize(
     *, lead: list[RawNote], span, frame: SurfaceFrame, grid: HarmonicGrid,
-    ranges: dict[int, tuple[int, int]], voicer,
+    ranges: dict[int, tuple[int, int]], voicer, placed: list[Note] = (),
 ) -> RawVoices:
     """The continuo lower voices: a narrow root bass (voice 2) and one middle RH companion (voice 1),
-    the companion voice-led (hard veto, L017) against BOTH the lead and the bass. `voicer` is inert,
-    kept on the ACCOMPANY interface (surface_algebra.md S4.4)."""
+    the companion voice-led (hard veto, L017) against BOTH the lead and the bass, and against the
+    previous span's tail (`placed` -> the seam seed, #0122). `voicer` is inert, kept on the ACCOMPANY
+    interface (surface_algebra.md S4.4)."""
     bass: list[RawNote] = root_bass_pulses(
         span=span, frame=frame, grid=grid, ranges=ranges, bass_voice=_BASS_VOICE,
     )
     companion: list[RawNote] = companion_line(
         lead=lead, bass=bass, frame=frame, grid=grid, ranges=ranges, companion_voice=_COMPANION_VOICE,
+        seam=_seam_seed(placed=list(placed)),
     )
     return {_BASS_VOICE: bass, _COMPANION_VOICE: companion}

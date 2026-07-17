@@ -567,9 +567,13 @@ class PeriodicModel(CompositionModel):
                 # byte-identical for every existing genre (brief.surface is None); a genre opts in via
                 # its recipe, ear-gated. Lazy import so the OFF path warms no surface machinery.
                 from surface.surface_render import render_surface
+                # `placed` = the piece rendered SO FAR (spans are sorted by start_bar), so a surface
+                # producer can veto its first note against the previous span's tail across the stateless
+                # per-span seam (#0122; continuo_realization.md S2.3). Ignored by the melody-first
+                # producers; the continuo companion consumes it.
                 surface_notes: list[Note] = render_surface(
                     recipe=brief.surface, spec=fg, scoring=scoring, bar_length=bar_length,
-                    metre=brief.metre, harmonic_grid=plan.harmonic_grid, tracer=tracer,
+                    metre=brief.metre, harmonic_grid=plan.harmonic_grid, tracer=tracer, placed=notes,
                 )
                 notes.extend(surface_notes)
                 tracer.trace_render_section(spec=fg, notes=surface_notes, plan=plan)
