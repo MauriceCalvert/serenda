@@ -310,12 +310,14 @@ vocabulary, so it is import-legal.
 - **The `walk` and `tacet` companions** beyond the follower: the walking bass and the solo/tacet
   chord are the same socket with a different companion; specced here (`§2`), built after the
   follower.
-- **Continuo realization as a texture** is designed in `continuo_realization.md`. That document
-  vindicates the "RH companion" framing above: continuo is a THREE-voice co-emitted texture whose
-  RH is ONE subordinate monophonic companion voice (soprano 0 / companion 1 / bass 2), voice-led
-  against both outer lines and co-spelled with them — a line-engine companion, exactly as §0/§2
-  anticipated, NOT an `ACCOMPANY` surface. An adversarial pre-mortem killed the surface/chordal
-  framing: this engine has no "untracked fill" (every note is a scored, monophonic, all-pairs-
-  checked voice), so a multi-note chordal RH is a genuine N-voice texture and is deferred there.
+- **Continuo realization as a texture** is designed in `continuo_realization.md`. Continuo is a
+  THREE-voice `render_surface` texture: a soprano lead (voice 0) plus ONE subordinate monophonic
+  RH companion (voice 1) and a narrow root bass (voice 2), both produced by one new `ACCOMPANY`
+  producer and co-spelled with the lead in a single `spell_and_emit`. An adversarial pre-mortem
+  plus an API-discovery pass established that this engine has no "untracked fill" (every note is a
+  scored, monophonic, all-pairs-checked voice); the companion is voice-led (hard veto) against both
+  outer lines at source. It rides the surface algebra's lower-voice registry, not the socket's
+  `_COMPANIONS` seam, because `render_surface` already co-emits and co-spells. The multi-note
+  chordal RH is a genuine N-voice texture and is deferred there.
 - **Pair-producers** (`§7`) keep their own contract; unifying them with the single-line socket is
   explicitly not attempted here.
