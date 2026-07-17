@@ -43,6 +43,7 @@ class PipelineTracer:
         genre: str,
         affect: str,
         key: str,
+        tempo: int = 0,
         output_dir: Path | None = None,
         trace_name: str | None = None,
     ) -> None:
@@ -51,7 +52,7 @@ class PipelineTracer:
         self._lines = []
         self._name = trace_name if trace_name is not None else f"{genre}_{key}"
         self._output_dir = output_dir
-        self._lines.append(f"=== {genre} / {affect} / {key} ===")
+        self._lines.append(f"=== {genre} / {affect} / {key} / {tempo} bpm ===")
 
     def trace_plan(
         self,

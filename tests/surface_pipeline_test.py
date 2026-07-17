@@ -17,23 +17,39 @@ _GENRES = _ROOT / "data" / "genres"
 _AFFECTS = _ROOT / "data" / "rhetoric" / "affects"
 
 
-def check_siciliano_yaml_resolves_to_its_surface_recipe() -> None:
+def check_siciliano_yaml_resolves_to_its_2voice_surface_recipe() -> None:
     brief = resolve(
         genres_dir=_GENRES, affects_dir=_AFFECTS,
-        brief={"genre": "siciliano", "home_key": "Am", "seed": 1000},
+        brief={"genre": "siciliano", "home_key": "Gm", "seed": 1000},
     )
     assert isinstance(brief.surface, SurfaceRecipe)
-    assert brief.surface.register == "keyboard_4voice"
+    assert brief.surface.register == "two_voice", "the siciliano is STRICTLY 2-voice (operator 2026-07-17)"
     assert brief.surface.rhythm == "dotted_compound"
     assert brief.surface.deployment == "voice_led_cantabile"
-    assert brief.surface.accompaniment == "pulsing_triad"
+    assert brief.surface.accompaniment == "bass_line", "a single bass line, not a chordal triad"
     assert brief.surface.voicing == "voice_led_veto"
     assert tuple(brief.metre) == (6, 8), "the siciliano is a 6/8 gait"
+    assert brief.voice_count == 2, "strictly 2-voice"
 
 
-def check_a_genre_without_a_surface_block_resolves_to_none() -> None:
+def check_arioso_yaml_resolves_to_its_2voice_surface_recipe() -> None:
+    # The arioso now carries a surface block too (formerly it used the bespoke render_arioso): the same
+    # cantabile melody, but a single bass line in the strict 2-voice register.
     brief = resolve(
         genres_dir=_GENRES, affects_dir=_AFFECTS,
         brief={"genre": "arioso", "home_key": "Am", "seed": 1000},
     )
-    assert brief.surface is None, "the arioso keeps its bespoke render_body (no surface block)"
+    assert isinstance(brief.surface, SurfaceRecipe)
+    assert brief.surface.register == "two_voice"
+    assert brief.surface.rhythm == "cantabile"
+    assert brief.surface.accompaniment == "bass_line"
+    assert brief.voice_count == 2
+
+
+def check_a_genre_without_a_surface_block_resolves_to_none() -> None:
+    # The minuet is a 2-voice periodic GAIT (render_melody_core), not a surface recipe -- no surface block.
+    brief = resolve(
+        genres_dir=_GENRES, affects_dir=_AFFECTS,
+        brief={"genre": "minuet", "home_key": "G", "seed": 1000},
+    )
+    assert brief.surface is None, "the minuet is a periodic gait, not a surface recipe (no surface block)"

@@ -11,10 +11,10 @@ from figuration._skeleton import key_pos_midi
 from figuration.arioso_voicing import candidate_voicings
 from theory.gestures import GestureSeed
 
-from surface.surface_accompany import pulsing_triad
+from surface.surface_accompany import bass_line, pulsing_triad
 from surface.surface_contract import assert_accompaniment_chord_tones, assert_lead_in_band
 from surface.surface_deploy import voice_led_cantabile
-from surface.surface_frame import keyboard_4voice
+from surface.surface_frame import keyboard_4voice, two_voice
 from surface.surface_rhythm import cantabile, dotted_compound
 
 from tests.surface_fixtures import (
@@ -84,3 +84,42 @@ def check_candidate_voicings_orders_non_empty_seatings() -> None:
         ranges={1: (29, 89), 2: (29, 89), 3: (29, 89)}, pos_midi=key_pos_midi("Am"), prev_midi=None,
     )
     assert cands and all(len(c) == 3 for c in cands), "the voicer returns ordered (upper,lower,bass) seatings"
+
+
+# ---- the STRICT 2-voice primitives (operator 2026-07-17): two_voice register + bass_line accompaniment.
+
+def _two_voice_stage():
+    """The strict 2-voice frame + realised melody a siciliano span deploys -- built for the harnesses."""
+    spec = melody_led_spec(bars=_BARS, plan=melisma_plan(bars=_BARS))
+    grid = am_grid(bars=_BARS, bl=SICILIANO_BL)
+    frame = two_voice(
+        spec=spec, scoring=harpsichord4_scoring(), bar_length=SICILIANO_BL, metre=SICILIANO_METRE,
+        harmonic_grid=grid,
+    )
+    v = spec.gait_variant
+    head = GestureSeed(name=v.head_name, intervals=v.head_intervals, durations=v.head_durations)
+    rhythm = dotted_compound(span=spec, frame=frame, metre=SICILIANO_METRE, bl=SICILIANO_BL)
+    lead = voice_led_cantabile(
+        cell=head, frame=frame, rhythm=rhythm, grid=grid, span=spec, plan=spec.arioso_plan,
+        metre=SICILIANO_METRE,
+    )
+    return spec, grid, frame, lead
+
+
+def check_two_voice_layout_splits_lead_and_single_bass() -> None:
+    _spec, _grid, frame, _lead = _two_voice_stage()
+    assert frame.lead_voice == 0 and frame.acc_voices == (1,), "voice 0 sings, voice 1 is the one bass"
+    assert set(frame.ranges) == {1}, "the strict 2-voice register seats only the single bass voice"
+
+
+def check_bass_line_seats_one_consonant_bass_per_strong_beat() -> None:
+    spec, grid, frame, lead = _two_voice_stage()
+    lower = bass_line(lead=lead, span=spec, frame=frame, grid=grid, ranges=frame.ranges, voicer=None)
+    assert set(lower) == {1}, "bass_line fills the one bass voice only (strict 2-voice)"
+    assert_accompaniment_chord_tones(lower=lower, grid=grid)   # every bass note is a chord tone of its slot
+    # 6/8 -> two dotted-crotchet strong beats a bar -> two bass notes a bar (the gait bass per strong beat).
+    assert len(lower[1]) == 2 * _BARS, "one consonant bass note per strong beat, held to the next"
+    # the bass line sits in the bass register, clearly below the singing melody (L004: no crossing).
+    bass_mids = [m for _o, _d, m, _g in lower[1]]
+    lead_mids = [m for _o, _d, m, _g in lead]
+    assert max(bass_mids) < max(lead_mids), "the bass line stays below the melody register"

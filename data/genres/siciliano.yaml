@@ -1,49 +1,42 @@
 name:                siciliano
-# The siciliano (surface_algebra.md S7.3 -- the minutes-proof, shape agreed with Bob).
-# A melody-led 6/8 lilt whose identity is carried by the RHYTHM plane ALONE:
-# long-short-long dotted quaver-semiquaver-quaver, two dotted-crotchet beats a bar,
-# over the SAME singing melody + pulsing-triad accompaniment as the arioso. Authored
-# as a `surface:` DECLARATION that reuses four primitives verbatim and adds only the
-# dotted_compound rhythm -- the whole claim of the surface algebra. Larghetto, minor,
-# a tender pastoral melancholy. Render --home-key Am (the Seufzer affect leads minor).
+# The siciliano: a melody-led 6/8 lilt whose identity is carried by the RHYTHM plane ALONE --
+# long-short-long dotted quaver-semiquaver-quaver, two dotted-crotchet beats a bar -- over the SAME
+# singing melody as the arioso, above a SINGLE consonant bass line (STRICTLY 2-voice, operator ruling
+# 2026-07-17: soprano + bass, no chordal triad). Authored as a `surface:` DECLARATION reusing the
+# arioso's rhythm/deployment + the `bass_line` accompaniment. Larghetto, minor, a tender pastoral
+# melancholy. Render --home-key Gm (Zaertlichkeit; a forced home_key carries its own mode).
 occasion:            aria
 form:                periodic
-# idiom: arioso rides the periodic circle-of-fifths spine and triggers the arioso
-# planner draw (the subject-generator head, the singing/bass register trajectories,
-# the accompaniment voicing plan). The `surface:` block below then routes the body
-# through render_surface with the siciliano recipe (S7.3), a strangler-fig opt-in.
+# idiom: arioso rides the periodic circle-of-fifths spine and triggers the arioso planner draw (the
+# subject-generator head, the singing/bass register trajectories). The `surface:` block routes the body
+# through render_surface with the siciliano recipe (a strangler-fig opt-in).
 idiom:               arioso
 continuous_flow:     true
 humanisation_intensity: 0.5
-# quarter = 72 -> the dotted-crotchet beat ~= 48/min (Bob's Larghetto centre, range
-# 40-54); it should rock like a lullaby, never brisk.
+# quarter = 72 -> the dotted-crotchet beat ~= 48/min (Bob's Larghetto centre, range 40-54); it should
+# rock like a lullaby, never brisk.
 tempo:               72
-# Zaertlichkeit (tenderness) -- the siciliano's tender pastoral affect, and a DOTTED rhythmic
-# archetype whose kopfmotiv templates fit the 6/8 subject budget (km_dur_cap 5/8), so the subject
-# generates. The affect is nominally major; render --home-key Gm to force the minor lean Bob wants
-# (a forced home_key carries its own mode). The subject's rhythm is discarded -- only its intervals
-# feed the singing line -- so the affect choice sets character, not the dotted surface (that is
-# dotted_compound below).
+# Zaertlichkeit (tenderness) -- the siciliano's tender pastoral affect, and a DOTTED rhythmic archetype
+# whose kopfmotiv templates fit the 6/8 subject budget (km_dur_cap 5/8), so the subject generates. The
+# subject's rhythm is discarded (only its intervals feed the singing line); render --home-key Gm.
 default_affect:      Zaertlichkeit
 metre:               [6, 8]
 archetype_bias:      [scalar, triadic]
 subject_length_bars: 2
-# harpsichord4: melody (voice 0) + a full-triad accompaniment (voices 1-3), one
-# keyboard, four spelled note-streams -- the arioso ensemble, reused unchanged.
-voice_count:         4
+# STRICTLY 2-voice: melody (voice 0) + a single bass line (voice 1) on one harpsichord.
+voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4
 
-# The surface DECLARATION (surface_algebra.md S4): one primitive from each of the
-# five families. Every family but the rhythm is the arioso's, verbatim; the ONLY new
-# primitive is dotted_compound (the siciliano lilt). This is the "sub-genre in
-# minutes" the algebra promises -- a recipe + one ~40-SLOC rhythm primitive.
+# The surface DECLARATION (surface_algebra.md S4): the arioso's dotted-lilt melody (cantabile deployment
+# over the dotted_compound rhythm) above a single `bass_line` (the melody core's consonant, seam-vetoed
+# `derive_bass`) in the strict 2-voice `two_voice` register. The voicing key is inert for bass_line.
 surface:
-  register:      keyboard_4voice
+  register:      two_voice
   rhythm:        dotted_compound
   deployment:    voice_led_cantabile
-  accompaniment: pulsing_triad
+  accompaniment: bass_line
   voicing:       voice_led_veto
 
-ensemble:            harpsichord4
+ensemble:            harpsichord

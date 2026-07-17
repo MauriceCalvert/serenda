@@ -101,9 +101,11 @@ def _start_tracer(
     brief: ResolvedBrief,
     output_dir: Path | None,
     trace: bool,
+    tempo: int,
 ) -> tuple[object, str]:
     """Enable tracing, reset the tracer, and open the run. Returns the tracer and
-    the trace name (`genre_key_seed`) used for every output file stem."""
+    the trace name (`genre_key_seed`) used for every output file stem. `tempo` is the
+    resolved playback bpm, stamped in the trace header."""
     set_trace_enabled(trace)
     tracer = reset_tracer()
     trace_name: str = f"{brief.genre}_{brief.home_key}_{brief.seed}"
@@ -111,6 +113,7 @@ def _start_tracer(
         genre=brief.genre,
         affect=brief.affect,
         key=brief.home_key,
+        tempo=tempo,
         output_dir=output_dir,
         trace_name=trace_name,
     )

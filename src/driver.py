@@ -180,7 +180,7 @@ def compose(
     )
 
     tracer, trace_name = _start_tracer(
-        brief=brief, output_dir=output_dir, trace=trace,
+        brief=brief, output_dir=output_dir, trace=trace, tempo=tempo,
     )
 
     # The Form-axis grammar decides whether a subject pair is generated:

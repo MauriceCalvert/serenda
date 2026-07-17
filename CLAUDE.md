@@ -1,10 +1,11 @@
 # Sérenda Project Guide — Claude Code
 
 You **MUST** read these files now and keep them in the foreground:
-1. `docs/Tier1_Normative/laws.md`
-2. `workflow/chaz.md` — your architectural diagnosis persona
-3. `workflow/bob.md` — your musical ear
-4. `samples/README.md` — how to parse `.note` files (for **gesture** analysis; musical analysis reads the corpus DB — see below)
+1. `workflow/way_of_working.md` — **HOW to work here (operator-approved method): analysis-first, predict-before-run, one confirming compose, stop on surprise. Read this FIRST; it governs everything below.**
+2. `docs/Tier1_Normative/laws.md`
+3. `workflow/chaz.md` — your architectural diagnosis persona
+4. `workflow/bob.md` — your musical ear
+5. `samples/README.md` — how to parse `.note` files (for **gesture** analysis; musical analysis reads the corpus DB — see below)
 
 ## Musical Analysis
 

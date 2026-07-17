@@ -1,9 +1,9 @@
 """Falsifiable tests for the cantabile arioso idiom (docs/Tier3_Design/arioso_prelude.md).
 
 The arioso is a SURFACE IDIOM on the periodic circle-of-fifths spine: a singing line
-(subject-generator head over sustained/melisma/sigh rhythm) over a pulsing triad
-accompaniment. These tests pin the load-bearing properties and ship the reject
-fixtures a falsifiable check needs (a validator that never rejects proves nothing).
+(subject-generator head over sustained/melisma/sigh rhythm) over a single harmonic
+bass line (strictly 2-voice, operator 2026-07-17). These tests pin the load-bearing
+properties and ship the reject fixtures a falsifiable check needs.
 """
 from fractions import Fraction
 
@@ -24,12 +24,13 @@ def _compose(**kw):
     )
 
 
-def check_arioso_renders_four_harpsichord_voices() -> None:
+def check_arioso_renders_two_voices() -> None:
+    # STRICTLY 2-voice (operator 2026-07-17): the singing cantabile line (voice 0) over a single
+    # harmonic bass line (voice 1) -- the former harpsichord4 pulsing triad is reverted to `bass_line`.
     result = _compose()
     voices: set[int] = {n.voice for n in result.notes}
-    assert voices == {0, 1, 2, 3}, (
-        f"the arioso is a melody + pulsing triad on harpsichord4 -- four sounding "
-        f"voices; got {sorted(voices)}"
+    assert voices == {0, 1}, (
+        f"the arioso is a melody + a single bass line -- two voices; got {sorted(voices)}"
     )
 
 

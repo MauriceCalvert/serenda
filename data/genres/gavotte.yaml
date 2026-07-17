@@ -1,31 +1,24 @@
 name:                gavotte
-# The gavotte as a SURFACE sub-genre (surface_algebra.md S7.2/S7.3): a moderate, poised dance with
-# a square crotchet+quaver tread that trips at beat 3 -- a cantabile melody over a pulsing triad,
-# the arioso's four primitives verbatim, ONLY the rhythm plane swapped to the `gavotte` cell. In 4/4
-# the accompaniment strikes on beats 1 and 3 (two strikes a bar) free from the metre. Moderato,
-# MAJOR -- render --home-key G (a Werckmeister III-friendly bright key). Replaces the earlier bespoke
-# 2-voice periodic gait (whose half-bar upbeat was deferred).
+# The gavotte as a STRICTLY 2-voice periodic gait (operator ruling 2026-07-17): a head-seeded singing
+# melody (voice 0) over an independent consonant bass (voice 1), the same machinery as the ear-approved
+# minuet -- real Bach keyboard gavottes are 2-voice counterpoint (a tune + an active bass), NOT a melody
+# over a chordal triad (that 4-voice surface was the root of a whack-a-mole and is reverted). A moderate,
+# poised 4/4 dance. Moderato, MAJOR -- render --home-key G. The characteristic gavotte rhythm (a square
+# tread that trips at beat 3) is a later ear-gated refinement; the gait rhythm carries it first.
 occasion:            gavotte
 form:                periodic
-idiom:               arioso
-continuous_flow:     true
+idiom:               chordal           # NOT arioso: routes to the 2-voice periodic gait (like the minuet)
+# NO continuous_flow: a dance is BINARY (like the minuet), a non-cycling spine -- a continuous cycling
+# spine loops the bass into a literal_repeat (the surface-era `continuous_flow: true` was the cause).
 humanisation_intensity: 0.5
 tempo:               104               # Moderato (Bob: 96-108)
 default_affect:      Freude            # a bright MAJOR affect (mode forced by --home-key G)
 metre:               [4, 4]
 archetype_bias:      [scalar, triadic]
 subject_length_bars: 2
-voice_count:         4
+voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4
 
-# The surface DECLARATION (S4): the arioso's four primitives verbatim + the ONE new rhythm `gavotte`.
-surface:
-  register:      keyboard_4voice
-  rhythm:        gavotte
-  deployment:    voice_led_cantabile
-  accompaniment: pulsing_triad
-  voicing:       voice_led_veto
-
-ensemble:            harpsichord4
+ensemble:            harpsichord
