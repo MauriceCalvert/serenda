@@ -5,7 +5,7 @@ severity: low
 scope: tools/compose.py, tests/annotation_build_test.py
 rules: [M008]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Pre-existing M008 over-cap: `compose.py` and `annotation_build_test.py` (both 83 > 80)
@@ -43,3 +43,35 @@ python workflow/tools/lawcheck/lawcheck_run.py tools/compose.py tests/annotation
 - `annotation_build_test.py`: split the `Check*` classes across two test modules
   (build vs header/running), or lift the shared `_annotation()` fixture into a helper,
   so each test module is under 80.
+
+## Resolution
+
+Both over-cap modules were reduced by extracting a cohesive, control-flow-free group
+into a new sibling module -- no behaviour change.
+
+- `tools/compose.py` (83 -> **76**): the eight render/publish/notation flags
+  (`--humanise`, `--mechanical`, `--target`, `--publish`, `--index`, `--reverb`,
+  `--pdf`, `--annotate`) -- already the last eight `add_argument` calls in
+  `_build_parser` -- move verbatim into a new registrar
+  `tools/compose_render_args.py` (**9** SLOC) whose `add_render_publish_args(parser)`
+  is called last in `_build_parser`, so the flag order (and `--help` listing) is
+  byte-identical. The now-unused `HUMANISATION_DEFAULT_PROFILE` import moved with the
+  `--humanise` default.
+- `tests/annotation_build_test.py` (83 -> **70**): the shared fixture (`_f`, `_plan`,
+  `_brief`, `_scores`, `_annotation`) lifts into a new helper
+  `tests/annotation_fixtures.py` (**13** SLOC, not a `_test.py` module so pytest does
+  not collect it), imported back under the original names via
+  `from tests.annotation_fixtures import _f, build_sample_annotation as _annotation,
+  sample_brief as _brief, sample_plan as _plan` -- so every `Check*` method body is
+  unchanged.
+
+Falsifiable checks (all pass):
+- `python workflow/tools/lawcheck/lawcheck_run.py tools/compose.py
+  tools/compose_render_args.py tests/annotation_build_test.py
+  tests/annotation_fixtures.py` -> exit 0, **zero `[M008]` lines**. Exact SLOC:
+  compose.py 76, compose_render_args.py 9, annotation_build_test.py 70,
+  annotation_fixtures.py 13 -- all <= 80.
+- `python -m pytest tests/annotation_build_test.py -q` -> **15 passed**.
+- `python tools/compose.py --help` -> exit 0, still lists every moved flag
+  (`--humanise/--mechanical/--target/--publish/--index/--reverb/--no-reverb/
+  --pdf/--no-pdf/--annotate/--no-annotate`).

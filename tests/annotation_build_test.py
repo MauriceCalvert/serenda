@@ -1,77 +1,28 @@
 """The annotation builder (annotation.md S4, S5, S8): header, marks, spans and
 the operator timeline are generated field-by-field from the plan / brief /
-scores. The shared fixture here (an 8-bar invention with a modulation, an
-inverted development entry, a fragmenting episode and a final PAC) is reused by
-the validator's reject fixtures.
+scores. The shared 8-bar invention fixture (a modulation, an inverted
+development entry, a fragmenting episode and a final PAC) lives in
+tests.annotation_fixtures (lifted for M008, finding #0168) and is reused by the
+validator's reject fixtures.
 """
 
-from fractions import Fraction
-
-from annotation.build import build_annotation
 from annotation.model import (
     LAYER_TEXTURAL,
     LAYER_THEMATIC,
     LAYER_TONAL,
 )
-from annotation.provenance import Provenance, brief_hash
 from common.testing.dto_builders import (
     a_arc,
-    a_brief,
-    a_cadence_spec,
-    a_entry_spec,
-    a_episode_spec,
     a_grid,
     a_note,
     a_slot,
 )
-from scorer.evaluation_scorer import PieceScores
-
-_f = Fraction
-
-
-def _plan():
-    grid = a_grid(slots=(
-        a_slot(start=_f(0), end=_f(2), local_key="C"),
-        a_slot(start=_f(2), end=_f(4), local_key="G", numeral="V"),
-        a_slot(start=_f(4), end=_f(6), local_key="Am", numeral="i"),
-        a_slot(start=_f(6), end=_f(8), local_key="C", numeral="I"),
-    ))
-    from common.testing.dto_builders import a_plan
-    return a_plan(
-        total_bars=8,
-        entries=[
-            a_entry_spec(bar=1, local_key="C", lead_voice=0, treatment="statement", entry_bars=2),
-            a_entry_spec(bar=3, local_key="G", lead_voice=1, treatment="inversion", entry_bars=2),
-        ],
-        episodes=[a_episode_spec(start_bar=5, bars=2, from_key="Am", to_key="C",
-                                 lead_voice=0, fragmentation_schedule=(3, 2))],
-        cadences=[a_cadence_spec(bar=7, cadence_type="PAC", local_key="C", bars=2)],
-        arc=a_arc(climax_bar=5, tension_curve=[0.2, 0.3, 0.5, 0.6, 0.9, 0.7, 0.4, 0.3]),
-        harmonic_grid=grid,
-    )
-
-
-def _brief():
-    return a_brief(genre="invention", affect="Freude", home_key="C",
-                   composition_model="imitative")
-
-
-def _scores():
-    return PieceScores(
-        hard_fault_count=1, smoothness=0.2195, smoothness_by_voice=(0.1049, 0.3943),
-        mean_interval_st=5.2285, harmonic_quality=0.6904, key_correlation=0.7173,
-    )
-
-
-def _annotation():
-    brief = _brief()
-    notes = [a_note(pitch=72, onset=_f(0), voice=0), a_note(pitch=48, onset=_f(0), voice=1)]
-    prov = Provenance(seed=13, gen_commit="4d0219a", brief_hash=brief_hash(brief),
-                      date="MMXXVI-07-08")
-    return build_annotation(
-        plan=_plan(), brief=brief, scores=_scores(), notes=notes,
-        tempo_bpm=96, section_marks=(), provenance=prov,
-    )
+from tests.annotation_fixtures import (
+    _f,
+    build_sample_annotation as _annotation,
+    sample_brief as _brief,
+    sample_plan as _plan,
+)
 
 
 class CheckHeader:

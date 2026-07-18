@@ -45,10 +45,10 @@ sys.path.insert(0, str(_ROOT / "src"))
 sys.path.insert(0, str(_ROOT))  # so `import publisher` resolves for --publish
 sys.path.insert(0, str(_HERE))  # so `import compose_run` resolves as a sibling
 
-from common.constants import HUMANISATION_DEFAULT_PROFILE  # noqa: E402
 from brief.vector_resolver import resolve_vectors  # noqa: E402
 from driver_scoring import GENRES_DIR  # noqa: E402
 from theory.harmony_scale import KEY_PC  # noqa: E402  (the accepted key roots)
+from compose_render_args import add_render_publish_args  # noqa: E402
 from compose_run import (  # noqa: E402
     _SeedResult, _run_assembly, _run_batch, _run_publish,
 )
@@ -120,7 +120,9 @@ def _brief_dict_from_args(args: argparse.Namespace) -> dict:
 
 def _build_parser() -> argparse.ArgumentParser:
     """The CLI parser (split from main for M008: the argument wall is not the
-    control flow)."""
+    control flow). The brief-source and genre-vector flags are declared here;
+    the render/publish/notation flags are registered from the compose_render_args
+    sibling (finding #0168, M008) -- last, so the --help order is unchanged."""
     parser = argparse.ArgumentParser(description="Serenda composition driver")
     parser.add_argument(
         "brief", type=Path, nargs="?", default=None,
@@ -178,59 +180,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--workers", type=int, default=0,
         help="parallel compose workers (0 = one per seed, capped at cpu count)",
     )
-    parser.add_argument(
-        "--humanise", type=str, default=HUMANISATION_DEFAULT_PROFILE,
-        metavar="INSTRUMENT/STYLE",
-        help="humanisation profile for the rendered .mid "
-             f"(default {HUMANISATION_DEFAULT_PROFILE}); the .note stays "
-             "mechanical",
-    )
-    parser.add_argument(
-        "--mechanical", action="store_true",
-        help="render a mechanical .mid (disable the default humanisation)",
-    )
-    parser.add_argument(
-        "--target", type=str, default=None, metavar="NAME",
-        help="render-engine target (data/humanisation/targets/<name>.yaml): maps "
-             "the performance dynamics/articulation into a sampler's MIDI dialect "
-             "-- e.g. 'vpo' puts the dynamic curve on CC1 for Virtual Playing "
-             "Orchestra (its sfz de-emphasises velocity). Default: none "
-             "(velocity-only -- right for the plucked harpsichord path, but VPO / "
-             "SINE sustained instruments need their cc target or they render one "
-             "flat dynamic)",
-    )
-    parser.add_argument(
-        "--publish", action="store_true",
-        help="publish each seed to publish/NNN_Title_Key_Mode_Ensemble/ (bundle: "
-             ".note, .mid, .flac Werckmeister-III/415, .pdf, resolved .brief, "
-             "trace); the .ly is compiled but not kept",
-    )
-    parser.add_argument(
-        "--index", type=int, default=None, metavar="N",
-        help="publish into this exact NNN_ slot (default: the next free index); "
-             "refuses to overwrite an existing bundle. Only affects --publish, and "
-             "single-seed (each seed needs its own slot)",
-    )
-    parser.add_argument(
-        "--reverb", action=argparse.BooleanOptionalAction, default=True,
-        help="render the published .flac through the shared convolution room "
-             "(docs/Tier5_Guides/reverb_setup.md); --no-reverb publishes a dry "
-             "render. Default on; only affects a --publish render",
-    )
-    parser.add_argument(
-        "--pdf", action=argparse.BooleanOptionalAction, default=True,
-        help="compile the engraved .ly to a LilyPond .pdf (default on; "
-             "--no-pdf skips it). Needs LilyPond installed; a no-op unless "
-             "notation is engraved (--annotate or SERENDA_NOTATION=1)",
-    )
-    parser.add_argument(
-        "--annotate", action=argparse.BooleanOptionalAction, default=True,
-        help="engrave the piece SELF-DESCRIBING (annotation.md): the tonal/rhetorical "
-             "marks and the per-voice device/passage analysis spans "
-             "(subject/answer/stretto/inversion/episode) under the staves in the .ly. "
-             "Forces notation on. Default ON; --no-annotate engraves a clean urtext "
-             "score. The header dashboard is never engraved -- it duplicates the .trace",
-    )
+    add_render_publish_args(parser)   # the render/publish/notation flags (M008 split)
     return parser
 
 
