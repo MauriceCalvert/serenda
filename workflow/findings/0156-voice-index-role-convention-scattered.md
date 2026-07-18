@@ -45,3 +45,24 @@ latent vc≥3 divergences in episode (`(vc-1)-lead` vs `pair_other`). Fortspinnu
 **Parked** (operator "hold, file as todo" 2026-07-11). The full-unify was the operator's
 chosen scope; it is the unblock for the 846 held-inner-voice on the arpeggio prelude
 (see workflow/todo.md).
+
+## Skipped 2026-07-19 (overnight run) -- the standalone-checker exception does NOT isolate
+
+Skipped (stays parked): the batch order allowed landing JUST the standalone checker-fix (the
+`wtc_prelude D/1002` crash from `figuration_checker` seat divergence) in isolation WITH reject
+fixtures. I evaluated it and it does NOT isolate cleanly, so it stays parked with the rest.
+
+Why it does not isolate: the checker at `figuration_checker.py:40-41` derives `bass_voice = 1 -
+figure_voice`, the 2-voice formula, and inspects the wrong voice at vc3 held-inner (voice 1 = the held
+whole-note inner fill -> a false "repeats one rhythm" stall). The obvious L017 fix -- route the checker
+through the renderer's own `figuration_span_frame._line_roles(spec)` -- does NOT work: `_line_roles`
+ALSO computes `lower_voice = 1 - lead_voice` (line 58), the SAME 2-voice assumption, so it returns
+voice 1 too. The renderer seats the actual walking bass at voice 2 via a DIFFERENT path
+(`voice_count - 1`, the driver_scoring seat truth), which is exactly the scattered-convention divergence
+this finding is about. A clean fix therefore needs the canonical `voice_count - 1` source -- i.e. the
+parked `common/voice_layout.py` (step 6 of the 19-step migration). Patching the checker locally to
+`voice_count - 1` would be a whack-a-mole divergence from the parked canonical source, and it targets an
+out-of-scope config anyway: the STANDING rule (2026-07-17) is that everything we compose is STRICTLY
+2-voice, so the vc3 held-inner wtc_prelude that crashes is not a current composition target (it is the
+846 case the parked migration is meant to unblock). No reject-fixture-shippable isolated fix exists;
+kept parked.

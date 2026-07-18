@@ -36,3 +36,24 @@ arpeggio, keeping the parallel-clean drone/walk bass. Then restore `D.pedal.expa
 `{V.arpeggio: ~60, V.scale: ~40}` and the `verb_schedule.bar_verbs` pedal branch to a real per-bar
 draw (`draw_verb`). The draw mechanism already exists and is tested; only the renderer branch is
 missing.
+
+## Skipped 2026-07-19 (overnight run) -- a figuration feature build with a parallel follow-on risk + taste gate
+
+Skipped: this is a genuine FEATURE build (a new scale-family gather figure) whose acceptance is a pure
+taste question (does the scale gather sound good, does it add real variety), and whose implementation
+carries a coupled D013 follow-on-fault risk -- both of which put it past what an unattended run should
+land.
+
+The build is well-scoped (the finding is right that the draw machinery exists and only the renderer
+branch is missing): add a `V.scale` branch to `figuration_pedal._render_pedal_span` that realises a
+stepwise diatonic run over the drone/walk bass, then restore `D.pedal.expands` to `{V.arpeggio:~60,
+V.scale:~40}` and the pedal `bar_verbs` branch to a real per-bar `draw_verb`. But a descending diatonic
+scale over a WALKING bass is exactly the configuration that breeds parallel octaves/fifths at common
+offsets (D013) -- the arpeggio branch is parallel-clean by its chord-tone construction; a scale run is
+not, and keeping it "parallel-clean" (the finding's own requirement) is the hard part, a coupled-space
+problem in the same family as #0163/#0172. So the likely course is: build -> compose -> hit a
+`parallel_perfect` (the first follow-on fault, a way_of_working hard stop) -> and even if clean, the
+"is the scale gather musical / more varied" verdict is TASTE, which Bob's correctness floor does not
+settle. High risk of whack-a-mole for a surface-variety enhancement (not a fault). Left open for an
+operator-audited feature session; when built it needs a D013 reject fixture on the scale-over-pedal
+vertical.

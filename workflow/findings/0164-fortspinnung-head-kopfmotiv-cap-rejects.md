@@ -44,3 +44,30 @@ Not the WHEEL surface's concern (this predates the threaded-spin rework: the HEA
 
 Ear-gate acceptance uses one operator-chosen seed, so this is not a blocker for the audition;
 it is a robustness debt for the Form's general use.
+
+## Skipped 2026-07-19 (overnight run) -- a shared-generator change + a design choice, low value
+
+Skipped: low-severity robustness debt (the finding itself: "not a blocker for the audition") whose
+clean fix is a nontrivial change to the MANDATORY shared subject generator plus a design choice the
+operator should own -- not worth the blast-radius risk unattended.
+
+Scoped both options concretely:
+- **Option 1 (canonical, "fix at source" per the cap's own message):** thread a fortspinnung
+  kopfmotiv-reach cap (the figuration `head_from_subject._KOPFMOTIV_REACH_CAP` = 5, passed via a brief
+  knob from `FortspinnungModel.resolve_knobs`/`fortspinnung_form.yaml`) into `subject_generator.
+  generate`'s statement-clean filter, so the deterministic retry sequence returns the lowest-index pair
+  that is BOTH statement-clean AND reach<=5. The EFFECT is localized (the 54 already-composing minor
+  seeds keep their winner -- it already passes reach<=5, else it too would crash; only the 6 rejecting
+  seeds re-select a fitting pair), so it is falsifiable (6 compose, 54 byte-identical) and Bob can clear
+  the re-selected subjects. BUT the CODE sits in the shared generator's multi-pass core (`_select_pair`
+  / `_run_attempts`, which already juggles the #0098 consort re-span and the stretto-rank path), so a
+  bug there silently mis-selects subjects across every genre. That blast radius on the mandatory
+  component is not something to take on unattended.
+- **Option 3 (localized re-draw):** re-draw in `FortspinnungModel.generate_pair` with a deterministic
+  seed offset until the kopfmotiv fits (bounded, L011, throw if none). Localized and low-risk, but it
+  is a consumer second-guessing the generator's seed->subject mapping (a wart), and "which design"
+  (source-filter vs re-draw) is itself a small design decision the operator should make.
+
+Either way the re-selected subjects are a musical-surface change on the 6 seeds that wants the
+operator's ear, and the value is a robustness debt, not a blocking fault. Left open for an
+operator-chosen design + audit.

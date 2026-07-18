@@ -41,3 +41,18 @@ rendered events differ only by the register arch's slow drift.
 
 Do not resolve by adding new harmonic material inside a leg (the wheel's
 rigidity is the design's point, prelude_planner_design.md section 3).
+
+## Skipped 2026-07-19 (overnight run) -- a hard taste gate, not a checker fix
+
+Skipped: needs the operator's ear to rule whether a given lap-variation mechanism removes the
+"just shorter" padding without breaking the wheel's deliberate rigidity -- a pure taste judgement
+Bob's correctness floor cannot make, and the batch order itself flags "Bob-gate hard; give up before
+whack-a-mole." The fault is real (the verbatim laps ARE note-for-note repeats) but every candidate
+resolution in the finding (per-lap floor density, mid-leg switch, compile-time truncation, suspended/
+plain alternation, a D006 asymmetry checker) is a NEW generation MECHANISM whose musical result is
+the whole question -- and the finding's own constraint ("do not add harmonic material inside a leg;
+the wheel's rigidity is the design's point") means the acceptable design space is narrow and
+operator-owned. Choosing among these is a design + ear decision, not something a mechanical run can
+settle without a tweak-and-recompose loop (the exact whack-a-mole the way_of_working forbids). Left
+open for an operator-audited session; when a mechanism lands it must ship the D006 "no two adjacent
+laps byte-identical" falsifiable checker with a fixture it rejects.

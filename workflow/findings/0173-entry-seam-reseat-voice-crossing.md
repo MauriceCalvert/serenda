@@ -46,3 +46,23 @@ When no placement satisfies both (a genuinely boxed subject), prefer the ear-jud
 the unplayable leap (the current behaviour) and keep the warning. The deeper alternative is to
 prevent the CS tail from diving so low in the first place (the predecessor, not the entry), which
 is free-material register work, larger and separate.
+
+## Skipped 2026-07-19 (overnight run) -- unconfirmable on the only repro (genuinely boxed in) + taste gate
+
+Skipped: I cannot CONFIRM the proposed fix does anything, because the only known repro is genuinely
+boxed in, and confirming a crossing-aware shift needs a case where a non-crossing placement exists and
+the current code picks a crossing one -- which this finding does not provide and I could not
+manufacture within the run without a search loop.
+
+The finding's own repro (`fughetta C/42`, bar-5 soprano entry) states outright: "No single-octave
+placement is both reachable-from-A3 and above the bass" -- so the subject is boxed in and the fix, by
+its own design, KEEPS the crossing warning here (it only prefers a non-crossing placement where one
+exists). So implementing the crossing-aware cap and recomposing this repro would show NO change (the
+warning stays), proving nothing (E007: a fix that never fires on any available case is unverifiable).
+This is also warning-level, not an error, and already a NET IMPROVEMENT over the pre-#0150 unplayable
+`physical_leap` -- so there is no fault to clear, only a texture-quality preference (crossing vs leap)
+that is the operator's ear to rule (L004 permits intentional crossing; whether THIS crossing is worse
+than the alternative is taste). Bounded and real, but unconfirmable + taste-gated overnight. Left open;
+a confirming attempt needs a seed where the reseat currently crosses AND a non-crossing octave is
+reachable, or the deeper predecessor-register fix (keep the CS tail from diving so low), which is
+larger free-material work.

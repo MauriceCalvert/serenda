@@ -97,3 +97,18 @@ reseat). With both, the gigue is **7/8 clean** (G major, seeds 42-49).
   interval between the two voices for the whole piece) is a genuine new generation
   mode on the imitative model (voice 2 mechanically derived from voice 1), not a
   bolt-on constraint. Kept in `legality.yaml`, no preset.
+
+## Skipped 2026-07-19 (overnight run) -- canon is a large new generation mode, not an overnight change
+
+Skipped: the remaining half of this finding (canon) is a genuine NEW generation mode, too large to
+build unattended within the way_of_working discipline, and the batch order scoped it "attempt only if
+time remains, else skip + diagnose." A canon is strict imitation at a FIXED temporal distance and
+interval: voice 2 is MECHANICALLY DERIVED from voice 1 for the whole piece (a dux/comes lock), which
+the imitative Form's free subject/answer development does not and cannot express as a knob. Building it
+means a new composition-mode contract (the derived-voice generator + its feasibility: a strict canon
+constrains the harmony so tightly that not every subject admits one, so the subject generator and the
+canon distance/interval must be co-designed) plus its falsifiable invariant checker (voice 2 == voice
+1 shifted by the fixed distance/interval, everywhere). That is a focused build session, not a queue
+sweep item. The gigue half of this finding is already largely closed (blocker 1 metre-relative heads
+FIXED 2026-07-17; gigue ships 7/8; the residual development parallel is split to #0167, itself skipped
+this run with a diagnosis). Left open for a dedicated canon build.

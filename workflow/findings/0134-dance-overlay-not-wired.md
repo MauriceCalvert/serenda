@@ -37,3 +37,21 @@ Build the overlay per dance_idiom_model.md (F0086's byte-identity-when-no-dance
 guard first, per the dance build order), then reference `dance: <name>` from each
 dance occasion's preset. The Phase-3 presets are the thin instantiations the spec
 anticipates (§2), ready to gain the `dance:` line.
+
+## Skipped 2026-07-19 (overnight run) -- the spec predates the standing 2-voice rule; needs a re-scope decision
+
+Skipped: needs an operator SCOPE decision I cannot make unattended. The overlay is fully specified
+in `dance_idiom_model.md`, but that spec predates and is written against the 4-voice arioso dance
+SURFACE -- and the STANDING rule (operator 2026-07-17) is that everything we compose is STRICTLY
+2-voice (soprano+bass periodic gait); the gavotte/bourree/sarabande are explicitly the 2-voice
+PERIODIC GAIT, not the 4-voice arioso surface, and memory records that 4-voice arioso surface as the
+ROOT of a 3-session whack-a-mole. The metric-rhythmic overlay itself (sarabande beat-2 weight, gavotte
+half-bar upbeat, bourree quarter upbeat, courante hemiola) is conceptually orthogonal to voice count
+-- it decides WHERE the accents/upbeats fall -- so it CAN in principle be reconciled to the 2-voice
+gait. But doing so is a genuine re-design of the spec's overlay mechanics onto the 2-voice surface,
+which is precisely the operator scope decision the batch order flags ("re-scope the overlay to 2-voice
+before building; if it cannot be reconciled without an operator scope decision, SKIP + diagnose").
+Building the 4-voice-shaped overlay as-specced would reintroduce the whack-a-mole; re-scoping it to
+2-voice is a design commitment only the operator should make. Left open pending that scope ruling; the
+Phase-3 presets already compose fault-clean as the plain 2-voice periodic gait in each dance's
+metre/tempo (no character overlay).
