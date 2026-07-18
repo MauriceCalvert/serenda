@@ -1,4 +1,4 @@
-"""Entry renderer checks — fragmentation repetition windows (#0010)."""
+"""Entry renderer checks -- fragmentation repetition windows (#0010)."""
 
 from fractions import Fraction
 
@@ -9,7 +9,7 @@ from entry.entry_renderer import render_entry
 def _pair_with_long_cs_head() -> GeneratedSubjectPair:
     """Lead head spans 3/4; CS first three durations also sum to 3/4,
     so the delayed fourth CS note lands exactly on the next
-    repetition's first CS onset — the #0010 overlap shape."""
+    repetition's first CS onset -- the #0010 overlap shape."""
     subject_degrees: list[int] = [1, 2, 7, 3, 5, 4, 6, 3]
     subject_durations: list[Fraction] = [
         Fraction(1, 4), Fraction(1, 8), Fraction(1, 8), Fraction(1, 4),
@@ -110,3 +110,45 @@ def check_fragmentation_cs_stays_inside_its_repetition() -> None:
                 f"voice {voice}: note at {a.onset} (+{a.duration}) "
                 f"overlaps note at {b.onset} (#0010)"
             )
+
+
+def check_stretto_lead_strikes_the_downbeat() -> None:
+    """Finding 0170: a stretto states the subject in BOTH voices, so there is
+    no free counter-subject flowing across the entry-bar downbeat. The lead
+    therefore takes NO entrance breath -- it strikes beat 1 -- while the
+    imitating voice keeps its breath at the delayed entry. Beat 1 of an
+    off-beat entry must carry a fresh onset (0/22 bare in Bach's inventions)."""
+    pair: GeneratedSubjectPair = _pair_with_long_cs_head()
+    delay: Fraction = Fraction(1, 4)
+    spec: EntrySpec = EntrySpec(
+        bar=5, local_key="Am", lead_voice=0, treatment="stretto",
+        register={0: (55, 85), 1: (40, 70)}, delay=delay, entry_bars=2,
+        octaves={0: [5] * len(pair.subject_degrees),
+                 1: [4] * len(pair.subject_degrees)},
+    )
+    start: Fraction = Fraction(4)  # (bar - 1) * bar_length, bar_length = 1
+    breath: Fraction = Fraction(1, 8)
+    breathed = render_entry(
+        spec=spec, pair=pair, bar_length=Fraction(1), anacrusis=breath,
+    )
+    lead = sorted([n for n in breathed if n.voice == 0], key=lambda n: n.onset)
+    follower = sorted(
+        [n for n in breathed if n.voice == 1], key=lambda n: n.onset,
+    )
+    # The lead strikes beat 1 (no breath) at full first-note duration.
+    assert lead[0].onset == start, (
+        f"stretto lead did not strike beat 1: onset {lead[0].onset}"
+    )
+    assert lead[0].duration == pair.subject_durations[0], (
+        f"stretto lead first note was shortened by a breath: "
+        f"{lead[0].duration} != {pair.subject_durations[0]}"
+    )
+    # The imitating voice still breathes at its delayed entry.
+    assert follower[0].onset == start + delay + breath, (
+        f"stretto follower did not breathe at its delayed entry: "
+        f"onset {follower[0].onset}"
+    )
+    # The entry-bar downbeat carries a fresh onset.
+    assert any(n.onset == start for n in breathed), (
+        "no fresh onset on the stretto entry-bar downbeat (0170 fault)"
+    )

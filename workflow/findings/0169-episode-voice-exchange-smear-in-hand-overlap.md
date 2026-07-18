@@ -5,7 +5,7 @@ severity: medium
 scope: src/episode/episode_planner_register.py, src/episode/render_repetition_lines.py, src/episode/render_repetition_solve.py
 rules: [L004, D012]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Episode voice-exchange smears in the F3-F4 keyboard hand-overlap
@@ -47,3 +47,26 @@ voice-leading, or relax the uncross's tessitura bound (prefer a brief excursion 
 sustained crossing -- the operator's ear ranks the smear worse than the #0059/#0066 tradeoff the
 current code chose). Ear-gated and iterative; a focused follow-up branch off the banked
 `s/stretto` register work.
+
+## Resolution
+The consort centre-pull in `episode_planner_register._voice_register` is now gated on DISTINCT
+physical bodies. `_compute_register` reads `Scoring.voice_bodies()` and passes
+`pull_to_middle=distinct_bodies`, so a two-hand keyboard (both hands share one body) keeps each
+hand in its own tessitura and the voice-exchange plays out in cleanly stacked bands; a consort
+(distinct bodies) still pulls and is byte-identical. Only the register authority changed -- not
+the uncross or the joint-solve back-off originally co-scoped.
+
+Grounded in the corpus (Bach two-part inventions, `gestures/corpus/bach.db`): the two hands sit a
+median 18 semitones apart, 77.8% beyond an octave, and NEVER a sustained 2nd/3rd smear (0.67%
+within a minor third, all single passing semiquavers).
+
+Verified: `compose --genre invention --home-key C --seed 42` -> the muddy verticals in episode
+bars 16/21/25 drop from 10 to 0, with the piece's fault set byte-identical (no new parallels).
+(The subject stretto-delay criterion @6f1953a, which landed after this finding was filed, made
+seed 42's bar-22 entry an inversion rather than the reported stretto; the episode smear this
+finding targets is unchanged and now clean.) Falsifiable test:
+`tests/episode_hand_register_test.py`.
+
+Residual (out of scope): at a high-tension episode OPENING seam the two lines can still converge
+to a unison for the first beat -- that is the seam anchor to the prior section, not the
+voice-exchange smear.
