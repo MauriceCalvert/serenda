@@ -9,6 +9,11 @@ point _build_events is re-exported from the subject_writer facade.
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
+from subject_generator.subject_stretto import (
+    OffsetResult,
+    viable_inversion_stretto_offsets,
+    viable_stretto_offsets,
+)
 from subject_generator.subject_writer_events_cells import _emit_cell_pairs
 from subject_generator.subject_writer_shared import (
     _Event,
@@ -19,8 +24,14 @@ from subject_generator.subject_writer_shared import (
     GAP_BARS,
     VOICE_VELOCITIES,
 )
-from theory.harmony import degrees_to_midi_with_octave
+from theory.harmony import degrees_to_midi_with_octave, melodic_inversion
 from theory.metre import bar_length as _bar_length
+
+# The brief.stretto dispositions under which the demo plays the stretto parade
+# ("none" is the only value that suppresses it).
+_STRETTO_WANTED: frozenset[str] = frozenset({"required", "expected", "optional"})
+# The stretto follower sits one octave below the leader for register clarity.
+_STRETTO_FOLLOWER_OCTAVE_OFFSET: int = -1
 
 
 def _emit_subject_and_cs1(
@@ -107,27 +118,92 @@ def _emit_cs2_sections(
     return pos
 
 
+def _emit_inversion(
+    *,
+    events: list[_Event], pair: GeneratedSubjectPair, key: str,
+    subj_deg: int, subj_oct: int, pos: Fraction, gap: Fraction,
+) -> Fraction:
+    """Section: the subject melodically inverted around its head, as a solo voice
+    (the classic "subject upside down"). Ported from andante/motifs/writers.py,
+    which serenda's writer lacked. The inversion opens on the same note as the
+    subject (the head is the pivot), so it is heard at the same register."""
+    inv_degrees, inv_pls = melodic_inversion(
+        degrees=pair.subject_degrees, pitch_levels=pair.subject_pitch_levels,
+        opening_degree=subj_deg,
+    )
+    pos = _add_voice(
+        events=events, degrees=inv_degrees, durations=list(pair.subject_durations),
+        pitch_levels=inv_pls, home_key=key,
+        opening_degree=subj_deg, opening_octave=subj_oct,
+        start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+    )
+    return pos + gap
+
+
+def _emit_stretto_pair(
+    *,
+    events: list[_Event], follower_degrees: list[int], follower_pls: list[int],
+    pair: GeneratedSubjectPair, key: str, subj_deg: int, subj_oct: int,
+    offset: Fraction, pos: Fraction, gap: Fraction,
+) -> Fraction:
+    """One stretto pair: the subject as leader at its own register, the follower
+    (subject or its inversion) entering `offset` later an octave below. The
+    follower keeps the subject's rhythm; the inversion follower is octave-shifted
+    only, so its (degree, pitch_level) pair stays consistent for the realiser."""
+    leader_end: Fraction = _add_voice(
+        events=events, degrees=pair.subject_degrees, durations=list(pair.subject_durations),
+        pitch_levels=pair.subject_pitch_levels, home_key=key,
+        opening_degree=subj_deg, opening_octave=subj_oct,
+        start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+    )
+    follower_end: Fraction = _add_voice(
+        events=events, degrees=follower_degrees, durations=list(pair.subject_durations),
+        pitch_levels=follower_pls, home_key=key,
+        opening_degree=subj_deg, opening_octave=subj_oct + _STRETTO_FOLLOWER_OCTAVE_OFFSET,
+        start=pos + offset, channel=1, velocity=VOICE_VELOCITIES[1],
+    )
+    return max(leader_end, follower_end) + gap
+
+
 def _emit_stretto(
     *,
     events: list[_Event], pair: GeneratedSubjectPair, brief: ResolvedBrief, key: str,
     subj_deg: int, subj_oct: int, pos: Fraction, gap: Fraction,
 ) -> Fraction:
-    """Section 7: stretto -- subject vs itself, follower one octave below."""
-    if brief.stretto in ("required", "expected", "optional"):
-        leader_end: Fraction = _add_voice(
-            events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
-            pitch_levels=pair.subject_pitch_levels, home_key=key,
-            opening_degree=subj_deg, opening_octave=subj_oct,
-            start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+    """Section: the stretto parade. The subject against a delayed copy of itself at
+    EVERY viable delay (tightest first), then against its melodic inversion. Ported
+    from andante/motifs/writers.py -- it replaces serenda's single fixed-onset
+    stretto with the full parade over the principled subject_stretto viability
+    (beat-strength-aware consonance, quality-gated), so what the demo plays is
+    exactly the set of delays the generator considers clean. The follower sits an
+    octave below the leader; each delay already clears the consonance gate."""
+    if brief.stretto not in _STRETTO_WANTED:
+        return pos
+    ss: list[OffsetResult] = viable_stretto_offsets(
+        subject_degrees=pair.subject_degrees, subject_durations=list(pair.subject_durations),
+        answer_degrees=pair.answer_degrees, answer_durations=list(pair.answer_durations),
+        metre=pair.metre, key=key,
+    )
+    for r in sorted(ss, key=lambda o: o.offset):
+        pos = _emit_stretto_pair(
+            events=events, follower_degrees=pair.subject_degrees,
+            follower_pls=pair.subject_pitch_levels, pair=pair, key=key,
+            subj_deg=subj_deg, subj_oct=subj_oct, offset=r.offset, pos=pos, gap=gap,
         )
-        follower_end: Fraction = _add_voice(
-            events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
-            pitch_levels=pair.subject_pitch_levels, home_key=key,
-            opening_degree=subj_deg, opening_octave=subj_oct - 1,
-            start=pos + sum(pair.subject_durations[:pair.zones.kopfmotiv_end], Fraction(0)),
-            channel=1, velocity=VOICE_VELOCITIES[1],
+    inv_degrees, inv_pls = melodic_inversion(
+        degrees=pair.subject_degrees, pitch_levels=pair.subject_pitch_levels,
+        opening_degree=subj_deg,
+    )
+    inv_ss: list[OffsetResult] = viable_inversion_stretto_offsets(
+        subject_degrees=pair.subject_degrees, subject_durations=list(pair.subject_durations),
+        inversion_degrees=inv_degrees, metre=pair.metre, key=key,
+    )
+    for r in sorted(inv_ss, key=lambda o: o.offset):
+        pos = _emit_stretto_pair(
+            events=events, follower_degrees=inv_degrees, follower_pls=inv_pls,
+            pair=pair, key=key, subj_deg=subj_deg, subj_oct=subj_oct,
+            offset=r.offset, pos=pos, gap=gap,
         )
-        pos = max(leader_end, follower_end) + gap
     return pos
 
 
@@ -178,6 +254,10 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
     pos = _emit_cs2_sections(
         events=events, pair=pair, brief=brief, key=key, subj_deg=subj_deg, subj_oct=subj_oct,
         cs1_deg=cs1_deg, cs1_oct=cs1_oct, pos=pos, gap=gap,
+    )
+    pos = _emit_inversion(
+        events=events, pair=pair, key=key,
+        subj_deg=subj_deg, subj_oct=subj_oct, pos=pos, gap=gap,
     )
     pos = _emit_stretto(
         events=events, pair=pair, brief=brief, key=key,

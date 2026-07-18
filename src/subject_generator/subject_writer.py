@@ -11,13 +11,19 @@ Each subject is written as:
 
 Demo sections per file (one gap bar between each):
     1  Subject solo
-    2  Answer solo
-    3  CS1 solo
-    4  Subject + CS1
-    5  CS2 solo              (if voice_count == 3)
-    6  Subject + CS1 + CS2   (if voice_count == 3)
-    7  Stretto: subject vs itself at stretto_offset, follower one octave below
-    8  Fragments: Kopfmotiv played three times in descending diatonic sequence
+    2  CS1 solo
+    3  Subject + CS1
+    4  CS2 solo / Subject + CS1 + CS2      (3-voice only)
+    5  Inversion solo: the subject melodically inverted around its head
+    6  Stretto parade: the subject against a delayed copy of itself at EVERY
+       viable delay (tightest first), then against its melodic inversion;
+       follower one octave below (subject_stretto viability, ported from
+       andante/motifs/writers.py -- replaces the old single fixed-onset stretto)
+    7  Fragments: Kopfmotiv played in descending diatonic sequence
+    8  Clean vertical cell pairs
+
+The .yaml carries the real stretto_offsets and inversion_stretto_offsets the
+parade plays (both were formerly hardcoded empty).
 
 Facade module (M008 size split): the generation logic now lives in sibling
 modules -- subject_writer_shared (constants + primitive voice helpers),
