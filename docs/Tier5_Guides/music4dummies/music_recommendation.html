@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Music Recommendation</h1>
+
+<h2>Definition</h2>
+<p>Computational systems that suggest music to users based on preferences, listening history, and similarity measures. Music recommendation combines <a href="collaborative_filtering.html">collaborative filtering</a> (users with similar tastes like similar music), <a href="content-based_filtering.html">content-based filtering</a> (audio/metadata analysis finding similar songs), and hybrid approaches. The goal is discovering new music users will enjoy while maintaining engagement with familiar preferences.</p>
+
+<h2>Why it matters</h2>
+<p>Recommendation systems are essential for navigating massive music catalogs (50+ million songs on streaming platforms). They drive music discovery, user engagement, and platform stickiness. Understanding recommendation reveals how algorithms shape musical culture—which songs get heard, which artists gain exposure, how musical tastes develop. For users, effective recommendation enables finding needles in haystacks; for artists, it affects discoverability and career trajectory.</p>
+
+<h2>Example</h2>
+<p>Spotify's Discover Weekly: personalized playlist using collaborative filtering (what similar users liked), audio analysis (songs with similar <a href="MFCC.html">MFCCs</a>, tempo, key), and metadata (genre, mood tags). The system balances exploration (new artists) with exploitation (similar to known favorites). Pandora's Music Genome Project: music theorists manually tag songs with hundreds of attributes (melody, harmony, rhythm, instrumentation), enabling content-based recommendation matching musical characteristics. YouTube Music: uses listening context (time of day, activity) plus audio/metadata similarity for recommendations.</p>
+
+<h2>Technical note</h2>
+<p>Approaches: (1) <b>Collaborative filtering</b>: user-item matrix factorization, finding users/items with similar patterns. (2) <b>Content-based</b>: extract audio features (<a href="MFCC.html">MFCCs</a>, <a href="chromagram.html">chromagrams</a>), measure similarity (cosine distance, k-nearest neighbors). (3) <b>Hybrid</b>: combine multiple signals weighted by effectiveness. (4) <b>Context-aware</b>: consider time, location, activity, mood. (5) <b>Deep learning</b>: neural networks learning representations from raw audio and metadata. Evaluation metrics: accuracy (predicting ratings), ranking quality (relevant songs appear early), diversity (avoiding filter bubbles), novelty (recommending unfamiliar music), serendipity (surprising but appreciated recommendations). Challenges: cold start (new users/songs), popularity bias (overrecommending hits), filter bubbles (reinforcing narrow taste), evaluation (subjective user satisfaction).</p>
+
+<h2>Related</h2>
+<p><a href="music_information_retrieval.html">music information retrieval</a>, <a href="collaborative_filtering.html">collaborative filtering</a>, <a href="content-based_retrieval.html">content-based retrieval</a>, <a href="music_similarity.html">music similarity</a>, <a href="playlist_generation.html">playlist generation</a></p>
+
+</body>
+</html>

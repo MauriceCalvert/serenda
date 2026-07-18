@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>COSIATEC</h1>
+
+<h2>Definition</h2>
+<p>COSIATEC (COvering <a href="siatec.html">SIA</a>TEC) is an algorithm for discovering repeated patterns in symbolic music. It finds all translationally-related occurrences of patterns—groups of notes that appear multiple times at different pitches or time offsets—using the <a href="siatec.html">SIATEC</a> algorithm and selects a compact set of patterns that together cover most of the piece.</p>
+
+<h2>Why it matters</h2>
+<p>COSIATEC reveals the repetition structure that underlies musical coherence. By identifying maximal repeated patterns and their transformations, it uncovers how composers create unity through variation and development. This is fundamental for computational analysis of form, thematic relationships, and motivic development in classical music.</p>
+
+<h2>Example</h2>
+<p>Analyzing the opening of Mozart's Piano Sonata K. 545, COSIATEC discovers that the right-hand Alberti bass pattern (C-E-G-C-E-G) repeats transposed to G major, that the scalar figure in measure 5 appears in multiple keys, and that certain rhythmic patterns recur throughout. Each pattern occurrence is linked to its prototype, revealing the work's transformational structure.</p>
+
+<h2>Technical note</h2>
+<p>COSIATEC extends <a href="siatec.html">SIATEC</a> by selecting a covering set: the minimal collection of patterns whose occurrences account for most notes in the piece. The algorithm uses a greedy approach, iteratively choosing patterns with maximum compression ratio (ratio of covered notes to pattern size). Parameters include minimum pattern length and coverage threshold. Output is typically visualized as pattern occurrence matrices showing where each pattern appears.</p>
+
+<h2>Related</h2>
+<p><a href="siatec.html">SIATEC</a>, <a href="sia.html">SIA</a>, <a href="pattern_discovery.html">pattern discovery</a>, <a href="repeated_pattern_mining.html">repeated pattern mining</a>, <a href="motif_discovery.html">motif discovery</a></p>
+
+</body>
+</html>

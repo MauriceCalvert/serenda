@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Markov Model</h1>
+
+<h2>Definition</h2>
+<p>A stochastic process where the probability of the next state depends only on the current state, not on the sequence of events that preceded it (the Markov property or "memorylessness"). In music, Markov models generate sequences (melodies, harmonies, rhythms) by computing transition probabilities between musical elements from corpus analysis, then sampling next events based on current context. A first-order model conditions on the immediately preceding event; higher-order models condition on longer contexts.</p>
+
+<h2>Why it matters</h2>
+<p>Markov models provide a simple, trainable method for music generation that captures local stylistic patterns without requiring explicit rule encoding. By analyzing how notes follow each other in Bach chorales or Mozart sonatas, Markov models learn probability distributions for next-note prediction. This approach generates music with local coherence (plausible note-to-note transitions) but lacks long-range structure (no memory of distant events). Understanding Markov models clarifies the difference between surface-level pattern matching and deeper structural organization.</p>
+
+<h2>Example</h2>
+<p>First-order melodic Markov model trained on "Twinkle Twinkle": after C, the model might transition to C (40% probability), E (30%), G (30%), based on observed frequencies. After G, it transitions to G (50%), E (25%), A (25%). Generation proceeds by sampling from these distributions: start with C → sample next (maybe C) → sample next (maybe G) → continue until desired length. The result sounds locally plausible but lacks phrase structure and goal-directed motion present in the original. Higher-order models (2nd-order conditions on previous two notes, 3rd-order on three) capture more context but require exponentially more training data.</p>
+
+<h2>Technical note</h2>
+<p>Transition matrix: rows represent current states, columns represent next states, entries are probabilities. For n possible notes, first-order model requires n×n matrix; k-th order requires n^k × n matrix. Training: count transitions in corpus, normalize to probabilities. Hidden Markov Models (HMMs) add latent states (e.g., underlying harmony) generating observations (notes). Challenges: sparsity (many transitions never appear in training data), long-range structure (models generate aimless wandering), parameter count explosion for higher orders. Extensions: variable-length contexts (suffix trees), hierarchical models (phrase-level then note-level), constrained generation (forcing cadences, phrase boundaries).</p>
+
+<h2>Related</h2>
+<p><a href="hidden_Markov_model.html">hidden Markov model</a>, <a href="n-gram_model.html">n-gram model</a>, <a href="transition_matrix.html">transition matrix</a>, <a href="statistical_generation.html">statistical generation</a>, <a href="stochastic_music.html">stochastic music</a></p>
+
+</body>
+</html>

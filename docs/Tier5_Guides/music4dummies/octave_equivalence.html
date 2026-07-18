@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Octave Equivalence</h1>
+
+<h2>Definition</h2>
+<p>The perceptual and theoretical principle that pitches separated by <a href="octave.html">octaves</a> (frequency ratio 2:1) belong to the same <a href="pitch_class.html">pitch class</a> and function equivalently in harmonic contexts. C₄ (middle C, 261.63 Hz) and C₅ (523.25 Hz) are different pitches but the same pitch class—both "C." This equivalence enables: men and women singing "in unison" (actually octaves apart), chord voicings spanning multiple octaves, and pitch-class theory abstracting from register.</p>
+
+<h2>Why it matters</h2>
+<p>Octave equivalence is fundamental to Western music theory and practice. It explains: why scales repeat every octave, why harmonies work regardless of voicing/register, why transposition by octave sounds "natural," and why pitch-class sets ignore octave in classification. The 2:1 frequency ratio creates acoustic basis through overlapping harmonics—every harmonic of the lower note appears in upper note's series. Understanding octave equivalence reveals the difference between pitch (specific frequency) and pitch class (equivalence class of pitches octave-related).</p>
+
+<h2>Example</h2>
+<p>Mixed chorus singing C major chord: basses sing C₂, tenors C₃, altos C₄, sopranos C₅—spanning four octaves but all singing "C," creating reinforced tonic without dissonance. Piano voicing: C major triad (C-E-G) works whether voiced C₃-E₃-G₃ (compact) or C₂-E₄-G₅ (spread across three octaves)—same harmony despite different pitches. "Happy Birthday" sung by group: men and women automatically sing octaves apart but perceive unison due to octave equivalence.</p>
+
+<h2>Technical note</h2>
+<p>Acoustic foundation: 2:1 frequency ratio means upper note's fundamental equals lower note's second harmonic. All harmonics of upper note appear in lower note's series: C₂ (65 Hz, harmonics at 130, 195, 260...) contains all harmonics of C₃ (130 Hz, harmonics at 260, 390, 520...). This harmonic coincidence creates perceptual fusion. Pitch-class theory: defines pitch-class set as collection of pitches related by transposition and octave equivalence—{C₃, E₄, G₅} and {C₄, E₄, G₄} belong to same pitch-class set {C, E, G}. Modulo-12 arithmetic: pitch classes numbered 0-11, octaves ignored. Not universal: some non-Western traditions don't treat octaves as equivalent, revealing cultural specificity of "universal" principle. For computational analysis: reduce MIDI pitch to pitch class via modulo 12 (pitch_class = MIDI_pitch % 12).</p>
+
+<h2>Related</h2>
+<p><a href="octave.html">octave</a>, <a href="pitch_class.html">pitch class</a>, <a href="harmonic_series.html">harmonic series</a>, <a href="pitch-class_set_theory.html">pitch-class set theory</a>, <a href="voicing.html">voicing</a></p>
+
+</body>
+</html>

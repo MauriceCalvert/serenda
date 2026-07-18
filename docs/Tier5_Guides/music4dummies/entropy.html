@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Entropy</h1>
+<h2>Definition</h2>
+<p>A measure of uncertainty or unpredictability in a musical sequence, borrowed from <a href="information_theory.html">information theory</a>. High entropy indicates high unpredictability (many different notes appear with similar frequencies); low entropy indicates predictability (few notes dominate). Entropy quantifies how "surprising" the next note is given the previous context. It can be calculated for pitch sequences, rhythmic patterns, or harmonic progressions.</p>
+
+<h2>Why it matters</h2>
+<p>Entropy provides a numerical measure of musical complexity and information content. Analyzing entropy over time reveals where music becomes more or less predictable, often correlating with formal structure. Low entropy suggests repetitive or restricted material; high entropy suggests chromaticism or developmental activity. For generation systems, controlling entropy allows balancing coherence (low entropy) with variety (higher entropy).</p>
+
+<h2>Example</h2>
+<p>A Bach chorale in C major has low pitch entropy—most notes cluster around C, E, G—while chromatic passages in his fugues show higher entropy as more pitch classes appear. Comparing Vivaldi ritornellos (low entropy, highly patterned) to Bach developmental sections (higher entropy, more varied) quantifies stylistic differences. Haydn's false recapitulations create entropy spikes as unexpected notes violate established patterns.</p>
+
+<h2>Technical note</h2>
+<p>Shannon entropy H = -Σ p(x) log₂ p(x) where p(x) is the probability of event x. For music, this can be first-order entropy (individual note frequencies) or higher-order entropy (conditional probabilities given context). Zero-entropy means complete predictability; maximum entropy means uniform distribution over all possibilities. <a href="n-gram_model.html">N-gram models</a> use entropy to measure how well they capture musical statistics.</p>
+
+<h2>Related</h2>
+<p><a href="information_theory.html">information theory</a>, <a href="perplexity.html">perplexity</a>, <a href="n-gram_model.html">n-gram model</a>, <a href="statistical_analysis.html">statistical analysis</a>, <a href="complexity_measures.html">complexity measures</a></p>
+
+</body>
+</html>

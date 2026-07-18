@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Constraint Satisfaction</h1>
+
+<h2>Definition</h2>
+<p>A constraint satisfaction problem (CSP) consists of variables, domains (possible values for each variable), and constraints (relationships that must hold between variables). In music, variables might represent note choices, domains are valid pitch sets, and constraints are compositional rules that must be satisfied simultaneously.</p>
+
+<h2>Why it matters</h2>
+<p>CSP provides a formal framework for musical problems where multiple requirements must be balanced. Rather than procedurally generating music and checking rules afterward, CSP searches for solutions that satisfy all constraints from the start. This eliminates invalid outputs and makes musical requirements explicit and verifiable.</p>
+
+<h2>Example</h2>
+<p>Harmonizing a Bach <a href="chorale.html">chorale</a> melody is a CSP: each chord position is a variable, the domain is all possible four-voice chords, and constraints include "avoid parallel octaves," "resolve tendency tones correctly," "stay within vocal ranges." A CSP solver finds chord assignments that satisfy all constraints or reports that no solution exists.</p>
+
+<h2>Technical note</h2>
+<p>CSP solving uses search algorithms (backtracking, forward checking) combined with constraint propagation to prune the search space. Arc consistency algorithms reduce domains by eliminating values that cannot participate in any solution. For music, soft constraints (preferences with violation costs) enable optimization, transforming the CSP into a constraint optimization problem (COP).</p>
+
+<h2>Related</h2>
+<p><a href="constraint_programming.html">constraint programming</a>, <a href="automatic_counterpoint.html">automatic counterpoint</a>, <a href="voice_leading_optimization.html">voice-leading optimization</a>, <a href="rule_based_system.html">rule-based system</a></p>
+
+</body>
+</html>

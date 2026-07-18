@@ -1,0 +1,15 @@
+<section id="exordia">
+<h2>10&nbsp;· Exordia — the opening</h2>
+
+<p>The <strong>exordium</strong> is a piece's rhetorical opening — the <a class="glosslink" href="exposition.html">exposition</a> in which the imitative voices first state their subject. It is a small, data-driven subsystem: each opening strategy is a YAML <strong>recipe</strong> in <code>data/exordia/</code>, and one interpreter resolves it against the generated <a class="glosslink" href="subject.html">subject</a> pair into an ordered list of concrete entry events.</p>
+
+<p>A recipe is deliberately tiny: a <code>name</code>, a voice-count window <code>[min, max]</code>, and an ordered list of <code>events</code>, each a triple <em>(voice, material, onset)</em>. It says <em>who enters, with what material, and when</em> — nothing about register or key, which the octave pickers fill in downstream. Onsets are symbolic: <code>subject_end</code> resolves to the sum of the subject's durations, <code>stretto_offset</code> reads the pair's stretto offset, and any other string is parsed as a literal fraction. The material names pull the right line off the subject pair — the subject, the <a class="glosslink" href="answer.html">answer</a> (whose realised contour is re-derived), a <a class="glosslink" href="countersubject.html">countersubject</a>, an inverted subject, or silence. Loading validates hard: the name must equal the filename stem, the events non-empty, and no two events may share a (voice, onset).</p>
+
+<p>You do not name an exordium on the command line — you select it through the genre, whose YAML carries an <code>exordium:</code> key (defaulting to <code>standard_exposition</code>). A separate <strong>exordium checker</strong> is a self-contained quality gate: it reads a <code>.note</code>, samples the two voices at every strong beat from bar 3 on, and reports six fault classes (strong-beat dissonance, unison, <a class="glosslink" href="voice_crossing.html">voice crossing</a>, <a class="glosslink" href="parallel_fifths.html">parallel perfects</a>, register faults, note-oscillation) — or <code>CLEAN</code>.</p>
+
+<pre><code># in a genre YAML:
+exordium: standard_exposition   # or inverted_answer, stretto_exposition</code></pre>
+
+@@TABLE exordia@@
+@@GLOSS exordia@@
+</section>

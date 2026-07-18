@@ -1,0 +1,22 @@
+<section id="surface">
+<h2>14&nbsp;· Surface algebra</h2>
+
+<p>The <strong>surface algebra</strong> (<code>src/surface/</code>) is the engine's answer to "a new sub-genre in minutes, not hours." Its thesis: a sub-genre's note-surface is a <em>declaration over reusable primitives</em>, not a bespoke renderer. A <code>SurfaceRecipe</code> names exactly one primitive from each of five families — <strong>register</strong>, <strong>rhythm</strong>, <strong>deployment</strong>, <strong>accompaniment</strong>, <strong>voicing</strong> — and one engine, <code>render_surface</code>, threads them together, replacing what used to be nine per-model renderers.</p>
+
+<p>The recipe is the machine that <em>realises</em> an <a href="#idioms">idiom</a>: the Form produces the spine (key journey, cadence plan, figuration spans, harmonic grid), and the surface recipe is the manner in which each span's notes are made over that spine. A genre opts in purely by carrying a <code>surface:</code> block in its YAML — there is no CLI flag. Inside <code>render_surface</code> the families thread in order: the <em>register</em> layout builds the per-voice frame and ranges; the <em>rhythm</em> primitive returns per-bar duration cells; the <em>deployment</em> primitive turns the head cell + frame + rhythm into the <strong>lead</strong> line; and the <em>accompaniment</em> primitive produces the <strong>lower voices</strong> from the realised lead, using the injected <em>voicing</em> veto. Then the construction contracts fire (lead in band, accompaniment on chord tones), all voices are co-spelled together so false relations coordinate across voices, and the born-in-compass range net is enforced.</p>
+
+<h3>The five families</h3>
+<div class="tablewrap"><table><thead><tr><th>Family</th><th>Valid values</th><th>Role</th></tr></thead><tbody>
+<tr><td class="term"><code>register</code></td><td><code>two_voice</code> · <code>keyboard_4voice</code> · <code>continuo</code></td><td>the voice layout &amp; per-voice sounding ranges</td></tr>
+<tr><td class="term"><code>rhythm</code></td><td><code>cantabile</code> · <code>dotted_compound</code> · <code>bourree</code> · <code>gavotte</code> · <code>sarabande</code></td><td>per-bar duration cells (the 6/8 <code>dotted_compound</code> gives the siciliano lilt)</td></tr>
+<tr><td class="term"><code>deployment</code></td><td><code>voice_led_cantabile</code></td><td>how the head cell becomes the lead line</td></tr>
+<tr><td class="term"><code>accompaniment</code></td><td><code>bass_line</code> · <code>pulsing_triad</code> · <code>continuo_realize</code></td><td>the lower voice(s): a single root bass, a pulsing triad, or the 3-voice continuo</td></tr>
+<tr><td class="term"><code>voicing</code></td><td><code>voice_led_veto</code></td><td>the at-source parallel-perfect veto the accompaniment obeys</td></tr>
+</tbody></table></div>
+
+<p>Four genres ship a surface block today: <code>arioso</code> and <code>siciliano</code> (a singing line over a root bass, differing only by rhythm cell), the melody-led dances (reusing <code>bourree</code>/<code>gavotte</code>/<code>sarabande</code> cells), and the sanctioned three-voice <a href="#realisation">continuo</a>. Under the strict two-voice rule, live melody-led genres use <code>two_voice</code> + <code>bass_line</code>; the four-voice entries are retained only for isolation harnesses.</p>
+
+<h3>The surface building blocks</h3>
+@@TABLE surface@@
+@@GLOSS surface@@
+</section>

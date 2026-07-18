@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Optical Music Recognition</h1>
+
+<h2>Definition</h2>
+<p>Full name for <a href="OMR.html">OMR</a>—computational technology converting scanned sheet music images into machine-readable symbolic formats. Optical music recognition analyzes visual notation symbols (noteheads, stems, clefs, dynamics) using computer vision to reconstruct digital scores from printed or handwritten music. The process enables digitizing large music libraries, creating searchable databases, and converting print music to editable formats like <a href="MusicXML.html">MusicXML</a> or <a href="MIDI.html">MIDI</a>.</p>
+
+<h2>Why it matters</h2>
+<p>Optical music recognition democratizes access to musical heritage by digitizing vast printed repertoire without manual re-entry. It supports: scholarly research (analyzing thousands of scores computationally), music education (interactive digital scores), preservation (converting deteriorating manuscripts), and accessibility (making printed music available to visually impaired musicians through audio playback). The technology represents intersection of music theory, computer vision, and machine learning, revealing how computers "read" music notation.</p>
+
+<h2>Example</h2>
+<p>Processing 19th-century Beethoven sonata edition: OMR software analyzes scanned pages, identifies staves (five parallel lines), recognizes treble and bass clefs, reads key signatures (B♭ major: two flats), interprets noteheads on lines/spaces (determining pitches), analyzes stems/beams (determining durations), identifies articulations (staccato, accent), reads dynamics (p, f, crescendo), outputs structured MusicXML file preserving all musical information. Modern deep learning systems achieve 95-99% accuracy on clean printed scores.</p>
+
+<h2>Technical note</h2>
+<p>See <a href="OMR.html">OMR</a> for full technical details. Pipeline: image preprocessing → staff detection → symbol segmentation → symbol classification → structural reconstruction → format output. Early systems (1960s-1980s) used rule-based methods and template matching. Modern approaches employ convolutional neural networks (CNNs) for symbol recognition and sequence-to-sequence models for end-to-end recognition. Challenges include: handwritten scores (variable symbol shapes), complex notation (ornaments, grace notes), touching symbols, degraded sources, non-standard layouts. Research active area: ISMIR (International Society for Music Information Retrieval) conferences feature OMR papers annually, with shared datasets and evaluation campaigns.</p>
+
+<h2>Related</h2>
+<p><a href="OMR.html">OMR</a>, <a href="music_encoding.html">music encoding</a>, <a href="computer_vision.html">computer vision</a>, <a href="pattern_recognition.html">pattern recognition</a>, <a href="digital_library.html">digital library</a></p>
+
+</body>
+</html>

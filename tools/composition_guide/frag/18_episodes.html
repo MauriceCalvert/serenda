@@ -1,0 +1,16 @@
+<section id="episodes">
+<h2>18&nbsp;· Episodes</h2>
+
+<p>An <a class="glosslink" href="episode.html">episode</a> is the connective tissue the engine generates to fill every gap between subject entries (in imitative forms) and between <a class="glosslink" href="ritornello.html">ritornelli</a>. Where an entry <em>states</em> the subject, an episode <em>spins</em> fragments of it — sequencing, fragmenting, exchanging voices, modulating — to carry the music from one tonal area to the next so the next entry arrives fresh. Three jobs divide the work.</p>
+
+<p>The <strong>planner</strong> walks the entry/cadence layout, finds the uncovered bar ranges, and splits any gap that straddles a key change so each episode has a single from-key and to-key. For each gap it extracts a short soprano-plus-bass reduction from the head material and decides: how many sequential repetitions fit, the transposition step per repetition (the circle-of-fifths step that walks from-key to to-key — a distance rounding to a fourth or fifth snaps to a descending-fifths <a class="glosslink" href="sequence.html">sequence</a>), a <a class="glosslink" href="fragmentation.html">fragmentation</a> schedule (full skeleton early, shortened cells late to raise urgency), whether a <a class="glosslink" href="voice_exchange.html">voice exchange</a> is viable, and a free tail to bridge leftover bars into the next register.</p>
+
+<p>The <strong>rhythm-transform</strong> layer prevents literal repetition. Each repetition draws a transform — <code>original</code> (unchanged), <code>diminish</code> (subdivide into faster values), or <code>augment</code> (double durations, extended scope only) — under a filter cascade: rep 0 is always original, no rep repeats the previous transform, tension biases dense versus calm surfaces, and the last rep prefers acceleration. A complementary-density rule keeps the two voices' onsets interlocking.</p>
+
+<p>The <strong>solver</strong> is a diatonic second-order beam search working entirely in pitch levels (signed steps, never MIDI). It routes a voice through pinned structural knots while a cost function encodes Baroque taste — step costs, motion (contrary rewarded, direct-into-perfect punished), <a class="glosslink" href="dissonance.html">dissonance</a> assessed at departure (<a class="glosslink" href="passing_tone.html">passing</a> cheap, unprepared clash expensive, <a class="glosslink" href="suspension.html">suspension</a> rewarded), spacing, crossing, and a per-position pull toward a diminution figure. Hard constraints return infinity; if they block every path the solve restarts soft-only, so a line always exists. Finally, <strong>seam threading</strong> keeps section joins clean: the last repetition's closing knot is nudged to the nearest chord tone that does not complete a parallel into the next stamp, and a gap that is entirely dominant-preparation becomes a held dominant pedal signalling the subject's return.</p>
+
+<p>Episodes are not hand-authored — they are planned to fill whatever gaps the form leaves. You steer them by the Form (which determines the gap layout), the key journey (which drives the sequence step), the <code>scope</code> (which gates augmentation), and by tuning <code>data/episode/solver_config.yaml</code> or <code>rhythm_transforms.yaml</code>.</p>
+
+@@TABLE episodes@@
+@@GLOSS episodes@@
+</section>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>OMR (Optical Music Recognition)</h1>
+
+<h2>Definition</h2>
+<p>Computational technology for converting scanned or photographed sheet music images into machine-readable symbolic formats like <a href="MusicXML.html">MusicXML</a> or <a href="MIDI.html">MIDI</a>. OMR systems analyze musical notation symbols—noteheads, stems, beams, clefs, accidentals, articulations—using computer vision and pattern recognition to reconstruct digital scores from printed or handwritten music. Also called optical music recognition or music OCR (analogous to text OCR).</p>
+
+<h2>Why it matters</h2>
+<p>OMR enables digitizing vast quantities of printed music efficiently, creating searchable databases, making historical manuscripts accessible, and converting personal sheet music collections to editable formats. Rather than manually re-entering every note, OMR automates the transcription process. This supports: digital music libraries, computational musicology research on historical repertoire, music education (interactive scores), and accessibility (converting print music to playable formats for visually impaired musicians). Understanding OMR reveals computational approaches to visual pattern recognition in music.</p>
+
+<h2>Example</h2>
+<p>Scanning Bach's Well-Tempered Clavier first edition: OMR software analyzes image, identifies staff lines, recognizes noteheads (C₄, E₄, G₄), interprets stems/beams (quarter notes), reads key signature (no sharps/flats = C major), outputs MusicXML file. User can then import into Finale or MuseScore for editing, playback, or further analysis. For handwritten manuscripts, OMR faces greater challenges (inconsistent notation, unclear symbols) but modern deep learning approaches improve accuracy.</p>
+
+<h2>Technical note</h2>
+<p>Pipeline: (1) <b>Preprocessing</b>: image cleanup, binarization, noise removal, staff line detection. (2) <b>Symbol segmentation</b>: isolate individual musical symbols (noteheads, stems, accidentals). (3) <b>Symbol recognition</b>: classify symbols using pattern matching, neural networks, or template matching. (4) <b>Structural reconstruction</b>: assemble recognized symbols into meaningful musical structures (notes with specific pitches/durations, chords, measures). (5) <b>Output generation</b>: export as MusicXML, MIDI, or other format. Challenges: touching/overlapping symbols, varied fonts/handwriting, complex notation (grace notes, tremolos), non-standard layouts, degraded source images. Modern approaches: deep learning (CNNs, transformers) trained on large datasets achieving 95-99% accuracy on printed scores, lower for handwritten. Commercial software: SmartScore, PhotoScore, Audiveris (open-source).</p>
+
+<h2>Related</h2>
+<p><a href="optical_music_recognition.html">optical music recognition</a>, <a href="OCR.html">OCR</a>, <a href="music_encoding.html">music encoding</a>, <a href="computer_vision.html">computer vision</a>, <a href="digital_library.html">digital library</a></p>
+
+</body>
+</html>

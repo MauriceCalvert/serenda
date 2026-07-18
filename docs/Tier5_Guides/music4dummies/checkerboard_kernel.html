@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Checkerboard Kernel</h1>
+
+<h2>Definition</h2>
+<p>A checkerboard kernel is a structured convolutional filter used in image processing and music analysis that alternates between positive and negative weights in a checkerboard pattern. When applied to music represented as 2D matrices (such as <a href="piano_roll_representation.html">piano rolls</a> or spectrograms), it detects specific patterns of alternation.</p>
+
+<h2>Why it matters</h2>
+<p>In music analysis, checkerboard kernels are useful for detecting <a href="alberti_bass.html">Alberti bass</a> patterns, arpeggios, and other regular alternations between high and low notes. They can identify textural features in polyphonic music where notes systematically alternate between registers or voices.</p>
+
+<h2>Example</h2>
+<p>Applied to a <a href="piano_roll_representation.html">piano roll</a> of Mozart's Piano Sonata K. 545 first movement, a checkerboard kernel would strongly respond to the left-hand <a href="alberti_bass.html">Alberti bass</a> accompaniment (C-G-E-G), where notes consistently alternate between the tonic in a low register and higher chord tones.</p>
+
+<h2>Technical note</h2>
+<p>Checkerboard kernels are typically small (3×3 or 5×5) with alternating +1 and −1 values. When convolved with a binary piano roll, they produce large positive values where the pattern matches and near-zero elsewhere. This technique is part of the broader application of computer vision methods to symbolic music analysis.</p>
+
+<h2>Related</h2>
+<p><a href="piano_roll_representation.html">piano roll representation</a>, <a href="pattern_matching.html">pattern matching</a>, <a href="texture.html">texture</a>, <a href="alberti_bass.html">Alberti bass</a>, <a href="convolution.html">convolution</a></p>
+
+</body>
+</html>

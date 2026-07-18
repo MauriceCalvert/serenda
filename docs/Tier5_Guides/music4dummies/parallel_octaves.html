@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Parallel Octaves</h1>
+
+<h2>Definition</h2>
+<p>The motion of two voices separated by an <a href="octave.html">octave</a>, both moving in the same direction by the same <a href="interval.html">interval</a>, creating consecutive octaves. Example: soprano C→D, bass C→D (octave below) both ascending by whole step, maintaining octave relationship. Parallel octaves are strictly prohibited in traditional <a href="counterpoint.html">counterpoint</a> and common-practice <a href="voice_leading.html">voice leading</a> because they destroy voice independence—octave equivalence makes the voices perceptually merge into single line.</p>
+
+<h2>Why it matters</h2>
+<p>The parallel octaves prohibition is even stronger than that against <a href="parallel_fifths.html">parallel fifths</a>. Due to <a href="octave_equivalence.html">octave equivalence</a>, voices moving in parallel octaves become perceptually identical—no independence remains. This matters in: four-part harmony (checking for prohibited parallels), counterpoint exercises (strictest prohibition), and understanding voice-leading principles. The rule ensures genuine polyphony rather than single-line doubling. Violations are immediately audible—parallel octaves sound like one voice, defeating contrapuntal purpose.</p>
+
+<h2>Example</h2>
+<p>Forbidden progression: soprano C→D→E, bass C→D→E (octave lower) creates parallel octaves throughout—voices are merely doubled, not independent. Bach chorales never contain parallel octaves between any voice pairs—when soprano moves C→D, bass moves elsewhere (C→G, contrary motion) or remains on C (oblique motion). Medieval parallel organum deliberately uses octave doubling for archaic effect. 20th century composers occasionally use parallel octaves deliberately for percussive, non-contrapuntal effects.</p>
+
+<h2>Technical note</h2>
+<p>Detection: for each voice pair, check if: (1) interval at time t is perfect octave (or unison), (2) interval at time t+1 is perfect octave (or unison), (3) both voices move in same direction. If all conditions met → parallel octaves (prohibited). Severity: parallel octaves more problematic than parallel fifths because octave equivalence completely merges voices perceptually. <b>Direct octaves</b>: immediately consecutive. <b>Hidden/concealed octaves</b>: approach octave by similar motion (less problematic but avoided in outer voices). Exceptions: parallel octaves acceptable when deliberate doubling (e.g., orchestration doubling melody at octave), or in 20th century styles rejecting traditional rules. For computational voice leading: add hard constraint forbidding parallel perfect octaves/unisons, forcing contrary, oblique, or similar motion avoiding octaves.</p>
+
+<h2>Related</h2>
+<p><a href="parallel_fifths.html">parallel fifths</a>, <a href="voice_leading.html">voice leading</a>, <a href="counterpoint.html">counterpoint</a>, <a href="octave_equivalence.html">octave equivalence</a>, <a href="hidden_octaves.html">hidden octaves</a></p>
+
+</body>
+</html>

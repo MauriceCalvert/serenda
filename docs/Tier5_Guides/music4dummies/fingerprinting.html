@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</end>
+<body>
+
+<h1>Fingerprinting</h1>
+<h2>Definition</h2>
+A computational technique that creates compact, distinctive identifiers for audio recordings by extracting perceptually salient features. Audio fingerprints enable robust identification of recordings even from noisy, compressed, or partially degraded audio. Unlike <a href="metadata.html">metadata</a> (which can be stripped), fingerprints derive from the audio signal itself, making them reliable for identifying songs, detecting duplicates, or matching covers.
+
+<h2>Why it matters</h2>
+Fingerprinting powers music recognition services (Shazam, SoundHound) that identify songs from brief audio samples. The technology must handle: background noise, compression artifacts, pitch shifts, tempo changes, and partial clips. Fingerprints are designed to be invariant to these distortions while remaining discriminative enough to distinguish among millions of recordings. The balance between robustness and specificity is critical.
+
+<h2>Example</h2>
+Shazam creates constellation maps of peak frequencies in the <a href="spectrogram.html">spectrogram</a>, encoding time-frequency pairs as hash values. When you record a few seconds of a song, Shazam extracts fingerprint hashes and matches them against a database of hundreds of millions of tracks, typically identifying the song within 2-3 seconds. The system works even in noisy bars or with low-quality recordings.
+
+<h2>Technical note</h2>
+Landmark-based fingerprinting identifies prominent spectral peaks (landmarks), then encodes pairs of nearby peaks with their time difference and frequency relationship. These become hash table keys for efficient database lookup. Alternative approaches use chroma features, <a href="MFCC.html">MFCCs</a>, or learned embeddings. Fingerprints are typically 100-1000 bytes per song, enabling compact databases. Effective fingerprints must balance: (1) compactness, (2) robustness to distortion, (3) discriminative power, (4) computational efficiency.
+
+<h2>Related</h2>
+<p><a href="music_information_retrieval.html">music information retrieval</a>, <a href="cover_song_detection.html">cover song detection</a>, <a href="audio_feature_extraction.html">audio feature extraction</a>, <a href="spectrogram.html">spectrogram</a>, <a href="hash_function.html">hash function</a>, <a href="content-based_retrieval.html">content-based retrieval</a></p>
+
+</body>
+</html>

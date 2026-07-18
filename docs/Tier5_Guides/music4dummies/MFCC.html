@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>MFCC (Mel-Frequency Cepstral Coefficients)</h1>
+
+<h2>Definition</h2>
+<p>A compact representation of audio spectral envelope derived by applying <a href="fourier_transform.html">Fourier transform</a>, converting to mel-frequency scale (mimicking human auditory perception), taking logarithm, and applying discrete cosine transform. MFCCs capture timbral characteristics in 12-20 coefficients, making them efficient for audio analysis, classification, and retrieval. Widely used in music information retrieval, speech recognition, and genre classification.</p>
+
+<h2>Why it matters</h2>
+<p>MFCCs provide perceptually motivated audio features that compress complex spectral information into manageable dimensions. They enable computational systems to distinguish instruments, identify singers, classify genres, and recognize musical similarity based on timbre rather than pitch/rhythm. Understanding MFCCs reveals how to bridge signal processing (raw audio waveforms) with perceptual qualities (how music sounds to listeners). For music analysis at scale, MFCCs enable corpus studies of timbral evolution, instrumentation patterns, and performance style.</p>
+
+<h2>Example</h2>
+<p>Computing MFCCs for piano vs. violin playing same note: despite identical pitch and duration, MFCC vectors differ significantly, capturing timbral distinction. Piano exhibits sharp attack (high MFCC values in low coefficients), while violin shows gradual onset. Genre classification: rock music (distorted guitars, drums) produces different MFCC patterns than classical music (strings, woodwinds), enabling machine learning classifiers to distinguish genres. Singer identification systems use MFCCs to capture vocal timbre characteristics unique to each performer.</p>
+
+<h2>Technical note</h2>
+<p>Computation pipeline: (1) Frame audio into overlapping windows (e.g., 25ms frames, 10ms hop). (2) Compute FFT producing frequency spectrum. (3) Apply mel-scale filterbank (triangular filters spaced logarithmically, ~40 filters). (4) Take logarithm of filter outputs. (5) Apply discrete cosine transform (DCT), keeping first 12-20 coefficients. Output: 12-20 dimensional vector per frame capturing spectral envelope. The mel scale approximates human frequency perception: linear below 1kHz, logarithmic above. Lower coefficients capture broad spectral shape (timbre), higher coefficients capture finer detail. Delta and delta-delta MFCCs (first and second derivatives) capture temporal dynamics. Applications: instrument recognition, genre classification, audio similarity, automatic tagging.</p>
+
+<h2>Related</h2>
+<p><a href="audio_feature_extraction.html">audio feature extraction</a>, <a href="timbre.html">timbre</a>, <a href="fourier_transform.html">Fourier transform</a>, <a href="music_information_retrieval.html">music information retrieval</a>, <a href="genre_classification.html">genre classification</a></p>
+
+</body>
+</html>

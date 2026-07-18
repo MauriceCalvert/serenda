@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Motif Discovery</h1>
+
+<h2>Definition</h2>
+<p>The computational task of automatically identifying recurring musical patterns (<a href="motif.html">motifs</a>) in scores or audio without prior specification of what to find. Motif discovery algorithms search for repeated note sequences, rhythmic patterns, or melodic contours that appear multiple times (possibly transposed or varied), revealing structural relationships and compositional techniques. Also called pattern discovery or pattern mining.</p>
+
+<h2>Why it matters</h2>
+<p>Motif discovery enables analysis at scale impossible manually—finding all occurrences of a theme across entire operas, comparing motivic usage across composers, identifying hidden relationships within pieces. It reveals compositional craft: how many times a motif appears, how it's varied, where it's placed structurally. For music information retrieval, motif discovery supports: similarity search (find pieces using similar motifs), automatic summarization (extract key themes), and structural analysis (identify motivic connections). For generation, discovered motifs provide reusable patterns for variation and development.</p>
+
+<h2>Example</h2>
+<p>Running motif discovery on Bach's C major Fugue (WTC I) automatically identifies the subject and all 23 appearances at various pitch levels and positions. On Mozart K. 545, it discovers the opening arpeggio motif appearing in multiple transformations throughout exposition, development, and recapitulation. On Beethoven's Fifth Symphony, it identifies the four-note motto recurring hundreds of times in various forms. These discoveries confirm analytical intuitions and reveal connections analysts might miss.</p>
+
+<h2>Technical note</h2>
+<p>Approaches: (1) <a href="SIATEC.html">SIATEC</a>/<a href="COSIATEC.html">COSIATEC</a>: geometric pattern matching finding all maximal translatable patterns. (2) <a href="suffix_tree.html">Suffix tree</a>/suffix array: string-based methods finding all repeated substrings. (3) <a href="Sequitur.html">Sequitur</a>: grammar induction extracting hierarchical patterns. (4) <a href="dynamic_programming.html">Dynamic programming</a>: finding longest common subsequences. (5) Machine learning: clustering similar passages. Challenges: determining pattern significance (avoiding trivial repetitions like scale fragments), handling variation (transposition, rhythm alteration), defining minimal meaningful length, avoiding combinatorial explosion. Output: list of (pattern, occurrences) pairs ranked by frequency, length, or interestingness measures.</p>
+
+<h2>Related</h2>
+<p><a href="motif.html">motif</a>, <a href="pattern_discovery.html">pattern discovery</a>, <a href="SIATEC.html">SIATEC</a>, <a href="geometric_pattern_matching.html">geometric pattern matching</a>, <a href="melodic_similarity.html">melodic similarity</a></p>
+
+</body>
+</html>

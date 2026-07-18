@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>FFT</h1>
+<h2>Definition</h2>
+Fast Fourier Transform: an efficient algorithm for computing the Discrete Fourier Transform (DFT), which decomposes a time-domain signal into its constituent frequencies. The FFT converts a sequence of audio samples into a spectrum showing the amplitude of each frequency component. This transformation is fundamental to virtually all audio analysis, enabling the extraction of pitch, timbre, and harmonic content from sound.
+
+<h2>Why it matters</h2>
+The FFT makes practical audio analysis possible. Direct DFT computation requires O(N²) operations; the FFT reduces this to O(N log N), enabling real-time processing. Music analysis tasks like <a href="pitch_detection.html">pitch detection</a>, <a href="chord_recognition.html">chord recognition</a>, and <a href="chroma_features.html">chroma feature</a> extraction all rely on FFT-based spectral analysis to identify which frequencies are present in an audio signal.
+
+<h2>Example</h2>
+A piano playing A4 (440 Hz) produces not just the fundamental frequency but also harmonics at 880 Hz, 1320 Hz, etc. The FFT reveals these frequency components as peaks in the spectrum. For a complex musical texture containing multiple instruments, the FFT shows all simultaneous frequency components, allowing algorithms to separate individual pitches, identify chords, or characterize timbre.
+
+<h2>Technical note</h2>
+Standard implementation uses frames of 2048-4096 samples with windowing (Hann, Hamming) to reduce spectral leakage. Time resolution trades off against frequency resolution: longer frames give finer frequency detail but worse temporal precision. The <a href="constant-Q_transform.html">constant-Q transform</a> addresses FFT's linear frequency resolution by using logarithmic spacing better matched to musical pitch perception. Most audio libraries (librosa, scipy) provide optimized FFT implementations.
+
+<h2>Related</h2>
+<p><a href="spectral_analysis.html">spectral analysis</a>, <a href="constant-Q_transform.html">constant-Q transform</a>, <a href="STFT.html">STFT</a>, <a href="pitch_detection.html">pitch detection</a>, <a href="audio_feature_extraction.html">audio feature extraction</a>, <a href="fourier_transform.html">Fourier transform</a></p>
+
+</body>
+</html>

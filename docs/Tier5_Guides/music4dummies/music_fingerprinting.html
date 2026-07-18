@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Music Fingerprinting</h1>
+
+<h2>Definition</h2>
+<p>A technique for creating compact, unique identifiers (fingerprints) from audio recordings that enable robust matching despite noise, compression, or quality degradation. Music fingerprints extract distinctive spectral features resilient to distortions, allowing identification of songs from brief audio snippets. Unlike <a href="audio_feature_extraction.html">audio features</a> designed for similarity (finding similar songs), fingerprints enable exact match identification (which recording is this?).</p>
+
+<h2>Why it matters</h2>
+<p>Fingerprinting enables practical applications requiring audio identification: music recognition apps (Shazam), broadcast monitoring (royalty tracking), content-based rights management, duplicate detection in large libraries. The technology must handle real-world conditions: background noise, phone microphone quality, MP3 compression, different mastering. Understanding fingerprinting reveals how to create robust audio representations balancing uniqueness (distinguish millions of songs) with invariance (recognize despite degradation).</p>
+
+<h2>Example</h2>
+<p>Shazam's algorithm: extracts constellation of spectral peaks (time-frequency pairs where energy concentrates), creates hash values from peak patterns, stores in database indexed by hashes. Query audio produces its own constellation; matching against database finds song in seconds despite recording through phone microphone in noisy environment. Chromaprint (AcoustID): open-source fingerprinting using <a href="chromagram.html">chromagram</a> features combined with locality-sensitive hashing, enabling open music identification database.</p>
+
+<h2>Technical note</h2>
+<p>Components: (1) <a href="feature_extraction.html">Feature extraction</a>: compute spectrogram, identify salient points (spectral peaks, onset landmarks). (2) Fingerprint generation: encode features as compact binary strings or hash values. (3) Database indexing: store fingerprints enabling fast lookup (hash tables, inverted indices). (4) Matching: query fingerprint against database, count matches, rank candidates. Robustness strategies: use features invariant to pitch shifting, time stretching, filtering; redundant encoding enabling partial matches; temporal constraints ensuring matches maintain time order. Performance metrics: identification accuracy, speed (queries per second), database size, false positive/negative rates. Challenges: scalability to millions of songs, handling cover versions (requires different approach than exact matching).</p>
+
+<h2>Related</h2>
+<p><a href="audio_identification.html">audio identification</a>, <a href="content-based_retrieval.html">content-based retrieval</a>, <a href="hashing.html">hashing</a>, <a href="music_information_retrieval.html">music information retrieval</a>, <a href="spectrogram.html">spectrogram</a></p>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>CREPE</h1>
+
+<h2>Definition</h2>
+<p>CREPE (Convolutional Representation for Pitch Estimation) is a deep learning model for monophonic <a href="pitch_detection.html">pitch detection</a> in audio recordings. It uses a convolutional neural network trained on labeled audio data to estimate the fundamental frequency of single-note melodic lines with high accuracy and temporal resolution.</p>
+
+<h2>Why it matters</h2>
+<p>CREPE achieves state-of-the-art performance in pitch tracking, surpassing traditional algorithms like <a href="yin.html">YIN</a> and <a href="pyin.html">pYIN</a> particularly on challenging signals—noisy recordings, breathy tones, instruments with weak harmonics. Accurate pitch detection is fundamental for automatic transcription, performance analysis, and any application requiring conversion from audio to symbolic notation.</p>
+
+<h2>Example</h2>
+<p>Tracking the pitch contour of a Bach cello suite performance, CREPE accurately captures the fundamental frequency trajectory including subtle intonation variations, vibrato, and glissandi. Where older algorithms might produce octave errors on low cello notes or fail on breathy flute tones, CREPE maintains stable tracking across diverse timbres.</p>
+
+<h2>Technical note</h2>
+<p>CREPE processes audio in short frames (typically 16ms), outputs a probability distribution over 360 pitch bins covering 6 octaves with cent resolution. It's trained on the MDB-stem-synth dataset with both synthesized and real audio. The network uses 6 convolutional layers followed by fully-connected layers. Post-processing includes Viterbi smoothing for temporal coherence. Unlike <a href="yin.html">YIN</a>, it requires no hand-crafted features or explicit harmonic models.</p>
+
+<h2>Related</h2>
+<p><a href="pitch_detection.html">pitch detection</a>, <a href="yin.html">YIN</a>, <a href="pyin.html">pYIN</a>, <a href="deep_learning.html">deep learning</a>, <a href="onset_detection.html">onset detection</a></p>
+
+</body>
+</html>

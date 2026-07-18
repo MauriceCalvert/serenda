@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>NIFF (Notation Interchange File Format)</h1>
+
+<h2>Definition</h2>
+<p>An early binary file format for representing music notation, designed in the 1990s for efficient interchange between notation programs. NIFF encodes musical symbols, layout, and graphical elements using binary structures rather than text, aiming for compact representation and fast processing. Though technically sophisticated, NIFF was superseded by <a href="MusicXML.html">MusicXML</a>'s text-based XML approach, which proved more extensible and debuggable despite larger file sizes.</p>
+
+<h2>Why it matters</h2>
+<p>NIFF represents an important but ultimately unsuccessful approach to notation interchange—prioritizing efficiency over human-readability. Its history reveals lessons about format design: binary formats are compact and fast but difficult to debug, extend, and implement consistently; text-based formats (XML) trade size for transparency, maintainability, and ecosystem development. Understanding NIFF contextualizes MusicXML's success and the broader evolution of digital music notation standards.</p>
+
+<h2>Example</h2>
+<p>A NIFF file encoding Mozart K. 545 opening would contain binary records for: staff definitions, clef symbols, time signature (4/4), key signature (C major), note objects (pitch, duration, stem direction), beam groups, dynamic markings. Each element stored as fixed-length binary structure enabling fast parsing. File size would be smaller than equivalent MusicXML but impossible to read/edit in text editor. Few modern programs support NIFF due to format's obsolescence and MusicXML's dominance.</p>
+
+<h2>Technical note</h2>
+<p>Structure: binary chunks with type identifiers, organized hierarchically (file → part → staff → measure → symbols). Advantages over text formats: compact file size (50-70% smaller than XML), fast parsing (direct binary reading), precise coordinate specification for engraving. Disadvantages: opaque to humans (requires specialized tools), difficult to debug, hard to extend (requires version management), implementation complexity (byte-order issues, platform dependencies). Historical context: developed by consortium including notation software vendors (1995), adopted by some programs (Finale, Sibelius) but never achieved universal acceptance. Superseded by MusicXML (2004) which became de facto standard through: text-based transparency, XML tool ecosystem, easier implementation, better extensibility.</p>
+
+<h2>Related</h2>
+<p><a href="MusicXML.html">MusicXML</a>, <a href="encoding_scheme.html">encoding scheme</a>, <a href="notation_format.html">notation format</a>, <a href="binary_format.html">binary format</a>, <a href="interchange_format.html">interchange format</a></p>
+
+</body>
+</html>

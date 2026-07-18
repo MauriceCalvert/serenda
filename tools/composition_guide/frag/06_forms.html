@@ -1,0 +1,26 @@
+<section id="forms">
+<h2>6&nbsp;· Forms — the composition models</h2>
+
+<p>The <strong>Form</strong> is the spine-grammar: the strategy that lays out a whole piece — how many bars, what key journey, where the cadences fall, and what the body sections are. Each Form is a <code>composition_model</code>, and selection is pure <strong>registry dispatch</strong> — never an <code>if model == …</code> chain. <code>src/composition_model/__init__.py</code> builds a dictionary keyed on each strategy's name; adding a Form is a new subclass plus one line in that dictionary plus a genre YAML. Ten models are registered today.</p>
+
+<p>Every model implements the same three-seam interface (<code>CompositionModel</code>, an abstract base): <strong>resolve</strong> (which knobs it reads, whether it loads an <a href="#exordia">exordium</a>, the key journey it travels), <strong>plan</strong> (its bar geometry and section grammar), and <strong>render</strong> (whether it needs a <a class="glosslink" href="subject.html">subject</a> pair, and how it renders its body). Everything else — cadence planning, the harmonic spine, humanisation, the checker, the writers — is Form-agnostic and shared. A model also declares a minimum voice-overlap: the <em>imitative</em> model demands a perfect fifth of shared register (interweaving <a class="glosslink" href="counterpoint.html">counterpoint</a> needs it), checked before generation so an impossible line-up fails fast; a melody-plus-accompaniment model demands none, so its voices may sit in separate registers.</p>
+
+<h3>The models, at a glance</h3>
+<ul>
+<li><strong>imitative</strong> — the fully-developed <a class="glosslink" href="fugue.html">fugal</a> grammar: subject stated, answered through the exposition, then developed across entries and episodes. Fugue, invention, sinfonia, ricercar.</li>
+<li><strong>figuration</strong> — the <a class="glosslink" href="prelude.html">prelude</a>: a continuous figure spun over a progression-driven bass, no subject. Hosts the figure idioms.</li>
+<li><strong>periodic</strong> — the dances: a metric gait in <a class="glosslink" href="binary.html">binary</a> form, governed by binary tonal motion (home → dominant ‖ dominant → home). Minuet, gigue, bourrée, gavotte, sarabande, allemande, courante — plus the arioso singing surface.</li>
+<li><strong>variation</strong> — the <a class="glosslink" href="ground_bass.html">ground</a>: a fixed bass/harmonic substrate repeated under a freshly-composed upper voice each cycle. Chaconne, passacaglia, folia, partite.</li>
+<li><strong>sectional</strong> — block contrast and return: a sequence of texture blocks alternating a running idiom against a contrast family, with an optional <a class="glosslink" href="da_capo.html">da-capo</a> ternary. Toccata, overture, fantasia.</li>
+<li><strong>ritornello</strong> — the Bach concerto-allegro: a recurring five-limbed <a class="glosslink" href="ritornello.html">ritornello</a> frame alternating with travelling solo episodes, in an A-B-A' architecture. Major keys only.</li>
+<li><strong>prelude_arch</strong> — the WTC-846 phase-bank: one invariant cell deployed through contrasting phases (HEAD → SPIN → GATHER → PEDAL → cadence) over a single tonic arch.</li>
+<li><strong>fortspinnung</strong> — a <a class="glosslink" href="circle_of_fifths.html">circle-of-fifths</a> spun-cell Form: HEAD (Vordersatz) → descending-fifths wheel → cadence; self-sizing, its cell drawn from the subject generator.</li>
+<li><strong>device_schedule</strong> — the mined-grammar composer: walks a per-type <a href="#devices">device</a> grammar into a plan, then expands each device into figuration through a three-ISA virtual machine. Emergent length.</li>
+<li><strong>line_engine</strong> — the carrier-swap dialogue: a running broken-chord figure and its echo shadow trade registers every two bars. Rides the figuration spine.</li>
+</ul>
+
+<div class="ear"><span class="lbl">Two things named "fortspinnung"</span> — the live circle-of-fifths <em>Form</em> (<code>form: fortspinnung</code>) is distinct from the legacy self-sizing "tower", which is now the <code>idiom: fortspinnung</code> <em>surface</em> on the figuration Form. Same class name, different axes; the tower is slated for deletion once the new Form is ear-approved.</div>
+
+@@TABLE forms@@
+@@GLOSS forms@@
+</section>

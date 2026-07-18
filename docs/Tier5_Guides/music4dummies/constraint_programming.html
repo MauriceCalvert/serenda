@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Constraint Programming</h1>
+
+<h2>Definition</h2>
+<p>Constraint programming is a declarative approach to solving computational problems where solutions must satisfy a set of explicit constraints. In music, these constraints encode compositional rules—voice-leading prohibitions, harmonic requirements, rhythmic patterns—as logical conditions that any valid musical output must fulfill.</p>
+
+<h2>Why it matters</h2>
+<p>Traditional generative systems often produce rule violations (parallel fifths, voice crossing, impossible intervals) because rules are implicit or probabilistic. Constraint programming guarantees that every generated solution is valid by construction, making it ideal for rule-bound styles like <a href="species_counterpoint.html">species counterpoint</a>, <a href="chorale.html">chorale</a> harmonization, and <a href="canon.html">canon</a> construction.</p>
+
+<h2>Example</h2>
+<p>Generating first-species <a href="counterpoint.html">counterpoint</a> requires constraints like: no <a href="parallel_fifths.html">parallel fifths</a>, prefer <a href="contrary_motion.html">contrary motion</a>, begin and end on <a href="perfect_consonance.html">perfect consonances</a>, avoid augmented intervals. A constraint solver explores the space of possible melodic lines, pruning branches that violate any constraint, guaranteeing the solution follows Fux's rules.</p>
+
+<h2>Technical note</h2>
+<p>Modern constraint solvers use techniques like backtracking with forward checking, arc consistency, and conflict-directed backjumping. Systems like CP-SAT (constraint programming with satisfiability) combine integer programming with SAT solving for efficiency. Musical constraints can be hard (must satisfy) or soft (preferences with associated costs), enabling optimization of aesthetic criteria within valid solutions.</p>
+
+<h2>Related</h2>
+<p><a href="constraint_satisfaction.html">constraint satisfaction</a>, <a href="automatic_counterpoint.html">automatic counterpoint</a>, <a href="rule_based_system.html">rule-based system</a>, <a href="species_counterpoint.html">species counterpoint</a>, <a href="grammar_based_generation.html">grammar-based generation</a></p>
+
+</body>
+</html>

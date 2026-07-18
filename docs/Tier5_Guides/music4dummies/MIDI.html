@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>MIDI (Musical Instrument Digital Interface)</h1>
+
+<h2>Definition</h2>
+<p>A technical standard for electronic musical communication, specifying protocols for transmitting musical performance data between instruments, computers, and software. MIDI messages encode note on/off events, pitch, velocity (dynamics), control changes (pedal, modulation), and timing, but not audio—MIDI represents musical instructions, not sound. Established in 1983, MIDI enables keyboard controllers to trigger synthesizers, notation software to play scores, and computational systems to generate and analyze music.</p>
+
+<h2>Why it matters</h2>
+<p>MIDI revolutionized electronic music production and computational musicology by providing standard format for musical data. It enables: algorithmic composition systems to output playable music, music analysis software to parse performance details (timing deviations, dynamics), automatic accompaniment systems, music information retrieval from MIDI corpora, and machine learning on symbolic music data. For projects like Barok, MIDI provides practical output format connecting generated symbolic music to sound via virtual instruments.</p>
+
+<h2>Example</h2>
+<p>MIDI representation of Mozart K. 545 opening: Note On messages for C (MIDI note 60, velocity 80), E (64, vel 75), G (67, vel 75), C (72, vel 80), each with timing offset specifying when to trigger. Note Off messages specify release times. The MIDI file contains no audio—playback depends on connected synthesizer or software instrument interpreting messages. A piano MIDI controller sends Note On/Off messages when keys are pressed/released, triggering sounds in connected computer or hardware synthesizer.</p>
+
+<h2>Technical note</h2>
+<p>Message types: (1) Note On/Off (pitch, velocity, channel). (2) Control Change (modulation wheel, sustain pedal, expression). (3) Program Change (instrument selection). (4) Pitch Bend. (5) System messages (timing, synchronization). File format: Standard MIDI File (.mid) stores messages with delta-times (inter-event intervals). Type 0: single track with all channels. Type 1: multiple tracks (separate staff/instrument per track). Type 2: independent sequences. MIDI notes: 0-127 (C-1 to G9), middle C = 60. Velocity: 0-127 (0=note off, 1-127=dynamics). Channels: 1-16 (typically channel 10 for percussion). Limitations: no microtonality, limited expression, timing quantization (millisecond resolution), no audio information. Extensions: MIDI 2.0 (2020) adds higher resolution, bidirectional communication.</p>
+
+<h2>Related</h2>
+<p><a href="encoding_scheme.html">encoding scheme</a>, <a href="symbolic_music.html">symbolic music</a>, <a href="quantization.html">quantization</a>, <a href="OSC.html">OSC</a>, <a href="digital_audio.html">digital audio</a></p>
+
+</body>
+</html>

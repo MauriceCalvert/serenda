@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Contour Analysis</h1>
+
+<h2>Definition</h2>
+<p>Contour analysis studies the shape of melodic lines—patterns of rising, falling, and static motion—independent of exact intervals or pitches. A melodic contour represents only the relative ordering of pitch heights: whether each successive note moves up, down, or repeats, abstracting away from specific interval sizes.</p>
+
+<h2>Why it matters</h2>
+<p>Contour is a fundamental aspect of melodic identity that remains recognizable across transposition, rhythmic variation, and even substantial pitch modification. Humans easily recognize melodies from contour alone, making it valuable for <a href="query_by_humming.html">query-by-humming</a> systems, <a href="melodic_similarity.html">melodic similarity</a> measures, and understanding what makes a melody memorable.</p>
+
+<h2>Example</h2>
+<p>The opening of Beethoven's Fifth Symphony (G-G-G-E♭) and the beginning of Schubert's Unfinished Symphony (B-D-G♯-A) share the same contour: equal-equal-equal-down. Despite different intervals, the repeated-note gesture followed by descent creates similar dramatic effect. Contour captures this similarity that interval analysis would miss.</p>
+
+<h2>Technical note</h2>
+<p>Contours are often encoded using comparison matrices or strings of directional symbols (U for up, D for down, R for repeat). The <a href="parsons_code.html">Parsons code</a> represents contours as * followed by U/D/R symbols. Contour segments can be indexed for fast retrieval. Morris's contour relations formalize relationships between contour segments. Contour similarity can be measured using edit distance on directional sequences.</p>
+
+<h2>Related</h2>
+<p><a href="melodic_contour.html">melodic contour</a>, <a href="parsons_code.html">Parsons code</a>, <a href="melodic_similarity.html">melodic similarity</a>, <a href="shape.html">shape</a>, <a href="query_by_humming.html">query-by-humming</a></p>
+
+</body>
+</html>

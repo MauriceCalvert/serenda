@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Geometric Pattern Matching</h1>
+
+<h2>Definition</h2>
+<p>Algorithms that find repeated musical patterns by representing them as geometric shapes (point sets) in multi-dimensional space, where pattern matching reduces to geometric congruence or similarity testing. Rather than comparing symbolic sequences directly, notes become points with coordinates (onset time, pitch, duration), and patterns are identified by geometric transformations (translation, scaling, rotation).</p>
+
+<h2>Why it matters</h2>
+<p>Geometric methods efficiently discover exact and approximate repetitions that are difficult to detect with string-based algorithms. They naturally handle transposition (vertical translation), <a href="augmentation.html">augmentation</a>/<a href="diminution.html">diminution</a> (temporal scaling), and <a href="inversion.html">inversion</a> (reflection). For music analysis, this reveals motivic development, <a href="sequence.html">sequences</a>, and structural parallelism. For generation, it enables pattern-based construction where motifs are systematically transformed and recombined.</p>
+
+<h2>Example</h2>
+<p>In Bach's Fugue in C major (WTC I), the subject appears in multiple voices at different pitch levels (transposition = vertical translation) and time offsets (horizontal translation). Geometric pattern matching represents the subject as a point set in (time, pitch) space and finds all translated copies using efficient spatial indexing. The algorithm discovers the subject's 23 appearances automatically, including those with slight rhythmic variations, by searching for approximately congruent point patterns.</p>
+
+<h2>Technical note</h2>
+<p>Common algorithms include SIATEC (Structure Induction Algorithm using Translation-Equivalent Classes), COSIATEC (compression-based variant), and various point-set matching methods from computational geometry. These typically use maximal translatable patterns (MTPs) computed via vector analysis: for each pair of notes, compute displacement vector; patterns are maximal sets sharing the same displacement. Complexity is O(n² log n) for n notes using geometric hashing or k-d trees for spatial indexing.</p>
+
+<h2>Related</h2>
+<p><a href="SIATEC.html">SIATEC</a>, <a href="COSIATEC.html">COSIATEC</a>, <a href="pattern_discovery.html">pattern discovery</a>, <a href="motif.html">motif</a>, <a href="approximate_pattern_matching.html">approximate pattern matching</a></p>
+
+</body>
+</html>

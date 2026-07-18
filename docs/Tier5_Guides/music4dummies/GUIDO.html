@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>GUIDO</h1>
+
+<h2>Definition</h2>
+<p>An ASCII-based music notation format and associated software library (GUIDO Music Notation) developed for representing Western musical scores in plain text. GUIDO uses human-readable syntax to encode pitch, duration, accidentals, articulation, dynamics, and layout, enabling music representation without proprietary binary formats. Named after Guido of Arezzo, the medieval music theorist who developed staff notation.</p>
+
+<h2>Why it matters</h2>
+<p>GUIDO provides a lightweight, parseable text format for music representation, making it useful for algorithmic composition, music analysis systems, and data interchange. Unlike <a href="MusicXML.html">MusicXML</a> (verbose XML) or proprietary formats, GUIDO is human-editable and concise. For the Barok project, text-based formats like GUIDO enable easy debugging, version control, and programmatic manipulation of musical structures without complex binary parsing.</p>
+
+<h2>Example</h2>
+<p>A simple GUIDO score for the opening of "Twinkle, Twinkle":
+```
+[ c/4 c g g a a g/2 ]
+```
+This represents: C quarter note, C, G, G, A, A, G half note. More complex features:
+```
+{ [ \clef<"treble"> c/4 d e f g ], [ \clef<"bass"> c,/4 b, a, g, f, ] }
+```
+represents treble and bass clefs in parallel voices.</p>
+
+<h2>Technical note</h2>
+<p>GUIDO syntax uses square brackets for voice sequences, curly braces for parallel voices, slashes for durations (/4 = quarter note, /2 = half note), octave indicators (c = middle C, c' = C5, c, = C3), and tags for attributes (\clef, \key, \meter, \tempo). The format supports advanced features including ties, tuplets, ornaments, and graphical layout control. The GUIDO Engine library renders GUIDO to graphical scores, providing SVG/PDF output. Parser implementation requires tokenization, recursive descent parsing for nested structures, and semantic validation of musical constraints.</p>
+
+<h2>Related</h2>
+<p><a href="MusicXML.html">MusicXML</a>, <a href="ABC_notation.html">ABC notation</a>, <a href="LilyPond.html">LilyPond</a>, <a href="encoding_scheme.html">encoding scheme</a>, <a href="score_representation.html">score representation</a></p>
+
+</body>
+</html>
