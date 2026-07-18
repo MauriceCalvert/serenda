@@ -75,6 +75,16 @@ bar has exactly one owner). Per bar:
 | episode, inside repetitions | root = wrap(1 + transposition_interval * rep + pl_offset) — the root the voices actually sound |
 | episode, free tail | PD (IV) — the pre-cadential zone |
 
+An entry's bars are all keyed in the entry's OWN `local_key`, never the
+journey key at each bar. Key arrivals are placed by proportion (`key_planner`),
+span-agnostic, so an arrival can fall inside a multi-bar entry; keying the
+spilled bar by the journey would put the new key's harmony under a subject still
+spelled in the entry key — a false relation at the seam. A subject statement is a
+tonally-stable object, so the modulation defers to the following section boundary
+(the episode), where baroque practice modulates. Episodes and cadences take the
+journey key at their bar as usual. (A non-straddling entry has
+`local_key == journey key` at every bar, so its grid is unchanged.)
+
 Then dominant preparation (item 4) overrides episode-owned bars
 immediately before each full cadence: the final close takes
 `DOMINANT_PREP_BARS_FINAL` (2) bars — V/V then a V marked
