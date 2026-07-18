@@ -163,12 +163,20 @@ def _emit_stretto(
     """stretto: the CS voice restates the subject at spec.delay."""
     assert spec.delay is not None, "stretto entry without delay"
     raw_by_voice: RawByVoice = {}
+    # The lead strikes beat 1 -- NO entrance breath (finding 0170). A stretto
+    # states the subject in BOTH voices, so unlike a statement/inversion entry
+    # there is no free counter-subject flowing across the entry-bar downbeat to
+    # cover it. If the lead also breathed, beat 1 would be bare (both voices
+    # delayed off the downbeat) -- which Bach never does at an off-beat entry
+    # (0/22 bare downbeats in the two-part inventions; beat 1 always carries a
+    # fresh onset). The imitating voice keeps its breath at the delayed entry,
+    # which the lead now covers.
     _add(raw_by_voice=raw_by_voice, voice=lead, line=_emit_line(
         degrees=pair.subject_degrees,
         durations=pair.subject_durations,
         octaves=spec.octaves[lead],
         key=key, start=start, end=end,
-        anacrusis=anacrusis,
+        anacrusis=Fraction(0),
     ))
     if cs_voice is not None:
         # The imitating voice plays the subject at the stretto delay

@@ -23,12 +23,15 @@ def _voice_register(
     voice: int,
     voice_count: int,
     tension: float,
+    *,
+    pull_to_middle: bool,
 ) -> tuple[int, int]:
     """Register band for one voice at a given tension.
 
     Interpolates width between instrument mid-register (tension 0) and a
-    wider apex band (tension 1), pulls per-hand centres toward the texture
-    middle, and enforces the minimum width floor.
+    wider apex band (tension 1), optionally pulls the two voices' centres
+    toward the texture middle (`pull_to_middle`), and enforces the minimum
+    width floor.
     """
     # Registers budget against the tessitura band (#0018 ceiling,
     # v1_5 OD-C floor), not the absolute compass; the hard range
@@ -37,10 +40,17 @@ def _voice_register(
     hi: int = inst.planning_high()
     rng: int = hi - lo
     centre: int = (lo + hi) // 2
-    # Pull each voice's centre a sixth of its range toward the
-    # texture middle: with per-hand instruments the raw centres sit
-    # two octaves apart and the solver decouples the voices.
-    if voice_count == 2:
+    # Pull the two voices' centres a sixth of their range toward the texture
+    # middle so the solver keeps them close for imitative dialogue. This is a
+    # CONSORT device -- two distinct instruments that otherwise sit far apart.
+    # A two-hand keyboard shares one physical body and its hands already have
+    # deliberately separated tessiture, so the caller disables the pull there
+    # (finding 0169): on the keyboard the pull dragged the right hand down and
+    # the left hand up into their single overlap octave, where a voice-exchange
+    # sat a 2nd/3rd apart and smeared -- a texture with no precedent in Bach's
+    # two-part inventions (the hands sit a median octave-plus apart and never
+    # smear a sustained 2nd/3rd).
+    if voice_count == 2 and pull_to_middle:
         centre += -(rng // 6) if voice == 0 else (rng // 6)
 
     width: int = max(_MIN_REGISTER_WIDTH, int(rng * (0.3 + 0.4 * tension)))
@@ -98,6 +108,16 @@ def _compute_register(
     """
     register: dict[int, tuple[int, int]] = {}
 
+    # The centre-pull in _voice_register is a consort device (draw two distinct
+    # instruments together for dialogue); a two-hand keyboard whose voices ride
+    # one physical body must not use it (finding 0169). Two voices share a body
+    # iff Scoring.voice_bodies() gives them the same id -- a keyboard's hands
+    # ("harpsichord", "harpsichord") share one; a consort's voices are distinct.
+    bodies: dict[int, str] = scoring.voice_bodies()
+    distinct_bodies: bool = len(
+        {bodies[v] for v in range(voice_count) if v in bodies}
+    ) > 1
+
     for voice in range(voice_count):
         inst = scoring.assignments.get(voice)
         if inst is None:
@@ -106,6 +126,7 @@ def _compute_register(
         tension: float = arc.tension_curve[bar_idx]
         register[voice] = _voice_register(
             inst=inst, voice=voice, voice_count=voice_count, tension=tension,
+            pull_to_middle=distinct_bodies,
         )
 
     # Proximity coupling (entry_planner S11, register level): compress
