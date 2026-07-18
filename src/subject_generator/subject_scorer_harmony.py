@@ -9,10 +9,8 @@ from subject_generator.subject_scorer_onsets import (
     degree_at_onset,
     strong_beat_onsets,
 )
-from subject_generator.subject_scorer_stretto import (
-    km_stretto_offset,
-    pair_has_parallel_fault,
-)
+from subject_generator.subject_checker import pair_has_parallel_fault
+from subject_generator.subject_scorer_stretto import km_stretto_offset
 
 
 _logger: logging.Logger = logging.getLogger(__name__)

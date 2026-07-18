@@ -13,40 +13,33 @@ Does not generate; does not modify the subject.
 
 > Since 2026-06-11 `FUGUE_WEIGHTS` / `INVENTION_WEIGHTS` load from
 > `data/rules/sg_tunables.yaml` (`fugue_weights` / `invention_weights`,
-> A001). Component order is unchanged and documented in both places.
+> A001). Component order is documented in both places.
+>
+> Finding 0171 removed the vacuous `stretto_viability` term (it was always
+> 1.0 -- head `[0, L)` and its delayed copy `[L, 2L)` never overlap at offset
+> `L` -- so it entered `overall` as a per-genre constant and could not change
+> the ranking). Both vectors are now FIVE-wide. The `SubjectScore` pair-design
+> fields (`cs_rhythmic_complementarity` .. `cs_stretto_compatibility`) carry
+> defaults and are NOT summed into `overall`.
 
 ```python
 FUGUE_WEIGHTS: tuple[float, ...] = (
-    0.22,  # stretto_viability
-    0.18,  # inversion_consonance
-    0.15,  # tonal_answer_compat
-    0.10,  # cell_independence
+    0.25,  # inversion_consonance
+    0.20,  # tonal_answer_compat
+    0.12,  # cell_independence
     0.08,  # melodic_quality (subject)
     0.05,  # cell_sequenceability (kopfmotiv only)
-    # Pair-design components
-    0.07,  # cs_rhythmic_complementarity
-    0.05,  # cs_melodic_quality
-    0.05,  # pair_sequenceability (full pair, §18.7)
-    0.03,  # fragment_yield
-    0.02,  # cs_stretto_compatibility
 )
-# Priority order: stretto first (fugue), then invertibility, then pair quality
+# Priority order: invertibility first (fugue), then answer/pair quality
 
 INVENTION_WEIGHTS: tuple[float, ...] = (
-    0.22,  # cell_sequenceability (kopfmotiv only)
-    0.18,  # inversion_consonance
-    0.12,  # tonal_answer_compat / harmonic_clarity
-    0.10,  # cell_independence
-    0.08,  # melodic_quality (subject)
-    0.03,  # stretto_viability
-    # Pair-design components
-    0.07,  # cs_rhythmic_complementarity
-    0.05,  # cs_melodic_quality
-    0.07,  # pair_sequenceability (full pair, §18.7)
-    0.05,  # fragment_yield
-    0.03,  # cs_stretto_compatibility
+    0.30,  # cell_sequenceability (kopfmotiv only)
+    0.25,  # inversion_consonance
+    0.18,  # tonal_answer_compat / harmonic_clarity
+    0.12,  # cell_independence
+    0.10,  # melodic_quality (subject)
 )
-# Priority order: sequenceability first (invention), then pair quality
+# Priority order: sequenceability first (invention), then invertibility
 
 MIN_CELL_B_LENGTH: Fraction = Fraction(1, 4)  # minimum secondary cell length (one beat)
 MIN_INDEPENDENCE_THRESHOLD: float = 0.50      # fraction of positions that must differ
@@ -77,26 +70,10 @@ where `components` are in the weight-table order for the genre type.
 
 ## Component scorers
 
-### `score_stretto_viability`
-
-```python
-def score_stretto_viability(
-    pair:  GeneratedSubjectPair,
-    brief: ResolvedBrief,
-) -> float:
-```
-
-Returns 1.0 if the Kopfmotiv passes all stretto checks (subject vs
-subject and subject vs tonal answer, at `brief.stretto_offset`).
-Returns 0.0 if either check fails. Intermediate values are not used:
-stretto either works or it does not.
-
-Uses the same `detect_parallel_faults` logic as `subject_checker`. The
-degree sequences for the stretto overlap window come from
-`pair.zones.kopfmotiv_end`. Reference registers are
-`CHECKER_LEAD_REGISTER` and `CHECKER_CS_REGISTER` from `subject_checker`.
-
-When `brief.stretto` is `"none"`, returns 1.0 (not required; not penalised).
+> `score_stretto_viability` was removed (finding 0171): it always returned 1.0
+> and could not change the ranking. The shared "build two voices -> common
+> offsets -> parallel detect" probe now lives once in
+> `subject_checker_voices.pair_has_parallel_fault`.
 
 ### `score_inversion_consonance`
 
@@ -322,14 +299,15 @@ For `brief.stretto == "required"`, assert `result.genre_type == "fugue"`.
 ### `test_score_genre_type_invention`
 For `brief.stretto == "optional"`, assert `result.genre_type == "invention"`.
 
-### `test_score_stretto_viability_perfect`
-Construct a `GeneratedSubjectPair` whose Kopfmotiv is known to pass
-stretto (all consecutive intervals are unisons or thirds at stretto
-overlap). Assert `result.stretto_viability == 1.0`.
+### `test_weight_vectors_are_five_wide`
+After finding 0171 removed the vacuous stretto term, assert
+`len(FUGUE_WEIGHTS) == 5` and `len(INVENTION_WEIGHTS) == 5` (fails if a
+sixth weight is re-added).
 
-### `test_score_stretto_viability_zero`
-Construct a pair whose Kopfmotiv produces parallel octaves at the
-stretto offset. Assert `result.stretto_viability == 0.0`.
+### `test_removed_stretto_term_preserves_argmax`
+Score several fugue candidates; assert re-adding the removed per-genre
+constant to every `overall` leaves the argmax unchanged, with a varying-term
+negative control that CAN flip it (ranking-invariance, falsifiable).
 
 ### `test_score_inversion_consonance_all_safe`
 Construct a pair with all strong-beat degrees in the combined safe set

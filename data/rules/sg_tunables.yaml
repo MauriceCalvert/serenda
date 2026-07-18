@@ -124,9 +124,11 @@ stepwise_bonus: 40
 # relocates the D013 gate; migrate that knob after it lands.
 
 # --- Pair-scorer weight vectors (subject_scorer.py) ---
-# fugue order:     stretto_viability, inversion_consonance, tonal_answer_compat,
-#                  cell_independence, melodic_quality, cell_sequenceability
+# The always-1.0 stretto_viability term was removed (finding 0171): it was a
+# per-genre constant and could not change the ranking. Vectors are now 5-wide.
+# fugue order:     inversion_consonance, tonal_answer_compat, cell_independence,
+#                  melodic_quality, cell_sequenceability
 # invention order: cell_sequenceability, inversion_consonance, tonal_answer_compat,
-#                  cell_independence, melodic_quality, stretto_viability
-fugue_weights: [0.30, 0.25, 0.20, 0.12, 0.08, 0.05]
-invention_weights: [0.30, 0.25, 0.18, 0.12, 0.10, 0.05]
+#                  cell_independence, melodic_quality
+fugue_weights: [0.25, 0.20, 0.12, 0.08, 0.05]
+invention_weights: [0.30, 0.25, 0.18, 0.12, 0.10]

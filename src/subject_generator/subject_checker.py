@@ -20,6 +20,7 @@ from subject_generator.subject_checker_voices import (
     compute_interval_sequence,
     detect_parallel_faults,
     find_common_offsets,
+    pair_has_parallel_fault,
 )
 
 __all__ = [
@@ -32,6 +33,7 @@ __all__ = [
     "compute_interval_sequence",
     "detect_parallel_faults",
     "find_common_offsets",
+    "pair_has_parallel_fault",
 ]
 
 

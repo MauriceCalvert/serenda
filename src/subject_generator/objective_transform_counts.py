@@ -8,15 +8,7 @@ pair) produces no parallel faults, plus the fragmentation score. They share the
 
 from fractions import Fraction
 
-from common.domain import IntervalPoint, VoiceEvent
-from subject_generator.subject_checker import (
-    CHECKER_CS_REGISTER,
-    CHECKER_LEAD_REGISTER,
-    build_voice_events,
-    compute_interval_sequence,
-    detect_parallel_faults,
-    find_common_offsets,
-)
+from subject_generator.subject_checker import pair_has_parallel_fault
 from theory.sg_constants import (
     CHORD_TONES,
 )
@@ -173,36 +165,19 @@ def _is_clean_pair(
     key: str,
     stretto_offset: Fraction | None = None,
 ) -> bool:
-    """Return True if the two voices produce no parallel faults."""
-    events_upper: list[VoiceEvent] = build_voice_events(
-        degrees=upper_degrees,
-        durations=upper_durations,
-        onset_offset=Fraction(0),
+    """Return True if the two voices produce no parallel faults.
+
+    Thin adapter over the shared pair_has_parallel_fault probe (finding 0171,
+    A007): couples the lower voice's onset to stretto_offset (0 when absent, as the
+    sequence path needs) and inverts the polarity to 'clean'. The single definition
+    of a clean overlap lives in subject_checker_voices."""
+    return not pair_has_parallel_fault(
+        leader_degrees=upper_degrees,
+        leader_durations=upper_durations,
+        follower_degrees=lower_degrees,
+        follower_durations=lower_durations,
+        follower_offset=stretto_offset if stretto_offset is not None else Fraction(0),
         key=key,
-        reference_reg=CHECKER_LEAD_REGISTER,
-    )
-    events_lower: list[VoiceEvent] = build_voice_events(
-        degrees=lower_degrees,
-        durations=lower_durations,
-        onset_offset=stretto_offset if stretto_offset is not None else Fraction(0),
-        key=key,
-        reference_reg=CHECKER_CS_REGISTER,
-    )
-    common: list[Fraction] = find_common_offsets(
-        events_a=events_upper,
-        events_b=events_lower,
-    )
-    if not common:
-        return True
-    points: list[IntervalPoint] = compute_interval_sequence(
-        events_a=events_upper,
-        events_b=events_lower,
-        common_offsets=common,
-    )
-    faults = detect_parallel_faults(
-        points=points,
         treatment=treatment,
-        key=key,
         stretto_offset=stretto_offset,
     )
-    return not faults

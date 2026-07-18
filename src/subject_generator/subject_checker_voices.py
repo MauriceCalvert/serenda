@@ -176,3 +176,44 @@ def detect_parallel_faults(
                 stretto_offset=stretto_offset,
             ))
     return faults
+
+
+def pair_has_parallel_fault(
+    leader_degrees: list[int],
+    leader_durations: list[Fraction],
+    follower_degrees: list[int],
+    follower_durations: list[Fraction],
+    follower_offset: Fraction,
+    key: str,
+    treatment: str,
+    stretto_offset: Fraction | None,
+) -> bool:
+    """True iff the leader (lead register) over the follower (cs register) carries a
+    parallel perfect fault.
+
+    The single shared "build two voices -> common offsets -> parallel detect" probe
+    (finding 0171, A007): the scorer's stretto/sequence checks
+    (subject_scorer_stretto, subject_scorer_harmony) and the objective transform
+    counts (objective_transform_counts._is_clean_pair) both route through this one
+    definition of a clean overlap. The follower enters at *follower_offset*;
+    *stretto_offset* is the treatment tag handed to detect_parallel_faults, kept
+    distinct from the onset so a sequence check offsets at 0 yet tags None."""
+    events_leader: list[VoiceEvent] = build_voice_events(
+        degrees=leader_degrees, durations=leader_durations,
+        onset_offset=Fraction(0), key=key, reference_reg=CHECKER_LEAD_REGISTER,
+    )
+    events_follower: list[VoiceEvent] = build_voice_events(
+        degrees=follower_degrees, durations=follower_durations,
+        onset_offset=follower_offset, key=key, reference_reg=CHECKER_CS_REGISTER,
+    )
+    common: list[Fraction] = find_common_offsets(
+        events_a=events_leader, events_b=events_follower,
+    )
+    if not common:
+        return False
+    points: list[IntervalPoint] = compute_interval_sequence(
+        events_a=events_leader, events_b=events_follower, common_offsets=common,
+    )
+    return bool(detect_parallel_faults(
+        points=points, treatment=treatment, key=key, stretto_offset=stretto_offset,
+    ))

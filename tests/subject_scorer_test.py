@@ -17,7 +17,6 @@ from subject_generator.subject_scorer import (
     score_cell_sequenceability,
     score_inversion_consonance,
     score_melodic_quality,
-    score_stretto_viability,
 )
 
 
@@ -123,7 +122,6 @@ def check_score_overall_in_range(basic_pair: GeneratedSubjectPair, fugue_brief: 
 
 def check_score_components_in_range(basic_pair: GeneratedSubjectPair, fugue_brief: ResolvedBrief) -> None:
     result = score(pair=basic_pair, brief=fugue_brief)
-    assert 0.0 <= result.stretto_viability <= 1.0
     assert 0.0 <= result.inversion_consonance <= 1.0
     assert 0.0 <= result.tonal_answer_compat <= 1.0
     assert 0.0 <= result.cell_independence <= 1.0
@@ -146,60 +144,46 @@ def check_score_genre_type_invention(basic_pair: GeneratedSubjectPair, invention
 
 
 # ---------------------------------------------------------------------------
-# Stretto viability
+# Ranking invariance (finding 0171: score_stretto_viability was vacuous)
 # ---------------------------------------------------------------------------
 
-def check_score_stretto_viability_perfect() -> None:
-    """Kopfmotiv with all thirds at stretto overlap -> viability 1.0."""
-    # Degrees [1, 3, 5, 1] with stepwise motion; at stretto_offset=1/2
-    # the overlap should produce consonant intervals.
-    pair = _make_pair(
-        subject_degrees=[1, 2, 3, 4, 5, 6, 7, 1],
-        subject_durations=[Fraction(1, 8)] * 8,
-        answer_degrees=[5, 6, 7, 1, 2, 3, 4, 5],
-        answer_durations=[Fraction(1, 8)] * 8,
-        zones=SubjectZones(
-            kopfmotiv_end=4,
-            fortspinnung_end=6,
-            kadenz_end=8,
-            codetta_end=None,
+# The removed score_stretto_viability was always 1.0 (head [0,L) and its delayed
+# copy [L,2L) never overlap at offset L), so it entered `overall` as this per-genre
+# CONSTANT (old fugue_weights[0]). Re-adding it to every candidate cannot move the
+# argmax -- the removal is ranking-invariant.
+_REMOVED_FUGUE_STRETTO_WEIGHT: float = 0.30
+
+
+def check_weight_vectors_are_five_wide() -> None:
+    """Negative coverage: the vacuous stretto term is gone, so each genre weights
+    exactly FIVE components. Fails if a sixth weight is re-added."""
+    assert len(FUGUE_WEIGHTS) == 5, FUGUE_WEIGHTS
+    assert len(INVENTION_WEIGHTS) == 5, INVENTION_WEIGHTS
+
+
+def check_removed_stretto_term_preserves_argmax(fugue_brief: ResolvedBrief) -> None:
+    """The removed stretto term was a per-genre constant; re-adding it to every
+    fugue candidate leaves the winner unchanged. Negative control: a per-candidate
+    VARYING term CAN flip the winner, so the invariance check is falsifiable."""
+    pairs = [
+        _make_pair(),
+        _make_pair(
+            subject_degrees=[1, 2, 3, 4, 5, 6, 7, 1],
+            subject_durations=[Fraction(1, 8)] * 8,
+            subject_pitch_levels=compute_pitch_levels(degrees=[1, 2, 3, 4, 5, 6, 7, 1]),
         ),
-    )
-    brief = _make_brief(stretto="required")
-    result = score_stretto_viability(pair=pair, brief=brief)
-    # This may or may not be 1.0 depending on interval details.
-    # The scalar run produces thirds at overlap, which are consonant.
-    assert result in (0.0, 1.0)
-
-
-def check_score_stretto_viability_zero() -> None:
-    """Kopfmotiv producing parallel octaves at stretto -> viability 0.0."""
-    # All chord tones (1, 5, 1, 5) with same motion -> parallel octaves at stretto.
-    pair = _make_pair(
-        subject_degrees=[1, 5, 1, 5, 3, 5, 3, 1],
-        subject_durations=[Fraction(1, 8)] * 8,
-        answer_degrees=[5, 2, 5, 2, 7, 2, 7, 5],
-        answer_durations=[Fraction(1, 8)] * 8,
-        zones=SubjectZones(
-            kopfmotiv_end=4,
-            fortspinnung_end=6,
-            kadenz_end=8,
-            codetta_end=None,
+        _make_pair(
+            subject_degrees=[1, 5, 1, 5, 3, 5, 3, 1],
+            subject_durations=[Fraction(1, 8)] * 8,
+            subject_pitch_levels=compute_pitch_levels(degrees=[1, 5, 1, 5, 3, 5, 3, 1]),
         ),
-    )
-    brief = _make_brief(stretto="required")
-    result = score_stretto_viability(pair=pair, brief=brief)
-    # Degrees [1,5,1,5] at offset 1/4: leader at note 2 (degree 5) while follower
-    # at note 1 (degree 1) -- interval is a fifth. Then both move to create parallels.
-    assert result in (0.0, 1.0)
-
-
-def check_score_stretto_viability_none_stretto() -> None:
-    """When brief.stretto == 'none', viability is 1.0."""
-    pair = _make_pair()
-    brief = _make_brief(stretto="none")
-    result = score_stretto_viability(pair=pair, brief=brief)
-    assert result == 1.0
+    ]
+    overalls = [score(pair=p, brief=fugue_brief).overall for p in pairs]
+    winner = max(range(len(overalls)), key=lambda i: overalls[i])
+    with_const = [o + _REMOVED_FUGUE_STRETTO_WEIGHT for o in overalls]
+    assert max(range(len(with_const)), key=lambda i: with_const[i]) == winner
+    varying = [o + 0.5 * i for i, o in enumerate(overalls)]
+    assert max(range(len(varying)), key=lambda i: varying[i]) == len(overalls) - 1
 
 
 # ---------------------------------------------------------------------------
@@ -367,17 +351,17 @@ def check_score_sequenceability_one_clean() -> None:
 # ---------------------------------------------------------------------------
 
 def check_score_overall_weighted(basic_pair: GeneratedSubjectPair, fugue_brief: ResolvedBrief) -> None:
-    """overall equals hand-calculated weighted sum."""
+    """overall equals the hand-calculated 5-term weighted sum (fugue). Also serves
+    as negative coverage: if score summed a sixth weight, overall would differ."""
     result = score(pair=basic_pair, brief=fugue_brief)
 
-    # Fugue weights: (stretto, inversion, tonal_answer, cell_indep, melodic, seq)
+    # Fugue weights: (inversion, tonal_answer, cell_indep, melodic, seq)
     expected = (
-        FUGUE_WEIGHTS[0] * result.stretto_viability
-        + FUGUE_WEIGHTS[1] * result.inversion_consonance
-        + FUGUE_WEIGHTS[2] * result.tonal_answer_compat
-        + FUGUE_WEIGHTS[3] * result.cell_independence
-        + FUGUE_WEIGHTS[4] * result.melodic_quality
-        + FUGUE_WEIGHTS[5] * result.cell_sequenceability
+        FUGUE_WEIGHTS[0] * result.inversion_consonance
+        + FUGUE_WEIGHTS[1] * result.tonal_answer_compat
+        + FUGUE_WEIGHTS[2] * result.cell_independence
+        + FUGUE_WEIGHTS[3] * result.melodic_quality
+        + FUGUE_WEIGHTS[4] * result.cell_sequenceability
     )
     assert abs(result.overall - expected) < 1e-9, (
         f"overall {result.overall} != expected {expected}"
@@ -385,17 +369,16 @@ def check_score_overall_weighted(basic_pair: GeneratedSubjectPair, fugue_brief: 
 
 
 def check_score_overall_weighted_invention(basic_pair: GeneratedSubjectPair, invention_brief: ResolvedBrief) -> None:
-    """Invention overall uses INVENTION_WEIGHTS."""
+    """Invention overall equals the hand-calculated 5-term INVENTION_WEIGHTS sum."""
     result = score(pair=basic_pair, brief=invention_brief)
 
-    # Invention weights: (seq, inversion, harmonic_clarity, cell_indep, melodic, stretto)
+    # Invention weights: (seq, inversion, harmonic_clarity, cell_indep, melodic)
     expected = (
         INVENTION_WEIGHTS[0] * result.cell_sequenceability
         + INVENTION_WEIGHTS[1] * result.inversion_consonance
         + INVENTION_WEIGHTS[2] * result.tonal_answer_compat
         + INVENTION_WEIGHTS[3] * result.cell_independence
         + INVENTION_WEIGHTS[4] * result.melodic_quality
-        + INVENTION_WEIGHTS[5] * result.stretto_viability
     )
     assert abs(result.overall - expected) < 1e-9, (
         f"overall {result.overall} != expected {expected}"

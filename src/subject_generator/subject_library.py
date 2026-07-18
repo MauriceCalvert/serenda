@@ -1,3 +1,16 @@
+"""Hand-authored SubjectPair YAML round-trip tool -- RETAINED, retired from the
+composition path (finding 0171, Part 2).
+
+The live composition path is 100% GeneratedSubjectPair: entry_planner.py plans over
+the generator's product and states plainly that "the hand-authored SubjectPair
+library is retired". This module -- together with its siblings
+subject_library_yaml / subject_library_validation / subject_library_cs2 /
+subject_library_consonance and the subject_writer_cli / subject_stats CLIs -- is
+kept ONLY as an intentional load/validate/round-trip tool for authored subject
+YAML. It is NOT dead code and NOT on the compose path. It is documented rather than
+deleted because removing the subsystem (~15 files + tests) is an operator-scope
+decision; see workflow/findings/0171 for the reasoning.
+"""
 import logging
 from pathlib import Path
 

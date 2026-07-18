@@ -150,8 +150,7 @@ ResolvedBrief   ::= genre: STRING
                     contour: "arch" | "ascending" | "descending" | "mixed"
                     interval_vocabulary: IntervalVocabulary
 
-SubjectScore    ::= stretto_viability: FLOAT
-                    inversion_consonance: FLOAT
+SubjectScore    ::= inversion_consonance: FLOAT
                     tonal_answer_compat: FLOAT
                     cell_independence: FLOAT
                     melodic_quality: FLOAT

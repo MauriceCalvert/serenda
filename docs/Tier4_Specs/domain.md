@@ -469,7 +469,6 @@ to select safe imitation offsets.
 ```python
 @dataclass(frozen=True)
 class SubjectScore:
-    stretto_viability:          float  # [0, 1]; 1 = passes all stretto checks
     inversion_consonance:       float  # [0, 1]; fraction of strong beats consonant at all Jv
     tonal_answer_compat:        float  # [0, 1]; 1 = stretto also passes against tonal answer
     cell_independence:          float  # [0, 1]; 0 = cells identical, 1 = fully independent
