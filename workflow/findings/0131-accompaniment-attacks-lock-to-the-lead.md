@@ -2,7 +2,7 @@
 id: 131
 slug: accompaniment-attacks-lock-to-the-lead
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/figuration/fortspinnung (bass_engines attack placement; dialogue follower)
 rules: []
 blocked_by: []
@@ -68,3 +68,20 @@ surface and are intrinsic, so the accompaniment cannot fall to 846's 16-total
 without going threadbare. This is a CONSERVATIVE first step that reduces the
 elbows without gutting the texture. EAR-GATE: the operator auditions vs the
 2026-07-05 map and rules how much further to hold; kept OPEN pending that verdict.
+
+## Resolution
+
+The EAR-GATE closed: the operator ACCEPTED the held-follower fix (the conservative
+fewer-attacks step described in Progress above). The change is landed on `master`
+in `src/figuration/fortspinnung/forms.yaml` -- the two interior dialogue followers
+of both shipped default forms (`concert`, `concert_step`) carry
+`intensity: held` (1 attack/chord) in place of the former `sparse` (2), each tagged
+with a `#0131:` rationale comment (forms.yaml lines 153-163 and 193-199). `pulse`
+stays reserved for the arrival lock. No further code change is required; this
+disposition flip records the operator's acceptance of the shipped design.
+
+Falsifiable check (ranking-invariant of the design, not a byte-compare with past):
+`src/figuration/fortspinnung/forms.yaml` shows the `concert`/`concert_step` interior
+dialogue followers as `intensity: held`, never `sparse`; the pieces still compose
+fault-neutral (the residual `parallel_perfect` are the pre-existing classic-broken-bass
+ones filed as #0141, not introduced here).
