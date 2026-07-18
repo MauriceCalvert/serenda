@@ -13,24 +13,14 @@ the timeline (the 2026-07-09 policy; the span lyric sink re-homed to LilyPond
 from fractions import Fraction
 
 from annotation import vocab
-from annotation.model import Annotation, PlanHeader, Span
-from annotation.render import header_lines, marks_by_bar
+from annotation.model import Annotation, Span
+from annotation.render import marks_by_bar
 from output.bar_geometry import BarGeometry
 
 
 def _quote(text: str) -> str:
     """A LilyPond markup string literal: backslash and quote are escaped."""
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
-def header_block(header: PlanHeader) -> list[str]:
-    """The plan header as a top-level left-aligned markup column (S4)."""
-    lines: list[str] = ["\\markup \\left-column {", "  \\override #'(baseline-skip . 2.2)"]
-    for line in header_lines(header):
-        lines.append(f"  \\line {{ \\fontsize #-3 {_quote(vocab.to_glyphs(line))} }}")
-    lines.append("}")
-    lines.append("")
-    return lines
 
 
 def mark_tokens(annotation: Annotation) -> dict[int, str]:

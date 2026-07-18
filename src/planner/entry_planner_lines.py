@@ -147,7 +147,7 @@ def _fit_and_assign(
     cs_voice: int | None,
     scoring: Scoring,
     bar: int,
-    cs_anchor_below: int = 9,
+    cs_anchor: int = 9,
     lead_drop: int = 0,
 ) -> tuple[dict[int, tuple[int, int]], dict[int, list[int]]]:
     """Fit each active voice's register to its line, then assign explicit
@@ -173,13 +173,22 @@ def _fit_and_assign(
                 degree=inv_degrees[0], octave=octs[0], key=key,
             )
         else:
-            # The counter voice anchors below the lead's actual opening
-            # pitch (not its own register centre): the pair's verticals
-            # were validated with the subject above the CS. Computed
-            # here once, explicitly -- not render-time proximity (L025).
+            # The counter voice anchors a clean interval from the lead's actual
+            # opening pitch (not its own register centre), on the side its ROLE
+            # demands: a higher-role CS (lower voice index) rides ABOVE the lead, a
+            # lower-role CS below. Anchoring below unconditionally collapsed the
+            # upper voice into the lower's octave whenever the LOWER voice led the
+            # subject -- the answer's soprano CS must ride above a bass-led subject
+            # (invertible counterpoint), not under it (register-collision report
+            # 2026-07-18). Computed here once, explicitly -- not render-time
+            # proximity (L025).
             target: int | None = None
             if not is_lead and lead_first_pitch is not None:
-                target = lead_first_pitch - cs_anchor_below
+                cs_above: bool = voice < lead_voice
+                target = (
+                    lead_first_pitch + cs_anchor if cs_above
+                    else lead_first_pitch - cs_anchor
+                )
             elif is_lead and lead_drop:
                 lo_r, hi_r = fitted[voice]
                 target = (lo_r + hi_r) // 2 - lead_drop

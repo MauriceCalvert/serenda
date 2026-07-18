@@ -224,11 +224,12 @@ def _build_parser() -> argparse.ArgumentParser:
              "notation is engraved (--annotate or SERENDA_NOTATION=1)",
     )
     parser.add_argument(
-        "--annotate", action="store_true",
-        help="engrave the piece SELF-DESCRIBING (annotation.md): the plan header, "
-             "the tonal/rhetorical marks and the per-voice analysis lyric lines "
-             "in the .mxl/.ly, plus the operator timeline (<stem>.timeline.txt). "
-             "Forces notation on; OFF by default (a clean urtext score)",
+        "--annotate", action=argparse.BooleanOptionalAction, default=True,
+        help="engrave the piece SELF-DESCRIBING (annotation.md): the tonal/rhetorical "
+             "marks and the per-voice device/passage analysis spans "
+             "(subject/answer/stretto/inversion/episode) under the staves in the .ly. "
+             "Forces notation on. Default ON; --no-annotate engraves a clean urtext "
+             "score. The header dashboard is never engraved -- it duplicates the .trace",
     )
     return parser
 

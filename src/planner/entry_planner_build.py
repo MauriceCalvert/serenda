@@ -19,14 +19,17 @@ from common.domain import (
     Note,
     Scoring,
 )
+from planner.entry_planner_crossing import muddy_crossing_count
 from planner.entry_planner_lines import _fit_and_assign
 from planner.entry_planner_registers import _registers_for_entry
 from planner.entry_planner_seam import _new_faults
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-# Candidate CS anchor intervals below the lead's opening pitch, in
-# preference order (tenth, octave, sixth below the octave, fifth, ...).
+# Candidate CS anchor intervals from the lead's opening pitch, in preference order
+# (tenth, octave, sixth-above-the-octave, fifth, ...). Applied ABOVE or BELOW the
+# lead per the CS's role (entry_planner_lines._fit_and_assign): a higher-role CS
+# rides above, a lower-role CS below.
 CS_ANCHOR_CANDIDATES: tuple[int, ...] = (9, 12, 16, 7, 14, 19, 21, 24, 5)
 
 
@@ -186,7 +189,7 @@ def _search_anchor_grid(
 
     best_spec: EntrySpec | None = None
     best_errors: list | None = None
-    best_key: tuple[int, int] | None = None
+    best_key: tuple[int, int, int] | None = None
     for delay in delay_candidates:
         for lead_drop in (0, 12, 5, 17):
             for delta in CS_ANCHOR_CANDIDATES:
@@ -199,7 +202,7 @@ def _search_anchor_grid(
                     cs_voice=cs_voice,
                     scoring=scoring,
                     bar=bar,
-                    cs_anchor_below=delta,
+                    cs_anchor=delta,
                     lead_drop=lead_drop,
                 )
                 candidate: EntrySpec = EntrySpec(
@@ -226,9 +229,25 @@ def _search_anchor_grid(
                 )
                 errors = [f for f in all_faults if f.severity == "error"]
                 warning_count: int = len(all_faults) - len(errors)
-                if not errors and warning_count == 0:
+                # Register-collision tiebreaker (report 2026-07-18): among candidates
+                # equal on faults, prefer the one whose two voices do not smear --
+                # the bass kept clear below the soprano, the answer's CS above a
+                # bass-led subject. Ranked AFTER errors/warnings so it never trades a
+                # clean vertical for a fault. STRETTO is exempt: its vertical is the
+                # canon's DEVICE (a fixed pitch/time interval), not a free register
+                # choice, so optimising its separation would second-guess the canon
+                # and drive the follower to a register extreme that breaks the
+                # (episode-planned-later, so grid-invisible) entry seam -- the ricercar
+                # Dm 1000 bar-22 physical_leap regression.
+                muddy: int = (
+                    muddy_crossing_count(
+                        notes=notes, lead_voice=lead_voice, cs_voice=cs_voice,
+                    )
+                    if treatment != "stretto" else 0
+                )
+                if not errors and warning_count == 0 and muddy == 0:
                     return candidate, []
-                key: tuple[int, int] = (len(errors), warning_count)
+                key: tuple[int, int, int] = (len(errors), warning_count, muddy)
                 if best_key is None or key < best_key:
                     best_key = key
                     best_spec = candidate

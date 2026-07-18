@@ -16,6 +16,7 @@ here so external callers resolve them unchanged at
   * entry_planner_seam      -- seam-context notes and add-only fault filter
   * entry_planner_build     -- entry building and the realisation gate
   * entry_planner_sections  -- exposition/development/peroration placement
+  * entry_planner_alignment -- snap key arrivals onto development-entry starts
   * entry_planner_sequence  -- plan_entries orchestration + lead schedule
 """
 
@@ -50,6 +51,7 @@ from planner.entry_planner_registers import (
     fit_register,
 )
 from planner.entry_planner_seam import _adjacent_context_notes, _new_faults
+from planner.entry_planner_alignment import align_journey_to_entries
 from planner.entry_planner_sequence import plan_entries, plan_lead_schedule
 
 _logger: logging.Logger = logging.getLogger(__name__)

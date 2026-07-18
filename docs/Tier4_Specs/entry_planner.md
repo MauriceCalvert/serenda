@@ -38,6 +38,29 @@ As-built deltas from the original draft (code wins):
   arc registers are only ~7 semitones wide.
 - v1 plans exactly two voices (v1_plan ruling 2).
 
+### `align_journey_to_entries(key_journey: list[tuple[int, str]], pair: GeneratedSubjectPair, voice_count: int, cadences: list[CadenceSpec]) -> list[tuple[int, str]]`
+
+Snap every key ARRIVAL onto a development-entry START bar (exported from
+`entry_planner`; implemented in `entry_planner_sections.py`). A new key must be
+ESTABLISHED by a subject entry in that key, so each tour-key arrival is moved to
+the nearest development-entry start — `dev_start + k*(entry_bars + DEVELOPMENT_EPISODE_GAP_BARS)`,
+ascending and distinct — and the home return to the recap bar (`_recap_bar`, which
+ties the peroration to the tonic return). Then NO entry and NO episode straddles a
+key change: every note's degree frame matches its slot's key, so the engraver spells
+it (`output/spelling.py`) and the checker raises no cross-key naturalisation clang
+(the `unwarranted_chromatic` a straddle produced). The journey's KEY SEQUENCE (L017,
+from the brief) is untouched — only the bars move, and they were a proportional
+centre, not a stamp (`key_planner.allocate_key_bars`). Must run BEFORE `plan_entries`
+/ `plan_episodes` / `plan_harmonic_grid` so all three read the aligned bars. Returns
+`key_journey` unchanged when it has <= 1 arrival.
+
+The imitative model applies this through its `align_journey` override
+(`composition_model/imitative.py`), which `formal_planner` calls after `plan_spine`
+and before both `build_sections` and the trace — so the aligned journey is the
+single source of truth and the trace's `L1 KeyJourney` line shows the aligned bars.
+The base `CompositionModel.align_journey` is a no-op (the proportional journey
+stands) for models that do not establish keys by subject entry.
+
 ### `plan_entries(key_journey: list[tuple[int, str]], cadences: list[CadenceSpec], arc: DramaturgicArc, pair: GeneratedSubjectPair, voice_count: int, total_bars: int, scoring: Scoring, entry_voice_order: list[int] | None = None) -> list[EntrySpec]`
 
 Returns a list of EntrySpecs covering the exposition, development, and
@@ -252,6 +275,22 @@ Retained for `register_fits` compatibility.
 ---
 
 ## Design Decisions
+
+**Vertical placement is role-aware (register-collision fix, 2026-07-18).**
+`_fit_and_assign` anchors the counter voice a clean interval from the lead's realised
+opening pitch, on the side its ROLE demands: a higher-role CS (lower voice index) rides
+ABOVE the lead, a lower-role CS below. Anchoring below unconditionally collapsed the upper
+voice into the lower's octave whenever the LOWER voice led the subject (the answer's soprano
+CS over a bass-led subject must ride above it, invertible counterpoint). The development
+realisation gate (`_search_anchor_grid`) then adds a **register-collision tiebreaker**
+(`entry_planner_crossing.muddy_crossing_count`) ranked AFTER errors/warnings: among fault-equal
+candidates it prefers the one whose two voices do not smear (interval outside the open band
+(-octave, minor-third)), so it never trades a clean vertical for a fault and ignores clean
+octave crossings. STRETTO is EXEMPT -- its vertical is the canon's device, not a free register
+choice, and optimising it drove the follower to a register extreme that broke the
+(episode-planned-later, grid-invisible) entry seam (a ricercar physical_leap regression). This
+covers the ENTRY register only; the episode voice-exchange smear is a separate subsystem
+(workflow/findings/0169).
 
 **Peroration stretto is unreachable for the standard 22-bar invention.**
 The peroration tension is approximately 0.3, below the 0.6 stretto

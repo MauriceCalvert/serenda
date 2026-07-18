@@ -189,6 +189,24 @@ class CompositionModel(ABC):
         )
         return key_journey, cadences
 
+    def align_journey(
+        self,
+        *,
+        key_journey: list[tuple[int, str]],
+        pair: GeneratedSubjectPair | None,
+        voice_count: int,
+        cadences: list[CadenceSpec],
+    ) -> list[tuple[int, str]]:
+        """Re-place the key ARRIVALS now that the pair and cadence spine are known.
+
+        The default is a no-op (the proportional journey stands). The imitative
+        model overrides this to snap each arrival onto a development-entry start, so
+        no entry or episode straddles a key change and every note's degree frame
+        matches its slot's key (the engraver can spell it). Applied by
+        `formal_planner` before the sections AND the trace, so the aligned journey is
+        the single source of truth."""
+        return key_journey
+
     # --- Seam 2b: sections ---------------------------------------------------
 
     @abstractmethod
