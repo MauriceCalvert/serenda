@@ -8,92 +8,14 @@ parallel check. Split out of kopfmotiv.py for M008; behaviour unchanged.
 
 from fractions import Fraction
 
-from common.domain import IntervalPoint, ResolvedBrief, VoiceEvent
+from common.domain import ResolvedBrief
 from subject_generator.answer_generator import generate_answer
 from subject_generator.km_types import KopfmotivCandidate
 from subject_generator.objective import score_kopfmotiv
-from subject_generator.subject_checker import (
-    CHECKER_CS_REGISTER,
-    CHECKER_LEAD_REGISTER,
-    build_voice_events,
-    compute_interval_sequence,
-    detect_parallel_faults,
-    find_common_offsets,
-)
 from subject_generator.zones import chord_at_onset
 from theory.harmony import combined_safe_intervals
 from theory.rhythm_enumerate import classify_beats
 from theory.sg_constants import CHORD_TONES
-
-
-def _check_stretto_at_offset(
-    degrees: tuple[int, ...],
-    durations: list[Fraction],
-    answer_degrees: tuple[int, ...],
-    answer_durations: list[Fraction],
-    offset: Fraction,
-) -> bool:
-    """Return True if subject-vs-subject AND subject-vs-answer are clean at offset."""
-    # Subject vs subject
-    ev_lead: list[VoiceEvent] = build_voice_events(
-        degrees=list(degrees),
-        durations=durations,
-        onset_offset=Fraction(0),
-        key="C",
-        reference_reg=CHECKER_LEAD_REGISTER,
-    )
-    ev_follow: list[VoiceEvent] = build_voice_events(
-        degrees=list(degrees),
-        durations=durations,
-        onset_offset=offset,
-        key="C",
-        reference_reg=CHECKER_CS_REGISTER,
-    )
-    common: list[Fraction] = find_common_offsets(
-        events_a=ev_lead,
-        events_b=ev_follow,
-    )
-    if common:
-        points: list[IntervalPoint] = compute_interval_sequence(
-            events_a=ev_lead,
-            events_b=ev_follow,
-            common_offsets=common,
-        )
-        if detect_parallel_faults(
-            points=points,
-            treatment="stretto",
-            key="C",
-            stretto_offset=offset,
-        ):
-            return False
-
-    # Subject vs answer
-    ev_ans: list[VoiceEvent] = build_voice_events(
-        degrees=list(answer_degrees),
-        durations=answer_durations,
-        onset_offset=offset,
-        key="C",
-        reference_reg=CHECKER_CS_REGISTER,
-    )
-    common_ans: list[Fraction] = find_common_offsets(
-        events_a=ev_lead,
-        events_b=ev_ans,
-    )
-    if common_ans:
-        points_ans: list[IntervalPoint] = compute_interval_sequence(
-            events_a=ev_lead,
-            events_b=ev_ans,
-            common_offsets=common_ans,
-        )
-        if detect_parallel_faults(
-            points=points_ans,
-            treatment="stretto",
-            key="C",
-            stretto_offset=offset,
-        ):
-            return False
-
-    return True
 
 
 def _evaluate_candidate(
@@ -135,7 +57,11 @@ def _evaluate_candidate(
         if ((degrees[k] - 1) % 7) not in safe_set:
             return None
 
-    # (g) Stretto compatibility
+    # (g) Answer (needed by the scorer). The former stretto-compatibility gate
+    # here was a no-op: it checked the head against its own copy at the head-length
+    # offset, where the two never overlap, so it always passed. Full-subject
+    # strettability is now a hard gate at assembly (generate_candidate_assembly),
+    # and head strettability is the scored `stretto` viewpoint (objective).
     answer_degs, answer_durs = generate_answer(
         subject_degrees=list(degrees),
         subject_durations=pattern,
@@ -145,15 +71,6 @@ def _evaluate_candidate(
         answer_key_path=None,
         home_key=brief.home_key,
     )
-    if brief.stretto != "none":
-        if not _check_stretto_at_offset(
-            degrees=degrees,
-            durations=pattern,
-            answer_degrees=tuple(answer_degs),
-            answer_durations=answer_durs,
-            offset=sum(pattern, Fraction(0)),
-        ):
-            return None
 
     # Score
     return score_kopfmotiv(

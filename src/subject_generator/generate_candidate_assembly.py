@@ -29,6 +29,7 @@ from subject_generator.cells import (
 )
 from subject_generator.codetta import generate_codetta
 from subject_generator.countersubject import generate_countersubject
+from subject_generator.subject_stretto import select_stretto_offset
 from theory.metre import build_onset_list
 from subject_generator.solver import FixedVoice
 
@@ -198,6 +199,19 @@ def _cand_finalise(
     _logger.info("Seed %d: subject passed all gates", seed)
     if cand.gesture is not None:
         _logger.info("  kopfmotiv seeded by head gesture %r", cand.gesture)
+    # Use a stretto delay that is clean BY CONSTRUCTION (no parallels, no struck
+    # dissonance across the FULL subject and its answer) rather than the raw
+    # kopfmotiv length, which can clang in the tail (#stretto-consonance). None
+    # when the subject strettos cleanly at no delay -- the entry planner then
+    # states it plainly instead of forcing a dissonant overlap.
+    stretto_offset: Fraction | None = select_stretto_offset(
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        answer_degrees=answer_degrees,
+        answer_durations=answer_durations,
+        metre=brief.metre,
+        key=brief.home_key,
+    )
     return GeneratedSubjectPair(
         subject_degrees=subject_degrees,
         subject_durations=subject_durations,
@@ -214,7 +228,7 @@ def _cand_finalise(
         zones=zones,
         home_key=brief.home_key,
         metre=brief.metre,
-        stretto_offset=cand.km_stretto_offset,
+        stretto_offset=stretto_offset,
         cs1_transform=cs1_transform,
         cs2_transform=cs2_transform,
         cell_catalogue=catalogue,
