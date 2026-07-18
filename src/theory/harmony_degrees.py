@@ -26,6 +26,44 @@ def compute_pitch_levels(
     return pls
 
 
+def melodic_inversion(
+    degrees: list[int] | tuple[int, ...],
+    pitch_levels: list[int] | tuple[int, ...],
+    opening_degree: int,
+) -> tuple[list[int], list[int]]:
+    """Melodic (contour) inversion of a realised line around its FIRST note.
+
+    Every diatonic interval measured from the head is reflected: a rising third
+    becomes a falling third, an octave up an octave down. The head note is the
+    pivot (pl[0] = 0 stays 0), so the inverted line opens on the same degree and
+    octave as the subject -- it is heard as the subject "upside down". Ported from
+    andante/motifs/writers.py ``invert_degrees`` (pivot = degrees[0]).
+
+    serenda represents an absolute pitch as (degree 1-7, pitch_level), where the
+    diatonic position is ``opening_octave*7 + (opening_degree-1) + pitch_level``
+    (theory.harmony_scale.degrees_to_midi_with_octave). Reflecting the contour is
+    exactly negating each pitch level; the wrapped degree follows from the negated
+    level so the returned (degree, pitch_level) pair stays consistent for the MIDI
+    realiser. The levels MUST be the line's OWN explicit levels: they cannot be
+    reconstructed from the degrees alone (compute_pitch_levels takes the shortest
+    diatonic path and would flip every leap of a fifth or wider).
+    """
+    assert len(degrees) == len(pitch_levels), (
+        f"degrees ({len(degrees)}) and pitch_levels ({len(pitch_levels)}) length mismatch"
+    )
+    assert len(degrees) > 0, "an empty line has no inversion"
+    assert pitch_levels[0] == 0, (
+        f"pitch_levels[0] must be 0 (the head is the inversion pivot), got "
+        f"{pitch_levels[0]}"
+    )
+    head_deg0: int = (opening_degree - 1) % 7   # 0-based degree of the pivot note
+    inv_pitch_levels: list[int] = [-pl for pl in pitch_levels]
+    # abs_pos of the inverted note is base_pos - pl, so its wrapped degree is
+    # ((base_pos - pl) % 7) + 1; base_pos % 7 == head_deg0.
+    inv_degrees: list[int] = [((head_deg0 - pl) % 7) + 1 for pl in pitch_levels]
+    return inv_degrees, inv_pitch_levels
+
+
 def answer_pitch_levels(
     subject_degrees: list[int] | tuple[int, ...],
     answer_degrees: list[int] | tuple[int, ...],

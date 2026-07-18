@@ -9,6 +9,11 @@ subject_writer facade.
 from pathlib import Path
 
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
+from subject_generator.subject_stretto import (
+    OffsetResult,
+    viable_inversion_stretto_offsets,
+    viable_stretto_offsets,
+)
 from subject_generator.subject_writer_yaml_fields import (
     _build_harmonic_annotation,
     _build_skeleton,
@@ -20,7 +25,28 @@ from subject_generator.subject_writer_yaml_tables import (
     _emit_summary,
     _emit_vertical,
 )
+from theory.harmony import melodic_inversion
 from theory.metre import bar_length as _bar_length
+
+
+# Decimal places for a stretto quality (a Fraction 0-1) in the emitted YAML: a
+# human-readable two-place figure, matching andante writers.py's `.fugue` output.
+_QUALITY_YAML_PRECISION: int = 2
+
+
+def _emit_stretto_offset_lines(
+    *, lines: list[str], header: str, offsets: list[OffsetResult],
+) -> None:
+    """Emit a stretto-offset block as ``header: [[offset, quality], ...]``, the
+    shape ``subject_library_yaml`` parses back (offset a Fraction string, quality a
+    float). Empty stays the flow-empty ``header: []`` the loader also accepts."""
+    _w = lines.append
+    if not offsets:
+        _w(f"{header}: []")
+        return
+    _w(f"{header}:")
+    for r in sorted(offsets, key=lambda o: o.offset):
+        _w(f"  - ['{r.offset}', {round(float(r.quality), _QUALITY_YAML_PRECISION)}]")
 
 
 def _emit_subject_blocks(*, lines: list[str], pair: GeneratedSubjectPair, brief: ResolvedBrief) -> None:
@@ -45,6 +71,7 @@ def _emit_subject_blocks(*, lines: list[str], pair: GeneratedSubjectPair, brief:
 def _emit_pair_metadata(
     *, lines: list[str], pair: GeneratedSubjectPair, brief: ResolvedBrief,
     annotation: list[str], mutations: list[list[int]], skeleton: list[list],
+    stretto_offsets: list[OffsetResult], inversion_stretto_offsets: list[OffsetResult],
 ) -> None:
     """Flat pair-metadata keys (loader compatibility) plus the skeleton block."""
     _w = lines.append
@@ -57,7 +84,15 @@ def _emit_pair_metadata(
     _w(f"answer_type: {pair.answer_type}")
     _w(f"harmonic_annotation: {annotation}")
     _w(f"tonal_answer_mutations: {mutations}")
-    _w("stretto_offsets: []")
+    # The subject's viable stretto delays (offset, quality), and the mirror-stretto
+    # delays against its inversion -- what the demo actually parades. Was always
+    # `[]`; now the real set the generator judges clean (subject_stretto).
+    _emit_stretto_offset_lines(
+        lines=lines, header="stretto_offsets", offsets=stretto_offsets,
+    )
+    _emit_stretto_offset_lines(
+        lines=lines, header="inversion_stretto_offsets", offsets=inversion_stretto_offsets,
+    )
     _w("skeleton:")
     for sk in skeleton:
         _w(f"  - {sk}")
@@ -88,12 +123,28 @@ def write_yaml(
     annotation: list[str] = _build_harmonic_annotation(pair=pair)
     bar = _bar_length(metre=pair.metre)
 
+    # The real stretto data the demo parades (was always `stretto_offsets: []`).
+    stretto_offsets: list[OffsetResult] = viable_stretto_offsets(
+        subject_degrees=pair.subject_degrees, subject_durations=list(pair.subject_durations),
+        answer_degrees=pair.answer_degrees, answer_durations=list(pair.answer_durations),
+        metre=pair.metre, key=pair.home_key,
+    )
+    inv_degrees, _ = melodic_inversion(
+        degrees=pair.subject_degrees, pitch_levels=pair.subject_pitch_levels,
+        opening_degree=pair.subject_degrees[0],
+    )
+    inversion_stretto_offsets: list[OffsetResult] = viable_inversion_stretto_offsets(
+        subject_degrees=pair.subject_degrees, subject_durations=list(pair.subject_durations),
+        inversion_degrees=inv_degrees, metre=pair.metre, key=pair.home_key,
+    )
+
     lines: list[str] = []
 
     _emit_subject_blocks(lines=lines, pair=pair, brief=brief)
     _emit_pair_metadata(
         lines=lines, pair=pair, brief=brief,
         annotation=annotation, mutations=mutations, skeleton=skeleton,
+        stretto_offsets=stretto_offsets, inversion_stretto_offsets=inversion_stretto_offsets,
     )
     _emit_metadata(lines=lines, pair=pair, brief=brief)
     _emit_episode_cells(lines=lines, tables=tables)

@@ -11,6 +11,7 @@ from theory.harmony_degrees import (
     answer_pitch_levels,
     compute_pitch_levels,
     degree_distance,
+    melodic_inversion,
     wrap_degree,
 )
 from theory.harmony_intervals import (
@@ -52,6 +53,7 @@ __all__ = [
     "diatonic_pos_to_midi",
     "line_seats_in_compass",
     "max_diatonic_span_for_semitones",
+    "melodic_inversion",
     "parse_key",
     "realise_statement_voices",
     "safe_intervals_for_distance",

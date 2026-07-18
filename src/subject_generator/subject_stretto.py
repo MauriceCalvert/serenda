@@ -237,6 +237,38 @@ def viable_stretto_offsets(
     return out
 
 
+def viable_inversion_stretto_offsets(
+    subject_degrees: list[int],
+    subject_durations: list[Fraction],
+    inversion_degrees: list[int],
+    metre: tuple[int, int],
+    key: str,
+) -> list[OffsetResult]:
+    """Every note-onset delay at which the subject strettos viably against its own
+    MELODIC INVERSION (contour reflected, same rhythm) -- the classic mirror
+    stretto. The counterpart of viable_stretto_offsets for an inverted follower;
+    andante's writers.py demoed exactly this (subject vs inversion). There is no
+    answer to gate against here: the inversion is a transform of the subject, not a
+    second entry, so only the subject-vs-inversion overlap is judged.
+
+    The follower shares the subject's rhythm (inversion preserves durations), and
+    the same half-span tightness rule applies -- a later entry is a mirror answer,
+    not a stretto."""
+    max_offset: Fraction = sum(subject_durations, Fraction(0)) / 2
+    out: list[OffsetResult] = []
+    for offset in _leader_onsets(durations=subject_durations):
+        if offset > max_offset:
+            break
+        r: OffsetResult = evaluate_stretto_offset(
+            leader_degrees=subject_degrees, leader_durations=subject_durations,
+            follower_degrees=inversion_degrees, follower_durations=subject_durations,
+            offset=offset, metre=metre, key=key,
+        )
+        if r.viable:
+            out.append(r)
+    return out
+
+
 def select_stretto_offset(
     subject_degrees: list[int],
     subject_durations: list[Fraction],
