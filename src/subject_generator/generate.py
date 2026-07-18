@@ -38,6 +38,11 @@ from subject_generator.generate_seed_setup import (
     _generate_raw,
     _pair_seats_in_forces,
 )
+from subject_generator.generate_stretto_rank import (
+    STRETTO_RANK_BUDGET,
+    is_stretto_rank_genre,
+    subject_stretto_richness,
+)
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -218,17 +223,19 @@ def _warm_lazy_caches() -> None:
     load_head_gestures()
 
 
-def _run_attempts(
+def _collect_passers(
     brief: ResolvedBrief,
     attempts: int,
     clamp_span: bool,
-) -> GeneratedSubjectPair | None:
-    """The deterministic derived-seed retry loop: return the LOWEST-index pair
-    that clears the line-span cap and the D013/R015 statement walk, or None
-    when none of `attempts` does. Runs on the bounded thread pool, in batches;
-    byte-identical to a sequential first-pass-wins loop (the lowest-index
-    passer wins). `clamp_span` selects the natural (#0098 master-identical) or
-    the fallback re-span generation."""
+    limit: int,
+) -> list[GeneratedSubjectPair]:
+    """Scan the deterministic derived-seed attempt sequence in order and return
+    the first `limit` pairs that clear the line-span cap and the D013/R015
+    statement walk (fewer if the budget of `attempts` runs out first). Runs on the
+    bounded thread pool, in batches. `limit=1` stops at the LOWEST-index passer --
+    byte-identical to the former first-pass-wins loop. `clamp_span` selects the
+    natural (#0098 master-identical) or the fallback re-span generation."""
+    found: list[GeneratedSubjectPair] = []
     with ThreadPoolExecutor(max_workers=PAIR_ATTEMPT_WORKERS) as pool:
         for base in range(0, attempts, PAIR_ATTEMPT_WORKERS):
             batch: list[int] = list(
@@ -241,8 +248,83 @@ def _run_attempts(
                 batch,
             ):
                 if pair is not None:
-                    return pair
-    return None
+                    found.append(pair)
+                    if len(found) >= limit:
+                        return found
+    return found
+
+
+def _run_attempts(
+    brief: ResolvedBrief,
+    attempts: int,
+    clamp_span: bool,
+) -> GeneratedSubjectPair | None:
+    """The deterministic derived-seed retry loop: return the LOWEST-index pair
+    that clears the line-span cap and the D013/R015 statement walk, or None when
+    none of `attempts` does. Byte-identical to a sequential first-pass-wins loop
+    (delegates to `_collect_passers` with `limit=1`). This is the FIRST-PASSER
+    path every non-stretto genre uses; stretto genres route through
+    `_run_attempts_ranked` instead."""
+    found: list[GeneratedSubjectPair] = _collect_passers(
+        brief=brief, attempts=attempts, clamp_span=clamp_span, limit=1,
+    )
+    return found[0] if found else None
+
+
+def _run_attempts_ranked(
+    brief: ResolvedBrief,
+    attempts: int,
+    clamp_span: bool,
+) -> GeneratedSubjectPair | None:
+    """The stretto-genre selector: enumerate the first STRETTO_RANK_BUDGET
+    statement-clean pairs and return the one whose FULL subject strettos RICHEST
+    (most, tightest, cleanest viable delays -- `subject_stretto_richness`), not
+    the first passer. Same seed -> same enumeration -> same choice (A005): the
+    candidates are collected in attempt order and ties break to the lowest attempt
+    index (strict `>` keeps the earlier pair).
+
+    When no collected pair strettos at any viable delay (every richness is 0.0)
+    the lowest-index passer wins the tie-break -- identical to first-passing, not
+    a silent degrade -- and a warning records that no strettoable subject was
+    found in the budget, so the piece will state the subject plainly. The
+    operator's lever is to raise STRETTO_RANK_BUDGET (brief Design point 3)."""
+    found: list[GeneratedSubjectPair] = _collect_passers(
+        brief=brief, attempts=attempts, clamp_span=clamp_span,
+        limit=STRETTO_RANK_BUDGET,
+    )
+    if not found:
+        return None
+    best: GeneratedSubjectPair = found[0]
+    best_score: float = subject_stretto_richness(pair=best)
+    for pair in found[1:]:
+        score: float = subject_stretto_richness(pair=pair)
+        if score > best_score:
+            best, best_score = pair, score
+    if best_score == 0.0:
+        _logger.warning(
+            "no strettoable subject among %d candidate(s) (seed %d, genre %r, "
+            "stretto=%r): every candidate strettos at no viable delay, so the "
+            "piece states the subject plainly. Raise STRETTO_RANK_BUDGET to "
+            "survey more candidates (brief Design point 3).",
+            len(found), brief.seed, brief.genre, brief.stretto,
+        )
+    return best
+
+
+def _select_pair(
+    brief: ResolvedBrief,
+    attempts: int,
+    clamp_span: bool,
+) -> GeneratedSubjectPair | None:
+    """Dispatch attempt selection: a stretto genre (stretto required/expected)
+    ranks the first STRETTO_RANK_BUDGET passers by full-subject stretto richness;
+    every other genre keeps the byte-identical first-passer path (`_run_attempts`).
+    Gating here, not inside the loop, is what keeps non-stretto output unchanged."""
+    if is_stretto_rank_genre(brief=brief):
+        return _run_attempts_ranked(
+            brief=brief, attempts=attempts, clamp_span=clamp_span,
+        )
+    return _run_attempts(brief=brief, attempts=attempts, clamp_span=clamp_span)
 
 
 def generate(
@@ -255,11 +337,17 @@ def generate(
     cap (D010: the generator prevents; the piece checker still
     detects). Same brief + seed -> same pair, always.
 
-    The deterministic retry attempts run on a thread pool, in batches, and
-    the LOWEST-index passing pair is returned -- byte-identical to the old
-    sequential first-pass-wins loop. CP-SAT releases the GIL during solve,
-    so the attempts overlap; the win is capped at about one attempt's
-    latency, which a small pool reaches.
+    The deterministic retry attempts run on a thread pool, in batches. For a
+    NON-STRETTO genre the LOWEST-index passing pair is returned -- byte-identical
+    to the old sequential first-pass-wins loop. For a STRETTO genre (stretto
+    required/expected) the first STRETTO_RANK_BUDGET passers are enumerated and
+    the one whose FULL subject strettos richest is returned instead
+    (`_select_pair` -> `_run_attempts_ranked`): the first statement-clean subject
+    often strettos loosely or not at all, so first-passing loses the tight stretto
+    the genre calls for. The choice is deterministic (same seed -> same
+    enumeration -> same pick; A005). CP-SAT releases the GIL during solve, so the
+    attempts overlap; the win is capped at about one attempt's latency, which a
+    small pool reaches.
 
     `max_attempts` defaults to the production `MAX_PAIR_ATTEMPTS` (the D015
     substitution budget, load-bearing for hard seeds -- see #0030). A
@@ -285,8 +373,10 @@ def generate(
         f"needs at least one attempt"
     )
     _warm_lazy_caches()
-    # Natural pass: master-identical generation (no compass clamp).
-    natural: GeneratedSubjectPair | None = _run_attempts(
+    # Natural pass: master-identical generation (no compass clamp). `_select_pair`
+    # first-passes for a non-stretto genre (byte-identical) and enumerate-and-ranks
+    # for a stretto genre.
+    natural: GeneratedSubjectPair | None = _select_pair(
         brief=brief, attempts=attempts, clamp_span=False,
     )
     if natural is not None and _pair_seats_in_forces(pair=natural, brief=brief):
@@ -296,7 +386,7 @@ def generate(
     # keyboard never reaches here (`_pair_seats_in_forces` is always True when
     # forces is None), so the keyboard corpus is byte-identical.
     if brief.forces is not None:
-        respanned: GeneratedSubjectPair | None = _run_attempts(
+        respanned: GeneratedSubjectPair | None = _select_pair(
             brief=brief, attempts=attempts, clamp_span=True,
         )
         if respanned is not None:

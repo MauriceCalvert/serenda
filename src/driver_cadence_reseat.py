@@ -26,37 +26,12 @@ from common.domain import (
     Scoring,
 )
 from driver_sections import _last_vertical_before
+from planner.entry_planner_octaves import seam_octave_shift
 
-# The whole-octave shifts a reseat may try either way (four octaves each side
-# covers every real keyboard compass at any planner anchor).
-_MAX_SEAM_SHIFT_OCTAVES: int = 4
-
-
-def _seam_octave_shift(
-    *,
-    pitches: list[int],
-    prev_pitch: int,
-    max_leap: int,
-    compass: tuple[int, int],
-) -> int:
-    """The minimal whole-octave shift (signed, in octaves) that brings this
-    voice's opening note (`pitches[0]`) within *max_leap* of the realised
-    predecessor *prev_pitch* while keeping EVERY note of the line in *compass*;
-    0 when the seam is already within the ceiling, or when no shift both fits the
-    compass and closes the seam (a genuine conflict the checker still reports).
-    Whole-octave, so the line's internal intervals are preserved (L025)."""
-    if abs(pitches[0] - prev_pitch) <= max_leap:
-        return 0
-    lo, hi = compass
-    best: tuple[int, int, int] | None = None  # (|k|, gap, k)
-    span: int = _MAX_SEAM_SHIFT_OCTAVES
-    for k in range(-span, span + 1):
-        if k == 0 or not all(lo <= p + 12 * k <= hi for p in pitches):
-            continue
-        gap: int = abs(pitches[0] + 12 * k - prev_pitch)
-        if gap <= max_leap and (best is None or (abs(k), gap, k) < best):
-            best = (abs(k), gap, k)
-    return best[2] if best is not None else 0
+# `seam_octave_shift` (the minimal whole-octave seam-reachability shift) is shared
+# with the development-entry reseat and lives in planner.entry_planner_octaves;
+# the local alias keeps this module's call sites and its #0150 tests unchanged.
+_seam_octave_shift = seam_octave_shift
 
 
 def _reachable_cadence_spec(

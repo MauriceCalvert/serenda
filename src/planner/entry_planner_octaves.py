@@ -17,6 +17,41 @@ from theory.harmony import (
 MIDI_OCTAVE_MIN: int = 1
 MIDI_OCTAVE_MAX: int = 7
 
+# The whole-octave shifts a seam reseat may try either way (four octaves each
+# side covers every real keyboard compass at any planner anchor). Shared by the
+# final-cadence reseat (#0150) and the development-entry reseat.
+MAX_SEAM_SHIFT_OCTAVES: int = 4
+
+
+def seam_octave_shift(
+    *,
+    pitches: list[int],
+    prev_pitch: int,
+    max_leap: int,
+    compass: tuple[int, int],
+) -> int:
+    """The minimal whole-octave shift (signed, in octaves) that brings a line's
+    opening note (`pitches[0]`) within *max_leap* of the realised predecessor
+    *prev_pitch* while keeping EVERY note of the line in *compass*; 0 when the seam
+    is already within the ceiling, or when no shift both fits the compass and
+    closes the seam (a genuine conflict the checker still reports). Whole-octave,
+    so the line's internal intervals -- and every vertical interval CLASS against
+    the other voice -- are preserved (L025): a reseat cannot create a parallel or
+    a dissonance the un-shifted placement did not already have. Shared by the
+    final-cadence reseat (#0150) and the development-entry reseat."""
+    if abs(pitches[0] - prev_pitch) <= max_leap:
+        return 0
+    lo, hi = compass
+    best: tuple[int, int, int] | None = None  # (|k|, gap, k)
+    span: int = MAX_SEAM_SHIFT_OCTAVES
+    for k in range(-span, span + 1):
+        if k == 0 or not all(lo <= p + 12 * k <= hi for p in pitches):
+            continue
+        gap: int = abs(pitches[0] + 12 * k - prev_pitch)
+        if gap <= max_leap and (best is None or (abs(k), gap, k) < best):
+            best = (abs(k), gap, k)
+    return best[2] if best is not None else 0
+
 
 def _degree_octave_midi(degree: int, octave: int, key: str) -> int:
     """Natural-scale MIDI for an explicit (degree, octave) in *key*."""
