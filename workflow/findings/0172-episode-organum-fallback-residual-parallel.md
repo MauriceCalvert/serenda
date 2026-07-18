@@ -49,3 +49,35 @@ octave window allows, and only leaves a residual when genuinely boxed in. Failin
 widen the joint-solve transform-pair search for stretto-fragment episodes so the organum
 fallback fires less often. Either is episode-solver work, a separate coupled space from the
 subject generator.
+
+## Skipped 2026-07-18 (overnight run) -- needs a focused, operator-audited solver session
+
+Skipped: needs an operator ear-decision on a corpus-wide organum-follower rerank that I
+cannot make unattended, because the only infeasibility-free fix is a generation weight-knob
+(a way_of_working hard stop).
+
+Surface re-pinned on current master (`fughetta C/42`, mechanical): checker error
+`parallel_perfect at 23 voices=(0, 1): parallel octave/unisons 183/8->23: 62/50 -> 64/52`
+-- the follower (voice 1) goes D4->E4 in parallel octaves with the leader's D5->E5 into the
+bar-24 Am tonic downbeat. The bar-23 episode fell to leader-aware organum.
+
+Root pinned in code: the organum solo solve is `episode.render_follower._organum_follower`
+-> `solver_path.solve_voice(hard_constraints=False)`. `solver_path` gates its ENTIRE
+hard-constraint block -- including the HC3 parallel veto (lines 397-428) -- behind a single
+`if hard_constraints:` (line 335). So the fallback has NO parallel avoidance whatsoever,
+neither hard veto nor soft cost. In this exact case a clean alternative existed: the
+follower could have gone D4->C4 (48), a consonant tenth below the leader's E5 and a chord
+tone of Am, reachable by step -- CONTRARY motion, no parallel. The solo picked E4 only
+because nothing penalised the parallel.
+
+Why not fixed tonight: the finding's own fix (route the solo through `find_pair_parallels`)
+is DP-solver surgery. The infeasibility-free form is a SOFT parallel COST inside the
+`hard_constraints=False` path -- but (a) a soft cost is exactly the weight-knob the
+way_of_working method names as a hard stop; (b) the pinned bar-24 downbeat carries a
+follower FIGURE target (`arpeggiated_fourth_up`) whose downbeat pitch competes with the
+parallel-avoidance preference, so making the cost reliably win requires weight-tuning I
+cannot predict on paper; (c) the change reranks EVERY organum-fallback follower across the
+whole imitative corpus (fugue/invention/sinfonia/ricercar/gigue/fughetta) -- an ear-gated
+surface change (E008) that needs the operator's ear, not Bob's floor, to accept. Distinct
+root and site from #0167 (that is the JOINT solve; this is the organum FALLBACK) -- the two
+do NOT share one small fix. Left open for a focused solver session the operator can audit.

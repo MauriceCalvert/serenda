@@ -63,3 +63,31 @@ The migration re-auditions the whole imitative corpus (fugue, invention, sinfoni
 ricercar all hit the episode path). It is an ear-gated change (E008; operator judges by
 audition). The gigue is auditionable at 7/8 without it. Scoped as a deliberate
 follow-up, not bundled into the metre-relative-heads landing.
+
+## Skipped 2026-07-18 (overnight run) -- signature redesign, not an overnight change
+
+Skipped: needs an operator decision (and ear-audit) on a signature redesign of the joint
+solve's parallel kernel that the finding itself flags -- too large and too coupled to write
+unattended without a tweak-and-recompose loop the way_of_working method forbids.
+
+Root pinned in code (independent of re-pinning the seed): the joint solve's parallel veto is
+in TWO places -- `solver_pair.py:467-476` (the pair DP, `both_move` gate) and
+`solver_path.py:397-428` (the single-voice-vs-frozen-leader DP, `f_dir != 0 and l_dir != 0`
+gate). Both compute the interval DEGREE-collapsed (`(a - b) % 7`, `PERFECT_INTERVAL_CLASSES`)
+and both fire ONLY when the follower and leader each MOVE at the sampled attack. A
+sustain-straddle -- one voice attacks while the other sustains across the shared common
+offset -- has no simultaneous move at any attack sample, so neither kernel can see it. The
+checker's `find_pair_parallels` (realised-MIDI, all common offsets) does; the joint-solve
+kernels do not. This is the #0023/#0028 leak class the checker docstring names.
+
+Why not fixed tonight: closing it requires the joint DP to evaluate the REALISED surface at
+all common offsets (thread realised-MIDI verticals through the inner loop, or route each
+candidate through `find_pair_parallels`) -- the "signature redesign" §Fix already names. That
+is a hot-loop rewrite of a tightly-coupled counterpoint DP, re-auditions the whole imitative
+corpus (E008), and carries a high risk of a feasibility follow-on fault: a stricter joint
+veto makes MORE episodes fall to the leader-aware organum fallback, which is precisely the
+residual-parallel path of #0172. I could not predict the clean musical result on paper, so
+per the one rule I did not write it. Distinct site from #0172 (this is the JOINT solve; that
+is the organum FALLBACK) -- they do NOT share one small root fix, contrary to the batch
+assessment's grouping. Left open for a focused, operator-audited solver session; the gigue
+remains auditionable at 7/8 without it.
