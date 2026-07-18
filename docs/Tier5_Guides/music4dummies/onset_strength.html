@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Onset Strength Envelope (OSE)</h1>
+
+<h2>Definition</h2>
+<p>A time-series signal representing the likelihood of note onsets at each moment in an audio recording, computed by measuring spectral or energy change between successive time frames. The onset strength envelope transforms audio into a continuous curve where peaks indicate probable note starts—high values mean "something new is starting," low values mean "continuation of previous sound." OSE is intermediate representation used by <a href="onset_detection.html">onset detection</a> and <a href="beat_tracking.html">beat tracking</a> algorithms.</p>
+
+<h2>Why it matters</h2>
+<p>The onset strength envelope bridges raw audio (waveform/spectrogram) and discrete musical events (note onsets). It reveals temporal structure: where notes begin, rhythmic patterns, accent locations. By converting continuous audio to onset likelihood curve, OSE enables algorithms to focus on musically relevant moments rather than processing entire audio stream. Understanding OSE clarifies how computers extract rhythmic information from audio and reveals the computational analogy to human perception of musical events.</p>
+
+<h2>Example</h2>
+<p>Computing OSE for Mozart K. 545: at each time frame, measure spectral change from previous frame. Sharp increases in spectral energy (new notes starting) produce peaks in OSE curve. For piano recording: hammer strikes create sharp spectral changes → high OSE values. Between notes: little spectral change → low OSE values. The resulting curve has peaks aligned with note onsets, enabling peak-picking to extract exact onset times. For drum tracks: kick/snare hits produce extremely sharp OSE peaks due to percussive transients.</p>
+
+<h2>Technical note</h2>
+<p>Computation: (1) Compute short-time Fourier transform (STFT) producing spectrogram: magnitude at each frequency bin for each time frame. (2) For each frame, compute spectral difference from previous frame: sum of positive changes across all frequency bins (or weighted sum emphasizing certain frequencies). (3) Smooth the resulting curve (moving average, lowpass filter) to reduce noise. (4) Result is OSE: curve over time where high values indicate likely onsets. Alternatives: energy-based OSE (track amplitude envelope changes), phase-based OSE (detect phase discontinuities), complex-domain OSE (combine magnitude and phase). Peak-picking: apply threshold and local maxima detection to OSE, finding time points where OSE peaks above neighbors—these are detected onsets. Applications: rhythm analysis, beat tracking (OSE peaks should align with beats), tempo estimation (periodicity in OSE indicates tempo).</p>
+
+<h2>Related</h2>
+<p><a href="onset_detection.html">onset detection</a>, <a href="spectral_flux.html">spectral flux</a>, <a href="beat_tracking.html">beat tracking</a>, <a href="novelty_curve.html">novelty curve</a>, <a href="audio_feature_extraction.html">audio feature extraction</a></p>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>N-gram Analysis</h1>
+
+<h2>Definition</h2>
+<p>The statistical examination of contiguous sequences of n items (notes, chords, rhythms) in music corpora to discover patterns, compute probabilities, and understand stylistic characteristics. An n-gram is a sequence of n consecutive elements: bigrams (2 items), trigrams (3 items), 4-grams, etc. N-gram analysis counts how often each sequence appears, revealing common patterns, idiomatic progressions, and style markers enabling comparison, generation, and classification.</p>
+
+<h2>Why it matters</h2>
+<p>N-gram analysis provides empirical foundation for understanding musical style—which melodic patterns are idiomatic, which chord progressions are common, which rhythmic figures are characteristic. It enables: style classification (Bach vs. Mozart based on n-gram frequencies), generation (sample from learned n-gram distributions), analysis (discovering compositional habits), and compression (frequent n-grams as vocabulary units). Understanding n-gram analysis reveals how local patterns define global style.</p>
+
+<h2>Example</h2>
+<p>Analyzing Mozart piano sonatas: extract all 3-note melodic n-grams (trigrams). Result shows most frequent are stepwise motion (C-D-E, D-E-F) and triadic outlines (C-E-G, G-E-C), revealing Mozart's preference for smooth voice leading and harmonic clarity. Comparing with Bach fugues: Bach shows higher frequency of chromatic sequences and complex intervallic patterns. Chord bigram analysis on Bach chorales: I-V most common (30% of progressions), ii-V frequent (15%), revealing functional harmonic patterns. These statistics enable generating new music matching observed probabilities.</p>
+
+<h2>Technical note</h2>
+<p>Process: (1) Tokenize music into discrete symbols (notes, pitch classes, chords, rhythms). (2) Extract all n-grams by sliding window. (3) Count occurrences, compute frequencies or probabilities. (4) Analyze distribution, identify common/rare patterns. Applications: (1) <a href="style_classification.html">Style classification</a>: compare n-gram distributions across corpora. (2) <a href="n-gram_model.html">N-gram models</a>: generate music by sampling from learned probabilities. (3) Pattern discovery: identify frequently-used figures. (4) Plagiarism detection: find shared n-gram sequences. Choice of n: larger n captures more context (trigrams vs. bigrams) but requires more data, risks data sparsity. Smoothing: handle n-grams not appearing in training data. Comparison measures: Kullback-Leibler divergence, cosine similarity between n-gram frequency vectors.</p>
+
+<h2>Related</h2>
+<p><a href="n-gram_model.html">n-gram model</a>, <a href="statistical_analysis.html">statistical analysis</a>, <a href="corpus_analysis.html">corpus analysis</a>, <a href="pattern_discovery.html">pattern discovery</a>, <a href="style_classification.html">style classification</a></p>
+
+</body>
+</html>

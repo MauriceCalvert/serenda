@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Meter Detection</h1>
+
+<h2>Definition</h2>
+<p>The computational task of automatically identifying the <a href="meter.html">meter</a> (time signature and beat structure) from audio recordings or symbolic notation. Meter detection algorithms analyze onset patterns, accent strengths, and periodicity to infer the most likely metric organization, determining beat positions, measure boundaries, and metric hierarchy. This enables automatic transcription, beat tracking, tempo estimation, and rhythmic analysis.</p>
+
+<h2>Why it matters</h2>
+<p>Accurate meter detection enables numerous music information retrieval applications: automatic accompaniment (systems that follow performers), music transcription (converting audio to notation), rhythmic analysis of corpora, and beat-synchronized visualization. Understanding meter detection reveals computational approaches to modeling human rhythm perception—how listeners infer metric structure from timing patterns and accent. For generation, meter detection can verify that generated rhythms project intended meter clearly.</p>
+
+<h2>Example</h2>
+<p>Given Mozart K. 545 audio, a meter detection algorithm should identify 4/4 meter: four beats per measure with beat duration approximately 500ms at moderate tempo. The algorithm analyzes onset times, identifies regularity every ~500ms (quarter-note beats), detects stronger accents every ~2000ms (downbeats), and outputs "4/4, 120 BPM" as result. For 6/8 gigue, algorithm should detect compound duple: two main beats subdivided in three, not six separate beats.</p>
+
+<h2>Technical note</h2>
+<p>Approaches: (1) <a href="autocorrelation.html">Autocorrelation</a>: find periodicities in onset envelope, detect beat and measure periods. (2) <a href="beat_tracking.html">Beat tracking</a>: identify beat locations first, then infer meter from accent patterns. (3) <a href="comb_filter.html">Comb filter banks</a>: apply filters tuned to different tempos, find strongest response. (4) Machine learning: train classifiers on labeled examples to recognize meter from spectral/onset features. Challenges: distinguishing 3/4 from 6/8 (both triple-based), handling tempo rubato, syncopation obscuring metric structure, polyrhythm creating ambiguous accents. Output: time signature, beat locations, downbeat positions, confidence scores. Evaluation: compare detected beats against human annotations, measure accuracy and consistency.</p>
+
+<h2>Related</h2>
+<p><a href="meter.html">meter</a>, <a href="beat_tracking.html">beat tracking</a>, <a href="tempo_estimation.html">tempo estimation</a>, <a href="onset_detection.html">onset detection</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
+
+</body>
+</html>

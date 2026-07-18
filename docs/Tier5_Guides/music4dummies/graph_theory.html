@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Graph Theory</h1>
+
+<h2>Definition</h2>
+<p>A mathematical framework for representing and analyzing networks of connected objects (vertices/nodes and edges). In music analysis, graph theory models musical structures as networks: notes connected by melodic intervals, <a href="chord.html">chords</a> connected by voice-leading transformations, or formal sections connected by key relationships. Graph algorithms then analyze connectivity, paths, cycles, and hierarchical structure.</p>
+
+<h2>Why it matters</h2>
+<p>Graph representations make musical relationships computationally tractable. Harmonic progressions become paths through a chord graph where edge weights represent transition probabilities or voice-leading distances. <a href="modulation.html">Modulation</a> patterns emerge as connected components in a key-relationship network. Formal structure appears as hierarchical trees or directed acyclic graphs. Graph algorithms (shortest path, community detection, centrality measures) reveal structural features difficult to perceive in sequential notation.</p>
+
+<h2>Example</h2>
+<p>The <a href="circle_of_fifths.html">circle of fifths</a> is a cyclic graph with 12 vertices (keys) and edges connecting keys differing by one accidental. Analyzing a Haydn sonata's modulations creates a subgraph showing which keys appear and how they connect. <a href="neo-Riemannian_theory.html">Neo-Riemannian theory</a> uses the <a href="tonnetz.html">Tonnetz</a> graph where vertices are <a href="triad.html">triads</a> and edges represent parsimonious voice-leading transformations (P, L, R operations). Traversing this graph models chromatic progressions in late Romantic music.</p>
+
+<h2>Technical note</h2>
+<p>Common applications: harmonic function graphs (representing tonic-pre-dominant-dominant relationships), transition diagrams for Markov models, parse trees for <a href="generative_grammar.html">generative grammars</a>, and network analysis of corpus statistics. Algorithms include shortest path (optimal voice leading), minimum spanning tree (extracting tonal hierarchy), PageRank (identifying central harmonies), and graph clustering (detecting musical sections). Implementation uses adjacency matrices or edge lists with standard graph libraries.</p>
+
+<h2>Related</h2>
+<p><a href="tonnetz.html">Tonnetz</a>, <a href="neo-Riemannian_theory.html">neo-Riemannian theory</a>, <a href="voice_leading.html">voice leading</a>, <a href="harmonic_progression.html">harmonic progression</a>, <a href="network_analysis.html">network analysis</a></p>
+
+</body>
+</html>

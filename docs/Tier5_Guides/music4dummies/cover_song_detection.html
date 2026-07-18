@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Cover Song Detection</h1>
+
+<h2>Definition</h2>
+<p>Cover song detection identifies different performances or arrangements of the same underlying composition. Despite variations in instrumentation, tempo, key, or style, the algorithm determines whether two recordings share the same melodic and harmonic structure, linking covers to their originals.</p>
+
+<h2>Why it matters</h2>
+<p>Cover detection enables copyright enforcement, recommendation systems, and music organization. It supports identifying unlicensed derivative works, linking performances by different artists, and discovering interesting reinterpretations. The challenge lies in recognizing underlying similarity despite radical transformations in surface features.</p>
+
+<h2>Example</h2>
+<p>Jimi Hendrix's electric guitar version of "All Along the Watchtower" sounds completely different from Bob Dylan's acoustic original—different tempo, key, instrumentation, and arrangement. A cover detection system must identify shared chord progressions, melodic contours, and structural form beneath these surface differences to correctly link them as versions of the same song.</p>
+
+<h2>Technical note</h2>
+<p>Effective features for cover detection include <a href="chroma_features.html">chroma features</a> (key-invariant harmonic content), beat-synchronous features (tempo-invariant), and structural descriptions. Algorithms compute cross-version similarity using <a href="dynamic_time_warping.html">dynamic time warping</a>, self-similarity matrices, or learned embeddings. The challenge is robustness to transposition, tempo changes, structural variations, and timbral differences while maintaining discriminative power.</p>
+
+<h2>Related</h2>
+<p><a href="version_identification.html">version identification</a>, <a href="chroma_features.html">chroma features</a>, <a href="content_based_retrieval.html">content-based retrieval</a>, <a href="fingerprinting.html">fingerprinting</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
+
+</body>
+</html>

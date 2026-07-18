@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Novelty Detection</h1>
+
+<h2>Definition</h2>
+<p>A computational technique for identifying points in music where significant changes occur—section boundaries, new themes, modulations, texture shifts, or instrumentation changes. Novelty detection analyzes audio or symbolic features over time, computing novelty curves showing when characteristics change substantially. Peaks in novelty curves indicate structural boundaries, enabling automatic <a href="segmentation.html">segmentation</a>, <a href="form_detection.html">form detection</a>, and music understanding.</p>
+
+<h2>Why it matters</h2>
+<p>Novelty detection enables computers to parse musical structure automatically, identifying where introductions end, verses begin, choruses arrive, development sections start, and recapitulations return. This supports: automatic summarization (extract representative segments), music navigation (jump to chorus), structural analysis (compare formal designs), and content-based retrieval (find songs with similar structures). Understanding novelty detection reveals how computers recognize musical boundaries that humans perceive intuitively.</p>
+
+<h2>Example</h2>
+<p>Analyzing Mozart K. 545 exposition: novelty detection identifies: (1) Boundary at measure 14 where first theme ends and transition begins (harmonic change, texture shift). (2) Boundary at measure 22 where second theme starts (new key G major, new melodic material). These correspond to formal divisions perceived by listeners. In pop songs: novelty peaks at intro→verse, verse→chorus, chorus→bridge transitions, detected from timbre, harmony, and texture changes in audio features.</p>
+
+<h2>Technical note</h2>
+<p>Process: (1) Extract time-series features: <a href="MFCC.html">MFCCs</a>, <a href="chromagram.html">chromagrams</a>, spectral features, or symbolic features (pitch, harmony, rhythm). (2) Compute self-similarity matrix: compare each time frame with every other frame. (3) Detect diagonal stripes (repeated sections) and discontinuities (boundaries). (4) Compute novelty curve: measure local dissimilarity—how different each frame is from surrounding frames. (5) Peak picking: identify local maxima in novelty curve as structural boundaries. Methods: checkerboard kernel convolution (highlights boundaries), correlation-based methods, neural networks trained on labeled boundaries. Evaluation: compare detected boundaries against human annotations, measure precision/recall. Applications: automatic form labeling, structural thumbnailing, intelligent audio navigation, similarity-based retrieval.</p>
+
+<h2>Related</h2>
+<p><a href="segmentation.html">segmentation</a>, <a href="form_detection.html">form detection</a>, <a href="boundary_detection.html">boundary detection</a>, <a href="structural_analysis.html">structural analysis</a>, <a href="self-similarity_matrix.html">self-similarity matrix</a></p>
+
+</body>
+</html>

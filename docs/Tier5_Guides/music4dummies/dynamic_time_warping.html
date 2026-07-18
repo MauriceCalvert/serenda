@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Dynamic Time Warping</h1>
+<h2>Definition</h2>
+<p>An algorithm that finds the optimal alignment between two time sequences by allowing non-linear time stretching and compression. Given two melodies or performances, dynamic time warping (DTW) determines which notes correspond to each other even when timing differs due to tempo variations, rhythmic flexibility, or ornamentation. The algorithm computes a cumulative <a href="distance_metric.html">distance matrix</a> and finds the path minimizing total dissimilarity.</p>
+
+<h2>Why it matters</h2>
+<p>Musical performances never match their notation exactly: performers add rubato, vary tempo, and embellish. DTW allows comparing performances despite timing differences, enabling applications like score following, performance analysis, cover song detection, and query-by-humming. For analyzing baroque music, DTW handles ornamental variations and performance freedom that would confound simpler alignment methods.</p>
+
+<h2>Example</h2>
+<p>Comparing two recordings of Bach's Goldberg Variations, DTW aligns corresponding measures despite one being 20% faster overall and having local tempo fluctuations. Analyzing ornamentation practice, DTW matches an ornamented baroque melody to its skeletal version, identifying which ornamental notes elaborate which structural tones. This reveals performance practices in historical recordings.</p>
+
+<h2>Technical note</h2>
+<p>DTW uses dynamic programming to build a cost matrix where each cell (i,j) represents the minimum cumulative cost of aligning sequence[0:i] with reference[0:j]. The algorithm allows insertions, deletions, and matches with different costs. Constraints like the Sakoe-Chiba band limit how far the warping path can deviate from the diagonal, preventing pathological alignments.</p>
+
+<h2>Related</h2>
+<p><a href="alignment_algorithm.html">alignment algorithm</a>, <a href="distance_metric.html">distance metric</a>, <a href="sequence_matching.html">sequence matching</a>, <a href="performance_analysis.html">performance analysis</a>, <a href="edit_distance.html">edit distance</a></p>
+
+</body>
+</html>

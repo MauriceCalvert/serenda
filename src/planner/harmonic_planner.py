@@ -119,7 +119,20 @@ def _bar_protos(
     if kind == "entry":
         assert isinstance(spec, EntrySpec)
         assert pair is not None, "entry harmony needs the subject pair"
-        return [_entry_bar_proto(bar=bar, entry=spec, key=key, bl=bl, pair=pair)]
+        # Harmonise an entry's WHOLE span in the entry's OWN key, never the journey
+        # key mid-statement. Key arrivals are placed by proportion+jitter
+        # (key_planner.allocate_key_bars), span-agnostic, so an arrival can fall
+        # INSIDE a multi-bar entry. Keying that spilled bar by key_at_bar would put
+        # the new key's harmony under a subject still spelled in the entry key -- a
+        # false relation at the seam (the subject's foreign degree against the
+        # counter-voice, and the modulation cutting through a thematic statement).
+        # An entry is a tonally-stable object; keying by spec.local_key keeps it
+        # coherent and defers the modulation to the following section boundary (the
+        # episode), where baroque practice modulates. A non-straddling entry has
+        # spec.local_key == key at every bar, so its grid is unchanged.
+        return [_entry_bar_proto(
+            bar=bar, entry=spec, key=spec.local_key, bl=bl, pair=pair,
+        )]
     if kind == "figuration":
         assert isinstance(spec, FigurationSpec)
         return [_figuration_bar_proto(bar=bar, figuration=spec, key=key, bl=bl)]

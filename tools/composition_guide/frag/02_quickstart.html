@@ -1,0 +1,37 @@
+<section id="quickstart">
+<h2>2&nbsp;· Quick start</h2>
+
+<p>Everything is driven from one command-line tool, <code>tools/compose.py</code>. The simplest possible piece is a genre name and a key:</p>
+
+<pre><code># A minuet in G major, seed 42
+python tools/compose.py --genre minuet --home-key G --seed 42
+
+# A prelude in E-flat minor, published as a full bundle (FLAC + PDF + MIDI)
+python tools/compose.py --genre prelude --home-key Ebm --publish
+
+# A concerto-allegro (Bach ritornello form) in G
+python tools/compose.py --genre bwv1054 --home-key G --seed 7</code></pre>
+
+<p>A <strong>brief</strong> is the piece's specification. It is <em>either</em> a positional YAML file <em>or</em> an inline set of flags — never both. A YAML brief is a small mapping:</p>
+
+<pre><code># briefs/v1_freude_c.yaml
+genre: invention
+affect: Freude
+home_key: C
+tension_curve: arch
+seed: 42</code></pre>
+
+<pre><code>python tools/compose.py briefs/v1_freude_c.yaml --seed 42 --out output/v1</code></pre>
+
+<h3>The flags you will reach for most</h3>
+<ul>
+<li><code>--genre NAME</code> — a named preset (e.g. <code>minuet</code>, <code>fugue</code>, <code>fortspinnung</code>). A genre is shorthand for one <a href="#axes">Occasion × Form × Idiom</a> point.</li>
+<li><code>--home-key KEY</code> — <code>C</code>/<code>Eb</code>/<code>F#</code> for major, append <code>m</code> for minor (<code>Am</code>); <code>auto</code> lets the seed draw a key from the affect.</li>
+<li><code>--seed N</code> — the integer that makes composition reproducible. Repeat it (<code>--seed 1 --seed 2</code>) to batch several pieces.</li>
+<li><code>--publish</code> — bundle the piece into <code>publish/NNN_Title_Key_Mode_Ensemble/</code>: score, MIDI, a Werckmeister-III / A4=415 FLAC, and a branded LilyPond PDF.</li>
+<li><code>--humanise INSTRUMENT/STYLE</code> (default <code>harpsichord/baroque</code>) or <code>--mechanical</code> for a dead-pan render.</li>
+<li><code>--bars N</code>, <code>--tempo BPM</code>, <code>--annotate</code> (a self-describing engraved score). The full flag list is the <a href="#pipeline">pipeline reference table</a> below.</li>
+</ul>
+
+<div class="note"><span class="lbl">Determinism</span> — Every seed is an independent, pure compose. <code>--seed 42</code> twice gives byte-identical scores. If you like a piece, its seed and brief are all you need to get it back.</div>
+</section>

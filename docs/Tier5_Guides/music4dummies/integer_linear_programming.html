@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Integer Linear Programming</h1>
+
+<h2>Definition</h2>
+<p>A mathematical optimization technique for finding optimal solutions to problems with linear constraints and objective functions, where some or all variables must take integer values. ILP formulates problems as: maximize (or minimize) a linear function subject to linear equality/inequality constraints with integer variable restrictions. In music, ILP models voice leading, <a href="counterpoint.html">counterpoint</a>, and structural constraints as optimization problems.</p>
+
+<h2>Why it matters</h2>
+<p>ILP provides a rigorous framework for music generation problems with complex constraints. Unlike heuristic approaches that approximate solutions, ILP guarantees optimal solutions satisfying all constraints (if solutions exist) or proves none exist. For voice leading, ILP can minimize total voice motion while enforcing rules (no parallel fifths, proper ranges, consonant intervals). For melody extraction from polyphony, ILP finds the melodically smoothest line consistent with note attacks. ILP's declarative constraint specification makes musical rules explicit and verifiable.</p>
+
+<h2>Example</h2>
+<p>Voice-leading problem: given two chords (C major → G major), find voice assignment minimizing total semitone motion while avoiding <a href="parallel_fifths.html">parallel fifths</a>. Variables: x_ij ∈ {0,1} indicating if voice i takes note j. Constraints: each voice takes exactly one note (∑_j x_ij = 1), each note taken by exactly one voice (∑_i x_ij = 1), no parallel fifths (if voices i,j form fifth in chord 1, they can't form fifth in chord 2). Objective: minimize ∑ distance(note_i_chord1, note_i_chord2). Solver (e.g., CP-SAT, Gurobi) returns optimal voice leading: C-E-G-C → B-D-G-D (total motion: 1+1+0+2 = 4 semitones).</p>
+
+<h2>Technical note</h2>
+<p>Solvers use branch-and-bound, cutting planes, and linear programming relaxations to search solution space efficiently. Modern solvers (Google OR-Tools CP-SAT, Gurobi, CPLEX) handle thousands of variables and constraints. Music applications: harmonization (finding chord progressions satisfying voice-leading rules), melody extraction (selecting notes from polyphonic score), counterpoint generation (two voices satisfying species rules), and rhythm quantization (assigning onset times to minimize timing error). Formulation difficulty: expressing non-linear musical rules (voice crossing, melodic contour) requires auxiliary variables and big-M constraints.</p>
+
+<h2>Related</h2>
+<p><a href="constraint_programming.html">constraint programming</a>, <a href="optimization.html">optimization</a>, <a href="voice_leading.html">voice leading</a>, <a href="automatic_counterpoint.html">automatic counterpoint</a>, <a href="melody_extraction.html">melody extraction</a></p>
+
+</body>
+</html>

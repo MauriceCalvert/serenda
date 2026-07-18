@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Parallel Fifths</h1>
+
+<h2>Definition</h2>
+<p>The motion of two voices separated by a perfect fifth <a href="interval.html">interval</a>, both moving in the same direction by the same <a href="interval.html">interval</a>, creating consecutive perfect fifths. Example: C-G moving to D-A (both voices ascend by whole step, maintaining perfect fifth relationship). Parallel fifths are generally prohibited in traditional <a href="counterpoint.html">counterpoint</a> and common-practice <a href="voice_leading.html">voice leading</a> because they weaken voice independence and sound hollow or archaic.</p>
+
+<h2>Why it matters</h2>
+<p>The prohibition against parallel fifths is fundamental to Western contrapuntal practice from Renaissance through Romantic periods. Perfect fifths are acoustically strong (3:2 frequency ratio), so consecutive fifths fuse voices perceptually, destroying the illusion of independent melodic lines. This matters in: four-part harmony (checking for prohibited parallels), counterpoint exercises (strict rules forbid parallel fifths/octaves), and understanding historical voice-leading principles. The rule reflects aesthetic preference for independence over fusion.</p>
+
+<h2>Example</h2>
+<p>Forbidden progression: soprano C-D, tenor G-A creates parallel fifths (C-G perfect fifth, D-A perfect fifth). Bach chorales carefully avoid such motion—when soprano moves C-D, tenor might move G-F (contrary motion) or stay on G (oblique motion) to prevent parallel fifths. Medieval organum deliberately uses parallel fifths for characteristic archaic sound. Debussy and later composers intentionally violate the rule for coloristic effects, embracing hollow sound prohibited by classical practice.</p>
+
+<h2>Technical note</h2>
+<p>Detection: for each voice pair, check if: (1) interval at time t is perfect fifth, (2) interval at time t+1 is perfect fifth, (3) both voices move in same direction. If all three conditions met → parallel fifths (prohibited). Types: <b>Direct parallels</b>: immediately consecutive. <b>Contrary motion</b>: fifths in opposite directions (allowed). <b>Hidden/concealed fifths</b>: approach fifth by similar motion (less problematic but still avoided in outer voices). Exceptions: parallel fifths allowed when: (1) between inner voices (less noticeable), (2) involving diminished fifth (not perfect), (3) in styles deliberately evoking medieval sound, (4) 20th century music rejecting traditional rules. For computational voice leading: add constraint forbidding parallel perfect fifths between voice pairs, forcing contrary or oblique motion.</p>
+
+<h2>Related</h2>
+<p><a href="parallel_octaves.html">parallel octaves</a>, <a href="voice_leading.html">voice leading</a>, <a href="counterpoint.html">counterpoint</a>, <a href="hidden_fifths.html">hidden fifths</a>, <a href="contrary_motion.html">contrary motion</a></p>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Interval Class</h1>
+
+<h2>Definition</h2>
+<p>In <a href="pitch-class_set_theory.html">pitch-class set theory</a>, the smallest distance between two pitch classes measured in semitones, with octave equivalence and disregarding direction. Interval classes range from 0 to 6: IC 0 (unison/octave), IC 1 (semitone), IC 2 (whole tone), IC 3 (minor third), IC 4 (major third), IC 5 (perfect fourth/fifth), IC 6 (tritone). This reduction treats C-E and E-C as the same interval class (IC 4), and treats major thirds and minor sixths as the same (both IC 4).</p>
+
+<h2>Why it matters</h2>
+<p>Interval class provides a neutral measure of pitch relationships independent of register, direction, and tonal function, essential for analyzing post-tonal and atonal music where traditional interval naming (major third, perfect fifth) implies tonal hierarchy. The concept enables systematic comparison of pitch-class sets: sets with identical <a href="interval_vector.html">interval vectors</a> (distributions of interval classes) share similar sonic character regardless of specific pitches. This abstraction level reveals structural relationships obscured by traditional analysis.</p>
+
+<h2>Example</h2>
+<p>C to E (major third, 4 semitones up) and E to C (minor sixth, 8 semitones up or major third, 4 semitones down) both belong to IC 4—the interval class captures that they're inversionally equivalent and span the same minimum distance. The C major <a href="triad.html">triad</a> {C, E, G} contains: C-E (IC 4), C-G (IC 5), E-G (IC 3), producing interval vector [001110] meaning zero IC 0s, zero IC 1s, one IC 2, one IC 3, one IC 4, one IC 5, zero IC 6s. This vector characterizes the triad's interval content for comparison with other sets.</p>
+
+<h2>Technical note</h2>
+<p>Calculation: given two pitch classes separated by n semitones (0 ≤ n ≤ 11), IC = min(n, 12-n). This ensures IC ≤ 6. IC 5 represents both perfect fourth (5 semitones) and perfect fifth (7 semitones) since they're inversional complements. IC 6 (tritone) is self-inverting. Interval-class content fully characterizes pitch-class sets under transposition, enabling classification into set classes. Computational analysis uses IC distributions for similarity measures: sets with similar interval vectors sound similar even when constructed from different pitches.</p>
+
+<h2>Related</h2>
+<p><a href="interval_vector.html">interval vector</a>, <a href="pitch-class_set_theory.html">pitch-class set theory</a>, <a href="interval.html">interval</a>, <a href="set_class.html">set class</a>, <a href="inversion.html">inversion</a></p>
+
+</body>
+</html>

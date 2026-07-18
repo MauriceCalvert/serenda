@@ -1,0 +1,28 @@
+<section id="cadences">
+<h2>17&nbsp;· Cadences</h2>
+
+<p>A <a class="glosslink" href="cadence.html">cadence</a> is decided on <strong>three orthogonal, data-driven axes</strong>, never as a single object — so one function (a perfect authentic close) can wear many surface gestures, and one gesture (a 4-3 <a class="glosslink" href="suspension.html">suspension</a>) can dress many functions:</p>
+<ol>
+<li><strong>structure → slot</strong> — a cadence's structural role maps to a slot (<code>final</code>, <code>double-bar</code>, <code>section-end</code>, <code>phrase-extension</code>, <code>phrase-antecedent</code>).</li>
+<li><strong>slot → (strength, type)</strong> — a policy table gives each slot a strength and a permitted type list, which a seeded variant indexes.</li>
+<li><strong>type + strength + metre → tells → realisation</strong> — period ornaments attach and a concrete template is picked from the per-type menu.</li>
+</ol>
+
+<p>Slot assignment is <em>role-based</em>. The last cadence is always <code>final</code>; the medial of a binary form is <code>double-bar</code>; otherwise the arc tension at that bar decides — a peak-tension interior arrival <em>refuses to close</em> (it stays open), a low-tension one stays antecedent, and the middle band closes authentically. Which slots a Form exposes is data: imitative and figuration expose four interior slots; periodic exposes final, double-bar and antecedent.</p>
+
+<h3>Strength, and the tapering of decoration</h3>
+<p>Cadence strength is <em>inverse to distance from the end</em> (a 1–5 scale, 5 = full stop): only the final close is a full stop, and interior joints are deliberately weakened so the music keeps moving. Decoration tapers with strength — a gentle 4-3 suspension attaches from strength 3 (interiors keep it), but the <a class="glosslink" href="trill.html">cadential trill</a> and the <a class="glosslink" href="hemiola.html">hemiola</a> attach only at strength 5, so an interior authentic close is never trilled. The final close is universal and always a <a class="glosslink" href="perfect_authentic_cadence.html">perfect authentic cadence</a>; its menu leads with three final-only closes, and re-seeding a piece changes which one lands (deterministically):</p>
+<ul>
+<li><code>cadenza_finale</code> — the do-ti-do (2-7-1) trill-turn, 2 bars; both modes, and the only final reachable in minor (its turn voices the <a class="glosslink" href="clausula.html">cantizans</a> leading tone).</li>
+<li><code>cadenza_piana</code> — the plain mi-re-do (4-3-2-1) scalar descent, 2 bars; major only.</li>
+<li><code>cadenza_grande</code> — the grand 6-5-4-3-2-1 descent, 3 bars; major only, the bass shadowing in parallel thirds.</li>
+</ul>
+
+<h3>Continuous flow</h3>
+<p>The "no interior cadences / one final PAC" ruling is <code>continuous_flow</code>: a continuous genre inserts <em>no</em> interior cadences at all — every key arrival is skipped, and only the final PAC in the home key closes. Otherwise interior cadences are capped (roughly one per 14 bars); arrivals beyond the budget become <em>passing modulations</em> — the key still changes inside the running episode, but no cadence stamp follows.</p>
+
+<div class="note"><span class="lbl">Clausulae</span> — Rendering stamps a spec into two voices (soprano = the cantizans/leading-tone formula, bass = the bassizans fifth-fall). The engine realises a strict, live subset of the full theoretical catalogue (the galant <em>cadenza</em> family, the <a class="glosslink" href="clausula.html">clausula</a> voice-formulas, the Riepel punctuation hierarchy) documented in the reference. To make a piece flow to a single final cadence, set <code>continuous_flow: true</code> (or pick a <code>suspension_chain</code>/<code>dialogue</code> idiom, which default it on); to reach half / deceptive / <a class="glosslink" href="phrygian_cadence.html">phrygian</a> closes, pick a Form that exposes interior slots and let the arc tension choose; to vary the surface, change the seed.</div>
+
+@@TABLE cadences@@
+@@GLOSS cadences@@
+</section>

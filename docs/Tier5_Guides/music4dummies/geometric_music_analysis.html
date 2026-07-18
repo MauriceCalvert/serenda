@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Geometric Music Analysis</h1>
+
+<h2>Definition</h2>
+<p>A computational approach that represents musical structures as geometric objects (points, lines, surfaces) in mathematical spaces, enabling visualization and analysis of musical relationships through spatial geometry. Pitches, <a href="chord.html">chords</a>, and voice leadings are mapped to positions in multi-dimensional spaces where distance corresponds to musical similarity or transformational cost.</p>
+
+<h2>Why it matters</h2>
+<p>Geometric representations make abstract musical relationships visually intuitive and mathematically tractable. They reveal symmetries, transformational patterns, and structural relationships that are difficult to perceive in traditional notation. For <a href="music_analysis.html">music analysis</a>, geometric methods can identify modular patterns, voice-leading parsimony, and harmonic regions. For generation, they provide continuous spaces for interpolation and constraint-based composition.</p>
+
+<h2>Example</h2>
+<p>The <a href="tonnetz.html">Tonnetz</a> (tone network) represents pitch classes on a triangular lattice where horizontal movement is by perfect fifth, diagonal by major third, creating a geometric space where major and minor <a href="triad.html">triads</a> form triangular shapes. Voice-leading distance between chords corresponds to geometric distance. In this space, the progression C major → A minor → F major traces a simple path through adjacent triangles, revealing the smooth voice leading underlying the <a href="circle_of_fifths.html">circle of fifths</a> progression.</p>
+
+<h2>Technical note</h2>
+<p>Geometric music theory uses concepts from topology, <a href="group_theory.html">group theory</a>, and differential geometry. Common spaces include pitch-class space (circle of 12 semitones), chord spaces (orbifolds representing all possible chords with equivalences), and voice-leading spaces where dimensions represent individual voice positions. Distance metrics typically measure minimal displacement (L1, L2 norms) or voice-crossing complexity. Implementations often use computational geometry libraries for spatial indexing and nearest-neighbor search.</p>
+
+<h2>Related</h2>
+<p><a href="tonnetz.html">Tonnetz</a>, <a href="neo-Riemannian_theory.html">neo-Riemannian theory</a>, <a href="voice_leading.html">voice leading</a>, <a href="transformational_theory.html">transformational theory</a>, <a href="orbifold.html">orbifold</a></p>
+
+</body>
+</html>

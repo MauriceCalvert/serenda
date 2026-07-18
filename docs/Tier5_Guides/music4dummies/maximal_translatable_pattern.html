@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Maximal Translatable Pattern (MTP)</h1>
+
+<h2>Definition</h2>
+<p>In <a href="geometric_pattern_matching.html">geometric pattern matching</a>, the largest set of notes that can be translated (shifted in time and/or pitch) to match another set of notes in a piece. MTPs represent repeated musical patterns at their maximal extent—the longest passages that appear multiple times (possibly transposed and/or time-shifted). Computing MTPs enables automatic discovery of motivic repetition, <a href="sequence.html">sequences</a>, and thematic relationships without prior knowledge of what patterns to seek.</p>
+
+<h2>Why it matters</h2>
+<p>MTP algorithms discover repetitions that analysts might miss, revealing structural relationships through exhaustive computational search. They identify all instances of a theme regardless of transposition level or temporal placement, making them essential for <a href="motif.html">motif</a> discovery and pattern-based analysis. For music generation, MTPs extracted from corpus provide reusable patterns that can be recombined and varied. Understanding MTPs clarifies the relationship between local similarity (shared note patterns) and global structure (how patterns organize pieces).</p>
+
+<h2>Example</h2>
+<p>In Bach's C major Fugue (WTC I), the subject appears 23 times at various pitch levels and temporal positions. An MTP algorithm automatically discovers all 23 occurrences by finding maximal sets of notes sharing the same interval sequence and temporal pattern. The algorithm represents notes as points in (time, pitch) space, computes displacement vectors between all pairs, and finds maximal sets with identical displacement—these are MTPs. In Mozart K. 545, the opening motif C-E-G-C appears in various forms; MTP computation identifies all related occurrences including transposed and rhythmically varied versions.</p>
+
+<h2>Technical note</h2>
+<p>Computation: represent piece as point set P in (onset_time, pitch) space. For each pair of points (p, q), compute translation vector v = q - p. All points translating by v form a translatable pattern. Maximal translatable patterns are those not properly contained in larger translatable patterns. Algorithms: SIATEC (Structure Induction Algorithm using Translation-Equivalent Classes) computes all MTPs in O(n² log n) time using geometric hashing. COSIATEC compresses the piece by iteratively selecting MTPs that best reduce description length. Output: list of (pattern, occurrences) pairs where pattern is a note sequence and occurrences are (time_shift, pitch_shift) pairs locating each repetition.</p>
+
+<h2>Related</h2>
+<p><a href="SIATEC.html">SIATEC</a>, <a href="geometric_pattern_matching.html">geometric pattern matching</a>, <a href="pattern_discovery.html">pattern discovery</a>, <a href="motif.html">motif</a>, <a href="sequence.html">sequence</a></p>
+
+</body>
+</html>

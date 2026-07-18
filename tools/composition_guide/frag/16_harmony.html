@@ -1,0 +1,22 @@
+<section id="harmony">
+<h2>16&nbsp;· Harmony</h2>
+
+<p>Sérenda's <a class="glosslink" href="harmonic_analysis.html">harmony</a> is a <strong>planned, per-bar functional grid</strong>, not emergent voice-leading. Once the formal planner has laid out entries, episodes, figuration spans and cadences — so every bar has exactly one owner — the harmonic planner builds a gap-free sequence of slots. Each slot carries its local key, a <strong>function</strong> (<code>T</code> tonic / <code>PD</code> pre-dominant / <code>D</code> <a class="glosslink" href="dominant.html">dominant</a>), a diatonic numeral, and the chord as chromatic pitch classes (so a consumer in any key reads the same harmony). The renderers take enharmonic spelling from the slot, and the checker takes its chromatic warrant from it — a sounded pitch outside the natural scale must be licensed by its slot.</p>
+
+<p>Function-per-degree is data: <code>data/harmony/functions.yaml</code> maps each of the seven diatonic degrees, per mode, to a function — major degree 5 is a dominant, minor degree 4 is a pre-dominant, and so on. The chord for each bar comes from a per-owner proto builder, and the central <strong>dominant-upgrade rule</strong> promotes a degree-5 slot to a <em>true</em> dominant (with a raised <a class="glosslink" href="leading_tone.html">leading tone</a>) exactly where the dominant <em>functions</em>: at cadences, at dominant-preparation slots, for secondary dominants, and where a degree-5 slot resolves down a fifth to a tonic. A passing sequence step keeps its natural third — a passing step is not a functioning dominant.</p>
+
+<h3>Key journeys &amp; the circle of fifths</h3>
+<p><a class="glosslink" href="modulation.html">Key journeys</a> are resolved separately. A journey is written as scale-step labels against a concrete home key and mapped to real key strings, spelled to follow the home key. The journey is truncated to <code>scope</code> (short = 3 stops, medium = 4, extended = all), then placed in time (first area around 35%, tonic return around 80%). The <a class="glosslink" href="circle_of_fifths.html">circle-of-fifths</a> descent is the harmonic backbone of the through-composed engine: a fixed descending-fifths degree cycle walked one degree per bar, tonic-anchored at both ends so it hands cleanly to the cadence. The alternative <code>wtc_arc</code> shape instead plays a tonic-prolongation head, one directed descending-fifths excursion, a dominant arrival and a tonic close.</p>
+
+<h3>How to steer it</h3>
+<p>You do not enter chords — the grid is derived. You steer harmony through a few genre-YAML keys:</p>
+<ul>
+<li><code>harmonic_rhythm</code> — <code>bar</code>, <code>half_bar</code> or <code>beat</code>, the base slot granularity (cadence bars always split to half-bar).</li>
+<li><code>harmonic_shape</code> (figuration only) — <code>cycle</code> (the per-span descending-fifths walk) or <code>wtc_arc</code> (the whole-body 846 arc).</li>
+<li><code>scope</code> — truncates the development journey to 3 / 4 / all stops.</li>
+<li><code>development_journey_major</code> / <code>_minor</code> — the modulation route (e.g. <code>[V, vi, iii]</code>), appended after the tonic-plus-dominant exposition. A brief may also carry an explicit <code>key_journey:</code> that overrides the plan entirely.</li>
+</ul>
+
+@@TABLE harmony@@
+@@GLOSS harmony@@
+</section>

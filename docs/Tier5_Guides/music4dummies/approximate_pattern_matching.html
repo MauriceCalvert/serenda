@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Approximate Pattern Matching</h1>
+
+<h2>Definition</h2>
+<p>Computational technique for finding musical patterns that are similar but not identical, allowing for variations in <a href="pitch.html">pitch</a>, <a href="rhythm.html">rhythm</a>, or <a href="ornamentation.html">ornamentation</a>. Unlike exact <a href="pattern_matching.html">pattern matching</a>, this approach accommodates transposition, embellishment, and errors in symbolic music data.</p>
+
+<h2>Why it matters</h2>
+<p>Real musical <a href="pattern.html">patterns</a> rarely repeat exactly. Composers vary <a href="theme.html">themes</a> through transposition, rhythmic alteration, melodic embellishment, or <a href="inversion.html">inversion</a>. Approximate matching algorithms enable discovery of these varied repetitions, essential for analyzing <a href="theme.html">thematic</a> development, <a href="motivic_development.html">motivic</a> relationships, and structural coherence in classical compositions.</p>
+
+<h2>Example</h2>
+<p>In Haydn's <a href="development.html">development</a> sections, a <a href="motif.html">motif</a> from the <a href="exposition.html">exposition</a> appears transposed, rhythmically augmented, and with added passing <a href="note.html">notes</a>. Approximate pattern matching would identify all these variants as related to the original. Bach's <a href="fugue.html">fugue</a> <a href="subject.html">subjects</a> appear in <a href="inversion.html">inversion</a>, <a href="augmentation.html">augmentation</a>, <a href="stretto.html">stretto</a>—all detectable through approximate matching.</p>
+
+<h2>Technical note</h2>
+<p>Algorithms include <a href="edit_distance.html">edit distance</a> (measuring transformation cost), <a href="dynamic_time_warping.html">dynamic time warping</a> (aligning sequences of different lengths), and geometric approaches that represent music as point sets and measure similarity via transformations. Error tolerance is parameterized to control strictness.</p>
+
+<h2>Related</h2>
+<p><a href="pattern_matching.html">pattern matching</a>, <a href="pattern_discovery.html">pattern discovery</a>, <a href="edit_distance.html">edit distance</a>, <a href="dynamic_time_warping.html">dynamic time warping</a>, <a href="similarity_metric.html">similarity metric</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
+
+</body>
+</html>

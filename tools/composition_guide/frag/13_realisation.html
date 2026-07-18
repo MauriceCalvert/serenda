@@ -1,0 +1,28 @@
+<section id="realisation">
+<h2>13&nbsp;· Realisation</h2>
+
+<p><strong>Realisation</strong> is the middle of the pipeline: the <code>src/realizer/</code> layer turns an abstract, mined-grammar plan into concrete notes. The planner has already fixed a span's harmony (a grid of slots), its register roles, and a per-bar assignment of verbs; the realizer "makes only the middle — which notes, at which values, in which shape" — and hands the raw notes to the shared spelling tail. It uses no randomness, so the score is byte-reproducible.</p>
+
+<h3>Roles, not registers</h3>
+<p>A note-making line is identified by its <em>role</em>, never by "bass" or "soprano". A line's capabilities are declared data: whether it is the <strong>runner</strong> (runs the figure) or the <strong>companion/holder</strong> (holds the frame the runner braids against), whether it is <em>tradeable</em> (may be led from the low register), and whether it <em>yields</em> around a fixed line (a ground or an external soloist is committed first, and its partner yields around it).</p>
+
+<h3>The verb primitives</h3>
+<p>A run's mined <code>realize</code> string dispatches through a declarative table — never an if-chain. Four note-makers are bound: <code>broken_chord</code> (<a class="glosslink" href="arpeggio.html">arpeggiation</a>), <code>scale</code> (a stepwise run), <code>hold</code> (the slow frame line), and <code>oscillate</code> (the <a class="glosslink" href="bariolage.html">bariolage</a> alternation). All the sweeping verbs lay their pitches on an explicit chord-tone <em>ladder</em> — the bar chord's root/third/fifth tiled octave by octave — so every pitch is a named triad tone, never inferred from proximity, and every strong-beat attack is forced to be a chord tone. A broken-chord run <em>cascades</em>: successive runs in a bar each start a rung higher, so the bar climbs rather than restating one figure. Each realized run is verified against the exact inverse of the analyser's classifier, so a run re-detects as the verb it was told to emit — the round-trip closes by construction.</p>
+
+<h3>The companion socket</h3>
+<p>A second table dispatches the holder side: <code>drone</code> (a re-struck held pedal degree), <code>follower</code> (the carrier-swap echo answer), <code>walk</code> (a walking-bass voice-led holder), and <code>tacet</code> (silence). The follower and walk harden their legality through the one <a class="glosslink" href="parallel_fifths.html">parallel</a> authority: they build an own-side chord-tone ladder, keep only candidates that introduce no parallel perfect against the lead, widen the ladder in bounded steps, and throw if the register is genuinely over-constrained — widen-or-throw, never a silent parallel, never a fallback. Cross-span continuity is threaded by a seam carry: a span's closing notes veto the next span's opening across the boundary.</p>
+
+<h3>Continuo — the sanctioned third voice</h3>
+<p><a class="glosslink" href="basso_continuo.html">Continuo</a> is the one sanctioned exception to the strict two-voice rule: a three-voice texture on one harpsichord — a soprano <strong>lead</strong> (voice 0), an arpeggiating right-hand <strong>companion</strong> (voice 1, subordinate middle), and a narrow root <strong>bass</strong> (voice 2). It is not a new render path: <code>continuo_realize</code> is simply an accompaniment producer that returns the two lower voices, and <code>render_surface</code> deploys the lead and co-spells all three together. The bass seats the bar chord's root low and re-strikes it on each pulse; the companion <a class="glosslink" href="arpeggio.html">breaks the chord</a> as an ascending run of quavers, seated strictly between the bass floor and the lead ceiling, voiced clean at source, and gated to rest (with a re-entry margin) when the outer lines close too tight — a rest instead of a degrading fallback. It never doubles the raised leading tone, which would <a class="glosslink" href="false_relation.html">false-relate</a> against the melody. Ear-approved at 90&nbsp;bpm.</p>
+
+<pre><code># the continuo texture (3-voice) in a genre YAML:
+surface:
+  register:      continuo
+  rhythm:        cantabile
+  deployment:    voice_led_cantabile
+  accompaniment: continuo_realize   # -> voice 1 (RH companion) + voice 2 (root bass)
+  voicing:       voice_led_veto</code></pre>
+
+@@TABLE realisation@@
+@@GLOSS realisation@@
+</section>

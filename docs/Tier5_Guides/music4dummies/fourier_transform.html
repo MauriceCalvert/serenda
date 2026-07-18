@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Fourier Transform</h1>
+<h2>Definition</h2>
+A mathematical operation that decomposes a time-domain signal into its constituent sinusoidal frequency components. Named after mathematician Joseph Fourier, the transform represents any complex waveform as a sum of pure sine waves at different frequencies, amplitudes, and phases. For music analysis, this reveals which pitches and harmonics are present in audio signals.
+
+<h2>Why it matters</h2>
+The Fourier transform is foundational to all audio analysis. It enables computers to "hear" pitch by identifying frequency components in sound waves. While humans perceive a violin playing A4 as a single note, the waveform is complex; the Fourier transform reveals the fundamental at 440 Hz plus harmonics at 880 Hz, 1320 Hz, etc. This frequency-domain representation enables <a href="pitch_detection.html">pitch detection</a>, <a href="chord_recognition.html">chord recognition</a>, and timbre analysis.
+
+<h2>Example</h2>
+A recording of a piano playing C major chord produces a complex waveform. The Fourier transform reveals distinct frequency peaks corresponding to C (≈261 Hz), E (≈330 Hz), G (≈392 Hz), plus harmonics of each note. The relative amplitudes of these peaks determine the piano's characteristic timbre. Analyzing the time-evolution of the spectrum (via <a href="STFT.html">STFT</a>) shows how harmonics develop during attack and decay.
+
+<h2>Technical note</h2>
+The Discrete Fourier Transform (DFT) computes frequency content from sampled audio. The <a href="FFT.html">Fast Fourier Transform</a> (FFT) is an efficient O(N log N) algorithm for computing the DFT. The <a href="STFT.html">Short-Time Fourier Transform</a> applies windowed FFTs to sequential audio frames, producing time-frequency representations called <a href="spectrogram.html">spectrograms</a>. Trade-off exists between time and frequency resolution (Heisenberg uncertainty): narrow time windows give poor frequency resolution; wide windows give poor time resolution. The <a href="constant-Q_transform.html">constant-Q transform</a> uses logarithmic frequency spacing better matching musical pitch perception.
+
+<h2>Related</h2>
+<p><a href="FFT.html">FFT</a>, <a href="STFT.html">STFT</a>, <a href="spectrogram.html">spectrogram</a>, <a href="spectral_analysis.html">spectral analysis</a>, <a href="constant-Q_transform.html">constant-Q transform</a>, <a href="harmonic_analysis.html">harmonic analysis</a>, <a href="pitch_detection.html">pitch detection</a></p>
+
+</body>
+</html>

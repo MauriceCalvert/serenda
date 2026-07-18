@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Context-Free Grammar</h1>
+
+<h2>Definition</h2>
+<p>A context-free grammar (CFG) is a formal system consisting of <a href="production_rule.html">production rules</a> that specify how symbols can be replaced by sequences of other symbols. In music, CFGs model hierarchical structure by defining how high-level musical units (like phrases or periods) decompose into smaller units (like motifs or individual notes).</p>
+
+<h2>Why it matters</h2>
+<p>CFGs capture the recursive, hierarchical nature of musical structure: a <a href="period.html">period</a> contains two <a href="phrase.html">phrases</a>, each phrase contains several <a href="motif.html">motifs</a>, each motif contains note sequences. This hierarchical decomposition is fundamental to how we understand and generate structured music, making CFGs valuable for both analysis and composition.</p>
+
+<h2>Example</h2>
+<p>A simple CFG for baroque phrase structure might include rules like: Phrase → Antecedent Consequent | Antecedent; Antecedent → Motif Motif; Consequent → Motif Motif Cadence. Starting from "Phrase," the grammar generates structured sequences with proper <a href="antecedent.html">antecedent</a>-<a href="consequent.html">consequent</a> relationships and concluding <a href="cadence.html">cadences</a>.</p>
+
+<h2>Technical note</h2>
+<p>CFGs are defined by terminal symbols (actual musical events), non-terminal symbols (structural categories), a start symbol, and rewrite rules. The <a href="generative_theory_of_tonal_music.html">Generative Theory of Tonal Music</a> (GTTM) uses CFG-like structures for time-span reduction. Probabilistic CFGs (PCFGs) assign probabilities to rules, enabling statistical modeling of musical style. Parse trees from CFGs reveal the hierarchical structure of analyzed pieces.</p>
+
+<h2>Related</h2>
+<p><a href="generative_grammar.html">generative grammar</a>, <a href="context_free_music_grammar.html">context-free music grammar</a>, <a href="gttm.html">GTTM</a>, <a href="grammar_based_generation.html">grammar-based generation</a>, <a href="production_rule.html">production rule</a></p>
+
+</body>
+</html>

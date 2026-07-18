@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>MEI (Music Encoding Initiative)</h1>
+
+<h2>Definition</h2>
+<p>An XML-based standard for encoding musical scores, developed by an international community of music scholars and librarians. MEI provides comprehensive representation of Western musical notation including pitches, rhythms, articulations, dynamics, layout, editorial annotations, and critical apparatus. Unlike <a href="MusicXML.html">MusicXML</a> (focused on interchange between notation programs), MEI emphasizes scholarly requirements: encoding multiple editions, variant readings, editorial interpretations, and historical notation practices.</p>
+
+<h2>Why it matters</h2>
+<p>MEI enables digital scholarly editions of music, preserving musicological detail often lost in simplified formats. Its semantic richness supports computational analysis while maintaining fidelity to source materials. For projects requiring detailed encoding of baroque/classical repertoire with editorial variants, performance practice annotations, or historical notation features, MEI provides appropriate vocabulary. The standard facilitates digital humanities research, enabling queries like "find all appoggiaturas in Bach cantatas" or "compare how three editions realize figured bass."</p>
+
+<h2>Example</h2>
+<p>MEI encoding of a simple phrase includes not just notes but articulation, dynamics, slurs, editorial interpretations:
+```xml
+<measure n="1">
+  <staff n="1">
+    <layer n="1">
+      <note pname="c" oct="4" dur="4" artic="stacc"/>
+      <note pname="e" oct="4" dur="4"/>
+      <note pname="g" oct="4" dur="4" fermata="above"/>
+    </layer>
+  </staff>
+</measure>
+```
+Critical editions use MEI to encode variant readings: &lt;rdg source="Bach_1750"&gt; vs &lt;rdg source="Peters_1866"&gt;, preserving multiple authoritative versions in single file.</p>
+
+<h2>Technical note</h2>
+<p>MEI's XML schema defines elements for: common music notation (CMN), mensural notation (Renaissance), neume notation (medieval), tablature, figured bass. Semantic encoding distinguishes between visual appearance and musical meaning (e.g., encoding accidental function, not just symbol). The standard supports: multiple readings (variants), analytical markup (harmonic analysis, formal divisions), performance annotations (fingering, bowing), and layout control. Tools: Verovio (MEI renderer), music21 (Python library with MEI support). Challenge: complexity—MEI's richness makes it harder to use than simpler formats, requiring expertise for proper encoding.</p>
+
+<h2>Related</h2>
+<p><a href="MusicXML.html">MusicXML</a>, <a href="encoding_scheme.html">encoding scheme</a>, <a href="digital_edition.html">digital edition</a>, <a href="critical_edition.html">critical edition</a>, <a href="music_encoding.html">music encoding</a></p>
+
+</body>
+</html>
