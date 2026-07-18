@@ -1,52 +1,45 @@
-# Spec: subject_generator (CP-SAT rewrite)
+# Spec: subject_generator (CP-SAT pipeline)
 
 **Responsibility:** Generate a baroque subject, countersubjects, and answer
 from a `ResolvedBrief` using OR-Tools CP-SAT constraint programming.
 Every pitch sequence (subject, CS1, CS2, ..., CS_N) is produced by a
 constraint solver, not by random sampling.
 
-**New files:**
+> **Layout note (re-synced 2026-07-18).** This began as a rewrite of the old
+> layered generator; the tables that used to list `sg_*.py` new/deleted/moved
+> files are gone — that migration is history. The generator now lives in the
+> package **`src/subject_generator/`** (no `sg_` prefix) with the rhythm, metre,
+> harmony and constants primitives hoisted to a shared **`src/theory/`** layer.
+> Each area below is a HOME module that fans out into `<area>_*.py` satellites
+> kept under the M008 ≤80-SLOC ceiling (e.g. `solver.py` re-exports
+> `solver_spine.py`, `solver_degree_constraints.py`, `solver_seam*.py`,
+> `solver_objective_*.py`, `solver_pitch_level.py`, `solver_contour_span.py`,
+> `solver_tables.py`). This spec is a DESIGN contract keyed to the home modules
+> and the public function surface — not a file inventory of the satellites. The
+> `sg_` prefix survives only on the shared constants module
+> (`theory/sg_constants.py`) and on the **test** files
+> (`tests/sg_*_test.py`), whose names the "Tests" section still uses.
 
-| File | Responsibility |
-|------|----------------|
-| `sg_generate.py` | Top-level pipeline (rewrite) |
-| `sg_kopfmotiv.py` | Exhaustive Kopfmotiv search |
-| `sg_rhythm_enum.py` | Rhythm pattern enumeration |
-| `sg_solver.py` | Generic CP-SAT model builder for pitch sequences |
-| `sg_objective.py` | Objective function components and pair quality assessment |
-| `sg_transform.py` | Transformation catalogue (inversion, augmentation, etc.) |
-| `sg_cells.py` | Cell catalogue: extraction, chains, pitch adjustment, CS assembly |
+**Current module map:**
 
-**Retained files (unchanged):**
-
-| File | Responsibility |
-|------|----------------|
-| `sg_layer1_harmony.py` | Harmonic skeleton (Phase 0) |
-| `sg_harmony.py` | Consonance tables, safe interval lookups |
-| `sg_metre.py` | bar_length, strong_beat_onsets, onset lists |
-| `sg_constants.py` | CHORD_TONES, spans, limits, semitone tables |
-| `sg_codetta.py` | Codetta generation |
-| `sg_zones.py` | Zone boundary computation |
-
-**Deleted files:**
-
-| File | Reason |
-|------|--------|
-| `sg_layer2_degrees.py` | Replaced by sg_kopfmotiv.py + sg_solver.py |
-| `sg_layer3_rhythm.py` | Replaced by sg_rhythm_enum.py |
-| `sg_layer4_fill.py` | Replaced by sg_solver.py |
-| `sg_relaxation.py` | Solver proves infeasibility; no iterative relaxation |
-| `sg_countersubject.py` | Replaced by sg_solver.py (CS phases) |
-
-**Moved:**
-
-| Function | From | To |
-|----------|------|-----|
-| `detect_answer_type` | `sg_layer5_verify.py` | `sg_generate.py` |
-
-`sg_layer5_verify.py` is deleted after extraction. `verify_stretto_and_inversion`
-is no longer needed; its stretto-checking logic is absorbed into
-`sg_kopfmotiv.py` for candidate filtering.
+| Area (this spec's section) | Home module | Responsibility |
+|------|------|----------------|
+| Pipeline | `subject_generator/generate.py` | Orchestration facade (`generate`); seed/candidate cascade in `generate_seed_*.py`, `generate_candidate_*.py`, `generate_statement_gate.py` |
+| Kopfmotiv search | `subject_generator/kopfmotiv.py` | Exhaustive/CP-SAT Kopfmotiv search + `kopfmotiv_*.py` (filters, evaluate, viewpoints, search pool/select, archetype, sequence) |
+| Continuation | `subject_generator/continuation.py` | Phase 3 fort/kad enumeration + diversity select (`continuation_*.py`) |
+| Solver | `subject_generator/solver.py` | Generic CP-SAT pitch-sequence model (`solver_*.py`) |
+| Objective | `subject_generator/objective.py` | Kopfmotiv scoring/ranking + pair quality + transform counts (`objective_*.py`) |
+| Stretto | `subject_generator/subject_stretto.py` | Authoritative beat-strength-aware stretto-delay selection (andante port) |
+| Transforms | `subject_generator/transform.py` | Transform catalogue + CS-kopfmotiv derivation (`transform_*.py`) |
+| Cells | `subject_generator/cells.py` | Cell catalogue: extraction, chains, pitch adjustment, CS assembly (`cells_*.py`, `cell_tables_*.py`) |
+| Countersubject | `subject_generator/countersubject.py` | Phase 4+ CS generation (`countersubject_*.py`, `cs_contributions_*.py`) |
+| Answer | `subject_generator/answer_generator.py` | Tonal/real/octave answer (`generate_answer`); type detected in `generate_candidate_cascade._detect_answer_type` |
+| Codetta | `subject_generator/codetta.py` | Codetta generation (`generate_codetta`) |
+| Zones | `subject_generator/zones.py` | Zone boundaries (`compute_zone_boundaries`), `chord_at_onset` |
+| Harmonic skeleton | `subject_generator/layer1_harmony.py` | Phase 0 harmonic slots (`build_harmonic_skeleton`) |
+| Rhythm / metre (shared) | `theory/rhythm_enumerate.py`, `theory/rhythm_km_templates.py`, `theory/metre.py` | Zone rhythm enumeration + beat classification, KM rhythm templates, `bar_length`/strong-beat onsets |
+| Harmony (shared) | `theory/harmony.py` | Consonance tables, `semitones`, `combined_safe_intervals` |
+| Constants (shared) | `theory/sg_constants.py` | CHORD_TONES, spans, limits, semitone tables (musical tunables load from `data/rules/sg_tunables.yaml`) |
 
 **External dependency:** `ortools` (pip install ortools). CPU-only.
 
@@ -58,12 +51,12 @@ is no longer needed; its stretto-checking logic is absorbed into
 > (objective weights, kopfmotiv selection/character thresholds, span
 > limits, suspension weights, complementarity minimum) load from
 > `data/rules/sg_tunables.yaml` (A001: rules are data). The names and
-> consumers below are unchanged; `sg_constants.py` reads the YAML at
+> consumers below are unchanged; `theory/sg_constants.py` reads the YAML at
 > import. Structural invariants (chord tables, valid durations,
 > solver time limits, enumeration caps) remain Python literals.
 
 ```python
-# --- Existing (from constants.py) ---
+# --- Existing (from theory/sg_constants.py) ---
 # CHORD_TONES, MAJOR_SEMITONES, MINOR_SEMITONES, VALID_DURATIONS,
 # KOPFMOTIV_SPAN_FUGUE, KOPFMOTIV_SPAN_INV, TONIC_MAX_RECURRENCE
 #
@@ -72,10 +65,13 @@ is no longer needed; its stretto-checking logic is absorbed into
 #   rejected — forces notes onto 32nd-note grid positions, not
 #   idiomatic for invention/fugue subjects.
 
-# --- New (in constants.py) ---
+# --- New (in theory/sg_constants.py) ---
 KOPFMOTIV_TOP_K:        int = 10       # candidates carried from Phase 2 to Phase 3
 SOLVER_TIME_LIMIT_MS:   int = 2000     # per (kopfmotiv, rhythm) pair
-MAX_RELAXATION_STEPS:   int = 3        # unchanged
+SEED_COUNT:             int = 6        # derived seeds retried before the pipeline
+                                       # asserts (replaces the retired
+                                       # MAX_RELAXATION_STEPS: there is no
+                                       # iterative relaxation)
 KOPFMOTIV_EXHAUST_LIMIT: int = 100_000 # above this, use CP-SAT instead of enumeration
 
 # Objective weights (subject continuation, Phase 3)
@@ -152,24 +148,34 @@ Orchestrates the full pipeline. Deterministic given `brief.seed`.
    pitch model per (fort_rhythm, kad_rhythm) pair. Candidates are
    yielded lazily in score-ranked order; zone boundaries are computed
    per subject from the note counts via `compute_zone_boundaries`.
-5. Phase 4: `solve_countersubject` for CS1, with subject degrees fixed.
-6. Phase 5: `solve_countersubject` for CS2 (if voice_count >= 3), with
+5. Phase 4: `generate_countersubject` for CS1, with subject degrees fixed.
+6. Phase 5: `generate_countersubject` for CS2 (if voice_count >= 3), with
    subject + CS1 degrees fixed.
 7. Phase N+3: repeat for CS3, CS4, etc.
-8. `detect_answer_type` on the winning subject.
-9. `generate_answer` (existing).
+8. `generate_candidate_cascade._detect_answer_type` on the winning subject;
+   `generate_answer` builds the tonal/real/octave answer (existing).
+9. `subject_stretto.select_stretto_offset` on the full subject + answer picks
+   the pair's stretto delay (or `None` — stated plainly).
 10. `generate_codetta` if needed (existing).
 11. Assemble and return `GeneratedSubjectPair`.
 
 Uses a single `random.Random` instance seeded from `brief.seed` for any
 tie-breaking where the solver returns multiple optimal solutions.
 
-Raises `RuntimeError` if all relaxation steps are exhausted without a
-solution, naming the unsatisfied constraint.
+Failure mode: the pipeline retries across `SEED_COUNT` derived seeds; if no seed
+yields a subject that passes every gate it asserts (`"No subjects survived across
+SEED_COUNT seeds"`). There is no iterative relaxation — the solver proves a
+single (kopfmotiv, rhythm) model infeasible and the search moves on.
 
 ---
 
-## sg_rhythm_enum.py
+## Rhythm enumeration (`theory/rhythm_enumerate.py`, `theory/rhythm_km_templates.py`)
+
+> Hoisted to the shared `theory/` layer (was `sg_rhythm_enum.py`).
+> `enumerate_km_rhythm_patterns` lives in `theory/rhythm_km_templates.py`;
+> `enumerate_rhythm_patterns`, `classify_beats` and
+> `score_rhythmic_complementarity` in `theory/rhythm_enumerate.py`.
+> `bar_length` / strong-beat onsets are in `theory/metre.py`.
 
 ### `enumerate_km_rhythm_patterns`
 
@@ -299,7 +305,11 @@ between the CS and fixed voices (Principle 2).
 
 ---
 
-## sg_kopfmotiv.py
+## Kopfmotiv search (`subject_generator/kopfmotiv.py`)
+
+> Search in `kopfmotiv.py`; the admission gates split into `kopfmotiv_filters.py`
+> (degree/pitch-level gates) and `kopfmotiv_evaluate.py` (rhythm-dependent gates
+> + scoring); ranking viewpoints in `kopfmotiv_viewpoints.py`.
 
 ### `search_kopfmotiv`
 
@@ -317,19 +327,25 @@ Returns the top-K Kopfmotiv candidates, ranked by transform utility.
 **When N <= 5 notes (7^N <= 16807):** exhaustive enumeration.
 
 1. Generate all 7^N degree sequences via `itertools.product(range(1,8), repeat=N)`.
-2. For each sequence, test all hard constraints (vectorised where possible):
-   - d[0] == opening_degree
-   - Span <= KOPFMOTIV_SPAN (computed via semitone table)
-   - Direction change exists
-   - Closing degree in CHORD_TONES["I"] | CHORD_TONES["V"]
-   - Strong-beat chord membership (for each rhythm pattern)
-   - Inversion consonance at all distances (section 11)
-   - Stretto compatibility (primary offset, subject vs subject and
-     subject vs tonal answer)
-   - Natural minor constraint
-   - interval_vocabulary conformance (step_bias, max_leap)
-   - contour conformance
-3. Score surviving candidates (see sg_objective.py).
+2. For each sequence, apply the LEGALITY gates that every candidate must pass
+   (hard reject):
+   - d[0] == opening_degree (`kopfmotiv_filters`)
+   - Max-leap ceiling: no realised interval exceeds
+     `interval_vocabulary.max_leap_semitones` (`kopfmotiv_filters`)
+   - Interest group, enumerated candidates only (`kopfmotiv_filters`): no
+     consecutive repeated degree, tonic count <= `KM_TONIC_MAX_COUNT`, at least
+     one characteristic realised leap. A curated head-gesture skips these (its
+     affect allow-list decides admission).
+   - (e) Strong-beat chord membership, per rhythm pattern (`kopfmotiv_evaluate`)
+   - (f) Inversion consonance at all distances (section 11) (`kopfmotiv_evaluate`)
+   Span, direction change and closing-chord-tone are NO LONGER hard gates —
+   they are SCORED preferences (`_score_melodic_quality`). Stretto compatibility
+   is likewise NOT gated here: the former gate (g) checked the head against its
+   own copy at the head-length offset, where they never overlap, so it was a
+   no-op and was removed. Head strettability survives only as the scored
+   `stretto` viewpoint (below); FULL-subject strettability is decided at
+   assembly (see `subject_stretto.py`).
+3. Score surviving candidates (see the Objective section).
 4. Sort descending by score. Return top K.
 
 **When N > 5 notes:** build a CP-SAT model with the same constraints
@@ -343,18 +359,74 @@ class KopfmotivCandidate:
     degrees: tuple[int, ...]
     durations: tuple[Fraction, ...]
     pitch_levels: tuple[int, ...]
-    stretto_offset: Fraction        # sum(durations); per-candidate, not brief-level
+    stretto_offset: Fraction        # NOMINAL head length = sum(durations); the
+                                    # pair's ACTUAL delay is chosen later by
+                                    # subject_stretto.select_stretto_offset
     score: float
-    n_clean_stretto_offsets: int
+    n_clean_stretto_offsets: int    # scored `stretto` viewpoint (head-level, soft)
     n_clean_inversion_keys: int
     n_transposable_levels: int
     fragmentation_score: int
     melodic_score: float
+    gesture: str | None = None      # head gesture this candidate came from
+                                    # (None for brute enumeration); rides through
+                                    # to the pair for the trace/subjects tab
 ```
 
 ---
 
-## sg_solver.py
+## subject_stretto.py
+
+The AUTHORITATIVE stretto criterion, ported from andante/motifs
+(`stretto_constraints` + `stretto_analyser`; study dossier archived
+2026-07-18). It replaces the binary parallels-only test the kopfmotiv gate used
+to carry, and is BEAT-STRENGTH-AWARE in **semitone** space (mod-7 cannot tell a
+struck tritone from a plain fourth). The vertical is realised to MIDI via the
+checker's reference registers; interval class is register-invariant.
+
+Constants (andante's `shared/constants.py`):
+
+```python
+INVERTIBLE_CONSONANCE_ST = frozenset({0, 3, 4, 8, 9})   # strong beat: uni/8ve,
+                                                        # m3, M3, m6, M6 (NO P4/P5)
+WEAK_CONSONANCE_ST       = frozenset({0, 3, 4, 5, 7, 8, 9})  # weak: incl. P4/P5
+_TRITONE_ST              = 6            # fatal on a weak beat
+_SEMITONE_ST             = frozenset({1, 11})  # m2 / M7 — costed on a weak beat
+_SEMITONE_COST           = 4
+STRETTO_MIN_QUALITY      = Fraction(3, 5)   # 0.6 quality floor
+_MIN_OVERLAP_CHECKS      = 3
+```
+
+Strong beats: beat 1 always, plus beat 3 in 4/4 and the second dotted-crotchet
+group in 6/8 (`_STRONG_BEATS`, in whole-note units, keyed by metre).
+
+### `evaluate_stretto_offset`
+
+Evaluate one delay (leader vs a follower entering at `offset`). Per check-point
+verdict (`_check_verdict`, flat guard clauses — A001): a STRONG-beat interval not
+in `INVERTIBLE_CONSONANCE_ST` rejects the offset; a WEAK-beat tritone rejects; a
+weak semitone/7th costs `_SEMITONE_COST`; other weak consonances count toward
+quality. The offset is VIABLE only when `quality = consonant/total >=
+STRETTO_MIN_QUALITY`, the follower's first onset lands on a leader onset (later
+onsets may not straddle one — `_follower_onsets_aligned`), the overlap has
+>= `_MIN_OVERLAP_CHECKS` check-points, and `detect_parallel_faults` finds no
+parallel perfect.
+
+### `viable_stretto_offsets` / `select_stretto_offset`
+
+`viable_stretto_offsets` slides the follower across every note-onset delay in the
+FIRST HALF of the subject (`sum(durations)/2` — a real stretto is a tight
+overlap) and keeps the delays viable against BOTH the delayed subject AND its
+tonal answer. `select_stretto_offset` returns the TIGHTEST such delay (andante's
+live tie-break), or **`None`** when the subject strettos viably at no delay — the
+entry planner then states the subject plainly rather than force a dissonant
+overlap. This is the value the pipeline puts on `GeneratedSubjectPair.stretto_offset`
+(NOT the kopfmotiv's head-length `km_stretto_offset`, which can clang in the
+tail).
+
+---
+
+## Solver (`subject_generator/solver.py`)
 
 ### `SolverContext`
 
@@ -680,7 +752,12 @@ None if INFEASIBLE.
 
 ---
 
-## sg_objective.py
+## Objective (`subject_generator/objective.py`)
+
+> Facade over `objective_kopfmotiv_score.py` (`score_kopfmotiv`),
+> `objective_ranking.py` (`rank_candidates`), `objective_transform_counts.py`
+> (the clean-offset/inversion/sequence counters), `objective_pair_quality.py`
+> and `objective_pair_consonance.py` (`score_pair_quality`).
 
 ### `score_kopfmotiv`
 
@@ -770,7 +847,14 @@ class PairQualityScore:
 
 ---
 
-## sg_transform.py
+## Transforms (`subject_generator/transform.py`)
+
+> Facade re-exporting `transform_catalogue.py` (`apply_transform`,
+> `apply_compound_transform`), `transform_cs_kopfmotiv.py` (`check_metric_accent`,
+> `generate_cs_kopfmotiv_candidates`), `transform_consonance.py`, and
+> `transform_result.py` (`TransformResult`). (A separate rhythm-only
+> `episode/rhythm_transform_apply.py` also defines an `apply_transform` for the
+> episode layer — not this one.)
 
 ### `TransformResult`
 
@@ -868,7 +952,11 @@ Returns candidates in safety-ranking order (safest first).
 
 ---
 
-## sg_cells.py
+## Cells (`subject_generator/cells.py`)
+
+> Facade over `cells_types.py` (`Cell`, `CellCatalogue`, `CellChain`),
+> `cells_extract.py` (`build_cell_catalogue`), `cells_pairing.py`, and the
+> `cell_tables*.py` selection/geometry helpers.
 
 ### `Cell`
 
@@ -923,7 +1011,7 @@ def build_cell_catalogue(
 Extracts all cells from all sources and their transformations. For each
 source (subject, CS if available, answer if available):
 1. Extract every contiguous sub-sequence of 2+ notes.
-2. For each, generate all 5 transformations via `sg_transform.apply_transform`.
+2. For each, generate all 5 transformations via `transform.apply_transform`.
 3. Deduplicate by (degree pattern, duration pattern).
 4. Build chains for each zone duration.
 5. Score chain boundary smoothness (PR-039) and source diversity (PR-041).
@@ -997,7 +1085,13 @@ count (must be >= FRAGMENT_YIELD_MIN = 10 for PR-055).
 
 ---
 
-## sg_generate.py (pipeline)
+## Pipeline (`subject_generator/generate.py`)
+
+> `generate.py` is the orchestration facade; the seed/candidate machinery lives
+> in `generate_seed_setup.py`, `generate_seed_context.py`,
+> `generate_candidate_cascade.py`, `generate_candidate_assembly.py` and
+> `generate_statement_gate.py`. Answer-type detection is
+> `generate_candidate_cascade._detect_answer_type`.
 
 ### Internal structure
 
@@ -1055,10 +1149,17 @@ def generate(brief: ResolvedBrief) -> GeneratedSubjectPair:
             if not pair_gate_passes(pair_score):
                 continue
 
-            # Cell tables + assembly
+            # Cell tables + assembly. The pair's stretto delay is chosen from
+            # the FULL subject + answer by the beat-strength-aware criterion
+            # (subject_stretto), NOT the kopfmotiv head length. None => the
+            # subject strettos at no clean delay and is stated plainly.
+            stretto_offset = select_stretto_offset(
+                subject_degrees, subject_durations,
+                answer_degrees, answer_durations, brief.metre, brief.home_key,
+            )
             return GeneratedSubjectPair(
                 ..., zones=zones,
-                stretto_offset=cand.km_stretto_offset,
+                stretto_offset=stretto_offset,
                 cell_catalogue=catalogue,
             )
 
@@ -1087,12 +1188,12 @@ Generates one countersubject using the transformation-guided pipeline
 from subject_architecture.md §21 Phase 4:
 
 **Step 1: CS kopfmotiv** via `generate_cs_kopfmotiv_candidates`
-(sg_transform.py). Tries transformations in safety order. Takes the
+(`transform_cs_kopfmotiv.py`). Tries transformations in safety order. Takes the
 first valid candidate.
 
 **Step 2: CS fortspinnung.** Two strategies tried in order:
 
-*Strategy A: Cell assembly.* Call `find_cells_for_zone` from sg_cells.py.
+*Strategy A: Cell assembly.* Call `find_cells_for_zone` from `cells.py`.
 If any cell/chain passes consonance at this alignment with quality score
 above threshold, use the best one.
 
