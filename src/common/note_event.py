@@ -2,9 +2,10 @@
 
 `NoteEvent` is the value type the output writers (`exordium_writer`, the engine's
 `subject_writer`) emit and the buffer-writer test fakes independently serialise;
-`midi_name` renders the `.note` pitch column. They live in `common` (the infra
-base) so neither the output writers nor `common.testing.fakes` reach into the
-`subject_generator` engine for them (the former misfiling). Fields, order, and
+`midi_name` renders the `.note` pitch column and `note_decimal` the offset /
+duration columns (losslessly, unlike a fixed `%.4f`). They live in `common` (the
+infra base) so neither the output writers nor `common.testing.fakes` reach into
+the `subject_generator` engine for them (the former misfiling). Fields, order, and
 the naming table are identical to the old `subject_writer._Event` / `_midi_name`
 / `NOTE_NAMES`, so this is a drop-in relocation.
 """
@@ -28,3 +29,29 @@ NOTE_NAMES: tuple[str, ...] = (
 def midi_name(midi: int) -> str:
     """Note name string e.g. 'C4' for MIDI 60."""
     return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
+
+
+def note_decimal(value: Fraction) -> str:
+    """Exact decimal string for a `.note` offset/duration, so a reader's
+    `Fraction(text)` (the plagiarism gate) recovers it exactly and `float(text)`
+    (lab_core) parses it. A fixed `%.4f` truncated 1/32 = 0.03125 to '0.0312'
+    (finding 0147); this is the writer, so it must never forbid a finer grid.
+
+    The engraving grid is dyadic (`SLOTS_PER_WHOLE_NOTE` = 16), so every value is
+    n / 2**k and has the finite exact decimal (n * 5**k) / 10**k -- built here by
+    integer arithmetic (never `float`, which would truncate or go scientific). A
+    non-dyadic value has no finite decimal, so it is rejected rather than silently
+    truncated: fix the composition grid at its source."""
+    decimal_odd_factor: int = 5           # 10 == 2 * 5, so n/2**k == n*5**k / 10**k
+    numerator: int = value.numerator
+    denominator: int = value.denominator
+    assert (denominator & (denominator - 1)) == 0, (
+        f"note_decimal: {value} has non-power-of-two denominator {denominator}; "
+        f".note offsets/durations must lie on a dyadic grid -- fix at source")
+    places: int = denominator.bit_length() - 1          # denominator == 2**places
+    if places == 0:
+        return str(numerator)
+    padded: str = str(abs(numerator) * decimal_odd_factor ** places).rjust(
+        places + 1, "0")
+    sign: str = "-" if numerator < 0 else ""
+    return f"{sign}{padded[:-places]}.{padded[-places:]}"

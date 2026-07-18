@@ -10,6 +10,7 @@ from pathlib import Path
 import mido
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
+from common.note_event import note_decimal
 from subject_generator.subject_writer_events import _build_events
 from subject_generator.subject_writer_shared import (
     _midi_name,
@@ -86,8 +87,8 @@ def write_note(
         bar_num = int(ev.onset / bar) + 1
         beat_in_bar = float((ev.onset % bar) / beat_dur) + 1.0
         lines.append(
-            f"{float(ev.onset):.4f},{ev.pitch},{float(ev.duration):.4f},{ev.channel},"
-            f"{bar_num},{beat_in_bar:.2f},{_midi_name(ev.pitch)}"
+            f"{note_decimal(ev.onset)},{ev.pitch},{note_decimal(ev.duration)},"
+            f"{ev.channel},{bar_num},{beat_in_bar:.2f},{_midi_name(ev.pitch)}"
         )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="ascii")

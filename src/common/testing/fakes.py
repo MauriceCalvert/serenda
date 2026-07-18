@@ -15,7 +15,7 @@ from pathlib import Path
 
 import mido
 
-from common.note_event import NoteEvent, midi_name
+from common.note_event import NoteEvent, midi_name, note_decimal
 from exordium.exordium_writer import _build_mid
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.resolve import MixPlan
@@ -96,7 +96,7 @@ class BufferNoteWriter:
             bar_num: int = int(ev.onset / bar) + 1
             beat_in_bar: float = float((ev.onset % bar) / beat_dur) + 1.0
             lines.append(
-                f"{float(ev.onset):.4f},{ev.pitch},{float(ev.duration):.4f},"
+                f"{note_decimal(ev.onset)},{ev.pitch},{note_decimal(ev.duration)},"
                 f"{ev.channel},{bar_num},{beat_in_bar:.2f},{midi_name(midi=ev.pitch)}"
             )
         self.written.append((path, "\n".join(lines)))

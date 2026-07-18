@@ -14,7 +14,7 @@ from pathlib import Path
 import mido
 
 from common.constants import MIDI_PROGRAM_HARPSICHORD
-from common.note_event import NoteEvent as _Event, midi_name as _midi_name
+from common.note_event import NoteEvent as _Event, midi_name as _midi_name, note_decimal
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.resolve import MixPlan
 from theory.metre import bar_length as _bar_length
@@ -286,8 +286,8 @@ def _write_note(
         bar_num: int = int(ev.onset / bar) + 1
         beat_in_bar: float = float((ev.onset % bar) / beat_dur) + 1.0
         lines.append(
-            f"{float(ev.onset):.4f},{ev.pitch},{float(ev.duration):.4f},{ev.channel},"
-            f"{bar_num},{beat_in_bar:.2f},{_midi_name(ev.pitch)}"
+            f"{note_decimal(ev.onset)},{ev.pitch},{note_decimal(ev.duration)},"
+            f"{ev.channel},{bar_num},{beat_in_bar:.2f},{_midi_name(ev.pitch)}"
         )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="ascii")
