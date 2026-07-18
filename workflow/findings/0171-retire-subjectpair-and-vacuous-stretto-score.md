@@ -1,5 +1,5 @@
 ---
-id: 168
+id: 171
 slug: retire-subjectpair-and-vacuous-stretto-score
 severity: low
 disposition: open
