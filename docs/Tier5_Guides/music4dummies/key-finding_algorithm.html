@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Key-Finding Algorithm</h1>
+
+<h2>Definition</h2>
+<p>A computational procedure for automatically determining the <a href="key.html">key</a> (tonal center) of a musical passage from symbolic notation or audio. Key-finding algorithms analyze pitch content, typically by comparing the distribution of pitches or pitch classes against stored profiles representing major and minor keys. The most influential is the <a href="Krumhansl-Schmuckler_algorithm.html">Krumhansl-Schmuckler algorithm</a>, which correlates pitch-class distributions with empirically derived key profiles.</p>
+
+<h2>Why it matters</h2>
+<p>Automatic key finding enables large-scale corpus analysis, music information retrieval, and preprocessing for other music analysis tasks. Understanding key-finding algorithms reveals computational approaches to modeling human perception of tonality—how listeners determine key from pitch distributions and harmonic cues. For music generation, key-finding algorithms can verify that generated passages successfully establish intended keys, ensuring tonal coherence.</p>
+
+<h2>Example</h2>
+<p>Krumhansl-Schmuckler applied to Mozart K. 545 opening: extract pitch-class histogram from first four bars [C appears 8 times, D twice, E 4 times, F once, G 6 times, A once, B once]. Correlate with C major profile [high weights for C, E, G; moderate for D, F, A, B; low for accidentals]. Correlation is strongest with C major, correctly identifying the key. For modulating passage (bars 14-28), algorithm applied to sliding window detects key change to G major through shifted histogram emphasizing G, B, D.</p>
+
+<h2>Technical note</h2>
+<p>Major approaches: (1) Template matching: correlate pitch-class histogram with 24 stored key profiles using Pearson correlation or cosine similarity; highest correlation indicates key. (2) Machine learning: train classifiers (SVM, neural networks) on labeled key examples. (3) Bayesian inference: compute posterior probability of each key given observed pitches. (4) Harmonic analysis: identify chord progressions and cadences, infer key from functional relationships. Parameters: window size (local vs. global key), weighting (emphasize strong beats, long durations), update rate (for tracking modulations). Evaluation metrics: accuracy on MIDI datasets, ability to track modulations, robustness to chromaticism.</p>
+
+<h2>Related</h2>
+<p><a href="Krumhansl-Schmuckler_algorithm.html">Krumhansl-Schmuckler algorithm</a>, <a href="key_detection.html">key detection</a>, <a href="key_profile.html">key profile</a>, <a href="pitch-class_distribution.html">pitch-class distribution</a>, <a href="tonal_hierarchy.html">tonal hierarchy</a></p>
+
+</body>
+</html>

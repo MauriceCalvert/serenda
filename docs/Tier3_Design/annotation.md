@@ -8,14 +8,20 @@ actually do, carried inside the engraved artifact and the MIDI.
 **Implementation (2026-07-08; MusicXML sink retired 2026-07-09).** The pure
 package `src/annotation/` builds the annotation IR from the `FormalPlan` /
 resolved `.brief` / `PieceScores` / note stream (deterministic, domain-only
-imports); the LilyPond sink (`output/annotation_ly.py`) emits it. It is OFF by
-default and toggled at `engrave_score` (`annotate_lilypond`); `compose --annotate`
-turns it on, and the publish bundle ships the annotated PDF beside a clean urtext
-`.mxl`. **Annotations engrave to the `.ly` only.** The MusicXML `.mxl` is always
-the clean urtext: MuseScore choked on the in-score rehearsal marks / analysis
-lyrics, so the MusicXML sink was removed (operator 2026-07-09). **Delivered:** the
-plan header (§4, `.ly`), the Tonal + Rhetorical rehearsal marks (§5 boundaries,
-`.ly`), and the validator (§9, with reject fixtures). The operator-facing timeline
+imports); the LilyPond sink (`output/annotation_ly.py`) emits it. It is **ON by
+default** (`compose --annotate` is a `BooleanOptionalAction` defaulting True;
+`--no-annotate` engraves a clean urtext score) and toggled at `engrave_score`
+(`annotate_lilypond`); the publish bundle ships the annotated PDF beside a clean
+urtext `.mxl`. **Annotations engrave to the `.ly` only.** The MusicXML `.mxl` is
+always the clean urtext: MuseScore choked on the in-score rehearsal marks /
+analysis lyrics, so the MusicXML sink was removed (operator 2026-07-09).
+**Delivered:** the Tonal + Rhetorical rehearsal marks (§5 boundaries, `.ly`) and
+the validator (§9, with reject fixtures). The **plan-header dashboard (§4) was
+REMOVED** (2026-07-18): it duplicated the `.trace` (which already carries the key
+areas, the plan counts, the provenance and the score dashboard), so a second copy
+under the title was pure drift risk. The standard LilyPond title block
+(title/composer/instrument, `ly_score_frame.py`) is untouched — only the
+annotation dashboard is gone. The operator-facing timeline
 sidecar (§8) was **REMOVED** (operator 2026-07-10: it served no purpose once the
 annotations engrave into the PDF). **Deferred, as the design stages them:** the
 Schematic layer (§5 step 5 — the planner exposes no schema instances yet);
@@ -54,12 +60,13 @@ the annotations engrave into the PDF instead.)
 "Use the lyrics field" conflates two engraving devices that do different jobs.
 The design keeps them separate:
 
-1. **The plan header** — a title/markup block under the piece title. In
-   LilyPond this extends the `\header` / `bookTitleMarkup` block
-   (`src/output/ly_score_frame.py:64`); in MusicXML it is `<credit>` /
-   `<work-title>` elements (`src/output/mx_front_matter.py`). A header is a free
-   paragraph above the first system — **it is not a lyric** and cannot be, since
-   lyrics attach to note onsets and cannot render a floating paragraph.
+1. **The plan header** (§4) — **REMOVED 2026-07-18** (it duplicated the `.trace`;
+   see the status note above). It was a title/markup block under the piece title
+   extending the LilyPond `\header` / `bookTitleMarkup` block. The standard title
+   block (title/composer/instrument, `src/output/ly_score_frame.py`) remains; only
+   the plan-dashboard extension is gone. §4 is kept below for history. A header was
+   a free paragraph above the first system — **not a lyric** — which is why it
+   could never merge with the running channel that follows.
 
 2. **The running annotation** — text aligned *to the music*: per-note **lyric
    lines** (`src/output/mx_note.py:105` already emits `<lyric number="1">`,
@@ -80,10 +87,12 @@ marks; MIDI gets a flat text stream.
   `.mxl` is **always the clean urtext** — it carries no annotation, so MuseScore
   imports it cleanly (operator 2026-07-09).
 - **Annotations engrave to the LilyPond `.ly` only, and are optional.** They are
-  OFF by default — an unannotated urtext score is the baseline — and `annotate`
-  turns the `.ly` plan header + boundary marks on. This is separate from the
-  `extended` / `degree_lyric` opt-in (the analytical scale-degree lyric, still a
-  per-output flag on both backends), never a global switch.
+  **ON by default** (2026-07-18) — the audition score is self-describing — and
+  `--no-annotate` engraves the clean urtext baseline. `annotate` turns the `.ly`
+  boundary marks on (the plan-header dashboard is no longer emitted; §4 removed).
+  This is separate from the `extended` / `degree_lyric` opt-in (the analytical
+  scale-degree lyric, still a per-output flag on both backends), never a global
+  switch.
 
 ---
 
@@ -104,7 +113,18 @@ marks; MIDI gets a flat text stream.
 
 ---
 
-## 4. The plan header
+## 4. The plan header — REMOVED 2026-07-18
+
+**Removed (2026-07-18):** the plan-header dashboard duplicated the `.trace` — the
+`.trace` already carries the key areas (`L1 KeyJourney`), the plan counts
+(`L1 Plan`), the provenance (`L1 SeedForm` + the header line) and the score
+dashboard (`Scores:`), and a second copy engraved under the title was drift risk
+with no reader (its audience was the developer/Bob/Chaz, who read the `.trace`).
+The `PlanHeader` builder, the `header_lines` / `_row` / `_DASH` renderer
+(`render.py`), the `header_block` emission (`annotation_ly.py`, `lilypond_writer.py`)
+and the annotation-sink header test were excised. The standard LilyPond title block
+(title/composer/instrument, `ly_score_frame.py`) is unaffected. The original design
+is kept below for history.
 
 One markup block, generated field-by-field from the plan/brief. Canonical forms
 (the corrections this design bakes in) are in **bold** below.
@@ -226,10 +246,12 @@ in definitions.md:
 
 - **Emit on change.** Like a key signature, a layer's channel emits only when its
   value changes. Economical, but it makes state implicit — so:
-- **Baseline.** The header must state the **initial value of every layer**, not
-  just Occasion/Form/Idiom/Key. Without the initial Section, passage function,
-  and per-voice treatment, the first change is unreadable and the reader cannot
-  reconstruct the state at bar 1.
+- **Baseline.** The initial value of every layer (not just Occasion/Form/Idiom/Key
+  — also the initial Section, passage function, and per-voice treatment) must be
+  recoverable, else the first change is unreadable and the reader cannot
+  reconstruct the state at bar 1. This baseline was the plan header's job; with the
+  header removed (§4), the bar-1 state is read from the `.trace` (`L1`/`L2` lines),
+  which is the self-describing record the running marks annotate against.
 - **Anchoring.** Each category anchors to a defined note: a cadence → its
   resolution note; a section/passage → its first note; a modulation → the first
   note in the new key. Where that note is a rest or a tie continuation (no fresh
@@ -297,12 +319,11 @@ notes and writes header-markup + lyric-lines + marks into the score sinks and a
 timeline into the publish bundle. It is downstream of engraving and never
 upstream of a note.
 
-Suggested build order:
+Suggested build order (as originally staged; steps 1 and 2 were later removed):
 
-1. Header block from `FormalPlan` + `.brief` + `PieceScores` (§4) — the cheapest,
-   highest-provenance win; no per-note anchoring needed.
-2. The plain-reading timeline (§8) — same data, operator-facing, no notation
-   dependency.
+1. ~~Header block from `FormalPlan` + `.brief` + `PieceScores` (§4)~~ — REMOVED
+   2026-07-18 (duplicated the `.trace`, §4).
+2. ~~The plain-reading timeline (§8)~~ — REMOVED 2026-07-10 (§8).
 3. Tonal + Rhetorical rehearsal marks (§5 boundaries) — modulations, cadences,
    sections.
 4. Per-voice Thematic + Textural lyric lines (§5 spans), coexisting with or

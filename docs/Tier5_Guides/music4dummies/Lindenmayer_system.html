@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Lindenmayer System (L-system)</h1>
+
+<h2>Definition</h2>
+<p>A formal grammar consisting of an alphabet of symbols, a set of production rules for rewriting symbols, and an initial axiom string. L-systems iteratively apply rules to generate increasingly complex strings, originally developed to model plant growth but adapted for algorithmic composition. In music, symbols represent notes or musical operations, and rewriting rules generate melodic or rhythmic patterns through recursive expansion.</p>
+
+<h2>Why it matters</h2>
+<p>L-systems provide a mechanism for generating self-similar, hierarchically structured music from simple rules. They excel at creating fractal-like patterns, variations with family resemblance, and formal coherence through recursive elaboration. Unlike Markov models which generate sequentially without long-range planning, L-systems build hierarchical structure explicitly through rule application. This matches how musical composition works: themes generate variations, motifs spawn elaborations, simple ideas grow into complex forms.</p>
+
+<h2>Example</h2>
+<p>Simple melodic L-system:
+Axiom: A
+Rules: A → AB, B → A
+Generation 0: A
+Generation 1: AB (apply A→AB)
+Generation 2: ABA (apply A→AB, B→A)
+Generation 3: ABAAB (apply rules to each symbol)
+If A=C quarter note, B=E quarter note, this generates: C, CE, CEA, CEACE, ... Pruning Lsystems: use turtle graphics interpretation where symbols represent pitch movements (forward=up, right=down) creating self-similar melodic contours.</p>
+
+<h2>Technical note</h2>
+<p>Context-free L-systems: rules don't consider neighboring symbols. Context-sensitive L-systems: rules depend on context (aL)A(aR) → X (rewrite A to X when left neighbor is aL and right is aR). Stochastic L-systems: multiple rules per symbol chosen probabilistically. Musical mapping: symbols → pitches, rhythms, dynamics, or structural elements. Challenges: ensuring musical sensibility (not all grammatically correct strings sound good), controlling length (exponential growth), mapping abstract symbols to concrete musical parameters. Implementation: iteratively apply rules until desired generation reached, then interpret symbols as musical events.</p>
+
+<h2>Related</h2>
+<p><a href="generative_grammar.html">generative grammar</a>, <a href="grammar-based_generation.html">grammar-based generation</a>, <a href="algorithmic_composition.html">algorithmic composition</a>, <a href="fractal_music.html">fractal music</a>, <a href="self-similarity.html">self-similarity</a></p>
+
+</body>
+</html>

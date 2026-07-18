@@ -1,20 +1,14 @@
-"""ASCII text renderers for the header block (annotation.md S4).
+"""ASCII text renderer for the running rehearsal marks (annotation.md S5).
 
-`header_lines` returns the header as text lines with the keys still ASCII
-(`Eb`), so a sink can upgrade the accidental to its glyph. The structural
-separators (middle dot, em dash) are produced from their code points (L019),
-never written as literal glyphs in source.
+`marks_by_bar` joins the coincident tonal/rhetorical marks per bar, keys still
+ASCII (`Eb`) for a sink to glyph-upgrade. The field separator (middle dot) is
+produced from its code point (L019), never a literal glyph in source.
 """
 
 from annotation import vocab
-from annotation.model import Annotation, LAYER_RHETORICAL, LAYER_TONAL, Mark, PlanHeader
+from annotation.model import Annotation, LAYER_RHETORICAL, LAYER_TONAL, Mark
 
 _DOT:  str = "\u00b7"   # MIDDLE DOT, the field separator
-_DASH: str = "\u2014"   # EM DASH
-
-
-def _row(pairs: tuple[tuple[str, str], ...]) -> str:
-    return f" {_DOT} ".join(f"{label} {value}" for label, value in pairs)
 
 
 def _mark_precedence(mark: Mark) -> tuple[int, str]:
@@ -41,25 +35,3 @@ def marks_by_bar(annotation: Annotation) -> dict[int, str]:
         )
         for bar, marks in grouped.items()
     }
-
-
-def header_lines(header: PlanHeader) -> list[str]:
-    """The plan header as text lines (S4). Keys stay ASCII for the sink to
-    glyph-upgrade; the field grouping mirrors the design's three-line block."""
-    fields = header.fields
-    lines: list[str] = [
-        _row(fields[0:5]),                          # Occasion..Key
-        _row(fields[5:11]),                         # Metre..Scope
-        _row(fields[11:14]),                        # Force..Opening register
-        "Key areas:  " + "  ".join(f"{key}@{bar}" for bar, key in header.key_areas),
-        f"Tension arc ({header.region_count} regions):  "
-        + "  ".join(f"{value:.2f}" for value in header.tension_arc),
-        "Provenance:  " + f" {_DOT} ".join(
-            f"{label} {value}".strip() for label, value in header.provenance
-        ),
-        f"Scores (diagnostic dashboard {_DASH} not a gate)",
-    ]
-    lines.extend(
-        f"  {line.name:<18} {line.value:<8} {line.gloss}" for line in header.scores
-    )
-    return lines

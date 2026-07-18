@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>MusicXML</h1>
+
+<h2>Definition</h2>
+<p>An XML-based standard for representing Western musical notation, designed for interchange between music notation programs, music theory applications, and music information retrieval systems. MusicXML encodes pitches, rhythms, articulations, dynamics, layout, and metadata, prioritizing broad software compatibility and ease of implementation. Developed by Recordare (now part of MakeMusic), MusicXML has become the de facto standard for notation interchange.</p>
+
+<h2>Why it matters</h2>
+<p>MusicXML enables seamless data transfer between notation software (Finale, Sibelius, Dorico, MuseScore), music analysis tools, and computational systems. It solves the historical problem of proprietary formats locking users into single applications. For computational musicology, MusicXML provides accessible symbolic music representation enabling analysis, transformation, and generation. Its widespread adoption makes it essential for any system needing to import/export standard music notation.</p>
+
+<h2>Example</h2>
+<p>Simple MusicXML encoding of C major scale ascending:
+```xml
+<part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+<part id="P1">
+  <measure number="1">
+    <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note>
+    <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration></note>
+    <note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration></note>
+  </measure>
+</part>
+```
+This verbose XML structure ensures machine readability and cross-platform compatibility. Applications export to MusicXML for sharing; import from MusicXML for acquiring external scores.</p>
+
+<h2>Technical note</h2>
+<p>Structure: hierarchical XML with &lt;score-partwise&gt; (parts then measures) or &lt;score-timewise&gt; (measures then parts). Elements: &lt;note&gt; (pitch, duration, articulation), &lt;attributes&gt; (key, time, clef), &lt;direction&gt; (dynamics, tempo), &lt;barline&gt; (repeat signs, endings). Compression: .mxl format (zipped MusicXML) reduces file size. Version 3.1 (2017) adds improved layout, microtones, harmony elements. Comparison with <a href="MEI.html">MEI</a>: MusicXML prioritizes interchange and implementation ease; MEI prioritizes scholarly detail and editorial apparatus. Most notation software supports MusicXML import/export. For Barok project, MusicXML enables exporting generated music to notation programs for rendering and playback.</p>
+
+<h2>Related</h2>
+<p><a href="MEI.html">MEI</a>, <a href="MIDI.html">MIDI</a>, <a href="encoding_scheme.html">encoding scheme</a>, <a href="MuseData.html">MuseData</a>, <a href="score_representation.html">score representation</a></p>
+
+</body>
+</html>

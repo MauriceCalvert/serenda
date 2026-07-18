@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>LilyPond</h1>
+
+<h2>Definition</h2>
+<p>An open-source music engraving program that produces high-quality sheet music from text-based input files. LilyPond uses a descriptive language (similar to LaTeX for text) where users specify musical content (notes, rhythms, dynamics, articulations) in plain text, and the program automatically handles layout, spacing, and formatting. The system prioritizes typographical quality, following traditional music engraving standards.</p>
+
+<h2>Why it matters</h2>
+<p>LilyPond enables programmatic music notation, making it ideal for algorithmic composition, corpus generation, and integration with computational music systems. Its text-based format facilitates version control, scripting, and automated score production—advantages for projects like Barok that generate music computationally. The open-source nature ensures accessibility and extensibility, with extensive documentation and active user community. For projects requiring professional-quality printed output from generated music, LilyPond provides superior typography compared to most commercial notation software.</p>
+
+<h2>Example</h2>
+<p>Simple LilyPond input for "Twinkle Twinkle" opening:
+```
+\relative c' {
+  \time 4/4
+  \key c \major
+  c4 c g' g | a a g2 |
+}
+```
+This produces professionally engraved output: C quarter note, C, G, G, A, A, G half note, in 4/4 time, C major. Complex scores include multiple voices, lyrics, dynamics, articulations. Advanced features: automatic part extraction from full scores, MIDI output, custom formatting via Scheme programming language.</p>
+
+<h2>Technical note</h2>
+<p>LilyPond syntax: note names (c, d, e...), durations (4=quarter, 2=half), octave indicators (' raises, , lowers), accidentals (is=sharp, es=flat), articulations (^, -, .), dynamics (\p, \f), chord notation &lt;c e g&gt;. The \relative command simplifies octave specification by assuming minimal interval from previous note. Layout engine uses sophisticated algorithms for spacing, beam grouping, and collision avoidance. Output formats: PDF, PNG, SVG. Integration: Python libraries (Abjad) provide programmatic LilyPond generation. For Barok, LilyPond enables converting generated symbolic music into readable scores.</p>
+
+<h2>Related</h2>
+<p><a href="MusicXML.html">MusicXML</a>, <a href="GUIDO.html">GUIDO</a>, <a href="ABC_notation.html">ABC notation</a>, <a href="music_engraving.html">music engraving</a>, <a href="score_rendering.html">score rendering</a></p>
+
+</body>
+</html>

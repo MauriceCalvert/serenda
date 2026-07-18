@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>N-gram Model</h1>
+
+<h2>Definition</h2>
+<p>A statistical model predicting the next item in a sequence based on the previous n-1 items, widely used for music generation. N-gram models learn probability distributions P(next | context) from training corpora: given the previous n-1 notes/chords, what note/chord typically follows? Bigram models (n=2) condition on 1 previous item, trigram models (n=3) on 2 items, etc. Generation proceeds by sampling from these conditional distributions, creating music matching statistical patterns of training data.</p>
+
+<h2>Why it matters</h2>
+<p>N-gram models provide simple, trainable approach to style-imitative generation without requiring explicit rule encoding. They capture local stylistic patterns—which melodic intervals follow which, which chord progressions are common—by learning from examples. Understanding n-gram models clarifies the relationship between statistical pattern matching and musical coherence, and reveals limitations: n-gram models produce locally plausible sequences lacking long-range structure. They're closely related to <a href="Markov_model.html">Markov models</a> (n-gram models are essentially n-th order Markov chains).</p>
+
+<h2>Example</h2>
+<p>Training trigram model on Bach chorales: count all 3-chord sequences, compute P(chord₃ | chord₁, chord₂). Generation: start with I-V, model predicts I with 70% probability, vi with 20%, iii with 10%. Sample I, continue with V-I context, repeat. Result: locally Bach-like progressions (I-V-I, ii-V-I patterns), but no long-range plan or structural coherence. Melodic trigrams trained on Mozart: learn that after C-D, E appears 40%, C 30%, F 20%, creating Mozart-like stepwise motion patterns.</p>
+
+<h2>Technical note</h2>
+<p>Training: extract all n-grams from corpus, count occurrences of each (context, next) pair, compute conditional probabilities P(next | context) = count(context→next) / count(context). Storage: hash table or trie mapping contexts to probability distributions. Generation: initialize with seed context, sample next item from learned distribution, update context (shift window), repeat. Smoothing: handle unseen n-grams using back-off (use shorter context), add-one smoothing, or interpolation. Trade-offs: larger n captures more context but requires exponentially more data, risks sparsity (many n-grams never appear). Variable-order models adapt n based on context frequency. Limitations: no global structure, repetitive patterns, difficulty with cadences/boundaries. Extensions: hierarchical n-grams (phrase-level then note-level), constraint-guided sampling (force cadential progressions).</p>
+
+<h2>Related</h2>
+<p><a href="Markov_model.html">Markov model</a>, <a href="n-gram_analysis.html">n-gram analysis</a>, <a href="statistical_generation.html">statistical generation</a>, <a href="language_model.html">language model</a>, <a href="probabilistic_model.html">probabilistic model</a></p>
+
+</body>
+</html>

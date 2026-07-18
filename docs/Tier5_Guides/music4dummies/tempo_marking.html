@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Tempo Marking</h1>
+
+<h2>Definition</h2>
+<p>A tempo marking is the word (usually Italian) placed at the head of a movement to indicate its speed and, by convention, its character: Grave, Adagio, Andante, Allegro, Presto, and the like. In the Baroque these terms named a bearing as much as a metronome number, since the metronome did not yet exist.</p>
+
+<h2>Why it matters</h2>
+<p>The tempo word is one of the first cues to a movement's <a href="affection.html">affection</a>: Grave signals weight and gravity, Allegro cheerful motion, Presto urgency. In this engine the marking is an Affekt field that, together with metre and note-density, lets the planner derive an actual bpm rather than fixing a raw number.</p>
+
+<h2>Example</h2>
+<p>Corelli's trio sonatas are laid out as chains of contrasted tempo words — a Grave, a Vivace, an Adagio, an Allegro — so the marking is what tells one dance-like or singing movement apart from its neighbours.</p>
+
+<h2>Technical note</h2>
+<p>The value is validated against a fixed vocabulary (Allegro, Grave, Presto, Adagio, Maestoso, Andante, or null); a marking such as Maestoso also imports the <a href="majestaet.html">majestät</a> character, while a Grave pairs naturally with a grief affect. See also <a href="larghetto.html">larghetto</a> for a diminutive form.</p>
+
+<h2>Related</h2>
+<p><a href="affection.html">affection</a>, <a href="affektenlehre.html">affektenlehre</a>, <a href="tension_curve.html">tension curve</a>, <a href="majestaet.html">majestät</a>, <a href="klage.html">klage</a>, <a href="larghetto.html">larghetto</a>, <a href="cantabile.html">cantabile</a></p>
+
+</body>
+</html>

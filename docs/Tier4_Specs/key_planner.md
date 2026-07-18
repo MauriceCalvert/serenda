@@ -27,6 +27,16 @@ Bar proportions: first area ~35% of total; middle areas divide the
 span up to the tonic return equally; the tonic return begins at ~80%
 of total. All positions are rounded to whole bars.
 
+These arrival bars are a **proportional centre, not a final stamp.** A
+composition_model may re-place them once the subject pair and cadence spine are
+known, through its `align_journey` hook (`composition_model/base.align_journey`,
+applied by `formal_planner`): the imitative model snaps each arrival onto a
+development-entry START bar (`entry_planner.align_journey_to_entries`) so a new key
+is established by a subject entry in it and no entry or episode straddles a key
+change. The KEY SEQUENCE (L017, from `subject_key_path`) is preserved by the hook;
+only the bars move. `allocate_key_bars` owns the proportional placement; the hook
+owns the entry-aligned refinement.
+
 Asserts `total_bars >= 8`, ascending bar positions, and all bars in
 [1, total_bars].
 

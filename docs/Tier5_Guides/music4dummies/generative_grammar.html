@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Generative Grammar</h1>
+
+<h2>Definition</h2>
+<p>A formal system of rules that can generate all valid musical structures within a given style, analogous to linguistic generative grammar. It specifies hierarchical rules for combining musical elements (notes, chords, phrases) into well-formed compositions.</p>
+
+<h2>Why it matters</h2>
+<p>Generative grammars provide a computational framework for understanding and creating music algorithmically. They make explicit the implicit rules composers follow, enabling <a href="automatic_composition.html">automatic composition</a> systems to generate stylistically coherent music rather than random note sequences. In the Barok project, understanding generative principles helps distinguish between surface patterns (vocabulary) and deeper structural rules (grammar).</p>
+
+<h2>Example</h2>
+<p>A simple generative grammar for baroque <a href="binary.html">binary</a> form might specify: Form → Section_A + Section_B, where Section_A → Theme + <a href="modulation.html">Modulation</a> + <a href="cadence.html">Cadence</a>(dominant), and Section_B → Development + Return + Cadence(tonic). Each non-terminal can further decompose into more specific musical structures, eventually reaching actual notes and <a href="chord.html">chords</a>.</p>
+
+<h2>Technical note</h2>
+<p>Musical generative grammars are typically <a href="context-free_grammar.html">context-free</a> or context-sensitive, with production rules that may include probabilistic weights to capture stylistic preferences. Unlike linguistic grammars, musical grammars must also account for temporal parallelism (multiple simultaneous voices) and hierarchical structure across multiple time scales. Implementation often uses <a href="constraint_programming.html">constraint programming</a> to enforce voice-leading rules and harmonic constraints.</p>
+
+<h2>Related</h2>
+<p><a href="context-free_music_grammar.html">context-free music grammar</a>, <a href="generative_theory_of_tonal_music.html">generative theory of tonal music</a>, <a href="grammar-based_generation.html">grammar-based generation</a>, <a href="GTTM.html">GTTM</a>, <a href="automatic_counterpoint.html">automatic counterpoint</a></p>
+
+</body>
+</html>

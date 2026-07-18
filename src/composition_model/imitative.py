@@ -189,6 +189,23 @@ class ImitativeModel(CompositionModel):
 
     # --- Seam 2: plan --------------------------------------------------------
 
+    def align_journey(
+        self,
+        *,
+        key_journey: list[tuple[int, str]],
+        pair: GeneratedSubjectPair | None,
+        voice_count: int,
+        cadences: list[CadenceSpec],
+    ) -> list[tuple[int, str]]:
+        """Snap each key arrival onto a development-entry start so nothing straddles
+        a key change (the engraver can then spell every note). KEY SEQUENCE (L017)
+        untouched -- only the arrival bars move."""
+        assert pair is not None, "the imitative model needs a subject pair"
+        return entry_planner.align_journey_to_entries(
+            key_journey=key_journey, pair=pair,
+            voice_count=voice_count, cadences=cadences,
+        )
+
     def build_sections(
         self,
         *,

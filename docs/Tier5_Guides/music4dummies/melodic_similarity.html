@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Melodic Similarity</h1>
+
+<h2>Definition</h2>
+<p>A measure of how alike two melodies are, quantifying their shared characteristics despite potential differences in exact pitches, rhythms, or keys. Melodic similarity considers multiple dimensions: <a href="interval.html">interval</a> sequences, <a href="melodic_contour.html">contour</a> (shape), rhythm, harmonic implications, and phrase structure. Computational similarity measures enable music information retrieval (finding similar tunes), plagiarism detection, variation analysis, and corpus studies of melodic relationships.</p>
+
+<h2>Why it matters</h2>
+<p>Determining melodic similarity is fundamental to understanding musical relationships—recognizing that a theme returns varied, identifying quotations or influences, classifying folk tune families, and building recommendation systems. Human similarity judgments are complex: we recognize "Twinkle Twinkle" in different keys, tempos, and embellishments, but computational systems require explicit similarity definitions. Understanding similarity measures reveals which musical features matter most for melodic identity: exact intervals, general contour, rhythmic profile, or harmonic structure.</p>
+
+<h2>Example</h2>
+<p>Mozart K. 545 opening and its recapitulation are highly similar: same interval sequence, same rhythm, same contour—only difference is octave register. The theme in development is moderately similar: same interval pattern but fragmented, different harmonization. "Twinkle Twinkle" and "Baa Baa Black Sheep" are identical melodically—100% interval and contour similarity—differing only in lyrics. Bach's fugue subject and its tonal answer are similar but not identical: some intervals adjusted to maintain key, overall contour preserved.</p>
+
+<h2>Technical note</h2>
+<p>Similarity metrics: (1) <a href="edit_distance.html">Edit distance</a>: minimum insertions/deletions/substitutions transforming one melody into another. (2) <a href="longest_common_subsequence.html">Longest common subsequence</a>: longest shared note sequence. (3) <a href="contour_analysis.html">Contour similarity</a>: correlation between up/down patterns. (4) <a href="n-gram_similarity.html">N-gram similarity</a>: overlap of n-note patterns. (5) Geometric methods: distance in pitch/time space after optimal alignment. (6) Feature-based: compute feature vectors (interval histograms, rhythm distributions), measure cosine similarity or Euclidean distance. Challenges: determining which differences matter (octave displacement trivial, single wrong note significant), handling transposition and variation, weighting different musical dimensions. For retrieval, approximate matching allows queries like "find themes similar to this motif."</p>
+
+<h2>Related</h2>
+<p><a href="edit_distance.html">edit distance</a>, <a href="melodic_contour.html">melodic contour</a>, <a href="pattern_matching.html">pattern matching</a>, <a href="approximate_matching.html">approximate matching</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
+
+</body>
+</html>

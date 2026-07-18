@@ -1,0 +1,677 @@
+ABC notation
+acciatura
+accidental
+affection
+affetto
+alberti bass
+algebraic combinatorics
+algebraic structure
+alignment algorithm
+alla breve
+allemande
+alteration
+altus
+ambitus
+anacrusis
+andamento
+anglaise
+answer
+antecedent
+anticipation
+antiphonal
+antiphon
+applied dominant
+applied leading tone
+appogiatura
+approximate pattern matching
+arc representation
+aria
+arpeggiated six-four
+arpeggio
+articulation
+articulation detection
+ascending fifths sequence
+ascending sequence
+audio feature extraction
+augmentation
+augmented interval
+augmented sixth
+augmented sixth chords
+authentic cadence
+authentic mode
+authorship attribution
+automated reduction
+automatic counterpoint
+background
+balanced binary
+bar
+bar form
+bass clef
+basso continuo
+bassus
+battaglia
+beam
+beat
+beat spectrum
+beat tracking
+binary
+borrowed chord
+boundary detection
+bourree
+breve
+burgundian cadence
+cadence
+cadence detection
+cadence types
+cadential formula
+cadential six-four
+cadenza
+cambiata
+canon
+canon types
+cantabile
+cantata
+cantus
+cantus firmus
+category theory
+chaconne
+checkerboard kernel
+chord
+chord progression analysis
+chord recognition
+chord types
+chorale
+chroma features
+chromatic
+chromatic collection
+chromatic sequence
+chromaticism
+church modes
+circle of fifths
+clef
+closely related keys
+clustering
+coda
+codetta
+comma
+common chord modulation
+common time
+common tone diminished seventh
+complement relation
+compositional techniques
+compression-based analysis
+compound interval
+compound meter
+compression
+computational counterpoint
+computational music analysis
+computational musicology
+concertato
+concertino
+concerto
+concerto grosso
+conjunct motion
+consequent
+consonance
+consort
+constant-Q transform
+constraint programming
+constraint satisfaction
+content-based retrieval
+context-free grammar
+context-free music grammar
+continuo
+contour analysis
+contrary motion
+contrapuntal
+contrapuntal devices
+corpus analysis
+COSIATEC
+counterpoint
+counterpoint at the tenth
+counterpoint at the twelfth
+countersubject
+courante
+cover song detection
+crab canon
+CREPE
+crotchet
+cube dance
+da capo
+dance forms
+deceptive cadence
+deceptive resolution
+deep learning
+demisemiquaver
+descending fifths sequence
+descending sequence
+development
+diatonic
+diatonic collection
+diatonic sequence
+dihedral group
+diminished interval
+diminished seventh
+diminution
+dimensionality reduction
+direct modulation
+disjunct motion
+dissonance
+distance metric
+distantly related keys
+dominant
+dominant function
+dominant seventh
+dorian
+dotted note
+double counterpoint
+double fugue
+duplet
+duration
+dynamic time warping
+dynamics analysis
+edit distance
+elided cadence
+elision
+embellishment
+encoding scheme
+enharmonic
+enharmonic modulation
+entropy
+episode
+equal temperament
+evaded cadence
+event-based representation
+expansion
+expectancy theory
+expectancy violation
+exposition
+expressive timing
+extension
+fantasia
+fauxbourdon
+feature extraction
+fermata
+FFT
+figured bass
+figured melody
+final
+fingerprinting
+first inversion
+first species
+folia
+foreground
+form
+form detection
+Forte set theory
+fortspinnung
+fourier transform
+fourth species
+fragmentation
+french overture
+french sixth
+french style
+fugal
+fugato
+fugue
+functional harmony analysis
+fundamental bass
+fundamental structure
+galant
+gavotte
+generative grammar
+generative theory of tonal music
+genre
+geometric music analysis
+geometric pattern matching
+german sixth
+gigue
+grace note
+grammar-based generation
+graph theory
+ground bass
+ground bass forms
+group theory
+gruppetto
+GTTM
+GUIDO
+half cadence
+harmonic analysis
+harmonic function
+harmonic function theory
+harmonic minor
+harmonic progression
+harmonic rhythm
+hemidemisemiquaver
+hemiola
+heteophonic
+heterophonic
+hexachord
+hexatonic pole
+hidden fifths
+hidden Markov model
+hidden octaves
+homorhythmic
+homophonic
+Humdrum
+hyper-hexatonic system
+imitation
+imperfect cadence
+imperfect consonance
+implicit learning
+implication-realization
+implied harmony
+information content
+information theory
+intabulation
+interrupted cadence
+interval histogram
+interval succession
+interval types
+interval vector
+intrada
+introduction
+invention
+inversion
+invertible counterpoint
+ionian
+irregular resolution
+italian overture
+italian sixth
+italian style
+just intonation
+kern format
+key
+key clarity
+key detection
+key-finding algorithm
+key signature
+Krumhansl-Schmuckler algorithm
+lament bass
+Landini cadence
+landler
+leading tone
+leading-tone transformation
+leap
+ledger line
+legato
+Lilypond
+Lindenmayer system
+liquidation
+locrian
+lombardic rhythm
+longest common subsequence
+loure
+LZMA
+LZ77
+LZ78
+lydian
+machine learning
+madrigalism
+major interval
+major scale
+Markov model
+mass
+mathematical music theory
+maximal translatable pattern
+mean tone temperament
+mediant
+MEI
+melisma
+melodic analysis
+melodic contour
+melodic devices
+melodic embellishment
+melodic expectation
+melodic minor
+melodic sequence
+melodic sequence types
+melodic similarity
+mensuration canon
+menuet
+meter
+meter detection
+meter types
+metric displacement
+Meyer-Narmour theory
+MFCC
+middleground
+MIDI
+minim
+minor interval
+minor scale
+mirror canon
+mixolydian
+modal mixture
+mode
+modulation
+modulation techniques
+modulation types
+monody
+monophonic
+mordent
+motet
+motif
+motif discovery
+motivic analysis
+motivic development
+movement
+MuseData
+musette
+music cognition
+music fingerprinting
+music information retrieval
+music recommendation
+MusicXML
+musica ficta
+nachschlag
+Needleman-Wunsch
+neighbor tone
+neo-Riemannian theory
+neapolitan sixth
+neumatic
+n-gram analysis
+n-gram model
+NIFF
+non-chord tones
+non-harmonic tones
+normal form
+note
+notes inegales
+novelty detection
+obbligato
+oblique motion
+octave
+octave displacement
+octave equivalence
+OMR
+onset detection
+onset strength
+optical music recognition
+organ point
+ornamentation
+ornament
+ostinato
+parallel fifths
+parallel major
+parallel minor
+parallel motion
+parallel octaves
+parallel transformation
+parsimony
+parsimonious voice leading
+parsons code
+partimento
+partita
+passacaglia
+passamezzo
+passepied
+passing six-four
+passing tone
+pattern
+pattern discovery
+pattern matching
+PCA
+pedal point
+pedal six-four
+perfect authentic cadence
+perfect cadence
+perfect consonance
+perfect interval
+performance analysis
+performance variation
+period
+period structure
+perplexity
+permutation group
+phrase
+phrase structure
+phrygian
+phrygian cadence
+piano roll representation
+picardy third
+pitch
+pitch class
+pitch-class histogram
+pitch-class profile
+pitch-class set
+pitch-class set theory
+pitch detection
+pitch histogram
+pitch space
+pitch-time plot
+pivot chord
+plagal cadence
+plagal mode
+plagal range
+PLR transformation
+point-set representation
+polarity
+polyphonic
+polonaise
+port de voix
+pralltriller
+PCA
+predominant function
+prelude
+prima pratica
+prime form
+probabilistic grammar
+production rule
+prolongation
+prolongational structure
+proportional canon
+pythagorean tuning
+pYIN
+quadruple counterpoint
+quaver
+query-by-example
+query-by-humming
+quintuplet
+quodlibet
+real answer
+real fugue
+real sequence
+recapitulation
+recitative
+reciting tone
+reduction
+register
+relative major
+relative minor
+relative transformation
+repeated pattern mining
+repetition
+resolution
+responsorial
+rest
+retardation
+retrograde
+retrograde inversion
+rewrite rule
+rhythm analysis
+rhythmic complexity
+rhythmic devices
+ricercar
+Riemannian transformation
+ripieno
+ripieno concerto
+ritornello
+roman numeral analysis
+romanesca
+rondeau
+rondo
+rondo form
+root
+root position
+rosalia
+rounded binary
+rule-based system
+rule of the octave
+run-length encoding
+sarabande
+scale
+scale degree
+scale types
+scherzo
+schema theory
+Schenkerian analysis
+schleifer
+Schmuckler algorithm
+schneller
+scotch snap
+second inversion
+seconda pratica
+secondary dominant
+segmentation
+self-similarity matrix
+semibreve
+semiquaver
+sentence
+sentence structure
+septuplet
+sequence
+sequence types
+Sequitur
+set class
+seventh chord
+sextuplet
+shingle-based similarity
+SIA
+SIATEC
+siciliano
+similarity metric
+similar motion
+simple interval
+simple meter
+sinfonia
+skip
+slide
+slur
+Smith-Waterman
+solfeggio
+solmization
+solo concerto
+sonata
+sonata form
+sonata-rondo
+source separation
+species counterpoint
+spectral centroid
+spectral feature
+spectral flux
+staff
+staff detection
+staccato
+statistical learning
+statistical music analysis
+statistical style analysis
+step
+STFT
+stile antico
+stile concertato
+stile francese
+stile italiano
+stretto
+stretto fugue
+strophic
+structural elements
+structural level
+structural segmentation
+style analysis
+stylometry
+subdominant
+submediant
+subject
+subset relation
+suffix array
+suffix tree
+suite
+supervised learning
+supertonic
+suspension
+syllabic
+symbol recognition
+symbolic music representation
+symbolic time
+syncopation
+syncopation measure
+t-SNE
+tactus
+tempo
+tempo estimation
+tempo giusto
+tempo ordinario
+tenor
+ternary
+tessitura
+tetrachord
+text underlay
+texture
+theme
+theme and variations
+theme discovery
+third inversion
+third species
+thorough bass
+through-composed
+tie
+timbre descriptor
+time representation
+time signature
+time-span reduction
+toccata
+tonal answer
+tonal fugue
+tonal hierarchy
+tonal sequence
+tonal tension
+tonality
+Tonnetz
+tonic
+tonic function
+tonicization
+topology
+transformation
+transformational theory
+translational equivalence class
+transposition
+transposition group
+treble clef
+triad
+trill
+trio
+trio sonata
+triple counterpoint
+triplet
+tritone
+tritone substitution
+t-SNE
+turn
+turning figure
+unsupervised learning
+urlinie
+ursatz
+variable-order Markov model
+variation form
+version identification
+verse
+verse-refrain
+versets
+visualization
+voice
+voice crossing
+voice exchange
+voice leading
+voice-leading optimization
+voice-leading reduction
+voice-leading space
+voice overlap
+voice types
+voluntary
+wavelet
+well temperament
+word painting
+YIN
+Z-relation
+Zipf's law

@@ -8,7 +8,6 @@ original single-list construction and evaluation order exactly.
 """
 
 import logging
-import math
 from fractions import Fraction
 
 from common.constants import LEAD_STRATEGY_DEFAULT
@@ -24,6 +23,7 @@ from planner.entry_planner_sections import (
     _append_development_entries,
     _append_exposition_entries,
     _append_peroration_entry,
+    _entry_bars,
 )
 from rng import RngSource
 
@@ -119,10 +119,7 @@ def plan_entries(
         rng=lead_rng,
     )
 
-    subject_bars: Fraction = sum(pair.subject_durations, Fraction(0)) / (
-        Fraction(pair.metre[0], pair.metre[1])
-    )
-    entry_bars: int = math.ceil(subject_bars)
+    entry_bars: int = _entry_bars(pair)
     assert entry_bars >= 1, f"entry_bars {entry_bars} < 1"
 
     cadence_bars: set[int] = set()

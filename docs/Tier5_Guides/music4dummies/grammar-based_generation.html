@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Grammar-Based Generation</h1>
+
+<h2>Definition</h2>
+<p>A compositional approach that uses formal grammar rules to generate music, analogous to how linguistic grammars generate sentences. The system defines rewrite rules specifying how high-level musical structures (phrases, sections) decompose into lower-level elements (motifs, notes), ensuring syntactic correctness and stylistic coherence at all hierarchical levels.</p>
+
+<h2>Why it matters</h2>
+<p>Grammar-based generation creates music with explicit structural coherence by encoding compositional rules as formal productions. Unlike purely statistical methods that generate note-by-note sequences, grammar-based systems maintain long-range dependencies, enforce form constraints, and produce hierarchically organized compositions. This approach makes generation controllable and interpretable, since each structural decision traces to specific grammatical rules.</p>
+
+<h2>Example</h2>
+<p>A simplified grammar for baroque <a href="binary.html">binary</a> form:
+Piece → Section_A Section_B
+Section_A → Theme(I) Sequence Cadence(V)
+Section_B → Development(V) Return(I) Cadence(I)
+Theme → Motif Motif_variation
+Motif → Note(1) Note(3) Note(5) Note(1)
+
+This grammar generates pieces guaranteed to have binary form structure, tonic-dominant key relationships, and motivic coherence. David Cope's EMI (Experiments in Musical Intelligence) used grammar-based methods to generate Bach-style chorales by extracting stylistic rules from corpus analysis.</p>
+
+<h2>Technical note</h2>
+<p>Implementation typically uses <a href="context-free_grammar.html">context-free grammars</a> (CFG) or attributed grammars with semantic actions. Each non-terminal represents a musical structure level; terminals are actual notes or chords. Rules may include probabilities for stochastic generation or constraints for <a href="constraint_programming.html">constraint programming</a> solvers. Parsing algorithms (CYK, Earley) can analyze existing music to infer grammatical structure. Challenge: capturing subtle stylistic details while maintaining tractable rule sets.</p>
+
+<h2>Related</h2>
+<p><a href="generative_grammar.html">generative grammar</a>, <a href="context-free_music_grammar.html">context-free music grammar</a>, <a href="L-system.html">L-system</a>, <a href="algorithmic_composition.html">algorithmic composition</a>, <a href="automatic_composition.html">automatic composition</a></p>
+
+</body>
+</html>

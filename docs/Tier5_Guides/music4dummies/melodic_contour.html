@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Melodic Contour</h1>
+
+<h2>Definition</h2>
+<p>The shape or profile of a melody traced by its pattern of rising and falling pitches, independent of specific <a href="interval.html">intervals</a>. Contour describes whether a melody ascends, descends, stays level, arches (rises then falls), or follows more complex trajectories. Contour analysis abstracts from exact pitches to capture gestural shape, recognizing that melodies with similar shapes but different intervals may share perceptual identity.</p>
+
+<h2>Why it matters</h2>
+<p>Contour is fundamental to melodic perception and memory—we recognize tunes by their shape even when exact intervals change (as in transposition or modal transformation). Understanding contour helps explain melodic effectiveness: arch contours (rise to peak, descend to close) create natural dramatic trajectories; wave contours (alternating ups and downs) maintain interest; monotonic contours (continuous rise or fall) build tension. For generation, controlling contour ensures melodic direction and goal-orientation rather than aimless wandering.</p>
+
+<h2>Example</h2>
+<p>Mozart K. 545, opening: arch contour—melody rises from C through E, G to high C (climax), then descends back toward middle register. This creates natural tension-release shape. "Twinkle Twinkle Little Star": repeated-note plateau (C-C), leap up (C-G), plateau (G-G), creating distinctive square-wave contour. Bach's fugue subjects often feature compact contours with clear apex, enabling recognition across transpositions. Beethoven's Fifth Symphony motto: down-down-down-UP (short-short-short-LONG), with final note as unexpected upward turn creating distinctive profile.</p>
+
+<h2>Technical note</h2>
+<p>Contour representations: (1) Refined contour: numeric sequence indicating direction—"Twinkle Twinkle" opening = [0,0,+1,0,-1,0] (same pitch, same, up, same, down, same). (2) Contour class: equivalence class under transposition—all melodies with same up/down pattern. (3) Contour adjacency series: compare each adjacent pair (+, -, or =). (4) Gross contour: simplified to ascending, descending, arch, inverted arch. Computational comparison: contours enable approximate pattern matching—find melodies with similar shapes despite pitch/rhythm differences. For generation, contour templates guide pitch selection: choose specific pitches satisfying desired up/down pattern.</p>
+
+<h2>Related</h2>
+<p><a href="melodic_analysis.html">melodic analysis</a>, <a href="melodic_shape.html">melodic shape</a>, <a href="climax.html">climax</a>, <a href="phrase.html">phrase</a>, <a href="contour_analysis.html">contour analysis</a></p>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Compression-Based Analysis</h1>
+
+<h2>Definition</h2>
+<p>Compression-based analysis measures musical structure and complexity by applying data <a href="compression.html">compression</a> algorithms. The principle is that compressibility indicates structure: highly regular music compresses well, while complex or random music compresses poorly. The compression ratio serves as a proxy for information content and pattern density.</p>
+
+<h2>Why it matters</h2>
+<p>This approach provides a parameter-free method for analyzing musical complexity without requiring domain-specific features or music-theoretical knowledge. It can compare different pieces, identify repetitive sections, measure stylistic consistency, and even perform <a href="authorship_attribution.html">authorship attribution</a> based on compression profiles.</p>
+
+<h2>Example</h2>
+<p>A Bach fugue with extensive motivic development and precise voice-leading rules will compress more efficiently than a free improvisation of similar length, because the fugue contains more systematic patterns and structural constraints. Using <a href="lzma.html">LZMA</a> compression on MIDI representations, the fugue might achieve 4:1 compression while the improvisation achieves only 1.5:1.</p>
+
+<h2>Technical note</h2>
+<p>Common algorithms include <a href="lz77.html">LZ77</a>, <a href="lz78.html">LZ78</a>, and <a href="lzma.html">LZMA</a> for lossless compression. The normalized compression distance (NCD) enables similarity measurement between pieces: NCD(x,y) = [C(xy) - min(C(x),C(y))] / max(C(x),C(y)), where C(·) is compressed size. This metric correlates with human perception of stylistic similarity.</p>
+
+<h2>Related</h2>
+<p><a href="compression.html">compression</a>, <a href="information_theory.html">information theory</a>, <a href="entropy.html">entropy</a>, <a href="pattern_discovery.html">pattern discovery</a>, <a href="complexity_measure.html">complexity measure</a></p>
+
+</body>
+</html>

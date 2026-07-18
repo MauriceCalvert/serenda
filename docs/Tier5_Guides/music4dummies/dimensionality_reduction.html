@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Dimensionality Reduction</h1>
+<h2>Definition</h2>
+<p>Computational techniques that transform high-dimensional data into a lower-dimensional representation while preserving essential structural relationships. Methods like <a href="pca.html">Principal Component Analysis</a>, <a href="t-sne.html">t-SNE</a>, or autoencoders reduce complex musical data (such as high-resolution <a href="chroma_features.html">chroma features</a> or <a href="spectral_features.html">spectral features</a>) to simpler representations suitable for visualization, clustering, or pattern discovery.</p>
+
+<h2>Why it matters</h2>
+<p>Musical data is inherently high-dimensional: a single second of audio can have thousands of frequency bins; a <a href="piano_roll_representation.html">piano roll</a> has 88 possible pitches. Dimensionality reduction makes this data computationally tractable and reveals hidden structure that would be impossible to detect in the original high-dimensional space. For music analysis, it enables similarity detection, style clustering, and efficient pattern matching.</p>
+
+<h2>Example</h2>
+<p>Analyzing Bach's chorales, PCA can reduce 88-dimensional piano roll data to 2-3 principal components that capture most variance, revealing that voice-leading patterns cluster into families. <a href="t-sne.html">t-SNE</a> can visualize relationships between different fugue subjects, showing which share similar contours despite different keys and intervals.</p>
+
+<h2>Technical note</h2>
+<p>Different methods preserve different properties: PCA preserves global linear structure, t-SNE preserves local neighborhood relationships, and autoencoders can learn nonlinear latent representations. For music generation, dimensionality reduction in latent space (as in <a href="vq-vae.html">VQ-VAE</a>) allows operating in a compressed domain where structure is more explicit.</p>
+
+<h2>Related</h2>
+<p><a href="pca.html">PCA</a>, <a href="t-sne.html">t-SNE</a>, <a href="feature_extraction.html">feature extraction</a>, <a href="clustering.html">clustering</a>, <a href="latent_space.html">latent space</a></p>
+
+</body>
+</html>

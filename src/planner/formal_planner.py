@@ -210,6 +210,14 @@ def plan(
         cadence_rng=cadence_rng,
         tracer=tracer,
     )
+    # Let the model re-place its key arrivals now the spine is known (the imitative
+    # model snaps them onto development-entry starts so nothing straddles a key
+    # change; the default is a no-op). Done HERE so the sections and the trace below
+    # both read the aligned journey.
+    key_journey = model.align_journey(
+        key_journey=key_journey, pair=pair,
+        voice_count=brief.voice_count, cadences=cadences,
+    )
     tracer.trace_decision(
         f"L1 SeedForm: bars={bars} "
         f"journey={'-'.join(brief.subject_key_path)} "

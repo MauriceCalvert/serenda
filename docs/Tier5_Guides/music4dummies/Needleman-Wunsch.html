@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Needleman-Wunsch Algorithm</h1>
+
+<h2>Definition</h2>
+<p>A dynamic programming algorithm for optimal sequence alignment, originally developed for comparing biological sequences (DNA, proteins) but adapted for musical applications including melody comparison, <a href="melodic_similarity.html">melodic similarity</a> measurement, and <a href="cover_song_detection.html">cover song detection</a>. The algorithm finds the best alignment between two sequences by inserting gaps to maximize similarity score, enabling comparison of melodies with different lengths or variations.</p>
+
+<h2>Why it matters</h2>
+<p>Needleman-Wunsch enables robust melody comparison handling insertions, deletions, and substitutions—essential for recognizing variations, covers, and quotations. Unlike exact string matching (which fails if a single note differs), the algorithm identifies optimal alignment despite discrepancies. This approach solves practical problems: comparing folk tune variants, detecting plagiarism, finding melodic quotations, measuring thematic similarity across pieces. Understanding the algorithm reveals computational approaches to fuzzy matching and similarity quantification.</p>
+
+<h2>Example</h2>
+<p>Comparing "Twinkle Twinkle Little Star" (C-C-G-G-A-A-G) with a variation missing one note (C-C-G-A-A-G): exact match fails, but Needleman-Wunsch aligns:
+```
+C C G G A A G
+C C G - A A G
+```
+The gap (-) indicates deletion, producing optimal alignment score. For melody comparison, notes map to symbols; match scores reward identical pitches, mismatch penalties discourage non-matching notes, gap penalties discourage insertions/deletions. The algorithm computes optimal alignment maximizing total score.</p>
+
+<h2>Technical note</h2>
+<p>Algorithm: build matrix M where M[i,j] = best alignment score for first i notes of sequence 1 and first j notes of sequence 2. Recurrence: M[i,j] = max(M[i-1,j-1] + match_score, M[i-1,j] + gap_penalty, M[i,j-1] + gap_penalty). Traceback from M[n,m] reconstructs optimal alignment. Complexity: O(n×m) time and space. Parameters: match score (+1 for identical pitches), mismatch penalty (-1 for different pitches), gap penalty (-0.5 for insertions/deletions). Adaptations for music: pitch-interval representation (transposition-invariant), rhythm weighting, contour-based scoring. Smith-Waterman variant finds local alignments (best matching subsequences) rather than global alignment. Applications: variant detection in folk music, plagiarism detection, theme identification, melodic similarity ranking.</p>
+
+<h2>Related</h2>
+<p><a href="edit_distance.html">edit distance</a>, <a href="dynamic_programming.html">dynamic programming</a>, <a href="melodic_similarity.html">melodic similarity</a>, <a href="sequence_alignment.html">sequence alignment</a>, <a href="approximate_matching.html">approximate matching</a></p>
+
+</body>
+</html>

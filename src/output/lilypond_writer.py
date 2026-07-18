@@ -99,8 +99,10 @@ def write_lilypond(
     )
     lines: list[str] = file_preamble(header)
     lines.extend(global_spine(header, geometry, mark_tokens))
-    if annotation is not None:
-        lines.extend(annotation_ly.header_block(annotation.header))
+    # The plan-header dashboard (Occasion/Form/Key/scores/provenance) is no longer
+    # engraved: it duplicates the .trace verbatim (operator 2026-07-18). The score
+    # keeps only the RUNNING analysis -- the tonal/rhetorical marks and the per-voice
+    # device/passage spans (subject/answer/stretto/inversion/episode) under the staves.
     lines.extend(["", "\\score {"])
     if grand:
         lines.extend(_grand_body(notes, tags, geometry, music, homes, voices, annotation))

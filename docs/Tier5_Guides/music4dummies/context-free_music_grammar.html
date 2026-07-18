@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Context-Free Music Grammar</h1>
+
+<h2>Definition</h2>
+<p>A context-free music grammar is a <a href="context_free_grammar.html">context-free grammar</a> specifically designed to model musical structure. It defines production rules for how musical categories (phrases, harmonies, rhythmic patterns) can be hierarchically decomposed, capturing both the syntax of musical composition and stylistic patterns specific to particular genres or composers.</p>
+
+<h2>Why it matters</h2>
+<p>Music grammars formalize intuitions about musical structure in a way that both humans and computers can process. They enable systematic generation of stylistically coherent music, automated analysis of existing pieces, and explicit comparison between different musical styles by comparing their underlying grammars.</p>
+
+<h2>Example</h2>
+<p>A grammar for Haydn <a href="minuet.html">minuets</a> might include rules like: Section → Phrase Phrase Cadence; Phrase → StrongBeat WeakBeat StrongBeat WeakBeat; StrongBeat → TriadTone | PassingTone; encoding the metric hierarchy and harmonic constraints typical of classical minuet style. Applying these rules generates new minuets with authentic Haydn-like structure.</p>
+
+<h2>Technical note</h2>
+<p>Music grammars extend standard CFGs with musical constraints: temporal ordering, harmonic compatibility, voice-leading rules. Probabilistic music grammars (PMGs) learn rule probabilities from corpora, enabling style modeling. Systems like <a href="generative_theory_of_tonal_music.html">GTTM</a> use grammar-like structures for time-span and prolongational reduction. Parsing existing music with a learned grammar reveals whether it conforms to expected structural patterns.</p>
+
+<h2>Related</h2>
+<p><a href="context_free_grammar.html">context-free grammar</a>, <a href="generative_grammar.html">generative grammar</a>, <a href="grammar_based_generation.html">grammar-based generation</a>, <a href="gttm.html">GTTM</a>, <a href="probabilistic_grammar.html">probabilistic grammar</a></p>
+
+</body>
+</html>

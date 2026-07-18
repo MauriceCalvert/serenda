@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Group Theory</h1>
+
+<h2>Definition</h2>
+<p>A branch of abstract algebra studying sets with a single binary operation satisfying closure, associativity, identity, and invertibility. In music theory, group theory formalizes symmetries and transformations: transposition, inversion, retrograde, and their combinations form mathematical groups. This framework reveals structural properties of pitch-class sets, scales, chords, and twelve-tone rows through their transformation invariants.</p>
+
+<h2>Why it matters</h2>
+<p>Group theory provides rigorous mathematical foundation for understanding musical equivalence and transformation. It explains why certain chord progressions sound similar (they belong to the same transformation class), reveals hidden symmetries in compositions, and enables systematic enumeration of musical structures. For computational music analysis and generation, group-theoretic methods offer precise tools for pattern classification, structure generation, and constraint formulation.</p>
+
+<h2>Example</h2>
+<p>The <a href="dihedral_group.html">dihedral group</a> D12 describes symmetries of the chromatic circle: 12 rotations (transpositions) and 12 reflections (inversions). Any pitch-class set can be classified by which symmetries preserve it—C major <a href="triad.html">triad</a> {C, E, G} maps to itself under transposition by 4 or 8 semitones, revealing its augmented-triad structure. The T/I group (transposition/inversion) classifies all pitch-class sets into equivalence classes: for instance, major and minor triads belong to the same class since minor is major's inversion.</p>
+
+<h2>Technical note</h2>
+<p>Common music groups: T12 (cyclic group of transpositions), TI group (transposition/inversion), T/I group (quotient group where transposition and inversion generate equivalence classes), affine group (transposition + multiplication), and geometric groups acting on chord spaces. Computational applications use Cayley graphs to visualize group structure, coset decomposition for classification, and orbit-stabilizer theorem for counting distinct structures. Implementation requires modular arithmetic and group action algorithms.</p>
+
+<h2>Related</h2>
+<p><a href="pitch-class_set_theory.html">pitch-class set theory</a>, <a href="transformation.html">transformation</a>, <a href="inversion.html">inversion</a>, <a href="transposition.html">transposition</a>, <a href="symmetry.html">symmetry</a></p>
+
+</body>
+</html>

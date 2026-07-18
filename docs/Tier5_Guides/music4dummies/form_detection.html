@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Form Detection</h1>
+<h2>Definition</h2>
+Computational analysis that automatically identifies structural boundaries and sectional organization in musical recordings or scores. Form detection algorithms segment music into meaningful units (phrases, sections, movements) and label relationships between segments (repeat, variation, contrast). The goal is reproducing human listeners' intuitive perception of where sections begin/end and how they relate.
+
+<h2>Why it matters</h2>
+Automated form detection enables large-scale music analysis, music information retrieval applications, and intelligent audio navigation (skip to chorus, jump to development section). Human formal analysis is time-consuming; computational methods can process vast libraries. Form detection also reveals whether musical structure emerges from learnable patterns or requires deeper semantic understanding. Successful algorithms validate theories about which features listeners use to perceive form.
+
+<h2>Example</h2>
+A form detection algorithm analyzing Beethoven's Symphony No. 5, first movement, should identify: exposition boundaries (where first and second themes begin/end), development section start, recapitulation return, and coda. The algorithm might use: <a href="self-similarity_matrix.html">self-similarity matrices</a> showing diagonal stripes where material repeats, <a href="novelty_detection.html">novelty curves</a> peaking at boundaries, and <a href="key_detection.html">key detection</a> tracking modulations between sections.
+
+<h2>Technical note</h2>
+Approaches include: (1) <a href="self-similarity_matrix.html">self-similarity matrices</a> with <a href="checkerboard_kernel.html">checkerboard kernels</a> detecting repeating patterns, (2) <a href="novelty_detection.html">novelty detection</a> finding abrupt feature changes at boundaries, (3) <a href="clustering.html">clustering</a> <a href="chroma_features.html">chroma</a> or <a href="MFCC.html">MFCC</a> vectors to group similar sections, (4) <a href="hidden_Markov_model.html">hidden Markov models</a> learning typical section sequences, (5) <a href="deep_learning.html">deep learning</a> trained on human-annotated formal analyses. Performance measured against human ground truth using boundary detection metrics (precision/recall/F-measure within tolerance windows).
+
+<h2>Related</h2>
+<p><a href="form.html">form</a>, <a href="boundary_detection.html">boundary detection</a>, <a href="self-similarity_matrix.html">self-similarity matrix</a>, <a href="novelty_detection.html">novelty detection</a>, <a href="segmentation.html">segmentation</a>, <a href="structure_analysis.html">structure analysis</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
+
+</body>
+</html>

@@ -7,6 +7,7 @@ entry_planner_sequence) orchestrates the three in order.
 """
 
 import logging
+import math
 from fractions import Fraction
 
 from common.constants import (
@@ -86,6 +87,40 @@ def _append_exposition_entries(
 DEVELOPMENT_EPISODE_GAP_BARS: int = MIN_EPISODE_BARS
 
 
+def _recap_bar(
+    cadences: list[CadenceSpec],
+    key_journey: list[tuple[int, str]],
+    entry_bars: int,
+) -> int:
+    """The bar the climactic peroration lands on -- the RECAP.
+
+    It is the tonic RETURN (the last home-key arrival), so the final statement
+    sounds fully in the home key and never straddles the last tour key into the
+    close (the #0167 straddle: a Dm stretto over a C grid clangs). But it is never
+    earlier than the standard pre-cadential slot (a home key that returns early
+    still earns its full dominant preparation) nor later than the slot that still
+    reserves one prep bar before the cadence (#0035). Both the development density
+    grid (its upper bound) and the peroration placement read this ONE bar, so the
+    journey's tonic return and the climax can never disagree -- the arrival jitter
+    can no longer strand the peroration a bar inside a tour key."""
+    final_cadence: CadenceSpec = max(cadences, key=lambda c: c.bar)
+    final_start: int = final_cadence.bar - final_cadence.bars + 1
+    home_key: str = key_journey[0][1]
+    tonic_return: int = max((b for b, k in key_journey if k == home_key), default=1)
+    standard_slot: int = final_start - entry_bars - DOMINANT_PREP_BARS_FINAL
+    latest_slot: int = final_start - entry_bars - DOMINANT_PREP_BARS_INTERMEDIATE
+    return min(max(tonic_return, standard_slot), latest_slot)
+
+
+def _entry_bars(pair: GeneratedSubjectPair) -> int:
+    """Bars one subject statement occupies (ceil of its span). Shared by the entry
+    grid, the journey alignment and plan_entries -- one definition (A007)."""
+    subject_bars: Fraction = sum(pair.subject_durations, Fraction(0)) / (
+        Fraction(pair.metre[0], pair.metre[1])
+    )
+    return math.ceil(subject_bars)
+
+
 def _append_development_entries(
     entries: list[EntrySpec],
     cadences: list[CadenceSpec],
@@ -115,11 +150,12 @@ def _append_development_entries(
 
     Returns the number of development entries placed (dev_index), which the
     peroration uses to pick its lead from the schedule."""
-    final_cadence: CadenceSpec = max(cadences, key=lambda c: c.bar)
-    final_start: int = final_cadence.bar - final_cadence.bars + 1
-    # The peroration entry lands here; the grid stops before it so the climactic
-    # entry + its dominant-prep episode are not overwritten.
-    peroration_bar: int = final_start - entry_bars - DOMINANT_PREP_BARS_FINAL
+    # The peroration lands on the recap bar (the tonic return); the grid stops
+    # before it so the climactic entry + its dominant-prep episode are not
+    # overwritten, and the last tour-key entries stay clear of the home key.
+    peroration_bar: int = _recap_bar(
+        cadences=cadences, key_journey=key_journey, entry_bars=entry_bars,
+    )
     dev_start: int = 1 + voice_count * entry_bars
     period: int = entry_bars + DEVELOPMENT_EPISODE_GAP_BARS
 
@@ -213,17 +249,22 @@ def _append_peroration_entry(
     taken: set[int] = set()
     for e in entries:
         taken.update(range(e.bar, e.bar + e.entry_bars))
+    # The peroration is the RECAP: it lands on the tonic-return bar (home key), the
+    # same bar the density grid reserved, so it sounds fully in the home key and
+    # never straddles a tour key into the close (#0167). Both _recap_bar and the
+    # one-bar-prep fallback reserve >= 1 prep bar (#0035); when the recap slot is
+    # taken (a cadence there) the fallback still keeps the peroration off the close.
+    # When neither is free, no peroration is placed and the freed bars become the
+    # dominant-prep episode.
     pero_bar: int = -1
     for candidate in (
-        final_start - entry_bars - DOMINANT_PREP_BARS_FINAL,
+        _recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars),
         final_start - entry_bars - DOMINANT_PREP_BARS_INTERMEDIATE,
     ):
         if candidate < 1:
             continue
         bars_used: range = range(candidate, candidate + entry_bars)
-        if any(b in cadence_bars for b in bars_used):
-            continue
-        if any(b in taken for b in bars_used):
+        if any(b in cadence_bars or b in taken for b in bars_used):
             continue
         pero_bar = candidate
         break

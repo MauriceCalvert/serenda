@@ -1,0 +1,22 @@
+<section id="rules">
+<h2>20&nbsp;· Rules &amp; the checker</h2>
+
+<p>The rule system has three layers that must not be conflated: the normative <strong>laws</strong>, the live <strong>piece checker</strong>, and the <strong>counterpoint rule data</strong>.</p>
+
+<p>The <strong>laws</strong> (<code>docs/Tier1_Normative/laws.md</code>) are a stable, id-numbered constitution — architecture (A0xx), design (D0xx), process (E0xx), language (L0xx), scope (S0xx), variation (V0xx), constraint-relaxation (R0xx), modularity (M0xx). Ids are permanent: a retired id is mapped in an appendix, never reused. Every law is either enforced by a <em>falsifiable</em> checker — one that ships with a fixture it must reject, because "a validator that has never failed proves nothing" — or is a named review-gate.</p>
+
+<h3>The piece checker</h3>
+<p>The checker reads a finished, rendered piece (a flat note list across all voices) and <em>reports</em> faults — it is a gate, not a fixer: it changes nothing and never aborts on a musical fault (that would prevent the whole piece being generated for diagnosis). It returns exactly ten fault kinds: <code>parallel_perfect</code>, <code>unprepared_dissonance</code>, <code>range</code>, <code>literal_repeat</code>, <code>section_boundary</code>, <code>unwarranted_chromatic</code>, <code>cross_relation</code>, <a class="glosslink" href="voice_crossing.html">voice_crossing</a>, <code>exposed_second</code>, <code>physical_leap</code>.</p>
+
+<p>Faults are tiered <strong>error</strong> or <strong>warning</strong>, and only errors gate the acceptance criterion; warnings stay in the trace to steer the generators. The tenth kind, <code>unprepared_dissonance</code>, is <em>contextual</em>: an error inside a <a class="glosslink" href="cadence.html">cadence</a> section (dissonance preparation is required there), a warning elsewhere — the engine never applies Fux-strict rules uniformly across all phrase positions. Fux-strict rules (leading-tone resolution, dissonance preparation, hidden motion) are cadence-scoped; <a class="glosslink" href="parallel_fifths.html">parallel perfects</a> are always errors.</p>
+
+<div class="ear"><span class="lbl">Sampling at common offsets</span> — The vertical checks sample at <em>every moment both voices are sounding</em>, not just at attacks. When one voice sustains while the other attacks they share an offset that is not an attack — sampling at attacks alone misses these. The parallel-perfect predicate is the single authority, shared by the checker <em>and</em> by the generators at source: a generator rejects a parallelling pitch before it ever reaches the checker. Guards detect; generators prevent.</div>
+
+<h3>Constraint relaxation</h3>
+<p>When voice-leading constraints conflict, the engine relaxes in a fixed priority encoded as data — highest never relaxes, lowest relaxes first. The eight tiers, from never-relax to first-to-relax: (1) range and duration; (2) <a class="glosslink" href="voice_crossing.html">voice crossing</a> (except intentional <a class="glosslink" href="invertible_counterpoint.html">invertible counterpoint</a>); (3) parallel perfects (last resort); (4) cross-relations; (5) cross-bar repetition; (6) ugly melodic intervals; (6.5) hidden fifths/octaves; (7) consecutive same-direction leaps; (8) step-recovery after a leap. Relaxing <em>within</em> this hierarchy is sanctioned and logged — it is explicitly not a degrading fallback.</p>
+
+<p>The rule system is not user-facing configuration — there are no flags to turn laws on or off; they are structural invariants enforced on every compose. What a developer controls is the severity tier a fault sits in, a per-section crossing exemption, the relaxation-order data, and the per-instrument range and leap bounds passed from the scoring.</p>
+
+@@TABLE rules@@
+@@GLOSS rules@@
+</section>

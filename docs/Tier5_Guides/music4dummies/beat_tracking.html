@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Beat Tracking</h1>
+
+<h2>Definition</h2>
+<p>Computational process of automatically detecting and marking the temporal locations of <a href="beat.html">beats</a> in audio recordings. Algorithms analyze <a href="onset_detection.html">onset</a> patterns, spectral flux, and energy variations to identify the regular pulse and its phase alignment within the music.</p>
+
+<h2>Why it matters</h2>
+<p>Accurate beat tracking enables <a href="tempo.html">tempo</a>-synchronous analysis, automatic transcription, beat-aligned audio effects, and music synchronization tasks. It's fundamental to <a href="music_information_retrieval.html">music information retrieval</a>, allowing computational systems to understand temporal structure without symbolic notation. Essential for studying expressive timing and performance variation.</p>
+
+<h2>Example</h2>
+<p>A beat tracker analyzing a recording of Bach's <a href="brandenburg_concerto.html">Brandenburg Concerto</a> No. 3 would identify each quarter-<a href="note.html">note</a> pulse despite variations in performers' timing. For Mozart's Piano Sonata K. 545, the system would track beats through <a href="tempo.html">tempo</a> fluctuations, <a href="rubato.html">rubato</a>, and ornamental figuration. Comparing tracked beats across multiple recordings reveals interpretive differences.</p>
+
+<h2>Technical note</h2>
+<p>Approaches include: <a href="onset_detection.html">onset strength</a> followed by peak picking, dynamic programming to find optimal beat path, probabilistic models (<a href="hidden_markov_model.html">HMMs</a>), particle filters, recurrent neural networks. Challenges: handling <a href="syncopation.html">syncopation</a>, identifying downbeats versus other <a href="beat.html">beats</a>, adapting to <a href="tempo.html">tempo</a> changes, distinguishing metric levels. Uses <a href="beat_spectrum.html">beat spectrum</a> for initial <a href="tempo.html">tempo</a> estimation.</p>
+
+<h2>Related</h2>
+<p><a href="beat.html">beat</a>, <a href="onset_detection.html">onset detection</a>, <a href="tempo_estimation.html">tempo estimation</a>, <a href="beat_spectrum.html">beat spectrum</a>, <a href="meter_detection.html">meter detection</a>, <a href="downbeat_detection.html">downbeat detection</a>, <a href="music_information_retrieval.html">music information retrieval</a></p>
+
+</body>
+</html>

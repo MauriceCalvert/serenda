@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Kern Format</h1>
+
+<h2>Definition</h2>
+<p>A plain-text music representation format developed as part of the <a href="Humdrum.html">Humdrum</a> toolkit for encoding Western musical scores. Kern uses ASCII characters to represent pitch (letter names with octave numbers), duration (numeric values), and musical attributes (stems, beams, ties, slurs). The format emphasizes human readability and computational tractability, enabling systematic corpus analysis and music information retrieval.</p>
+
+<h2>Why it matters</h2>
+<p>Kern provides a standard encoding for scholarly music corpora, enabling researchers to analyze thousands of scores computationally. Its plain-text format facilitates version control, scripting, and algorithmic manipulation impossible with proprietary binary formats. Major digital music libraries (KernScores, CCARH) use kern encoding, making it essential for computational musicology research. For music generation systems like Barok, kern format offers a well-documented, parseable representation for input/output.</p>
+
+<h2>Example</h2>
+<p>Simple kern encoding of "Twinkle Twinkle" opening:
+```
+**kern
+*clefG2
+*k[]
+*C:
+4c
+4c
+4g
+4g
+4a
+4a
+2g
+*-
+```
+This represents: quarter note C, C, G, G, A, A, half note G in treble clef, C major. Complex example with multiple voices uses multiple spines (columns) for simultaneous parts. Duration: 4=quarter, 2=half, 1=whole, 8=eighth. Pitch: lowercase=octave 4, uppercase=octave 3, additional octave indicators (cc=C5, CC=C2).</p>
+
+<h2>Technical note</h2>
+<p>Kern syntax: pitch class (c,d,e,f,g,a,b), octave (case + additional letters), duration (reciprocal: 4=quarter, 8=eighth), accidentals (# for sharp, - for flat, n for natural), dots (. for dotted), ties/slurs ([[, ]]), beaming (L,J for beam starts/ends), rests (r). Tandem interpretations (*clef, *key, *time) specify context. Multiple spines enable polyphonic encoding with tab-separated columns. The Humdrum toolkit provides tools for transposition, analysis, extraction, and conversion. Parsing requires state machine tracking interpretations and spine structure.</p>
+
+<h2>Related</h2>
+<p><a href="Humdrum.html">Humdrum</a>, <a href="MusicXML.html">MusicXML</a>, <a href="GUIDO.html">GUIDO</a>, <a href="ABC_notation.html">ABC notation</a>, <a href="encoding_scheme.html">encoding scheme</a></p>
+
+</body>
+</html>

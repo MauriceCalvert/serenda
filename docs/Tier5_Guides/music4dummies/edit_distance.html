@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Edit Distance</h1>
+<h2>Definition</h2>
+<p>A <a href="distance_metric.html">distance metric</a> that counts the minimum number of single-element operations (insertions, deletions, substitutions) needed to transform one sequence into another. For melodies represented as pitch sequences, edit distance quantifies dissimilarity: fewer edits mean more similar melodies. The Levenshtein distance is the standard edit distance, treating all operations as equally costly.</p>
+
+<h2>Why it matters</h2>
+<p>Edit distance provides an intuitive measure of melodic similarity robust to small variations, making it valuable for finding melodic variants, detecting quotations, and identifying theme transformations. It handles sequences of different lengths naturally, unlike fixed-length comparison methods. For music analysis, edit distance reveals how closely related different passages are despite differences in length or ornamentation.</p>
+
+<h2>Example</h2>
+<p>Bach's Art of Fugue subject and its <a href="inversion.html">inversion</a> have high pitch-based edit distance (most notes differ) but low <a href="contour.html">contour</a> edit distance (shapes match). Comparing the opening of Haydn's "Surprise" Symphony to its development shows how small melodic edits (substituting one or two notes) create variation. Analyzing folk song variants reveals which versions are closest to presumed originals.</p>
+
+<h2>Technical note</h2>
+<p>Edit distance is computed via dynamic programming in O(mn) time for sequences of length m and n. The algorithm builds a matrix where each cell contains the minimum cost to align prefixes. Variants include weighted edit distance (different costs for different operations) and constrained edit distance (limiting types of allowed operations). The Needleman-Wunsch and Smith-Waterman algorithms adapt edit distance for local sequence alignment.</p>
+
+<h2>Related</h2>
+<p><a href="distance_metric.html">distance metric</a>, <a href="sequence_alignment.html">sequence alignment</a>, <a href="melodic_similarity.html">melodic similarity</a>, <a href="dynamic_time_warping.html">dynamic time warping</a>, <a href="approximate_pattern_matching.html">approximate pattern matching</a></p>
+
+</body>
+</html>

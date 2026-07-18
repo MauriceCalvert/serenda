@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>L-system</h1>
+
+<h2>Definition</h2>
+<p>See <a href="Lindenmayer_system.html">Lindenmayer system</a>. L-system is the abbreviated form referring to the formal rewriting grammar invented by Aristid Lindenmayer for modeling biological growth, subsequently adapted for algorithmic music generation. The system generates complex strings through iterative application of substitution rules to an initial axiom.</p>
+
+<h2>Why it matters</h2>
+<p>L-systems provide a powerful formalism for generating hierarchical, self-similar musical structures. Their recursive nature creates patterns that feel organically grown rather than randomly assembled. The technique bridges mathematical formalism with aesthetic appeal, demonstrating how simple rules can produce complex, interesting outputs—a key insight for computational music generation.</p>
+
+<h2>Example</h2>
+<p>Dragon curve L-system adapted for melody:
+Axiom: F
+Rules: F → F+G, G → F-G
+Interpretation: F = play C and move up, G = play E and move up, + = turn right (move down instead), - = turn left (move up instead)
+This generates: F, F+G, F+G+F-G, F+G+F-G+F+G-F-G, ...
+Creating self-similar melodic contours. Many contemporary composers use L-systems to generate fractal-like melodic structures maintaining unity through recursive generation.</p>
+
+<h2>Technical note</h2>
+<p>See <a href="Lindenmayer_system.html">Lindenmayer system</a> for full technical details. Key properties: context-free vs. context-sensitive rules, deterministic vs. stochastic expansion, interpretation mappings from symbols to musical parameters. Implementation requires: symbol rewriting engine, interpretation function mapping symbols to notes/rhythms, pruning strategies to control output length. Musical applications include: melodic generation, rhythmic pattern creation, formal structure specification, voice-leading rule systems.</p>
+
+<h2>Related</h2>
+<p><a href="Lindenmayer_system.html">Lindenmayer system</a>, <a href="generative_grammar.html">generative grammar</a>, <a href="algorithmic_composition.html">algorithmic composition</a>, <a href="fractal_music.html">fractal music</a>, <a href="recursive_structure.html">recursive structure</a></p>
+
+</body>
+</html>

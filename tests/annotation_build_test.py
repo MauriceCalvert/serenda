@@ -8,7 +8,6 @@ the validator's reject fixtures.
 from fractions import Fraction
 
 from annotation.build import build_annotation
-from annotation.render import header_lines
 from annotation.model import (
     LAYER_TEXTURAL,
     LAYER_THEMATIC,
@@ -116,9 +115,12 @@ class CheckHeader:
         )
 
     def check_provenance_date_has_no_label(self) -> None:
-        line = next(l for l in header_lines(_annotation().header) if l.startswith("Provenance"))
-        assert line.rstrip().endswith("MMXXVI-07-08")
-        assert "date MMXXVI" not in line
+        # The date closes the provenance with a BARE value (empty label, S4), so a
+        # sink prints it without a "date" key. Checked on the header DATA now that
+        # the header is no longer engraved.
+        provenance = _annotation().header.provenance
+        assert any(v.endswith("MMXXVI-07-08") for lbl, v in provenance if lbl == "")
+        assert all(lbl != "date" for lbl, _ in provenance)
 
 
 class CheckRunning:

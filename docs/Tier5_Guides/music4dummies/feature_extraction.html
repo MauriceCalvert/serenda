@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Feature Extraction</h1>
+<h2>Definition</h2>
+The computational process of converting raw musical data (audio waveforms or symbolic notation) into meaningful numeric descriptors that capture relevant musical properties. Features can describe pitch (<a href="chroma_features.html">chroma features</a>, fundamental frequency), rhythm (<a href="onset_detection.html">onset times</a>, <a href="beat_tracking.html">beat positions</a>), timbre (<a href="MFCC.html">MFCCs</a>, spectral centroid), harmony (<a href="chord_recognition.html">chord labels</a>), or structure (<a href="boundary_detection.html">segment boundaries</a>).
+
+<h2>Why it matters</h2>
+Feature extraction transforms music into representations suitable for computational analysis, machine learning, and music information retrieval. Raw audio contains millions of sample values; features reduce this to tractable dimensions while preserving musically relevant information. Well-designed features enable tasks like genre classification, melody extraction, <a href="cover_song_detection.html">cover song detection</a>, and automated transcription.
+
+<h2>Example</h2>
+A 30-second audio clip at 44.1 kHz contains 1.3 million sample values. Feature extraction might reduce this to: a 12-dimensional chroma vector per 0.5-second frame (capturing pitch content), MFCC coefficients (capturing timbre), beat positions (capturing rhythm), and key estimate (capturing tonality). These few hundred values retain information needed for most music analysis tasks while discarding irrelevant detail.
+
+<h2>Technical note</h2>
+Feature extraction pipelines typically: (1) convert audio to spectral representation via <a href="FFT.html">FFT</a> or <a href="constant-Q_transform.html">constant-Q transform</a>, (2) compute low-level features from spectra (spectral centroid, zero-crossing rate, energy), (3) derive mid-level features (chroma, MFCCs, onsets), (4) aggregate over time windows to produce high-level descriptors (tempo, key, average timbre). Symbolic feature extraction from MIDI or MusicXML focuses on pitch intervals, duration patterns, and harmonic content without audio analysis.
+
+<h2>Related</h2>
+<p><a href="audio_feature_extraction.html">audio feature extraction</a>, <a href="chroma_features.html">chroma features</a>, <a href="MFCC.html">MFCC</a>, <a href="spectral_analysis.html">spectral analysis</a>, <a href="music_information_retrieval.html">music information retrieval</a>, <a href="FFT.html">FFT</a></p>
+
+</body>
+</html>

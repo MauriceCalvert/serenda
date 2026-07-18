@@ -138,11 +138,13 @@ def _maybe_engrave(
     annotate: bool,
 ) -> tuple[Path | None, Path | None]:
     """Publication notation (notation_output.md): the SAME composed score, engraved
-    to MusicXML + LilyPond at the IO edge. Opt-in (the SERENDA_NOTATION=1 knob, or an
-    explicit caller override): the corpus paths are untouched when off. `annotate`
-    (annotation.md) forces engraving on and writes the plan header + boundary marks
-    into the LilyPond `.ly`; the `.mxl` stays the clean urtext MuseScore imports
-    (operator 2026-07-09). Annotation is OFF by default (a clean urtext everywhere)."""
+    to MusicXML + LilyPond at the IO edge. `annotate` (annotation.md) forces engraving
+    on and writes the running analysis -- the tonal/rhetorical boundary marks and the
+    per-voice device/passage spans (subject/answer/stretto/inversion/episode) -- into
+    the LilyPond `.ly`; the plan-header dashboard is NOT engraved (it duplicates the
+    .trace, operator 2026-07-18). The `.mxl` stays the clean urtext MuseScore imports
+    (operator 2026-07-09). Annotation is ON by default (operator 2026-07-18); a bare
+    SERENDA_NOTATION/notation override still engraves the urtext without the analysis."""
     engrave: bool = annotate or (NOTATION_OUTPUT if notation is None else notation)
     if not engrave:
         return None, None

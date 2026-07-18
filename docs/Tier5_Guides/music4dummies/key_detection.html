@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Key Detection</h1>
+
+<h2>Definition</h2>
+<p>The computational task of automatically identifying the <a href="key.html">key</a> or keys present in a musical recording or score. Key detection analyzes pitch content, harmonic progressions, and cadential patterns to estimate the tonal center. Also called key finding or key identification. The task becomes more complex when music modulates frequently or uses chromaticism that obscures tonal center.</p>
+
+<h2>Why it matters</h2>
+<p>Accurate key detection enables music information retrieval (searching by key, transposition for comparison), automatic transcription (constraining pitch recognition to likely diatonic pitches), and music analysis (tracking modulations, identifying key relationships). For generation systems, knowing the target key constrains harmonic and melodic choices. Key detection also serves as preprocessing for other analysis tasks that benefit from knowing the tonal context.</p>
+
+<h2>Example</h2>
+<p>Given Mozart K. 545 audio or score, a key detection algorithm should identify C major as the primary key, detecting modulation to G major in measures 14-28, then return to C major. The algorithm might analyze pitch-class histogram: in C major sections, C, E, and G appear frequently, with C emphasized on strong beats. During G major section, G, B, and D dominate. Cadence detection confirms these key identities: authentic cadences on C in opening/closing, authentic cadence on G in middle section.</p>
+
+<h2>Technical note</h2>
+<p>Common approaches: (1) <a href="Krumhansl-Schmuckler_algorithm.html">Krumhansl-Schmuckler algorithm</a> correlates pitch-class distribution with major/minor key profiles, (2) Hidden Markov Models track key changes through sequences, (3) template-matching compares chromagram features with key profiles, (4) machine learning classifiers trained on labeled data. Challenges: modulation (multiple keys), chromaticism (ambiguous key signals), modal mixture (conflicting major/minor signals). Evaluation uses annotated datasets with ground-truth keys. Output: single key (for monophonic passages), key sequence (for modulating passages), or key probabilities (representing uncertainty).</p>
+
+<h2>Related</h2>
+<p><a href="key_finding.html">key finding</a>, <a href="Krumhansl-Schmuckler_algorithm.html">Krumhansl-Schmuckler algorithm</a>, <a href="key.html">key</a>, <a href="pitch-class_profile.html">pitch-class profile</a>, <a href="chromagram.html">chromagram</a></p>
+
+</body>
+</html>
