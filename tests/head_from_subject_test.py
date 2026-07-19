@@ -12,6 +12,7 @@ import pytest
 from common.testing.dto_builders import a_pair, a_zones
 from figuration.melody_core.head_from_subject import (
     cell_from_subject_pair,
+    kopfmotiv_seats,
     spin_model_from_subject_pair,
 )
 
@@ -69,6 +70,23 @@ def check_rejects_kopfmotiv_wider_than_reach_budget():
     )
     with pytest.raises(AssertionError, match="reach"):
         cell_from_subject_pair(pair)
+
+
+def check_kopfmotiv_seats_accepts_in_budget_rejects_over_reach():
+    """kopfmotiv_seats is the NON-throwing seatability pre-check the fortspinnung draw uses
+    (#0164): True at the budget boundary (reach 5, a diatonic sixth), False one step wider
+    (reach 6, a seventh) -- the exact pair cell_from_subject_pair throws on. Falsifiable: a
+    check that ignored reach, or was off-by-one on the cap, would seat the reach-6 pair."""
+    at_budget = a_pair(
+        subject_pitch_levels=[0, 5],      # reach 5 == the cap
+        subject_durations=[_Q, _Q], zones=a_zones(kopfmotiv_end=2),
+    )
+    over_reach = a_pair(
+        subject_pitch_levels=[0, 6],      # reach 6 > cap -- the pair cell_from_subject_pair rejects
+        subject_durations=[_Q, _Q], zones=a_zones(kopfmotiv_end=2),
+    )
+    assert kopfmotiv_seats(pair=at_budget) is True
+    assert kopfmotiv_seats(pair=over_reach) is False
 
 
 def check_rejects_arrays_shorter_than_kopfmotiv():

@@ -49,6 +49,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.fortspinnung_subject_draw import draw_seatable_subject
 from figuration.figuration_renderer import render_figuration
 from figuration.melody_core.head_from_subject import (
     cell_from_subject_pair,
@@ -203,8 +204,12 @@ class FortspinnungModel(CompositionModel):
         # The piece's cell MUST come from the subject generator (operator LAW
         # 2026-07-13), deterministic on brief.seed. Only the subject's kopfmotiv is used
         # (via cell_from_subject_pair); the answer/countersubject are generated but unused.
-        pair: GeneratedSubjectPair = subject_source.generate(brief=brief)
-        return pair
+        # The HEAD seats the kopfmotiv as a spun_gesture whose seat reserves the cell's
+        # reach; a subject whose kopfmotiv over-reaches would abort the Form, so draw the
+        # subject whose kopfmotiv SEATS -- deterministic re-draw on the ~10% that don't (#0164).
+        return draw_seatable_subject(
+            brief=brief, subject_source=subject_source, tracer=tracer,
+        )
 
     def build_sections(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,

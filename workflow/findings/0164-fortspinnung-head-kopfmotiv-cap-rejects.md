@@ -2,7 +2,7 @@
 id: 0164
 slug: fortspinnung-head-kopfmotiv-cap-rejects
 severity: low
-disposition: open
+disposition: implemented
 scope: composition_model.fortspinnung, figuration.melody_core
 rules: [L021]
 blocked_by: []
@@ -71,3 +71,33 @@ Scoped both options concretely:
 Either way the re-selected subjects are a musical-surface change on the 6 seeds that wants the
 operator's ear, and the value is a robustness debt, not a blocking fault. Left open for an
 operator-chosen design + audit.
+
+## Resolution (2026-07-19) -- option 3, the localized deterministic re-draw
+
+The operator chose to ship the localized re-draw (superseding the overnight skip above). Fixed
+feasibility at the DRAW, not by narrowing the subject grammar and not by touching the shared
+generator's selection core:
+
+- `figuration.melody_core.head_from_subject.kopfmotiv_seats(pair) -> bool` -- a NON-throwing
+  seatability pre-check (reach <= `_KOPFMOTIV_REACH_CAP`), sharing the interval extraction with
+  `cell_from_subject_pair` via a new `_kopfmotiv_intervals` helper (A007).
+- `composition_model.fortspinnung_subject_draw.draw_seatable_subject(...)` -- a bounded (L011),
+  deterministic (A005, seed offset, no RNG) re-draw: the natural draw if its kopfmotiv seats,
+  else the next seed-offset draw that does; asserts with a fix-naming message if none seats in
+  the budget (never a silent fallback, L021). `FortspinnungModel.generate_pair` now calls it.
+
+Key property: the offset reshapes ONLY the drawn subject (the caller keeps `brief.seed` for the
+rest of the pipeline), and the FIRST draw wins for every already-seating seed -- so a seating seed
+is byte-identical to the pre-fix first-draw-wins selection, and only an over-reaching seed
+re-selects. No change to the shared subject generator; no change to fugue/invention/other genres.
+
+### Falsifiable checks (all green)
+- `tests/head_from_subject_test.py::check_kopfmotiv_seats_accepts_in_budget_rejects_over_reach`
+  -- reach 5 seats, reach 6 does not (the exact pair `cell_from_subject_pair` throws on).
+- `tests/fortspinnung_subject_draw_test.py` -- re-draws an over-reaching seed to a seating one;
+  draws a seating seed EXACTLY once at its own seed (byte-identity guard); asserts on exhaustion.
+- Compose confirmation: `fortspinnung_form Em/1003` FAILED on master (`kopfmotiv reach 6 diatonic
+  steps exceeds the spun-seat budget`) and now composes 0-error (32 bars, 508 notes); the `.trace`
+  logs the re-draw. A minor-seed spot-sweep (Em/Am/Dm 1000-1004) composes 0-error with 0 re-draws
+  on the already-seating seeds (byte-identity preserved). The re-draw budget (12) sits above the
+  observed worst case (an Em seed needed 5 re-draws).

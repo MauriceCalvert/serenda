@@ -61,6 +61,30 @@ def _reach(intervals: tuple[int, ...]) -> int:
     return hi - lo
 
 
+def _kopfmotiv_intervals(pair: GeneratedSubjectPair) -> tuple[int, ...]:
+    """The kopfmotiv's signed diatonic intervals -- consecutive diffs of
+    ``subject_pitch_levels[:kopfmotiv_end]``. Shared by the cell builder and the
+    seatability check (A007); asserts the pair covers its declared kopfmotiv."""
+    k: int = pair.zones.kopfmotiv_end
+    assert k >= 2, (
+        f"kopfmotiv has {k} note(s); a spun cell needs at least 2 (one interval). "
+        f"Widen the subject generator's kopfmotiv zone (zones.kopfmotiv_end)."
+    )
+    levels: list[int] = pair.subject_pitch_levels
+    assert len(levels) >= k, (
+        f"subject pair too short for its kopfmotiv_end={k}: "
+        f"pitch_levels={len(levels)}. The pitch levels must cover the kopfmotiv."
+    )
+    return tuple(levels[i + 1] - levels[i] for i in range(k - 1))
+
+
+def kopfmotiv_seats(pair: GeneratedSubjectPair) -> bool:
+    """True iff the pair's kopfmotiv reach fits the HEAD ``spun_gesture`` seat budget
+    (``_KOPFMOTIV_REACH_CAP``). The NON-throwing pre-check a genre draw consults to
+    re-select a seatable subject BEFORE ``cell_from_subject_pair`` would assert (#0164)."""
+    return _reach(_kopfmotiv_intervals(pair)) <= _KOPFMOTIV_REACH_CAP
+
+
 def cell_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
     """The generated subject's KOPFMOTIV as a spun ``GestureCell`` (signed diatonic
     intervals + coupled rhythm). Pure and deterministic: a function of the pair only.
@@ -68,20 +92,12 @@ def cell_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
     Rejects at source (no fallback) a kopfmotiv too short to carry an interval, a pair
     whose parallel arrays disagree, or a kopfmotiv wider than the spun seat's reach
     budget -- each with a message naming the fix."""
+    intervals: tuple[int, ...] = _kopfmotiv_intervals(pair)
     k: int = pair.zones.kopfmotiv_end
-    assert k >= 2, (
-        f"kopfmotiv has {k} note(s); a spun cell needs at least 2 (one interval). "
-        f"Widen the subject generator's kopfmotiv zone (zones.kopfmotiv_end)."
-    )
-    levels: list[int] = pair.subject_pitch_levels
     durations: list = pair.subject_durations
-    assert len(levels) >= k and len(durations) >= k, (
+    assert len(durations) >= k, (
         f"subject pair too short for its kopfmotiv_end={k}: "
-        f"pitch_levels={len(levels)}, durations={len(durations)}. The pair's parallel "
-        f"arrays must each cover the kopfmotiv."
-    )
-    intervals: tuple[int, ...] = tuple(
-        levels[i + 1] - levels[i] for i in range(k - 1)
+        f"durations={len(durations)}. The durations must cover the kopfmotiv."
     )
     cell_durations: tuple = tuple(durations[:k])
     assert len(cell_durations) == len(intervals) + 1, (
