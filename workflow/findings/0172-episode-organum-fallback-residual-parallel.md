@@ -2,7 +2,7 @@
 id: 0172
 slug: episode-organum-fallback-residual-parallel
 severity: medium
-disposition: open
+disposition: implemented
 scope: episode
 rules: [D013, R014, D015]
 blocked_by: []
@@ -81,3 +81,42 @@ whole imitative corpus (fugue/invention/sinfonia/ricercar/gigue/fughetta) -- an 
 surface change (E008) that needs the operator's ear, not Bob's floor, to accept. Distinct
 root and site from #0167 (that is the JOINT solve; this is the organum FALLBACK) -- the two
 do NOT share one small fix. Left open for a focused solver session the operator can audit.
+
+## Resolution (operator ruling 2026-07-19)
+
+The organum fallback is **not** made parallel-clean. Cleaning it would hide a real
+infeasibility -- the subject fragment at that bar genuinely cannot be developed as a
+clean two-voice texture against its own pinned leader. Per the operator ("fallback must
+remain as an error, with a message explaining why the failure occurred"; cf. the
+standing "fallback is a sin" steer), the fix surfaces the degrade honestly instead of
+papering over it:
+
+- `episode/render_repetition_solve.py::_organum_win` now logs the fallback at **ERROR**
+  level (was a silent `WARNING`), so **every** organum degrade is loud -- not only the
+  bar that happens to leave a checker-visible parallel. On `fughetta C/42` bars 12, 15,
+  23, 30 all fall to organum; only bar 23 left a residual parallel, so the other three
+  degraded invisibly before this change.
+- The ERROR message explains the **root cause** and where to fix it: no rhythmic
+  transform, even with the follower's structural tones free across a full diatonic
+  octave, could seat the follower against the pinned leader without a parallel-perfect or
+  an unprepared strong-beat dissonance; the subject fragment is not two-voice-developable
+  at this register; **fix at source** (subject generation / register seat), not in the
+  episode renderer.
+- The residual parallel **stays reported** by the checker (the counted error is
+  unchanged; D010 keeps the checker the sole fault authority). The piece still renders so
+  it remains auditionable (D015).
+
+Verified: `fughetta C/42` (BLAS threads capped, see below) still composes -- 1 checker
+error (the bar-23 residual `parallel_perfect at 23: 62/50 -> 64/52`) plus four ERROR
+lines (bars 12/15/23/30) explaining each degrade. Falsifiable coverage:
+`tests/episode_infeasible_fallback_test.py` now asserts the fallback is a first-class
+`logging.ERROR` (reverting to `WARNING` fails the test).
+
+### Environment note (compose reliability)
+
+The repros only reproduce with the BLAS thread pool capped
+(`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1`). Without it, on this
+machine `tools/compose.py` blows up OpenBLAS memory (`Memory allocation still failed
+after 10 retries` -> `bad allocation`), the worker pool is killed mid-compose, and the
+crashed workers emit garbage pieces (voice-0 register overflow to pitch 100+, fault
+floods, hard "FAILED" reasons). Every result under memory pressure is unreliable.

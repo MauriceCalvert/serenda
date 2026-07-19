@@ -2,7 +2,7 @@
 id: 167
 slug: imitative-development-sustain-straddle-parallel
 severity: medium
-disposition: open
+disposition: wontfix
 scope: composition_model/imitative, episode
 rules: [L017]
 blocked_by: []
@@ -91,3 +91,36 @@ per the one rule I did not write it. Distinct site from #0172 (this is the JOINT
 is the organum FALLBACK) -- they do NOT share one small root fix, contrary to the batch
 assessment's grouping. Left open for a focused, operator-audited solver session; the gigue
 remains auditionable at 7/8 without it.
+
+## WONTFIX 2026-07-19 (operator ruling) -- repro is STALE, does not reproduce on current master
+
+`gigue --home-key G --seed 47` no longer reaches the `59/8` episode parallel on current
+master (`d0310e9`, BLAS threads capped so the compose is reliable -- see finding 0172's
+environment note). It now FAILS earlier and differently:
+
+```
+47    FAILED: note at onset 1/32 (voice 0): duration 1/32 is off the 1/16 grid
+```
+
+No episode is reached, no organum fallback fires (no `#0069` marker in log or trace), and
+the `59/8` joint-solve parallel never occurs. A commit after this finding's diagnosis
+(`125afcb`) -- the subject-scorer refactor `f00bfe9` and/or the kopfmotiv work `d0310e9`
+-- changed the gigue's subject so it now emits a 1/32 note that trips the 1/16-grid check
+before the episode. The finding's repro is therefore no longer valid.
+
+Additionally, reading the joint solver (`solver_pair.py`), its `both_move` HC3 on the
+merged grid is **equivalent** to the checker's consecutive-vertical `is_parallel_perfect_pair`
+test for a plain both-move parallel: at a merged position where both voices attack, the
+DP's `(l_pv, f_pv) -> (l_c, f_c)` transition IS the checker's consecutive vertical pair,
+and `both_move` (`l_dir != 0 and f_dir != 0`) matches the checker's `da != 0`/`db != 0`.
+So the straddle mechanism this finding claims cannot be reconstructed from the code alone
+-- it needs a live repro to inspect. Without one, editing `solver_pair` would be an
+unverifiable speculative change (the way_of_working "verify once confirms a prediction" is
+impossible).
+
+BLOCKED on a fresh repro: either (a) a re-pinned imitative seed
+(fugue/invention/sinfonia/ricercar/gigue) that still ships the joint-solve straddle as a
+single isolated error, or (b) first fix the gigue subject-rhythm defect (1/32 off the 1/16
+grid) that currently masks the episode. Only then can the joint-solve realised-surface fix
+be designed and verified. Distinct from finding 0172 (that is the organum FALLBACK, now
+resolved as a first-class explained error); this is the JOINT solve.

@@ -2,11 +2,14 @@
 the compose. When no transform pair admits a clean JOINT solve against the
 pinned leader (even at a full-octave follower window), the renderer falls
 back to leader-aware organum (solo follower, hard blocks off) and renders
-the full output for diagnosis (D015), signalling the degradation -- it never
-asserts on a feasibility fault.
+the full output for diagnosis (D015), signalling the degradation as a
+first-class ERROR (operator ruling 2026-07-19, finding 0172: the degrade is
+neither silenced nor cleaned -- it surfaces as an explained error) -- it
+never asserts on a feasibility fault.
 
 Falsifiable: with the pre-#0069 fatal assert, forcing every joint solve to
-fail raises AssertionError and this test fails."""
+fail raises AssertionError and this test fails; and if the degradation drops
+back to a silent WARNING (or is not logged) the ERROR assertion below fails."""
 
 import logging
 from fractions import Fraction
@@ -95,15 +98,16 @@ class _ForceOrganumSolver:
 
 def check_infeasible_joint_solve_falls_back_to_organum_not_abort(caplog) -> None:
     """Forcing every JOINT solve to fail (the #0069 pathology) must yield a
-    rendered episode with both voices carried to the boundary plus a logged
-    degradation -- not an AssertionError.
+    rendered episode with both voices carried to the boundary plus a
+    first-class ERROR explaining the degradation -- not an AssertionError, and
+    not a silent warning (operator ruling 2026-07-19, finding 0172).
 
     The joint failure is forced by INJECTING a CounterpointSolver whose
     solve_pair always returns None (solve_voice stays the real soft-cost solve).
     Because every episode solve now routes through the injected port, this
     replaces the former monkeypatch of the module-level solve_episode_pair -- and
     it doubles as proof that solve_pair reaches the injected solver."""
-    with caplog.at_level(logging.WARNING, logger=rr.logger.name):
+    with caplog.at_level(logging.ERROR, logger=rr.logger.name):
         notes: list[Note] = er.render_episode(
             spec=_spec(),
             scoring=harpsichord_scoring(),
@@ -127,11 +131,13 @@ def check_infeasible_joint_solve_falls_back_to_organum_not_abort(caplog) -> None
         )
 
     assert any(
-        "organum" in rec.message and "#0069" in rec.message
+        rec.levelno == logging.ERROR
+        and "organum" in rec.message and "#0069" in rec.message
         for rec in caplog.records
     ), (
-        "the organum fallback must be NON-SILENT: no #0069 organum warning "
-        "was logged"
+        "the organum fallback must be a NON-SILENT first-class ERROR that "
+        "explains the infeasibility (operator ruling 2026-07-19, finding "
+        "0172): no #0069 organum ERROR was logged"
     )
 
 

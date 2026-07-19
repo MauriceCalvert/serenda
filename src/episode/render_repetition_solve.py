@@ -336,23 +336,33 @@ def _organum_win(
     tracer: Tracer,
 ) -> _LoopWin:
     """Realise the organum fallback as a `_LoopWin` (#0069/#0054, D015),
-    logging the degradation. Asserts a leader solved (else the solve state is
-    unstable, not a feasibility fault)."""
+    logging the degradation as a first-class ERROR (operator ruling
+    2026-07-19: a degrading fallback is not silenced and not cleaned -- it
+    surfaces as an explained error so the infeasibility is fixed at source,
+    finding 0172). Asserts a leader solved (else the solve state is unstable,
+    not a feasibility fault)."""
     assert organum is not None, (
         f"Episode rep {r}: the leader solo solve failed for every "
         f"transform, so there is no leader to anchor a follower against "
         f"-- an unstable solve state, not a feasibility fault (#0069)."
     )
     leader_result, follower_result, leader_grid, follower_grid = organum
+    bar_no: int = int(frame.rep_onset / ctx.bar_length) + 1
     fallback_msg: str = (
-        f"Episode bar {int(frame.rep_onset / ctx.bar_length) + 1}: no transform "
-        f"pair admits a clean joint solve against the pinned leader "
-        f"even at a full-octave follower window; fell back to "
-        f"leader-aware organum (solo follower, hard blocks off). "
-        f"Residual verticals are left to the checker "
-        f"(#0069/#0054, D015)."
+        f"Episode bar {bar_no}: could not be realised as a clean two-voice "
+        f"texture. No rhythmic transform of the subject -- even with the "
+        f"follower's structural tones free to move a full diatonic octave -- "
+        f"could seat the follower against the pinned leader without a "
+        f"parallel-perfect or an unprepared strong-beat dissonance. Root "
+        f"cause: the subject fragment developed at this bar is not "
+        f"two-voice-developable against its own leader at this register; "
+        f"fix at source (subject generation / register seat), not in the "
+        f"episode renderer. The follower was rendered as a leader-shadowing "
+        f"organum line so the piece still renders for audition (D015); any "
+        f"residual parallel is reported separately by the checker "
+        f"(#0069/#0054)."
     )
-    solve_logger.warning(fallback_msg)
+    solve_logger.error(fallback_msg)
     tracer.trace_decision(f"L2e {fallback_msg}")
     return _LoopWin(
         leader_result=leader_result, follower_result=follower_result,
