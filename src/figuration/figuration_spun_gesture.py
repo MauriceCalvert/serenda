@@ -19,10 +19,17 @@ cell's reach both ways and the single-exit range guard is the net.
 from fractions import Fraction
 from typing import Callable
 
-from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from common.domain import (
+    FigurationSpec,
+    GestureCell,
+    HarmonicGrid,
+    Instrument,
+    Note,
+    Scoring,
+)
 from common.range_guard import assert_in_range
 from figuration._emit import spell_and_emit
-from figuration._skeleton import key_pos_midi, voice_base_pos
+from figuration._skeleton import key_pos_midi, voice_base_fits, voice_base_pos
 from figuration.figuration_span_frame import _LineRoles, _line_roles
 from figuration.figuration_spun_cell import (
     RawNote,
@@ -32,6 +39,7 @@ from figuration.figuration_spun_cell import (
     spin_bar_figure,
     spin_bar_support,
 )
+from figuration.spun_elaboration import bar_rhythm_cell
 from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range
 from tracer import NULL_TRACER, Tracer
@@ -81,6 +89,19 @@ def _cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:
     return up, -down
 
 
+def _fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, int, int]:
+    """The born-in-compass budget the spun figure seat reserves for a cell of reach
+    (*up*, *down*) on *fig_inst*: (max_offset above the root, a raised inst_low reserving the
+    down-reach in semitones, inst_high). Shared by the THROWING seat (``_bar_bases``) and the
+    draw-time seatability gate (``cell_seats_spans``) so the gate predicts the render seat
+    exactly and the two can never drift (A007)."""
+    return (
+        up + _REACH_CUSHION,
+        fig_inst.sounding_low + 2 * (down + _REACH_CUSHION),
+        fig_inst.sounding_high,
+    )
+
+
 def _bar_bases(
     *, slot, roles: _LineRoles, frame_key: str, fig_inst, sup_inst,
     up: int, down: int, develop: "str | None",
@@ -93,11 +114,10 @@ def _bar_bases(
     A DEVELOP span shifts the figure target by ``_DEVELOP_SEAT_LIFT`` so a descend opens high
     and marches down (an ascend the mirror); a state span keeps the plain target."""
     fig_target: int = roles.fig_target + _DEVELOP_SEAT_LIFT.get(develop, 0)
+    max_offset, seat_low, seat_high = _fig_seat_window(fig_inst=fig_inst, up=up, down=down)
     fig_base: int = voice_base_pos(
         slot=slot, frame_key=frame_key, target_midi=fig_target,
-        max_offset=up + _REACH_CUSHION,
-        inst_low=fig_inst.sounding_low + 2 * (down + _REACH_CUSHION),
-        inst_high=fig_inst.sounding_high,
+        max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
     )
     # The bass-led upper voice sings an octave above its target -- a true upper register
     # over the bass-migrated figure, not hugging it (and register-continuous into GATHER).
@@ -118,11 +138,14 @@ def _bar_fig_notes(
     statement -- travel/develop); otherwise the cell rotates the chord (root/3rd/5th, arched by
     bar parity: odd bars sweep up, even bars down, so the figure arches bar to bar and a repeating
     harmonic sequence de-correlates) -- a STATEMENT of the head, byte-identical for spun_gesture,
-    which never sets spun_develop."""
+    which never sets spun_develop. An ``elaborate`` span BREATHES: the cell is rhythmically varied
+    per bar (periodic augmented relief) so the running figure is not a uniform ribbon
+    (elaboration_rhetoric.md #4); a non-elaborate span is byte-identical (the base cell every bar)."""
+    bar_cell = bar_rhythm_cell(cell=cell, bar=bar) if spec.elaborate else cell
     rosalia = _ROSALIA.get(spec.spun_develop)
     if rosalia is not None:
         return rosalia(
-            cell=cell, start_anchor=fig_base, bar_start=bar_start, bar_end=bar_end,
+            cell=bar_cell, start_anchor=fig_base, bar_start=bar_start, bar_end=bar_end,
             pos_midi=pos_midi, up_reach=up, down_reach=down,
             inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
         )
@@ -133,7 +156,7 @@ def _bar_fig_notes(
     if bar % 2 == 0:
         anchors = list(reversed(anchors))
     return spin_bar_figure(
-        cell=cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
+        cell=bar_cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
         bar_end=bar_end, metre=metre, pos_midi=pos_midi,
     )
 
@@ -211,6 +234,38 @@ def _strong_beat_support(
         strong_onsets=strong_beat_onsets_in_range(start=bar_start, end=bar_end, metre=metre),
         bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos,
         pos_midi=pos_midi)
+
+
+def cell_seats_spans(
+    *,
+    cell: GestureCell,
+    figurations: list[FigurationSpec],
+    harmonic_grid: HarmonicGrid,
+    scoring: Scoring,
+    bar_length: Fraction,
+) -> bool:
+    """True iff *cell*'s figure seat is born in compass for EVERY bar of every spun span --
+    the exact, NON-throwing prediction of the render seat (``_bar_bases`` -> ``_voice_octave``),
+    over the real grid, roles and scoring. The draw-time gate (#0163): the device_schedule model
+    picks the top-ranked kopfmotiv whose cell passes this, so a cell whose down-reach cannot fit
+    the figure voice's narrow compass in some key/degree is never chosen -- fixing feasibility at
+    the DRAW (L021), not aborting render. Non-spun specs (the head-descent intro carries no
+    ``spun_cell``) do not use this seat and are skipped."""
+    up, down = _cell_reach(cell.intervals)
+    for spec in figurations:
+        if spec.spun_cell is None:
+            continue
+        roles: _LineRoles = _line_roles(spec)
+        fig_inst: Instrument = scoring.assignments[roles.fig_voice]
+        max_offset, seat_low, seat_high = _fig_seat_window(fig_inst=fig_inst, up=up, down=down)
+        for bar in range(spec.start_bar, spec.start_bar + spec.bars):
+            slot = slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length)
+            if not voice_base_fits(
+                slot=slot, frame_key=spec.from_key,
+                max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
+            ):
+                return False
+    return True
 
 
 def _render_spun_gesture_span(

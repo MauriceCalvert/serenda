@@ -11,7 +11,7 @@ why the 3-voice held-inner arpeggio hit a false bass-rhythm stall (finding #0156
 
 | Module | "bass voice" derived as | truly means |
 |---|---|---|
-| `driver_scoring.harpsichord_scoring` | `voice_count - 1` | register-bass (the SEAT truth: idx 0 = highest, idx n-1 = lowest) |
+| `driver_scoring.keyboard_scoring` | `voice_count - 1` | register-bass (the SEAT truth: idx 0 = highest, idx n-1 = lowest) |
 | `figuration_checker` (`bass_voice`) | `1 - figure_voice` | the **walk** (mislabelled) → the flagship stall |
 | `figuration_span_frame._line_roles` (walk) | `1 - lead_voice` | register-bass |
 | `periodic` / gait / melody-core | `1 - lead_voice` / `1 - mel_voice` | register-bass (safe only at vc2/lead-0) |
@@ -54,7 +54,7 @@ families (chromatic/scalar/bariolage/chordal/walk) need no change. `for_figurati
 2-voice spin (emit 0=soprano, emit 1=bass) then appends fills at emit (2,3) that sit in
 register *between* top and bass — emit-index ≠ register, and the piece renders only because
 the output re-registers by pitch. `spin_frame()` names this (top=0, bass=1, fill_slots=…)
-so fortspinnung is expressible without pretending emit-1 is register-bass. `harpsichord_scoring`
+so fortspinnung is expressible without pretending emit-1 is register-bass. `keyboard_scoring`
 stays a SEAT (idx n-1 seated 'low'); the layout must NOT globally assert "idx n-1 = musical
 bass" (at fortspinnung vc4 the sounding bass is emit-1 while idx 3 is a tenor fill).
 

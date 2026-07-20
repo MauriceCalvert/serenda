@@ -308,22 +308,19 @@ def _consonance_rank(interval: int) -> int:
     return 1 if ic in PIECE_PERFECT_SEMITONE_CLASSES else 2
 
 
-def _support_pos(
+def _ranked_support_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
     prev_pos: int | None, inst_low: int, inst_high: int, pos_midi: PosMidi,
-) -> int:
-    """A chord tone entirely on the SUPPORT's side of the figure -- below the figure's
-    whole-bar RANGE when the figure leads high, above it when the figure leads low
-    (*clear_midi* is that bar extreme) -- so the two lines never CROSS (L004) however far
-    the figure's rotation sweeps. Among those it prefers a true IMPERFECT CONSONANCE (a
-    third/sixth, any octave -- never a tritone/second/seventh) against *fig_midi*, the note
-    sounding at this strong beat, so the vertical is consonant and no bar boundary or seam
-    completes a parallel perfect (D013); a perfect consonance (octave/fifth) is a fallback
-    only, a dissonance a last resort. Then the root, and the nearest to the previous support
-    note (voice-led). Register spacing does NOT gate here -- a low bass-migrated figure under
-    a high slow voice is a wide, idiomatic spacing (the operator removed the spacing ceiling),
-    and pulling the support down to hug the figure would break voice 0's register continuity
-    into the GATHER."""
+) -> list[int]:
+    """The support's candidate chord-tone positions on its side of the figure -- below the figure's
+    whole-bar RANGE when the figure leads high, above it when it leads low (*clear_midi* is that bar
+    extreme) -- so the two lines never CROSS (L004) however far the figure's rotation sweeps, RANKED
+    best-first: a true IMPERFECT CONSONANCE (a third/sixth, any octave -- never a tritone/second/
+    seventh) against *fig_midi* first, then near the register seat, then the root, then voice-led
+    (nearest the previous support note). ``spin_bar_support`` then takes the first candidate that adds
+    no D013 parallel against the running figure (find_pair_parallels), so the held support cannot
+    slide into hidden octaves/fifths over a descending spin (#0163 class 1). Register spacing does NOT
+    gate -- a low bass-migrated figure under a high slow voice is a wide, idiomatic spacing."""
     cands: list[tuple[int, int]] = []   # (pos, consonance rank)
     for o in _SUPPORT_OFFSETS:
         for oc in _SUPPORT_OCTAVES:
@@ -341,12 +338,13 @@ def _support_pos(
         f"widen the seat in figuration_spun_gesture"
     )
     target: int = prev_pos if prev_pos is not None else base_pos
-    return min(cands, key=lambda ps: (
+    ranked: list[tuple[int, int]] = sorted(cands, key=lambda ps: (
         ps[1],                                          # an imperfect consonance first
         0 if abs(ps[0] - base_pos) <= _SUPPORT_BAND else 1,  # then stay near the register seat
         0 if (ps[0] - base_pos) % 7 == 0 else 1,        # then the root
         abs(ps[0] - target),                            # then voice-led (stepwise)
-    ))[0]
+    ))
+    return [pos for pos, _c in ranked]
 
 
 def spin_bar_support(
@@ -354,21 +352,29 @@ def spin_bar_support(
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
     prev_pos: int | None, pos_midi: PosMidi,
 ) -> tuple[list[RawNote], int]:
-    """One bar's support voice: a chord tone per strong beat, held to the next strong
-    beat (or the bar line), imperfect against the figure sounding with it. Returns the
-    notes and the last support position (threaded to the next bar for voice-leading)."""
+    """One bar's support voice: a chord tone per strong beat, held to the next strong beat (or the
+    bar line), imperfect against the figure sounding with it AND vetoed against D013 parallels with
+    the running figure -- the held support consults the shared find_pair_parallels authority (L017),
+    exactly like the moving peer, so a sustained support over a descending spin cannot slide into
+    hidden octaves/fifths (#0163 class 1). Returns the notes and the last support position (threaded
+    to the next bar for voice-leading)."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     # The figure's whole-bar extreme the support must clear so the lines never cross
     # (L004): its LOWEST note when the figure leads high, its HIGHEST when it leads low.
     fig_pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
     clear_midi: int = min(fig_pitches) if fig_is_upper else max(fig_pitches)
+    fig_objs: list[Note] = [
+        Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
     for j, onset in enumerate(strong_onsets):
         end: Fraction = strong_onsets[j + 1] if j + 1 < len(strong_onsets) else bar_end
-        pos: int = _support_pos(
+        ranked: list[int] = _ranked_support_positions(
             fig_midi=_fig_sounding(fig_notes=fig_notes, onset=onset),
             clear_midi=clear_midi, base_pos=sup_base_pos, fig_is_upper=fig_is_upper,
             prev_pos=prev, inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
+        pos: int = _first_parallel_free(
+            ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
+            fig_objs=fig_objs, pos_midi=pos_midi)
         notes.append((onset, end - onset, pos_midi(pos), (pos % 7) + 1))
         prev = pos
     assert prev is not None, "a spun-gesture bar has no strong beat to support"

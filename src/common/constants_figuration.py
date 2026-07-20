@@ -169,7 +169,8 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # per-bar-re-anchored spun_gesture could not spin.
 VALID_FIGURE_FAMILIES: frozenset[str] = frozenset(
     {"arpeggio", "chromatic", "walk", "scalar", "chordal", "bariolage", "pedal",
-     "suspension", "spun_gesture", "spun_dialogue", "head_descent", "spun_thread"})
+     "suspension", "spun_gesture", "spun_dialogue", "spun_parallel", "spun_suspension",
+     "head_descent", "spun_thread"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
 

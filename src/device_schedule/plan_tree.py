@@ -83,8 +83,13 @@ def _grammar_node(i: TreeInputs) -> TraceNode:
 def _walk_node(i: TreeInputs) -> TraceNode:
     mold: str = f"  mold={i.brief.schedule_mold}" if i.brief.schedule_mold is not None else ""
     chain: str = f" {_DOT} ".join(i.chain)
+    # The LENGTH driver: a requested --bars runs the length-targeted walk (the seed varies content,
+    # the request fixes length); with no request length is EMERGENT from the R knob.
+    length: str = (
+        f"target={i.brief.schedule_bars}b" if i.brief.schedule_bars is not None
+        else f"R={i.r_effective:.2f}")
     return TraceNode(
-        label=f"WALK     R={i.r_effective:.2f}  lambda={i.brief.schedule_lambda:g}{mold}  ->  {chain}")
+        label=f"WALK     {length}  lambda={i.brief.schedule_lambda:g}{mold}  ->  {chain}")
 
 
 def _key_node(i: TreeInputs) -> TraceNode:

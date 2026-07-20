@@ -51,6 +51,7 @@ def search_kopfmotiv(
     rng: random.Random,
     gesture_seeds: list | None = None,
     gesture_bias: float = 0.0,
+    keep_all: bool = False,
 ) -> list[KopfmotivCandidate]:
     """Return top-K Kopfmotiv candidates ranked by transform utility.
 
@@ -87,6 +88,12 @@ def search_kopfmotiv(
     vocabulary (gestures.gesture_seeds). Admitted seeds get gesture_bias
     added to their score and carry the gesture name. None/0.0 (the
     wire-but-zeroed default) leaves the v8 enumeration byte-identical.
+
+    keep_all: return the FULL ranked pool instead of the top-K rhythm-pool
+    selection -- the exhaustive-sweep entry (subject_dcp_search) that must
+    not discard heads. Default False keeps every existing caller
+    byte-identical (no rng draw is skipped before the selection stage, so
+    the burned-seed sequence up to here is unchanged either way).
     """
     assert len(rhythm_patterns) > 0, "No rhythm patterns for Kopfmotiv zone"
 
@@ -144,6 +151,9 @@ def search_kopfmotiv(
     )
 
     _log_score_distribution(ranked=ranked)
+
+    if keep_all:
+        return ranked
 
     # GESTURE_MODE_CONGRUENCE_WEIGHT is read HERE, from this module's globals,
     # so the test-suite monkeypatch of the facade attribute governs selection;

@@ -25,6 +25,12 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 _N_STATS: int = 3
 
+# Progress heartbeat for LARGE kopfmotiv pools (the exhaustive keep_all sweep,
+# subject_dcp_search): one INFO line every this-many heads. The production
+# pools are capped at KOPFMOTIV_TOP_K (10) heads, below the stride, so their
+# log output is unchanged.
+_PROGRESS_STRIDE_KMS: int = 20
+
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -59,7 +65,12 @@ def search_continuations(
         metre=brief.metre,
     )
 
-    for km in kopfmotiv_candidates:
+    for km_idx, km in enumerate(kopfmotiv_candidates):
+        if km_idx > 0 and km_idx % _PROGRESS_STRIDE_KMS == 0:
+            _logger.info(
+                "Phase 3 progress: head %d/%d, %d unique subjects yielded",
+                km_idx, len(kopfmotiv_candidates), stats[STAT_YIELDED],
+            )
         yield from _search_km(
             km=km,
             brief=brief,

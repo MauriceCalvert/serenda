@@ -9,7 +9,7 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, SubjectZones
 from driver import (
-    harpsichord_scoring,
+    keyboard_scoring,
     resolve_tension_curve,
 )
 # The pair gate lives in the generator since v1.3 item 11 (ruling B).
@@ -100,7 +100,7 @@ def check_resolve_tension_curve_affect_default() -> None:
 
 
 def check_harpsichord_scoring_shape() -> None:
-    scoring = harpsichord_scoring()
+    scoring = keyboard_scoring("harpsichord")
     assert sorted(scoring.assignments) == [0, 1]
     assert scoring.assignments[0].sounding_high == 89
     assert scoring.assignments[1].sounding_low == 29

@@ -48,6 +48,10 @@ class DeviceRecipe:
     expands:          tuple[tuple[str, int], ...] = ()  # (verb, weight), sorted; sums to 100
     swap_period_bars: int | None = None
     bass_verb:        str | None = None
+    # The spin TEXTURE (data-authored, A003): the device's second-voice family -- spun_dialogue
+    # (free counterpoint) / spun_parallel (parallel 6ths) / spun_gesture (melody+accompaniment).
+    # None -> the spin policy's default (spun_dialogue), so textural contrast is a per-device choice.
+    figure_family:    str | None = None
 
 
 @dataclass(frozen=True)

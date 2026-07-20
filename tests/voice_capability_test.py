@@ -14,7 +14,7 @@ proven even though no genre scores brass yet.
 """
 
 from common.domain import Instrument, Scoring, VoiceCapability
-from driver import harpsichord_scoring, scoring_from_forces, _monophonic_instrument
+from driver import keyboard_scoring, scoring_from_forces, _monophonic_instrument
 
 
 def _cap(playable: frozenset[int] | None) -> VoiceCapability:
@@ -56,7 +56,7 @@ def check_recorder_consort_capabilities_are_per_voice() -> None:
 
 
 def check_keyboard_capability_is_union_and_chromatic() -> None:
-    sc = harpsichord_scoring(2)
+    sc = keyboard_scoring("harpsichord", 2)
     caps = sc.voice_capabilities()
     # Both hands share the harpsichord body -> the same union compass, all
     # chromatic (playable_pitches None), so the keyboard corpus is unchanged.

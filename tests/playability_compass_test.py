@@ -1,10 +1,10 @@
-"""#0074 — the per-voice compass clamp.
+"""#0074 -- the per-voice compass clamp.
 
 `Scoring.voice_compass()` gates each voice on the instrument actually
 scored to it, instead of one piece-wide union band over all voices. The
 falsifiable fixture is the consort-collapse hole: a bass-register pitch
-on a soprano voice — legal in the union, illegal in the soprano's own
-compass — must become a `range` fault. A keyboard's two hands share one
+on a soprano voice -- legal in the union, illegal in the soprano's own
+compass -- must become a `range` fault. A keyboard's two hands share one
 body, so the union survives there (hand redistribution is not a fault).
 """
 
@@ -14,7 +14,7 @@ from common.domain import Note
 # Aliased so pytest (python_functions = check_*) does not collect the
 # imported function as a test.
 from checker.piece_checker import check_piece as run_check
-from driver import harpsichord_scoring, scoring_from_forces
+from driver import keyboard_scoring, scoring_from_forces
 
 
 def _note(pitch: int, voice: int, onset_eighths: int = 0) -> Note:
@@ -71,17 +71,17 @@ def check_consort_soprano_handed_a_bass_pitch_faults() -> None:
 
 def check_keyboard_hands_share_one_body_so_union_survives() -> None:
     # The two hands of one harpsichord share a body, so both voices clamp
-    # to the same union compass — a right-hand line dipping into left-hand
+    # to the same union compass -- a right-hand line dipping into left-hand
     # register is keyboard writing (S001), not a fault.
-    scoring = harpsichord_scoring()
+    scoring = keyboard_scoring("harpsichord")
     compass = scoring.voice_compass()
     assert compass[0] == compass[1], compass
     low, high = compass[0]
     # A right-hand (voice 0) note well down in the left hand's territory
     # stays clean; a note below the whole keyboard faults.
     notes = [
-        _note(pitch=low + 5, voice=0),   # RH dipping low — keyboard writing
-        _note(pitch=low - 1, voice=1),   # below the keyboard — a real fault
+        _note(pitch=low + 5, voice=0),   # RH dipping low -- keyboard writing
+        _note(pitch=low - 1, voice=1),   # below the keyboard -- a real fault
     ]
     faults = run_check(notes=notes, metre=(4, 4), voice_ranges=compass)
     assert not any(

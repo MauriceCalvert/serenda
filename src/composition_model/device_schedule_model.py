@@ -40,6 +40,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.device_schedule_seat import seat_spun_cell
 from subject_generator.spun_cell import generate_subject_cell
 from device_schedule import plan_tree
 from device_schedule.device_isa import realise_device
@@ -105,12 +106,18 @@ class DeviceScheduleModel(CompositionModel):
 
     def _plan_devices(self, brief: ResolvedBrief) -> list[str]:
         """Walk the schedule -> the device plan (incl the terminal D.close). Deterministic from
-        the seed (A005), so plan_spine, resolve_total_bars and build_sections get the same plan."""
+        the seed (A005), so plan_spine, resolve_total_bars and build_sections get the same plan.
+        When ``brief.schedule_bars`` is set the walk is LENGTH-TARGETED (draws mined devices to fill
+        that many bars minus the opening head), so the SEED varies content and the REQUEST fixes
+        length (any seed -> ~schedule_bars); otherwise length is EMERGENT from R."""
         grammar = self._grammar(brief.schedule_type)
         rng = random.Random(brief.seed + _SCHEDULE_RNG_SALT)
+        target: int | None = (
+            None if brief.schedule_bars is None else brief.schedule_bars - _INTRO_BARS)
         return walk_schedule(
             grammar, rng=rng, r=brief.schedule_r,
             lam=brief.schedule_lambda, mold_piece=brief.schedule_mold,
+            target_bars=target, bars_of=_recipes().span_bars,
         )
 
     @staticmethod
@@ -157,14 +164,20 @@ class DeviceScheduleModel(CompositionModel):
     def generate_pair(self, *, brief: ResolvedBrief, tracer: Tracer) -> GeneratedSubjectPair | None:
         return None
 
-    # --- Seam 2 (pre): length is EMERGENT from the walk (S1.2: R is the sole length knob) ---
+    # --- Seam 2 (pre): length is a REQUEST (--bars -> brief.schedule_bars, length-targeted walk)
+    #     or, with no request, EMERGENT from the walk (S1.2: R the length knob) ---
 
     def resolve_total_bars(self, *, brief: ResolvedBrief, requested: int | None) -> int | None:
-        chain = self._plan_devices(brief)                # the R-driven walk, INCLUDING D.close
-        # length = Sigma span_bars over the walked chain (data) + the opening head (1 bar) -- the one
-        # model-authored framing bar before the walked body; the piece ends on the walk's final PAC.
+        # A requested length (--bars, stamped onto brief.schedule_bars) is HONORED exactly: the
+        # length-targeted walk fills it and _tile distributes the devices across exactly this many
+        # bars, so the seed varies the content and the request fixes the length (any seed -> N bars).
+        if brief.schedule_bars is not None:
+            return max(_MIN_TOTAL_BARS + _INTRO_BARS, brief.schedule_bars)
+        # No request -> length is EMERGENT: Sigma span_bars over the R-walked chain (data) + the
+        # opening head (1 bar); the piece ends on the walk's final PAC. Floor guards R->0.
+        chain = self._plan_devices(brief)
         total = sum(_recipes().span_bars(dev) for dev in chain) + _INTRO_BARS
-        return max(_MIN_TOTAL_BARS + _INTRO_BARS, total)                      # floor guards R->0
+        return max(_MIN_TOTAL_BARS + _INTRO_BARS, total)
 
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
 
@@ -199,7 +212,7 @@ class DeviceScheduleModel(CompositionModel):
     ) -> PlanSections:
         cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
         blocks = self._tiled_blocks(brief, total_bars, cadence_bars)
-        cell: GestureCell = generate_subject_cell(
+        probe: GestureCell = generate_subject_cell(
             brief=brief, rng=random.Random(brief.seed + _CELL_RNG_SALT),
         )
         cursor = [0]                                   # continuous descending-fifths phase
@@ -208,7 +221,7 @@ class DeviceScheduleModel(CompositionModel):
             key = key_at_bar(key_journey=key_journey, bar=start)
             figurations.extend(realise_device(
                 recipe=_recipes().device(dev), start_bar=start, bars=bars, key=key,
-                cell=cell, cursor=cursor,
+                cell=probe, cursor=cursor,
             ))
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
@@ -216,6 +229,10 @@ class DeviceScheduleModel(CompositionModel):
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=figurations, tracer=tracer,
+        )
+        figurations = seat_spun_cell(
+            brief=brief, figurations=figurations, harmonic_grid=harmonic_grid,
+            scoring=scoring, probe=probe, cell_rng_salt=_CELL_RNG_SALT,
         )
         return PlanSections(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid)
 

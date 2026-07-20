@@ -256,6 +256,11 @@ class FigurationSpec:
     # they are byte-identical; render_arioso asserts it is present (A005: the planner
     # must have drawn and carried it).
     arioso_plan:  "AriosoPlan | None" = None
+    # Developing-variation ON for this spun span (elaboration_rhetoric.md #1/#4): the figure
+    # BREATHES -- periodic augmented relief bars break the uniform running-note ribbon so the
+    # surface develops instead of tiling one rhythm. False (the default) for every genre that has
+    # not opted in, so they are byte-identical; the device_schedule Form sets it True.
+    elaborate:    bool = False
 
     def __post_init__(self) -> None:
         assert self.spun_develop in (None, "descend", "ascend"), (

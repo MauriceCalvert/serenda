@@ -173,8 +173,9 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--bars", "--total-bars", dest="bars", type=int, default=None,
         help="total bars for the bar-planned genres (default: the genre's "
-             "seed-drawn length); a genre whose length is emergent "
-             "(fortspinnung's spun tour) self-sizes and IGNORES this",
+             "seed-drawn length). A device_schedule genre (e.g. prelude_fortspinnung) "
+             "runs a LENGTH-TARGETED walk here, so any seed yields ~this many bars; the "
+             "fortspinnung self-sizing tour still ignores it",
     )
     parser.add_argument(
         "--workers", type=int, default=0,

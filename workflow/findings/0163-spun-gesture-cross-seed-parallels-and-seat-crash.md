@@ -2,9 +2,9 @@
 id: 0163
 slug: spun-gesture-cross-seed-parallels-and-seat-crash
 severity: medium
-disposition: open
-scope: src/figuration/figuration_spun_cell.py, src/figuration/figuration_spun_gesture.py, src/figuration/_skeleton.py
-rules: [D012, D013, L003]
+disposition: implemented
+scope: src/figuration/figuration_spun_gesture.py, src/figuration/_skeleton.py, src/subject_generator/spun_cell.py, src/composition_model/device_schedule_model.py
+rules: [D012, D013, L003, L021]
 blocked_by: []
 ---
 
@@ -95,3 +95,42 @@ the operator's ear (E008); Bob's floor cannot rule "is the clipped figure musica
 support parallel, wtc_prelude) and class 3 (seam register-leap) are separately ear-gated, and class 3
 was already operator-deferred (2026-07-15). Left open for a focused, operator-audited figuration-seat
 session.
+
+## Resolution 2026-07-19 (operator chose "draw a seatable cell", the #0164 shape)
+
+Re-measured on a fresh branch off master (broad sweep, seeds 1000-1015 + 99 + 3331 x keys
+C/G/Am/Em/Dm = 90 pieces per genre; the D013 detector verified live against a synthetic parallel):
+
+- **Class 1 (held-support parallels): initially left as latent, then FIXED at source 2026-07-19.**
+  First re-measure: 0 parallels across 180 pieces (the old paralleling cells were changed away by the
+  subject/head evolution), so it was left as a latent gap. The later textural-contrast work (lever 2)
+  routed `D.modulate -> spun_gesture`, putting `prelude_imitative` through the held support, which
+  RESURFACED the gap (a parallel fifth). Fixed at the shared root: `spin_bar_support` now ranks its
+  candidates (`_ranked_support_positions`) and takes the first that adds no D013 parallel against the
+  running figure via the shared `find_pair_parallels` authority (L017), REUSING the peer's own
+  `_first_parallel_free` -- so the held support consults the same detector the checker and the peer
+  do, and cannot slide into hidden octaves/fifths. Confirmed: 36 pieces across fortspinnung/wtc_prelude/
+  imitative compose 0-parallel; wtc_prelude is byte-identical (its support never paralleled, so the
+  veto never fires). Class 1 is now closed, not merely dormant.
+- **Class 2 (seat crash): FIXED at the draw.** Root sharpened: `prelude_fortspinnung` runs the
+  `device_schedule` Form, whose cell draw (`generate_subject_cell` -> `candidates[0]`) had NO seat
+  guard -- #0164's guard lives in the `fortspinnung` Form (a different model) and is a symmetric-reach
+  cap (<=5) that seed 1007's cell (reach 4, but asymmetric up0/down10) passes anyway. The discriminator
+  is the cell's DOWNWARD reach via the `2*(down+cushion)` floor reservation: a down=10 cell reserves 24
+  semitones below and cannot octave-seat a ~2-octave figure compass for some chord degree/key.
+  Fix (the operator's chosen direction, the #0164 shape): `generate_subject_cell` now takes a `seats`
+  predicate and returns the TOP-RANKED kopfmotiv whose cell seats, not blindly the first; the
+  device_schedule model builds that predicate from the REAL grid + scoring and swaps the cell onto the
+  spun specs only when the probe cell does not seat. The predicate `cell_seats_spans` re-runs the exact
+  render seat non-throwing (`voice_base_fits`, sharing `_find_octave` with `_voice_octave`, A007), so
+  "predicate seats <=> render seats" -- no drift, no false-accept, no currently-composing piece can
+  newly assert. Confirmed: the 8 crashers (seeds 1005/1007 x {C,G,Em,Dm}) now compose; EXACTLY those 8
+  pieces change cell; every other piece is byte-identical; 0 parallels, 0 new crashes across 180
+  pieces. Falsifiable tests in `tests/spun_cell_seat_gate_test.py` (the gate rejects a down=10 cell on
+  a one-octave compass and accepts a compact one; no-seatable asserts with a fix-naming message; seed
+  1007/C composes). E.g. seed 1007/C: the rejected `(-4,-2,-4)` reach-10 plunge -> a seated
+  `(2,-3,-3)` reach-4 arch, figure v0 in A3-A5 over a clear bass.
+- **Class 3 (seam register-leap): still open**, split to its own finding (see the new seam-leap
+  finding) -- 3 seeds (1005/Am, 1007/Am at 25st; 3331/Em at 27st) still ride a wide-reach cell and
+  leap > 2 octaves at a section seam. Unchanged by this fix (those keys compose, so their cell seats
+  and is not re-drawn); operator-deferred since 2026-07-15.

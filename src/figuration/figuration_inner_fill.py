@@ -25,7 +25,7 @@ from theory.harmony_scale import degree_pc
 from theory.harmony import parse_key
 
 # The 3-voice arpeggio layout: figure = voice 0 (high), the held inner FILL = voice 1
-# (mid), the walking bass = voice 2 (low, harpsichord_scoring seats the bass at the
+# (mid), the walking bass = voice 2 (low, keyboard_scoring seats the bass at the
 # highest index). The engraver relabels the staves by register (output/score_source).
 INNER_FILL_VOICE: int = 1
 _BASS_VOICE: int = 2

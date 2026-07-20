@@ -30,7 +30,7 @@ from tracer import reset_tracer, set_trace_enabled
 from pathlib import Path
 
 from driver_scoring import (
-    harpsichord_scoring,
+    keyboard_scoring,
     scoring_from_ensemble,
     scoring_from_forces,
     _assert_profiles_match,
@@ -61,7 +61,7 @@ def _resolve_scoring(
     elif brief.forces is not None:
         scoring = scoring_from_forces(brief.forces)
     else:
-        scoring = harpsichord_scoring(voice_count=brief.voice_count)
+        scoring = keyboard_scoring("harpsichord", voice_count=brief.voice_count)
     _assert_ambitus_overlap(brief=brief, scoring=scoring)
     return scoring, ensemble_mix
 

@@ -246,11 +246,23 @@ def _prepare_seed(
     brief: ResolvedBrief,
     seed: int,
     clamp_span: bool,
+    keep_all_kopfmotivs: bool = False,
+    harmonic_slots_override: list[str] | None = None,
 ) -> _SeedContext | None:
     """Run the per-seed setup (harmonic skeleton -> km-rhythm -> gesture
     seeds -> kopfmotiv search -> shared objective-weights). Returns the
     frozen `_SeedContext` the candidate loop reads, or None when no
-    kopfmotiv rhythm pattern or candidate survives (the seed is dead)."""
+    kopfmotiv rhythm pattern or candidate survives (the seed is dead).
+
+    keep_all_kopfmotivs: forward the exhaustive-sweep flag to
+    search_kopfmotiv (the FULL ranked head pool instead of the top-K
+    rhythm-pool selection). Default False is byte-identical for every
+    production caller.
+
+    harmonic_slots_override: pin the Phase-0 skeleton instead of drawing it
+    (the exhaustive skeleton-enumeration sweep, subject_dcp_search). Default
+    None draws exactly as before -- the rng consumption of the default path
+    is untouched, so every production caller is byte-identical."""
     rng: random.Random = random.Random(seed)
     bl: Fraction = bar_length(metre=brief.metre)
     length_bars: int = brief.subject_length_bars
@@ -258,11 +270,10 @@ def _prepare_seed(
 
     total_dur: Fraction = bl * length_bars
 
-    # Phase 0: Harmonic skeleton.
-    harmonic_slots: list[str] = build_harmonic_skeleton(
-        brief=brief,
-        length_bars=length_bars,
-        rng=rng,
+    # Phase 0: Harmonic skeleton (drawn, or pinned by the exhaustive sweep).
+    harmonic_slots: list[str] = (
+        list(harmonic_slots_override) if harmonic_slots_override is not None
+        else build_harmonic_skeleton(brief=brief, length_bars=length_bars, rng=rng)
     )
     _logger.debug("harmonic_slots=%s", harmonic_slots)
 
@@ -304,6 +315,7 @@ def _prepare_seed(
         rng=rng,
         gesture_seeds=seeds_for_search,
         gesture_bias=GESTURE_POOL_BIAS,
+        keep_all=keep_all_kopfmotivs,
     )
     if len(kopfmotiv_candidates) == 0:
         _logger.warning("No valid Kopfmotiv candidates for seed %d", seed)

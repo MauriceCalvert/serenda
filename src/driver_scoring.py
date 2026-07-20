@@ -111,14 +111,6 @@ def keyboard_scoring(instrument: str, voice_count: int = 2) -> Scoring:
     return Scoring(assignments=assignments, preferences=preferences)
 
 
-def harpsichord_scoring(voice_count: int = 2) -> Scoring:
-    """The default keyboard scoring: a genre that names no ensemble/forces rides the
-    harpsichord. A thin alias for `keyboard_scoring('harpsichord', ...)`, kept
-    because the driver's default-keyboard path and the keyboard genres call it by
-    name."""
-    return keyboard_scoring("harpsichord", voice_count=voice_count)
-
-
 def _monophonic_instrument(name: str) -> Instrument:
     """Build an Instrument from a single-actuator (monophonic) instrument
     file, e.g. a recorder. One voice rides one such instrument, so the

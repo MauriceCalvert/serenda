@@ -10,8 +10,10 @@ The top-ranked filtered kopfmotiv becomes the GestureCell the arch spins.
 """
 import random
 from fractions import Fraction
+from typing import Callable
 
 from common.domain import GestureCell, ResolvedBrief
+from subject_generator.km_types import KopfmotivCandidate
 from subject_generator.kopfmotiv import search_kopfmotiv
 from subject_generator.layer1_harmony import build_harmonic_skeleton
 from theory.metre import bar_length
@@ -23,8 +25,27 @@ _RUNNING = "running"
 _PRELUDE_SPEED = Fraction(1, 16)
 
 
-def generate_subject_cell(*, brief: ResolvedBrief, rng: random.Random) -> GestureCell:
-    """The top filtered kopfmotiv as a spun cell (signed diatonic intervals + rhythm)."""
+def _cell_of(candidate: KopfmotivCandidate) -> GestureCell:
+    """One ranked kopfmotiv candidate as a spun cell: its signed diatonic interval SHAPE
+    (consecutive pitch-level diffs) plus its coupled RHYTHM."""
+    intervals: tuple[int, ...] = tuple(
+        candidate.pitch_levels[i + 1] - candidate.pitch_levels[i]
+        for i in range(len(candidate.pitch_levels) - 1))
+    return GestureCell(intervals=intervals, durations=candidate.durations)
+
+
+def generate_subject_cell(
+    *, brief: ResolvedBrief, rng: random.Random,
+    seats: "Callable[[GestureCell], bool] | None" = None,
+) -> GestureCell:
+    """The top filtered kopfmotiv as a spun cell (signed diatonic intervals + rhythm).
+
+    When *seats* is given, return the TOP-RANKED candidate whose cell it accepts, not blindly
+    the first (#0163): the device_schedule Form passes a seatability gate so a cell whose reach
+    cannot be born in the figure voice's compass is skipped in favour of the next-best that can
+    -- fixing feasibility at the draw (L021). Without *seats* the first candidate is returned
+    unchanged (byte-identical for every other caller). Never a silent fallback: if no candidate
+    seats, the assert names the fix rather than shipping an over-reaching cell."""
     bl: Fraction = bar_length(metre=brief.metre)
     length_bars: int = brief.subject_length_bars
     harmonic_slots: list[str] = build_harmonic_skeleton(
@@ -33,13 +54,19 @@ def generate_subject_cell(*, brief: ResolvedBrief, rng: random.Random) -> Gestur
         total_dur=bl * length_bars, length_bars=length_bars, bl=bl,
         rhythmic_archetype=_RUNNING, speed=_PRELUDE_SPEED)
     assert patterns, "no kopfmotiv rhythm patterns for the prelude brief (check metre/length)"
-    candidates: list = search_kopfmotiv(
+    candidates: list[KopfmotivCandidate] = search_kopfmotiv(
         brief=brief, harmonic_slots=harmonic_slots, rhythm_patterns=patterns, rng=rng)
     assert candidates, (
         "the subject generator produced no kopfmotiv candidate -- loosen the brief's "
         "archetype/interval filters, never fall back to a raw mined opening")
-    best = candidates[0]
-    intervals: tuple[int, ...] = tuple(
-        best.pitch_levels[i + 1] - best.pitch_levels[i]
-        for i in range(len(best.pitch_levels) - 1))
-    return GestureCell(intervals=intervals, durations=best.durations)
+    if seats is None:
+        return _cell_of(candidates[0])
+    for candidate in candidates:
+        cell: GestureCell = _cell_of(candidate)
+        if seats(cell):
+            return cell
+    assert False, (
+        f"no seatable spun cell among {len(candidates)} kopfmotiv candidates (brief seed "
+        f"{brief.seed}): every candidate's figure over-reaches the spun seat on this scoring's "
+        f"figure compass. Widen the figure voice's compass in the scoring or the subject "
+        f"generator's kopfmotiv reach so a seatable cell exists (#0163).")

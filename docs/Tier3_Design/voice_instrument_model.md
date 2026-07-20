@@ -270,7 +270,7 @@ model** — they are Texture/Forces points over the existing spines:
 
 - `common/domain.py` — `Instrument` (with `body`), `Scoring`
   (`assignments`, `preferences`, `voice_compass()`).
-- `driver.py` — `harpsichord_scoring()` (the duet default),
+- `driver.py` — `keyboard_scoring()` (the duet default),
   `scoring_from_forces()` (the consort, A003), `_monophonic_instrument()`.
 - `data/instruments/*.yaml` — the instrument library (A003); see
   `playability.md` for the schema.
