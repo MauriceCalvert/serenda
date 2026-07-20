@@ -4,7 +4,7 @@ renders a non-empty .mid through the shipped figure-over-bass renderer."""
 
 from pathlib import Path
 
-from driver import harpsichord_scoring
+from driver import keyboard_scoring
 
 from chromatic.arc import planned_arc
 from chromatic.compose import plan_chromatic_panel
@@ -69,7 +69,7 @@ def check_no_adjacent_verbatim_regions() -> None:
 def check_render_writes_a_nonempty_mid(tmp_path: Path) -> None:
     result = _plan("C", 8, 13)
     mid = write_panel(
-        result=result, home_key="C", scoring=harpsichord_scoring(),
+        result=result, home_key="C", scoring=keyboard_scoring("harpsichord"),
         output_dir=tmp_path, name="probe", bar_length=PANEL_BAR_LENGTH,
         metre=PANEL_METRE, tempo_bpm=PANEL_TEMPO_BPM, figure_family="arpeggio",
         humanise_profile=None, humanise_intensity=0.0,

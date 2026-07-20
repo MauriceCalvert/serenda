@@ -27,7 +27,7 @@ from common.domain import (
 )
 from common.testing.service_fakes import RaisingCounterpointSolver
 from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER
-from driver import harpsichord_scoring
+from driver import keyboard_scoring
 from episode.solver_types import SolverConfig, SolverResult
 
 METRE: tuple[int, int] = (4, 4)
@@ -110,7 +110,7 @@ def check_infeasible_joint_solve_falls_back_to_organum_not_abort(caplog) -> None
     with caplog.at_level(logging.ERROR, logger=rr.logger.name):
         notes: list[Note] = er.render_episode(
             spec=_spec(),
-            scoring=harpsichord_scoring(),
+            scoring=keyboard_scoring("harpsichord"),
             bar_length=BL,
             metre=METRE,
             harmonic_grid=_grid(end=Fraction(4)),
@@ -150,7 +150,7 @@ def check_render_episode_routes_solves_through_the_injected_solver() -> None:
     with pytest.raises(AssertionError, match="wrong solver"):
         er.render_episode(
             spec=_spec(),
-            scoring=harpsichord_scoring(),
+            scoring=keyboard_scoring("harpsichord"),
             bar_length=BL,
             metre=METRE,
             harmonic_grid=_grid(end=Fraction(4)),

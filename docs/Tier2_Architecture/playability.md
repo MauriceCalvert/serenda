@@ -294,7 +294,7 @@ class Instrument:
 else the sounding bound — these are what register planning reads.
 
 The **transposition** machinery exists in the model but no instrument
-file exercises it yet: the loader (`driver.harpsichord_scoring`) sets
+file exercises it yet: the loader (`driver.keyboard_scoring`) sets
 `written = sounding` and `transposition = 0`. A transposing instrument
 (e.g. an A or D baroque trumpet, a transposing recorder convention)
 will need the loader extended to carry written ranges and the
@@ -303,7 +303,7 @@ entirely in concert pitch; transposition is applied only at MIDI output
 time (design.md §9).
 
 A `Scoring` (`domain.py`) maps voice index → `Instrument` plus a
-register preference (`high` / `mid` / `low`). `driver.harpsichord_scoring`
+register preference (`high` / `mid` / `low`). `driver.keyboard_scoring`
 builds the only one wired today: voice 0 → right hand (high), voice 1 →
 left hand (low).
 
@@ -325,7 +325,7 @@ behaviour.
 | `actuators[].tessitura_low` | `driver` | register floor |
 
 The driver loads **two scoring paths** (v1.7 Forces, A003): the default
-`harpsichord_scoring()` (the duet — one body, both hands) when a genre
+`keyboard_scoring()` (the duet — one body, both hands) when a genre
 names no `forces:`, and `scoring_from_forces()` (one monophonic
 instrument per voice) when it does. So a monophonic consort's per-voice ranges
 become live data the moment a genre names `forces:`, and the range of each

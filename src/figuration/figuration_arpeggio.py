@@ -82,7 +82,7 @@ def _render_arpeggio_span(
     because it is an interval-class (mod-12) predicate, not a register test."""
     roles: _LineRoles = _line_roles(spec=spec)
     if spec.held_inner:
-        # 3-voice: the walking bass seats at the LOW voice (harpsichord_scoring puts the
+        # 3-voice: the walking bass seats at the LOW voice (keyboard_scoring puts the
         # bass at the highest index) so voice 1 is free for the held inner fill.
         roles = replace(roles, walk_voice=_BASS_VOICE)
     fig_voice: int = roles.fig_voice

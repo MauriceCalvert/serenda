@@ -25,7 +25,7 @@ import pytest
 
 import composition_model.periodic as periodic
 from brief.brief_resolver import resolve
-from driver import AFFECTS_DIR, GENRES_DIR, compose, harpsichord_scoring
+from driver import AFFECTS_DIR, GENRES_DIR, compose, keyboard_scoring
 from figuration.melody_core import melody_head
 from figuration.melody_core.melody_core import render_melody_core
 from figuration.melody_core.melody_fill import (
@@ -62,7 +62,7 @@ def _first_span_core_notes(result):
     """Render the first figuration span through the melody core in isolation, so
     the test sees the core's own output (not the cadence stamps around it)."""
     span = sorted(result.plan.figurations, key=lambda f: f.start_bar)[0]
-    scoring = harpsichord_scoring(voice_count=2)
+    scoring = keyboard_scoring("harpsichord", voice_count=2)
     notes = render_melody_core(
         spec=span, scoring=scoring, bar_length=Fraction(3, 4), metre=(3, 4),
         harmonic_grid=result.plan.harmonic_grid,
@@ -172,7 +172,7 @@ def check_head_pervades_inner_bars(monkeypatch) -> None:
     r = _minuet()
     span = sorted(r.plan.figurations, key=lambda f: f.start_bar)[0]
     assert span.bars >= 3, "need a multi-bar span to test inner-bar pervasion"
-    scoring = harpsichord_scoring(voice_count=2)
+    scoring = keyboard_scoring("harpsichord", voice_count=2)
     bl = Fraction(3, 4)
     frame = build_frame(
         spec=span, scoring=scoring, bar_length=bl, metre=(3, 4),
@@ -223,7 +223,7 @@ def check_range_assert_rejects_out_of_compass() -> None:
     from common.domain import Note
     from common.range_guard import assert_in_range
 
-    scoring = harpsichord_scoring(voice_count=2)
+    scoring = keyboard_scoring("harpsichord", voice_count=2)
     hi: int = scoring.assignments[0].sounding_high
     good = [Note(pitch=hi, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)]
     assert_in_range(notes=good, scoring=scoring, where="test")  # in range -> no raise
@@ -239,7 +239,7 @@ def check_melody_core_is_born_in_compass(monkeypatch) -> None:
     seating in build_frame; if it regresses, a note escapes [low, high] and this
     (and the single-exit assert) fire."""
     monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
-    scoring = harpsichord_scoring(voice_count=2)
+    scoring = keyboard_scoring("harpsichord", voice_count=2)
     for seed in (13, 42, 3331):
         r = _minuet(seed=seed)
         for n in r.notes:

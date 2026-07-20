@@ -51,7 +51,7 @@ from driver_scoring import (
     _assert_profiles_match,
     _capability_fields,
     _monophonic_instrument,
-    harpsichord_scoring,
+    keyboard_scoring,
     resolve_tension_curve,
     scoring_from_ensemble,
     scoring_from_forces,

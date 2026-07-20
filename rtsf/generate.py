@@ -25,7 +25,7 @@ for _p in (_SRC, _RTSF):
         sys.path.insert(0, str(_p))
 
 from common.domain import Scoring
-from driver import harpsichord_scoring
+from driver import keyboard_scoring
 
 from chromatic.compose import plan_chromatic_panel
 from chromatic.constants import (
@@ -69,7 +69,7 @@ _BATCH: tuple[_PanelJob, ...] = (
 
 def produce_panels(out_dir: Path, draws: int = CHROMATIC_CANDIDATE_DRAWS) -> list[Path]:
     """Plan and render the batch; return the written .mid paths."""
-    scoring: Scoring = harpsichord_scoring()
+    scoring: Scoring = keyboard_scoring("harpsichord")
     written: list[Path] = []
     for job in _BATCH:
         spec: PanelSpec = PanelSpec(home_key=job.home_key, budget=job.budget)
@@ -94,7 +94,8 @@ def produce_panels(out_dir: Path, draws: int = CHROMATIC_CANDIDATE_DRAWS) -> lis
         print(
             f"{name}.mid  | {len(result.skeleton.regions)} bars | "
             f"score={result.score:.3f} R={result.r_term:.3f} "
-            f"I={result.i_term:.3f} arc={result.arc_cost:.3f}\n    {regions}"
+            f"I={result.i_term:.3f} arc={result.arc_cost:.3f}\n    {regions}",
+            file=sys.stdout,
         )
         written.append(mid_path)
     return written
@@ -110,7 +111,7 @@ def main() -> None:
                         help="candidate derivations per panel (K)")
     args: argparse.Namespace = parser.parse_args()
     written: list[Path] = produce_panels(out_dir=args.out, draws=args.draws)
-    print(f"\nwrote {len(written)} .mid files to {args.out}")
+    print(f"\nwrote {len(written)} .mid files to {args.out}", file=sys.stdout)
 
 
 if __name__ == "__main__":
