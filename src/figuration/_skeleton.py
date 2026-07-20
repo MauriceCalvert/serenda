@@ -67,21 +67,20 @@ def _root_degree_in_frame(slot: HarmonicSlot, frame_key: str) -> int:
     )
 
 
-def _voice_octave(
+def _find_octave(
     root_degree: int,
     frame_key: str,
     target_midi: int,
     max_offset: int,
     inst_low: int,
     inst_high: int,
-) -> int:
-    """Octave placing this bar's chord root nearest *target_midi* while
-    keeping the whole figure (root .. root+max_offset) on the instrument.
-
-    Choosing the octave by distance to a FIXED target gives register
-    continuity: a high root degree picks a lower octave than a low one, so
-    successive bars' figures hover in the same band rather than leaping
-    with the harmony."""
+) -> int | None:
+    """The octave (0..8) placing this bar's chord root nearest *target_midi*
+    while keeping the whole figure (root .. root+max_offset) on the instrument,
+    or None if no octave fits. The shared search the THROWING seat
+    (``_voice_octave``) and the NON-throwing seatability gate (``voice_base_fits``)
+    both consume, so a draw-time seat check can never disagree with the render
+    seat it predicts (A007)."""
     root_pc, mode = parse_key(key=frame_key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     best_oct: int | None = None
@@ -99,12 +98,35 @@ def _voice_octave(
         dist: int = abs(root_midi - target_midi)
         if best_dist is None or dist < best_dist:
             best_dist, best_oct = dist, o
-    assert best_oct is not None, (
+    return best_oct
+
+
+def _voice_octave(
+    root_degree: int,
+    frame_key: str,
+    target_midi: int,
+    max_offset: int,
+    inst_low: int,
+    inst_high: int,
+) -> int:
+    """Octave placing this bar's chord root nearest *target_midi* while
+    keeping the whole figure (root .. root+max_offset) on the instrument.
+
+    Choosing the octave by distance to a FIXED target gives register
+    continuity: a high root degree picks a lower octave than a low one, so
+    successive bars' figures hover in the same band rather than leaping
+    with the harmony. Asserts if no octave is born in compass -- the
+    born-in-compass contract of the spun texture; the draw gates a cell whose
+    reach cannot seat BEFORE render reaches here (#0163)."""
+    octave: int | None = _find_octave(
+        root_degree, frame_key, target_midi, max_offset, inst_low, inst_high,
+    )
+    assert octave is not None, (
         f"no octave places the figuration root (degree {root_degree} of "
         f"{frame_key!r}, span +{max_offset}) inside instrument range "
         f"[{inst_low}, {inst_high}]"
     )
-    return best_oct
+    return octave
 
 
 def key_pos_midi(key: str) -> PosMidi:
@@ -171,3 +193,23 @@ def voice_base_pos(
         max_offset=max_offset, inst_low=inst_low, inst_high=inst_high,
     )
     return octave * 7 + (root_degree - 1)
+
+
+def voice_base_fits(
+    slot: HarmonicSlot,
+    frame_key: str,
+    max_offset: int,
+    inst_low: int,
+    inst_high: int,
+) -> bool:
+    """True iff an octave seats this bar's chord root with the figure span
+    (root .. root + *max_offset*) inside [*inst_low*, *inst_high*] -- the
+    NON-throwing twin of ``voice_base_pos``. Existence is target-independent (the
+    target only chooses WHICH fitting octave), so the register target is not a
+    parameter here. The draw-time seat gate (#0163) asks this for every bar of
+    every spun span, so a cell whose reach cannot be born in compass is rejected
+    at the draw instead of aborting ``_voice_octave`` at render."""
+    root_degree: int = _root_degree_in_frame(slot=slot, frame_key=frame_key)
+    return _find_octave(
+        root_degree, frame_key, inst_low, max_offset, inst_low, inst_high,
+    ) is not None

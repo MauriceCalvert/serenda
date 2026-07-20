@@ -369,3 +369,56 @@ keyboard default), and the tests `driver_test.py`, `episode_infeasible_fallback_
 `episode_renderer_solo_test.py`, `melody_core_test.py`, `playability_compass_test.py`,
 `voice_capability_test.py`. Pure rename, no behaviour change (the alias already
 delegates) -- byte-identical render; run the touched tests + lawcheck after.
+
+
+## Continue the elaboration-rhetoric redesign (2026-07-20) — applied dominants + tail
+
+The perpetual-motion fortspinnung was "terribly predictable" (operator). Three elaboration levers
+(docs/Tier5_Guides/elaboration_rhetoric.md) LANDED this session on the device_schedule spun texture,
+all cell-preserving, 2-voice, deterministic, over the shared render_spun_span second_voice hook:
+  L1 rhythmic developing-variation (figuration/spun_elaboration.bar_rhythm_cell: every 3rd bar the
+     figure AUGMENTS to an 8th-note relief bar; gated by FigurationSpec.elaborate);
+  L2 textural contrast (data-authored DeviceRecipe.figure_family in base_recipes.yaml: trade->
+     spun_dialogue, sequence->spun_parallel [parallel 6ths on the 8th grid], modulate->spun_suspension);
+  L3 harmonic enrichment via spun_suspension (held support leans prev pitch into a downbeat dissonance,
+     resolves down a step -- a re-struck 4-3/7-6 the dissonance checker credits).
+Two parallel investigations are cached in the session's workflow transcripts (textural-contrast +
+harmonic-enrichment); their corpus findings are summarised in the workflow/completed/ lever entries.
+
+REMAINING, in priority order:
+
+1. APPLIED DOMINANTS (corpus #1, the biggest missing colour). The corpus is decisive: a perpetual-
+   motion 2-voice fortspinnung enriches primarily by APPLIED (secondary) DOMINANTS -- sharpen the
+   approach into each descending-fifths target (raised 4th -> leading tone of the next chord, esp. the
+   dominant; plus a flat-7 V7-of-IV). The existing plan_harmonic_grid `tonicise_key_seams` /
+   _apply_seam_tonicisation machinery does NOT fit: it was built for the GAIT renderer (keys every
+   BAR to its slot's local_key) whereas the spun figure keys per-SPAN (spec.from_key); enabling it
+   threw a spelling clash ("note sits 5 semitones off"). NEEDED: a spun-texture-aware chromaticisation
+   of the descending-fifths SEQUENCE slots -- make each sequence chord an applied dominant of the next
+   (raise its third to a major/dominant quality via HarmonicSlot.raised_natural_pcs), threaded so the
+   spun figure spins the raised leading tone, the seat (_root_degree_in_frame uses root_pc, unchanged)
+   is unaffected, and spell_and_emit + the checker accept the chromatic chord tone. Read: planner/
+   harmonic_planner.py (plan_harmonic_grid), planner/harmonic_planner_dominant.py, theory/grid_harmony.py
+   (raised_natural_pcs consumption), common/domain_harmony.py (HarmonicSlot). Ground the exact
+   chromaticisation in bach.db BWV925/928/860 (the #4 and b7 accidentals). Ear-gated; blast radius =
+   figure spinning + speller + checker, so predict-then-one-compose per way_of_working.
+
+2. HELD-SUPPORT DISSONANT-FALLBACK WARNINGS (pre-existing quality item; candidate finding). The held
+   support (_ranked_support_positions in figuration_spun_cell) falls back to a DISSONANT chord tone
+   (rank 2) when no consonant one fits on its side of the figure -> the checker emits
+   unprepared_dissonance WARNINGS (wtc_prelude/spun_gesture has ~2/10 seeds; more via the spun_gesture/
+   spun_suspension modulate spans). "Fallback is a sin": widen the support seat or the figure rotation
+   so a consonant support always exists, or let the support move off the strong beat -- don't ship the
+   dissonant fallback. File a finding with a repro seed.
+
+3. SUSPENSIONS are currently MODEST -- they only fire in the sparse modulate (spun_suspension) spans and
+   only when the held tone happens to be dissonant + resolvable. Options: extend spun_suspension to the
+   descending-fifths SEQUENCE (the corpus's home for 4-3/7-6 chains) with a genuinely sustaining lower
+   voice; or make a real PREPARED chain (each resolution prepares the next). Ear-gated.
+
+4. Finding 0175 (spun figure seam register-leap, class 3) is still OPEN + operator-deferred; it is more
+   audible now that --bars makes long pieces routine.
+
+Audition reference: prelude_fortspinnung seed 1007 --bars 30 (C) is the running example; deliver the
+full bundle incl .brief per [[audition-presentation-rules-2026-07-15]]. Everything above is on the spun
+texture only -- wtc_prelude/prelude_arch is byte-unchanged (gated).

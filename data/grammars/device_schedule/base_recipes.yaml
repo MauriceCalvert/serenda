@@ -23,11 +23,16 @@ verbs:
 # renderer (figuration_pedal) realises the arpeggio family only, so drawing V.scale would label a
 # bar with a verb the renderer did not realise (D003). Per-bar scale figuration in the gather is a
 # finding (device_schedule_executor.md S13 / workflow/findings).
+# figure_family = the spin TEXTURE (elaboration_rhetoric.md #3, textural contrast): different
+# devices render DIFFERENT 2-voice textures so the piece contrasts section-to-section instead of one
+# monotonous fabric. A descending-fifths SEQUENCE spins in parallel 6ths (the descending parallel-
+# sixth idiom); a MODULATE thins to melody+accompaniment (a held support) so the key change sings; a
+# carrier-swap TRADE keeps the busy free-counterpoint dialogue (default, so it may be omitted).
 devices:
-  D.sequence.down: {policy: spin,    harmony: {op: sequence, dir: down}, develop: descend, span_bars: 6, expands: {V.subject: 100}}
-  D.sequence.up:   {policy: spin,    harmony: {op: sequence, dir: up},   develop: ascend,  span_bars: 6, expands: {V.subject: 100}}
-  D.trade:         {policy: spin,    harmony: {op: sequence, dir: down}, develop: state, swap_period_bars: 2, span_bars: 4, expands: {V.subject: 100}}
-  D.modulate:      {policy: spin,    harmony: {op: modulate, step: fifth}, develop: descend, span_bars: 4, expands: {V.subject: 100}}
+  D.sequence.down: {policy: spin,    harmony: {op: sequence, dir: down}, develop: descend, span_bars: 6, expands: {V.subject: 100}, figure_family: spun_parallel}
+  D.sequence.up:   {policy: spin,    harmony: {op: sequence, dir: up},   develop: ascend,  span_bars: 6, expands: {V.subject: 100}, figure_family: spun_parallel}
+  D.trade:         {policy: spin,    harmony: {op: sequence, dir: down}, develop: state, swap_period_bars: 2, span_bars: 4, expands: {V.subject: 100}, figure_family: spun_dialogue}
+  D.modulate:      {policy: spin,    harmony: {op: modulate, step: fifth}, develop: descend, span_bars: 4, expands: {V.subject: 100}, figure_family: spun_suspension}
   D.solo:          {policy: spin,    harmony: {op: solo}, develop: state, span_bars: 6, expands: {V.subject: 100}}
   # D.imitate is realised as a plain SPIN this pass (the prior executor's fallback): REAL two-voice
   # imitation is deferred (device_schedule_executor.md S11) and unreachable in the fortspinnung

@@ -193,6 +193,11 @@ def compose(
         brief=brief, tracer=tracer,
     )
 
+    # The requested length (--bars) is a brief-level property so every planning seam of a
+    # device_schedule model (resolve_total_bars, plan_spine, build_sections) reads the SAME target
+    # and the length-targeted device walk is deterministic (A005); None -> the model self-sizes.
+    brief = dataclasses.replace(brief, schedule_bars=total_bars)
+
     # The model decides its own plan length (registry dispatch, not a branch):
     # the default honours the requested total_bars (explicit, or None -> the
     # planner seed-draws), but a model whose length is EMERGENT (fortspinnung's

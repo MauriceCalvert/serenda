@@ -9,6 +9,13 @@ from __future__ import annotations
 from device_schedule.device_isa import DEVELOP_MODES, HARMONY_OPS, POLICIES
 from device_schedule.recipe_types import DeviceRecipe, HarmonyOp
 
+# The spin textures a device may name (data-authored textural contrast): the second-voice families
+# render_spun_span supports -- free counterpoint, parallel 6ths, melody+accompaniment. Kept here (not
+# common.constants) so the parser rejects a non-spun family (chordal/arpeggio) that the spin policy
+# cannot route; the render dispatch validates the full VALID_FIGURE_FAMILIES set.
+_SPIN_TEXTURES: frozenset[str] = frozenset(
+    {"spun_dialogue", "spun_parallel", "spun_gesture", "spun_suspension"})
+
 
 def parse_device(
     name: str, raw: object, *, known_verbs: frozenset[str], source: str,
@@ -30,11 +37,17 @@ def parse_device(
     bass: object = raw.get("bass_verb")
     assert bass is None or bass in known_verbs, (
         f"{source}: device {name!r} bass_verb {bass!r} is not a known verb; known: {sorted(known_verbs)}")
+    family: object = raw.get("figure_family")
+    assert family is None or family in _SPIN_TEXTURES, (
+        f"{source}: device {name!r} figure_family {family!r} is not a spin texture; "
+        f"known: {sorted(_SPIN_TEXTURES)} (or omit for the default). A spin device's texture must be "
+        f"a spun_* family render_spun_span supports.")
     return DeviceRecipe(
         name=name, policy=str(policy), harmony=_harmony(name, raw.get("harmony"), source=source),
         span_bars=int(span), develop=str(develop),
         expands=_expands(name, raw.get("expands", {}), known_verbs=known_verbs, source=source),
-        swap_period_bars=swap, bass_verb=None if bass is None else str(bass))
+        swap_period_bars=swap, bass_verb=None if bass is None else str(bass),
+        figure_family=None if family is None else str(family))
 
 
 def _harmony(name: str, raw: object, *, source: str) -> HarmonyOp:

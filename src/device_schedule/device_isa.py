@@ -74,19 +74,20 @@ def _spin(
     _MAX_DEVELOP_RUN bars, then rotates in place while the harmony descends on; a plain state spin
     runs one carrier for the whole span."""
     develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
+    family: str = recipe.figure_family or _SPUN   # the device's spin texture (A003), default dialogue
     if recipe.swap_period_bars is not None:
         return _trade_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                            cursor=cursor, develop=develop, swap=recipe.swap_period_bars)
+                            cursor=cursor, develop=develop, swap=recipe.swap_period_bars, family=family)
     if develop is None:
         return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                           cursor=cursor, role="soprano", develop=None)]
+                           cursor=cursor, role="soprano", develop=None, family=family)]
     return _develop_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                          cursor=cursor, develop=develop)
+                          cursor=cursor, develop=develop, family=family)
 
 
 def _trade_specs(
     *, start_bar: int, bars: int, key: str, cell: GestureCell, cursor: list[int],
-    develop: "str | None", swap: int,
+    develop: "str | None", swap: int, family: str,
 ) -> list[FigurationSpec]:
     """The carrier-swap: hand the figure between the voices every *swap* bars (lead_role
     alternates soprano/bass), so both voices take turns running the cell -- the invention dialogue."""
@@ -95,7 +96,7 @@ def _trade_specs(
     while remaining > 0:
         chunk: int = min(swap, remaining)
         out.append(_spun_spec(start_bar=bar, bars=chunk, key=key, cell=cell,
-                              cursor=cursor, role=role, develop=develop))
+                              cursor=cursor, role=role, develop=develop, family=family))
         bar += chunk
         remaining -= chunk
         role = "bass" if role == "soprano" else "soprano"
@@ -104,6 +105,7 @@ def _trade_specs(
 
 def _develop_specs(
     *, start_bar: int, bars: int, key: str, cell: GestureCell, cursor: list[int], develop: str,
+    family: str,
 ) -> list[FigurationSpec]:
     """A develop rosalia with its monotonic run capped (operator ear 2026-07-15). The first
     <=_MAX_DEVELOP_RUN-bar chunk develops (descend/ascend); the next rotates in place (state) while
@@ -115,7 +117,7 @@ def _develop_specs(
     for i, n in enumerate(_chunk_sizes(bars)):
         mode: "str | None" = develop if i % 2 == 0 else None
         out.append(_spun_spec(start_bar=bar, bars=n, key=key, cell=cell,
-                              cursor=cursor, role="soprano", develop=mode))
+                              cursor=cursor, role="soprano", develop=mode, family=family))
         bar += n
     return out
 
@@ -134,12 +136,12 @@ def _chunk_sizes(bars: int) -> list[int]:
 
 def _spun_spec(
     *, start_bar: int, bars: int, key: str, cell: GestureCell, cursor: list[int],
-    role: str, develop: "str | None",
+    role: str, develop: "str | None", family: str = _SPUN,
 ) -> FigurationSpec:
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
-        progression=next_progression(bars=bars, cursor=cursor), figure_family=_SPUN,
-        lead_role=role, spun_cell=cell, spun_develop=develop)
+        progression=next_progression(bars=bars, cursor=cursor), figure_family=family,
+        lead_role=role, spun_cell=cell, spun_develop=develop, elaborate=True)
 
 
 def _pedal(

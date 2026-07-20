@@ -187,6 +187,12 @@ class ResolvedBrief:
     # The mold piece_id for lambda<1 ("in the mold of BWV X"); None = pure type variety.
     # Read from `schedule_mold:`.
     schedule_mold:          int | None = None
+    # The requested piece length in bars for a device_schedule genre (from --bars). When set, the
+    # device walk is LENGTH-TARGETED -- it draws mined devices until their spans fill this many bars
+    # and the piece is exactly this long, so the SEED varies the content (which devices/cells) and the
+    # REQUEST fixes the length (any seed -> ~this many bars). None = length is EMERGENT from R (the
+    # per-seed spun-tour length). Stamped from the driver's requested total_bars (finding 0163 follow-on).
+    schedule_bars:          int | None = None
 
     # --- Recipe-driven realizer (recipe_driven_realizer.md, 2026-07-16) --------------
     # The figuration engine (the "one big knob", D016): "legacy" (the budget-compute figure

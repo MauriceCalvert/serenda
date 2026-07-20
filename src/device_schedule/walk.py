@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import collections
 import random
+from typing import Callable
 
 from device_schedule.grammar_load import Member, ScheduleGrammar
 
@@ -63,6 +64,56 @@ def _sample(rng: random.Random, dist: dict[str, float]) -> str:
     return items[-1][0]
 
 
+def _walk_by_r(
+    *,
+    rng: random.Random,
+    r: float,
+    start_dist: Callable[[], dict[str, float]],
+    succ_dist: Callable[[str], dict[str, float]],
+) -> list[str]:
+    """The EMERGENT-length walk: keep developing with continue-probability R^k (multiplied by R at
+    each transition), else cadence. Length falls out of the seed's own tour -- the pre-target
+    behaviour, kept for genres that state no --bars request."""
+    cur: str = _sample(rng, start_dist())
+    plan: list[str] = []
+    m: float = 1.0
+    while cur not in _TERMINAL and len(plan) < _MAX_DEVICES:
+        plan.append(cur)
+        m *= r
+        develop = {k: v for k, v in succ_dist(cur).items() if k not in _TERMINAL}
+        cur = _sample(rng, develop) if (develop and rng.random() < m) else "D.close"
+    plan.append("D.close")
+    return plan
+
+
+def _walk_to_length(
+    *,
+    rng: random.Random,
+    target_bars: int,
+    bars_of: Callable[[str], int],
+    start_dist: Callable[[], dict[str, float]],
+    succ_dist: Callable[[str], dict[str, float]],
+) -> list[str]:
+    """Length-TARGETED walk: draw mined devices (the seed varies WHICH, from the real transitions)
+    until their spans -- plus the closing cadence -- fill ~*target_bars*, then cadence. The seed
+    shapes the CONTENT and the request fixes the LENGTH, so any seed yields ~target_bars. Because the
+    mined transitions naturally pass through sequence/pedal/modulate, a long-enough walk travels and
+    varies without a template (the fortspinnung grammar's own bigram structure)."""
+    close_span: int = bars_of("D.close")
+    cur: str = _sample(rng, start_dist())
+    plan: list[str] = []
+    acc: int = 0
+    while cur not in _TERMINAL and len(plan) < _MAX_DEVICES:
+        plan.append(cur)
+        acc += bars_of(cur)
+        develop = {k: v for k, v in succ_dist(cur).items() if k not in _TERMINAL}
+        if not develop or acc + close_span >= target_bars:
+            break
+        cur = _sample(rng, develop)
+    plan.append("D.close")
+    return plan
+
+
 def walk_schedule(
     grammar: ScheduleGrammar,
     *,
@@ -70,8 +121,14 @@ def walk_schedule(
     r: float | None = None,
     lam: float = 1.0,
     mold_piece: int | None = None,
+    target_bars: int | None = None,
+    bars_of: Callable[[str], int] | None = None,
 ) -> list[str]:
-    """Walk the schedule -> a device plan (list of devices, terminated by D.close)."""
+    """Walk the schedule -> a device plan (list of devices, terminated by D.close).
+
+    *target_bars* (with *bars_of*, a device span-cost) selects the LENGTH-TARGETED walk: the plan is
+    drawn to fill ~target_bars regardless of R, so length is a request the seed fills (any seed ->
+    ~target_bars). Omit it and length is EMERGENT from R (the per-seed spun-tour length)."""
     r = grammar.r_default if r is None else r
     assert 0.0 <= r < 1.0, f"R must be in [0,1) (R=1 never terminates), got {r}"
     assert 0.0 <= lam <= 1.0, f"lambda must be in [0,1], got {lam}"
@@ -96,13 +153,11 @@ def walk_schedule(
         t = grammar.transitions.get(dev, {})
         return _mix(p_trans.get(dev, {}), t, lam) if mixing else {k: float(v) for k, v in t.items()}
 
-    cur = _sample(rng, start_dist())
-    plan: list[str] = []
-    m = 1.0
-    while cur not in _TERMINAL and len(plan) < _MAX_DEVICES:
-        plan.append(cur)
-        m *= r
-        develop = {k: v for k, v in succ_dist(cur).items() if k not in _TERMINAL}
-        cur = _sample(rng, develop) if (develop and rng.random() < m) else "D.close"
-    plan.append("D.close")
-    return plan
+    if target_bars is not None:
+        assert bars_of is not None, (
+            "walk_schedule(target_bars=...) needs bars_of (a device -> span-bars cost) to know when "
+            "the drawn devices have filled the target")
+        return _walk_to_length(
+            rng=rng, target_bars=target_bars, bars_of=bars_of,
+            start_dist=start_dist, succ_dist=succ_dist)
+    return _walk_by_r(rng=rng, r=r, start_dist=start_dist, succ_dist=succ_dist)
