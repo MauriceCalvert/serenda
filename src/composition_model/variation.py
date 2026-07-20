@@ -15,6 +15,7 @@ no separate "form-only" probe because, unlike the binary dance, the form and
 the surface are the same object here -- the ground.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from common.domain import (
     DramaturgicArc,
     FigurationSpec,
     FormalPlan,
+    GaitVariant,
     GeneratedSubjectPair,
     HarmonicGrid,
     Note,
@@ -33,6 +35,8 @@ from cadence.cadence_policy import CadencePolicy, load_policy
 from common.constants import (
     CADENCE_POLICY_PATH,
     CADENCE_SLOT_FINAL,
+    GAIT_PEAK_FRACTION_CHOICES,
+    GAIT_PEAK_STEPS_CHOICES,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from figuration.ground_renderer import render_variation
@@ -44,6 +48,14 @@ from tracer import NULL_TRACER, Tracer
 
 # The final PAC of a ground spans the full two bars (the ground's closing V -> i).
 _CADENCE_BARS: int = 2
+# The 2-bar final-cadence template a ground close is PINNED to (seed_must_vary_everything
+# crash fix, operator 2026-07-20). A regular ground cycle has no room for the 3-bar grande
+# (cadence_notes.md P3), and in a MAJOR ground the major-only grande/piana are otherwise
+# reachable by the cadence draw -- so some seeds drew a 3-bar close and tripped the 2-bar
+# assert below (chaconne/partite seed 2000 in C). Forcing cadenza_finale (2 bars in every
+# metre) keeps the close fitting the cycle whatever the key/seed; the strength/type/tells
+# still flow normally, only the realisation is pinned.
+_FINAL_CADENCE_TEMPLATE: str = "cadenza_finale"
 
 
 def _ground_spans(
@@ -155,17 +167,19 @@ class VariationModel(CompositionModel):
                 arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
                 templates_path=templates_path, policy=policy,
                 inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+                force_template=_FINAL_CADENCE_TEMPLATE,
             ),
         ]
+        # The forced template is 2 bars in every metre, so this now always holds; it
+        # stays as a falsifiable guard against a future template edit that changed
+        # cadenza_finale's span without revisiting the ground cycle's room for it.
         assert all(c.bars == _CADENCE_BARS for c in cadences), (
-            "the fixed-ground variation's final close must be a 2-bar cadence: a "
-            "regular ground cycle has no room for the 3-bar grande (cadence_notes.md "
-            "P3 kept variation on 2-bar). The current ground briefs are all MINOR, "
-            "so the major-only grande/piana are gated out and the close is always "
-            "the 2-bar cadenza_finale. If a MAJOR ground is ever added, decide how a "
-            "grande final aligns with the ground cycle before relaxing this -- do not "
-            "just widen the span. "
-            f"Got {[(c.template, c.bars) for c in cadences]}."
+            f"the fixed-ground variation's final close must be a {_CADENCE_BARS}-bar "
+            f"cadence: a regular ground cycle has no room for a longer close "
+            f"(cadence_notes.md P3). It is PINNED to {_FINAL_CADENCE_TEMPLATE!r}, which "
+            f"must be a {_CADENCE_BARS}-bar template in this metre -- if a templates.yaml "
+            f"edit changed its span, restore it or pick another 2-bar final template, do "
+            f"not widen the span. Got {[(c.template, c.bars) for c in cadences]}."
         )
         return key_journey, cadences
 
@@ -181,15 +195,32 @@ class VariationModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "RngSource",  # unused: the chaconne's variation is
-                                       # COMPUTED from the cycle index (D005),
-                                       # not seed-drawn (a ground is fixed)
+        content_rng: "RngSource",  # the seed-drawn melodic-arch shape: the GROUND
+                                       # stays fixed (its identity), but the VARIATIONS
+                                       # over it arch differently per seed
         tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         figurations: list[FigurationSpec] = _ground_spans(
             home_key=brief.home_key, total_bars=total_bars,
             ground=brief.ground_degrees,
         )
+        # Seed-draw the melodic arch PER CYCLE (seed_must_vary_everything, operator
+        # 2026-07-20): each variation over the fixed ground peaks at its own point and
+        # climbs its own height, drawn off content_rng (A005) and carried on that
+        # cycle's gait_variant. The GROUND (bass roots + harmony) is untouched -- that
+        # fixity IS the genre -- so two chaconnes on the same ground differ in their
+        # variations, not their substrate, AND each variation is a distinct melodic
+        # shape (a fresh idea per cycle, as a real chaconne varies). Per-cycle draws
+        # give the surface real per-seed entropy (a one-shot arch collided on the small
+        # choice set). Inert ranks: only peak_fraction/peak_steps are read downstream.
+        figurations = [
+            replace(fg, gait_variant=GaitVariant(
+                motif_rank=0, secondary_rank=0, rhythm_plan_rank=0, cadence_rank=0,
+                peak_fraction=content_rng.choice(GAIT_PEAK_FRACTION_CHOICES),
+                peak_steps=content_rng.choice(GAIT_PEAK_STEPS_CHOICES),
+            ))
+            for fg in figurations
+        ]
         validate_variation_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
             ground_len=len(brief.ground_degrees),

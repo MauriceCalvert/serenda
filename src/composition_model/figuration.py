@@ -21,13 +21,18 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from common.constants import FORTSPINNUNG_IDIOM, PEDAL_IDIOM
+from common.constants import (
+    DESCENDING_FIFTHS_DEGREE_CYCLE,
+    FORTSPINNUNG_IDIOM,
+    PEDAL_IDIOM,
+)
 from figuration.figuration_pedal import PEDAL_FIGURE_VARIANT_COUNT
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.fortspinnung_model import FortspinnungModel
 from composition_model.fortspinnung_render import render_continuous_section
 from figuration.figuration_renderer import render_figuration
 from planner import key_journey_resolver
+from planner.figuration_variety import FigurationVariety, draw_figuration_variety
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
@@ -78,20 +83,22 @@ def _draw_pedal_walk_bars(
 def _span(
     start_bar: int, bars: int, from_key: str, lead_role: str,
     harmonic_shape: str = "cycle",
+    cycle: tuple[int, ...] = DESCENDING_FIFTHS_DEGREE_CYCLE,
 ) -> FigurationSpec:
     """One figuration span carrying its model-supplied through-composed
     progression. *harmonic_shape* selects it: "cycle" (default) is the per-span
-    descending circle of fifths sized to the span
-    (progression_planner.plan_figuration_progression); "wtc_arc" is the whole-body 846
-    arc (plan_prelude_arc) -- prolongation head, directed excursion, dominant pedal,
-    tonic close -- used when the WTC prelude runs the whole body as ONE home-key span.
+    circle sized to the span (progression_planner.plan_figuration_progression),
+    walking *cycle* -- the descending circle of fifths by default, a SEED-DRAWN
+    cycle when the model draws one (seed_must_vary_everything), so two seeds differ
+    in harmony; "wtc_arc" is the whole-body 846 arc (plan_prelude_arc, cycle-agnostic)
+    -- used when the WTC prelude runs the whole body as ONE home-key span.
     *lead_role* selects which register runs the figure this span (finding #0072):
     "soprano" (the default, figure high over a slow line below) or "bass" (figure low
     under a slow line above). The voice INDEX each maps to is owned by the renderer
     (voice 0 stays above voice 1)."""
     progression: tuple[int, ...] = (
         plan_prelude_arc(span_bars=bars) if harmonic_shape == "wtc_arc"
-        else plan_figuration_progression(span_bars=bars)
+        else plan_figuration_progression(span_bars=bars, cycle=cycle)
     )
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=0,
@@ -137,6 +144,7 @@ def _figuration_spans(
     total_bars: int,
     figure_trading: bool = False,
     harmonic_shape: str = "cycle",
+    cycle: tuple[int, ...] = DESCENDING_FIFTHS_DEGREE_CYCLE,
 ) -> list[FigurationSpec]:
     """The figuration body: maximal runs of non-cadence bars, split at
     key-journey boundaries so each span sounds in ONE local key
@@ -175,7 +183,7 @@ def _figuration_spans(
     )
     return [
         _span(start_bar=s, bars=b, from_key=k, lead_role=role,
-              harmonic_shape=harmonic_shape)
+              harmonic_shape=harmonic_shape, cycle=cycle)
         for (s, b, k), role in zip(placements, lead_roles)
     ]
 
@@ -332,8 +340,9 @@ class FigurationModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "RngSource",  # no surface variety here; the prelude
-                                       # renders a figure, not a seed-varying tune
+        content_rng: "RngSource",  # the surface-content variety stream: the figure
+                                       # path draws its harmony cycle, figure shape and
+                                       # register contour here (seed_must_vary_everything)
         tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         delegate = self._idiom_delegate(brief.idiom)
@@ -348,10 +357,27 @@ class FigurationModel(CompositionModel):
                 brief=brief, cadences=cadences, key_journey=key_journey,
                 total_bars=total_bars, content_rng=content_rng, tracer=tracer,
             )
+        # The per-piece seed-drawn figuration identity (seed_must_vary_everything,
+        # operator 2026-07-20): a harmony cycle, a figure-shape variant and a
+        # register contour, drawn ONCE off content_rng (A005) and stamped on every
+        # span so two seeds recompose the whole body -- harmony, contour AND figure
+        # shape -- not only the cadence. The renderer stays deterministic.
+        variety: FigurationVariety = draw_figuration_variety(
+            content_rng=content_rng, scoring=scoring, lead_voice=0,
+            total_bars=total_bars,
+        )
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
             figure_trading=brief.figure_trading, harmonic_shape=brief.harmonic_shape,
+            cycle=variety.cycle,
         )
+        figurations = [
+            replace(
+                fg, figure_variant=variety.figure_variant,
+                gait_variant=variety.contour_carrier,
+            )
+            for fg in figurations
+        ]
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
         )

@@ -3,8 +3,14 @@
 genre_taxonomy.md idiom `chordal` (S5.2 -- homophonic), the block-chord CONTRAST
 texture the sectional Form alternates against its running figuration (a toccata's
 chordal flourish, an overture's dotted-chordal opening). Both voices strike the
-harmony together on each beat: the lower voice the chord ROOT, the upper voice the
-chord THIRD. Determinism (A005): a direct function of the grid, no RNG.
+harmony together on each beat: the LOWER voice the chord ROOT in the low (walk)
+register, the UPPER voice a chord THIRD in the HIGH (figure) register -- a wide
+bass-to-treble block. The upper voice sharing the running families' HIGH register is
+load-bearing: the sectional model alternates chordal with a running family, and if
+the chordal block sat low its voice 0 would jump octaves against the running section's
+high voice 0 at the seam (a >physical-ceiling melodic leap, the sectional seam bug).
+Seating the upper voice at the same figure target keeps voice 0 continuous across
+every section seam. Determinism (A005): a direct function of the grid, no RNG.
 
 Parallel-clean by construction (D013): the only vertical is root+third (an
 imperfect third/tenth), so no bar-seam can be a parallel PERFECT; within a bar the
@@ -24,8 +30,10 @@ from figuration.figuration_span_frame import _LineRoles, _bar_base_positions, _l
 from figuration._skeleton import PosMidi, key_pos_midi
 from tracer import NULL_TRACER, Tracer
 
-# The upper voice sits a chord THIRD above the root (diatonic offset 2): every
-# strike is a consonant imperfect interval, never a perfect one.
+# The upper voice sits a chord THIRD above the HIGH (figure-register) root (diatonic
+# offset 2): a consonant imperfect interval over the low bass root (a tenth+, never a
+# perfect), and in the same register the running figure families use, so voice 0 stays
+# continuous across a section seam.
 _UPPER_CHORD_OFFSET: int = 2
 # The chordal pulse: a struck chord every beat (a quarter note), held to the next.
 _CHORD_BEAT: Fraction = Fraction(1, 4)
@@ -55,21 +63,23 @@ def _render_chordal_span(
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         bar_start: Fraction = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length
-        slot, _fig_pos, lower_base_pos = _bar_base_positions(
+        slot, fig_base_pos, lower_base_pos = _bar_base_positions(
             bar=bar, roles=roles, scoring=scoring, bar_length=bar_length,
             harmonic_grid=harmonic_grid, frame_key=frame_key,
             max_offset=_UPPER_CHORD_OFFSET,
         )
+        # Lower voice: the chord root in the low (walk) register. Upper voice: a chord
+        # third above the HIGH (figure) root, so voice 0 stays in the running families'
+        # register and no section seam leaps (the tenth+ over the bass is still imperfect).
+        upper_pos: int = fig_base_pos + _UPPER_CHORD_OFFSET
         root_midi: int = _spell_chord_tone(natural_midi=pos_midi(lower_base_pos), slot=slot)
-        third_midi: int = _spell_chord_tone(
-            natural_midi=pos_midi(lower_base_pos + _UPPER_CHORD_OFFSET), slot=slot,
-        )
+        third_midi: int = _spell_chord_tone(natural_midi=pos_midi(upper_pos), slot=slot)
         for b in range(beats):
             onset: Fraction = bar_start + b * _CHORD_BEAT
             dur: Fraction = min(_CHORD_BEAT, bar_end - onset)
             notes.append(Note(
                 pitch=third_midi, onset=onset, duration=dur, voice=upper_voice,
-                degree=((lower_base_pos + _UPPER_CHORD_OFFSET) % 7) + 1,
+                degree=(upper_pos % 7) + 1,
             ))
             notes.append(Note(
                 pitch=root_midi, onset=onset, duration=dur, voice=lower_voice,

@@ -9,13 +9,18 @@ fantasia" case one texture down): each section renders in its OWN figure family,
 where the whole-piece idioms of Phases 1-3 are the one-section degenerate case.
 
 It reuses the figuration spine and span-splitter wholesale (A007) -- the sections
-ARE figuration spans split at the key-journey boundaries -- and only diverges in
+ARE figuration spans split at the key-journey boundaries -- and diverges in
 assigning each span a per-section figure family (FigurationSpec.figure_family) from
-a contrast palette: the resolved (running) idiom's family alternating with a
-contrasting family, so the texture blocks alternate R-C-R-C and return. The running
-family is the resolved idiom; the contrast is chordal (or scalar when the running
-family is itself chordal). Determinism (A005): the palette is a fixed alternation,
-no RNG.
+a contrast palette: the resolved (running) idiom's family framing (first + last
+section) a seed-drawn layout of running/contrast interior blocks, so the texture
+blocks contrast and RETURN. The running family is the resolved idiom; the contrast
+is chordal (or scalar when the running family is itself chordal).
+
+Seed variety (seed_must_vary_everything, operator 2026-07-20): build_sections draws
+its harmony cycle, figure shape, register contour (the shared figuration draw) and
+the section-family layout off content_rng (A005: RNG in the planner, the renderer
+stays deterministic), so two seeds of the same sectional genre recompose the whole
+body -- not only the cadence.
 """
 
 from dataclasses import replace
@@ -39,6 +44,7 @@ from composition_model.figuration import _figuration_spans
 from figuration.figuration_renderer import render_figuration
 from planner import key_journey_resolver
 from planner.cadence_planner import plan_cadences
+from planner.figuration_variety import FigurationVariety, draw_figuration_variety
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.plan_invariants import validate_figuration_invariants
@@ -79,6 +85,30 @@ def _section_families(running_idiom: str | None) -> tuple[str, str]:
     )
     contrast: str = "chordal" if running != "chordal" else "scalar"
     return running, contrast
+
+
+def _assign_section_families(
+    *, n_sections: int, running: str, contrast: str, content_rng: RngSource,
+) -> list[str]:
+    """Seed-drawn per-section family layout (seed_must_vary_everything, operator
+    2026-07-20), replacing the blind R-C-R-C parity alternation. The FRAME is fixed
+    -- the first and last section carry the RUNNING family, so the identity texture
+    opens the piece and RETURNS to close it (a real contrast-and-return, not a
+    parity coincidence) -- while each INTERIOR section is drawn running-or-contrast
+    off content_rng (A005). A piece with an interior always shows at least one
+    contrast block, so two seeds lay out their textures differently yet every
+    sectional piece still frames and returns."""
+    if n_sections <= 1:
+        return [running] * n_sections
+    families: list[str] = []
+    for i in range(n_sections):
+        if i in (0, n_sections - 1):
+            families.append(running)          # frame + return
+        else:
+            families.append(content_rng.choice((running, contrast)))
+    if n_sections >= 3 and contrast not in families:
+        families[n_sections // 2] = contrast  # guarantee a real contrast block
+    return families
 
 
 class SectionalModel(CompositionModel):
@@ -161,16 +191,35 @@ class SectionalModel(CompositionModel):
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
+        # The per-piece seed-drawn variety (seed_must_vary_everything, operator
+        # 2026-07-20): a harmony cycle, a figure-shape variant and a register
+        # contour (the shared figuration draw, A007), PLUS a seed-drawn section-
+        # family layout -- so two seeds of a toccata/fantasia differ in harmony,
+        # texture layout, figure shape AND contour, not just the cadence.
         running, contrast = _section_families(brief.idiom)
-        palette: tuple[str, str] = (running, contrast)
+        variety: FigurationVariety = draw_figuration_variety(
+            content_rng=content_rng, scoring=scoring, lead_voice=0,
+            total_bars=total_bars,
+        )
         base_spans: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
-            figure_trading=False,
+            figure_trading=False, cycle=variety.cycle,
         )
-        # Alternate the two block textures across sections (contrast & return).
+        families: list[str] = _assign_section_families(
+            n_sections=len(base_spans), running=running, contrast=contrast,
+            content_rng=content_rng,
+        )
+        # Stamp each section its family and the seed figure shape. The register
+        # CONTOUR is deliberately NOT applied here: a sectional piece mixes a running
+        # family (which would follow the per-bar base-octave contour) with fixed-
+        # register chordal blocks, so a contour seat on one side of a section seam and
+        # a fixed seat on the other produces a register discontinuity the physical-leap
+        # guard rightly rejects. Sectional variety is carried by the harmony cycle, the
+        # seed-drawn section-family layout and the figure shape -- three independent
+        # per-seed levers -- without the seam-leaping contour.
         spans: list[FigurationSpec] = [
-            replace(sp, figure_family=palette[i % 2])
-            for i, sp in enumerate(base_spans)
+            replace(sp, figure_family=fam, figure_variant=variety.figure_variant)
+            for sp, fam in zip(base_spans, families)
         ]
         validate_figuration_invariants(
             figurations=spans, cadences=cadences, total_bars=total_bars,

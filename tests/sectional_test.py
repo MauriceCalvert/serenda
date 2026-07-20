@@ -1,10 +1,11 @@
 """Falsifiable tests for the sectional Form (genre_taxonomy.md Phase 4).
 
-The sectional model's defining behaviour is PER-SECTION IDIOM: the piece alternates
-two block textures (the resolved running idiom against a contrast), section to
-section, and returns. These pin that the sections genuinely differ, that a
-sectional occasion composes fault-clean, and that a section idiom with no texture
-is rejected (no silent fallback).
+The sectional model's defining behaviour is PER-SECTION IDIOM: the piece CONTRASTS
+two block textures (the resolved running idiom against a contrast) and FRAMES +
+RETURNS -- the running family opens and closes it, a seed-drawn interior layout
+between (seed_must_vary_everything). These pin that the sections genuinely differ,
+that a sectional occasion composes fault-clean, and that a section idiom with no
+texture is rejected (no silent fallback).
 """
 
 import tempfile
@@ -30,15 +31,18 @@ def check_toccata_composes_fault_clean() -> None:
     assert not errs, f"toccata has hard faults: {[(f.kind, f.detail) for f in errs]}"
 
 
-def check_sectional_alternates_block_textures() -> None:
-    # The sections must genuinely alternate two families (block contrast & return),
-    # not render one texture throughout.
+def check_sectional_frames_and_contrasts_block_textures() -> None:
+    # The sections must genuinely CONTRAST two families and FRAME + RETURN: the
+    # running family opens and closes the piece (seed_must_vary_everything replaced
+    # the blind i%2 parity alternation with a key-role-anchored, seed-drawn interior
+    # layout, so adjacent interior sections MAY share a family -- the frame+contrast
+    # is the invariant, not strict alternation).
     r = _compose("toccata")
     families = [fg.figure_family for fg in sorted(r.plan.figurations, key=lambda f: f.start_bar)]
     assert len(set(families)) >= 2, f"sectional did not contrast textures: {families}"
     assert "scalar" in families and "chordal" in families, families
-    # And they alternate (no two adjacent sections share a family).
-    assert all(families[i] != families[i + 1] for i in range(len(families) - 1)), families
+    # The running family (scalar for a toccata) frames the piece and returns to close it.
+    assert families[0] == "scalar" and families[-1] == "scalar", families
 
 
 def check_running_idiom_drives_the_palette() -> None:

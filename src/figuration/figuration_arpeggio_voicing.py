@@ -50,6 +50,7 @@ def _span_open_voicing(
     inst_low: int,
     inst_high: int,
     pos_midi,
+    peak_target: int | None = None,
 ) -> tuple[int, int]:
     """The first bar of a span: pick (walk_pos, peak_offset) whose downbeat
     vertical (figure peak vs walk anchor) is IMPERFECT -- so the cadence -> span
@@ -91,10 +92,15 @@ def _span_open_voicing(
                 lo_m: int = wm if fig_is_upper else pk
                 if hi_m - lo_m > PIECE_MAX_SPACING_SEMITONES or not _imperfect_above(hi_m, lo_m):
                     continue
-                # Prefer the most OUTWARD figure peak (brightest top when the
-                # figure leads from above, deepest bottom when from below), then a
-                # walk anchor near its register target.
-                peak_key: int = pk if fig_is_upper else -pk
+                # The peak preference: nearest the seed-drawn contour target when
+                # one is given (so the span opens on the drawn arc, not always the
+                # extreme), else the historical most-OUTWARD peak (brightest top
+                # when the figure leads from above, deepest bottom when from below).
+                # Then a walk anchor near its register target.
+                peak_key: int = (
+                    -abs(pk - peak_target) if peak_target is not None
+                    else (pk if fig_is_upper else -pk)
+                )
                 key: tuple[int, int] = (peak_key, -abs(wm - walk_target_midi))
                 if best is None or key > best[0]:
                     best = (key, wpos, peak_off)
@@ -132,15 +138,23 @@ def _bar_voicing(
     pos_midi: PosMidi,
     prev_peak_midi: int | None,
     prev_walk_midi: int | None,
+    fig_peak_target: int | None = None,
 ) -> _BarVoicing:
     """Resolve this bar's walk anchor, figure peak, and figure tone stack.
 
     A span's first bar (``prev_peak_midi is None``) brute-forces an imperfect,
     spacing-safe opening voicing; later bars take the voice-led walk (nearest the
-    previous walk note) and the emergent-melody peak (nearest the previous peak).
-    The figure CLOSES on the chord tone nearest the walk that is IMPERFECT against
-    it (the parallel invariant); mid is the chord tone between the close and the
-    peak. Byte-identical extract of the original per-bar voicing block."""
+    previous walk note) and the emergent-melody peak. The figure CLOSES on the
+    chord tone nearest the walk that is IMPERFECT against it (the parallel
+    invariant); mid is the chord tone between the close and the peak.
+
+    *fig_peak_target* (seed_must_vary_everything): the seed-drawn per-bar contour
+    target the emergent-melody PEAK aims at, so two seeds trace different melodic
+    arcs. It biases ONLY which chord-tone rung peaks (the melody), NOT the figure's
+    base octave -- the base and thus the walking-bass relationship stay byte-stable,
+    so the contour never destabilises the bass-rhythm complement (#0073). None (the
+    default) keeps the historical "nearest the previous peak" line -- byte-identical
+    to the pre-variety engine."""
     slot, fig_base_pos, walk_base_pos = _bar_base_positions(
         bar=bar, roles=roles, scoring=scoring, bar_length=bar_length,
         harmonic_grid=harmonic_grid, frame_key=frame_key,
@@ -152,7 +166,7 @@ def _bar_voicing(
             ladder=ladder, peak_indices=peak_indices,
             fig_is_upper=roles.fig_is_upper, walk_target_midi=roles.walk_target,
             inst_low=walk_inst.sounding_low, inst_high=walk_inst.sounding_high,
-            pos_midi=pos_midi,
+            pos_midi=pos_midi, peak_target=fig_peak_target,
         )
     else:
         walk_pos = _bass_line_pos(
@@ -165,9 +179,14 @@ def _bar_voicing(
             inst_low=walk_inst.sounding_low, inst_high=walk_inst.sounding_high,
             pos_midi=pos_midi,
         )
+        # The emergent melody aims at the seed-drawn contour target when one is
+        # given (so the arc differs per seed), else threads nearest the previous
+        # peak (the historical smooth line). Either way the peak stays a real ladder
+        # rung, so the tone stack and every parallel guard are unchanged.
+        peak_ref: int = prev_peak_midi if fig_peak_target is None else fig_peak_target
         peak_idx: int = min(
             peak_indices,
-            key=lambda i: abs(pos_midi(fig_base_pos + ladder[i]) - prev_peak_midi),
+            key=lambda i: abs(pos_midi(fig_base_pos + ladder[i]) - peak_ref),
         )
         peak_off = ladder[peak_idx]
     walk_midi: int = pos_midi(walk_pos)
@@ -233,14 +252,18 @@ def _bar_figure_notes(
     bar_length: Fraction,
     metre: tuple[int, int],
     pos_midi: PosMidi,
+    wave: tuple[int, ...] = FIGURATION_FIGURE_ROLE_WAVE,
 ) -> tuple[list[RawNote], int, list[Fraction], bool]:
     """This bar's figure notes plus the (s_count, s_durs, drive) the walk needs.
 
     Density rises toward the span's cadence and on a driving harmony (a span's
     last bar always drives). The FIGURE rhythm is COMPUTED from the budget; the
-    role wave opens on the peak (the outward extreme) and closes on the anchor
-    (imperfect against the slow line). Byte-identical extract of the original
-    block (``bar_fig`` is built directly instead of sliced from ``raw``)."""
+    role *wave* (the seed-drawn figure shape's interior arpeggiation order,
+    seed_must_vary_everything) is cycled across the attacks, then FORCED to open on
+    the peak (role 2, the outward extreme) and close on the anchor (role 0,
+    imperfect against the slow line) -- so every shape keeps the imperfect-endpoint
+    seam invariant (D013). *wave* defaults to the historical rocking wave, so a
+    caller that does not vary the shape is byte-identical."""
     arc_pos: Fraction = Fraction(bar - spec.start_bar, max(1, spec.bars - 1))
     is_pre_cadence: bool = bar == spec.start_bar + spec.bars - 1
     drive: bool = slot.function in FIGURATION_DRIVE_FUNCTIONS or is_pre_cadence
@@ -251,7 +274,7 @@ def _bar_figure_notes(
         bar_length=bar_length, metre=metre, zone_onset=bar_start, count=s_count,
     )
     wave_roles: list[int] = [
-        FIGURATION_FIGURE_ROLE_WAVE[i % len(FIGURATION_FIGURE_ROLE_WAVE)]
+        wave[i % len(wave)]
         for i in range(len(s_durs))
     ]
     wave_roles[0] = 2  # open on the peak (the outward extreme)

@@ -26,7 +26,12 @@ from common.domain import (
     Scoring,
 )
 from figuration.figuration_chromatic import _bar_figure_positions, _spell_chord_tone
-from figuration.figuration_span_frame import _LineRoles, _bar_base_positions, _line_roles
+from figuration.figuration_span_frame import (
+    _LineRoles,
+    _bar_base_positions,
+    _line_roles,
+    fig_register_target,
+)
 from figuration._skeleton import PosMidi, key_pos_midi
 from tracer import NULL_TRACER, Tracer
 
@@ -88,11 +93,16 @@ def _render_bariolage_span(
             bar=bar, roles=roles, scoring=scoring, bar_length=bar_length,
             harmonic_grid=harmonic_grid, frame_key=frame_key,
             max_offset=_MAX_OFFSET,
+            fig_target=fig_register_target(spec=spec, roles=roles, bar=bar),
         )
-        # Rotate the figure per bar, keyed to bar index + the bass degree, so two
-        # adjacent bars over different harmonies take different contours.
+        # Rotate the figure per bar, keyed to bar index + the bass degree, PHASED by
+        # the seed-drawn figure_variant (seed_must_vary_everything), so two seeds
+        # take different figure sequences over the same bars; figure_variant 0 keeps
+        # the historical rotation. A held bass (no walking complement), so the
+        # register contour and the phase never destabilise a bass rhythm.
         pattern: tuple[int, ...] = _PATTERNS[
-            (bar - spec.start_bar + lower_base_pos % 7) % len(_PATTERNS)
+            (bar - spec.start_bar + lower_base_pos % 7 + spec.figure_variant)
+            % len(_PATTERNS)
         ]
         onsets: list[Fraction] = _bar_figure_positions(
             bar_start=bar_start, bar_end=bar_end,

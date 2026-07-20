@@ -24,9 +24,63 @@ from figuration.figuration_span_frame import (
     _LineRoles,
     _bar_base_positions,
     _line_roles,
+    fig_register_target,
 )
 from figuration._skeleton import PosMidi, key_pos_midi
 from tracer import NULL_TRACER, Tracer
+
+# The seed-selectable chromatic figures (seed_must_vary_everything); index 0 is the
+# historical pattern verbatim, so figure_variant 0 is byte-identical. Each is a
+# stream of (diatonic-offset, is_chromatic_lower_neighbour) pairs: a landing chord
+# tone, then [neighbour, landing] cells, then a closing landing. INVARIANTS
+# (asserted below, falsifiable): the figure OPENS and CLOSES on a landing (the
+# endpoints are the third, offset 2 -- an imperfect chord tone, so the bar seam is
+# never a parallel perfect); every landing offset is a chord tone {2,4,7}
+# (3rd/5th/octave); every chromatic neighbour sits a semitone below the NEXT
+# landing and resolves UP to it (the amended-L010 figural chromatic warrant).
+_CHROMATIC_PATTERNS: tuple[tuple[tuple[int, bool], ...], ...] = (
+    FIGURATION_CHROMATIC_PATTERN,  # V0 -- third/fifth/octave arch (today)
+    (
+        (2, False), (7, True), (7, False), (4, True),
+        (4, False), (7, True), (7, False), (2, False),
+    ),  # V1 -- reaches the octave twice: a brighter, higher chromatic climb
+    (
+        (2, False), (4, True), (4, False), (2, True),
+        (2, False), (4, True), (4, False), (2, False),
+    ),  # V2 -- tight third/fifth axis: a lower, closer chromatic figure
+)
+_CHROMATIC_VARIANT_COUNT: int = len(_CHROMATIC_PATTERNS)
+
+
+def assert_chromatic_pattern_valid(pat: tuple[tuple[int, bool], ...]) -> None:
+    """Falsifiable guard (E007) for a chromatic figure: it must OPEN and CLOSE on a
+    landing (the endpoints the third, offset 2 -- an imperfect chord tone, so the bar
+    seam is never a parallel perfect); every landing offset is a chord tone {2,4,7}
+    (3rd/5th/octave); and every chromatic neighbour sits a semitone below the NEXT
+    landing and resolves UP to it (the amended-L010 figural chromatic warrant). Raised
+    at import over the repertoire AND driven by rejecting fixtures in the tests."""
+    assert pat and not pat[0][1] and not pat[-1][1], (
+        f"a chromatic figure must open and close on a landing chord tone, got {pat}"
+    )
+    assert pat[0][0] == 2 and pat[-1][0] == 2, (
+        f"a chromatic figure's endpoints must land the third (an imperfect chord "
+        f"tone) so the bar seam is never a parallel perfect, got {pat}"
+    )
+    for i, (off, is_nbr) in enumerate(pat):
+        if is_nbr:
+            assert i + 1 < len(pat) and not pat[i + 1][1] and pat[i + 1][0] == off, (
+                f"a chromatic neighbour must sit a semitone below the NEXT landing "
+                f"and resolve up to it (L010), violated at index {i} of {pat}"
+            )
+        else:
+            assert off in (2, 4, 7), (
+                f"a chromatic landing must be a chord tone (3rd/5th/octave), got "
+                f"offset {off} in {pat}"
+            )
+
+
+for _pat in _CHROMATIC_PATTERNS:
+    assert_chromatic_pattern_valid(_pat)
 
 
 def _bar_figure_positions(
@@ -85,7 +139,11 @@ def _render_chromatic_span(
     lower_voice: int = roles.walk_voice
     frame_key: str = spec.from_key
     pos_midi: PosMidi = key_pos_midi(key=frame_key)
-    max_offset: int = max(off for off, _n in FIGURATION_CHROMATIC_PATTERN)
+    # The seed-drawn chromatic figure (seed_must_vary_everything); variant 0 == today.
+    pattern: tuple[tuple[int, bool], ...] = _CHROMATIC_PATTERNS[
+        spec.figure_variant % _CHROMATIC_VARIANT_COUNT
+    ]
+    max_offset: int = max(off for off, _n in pattern)
 
     notes: list[Note] = []
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
@@ -95,6 +153,7 @@ def _render_chromatic_span(
             bar=bar, roles=roles, scoring=scoring, bar_length=bar_length,
             harmonic_grid=harmonic_grid, frame_key=frame_key,
             max_offset=max_offset,
+            fig_target=fig_register_target(spec=spec, roles=roles, bar=bar),
         )
 
         onsets: list[Fraction] = _bar_figure_positions(
@@ -102,9 +161,7 @@ def _render_chromatic_span(
         )
         for i, onset in enumerate(onsets):
             dur: Fraction = min(FIGURATION_FIGURE_NOTE_VALUE, bar_end - onset)
-            offset, is_neighbour = FIGURATION_CHROMATIC_PATTERN[
-                i % len(FIGURATION_CHROMATIC_PATTERN)
-            ]
+            offset, is_neighbour = pattern[i % len(pattern)]
             pos: int = upper_base_pos + offset
             chord_tone: int = _spell_chord_tone(
                 natural_midi=pos_midi(pos),

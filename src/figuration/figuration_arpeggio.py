@@ -16,9 +16,8 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import (
-    FIGURATION_CHORD_TONE_LADDER,
-    FIGURATION_MELODY_PEAK_INDICES,
-    FIGURATION_MELODY_TROUGH_INDICES,
+    FIGURATION_FIGURE_SHAPES,
+    FIGURATION_FIGURE_VARIANT_COUNT,
 )
 from common.domain import (
     FigurationSpec,
@@ -30,7 +29,11 @@ from common.domain import (
 from figuration.figuration_checker import figuration_bass_rhythm_faults
 from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi
-from figuration.figuration_span_frame import _LineRoles, _line_roles
+from figuration.figuration_span_frame import (
+    _LineRoles,
+    _line_roles,
+    fig_register_target,
+)
 from figuration.figuration_arpeggio_voicing import (
     RawNote,
     _BarVoicing,
@@ -45,6 +48,18 @@ from figuration.figuration_inner_fill import (
 )
 from theory.harmony import parse_key
 from tracer import NULL_TRACER, Tracer
+
+
+def _span_shape(
+    *, figure_variant: int, fig_is_upper: bool,
+) -> tuple[tuple[int, ...], int, tuple[int, ...], tuple[int, ...]]:
+    """The seed-drawn broken-chord shape's (ladder, max_offset, peak_indices, wave)
+    for this span (seed_must_vary_everything). figure_variant 0 selects the historical
+    shape, so an un-varied span is byte-identical. The peak rungs are the upper ladder
+    members for a soprano-led figure, the lower ones (troughs) for a bass-led one."""
+    shape = FIGURATION_FIGURE_SHAPES[figure_variant % FIGURATION_FIGURE_VARIANT_COUNT]
+    peaks: tuple[int, ...] = shape.peak_indices if fig_is_upper else shape.trough_indices
+    return shape.ladder, max(shape.ladder), peaks, shape.wave
 
 
 def _render_arpeggio_span(
@@ -89,11 +104,10 @@ def _render_arpeggio_span(
     walk_voice: int = roles.walk_voice
     frame_key: str = spec.from_key
     frame_tonic_pc: int = parse_key(key=frame_key)[0]
-    ladder: tuple[int, ...] = FIGURATION_CHORD_TONE_LADDER
-    max_offset: int = max(ladder)
-    peak_indices: tuple[int, ...] = (
-        FIGURATION_MELODY_PEAK_INDICES if roles.fig_is_upper
-        else FIGURATION_MELODY_TROUGH_INDICES
+    # The seed-drawn broken-chord shape: ladder, peak/trough rung set and interior
+    # wave (seed_must_vary_everything); figure_variant 0 == the historical shape.
+    ladder, max_offset, peak_indices, wave = _span_shape(
+        figure_variant=spec.figure_variant, fig_is_upper=roles.fig_is_upper,
     )
     walk_inst: Instrument = scoring.assignments[walk_voice]
     pos_midi: PosMidi = key_pos_midi(key=frame_key)
@@ -109,13 +123,14 @@ def _render_arpeggio_span(
             max_offset=max_offset, ladder=ladder, peak_indices=peak_indices,
             walk_inst=walk_inst, pos_midi=pos_midi,
             prev_peak_midi=prev_peak_midi, prev_walk_midi=prev_walk_midi,
+            fig_peak_target=fig_register_target(spec=spec, roles=roles, bar=bar),
         )
         prev_peak_midi = voicing.prev_peak_midi
         prev_walk_midi = voicing.prev_walk_midi
         bar_fig, s_count, s_durs, drive = _bar_figure_notes(
             bar=bar, spec=spec, slot=voicing.slot, tones=voicing.tones,
             bar_start=bar_start, bar_length=bar_length, metre=metre,
-            pos_midi=pos_midi,
+            pos_midi=pos_midi, wave=wave,
         )
         raw[fig_voice].extend(bar_fig)
         raw[walk_voice].extend(_bar_walk_notes(

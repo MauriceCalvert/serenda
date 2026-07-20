@@ -71,6 +71,29 @@ def _line_roles(spec: FigurationSpec) -> _LineRoles:
     )
 
 
+def fig_register_target(*, spec: FigurationSpec, roles: _LineRoles, bar: int) -> int:
+    """The FIGURE's register target (MIDI) for this ABSOLUTE bar. With no seed-drawn
+    contour (no gait_variant carrier, or its register_targets empty) this is the
+    family's fixed ``roles.fig_target`` -- byte-identical to the pre-variety engine.
+    With a contour drawn (seed_must_vary_everything), it is the per-bar target the
+    planner laid down on the span's gait_variant (A007: reusing GaitVariant.
+    register_targets rather than a new spec field), so the figure's height traces the
+    seed's global shape. The planner MUST size register_targets to the whole piece
+    (one entry per bar, 1-based), so an out-of-range bar is a planner bug, not a
+    render fallback."""
+    targets: tuple[int, ...] = (
+        spec.gait_variant.register_targets if spec.gait_variant is not None else ()
+    )
+    if not targets:
+        return roles.fig_target
+    assert 1 <= bar <= len(targets), (
+        f"bar {bar} has no figure register target: the span's gait_variant carries "
+        f"{len(targets)} register targets (must span the whole piece, absolute-bar "
+        f"indexed). Fix the planner's draw_figuration_variety call, not the renderer."
+    )
+    return targets[bar - 1]
+
+
 def _bar_base_positions(
     bar: int,
     roles: _LineRoles,
@@ -79,19 +102,24 @@ def _bar_base_positions(
     harmonic_grid: HarmonicGrid,
     frame_key: str,
     max_offset: int,
+    fig_target: int | None = None,
 ) -> tuple[HarmonicSlot, int, int]:
     """The bar's slot and the FIGURE / WALK diatonic base positions
     (octave * 7 + root degree - 1), each voice's octave chosen near its register
     target. The figure carries the whole arpeggio span (``max_offset``); the walk
     is a single line (offset 0). Shared by both figure families; the register
-    role (which line is higher) is owned by *roles* (finding #0072)."""
+    role (which line is higher) is owned by *roles* (finding #0072). *fig_target*
+    overrides the figure's fixed register target with a per-bar contour target
+    (seed_must_vary_everything); None (the default) keeps ``roles.fig_target`` so
+    every non-opted-in caller is byte-identical."""
     bar_start: Fraction = (bar - 1) * bar_length
     slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
     return (
         slot,
         voice_base_pos(
             slot=slot, frame_key=frame_key,
-            target_midi=roles.fig_target, max_offset=max_offset,
+            target_midi=roles.fig_target if fig_target is None else fig_target,
+            max_offset=max_offset,
             inst_low=scoring.assignments[roles.fig_voice].sounding_low,
             inst_high=scoring.assignments[roles.fig_voice].sounding_high,
         ),

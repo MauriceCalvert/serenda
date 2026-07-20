@@ -15,7 +15,7 @@ See docs/Tier3_Design/arioso_prelude.md S3.
 from dataclasses import replace
 from fractions import Fraction
 
-from common.constants import GAIT_CONTOURS, GAIT_REGISTER_OFFSETS
+from common.constants import GAIT_REGISTER_OFFSETS
 from common.domain import (
     AriosoPlan,
     FigurationSpec,
@@ -36,14 +36,32 @@ _ARIOSO_CLASS_POOL: tuple[str, ...] = (
     "sustain", "sustain", "sustain", "sustain", "sustain",
     "melisma", "melisma", "sigh", "sigh",
 )
-# A gentle minor-friendly per-bar root cycle that wanders inside each key area (the
+# Gentle minor-friendly per-bar root cycles that wander inside each key area (the
 # circle spine modulates BETWEEN areas; tonicise_key_seams adds the V->I at each
-# seam). Opens on 1 (plan_figuration_progression asserts it). Deliberately un-busy:
-# the slow harmonic character comes from tempo 66 + one chord per bar.
-_ARIOSO_SLOW_CYCLE: tuple[int, ...] = (1, 4, 6, 2, 5, 1, 4, 5)
+# seam). Each opens on 1 (plan_figuration_progression asserts it). Deliberately
+# un-busy: the slow harmonic character comes from tempo 66 + one chord per bar. ONE
+# is drawn per piece off content_rng (seed_must_vary_everything, operator 2026-07-20),
+# so two ariosos differ in HARMONY -- every sung chord-tone landing changes with the
+# seed -- not only the drawn contour. A varying harmony also breaks the accidental
+# mirror symmetry a fixed cycle let a symmetric contour fall into (the D006 palindrome
+# that aborted some seeds). Index 0 is the historical wander.
+_ARIOSO_SLOW_CYCLES: tuple[tuple[int, ...], ...] = (
+    (1, 4, 6, 2, 5, 1, 4, 5),   # the historical minor-friendly wander
+    (1, 6, 4, 2, 5, 1, 2, 5),   # a softer submediant opening
+    (1, 4, 5, 6, 2, 5, 1, 4),   # rise into the cadential fifth, then relax
+    (1, 2, 6, 4, 5, 1, 4, 5),   # a step-up opening over a lingering close
+)
 # The accompaniment voicing candidate count (render_arioso maps the rank onto legal
 # chord-tone assignments, so every rank yields a valid voicing -- no illegal draw).
 _ARIOSO_VOICING_RANKS: int = 4
+# The arioso draws its melodic contour from the DIRECTIONAL shapes only (a phrase
+# that rises across its span, or falls). The symmetric shapes (arch/valley) are
+# excluded: a slow anchor+landing cantabile line over a mirror-symmetric register
+# trajectory reads back the same forwards and backwards (an exact pitch palindrome),
+# which D006 rightly forbids and which aborted some seeds. A monotonic contour makes
+# the first bar's pitch differ from the last's, so the line always has a sense of
+# travel by construction (seed_must_vary_everything crash fix, operator 2026-07-20).
+_ARIOSO_CONTOURS: tuple[str, ...] = ("rising", "falling")
 # The singing tessitura the melody contour is clamped INTO: harpsichord4 shares one
 # wide range across four voices, so the melody must stay HIGH (a soprano/alto singing
 # band) to leave a clear register gap for the bass (~C3) and two inner voices between.
@@ -79,7 +97,8 @@ def draw_arioso_sections(
     melisma. When set, every bar is melisma-class, decoupling pitch from the rhythm plane; the
     cantabile arioso keeps its drawn sustain/melisma/sigh schedule (whose cells match the classes)."""
     cell = cell_from_subject_pair(pair)
-    contour: str = content_rng.choice(GAIT_CONTOURS)
+    slow_cycle: tuple[int, ...] = content_rng.choice(_ARIOSO_SLOW_CYCLES)
+    contour: str = content_rng.choice(_ARIOSO_CONTOURS)
     register_offset: int = content_rng.choice(GAIT_REGISTER_OFFSETS)
     mel_inst = scoring.assignments[0]
     bass_inst = scoring.assignments[len(scoring.assignments) - 1]
@@ -127,7 +146,7 @@ def draw_arioso_sections(
         replace(
             fg, lead_voice=0, gait_variant=variant, arioso_plan=plan,
             progression=plan_figuration_progression(
-                span_bars=fg.bars, cycle=_ARIOSO_SLOW_CYCLE,
+                span_bars=fg.bars, cycle=slow_cycle,
             ),
         )
         for fg in figurations

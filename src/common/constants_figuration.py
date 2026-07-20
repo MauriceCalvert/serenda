@@ -7,6 +7,7 @@ gait surface (M2), the variation/ground surface (M3), the imitative-model knob
 vocabularies, and the three-voice middle-voice anchor.
 """
 from fractions import Fraction
+from typing import NamedTuple
 
 # ---------------------------------------------------------------------------
 # Figuration model -- the prelude (docs/Tier3_Design/prelude_probe.md)
@@ -131,6 +132,71 @@ FIGURATION_MELODY_TROUGH_INDICES: tuple[int, ...] = (0, 1, 2)
 # above the bass), so the bar boundary and span->cadence seam can never be a
 # parallel PERFECT -- the role assignment, not a hand-authored bar pattern.
 FIGURATION_FIGURE_ROLE_WAVE: tuple[int, ...] = (2, 1, 0, 1)
+
+
+class _FigureShape(NamedTuple):
+    """One seed-selectable broken-chord SHAPE for the arpeggio family
+    (seed_must_vary_everything, operator 2026-07-20). Generalises the three
+    scalar figure constants above into a per-variant record so two seeds trace a
+    genuinely different arpeggio, not only a different harmony/register. All four
+    fields are DETERMINISTIC given the variant index (A005: the planner draws the
+    index, the renderer reads the table). *ladder* = the diatonic chord-tone
+    offsets voiced above the base (root/3rd/5th/... , capped at the 10th so the
+    top stays within PIECE_MAX_SPACING_SEMITONES); *peak_indices* / *trough_indices*
+    = which ladder rungs are candidate emergent-melody extremes for a soprano-led
+    (peak, above) vs bass-led (trough, below) figure; *wave* = the interior
+    arpeggiation role order over the resolved 3-tone [anchor=0, mid=1, peak=2]
+    stack. The bar ALWAYS opens on the peak and closes on the anchor
+    (_bar_figure_notes forces wave_roles[0]=2, wave_roles[-1]=0), so every shape
+    keeps the imperfect-endpoint seam invariant (D013) whatever its interior."""
+    ladder:         tuple[int, ...]
+    peak_indices:   tuple[int, ...]
+    trough_indices: tuple[int, ...]
+    wave:           tuple[int, ...]
+
+
+# The seed-selectable arpeggio shapes. Index 0 reuses the historical constants
+# VERBATIM, so figure_variant 0 (the default / no-opt-in) is byte-identical to
+# the pre-variety engine. Each entry is validated at import (a wave role must
+# index the 3-tone stack; the ladder must open on the root and stay <= the 10th;
+# the peak/trough indices must be real ladder rungs). Read by figuration_arpeggio.
+FIGURATION_FIGURE_SHAPES: tuple[_FigureShape, ...] = (
+    _FigureShape(
+        FIGURATION_CHORD_TONE_LADDER, FIGURATION_MELODY_PEAK_INDICES,
+        FIGURATION_MELODY_TROUGH_INDICES, FIGURATION_FIGURE_ROLE_WAVE,
+    ),  # V0 -- the rocking peak-mid-anchor-mid wave over the 1-3-5-8-10 stack (today)
+    _FigureShape(
+        (0, 2, 4, 7, 9), (2, 3, 4), (0, 1, 2), (2, 0, 1, 0),
+    ),  # V1 -- wider interior leaps (peak, anchor, mid, anchor): a springier broken chord
+    _FigureShape(
+        (0, 2, 4, 7, 9), (3, 4), (0, 1), (2, 1, 0, 2),
+    ),  # V2 -- brighter ceiling (peak from the octave/10th), interior climbs back toward it
+    _FigureShape(
+        (0, 2, 4, 7), (2, 3), (0, 1), (2, 1, 0, 1),
+    ),  # V3 -- compact triad-plus-octave (drops the 10th): a tighter, closer register
+)
+FIGURATION_FIGURE_VARIANT_COUNT: int = len(FIGURATION_FIGURE_SHAPES)
+
+# Falsifiable import-time guard (E007): a malformed shape must be caught at load,
+# not produce a bad note at render. Each is asserted so a future hand-authored
+# entry cannot silently break the stack contract or the spacing cap.
+for _shape in FIGURATION_FIGURE_SHAPES:
+    assert _shape.ladder and _shape.ladder[0] == 0 and max(_shape.ladder) <= 9, (
+        f"a figure shape's ladder must open on the root (offset 0) and reach no "
+        f"further than the 10th (offset 9) to stay within the spacing cap; got "
+        f"{_shape.ladder}"
+    )
+    assert all(role in (0, 1, 2) for role in _shape.wave) and _shape.wave, (
+        f"a figure shape's wave roles must index the 3-tone [anchor,mid,peak] "
+        f"stack (0/1/2); got {_shape.wave}"
+    )
+    assert all(0 <= i < len(_shape.ladder) for i in _shape.peak_indices) and (
+        all(0 <= i < len(_shape.ladder) for i in _shape.trough_indices)
+    ), (
+        f"a figure shape's peak/trough indices must be real ladder rungs of "
+        f"{_shape.ladder}; got peaks={_shape.peak_indices}, "
+        f"troughs={_shape.trough_indices}"
+    )
 
 # prelude_full.md S2: the bass is a voice-led LINE, not a re-rooted root. Per
 # bar the bass takes the chord ROOT or its 3RD (these diatonic offsets above

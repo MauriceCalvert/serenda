@@ -33,7 +33,11 @@ keeps the public entry points and orchestrates those passes.
 import logging
 from fractions import Fraction
 
-from common.constants import GROUND_VARIATION_DENSITY_RANGE
+from common.constants import (
+    GROUND_MELODY_ARCH_PEAK_STEPS,
+    GROUND_MELODY_PEAK_FRACTION,
+    GROUND_VARIATION_DENSITY_RANGE,
+)
 from common.domain import (
     FigurationSpec,
     HarmonicGrid,
@@ -113,6 +117,18 @@ def render_variation(
     bars: list[int] = list(range(spec.start_bar, spec.start_bar + spec.bars))
     n: int = len(bars)
 
+    # The melodic arch shape: the fixed ground arch by default, or the seed-drawn
+    # pair the planner stamped on the spec's gait_variant (seed_must_vary_everything),
+    # so two variation sets over the SAME fixed ground trace different melodic arcs.
+    peak_fraction: Fraction = (
+        spec.gait_variant.peak_fraction if spec.gait_variant is not None
+        else GROUND_MELODY_PEAK_FRACTION
+    )
+    peak_steps: int = (
+        spec.gait_variant.peak_steps if spec.gait_variant is not None
+        else GROUND_MELODY_ARCH_PEAK_STEPS
+    )
+
     bass_positions, bass_midis = _ground_bass_positions(
         bars=bars, bar_length=bar_length, harmonic_grid=harmonic_grid,
         frame_key=frame_key, mel_inst=mel_inst, bass_inst=bass_inst,
@@ -121,7 +137,7 @@ def render_variation(
     aim: list[int] = _aim_anchors(
         bars=bars, n=n, bar_length=bar_length, harmonic_grid=harmonic_grid,
         frame_key=frame_key, mel_inst=mel_inst, bass_inst=bass_inst,
-        pos_midi=pos_midi,
+        pos_midi=pos_midi, peak_fraction=peak_fraction, peak_steps=peak_steps,
     )
 
     # (onset, duration, natural-midi, degree) per voice, before spelling. The
@@ -134,6 +150,7 @@ def render_variation(
             is_final_cycle=cycle_index == n_cycles - 1,
             harmonic_grid=harmonic_grid, frame_key=frame_key,
             mel_inst=mel_inst, bass_inst=bass_inst, pos_midi=pos_midi,
+            peak_fraction=peak_fraction, peak_steps=peak_steps,
         ),
     }
     raw[bass_voice] = _bass_pass(

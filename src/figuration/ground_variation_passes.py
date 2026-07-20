@@ -110,12 +110,16 @@ def _aim_anchors(
     mel_inst: Instrument,
     bass_inst: Instrument,
     pos_midi: PosMidi,
+    peak_fraction: Fraction = GROUND_MELODY_PEAK_FRACTION,
+    peak_steps: int = GROUND_MELODY_ARCH_PEAK_STEPS,
 ) -> list[int]:
     """Provisional per-bar anchors (the arch chord tone nearest the target),
     used only as AIMING points for the stepwise walk. The bar actually opens
     on a parallel-safe anchor chosen in the melody pass; this provisional set
     lets the walk aim at the next bar's arch height without a forward
-    dependency."""
+    dependency. *peak_fraction* / *peak_steps* shape the arch (where it peaks and
+    how high it climbs); the defaults are the fixed ground arch, a seed-drawn pair
+    (seed_must_vary_everything) makes the variation melody trace a different arc."""
     aim: list[int] = []
     for i, bar in enumerate(bars):
         _slot, mel_base, _bb = _bar_bases(
@@ -125,8 +129,7 @@ def _aim_anchors(
         )
         aim.append(_nearest_chord_tone(
             base_pos=mel_base, target_pos=mel_base + _arch_offset(
-                i=i, n=n, peak_fraction=GROUND_MELODY_PEAK_FRACTION,
-                peak_steps=GROUND_MELODY_ARCH_PEAK_STEPS,
+                i=i, n=n, peak_fraction=peak_fraction, peak_steps=peak_steps,
             ),
             pos_midi=pos_midi,
         ))
@@ -148,6 +151,8 @@ def _melody_pass(
     mel_inst: Instrument,
     bass_inst: Instrument,
     pos_midi: PosMidi,
+    peak_fraction: Fraction = GROUND_MELODY_PEAK_FRACTION,
+    peak_steps: int = GROUND_MELODY_ARCH_PEAK_STEPS,
 ) -> list[tuple[Fraction, Fraction, int, int]]:
     """Open each bar on a seam-safe anchor, then walk at this cycle's density.
     The melody is computed FIRST so the occasional bass surprise can be checked
@@ -167,8 +172,7 @@ def _melody_pass(
         )
         anchor: int = _ground_anchor(
             base_pos=mel_base, target_pos=mel_base + _arch_offset(
-                i=i, n=n, peak_fraction=GROUND_MELODY_PEAK_FRACTION,
-                peak_steps=GROUND_MELODY_ARCH_PEAK_STEPS,
+                i=i, n=n, peak_fraction=peak_fraction, peak_steps=peak_steps,
             ),
             prev_bass_midi=(bass_midis[i - 1] if i > 0 else seam_bass_midi),
             prev_mel_midi=prev_mel_midi,
