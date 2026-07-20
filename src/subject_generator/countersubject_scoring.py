@@ -15,6 +15,12 @@ from common.domain import ResolvedBrief
 from theory.metre import is_strong_beat_onset
 from theory.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
 from subject_generator.solver import FixedVoice
+from subject_generator.countersubject_rhythm_life import (
+    DOVETAIL_WEIGHT,
+    RHYTHM_VARIETY_WEIGHT,
+    count_rhythm_changes,
+    dovetail_score,
+)
 
 # Selection-time reward per true suspension a candidate CS carries (#0092).
 # The CP-SAT objective makes EACH solve prefer a suspension for its own
@@ -141,10 +147,17 @@ def _solution_score(
     brief: ResolvedBrief,
     zone_onset: Fraction,
 ) -> int:
-    """Rank a kept CS solution: variety minus harsh contacts plus suspension lean.
+    """Rank a kept CS solution across melody, harmony AND rhythm:
 
-    variety * 10 - harsh_penalty * 15 + suspensions * SUSPENSION_SELECTION_BONUS,
-    the exact selection score the accept loop compares against its incumbent.
+        melodic_variety * 10
+      - harsh_penalty * 15
+      + suspensions * 25
+      + rhythm_variety * 10          (as important as melodic, operator 2026-07-20)
+      + dovetailing * 15             (one voice moves while the other sustains)
+
+    The rhythm terms (countersubject_rhythm_life) are what lift an interlocking,
+    rhythmically alive CS over the bland even-note stream a rhythm-blind score
+    used to pick at equal pitch variety.
     """
     variety: int = sum(
         1 for a, b in zip(degrees_out, degrees_out[1:]) if a != b
@@ -167,4 +180,18 @@ def _solution_score(
         cs_onset=zone_onset,
         metre=brief.metre,
     ) * SUSPENSION_SELECTION_BONUS
-    return variety * _VARIETY_WEIGHT - harsh_penalty * _HARSH_WEIGHT + suspension_bonus
+    cs_onsets: list[Fraction] = _cs_onsets(
+        cs_durations=cs_rhythm, cs_onset=zone_onset,
+    )
+    rhythm_life: int = (
+        count_rhythm_changes(cs_durations=cs_rhythm) * RHYTHM_VARIETY_WEIGHT
+        + dovetail_score(
+            cs_onsets=cs_onsets, cs_durations=cs_rhythm, fixed_voices=fixed_voices,
+        ) * DOVETAIL_WEIGHT
+    )
+    return (
+        variety * _VARIETY_WEIGHT
+        - harsh_penalty * _HARSH_WEIGHT
+        + suspension_bonus
+        + rhythm_life
+    )

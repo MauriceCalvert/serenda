@@ -130,3 +130,29 @@ def check_certifier_is_deterministic() -> None:
         for _ in range(3)
     ]
     assert runs[0] == runs[1] == runs[2], runs
+
+
+def check_unbounded_range_suppresses_range_faults() -> None:
+    """The derivative is realised out of any instrument compass (CS lifted an
+    octave+); check_piece with the certifier's unbounded voice_ranges must emit
+    NO 'range' fault, where the default compass would. Guards the sweep-log
+    flood fix (24,704 spurious range lines in a 3-unit run)."""
+    from checker.piece_checker import check_piece
+    from theory.harmony import realise_statement_voices
+    from subject_generator.subject_dcp_certify import _UNBOUNDED_RANGE
+    # A two-voice combination seated deliberately high (octave 7) so its pitches
+    # fall outside check_piece's default compass.
+    notes = realise_statement_voices(
+        voices=[
+            ([1, 3, 5], [Fraction(1, 4)] * 3, [0, 2, 4], 7),
+            ([1, 3, 5], [Fraction(1, 4)] * 3, [0, 2, 4], 6),
+        ],
+        key=_KEY, metre=_METRE,
+    )
+    default = [f for f in check_piece(notes=notes, metre=_METRE) if f.kind == "range"]
+    unbounded = [
+        f for f in check_piece(notes=notes, metre=_METRE, voice_ranges=_UNBOUNDED_RANGE)
+        if f.kind == "range"
+    ]
+    assert default, "fixture must be out of the default compass (else vacuous)"
+    assert not unbounded, unbounded

@@ -1,27 +1,26 @@
-"""Tests for the DCP sweep's ranking/dedup and the sweep manifest writer.
+"""Tests for the DCP sweep's ranking/dedup and the prize predicate.
 
-rank_results must dedupe identical pair content across seeds and order
-stretto-bearing survivors ahead of richer-but-strettoless ones (the "ideally
-one or more stretto offsets" criterion is the primary sort key); the
-manifest writer must report each offset with its overlap fraction
-(1 - offset/span, >= 0.5 by construction) and reject non-parallel
-results/stems lists (the falsifiable input guard).
+Under the OR criterion (operator ruling 2026-07-20) rank_results must order
+by DCP CAPABILITY first -- twelfth-capable, then tenth-capable, then breadth --
+then CS rhythmic life, then stretto and richness, and dedupe identical pair
+content across seeds. is_prize marks the all-three AND stretto find. (The
+manifest writer is tested in subject_dcp_report_test.)
 """
 from fractions import Fraction
-from pathlib import Path
-
-import pytest
 
 from common.domain import GeneratedSubjectPair, SubjectZones
 from common.testing.dto_builders import a_brief
 from subject_generator.subject_dcp_certify import DcpCertification
-from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult, rank_results
 from subject_generator.subject_stretto import OffsetResult
 
-_CLEAN_CERT: DcpCertification = DcpCertification(
-    faults_by_distance=((7, 0), (9, 0), (11, 0)),
-)
+
+def _cert(*certified: int) -> DcpCertification:
+    """A certification clean at exactly the given distances (fault count 1 at
+    the others)."""
+    return DcpCertification(faults_by_distance=tuple(
+        (d, 0 if d in certified else 1) for d in (7, 9, 11)
+    ))
 
 
 def _pair(*, degrees: list[int]) -> GeneratedSubjectPair:
@@ -51,14 +50,50 @@ def _offset(*, offset: Fraction, quality: Fraction) -> OffsetResult:
 def _result(
     *, degrees: list[int], seed: int, richness: float,
     offsets: tuple[OffsetResult, ...] = (),
+    certified: tuple[int, ...] = (7, 9, 11),
+    cs_dovetail: int = 0, cs_rhythm_changes: int = 0,
 ) -> DcpSubjectResult:
     return DcpSubjectResult(
         pair=_pair(degrees=degrees), brief=a_brief(seed=seed), seed=seed,
-        certification=_CLEAN_CERT, stretto_offsets=offsets, richness=richness,
+        certification=_cert(*certified), stretto_offsets=offsets,
+        richness=richness, cs_dovetail=cs_dovetail,
+        cs_rhythm_changes=cs_rhythm_changes,
     )
 
 
+def check_rank_prefers_livelier_cs_within_a_tier() -> None:
+    """Within one capability tier, the liveliest-CS subject ranks first (the
+    reason CS rhythm-life is ranked on)."""
+    dull: DcpSubjectResult = _result(
+        degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 9),
+        cs_dovetail=2, cs_rhythm_changes=1,
+    )
+    lively: DcpSubjectResult = _result(
+        degrees=[3, 2, 1], seed=1, richness=0.0, certified=(7, 9),
+        cs_dovetail=8, cs_rhythm_changes=5,
+    )
+    ranked = rank_results(results=[dull, lively])
+    assert [r.seed for r in ranked] == [1, 0], [r.seed for r in ranked]
+
+
+def check_capability_still_outranks_cs_life() -> None:
+    """CS rhythm-life is a within-tier tiebreak only -- a twelfth-capable dull-CS
+    subject still outranks a tenth-only lively-CS one."""
+    twelfth_dull: DcpSubjectResult = _result(
+        degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 11),
+        cs_dovetail=0, cs_rhythm_changes=0,
+    )
+    tenth_lively: DcpSubjectResult = _result(
+        degrees=[3, 2, 1], seed=1, richness=0.0, certified=(7, 9),
+        cs_dovetail=9, cs_rhythm_changes=6,
+    )
+    ranked = rank_results(results=[tenth_lively, twelfth_dull])
+    assert [r.seed for r in ranked] == [0, 1], [r.seed for r in ranked]
+
+
 def check_rank_prefers_stretto_then_richness_then_seed() -> None:
+    """Equal capability (all three) -> the secondary keys decide: stretto,
+    then richness, then seed."""
     strettoless_rich: DcpSubjectResult = _result(
         degrees=[1, 2, 3], seed=0, richness=0.9,
     )
@@ -76,6 +111,36 @@ def check_rank_prefers_stretto_then_richness_then_seed() -> None:
     assert [r.seed for r in ranked] == [7, 5, 0], [r.seed for r in ranked]
 
 
+def check_capability_outranks_stretto() -> None:
+    """A twelfth-capable subject with NO stretto outranks an octave-only one
+    that strettos richly -- capability is the primary key (OR criterion)."""
+    twelfth_no_stretto: DcpSubjectResult = _result(
+        degrees=[1, 2, 3], seed=0, richness=0.0, certified=(7, 11),
+    )
+    octave_rich_stretto: DcpSubjectResult = _result(
+        degrees=[3, 2, 1], seed=1, richness=0.9, certified=(7,),
+        offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),),
+    )
+    ranked = rank_results(results=[octave_rich_stretto, twelfth_no_stretto])
+    assert [r.seed for r in ranked] == [0, 1], [r.seed for r in ranked]
+
+
+def check_tenth_outranks_octave_only_and_all_survive() -> None:
+    """Ordering twelfth > tenth > octave-only; every one is kept (OR)."""
+    octave: DcpSubjectResult = _result(
+        degrees=[1, 2, 3], seed=0, richness=0.5, certified=(7,),
+    )
+    tenth: DcpSubjectResult = _result(
+        degrees=[1, 3, 2], seed=1, richness=0.5, certified=(7, 9),
+    )
+    twelfth: DcpSubjectResult = _result(
+        degrees=[3, 1, 2], seed=2, richness=0.5, certified=(7, 11),
+    )
+    ranked = rank_results(results=[octave, tenth, twelfth])
+    assert [r.seed for r in ranked] == [2, 1, 0], [r.seed for r in ranked]
+    assert len(ranked) == 3, "OR keeps every invertible survivor"
+
+
 def check_rank_dedupes_identical_pair_content_across_seeds() -> None:
     first: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=1, richness=0.5)
     duplicate: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=9, richness=0.5)
@@ -85,28 +150,12 @@ def check_rank_dedupes_identical_pair_content_across_seeds() -> None:
     assert {r.seed for r in ranked} == {1, 2}, ranked
 
 
-def check_manifest_reports_overlap_from_offset_and_span(tmp_path: Path) -> None:
-    """Three quarters span 3/4; a 1/4 delay overlaps 2/3 of the subject."""
-    result: DcpSubjectResult = _result(
-        degrees=[1, 2, 3], seed=3, richness=0.4,
-        offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1, 2)),),
-    )
-    path: Path = tmp_path / "manifest.yaml"
-    write_dcp_manifest(
-        results=[result], stems=["dcp_C_3_00"], seeds=[3],
-        pairs_collected=11, path=path,
-    )
-    text: str = path.read_text(encoding="ascii")
-    assert "overlap: 0.67" in text, text
-    assert "certified_distances: [7, 9, 11]" in text, text
-    assert "pairs_collected: 11" in text, text
-    assert "with_stretto: 1" in text, text
-
-
-def check_manifest_rejects_non_parallel_stems(tmp_path: Path) -> None:
-    result: DcpSubjectResult = _result(degrees=[1, 2, 3], seed=3, richness=0.4)
-    with pytest.raises(AssertionError):
-        write_dcp_manifest(
-            results=[result], stems=[], seeds=[3],
-            pairs_collected=1, path=tmp_path / "manifest.yaml",
-        )
+def check_is_prize_requires_all_three_and_stretto() -> None:
+    """The prize is all-three AND stretto; missing either is not a prize."""
+    off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+    assert _result(degrees=[1, 2, 3], seed=0, richness=0.0,
+                   certified=(7, 9, 11), offsets=off).is_prize
+    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.0,
+                       certified=(7, 9, 11)).is_prize  # no stretto
+    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.0,
+                       certified=(7, 9), offsets=off).is_prize  # not all-three

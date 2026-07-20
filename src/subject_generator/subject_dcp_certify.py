@@ -36,10 +36,22 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # here in certification order).
 DCP_DISTANCES: tuple[int, ...] = (7, 9, 11)
 
-# The pair gate's canonical statement anchors (generate_statement_gate
-# _realise_statement_notes: upper = subject octave 5, lower = cs octave 4).
-_SUBJECT_ANCHOR_OCT: int = 5
-_CS_ANCHOR_OCT: int = 4
+# Realisation anchors for the synthetic derivative (subject lower, CS lifted
+# above it by exchange_shift). One octave apart like the pair gate, but seated
+# LOW (subject octave 3, CS octave 2) so that CS -- lifted by up to ~2.5
+# octaves -- stays well under the MIDI-127 realiser assert. Only the anchor
+# DIFFERENCE reaches exchange_shift (a clearance), so the low seat is
+# verdict-neutral; interval classes (what the parallel/dissonance checks read)
+# are register-invariant.
+_SUBJECT_ANCHOR_OCT: int = 3
+_CS_ANCHOR_OCT: int = 2
+
+# The derivative is an abstract interval combination, not a line for any
+# instrument, so check_piece's per-voice compass does not apply: declare both
+# voices unbounded (full MIDI) to suppress spurious range faults (which are not
+# a DCP fault kind anyway -- see _PAIR_GATE_HARD_KINDS -- but would otherwise
+# flood the sweep log at INFO, one per out-of-compass note).
+_UNBOUNDED_RANGE: dict[int, tuple[int, int]] = {0: (0, 127), 1: (0, 127)}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -130,7 +142,8 @@ def derived_statement_faults(
         key=key,
         metre=metre,
     )
-    return [f for f in check_piece(notes=notes, metre=metre)
+    return [f for f in check_piece(
+                notes=notes, metre=metre, voice_ranges=_UNBOUNDED_RANGE)
             if f.kind in _PAIR_GATE_HARD_KINDS]
 
 

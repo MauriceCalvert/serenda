@@ -1,0 +1,127 @@
+"""Tests for the DCP sweep manifest writer (subject_dcp_report).
+
+The manifest must label each survivor by interval name (8/10/12, not steps),
+report CS-rhythm + capability tallies, surface the PRIZE (all-three AND stretto)
+in its own section with a count, cap the listing without capping the tallies,
+and reject a non-parallel results/stems pair (the falsifiable input guard).
+"""
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+from common.domain import GeneratedSubjectPair, SubjectZones
+from common.testing.dto_builders import a_brief
+from subject_generator.subject_dcp_certify import DcpCertification
+from subject_generator.subject_dcp_report import write_dcp_manifest
+from subject_generator.subject_dcp_search import DcpSubjectResult
+from subject_generator.subject_stretto import OffsetResult
+
+
+def _cert(*certified: int) -> DcpCertification:
+    return DcpCertification(faults_by_distance=tuple(
+        (d, 0 if d in certified else 1) for d in (7, 9, 11)
+    ))
+
+
+def _pair(*, degrees: list[int]) -> GeneratedSubjectPair:
+    n: int = len(degrees)
+    quarters: list[Fraction] = [Fraction(1, 4)] * n
+    return GeneratedSubjectPair(
+        subject_degrees=degrees, subject_durations=quarters,
+        answer_degrees=degrees, answer_durations=quarters,
+        answer_type="tonal", cs1_degrees=[1] * n, cs1_durations=quarters,
+        cs2_degrees=None, cs2_durations=None,
+        subject_pitch_levels=[d - degrees[0] for d in degrees],
+        cs1_pitch_levels=[0] * n, cs2_pitch_levels=None,
+        zones=SubjectZones(
+            kopfmotiv_end=n, fortspinnung_end=n, kadenz_end=n, codetta_end=None,
+        ),
+        home_key="C", metre=(4, 4),
+    )
+
+
+def _offset(*, offset: Fraction, quality: Fraction) -> OffsetResult:
+    return OffsetResult(
+        offset=offset, viable=True, consonant_count=3, total_count=4,
+        dissonance_cost=0, quality=quality,
+    )
+
+
+def _result(
+    *, degrees: list[int], seed: int, certified: tuple[int, ...] = (7, 9, 11),
+    offsets: tuple[OffsetResult, ...] = (),
+    cs_dovetail: int = 0, cs_rhythm_changes: int = 0,
+) -> DcpSubjectResult:
+    return DcpSubjectResult(
+        pair=_pair(degrees=degrees), brief=a_brief(seed=seed), seed=seed,
+        certification=_cert(*certified), stretto_offsets=offsets, richness=0.0,
+        cs_dovetail=cs_dovetail, cs_rhythm_changes=cs_rhythm_changes,
+    )
+
+
+def check_manifest_reports_overlap_capability_and_tallies(tmp_path: Path) -> None:
+    """Interval-name label, overlap %, CS fields, capability tallies."""
+    tenth: DcpSubjectResult = _result(
+        degrees=[1, 2, 3], seed=3, certified=(7, 9),
+        offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1, 2)),),
+        cs_dovetail=6, cs_rhythm_changes=4,
+    )
+    octave: DcpSubjectResult = _result(degrees=[1, 3, 5], seed=4, certified=(7,))
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(results=[tenth, octave], stems=["dcp_C_3_00", "dcp_C_4_01"],
+                       seeds=[3, 4], pairs_collected=11, path=path)
+    text: str = path.read_text(encoding="ascii")
+    assert "overlap: 0.67" in text, text
+    assert "invertible_at: [8, 10]" in text, text  # interval names, not steps
+    assert "cs_dovetail: 6" in text, text
+    assert "cs_rhythm_changes: 4" in text, text
+    assert "invertible_octave: 2" in text, text
+    assert "invertible_tenth: 1" in text, text
+    assert "with_stretto: 1" in text, text
+
+
+def check_manifest_prizes_section(tmp_path: Path) -> None:
+    """A prize (all-three AND stretto) is listed in the `prizes:` section, above
+    the ranked body, and counted."""
+    prize: DcpSubjectResult = _result(
+        degrees=[1, 2, 3], seed=0, certified=(7, 9, 11),
+        offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),),
+    )
+    plain: DcpSubjectResult = _result(degrees=[3, 2, 1], seed=1, certified=(7, 9, 11))
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(results=[prize, plain], stems=["prize_C_0_00", ""],
+                       seeds=[0, 1], pairs_collected=9, path=path)
+    text: str = path.read_text(encoding="ascii")
+    assert "prize_count: 1" in text, text
+    assert "prizes:  # all-three" in text, text
+    # Line-anchored ("subjects:" is also a substring of "invertible_subjects:").
+    assert text.index("\nprizes:") < text.index("\nsubjects:"), text
+
+
+def check_manifest_no_prizes(tmp_path: Path) -> None:
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(results=[_result(degrees=[1, 2, 3], seed=0, certified=(7, 9))],
+                       stems=[""], seeds=[0], pairs_collected=3, path=path)
+    text: str = path.read_text(encoding="ascii")
+    assert "prize_count: 0" in text, text
+    assert "prizes: []" in text, text
+
+
+def check_manifest_list_limit_caps_listing_not_tallies(tmp_path: Path) -> None:
+    results: list[DcpSubjectResult] = [
+        _result(degrees=[1, 2, 3], seed=s, certified=(7,)) for s in range(5)
+    ]
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(results=results, stems=[""] * 5, seeds=list(range(5)),
+                       pairs_collected=20, path=path, list_limit=2)
+    text: str = path.read_text(encoding="ascii")
+    assert "invertible_subjects: 5" in text, text
+    assert "listed_in_manifest: 2" in text, text
+    assert text.count("  - stem:") == 2, text
+
+
+def check_manifest_rejects_non_parallel_stems(tmp_path: Path) -> None:
+    with pytest.raises(AssertionError):
+        write_dcp_manifest(results=[_result(degrees=[1, 2, 3], seed=3)], stems=[],
+                           seeds=[3], pairs_collected=1, path=tmp_path / "m.yaml")
