@@ -114,18 +114,12 @@ def cell_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
     return GestureCell(intervals=intervals, durations=cell_durations)
 
 
-def spin_model_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
-    """The generated subject's FORTSPINNUNG zone as the WHEEL's spin model (design 4.1):
-    a variable-length ``GestureCell`` reading ``subject_pitch_levels[kopfmotiv_end-1 :
-    fortspinnung_end]`` -- the joining interval OUT of the head plus the whole fort zone,
-    so the first wheel note threads out of the head. Its length varies with the subject,
-    so the wheel is no longer a near-fixed tiny incipit (the fixed-length-cell defect
-    fixed at source). Pure and deterministic: a function of the pair only.
-
-    A DEGENERATE (0-1-note) fort zone falls back to concatenating KM+fort as the spin
-    source (still subject-generator material, still deterministic) rather than crashing
-    the seed; the >= 2-note assert is only the last-resort guard. Rejects at source (no
-    fallback) a model wider than the spun-seat reach budget, with a fix-naming message."""
+def _spin_model_segment(pair: GeneratedSubjectPair) -> tuple[tuple[int, ...], tuple]:
+    """The fort-zone spin model's (signed diatonic intervals, coupled durations): the joining
+    interval OUT of the head (from ``kopfmotiv_end-1``) plus the whole fort zone, or -- for a
+    DEGENERATE 0-1-note fort zone -- KM+fort concatenated (from 0) so the model still varies
+    with the subject instead of collapsing. Pure; asserts the pair covers its declared zones.
+    Shared by the builder and the seatability pre-check (A007)."""
     k: int = pair.zones.kopfmotiv_end
     f: int = pair.zones.fortspinnung_end
     assert f >= 2, (
@@ -138,9 +132,6 @@ def spin_model_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
         f"subject pair too short for its fortspinnung_end={f}: pitch_levels={len(levels)}, "
         f"durations={len(durations)}. The pair's parallel arrays must each cover the zone."
     )
-    # Normal path: the joining interval (from kopfmotiv_end-1) plus the whole fort zone.
-    # Degenerate fort zone (0-1 note): concatenate KM+fort (from 0) so the model still
-    # varies with the subject instead of collapsing.
     lo: int = (k - 1) if (f - k) >= 2 else 0
     seg_levels: list[int] = levels[lo:f]
     seg_durations: tuple = tuple(durations[lo:f])
@@ -155,6 +146,28 @@ def spin_model_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
         f"spin model shape mismatch: {len(seg_durations)} durations vs {len(intervals)} "
         f"intervals (GestureCell requires durations == intervals + 1)."
     )
+    return intervals, seg_durations
+
+
+def spin_model_seats(pair: GeneratedSubjectPair) -> bool:
+    """True iff the pair's fort-zone spin-model reach fits the WHEEL sanity budget
+    (``_SPIN_MODEL_REACH_CAP``). The NON-throwing pre-check the fortspinnung draw consults to
+    re-select a seatable subject BEFORE ``spin_model_from_subject_pair`` would assert -- the
+    spin-model analogue of ``kopfmotiv_seats`` (#0164; ~10-20% of seeds over-reach the WHEEL)."""
+    intervals, _ = _spin_model_segment(pair)
+    return _reach(intervals) <= _SPIN_MODEL_REACH_CAP
+
+
+def spin_model_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
+    """The generated subject's FORTSPINNUNG zone as the WHEEL's spin model (design 4.1):
+    a variable-length ``GestureCell`` -- the joining interval OUT of the head plus the whole
+    fort zone (``_spin_model_segment``), so the first wheel note threads out of the head and
+    the length varies with the subject (no fixed tiny incipit). Pure and deterministic.
+
+    Rejects at source (no fallback) a model wider than the spun-seat reach budget, with a
+    fix-naming message; the fortspinnung draw pre-screens with ``spin_model_seats`` so a
+    seatable subject is chosen before this assert is reached (#0164)."""
+    intervals, seg_durations = _spin_model_segment(pair)
     reach: int = _reach(intervals)
     assert reach <= _SPIN_MODEL_REACH_CAP, (
         f"fort-zone spin-model reach {reach} diatonic steps exceeds the sanity budget "

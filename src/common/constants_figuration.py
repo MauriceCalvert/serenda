@@ -252,6 +252,18 @@ FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 FIGURATION_LEAD_ROLES: frozenset[str] = frozenset({"soprano", "bass"})
 FIGURATION_LEAD_ROLE_DEFAULT: str = "soprano"
 
+# The bass idiom closed set (figuration/fortspinnung). "none" (the default,
+# byte-identical) is the active descending-fifths walk under a normal spun
+# contour; "pedal_leap" is the Rameau clavecin carrier-swap-tied pedal+leap bass
+# -- the LOW-register line alternates a SUSTAINED PEDAL (the soprano-led wheel
+# span, its low walk held on the chord root per bar) with a WIDE-LEAP ARPEGGIO
+# (the bass-led span, its low figure riding a leap-arch contour). Normative
+# closed set, read by the brief resolver, the domain (spec validation) and the
+# spun_thread renderer, so it lives here per the constants law.
+BASS_IDIOM_DEFAULT: str = "none"
+BASS_IDIOM_PEDAL_LEAP: str = "pedal_leap"
+VALID_BASS_IDIOMS: frozenset[str] = frozenset({BASS_IDIOM_DEFAULT, BASS_IDIOM_PEDAL_LEAP})
+
 # Figure-trading opt-in (finding #0072). When False (the default) every span
 # leads from the soprano register, so a composed prelude is byte-identical to
 # the pre-trade engine; when True the model alternates lead_role across spans

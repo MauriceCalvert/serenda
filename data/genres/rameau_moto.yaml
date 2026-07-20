@@ -1,47 +1,50 @@
 name:                rameau_moto
 # Rameau clavecin, opening archetype A1 -- the tune-less CARRIER-SWAP perpetuum
-# mobile (docs/Tier3_Design/rameau_clavecin_analysis, opening pick 1). The
-# banalyser reuse map routes this archetype onto the fortspinnung tower verbatim:
-# occasion prelude / form figuration / idiom fortspinnung, the same point as
-# `fortspinnung` but re-keyed for the French clavecin manner. A pure-DATA pick --
-# no tower edit, no legality edit (fortspinnung is already legal under
-# forms.figuration, prelude.legal_forms=[figuration,sectional]).
+# mobile (docs/Tier3_Design/rameau_clavecin_analysis, opening pick 1). Routes through
+# the NEW `form: fortspinnung` (the circle-of-fifths spun-cell Form), re-keyed for the
+# French clavecin manner with the pedal_leap bass.
 #
-# Faithful:   the tower's continuous semiquaver current dovetailed hand-to-hand
-#             IS the echange-de-mains carrier swap (memory bach-prelude-grammar,
-#             "running-16th carrier-swap non-negotiable").
-# KNOWN GAP:  the Rameau A1 bass "alternates a sustained pedal with leaping
-#             arpeggiation" (opening_dossier pick 1); the tower's bass does not do
-#             this. Deferred to the ear -- a tower edit is out of scope for a
-#             pure-data pick. Agrement saturation is a HUMANISATION-pass concern
-#             (fantasia-1-16-grid ruling), not grid notes.
+# Faithful:   the wheel's carrier-swapped running semiquavers ARE the echange-de-mains
+#             (memory bach-prelude-grammar, "running-16th carrier-swap non-negotiable").
+# CLOSED GAP: the Rameau A1 bass "alternates a sustained pedal with leaping arpeggiation"
+#             (opening_dossier pick 1) -- now carried by `bass_idiom: pedal_leap`: a
+#             sustained pedal under the soprano-led wheel span, a wide-leap arpeggio
+#             under the bass-led span (only the low voice's character changes).
 # Render with --home-key Am (minor; the archetype's exemplars are Am/Gm minor).
 occasion:            prelude
-form:                figuration
-idiom:               fortspinnung
-# The Rameau A1 bass idiom (the KNOWN GAP above, now closed): the carrier-swap-tied
-# pedal+leap bass -- a held pedal while the high voice carries, a wide-leap arpeggio
-# when the low voice takes the figure. Only the low voice's character changes.
+form:                fortspinnung
+idiom:               broken_chord     # vestigial: the Form spins the subject cell (spun_gesture), not an idiom figure
+# The Rameau A1 bass idiom: the carrier-swap-tied pedal+leap bass -- a sustained pedal
+# while the high voice carries, a wide-leap arpeggio when the low voice takes the figure.
 bass_idiom:          pedal_leap
-# Continuous flow (law D017): the analysis confirmed the moto-perpetuo family
-# honours continuous_flow -- one final PAC, no interior cadence stamps.
+# Two sounding voices (the STANDING 2-voice rule): the spun figure (voice 0) + its
+# support/bass (voice 1). The cell is the generated subject's kopfmotiv.
+voice_count:         2
+# Subject-SHAPED (design 5.1): a real multi-note subject so the kopfmotiv carries a
+# spinnable cell. Only the kopfmotiv is used (the answer/countersubject are inert).
+subject_length_bars: 2
+inversion_distances: [7]
+stretto:             none
+opening_degree:      1
+codetta:             none
+subject_modulates:   false            # one-key wheel (design decision 3)
+answer_interval:     5                 # inert (the answer is unused); a valid 5th
+archetype_bias:      [scalar, triadic]
+# One terminal cadence (D017): the wheel withholds the tonic and flows to a single
+# close; no interior cadence stamps.
 continuous_flow:     true
 humanisation_intensity: 0.4
-# The exemplar tempo (Allemande 9466 = 92); close to the standing fortspinnung 96
-# and gives an alla-breve feel under the [4,4] cut-time render. Nudge by --tempo.
+# The exemplar tempo (Allemande 9466 = 92); an alla-breve feel under the [4,4] cut-time
+# render. Nudge by --tempo.
 tempo:               92
 default_affect:      Full
 metre:               [4, 4]
-# 2.5 voices: the two sounding lines plus the two sparse inner FILL tones under the
-# Vordersatz statement (harpsichord4.yaml, LH seated -3 dB) -- as fortspinnung.
-voice_count:         4
-ensemble:            harpsichord4
+ensemble:            harpsichord
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4
 
-# A figuration genre states no subject, so it carries no imitative knobs; the real
-# modulating journey is owned by plan_spine (these labels feed only the inert
-# subject_key_path placeholder).
+# A figuration/spun Form states no subject melody, so these journey labels feed only
+# the inert subject_key_path placeholder (journey_labels returns [tonic], one-key wheel).
 development_journey_major: [V]
 development_journey_minor: [v]

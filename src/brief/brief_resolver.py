@@ -5,9 +5,11 @@ from pathlib import Path
 
 from common.domain import ResolvedBrief
 from common.constants import (
+    BASS_IDIOM_DEFAULT,
     CONTINUOUS_FLOW_IDIOMS,
     GROUND_DEGREES,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
+    VALID_BASS_IDIOMS,
 )
 from brief.brief_resolver_genre import resolve_genre
 from brief.brief_resolver_instrument import resolve_instrument
@@ -52,9 +54,9 @@ def resolve(
     da_capo = bool(merged.get("da_capo", False))
     # The bass idiom (fortspinnung only): "none" (default, byte-identical) or the
     # Rameau "pedal_leap" carrier-swap-tied pedal+leap bass. Defensive: external data.
-    bass_idiom = str(merged.get("bass_idiom", "none"))
-    assert bass_idiom in ("none", "pedal_leap"), (
-        f"bass_idiom must be 'none' or 'pedal_leap', got {bass_idiom!r}; "
+    bass_idiom = str(merged.get("bass_idiom", BASS_IDIOM_DEFAULT))
+    assert bass_idiom in VALID_BASS_IDIOMS, (
+        f"bass_idiom must be one of {sorted(VALID_BASS_IDIOMS)}, got {bass_idiom!r}; "
         f"fix the genre file or brief"
     )
     # Drone-bass opt-in (periodic gait only, the Rameau musette): a re-struck

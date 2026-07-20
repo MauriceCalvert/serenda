@@ -63,7 +63,7 @@ def _fig_before(fig_raw: list[RawMidi], onset: Fraction) -> int | None:
 def _bass_pos(
     *, pcs: frozenset[int], root_pc: int, is_downbeat: bool, fig_here: int,
     fig_before: int | None, prev_bass: int | None, seam_fig: int | None,
-    walk_target: int, fig_is_upper: bool, inst: Instrument,
+    walk_target: int, fig_is_upper: bool, inst: Instrument, pedal: bool = False,
 ) -> int:
     """One strong-beat bass MIDI: a chord tone on the walk side of the figure, in range,
     forming NO parallel perfect with the figure's motion into this beat (D013). At a span
@@ -71,10 +71,15 @@ def _bass_pos(
     IMPERFECT interval so the boundary cannot be one end of a parallel perfect into the
     abutting phase; otherwise it prefers the ROOT on the downbeat, then contrary motion, then
     a stepwise/centred placement (and against a bare fourth). Asserts a safe seat exists -- a
-    construction bug, never a silent fallback."""
+    construction bug, never a silent fallback.
+
+    ``pedal`` (the pedal_leap sustained bass) restricts the candidates to the chord ROOT --
+    a held root pedal -- so only its OCTAVE is chosen (parallel-safe, on the walk side); the
+    D013 veto still gates the barline motion into each held root."""
     target: int = prev_bass if prev_bass is not None else walk_target
+    candidate_pcs: frozenset[int] = frozenset({root_pc}) if pedal else pcs
     legal: list[int] = []
-    for pc in pcs:
+    for pc in candidate_pcs:
         for octave in range(0, 10):
             m: int = pc + 12 * octave
             if m < inst.sounding_low or m > inst.sounding_high:
@@ -117,12 +122,20 @@ def _bass_pos(
 def render_thread_bass(
     *, fig_raw: list[RawMidi], span_start: Fraction, span_end: Fraction,
     harmonic_grid: HarmonicGrid, bar_length: Fraction, metre: tuple[int, int],
-    walk_target: int, fig_is_upper: bool, inst: Instrument,
+    walk_target: int, fig_is_upper: bool, inst: Instrument, pedal: bool = False,
 ) -> list[RawMidi]:
     """The active bass over [span_start, span_end): a chord tone per strong beat, held to the
-    next, threaded and parallel-safe. Returns (onset, duration, midi) triples."""
+    next, threaded and parallel-safe. Returns (onset, duration, midi) triples.
+
+    ``pedal`` (the pedal_leap sustained bass under the soprano-led wheel span) holds the
+    chord ROOT once per BAR (a downbeat), sustained the whole bar -- the 'held pedal while
+    the high voice carries' half of the idiom (the leaping arpeggio is the bass-led span's
+    low figure). Default False = the active per-strong-beat descending-fifths walk,
+    byte-identical."""
     onsets: list[Fraction] = strong_beat_onsets_in_range(
         start=span_start, end=span_end, metre=metre)
+    if pedal:
+        onsets = [o for o in onsets if o % bar_length == 0]   # one held root per bar
     assert onsets, f"no strong beat in the wheel span [{span_start}, {span_end})"
     # The seam verticals the abutting phases pair against: the figure's FIRST note at the
     # span's open, its LAST at its close (which sounds under the held final bass). Forcing
@@ -140,7 +153,7 @@ def render_thread_bass(
             pcs=slot.chord_pcs, root_pc=slot.root_pc,
             is_downbeat=(onset % bar_length == 0), fig_here=_fig_at(fig_raw, onset),
             fig_before=_fig_before(fig_raw, onset), prev_bass=prev_bass, seam_fig=seam_fig,
-            walk_target=walk_target, fig_is_upper=fig_is_upper, inst=inst)
+            walk_target=walk_target, fig_is_upper=fig_is_upper, inst=inst, pedal=pedal)
         out.append((onset, end - onset, pos))
         prev_bass = pos
     return out

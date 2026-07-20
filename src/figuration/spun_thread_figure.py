@@ -40,6 +40,24 @@ _CYCLE_ROTATION: tuple[int, ...] = (0, 2, 4)
 RawMidi = tuple[Fraction, Fraction, int]   # (onset, duration, midi)
 
 
+def leap_arch(cell: GestureCell) -> GestureCell:
+    """A wide up-then-down ARCH twin of *cell*'s contour -- the Rameau ``pedal_leap``
+    low carrier, ported from the tower's ``heads.leaping_head``. Same length and coupled
+    rhythm, but every contour interval forced to a LEAP (magnitude ``_LEAP_RUNGS`` so
+    ``_rung_move`` steps ``_LEAP_RUNGS`` ladder rungs), the first half ASCENDING and the
+    second DESCENDING -- so the low figure sweeps the chord-tone ladder up then arches
+    back (a wide broken-chord arpeggio) instead of roving stepwise. The ladder-window
+    reflect (``_reflect``) still bounds it in compass, so the reach stays seat-safe.
+    Deterministic (A005), a pure function of the cell."""
+    n: int = len(cell.intervals)
+    assert n >= 1, f"leap_arch needs a cell with >= 1 interval, got {cell!r}"
+    half: int = (n + 1) // 2
+    ivs: tuple[int, ...] = tuple(
+        _LEAP_RUNGS if i < half else -_LEAP_RUNGS for i in range(n)
+    )
+    return GestureCell(intervals=ivs, durations=cell.durations)
+
+
 def _rung_move(iv: int) -> int:
     """The signed ladder-rung move for one contour interval: +-1 for a diatonic step,
     +-2 for a leap (|iv| >= 2), 0 for a repeat."""
