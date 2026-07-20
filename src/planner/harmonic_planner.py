@@ -57,6 +57,7 @@ from planner.harmonic_planner_cadence import _cadence_bar_protos
 from planner.harmonic_planner_dominant import (
     _apply_dominant_prep,
     _apply_seam_tonicisation,
+    _apply_sequence_applied_dominants,
 )
 from planner.harmonic_planner_lines import (
     _entry_bar_proto,
@@ -151,6 +152,7 @@ def plan_harmonic_grid(
     figurations: list[FigurationSpec] | None = None,
     tracer: Tracer = NULL_TRACER,
     tonicise_key_seams: bool = False,
+    applied_dominants: bool = False,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -163,7 +165,14 @@ def plan_harmonic_grid(
     `tonicise_key_seams` (opt-in, default off so every existing genre is
     unchanged): re-key the last bar of each area to the incoming key's dominant,
     so a modulating body (the circle-of-fifths minuet) arrives on a V -> I at each
-    key change instead of a bare key switch. See `_apply_seam_tonicisation`."""
+    key change instead of a bare key switch. See `_apply_seam_tonicisation`.
+
+    `applied_dominants` (opt-in, default off; device_schedule sets it): bloom the
+    descending-fifths SEQUENCE's supertonic->dominant step (degree 2 -> 5) into a
+    secondary dominant V/V, so the spun figure spins the raised leading tone -- the
+    corpus-sparse enrichment of a 2-voice fifths chain (one V/V per cycle, NOT a full
+    chromatic chain). Root_pc is unchanged (the seat is untouched), unlike
+    tonicise_key_seams which re-keys local_key. See `_apply_sequence_applied_dominants`."""
     bl: Fraction = bar_length(metre=metre)
     figurations = figurations or []
 
@@ -201,6 +210,10 @@ def plan_harmonic_grid(
         protos = _apply_seam_tonicisation(
             protos=protos, key_journey=key_journey, owner=owner,
             total_bars=total_bars, bl=bl, tracer=tracer,
+        )
+    if applied_dominants:
+        protos = _apply_sequence_applied_dominants(
+            protos=protos, owner=owner, total_bars=total_bars, bl=bl, tracer=tracer,
         )
 
     slots: list[HarmonicSlot] = _resolve(protos=protos)

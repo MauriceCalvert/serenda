@@ -30,6 +30,7 @@ from checker.piece_checker import find_pair_parallels
 from common.constants import (
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_PERFECT_SEMITONE_CLASSES,
+    PIECE_VERTICAL_MIN_DURATION,
 )
 from common.domain import GestureCell, Note
 from figuration._skeleton import PosMidi
@@ -140,15 +141,34 @@ def rotation_anchors(
     return sorted(nearest[:_MAX_ROTATION_ANCHORS]) or [base_pos]
 
 
+def _snap_to_chord_tone(*, pos: int, base_pos: int) -> int:
+    """The nearest diatonic position to *pos* that is a CHORD TONE (root/third/fifth, any octave)
+    of the bar's chord seated at *base_pos* -- the diminution rule (a strong ACCENTED beat carries a
+    chord tone; elaboration_rhetoric.md #1). At most a third away, so the cell's shape is essentially
+    kept. Deterministic (A005): the search order (0, +1, -1, ...) breaks ties toward the note above."""
+    for delta in (0, 1, -1, 2, -2, 3, -3):
+        if (pos + delta - base_pos) % 7 in _SUPPORT_OFFSETS:      # {0, 2, 4} = root / third / fifth
+            return pos + delta
+    return pos
+
+
 def spin_bar_figure(
     *, cell: GestureCell, anchors: list[int], base_pos: int, bar_start: Fraction,
-    bar_end: Fraction, metre: tuple[int, int], pos_midi: PosMidi,
+    bar_end: Fraction, metre: tuple[int, int], pos_midi: PosMidi, snap_strong: bool = False,
 ) -> list[RawNote]:
     """Tile the drawn cell across [bar_start, bar_end): each statement opens on the NEXT
     rotation anchor (root, third, fifth, rolling over), the last statement truncated at
     the bar line. The invariant cell spins up this bar's chord and resets each bar as the
     harmony travels -- one cell over travelling harmony, perpetual motion without a stutter.
-    The snap keys off *base_pos* (the chord root) so every statement stays on this chord."""
+    The snap keys off *base_pos* (the chord root) so every statement stays on this chord.
+
+    ``snap_strong`` (device_schedule elaboration only): a figure note that lands on a STRONG beat AND
+    is at least an eighth long (a relief-bar note, not a running 16th) is snapped to the nearest chord
+    tone -- the diminution rule (elaboration_rhetoric.md #1) that keeps the held support consonant, so
+    the support never falls back to a dissonant chord tone (an unprepared strong-beat clash, R015;
+    'fallback is a sin'). It touches ONLY the accented long notes -- the running 16ths keep the
+    subject's literal contour (operator 2026-07-13: snapping the FAST notes flattened the subject),
+    since a 16th is shorter than a beat and R015 exempts it anyway."""
     cell_span: Fraction = sum(cell.durations, Fraction(0))
     assert cell_span > 0, f"spun cell has non-positive total duration {cell_span}"
     notes: list[RawNote] = []
@@ -161,7 +181,13 @@ def spin_bar_figure(
             intervals=cell.intervals, anchor_pos=anchors[s % len(anchors)],
             onsets=[o for o, _d in stmt])
         for (onset, dur), p in zip(stmt, positions):
-            notes.append((onset, dur, pos_midi(p), (p % 7) + 1))
+            q: int = (
+                _snap_to_chord_tone(pos=p, base_pos=base_pos)
+                if snap_strong and dur >= PIECE_VERTICAL_MIN_DURATION
+                and is_strong_beat_onset(onset=onset, metre=metre)
+                else p
+            )
+            notes.append((onset, dur, pos_midi(q), (q % 7) + 1))
         t = t + cell_span
         s += 1
     return notes
@@ -311,6 +337,7 @@ def _consonance_rank(interval: int) -> int:
 def _ranked_support_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
     prev_pos: int | None, inst_low: int, inst_high: int, pos_midi: PosMidi,
+    raised_pcs: frozenset[int] = frozenset(),
 ) -> list[int]:
     """The support's candidate chord-tone positions on its side of the figure -- below the figure's
     whole-bar RANGE when the figure leads high, above it when it leads low (*clear_midi* is that bar
@@ -320,7 +347,14 @@ def _ranked_support_positions(
     (nearest the previous support note). ``spin_bar_support`` then takes the first candidate that adds
     no D013 parallel against the running figure (find_pair_parallels), so the held support cannot
     slide into hidden octaves/fifths over a descending spin (#0163 class 1). Register spacing does NOT
-    gate -- a low bass-migrated figure under a high slow voice is a wide, idiomatic spacing."""
+    gate -- a low bass-migrated figure under a high slow voice is a wide, idiomatic spacing.
+
+    ``raised_pcs`` are the slot's raised natural pcs -- the leading tone(s) of an APPLIED DOMINANT
+    (V/V) the grid stamps on the fifths sequence. The held support NEVER sits on a leading tone: a
+    tendency tone must resolve UP in the active figure, not drone in the slow voice (corpus 2026-07-20,
+    agent D's guide-tone pair). Excluding it also removes the false relation the drone's natural form
+    would make against the figure's raised form (R014) -- fixed at the SOURCE (the support's chord-tone
+    choice), not by a spelling patch. Empty (a diatonic slot) leaves the candidate set byte-identical."""
     cands: list[tuple[int, int]] = []   # (pos, consonance rank)
     for o in _SUPPORT_OFFSETS:
         for oc in _SUPPORT_OCTAVES:
@@ -329,6 +363,8 @@ def _ranked_support_positions(
             if m < inst_low or m > inst_high:
                 continue
             if (m >= clear_midi) if fig_is_upper else (m <= clear_midi):
+                continue
+            if m % 12 in raised_pcs:            # never drone on an applied-dominant leading tone
                 continue
             cands.append((pos, _consonance_rank(fig_midi - m)))
     assert cands, (
@@ -350,14 +386,15 @@ def _ranked_support_positions(
 def spin_bar_support(
     *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
-    prev_pos: int | None, pos_midi: PosMidi,
+    prev_pos: int | None, pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice: a chord tone per strong beat, held to the next strong beat (or the
     bar line), imperfect against the figure sounding with it AND vetoed against D013 parallels with
     the running figure -- the held support consults the shared find_pair_parallels authority (L017),
     exactly like the moving peer, so a sustained support over a descending spin cannot slide into
-    hidden octaves/fifths (#0163 class 1). Returns the notes and the last support position (threaded
-    to the next bar for voice-leading)."""
+    hidden octaves/fifths (#0163 class 1). ``raised_pcs`` (the slot's applied-dominant leading tone)
+    is kept out of the drone (see _ranked_support_positions). Returns the notes and the last support
+    position (threaded to the next bar for voice-leading)."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     # The figure's whole-bar extreme the support must clear so the lines never cross
@@ -371,7 +408,8 @@ def spin_bar_support(
         ranked: list[int] = _ranked_support_positions(
             fig_midi=_fig_sounding(fig_notes=fig_notes, onset=onset),
             clear_midi=clear_midi, base_pos=sup_base_pos, fig_is_upper=fig_is_upper,
-            prev_pos=prev, inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
+            prev_pos=prev, inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi,
+            raised_pcs=raised_pcs)
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi)

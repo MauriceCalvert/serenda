@@ -27,10 +27,13 @@ from tracer import NULL_TRACER, Tracer
 def _moving_peer(
     *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
     bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
-    prev_pos: int | None, pos_midi,
+    prev_pos: int | None, pos_midi, raised_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """The spun_dialogue second voice: a moving 8th-note peer counter-line; the metre marks
-    which peer onsets are strong beats (chord-tone-consonant) vs weak (passing tones)."""
+    which peer onsets are strong beats (chord-tone-consonant) vs weak (passing tones). ``raised_pcs``
+    (the applied-dominant leading tone) is accepted for the shared second-voice contract but not
+    consumed here -- a moving peer may pass through the leading tone (the speller raises it in step),
+    unlike the sustained drone which must not hold it."""
     return spin_bar_peer(
         fig_notes=fig_notes, peer_base_pos=base_pos, fig_is_upper=fig_is_upper,
         peer_onsets=peer_onsets_in_bar(bar_start=bar_start, bar_end=bar_end),

@@ -83,11 +83,13 @@ def _suspension(
 def spin_bar_suspension(
     *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
-    prev_pos: "int | None", pos_midi: PosMidi,
+    prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice, leaning into a suspension at the downbeat: the threaded previous
     pitch is re-struck as an accented dissonance against the figure and resolves down by step, else a
-    plain parallel-vetoed held chord tone (exactly spin_bar_support). Returns notes + last position."""
+    plain parallel-vetoed held chord tone (exactly spin_bar_support). ``raised_pcs`` keeps the plain
+    held support off the applied-dominant leading tone (see _ranked_support_positions). Returns notes
+    + last position."""
     notes: list[RawNote] = []
     prev: "int | None" = prev_pos
     fig_pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
@@ -110,7 +112,7 @@ def spin_bar_suspension(
         ranked: list[int] = _ranked_support_positions(
             fig_midi=fig_midi, clear_midi=clear_midi, base_pos=sup_base_pos,
             fig_is_upper=fig_is_upper, prev_pos=prev, inst_low=inst_low,
-            inst_high=inst_high, pos_midi=pos_midi)
+            inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs)
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi)
@@ -123,13 +125,14 @@ def spin_bar_suspension(
 def _suspension_support(
     *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
     bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
-    prev_pos: "int | None", pos_midi: PosMidi,
+    prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """The spun_suspension second voice: the held support that leans into a downbeat suspension."""
     return spin_bar_suspension(
         fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
         strong_onsets=strong_beat_onsets_in_range(start=bar_start, end=bar_end, metre=metre),
-        bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos, pos_midi=pos_midi)
+        bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos, pos_midi=pos_midi,
+        raised_pcs=raised_pcs)
 
 
 def _render_spun_suspension_span(

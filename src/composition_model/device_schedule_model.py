@@ -55,7 +55,14 @@ from planner.plan_invariants import validate_figuration_invariants
 from composition_model.device_schedule_vm_route import render_one_span, resolved_plan
 from realizer.realize_seam import SpanCarry, empty_carry
 from rng import RngSource
+from theory.grid_harmony import slot_at
+from theory.metre import bar_length as _bar_length
 from tracer import NULL_TRACER, Tracer
+
+# The sequence texture upgraded (from parallel 6ths to a held-support suspension) when the span carries
+# an applied-dominant V/V -- the locked shadow cannot sound the raised leading tone (see base_recipes).
+_SEQUENCE_DEFAULT_FAMILY: str = "spun_parallel"
+_SEQUENCE_APPLIED_FAMILY: str = "spun_suspension"
 
 # The mined per-type grammars (data-generation: analysis/extract_type_grammars.py).
 _GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
@@ -226,9 +233,17 @@ class DeviceScheduleModel(CompositionModel):
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
         )
+        # applied_dominants: bloom the descending-fifths sequence's V/V (corpus-sparse enrichment,
+        # 2026-07-20); device_schedule only, so every other genre's grid is byte-identical.
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=figurations, tracer=tracer,
+            applied_dominants=True,
+        )
+        # Auto-texture: a parallel-sixth sequence span that carries a V/V upgrades to a held support
+        # (the locked shadow cannot spin the raised leading tone); a V/V-free span keeps parallel 6ths.
+        figurations = _auto_texture_sequences(
+            figurations=figurations, harmonic_grid=harmonic_grid, metre=brief.metre, tracer=tracer,
         )
         figurations = seat_spun_cell(
             brief=brief, figurations=figurations, harmonic_grid=harmonic_grid,
@@ -310,6 +325,40 @@ def _head_intro_spec(*, home: str) -> FigurationSpec:
         start_bar=1, bars=_INTRO_BARS, from_key=home, lead_voice=0,
         progression=(1,) * _INTRO_BARS, figure_family=_INTRO_FAMILY, lead_role="soprano",
     )
+
+
+def _auto_texture_sequences(
+    *, figurations: list[FigurationSpec], harmonic_grid: HarmonicGrid,
+    metre: tuple[int, int], tracer: Tracer,
+) -> list[FigurationSpec]:
+    """Choose each descending-fifths SEQUENCE span's texture by harmonic necessity (operator 2026-07-20:
+    "both idioms, automatically choosing the appropriate one"). The parallel-sixth idiom (spun_parallel,
+    the authored default -- the corpus highlight for descending fifths) is KEPT unless the span carries
+    an applied-dominant V/V, in which case it UPGRADES to a held-support suspension: the LOCKED
+    parallel-sixth shadow cannot sound the raised leading tone without a false relation (R014), and the
+    held support also lands the corpus 4-3/7-6 chain exactly where the applied dominant's 7th wants it.
+    A span with no V/V keeps the parallel sixths. Deterministic (grid-driven); only spun_parallel spans
+    are eligible -- trade (dialogue peer) and modulate (gesture support) already keep off the leading
+    tone, so they carry a V/V without the upgrade."""
+    bl: Fraction = _bar_length(metre=metre)
+    out: list[FigurationSpec] = []
+    for spec in figurations:
+        if spec.figure_family != _SEQUENCE_DEFAULT_FAMILY:
+            out.append(spec)
+            continue
+        has_vv: bool = any(
+            slot_at(grid=harmonic_grid, onset=(bar - 1) * bl).numeral == "V/V"
+            for bar in range(spec.start_bar, spec.start_bar + spec.bars)
+        )
+        if not has_vv:
+            out.append(spec)
+            continue
+        out.append(dataclasses.replace(spec, figure_family=_SEQUENCE_APPLIED_FAMILY))
+        tracer.trace_decision(
+            f"L2s texture: sequence bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} carries a "
+            f"V/V -> spun_suspension (a held support carries the applied dominant; parallel 6ths cannot)"
+        )
+    return out
 
 
 def _drop_trill(cadence: CadenceSpec) -> CadenceSpec:

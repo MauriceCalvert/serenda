@@ -83,10 +83,12 @@ def spin_bar_parallel(
 def _parallel_shadow(
     *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
     bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
-    prev_pos: "int | None", pos_midi: PosMidi,
+    prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """The spun_parallel second voice: a locked parallel-6ths shadow of the figure (metre and bar
-    bounds are not needed -- the shadow follows the figure's own rhythm, note for note)."""
+    bounds are not needed -- the shadow follows the figure's own rhythm, note for note). ``raised_pcs``
+    is accepted for the shared second-voice contract but not consumed -- the shadow tracks the figure a
+    6th away and inherits the figure's spelling, so it never independently drones a leading tone."""
     return spin_bar_parallel(
         fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
         inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos, pos_midi=pos_midi)

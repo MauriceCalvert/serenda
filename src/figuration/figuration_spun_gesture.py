@@ -157,8 +157,39 @@ def _bar_fig_notes(
         anchors = list(reversed(anchors))
     return spin_bar_figure(
         cell=bar_cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
-        bar_end=bar_end, metre=metre, pos_midi=pos_midi,
+        bar_end=bar_end, metre=metre, pos_midi=pos_midi, snap_strong=spec.elaborate,
     )
+
+
+def _thread_bar_octave(
+    *, fig_notes: list[RawNote], prev_last_midi: int | None, inst_low: int, inst_high: int,
+) -> list[RawNote]:
+    """Octave-shift a bar's WHOLE figure toward *prev_last_midi* so the seam leap (the previous
+    bar's last figure note -> this bar's first) is at most an octave -- a continuous figure-register
+    thread (finding 0175). The support voice already threads (its prev_pos + _SUPPORT_BAND); the
+    figure had neither thread nor band, so a bar that swept low was followed by one re-opening high
+    (a >2-octave leap at the bar/span seam). The shift is a RIGID whole-octave transposition
+    (+12 semitones == +7 diatonic positions, degree-preserving), so the cell's shape, rhythm and
+    harmony are untouched -- only the octave the bar sits in moves; it is bounded to keep the whole
+    bar born in compass. Deterministic (A005): integer arithmetic, no RNG. prev_last_midi None
+    (a span's first bar today) leaves the bar unshifted -- its natural seat is the opening reference."""
+    if prev_last_midi is None or not fig_notes:
+        return fig_notes
+    first_midi: int = fig_notes[0][2]
+    lo: int = min(m for _o, _d, m, _g in fig_notes)
+    hi: int = max(m for _o, _d, m, _g in fig_notes)
+    diff: int = prev_last_midi - first_midi
+    # nearest whole octave (round half away from zero); // floors, so truncate toward zero by sign
+    k_ideal: int = (diff + 6) // 12 if diff >= 0 else -((-diff + 6) // 12)
+    k_min: int = -((lo - inst_low) // 12)                        # ceil((inst_low - lo)/12)
+    k_max: int = (inst_high - hi) // 12                          # floor((inst_high - hi)/12)
+    if k_min > k_max:                                            # bar taller than compass (born-in guard)
+        return fig_notes
+    k: int = max(k_min, min(k_max, k_ideal))
+    if k == 0:
+        return fig_notes
+    shift: int = 12 * k
+    return [(o, d, m + shift, g) for o, d, m, g in fig_notes]
 
 
 def render_spun_span(
@@ -175,7 +206,12 @@ def render_spun_span(
     """Render one spun span: the drawn cell tiled per chord in the figure voice, over a
     SECOND voice the caller supplies -- the held strong-beat support (spun_gesture) or the
     moving peer counter-line (spun_dialogue). Everything except the second voice (seating,
-    rotation, carrier-swap by ``spec.lead_role``, spelling, range guard) is shared here."""
+    rotation, carrier-swap by ``spec.lead_role``, spelling, range guard) is shared here.
+
+    An ``elaborate`` span (the device_schedule Form) threads the figure register BAR TO BAR within the
+    span so no bar-to-bar seam leaps more than an octave (finding 0175): a bar that swept low is not
+    followed by one re-opening high. A non-elaborate span (wtc_prelude / prelude_arch) is byte-unchanged
+    (the thread is gated off)."""
     assert spec.spun_cell is not None, (
         f"{label} span carries no cell -- the planner must draw the mined gesture and "
         "carry it on the FigurationSpec (A005); an empty cell means the executor ran "
@@ -190,6 +226,7 @@ def render_spun_span(
     sup_inst = scoring.assignments[roles.walk_voice]
     raw: dict[int, list[RawNote]] = {roles.fig_voice: [], roles.walk_voice: []}
     prev_sup_pos: int | None = None
+    prev_fig_last: int | None = None                 # the previous bar's last figure MIDI (0175 thread)
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         bar_start: Fraction = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length
@@ -202,14 +239,27 @@ def render_spun_span(
             spec=spec, cell=cell, fig_base=fig_base, up=up, down=down, fig_inst=fig_inst,
             bar=bar, bar_start=bar_start, bar_end=bar_end, metre=metre, pos_midi=pos_midi,
         )
+        if spec.elaborate:                           # gate: device_schedule only (wtc byte-unchanged)
+            fig_notes = _thread_bar_octave(
+                fig_notes=fig_notes, prev_last_midi=prev_fig_last,
+                inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
+            )
         raw[roles.fig_voice].extend(fig_notes)
+        # The support seats against the (possibly re-octaved) figure, so it clears the shifted
+        # range correctly (L004) and its imperfect-consonance/parallel checks are against the
+        # notes that actually sound.
+        # The applied-dominant leading-tone exclusion is device_schedule-only (elaborate), so a
+        # non-elaborate span (wtc_prelude / prelude_arch) keeps its byte-identical support.
         sup_notes, prev_sup_pos = second_voice(
             fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=roles.fig_is_upper,
             bar_start=bar_start, bar_end=bar_end, metre=metre,
             inst_low=sup_inst.sounding_low, inst_high=sup_inst.sounding_high,
             prev_pos=prev_sup_pos, pos_midi=pos_midi,
+            raised_pcs=slot.raised_natural_pcs if spec.elaborate else frozenset(),
         )
         raw[roles.walk_voice].extend(sup_notes)
+        if fig_notes:
+            prev_fig_last = fig_notes[-1][2]
     tracer.trace_decision(
         f"L2s {label} bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
         f"{frame_key}: cell {cell.intervals} ({spec.lead_role}-led figure "
@@ -226,14 +276,14 @@ def render_spun_span(
 def _strong_beat_support(
     *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
     bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
-    prev_pos: int | None, pos_midi,
+    prev_pos: int | None, pos_midi, raised_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """The spun_gesture second voice: a held chord tone per strong beat (the drone)."""
     return spin_bar_support(
         fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
         strong_onsets=strong_beat_onsets_in_range(start=bar_start, end=bar_end, metre=metre),
         bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos,
-        pos_midi=pos_midi)
+        pos_midi=pos_midi, raised_pcs=raised_pcs)
 
 
 def cell_seats_spans(

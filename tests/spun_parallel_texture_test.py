@@ -54,19 +54,24 @@ def check_bass_led_shadow_sits_above_the_low_figure():
 
 def check_devices_are_mapped_to_distinct_spin_textures():
     """The base recipes route different devices to different spin textures (data-authored A003).
-    Falsifiable: the pre-feature grammar stamped every spin device with one family."""
+    Falsifiable: the pre-feature grammar stamped every spin device with one family. The sequence's
+    AUTHORED DEFAULT is the parallel-sixth idiom; it auto-upgrades to spun_suspension per span only
+    where a V/V lands (device_schedule_model._auto_texture_sequences, 2026-07-20). The modulate thins to
+    a plain held support; the trade dialogues."""
     dev = load_recipes().devices
-    assert dev["D.sequence.down"].figure_family == "spun_parallel"
+    assert dev["D.sequence.down"].figure_family == "spun_parallel"   # authored DEFAULT (auto-upgrades)
     assert dev["D.sequence.up"].figure_family == "spun_parallel"
-    assert dev["D.modulate"].figure_family == "spun_suspension"   # lever 3: modulations lean into suspensions
+    assert dev["D.modulate"].figure_family == "spun_gesture"
     assert dev["D.trade"].figure_family == "spun_dialogue"
+    fams = {dev[d].figure_family for d in ("D.sequence.down", "D.modulate", "D.trade")}
+    assert len(fams) == 3, f"the three fortspinnung devices must stay texturally distinct, got {fams}"
 
 
 def check_textured_piece_composes_clean_and_parallel_free():
-    """A textured fortspinnung (parallel-6ths sequences + melody-accomp modulations + dialogue trades)
-    composes with NO parallel perfects between the voices -- the parallel-6ths shadow is clean by
-    construction. Falsifiable: a naive parallel shadow that snapped to chord tones could plane into
-    octaves/fifths, which the checker would flag here."""
+    """A textured fortspinnung (suspension-chain sequences + melody-accomp modulations + dialogue
+    trades) composes with NO parallel perfects between the voices on this seed -- the held support
+    consults the shared find_pair_parallels authority. Falsifiable: a support that ignored the veto
+    would plane into octaves/fifths over a descending spin, which the checker would flag here."""
     r = compose(brief_dict={"genre": "prelude_fortspinnung", "seed": 1007, "home_key": "C"},
                 output_dir=None, total_bars=30, trace=False, humanise_profile=None)
     v0 = [n for n in r.notes if n.voice == 0]

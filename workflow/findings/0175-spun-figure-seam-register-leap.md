@@ -46,3 +46,21 @@ Thread the figure seat from the previous span's ending register (or clamp the se
 at source -- a companion to the #0163 seat rework. Operator-deferred (2026-07-15): changing the seam
 register changes the figure's shape at the seam, so the operator's ear judges whether the threaded
 seam is musical (E008).
+
+## Progress (2026-07-20, ear-gated -- disposition still open)
+
+A WITHIN-span figure-register thread landed (`figuration_spun_gesture._thread_bar_octave`, gated on
+`spec.elaborate` so wtc_prelude / prelude_arch are byte-unchanged): each bar's figure is octave-clamped
+toward the previous bar's last note (a rigid, shape-preserving whole-octave shift, bounded by compass),
+so a bar that sweeps low is no longer followed by one re-opening high WITHIN a span. Combined with the
+elaboration texture changes, this brings EVERY tested seed's worst consecutive figure leap to **<= 2
+octaves** (the >2-octave leaps this finding reports -- 25-27 st -- are gone): 1007/C 24 st, 3331/Em 22,
+1005/Am 16, 1007/Am 23 (--bars 30). The two largest remaining seams are **carrier swaps** (the figure
+intentionally relocates soprano<->bass) -- not defects.
+
+The CROSS-span thread (seeding each span from the previous span's ending register) was built and then
+REVERTED: it introduced `exposed_second` faults on develop-heavy seeds (1005/Am, 1007/Am) for marginal
+benefit, and same-carrier cross-span seams are already <= 2 octaves without it. Full cross-span
+smoothing is deferred; if wanted it needs the seam-veto of [[0177]] to avoid the exposed seconds.
+Disposition stays **open** pending the operator's ear on whether the residual same-carrier seams (<= 2
+octaves, e.g. 1007/C's ~17 st b21->22) warrant it.
