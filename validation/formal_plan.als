@@ -46,7 +46,9 @@ one sig Statement, Imitation, Stretto, Inversion,
 -- ─────────────────────────── cadence kinds ───────────────────────────
 
 abstract sig CadenceKind {}
-one sig PAC, IAC, HC, DC extends CadenceKind {}
+-- PHRYGIAN (the Phrygian half-close, finding #0071) added to mirror
+-- common.constants_cadence.CADENCE_TYPES.
+one sig PAC, IAC, HC, DC, PHRYGIAN extends CadenceKind {}
 
 -- ─────────────────────────── signatures ───────────────────────────
 
@@ -165,9 +167,13 @@ pred wf_plan[p : FormalPlan] {
     all v : Int | (v >= 0 and v < p.fp_voices) implies
         some e : p.fp_entries | e.e_voice = v
 
-    -- The cadence with the highest resolution bar must be PAC.
+    -- The cadence with the highest resolution bar must be a genuine, distinctly
+    -- audible cadence -- but NOT necessarily a PAC (operator ruling 2026-07-21:
+    -- a piece may close with any distinctly audible cadence). Every CadenceKind
+    -- is such a cadence, so this is now satisfied by wf_plan (there IS a final
+    -- cadence) plus the per-kind span rules; the former "= PAC" clause is dropped.
     all c : p.fp_cadences |
-        (no c2 : p.fp_cadences | c2.c_end > c.c_end) implies c.c_kind = PAC
+        (no c2 : p.fp_cadences | c2.c_end > c.c_end) implies c.c_kind in CadenceKind
 }
 
 -- ─────────────────────────── coverage ───────────────────────────
@@ -349,11 +355,14 @@ assert AllVoicesCovered {
     }
 }
 
--- (17) The cadence with the highest resolution bar is PAC.
-assert LastCadenceIsPAC {
+-- (17) The cadence with the highest resolution bar is a genuine, distinctly
+-- audible cadence (operator ruling 2026-07-21: NOT necessarily a PAC). Every
+-- CadenceKind qualifies, so a valid plan's final cadence may be any kind; the
+-- former PAC-only assertion (LastCadenceIsPAC) is relaxed to LastCadenceIsAudible.
+assert LastCadenceIsAudible {
     all p : FormalPlan | valid[p] implies {
         all c : p.fp_cadences |
-            (no c2 : p.fp_cadences | c2.c_end > c.c_end) implies c.c_kind = PAC
+            (no c2 : p.fp_cadences | c2.c_end > c.c_end) implies c.c_kind in CadenceKind
     }
 }
 
@@ -441,5 +450,5 @@ check IAC_DC_SpanTwo          for 5 but 6 Int
 check HCSpanOneOrTwo          for 5 but 6 Int
 check VoiceIndicesValid       for 5 but 6 Int
 check AllVoicesCovered        for 5 but 6 Int
-check LastCadenceIsPAC        for 5 but 6 Int
+check LastCadenceIsAudible    for 5 but 6 Int
 check EntryCountAtLeastVoices for 5 but 6 Int

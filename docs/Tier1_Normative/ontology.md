@@ -42,7 +42,10 @@ visits multiple **key areas** (confirmed by cadence). All other keys
 are heard relative to the home key.
 
 Constraints: major → first goal must be V; minor → first goal
-typically III; final cadence must be authentic to I/i.
+typically III; the final cadence must be a distinctly audible cadence
+in the home key (operator ruling 2026-07-21) — commonly authentic to
+I/i, but any genuine cadence (including a Phrygian or half-close, with
+decorations as Bach uses them) may close the piece; it need not be a PAC.
 
 ### Layer 3: Schematic
 

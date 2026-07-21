@@ -30,6 +30,7 @@ from cadence.cadence_policy import (
 )
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common.constants import CADENCE_POLICY_PATH, CADENCE_SLOT_FINAL
+from common.constants_cadence import CADENCE_TYPES
 from common.domain import CadenceSpec, DramaturgicArc, Scoring
 from planner import arc_planner
 from planner.cadence_planner_octaves import _octaves_for
@@ -225,7 +226,10 @@ def plan_cadences(
             spec.strength, spec.tells, spec.local_key,
         )
 
-    assert specs[-1].cadence_type == "PAC" and specs[-1].bar == total_bars, (
-        "the last cadence must be the final PAC"
+    assert specs[-1].bar == total_bars and specs[-1].cadence_type in CADENCE_TYPES, (
+        f"the last planned cadence must fall at the final bar {total_bars} and be a "
+        f"genuine cadence type (operator ruling 2026-07-21: any distinctly audible "
+        f"cadence may close a piece, not only a PAC); got {specs[-1].cadence_type!r} "
+        f"at bar {specs[-1].bar}"
     )
     return specs

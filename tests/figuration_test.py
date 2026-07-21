@@ -207,11 +207,26 @@ def check_figuration_invariants_reject_overlap():
         )
 
 
-def check_figuration_invariants_reject_non_pac_close():
-    """A figuration piece must still close with a PAC (shared invariant)."""
+def check_figuration_invariants_accept_non_pac_close():
+    """A figuration piece may close with ANY distinctly audible cadence, not only a
+    PAC (operator ruling 2026-07-21: LastCadenceIsPAC -> LastCadenceIsAudible). A
+    final HC must now PASS -- the former reject is inverted."""
     figs = [_fig(start_bar=1, bars=12)]
-    cads = [_cad(bar=13, ctype="HC")]  # final is HC, not PAC
-    with pytest.raises(ValueError, match="not PAC"):
+    cads = [_cad(bar=13, ctype="HC")]  # final is HC, not PAC -- now permitted
+    formal_planner.validate_figuration_invariants(
+        figurations=figs, cadences=cads, total_bars=13,
+    )
+
+
+def check_figuration_invariants_reject_unknown_final_cadence():
+    """The relaxed invariant still REJECTS a final that is not a genuine cadence
+    type (the falsifiable floor: a piece must close with a real, audible cadence)."""
+    figs = [_fig(start_bar=1, bars=12)]
+    cads = [CadenceSpec(  # a 1-bar close at the final bar, but an unknown type
+        bar=13, cadence_type="XYZ", local_key="C",
+        suspension=None, bars=1, octaves={}, template=None,
+    )]
+    with pytest.raises(ValueError, match="not a known cadence type"):
         formal_planner.validate_figuration_invariants(
             figurations=figs, cadences=cads, total_bars=13,
         )

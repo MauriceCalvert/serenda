@@ -13,6 +13,7 @@ formal_planner re-exports the public names, so external callers and the
 figuration_test fixtures keep importing them from formal_planner.
 """
 
+from common.constants_cadence import CADENCE_TYPES
 from common.domain import CadenceSpec, EntrySpec, EpisodeSpec, FigurationSpec
 from planner.plan_invariants_checks import (
     assert_coverage,
@@ -22,9 +23,14 @@ from planner.plan_invariants_checks import (
 
 
 def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
-    """Cadence kind/span consistency and last-cadence-PAC -- the part of
-    the formal-plan invariants every composition_model shares (a piece
-    of any model must close with a final PAC)."""
+    """Cadence kind/span consistency and a well-formed final close -- the part
+    of the formal-plan invariants every composition_model shares. A piece of any
+    model must close with a distinctly audible cadence, but NOT necessarily a PAC
+    (operator ruling 2026-07-21: "a piece can end with any distinctly audible
+    cadence, and decorations around the cadence are permitted"; this relaxes the
+    former LastCadenceIsPAC to LastCadenceIsAudible -- any of the CADENCE_TYPES,
+    each a genuine cadential arrival, may be the final close). The per-type span
+    rules and the must-have-a-final-cadence rule are unchanged."""
     for c in cadences:
         # A PAC spans 2 bars (composta/doppia/finale/piana) OR 3 bars (the grand
         # final cadenza_grande, cadence_notes.md P3 -- template-driven span). IAC
@@ -49,10 +55,13 @@ def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
     if not cadences:
         raise ValueError("plan has no cadences (formal_plan.als wf_plan)")
     last: CadenceSpec = max(cadences, key=lambda c: c.bar)
-    if last.cadence_type != "PAC":
+    if last.cadence_type not in CADENCE_TYPES:
         raise ValueError(
-            f"last cadence at bar {last.bar} is {last.cadence_type}, not PAC "
-            f"(formal_plan.als LastCadenceIsPAC)"
+            f"last cadence at bar {last.bar} is {last.cadence_type!r}, not a known "
+            f"cadence type {sorted(CADENCE_TYPES)} -- the final close must be a "
+            f"distinctly audible cadence (formal_plan.als LastCadenceIsAudible; "
+            f"operator ruling 2026-07-21 relaxed the former PAC-only requirement, "
+            f"but the final must still be a genuine cadence)"
         )
 
 
