@@ -69,14 +69,29 @@ class Pool:
 # minims, and the operator's ruling (2026-07-21) is "not a minim anywhere" (BWV 926). The
 # dialogue peer (an 8th-note counter-line) and the parallel-6th shadow (an 8th-grid
 # companion) both keep the follower in constant motion.
-_MOVING: tuple[str, ...] = ("spun_dialogue", "spun_parallel")
+_DIALOGUE: str = "spun_dialogue"
+_PARALLEL: str = "spun_parallel"
+_MOVING: tuple[str, ...] = (_DIALOGUE, _PARALLEL)
+
+# The parallel-6th shadow is a HIGHLIGHT, not a co-default. The old strict dialogue/parallel
+# alternation ran parallel ~half the piece -- a wall -- and the operator's ear (2026-07-21)
+# is that "the parallel-fifth/sixth sequence is fine in short doses but very overused";
+# its corpus role is a pre-cadential / sequence highlight, not a texture the body sits in.
+# Drawing parallel with this probability while forbidding an immediate repeat settles the
+# steady-state parallel share near ~20% (p / (1 + p)) with every parallel patch a brief
+# highlight bordered by dialogue.
+_PARALLEL_HIGHLIGHT_P: float = 0.25
 
 
 def churn_family(*, prev: str, rng: "RngSource") -> str:
-    """The next pair's moving texture -- always dialogue or parallel, never the same twice
-    running (so the follower's manner shifts), never the held-drone gesture (no minims)."""
-    alt: tuple[str, ...] = tuple(f for f in _MOVING if f != prev) or _MOVING
-    return alt[rng.randrange(len(alt))]
+    """The next pair's moving texture. Dialogue is the default counter-line; the parallel-6th
+    shadow is an OCCASIONAL highlight -- drawn ~1/4 of the time and NEVER twice running, so it
+    punctuates rather than walls (operator 2026-07-21). Never the held-drone gesture (no
+    minims)."""
+    if prev == _PARALLEL:                                  # a highlight never repeats: no wall
+        return _DIALOGUE
+    draw: float = rng.choice(_DRAW_TICKS) / _TICK_SCALE
+    return _PARALLEL if draw < _PARALLEL_HIGHLIGHT_P else _DIALOGUE
 
 
 # rng.choice needs a concrete sequence; a fixed tick table gives a uniform [0,1) draw

@@ -79,6 +79,30 @@ def check_no_minims_all_moving_textures() -> None:
     assert fams == {"spun_dialogue", "spun_parallel"}, fams
 
 
+def _max_run(families, target: str) -> int:
+    run = best = 0
+    for f in families:
+        run = run + 1 if f == target else 0
+        best = max(best, run)
+    return best
+
+
+def check_parallel_is_occasional_highlight_not_a_wall() -> None:
+    # Operator ear 2026-07-21: the parallel-6th shadow is OVERUSED when the texture strictly
+    # alternates dialogue/parallel (it then runs ~half the piece). It must be an occasional
+    # highlight: a dialogue-led body with parallel a minority, biased to the pre-cadential
+    # coda. Falsifiable -- the old strict alternation (~0.42 parallel) fails the <=0.35 gate.
+    for seed in (7, 42, 1000, 2000, 12345):
+        fams = [e.family for e in _ledger(seed=seed)]
+        parallel = fams.count("spun_parallel")
+        frac = parallel / len(fams)
+        assert 0.0 < frac <= 0.35, f"seed {seed}: parallel share {frac:.2f} not an occasional highlight"
+        assert fams.count("spun_dialogue") > parallel, f"seed {seed}: not dialogue-led"
+        # No parallel patch straddles a seam into a wall: a highlight is at most one
+        # idea+its-sequence pair (2 bars) before dialogue returns.
+        assert _max_run(fams, "spun_parallel") <= 2, f"seed {seed}: a parallel patch walls (>2 bars)"
+
+
 def check_no_accidental_exact_repetition() -> None:
     # No two NEWLY-DERIVED development ideas (the pool's perturb-guarded verbs) share a
     # cell. Roots (state), recalls, and the coda's deliberate re-diminutions are exempt.

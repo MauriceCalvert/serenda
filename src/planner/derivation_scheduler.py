@@ -123,18 +123,18 @@ def build_derivation_ledger(
                 degree=_wrap(degree - 1), anchor=entries[c].bar)
         prev_family = family
 
-    # RETURN -- recall pool ideas over the dominant, re-textured (moving textures keep
-    # the follower alive under the recalled material).
-    ret_i: int = 0
+    # RETURN -- recall pool ideas over the dominant, re-textured through the SAME highlight
+    # policy as the development (dialogue-led, parallel an occasional highlight); prev_family
+    # threads the dev->return seam so no parallel patch straddles it into a wall.
     while len(entries) < ret_end:                        # bounded: put() grows entries
         src: int = pool.draw_any(rng=content_rng)
-        family = _DIALOGUE if ret_i % 2 == 0 else _PARALLEL
+        family = churn_family(prev=prev_family, rng=content_rng)
         p: int = put(verb="recall", source=src, cell=entries[src].cell, family=family,
                      degree=_DOMINANT, anchor=entries[src].anchor or entries[src].bar)
         if len(entries) < ret_end:
             put(verb="seq", source=p, cell=entries[p].cell, family=family,
                 degree=_wrap(_DOMINANT - 1), anchor=entries[p].bar)
-        ret_i += 1
+        prev_family = family
 
     # REPRISE -- home, audibly the opening again (pinned to bar 1).
     r: int = put(verb="recall", source=a_idx, cell=head, degree=_TONIC, anchor=1)
