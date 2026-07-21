@@ -9,6 +9,7 @@ born-in-compass net (assert_in_range). Pure/deterministic: every choice was draw
 the periodic planner (A005) and carried on the spec; the executor draws no RNG.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, Note, Scoring
@@ -86,4 +87,5 @@ def render_arioso(
     assert_in_range(
         notes=notes, scoring=scoring, where=f"arioso bars {spec.start_bar}-{last_bar}",
     )
-    return notes
+    # Stamp the arioso's own key so the speller reads the frame off the note (0179).
+    return [replace(n, local_key=spec.from_key) for n in notes]

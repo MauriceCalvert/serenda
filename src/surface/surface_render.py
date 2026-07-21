@@ -11,6 +11,7 @@ deterministic (A005/A008): every choice was drawn in the planner and carried on 
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
@@ -88,4 +89,5 @@ def render_surface(
         f"register={recipe.register} rhythm={recipe.rhythm} deploy={recipe.deployment} "
         f"accompany={recipe.accompaniment} voicing={recipe.voicing}"
     )
-    return notes
+    # Stamp the span's own key so the speller reads the frame off the note (0179).
+    return [replace(n, local_key=spec.from_key) for n in notes]

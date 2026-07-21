@@ -155,8 +155,9 @@ def build_score_source(
         spellings: list[tuple[str, int, int]] = spell_voice(
             midis=[n.pitch for n in line],
             degrees=[n.degree for n in line],
+            local_keys=[n.local_key for n in line],
             onsets=[n.onset for n in line],
-            voice=voice, grid=grid,
+            voice=voice,
         )
         for note, spelling in zip(line, spellings):
             out.extend(_split_one(note, spelling, geometry))

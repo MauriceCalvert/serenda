@@ -37,10 +37,15 @@ _Q: Fraction = Fraction(1, 4)
 
 def a_note(
     *, pitch: int = 60, onset: Fraction = Fraction(0),
-    duration: Fraction = _Q, voice: int = 0, degree: int = 1,
+    duration: Fraction = _Q, voice: int = 0, degree: int = 1, local_key: str = "C",
 ) -> Note:
-    """A crotchet middle-C in voice 0 (the universal boundary note)."""
-    return Note(pitch=pitch, onset=onset, duration=duration, voice=voice, degree=degree)
+    """A crotchet middle-C in voice 0 (the universal boundary note). ``local_key`` defaults
+    to C, matching ``a_slot``/``a_grid``, so a note built here carries the spelling frame
+    the speller reads off it (finding 0179)."""
+    return Note(
+        pitch=pitch, onset=onset, duration=duration, voice=voice, degree=degree,
+        local_key=local_key,
+    )
 
 
 def a_instrument(

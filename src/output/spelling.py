@@ -7,11 +7,15 @@ suppression) were already taken upstream by `theory.grid_harmony.spell_line`
 `Note.pitch` stream arriving here is the raise engine's OUTPUT. Re-invoking
 the raise engine on that surface would re-raise deliberately-natural notes
 (a D008 surface mutation), so this layer never does: it spells the sounding
-pitch it is given, deriving the LETTER from the note's degree in the slot's
-local key and the ALTER as the folded semitone offset from that letter's
-natural pitch (S4.1). Because generator raises carry their own degree, a
-raised degree lands +1 above its own letter (a sharp) and a lowered one -1
-(a flat) automatically.
+pitch it is given, deriving the LETTER from the note's degree in the note's
+OWN ``local_key`` and the ALTER as the folded semitone offset from that
+letter's natural pitch (S4.1). The key is READ off the note, never
+re-derived from a separate structure (the harmonic grid) that could have
+drifted from the key the note was actually minted in -- that re-derivation
+was a guess, and the guess crashed engraving on tonicised statements
+(finding 0179; L017 single source of truth, L025 the caller owns the value).
+Because generator raises carry their own degree, a raised degree lands +1
+above its own letter (a sharp) and a lowered one -1 (a flat) automatically.
 
 One respelling rule is genuinely decided HERE (S4.1 rule 1, direction): a
 figural chromatic that carries its TARGET's degree while sounding a semitone
@@ -25,9 +29,7 @@ function outranks direction on leaps (S4.1a).
 
 from fractions import Fraction
 
-from common.domain import HarmonicGrid, HarmonicSlot
 from output.pitch_letters import NATURAL_PC, advance, base_letter_of, octave_for
-from theory.grid_harmony import slot_at
 
 # Signed alter of a sounding pc measured from a letter's natural pc. Anything
 # outside +/-2 semitones of the letter is a spelling-frame fault (S4.1b).
@@ -39,8 +41,10 @@ def _fold(midi: int, letter: str, onset: Fraction, voice: int) -> int:
     offset: int = (midi % 12 - NATURAL_PC[letter]) % 12
     assert offset in _FOLD, (
         f"note at onset {onset} in voice {voice} (midi {midi}) sits {offset} "
-        f"semitones off letter {letter} -- a triple accidental; the key "
-        f"region frame is wrong, extend key_regions to cover this tonicisation"
+        f"semitones off letter {letter} -- beyond a double accidental. The note's "
+        f"own (degree, local_key) predict {letter} but the sounding pitch disagrees: "
+        f"the emitter minted an inconsistent tonal identity (finding 0179) -- fix "
+        f"the degree/local_key at source, do NOT respell here (D008)."
     )
     return _FOLD[offset]
 
@@ -64,23 +68,32 @@ def spell_voice(
     *,
     midis: list[int],
     degrees: list[int],
+    local_keys: list[str | None],
     onsets: list[Fraction],
     voice: int,
-    grid: HarmonicGrid,
 ) -> list[tuple[str, int, int]]:
     """(letter, alter, octave) per note of ONE voice line in onset order.
 
-    Pure and deterministic (A005); the sounding pitch is never changed --
-    every result satisfies midi_of(letter, alter, octave) == midi (asserted
-    at NotatedNote construction)."""
-    assert len(midis) == len(degrees) == len(onsets), (
+    The letter is read off each note's OWN ``local_key`` -- the key its degree
+    was minted in (finding 0179) -- never re-derived from the harmonic grid, so
+    a tonicised statement cannot crash on a drifted key frame. Pure and
+    deterministic (A005); the sounding pitch is never changed -- every result
+    satisfies midi_of(letter, alter, octave) == midi (asserted at NotatedNote
+    construction)."""
+    assert len(midis) == len(degrees) == len(local_keys) == len(onsets), (
         f"spell_voice: {len(midis)} midis / {len(degrees)} degrees / "
-        f"{len(onsets)} onsets"
+        f"{len(local_keys)} local_keys / {len(onsets)} onsets"
     )
     out: list[tuple[str, int, int]] = []
-    prev_slot_start: Fraction | None = None
-    for i, (midi, degree, onset) in enumerate(zip(midis, degrees, onsets)):
-        slot: HarmonicSlot = slot_at(grid=grid, onset=onset)
+    for i, (midi, degree, local_key, onset) in enumerate(
+        zip(midis, degrees, local_keys, onsets)
+    ):
+        assert local_key is not None, (
+            f"note at onset {onset} in voice {voice} (midi {midi}) reached the speller "
+            f"without a local_key -- the emitter that minted it must set Note.local_key "
+            f"(the key its degree is expressed in); the speller reads it, it does not "
+            f"re-derive the key (finding 0179)."
+        )
         assert 1 <= degree <= 7, (
             f"note at onset {onset} in voice {voice}: degree {degree} "
             f"outside [1, 7]"
@@ -89,12 +102,11 @@ def spell_voice(
             i > 0
             and midi == midis[i - 1]
             and degree == degrees[i - 1]
-            and slot.start == prev_slot_start
+            and local_key == local_keys[i - 1]
         ):
-            out.append(out[-1])  # repeated pitch: first occurrence held (S4.1a)
+            out.append(out[-1])  # repeated pitch, same frame: first occurrence held (S4.1a)
             continue
-        prev_slot_start = slot.start
-        letter: str = advance(base_letter_of(slot.local_key), degree - 1)
+        letter: str = advance(base_letter_of(local_key), degree - 1)
         alter: int = _fold(midi, letter, onset, voice)
         if alter == -1 and _resolves_up_semitone(midis, onsets, i):
             letter = advance(letter, -1)  # rising chromatic: sharp side

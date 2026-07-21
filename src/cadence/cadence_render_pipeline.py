@@ -12,6 +12,7 @@ Spec: docs/Tier4_Specs/cadence_renderer.md.
 """
 
 import logging
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -337,4 +338,6 @@ def render_cadence(
         "rendered %s cadence in %s at bar %d: %d notes",
         spec.cadence_type, spec.local_key, spec.bar, len(notes),
     )
-    return notes
+    # The cadence is spelled in its own local key -- stamp it so the speller reads the
+    # frame off the note, never re-deriving it from the grid (finding 0179).
+    return [replace(n, local_key=spec.local_key) for n in notes]

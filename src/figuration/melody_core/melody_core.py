@@ -11,6 +11,7 @@ Orchestration: read the head -> register frame -> tonal goal skeleton -> rhythm
 plane -> idiom fill -> inherited consonant bass -> the shared spell-and-emit tail.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import (
@@ -107,4 +108,5 @@ def render_melody_core(
         notes=notes, scoring=scoring,
         where=f"melody_core bars {spec.start_bar}-{spec.start_bar + spec.bars - 1}",
     )
-    return notes
+    # Stamp the span's own key so the speller reads the frame off the note (0179).
+    return [replace(n, local_key=spec.from_key) for n in notes]

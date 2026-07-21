@@ -14,6 +14,7 @@ never from one another, so the import graph stays a DAG.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import (
@@ -189,8 +190,13 @@ def render_episode(
 
     # 14-17. Emit (grid spelling + R016 truncation), tie suspensions, and
     #     assert the R016 end boundary -- extracted to _finalise_notes.
-    return _finalise_notes(
+    notes: list[Note] = _finalise_notes(
         results=results, spec=spec, key=key,
         episode_end=episode_end, leader_voices=leader_voices,
         harmonic_grid=harmonic_grid, scoring=scoring, metre=metre,
     )
+    # The whole episode renders in its own key (key == spec.from_key; the sequence
+    # transposes WITHIN that key's scale, so every note's degree is in it) -- stamp it so
+    # the speller reads the frame off the note, never re-deriving it from the grid, which
+    # need not have recorded this area's tonicisation (finding 0179 -- the crash path).
+    return [replace(n, local_key=key) for n in notes]
