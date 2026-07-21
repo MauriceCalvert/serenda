@@ -24,6 +24,7 @@ here and dispatches; the family-cross imports (``_walk_parallel``,
 """
 
 import logging
+from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import VALID_FIGURE_FAMILIES
@@ -119,12 +120,21 @@ def render_figuration(
     # families (arpeggio, pedal) additionally need the metre for their walking bass.
     # Declarative dispatch (A001: no if-chain) -- adding a family is one entry.
     if figure_family in _METRE_FAMILIES:
-        return _METRE_FAMILIES[figure_family](
+        notes: list[Note] = _METRE_FAMILIES[figure_family](
             spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
             harmonic_grid=harmonic_grid, tracer=tracer,
         )
-    family_renderer = _FIGURE_FAMILIES[figure_family]
-    return family_renderer(
-        spec=spec, scoring=scoring, bar_length=bar_length,
-        harmonic_grid=harmonic_grid, tracer=tracer,
-    )
+    else:
+        notes = _FIGURE_FAMILIES[figure_family](
+            spec=spec, scoring=scoring, bar_length=bar_length,
+            harmonic_grid=harmonic_grid, tracer=tracer,
+        )
+    # Stamp each note with the KEY its degree is expressed in -- this span's from_key --
+    # so the speller reads the frame off the note and never re-derives it from the grid
+    # (finding 0179). A whole figuration span sounds in one key (from_key == the grid key
+    # for the span, so spelling is unchanged); a note a family renderer already keyed
+    # (a per-note tonicisation) is left as it set it.
+    return [
+        n if n.local_key is not None else replace(n, local_key=spec.from_key)
+        for n in notes
+    ]

@@ -3,12 +3,12 @@ id: 0179
 slug: fugue-tonicised-subject-spelling-frame-triple-accidental
 severity: medium
 disposition: open
-scope: output/spelling / planner/harmonic_planner
-rules: [L026, D008]
+scope: common/domain_note / output/spelling / all note emitters
+rules: [L026, D008, L025, L017]
 blocked_by: []
 ---
 
-# A tonicised subject statement crashes engraving: the spelling frame's local key does not cover the tonicisation (triple accidental)
+# The speller RE-DERIVES a note's letter by joining its degree against a separately-tracked grid key; when the two drift, engraving crashes (triple accidental)
 
 ## Repro
 
@@ -25,7 +25,7 @@ AssertionError: note at onset 83/2 in voice 0 (midi 67) sits 5 semitones off let
 ```
 
 Traceback: `driver.compose -> output/engrave.engrave_score -> output/score_source.build_score_source
--> output/spelling.spell_voice (spelling.py:97-98) -> _fold (spelling.py:40)`.
+-> output/spelling.spell_voice -> _fold`.
 
 ## Scope: ENGRAVING ONLY -- the composition is fine
 
@@ -43,41 +43,89 @@ and any `--annotate` run for this seed.
   cadence-type validation and is NOT the cause (both master and the relaxed branch crash
   identically under `annotate=True`).
 - **Distinct from #0160** (`ricercar-voice0-register-overflow`, implemented): that is a
-  register/compass overflow (L003, voice 0 above the instrument range). This is a
-  spelling-frame / key-region coverage bug in the NOTATION layer -- a different subsystem,
-  symptom, and root.
-- **Seed-specific**: `fugue --home-key Am --seed 2000` engraves fine.
+  register/compass overflow (L003, voice 0 above the instrument range). This is a spelling
+  bug in the NOTATION layer -- a different subsystem, symptom, and root.
+- **Seed-specific SYMPTOM, systemic CAUSE**: `fugue --home-key Am --seed 2000` engraves
+  fine, but that is luck -- the seed just never drifts the two key frames apart (below).
+  The bug is a whole class, not a seed.
 
-## Root cause
+## Root cause (REFRAMED 2026-07-21 -- operator ruling: "guess is illegal")
 
-`spell_voice` (spelling.py:97) derives the letter from the note's DEGREE in the slot's
-LOCAL KEY: `letter = advance(base_letter_of(slot.local_key), degree - 1)`, then `_fold`
-(spelling.py:40) asserts the sounding pitch is within +/-2 semitones of that letter.
+The note already carries a self-consistent tonal identity: its `pitch` and its `degree`
+were minted TOGETHER by the emitter, from one key. `entry_renderer_treatments._emit_line`
+is the proof -- `root_pc, mode = parse_key(key=K)` then `midi = diatonic_pos_to_midi(pos,
+root_pc, scale)` and `degree = (pos % 7) + 1`: both the pitch AND the degree come from the
+SAME key `K` (this is L025 -- every pitch is `f(degree, octave, key)`). But `K` is then
+**discarded**; only `(pitch, degree)` survive on the `Note`.
 
-At onset 83/2 (bar ~21, voice 0) the note sounds G4 (midi 67, pc 7) carrying **degree 4**.
-The slot's `local_key` is **Am** (base letter A), so degree 4 -> letter **D** (pc 2). G is
-5 semitones above D -> `_fold` rejects (a triple accidental).
+At notation, `spell_voice` must recover the letter. It does not read the key the note was
+minted in (that was thrown away) -- it RE-DERIVES it by joining the note's degree against a
+SEPARATELY-maintained structure, the harmonic grid:
 
-The note is really **degree 4 of a Dm (subdominant) tonicisation**: in Dm (base D) degree 4
-= G (offset 0, spells cleanly). The fugue states the subject in a tonicised key area (the
-stretto search failed for this seed, so the subject is stated plainly and travels through
-tonicised areas), but the harmonic grid's `key_regions` do NOT record that tonicisation --
-`slot.local_key` stays the home Am -- so the degree->letter frame is wrong for the
-tonicised note. The assert message names exactly this ("extend key_regions to cover this
-tonicisation").
+```python
+letter = advance(base_letter_of(slot_at(grid, onset).local_key), degree - 1)
+alter  = _fold(midi, letter)   # asserts the sounding pitch is within +/-2 of the letter
+```
 
-## Fix direction (root-cause, not a respell patch)
+`grid.local_key` is produced by a DIFFERENT subsystem (the harmonic planner, from the key
+journey) than the one that minted the note. Two denormalised copies of one fact ("the key
+this degree is in"), re-joined by matching. Denormalised data re-joined by matching is the
+classic drift bug -- and here it drifts:
 
-Fix at the harmonic planner: extend `key_regions` (planner/harmonic_planner) so a tonicised
-subject statement records its local key area, so `slot_at(...).local_key` reflects the
-tonicisation the notes were transposed into and `spell_voice`'s degree->letter frame is
-correct. Do NOT patch by post-hoc respelling in `spelling.py` -- that is a D008 surface
-repair (the frame is wrong upstream; the spelling layer is correctly refusing to guess).
-The `_fold` assert is the right guard and should stay; it is currently the falsifiable
-detector that surfaces the missing key region.
+At onset 83/2 the note sounds **G4** (pc 7) carrying **degree 4**, minted in a **Dm**
+subdominant tonicisation (in Dm, degree 4 = G -- consistent, spells clean). The grid slot
+for that bar records **Am** (the tonicisation was never written into `key_regions`). In Am,
+degree 4 -> letter **D**; G is 5 semitones off D -> `_fold` rejects. **Right degree, right
+pitch, wrong key** -- because the speller GUESSED the key from a structure that had moved
+on, instead of reading the key the note was actually minted in.
 
-A cross-check worth doing: whether the note's DEGREE (4) is itself correct for a Dm
-tonicisation, or whether the degree tracking through the subject's transposition/tonal
-answer is also off -- if the degree is right and only the local_key is missing, the
-key-region fix alone closes it; if the degree is also inconsistent, the entry/answer
-degree-tracking through tonicised transposition needs the same key frame.
+The re-derivation is the defect. Re-deriving downstream what the generator already knew is
+a guess (D008: generators construct correct output, nothing downstream re-derives it; L025:
+the caller owns the value, no function infers it from context). The `_fold` assert is not
+the bug -- it is the guard correctly refusing to guess (D010). The old fix direction
+("extend `key_regions`") only fed the guess better data on one path; it kept the guess.
+
+## Fix (canonical): the note carries its own key; the speller reads it, never re-derives
+
+Add `local_key` to `Note` -- the key its `degree` is expressed in, set by the emitter from
+the exact `key` it fed to the L025 pitch computation (always in scope; `_emit_line`'s `key`,
+a figuration span's `from_key`, an entry's `spec.local_key`, an episode's transposition
+key). `spell_voice` then reads `note.local_key` and computes `letter =
+advance(base_letter_of(note.local_key), degree - 1)` -- from the note's OWN consistent
+`(degree, local_key)`, which can never drift because it never consults a second structure.
+The grid is dropped from `spell_voice` entirely (single source of truth, L017).
+
+`_fold` STAYS, re-purposed as a **note-internal-consistency validator**: it now asserts the
+sounding pitch agrees with the letter the note's OWN degree+local_key predict -- so a note
+whose `(degree, local_key, pitch)` disagree at source (a genuine emitter bug) still fails
+loudly, but a correctly-minted tonicised note spells cleanly with no grid involvement.
+
+This eliminates the whole drift class, not one seed: no path (fugue tonicisation,
+figuration modulation, episode sequence, secondary dominant) can crash on a key-frame
+mismatch, because there is no second frame to mismatch.
+
+### Blast radius (render-boundary stamp, not 40 Note sites)
+
+`Note` is frozen (L022); `local_key` is added as `str | None = None` and `spell_voice`
+asserts it is set (falsifiable: a note reaching the speller without its key names the
+emitter that forgot it -- no silent grid fallback, which would reinstate the guess).
+
+The key is stamped at each PUBLIC renderer's return, not at every `Note(...)`: a renderer
+renders ONE span whose key it knows, so `render_figuration` stamps `spec.from_key`,
+`render_entry` stamps `spec.local_key`, `render_cadence` the cadence key, etc. -- one edit
+per renderer covers all its families (`render_figuration` alone covers arpeggio / chromatic
+/ scalar / walk / chordal / bariolage / suspension / spun_* / pedal / head_descent). The
+stamp only fills a note the renderer left unset (`local_key is None`), so a renderer that
+keys a note itself (a per-note tonicisation) wins. Byte-identical wherever emission-key ==
+grid-key (the common, non-tonicised case, where `from_key`/`spec.local_key` already equal
+the grid key); correct (no crash) wherever they diverge.
+
+The **episode** renderer is the exception AND the actual crash path: it sequences one span
+through several transposition keys (the "travels through tonicised areas" of the repro), so
+it stamps the PER-REPETITION key at note construction, not one key for the span. That
+per-repetition key is the same transposition the episode planner already computes to
+transpose the pitches -- the fact currently discarded.
+
+## Resolution
+
+_(to be filled when implemented -- disposition flips to `implemented`.)_
