@@ -342,11 +342,11 @@ Emotional character (German Affektenlehre). Each has a YAML file in
 | `Stolz` | Pride, confident bearing | [live] |
 | `Zaertlichkeit` | Tenderness, intimate affection | [live] |
 | `Zorn` | Anger, fury, violent agitation | [live] |
-| `Full` | Non-rhetorical permissive baseline (test / urtext): bright major, all gestures admitted, no tempo mark | [live] |
 
-`Full` is not a rhetorical affect; it is the character-free baseline used for
-urtext / test pieces (`data/rhetoric/affects/full.yaml`). It carries no Affekt
-and no tempo mark, and exists to exercise the full gesture pool.
+Every affect is rhetorical: each carries a mode, a tempo character (Italian
+term), and an interval/contour vocabulary. There is no character-free baseline
+affect -- a piece with no explicit `affect` takes its genre's `default_affect`,
+which is always one of the eight above.
 
 ## Genre (shorthand for a triple)
 

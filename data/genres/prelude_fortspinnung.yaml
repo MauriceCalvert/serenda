@@ -17,7 +17,9 @@ schedule_lambda:     1.0          # full type variety (lambda<1 needs schedule_m
 # Keep only the final cadence (D017): the prelude flows continuously to one close.
 continuous_flow:     true
 humanisation_intensity: 0.4
-default_affect:      Full
+# Stolz (pride): the fortspinnung device walk drives forward assertively -- MAJOR,
+# running, high sequenceability (the descending-fifths spin is its engine).
+default_affect:      Stolz
 metre:               [4, 4]
 voice_count:         2
 # The render binding: two voices played by ONE harpsichord (harpsichord.yaml).

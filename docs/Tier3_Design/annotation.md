@@ -152,7 +152,7 @@ Field rules:
 | Field | Source | Canonical form / correction |
 |---|---|---|
 | Occasion / Form / Idiom | resolved triple | **lowercase tokens** from definitions.md §Occasion/§Form/§Idiom — `prelude`, `figuration`, `fortspinnung`, never Title Case. `walking_bass`, never "Walking bass". |
-| Affect | brief | **`Affect`**, not "Affekt"; value from §Affects (`Freude`, … `Full`). |
+| Affect | brief | **`Affect`**, not "Affekt"; value from §Affects (`Freude`, … `Zorn`). |
 | Key | plan home key | The **engraved** key uses the engraver's own spelling: **enharmonic, context-decided** — a flat key spells with flats (`E♭` major, not `D♯` major), shown with the Unicode ♯/♭ glyphs (§9, laws.md L026). The internal/stored key string is the engine's ASCII sharp-default form (`#`/`b`); the header shows the engraved spelling. |
 | Force / Instrument | brief | **two fields, split.** Force ∈ {keyboard, ensemble} (§Forces): `ensemble` when a `forces`/`ensemble` binding is present, else `keyboard`. Instrument = the actual binding (`_instrument`): the `ensemble` name (e.g. `florence`), else the per-voice `forces` consort joined (`recorder_alto + viol_bass`), else `harpsichord` for a bare keyboard. Sourced from the binding so a consort is never mislabelled a harpsichord — the retired scalar `instrument_profile.name` did exactly that. |
 | Opening register | first soprano note | explicit octave (§7), e.g. `C4`. |

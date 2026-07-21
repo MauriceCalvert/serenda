@@ -11,7 +11,9 @@ idiom:               broken_chord
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Mirrors `full` for a fair A/B.
 humanisation_intensity: 0.4
-default_affect:      Full
+# Zaertlichkeit (tenderness): the serene, gentle broken-chord arpeggio prelude
+# (the WTC I manner) -- a calm, tender MAJOR flow at a walking Andante.
+default_affect:      Zaertlichkeit
 metre:               [4, 4]
 voice_count:         2
 harmonic_rhythm:     bar

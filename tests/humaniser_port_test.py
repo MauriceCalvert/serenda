@@ -104,7 +104,7 @@ def check_compose_identity_humaniser_yields_base_velocity_mid(tmp_path) -> None:
 
     buf: BufferMidiWriter = BufferMidiWriter()
     compose(
-        brief_dict={"genre": "minuet", "affect": "Full", "home_key": "C",
+        brief_dict={"genre": "minuet", "affect": "Freude", "home_key": "C",
                     "tension_curve": "arch", "seed": 42},
         output_dir=tmp_path, trace=False,
         humaniser=IdentityHumaniser(), mid_writer=buf,

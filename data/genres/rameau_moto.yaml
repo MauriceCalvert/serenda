@@ -37,7 +37,9 @@ humanisation_intensity: 0.4
 # The exemplar tempo (Allemande 9466 = 92); an alla-breve feel under the [4,4] cut-time
 # render. Nudge by --tempo.
 tempo:               92
-default_affect:      Full
+# Sehnsucht (yearning): the French clavecin perpetuum mobile in its native MINOR
+# (the A1 exemplars are Am/Gm) -- a flowing, longing running surface.
+default_affect:      Sehnsucht
 metre:               [4, 4]
 ensemble:            harpsichord
 harmonic_rhythm:     bar

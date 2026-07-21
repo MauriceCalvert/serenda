@@ -138,7 +138,7 @@
     "name": "brief: affect",
     "gloss": "Brief/genre YAML key naming the rhetorical affect (data/rhetoric/affects/<affect>.yaml) — supplies mode, key set, tempo term, contour, interval vocabulary, tension curve default.",
     "m4d_term": "affect",
-    "detail": "e.g. Freude, Full, Klage; defaults to the genre's default_affect."
+    "detail": "e.g. Freude, Klage, Zorn; defaults to the genre's default_affect."
    },
    {
     "name": "brief: home_key",
@@ -851,7 +851,7 @@
    },
    {
     "label": "tempo_term validation is strict",
-    "detail": "brief_resolver_affect raises ValueError if tempo_term is neither null nor in VALID_TEMPO_TERMS; `full.yaml` uses tempo_term: null deliberately (leave the urtext score unmarked, play at historical default bpm)."
+    "detail": "brief_resolver_affect raises ValueError if tempo_term is neither null nor in VALID_TEMPO_TERMS; an affect may set tempo_term: null deliberately (leave the urtext score unmarked, play at historical default bpm)."
    }
   ],
   "table": [
@@ -860,13 +860,8 @@
     "gloss": "Treatment voice-source: fill the voice with generated accompaniment figuration rather than thematic material (used by melody_accompaniment)."
    },
    {
-    "name": "affect: full",
-    "gloss": "Non-rhetorical baseline character — 'permissive major, all gestures on the table'; mirrors Freude's tonal knobs but carries no Affekt and no tempo_term (null).",
-    "m4d_term": "Affekt"
-   },
-   {
     "name": "arch (tension curve)",
-    "gloss": "Rise to a late 75%-peak then fall back for the cadence; points 0.3→0.5→0.7→0.9→0.4. Default for Freude, Full, Majestaet.",
+    "gloss": "Rise to a late 75%-peak then fall back for the cadence; points 0.3→0.5→0.7→0.9→0.4. Default for Freude, Majestaet.",
     "m4d_term": "dramatic arch"
    },
    {
@@ -1058,7 +1053,7 @@
    },
    {
     "name": "mixed (contour / archetype)",
-    "gloss": "Affect value: undulating, no single prevailing direction (Full, Zorn, Zaertlichkeit)."
+    "gloss": "Affect value: undulating, no single prevailing direction (Zorn, Zaertlichkeit)."
    },
    {
     "name": "mode",
@@ -1208,7 +1203,6 @@
    "src/entry/entry_renderer_treatments.py",
    "data/rhetoric/tension_curves.yaml",
    "data/rhetoric/affects/freude.yaml",
-   "data/rhetoric/affects/full.yaml",
    "data/rhetoric/affects/klage.yaml",
    "data/rhetoric/affects/majestaet.yaml",
    "data/rhetoric/affects/sehnsucht.yaml",
@@ -1249,7 +1243,7 @@
    "tempo marking",
    "chromaticism"
   ],
-  "notes_for_author": "Verified against source. Key caveats for accuracy: (1) Only statement/inversion/stretto/fragmentation are actually rendered by the v1 entry emitter (`_emit_treatment` asserts-rejects anything else); pedal_tonic/pedal_dominant are consumed via `src/episode/render_seams.py`. The other ~18 treatments (augmentation, diminution, dialogue, sequence, retrograde, voice_exchange, schema, hold, repose, bass_*, etc.) are DECLARED in the table but not wired into the entry renderer — present as parameter definitions/aspirational vocabulary. Present them as table entries, not as live features, unless you confirm another consumer. (2) `key_character` and `archetype_bias_refinement` are read from the YAML but I found no direct src consumer (grep hit only the affect files/tests); they appear advisory/steering or consumed downstream in the subject generator's archetype bias — I could not confirm the exact consumer, so treat their effect as 'soft steer, consumer unconfirmed'. (3) The affect allow-list gating gestures was REMOVED (comments in full.yaml and brief_resolver_affect.py) — affects now only soft-bias; do not describe affects as filtering the gesture pool. (4) `tempo_term: null` in full.yaml is deliberate and first-class (unmarked urtext). (5) The 'decorate→discover→relations' phrase in the assignment belongs to the grammar-mining/analysis harness (grammar.yaml pipeline), a separate concern from this affect/treatment data path; I did not find it in the rhetoric data files. (6) VALID_TEMPO_TERMS lives in common/constants.py (not read in full here) — the observed terms across affects are Allegro, Grave, Presto, Adagio, Maestoso, Andante.\""
+  "notes_for_author": "Verified against source. Key caveats for accuracy: (1) Only statement/inversion/stretto/fragmentation are actually rendered by the v1 entry emitter (`_emit_treatment` asserts-rejects anything else); pedal_tonic/pedal_dominant are consumed via `src/episode/render_seams.py`. The other ~18 treatments (augmentation, diminution, dialogue, sequence, retrograde, voice_exchange, schema, hold, repose, bass_*, etc.) are DECLARED in the table but not wired into the entry renderer — present as parameter definitions/aspirational vocabulary. Present them as table entries, not as live features, unless you confirm another consumer. (2) `key_character` and `archetype_bias_refinement` are read from the YAML but I found no direct src consumer (grep hit only the affect files/tests); they appear advisory/steering or consumed downstream in the subject generator's archetype bias — I could not confirm the exact consumer, so treat their effect as 'soft steer, consumer unconfirmed'. (3) The affect allow-list gating gestures was REMOVED (see brief_resolver_affect.py) — affects now only soft-bias; do not describe affects as filtering the gesture pool. (4) `tempo_term: null` is a supported capability (unmarked urtext), though no shipped affect currently uses it. (5) The 'decorate→discover→relations' phrase in the assignment belongs to the grammar-mining/analysis harness (grammar.yaml pipeline), a separate concern from this affect/treatment data path; I did not find it in the rhetoric data files. (6) VALID_TEMPO_TERMS lives in common/constants.py (not read in full here) — the observed terms across affects are Allegro, Grave, Presto, Adagio, Maestoso, Andante.\""
  },
  "cadences": {
   "section_id": "cadences",
@@ -1909,7 +1903,7 @@
    {
     "name": "dialogue",
     "gloss": "The carrier-swap line-engine socket — a two-part figuration dialogue, a broken-chord runner and an echo follower trading lead every couple of bars, parallel-clean by construction.",
-    "detail": "occasion prelude / form line_engine / idiom broken_chord; metre [4,4]; voice_count 2; tempo 100; affect Full; journey [V]; render --home-key Em or Am.",
+    "detail": "occasion prelude / form line_engine / idiom broken_chord; metre [4,4]; voice_count 2; tempo 100; affect Sehnsucht; journey [V]; render --home-key Em or Am.",
     "m4d_term": "carrier swap"
    },
    {
@@ -1951,7 +1945,7 @@
    {
     "name": "fortspinnung",
     "gloss": "A prelude on the figuration Form whose surface manner is the fortspinnung TOWER (the re-homed spun-run engine); fortspinnung is an idiom, not a Form.",
-    "detail": "occasion prelude / form figuration / idiom fortspinnung; metre [4,4]; voice_count 4 (two lines + two sparse inner fill tones under the Vordersatz); tempo 96; ensemble harpsichord4; affect Full; journey [V].",
+    "detail": "occasion prelude / form figuration / idiom fortspinnung; metre [4,4]; voice_count 4 (two lines + two sparse inner fill tones under the Vordersatz); tempo 96; ensemble harpsichord4; affect Stolz; journey [V].",
     "m4d_term": "fortspinnung"
    },
    {
@@ -2005,7 +1999,7 @@
    {
     "name": "minuet",
     "gloss": "Dance occasion over periodic — the built exemplar of the 2-voice periodic gait (a phrased melody over a light bass); brisk triple time.",
-    "detail": "occasion minuet / form periodic / idiom chordal (inert on periodic, byte-identical); metre [3,4]; voice_count 2; tempo 159; affect Full; humanisation 0.6; plan_spine builds the binary I→V || V→I itself.",
+    "detail": "occasion minuet / form periodic / idiom chordal (inert on periodic, byte-identical); metre [3,4]; voice_count 2; tempo 159; affect Freude; humanisation 0.6; plan_spine builds the binary I→V || V→I itself.",
     "m4d_term": "minuet"
    },
    {
@@ -2041,7 +2035,7 @@
    {
     "name": "prelude",
     "gloss": "The default prelude — occasion prelude over figuration, idiom pinned to broken_chord (the historical arpeggio surface), byte-identical to the pre-taxonomy prelude.",
-    "detail": "occasion prelude / form figuration / idiom broken_chord; metre [4,4]; voice_count 2; tempo default (affect Full); journey [V]; other figuration idioms reachable via --idiom.",
+    "detail": "occasion prelude / form figuration / idiom broken_chord; metre [4,4]; voice_count 2; tempo from affect Zaertlichkeit; journey [V]; other figuration idioms reachable via --idiom.",
     "m4d_term": "prelude"
    },
    {
@@ -2131,7 +2125,7 @@
    {
     "name": "wtc_prelude",
     "gloss": "The Bach WTC 846-family prelude as a PHASE-BANK grammar — one invariant arpeggio cell deployed through contrasting phases (HEAD → SPIN → GATHER → PEDAL → cadence) over a single tonic arch.",
-    "detail": "occasion prelude / form prelude_arch / idiom broken_chord (the HEAD/SPIN arpeggio family; GATHER/PEDAL are the Form's pedal phase); continuous_flow true; voice_count 2; metre [4,4]; affect Full.",
+    "detail": "occasion prelude / form prelude_arch / idiom broken_chord (the HEAD/SPIN arpeggio family; GATHER/PEDAL are the Form's pedal phase); continuous_flow true; voice_count 2; metre [4,4]; affect Zaertlichkeit.",
     "m4d_term": "prelude"
    }
   ],
@@ -2250,7 +2244,7 @@
    "stile antico",
    "Larghetto",
    "picardy (mode) — n/a",
-   "affect (Affekt): Freude, Klage, Zaertlichkeit, Sehnsucht, Seufzer, Stolz, Majestaet, Full"
+   "affect (Affekt): Freude, Klage, Zaertlichkeit, Sehnsucht, Seufzer, Stolz, Majestaet, Zorn"
   ],
   "notes_for_author": "Facts worth flagging for accuracy: (1) There are 48 preset files but the occasion count is smaller — several presets share an occasion: `fortspinnung`, `rameau_moto`, `pedal`, `wtc_prelude`, `dialogue`, and the five `prelude_*` device-schedule files all declare `occasion: prelude`; `arioso`, `siciliano`, `continuo` all declare `occasion: aria`; `fantaisie_moto/cantabile/dacapo/canon` and `rameau_musette` all declare `occasion: fantaisie`. Do not present preset names as occasions. (2) There are TWO distinct 'sicilian' presets that behave differently: `sicilienne.yaml` (occasion sicilienne, a dance-group periodic gait) vs `siciliano.yaml` (occasion aria, a surface-algebra melody-led lilt). (3) The Form set in code is broader than the 5/6 'canonical Forms' the design doc discusses: legality.yaml `forms:` also lists line_engine, prelude_arch, baroque_grammar, device_schedule, and fortspinnung as first-class Forms in addition to figuration/imitative/periodic/variation/sectional/ritornello/assembly. (4) genre_taxonomy.md's S5.3 status table is dated 2026-07-06 and marks many occasions '⬜ not built' that HAVE since shipped as presets (Phase 3–5 all complete per the doc's own header) — trust the live YAML over that older status legend. (5) The legality.yaml occasion list includes `canon` and `sinfonia` (sinfonia is `charter_blocked: true`, 3-voice) which have NO preset file of their own — they are placed in the matrix but resolve via legality-only defaults. `florence` is an assembly occasion in legality.yaml with a suites.yaml entry but no genre file. (6) I did not open src/composition_model/* or the ritornello/device-schedule engines — Form internals are outside this section's source-of-truth; the affect list values (Freude etc.) come from the genre YAMLs, not from the affect table (which I did not read)."
  },

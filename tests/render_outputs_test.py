@@ -77,7 +77,7 @@ class CheckTwoRenderContract:
         from driver import compose
         buf = BufferMidiWriter()
         result = compose(
-            brief_dict={"genre": "minuet", "affect": "Full", "home_key": "C",
+            brief_dict={"genre": "minuet", "affect": "Freude", "home_key": "C",
                         "tension_curve": "arch", "seed": 42},
             output_dir=tmp_path, trace=False,
             humanise_profile=humanise_profile, mid_writer=buf,
