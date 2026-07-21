@@ -50,7 +50,7 @@ from driver_scoring import GENRES_DIR  # noqa: E402
 from theory.harmony_scale import KEY_PC  # noqa: E402  (the accepted key roots)
 from compose_render_args import add_render_publish_args  # noqa: E402
 from compose_run import (  # noqa: E402
-    _SeedResult, _run_assembly, _run_batch, _run_publish,
+    _SeedResult, _resolve_annotate, _run_assembly, _run_batch, _run_publish,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -187,6 +187,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = _build_parser().parse_args()
+    # Mode-dependent annotate default: ON for a plain compose (self-describing),
+    # OFF for --publish (clean urtext). Resolve the tri-state flag once, up front,
+    # so the batch and publish paths both see a concrete bool (operator 2026-07-21).
+    args.annotate = _resolve_annotate(annotate=args.annotate, publish=args.publish)
     humanise: str | None = None if args.mechanical else args.humanise
 
     brief_dict: dict = _brief_dict_from_args(args)

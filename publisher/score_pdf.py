@@ -28,6 +28,7 @@ def engrave_pdf(
     composer: str,
     composed_on: str,
     pdf: bool = True,
+    annotate: bool = False,
 ) -> Path | None:
     """Engrave ``result`` (a driver.ComposeResult) to ``out_pdf`` (when ``pdf``)
     and copy the engraved compressed MusicXML to ``out_mxl``. The ``.ly`` is not
@@ -36,12 +37,12 @@ def engrave_pdf(
     ``result`` must carry the resolved inputs (brief/scoring/tempo) the engine
     surfaces; ``composer``/``composed_on`` become the header credit and date.
 
-    The engraved PDF carries the annotations (operator 2026-07-10: "annotations
-    in the pdf, not in the mxl") -- the plan header + the running boundary marks
-    (modulations, the final cadence) engrave into the ``.ly`` and so into the PDF,
-    making it a self-describing score. The ``.mxl`` stays the clean urtext (the
-    MuseScore import carries no marks or analysis lyrics -- ``write_musicxml``
-    never receives the annotation)."""
+    ``annotate`` off (default) engraves a CLEAN URTEXT PDF -- a publication carries
+    no analysis marks (operator 2026-07-21). ``annotate=True`` makes the PDF
+    self-describing: the running boundary marks (modulations, the final cadence)
+    engrave into the ``.ly`` and so into the PDF. Either way the ``.mxl`` stays clean
+    urtext -- annotations reach the ``.ly`` only, never the MusicXML (operator
+    2026-07-10: "annotations in the pdf, not in the mxl")."""
     assert result.brief is not None and result.scoring is not None and result.tempo is not None, (
         "publish PDF needs a ComposeResult carrying brief/scoring/tempo; "
         "compose() populates them"
@@ -61,7 +62,7 @@ def engrave_pdf(
             composed_on=composed_on,
             plan=result.plan,
             scores=result.scores,
-            annotate_lilypond=True,  # annotations engrave into the PDF (.ly); MXL stays clean
+            annotate_lilypond=annotate,  # when on, annotations engrave into the PDF (.ly); MXL stays clean
         )
         shutil.copyfile(mxl_path, out_mxl)
         if not pdf:

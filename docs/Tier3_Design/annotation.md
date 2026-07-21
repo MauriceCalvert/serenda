@@ -8,11 +8,14 @@ actually do, carried inside the engraved artifact and the MIDI.
 **Implementation (2026-07-08; MusicXML sink retired 2026-07-09).** The pure
 package `src/annotation/` builds the annotation IR from the `FormalPlan` /
 resolved `.brief` / `PieceScores` / note stream (deterministic, domain-only
-imports); the LilyPond sink (`output/annotation_ly.py`) emits it. It is **ON by
-default** (`compose --annotate` is a `BooleanOptionalAction` defaulting True;
-`--no-annotate` engraves a clean urtext score) and toggled at `engrave_score`
-(`annotate_lilypond`); the publish bundle ships the annotated PDF beside a clean
-urtext `.mxl`. **Annotations engrave to the `.ly` only.** The MusicXML `.mxl` is
+imports); the LilyPond sink (`output/annotation_ly.py`) emits it. The
+`compose --annotate` flag is a tri-state `BooleanOptionalAction` (default unset)
+whose default depends on the mode: **ON for a plain compose** (a self-describing
+score), **OFF for `--publish`** (a clean urtext publication); an explicit
+`--annotate` / `--no-annotate` overrides either (operator 2026-07-21). It is
+toggled at `engrave_score` (`annotate_lilypond`); by default the publish bundle
+ships a **clean urtext PDF** (pass `--annotate` for a self-describing published
+score), and the `.mxl` is always clean urtext. **Annotations engrave to the `.ly` only.** The MusicXML `.mxl` is
 always the clean urtext: MuseScore choked on the in-score rehearsal marks /
 analysis lyrics, so the MusicXML sink was removed (operator 2026-07-09).
 **Delivered:** the Tonal + Rhetorical rehearsal marks (§5 boundaries, `.ly`) and

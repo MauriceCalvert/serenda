@@ -97,6 +97,7 @@ def publish_piece(
     bars: int | None = None,
     reverb: bool = True,
     pdf: bool = True,
+    annotate: bool = False,
     index: int | None = None,
     publish_dir: Path = PUBLISH_DIR,
     when: date | None = None,
@@ -104,8 +105,10 @@ def publish_piece(
     """Compose ``brief_dict`` at ``seed`` and publish the bundle. ``reverb`` on
     (default) renders the FLAC through the shared convolution room; ``reverb=False``
     publishes a dry render. ``pdf`` on (default) engraves the branded LilyPond PDF;
-    ``pdf=False`` (``--no-pdf``) skips it (the ``.mxl`` still ships). ``index`` picks
-    the bundle's ordinal slot (default: the next free one).
+    ``pdf=False`` (``--no-pdf``) skips it (the ``.mxl`` still ships). ``annotate`` off
+    (default) engraves a clean urtext PDF -- a publication carries no analysis marks;
+    ``annotate=True`` (``--annotate``) makes the published PDF self-describing.
+    ``index`` picks the bundle's ordinal slot (default: the next free one).
     Returns the folder and fault counts."""
     piece_brief: dict = dict(brief_dict)
     piece_brief["seed"] = seed
@@ -160,6 +163,7 @@ def publish_piece(
             composer=_PUBLISH_COMPOSER,
             composed_on=naming.roman_date(published_on),
             pdf=pdf,
+            annotate=annotate,
         )
 
         _idx, bundle = _allocate_bundle(brief, publish_dir, index=index)

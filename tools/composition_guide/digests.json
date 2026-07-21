@@ -33,7 +33,7 @@
   "table": [
    {
     "name": "--annotate",
-    "gloss": "Engrave the score SELF-DESCRIBING: plan header, tonal/rhetorical marks, per-voice analysis lyric lines in the .ly, plus a <stem>.timeline.txt; forces notation on. OFF by default (clean urtext).",
+    "gloss": "Engrave the score SELF-DESCRIBING: tonal/rhetorical marks and per-voice analysis lyric lines in the .ly; forces notation on. Default is mode-dependent: ON for a plain compose, OFF for --publish (a clean urtext publication); --annotate / --no-annotate override either.",
     "detail": "The .mxl stays clean urtext for MuseScore import; only the .ly is annotated."
    },
    {
