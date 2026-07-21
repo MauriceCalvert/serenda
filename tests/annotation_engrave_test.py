@@ -69,9 +69,12 @@ class CheckAnnotatedEngraving:
             "the urtext has no marks, so no mark-alignment override either"
         )
 
-    def check_lilypond_carries_header_and_marks(self, annotated) -> None:
+    def check_lilypond_carries_boundary_marks(self, annotated) -> None:
+        # The plan-header dashboard (a top-level \markup \left-column block) was
+        # REMOVED 2026-07-18 (it duplicated the .trace, driver_outputs.py /
+        # lilypond_writer.py); the annotation now engraves only the running
+        # boundary rehearsal marks into the .ly.
         ly = annotated.with_suffix(".ly").read_text(encoding="utf-8")
-        assert "\\markup \\left-column" in ly, "the plan header block"
         assert "\\mark \\markup" in ly, "the boundary rehearsal marks"
 
     def check_marks_are_left_aligned(self, annotated) -> None:

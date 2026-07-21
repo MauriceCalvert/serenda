@@ -8,11 +8,14 @@ actually do, carried inside the engraved artifact and the MIDI.
 **Implementation (2026-07-08; MusicXML sink retired 2026-07-09).** The pure
 package `src/annotation/` builds the annotation IR from the `FormalPlan` /
 resolved `.brief` / `PieceScores` / note stream (deterministic, domain-only
-imports); the LilyPond sink (`output/annotation_ly.py`) emits it. It is **ON by
-default** (`compose --annotate` is a `BooleanOptionalAction` defaulting True;
-`--no-annotate` engraves a clean urtext score) and toggled at `engrave_score`
-(`annotate_lilypond`); the publish bundle ships the annotated PDF beside a clean
-urtext `.mxl`. **Annotations engrave to the `.ly` only.** The MusicXML `.mxl` is
+imports); the LilyPond sink (`output/annotation_ly.py`) emits it. The
+`compose --annotate` flag is a tri-state `BooleanOptionalAction` (default unset)
+whose default depends on the mode: **ON for a plain compose** (a self-describing
+score), **OFF for `--publish`** (a clean urtext publication); an explicit
+`--annotate` / `--no-annotate` overrides either (operator 2026-07-21). It is
+toggled at `engrave_score` (`annotate_lilypond`); by default the publish bundle
+ships a **clean urtext PDF** (pass `--annotate` for a self-describing published
+score), and the `.mxl` is always clean urtext. **Annotations engrave to the `.ly` only.** The MusicXML `.mxl` is
 always the clean urtext: MuseScore choked on the in-score rehearsal marks /
 analysis lyrics, so the MusicXML sink was removed (operator 2026-07-09).
 **Delivered:** the Tonal + Rhetorical rehearsal marks (§5 boundaries, `.ly`) and
@@ -152,7 +155,7 @@ Field rules:
 | Field | Source | Canonical form / correction |
 |---|---|---|
 | Occasion / Form / Idiom | resolved triple | **lowercase tokens** from definitions.md §Occasion/§Form/§Idiom — `prelude`, `figuration`, `fortspinnung`, never Title Case. `walking_bass`, never "Walking bass". |
-| Affect | brief | **`Affect`**, not "Affekt"; value from §Affects (`Freude`, … `Full`). |
+| Affect | brief | **`Affect`**, not "Affekt"; value from §Affects (`Freude`, … `Zorn`). |
 | Key | plan home key | The **engraved** key uses the engraver's own spelling: **enharmonic, context-decided** — a flat key spells with flats (`E♭` major, not `D♯` major), shown with the Unicode ♯/♭ glyphs (§9, laws.md L026). The internal/stored key string is the engine's ASCII sharp-default form (`#`/`b`); the header shows the engraved spelling. |
 | Force / Instrument | brief | **two fields, split.** Force ∈ {keyboard, ensemble} (§Forces): `ensemble` when a `forces`/`ensemble` binding is present, else `keyboard`. Instrument = the actual binding (`_instrument`): the `ensemble` name (e.g. `florence`), else the per-voice `forces` consort joined (`recorder_alto + viol_bass`), else `harpsichord` for a bare keyboard. Sourced from the binding so a consort is never mislabelled a harpsichord — the retired scalar `instrument_profile.name` did exactly that. |
 | Opening register | first soprano note | explicit octave (§7), e.g. `C4`. |

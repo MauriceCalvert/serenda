@@ -51,7 +51,7 @@ _HALF_BARS: int = 20  # a binary whose half-span is a full 8 bars (decision C5)
 
 def _minuet(*, seed: int = 42, key: str = "C", total_bars: int | None = _HALF_BARS):
     return compose(
-        brief_dict={"genre": "minuet", "affect": "Full", "home_key": key,
+        brief_dict={"genre": "minuet", "affect": "Freude", "home_key": key,
                     "seed": seed},
         output_dir=None, total_bars=total_bars, trace=False,
         humanise_profile=None,
@@ -259,7 +259,7 @@ def check_negative_technical_empty_pool_is_rejected(monkeypatch) -> None:
 
     brief = resolve(
         genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
-        brief={"genre": "minuet", "affect": "Full", "home_key": "C", "seed": 42},
+        brief={"genre": "minuet", "affect": "Freude", "home_key": "C", "seed": 42},
     )
     monkeypatch.setattr(melody_head, "_load_pool", lambda composers: [])
     with pytest.raises(AssertionError, match="head pool empty"):

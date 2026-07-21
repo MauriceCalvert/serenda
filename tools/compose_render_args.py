@@ -64,10 +64,12 @@ def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
              "notation is engraved (--annotate or SERENDA_NOTATION=1)",
     )
     parser.add_argument(
-        "--annotate", action=argparse.BooleanOptionalAction, default=True,
+        "--annotate", action=argparse.BooleanOptionalAction, default=None,
         help="engrave the piece SELF-DESCRIBING (annotation.md): the tonal/rhetorical "
              "marks and the per-voice device/passage analysis spans "
              "(subject/answer/stretto/inversion/episode) under the staves in the .ly. "
-             "Forces notation on. Default ON; --no-annotate engraves a clean urtext "
-             "score. The header dashboard is never engraved -- it duplicates the .trace",
+             "Forces notation on. Default depends on the mode: ON for a plain compose "
+             "(a self-describing score), OFF for --publish (a clean urtext publication); "
+             "--annotate / --no-annotate override either. The header dashboard is never "
+             "engraved -- it duplicates the .trace",
     )

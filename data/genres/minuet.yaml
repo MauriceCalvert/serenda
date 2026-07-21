@@ -10,7 +10,9 @@ idiom:               chordal
 # 96 default); humanisation 0.5 gives a livelier performer touch.
 humanisation_intensity: 0.6
 tempo:               159
-default_affect:      Full
+# Freude (joy): a bright, cheerful galant dance. The tempo is pinned at 159, so the
+# affect sets the MAJOR brightness and lift, not the speed.
+default_affect:      Freude
 # Probe 1 (binary form, 4/4, figure surface) was auditioned and ruled by
 # ear: the binary form ALONE does not read as a distinct genre -- a minuet's
 # identity lives in its gait, not its cadential skeleton (periodic_probe.md

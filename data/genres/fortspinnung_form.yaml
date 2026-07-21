@@ -9,7 +9,9 @@ occasion:            prelude
 form:                fortspinnung
 idiom:               broken_chord     # vestigial: the Form spins the subject cell (spun_gesture), not an idiom figure
 humanisation_intensity: 0.4
-default_affect:      Full
+# Stolz (pride): the circle-of-fifths wheel drives forward assertively -- MAJOR,
+# running, high sequenceability (the descending-fifths sequence is its engine).
+default_affect:      Stolz
 metre:               [4, 4]
 # Two sounding voices: the spun figure (voice 0) + its held support (voice 1). The cell
 # is the generated subject's kopfmotiv; the countersubject is generated but unused.

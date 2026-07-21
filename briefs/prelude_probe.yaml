@@ -1,8 +1,8 @@
 # Prelude baseline audition brief (revisit). genre `prelude` ->
-# composition_model `figuration`. Same key/seed shape as full.yaml so the
-# A/B against the invention is fair.
+# composition_model `figuration`. Same key/seed/tension shape as the sibling
+# probe briefs so the A/B against the invention is fair.
 genre:         prelude
-affect:        Full
+affect:        Freude
 home_key:      C
 tension_curve: arch
 seed:          42

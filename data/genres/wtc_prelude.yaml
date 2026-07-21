@@ -11,7 +11,9 @@ form:                prelude_arch
 idiom:               broken_chord     # the HEAD/SPIN arpeggio family; GATHER/PEDAL are the Form's pedal phase
 continuous_flow:     true             # ONE terminal cadence (D017): the prelude flows to a single close
 humanisation_intensity: 0.4
-default_affect:      Full
+# Zaertlichkeit (tenderness): the serene WTC 846-family arch -- a calm, tender
+# MAJOR flow over the single tonic-anchored arch.
+default_affect:      Zaertlichkeit
 metre:               [4, 4]
 # 2 voices (figure + bass); the pedal phases hold a drone bass under the spinning figure.
 voice_count:         2

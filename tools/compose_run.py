@@ -22,6 +22,17 @@ from humanisation.target import load_target
 _logger: logging.Logger = logging.getLogger("compose")
 
 
+def _resolve_annotate(*, annotate: bool | None, publish: bool) -> bool:
+    """The mode-dependent --annotate default (operator 2026-07-21), single source
+    of the rule (A007). The CLI flag is tri-state (BooleanOptionalAction, default
+    None): left UNSET it means ON for a plain compose (a self-describing score for
+    analysis) and OFF for --publish (a clean urtext publication); an explicit
+    --annotate / --no-annotate (True / False) wins in either mode."""
+    if annotate is None:
+        return not publish
+    return annotate
+
+
 class _SeedTask(NamedTuple):
     brief_dict: dict
     seed: int
@@ -120,7 +131,7 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
     for seed in seeds:
         published = publish_piece(
             brief_dict=brief_dict, seed=seed, tempo=args.tempo, bars=args.bars,
-            reverb=args.reverb, pdf=args.pdf, index=args.index,
+            reverb=args.reverb, pdf=args.pdf, index=args.index, annotate=args.annotate,
         )
         _logger.info("published seed %d -> %s", seed, published.folder)
     return 0

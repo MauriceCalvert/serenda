@@ -88,7 +88,7 @@ def check_unknown_composition_model_rejected(dirs, tmp_path):
     legality gate (it is not a legal Form for the occasion)."""
     genre = {
         "name": "badmodel", "occasion": "prelude", "form": "sonata_allegro",
-        "default_affect": "Full", "metre": [4, 4], "voice_count": 2,
+        "default_affect": "Freude", "metre": [4, 4], "voice_count": 2,
         "harmonic_rhythm": "bar", "scope": "medium",
     }
     (tmp_path / "badmodel.yaml").write_text(
@@ -107,7 +107,7 @@ def check_imitative_genre_still_requires_subject_length(dirs, tmp_path):
     relaxation is scoped to composition_model == figuration, not removed."""
     genre = {
         "name": "imtest", "occasion": "invention", "form": "imitative",
-        "default_affect": "Full", "metre": [4, 4], "voice_count": 2,
+        "default_affect": "Freude", "metre": [4, 4], "voice_count": 2,
         # subject_length_bars deliberately absent
         "inversion_distances": [7], "stretto": "expected",
         "opening_degree": 1, "harmonic_rhythm": "bar", "scope": "medium",

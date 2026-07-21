@@ -7,7 +7,9 @@ schedule_type:       cadential_miniature
 schedule_lambda:     1.0
 continuous_flow:     true
 humanisation_intensity: 0.4
-default_affect:      Full
+# Seufzer (sigh): a cadential miniature that sighs to its close -- a restrained
+# MINOR affect, slow (Adagio) and suspensive.
+default_affect:      Seufzer
 metre:               [4, 4]
 voice_count:         2
 harmonic_rhythm:     bar

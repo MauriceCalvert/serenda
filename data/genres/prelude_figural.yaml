@@ -7,7 +7,8 @@ schedule_type:       figural
 schedule_lambda:     1.0
 continuous_flow:     true
 humanisation_intensity: 0.4
-default_affect:      Full
+# Freude (joy): a bright, running figural prelude -- MAJOR, brisk (Allegro), arch-shaped.
+default_affect:      Freude
 metre:               [4, 4]
 voice_count:         2
 harmonic_rhythm:     bar

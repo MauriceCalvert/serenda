@@ -9,7 +9,7 @@ every note through find_pair_parallels). Deterministic per seed (A005).
 from checker.piece_checker_parallels import find_pair_parallels
 from driver import compose
 
-_BRIEF = {"genre": "dialogue", "home_key": "Am", "affect": "Full", "seed": 1000}
+_BRIEF = {"genre": "dialogue", "home_key": "Am", "affect": "Freude", "seed": 1000}
 
 
 def _compose():

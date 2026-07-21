@@ -4,7 +4,7 @@ The texture-independence guard (figure_select / render_knots) PREVENTS the
 follower from sharing BOTH the leader's attack grid AND its contour direction
 across a whole bar; this module is its DETECTOR. A validator that never sees the
 defect fail proves nothing (CLAUDE.md), so the detector ships with the real
-pre-fix bar-12 organum (invention / Full / C / seed 3331 / arch / 30 bars /
+pre-fix bar-12 organum (invention / C / seed 3331 / arch / 30 bars /
 130 bpm) as a fixture it MUST flag, plus a post-fix / contrary-motion bar it
 must NOT.
 
@@ -60,7 +60,7 @@ def bar_planes(
 
 
 # ---------------------------------------------------------------------------
-# Fixtures: the REAL bar-12 verticals from run-0011 (invention/Full/C/3331),
+# Fixtures: the REAL bar-12 verticals from run-0011 (invention/C/3331),
 # leader = v1, follower = v0. Pre-fix the whole bar planes (every shared
 # attack, all same direction = the bare-fourths organum the operator heard).
 # ---------------------------------------------------------------------------

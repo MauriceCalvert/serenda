@@ -16,7 +16,7 @@ from figuration.idiom_fingerprint import idiom_fingerprint_faults
 def _render(idiom: str) -> list:
     out = Path(tempfile.mkdtemp())
     r = compose(
-        brief_dict={"genre": "prelude", "affect": "Full", "home_key": "C",
+        brief_dict={"genre": "prelude", "affect": "Freude", "home_key": "C",
                     "tension_curve": "arch", "seed": 42, "idiom": idiom},
         output_dir=out, total_bars=24, trace=False, humanise_profile=None,
     )

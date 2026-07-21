@@ -13,7 +13,9 @@ idiom:               fortspinnung
 # so it gains dynamics, engraving and humanisation. Mirrors `prelude` for a fair
 # A/B (same performance intensity, harpsichord, 4/4, two voices).
 humanisation_intensity: 0.4
-default_affect:      Full
+# Stolz (pride): the fortspinnung tower's driving, sequential spin -- an assertive
+# MAJOR affect with running quavers and high sequenceability (the spin's engine).
+default_affect:      Stolz
 metre:               [4, 4]
 # Quarter-note BPM. 112 (the 2026-07-05 "felt slow" ruling, made under the old
 # player) was judged "too fast" under the standing Zell/Werckmeister@415

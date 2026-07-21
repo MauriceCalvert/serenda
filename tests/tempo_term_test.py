@@ -59,36 +59,28 @@ def check_contrasting_affects_yield_different_term_and_bpm(dirs):
 
 
 # ---------------------------------------------------------------------------
-# 2. An invention affect whose convention is unmarked -> tempo_term is None
-#    AND the engraved output prints NO tempo marking. (Rejects fabricating a
-#    word for an unmarked urtext invention.)
+# 2. An unmarked tempo intent (tempo_term None) prints NO engraved marking and
+#    still derives a playable bpm. No shipped affect is unmarked, but the None
+#    path is live defensive handling (an affect file may omit tempo_term), so
+#    it is pinned at the pure-function boundary. (Rejects fabricating a word
+#    for an unmarked urtext piece.)
 # ---------------------------------------------------------------------------
 
 
-def check_unmarked_invention_has_none_term_and_no_marking(dirs):
-    """The non-rhetorical baseline affect (Full) carries no tempo character;
-    an invention under it is an unmarked urtext. tempo_term resolves to None,
-    and the engraved marking is None (the page shows no tempo word). The piece
-    still derives a playable bpm. Falsifiable: give Full a term, or make the
-    marking builder bucket the bpm into a word, and this fails."""
-    result = resolve(
-        genres_dir=dirs["genres_dir"], affects_dir=dirs["affects_dir"],
-        brief={"genre": "invention", "affect": "Full", "home_key": "C"},
-    )
-    assert result.tempo_term is None, (
-        "an unmarked baseline affect must yield tempo_term None, not a "
-        "fabricated word"
-    )
+def check_none_term_prints_no_marking_and_still_plays():
+    """A None tempo_term (an unmarked urtext piece) prints NO tempo marking --
+    not even a metronome mark -- yet still derives a playable bpm. Falsifiable:
+    make the marking builder bucket the bpm into a word, or the derivation
+    return 0 for a None term, and this fails."""
+    bpm = derive_tempo_bpm(None, metre=(4, 4), notes_per_bar=(4, 6))
+    assert bpm > 0, "an unmarked piece still needs a playable bpm"
     marking = engraved_tempo_marking(
-        tempo_term=result.tempo_term,
-        tempo_bpm=result.tempo_bpm,
-        metronome=True,
+        tempo_term=None, tempo_bpm=bpm, metronome=True,
     )
     assert marking is None, (
         "an unmarked piece must print NO tempo marking -- not even a metronome "
         "mark; the engraver emits nothing"
     )
-    assert result.tempo_bpm > 0, "an unmarked piece still needs a playable bpm"
 
 
 # ---------------------------------------------------------------------------
@@ -220,28 +212,6 @@ def check_midi_carries_derived_bpm_matching_term(dirs, tmp_path):
     )
 
 
-def check_unmarked_full_invention_still_renders_default_bpm(dirs, tmp_path):
-    """The unmarked Full invention (term None) derives the default 96 and the
-    .mid carries it -- an unmarked piece still plays. This is the byte-stable
-    case: invention+Full was 96 before and stays 96."""
-    brief = {"genre": "invention", "affect": "Full",
-             "home_key": "C", "tension_curve": "arch", "seed": 42}
-    result = resolve(
-        genres_dir=dirs["genres_dir"], affects_dir=dirs["affects_dir"],
-        brief=dict(brief),
-    )
-    assert result.tempo_term is None
-    assert result.tempo_bpm == 96
-    composed = compose(
-        brief_dict=dict(brief),
-        output_dir=tmp_path,
-        trace=False,
-        humanise_profile=None,
-    )
-    assert composed.mid_path is not None
-    assert _mid_set_tempo_bpm(composed.mid_path) == 96
-
-
 def check_explicit_genre_tempo_wins_over_affect_term(dirs):
     """The minuet declares `tempo: 159`; that explicit notated speed is
     sovereign over the affect's derived term (a dance carries its
@@ -249,7 +219,7 @@ def check_explicit_genre_tempo_wins_over_affect_term(dirs):
     bpm would not be 159."""
     result = resolve(
         genres_dir=dirs["genres_dir"], affects_dir=dirs["affects_dir"],
-        brief={"genre": "minuet", "affect": "Full", "home_key": "C"},
+        brief={"genre": "minuet", "affect": "Freude", "home_key": "C"},
     )
     assert result.tempo_bpm == 159
 
