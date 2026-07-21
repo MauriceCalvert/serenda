@@ -9,6 +9,7 @@ re-exports ``render_gait_development``.
 """
 
 import logging
+from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import (
@@ -269,4 +270,8 @@ def render_gait_development(
         f"{from_key}: gait melody (v{mel_voice}) spun down over a solver-voiced "
         f"counterpoint (v{bass_voice}) [descent={descent} bars={n}]"
     )
-    return spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
+    # Stamp the span's own key so the speller reads the frame off the note (0179).
+    return [
+        replace(n, local_key=from_key)
+        for n in spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
+    ]

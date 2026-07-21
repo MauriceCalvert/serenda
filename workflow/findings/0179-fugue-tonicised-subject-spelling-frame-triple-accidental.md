@@ -2,7 +2,7 @@
 id: 0179
 slug: fugue-tonicised-subject-spelling-frame-triple-accidental
 severity: medium
-disposition: open
+disposition: implemented
 scope: common/domain_note / output/spelling / all note emitters
 rules: [L026, D008, L025, L017]
 blocked_by: []
@@ -120,12 +120,55 @@ keys a note itself (a per-note tonicisation) wins. Byte-identical wherever emiss
 grid-key (the common, non-tonicised case, where `from_key`/`spec.local_key` already equal
 the grid key); correct (no crash) wherever they diverge.
 
-The **episode** renderer is the exception AND the actual crash path: it sequences one span
-through several transposition keys (the "travels through tonicised areas" of the repro), so
-it stamps the PER-REPETITION key at note construction, not one key for the span. That
-per-repetition key is the same transposition the episode planner already computes to
-transpose the pitches -- the fact currently discarded.
+Two families stamp the GRID SLOT's key per onset rather than a single span key, because
+they compute each note's degree AGAINST the grid slot it sounds over (so that slot's local
+key IS the note's frame, not a separate span key): the ritornello **grammar**
+(`grammar.emit` chord-spells every pitch against the slot at its onset) and the
+fortspinnung **tower** (`fortspinnung_render.events_to_notes` derives the degree in
+`slot_at(...).local_key`). Both stamp off the SAME slot the emitter already read, so it is
+the frame the generator used, not a downstream re-derivation.
+
+The **episode** renders its whole span in ONE key (`render_episode`'s `key = spec.from_key`;
+the sequence transposes WITHIN that key's scale, mode/scale derived from it once), so it
+stamps `spec.from_key` like the others. It is the crash path only because that `from_key`
+(a tonicised area) can differ from the grid the journey recorded -- exactly what carrying
+the key on the note fixes.
 
 ## Resolution
 
-_(to be filled when implemented -- disposition flips to `implemented`.)_
+Implemented on `s/spelling-explicit` (off master). The note now carries its own key; the
+speller reads it and never touches the grid.
+
+- **`common/domain_note.Note`**: gains `local_key: str | None = None` -- the key its degree
+  is expressed in.
+- **`output/spelling.spell_voice`**: signature `(midis, degrees, local_keys, onsets, voice)`
+  -- the `grid` param is GONE. The letter is `advance(base_letter_of(local_key), degree-1)`
+  off the note's own key. `local_key is None` asserts (the emitter forgot it -- no grid
+  fallback). `_fold` stays as a note-internal-consistency validator (its message reframed).
+- **`output/score_source`**: passes `local_keys=[n.local_key for n in line]`.
+- **Emitters stamp their frame at the render boundary** (the frame the emitter actually
+  used): `render_figuration` (all figuration families incl. spun_*), `render_entry`,
+  `render_episode`, `render_cadence`, `render_exordium`, `render_variation` (ground),
+  `render_arioso`, `render_surface`, `render_melody_core`, `render_gait` +
+  `render_gait_development`, `render_segment` (ritornello) and `dialogue_model.render_body`
+  stamp their span key (`spec.from_key` / `spec.local_key` / `pair.home_key`). The two
+  degree-against-the-slot emitters stamp the per-onset slot key: the ritornello grammar
+  (`grammar/render_dispatch`) and the fortspinnung tower
+  (`fortspinnung_render.events_to_notes`).
+
+**Verification.** The repro now engraves: `compose --genre fugue --home-key Am --seed 1000`
+writes `fugue_Am_1000.mxl`/`.ly` with 0 errors (the tonicised G spells G-natural in its Dm
+frame). A full 48-genre engraving sweep: **39 engrave**; the rest fail for PRE-EXISTING
+reasons confirmed identical on master and unrelated to spelling -- planner bar-count
+infeasibility at seed 1000 (arioso/continuo/siciliano), the `GestureSeed.minor_affinity`
+signature drift (wtc_prelude), unusual-metre errors (hornpipe/loure/passepied), the grammar
+degree/pitch inconsistency (bwv1054, a SEPARATE latent engraving bug the `_fold` validator
+now surfaces -- see below), and a 3-voice staff-distribution limit (fortspinnung, which now
+passes spelling). `tests/notation_spelling_test.py`: 21 pass, including the tonicised-note
+positive (`degree 4 / Dm -> G natural`), the missing-`local_key` reject, and the
+degree/key/pitch-inconsistency reject.
+
+**Follow-on (out of scope, NOT this finding):** bwv1054 has a pre-existing engraving crash
+(`emit` stores the pre-reseat degree, so a `_seat_in_compass` move leaves degree and pitch
+inconsistent -- 9 semitones off). It fails identically on master; the new `_fold` validator
+surfaces it as an emitter bug rather than a grid-frame guess. Worth its own finding.

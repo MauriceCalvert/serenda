@@ -10,6 +10,7 @@ mutation -- so the render stays byte-for-byte what the single function produced.
 """
 
 import logging
+from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import (
@@ -275,5 +276,9 @@ def render_gait(
         f"peak={variant.peak_fraction}@{variant.peak_steps}]"
     )
     # Coordinated chromatic spelling over both lines, then canonically-sorted
-    # Notes (the shared figuration-family tail).
-    return spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
+    # Notes (the shared figuration-family tail). Stamp the span's own key so the
+    # speller reads the frame off the note, never re-deriving it from the grid (0179).
+    return [
+        replace(n, local_key=spec.from_key)
+        for n in spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
+    ]

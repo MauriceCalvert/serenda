@@ -19,6 +19,7 @@ Spec: docs/Tier4_Specs/entry_renderer.md.
 """
 
 import logging
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import (
@@ -104,4 +105,7 @@ def render_entry(
         "rendered %s entry at bar %d (%s): %d notes",
         spec.treatment, spec.bar, key, len(notes),
     )
-    return notes
+    # An entry is harmonised in its own key across its whole span (spec.local_key ==
+    # key), so every entry note's degree is in that key -- stamp it so the speller reads
+    # the frame off the note, never re-deriving it from the grid (finding 0179).
+    return [replace(n, local_key=key) for n in notes]

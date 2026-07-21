@@ -16,6 +16,7 @@ control flow, evaluation order and every moved expression are unchanged, so
 the rendered music stays byte-identical.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import (
@@ -125,8 +126,12 @@ def render_exordium(
         raw_by_voice.setdefault(rev.voice, []).extend(raw)
         voice_events.setdefault(rev.voice, []).extend(events)
 
-    return assemble_notes(
+    notes: list[Note] = assemble_notes(
         raw_by_voice=raw_by_voice,
         harmonic_grid=harmonic_grid,
         metre=brief.metre,
     )
+    # The exposition is spelled in the home key (subject in the tonic, tonal answer heard
+    # as its dominant) -- stamp it so the speller reads the frame off the note, never
+    # re-deriving it from the grid (finding 0179).
+    return [replace(n, local_key=key) for n in notes]

@@ -38,13 +38,16 @@ def _degree(pc: int, key_pc: int, mode: str) -> int:
 def events_to_notes(
     events: list[PeriodEvent], grid: HarmonicGrid,
 ) -> list[Note]:
-    """The tower events as Notes, each carrying its local-key degree."""
+    """The tower events as Notes, each carrying its local-key degree AND that local key
+    (finding 0179): the degree is computed against the slot's local key, so that key is
+    the note's spelling frame -- stamp it so the speller reads it off the note."""
     notes: list[Note] = []
     for e in events:
-        key_pc, mode = parse_key(slot_at(grid=grid, onset=e.onset).local_key)
+        local_key: str = slot_at(grid=grid, onset=e.onset).local_key
+        key_pc, mode = parse_key(local_key)
         notes.append(Note(
             pitch=e.midi, onset=e.onset, duration=e.duration, voice=e.voice,
-            degree=_degree(e.midi % 12, key_pc, mode),
+            degree=_degree(e.midi % 12, key_pc, mode), local_key=local_key,
         ))
     return notes
 

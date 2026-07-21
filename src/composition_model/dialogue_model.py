@@ -13,6 +13,7 @@ is pure; the swap schedule is a pure function of bar position. No RNG in the exe
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
@@ -78,7 +79,11 @@ class LineEngineModel(FigurationModel):
             span_notes, carry = self._dialogue_span(
                 spec=fg, grid=plan.harmonic_grid, scoring=scoring, bar_length=bar_length, carry=carry,
             )
-            notes.extend(span_notes)
+            # Stamp each span's key so the speller reads the frame off the note (0179).
+            notes.extend(
+                n if n.local_key is not None else replace(n, local_key=fg.from_key)
+                for n in span_notes
+            )
             tracer.trace_render_section(spec=fg, notes=span_notes, plan=plan)
         return notes
 
