@@ -22,7 +22,6 @@ from common.domain import (
 )
 from theory.sg_constants import (
     LINE_SPAN_SAFETY_CEILING,
-    REJECT_CROSSED_MINOR_SECOND,
 )
 
 from subject_generator.generate_statement_gate import (
@@ -84,7 +83,7 @@ def statement_pair_faults(
     """THE single authority for the hard faults the pair gate flags on an
     (upper = subject, lower = cs1) statement: D013 parallels + unprepared
     dissonances in EVERY journey-mode key, plus a HOME-key crossed minor 2nd
-    when REJECT_CROSSED_MINOR_SECOND (#0067).
+    (#0067).
 
     Both the pair gate (_attempt_pair) and CS selection
     (countersubject._cs_realised_clean) call this, so the gate predicate and
@@ -100,14 +99,18 @@ def statement_pair_faults(
             key=key, metre=metre,
         ))
     # The crossing is mode-dependent, so it is judged in the HOME key alone --
-    # the key the audition plays and the ear ruled on (#0067).
-    if REJECT_CROSSED_MINOR_SECOND:
-        faults.extend(_crossed_minor_seconds(notes=_realise_statement_notes(
-            subject_degrees=subject_degrees, subject_durations=subject_durations,
-            subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
-            cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
-            key=brief.home_key, metre=metre,
-        )))
+    # the key the audition plays and the ear ruled on (#0067). UNCONDITIONAL
+    # since the knob diet (2026-07-21, hardened from the reject_crossed_minor_second
+    # flag): the crossed minor 2nd -- the lower-role voice a semitone ABOVE the
+    # subject -- is the seed-44 clash the operator's ear rejected (verdict
+    # 2026-06-20). A crossed MAJOR 2nd (seeds 13/3331) and an uncrossed minor 2nd
+    # (subject above CS) are both tolerated; only the crossed semitone offends.
+    faults.extend(_crossed_minor_seconds(notes=_realise_statement_notes(
+        subject_degrees=subject_degrees, subject_durations=subject_durations,
+        subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
+        cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
+        key=brief.home_key, metre=metre,
+    )))
     return faults
 
 

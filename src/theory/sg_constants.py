@@ -35,9 +35,16 @@ _TUNABLES: dict = _load_tunables()
 
 # #0001: the R014 relaxation hierarchy is data; assert at load time
 # that the calibration weights respect it (guards every OD-2 sweep).
-from theory.relaxation import assert_r014_ordering  # noqa: E402
+# assert_knob_invariants (knob diet 2026-07-21) guards the cross-knob
+# soft-limit-below-hard-cap invariants, so a survivor cannot be silently
+# switched off by a bad edit.
+from theory.relaxation import (  # noqa: E402
+    assert_knob_invariants,
+    assert_r014_ordering,
+)
 
 assert_r014_ordering(tunables=_TUNABLES)
+assert_knob_invariants(tunables=_TUNABLES)
 
 
 def tunable_int(name: str) -> int:
@@ -58,32 +65,14 @@ def tunable_float(name: str) -> float:
     return float(value)
 
 
-def tunable_floats(name: str, count: int) -> tuple[float, ...]:
-    assert name in _TUNABLES, f"sg_tunables.yaml is missing key {name!r}"
-    value: object = _TUNABLES[name]
-    assert isinstance(value, list) and len(value) == count, (
-        f"sg_tunables.yaml key {name!r} must be a list of {count} numbers, "
-        f"got {value!r}"
-    )
-    assert all(
-        isinstance(v, (int, float)) and not isinstance(v, bool) for v in value
-    ), f"sg_tunables.yaml key {name!r} must contain only numbers, got {value!r}"
-    return tuple(float(v) for v in value)
-
-
 # ---------------------------------------------------------------------------
 # Zone note-count derivation
 # ---------------------------------------------------------------------------
 
 KM_MIN_NOTES:         int = 3
-# km_max = length_bars + KM_MAX_NOTES_OFFSET; tunable so the kopfmotiv
-# head-note ceiling can be widened (admits longer head gestures) without
-# a code change (lab: subject generator group).
-KM_MAX_NOTES_OFFSET:  int = (
-    int(os.environ["SERENDA_KM_MAX_NOTES_OFFSET"])
-    if os.environ.get("SERENDA_KM_MAX_NOTES_OFFSET")
-    else tunable_int("km_max_notes_offset")
-)
+# km_max = length_bars + KM_MAX_NOTES_OFFSET; the tunable widens the kopfmotiv
+# head-note ceiling (admits longer head gestures) without a code change.
+KM_MAX_NOTES_OFFSET:  int = tunable_int("km_max_notes_offset")
 KAD_MIN_NOTES:        int = 2
 FORT_MIN_NOTES:       int = 3
 
@@ -140,17 +129,17 @@ from theory.sg_constants_tables import (  # noqa: E402
 # Pair quality thresholds (pair_rules.md)
 # ---------------------------------------------------------------------------
 
-COMPLEMENTARITY_MIN: float = tunable_float("complementarity_min")
+# NOTE: the live rhythmic-complementarity gate is COMPLEMENTARITY_MIN_FRACTION
+# (0.7, cells_types.py) applied to the fraction of non-coincident attacks; the
+# former COMPLEMENTARITY_MIN tunable (0.3) was dead (no consumer) and removed by
+# the knob diet 2026-07-21.
 PITCH_ADJUSTMENT_MAX_FRACTION: float = 1 / 3
 
-# #0067 (v1.6 M0, wire-but-zeroed): when set, the pair-statement gate also
-# rejects a pair whose statement contains a CROSSED minor 2nd (the lower-
-# role voice a semitone above the subject -- the seed-44 "bar 2.5" clash
-# check_piece misses). 0 = frozen behaviour (the clash is admitted); the
-# gate's hard kinds stay parallel_perfect / unprepared_dissonance only.
-REJECT_CROSSED_MINOR_SECOND: bool = bool(
-    tunable_int("reject_crossed_minor_second"),
-)
+# The crossed-minor-2nd rejection (#0067) is now UNCONDITIONAL (operator ear
+# verdict 2026-06-20, hardened from the reject_crossed_minor_second flag by the
+# knob diet 2026-07-21): the pair gate always rejects a home-key statement whose
+# lower-role voice sounds a semitone ABOVE the subject. The walk lives in
+# generate.statement_pair_faults.
 
 # ---------------------------------------------------------------------------
 # Transformation safety ranking (index = rank, 0 = safest)
@@ -174,15 +163,11 @@ CODETTA_MAX_BARS:        int = 2
 # CP-SAT pipeline constants (T2+)
 # ---------------------------------------------------------------------------
 
-KOPFMOTIV_TOP_K:          int = tunable_int("kopfmotiv_top_k")
 PHASE3_SUBJECT_CAP:       int = tunable_int("phase3_subject_cap")
 CELL_TABLE_MAX_CELLS:     int = 40
-KOPFMOTIV_QUALITY_THRESHOLD: float = tunable_float("kopfmotiv_quality_threshold")
 KOPFMOTIV_MIN_POOL:          int   = tunable_int("kopfmotiv_min_pool")
-SEED_COUNT:               int = 1
 SOLVER_TIME_LIMIT_MS:     int = 800
 CS_SOLVER_TIME_LIMIT_MS:  int = 200
-KOPFMOTIV_EXHAUST_LIMIT:  int = 100_000
 
 # Objective weights (subject continuation, Phase 3)
 FIGURE_WEIGHT:            int = tunable_int("figure_weight")
@@ -191,11 +176,13 @@ SPAN_BONUS:               int = tunable_int("span_bonus")
 LEAP_BONUS:               int = tunable_int("leap_bonus")
 SPAN_EXCESS_PENALTY:      int = tunable_int("span_excess_penalty")
 SPAN_SOFT_LIMIT:          int = tunable_int("span_soft_limit")
-# The leap-diet lever (v1_4_plan M2, OD-2): the subject's effective
-# stepwise_bonus is round(SUBJECT_STEP_WEIGHT * affect step_bias), so
-# an affect promising more stepwise motion gets proportionally more of
-# it. 0 = the frozen v8 objective.
-SUBJECT_STEP_WEIGHT:      int = tunable_int("subject_step_weight")
+# The stepwise lever (v1_4_plan M2, OD-2): ONE knob for BOTH voices (OD-2
+# "one lever, two voices"; the former SUBJECT_STEP_WEIGHT and STEPWISE_BONUS
+# were merged 2026-07-21). The subject's effective stepwise reward is
+# round(STEPWISE_WEIGHT * affect step_bias), so an affect promising more
+# stepwise motion gets proportionally more of it; the CS solve uses it flat
+# (see countersubject.py). 0 = the frozen v8 objective.
+STEPWISE_WEIGHT:          int = tunable_int("stepwise_weight")
 
 # #0027 Move 4: line span as a relaxable texture cost (R014). The solve
 # prefers a line within LINE_SPAN_SOFT_TARGET; LINE_SPAN_EXCESS_PENALTY
@@ -211,33 +198,21 @@ LINE_SPAN_SAFETY_CEILING:  int = tunable_int("line_span_safety_ceiling")
 # [0, 1], so 1.0 puts every surviving gesture above every v8
 # candidate. At 0 the gesture path is not even instantiated -- the
 # generator (including its rng stream) is byte-identical v8.
-GESTURE_POOL_BIAS:        float = (
-    float(os.environ["SERENDA_GESTURE_POOL_BIAS"])
-    if os.environ.get("SERENDA_GESTURE_POOL_BIAS")
-    else tunable_float("gesture_pool_bias")
-)
+GESTURE_POOL_BIAS:        float = tunable_float("gesture_pool_bias")
 
-# Affect/mode congruence steer (composer_gesture_steering.md 2.3). A soft
-# score bonus = congruence([0,1]) * this weight, added to a gesture seed's
-# kopfmotiv score, where congruence is the match between the piece's resolved
-# mode and the gesture's mined mode habitat. Wire-but-zeroed: at the default
-# 0.0 it adds exactly 0.0, so the generator is byte-identical regardless of
-# gesture_pool_bias; it re-ranks, never gates (steer-not-dictate, L003). The
-# weight is a taste knob, audition-set.
-GESTURE_MODE_CONGRUENCE_WEIGHT: float = (
-    float(os.environ["SERENDA_GESTURE_MODE_CONGRUENCE_WEIGHT"])
-    if os.environ.get("SERENDA_GESTURE_MODE_CONGRUENCE_WEIGHT")
-    else tunable_float("gesture_mode_congruence_weight")
-)
+# The affect/mode congruence steer (composer_gesture_steering.md 2.3) was
+# REMOVED by the knob diet 2026-07-21: its weight defaulted to 0.0 and the
+# head-gesture vocabulary carries no mined mode habitat, so it multiplied 0.0
+# at any setting. Rebuild it against real mined-habitat data if that pool
+# arrives; git holds the reference implementation.
 
 # The kopfmotiv interest gates (no_repeat, tonic cap, characteristic leap
 # -- _passes_interest_filters) are memorability heuristics for the
 # MACHINE-ENUMERATED pool only; they never judge a curated gesture. A
 # gesture is admitted UNCONDITIONALLY (the #0027 affect allow-list was
-# removed, composer_gesture_steering.md 2.1) and shaped by GESTURE_POOL_BIAS
-# (+ the affect/mode congruence steer); the only hard constraints on a seed
-# are e/f/g legality and the D013/R015 statement walk. The Phase S
-# `gesture_gate_waivers` mechanism is retired.
+# removed, composer_gesture_steering.md 2.1) and shaped by GESTURE_POOL_BIAS;
+# the only hard constraints on a seed are e/f/g legality and the D013/R015
+# statement walk. The Phase S `gesture_gate_waivers` mechanism is retired.
 
 # Structural guard, not calibration: cartesian interval resolution per
 # gesture is capped here (current data peaks at 8 instantiations).
@@ -278,9 +253,9 @@ KM_SEQUENCE_TRANSPOSE_INTERVALS: tuple[int, ...] = (2, -2, 1, -1)  # of the rest
 # distinct from the pinned-scalar head. In (0, 1).
 KM_SEQUENCE_STEPWISE_FACTOR:   float = 0.5
 
-# Objective weights (countersubject, Phase 4+)
+# Objective weights (countersubject, Phase 4+). The CS stepwise reward is the
+# shared STEPWISE_WEIGHT (one lever, two voices); there is no separate CS knob.
 CONTRARY_MOTION_BONUS:    int = tunable_int("contrary_motion_bonus")
-STEPWISE_BONUS:           int = tunable_int("stepwise_bonus")
 
 # CS rhythm pre-filtering cap
 CS_RHYTHM_CANDIDATES_MAX: int = 40

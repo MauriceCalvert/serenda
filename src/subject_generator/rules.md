@@ -132,8 +132,11 @@ Melodic quality (1/3 of total weight) has three equally-weighted sub-components:
 - Candidates sorted by weighted score descending.
 - Tie-breaking: fugue prioritises stretto > inversion > transposition > fragmentation;
   invention prioritises transposition > inversion > stretto > fragmentation.
-- Equal-score candidates at the top-K boundary are shuffled (RNG).
-- Top `KOPFMOTIV_TOP_K` (10) candidates per seed proceed to Phase 3.
+- Selection (`_select_rhythm_pool`): one representative per distinct head-rhythm,
+  backfilled to at least `KOPFMOTIV_MIN_POOL` (20) candidates, then shuffled (the
+  sole RNG draw of the search) and passed through the positional gesture-bias and
+  pinned-archetype steers. (The former `KOPFMOTIV_TOP_K` cut was dead — no code
+  consumed it — and was removed by the knob diet 2026-07-21.)
 
 ---
 
@@ -315,7 +318,7 @@ causes rejection.
 | PR-020 | No fifths at Jv=-7 | At Jv=-7, interval class 4 on any strong beat |
 | PR-022 | No variable intervals on strong beats | Interval in variable_intervals set on strong beat |
 | PR-025 | No transposition + same rhythm | Identical durations AND identical pitch-direction = pure parallel motion |
-| PR-026 | Complementarity >= 0.3 | Rhythmic complementarity score below COMPLEMENTARITY_MIN (0.3) |
+| PR-026 | Complementarity (structural, NOT a hard gate) | Enforced structurally by the CS rhythm pre-filter (sort by complementarity, take top N); `objective_pair_quality` adds no hard violation. The former `COMPLEMENTARITY_MIN` (0.3) tunable was dead (no consumer) and was removed by the knob diet 2026-07-21. The live cell-complementarity gate is `COMPLEMENTARITY_MIN_FRACTION` (0.7, cells_types.py), a different quantity. |
 
 ### 6.2 Quality Score Components
 
@@ -410,13 +413,9 @@ Rules:
 | TONIC_MAX_RECURRENCE | 2 | Max times degree 1 may appear in fortspinnung |
 | SUBJECT_MAX_DURATION | 1/2 | No single note longer than a minim |
 | CS_MIN_NOTE_DURATION | 1/16 | No CS note shorter than a semiquaver |
-| KOPFMOTIV_TOP_K | 10 | Kopfmotiv candidates carried forward per seed |
-| SEED_COUNT | 6 | Independent seeds per generate_n call |
-| KM_TOP_K_PER_SEED | 10 | Kopfmotiv candidates per seed |
-| KOPFMOTIV_EXHAUST_LIMIT | 100,000 | Exhaustive search ceiling; beyond this, random sampling |
+| KOPFMOTIV_MIN_POOL | 20 | Rhythm-pool backfill floor before the selection shuffle |
 | SOLVER_TIME_LIMIT_MS | 2000 | CP-SAT solver time limit per invocation |
 | CS_RHYTHM_CANDIDATES_MAX | 50 | Max CS rhythm patterns after complementarity filter |
-| COMPLEMENTARITY_MIN | 0.3 | Hard minimum for rhythmic complementarity |
 | PITCH_ADJUSTMENT_MAX_FRACTION | 1/3 | Max fraction of CS pitches adjustable for consonance |
 | CODETTA_SHORT_THRESHOLD | 4 | Note count threshold for 1-bar vs 2-bar codetta |
 | CODETTA_MAX_BARS | 2 | Maximum codetta length |

@@ -519,12 +519,12 @@ def _seed44_brief():
                            mode="major", metre=(4, 4))
 
 
-def check_statement_pair_faults_is_the_superset_authority(monkeypatch) -> None:
+def check_statement_pair_faults_is_the_superset_authority() -> None:
     """statement_pair_faults is the SINGLE gate predicate: where the per-key
     walk omits the crossing, the authority flags the seed-44 home-key crossed
-    minor 2nd. (#0028: the gate and CS selection share exactly this.)"""
+    minor 2nd. (#0028: the gate and CS selection share exactly this.) The
+    crossed-minor-2nd walk is UNCONDITIONAL since the knob diet 2026-07-21."""
     import subject_generator.generate as gen
-    monkeypatch.setattr(gen, "REJECT_CROSSED_MINOR_SECOND", 1)
     pair = _seed44_pairlike()
     faults = gen.statement_pair_faults(
         subject_degrees=pair.subject_degrees, subject_durations=pair.subject_durations,
@@ -537,7 +537,7 @@ def check_statement_pair_faults_is_the_superset_authority(monkeypatch) -> None:
     )
 
 
-def check_cs_selection_agrees_with_gate_on_crossing(monkeypatch) -> None:
+def check_cs_selection_agrees_with_gate_on_crossing() -> None:
     """The DRY invariant the fix restores (#0028): CS selection and the pair
     gate share ONE predicate, so a CS the gate rejects on a crossed minor 2nd
     is ALSO declined by _cs_realised_clean. Pre-fix this returned True -- the
@@ -547,10 +547,9 @@ def check_cs_selection_agrees_with_gate_on_crossing(monkeypatch) -> None:
 
     _cs_realised_clean reads only degrees/durations/pitch_levels off each fixed
     voice, so a light stand-in suffices; one fixed voice (the subject) means the
-    answer-pairing loop is empty and only the gate predicate runs."""
+    answer-pairing loop is empty and only the gate predicate runs. The
+    crossed-minor-2nd walk is UNCONDITIONAL since the knob diet 2026-07-21."""
     from types import SimpleNamespace
-    import subject_generator.generate as gen
-    monkeypatch.setattr(gen, "REJECT_CROSSED_MINOR_SECOND", 1)
     from subject_generator.countersubject import _cs_realised_clean
     pair = _seed44_pairlike()
     subject_fv = SimpleNamespace(

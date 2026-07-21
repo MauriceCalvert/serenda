@@ -5,7 +5,6 @@ from common.domain import (
     ResolvedBrief,
     SubjectScore,
 )
-from theory.sg_constants import tunable_floats
 
 # Public scoring surface. The oversized scorers and their private helpers were
 # split into cohesive sibling modules for M008 (module<=80 / function<=30); the
@@ -36,16 +35,18 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # Constants
 # ---------------------------------------------------------------------------
 
-# Weight vectors load from data/rules/sg_tunables.yaml (A001).
-FUGUE_WEIGHTS: tuple[float, ...] = tunable_floats(name="fugue_weights", count=5)
-# Priority: inversion_consonance, tonal_answer_compat, cell_independence,
-#           melodic_quality, cell_sequenceability
-
-INVENTION_WEIGHTS: tuple[float, ...] = tunable_floats(
-    name="invention_weights", count=5,
-)
-# Priority: cell_sequenceability, inversion_consonance, harmonic_clarity,
-#           cell_independence, melodic_quality
+# DIAGNOSTIC-ONLY weight vectors. `subject_scorer.score` ranks subjects for the
+# `subject_stats` report; NO composition path reads it (the pair ranking the
+# pipeline uses is objective_pair_quality.score_pair_quality). These were moved
+# out of sg_tunables.yaml by the knob diet 2026-07-21 -- a calibration file whose
+# header promises "editing here CHANGES generator output" must not carry a knob
+# that never touches generation. Edit them to re-weight the diagnostic report.
+# fugue priority:     inversion_consonance, tonal_answer_compat, cell_independence,
+#                     melodic_quality, cell_sequenceability
+FUGUE_WEIGHTS: tuple[float, ...] = (0.25, 0.20, 0.12, 0.08, 0.05)
+# invention priority: cell_sequenceability, inversion_consonance, tonal_answer_compat,
+#                     cell_independence, melodic_quality
+INVENTION_WEIGHTS: tuple[float, ...] = (0.30, 0.25, 0.18, 0.12, 0.10)
 
 MIN_INDEPENDENCE_THRESHOLD: float = 0.50
 

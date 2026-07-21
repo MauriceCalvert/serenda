@@ -2,10 +2,10 @@
 
 _log_score_distribution is the pure post-rank diagnostic; _select_rhythm_pool picks
 one representative per distinct rhythm, backfills to MIN_POOL, shuffles (the sole
-RNG draw of the search), then applies the gesture-congruence and pinned-archetype
-positional steers. The steers are pure reorderings pulled verbatim from the original
-search body. The facade orchestrator passes the mode-congruence weight in as a value
-so its monkeypatch still governs selection.
+RNG draw of the search), then applies the gesture-bias and pinned-archetype
+positional steers. The steers are pure reorderings. (The affect/mode congruence
+steer was removed by the knob diet 2026-07-21: its weight was 0.0 and the gesture
+vocabulary carries no mined habitat, so it never moved the order.)
 """
 
 import logging
@@ -63,10 +63,8 @@ def _apply_gesture_steer(
     rhythm_pool: list[KopfmotivCandidate],
     gesture_seeds: list | None,
     gesture_bias: float,
-    mode_congruence_weight: float,
-    congruence_by_name: dict[str, float],
 ) -> list[KopfmotivCandidate]:
-    """Positionally pull gesture-born candidates forward (congruence steer).
+    """Positionally pull gesture-born candidates forward (the gesture-bias steer).
 
     Rides the shuffled index, not the score (the shuffle erased it). Returns
     the pool unchanged unless seeds are present at positive bias."""
@@ -75,10 +73,7 @@ def _apply_gesture_steer(
     fraction: float = min(gesture_bias, 1.0)
     keyed: list[tuple[float, int, int, KopfmotivCandidate]] = [
         (
-            (i * (1.0 - fraction)
-             - congruence_by_name.get(c.gesture, 0.0)
-             * mode_congruence_weight)
-            if c.gesture is not None else float(i),
+            i * (1.0 - fraction) if c.gesture is not None else float(i),
             0 if c.gesture is not None else 1,  # gestures win ties
             i,
             c,
@@ -128,8 +123,6 @@ def _select_rhythm_pool(
     rng: random.Random,
     gesture_seeds: list | None,
     gesture_bias: float,
-    mode_congruence_weight: float,
-    congruence_by_name: dict[str, float],
 ) -> list[KopfmotivCandidate]:
     """One representative per rhythm, shuffled, then the two positional steers.
 
@@ -170,8 +163,6 @@ def _select_rhythm_pool(
         rhythm_pool=rhythm_pool,
         gesture_seeds=gesture_seeds,
         gesture_bias=gesture_bias,
-        mode_congruence_weight=mode_congruence_weight,
-        congruence_by_name=congruence_by_name,
     )
     rhythm_pool = _apply_archetype_steer(rhythm_pool=rhythm_pool, brief=brief)
     return rhythm_pool

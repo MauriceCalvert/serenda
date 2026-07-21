@@ -28,12 +28,11 @@ from theory.sg_constants import (
     LEAP_BONUS,
     LINE_SPAN_EXCESS_PENALTY,
     LINE_SPAN_SOFT_TARGET,
-    SEED_COUNT,
     SPAN_BONUS,
     SPAN_EXCESS_PENALTY,
     SPAN_SOFT_LIMIT,
+    STEPWISE_WEIGHT,
     SUBJECT_MAX_SPAN_DIATONIC,
-    SUBJECT_STEP_WEIGHT,
 )
 from subject_generator.continuation import (
     _semitones_to_diatonic_leap,
@@ -163,32 +162,32 @@ def _generate_raw(
     not seat in the recorder).
     """
     base_rng: random.Random = random.Random(brief.seed)
-    derived_seeds: list[int] = [
-        base_rng.randint(0, 2**31 - 1) for _ in range(SEED_COUNT)
-    ]
-
-    for seed_idx, seed in enumerate(derived_seeds):
-        _logger.info("--- Seed %d/%d (seed=%d) ---", seed_idx + 1, SEED_COUNT, seed)
-        result: GeneratedSubjectPair | None = _generate_single_seed(
-            brief=brief,
-            seed=seed,
-            clamp_span=clamp_span,
+    # One derived seed per raw generation: a single burned draw off base_rng,
+    # preserving the seed stream. The former SEED_COUNT multi-seed pooling was
+    # retired (it always ran a single iteration); inlined by the knob diet
+    # 2026-07-21, byte-identical (the one randint draw is unchanged).
+    seed: int = base_rng.randint(0, 2**31 - 1)
+    _logger.info("--- generating raw subject (seed=%d) ---", seed)
+    result: GeneratedSubjectPair | None = _generate_single_seed(
+        brief=brief,
+        seed=seed,
+        clamp_span=clamp_span,
+    )
+    if result is not None:
+        z: SubjectZones = result.zones
+        km_deg: list[int] = result.subject_degrees[:z.kopfmotiv_end]
+        fort_deg: list[int] = result.subject_degrees[z.kopfmotiv_end:z.fortspinnung_end]
+        kad_deg: list[int] = result.subject_degrees[z.fortspinnung_end:z.kadenz_end]
+        _logger.info(
+            "  subject: km=%s fort=%s kad=%s dur=%s cs1_transform=%s",
+            tuple(km_deg), fort_deg, kad_deg,
+            [float(d) for d in result.subject_durations],
+            result.cs1_transform,
         )
-        if result is not None:
-            z: SubjectZones = result.zones
-            km_deg: list[int] = result.subject_degrees[:z.kopfmotiv_end]
-            fort_deg: list[int] = result.subject_degrees[z.kopfmotiv_end:z.fortspinnung_end]
-            kad_deg: list[int] = result.subject_degrees[z.fortspinnung_end:z.kadenz_end]
-            _logger.info(
-                "  subject: km=%s fort=%s kad=%s dur=%s cs1_transform=%s",
-                tuple(km_deg), fort_deg, kad_deg,
-                [float(d) for d in result.subject_durations],
-                result.cs1_transform,
-            )
-            return result
+        return result
 
     assert False, (
-        f"No subjects survived across {SEED_COUNT} seeds. "
+        f"No subject survived (seed={seed}). "
         "All (Kopfmotiv, rhythm) combinations were INFEASIBLE or failed "
         "the pair quality gate. "
         "Try a different archetype, affect, or relax stretto requirements."
@@ -206,9 +205,9 @@ def _seed_objective_weights(
     span_bonus: int = SPAN_BONUS if brief.genre != "invention" else 0
     # Leap diet (v1_4 M2, OD-2): the affect's step_bias scales the
     # subject's stepwise reward, so Klage (0.60) walks more than
-    # Freude. SUBJECT_STEP_WEIGHT = 0 is the frozen v8 objective.
+    # Freude. STEPWISE_WEIGHT = 0 is the frozen v8 objective.
     subject_stepwise_bonus: int = round(
-        SUBJECT_STEP_WEIGHT * brief.interval_vocabulary.step_bias
+        STEPWISE_WEIGHT * brief.interval_vocabulary.step_bias
     )
     # #0098: on the natural pass the soft line-span target is the unchanged
     # constant (in-compass generation byte-identical); on the fallback re-span

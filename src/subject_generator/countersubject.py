@@ -18,7 +18,7 @@ from common.domain import ResolvedBrief, SubjectZones
 from theory.sg_constants import (
     CONTRARY_MOTION_BONUS,
     LEAP_BONUS,
-    STEPWISE_BONUS,
+    STEPWISE_WEIGHT,
 )
 from theory.harmony import compute_variable_intervals
 from subject_generator.solver import (
@@ -98,7 +98,7 @@ def generate_countersubject(
     cs_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=objective_weights.figure_weight,
         ascending_bonus=objective_weights.ascending_bonus,
-        stepwise_bonus=STEPWISE_BONUS,
+        stepwise_bonus=STEPWISE_WEIGHT,
         leap_bonus=LEAP_BONUS,
         # #0027 Move 4: the CS line span also feeds the (demoted) hard
         # reject, so the CS solve carries the same relaxable texture cost.

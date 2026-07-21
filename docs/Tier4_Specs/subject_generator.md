@@ -66,13 +66,12 @@ constraint solver, not by random sampling.
 #   idiomatic for invention/fugue subjects.
 
 # --- New (in theory/sg_constants.py) ---
-KOPFMOTIV_TOP_K:        int = 10       # candidates carried from Phase 2 to Phase 3
+# (KOPFMOTIV_TOP_K, SEED_COUNT and KOPFMOTIV_EXHAUST_LIMIT were removed by the
+# knob diet 2026-07-21: TOP_K and EXHAUST_LIMIT were dead; SEED_COUNT was a
+# degenerate 1-iteration loop, now inlined. Selection carries the rhythm-deduped
+# pool backfilled to KOPFMOTIV_MIN_POOL, not a top-K cut.)
 SOLVER_TIME_LIMIT_MS:   int = 2000     # per (kopfmotiv, rhythm) pair
-SEED_COUNT:             int = 6        # derived seeds retried before the pipeline
-                                       # asserts (replaces the retired
-                                       # MAX_RELAXATION_STEPS: there is no
-                                       # iterative relaxation)
-KOPFMOTIV_EXHAUST_LIMIT: int = 100_000 # above this, use CP-SAT instead of enumeration
+KOPFMOTIV_MIN_POOL:     int = 20       # rhythm-pool backfill floor
 
 # Objective weights (subject continuation, Phase 3)
 FIGURE_WEIGHT:          int = 100      # bonus per figure placement
@@ -93,7 +92,10 @@ MAX_CS_FORT_ORDERINGS: int = 5         # per multiset, CS fortspinnung
 SOLVER_MAX_SPAN_DIATONIC: int = 7      # max cumulative diatonic span per zone (= octave)
 
 # Pair quality thresholds (from pair_rules.md)
-COMPLEMENTARITY_MIN: float = 0.3       # PR-026: below this = rhythmic lock-step
+# COMPLEMENTARITY_MIN (0.3) was a dead tunable (no consumer) removed by the knob
+# diet 2026-07-21; PR-026 is enforced structurally by the CS rhythm pre-filter,
+# not a hard 0.3 gate. The live CELL-complementarity gate is a different
+# constant, COMPLEMENTARITY_MIN_FRACTION (0.7, cells_types.py).
 COMPLEMENTARITY_PREFERRED: float = 0.5 # PR-028: target for independent voices
 STEP_PREFERENCE_MIN: float = 0.6       # PR-005: min fraction of stepwise motion
 FRAGMENT_YIELD_MIN: int = 10           # PR-055: min validated two-voice fragments
@@ -162,9 +164,12 @@ Orchestrates the full pipeline. Deterministic given `brief.seed`.
 Uses a single `random.Random` instance seeded from `brief.seed` for any
 tie-breaking where the solver returns multiple optimal solutions.
 
-Failure mode: the pipeline retries across `SEED_COUNT` derived seeds; if no seed
-yields a subject that passes every gate it asserts (`"No subjects survived across
-SEED_COUNT seeds"`). There is no iterative relaxation — the solver proves a
+Failure mode: raw generation draws a single derived seed off `brief.seed`; if it
+yields no subject that passes every gate the pipeline asserts (`"No subject
+survived (seed=...)"`). (The retry breadth lives at the pair level — `generate`
+walks a derived-seed sequence of up to `MAX_PAIR_ATTEMPTS`; the former per-raw
+`SEED_COUNT` multi-seed loop was a degenerate single iteration and was inlined by
+the knob diet 2026-07-21.) There is no iterative relaxation — the solver proves a
 single (kopfmotiv, rhythm) model infeasible and the search moves on.
 
 ---
@@ -1097,10 +1102,12 @@ count (must be >= FRAGMENT_YIELD_MIN = 10 for PR-055).
 
 ```python
 def generate(brief: ResolvedBrief) -> GeneratedSubjectPair:
-    # Outer loop: SEED_COUNT derived seeds from brief.seed; the first
-    # seed whose pipeline yields a subject that passes all gates wins.
+    # Raw generation draws ONE derived seed off brief.seed (the retry breadth
+    # lives at the pair level in generate(); this per-raw single seed replaced
+    # the degenerate SEED_COUNT loop, knob diet 2026-07-21).
     base_rng = random.Random(brief.seed)
-    for seed in derived_seeds(base_rng, SEED_COUNT):
+    seed = base_rng.randint(0, 2**31 - 1)
+    if True:  # single derived seed
         rng = random.Random(seed)
         length_bars = rng.randint(*brief.subject_length_bars)
         total_dur = bar_length(brief.metre) * length_bars
@@ -1163,7 +1170,7 @@ def generate(brief: ResolvedBrief) -> GeneratedSubjectPair:
                 cell_catalogue=catalogue,
             )
 
-    assert False, "No subjects survived across SEED_COUNT seeds"
+    assert False, "No subject survived (seed=...)"
 ```
 
 CS2 (voice_count >= 3) follows CS1 with subject + CS1 as fixed voices;
@@ -1489,7 +1496,9 @@ The CS kopfmotiv's interval sequence matches a recognised transformation
 of the subject's kopfmotiv (inversion, augmentation, or compound).
 
 **test_generate_cs_rhythmic_complementarity**
-score_rhythmic_complementarity(subject, CS) >= COMPLEMENTARITY_MIN (0.3).
+CS rhythmic complementarity is enforced structurally by the CS rhythm pre-filter
+(sort by complementarity, take top N), not a hard 0.3 gate — the former
+COMPLEMENTARITY_MIN tunable was dead and removed 2026-07-21.
 
 **test_generate_cs_no_parallel_fifths**
 At every strong beat, no parallel fifths or octaves between subject and CS.

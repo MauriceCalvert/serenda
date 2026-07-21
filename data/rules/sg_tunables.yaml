@@ -1,16 +1,19 @@
 # Subject-generator calibration tunables (A001: rules are data).
 #
-# Loaded by src/subject_generator/sg_constants.py at import; also feeds
-# subject_scorer.py (weight vectors) and driver.py (pair-gate span).
-# These are the guesswork musical calibration values, migrated from
-# Python literals 2026-06-11 with IDENTICAL values (byte-identical
-# output is the migration's acceptance gate). Structural invariants
-# (zone minima, chord tables, valid durations, solver time limits)
-# remain in sg_constants.py — they are not calibration.
+# Loaded by src/theory/sg_constants.py at import. These are the guesswork
+# musical calibration values, migrated from Python literals 2026-06-11 with
+# IDENTICAL values (byte-identical output is the migration's acceptance gate).
+# Structural invariants (zone minima, chord tables, valid durations, solver
+# time limits) remain in sg_constants.py — they are not calibration.
 #
-# Ruling 3 (v8 freeze) note: editing values here CHANGES generator
-# output. The defaults in this file ARE the frozen v8 behaviour; the
-# lab twiddles shadow copies only.
+# Ruling 3 (v8 freeze) note: editing values here CHANGES generator output.
+# The defaults in this file ARE the frozen v8 behaviour.
+#
+# Every key here is CONSUMED by a solver term, a gate, or a pool bound — the
+# knob diet (docs/Tier3_Design/subject_generator_knob_diet.md, 2026-07-21)
+# removed the dead, cannot-bite, and settled keys. Three load-time invariants
+# (sg_constants.py) keep a survivor from being silently switched off: a soft
+# limit must sit below its hard cap.
 
 # --- Kopfmotiv pitch-span limits (diatonic steps) ---
 kopfmotiv_span_fugue: 5      # max kopfmotiv span for fugue subjects
@@ -26,24 +29,8 @@ km_leap_floor_diatonic: 3    # smallest interval counting as such a leap (3 = fo
 km_max_notes_offset: 3       # km_max = subject_length_bars + this (head-note ceiling)
 
 # --- Kopfmotiv selection / pooling ---
-kopfmotiv_top_k: 5           # candidates carried into phase 3
 phase3_subject_cap: 30       # subjects enumerated per kopfmotiv
-kopfmotiv_quality_threshold: 0.80  # min quality score for the pool
 kopfmotiv_min_pool: 20       # pool refills below this size
-
-# --- Pair quality ---
-complementarity_min: 0.3     # min rhythmic complementarity subject/CS
-# #0067 (v1.6 M0): reject a pair whose home-key statement alignment
-# contains a CROSSED minor 2nd — the lower-role voice (countersubject)
-# sounding a semitone ABOVE the subject. This is the seed-44 "bar 2.5"
-# clash the ear flagged; check_piece misses it (the notes are stepwise, so
-# #0062's leap-isolation test never fires). It is the discriminator the ear
-# uses: a crossed MAJOR 2nd (seeds 13/3331) and an uncrossed minor 2nd
-# (subject above CS) are both tolerated; only the crossed semitone offends.
-# DEFAULT 1 (operator ear verdict 2026-06-20: seed-44 replacement clean, no
-# clang; only seed 44 changed, 13/42/43/3331 byte-identical). 0 restores
-# the frozen behaviour that admitted the clash.
-reject_crossed_minor_second: 1
 
 # --- Subject continuation objective weights (phase 3 CP-SAT) ---
 figure_weight: 100           # figure regularity
@@ -58,9 +45,12 @@ span_bonus: 30               # reward wide (soft-limited) range
 leap_bonus: 10               # reward characteristic leaps
 span_excess_penalty: 40      # penalty beyond the soft span limit
 span_soft_limit: 10          # preferred max span (diatonic steps)
-# Leap-diet lever (v1_4 M2, OD-2): effective subject stepwise bonus =
-# round(subject_step_weight * affect step_bias).
-subject_step_weight: 40
+# Stepwise lever (v1_4 M2, OD-2): ONE knob, both voices (OD-2 ruling
+# "one lever, two voices"; the former subject_step_weight and stepwise_bonus
+# were merged 2026-07-21, both 40). The subject's effective stepwise reward is
+# round(stepwise_weight * affect step_bias), so Klage (0.60) walks more than
+# Freude; the CS solve uses it flat.
+stepwise_weight: 40
 
 # #0027 Move 4: line span (the two voices' coupling width) as a RELAXABLE
 # texture cost, replacing the hard post-hoc reject that dropped wide
@@ -83,52 +73,26 @@ line_span_safety_ceiling: 16  # hard pair reject only past this (was 13)
 # OPERATOR-RULED 0.5 (S1 audition verdict 2026-06-12): 0.25-0.75 all
 # "nice" and alike, 1.0 original arpeggios but tessitura too wide,
 # 0 acceptable but pitch-circling — the plateau's midpoint landed.
-# (Written with a decimal point: the lab coerces override values to
-# the YAML default's type, and this knob takes fractional values.)
+# (Written with a decimal point: fractional values are meaningful.)
 gesture_pool_bias: 0.5
 
 # gesture_pool_bias is the soft score bonus a curated gesture seed gets on
 # admission to the kopfmotiv pool. Admission itself is NOT gated by affect
 # (the #0027 allow-list was removed, composer_gesture_steering.md 2.1): every
 # pool gesture is admitted, subject only to the hard e/f/g legality and the
-# D013 statement walk, and shaped by this bias (+ the affect/mode congruence
-# steer). The enumerator's interest gates judge enumerated candidates only.
-
-# Affect/mode congruence steer (composer_gesture_steering.md 2.3). Soft bonus
-# = congruence([0,1]) * weight, where congruence matches the piece's resolved
-# mode to a gesture's MINED mode habitat (so it only bites on a pool that
-# carries habitat -- the hand-authored vocabulary has none). Wire-but-zeroed
-# at 0.0: byte-identical until the operator raises it by audition. Re-ranks,
-# never gates.
-gesture_mode_congruence_weight: 0.0
+# D013 statement walk, and shaped by this bias. The enumerator's interest
+# gates judge enumerated candidates only.
 
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30
-# Wired 2026-06-11 (v1_4 M2): the CS solve previously hardcoded its
-# stepwise term to 0 and this key was loaded but never consumed (a
-# dead knob, #0004's pattern; the historical 25 never sounded).
-# OD-2 verdict landed 2026-06-12: 40, moving with the subject's step
-# weight (one lever, two voices).
-stepwise_bonus: 40
-
-# The suspension CP-SAT terms live solely in data/rules/cs_weights.yaml
+# The CS stepwise reward is the shared stepwise_weight above (one lever, two
+# voices). The suspension CP-SAT terms live solely in data/rules/cs_weights.yaml
 # (suspension_chain_bonus / suspension_individual_bonus, threaded into
-# CounterpointWeights and read by cs_contributions.py). The former dead
-# duplicates here (and the oblique_motion_bonus knob above) were removed
-# 2026-06-25 (#0096/#0097): they loaded into sg_constants but no solver
-# consumed them, so editing them changed nothing — the single source of
+# CounterpointWeights and read by cs_contributions.py). Former dead duplicates
+# here (and oblique_motion_bonus) were removed 2026-06-25 (#0096/#0097): they
+# loaded into sg_constants but no solver consumed them — the single source of
 # truth is cs_weights.yaml.
 
 # NOTE: the driver's pair-gate span (max_line_span_diatonic, currently
 # a literal in driver.py) is deliberately NOT here yet — v1_3 item 11
 # relocates the D013 gate; migrate that knob after it lands.
-
-# --- Pair-scorer weight vectors (subject_scorer.py) ---
-# The always-1.0 stretto_viability term was removed (finding 0171): it was a
-# per-genre constant and could not change the ranking. Vectors are now 5-wide.
-# fugue order:     inversion_consonance, tonal_answer_compat, cell_independence,
-#                  melodic_quality, cell_sequenceability
-# invention order: cell_sequenceability, inversion_consonance, tonal_answer_compat,
-#                  cell_independence, melodic_quality
-fugue_weights: [0.25, 0.20, 0.12, 0.08, 0.05]
-invention_weights: [0.30, 0.25, 0.18, 0.12, 0.10]

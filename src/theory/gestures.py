@@ -30,7 +30,6 @@ from theory.gestures_seed_build import (
     gesture_seeds,
 )
 from theory.gestures_vocab_load import (
-    _minor_affinity,
     load_head_gestures,
 )
 
@@ -38,20 +37,7 @@ __all__ = [
     "GestureSeed",
     "gesture_seeds",
     "load_head_gestures",
-    "mode_congruence",
 ]
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-
-def mode_congruence(piece_mode: str, minor_affinity: float | None) -> float:
-    """Congruence in [0, 1] between the piece's resolved mode and a gesture's
-    mined mode habitat. Returns 0.0 (no steer) when the gesture carries no
-    habitat -- the steer only biases gestures whose provenance says where they
-    live. A minor-habitat gesture scores high in a minor piece, low in a major
-    one. It re-ranks; it never gates (steer-not-dictate, L003)."""
-    if minor_affinity is None:
-        return 0.0
-    assert piece_mode in ("major", "minor"), f"unexpected piece mode {piece_mode!r}"
-    return minor_affinity if piece_mode == "minor" else 1.0 - minor_affinity

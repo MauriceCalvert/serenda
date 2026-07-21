@@ -26,9 +26,9 @@ _logger: logging.Logger = logging.getLogger(__name__)
 _N_STATS: int = 3
 
 # Progress heartbeat for LARGE kopfmotiv pools (the exhaustive keep_all sweep,
-# subject_dcp_search): one INFO line every this-many heads. The production
-# pools are capped at KOPFMOTIV_TOP_K (10) heads, below the stride, so their
-# log output is unchanged.
+# subject_dcp_search): one INFO line every this-many heads. A production pool is
+# the rhythm-deduped, MIN_POOL-backfilled selection (kopfmotiv_min_pool = 20),
+# at or below this stride, so its log output is unchanged.
 _PROGRESS_STRIDE_KMS: int = 20
 
 

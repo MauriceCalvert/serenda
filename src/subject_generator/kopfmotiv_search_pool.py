@@ -19,7 +19,6 @@ from subject_generator.kopfmotiv_filters import (
     _passes_legality_filters,
 )
 from subject_generator.kopfmotiv_sequence import _sequence_seeds
-from theory.gestures import mode_congruence
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -85,16 +84,14 @@ def _admit_gesture_seeds(
     harmonic_slots: list[str],
     span_limit: int,
     gesture_bias: float,
-) -> tuple[list[KopfmotivCandidate], dict[str, float]]:
+) -> list[KopfmotivCandidate]:
     """Admit curated gesture seeds past the e/f/g gates; steer-not-dictate.
 
     Returns the admitted candidates (each carrying gesture_bias and the
-    gesture name) and the name -> affect/mode congruence map. No seeds
-    yields ([], {}) -- the original no-op path."""
+    gesture name). No seeds yields [] -- the original no-op path."""
     all_candidates: list[KopfmotivCandidate] = []
-    congruence_by_name: dict[str, float] = {}
     if not gesture_seeds:
-        return all_candidates, congruence_by_name
+        return all_candidates
     admitted: dict[str, int] = {}
     for seed in gesture_seeds:
         degrees = [brief.opening_degree]
@@ -118,15 +115,12 @@ def _admit_gesture_seeds(
             score=candidate.score + gesture_bias,
             gesture=seed.name,
         ))
-        congruence_by_name[seed.name] = mode_congruence(
-            brief.mode, seed.minor_affinity,
-        )
         admitted[seed.name] = admitted.get(seed.name, 0) + 1
     _logger.debug(
         "gesture seeds admitted (post e/f/g legality): %s",
         sorted(admitted.items()),
     )
-    return all_candidates, congruence_by_name
+    return all_candidates
 
 
 def _admit_sequence_seeds(

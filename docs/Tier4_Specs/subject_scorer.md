@@ -11,9 +11,13 @@ Does not generate; does not modify the subject.
 
 ## Constants
 
-> Since 2026-06-11 `FUGUE_WEIGHTS` / `INVENTION_WEIGHTS` load from
-> `data/rules/sg_tunables.yaml` (`fugue_weights` / `invention_weights`,
-> A001). Component order is documented in both places.
+> `FUGUE_WEIGHTS` / `INVENTION_WEIGHTS` are module constants in
+> `subject_scorer.py`. This scorer is DIAGNOSTIC-ONLY — it ranks subjects for
+> the `subject_stats` report; NO composition path reads it (the pipeline's pair
+> ranking is `objective_pair_quality.score_pair_quality`). The vectors were
+> moved out of `sg_tunables.yaml` by the knob diet 2026-07-21 because a
+> calibration file that promises "editing here CHANGES generator output" must
+> not carry a knob that never touches generation.
 >
 > Finding 0171 removed the vacuous `stretto_viability` term (it was always
 > 1.0 -- head `[0, L)` and its delayed copy `[L, 2L)` never overlap at offset
@@ -207,10 +211,10 @@ def score_cs_rhythmic_complementarity(
 ```
 
 Returns the rhythmic complementarity between subject and CS using
-`sg_rhythm_enum.score_rhythmic_complementarity`. Values below
-`COMPLEMENTARITY_MIN` (0.3, PR-026) return 0.0. Values above
-`COMPLEMENTARITY_PREFERRED` (0.5, PR-028) return 1.0. Values in between
-are linearly interpolated.
+`sg_rhythm_enum.score_rhythmic_complementarity` (a raw fraction in [0, 1]; it
+applies no threshold). The former `COMPLEMENTARITY_MIN` (0.3) tunable this text
+described was dead — no consumer — and was removed by the knob diet 2026-07-21;
+`score_rhythmic_complementarity` never gated on it.
 
 ### `score_cs_melodic_quality`
 
@@ -366,9 +370,10 @@ All CS onsets coincide with subject onsets. Assert
 `result.cs_rhythmic_complementarity == 0.0`.
 
 ### `test_score_cs_complementarity_below_threshold`
-Construct a pair with complementarity score 0.25 (below
-COMPLEMENTARITY_MIN = 0.3). Assert
-`result.cs_rhythmic_complementarity == 0.0`.
+(Obsolete: there is no `COMPLEMENTARITY_MIN` threshold — the 0.3 tunable was
+dead and removed by the knob diet 2026-07-21. `score_rhythmic_complementarity`
+returns the raw fraction; it only returns 0.0 when every CS onset coincides with
+a fixed-voice onset, as in the test above.)
 
 ### `test_score_cs_melodic_quality_clean`
 Construct a CS with clean scalar motion, no augmented intervals, no

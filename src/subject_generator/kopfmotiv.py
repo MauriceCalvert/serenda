@@ -27,7 +27,6 @@ from subject_generator.kopfmotiv_search_select import (
 from subject_generator.kopfmotiv_sequence import _has_transposed_cell_repeat
 from subject_generator.objective import rank_candidates
 from theory.sg_constants import (
-    GESTURE_MODE_CONGRUENCE_WEIGHT,
     KM_LEAP_FLOOR_DIATONIC,
     KOPFMOTIV_SPAN_FUGUE,
     KOPFMOTIV_SPAN_INV,
@@ -120,9 +119,8 @@ def search_kopfmotiv(
         span_limit=span_limit,
     )
 
-    # Stage 2: curated gestures join the pool unconditionally (#0027). The
-    # congruence map feeds the positional steer during selection.
-    gesture_candidates, congruence_by_name = _admit_gesture_seeds(
+    # Stage 2: curated gestures join the pool unconditionally (#0027).
+    gesture_candidates = _admit_gesture_seeds(
         gesture_seeds=gesture_seeds,
         brief=brief,
         harmonic_slots=harmonic_slots,
@@ -155,15 +153,10 @@ def search_kopfmotiv(
     if keep_all:
         return ranked
 
-    # GESTURE_MODE_CONGRUENCE_WEIGHT is read HERE, from this module's globals,
-    # so the test-suite monkeypatch of the facade attribute governs selection;
-    # it flows into the selection stage as a plain value.
     return _select_rhythm_pool(
         ranked=ranked,
         brief=brief,
         rng=rng,
         gesture_seeds=gesture_seeds,
         gesture_bias=gesture_bias,
-        mode_congruence_weight=GESTURE_MODE_CONGRUENCE_WEIGHT,
-        congruence_by_name=congruence_by_name,
     )

@@ -44,34 +44,6 @@ _GESTURE_VALID_DURATIONS: frozenset[Fraction] = (
 _gestures_cache: dict[str, dict] | None = None
 
 
-def _minor_affinity(gesture: dict) -> float | None:
-    """Fraction of a mined gesture's occurrences in minor keys, or None when
-    the entry carries no habitat (the hand-authored vocabulary). Defensive:
-    the habitat is external (mined-pool) YAML."""
-    provenance = gesture.get("provenance")
-    if not isinstance(provenance, dict):
-        return None
-    habitat = provenance.get("habitat")
-    if not isinstance(habitat, dict):
-        return None
-    distribution = habitat.get("mode_distribution")
-    if not isinstance(distribution, dict):
-        return None
-    minor = distribution.get("minor", 0)
-    major = distribution.get("major", 0)
-    assert (
-        isinstance(minor, int) and isinstance(major, int)
-        and minor >= 0 and major >= 0
-    ), (
-        f"mode_distribution must be non-negative ints, got {distribution!r} "
-        f"-- fix the mined pool, do not coerce"
-    )
-    total = minor + major
-    if total == 0:
-        return None
-    return minor / total
-
-
 def load_head_gestures() -> dict[str, dict]:
     """Load and validate the gesture table (defensive: external YAML)."""
     global _gestures_cache
@@ -130,7 +102,6 @@ def load_head_gestures() -> dict[str, dict]:
             ),
             "force_direction": direction,
             "archetype": str(g.get("archetype", "")),
-            "minor_affinity": _minor_affinity(g),
         }
     _gestures_cache = out
     return out

@@ -34,16 +34,10 @@ _KM_MIN_DURATION: Fraction = Fraction(1, 16)
 @dataclass(frozen=True)
 class GestureSeed:
     """One concrete instantiation of a head gesture: a signed interval
-    tuple plus its coupled rhythm, ready for the kopfmotiv gates.
-
-    `minor_affinity` is the fraction of the gesture's MINED occurrences that
-    sat in minor-key sources (None for the hand-authored vocabulary, which
-    carries no mined habitat). It feeds the affect/mode congruence steer
-    (composer_gesture_steering.md 2.3); it never gates."""
+    tuple plus its coupled rhythm, ready for the kopfmotiv gates."""
     name:           str
     intervals:      tuple[int, ...]
     durations:      tuple[Fraction, ...]
-    minor_affinity: float | None = None
 
 
 def _interval_choices(
@@ -72,7 +66,6 @@ def _instantiate_gesture(
     name: str,
     per_type: list[tuple[int, ...]],
     durations: tuple[Fraction, ...],
-    minor_affinity: float | None,
 ) -> list[GestureSeed]:
     """Enumerate one gesture's interval combinations into seeds, capped at
     KM_GESTURE_MAX_INSTANTIATIONS (deterministic Cartesian product, same
@@ -90,7 +83,6 @@ def _instantiate_gesture(
             name=name,
             intervals=tuple(combo),
             durations=durations,
-            minor_affinity=minor_affinity,
         ))
         count += 1
     return out
@@ -148,7 +140,6 @@ def gesture_seeds(
             name=name,
             per_type=per_type,
             durations=durations,
-            minor_affinity=g["minor_affinity"],
         ))
     _logger.debug(
         "gesture seeds for %s in %s: %d from %d gestures",
