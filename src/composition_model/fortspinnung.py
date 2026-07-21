@@ -59,7 +59,9 @@ from composition_model.fortspinnung_subject_draw import draw_seatable_subject
 from figuration.figuration_renderer import render_figuration
 from figuration.melody_core.head_from_subject import (
     cell_from_subject_pair,
+    kopfmotiv_seats,
     spin_model_from_subject_pair,
+    spin_model_seats,
 )
 from planner.entry_planner_octaves import MAX_SEAM_SHIFT_OCTAVES, seam_octave_shift
 from planner.harmonic_planner import plan_harmonic_grid
@@ -417,6 +419,8 @@ class FortspinnungModel(CompositionModel):
         # subject whose kopfmotiv SEATS -- deterministic re-draw on the ~10% that don't (#0164).
         return draw_seatable_subject(
             brief=brief, subject_source=subject_source, tracer=tracer,
+            seats=lambda pair: kopfmotiv_seats(pair=pair) and spin_model_seats(pair=pair),
+            what="fortspinnung: kopfmotiv + fort-zone spin model",
         )
 
     def build_sections(

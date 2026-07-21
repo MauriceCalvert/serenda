@@ -114,6 +114,63 @@ def cell_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
     return GestureCell(intervals=intervals, durations=cell_durations)
 
 
+def _cs_body_segment(pair: GeneratedSubjectPair) -> tuple[tuple[int, ...], tuple]:
+    """The countersubject's BODY (past the inverted-kopfmotiv prefix) as (signed
+    diatonic intervals, coupled durations) -- a head-length slice of cs1 starting at
+    ``zones.kopfmotiv_end - 1`` (join in from the prefix). The CS has no zones, so the
+    slice length borrows the subject's kopfmotiv length. The body is the FREELY-solved
+    part of the CS (the prefix is a degree-fixed mirror-inversion of the subject head,
+    transform_cs_kopfmotiv), so this cell is melodically INDEPENDENT of the subject --
+    a genuine second idea B, not an imitative answer (operator ruling 2026-07-21: a
+    prelude is not imitative; use the CS as raw distinct material). Pure; asserts the
+    pair covers the slice."""
+    levels: list[int] = pair.cs1_pitch_levels
+    durations: list = pair.cs1_durations
+    k: int = pair.zones.kopfmotiv_end
+    lo: int = max(0, k - 1)
+    n: int = min(k, len(levels) - lo)          # a head-length body slice, bounded
+    assert n >= 2, (
+        f"countersubject body slice [{lo}:{lo + n}] has {n} note(s); a spun cell needs "
+        f">= 2. cs1 has {len(levels)} notes, kopfmotiv_end={k}. Widen the CS or the zone."
+    )
+    seg_levels: list[int] = levels[lo:lo + n]
+    intervals: tuple[int, ...] = tuple(
+        seg_levels[i + 1] - seg_levels[i] for i in range(n - 1)
+    )
+    return intervals, tuple(durations[lo:lo + n])
+
+
+def cs_body_seats(pair: GeneratedSubjectPair) -> bool:
+    """True iff the CS-body cell fits the spun_gesture seat budget -- the non-throwing
+    pre-check the derivation draw consults so root B seats (analogue of kopfmotiv_seats)."""
+    intervals, _ = _cs_body_segment(pair)
+    return _reach(intervals) <= _KOPFMOTIV_REACH_CAP
+
+
+def cs_body_cell_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
+    """The countersubject BODY as a spun ``GestureCell`` -- the derivation prelude's
+    second root idea B, melodically independent of the subject head A (see
+    ``_cs_body_segment``). Pure and deterministic. Rejects at source a body wider than
+    the spun seat's reach budget, with a fix-naming message (the draw pre-screens with
+    ``cs_body_seats``)."""
+    intervals, durations = _cs_body_segment(pair)
+    reach: int = _reach(intervals)
+    assert reach <= _KOPFMOTIV_REACH_CAP, (
+        f"CS-body reach {reach} diatonic steps exceeds the spun-seat budget "
+        f"{_KOPFMOTIV_REACH_CAP}; a wider cell overflows the compass and the seat throws "
+        f"(no fallback). Tighten the CS interval vocabulary."
+    )
+    return GestureCell(intervals=intervals, durations=durations)
+
+
+def cell_reach_ok(cell: GestureCell) -> bool:
+    """True iff *cell*'s reach fits the spun_gesture seat budget (_KOPFMOTIV_REACH_CAP).
+    The NON-throwing gate for a DERIVED cell (a planner transform of the head/tail --
+    prelude_derivation's lift/drop/descent verbs can widen the reach), consulted at the
+    subject draw so an over-reaching derivation re-selects the pair before the seat throws."""
+    return _reach(cell.intervals) <= _KOPFMOTIV_REACH_CAP
+
+
 def _spin_model_segment(pair: GeneratedSubjectPair) -> tuple[tuple[int, ...], tuple]:
     """The fort-zone spin model's (signed diatonic intervals, coupled durations): the joining
     interval OUT of the head (from ``kopfmotiv_end-1``) plus the whole fort zone, or -- for a

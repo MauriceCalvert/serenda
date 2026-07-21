@@ -1,9 +1,10 @@
 name:                prelude
 # Occasion/Form/Idiom triple (genre_taxonomy.md S3/S4). `genre: prelude` is
 # shorthand for this point. The idiom is pinned to broken_chord (the historical
-# arpeggio figuration surface) so the default prelude is byte-identical; the
-# other figuration idioms (chromatic, walking_bass, fortspinnung) are reachable
-# via --idiom (Phase 2).
+# arpeggio figuration surface); the other figuration idioms (chromatic,
+# walking_bass, fortspinnung) are reachable via --idiom (Phase 2). Every seed
+# recomposes the harmony cycle, figure-shape variant and register contour
+# (seed_must_vary_everything, operator 2026-07-20) -- NOT byte-identical.
 occasion:            prelude
 form:                figuration
 idiom:               broken_chord

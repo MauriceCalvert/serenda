@@ -1,24 +1,25 @@
-"""Deterministic seatable-subject draw for the fortspinnung Form (#0164).
+"""Deterministic seatable-subject draw (#0164) -- the ONE redraw loop.
 
-The Form's HEAD renders the generated subject's kopfmotiv as a ``spun_gesture`` whose
-seat RESERVES the cell's reach both ways; a subject whose kopfmotiv over-reaches the seat
-budget (``kopfmotiv_seats`` -> ``_KOPFMOTIV_REACH_CAP``) cannot be octave-placed and the
-seat aborts. Likewise the WHEEL's spin model has a sanity reach budget (``spin_model_seats``
--> ``_SPIN_MODEL_REACH_CAP``); a subject that over-reaches EITHER fails the whole Form -- so
-~10-20% of seeds fail (#0164). This module re-draws the subject DETERMINISTICALLY (a seed
-offset, no RNG -- A005) until its kopfmotiv AND its spin model both seat.
+A Form that spins subject material through a seat that RESERVES the cell's reach
+(``spun_gesture``) can meet a subject whose zones over-reach the budget; such a draw
+cannot render, so the Form pre-screens with a NON-throwing ``seats`` predicate and
+re-draws DETERMINISTICALLY (a seed offset, no RNG -- A005) until a seatable subject
+appears. The predicate is the caller's: fortspinnung gates kopfmotiv + spin model,
+the derivation prelude gates kopfmotiv + tail + its derived cells + the per-bar grid
+seat. One loop, many gates (A007).
 
-The offset reshapes ONLY the drawn subject: the caller keeps the original ``brief`` (and its
-seed) for the rest of the pipeline, and the FIRST draw wins for every already-seating seed,
-so a seating seed is byte-identical and only an over-reaching seed re-selects. Never a silent
-fallback (L021): if no draw seats within the budget the assert names the fix.
+The offset reshapes ONLY the drawn subject: the caller keeps the original ``brief``
+(and its seed) for the rest of the pipeline, and the FIRST draw wins for every
+already-seating seed, so a seating seed is byte-identical and only an over-reaching
+seed re-selects. Never a silent fallback (L021): if no draw seats within the budget
+the assert names the caller's requirement (``what``) and the fix.
 """
 from __future__ import annotations
 
+import typing
 from dataclasses import replace
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
-from figuration.melody_core.head_from_subject import kopfmotiv_seats, spin_model_seats
 from subject_source import SubjectSource
 from tracer import Tracer
 
@@ -33,32 +34,33 @@ _REDRAW_SEED_STRIDE: int = 100_003
 
 
 def draw_seatable_subject(
-    *, brief: ResolvedBrief, subject_source: SubjectSource, tracer: Tracer,
+    *,
+    brief: ResolvedBrief,
+    subject_source: SubjectSource,
+    tracer: Tracer,
+    seats: typing.Callable[[GeneratedSubjectPair], bool],
+    what: str,
 ) -> GeneratedSubjectPair:
-    """The subject pair whose kopfmotiv AND fort-zone spin model both seat (#0164): the natural
-    draw if it seats (byte-identical), else the next deterministic seed-offset draw that does.
-    The HEAD's spun_gesture seat reserves the kopfmotiv reach and the WHEEL's sanity budget
-    bounds the spin-model reach; a draw that over-reaches EITHER cannot render, so both are
-    pre-screened here rather than crashing the seed downstream (~10-20% of seeds over-reach)."""
+    """The subject pair passing the caller's ``seats`` gate: the natural draw if it
+    passes (byte-identical), else the next deterministic seed-offset draw that does.
+    ``what`` names the caller's requirement in the trace and the exhaustion assert."""
     for attempt in range(_KOPFMOTIV_REDRAW_ATTEMPTS):
         draw_brief: ResolvedBrief = (
             brief if attempt == 0
             else replace(brief, seed=brief.seed + attempt * _REDRAW_SEED_STRIDE)
         )
         pair: GeneratedSubjectPair = subject_source.generate(brief=draw_brief)
-        if kopfmotiv_seats(pair=pair) and spin_model_seats(pair=pair):
+        if seats(pair):
             if attempt > 0:
                 tracer.trace_decision(
-                    f"L1 fortspinnung: kopfmotiv or spin model over-reached the spun seat; "
-                    f"re-drew the subject at seed offset {attempt * _REDRAW_SEED_STRIDE} "
+                    f"L1 subject draw ({what}): a zone over-reached its seat; re-drew "
+                    f"the subject at seed offset {attempt * _REDRAW_SEED_STRIDE} "
                     f"(attempt {attempt + 1})"
                 )
             return pair
     assert False, (
-        f"no fortspinnung subject whose kopfmotiv AND spin model both seat in "
-        f"{_KOPFMOTIV_REDRAW_ATTEMPTS} deterministic re-draws from seed {brief.seed}; "
-        f"every draw over-reaches the spun seat -- widen the seat budgets "
-        f"(_KOPFMOTIV_REACH_CAP / _SPIN_MODEL_REACH_CAP in figuration.melody_core."
-        f"head_from_subject) or the subject generator's kopfmotiv/fortspinnung zone so a "
-        f"seatable subject exists."
+        f"no subject satisfying [{what}] in {_KOPFMOTIV_REDRAW_ATTEMPTS} deterministic "
+        f"re-draws from seed {brief.seed}; every draw over-reaches a seat gate -- widen "
+        f"the seat budgets (figuration.melody_core.head_from_subject) or the subject "
+        f"generator's zones/interval vocabulary so a seatable subject exists."
     )

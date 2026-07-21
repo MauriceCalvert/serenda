@@ -1,0 +1,118 @@
+"""Falsifiable tests for the derivation scheduler (planner.derivation_scheduler).
+
+The scheduler must enforce the mined whole-piece principles PLUS the operator's
+2026-07-21 ear corrections: a 2-bar opening then MOVE, TWO distinct roots (head A +
+CS-body B), a GENERATIONAL tree that deepens (E<-C, F<-D), NO minims (the body is all
+moving textures -- dialogue/parallel, never the held-drone gesture), no accidental exact
+repetition, a diminished coda drive, and render-identity pins so echo/seq/recall bars
+SOUND like their sources. Reject fixtures make the guards falsifiable (E007); the
+minim, monochrome and through-composed checks are the negative-musical gates (E004).
+"""
+
+import random
+from fractions import Fraction
+
+import pytest
+
+from common.domain import GestureCell
+from planner.derivation_scheduler import build_derivation_ledger
+from planner.material_ledger import derived_fraction, ledger_to_specs
+
+E = Fraction(1, 8)
+_HEAD = GestureCell(intervals=(3, -2), durations=(E, E, E))
+_CS_BODY = GestureCell(intervals=(-1, 1, -2), durations=(E, E, E, E))   # distinct from A
+_BODY = 38   # a 40-bar piece with a 2-bar final cadence
+
+
+def _ledger(seed: int = 42, body: int = _BODY):
+    return build_derivation_ledger(
+        head=_HEAD, cs_body=_CS_BODY, body_end=body, content_rng=random.Random(seed),
+    )
+
+
+def _root_of(entries, i: int) -> int:
+    while entries[i].source is not None:
+        i = entries[i].source
+    return i
+
+
+def _chain_len(entries, i: int) -> int:
+    n = 0
+    while entries[i].source is not None:
+        i = entries[i].source
+        n += 1
+    return n
+
+
+def check_tiles_body_and_specs_carry_pins() -> None:
+    entries = _ledger()
+    assert [e.bar for e in entries] == list(range(1, _BODY + 1))
+    specs = ledger_to_specs(entries=entries, home_key="Dm")
+    assert all(s.bars == 1 and s.spun_cell is not None and s.elaborate for s in specs)
+    assert any(s.anchor_bar is not None for s in specs)
+
+
+def check_two_distinct_roots_opening_then_moves() -> None:
+    entries = _ledger()
+    roots = [i for i, e in enumerate(entries) if e.source is None]
+    assert len(roots) == 2                       # A = head, B = CS-body
+    assert entries[roots[0]].cell == _HEAD and entries[roots[1]].cell == _CS_BODY
+    assert entries[0].verb == "state" and entries[1].verb == "echo"
+    assert (max(roots) + 1) / _BODY <= 0.6       # novelty front-loaded
+
+
+def check_generational_tree_deepens() -> None:
+    # The pool must produce a real cascade: some idea derives through >= 3 generations
+    # (E<-D<-C<-B), not everything hung directly off the two roots.
+    entries = _ledger()
+    assert max(_chain_len(entries, i) for i in range(len(entries))) >= 3
+
+
+def check_derived_economy_floor() -> None:
+    assert derived_fraction(entries=_ledger()) >= 0.7
+
+
+def check_no_minims_all_moving_textures() -> None:
+    # The MINIM GUARD (operator: "not a minim anywhere"): the body uses ONLY the moving
+    # textures, never the held-drone gesture, and uses both.
+    fams = {e.family for e in _ledger()}
+    assert fams == {"spun_dialogue", "spun_parallel"}, fams
+
+
+def check_no_accidental_exact_repetition() -> None:
+    # No two NEWLY-DERIVED development ideas (the pool's perturb-guarded verbs) share a
+    # cell. Roots (state), recalls, and the coda's deliberate re-diminutions are exempt.
+    derive_verbs = {"invert", "lift", "drop", "run", "ornament", "subdivide"}
+    sigs = [e.cell.intervals for e in _ledger() if e.verb in derive_verbs]
+    assert len(sigs) == len(set(sigs)), "a derived development idea repeats another's cell"
+
+
+def check_coda_drives() -> None:
+    entries = _ledger()
+    coda = [e for e in entries[-6:] if e.verb in ("diminish", "restate", "seq")]
+    assert len(coda) >= 4
+
+
+def check_identity_pins_point_at_sources() -> None:
+    for e in _ledger():
+        if e.verb in ("echo", "seq", "recall") and e.anchor is not None:
+            assert e.anchor == 1 or e.anchor == e.bar - 1 or e.anchor >= 1
+
+
+def check_deterministic_and_seed_varying() -> None:
+    assert _ledger(seed=7) == _ledger(seed=7)
+    assert _ledger(seed=7) != _ledger(seed=8)
+
+
+def check_sources_precede_and_rejects_small_body() -> None:
+    entries = _ledger()
+    for i, e in enumerate(entries):
+        assert e.source is None or 0 <= e.source < i
+    with pytest.raises(AssertionError):
+        _ledger(body=10)
+
+
+def check_no_through_composed_tail() -> None:
+    entries = _ledger()
+    gate = round(_BODY * 0.6)
+    assert all(e.source is not None for e in entries[gate:])

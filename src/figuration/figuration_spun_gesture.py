@@ -141,7 +141,12 @@ def _bar_fig_notes(
     which never sets spun_develop. An ``elaborate`` span BREATHES: the cell is rhythmically varied
     per bar (periodic augmented relief) so the running figure is not a uniform ribbon
     (elaboration_rhetoric.md #4); a non-elaborate span is byte-identical (the base cell every bar)."""
-    bar_cell = bar_rhythm_cell(cell=cell, bar=bar) if spec.elaborate else cell
+    # The derivation-identity pin (anchor_bar): an echo/sequence/recall keys its
+    # bar-dependent decisions (rhythm relief, rotation-arch parity) off its SOURCE bar,
+    # so the derivation relationship renders audibly (operator 2026-07-21). None (every
+    # other genre) keys off the actual bar -- byte-identical.
+    keyed_bar: int = spec.anchor_bar if spec.anchor_bar is not None else bar
+    bar_cell = bar_rhythm_cell(cell=cell, bar=keyed_bar) if spec.elaborate else cell
     rosalia = _ROSALIA.get(spec.spun_develop)
     if rosalia is not None:
         return rosalia(
@@ -153,7 +158,7 @@ def _bar_fig_notes(
         base_pos=fig_base, up_reach=up, down_reach=down,
         inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, pos_midi=pos_midi,
     )
-    if bar % 2 == 0:
+    if keyed_bar % 2 == 0:
         anchors = list(reversed(anchors))
     return spin_bar_figure(
         cell=bar_cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,

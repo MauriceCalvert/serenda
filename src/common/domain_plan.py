@@ -225,6 +225,13 @@ class FigurationSpec:
     # are byte-identical; the spun_gesture renderer asserts it is present (A005: the
     # planner must have drawn and carried the cell).
     spun_cell:    "GestureCell | None" = None
+    # The derivation prelude's render-identity pin (prelude_derivation): compute the
+    # bar-keyed figure decisions (the rotation-arch parity, the per-bar rhythm relief)
+    # as if this bar were ``anchor_bar``, so an echo/sequence/recall renders its SOURCE
+    # bar's sweep and the derivation relationship is AUDIBLE -- not scrambled by bar
+    # parity (the "ledger says echo, music plays a transposition" defect, operator
+    # 2026-07-21). None (the default) keys off the actual bar -- byte-identical.
+    anchor_bar:   "int | None" = None
     # How a spun span DEVELOPS the cell (the grammar's travel/develop rework, 2026-07-13;
     # device-schedule VM, 2026-07-15). None (the default) = STATE the whole cell tiled (byte-
     # identical for spun_gesture and every non-develop span). "descend" = a rosalia: restate the

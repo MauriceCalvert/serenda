@@ -232,6 +232,11 @@ def main() -> int:
     summary: str = "\n".join(dashboard) + "\n"
     print(summary, file=sys.stdout)   # deliberate CLI stdout (L016-exempt)
     if args.out is not None:
+        # Every seed may have FAILED (e.g. an infeasible length), in which case no
+        # piece was written and the out dir does not exist yet. The batch summary
+        # records the failed rows, so write it regardless -- otherwise the missing
+        # dir raises FileNotFoundError here and MASKS the real per-seed message.
+        args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "batch_summary.txt").write_text(summary, encoding="ascii")
     return total_faults
 

@@ -95,6 +95,9 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
 _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     "imitative": 12, "figuration": 12, "periodic": 8, "variation": 8,
     "sectional": 12, "ritornello": 128,
+    # prelude_derivation (BWV 926): the fixed derivation skeleton is 14 body bars +
+    # a 2-bar final cadence; 16 is the floor, the default ~32 leaves room to sequence.
+    "prelude_derivation": 16,
     # prelude_arch needs room for the phase-bank: HEAD 4 + SPIN (>=4) + GATHER 4 +
     # PEDAL 4 + a 2-bar cadence = 18 minimum; 20 leaves a real spin.
     "prelude_arch": 20,
@@ -111,6 +114,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "figuration": (30, 40),
     "periodic": (16, 16), "variation": (32, 32), "sectional": (30, 40),
+    # prelude_derivation: a ~36-44-bar derivation chain (operator wants ~40 bars for the
+    # generational tree); the model's resolve_total_bars defaults 40 when --bars is absent.
+    "prelude_derivation": (36, 44),
     # Ritornello self-sizes via resolve_total_bars (total = 2A + B within the
     # program band); this range is the required registry entry, not the sizer.
     "ritornello": (128, 162),

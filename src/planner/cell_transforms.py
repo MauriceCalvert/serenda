@@ -1,0 +1,180 @@
+"""Cell transformation vocabulary -- the verbs of whole-piece-aware planning.
+
+A planner that develops a piece by BORROWING earlier material and transforming it
+into a related new idea (operator ruling 2026-07-21) needs a closed vocabulary of
+pure transforms on ``GestureCell`` (signed diatonic intervals + coupled rhythm).
+Each verb preserves at least one dimension of its source -- rhythm under pitch
+transforms, contour under transposition, interval content under retrograde -- so a
+derived idea stays RELATED, never arbitrary. Transposition/sequencing needs no verb
+here: the spun render engine seats a cell per harmony, so a degree-shifted
+``FigurationSpec.progression`` transposes for free.
+
+The classical transforms (inversion, retrograde, augmentation, diminution) are
+CONSUMED from ``planner.thematic_transform`` (A007 -- it already implements them on
+``IntervalPattern``, which is isomorphic to GestureCell) via the two converters
+below, rather than re-implemented. The zone slices that make a head or tail cell
+live in ``figuration.melody_core.head_from_subject``; this module transforms cells,
+it never mines them.
+"""
+
+from fractions import Fraction
+
+from common.domain import GestureCell
+from planner.thematic_transform import (
+    IntervalPattern,
+    augment,
+    diminish,
+    invert,
+    retrograde,
+)
+from theory.sg_constants_tables import SLOTS_PER_WHOLE_NOTE
+
+# The composed grid unit (1/16): NO composed duration may sit below it -- 32nd-level
+# speed is ornament-sign / humanisation territory (standing ruling; score_source
+# asserts the grid). The ornament verb's written-out mordent therefore runs at the
+# grid unit itself, and diminution refuses a cell it would push off the grid.
+_GRID_UNIT: Fraction = Fraction(1, SLOTS_PER_WHOLE_NOTE)
+_ORNAMENT_NOTE_VALUE: Fraction = _GRID_UNIT
+
+
+def _assert_cell_shape(*, cell: GestureCell, where: str) -> None:
+    """GestureCell invariant: durations == intervals + 1 (falsifiable, E007)."""
+    assert len(cell.durations) == len(cell.intervals) + 1, (
+        f"{where}: cell shape mismatch -- {len(cell.durations)} durations vs "
+        f"{len(cell.intervals)} intervals (GestureCell requires durations == intervals + 1)."
+    )
+
+
+def to_pattern(*, cell: GestureCell) -> IntervalPattern:
+    """GestureCell -> IntervalPattern (durations[0] is the start; pairs carry the rest)."""
+    _assert_cell_shape(cell=cell, where="to_pattern")
+    return IntervalPattern(
+        intervals=tuple(zip(cell.intervals, cell.durations[1:])),
+        start_duration=cell.durations[0],
+    )
+
+
+def to_cell(*, pattern: IntervalPattern) -> GestureCell:
+    """IntervalPattern -> GestureCell (the inverse of ``to_pattern``)."""
+    return GestureCell(
+        intervals=tuple(step for step, _ in pattern.intervals),
+        durations=(pattern.start_duration,) + tuple(d for _, d in pattern.intervals),
+    )
+
+
+def lift_rest(*, cell: GestureCell) -> GestureCell:
+    """Keep the anchor (first note), LIFT every later note one diatonic step -- the
+    926-family 'tail lifted' move generalised: in interval space that is exactly
+    intervals[0] + 1, the rest unchanged (pitch levels 0, a+1, b+1, ...)."""
+    _assert_cell_shape(cell=cell, where="lift_rest")
+    assert cell.intervals, "lift_rest: a 1-note cell has no rest to lift."
+    return GestureCell(
+        intervals=(cell.intervals[0] + 1,) + cell.intervals[1:],
+        durations=cell.durations,
+    )
+
+
+def drop_anchor(*, cell: GestureCell) -> GestureCell:
+    """DROP the anchor one diatonic step and lift the rest one step (the 926-family
+    'starting note dropped, rest lifted'): pitch levels -1, a+1, b+1, ... -- in
+    interval space intervals[0] + 2, the rest unchanged. The relative shape widens
+    by a third; rhythm untouched."""
+    _assert_cell_shape(cell=cell, where="drop_anchor")
+    assert cell.intervals, "drop_anchor: a 1-note cell has no rest to re-hang."
+    return GestureCell(
+        intervals=(cell.intervals[0] + 2,) + cell.intervals[1:],
+        durations=cell.durations,
+    )
+
+
+def invert_cell(*, cell: GestureCell) -> GestureCell:
+    """Diatonic inversion: every interval negated, rhythm untouched."""
+    return to_cell(pattern=invert(to_pattern(cell=cell)))
+
+
+def retrograde_cell(*, cell: GestureCell) -> GestureCell:
+    """Retrograde: the note sequence reversed (intervals reversed and negated)."""
+    return to_cell(pattern=retrograde(to_pattern(cell=cell)))
+
+
+def augment_cell(*, cell: GestureCell) -> GestureCell:
+    """Augmentation: every duration doubled, intervals untouched."""
+    return to_cell(pattern=augment(to_pattern(cell=cell)))
+
+
+def can_diminish(*, cell: GestureCell) -> bool:
+    """True iff halving keeps every duration on the composed 1/16 grid -- the
+    NON-throwing pre-check the scheduler consults to pick its drive verb (a cell
+    already running at the grid unit IS the driven density; diminishing it would
+    compose illegal 32nds)."""
+    return all(d >= _GRID_UNIT * 2 for d in cell.durations)
+
+
+def diminish_cell(*, cell: GestureCell) -> GestureCell:
+    """Diminution: every duration halved, intervals untouched. Rejects at source a
+    cell whose halving would leave the composed grid (falsifiable guard for L006/
+    the 1/16 composition grid; pre-check with ``can_diminish``)."""
+    assert can_diminish(cell=cell), (
+        f"diminishing durations {cell.durations} would compose below the 1/16 grid "
+        f"(score_source rejects sub-grid durations); the scheduler must pick a "
+        f"drive verb the material supports -- consult can_diminish first."
+    )
+    return to_cell(pattern=diminish(to_pattern(cell=cell)))
+
+
+def step_run(*, cell: GestureCell, direction: int) -> GestureCell:
+    """A stepwise run DERIVED from the source: the source's rhythm kept note for
+    note, every interval replaced by one diatonic step in *direction* (-1 descending,
+    +1 ascending) -- the 926-family scalar episode as a rhythm-preserving derivation,
+    never free filler."""
+    _assert_cell_shape(cell=cell, where="step_run")
+    assert direction in (-1, 1), (
+        f"step_run: direction must be -1 (descending) or +1 (ascending), got {direction}."
+    )
+    return GestureCell(
+        intervals=(direction,) * len(cell.intervals),
+        durations=cell.durations,
+    )
+
+
+def ornament_cell(*, cell: GestureCell) -> GestureCell:
+    """The source's opening note ORNAMENTED: a written-out lower-neighbour mordent
+    (note / step below / note, the first two at 32nds) resolving into the source's
+    own opening duration -- the 926-family 'trill imitation' as a derivation of the
+    source's first note, composed as data (the cadence ornament-sign path is not
+    involved)."""
+    _assert_cell_shape(cell=cell, where="ornament_cell")
+    return GestureCell(
+        intervals=(-1, 1),
+        durations=(_ORNAMENT_NOTE_VALUE, _ORNAMENT_NOTE_VALUE, cell.durations[0]),
+    )
+
+
+def can_subdivide(*, cell: GestureCell) -> bool:
+    """True iff the source's LAST note can split into a 16th passing pair on the
+    1/16 grid (its duration >= 1/8). The scheduler's rhythm-enrichment gate: a cell
+    already ending at the grid unit cannot subdivide."""
+    return cell.durations[-1] >= _GRID_UNIT * 2
+
+
+def subdivide_cell(*, cell: GestureCell, direction: int) -> GestureCell:
+    """Split the source's LAST note into a stepwise 16th PAIR -- the note halves and
+    a diatonic passing step (*direction* = -1/+1) fills the second half, then the
+    tiling's next statement steps back. This is the corpus-idiomatic rhythm enrichment
+    (five little preludes are DOT-FREE; the variety is within-bar 16th passing motion
+    over the 8th pulse, mining 2026-07-21), NOT a dotted lilt. Adds one note + a
+    passing tone, raising the bar's distinct-duration count. Grid-guarded by
+    ``can_subdivide``."""
+    _assert_cell_shape(cell=cell, where="subdivide_cell")
+    assert direction in (-1, 1), (
+        f"subdivide_cell: direction must be -1 or +1, got {direction}."
+    )
+    assert can_subdivide(cell=cell), (
+        f"subdividing the last note (dur {cell.durations[-1]}) would leave the 1/16 "
+        f"grid; consult can_subdivide first."
+    )
+    half: Fraction = cell.durations[-1] / 2
+    return GestureCell(
+        intervals=cell.intervals + (direction,),
+        durations=cell.durations[:-1] + (half, half),
+    )
