@@ -1,0 +1,242 @@
+# Operational Runbook — compose / render / engrave / publish / audition
+
+The exact commands for the everyday mechanical tasks, so they are run without
+re-deriving them. Verified against the tooling on 2026-07-22. When a command here
+disagrees with the code, the code wins — fix this file (doc drift is a defect).
+
+All paths use forward slashes (they work in both PowerShell and the Bash tool as
+Python arguments). Run compose/render from your **external worktree**
+(`serenda-wt/<topic>`), never the main checkout.
+
+---
+
+## 0. Preflight (do this once per shell, before ANY compose)
+
+**Cap the BLAS thread pool FIRST.** Uncapped, `compose.py`'s worker pool OOMs
+OpenBLAS on this machine and emits *garbage pieces* (register overflow, fault
+floods, spurious hard failures) — silently, so a bad repro looks like a code bug.
+`--workers 1` is NOT enough (an inner pool still spawns).
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+```
+
+PowerShell equivalent:
+
+```powershell
+$env:OPENBLAS_NUM_THREADS=1; $env:OMP_NUM_THREADS=1; $env:MKL_NUM_THREADS=1; $env:NUMEXPR_NUM_THREADS=1
+```
+
+**Seed convention for auditions:** one piece, a fresh seed **starting at 1000**
+per new piece; **keep the same seed while iterating** on that piece so before/after
+is apples-to-apples.
+
+---
+
+## 1. Compose
+
+```bash
+python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --out <dir>
+```
+
+- **Key spelling** (`--home-key`, alias `--home`): MAJOR = bare letter (`C`, `Eb`,
+  `F#`); MINOR = append `m` (`Am`, `Ebm`, `F#m`). Sharps or flats both resolve.
+  Omit to seed-draw from the affect. (Note: it is `--home-key`, **not** `--key`.)
+- **Vectors instead of a genre preset:** `--occasion prelude --form figuration
+  --idiom broken_chord`. A genre is shorthand for an occasion/form/idiom point;
+  explicit vectors override the preset. Omit `--form`/`--idiom` to infer/seed-draw.
+- **Length:** `--bars N` (`--total-bars`) sizes bar-planned genres; the
+  fortspinnung self-sizing tour ignores it.
+- **Tempo:** `--tempo BPM` overrides the genre tempo.
+- **Multiple seeds / batch:** repeat `--seed` (it appends); `--workers K` parallelises.
+- **Brief file instead of flags:** pass the YAML path positionally (mutually
+  exclusive with `--genre`).
+
+### What a plain compose writes to `<dir>` (stem = `<genre>_<home_key>_<seed>`)
+
+| file | what |
+|---|---|
+| `<stem>.note` | mechanical score, legible text (gesture analysis; the urtext opening) |
+| `<stem>.mid` | **mechanical** score MIDI — deterministic; sounds composed ornaments |
+| `<stem>.human.mid` | **performance** render — humanised timing/velocity (this is what REAPER renders) |
+| `<stem>.mxl` | MusicXML, clean urtext (MuseScore imports this) |
+| `<stem>.ly` | LilyPond source (self-describing/annotated for a plain compose) |
+| `<stem>.pdf` | engraved PDF (compiled from the `.ly`; needs LilyPond) |
+| `<stem>.trace` | the run's own explanation (Chaz reads this) |
+| `batch_summary.txt` | the per-seed dashboard |
+
+- **NOT written by a plain compose:** `.flac` (§3) and `.brief` (§6).
+- `--mechanical` disables the humanisation pass → **no `.human.mid`**.
+- `--humanise INSTRUMENT/STYLE` sets the profile (default `harpsichord/baroque`).
+- Exit code = total hard-fault count across the batch (0 for `--publish`).
+
+---
+
+## 2. Engrave & PDF (LilyPond / MusicXML)
+
+Engraving is folded into compose — no separate step, no `SERENDA_NOTATION` env
+dance needed for the normal path.
+
+- **`--annotate` is tri-state** (default depends on mode): **ON** for a plain
+  compose (a self-describing score — tonal/rhetorical marks + per-voice
+  device/passage spans under the staves), **OFF** for `--publish` (clean urtext).
+  `--annotate` / `--no-annotate` force it either way. The `.mxl` is clean urtext
+  regardless. The header dashboard is never engraved (it duplicates the `.trace`).
+- **`--pdf` default ON** (`--no-pdf` to skip). Compiling needs LilyPond installed.
+- **`SERENDA_NOTATION=1`** is only the legacy knob to engrave the *urtext without
+  analysis* when annotation is off — not needed for the annotate-on default.
+
+**LilyPond binary:** auto-discovered — PATH first, then
+`C:\Program Files\lilypond-*\bin\lilypond.exe` (newest wins). Current install:
+`C:/Program Files/lilypond-2.24.4/bin/lilypond.exe`. The `.ly` is compiled through
+a temp `score` stem so a `#` in the home-key filename never reaches LilyPond (it
+reads `#` as a Scheme prefix). If you ever need a one-off manual compile, use
+`output.pdf_compile.compile_pdf(ly_path=..., out_pdf=...)` rather than calling
+`lilypond` by hand — it applies the `#`-safe copy and the right flags.
+
+---
+
+## 3. Render to REAPER (the audition FLAC)
+
+**Render is ALWAYS on the `.human.mid`.** Rendering the mechanical `.mid` through
+REAPER is forbidden — it plays dead-flat and reads as boring. Humanisation is the
+sanctioned performance layer and is what a listener hears.
+
+```bash
+python tools/reaper_render.py \
+    --mid <dir>/<stem>.human.mid \
+    --ensemble harpsichord --allow-flat-dynamics \
+    --out <dir>/<stem>.flac
+```
+
+- **`--allow-flat-dynamics` is REQUIRED for harpsichord / organ** (plucked /
+  velocity instruments). Without it the dynamics guard aborts: *"no moving CC1
+  dynamic stream … this render would be dead-flat."* Only sustained CC samplers
+  (VPO/SINE, reached via a `--target`) carry a CC1 dynamic curve; the plucked
+  path is velocity-only. Do **not** pass it for a sustained-CC render.
+- **Reverb defaults ON** (shared convolution room, St Margaret's IR); `--no-reverb`
+  for a dry render.
+- REAPER exe defaults to `C:/Program Files/REAPER (x64)/reaper.exe`
+  (config: `reaper.yaml` `executable:`). It runs headless (`-renderproject`) and
+  exits on its own; a uniform makeup gain is applied post-render (`--no-normalize`
+  to skip).
+- **`reaper_render.py` can also self-compose** (`--genre/--seed/--key`) instead of
+  `--mid`, but for an audition compose first (so the mechanical `.mid`/`.trace`/
+  `.pdf` match) and render the `.human.mid` it produced.
+- **Artifacts to clean:** the render drops a `<stem>.rpp` and (in self-compose
+  mode) a `_compose_<genre>_None/` intermediate dir next to `--out`. **Never
+  deliver the `.rpp`** — remove it and the intermediate dir.
+
+### Ensembles (`reaper.yaml` `fx_sources:`)
+
+- Keyboards: `harpsichord` (VCSL Flemish Full, 8'+4'), `clavichord`, `organ`, `piano`.
+- Bowed: `violin`, `viola`, `cello`, `viol_treble`, `viol_tenor`, `viol_bass`, `violone`.
+- Plucked: `harp`.
+- Winds: `recorder_{soprano,alto,tenor,bass}`, `flute_concert`, `oboe`, `bassoon`.
+- Natural brass: `horn_natural`, `trumpet_natural`.
+
+Listening condition: Werckmeister III, A4=415, harpsichord ensemble, reverb on.
+
+---
+
+## 4. Publish (the packaged deliverable)
+
+**"Publish" means the publish procedure — NEVER a copy into Downloads.**
+
+```bash
+python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --publish
+```
+
+- Writes `publish/NNN_Title_Key_Mode_Ensemble/` (auto-indexed; `--index N` to force
+  a slot, refuses to overwrite). Bundle: `.note`, `.mid`, `.flac`
+  (Werckmeister-III/415, rendered through the ensemble), `.pdf`, resolved `.brief`,
+  `.trace`. The `.ly` is compiled but not kept.
+- Annotate defaults **OFF** for publish (clean urtext); `--annotate` re-enables a
+  self-describing published PDF.
+- `--reverb`/`--no-reverb`, `--pdf`/`--no-pdf` apply.
+- The genre must **bind an ensemble** to be publishable (publishing renders through
+  the ensemble's Sforzando fx_sources; there is no default render).
+- `publish/` is gitignored (generated, like `/output/`).
+
+---
+
+## 5. Audition delivery SOP (the full end-to-end)
+
+**Gate before presenting:** get ALL-CLEAN from **Bob** (perceptual read of the
+`.note`) AND **Chaz** (architectural read of the `.trace` + code). Iterate the
+generation/fix until both are clean — never present a piece either persona faults.
+
+**Deliver to `d:/downloads/<stem>/`** (where `<stem>` = `<genre>_<home_key>_<seed>`).
+The delivery channel IS this folder — **not** a chat attachment / `SendUserFile`.
+An audition is not "delivered" until the files are in that folder.
+
+**The bundle (six files):**
+
+| file | source |
+|---|---|
+| `<stem>.flac` | REAPER render of the `.human.mid` (§3) |
+| `<stem>.mid` | the **mechanical** score MIDI (NOT `.human.mid`) |
+| `<stem>.trace` | from compose |
+| `<stem>.pdf` | from compose (engraved score) |
+| `<stem>.note` | from compose (mechanical score) |
+| `<stem>.brief` | resolved brief — see §6 (plain compose does not write it) |
+
+End-to-end (harpsichord example, seed 1000):
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+D=d:/downloads/prelude_C_1000
+python tools/compose.py --genre prelude --home-key C --seed 1000 --out "$D"          # .note .mid .human.mid .ly .pdf .trace
+python tools/reaper_render.py --mid "$D"/prelude_C_1000.human.mid \
+    --ensemble harpsichord --allow-flat-dynamics --out "$D"/prelude_C_1000.flac      # .flac (+ .rpp to delete)
+rm -f "$D"/prelude_C_1000.rpp
+# .brief: run the §6 recipe (plain compose does not write one)
+ls "$D"   # verify flac/mid/trace/pdf/note/brief all present before saying "delivered"
+```
+
+Then run Bob (on the `.note`) and Chaz (on the `.trace`), and only present once both
+are clean.
+
+---
+
+## 6. Producing the `.brief` outside `--publish`
+
+Only `--publish` writes a `.brief`. For an audition, resolve the brief exactly as
+the driver does and dump it with `publisher.brief_dump.dump_brief`. Copy-paste
+recipe (run from the worktree root; adjust genre/key/seed/bars):
+
+```bash
+python - <<'PY'
+import sys, dataclasses
+from pathlib import Path
+sys.path.insert(0, "src"); sys.path.insert(0, ".")
+from driver_scoring import GENRES_DIR, AFFECTS_DIR
+from brief.brief_resolver import resolve
+from publisher.brief_dump import dump_brief
+
+GENRE, KEY, SEED, BARS = "prelude", "C", 1000, None   # BARS = your --bars, or None
+brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
+                brief={"genre": GENRE, "home_key": KEY, "seed": SEED})
+if BARS is not None:
+    brief = dataclasses.replace(brief, schedule_bars=BARS)
+out = Path(f"d:/downloads/{GENRE}_{KEY}_{SEED}/{GENRE}_{KEY}_{SEED}.brief")
+dump_brief(brief, out)
+print("wrote", out)
+PY
+```
+
+`dump_brief(brief, path)` serialises the resolved `ResolvedBrief` (Fraction→str,
+tuple→list) to YAML: genre/seed/key/scope + the schedule knobs — the exact spec
+that produced the piece.
+
+---
+
+## 7. Log the work
+
+After the pipeline + Bob/Chaz checkpoint, write ONE activity-log entry (body on
+stdin — never hand-edit the log; `log.cmd` stamps a unique filename so parallel
+branches never conflict):
+
+```bash
+echo "what changed, what was auditioned, the verdict" | cmd //c log.cmd "Short title"
+```

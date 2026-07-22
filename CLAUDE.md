@@ -186,6 +186,12 @@ do not run those that are done automatically by hooks.
 
 ## Pipeline and Evaluation
 
+**Consult `workflow/runbook.md` for the exact commands** — compose,
+render-to-REAPER (FLAC), LilyPond/PDF engraving, publish, and the audition
+delivery SOP (incl. the BLAS-thread preflight and the `.brief` recipe). It is the
+operational cheat-sheet so these mechanical steps are never re-derived; keep it in
+sync when the tooling changes (doc drift is a defect).
+
 After completing all code changes, you MUST:
 
 1. **Run the pipeline yourself.** This is not a test suite — it is the
