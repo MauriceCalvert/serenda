@@ -1,7 +1,7 @@
 """Automated exordium quality checker — Bob's ear as code.
 
 Reads .note files and reports all counterpoint faults between voices
-in the answer+CS section (bars 3+).
+in the answer+CS span (bars 3+).
 
 Usage:
     python tools/exordium_checker.py output/exordium/invention_C_*.note
@@ -71,7 +71,7 @@ def check(path: Path) -> list[str]:
     notes: list[Note] = load_notes(path=path)
     faults: list[str] = []
 
-    # Only check bars 3+ (answer+CS section)
+    # Only check bars 3+ (answer+CS span)
     two_voice_notes: list[Note] = [n for n in notes if n.bar >= 3]
     if not two_voice_notes:
         return ["No notes in bars 3+"]

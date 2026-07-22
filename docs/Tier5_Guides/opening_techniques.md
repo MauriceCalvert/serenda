@@ -27,7 +27,7 @@ Beyond the standard imitative exposition (subject → tonal answer), baroque rep
 
 **Ritornello openings**
 
-- **Concerto ritornello** — full ensemble states a complete thematic block (8–16 bars), then soloist enters with related or contrasting material. Vivaldi/Bach concerto form.
+- **Concerto ritornello** — full consort states a complete thematic block (8–16 bars), then soloist enters with related or contrasting material. Vivaldi/Bach concerto form.
 - **Aria ritornello** — instrumental introduction states the main melodic material before the voice enters. Da capo arias.
 
 **Free/improvisatory openings**

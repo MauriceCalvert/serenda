@@ -133,7 +133,7 @@ class MelodicSpec:
     and the leap/recurrence caps. The countersubject path reads several of
     them too (``strong_indices``, ``metre``, ``durations``, ``zone_onset``,
     ``harmonic_slots``) -- that read is ONE-DIRECTIONAL: the CS-specific terms
-    depend on this core, never the reverse, mirroring the section-2 inversion
+    depend on this core, never the reverse, mirroring the span-2 inversion
     in the decomposition design.
 
     ``inversion_distances`` lives here, NOT in ``CounterpointSpec``: it is read

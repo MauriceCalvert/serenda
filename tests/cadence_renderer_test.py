@@ -14,7 +14,7 @@ from cadence.cadence_renderer import (
     _cadential_raise,
     _voice_raw,
 )
-from checker.piece_checker import PieceSection
+from checker.piece_checker import PieceSpan
 from checker.piece_checker import check_piece as _check_piece
 
 
@@ -111,7 +111,7 @@ def check_render_pac_passes_piece_checker() -> None:
     faults = _check_piece(
         notes=notes,
         metre=METRE,
-        sections=[PieceSection(name="cadence", start=Fraction(8), end=Fraction(10))],
+        spans=[PieceSpan(name="cadence", start=Fraction(8), end=Fraction(10))],
     )
     assert faults == [], f"PAC stamp must be clean, got {faults}"
 
@@ -140,7 +140,7 @@ def check_render_phrygian_minor_half_close() -> None:
     spec: CadenceSpec = CadenceSpec(
         bar=6, cadence_type="PHRYGIAN", local_key="Am", suspension=None, bars=1,
         octaves={0: [4, 4], 1: [3, 3]}, template="phrygian_cadence",
-        slot="section-end", strength=4, tells=(),
+        slot="span-end", strength=4, tells=(),
     )
     notes: list[Note] = render_cadence(spec=spec, metre=METRE, templates_path=TEMPLATES)
     assert len(notes) == 4

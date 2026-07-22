@@ -1,13 +1,27 @@
 # Definitions and Vocabulary
 
-This document is the single authoritative reference for every numeric
-convention, representational convention, and permitted keyword value
-used throughout the system. Where any other document contradicts this
-one, this one is correct and the other must be fixed.
+This document is the authoritative reference for every **numeric
+convention**, **representational / encoding convention**, and permitted
+keyword **value** used throughout the system. Where any other document
+contradicts this one *on an encoding convention or a permitted value*, this
+one is correct and the other must be fixed.
 
-No document, spec, YAML file, or comment may define or imply a
-convention that is not stated here. If something is missing, add it
-here first, then reference it everywhere else.
+**Terms are governed by `vocabulary.md` (Tier 1), not this file.** What each
+word *means* — the composition hierarchy, the classifying/decorating axes,
+consort & instrumentation, compass/ambitus/tessitura/register, and
+material/figure/transform — is defined there, and on any terminology
+disagreement `vocabulary.md` wins and this file must be fixed. This split is
+deliberate: `vocabulary.md` owns **meanings**, this file owns **encodings and
+permitted values**. Where the two overlap (the hierarchy of §17 and the
+`Instrumentation & Consort` section), this file **defers** to `vocabulary.md` for the term and
+retains only the encoding convention and the value list the code currently
+accepts. The pitch-span terms (**compass / ambitus / tessitura / register**)
+are defined **only** in `vocabulary.md` §6 and are not duplicated here; where
+this file uses "register" in prose it means the qualitative locator of §6.
+
+No document, spec, YAML file, or comment may define or imply an encoding
+convention or a permitted value that is not stated here. If something is
+missing, add it here first, then reference it everywhere else.
 
 ---
 
@@ -296,27 +310,35 @@ must be dropped (R016).
 
 ## 17. Piece Decomposition
 
-A piece decomposes into a strict containment hierarchy. Every level
-is **1-based** (the sole exception is voice index; see §10).
+> **The canonical containment hierarchy of TERMS is `vocabulary.md` §1**
+> (Piece → Section → Phase → Device → Bar → Note, with Voice and Beat as
+> non-containers). On any disagreement about what a level is *called* or what it
+> *means*, `vocabulary.md` wins and this section must be fixed. This section is
+> **not** an alternative hierarchy; it records only the **encoding** (every
+> container level is 1-based) and the **current code's planning structure**.
 
-| Level | Name | Description |
-|---|---|---|
-| 1 | **Piece** | The whole composition, bar 1 to total_bars. |
-| 2 | **Region** | A group of consecutive sections sharing a rhetorical function and motivic palette. A 22-bar invention has ~4 regions. Boundaries align with key areas or structural cadences. |
-| 3 | **Section** | The atomic planning unit. One contiguous range of bars with a single type (`entry`, `episode`, `cadence`), a single key, and a single treatment (entries only). Sections tile the piece with no gaps and no overlaps. |
-| 4 | **Bar** | The metrical unit. Duration = bar_length in whole-note units. |
-| 5 | **Beat** | A position within a bar. Offset from bar start in whole-note units (see §4.3). |
-| 6 | **Note** | The atomic musical event: pitch + duration + onset. |
+Every level of the hierarchy is **1-based** (the sole exception is voice index;
+see §10): bar 1 is the first bar, never bar 0.
 
-Containment is strict: a region contains one or more sections; a
-section contains one or more bars; a bar contains one or more beats;
-a beat position may carry one or more notes (across voices).
+**Current code planning structure.** The planner tiles a piece with an atomic
+unit called a **span** — one contiguous bar range with a single type (`entry`,
+`episode`, `cadence`), a single key, and (entries only) a single treatment,
+tiling the piece with no gaps or overlaps — grouped under a "region". "Span" is
+the ratified name (operator, 2026-07-22; rename.md §B): it resolves the former
+collision where the code called this tile "section" while `vocabulary.md` §1
+reserves **Section** for the *rhetorical division*. The code now uses
+`build_spans` / `span_boundary` (R016) / `PieceSpan` / `PlanSpans` throughout;
+"section" no longer names the atomic tile anywhere.
 
-A region boundary where the entire motivic palette changes with no
-overlap is a rhetorical rupture — appropriate only at the climax or
-after a structural cadence marking a major formal division. At all
-other boundaries, at least one motif persists from the previous
-region into the next (the continuity rule).
+Containment is strict and gap-free at every level: each container holds one or
+more of the level below; a beat position may carry one or more notes (across
+voices).
+
+The motivic-continuity rule (at a code "region"/`vocabulary.md`-Phase boundary,
+at least one motif normally persists into the next; a total palette change with
+no overlap is a rhetorical rupture reserved for the climax or a structural
+cadence) is a **design** constraint, not an encoding — it is stated here only
+for reference and is not owned by this file.
 
 ---
 ---
@@ -450,13 +472,31 @@ figure-engine idioms in `IDIOM_FIGURE_FAMILY` (`broken_chord`, `chromatic`,
 `chordal`); the rest are legal vocabulary whose figure realisation is partial
 (genre_taxonomy.md §7 debt).
 
-## Forces
+## Instrumentation & Consort
 
-| Value | Description | Status |
+> **Term meanings live in `vocabulary.md` §5** (**instrumentation** = the mix-free
+> voice→instrument assignment the planner sees; **consort** = the named, reusable
+> performer group carrying the render mix). This section records only the **value
+> encoding** the code accepts. The former `forces` / `ensemble` terms are retired
+> (`vocabulary.md` §8); the code now uses `instrumentation` / `consort` throughout
+> (renames A1/A2 landed).
+
+**Instrumentation** — genre/brief key `instrumentation:`, a **list of instrument-file
+stems**, one per voice (`tuple[str, ...]` on `Brief.instrumentation`). Each stem names a
+`data/instruments/<stem>.yaml`; the list length must equal `voice_count`. Absent = the
+keyboard default (no scored instrumentation). Mutually exclusive with `consort:`.
+
+**Consort** — genre/brief key `consort:`, a **single stem** naming a
+`data/consorts/<stem>.yaml`. It **supersedes** `instrumentation:` (operator ruling
+2026-06-26): its planner-facing binding drives the Scoring exactly as `instrumentation`
+does (byte-identical `.note`), while its mix half drives the post-engraving render. A
+solo two-hand keyboard is a consort. Naming BOTH `consort:` and `instrumentation:` is an
+authoring error.
+
+| Key | Value shape | Status |
 |---|---|---|
-| `keyboard` | Harpsichord, clavichord, or organ | [live] |
-| `strings` | String ensemble | [planned] |
-| `ensemble` | Mixed instrumental | [planned] |
+| `instrumentation:` | list of `data/instruments/` stems, one per voice | [live] |
+| `consort:` | one `data/consorts/` stem (supersedes instrumentation) | [live] |
 
 ## Keys
 
@@ -650,6 +690,16 @@ Single uppercase letter: `A` through `Z`. Invention uses A, B only.
 ---
 
 ## Voice Generation Concepts
+
+> **Term deferral.** `vocabulary.md` §7 retires **treatment** → **transform**: a
+> transform derives new material from a theme (augment, invert, retrograde,
+> fragment, …) and a *treatment* is a recipe that assigns one. That is the
+> canonical term; the `treatment` name and `TREATMENT_VOCABULARY` /
+> `data/treatments/treatments.yaml` below are **retained as-is only because the
+> one-engine unification (A002) that folds treatments into `transform` has not
+> landed yet**. This block documents the values the code accepts *today*. Note
+> also that "Section Labels" (below) label `vocabulary.md`-Sections (rhetorical
+> divisions, §1), not the code's atomic planning tile (see §17).
 
 Three distinct concepts, previously conflated under "treatment":
 

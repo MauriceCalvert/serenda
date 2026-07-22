@@ -61,7 +61,7 @@ def _plan(home: Key, seed: int, bass_idiom: str = "none") -> TowerPlan:
 def plan_tower(brief: ResolvedBrief) -> TowerPlan:
     """Plan the tower for ``brief`` (no note render) -- the prelude in the brief's
     home key, the seed picking the form AND the head. Deterministic per (home,
-    seed), so plan_spine, build_sections and render_body each call it and get the
+    seed), so plan_spine, build_spans and render_body each call it and get the
     same plan, timing and grid; only render_body then renders (render_tower_notes).
     ``brief.bass_idiom`` threads the Rameau pedal_leap low carrier ("none" =
     byte-identical)."""

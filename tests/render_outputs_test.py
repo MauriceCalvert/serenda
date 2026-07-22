@@ -3,7 +3,7 @@
 `X.mid` is the SCORE render: mechanical timing, the engraved surface with
 its composed ornament signs SOUNDED (deterministic trill realisation), no
 performance shaping. `X.human.mid` is the PERFORMANCE render: humanised,
-target dialect, ensemble mix. The `.note` keeps the signed, unexpanded
+target dialect, consort mix. The `.note` keeps the signed, unexpanded
 surface (byte-identity untouched).
 """
 

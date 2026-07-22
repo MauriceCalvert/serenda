@@ -1,5 +1,5 @@
 """The planner's compiler: bends, homecoming refusal, the doorstep lock, the
-arch, the connectors (docs/Tier4_Specs/prelude_planner.md; design sections
+arch, the connectors (docs/Tier4_Specs/prelude_planner.md; design spans
 4d-4g). Falsifiable: an unbent plan keeps the old key's chord at the seam (no
 leading tone), an unrefused plan keeps the wheel's closing tonic, an inert
 arch leaves the intensities flat, and an unbendable hop must throw naming the

@@ -225,7 +225,7 @@ def check_event_notes_applies_alteration() -> None:
     """A per-note alteration sharps/flats ONLY the realised MIDI it names; None
     leaves the line diatonic (falsifying: without the +1 the pitch is unchanged)."""
     import dataclasses
-    from exordium.exordium_section_events import event_notes
+    from exordium.exordium_span_events import event_notes
     from common.domain import ExordiumEvent
     base: ExordiumEvent = ExordiumEvent(
         voice=0, material="subject", onset=Fraction(0),

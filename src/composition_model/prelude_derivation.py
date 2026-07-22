@@ -30,7 +30,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model.base import ModelKnobs, PlanSections
+from composition_model.base import ModelKnobs, PlanSpans
 from composition_model.figuration import FigurationModel
 from composition_model.fortspinnung_subject_draw import draw_seatable_subject
 from figuration.figuration_spun_gesture import cell_seats_spans
@@ -108,7 +108,7 @@ class PreludeDerivationModel(FigurationModel):
     def generate_pair(
         self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
-        # The pair is drawn inside build_sections' seat loop: the gate needs the ledger
+        # The pair is drawn inside build_spans' seat loop: the gate needs the ledger
         # and the real grid, neither of which exists at this seam.
         return None
 
@@ -147,12 +147,12 @@ class PreludeDerivationModel(FigurationModel):
         ]
         return key_journey, cadences
 
-    def build_sections(
+    def build_spans(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
         scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         final: CadenceSpec = cadences[-1]
         body_end: int = total_bars - final.bars
         bl: Fraction = bar_length(metre=brief.metre)
@@ -197,7 +197,7 @@ class PreludeDerivationModel(FigurationModel):
         validate_figuration_invariants(
             figurations=found["specs"], cadences=cadences, total_bars=total_bars,
         )
-        return PlanSections(
+        return PlanSpans(
             entries=[], episodes=[], figurations=found["specs"],
             harmonic_grid=found["grid"],
         )

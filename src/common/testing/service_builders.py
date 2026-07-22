@@ -2,7 +2,7 @@
 
 The DTOs the service/shell ports take: SolverConfig (CounterpointSolver), Figure
 (FigureSource), CadencePolicy / CadenceTemplate, HumanisationProfile /
-RenderTarget (Humaniser), InstrumentReach / StringGeometry (forces). The
+RenderTarget (Humaniser), InstrumentReach / StringGeometry (playability). The
 loader-backed configs default to the canonical data and apply overrides via
 `dataclasses.replace`, which re-runs the DTO `__post_init__` so an invalid
 override is still rejected by the DTO rather than smuggled past it. `common` is
@@ -17,7 +17,7 @@ from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common.constants import CADENCE_POLICY_PATH, CADENCE_TEMPLATES_PATH
 from episode.figure_select import Figure
 from episode.solver_types import SolverConfig, SolverResult, load_solver_config
-from forces.playability import ActuatorReach, InstrumentReach, StringGeometry
+from playability.playability import ActuatorReach, InstrumentReach, StringGeometry
 from humanisation.profile import HumanisationProfile, load_profile
 from humanisation.target import RenderTarget, load_target
 

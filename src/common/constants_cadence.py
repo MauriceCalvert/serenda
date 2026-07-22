@@ -14,14 +14,14 @@ from common.constants_root import _ROOT
 # Cadence renderer (docs/Tier4_Specs/cadence_renderer.md)
 # ---------------------------------------------------------------------------
 
-# The instrument registry (the Forces axis, A003). One YAML per instrument;
-# the `forces:` genre surface validates its names against this directory and
+# The instrument registry (the Instrumentation axis, A003). One YAML per instrument;
+# the `instrumentation:` genre surface validates its names against this directory and
 # the driver loads each named file when scoring (voice_instrument_model.md S3).
 INSTRUMENTS_DIR: Path = _ROOT / "data" / "instruments"
-# The named-ensemble bundles (render_mix spec section 2): who-plays-what + the
-# render mix. A top-level data dir (not under humanisation/) because an ensemble
+# The named-consort bundles (render_mix spec section 2): who-plays-what + the
+# render mix. A top-level data dir (not under humanisation/) because an consort
 # crosses the A005 line -- its instrument binding composes, its mix renders.
-ENSEMBLES_DIR: Path = _ROOT / "data" / "ensembles"
+CONSORTS_DIR: Path = _ROOT / "data" / "consorts"
 
 # The cadence stamp formula table (moved here from formal_planner for
 # the N6 seam contract: the entry gate renders adjacent cadences ahead).
@@ -89,12 +89,12 @@ CADENCE_POLICY_PATH: Path = _ROOT / "data" / "cadences" / "policy.yaml"
 # Structural slots a cadence may fill (cadence_policy / policy.yaml keys).
 CADENCE_SLOT_FINAL: str = "final"
 CADENCE_SLOT_DOUBLE_BAR: str = "double-bar"
-CADENCE_SLOT_SECTION_END: str = "section-end"
+CADENCE_SLOT_SPAN_END: str = "span-end"
 CADENCE_SLOT_PHRASE_EXTENSION: str = "phrase-extension"
 CADENCE_SLOT_PHRASE_ANTECEDENT: str = "phrase-antecedent"
 CADENCE_SLOT_CODA: str = "coda"
 CADENCE_SLOTS: frozenset[str] = frozenset({
-    CADENCE_SLOT_FINAL, CADENCE_SLOT_DOUBLE_BAR, CADENCE_SLOT_SECTION_END,
+    CADENCE_SLOT_FINAL, CADENCE_SLOT_DOUBLE_BAR, CADENCE_SLOT_SPAN_END,
     CADENCE_SLOT_PHRASE_EXTENSION, CADENCE_SLOT_PHRASE_ANTECEDENT,
     CADENCE_SLOT_CODA,
 })
@@ -123,7 +123,7 @@ CADENCE_TELL_HEMIOLA: str = "hemiola"
 # structure -> slot tension thresholds (assign_slot). At/above PEAK an interior
 # arrival refuses to close (phrase-extension -> deceptive); below OPEN it stays
 # open (phrase-antecedent -> half / phrygian); between, it closes authentically
-# (section-end -> PAC / IAC). PEAK reuses the historical DC trigger (v1.3 item 9).
+# (span-end -> PAC / IAC). PEAK reuses the historical DC trigger (v1.3 item 9).
 CADENCE_PEAK_TENSION: float = 0.75
 CADENCE_OPEN_TENSION: float = 0.35
 

@@ -7,7 +7,7 @@ the dynamic CC)."""
 from fractions import Fraction
 
 from common.domain import EntrySpec
-from mix.ensemble import load_ensemble
+from mix.consort import load_consort
 from mix.resolve import (
     _build_ride,
     _ramp_whole,
@@ -16,7 +16,7 @@ from mix.resolve import (
     resolve_mix_plan,
 )
 
-_, _EM = load_ensemble("baroque_recorder_duo", voice_count=2)
+_, _EM = load_consort("baroque_recorder_duo", voice_count=2)
 
 
 def _grid(n: int) -> list[tuple[Fraction, Fraction, bool]]:

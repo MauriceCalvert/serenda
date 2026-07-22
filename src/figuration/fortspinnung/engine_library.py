@@ -140,7 +140,7 @@ def load_engine(name: str) -> Engine:
 
 
 def yaml_section(key: str) -> object:
-    """A top-level engines.yaml section by ``key`` (None when absent) -- the
+    """A top-level engines.yaml span by ``key`` (None when absent) -- the
     public seam the planner's data loaders (plan_data.py) parse from."""
     return _data().get(key)
 

@@ -24,7 +24,7 @@ from episode.voice_leading import (
 )
 
 # Data types (section 2) and the config loader (section 6.2) and the
-# grid/degree helpers (sections 1, 4.3, 7) live in cohesive siblings; re-import
+# grid/degree helpers (spans 1, 4.3, 7) live in cohesive siblings; re-import
 # them so `episode.solver_types.<name>` stays the public path.
 from episode.solver_types_data import (
     EpisodeKnot,

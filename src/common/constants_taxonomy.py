@@ -59,7 +59,7 @@ FORTSPINNUNG_IDIOM: str = "fortspinnung"
 CONTINUOUS_FLOW_IDIOMS: frozenset[str] = frozenset({"suspension_chain", "dialogue"})
 
 # The pedal idiom name. On the figuration Form the pedal idiom renders "as a
-# section" (operator 2026-07-12): the figuration model splits the body into
+# span" (operator 2026-07-12): the figuration model splits the body into
 # alternating drone (pedal family) and walking-bass (walk family) blocks rather
 # than one whole-piece drone. Named so the model's render dispatch references one
 # spelling (like FORTSPINNUNG_IDIOM).

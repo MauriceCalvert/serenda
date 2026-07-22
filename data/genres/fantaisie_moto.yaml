@@ -31,9 +31,9 @@ opening_octave:      4
 development_journey_major: [V, vi, ii]
 development_journey_minor: [v, III, iv]
 
-# Bind the harpsichord ensemble (data/ensembles/harpsichord.yaml) so the piece is
-# PUBLISHABLE (publisher requires an ensemble for the Werckmeister/415 FLAC render);
+# Bind the harpsichord consort (data/consorts/harpsichord.yaml) so the piece is
+# PUBLISHABLE (publisher requires an consort for the Werckmeister/415 FLAC render);
 # it supersedes forces and feeds the same compass clamp. The audition already renders
-# through --ensemble harpsichord, so this only makes compose + publish consistent.
-ensemble:            harpsichord
+# through --consort harpsichord, so this only makes compose + publish consistent.
+consort:            harpsichord
 

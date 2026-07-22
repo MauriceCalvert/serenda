@@ -3,7 +3,7 @@
 Builds the model-agnostic spine (key_planner -> arc_planner ->
 cadence_planner) then hands off to the composition_model strategy
 (registry dispatch on brief.composition_model, genre_pluralism.md S11):
-the model builds its own sections, runs its invariant subset
+the model builds its own spans, runs its invariant subset
 (planner.plan_invariants, mirroring validation/formal_plan.als), and
 builds the harmonic grid over them. Spec: docs/Tier4_Specs/planner.md.
 """
@@ -27,7 +27,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model import PlanSections, get_model
+from composition_model import PlanSpans, get_model
 # Re-exported for external callers and the figuration_test fixtures, which
 # import the invariant validators from formal_planner (their historical home).
 from planner.plan_invariants import (  # noqa: F401
@@ -193,7 +193,7 @@ def plan(
         scoring=scoring,
     )
     # The Form-axis grammar owns its spine (the key journey + cadence plan)
-    # and its sections (genre_pluralism.md S11; registry dispatch, not a
+    # and its spans (genre_pluralism.md S11; registry dispatch, not a
     # branch). The default spine is the shared allocate+plan_cadences; the
     # periodic model overrides it for binary I->V || V->I motion.
     model = get_model(brief.composition_model)
@@ -218,7 +218,7 @@ def plan(
     )
     # Let the model re-place its key arrivals now the spine is known (the imitative
     # model snaps them onto development-entry starts so nothing straddles a key
-    # change; the default is a no-op). Done HERE so the sections and the trace below
+    # change; the default is a no-op). Done HERE so the spans and the trace below
     # both read the aligned journey.
     key_journey = model.align_journey(
         key_journey=key_journey, pair=pair,
@@ -237,7 +237,7 @@ def plan(
     content_rng: random.Random = random.Random(
         brief.seed + SEED_CONTENT_VARIANT_SALT
     )
-    sections: PlanSections = model.build_sections(
+    spans: PlanSpans = model.build_spans(
         brief=brief,
         pair=pair,
         scoring=scoring,
@@ -254,25 +254,25 @@ def plan(
         voice_count=brief.voice_count,
         total_bars=bars,
         bar_length=bl,
-        entries=sections.entries,
-        episodes=sections.episodes,
+        entries=spans.entries,
+        episodes=spans.episodes,
         cadences=cadences,
         arc=arc,
-        harmonic_grid=sections.harmonic_grid,
+        harmonic_grid=spans.harmonic_grid,
         coverage_validated=True,
-        figurations=sections.figurations,
+        figurations=spans.figurations,
         # A figuration/tour genre carries its modulating journey inside its tower
         # (entries/episodes empty), so record it for the annotation's Tonal channel;
         # an imitative genre's keys already live in its entries/cadences (leave ()).
         key_areas=(
-            tuple(key_journey) if not sections.entries and not sections.episodes else ()
+            tuple(key_journey) if not spans.entries and not spans.episodes else ()
         ),
     )
     tracer.trace_decision(
         f"L1 KeyJourney: " + " ".join(f"{k}@{b}" for b, k in key_journey)
     )
     trace_harmonic_grid(
-        harmonic_grid=sections.harmonic_grid,
+        harmonic_grid=spans.harmonic_grid,
         bar_length=bl,
         tracer=tracer,
     )

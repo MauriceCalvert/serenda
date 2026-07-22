@@ -326,16 +326,16 @@ behaviour.
 
 The driver loads **two scoring paths** (v1.7 Forces, A003): the default
 `keyboard_scoring()` (the duet — one body, both hands) when a genre
-names no `forces:`, and `scoring_from_forces()` (one monophonic
+names no `instrumentation:`, and `scoring_from_instrumentation()` (one monophonic
 instrument per voice) when it does. So a monophonic consort's per-voice ranges
-become live data the moment a genre names `forces:`, and the range of each
+become live data the moment a genre names `instrumentation:`, and the range of each
 scored instrument is then enforced per voice (§8, #0074). The rest of the
 collection — the violin family (`viola`, `cello`), the viol consort
 (`viol_treble` / `viol_tenor` / `viol_bass` / `violone`), the plucked `harp`,
 the unscored winds (the recorder family, `oboe`), the natural brass (`trumpet_natural`,
 `horn_natural`), and the other keyboards (`piano`, `clavichord`) — is a
 documented library no genre scores yet: each one's `range` would be live the
-moment a `forces:` or ensemble named it; everything past `range` (reach,
+moment a `instrumentation:` or consort named it; everything past `range` (reach,
 polyphony, the harmonic lock) is still inert (below). The natural trumpet and horn now carry their
 harmonic-series pitch lock as data (`harmonics_fundamental`, §4.4, #0106),
 enforced by `harmonic_veto` — so the model expresses *which* pitches they can

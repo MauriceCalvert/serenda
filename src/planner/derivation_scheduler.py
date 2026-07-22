@@ -114,7 +114,7 @@ def derivation_regions(*, body_end: int) -> DerivationRegions:
     # Depart into the dominant ~_DEPART_FRAC through the body, clamped to keep >= 2 home
     # development bars before it AND >= 2 dominant development bars after it. When the
     # development is too short to host a mid-departure, fall back to the RETURN region --
-    # the dominant excursion is then the recall section (a short-piece degradation).
+    # the dominant excursion is then the recall span (a short-piece degradation).
     lo: int = _OPENING_BARS + _MIN_HOME_DEV_BARS + 1
     hi: int = dev_end - _MIN_HOME_DEV_BARS
     raw: int = round(body_end * _DEPART_FRAC)

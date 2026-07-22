@@ -78,7 +78,7 @@ def _draw_bar_class(*, content_rng: RngSource, opening: bool) -> str:
     return content_rng.choice(_ARIOSO_CLASS_POOL)
 
 
-def draw_arioso_sections(
+def draw_arioso_spans(
     *,
     figurations: list[FigurationSpec],
     pair: GeneratedSubjectPair,
@@ -114,7 +114,7 @@ def draw_arioso_sections(
     assert mel_lo < mel_hi, (
         f"the arioso singing tessitura [{_ARIOSO_MELODY_FLOOR}, {_ARIOSO_MELODY_CEIL}] "
         f"does not fit the melody instrument's born-in-compass band [{born_lo}, "
-        f"{born_hi}]; widen the tessitura or check the ensemble range"
+        f"{born_hi}]; widen the tessitura or check the consort range"
     )
     mel_targets: tuple[int, ...] = plan_register_trajectory(
         contour=contour, register_offset=register_offset, n=total_bars,

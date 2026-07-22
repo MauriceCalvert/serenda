@@ -1,7 +1,7 @@
 """Compact-YAML writer for a generated subject pair (loadable by subject_library).
 
 Split out of subject_writer.py under M008. The oversized write_yaml was
-decomposed into one emitter per YAML section; each emitter APPENDS its lines to
+decomposed into one emitter per YAML span; each emitter APPENDS its lines to
 the shared list in the original order, so the file bytes are unchanged (a pure
 size refactor). write_yaml and its _build_* helpers are re-exported from the
 subject_writer facade.

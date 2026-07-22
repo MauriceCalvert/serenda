@@ -446,19 +446,19 @@ def build_manifest(affect: str, genre: str) -> dict:
     return {
         "groups": groups_out,
         "archetype_applicable": _archetype_applicable(genre=genre),
-        **_genre_ensemble_meta(genre=genre),
+        **_genre_consort_meta(genre=genre),
     }
 
 
-def _genre_ensemble_meta(genre: str) -> dict:
-    """The genre facts the toolbar's ensemble selector needs (genre-aware, so it
+def _genre_consort_meta(genre: str) -> dict:
+    """The genre facts the toolbar's consort selector needs (genre-aware, so it
     reloads with the manifest on every genre change).
 
-    ``genre_voice_count`` filters the ensemble list to the consorts that fit
-    (an ensemble binds one instrument per voice). ``genre_ensemble`` is the
+    ``genre_voice_count`` filters the consort list to the consorts that fit
+    (an consort binds one instrument per voice). ``genre_consort`` is the
     genre's OWN default consort (or None = keyboard), shown on the "default"
-    entry. ``genre_has_forces`` flags a genre that pins an inline ``forces:``
-    list: the resolver forbids naming both forces and an ensemble, so an
+    entry. ``genre_has_instrumentation`` flags a genre that pins an inline ``instrumentation:``
+    list: the resolver forbids naming both instrumentation and an consort, so an
     override is impossible there and the control greys out. Defensive: external
     YAML."""
     path: Path = ROOT / "data" / "genres" / f"{genre}.yaml"
@@ -469,15 +469,15 @@ def _genre_ensemble_meta(genre: str) -> dict:
     assert voice_count in {2, 3}, (
         f"genre {genre!r} voice_count must be 2 or 3, got {voice_count!r}"
     )
-    ensemble: object = doc.get("ensemble")
-    assert ensemble is None or (isinstance(ensemble, str) and ensemble), (
-        f"genre {genre!r} ensemble must be a non-empty string or absent, "
-        f"got {ensemble!r}"
+    consort: object = doc.get("consort")
+    assert consort is None or (isinstance(consort, str) and consort), (
+        f"genre {genre!r} consort must be a non-empty string or absent, "
+        f"got {consort!r}"
     )
     return {
         "genre_voice_count": voice_count,
-        "genre_ensemble": ensemble,
-        "genre_has_forces": "forces" in doc,
+        "genre_consort": consort,
+        "genre_has_instrumentation": "instrumentation" in doc,
     }
 
 
@@ -1093,20 +1093,20 @@ def meta() -> dict:
             "keys": [str(k) for k in doc.get("key_set", [])],
             "default_tension_curve": doc.get("default_tension_curve", ""),
         }
-    # The ensemble (consort) registry: each data/ensembles/<name>.yaml bound to
+    # The consort (consort) registry: each data/consorts/<name>.yaml bound to
     # its voice count (the length of its `voices` list). The toolbar offers an
-    # ensemble only for a genre whose voice_count matches, because an ensemble
-    # binds exactly one instrument per voice (src/mix/ensemble.py load_ensemble).
-    ensembles: dict[str, int] = {}
-    ens_dir: Path = ROOT / "data" / "ensembles"
+    # consort only for a genre whose voice_count matches, because an consort
+    # binds exactly one instrument per voice (src/mix/consort.py load_consort).
+    consorts: dict[str, int] = {}
+    ens_dir: Path = ROOT / "data" / "consorts"
     if ens_dir.exists():
         for p in sorted(ens_dir.glob("*.yaml")):
             doc = load_yaml(path=p)
             voices: object = doc.get("voices") if isinstance(doc, dict) else None
             assert isinstance(voices, list) and voices, (
-                f"Malformed ensemble file (need a non-empty 'voices' list): {p}"
+                f"Malformed consort file (need a non-empty 'voices' list): {p}"
             )
-            ensembles[p.stem] = len(voices)
+            consorts[p.stem] = len(voices)
     curves_doc: object = load_yaml(
         path=ROOT / "data" / "rhetoric" / "tension_curves.yaml",
     )
@@ -1116,7 +1116,7 @@ def meta() -> dict:
         "affects": affects,
         "curves": sorted(curves_doc.keys()),
         "archetypes": ["scalar", "triadic", "chromatic", "compound", "sequence"],
-        "ensembles": ensembles,
+        "consorts": consorts,
         "default_tempo_bpm": 96,
     }
 

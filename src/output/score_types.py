@@ -89,8 +89,8 @@ class ScoreHeader:
     tempo_bpm:     int
     composer:      str                   # page credit, "AMC yy/mm/dd" (operator ruling 2026-07-03)
     key_regions:   tuple[KeyRegion, ...] # printed signature spans, contiguous
-    section_marks: tuple[int, ...]       # bars whose CLOSING barline is the
-                                         # light-light double (section ends)
+    span_marks: tuple[int, ...]       # bars whose CLOSING barline is the
+                                         # light-light double (span ends)
 
     def __post_init__(self) -> None:
         assert self.total_bars >= 1, f"total_bars {self.total_bars} < 1"

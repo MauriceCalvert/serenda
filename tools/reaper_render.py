@@ -9,13 +9,13 @@ clones it across the piece's voices -- one voice per track on its own clean MIDI
 channel (no channel remapping by hand) -- then renders via
 `reaper.exe -renderproject`, which renders and exits on its own.
 
-    # render an existing multitrack .mid through a per-voice ensemble (fx_sources):
+    # render an existing multitrack .mid through a per-voice consort (fx_sources):
     python tools/reaper_render.py --mid output/.../florence.human.mid \
-        --ensemble florence --out mix.flac
+        --consort florence --out mix.flac
 
     # or compose first, then render:
     python tools/reaper_render.py \
-        --genre invention --ensemble baroque_recorder_duo --target vcsl_recorder \
+        --genre invention --consort baroque_recorder_duo --target vcsl_recorder \
         --seed 42 --key C --out mix.flac
 
 FLAC is the project's render standard: the base project (an fx_source .rpp) carries
@@ -298,7 +298,7 @@ def assert_dynamics_present(mid: "mido.MidiFile") -> None:
         assert _voice_has_dynamics(track), (
             f"voice {v}: no moving CC{_DYNAMIC_CC} dynamic stream over its first "
             f"{_DYNAMICS_CHECK_NOTES} notes -- this render would be dead-flat. Compose "
-            f"the ensemble through its cc dynamic target (e.g. --target vpo) so the "
+            f"the consort through its cc dynamic target (e.g. --target vpo) so the "
             f"dynamic curve reaches the sampler; pass --allow-flat-dynamics only for a "
             f"true velocity/plucked render (harpsichord, organ)."
         )
@@ -332,9 +332,9 @@ def _midi_item_node(voice: _VoiceMidi, ppq: int, length_s: float,
 
 def _set_volpan(track: Node, pan: float, volume: float = 1.0) -> None:
     """Set the track's static VOLPAN seat (spec section 5.3): replace the existing
-    VOLPAN leaf's volume+pan fields, or insert one. `pan` is the ensemble's lateral
+    VOLPAN leaf's volume+pan fields, or insert one. `pan` is the consort's lateral
     seat in [-1, 1]; `volume` is its static linear gain (1.0 = unity/0 dB), the
-    ensemble voice's `level_db` seat as `10**(level_db/20)`. Both are static -- they
+    consort voice's `level_db` seat as `10**(level_db/20)`. Both are static -- they
     never change with the lead (the dynamic role ride is the separate <VOLENV>,
     section 5.2). BOTH the replace and insert branches must carry the volume, else a
     prototype that already ships a VOLPAN silently stays at unity."""
@@ -530,7 +530,7 @@ def clone_one_specs(prototype: Node, mid: "mido.MidiFile",
                     only_voice: int | None) -> list[VoiceTrackSpec]:
     """The degenerate single-instrument path (spec section 5.5): one saved track
     cloned across every voice, centre pan, no reverb send. The `--template` flow
-    with no ensemble -- a flat consort with the same instrument on every line."""
+    with no consort -- a flat consort with the same instrument on every line."""
     voices: list["mido.MidiTrack"] = _voice_tracks(mid)
     assert voices, "the MIDI has no sounding voices to render"
     voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
@@ -563,7 +563,7 @@ def _find_first_track(nodes: list[Node]) -> Node | None:
 
 def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     """Compose the genre and return its .mid path AND the resolved brief (so the
-    caller can read the brief's ensemble for the per-voice host build)."""
+    caller can read the brief's consort for the per-voice host build)."""
     from driver import compose, GENRES_DIR, AFFECTS_DIR
     from brief.brief_resolver import resolve
     from humanisation.target import load_target
@@ -572,11 +572,11 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     brief_dict: dict = {"genre": args.genre, "affect": args.affect,
                         "home_key": args.key, "tension_curve": "arch",
                         "seed": args.seed}
-    # Override the genre's ensemble (e.g. to audition a duck-magnitude variant).
-    # The override supersedes the genre's ensemble: in the resolved brief and the
+    # Override the genre's consort (e.g. to audition a duck-magnitude variant).
+    # The override supersedes the genre's consort: in the resolved brief and the
     # compose, so the per-voice host build below reads it (render_mix spec 2).
-    if getattr(args, "ensemble", None):
-        brief_dict["ensemble"] = args.ensemble
+    if getattr(args, "consort", None):
+        brief_dict["consort"] = args.consort
     resolved = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                        brief=brief_dict)
     result = compose(brief_dict=brief_dict, output_dir=out_dir, trace=False,
@@ -596,18 +596,18 @@ def _parsed_first_track(path: str, cache: dict[str, Node]) -> Node:
     return cache[path]
 
 
-def _ensemble_specs(host: "ReaperHost", ensemble_name: str, ensemble_mix,
+def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
                     mid: "mido.MidiFile",
                     only_voice: int | None) -> tuple[list[VoiceTrackSpec], list[Node]]:
-    """Build the per-voice track specs from the ensemble + reaper.yaml (M4): each
+    """Build the per-voice track specs from the consort + reaper.yaml (M4): each
     voice's base track is its mix's fx_sources `.rpp`, its pan/send from the
-    ensemble. Returns the specs and the base project nodes (the first fx_source's
+    consort. Returns the specs and the base project nodes (the first fx_source's
     project, for its render settings)."""
     voices: list["mido.MidiTrack"] = _voice_tracks(mid)
     assert voices, "the MIDI has no sounding voices to render"
-    assert len(voices) == len(ensemble_mix.mixes), (
-        f"the .mid has {len(voices)} voices but ensemble {ensemble_name!r} binds "
-        f"{len(ensemble_mix.mixes)}; they must match"
+    assert len(voices) == len(consort_mix.mixes), (
+        f"the .mid has {len(voices)} voices but consort {consort_name!r} binds "
+        f"{len(consort_mix.mixes)}; they must match"
     )
     voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
     indices: list[int] = (
@@ -619,17 +619,17 @@ def _ensemble_specs(host: "ReaperHost", ensemble_name: str, ensemble_mix,
     cache: dict[str, Node] = {}
     specs: list[VoiceTrackSpec] = []
     for i in indices:
-        mix_stem: str = ensemble_mix.mixes[i].name
-        rpp: Path = _resolve_fx(host.fx_source_for(mix_stem, ensemble_name))
+        mix_stem: str = consort_mix.mixes[i].name
+        rpp: Path = _resolve_fx(host.fx_source_for(mix_stem, consort_name))
         assert rpp.exists(), (
             f"reaper.yaml fx_sources[{mix_stem!r}] -> {rpp}, but that file does not "
             f"exist at render time; save the instrument's REAPER project there")
         specs.append(VoiceTrackSpec(
             prototype=_parsed_first_track(str(rpp), cache), voice=voice_midis[i],
-            pan=ensemble_mix.pans[i], send=ensemble_mix.sends[i],
-            level_db=ensemble_mix.levels[i], name=f"Voice {i + 1}"))
+            pan=consort_mix.pans[i], send=consort_mix.sends[i],
+            level_db=consort_mix.levels[i], name=f"Voice {i + 1}"))
     base_path: Path = _resolve_fx(
-        host.fx_source_for(ensemble_mix.mixes[indices[0]].name, ensemble_name))
+        host.fx_source_for(consort_mix.mixes[indices[0]].name, consort_name))
     base_nodes: list[Node] = parse_rpp(base_path.read_text(encoding="utf-8"))
     return specs, base_nodes
 
@@ -692,11 +692,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="REAPER project + headless render")
     parser.add_argument("--template", type=Path,
                         help="saved REAPER project/track template (clone-one path; "
-                             "omit to use the ensemble's per-voice fx_sources)")
+                             "omit to use the consort's per-voice fx_sources)")
     parser.add_argument("--mid", type=Path, help="multitrack MIDI to render")
     parser.add_argument("--genre", type=str, help="compose this genre instead")
-    parser.add_argument("--ensemble", type=str, default=None,
-                        help="override the genre's ensemble (audition a variant)")
+    parser.add_argument("--consort", type=str, default=None,
+                        help="override the genre's consort (audition a variant)")
     parser.add_argument("--target", type=str, help="render target descriptor")
     parser.add_argument("--affect", type=str, default="Freude")
     parser.add_argument("--seed", type=int, default=42)
@@ -743,25 +743,25 @@ def main() -> None:
     bpm: float = _tempo_bpm(mid)
     ppq: int = mid.ticks_per_beat
 
-    # The ensemble comes from the composed genre (resolved) OR, on the --mid path
-    # (no compose), directly from --ensemble -- so an existing .human.mid renders
+    # The consort comes from the composed genre (resolved) OR, on the --mid path
+    # (no compose), directly from --consort -- so an existing .human.mid renders
     # through its consort's per-voice fx_sources without recomposing.
-    ensemble_name: str | None = getattr(resolved, "ensemble", None) or args.ensemble
+    consort_name: str | None = getattr(resolved, "consort", None) or args.consort
     reverb_nodes: list[Node] | None = None
     host = None
-    if ensemble_name is not None and args.template is None:
+    if consort_name is not None and args.template is None:
         from mix.reaper_host import load_reaper_host
-        from mix.ensemble import load_ensemble
+        from mix.consort import load_consort
         host = (load_reaper_host(args.reaper_config) if args.reaper_config
                 else load_reaper_host())
         # voice_count from the composed brief, else the sounding voices of the .mid.
         voice_count: int = (
             resolved.voice_count if resolved is not None
             else len(_voice_tracks(mid)))
-        _binding, ensemble_mix = load_ensemble(
-            ensemble_name, voice_count=voice_count)
-        specs, base_nodes = _ensemble_specs(
-            host, ensemble_name, ensemble_mix, mid, args.voice)
+        _binding, consort_mix = load_consort(
+            consort_name, voice_count=voice_count)
+        specs, base_nodes = _consort_specs(
+            host, consort_name, consort_mix, mid, args.voice)
         if args.reverb and host.reverb_bus is not None:
             # Resolve like fx_sources (repo-root-relative unless absolute), so a
             # committed repo-relative reverb_bus travels with the repo and works
@@ -774,7 +774,7 @@ def main() -> None:
             reverb_nodes = parse_rpp(reverb_rpp.read_text(encoding="utf-8"))
     else:
         assert args.template is not None and args.template.exists(), (
-            f"no ensemble on the genre (or --template given): pass --template with "
+            f"no consort on the genre (or --template given): pass --template with "
             f"one configured instrument track for the clone-one path")
         base_nodes = parse_rpp(args.template.read_text(encoding="utf-8"))
         prototype: Node | None = _find_first_track(base_nodes)

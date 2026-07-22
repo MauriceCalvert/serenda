@@ -183,8 +183,8 @@ floor C2–D3; solo states: ≤2 octaves, LH floor lifted. Homorhythm ⇔ tutti.
   they are deliberately NOT engine cadences, so the budget-demotion default
   never sees them and the checker's cadence-scoped error tier (D012) does not
   harden them.
-- **`build_sections`**: emits the segment plans as the model's own frozen
-  dataclasses (a `RitornelloPlan` carried alongside `PlanSections.figurations`
+- **`build_spans`**: emits the segment plans as the model's own frozen
+  dataclasses (a `RitornelloPlan` carried alongside `PlanSpans.figurations`
   spans that mirror the segment grid, so `validate_figuration_invariants`'
   coverage contract — figuration ∪ cadence bars own every bar exactly once —
   holds), and **builds the HarmonicGrid DIRECTLY** (confirmed supported:

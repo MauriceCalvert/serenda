@@ -135,7 +135,7 @@ def check_minuet_composes_symmetric_binary(dirs):
 
 def check_periodic_performs_once_no_reprises():
     """The dance is performed ONCE -- no reprises (operator 2026-07-10): the
-    render matches the each-section-once engraved score, since the notation
+    render matches the each-span-once engraved score, since the notation
     writers draw no repeat barline. Falsifiable: the pre-ruling binary dance
     returned its two halves [(1, 8), (9, 16)]; every model now performs once."""
     from composition_model import MODELS

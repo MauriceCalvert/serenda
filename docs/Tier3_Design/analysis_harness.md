@@ -508,7 +508,7 @@ as the record.
    imitation lag, bass step-profile) feature table. But the RH:LH split is **2-hand-keyboard
    only** — Corelli/Vivaldi strings (3–4 independent parts) mis-split under a
    2-longest-tracks heuristic. So voice-role assignment must be **work-set-declared** (e.g.
-   bass = lowest continuo track; ensemble vs 2-hand), not a fixed RH/LH split — or the RH/LH
+   bass = lowest continuo track; consort vs 2-hand), not a fixed RH/LH split — or the RH/LH
    features are scoped to keyboard work-sets. Keep one superset table, but the *voice model*
    is the real decision. *Recommend: one superset, work-set-declared voice roles.*
 

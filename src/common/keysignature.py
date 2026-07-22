@@ -8,7 +8,7 @@ profiles, with no data-layer coupling. Feed it notes as (midi, duration) pairs
 (`InferKeySignature.find_key_signature`).
 
 The tonal profiles emphasise tonic/dominant harmony; the whole-piece key is the
-duration-weighted, cadence-weighted vote across overlapping sections. This is far more
+duration-weighted, cadence-weighted vote across overlapping spans. This is far more
 robust than "the final bass note is the tonic", which a stray inversion or a coda
 flourish (or an out-of-range marker note) can defeat.
 """
@@ -31,39 +31,39 @@ KEY_PC: dict[str, int] = {
 }
 _ENHARMONIC = {"C#": "Db", "D#": "Eb", "F#": "Gb", "G#": "Ab", "A#": "Bb",
                "Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#"}
-_SEGMENT_LEN = 16    # target section length (in whole-note-duration units)
-_OVERLAP = 4         # section overlap
+_SEGMENT_LEN = 16    # target span length (in whole-note-duration units)
+_OVERLAP = 4         # span overlap
 
 
 class InferKeySignature:
     """Whole-piece key inference by duration-weighted tonal-profile correlation, voted
-    across overlapping sections with a bias toward the final (cadential) section."""
+    across overlapping spans with a bias toward the final (cadential) span."""
 
     def find_key_signature(self, notes: list) -> tuple[str, str]:
         """(key_name, mode) for the piece. `notes` = objects with `.midiNote`/`.Duration`."""
         assert notes, "find_key_signature: no notes to infer a key from"
-        sections = self._segment(notes)
-        section_keys = [self._analyse(section) for section in sections]
-        return self._aggregate(section_keys)
+        spans = self._segment(notes)
+        span_keys = [self._analyse(span) for span in spans]
+        return self._aggregate(span_keys)
 
     def _segment(self, notes: list) -> list[list]:
-        """Split into overlapping sections of ~equal total duration (whole-piece if short)."""
-        sections: list[list] = []
+        """Split into overlapping spans of ~equal total duration (whole-piece if short)."""
+        spans: list[list] = []
         current: list = []
         dur = 0.0
         for i, note in enumerate(notes):
             current.append(note)
             dur += note.Duration
             if dur >= _SEGMENT_LEN:
-                sections.append(current)
+                spans.append(current)
                 current = notes[max(0, i - _OVERLAP + 1):i + 1]
                 dur = sum(n.Duration for n in current)
         if current:
-            sections.append(current)
-        return sections
+            spans.append(current)
+        return spans
 
     def _analyse(self, notes: list) -> tuple[str, str]:
-        """Best (key_name, mode) for one section by tonal-profile cosine similarity."""
+        """Best (key_name, mode) for one span by tonal-profile cosine similarity."""
         counts = np.array(self._pc_durations(notes), dtype=float)
         scores: dict[tuple[str, str], float] = {}
         for mode, profile in (("major", _MAJOR_PROFILE), ("minor", _MINOR_PROFILE)):
@@ -74,7 +74,7 @@ class InferKeySignature:
         return self._ENH(best[0]), best[1]
 
     def _aggregate(self, keys: list[tuple[str, str]]) -> tuple[str, str]:
-        """Vote across sections; later sections weigh more, the last section most."""
+        """Vote across spans; later spans weigh more, the last span most."""
         weights = [1.0 + 0.5 * i for i in range(len(keys))]
         weights[-1] += 1.0
         tally: Counter = Counter()

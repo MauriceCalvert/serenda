@@ -1,4 +1,4 @@
-"""B-section specials: the lament launch, the chromatic-lift bar, the interior
+"""B-span specials: the lament launch, the chromatic-lift bar, the interior
 solo close (bwv1054_grammar.md S5/S6).
 
 The lament fuses the orchestral one-quarter-per-bar bass into the LH root-low

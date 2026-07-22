@@ -32,7 +32,7 @@ seeds draw different real Bach openings, so the whole piece differs, not just it
 cadence (the seed-near-determinism the earlier fixed arpeggio left). "Gestures, not
 templates" (operator 2026-07-12): the cell is a drawn gesture, never a hand-authored
 degree/harmony template. Determinism (A005): the gesture is drawn ONCE in the planner
-(build_sections, off content_rng) and carried on the spans; the executor draws no RNG.
+(build_spans, off content_rng) and carried on the spans; the executor draws no RNG.
 Single home key (v1): the travel is the arch's harmonic-function + textural journey, not
 key modulation.
 """
@@ -61,7 +61,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from figuration.figuration_renderer import render_figuration
 from figuration.melody_core.melody_head import choose_head
 from planner.harmonic_planner import plan_harmonic_grid
@@ -94,7 +94,7 @@ def _spun_span(
 ) -> FigurationSpec:
     """A HEAD/SPIN span in the spun_gesture family. ``spun_cell`` is left None here --
     the phase layout is a fixed function of the length (no RNG, so the budget assert is
-    testable standalone); the planner draws the mined cell in build_sections (A005) and
+    testable standalone); the planner draws the mined cell in build_spans (A005) and
     fills it onto every spun span before rendering."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
@@ -185,12 +185,12 @@ class PreludeArchModel(CompositionModel):
     ) -> GeneratedSubjectPair | None:
         return None
 
-    def build_sections(
+    def build_spans(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
         scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         final: CadenceSpec = cadences[-1]
         spans: list[FigurationSpec] = _phase_spans(
             home_key=brief.home_key, body_end=total_bars - final.bars,
@@ -220,7 +220,7 @@ class PreludeArchModel(CompositionModel):
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
         )
-        return PlanSections(
+        return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
         )
 
@@ -240,5 +240,5 @@ class PreludeArchModel(CompositionModel):
                 figure_family=family, tracer=tracer,
             )
             notes.extend(phase_notes)
-            tracer.trace_render_section(spec=fg, notes=phase_notes, plan=plan)
+            tracer.trace_render_span(spec=fg, notes=phase_notes, plan=plan)
         return notes

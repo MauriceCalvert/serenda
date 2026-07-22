@@ -15,22 +15,22 @@ from scorer.evaluation_scorer import PieceScores
 
 
 def _force(brief: ResolvedBrief) -> str:
-    """The Forces axis value (S4): a bare keyboard render is `keyboard`; a
-    consort binding (forces / ensemble) is `ensemble`. Never a keyboard render
+    """The Instrumentation axis value (S4): a bare keyboard render is `keyboard`; a
+    consort binding (instrumentation / consort) is `consort`. Never a keyboard render
     mislabelled as a consort."""
-    consort: bool = brief.forces is not None or brief.ensemble is not None
-    return "ensemble" if consort else "keyboard"
+    consort: bool = brief.instrumentation is not None or brief.consort is not None
+    return "consort" if consort else "keyboard"
 
 
 def _instrument(brief: ResolvedBrief) -> str:
-    """The sounding instrument(s) (S4): the ensemble name when one is bound, else
-    the per-voice forces consort (distinct instruments joined), else the keyboard
+    """The sounding instrument(s) (S4): the consort name when one is bound, else
+    the per-voice instrumentation consort (distinct instruments joined), else the keyboard
     default. Sourced from the actual binding -- replaces the retired scalar
     instrument_profile.name, which labelled every consort a `harpsichord`."""
-    if brief.ensemble is not None:
-        return brief.ensemble
-    if brief.forces is not None:
-        return " + ".join(dict.fromkeys(brief.forces))   # order-preserving unique
+    if brief.consort is not None:
+        return brief.consort
+    if brief.instrumentation is not None:
+        return " + ".join(dict.fromkeys(brief.instrumentation))   # order-preserving unique
     return "harpsichord"
 
 

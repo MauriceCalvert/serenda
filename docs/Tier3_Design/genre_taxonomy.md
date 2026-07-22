@@ -390,7 +390,7 @@ The last milestone; unlocks mixed-idiom occasions and the operator's
   harmony lives in the modulating grid, not a `(1,)*N` placeholder progression), and
   the RENDER path is unified — the shared `FigurationModel.render_body` renders both
   the bar-tiled figure spans and the continuous tower section (via
-  `render_continuous_section`), so `FortspinnungModel` contributes PLANNING seams
+  `render_continuous_span`), so `FortspinnungModel` contributes PLANNING seams
   only. Byte-identical (`fortspinnung_C_42` note-stream sha unchanged). The full
   balloon — hoisting the tower's chord-grained tour/engine/head-rider LOGIC up into
   the bar-quantised figure engine — was DECLINED: the two note generators are

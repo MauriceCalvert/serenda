@@ -35,18 +35,18 @@ def parse_recipes(data: object, *, source: str) -> Recipes:
         f"{sorted(data) if isinstance(data, dict) else type(data).__name__}")
     verbs: dict[str, VerbRecipe] = {
         name: _verb(name, raw, source=source)
-        for name, raw in _section(data["verbs"], where=f"{source}: verbs").items()}
+        for name, raw in _span(data["verbs"], where=f"{source}: verbs").items()}
     known_verbs: frozenset[str] = frozenset(verbs)
     devices = {
         name: parse_device(name, raw, known_verbs=known_verbs, source=source)
-        for name, raw in _section(data["devices"], where=f"{source}: devices").items()}
+        for name, raw in _span(data["devices"], where=f"{source}: devices").items()}
     rules: dict[str, RuleRecipe] = {
         name: _rule(name, raw, source=source)
-        for name, raw in _section(data["rules"], where=f"{source}: rules").items()}
+        for name, raw in _span(data["rules"], where=f"{source}: rules").items()}
     return Recipes(verbs=verbs, devices=devices, rules=rules)
 
 
-def _section(raw: object, *, where: str) -> dict:
+def _span(raw: object, *, where: str) -> dict:
     assert isinstance(raw, dict) and raw, f"{where} must be a non-empty map"
     return raw
 

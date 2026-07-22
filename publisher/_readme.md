@@ -32,7 +32,7 @@ This file is the *operational* overview and how-to; those are the *what-must-hol
 - **Compose** is the engine's job (`src/`, driven by
   [`../tools/compose.py`](../tools/compose.py)). It is deterministic and
   timbre-agnostic — it emits notes, not sounds.
-- **Render** voices a performance `.human.mid` through an **ensemble** of
+- **Render** voices a performance `.human.mid` through an **consort** of
   per-voice Sforzando instruments and records it to FLAC, headless, in REAPER.
 - **Publish** runs compose → render → engrave and collects every artifact into
   one dated, branded folder.
@@ -41,17 +41,17 @@ Two hard rules the render edge enforces (it throws, never degrades — *fallback
 a sin*):
 
 1. **Renders are always on the `.human.mid`**, never the mechanical `.mid`.
-2. **A piece must bind an ensemble to be rendered.** FluidSynth's
+2. **A piece must bind an consort to be rendered.** FluidSynth's
    default-instrument render was retired (2026-07-08); there is no generic
-   fallback voice. No ensemble → loud failure.
+   fallback voice. No consort → loud failure.
 
 ---
 
 ## 2. The layered model — five pieces per instrument
 
-An instrument is described in **four** places, plus the ensemble that binds it.
+An instrument is described in **four** places, plus the consort that binds it.
 Since 2026-07-12 every piece shares **one stem name** (`violin`, `recorder_alto`,
-`harpsichord`, …) so an ensemble binds `instrument: X` / `mix: X` uniformly:
+`harpsichord`, …) so an consort binds `instrument: X` / `mix: X` uniformly:
 
 | Layer | Where | What it holds | Side |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Since 2026-07-12 every piece shares **one stem name** (`violin`, `recorder_alto`
 | **Timbre** | [`fx_sources/<stem>.rpp`](fx_sources) | the opaque Sforzando state: SFZ + tuning + FLAC cfg | render |
 | **Articulation** | [`../data/humanisation/mix/<stem>.yaml`](../data/humanisation/mix) | played-length `fill` + attack per articulation label | render |
 | **Host map** | [`../reaper.yaml`](../reaper.yaml) `fx_sources` | stem → the `.rpp` path | render |
-| **Binding** | [`../data/ensembles/<name>.yaml`](../data/ensembles) | one voice → {instrument, mix, pan, send, level_db} | render |
+| **Binding** | [`../data/consorts/<name>.yaml`](../data/consorts) | one voice → {instrument, mix, pan, send, level_db} | render |
 
 The split is deliberate: **playability** feeds the planner (an instrument can be
 *composed for* without a sample); **timbre + articulation** are pure render
@@ -76,9 +76,9 @@ instrument compass chart:
 |---|---|
 | [`fx_sources/`](fx_sources) | **the saved Sforzando projects** — one `.rpp` per instrument (the manual step), plus `reverb_bus.rpp` and the IR under `fx_sources/ir/`. |
 | `publish.py` | `publish_piece()` — compose one seed, render, engrave, bundle it. |
-| `render.py` | `render_flac()` — shells out to `tools/reaper_render.py` to voice a `.human.mid` → FLAC through an ensemble. |
+| `render.py` | `render_flac()` — shells out to `tools/reaper_render.py` to voice a `.human.mid` → FLAC through an consort. |
 | `score_pdf.py` | engrave the branded LilyPond `.pdf` (+ compressed `.mxl`). |
-| `naming.py` | the `NNN_Title_Key_Mode_Ensemble` bundle-stem + Roman-month date. |
+| `naming.py` | the `NNN_Title_Key_Mode_Consort` bundle-stem + Roman-month date. |
 | `flac_tags.py` | write Vorbis comments (title / composer "Sérenda" / date) into the FLAC. |
 | `scala.py`, `werck3.scl` | the Werckmeister III temperament as a Scala scale (see [§5](#5-tuning-werckmeister-iii--a4415)). |
 | `brief_dump.py`, `_paths.py` | resolved-brief serialisation; path bootstrap. |
@@ -163,7 +163,7 @@ per [§4](#4-the-one-manual-step-authoring-an-fx_source-rpp), carries this for f
 
 Every voice renders **dry**, then feeds **one shared convolution reverb** — a
 recording of a real church (St Margaret's, NCEM York) — so the whole consort
-sounds as if playing together in one space. Each voice's `send` (in its ensemble
+sounds as if playing together in one space. Each voice's `send` (in its consort
 descriptor, `[0,1]`) sets its **apparent distance**: more send = further back.
 
 There is exactly **one** room ([`fx_sources/reverb_bus.rpp`](fx_sources) +
@@ -182,27 +182,27 @@ Reverb is **on by default**; render `--no-reverb` for a dry mix.
 python tools/compose.py --genre bwv1054 --home-key G --seed 1000 --publish
 ```
 
-Publishes to `publish/NNN_Title_Key_Mode_Ensemble/` a full bundle: the `.note`,
+Publishes to `publish/NNN_Title_Key_Mode_Consort/` a full bundle: the `.note`,
 `.mid`, `.human.mid`, `.trace`, the resolved `.brief`, the **Werckmeister-III /
-A4=415 `.flac`** (rendered at 0.4 humanisation through the genre's ensemble), the
+A4=415 `.flac`** (rendered at 0.4 humanisation through the genre's consort), the
 engraved `.mxl`, and a branded LilyPond `.pdf`. `--no-pdf` skips the PDF (the
 `.mxl` still ships); `--no-reverb` publishes a dry render; `--index N` targets an
-exact slot. The genre **must** bind an ensemble.
+exact slot. The genre **must** bind an consort.
 
 > "Publish" always means this procedure into `publish/` — never a hand-copied file
 > in Downloads.
 
-### Render an existing `.human.mid` (audition an ensemble, no recompose)
+### Render an existing `.human.mid` (audition an consort, no recompose)
 
 ```
 python tools/reaper_render.py --mid output/.../piece.human.mid \
-    --ensemble florence --out mix.flac
+    --consort florence --out mix.flac
 ```
 
 ### Compose then render in one shot (skip publish)
 
 ```
-python tools/reaper_render.py --genre invention --ensemble baroque_recorder_duo \
+python tools/reaper_render.py --genre invention --consort baroque_recorder_duo \
     --key C --seed 42 --out mix.flac
 ```
 
@@ -233,7 +233,7 @@ must exist under **one stem name**:
    same-family sibling: bowed strings sustain, winds are tongued, plucked rings).
 4. **Host map** — add `<stem>: "publisher/fx_sources/<stem>.rpp"` to
    [`../reaper.yaml`](../reaper.yaml) `fx_sources`.
-5. **Binding** — reference it from an ensemble in `data/ensembles/` (`instrument`
+5. **Binding** — reference it from an consort in `data/consorts/` (`instrument`
    and `mix` both = `<stem>`), with its `pan` / `send` / `level_db`.
 
 The inventory guard [`../tests/forces_playability_test.py`](../tests/forces_playability_test.py)
@@ -248,11 +248,11 @@ tessitura docs in sync when the instrument set changes.
 |---|---|---|
 | `no such .rpp` / render aborts naming a stem | `reaper.yaml` points at a missing file | build the `fx_source` ([§4](#4-the-one-manual-step-authoring-an-fx_source-rpp)) or fix the path |
 | "a bare track template… save a project" | the `.rpp` has no `<REAPER_PROJECT>` / FLAC `<RENDER_CFG>` | re-save it as a **project**, not a track template |
-| `genre … binds no ensemble` | publishing a piece with no ensemble | bind an ensemble (no FluidSynth fallback) |
+| `genre … binds no consort` | publishing a piece with no consort | bind an consort (no FluidSynth fallback) |
 | render is digital silence | the SFZ didn't load, or the MIDI has no notes | reopen the `.rpp`, confirm Sforzando shows the patch |
 | pitch sounds a semitone-ish flat / "wrong" | expected — Werckmeister III at A4=415, not equal-tempered 440 |
 | discrete slap on attacks | ReaVerb's dry leaked in the bus | see reverb_setup.md §7 (ReaVerb Dry = −inf) |
-| `.mid` voices ≠ ensemble voices | the ensemble binds a different voice count than the piece has | match the ensemble to the piece's voice count |
+| `.mid` voices ≠ consort voices | the consort binds a different voice count than the piece has | match the consort to the piece's voice count |
 
 ---
 

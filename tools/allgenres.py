@@ -14,8 +14,8 @@ a ~32-bar piece and delivers exactly five artifacts into ``<out>/<genre>/``:
 folder holds only the five deliverables.
 
 Seeds START at ``--seed N`` and increment per genre in sorted order, so the run is
-reproducible and every genre gets its own seed. A genre that binds no ensemble of
-its own is rendered through ``--ensemble`` (default harpsichord). A genre whose
+reproducible and every genre gets its own seed. A genre that binds no consort of
+its own is rendered through ``--consort`` (default harpsichord). A genre whose
 compose or render fails is reported and skipped, never aborting the survey.
 
 Serial by design: the FLAC render shells out to REAPER, which is single-instance,
@@ -55,10 +55,10 @@ _logger: logging.Logger = logging.getLogger("allgenres")
 _DEFAULT_OUT: Path = Path("D:/Downloads/allgenres")
 _DEFAULT_SEED: int = 1000     # seeds start here and increment per genre (sorted order)
 _DEFAULT_BARS: int = 32
-# Rendered through this ensemble when a genre binds none of its own. Every
-# ensemble-less genre is 2-voice (the standing 2-voice rule), so the 2-voice
-# harpsichord maps cleanly; a genre that binds its own ensemble keeps it.
-_DEFAULT_ENSEMBLE: str = "harpsichord"
+# Rendered through this consort when a genre binds none of its own. Every
+# consort-less genre is 2-voice (the standing 2-voice rule), so the 2-voice
+# harpsichord maps cleanly; a genre that binds its own consort keeps it.
+_DEFAULT_CONSORT: str = "harpsichord"
 
 # Cap BLAS to one thread per process before the pool spawns (numpy/OpenBLAS would
 # otherwise size a core-count thread pool and exhaust the paging file, WinError
@@ -82,7 +82,7 @@ class _Task(NamedTuple):
     out_dir: str
     bars: int
     home_key: str | None
-    ensemble_default: str
+    consort_default: str
     annotate: bool
     flac: bool
 
@@ -134,14 +134,14 @@ def _run_genre(task: _Task) -> _Outcome:
         _prune_intermediates(result.note_path)
         return _Outcome(task.genre, task.seed, "no_flac", f"{body} (flac skipped)", str(out_dir))
 
-    ensemble: str = result.brief.ensemble or task.ensemble_default
+    consort: str = result.brief.consort or task.consort_default
     render_flac(
         human_mid=result.human_mid_path,
         out_flac=result.note_path.with_suffix(".flac"),
-        ensemble=ensemble,
+        consort=consort,
     )
     _prune_intermediates(result.note_path)
-    return _Outcome(task.genre, task.seed, "ok", f"{body}, ensemble={ensemble}", str(out_dir))
+    return _Outcome(task.genre, task.seed, "ok", f"{body}, consort={consort}", str(out_dir))
 
 
 def _genre_names() -> list[str]:
@@ -222,9 +222,9 @@ def _build_parser() -> argparse.ArgumentParser:
         help=f"bars per piece (default {_DEFAULT_BARS}); a self-sizing genre ignores it",
     )
     parser.add_argument(
-        "--ensemble", type=str, default=_DEFAULT_ENSEMBLE,
-        help=f"ensemble for the FLAC render when a genre binds none of its own "
-             f"(default {_DEFAULT_ENSEMBLE})",
+        "--consort", type=str, default=_DEFAULT_CONSORT,
+        help=f"consort for the FLAC render when a genre binds none of its own "
+             f"(default {_DEFAULT_CONSORT})",
     )
     parser.add_argument(
         "--home-key", "--home", dest="home_key", default=None, metavar="KEY",
@@ -272,7 +272,7 @@ def main() -> int:
     tasks: list[_Task] = [
         _Task(
             genre=g, seed=args.seed + i, out_dir=str(args.out / g), bars=args.bars,
-            home_key=args.home_key, ensemble_default=args.ensemble,
+            home_key=args.home_key, consort_default=args.consort,
             annotate=args.annotate, flac=args.flac,
         )
         for i, g in selected

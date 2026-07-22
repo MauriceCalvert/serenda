@@ -216,7 +216,7 @@ banded-descent controller and its proven seatability fixture.
    only), and the carrier-swap frame. Register `spun_thread` in the family dispatch.
 5. **The active bass** — adapt the gait bass generator (strong-beat root, stepwise passing, threaded,
    contrary-motion biased, seam-veto) with a narrowed parallel-perfect veto and a red D013 fixture.
-6. **Form wiring** — `build_sections`/`_phase_spans`: the HEAD keeps the KM cell (spun_gesture,
+6. **Form wiring** — `build_spans`/`_phase_spans`: the HEAD keeps the KM cell (spun_gesture,
    unchanged); the two WHEEL spans switch to `figure_family="spun_thread"` carrying the fort model on
    a new `FigurationSpec.spin_model` field (distinct from `spun_cell`). The wheel progression and the
    single terminal cadence are untouched.

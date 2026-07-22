@@ -74,7 +74,7 @@ class CheckValidatorRejects:
         violations = _check(annotation=bad, plan=_plan(), brief=_brief())
         assert any("voice 5" in v for v in violations)
 
-    def check_rejects_key_area_named_by_no_section(self) -> None:
+    def check_rejects_key_area_named_by_no_span(self) -> None:
         ann = _annotation()
         bad_header = dataclasses.replace(
             ann.header, key_areas=ann.header.key_areas + ((4, "Bbm"),))

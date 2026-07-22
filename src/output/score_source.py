@@ -119,7 +119,7 @@ def build_score_source(
     scoring: Scoring,
     total_bars: int,
     tempo_bpm: int,
-    section_marks: tuple[int, ...] = (),
+    span_marks: tuple[int, ...] = (),
     anacrusis: Fraction = Fraction(0),
     composed_on: str = "",
     composer: str | None = None,
@@ -140,7 +140,7 @@ def build_score_source(
         tempo_term=brief.tempo_term, tempo_bpm=tempo_bpm,
         composer=(f"{credit} {composed_on}".strip()),
         key_regions=(KeyRegion(start_bar=1, end_bar=total_bars, key=brief.home_key),),
-        section_marks=section_marks,
+        span_marks=span_marks,
     )
     geometry = BarGeometry(metre=brief.metre, total_bars=total_bars, anacrusis=anacrusis)
     _validate(notes, geometry)

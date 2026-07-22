@@ -7,10 +7,10 @@ harmony together on each beat: the LOWER voice the chord ROOT in the low (walk)
 register, the UPPER voice a chord THIRD in the HIGH (figure) register -- a wide
 bass-to-treble block. The upper voice sharing the running families' HIGH register is
 load-bearing: the sectional model alternates chordal with a running family, and if
-the chordal block sat low its voice 0 would jump octaves against the running section's
+the chordal block sat low its voice 0 would jump octaves against the running span's
 high voice 0 at the seam (a >physical-ceiling melodic leap, the sectional seam bug).
 Seating the upper voice at the same figure target keeps voice 0 continuous across
-every section seam. Determinism (A005): a direct function of the grid, no RNG.
+every span seam. Determinism (A005): a direct function of the grid, no RNG.
 
 Parallel-clean by construction (D013): the only vertical is root+third (an
 imperfect third/tenth), so no bar-seam can be a parallel PERFECT; within a bar the
@@ -33,7 +33,7 @@ from tracer import NULL_TRACER, Tracer
 # The upper voice sits a chord THIRD above the HIGH (figure-register) root (diatonic
 # offset 2): a consonant imperfect interval over the low bass root (a tenth+, never a
 # perfect), and in the same register the running figure families use, so voice 0 stays
-# continuous across a section seam.
+# continuous across a span seam.
 _UPPER_CHORD_OFFSET: int = 2
 # The chordal pulse: a struck chord every beat (a quarter note), held to the next.
 _CHORD_BEAT: Fraction = Fraction(1, 4)
@@ -70,7 +70,7 @@ def _render_chordal_span(
         )
         # Lower voice: the chord root in the low (walk) register. Upper voice: a chord
         # third above the HIGH (figure) root, so voice 0 stays in the running families'
-        # register and no section seam leaps (the tenth+ over the bass is still imperfect).
+        # register and no span seam leaps (the tenth+ over the bass is still imperfect).
         upper_pos: int = fig_base_pos + _UPPER_CHORD_OFFSET
         root_midi: int = _spell_chord_tone(natural_midi=pos_midi(lower_base_pos), slot=slot)
         third_midi: int = _spell_chord_tone(natural_midi=pos_midi(upper_pos), slot=slot)

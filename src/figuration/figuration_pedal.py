@@ -1,6 +1,6 @@
-"""The pedal idiom's unified section renderer: a continuous arpeggio figure over a
-bass that alternates a held tonic DRONE and a voice-led WALKING bass, section by
-section (operator 2026-07-12, "pedal as a section").
+"""The pedal idiom's unified span renderer: a continuous arpeggio figure over a
+bass that alternates a held tonic DRONE and a voice-led WALKING bass, span by
+span (operator 2026-07-12, "pedal as a span").
 
 ONE renderer, ONE continuous figure -- no independent blocks glued at a seam. The
 figure IS the arpeggio family's own figure (its emergent melody threads bar to bar
@@ -11,7 +11,7 @@ walk bars reuse the arpeggio family's at-source parallel-veto walk (_bar_walk_no
 the drone bars hold a static tonic pedal, which cannot form a parallel (it never
 moves) and whose dissonances the checker's _is_pedal_at auto-exempts (R015 amended).
 
-Determinism (A005): the section layout (pedal_walk_bars) and the opening figure peak
+Determinism (A005): the span layout (pedal_walk_bars) and the opening figure peak
 (figure_variant) are seed-drawn in the PLANNER (composition_model.figuration) and
 reach here on the FigurationSpec; the render is a pure function of them. Reuses the
 arpeggio components wholesale (A007): only the per-bar drone/walk bass switch is new.
@@ -50,7 +50,7 @@ from tracer import NULL_TRACER, Tracer
 
 # The number of distinct opening figure peaks the planner draws figure_variant from
 # (the emergent melody threads from the opening peak, so the drawn peak steers the
-# whole top line): the soprano-lead peak menu. figuration.build_sections imports it.
+# whole top line): the soprano-lead peak menu. figuration.build_spans imports it.
 PEDAL_FIGURE_VARIANT_COUNT: int = len(FIGURATION_MELODY_PEAK_INDICES)
 # The drone RE-STRIKE period: the pedal is struck on each strong beat (a half note in
 # 4/4) and held to the next, so it stays audible on a plucked keyboard. The same pitch
@@ -263,7 +263,7 @@ def _render_pedal_span(
         raw[ctx.walk_voice].extend(bass)
     tracer.trace_decision(
         f"L2f Figuration bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{ctx.frame_key}: pedal sections -- arpeggio figure (v{ctx.fig_voice}) over "
+        f"{ctx.frame_key}: pedal spans -- arpeggio figure (v{ctx.fig_voice}) over "
         f"drone/walk bass (v{ctx.walk_voice}), {len(walk_bars)} walk bar(s)"
     )
     return spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)

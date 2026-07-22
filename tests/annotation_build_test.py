@@ -98,29 +98,29 @@ class CheckRunning:
         assert textural[(1, 3)] == "inversion", "the inverted entry is a Textural span"
         assert textural[(0, 5)] == "fragmentation", "the fragmenting episode too"
 
-    def check_section_letters_from_section_marks(self) -> None:
+    def check_span_letters_from_span_marks(self) -> None:
         from annotation.build_running import build_marks_spans
         from annotation.tonal import key_area_timeline
         plan, brief = _plan(), _brief()
         marks, _spans = build_marks_spans(
-            plan=plan, brief=brief, notes=[], section_marks=(4,),
+            plan=plan, brief=brief, notes=[], span_marks=(4,),
             key_areas=key_area_timeline(plan, brief),
         )
         rhetorical = [(m.bar, m.text) for m in marks if m.layer == "rhetorical"]
         assert rhetorical == [(5, "B")], "section 2 (letter B) opens the bar after mark 4"
 
-    def check_section_mark_at_final_bar_is_not_marked(self) -> None:
-        # A section ending at the piece end has no following section (its close is
+    def check_span_mark_at_final_bar_is_not_marked(self) -> None:
+        # A span ending at the piece end has no following span (its close is
         # the light-heavy barline) -- no phantom mark one bar past the piece.
         from annotation.build_running import build_marks_spans
         from annotation.tonal import key_area_timeline
         plan, brief = _plan(), _brief()   # total_bars == 8
         marks, _spans = build_marks_spans(
-            plan=plan, brief=brief, notes=[], section_marks=(8,),
+            plan=plan, brief=brief, notes=[], span_marks=(8,),
             key_areas=key_area_timeline(plan, brief),
         )
         assert all(m.bar <= plan.total_bars for m in marks), "no mark past the piece end"
-        assert not [m for m in marks if m.layer == "rhetorical"], "no phantom Section mark"
+        assert not [m for m in marks if m.layer == "rhetorical"], "no phantom Span mark"
 
     def check_figuration_spans_label_the_fortspinnungstypus(self) -> None:
         """A figuration genre states no subject, so its Thematic spans are read off
@@ -141,10 +141,10 @@ class CheckRunning:
         inner = a_note(pitch=60, onset=_f(0), duration=_f(1), voice=2, degree=1)
         lead = a_note(pitch=72, onset=_f(0), duration=_f(1), voice=0, degree=1)
         _m, spans = build_marks_spans(
-            plan=plan, brief=brief, notes=[lead, inner], section_marks=(), key_areas=ka)
+            plan=plan, brief=brief, notes=[lead, inner], span_marks=(), key_areas=ka)
         by_text = {s.text: (s.voice, s.start_bar, s.end_bar) for s in spans}
         assert by_text.get("Vordersatz") == (0, 1, 1), by_text
         assert "Fortspinnung" in by_text, by_text
         _m2, spans2 = build_marks_spans(
-            plan=plan, brief=brief, notes=[lead], section_marks=(), key_areas=ka)
+            plan=plan, brief=brief, notes=[lead], span_marks=(), key_areas=ka)
         assert not any(s.text == "Vordersatz" for s in spans2), "no fill -> no Vordersatz"

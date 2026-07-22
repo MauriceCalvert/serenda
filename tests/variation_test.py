@@ -117,7 +117,7 @@ def check_density_for_cycle_builds_and_bounds():
     assert density_for_cycle(0, 1) == lo
 
 
-# --- the section builder ----------------------------------------------------
+# --- the span builder ----------------------------------------------------
 
 
 def check_ground_spans_tile_whole_cycles():

@@ -23,11 +23,11 @@ _ZERO_EVIDENCE: RecipeEvidence = RecipeEvidence(
 
 
 def _load_verbs(path: Path) -> dict:
-    """Parse a device-schedule grammar YAML and return its `verbs:` section (a non-empty dict)."""
+    """Parse a device-schedule grammar YAML and return its `verbs:` span (a non-empty dict)."""
     assert path.exists(), f"recipe file not found: {path} -- did the grammar tree move?"
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(data, dict) and isinstance(data.get("verbs"), dict) and data["verbs"], (
-        f"{path} must be a mapping with a non-empty `verbs:` section; got {type(data).__name__}"
+        f"{path} must be a mapping with a non-empty `verbs:` span; got {type(data).__name__}"
     )
     return data["verbs"]
 

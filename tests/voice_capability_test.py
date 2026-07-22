@@ -14,7 +14,7 @@ proven even though no genre scores brass yet.
 """
 
 from common.domain import Instrument, Scoring, VoiceCapability
-from driver import keyboard_scoring, scoring_from_forces, _monophonic_instrument
+from driver import keyboard_scoring, scoring_from_instrumentation, _monophonic_instrument
 
 
 def _cap(playable: frozenset[int] | None) -> VoiceCapability:
@@ -44,7 +44,7 @@ def check_natural_brass_capability_rejects_in_compass_off_series() -> None:
 
 
 def check_recorder_consort_capabilities_are_per_voice() -> None:
-    sc = scoring_from_forces(("recorder_alto", "recorder_tenor", "recorder_bass"))
+    sc = scoring_from_instrumentation(("recorder_alto", "recorder_tenor", "recorder_bass"))
     caps = sc.voice_capabilities()
     assert caps[0].compass == (65, 91) and caps[0].playable_pitches is None  # F4-G6 (2026-07-07)
     assert caps[1].compass == (60, 83) and caps[1].playable_pitches is None

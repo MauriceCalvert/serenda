@@ -14,7 +14,7 @@ from fractions import Fraction
 import pytest
 
 from common.domain import FigurationSpec
-from composition_model.fortspinnung_sections import validate_fortspinnung_invariants
+from composition_model.fortspinnung_spans import validate_fortspinnung_invariants
 from fortspinnung_compose import compose_fortspinnung
 from planner.harmonic_planner_lines import _figuration_bar_proto
 from theory.grid_harmony import slot_at
@@ -33,7 +33,7 @@ def check_fortspinnung_plan_has_no_shared_cadence_and_tiles_the_bars() -> None:
     result = _compose_C()
     assert result.plan.cadences == [], "fortspinnung takes no SHARED cadence"
     assert not result.plan.entries and not result.plan.episodes
-    assert result.plan.figurations, "the section tiling is empty"
+    assert result.plan.figurations, "the span tiling is empty"
     covered = sorted(
         b for fg in result.plan.figurations
         for b in range(fg.start_bar, fg.start_bar + fg.bars)
@@ -82,8 +82,8 @@ def check_fortspinnung_coverage_invariant_rejects_a_gap() -> None:
 
 
 def check_fortspinnung_span_is_a_continuous_span_with_no_progression() -> None:
-    """The fortspinnung section is a first-class CONTINUOUS span (#0152): ONE
-    whole-piece section whose harmony lives in the modulating grid, not in a
+    """The fortspinnung span is a first-class CONTINUOUS span (#0152): ONE
+    whole-piece span whose harmony lives in the modulating grid, not in a
     per-bar degree list. Guards against a regression to the pre-#0152
     ``(1,)*total_bars`` placeholder lie."""
     result = _compose_C()

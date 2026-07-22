@@ -101,7 +101,7 @@ def render_episode(
     render in ITS OWN scale, not the brief's.
 
     prev_seam / next_seam (#0008 seam contract, voice-indexed MIDI):
-    the adjacent sections' verticals at the common offsets nearest the
+    the adjacent spans' verticals at the common offsets nearest the
     episode's boundaries. The driver renders every stamp first and
     threads them here; the episode then refuses start- and end-side
     pitch choices that would complete a D013 parallel across the seam

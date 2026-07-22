@@ -8,7 +8,7 @@ piece mode (a minor piece opens from a minor-habitat head). Chromatic heads are
 skipped -- the core walks diatonic positions, so a chromatic head would collapse
 to a diatonic shadow; chromatic-head support is a later enhancement.
 
-Called in the PLANNER (``PeriodicModel.build_sections``), where the seeded
+Called in the PLANNER (``PeriodicModel.build_spans``), where the seeded
 ``content_rng`` lives, so the executor stays RNG-free (A005). The empty pool
 throws at source (L021: a degrading fallback is a sin); never enumerate.
 """

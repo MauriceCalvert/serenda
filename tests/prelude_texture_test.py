@@ -1,10 +1,10 @@
-"""Per-section texture (finding #0120 Tier 1). Technical: the map compiles to
+"""Per-span texture (finding #0120 Tier 1). Technical: the map compiles to
 per-leg marks with a LEG-LOCAL swap phase (a piece-global schedule would hand
 leg 2's opening lead LOW -- the falsifying fixture), and the texture-boundary
 reset clears exactly the dialogue's memory. Negative technical (reject fixtures): a broken
 follower / a running static bass / a solo tail swallowing a whole leg / a
 mis-sized map / a map plus a global swap cadence all throw. Musical: the full
-prelude's sections differ in low-voice density and the lock liquidates (pedal
+prelude's spans differ in low-voice density and the lock liquidates (pedal
 on one rocked pitch class, last doorstep chord lead-alone); the REJECTED
 fixture is #0120's cookie-cutter uniform map, which shows no such variety."""
 
@@ -137,9 +137,9 @@ def check_pedal_rock_direction_is_geometric() -> None:
         assert pedal == want, f"home pc {home.pc}: lock pedal {sorted(pedal)}, want {sorted(want)}"
 
 
-def check_full_prelude_sections_differ_and_lock_liquidates() -> None:
+def check_full_prelude_spans_differ_and_lock_liquidates() -> None:
     """The approved map yields >= 3 distinct accompaniment densities across
-    sections; the lock's pedal is ONE pitch class rocked over two octaves and
+    spans; the lock's pedal is ONE pitch class rocked over two octaves and
     the last doorstep chord is the lead utterly alone. The uniform map --
     #0120's cookie-cutter -- is the rejected fixture: one density everywhere.
     Rendered UNVOICED: this check pins the bare Tier-1 floor mechanics (the

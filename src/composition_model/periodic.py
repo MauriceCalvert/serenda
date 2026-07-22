@@ -49,9 +49,9 @@ from common.constants import (
     PERIODIC_USE_FORTSPINNUNG,
     PERIODIC_USE_MELODY_CORE,
 )
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.figuration import _figuration_spans
-from composition_model.periodic_arioso import draw_arioso_sections
+from composition_model.periodic_arioso import draw_arioso_spans
 from composition_model.periodic_development import _mark_development_span
 from figuration._skeleton import tonic_pedal_midi
 from figuration.gait_renderer import render_gait, render_gait_development
@@ -70,7 +70,7 @@ from tracer import NULL_TRACER, Tracer
 
 # A binary dance's medial DOUBLE-BAR close is a 2-bar full cadence; the FINAL
 # close may be 2 bars (finale/piana) or the 3-bar grande (template-driven span,
-# cadence_notes.md P3). The span-aware section layout (_figuration_spans) fills
+# cadence_notes.md P3). The span-aware span layout (_figuration_spans) fills
 # the body around whatever the cadences consume, so a 3-bar final just shortens
 # the second-half body run.
 _CADENCE_BARS: int = 2
@@ -210,8 +210,8 @@ class PeriodicModel(CompositionModel):
         self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         # The arioso idiom's singing head MUST come from the subject generator
-        # (operator LAW 2026-07-13): draw the pair here so build_sections can reduce
-        # its kopfmotiv to the head cell (draw_arioso_sections). Every other periodic
+        # (operator LAW 2026-07-13): draw the pair here so build_spans can reduce
+        # its kopfmotiv to the head cell (draw_arioso_spans). Every other periodic
         # genre states no subject and returns None (byte-identical).
         #
         # The arioso uses ONLY the kopfmotiv as its singing cell -- it needs no
@@ -360,9 +360,9 @@ class PeriodicModel(CompositionModel):
         )
         return key_journey, cadences
 
-    # --- Seam 2b: sections ---------------------------------------------------
+    # --- Seam 2b: spans ---------------------------------------------------
 
-    def build_sections(
+    def build_spans(
         self,
         *,
         brief: ResolvedBrief,
@@ -374,7 +374,7 @@ class PeriodicModel(CompositionModel):
         total_bars: int,
         content_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         # The binary spine's spans, then the per-piece seed-driven variety
         # (A005, planner-drawn, replayed deterministically). Two independent
         # axes, both stamped on EVERY span (a minuet keeps one identity):
@@ -475,7 +475,7 @@ class PeriodicModel(CompositionModel):
                 "the arioso idiom needs a subject pair -- PeriodicModel.generate_pair "
                 "draws it when idiom == 'arioso'; a None pair means the seam did not run"
             )
-            figurations = draw_arioso_sections(
+            figurations = draw_arioso_spans(
                 figurations=figurations, pair=pair, scoring=scoring,
                 total_bars=total_bars, content_rng=content_rng,
                 # A surface sub-genre with a non-cantabile rhythm (the siciliano's dotted_compound)
@@ -499,7 +499,7 @@ class PeriodicModel(CompositionModel):
             # melody spun down in sequence over a soft-cost solver-voiced
             # counterpoint, in the DANCE's own rhythm. A SURFACE relation, not a
             # composition_model (genre_pluralism.md S6): the binary spine and its
-            # I->V || V->I time-governor are untouched; the sections still tile
+            # I->V || V->I time-governor are untouched; the spans still tile
             # exactly as before (the span is not carved -- only rendered
             # differently), so the invariants and the harmonic grid are unchanged.
             # Deterministic (no extra content_rng draw), so the OFF path stays
@@ -535,7 +535,7 @@ class PeriodicModel(CompositionModel):
             # takes the same tonicised seams for its slow chromatic colour.
             tonicise_key_seams=PERIODIC_CIRCLE_OF_FIFTHS or _is_arioso(brief),
         )
-        return PlanSections(
+        return PlanSpans(
             entries=[],
             episodes=[],
             figurations=figurations,
@@ -576,7 +576,7 @@ class PeriodicModel(CompositionModel):
                     metre=brief.metre, harmonic_grid=plan.harmonic_grid, tracer=tracer, placed=notes,
                 )
                 notes.extend(surface_notes)
-                tracer.trace_render_section(spec=fg, notes=surface_notes, plan=plan)
+                tracer.trace_render_span(spec=fg, notes=surface_notes, plan=plan)
                 continue
             if _is_arioso(brief):
                 # The cantabile-arioso surface (arioso_prelude.md): a singing line
@@ -620,7 +620,7 @@ class PeriodicModel(CompositionModel):
                     tracer=tracer,
                 )
             notes.extend(gait_notes)
-            tracer.trace_render_section(spec=fg, notes=gait_notes, plan=plan)
+            tracer.trace_render_span(spec=fg, notes=gait_notes, plan=plan)
         return notes
 
     # --- Seam 3c: performance (A004) -----------------------------------------
@@ -630,6 +630,6 @@ class PeriodicModel(CompositionModel):
         # sounds a reprise only in the .mid/FLAC, but the notation writers draw no
         # repeat barline, so a repeated ||: A :||: B :|| dance rendered at TWICE
         # the length of its engraved score with nothing in the score to show the
-        # repeat. The dance now renders each-section-once, so the .mid/FLAC match
+        # repeat. The dance now renders each-span-once, so the .mid/FLAC match
         # the .note / .mxl / .pdf exactly (like the through-composed models).
         return []

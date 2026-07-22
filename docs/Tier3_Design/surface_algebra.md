@@ -85,7 +85,7 @@ rediscovery of the substrate.
         │
         ▼
   render_surface(recipe, spec, grid, scoring, carry)   ── ONE function, replaces 9 render_body
-    frame  = register_layout[recipe.register](ensemble, spec, grid)      # (5) register
+    frame  = register_layout[recipe.register](consort, spec, grid)      # (5) register
     rhythm = RHYTHM[recipe.rhythm](span=spec, frame, metre, bl)          # (2) rhythm
     lead   = DEPLOY[recipe.deployment](cell, frame, rhythm, grid, spec)  # (3) deployment
     lower  = ACCOMPANY[recipe.accompaniment](                            # (4) accompaniment
@@ -109,7 +109,7 @@ All keyword-only (L020); all consume/produce the family's existing pre-spelling 
 `RawNote = (onset, duration, natural_midi, degree)` and `RawVoices = dict[int, list[RawNote]]`
 (`figuration/_emit.py`), so the shared `spell_and_emit` tail is untouched.
 
-**(1) Spine** — *already exists, not new.* `CompositionModel.plan_spine` + `build_sections`
+**(1) Spine** — *already exists, not new.* `CompositionModel.plan_spine` + `build_spans`
 (registry-dispatched by composition_model name). Produces the key-journey, cadence plan,
 figuration spans, and `HarmonicGrid`. The algebra reuses it verbatim; the recipe's `spine` IS
 the composition_model + its params.

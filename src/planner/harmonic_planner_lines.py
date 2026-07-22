@@ -131,7 +131,7 @@ def _episode_bar_proto(
         else span
     )
     if offset >= last_end:
-        # Free tail: directed motion toward the next section (PD zone).
+        # Free tail: directed motion toward the next span (PD zone).
         root: int = 4
     else:
         rep: int = 0

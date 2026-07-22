@@ -123,7 +123,7 @@ def check_clone_one_reduces_to_one_instrument(tmp_path: Path) -> None:
 
 
 def check_per_voice_base_uses_distinct_prototypes() -> None:
-    # a mixed ensemble: voice 0 on the flute base, voice 1 on a different base
+    # a mixed consort: voice 0 on the flute base, voice 1 on a different base
     other = _prototype(_BASE.replace("STATEBASE64LINE", "OBOEBASE64LINE")
                        .replace('NAME "Flute"', 'NAME "Oboe"'))
     specs = _specs(_two_voice_mid(), [_prototype(_BASE), other])

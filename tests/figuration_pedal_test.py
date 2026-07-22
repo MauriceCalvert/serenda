@@ -1,4 +1,4 @@
-"""Tests for the pedal idiom's unified section renderer (operator 2026-07-12).
+"""Tests for the pedal idiom's unified span renderer (operator 2026-07-12).
 
 src/figuration/figuration_pedal.py lays ONE continuous arpeggio figure over a bass
 that alternates a held DRONE and a voice-led WALK (spec.pedal_walk_bars, seed-drawn in
@@ -50,7 +50,7 @@ def _opening_figure(result, bl: Fraction) -> tuple[int, ...]:
 
 
 def check_pedal_alternates_drone_and_walk_bars() -> None:
-    """The pedal idiom renders AS A SECTION: some figuration bars DRONE (one fixed bass
+    """The pedal idiom renders AS A SPAN: some figuration bars DRONE (one fixed bass
     pitch across the bar) and some WALK (the bass moves). Falsifiable: a whole-piece
     drone has no walking bars; the broken_chord control has no drone bars."""
     bl: Fraction = bar_length(metre=(4, 4))
@@ -106,7 +106,7 @@ def check_pedal_composes_hard_fault_clean() -> None:
 
 def check_pedal_openings_vary_across_seeds() -> None:
     """Different seeds open with a DIFFERENT arpeggiation (the seed-drawn opening figure
-    peak + section layout) -- not the identical opening every deterministic figuration
+    peak + span layout) -- not the identical opening every deterministic figuration
     piece used to give. Falsifiable: a seed-invariant figure makes every opening equal."""
     bl: Fraction = bar_length(metre=(4, 4))
     openings: set[tuple[int, ...]] = {
@@ -120,7 +120,7 @@ def check_pedal_openings_vary_across_seeds() -> None:
 
 def check_pedal_composes_in_a_minor_key() -> None:
     """The idiom holds up in a minor key: drone AND walk bars, hard-fault clean. A smoke
-    test that the section split is key-agnostic."""
+    test that the span split is key-agnostic."""
     bl: Fraction = bar_length(metre=(4, 4))
     r = _compose("pedal", seed=1001, home_key="Am")
     assert [f for f in r.faults if f.severity == "error"] == [], "minor pedal not clean"

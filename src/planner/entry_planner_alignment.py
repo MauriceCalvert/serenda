@@ -1,6 +1,6 @@
 """Key-journey alignment: snap key arrivals onto development-entry starts.
 
-Splits out of entry_planner_sections.py under the M008 size law. The density
+Splits out of entry_planner_spans.py under the M008 size law. The density
 grid (entry starts) and the recap bar are defined there; this module reads them
 to re-place the proportional key arrivals so no entry or episode straddles a key
 change. Exposed via the entry_planner facade and applied by the imitative model's
@@ -9,7 +9,7 @@ docs/Tier4_Specs/entry_planner.md.
 """
 
 from common.domain import CadenceSpec, GeneratedSubjectPair
-from planner.entry_planner_sections import (
+from planner.entry_planner_spans import (
     DEVELOPMENT_EPISODE_GAP_BARS,
     _entry_bars,
     _recap_bar,

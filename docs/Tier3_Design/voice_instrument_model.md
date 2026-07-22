@@ -1,9 +1,9 @@
-# The voice / instrument model — Form × Texture × Forces × Idiom
+# The voice / instrument model — Form × Texture × Instrumentation × Idiom
 
 Status: NORMATIVE for the v1.7 cycle. Authored 2026-06-23 (Phase 1
 deliverable, written when its absence was found in Phase 2). This is the
 canonical decomposition the genre-pluralism charter named; every texture
-and forces decision in v1.7 is expressed in these terms.
+and instrumentation decision in v1.7 is expressed in these terms.
 
 ## 1. Why this doc exists
 
@@ -15,18 +15,18 @@ duet, so the factoring has to be made explicit and load-bearing. This is
 that factoring.
 
 ```
-GENRE = a point in ( Form × Texture × Forces × Idiom )
+GENRE = a point in ( Form × Texture × Instrumentation × Idiom )
 
   Form     composition_model   — the spine grammar + the lead-rotation schedule
   Texture  voice_count + simultaneity — how many lines, how they align in time
-  Forces   instrumentation     — what timbre carries each line, and whether it moves
+  Instrumentation   instrumentation     — what timbre carries each line, and whether it moves
   Idiom    national style      — ornament/diminution dialect (untouched this cycle)
 ```
 
 The axes are **orthogonal in intent** — you can change how many voices
 sound without changing what plays them, change the timbre without
 changing the counterpoint — but they are **not orthogonal in
-realizability**: a single keyboard couples Texture to Forces through
+realizability**: a single keyboard couples Texture to Instrumentation through
 physical playability (§5). That one coupling is the only place the axes
 touch, and it is deliberately the one genuinely new seam v1.7 builds.
 
@@ -74,12 +74,12 @@ already latent in the models — `FigurationSpec` reads as *"lead_voice =
 the figuring upper voice; the other supports the bass"*, and
 variation/ground fixes the bass as the given substrate.
 
-### Forces — the timbre carriage
+### Instrumentation — the timbre carriage
 
-Forces owns *what timbre carries each line*: the declarative `forces:`
+Instrumentation owns *what timbre carries each line*: the declarative `instrumentation:`
 list, and the **binding** voice → instrument (§3). On a consort each
 voice rides one monophonic instrument; on a keyboard two voices (hands)
-ride one polyphonic instrument. Forces reaches every instrument through
+ride one polyphonic instrument. Instrumentation reaches every instrument through
 the model (A006), in concert pitch, from `data/instruments/*.yaml`
 (A003 — instruments are data); no instrument assumption is hard-coded in
 a generator.
@@ -91,7 +91,7 @@ this cycle.** Named here only to keep the factoring complete.
 
 ## 3. The binding object (the `static` case)
 
-The binding is the data object that connects Forces to the voices.
+The binding is the data object that connects Instrumentation to the voices.
 Today it is `Scoring.assignments: dict[int, Instrument]` — a **constant**
 map, voice → instrument. This is the `static` binding, and it is the
 only binding v1.7 ships.
@@ -106,21 +106,21 @@ concertante case) is gated behind **OD-2** and out of scope until the
 operator rules whether re-orchestration is composition or performance.
 Until then the binding is `static`.
 
-`forces:` in the genre YAML is the authoring surface for the static
+`instrumentation:` in the genre YAML is the authoring surface for the static
 binding: a top-to-bottom list of instrument file stems, voice `i` rides
-`forces[i]`. It is validated against the instrument registry — a name
+`instrumentation[i]`. It is validated against the instrument registry — a name
 with no `data/instruments/<name>.yaml` is an authoring error, caught at
-load with a message that names the missing file. When `forces:` is
+load with a message that names the missing file. When `instrumentation:` is
 absent the binding defaults to the harpsichord pair (the duet), so every
-pre-Forces genre is unchanged.
+pre-Instrumentation genre is unchanged.
 
-> **Superseded at M2 by `ensemble:`** (render-mix model, RATIFIED 2026-06-26,
+> **Superseded at M2 by `consort:`** (render-mix model, RATIFIED 2026-06-26,
 > `render_mix_model.md` §4 / `Tier4_Specs/render_mix.md` §2). A genre will name
-> `ensemble: <name>` and a first-class `data/ensembles/<name>.yaml` becomes the
-> single source of truth for the binding — the same top-to-bottom `forces[i]`
+> `consort: <name>` and a first-class `data/consorts/<name>.yaml` becomes the
+> single source of truth for the binding — the same top-to-bottom `instrumentation[i]`
 > map, plus the render-time mix (profile / pan / send / duck). The loader splits
 > it across the A005 line, handing the planner the `instrument` stems *only*.
-> `forces:` remains the description here until M2 lands; the binding map is
+> `instrumentation:` remains the description here until M2 lands; the binding map is
 > identical, so the migration is byte-identical.
 
 ### Physical instrument identity (`Instrument.body`)
@@ -154,7 +154,7 @@ joint-3 tractability spike, 2026-06-23): the production solver is already
 a beam search, so joint-K is a coverage/quality question, not a compute
 one.
 
-## 5. Forces × Texture couple through playability (#0075)
+## 5. Instrumentation × Texture couple through playability (#0075)
 
 The axes are orthogonal in intent but not in realizability. A **consort**
 dissolves the coupling — one monophonic line per instrument, so any pitch
@@ -162,7 +162,7 @@ in the instrument's compass is playable and there is no cross-voice
 constraint. A **single keyboard** imposes a *cross-voice physical*
 constraint: two hands, a hand-span, staff reconciliation. That coupling
 is finding **#0075**, and it is the one genuinely new seam v1.7 builds
-(Phase 2b) — a Forces-conditioned veto during the solve.
+(Phase 2b) — a Instrumentation-conditioned veto during the solve.
 
 ### The per-voice compass clamp (#0074)
 
@@ -232,7 +232,7 @@ span conflict, not a register-selection defect. That residue is now prevented
 at the source (#0098): the subject generator binds its span budget to the
 tightest SCORED voice's compass, **minus an octave of grid slack**, so it never
 emits a subject the narrowest voice cannot octave-seat. The budget reaches the
-instrument through the data (A006: `forces.playability.tightest_voice_compass`
+instrument through the data (A006: `playability.tightest_voice_compass`
 -> `subject_generator.harmony.max_diatonic_span_for_semitones`), and clamps the
 generator's three span controls for a consort while leaving the keyboard (one
 wide body) byte-identical.
@@ -243,7 +243,7 @@ Past the bare `range`, the instrument schema declares `reach` (string/
 fret/span geometry, `combinable` double-stops, `max_position`,
 `max_gap`), `max_simultaneous` (polyphony per actuator), and a
 per-actuator `max_leap`. Every one of these now has a **consumer** in
-`forces.playability` (the field-by-field map is `playability.md` §7): the
+`playability` (the field-by-field map is `playability.md` §7): the
 keyboard two-hands / span veto (Phase 2b), the string-reach geometry
 (`multistop_reachable` — `combinable` / `max_position` / `finger_reach` /
 `max_gap` decide double-stop reachability), and the per-actuator leap veto
@@ -258,9 +258,9 @@ status.
 ## 6. The cycle taxonomy (no new `composition_model`)
 
 The textures v1.7 reaches all map onto the four axes with **no new Form
-model** — they are Texture/Forces points over the existing spines:
+model** — they are Texture/Instrumentation points over the existing spines:
 
-| case | voice_count | simultaneity | forces | binding | phase |
+| case | voice_count | simultaneity | instrumentation | binding | phase |
 |---|---|---|---|---|---|
 | consort, rotating lead | N | independent | N mono instruments | static | 1 |
 | keyboard chords over bass | N | chordal | 1 keyboard | static | 3 |
@@ -271,7 +271,7 @@ model** — they are Texture/Forces points over the existing spines:
 - `common/domain.py` — `Instrument` (with `body`), `Scoring`
   (`assignments`, `preferences`, `voice_compass()`).
 - `driver.py` — `keyboard_scoring()` (the duet default),
-  `scoring_from_forces()` (the consort, A003), `_monophonic_instrument()`.
+  `scoring_from_instrumentation()` (the consort, A003), `_monophonic_instrument()`.
 - `data/instruments/*.yaml` — the instrument library (A003); see
   `playability.md` for the schema.
 - `checker/piece_checker.py` — `_check_ranges` consumes the per-voice
@@ -279,7 +279,7 @@ model** — they are Texture/Forces points over the existing spines:
 
 ## 8. Laws touched
 
-- **A003** — instruments and the `forces:` binding are data (YAML).
+- **A003** — instruments and the `instrumentation:` binding are data (YAML).
 - **A005** — the lead schedule is drawn in the planner, replayed in the
   executor; the binding is `static` (constant) for the engraved layer.
 - **A006** — every axis reaches the instrument through the model, in

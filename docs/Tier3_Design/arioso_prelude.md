@@ -44,12 +44,12 @@ melismatic bursts + strong-beat appoggiatura/sigh figures resolving down by step
 triad accompaniment** (bass + two inner voices striking the bar's chord on a half-note pulse,
 subordinate by register, each candidate vetoed against the melody via `find_pair_parallels`). One
 final PAC, no interior cadences, continuous modulation `Am→Dm→Gm→Cm→Am`. Same `(genre, key, seed)`
-→ byte-identical `.note` (A005). Ensemble **`harpsichord4`** (voice_count 4).
+→ byte-identical `.note` (A005). Consort **`harpsichord4`** (voice_count 4).
 
 ### 2.2 Non-goals
 - **Not** a new `CompositionModel`. It fills no new seam: it reuses `PeriodicModel`'s
-  `resolve_knobs`/`journey_labels`/`plan_spine`/`build_sections`/`reprise_bars` and adds one
-  `render_body` branch + one `build_sections` surface draw.
+  `resolve_knobs`/`journey_labels`/`plan_spine`/`build_spans`/`reprise_bars` and adds one
+  `render_body` branch + one `build_spans` surface draw.
 - **Not** a rewrite of the correct layers. `build_frame`, `key_pos_midi`/`voice_base_pos`,
   `_circle_of_fifths_areas/_anchors`, `_plan_circle_of_fifths_spine`,
   `validate_periodic_continuous_invariants`, `plan_harmonic_grid`, `plan_figuration_progression`,
@@ -98,7 +98,7 @@ Each parked item carries an escalation reference.
   │ plan_spine:  _is_arioso OR env → _plan_circle_of_fifths_spine → key_journey (Am→Dm→Gm→   │
   │              Cm→Am, descending fifths) + ONE final PAC (CADENCE_SLOT_FINAL)              │
   │ generate_pair: subject_source.generate(brief) → GeneratedSubjectPair  (MANDATORY head)   │
-  │ build_sections:                                                                          │
+  │ build_spans:                                                                          │
   │   spans = _figuration_spans(cadences, key_journey, total_bars)   (one local key each)    │
   │   cell  = cell_from_subject_pair(pair)          → head intervals/durations (LAW-compliant)│
   │   contour/register_targets = plan_register_trajectory(...)  (global singing arch)         │
@@ -174,7 +174,7 @@ register-descending under voice 0 (L004).
 ---
 
 ## 5. Determinism (A005)
-All RNG is in `PeriodicModel.build_sections` (`content_rng`): the subject-pair draw, the register
+All RNG is in `PeriodicModel.build_spans` (`content_rng`): the subject-pair draw, the register
 contour/offset, and the `AriosoPlan` (per-bar rhythm class, appoggiatura seats, voicing rank), stamped
 on ONE `GaitVariant`+`AriosoPlan` shared across spans (the arioso, like a minuet, keeps one identity).
 The executor reconstructs everything from primitive fields and draws no RNG. Verified by composing

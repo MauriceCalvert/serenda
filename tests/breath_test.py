@@ -1,7 +1,7 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 # Duration convention: whole-note units (Fraction(1,4) = crotchet)
 
-"""Breath enforcement (forces.breath): a wind voice releases a note early to
+"""Breath enforcement (playability.breath): a wind voice releases a note early to
 open a rest wherever a gapless run would overrun its instrument's breath_unit; a
 non-breathing voice (keyboard, bowed string) is untouched. The Scoring is built
 from the real instrument files (recorder_alto breathes; viol_bass does not), so
@@ -10,8 +10,8 @@ these also exercise the YAML -> Instrument -> VoiceCapability -> breath chain.""
 from fractions import Fraction
 
 from common.domain import Note
-from driver_scoring import scoring_from_forces
-from forces.breath import apply_breaths
+from driver_scoring import scoring_from_instrumentation
+from playability.breath import apply_breaths
 
 _RECORDER_PITCH: int = 72   # inside recorder_alto [65, 91]
 _VIOL_PITCH: int = 48       # inside viol_bass [38, 72]
@@ -27,7 +27,7 @@ def _run(voice: int, pitch: int, *, count: int, dur: Fraction) -> list[Note]:
 
 def _consort_scoring():
     """recorder_alto (voice 0, breathes) over viol_bass (voice 1, does not)."""
-    return scoring_from_forces(("recorder_alto", "viol_bass"))
+    return scoring_from_instrumentation(("recorder_alto", "viol_bass"))
 
 
 def check_wind_run_over_breath_opens_a_breath() -> None:

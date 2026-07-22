@@ -144,10 +144,10 @@ def trace_plan(
 
 Writes L1 and L2 lines.
 
-### `PipelineTracer.trace_render_section`
+### `PipelineTracer.trace_render_span`
 
 ```python
-def trace_render_section(
+def trace_render_span(
     self,
     spec: EntrySpec | EpisodeSpec | CadenceSpec,
     notes: list[Note],
@@ -225,7 +225,7 @@ def reset_tracer() -> PipelineTracer:
 |---|---|---|
 | Entry point (`main.py`) | `set_trace_enabled(True)` then `get_tracer().start(...)` | Before `Planner.plan` |
 | `planner.py` | `get_tracer().trace_plan(plan, affect, tempo)` | After `plan()` returns |
-| `renderer.py` | `get_tracer().trace_render_section(spec, notes, plan)` | After each section renders |
+| `renderer.py` | `get_tracer().trace_render_span(spec, notes, plan)` | After each section renders |
 | `renderer.py` | `get_tracer().trace_render_total(len(all_notes))` | After all sections |
 | Counterpoint checker (roadmap) | `get_tracer().trace_faults(faults)` | After fault collection |
 | Entry point | `get_tracer().write(output_dir)` | After all rendering |

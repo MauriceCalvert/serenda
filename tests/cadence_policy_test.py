@@ -21,7 +21,7 @@ from common.constants import (
     CADENCE_SLOT_FINAL,
     CADENCE_SLOT_PHRASE_ANTECEDENT,
     CADENCE_SLOT_PHRASE_EXTENSION,
-    CADENCE_SLOT_SECTION_END,
+    CADENCE_SLOT_SPAN_END,
     CADENCE_TELL_HEMIOLA,
     CADENCE_TELL_SUSPENSION_4_3,
     CADENCE_TELL_TRILL,
@@ -58,7 +58,7 @@ def check_assign_slot_by_role() -> None:
     ) == CADENCE_SLOT_PHRASE_ANTECEDENT
     assert assign_slot(
         is_final=False, is_medial=False, tension=0.5,
-    ) == CADENCE_SLOT_SECTION_END
+    ) == CADENCE_SLOT_SPAN_END
 
 
 def check_final_is_always_pac() -> None:
@@ -71,18 +71,18 @@ def check_final_is_always_pac() -> None:
             assert ctype == "PAC" and strength == 5
 
 
-def check_section_end_varies_and_filters_phrygian() -> None:
+def check_span_end_varies_and_filters_phrygian() -> None:
     pol = _policy()
     # Major: the variant cycles authentic types, never PHRYGIAN.
     major = {
-        cadence_for_slot(policy=pol, slot=CADENCE_SLOT_SECTION_END, variant=v, is_minor=False)[1]
+        cadence_for_slot(policy=pol, slot=CADENCE_SLOT_SPAN_END, variant=v, is_minor=False)[1]
         for v in range(6)
     }
     assert "PHRYGIAN" not in major
     assert major == {"PAC", "IAC"}
     # Minor: PHRYGIAN is reachable.
     minor = {
-        cadence_for_slot(policy=pol, slot=CADENCE_SLOT_SECTION_END, variant=v, is_minor=True)[1]
+        cadence_for_slot(policy=pol, slot=CADENCE_SLOT_SPAN_END, variant=v, is_minor=True)[1]
         for v in range(6)
     }
     assert "PHRYGIAN" in minor
@@ -230,9 +230,9 @@ _VALID = {
     "authentic": ["PAC", "IAC"],
     "by_position": {
         "final": {"strength": 5, "types": ["PAC"]},
-        "section-end": {"strength": 4, "types": ["PAC", "IAC"]},
+        "span-end": {"strength": 4, "types": ["PAC", "IAC"]},
     },
-    "slots_by_model": {"imitative": ["final", "section-end"]},
+    "slots_by_model": {"imitative": ["final", "span-end"]},
     "tells": {"suspension-4-3": {"min_strength": 3, "requires_authentic": True}},
     "realisation": {
         "PAC": [{"template": "cadenza_composta"}],
@@ -257,7 +257,7 @@ def check_valid_fixture_loads(tmp_path) -> None:
 
 def check_rejects_nonrenderable_type_in_placed_slot(tmp_path) -> None:
     def mut(d):
-        d["by_position"]["section-end"]["types"] = ["PAC", "PLAGAL"]  # PLAGAL not renderable
+        d["by_position"]["span-end"]["types"] = ["PAC", "PLAGAL"]  # PLAGAL not renderable
     with pytest.raises(AssertionError):
         load_policy(_write(tmp_path, mut))
 
@@ -271,7 +271,7 @@ def check_rejects_gated_default_realisation(tmp_path) -> None:
 
 def check_rejects_model_without_final_slot(tmp_path) -> None:
     def mut(d):
-        d["slots_by_model"]["imitative"] = ["section-end"]
+        d["slots_by_model"]["imitative"] = ["span-end"]
     with pytest.raises(AssertionError):
         load_policy(_write(tmp_path, mut))
 

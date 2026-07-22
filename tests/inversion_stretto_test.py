@@ -130,7 +130,7 @@ def _toy_pair() -> GeneratedSubjectPair:
 
 
 def check_emit_inversion_realises_the_mirror_voice() -> None:
-    """The inversion section plays the subject upside down: [1,3,5] on C4
+    """The inversion span plays the subject upside down: [1,3,5] on C4
     ([60,64,67]) becomes [60,57,53]. Ties melodic_inversion -> _add_voice ->
     degrees_to_midi_with_octave end to end. All notes on the lead channel."""
     events: list = []
@@ -146,7 +146,7 @@ def check_emit_inversion_realises_the_mirror_voice() -> None:
 
 def check_emit_inversion_differs_from_the_subject() -> None:
     """Falsifier: for an asymmetric subject the inverted voice is NOT the subject
-    -- so the section is a genuine mirror, not a copy."""
+    -- so the span is a genuine mirror, not a copy."""
     events: list = []
     _emit_inversion(
         events=events, pair=_toy_pair(), key="C",

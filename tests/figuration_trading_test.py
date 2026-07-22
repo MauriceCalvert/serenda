@@ -99,7 +99,7 @@ def check_trading_runs_the_figure_in_both_registers() -> None:
 
 def check_lead_role_alternates_across_spans() -> None:
     """The planner alternates the register lead role across the trading spans
-    (the figure trades between sections, not a single fixed register).
+    (the figure trades between spans, not a single fixed register).
     Falsifiable: a non-trading prelude has every span 'soprano'."""
     r = _trading_prelude()
     roles: list[str] = [fg.lead_role for fg in

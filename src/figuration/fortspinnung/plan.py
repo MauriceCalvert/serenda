@@ -1,4 +1,4 @@
-"""The prelude planner's compiler (prelude_planner_design.md sections 4d-4g).
+"""The prelude planner's compiler (prelude_planner_design.md spans 4d-4g).
 
 A planned prelude is ONE flat stream of per-key engine steps -- the wheel,
 the bend (4e), the interior-homecoming refusal (4f), the doorstep lock and
@@ -128,7 +128,7 @@ def compile_prelude(
     LEG-LOCAL swap cadence, or static over a bass density, with an optional
     lead-alone tail (the liquidation). None keeps the uniform texture: ONE
     relationship everywhere from ``chords_per_lead`` (None = static), its
-    intensity shaped by the section-4g half-sine arch.
+    intensity shaped by the span-4g half-sine arch.
 
     ``lock_key`` (default = the journey's last key) is the HOME the lock and
     PAC land in. A full-length journey ends on the DOMINANT and passes

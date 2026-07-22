@@ -17,9 +17,9 @@ def key_area_timeline(
     plan: FormalPlan, brief: ResolvedBrief,
 ) -> tuple[tuple[int, str], ...]:
     """The visited key areas as (bar, key), 1-based, deduped: the home key at
-    bar 1, then every key a section establishes (entry / episode / figuration)
+    bar 1, then every key a span establishes (entry / episode / figuration)
     or a cadence confirms. Where two sources name a key at one bar the
-    later-confirming source wins (a cadence over a section opening)."""
+    later-confirming source wins (a cadence over a span opening)."""
     by_bar: dict[int, str] = {1: brief.home_key}
     for fig in plan.figurations:
         by_bar[fig.start_bar] = fig.from_key
@@ -30,7 +30,7 @@ def key_area_timeline(
     for cad in plan.cadences:            # cadences confirm: they win a tie
         by_bar[cad.bar] = cad.local_key
     for bar, key in plan.key_areas:      # the tour genre's realised journey (its
-        by_bar[bar] = key                # sections are empty; the grid is the truth)
+        by_bar[bar] = key                # spans are empty; the grid is the truth)
     ordered: list[tuple[int, str]] = sorted(by_bar.items())
     out: list[tuple[int, str]] = []
     for bar, key in ordered:
@@ -43,7 +43,7 @@ def regions(
     key_areas: tuple[tuple[int, str], ...], total_bars: int,
 ) -> tuple[tuple[int, int], ...]:
     """Region spans (start_bar, end_bar) between consecutive key-area bars;
-    the last region runs to the final bar (S17: a region groups sections that
+    the last region runs to the final bar (S17: a region groups spans that
     share a key area)."""
     assert key_areas, "key_area_timeline is empty -- the home key at bar 1 is the floor"
     spans: list[tuple[int, int]] = []

@@ -59,7 +59,7 @@ def render_melody_core(
     variant: GaitVariant | None = spec.gait_variant
     assert variant is not None and variant.head_name, (
         "render_melody_core needs a GaitVariant carrying a chosen head; the "
-        "periodic planner draws it in build_sections when "
+        "periodic planner draws it in build_spans when "
         "PERIODIC_USE_MELODY_CORE is on (A005). An empty head means the melody "
         "core ran without its planner draw -- fix the planner, not here"
     )

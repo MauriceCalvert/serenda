@@ -22,7 +22,7 @@ authentic: [PAC, IAC]
 by_position:
   final:             {strength: 5, types: [PAC]}
   double-bar:        {strength: 4, types: [IAC, PAC]}
-  section-end:       {strength: 4, types: [PAC, IAC, PHRYGIAN]}
+  span-end:       {strength: 4, types: [PAC, IAC, PHRYGIAN]}
   phrase-extension:  {strength: 1, types: [DC]}
   phrase-antecedent: {strength: 2, types: [HC, PHRYGIAN]}
   # CODA / PLAGAL (a plagal IV->I coda extending past the final close) is a P3
@@ -32,11 +32,11 @@ by_position:
 
 # composition_model -> which structural slots its form exposes. This is the
 # placement layer: a binary dance closes its halves and antecedents; a fugue /
-# prelude closes sections and lets interior joints stay open or deceptive. The
+# prelude closes spans and lets interior joints stay open or deceptive. The
 # final close is universal.
 slots_by_model:
-  imitative:  [final, section-end, phrase-extension, phrase-antecedent]
-  figuration: [final, section-end, phrase-extension, phrase-antecedent]
+  imitative:  [final, span-end, phrase-extension, phrase-antecedent]
+  figuration: [final, span-end, phrase-extension, phrase-antecedent]
   periodic:   [final, double-bar, phrase-antecedent]
 
 # tell -> the conditions under which it attaches. A tell fires when the cadence

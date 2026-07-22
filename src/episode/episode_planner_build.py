@@ -221,6 +221,6 @@ def _plan_one_episode(
         exchange_at=exchange,
         # Drift-capped episodes end in a directed free tail that
         # settles near the final statement's own anchor (the next
-        # section re-anchors independently).
+        # span re-anchors independently).
         target_pitch_level=(0, 0) if drift_capped else None,
     )

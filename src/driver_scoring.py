@@ -1,8 +1,8 @@
 """Scoring + tension-curve resolution for the composition driver.
 
 Split out of ``driver`` (M008 size). Holds the genre/affect data-dir constants and
-the scoring builders: the keyboard pair, the declarative Forces consort, the
-ensemble binding, and the humanise-profile agreement check. ``driver`` re-imports
+the scoring builders: the keyboard pair, the declarative Instrumentation consort, the
+consort binding, and the humanise-profile agreement check. ``driver`` re-imports
 every public name below so external callers resolve them unchanged. Pure move: the
 function bodies are byte-for-byte the historic ``driver`` definitions.
 """
@@ -19,7 +19,7 @@ from common.domain import (
     Instrument,
     Scoring,
 )
-from mix.ensemble import EnsembleBinding, EnsembleMix
+from mix.consort import ConsortBinding, ConsortMix
 from driver_capability import _capability_fields
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
@@ -118,15 +118,15 @@ def _monophonic_instrument(name: str) -> Instrument:
     (three_voice_texture.md TV-3, G3 dissolved)."""
     path: Path = INSTRUMENTS_DIR / f"{name}.yaml"
     assert path.exists(), (
-        f"Forces names instrument {name!r} but {path} does not exist; "
-        f"fix the genre's forces list or add the instrument file"
+        f"Instrumentation names instrument {name!r} but {path} does not exist; "
+        f"fix the genre's instrumentation list or add the instrument file"
     )
     with path.open(encoding="utf-8") as fh:
         data: dict = yaml.safe_load(fh)
     actuators: list = data["actuators"]
     assert len(actuators) == 1, (
-        f"a forces voice rides ONE monophonic actuator, but {name!r} has "
-        f"{len(actuators)} actuators; forces is for single-line instruments "
+        f"a instrumentation voice rides ONE monophonic actuator, but {name!r} has "
+        f"{len(actuators)} actuators; instrumentation is for single-line instruments "
         f"(recorders, flute), not the harpsichord pair"
     )
     actuator: dict = actuators[0]
@@ -155,13 +155,13 @@ def _monophonic_instrument(name: str) -> Instrument:
     )
 
 
-def scoring_from_forces(forces: tuple[str, ...]) -> Scoring:
-    """Score a consort: voice i rides instrument forces[i] (top to bottom).
-    The declarative Forces axis (A003) -- the genre's `forces:` list drives
+def scoring_from_instrumentation(instrumentation: tuple[str, ...]) -> Scoring:
+    """Score a consort: voice i rides instrument instrumentation[i] (top to bottom).
+    The declarative Instrumentation axis (A003) -- the genre's `instrumentation:` list drives
     the scoring instead of the hard-coded harpsichord pair. Highest voice
     prefers "high", lowest "low", any inner voices "mid"."""
-    assert len(forces) >= 1, "forces must name at least one instrument"
-    n: int = len(forces)
+    assert len(instrumentation) >= 1, "instrumentation must name at least one instrument"
+    n: int = len(instrumentation)
 
     def _pref(i: int) -> str:
         if i == 0:
@@ -171,7 +171,7 @@ def scoring_from_forces(forces: tuple[str, ...]) -> Scoring:
         return "mid"
 
     return Scoring(
-        assignments={i: _monophonic_instrument(name) for i, name in enumerate(forces)},
+        assignments={i: _monophonic_instrument(name) for i, name in enumerate(instrumentation)},
         preferences={i: _pref(i) for i in range(n)},
     )
 
@@ -181,28 +181,28 @@ def _instrument_actuator_count(name: str) -> int:
     consort voice (recorder, viol), 2 for the harpsichord's two hands."""
     path: Path = INSTRUMENTS_DIR / f"{name}.yaml"
     assert path.exists(), (
-        f"ensemble names instrument {name!r} but {path} does not exist"
+        f"consort names instrument {name!r} but {path} does not exist"
     )
     with path.open(encoding="utf-8") as fh:
         data: dict = yaml.safe_load(fh)
     return len(data["actuators"])
 
 
-def scoring_from_ensemble(binding: EnsembleBinding) -> Scoring:
-    """Score a consort from an ensemble's PLANNER-facing binding (render_mix spec
+def scoring_from_consort(binding: ConsortBinding) -> Scoring:
+    """Score a consort from an consort's PLANNER-facing binding (render_mix spec
     section 2.1). The binding carries instrument stems only -- exactly the map
-    `forces:` already used -- so a MONOPHONIC consort (recorders, viols) delegates
-    to `scoring_from_forces` and the Scoring (and thus the engraved .note) is
-    byte-identical to the equivalent `forces:` genre. A KEYBOARD ensemble instead
+    `instrumentation:` already used -- so a MONOPHONIC consort (recorders, viols) delegates
+    to `scoring_from_instrumentation` and the Scoring (and thus the engraved .note) is
+    byte-identical to the equivalent `instrumentation:` genre. A KEYBOARD consort instead
     names ONE multi-actuator instrument (a keyboard's two hands) for every voice:
-    those actuators are hands, not monophonic forces, so it scores through
+    those actuators are hands, not monophonic instrumentation, so it scores through
     `keyboard_scoring` for that keyboard -- the same scoring the keyboard genres get
-    with no ensemble at all -- which is what lets a keyboard genre publish through
+    with no consort at all -- which is what lets a keyboard genre publish through
     that keyboard's fx_source (reaper.yaml). The `isinstance` gate
-    is the machine-enforced A005 boundary: a render-bearing `EnsembleMix` can never
+    is the machine-enforced A005 boundary: a render-bearing `ConsortMix` can never
     reach the scoring pass (spec row 3)."""
-    assert isinstance(binding, EnsembleBinding), (
-        f"scoring_from_ensemble takes the planner-facing EnsembleBinding, not "
+    assert isinstance(binding, ConsortBinding), (
+        f"scoring_from_consort takes the planner-facing ConsortBinding, not "
         f"{type(binding).__name__}; the loader split keeps render fields "
         f"(level_db, pan, mix...) out of scoring so they cannot perturb the "
         f"engraved octave/compass decisions (A005 boundary)"
@@ -210,16 +210,16 @@ def scoring_from_ensemble(binding: EnsembleBinding) -> Scoring:
     instruments: tuple[str, ...] = binding.instruments
     if len(set(instruments)) == 1 and _instrument_actuator_count(instruments[0]) > 1:
         # any two-hand keyboard (harpsichord, clavichord, organ, piano) scores
-        # through the keyboard pair; the per-voice forces path is for single-line
+        # through the keyboard pair; the per-voice instrumentation path is for single-line
         # instruments only (`_monophonic_instrument`).
         return keyboard_scoring(instruments[0], voice_count=len(instruments))
-    return scoring_from_forces(instruments)
+    return scoring_from_instrumentation(instruments)
 
 
-def _assert_profiles_match(*, ensemble_mix: EnsembleMix, profile: str | None) -> None:
-    """The ensemble's per-voice humanise `profile` (render_mix spec section 2) must
+def _assert_profiles_match(*, consort_mix: ConsortMix, profile: str | None) -> None:
+    """The consort's per-voice humanise `profile` (render_mix spec section 2) must
     agree with the render's humanise profile. The humanisation pass takes ONE
-    'instrument/style' profile today, so every voice's ensemble profile must equal
+    'instrument/style' profile today, so every voice's consort profile must equal
     that instrument -- a heterogeneous-profile consort is a separate future axis
     (per-voice humanisation), thrown on here rather than silently ignored, so the
     `profile` field is a load-bearing contract, not decoration. A None profile (a
@@ -227,10 +227,10 @@ def _assert_profiles_match(*, ensemble_mix: EnsembleMix, profile: str | None) ->
     if profile is None:
         return
     instrument, _, _style = profile.partition("/")
-    mismatched: list[str] = sorted({p for p in ensemble_mix.profiles if p != instrument})
+    mismatched: list[str] = sorted({p for p in consort_mix.profiles if p != instrument})
     assert not mismatched, (
-        f"ensemble profiles {mismatched} do not match the humanise instrument "
+        f"consort profiles {mismatched} do not match the humanise instrument "
         f"{instrument!r} (from humanise_profile {profile!r}); the humanisation "
-        f"pass is single-profile, so every voice's ensemble profile must equal "
+        f"pass is single-profile, so every voice's consort profile must equal "
         f"the humanise instrument (per-voice humanisation is a separate axis)"
     )

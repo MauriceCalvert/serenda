@@ -21,7 +21,7 @@ from figuration.fortspinnung.scale import chord_pcs as _scale_chord_pcs
 from planner.harmonic_planner_functions import _load_function_table
 from theory.grid_harmony import raised_from_chord
 
-from composition_model.fortspinnung_sections import key_name
+from composition_model.fortspinnung_spans import key_name
 
 
 def _step_slot(

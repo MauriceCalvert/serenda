@@ -1,7 +1,7 @@
 """L004 persistent voice-crossing check for the piece checker.
 
 The lower-index voice sounding below the higher-index voice for at least
-half a bar, outside crossing_exempt sections and scoped to shared-body
+half a bar, outside crossing_exempt spans and scoped to shared-body
 voice pairs (#0103). Split out of piece_checker (M008); re-exported from
 checker.piece_checker.
 """
@@ -16,18 +16,18 @@ from checker.piece_checker_applicator import (
     _all_voice_pairs,
     for_simultaneous_pairs,
 )
-from checker.piece_checker_faults import PieceFault, PieceSection, VerticalPair
+from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 
 
 def _check_voice_crossing(
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
-    sections: list[PieceSection] | None,
+    spans: list[PieceSpan] | None,
     voice_bodies: dict[int, str] | None = None,
 ) -> list[PieceFault]:
     """L004 (v1_3_plan item 7): persistent crossing -- the lower-index
     voice sounding BELOW the higher-index voice for at least half a
-    bar -- outside crossing_exempt sections (intentional invertible
+    bar -- outside crossing_exempt spans (intentional invertible
     counterpoint). The #0015 interlocked-register class.
 
     Topology-scoped (#0103, FD-12): crossing is a fault only between two
@@ -41,7 +41,7 @@ def _check_voice_crossing(
     bl: Fraction = bar_length(metre=metre)
     min_span: Fraction = bl * VOICE_CROSSING_MIN_BAR_FRACTION
     exempt_windows: list[tuple[Fraction, Fraction]] = [
-        (s.start, s.end) for s in (sections or []) if s.crossing_exempt
+        (s.start, s.end) for s in (spans or []) if s.crossing_exempt
     ]
 
     def exempt(t: Fraction) -> bool:

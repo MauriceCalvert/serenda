@@ -1,5 +1,5 @@
 """The planner's data loaders (A003: the ending and the connectors are DATA
-in ``engines.yaml``; see prelude_planner_design.md sections 4d and 4f).
+in ``engines.yaml``; see prelude_planner_design.md spans 4d and 4f).
 
 Split from ``engine.py`` (M008): this module owns the PLANNER's vocabulary --
 the doorstep lock the final key rides before the PAC, and the Monte/Fonte

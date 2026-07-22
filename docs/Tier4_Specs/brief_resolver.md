@@ -62,7 +62,7 @@ After overlay, the following fields are available:
 The former scalar `instrument_profile` parse was retired (2026-07-10): a genre no
 longer authors an instrument profile. The per-voice physical facts (leap, breath)
 come from the instrument YAML via `Scoring`/`VoiceCapability`; the resolver only
-threads the `forces` / `ensemble` bindings (`resolve_instrument`).
+threads the `instrumentation` / `consort` bindings (`resolve_instrument`).
 
 **Step 2 — Resolve affect.**
 

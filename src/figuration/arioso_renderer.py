@@ -44,7 +44,7 @@ def render_arioso(
     variant: GaitVariant | None = spec.gait_variant
     assert variant is not None and variant.head_name and spec.arioso_plan is not None, (
         "render_arioso needs a GaitVariant with a subject-generator head and an "
-        "AriosoPlan; the periodic planner draws both in draw_arioso_sections when "
+        "AriosoPlan; the periodic planner draws both in draw_arioso_spans when "
         "idiom == 'arioso' (A005). A missing head/plan means the planner draw did not "
         "run -- fix the planner, not here"
     )

@@ -51,7 +51,7 @@ key_journey automatically makes the figure and its harmony modulate** — the fi
 the Form's `journey_labels`/`plan_spine`/span keys, not in the spun_thread executor.
 
 The Form's seams: `journey_labels` (the travelled keys), `plan_spine` (base: distributes
-them into a per-bar `key_journey` + the cadence plan), `build_sections` (`_phase_spans`
+them into a per-bar `key_journey` + the cadence plan), `build_spans` (`_phase_spans`
 → FigurationSpecs + `plan_harmonic_grid`), `render_body` (per-span figure family).
 
 ---
@@ -80,7 +80,7 @@ errors, `--no-annotate`). BUT it trips the annotation validator:
 wheel spans hard-code `from_key = home_key` (`_span`/`_phase_spans`), so the section-level
 key (Am everywhere) conflicts with the per-bar modulating grid (Em mid-piece). **Fix 1 is
 therefore inseparable from Fix 2:** the wheel must be SECTIONED into key-aligned spans, each
-`from_key` matching its region of the travelled `key_journey` (available in `build_sections`,
+`from_key` matching its region of the travelled `key_journey` (available in `build_spans`,
 which receives `key_journey`). The carrier-swap and the wheel progression re-tile within the
 key-aligned sections.
 

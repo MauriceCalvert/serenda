@@ -2,7 +2,7 @@
 
 The manifest must label each survivor by interval name (8/10/12, not steps),
 report CS-rhythm + capability tallies, surface the PRIZE (all-three AND stretto)
-in its own section with a count, cap the listing without capping the tallies,
+in its own span with a count, cap the listing without capping the tallies,
 and reject a non-parallel results/stems pair (the falsifiable input guard).
 """
 from fractions import Fraction
@@ -81,8 +81,8 @@ def check_manifest_reports_overlap_capability_and_tallies(tmp_path: Path) -> Non
     assert "with_stretto: 1" in text, text
 
 
-def check_manifest_prizes_section(tmp_path: Path) -> None:
-    """A prize (all-three AND stretto) is listed in the `prizes:` section, above
+def check_manifest_prizes_span(tmp_path: Path) -> None:
+    """A prize (all-three AND stretto) is listed in the `prizes:` span, above
     the ranked body, and counted."""
     prize: DcpSubjectResult = _result(
         degrees=[1, 2, 3], seed=0, certified=(7, 9, 11),

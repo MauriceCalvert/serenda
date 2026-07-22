@@ -58,7 +58,7 @@ networks; convolution *replays a real one*.
 ### 2.3 Why exactly one bus
 
 Coherence is the whole point. If each instrument had its *own* reverb, they would
-sit in several different, incompatible rooms and the ensemble would not cohere —
+sit in several different, incompatible rooms and the consort would not cohere —
 it sounds wrong. One shared IR means one space that everyone plays in together.
 The generator **enforces** this: it asserts exactly one reverb aux and rejects any
 configuration that would produce a per-track reverb (§5.4; the assertion is in
@@ -213,11 +213,11 @@ overrides per machine. The path is checked **at render time**, not load time.
 
 ### 5.2 Set per-voice depth
 
-Each voice's send lives on the ensemble descriptor
-([`data/ensembles/*.yaml`](../../data/ensembles)); the field is `send`, a number
+Each voice's send lives on the consort descriptor
+([`data/consorts/*.yaml`](../../data/consorts)); the field is `send`, a number
 in **`[0, 1]`** (out of range throws). It is the receive level into the shared bus
 = apparent depth. `send` defaults to `0.0`, so **enabling the bus alone does
-nothing** until the ensembles carry sends — that is the one easy-to-miss step.
+nothing** until the consorts carry sends — that is the one easy-to-miss step.
 
 Gentle-room starting point (tune by ear — these are soft targets, not settings):
 
@@ -241,7 +241,7 @@ re-triggering the samplers.
 
 Entry point: [`tools/reaper_render.py`](../../tools/reaper_render.py) (invoked by
 [`publisher/render.py`](../../publisher/render.py) `render_flac`). Given a
-performance `.human.mid` and an ensemble:
+performance `.human.mid` and an consort:
 
 1. Each voice becomes a track cloned from its `fx_sources` prototype, with the
    static pan and the mix-level `<VOLENV>` (§5.2/§5.5).
@@ -253,10 +253,10 @@ performance `.human.mid` and an ensemble:
    invariant, §5.4) and rejects a per-track reverb.
 4. REAPER renders the project to FLAC via `-renderproject`.
 
-The data path: `EnsembleVoice.send` →
-[`EnsembleMix.sends`](../../src/mix/ensemble_descriptor.py) → `VoiceTrackSpec.send`
+The data path: `ConsortVoice.send` →
+[`ConsortMix.sends`](../../src/mix/consort_descriptor.py) → `VoiceTrackSpec.send`
 → `AUXRECV`. The planner never sees `send` (it is a render field, kept off
-`EnsembleBinding`), so reverb cannot perturb the engraved music.
+`ConsortBinding`), so reverb cannot perturb the engraved music.
 
 **Determinism.** Convolution is deterministic — no RNG — so the reverb stage is
 consistent with A005/A008. It sits past the engraving boundary (like the
@@ -265,7 +265,7 @@ humanisation pass), operating on rendered audio; it never touches a note.
 Render a piece through its consort:
 
 ```
-python tools/reaper_render.py --mid <piece>.human.mid --ensemble baroque_recorder_duo --out mix.flac
+python tools/reaper_render.py --mid <piece>.human.mid --consort baroque_recorder_duo --out mix.flac
 ```
 
 Pass `--no-render` to write only the `.rpp` and inspect the routing before
@@ -288,7 +288,7 @@ rendering.
 
 | Symptom                         | Cause                                   | Fix                                            |
 |---------------------------------|-----------------------------------------|------------------------------------------------|
-| No reverb at all                | `reverb_bus: null`, or all `send` = 0   | set the path; add sends to the ensemble        |
+| No reverb at all                | `reverb_bus: null`, or all `send` = 0   | set the path; add sends to the consort        |
 | Discrete 30 ms slap on attacks  | ReaVerb Dry not muted                   | ReaVerb Dry = −inf, re-save the bus            |
 | Muddy / boomy low end           | HPF too low, or too much send           | raise the return HPF; lower sends              |
 | Smeared, washed-out             | IR too reverberant (RT60 too long)      | pick a drier IR / config; lower sends          |
@@ -304,10 +304,10 @@ rendering.
   (per-voice base tracks).
 - Code: [`tools/reaper_render.py`](../../tools/reaper_render.py) (`_reverb_aux_node`,
   `build_project`), [`src/mix/reaper_host.py`](../../src/mix/reaper_host.py)
-  (`ReaperHost.reverb_bus`), [`src/mix/ensemble_descriptor.py`](../../src/mix/ensemble_descriptor.py)
-  (`EnsembleVoice.send`, `EnsembleMix.sends`).
+  (`ReaperHost.reverb_bus`), [`src/mix/consort_descriptor.py`](../../src/mix/consort_descriptor.py)
+  (`ConsortVoice.send`, `ConsortMix.sends`).
 - Tests: [`tests/reaper_render_test.py`](../../tests/reaper_render_test.py)
   (`check_reverb_is_one_bus_with_a_send_per_voice`, `check_no_reverb_means_no_aux`).
-- Config: [`reaper.yaml`](../../reaper.yaml) (`reverb_bus`), the ensembles under
-  [`data/ensembles/`](../../data/ensembles).
+- Config: [`reaper.yaml`](../../reaper.yaml) (`reverb_bus`), the consorts under
+  [`data/consorts/`](../../data/consorts).
 - IR library: OpenAIR, `https://www.openair.hosted.york.ac.uk/`.

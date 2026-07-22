@@ -6,7 +6,7 @@ one invariant cell deployed through a Vordersatz head and a descending-fifths WH
 body, closed by the single shared terminal cadence. It replaces the retired
 self-sizing fortspinnung "tower" (a piece generator) with a normal N-bar Form.
 
-    HEAD -> WHEEL (key-aligned carrier-swap sections) -> [terminal cadence]
+    HEAD -> WHEEL (key-aligned carrier-swap spans) -> [terminal cadence]
 
 - **HEAD** -- the Vordersatz: states the invariant cell over a short tonic
   prolongation (I-IV-V-I), founding the home key and the figure the piece spins.
@@ -14,8 +14,8 @@ self-sizing fortspinnung "tower" (a piece generator) with a normal N-bar Form.
   descending-fifths wheel (I IV vii iii vi ii V), phase-aligned to DELIVER the dominant
   to the cadence -- the tonic is WITHHELD as the terminal body bar so the body never
   resolves home (no premature tonic / double cadence, design 4.1). The wheel is split
-  into key-aligned SECTIONS following the modulating key journey, carrier-swapped
-  hand-to-hand; one interior section is a sustained-pedal RELIEF when the pedal_leap
+  into key-aligned SPANS following the modulating key journey, carrier-swapped
+  hand-to-hand; one interior span is a sustained-pedal RELIEF when the pedal_leap
   idiom is on (fortspinnung_rework.md).
 - **cadence** -- the one load-bearing terminal close (D017), owned by the shared
   cadence stamp; its dominant-prep resolves the wheel's V home.
@@ -30,10 +30,10 @@ kopfmotiv's pitch-level shape). So ``generate_pair`` yields a real pair and
 
 Modulating binary key arch (fortspinnung_rework.md fix 1, reversing the former one-key
 wheel of design decision 3): the journey travels tonic -> DOMINANT -> home (the corpus
-moto-perpetuo binary); the WHEEL sections are key-aligned to it so each sounds in its own
+moto-perpetuo binary); the WHEEL spans are key-aligned to it so each sounds in its own
 local key while the invariant figure rides the modulating grid. Determinism (A005): the
 cell is drawn once in the planner (``generate_pair``, deterministic on ``brief.seed``) and
-carried on the spans; the sectioning is a pure function of the key journey; the executor
+carried on the spans; the spanning is a pure function of the key journey; the executor
 draws no RNG.
 """
 
@@ -54,7 +54,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.fortspinnung_subject_draw import draw_seatable_subject
 from figuration.figuration_renderer import render_figuration
 from figuration.melody_core.head_from_subject import (
@@ -88,11 +88,11 @@ _THREAD_FAMILY: str = "spun_thread"
 _HEAD_CELL: tuple[int, ...] = (1, 4, 5, 1)              # I-IV-V-I (design 3)
 _WHEEL_STATIONS: tuple[int, ...] = (1, 4, 7, 3, 6, 2, 5)  # I IV vii iii vi ii V
 _DOMINANT_DEGREE: int = 5         # the wheel DELIVERS the dominant to the cadence
-# The WHEEL is split into carrier-swap SECTIONS (fortspinnung_rework.md fix 2): a section
+# The WHEEL is split into carrier-swap SPANS (fortspinnung_rework.md fix 2): a span
 # opens at every key-journey boundary (so its from_key matches the modulating grid) AND
 # whenever it reaches _MAX_SWAP_BARS, so the running figure TRADES hands (the A1 echange-
 # de-mains) instead of spinning one long "same idiom" block (operator audition 2026-07-19).
-# A section shorter than _MIN_TRADE_SPAN_BARS holds the prior lead -- a trade needs room (D005).
+# A span shorter than _MIN_TRADE_SPAN_BARS holds the prior lead -- a trade needs room (D005).
 _MAX_SWAP_BARS: int = 6
 _MIN_TRADE_SPAN_BARS: int = 2
 
@@ -126,7 +126,7 @@ def _span(
 ) -> FigurationSpec:
     """A HEAD (spun_gesture) or WHEEL (spun_thread) span. The subject-derived material
     (``spun_cell`` for the HEAD, ``spin_model`` for the WHEEL) is left None here -- the
-    planner draws it in build_sections (A005) and fills it before rendering. ``bass_idiom``
+    planner draws it in build_spans (A005) and fills it before rendering. ``bass_idiom``
     (the Rameau pedal_leap port) rides only the WHEEL spans; the HEAD keeps the default."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
@@ -149,10 +149,10 @@ def _fill_material(
 def _wheel_placements(
     *, wheel_start: int, body_end: int, key_journey: list[tuple[int, str]],
 ) -> list[tuple[int, int, str]]:
-    """The WHEEL split into ``(start_bar, bars, key)`` sections over [wheel_start, body_end].
-    A new section opens at every key-journey boundary -- so each section sounds in ONE local
+    """The WHEEL split into ``(start_bar, bars, key)`` spans over [wheel_start, body_end].
+    A new span opens at every key-journey boundary -- so each span sounds in ONE local
     key (its ``from_key`` = ``key_at_bar`` matches the modulating grid, resolving the annotation
-    seam, fortspinnung_rework.md fix 1) -- AND whenever a section reaches ``_MAX_SWAP_BARS``, so
+    seam, fortspinnung_rework.md fix 1) -- AND whenever a span reaches ``_MAX_SWAP_BARS``, so
     the figure trades hands within a long key region (the A1 echange-de-mains, fix 2). Mirrors
     figuration._figuration_spans' key-run split, generalised with the length cap. Deterministic
     (A005): a pure function of the key_journey and the bar budgets."""
@@ -169,9 +169,9 @@ def _wheel_placements(
 
 
 def _swap_roles(placements: list[tuple[int, int, str]]) -> list[str]:
-    """The carrier-swap lead role per WHEEL section: open bright (soprano) and flip the hand
-    at each section long enough to host a running passage (>= ``_MIN_TRADE_SPAN_BARS``); a
-    too-short section holds the prior lead (a trade needs room, D005). The hand-to-hand trade
+    """The carrier-swap lead role per WHEEL span: open bright (soprano) and flip the hand
+    at each span long enough to host a running passage (>= ``_MIN_TRADE_SPAN_BARS``); a
+    too-short span holds the prior lead (a trade needs room, D005). The hand-to-hand trade
     is the A1 signature -- shared concept with figuration._assign_lead_roles."""
     roles: list[str] = []
     current: str = "soprano"
@@ -183,19 +183,19 @@ def _swap_roles(placements: list[tuple[int, int, str]]) -> list[str]:
 
 
 def _relief_index(placements: list[tuple[int, int, str]], roles: list[str]) -> int:
-    """The WHEEL section that carries the pedal_leap RELIEF -- the calm 'eye of the storm'
+    """The WHEEL span that carries the pedal_leap RELIEF -- the calm 'eye of the storm'
     (a sustained pedal under the spinning figure), the corpus's contrast device
-    (rameau_clavecin form_dossier S2). The INTERIOR, SOPRANO-led section nearest the piece's
-    middle: soprano-led so pedal_leap renders a calm sustained pedal (a bass-led section would
-    leap wide instead), and choosing an already-soprano section keeps the carrier-swap intact
-    (forcing a bass section to soprano would strand a 3-section soprano run). Returns -1 (no
-    relief) when the wheel is a single section, or has no interior soprano. Deterministic (A005)."""
+    (rameau_clavecin form_dossier S2). The INTERIOR, SOPRANO-led span nearest the piece's
+    middle: soprano-led so pedal_leap renders a calm sustained pedal (a bass-led span would
+    leap wide instead), and choosing an already-soprano span keeps the carrier-swap intact
+    (forcing a bass span to soprano would strand a 3-span soprano run). Returns -1 (no
+    relief) when the wheel is a single span, or has no interior soprano. Deterministic (A005)."""
     if len(placements) < 2:
         return -1
     lo: int = placements[0][0]
     hi: int = placements[-1][0] + placements[-1][1]
     mid: int = lo + (hi - lo) // 2
-    # interior = every section but the terminal-V close; soprano-led so the relief is a pedal.
+    # interior = every span but the terminal-V close; soprano-led so the relief is a pedal.
     cands: list[int] = [
         i for i in range(len(placements) - 1) if roles[i] == "soprano"
     ]
@@ -204,14 +204,14 @@ def _relief_index(placements: list[tuple[int, int, str]], roles: list[str]) -> i
     return min(cands, key=lambda i: abs(placements[i][0] - mid))
 
 
-def _wheel_sections(
+def _wheel_spans(
     *, wheel_start: int, body_end: int, key_journey: list[tuple[int, str]], bass_idiom: str,
 ) -> list[FigurationSpec]:
-    """The WHEEL as key-aligned, carrier-swapped spun_thread sections. The full descending-
+    """The WHEEL as key-aligned, carrier-swapped spun_thread spans. The full descending-
     fifths progression is computed ONCE over the whole wheel (phase-aligned so its last degree
-    is the dominant at body_end) and SLICED per section, so the terminal body bar still stands
-    on V (no premature tonic / double cadence). Most sections ride the DEFAULT active bass (the
-    interesting follower, fix 3); when ``bass_idiom`` is pedal_leap ONE interior section carries
+    is the dominant at body_end) and SLICED per span, so the terminal body bar still stands
+    on V (no premature tonic / double cadence). Most spans ride the DEFAULT active bass (the
+    interesting follower, fix 3); when ``bass_idiom`` is pedal_leap ONE interior span carries
     it as a soprano-led sustained-pedal relief (the demotion, fix 3)."""
     wheel: tuple[int, ...] = _wheel_progression(body_end - wheel_start + 1)
     placements: list[tuple[int, int, str]] = _wheel_placements(
@@ -226,8 +226,8 @@ def _wheel_sections(
         cursor += bars
         is_relief: bool = i == relief
         # The relief is a (soprano-led) sustained pedal -- the calm eye of the storm; every other
-        # section keeps its carrier-swap role and the default active descending-fifths bass. The
-        # relief section is already soprano (chosen by _relief_index), so the swap is unbroken.
+        # span keeps its carrier-swap role and the default active descending-fifths bass. The
+        # relief span is already soprano (chosen by _relief_index), so the swap is unbroken.
         spans.append(_span(
             start_bar=start, bars=bars, key=key, progression=progression,
             lead_role=roles[i], family=_THREAD_FAMILY,
@@ -240,7 +240,7 @@ def _phase_spans(
     bass_idiom: str = BASS_IDIOM_DEFAULT,
 ) -> list[FigurationSpec]:
     """The phase-bank over body bars [1, body_end]: the HEAD (Vordersatz, home key) then the
-    WHEEL as key-aligned carrier-swap sections following the modulating ``key_journey``. The
+    WHEEL as key-aligned carrier-swap spans following the modulating ``key_journey``. The
     terminal cadence owns [body_end + 1, total]. The HEAD founds the home key (the journey
     opens home, so it never straddles the first key boundary -- asserted)."""
     wheel_start: int = _HEAD_BARS + 1
@@ -259,14 +259,14 @@ def _phase_spans(
         start_bar=1, bars=_HEAD_BARS, key=home_key,
         progression=_tiled(_HEAD_CELL, _HEAD_BARS), lead_role="soprano",
         family=_HEAD_FAMILY)]
-    spans += _wheel_sections(
+    spans += _wheel_spans(
         wheel_start=wheel_start, body_end=body_end, key_journey=key_journey,
         bass_idiom=bass_idiom)
-    # Contiguity + exact tiling of [1, body_end]: every section abuts the last from bar 1.
+    # Contiguity + exact tiling of [1, body_end]: every span abuts the last from bar 1.
     bar: int = 1
     for sp in spans:
         assert sp.start_bar == bar, (
-            f"fortspinnung: section at bar {sp.start_bar} is not contiguous (expected {bar})"
+            f"fortspinnung: span at bar {sp.start_bar} is not contiguous (expected {bar})"
         )
         bar += sp.bars
     assert bar == body_end + 1, (
@@ -276,7 +276,7 @@ def _phase_spans(
 
 
 def _opening_verticals(notes: list[Note]) -> dict[int, int]:
-    """The first (lowest-onset) pitch per voice -- a section's opening vertical, which the seam
+    """The first (lowest-onset) pitch per voice -- a span's opening vertical, which the seam
     reseat brings within reach of the predecessor's close."""
     first: dict[int, tuple[Fraction, int]] = {}
     for n in notes:
@@ -286,8 +286,8 @@ def _opening_verticals(notes: list[Note]) -> dict[int, int]:
 
 
 def _closing_verticals(notes: list[Note]) -> dict[int, int]:
-    """The last (highest-onset) pitch per voice -- a section's closing vertical, the predecessor
-    a following section's seam must reach."""
+    """The last (highest-onset) pitch per voice -- a span's closing vertical, the predecessor
+    a following span's seam must reach."""
     last: dict[int, tuple[Fraction, int]] = {}
     for n in notes:
         if n.voice not in last or n.onset > last[n.voice][0]:
@@ -295,19 +295,19 @@ def _closing_verticals(notes: list[Note]) -> dict[int, int]:
     return {v: p for v, (_o, p) in last.items()}
 
 
-def _reseat_section_seam(
+def _reseat_span_seam(
     *, phase_notes: list[Note], prev_close: dict[int, int],
     voice_max_leap: dict[int, int | None], compass: dict[int, tuple[int, int]],
     tracer: Tracer, start_bar: int,
 ) -> list[Note]:
-    """Octave-reseat a section so every voice's OPENING note reaches the realised predecessor
+    """Octave-reseat a span so every voice's OPENING note reaches the realised predecessor
     (``prev_close``) within its physical leap ceiling. The carrier-swap trades the two hands'
-    registers at a section seam, so an un-reseated swap can jump a hand past the ceiling (a
+    registers at a span seam, so an un-reseated swap can jump a hand past the ceiling (a
     physically unplayable leap, checker ``physical_leap``). Two stages, both octave-only so the
     harmony and every interval CLASS are preserved (L025 -- no new parallel/dissonance), the
     #0150 seam-reseat pattern (``seam_octave_shift``):
 
-    1. WHOLE-section shift (preferred -- preserves the section's vertical spread): the smallest
+    1. WHOLE-span shift (preferred -- preserves the span's vertical spread): the smallest
        octave that reaches the predecessor on every seam voice and keeps every note in compass.
     2. PER-VOICE fallback when no single octave fits (opposing register needs, e.g. the upper
        walk must lift while the lower figure cannot leave the LH compass): shift each voice
@@ -328,7 +328,7 @@ def _reseat_section_seam(
     if not seam or all(abs(opens[v] - prev_close[v]) <= voice_max_leap[v] for v in seam):
         return phase_notes   # no predecessor to reach, or already reachable
 
-    # 1) Whole-section octave shift -- keeps the spread.
+    # 1) Whole-span octave shift -- keeps the spread.
     for k in sorted(range(-MAX_SEAM_SHIFT_OCTAVES, MAX_SEAM_SHIFT_OCTAVES + 1), key=abs):
         if k != 0 and all(
             abs(opens[v] + 12 * k - prev_close[v]) <= voice_max_leap[v] for v in seam
@@ -337,7 +337,7 @@ def _reseat_section_seam(
             for v, ps in by_voice.items() for p in ps
         ):
             tracer.trace_decision(
-                f"L2t fortspinnung section at bar {start_bar}: octave reseated {k:+d} so the "
+                f"L2t fortspinnung span at bar {start_bar}: octave reseated {k:+d} so the "
                 f"carrier-swap seam stays within the physical leap ceiling (D002, #0150 pattern)"
             )
             return [replace(n, pitch=n.pitch + 12 * k) for n in phase_notes]
@@ -358,7 +358,7 @@ def _reseat_section_seam(
     if not shifts:
         return phase_notes
     tracer.trace_decision(
-        f"L2t fortspinnung section at bar {start_bar}: per-voice reseated {shifts} so the "
+        f"L2t fortspinnung span at bar {start_bar}: per-voice reseated {shifts} so the "
         f"carrier-swap seam stays within the physical leap ceiling (D002, #0150 pattern)"
     )
     return [replace(n, pitch=n.pitch + 12 * shifts.get(n.voice, 0)) for n in phase_notes]
@@ -423,12 +423,12 @@ class FortspinnungModel(CompositionModel):
             what="fortspinnung: kopfmotiv + fort-zone spin model",
         )
 
-    def build_sections(
+    def build_spans(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
         scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         assert pair is not None, "the fortspinnung model needs a subject pair for its cell"
         final: CadenceSpec = cadences[-1]
         spans: list[FigurationSpec] = _phase_spans(
@@ -451,7 +451,7 @@ class FortspinnungModel(CompositionModel):
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
         )
-        return PlanSections(
+        return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
         )
 
@@ -462,7 +462,7 @@ class FortspinnungModel(CompositionModel):
     ) -> list[Note]:
         # Each phase renders in its own figure family over the shared grid -- the phase
         # CONTRAST is the variety (sectional render pattern, A007). A carrier-swap seam trades
-        # the two hands' registers, so each section is octave-reseated to reach its predecessor
+        # the two hands' registers, so each span is octave-reseated to reach its predecessor
         # within the physical leap ceiling (below).
         voice_max_leap: dict[int, int | None] = {
             v: cap.max_leap for v, cap in scoring.voice_capabilities().items()
@@ -477,7 +477,7 @@ class FortspinnungModel(CompositionModel):
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
                 figure_family=family, tracer=tracer,
             )
-            phase_notes = _reseat_section_seam(
+            phase_notes = _reseat_span_seam(
                 phase_notes=phase_notes, prev_close=prev_close,
                 voice_max_leap=voice_max_leap, compass=compass, tracer=tracer,
                 start_bar=fg.start_bar,
@@ -485,5 +485,5 @@ class FortspinnungModel(CompositionModel):
             notes.extend(phase_notes)
             for voice, pitch in _closing_verticals(phase_notes).items():
                 prev_close[voice] = pitch
-            tracer.trace_render_section(spec=fg, notes=phase_notes, plan=plan)
+            tracer.trace_render_span(spec=fg, notes=phase_notes, plan=plan)
         return notes

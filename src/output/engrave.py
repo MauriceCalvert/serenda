@@ -52,7 +52,7 @@ def engrave_score(
     total_bars: int,
     tempo_bpm: int,
     out_stem: Path,
-    section_marks: tuple[int, ...] = (),
+    span_marks: tuple[int, ...] = (),
     anacrusis: Fraction = Fraction(0),
     extended: bool = False,
     composer: str | None = None,
@@ -80,7 +80,7 @@ def engrave_score(
     stream, header = build_score_source(
         notes=notes, grid=grid, brief=brief, scoring=scoring,
         total_bars=total_bars, tempo_bpm=tempo_bpm,
-        section_marks=section_marks, anacrusis=anacrusis,
+        span_marks=span_marks, anacrusis=anacrusis,
         composed_on=when, composer=composer,
     )
     config = config_for(scoring)
@@ -94,7 +94,7 @@ def engrave_score(
         )
         annotation = build_annotation(
             plan=plan, brief=brief, scores=scores, notes=notes, tempo_bpm=tempo_bpm,
-            section_marks=section_marks,
+            span_marks=span_marks,
             provenance=Provenance(
                 seed=brief.seed,
                 gen_commit=gen_commit if gen_commit is not None else _gen_commit(),

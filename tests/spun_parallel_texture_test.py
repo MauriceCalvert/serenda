@@ -4,7 +4,7 @@ elaboration_rhetoric #3).
 spun_parallel shadows each figure note a diatonic 6th on the support's side -> locked parallel 6ths,
 imperfect by construction (no parallel perfects). The device_schedule routes DIFFERENT devices to
 DIFFERENT spin textures (sequence -> parallel 6ths, modulate -> melody+accompaniment, trade -> free
-counterpoint), so the piece contrasts section-to-section instead of one monotonous fabric.
+counterpoint), so the piece contrasts span-to-span instead of one monotonous fabric.
 """
 from fractions import Fraction
 

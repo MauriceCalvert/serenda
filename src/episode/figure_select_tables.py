@@ -69,7 +69,7 @@ def load_melodic_figures() -> dict[int, tuple[Figure, ...]]:
 
 def load_bass_figures() -> dict[int, tuple[Figure, ...]]:
     """Bass table from data/figuration/bass_diminutions.yaml, keyed by
-    each figure's ACTUAL span (degrees[-1]), not its section name."""
+    each figure's ACTUAL span (degrees[-1]), not its span name."""
     global _bass_cache
     if _bass_cache is not None:
         return _bass_cache
@@ -82,8 +82,8 @@ def load_bass_figures() -> dict[int, tuple[Figure, ...]]:
         "energetic": "high", "plain": "medium", "sustained": "low",
     }
     table: dict[int, list[Figure]] = {}
-    for section, entries in doc.items():
-        assert isinstance(entries, list), f"{path.name}:{section}: not a list"
+    for span, entries in doc.items():
+        assert isinstance(entries, list), f"{path.name}:{span}: not a list"
         for e in entries:
             if len(e["degrees"]) < 2:
                 # Single-note sustain figures cannot shape a knot gap.

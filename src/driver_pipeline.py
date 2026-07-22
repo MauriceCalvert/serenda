@@ -11,7 +11,7 @@ from fractions import Fraction
 from cadence.cadence_renderer import render_cadence
 from checker.piece_checker import (
     PieceFault,
-    PieceSection,
+    PieceSpan,
     check_piece,
 )
 from common.constants import CADENCE_TEMPLATES_PATH
@@ -23,7 +23,7 @@ from common.domain import (
     FormalPlan,
 )
 from composition_model import get_model
-from mix.ensemble import EnsembleMix, load_ensemble
+from mix.consort import ConsortMix, load_consort
 from episode.episode_renderer import render_episode
 from scorer.evaluation_scorer import PieceScores, score_piece
 from tracer import reset_tracer, set_trace_enabled
@@ -31,11 +31,11 @@ from pathlib import Path
 
 from driver_scoring import (
     keyboard_scoring,
-    scoring_from_ensemble,
-    scoring_from_forces,
+    scoring_from_consort,
+    scoring_from_instrumentation,
     _assert_profiles_match,
 )
-from driver_sections import (
+from driver_spans import (
     _first_vertical_within,
     _last_vertical_before,
 )
@@ -46,34 +46,34 @@ def _resolve_scoring(
     *,
     brief: ResolvedBrief,
     humanise_profile: str | None,
-) -> tuple[Scoring, EnsembleMix | None]:
-    """Resolve the piece's Scoring and the optional render mix. The ensemble
-    SUPERSEDES forces (operator ruling 2026-06-26): its planner-facing binding
-    drives the Scoring exactly as forces does (byte-identical .note), while its
-    render-facing EnsembleMix is carried to the writer. A `forces:` genre or the
+) -> tuple[Scoring, ConsortMix | None]:
+    """Resolve the piece's Scoring and the optional render mix. The consort
+    SUPERSEDES instrumentation (operator ruling 2026-06-26): its planner-facing binding
+    drives the Scoring exactly as instrumentation does (byte-identical .note), while its
+    render-facing ConsortMix is carried to the writer. A `instrumentation:` genre or the
     keyboard default carries no mix (None) -- the corpus render path is unchanged."""
-    ensemble_mix: EnsembleMix | None = None
-    if brief.ensemble is not None:
-        binding, ensemble_mix = load_ensemble(
-            brief.ensemble, voice_count=brief.voice_count)
-        scoring: Scoring = scoring_from_ensemble(binding)
-        _assert_profiles_match(ensemble_mix=ensemble_mix, profile=humanise_profile)
-    elif brief.forces is not None:
-        scoring = scoring_from_forces(brief.forces)
+    consort_mix: ConsortMix | None = None
+    if brief.consort is not None:
+        binding, consort_mix = load_consort(
+            brief.consort, voice_count=brief.voice_count)
+        scoring: Scoring = scoring_from_consort(binding)
+        _assert_profiles_match(consort_mix=consort_mix, profile=humanise_profile)
+    elif brief.instrumentation is not None:
+        scoring = scoring_from_instrumentation(brief.instrumentation)
     else:
         scoring = keyboard_scoring("harpsichord", voice_count=brief.voice_count)
-    _assert_ambitus_overlap(brief=brief, scoring=scoring)
-    return scoring, ensemble_mix
+    _assert_compass_overlap(brief=brief, scoring=scoring)
+    return scoring, consort_mix
 
 
-def _assert_ambitus_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:
+def _assert_compass_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:
     """An interweaving grammar (imitative counterpoint -- invention / sinfonia /
-    ricercar) needs its ADJACENT voices' instrument ambitus to overlap: the voices
+    ricercar) needs its ADJACENT voices' instrument compass to overlap: the voices
     state the subject, trade it and cross, which is impossible if their registers do
     not share a band. Without overlap the voices are pinned into separate octaves
     and the generator is forced into parallel perfects (D013). Fail fast HERE,
     before generation, naming the offending pair -- rather than emit a piece the
-    checker then rejects (and which no seed can rescue, because the ambitus, not the
+    checker then rejects (and which no seed can rescue, because the compass, not the
     seed, is the constraint). A grammar that does not interweave declares
     `min_voice_overlap_semitones = 0` (the default) and is skipped."""
     need: int = get_model(brief.composition_model).min_voice_overlap_semitones
@@ -88,7 +88,7 @@ def _assert_ambitus_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:
             - max(hi_voice.sounding_low, lo_voice.sounding_low)
         )
         assert overlap >= need, (
-            f"In genre {brief.genre}, the voices' ambitus must overlap to fulfil "
+            f"In genre {brief.genre}, the voices' compass must overlap to fulfil "
             f"the grammar (interweaving counterpoint). "
             f"{hi_voice.name} ({hi_voice.sounding_low}-{hi_voice.sounding_high}) and "
             f"{lo_voice.name} ({lo_voice.sounding_low}-{lo_voice.sounding_high}) "
@@ -140,13 +140,13 @@ def _render_cadences(
             scoring=scoring,
         )
         all_notes.extend(cadence_notes)
-        tracer.trace_render_section(spec=c, notes=cadence_notes, plan=plan)
+        tracer.trace_render_span(spec=c, notes=cadence_notes, plan=plan)
 
 
 def _render_episodes(
     *,
     plan: FormalPlan,
-    sections: list[PieceSection],
+    spans: list[PieceSpan],
     brief: ResolvedBrief,
     scoring: Scoring,
     bl: Fraction,
@@ -156,14 +156,14 @@ def _render_episodes(
     """Render episodes in TIME order -- the only adaptive renderer, so by the
     time an episode renders, everything before it (stamps plus earlier episodes)
     is real sounded music. Each receives the previous music's closing vertical
-    and, when the next section is a stamp, that stamp's opening vertical
+    and, when the next span is a stamp, that stamp's opening vertical
     (render-ahead). Extends `all_notes` in place, exactly as the inline loop did."""
     for ep in sorted(plan.episodes, key=lambda e: e.start_bar):
         ep_start: Fraction = (ep.start_bar - 1) * bl
         ep_end: Fraction = ep_start + ep.bars * bl
-        next_stamp: PieceSection | None = next(
+        next_stamp: PieceSpan | None = next(
             (
-                s for s in sections
+                s for s in spans
                 if s.start == ep_end and not s.name.startswith("episode")
             ),
             None,
@@ -184,7 +184,7 @@ def _render_episodes(
             tracer=tracer,
         )
         all_notes.extend(episode_notes)
-        tracer.trace_render_section(spec=ep, notes=episode_notes, plan=plan)
+        tracer.trace_render_span(spec=ep, notes=episode_notes, plan=plan)
 
 
 def _gate_and_score(
@@ -193,7 +193,7 @@ def _gate_and_score(
     brief: ResolvedBrief,
     scoring: Scoring,
     plan: FormalPlan,
-    sections: list[PieceSection],
+    spans: list[PieceSpan],
     bl: Fraction,
     tracer: object,
 ) -> tuple[list[PieceFault], PieceScores]:
@@ -209,7 +209,7 @@ def _gate_and_score(
     faults: list[PieceFault] = check_piece(
         notes=all_notes,
         metre=brief.metre,
-        sections=sections,
+        spans=spans,
         voice_ranges=voice_ranges,
         harmonic_grid=plan.harmonic_grid,
         voice_bodies=scoring.voice_bodies(),

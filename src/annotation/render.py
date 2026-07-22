@@ -12,12 +12,12 @@ _DOT:  str = "\u00b7"   # MIDDLE DOT, the field separator
 
 
 def _mark_precedence(mark: Mark) -> tuple[int, str]:
-    """Order coincident marks in one bar (S7): Cadence, then Section, then
+    """Order coincident marks in one bar (S7): Cadence, then Span, then
     everything else (modulations, idiom changes)."""
     if mark.layer == LAYER_TONAL and not mark.text.startswith("Mod "):
         rank: int = 0                                        # a cadence
     elif mark.layer == LAYER_RHETORICAL and len(mark.text) == 1:
-        rank = 1                                             # a section letter
+        rank = 1                                             # a span letter
     else:
         rank = 2
     return (rank, mark.text)

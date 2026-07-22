@@ -6,7 +6,7 @@ third-relation splice; the mediant-minor far point; interior landings elided
 (only the final close is the engine's hard cadence). Design:
 docs/Tier3_Design/bwv1054_genre.md; verified grammar: bwv1054_grammar.md.
 
-The model is stateless: plan_spine, build_sections and render_body each
+The model is stateless: plan_spine, build_spans and render_body each
 reproduce the identical RitornelloPlan from (seed, home_key, total_bars)
 via plan_builder (A005 -- all draws are salted planner streams).
 """
@@ -27,7 +27,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from planner import arc_planner, cadence_planner
 from planner.key_planner import dominant, relative
 from planner.plan_invariants import validate_figuration_invariants
@@ -112,12 +112,12 @@ class RitornelloModel(CompositionModel):
         )
         return key_journey, [final]
 
-    def build_sections(
+    def build_spans(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
         scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         plan: RitornelloPlan = plan_movement(
             seed=brief.seed, home_key=brief.home_key, requested=total_bars,
             idiom=brief.idiom,
@@ -130,7 +130,7 @@ class RitornelloModel(CompositionModel):
             figurations=figurations, cadences=cadences, total_bars=total_bars,
         )
         grid: HarmonicGrid = build_grid(plan=plan, final_cadence=final)
-        return PlanSections(entries=[], episodes=[], figurations=figurations,
+        return PlanSpans(entries=[], episodes=[], figurations=figurations,
                             harmonic_grid=grid)
 
     def render_body(

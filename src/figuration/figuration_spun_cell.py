@@ -62,7 +62,7 @@ _SUPPORT_OCTAVES: tuple[int, ...] = (-2, -1, 0, 1, 2)
 # The support stays within this many diatonic positions (one octave) of its register SEAT
 # (base_pos), so it cannot drift into the deep bass over a long descending-fifths sequence -- it
 # re-octaves (an idiomatic octave reset) rather than plunging note-by-note and then leaping back
-# at the next section seam. A PREFERENCE (not a hard filter): an out-of-band chord tone is still
+# at the next span seam. A PREFERENCE (not a hard filter): an out-of-band chord tone is still
 # taken when the band + the clear/consonance constraints leave nothing in band.
 _SUPPORT_BAND: int = 7
 # The peer counter-line moves at most a 6th (5 diatonic steps) per onset, so it steps/
@@ -237,7 +237,7 @@ def _spin_bar_rosalia(
     successive statement opens one diatonic *step* from the last (-1 = down, +1 = up), so the
     mined motif MARCHES instead of rotating root/third/fifth in place: the fortspinnung ``follow``
     device (the BWV 779 sequence) in diatonic-position space. Each statement is ARTICULATED (an
-    agogic lean on its last note) so the develop sections carry a rhythmic profile, not a
+    agogic lean on its last note) so the develop spans carry a rhythmic profile, not a
     solid-16th ribbon. The anchor re-seats to *start_anchor* at each bar (this bar's chord seat)
     and octave-wraps to stay in compass, so the directed gesture stays within the bar's harmony
     and its instrument."""

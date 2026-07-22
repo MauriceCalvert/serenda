@@ -1,10 +1,10 @@
-"""The section-10 head gate: two floors ANDed + no re-struck note
+"""The span-10 head gate: two floors ANDed + no re-struck note
 (docs/Tier4_Specs/prelude_planner.md). The reject-fixtures are the design's
 three failure classes: a bouncer (leaps out and snaps back -- static), a
 one-direction sweep (predictable), and a stalling head (re-struck notes).
 The singer fixture is the ear-approved #2 pattern (+2+2-2-2 rungs), whose
 documented bar-1 measures (distinct 12, turns 6) are pinned exactly --
-calibration drift against the section-10 probe trips this file.
+calibration drift against the span-10 probe trips this file.
 
 The gate is now judged under the RIDER the form renders with (finding #0125):
 the CLASSIC checks above still hold, and a parallel SLOT-rider block pins the
@@ -44,11 +44,11 @@ def _head(name: str, ivs: tuple[int, ...]) -> HeadGesture:
 
 def check_singer_pattern_passes_with_documented_measures() -> None:
     """The ear-approved #2 (leap up, up, down, down) must pass in C major with
-    the section-10 documented bar-1 measures: distinct 12, turns 6."""
+    the span-10 documented bar-1 measures: distinct 12, turns 6."""
     m = walk_metrics(head=_head("singer2", (10, 10, -10, -10)), key=_C,
                      engine=_ENGINE, reg=_REG)
     assert m.distinct == 12 and m.direction_changes == 6 and not m.immediate_repeat, (
-        f"the singer's calibration drifted from the section-10 probe: {m}"
+        f"the singer's calibration drifted from the span-10 probe: {m}"
     )
     assert passes_gate(m)
 

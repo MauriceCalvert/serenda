@@ -239,32 +239,32 @@ def check_treatment_table() -> None:
     pair = _make_pair()
     # Exposition is always a plain statement.
     assert entry_planner.treatment_for(
-        section="exposition", tension=0.9, voice_count=2, pair=pair,
+        span="exposition", tension=0.9, voice_count=2, pair=pair,
     ) == "statement"
     # The peak (tension >= STRETTO_DEV_TENSION) deploys a stretto when viable.
     assert entry_planner.treatment_for(
-        section="development", tension=0.8, voice_count=2, pair=pair,
+        span="development", tension=0.8, voice_count=2, pair=pair,
     ) == "stretto"
     # Below the peak, INVERSION lands on the rotating 1/3 slot (dev_index % 3 == 2)
     # and prime elsewhere -- independent of the exact tension.
     assert entry_planner.treatment_for(
-        section="development", tension=0.6, voice_count=2, pair=pair, dev_index=2,
+        span="development", tension=0.6, voice_count=2, pair=pair, dev_index=2,
     ) == "inversion"
     assert entry_planner.treatment_for(
-        section="development", tension=0.6, voice_count=2, pair=pair, dev_index=0,
+        span="development", tension=0.6, voice_count=2, pair=pair, dev_index=0,
     ) == "statement"
     assert entry_planner.treatment_for(
-        section="development", tension=0.4, voice_count=2, pair=pair, dev_index=1,
+        span="development", tension=0.4, voice_count=2, pair=pair, dev_index=1,
     ) == "statement"
     no_stretto = GeneratedSubjectPair(
         **{**pair.__dict__, "stretto_offset": None},
     )
     # The peak without a viable stretto still deploys a device: inversion.
     assert entry_planner.treatment_for(
-        section="development", tension=0.8, voice_count=2, pair=no_stretto,
+        span="development", tension=0.8, voice_count=2, pair=no_stretto,
     ) == "inversion"
     assert entry_planner.treatment_for(
-        section="peroration", tension=0.7, voice_count=2, pair=no_stretto,
+        span="peroration", tension=0.7, voice_count=2, pair=no_stretto,
     ) == "statement"
 
 
@@ -319,7 +319,7 @@ def check_irreducible_stretto_parallel_is_rejected_at_source(monkeypatch) -> Non
     # --- Pre-#0050 world: delay pinned to the canonical octave offset. The
     # monkeypatch fixture restores the real candidate set at teardown even if an
     # assertion below fails (no try/except, L001); undo() restores it in-test
-    # before the #0050 world section.
+    # before the #0050 world span.
     # _stretto_delay_candidates + _best_candidate_for_treatment now live in the
     # entry_planner_build sibling (M008 split); patch where the name is looked up.
     monkeypatch.setattr(

@@ -129,7 +129,7 @@ def _build_part(
                 _vacant_staff_rest(measure, bar_div, staff)
         if bar == geometry.total_bars:
             barline_element(measure, "light-heavy")
-        elif bar in header.section_marks:
+        elif bar in header.span_marks:
             barline_element(measure, "light-light")
     return part
 

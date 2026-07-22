@@ -66,7 +66,7 @@ def _make_runner(*, scoring: Scoring, local_key: str):
 
 class LineEngineModel(FigurationModel):
     """A carrier-swap dialogue over the figuration spine (line_engine_socket.md). Inherits the spine +
-    section planning; only the body render is the socket."""
+    span planning; only the body render is the socket."""
 
     name = "line_engine"
 
@@ -84,7 +84,7 @@ class LineEngineModel(FigurationModel):
                 n if n.local_key is not None else replace(n, local_key=fg.from_key)
                 for n in span_notes
             )
-            tracer.trace_render_section(spec=fg, notes=span_notes, plan=plan)
+            tracer.trace_render_span(spec=fg, notes=span_notes, plan=plan)
         return notes
 
     def _dialogue_span(self, *, spec: FigurationSpec, grid: HarmonicGrid, scoring: Scoring, bar_length: Fraction, carry):

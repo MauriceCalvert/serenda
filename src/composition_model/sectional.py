@@ -3,22 +3,22 @@ Phase 4, the last Form).
 
 A sectional piece is a sequence of typed blocks that CONTRAST and RETURN: a
 toccata's running passaggi against chordal flourishes, an overture's dotted-chordal
-frame, a fantasia's shifting textures. This is the Form that carries **per-section
+frame, a fantasia's shifting textures. This is the Form that carries **per-span
 idiom** (genre_taxonomy.md S3/S6, the operator's "fortspinnung pops up in a
-fantasia" case one texture down): each section renders in its OWN figure family,
-where the whole-piece idioms of Phases 1-3 are the one-section degenerate case.
+fantasia" case one texture down): each span renders in its OWN figure family,
+where the whole-piece idioms of Phases 1-3 are the one-span degenerate case.
 
-It reuses the figuration spine and span-splitter wholesale (A007) -- the sections
+It reuses the figuration spine and span-splitter wholesale (A007) -- the spans
 ARE figuration spans split at the key-journey boundaries -- and diverges in
-assigning each span a per-section figure family (FigurationSpec.figure_family) from
+assigning each span a per-span figure family (FigurationSpec.figure_family) from
 a contrast palette: the resolved (running) idiom's family framing (first + last
-section) a seed-drawn layout of running/contrast interior blocks, so the texture
+span) a seed-drawn layout of running/contrast interior blocks, so the texture
 blocks contrast and RETURN. The running family is the resolved idiom; the contrast
 is chordal (or scalar when the running family is itself chordal).
 
-Seed variety (seed_must_vary_everything, operator 2026-07-20): build_sections draws
+Seed variety (seed_must_vary_everything, operator 2026-07-20): build_spans draws
 its harmony cycle, figure shape, register contour (the shared figuration draw) and
-the section-family layout off content_rng (A005: RNG in the planner, the renderer
+the span-family layout off content_rng (A005: RNG in the planner, the renderer
 stays deterministic), so two seeds of the same sectional genre recompose the whole
 body -- not only the cadence.
 """
@@ -39,7 +39,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.figuration import _figuration_spans
 from figuration.figuration_renderer import render_figuration
 from planner import key_journey_resolver
@@ -51,63 +51,63 @@ from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
-# Da-capo ternary section fractions (grammar S9.7): section A runs [0, A), the
+# Da-capo ternary span fractions (grammar S9.7): span A runs [0, A), the
 # contrasting middle B runs [A, A2), the reprise A' runs [A2, end). Two toccata
 # frames (~40% each) flank a shorter middle (~20%), the running texture returning
 # home at ~0.6 -- the observed Telemann head-return band is frac 0.56-0.77.
 _DACAPO_A_FRACTION: float = 0.4
 _DACAPO_A2_FRACTION: float = 0.6
 
-# The idiom -> figure-family map the sectional model draws its section textures
+# The idiom -> figure-family map the sectional model draws its span textures
 # from: a CURATED SUBSET of IDIOM_FIGURE_FAMILY -- the figure idioms whose family is
-# a self-contained per-section texture, plus chordal (the homophonic contrast
+# a self-contained per-span texture, plus chordal (the homophonic contrast
 # block). Deliberately decoupled from IDIOM_FIGURE_FAMILY's full membership: adding
-# a figuration idiom (e.g. pedal, a WHOLE-PIECE drone, not a section texture) does
-# NOT silently become a sectional section. An idiom outside this set (fortspinnung
-# via the tower, pedal) is not yet a sectional section texture -- a hard, named
+# a figuration idiom (e.g. pedal, a WHOLE-PIECE drone, not a span texture) does
+# NOT silently become a sectional span. An idiom outside this set (fortspinnung
+# via the tower, pedal) is not yet a sectional span texture -- a hard, named
 # error, no silent fallback.
-_SECTION_IDIOMS: frozenset[str] = frozenset(
+_SPAN_IDIOMS: frozenset[str] = frozenset(
     {"broken_chord", "chromatic", "walking_bass", "scalar", "bariolage", "chordal"})
-_SECTION_FAMILY: dict[str, str] = {
-    idiom: IDIOM_FIGURE_FAMILY[idiom] for idiom in _SECTION_IDIOMS
+_SPAN_FAMILY: dict[str, str] = {
+    idiom: IDIOM_FIGURE_FAMILY[idiom] for idiom in _SPAN_IDIOMS
 }
 
 
-def _section_families(running_idiom: str | None) -> tuple[str, str]:
-    """(running, contrast) figure families for the section palette. The running
+def _span_families(running_idiom: str | None) -> tuple[str, str]:
+    """(running, contrast) figure families for the span palette. The running
     family is the resolved idiom's; the contrast is chordal, or scalar when the
     running family is itself chordal (so the two blocks always differ)."""
-    running: str | None = _SECTION_FAMILY.get(running_idiom) if running_idiom else None
+    running: str | None = _SPAN_FAMILY.get(running_idiom) if running_idiom else None
     assert running is not None, (
-        f"idiom {running_idiom!r} has no sectional section texture. Sectional "
-        f"section idioms: {sorted(_SECTION_FAMILY)} (fortspinnung/pedal are not yet "
+        f"idiom {running_idiom!r} has no sectional span texture. Sectional "
+        f"span idioms: {sorted(_SPAN_FAMILY)} (fortspinnung/pedal are not yet "
         f"sectional textures -- genre_taxonomy.md Phase 4 debt)."
     )
     contrast: str = "chordal" if running != "chordal" else "scalar"
     return running, contrast
 
 
-def _assign_section_families(
-    *, n_sections: int, running: str, contrast: str, content_rng: RngSource,
+def _assign_span_families(
+    *, n_spans: int, running: str, contrast: str, content_rng: RngSource,
 ) -> list[str]:
-    """Seed-drawn per-section family layout (seed_must_vary_everything, operator
+    """Seed-drawn per-span family layout (seed_must_vary_everything, operator
     2026-07-20), replacing the blind R-C-R-C parity alternation. The FRAME is fixed
-    -- the first and last section carry the RUNNING family, so the identity texture
+    -- the first and last span carry the RUNNING family, so the identity texture
     opens the piece and RETURNS to close it (a real contrast-and-return, not a
-    parity coincidence) -- while each INTERIOR section is drawn running-or-contrast
+    parity coincidence) -- while each INTERIOR span is drawn running-or-contrast
     off content_rng (A005). A piece with an interior always shows at least one
     contrast block, so two seeds lay out their textures differently yet every
     sectional piece still frames and returns."""
-    if n_sections <= 1:
-        return [running] * n_sections
+    if n_spans <= 1:
+        return [running] * n_spans
     families: list[str] = []
-    for i in range(n_sections):
-        if i in (0, n_sections - 1):
+    for i in range(n_spans):
+        if i in (0, n_spans - 1):
             families.append(running)          # frame + return
         else:
             families.append(content_rng.choice((running, contrast)))
-    if n_sections >= 3 and contrast not in families:
-        families[n_sections // 2] = contrast  # guarantee a real contrast block
+    if n_spans >= 3 and contrast not in families:
+        families[n_spans // 2] = contrast  # guarantee a real contrast block
     return families
 
 
@@ -134,7 +134,7 @@ class SectionalModel(CompositionModel):
         answer_interval: int, seed: int, scope: str,
     ) -> list[str]:
         # A sectional piece travels the same tonic-framed development route as a
-        # figuration piece (the sections sound in the local keys the journey pins).
+        # figuration piece (the spans sound in the local keys the journey pins).
         dev_journey: list[str] = merged.get(
             f"development_journey_{mode_key}", [dominant_label],
         )
@@ -183,20 +183,20 @@ class SectionalModel(CompositionModel):
         )
         return key_journey, cadences
 
-    # --- Seam 2b: sections (per-section idiom) -------------------------------
+    # --- Seam 2b: spans (per-span idiom) -------------------------------
 
-    def build_sections(
+    def build_spans(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
         scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         # The per-piece seed-drawn variety (seed_must_vary_everything, operator
         # 2026-07-20): a harmony cycle, a figure-shape variant and a register
-        # contour (the shared figuration draw, A007), PLUS a seed-drawn section-
+        # contour (the shared figuration draw, A007), PLUS a seed-drawn span-
         # family layout -- so two seeds of a toccata/fantasia differ in harmony,
         # texture layout, figure shape AND contour, not just the cadence.
-        running, contrast = _section_families(brief.idiom)
+        running, contrast = _span_families(brief.idiom)
         variety: FigurationVariety = draw_figuration_variety(
             content_rng=content_rng, scoring=scoring, lead_voice=0,
             total_bars=total_bars,
@@ -205,17 +205,17 @@ class SectionalModel(CompositionModel):
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
             figure_trading=False, cycle=variety.cycle,
         )
-        families: list[str] = _assign_section_families(
-            n_sections=len(base_spans), running=running, contrast=contrast,
+        families: list[str] = _assign_span_families(
+            n_spans=len(base_spans), running=running, contrast=contrast,
             content_rng=content_rng,
         )
-        # Stamp each section its family and the seed figure shape. The register
+        # Stamp each span its family and the seed figure shape. The register
         # CONTOUR is deliberately NOT applied here: a sectional piece mixes a running
         # family (which would follow the per-bar base-octave contour) with fixed-
-        # register chordal blocks, so a contour seat on one side of a section seam and
+        # register chordal blocks, so a contour seat on one side of a span seam and
         # a fixed seat on the other produces a register discontinuity the physical-leap
         # guard rightly rejects. Sectional variety is carried by the harmony cycle, the
-        # seed-drawn section-family layout and the figure shape -- three independent
+        # seed-drawn span-family layout and the figure shape -- three independent
         # per-seed levers -- without the seam-leaping contour.
         spans: list[FigurationSpec] = [
             replace(sp, figure_family=fam, figure_variant=variety.figure_variant)
@@ -229,11 +229,11 @@ class SectionalModel(CompositionModel):
             total_bars=total_bars, metre=brief.metre, figurations=spans,
             tracer=tracer,
         )
-        return PlanSections(
+        return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
         )
 
-    # --- Seam 3b: render (each section in its own family) ---------------------
+    # --- Seam 3b: render (each span in its own family) ---------------------
 
     def render_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,
@@ -243,11 +243,11 @@ class SectionalModel(CompositionModel):
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
             family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
-            section_notes: list[Note] = render_figuration(
+            span_notes: list[Note] = render_figuration(
                 spec=fg, scoring=scoring, bar_length=bar_length,
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
                 figure_family=family, tracer=tracer,
             )
-            notes.extend(section_notes)
-            tracer.trace_render_section(spec=fg, notes=section_notes, plan=plan)
+            notes.extend(span_notes)
+            tracer.trace_render_span(spec=fg, notes=span_notes, plan=plan)
         return notes

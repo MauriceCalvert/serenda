@@ -42,7 +42,7 @@ class Tracer(typing.Protocol):
 
     def trace_tree(self, root: "TraceNode") -> None: ...
 
-    def trace_render_section(
+    def trace_render_span(
         self,
         spec: "EntrySpec | EpisodeSpec | CadenceSpec | FigurationSpec",
         notes: list[Note],
@@ -87,7 +87,7 @@ class NullTracer:
     def trace_tree(self, root: "TraceNode") -> None:
         return None
 
-    def trace_render_section(
+    def trace_render_span(
         self,
         spec: EntrySpec | EpisodeSpec | CadenceSpec | FigurationSpec,
         notes: list[Note],

@@ -21,7 +21,7 @@ from common.constants import (
     CADENCE_SLOT_FINAL,
     CADENCE_SLOT_PHRASE_ANTECEDENT,
     CADENCE_SLOT_PHRASE_EXTENSION,
-    CADENCE_SLOT_SECTION_END,
+    CADENCE_SLOT_SPAN_END,
 )
 
 _PHRYGIAN: str = "PHRYGIAN"
@@ -47,7 +47,7 @@ def assign_slot(*, is_final: bool, is_medial: bool, tension: float) -> str:
     """Map a cadence's structural role to its slot. Role-based, not a direct
     type table: a peak-tension interior arrival refuses to close
     (phrase-extension), a low-tension one stays open (phrase-antecedent),
-    the middle band closes authentically (section-end)."""
+    the middle band closes authentically (span-end)."""
     if is_final:
         return CADENCE_SLOT_FINAL
     if is_medial:
@@ -56,7 +56,7 @@ def assign_slot(*, is_final: bool, is_medial: bool, tension: float) -> str:
         return CADENCE_SLOT_PHRASE_EXTENSION
     if tension < CADENCE_OPEN_TENSION:
         return CADENCE_SLOT_PHRASE_ANTECEDENT
-    return CADENCE_SLOT_SECTION_END
+    return CADENCE_SLOT_SPAN_END
 
 
 def cadence_for_slot(

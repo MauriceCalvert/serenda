@@ -1,4 +1,4 @@
-"""Piece-checker domain records: the fault, the section, the vertical pair.
+"""Piece-checker domain records: the fault, the span, the vertical pair.
 
 The shared vocabulary of the piece-level hard-fault checker (spec
 docs/Tier4_Specs/piece_checker.md), split out of piece_checker so every
@@ -13,7 +13,7 @@ from common.domain import Note
 
 
 @dataclass(frozen=True)
-class PieceSection:
+class PieceSpan:
     """A contiguous span of the piece with an exclusive end boundary.
 
     crossing_exempt marks intentional inverted-register spans (L004:

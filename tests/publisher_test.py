@@ -86,21 +86,21 @@ def check_next_index(tmp_path: Path) -> None:
     assert naming.next_index(tmp_path) == 4
 
 
-def check_stem_appends_the_ensemble() -> None:
-    # A published piece names its ensemble, so two renders of one piece through
-    # different ensembles get distinct bundles. Falsifiable against the bare stem.
+def check_stem_appends_the_consort() -> None:
+    # A published piece names its consort, so two renders of one piece through
+    # different consorts get distinct bundles. Falsifiable against the bare stem.
     assert naming.piece_stem(
-        index=5, genre="minuet", home_key="D", mode="major", ensemble="florence",
+        index=5, genre="minuet", home_key="D", mode="major", consort="florence",
     ) == "005_Minuet_D_Major_Florence"
 
 
-def check_stem_title_supersedes_genre_and_ensemble() -> None:
+def check_stem_title_supersedes_genre_and_consort() -> None:
     # An explicit genre title (e.g. bwv1054 -> "Bach_ritornello") replaces the
-    # genre string AND suppresses the ensemble suffix. Falsifiable: with no
-    # title the SAME call keeps the genre + ensemble (check_stem_appends...).
+    # genre string AND suppresses the consort suffix. Falsifiable: with no
+    # title the SAME call keeps the genre + consort (check_stem_appends...).
     assert naming.piece_stem(
         index=9, genre="bwv1054", home_key="G", mode="major",
-        ensemble="harpsichord", title="Bach_ritornello",
+        consort="harpsichord", title="Bach_ritornello",
     ) == "009_Bach_ritornello_G_Major"
 
 
@@ -116,7 +116,7 @@ def check_allocate_bundle_honours_explicit_index(tmp_path: Path) -> None:
     from publisher.publish import _allocate_bundle
 
     brief = SimpleNamespace(
-        genre="minuet", home_key="D", mode="major", ensemble="florence",
+        genre="minuet", home_key="D", mode="major", consort="florence",
         title=None)
     idx, bundle = _allocate_bundle(brief, tmp_path, index=5)
     assert idx == 5 and bundle.name == "005_Minuet_D_Major_Florence" and bundle.is_dir()
@@ -222,13 +222,13 @@ def check_piece_title() -> None:
 def check_render_cmd_reverb_on_is_the_default(tmp_path: Path) -> None:
     cmd = render._render_cmd(
         human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
-        ensemble="harpsichord", reaper_config=None, reverb=True)
+        consort="harpsichord", reaper_config=None, reverb=True)
     assert "--no-reverb" not in cmd            # reverb on: no dry flag
-    assert cmd[cmd.index("--ensemble") + 1] == "harpsichord"
+    assert cmd[cmd.index("--consort") + 1] == "harpsichord"
 
 
 def check_render_cmd_no_reverb_appends_the_dry_flag(tmp_path: Path) -> None:
     cmd = render._render_cmd(
         human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
-        ensemble="harpsichord", reaper_config=None, reverb=False)
+        consort="harpsichord", reaper_config=None, reverb=False)
     assert "--no-reverb" in cmd                # reverb off: dry-render flag appended

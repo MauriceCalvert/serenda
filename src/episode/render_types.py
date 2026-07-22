@@ -40,7 +40,7 @@ class RepetitionResult:
 @dataclass(frozen=True)
 class StartSeam:
     """Start-side seam contract for an episode's first repetition
-    (#0008): the previous section's closing vertical and the leader's
+    (#0008): the previous span's closing vertical and the leader's
     first sounded pitch, in natural-scale MIDI. The #0017 follower
     re-derivation excludes first-knot candidates that would complete
     a D013 parallel across the seam. Naturals are compared - grid

@@ -161,7 +161,7 @@ def _locked_grid_and_knots() -> tuple[TransformedGrid, list[EpisodeKnot]]:
 
 def check_decouple_first_knot_respects_start_seam() -> None:
     """A contour-locked follower's re-derived FIRST knot must not
-    complete a parallel from the previous section's closing vertical;
+    complete a parallel from the previous span's closing vertical;
     without the seam the same setup demonstrably would (falsifiable)."""
     grid, knots = _locked_grid_and_knots()
     common = dict(
@@ -177,7 +177,7 @@ def check_decouple_first_knot_respects_start_seam() -> None:
         rep_onset=Fraction(0),
         bar_length=Fraction(1),
     )
-    prev_leader, prev_follower = 62, 50   # the previous section closed D4/D3
+    prev_leader, prev_follower = 62, 50   # the previous span closed D4/D3
     leader_first = 64                     # the leader opens on E4
     bare: list[EpisodeKnot] = _decouple_locked_knots(
         f_knots=list(knots), **common,

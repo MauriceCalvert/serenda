@@ -1,4 +1,4 @@
-"""The planned-prelude executor (prelude_planner_design.md sections 4-6).
+"""The planned-prelude executor (prelude_planner_design.md spans 4-6).
 
 Pure and deterministic (A005/A008): one loop over the compiler's PlanSteps,
 each rendered by the period core's own per-chord renderer -- the planner

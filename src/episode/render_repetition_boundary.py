@@ -1,8 +1,8 @@
 """Cross-rep / seam boundary vetoes for the episode renderer (M008 split).
 
 The joint solve must not complete a D013 parallel into a fixed opening it cannot
-see: the next rep's transposed opening, the next section's seam (#0008), or --
-on the start side -- the previous section's closing vertical. These helpers
+see: the next rep's transposed opening, the next span's seam (#0008), or --
+on the start side -- the previous span's closing vertical. These helpers
 compute those `PairBoundary` / `StartSeam` contracts. Pure value transforms
 moved verbatim from the original single function, so the music stays
 byte-identical.
@@ -27,7 +27,7 @@ def _cross_rep_boundary(
 ) -> PairBoundary | None:
     """The fixed opening the final vertical must not parallel into (#0008):
     the next rep's transposed opening, or -- for the last rep abutting the next
-    section -- the next section's seam. None when neither boundary applies."""
+    span -- the next span's seam. None when neither boundary applies."""
     spec = ctx.spec
     leader_voice = frame.leader_voice
     follower_voice = frame.follower_voice
@@ -103,7 +103,7 @@ def _start_seam_for(
     leader_res: SolverResult,
 ) -> StartSeam | None:
     """Start-side contract: only the episode's FIRST repetition abuts the
-    previous section. Skipped when the previous section did not sound both
+    previous span. Skipped when the previous span did not sound both
     voices of this pair (e.g. a voice that has not yet entered): there is no
     vertical to parallel against."""
     prev_seam = ctx.prev_seam

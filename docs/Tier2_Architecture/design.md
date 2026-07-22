@@ -526,9 +526,9 @@ hand and left hand have separate ranges that do not overlap by
 convention (crossed hands are possible but unusual). The Specification
 checks this.
 
-For ensemble instruments, voices may cross. The Specification permits
+For consort instruments, voices may cross. The Specification permits
 crossing but tracks it, because excessive crossing produces muddy
-ensemble balance.
+consort balance.
 
 ---
 

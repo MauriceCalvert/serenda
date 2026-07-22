@@ -30,7 +30,7 @@ _logger: logging.Logger = logging.getLogger("publisher")
 
 # The audition listening condition (memory: 2026-07-05), fixed for every published
 # render: Werckmeister III / A4=415 at 0.4 humanisation. The temperament + pitch
-# and the SFZ timbre now live in the ensemble's Sforzando fx_source projects
+# and the SFZ timbre now live in the consort's Sforzando fx_source projects
 # (reaper.yaml), inherited by the REAPER render -- not applied here (FluidSynth
 # retired 2026-07-08).
 _PUBLISH_HUMANISATION: float = 0.4
@@ -66,7 +66,7 @@ def _rehome(staging: Path, bundle: Path, trace_name: str, stem: str) -> None:
 def _allocate_bundle(
     brief: ResolvedBrief, publish_dir: Path, index: int | None = None,
 ) -> tuple[int, Path]:
-    """Reserve the ``NNN_..._Ensemble`` folder. Default: the next free index,
+    """Reserve the ``NNN_..._Consort`` folder. Default: the next free index,
     skipping any that already exist (publishing is sequential, so this is not a
     concurrency guard -- just tolerance of a folder left by a hand-run). An
     explicit ``index`` publishes into that exact slot and REFUSES to overwrite a
@@ -76,7 +76,7 @@ def _allocate_bundle(
     while True:
         stem: str = naming.piece_stem(
             index=idx, genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
-            ensemble=brief.ensemble, title=brief.title,
+            consort=brief.consort, title=brief.title,
         )
         bundle: Path = publish_dir / stem
         if not bundle.exists():
@@ -137,15 +137,15 @@ def publish_piece(
 
         brief_dump.dump_brief(brief, staging / f"{trace_name}.brief")
         staged_flac: Path = staging / f"{trace_name}.flac"
-        assert brief.ensemble is not None, (
-            f"publishing renders through the ensemble's Sforzando fx_sources "
-            f"(reaper.yaml); genre {brief.genre!r} binds no ensemble, and there is "
+        assert brief.consort is not None, (
+            f"publishing renders through the consort's Sforzando fx_sources "
+            f"(reaper.yaml); genre {brief.genre!r} binds no consort, and there is "
             f"no default-instrument render (FluidSynth retired 2026-07-08) -- bind "
-            f"an ensemble to publish this piece"
+            f"an consort to publish this piece"
         )
         render.render_flac(                # Werckmeister III / A4=415, per fx_source .rpp
             human_mid=staging / f"{trace_name}.human.mid",
-            out_flac=staged_flac, ensemble=brief.ensemble, reverb=reverb,
+            out_flac=staged_flac, consort=brief.consort, reverb=reverb,
         )
         flac_tags.write_vorbis_comments(staged_flac, {
             "TITLE": naming.piece_title(

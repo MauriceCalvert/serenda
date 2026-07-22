@@ -20,7 +20,7 @@ def build_annotation(
     scores: PieceScores,
     notes: list[Note],
     tempo_bpm: int,
-    section_marks: tuple[int, ...],
+    span_marks: tuple[int, ...],
     provenance: Provenance,
 ) -> Annotation:
     """Build the whole annotation from the composed piece's inputs (S10)."""
@@ -33,7 +33,7 @@ def build_annotation(
         region_count=len(region_spans),
     )
     marks, spans = build_running.build_marks_spans(
-        plan=plan, brief=brief, notes=notes, section_marks=section_marks,
+        plan=plan, brief=brief, notes=notes, span_marks=span_marks,
         key_areas=key_areas,
     )
     return Annotation(header=header, marks=marks, spans=spans)

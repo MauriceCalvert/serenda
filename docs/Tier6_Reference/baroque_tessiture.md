@@ -46,7 +46,7 @@ Sorted strictly by lowest note, the **soprano recorder** is first, but the
 below the organ's manual-only compass (`C2`) — harp (`G1`), harpsichord (`F1`)
 and violone (`D1`, the 16′ floor). The organ's pedals are deliberately omitted from the model (operator
 ruling, see `playability.md` and `data/instruments/organ.yaml`); were a
-pedalboard added it would extend the organ to the true bottom of the ensemble.
+pedalboard added it would extend the organ to the true bottom of the consort.
 
 ## The data
 

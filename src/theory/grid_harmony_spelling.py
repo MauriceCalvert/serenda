@@ -1,6 +1,6 @@
 """theory.grid_harmony_spelling -- coordinated chromatic spelling.
 
-The line- and section-scope chromatic-spelling helpers, split out of
+The line- and span-scope chromatic-spelling helpers, split out of
 theory.grid_harmony to keep every module and function under the M008 size
 caps. Pure functions of a HarmonicGrid plus theory.grid_harmony's pitch-class
 queries -- no RNG, no tracer, no planner state. theory.grid_harmony imports
@@ -116,7 +116,7 @@ def spell_lines(
     lines: list[tuple[list[int], list[Fraction]]],
     grid: HarmonicGrid,
 ) -> list[list[int]]:
-    """Coordinated chromatic spelling for ALL voices of a section
+    """Coordinated chromatic spelling for ALL voices of a span
     (v1_3_plan item 4, OD-3 ruled "suppress").
 
     Each line is spelled provisionally by spell_line, then raises are

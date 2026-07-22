@@ -4,10 +4,10 @@ The published render is the audition listening condition: the piece's consort (a
 recorder, viole de gambe, ...) voiced by Sforzando under Werckmeister III / A4=415.
 The tuning and the SFZ patch are NOT applied here in Python -- they live in each
 voice's saved REAPER project (an fx_source ``.rpp``; ``reaper.yaml`` maps the
-ensemble's mix stems to them), whose FLAC ``<RENDER_CFG>`` this render inherits.
+consort's mix stems to them), whose FLAC ``<RENDER_CFG>`` this render inherits.
 
 FluidSynth was retired 2026-07-08 (operator ruling): there is no default-instrument
-render, so a piece MUST bind an ensemble to be rendered -- a piece without one fails
+render, so a piece MUST bind an consort to be rendered -- a piece without one fails
 loudly rather than falling back (no fallback is a sin). This is edge IO (A006/A008):
 it shells out to ``tools/reaper_render.py`` (the REAPER project generator + headless
 ``-renderproject``) and throws -- never silently degrades -- when REAPER, an
@@ -29,7 +29,7 @@ def _render_cmd(
     *,
     human_mid: Path,
     out_flac: Path,
-    ensemble: str,
+    consort: str,
     reaper_config: Path | None,
     reverb: bool,
 ) -> list[str]:
@@ -40,7 +40,7 @@ def _render_cmd(
     cmd: list[str] = [
         sys.executable, str(_REAPER_RENDER),
         "--mid", str(human_mid),
-        "--ensemble", ensemble,
+        "--consort", consort,
         "--out", str(out_flac),
     ]
     if reaper_config is not None:
@@ -59,32 +59,32 @@ def render_flac(
     *,
     human_mid: Path,
     out_flac: Path,
-    ensemble: str,
+    consort: str,
     reaper_config: Path | None = None,
     reverb: bool = True,
 ) -> Path:
-    """Render ``human_mid`` to ``out_flac`` through the ``ensemble``'s per-voice
+    """Render ``human_mid`` to ``out_flac`` through the ``consort``'s per-voice
     Sforzando fx_sources (``reaper.yaml``), inheriting each project's Werckmeister/415
     tuning and FLAC render format. ``reverb`` on (default) applies the shared
     convolution room when reaper.yaml configures one; ``reverb=False`` renders dry.
     Returns ``out_flac``.
 
-    Throws (never degrades): a missing MIDI, an empty ensemble, or a REAPER render
+    Throws (never degrades): a missing MIDI, an empty consort, or a REAPER render
     that fails / leaves no FLAC each abort loudly, so a published bundle is never
     half-real."""
     assert human_mid.exists(), f"no performance MIDI to render: {human_mid}"
-    assert ensemble, (
-        "the REAPER render needs an ensemble -- FluidSynth's default-instrument "
-        "render was retired 2026-07-08; the genre/brief must bind an ensemble"
+    assert consort, (
+        "the REAPER render needs an consort -- FluidSynth's default-instrument "
+        "render was retired 2026-07-08; the genre/brief must bind an consort"
     )
     out_flac.parent.mkdir(parents=True, exist_ok=True)
     cmd: list[str] = _render_cmd(
-        human_mid=human_mid, out_flac=out_flac, ensemble=ensemble,
+        human_mid=human_mid, out_flac=out_flac, consort=consort,
         reaper_config=reaper_config, reverb=reverb,
     )
     proc = subprocess.run(cmd, capture_output=True, text=True)
     assert proc.returncode == 0 and out_flac.exists(), (
-        f"REAPER FLAC render failed (exit {proc.returncode}) for ensemble "
-        f"{ensemble!r}: {(proc.stderr or proc.stdout or '')[-600:]}"
+        f"REAPER FLAC render failed (exit {proc.returncode}) for consort "
+        f"{consort!r}: {(proc.stderr or proc.stdout or '')[-600:]}"
     )
     return out_flac

@@ -35,17 +35,17 @@ repo's Python 3.14.
   composition itself is always written for harpsichord (the driver
   hardcodes the harpsichord instrument profile). "system player ↗"
   opens the `.mid` in the default Windows player.
-- **Ensemble** (the toolbar control left of Genre) picks the consort
+- **Consort** (the toolbar control left of Genre) picks the consort
   that plays the voices. "default" leaves the genre's own scoring in
   place (keyboard, or the consort the genre declares — e.g. sinfonia's
-  wind trio); picking another consort adds `brief.ensemble`, which the
+  wind trio); picking another consort adds `brief.consort`, which the
   brief resolver turns into the per-voice `forces` binding, so the lines
   are compass-clamped to those instruments exactly as a `forces:`
   genre's are (the engraved `.note` changes accordingly — this is not a
   playback-only timbre switch). Only consorts whose voice count matches
-  the genre are offered (scanned live from `data/ensembles/`); two-voice
+  the genre are offered (scanned live from `data/consorts/`); two-voice
   genres are keyboard-only, and a genre that already pins `forces:`
-  cannot also take an ensemble, so the control greys out there.
+  cannot also take an consort, so the control greys out there.
 - A/B: pin a run as A, select another, toggle playback between them
   at the same position; "diff vs A" lists the knob and brief
   differences.

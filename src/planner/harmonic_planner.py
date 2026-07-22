@@ -128,7 +128,7 @@ def _bar_protos(
         # false relation at the seam (the subject's foreign degree against the
         # counter-voice, and the modulation cutting through a thematic statement).
         # An entry is a tonally-stable object; keying by spec.local_key keeps it
-        # coherent and defers the modulation to the following section boundary (the
+        # coherent and defers the modulation to the following span boundary (the
         # episode), where baroque practice modulates. A non-straddling entry has
         # spec.local_key == key at every bar, so its grid is unchanged.
         return [_entry_bar_proto(

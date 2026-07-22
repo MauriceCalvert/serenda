@@ -9,7 +9,7 @@ actuator's physical leap ceiling (L003, the piece checker's `physical_leap`
 fault). This finalises the final cadence's whole-octave placement once its
 predecessor exists, re-rendering the stamp from the corrected spec -- never
 patching a realised pitch (D008). It fires only on a breach, so a reachable
-cadence is byte-identical, and the final cadence is the last section, so a reseat
+cadence is byte-identical, and the final cadence is the last span, so a reseat
 cannot open a new trailing seam.
 """
 from dataclasses import replace
@@ -25,7 +25,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from driver_sections import _last_vertical_before
+from driver_spans import _last_vertical_before
 from planner.entry_planner_octaves import seam_octave_shift
 
 # `seam_octave_shift` (the minimal whole-octave seam-reachability shift) is shared

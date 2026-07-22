@@ -7,7 +7,7 @@ dispatch* on the `composition_model` name, never an `if composition_model
 not an edit to any orchestrator.
 """
 
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.dialogue_model import LineEngineModel
 from composition_model.figuration import FigurationModel
@@ -54,7 +54,7 @@ def get_model(name: str) -> CompositionModel:
 __all__ = [
     "CompositionModel",
     "ModelKnobs",
-    "PlanSections",
+    "PlanSpans",
     "MODELS",
     "VALID_COMPOSITION_MODELS",
     "get_model",

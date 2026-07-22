@@ -92,7 +92,7 @@ TWO renders: `X.mid` is the SCORE render — mechanical timing, the engraved
 surface with its composed ornament signs sounded (deterministic trill
 realisation, `output/ornament_realise.py`), no shaping — and `X.human.mid`
 is the PERFORMANCE render this guide describes (humanised timing/velocity,
-target dialect, ensemble mix). Auditions and the lab play `X.human.mid`. `HUMANISATION_DEFAULT_INTENSITY` (0.4) is the
+target dialect, consort mix). Auditions and the lab play `X.human.mid`. `HUMANISATION_DEFAULT_INTENSITY` (0.4) is the
 fallback when a genre omits it; `tools/humanise_midi.py --intensity`
 overrides it for standalone files.
 
@@ -1003,7 +1003,7 @@ This isn't a hack. It's a proper model of musical expression—layered, paramete
 
 The engine above was built and tuned for plucked/struck keyboards
 (harpsichord, piano, clavichord). Extending Serenda renders to the baroque
-ensemble — winds and bowed strings — changes what the performance pass must
+consort — winds and bowed strings — changes what the performance pass must
 emit, because the physics differ.
 
 ### The plucked/struck vs sustained split
@@ -1098,15 +1098,15 @@ Split by physics, unavoidable:
 - **Organ** → Hauptwerk (sampled real historic pipe organs), separate host.
   Pianoteq has no organ.
 
-Host for multi-voice ensemble rendering: **Reaper** ($60 personal licence,
+Host for multi-voice consort rendering: **Reaper** ($60 personal licence,
 perpetual, scriptable in Python/Lua, batch + command-line render). Chosen
 deliberately over a notation host (Dorico/Sibelius): a notation program
 applies its *own* performance interpretation on playback, which would fight
 the shaping this engine produces. We want a host that plays our humanised MIDI
 literally and adds nothing. Reaper doubles as the scriptable headless renderer
-for the pipeline — one project template per ensemble, each voice routed to its
+for the pipeline — one project template per consort, each voice routed to its
 Pianoteq/SINE instance with the target's CC/keyswitch map, triggered offline.
-Not needed until ensemble work begins; solo keyboard goes straight through
+Not needed until consort work begins; solo keyboard goes straight through
 Pianoteq.
 
 ### Honest assessment (extends A.10)
@@ -1118,4 +1118,4 @@ where samples betray themselves to a specialist. Getting them past expert ears
 depends far more on the expression data we feed than on the library — a static
 MIDI file with no continuous shaping will sound like samples to an early-music
 specialist no matter how good Miroire is. Treat convincing solo keyboard as
-achieved; convincing ensemble is the open problem.
+achieved; convincing consort is the open problem.

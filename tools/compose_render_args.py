@@ -41,7 +41,7 @@ def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--publish", action="store_true",
-        help="publish each seed to publish/NNN_Title_Key_Mode_Ensemble/ (bundle: "
+        help="publish each seed to publish/NNN_Title_Key_Mode_Consort/ (bundle: "
              ".note, .mid, .flac Werckmeister-III/415, .pdf, resolved .brief, "
              "trace); the .ly is compiled but not kept",
     )

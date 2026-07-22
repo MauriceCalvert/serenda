@@ -222,7 +222,7 @@ def render_gait_development(
     variant: GaitVariant | None = spec.gait_variant
     assert variant is not None, (
         "render_gait_development needs a GaitVariant on the spec; the periodic "
-        "model draws it in build_sections (A005)."
+        "model draws it in build_spans (A005)."
     )
     cfg: SolverConfig = config if config is not None else load_solver_config()
     from_key: str = spec.from_key

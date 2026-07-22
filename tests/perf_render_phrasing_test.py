@@ -1,22 +1,22 @@
-"""Checks for ensemble note phrasing + voicing (perf-render, BFO ear 2026-06-26;
+"""Checks for consort note phrasing + voicing (perf-render, BFO ear 2026-06-26;
 render_mix M1/M2). The lead voice plays its instrument's fills crisp and detached;
 a ducked voice cushions under it (longer/legato, softer attack); staccato is short
 and hits harder. Played-length is a note-LENGTH/velocity change, not a keyswitch,
-so it applies to ANY ensemble render (operator 2026-07-09); with no `curves`
+so it applies to ANY consort render (operator 2026-07-09); with no `curves`
 (labels) or no `mix` the composed lengths are left untouched (the keyboard
 byte-identity path). The fill/boost numbers are data now (the instrument mix + the
-ensemble duck); these pin the structural behaviour, sourcing the values from the
-shipped BFO wind-trio ensemble so they cannot drift."""
+consort duck); these pin the structural behaviour, sourcing the values from the
+shipped BFO wind-trio consort so they cannot drift."""
 from fractions import Fraction
 
 from exordium.exordium_writer import _Event, _apply_played_length
 from humanisation.target import VoiceCurves
-from mix.ensemble import load_ensemble
+from mix.consort import load_consort
 from mix.resolve import static_mix_plan
 
-_, _ENSEMBLE_MIX = load_ensemble("baroque_recorder_duo", voice_count=2)
+_, _CONSORT_MIX = load_consort("baroque_recorder_duo", voice_count=2)
 # voice 0 leads, voice 1 ducks -- the M1/M2 static role.
-_MIX = static_mix_plan(_ENSEMBLE_MIX, lead_voice=0, total=Fraction(4))
+_MIX = static_mix_plan(_CONSORT_MIX, lead_voice=0, total=Fraction(4))
 
 
 def _ev(onset: Fraction, duration: Fraction, velocity: int, channel: int) -> _Event:
@@ -81,7 +81,7 @@ def check_no_curves_leaves_lengths_untouched() -> None:
 
 
 def check_no_mix_leaves_lengths_untouched() -> None:
-    # A render with no ensemble keeps note lengths; the fill phrasing needs a mix.
+    # A render with no consort keeps note lengths; the fill phrasing needs a mix.
     events: list[_Event] = _two(0)
     out = _apply_played_length(
         events=events,

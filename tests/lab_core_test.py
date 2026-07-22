@@ -373,46 +373,46 @@ def check_manifest_carries_archetype_applicable() -> None:
     assert m["archetype_applicable"] is True
 
 
-def check_meta_lists_ensembles_with_voice_counts() -> None:
-    # The toolbar's ensemble (consort) control left of Genre offers every
-    # data/ensembles/<name>.yaml, keyed to the length of its voices list — the
+def check_meta_lists_consorts_with_voice_counts() -> None:
+    # The toolbar's consort (consort) control left of Genre offers every
+    # data/consorts/<name>.yaml, keyed to the length of its voices list -- the
     # count the UI matches against the genre's voice_count.
-    ensembles: dict = lab_core.meta()["ensembles"]
-    assert isinstance(ensembles, dict) and ensembles, "meta() lists no ensembles"
+    consorts: dict = lab_core.meta()["consorts"]
+    assert isinstance(consorts, dict) and consorts, "meta() lists no consorts"
     # The shipped recorder duo is a two-voice binding.
-    assert ensembles.get("baroque_recorder_duo") == 2, (
+    assert consorts.get("baroque_recorder_duo") == 2, (
         f"baroque_recorder_duo should bind 2 voices, got "
-        f"{ensembles.get('baroque_recorder_duo')!r}"
+        f"{consorts.get('baroque_recorder_duo')!r}"
     )
     # The scan agrees with the file on disk for every entry (no stale count).
-    for name, vc in ensembles.items():
+    for name, vc in consorts.items():
         doc: object = lab_core.load_yaml(
-            path=lab_core.ROOT / "data" / "ensembles" / f"{name}.yaml")
+            path=lab_core.ROOT / "data" / "consorts" / f"{name}.yaml")
         assert isinstance(doc, dict) and len(doc["voices"]) == vc
 
 
-def check_genre_ensemble_meta_reports_voice_count_default_and_forces() -> None:
-    # The facts the ensemble selector filters on: a two-voice genre reports
+def check_genre_consort_meta_reports_voice_count_default_and_forces() -> None:
+    # The facts the consort selector filters on: a two-voice genre reports
     # voice_count 2 and NO default consort (keyboard). Tested on
-    # _genre_ensemble_meta directly so an unrelated MANUAL.md gap in
+    # _genre_consort_meta directly so an unrelated MANUAL.md gap in
     # build_manifest cannot mask the wiring.
-    invention: dict = lab_core._genre_ensemble_meta(genre="invention")
+    invention: dict = lab_core._genre_consort_meta(genre="invention")
     assert invention["genre_voice_count"] == 2
-    assert invention["genre_ensemble"] is None
-    assert invention["genre_has_forces"] is False
+    assert invention["genre_consort"] is None
+    assert invention["genre_has_instrumentation"] is False
 
 
-def check_genre_ensemble_meta_rejects_unknown_genre() -> None:
+def check_genre_consort_meta_rejects_unknown_genre() -> None:
     # The rejecting half: an absent genre file must trip the assertion, not
     # return silent defaults the UI would trust.
     import pytest
 
     with pytest.raises(AssertionError):
-        lab_core._genre_ensemble_meta(genre="no_such_genre")
+        lab_core._genre_consort_meta(genre="no_such_genre")
 
 
-def check_manifest_carries_genre_ensemble_context() -> None:
-    # The manifest surfaces the ensemble facts so the UI can populate and grey
+def check_manifest_carries_genre_consort_context() -> None:
+    # The manifest surfaces the consort facts so the UI can populate and grey
     # the toolbar control. (Skipped if build_manifest is blocked by the unrelated
     # MANUAL.md gap, exactly as the archetype-flag check is.)
     import pytest
@@ -424,5 +424,5 @@ def check_manifest_carries_genre_ensemble_context() -> None:
             pytest.skip("build_manifest blocked by unrelated MANUAL.md gap")
         raise
     assert m["genre_voice_count"] == 2
-    assert m["genre_ensemble"] is None
-    assert m["genre_has_forces"] is False
+    assert m["genre_consort"] is None
+    assert m["genre_has_instrumentation"] is False

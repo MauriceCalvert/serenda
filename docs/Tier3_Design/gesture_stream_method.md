@@ -196,12 +196,12 @@ ceiling was reinventing it badly):
 
 | Layer | Seam | Reuses |
 |---|---|---|
-| **DIRECTION** — phrase goals bias selection toward apex/cadence | read the `DramaturgicArc` in `plan_spine`/`build_sections` | `arc_planner.plan_arc` (climax_bar, tension_curve, register apexes); mirror periodic's `plan_register_trajectory`. Wires the hardcoded `contour_apex` hooks (#0113) to the arc. |
-| **SUCCESSION** — curated per-voice verb order | draw stream from `content_rng` in `build_sections`, stamp on the section spec; realise RNG-free in `render_body` | the **GaitVariant-on-FigurationSpec** precedent (`domain_plan.py:90-165`) |
+| **DIRECTION** — phrase goals bias selection toward apex/cadence | read the `DramaturgicArc` in `plan_spine`/`build_spans` | `arc_planner.plan_arc` (climax_bar, tension_curve, register apexes); mirror periodic's `plan_register_trajectory`. Wires the hardcoded `contour_apex` hooks (#0113) to the arc. |
+| **SUCCESSION** — curated per-voice verb order | draw stream from `content_rng` in `build_spans`, stamp on the section spec; realise RNG-free in `render_body` | the **GaitVariant-on-FigurationSpec** precedent (`domain_plan.py:90-165`) |
 | **CONVERSATION** — melody runs while bass holds; bass speaks at the cadence | the `lead_voice`/schedule field on the spec; the close is **free** | shared `plan_cadences` + driver `_render_cadences` (the #0071 slot/tells cadence engine) |
 | **MOTIVIC IDENTITY + IMITATION** — recurring subject, answered per composer | `generate_pair` (seam 3a) via the `SubjectSource` port | `subject_generator` (returns a `GeneratedSubjectPair` that already carries the real/tonal/octave **answer**); imitation degree → `answer_type`/`opening_degree` + `EntrySpec.delay`, **not** a new answer engine |
 
-**Per-voice gesture streams live in the PLAN**, drawn in `build_sections` from
+**Per-voice gesture streams live in the PLAN**, drawn in `build_spans` from
 `content_rng`, carried as an immutable dataclass on the section spec, and consumed
 **RNG-free** in `render_body` — keeping the `.note` byte-reproducible. The
 harmonic grid is built by the shared `plan_harmonic_grid` like every model.

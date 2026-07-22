@@ -10,7 +10,7 @@ the historic ``driver`` definitions.
 import dataclasses
 from fractions import Fraction
 
-from checker.piece_checker import PieceSection
+from checker.piece_checker import PieceSpan
 from common.domain import FormalPlan, Note
 from humanisation import load_profile
 from humanisation.analysis import PhraseSpan
@@ -19,11 +19,11 @@ from humanisation.engine import Humaniser, REAL_HUMANISER
 from humanisation.target import RenderTarget, VoiceCurves
 from exordium.exordium_writer import _Event
 from subject_generator.subject_writer import VOICE_VELOCITIES
-from driver_sections import _phrase_bounds
+from driver_spans import _phrase_bounds
 
 
 def _humanisation_phrases(
-    sections: list[PieceSection],
+    spans: list[PieceSpan],
     total_whole: Fraction,
 ) -> list[PhraseSpan]:
     """The humanisation phrase grid: `_phrase_bounds` stamped to float
@@ -32,7 +32,7 @@ def _humanisation_phrases(
     the shared core."""
     return [
         PhraseSpan(start=float(lo), end=float(hi), is_cadential=cad)
-        for lo, hi, cad in _phrase_bounds(sections=sections, total_whole=total_whole)
+        for lo, hi, cad in _phrase_bounds(spans=spans, total_whole=total_whole)
     ]
 
 
@@ -68,7 +68,7 @@ def _unfrac(pair: list[int]) -> Fraction:
 def build_humanise_sidecar(
     notes: list[Note],
     plan: FormalPlan,
-    sections: list[PieceSection],
+    spans: list[PieceSpan],
     bl: Fraction,
     metre: tuple[int, int],
     tempo_bpm: int,
@@ -92,7 +92,7 @@ def build_humanise_sidecar(
     )
     total_whole: Fraction = plan.total_bars * bl
     voices: set[int] = {n.voice for n in notes}
-    phrases = _humanisation_phrases(sections=sections, total_whole=total_whole)
+    phrases = _humanisation_phrases(spans=spans, total_whole=total_whole)
     return {
         "profile": spec,
         "metre": list(metre),
@@ -197,13 +197,13 @@ def _build_render_curves(
 ) -> dict[int, VoiceCurves] | None:
     """The per-voice curves/labels the writer reads (perf-render P2/P3). The
     articulation LABELS are carried on EVERY path: they drive the per-instrument
-    played-length (the mix `fill` / lead-duck velocity) whenever an ensemble mix is
+    played-length (the mix `fill` / lead-duck velocity) whenever an consort mix is
     present, and that is a note-length change, not a keyswitch (operator
     2026-07-09), so the Sforzando velocity/duration audition path gets them too. The
     dynamic CC is built only for a cc-mode target; the keyswitch ARMING stays gated
     on the keyswitch target in the channel-track builder. `None` only when there is
     nothing to carry -- no labels and no dynamic -- which is the bare keyboard
-    corpus path (no ensemble, byte-identical)."""
+    corpus path (no consort, byte-identical)."""
     want_cc: bool = target is not None and target.dynamic_mode == "cc"
     dynamic: dict[int, ControlCurve] = (
         build_dynamic_curves(events) if want_cc else {})

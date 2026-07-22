@@ -41,7 +41,7 @@ As-built deltas from the original draft (code wins):
 ### `align_journey_to_entries(key_journey: list[tuple[int, str]], pair: GeneratedSubjectPair, voice_count: int, cadences: list[CadenceSpec]) -> list[tuple[int, str]]`
 
 Snap every key ARRIVAL onto a development-entry START bar (exported from
-`entry_planner`; implemented in `entry_planner_sections.py`). A new key must be
+`entry_planner`; implemented in `entry_planner_spans.py`). A new key must be
 ESTABLISHED by a subject entry in that key, so each tour-key arrival is moved to
 the nearest development-entry start — `dev_start + k*(entry_bars + DEVELOPMENT_EPISODE_GAP_BARS)`,
 ascending and distinct — and the home return to the recap bar (`_recap_bar`, which
@@ -56,7 +56,7 @@ centre, not a stamp (`key_planner.allocate_key_bars`). Must run BEFORE `plan_ent
 
 The imitative model applies this through its `align_journey` override
 (`composition_model/imitative.py`), which `formal_planner` calls after `plan_spine`
-and before both `build_sections` and the trace — so the aligned journey is the
+and before both `build_spans` and the trace — so the aligned journey is the
 single source of truth and the trace's `L1 KeyJourney` line shows the aligned bars.
 The base `CompositionModel.align_journey` is a no-op (the proportional journey
 stands) for models that do not establish keys by subject entry.

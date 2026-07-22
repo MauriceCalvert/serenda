@@ -1,5 +1,5 @@
-"""The render-mix resolver: turn an ensemble + the composition into the per-voice
-realisation the writer applies (render_mix spec sections 4-5).
+"""The render-mix resolver: turn an consort + the composition into the per-voice
+realisation the writer applies (render_mix spec spans 4-5).
 
 A ``MixPlan`` is what the writer reads: per voice, its instrument articulation
 mix and the spans where it LEADS (everywhere else it is DUCKed), plus the shared
@@ -16,7 +16,7 @@ Two builders:
   entry per phrase (the lead timeline), with the subject-statement exemption.
   That is the structural, time-varying duck the operator asked for.
 
-Pure: a ``MixPlan`` is a deterministic function of the ensemble + the plan (no
+Pure: a ``MixPlan`` is a deterministic function of the consort + the plan (no
 RNG -- the mix sits past the A005 engraving boundary, spec section 6).
 
 This module is the facade for the render-mix resolver. The data types, interval
@@ -26,7 +26,7 @@ here so the whole resolver surface stays importable from ``mix.resolve``.
 from fractions import Fraction
 
 from common.domain import EntrySpec
-from mix.ensemble import Balance, EnsembleMix
+from mix.consort import Balance, ConsortMix
 from mix.instrument_mix import InstrumentMix
 from mix.mix_resolve_intervals import _merge_intervals, _subtract_intervals
 from mix.mix_resolve_ride import (
@@ -63,19 +63,19 @@ __all__ = [
 
 
 def static_mix_plan(
-    ensemble_mix: EnsembleMix,
+    consort_mix: ConsortMix,
     *,
     lead_voice: int,
     total: Fraction,
 ) -> MixPlan:
     """A MixPlan with one fixed lead voice over ``[0, total)`` -- the M1/M2
     transitional role (today's static ``voice 0`` lead). Every other voice ducks
-    for the whole piece. ``ensemble_mix.mixes`` is voice-index-ordered, so voice
+    for the whole piece. ``consort_mix.mixes`` is voice-index-ordered, so voice
     ``i`` rides ``mixes[i]``."""
     assert total > 0, f"static_mix_plan: total must be > 0, got {total}"
-    assert 0 <= lead_voice < len(ensemble_mix.mixes), (
+    assert 0 <= lead_voice < len(consort_mix.mixes), (
         f"static_mix_plan: lead_voice {lead_voice} is not a voice in "
-        f"[0, {len(ensemble_mix.mixes)})"
+        f"[0, {len(consort_mix.mixes)})"
     )
     whole: tuple[tuple[Fraction, Fraction], ...] = ((Fraction(0), total),)
     voices: dict[int, VoicePhrasing] = {
@@ -83,13 +83,13 @@ def static_mix_plan(
             instrument=instrument,
             lead_spans=whole if i == lead_voice else (),
         )
-        for i, instrument in enumerate(ensemble_mix.mixes)
+        for i, instrument in enumerate(consort_mix.mixes)
     }
-    return MixPlan(voices=voices, duck=ensemble_mix.balance.duck)
+    return MixPlan(voices=voices, duck=consort_mix.balance.duck)
 
 
 def resolve_mix_plan(
-    ensemble_mix: EnsembleMix,
+    consort_mix: ConsortMix,
     *,
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
     entries: list[EntrySpec],
@@ -112,11 +112,11 @@ def resolve_mix_plan(
     # suppressed there so the subject wins the foreground (#0105, Bob's audition).
     all_exempt: tuple[tuple[Fraction, Fraction], ...] = _merge_intervals(
         [span for spans in exempt_by_voice.values() for span in spans])
-    balance: Balance = ensemble_mix.balance
+    balance: Balance = consort_mix.balance
     ramp_whole: Fraction = _ramp_whole(balance.ramp_ms, tempo_bpm)
     voices: dict[int, VoicePhrasing] = {}
     rides: dict[int, LevelRide] = {}
-    for i, instrument in enumerate(ensemble_mix.mixes):
+    for i, instrument in enumerate(consort_mix.mixes):
         lead_spans: tuple[tuple[Fraction, Fraction], ...] = _voice_lead_spans(
             voice=i, timeline=timeline, exempt=exempt_by_voice.get(i, ()),
             all_exempt=all_exempt, total=total)

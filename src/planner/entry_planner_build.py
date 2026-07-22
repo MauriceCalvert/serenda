@@ -64,7 +64,7 @@ def _build_entry(
     rendering.
 
     context_notes (#0008 seam contract): the adjoining deterministic
-    sections' rendered notes; candidates are judged WITH them, counting
+    spans' rendered notes; candidates are judged WITH them, counting
     only the faults the candidate adds -- the cross-seam D013 walk then
     rejects seam parallels at selection time.
     """

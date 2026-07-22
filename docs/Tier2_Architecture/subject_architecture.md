@@ -720,7 +720,7 @@ The profile for each instrument defines:
 > **Status (2026-07-10).** As built, `requires_rest` / `breath_unit` are
 > per-instrument-YAML **actuator** fields (not a scalar genre `instrument_profile`,
 > which was retired, nor the per-voice `instrument_profiles` list sketched
-> below — the per-voice binding is `forces`/`ensemble`). Breath is enforced
+> below — the per-voice binding is `forces`/`consort`). Breath is enforced
 > generally by `forces.breath.apply_breaths` (a deterministic pass that releases
 > a note early to open a rest when a wind line overruns `breath_unit`), not by a
 > Fortspinnung-specific breath_point tag. The physical leap ceiling

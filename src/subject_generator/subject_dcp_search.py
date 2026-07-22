@@ -77,7 +77,7 @@ class DcpSubjectResult:
     def is_prize(self) -> bool:
         """THE PRIZE: invertible at ALL THREE (octave/tenth/twelfth) AND carrying
         a viable stretto -- the rarest, most valuable find. Surfaced in its own
-        manifest section and always rendered as a demo regardless of rank, so it
+        manifest span and always rendered as a demo regardless of rank, so it
         can never be buried below the top-N."""
         return (
             len(self.certification.certified_distances) == 3

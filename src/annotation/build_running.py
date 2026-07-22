@@ -3,7 +3,7 @@ per ontology layer (annotation.md S5).
 
 **Marks** are point events above a barline: Tonal modulations (`Mod X`, the
 change points of the key-area timeline) and cadences (`PAC`/`HC`/`IAC`/`DC`,
-the last one `(final)`), and Rhetorical section letters and mid-piece Idiom
+the last one `(final)`), and Rhetorical span letters and mid-piece Idiom
 changes. **Spans** are voice-anchored ranges: the Thematic passage function on
 the lead voice and the Textural treatment where a treatment earns a surface
 label. Everything is derived read-only from the plan; a label only reports it.
@@ -96,14 +96,14 @@ def _figuration_spans(plan: FormalPlan, notes: list[Note]) -> list[Span]:
     e_start: int = max((c.bar for c in plan.cadences), default=0)
     if not e_start and plan.key_areas and plan.key_areas[-1][1] == home:
         e_start = plan.key_areas[-1][0] if plan.key_areas[-1][0] > v_end + 1 else 0
-    sections: list[tuple[int, int, str]] = [
+    spans: list[tuple[int, int, str]] = [
         (1, v_end, "Vordersatz"),
         (v_end + 1, (e_start - 1) if e_start else total, "Fortspinnung"),
         (e_start, total, "Epilog"),
     ]
     spans: list[Span] = [
         Span(voice=lead, start_bar=a, end_bar=b, layer=LAYER_THEMATIC, text=t)
-        for a, b, t in sections if 1 <= a <= b <= total
+        for a, b, t in spans if 1 <= a <= b <= total
     ]
     return spans or [Span(voice=lead, start_bar=1, end_bar=total,
                           layer=LAYER_THEMATIC, text="figuration")]
@@ -120,15 +120,15 @@ def _cadence_marks(plan: FormalPlan) -> list[Mark]:
     return marks
 
 
-def _section_marks(section_marks: tuple[int, ...], total_bars: int) -> list[Mark]:
-    """A section letter above the first bar of each section after the opening
-    (the opening section `A` is the baseline). `section_marks` are the bars
-    whose closing barline is a section end. A section that ends at the final bar
-    has no following section to letter (its close is the piece end, the
+def _span_marks(span_marks: tuple[int, ...], total_bars: int) -> list[Mark]:
+    """A span letter above the first bar of each span after the opening
+    (the opening span `A` is the baseline). `span_marks` are the bars
+    whose closing barline is a span end. A span that ends at the final bar
+    has no following span to letter (its close is the piece end, the
     light-heavy barline), so it is skipped -- never a phantom mark one bar past
     the piece (the engravers guard the same case)."""
     marks: list[Mark] = []
-    for index, end_bar in enumerate(sorted(section_marks)):
+    for index, end_bar in enumerate(sorted(span_marks)):
         if end_bar >= total_bars:
             continue
         letter: str = chr(ord("A") + index + 1)
@@ -154,7 +154,7 @@ def build_marks_spans(
     plan: FormalPlan,
     brief: ResolvedBrief,
     notes: list[Note],
-    section_marks: tuple[int, ...],
+    span_marks: tuple[int, ...],
     key_areas: tuple[tuple[int, str], ...],
 ) -> tuple[tuple[Mark, ...], tuple[Span, ...]]:
     """Derive the rehearsal marks and the per-voice spans (S5)."""
@@ -163,7 +163,7 @@ def build_marks_spans(
         for bar, key in key_areas[1:]                       # [0] is the baseline home key
     ]
     marks.extend(_cadence_marks(plan))
-    marks.extend(_section_marks(section_marks, plan.total_bars))
+    marks.extend(_span_marks(span_marks, plan.total_bars))
     marks.extend(_idiom_marks(plan, brief))
     # Imitative genres span their subject/answer entries and episodes; a figuration
     # genre states no subject, so its Thematic spans are the Fortspinnungstypus

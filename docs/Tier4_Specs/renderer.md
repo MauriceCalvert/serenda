@@ -30,7 +30,7 @@ Steps:
    re-validate coverage; that is the planner's responsibility (D002).
 2. Merge `plan.entries`, `plan.episodes`, and `plan.cadences` into a
    single list sorted by start bar.
-3. Initialise `section_notes: list[list[Note]] = []` to hold the rendered
+3. Initialise `span_notes: list[list[Note]] = []` to hold the rendered
    notes for each section in bar order (used by the cross-section checks
    in step 5).
 4. For each section:
@@ -39,9 +39,9 @@ Steps:
    - `CadenceSpec` → `self._cadence_renderer.render_cadence(spec, scoring, onset, plan.bar_length)`
    - `PedalSpec` → `self._pedal_renderer.render_pedal(...)` — raises
      `NotImplementedError` until `PedalSpec` is added to FormalPlan.
-   Append the section's note list to `section_notes`.
+   Append the section's note list to `span_notes`.
 5. Cross-boundary checks (S03, S05): after all sections have been
-   rendered, iterate adjacent section pairs `(section_notes[N], section_notes[N+1])`.
+   rendered, iterate adjacent section pairs `(span_notes[N], span_notes[N+1])`.
    - **S03 — false relation:** For each voice, find the last note of
      section N and the first note of section N+1 (by onset). Compute
      `abs(pitch_b - pitch_a) % 12`. If the result equals 1 (chromatic

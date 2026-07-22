@@ -2,7 +2,7 @@
 (notation_output.md S6.1, S6.2, S10).
 
 `\\global` splices key / time / tempo / pickup / barlines into every staff
-from ONE definition, so the hands cannot drift; section double bars and the
+from ONE definition, so the hands cannot drift; span double bars and the
 final light-heavy barline live here (they are emitted, never assumed).
 Emmentaler and the bundled Edwin text face are LilyPond's own defaults from
 the pinned 2.24 line -- the engraved look ships with the version pin.
@@ -145,7 +145,7 @@ def global_spine(
         if marks_by_bar is not None and bar in marks_by_bar:
             lines.append(f"  {marks_by_bar[bar]}")
         lines.append(f"  {skip_tokens(geometry.bar_length_of(bar))} |")
-        if bar in header.section_marks and bar != geometry.total_bars:
+        if bar in header.span_marks and bar != geometry.total_bars:
             lines.append('  \\bar "||"')
     lines.append('  \\bar "|."')
     lines.append("}")

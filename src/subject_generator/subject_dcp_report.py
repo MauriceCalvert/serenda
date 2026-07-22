@@ -102,7 +102,7 @@ def _emit_header(
 def _emit_prizes(
     *, lines: list[str], results: list[DcpSubjectResult], stems: list[str],
 ) -> None:
-    """The PRIZE section: every all-three (8/10/12) AND stretto survivor, listed
+    """The PRIZE span: every all-three (8/10/12) AND stretto survivor, listed
     in full at the top of the manifest so the rarest finds are never buried
     below the ranked body (they also appear, ranked, in `subjects:`)."""
     _w = lines.append

@@ -29,7 +29,7 @@ from cadence.cadence_policy import CadencePolicy
 from cadence.cadence_renderer import CadenceTemplate
 from episode.figure_select import Figure
 from episode.solver_types import SolverConfig, SolverResult
-from forces.playability import ActuatorReach, InstrumentReach, StringGeometry
+from playability.playability import ActuatorReach, InstrumentReach, StringGeometry
 from humanisation.profile import HumanisationProfile
 from humanisation.target import RenderTarget
 from common.testing import dto_builders as db

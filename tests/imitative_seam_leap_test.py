@@ -1,5 +1,5 @@
 """Finding #0150: short imitative genres must not overshoot the harpsichord's
-physical leap ceiling at a section SEAM.
+physical leap ceiling at a span SEAM.
 
 Two seams breached before the fix, in two different renderers:
   - `fantaisie_canon` at the EXPOSITION seam (bar 3.1) -- voice 0's subject
@@ -27,7 +27,7 @@ that the two longer imitative genres stay clean. Pre-fix, the seed-42 checks FAI
 (1 physical_leap error each).
 
 A fourth seam class closes #0160 (2026-07-17, revived by the imitative 6/8 gigue):
-  - the episode's OPENING seam -- the boundary against the PRECEDING section
+  - the episode's OPENING seam -- the boundary against the PRECEDING span
     (cadence/entry/episode), not a within-episode rep boundary -- was never reseated,
     because `reseat_rep_seams` started its continuity walk at `prev_last=None`. Seeding
     it from `ctx.prev_seam` (the #0008 seam authority) closes the opening leap too.
@@ -78,7 +78,7 @@ class CheckImitativeSeamLeap:
             for seed in _SWEEP_SEEDS:
                 assert _physical_leap_errors(genre, seed) == [], (
                     f"{genre} Dm seed {seed} overshoots the physical leap "
-                    f"ceiling at a section seam (#0150)"
+                    f"ceiling at a span seam (#0150)"
                 )
 
     def check_long_imitative_genres_stay_clean(self) -> None:

@@ -192,7 +192,7 @@ the honest cost of this.)
 
 ### 4.1 The five seed-drawn knobs
 
-Drawn once per piece in the planner (`build_sections`, ON path only) and replayed
+Drawn once per piece in the planner (`build_spans`, ON path only) and replayed
 deterministically (A005). Each has a falsifiable test in
 `tests/melody_core_test.py`:
 
@@ -239,7 +239,7 @@ PERIODIC_USE_MELODY_CORE: bool = False
   protect it.
 - **Lazy import** of `figuration.melody_core` *inside* the `if` branch → zero
   module-level side effects when OFF (no cache warmed, no YAML read).
-- Every seeded choice is drawn in the **planner** (`build_sections`) off the
+- Every seeded choice is drawn in the **planner** (`build_spans`) off the
   already-threaded `content_rng`, **after** every legacy variant draw — so the OFF
   stream is untouched and the executor (`render_melody_core`) draws no RNG (A005).
   One draw per degree-of-freedom; the empty head pool throws (no fallback).

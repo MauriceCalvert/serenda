@@ -58,7 +58,7 @@ declare-then-fill principle), and `Tier5_Guides/humanisation.md`.
 Loads the genre and affect YAML, overlays the operator brief, validates
 every field against closed sets, and freezes a `ResolvedBrief` record
 that pins every global specification (seed, home key, mode, metre, voice
-count, key path, instrument profile, forces/ensemble) for all downstream
+count, key path, instrument profile, forces/consort) for all downstream
 stages.
 
 - `resolve` — `src/brief/brief_resolver.py:47` — orchestrates load,
@@ -73,8 +73,8 @@ draws the home key (≈ line 355), exordium recipe (≈ 368), and archetype
 (≈ 422); journey labels draw from `seed + SEED_FORM_JOURNEY_SALT`.
 Planning only; nothing downstream of the plan re-draws. **Pre-`.note`.**
 
-**Notes:** ensemble supersedes forces (operator ruling 2026-06-26) — the
-ensemble's planner-facing binding populates forces for the compass clamp
+**Notes:** consort supersedes forces (operator ruling 2026-06-26) — the
+consort's planner-facing binding populates forces for the compass clamp
 so `.note` stays byte-identical. The chosen `composition_model` gates
 which knobs are validated (figuration models skip subject/answer
 geometry; `Tier3_Design/genre_pluralism.md` §11).
@@ -89,8 +89,8 @@ validates its invariant subset, and builds the harmonic grid.
 - `get_model` — `src/composition_model/__init__.py:29` — registry
   dispatcher; raises on unknown; enforces A001 (no model branching in
   orchestrators).
-- `model.build_sections` — invoked from `src/planner/formal_planner.py:163`.
-- `ImitativeModel.build_sections` — `src/composition_model/imitative.py:180`.
+- `model.build_spans` — invoked from `src/planner/formal_planner.py:163`.
+- `ImitativeModel.build_spans` — `src/composition_model/imitative.py:180`.
 
 **RNG:** the surface-content variety stream (`SEED_CONTENT_VARIANT_SALT`,
 salted to decorrelate from the form and cadence draws) is passed to the
@@ -137,7 +137,7 @@ texture-function schedule (voice roles per phrase via a constrained DP).
 
 - `formal_planner.plan` — `src/planner/formal_planner.py:86` — the
   orchestrator; seeds all form-level draws, delegates to
-  `model.plan_spine` and `model.build_sections`.
+  `model.plan_spine` and `model.build_spans`.
 - `arc_planner.plan_arc` — `src/planner/arc_planner.py:61` — arc from a
   named tension-curve template (`data/rhetoric/tension_curves.yaml`).
 - `build_function_schedule` — `src/planner/function_preferences.py:443`
@@ -156,7 +156,7 @@ Executes the plan into absolute-time `Note` objects (onset, duration,
 MIDI pitch, voice, degree). Four renderers run from `compose()` in
 sequence; their outputs are concatenated and sorted by `(onset, voice)`.
 
-- `render_exordium` — `src/exordium/exordium_section.py:38` — the
+- `render_exordium` — `src/exordium/exordium_span.py:38` — the
   exposition (subject, answer, CS statements).
 - `render_entry` — `src/entry/entry_renderer.py:105` — development /
   peroration entries (statement, inversion, stretto, fragmentation).
@@ -255,11 +255,11 @@ performed `.mid`.
   program changes, note on/off, optional CC curves (dynamic + ducking),
   chord-roll/keyswitch transforms. (Called from `src/driver.py` ≈ 1021.)
 - `resolve_mix_plan` — `src/mix/resolve.py:317` — builds per-voice lead
-  spans and level rides from ensemble + function schedule,
+  spans and level rides from consort + function schedule,
   deterministically.
 - `_apply_played_length` — `src/exordium/exordium_writer.py` —
   reshapes note lengths + lead/duck velocity from articulation labels for any
-  ensemble render (the mix `fill`; not keyswitch-only — operator 2026-07-09).
+  consort render (the mix `fill`; not keyswitch-only — operator 2026-07-09).
 
 **RNG:** none beyond the humanisation it invokes (deterministic per
 intensity, no seed). **Post-`.note`.**
@@ -286,7 +286,7 @@ recorder consort).
 
 **RNG:** none — pure synthesis. **Post-`.note`.**
 
-**Notes:** the two render paths never mix; the ensemble decides which.
+**Notes:** the two render paths never mix; the consort decides which.
 Render faults never raise — they are reported and traced (D015).
 
 ---
@@ -299,7 +299,7 @@ Render faults never raise — they are reported and traced (D015).
 | 2 Choose Form model | `src/composition_model` | `get_model` | `composition_model/__init__.py:29` |
 | 3 Generate subject | `src/subject_generator` | `generate` | `subject_generator/generate.py:1110` |
 | 4 Plan the form | `src/planner` | `formal_planner.plan` | `planner/formal_planner.py:86` |
-| 5 Render the lines | `src/exordium · entry · cadence · episode` | `render_exordium` / `render_entry` / `render_cadence` / `render_episode` | `exordium/exordium_section.py:38`, `entry/entry_renderer.py:105`, `cadence/cadence_renderer.py:128`, `episode/episode_renderer.py:187` |
+| 5 Render the lines | `src/exordium · entry · cadence · episode` | `render_exordium` / `render_entry` / `render_cadence` / `render_episode` | `exordium/exordium_span.py:38`, `entry/entry_renderer.py:105`, `cadence/cadence_renderer.py:128`, `episode/episode_renderer.py:187` |
 | 6 Check & score | `src/checker · scorer` | `check_piece` / `score_piece` | `checker/piece_checker.py:88`, `scorer/evaluation_scorer.py:49` |
 | — `.note` | `src/exordium` | `_write_note` | `exordium/exordium_writer.py:1026` |
 | 7 Humanise | `src/humanisation` | `humanise_with_labels` | `humanisation/engine.py:118` |

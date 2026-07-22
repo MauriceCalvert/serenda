@@ -24,8 +24,8 @@ def _roundtrip(genre: str, seed: int, out_dir):
     planned = [dev for (_s, _b, dev) in blocks] + ["D.close"]
     cad_start = min(c.bar - c.bars + 1 for c in cadences)
     cad_end = max(c.bar for c in cadences)
-    sections = [(s, s + b - 1) for (s, b, _d) in blocks] + [(cad_start, cad_end)]
-    recovered = recover(read_note(str(result.note_path)), sections)
+    spans = [(s, s + b - 1) for (s, b, _d) in blocks] + [(cad_start, cad_end)]
+    recovered = recover(read_note(str(result.note_path)), spans)
     return planned, recovered
 
 

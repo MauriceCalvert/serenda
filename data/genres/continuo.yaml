@@ -37,6 +37,6 @@ surface:
   voicing:       voice_led_veto
 
 # The 3-voice harpsichord binding (all three note-streams on one harpsichord; the LH bass seated -3 dB).
-# scoring_from_ensemble sees one keyboard instrument and delegates to keyboard_scoring(voice_count=3),
+# scoring_from_consort sees one keyboard instrument and delegates to keyboard_scoring(voice_count=3),
 # the same scoring the default keyboard path gives -- and it lets the render/publish cover all 3 voices.
-ensemble:            harpsichord3
+consort:            harpsichord3

@@ -58,7 +58,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "unprepared_dissonance",  # R015
     "range",                  # voice outside instrument range
     "literal_repeat",         # same set of notes repeated identically 3+x (ruling 2026-07-11)
-    "section_boundary",       # R016
+    "span_boundary",       # R016
     "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
     "cross_relation",         # R014 class 4 (v1_3_plan item 6)
     "voice_crossing",         # L004, persistent, outside exemptions
@@ -77,7 +77,7 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "parallel_perfect",
     "range",
     "literal_repeat",   # a set of notes played identically 3+x in a row (ruling 2026-07-11)
-    "section_boundary",
+    "span_boundary",
     "unwarranted_chromatic",
     "physical_leap",    # a leap the carrying actuator cannot make is unplayable
 })
@@ -114,11 +114,11 @@ MIDI_DATA_MAX: int = 127
 
 # ---------------------------------------------------------------------------
 # Render mix (docs/Tier4_Specs/render_mix.md) -- the bounds shared by the
-# instrument-mix / ensemble loaders AND the lead-timeline resolver, so they
+# instrument-mix / consort loaders AND the lead-timeline resolver, so they
 # live here rather than in one module (tiered-constants ruling: a value reached
 # by two sites is hoisted to the narrowest scope covering both; loader + resolver
 # = common). A fill above 2.0 is an authoring slip, not a 3x overlap; the dB and
-# trim bounds keep a faulty ensemble descriptor from driving the duck off a cliff.
+# trim bounds keep a faulty consort descriptor from driving the duck off a cliff.
 MAX_FILL: float = 2.0           # played-length / inter-onset ceiling (a real rest != fill 0)
 DUCK_DB_MIN: float = -24.0      # the deepest a duck level ride may pull a voice
 LEAD_DB_MAX: float = 6.0        # the highest a lead level may sit

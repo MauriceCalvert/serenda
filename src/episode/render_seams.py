@@ -52,7 +52,7 @@ def _seam_safe_final_pl(
     """End-side seam contract (#0008): the nearest pitch level to
     *base_pl* (snap radius, earlier tiers first) whose final vertical
     against *other_final_midi* does not complete a D013 parallel into
-    the next section's opening (next_self over next_other, same voice
+    the next span's opening (next_self over next_other, same voice
     order as self/other). Octave alternatives cannot help -- interval
     class is octave-invariant -- so escaping the veto means changing
     the DEGREE, and the tiers keep that change harmonic (root/third,

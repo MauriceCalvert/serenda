@@ -8,7 +8,7 @@ a fast note bites, and the dynamics don't swing wildly.
 
 Normative specs: [`../Tier4_Specs/performance_render.md`](../Tier4_Specs/performance_render.md)
 (the render-target dialect) and [`../Tier4_Specs/render_mix.md`](../Tier4_Specs/render_mix.md)
-(the ensemble mix / articulation `fill`). This guide is the *how* and *why*, and
+(the consort mix / articulation `fill`). This guide is the *how* and *why*, and
 the acoustic + industry evidence behind the numbers; those specs are the *what
 must hold*. Architectural home: [`humanisation.md`](humanisation.md) (the whole
 performance pass). Everything here sits **past the engraving boundary**, so it is
@@ -156,7 +156,7 @@ The two failure modes we hit both fall out of this table:
   that says "bow" was switched off at once.
 - **"Volume varies wildly"** = CC1 (11 dB from `gain_cc1=34`) *and* the note
   velocity (via `amp_veltrack=60`) were **both** carrying the humanised phrase
-  dynamic — the loudness was counted twice — on top of an ensemble-balance duck
+  dynamic — the loudness was counted twice — on top of an consort-balance duck
   (CC7) that was ducking the violin behind a partner that wasn't in a solo render.
 
 ---
@@ -207,7 +207,7 @@ switch keys at a different octave to clear that instrument's range:
 
 So the map lives in each [`../../data/humanisation/mix/<stem>.yaml`](../../data/humanisation/mix)
 `keyswitch:` block ([`InstrumentMix.keyswitch`](../../src/mix/instrument_mix.py)),
-not on the target. In an ensemble render the emitter uses **the voice's own
+not on the target. In an consort render the emitter uses **the voice's own
 instrument map** ([`../../src/exordium/exordium_buildmid.py`](../../src/exordium/exordium_buildmid.py),
 `_build_channel_track`); the target map is only a fallback for the
 single-instrument / no-mix path.
@@ -326,13 +326,13 @@ re-attack, so it glided. A bowed détaché re-articulates every note.
 ## 9. The isolation rig (auditioning a voice solo)
 
 Auditioning one voice of a contrapuntal piece has two hazards, both handled by
-[`../../data/ensembles/violin_solo.yaml`](../../data/ensembles/violin_solo.yaml):
+[`../../data/consorts/violin_solo.yaml`](../../data/consorts/violin_solo.yaml):
 
 - **Register separation (S10).** Two violins in an invention overlap registers
   and the planner rejects the compose. So the isolation rig pairs the violin with
   a **cello** as an unsounded, register-separating lower voice; render only voice
   0 (`reaper_render --voice 1`).
-- **The phantom duck.** The ensemble-balance **duck** (a CC7 level ride) drops the
+- **The phantom duck.** The consort-balance **duck** (a CC7 level ride) drops the
   soloed voice ~5 dB to make room for a partner that isn't in the render — audible
   as wild level swings. The rig **neutralises** it: lead and duck both at 0 dB
   (flat CC7 = no ride), `velocity_trim: 0`, and the duck's per-label fills mirror
@@ -358,7 +358,7 @@ The method that found all of the above, reusable for any sampled instrument:
    isolates note-length from timbre. Then vary **one axis at a time** (strip CC7,
    flatten velocity, change the envelope) via MIDI filters on the `.human.mid` and
    render each — the operator's ear ranks them, which names the culprit.
-4. **Solo before ensemble.** Get one voice right in the isolation rig, then put
+4. **Solo before consort.** Get one voice right in the isolation rig, then put
    the duck back for the consort.
 
 Renders for audition always go dry, mechanical `.mid` + `.flac` to `D:/Downloads`

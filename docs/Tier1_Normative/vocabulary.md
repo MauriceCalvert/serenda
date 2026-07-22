@@ -9,7 +9,9 @@ CLAUDE.md).
 `definitions.md` remains the source of truth for **numeric / encoding conventions**
 (durations, metre, MIDI, octave, spelling) and permitted keyword **values**. This file
 governs the **terms**. Where they overlap, this file **supersedes** `definitions.md`
-§17 (Piece Decomposition) and its `Forces` table — both are pending reconciliation.
+§17 (Piece Decomposition) and its `Forces` table; `definitions.md` now defers to this
+file for those terms and keeps only the encoding conventions and the values the code
+accepts today (reconciled — finding 0180).
 
 A **[status]** tag marks how far the code realises a term:
 **[canonical]** = the settled meaning, used consistently ·
@@ -64,7 +66,7 @@ freude, klage… — that colours key, contour, tension).
 - **Beat** — a **position** within a bar (a coordinate), not a container. Notes sit at
   beats; strong/weak is a property of the position.
 
-## 5 · Consort & Instrumentation  (was: ensemble & forces)  [fixing]
+## 5 · Consort & Instrumentation  (was: ensemble & forces)  [canonical]
 
 - **Consort** — the named, reusable group of **performers**, carrying the render **mix**
   (profile, pan, level, reverb send, duck). A solo two-hand keyboard is a consort.
@@ -73,7 +75,7 @@ freude, klage… — that colours key, contour, tension).
   (voice *i* → instrument). May be given inline or projected from a consort; it carries
   no render field, so no mix value can perturb the engraved octaves. *(Was `forces:`.)*
 
-## 6 · Pitch-span: Compass · Ambitus · Tessitura · Register  [fixing]
+## 6 · Pitch-span: Compass · Ambitus · Tessitura · Register  [canonical]
 
 Kept strictly distinct. Never use the bare word **"range"** in normative text.
 
@@ -122,4 +124,8 @@ becomes **transform**, one engine, A002.]
 - **verb** — dropped (§7).
 - **ensemble** — retired as a term → **consort** (§5); fine in prose meaning "a group".
 - **forces** — retired as a term → **instrumentation** (§5).
+- **section** — reserved for the **rhetorical division** (§1). The code's atomic
+  planning **tile** (one contiguous, single-key, single-type bar range that tiles the
+  piece) is a **span**, never a "section" (operator ruling 2026-07-22; the code uses
+  `build_spans` / `PieceSpan` / `span_boundary`). See `definitions.md` §17.
 - **range** — avoid in normative text; say compass / ambitus / tessitura (§6).

@@ -179,7 +179,7 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
     <span class="tab" id="tab-subjects" title="Work on raw material: generate subject candidates seed by seed (cheap, ~10s each), listen to them naked or with their countersubject, save the good ones to a library, and compose full pieces from keepers.">subjects</span>
     <span class="tab" id="tab-yaml" title="Browse and edit any config YAML in the repo. Widgets are inferred from each file's structure; edits can be previewed by composing (shadow — the real file is never touched) or committed back to the file (comments and formatting preserved, with a diff shown first).">yaml</span>
   </span>
-  <label>Ensemble <select id="ensemble" title="The consort that plays the voices. 'default' keeps the genre's own scoring (keyboard, or the consort the genre itself declares). Picking a consort rebinds every voice to a named instrument: the lines are range-clamped to those instruments' compasses (so a few notes can move) and the render mix is re-balanced for them. Only consorts whose voice count matches this genre are listed — a two-voice genre fits the recorder duo."></select></label>
+  <label>Consort <select id="consort" title="The consort that plays the voices. 'default' keeps the genre's own scoring (keyboard, or the consort the genre itself declares). Picking a consort rebinds every voice to a named instrument: the lines are range-clamped to those instruments' compasses (so a few notes can move) and the render mix is re-balanced for them. Only consorts whose voice count matches this genre are listed — a two-voice genre fits the recorder duo."></select></label>
   <label>Genre <select id="genre" title="What kind of piece to compose. Invention: two equal voices in dialogue. Fugue: stricter — the subject must survive overlapping itself (stretto), so subjects are generated more conservatively."></select></label>
   <label>Affekt <select id="affect" title="The piece's emotional character (Affektenlehre). Each affect is a data file bundling a key palette, melodic vocabulary (step/leap behaviour, allowed leaps), note density and a default tension curve. Switching affect changes what kind of subjects the generator writes — and switches the 'affect' knob panel to that file."></select></label>
   <label>Key <select id="homekey" title="Home key of the piece. 'auto' lets the seed pick from the affect's preferred keys; choosing one pins it. Minor keys end in m."></select></label>
@@ -374,7 +374,7 @@ function brief() {
   if ($("homekey").value !== "auto") b.home_key = $("homekey").value;
   if ($("curve").value) b.tension_curve = $("curve").value;
   if ($("archetype").value !== "auto") b.archetype = $("archetype").value;
-  if ($("ensemble").value) b.ensemble = $("ensemble").value;
+  if ($("consort").value) b.consort = $("consort").value;
   return b;
 }
 
@@ -391,44 +391,44 @@ async function loadManifest() {
     state.defaults[k.id] = k.value; state.knobInfo[k.id] = k;
   }
   applyArchetypeApplicability(m.archetype_applicable !== false);
-  populateEnsembles();
+  populateConsorts();
   renderChips(); renderGroups();
 }
 
-// The ensemble (consort) selector mirrors the #0101 archetype-applicability
-// pattern. It offers only the ensembles that FIT the current genre — an
-// ensemble binds one instrument per voice, so its voice count must equal the
+// The consort (consort) selector mirrors the #0101 archetype-applicability
+// pattern. It offers only the consorts that FIT the current genre — an
+// consort binds one instrument per voice, so its voice count must equal the
 // genre's — plus a "default" entry that sends nothing, letting the genre's own
 // scoring stand (keyboard, or the consort the genre itself declares). Picking
-// an ensemble adds brief.ensemble, which the resolver turns into forces: the
+// an consort adds brief.consort, which the resolver turns into forces: the
 // same compass clamp a forces: genre gets, so the engraving stays principled.
-function populateEnsembles() {
-  const sel = $("ensemble");
+function populateConsorts() {
+  const sel = $("consort");
   // Preserve the operator's pick across genre/affect reloads: a restored or
   // still-fitting choice survives; one that no longer fits drops to default.
   const want = "want" in sel.dataset ? sel.dataset.want : sel.value;
   delete sel.dataset.want;
   const m = state.manifest;
-  const all = state.meta.ensembles || {};
+  const all = state.meta.consorts || {};
   const fitting = Object.keys(all)
     .filter(n => all[n] === m.genre_voice_count).sort();
   sel.innerHTML = "";
   const def = document.createElement("option");
   def.value = "";
-  def.textContent = m.genre_ensemble ? `default · ${m.genre_ensemble}` : "default · keyboard";
+  def.textContent = m.genre_consort ? `default · ${m.genre_consort}` : "default · keyboard";
   sel.appendChild(def);
   for (const n of fitting) {
     const o = document.createElement("option");
     o.value = n; o.textContent = n; sel.appendChild(o);
   }
   sel.value = fitting.includes(want) ? want : "";
-  // A genre that already pins forces: cannot also take an ensemble (the
+  // A genre that already pins forces: cannot also take an consort (the
   // resolver forbids both) — grey the control rather than offer a no-op (L021).
   // Every (two-voice) genre otherwise fits the recorder duo.
-  applyEnsembleApplicability(fitting.length > 0 && !m.genre_has_forces);
+  applyConsortApplicability(fitting.length > 0 && !m.genre_has_forces);
 }
-function applyEnsembleApplicability(applicable) {
-  const sel = $("ensemble");
+function applyConsortApplicability(applicable) {
+  const sel = $("consort");
   const label = sel.closest("label");
   sel.disabled = !applicable;
   if (label) label.classList.toggle("inapplicable", !applicable);
@@ -1064,7 +1064,7 @@ function renderDiff() {
     const label = (state.knobInfo[k] && state.knobInfo[k].label) || k.split("::")[1];
     rows += `<tr><td>${label}</td><td>${va}</td><td>${vb}</td></tr>`;
   }
-  for (const f of ["seed", "affect", "home_key", "tension_curve", "archetype", "genre", "ensemble"]) {
+  for (const f of ["seed", "affect", "home_key", "tension_curve", "archetype", "genre", "consort"]) {
     const va = (a.brief || {})[f], vb = (b.brief || {})[f];
     if (JSON.stringify(va) !== JSON.stringify(vb)) rows += `<tr><td>brief.${f}</td><td>${va ?? "–"}</td><td>${vb ?? "–"}</td></tr>`;
   }
@@ -1248,9 +1248,9 @@ function candCard(c, fromLibrary) {
       onAffectChangeNoFetch();
       $("homekey").value = b.home_key || "auto";
       if (b.tension_curve) $("curve").value = b.tension_curve;
-      // "" is meaningful here — the snapshot had no ensemble (default);
-      // populateEnsembles reads dataset.want once the genre's options exist.
-      $("ensemble").dataset.want = b.ensemble || "";
+      // "" is meaningful here — the snapshot had no consort (default);
+      // populateConsorts reads dataset.want once the genre's options exist.
+      $("consort").dataset.want = b.consort || "";
       if (ov) state.overrides = ov;
       await loadManifest();
     }
@@ -1565,9 +1565,9 @@ function restore() {
     if (s.brief.home_key) $("homekey").value = s.brief.home_key;
     if (s.brief.tension_curve) $("curve").value = s.brief.tension_curve;
     if (s.brief.archetype) $("archetype").value = s.brief.archetype;
-    // The ensemble options are genre-dependent, built later by loadManifest;
-    // stash the wanted value for populateEnsembles to apply once they exist.
-    if (s.brief.ensemble) $("ensemble").dataset.want = s.brief.ensemble;
+    // The consort options are genre-dependent, built later by loadManifest;
+    // stash the wanted value for populateConsorts to apply once they exist.
+    if (s.brief.consort) $("consort").dataset.want = s.brief.consort;
     if (s.brief.seed) $("seed").value = s.brief.seed;
   }
   if (s.tempo) $("tempo").value = s.tempo;
@@ -1665,7 +1665,7 @@ async function init() {
   $("genre").onchange = loadManifest;
   $("affect").onchange = onAffectChange;
   $("curve").onchange = () => { persist(); renderGroups(); };
-  for (const id of ["ensemble", "homekey", "archetype", "seed", "tempo", "bars",
+  for (const id of ["consort", "homekey", "archetype", "seed", "tempo", "bars",
                     "composecount", "candseed", "candcount"]) $(id).onchange = persist;
   const sfSel = $("sf2");
   if (state.meta.hq) {

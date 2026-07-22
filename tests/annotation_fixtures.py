@@ -69,5 +69,5 @@ def build_sample_annotation() -> Annotation:
                       date="MMXXVI-07-08")
     return build_annotation(
         plan=sample_plan(), brief=brief, scores=sample_scores(), notes=notes,
-        tempo_bpm=96, section_marks=(), provenance=prov,
+        tempo_bpm=96, span_marks=(), provenance=prov,
     )

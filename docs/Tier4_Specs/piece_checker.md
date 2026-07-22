@@ -20,7 +20,7 @@ CSV files.
 
 ```python
 @dataclass(frozen=True)
-class PieceSection:
+class PieceSpan:
     name:  str
     start: Fraction     # whole-note offset, inclusive
     end:   Fraction     # whole-note offset, exclusive
@@ -35,7 +35,7 @@ class PieceFault:
 ```
 
 `PIECE_FAULT_KINDS` (common/constants.py): `parallel_perfect`,
-`unprepared_dissonance`, `range`, `spacing`, `section_boundary`,
+`unprepared_dissonance`, `range`, `spacing`, `span_boundary`,
 `unwarranted_chromatic`.
 
 ### Severity tiers (D012; v1_3_plan item 10, ruled 2026-06-11)
@@ -46,7 +46,7 @@ warnings stay on the dashboard/trace:
 
 | kind | severity |
 |---|---|
-| parallel_perfect, range, section_boundary, unwarranted_chromatic | error |
+| parallel_perfect, range, span_boundary, unwarranted_chromatic | error |
 | spacing, cross_relation, voice_crossing | warning |
 | unprepared_dissonance | error inside a cadence section (name `cadence@...`); warning elsewhere; with no sections given (partial fixtures, the entry gate) always warning |
 
@@ -93,7 +93,7 @@ the upper voice answerable only for its own melodic conduct.
 def check_piece(
     notes: list[Note],
     metre: tuple[int, int],
-    sections: list[PieceSection] | None = None,
+    sections: list[PieceSpan] | None = None,
     voice_ranges: dict[int, tuple[int, int]] | None = None,
     harmonic_grid: HarmonicGrid | None = None,
 ) -> list[PieceFault]:
@@ -191,7 +191,7 @@ is judged by the ear now (operator ruling 2026-07-11), never a mechanical proxy.
 `PIECE_MAX_SPACING_SEMITONES` survives only as a *generator* voicing guide
 (arpeggio voicing/walk, cadence-octave planning, ground variation).
 
-### `section_boundary` (R016)
+### `span_boundary` (R016)
 
 When sections are provided: a note whose onset falls in no section is
 a fault (it should have been dropped by its renderer); a note whose

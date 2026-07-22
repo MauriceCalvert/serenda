@@ -82,14 +82,14 @@ class ReaperHost:
             isinstance(self.reverb_bus, str) and self.reverb_bus
         ), f"reaper.yaml: reverb_bus must be a path string or null, got {self.reverb_bus!r}"
 
-    def fx_source_for(self, mix_stem: str, ensemble_name: str) -> str:
+    def fx_source_for(self, mix_stem: str, consort_name: str) -> str:
         """The saved ``.rpp`` whose track is the base for a voice playing
         ``mix_stem`` (section 5.5). A mix with no ``fx_sources`` entry throws naming
-        it and the ensemble (the host cannot realise that voice -- section 3.1)."""
+        it and the consort (the host cannot realise that voice -- section 3.1)."""
         rpp: str | None = self.fx_sources.get(mix_stem)
         assert rpp is not None, (
-            f"reaper.yaml: no fx_sources entry for {mix_stem!r}, named by ensemble "
-            f"{ensemble_name!r}; add the saved .rpp for that instrument (the "
+            f"reaper.yaml: no fx_sources entry for {mix_stem!r}, named by consort "
+            f"{consort_name!r}; add the saved .rpp for that instrument (the "
             f"generator needs its opaque plugin state to render that voice)"
         )
         return rpp

@@ -53,7 +53,7 @@ def _to_ticks(frac: Fraction) -> int:
     return int(frac * TICKS_PER_WHOLE)
 
 # ---------------------------------------------------------------------------
-# Section builder  (alphabetical)
+# Span builder  (alphabetical)
 # ---------------------------------------------------------------------------
 
 def _add_voice(

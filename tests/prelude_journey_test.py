@@ -1,5 +1,5 @@
 """Head -> journey projection, the map, and the generated head space
-(docs/Tier4_Specs/prelude_planner.md; design sections 4b-4c and 10). The two
+(docs/Tier4_Specs/prelude_planner.md; design spans 4b-4c and 10). The two
 worked examples of design section 6 are pinned: a tonic-and-fifth head
 projects home-dominant-home; a head that also reaches the third grows the
 middle station. Falsifiable: a wrong station table or click metric trips the
@@ -24,7 +24,7 @@ def _head(name: str, ivs: tuple[int, ...]) -> HeadGesture:
 
 def check_map_positions_and_clicks() -> None:
     """The circle of fifths: C/Am at 0, sharps positive, minor via relative;
-    the design's section-4c distances hold (C-G cheap, C-D/C-E far, C-Em free)."""
+    the design's span-4c distances hold (C-G cheap, C-D/C-E far, C-Em free)."""
     assert fifths_index(_C) == 0 and fifths_index(Key(7, "major")) == 1
     assert fifths_index(Key(5, "major")) == -1 and fifths_index(Key(9, "minor")) == 0
     assert fifths_index(Key(4, "minor")) == 1 and fifths_index(Key(2, "minor")) == -1

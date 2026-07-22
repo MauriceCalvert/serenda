@@ -152,44 +152,44 @@ def check_minor_brief_journey_keeps_minor_tonic(dirs):
 
 
 def check_forces_override_still_resolves(dirs):
-    """forces remains a valid binding for a genre that names no ensemble; a brief
-    override names two real instruments and resolves through to .forces."""
+    """instrumentation remains a valid binding for a genre that names no consort; a brief
+    override names two real instruments and resolves through to .instrumentation."""
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
-        brief={"genre": "invention", "forces": ["flute_concert", "bassoon"]},
+        brief={"genre": "invention", "instrumentation": ["flute_concert", "bassoon"]},
     )
-    assert result.forces == ("flute_concert", "bassoon")
-    assert result.ensemble is None
+    assert result.instrumentation == ("flute_concert", "bassoon")
+    assert result.consort is None
 
 
-def check_ensemble_and_forces_are_mutually_exclusive(dirs):
-    """An ensemble supersedes forces, so naming BOTH is an authoring error (the
+def check_consort_and_forces_are_mutually_exclusive(dirs):
+    """An consort supersedes instrumentation, so naming BOTH is an authoring error (the
     operator ruling). Falsifiable: drop the guard and this stops raising."""
-    with pytest.raises(ValueError, match="supersedes forces"):
+    with pytest.raises(ValueError, match="supersedes instrumentation"):
         resolve(
             genres_dir=dirs["genres_dir"],
             affects_dir=dirs["affects_dir"],
             brief={"genre": "invention",
-                   "forces": ["flute_concert", "bassoon"],
-                   "ensemble": "baroque_recorder_duo"},
+                   "instrumentation": ["flute_concert", "bassoon"],
+                   "consort": "baroque_recorder_duo"},
         )
 
 
-def check_unknown_ensemble_rejected_at_resolve(dirs):
-    """An ensemble name with no data/ensembles/<name>.yaml is caught at the
+def check_unknown_consort_rejected_at_resolve(dirs):
+    """An consort name with no data/consorts/<name>.yaml is caught at the
     declarative surface. Falsifiable: drop the existence check and this stops
     raising."""
     with pytest.raises(ValueError, match="does not exist"):
         resolve(
             genres_dir=dirs["genres_dir"],
             affects_dir=dirs["affects_dir"],
-            brief={"genre": "invention", "ensemble": "no_such_ensemble"},
+            brief={"genre": "invention", "consort": "no_such_consort"},
         )
 
 
 def check_forces_unknown_instrument_rejected_at_resolve(dirs):
-    """A forces name with no instrument file is an authoring error caught
+    """A instrumentation name with no instrument file is an authoring error caught
     at the declarative surface (A003), not deep in the scoring pass.
     Falsifiable: drop the registry check and this stops raising."""
     with pytest.raises(ValueError, match="does not exist"):
@@ -198,7 +198,7 @@ def check_forces_unknown_instrument_rejected_at_resolve(dirs):
             affects_dir=dirs["affects_dir"],
             brief={
                 "genre": "invention",
-                "forces": ["recorder_alto", "tromba_marina"],
+                "instrumentation": ["recorder_alto", "tromba_marina"],
             },
         )
 

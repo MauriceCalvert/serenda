@@ -1,15 +1,15 @@
-"""Performance passes on the raw event list: chord roll (P4) and ensemble note
+"""Performance passes on the raw event list: chord roll (P4) and consort note
 phrasing (P3 -- per-instrument played-length + lead/duck velocity). Split out of
 ``exordium_writer`` (M008 size); both are re-imported back so ``_build_mid`` and the
 perf-render tests resolve them unchanged. Every pass is byte-neutral for the keyboard
-corpus path (no ensemble mix / no target)."""
+corpus path (no consort mix / no target)."""
 from fractions import Fraction
 
 from common.constants import MIDI_DATA_MAX
 from common.note_event import NoteEvent as _Event
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.instrument_mix import InstrumentMix
-from mix.ensemble import DuckTreatment
+from mix.consort import DuckTreatment
 from mix.resolve import MixPlan
 from subject_generator.subject_writer import _to_ticks, TICKS_PER_QUARTER, TICKS_PER_WHOLE
 
@@ -82,7 +82,7 @@ def _ks_velocity(
 ) -> int:
     """The note-on velocity for a keyswitch note (spec section 4.4, the ownership
     rule): a LEAD note lifts by the instrument's per-label boost (a staccato bite);
-    a DUCKed note trims by the ensemble's `velocity_trim` (attack bite only -- its
+    a DUCKed note trims by the consort's `velocity_trim` (attack bite only -- its
     loudness still rides the dynamic CC). Neither does the other's job."""
     if not is_lead:
         return max(1, velocity - duck.velocity_trim)
@@ -97,7 +97,7 @@ def _phrased_note(
     instrument: InstrumentMix,
     mix: MixPlan,
 ) -> _Event | None:
-    """The re-phrased note for an ensemble render, or None to keep *ev* as-is.
+    """The re-phrased note for an consort render, or None to keep *ev* as-is.
 
     None means "leave the natural re-attack": a simultaneous onset (a chord
     member, inter <= 0), or a real rest already following (gap beyond the
@@ -129,15 +129,15 @@ def _apply_played_length(
     mix: MixPlan | None,
 ) -> list[_Event]:
     """Set each note's played length + lead/duck velocity from its articulation
-    label and the ensemble mix (perf-render P3, design 4 "overlap and keyswitch
+    label and the consort mix (perf-render P3, design 4 "overlap and keyswitch
     must agree"). This is a note-LENGTH/velocity change, not a keyswitch, so it
-    applies to EVERY ensemble render -- the Sforzando velocity/duration audition
+    applies to EVERY consort render -- the Sforzando velocity/duration audition
     path included (operator 2026-07-09), not only keyswitch targets. A sampled
     library in Mono/legato mode glides between notes that touch or overlap and
     re-attacks only across a clear gap, so a uniform near-full length smears the
     whole line into one slur. The played length is a fraction (`fill`) of the gap
     to the next onset: a LEAD voice reads its instrument's per-label fill; a DUCKed
-    voice the ensemble's cushioning override (spec section 5.1). A note already
+    voice the consort's cushioning override (spec section 5.1). A note already
     followed by a real rest keeps its natural attack. Untouched entirely with no
     `curves` (no articulation labels) or no `mix` -- the bare keyboard corpus path
     stays byte-identical. The keyswitch ARMING itself stays target-gated in the

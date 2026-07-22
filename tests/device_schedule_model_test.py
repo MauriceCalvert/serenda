@@ -44,7 +44,7 @@ def check_form_is_sectional_and_tiles_contiguously():
     # final cadence bars (the V->I arrival is the ending; no figuration follows it).
     result = _compose()
     figs = sorted(result.plan.figurations, key=lambda f: f.start_bar)
-    assert len(figs) >= 2, "a schedule prelude should have multiple sections"
+    assert len(figs) >= 2, "a schedule prelude should have multiple spans"
     cad_bars = {b for c in result.plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
     for a, b in zip(figs, figs[1:]):
         gap = set(range(a.start_bar + a.bars, b.start_bar))
@@ -55,7 +55,7 @@ def check_repeated_spins_differ():
     # seed 1000's plan revisits sequence.down; the continuous fifths cursor must give the spins
     # different harmony (no literal repeat) even though both sit in the home key. The descent-break
     # (device_isa._develop_specs) splits each long descend block into descend+state chunks, so a
-    # short 3-progression can recur across sections (the 7-slot fifths cycle) -- but never with the
+    # short 3-progression can recur across spans (the 7-slot fifths cycle) -- but never with the
     # SAME develop mode, so (progression, develop) stays unique: no two spins render identically.
     spins = [f for f in sorted(_compose().plan.figurations, key=lambda f: f.start_bar)
              if f.figure_family == "spun_dialogue"]

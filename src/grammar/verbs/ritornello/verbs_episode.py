@@ -1,4 +1,4 @@
-"""Solo-episode B-section family: axis engine, scale-chain, crest close,
+"""Solo-episode B-span family: axis engine, scale-chain, crest close,
 dialogue link (bwv1054_grammar.md S3/S5/S7). Split from verbs_solo.py (M008);
 the shared `_members` helper and `_SPIN_SHAPES` come from there.
 
@@ -43,7 +43,7 @@ def _axis_lh(notes: list[Note], *, frame: Frame, onset: Fraction) -> None:
 
 def axis_bar(notes: list[Note], *, frame: Frame, bar_index: int,
              descent: int, suspend: bool = False) -> None:
-    """F9: the B-section axis-oscillation motor; the axis (and its peak) sit
+    """F9: the B-span axis-oscillation motor; the axis (and its peak) sit
     `descent` diatonic steps below the segment's opening axis. `suspend` grafts
     the inner-strand beat-3 suspension chain (finding #0145) where the half-bar
     harmony changes -- a held dotted-8th preparation resolving down by step."""

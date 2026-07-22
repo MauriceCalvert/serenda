@@ -23,7 +23,7 @@ from planner.key_planner import allocate_key_bars
 from cadence.cadence_renderer import render_cadence
 from entry.entry_renderer import render_entry
 from episode.episode_renderer import render_episode
-from exordium.exordium_section import render_exordium
+from exordium.exordium_span import render_exordium
 from figuration.figuration_renderer import render_figuration
 from figuration.gait_renderer import render_gait
 from figuration.ground_renderer import render_variation

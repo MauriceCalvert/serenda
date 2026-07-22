@@ -107,7 +107,7 @@ interior cadences at key arrivals within a budget
 (`cadence_budget = total_bars // 14`, `cadence_planner_placement.py:16`), and the
 policy hands each surviving interior slot a **heavy** realisation:
 
-- `section-end` and `double-bar` slots are **strength 4**
+- `span-end` and `double-bar` slots are **strength 4**
   (`policy.yaml by_position`), and their realisation menu leads with
   `cadenza_doppia` (gated `min_strength: 4`), a full **two-bar** close with a
   `4-3` suspension and a doubled dominant — "the strongest, most ceremonial"

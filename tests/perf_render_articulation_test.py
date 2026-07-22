@@ -166,7 +166,7 @@ def check_build_render_curves_wires_labels_for_keyswitch_target() -> None:
 def check_build_render_curves_carries_labels_for_velocity_target() -> None:
     # Played-length (the mix fill) is a note-length change, not a keyswitch, so a
     # velocity/duration target still carries its articulation labels -- they drive
-    # the fill when an ensemble mix is present -- but emits NO dynamic CC curve
+    # the fill when an consort mix is present -- but emits NO dynamic CC curve
     # (operator 2026-07-09).
     rc = _build_render_curves(
         target=load_target("pianoteq_harpsichord"), events=_events(),
@@ -176,8 +176,8 @@ def check_build_render_curves_carries_labels_for_velocity_target() -> None:
 
 
 def check_build_render_curves_carries_labels_even_with_no_target() -> None:
-    # The target-less audition path (reaper_render --ensemble ...): labels still
-    # ride so the ensemble mix fill can shape played length; no dynamic CC.
+    # The target-less audition path (reaper_render --consort ...): labels still
+    # ride so the consort mix fill can shape played length; no dynamic CC.
     rc = _build_render_curves(
         target=None, events=_events(), labels_by_voice={0: {0: "staccato"}})
     assert rc is not None and rc[0].articulation == {0: "staccato"}

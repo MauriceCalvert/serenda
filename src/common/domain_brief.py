@@ -98,7 +98,7 @@ class ResolvedBrief:
     # Figure-trading opt-in (finding #0072, figuration model only): when True the
     # running figure alternates between the soprano and bass registers across
     # spans (the BWV 856 trade -- the lead voice runs the fast figure while the
-    # other sings a slow melodic walking line, roles trading between sections).
+    # other sings a slow melodic walking line, roles trading between spans).
     # Defaults off so a composed prelude is byte-identical; an opt-in auditioned
     # by ear. Inert for every non-figuration model.
     figure_trading:         bool = False
@@ -109,26 +109,26 @@ class ResolvedBrief:
     # prelude harmony reposes and travels instead of churning one root per bar. Inert for
     # every non-figuration model.
     harmonic_shape:         str = "cycle"
-    # The Forces axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
+    # The Instrumentation axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
     # monophonic instrument file name per voice, e.g.
     # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the
     # driver scores each voice on its own instrument (a consort) instead of
     # the default harpsichord RH/LH pair. None = the keyboard default; len
     # equals voice_count when present.
-    forces:                 tuple[str, ...] | None = None
-    # The ensemble (render_mix spec section 2): a named data/ensembles/<name>.yaml
+    instrumentation:                 tuple[str, ...] | None = None
+    # The consort (render_mix spec section 2): a named data/consorts/<name>.yaml
     # that binds an instrument to each voice AND carries the render mix (profile /
-    # mix / pan / send / balance). It SUPERSEDES forces (operator ruling
-    # 2026-06-26): the binding drives the same Scoring forces does, while the mix
-    # half drives the post-engraving render. None = no ensemble (forces or the
-    # keyboard default). Mutually exclusive with forces.
-    ensemble:               str | None = None
+    # mix / pan / send / balance). It SUPERSEDES instrumentation (operator ruling
+    # 2026-06-26): the binding drives the same Scoring instrumentation does, while the mix
+    # half drives the post-engraving render. None = no consort (instrumentation or the
+    # keyboard default). Mutually exclusive with instrumentation.
+    consort:               str | None = None
     # Optional publish TITLE (genre YAML `title:`): the human name the publish
     # bundle carries in place of the genre string, e.g. "Bach_ritornello" for
     # the bwv1054 concerto-allegro (a GENERATED ritornello piece, not literally
     # BWV 1054). When set, the publish stem is `NNN_<title>_<Key>_<Mode>` with
-    # no ensemble suffix; when None the historical `NNN_<Genre>_<Key>_<Mode>[_
-    # <Ensemble>]` naming applies, so every other genre is unchanged.
+    # no consort suffix; when None the historical `NNN_<Genre>_<Key>_<Mode>[_
+    # <Consort>]` naming applies, so every other genre is unchanged.
     title:                  str | None = None
     # The Form-axis lead-rotation strategy (Phase 4): how the lead hands off
     # across the development/peroration entries. "round_robin" is the

@@ -36,7 +36,7 @@ belongs to exactly one region.
 - `ResolvedBrief` — all compositional parameters resolved from the
   genre file and affect file, including: genre, affect, mode, home_key,
   subject_key_path, answer_interval, metre, voice_count, scope,
-  forces/ensemble, seed, and the full interval vocabulary and
+  forces/consort, seed, and the full interval vocabulary and
   rhythmic archetype. Produced by `brief_resolver.resolve()`.
 
 - `GeneratedSubjectPair` — the subject, answer, counter-subject(s),
@@ -136,7 +136,7 @@ Each section carries:
 
 | Field | Type | Description |
 |---|---|---|
-| section_type | str | `"entry"`, `"episode"`, or `"cadence"` |
+| span_type | str | `"entry"`, `"episode"`, or `"cadence"` |
 | start_bar | int | 1-based |
 | bars | int | number of bars this section occupies |
 | local_key | str | key string active in this section |
@@ -710,7 +710,7 @@ separate `Section` (skeleton-level) and per-type spec lists.
 
 | Field | Type | Description |
 |---|---|---|
-| section_type | str | `"entry"`, `"episode"`, or `"cadence"` |
+| span_type | str | `"entry"`, `"episode"`, or `"cadence"` |
 | start_bar | int | 1-based |
 | bars | int | bar count |
 | local_key | str | key string |
@@ -722,7 +722,7 @@ separate `Section` (skeleton-level) and per-type spec lists.
 The `spec` field is None during skeleton building (Phases 1-3) and
 filled during Phase 4 (Fill Sections). Once filled, the SectionSpec
 is frozen and never modified. The type of `spec` corresponds to
-`section_type`: entries carry EntrySpec, episodes carry EpisodeSpec,
+`span_type`: entries carry EntrySpec, episodes carry EpisodeSpec,
 cadences carry CadenceSpec.
 
 ### PieceSkeleton (intermediate, not in FormalPlan)
@@ -852,7 +852,7 @@ prior_pitches = {v: None for v in range(plan.voice_count)}
 
 for region in plan.regions:
     for section in region.sections:
-        renderer = pick_renderer(section.section_type)
+        renderer = pick_renderer(section.span_type)
         notes = renderer.render(
             spec=section.spec,
             prior_pitches=prior_pitches,
@@ -861,7 +861,7 @@ for region in plan.regions:
             scoring=scoring,
         )
         all_notes.extend(notes)
-        if section.section_type == "cadence":
+        if section.span_type == "cadence":
             prior_pitches = {v: None for v in range(plan.voice_count)}
         else:
             prior_pitches = extract_exit_anchors(notes)

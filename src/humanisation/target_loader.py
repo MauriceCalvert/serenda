@@ -33,15 +33,15 @@ _DEFAULT_CC_RESOLUTION_PER_WHOLE: int = 16
 _VALID_ROLL_DIRECTIONS: frozenset[str] = frozenset({"up", "down"})
 
 
-def _section(data: dict, key: str) -> dict:
-    """A descriptor sub-section as a mapping. `none` / null / a missing key all
+def _span(data: dict, key: str) -> dict:
+    """A descriptor sub-span as a mapping. `none` / null / a missing key all
     mean "feature absent" and collapse to an empty mapping (so its fields take
     their defaults)."""
     raw: Any = data.get(key)
     if raw is None or raw == "none":
         return {}
     assert isinstance(raw, dict), (
-        f"render target section {key!r} must be a mapping (or 'none'/null), "
+        f"render target span {key!r} must be a mapping (or 'none'/null), "
         f"got {type(raw).__name__}"
     )
     return raw
@@ -68,11 +68,11 @@ def build_target(data: dict, name: str) -> RenderTarget:
         f"render target {name!r}: the top level must be a mapping, got "
         f"{type(data).__name__}"
     )
-    dyn: dict = _section(data, "dynamic")
-    artic: dict = _section(data, "articulation")
-    vib: dict = _section(data, "vibrato")
-    pedal: dict = _section(data, "pedal")
-    roll: dict = _section(data, "chord_roll")
+    dyn: dict = _span(data, "dynamic")
+    artic: dict = _span(data, "articulation")
+    vib: dict = _span(data, "vibrato")
+    pedal: dict = _span(data, "pedal")
+    roll: dict = _span(data, "chord_roll")
 
     dynamic_mode: Any = dyn.get("mode", _DEFAULT_DYNAMIC_MODE)
     artic_mode: Any = artic.get("mode", _DEFAULT_ARTIC_MODE)

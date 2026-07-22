@@ -15,12 +15,12 @@ def _wide_grid():
     return a_grid(slots=(a_slot(start=_f(0), end=_f(64)),))
 
 
-def _build(notes, *, total_bars=4, metre=(4, 4), anacrusis=_f(0), section_marks=()):
+def _build(notes, *, total_bars=4, metre=(4, 4), anacrusis=_f(0), span_marks=()):
     return build_score_source(
         notes=notes, grid=_wide_grid(),
         brief=a_brief(metre=metre), scoring=a_scoring(),
         total_bars=total_bars, tempo_bpm=96,
-        section_marks=section_marks, anacrusis=anacrusis,
+        span_marks=span_marks, anacrusis=anacrusis,
     )
 
 

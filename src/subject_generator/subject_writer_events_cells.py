@@ -2,7 +2,7 @@
 
 Split out of subject_writer_events.py under M008 (module-size). The cell-pair
 ranking (_score_cell_pairs) and rendering (_emit_cell_pairs) move here verbatim;
-_build_events calls _emit_cell_pairs for the final demo section.
+_build_events calls _emit_cell_pairs for the final demo span.
 """
 from fractions import Fraction
 from itertools import accumulate

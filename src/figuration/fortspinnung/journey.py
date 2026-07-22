@@ -1,4 +1,4 @@
-"""Head -> journey projection (prelude_planner_design.md sections 4b-4c).
+"""Head -> journey projection (prelude_planner_design.md spans 4b-4c).
 
 The journey -- the list of keys the piece visits -- is the head's outline
 blown up to the size of the whole piece (Schenker's hidden repetition). A

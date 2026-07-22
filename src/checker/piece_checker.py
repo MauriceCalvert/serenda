@@ -6,7 +6,7 @@ voices -- for the four hard-fault classes:
 - parallel perfect intervals at common offsets (D013)
 - unprepared strong-beat dissonance (R015)
 - range and spacing violations
-- section-boundary violations (R016)
+- span-boundary violations (R016)
 
 Faults are reported, never raised (D015): the full list comes back so
 the whole piece can be diagnosed in one pass. The checker is a gate,
@@ -16,7 +16,7 @@ This module is the FACADE (M008): check_piece is the orchestrator; the
 check groups live in cohesive sibling modules (piece_checker_faults,
 piece_checker_timeline, piece_checker_applicator, piece_checker_parallels,
 piece_checker_geometry, piece_checker_chromatic, piece_checker_dissonance,
-piece_checker_crossing, piece_checker_sections) and are re-exported here so
+piece_checker_crossing, piece_checker_spans) and are re-exported here so
 external callers resolve the public surface unchanged.
 
 Spec: docs/Tier4_Specs/piece_checker.md.
@@ -55,7 +55,7 @@ from checker.piece_checker_exposed_seconds import (
     _check_exposed_seconds,
     _voice_leap_isolated,
 )
-from checker.piece_checker_faults import PieceFault, PieceSection, VerticalPair
+from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 from checker.piece_checker_geometry import (
     _check_physical_leaps,
     _check_ranges,
@@ -68,7 +68,7 @@ from checker.piece_checker_parallels import (
     find_pair_parallels,
     is_parallel_perfect_pair,
 )
-from checker.piece_checker_sections import _assign_severities, _check_section_boundaries
+from checker.piece_checker_spans import _assign_severities, _check_span_boundaries
 from checker.piece_checker_timeline import (
     _is_pedal_at,
     _note_index_at,
@@ -84,7 +84,7 @@ _logger: logging.Logger = logging.getLogger(__name__)
 def check_piece(
     notes: list[Note],
     metre: tuple[int, int],
-    sections: list[PieceSection] | None = None,
+    spans: list[PieceSpan] | None = None,
     voice_ranges: dict[int, tuple[int, int]] | None = None,
     harmonic_grid: HarmonicGrid | None = None,
     voice_bodies: dict[int, str] | None = None,
@@ -93,7 +93,7 @@ def check_piece(
     """Check a complete piece. Returns every hard fault found.
 
     notes: all voices, any order; voice index identifies the line.
-    sections: R016 boundaries; when None the section check is skipped
+    spans: R016 boundaries; when None the span check is skipped
     (the driver always passes them; None is for partial fixtures).
     voice_ranges: per-voice (low, high) concert MIDI; voices without an
     entry use PIECE_DEFAULT_RANGE.
@@ -146,10 +146,10 @@ def check_piece(
         by_voice=by_voice,
         metre=metre,
     ))
-    if sections is not None:
-        faults.extend(_check_section_boundaries(
+    if spans is not None:
+        faults.extend(_check_span_boundaries(
             notes=notes,
-            sections=sections,
+            spans=spans,
         ))
     if harmonic_grid is not None:
         faults.extend(_check_chromatic_warrant(
@@ -163,11 +163,11 @@ def check_piece(
     faults.extend(_check_voice_crossing(
         by_voice=by_voice,
         metre=metre,
-        sections=sections,
+        spans=spans,
         voice_bodies=voice_bodies,
     ))
 
-    faults = _assign_severities(faults=faults, sections=sections)
+    faults = _assign_severities(faults=faults, spans=spans)
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
     for f in faults:
         # Display only faults we act on. ERRORS are the acceptance criterion

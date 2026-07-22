@@ -38,7 +38,7 @@ from common.constants import (
     GAIT_PEAK_FRACTION_CHOICES,
     GAIT_PEAK_STEPS_CHOICES,
 )
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from figuration.ground_renderer import render_variation
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
@@ -183,9 +183,9 @@ class VariationModel(CompositionModel):
         )
         return key_journey, cadences
 
-    # --- Seam 2b: sections ---------------------------------------------------
+    # --- Seam 2b: spans ---------------------------------------------------
 
-    def build_sections(
+    def build_spans(
         self,
         *,
         brief: ResolvedBrief,
@@ -199,7 +199,7 @@ class VariationModel(CompositionModel):
                                        # stays fixed (its identity), but the VARIATIONS
                                        # over it arch differently per seed
         tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         figurations: list[FigurationSpec] = _ground_spans(
             home_key=brief.home_key, total_bars=total_bars,
             ground=brief.ground_degrees,
@@ -235,7 +235,7 @@ class VariationModel(CompositionModel):
             figurations=figurations,
             tracer=tracer,
         )
-        return PlanSections(
+        return PlanSpans(
             entries=[],
             episodes=[],
             figurations=figurations,
@@ -276,7 +276,7 @@ class VariationModel(CompositionModel):
                 tracer=tracer,
             )
             notes.extend(cycle_notes)
-            tracer.trace_render_section(spec=fg, notes=cycle_notes, plan=plan)
+            tracer.trace_render_span(spec=fg, notes=cycle_notes, plan=plan)
             bass_line: list[Note] = [n for n in cycle_notes if n.voice == 1]
             mel_line: list[Note] = [n for n in cycle_notes if n.voice == 0]
             prev_seam = (bass_line[-1].pitch, mel_line[-1].pitch)

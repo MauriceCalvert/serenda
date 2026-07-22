@@ -40,12 +40,12 @@ def _key_root(home_key: str, mode: str) -> str:
 
 def piece_stem(
     *, index: int, genre: str, home_key: str, mode: str,
-    ensemble: str | None = None, title: str | None = None,
+    consort: str | None = None, title: str | None = None,
 ) -> str:
     """The folder-and-artifact stem, e.g. ``001_Prelude_D_Major``. When the piece
-    names an ensemble it is appended -- ``005_Minuet_D_Major_Florence`` -- so two
-    renders of the SAME piece through different ensembles get distinct bundles. An
-    explicit `title` (genre YAML) supersedes the genre string AND the ensemble
+    names an consort it is appended -- ``005_Minuet_D_Major_Florence`` -- so two
+    renders of the SAME piece through different consorts get distinct bundles. An
+    explicit `title` (genre YAML) supersedes the genre string AND the consort
     suffix -- ``009_Bach_ritornello_G_Major`` -- the operator's human name for a
     genre whose registry key (``bwv1054``) is not the piece's title."""
     name: str = title if title else genre.capitalize()
@@ -55,7 +55,7 @@ def piece_stem(
     )
     if title:
         return stem
-    return f"{stem}_{ensemble.capitalize()}" if ensemble else stem
+    return f"{stem}_{consort.capitalize()}" if consort else stem
 
 
 def piece_title(*, genre: str, home_key: str, mode: str,

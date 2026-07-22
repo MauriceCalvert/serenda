@@ -27,9 +27,9 @@ from common.constants import (
     PEDAL_IDIOM,
 )
 from figuration.figuration_pedal import PEDAL_FIGURE_VARIANT_COUNT
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.fortspinnung_model import FortspinnungModel
-from composition_model.fortspinnung_render import render_continuous_section
+from composition_model.fortspinnung_render import render_continuous_span
 from figuration.figuration_renderer import render_figuration
 from planner import key_journey_resolver
 from planner.figuration_variety import FigurationVariety, draw_figuration_variety
@@ -47,18 +47,18 @@ from tracer import NULL_TRACER, Tracer
 # reads it), so it lives here at minimal scope.
 _MIN_TRADE_SPAN_BARS: int = 2
 
-# The pedal idiom renders "as a section" (operator 2026-07-12): the bass alternates
+# The pedal idiom renders "as a span" (operator 2026-07-12): the bass alternates
 # a held DRONE and a voice-led WALK in blocks of a few bars, starting AND finishing on
-# a drone. Each block's length is SEED-DRAWN from these choices (A005), so the section
+# a drone. Each block's length is SEED-DRAWN from these choices (A005), so the span
 # layout differs across seeds. Module-private (only the pedal planner reads them).
-_PEDAL_SECTION_BAR_CHOICES: tuple[int, ...] = (3, 4, 5)
+_PEDAL_SPAN_BAR_CHOICES: tuple[int, ...] = (3, 4, 5)
 
 
 def _draw_pedal_walk_bars(
     spans: list[FigurationSpec], content_rng: "RngSource",
 ) -> frozenset[int]:
-    """The seed-drawn drone/walk section layout for the pedal idiom: alternating blocks
-    of a few bars (drawn from _PEDAL_SECTION_BAR_CHOICES, A005), STARTING on a drone and
+    """The seed-drawn drone/walk span layout for the pedal idiom: alternating blocks
+    of a few bars (drawn from _PEDAL_SPAN_BAR_CHOICES, A005), STARTING on a drone and
     FINISHING on a drone. Returns the set of bars that WALK (a voice-led walking bass);
     the rest DRONE (a held tonic pedal). Runs across the whole body so the texture keeps
     alternating through any span/key seam. The single continuous figure over these bars
@@ -70,7 +70,7 @@ def _draw_pedal_walk_bars(
     idx: int = 0
     i: int = 0
     while i < len(body):
-        length: int = content_rng.choice(_PEDAL_SECTION_BAR_CHOICES)
+        length: int = content_rng.choice(_PEDAL_SPAN_BAR_CHOICES)
         blocks.append((body[i:i + length], idx % 2 == 1))  # even block = drone, odd = walk
         i += length
         idx += 1
@@ -115,11 +115,11 @@ def _assign_lead_roles(
 ) -> list[str]:
     """The per-span register lead role (finding #0072). With trading OFF every
     span leads from the soprano (byte-identical to the pre-trade engine). With
-    trading ON the figure TRADES between the hands across sections: the prelude
+    trading ON the figure TRADES between the hands across spans: the prelude
     opens in the bright soprano register and the lead flips at each span that is
     long enough to host a real running passage (a trade needs room -- a one-bar
     span inherits the prior role rather than flipping for a single bar, so the
-    placement follows the section BUDGET, not a blind per-index toggle, D005).
+    placement follows the span BUDGET, not a blind per-index toggle, D005).
 
     *spans* is the (start_bar, bars, key) list in playing order."""
     if not figure_trading:
@@ -202,7 +202,7 @@ class FigurationModel(CompositionModel):
     # REMOVED from the MODELS registry -- no `form: fortspinnung`). #0152
     # convergence: the RENDER no longer diverges -- the tower's through-composed
     # body is ONE first-class CONTINUOUS FigurationSpec that the shared render_body
-    # below renders (render_continuous_section), so the two figuration idioms share
+    # below renders (render_continuous_span), so the two figuration idioms share
     # one render path. The chord-grained tour / engine / head-rider planner stays
     # the idiom's native content behind that boundary (the remaining debt, S7).
     _fortspinnung: FortspinnungModel = FortspinnungModel()
@@ -328,9 +328,9 @@ class FigurationModel(CompositionModel):
             tracer=tracer,
         )
 
-    # --- Seam 2b: sections ---------------------------------------------------
+    # --- Seam 2b: spans ---------------------------------------------------
 
-    def build_sections(
+    def build_spans(
         self,
         *,
         brief: ResolvedBrief,
@@ -344,16 +344,16 @@ class FigurationModel(CompositionModel):
                                        # path draws its harmony cycle, figure shape and
                                        # register contour here (seed_must_vary_everything)
         tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         delegate = self._idiom_delegate(brief.idiom)
         if delegate is not None:
-            return delegate.build_sections(
+            return delegate.build_spans(
                 brief=brief, pair=pair, scoring=scoring, arc=arc,
                 cadences=cadences, key_journey=key_journey, total_bars=total_bars,
                 content_rng=content_rng, tracer=tracer,
             )
         if brief.idiom == PEDAL_IDIOM:
-            return self._build_pedal_sections(
+            return self._build_pedal_spans(
                 brief=brief, cadences=cadences, key_journey=key_journey,
                 total_bars=total_bars, content_rng=content_rng, tracer=tracer,
             )
@@ -391,23 +391,23 @@ class FigurationModel(CompositionModel):
             figurations=figurations,
             tracer=tracer,
         )
-        return PlanSections(
+        return PlanSpans(
             entries=[],
             episodes=[],
             figurations=figurations,
             harmonic_grid=harmonic_grid,
         )
 
-    def _build_pedal_sections(
+    def _build_pedal_spans(
         self, *, brief: ResolvedBrief, cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer,
-    ) -> PlanSections:
-        """The pedal idiom's SEED-DRAWN sectioned plan (operator 2026-07-12): the
+    ) -> PlanSpans:
+        """The pedal idiom's SEED-DRAWN spanned plan (operator 2026-07-12): the
         figuration span(s) carry a per-bar drone/walk layout and an opening figure peak,
         both drawn HERE in the planner (A005). The render (figuration_pedal) lays ONE
         continuous figure over the whole body and only switches the bass drone<->walk,
-        so every seam is clean by construction. Seeds differ in the section layout and
+        so every seam is clean by construction. Seeds differ in the span layout and
         the opening figure trajectory, not just the cadence."""
         spans: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
@@ -428,7 +428,7 @@ class FigurationModel(CompositionModel):
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
         )
-        return PlanSections(
+        return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
         )
 
@@ -448,22 +448,22 @@ class FigurationModel(CompositionModel):
         # voice-led bass, realised from the progression grid. Idiom-AGNOSTIC (#0152):
         # the render seam no longer delegates. A CONTINUOUS span -- the fortspinnung
         # tower's through-composed body, whose harmony lives in the modulating grid --
-        # renders via render_continuous_section (the tower events over that grid); a
+        # renders via render_continuous_span (the tower events over that grid); a
         # bar-tiled span renders via the shared figure engine, parametrised by
         # figure_family. Both share this one loop and its tracing. Each figure span's
         # rhythm is COMPUTED per bar from a musical budget (finding #0073), so no
         # cross-span cursor is needed -- variety emerges from the arc and harmony.
         # A pedal block carries its OWN figure_family (drone or walk) and figure_variant,
-        # planned in build_sections; other idioms render the single resolved
+        # planned in build_spans; other idioms render the single resolved
         # brief.figure_family with figure_variant 0.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
             if fg.continuous:
-                span_notes: list[Note] = render_continuous_section(
+                span_notes: list[Note] = render_continuous_span(
                     brief=brief, grid=plan.harmonic_grid,
                 )
             else:
-                # Per-SECTION figure family (sectional Form): a span may carry its own
+                # Per-SPAN figure family (sectional Form): a span may carry its own
                 # idiom, else the brief's whole-piece family (#0152 keeps this override).
                 family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
                 span_notes = render_figuration(
@@ -472,5 +472,5 @@ class FigurationModel(CompositionModel):
                     figure_family=family, tracer=tracer,
                 )
             notes.extend(span_notes)
-            tracer.trace_render_section(spec=fg, notes=span_notes, plan=plan)
+            tracer.trace_render_span(spec=fg, notes=span_notes, plan=plan)
         return notes

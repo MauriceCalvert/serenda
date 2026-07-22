@@ -1,0 +1,36 @@
+# The harpsichord "consort" -- one instrument, both hands (render_mix spec section 2).
+# The keyboard genres (prelude, invention, fugue, minuet, chaconne, ...) are two
+# voices played by ONE harpsichord, so both voices bind the SAME instrument / mix /
+# fx_source: reaper.yaml maps the `harpsichord` mix stem to publisher/fx_sources/
+# harpsichord.rpp (VCSL "Harpsichord, Flemish - Full" 8'+4', Werckmeister III /
+# A4=415, FLAC; operator-chosen 2026-07-09 over French/Italian/English), and
+# reaper_render clones that one saved track for each hand's MIDI channel. This is the
+# post-FluidSynth home for the keyboard corpus (the default-harpsichord render was
+# retired 2026-07-08; a keyboard genre now names `consort: harpsichord`).
+#
+# profile stays `harpsichord` (the timing/velocity humanisation profile). Both hands
+# sit centre -- it is one instrument; the stereo width is the sample's own.
+# send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
+# section 5.2): one instrument, one distance -> uniform send on both hands. Ear-tuned.
+# level_db = static loudness seat (render_mix section 5.3): the LEFT hand (voice 1, the
+# bass) is seated -3.0 dB under the right (operator seat 2026-07-12, unified across the
+# harpsichord consorts; earlier -6.0 from the fugue, -2.5 from the minuet). A track
+# gain, not a velocity trim (the Sforzando harpsichord ignores note
+# velocity). The seat only bites because reaper_render applies a UNIFORM makeup gain,
+# NOT a peak-normalise -- a peak-normalise re-pins the loudest note (the plucked bass)
+# to the ceiling and undoes the seat. Residual low boom is the church reverb's own low
+# end (fed by both hands), which no per-voice seat reaches; ear-verdict "good enough".
+voices:
+  - {index: 0, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25}
+  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25, level_db: -3.0}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 6
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}

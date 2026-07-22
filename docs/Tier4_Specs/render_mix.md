@@ -1,4 +1,4 @@
-# Spec — Render Mix (instrument / ensemble / host)
+# Spec — Render Mix (instrument / consort / host)
 
 Design: `docs/Tier3_Design/render_mix_model.md` (RATIFIED 2026-06-26). This spec
 pins the field-level data contracts, the lead-timeline resolver, and the
@@ -12,7 +12,7 @@ The render-mix layer adds three descriptors to the existing **target** descripto
 | descriptor | file | crosses A005? |
 |---|---|---|
 | instrument mix (§1) | `data/humanisation/mix/<instrument>.yaml` | no — render-only |
-| ensemble (§2) | `data/ensembles/<name>.yaml` | **the `instrument` binding does**; the rest is render-only |
+| consort (§2) | `data/consorts/<name>.yaml` | **the `instrument` binding does**; the rest is render-only |
 | REAPER host (§3) | `reaper.yaml` | no — machine adapter (A006) |
 
 All values below are a pure function of the composition + the four descriptors;
@@ -59,15 +59,15 @@ non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20, rest_threshold
 
 ---
 
-## 2. Ensemble (`data/ensembles/<name>.yaml`)
+## 2. Consort (`data/consorts/<name>.yaml`)
 
 The single named selection for *who plays what* + how the voices sit together.
-**Supersedes** the genre's inline `forces:` (operator ruling 2026-06-26): a genre
-names `ensemble: <name>` and this file is the source of truth for the binding.
+**Supersedes** the genre's inline `instrumentation:` (operator ruling 2026-06-26): a genre
+names `consort: <name>` and this file is the source of truth for the binding.
 
 ```
-EnsembleVoice = frozen dataclass:
-    index:      int          # 0-based voice slot; top-to-bottom (= old forces[i])
+ConsortVoice = frozen dataclass:
+    index:      int          # 0-based voice slot; top-to-bottom (= old instrumentation[i])
     instrument: str          # stem in data/instruments/*.yaml      (COMPOSE — A005)
     profile:    str          # stem in data/humanisation/instruments/*.yaml (RENDER)
     mix:        str          # stem in data/humanisation/mix/*.yaml  (RENDER, §1)
@@ -86,9 +86,9 @@ Balance = frozen dataclass:
     lead:    LeadTreatment          # level_db (in [0, LEAD_DB_MAX]); attack at instrument fills
     duck:    DuckTreatment
 
-Ensemble = frozen dataclass:
+Consort = frozen dataclass:
     name:    str
-    voices:  tuple[EnsembleVoice, ...]    # len == voice_count; index == position
+    voices:  tuple[ConsortVoice, ...]    # len == voice_count; index == position
     balance: Balance
 ```
 
@@ -98,38 +98,38 @@ and the resolver, else module-private): `DUCK_DB_MIN = -24.0`, `LEAD_DB_MAX = 6.
 
 ### 2.1 The loader split (the A005-boundary contract — MUST be machine-enforced)
 
-`load_ensemble(name)` MUST return **two distinct surfaces**, never one blended
+`load_consort(name)` MUST return **two distinct surfaces**, never one blended
 object:
 
 ```
-EnsembleBinding = frozen dataclass:        # the ONLY thing the planner receives
+ConsortBinding = frozen dataclass:        # the ONLY thing the planner receives
     instruments: tuple[str, ...]           # voice index -> instrument stem
 
-EnsembleMix = frozen dataclass:                    # the ONLY thing the render layer receives
+ConsortMix = frozen dataclass:                    # the ONLY thing the render layer receives
     profiles, mixes, pans, sends, levels, balance  # no instrument-compass data
 ```
 
-- The planner-facing `EnsembleBinding` carries **instrument stems only** — no
+- The planner-facing `ConsortBinding` carries **instrument stems only** — no
   `level_db`, `pan`, `send`, `profile`, or `mix`. A render field reaching the
   planner is the failure this split prevents (it would break byte-reproducibility
   by perturbing the engraved octave/compass decisions). Falsifiable: a test
-  asserts `EnsembleBinding` exposes no render attribute, and that the function
-  building `Scoring` accepts only `EnsembleBinding`.
-- `EnsembleBinding.instruments` feeds `driver.scoring_from_forces`'s successor
-  (`scoring_from_ensemble`) → `Scoring.assignments` → the #0074 compass clamp,
-  exactly as `forces:` does today. The consort path is unchanged downstream of the
+  asserts `ConsortBinding` exposes no render attribute, and that the function
+  building `Scoring` accepts only `ConsortBinding`.
+- `ConsortBinding.instruments` feeds `driver.scoring_from_instrumentation`'s successor
+  (`scoring_from_consort`) → `Scoring.assignments` → the #0074 compass clamp,
+  exactly as `instrumentation:` does today. The consort path is unchanged downstream of the
   binding.
 
 ### 2.2 Validation (falsifiable)
 
-- `len(voices) == voice_count` of the selected genre — a 3-voice ensemble on a
+- `len(voices) == voice_count` of the selected genre — a 3-voice consort on a
   4-voice genre throws naming **both** counts. (The count guard, §8.1.)
 - `index` values are exactly `0..voice_count-1`, each once; a gap or duplicate
   throws.
 - every `instrument` resolves to `data/instruments/<stem>.yaml`; every `profile`
   to `data/humanisation/instruments/<stem>.yaml`; every `mix` to
   `data/humanisation/mix/<stem>.yaml`. A missing file throws naming the path
-  (the existing `forces:` registry-validation rule, extended to three libraries).
+  (the existing `instrumentation:` registry-validation rule, extended to three libraries).
 - `pan` in `[-1, 1]`; `send` in `[0, 1]`; `level_db` in `[DUCK_DB_MIN, LEAD_DB_MAX]`
   (default `0.0` = unity); out of range, or a non-number (a `bool`), throws.
 - `balance.duck.level_db` in `[DUCK_DB_MIN, 0]`; `lead.level_db` in
@@ -137,8 +137,8 @@ EnsembleMix = frozen dataclass:                    # the ONLY thing the render l
   `[0, MAX_RAMP_MS]`. `velocity_trim` near `MAX_TRIM` is legal but the working
   value is small (§5.1, the ownership rule keeps balance in `level_db`).
 - `articulation_override` keys ⊆ `ARTIC_LABELS` (same guard as §1.1).
-- migration faithfulness: the existing `forces:` corpus expressed as an
-  equivalent ensemble MUST byte-reproduce (the binding is the same map).
+- migration faithfulness: the existing `instrumentation:` corpus expressed as an
+  equivalent consort MUST byte-reproduce (the binding is the same map).
 
 ---
 
@@ -165,9 +165,9 @@ ReaperHost = frozen dataclass:
 - `executable` and (when set) `reverb_bus` and every `fx_sources` value MUST be
   existing files **at render time** (not load time — the descriptor may be
   authored on another machine); a missing path throws naming it.
-- every `instrument` named by the active ensemble MUST have an `fx_sources` entry
+- every `instrument` named by the active consort MUST have an `fx_sources` entry
   (else the host cannot realise that voice); a missing entry throws naming the
-  instrument and the ensemble (§5.5, the per-voice base-track requirement).
+  instrument and the consort (§5.5, the per-voice base-track requirement).
 - `midi_ppq > 0`; `tail_ms >= 0`; `render_format` ∈ the three literals.
 - `reverb_bus: None` ⇒ reverb disabled (no aux, sends ignored) — a valid, explicit
   configuration, not an error.
@@ -181,7 +181,7 @@ verbatim and strips per-instance identity (§5.5).
 ## 4. The lead-timeline resolver (`mix/resolve.py`, new)
 
 Builds, per voice, the **mix-level ride** (the duck) from the composition and the
-ensemble. Pure function of `FormalPlan` + `Ensemble` (§7).
+consort. Pure function of `FormalPlan` + `Consort` (§7).
 
 ### 4.1 The timeline (no assembly — it already exists)
 
@@ -270,7 +270,7 @@ The three attenuators are disentangled — each owns exactly one thing:
 `_apply_played_length` (perf-render P3; formerly `_apply_keyswitch_phrasing`) is
 reparameterised: for each voice it reads the voice's `InstrumentMix` and its §4.3
 role instead of module constants. Played length is a note-LENGTH/velocity change,
-not a keyswitch, so it applies to EVERY ensemble render -- the Sforzando
+not a keyswitch, so it applies to EVERY consort render -- the Sforzando
 velocity/duration audition path included, not only keyswitch targets (operator
 2026-07-09). The keyswitch ARMING stays gated on the keyswitch target.
 
@@ -323,7 +323,7 @@ When `reverb_bus` is set, the generator (`reaper_render.py`):
 (memoised) and uses its `<TRACK>` as the prototype for that voice. Each voice
 track: FX chain copied verbatim, `<TRACK>` GUID dropped, `FXID` leaf lines
 stripped (`_strip_leaf_lines`), so clones/instances coexist with fresh identity.
-The degenerate single-instrument ensemble (all voices one instrument) reduces to
+The degenerate single-instrument consort (all voices one instrument) reduces to
 today's clone-one and MUST byte-reproduce the current BFO `.rpp`.
 
 ---
@@ -333,7 +333,7 @@ today's clone-one and MUST byte-reproduce the current BFO `.rpp`.
 Every rule in §1–§5 is a pure function of the `FormalPlan` (itself deterministic
 past the A005 boundary) and the four descriptors. The lead timeline is a pure
 function of `function_schedule × phrase_grid`; the duck ride is a pure function of
-the timeline + the ensemble; the ramp clamp is arithmetic on span durations. No
+the timeline + the consort; the ramp clamp is arithmetic on span durations. No
 RNG. Two renders of the same piece + descriptors are byte-identical. The mix sits
 past the engraving boundary like the rest of the performance layer (design §7).
 
@@ -343,13 +343,13 @@ past the engraving boundary like the rest of the performance layer (design §7).
 
 1. **Instrument-mix loader rejects**: `fill: 0`; `fill: 2.5`; `velocity_boost:
    200`; an unknown label key; `rest_threshold: 0`; `rest_threshold: 1`.
-2. **Ensemble loader rejects**: `len(voices) != voice_count` (names both); a
+2. **Consort loader rejects**: `len(voices) != voice_count` (names both); a
    duplicate/missing `index`; a `pan: 1.5`; a `send: -0.1`; a `duck.level_db: 4`
    (positive); a missing `instrument`/`profile`/`mix` file.
-3. **Loader split**: `EnsembleBinding` exposes no render attribute; the
-   `Scoring`-building function type-rejects an `EnsembleMix`. (The A005-boundary
+3. **Loader split**: `ConsortBinding` exposes no render attribute; the
+   `Scoring`-building function type-rejects an `ConsortMix`. (The A005-boundary
    guard, §2.1.)
-4. **Migration byte-identity**: a `forces:` genre and the equivalent `ensemble:`
+4. **Migration byte-identity**: a `instrumentation:` genre and the equivalent `consort:`
    render byte-identical `.note` and `.rpp`; the engraved-note guard + CP-SAT
    snapshot stay green.
 5. **M1 byte-identity**: the BFO render with the `_KS_*` constants vs with
@@ -370,7 +370,7 @@ past the engraving boundary like the rest of the performance layer (design §7).
 10. **Reverb single bus**: a 3-voice render produces exactly one aux with three
     `AUXRECV`s at the three `send` levels; the generator rejects a fixture that
     asks for per-track reverb; `reverb_bus: None` produces no aux.
-11. **Per-voice base**: a mixed ensemble (flute + oboe + bassoon) instantiates a
+11. **Per-voice base**: a mixed consort (flute + oboe + bassoon) instantiates a
     distinct base track per voice; a missing `fx_sources` entry throws naming the
     instrument.
 
@@ -378,10 +378,10 @@ past the engraving boundary like the rest of the performance layer (design §7).
 
 ## 8. Phase map (mirrors design §9)
 
-- **M0** — §1 + §2 schemas + `load_ensemble` (the §2.1 split) + validators; rows
+- **M0** — §1 + §2 schemas + `load_consort` (the §2.1 split) + validators; rows
   1–3 green. Wired to nothing.
 - **M1** — §5.1 reads `InstrumentMix`; `_KS_*`/`_LEAD_VOICE_CHANNEL` deleted; row 5.
-- **M2** — `ensemble:` supersedes `forces:`; binding → `Scoring`; pan + a *static*
+- **M2** — `consort:` supersedes `instrumentation:`; binding → `Scoring`; pan + a *static*
   lead role (today's voice 0) with lead/duck treatment; rows 4 + (static) 9.
 - **M3** — §4 resolver replaces the static role: timeline + stretto exemption +
   ramp clamp + the dB ride; rows 6–8.

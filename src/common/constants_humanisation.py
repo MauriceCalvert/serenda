@@ -161,7 +161,7 @@ FIGURE_TILE_MIN_GAP: int = 5
 FIGURE_TILE_SNAP_MAX: int = 4
 
 # Episode free-tail figure cadence-gate window (#0042). The directed
-# free tail is a passing transition into the next section, NOT a
+# free tail is a passing transition into the next span, NOT a
 # cadential close (a real cadence is rendered separately by the cadence
 # renderer). The old hardcoded 0.8-1.0 window placed the WHOLE tail in
 # the figure cadence zone, gating out every non-cadential diminution

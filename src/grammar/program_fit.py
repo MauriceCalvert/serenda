@@ -1,7 +1,7 @@
 """The ritornello program fit: seed-drawn segment lengths (bwv1054_genre.md S2).
 
 `fit_program` is a pure function of (seed, requested_total): the model calls it
-from BOTH resolve_total_bars and build_sections and gets the same fit (stateless
+from BOTH resolve_total_bars and build_spans and gets the same fit (stateless
 strategy, A005 -- all RNG here, none in the renderers). total = 2*A + B (the da
 capo replays A's plan). An explicit --total-bars is honoured by walking the
 stretchables toward it; outside the legal band it throws naming the band (L021).

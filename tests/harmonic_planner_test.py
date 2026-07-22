@@ -1,7 +1,7 @@
 """HarmonicGrid planner checks (v1_2_plan Phase H item 1).
 
 Scenarios are hand-built plans satisfying the ownership invariant the
-formal planner guarantees (every bar owned by exactly one section)."""
+formal planner guarantees (every bar owned by exactly one span)."""
 
 from fractions import Fraction
 

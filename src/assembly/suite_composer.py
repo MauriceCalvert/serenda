@@ -8,11 +8,11 @@ occasions/forms, so their textures and metres differ). The movement list is data
 (data/taxonomy/suites.yaml, A003), so a new assembly ordering is a YAML edit.
 
 A suite entry is EITHER a bare list of genre-preset names (the classic form) OR a
-mapping ``{ensemble/forces, movements}`` where a movement is ``{genre, tempo?, ...
+mapping ``{consort/instrumentation, movements}`` where a movement is ``{genre, tempo?, ...
 per-movement brief overrides}``. The mapping form binds ONE consort across the
 whole set (so every movement is scored for the same instruments -- compass clamp +
 GM programs) and tunes each movement's tempo / knobs WITHOUT editing the shared
-genre presets. The bare list is the degenerate mapping: no ensemble, no overrides.
+genre presets. The bare list is the degenerate mapping: no consort, no overrides.
 
 Determinism (A005): each movement is composed at ``seed + index * salt`` -- a
 distinct, reproducible seed per movement, so the movements differ but the whole
@@ -69,11 +69,11 @@ class _MovementSpec:
 
 @dataclass(frozen=True)
 class _SuitePlan:
-    """The parsed suite: the shared consort binding (at most one of ensemble /
-    forces) and the ordered movement specs."""
+    """The parsed suite: the shared consort binding (at most one of consort /
+    instrumentation) and the ordered movement specs."""
 
-    ensemble: str | None
-    forces: tuple[str, ...] | None
+    consort: str | None
+    instrumentation: tuple[str, ...] | None
     movements: tuple[_MovementSpec, ...]
 
 
@@ -100,7 +100,7 @@ def _parse_movement(entry: object, occasion: str) -> _MovementSpec:
 
 def _load_suite_plan(occasion: str) -> _SuitePlan:
     """The parsed suite plan for an assembly occasion (data-driven). Accepts the
-    bare-list form and the ``{ensemble/forces, movements}`` mapping form."""
+    bare-list form and the ``{consort/instrumentation, movements}`` mapping form."""
     assert _SUITES_PATH.exists(), f"suite movement data not found: {_SUITES_PATH}"
     with _SUITES_PATH.open(encoding="utf-8") as fh:
         data: object = yaml.safe_load(fh)
@@ -116,39 +116,39 @@ def _load_suite_plan(occasion: str) -> _SuitePlan:
 
     if isinstance(spec, list):
         movements_raw: object = spec
-        ensemble: str | None = None
-        forces_raw: object = None
+        consort: str | None = None
+        instrumentation_raw: object = None
     else:
         assert isinstance(spec, dict), (
             f"{_SUITES_PATH.name}: {occasion!r} must be a movement list or a mapping "
             f"with `movements:`, got {type(spec).__name__}"
         )
         movements_raw = spec.get("movements")
-        ensemble = spec.get("ensemble")
-        forces_raw = spec.get("forces")
-        assert not (ensemble is not None and forces_raw is not None), (
-            f"{_SUITES_PATH.name}: {occasion!r} names BOTH ensemble and forces; a "
-            f"suite binds its consort ONE way -- drop one (the ensemble supersedes "
-            f"forces, brief_resolver_instrument rule)"
+        consort = spec.get("consort")
+        instrumentation_raw = spec.get("instrumentation")
+        assert not (consort is not None and instrumentation_raw is not None), (
+            f"{_SUITES_PATH.name}: {occasion!r} names BOTH consort and instrumentation; a "
+            f"suite binds its consort ONE way -- drop one (the consort supersedes "
+            f"instrumentation, brief_resolver_instrument rule)"
         )
-        assert ensemble is None or isinstance(ensemble, str), (
-            f"{_SUITES_PATH.name}: {occasion!r} ensemble must be a stem, got {ensemble!r}"
+        assert consort is None or isinstance(consort, str), (
+            f"{_SUITES_PATH.name}: {occasion!r} consort must be a stem, got {consort!r}"
         )
 
     assert isinstance(movements_raw, list) and movements_raw, (
         f"{_SUITES_PATH.name}: {occasion!r} must list at least one movement genre"
     )
-    forces: tuple[str, ...] | None = None
-    if forces_raw is not None:
-        assert isinstance(forces_raw, list) and all(isinstance(f, str) for f in forces_raw), (
-            f"{_SUITES_PATH.name}: {occasion!r} forces must be a list of instrument "
-            f"names, got {forces_raw!r}"
+    instrumentation: tuple[str, ...] | None = None
+    if instrumentation_raw is not None:
+        assert isinstance(instrumentation_raw, list) and all(isinstance(f, str) for f in instrumentation_raw), (
+            f"{_SUITES_PATH.name}: {occasion!r} instrumentation must be a list of instrument "
+            f"names, got {instrumentation_raw!r}"
         )
-        forces = tuple(forces_raw)
+        instrumentation = tuple(instrumentation_raw)
     movements: tuple[_MovementSpec, ...] = tuple(
         _parse_movement(m, occasion) for m in movements_raw
     )
-    return _SuitePlan(ensemble=ensemble, forces=forces, movements=movements)
+    return _SuitePlan(consort=consort, instrumentation=instrumentation, movements=movements)
 
 
 def _movement_genres(occasion: str) -> list[str]:
@@ -170,7 +170,7 @@ def compose_suite(
 ) -> SuiteResult:
     """Compose every movement of *occasion* in the shared *home_key*. Each
     movement is a full compose() in its own subfolder (when output_dir is given),
-    at a per-movement seed, scored for the suite's shared consort (ensemble/forces)
+    at a per-movement seed, scored for the suite's shared consort (consort/instrumentation)
     and with its per-movement tempo + brief overrides applied. Returns the ordered
     movements."""
     plan: _SuitePlan = _load_suite_plan(occasion)
@@ -186,12 +186,12 @@ def compose_suite(
             **mvt.overrides,
         }
         # The suite's ONE consort binds every movement (compass clamp + GM
-        # programs); the ensemble supersedes forces exactly as a genre's own field
+        # programs); the consort supersedes instrumentation exactly as a genre's own field
         # would (brief_resolver_instrument), so only one is ever set.
-        if plan.ensemble is not None:
-            brief_dict["ensemble"] = plan.ensemble
-        elif plan.forces is not None:
-            brief_dict["forces"] = list(plan.forces)
+        if plan.consort is not None:
+            brief_dict["consort"] = plan.consort
+        elif plan.instrumentation is not None:
+            brief_dict["instrumentation"] = list(plan.instrumentation)
         # A per-movement tempo overrides the global suite tempo (which itself
         # overrides the genre's own); None falls through to the genre default.
         movement_tempo: int | None = mvt.tempo if mvt.tempo is not None else tempo_bpm

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Compass</h1>
+
+<h2>Definition</h2>
+<p>Compass is an instrument's (or actuator's) fixed physical span from its lowest playable note to its highest — a <em>capability</em> of the instrument, not of any one line written for it. A recorder, a viol, a keyboard hand each has its own compass, set by how it is built and played.</p>
+
+<h2>Why it matters</h2>
+<p>Compass is what a line must fit inside to be playable at all: a note below or above the instrument's compass simply cannot sound. In this engine the playability clamp is a compass check — each scored voice is gated on its instrument's comfortable compass — and an interweaving grammar (where adjacent voices trade and cross) asserts that their compasses actually <em>overlap</em> before generation, so an impossible line-up fails fast. This is distinct from a line's own realised span (its <a href="ambitus.html">ambitus</a>) and from where the line predominantly sits (its <a href="tessitura.html">tessitura</a>): compass belongs to the instrument, ambitus and tessitura to the line.</p>
+
+<h2>Example</h2>
+<p>A baroque alto recorder has a compass of roughly two octaves from F4; a subject written to seat comfortably in it might use an ambitus of only a sixth, sitting well inside the instrument's compass. Hand a bass pitch to that recorder and it falls outside the compass — a fault the clamp catches.</p>
+
+<h2>Related</h2>
+<p><a href="ambitus.html">ambitus</a>, <a href="tessitura.html">tessitura</a>, <a href="register.html">register</a>, <a href="voice.html">voice</a>, <a href="octave.html">octave</a></p>
+
+</body>
+</html>

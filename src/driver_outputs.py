@@ -22,13 +22,13 @@ from common.domain import (
 )
 from humanisation.engine import Humaniser, REAL_HUMANISER
 from humanisation.target import RenderTarget, VoiceCurves
-from mix.ensemble import EnsembleMix
+from mix.consort import ConsortMix
 from mix.resolve import MixPlan, resolve_mix_plan
 from output.engrave import engrave_score
 from output.pdf_compile import compile_pdf
 from output.ornament_realise import realise_ornaments
 from scorer.evaluation_scorer import PieceScores
-from checker.piece_checker import PieceSection
+from checker.piece_checker import PieceSpan
 from exordium.exordium_writer import (
     _Event,
     MidiWriter,
@@ -82,8 +82,8 @@ def _score_render_events(
     computed once and carried into both the rendered .mid and the sidecar (#0104).
     The .note stays mechanical + signed; the .mid SOUNDS the composed ornament signs
     (operator 2026-07-03) via deterministic trill realisation (S001). Repeats are
-    performance, not composition (A004): the .note stays each-section-once, the .mid
-    sounds reprised sections twice -- a no-op for the through-composed models."""
+    performance, not composition (A004): the .note stays each-span-once, the .mid
+    sounds reprised spans twice -- a no-op for the through-composed models."""
     programs: dict[int, int] = {
         v: inst.gm_program for v, inst in scoring.assignments.items()
     }
@@ -164,20 +164,20 @@ def _write_performance_render(
     trace_name: str,
     events: _RenderEvents,
     plan: FormalPlan,
-    sections: list[PieceSection],
+    spans: list[PieceSpan],
     bl: Fraction,
     brief: ResolvedBrief,
     tempo: int,
     humanise_profile: str,
     humaniser: Humaniser,
     target: RenderTarget | None,
-    ensemble_mix: EnsembleMix | None,
+    consort_mix: ConsortMix | None,
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
     mid_writer: MidiWriter,
     write_sidecar: bool,
 ) -> Path:
     """X.human.mid = the PERFORMANCE render: humanised timing/velocity, target
-    dialect (CC curves / keyswitches) and the ensemble mix. The replay sidecar is
+    dialect (CC curves / keyswitches) and the consort mix. The replay sidecar is
     built in memory to drive this render; it is written to `X.humanise.json` only
     when `write_sidecar` is set -- the lab opts in so it can re-humanise at a new
     intensity without recomposing, but the default compose/publish output omits it
@@ -186,7 +186,7 @@ def _write_performance_render(
     sidecar: dict = build_humanise_sidecar(
         notes=events.performed_notes,
         plan=plan,
-        sections=sections,
+        spans=spans,
         bl=bl,
         metre=brief.metre,
         tempo_bpm=tempo,
@@ -217,9 +217,9 @@ def _write_performance_render(
         target=target, events=human_events,
         labels_by_voice=labels_by_voice)
     render_mix: MixPlan | None = None
-    if ensemble_mix is not None and human_events:
+    if consort_mix is not None and human_events:
         render_mix = resolve_mix_plan(
-            ensemble_mix=ensemble_mix,
+            consort_mix=consort_mix,
             phrase_grid=phrase_grid,
             entries=plan.entries,
             bar_length=bl,
@@ -248,13 +248,13 @@ def _write_outputs(
     all_notes: list[Note],
     model: object,
     plan: FormalPlan,
-    sections: list[PieceSection],
+    spans: list[PieceSpan],
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
     bl: Fraction,
     brief: ResolvedBrief,
     tempo: int,
     scoring: Scoring,
-    ensemble_mix: EnsembleMix | None,
+    consort_mix: ConsortMix | None,
     humanise_profile: str | None,
     target: RenderTarget | None,
     notation: bool | None,
@@ -302,9 +302,9 @@ def _write_outputs(
     if humanise_profile is not None:
         human_mid_path = _write_performance_render(
             output_dir=output_dir, trace_name=trace_name, events=events,
-            plan=plan, sections=sections, bl=bl, brief=brief, tempo=tempo,
+            plan=plan, spans=spans, bl=bl, brief=brief, tempo=tempo,
             humanise_profile=humanise_profile, humaniser=humaniser,
-            target=target, ensemble_mix=ensemble_mix, phrase_grid=phrase_grid,
+            target=target, consort_mix=consort_mix, phrase_grid=phrase_grid,
             mid_writer=mid_writer, write_sidecar=write_sidecar,
         )
     _logger.info("wrote %s, %s and %s", note_path, mid_path, human_mid_path)

@@ -79,7 +79,7 @@ def _leader_tail_knot(
 ) -> tuple[int | None, int | None]:
     """The leader's optional tail knot (degree, pitch-level) for a grid extended
     past the skeleton, with the end-side over-a-pedal seam veto (#0008)
-    applied when this last prep rep abuts the next section."""
+    applied when this last prep rep abuts the next span."""
     spec = ctx.spec
     if len(l_grid.positions) <= len(sl.upper_dur):
         return None, None
@@ -283,7 +283,7 @@ def _follower_knots(
 ) -> tuple[object, tuple[int, ...], tuple[int, ...]]:
     """Build the follower knots against the pinned leader (#0017/#0008): resample
     to its grid, seed-uncross on a keyboard (#0060), and apply the end-seam
-    follower knot veto (#0008) when this last rep abuts the next section."""
+    follower knot veto (#0008) when this last rep abuts the next span."""
     f_knots, resampled_degs, resampled_pls = _prepare_follower(
         lower_deg_t=sl.lower_deg_t, lower_pls_t=sl.lower_pls_t,
         f_grid=f_grid, leader_result=lead.result, leader_grid=lead.grid,

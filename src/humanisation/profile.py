@@ -10,7 +10,7 @@ merged result is validated for internal consistency before use.
 Split for M008 into a cohesive sibling, re-exported here so importers are
 unchanged:
     - `profile_model` -- the frozen schema dataclasses and their defaults
-This module owns the defensive YAML loading and the per-section builders.
+This module owns the defensive YAML loading and the per-span builders.
 """
 from pathlib import Path
 from typing import Any
@@ -57,13 +57,13 @@ def _merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def _section(merged: dict[str, Any], name: str) -> dict[str, Any]:
-    section: Any = merged.get(name, {})
-    assert isinstance(section, dict), (
-        f"humanisation profile: section {name!r} must be a mapping, got "
-        f"{type(section).__name__}"
+def _span(merged: dict[str, Any], name: str) -> dict[str, Any]:
+    span: Any = merged.get(name, {})
+    assert isinstance(span, dict), (
+        f"humanisation profile: span {name!r} must be a mapping, got "
+        f"{type(span).__name__}"
     )
-    return section
+    return span
 
 
 def _timing(data: dict[str, Any]) -> TimingProfile:
@@ -162,8 +162,8 @@ def load_profile(instrument: str, style: str) -> HumanisationProfile:
     merged: dict[str, Any] = _merge(instrument_data, style_data)
     return HumanisationProfile(
         name=f"{instrument}_{style}",
-        timing=_timing(_section(merged, "timing")),
-        dynamics=_dynamics(_section(merged, "dynamics")),
-        articulation=_articulation(_section(merged, "articulation")),
+        timing=_timing(_span(merged, "timing")),
+        dynamics=_dynamics(_span(merged, "dynamics")),
+        articulation=_articulation(_span(merged, "articulation")),
         enabled_models=_enabled(merged),
     )

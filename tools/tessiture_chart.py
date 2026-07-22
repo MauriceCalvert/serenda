@@ -26,7 +26,7 @@ from pathlib import Path
 _ROOT: Path = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / "src"))
 
-from forces.playability_schema_loader import load_instrument_reach  # noqa: E402
+from playability.playability_schema_loader import load_instrument_reach  # noqa: E402
 
 logger: logging.Logger = logging.getLogger("tessiture_chart")
 

@@ -1,0 +1,35 @@
+# Solo violin -- for auditioning the violin voice ALONE, with no consort partner
+# to balance against. Render only voice 0 (`reaper_render --voice 1`).
+#
+# Why voice 1 is a CELLO, not a second violin: the baroque genres are contrapuntal
+# and the planner enforces voice separation (S10) -- two violins overlap registers
+# and the compose fails "registers overlap". So the lower voice is a cello purely
+# to give the invention a register-separated partner to be written against; it is
+# NOT sounded in the solo render.
+#
+# The point of a SOLO audition is NO duck: a lead/duck ride would have the violin
+# drop ~5 dB to make room for a partner that isn't in the render (operator ear
+# 2026-07-12, "volume varies wildly"). So the balance is neutralised --
+#   * lead and duck BOTH at 0 dB  -> a flat level, no CC7 ride;
+#   * velocity_trim 0             -> the duck never bites the attack; and
+#   * the duck's per-label fills MIRROR the violin instrument fills, so the violin
+#     detaches the same whether the balance model calls it lead or duck.
+# For a real consort, use an consort WITH a duck (e.g. violin_cello); this one is
+# the isolation rig.
+voices:
+  - {index: 0, instrument: violin, profile: violin, mix: violin, pan: 0.0, send: 0.15}
+  - {index: 1, instrument: cello,  profile: violin, mix: cello,  pan: 0.0, send: 0.15}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: 0.0
+    velocity_trim: 0
+    default_fill: 0.80
+    articulation:
+      legato:     {fill: 0.85}
+      non_legato: {fill: 0.80}
+      tenuto:     {fill: 0.90}
+      staccato:   {fill: 0.38}

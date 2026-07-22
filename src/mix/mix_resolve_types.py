@@ -7,13 +7,13 @@ duck treatment and (M3) the per-voice mix-level ride. The writer asks
 instrument (LEAD) or the duck override (DUCK), exactly disentangled by the
 ownership rule (section 4.4).
 
-Pure DTOs: a ``MixPlan`` is a deterministic function of the ensemble + the plan
+Pure DTOs: a ``MixPlan`` is a deterministic function of the consort + the plan
 (no RNG -- the mix sits past the A005 engraving boundary, spec section 6).
 """
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from mix.ensemble import DuckTreatment
+from mix.consort import DuckTreatment
 from mix.instrument_mix import InstrumentMix
 
 
@@ -67,7 +67,7 @@ class MixPlan:
     phrasing, the shared duck treatment, and (M3) the per-voice mix-level ride. A
     voice with no entry is treated as un-ducked (it plays its notes straight) --
     the corpus/keyboard path never builds a MixPlan at all, so this only guards a
-    partial ensemble. ``level_rides`` is empty at M1/M2 (no ride), so the writer
+    partial consort. ``level_rides`` is empty at M1/M2 (no ride), so the writer
     emits no CC7 and those renders stay byte-identical."""
 
     voices: dict[int, VoicePhrasing]

@@ -22,7 +22,7 @@ render_format:     inherit                   # inherit the base project's <RENDE
 fx_sources:
   # One entry per registered instrument, keyed by the instrument's own name (stem
   # = data/instruments/<name>.yaml = data/humanisation/mix/<name>.yaml = the .rpp
-  # filename), so an ensemble binds `instrument: X` / `mix: X` uniformly. Each .rpp
+  # filename), so an consort binds `instrument: X` / `mix: X` uniformly. Each .rpp
   # holds that instrument's opaque Sforzando plugin state (the SFZ + Werckmeister-
   # III/415 microtuning + a FLAC <RENDER_CFG>), authored once in REAPER (design
   # 8.2) and cloned across voices by tools/reaper_render.py.

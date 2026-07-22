@@ -149,7 +149,7 @@ class InstrumentMix:
 def parse_artic_fills(raw: Any, where: str) -> dict[str, ArticFill]:
     """Parse a label -> ``{fill, velocity_boost}`` table into ``ArticFill``s,
     validating every label against ``ARTICULATION_LABELS`` (A003 drift guard).
-    Shared by the instrument mix's ``articulation`` block and the ensemble duck's
+    Shared by the instrument mix's ``articulation`` block and the consort duck's
     ``articulation`` override (one shape for an articulation table, A007)."""
     assert isinstance(raw, dict), (
         f"{where} must be a mapping of label -> {{fill, velocity_boost}}, got "

@@ -2,7 +2,7 @@
 
 Splits out of entry_planner.py under the M008 size law. plan_entries
 validates the request, builds the lead schedule, then invokes the three
-per-section placement helpers (entry_planner_sections) over a single
+per-span placement helpers (entry_planner_spans) over a single
 shared entries list before the overlap-dedup pass -- preserving the
 original single-list construction and evaluation order exactly.
 """
@@ -19,7 +19,7 @@ from common.domain import (
     LeadSchedule,
     Scoring,
 )
-from planner.entry_planner_sections import (
+from planner.entry_planner_spans import (
     _append_development_entries,
     _append_exposition_entries,
     _append_peroration_entry,

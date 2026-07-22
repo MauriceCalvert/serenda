@@ -1,6 +1,6 @@
 """FormalPlan runtime invariants -- a mirror of validation/formal_plan.als.
 
-These are pure predicates over the planned sections: coverage,
+These are pure predicates over the planned spans: coverage,
 non-overlap, stretto-iff-delay, cadence spans, last-cadence-PAC, voice
 coverage. They live here (not in formal_planner) so the composition_model
 strategies can import them without a cycle: formal_planner imports the
@@ -74,11 +74,11 @@ def validate_plan_invariants(
 ) -> None:
     """Raise ValueError on any violated formal_plan.als invariant (the
     imitative model's full set: coverage + the entry-coverage family)."""
-    # Coverage map: bar -> owning sections.
+    # Coverage map: bar -> owning spans.
     owners: dict[int, list[str]] = build_plan_owners(
         entries=entries, episodes=episodes, cadences=cadences, total_bars=total_bars,
     )
-    assert_coverage(owners=owners, gap_label="Coverage", overlap_label="Section")
+    assert_coverage(owners=owners, gap_label="Coverage", overlap_label="Span")
 
     # Stretto iff delay.
     for e in entries:
@@ -117,7 +117,7 @@ def validate_figuration_invariants(
     assert_coverage(
         owners=owners,
         gap_label="Figuration coverage",
-        overlap_label="Figuration section",
+        overlap_label="Figuration span",
     )
 
     validate_cadence_invariants(cadences=cadences)
@@ -230,7 +230,7 @@ def validate_variation_invariants(
     (genre_pluralism.md S4/S9): the figuration coverage set PLUS the
     ground-recurrence contract -- the body is a tiling of whole ground cycles
     from bar 1, and the form is CONTINUOUS (exactly one structural cadence,
-    the final PAC; a chaconne is not sectioned). The two clauses are what
+    the final PAC; a chaconne is not spanned). The two clauses are what
     make this a ground and not a through-composed prelude, so they are the
     invariants the figuration set lacks.
 

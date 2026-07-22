@@ -121,7 +121,7 @@ def _seam_bass_position(
     below *mel_pos*, IMPERFECT under it (a third or sixth, not a fifth/octave),
     nearest *near*. The span's opening and closing verticals are pinned here so
     neither can complete a parallel perfect into the abutting cadence stamp --
-    the solver cannot see the next section, so the seam is forced imperfect at
+    the solver cannot see the next span, so the seam is forced imperfect at
     source, exactly as the gait bass does. Falls back to the nearest in-range
     chord tone below the melody if no imperfect one fits (the checker logs the
     rare residue rather than the compose aborting)."""

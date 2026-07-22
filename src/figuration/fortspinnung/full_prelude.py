@@ -4,11 +4,11 @@ descending-fifths tour of the home's related keys that leaves and returns
 (section 9: the same shape at every zoom level) -- so the piece modulates
 through several keys, spins each, and still arrives home exactly once (the
 single PAC; no interior cadence anywhere). The head must sing across every key
-the tour visits (the section-10 gate), which -- unlike blanket robustness --
+the tour visits (the span-10 gate), which -- unlike blanket robustness --
 is asked only of the keys THIS journey needs (section 10's per-head verdict).
 Each leg carries its own texture (finding #0120 Tier 1, the operator-approved
 map): conversation -> stillness -> quicker conversation -> drive -> the
-liquidated lock, so no two adjacent sections share a voice relationship and
+liquidated lock, so no two adjacent spans share a voice relationship and
 the ending dissolves instead of merely stopping.
 
 The recipe -- engine, register, the major/minor grand tours, and the per-leg

@@ -62,7 +62,7 @@ class Instrument:
     physical_max_leap: int | None = None
     # Notes the carrying actuator can sound at once (1 for a monophonic line,
     # the keyboard hand's polyphony otherwise). The capability port's
-    # hand-reach seam (forces/playability vertical veto); 1 by default.
+    # hand-reach seam (playability vertical veto); 1 by default.
     max_simultaneous: int = 1
     # The PHYSICAL breath constraint of the carrying actuator: a wind player's
     # lungs cap how long a line can sound without a rest. `requires_rest` is
@@ -124,10 +124,10 @@ class Instrument:
         contiguous degenerate case of an allowed set; the series is the general
         case. The natural-brass branch reaches the one pure series-builder
         (A007) via a lazy import so the common chromatic path never touches the
-        forces layer."""
+        instrumentation layer."""
         if self.harmonics_fundamental is None:
             return None
-        from forces.playability import natural_harmonics
+        from playability.playability import natural_harmonics
         return natural_harmonics(
             fundamental=self.harmonics_fundamental,
             lo=self.sounding_low, hi=self.sounding_high,
@@ -157,7 +157,7 @@ class VoiceCapability:
     # The physical breath capability of the carrying actuator (mirrors
     # Instrument): whether the body must rest to breathe, and the longest
     # gapless span it may sound before a breath (whole-note units). Consumed by
-    # the breath pass (forces.breath) that opens a rest when a wind line would
+    # the breath pass (playability.breath) that opens a rest when a wind line would
     # overrun it. Defaults to the non-wind case so a keyboard/string voice and
     # every partial fixture are unaffected.
     requires_rest:    bool = False

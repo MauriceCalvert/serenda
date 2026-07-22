@@ -11,7 +11,7 @@ from fractions import Fraction
 from common.domain import Note
 from checker.piece_checker import (
     PieceFault,
-    PieceSection,
+    PieceSpan,
 )
 # Aliased: pytest's python_functions = check_* would otherwise collect
 # the imported function itself as a test.
@@ -63,7 +63,7 @@ def check_clean_piece_has_zero_faults() -> None:
     faults: list[PieceFault] = _check_piece(
         notes=_clean_bar(),
         metre=METRE,
-        sections=[PieceSection(name="all", start=Fraction(0), end=Fraction(1))],
+        spans=[PieceSpan(name="all", start=Fraction(0), end=Fraction(1))],
     )
     assert faults == [], f"Clean fixture must pass, got: {faults}"
 
@@ -491,35 +491,35 @@ def check_a_reiterated_pedal_pitch_is_not_a_literal_repeat() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Mutation: section boundaries (R016)
+# Mutation: span boundaries (R016)
 # ---------------------------------------------------------------------------
 
 
-def check_rejects_note_crossing_section_end() -> None:
+def check_rejects_note_crossing_span_end() -> None:
     notes: list[Note] = _clean_bar() + [
-        _n(72, Q * 3, H, 0),  # onset 3/4 + 1/2 crosses the section end at 1
+        _n(72, Q * 3, H, 0),  # onset 3/4 + 1/2 crosses the span end at 1
     ]
     # Remove the clean fixture's voice-0 note at 3/4 to avoid overlap.
     notes = [n for n in notes if not (n.voice == 0 and n.onset == Q * 3 and n.duration == Q)]
     faults: list[PieceFault] = _check_piece(
         notes=notes,
         metre=METRE,
-        sections=[PieceSection(name="A", start=Fraction(0), end=Fraction(1))],
+        spans=[PieceSpan(name="A", start=Fraction(0), end=Fraction(1))],
     )
-    assert "section_boundary" in _kinds(faults), f"Expected R016 fault, got {faults}"
+    assert "span_boundary" in _kinds(faults), f"Expected R016 fault, got {faults}"
 
 
-def check_rejects_note_outside_all_sections() -> None:
+def check_rejects_note_outside_all_spans() -> None:
     notes: list[Note] = _clean_bar() + [_n(72, Fraction(1), Q, 0)]
     faults: list[PieceFault] = _check_piece(
         notes=notes,
         metre=METRE,
-        sections=[PieceSection(name="A", start=Fraction(0), end=Fraction(1))],
+        spans=[PieceSpan(name="A", start=Fraction(0), end=Fraction(1))],
     )
-    assert "section_boundary" in _kinds(faults), f"Expected R016 drop fault, got {faults}"
+    assert "span_boundary" in _kinds(faults), f"Expected R016 drop fault, got {faults}"
 
 
-def check_accepts_notes_tiling_sections_exactly() -> None:
+def check_accepts_notes_tiling_spans_exactly() -> None:
     notes: list[Note] = _clean_bar() + [
         _n(72, Fraction(1), Q, 0),
         _n(71, Fraction(1) + Q, Q, 0),
@@ -528,12 +528,12 @@ def check_accepts_notes_tiling_sections_exactly() -> None:
     faults: list[PieceFault] = _check_piece(
         notes=notes,
         metre=METRE,
-        sections=[
-            PieceSection(name="A", start=Fraction(0), end=Fraction(1)),
-            PieceSection(name="B", start=Fraction(1), end=Fraction(2)),
+        spans=[
+            PieceSpan(name="A", start=Fraction(0), end=Fraction(1)),
+            PieceSpan(name="B", start=Fraction(1), end=Fraction(2)),
         ],
     )
-    assert "section_boundary" not in _kinds(faults), f"Tiled notes rejected: {faults}"
+    assert "span_boundary" not in _kinds(faults), f"Tiled notes rejected: {faults}"
 
 
 # ---------------------------------------------------------------------------
@@ -635,12 +635,12 @@ def check_dissonance_severity_is_cadence_scoped() -> None:
     notes: list[Note] = _clash_bar(onset0=Fraction(0))
     in_cadence = _check_piece(
         notes=notes, metre=METRE,
-        sections=[PieceSection(name="cadence@1", start=Fraction(0),
+        spans=[PieceSpan(name="cadence@1", start=Fraction(0),
                                end=Fraction(1))],
     )
     in_episode = _check_piece(
         notes=notes, metre=METRE,
-        sections=[PieceSection(name="episode@1", start=Fraction(0),
+        spans=[PieceSpan(name="episode@1", start=Fraction(0),
                                end=Fraction(1))],
     )
     cad = [f for f in in_cadence if f.kind == "unprepared_dissonance"]
@@ -743,7 +743,7 @@ def check_momentary_crossing_not_flagged() -> None:
     assert "voice_crossing" not in _kinds(faults)
 
 
-def check_crossing_exempt_section_stays_silent() -> None:
+def check_crossing_exempt_span_stays_silent() -> None:
     """An inverted-register entry (lead in the lower voice) is
     intentional invertible counterpoint (L004)."""
     notes: list[Note] = [
@@ -752,7 +752,7 @@ def check_crossing_exempt_section_stays_silent() -> None:
     ]
     faults = _check_piece(
         notes=notes, metre=METRE,
-        sections=[PieceSection(
+        spans=[PieceSpan(
             name="entry@1", start=Fraction(0), end=Fraction(1),
             crossing_exempt=True,
         )],

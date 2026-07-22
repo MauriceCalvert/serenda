@@ -73,7 +73,7 @@ FIGURATION_FIGURE_NOTE_VALUE: Fraction = Fraction(1, 8)
 # SOPRANO (the LEAD figure): a target note count per bar = density x beats, the
 # density rising with the arc toward the span's cadence and thickening on a
 # driving harmony. The lead holds its figure across a stretch, so the count
-# moves with the arc (slowly) -- one figure per section, denser into the climax.
+# moves with the arc (slowly) -- one figure per span, denser into the climax.
 FIGURATION_SOPRANO_DENSITY_CALM: Fraction = Fraction(2, 1)    # notes/beat, arc trough
 FIGURATION_SOPRANO_DENSITY_PEAK: Fraction = Fraction(11, 4)   # notes/beat, arc crest
 
@@ -224,7 +224,7 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # rhythm -- tiled to fill each chord and sequenced through travelling harmony) is the
 # prelude-arch's invariant SPIN cell (composition_model.prelude_arch). Each is a
 # distinct figuration surface; the figure idioms
-# are selectable via `--idiom`, and the sectional Form assigns a family PER SECTION
+# are selectable via `--idiom`, and the sectional Form assigns a family PER SPAN
 # (FigurationSpec.figure_family).
 # head_descent (a bare descending-tetrachord crotchet HEAD -- the device-schedule prelude's
 # opening announcement before the spin engages, operator ear 2026-07-15) is a model-authored

@@ -1,4 +1,4 @@
-"""Per-section texture for the planned prelude (finding #0120 Tier 1).
+"""Per-span texture for the planned prelude (finding #0120 Tier 1).
 
 A ``LegTexture`` is one journey leg's voice relationship -- the operator's
 approved map vocabulary: DIALOGUE (``chords_per_lead`` set: the carrier-swap
@@ -9,7 +9,7 @@ a leg's last chords to the lead alone (the liquidation's final dissolution).
 
 This module owns ALL per-step texture assignment: the per-leg map, and the
 uniform fall-back the short planner batch still uses (one texture everywhere,
-its intensity shaped by the section-4g half-sine arch). The compiler
+its intensity shaped by the span-4g half-sine arch). The compiler
 (plan.py) supplies segment lengths; the executor (prelude.py) only dispatches.
 """
 

@@ -75,7 +75,7 @@ def render_entry(
     # its whole span (harmonic_planner._bar_protos keys entry bars by
     # spec.local_key), so the counter-voice's entry-key scale always matches its
     # slots -- there is no foreign chromatic to snap. The modulation lands at the
-    # following section boundary (the episode), not inside the statement.
+    # following span boundary (the episode), not inside the statement.
 
     seat_into_compass(raw_by_voice=raw_by_voice, scoring=scoring)
 

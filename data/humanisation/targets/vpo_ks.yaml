@@ -20,10 +20,10 @@
 # patch places its switch keys at a DIFFERENT octave to clear that instrument's
 # range (violin/viola/winds at c2/e2 = 36/40; cello/bassoon/horn at c6/e6 = 84/88),
 # so the switch notes are PER-INSTRUMENT, carried in each
-# data/humanisation/mix/<stem>.yaml `keyswitch:` block. In an ensemble render the
+# data/humanisation/mix/<stem>.yaml `keyswitch:` block. In an consort render the
 # emitter uses the voice's instrument map -- and a non-KS voice's EMPTY map arms
 # nothing, so a mixed KS/non-KS consort is safe (no piece-global gate needed). This
-# target map applies only when there is NO ensemble mix (the single-instrument
+# target map applies only when there is NO consort mix (the single-instrument
 # audition path); it holds the common c2/e2 layout. See
 # docs/Tier5_Guides/bowed_string_dynamics.md §5.
 # attack_velocity pins every played note-on to a fixed attack weight (74): the

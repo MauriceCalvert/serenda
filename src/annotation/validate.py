@@ -83,7 +83,7 @@ def check_annotation(
             or any(f.start_bar == bar and f.from_key == key for f in plan.figurations)
         )
         if not confirmed:
-            violations.append(f"key area {key}@{bar} is named by no section and unheard in the grid")
+            violations.append(f"key area {key}@{bar} is named by no span and unheard in the grid")
     for span in annotation.spans:
         if span.voice >= plan.voice_count:
             violations.append(f"span {span.text!r} on voice {span.voice}: the piece has {plan.voice_count} voices")

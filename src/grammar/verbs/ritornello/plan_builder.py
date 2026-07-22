@@ -1,6 +1,6 @@
 """RitornelloPlan assembly: one deterministic function of (seed, home_key,
 requested_total), callable from every model seam (the strategy is stateless;
-plan_spine, build_sections and render_body all reproduce the identical plan --
+plan_spine, build_spans and render_body all reproduce the identical plan --
 A005: the only RNG is the two salted planner streams inside).
 """
 

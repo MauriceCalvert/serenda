@@ -2,7 +2,7 @@
 id: 0180
 slug: definitions-conflicts-vocabulary-hierarchy-forces
 severity: medium
-disposition: open
+disposition: implemented
 scope: docs/Tier1_Normative
 rules: [A007]
 blocked_by: []
@@ -55,3 +55,45 @@ contradiction:
 Land in the same branch as `vocabulary.md` (`s/vocab-definitions`) so Tier 1 is never
 self-contradictory in an integrated state. Relates to the vocabulary-normalisation
 thread and the engine-unification design (`prelude-unification-design-diagnosis`).
+
+## Resolution
+
+Reconciled by making `vocabulary.md` the sole authority for **terms** and scoping
+`definitions.md` to **encoding conventions + permitted values**, without getting ahead
+of the not-yet-landed code renames (`forces→instrumentation`, `ensemble→consort`,
+atomic-`section`→`span`). Docs-only, byte-neutral (no code, YAML, or generated output
+touched).
+
+- **Preamble.** `definitions.md`'s blanket "this file wins over any contradiction" is
+  scoped to encoding/value conflicts; a new paragraph defers all *term* authority to
+  `vocabulary.md`, states the meanings/encodings split, and points the pitch-span terms
+  (compass/ambitus/tessitura/register) to `vocabulary.md` §6 (definitions.md never
+  defined them — finding item 3 was moot, now made explicit).
+- **§17 Piece Decomposition.** Now opens with a pointer to `vocabulary.md` §1 as the
+  canonical hierarchy of terms; the old table is replaced by (a) the 1-based encoding
+  convention and (b) an explicit "current code planning structure, names mid-migration"
+  paragraph that flags the Region/atomic-`section` names as colliding with
+  `vocabulary.md` and pending the `span` ratification (rename.md §B). The
+  motivic-continuity rule is retained but labelled a design constraint, not owned here.
+- **`Forces` table.** Kept code-accurate (`keyboard`/`strings`/`ensemble`) with a term
+  deferral header pointing to `vocabulary.md` §5 (consort/instrumentation) and noting the
+  values persist only until the rename.md A1/A2 sweep lands.
+- **Voice Generation Concepts.** Added a `treatment → transform` deferral note
+  (`vocabulary.md` §7 / A002 pending), and clarified that "Section Labels" A/B label
+  `vocabulary.md`-Sections (rhetorical divisions), which is already consistent.
+- **`vocabulary.md`.** Its forward-reference updated from "pending reconciliation" to
+  record that `definitions.md` now defers (doc drift fixed in the same commit).
+
+The `section→span` sweep (rename.md §B) was subsequently **ratified and landed** in this
+same branch ([[0184-rename-atomic-section-to-span]]): `definitions.md` §17's
+"pending ratification" note is now a settled statement that the atomic tile is a **span**,
+`vocabulary.md` §8 records the reserved-word split, and `laws.md` R016 uses "span".
+
+**Update (2026-07-22):** the `ensemble→consort` and `forces→instrumentation` renames
+subsequently **landed** in this same branch (findings [[0181-rename-ensemble-to-consort]]
+and [[0182-rename-forces-to-instrumentation]], plus
+[[0183-rename-ambitus-to-compass-instrument-sites]]). So the `definitions.md` Forces
+deferral-note stopgap was replaced by a real **`Instrumentation & Consort`** value-encoding
+section aligned to `vocabulary.md` §5, and `vocabulary.md` §5/§6 were flipped from
+`[fixing]` to `[canonical]`. Tier 1 now names the canonical terms throughout with no
+pending-rename caveats.

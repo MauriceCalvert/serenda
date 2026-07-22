@@ -32,7 +32,7 @@ ARIOSO_RECIPE: SurfaceRecipe = SurfaceRecipe(
 
 
 def harpsichord4_scoring() -> Scoring:
-    """Four voices on one harpsichord body (the arioso/siciliano ensemble)."""
+    """Four voices on one harpsichord body (the arioso/siciliano consort)."""
     def inst(name: str) -> Instrument:
         return Instrument(
             name=name, sounding_low=_HARP_LOW, sounding_high=_HARP_HIGH, written_low=_HARP_LOW,

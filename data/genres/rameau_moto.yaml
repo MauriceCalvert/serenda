@@ -41,7 +41,7 @@ tempo:               92
 # (the A1 exemplars are Am/Gm) -- a flowing, longing running surface.
 default_affect:      Sehnsucht
 metre:               [4, 4]
-ensemble:            harpsichord
+consort:            harpsichord
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4

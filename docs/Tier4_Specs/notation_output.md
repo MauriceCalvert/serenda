@@ -313,10 +313,10 @@ class ScoreHeader:
     tempo_term:   str | None         # from #0065; None = unmarked (first-class)
     tempo_bpm:    int                # derived from term (#0065)
     key_regions:  tuple[KeyRegion, ...]  # printed key-signature spans (section 10.2)
-    section_marks: tuple[int, ...]   # 1-based bar indices of major structural breaks (section 10.3)
+    span_marks: tuple[int, ...]   # 1-based bar indices of major structural breaks (section 10.3)
 ```
 
-`key_regions` and `section_marks` derive from the `FormalPlan` -- available on
+`key_regions` and `span_marks` derive from the `FormalPlan` -- available on
 the one input path (section 2.4). (The former prelude-bypass had no
 `FormalPlan`, so it could not seed these; on the single compose() path the
 problem does not arise.)
@@ -1326,7 +1326,7 @@ places the change one note early so the courtesy lands). Driven by A1's
 
 - Thin single barline normally; thin-thick `light-heavy` FINAL barline at the
   end (NOT automatic -- must be emitted). Double thin `light-light` at major
-  structural / key-change points -- sourced from `ScoreHeader.section_marks`
+  structural / key-change points -- sourced from `ScoreHeader.span_marks`
   (structural bar indices) and `key_regions` (key changes), NOT guessed. This
   wires the "structural points" rule to a header field (fixes the orphaned
   rule).
@@ -1451,7 +1451,7 @@ least one assertion).
   ledger_limit honoured; REJECTS a layout that migrates it).
 - 3-voice keyboard fugue -> one 2-staff braced part with register distribution
   (NOT three parts).
-- Ensemble scoring (distinct bodies) -> one staff per voice, grand staff NOT
+- Consort scoring (distinct bodies) -> one staff per voice, grand staff NOT
   applied.
 
 ### 11.3 Spelling tests (the #1 tell -- REJECT fixtures)

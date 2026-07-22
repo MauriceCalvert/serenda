@@ -65,36 +65,36 @@ KADENZ_CLOSING_DEGREES_MODULATING: frozenset[int] = frozenset({1})
 
 
 def _compass_span_budget(brief: ResolvedBrief) -> int | None:
-    """The diatonic-span budget the SCORED forces impose on the subject line,
+    """The diatonic-span budget the SCORED instrumentation impose on the subject line,
     or None when no scoring narrows it (a keyboard, whose single wide body
     never binds the span).
 
     #0098 / R014 / A006: a consort voice rides a narrow monophonic instrument
     (a recorder spans ~23 semitones). The line-span constants are calibrated
     for the keyboard's wide union and let a subject span past a recorder's
-    compass at every octave -- a range the forces cannot play. When the natural
+    compass at every octave -- a range the instrumentation cannot play. When the natural
     subject genuinely cannot be octave-seated in the narrowest scored voice,
     the fallback re-span pass binds the span budget to that voice's compass so
     the generator emits a narrower, seatable subject. Reached through the
-    instrument data (A006: `brief.forces` -> the YAML range -> the guaranteed
-    diatonic span). Returns None for the keyboard (forces is None), which never
+    instrument data (A006: `brief.instrumentation` -> the YAML range -> the guaranteed
+    diatonic span). Returns None for the keyboard (instrumentation is None), which never
     re-spans (its single body seats anything the constants admit)."""
-    if brief.forces is None:
+    if brief.instrumentation is None:
         return None
-    from forces.playability import tightest_voice_compass
+    from playability.playability import tightest_voice_compass
     return max_diatonic_span_for_semitones(
-        compass_semitones=tightest_voice_compass(forces=brief.forces),
+        compass_semitones=tightest_voice_compass(instrumentation=brief.instrumentation),
     )
 
 
 def _clamp_to_budget(constant: int, brief: ResolvedBrief, clamp_span: bool) -> int:
-    """The span constant, tightened to the scored-forces compass budget ONLY on
+    """The span constant, tightened to the scored-instrumentation compass budget ONLY on
     the fallback re-span pass (`clamp_span=True`); otherwise the constant
     unchanged (#0098).
 
     Least intervention (the held first attempt's regression fix): the natural
     pass (`clamp_span=False`) is byte-identical to the keyboard for every
-    forces, so a consort subject that already seats in the recorder (seed 42)
+    instrumentation, so a consort subject that already seats in the recorder (seed 42)
     is generated EXACTLY as before -- no soft target, no hard cap pulls it
     narrower and squeezes the voices into parallels. The clamp engages only
     when `generate` has proven the natural pair does not seat, and then only
@@ -103,13 +103,13 @@ def _clamp_to_budget(constant: int, brief: ResolvedBrief, clamp_span: bool) -> i
         return constant
     budget: int | None = _compass_span_budget(brief=brief)
     assert budget is not None, (
-        "clamp_span=True with no compass budget (forces is None); the re-span "
-        "pass must only run for scored forces -- fix the caller in `generate`"
+        "clamp_span=True with no compass budget (instrumentation is None); the re-span "
+        "pass must only run for scored instrumentation -- fix the caller in `generate`"
     )
     return min(constant, budget)
 
 
-def _pair_seats_in_forces(
+def _pair_seats_in_instrumentation(
     pair: GeneratedSubjectPair,
     brief: ResolvedBrief,
 ) -> bool:
@@ -129,10 +129,10 @@ def _pair_seats_in_forces(
     home-key test is the faithful generator-side signal. Seeds 42/13 (the
     in-compass subjects, 0 range in the composed piece) seat here; seeds 7/256
     (genuinely too wide) do not, in the home key, in every voice."""
-    if brief.forces is None:
+    if brief.instrumentation is None:
         return True
-    from forces.playability import voice_compasses
-    compasses: list[tuple[int, int]] = voice_compasses(forces=brief.forces)
+    from playability.playability import voice_compasses
+    compasses: list[tuple[int, int]] = voice_compasses(instrumentation=brief.instrumentation)
     return all(
         line_seats_in_compass(
             degrees=pair.subject_degrees,

@@ -64,7 +64,7 @@ def _append_keyswitch(
     """Arm the note's articulation keyswitch a tick before its onset (spec
     3.2): an out-of-range note_on/note_off pair, velocity 1, on the same
     channel. `keyswitch` is the effective label -> switch-note map for THIS
-    voice (the voice's instrument map in an ensemble, else the target's). An
+    voice (the voice's instrument map in an consort, else the target's). An
     unmapped label (e.g. a gm soundfont's empty map) is a silent no-op -- an
     unsupported feature does nothing, it does not throw."""
     if label is None:

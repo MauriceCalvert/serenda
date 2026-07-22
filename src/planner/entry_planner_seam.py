@@ -1,7 +1,7 @@
 """Seam-context helpers for the entry realisation gate (#0008).
 
 Splits out of entry_planner.py under the M008 size law. Renders the
-deterministic sections adjoining an entry window and reduces a candidate's
+deterministic spans adjoining an entry window and reduces a candidate's
 fault list to only what it ADDS over the seam-context baseline, so the
 gate judges each candidate against the music that will actually surround
 it.
@@ -23,7 +23,7 @@ def _adjacent_context_notes(
     pair: GeneratedSubjectPair,
     anacrusis: Fraction,
 ) -> list[Note]:
-    """Rendered notes of the deterministic sections adjoining the
+    """Rendered notes of the deterministic spans adjoining the
     entry window (N6 seam contract, #0008): the cadence ending exactly
     at the entry's start, the already-planned development/peroration
     entry ending there, and the cadence starting exactly at the

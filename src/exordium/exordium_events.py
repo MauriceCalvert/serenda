@@ -1,6 +1,6 @@
 """Exordium demo event building: interpret the recipe into a voiced event list, each
 voice seated in its register band. Split out of ``exordium_writer`` (M008 size);
-``_build_exordium_events`` is re-imported back so the driver, section renderer, and
+``_build_exordium_events`` is re-imported back so the driver, span renderer, and
 ``exordium_unusual_shapes_test`` resolve it unchanged."""
 import dataclasses
 from fractions import Fraction

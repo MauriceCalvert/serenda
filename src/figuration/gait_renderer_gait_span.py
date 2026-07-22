@@ -240,7 +240,7 @@ def render_gait(
     variant: GaitVariant | None = spec.gait_variant
     assert variant is not None, (
         "render_gait needs a GaitVariant on the spec; the periodic model draws "
-        "it in build_sections (A005). A None variant means a non-periodic span "
+        "it in build_spans (A005). A None variant means a non-periodic span "
         "reached the gait renderer."
     )
     strong_offsets: list[Fraction] = _strong_beat_offsets(

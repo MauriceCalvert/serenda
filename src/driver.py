@@ -8,7 +8,7 @@ the exposition boundary). Faults are reported and traced, never
 raised (D015).
 
 This module is a FACADE (M008 size split): the scoring builders, the
-plan-derived section/seam grid, the reprise/fault transforms, the humanise
+plan-derived span/seam grid, the reprise/fault transforms, the humanise
 sidecar, the compose-body render stages, and the output writers live in
 ``driver_*`` siblings and are re-imported below, so external callers resolve
 the public names from ``driver`` unchanged. ``compose`` orchestrates the
@@ -32,8 +32,8 @@ from common.domain import (
 from composition_model import get_model
 from humanisation.engine import Humaniser, REAL_HUMANISER
 from humanisation.target import RenderTarget
-from mix.ensemble import EnsembleMix
-from checker.piece_checker import PieceFault, PieceSection
+from mix.consort import ConsortMix
+from checker.piece_checker import PieceFault, PieceSpan
 from exordium.exordium_writer import (
     MidiWriter,
     NoteWriter,
@@ -53,14 +53,14 @@ from driver_scoring import (
     _monophonic_instrument,
     keyboard_scoring,
     resolve_tension_curve,
-    scoring_from_ensemble,
-    scoring_from_forces,
+    scoring_from_consort,
+    scoring_from_instrumentation,
 )
-from driver_sections import (
+from driver_spans import (
     _first_vertical_within,
     _last_vertical_before,
     _phrase_bounds,
-    _plan_sections,
+    _plan_spans,
 )
 from driver_reprise import _expand_reprise_labels, _expand_reprises
 from driver_sidecar import (
@@ -81,7 +81,7 @@ from driver_pipeline import (
 )
 from driver_cadence_reseat import reseat_cadence_seams
 from driver_outputs import _OutputPaths, _write_outputs
-from forces.breath import apply_breaths
+from playability.breath import apply_breaths
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -134,7 +134,7 @@ def compose(
     ornament signs sounded (deterministic trill realisation), no
     performance shaping. `X.human.mid` is the PERFORMANCE render --
     `humanise_profile` ("instrument/style", e.g. "harpsichord/baroque")
-    shapes it, and the target dialect and ensemble mix ride it. The
+    shapes it, and the target dialect and consort mix ride it. The
     composition notes, the .note file, the checker and the scorer all keep
     the mechanical, SIGNED surface. Pass `humanise_profile=None` to skip
     the performance render.
@@ -175,7 +175,7 @@ def compose(
     )
     tempo: int = tempo_bpm if tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
-    scoring, ensemble_mix = _resolve_scoring(
+    scoring, consort_mix = _resolve_scoring(
         brief=brief, humanise_profile=humanise_profile,
     )
 
@@ -194,7 +194,7 @@ def compose(
     )
 
     # The requested length (--bars) is a brief-level property so every planning seam of a
-    # device_schedule model (resolve_total_bars, plan_spine, build_sections) reads the SAME target
+    # device_schedule model (resolve_total_bars, plan_spine, build_spans) reads the SAME target
     # and the length-targeted device walk is deterministic (A005); None -> the model self-sizes.
     brief = dataclasses.replace(brief, schedule_bars=total_bars)
 
@@ -219,7 +219,7 @@ def compose(
 
     all_notes: list[Note] = []
 
-    # --- Render the model's body sections. The imitative model renders its
+    # --- Render the model's body spans. The imitative model renders its
     # exposition (exordium recipe) + development entries; the figuration
     # model renders its figure-over-bass spans. Both are non-adaptive
     # stamps (they read no prior music), so the shared cadences and the
@@ -237,17 +237,17 @@ def compose(
         all_notes=all_notes, tracer=tracer,
     )
 
-    sections: list[PieceSection] = _plan_sections(plan=plan)
+    spans: list[PieceSpan] = _plan_spans(plan=plan)
 
     # The phrase grid (driver._phrase_bounds): the exact Fraction phrase spans the
     # render-mix lead timeline is resolved over (the performance render's
     # time-varying duck, the most-recent subject entry per phrase).
     phrase_grid: list[tuple[Fraction, Fraction, bool]] = _phrase_bounds(
-        sections=sections, total_whole=plan.total_bars * bl,
+        spans=spans, total_whole=plan.total_bars * bl,
     )
 
     _render_episodes(
-        plan=plan, sections=sections, brief=brief, scoring=scoring,
+        plan=plan, spans=spans, brief=brief, scoring=scoring,
         bl=bl, all_notes=all_notes, tracer=tracer,
     )
 
@@ -263,7 +263,7 @@ def compose(
 
     all_notes.sort(key=lambda n: (n.onset, n.voice))
 
-    # Breath enforcement (forces.breath): a wind voice releases a note early to
+    # Breath enforcement (playability.breath): a wind voice releases a note early to
     # open a rest wherever a gapless run would overrun its instrument's breath
     # (VoiceCapability.breath_unit). Deterministic (A005), so it lands in the
     # engraved .note; a keyboard/string piece has no breathing voice and is
@@ -275,16 +275,16 @@ def compose(
 
     faults, scores = _gate_and_score(
         all_notes=all_notes, brief=brief, scoring=scoring, plan=plan,
-        sections=sections, bl=bl, tracer=tracer,
+        spans=spans, bl=bl, tracer=tracer,
     )
 
     paths: _OutputPaths = _OutputPaths()
     if output_dir is not None:
         paths = _write_outputs(
             output_dir=output_dir, trace_name=trace_name, all_notes=all_notes,
-            model=model, plan=plan, sections=sections, phrase_grid=phrase_grid,
+            model=model, plan=plan, spans=spans, phrase_grid=phrase_grid,
             bl=bl, brief=brief, tempo=tempo, scoring=scoring,
-            ensemble_mix=ensemble_mix, humanise_profile=humanise_profile,
+            consort_mix=consort_mix, humanise_profile=humanise_profile,
             target=target, notation=notation, note_writer=note_writer,
             mid_writer=mid_writer, humaniser=humaniser,
             scores=scores, annotate=annotate, write_sidecar=write_sidecar,

@@ -3,7 +3,7 @@
 Six ontology layers are *simultaneous and overlapping* (ontology.md), so a
 single merged lyric alphabet cannot carry two coincident labels. The IR keeps
 them apart: **marks** are point events above a barline (boundaries -- Rhetorical
-sections, Tonal modulations and cadences) and **spans** are voice-anchored ranges
+spans, Tonal modulations and cadences) and **spans** are voice-anchored ranges
 (Thematic passage function, Textural treatment). Every text field is stored
 ASCII-canonical (definitions.md S6); the sink upgrades accidentals to glyphs.
 """

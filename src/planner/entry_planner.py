@@ -15,7 +15,7 @@ here so external callers resolve them unchanged at
   * entry_planner_lines     -- treatment selection and line/octave mapping
   * entry_planner_seam      -- seam-context notes and add-only fault filter
   * entry_planner_build     -- entry building and the realisation gate
-  * entry_planner_sections  -- exposition/development/peroration placement
+  * entry_planner_spans  -- exposition/development/peroration placement
   * entry_planner_alignment -- snap key arrivals onto development-entry starts
   * entry_planner_sequence  -- plan_entries orchestration + lead schedule
 """

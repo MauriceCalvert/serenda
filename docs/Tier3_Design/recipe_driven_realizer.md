@@ -790,7 +790,7 @@ may expose the `_REALIZERS`/`_COMPANIONS` dispatch tables (L018 registry excepti
 | `analysis/device/verb_run.py` | Import the 4 constants from `common` (as it already does `STEP_SEMITONES`). |
 | `composition_model/device_schedule_model.py` (`render_body`) | Route each span to `realize_span` when `brief.realizer=="vm"` and a `SpanRecipe` exists; thread `SpanCarry`; else legacy `render_figuration`. |
 | `data/grammars/device_schedule/verb_recipes.yaml` (NEW data file) | The mined recipes committed to the live grammar tree (M007: <200 lines). |
-| planner wiring (`build_sections`) | Build `ResolvedPlan` via `build_resolved_plan`; thread it to `render_body`. `recipe_types.VerbRecipe` and `FigurationSpec` **untouched**. |
+| planner wiring (`build_spans`) | Build `ResolvedPlan` via `build_resolved_plan`; thread it to `render_body`. `recipe_types.VerbRecipe` and `FigurationSpec` **untouched**. |
 | `verb_schedule.bar_verbs` | Phase-1: emit the **real** per-bar gather verb (honest trace, §9); Phase-2: whole-body honest schedule. |
 
 **Analysis-side additions (live in `analysis/`, may import analysis — A009 respected):**

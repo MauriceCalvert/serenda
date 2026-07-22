@@ -36,7 +36,7 @@ def safe_intervals_for_distance(dist: int) -> frozenset[int]:
 
 
 def combined_safe_intervals(distances: list[int]) -> frozenset[int]:
-    """Intersection of safe-interval sets across all inversion distances."""
+    """Interspan of safe-interval sets across all inversion distances."""
     if not distances:
         return CONSONANT_INTERVAL_CLASSES
     result: frozenset[int] = safe_intervals_for_distance(dist=distances[0])

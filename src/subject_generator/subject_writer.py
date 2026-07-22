@@ -9,7 +9,7 @@ Each subject is written as:
     <out>/<affect>_<key>_<seed:04d>.mid
     <out>/<affect>_<key>_<seed:04d>.note
 
-Demo sections per file (one gap bar between each):
+Demo spans per file (one gap bar between each):
     1  Subject solo
     2  CS1 solo
     3  Subject + CS1

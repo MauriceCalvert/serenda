@@ -52,10 +52,10 @@ def events_to_notes(
     return notes
 
 
-def render_continuous_section(
+def render_continuous_span(
     *, brief: ResolvedBrief, grid: HarmonicGrid,
 ) -> list[Note]:
-    """Render a CONTINUOUS figuration section (#0152): the fortspinnung tower's
+    """Render a CONTINUOUS figuration span (#0152): the fortspinnung tower's
     whole perpetual-motion body as Notes over ``grid``.
 
     The convergence render seam. The shared FigurationModel.render_body calls this

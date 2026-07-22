@@ -35,7 +35,7 @@ from subject_generator.generate_statement_gate import (
 from subject_generator.generate_seed_setup import (
     _clamp_to_budget,
     _generate_raw,
-    _pair_seats_in_forces,
+    _pair_seats_in_instrumentation,
 )
 from subject_generator.generate_stretto_rank import (
     STRETTO_RANK_BUDGET,
@@ -363,9 +363,9 @@ def generate(
     batch-wide.
 
     #0098 (least intervention): the FIRST pass is unclamped -- byte-identical to
-    the keyboard for any forces. For scored consort forces, if that natural
+    the keyboard for any instrumentation. For scored consort instrumentation, if that natural
     pair's subject does not octave-seat in every recorder voice
-    (`_pair_seats_in_forces`), and only then, a SECOND pass re-spans with the
+    (`_pair_seats_in_instrumentation`), and only then, a SECOND pass re-spans with the
     span budget bound to the tightest voice's compass (R014, A006), yielding a
     narrower seatable subject. A consort subject that already fits the recorder
     (seed 42) never reaches the second pass, so it is generated exactly as
@@ -382,13 +382,13 @@ def generate(
     natural: GeneratedSubjectPair | None = _select_pair(
         brief=brief, attempts=attempts, clamp_span=False,
     )
-    if natural is not None and _pair_seats_in_forces(pair=natural, brief=brief):
+    if natural is not None and _pair_seats_in_instrumentation(pair=natural, brief=brief):
         return natural
     # The natural subject does not seat in the scored consort compass (or no
     # natural pair survived): re-span bound to the tightest voice (#0098). The
-    # keyboard never reaches here (`_pair_seats_in_forces` is always True when
-    # forces is None), so the keyboard corpus is byte-identical.
-    if brief.forces is not None:
+    # keyboard never reaches here (`_pair_seats_in_instrumentation` is always True when
+    # instrumentation is None), so the keyboard corpus is byte-identical.
+    if brief.instrumentation is not None:
         respanned: GeneratedSubjectPair | None = _select_pair(
             brief=brief, attempts=attempts, clamp_span=True,
         )

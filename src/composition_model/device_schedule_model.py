@@ -39,7 +39,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_seat import seat_spun_cell
 from subject_generator.spun_cell import generate_subject_cell
 from device_schedule import plan_tree
@@ -83,7 +83,7 @@ _CELL_RNG_SALT: int = 0xCE11        # the mined-cell stream (separate so the wal
 # too abrupt"). A model-authored bar prepended BEFORE the walk's devices -- a minim-rest anacrusis
 # then the descending gesture as four quavers (figuration_head_descent), then the spin engages. NOT
 # a mined device (kept out of the device vocabulary AND the round-trip), so bar 1 is reserved from
-# the tiling and never enters a recovered section.
+# the tiling and never enters a recovered span.
 _INTRO_BARS: int = 1
 _INTRO_FAMILY: str = "head_descent"     # a minim-rest anacrusis + descending quaver tetrachord
 
@@ -102,7 +102,7 @@ def _recipes() -> Recipes:
 class DeviceScheduleModel(CompositionModel):
     name = "device_schedule"
 
-    # --- grammar + walk + tiling (shared by plan_spine, resolve_total_bars, build_sections) ---
+    # --- grammar + walk + tiling (shared by plan_spine, resolve_total_bars, build_spans) ---
 
     def _grammar(self, schedule_type: str) -> ScheduleGrammar:
         assert schedule_type, (
@@ -113,7 +113,7 @@ class DeviceScheduleModel(CompositionModel):
 
     def _plan_devices(self, brief: ResolvedBrief) -> list[str]:
         """Walk the schedule -> the device plan (incl the terminal D.close). Deterministic from
-        the seed (A005), so plan_spine, resolve_total_bars and build_sections get the same plan.
+        the seed (A005), so plan_spine, resolve_total_bars and build_spans get the same plan.
         When ``brief.schedule_bars`` is set the walk is LENGTH-TARGETED (draws mined devices to fill
         that many bars minus the opening head), so the SEED varies content and the REQUEST fixes
         length (any seed -> ~schedule_bars); otherwise length is EMERGENT from R."""
@@ -136,9 +136,9 @@ class DeviceScheduleModel(CompositionModel):
         self, brief: ResolvedBrief, total_bars: int, cadence_bars: set[int],
     ) -> list[tuple[int, int, str]]:
         """(start_bar, bars, device) blocks over the bars that are neither cadence nor opening-head.
-        Same call in plan_spine and build_sections so the key journey and the spans stay in lock-step
+        Same call in plan_spine and build_spans so the key journey and the spans stay in lock-step
         (A005). The first ``_INTRO_BARS`` bars are reserved for the opening head -- model-authored
-        framing, not a tiled device, so it never enters a recovered section (round-trip stays green)."""
+        framing, not a tiled device, so it never enters a recovered span (round-trip stays green)."""
         body = self._body(self._plan_devices(brief))
         reserved = cadence_bars | _intro_bars()
         free = [b for b in range(1, total_bars + 1) if b not in reserved]
@@ -166,7 +166,7 @@ class DeviceScheduleModel(CompositionModel):
     def emit_warnings(self, *, merged: dict, stretto: str, archetype: str) -> None:
         return None
 
-    # --- Seam 3a: content (no stated subject pair; the cell is drawn in build_sections) --
+    # --- Seam 3a: content (no stated subject pair; the cell is drawn in build_spans) --
 
     def generate_pair(self, *, brief: ResolvedBrief, tracer: Tracer) -> GeneratedSubjectPair | None:
         return None
@@ -210,13 +210,13 @@ class DeviceScheduleModel(CompositionModel):
         journey = _key_journey(blocks=blocks, home=home, cadences=cadences)
         return journey, cadences
 
-    # --- Seam 2b: sections (walk -> per-device figuration spans, expanded by the device ISA) ---
+    # --- Seam 2b: spans (walk -> per-device figuration spans, expanded by the device ISA) ---
 
-    def build_sections(
+    def build_spans(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, scoring: Scoring,
         arc: DramaturgicArc, cadences: list[CadenceSpec], key_journey: list[tuple[int, str]],
         total_bars: int, content_rng: RngSource, tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
         blocks = self._tiled_blocks(brief, total_bars, cadence_bars)
         probe: GestureCell = generate_subject_cell(
@@ -249,7 +249,7 @@ class DeviceScheduleModel(CompositionModel):
             brief=brief, figurations=figurations, harmonic_grid=harmonic_grid,
             scoring=scoring, probe=probe, cell_rng_salt=_CELL_RNG_SALT,
         )
-        return PlanSections(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid)
+        return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid)
 
     # --- Seam 3b: render (shared figure engine; solo drops the bass voice; emit the trace tree) ---
 
@@ -271,7 +271,7 @@ class DeviceScheduleModel(CompositionModel):
                 span_notes = [n for n in span_notes if n.voice == 0]
             notes.extend(span_notes)
             counts[fg.start_bar] = _voice_counts(span_notes, plan.voice_count)
-            tracer.trace_render_section(spec=fg, notes=span_notes, plan=plan)
+            tracer.trace_render_span(spec=fg, notes=span_notes, plan=plan)
         if _tracer.TRACE_ENABLED:                      # build the tree only when tracing (S13)
             self._emit_plan_tree(
                 brief=brief, plan=plan, counts=counts, bar_length=bar_length, tracer=tracer,

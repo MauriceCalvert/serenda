@@ -8,7 +8,7 @@
 # Form axis -- no composition_model.
 #
 # A suite value is EITHER a bare list of genre-preset names (the classic form) OR
-# a mapping {ensemble/forces, movements} where a movement is {genre, tempo?, ...
+# a mapping {consort/forces, movements} where a movement is {genre, tempo?, ...
 # per-movement brief overrides} -- the mapping form binds one consort across the
 # whole set and tunes each movement's performance without editing the shared genre
 # presets. Each movement names a genre preset (data/genres/<movement>.yaml).
@@ -21,7 +21,7 @@ suites:
   # ordering than the fixed suite.
   partita: [prelude, allemande, sarabande, gavotte]
   # florence: a tender consort suite conceived for alto recorder + bass viol (both
-  # soft, intimate voices), bound by the `florence` ensemble so every movement is
+  # soft, intimate voices), bound by the `florence` consort so every movement is
   # scored for that pair (compass clamp + GM programs). Allemande (flowing) -
   # Sarabande (weighted lament) - Sicilienne (pastoral 6/8 lilt) - Gigue (lively
   # 6/8 close). The two compound movements take the PERIODIC Form in 6/8 (shipped
@@ -36,7 +36,7 @@ suites:
   # leaping G-A-D opening instead, so the two 6/8 movements are distinct tunes, not
   # one melody at two speeds (operator ear, 2026-07-07).
   florence:
-    ensemble: florence
+    consort: florence
     movements:
       - {genre: allemande,  tempo: 112}
       - {genre: sarabande,  tempo: 100}

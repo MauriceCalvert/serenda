@@ -185,7 +185,7 @@ def check_figuration_invariants_accept_full_coverage():
 
 
 def check_figuration_invariants_reject_coverage_gap():
-    """Bar 11 owned by no section -- must be rejected."""
+    """Bar 11 owned by no span -- must be rejected."""
     figs = [_fig(start_bar=1, bars=10)]
     cads = [_cad(bar=13)]  # spans 12-13; bar 11 is a gap
     with pytest.raises(ValueError, match="coverage gaps"):

@@ -1,16 +1,16 @@
-# Render Mix Model — instrument, ensemble, and the REAPER host
+# Render Mix Model — instrument, consort, and the REAPER host
 
 Status: BUILT (2026-06-26) — M0-M5 implemented per the companion spec
-`docs/Tier4_Specs/render_mix.md` (instrument-mix + ensemble loader split, the
+`docs/Tier4_Specs/render_mix.md` (instrument-mix + consort loader split, the
 lead-timeline duck with the stretto exemption + dB ride, and the REAPER host
 generator). The engraved `.note` is byte-identical to the pre-mix corpus (the
-binding feeds the compass clamp exactly as `forces:` did); the M3 duck magnitudes
-(`-5 dB` + a `6`-velocity bite + `120 ms` ramp, in `data/ensembles/bfo_wind_trio.yaml`)
+binding feeds the compass clamp exactly as `instrumentation:` did); the M3 duck magnitudes
+(`-5 dB` + a `6`-velocity bite + `120 ms` ramp, in `data/consorts/bfo_wind_trio.yaml`)
 are first-guess and await an operator audition. Field-level contracts in the
 companion spec. Builds on `docs/Tier3_Design/performance_render_model.md`
 (the target-agnostic performance layer) and `docs/Tier4_Specs/performance_render.md`.
 This document adds the **mix**: how a *specific instrument* articulates, how the
-*voices of an ensemble* sit together, and how the whole thing is driven to audio
+*voices of an consort* sit together, and how the whole thing is driven to audio
 through **REAPER**. It is the data model behind the BFO solo-flute consort tuning
 done by hand on 2026-06-26, generalised so every knob is data (A003), not code.
 
@@ -21,7 +21,7 @@ Two things forced this.
 1. **The mix is hardcoded.** The note-length fills (legato / non-legato /
    staccato), the staccato velocity bite, the accompaniment softening — every
    one was a constant in `exordium_writer.py`, tuned by re-editing Python and
-   re-rendering. New instruments, new ensembles, and even a different taste on
+   re-rendering. New instruments, new consorts, and even a different taste on
    the *same* instrument all mean a code change. That is exactly the
    rules-as-data line A003 draws.
 
@@ -35,8 +35,8 @@ Two things forced this.
    its own lead is the "lifeless noodling" already on record — life is lead
    handoff and conversation, and the mix has to honour it.
 
-So the mix is two data layers (instrument character, ensemble relationships)
-plus a host adapter (REAPER), and the ensemble layer's balance is **driven by
+So the mix is two data layers (instrument character, consort relationships)
+plus a host adapter (REAPER), and the consort layer's balance is **driven by
 the composition's lead timeline**, not pinned per voice.
 
 ## 1. Four orthogonal axes
@@ -49,20 +49,20 @@ the other.
 |---|---|---|---|
 | **Target** *(exists)* | `data/humanisation/targets/<engine>.yaml` | what MIDI dialect the engine speaks (dynamic CC, keyswitch map, chord roll) | render engine |
 | **Instrument mix** *(new)* | `data/humanisation/mix/<instrument>.yaml` | how this instrument *articulates* (note lengths, staccato bite) | instrument-in-a-library |
-| **Ensemble** *(new)* | `data/ensembles/<name>.yaml` | *who* plays each voice (the binding, ex-`forces:`) **and** how they sit together (lead/duck, pan) | ensemble |
+| **Consort** *(new)* | `data/consorts/<name>.yaml` | *who* plays each voice (the binding, ex-`instrumentation:`) **and** how they sit together (lead/duck, pan) | consort |
 | **REAPER host** *(new)* | `reaper.yaml` | how to drive REAPER to audio, and where the opaque plugin state lives | machine |
 
 The separation is real, not bureaucratic: a BFO flute and a Spitfire flute speak
 different CC/keyswitch *dialects* (target) yet may *articulate* alike
 (instrument); the same flute *leads* in a solo and *cushions* in a trio
-(ensemble, not instrument); and none of that is about REAPER (host). A BFO flute
+(consort, not instrument); and none of that is about REAPER (host). A BFO flute
 on Hauptwerk would change only the target; voicing it as a quartet instead of a
-trio would change only the ensemble.
+trio would change only the consort.
 
-The **Ensemble** is the one descriptor that crosses the A005 engraving line. It
+The **Consort** is the one descriptor that crosses the A005 engraving line. It
 carries the **instrument binding** (which voice rides which instrument — the role
-the genre's inline `forces:` list plays today, which the ensemble **supersedes**:
-a genre names `ensemble: <name>` and the ensemble is the single source of truth
+the genre's inline `instrumentation:` list plays today, which the consort **supersedes**:
+a genre names `consort: <name>` and the consort is the single source of truth
 for who plays what) *and* the render-time mix (duck/pan). The loader **splits** it
 (§4): the binding facet feeds the planner's `Scoring` / compass clamp
 (composition-time, re-engraves), the mix facet feeds the render layer
@@ -121,25 +121,25 @@ The label set is the one the performance layer already chooses
 `velocity_boost` per label is the whole instrument character; a crisp baroque
 flute and a broad romantic one differ only in this table.
 
-## 4. Ensemble — the binding, dynamic roles, and balance
+## 4. Consort — the binding, dynamic roles, and balance
 
-The ensemble is the single, named selection for *who plays what* (superseding the
-genre's inline `forces:`). It assigns an instrument to each voice and defines the
+The consort is the single, named selection for *who plays what* (superseding the
+genre's inline `instrumentation:`). It assigns an instrument to each voice and defines the
 **treatment** of the two structural roles — *lead* (the voice currently carrying
 the material) and *duck* (everyone else). It does **not** pin which voice is
 which; that is the lead timeline (§5). It is **portable** (no machine paths — the
 opaque `fx_source` stays in `reaper.yaml`, §2) and **thin**: each per-voice key
-*references* a stem in an existing library; the ensemble never redefines what
+*references* a stem in an existing library; the consort never redefines what
 those files own (A007).
 
 ```yaml
-# data/ensembles/sine_recorder_trio.yaml
+# data/consorts/sine_recorder_trio.yaml
 voices:                       # pan = lateral seat, send = depth into the shared room (§6.3)
   - {index: 0, instrument: recorder_alto,  profile: recorder, mix: bfo_recorder, pan: -0.2, send: 0.18}
   - {index: 1, instrument: recorder_tenor, profile: recorder, mix: bfo_recorder, pan:  0.2, send: 0.22}
   - {index: 2, instrument: recorder_bass,  profile: recorder, mix: bfo_recorder, pan:  0.0, send: 0.28}
 # "who leads when" is NOT configured here — it is read from the composition's
-# FunctionSchedule (§5); the ensemble only defines the lead/duck treatment.
+# FunctionSchedule (§5); the consort only defines the lead/duck treatment.
 balance:
   ramp_ms: 120                # lead<->duck transition at each handoff; clamped to
                               # fit short spans (§8.4) so a fast stretto never clicks
@@ -161,21 +161,21 @@ balance:
   stem alone (→ `Scoring`, the #0074 compass clamp); `profile` / `mix` / `pan` /
   `balance` reach only the render layer, so they can never perturb the engraved
   notes. The split is enforced at the loader, not by convention.
-- **The binding supersedes `forces:`** (operator ruling 2026-06-26). The genre
-  selects `ensemble: <name>`; the ensemble's voice order is top-to-bottom, the
-  same ordering `forces[i]` meant. The genre still owns **Texture** (`voice_count`,
-  simultaneity); the ensemble owns the **Forces binding** + the mix. They join at
-  the voice count, which **must validate equal** — a 3-voice ensemble on a 4-voice
+- **The binding supersedes `instrumentation:`** (operator ruling 2026-06-26). The genre
+  selects `consort: <name>`; the consort's voice order is top-to-bottom, the
+  same ordering `instrumentation[i]` meant. The genre still owns **Texture** (`voice_count`,
+  simultaneity); the consort owns the **Instrumentation binding** + the mix. They join at
+  the voice count, which **must validate equal** — a 3-voice consort on a 4-voice
   genre is an authoring error caught at load, naming both counts.
-- Selecting a different ensemble whose instruments have different compasses (or a
-  different voice count) **re-engraves** — an ensemble is a composition *input*,
+- Selecting a different consort whose instruments have different compasses (or a
+  different voice count) **re-engraves** — an consort is a composition *input*,
   not a render skin swapped over fixed notes. Re-voicing the *same* instruments
   (duck/pan/profile only) leaves the notes byte-identical.
 - **`pan` + `send`** are static placement — a voice's seat in the room. `pan` is
   the lateral seat (track pan); `send` is the **depth**: the amount fed to the one
   shared reverb bus (§6.3), more send pushing the voice further back. Neither
   changes with the lead. The close-mic'd samples are dry by design; `send` is the
-  only depth cue, so it is the per-voice knob that stages the ensemble in space.
+  only depth cue, so it is the per-voice knob that stages the consort in space.
 - **`balance.lead` / `balance.duck`** are the dynamic part. The *leader of a
   span* plays its instrument's articulation at `level_db: 0`; the others are
   ducked `level_db` lower, attack-trimmed, and pushed toward legato so they sink
@@ -245,7 +245,7 @@ The mix produces, per voice, two new things on top of the performance layer's
 2. **Per-span articulation + velocity** already realised by the played-length
    phrasing (`_apply_played_length`, formerly `_apply_keyswitch_phrasing`), now
    reading `fill`/`trim` from the instrument + the active role instead of
-   constants -- for every ensemble render, not only keyswitch targets (operator
+   constants -- for every consort render, not only keyswitch targets (operator
    2026-07-09).
 
 `pan` is a static track pan (VOLPAN) in the generated project. Nothing in 1–2 is
@@ -283,22 +283,22 @@ Every value is data and every input (the composition, the lead timeline) is
 deterministic, so a piece + a set of four descriptors renders identically every
 time — the mix sits past the A005 engraving boundary like the rest of the
 performance layer, but stays pinnable. The lead timeline is a pure function of
-the FormalPlan; the duck is a pure function of the timeline and the ensemble.
+the FormalPlan; the duck is a pure function of the timeline and the consort.
 
 ## 8. What the goal requires that this design does not yet solve
 
 Stated up front (CLAUDE.md "Designing"). Build-blocking gaps first, then the
 decisions to pin, then what is deliberately out of scope.
 
-1. **Per-voice instruments — the ensemble is the binding, but two consumers
+1. **Per-voice instruments — the consort is the binding, but two consumers
    still assume one instrument.** Resolved shape (operator ruling 2026-06-26):
-   `data/ensembles/<name>.yaml` is a first-class bundle that **supersedes**
-   `forces:` and is *split at the loader* across the A005 line — the `instrument`
+   `data/consorts/<name>.yaml` is a first-class bundle that **supersedes**
+   `instrumentation:` and is *split at the loader* across the A005 line — the `instrument`
    stems feed the planner's `Scoring`/compass clamp (compose), the `profile` /
    `mix` / `pan` / `balance` feed the render layer (§4). What that resolution does
    *not* yet build:
-   - **The bundle, the loader-split, and the count guard.** There is no ensemble
-     loader yet, no `ensemble:` key on the genre, and nothing validates
+   - **The bundle, the loader-split, and the count guard.** There is no consort
+     loader yet, no `consort:` key on the genre, and nothing validates
      `len(voices) == voice_count`. The split must be machine-enforced (the planner
      receives the `instrument` stems *only*, never a render field) or a careless
      consumer breaks byte-reproducibility. This is the composition-side half and
@@ -311,8 +311,8 @@ decisions to pin, then what is deliberately out of scope.
      distinct instrument from the host's `fx_sources` map and key it in as
      `prototype_for(instrument_of(voice_i))`, not clone one N times.
 
-   Until both land the ensemble is the BFO trio's degenerate case (one
-   instrument); the count guard is what makes a mixed ensemble fail loud rather
+   Until both land the consort is the BFO trio's degenerate case (one
+   instrument); the count guard is what makes a mixed consort fail loud rather
    than silently mono-timbre every voice on voice 0. §9 M4b.
 
 2. **The opaque plugin state stays human — and the copy-not-author mechanism is
@@ -345,7 +345,7 @@ decisions to pin, then what is deliberately out of scope.
      is the lead unit, so this is a documented property, not a defect.
 
 4. **The handoff ramp — resolved: data field + clamp (agreed 2026-06-26).** The
-   lead↔duck transition is the ensemble field `balance.ramp_ms` — milliseconds,
+   lead↔duck transition is the consort field `balance.ramp_ms` — milliseconds,
    tempo-independent like `tail_ms` / `chord_roll_ms` — with an obvious default.
    The resolver clamps the *effective* ramp at each handoff so it can never exceed
    the span it sits in: a handoff gives each side **at most half the shorter
@@ -383,7 +383,7 @@ decisions to pin, then what is deliberately out of scope.
 6. **Reverb — now in scope: one shared convolution send bus (operator ruling
    2026-06-26, reversing the earlier deferral).** The room is realised as a single
    shared ReaVerb aux fed by per-voice sends (§6.3), with `send` as the depth knob
-   (portable ensemble data) and the saved `reverb_bus` carrying the IR + pre-delay
+   (portable consort data) and the saved `reverb_bus` carrying the IR + pre-delay
    + return EQ (host, configure-once — Option A, reusing the §8.2 boundary). What
    this still needs built:
    - **`reaper_render.py` grows the bus + send topology.** Today it only writes
@@ -392,7 +392,7 @@ decisions to pin, then what is deliberately out of scope.
      touches REAPER track-send routing.
    - **The single-bus invariant is asserted, not optional.** Exactly one reverb
      aux per render; the generator rejects any attempt at a per-track room.
-   - **`send` joins the portable ensemble schema** (next to `pan`); its unit
+   - **`send` joins the portable consort schema** (next to `pan`); its unit
      (0..1 fraction vs send-dB) is a Tier4 pin. Pre-delay / EQ stay baked in the
      saved bus, not data (the Option-A trade).
 
@@ -408,7 +408,7 @@ decisions to pin, then what is deliberately out of scope.
 
 - **M0 — descriptors + loader (the split point).** The new schemas + a validated
   loader (defensive against faulty YAML), wired to nothing. The loader is where
-  the ensemble is split across the A005 line — it must expose the `instrument`
+  the consort is split across the A005 line — it must expose the `instrument`
   binding and the render facet through *separate* surfaces so the planner can
   never reach a render field. Falsifiable: the loader rejects a bad fill / unknown
   role / missing instrument / `len(voices) != voice_count`.
@@ -416,12 +416,12 @@ decisions to pin, then what is deliberately out of scope.
   boost / rest-threshold out of `exordium_writer.py` into
   `mix/bfo_solo_flute.yaml`; the keyswitch phrasing reads the instrument. Byte
   reproduction of the current BFO render proves the move is faithful.
-- **M2 — ensemble supersedes `forces:` (binding + pan + fixed lead).** The genre
-  selects `ensemble: <name>`; the binding facet feeds `Scoring` (so the existing
-  consort path / compass clamp is driven by the ensemble, not the inline
-  `forces:`), and the render facet wires voices → pan + a *static* lead voice
-  (today's `voice 0`) with the lead/duck treatment. The existing `forces:` corpus
-  must byte-reproduce when expressed as an equivalent ensemble (the migration is
+- **M2 — consort supersedes `instrumentation:` (binding + pan + fixed lead).** The genre
+  selects `consort: <name>`; the binding facet feeds `Scoring` (so the existing
+  consort path / compass clamp is driven by the consort, not the inline
+  `instrumentation:`), and the render facet wires voices → pan + a *static* lead voice
+  (today's `voice 0`) with the lead/duck treatment. The existing `instrumentation:` corpus
+  must byte-reproduce when expressed as an equivalent consort (the migration is
   faithful), and the count guard rejects a mismatched pairing. Proves the binding
   and the role machinery before the timeline.
 - **M3 — the lead timeline.** Replace the static `_LEAD_VOICE_CHANNEL` pin with

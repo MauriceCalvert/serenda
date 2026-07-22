@@ -63,14 +63,14 @@ design — while the SCHEDULE (the form) is per type.
 |---|---|---|
 | `resolve_total_bars` | walk the schedule → device chain → **length = Σ per-device span** (§1.2) | A005 (planner) |
 | `plan_spine` | tile devices into bar blocks; derive the key journey (a fifth per `D.modulate`) | A005 |
-| `build_sections` | **expand** each block: device ISA → verb schedule → `FigurationSpec`s; select rules-in-scope; **build the trace tree**; plan the harmonic grid | A005 |
+| `build_spans` | **expand** each block: device ISA → verb schedule → `FigurationSpec`s; select rules-in-scope; **build the trace tree**; plan the harmonic grid | A005 |
 | `render_body` | realise each `FigurationSpec` (pure); report per-section note counts to the tracer | none (pure) |
 | `_gate_and_score` | the piece checker enforces the global rules; scores | none |
 | `tracer.write` | serialise the trace tree (+ faults/scores footer) | none |
 
 All draws (verb selection where a device draws, cadence tells) happen in the planner and are
 frozen into the `FigurationSpec`/`CadenceSpec`; `render_body` is a pure function of the frozen
-plan (A005/A008). The trace tree is built in `build_sections` from data known there; the render
+plan (A005/A008). The trace tree is built in `build_spans` from data known there; the render
 note-counts are merged at serialise time (§8.4).
 
 ### 1.2 Length model — R is the sole length knob
@@ -321,9 +321,9 @@ SCORES  <k=v …>                                                            (fo
   and `render_tree(root) -> str` (box-drawing via `│`/`├─`/`└─`
   code-point escapes — L019 keeps source ASCII), plus the `LEGEND` constant.
 - New `device_schedule/plan_tree.py`: pure `build_plan_tree(...) -> TraceNode` from
-  (brief, walk, blocks, verb schedule, rules-in-scope, harmonic grid). Built in `build_sections`
+  (brief, walk, blocks, verb schedule, rules-in-scope, harmonic grid). Built in `build_spans`
   and handed over via `tracer.trace_tree(root)`.
-- `tracer_pipeline.py`: `trace_tree(root)` stores the root; `trace_render_section` also records
+- `tracer_pipeline.py`: `trace_tree(root)` stores the root; `trace_render_span` also records
   per-section counts keyed by `start_bar`; `get_output()` — **if a tree root is present** — emits
   `LEGEND + render_tree(root, counts) + FAULTS/SCORES footer`; **otherwise the flat lines,
   unchanged** for every other model. `tracer.py` (facade) + `NullTracer` gain the `trace_tree`
@@ -394,7 +394,7 @@ SCORES  smoothness=0.146  mean_interval=4.30st  harmonic_quality=0.571  key_corr
 
 | module | change |
 |---|---|
-| `composition_model/device_schedule_model.py` | `_realize` → data-driven via `device_isa`; `resolve_total_bars` → clean Σ `span_bars` over the walked chain (§1.2), dropping `_DEVICE_SPAN_BARS`/`_CADENCE_ALLOWANCE_BARS`; `build_sections` builds+emits the tree; spin devices set `develop`; `sequence.up` ascends |
+| `composition_model/device_schedule_model.py` | `_realize` → data-driven via `device_isa`; `resolve_total_bars` → clean Σ `span_bars` over the walked chain (§1.2), dropping `_DEVICE_SPAN_BARS`/`_CADENCE_ALLOWANCE_BARS`; `build_spans` builds+emits the tree; spin devices set `develop`; `sequence.up` ascends |
 | `common/domain_plan.py` | `FigurationSpec.spun_develop` enum gains `"ascend"` (+ the `__post_init__` assert) |
 | `figuration/figuration_spun_cell.py` | add `spin_bar_ascend` (mirror of `spin_bar_descend`) |
 | `figuration/figuration_spun_gesture.py` | dispatch `spun_develop=="ascend"` → `spin_bar_ascend` |
@@ -504,7 +504,7 @@ minimally with the frozen interfaces preserved. Each is a *narrowing*, not a red
   `C:G D`; the function tag (T/PD/D) is `HarmonicSlot.function` verbatim. `HarmonicSlot.numeral`
   (roman) is not read. D003 still holds -- chord + function are legible without source.
 
-- **The tree is built in `render_body` (with render counts baked in), not in `build_sections`
+- **The tree is built in `render_body` (with render counts baked in), not in `build_spans`
   with a serialise-time count-merge.** The counts are a render fact and the frozen
   `render_tree(root: TraceNode)` / `trace_tree(root: TraceNode)` signatures carry no counts
   channel (and `TraceNode` is deliberately music-agnostic, S8.4). Building the tree in

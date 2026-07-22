@@ -255,7 +255,7 @@ def check_keyswitch_uses_per_voice_instrument_map(tmp_path: Path) -> None:
     # 88 = e6). The emitter must arm EACH voice at its own switch note, not one
     # global target map for both -- a mixed VPO consort places its switch keys at
     # different octaves to clear each instrument's range.
-    from mix.ensemble import DuckTreatment
+    from mix.consort import DuckTreatment
     from mix.instrument_mix import InstrumentMix
     from mix.mix_resolve_types import MixPlan, VoicePhrasing
     v0 = InstrumentMix(name="hi", keyswitch={"staccato": 40})
@@ -286,11 +286,11 @@ def check_keyswitch_uses_per_voice_instrument_map(tmp_path: Path) -> None:
     assert v1_ks == {88}, f"voice 1 must arm its own staccato switch (88); got {v1_ks}"
 
 
-def check_non_ks_voice_in_ks_ensemble_arms_nothing(tmp_path: Path) -> None:
+def check_non_ks_voice_in_ks_consort_arms_nothing(tmp_path: Path) -> None:
     # A voice whose instrument has NO keyswitch map (a VCSL patch) must arm NO
     # switch notes even under a keyswitch-mode target -- otherwise a c2/e2 switch
     # would SOUND on a non-KS patch. Per-voice gating, not piece-global.
-    from mix.ensemble import DuckTreatment
+    from mix.consort import DuckTreatment
     from mix.instrument_mix import InstrumentMix
     from mix.mix_resolve_types import MixPlan, VoicePhrasing
     v0 = InstrumentMix(name="novks")   # no keyswitch map

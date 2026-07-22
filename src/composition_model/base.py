@@ -10,9 +10,9 @@ the three coupling seams the S11 code review identified:
                 exordium recipe (prepare_exordium), how it builds the key
                 journey (journey_labels), what brief-time warnings it
                 emits (emit_warnings).
-  2. plan     -- its section grammar and invariant subset (build_sections).
+  2. plan     -- its span grammar and invariant subset (build_spans).
   3. render   -- whether it needs a subject pair (generate_pair) and how it
-                renders its body sections (render_body).
+                renders its body spans (render_body).
 
 Everything else (cadence planning, the harmonic spine, humanisation, the
 checker, the final sort + writers) is genre-agnostic and stays in the
@@ -60,10 +60,10 @@ class ModelKnobs:
 
 
 @dataclass(frozen=True)
-class PlanSections:
-    """A model's planned sections + the harmonic grid built over them. The
+class PlanSpans:
+    """A model's planned spans + the harmonic grid built over them. The
     imitative model fills entries/episodes and leaves figurations empty; the
-    figuration model does the reverse. The genre_pluralism R1 typed-sections
+    figuration model does the reverse. The genre_pluralism R1 typed-spans
     generalisation lives, for now, in these three parallel lists."""
 
     entries: list[EntrySpec]
@@ -80,11 +80,11 @@ class CompositionModel(ABC):
     name: str
 
     #: Minimum semitone overlap the grammar needs between ADJACENT voices'
-    #: instrument ambitus. 0 (the default) means no requirement: a melody +
+    #: instrument compass. 0 (the default) means no requirement: a melody +
     #: accompaniment or keyboard grammar does not interweave, so its voices may
     #: sit in wholly separate registers. A POSITIVE value means the voices must
     #: SHARE register to fulfil the grammar (interweaving counterpoint) -- checked
-    #: before generation (`driver_pipeline._assert_ambitus_overlap`) so an ensemble
+    #: before generation (`driver_pipeline._assert_compass_overlap`) so an consort
     #: that cannot possibly interweave fails fast with a clear message instead of
     #: the generator being forced into parallel perfects (D013).
     min_voice_overlap_semitones: int = 0
@@ -169,7 +169,7 @@ class CompositionModel(ABC):
         + the arc-driven `plan_cadences`. A model whose *time-governor*
         differs (the periodic model's binary I->V || V->I motion, with a
         structural medial cadence at the midpoint) overrides this; the
-        genre_pluralism R1 "model-defined sections" seam at the spine."""
+        genre_pluralism R1 "model-defined spans" seam at the spine."""
         key_journey: list[tuple[int, str]] = allocate_key_bars(
             keys=brief.subject_key_path,
             total_bars=total_bars,
@@ -203,14 +203,14 @@ class CompositionModel(ABC):
         model overrides this to snap each arrival onto a development-entry start, so
         no entry or episode straddles a key change and every note's degree frame
         matches its slot's key (the engraver can spell it). Applied by
-        `formal_planner` before the sections AND the trace, so the aligned journey is
+        `formal_planner` before the spans AND the trace, so the aligned journey is
         the single source of truth."""
         return key_journey
 
-    # --- Seam 2b: sections ---------------------------------------------------
+    # --- Seam 2b: spans ---------------------------------------------------
 
     @abstractmethod
-    def build_sections(
+    def build_spans(
         self,
         *,
         brief: ResolvedBrief,
@@ -222,8 +222,8 @@ class CompositionModel(ABC):
         total_bars: int,
         content_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
-        """Build the model's sections, validate its invariant subset, and
+    ) -> PlanSpans:
+        """Build the model's spans, validate its invariant subset, and
         build the harmonic grid over them.
 
         `content_rng` is the planner's surface-content variety stream (A005:
@@ -244,16 +244,16 @@ class CompositionModel(ABC):
         bar_length: Fraction,
         tracer: Tracer,
     ) -> list[Note]:
-        """Render the model's body sections (everything but the shared
+        """Render the model's body spans (everything but the shared
         cadences and the shared adaptive episodes the driver renders)."""
 
     # --- Seam 3c: performance (A004) -----------------------------------------
 
     def reprise_bars(self, *, plan: FormalPlan) -> list[tuple[int, int]]:
-        """The repeated sections, as inclusive 1-based bar ranges, in
+        """The repeated spans, as inclusive 1-based bar ranges, in
         performance order. A004: repeats are *performance*, not composition --
         the composed notes (the .note, the checker, the scorer) stay
-        each-section-once; only the rendered .mid sounds each listed range
+        each-span-once; only the rendered .mid sounds each listed range
         twice (||: range :||). The default is no repeats (the through-composed
         imitative and figuration models). The periodic model returns its two
         binary halves, so the dance is heard ||: A :||: B :|| -- the defining

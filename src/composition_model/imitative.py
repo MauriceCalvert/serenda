@@ -38,10 +38,10 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from episode.episode_planner import plan_episodes
 from exordium.exordium_recipe import load_recipe
-from exordium.exordium_section import render_exordium
+from exordium.exordium_span import render_exordium
 from entry.entry_renderer import render_entry
 from planner import entry_planner, key_journey_resolver
 from planner.entry_planner_octaves import seam_octave_shift
@@ -129,7 +129,7 @@ class ImitativeModel(CompositionModel):
     name = "imitative"
 
     # invention / sinfonia / ricercar INTERWEAVE: each voice states the subject and
-    # they trade and cross, which is impossible unless their ambitus overlap.
+    # they trade and cross, which is impossible unless their compass overlap.
     # Empirically the parallel-perfect (D013) error rate tracks the overlap
     # (violin+cello 19 st and flute+cello 14 st compose clean; the recorder duo at
     # 11 st is borderline-but-viable; an oboe over a contrabass violone at 0 st fails
@@ -279,7 +279,7 @@ class ImitativeModel(CompositionModel):
             voice_count=voice_count, cadences=cadences,
         )
 
-    def build_sections(
+    def build_spans(
         self,
         *,
         brief: ResolvedBrief,
@@ -292,7 +292,7 @@ class ImitativeModel(CompositionModel):
         content_rng: "RngSource",  # unused: the imitative body is subject-
                                        # derived, not a seed-varying surface
         tracer: Tracer = NULL_TRACER,
-    ) -> PlanSections:
+    ) -> PlanSpans:
         assert pair is not None, "the imitative model needs a subject pair"
         entry_voice_order: list[int] | None = None
         if SEED_FORM_VARIES_VOICE_ORDER:
@@ -344,7 +344,7 @@ class ImitativeModel(CompositionModel):
             pair=pair,
             tracer=tracer,
         )
-        return PlanSections(
+        return PlanSpans(
             entries=entries,
             episodes=episodes,
             figurations=[],
@@ -379,11 +379,11 @@ class ImitativeModel(CompositionModel):
         )
         notes.extend(exordium_notes)
         for e in exposition:
-            section_notes: list[Note] = [
+            span_notes: list[Note] = [
                 n for n in exordium_notes
                 if (e.bar - 1) * bl <= n.onset < (e.bar - 1 + e.entry_bars) * bl
             ]
-            tracer.trace_render_section(spec=e, notes=section_notes, plan=plan)
+            tracer.trace_render_span(spec=e, notes=span_notes, plan=plan)
 
         for e in development:
             # Reseat the entry's octave against the realised predecessor when its
@@ -398,7 +398,7 @@ class ImitativeModel(CompositionModel):
                 scoring=scoring,
             )
             notes.extend(entry_notes)
-            tracer.trace_render_section(spec=e, notes=entry_notes, plan=plan)
+            tracer.trace_render_span(spec=e, notes=entry_notes, plan=plan)
             tracer.trace_decision(
                 f"L2d Entry bar {e.bar}: treatment={e.treatment} "
                 f"delay={e.delay} octaves={ {v: o[0] for v, o in e.octaves.items()} }"

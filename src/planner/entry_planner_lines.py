@@ -1,7 +1,7 @@
 """Treatment selection and the line/octave assignment per treatment.
 
 Splits out of entry_planner.py under the M008 size law. Chooses the
-treatment for a section/tension, maps a voice under a treatment to the
+treatment for a span/tension, maps a voice under a treatment to the
 (degrees, pitch_levels) it plays, mirrors the inversion, and fits each
 active voice's register before assigning explicit octaves.
 """
@@ -25,7 +25,7 @@ STRETTO_DEV_TENSION: float = 0.75    # stretto only near the dramaturgic peak
 
 
 def treatment_for(
-    section: str,
+    span: str,
     tension: float,
     voice_count: int,
     pair: GeneratedSubjectPair,
@@ -44,9 +44,9 @@ def treatment_for(
     device is admitted only if some anchor candidate renders fault-free, else the
     entry falls back to statement (v1.1 item 2, finding #0009)."""
     stretto_viable: bool = pair.stretto_offset is not None
-    if section == "exposition":
+    if span == "exposition":
         return "statement"
-    if section == "development":
+    if span == "development":
         if tension >= STRETTO_DEV_TENSION and voice_count >= 2:
             # The peak deploys the tightest device: a stretto if the pair admits
             # one, else the subject inverted against itself.
@@ -57,13 +57,13 @@ def treatment_for(
         ):
             return "inversion"
         return "statement"
-    if section == "peroration":
+    if span == "peroration":
         # The climactic entry driving into the close: the tightest statement (a
         # stretto) when viable, else a plain statement.
         if voice_count >= 2 and stretto_viable:
             return "stretto"
         return "statement"
-    assert False, f"Unknown section {section!r}"
+    assert False, f"Unknown span {span!r}"
 
 
 def _inversion_octaves(

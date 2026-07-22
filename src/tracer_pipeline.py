@@ -77,7 +77,7 @@ class PipelineTracer:
         if not TRACE_ENABLED: return   # noqa: E701  (one-line guard: M008 footprint)
         self._tree = TraceTreeSink(root)
 
-    def trace_render_section(
+    def trace_render_span(
         self,
         spec: EntrySpec | EpisodeSpec | CadenceSpec | FigurationSpec,
         notes: list[Note],

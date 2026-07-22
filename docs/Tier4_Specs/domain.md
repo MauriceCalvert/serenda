@@ -427,7 +427,7 @@ instrument is:
   (`forces.breath`), which opens a rest when a wind line overruns its breath.
 - **Stylistic leap** — `IntervalVocabulary.max_leap_semitones` (from the affect),
   clamped at generation.
-- **Instrument identity** — the piece's `forces` / `ensemble` (the annotation
+- **Instrument identity** — the piece's `forces` / `consort` (the annotation
   header's Instrument row); a bare keyboard reads `harpsichord`.
 
 ### IntervalVocabulary

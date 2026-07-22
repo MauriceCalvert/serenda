@@ -56,7 +56,7 @@ def _build_channel_track(
         curves.get(ch) if curves is not None else None
     )
     # The effective keyswitch map for THIS voice: its instrument's own map when an
-    # ensemble mix is present (each VPO instrument's `-KS` patch places its switch
+    # consort mix is present (each VPO instrument's `-KS` patch places its switch
     # keys at a different octave, so a mixed consort needs per-voice maps, and a
     # non-KS voice's empty map simply arms nothing), else the target's map (the
     # single-instrument / no-mix audition path).
@@ -153,12 +153,12 @@ def _build_mid(
     `dynamic` ControlCurve, the curve is densified to the target's dynamic CC;
     when a `keyswitch`-mode target is supplied with per-voice articulation
     labels, each labelled note arms its keyswitch a tick before onset. `mix` (a
-    render-mix `MixPlan`) sets each ENSEMBLE note's played LENGTH and velocity
+    render-mix `MixPlan`) sets each CONSORT note's played LENGTH and velocity
     from its voice's instrument articulation and its lead/duck role (render_mix
     spec section 5.1) -- for any target, the Sforzando velocity/duration audition
     path included, since played-length is a note-length change, not a keyswitch
     (operator 2026-07-09); absent a `mix` or the labels, the note lengths are left
-    as composed. **With no ensemble `mix` and no target the bytes are identical to
+    as composed. **With no consort `mix` and no target the bytes are identical to
     today**: the keyboard corpus path supplies neither, so the emit and
     played-length branches are skipped and the note ordering is unchanged (kind_order
     program=-1, cc/ks/note_off=0, note_on=1; the cc/ks kind 0 only ever appears

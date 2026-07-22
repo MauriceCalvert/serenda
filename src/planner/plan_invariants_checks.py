@@ -31,7 +31,7 @@ def build_plan_owners(
     cadences: list[CadenceSpec],
     total_bars: int,
 ) -> dict[int, list[str]]:
-    """Build the imitative coverage map: bar -> owning sections."""
+    """Build the imitative coverage map: bar -> owning spans."""
     owners: dict[int, list[str]] = {b: [] for b in range(1, total_bars + 1)}
     for e in entries:
         for b in _entry_range(e):
@@ -56,8 +56,8 @@ def assert_coverage(
 ) -> None:
     """Raise on any uncovered bar (gap) or multiply-owned bar (overlap).
 
-    gap_label / overlap_label prefix the messages ("Coverage"/"Section" for the
-    imitative plan, "Figuration coverage"/"Figuration section" for figuration),
+    gap_label / overlap_label prefix the messages ("Coverage"/"Span" for the
+    imitative plan, "Figuration coverage"/"Figuration span" for figuration),
     so the raised strings stay byte-identical to the two former inline blocks."""
     gaps: list[int] = [b for b, o in owners.items() if len(o) == 0]
     if gaps:

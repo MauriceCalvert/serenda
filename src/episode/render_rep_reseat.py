@@ -105,8 +105,8 @@ def reseat_rep_seams(
     """Return *results* with each voice's over-leaping repetition seams closed by
     a whole-octave register-continuity shift (#0159). Walks each structural voice
     left to right; the FIRST rep's OPENING seam is reseated against `ctx.prev_seam`
-    -- the preceding section's (cadence/entry/episode) sounded vertical, the same
-    #0008 seam authority the start-seam parallel veto reads -- so the between-section
+    -- the preceding span's (cadence/entry/episode) sounded vertical, the same
+    #0008 seam authority the start-seam parallel veto reads -- so the between-span
     opening leap is closed too (#0160), not only the within-episode rep seams. Fires
     only on a breach of the actuator's physical leap ceiling, so a clean episode is
     byte-identical."""
@@ -120,10 +120,10 @@ def reseat_rep_seams(
         ceiling: int | None = scoring.voice_capability(voice).max_leap
         if ceiling is None:
             continue
-        # #0160: seed the continuity walk from the section boundary so the episode's
+        # #0160: seed the continuity walk from the span boundary so the episode's
         # OPENING seam (against the preceding cadence/entry/episode) is reseated, not
         # just the interior rep seams. None when there is no preceding vertical (the
-        # very first section) -> the opening rep is left alone, as before.
+        # very first span) -> the opening rep is left alone, as before.
         prev_last: int | None = (
             ctx.prev_seam.get(voice) if ctx.prev_seam is not None else None
         )
