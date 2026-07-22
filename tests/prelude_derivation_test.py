@@ -15,18 +15,27 @@ from fractions import Fraction
 import pytest
 
 from common.domain import GestureCell
-from planner.derivation_scheduler import build_derivation_ledger
+from planner.derivation_scheduler import build_derivation_ledger, derivation_regions
+from planner.key_planner import dominant, key_at_bar
 from planner.material_ledger import derived_fraction, ledger_to_specs
 
 E = Fraction(1, 8)
 _HEAD = GestureCell(intervals=(3, -2), durations=(E, E, E))
 _CS_BODY = GestureCell(intervals=(-1, 1, -2), durations=(E, E, E, E))   # distinct from A
 _BODY = 38   # a 40-bar piece with a 2-bar final cadence
+_HOME = "Dm"
+
+
+def _journey(body: int = _BODY) -> list[tuple[int, str]]:
+    # Home -> dominant -> home, anchored to the derivation regions (as plan_spine builds it).
+    r = derivation_regions(body_end=body)
+    return [(1, _HOME), (r.dom_start, dominant(key=_HOME)), (r.reprise_start, _HOME)]
 
 
 def _ledger(seed: int = 42, body: int = _BODY):
     return build_derivation_ledger(
-        head=_HEAD, cs_body=_CS_BODY, body_end=body, content_rng=random.Random(seed),
+        head=_HEAD, cs_body=_CS_BODY, body_end=body,
+        key_journey=_journey(body), content_rng=random.Random(seed),
     )
 
 
@@ -47,9 +56,40 @@ def _chain_len(entries, i: int) -> int:
 def check_tiles_body_and_specs_carry_pins() -> None:
     entries = _ledger()
     assert [e.bar for e in entries] == list(range(1, _BODY + 1))
-    specs = ledger_to_specs(entries=entries, home_key="Dm")
+    specs = ledger_to_specs(entries=entries, key_journey=_journey())
     assert all(s.bars == 1 and s.spun_cell is not None and s.elaborate for s in specs)
     assert any(s.anchor_bar is not None for s in specs)
+
+
+def check_key_journey_modulates_and_areas_open_on_local_tonic() -> None:
+    # Task 2 -- the audible passing key journey (home -> dominant -> home). Each area OPENS
+    # on its local tonic (degree 1); the RETURN sits wholly in the dominant and ENDS on the
+    # local tonic (=> v->i into the home reprise); the specs' from_key travels with the grid.
+    journey = _journey()
+    entries = _ledger()
+    r = derivation_regions(body_end=_BODY)
+    dom = dominant(key=_HOME)
+    assert entries[r.dom_start - 1].degree == 1        # departure opens on the dominant tonic
+    assert entries[r.reprise_start - 1].degree == 1    # reprise opens on the home tonic
+    assert key_at_bar(key_journey=journey, bar=r.ret_start) == dom
+    assert key_at_bar(key_journey=journey, bar=r.ret_end) == dom
+    assert entries[r.ret_end - 1].degree == 1          # dominant area ends on its local tonic
+    specs = ledger_to_specs(entries=entries, key_journey=journey)
+    assert {s.from_key for s in specs} == {_HOME, dom}         # the piece modulates
+    assert specs[0].from_key == _HOME                          # opens home
+    assert specs[r.dom_start - 1].from_key == dom              # departs to the dominant
+    assert specs[r.reprise_start - 1].from_key == _HOME        # returns home for the reprise
+
+
+def check_return_region_must_sit_in_one_non_home_area() -> None:
+    # Falsifiable (E007): the RETURN must sit wholly in a single NON-home key area (the
+    # dominant excursion). A single-key journey keys the RETURN home -> reject, so the
+    # modulation invariant cannot silently regress to a one-key prelude.
+    with pytest.raises(AssertionError):
+        build_derivation_ledger(
+            head=_HEAD, cs_body=_CS_BODY, body_end=_BODY,
+            key_journey=[(1, _HOME)], content_rng=random.Random(1),
+        )
 
 
 def check_two_distinct_roots_opening_then_moves() -> None:
