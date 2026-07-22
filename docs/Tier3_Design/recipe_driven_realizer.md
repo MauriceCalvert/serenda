@@ -2,16 +2,16 @@
 
 Status: DESIGN (E001 — full end-to-end design before code). No code in this document.
 Supersedes: the note-making role of `figuration/rhythm_budget.py` + the emergent-contour
-figure families, and the `verb_isa` delegation seam, for genres routed through the
+figure families, and the `figure_isa` delegation seam, for genres routed through the
 device-schedule VM. Owner engine stays: `device_schedule` VM (planner), `cadence` engine,
 subject generator, `HarmonicGrid`, `spell_and_emit`, `find_pair_parallels`.
 
 Design lineage: synthesis of three proposals. CORE = the pure-function-per-primitive engine
 (Angle B). Grafted on: carry-alongside recipe plumbing, per-field determinism salts, the
-single-knob dark rollout, and the inverse-of-`verb_shapes` construction invariant (Angle A); the
+single-knob dark rollout, and the inverse-of-`figure_shapes` construction invariant (Angle A); the
 falsifiable pre-emit construction contract, the runner/holder role model, and the honest per-bar
-verb trace (Angle C). Rejected: Angle A's float golden-ratio (Weyl) selector (byte-identity
-hazard + asymptotic starvation on short spans); Angle A's `VerbProgram` intermediate; Angle C's
+figure trace (Angle C). Rejected: Angle A's float golden-ratio (Weyl) selector (byte-identity
+hazard + asymptotic starvation on short spans); Angle A's `FigureProgram` intermediate; Angle C's
 deferred whole-piece single spell (a D008 cross-seam-parallel trap) — both deferred, not adopted,
 in v1.
 
@@ -19,7 +19,7 @@ This revision folds every adversarial-review finding verified against source thi
 line/predicate claims below were read, not assumed). The four load-bearing corrections are: (a)
 the four inverse-contract constants are **hoisted to `common/constants.py`** so the realizer never
 imports `analysis/` (A009) and never duplicates a constant (L002/L017); (b) an **arch arpeggio
-that turns around re-DETECTs as `V.osc_axis`** — confirmed against `verb_shapes_osc.osc_mask`
+that turns around re-DETECTs as `F.osc_axis`** — confirmed against `figure_shapes_osc.osc_mask`
 (fires on `toks[i].midi == toks[i+2].midi`) — so `broken_chord` lays **monotonic** runs and
 reproduces arch at phrase granularity; (c) the **bar-budget run-packing loop is pinned** (§5.0);
 (d) the round-trip gate gains a **harmony-agreement pre-gate, precision floors, an explicit
@@ -29,20 +29,20 @@ prescription-emitter + ingestion path, and a pipeline-calibrated LAYER-1 predica
 
 ## 1. Problem and root cause — the delegation seam
 
-The pipeline mines a **grammar** (device schedule + per-verb recipes + subject cell) and throws
+The pipeline mines a **grammar** (device schedule + per-figure recipes + subject cell) and throws
 most of it away at generation time. The note surface is **not** a function of the mined grammar;
 it is a function of a hand-tuned budget computer. The failure is one seam, failing in three places:
 
-1. **It dies at LOAD.** `grammar_recipes._verb` constructs `VerbRecipe(name, realize)` reading
-   **only** `raw["realize"]` (validated against `verb_isa.PRIMITIVES`). Every mined key —
+1. **It dies at LOAD.** `grammar_recipes._figure` constructs `FigureRecipe(name, realize)` reading
+   **only** `raw["realize"]` (validated against `figure_isa.PRIMITIVES`). Every mined key —
    `currency`, `contour`, `direction`, `axis_interval`, `notes_per_run`, `evidence` — is silently
-   discarded before the executor runs. `recipe_types.VerbRecipe` is frozen with exactly two fields.
+   discarded before the executor runs. `recipe_types.FigureRecipe` is frozen with exactly two fields.
 
 2. **It dies at DISPATCH.** `device_schedule_model.render_body` (lines 230-235) calls
    `render_figuration(spec=fg, ..., figure_family=family, tracer=tracer)`, where `family` comes
    from `FigurationSpec.figure_family` (set by `device_isa._spin`/`_pedal` to the hardcoded strings
-   `"spun_dialogue"` / `"pedal"`). No `VerbRecipe`, no mined distribution, **no RNG** cross this
-   boundary. `verb_isa.bind_verb` is dead code (grep-confirmed never called).
+   `"spun_dialogue"` / `"pedal"`). No `FigureRecipe`, no mined distribution, **no RNG** cross this
+   boundary. `figure_isa.bind_figure` is dead code (grep-confirmed never called).
 
 3. **It dies at NOTE-MAKING.** The family renderer computes rhythm from `rhythm_budget.py` (linear
    density arc `FIGURATION_SOPRANO_DENSITY_CALM=2.0 -> _PEAK=2.75` + bass-complement band) and an
@@ -52,7 +52,7 @@ it is a function of a hand-tuned budget computer. The failure is one seam, faili
    bariolage's six fixed figures).
 
 **Root cause (one sentence):** the executor selects a note-maker by a **family string** and the
-note-maker **computes** its surface from an internal budget, so the mined per-verb distributions
+note-maker **computes** its surface from an internal budget, so the mined per-figure distributions
 have no consumer — dropped at load, absent at dispatch, re-invented at note-making. The fix is not
 to patch any one family; it is to replace the family-string delegation with a **recipe-driven
 realizer** whose only note-shape input is the mined distribution, resolved deterministically by
@@ -66,7 +66,7 @@ position. This is a design defect against **A003** (rules-are-data), **A002** (o
 ### 2.1 Goal
 
 A from-scratch, deterministic **figuration realizer** that makes the note surface a function of the
-mined grammar. A `FigurationSpec` span + the mined `MinedVerbRecipe` for its verb(s) + the
+mined grammar. A `FigurationSpec` span + the mined `MinedFigureRecipe` for its figure(s) + the
 `HarmonicGrid` + the span's **position** deterministically produce the `list[Note]` for that span —
 every note value, contour, run length, and oscillation reach drawn from the mined distributions,
 every pitch computed by explicit octave (L025). Same seed produces byte-identical output; the
@@ -91,28 +91,28 @@ aggregate statistics of the surface re-mine to the grammar it was told to emit (
 
 Each parked item carries an escalation reference.
 
-- **The reference genre barely exercises the verb path.** On `prelude_fortspinnung` the 16 body
-  bars are **`V.subject`** (recipe has no mined params, `n.runs=0`); the body's corpus character
-  enters through the drawn `GestureCell` spun un-snapped, not through verb recipes. The mined
-  **verb** recipes reach only the **pedal-gather** (`V.arpeggio`/`V.scale`) and, through the
-  cadence engine, the **close**. So "the surface is a deterministic function of the mined verb
-  grammar" is fully true for the gather, and true-by-dispatch-unification (not by verb params) for
+- **The reference genre barely exercises the figure path.** On `prelude_fortspinnung` the 16 body
+  bars are **`F.subject`** (recipe has no mined params, `n.runs=0`); the body's corpus character
+  enters through the drawn `GestureCell` spun un-snapped, not through figure recipes. The mined
+  **figure** recipes reach only the **pedal-gather** (`F.arpeggio`/`F.scale`) and, through the
+  cadence engine, the **close**. So "the surface is a deterministic function of the mined figure
+  grammar" is fully true for the gather, and true-by-dispatch-unification (not by figure params) for
   the body. The realizer must not fabricate params the body lacks. Escalation:
-  `verb_recipe_mining.md` §7; a body-verb-driven genre is §11 Phase 3.
+  `figure_recipe_mining.md` §7; a body-figure-driven genre is §11 Phase 3.
 
 - **Arch contour is reproduced at phrase granularity, not within a run.** Confirmed against
-  `verb_shapes_osc.osc_mask`: a run where `toks[i].midi == toks[i+2].midi` is claimed as the
+  `figure_shapes_osc.osc_mask`: a run where `toks[i].midi == toks[i+2].midi` is claimed as the
   oscillate family, so a within-run arch arpeggio (which revisits a chord tone two positions later
-  at its turn) re-DETECTs as `V.osc_axis`. This is the exact source of `V.arpeggio`'s 0.58 corpus
+  at its turn) re-DETECTs as `F.osc_axis`. This is the exact source of `F.arpeggio`'s 0.58 corpus
   recall (the "Alberti/murmur split"). The realizer therefore lays **monotonic** broken-chord runs
   (osc-clean by construction) and reproduces the mined `contour {arch:53,...}` as a **phrase-level
   envelope** (the run register rises then falls across bars), a deliberate divergence from literal
   per-run arch. Escalation: §5.1; the ear judges the envelope (E003).
 
-- **`V.suspension` and cadence-`oscillate` mined params have no v1 consumer.** `suspend`/`oscillate`
+- **`F.suspension` and cadence-`oscillate` mined params have no v1 consumer.** `suspend`/`oscillate`
   at `D.close` realise as cadence **tells** (a trill *sign* on the penultimate soprano note; a
   suspension prep/resolve split whose *type* is currently inert in `_insert_suspension`). The mined
-  `V.suspension` currency and `V.trill/turn/neighbour` `axis_interval` drive nothing at the close in
+  `F.suspension` currency and `F.trill/turn/neighbour` `axis_interval` drive nothing at the close in
   v1. The design **declares the close policy/template-driven**. Escalation: file finding
   `#NNNN cadence-tells-ignore-mined-params` (severity low); roadmap §11 P7.
 
@@ -123,7 +123,7 @@ Each parked item carries an escalation reference.
   equality. The ear is the fidelity oracle. Escalation: §10; E003.
 
 - **The subdivision-conditioning transform is under-specified by the mine.**
-  `verb_recipe_mining.md` §2a states currency is subdivision-relative but does not prescribe the
+  `figure_recipe_mining.md` §2a states currency is subdivision-relative but does not prescribe the
   re-key. This design pins ONE named single-site transform (`condition_currency`, §6.4) with an
   explicit largest-remainder renormalisation, marked the one ear-gated knob. Escalation: §12 OQ-1;
   named review-gate (E007), validated by the seed-1000 audition.
@@ -144,11 +144,11 @@ Each parked item carries an escalation reference.
   │ device_grammar.json ─ walk_schedule(grammar, rng) ─────────► device plan (ends D.close) │
   │                        _tile(...) ─────────────────────────► blocks (start_bar,bars,dev) │
   │ subject block ──────── generate_subject_cell(brief, rng) ──► GestureCell   (MANDATORY)   │
-  │ base_recipes.yaml + verb_recipes.yaml ─ realize_recipe_load.load_recipes ─► dict[str,   │
-  │        MinedVerbRecipe]  (devices/rules from base; verbs OVERLAID by mine; merge asserts) │
+  │ base_recipes.yaml + figure_recipes.yaml ─ realize_recipe_load.load_recipes ─► dict[str,   │
+  │        MinedFigureRecipe]  (devices/rules from base; figures OVERLAID by mine; merge asserts) │
   │ device_isa.realise_device(...) ───────────────────────────► list[FigurationSpec]        │
   │ realize_plan.build_resolved_plan(blocks, recipes, brief) ─► ResolvedPlan                │
-  │       (SpanRecipe per span: verb_bars[Euclid spread of expands] + phrase_index/segment/  │
+  │       (SpanRecipe per span: figure_bars[Euclid spread of expands] + phrase_index/segment/  │
   │        span_start_bar/base_subdivision[from brief])                                       │
   │ plan_cadences(...) ───────────────────────────────────────► list[CadenceSpec] (final PAC)│
   │ plan_harmonic_grid(...) ──────────────────────────────────► HarmonicGrid                │
@@ -165,22 +165,22 @@ Each parked item carries an escalation reference.
   │   merge with render_cadence(CadenceSpec, ...);  final seam-veto report (D012)             │
   │                                                                                          │
   │   realize_span(spec, resolved, grid, carry):                                             │
-  │     verbs = sr.verb_bars                                                                  │
-  │     if all(v=="V.subject"):  return render_spun_span(spec,...second_voice=_moving_peer)  │
+  │     figures = sr.figure_bars                                                                  │
+  │     if all(v=="F.subject"):  return render_spun_span(spec,...second_voice=_moving_peer)  │
   │           ── UNIFORM subject span DELEGATES WHOLE to the ear-tuned spinner (returns Notes)│
-  │     # else UNIFORM figuration span (v1) — MIXED-verb span deferred to Phase 3            │
+  │     # else UNIFORM figuration span (v1) — MIXED-figure span deferred to Phase 3            │
   │     roles = RealizeRoles from figuration_span_frame._line_roles(spec) + _skeleton         │
   │     raw: RawVoices = {runner:[], holder:[]}                                               │
   │     for bar i in [0, fg.bars):                                                            │
-  │        recipe = recipes[verbs[i]]      (V.x residue -> nearest primitive TABLE + TODO)    │
+  │        recipe = recipes[figures[i]]      (V.x residue -> nearest primitive TABLE + TODO)    │
   │        slot   = slot_at(grid, bar_onset)                                                  │
   │        ctx    = RealizeCtx(recipe, slot, cell, bar_start/end, metre, frame_key, locus_i, │
   │                            roles, prev_run_pos, seam_prev_pitch)                          │
-  │        runner_bar = pack_runs(ctx, realize_verb)   ── §5.0 bar-budget loop ──┐           │
-  │                       realize_verb = _REALIZERS[recipe.realize](ctx)  (A001 table)        │
+  │        runner_bar = pack_runs(ctx, realize_figure)   ── §5.0 bar-budget loop ──┐           │
+  │                       realize_figure = _REALIZERS[recipe.realize](ctx)  (A001 table)        │
   │                          resolve mined dist by consecutive per-span ordinal (Euclid)      │
   │                          lay EXPLICIT-octave pitches via pos_midi  (L025)                 │
-  │        assert_run_realizes(verb, bar_notes=runner_bar, slot)  ── inverse of verb_shapes   │
+  │        assert_run_realizes(figure, bar_notes=runner_bar, slot)  ── inverse of figure_shapes   │
   │                          (D010/E007: run-min, band, leap/step, NO osc two-back, strong-   │
   │                           beat chord tone, first-note chord-tone/step-approach R015)      │
   │        holder_bar, hpos = build_companion(runner=runner_bar, ctx, kind)                   │
@@ -211,20 +211,20 @@ accumulation are `music_math` calls, never bare `Fraction` arithmetic.
 
 ### 4.0 The four inverse-contract constants — hoisted to `common/constants.py` (resolves the A009↔L002 conflict)
 
-`assert_run_realizes` must use the **exact same** thresholds `verb_shapes.classify` reads, or the
-round-trip cannot close. Confirmed: `verb_run.py` declares `LEAP_SEMITONES=3`, `RUN_MIN=3`,
+`assert_run_realizes` must use the **exact same** thresholds `figure_shapes.classify` reads, or the
+round-trip cannot close. Confirmed: `figure_run.py` declares `LEAP_SEMITONES=3`, `RUN_MIN=3`,
 `FRAME_DENOM=4`, `FIG_DENOM_MIN=8` **locally** (only `STEP_SEMITONES` already imports from
 `common.constants.PIECE_STEP_MAX_SEMITONES`). The realizer may neither import them from `analysis/`
 (A009) nor re-declare them (L002/L017). Resolution: **hoist all four to `common/constants.py`**
 (they carry cross-package normative force — they bind analyser AND realizer to one inverse
-contract), have `analysis/device/verb_run.py` import them (the pattern it already uses for
+contract), have `analysis/device/figure_run.py` import them (the pattern it already uses for
 `STEP_SEMITONES`), and have `realizer/realize_contract.py` import them from `common`. Both packages
 point at `common`, not at each other — A009 preserved, one source of truth (L002/L017).
 
 ```python
 # NEW in common/constants.py (names to confirm at wire-in, OQ-6):
 PIECE_LEAP_MIN_SEMITONES: int = 3    # a melodic leap (minor third or wider)
-VERB_RUN_MIN_NOTES:       int = 3    # a figuration run needs >= 3 notes to count
+FIGURE_RUN_MIN_NOTES:       int = 3    # a figuration run needs >= 3 notes to count
 FRAME_DENOM_MAX:          int = 4    # rhy denom <= 4 = the sustained frame
 FIGURATION_DENOM_MIN:     int = 8    # rhy denom >= 8 = the figuration band
 # STEP: reuse the existing PIECE_STEP_MAX_SEMITONES (= 2). No fourth duplicate (L017).
@@ -270,7 +270,7 @@ maximally-evenly. A golden fixture asserts the exact 100-slot array (E004). `pic
 function of `index`; **no float, no RNG** (rejects Angle A's `frac(irrational*n)` Weyl — both an
 asymptotic-starvation and a cross-platform byte hazard).
 
-### 4.2 The enriched recipe (`realize_recipe.py`) — carried ALONGSIDE, never mutating `VerbRecipe`
+### 4.2 The enriched recipe (`realize_recipe.py`) — carried ALONGSIDE, never mutating `FigureRecipe`
 
 ```python
 @dataclass(frozen=True)
@@ -279,35 +279,35 @@ class RecipeEvidence:
     chordtone_pct: int                              # evidence only (not a free mined param)
 
 @dataclass(frozen=True)
-class MinedVerbRecipe:
+class MinedFigureRecipe:
     name: str
-    realize: str                                    # a verb-ISA primitive (verb_isa.PRIMITIVES)
-    notes_per_run: tuple[int, int]                  # [lo, hi]; (0, 0) for V.subject / V.suspension
+    realize: str                                    # a figure-ISA primitive (figure_isa.PRIMITIVES)
+    notes_per_run: tuple[int, int]                  # [lo, hi]; (0, 0) for F.subject / F.suspension
     currency: Dist | None                           # FREE mined; None when censored-only
     currency_censored: Dist | None                  # predicate-restated durations; None otherwise
     contour: Dist | None                            # broken_chord only ('arch'/'up'/'down')
     direction: Dist | None                          # scale only ('up'/'down')
     axis_interval: Dist | None                      # oscillate family only (keys = SEMITONES)
     evidence: RecipeEvidence
-    # __post_init__: realize in PRIMITIVES; notes_per_run lo<=hi; a shape verb has at least one of
+    # __post_init__: realize in PRIMITIVES; notes_per_run lo<=hi; a shape figure has at least one of
     #                currency/currency_censored; sum-100 already enforced by each Dist.
     def note_denoms(self) -> Dist:                  # currency if not None else currency_censored
-        ...                                         # asserts one present for shape verbs
+        ...                                         # asserts one present for shape figures
 ```
 
-`device_schedule/recipe_types.VerbRecipe(name, realize)` is **untouched**. `MinedVerbRecipe` is a
+`device_schedule/recipe_types.FigureRecipe(name, realize)` is **untouched**. `MinedFigureRecipe` is a
 **new, parallel** carrier — one source of truth per path (P4).
 
 ### 4.3 Recipe load + merge (`realize_recipe_load.py`) — reconciled with `base_recipes.yaml`
 
 ```python
-def load_recipes(*, base_path: Path, mined_path: Path) -> dict[str, MinedVerbRecipe]: ...
+def load_recipes(*, base_path: Path, mined_path: Path) -> dict[str, MinedFigureRecipe]: ...
 ```
 
 Merge policy (defensive; assume faulty YAML): **devices and rules stay from `base_recipes.yaml`**
-(the mine ships only a `verbs:` section). For each verb: the `MinedVerbRecipe` **overlays** the
-base verb by name; `realize` **must agree** between base and mine (assert, with a fix message). A
-verb the schedule uses but the mine omits gets a **param-less `MinedVerbRecipe`** (`currency=None`,
+(the mine ships only a `figures:` section). For each figure: the `MinedFigureRecipe` **overlays** the
+base figure by name; `realize` **must agree** between base and mine (assert, with a fix message). A
+figure the schedule uses but the mine omits gets a **param-less `MinedFigureRecipe`** (`currency=None`,
 `note_denoms` falls to `currency_censored`, else the primitive's legacy-family default) — never a
 silent drop. Keys are canonicalised sorted at load so YAML/dict insertion order never reaches the
 selector.
@@ -318,7 +318,7 @@ selector.
 @dataclass(frozen=True)
 class SpanRecipe:
     start_bar: int                                  # == FigurationSpec.start_bar (the join key)
-    verb_bars: tuple[str, ...]                      # one verb name per bar; len == spec.bars
+    figure_bars: tuple[str, ...]                      # one figure name per bar; len == spec.bars
     phrase_index: int
     segment: int
     span_start_bar: int                             # for the cross-span phase base (determinism)
@@ -327,20 +327,20 @@ class SpanRecipe:
 @dataclass(frozen=True)
 class ResolvedPlan:
     span_recipes: dict[int, SpanRecipe]             # start_bar -> SpanRecipe
-    recipes: dict[str, MinedVerbRecipe]             # verb name -> mined recipe
+    recipes: dict[str, MinedFigureRecipe]             # figure name -> mined recipe
 
 def build_resolved_plan(*, blocks: list[tuple[int, int, str]],
-                        recipes: dict[str, MinedVerbRecipe],
+                        recipes: dict[str, MinedFigureRecipe],
                         brief: "ResolvedBrief") -> ResolvedPlan: ...
 ```
 
 `FigurationSpec` gains **no new field**; the join is by `start_bar` (rejects dual-source-of-truth,
-P4). **`verb_bars` resolution:** a device's `DeviceRecipe.expands` is a weighted verb mix. In the
-planner, `build_resolved_plan` fills `verb_bars` by a **deterministic Euclidean `spread`** of
+P4). **`figure_bars` resolution:** a device's `DeviceRecipe.expands` is a weighted figure mix. In the
+planner, `build_resolved_plan` fills `figure_bars` by a **deterministic Euclidean `spread`** of
 `expands` over the device's bars (the same `Dist.spread` kernel; the planner may equivalently draw
 with rng, but the position-stable spread is preferred so the trace is honest). For v1
-`prelude_fortspinnung` every device is single-verb, so `verb_bars` is `("V.subject",)*bars` /
-`("V.arpeggio",)*bars` trivially. Multi-verb spread is specced now, first exercised Phase 2/3.
+`prelude_fortspinnung` every device is single-figure, so `figure_bars` is `("F.subject",)*bars` /
+`("F.arpeggio",)*bars` trivially. Multi-figure spread is specced now, first exercised Phase 2/3.
 
 ### 4.5 The resolution context (`realize_context.py`) — M001 bundle, pinned mixing formula
 
@@ -376,9 +376,9 @@ class RealizeRoles:
 
 @dataclass(frozen=True)
 class RealizeCtx:
-    recipe: MinedVerbRecipe
+    recipe: MinedFigureRecipe
     slot: HarmonicSlot                              # from theory.grid_harmony.slot_at
-    cell: GestureCell | None                        # drawn subject cell (V.subject only)
+    cell: GestureCell | None                        # drawn subject cell (F.subject only)
     bar_start: Fraction; bar_end: Fraction
     metre: tuple[int, int]
     frame_key: str
@@ -391,7 +391,7 @@ class RealizeCtx:
 ### 4.6 Engine entry points (`realize_table.py`, `realize_span.py`, `realize_pack.py`, `realize_companion.py`)
 
 ```python
-def realize_verb(ctx: RealizeCtx) -> list[RawNote]:
+def realize_figure(ctx: RealizeCtx) -> list[RawNote]:
     """A001 dispatch: _REALIZERS[ctx.recipe.realize](ctx). Asserts the primitive is bound
     (a 'suspend' primitive is NOT in the table — the close is the cadence engine's job)."""
 
@@ -419,8 +419,8 @@ def realize_span(*, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scori
                  bar_length: Fraction, metre: tuple[int, int], harmonic_grid: HarmonicGrid,
                  carry: "SpanCarry", tracer: Tracer = NULL_TRACER
                  ) -> tuple[list[Note], "SpanCarry"]:
-    """The render_body seam replacement for one FigurationSpec. UNIFORM V.subject span delegates
-    whole to render_spun_span (returns Notes). Otherwise per bar: pack_runs -> realize_verb +
+    """The render_body seam replacement for one FigurationSpec. UNIFORM F.subject span delegates
+    whole to render_spun_span (returns Notes). Otherwise per bar: pack_runs -> realize_figure +
     assert_run_realizes + build_companion, accumulate RawVoices, spell_and_emit ONCE per span,
     assert_in_range, post-render stall guard, seam-veto the opening against `carry`. Returns Notes
     (onset,voice) + the updated SpanCarry (this span's closing runner/holder pitches, by ROLE)."""
@@ -440,14 +440,14 @@ def pack_runs(*, ctx: RealizeCtx, make_run: Realizer) -> list[RawNote]:
 ### 4.8 The construction contract (`realize_contract.py`) — falsifiable, ships with reject fixtures (E007/E004)
 
 ```python
-def assert_run_realizes(*, verb: str, bar_notes: list[RawNote], slot: HarmonicSlot,
+def assert_run_realizes(*, figure: str, bar_notes: list[RawNote], slot: HarmonicSlot,
                         metre: tuple[int, int]) -> None:
-    """Pre-emit post-condition over ONE voice-bar: the exact INVERSE of verb_shapes.classify's
+    """Pre-emit post-condition over ONE voice-bar: the exact INVERSE of figure_shapes.classify's
     precedence, so DETECT re-claims it (round-trip closes by construction, MODULO harmony
     agreement — §10.4). Uses the common inverse-contract constants (§4.0):
       broken_chord: every maximal run >= RUN_MIN chord-tone notes at denom >= FIG_DENOM_MIN, each
                     adjacent |delta| >= LEAP_SEMITONES between chord tones, AND osc_mask(bar_notes)
-                    is ALL-FALSE (no toks[i]==toks[i+2] anywhere — else the run re-labels V.osc_axis,
+                    is ALL-FALSE (no toks[i]==toks[i+2] anywhere — else the run re-labels F.osc_axis,
                     the confirmed 0.58-recall leak); the run's FIRST note is a chord tone (no
                     leapt-into dissonance, R015);
       scale:        every run >= RUN_MIN one-direction notes, each |delta| <= STEP_SEMITONES, denom
@@ -456,10 +456,10 @@ def assert_run_realizes(*, verb: str, bar_notes: list[RawNote], slot: HarmonicSl
       oscillate:    the run recurs on a FIXED axis pitch on alternate positions (osc_mask true) with
                     axis-partner interval in the recipe's axis_interval band;
       hold:         every note rhy_denom <= FRAME_DENOM (the sustained frame);
-      ALL verbs:    notes on strong metric positions {0,4,8,12 of a 16-slot bar} are chord tones
+      ALL figures:    notes on strong metric positions {0,4,8,12 of a 16-slot bar} are chord tones
                     (R.metricConsonance PREVENTED at construction, not merely detected — D010).
-    Ships with fixtures each branch MUST reject: an all-step 'arpeggio' (re-DETECTs V.scale); an
-    arch/Alberti arpeggio with a two-back repeat (re-DETECTs V.osc_axis); a leaping 'scale'; a
+    Ships with fixtures each branch MUST reject: an all-step 'arpeggio' (re-DETECTs F.scale); an
+    arch/Alberti arpeggio with a two-back repeat (re-DETECTs F.osc_axis); a leaping 'scale'; a
     directionless (reversing) 'scale'; a drone 'hold' at denom 8; a strong-beat non-chord-tone run;
     a run whose first note is a leapt-into passing tone."""
 ```
@@ -486,7 +486,7 @@ Each shape primitive is one pure `realize_*(ctx) -> list[RawNote]` for **one run
 <=80 SLOC, function <=30 SLOC). `pack_runs` (§4.7) tiles runs into a bar. Every pitch is computed
 from an explicit `(degree, octave, key)` position through `ctx.roles.pos_midi` (L025) — no
 proximity, no `place_near`. Durations/onsets go through `music_math` (L005). The mined values below
-are the confirmed `verb_recipes.yaml` (WTC-prelude workset).
+are the confirmed `figure_recipes.yaml` (WTC-prelude workset).
 
 ### 5.0 The bar-budget loop (worked)
 
@@ -494,9 +494,9 @@ are the confirmed `verb_recipes.yaml` (WTC-prelude workset).
 run 0 (`ordinal 0`) resolves its grain + length + shape, emits from `bar_start`; run 1 (`ordinal 1`)
 starts where run 0 ended; …; the last run truncates at `bar_end`; sub-grain residue is a trailing
 rest. Consecutive ordinals mean the currency `spread()` is walked at slots `0,1,2,…` for this
-span's runs of this verb — finite-exact (§6.1).
+span's runs of this figure — finite-exact (§6.1).
 
-### 5.1 `broken_chord`  (V.arpeggio)
+### 5.1 `broken_chord`  (F.arpeggio)
 
 - **Mined params:** `currency {16:59, 8:23, 32:18}` (FREE), `contour {arch:53, up:37, down:10}`
   (FREE), `notes_per_run [3,4]`; `chordtone_pct 100` (evidence).
@@ -506,7 +506,7 @@ span's runs of this verb — finite-exact (§6.1).
   **monotonic sweep** (never turning around within the run) at value `1/denom`; on reaching the
   ladder top/bottom, reset by a **full octave** to the same chord degree (the octave reset is what
   keeps `toks[i] != toks[i+2]`, so the whole bar stays osc-clean and re-DETECTs as one long
-  `V.arpeggio`). Adjacent chord tones are a third/fifth/octave apart (`|delta| >= LEAP_SEMITONES`).
+  `F.arpeggio`). Adjacent chord tones are a third/fifth/octave apart (`|delta| >= LEAP_SEMITONES`).
   The mined **`contour`** sets the run's **register direction and the phrase envelope**: `up` =
   ascending sweeps, `down` = descending, `arch` = the run register rises to a phrase peak (peak bar
   index `= floor(span_bars/2)`) then falls — each run individually monotonic. `assert_run_realizes`
@@ -515,9 +515,9 @@ span's runs of this verb — finite-exact (§6.1).
   `[C4,E4,G4,C5,E5,G5]`; RawNotes `(0, 1/16, midi(C4), 1)`, `(1/16, 1/16, midi(E4), 3)`,
   `(2/16, 1/16, midi(G4), 5)`, `(3/16, 1/16, midi(C5), 1)`. Two such runs concatenate to
   `[C4,E4,G4,C5, C4,E4,G4,C5]` — `osc_mask` all-False (period-4 cycle: C≠G, E≠C5), one 8-note
-  chord-tone-leap V.arpeggio.
+  chord-tone-leap F.arpeggio.
 
-### 5.2 `scale`  (V.scale)
+### 5.2 `scale`  (F.scale)
 
 - **Mined params:** `currency {16:73, 8:17, 32:10}` (FREE), `direction {down:58, up:42}` (FREE),
   `notes_per_run [3,6]`; `chordtone_pct 47` (evidence).
@@ -527,7 +527,7 @@ span's runs of this verb — finite-exact (§6.1).
   note) so no dissonance is leapt into (R015). Strong-beat notes constrained to chord tones
   (metric consonance). Emit at `1/denom`.
 
-### 5.3 `oscillate`  (V.osc_axis, V.neighbour, V.turn, V.trill) — split into two modules
+### 5.3 `oscillate`  (F.osc_axis, V.neighbour, V.turn, F.trill) — split into two modules
 
 - **Mined params:** `axis_interval` (FREE, keys = **SEMITONES**): `osc_axis {5:45,9:28,3:15,7:12}`,
   `trill {2:55,1:45}`, `neighbour {1:51,2:49}`, `turn {2:100}`. `currency` FREE for `osc_axis
@@ -535,17 +535,17 @@ span's runs of this verb — finite-exact (§6.1).
 - **`realize_osc_axis.py` (reach 3..9 st = broken third / bariolage — diatonic, v1-eligible):** a
   fixed axis chord tone alternates with an **off-axis chord tone** a third/fifth away (`axis_interval`
   resolves the reach); the axis recurs on alternate onsets (so `osc_mask` claims it -> DETECT
-  re-labels `V.osc_axis`). Natural-midi throughout; clean through `spell_and_emit`.
+  re-labels `F.osc_axis`). Natural-midi throughout; clean through `spell_and_emit`.
 - **`realize_neighbour.py` (reach 1..2 st = neighbour/turn/trill — CHROMATIC, Phase 2+):** the
   off-axis note is a semitone/whole-tone chromatic neighbour. See §7.3 for the spelling seam (this
   module emits final-MIDI Notes **outside** the `RawVoices` stream — `spell_and_emit` has no bypass
   flag).
-- **v1 scope:** `oscillate` is **dark** on `prelude_fortspinnung` (body is `V.subject`;
+- **v1 scope:** `oscillate` is **dark** on `prelude_fortspinnung` (body is `F.subject`;
   cadence-`oscillate` is a tell). First exercised by a bariolage/murmur genre (§11 Phase 2), where
   `osc_axis` (diatonic) runs first; the narrow chromatic subfamily follows only after the spelling
   discipline is ear-checked (OQ-4).
 
-### 5.4 `hold`  (V.hold) — the holder/frame line
+### 5.4 `hold`  (F.hold) — the holder/frame line
 
 - **Mined params:** `notes_per_run [1,2]`, `currency_censored {4:45, 2:38, 1:17}` (denom <=
   `FRAME_DENOM`); `chordtone_pct 89` (evidence).
@@ -553,10 +553,10 @@ span's runs of this verb — finite-exact (§6.1).
   the **frame** `R.roleBraid` reads (runner runs, this holds). Voice-agnostic (D011): register is
   set by `RealizeRoles`, not by the primitive. This is the default `build_companion(kind='support')`.
 
-### 5.5 `suspend`  (V.suspension) — PARKED, policy-driven in v1
+### 5.5 `suspend`  (F.suspension) — PARKED, policy-driven in v1
 
 - **Mined params (design-time):** `currency_censored {8:70, 4:21, 2:7, 1:2}`; `chordtone_pct 31`.
-  `V.suspension` ships **evidence-only** (no free param; honestly semi-circular; single-voice pieces
+  `F.suspension` ships **evidence-only** (no free param; honestly semi-circular; single-voice pieces
   carry zero `s`-flags).
 - **v1 rule:** `suspend` is **not** in `_REALIZERS`. `D.close` is a `CadenceSpec` from
   `plan_cadences`; the suspension is realized by the existing `_insert_suspension` (prep held +
@@ -564,20 +564,20 @@ span's runs of this verb — finite-exact (§6.1).
   suspend currency is not consumed in v1 (§2.3 escalation P7). The primitive shape is documented so
   a `durezze e ligature` genre can later realize it as figuration.
 
-### 5.6 `state_subject`  (V.subject) — the body: DELEGATE whole to the ear-tuned spinner
+### 5.6 `state_subject`  (F.subject) — the body: DELEGATE whole to the ear-tuned spinner
 
 - **Mined params:** none (`n.runs = n.notes = 0`). Shape and rhythm **are** the drawn `GestureCell`.
 - **Emission rule (corrected — reuse critique):** `realize_subject` does **not** re-tile the cell
   per bar (that would strand the module-private ear tuning in `figuration_spun_gesture`:
   `_bar_bases`/`_cell_reach` born-in-compass seating, the bar-parity rotation arch,
   `_DEVELOP_SEAT_LIFT`, `_BASS_LED_SUPPORT_LIFT`, the rosalia agogic lean). Because a v1 span is
-  **uniform-verb**, `realize_span` detects an all-`V.subject` span and **delegates the whole span**
+  **uniform-figure**, `realize_span` detects an all-`F.subject` span and **delegates the whole span**
   to `render_spun_span(spec, ..., second_voice=_moving_peer, label="body")`, which returns spelled
   Notes merged directly in `render_body` — byte-unchanged from today. The realizer unifies the
   dispatch and the emit tail; it does **not** re-realize the subject. (`render_spun_span` returns
   Notes, not RawNotes, so it cannot compose into the RawVoices accumulator — hence whole-span
   delegation, not bar-level adaptation.) If bar-level subject realization is ever needed (a
-  verb-mixed body genre, Phase 3), `_cell_reach`/`_bar_bases`/the parity arch must first be
+  figure-mixed body genre, Phase 3), `_cell_reach`/`_bar_bases`/the parity arch must first be
   promoted to a **public** seating helper and reused — never re-derived.
 
 ---
@@ -585,7 +585,7 @@ span's runs of this verb — finite-exact (§6.1).
 ## 6. Determinism and variation strategy
 
 The realizer is the **executor**: **no RNG** (A005). All RNG lives in the planner (schedule walk,
-subject-cell draw, cadence variant; the `verb_bars` Euclidean spread is position-stable). Every
+subject-cell draw, cadence variant; the `figure_bars` Euclidean spread is position-stable). Every
 mined **distribution** resolves to ONE value by a pure, position-parameterised function (V001); runs
 are laid to fill the bar budget (D005). Same `(grammar, seed)` produces byte-identical `RawVoices`
 and `Note`s.
@@ -593,12 +593,12 @@ and `Note`s.
 ### 6.1 The selector: finite Euclidean spread over a consecutive per-span ordinal
 
 `Dist.pick(index)` returns `Dist.spread()[index % 100]` (§4.1). The index for a span's runs of one
-verb-field is `stream_index(kind, ordinal)` where `ordinal` is the **consecutive** per-(span, field)
+figure-field is `stream_index(kind, ordinal)` where `ordinal` is the **consecutive** per-(span, field)
 run counter `0,1,2,…`. Because the span base and salt are constant within a span, successive runs
 index `spread()` at **consecutive** offsets — so over a span the mined proportions are reproduced
 **finite-exact** (each key appears at its weight over any 100 consecutive runs, and tracks the
 proportion maximally-evenly on shorter spans). This is the decisive property for this realizer: the
-only place verb recipes drive figuration on the reference genre is the **short** pedal-gather span
+only place figure recipes drive figuration on the reference genre is the **short** pedal-gather span
 — exactly where an asymptotic (golden-ratio Weyl) selector starves. (This resolves the review note
 that "finite-exact fails under scattered indexing": the indexing is **consecutive per span**, not
 scattered, so the claim holds; cross-span variation comes from the span base, not from scattering
@@ -630,7 +630,7 @@ currency and contour pick-sequences differ and each field visits >1 value.
 
 ### 6.4 `condition_currency` — the one named subdivision transform (`realize_resolve.py`)
 
-The mine is subdivision-relative (`verb_recipe_mining.md` §2a); the pooled currency averages a
+The mine is subdivision-relative (`figure_recipe_mining.md` §2a); the pooled currency averages a
 bimodal population (`subdivision_pieces {16:31, 8:12, 32:4, 64:1}`) and describes no real prelude.
 `base_subdivision` is an explicit **brief/genre knob** (D016), defaulted per genre
 (`prelude_fortspinnung -> 16`), read from `brief` — **never a corpus read** (a generated piece has
@@ -730,14 +730,14 @@ No hand-rolled parallel check anywhere.
   harmonic_grid, scoring) -> list[Note]` (asserts exactly two voices — a >2-voice close layers
   interior voices against the frozen outer pair, §11), merged with the body/gather Notes.
 
-### 7.6 Bass line / trade dialogue (`DeviceRecipe.bass_verb`, `_trade_specs`)
+### 7.6 Bass line / trade dialogue (`DeviceRecipe.bass_figure`, `_trade_specs`)
 
-The holder voice is not only a `hold`/`support` frame: a device carrying `bass_verb` (a walking or
-verbed bass) has its **holder voice dispatch its own `realize_verb`** in the low band (the same
+The holder voice is not only a `hold`/`support` frame: a device carrying `bass_figure` (a walking or
+figureed bass) has its **holder voice dispatch its own `realize_figure`** in the low band (the same
 `_REALIZERS` table, `RealizeRoles` inverted). The `_trade` device emits multiple spans that hand the
 running cell between voices (`lead_role='bass'` runs the fast figure low); the `SpanCarry` role-keyed
 seam veto (§7.4.3) covers the swap. **Scope:** the interface path is specced now; the full `_trade`
-multi-span dialogue is exercised **Phase 3** (no `_trade`/`bass_verb` device is scheduled by the v1
+multi-span dialogue is exercised **Phase 3** (no `_trade`/`bass_figure` device is scheduled by the v1
 `prelude_fortspinnung` genre, and the per-genre knob keeps such genres on legacy until the path is
 built — so nothing "renders wrong" in v1; the genre simply stays legacy). Escalation: §11 Phase 3.
 
@@ -760,7 +760,7 @@ may expose the `_REALIZERS`/`_COMPANIONS` dispatch tables (L018 registry excepti
 | Module (`src/realizer/`) | Responsibility | est. SLOC |
 |---|---|---|
 | `realize_dist.py` | `Dist` frozen (sum-100 assert) + pinned multi-key `spread()` (largest-deficit) + `pick`. | 60 |
-| `realize_recipe.py` | `RecipeEvidence` + `MinedVerbRecipe` (+`note_denoms`); all validation in `__post_init__`. | 58 |
+| `realize_recipe.py` | `RecipeEvidence` + `MinedFigureRecipe` (+`note_denoms`); all validation in `__post_init__`. | 58 |
 | `realize_recipe_load.py` | Parse mined YAML + **merge with `base_recipes.yaml`** (§4.3); canonical sort; defensive. | 60 |
 | `realize_residue.py` | Static `V.x` residue -> primitive **TABLE** (data, not if-chain) + `TODO(primitive)`; unknown throws (L021). | 34 |
 | `realize_context.py` | `Locus` (+ salts + pinned `stream_index`), `RealizeRoles`, `RealizeCtx`, `RawNote`/`Realizer`. | 60 |
@@ -774,24 +774,24 @@ may expose the `_REALIZERS`/`_COMPANIONS` dispatch tables (L018 registry excepti
 | `realize_hold.py` | 1-2 frame chord tones at denom <= FRAME_DENOM. | 34 |
 | `realize_suspend.py` | `suspend` shape doc (prep + resolve down-step, R015); PARKED (not in `_REALIZERS` v1). | 38 |
 | `realize_subject.py` | `state_subject` -> whole-span delegate to `render_spun_span`. | 30 |
-| `realize_table.py` | A001 dispatch `_REALIZERS` + `realize_verb` (asserts primitive bound). | 30 |
+| `realize_table.py` | A001 dispatch `_REALIZERS` + `realize_figure` (asserts primitive bound). | 30 |
 | `realize_companion.py` | `_COMPANIONS` table (support/peer/drone) + fixed-order veto; returns `(notes, last_pos)`. | 60 |
 | `realize_emit.py` | RawVoices accumulate + per-span `spell_and_emit` + `assert_in_range` + stall guard (split from driver). | 46 |
 | `realize_seam.py` | `SpanCarry` + role-keyed cross-span/bar seam veto (§7.4.2-3). | 44 |
-| `realize_plan.py` | `SpanRecipe` + `ResolvedPlan` + `build_resolved_plan` (+ `verb_bars` Euclid spread of `expands`). | 58 |
-| `realize_contract.py` | `assert_run_realizes` — inverse-of-`verb_shapes` post-condition (imports the 4 hoisted consts); reject fixtures. | 62 |
-| `realize_span.py` | driver: uniform-subject delegate vs per-bar figuration; orchestrates pack/verb/contract/companion/emit/seam. | 60 |
+| `realize_plan.py` | `SpanRecipe` + `ResolvedPlan` + `build_resolved_plan` (+ `figure_bars` Euclid spread of `expands`). | 58 |
+| `realize_contract.py` | `assert_run_realizes` — inverse-of-`figure_shapes` post-condition (imports the 4 hoisted consts); reject fixtures. | 62 |
+| `realize_span.py` | driver: uniform-subject delegate vs per-bar figuration; orchestrates pack/figure/contract/companion/emit/seam. | 60 |
 
 **Edited (not new modules):**
 
 | File | Change |
 |---|---|
-| `common/constants.py` | Add the 4 inverse-contract constants (§4.0); `verb_run.py` imports them. |
-| `analysis/device/verb_run.py` | Import the 4 constants from `common` (as it already does `STEP_SEMITONES`). |
+| `common/constants.py` | Add the 4 inverse-contract constants (§4.0); `figure_run.py` imports them. |
+| `analysis/device/figure_run.py` | Import the 4 constants from `common` (as it already does `STEP_SEMITONES`). |
 | `composition_model/device_schedule_model.py` (`render_body`) | Route each span to `realize_span` when `brief.realizer=="vm"` and a `SpanRecipe` exists; thread `SpanCarry`; else legacy `render_figuration`. |
-| `data/grammars/device_schedule/verb_recipes.yaml` (NEW data file) | The mined recipes committed to the live grammar tree (M007: <200 lines). |
-| planner wiring (`build_spans`) | Build `ResolvedPlan` via `build_resolved_plan`; thread it to `render_body`. `recipe_types.VerbRecipe` and `FigurationSpec` **untouched**. |
-| `verb_schedule.bar_verbs` | Phase-1: emit the **real** per-bar gather verb (honest trace, §9); Phase-2: whole-body honest schedule. |
+| `data/grammars/device_schedule/figure_recipes.yaml` (NEW data file) | The mined recipes committed to the live grammar tree (M007: <200 lines). |
+| planner wiring (`build_spans`) | Build `ResolvedPlan` via `build_resolved_plan`; thread it to `render_body`. `recipe_types.FigureRecipe` and `FigurationSpec` **untouched**. |
+| `figure_schedule.bar_figures` | Phase-1: emit the **real** per-bar gather figure (honest trace, §9); Phase-2: whole-body honest schedule. |
 
 **Analysis-side additions (live in `analysis/`, may import analysis — A009 respected):**
 
@@ -811,23 +811,23 @@ the knob is per-genre; a genre's surface is produced **entirely by one engine** 
 realized by both at once. `realize_subject`'s use of `render_spun_span` is shared-primitive reuse
 (A007) under the single VM dispatch, not a second engine. Phase 4 is the point A002 is fully restored.
 
-- **Phase 0 — widen the carrier (inert).** Add `verb_recipes.yaml` + `realize_recipe*` + build
-  `ResolvedPlan`. Executor still calls `render_figuration`; recipes loaded-but-unused. `VerbRecipe` /
+- **Phase 0 — widen the carrier (inert).** Add `figure_recipes.yaml` + `realize_recipe*` + build
+  `ResolvedPlan`. Executor still calls `render_figuration`; recipes loaded-but-unused. `FigureRecipe` /
   `FigurationSpec` unchanged. Sanity check (not a byte-identity acceptance gate — E008): legacy
   renders unaffected because recipes are ignored.
 - **Phase 1 — VM dark on the pedal-gather only.** Route `broken_chord`/`scale` spans through
   `realize_span`; body stays `spun_dialogue`, close stays cadence. **Trace honesty from Phase 1:**
-  `verb_schedule.bar_verbs` + `plan_tree` render counts are made honest for the **gather** the moment
-  the VM is on (the surface changes there); the body stays `V.subject`*bars (true). **First gate =
+  `figure_schedule.bar_figures` + `plan_tree` render counts are made honest for the **gather** the moment
+  the VM is on (the surface changes there); the body stays `F.subject`*bars (true). **First gate =
   the `prelude_fortspinnung` seed-1000 smoke render:** the §10 round-trip (harmony-agreement pre-gate
   + LAYER-1 forked ledger + LAYER-2 P/R at floors) + Bob clean in isolation + operator ear. **Also
   runs the `condition_currency` ear-check (§6.4 / OQ-1)** and the twice-render byte-equality test
   (§10.5).
 - **Phase 2 — oscillate/hold + honest whole-body trace.** Extend to `oscillate` (osc_axis first) +
-  the `hold` holder for a bariolage/murmur genre. Make the **whole-body** per-bar verb schedule
+  the `hold` holder for a bariolage/murmur genre. Make the **whole-body** per-bar figure schedule
   honest (D003), flagged and proven against DETECT before relied upon.
-- **Phase 3 — mixed-verb spans, bass/trade, flip default per genre.** Add the per-bar RawVoices
-  accumulator for verb-VARYING spans; the `bass_verb`/`_trade` path (§7.6); promote the private
+- **Phase 3 — mixed-figure spans, bass/trade, flip default per genre.** Add the per-bar RawVoices
+  accumulator for figure-VARYING spans; the `bass_figure`/`_trade` path (§7.6); promote the private
   subject-seating helpers if a mixed body genre needs bar-level subject. Default `brief.realizer="vm"`
   per genre whose round-trip holds. Retire legacy family renderers as their VM equivalent passes
   (arpeggio+pedal = one retirement unit; scalar/bariolage/chromatic/chordal/walk/head_descent share
@@ -838,7 +838,7 @@ realized by both at once. `realize_subject`'s use of `render_spun_span` is share
   genres that use them (or gain `state_subject`/`chord`/`walk` primitives if a VM genre needs them) —
   do not retire a renderer the VM does not replace. The reuse tail (`_emit`, `_skeleton`, `span_frame`,
   `find_pair_parallels`, checker, cadence, subject generator, `render_spun_span`,
-  `figuration_spun_thread`) stays. Fix doc drift (`grammar_yaml_schema.md`, `verb_recipe_mining.md`)
+  `figuration_spun_thread`) stays. Fix doc drift (`grammar_yaml_schema.md`, `figure_recipe_mining.md`)
   in the same commits (Documentation law).
 
 No commit / master ff / prune without operator approval (ruling 2026-07-03); work in an external
@@ -862,14 +862,14 @@ deterministic. The exact calls are named in `ingest.py`.
 
 ### 10.2 Prescription emitter (`analysis/device/prescribe.py`) — LAYER-2 ground truth
 
-`device_grammar.json` gives a schedule + verbs-per-device, **not** per-(voice,bar) labels. The
-emitter projects the `ResolvedPlan` (`SpanRecipe.verb_bars` + the tiled device blocks + `D.close` +
+`device_grammar.json` gives a schedule + figures-per-device, **not** per-(voice,bar) labels. The
+emitter projects the `ResolvedPlan` (`SpanRecipe.figure_bars` + the tiled device blocks + `D.close` +
 the active rules) into a discovery-schema `model_pieces` entry with per-(voice,bar) `bars` strings
-for each verb/device/rule the realizer was told to emit. This is the LAYER-2 ground truth.
-**Exclusions:** `V.subject` (no detector class in `verb_shapes` — confirmed) and any residue name
-absent from the detector's label set are **excluded from the verb P/R aggregation**; the body is
+for each figure/device/rule the realizer was told to emit. This is the LAYER-2 ground truth.
+**Exclusions:** `F.subject` (no detector class in `figure_shapes` — confirmed) and any residue name
+absent from the detector's label set are **excluded from the figure P/R aggregation**; the body is
 scored only on the rule/device layer (`R.roleBraid`, `R.motoPerpetuo`, `D.sequence`). A fixture
-asserts a pure-`V.subject` body does not drag micro-recall to 0.
+asserts a pure-`F.subject` body does not drag micro-recall to 0.
 
 ### 10.3 LAYER 1 — forked structural ledger (`analysis/proof/roundtrip_vm.py`)
 
@@ -880,16 +880,16 @@ heuristic and is calibrated to the **proof** `grammar_executor`; three of its pr
 - **Root motion:** accept a **diatonic** descending fifth (`delta in {6,7}` — the `_FIFTHS_CYCLE`
   contains a diminished fifth of 6 semitones) or check scale-degree root motion; the stock strict
   `==7` is wrong.
-- **V.scale location:** the v1 close is a **template stamp** (§5.5/§7.5) that will not emit >=10
+- **F.scale location:** the v1 close is a **template stamp** (§5.5/§7.5) that will not emit >=10
   stepwise sixteenths; **relocate** the scale check to a span where the realizer actually emits
-  `V.scale` (a scale-gather span), or drop it on the templated close.
+  `F.scale` (a scale-gather span), or drop it on the templated close.
 - **Voice selection:** select the root/chord voice by **`lead_role`** (`figuration_span_frame.
   _line_roles`), not the stock fixed `track1=bass / track0=soprano` — a carrier-swap span inverts them.
 - **Metric consonance:** the stock check is soprano-self-referential (near-tautological); test
   strong-beat pcs against the **bass-rooted chord**, matching `detect_rules.R.metricConsonance`.
 
 All predicates must PASS = "ROUND-TRIP HOLDS" (D.sequence root motion; D.close V->i; raised leading
-tone at V; V.arpeggio leaps dominate in gather bars; V.scale where emitted; R.metricConsonance;
+tone at V; F.arpeggio leaps dominate in gather bars; F.scale where emitted; R.metricConsonance;
 R.roleBraid runner>=8 / holder<=2). Each fork ships a fixture the OLD predicate fails and the new one
 passes.
 
@@ -898,26 +898,26 @@ passes.
 `decorate` **re-infers** harmony from the surface under a single **global** `guess_key` — a lossier
 authority than the `plan_harmonic_grid` the realizer built against. If the re-inferred chord
 disagrees (first-inversion bar, secondary dominant, modulated region), the realizer's intended chord
-tones get flagged non-chord and an arpeggio re-labels `V.scale`/unclaimed **despite** passing
+tones get flagged non-chord and an arpeggio re-labels `F.scale`/unclaimed **despite** passing
 `assert_run_realizes`. So `assert_run_realizes` closes the round-trip **only conditional on harmony
 agreement**. This is a **first-class pre-gate**, not a footnote:
 
 - **HARMONY AGREEMENT (precondition):** re-inferred bass-root pc == prescribed root for **>= 90%** of
-  bars **AND** strong-beat chordtone-flag agreement **>= 85%**. Verb P/R is only meaningful once this
+  bars **AND** strong-beat chordtone-flag agreement **>= 85%**. Figure P/R is only meaningful once this
   holds. To keep it holding on the first gate, the reference smoke render is constrained to a
   **single-key** gather/close (no modulation under test); `guess_key` is global, so LAYER-1's
   cadence/leading-tone checks are restricted to the final-tonic region. Escalation §2.3 (local-vs-
   global-key flattening is a documented limit).
 
 **LAYER 2 — precision AND recall** (`detect_eval.evaluate` vs the prescribed labels, per-category,
-per-name + micro, names canonicalised via `verb_mine.BIND`):
+per-name + micro, names canonicalised via `figure_mine.BIND`):
 
 | Target | Recall floor | Precision floor |
 |---|---|---|
 | Structural devices/rules the realizer emits (`D.sequence.down/up`, `D.close`, `D.pedal`, `R.metricConsonance`, `R.roleBraid`, `R.motoPerpetuo`) | **1.00** (a miss is a realizer defect) | **>= 0.85** at bar granularity (FP bars reported, E007) |
-| `V.arpeggio` (constructed osc-clean, above the 0.58 corpus ceiling) | **>= 0.85** | **>= 0.80** |
-| `V.scale` | **>= 0.80** | **>= 0.80** |
-| narrow-oscillation `{V.trill, V.turn, V.neighbour}` | **collapsed to one class** via `verb_mine.BIND` before scoring; **reported, not gated** (confusable at the model's coarse granularity — corpus recall turn~0.43/neighbour~0.48) | reported |
+| `F.arpeggio` (constructed osc-clean, above the 0.58 corpus ceiling) | **>= 0.85** | **>= 0.80** |
+| `F.scale` | **>= 0.80** | **>= 0.80** |
+| narrow-oscillation `{F.trill, V.turn, V.neighbour}` | **collapsed to one class** via `figure_mine.BIND` before scoring; **reported, not gated** (confusable at the model's coarse granularity — corpus recall turn~0.43/neighbour~0.48) | reported |
 | `D.trade` | reported, **not gated** (ill-posed on single-voice/coarse DETECT) | reported |
 
 Recall-only would let an over-triggering surface pass (a tonic-drone gather re-DETECTing `D.pedal`, a
@@ -937,9 +937,9 @@ Each `realize_*` and kernel unit ships positive+negative technical and musical t
 - **`condition_currency` (technical):** POS — an 8th-based piece re-centres `{16:...}` and the
   largest-remainder step lands the rescaled weights on **exactly 100** (NEG fixture: a rescale that
   would sum to 99 pre-fixup). NEG — an unknown `base_subdivision` throws with a fix message (L021).
-- **`realize_broken_chord` (technical):** POS — a run re-satisfies `verb_run` predicates and
+- **`realize_broken_chord` (technical):** POS — a run re-satisfies `figure_run` predicates and
   `osc_mask(bar_notes)` is all-False. NEG — an all-step "arpeggio" and an arch-turnaround "arpeggio"
-  (two-back repeat) are **rejected** by `assert_run_realizes` (would re-DETECT V.scale / V.osc_axis).
+  (two-back repeat) are **rejected** by `assert_run_realizes` (would re-DETECT F.scale / F.osc_axis).
 - **`realize_scale` (technical):** POS — one-direction, `|delta| <= STEP_SEMITONES`, first note a
   chord tone. NEG — a leaping "scale" and a reversing "scale" are **rejected**.
 - **`build_companion` (technical):** POS — the holder is `find_pair_parallels`-clean vs the runner
@@ -950,11 +950,11 @@ Each `realize_*` and kernel unit ships positive+negative technical and musical t
 - **Whole-surface (A005):** render `prelude_fortspinnung` seed 1000 **twice**; assert the two
   `RawVoices` accumulators are **byte-identical** — the same-seed guarantee, demonstrated (not just
   claimed).
-- **Round-trip reject fixtures:** all-step arpeggio re-DETECTs V.scale; grid=C-but-`guess_key`->Am
+- **Round-trip reject fixtures:** all-step arpeggio re-DETECTs F.scale; grid=C-but-`guess_key`->Am
   surface **fails** the harmony-agreement gate; a bare cadence-template close fails the stock
-  V.scale-in-close predicate (and passes the forked ledger); a diatonic-fifths cycle with one
+  F.scale-in-close predicate (and passes the forked ledger); a diatonic-fifths cycle with one
   diminished fifth fails stock `==7` (and passes the forked `{6,7}` check); a drone-bass gather is
-  not scored for D.sequence.down; a pure-V.subject body does not drag micro-recall to 0.
+  not scored for D.sequence.down; a pure-F.subject body does not drag micro-recall to 0.
 
 **Negative-musical fixtures (E004):** a drone holder (one pitch, denom 8) rejected by
 `assert_run_realizes` + `figuration_bass_rhythm_faults`; a directionless walk rejected as not
@@ -978,7 +978,7 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
   reproduce proportions **finite-exact across the span's runs**; the gate checks presence, not weight
   equality (§10.4); the ear judges fidelity. *Residual:* a very short genre may re-mine a visibly
   different currency split — documented (D014 -> §2.3).
-- **P2 — arch arpeggio re-labels as `V.osc_axis`.** An arch that turns around within a run hits
+- **P2 — arch arpeggio re-labels as `F.osc_axis`.** An arch that turns around within a run hits
   `toks[i]==toks[i+2]` (confirmed `osc_mask`). *Mitigation:* `broken_chord` lays **monotonic** runs
   with octave reset; arch is a phrase-level register envelope; `assert_run_realizes` enforces
   `osc_mask` all-False (§5.1). *Residual:* literal per-run arch is not reproduced — an honest
@@ -989,12 +989,12 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
 - **P4 — lock-step co-variation.** *Mitigation:* per-field salts give independent phases (§6.2),
   proven by the decorrelation test.
 - **P5 — dual source of truth.** *Mitigation:* carry-alongside `ResolvedPlan` keyed by `start_bar`;
-  frozen `FigurationSpec`/`VerbRecipe` untouched (§4.4).
+  frozen `FigurationSpec`/`FigureRecipe` untouched (§4.4).
 - **P6 — the chromatic oscillate seam (#0008).** A 1-2 st neighbour is chromatic; `spell_and_emit`
   has no bypass flag. *Mitigation:* narrow subfamily emits final-MIDI **out of** the stream (legacy
   chromatic precedent); `osc_axis` (diatonic) runs first; narrow subfamily dark on the reference
   genre (§7.3, OQ-4).
-- **P7 — parked close params.** `V.suspension` currency + cadence-`oscillate` `axis_interval` drive
+- **P7 — parked close params.** `F.suspension` currency + cadence-`oscillate` `axis_interval` drive
   nothing in v1. *Mitigation:* explicitly declared policy/template-driven (§2.3, §5.5); a filed
   finding + roadmap item (D014).
 - **P8 — cross-span / bar-seam / trade-swap parallels.** Per-bar veto alone misses them.
@@ -1004,15 +1004,15 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
   holder octave. *Mitigation:* `build_companion` returns `(notes, last_pos)`; `realize_span` threads
   it across bars and (via `SpanCarry`) across spans, keeping voice0>voice1 (L004).
 - **P10 — trace dishonesty from Phase 1.** VM-on-gather changes gather note counts. *Mitigation:*
-  gather `bar_verbs` + render counts made honest in **Phase 1** (not deferred, §9); whole-body honest
+  gather `bar_figures` + render counts made honest in **Phase 1** (not deferred, §9); whole-body honest
   schedule Phase 2, proven vs DETECT (OQ-2).
 - **P11 — harmony re-inference disagreement.** `decorate`'s global `guess_key` chord can disagree
   with the realizer's grid, re-labelling a clean arpeggio. *Mitigation:* the harmony-agreement
-  pre-gate (root>=90% / chordtone-flag>=85%) precedes verb P/R; the first gate uses a single-key
+  pre-gate (root>=90% / chordtone-flag>=85%) precedes figure P/R; the first gate uses a single-key
   render (§10.4).
-- **P12 — verb-mixed spans / bass / trade unbuilt.** *Mitigation:* deferred out of v1; the per-genre
+- **P12 — figure-mixed spans / bass / trade unbuilt.** *Mitigation:* deferred out of v1; the per-genre
   knob keeps such genres on legacy; the interface path is specced (§7.6). On `prelude_fortspinnung`
-  the body is uniformly `V.subject` and the gather uniformly `V.arpeggio`, so `verb_bars` is trivial.
+  the body is uniformly `F.subject` and the gather uniformly `F.arpeggio`, so `figure_bars` is trivial.
 - **P13 — residue (5%, `V.x` tail).** *Mitigation:* `realize_residue` maps each via a static TABLE to
   the nearest primitive + `TODO(primitive)`; unknown throws; silent drop forbidden (schema §4).
 - **P14 — companion veto cost.** `build_companion` re-runs `find_pair_parallels` per candidate per bar.
@@ -1024,14 +1024,14 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
 
 | Law | How the design satisfies it |
 |---|---|
-| **A001** | `realize_verb`/`build_companion`/`realize_residue` dispatch through data tables (`_REALIZERS`, `_COMPANIONS`, the residue map); `Dist.pick` resolves by table lookup. No if-chain on any name. |
-| **A002** | ONE realization engine (`realize_span` + primitives sharing one pack/resolve/veto/emit tail) drives every verb — not a renderer per family. Migration invariant: one genre, one engine (§9). |
-| **A003** | Every mined param is consumed from `verb_recipes.yaml`; nothing hardcoded. Fixes the exact live defect (loader drops mined keys). |
+| **A001** | `realize_figure`/`build_companion`/`realize_residue` dispatch through data tables (`_REALIZERS`, `_COMPANIONS`, the residue map); `Dist.pick` resolves by table lookup. No if-chain on any name. |
+| **A002** | ONE realization engine (`realize_span` + primitives sharing one pack/resolve/veto/emit tail) drives every figure — not a renderer per family. Migration invariant: one genre, one engine (§9). |
+| **A003** | Every mined param is consumed from `figure_recipes.yaml`; nothing hardcoded. Fixes the exact live defect (loader drops mined keys). |
 | **A005** | The realizer is the executor: no RNG. Every distribution resolves by position; RNG only in the planner. Twice-render byte-equality test (§10.5). |
 | **A006/A008/A009** | Pure functional core; IO at the edges; the realizer imports neither the planner nor `analysis/` — the 4 shared constants are hoisted to `common` so both packages point at `common`, not each other (§4.0). |
 | **A007** | Reuses `spell_and_emit`, `_skeleton`, `find_pair_parallels`, `render_spun_span`, `spin_bar_figure`, the cadence engine, the subject generator verbatim — no re-roll. |
-| **D003** | Gather trace honest from Phase 1; whole-body honest per-bar verb schedule Phase 2 (flagged, proven vs DETECT). |
-| **D004** | The verb recipe (contour/currency/run-length/axis) is resolved separately from the `HarmonicSlot`. |
+| **D003** | Gather trace honest from Phase 1; whole-body honest per-bar figure schedule Phase 2 (flagged, proven vs DETECT). |
+| **D004** | The figure recipe (contour/currency/run-length/axis) is resolved separately from the `HarmonicSlot`. |
 | **D005** | Currency resolves a note value filling the bar budget (`pack_runs`); runs are budget-laid, not chosen from a variant catalogue. |
 | **D008** | The surface is emitted as-is: no post-hoc pitch adjustment, no fix loop, no quantise; sub-grain residue is a rest, not a stretch. Correct-by-construction within-span + prevented seams; the whole-body pass is a D012 backstop, not a repair. Whole-piece deferred spell explicitly not adopted. |
 | **D010** | `find_pair_parallels` prevents parallels at construction (within-bar, within-span, cross-span); `assert_run_realizes` + `figuration_bass_rhythm_faults` are falsifiable detectors shipping with reject fixtures; strong-beat metric consonance is **prevented at lay time**, not only detected. |
@@ -1039,7 +1039,7 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
 | **D012** | Residual cross-seam parallels after prevention fall to the whole-body report-and-continue pass, honestly scoped (§7.4). |
 | **D013** | The veto is at COMMON offsets via `find_pair_parallels` (catches holder-sustains-while-runner-attacks), at every seam. |
 | **D014** | Every parked limitation (§2.3, §5.5, §7.6, §11) carries an escalation reference (a law, a finding, or a roadmap phase). |
-| **D016** | Few big knobs: `brief.realizer`, seed, `base_subdivision` (a brief knob, not a corpus read), form/genre + the one `condition_currency` transform — no per-verb weight tunables. |
+| **D016** | Few big knobs: `brief.realizer`, seed, `base_subdivision` (a brief knob, not a corpus read), form/genre + the one `condition_currency` transform — no per-figure weight tunables. |
 | **E001/E002** | This document freezes interfaces, data flow, and contracts before code; §4 is the frozen set. |
 | **E003/E004/E007** | §10 specs acceptance before code: exact P/R floors + a harmony-agreement pre-gate + musical proxies; four tests per unit; falsifiable checkers ship with reject fixtures. |
 | **E008** | Acceptance is fresh re-derivation (round-trip + ear); no byte-identity gate, no golden. |
@@ -1058,7 +1058,7 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
 | **R016** | Runs are truncated at `bar_end`; an onset at/after the boundary is dropped. |
 | **M001** | Recipe + resolution context are frozen dataclasses; `RealizeCtx` bundles the travelling params (<=15 fields). |
 | **M006/M008** | New modules have unique descriptive names; every module <=80 SLOC (budgeted <=62) and every function <=30 SLOC (§8). |
-| **M007** | The new `verb_recipes.yaml` data file stays <200 lines. |
+| **M007** | The new `figure_recipes.yaml` data file stays <200 lines. |
 | **V001** | Variation is parameterised by `phrase_index`/`segment`/`span_start_bar` + per-field salts + a consecutive per-span ordinal; no hidden mutable state. |
 | **S001** | The realizer produces score notation only; humanisation (the sole sanctioned render-time RNG) sits past the engraving boundary, untouched. |
 | **L018** | Package `__init__.py` is empty except it may expose the dispatch tables (registry exception). |
@@ -1069,8 +1069,8 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
   per-span run **ordinal is consecutive**, so `pick` walks `spread()` at consecutive offsets and the
   finite-exact property is **real**; cross-span variation comes from the span base, not from
   scattering within a span. The claim stands, corrected in mechanism (§6.1), not dropped.
-- **"bass_verb/trade renders wrong or asserts" (completeness, high):** partial rebuttal — nothing
-  renders wrong in v1 because the per-genre knob keeps any `_trade`/`bass_verb` genre on **legacy**
+- **"bass_figure/trade renders wrong or asserts" (completeness, high):** partial rebuttal — nothing
+  renders wrong in v1 because the per-genre knob keeps any `_trade`/`bass_figure` genre on **legacy**
   until the Phase-3 path is built; `prelude_fortspinnung` schedules neither. The interface path is
   specced now (§7.6); the full dialogue is Phase 3 (D014).
 - **"guess_key global vs local keys" (round-trip, medium):** accepted as a documented limit; the
@@ -1080,7 +1080,7 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
   osc-clean rule, the pinned `spread()`/`stream_index`/`condition_currency` algorithms, the §5.0
   bar-budget loop, the seam vetoes, the holder `last_position`, the R014/D010/D013 table corrections,
   the harmony-agreement pre-gate, precision floors, the prescription emitter + ingestion + forked
-  LAYER-1 ledger, `V.subject` exclusion, the phantom "mark-the-note" removal, the module splits, and
+  LAYER-1 ledger, `F.subject` exclusion, the phantom "mark-the-note" removal, the module splits, and
   the mode-inert declaration.
 
 ---
@@ -1090,23 +1090,23 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
 - `figuration/_emit.py:27` — `spell_and_emit(raw: RawVoices, harmonic_grid) -> list[Note]`;
   `RawVoices = dict[int, list[tuple[Fraction, Fraction, int, int]]]`; spells all voices together,
   **no per-note bypass flag** (unconditional `spell_lines`).
-- `analysis/device/verb_run.py:14-18` — `STEP_SEMITONES = PIECE_STEP_MAX_SEMITONES` (imported);
+- `analysis/device/figure_run.py:14-18` — `STEP_SEMITONES = PIECE_STEP_MAX_SEMITONES` (imported);
   `LEAP_SEMITONES=3`, `RUN_MIN=3`, `FRAME_DENOM=4`, `FIG_DENOM_MIN=8` declared **locally** (the four
   to hoist, §4.0).
-- `analysis/device/verb_shapes.py` — precedence `suspension > hold > osc family > arpeggio > scale`;
-  `_arp_ok` requires `a.chordtone and b.chordtone and is_leap`; **no `V.subject` class**.
-- `analysis/device/verb_shapes_osc.py:19-27` — `osc_mask` sets true at `i,i+1,i+2` when
-  `toks[i].midi == toks[i+2].midi`; `osc_subtype` names `V.osc_axis` when `axis_interval >=
+- `analysis/device/figure_shapes.py` — precedence `suspension > hold > osc family > arpeggio > scale`;
+  `_arp_ok` requires `a.chordtone and b.chordtone and is_leap`; **no `F.subject` class**.
+- `analysis/device/figure_shapes_osc.py:19-27` — `osc_mask` sets true at `i,i+1,i+2` when
+  `toks[i].midi == toks[i+2].midi`; `osc_subtype` names `F.osc_axis` when `axis_interval >=
   LEAP_SEMITONES`. (The confirmed reason an arch arpeggio re-labels — §5.1/P2.)
 - `analysis/proof/roundtrip.py` — reads a raw `.note` CSV directly (**not** `decorate`); strict
-  `(root[b]-root[b+1])%12 == 7` fifth; fixed `track1=bass/track0=soprano`; `V.scale` in the last bar;
+  `(root[b]-root[b+1])%12 == 7` fifth; fixed `track1=bass/track0=soprano`; `F.scale` in the last bar;
   soprano-self-referential `R.metricConsonance`. (The three false-fails the fork fixes — §10.3.)
-- `common/constants.py:40` — `PIECE_STEP_MAX_SEMITONES` (the step constant reused by `verb_run`).
+- `common/constants.py:40` — `PIECE_STEP_MAX_SEMITONES` (the step constant reused by `figure_run`).
 - `common/domain_plan.py:134` — `FigurationSpec` (frozen; read-only for the realizer).
 - `common/domain_subject.py:10` — `GestureCell(intervals, durations)` frozen;
   `len(durations)==len(intervals)+1`.
-- `device_schedule/recipe_types.py:36` — `VerbRecipe(name, realize)` (untouched); `grammar_recipes.
-  _verb` drops extra keys (the load-time death).
+- `device_schedule/recipe_types.py:36` — `FigureRecipe(name, realize)` (untouched); `grammar_recipes.
+  _figure` drops extra keys (the load-time death).
 - `composition_model/device_schedule_model.py:230-235` — the `render_body` -> `render_figuration`
   seam (the reroute point).
 - `device_schedule/device_isa.py` — `realise_device`, `_spin`/`_pedal`, `next_progression`,
@@ -1116,5 +1116,5 @@ gate** (E009 / operator ruling), targeted, never the full suite mid-flight.
   private seating/arch/develop-lift tuning — §5.6).
 - `figuration/figuration_spun_cell.py` — `rotation_anchors`, `spin_bar_figure` (un-snapped
   `_cell_positions`), the `RawNote` tuple.
-- `verb_recipes.yaml` (WTC-prelude workset) — the nine confirmed mined recipes quoted in §5.
+- `figure_recipes.yaml` (WTC-prelude workset) — the nine confirmed mined recipes quoted in §5.
 - `checker/piece_checker_parallels.py:74` — `find_pair_parallels(a_notes, b_notes, va=0, vb=1)`.

@@ -12,7 +12,7 @@ import random
 from statistics import mean
 
 from analysis.io.corpus_reader import Row, voices
-from analysis.gesture.gesture_verbs import (
+from analysis.gesture.gesture_figures import (
     Line, rhythm_histogram, sequence_fraction, tonal_histogram,
 )
 

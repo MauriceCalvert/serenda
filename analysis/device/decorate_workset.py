@@ -5,7 +5,7 @@ hardcoded DB path), decorates each chosen piece with device_probe.decorate over
 the work-set's own corpus connection, and writes one decorated text file per
 index under analysis/discovery/<workset>/decorated/. Deterministic -- the auto
 key+mode comes from device_probe.guess_key. This is the reusable Part-1 batch the
-discovery re-run (the model Part-2 pass) and verb-recipe mining (item 1) read.
+discovery re-run (the model Part-2 pass) and figure-recipe mining (item 1) read.
 
   python -m analysis.device.decorate_workset --workset wtc_prelude [--corpus <dir>]
 """

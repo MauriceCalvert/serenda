@@ -67,8 +67,8 @@ def check_global_rules_render_with_braces(tmp_path):
 
 def check_per_bar_leaf_count_matches_the_body_bars(tmp_path):
     text = _trace(tmp_path)
-    # every body bar emits one "b<n>  V.<verb>" leaf; the close block emits none.
-    bar_leaves = re.findall(r"b\d+  V\.", text)
+    # every body bar emits one "b<n>  F.<figure>" leaf; the close block emits none.
+    bar_leaves = re.findall(r"b\d+  F\.", text)
     # seed 1000 is 21 bars with a 2-bar close -> 19 body bars.
     assert len(bar_leaves) == 19, f"expected 19 per-bar leaves, got {len(bar_leaves)}"
 

@@ -3,7 +3,7 @@
 The socket's first real user: it assigns `runner_voice`/`holder_voice` per WINDOW from the schedule
 bool (`lead_high`), runs the RUNNER (the figure line) then the FOLLOWER companion against it, and
 threads the immutable `CarrierToken` by return -- calling `.swap()` when the schedule flips (the crux
-S4.3 differential reset). The runner is verb-checked by its own contract; the follower is exempt (S4).
+S4.3 differential reset). The runner is figure-checked by its own contract; the follower is exempt (S4).
 The engine only obeys its `LineRoles`; role assignment lives here, off the schedule, not on the engine.
 
 The runner is injected (`lead_of`) so the driver is testable in isolation without the full recipe

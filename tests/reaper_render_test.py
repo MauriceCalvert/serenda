@@ -37,7 +37,7 @@ _BASE: str = (
 _REVERB: str = (
     '<REAPER_PROJECT 0.1 "7.75" 1 0\n'
     '  <TRACK {RGUID}\n'
-    '    NAME "Verb"\n'
+    '    NAME "Figure"\n'
     '    <FXCHAIN\n'
     '      <VST "VST3: ReaVerb" "reaverb.vst3" 0 "" 1<2> ""\n'
     '        IRSTATE\n'
@@ -201,7 +201,7 @@ def _host(**over) -> dict:
 def check_reaper_host_builds_and_defaults() -> None:
     host = build_reaper_host(_host())
     assert host.launch_flags == ("-newinst", "-nosplash")
-    assert host.render_verb == "-renderproject"
+    assert host.render_figure == "-renderproject"
     assert host.midi_ppq == 480 and host.tail_ms == 1500
     assert host.reverb_bus is None
     assert host.fx_source_for("flute_concert", "ens") == "f.rpp"

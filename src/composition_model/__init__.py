@@ -16,7 +16,7 @@ from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
 from composition_model.prelude_arch import PreludeArchModel
 from composition_model.prelude_derivation import PreludeDerivationModel
-from grammar.verbs.ritornello.model import RitornelloModel
+from grammar.figures.ritornello.model import RitornelloModel
 from composition_model.sectional import SectionalModel
 from composition_model.variation import VariationModel
 

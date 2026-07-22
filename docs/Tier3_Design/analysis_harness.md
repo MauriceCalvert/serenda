@@ -73,7 +73,7 @@ its current, non-generic state.
 | **2 Analysis workflows** | `analysis_workflow.js` (Profile→Taxonomy→Vocabulary→Reuse→Verify); `form_workflow.js` (FormProfile→FormTaxonomy→FormVocab→FormVerify) | *`analysis_workflow.js` inlines `DATA_CANONICAL` + a frozen `DATA_FEATS` snapshot; `form_workflow.js` reads no `args` at all and hardcodes a dead session-scratchpad path.* The **BWV1054 pass did this by hand** (proof it generalises; tooling uncaptured). |
 | **3 Analysis dossiers** | Telemann: `features.json`, `form_result.json`, `workflow_result.json`. BWV1054: `dossier.md` + 5 `lens_*.md` + 5 `verify_*.md` + 7 `profile_*.md`. | *Two divergent formats (big JSON vs many markdown).* |
 | **4 Grammar data** | `data/ritornello/{program,skeletons,bar_programs,cells}.yaml` (deep); `data/genres/*.yaml` (shallow vector) | *No shared schema; two granularities with no bridge.* |
-| **5 Realisation code** | `src/composition_model/` (registry: `imitative`, `figuration`, `periodic`, `variation`, `sectional`, `ritornello`); `src/ritornello/` (23 modules) | *`src/ritornello/` is bespoke to one grammar; the shared-vs-genre-specific split is finer than "just the verbs" (§7.2).* |
+| **5 Realisation code** | `src/composition_model/` (registry: `imitative`, `figuration`, `periodic`, `variation`, `sectional`, `ritornello`); `src/ritornello/` (23 modules) | *`src/ritornello/` is bespoke to one grammar; the shared-vs-genre-specific split is finer than "just the figures" (§7.2).* |
 
 ---
 
@@ -100,8 +100,8 @@ data/grammars/<name>/             # NEW schema home (move E) — the deep gramma
 
 src/grammar/                      # NEW shared engine (move E) — consumes data/grammars/
   loader.py validate.py skeleton_composer.py plan_builder.py
-  bar_interpreter.py tables.py key_resolver.py verb_registry.py
-src/grammar/verbs/<name>/         #    the genre-specific half (verbs + form orchestration; multi-module, §7.2)
+  bar_interpreter.py tables.py key_resolver.py figure_registry.py
+src/grammar/figures/<name>/         #    the genre-specific half (figures + form orchestration; multi-module, §7.2)
 
 docs/Tier3_Design/<piece>_analysis/   # OUTPUT of a run: prose dossier + result.json + args
 ```
@@ -273,7 +273,7 @@ scratch. Complete the job:
   workflow indexes by `f.n`; it is *not* injected verbatim. This replaces the inline
   `DATA_CANONICAL` / `DATA_FEATS`, a one-run snapshot that must never be committed again.
 - **The method stays inline, the data comes in.** The phase structure, the JSON schemas,
-  the `READ` digest-preamble, and the **lens catalogue** (the reusable analytical verbs —
+  the `READ` digest-preamble, and the **lens catalogue** (the reusable analytical figures —
   head-gesture / two-voice / rhythm / harmony / plagiarism for openings; section-grammar /
   development / cadence-tonal / reprise for form) stay in the script: they are the method,
   composer-agnostic already. `args.lenses` may override or extend. The catalogue is
@@ -342,7 +342,7 @@ is rejected (two fixtures, one per family).
 ## 7. Move E — the grammar-stack schema (the real prize)
 
 **Goal.** `data/ritornello/` proves the target shape. Make it a *named, validated,
-engine-backed schema* so a new deep analysis ships a grammar-in-schema + a verb package —
+engine-backed schema* so a new deep analysis ships a grammar-in-schema + a figure package —
 not another 23-module `src/<genre>/`. Two cautions the critique surfaced, up front: E is a
 **decomposition, not a lift** (seven modules exceed the M008 cap), and the shared/genre line
 runs **through** several modules, not cleanly between them.
@@ -356,44 +356,44 @@ need real schema work the current files do not carry:
 |---|---|---|
 | **1 Form program** | `program.yaml` | *Today:* a **fixed `a_segments`/`b_segments`** pair (the ritornello da-capo shape), a `ranges` stretch-table with `odd_delta`, and key ladders whose symbols are **resolved in code** (`keys.py`), not data. *New schema work:* generalising to **N named parts** + a `performance` block (which parts repeat, A004) + a **data** `key_symbols` vocabulary is a build, not a lift — ritornello's da capo is a *composed* replay driven by `plan_builder` arithmetic (§7.3). |
 | **2 Harmonic skeleton** | `skeletons.yaml` | `fragments` (named chord-rows `[degree, quality, span, *flags]` in local-key degrees) + `recipes`. Close to lift-able — **but not metre-agnostic:** `skeleton_composer._fragment` and `program_segments.spec_bars` assert each fragment's spans sum to an integer number of whole notes (`denominator == 1`), which is one bar *only in 4/4*. Move E must add **metre/`bar_length` to the schema** and thread it so the check is `sum == bars × bar_length`. Until then, skeletons are 4/4-only. |
-| **3 Surface script** | `bar_programs.yaml` | Per-recipe verb scripts: a step is a verb name or `{verb: {args}}`; args are literals, `$field`, `$index`. Generic *shape*; the verb names are the genre's. |
-| **4 Vocabulary tables** | `cells.yaml` | Named contour/offset tables, arity-validated against each consuming verb's contract. Generic container; the table names + arities are the genre's. |
+| **3 Surface script** | `bar_programs.yaml` | Per-recipe figure scripts: a step is a figure name or `{figure: {args}}`; args are literals, `$field`, `$index`. Generic *shape*; the figure names are the genre's. |
+| **4 Vocabulary tables** | `cells.yaml` | Named contour/offset tables, arity-validated against each consuming figure's contract. Generic container; the table names + arities are the genre's. |
 
 ### 7.2 The split runs *through* the modules, not between them
 
-The tidy "mechanical engine + genre verbs" split does not hold: several `src/ritornello/`
-modules mix a reusable **mechanism** with **ritornello policy**, and the verb registry is
+The tidy "mechanical engine + genre figures" split does not hold: several `src/ritornello/`
+modules mix a reusable **mechanism** with **ritornello policy**, and the figure registry is
 hardwired to ritornello. The real split:
 
-| Genuinely shared (→ `src/grammar/`) | Genre-specific (→ `src/grammar/verbs/<name>/`, multi-module) |
+| Genuinely shared (→ `src/grammar/`) | Genre-specific (→ `src/grammar/figures/<name>/`, multi-module) |
 |---|---|
-| the **cursor walk** in `bar_interpreter` (dispatch a step by name, consume its span) | every **verb impl** (`verbs_{tutti,solo,b,chain,walkup}`, `render_{epilog,far}`) |
+| the **cursor walk** in `bar_interpreter` (dispatch a step by name, consume its span) | every **figure impl** (`figures_{tutti,solo,b,chain,walkup}`, `render_{epilog,far}`) |
 | the fragment-**composition math** + contiguity/span validation in `skeleton_composer`/`program_segments`/`program_validate` (once metre-threaded) | `grid_builder`'s **da-capo replay + cadence-splice + hardcoded major-key cadence chords** (the ritornello FORM, not "raise naturals") |
 | the stretch-fit **seed-draw** mechanism in `plan_builder`/`program` | `key_stations`' **tour/station resolvers** (what key each symbol means) |
-| the `tables` **loader** mechanism | the `tables` **arity map** (per-verb contracts) + the `cells.yaml` data |
-| an **engine-owned registry** the shared code never imports from a genre | `verb_registry`'s **population** — today it statically imports every ritornello verb module and hardcodes the `VERBS` dict |
+| the `tables` **loader** mechanism | the `tables` **arity map** (per-figure contracts) + the `cells.yaml` data |
+| an **engine-owned registry** the shared code never imports from a genre | `figure_registry`'s **population** — today it statically imports every ritornello figure module and hardcodes the `FIGURES` dict |
 
-The load-bearing change: **invert `verb_registry`.** Today it imports ritornello verbs and
+The load-bearing change: **invert `figure_registry`.** Today it imports ritornello figures and
 hardcodes their names, so it is *not* shared. Recast it as an engine-owned registry each
-`verbs/<name>/` package **registers into** (the entry-point pattern `composition_model.MODELS`
+`figures/<name>/` package **registers into** (the entry-point pattern `composition_model.MODELS`
 already uses) — the shared engine never imports a genre. Whether that inversion is clean is
 the crux of whether E's split is real.
 
-**Decomposition, not a lift (M008).** Seven modules to move exceed 80 SLOC — `verbs_solo`
-157, `skeleton_composer` 156, `program_loader` 129, `render_far` 127, `verbs_chain` 125,
+**Decomposition, not a lift (M008).** Seven modules to move exceed 80 SLOC — `figures_solo`
+157, `skeleton_composer` 156, `program_loader` 129, `render_far` 127, `figures_chain` 125,
 `bar_interpreter` 121, `program_segments` 101. M008 governs modules created after 2026-06-29,
 and these become new modules on the move, so each must be **split** into ≤80-SLOC modules. The
-verbs therefore stay a **`verbs/<name>/` package** (one file per verb group), not a single
-`verbs/<name>.py`.
+figures therefore stay a **`figures/<name>/` package** (one file per figure group), not a single
+`figures/<name>.py`.
 
-A grammar-genre is then: `data/grammars/<name>/` (4 YAML) + a `src/grammar/verbs/<name>/`
-package that registers its verbs + one registry entry. Dispatch is by name (A001, no
+A grammar-genre is then: `data/grammars/<name>/` (4 YAML) + a `src/grammar/figures/<name>/`
+package that registers its figures + one registry entry. Dispatch is by name (A001, no
 if-chain); the engine stays pure (A008) and deterministic (A005).
 
 ### 7.3 The falsifiable proof: re-home ritornello onto the engine
 
 The acceptance test is **reconstruction**: move `data/ritornello/` → `data/grammars/ritornello/`,
-register its verbs under `src/grammar/verbs/ritornello/`, and confirm the `bwv1054` genre
+register its figures under `src/grammar/figures/ritornello/`, and confirm the `bwv1054` genre
 still composes and **sounds identical**. Two things the critique makes explicit:
 
 - **Per-form orchestration stays in the model.** `RitornelloModel.render_body` is not generic
@@ -459,11 +459,11 @@ missing-required-field fixture.
 
 **Phase E — grammar schema + engine (the design commitment).** **Decompose**
 `src/ritornello/` into a shared `src/grammar/` (mechanisms, ≤80-SLOC modules) + a
-`src/grammar/verbs/ritornello/` package (verbs, *registered* not imported); thread
+`src/grammar/figures/ritornello/` package (figures, *registered* not imported); thread
 metre/`bar_length` through the skeleton layer; move `data/ritornello/` →
 `data/grammars/ritornello/`; add `grammar` to `ResolvedBrief` + one `base.render_body`
 dispatch point. *Validator:* the schema validator rejects a grammar whose program references a
-missing skeleton recipe / an unregistered verb / a wrong-arity cell table (three fixtures).
+missing skeleton recipe / an unregistered figure / a wrong-arity cell table (three fixtures).
 *Acceptance:* operator audition that `bwv1054` is unchanged + the transient `.note` diff,
 preserving the exact RNG salts (`1054`, `10541`) + draw order (§7.3).
 
@@ -516,15 +516,15 @@ as the record.
 
 ## 11. What this does not address
 
-- **The verbs are hand-authored, and the dossier→grammar bridge is unspecified.** E
+- **The figures are hand-authored, and the dossier→grammar bridge is unspecified.** E
   generalises the *engine and schema*, not the creative act: a new deep grammar still needs a
-  human/agent to write its verb package and cell tables. And there is **no converter** here
+  human/agent to write its figure package and cell tables. And there is **no converter** here
   from a Move-D `result.json` to a schema-valid `data/grammars/<name>/` skeleton — that step
   (or an explicit authoring loop) is future work; the "skeleton grammar" the harness yields is
-  evidence + a hand-assembled scaffold, not an emitted artifact. The surface verbs that make it
+  evidence + a hand-assembled scaffold, not an emitted artifact. The surface figures that make it
   *sound* like the composer are not automated, and this spec does not claim they are.
 - **No cross-composer grammar transfer.** Nothing here lets a Corelli grammar borrow
-  Telemann's verbs; each grammar is self-contained. Shared verb libraries are a possible
+  Telemann's figures; each grammar is self-contained. Shared figure libraries are a possible
   later economy, explicitly out of scope.
 - **The analysis is still agent-judged, not metric-gated.** The workflows fan out LLM
   analysis with adversarial verification; there is no automated oracle that a mined grammar
@@ -560,7 +560,7 @@ vocabulary" is three problems on an automation gradient, and only one is truly e
   can never *generate* the abstraction (`corpus-learning-postmortem`). So `banalyser`
   drafts grammar **Layers 1–2** (program + harmonic skeleton) from the tonal-path / return
   / cadence evidence, and **scaffolds Layers 3–4** (bar-programs + cells) with the mined,
-  distinctiveness-labelled vocabulary attached — but the surface **verbs are left for
+  distinctiveness-labelled vocabulary attached — but the surface **figures are left for
   authoring** and the render for **operator audition**. The skill produces a grammar
   *scaffold + evidence*, never a finished generative grammar.
 
@@ -582,7 +582,7 @@ Baroque composers and genres, not across all music.
 
 A–D + `banalyser` are built and integrated. **E1 is now landed** (2026-07-11, `master`
 @ the S5b commit): `src/ritornello/` is gone; the ritornello grammar is re-homed onto the
-shared engine `src/grammar/` + the genre package `src/grammar/verbs/ritornello/`, with the
+shared engine `src/grammar/` + the genre package `src/grammar/figures/ritornello/`, with the
 four-layer stack at `data/grammars/ritornello/`. Every step was gated on the byte-equivalence
 baseline (below): `bwv1054` seeds 13/3331 compose to the identical `.note` before and after.
 See the **E1 status** subsection for what landed vs deferred to E2. A parallel read of all 23
@@ -600,15 +600,15 @@ and both RNG streams verbatim. Gate EVERY step on the byte-equivalence baseline 
   stretch-fit solver (`program.fit_program`→`program_fit`), segment expander (`program_segments`
   →`segments`), cursor interpreter (`bar_interpreter`, split parser/runtime for M008), tables
   loader, slot/grid primitives (`grid_builder` shared half→`grid`), emission primitives
-  (`states.emit`→`emit`), `replay`, `render_dispatch`, `verb_registry`'s `Verb`+wrapper factories
+  (`states.emit`→`emit`), `replay`, `render_dispatch`, `figure_registry`'s `Figure`+wrapper factories
   →`registry`, `plan_types`' `Chord`/`ProgramFit`/`Segment`. The loader's `key_symbols` check
   becomes data (a genre-supplied vocabulary), not an import of `key_stations`.
-- **Genre → `src/grammar/verbs/ritornello/`:** every `verbs_*` + `render_epilog/far` (split
-  `verbs_solo`, 83 SLOC, for M008), `key_stations`, `grid_builder.build_grid`+`_cadence_chords`,
+- **Genre → `src/grammar/figures/ritornello/`:** every `figures_*` + `render_epilog/far` (split
+  `figures_solo`, 83 SLOC, for M008), `key_stations`, `grid_builder.build_grid`+`_cadence_chords`,
   `SegmentParams`+`RitornelloPlan`, `plan_movement` (da-capo geometry + salt wiring), the model
-  (`composition_model/ritornello.py`→`verbs/ritornello/model.py`), and the genre halves of the
+  (`composition_model/ritornello.py`→`figures/ritornello/model.py`), and the genre halves of the
   mixed modules (SegmentParams-vocab + rung closure, compass/register constants, `_PROGRAMS_PATH`,
-  the tables catalogue + arity map). **Invert `verb_registry`:** each verb module *registers into*
+  the tables catalogue + arity map). **Invert `figure_registry`:** each figure module *registers into*
   an engine-owned registry; shared code never imports a genre (entry-point pattern, like
   `composition_model.MODELS`).
 - **Determinism — preserve byte-exactly (do NOT swap to `RngSource`):**
@@ -645,22 +645,22 @@ the acceptance oracle — the one gate the session cannot close itself.
 
 ### E1 status — landed 2026-07-11 (what happened vs this plan)
 
-Delivered in six gated slices (S1 shared types; S2 emission + verb relocation; S3a registry
+Delivered in six gated slices (S1 shared types; S2 emission + figure relocation; S3a registry
 inversion; S3b the M008 splits; S4 the shared engine cluster; S5a genre model/grid/plan; S5b
 data move), each byte-identical on `bwv1054` 13/3331 and ff'd to `master`+`maurice`. Final
 layout: shared engine `src/grammar/` (`plan_types`, `program_types`, `program_fit`, `segments`,
 `program_loader`, `program_validate`, `key_resolver`, `skeleton_lang`, `tables`, `emit`,
 `registry`, `bar_interpreter`, `render_dispatch`, `replay`) + genre package
-`src/grammar/verbs/ritornello/` (`model`, `plan`, `plan_builder`, `grid_builder`,
-`verb_registry`, the verbs) + `data/grammars/ritornello/`. The **registry inversion** is real:
-`bar_interpreter` dispatches over the engine-owned `grammar.registry`; the genre `verb_registry`
+`src/grammar/figures/ritornello/` (`model`, `plan`, `plan_builder`, `grid_builder`,
+`figure_registry`, the figures) + `data/grammars/ritornello/`. The **registry inversion** is real:
+`bar_interpreter` dispatches over the engine-owned `grammar.registry`; the genre `figure_registry`
 registers into it (entry-point pattern), and the shared engine imports no genre.
 
 Deviations from this plan's letter, each deliberate and gated:
 - **Only two modules needed splitting, not seven.** The seven-module list rested on a raw-SLOC
   count; the *binding* metric is the M008 checker's logical-statement count, by which only
-  `verbs_solo` (module, 101) and `verbs_chain.cascade_bars` (function, 31) exceed a cap. Split:
-  `verbs_solo`→`verbs_solo`+`verbs_episode`; `cascade_bars`→ a `_cascade_lh` helper. The other
+  `figures_solo` (module, 101) and `figures_chain.cascade_bars` (function, 31) exceed a cap. Split:
+  `figures_solo`→`figures_solo`+`figures_episode`; `cascade_bars`→ a `_cascade_lh` helper. The other
   five moved whole (each already ≤ the caps), so `bar_interpreter` was **not** split into
   parser/runtime.
 - **`key_stations`→`grammar/key_resolver.py` (shared), not genre.** §2's target arch lists

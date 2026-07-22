@@ -2,7 +2,7 @@
 
 The thin seed of the general-purpose executor. Reads a grammar.yaml + a seed, walks the
 device schedule, folds each device's harmony op into a chord-per-bar plan, realises each
-device's verbs onto that plan via the Verb-ISA primitives, and enforces the rules
+device's figures onto that plan via the Figure-ISA primitives, and enforces the rules
 (role_braid: one voice runs, one holds). Deterministic given (grammar, seed) -- A005.
 Writes a .note file the round-trip analyser reads back.
 
@@ -77,7 +77,7 @@ def _ascend(chord: set[int], base: int, n: int) -> list[int]:
 
 def _scale_down(tonic_pc: int, top: int, n: int) -> list[int]:
     """A descending run through the key's natural-minor scale from `top` -- the cadential
-    scale (V.scale, direction down)."""
+    scale (F.scale, direction down)."""
     scale = {(tonic_pc + s) % 12 for s in (0, 2, 3, 5, 7, 8, 10)}
     out: list[int] = []
     cur = top
@@ -98,7 +98,7 @@ def execute(grammar: dict) -> list[tuple[Fraction, int, Fraction, int, int]]:
     for bi, (root, chord, dev, dom) in enumerate(bars, start=1):
         start = Fraction(bi - 1)
         is_close_scale = grammar["devices"][dev]["harmony"]["op"] == "cadence" and not dom
-        # --- soprano (running voice: V.arpeggio, or V.scale in the final cadence bar) ---
+        # --- soprano (running voice: F.arpeggio, or F.scale in the final cadence bar) ---
         if is_close_scale:
             line = _scale_down(tonic, _SOP_BASE + 12, 16)      # descend to the tonic
         else:

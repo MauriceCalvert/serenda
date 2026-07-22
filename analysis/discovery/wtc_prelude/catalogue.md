@@ -18,18 +18,18 @@ Discovered from 48 WTC preludes (17 minor / 31 major) by the device analyser; .x
 | `R.x.compound-braid` | 1 | 1 | 0 |
 | `R.x.ternary-group` | 1 | 0 | 1 |
 
-## VERBS (short gestures)
+## FIGURES (short gestures)
 
 | name | total | maj | min |
 |---|---|---|---|
-| `V.hold` | 47 | 30 | 17 |
-| `V.scale` | 46 | 29 | 17 |
-| `V.arpeggio` | 41 | 29 | 12 |
-| `V.suspension` | 38 | 23 | 15 |
+| `F.hold` | 47 | 30 | 17 |
+| `F.scale` | 46 | 29 | 17 |
+| `F.arpeggio` | 41 | 29 | 12 |
+| `F.suspension` | 38 | 23 | 15 |
 | `V.neighbour` | 35 | 21 | 14 |
-| `V.trill` | 30 | 21 | 9 |
+| `F.trill` | 30 | 21 | 9 |
 | `V.turn` | 20 | 15 | 5 |
-| `V.subject` | 13 | 7 | 6 |
+| `F.subject` | 13 | 7 | 6 |
 | `V.x.bariolage` | 9 | 6 | 3 |
 | `V.x.reiter-note` | 3 | 3 | 0 |
 | `V.x.osc-brokenint` | 2 | 1 | 1 |

@@ -17,7 +17,7 @@ content_rng draws. Two operator rulings shape it beyond the mined maps:
 
 Regions: OPENING (2 bars, state+echo), DEVELOPMENT (grow the tree over a fifths walk),
 RETURN (recall the pool over the dominant), REPRISE (home), CODA (diminished drive).
-Identity verbs (echo/seq/recall) carry a render pin to their source bar (the trace is
+Identity figures (echo/seq/recall) carry a render pin to their source bar (the trace is
 what the music plays).
 """
 from dataclasses import dataclass, replace
@@ -69,9 +69,9 @@ def _wrap(degree: int) -> int:
 
 def _new_idea_cell(*, parent: GestureCell, rng: "RngSource") -> tuple[str, GestureCell]:
     """A NEW idea DERIVED from a pool parent -- a related-but-distinct transform (the
-    verb names the relationship the trace reports). Rhythm-enriching subdivision when
+    figure names the relationship the trace reports). Rhythm-enriching subdivision when
     the parent supports it (mined: 16th passing motion, never dotted)."""
-    verbs: list[tuple[str, GestureCell]] = [
+    figures: list[tuple[str, GestureCell]] = [
         ("invert", invert_cell(cell=parent)),
         ("lift", lift_rest(cell=parent)),
         ("drop", drop_anchor(cell=parent)),
@@ -79,8 +79,8 @@ def _new_idea_cell(*, parent: GestureCell, rng: "RngSource") -> tuple[str, Gestu
         ("ornament", ornament_cell(cell=parent)),
     ]
     if can_subdivide(cell=parent):
-        verbs.append(("subdivide", subdivide_cell(cell=parent, direction=rng.choice((-1, 1)))))
-    return rng.choice(verbs)
+        figures.append(("subdivide", subdivide_cell(cell=parent, direction=rng.choice((-1, 1)))))
+    return rng.choice(figures)
 
 
 @dataclass(frozen=True)
@@ -90,8 +90,8 @@ class DerivationRegions:
     layer (region structure + tonal anchors), shared by ``plan_spine`` (to anchor the key
     journey) and ``build_derivation_ledger`` (to structure the ledger and open each key area
     on its local tonic), so the tonal plan and the derivation plan cannot drift (L017). Kept
-    separate from the prelude's transform VERBS (whole-piece-development framework: the
-    constraints generalise, the verbs are per-Form)."""
+    separate from the prelude's transform FIGURES (whole-piece-development framework: the
+    constraints generalise, the figures are per-Form)."""
     dev_end:       int   # last DEVELOPMENT bar
     ret_start:     int   # first RETURN bar (dev_end + 1)
     ret_end:       int   # last RETURN bar
@@ -135,7 +135,7 @@ def build_derivation_ledger(
     key area OPENS on its LOCAL tonic (the departure + reprise bars are reset to degree 1)
     and the RETURN prolongs the dominant, resolving v->i into the home reprise. The degree
     is a scale degree of the bar's LOCAL key (the grid keys each bar by ``key_at_bar``), so
-    a bar's harmony travels with the journey while its derivation (verb/source/cell) does not."""
+    a bar's harmony travels with the journey while its derivation (figure/source/cell) does not."""
     regions: DerivationRegions = derivation_regions(body_end=body_end)
     dev_end, ret_start, ret_end = regions.dev_end, regions.ret_start, regions.ret_end
     home_key: str = key_journey[0][1]
@@ -149,23 +149,23 @@ def build_derivation_ledger(
     entries: list[LedgerEntry] = []
     pool = Pool()
 
-    def put(*, verb: str, source: int | None, cell: GestureCell, family: str = _DIALOGUE,
+    def put(*, figure: str, source: int | None, cell: GestureCell, family: str = _DIALOGUE,
             role: str = "soprano", degree: int, anchor: int | None = None) -> int:
         entries.append(LedgerEntry(
-            bar=len(entries) + 1, verb=verb, source=source, cell=cell,
+            bar=len(entries) + 1, figure=figure, source=source, cell=cell,
             family=family, lead_role=role, degree=degree, anchor=anchor,
         ))
         return len(entries) - 1
 
     # OPENING -- state A, echo it audibly (pinned).
-    a_idx: int = pool.add(put(verb="state", source=None, cell=head, degree=_TONIC), gen=0)
-    put(verb="echo", source=a_idx, cell=head, degree=_TONIC, anchor=1)
+    a_idx: int = pool.add(put(figure="state", source=None, cell=head, degree=_TONIC), gen=0)
+    put(figure="echo", source=a_idx, cell=head, degree=_TONIC, anchor=1)
     # Introduce B (the CS body) early over a moving dialogue peer, then move. B is a
     # distinct figuration idea (NOT an imitative answer, ruling 2026-07-21); the figure
     # stays in voice 0 and the follower moves as the dialogue counter-line.
     b_idx: int = pool.add(
-        put(verb="state", source=None, cell=cs_body, family=_DIALOGUE, degree=_DOMINANT), gen=0)
-    put(verb="seq", source=b_idx, cell=cs_body, family=_DIALOGUE,
+        put(figure="state", source=None, cell=cs_body, family=_DIALOGUE, degree=_DOMINANT), gen=0)
+    put(figure="seq", source=b_idx, cell=cs_body, family=_DIALOGUE,
         degree=_wrap(_DOMINANT - 1), anchor=entries[b_idx].bar)
 
     # DEVELOPMENT -- grow the tree: derive a NEW idea from a pool parent (deepening),
@@ -174,14 +174,14 @@ def build_derivation_ledger(
     prev_family: str = _DIALOGUE
     while len(entries) < dev_end:                        # bounded: put() grows entries
         parent: int = pool.draw_parent(rng=content_rng)
-        verb, cell = _new_idea_cell(parent=entries[parent].cell, rng=content_rng)
+        figure, cell = _new_idea_cell(parent=entries[parent].cell, rng=content_rng)
         cell = pool.perturb(cell=cell, rng=content_rng)  # no accidental exact repeat
         family: str = churn_family(prev=prev_family, rng=content_rng)
         degree = _wrap(degree + _FIFTH_DOWN)
-        c: int = pool.add(put(verb=verb, source=parent, cell=cell, family=family,
+        c: int = pool.add(put(figure=figure, source=parent, cell=cell, family=family,
                               degree=degree), gen=pool.gen_of(parent) + 1)
         if len(entries) < dev_end:                       # develop it immediately (mined)
-            put(verb="seq", source=c, cell=cell, family=family,
+            put(figure="seq", source=c, cell=cell, family=family,
                 degree=_wrap(degree - 1), anchor=entries[c].bar)
         prev_family = family
 
@@ -198,16 +198,16 @@ def build_derivation_ledger(
     while len(entries) < ret_end:                        # bounded: put() grows entries
         src: int = pool.draw_any(rng=content_rng)
         family = churn_family(prev=prev_family, rng=content_rng)
-        p: int = put(verb="recall", source=src, cell=entries[src].cell, family=family,
+        p: int = put(figure="recall", source=src, cell=entries[src].cell, family=family,
                      degree=_TONIC, anchor=entries[src].anchor or entries[src].bar)
         if len(entries) < ret_end:
-            put(verb="seq", source=p, cell=entries[p].cell, family=family,
+            put(figure="seq", source=p, cell=entries[p].cell, family=family,
                 degree=_wrap(_TONIC - 1), anchor=entries[p].bar)
         prev_family = family
 
     # REPRISE -- home, audibly the opening again (pinned to bar 1).
-    r: int = put(verb="recall", source=a_idx, cell=head, degree=_TONIC, anchor=1)
-    put(verb="echo", source=r, cell=head, degree=_TONIC, anchor=1)
+    r: int = put(figure="recall", source=a_idx, cell=head, degree=_TONIC, anchor=1)
+    put(figure="echo", source=r, cell=head, degree=_TONIC, anchor=1)
 
     # CODA -- the diminished DRIVE into the one cadence (diminish when on-grid, else
     # restate the already-fast material); hands + gesture/parallel alternate per pair.
@@ -218,11 +218,11 @@ def build_derivation_ledger(
         drive: bool = can_diminish(cell=entries[src].cell)
         family = _CODA_FAMILIES[coda_i % 2]
         d: int = put(
-            verb="diminish" if drive else "restate", source=src,
+            figure="diminish" if drive else "restate", source=src,
             cell=diminish_cell(cell=entries[src].cell) if drive else entries[src].cell,
             family=family, degree=degree)
         if len(entries) < body_end:
-            put(verb="seq", source=d, cell=entries[d].cell, family=family,
+            put(figure="seq", source=d, cell=entries[d].cell, family=family,
                 degree=_wrap(degree - 1), anchor=entries[d].bar)
         degree = _wrap(degree - 2)
         coda_i += 1
@@ -230,7 +230,7 @@ def build_derivation_ledger(
     # Open each key area on its LOCAL tonic: force the departure + reprise bars to degree 1
     # so the modulation is heard arriving (deg 1 in the bar's local key, keyed by the grid
     # via key_at_bar). The reprise is already deg 1; the departure bar is the audible arrival
-    # in the dominant. Only the harmonic root changes -- the derivation (verb/source/cell) is
+    # in the dominant. Only the harmonic root changes -- the derivation (figure/source/cell) is
     # untouched, so the tree and the trace stay intact.
     for area_start, _key in key_journey:
         if area_start > 1:

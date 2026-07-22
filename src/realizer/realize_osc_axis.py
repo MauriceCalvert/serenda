@@ -1,10 +1,10 @@
-"""The `oscillate` primitive, diatonic subfamily -- V.osc_axis (recipe_driven_realizer.md S5.3).
+"""The `oscillate` primitive, diatonic subfamily -- F.osc_axis (recipe_driven_realizer.md S5.3).
 
 ONE run: a fixed AXIS chord tone alternates with an OFF-axis chord tone a third/fifth away (the
 mined `axis_interval` reach, in SEMITONES), the axis recurring on alternate onsets so `osc_mask`
-claims it and DETECT re-labels V.osc_axis (bariolage / broken-third -- the corpus's dominant
+claims it and DETECT re-labels F.osc_axis (bariolage / broken-third -- the corpus's dominant
 oscillate idiom). Natural-midi throughout (no chromatic neighbour -- that narrow subfamily,
-V.trill/turn/neighbour, is realize_neighbour, out-of-stream, deferred). Dark on preludes; first
+F.trill/turn/neighbour, is realize_neighbour, out-of-stream, deferred). Dark on preludes; first
 exercised by a bariolage genre (Phase 2). Every pitch is an EXPLICIT ladder position (L025).
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ def _off_axis_pos(*, ctx: RealizeCtx, axis_midi: int, reach: int) -> int:
 
 
 def realize_osc_axis(ctx: RealizeCtx) -> list[RawNote]:
-    """Realize one V.osc_axis run: axis / off-axis alternation from `ctx.bar_start`."""
+    """Realize one F.osc_axis run: axis / off-axis alternation from `ctx.bar_start`."""
     n = resolve_run_len(ctx=ctx)
     denom = resolve_currency(ctx=ctx)
     grain = Fraction(1, denom)

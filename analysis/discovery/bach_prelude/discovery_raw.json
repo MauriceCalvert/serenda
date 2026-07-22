@@ -4,19 +4,19 @@
   "mode": "minor",
   "tonic": "A",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "10,15,17,43-45,64-69,74",
     "definition": "diatonic run in even 16ths, frequently spanning two octaves (asc bar 10 F4->C6, desc bar 15 G#5->E3); chord-tone framed, passing NCTs between"
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "16,18-42",
     "definition": "broken triad by chord-tone leaps, 8ths or 16ths, spanning 1-3 octaves (bar 16 A3 C3 E3 A3 C4 E4 A4 C5 E5); body bars 18-42 = one broken chord per half-bar"
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,4,5,7",
     "definition": "the accompanying (lower) voice sustains a chord tone in quarters/halves under the florid upper line"
    }
@@ -52,7 +52,7 @@
    {
     "category": "V",
     "slug": "regAlt-hi-lo",
-    "definition": "a single voice alternates a high tune-note with lower chord-fill notes in even 8ths — a compound / style-brise melody weaving two implied strata (bar 1 A5 A3 E5 F5 A5 C4 D5 E5). Distinct from V.arpeggio: it is a two-register weave, not a single triad sweep",
+    "definition": "a single voice alternates a high tune-note with lower chord-fill notes in even 8ths — a compound / style-brise melody weaving two implied strata (bar 1 A5 A3 E5 F5 A5 C4 D5 E5). Distinct from F.arpeggio: it is a two-register weave, not a single triad sweep",
     "bars": "1,2,4,5,6"
    },
    {
@@ -74,14 +74,14 @@
   "mode": "major",
   "tonic": "D",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1,3,10",
     "definition": "broken triad in continuous 32nds spelling the half-bar chord (bar 1 D-F#-D-A ...; bar 10 alto D-F#-D-A broken chord)"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "2,13,17",
     "definition": "scalar 32nd run, asc or desc (bar 2 alto F#-G-A-G-B... ; bar 17 long alto scale)"
    }
@@ -138,19 +138,19 @@
   "mode": "minor",
   "tonic": "D",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1-8,21-28",
     "definition": "broken triad in even 8ths, a 3-note cell (e.g. D-A-F) stated then immediately reiterated within the bar"
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "10,14,16,18,44",
     "definition": "held dissonance ('s' flag) on the strong beat resolving down by step (bar 10 A4->G#4, F#4->E4; bar 14 G4->F#4, E4->D4). ONLY piece in the batch with formal suspensions"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "39,40,42",
     "definition": "16th scalar run (bar 40 alto A2-D3-C3-A#2-A2-G2-F2-E2-D2 descending)"
    }
@@ -198,19 +198,19 @@
   "mode": "major",
   "tonic": "C (auto-guess; content is E-minor/dorian-centered, and the piece is truncated to bars 1-11 plus a stray bar 31 -- treat mode label with caution for separability)",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
     "name": "V.neighbour",
     "bars": "1,2,3,6,7",
     "definition": "semitone lower-neighbour oscillation: note, leading-tone-below, note in 16ths (E5 D#5 E5; B4 A#4 B4). The neighbour is consistently a semitone (a leading tone)"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "1,3,10",
     "definition": "scalar 16th reach-over / descent tail that follows the neighbour figure (bar 1 F#5 A4 B4 C5 B4 A4 G4 F#4)"
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,3,4,5",
     "definition": "a voice sustains a half/whole note (tune or pedal) while another runs 16ths (bar 1 tenor E3 whole; bars 3-5 soprano half notes)"
    }
@@ -262,14 +262,14 @@
   "mode": "major",
   "tonic": "F",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1,5,6,8,20",
     "definition": "broken triad in continuous 32nds spelling the current half-bar chord (bar 1 F-A-C; bar 6 C-E-G / F-D-G / C-F-A)"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "11-14,15,24",
     "definition": "scalar 32nd/16th run interleaved with the arpeggios (bar 15 descending reaching pattern C-B-A-C-B)"
    }
@@ -321,29 +321,29 @@
   "tonic": "G",
   "mode": "major",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "1-3,8-10,16,23-25,44-48",
     "definition": "Descending/ascending 16th scale run; the primary running carrier. Bars 1-3 spin a 1-7-6-5-4-3-2 descent in both hands."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "6,7",
     "definition": "Chord-tone leap figure. Bar 6 arpeggiates the G-major triad in quarters (G-B-G-D-B-G); bar 7 E-B-G."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "7",
     "definition": "Rapid 32nd oscillation of two adjacent pitches (E-F#) sustained under the harmony as a pedal-trill."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "5,6,12,13,49",
     "definition": "Sustained tune/pedal note (whole/half) held while the other hand runs 16ths."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "14",
     "definition": "Held dissonance across the strong beat resolving down by step (E5 flagged 's')."
    },
@@ -420,24 +420,24 @@
   "tonic": "F",
   "mode": "major",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "3,4,9,10,17",
-    "definition": "Written-out 32nd oscillation of two ADJACENT pitches (B-C, C#-D, G#-A, F#-G, D-D#); the defining verb of the piece."
+    "definition": "Written-out 32nd oscillation of two ADJACENT pitches (B-C, C#-D, G#-A, F#-G, D-D#); the defining figure of the piece."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1,2,5,6,8,11,16,18",
     "definition": "Broken-chord + neighbour 16th toccata figure (bar 1: F-C-A chord tones with lower-neighbour G, then Bb chord)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "2,12",
     "definition": "Short stepwise 16th run embedded in the figuration."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "13",
     "definition": "Sustained pedal tones (E4, A4 as whole notes) held while 32nds run around them."
    },
@@ -508,19 +508,19 @@
   "tonic": "C",
   "mode": "major",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1-32",
     "definition": "The load-bearing subject: a 3-note broken-chord 16th figure (bar 1 G-C-E = deg 5-1-3) stated twice per bar, S and A in unison, re-voiced to each harmony (BWV846 idiom)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "38,40,43,46,58,59",
     "definition": "Running 16th scalar runs in the free contrapuntal section."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "45,48,49,52,59,60",
     "definition": "Prepared dissonance held across the beat resolving down by step ('s'); forms a chain (bar 49 S E=s then D=s; bar 60 S B=s then A#=s)."
    }
@@ -601,24 +601,24 @@
   "tonic": "G# (auto; DEG axis mis-anchored -- ostinato/dyads are E/B-centric, real key likely E or B minor)",
   "mode": "minor",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1-22",
     "definition": "Sustained melody notes in S (halves/wholes) carried over the moving inner voices (E:2, F#:1, G:2 ...)."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1-38",
     "definition": "The A voice's steady 8th-note broken-third/dyad pulse (bar 1 A: B4-G4-B4-G4)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "23-32",
     "definition": "Stepwise 16th runs in S when it takes the running role (bar 24: B-A-G#-A-B-A-G#-A ...)."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "10,12,20",
     "definition": "Written-out 64th-note oscillation of two adjacent pitches at expressive/cadential points (G-F#, E-D#)."
    },
@@ -695,19 +695,19 @@
   "tonic": "E (auto; DEG axis a 5th off -- bass pedals on A, close is an A-minor arpeggio, real tonic A minor)",
   "mode": "minor",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "21-100",
     "definition": "Continuous 16th melodic spinning (mixed step+leap) in S; the pervasive Fortspinnung carrier."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "9,16,29,46,85",
     "definition": "Cadential written-out 64th-note oscillation of adjacent pitches (D-C, A-G, G#-A, D-E, B-C)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "2,12,13,14,18",
     "definition": "Upper-voice dissonance held across the beat resolving down ('s'): F=s, A=s, A=s, A#=s, B=s."
    },
@@ -788,19 +788,19 @@
   "mode": "major",
   "tonic": "G",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1, 2, 6, 7, 8, 16, 17, 18",
     "definition": "Chord-tone broken-triad figuration in continuous 32nds; wave up-then-down over the bar's harmony (bar 1 = I G-B-D-G, bar 6 = a full G# diminished-7th arpeggio G#-B-D-F). The primary running material."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "5, 9",
     "definition": "Stepwise diatonic run, here in 8ths (bar 5 S F#-G-A-B-A-G-F#-A), a scalar wave answering the arpeggio bars."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "12, 13",
     "definition": "8th-note chord-dissonance struck on the strong sub-beat and resolved down by step (probe flag 's': bar 12 G5, bar 13 E5)."
    },
@@ -856,9 +856,9 @@
   "mode": "minor",
   "tonic": "F#",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1, 20",
     "definition": "Head cell: an upper-neighbour then a stepwise 16th descent (bar 1 C#-D-C#-B / D-C#-B-A...). Recurs transposed at bar 20 (C#-F#-E-D-C#-B...). Load-bearing head-motif of this invention-texture prelude."
    },
@@ -868,12 +868,12 @@
     "definition": "Neighbour-tone decoration (the D over C# in the subject; recurs as the turning point of each descending 16th figure)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "16, 17, 20, 22",
     "definition": "Sustained diatonic 16th descents/ascents (bar 16 A-B-C#-...-F#-E-D-C#)."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1, 22",
     "definition": "A long held note (whole/half) in one voice while the other runs 16ths (bar 1 A: F#3 whole; bar 22 S: F#4 whole)."
    }
@@ -924,31 +924,31 @@
   "mode": "major",
   "tonic": "F#",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1, 2, 8, 9, 21, 22, 25",
     "definition": "Broken-triad 16th figuration, often in parallel between the two hands (bar 1 both: F#-A#-C#-A#-F#-C#). Primary figure of this 12/16 prelude."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "7, 13, 19",
     "definition": "Rapid 64th alternation of two ADJACENT pitches sustained across the bar-beat (bar 7 A#5/G#5, bar 13 A#5/A5, bar 19 F#5/F5) — a shake/trill flourish. Recurs."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1, 16, 20, 26",
     "definition": "A long held tune note (half) crowning an arpeggio bar (bar 1 C#5 half; bar 16 G5; bar 20 B5)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "10",
     "definition": "Strong-beat held dissonance resolving down by step (probe flag 's', D#4 bar 10)."
    },
    {
     "name": "V.x.tremolo-3rd-64",
     "bars": "12",
-    "definition": "NEW. A 64th alternation of two notes a THIRD apart (F5/D#5, ~10 pairs) — a tremolo, not a trill; separated from V.trill purely by the alternation interval (m3 vs step)."
+    "definition": "NEW. A 64th alternation of two notes a THIRD apart (F5/D#5, ~10 pairs) — a tremolo, not a trill; separated from F.trill purely by the alternation interval (m3 vs step)."
    }
   ],
   "devices": [
@@ -982,7 +982,7 @@
    {
     "category": "V",
     "slug": "tremolo-3rd-64",
-    "definition": "64th tremolo between two pitches a third apart (vs the adjacent-pitch V.trill).",
+    "definition": "64th tremolo between two pitches a third apart (vs the adjacent-pitch F.trill).",
     "bars": "12"
    }
   ]
@@ -992,24 +992,24 @@
   "mode": "minor",
   "tonic": "G",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
     "name": "V.x.bar-trill-64",
     "bars": "1, 3, 7, 11, 19",
     "definition": "NEW, SIGNATURE. A 64th alternation of two adjacent pitches (whole-step: A5/G5, C4/A#3, D3/C3) sustained for an ENTIRE bar (24+ note-pairs) — a written-out long trill/shake, not a brief ornament. The defining object of the piece."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1, 3",
     "definition": "Broken-chord 16th figuration forming the figuration strand beneath the trill (bar 1 A: A#-D-C-D#-A#-D-A-C)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "6, 16",
     "definition": "Long scalar sweep — ascending A4->C6 (bar 6 S), descending C6->D4 (bar 16 A)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "17, 19",
     "definition": "Cadential prepared dissonance resolving down by step (bar 19 A: alternating C4/B3 over the resolution)."
    }
@@ -1018,7 +1018,7 @@
    {
     "name": "D.x.migrating-trill",
     "bars": "1, 3, 7, 11, 19",
-    "definition": "NEW. The sustained bar-trill (V.x.bar-trill-64) passes from voice to voice across the piece: Soprano (1, 3) -> Tenor (7, 11) -> Alto (19). A dedicated sequencer for the signature verb (a specialised voice-trade of the shake strand)."
+    "definition": "NEW. The sustained bar-trill (V.x.bar-trill-64) passes from voice to voice across the piece: Soprano (1, 3) -> Tenor (7, 11) -> Alto (19). A dedicated sequencer for the signature figure (a specialised voice-trade of the shake strand)."
    },
    {
     "name": "D.pedal",
@@ -1083,24 +1083,24 @@
   "mode": "minor",
   "tonic": "F",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
     "name": "V.x.mordent-flick-64",
     "bars": "2, 3, 4, 5, 8",
     "definition": "NEW. A BRIEF (2-4 note) 64th oscillation of two adjacent pitches decorating a longer note — a written-out mordent/short trill on a beat (bar 2 S C5/A#4; bar 3 S G4/F4; bar 5 S A#4/G#4; bar 8 T C4/A#3). Distinct from 1765's whole-bar trill by being ornamental and short."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "14, 20",
     "definition": "16th-note run, frequently chromatically inflected (bar 14 S; bar 20 S)."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1",
     "definition": "Broken i-triad figure with neighbour (bar 1 S: F-G#-C-F ... + E natural leading-tone)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "22",
     "definition": "Cadential strong-beat held dissonance resolving down (probe flag 's', T A2 at bar 22); the wider texture is saturated with prepared '~' dissonances resolving stepwise."
    }
@@ -1156,24 +1156,24 @@
   "mode": "major",
   "tonic": "G#",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
     "name": "V.neighbour",
     "bars": "1,3,9,15 (S/T)",
     "definition": "1-7-1 lower-neighbour turn that opens the head (e.g. bar 1 S G#4-G4-G#4)"
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1,3,5 (T); pervasive",
     "definition": "triad broken in quarters/eighths, 5-3-1 descending (bar 1 T D#4-C4-G#3)"
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "34,36,38,41,42 (S)",
     "definition": "ornamental 32nd oscillation/turn of two adjacent pitches (bar 34 C5-A#4-C5)"
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "43 (S G#4:=s; A dwell)",
     "definition": "held dissonance resolving down by step at the cadence"
    },
@@ -1233,29 +1233,29 @@
   "mode": "minor",
   "tonic": "G#",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1,3",
     "definition": "rising 1-2-b3 scale-fragment with neighbour, then an arpeggiated leaping tail (head)"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "3,5 (S); 6 (all voices)",
     "definition": "continuous 16th scalar run"
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "13 (S F#-F-F#)",
     "definition": "32nd oscillation of two adjacent pitches, cadential ornament"
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "1 (A C#4:=s); 9",
     "definition": "held dissonance resolving down by step"
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "24 (S E5 x6)",
     "definition": "repeated reciting tone sustained over a moving bass"
    }
@@ -1309,24 +1309,24 @@
   "mode": "major",
   "tonic": "A",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
     "name": "V.turn",
     "bars": "1,20",
     "definition": "A-B-C#-A turn around the tonic opening the head"
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "2,21; pervasive",
     "definition": "broken chord-tone leaps within the continuous 16th figuration"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "23 (S 2-octave ascent; T descent)",
     "definition": "long stepwise run driving the pre-cadential climax"
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "7-8 (S & A, s flags)",
     "definition": "chained suspensions resolving down in parallel between two voices"
    }
@@ -1386,14 +1386,14 @@
   "mode": "minor",
   "tonic": "E (auto-inferred; SUSPECT: stream centres on b6/C throughout, so true tonic is likely C minor and the guesser mis-picked the final)",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
     "name": "V.x.osc2-adj-16",
     "bars": "1-27 (both voices; bar 1 S D#5-D5-D#5, A G3-F3-G3)",
     "definition": "16th written-out oscillation of two adjacent pitches (a written trill/tremolo) filling every beat - the atom of the whole piece"
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1-27 (bar 1 S C6/C5)",
     "definition": "octave-leaping strong-beat 'melody' note forming a compound-melody skeleton under the oscillation"
    },
@@ -1403,7 +1403,7 @@
     "definition": "32nd-note scalar flourish (cadenza) in the bass at the close"
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "28 (A G2 whole)",
     "definition": "long held pedal note under continuing upper figuration"
    }
@@ -1482,9 +1482,9 @@
   "mode": "minor",
   "tonic": "A",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1 (S A-C-E); pervasive",
     "definition": "tonic-triad broken chord in eighths (head); the soprano is broken-chord figuration throughout"
    },
@@ -1494,12 +1494,12 @@
     "definition": "16th oscillation of two adjacent pitches - as a repeated 1-7 neighbour pedal (T) and as figure tails"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "9 tail (F5-E5-D5-C#5-B4), 12, 16 (T), 24 (S)",
     "definition": "stepwise 16th run"
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "17 (T F#3 x9), 19 (T C#3 x9), 18 (T D4 whole)",
     "definition": "repeated-note reciting pedal held under moving voices"
    }
@@ -1565,19 +1565,19 @@
   "mode": "major",
   "tonic": "A#",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
     "name": "V.x.axis-oscillation",
     "bars": "1,5,6,9,10",
     "definition": "Head figure: a fixed axis pitch recurs on every other 32nd, interleaved with chord-tones a 3rd/5th away (pedal-within-the-run, bariolage-like); bar1 F4-axis, bar10 F-A-C dominant."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "10,11,20",
     "definition": "Broken triad/7th chord traversed by leaps in 32nds (bar10 F-A-C dominant; bar20 A#-D-F rising to held tonic)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "8,12,14",
     "definition": "Unidirectional stepwise 32nd run (bar12 descending F5->F4, bar14 ascending D#4->A5)."
    },
@@ -1587,7 +1587,7 @@
     "definition": "Four-note wrap around a pivot (up-neighbour/pivot/down-neighbour) embedded in the run (bar12 B4-C5-D5-C5-B4)."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "6",
     "definition": "Long sustained note (S F5 whole) marking a carrier hand-off to the tenor."
    }
@@ -1630,24 +1630,24 @@
   "mode": "minor",
   "tonic": "A#",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
     "name": "V.x.axis-oscillation",
     "bars": "1,5",
     "definition": "Same repeated-axis figuration as 1783 (bar1 A#/C# 1<->b3 oscillation; bar5 C6/A5 top oscillation)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "3,8,9,20,21,23",
     "definition": "Struck/tied accented dissonance (flag 's') resolving down by step; recurs across S, A and T."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "4,22",
     "definition": "Broken-chord run (bar4 S ascending F5-G5-A5-A#5)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "12,18",
     "definition": "Stepwise 16th/8th runs distributed across voices (bar18 scalar 16ths in S/A/T)."
    }
@@ -1694,19 +1694,19 @@
   "mode": "minor",
   "tonic": "D#",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
     "name": "V.x.neighbor-run",
     "bars": "1,2,3,7,10",
     "definition": "Conjunct 16th head-cell weaving 3-4 adjacent degrees by step + lower-neighbour (bar1 B-A#-B-C#-A#-B-C#-D#); distinct from a unidirectional scale."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,6,16",
     "definition": "Long sustained half/whole note in a non-carrier voice (bar1 T B3 whole under running S)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "6,19",
     "definition": "Extended stepwise run (bar19 bass D#-C#-D#-E to the tonic)."
    }
@@ -1744,14 +1744,14 @@
   "mode": "minor",
   "tonic": "B",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "1,5,8",
     "definition": "The perpetual 8th-note line (Tenor) is largely scalar (bar1 ascending B-minor scale, bar5 descending) — a walking-bass moto perpetuo."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "2,3,39,50,51,52",
     "definition": "Accented dissonance (flag 's') resolving down by step, pervasive in S/A."
    },
@@ -1761,7 +1761,7 @@
     "definition": "Written-out 64th-note alternation of two adjacent pitches (A2<->G2) over a held harmony (bariolage/tremolo), functioning as a prolongation; recurs at the section repeat."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1,6",
     "definition": "Broken-chord leaps in the upper voices (bar6 S B4-E5-A4-D5)."
    }
@@ -1808,24 +1808,24 @@
   "mode": "major",
   "tonic": "C#",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
     "name": "V.x.pedal-oscillation",
     "bars": "1-7,17-23,55-61",
     "definition": "Head figure: a slowly-changing upper note alternates with a FIXED reiterated pedal note in 16ths (bars2-5 top F#->G#->A#->G# over a static C#5 pedal); static harmony with a creeping top."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "9,25,97,98",
     "definition": "Broken-chord figuration in the running voice (bar9 T C4-G#3-D#3-G#3; bar97 T rising G#2-C3-D#3-F#3-A3-C4)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "77-82,112",
     "definition": "Stepwise 16th runs in the developmental body (bar112 chromatic ascent C#-D#-F-F#-G#-G)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "119,143,163,183",
     "definition": "Accented dissonance (flag 's') resolving down in the contrapuntal body."
    }
@@ -1883,29 +1883,29 @@
   "tonic": "G#",
   "mode": "minor",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1,2,4,8,9",
     "definition": "Six-8th descending stepwise head with a lower-neighbour turn on note 4 (deg 1-b7-b6-5-b6-4; transposed form 5-4-3-2-3-1). Stated S bar1, answered T bar2 two octaves down; recurs in T bars 4,8 and S bar9. Load-bearing head."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "1,3,6,7,9,20,22,23,24,25,30,31,35",
     "definition": "Prepared strong-beat dissonance held from the prior beat, resolving down by step ('s' flag). Opens the active voice in the majority of bars."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "2,8,29",
     "definition": "Rapid 32nd alternation of two adjacent pitches: A/G# (b2/1) bars 2 & 8; reiterated C#/C bar 29."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "5,6,7",
     "definition": "Descending 8th-note scalar run of ~6 notes forming the melodic tail; the same run one step lower each bar (see D.sequence.down)."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,3,5,6,7",
     "definition": "Sustained half/whole tune-or-pedal note in an inner voice (A/T) under the active line."
    }
@@ -1956,19 +1956,19 @@
   "tonic": "D",
   "mode": "major",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1,2,3",
     "definition": "Signature cell: three stepwise 16ths spanning a 3rd (deg 1-2-3) + an 8th leap to a chord tone (5); plus its inversion (3-2-1 +5). Stated S and mirrored in A at bar1; the generative atom of bars 1-26."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "29,30,31,33,60",
     "definition": "Long stepwise 16th/32nd runs; A-voice runs bars 29-31, a two-octave 32nd run bar 33, converging S+B 32nd sweeps bar 60."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "27,33,51",
     "definition": "Prepared dissonance resolving down by step ('s' flag) at phrase joints (S bar27, A bar33, S bar51)."
    }
@@ -2041,19 +2041,19 @@
   "tonic": "D",
   "mode": "minor",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1-15",
     "definition": "Broken triad in 32nds (chord-tone leaps), e.g. bar1 A-F-D-A-F-D (Dm). The pervasive figuration atom of the toccata body."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "19,24",
     "definition": "Cadential scalar 32nd runs breaking the arpeggio pattern (descent bar19; long mixed run bar24)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "21,23",
     "definition": "Prepared dissonance resolving down by step ('s') in the newly-entered tenor near the cadence."
    }
@@ -2116,9 +2116,9 @@
   "tonic": "D#",
   "mode": "major",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1,2",
     "definition": "Turn-arch motto: up a 3rd then a descending tetrachord in 16ths (deg 3-4-5-4-3-2-1). Stated in A+T at octaves bar1, answered in S (transposed) bar2. The developed head of the whole prelude."
    },
@@ -2128,12 +2128,12 @@
     "definition": "The neighbour-turn head of the motto (e.g. 3-4-5-4 / 5-4-3-...) used as a discrete figure."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "8,25,60",
     "definition": "Spun 16th/32nd scalar runs (long descent bar8; A-voice run bar25; S run bar60)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "15,17,21,49,56,63",
     "definition": "Prepared dissonance resolving down by step ('s') at cadential/phrase joints across all voices."
    }
@@ -2193,24 +2193,24 @@
   "tonic": "D#",
   "mode": "minor",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,2,4,6",
     "definition": "Slow ornamented cantabile tune-notes (halves) in S -- the arioso melody role laid over the accompaniment engine."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "3,4,10,14",
     "definition": "32nd mordent/oscillation of two adjacent pitches ornamenting a melody note (A#/G# bar3, G#/F# bars 4 & 10, turn bar14)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "25,35",
     "definition": "Large ascending scalar cadential sweeps (~two octaves) in S at internal and final cadences."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "17,23,28,35",
     "definition": "Prepared dissonance resolving down by step ('s') at cadences (S bars 17,23,28; A bar35)."
    }
@@ -2267,14 +2267,14 @@
   "tonic": "E",
   "mode": "major",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1,5,15",
     "definition": "Chord-tone leaps outlining the local triad: bar1 S E4-G#4-B4-E5 (1-3-5-1, tonic), bar5 S F#4-A#4-C#5-F#5, bar15 S A4-C#5-E5-A5 (IV). Opens each phrase-head."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "1,2,4,7,15,16",
     "definition": "Rapid 32nd alternation of two adjacent pitches. Short 4-note form bar1(D#5-C#5), bar2(C#5-B4), bar7(B4-A#4), bar15(G#5-F#5), bar16(F#5-E5); one sustained full-bar form bar4 (E5-D#5 ~12x, leading-tone trill on the tonic)."
    },
@@ -2284,17 +2284,17 @@
     "definition": "Step away-and-back to a held tone; recurrently the lower-neighbour D#5-E5 (leading tone to tonic) inside the head. bars 1,3,6."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "14",
     "definition": "Stepwise 16th run (up-then-down wave). Bar14 in BOTH outer voices simultaneously (S G#4..D5..E4; B a parallel 16th scale) — the texture-peak just before the IV restatement."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "8,12,13,22,23",
     "definition": "Note held across the beat as a dissonance vs bass, resolving down by step ('s' flag). bar8 S E5, bar12 S B4 / A G#4, bar13 A E4, and clustered at the close bars22-23 (S/T/A)."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,8,15",
     "definition": "A long tune-note (half/whole) the figuration arrives on and sustains. bar1 E5:half, bar8 B4:whole, bar15 A5:half."
    }
@@ -2345,19 +2345,19 @@
   "tonic": "C",
   "mode": "major",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "1,2,3,14",
     "definition": "Stepwise 16th runs are the backbone of the moto-perpetuo line, in every voice as the carrier passes around. bar2 S descending F4-run, bar3 T/B runs, etc."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "2,11,13",
     "definition": "Chord-tone leaps within the running line: bar2 S F4-A4-D4-F4-A3 (broken chord), bar11 S D4-A4..F5, bar13 A F4-A#4-A4-D5."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "4,10,16,28,30",
     "definition": "Held dissonance resolving down by step ('s'/'=s'). bar4 T E3, bar10 S F4, bar16 S F5, bar28 S A#5, bar30 A A#4 — recurrent at phrase joints."
    }
@@ -2408,24 +2408,24 @@
   "tonic": "E",
   "mode": "minor",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1,3,5,21,49",
     "definition": "The head figure: G4-A4-B4-C5-A4 (deg b3-4-5-b6-4), a rising scale capped by an upper-turn to 4. Load-bearing — opens the piece and every ritornello point."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "2,214",
     "definition": "Descending/ascending 16th scale segments filling the line. bar2 B4-G4-F#4-E4-D#4-A4; bar214 F#5-E5-D#5-C#5-B4-A4 (cadential descent). Pervasive connective tissue."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "18,20,47",
     "definition": "Short rapid 32nd alternation of two adjacent pitches: bar18(B4-A4), bar20(G4-F#4), bar47(D5-C#5). (The multi-bar sustained form is a device — see frontier.)"
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "41,204",
     "definition": "Held dissonance resolving down ('s'/'=s'): bar41 S G5, bar204 S C6 (a cadential 6-5 at the approach to the close)."
    }
@@ -2466,7 +2466,7 @@
    {
     "category": "D",
     "slug": "trill-pedal-multibar",
-    "definition": "A sustained 32nd-note oscillation of two adjacent pitches held across SEVERAL bars in one voice (a written-out pedal-trill) while the other voice carries a moving line — a multi-bar sequencer, not a one-bar verb. bars 33-37 (C#4-B3, ~5 bars) and 197-200 (F#4-E4, ~4 bars); also lower-voice G3-F#3 bars 29-30.",
+    "definition": "A sustained 32nd-note oscillation of two adjacent pitches held across SEVERAL bars in one voice (a written-out pedal-trill) while the other voice carries a moving line — a multi-bar sequencer, not a one-bar figure. bars 33-37 (C#4-B3, ~5 bars) and 197-200 (F#4-E4, ~4 bars); also lower-voice G3-F#3 bars 29-30.",
     "bars": "29-30,33-37,197-200"
    },
    {
@@ -2488,19 +2488,19 @@
   "tonic": "F",
   "mode": "minor",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "5-8,21-24",
     "definition": "16th-note broken-chord figures (chord-tone leaps) that constitute the piece's 'B' texture and its sequence material."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "68,135",
     "definition": "Held dissonance resolving down by step ('s'): bar68 S A#4, bar135 A D#4. Marks the far-key phrase joints (the many 's' in the sparse tail bars are the same figure)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "76",
     "definition": "A descending 16th run threading the far-modulation region (bar76 S G#5-G5-F5-E5-D5-C5). Connective."
    }
@@ -2558,24 +2558,24 @@
   "tonic": "F#",
   "mode": "major",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "4-11,22-28,45-56,60-72",
     "definition": "16th-note broken-chord figuration (chord-tone leaps) — the 'spun' episode material that fills every stretch between motto statements. Pervasive."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "26,29,44,52,67",
     "definition": "Rapid 32nd alternation of adjacent pitches; short at bars 26-27(D#5-C#5) & 52, and near-full-bar sustained at bar44(D#5-D5) and bar67(F#5-F5, the cadential trill)."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,12,13",
     "definition": "The long tune-notes of the dotted motto (bar1 C#5:quarter, bar12 F#5:half, bar13 G#5:half) that the ornaments decorate."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "67",
     "definition": "Cadential held dissonance resolving down ('s'): bar67 S G#5 -> F#5 at the approach to the final cadence."
    }
@@ -2627,29 +2627,29 @@
   "tonic": "F#",
   "mode": "minor",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1, 24, 29, 32",
     "definition": "Kopfmotiv: F#5(deg1) leap-down to C#5(deg5) then a running descent; opens the piece and re-launches figuration sections."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "2, 6, 8, 35, 37",
     "definition": "Written-out trill: rapid 32nd/16th alternation of two adjacent pitches, e.g. bar 2 F#5-G#5-F#5-G#5-F#5; bar 6 F#4-F4-F#4-G#4-F#4 turn."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "8, 19, 26",
     "definition": "Chord-tone leaps outlining the local triad, e.g. bar 8 A4-C#5-F#5 (i), bar 19 B4-E5-G#5-B5."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "35, 37, 39",
     "definition": "Fast 32nd scalar cascade, e.g. bar 39 long descending run C#5-B4-A4-G#4-F#4-F4."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "7, 36, 38, 41",
     "definition": "Held strong-beat dissonance resolving down by step, flagged 's': bar 7 F#4:4:xs, bar 38 B3/A3 xs."
    },
@@ -2713,7 +2713,7 @@
     "definition": "A sequence whose successive half-bar roots descend by perfect fifth (B->E->A->D), a stricter case of D.sequence.down; the running figure is re-pitched to each new root."
    },
    {
-    "category": "verb",
+    "category": "figure",
     "slug": "picardy-close",
     "bars": "43",
     "definition": "A minor-key piece closes on a MAJOR tonic triad: bar 43 sounds A#3 (deg 3, raised third) over F#, a tierce de Picardie. Mode-specific (minor only)."
@@ -2725,24 +2725,24 @@
   "tonic": "G",
   "mode": "major",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1, 17",
     "definition": "Ritornello head = the reiterated-pedal figure G4-D5-F#4-D5-G4-D5-A4-D5-B4-D5-C5-D5 (see frontier V.x.reiter-pedal-16); load-bearing, returns verbatim bar 17."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "16, 48, 80",
     "definition": "Scalar run, e.g. bar 48 E5-D5-C5-B4-A4-G4-F#4-E4 descending; bar 16 D4-C#4-B3-A3-G3-F#3-E3."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "45-47, 77-79",
     "definition": "Broken-chord leaps: bar 45 C#5-A4-C#5-E5-A5 (A triad), bar 46 F#5-A5-F#5-D5 (D triad), bar 47 B4-G4-B4-D5-G5 (G triad)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "2, 15, 49, 63, 81, 95",
     "definition": "Strong-beat held dissonance resolving down, flagged 's': bar 2 C4:8:xs, bar 49 D5:8:=s, bar 63 D5:4:=s."
    },
@@ -2800,7 +2800,7 @@
   ],
   "unnamed_frontier": [
    {
-    "category": "verb",
+    "category": "figure",
     "slug": "reiter-pedal-16",
     "bars": "1, 4, 8, 17, 53, 85",
     "definition": "DEFINING figure (bariolage): a running 16th line in which every alternate 16th reiterates ONE fixed pitch (a written-out pedal/monotone) while the interleaved 16ths trace a stepwise/scalar melodic line. Bar 1 D5 fixed (odd notes G-F#-G-A-B-C); bar 4 tenor A3 fixed; bar 8 soprano G5 fixed. Also the tenor pedal of piece 1842 -- a cross-piece atom."
@@ -2824,24 +2824,24 @@
   "tonic": "G",
   "mode": "minor",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1, 2, 3, 20",
     "definition": "A sustained structural note anchoring the harmony: bar 1 bass G2 whole, bar 2 bass G3 whole, bar 3 bass D3 whole (tonic/dominant pedal)."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1, 4, 11",
     "definition": "Chord-tone leaps in the flourishes: bar 1 G4-D4-F4; bar 4 B4-C5-D5-G4-C5-D#5-F5-G5-D5 broken chords."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "1, 4, 15",
     "definition": "Held dissonance resolving down; texture is suspension-rich (many '~' held dissonances): bar 1 F#3:2:=~, bar 4 G4:4:=~."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "3, 20",
     "definition": "Descending scalar diminution embedded in the florid line, e.g. bar 3 F#4-G4-A4 upward and stepwise fills."
    }
@@ -2880,7 +2880,7 @@
   ],
   "unnamed_frontier": [
    {
-    "category": "verb",
+    "category": "figure",
     "slug": "dimin-trill-64",
     "bars": "1, 2, 6, 9",
     "definition": "DEFINING florid atom: a structural note (quarter/half) decorated by a rapid 32nd/64th neighbour oscillation (written-out trill/turn) then resolving. Bar 1 D#4:4:= then D#4-D4-D#4-D4 (64ths); bar 2 A#4:4:= then A#4-A4-A#4-A4."
@@ -2904,24 +2904,24 @@
   "tonic": "G#",
   "mode": "major",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1, 17, 19, 34, 50",
     "definition": "The motto's reciting tone: each voice sustains/repeats ONE pitch in an 8-4-4-8 rhythm (soprano C5-C5-C5-C5 in bar 1) forming a homophonic sustained-chord block; load-bearing refrain head."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1, 3, 17, 25",
     "definition": "Broken-chord bass realising the harmony: bar 1 B: G#3-A#3-C4-D#3-G3-G#3-C3-C#3-D#3; pervasive."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "2, 7, 40",
     "definition": "16th scalar/neighbour episode run: bar 2 G#4-F#4-F4-F#4-C5-D#5-C#5-C5-A#4-G#4-F#4."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "3, 19, 36, 76",
     "definition": "Strong-beat held dissonance in the motto, flagged 's': bar 3 C#5:4:=s, bar 19 G#4:=s, bar 36 A#4:=s."
    },
@@ -2977,10 +2977,10 @@
     "category": "device",
     "slug": "chordMotto-refrain",
     "bars": "1(I), 17(V), 34(vi), 50(IV)",
-    "definition": "DEFINING structure: a homophonic sustained-chord 'motto' block recurs as a rondo/ritornello refrain on different scale degrees (I, V, vi, IV), alternating with figurative episodes. The motto is the reciting-chord head (see V.hold)."
+    "definition": "DEFINING structure: a homophonic sustained-chord 'motto' block recurs as a rondo/ritornello refrain on different scale degrees (I, V, vi, IV), alternating with figurative episodes. The motto is the reciting-chord head (see F.hold)."
    },
    {
-    "category": "verb",
+    "category": "figure",
     "slug": "reciting-chord",
     "bars": "1, 17, 34, 50",
     "definition": "A chord stated as a sustained/repeated single pitch per voice in a long-short reciting-tone rhythm (8-4-4-8), forming a static homophonic block rather than a melodic gesture."
@@ -2998,24 +2998,24 @@
   "tonic": "G#",
   "mode": "minor",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1, 3, 25, 27, 65, 91",
     "definition": "Head/subject: bar 1 soprano G#4-A#4-B4-C#5-D#5 (rising scale to deg5) then falling B4-A#4-G#4-G4-G#4-A#4-E4-D#4; load-bearing, restated verbatim at each ritornello pillar."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "9, 10, 33, 34, 63, 89",
     "definition": "Chained strong-beat dissonances resolving down, flagged 's': bar 9 A#4:8:xs, bar 10 F#4:8:xs, bar 63 A4:xs."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "49, 75",
     "definition": "Scalar 16th run: bar 49 D#5-F5-G5-G#5-A#5-E5-D#5-C#5-C5 rising then falling."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "20, 47",
     "definition": "Broken-chord leaps: bar 20 F5-D#5-F5-G#5-D5-F5; bar 47 arpeggiated D#/C triads."
    }
@@ -3063,16 +3063,16 @@
   ],
   "unnamed_frontier": [
    {
-    "category": "verb",
+    "category": "figure",
     "slug": "reiter-pedal-16",
     "bars": "2, 4, 5, 17, 19, 26, 28",
     "definition": "Tenor bariolage: alternate 16ths reiterate a FIXED pitch (dominant D#4) while the interleaved 16ths trace a lower line (bar 2 tenor D#4 on even notes, G#3/G3/D#3 on odd). Identical device to piece 1834's defining figure -- a cross-piece atom, here voiced as an inner dominant pedal."
    },
    {
-    "category": "verb",
+    "category": "figure",
     "slug": "syncop-susp-8",
     "bars": "2, 4, 26, 28, 66, 92",
-    "definition": "Countersubject: a repeated-tone 8th-note figure carrying a strong-beat suspension resolving down -- bar 2 B4-B4-C#5[susp, C#5:4:xs]-B4-B4-A#4. Consistently paired with V.subject."
+    "definition": "Countersubject: a repeated-tone 8th-note figure carrying a strong-beat suspension resolving down -- bar 2 B4-B4-C#5[susp, C#5:4:xs]-B4-B4-A#4. Consistently paired with F.subject."
    },
    {
     "category": "device",
@@ -3093,9 +3093,9 @@
   "mode": "major",
   "tonic": "A",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1,3,20,27,30",
     "definition": "head motif: arpeggiated rise E-A-G#-A-C#-B-C# (5-1-7-1-3-2-3) capped by a held tune-note; the piece's identity gesture"
    },
@@ -3105,22 +3105,22 @@
     "definition": "upper-neighbour cells C#5-B4-C#5 and E5-D5-E5 that spin the 8th-note surface"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "3,5,8,24",
     "definition": "running conjunct 8th-note passages linking chord tones"
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "2,5,9,15,16,23,26",
     "definition": "strong-beat prepared dissonance resolving down by step (flagged 's')"
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,3,11,12",
     "definition": "sustained whole/half tune-note held above the moving inner voices"
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1,4",
     "definition": "chord-tone leaps outlining the current triad"
    }
@@ -3191,19 +3191,19 @@
   "mode": "minor",
   "tonic": "C",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "7,19,20,26,28,42,44",
     "definition": "rapid 32nd/64th alternation of two adjacent pitches (written-out trill/mordent), e.g. G#-G 32nds bar7, C-B 64ths bar26"
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "12,24",
     "definition": "strong-beat prepared dissonance resolving down (flagged 's')"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "33,49",
     "definition": "scalar 8th/16th climb spanning the register (coda approach)"
    },
@@ -3271,19 +3271,19 @@
   "mode": "minor",
   "tonic": "A",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "1,2,13,17",
     "definition": "descending stepwise 8th-note line spanning ~an octave — the conjunct complement to the running carrier"
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "3,6,7,12,19,22,23,43,59",
     "definition": "strong-beat prepared dissonance resolving down by step (flagged 's')"
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "16,32",
     "definition": "rapid 64th alternation of two adjacent pitches (G-F oscillation) at the section joint"
    }
@@ -3352,29 +3352,29 @@
   "mode": "major",
   "tonic": "A#",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "1,33,30,44,48",
     "definition": "descending 5-note scale head A#-A-G-F-D# and long scalar 16th runs"
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "2,7,34,39,40",
     "definition": "written-out 64th trill (rapid alternation of two adjacent pitches) sitting on a sustained beat"
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "5,30",
     "definition": "ascending chord-tone leaps outlining the triad (A4-A#4-C5-D5-D#5-F5)"
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "19,50,80,135",
     "definition": "strong-beat prepared dissonance resolving down (flagged 's')"
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,69-72",
     "definition": "sustained pedal-length notes held under/over the running figuration"
    }
@@ -3456,24 +3456,24 @@
   "mode": "minor",
   "tonic": "A#",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "5,8,11,12,13,19,20,22,27,28,29,31,32,34,35,46,47,59,62,66",
-    "definition": "strong-beat prepared dissonance resolving down by step (flagged 's') — the piece's defining, saturating verb"
+    "definition": "strong-beat prepared dissonance resolving down by step (flagged 's') — the piece's defining, saturating figure"
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "3,74,75,76",
     "definition": "stepwise 8th-note runs (e.g. rising C#-D#-F-G-A-A#-C bar74)"
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1,9,21",
     "definition": "sustained whole/half notes anchoring a voice while others resolve suspensions"
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "4,24",
     "definition": "chordal leaps spelling the triad in the lower voices"
    },
@@ -3546,29 +3546,29 @@
   "tonic": "B",
   "mode": "major",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "1,8,11,16,45",
     "definition": "Diatonic stepwise run (ascending or descending), 16ths; e.g. bar 1 soprano B-C#-D#-E-F#-G#-A#-B (1-2-3-4-5-6-7-1)."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "3,4,5,6,7",
     "definition": "Broken chord-tone leaps in 16ths (F#-major and B-major triads)."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "1,2,27,37",
     "definition": "Rapid 32nd alternation of two adjacent pitches (e.g. bar 1 D#-C#-D#-C#; bar 27 G#-F# x7)."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "12,13,14,15,24,25,26",
     "definition": "Sustained tune-note (quarter/half) in one voice over a continuously running voice."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "27",
     "definition": "Held strong-beat dissonance resolving down by step (soprano A#5 and alto C#5 flagged 's')."
    }
@@ -3625,19 +3625,19 @@
   "tonic": "B",
   "mode": "minor",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1,3,5,7,59,61",
     "definition": "Head motif b3-5-1-2-b3-5-1 (D-F#-B-C#-D-F#-B), even 8ths; load-bearing, opens the piece and returns near the end."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "8,13,14,15,16,24,26,28,40,49,50,51",
-    "definition": "Prepared strong-beat dissonance resolving down by step; the signature verb of the piece (many 's' flags)."
+    "definition": "Prepared strong-beat dissonance resolving down by step; the signature figure of the piece (many 's' flags)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "7,9,13,14,15,16,24",
     "definition": "16th run, usually decorating or resolving a suspension."
    },
@@ -3704,14 +3704,14 @@
   "tonic": "C#",
   "mode": "major",
   "voices": 4,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1-24",
     "definition": "Soprano cell: ascending triad rising to a held chord tone (3-5-1 = E#-G#-C#), two 16ths + quarter, stated twice per bar."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1-24",
     "definition": "Soprano holds the arpeggio-target quarter over the continuously running alto."
    },
@@ -3721,7 +3721,7 @@
     "definition": "Neighbour-note decoration of a chord tone in the running inner voice."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "31,32,33",
     "definition": "16th scale runs (bass) in the toccata close."
    }
@@ -3769,34 +3769,34 @@
   "tonic": "C#",
   "mode": "minor",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1,4,42",
     "definition": "Opening head (arpeggio + turn around C#) that is restated at the recap; 9/8 metre."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "14,15,19,31,40,50,54,59,60",
     "definition": "Rapid alternation of two adjacent pitches; here extended into sustained 64th tremoli (see frontier V.x.trill-adj-64)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "13,14,15,21,24,25,26,41,47,48,49,52,55,58,59,60,61",
     "definition": "Prepared strong-beat dissonance resolving down by step; pervasive."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1,4,29,36",
     "definition": "Broken chord-tone figuration."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "22,24,54",
     "definition": "Descending 16th run."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "5,8,10,17,20",
     "definition": "Sustained inner/long notes (half/whole) under active figuration."
    }
@@ -3853,34 +3853,34 @@
   "tonic": "D",
   "mode": "major",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1,17,57,97",
     "definition": "Head: ascending scale D-E-F#-G into a broken-third D-major arpeggiation (A-F#-A-D-A-D-F#-D), 8ths; 12/8 metre. Recurs as a refrain."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "24,43,44,45,109,110,111",
     "definition": "Descending 16th cascade (long runs at bars 43-45)."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1,3,17,19",
     "definition": "Broken-third 8th figuration outlining the harmony."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "8,12,16,24,39,40,50,51,64,104,105",
     "definition": "Prepared strong-beat dissonance resolving down by step."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "12,48,54",
     "definition": "32nd oscillation of two adjacent pitches as an ornament (C#-B, D-C#)."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "9,25",
     "definition": "Held long melody note (whole) over a running voice."
    }
@@ -3948,24 +3948,24 @@
   "mode": "minor",
   "tonic": "F#",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1, 9, 38",
     "definition": "Head: b6 on the 8th (D5) then a descending 16th scale-run with a turn-back tail (...F E D F E D)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "1, 10, 11, 30, 38",
     "definition": "Unbroken stepwise 16th run, both directions (bar 10 ascends G-A-B-C-D-E-F-G, bar 11 descends)."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "2, 3, 7, 27, 31, 32",
     "definition": "16th broken-chord: a 3-note chord-tone cell (e.g. A#-G-D) reiterated three times per bar."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "5, 26, 34",
     "definition": "Long tune-note (quarter+/whole) sustained in one voice against the other's run (bar 34 S = C5 whole)."
    }
@@ -4023,7 +4023,7 @@
    {
     "category": "R",
     "slug": "unbrokenPulse",
-    "definition": "Moto-perpetuo substrate: a continuous 16th stream that never stops but migrates between voices; every verb must fill, or be covered on, the 16th grid.",
+    "definition": "Moto-perpetuo substrate: a continuous 16th stream that never stops but migrates between voices; every figure must fill, or be covered on, the 16th grid.",
     "bars": "whole piece"
    }
   ]
@@ -4033,24 +4033,24 @@
   "mode": "major",
   "tonic": "D#",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "1, 2, 21-24",
     "definition": "8th-note broken-chord: descending/ascending triad outline (bar 1 T = Eb triad down; bar 21 = Cm)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "5-6, 46, 55",
     "definition": "8th/16th stepwise run spun into the figuration."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "7, 34, 37, 39",
     "definition": "Dissonance held over the strong beat resolving down by step (s-flag); a loose suspension cluster in the development."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "1-2, 9, 17",
     "definition": "Upper voice(s) sustain half/whole notes while a lower voice runs (bar 9 S = D#5, C5 wholes)."
    },
@@ -4112,29 +4112,29 @@
   "mode": "minor",
   "tonic": "D#",
   "voices": 2,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.subject",
+    "name": "F.subject",
     "bars": "1, 17",
     "definition": "Head: compound-line rising triad-outline (D#-F#-A#-D#5) with passing tones + a descending tail, filling the bar in 16ths."
    },
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "2, 9, 14, 18, 25, 30",
     "definition": "Written-out rapid alternation of two adjacent pitches at 32nd/64th speed (D5<->D#5; bar 14 A#5<->A5 extended)."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "44-45, 64-65",
     "definition": "16th rising broken-chord (F#-A#-D-F)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "13, 29",
     "definition": "16th stepwise run."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "36, 56",
     "definition": "Held dissonance over the strong beat, here the Phrygian b2 (E5) resolving down (s-flag)."
    }
@@ -4192,9 +4192,9 @@
   "mode": "minor",
   "tonic": "G#",
   "voices": 3,
-  "verbs": [
+  "figures": [
    {
-    "name": "V.trill",
+    "name": "F.trill",
     "bars": "21, 45, 50, 80",
     "definition": "Written-out rapid alternation of adjacent pitches at 32nd/64th (bar 21 B3<->A#3; bars 50/80 C#4<->C4 extended ~11 notes)."
    },
@@ -4204,22 +4204,22 @@
     "definition": "Step-neighbour oscillation in the middle voice (E4-F#4)."
    },
    {
-    "name": "V.arpeggio",
+    "name": "F.arpeggio",
     "bars": "13, 77, 107",
     "definition": "Broken-chord leap figure (bar 13 T = A#3-C#4-F#4-C#4)."
    },
    {
-    "name": "V.scale",
+    "name": "F.scale",
     "bars": "58, 65, 88",
     "definition": "Stepwise run (bar 58 S = F#5-G#5-...-A5)."
    },
    {
-    "name": "V.suspension",
+    "name": "F.suspension",
     "bars": "69, 99",
     "definition": "Half-note suspension resolving down by step (B4:b3:2:s)."
    },
    {
-    "name": "V.hold",
+    "name": "F.hold",
     "bars": "3, 5, 9, 14",
     "definition": "One voice sustains a whole/half note while the other two move (bar 5 T = B3 whole; bar 14 S = D#5 whole)."
    }

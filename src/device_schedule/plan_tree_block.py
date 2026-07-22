@@ -1,6 +1,6 @@
 """One device block's subtree in the trace (device_schedule_executor.md S8.2).
 
-A device block node carries: the rules-in-scope, the op line, one leaf per bar (verb, lead-role,
+A device block node carries: the rules-in-scope, the op line, one leaf per bar (figure, lead-role,
 key:chord function, figure family), and one realise leaf per FigurationSpec (family + render
 counts). The per-bar harmony is spelled as a LETTER chord name -- never a roman numeral (CLAUDE.md
 notation / L026; S13): ``local_key:<root-letter> <function>``.
@@ -12,7 +12,7 @@ from fractions import Fraction
 from common.domain import FigurationSpec, HarmonicGrid
 from device_schedule.plan_tree_op import op_line
 from device_schedule.recipe_types import DeviceRecipe
-from device_schedule.verb_schedule import bar_verbs
+from device_schedule.figure_schedule import bar_figures
 from output.pitch_letters import LETTERS, NATURAL_PC
 from theory.grid_harmony import slot_at
 from tracer_tree import TraceNode
@@ -22,7 +22,7 @@ from tracer_tree import TraceNode
 _ACCOMP_TEXTURE: dict[str, str] = {
     "spun_dialogue": "moving peer counter-line (8th-note, varied rhythm, contrary motion)",
     "spun_gesture":  "held strong-beat support (one chord tone per strong beat)",
-    "pedal":         "held pedal drone (V.hold bass)",
+    "pedal":         "held pedal drone (F.hold bass)",
 }
 
 # A one-line gloss per device (the block header), so the tree reads without the spec.
@@ -64,12 +64,12 @@ def _spec_at(specs: tuple[FigurationSpec, ...], bar: int) -> FigurationSpec:
 
 
 def _bar_leaf(
-    *, bar: int, verb: str, lead: str, prev_lead: "str | None", family: str,
+    *, bar: int, figure: str, lead: str, prev_lead: "str | None", family: str,
     harmonic_grid: HarmonicGrid, bar_length: Fraction,
 ) -> TraceNode:
     token: str = _chord_token(harmonic_grid=harmonic_grid, onset=(bar - 1) * bar_length)
     hands: str = f"   (hands to {lead})" if prev_lead is not None and lead != prev_lead else ""
-    return TraceNode(label=f"b{bar}  {verb}  {lead}-led  {token}  -> {family}{hands}")
+    return TraceNode(label=f"b{bar}  {figure}  {lead}-led  {token}  -> {family}{hands}")
 
 
 def _realise_leaf(
@@ -93,13 +93,13 @@ def block_node(
     op = TraceNode(label="op       " + op_line(recipe=recipe, specs=specs, from_key=from_key, to_key=to_key))
     family: str = specs[0].figure_family if specs else ""
     accomp = TraceNode(label="accomp   " + _ACCOMP_TEXTURE.get(family, family))
-    verbs: list[str] = bar_verbs(recipe=recipe, bars=bars)
+    figures: list[str] = bar_figures(recipe=recipe, bars=bars)
     bar_nodes: list[TraceNode] = []
     prev_lead: "str | None" = None
     for i, bar in enumerate(range(start, start + bars)):
         spec: FigurationSpec = _spec_at(specs=specs, bar=bar)
         bar_nodes.append(_bar_leaf(
-            bar=bar, verb=verbs[i], lead=spec.lead_role, prev_lead=prev_lead,
+            bar=bar, figure=figures[i], lead=spec.lead_role, prev_lead=prev_lead,
             family=spec.figure_family, harmonic_grid=harmonic_grid, bar_length=bar_length))
         prev_lead = spec.lead_role
     realise: list[TraceNode] = [

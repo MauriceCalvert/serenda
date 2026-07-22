@@ -1,7 +1,7 @@
 """Segment rendering entry: each segment's recipe names a bar program
 (data/grammars/ritornello/bar_programs.yaml) mirroring its harmonic skeleton bar for
-bar; the interpreter (bar_interpreter) walks it over the verb registry (A001).
-Every verb samples the grid at its own onsets, so harmony and surface stay in
+bar; the interpreter (bar_interpreter) walks it over the figure registry (A001).
+Every figure samples the grid at its own onsets, so harmony and surface stay in
 lockstep by construction.
 """
 

@@ -1,7 +1,7 @@
 # Handoff prompt — Bach grammar analyser + executor (paste into a new chat)
 
 Continue the Bach composer pivot. The old BaroqueGrammarModel (grammar hardcoded in Python
-verb bodies) was judged inert / "frightfully boring" and is SHELVED. The live direction:
+figure bodies) was judged inert / "frightfully boring" and is SHELVED. The live direction:
 **mine a genre's grammar from the corpus into a `grammar.yaml`, and run it through ONE
 general-purpose executor** (A002 one-engine + A003 rules-are-data). Analyser and executor are
 duals over one YAML schema; the **round-trip** (executor→notes→analyser→grammar′, grammar≈grammar′)
@@ -18,33 +18,33 @@ operator approval.
 
 GIT: committed `s/grammar-engine @5faad76` (device analyser + grammar architecture + round-trip
 proof). `master` stays `828de47` (not merged). The commit also carries the SHELVED grammar-engine
-texture rework (spun_dialogue/rosalia/verb-bodies/tools/texture_gate.py) as a checkpoint — do NOT
+texture rework (spun_dialogue/rosalia/figure-bodies/tools/texture_gate.py) as a checkpoint — do NOT
 build on it.
 
 DONE (committed):
 - Analyser, 3 moves: `analysis/device_probe.py` (Part 1 DECORATE — N-voice, metre-safe, auto
   key+mode; run `python -m analysis.device.device_probe <id> auto`), a discovery WORKFLOW (Part 2 —
-  concrete verbs/devices/rules), `analysis/device_relations.py` (Part 3 RELATIONS → grammar.json).
+  concrete figures/devices/rules), `analysis/device_relations.py` (Part 3 RELATIONS → grammar.json).
 - Data/results: `analysis/` — 54 mode-balanced keyboard preludes → `catalogue.md`
   /`catalogue.json`, `grammar.json` (relations), decorated samples, reference analyses, README.
-- Schema: `docs/Tier3_Design/grammar_yaml_schema.md` — the generative grammar.yaml (verb
+- Schema: `docs/Tier3_Design/grammar_yaml_schema.md` — the generative grammar.yaml (figure
   realization recipes, device harmony ops, scoped rules global/{phase}/{device}, the device
   Markov schedule). Weights are integers **0..100**.
 - PROOF: `analysis/proof/` — round-trip proven end-to-end (`grammar_min.yaml` →
   `grammar_executor.py` → `out.note` → `roundtrip.py` recovers every element).
   `python analysis/proof/roundtrip.py` prints a PASS ledger.
 
-THE MODEL: three categories — VERB (short gesture, intra-bar), DEVICE (sequencer, multi-bar),
-RULE (generative constraint, scoped). The executor is a VM with a fixed instruction set (verb
+THE MODEL: three categories — FIGURE (short gesture, intra-bar), DEVICE (sequencer, multi-bar),
+RULE (generative constraint, scoped). The executor is a VM with a fixed instruction set (figure
 primitives, device harmony ops, rule checkers); the YAML binds discovered vocabulary with mined
 weights. Key results: vocabulary is small + mostly mode-independent (mode is a weighting); the
 grammar relations are a phase arc (state→develop→close), a hierarchy (rules govern ▸ devices
-contain verbs 71% ▸ verbs), a device Markov schedule (D.close→END 96%), and a fixed verb-order
+contain figures 71% ▸ figures), a device Markov schedule (D.close→END 96%), and a fixed figure-order
 inside each device.
 
 ROADMAP (in order):
-1. **Mine the verb realization recipes** — each verb's real pitch/rhythm params from its decorated
-   instances (the grammar.yaml `verbs:` recipes; currently hand-authored in the proof). Grounded,
+1. **Mine the figure realization recipes** — each figure's real pitch/rhythm params from its decorated
+   instances (the grammar.yaml `figures:` recipes; currently hand-authored in the proof). Grounded,
    not hand-values.
 2. **Grow the executor** — add the `oscillate`/`suspend` primitives + real harmonic ops, and
    critically the TWO-LIVE-VOICE COUNTERPOINT CORE (rules as real constraints — metric_consonance,
@@ -69,4 +69,4 @@ OPERATOR STYLE (critical):
   `.note`/`samples/` are gesture-only.
 
 FIRST ACTION: read the mandated files + the three docs above, then PROPOSE (don't build yet) how to
-mine the verb realization recipes (roadmap item 1) from the decorated instances.
+mine the figure realization recipes (roadmap item 1) from the decorated instances.

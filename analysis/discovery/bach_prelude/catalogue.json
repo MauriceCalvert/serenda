@@ -4,8 +4,8 @@
   "minor": 29,
   "major": 25
  },
- "verbs": {
-  "V.scale": {
+ "figures": {
+  "F.scale": {
    "total": 50,
    "maj": 22,
    "min": 28,
@@ -15,7 +15,7 @@
     "1497:39,40,42"
    ]
   },
-  "V.arpeggio": {
+  "F.arpeggio": {
    "total": 41,
    "maj": 22,
    "min": 19,
@@ -25,7 +25,7 @@
     "1497:1-8,21-28"
    ]
   },
-  "V.hold": {
+  "F.hold": {
    "total": 28,
    "maj": 14,
    "min": 14,
@@ -35,7 +35,7 @@
     "1500:5,6,12,13,49"
    ]
   },
-  "V.suspension": {
+  "F.suspension": {
    "total": 41,
    "maj": 19,
    "min": 22,
@@ -55,7 +55,7 @@
     "1768:1,3,9,15 (S/T)"
    ]
   },
-  "V.trill": {
+  "F.trill": {
    "total": 21,
    "maj": 9,
    "min": 12,
@@ -113,7 +113,7 @@
     "1762:5, 9, 14"
    ]
   },
-  "V.subject": {
+  "F.subject": {
    "total": 15,
    "maj": 5,
    "min": 10,
@@ -690,7 +690,7 @@
    "total": 1,
    "maj": 1,
    "min": 0,
-   "def": "64th tremolo between two pitches a third apart (vs the adjacent-pitch V.trill)."
+   "def": "64th tremolo between two pitches a third apart (vs the adjacent-pitch F.trill)."
   },
   "V.x.bar-trill-64": {
    "total": 1,
@@ -890,13 +890,13 @@
    "min": 1,
    "def": "A sequence whose successive half-bar roots descend by perfect fifth (B->E->A->D), a stricter case of D.sequence.down; the running figure is re-pitched to each n"
   },
-  "verb.x.picardy-close": {
+  "figure.x.picardy-close": {
    "total": 1,
    "maj": 0,
    "min": 1,
    "def": "A minor-key piece closes on a MAJOR tonic triad: bar 43 sounds A#3 (deg 3, raised third) over F#, a tierce de Picardie. Mode-specific (minor only)."
   },
-  "verb.x.reiter-pedal-16": {
+  "figure.x.reiter-pedal-16": {
    "total": 2,
    "maj": 1,
    "min": 1,
@@ -914,7 +914,7 @@
    "min": 1,
    "def": "A multi-bar opening block returns verbatim (or as a repeated section) at structural pillars: bars 17-19 replicate 1-3; bars 65-96 replicate 33-64 (a literal rep"
   },
-  "verb.x.dimin-trill-64": {
+  "figure.x.dimin-trill-64": {
    "total": 1,
    "maj": 0,
    "min": 1,
@@ -938,7 +938,7 @@
    "min": 0,
    "def": "DEFINING structure: a homophonic sustained-chord 'motto' block recurs as a rondo/ritornello refrain on different scale degrees (I, V, vi, IV), alternating with "
   },
-  "verb.x.reciting-chord": {
+  "figure.x.reciting-chord": {
    "total": 1,
    "maj": 1,
    "min": 0,
@@ -950,7 +950,7 @@
    "min": 0,
    "def": "Substrate: the bass consistently realises each harmony as a broken-chord arpeggiation in 16ths/32nds (never a sustained root), supplying both harmony and rhythm"
   },
-  "verb.x.syncop-susp-8": {
+  "figure.x.syncop-susp-8": {
    "total": 1,
    "maj": 0,
    "min": 1,
@@ -1128,7 +1128,7 @@
    "total": 3,
    "maj": 1,
    "min": 2,
-   "def": "Moto-perpetuo substrate: a continuous 16th stream that never stops but migrates between voices; every verb must fill, or be covered on, the 16th grid."
+   "def": "Moto-perpetuo substrate: a continuous 16th stream that never stops but migrates between voices; every figure must fill, or be covered on, the 16th grid."
   },
   "V.x.osc-pedal": {
    "total": 1,

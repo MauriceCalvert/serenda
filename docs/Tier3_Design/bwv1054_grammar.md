@@ -132,12 +132,12 @@ then high).
 
 ## 5. Episode grammar
 
-Fixed skeleton, every episode parses as: **launch verb → motion module(s) →
-standing on the target dominant → cadence formula → seam verb.** Episodes
+Fixed skeleton, every episode parses as: **launch figure → motion module(s) →
+standing on the target dominant → cadence formula → seam figure.** Episodes
 contain no free-floating themes: figuration derives from ritornello cells or
 key-portable neutral cells; the 16th motor never breaks across a seam.
 
-**Launch verbs**: *elide* (solo enters on the tutti's landing beat — default);
+**Launch figures**: *elide* (solo enters on the tutti's landing beat — default);
 *carrier swap* (solo takes the running-16th stream mid-figure, no seam chord);
 *lament link* (bass link inside the cadence bar converts the tonic to the
 relative minor's entry); *post-cadence run with flat-7 tilt* (the just-won
@@ -169,7 +169,7 @@ paired-16th ladder rising by step over a 3-4-5→1 bass in parallel 10ths;
 ascend-the-melodic-minor; dim7 cascade onto the downbeat; dominant-ramp of
 falling fifths; anchored trill-turn.
 
-**Seam verbs** (exhaustive in the witness): **elide** (shared landing beat),
+**Seam figures** (exhaustive in the witness): **elide** (shared landing beat),
 **dovetail** (one force fades while the other assembles, always across a
 dominant), **butt-joint** (clean downbeat exchange — early positions only),
 **subvert** (freeze/hijack — B-section only). Seam intensity escalates through
@@ -320,5 +320,5 @@ duration-ratio-to-next) pairs; slide every window of 8 consecutive intervals
 match = FAIL (plain-scale and full-triad-arpeggio windows whitelisted);
 additionally any ≥6-interval identity between the generated head pair and the
 1054/1042 head = FAIL. Matching limb order, beat-3 landings and gearbox profile
-is compliance, not plagiarism: **verbs, contracts, proportions and joints are
+is compliance, not plagiarism: **figures, contracts, proportions and joints are
 grammar and must be reused; pitch strings are evidence and must never be.**

@@ -13,13 +13,13 @@ Each positive check is paired with the fixture its rule must still handle (E007)
 
 from fractions import Fraction
 
-import grammar.verbs.ritornello.verb_registry  # noqa: F401 (registers the verbs)
+import grammar.figures.ritornello.figure_registry  # noqa: F401 (registers the figures)
 from common.domain import CadenceSpec, Note
 from common.domain_harmony import HarmonicSlot
 from grammar.emit import LH_COMPASS, RH_COMPASS, _seat_in_compass
 from grammar.render_dispatch import render_segment
-from grammar.verbs.ritornello.grid_builder import build_grid
-from grammar.verbs.ritornello.plan_builder import plan_movement
+from grammar.figures.ritornello.grid_builder import build_grid
+from grammar.figures.ritornello.plan_builder import plan_movement
 
 _SEED = 42
 # The piece checker's playability ceiling (piece_checker physical_leap): a melodic

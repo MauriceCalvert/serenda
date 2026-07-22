@@ -1,10 +1,10 @@
-# Per-recipe verb scripts, one per skeleton recipe (skeletons.yaml), loaded
-# by src/ritornello/bar_interpreter.py. A step is a verb name or
-# {verb: {arg: value}}; the interpreter walks a bar cursor and each verb
+# Per-recipe figure scripts, one per skeleton recipe (skeletons.yaml), loaded
+# by src/ritornello/bar_interpreter.py. A step is a figure name or
+# {figure: {arg: value}}; the interpreter walks a bar cursor and each figure
 # consumes its span (1 bar for most; cascade its `bars` arg; gate 2 bars).
 # Arg values are literals, $<field> (a SegmentParams field), or $index (the
-# 0-based iteration of a step carrying `repeat: N | $<field>`). The verb
-# table is verb_registry.VERBS (A001); spin/turn/dialogue/lift take
+# 0-based iteration of a step carrying `repeat: N | $<field>`). The figure
+# table is figure_registry.FIGURES (A001); spin/turn/dialogue/lift take
 # variant_offset, added to the segment's drawn cell_variant. Scripts mirror
 # their skeleton recipes bar for bar -- the interpreter asserts the cursor
 # lands exactly on the segment's bar count.

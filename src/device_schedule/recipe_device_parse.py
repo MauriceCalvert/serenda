@@ -2,7 +2,7 @@
 
 Defensive: base_recipes.yaml is external data, assumed faulty until proven otherwise -- every
 field is type/range/vocabulary checked with a message that names the fix (S9/S12 must-reject
-fixtures: unknown policy, unknown harmony op, bad develop mode, unknown verb in expands).
+fixtures: unknown policy, unknown harmony op, bad develop mode, unknown figure in expands).
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ _SPIN_TEXTURES: frozenset[str] = frozenset(
 
 
 def parse_device(
-    name: str, raw: object, *, known_verbs: frozenset[str], source: str,
+    name: str, raw: object, *, known_figures: frozenset[str], source: str,
 ) -> DeviceRecipe:
     """One ``devices:`` entry -> a validated DeviceRecipe."""
     assert isinstance(raw, dict), f"{source}: device {name!r} must be a map, got {type(raw).__name__}"
@@ -34,9 +34,9 @@ def parse_device(
     swap: object = raw.get("swap_period_bars")
     assert swap is None or (isinstance(swap, int) and swap > 0), (
         f"{source}: device {name!r} swap_period_bars must be a positive int or absent, got {swap!r}")
-    bass: object = raw.get("bass_verb")
-    assert bass is None or bass in known_verbs, (
-        f"{source}: device {name!r} bass_verb {bass!r} is not a known verb; known: {sorted(known_verbs)}")
+    bass: object = raw.get("bass_figure")
+    assert bass is None or bass in known_figures, (
+        f"{source}: device {name!r} bass_figure {bass!r} is not a known figure; known: {sorted(known_figures)}")
     family: object = raw.get("figure_family")
     assert family is None or family in _SPIN_TEXTURES, (
         f"{source}: device {name!r} figure_family {family!r} is not a spin texture; "
@@ -45,8 +45,8 @@ def parse_device(
     return DeviceRecipe(
         name=name, policy=str(policy), harmony=_harmony(name, raw.get("harmony"), source=source),
         span_bars=int(span), develop=str(develop),
-        expands=_expands(name, raw.get("expands", {}), known_verbs=known_verbs, source=source),
-        swap_period_bars=swap, bass_verb=None if bass is None else str(bass),
+        expands=_expands(name, raw.get("expands", {}), known_figures=known_figures, source=source),
+        swap_period_bars=swap, bass_figure=None if bass is None else str(bass),
         figure_family=None if family is None else str(family))
 
 
@@ -61,13 +61,13 @@ def _harmony(name: str, raw: object, *, source: str) -> HarmonyOp:
 
 
 def _expands(
-    name: str, raw: object, *, known_verbs: frozenset[str], source: str,
+    name: str, raw: object, *, known_figures: frozenset[str], source: str,
 ) -> tuple[tuple[str, int], ...]:
     assert isinstance(raw, dict) and raw, (
-        f"{source}: device {name!r} expands must be a non-empty map of verb->weight")
-    for verb, weight in raw.items():
-        assert verb in known_verbs, (
-            f"{source}: device {name!r} expands names unknown verb {verb!r}; known: {sorted(known_verbs)}")
+        f"{source}: device {name!r} expands must be a non-empty map of figure->weight")
+    for figure, weight in raw.items():
+        assert figure in known_figures, (
+            f"{source}: device {name!r} expands names unknown figure {figure!r}; known: {sorted(known_figures)}")
         assert isinstance(weight, int) and weight > 0, (
-            f"{source}: device {name!r} expands[{verb!r}] must be a positive int weight, got {weight!r}")
+            f"{source}: device {name!r} expands[{figure!r}] must be a positive int weight, got {weight!r}")
     return tuple(sorted((str(v), int(w)) for v, w in raw.items()))

@@ -32,7 +32,7 @@ _DOT: str = chr(0x00B7)                          # the middle-dot separator (hum
 LEGEND: str = "\n".join((
     "# Serenda device-schedule trace -- one indented tree; top-to-bottom == bar-to-bar.",
     "# LEGEND",
-    "#   D.*  device (multi-bar sequencer)   V.*  verb (intra-bar gesture)   R.*  rule (constraint)",
+    "#   D.*  device (multi-bar sequencer)   V.*  figure (intra-bar gesture)   R.*  rule (constraint)",
     f"#   scope: global = every note {_DOT} {{phase:X}} = within a phase {_DOT} {{device:X}} = within a device",
     "#   led  = which voice carries the running figure (soprano = high, bass = low; a swap hands it over)",
     f"#   develop: state = cell rotates in place {_DOT} descend/ascend = rosalia, restates a step lower/higher",

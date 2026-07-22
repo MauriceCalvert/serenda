@@ -1,12 +1,12 @@
 """The pre-emit construction contract (recipe_driven_realizer.md S4.8, D010/E007).
 
-`assert_run_realizes` is the exact INVERSE of `verb_shapes.classify`'s precedence over ONE
-voice-bar, so a realized run re-DETECTs as the verb it was told to emit (the round-trip closes by
+`assert_run_realizes` is the exact INVERSE of `figure_shapes.classify`'s precedence over ONE
+voice-bar, so a realized run re-DETECTs as the figure it was told to emit (the round-trip closes by
 construction, modulo harmony agreement). It reads the four inverse-contract thresholds from
 `common` (S4.0) -- never importing analysis (A009). It PREVENTS the fault class at construction
 (a strong-beat non-chord-tone, an osc-two-back leak, a leapt-into dissonance), rather than
 detecting it downstream. Ships with reject fixtures (the realizer tests): an all-step 'arpeggio'
-(re-DETECTs V.scale), an arch/Alberti arpeggio (re-DETECTs V.osc_axis), a leaping 'scale', a
+(re-DETECTs F.scale), an arch/Alberti arpeggio (re-DETECTs F.osc_axis), a leaping 'scale', a
 drone 'hold' at denom 8, a strong-beat non-chord-tone run.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from fractions import Fraction
 
 from common.constants import (
     FIGURATION_DENOM_MIN, FRAME_DENOM_MAX, PIECE_LEAP_MIN_SEMITONES,
-    PIECE_STEP_MAX_SEMITONES, VERB_RUN_MIN_NOTES,
+    PIECE_STEP_MAX_SEMITONES, FIGURE_RUN_MIN_NOTES,
 )
 from common.domain import HarmonicSlot
 from theory.metre import is_strong_beat_onset
@@ -27,30 +27,30 @@ def _is_chord_tone(midi: int, slot: HarmonicSlot) -> bool:
     return midi % 12 in slot.chord_pcs
 
 
-def _assert_figuration_band(bar_notes: list[RawNote], verb: str) -> None:
+def _assert_figuration_band(bar_notes: list[RawNote], figure: str) -> None:
     bad = [d for _o, d, _m, _g in bar_notes if d.denominator < FIGURATION_DENOM_MIN]
     assert not bad, (
-        f"{verb} run has note-values {bad!r} slower than the figuration band (1/{FIGURATION_DENOM_MIN}); "
-        f"they re-DETECT as the sustained frame (V.hold), not {verb}. Resolve a faster grain."
+        f"{figure} run has note-values {bad!r} slower than the figuration band (1/{FIGURATION_DENOM_MIN}); "
+        f"they re-DETECT as the sustained frame (F.hold), not {figure}. Resolve a faster grain."
     )
 
 
 def _assert_broken_chord(bar_notes: list[RawNote], midis: list[int], slot: HarmonicSlot) -> None:
     _assert_figuration_band(bar_notes, "broken_chord")
-    assert len(midis) >= VERB_RUN_MIN_NOTES, f"broken_chord run too short ({len(midis)} < {VERB_RUN_MIN_NOTES})"
+    assert len(midis) >= FIGURE_RUN_MIN_NOTES, f"broken_chord run too short ({len(midis)} < {FIGURE_RUN_MIN_NOTES})"
     assert all(midis[i] != midis[i + 2] for i in range(len(midis) - 2)), (
         "broken_chord run repeats a pitch two positions back (osc_mask hot) -- it re-DETECTs as "
-        "V.osc_axis, not V.arpeggio. Lay a MONOTONIC sweep with an octave reset, never a turnaround."
+        "F.osc_axis, not F.arpeggio. Lay a MONOTONIC sweep with an octave reset, never a turnaround."
     )
     assert all(_is_chord_tone(m, slot) for m in midis), "broken_chord laid a non-chord tone"
     assert all(abs(midis[i + 1] - midis[i]) >= PIECE_LEAP_MIN_SEMITONES for i in range(len(midis) - 1)), (
-        "broken_chord has an adjacent step -- a chord-tone LEAP run is required, else it re-DETECTs V.scale"
+        "broken_chord has an adjacent step -- a chord-tone LEAP run is required, else it re-DETECTs F.scale"
     )
 
 
 def _assert_scale(bar_notes: list[RawNote], midis: list[int], slot: HarmonicSlot) -> None:
     _assert_figuration_band(bar_notes, "scale")
-    assert len(midis) >= VERB_RUN_MIN_NOTES, f"scale run too short ({len(midis)} < {VERB_RUN_MIN_NOTES})"
+    assert len(midis) >= FIGURE_RUN_MIN_NOTES, f"scale run too short ({len(midis)} < {FIGURE_RUN_MIN_NOTES})"
     assert _is_chord_tone(midis[0], slot), "scale run's first note is not a chord tone (leapt-into dissonance, R015)"
     deltas = [midis[i + 1] - midis[i] for i in range(len(midis) - 1)]
     assert all(0 < abs(d) <= PIECE_STEP_MAX_SEMITONES for d in deltas), "scale has a leap -- steps only"
@@ -64,10 +64,10 @@ def _assert_hold(bar_notes: list[RawNote], midis: list[int], slot: HarmonicSlot)
 
 def _assert_oscillate(bar_notes: list[RawNote], midis: list[int], slot: HarmonicSlot) -> None:
     _assert_figuration_band(bar_notes, "oscillate")
-    assert len(midis) >= VERB_RUN_MIN_NOTES, f"oscillate run too short ({len(midis)} < {VERB_RUN_MIN_NOTES})"
+    assert len(midis) >= FIGURE_RUN_MIN_NOTES, f"oscillate run too short ({len(midis)} < {FIGURE_RUN_MIN_NOTES})"
     assert any(midis[i] == midis[i + 2] for i in range(len(midis) - 2)), (
         "oscillate run never repeats a pitch two positions back (osc_mask cold) -- it re-DETECTs as "
-        "arpeggio/scale, not V.osc_axis. A fixed axis must recur on alternate onsets."
+        "arpeggio/scale, not F.osc_axis. A fixed axis must recur on alternate onsets."
     )
     assert all(_is_chord_tone(m, slot) for m in midis), "osc_axis laid a non-chord tone (diatonic subfamily)"
 
@@ -79,14 +79,14 @@ _CONTRACTS = {
 
 
 def assert_run_realizes(
-    *, verb: str, bar_notes: list[RawNote], slot: HarmonicSlot, metre: tuple[int, int],
+    *, figure: str, bar_notes: list[RawNote], slot: HarmonicSlot, metre: tuple[int, int],
 ) -> None:
-    """Assert one voice-bar re-DETECTs as *verb* (S4.8). Also enforces R.metricConsonance at
+    """Assert one voice-bar re-DETECTs as *figure* (S4.8). Also enforces R.metricConsonance at
     construction (D010): every note ATTACKING on a strong beat is a chord tone."""
     if not bar_notes:
         return
-    check = _CONTRACTS.get(verb)
-    assert check is not None, f"no construction contract for verb {verb!r} (bound: {sorted(_CONTRACTS)})"
+    check = _CONTRACTS.get(figure)
+    assert check is not None, f"no construction contract for figure {figure!r} (bound: {sorted(_CONTRACTS)})"
     midis = [m for _o, _d, m, _g in bar_notes]
     check(bar_notes, midis, slot)
     for onset, _d, midi, _g in bar_notes:

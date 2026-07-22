@@ -1,8 +1,8 @@
 """The construction-contract reject fixtures (recipe_driven_realizer.md S4.8, E007/E004).
 
-`assert_run_realizes` is the falsifiable inverse of verb_shapes.classify; a validator that never
+`assert_run_realizes` is the falsifiable inverse of figure_shapes.classify; a validator that never
 rejects proves nothing (E007), so every branch ships a fixture it MUST reject: an all-step
-'arpeggio' (re-DETECTs V.scale), an osc-two-back 'arpeggio' (re-DETECTs V.osc_axis), a leaping
+'arpeggio' (re-DETECTs F.scale), an osc-two-back 'arpeggio' (re-DETECTs F.osc_axis), a leaping
 'scale', a reversing 'scale', a drone 'hold' in the figuration band, and a strong-beat non-chord
 tone (R.metricConsonance). The positive fixtures confirm a clean run passes.
 """
@@ -26,8 +26,8 @@ def _run(midis, denom=16, start=Fraction(0)):
     return [(start + i * grain, grain, m, 1) for i, m in enumerate(midis)]
 
 
-def _assert(verb, notes):
-    assert_run_realizes(verb=verb, bar_notes=notes, slot=_C_TONIC, metre=_METRE)
+def _assert(figure, notes):
+    assert_run_realizes(figure=figure, bar_notes=notes, slot=_C_TONIC, metre=_METRE)
 
 
 # ---- positive (technical) ---------------------------------------------------------------
@@ -43,12 +43,12 @@ def check_clean_oscillate_passes():
 # ---- reject fixtures (technical / musical) ----------------------------------------------
 
 def check_all_step_arpeggio_is_rejected():
-    with pytest.raises(AssertionError):                   # C D E F -- steps, re-DETECTs V.scale
+    with pytest.raises(AssertionError):                   # C D E F -- steps, re-DETECTs F.scale
         _assert("broken_chord", _run([60, 62, 64, 65]))
 
 
 def check_osc_two_back_arpeggio_is_rejected():
-    with pytest.raises(AssertionError):                   # C E C E -- osc_mask hot, re-DETECTs V.osc_axis
+    with pytest.raises(AssertionError):                   # C E C E -- osc_mask hot, re-DETECTs F.osc_axis
         _assert("broken_chord", _run([60, 64, 60, 64]))
 
 

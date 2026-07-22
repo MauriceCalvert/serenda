@@ -6,8 +6,8 @@
 > figuration_gesture{,_figures}.py`), the `gesture_stream` genre/Form/occasion, and
 > the `gesture_composer` knob — was **ear-rejected** ("modern player improvising
 > Bach") and deleted at operator request. What SURVIVES is the MEASURING half: the
-> **ruler** (`analysis/gesture_{ruler,regions,features,stats,verbs}.py`, D1) and the
-> **grammar mining** (`analysis/gesture_{grammar_verbs,mine}.py` +
+> **ruler** (`analysis/gesture_{ruler,regions,features,stats,figures}.py`, D1) and the
+> **grammar mining** (`analysis/gesture_{grammar_figures,mine}.py` +
 > `data/gesture_grammar/*.yaml`, D2), kept as standalone corpus-analysis tooling.
 > §§ below describing the four generative layers (DIRECTION / SUCCESSION /
 > CONVERSATION / MOTIVIC IDENTITY) are retained as the historical design record
@@ -22,7 +22,7 @@ validate_method2,prove_gestures,prove_v2,prove_v3}.py`.
 
 **One-line goal:** give serenda's 2-voice output composer-distinct, *order-borne*
 texture and voice-relationship, by deploying a **gesture stream** — decoupled
-tonal + rhythmic verbs — as authored, deterministic grammar realised through
+tonal + rhythmic figures — as authored, deterministic grammar realised through
 serenda's existing machinery, with an acceptance **ruler** that measures character.
 
 ---
@@ -55,9 +55,9 @@ runtime generator. Consequences that bind every part below:
 
 **Proven** (`completed_260628.md:7-27`), documentation-only, no composer code changed:
 
-1. The **gesture** — an abstract verb on two decoupled planes (tonal, rhythmic) —
+1. The **gesture** — an abstract figure on two decoupled planes (tonal, rhythmic) —
    is the right *altitude* for 2-voice texture and voice-relationship.
-2. A **ruler** over per-voice gesture-verb profiles separates *every* composer
+2. A **ruler** over per-voice gesture-figure profiles separates *every* composer
    pair (Bach vs Telemann hardest at p=0.005, LOO 70%) and does **not** separate
    Bach from himself (null LOO 50.2% ≈ chance).
 3. The separation is **order-borne** — a contour-scramble that keeps the metric
@@ -92,16 +92,16 @@ bass role (pedal / functional / answering), and imitation degree*. The subject
 
 Two alphabets exist in the reference code and must be treated separately:
 
-| | verbs | where | role |
+| | figures | where | role |
 |---|---|---|---|
 | **Ruler tonal** (6) | ascent, descent, turn, neighbour, leap, repeat | `validate_method2.py:18` | **frozen** — the validated measure |
 | **Ruler rhythm** (6) | run, sustain, dotted, syncope, plain, other | `validate_method2.py:19` | **frozen** |
 | **Generator tonal** (7) | scale_up/down, skip_up/down, neighbour, leap, repeat | `prove_*.py:19` | finer deployment vocab |
 
-**Decision (recommended, §8-C):** the ruler's 6-verb tonal alphabet is **frozen
+**Decision (recommended, §8-C):** the ruler's 6-figure tonal alphabet is **frozen
 as-is** — the discrimination proof is only reproducible on the exact alphabet it
 was validated with; changing it re-opens every falsification test. The generator's
-7-verb alphabet is a *separate, finer* deployment vocabulary that maps *onto* the
+7-figure alphabet is a *separate, finer* deployment vocabulary that maps *onto* the
 ruler's 6 for measurement (skip_up+scale_up→ascent, etc.). Finding #118's text
 names the 7; this doc records the split so the two never silently diverge.
 
@@ -156,7 +156,7 @@ provenance: { source: gestures/corpus/bach.db, pieces: N, mined: 2026-07-.. }
 marginals:            # prove_gestures.profile — per-voice tonal+rhythm distributions
   melody: { tonal: {...}, rhythm: {...} }
   bass:   { tonal: {...}, rhythm: {...} }
-succession:           # prove_v2.mine — per-voice verb bigram tables
+succession:           # prove_v2.mine — per-voice figure bigram tables
   melody: { tonal_bigrams: {...}, rhythm_bigrams: {...} }
   bass:   { ... }
 conversation:         # prove_v2.Co — P(bass_rhythm | melody_rhythm)
@@ -171,11 +171,11 @@ these tables by `rng.choices(weights=counter)` at every bar — a runtime Markov
 surface A005 forbids. The production rule replaces sampling with **authored,
 position-dispatched selection**:
 
-- A mined transition table becomes an **ordered preference list** per (from-verb,
+- A mined transition table becomes an **ordered preference list** per (from-figure,
   position-class). Selection is **deterministic given the phrase position** — the
   planner picks the preferred continuation whose *deployment budget* is not yet
   spent, dispatched by `phrase_index`/`bar_idx` (**V001**), so a phrase realises a
-  *composed* verb sequence, not a dice roll. Variety across a piece comes from the
+  *composed* figure sequence, not a dice roll. Variety across a piece comes from the
   position schedule and the arc (§6 DIRECTION), not from an RNG.
 - Where a genuine seeded choice is wanted (e.g. which of two equal-preference
   continuations), it is drawn **in the planner** from the sanctioned
@@ -197,7 +197,7 @@ ceiling was reinventing it badly):
 | Layer | Seam | Reuses |
 |---|---|---|
 | **DIRECTION** — phrase goals bias selection toward apex/cadence | read the `DramaturgicArc` in `plan_spine`/`build_spans` | `arc_planner.plan_arc` (climax_bar, tension_curve, register apexes); mirror periodic's `plan_register_trajectory`. Wires the hardcoded `contour_apex` hooks (#0113) to the arc. |
-| **SUCCESSION** — curated per-voice verb order | draw stream from `content_rng` in `build_spans`, stamp on the section spec; realise RNG-free in `render_body` | the **GaitVariant-on-FigurationSpec** precedent (`domain_plan.py:90-165`) |
+| **SUCCESSION** — curated per-voice figure order | draw stream from `content_rng` in `build_spans`, stamp on the section spec; realise RNG-free in `render_body` | the **GaitVariant-on-FigurationSpec** precedent (`domain_plan.py:90-165`) |
 | **CONVERSATION** — melody runs while bass holds; bass speaks at the cadence | the `lead_voice`/schedule field on the spec; the close is **free** | shared `plan_cadences` + driver `_render_cadences` (the #0071 slot/tells cadence engine) |
 | **MOTIVIC IDENTITY + IMITATION** — recurring subject, answered per composer | `generate_pair` (seam 3a) via the `SubjectSource` port | `subject_generator` (returns a `GeneratedSubjectPair` that already carries the real/tonal/octave **answer**); imitation degree → `answer_type`/`opening_degree` + `EntrySpec.delay`, **not** a new answer engine |
 
@@ -233,7 +233,7 @@ cadence (#0071), concrete subject + answer (`subject_generator`), register/arc
 ## §8 Decisions (RULED 2026-07-11)
 
 **A. The ruler vs. "the ear is the only oracle" (2026-07-09). — RULED: EXEMPT,
-a character detector.** The gesture-verb ruler measures a **different** question —
+a character detector.** The gesture-figure ruler measures a **different** question —
 composer *character / provenance* (does the output read as Bach vs Telemann,
 order-borne) — **not** *quality* (free of dissonance / coherent), which is what
 the proven-infeasible gate ([[bob-critical-isolation-assessment]]) tried and
@@ -249,7 +249,7 @@ present there (Bach vs Telemann / Pachelbel / Handel / …). **Zipoli is dropped
 (not in the corpus DBs); the Telemann≡Zipoli boundary demonstration (§2) stands as
 recorded history, not a live fixture. `all.db` is not used.
 
-**C. Alphabet. — Proceeding on:** freeze the ruler's validated 6-verb tonal
+**C. Alphabet. — Proceeding on:** freeze the ruler's validated 6-figure tonal
 alphabet; treat the generator's 7 as a finer deployment vocab mapping onto it
 (§3). *(Recommendation adopted; flag if you disagree.)*
 
@@ -275,8 +275,8 @@ Per the design discipline — the honest gaps:
    membership scorer (§4) *and* a decision on how many generated pieces make a
    trustworthy centroid.
 3. **Bar-granular succession vs. sub-bar figuration.** The mined succession tables
-   are one-verb-per-bar; serenda figuration is sub-bar. The mapping from a bar
-   verb to a realised sub-bar figure is unspecified and may re-introduce the
+   are one-figure-per-bar; serenda figuration is sub-bar. The mapping from a bar
+   figure to a realised sub-bar figure is unspecified and may re-introduce the
    head-blind-figuration blandness (#0070) the finding attacks.
 4. **The character axis may be narrower than "a composer."** The proof separated
    *contrapuntal vs. galant* strongly (Bach vs Telemann) but the boundary (§2)
@@ -300,8 +300,8 @@ Per the design discipline — the honest gaps:
   never-committed `acceptance_instrument.md`.
 - Finding #118 `rules:` lists **D009**, which is merged into **V001** — correct on
   the next touch of the finding.
-- Records the 6-verb (ruler) vs 7-verb (generator) alphabet split so the finding's
-  "7 tonal verbs" no longer silently contradicts the validated code.
+- Records the 6-figure (ruler) vs 7-figure (generator) alphabet split so the finding's
+  "7 tonal figures" no longer silently contradicts the validated code.
 
 ---
 

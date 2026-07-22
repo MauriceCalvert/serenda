@@ -2,7 +2,7 @@
 
 Reads the executor's .note and checks that the analyser recovers each element the grammar
 put in: the device SCHEDULE (descending-fifths sequence, then a V->i cadence close), the
-VERBS (arpeggio vs scale), and the RULES (metric-consonance, role-braid). Prints a PASS/FAIL
+FIGURES (arpeggio vs scale), and the RULES (metric-consonance, role-braid). Prints a PASS/FAIL
 ledger. This is the objective acceptance gate the schema promised -- no ear needed.
 
   python analysis/proof/roundtrip.py <grammar.yaml> <out.note>
@@ -48,13 +48,13 @@ def check(grammar: dict, path: str) -> list[tuple[str, bool, str]]:
     lead = (root[n - 1] + 4) % 12 in chord[n - 1]
     out.append(("  raised leading tone at V", lead, f"3rd of {_pcname(root[n-1])} present"))
 
-    # 2. VERBS: sequence bars = arpeggio (leaps of chord tones); last bar = scale (steps).
+    # 2. FIGURES: sequence bars = arpeggio (leaps of chord tones); last bar = scale (steps).
     def intervals(ms): return [abs(b - a) for a, b in zip(ms, ms[1:])]
     arp = all(sum(1 for iv in intervals(bars[b][0]) if iv >= 3) >
               sum(1 for iv in intervals(bars[b][0]) if iv <= 2) for b in range(1, n - 1))
-    out.append(("V.arpeggio (leaps dominate in sequence bars)", arp, "chord-tone leaps"))
+    out.append(("F.arpeggio (leaps dominate in sequence bars)", arp, "chord-tone leaps"))
     scl = sum(1 for iv in intervals(bars[n][0]) if 1 <= iv <= 2) >= 10
-    out.append(("V.scale (stepwise descent in the close)", scl, "stepwise line"))
+    out.append(("F.scale (stepwise descent in the close)", scl, "stepwise line"))
 
     # 3. RULES.
     mc = all(bars[b][0][i] % 12 in chord[b] for b in bars for i in _STRONG16

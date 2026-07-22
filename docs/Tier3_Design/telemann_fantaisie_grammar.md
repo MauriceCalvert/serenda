@@ -28,7 +28,7 @@ this pass have since been generalised into the reusable `analysis/` harness
 `analysis/form_digest.py` over `analysis/corpus_reader.py`, driven by `analysis/run.py`
 + `analysis/workflows/`. The committed JSON above remains the numeric record.*
 
-*Method mirrors [bwv1054_grammar.md](bwv1054_grammar.md): the abstract verbs,
+*Method mirrors [bwv1054_grammar.md](bwv1054_grammar.md): the abstract figures,
 contracts, proportions and joints are grammar and may be reused; **quoted pitch
 strings are evidence of classes, never templates** (§8 governs reuse). House
 conventions: 1-based bars; letter chords and functional words, not roman numerals;
@@ -308,7 +308,7 @@ event in its own right.
 
 Development is **Fortspinnung, not motivic dissection**: one running figure is spun
 continuously and the piece **TRAVELS** by re-planting that figure onto a moving bass
-ladder. The verbs: **monothematic Fortspinnung engine** (spin one idea across the whole
+ladder. The figures: **monothematic Fortspinnung engine** (spin one idea across the whole
 body); **carrier-swap continuation** (hand-to-hand handoff, the current unbroken);
 **sequence-ladder tonal travel** (the *bass* carries the modulation — falling-fifths, a
 chromatic step, or a full diatonic key-ladder tour — 36, 34); **transposed module

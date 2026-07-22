@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-from analysis.gesture.gesture_grammar_verbs import bar_rhythm, bar_tonal, bar_verbs
+from analysis.gesture.gesture_grammar_figures import bar_rhythm, bar_tonal, bar_figures
 from analysis.gesture.gesture_mine import mine_composer
 
 _CORPUS = os.environ.get("SERENDA_CORPUS_DIR") or os.path.join(
@@ -34,12 +34,12 @@ def check_bar_rhythm_reads_duration() -> None:
     assert bar_rhythm([]) is None
 
 
-def check_bar_verbs_keys_by_bar() -> None:
+def check_bar_figures_keys_by_bar() -> None:
     """One (tonal, rhythm) per bar, keyed by bar number so conversation can align."""
     line = [(0.0, 60, 0.25, 1, 0.0), (0.25, 62, 0.25, 1, 1.0),
             (1.0, 67, 0.5, 2, 0.0)]
-    verbs = bar_verbs(line)
-    assert set(verbs) == {1, 2} and all(len(v) == 2 for v in verbs.values()), verbs
+    figures = bar_figures(line)
+    assert set(figures) == {1, 2} and all(len(v) == 2 for v in figures.values()), figures
 
 
 @_needs_corpus

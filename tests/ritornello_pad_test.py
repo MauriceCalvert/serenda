@@ -11,12 +11,12 @@ still be flagged (E007).
 
 from fractions import Fraction
 
-import grammar.verbs.ritornello.verb_registry  # noqa: F401 (registers the verbs)
+import grammar.figures.ritornello.figure_registry  # noqa: F401 (registers the figures)
 from checker.repetition import find_loops
 from common.domain import CadenceSpec, Note
 from grammar.render_dispatch import render_segment
-from grammar.verbs.ritornello.grid_builder import build_grid
-from grammar.verbs.ritornello.plan_builder import plan_movement
+from grammar.figures.ritornello.grid_builder import build_grid
+from grammar.figures.ritornello.plan_builder import plan_movement
 
 _HOME = "G"
 _SEED = 42

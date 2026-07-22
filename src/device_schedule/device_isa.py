@@ -1,7 +1,7 @@
 """Device ISA -- a device realises its span through a policy (S4).
 
 Replaces the model's hardcoded ``_realize`` if-ladder with a declarative policy table (A001):
-each device binds to ONE policy that decides how its verbs tile its span.
+each device binds to ONE policy that decides how its figures tile its span.
 
   spin  -- the invariant cell (spun_gesture) spun per chord over a descending-fifths grid;
            the device's ``develop`` (state/descend/ascend) and, for a trade, its swap period

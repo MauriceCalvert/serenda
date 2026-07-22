@@ -59,7 +59,7 @@ def check_follower_hold_is_exempt_from_the_runner_contract() -> None:
     )
     with pytest.raises(AssertionError):
         assert_run_realizes(
-            verb="hold", bar_notes=[(Fraction(0), Fraction(5, 16), 67, 5)], slot=g_slot, metre=(4, 4),
+            figure="hold", bar_notes=[(Fraction(0), Fraction(5, 16), 67, 5)], slot=g_slot, metre=(4, 4),
         )
 
 

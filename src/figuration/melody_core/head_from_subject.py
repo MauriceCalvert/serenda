@@ -166,7 +166,7 @@ def cs_body_cell_from_subject_pair(pair: GeneratedSubjectPair) -> GestureCell:
 def cell_reach_ok(cell: GestureCell) -> bool:
     """True iff *cell*'s reach fits the spun_gesture seat budget (_KOPFMOTIV_REACH_CAP).
     The NON-throwing gate for a DERIVED cell (a planner transform of the head/tail --
-    prelude_derivation's lift/drop/descent verbs can widen the reach), consulted at the
+    prelude_derivation's lift/drop/descent figures can widen the reach), consulted at the
     subject draw so an over-reaching derivation re-selects the pair before the seat throws."""
     return _reach(cell.intervals) <= _KOPFMOTIV_REACH_CAP
 

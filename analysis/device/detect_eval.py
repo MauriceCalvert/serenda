@@ -1,7 +1,7 @@
 """DETECT acceptance: precision/recall of the deterministic detector vs the model discovery.
 
 The label-level round-trip (item 3). Over a workset's committed decorated pieces, run DETECT and
-compare its verb/device labels to the model's `discovery_raw.json` (ground truth) at BAR
+compare its figure/device labels to the model's `discovery_raw.json` (ground truth) at BAR
 granularity per name (the model mixes voiceless + voice-scoped labels, so voice is projected out).
 Reports per-name and micro-averaged P/R; a rough detector fails visibly, not silently. Pure core
 (`evaluate`); the __main__ shell loads + prints.
@@ -17,14 +17,14 @@ import json
 from analysis.device import discovery_io
 from analysis.device.detect import detect_piece
 from analysis.device.device_bars import parse_bars
-from analysis.device.verb_mine import BIND
+from analysis.device.figure_mine import BIND
 
-_CATS: tuple[str, ...] = ("verbs", "devices")
+_CATS: tuple[str, ...] = ("figures", "devices")
 
 
 def _bars_by_name(entries: list) -> dict:
-    """{canonical name: {bars}} -- model verb names are canonicalised through the item-1 BIND
-    (V.x.bariolage & kin -> V.osc_axis) so the rename is not scored as a mismatch."""
+    """{canonical name: {bars}} -- model figure names are canonicalised through the item-1 BIND
+    (V.x.bariolage & kin -> F.osc_axis) so the rename is not scored as a mismatch."""
     out: dict = collections.defaultdict(set)
     for e in entries or []:
         out[BIND.get(e["name"].strip(), e["name"].strip())] |= parse_bars(e["bars"])

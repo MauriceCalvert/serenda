@@ -63,7 +63,7 @@ def resolve_run_len(*, ctx: RealizeCtx) -> int:
 
 
 def resolve_contour(*, ctx: RealizeCtx) -> str:
-    """The BAR's contour token ('arch'/'up'/'down'); 'up' when the verb mines no contour. Resolved
+    """The BAR's contour token ('arch'/'up'/'down'); 'up' when the figure mines no contour. Resolved
     on the BAR-STABLE ordinal so every run in a bar sweeps ONE direction -- a per-run flip would
     repeat a pitch two positions apart across the boundary (osc_mask hot). The arch turn-around is a
     phrase-level register envelope (per-bar), not a within-run reversal (S2.3/S5.1)."""
@@ -74,7 +74,7 @@ def resolve_contour(*, ctx: RealizeCtx) -> str:
 
 
 def resolve_direction(*, ctx: RealizeCtx) -> str:
-    """The BAR's step direction ('up'/'down'); 'down' when the verb mines no direction (scale bias).
+    """The BAR's step direction ('up'/'down'); 'down' when the figure mines no direction (scale bias).
     Bar-stable (see resolve_contour) so a scale bar does not reverse mid-bar."""
     if ctx.recipe.direction is None:
         return "down"
@@ -85,7 +85,7 @@ def resolve_direction(*, ctx: RealizeCtx) -> str:
 def resolve_axis(*, ctx: RealizeCtx) -> int:
     """The oscillate BAR's off-axis reach in SEMITONES (never conflated with diatonic steps)."""
     assert ctx.recipe.axis_interval is not None, (
-        f"verb {ctx.recipe.name!r} has no mined axis_interval -- the oscillate realizer needs one"
+        f"figure {ctx.recipe.name!r} has no mined axis_interval -- the oscillate realizer needs one"
     )
     return int(ctx.recipe.axis_interval.pick(
         index=ctx.locus.stream_index(kind=KIND_AXIS, ordinal=ctx.bar_ordinal0)))

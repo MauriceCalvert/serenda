@@ -1,14 +1,14 @@
 """Device-analyser, Part 3 -- RELATIONS: turn the discovered vocabulary into a GRAMMAR.
 
 Operator 2026-07-13. After Part 1 (decorate, device_probe.py) and Part 2 (discover
-verbs/devices/rules), this reads the discovery output and extracts the RELATIONS a
+figures/devices/rules), this reads the discovery output and extracts the RELATIONS a
 device-scheduling composer needs -- grounded in the corpus, not invented:
 
   1. CHRONOLOGY  -- each item's mean position (0=open..1=close): the state->develop->close arc.
-  2. HIERARCHY   -- device SPAN contains which verbs (device = a scheduler of verbs);
+  2. HIERARCHY   -- device SPAN contains which figures (device = a scheduler of figures);
                     rules carry no span -> piece-wide GOVERNANCE.
   3. SCHEDULE    -- device->device transition probabilities (with START/END): what follows what.
-  4. VERB-ORDER  -- each verb's mean RELATIVE position inside the devices that contain it.
+  4. FIGURE-ORDER  -- each figure's mean RELATIVE position inside the devices that contain it.
 
 The pure computation half of the banalyser Part-3 move (the CLI, work-set/corpus resolution, and
 the printable report live in the sibling `device_relations_cli.py`, run as
@@ -23,7 +23,7 @@ import sqlite3
 
 from analysis.device.device_bars import parse_bars, span, total_bars
 
-# The core (non-rare) devices/verbs the schedule is reported over; .x frontier items are
+# The core (non-rare) devices/figures the schedule is reported over; .x frontier items are
 # kept in the data but excluded from the transition matrix so it is not noise-dominated.
 _CORE_DEV = ("D.imitate", "D.trade", "D.modulate", "D.sequence.down", "D.sequence.up",
              "D.pedal", "D.solo", "D.close")
@@ -33,7 +33,7 @@ def chronology(pieces: list[dict], conn: sqlite3.Connection) -> dict:
     pos: dict[str, list[float]] = collections.defaultdict(list)
     for p in pieces:
         tb = total_bars(conn, p["piece_id"])
-        for cat in ("verbs", "devices"):
+        for cat in ("figures", "devices"):
             for it in p.get(cat, []) or []:
                 sp = span(it)
                 if sp:
@@ -47,7 +47,7 @@ def hierarchy(pieces: list[dict]) -> dict:
     for p in pieces:
         devs = [(d["name"].strip(), s) for d in p.get("devices", []) or []
                 if (s := parse_bars(d.get("bars", "")))]
-        for v in p.get("verbs", []) or []:
+        for v in p.get("figures", []) or []:
             vs = parse_bars(v.get("bars", ""))
             if not vs:
                 continue
@@ -81,16 +81,16 @@ def schedule(pieces: list[dict]) -> dict:
     return {a: sorted(v, key=lambda x: -x[1]) for a, v in probs.items()}
 
 
-def verb_order(pieces: list[dict]) -> dict:
-    """For each device type, each contained verb's mean RELATIVE position in the device
-    span (0=device start, 1=device end) -- the order verbs unfold inside a device."""
+def figure_order(pieces: list[dict]) -> dict:
+    """For each device type, each contained figure's mean RELATIVE position in the device
+    span (0=device start, 1=device end) -- the order figures unfold inside a device."""
     rel: dict[tuple, list[float]] = collections.defaultdict(list)
     for p in pieces:
         for d in p.get("devices", []) or []:
             dsp = span(d)
             if not dsp or dsp[1] == dsp[0]:
                 continue
-            for v in p.get("verbs", []) or []:
+            for v in p.get("figures", []) or []:
                 vs = parse_bars(v.get("bars", ""))
                 inside = [b for b in vs if dsp[0] <= b <= dsp[1]]
                 if inside:
@@ -104,14 +104,14 @@ def verb_order(pieces: list[dict]) -> dict:
 
 
 def grammar(pieces: list[dict], conn: sqlite3.Connection) -> dict:
-    """The device grammar (chronology/hierarchy/schedule/verb_order/rules) over `pieces`, using an
+    """The device grammar (chronology/hierarchy/schedule/figure_order/rules) over `pieces`, using an
     already-open corpus connection (the harness resolves + opens it; no hardcoded DB path)."""
     rules = collections.Counter(r["name"].strip() for p in pieces for r in p.get("rules", []) or [])
     return {
         "chronology": chronology(pieces, conn),
         "hierarchy": hierarchy(pieces),
         "schedule": schedule(pieces),
-        "verb_order": verb_order(pieces),
+        "figure_order": figure_order(pieces),
         "rules_global": rules.most_common(6),
     }
 

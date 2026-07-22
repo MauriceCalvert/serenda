@@ -2,7 +2,7 @@
 
 Reads every two-voice piece of a per-composer corpus DB (the sanctioned analysis
 source, bulk-loaded like the ruler), reduces each to melody + bass, and accumulates
-the bar-level GENERATOR verbs into the frozen grammar: per-voice marginals +
+the bar-level GENERATOR figures into the frozen grammar: per-voice marginals +
 succession bigrams, the conversation table P(bass_rhythm | melody_rhythm), and the
 imitation degree P(bass 'run' | melody 'run') + bass-sustain fraction. The mining is
 the ONLY corpus read; deployment (D3) is deterministic off the frozen YAML.
@@ -17,12 +17,12 @@ import yaml
 
 from analysis.io.corpus_reader import open_ro
 from analysis.gesture.gesture_features import melody_bass
-from analysis.gesture.gesture_grammar_verbs import bar_verbs
+from analysis.gesture.gesture_grammar_figures import bar_figures
 from analysis.gesture.gesture_regions import piece_notes, piece_tonics
 
 
 def _counts(counter: Counter) -> dict[str, int]:
-    return {verb: int(n) for verb, n in counter.items()}
+    return {figure: int(n) for figure, n in counter.items()}
 
 
 def _bigrams(table: dict) -> dict[str, dict[str, int]]:
@@ -36,7 +36,7 @@ def _fresh() -> tuple[dict, dict]:
 
 
 def _tally(marginals: dict, succession: dict, bars: dict[int, tuple[str, str]]) -> None:
-    """Fold one voice's per-bar verbs into its marginals + succession bigrams."""
+    """Fold one voice's per-bar figures into its marginals + succession bigrams."""
     order = sorted(bars)
     for plane, idx in (("tonal", 0), ("rhythm", 1)):
         seq = [bars[b][idx] for b in order]
@@ -61,7 +61,7 @@ def mine_composer(db_path: str, composer: str) -> dict:
         if lines is None:
             continue
         pieces += 1
-        mbars, bbars = bar_verbs(lines[0]), bar_verbs(lines[1])
+        mbars, bbars = bar_figures(lines[0]), bar_figures(lines[1])
         _tally(m_marg, m_succ, mbars)
         _tally(b_marg, b_succ, bbars)
         for bar in set(mbars) & set(bbars):

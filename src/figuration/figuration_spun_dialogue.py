@@ -13,7 +13,7 @@ turns running the figure -- the invention's dialogue of peers.
 Everything except the second voice is shared with spun_gesture via ``render_spun_span``
 (A007): the seating, the cell tiling, the rotation arch, the carrier-swap register frame,
 the spelling and the range guard. Only the counter-line differs, so the shipped prelude_arch
-(spun_gesture) is byte-unchanged; only the grammar verbs route here. Determinism (A005):
+(spun_gesture) is byte-unchanged; only the grammar figures route here. Determinism (A005):
 every pitch is a pure function of the drawn cell and the grid; no render-time RNG.
 """
 from fractions import Fraction

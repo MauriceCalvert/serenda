@@ -147,7 +147,7 @@ Single-file consolidation of the three `bach_catalogue/` CSVs with the `bach.db`
 | 56 | work | 1726-10-27 | Cantata Ich will den Kreuzstab gerne tragen (Trinity XIX) | G minor | bSATB 2Ob Tai Str Vc Bc | 4/4 | simple quadruple | C dorian | chorales-370 | 1032, 1033, 1034, 1035, 1036 |
 | 56/5 | movement | 1726-10-27 | chorale setting "Du, o schönes Weltgebäude" (s. 6) | C Dorian | SATB | 4/4 | simple quadruple | C dorian | chorales-370 | 1032, 1033, 1034, 1035, 1036 |
 | 57 | work | 1725-12-26 | Cantata Selig ist der Mann (Christmas 2) | G minor | sbSATB 2Ob Tai Str Bc | 3/4 | simple triple | Bb major | chorales-370 |  |
-| 57/8 | movement | 1725-12-26 | chorale setting "Hast du denn, Jesu, dein Angesicht gänzlich verborgen" (s. 6) | B♭ major | SATB | 3/4 | simple triple | Bb major | chorales-370 |  |
+| 57/8 | movement | 1725-12-26 | chorale setting "Hast du denn, Jesu, dein Angesicht gänzlich figureorgen" (s. 6) | B♭ major | SATB | 3/4 | simple triple | Bb major | chorales-370 |  |
 | 58.2 | work | 1733-01-04 or 1734-01-03 | Cantata Ach Gott, wie manches Herzeleid (New Year I) | C major | sb 2Ob Tai Vl Str Bc |  |  |  |  |  |
 | 58.1 | work | 1727-01-05 | Cantata Ach Gott, wie manches Herzeleid (New Year I; early version) | C major | sb Vl Str Bc |  |  |  |  |  |
 | 59 | work | 1724-05-28 | Cantata Wer mich liebet, der wird mein Wort halten (Pentecost) | C major | sbSATB 2Tr Tmp Str Bc |  |  |  |  |  |
@@ -318,7 +318,7 @@ Single-file consolidation of the three `bach_catalogue/` CSVs with the `bach.db`
 | 136/6 | movement | 1723-07-18 | chorale setting "Wo soll ich fliehen hin" (s. 9) | B minor | SATB | 4/4 | simple quadruple | B minor | chorales-370 |  |
 | 137 | work | 1725-08-19 | Cantata Lobe den Herren, den mächtigen König der Ehren (Trinity XII) | C major | satbSATB 3Tr Tmp 2Ob Str Bc |  |  |  |  | 958, 959 |
 | 137/5 | movement | 1725-08-19 | chorale setting "Lobe den Herren, den mächtigen König der Ehren" (s. 5) | C major | SATB |  |  |  |  | 958, 959 |
-| 137/5 | movement | 1725-08-19 | chorale setting "Hast du denn, Jesu, dein Angesicht gänzlich verborgen" | C major | SATB |  |  |  |  | 958, 959 |
+| 137/5 | movement | 1725-08-19 | chorale setting "Hast du denn, Jesu, dein Angesicht gänzlich figureorgen" | C major | SATB |  |  |  |  | 958, 959 |
 | 138 | work | 1723-09-05 | Cantata Warum betrübst du dich, mein Herz (Trinity XV) | B minor | satbSATB 2Oba Str Bc |  |  |  |  |  |
 | 139 | work | 1724-11-12 | Cantata Wohl dem, der sich auf seinen Gott (Trinity XXIII) | E major | satbSATB 2Oba Str Bc |  |  |  |  |  |
 | 140 | work | 1731-11-25 | Cantata Wachet auf, ruft uns die Stimme (Trinity XXVII) | E♭ major | stbSATB Hn 2Ob Tai Vl Str Bc | 4/4 | simple quadruple | Eb major | chorales-370 | 961, 962 |
@@ -1165,7 +1165,7 @@ Single-file consolidation of the three `bach_catalogue/` CSVs with the `bach.db`
 | 1090 | work | c.1704 | chorale setting "Wir Christenleut" (Neumeister Chorales No. 2) |  | Organ |  |  |  |  |  |
 | 1091 | work | c.1699 | chorale setting "Das alte Jahr vergangen ist" (Neumeister Chorales No. 3) |  | Organ |  |  |  |  |  |
 | 1092 | work | c.1701 | chorale setting "Herr Gott, nun schleuß den Himmel auf" (Neumeister Chorales No. 4) |  | Organ |  |  |  |  |  |
-| 1093 | work | c.1704 | chorale setting "Herzliebster Jesu, was hast du verbrochen" (Neumeister Chorales No. 5) |  | Organ |  |  |  |  |  |
+| 1093 | work | c.1704 | chorale setting "Herzliebster Jesu, was hast du figurerochen" (Neumeister Chorales No. 5) |  | Organ |  |  |  |  |  |
 | 1094 | work | c.1699 | chorale setting "O Jesu, wie ist dein Gestalt" (Neumeister Chorales No. 6) |  | Organ |  |  |  |  | 1324 |
 | 1095 | work | c.1704 | chorale setting "O Lamm Gottes unschuldig" (Neumeister Chorales No. 7) |  | Organ |  |  |  |  |  |
 | 1097 | work | c.1699 | chorale setting "Ehre sei dir Christe, der du leidest Not" (Neumeister Chorales No. 9) |  | Organ |  |  |  |  |  |

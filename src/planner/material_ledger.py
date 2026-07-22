@@ -2,7 +2,7 @@
 
 A derivation-composed piece is a list of LedgerEntry: each bar's material is either a
 ROOT idea (a subject-generator zone, stated) or DERIVED from an earlier entry by a named
-transform verb -- so every bar knows where its idea came from, later bars can borrow and
+transform figure -- so every bar knows where its idea came from, later bars can borrow and
 re-transform earlier inventions (recall), and the trace shows the whole derivation tree
 (D003). Mined ground (five little preludes, 2026-07-21): >=71% of bars derive from
 earlier material, no new root idea appears after ~60% of the span, and the end returns
@@ -20,10 +20,10 @@ from tracer import Tracer
 @dataclass(frozen=True)
 class LedgerEntry:
     """One bar of the derivation ledger. ``source`` is the index of the earlier entry
-    this bar's idea derives from (None only for a ROOT statement); ``verb`` names the
+    this bar's idea derives from (None only for a ROOT statement); ``figure`` names the
     transform that produced ``cell`` from the source (or 'state' for a root)."""
     bar:      int             # 1-based absolute bar
-    verb:     str             # 'state' | a cell_transforms verb | 'echo' | 'seq' | 'recall' | 'trade'
+    figure:     str             # 'state' | a cell_transforms figure | 'echo' | 'seq' | 'recall' | 'trade'
     source:   int | None      # ledger index of the borrowed entry; None for a root idea
     cell:     GestureCell     # the bar's realised material (already transformed)
     family:   str             # spun figure family (gesture/dialogue/parallel/suspension)
@@ -64,7 +64,7 @@ def trace_ledger(
         origin: str = "root idea" if e.source is None else f"<- bar {entries[e.source].bar}"
         local_key: str = key_at_bar(key_journey=key_journey, bar=e.bar)
         tracer.trace_decision(
-            f"L2d Derivation bar {e.bar}: {e.verb} {origin} "
+            f"L2d Derivation bar {e.bar}: {e.figure} {origin} "
             f"({local_key} deg {e.degree}, {e.family}/{e.lead_role}, cell {e.cell.intervals})"
         )
 

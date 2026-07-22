@@ -1,8 +1,8 @@
 """Frozen recipe types -- the parsed shape of base_recipes.yaml (S2/S9).
 
-The verb/device/rule bindings the executor consumes: a verb -> a realisation primitive; a
+The figure/device/rule bindings the executor consumes: a figure -> a realisation primitive; a
 device -> a policy + harmony op + span; a rule -> a checker + a scope. Parsed and validated by
-grammar_recipes.py; consumed by verb_isa / device_isa / device_rules and the plan tree.
+grammar_recipes.py; consumed by figure_isa / device_isa / device_rules and the plan tree.
 """
 from __future__ import annotations
 
@@ -33,9 +33,9 @@ class Scope:
 
 
 @dataclass(frozen=True)
-class VerbRecipe:
+class FigureRecipe:
     name:    str
-    realize: str                  # a verb-ISA primitive
+    realize: str                  # a figure-ISA primitive
 
 
 @dataclass(frozen=True)
@@ -45,9 +45,9 @@ class DeviceRecipe:
     harmony:          HarmonyOp
     span_bars:        int
     develop:          str = "state"                  # state | descend | ascend
-    expands:          tuple[tuple[str, int], ...] = ()  # (verb, weight), sorted; sums to 100
+    expands:          tuple[tuple[str, int], ...] = ()  # (figure, weight), sorted; sums to 100
     swap_period_bars: int | None = None
-    bass_verb:        str | None = None
+    bass_figure:        str | None = None
     # The spin TEXTURE (data-authored, A003): the device's second-voice family -- spun_dialogue
     # (free counterpoint) / spun_parallel (parallel 6ths) / spun_gesture (melody+accompaniment).
     # None -> the spin policy's default (spun_dialogue), so textural contrast is a per-device choice.
@@ -63,8 +63,8 @@ class RuleRecipe:
 
 @dataclass(frozen=True)
 class Recipes:
-    """The shared verb/device/rule vocabulary (loaded once)."""
-    verbs:   dict[str, VerbRecipe]
+    """The shared figure/device/rule vocabulary (loaded once)."""
+    figures:   dict[str, FigureRecipe]
     devices: dict[str, DeviceRecipe]
     rules:   dict[str, RuleRecipe]
 
@@ -78,9 +78,9 @@ class Recipes:
     def span_bars(self, name: str) -> int:
         return self.device(name).span_bars
 
-    def verb(self, name: str) -> VerbRecipe:
-        assert name in self.verbs, (
-            f"verb {name!r} has no recipe in base_recipes.yaml; known verbs: "
-            f"{sorted(self.verbs)}."
+    def figure(self, name: str) -> FigureRecipe:
+        assert name in self.figures, (
+            f"figure {name!r} has no recipe in base_recipes.yaml; known figures: "
+            f"{sorted(self.figures)}."
         )
-        return self.verbs[name]
+        return self.figures[name]

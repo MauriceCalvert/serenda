@@ -1,7 +1,7 @@
-"""Recipe loader + verb/device ISA tests (device_schedule_executor.md S12).
+"""Recipe loader + figure/device ISA tests (device_schedule_executor.md S12).
 
 Positive + must-reject technical fixtures for the loader (E007: every validator ships a fixture
-it rejects), plus the verb/device/verb-schedule ISA contracts. The key musical falsifier lives
+it rejects), plus the figure/device/figure-schedule ISA contracts. The key musical falsifier lives
 here: sequence.up must develop=ascend and sequence.down develop=descend and they must NOT be
 equal -- the "seq.up folds onto seq.down" defect the rework fixes.
 """
@@ -12,24 +12,24 @@ import pytest
 from common.domain import GestureCell
 from device_schedule.device_isa import next_progression, realise_device
 from device_schedule.grammar_recipes import load_recipes, parse_recipes
-from device_schedule.verb_isa import PRIMITIVES, bind_verb
-from device_schedule.verb_schedule import bar_verbs, draw_verb
+from device_schedule.figure_isa import PRIMITIVES, bind_figure
+from device_schedule.figure_schedule import bar_figures, draw_figure
 import random
 
 
 def _good() -> dict:
     """A minimal well-formed recipes mapping."""
     return {
-        "verbs": {
-            "V.subject": {"realize": "state_subject"},
-            "V.arpeggio": {"realize": "broken_chord"},
-            "V.suspension": {"realize": "suspend"},
+        "figures": {
+            "F.subject": {"realize": "state_subject"},
+            "F.arpeggio": {"realize": "broken_chord"},
+            "F.suspension": {"realize": "suspend"},
         },
         "devices": {
             "D.sequence.down": {"policy": "spin", "harmony": {"op": "sequence", "dir": "down"},
-                                "develop": "descend", "span_bars": 6, "expands": {"V.subject": 100}},
+                                "develop": "descend", "span_bars": 6, "expands": {"F.subject": 100}},
             "D.pedal": {"policy": "pedal", "harmony": {"op": "pedal", "degree": 5},
-                        "span_bars": 3, "expands": {"V.arpeggio": 100}, "bass_verb": "V.suspension"},
+                        "span_bars": 3, "expands": {"F.arpeggio": 100}, "bass_figure": "F.suspension"},
         },
         "rules": {
             "R.metricConsonance": {"enforce": "metric_consonance", "scope": "global"},
@@ -48,12 +48,12 @@ def check_loads_shipped_base_recipes():
 def check_parse_positive():
     r = parse_recipes(_good(), source="t")
     assert r.device("D.sequence.down").develop == "descend"
-    assert r.device("D.pedal").bass_verb == "V.suspension"
+    assert r.device("D.pedal").bass_figure == "F.suspension"
 
 
-def check_reject_unknown_verb_primitive():
+def check_reject_unknown_figure_primitive():
     bad = _good()
-    bad["verbs"]["V.subject"]["realize"] = "teleport"
+    bad["figures"]["F.subject"]["realize"] = "teleport"
     with pytest.raises(AssertionError):
         parse_recipes(bad, source="t")
 
@@ -79,24 +79,24 @@ def check_reject_malformed_scope():
         parse_recipes(bad, source="t")
 
 
-def check_reject_expands_unknown_verb():
+def check_reject_expands_unknown_figure():
     bad = _good()
-    bad["devices"]["D.sequence.down"]["expands"] = {"V.ghost": 100}
+    bad["devices"]["D.sequence.down"]["expands"] = {"F.ghost": 100}
     with pytest.raises(AssertionError):
         parse_recipes(bad, source="t")
 
 
-def check_verb_isa_binds_every_shipped_verb():
+def check_figure_isa_binds_every_shipped_figure():
     r = load_recipes()
-    for verb in r.verbs.values():
-        assert bind_verb(verb) in {"spun_gesture", "arpeggio", "scalar", "pedal", "cadence"}
+    for figure in r.figures.values():
+        assert bind_figure(figure) in {"spun_gesture", "arpeggio", "scalar", "pedal", "cadence"}
     assert "state_subject" in PRIMITIVES
 
 
-def check_verb_isa_rejects_unbound_primitive():
-    from device_schedule.recipe_types import VerbRecipe
+def check_figure_isa_rejects_unbound_primitive():
+    from device_schedule.recipe_types import FigureRecipe
     with pytest.raises(AssertionError):
-        bind_verb(VerbRecipe(name="V.x", realize="nonesuch"))
+        bind_figure(FigureRecipe(name="F.x", realize="nonesuch"))
 
 
 def _cell() -> GestureCell:
@@ -136,17 +136,17 @@ def check_next_progression_advances_and_differs():
     assert cur[0] == 6 and a != b
 
 
-def check_bar_verbs_spin_is_all_subject_pedal_is_all_arpeggio():
+def check_bar_figures_spin_is_all_subject_pedal_is_all_arpeggio():
     r = load_recipes()
-    assert bar_verbs(recipe=r.device("D.sequence.down"), bars=5) == ["V.subject"] * 5
-    assert bar_verbs(recipe=r.device("D.pedal"), bars=3) == ["V.arpeggio"] * 3
+    assert bar_figures(recipe=r.device("D.sequence.down"), bars=5) == ["F.subject"] * 5
+    assert bar_figures(recipe=r.device("D.pedal"), bars=3) == ["F.arpeggio"] * 3
 
 
-def check_draw_verb_is_distributional_and_seeded():
-    # the general weighted-draw mechanism: a 2-verb expands must yield BOTH over many seeds, and
+def check_draw_figure_is_distributional_and_seeded():
+    # the general weighted-draw mechanism: a 2-figure expands must yield BOTH over many seeds, and
     # be deterministic per rng (falsifies a draw that ignores the weights / the rng).
-    expands = (("V.arpeggio", 30), ("V.scale", 70))
-    draws = [draw_verb(expands=expands, rng=random.Random(s)) for s in range(200)]
-    assert set(draws) == {"V.arpeggio", "V.scale"}, "both verbs must appear across seeds"
-    assert draws.count("V.scale") > draws.count("V.arpeggio"), "the heavier weight must dominate"
-    assert draw_verb(expands=expands, rng=random.Random(5)) == draw_verb(expands=expands, rng=random.Random(5))
+    expands = (("F.arpeggio", 30), ("F.scale", 70))
+    draws = [draw_figure(expands=expands, rng=random.Random(s)) for s in range(200)]
+    assert set(draws) == {"F.arpeggio", "F.scale"}, "both figures must appear across seeds"
+    assert draws.count("F.scale") > draws.count("F.arpeggio"), "the heavier weight must dominate"
+    assert draw_figure(expands=expands, rng=random.Random(5)) == draw_figure(expands=expands, rng=random.Random(5))

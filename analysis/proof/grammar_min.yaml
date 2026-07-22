@@ -7,20 +7,20 @@ subject:
   intervals: [-3, -1, 2, -1]          # a fixed test cell (BWV784-shaped); the piece spins this
   durations: [16, 16, 16, 16, 16]     # running 16ths
 
-verbs:
-  V.arpeggio:   {realize: broken_chord, currency: 16, pitch_source: chord_tones, contour: up}
-  V.scale:      {realize: scale, currency: 16, direction: down}
-  V.suspension: {realize: suspend, prep: held, resolve: down_step, on: strong_beat}
+figures:
+  F.arpeggio:   {realize: broken_chord, currency: 16, pitch_source: chord_tones, contour: up}
+  F.scale:      {realize: scale, currency: 16, direction: down}
+  F.suspension: {realize: suspend, prep: held, resolve: down_step, on: strong_beat}
 
 devices:
   D.sequence.down:
     harmony:    {op: sequence, direction: down, interval: fifth, units: 4}
-    expands:    [V.arpeggio]
-    verb_order: [V.arpeggio]
+    expands:    [F.arpeggio]
+    figure_order: [F.arpeggio]
   D.close:
     harmony:    {op: cadence, strength: authentic, locus: home}
-    expands:    [V.suspension, V.scale]
-    verb_order: [V.suspension, V.scale]
+    expands:    [F.suspension, F.scale]
+    figure_order: [F.suspension, F.scale]
 
 rules:
   R.metricConsonance: {enforce: metric_consonance}

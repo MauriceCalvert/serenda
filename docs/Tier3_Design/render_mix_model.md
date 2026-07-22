@@ -72,14 +72,14 @@ existing instrument libraries — it never redefines compass (A007).
 ## 2. `reaper.yaml` — the host port (A006)
 
 The only machine-specific file. It is the adapter to REAPER (the infrastructure
-the domain must not import): the executable, the headless render verb, the MIDI
+the domain must not import): the executable, the headless render figure, the MIDI
 encoding conventions, and — critically — the map from an *instrument name* to the
 saved REAPER project that holds its **opaque plugin state**.
 
 ```yaml
 executable:   "C:/Program Files/REAPER (x64)/reaper.exe"
 launch_flags: [-newinst, -nosplash]   # fresh isolated instance, no splash
-render_verb:  -renderproject           # renders, then self-exits
+render_figure:  -renderproject           # renders, then self-exits
 channel_per_voice: true                # voice i -> MIDI channel i+1; separates cloned instances
 midi_ppq:     480                       # ticks/QN in the emitted <SOURCE MIDI>
 tail_ms:      1500                      # release/hall padding after the last note

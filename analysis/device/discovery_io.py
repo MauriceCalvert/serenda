@@ -1,7 +1,7 @@
 """Shared IO for a workset's committed discovery + decorated artifacts (item 1 + item 3).
 
 One home (L017) for reading `discovery/<workset>/discovery_raw.json` and the decorated `.txt`
-set, used by the verb-recipe miner and the DETECT evaluator alike. IO shell (A008); the callers'
+set, used by the figure-recipe miner and the DETECT evaluator alike. IO shell (A008); the callers'
 cores stay pure.
 """
 from __future__ import annotations

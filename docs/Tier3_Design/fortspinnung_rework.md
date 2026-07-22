@@ -87,7 +87,7 @@ key-aligned sections.
 ## 4. Fix 2 — Texture variety (sectioning)
 
 Break the two 14-bar monoliths into a sequence of **shorter, contrasting sections** using
-the corpus verbs:
+the corpus figures:
 
 - A **relief panel** between busy spans — a sparse "eye of the storm" (currency drop /
   homorhythmic lock), the corpus's primary contrast device.

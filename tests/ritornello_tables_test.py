@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-import grammar.verbs.ritornello.verb_registry  # noqa: F401 (registers the ritornello verbs the bar-program validator checks against)
+import grammar.figures.ritornello.figure_registry  # noqa: F401 (registers the ritornello figures the bar-program validator checks against)
 from grammar.bar_interpreter import load_bar_programs, parse_programs
 from grammar.program_loader import load_program, parse_program
 from grammar.skeleton_lang import compose, parse_skeletons
@@ -93,12 +93,12 @@ def check_unknown_range_field_in_odd_delta_rejected() -> None:
         parse_program(data=data, source="doctored")
 
 
-# --- bar_programs.yaml: verb registry, $-references --------------------------
+# --- bar_programs.yaml: figure registry, $-references --------------------------
 
-def check_unknown_verb_rejected() -> None:
+def check_unknown_figure_rejected() -> None:
     data: dict = _raw("bar_programs.yaml")
     data["r1_c1"][0] = "explode"
-    with pytest.raises(AssertionError, match="unknown verb"):
+    with pytest.raises(AssertionError, match="unknown figure"):
         parse_programs(data=data, source="doctored")
 
 

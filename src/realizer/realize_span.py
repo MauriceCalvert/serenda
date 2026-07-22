@@ -1,7 +1,7 @@
 """The realizer driver -- one FigurationSpec span (recipe_driven_realizer.md S4.6).
 
 `realize_span` is the `render_body` seam replacement for one VM-eligible span. Phase 1 realizes the
-pedal-GATHER: the upper voice runs `V.arpeggio` (broken_chord) tiled to the bar budget over a held
+pedal-GATHER: the upper voice runs `F.arpeggio` (broken_chord) tiled to the bar budget over a held
 pedal DRONE in the low voice; both voices are spelled ONCE per span (A007) and the opening is
 seam-vetoed against the prior VM span's close. It drives the correct law-checked layers verbatim
 (_line_roles, _bar_base_positions, key_pos_midi, pedal_midi, spell_and_emit, find_pair_parallels)
@@ -26,9 +26,9 @@ from realizer.realize_contract import assert_run_realizes
 from realizer.realize_emit import emit_span
 from realizer.realize_pack import pack_runs
 from realizer.realize_plan import ResolvedPlan, SpanRecipe
-from realizer.realize_recipe import MinedVerbRecipe
+from realizer.realize_recipe import MinedFigureRecipe
 from realizer.realize_seam import SpanCarry, next_carry, seam_faults
-from realizer.realize_table import realize_verb
+from realizer.realize_table import realize_figure
 
 _LOG = logging.getLogger(__name__)
 # The figure's register reservation. Must cover the broken_chord CASCADE's top rung (cascade window
@@ -54,7 +54,7 @@ class _SpanCtx:
     roles: _LineRoles
     realize_roles: RealizeRoles
     locus: Locus
-    recipes: dict[str, MinedVerbRecipe]
+    recipes: dict[str, MinedFigureRecipe]
     pedal_pitch: int
 
 
@@ -95,7 +95,7 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int) -> t
         bar=bar, roles=sc.roles, scoring=sc.scoring, bar_length=sc.bar_length,
         harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=_MAX_OFFSET,
     )
-    recipe = sc.recipes[sc.recipe_bars.verb_bars[bar_idx]]
+    recipe = sc.recipes[sc.recipe_bars.figure_bars[bar_idx]]
     drive = bar_idx == sc.spec.bars - 1        # the gather's final bar drives into the close (16ths)
     ctx = RealizeCtx(
         recipe=recipe, slot=slot, bar_start=bar_start, bar_end=bar_end, metre=sc.metre,
@@ -106,8 +106,8 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int) -> t
     if drive and recipe.realize == "broken_chord":
         runner_bar, n_runs = cadence_arch(ctx=ctx), 1   # the gather's final bar funnels into the close
     else:
-        runner_bar, n_runs = pack_runs(ctx=ctx, make_run=realize_verb)
-    assert_run_realizes(verb=recipe.realize, bar_notes=runner_bar, slot=slot, metre=sc.metre)
+        runner_bar, n_runs = pack_runs(ctx=ctx, make_run=realize_figure)
+    assert_run_realizes(figure=recipe.realize, bar_notes=runner_bar, slot=slot, metre=sc.metre)
     holder_bar = drone_bar(
         bar_start=bar_start, bar_end=bar_end, pedal_pitch=sc.pedal_pitch,
         pedal_degree=sc.spec.pedal_degree,
@@ -144,7 +144,7 @@ def realize_span(
         _LOG.warning("realizer cross-span seam parallel at onset %s: %s", fault.onset, fault.detail)
     tracer.trace_decision(
         f"L2v realizer VM gather bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{spec.from_key}: V.arpeggio (v{sc.roles.fig_voice}) over held pedal degree "
+        f"{spec.from_key}: F.arpeggio (v{sc.roles.fig_voice}) over held pedal degree "
         f"{spec.pedal_degree} (v{sc.roles.walk_voice})"
     )
     return notes, next_carry(

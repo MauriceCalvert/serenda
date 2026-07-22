@@ -8,7 +8,7 @@ Lineage: this is not greenfield. `src/realizer/` (the recipe-driven figuration r
 `docs/Tier3_Design/recipe_driven_realizer.md`) is **already** a declarative primitive
 library — a `_REALIZERS` table (`realize_broken_chord`/`realize_scale`/`realize_osc_axis`/
 `realize_hold`), a `RealizeCtx` bundle, `pack_runs`, a `realize_companion` second voice, and
-the shared `spell_and_emit` tail. It stops at **figuration verbs**. The surface algebra
+the shared `spell_and_emit` tail. It stops at **figuration figures**. The surface algebra
 generalises that same pattern to the whole note-making layer, so the composition_model's
 `render_body` becomes ONE recipe-driven dispatch instead of nine bespoke ones.
 
@@ -56,7 +56,7 @@ rediscovery of the substrate.
 - **Not** a big-bang migration. Strangler-fig: the recipe-driven `render_body` runs
   alongside the bespoke ones, one model migrated at a time, each ear-gated before the old
   path is deleted (A005 gives byte-reproducibility to check equivalence within a run).
-- **Not** an idiom/genre-content system. The mined grammar (`device_schedule` verb recipes)
+- **Not** an idiom/genre-content system. The mined grammar (`device_schedule` figure recipes)
   is the **content** that parameterises the figuration primitives; the algebra is the
   **authored form** it spins through. Consistent with `mined-grammar-is-the-only-way`.
 
@@ -98,7 +98,7 @@ rediscovery of the substrate.
 Each `RHYTHM`/`DEPLOY`/`ACCOMPANY`/`VOICER`/`register_layout` is a **declarative table**
 (A001), exactly like `realize_table._REALIZERS` today. A sub-genre picks one key from each.
 The three RNG-free tables are the executor; every choice they need was drawn in the planner
-and carried on the spec (A005), unchanged from how `GaitVariant`/`AriosoPlan`/`MinedVerbRecipe`
+and carried on the spec (A005), unchanged from how `GaitVariant`/`AriosoPlan`/`MinedFigureRecipe`
 already work.
 
 ---
@@ -127,7 +127,7 @@ Existing instances to extract: `pack_runs`+mined currency (`realizer`), `arioso_
 Deploy = Callable[..., list[RawNote]]   # (*, cell, frame, rhythm, grid, span) -> lead line
 DEPLOY: dict[str, Deploy]   # "broken_chord" | "scale" | "osc_axis" | "spin" | "sequence_head" | "voice_led_cantabile"
 ```
-Existing instances: the `realize_*` verb primitives (`realizer/`), `render_spun_span`
+Existing instances: the `realize_*` figure primitives (`realizer/`), `render_spun_span`
 (spin), `melody_core.fill_line` (sequence_head), `arioso_fill` (voice_led_cantabile).
 
 **(4) Accompaniment** — the LOWER voices from the realised lead + the grid.
@@ -204,7 +204,7 @@ The algebra is built INCREMENTALLY; nothing is rewritten big-bang.
    primitives (`cantabile`, `voice_led_cantabile`, `pulsing_triad`, `voice_led_veto`,
    `keyboard_4voice`) — they already exist as `arioso_*` modules; give each the frozen
    interface + a construction contract + a harness fixture (§6). `src/realizer/`'s figuration
-   verbs register as `DEPLOY` entries.
+   figures register as `DEPLOY` entries.
 2. **Prove "minutes" on the next sub-genre.** Author ONE new melody-led sub-genre (e.g. a
    siciliano: `rhythm: dotted_compound`, reuse `pulsing_triad` + `voice_led_veto`) as a pure
    recipe + at most one new rhythm primitive. Time it. This is the acceptance test of the
@@ -233,5 +233,5 @@ The musical design + ear-gate are excluded from that clock (they are the point, 
   accompaniment primitive (solver-voiced) is the escalation, not v1.
 - **Migration risk** — mechanical refactors break imports (the arioso lesson). Strangler-fig
   + per-primitive harness (§6) + A005 byte-reproducibility bound it; no big-bang.
-- **Deferred:** the mined-grammar CONTENT layer (verb-recipe mining) is orthogonal and already
+- **Deferred:** the mined-grammar CONTENT layer (figure-recipe mining) is orthogonal and already
   exists (`analysis/device`); the algebra consumes it as figuration `DEPLOY` params.

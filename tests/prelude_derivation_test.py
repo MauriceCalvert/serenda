@@ -97,7 +97,7 @@ def check_two_distinct_roots_opening_then_moves() -> None:
     roots = [i for i, e in enumerate(entries) if e.source is None]
     assert len(roots) == 2                       # A = head, B = CS-body
     assert entries[roots[0]].cell == _HEAD and entries[roots[1]].cell == _CS_BODY
-    assert entries[0].verb == "state" and entries[1].verb == "echo"
+    assert entries[0].figure == "state" and entries[1].figure == "echo"
     assert (max(roots) + 1) / _BODY <= 0.6       # novelty front-loaded
 
 
@@ -144,22 +144,22 @@ def check_parallel_is_occasional_highlight_not_a_wall() -> None:
 
 
 def check_no_accidental_exact_repetition() -> None:
-    # No two NEWLY-DERIVED development ideas (the pool's perturb-guarded verbs) share a
+    # No two NEWLY-DERIVED development ideas (the pool's perturb-guarded figures) share a
     # cell. Roots (state), recalls, and the coda's deliberate re-diminutions are exempt.
-    derive_verbs = {"invert", "lift", "drop", "run", "ornament", "subdivide"}
-    sigs = [e.cell.intervals for e in _ledger() if e.verb in derive_verbs]
+    derive_figures = {"invert", "lift", "drop", "run", "ornament", "subdivide"}
+    sigs = [e.cell.intervals for e in _ledger() if e.figure in derive_figures]
     assert len(sigs) == len(set(sigs)), "a derived development idea repeats another's cell"
 
 
 def check_coda_drives() -> None:
     entries = _ledger()
-    coda = [e for e in entries[-6:] if e.verb in ("diminish", "restate", "seq")]
+    coda = [e for e in entries[-6:] if e.figure in ("diminish", "restate", "seq")]
     assert len(coda) >= 4
 
 
 def check_identity_pins_point_at_sources() -> None:
     for e in _ledger():
-        if e.verb in ("echo", "seq", "recall") and e.anchor is not None:
+        if e.figure in ("echo", "seq", "recall") and e.anchor is not None:
             assert e.anchor == 1 or e.anchor == e.bar - 1 or e.anchor >= 1
 
 

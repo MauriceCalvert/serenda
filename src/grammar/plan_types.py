@@ -8,7 +8,7 @@ segment-kind set is not a hard-coded closed tuple: a program's entries are
 validated at load against the skeleton recipes and bar programs -- a kind exists
 exactly when it has both.
 
-(`SegmentParams` carries ritornello-verb fields for now: it is the parameter bag
+(`SegmentParams` carries ritornello-figure fields for now: it is the parameter bag
 of the shared `Segment`, so it stays here to keep `Segment` self-contained; the
 E2 generalisation lifts it to a genre-supplied param schema.)
 """

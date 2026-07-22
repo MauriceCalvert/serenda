@@ -38,6 +38,10 @@ class GestureSeed:
     name:           str
     intervals:      tuple[int, ...]
     durations:      tuple[Fraction, ...]
+    #: Mode preference mined from the gesture's habitat (0 = always major,
+    #: 1 = always minor); ``None`` when the source carries no habitat. Used by
+    #: the melody-core head selector to bias seed choice toward the target mode.
+    minor_affinity: float | None = None
 
 
 def _interval_choices(

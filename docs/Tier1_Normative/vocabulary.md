@@ -113,9 +113,13 @@ notes.
 
 **"verb" is DROPPED** — do not reintroduce it as a term. The action that makes notes is
 a **figure** (from harmony) or a **transform** (on material). A **treatment** is a
-recipe that assigns a transform (a family of transforms). [target: the code's mined /
-device-ISA `verb` tokens — `V.arpeggio`, `V.scale`… — are **figures**; `treatment`
-becomes **transform**, one engine, A002.]
+recipe that assigns a transform (a family of transforms). The code's mined / device-ISA
+verb tokens have been renamed to **figures**: the opcode namespace is now `F.` (`F.arpeggio`,
+`F.scale`, `F.subject`…), the grammar package is `src/grammar/figures/`, and the mined
+recipe file is `figure_recipes.yaml` (rename landed 2026-07-22). [target: `treatment`
+becomes **transform** under one engine (A002) — deferred to the engine-unification;
+today only the four material-transform treatments (inversion / augmentation / diminution /
+fragmentation) are true transforms, the rest are voice-configuration recipes.]
 
 ## 8 · Reserved & retired words
 

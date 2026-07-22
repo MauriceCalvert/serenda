@@ -1,9 +1,9 @@
 """Falsifiable tests for the cell transformation vocabulary (planner.cell_transforms).
 
-Each verb must be a real transform (never identity), preserve its declared dimension
-(rhythm under pitch verbs, intervals under duration verbs), and reject a malformed
+Each figure must be a real transform (never identity), preserve its declared dimension
+(rhythm under pitch figures, intervals under duration figures), and reject a malformed
 cell -- the reject fixtures make the guards falsifiable (E007), and the never-identity
-checks are the negative-musical gate (E004: a verb returning its input is musically
+checks are the negative-musical gate (E004: a figure returning its input is musically
 inert, not a transformation).
 """
 
@@ -51,7 +51,7 @@ def check_converter_rejects_malformed_cell() -> None:
 
 
 # --------------------------------------------------------------------------- #
-# Pitch verbs (rhythm preserved)
+# Pitch figures (rhythm preserved)
 # --------------------------------------------------------------------------- #
 def check_lift_rest_keeps_anchor_lifts_rest() -> None:
     lifted = lift_rest(cell=_CELL)
@@ -88,7 +88,7 @@ def check_step_run_keeps_rhythm_steps_one_way() -> None:
 
 
 # --------------------------------------------------------------------------- #
-# Duration verbs (intervals preserved)
+# Duration figures (intervals preserved)
 # --------------------------------------------------------------------------- #
 def check_augment_doubles_diminish_halves() -> None:
     assert augment_cell(cell=_CELL).durations == (E * 2, E * 2, E * 2)
@@ -118,9 +118,9 @@ def check_ornament_resolves_into_source_opening_duration() -> None:
 
 
 # --------------------------------------------------------------------------- #
-# E004 negative-musical: a verb must never be the identity (musically inert)
+# E004 negative-musical: a figure must never be the identity (musically inert)
 # --------------------------------------------------------------------------- #
-def check_pitch_verbs_never_identity() -> None:
-    for verb in (lift_rest, drop_anchor, invert_cell, retrograde_cell, ornament_cell):
-        assert verb(cell=_CELL) != _CELL, f"{verb.__name__} returned its input unchanged"
+def check_pitch_figures_never_identity() -> None:
+    for figure in (lift_rest, drop_anchor, invert_cell, retrograde_cell, ornament_cell):
+        assert figure(cell=_CELL) != _CELL, f"{figure.__name__} returned its input unchanged"
     assert step_run(cell=_CELL, direction=-1) != _CELL

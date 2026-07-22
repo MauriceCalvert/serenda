@@ -6,7 +6,7 @@ findings decomposed into mechanical accompaniment classes -- octave-rocking
 LH pedals (root-octave alternation in straight notes), paired-note monotone
 ascents (scales in doubled notes), and bass octave scale-sweeps whose windows
 evaded the plain-scale whitelist only through 1-2 leap intervals at the
-window EDGES. All three are the figuration verb itself, shared property of
+window EDGES. All three are the figuration figure itself, shared property of
 the idiom; a whitelist entry is never allowed to eat an INTERIOR leap, which
 is where quotable melodic identity lives.
 

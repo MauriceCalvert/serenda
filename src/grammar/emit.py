@@ -105,7 +105,7 @@ def chord_steps(*, frame: Frame, slot: HarmonicSlot, from_pos: int,
 
 def octave_below(*, frame: Frame, pos: int, voice: int) -> int:
     """pos an octave down when it stays in the voice's compass, else pos
-    unchanged (the octave-alternation verbs degrade to repetition at the
+    unchanged (the octave-alternation figures degrade to repetition at the
     compass floor rather than asserting)."""
     lo, _hi = RH_COMPASS if voice == RH else LH_COMPASS
     return pos - 7 if frame.pos_midi(pos - 7) >= lo else pos

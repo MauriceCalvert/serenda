@@ -1,4 +1,4 @@
-# The Device Analyser — verbs, devices, rules (method + naming scheme)
+# The Device Analyser — figures, devices, rules (method + naming scheme)
 
 Operator 2026-07-13. The composer must SCHEDULE devices, so first the analyser must
 DISCOVER them from real Bach. Two parts: (1) `analysis/device_probe.py` DECORATES a
@@ -11,18 +11,18 @@ known name (validated on BWV 784 + 780).
 
 ## The three categories
 
-- **VERB** — a *short gesture*: one voice, ≲ a bar, a figuration atom (a shape + a
+- **FIGURE** — a *short gesture*: one voice, ≲ a bar, a figuration atom (a shape + a
   rhythm). Examples discovered: subject-statement, arpeggio, scale-run, trill, turn,
   neighbour, held tune-note, suspension.
-- **DEVICE** — a *sequencer*: arranges verbs / harmony across several bars. Examples:
+- **DEVICE** — a *sequencer*: arranges figures / harmony across several bars. Examples:
   imitation (paired statement), descending/ascending sequence, voice-trade, voice-solo,
   modulation, extended cadence, close, pedal.
 - **RULE** — a *generative substrate constraint*: pervasive, not localised; governs how
-  verbs are built or combined. Examples: metric-consonance (chord tone on the strong
+  figures are built or combined. Examples: metric-consonance (chord tone on the strong
   sub-beat, passing tone on the weak); subject+tail gluing; held-over-run role braiding;
   no parallel perfects; no sustained voice-crossing.
 
-Discriminator: **span** (verb ≈ intra-bar, device ≈ multi-bar) × **role** (verb = the
+Discriminator: **span** (figure ≈ intra-bar, device ≈ multi-bar) × **role** (figure = the
 material, device = the arrangement, rule = the constraint on both).
 
 ## Naming scheme (feature-derived, deterministic)
@@ -30,8 +30,8 @@ material, device = the arrangement, rule = the constraint on both).
 `<CAT>.<name>[.<qualifier>]`, `CAT ∈ {V, D, R}`. Same pattern → same name across pieces
 (so discoveries merge, not fork).
 
-- **Known** patterns take a canonical slug: `V.trill`, `V.arpeggio`, `V.scale`,
-  `V.turn`, `V.neighbour`, `V.hold`, `V.suspension`, `V.subject`; `D.imitate`,
+- **Known** patterns take a canonical slug: `F.trill`, `F.arpeggio`, `F.scale`,
+  `V.turn`, `V.neighbour`, `F.hold`, `F.suspension`, `F.subject`; `D.imitate`,
   `D.sequence.down` / `.up`, `D.trade`, `D.solo`, `D.modulate`, `D.cadence.extended`,
   `D.close`, `D.pedal`; `R.metricConsonance`, `R.subjectTail`, `R.roleBraid`.
 - **New** patterns (no standard name — the proof-of-discovery case) take

@@ -1,15 +1,15 @@
 # Two-voice dialogue texture: grounding targets (spun_dialogue)
 
 Grounding target for the genuine two-voice dialogue texture (`figuration_spun_dialogue`, live in
-the device-schedule spin policy; the old BaroqueGrammar verb engine that first motivated it has
-been excised). Originally the "verbs → real music" rework (operator directive 2026-07-13).
+the device-schedule spin policy; the old BaroqueGrammar figure engine that first motivated it has
+been excised). Originally the "figures → real music" rework (operator directive 2026-07-13).
 Every number below is measured from real Bach — the 2-part inventions BWV 772–786 in
 `gestures/corpus/bach.db`, via `analysis/corpus_reader.py` — by a 9-agent analysis
 (`workflows/scripts/ground-grammar-rework-*.js`). These are the falsifiable targets the
 rework is judged against; **do not invent or drift from them** (operator: no fabricated
 benchmarks). Where the corpus disagrees with an earlier assumption, the corpus wins.
 
-The engine's defect (Bob): every material verb (STATE/SPIN/SWAP/RESTATE/TRANSIT) renders as
+The engine's defect (Bob): every material figure (STATE/SPIN/SWAP/RESTATE/TRANSIT) renders as
 ONE texture — a ~16-note/bar figure over a ~2-note/bar held-chord-tone support (ratio ~8:1),
 a soloist over an inert drone; SWAP only flips which hand runs. Real two-voice Bach is a
 **dialogue of near-equal peers**. The fix is grounded below and is judged by the operator's ear.
@@ -58,7 +58,7 @@ Analysable set: the 7–8 inventions stored as two separate MIDI tracks (4 minor
 - Harmony hugs (3rds/6ths/5ths/8ves = ~⅔ of attacks) but the SPACING spreads (≈1.5 octaves): do
   not voice the peer in close 3rds/6ths under the lead.
 
-**Currency shape → the cadence verbs.**
+**Currency shape → the cadence figures.**
 - Prevailing currency = the **16th** throughout; do NOT globally accelerate approaching the close.
 - **LIQUIDATE (final cadence) = a two-stage COLLAPSE, not diminution.** Penultimate bar: keep ONE
   voice running 16ths (80–100%) while the OTHER thins to longer notes (0–50% 16ths) — a ~40-point
@@ -91,14 +91,14 @@ Analysable set: the 7–8 inventions stored as two separate MIDI tracks (4 minor
   risk to guard: a MOVING peer can make parallel perfects / crossings the held drone structurally
   avoided (D013/L004) — add a voice-leading guard; `assert_in_range` is a hard net (reserve reach).
   Determinism (A005): all shape is a pure function of cell+grid; no render-time RNG.
-- **G1 distinct texture per verb.** Data-driven, not an if/verb chain (A001): thread a `texture`
+- **G1 distinct texture per figure.** Data-driven, not an if/figure chain (A001): thread a `texture`
   phase-param (like `stations`/`lead_role`) so STATE/RESTATE = imitative statement, SPIN =
   fortspinnung run, SWAP = carrier-swap, TRANSIT = directed drive; INTENSIFY / LIQUIDATE = new
-  bodies (currency transforms, not new figure sources). Every unimplemented verb already throws
+  bodies (currency transforms, not new figure sources). Every unimplemented figure already throws
   loudly (done: located guard + falsifiable test).
 - **G3 harmony.** Modulation axis (`resolve_key`, home→away→home) stays untouched; enrich the
   per-bar DEGREE progression inside a span. Replace `_tiled` (naive modulo) with
-  `progression_planner.plan_figuration_progression(bars, cycle)` + a per-verb cycle from the
+  `progression_planner.plan_figuration_progression(bars, cycle)` + a per-figure cycle from the
   existing `GAIT_PROGRESSION_CYCLES` (5 vetted cycles), threaded as a `progression_cycle` param.
   Applied dominants / 7ths already build in `_resolve_chord` (secondary_target) — feed them from
   span interiors. NOTE: `plan_figuration_progression` forces final=1/penult=5 — need a
@@ -123,10 +123,10 @@ Analysable set: the 7–8 inventions stored as two separate MIDI tracks (4 minor
    wired into RoundedBinaryMinor with the CURRENT sentence/harmony/sizing. First audition: isolates
    Bob's core critique (drone → dialogue) before enrichment. [THE big change]
 2. **Imitation opening + peer subject-floor** — canonic STATE entry; both voices state the subject
-   (recurrence floor). Per-verb texture params (STATE/SPIN/SWAP/RESTATE/TRANSIT distinct).
+   (recurrence floor). Per-figure texture params (STATE/SPIN/SWAP/RESTATE/TRANSIT distinct).
 3. **INTENSIFY + LIQUIDATE** — the two-stage cadential collapse (LIQUIDATE) and the rare one-voice
    32nd flourish (INTENSIFY), wired into the sentence.
-4. **Harmony** — per-verb progression cycles + applied dominants + diminished vocabulary; bound
+4. **Harmony** — per-figure progression cycles + applied dominants + diminished vocabulary; bound
    descending-fifths; ~7 roots / 8 bars.
 5. **Real cadences** — medial authentic in the away key; retransition dominant stand; invariants.
 6. **Proportion** — weighted sizer; rebalance home/away.

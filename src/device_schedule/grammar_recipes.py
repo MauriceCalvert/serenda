@@ -1,9 +1,9 @@
 """Load + validate base_recipes.yaml -> a frozen ``Recipes`` (S2/S9, house parse idiom, A003).
 
-The shared verb/device/rule vocabulary, loaded ONCE by the executor (not per type). Defensive:
-external YAML is assumed faulty (fail loud with a message that makes the fix obvious). The verbs
-are parsed first so the device parser can reject an ``expands``/``bass_verb`` naming an unknown
-verb (S12 must-reject fixtures: unknown primitive, unknown policy, unknown checker, bad scope).
+The shared figure/device/rule vocabulary, loaded ONCE by the executor (not per type). Defensive:
+external YAML is assumed faulty (fail loud with a message that makes the fix obvious). The figures
+are parsed first so the device parser can reject an ``expands``/``bass_figure`` naming an unknown
+figure (S12 must-reject fixtures: unknown primitive, unknown policy, unknown checker, bad scope).
 """
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ import yaml
 
 from device_schedule.device_rules import CHECKERS
 from device_schedule.recipe_device_parse import parse_device
-from device_schedule.recipe_types import Recipes, RuleRecipe, Scope, VerbRecipe
-from device_schedule.verb_isa import PRIMITIVES
+from device_schedule.recipe_types import Recipes, RuleRecipe, Scope, FigureRecipe
+from device_schedule.figure_isa import PRIMITIVES
 
 _BASE_RECIPES_PATH: Path = (
     Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule" / "base_recipes.yaml"
@@ -30,20 +30,20 @@ def load_recipes(path: "str | Path | None" = None) -> Recipes:
 
 def parse_recipes(data: object, *, source: str) -> Recipes:
     """Pure parse+validate of a loaded YAML dict (testable without the filesystem)."""
-    assert isinstance(data, dict) and {"verbs", "devices", "rules"} <= set(data), (
-        f"{source}: base_recipes needs verbs+devices+rules, have "
+    assert isinstance(data, dict) and {"figures", "devices", "rules"} <= set(data), (
+        f"{source}: base_recipes needs figures+devices+rules, have "
         f"{sorted(data) if isinstance(data, dict) else type(data).__name__}")
-    verbs: dict[str, VerbRecipe] = {
-        name: _verb(name, raw, source=source)
-        for name, raw in _span(data["verbs"], where=f"{source}: verbs").items()}
-    known_verbs: frozenset[str] = frozenset(verbs)
+    figures: dict[str, FigureRecipe] = {
+        name: _figure(name, raw, source=source)
+        for name, raw in _span(data["figures"], where=f"{source}: figures").items()}
+    known_figures: frozenset[str] = frozenset(figures)
     devices = {
-        name: parse_device(name, raw, known_verbs=known_verbs, source=source)
+        name: parse_device(name, raw, known_figures=known_figures, source=source)
         for name, raw in _span(data["devices"], where=f"{source}: devices").items()}
     rules: dict[str, RuleRecipe] = {
         name: _rule(name, raw, source=source)
         for name, raw in _span(data["rules"], where=f"{source}: rules").items()}
-    return Recipes(verbs=verbs, devices=devices, rules=rules)
+    return Recipes(figures=figures, devices=devices, rules=rules)
 
 
 def _span(raw: object, *, where: str) -> dict:
@@ -51,13 +51,13 @@ def _span(raw: object, *, where: str) -> dict:
     return raw
 
 
-def _verb(name: str, raw: object, *, source: str) -> VerbRecipe:
+def _figure(name: str, raw: object, *, source: str) -> FigureRecipe:
     assert isinstance(raw, dict) and "realize" in raw, (
-        f"{source}: verb {name!r} needs a 'realize' primitive")
+        f"{source}: figure {name!r} needs a 'realize' primitive")
     realize: object = raw["realize"]
     assert realize in PRIMITIVES, (
-        f"{source}: verb {name!r} realize {realize!r} is unknown; known: {sorted(PRIMITIVES)}")
-    return VerbRecipe(name=name, realize=str(realize))
+        f"{source}: figure {name!r} realize {realize!r} is unknown; known: {sorted(PRIMITIVES)}")
+    return FigureRecipe(name=name, realize=str(realize))
 
 
 def _rule(name: str, raw: object, *, source: str) -> RuleRecipe:

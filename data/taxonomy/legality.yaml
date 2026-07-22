@@ -29,7 +29,7 @@ forms:
   # The derivation-prelude Form (BWV 926 verified reading, 2026-07-21): a subject-generator
   # subject stated then TRANSFORMED bar by bar (lift-tail, drop-head, trade, step-descent,
   # trill imitation, sequence, recall) -- a per-bar derivation ledger with memory, every
-  # verb a spun-cell over the shared spun render engine. The Form owns the per-bar families,
+  # figure a spun-cell over the shared spun render engine. The Form owns the per-bar families,
   # so the idiom is a brief default only (broken_chord, mirroring prelude_arch).
   prelude_derivation:
     legal_idioms: [broken_chord]
@@ -59,7 +59,7 @@ forms:
   prelude_arch:
     legal_idioms: [broken_chord]
   # The baroque_grammar Form (baroque_grammar_engine.md): the unified grammar-
-  # inheritance tree. Its verb bodies own the surface (spun_gesture / pedal), so
+  # inheritance tree. Its figure bodies own the surface (spun_gesture / pedal), so
   # the idiom is a brief default only -- broken_chord mirrors prelude_arch.
   baroque_grammar:
     legal_idioms: [broken_chord]

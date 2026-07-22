@@ -1,7 +1,7 @@
 # Bach prelude device analyser — data, results & the grammar architecture
 
 The reusable dataset **and** the working spine of the new composer architecture (operator
-2026-07-13). The old grammar-engine (hardcoded verb bodies) was shelved as inert; this is
+2026-07-13). The old grammar-engine (hardcoded figure bodies) was shelved as inert; this is
 its replacement: **mine a genre's grammar into YAML, run it through one general executor.**
 That is A002 (one engine) + A003 (rules are data) made real.
 
@@ -13,9 +13,9 @@ corpus (bach.db) ──ANALYSER──▶ grammar.yaml ──EXECUTOR──▶ no
                                                              └ PLANNER calls the executor
 ```
 - **Analyser** = three moves: **decorate** (`analysis/device_probe.py`) → **discover**
-  verbs/devices/rules (model pattern-matching, a workflow) → **relations**
+  figures/devices/rules (model pattern-matching, a workflow) → **relations**
   (`analysis/device_relations.py`) → `grammar.yaml`.
-- **Executor** = a VM with a fixed instruction set (verb-realization primitives, device
+- **Executor** = a VM with a fixed instruction set (figure-realization primitives, device
   harmony ops, rule constraint-checkers); the YAML binds discovered vocabulary to it with
   mined weights. One engine, genre-agnostic.
 - **Round-trip** = the objective acceptance gate: `executor(grammar) → notes → analyser →
@@ -25,7 +25,7 @@ Specs: `docs/Tier3_Design/device_analyser.md` (the 3-category method + naming sc
 `docs/Tier3_Design/grammar_yaml_schema.md` (the generative `grammar.yaml` contract).
 
 ## The three categories
-- **VERB** — a short gesture (intra-bar): scale, arpeggio, trill, turn, neighbour, hold,
+- **FIGURE** — a short gesture (intra-bar): scale, arpeggio, trill, turn, neighbour, hold,
   suspension, subject.
 - **DEVICE** — a sequencer (multi-bar): close, sequence.down/up, trade, pedal, modulate,
   solo, imitate, cadence.extended.
@@ -37,10 +37,10 @@ Specs: `docs/Tier3_Design/device_analyser.md` (the 3-category method + naming sc
   preludes; organ/chorale/fugue excluded). bach.db piece ids.
 - `decorated_samples/decor_784_Am_invention.txt`, `decor_780_Fm_invention.txt` — worked
   Part-1 decorations (the two pieces walked through by hand).
-- `discovery/discovery_raw.json` — per-piece discovered verbs/devices/rules + `.x` frontier.
+- `discovery/discovery_raw.json` — per-piece discovered figures/devices/rules + `.x` frontier.
 - `discovery/catalogue.json` / `.md` — the aggregated catalogue (each item: total, maj, min).
 - `discovery/grammar.json` — the **relations**: chronology, hierarchy, device→device
-  schedule (Markov), verb-order-within-device. Emitted by `device_relations.py`.
+  schedule (Markov), figure-order-within-device. Emitted by `device_relations.py`.
 - `proof/` — the two-sided proof: `grammar_min.yaml` (a tiny hand-written grammar),
   `grammar_executor.py` (minimal VM), `roundtrip.py` (recovers the grammar from the notes),
   `out.note`. `python analysis/proof/roundtrip.py` prints a PASS ledger.
@@ -49,12 +49,12 @@ Specs: `docs/Tier3_Design/device_analyser.md` (the 3-category method + naming sc
 
 ## Headline results
 - Core vocabulary is small and **mostly mode-independent**: 3 near-universal rules
-  (`metricConsonance` 53/54, `roleBraid` 49/54, `subjectTail`), ~8 verbs, ~8 devices.
+  (`metricConsonance` 53/54, `roleBraid` 49/54, `subjectTail`), ~8 figures, ~8 devices.
 - **Mode is a weighting, not a separate grammar** — minor concentrates chromatic/suspension/
   Picardy; major concentrates continuous figuration.
 - **Grammar relations** hold: a chronological phase arc (**state → develop → close**), a
-  hierarchy (**rules govern ▸ devices contain verbs 71% ▸ verbs**), a device Markov schedule
-  (`D.close` → END at 96%), and a fixed verb-order inside each device.
+  hierarchy (**rules govern ▸ devices contain figures 71% ▸ figures**), a device Markov schedule
+  (`D.close` → END at 96%), and a fixed figure-order inside each device.
 
 ## The schedule model (operator 2026-07-14 — locked)
 
@@ -69,8 +69,8 @@ A **λ ∈ [0,1]** dial interpolates a single BWV's degenerate schedule ↔ the 
 variety. See `docs/Tier3_Design/grammar_yaml_schema.md` §schedule.
 
 ## Roadmap (in order)
-1. **Mine the verb realization recipes** — each verb's real pitch/rhythm params from its
-   decorated instances (the `grammar.yaml` `verbs:` recipes; currently hand-authored in the proof).
+1. **Mine the figure realization recipes** — each figure's real pitch/rhythm params from its
+   decorated instances (the `grammar.yaml` `figures:` recipes; currently hand-authored in the proof).
 2. **Grow the executor** — add the `oscillate`/`suspend` primitives, real harmonic ops, and
    the **two-live-voice counterpoint core** (the rules as real constraints, not `16-vs-1`).
 3. **Single-pass analyser + banalyser integration** — read→decorate→**detect**→relations→

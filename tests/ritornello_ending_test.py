@@ -19,8 +19,8 @@ from common.constants import CADENCE_POLICY_PATH, CADENCE_TEMPLATES_PATH
 from common.domain import CadenceSpec, Note
 from driver import compose
 from grammar.replay import truncated_at
-from grammar.verbs.ritornello.model import _FINAL_CLOSE_TEMPLATE, _truncation_seam
-from grammar.verbs.ritornello.plan_builder import plan_movement
+from grammar.figures.ritornello.model import _FINAL_CLOSE_TEMPLATE, _truncation_seam
+from grammar.figures.ritornello.plan_builder import plan_movement
 
 _HOME = "G"
 _SEED = 42

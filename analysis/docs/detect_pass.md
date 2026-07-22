@@ -3,24 +3,24 @@
 Operator 2026-07-15. Model DISCOVERY (Part 2) finds NEW vocabulary by pattern-matching; it is a
 Workflow fan-out, one agent per piece — fine for 48 preludes, ruinous for 555 Scarlatti sonatas.
 **DETECT** is its deterministic counterpart: given the CATALOGUED vocabulary, re-derive the
-verb/device/rule labels over a decorated piece with **no model**. Discover a saturating *sample*
+figure/device/rule labels over a decorated piece with **no model**. Discover a saturating *sample*
 to extend the catalogue; DETECT the whole corpus. This is the Scarlatti-scale enabler.
 
 ## 1. The contract: DETECT emits the discovery schema (drop-in)
 
 `device_relations.grammar(pieces, conn)` and `extract_type_grammars` already consume the Part-2
-discovery JSON — a list of pieces, each `{piece_id, mode, tonic, voices, verbs[], devices[],
+discovery JSON — a list of pieces, each `{piece_id, mode, tonic, voices, figures[], devices[],
 rules[]}` where each item is `{name, bars, definition}` and `bars` is the voice-scoped string
 `parse_voice_bars` reads. **DETECT emits exactly that schema**, so relations + per-type grammars
 run unchanged on detected labels. DETECT is a deterministic substitute for the discovery step —
 nothing downstream knows the difference.
 
-## 2. Verbs — reuse the item-1 partition (already built)
+## 2. Figures — reuse the item-1 partition (already built)
 
-`verb_shapes.classify` is the verb detector. Over every voice-bar of a decorated piece it names
-the verbs present; aggregate the (voice, bar) cells per verb and format them back into a `bars`
+`figure_shapes.classify` is the figure detector. Over every voice-bar of a decorated piece it names
+the figures present; aggregate the (voice, bar) cells per figure and format them back into a `bars`
 string (`format_voice_bars`, the inverse of `parse_voice_bars`). Coverage and the confusion
-profile are the item-1 numbers (95% on wtc_prelude). No new verb logic — item 1 built it
+profile are the item-1 numbers (95% on wtc_prelude). No new figure logic — item 1 built it
 detect-ready on purpose.
 
 ## 3. Devices — structural detectors, ranked by feasibility (item-1 critique)
@@ -58,10 +58,10 @@ per-piece (the Scarlatti cost driver).
 
 ## 6. Acceptance — the label-level round-trip (precision/recall)
 `detect_eval.py`: run DETECT over wtc_prelude and compare to the committed model
-`discovery_raw.json` (ground truth) — per-category, per-verb/device **precision & recall** at
+`discovery_raw.json` (ground truth) — per-category, per-figure/device **precision & recall** at
 cell granularity. This is the objective gate the ear-oracle problem does not block (the
 label-level analogue of the executor round-trip). A detector below a stated floor is reported,
-not tuned. Verbs inherit the item-1 confusion; devices get their own agreement table.
+not tuned. Figures inherit the item-1 confusion; devices get their own agreement table.
 
 ## 7. Scarlatti scale (the payoff, a follow-on run)
 Not 555 model agents. `cluster` pieces by a cheap texture/feature signature → model-discover a
@@ -73,7 +73,7 @@ fraction is a first-class metric.
 
 ## 8. Modules (M008; pure core, IO shell)
 `decorated_read` (+harm), `voice_bars_format` (or a `format_voice_bars` in `device_bars`),
-`detect_verbs.py`, `detect_devices.py`, `detect_rules.py`, `detect.py` (orchestrate →
+`detect_figures.py`, `detect_devices.py`, `detect_rules.py`, `detect.py` (orchestrate →
 discovery-schema piece), `detect_eval.py` (the P/R gate), `analyse.py` (the DB→grammar driver).
 Each ships positive+negative tests (E004) and the P/R gate is the falsifiable acceptance.
 

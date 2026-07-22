@@ -14,7 +14,7 @@ from pathlib import Path
 from common.domain import FigurationSpec, FormalPlan, Note, ResolvedBrief, Scoring
 from figuration.figuration_renderer import render_figuration
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
-from realizer.realize_recipe import MinedVerbRecipe
+from realizer.realize_recipe import MinedFigureRecipe
 from realizer.realize_recipe_load import load_recipes
 from realizer.realize_seam import SpanCarry, empty_carry
 from realizer.realize_span import realize_span
@@ -22,15 +22,15 @@ from tracer import Tracer
 
 _GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
 _BASE_RECIPES_PATH: Path = _GRAMMARS_DIR / "base_recipes.yaml"
-_VERB_RECIPES_PATH: Path = _GRAMMARS_DIR / "verb_recipes.yaml"
-_MINED_RECIPES_CACHE: "dict[str, MinedVerbRecipe] | None" = None
+_FIGURE_RECIPES_PATH: Path = _GRAMMARS_DIR / "figure_recipes.yaml"
+_MINED_RECIPES_CACHE: "dict[str, MinedFigureRecipe] | None" = None
 
 
-def _mined_recipes() -> "dict[str, MinedVerbRecipe]":
-    """The mined verb recipes (base binding + mined overlay), loaded once per process."""
+def _mined_recipes() -> "dict[str, MinedFigureRecipe]":
+    """The mined figure recipes (base binding + mined overlay), loaded once per process."""
     global _MINED_RECIPES_CACHE
     if _MINED_RECIPES_CACHE is None:
-        _MINED_RECIPES_CACHE = load_recipes(base_path=_BASE_RECIPES_PATH, mined_path=_VERB_RECIPES_PATH)
+        _MINED_RECIPES_CACHE = load_recipes(base_path=_BASE_RECIPES_PATH, mined_path=_FIGURE_RECIPES_PATH)
     return _MINED_RECIPES_CACHE
 
 

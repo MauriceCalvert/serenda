@@ -1,11 +1,11 @@
-# Vocabulary tables for the ritornello verbs (bwv1054_grammar.md S3) -- the
-# A003 data half of src/ritornello/verbs_* and render_epilog/render_far.
+# Vocabulary tables for the ritornello figures (bwv1054_grammar.md S3) -- the
+# A003 data half of src/ritornello/figures_* and render_epilog/render_far.
 # Loaded and arity-validated by src/ritornello/tables.py: every table's row
-# arity is the consuming verb's contract (16 sixteenth slots per turn bar,
+# arity is the consuming figure's contract (16 sixteenth slots per turn bar,
 # 8 per half-bar spin, ...). Offsets are DIATONIC steps unless a comment says
 # otherwise.
 
-# --- verbs_tutti ------------------------------------------------------------
+# --- figures_tutti ------------------------------------------------------------
 # TURN: 16 sixteenth-slot contours as diatonic offsets from the degree-5 axis;
 # every dissonant offset is entered and left by step (R015). No variant may
 # OPEN by falling a third off the axis -- that is the witness's own turn
@@ -21,7 +21,7 @@ turn_variants:
 # oblique under the RH spike-descent, tipping 1-7 last.
 turn_bass: [0, 1, 2, 2, 0, 1, 0, -1]
 
-# --- verbs_solo -------------------------------------------------------------
+# --- figures_solo -------------------------------------------------------------
 # F7 chord-spin half-bar contours: chord-member indices (0 = lowest of four
 # walked members). Every shape OPENS on member 1 (the chord third): a spin
 # downbeat must never sit on the root or fifth an octave-multiple over the
@@ -100,17 +100,17 @@ k_climbs:
 z_descents: [2, 1, 0, -1]
 tail_run: [-1, -2, -3, -4]
 
-# --- verbs_b ----------------------------------------------------------------
+# --- figures_b ----------------------------------------------------------------
 # The minor turn-and-leap lament cell: offsets from the local tonic (degree 8
 # region).
 lament_cell: [2, 0, -1, 0, 2, 4, 3, 2, 4, 5, 4, 3, 2, 1, 0, 1]
 # Rising 16ths out of the B5 interior close (covered punctuation).
 relaunch: [0, 1, 2, 3]
 
-# --- verbs_chain / verbs_walkup ---------------------------------------------
+# --- figures_chain / figures_walkup ---------------------------------------------
 # The returning cell, anchor-relative: the up-return and its mirror -- the
 # instance is the segment's seed draw (V001), never one fixed contour. Shared
-# by the cascade (verbs_chain) and the F1 walk-up (verbs_walkup) -- one table,
+# by the cascade (figures_chain) and the F1 walk-up (figures_walkup) -- one table,
 # two consumers (L002: never duplicate a constant).
 returning_cells:
   - [0, 1, 2, 0]

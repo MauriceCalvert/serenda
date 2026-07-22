@@ -1,4 +1,4 @@
-"""The `hold` primitive -- V.hold, the holder/frame line (recipe_driven_realizer.md S5.4).
+"""The `hold` primitive -- F.hold, the holder/frame line (recipe_driven_realizer.md S5.4).
 
 1-2 chord tones per bar sustained at a frame note-value (denom <= FRAME_DENOM), the slow line a
 runner braids against (R.roleBraid). Voice-agnostic (D011): the register is the caller's role, not
@@ -15,7 +15,7 @@ from realizer.realize_resolve import resolve_currency, resolve_run_len
 
 
 def realize_hold(ctx: RealizeCtx) -> list[RawNote]:
-    """Realize one V.hold run: 1-2 sustained chord tones from `ctx.bar_start`."""
+    """Realize one F.hold run: 1-2 sustained chord tones from `ctx.bar_start`."""
     n = resolve_run_len(ctx=ctx)
     denom = resolve_currency(ctx=ctx)
     grain = Fraction(1, denom)

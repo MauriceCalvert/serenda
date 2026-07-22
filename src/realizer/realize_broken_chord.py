@@ -1,7 +1,7 @@
-"""The `broken_chord` runner primitive -- V.arpeggio (recipe_driven_realizer.md S5.1).
+"""The `broken_chord` runner primitive -- F.arpeggio (recipe_driven_realizer.md S5.1).
 
 ONE run: N chord tones swept MONOTONICALLY along the ladder (never turning around within the run,
-so `osc_mask` stays all-False and the run re-DETECTs as V.arpeggio, not V.osc_axis -- the confirmed
+so `osc_mask` stays all-False and the run re-DETECTs as F.arpeggio, not F.osc_axis -- the confirmed
 0.58-recall leak, S2.3/P2). N and the note-value grain come from the mined recipe; the mined
 `contour` sets the run's sweep DIRECTION (arch/up -> ascending, down -> descending).
 
@@ -33,7 +33,7 @@ def _note(ctx: RealizeCtx, onset: Fraction, duration: Fraction, rung: int) -> Ra
 
 
 def realize_broken_chord(ctx: RealizeCtx) -> list[RawNote]:
-    """Realize one V.arpeggio run at `ctx.bar_start`, truncated at `ctx.bar_end`."""
+    """Realize one F.arpeggio run at `ctx.bar_start`, truncated at `ctx.bar_end`."""
     n = resolve_run_len(ctx=ctx)
     denom = resolve_currency(ctx=ctx)
     descending = resolve_contour(ctx=ctx) == "down"

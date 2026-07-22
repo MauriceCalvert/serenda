@@ -28,8 +28,8 @@ suspensions — the two-voice realisation of the inner-string chains, no longer 
 struck-only monoculture. The *remaining* gap this approach does NOT address: the
 suspension resolves ACROSS a mid-bar strong beat (beat 3), not across the
 barline, so consecutive bars do not tie one held note into the next (per-bar
-renderer purity forbids cross-bar coupling without a two-bar verb); a true
-barline-tied chain would need a suspension-pair verb spanning two axis legs.
+renderer purity forbids cross-bar coupling without a two-bar figure); a true
+barline-tied chain would need a suspension-pair figure spanning two axis legs.
 
 ---
 
@@ -59,13 +59,13 @@ Bar accounting: segments occupy **integer bar spans**; a landing bar belongs to
 the unit that closes in it; elision is realised inside the closing unit's final
 bar — the PAC lands on beat 3 and beats 3.5–4.5 carry the next unit's
 anacrusis/link material, composed by the closing unit's renderer according to
-the joint's seam verb. All ratios (3:4:3, tutti:solo, far-point position) are
+the joint's seam figure. All ratios (3:4:3, tutti:solo, far-point position) are
 computed on these integer spans.
 
 Keys relative to major home key K. Arrival enum:
 `PAC_PILLAR | IAC_LIGHT | HC_JOINT | DECEPTIVE_THIRD | EVADED | PLATEAU`.
 
-| seg | bars | key | content | ends (arrival, seam verb) |
+| seg | bars | key | content | ends (arrival, seam figure) |
 |---|---|---|---|---|
 | R1 | 9–11 | K | H T · F1 · M×3 · C · E(Y P P K Z) | PAC_PILLAR beat 3; **elide** (tail-run) |
 | E1 | 2–3 | K | solo link: F5 head-diminution launch, F6 close | none; **butt-joint** into R2 |
@@ -103,7 +103,7 @@ seed-draw inside the band. Far-point check: B6b's evasion must land at
 Cell classes and bass classes are exactly bwv1054_grammar.md §3; sequence-model
 parameter ranges §5. They ship as YAML under `data/grammars/ritornello/` — the whole
 BWV-1054 dialect lives there and the code is a reusable concerto-allegro
-machine: `cells.yaml` (the verbs' vocabulary tables — turn/spin/chain/Y/P/K/Z
+machine: `cells.yaml` (the figures' vocabulary tables — turn/spin/chain/Y/P/K/Z
 contours, arity-validated), `skeletons.yaml` (named harmonic FRAGMENTS of
 `[degree, quality, span]` chord rows + per-kind RECIPES composing them; the
 part language is deliberately dumb — names, params, repeats, nothing else),
@@ -111,7 +111,7 @@ part language is deliberately dumb — names, params, repeats, nothing else),
 order, the odd-delta field set, the rung ladders, and the ordered A/B segment
 lists with key symbols resolved in `grammar/key_resolver.py`; segment bar counts
 DERIVE from the composed skeleton span sums), and `bar_programs.yaml` (per-
-recipe verb scripts a generic interpreter walks over the verb registry).
+recipe figure scripts a generic interpreter walks over the figure registry).
 Seed-drawn per-instance parameters (contour start degree, turn direction, echo
 count 0–2, chain legs within range, rung step −2nd/−5th, E2 plateau length
 3–4) are all drawn **in the planner** (A005) and recorded in the plan;
@@ -236,14 +236,14 @@ a bar program), `program_fit.py` (fit walk; totals derive from composed
 skeletons), `segments.py` (entry expansion → frozen Segments), `key_resolver.py`
 (key-symbol resolver registry), `skeleton_lang.py` (`skeletons.yaml`
 fragments/recipes), `tables.py` (`cells.yaml` vocabulary loader), `emit.py`
-(emission primitives), `registry.py` (the engine-owned verb registry, A001 dict
+(emission primitives), `registry.py` (the engine-owned figure registry, A001 dict
 dispatch), `bar_interpreter.py` (`bar_programs.yaml` script walker),
 `render_dispatch.py` (entry), `replay.py` (the da-capo replay). **Genre half —
-`src/grammar/verbs/ritornello/`:** `model.py` (the strategy + the da-capo
+`src/grammar/figures/ritornello/`:** `model.py` (the strategy + the da-capo
 A-B-A′ orchestration), `plan.py` (`RitornelloPlan`), `plan_builder.py`,
-`grid_builder.py`, `verb_registry.py` (REGISTERS the genre verbs into the
-engine registry), and the verbs (`verbs_tutti.py`, `verbs_solo.py`,
-`verbs_episode.py`, `verbs_chain.py`, `verbs_walkup.py`, `verbs_b.py`,
+`grid_builder.py`, `figure_registry.py` (REGISTERS the genre figures into the
+engine registry), and the figures (`figures_tutti.py`, `figures_solo.py`,
+`figures_episode.py`, `figures_chain.py`, `figures_walkup.py`, `figures_b.py`,
 `render_epilog.py`, `render_far.py`).
 
 ## 7. Plagiarism gate (mechanical, falsifiable)

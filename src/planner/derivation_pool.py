@@ -5,7 +5,7 @@ An idea is a ledger index plus its GENERATION (roots = 0, a transform of a gen-g
 the most-recently-added (deepest) idea so the tree DEEPENS -- E<-C, F<-D, not everything
 hung off the two roots (operator ruling 2026-07-21). ``perturb`` guarantees no NEW
 development idea is an exact repeat of one already emitted (accidental repetition is a
-defect; a deliberate recall is a different verb and does not pass through here).
+defect; a deliberate recall is a different figure and does not pass through here).
 
 Pure/deterministic given the rng (A005). Mutable state (the idea list, the seen set) is
 LOCAL to one ledger build -- a fresh Pool per piece, never shared across call boundaries.

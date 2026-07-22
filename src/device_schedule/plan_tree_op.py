@@ -39,7 +39,7 @@ def _op_solo(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
 
 
 def _op_pedal(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
-    return f"pedal {recipe.harmony.degree}^ (bass {recipe.bass_verb}), moving harmony above"
+    return f"pedal {recipe.harmony.degree}^ (bass {recipe.bass_figure}), moving harmony above"
 
 
 _OP_BUILDERS = {

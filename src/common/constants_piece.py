@@ -23,16 +23,16 @@ PIECE_PERFECT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 7})
 # Maximum melodic step in semitones (R015 "by step" = major second or less).
 PIECE_STEP_MAX_SEMITONES: int = 2
 
-# The four inverse-contract thresholds shared by the verb-shape ANALYSER
-# (analysis/device/verb_run.py) and the figuration REALIZER
+# The four inverse-contract thresholds shared by the figure-shape ANALYSER
+# (analysis/device/figure_run.py) and the figuration REALIZER
 # (src/realizer/realize_contract.py). They carry cross-package normative force:
-# they bind the analyser's `verb_shapes.classify` and the realizer's
+# they bind the analyser's `figure_shapes.classify` and the realizer's
 # `assert_run_realizes` to ONE inverse contract, so a realized run re-DETECTs as
-# the verb it was told to emit (recipe_driven_realizer.md S4.0). Hoisted here
-# (beside PIECE_STEP_MAX_SEMITONES, which verb_run already imports) so neither
+# the figure it was told to emit (recipe_driven_realizer.md S4.0). Hoisted here
+# (beside PIECE_STEP_MAX_SEMITONES, which figure_run already imports) so neither
 # package imports the other (A009) and neither re-declares the value (L002/L017).
 PIECE_LEAP_MIN_SEMITONES: int = 3   # a melodic leap = a minor third or wider
-VERB_RUN_MIN_NOTES: int = 3         # a figuration run needs >= 3 notes to count
+FIGURE_RUN_MIN_NOTES: int = 3         # a figuration run needs >= 3 notes to count
 FRAME_DENOM_MAX: int = 4            # rhy denom <= 4 (quarter+) = the sustained frame
 FIGURATION_DENOM_MIN: int = 8       # rhy denom >= 8 (8th+) = the figuration band
 

@@ -53,7 +53,7 @@ def check_condition_clamps_1_32_onto_the_1_16_floor():
 
 
 def check_condition_clamps_whole_note_denom_up_to_a_half():
-    # V.hold's censored currency carries a whole-note (denom 1); it clamps to the 1/2 floor.
+    # F.hold's censored currency carries a whole-note (denom 1); it clamps to the 1/2 floor.
     conditioned = condition_currency(currency=make_dist(weights={4: 45, 2: 38, 1: 17}), base_subdivision=16)
     assert dict(conditioned.pairs) == {2: 55, 4: 45}    # 38 (1/2) + 17 (whole -> 1/2) = 55
 

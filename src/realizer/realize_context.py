@@ -14,7 +14,7 @@ from typing import Callable
 
 from common.domain import HarmonicSlot
 from figuration._skeleton import PosMidi
-from realizer.realize_recipe import MinedVerbRecipe
+from realizer.realize_recipe import MinedFigureRecipe
 
 RawNote = tuple[Fraction, Fraction, int, int]     # (onset, duration, natural_midi, degree_1based)
 Realizer = Callable[["RealizeCtx"], list[RawNote]]  # each PURE, per-run
@@ -65,7 +65,7 @@ class RealizeCtx:
     """One run's (or one bar's) resolution context. `bar_start` is the RUN's onset (pack_runs sets
     it to the running cursor); `bar_end` is the bar boundary (R016 truncation); `fig_base_pos` is
     the bar's chord-root diatonic position (figuration_span_frame._bar_base_positions)."""
-    recipe: MinedVerbRecipe
+    recipe: MinedFigureRecipe
     slot: HarmonicSlot
     bar_start: Fraction
     bar_end: Fraction

@@ -11,7 +11,7 @@ socket with three reconciliations:
 - **Threaded memory is an immutable `CarrierToken` (S4.3),** read from the ctx, advanced by the driver.
 - **The follower is companion-EXEMPT (S4).** It is never fed to `assert_run_realizes`; a held 5/16
   follower has a denominator-16 duration the frame-hold contract (`FRAME_DENOM_MAX=4`) rejects. The
-  socket verb-checks only the runner window, exactly as `drone_bar` is exempt today.
+  socket figure-checks only the runner window, exactly as `drone_bar` is exempt today.
 """
 from __future__ import annotations
 

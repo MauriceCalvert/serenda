@@ -1,9 +1,9 @@
-"""Vocabulary-table loader: data/grammars/ritornello/cells.yaml -> the verbs' cells.
+"""Vocabulary-table loader: data/grammars/ritornello/cells.yaml -> the figures' cells.
 
-The tables are the A003 data half of the verbs; each verb module binds its
+The tables are the A003 data half of the figures; each figure module binds its
 module constants from `cell_row`/`cell_rows`, so the musical logic reads
 unchanged. Defensive parse (assume the YAML is faulty): a bad table throws
-naming the file, the table, and the fix. Row arity is the consuming verb's
+naming the file, the table, and the fix. Row arity is the consuming figure's
 contract and is validated here -- a wrong-arity table is rejected at load
 (E007 fixtures in tests/ritornello_tables_test.py).
 """
@@ -66,7 +66,7 @@ def _row(*, name: str, raw: object, arity: int, source: str) -> tuple[int, ...]:
     )
     assert len(raw) == arity, (
         f"{source}: {name} row {raw} has {len(raw)} slots; the consuming "
-        f"verb's contract needs exactly {arity}"
+        f"figure's contract needs exactly {arity}"
     )
     return tuple(raw)
 

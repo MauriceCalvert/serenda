@@ -76,7 +76,7 @@ Companion = Callable[["CompanionCtx"], list[RawNote]]   # the held/moving under-
 
 @dataclass(frozen=True)
 class RunCtx:                 # today's RealizeCtx (realize_context.py:63), unchanged
-    recipe: MinedVerbRecipe; slot: HarmonicSlot
+    recipe: MinedFigureRecipe; slot: HarmonicSlot
     win_start: Fraction; win_end: Fraction        # a WINDOW (§5), not necessarily a whole bar
     metre: tuple[int, int]; frame_key: str
     roles: LineRoles                              # role, not register (§3)
@@ -94,7 +94,7 @@ class CompanionCtx:           # (+ DELTA) generalises drone_bar into the holder 
     carry: CarrierToken                           # (+ DELTA) immutable threaded memory (§4)
     intensity: str                                # held | sparse | moving | drone | tacet
 
-def companion_of(name: str) -> Companion: ...     # NEW dispatch seam mirroring realize_verb:
+def companion_of(name: str) -> Companion: ...     # NEW dispatch seam mirroring realize_figure:
 #   {"drone": drone_bar, "follower": echo_follower, "walk": walk_companion, "tacet": tacet}
 ```
 
@@ -190,7 +190,7 @@ nearest-anchor) vetoes against the surviving vertical even though the melodic th
 **The follower is companion-EXEMPT.** It is never fed to `assert_run_realizes`. A follower on a
 5/16 chord has a denominator-16 duration, which the frame-band hold contract
 (`FRAME_DENOM_MAX = 4`) rejects — a literal hold-check **throws**. The companion is exempt
-exactly as `drone_bar` is today (the span driver verb-checks only the runner window). This is the
+exactly as `drone_bar` is today (the span driver figure-checks only the runner window). This is the
 one place the mechanism's naive framing was wrong; the spike (`§9`) asserts the exemption is
 mandatory, not optional.
 

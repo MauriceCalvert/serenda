@@ -1,9 +1,9 @@
-"""Device-analyser, Part 1 -- DECORATE a piece for verb / device / rule discovery.
+"""Device-analyser, Part 1 -- DECORATE a piece for figure / device / rule discovery.
 
 Operator 2026-07-13: the analyser has two parts. (1) THIS module extracts a piece from
 a corpus DB to a machine-readable, DECORATED representation -- every note tagged with
 objective analytical values (the per-note/per-half-bar labels live in `device_labels`).
-(2) The model then PATTERN-MATCHES the output to DISCOVER the three categories -- VERBS
+(2) The model then PATTERN-MATCHES the output to DISCOVER the three categories -- FIGURES
 (short gestures), DEVICES (sequencers), RULES (generative substrate constraints). This
 module names none of them; it only supplies labels. Deterministic; no RNG.
 

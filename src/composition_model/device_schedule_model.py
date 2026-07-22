@@ -2,8 +2,8 @@
 
 The mined-grammar composer: a per-TYPE device grammar.yaml (full-empirical schedule) is WALKED
 with the length knob R and the fidelity dial lambda into a device PLAN (the FORM). The shared
-verb/device/rule VOCABULARY lives in ONE data file (base_recipes.yaml) and drives a three-ISA VM
-(verb_isa / device_isa / device_rules): each device is EXPANDED through its policy into figuration
+figure/device/rule VOCABULARY lives in ONE data file (base_recipes.yaml) and drives a three-ISA VM
+(figure_isa / device_isa / device_rules): each device is EXPANDED through its policy into figuration
 spans, so the executor is data-driven (A002 one engine, A003 rules-are-data, A008 pure core), not
 a hardcoded if-ladder. Each device leaves a signature recoverable from the notes (the round-trip
 gate, device_schedule_roundtrip_test.py):

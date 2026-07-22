@@ -209,7 +209,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | periodic | metric gait / binary phrasing | ✅ | `composition_model/periodic.py` |
 | variation | fixed ground / fresh surface | ✅ | `composition_model/variation.py` |
 | sectional | block contrast & return | ⬜ | — (design notes: toccata_notes.md, fantasia_notes.md) |
-| ritornello | recurring frame / travelling episodes | ✅ | `src/grammar/` engine + `src/grammar/verbs/ritornello/` (the 6th Form, 2026-07-08 — bwv1054_genre.md; grammar: bwv1054_grammar.md; re-homed onto the grammar engine, analysis_harness.md move E) |
+| ritornello | recurring frame / travelling episodes | ✅ | `src/grammar/` engine + `src/grammar/figures/ritornello/` (the 6th Form, 2026-07-08 — bwv1054_genre.md; grammar: bwv1054_grammar.md; re-homed onto the grammar engine, analysis_harness.md move E) |
 
 ### 5.2 Idioms (surface manners)
 

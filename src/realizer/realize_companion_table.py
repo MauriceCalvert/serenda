@@ -1,9 +1,9 @@
 """The companion dispatch seam -- {drone | follower | walk | tacet} (line_engine_socket.md S2/S10.2).
 
 No companion dispatch exists in the substrate today: the holder is a hardcoded `drone_bar` call in
-`realize_span._realize_bar`. This table is the new seam mirroring `realize_verb`'s `_REALIZERS` for
+`realize_span._realize_bar`. This table is the new seam mirroring `realize_figure`'s `_REALIZERS` for
 the runner side (A001/A002: one engine, per-companion behaviour is data). Each companion is a pure
-`Companion = Callable[[CompanionCtx], list[RawNote]]`, verb-check EXEMPT (S4): a held sub-bar
+`Companion = Callable[[CompanionCtx], list[RawNote]]`, figure-check EXEMPT (S4): a held sub-bar
 duration would trip `assert_run_realizes('hold', ...)`; the span driver checks only the runner window.
 """
 from __future__ import annotations
@@ -49,7 +49,7 @@ _COMPANIONS: dict[str, Companion] = {
 
 
 def companion_of(name: str) -> Companion:
-    """Dispatch a companion by name (S2). Asserts it is bound (a fix-naming L021, like realize_verb)."""
+    """Dispatch a companion by name (S2). Asserts it is bound (a fix-naming L021, like realize_figure)."""
     assert name in _COMPANIONS, (
         f"companion {name!r} has no holder (bound: {sorted(_COMPANIONS)}); add it to _COMPANIONS if a "
         f"new holder is genuinely needed -- never route to a silent default"

@@ -7,7 +7,7 @@ that document fixes what the grammar carries; **this document fixes how the exec
 into notes, and how the run explains itself.**
 
 Scope was set by the operator (2026-07-15): **full VM wiring** — the grammar gains
-`verbs`/`devices`/`rules` as data; the executor expands each device through a data-driven verb
+`figures`/`devices`/`rules` as data; the executor expands each device through a data-driven figure
 layer and a scoped rule layer; the cell **develops** in the spin devices; `D.sequence.up`
 genuinely **ascends**; the close keeps its harmonic **bite** (4-3 suspension + cadential trill).
 The `.trace` becomes one **box-drawing tree** with a legend, read top-to-bottom == bar-to-bar.
@@ -22,18 +22,18 @@ grammar's transition matrix never emits it (see §11 deferred).
 `prelude_fortspinnung_C_1000` is elementary because the executor is **half a VM**. It walks the
 `schedule` (the device Markov chain) into a device plan, but the per-device realisation is
 **hardcoded Python** (`device_schedule_model._realize`): every device collapses to one of two
-figure families, the `verbs`/`devices`/`rules` layers of the schema **do not exist in the grammar
+figure families, the `figures`/`devices`/`rules` layers of the schema **do not exist in the grammar
 YAML**, and **none of the three layers reach the trace**. The `.trace` is a flat, interleaved
 `L1/L2h/L2s/L3` dump in pipeline-emission order — it cannot tell you what the engine did at bar N.
 
 The fix is one change with two faces: **make the executor a real three-ISA VM driven by data**,
 so that the trace tree at §8 has genuine content to show at each level. The two asks are the same
-work — the tree can only show `device → verbs → rules → realisation` if the executor actually
+work — the tree can only show `device → figures → rules → realisation` if the executor actually
 expands the plan through those layers (A002 one engine, A003 rules-are-data, A008 pure core).
 
 **Hard invariant preserved:** the round-trip acceptance gate (`analysis/device_recover.py` —
 recover the device chain from the notes alone) stays green. Every device keeps its recoverable
-signature (§7). Enriching a device's verbs never touches the bass/harmony feature the recovery
+signature (§7). Enriching a device's figures never touches the bass/harmony feature the recovery
 reads.
 
 ---
@@ -42,7 +42,7 @@ reads.
 
 The executor is a VM with three fixed instruction sets (the **ISA**, authored code) bound to
 **mined/authored parameters** (the grammar, data). One executor; the prelude TYPE is selected
-purely by which `schedule` grammar is loaded. The shared **vocabulary** (verbs, device policies,
+purely by which `schedule` grammar is loaded. The shared **vocabulary** (figures, device policies,
 rules) lives in ONE base recipes file — the shared-vocabulary conviction of the grammar-engine
 design — while the SCHEDULE (the form) is per type.
 
@@ -50,7 +50,7 @@ design — while the SCHEDULE (the form) is per type.
                      data (grammar)                         code (ISA, authored once)
   ┌─────────────────────────────────────────┐   ┌────────────────────────────────────────┐
   │ <type>.yaml : schedule + members         │   │ walk         : schedule -> device plan  │
-  │ base_recipes.yaml : verbs/devices/rules  │   │ verb ISA     : verb -> figure binding   │
+  │ base_recipes.yaml : figures/devices/rules  │   │ figure ISA     : figure -> figure binding   │
   └─────────────────────────────────────────┘   │ device ISA   : device -> realise policy │
                                                  │ rule ISA     : scoped checkers + levers │
                                                  │ trace tree   : plan -> indented tree     │
@@ -63,12 +63,12 @@ design — while the SCHEDULE (the form) is per type.
 |---|---|---|
 | `resolve_total_bars` | walk the schedule → device chain → **length = Σ per-device span** (§1.2) | A005 (planner) |
 | `plan_spine` | tile devices into bar blocks; derive the key journey (a fifth per `D.modulate`) | A005 |
-| `build_spans` | **expand** each block: device ISA → verb schedule → `FigurationSpec`s; select rules-in-scope; **build the trace tree**; plan the harmonic grid | A005 |
+| `build_spans` | **expand** each block: device ISA → figure schedule → `FigurationSpec`s; select rules-in-scope; **build the trace tree**; plan the harmonic grid | A005 |
 | `render_body` | realise each `FigurationSpec` (pure); report per-section note counts to the tracer | none (pure) |
 | `_gate_and_score` | the piece checker enforces the global rules; scores | none |
 | `tracer.write` | serialise the trace tree (+ faults/scores footer) | none |
 
-All draws (verb selection where a device draws, cadence tells) happen in the planner and are
+All draws (figure selection where a device draws, cadence tells) happen in the planner and are
 frozen into the `FigurationSpec`/`CadenceSpec`; `render_body` is a pure function of the frozen
 plan (A005/A008). The trace tree is built in `build_spans` from data known there; the render
 note-counts are merged at serialise time (§8.4).
@@ -111,30 +111,30 @@ R → 0 yields a single station too short to cadence.
 
 New file `data/grammars/device_schedule/base_recipes.yaml`, loaded **once** by the executor
 (not per type). Per-type files (`fortspinnung.yaml`, …) are **unchanged** — they keep
-`schedule` + `members`. The vocabulary is shared across types (one closed verb/device/rule set);
-only the SCHEDULE differs by type. Per-type `expands`/`verb_order` **overrides** are a future
+`schedule` + `members`. The vocabulary is shared across types (one closed figure/device/rule set);
+only the SCHEDULE differs by type. Per-type `expands`/`figure_order` **overrides** are a future
 extension (§11, when the miner emits them per type).
 
 ```yaml
 # base_recipes.yaml — the shared device-schedule ISA bindings (authored-as-data).
-# All weights integers 0..100 (grammar_yaml_schema.md notation). A verb binds to ONE primitive;
+# All weights integers 0..100 (grammar_yaml_schema.md notation). A figure binds to ONE primitive;
 # a device binds to ONE policy + its harmony op; a rule binds to ONE checker + a scope.
-verbs:
-  V.subject:    {realize: state_subject}                       # the drawn invariant cell
-  V.arpeggio:   {realize: broken_chord, currency: {16: 70, 8: 30}}
-  V.scale:      {realize: scale,        currency: {16: 70, 8: 20, 32: 10}}
-  V.hold:       {realize: hold,         currency: {2: 60, 1: 40}}
-  V.suspension: {realize: suspend, prep: held, resolve: down_step, on: strong_beat}
-  V.trill:      {realize: oscillate,    pitches: two_adjacent, currency: {32: 100}}
+figures:
+  F.subject:    {realize: state_subject}                       # the drawn invariant cell
+  F.arpeggio:   {realize: broken_chord, currency: {16: 70, 8: 30}}
+  F.scale:      {realize: scale,        currency: {16: 70, 8: 20, 32: 10}}
+  F.hold:       {realize: hold,         currency: {2: 60, 1: 40}}
+  F.suspension: {realize: suspend, prep: held, resolve: down_step, on: strong_beat}
+  F.trill:      {realize: oscillate,    pitches: two_adjacent, currency: {32: 100}}
 devices:                                                  # span_bars = the device's characteristic
                                                           # length (data); R (not this) is the length knob.
-  D.sequence.down: {policy: spin, harmony: {op: sequence, dir: down}, develop: descend, span_bars: 6, expands: {V.subject: 100}}
-  D.sequence.up:   {policy: spin, harmony: {op: sequence, dir: up},   develop: ascend,  span_bars: 6, expands: {V.subject: 100}}
-  D.trade:         {policy: spin, harmony: {op: sequence, dir: down}, develop: state, swap_period_bars: 2, span_bars: 4, expands: {V.subject: 100}}
-  D.modulate:      {policy: spin, harmony: {op: modulate, step: fifth}, develop: descend, span_bars: 4, expands: {V.subject: 100}}
-  D.solo:          {policy: spin, harmony: {op: solo},     develop: state, span_bars: 6, expands: {V.subject: 100}}
-  D.pedal:         {policy: pedal, harmony: {op: pedal, degree: 5}, span_bars: 3, expands: {V.arpeggio: 60, V.scale: 40}, bass_verb: V.hold}
-  D.close:         {policy: cadence, harmony: {op: cadence, strength: 5, locus: home}, span_bars: 2, expands: {V.suspension: 55, V.trill: 45}}
+  D.sequence.down: {policy: spin, harmony: {op: sequence, dir: down}, develop: descend, span_bars: 6, expands: {F.subject: 100}}
+  D.sequence.up:   {policy: spin, harmony: {op: sequence, dir: up},   develop: ascend,  span_bars: 6, expands: {F.subject: 100}}
+  D.trade:         {policy: spin, harmony: {op: sequence, dir: down}, develop: state, swap_period_bars: 2, span_bars: 4, expands: {F.subject: 100}}
+  D.modulate:      {policy: spin, harmony: {op: modulate, step: fifth}, develop: descend, span_bars: 4, expands: {F.subject: 100}}
+  D.solo:          {policy: spin, harmony: {op: solo},     develop: state, span_bars: 6, expands: {F.subject: 100}}
+  D.pedal:         {policy: pedal, harmony: {op: pedal, degree: 5}, span_bars: 3, expands: {F.arpeggio: 60, F.scale: 40}, bass_figure: F.hold}
+  D.close:         {policy: cadence, harmony: {op: cadence, strength: 5, locus: home}, span_bars: 2, expands: {F.suspension: 55, F.trill: 45}}
 rules:
   R.metricConsonance: {enforce: metric_consonance, scope: global}
   R.roleBraid:        {enforce: role_braid,        scope: global}
@@ -142,16 +142,16 @@ rules:
   R.picardy:          {enforce: raise_final_third, scope: {phase: close}}
 ```
 
-Loaded + validated by a new sibling `grammar_recipes.py` (defensive, house idiom: unknown verb
+Loaded + validated by a new sibling `grammar_recipes.py` (defensive, house idiom: unknown figure
 primitive, unknown device policy, unknown rule checker, or a bad scope → fail loud, §9).
 
 ---
 
-## 3. Verb ISA — a verb becomes a figure (authored binding)
+## 3. Figure ISA — a figure becomes a figure (authored binding)
 
-The **primitive → realisation** binding is code (the fixed engine); the verb → primitive map is
-data (`verbs`). The note-making is the **existing figuration engine** — a verb binds to a figure
-family, it does NOT introduce a new note maker (A007 reuse). Table (`verb_isa.py`):
+The **primitive → realisation** binding is code (the fixed engine); the figure → primitive map is
+data (`figures`). The note-making is the **existing figuration engine** — a figure binds to a figure
+family, it does NOT introduce a new note maker (A007 reuse). Table (`figure_isa.py`):
 
 | primitive (`realize:`) | binds to | notes made |
 |---|---|---|
@@ -162,23 +162,23 @@ family, it does NOT introduce a new note maker (A007 reuse). Table (`verb_isa.py
 | `suspend`       | cadence tell `suspension-4-3` | a prepared 4-3 suspension at the close |
 | `oscillate`     | cadence tell `cadential-trill` (at a close) / `bariolage` (in a body span) | a written-out trill/neighbour |
 
-A verb with no primitive binding is a config error (fail loud). A discovered pattern needing a
+A figure with no primitive binding is a config error (fail loud). A discovered pattern needing a
 new primitive is a logged `TODO(primitive)` (schema §4) — never silently dropped.
 
 ---
 
 ## 4. Device ISA — a device realises its span (policy + harmony op)
 
-Each device binds to ONE **policy** (authored, `device_isa.py`) that decides *how its verbs tile
+Each device binds to ONE **policy** (authored, `device_isa.py`) that decides *how its figures tile
 its span*. `_realize` (currently a hardcoded if-ladder over device names) is replaced by a
 **policy table** (A001: declarative dispatch, no if-chain). Four policies cover the fortspinnung
 vocabulary:
 
 | policy | devices | material | harmony op | distinguisher |
 |---|---|---|---|---|
-| `spin`  | `sequence.down/up`, `trade`, `modulate`, `solo` | the **invariant cell** (`V.subject`) spun per chord | descending-fifths progression (or key step / solo) | `develop` mode + `lead_role` + key op (below) |
-| `pedal` | `pedal` | `V.hold` in the bass + a drawn upper verb (`V.arpeggio`/`V.scale`) over a **moving** progression | held pedal `degree` (5 = dominant gather) | bass holds one pc |
-| `cadence` | `close` | the cadence **tells** are the verbs (`V.suspension`, `V.trill`) | authentic cadence, `locus: home` | the final PAC |
+| `spin`  | `sequence.down/up`, `trade`, `modulate`, `solo` | the **invariant cell** (`F.subject`) spun per chord | descending-fifths progression (or key step / solo) | `develop` mode + `lead_role` + key op (below) |
+| `pedal` | `pedal` | `F.hold` in the bass + a drawn upper figure (`F.arpeggio`/`F.scale`) over a **moving** progression | held pedal `degree` (5 = dominant gather) | bass holds one pc |
+| `cadence` | `close` | the cadence **tells** are the figures (`F.suspension`, `F.trill`) | authentic cadence, `locus: home` | the final PAC |
 
 The **spin** policy is the identity policy: the cell is the material (honouring the mined-grammar
 conviction — the invariant cell threads the piece), and the devices differ by *what the spin
@@ -193,18 +193,18 @@ does*, not by swapping the figure:
 - `modulate` → the key journey steps a fifth here (the harmony op), `develop: descend`.
 - `solo` → `render_body` drops the bass voice in its bars (already realised).
 
-`expands` is genuinely **consulted** where a policy draws (the `pedal` upper verb, the `close`
-tells); for `spin` it is descriptive corpus data — the figure IS the cell, not a drawn verb
-(honesty ledger §10). The `verb_order` (when a device carries one) orders the drawn verbs; a
-single-verb device needs none.
+`expands` is genuinely **consulted** where a policy draws (the `pedal` upper figure, the `close`
+tells); for `spin` it is descriptive corpus data — the figure IS the cell, not a drawn figure
+(honesty ledger §10). The `figure_order` (when a device carries one) orders the drawn figures; a
+single-figure device needs none.
 
-### 4.1 Verb schedule (planner, A005)
+### 4.1 Figure schedule (planner, A005)
 
-`verb_schedule.py` turns a device block + its recipe + the seeded RNG into the frozen per-bar/
-per-sub-span **verb assignment** (which verb realises which bars, and in which lead-role). For a
-`spin` device the schedule is `[V.subject]×bars`; for `pedal`, `V.hold` (bass) + a drawn upper
-verb per bar; for `close`, the drawn tell set. Deterministic; the assignment is carried into the
-trace tree and reflected honestly (the trace never labels a bar with a verb the renderer did not
+`figure_schedule.py` turns a device block + its recipe + the seeded RNG into the frozen per-bar/
+per-sub-span **figure assignment** (which figure realises which bars, and in which lead-role). For a
+`spin` device the schedule is `[F.subject]×bars`; for `pedal`, `F.hold` (bass) + a drawn upper
+figure per bar; for `close`, the drawn tell set. Deterministic; the assignment is carried into the
+trace tree and reflected honestly (the trace never labels a bar with a figure the renderer did not
 realise — D003).
 
 ---
@@ -233,7 +233,7 @@ Rule scope is a **table** (`rule_scope.py` / part of `device_isa.py`), not an if
 
 ## 6. Determinism (A005) & layering (A006/A009)
 
-- Every draw (verb selection, cadence tells, the walk) is in the planner; `render_body` and the
+- Every draw (figure selection, cadence tells, the walk) is in the planner; `render_body` and the
   trace serialiser are pure. Same `(grammar, seed, key, R, λ)` → identical `.note` bytes.
 - The trace tree is a **pure by-product** of the frozen plan; it never reaches the engraved
   `.note` (S001). The tracer is a process-edge sink (A008); the tree node type + serialiser are
@@ -250,7 +250,7 @@ must preserve each signature; §4's enrichments touch only the material the reco
 | device | signature the recovery reads | preserved because |
 |---|---|---|
 | `solo` | bass voice absent | `render_body` still drops the bass in solo bars |
-| `pedal` | bass holds one pitch-class | `V.hold` holds `degree` across the span (moving harmony above) |
+| `pedal` | bass holds one pitch-class | `F.hold` holds `degree` across the span (moving harmony above) |
 | `trade` | the running (dense) voice migrates between voices | `lead_role` still alternates; the swap is the carrier |
 | `modulate` | the section's implied key differs from the previous | the key journey still steps a fifth here |
 | `sequence.down/up` | the bass roots move by a fixed interior interval (the fifths) | `develop=descend/ascend` changes the UPPER cell, not the bass fifths; `_normalise` folds up→down |
@@ -269,7 +269,7 @@ stay green after the rework.
 
 One **single indented tree**, box-drawing connectors, read top-to-bottom == bar-to-bar. A legend
 of abbreviations sits at the top. The tree shows, per device block: the **device**, its
-**rules-in-scope**, its per-bar **verbs** with harmony, and its **realisation** (figure family +
+**rules-in-scope**, its per-bar **figures** with harmony, and its **realisation** (figure family +
 render counts). D003: the trace must let you debug the run without the source — so it reflects
 exactly what the executor did, never a decoration.
 
@@ -283,7 +283,7 @@ PIECE  <type>  <key> <mode>  <metre>  tempo=<t>  bars=<n>  seed=<s>          (ro
 ├─ <device block>                                                           (one per tiled block)
 │   ├─ rules    <R.name{scope} …>                                           (leaf)
 │   ├─ op       <cell (i,j) develop=… | pedal d^ | key A->B | solo>         (leaf)
-│   ├─ b<n>  V.<verb>  <lead>-led  <k>:<numeral> <fn>  -> <family>          (one leaf per bar)
+│   ├─ b<n>  V.<figure>  <lead>-led  <k>:<numeral> <fn>  -> <family>          (one leaf per bar)
 │   │   …
 │   └─ realise  <family>[ /span]  <c0> v0 / <c1> v1                         (one per FigurationSpec)
 │  … more device blocks …
@@ -297,7 +297,7 @@ SCORES  <k=v …>                                                            (fo
 
 - `<numeral>`/`<fn>` per bar come from the harmonic grid slot at that bar (the same source as the
   retired `L2h Harmony` lines) — read at plan time, so per-bar harmony is available before render.
-- Per-bar leaves carry the **plan** decision (verb, lead-role, key:numeral function, family). Note
+- Per-bar leaves carry the **plan** decision (figure, lead-role, key:numeral function, family). Note
   **counts** are a render fact, shown once per `FigurationSpec` on its `realise` leaf (§8.4). A
   multi-span device (e.g. `trade`) shows one `realise` leaf per span; the per-bar lead-role already
   makes the carrier-swap visible bar-by-bar.
@@ -307,7 +307,7 @@ SCORES  <k=v …>                                                            (fo
 ```
 # Sérenda device-schedule trace — one indented tree; top-to-bottom == bar-to-bar.
 # LEGEND
-#   D.*  device (multi-bar sequencer)   V.*  verb (intra-bar gesture)   R.*  rule (constraint)
+#   D.*  device (multi-bar sequencer)   V.*  figure (intra-bar gesture)   R.*  rule (constraint)
 #   scope: global = every note · {phase:X} = within a phase · {device:X} = within a device
 #   led  = which voice carries the running figure (soprano = high, bass = low; a swap hands it over)
 #   develop: state = cell rotates in place · descend/ascend = rosalia, restates a step lower/higher
@@ -321,7 +321,7 @@ SCORES  <k=v …>                                                            (fo
   and `render_tree(root) -> str` (box-drawing via `│`/`├─`/`└─`
   code-point escapes — L019 keeps source ASCII), plus the `LEGEND` constant.
 - New `device_schedule/plan_tree.py`: pure `build_plan_tree(...) -> TraceNode` from
-  (brief, walk, blocks, verb schedule, rules-in-scope, harmonic grid). Built in `build_spans`
+  (brief, walk, blocks, figure schedule, rules-in-scope, harmonic grid). Built in `build_spans`
   and handed over via `tracer.trace_tree(root)`.
 - `tracer_pipeline.py`: `trace_tree(root)` stores the root; `trace_render_span` also records
   per-section counts keyed by `start_bar`; `get_output()` — **if a tree root is present** — emits
@@ -341,30 +341,30 @@ PIECE  fortspinnung  C major  4/4  tempo=96  bars=21  seed=1000
 ├─ b1-6   D.sequence.down   spin the cell down the fifths
 │   ├─ rules    R.metricConsonance{global}  R.roleBraid{global}  R.noParallels{global}
 │   ├─ op       cell (2,-3)  develop=descend (rosalia)
-│   ├─ b1  V.subject  soprano-led  C:I  T   -> spun_gesture
-│   ├─ b2  V.subject  soprano-led  C:IV PD  -> spun_gesture
-│   ├─ b3  V.subject  soprano-led  C:vii D  -> spun_gesture
-│   ├─ b4  V.subject  soprano-led  C:iii T  -> spun_gesture
-│   ├─ b5  V.subject  soprano-led  C:vi  T  -> spun_gesture
-│   ├─ b6  V.subject  soprano-led  C:ii PD  -> spun_gesture
+│   ├─ b1  F.subject  soprano-led  C:I  T   -> spun_gesture
+│   ├─ b2  F.subject  soprano-led  C:IV PD  -> spun_gesture
+│   ├─ b3  F.subject  soprano-led  C:vii D  -> spun_gesture
+│   ├─ b4  F.subject  soprano-led  C:iii T  -> spun_gesture
+│   ├─ b5  F.subject  soprano-led  C:vi  T  -> spun_gesture
+│   ├─ b6  F.subject  soprano-led  C:ii PD  -> spun_gesture
 │   └─ realise  spun_gesture  96 v0 / 12 v1
 ├─ b7-10  D.trade   carrier-swap: the figure hands between the voices
 │   ├─ rules    R.metricConsonance{global}  R.roleBraid{global}  R.noParallels{global}
 │   ├─ op       cell (2,-3)  develop=state  swap every 2 bars
-│   ├─ b7  V.subject  soprano-led  C:V  D   -> spun_gesture
-│   ├─ b8  V.subject  soprano-led  C:I  T   -> spun_gesture
-│   ├─ b9  V.subject  bass-led     C:IV PD  -> spun_gesture   (hands to bass)
-│   ├─ b10 V.subject  bass-led     C:vii D  -> spun_gesture
+│   ├─ b7  F.subject  soprano-led  C:V  D   -> spun_gesture
+│   ├─ b8  F.subject  soprano-led  C:I  T   -> spun_gesture
+│   ├─ b9  F.subject  bass-led     C:IV PD  -> spun_gesture   (hands to bass)
+│   ├─ b10 F.subject  bass-led     C:vii D  -> spun_gesture
 │   ├─ realise  spun_gesture /b7-8   32 v0 / 4 v1
 │   └─ realise  spun_gesture /b9-10  4 v0 / 32 v1
 ├─ b11-16 D.sequence.down   spin the cell down the fifths
 │   └─ … (as b1-6) …
 ├─ b17-19 D.pedal   dominant pedal (5^) — the gather into the close
 │   ├─ rules    R.metricConsonance{global}  R.roleBraid{global}  R.noParallels{global}
-│   ├─ op       pedal 5^ (bass V.hold), moving harmony above
-│   ├─ b17 V.arpeggio  soprano-led  C:IV PD -> pedal
-│   ├─ b18 V.arpeggio  soprano-led  C:vii D -> pedal
-│   ├─ b19 V.arpeggio  soprano-led  C:iii T -> pedal
+│   ├─ op       pedal 5^ (bass F.hold), moving harmony above
+│   ├─ b17 F.arpeggio  soprano-led  C:IV PD -> pedal
+│   ├─ b18 F.arpeggio  soprano-led  C:vii D -> pedal
+│   ├─ b19 F.arpeggio  soprano-led  C:iii T -> pedal
 │   └─ realise  pedal  29 v0 / 6 v1
 └─ b20-21 D.close   final PAC (home C)
     ├─ rules    R.picardy{phase:close}  (minor only — inactive: major)
@@ -382,13 +382,13 @@ SCORES  smoothness=0.146  mean_interval=4.30st  harmonic_quality=0.571  key_corr
 
 | module | responsibility |
 |---|---|
-| `src/device_schedule/grammar_recipes.py` | load+validate `base_recipes.yaml` → frozen `Recipes(verbs, devices, rules)`; defensive (must-reject fixtures) |
-| `src/device_schedule/verb_isa.py` | verb primitive → figure-family/behaviour binding table + `bind_verb()` |
+| `src/device_schedule/grammar_recipes.py` | load+validate `base_recipes.yaml` → frozen `Recipes(figures, devices, rules)`; defensive (must-reject fixtures) |
+| `src/device_schedule/figure_isa.py` | figure primitive → figure-family/behaviour binding table + `bind_figure()` |
 | `src/device_schedule/device_isa.py` | device → policy table (`spin`/`pedal`/`cadence`), harmony op + realise policy; drives `_realize` |
-| `src/device_schedule/verb_schedule.py` | planner-side per-bar verb assignment from a device recipe (A005) |
+| `src/device_schedule/figure_schedule.py` | planner-side per-bar figure assignment from a device recipe (A005) |
 | `src/device_schedule/plan_tree.py` | pure `build_plan_tree(...) -> TraceNode` |
 | `src/tracer_tree.py` | generic `TraceNode` + `render_tree` (box-drawing) + `LEGEND` |
-| `data/grammars/device_schedule/base_recipes.yaml` | the shared verb/device/rule vocabulary (data) |
+| `data/grammars/device_schedule/base_recipes.yaml` | the shared figure/device/rule vocabulary (data) |
 
 **Touched**
 
@@ -420,15 +420,15 @@ def trace_tree(self, root: "TraceNode") -> None: ...
 
 ## 10. Honesty ledger (mined vs authored; enforced vs declared)
 
-- **Authored code (the ISA):** verb primitive → figure binding (§3); device policies (§4);
+- **Authored code (the ISA):** figure primitive → figure binding (§3); device policies (§4);
   the box-drawing serialiser; the rule *checkers* are REUSED from `piece_checker` (not
   reimplemented).
-- **Data (`base_recipes.yaml`):** the verb/device/rule bindings, `expands`, scopes. For this pass
+- **Data (`base_recipes.yaml`):** the figure/device/rule bindings, `expands`, scopes. For this pass
   they are **authored-as-data** (the shared vocabulary), NOT yet mined per type. The per-type
-  `expands`/`verb_order` overrides are the next mining target (§11).
-- **`expands` consulted vs descriptive:** consulted where a policy draws (`pedal` upper verb,
+  `expands`/`figure_order` overrides are the next mining target (§11).
+- **`expands` consulted vs descriptive:** consulted where a policy draws (`pedal` upper figure,
   `close` tells); descriptive for `spin` (the figure IS the invariant cell — the operator's
-  conviction, not a drawn verb).
+  conviction, not a drawn figure).
 - **Rules enforced vs declared:** global rules ENFORCED by `piece_checker` (post-realisation,
   D012 tiers); `R.roleBraid`/`R.picardy` are realisation LEVERS wired where they bite; ALL rules
   are DECLARED in the grammar and SURFACED in the trace with their scope, and an inactive scope
@@ -445,13 +445,13 @@ def trace_tree(self, root: "TraceNode") -> None: ...
 - **Real `D.imitate`** (two-voice paired statement/answer): not in the fortspinnung transition
   matrix, so unreachable for this type; belongs to the `imitative` type → the analyser/type roadmap
   (`grammar_analyser-pivot`), tracked when that type is executed.
-- **Per-type mined verb recipes** (`expands`/`verb_order` per type, overriding `base_recipes.yaml`):
-  requires the analyser to emit verb recipes per type (schema §5 open mining target) → the
+- **Per-type mined figure recipes** (`expands`/`figure_order` per type, overriding `base_recipes.yaml`):
+  requires the analyser to emit figure recipes per type (schema §5 open mining target) → the
   device-analyser TODO.
 - **Mined `span_bars` band drawn per seed** (§1.2): this pass fixes one characteristic span per
   device so R stays the unambiguous length knob; a per-seed draw from a mined `[lo, hi]` band adds
   station-length jitter → the device-analyser TODO (it does not displace R as the length knob).
-- **Spins drawing varied surface verbs FROM the cell** (arpeggio/scale connective tissue derived
+- **Spins drawing varied surface figures FROM the cell** (arpeggio/scale connective tissue derived
   from the identity, per the mined `D.sequence.down` `expands`): kept as identity-only this pass to
   protect the invariant-cell conviction → a marked follow-up once cell-derived figuration exists.
 
@@ -463,13 +463,13 @@ Every unit ships positive+negative technical and positive+negative musical where
 validator ships a fixture it rejects (E007).
 
 - **`grammar_recipes` loader** — positive: `base_recipes.yaml` parses. Negative (must-reject
-  fixtures): unknown verb primitive; unknown device policy; unknown rule checker; malformed scope.
-- **`verb_isa`** — every verb binds to a known figure family; an unbound verb raises.
+  fixtures): unknown figure primitive; unknown device policy; unknown rule checker; malformed scope.
+- **`figure_isa`** — every figure binds to a known figure family; an unbound figure raises.
 - **`device_isa`** — each device → its policy + harmony op; `sequence.up` yields `develop=ascend`,
   `sequence.down` `develop=descend` (negative: they must NOT be equal — falsifies the "seq.up
   folds onto seq.down" defect).
-- **`verb_schedule`** — deterministic per seed; a `spin` device → `[V.subject]×bars`; a `pedal`
-  device draws the upper verb from `expands`.
+- **`figure_schedule`** — deterministic per seed; a `spin` device → `[F.subject]×bars`; a `pedal`
+  device draws the upper figure from `expands`.
 - **Length model / `resolve_total_bars`** (§1.2) — total bars == Σ `span_bars` over the walked
   chain (positive). R is the length knob (negative/monotone): over many seeds, mean length at a
   **low R** (e.g. 0.3) is strictly less than at a **high R** (e.g. 0.95) — falsifies any code path
@@ -514,13 +514,13 @@ minimally with the frozen interfaces preserved. Each is a *narrowing*, not a red
   Only the CALL SITE of `build_plan_tree` moved; no interface changed. The FAULTS/SCORES footer is
   still appended by `get_output` from the stored faults/scores (the gate runs after render).
 
-- **`D.pedal.expands` ships as `{V.arpeggio: 100}`, not the mined `{arpeggio, scale}`.** The
+- **`D.pedal.expands` ships as `{F.arpeggio: 100}`, not the mined `{arpeggio, scale}`.** The
   shipped pedal renderer (`figuration_pedal`) realises the arpeggio family only, so drawing
-  `V.scale` and labelling a bar with it would lie about what the renderer did (D003). The mined
+  `F.scale` and labelling a bar with it would lie about what the renderer did (D003). The mined
   richer distribution + per-bar scale figuration in the gather is deferred -> **finding 0165**
   (renumbered from 0162 at integration -- id collided with master's 0162-degree-pc-rehome).
-  The distributional draw MECHANISM (`verb_schedule.draw_verb`) still ships + is tested (S12); the
-  shipped policies use single-verb expands so the trace stays honest.
+  The distributional draw MECHANISM (`figure_schedule.draw_figure`) still ships + is tested (S12); the
+  shipped policies use single-figure expands so the trace stays honest.
 
 - **`D.imitate` gets a placeholder SPIN recipe.** Real two-voice imitation is deferred (S11) and
   unreachable in the fortspinnung matrix, but the ONE executor also serves the imitative TYPE,

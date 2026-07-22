@@ -1,11 +1,11 @@
-"""Cell transformation vocabulary -- the verbs of whole-piece-aware planning.
+"""Cell transformation vocabulary -- the figures of whole-piece-aware planning.
 
 A planner that develops a piece by BORROWING earlier material and transforming it
 into a related new idea (operator ruling 2026-07-21) needs a closed vocabulary of
 pure transforms on ``GestureCell`` (signed diatonic intervals + coupled rhythm).
-Each verb preserves at least one dimension of its source -- rhythm under pitch
+Each figure preserves at least one dimension of its source -- rhythm under pitch
 transforms, contour under transposition, interval content under retrograde -- so a
-derived idea stays RELATED, never arbitrary. Transposition/sequencing needs no verb
+derived idea stays RELATED, never arbitrary. Transposition/sequencing needs no figure
 here: the spun render engine seats a cell per harmony, so a degree-shifted
 ``FigurationSpec.progression`` transposes for free.
 
@@ -31,7 +31,7 @@ from theory.sg_constants_tables import SLOTS_PER_WHOLE_NOTE
 
 # The composed grid unit (1/16): NO composed duration may sit below it -- 32nd-level
 # speed is ornament-sign / humanisation territory (standing ruling; score_source
-# asserts the grid). The ornament verb's written-out mordent therefore runs at the
+# asserts the grid). The ornament figure's written-out mordent therefore runs at the
 # grid unit itself, and diminution refuses a cell it would push off the grid.
 _GRID_UNIT: Fraction = Fraction(1, SLOTS_PER_WHOLE_NOTE)
 _ORNAMENT_NOTE_VALUE: Fraction = _GRID_UNIT
@@ -104,7 +104,7 @@ def augment_cell(*, cell: GestureCell) -> GestureCell:
 
 def can_diminish(*, cell: GestureCell) -> bool:
     """True iff halving keeps every duration on the composed 1/16 grid -- the
-    NON-throwing pre-check the scheduler consults to pick its drive verb (a cell
+    NON-throwing pre-check the scheduler consults to pick its drive figure (a cell
     already running at the grid unit IS the driven density; diminishing it would
     compose illegal 32nds)."""
     return all(d >= _GRID_UNIT * 2 for d in cell.durations)
@@ -117,7 +117,7 @@ def diminish_cell(*, cell: GestureCell) -> GestureCell:
     assert can_diminish(cell=cell), (
         f"diminishing durations {cell.durations} would compose below the 1/16 grid "
         f"(score_source rejects sub-grid durations); the scheduler must pick a "
-        f"drive verb the material supports -- consult can_diminish first."
+        f"drive figure the material supports -- consult can_diminish first."
     )
     return to_cell(pattern=diminish(to_pattern(cell=cell)))
 

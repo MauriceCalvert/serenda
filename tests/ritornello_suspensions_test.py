@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-import grammar.verbs.ritornello.verb_registry  # noqa: F401 (registers the verbs)
+import grammar.figures.ritornello.figure_registry  # noqa: F401 (registers the figures)
 from common.constants import (
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_STEP_MAX_SEMITONES,
@@ -21,9 +21,9 @@ from common.constants import (
 from common.domain import CadenceSpec, Note
 from grammar.render_dispatch import render_segment
 from grammar.tables import parse_cells
-from grammar.verbs.ritornello.grid_builder import build_grid
-from grammar.verbs.ritornello.plan_builder import plan_movement
-from grammar.verbs.ritornello.suspension import emit_suspension
+from grammar.figures.ritornello.grid_builder import build_grid
+from grammar.figures.ritornello.plan_builder import plan_movement
+from grammar.figures.ritornello.suspension import emit_suspension
 
 _HOME = "G"
 _SEED = 42

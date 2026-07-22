@@ -25,17 +25,17 @@ from analysis.io.worksets import default_corpus, load_workset, select_workset, w
 
 
 def report(g: dict) -> str:
-    """Render the schedule + verb-order tables of a grammar dict as a printable report."""
+    """Render the schedule + figure-order tables of a grammar dict as a printable report."""
     lines = ["== SCHEDULE: device -> device (prob, n); START/END bracket the piece =="]
     for a in ["START", "D.imitate", "D.trade", "D.sequence.down", "D.pedal", "D.modulate",
               "D.solo", "D.close"]:
         if a in g["schedule"]:
             top = "  ".join(f"{b}={pr}" for b, pr, _ in g["schedule"][a][:4])
             lines.append(f"  {a:16s} -> {top}")
-    lines.append("\n== VERB-ORDER within each device (mean rel-pos 0=start..1=end) ==")
+    lines.append("\n== FIGURE-ORDER within each device (mean rel-pos 0=start..1=end) ==")
     for dn in ("D.imitate", "D.trade", "D.sequence.down", "D.pedal", "D.close"):
-        if dn in g["verb_order"]:
-            seq = " -> ".join(f"{vn.replace('V.','')}@{pos}" for vn, pos, _ in g["verb_order"][dn])
+        if dn in g["figure_order"]:
+            seq = " -> ".join(f"{vn.replace('V.','')}@{pos}" for vn, pos, _ in g["figure_order"][dn])
             lines.append(f"  {dn:16s}: {seq}")
     return "\n".join(lines)
 
@@ -58,7 +58,7 @@ def _subset_to_workset(pieces: list[dict], workset_name: str, corpus_dir: str,
 def main() -> None:
     ap = argparse.ArgumentParser(description="Device analyser Part 3: discovery JSON -> grammar.")
     ap.add_argument("--discovery", required=True,
-                    help="Part-2 discovery JSON (verbs/devices/rules + bars per piece)")
+                    help="Part-2 discovery JSON (figures/devices/rules + bars per piece)")
     ap.add_argument("--workset", default=None,
                     help="subset the discovery to this work-set's pieces (analysis/worksets/)")
     ap.add_argument("--corpus", default=default_corpus(),

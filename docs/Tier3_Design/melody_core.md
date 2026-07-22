@@ -326,7 +326,7 @@ form/surface, ear-gate, don't merge until the operator auditions.
 ## 10. What this does NOT address (honest gaps)
 
 1. **No automated "nice" oracle — and no single-piece ruler either.** Stages 1–2 are
-   gated on the operator's ear. The #0118 gesture-verb discriminator is `open`,
+   gated on the operator's ear. The #0118 gesture-figure discriminator is `open`,
    validated as a *method* only: research-only code (`gestures/research/validate_method2.py`,
    Deliverable 1 to promote it = undone), no pytest fixtures, not wired into any
    pipeline. Crucially it is **corpus-vs-corpus** (needs ~30+ pieces/composer for

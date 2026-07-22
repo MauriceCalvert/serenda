@@ -1,7 +1,7 @@
-"""The `scale` runner primitive -- V.scale (recipe_driven_realizer.md S5.2).
+"""The `scale` runner primitive -- F.scale (recipe_driven_realizer.md S5.2).
 
 ONE run: N consecutive DIATONIC positions stepping one direction (|delta| <= a whole tone), so the
-run re-DETECTs as V.scale. N and grain come from the mined recipe; the mined `direction` sets the
+run re-DETECTs as F.scale. N and grain come from the mined recipe; the mined `direction` sets the
 sign. The first note is the bar chord's root (a chord tone), so no dissonance is leapt into (R015).
 Every pitch is an EXPLICIT diatonic position (L025); the last note truncates at bar_end (R016).
 """
@@ -15,7 +15,7 @@ from realizer.realize_resolve import resolve_currency, resolve_direction, resolv
 
 
 def realize_scale(ctx: RealizeCtx) -> list[RawNote]:
-    """Realize one V.scale run at `ctx.bar_start`, stepping from the chord root."""
+    """Realize one F.scale run at `ctx.bar_start`, stepping from the chord root."""
     n = resolve_run_len(ctx=ctx)
     denom = resolve_currency(ctx=ctx)
     step = -1 if resolve_direction(ctx=ctx) == "down" else 1

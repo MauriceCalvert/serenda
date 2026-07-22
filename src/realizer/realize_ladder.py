@@ -3,7 +3,7 @@
 A monotonic chord-tone sweep is laid on a ladder of the bar chord's TRIAD tones (root/3rd/5th)
 tiled octave by octave upward from the bar's `fig_base_pos`. Using the triad (not the 7th chord)
 keeps every adjacent rung a third or wider apart, so a monotonic run is a chord-tone LEAP run (the
-V.arpeggio predicate) AND osc-clean by construction (no rung ever equals the rung two positions
+F.arpeggio predicate) AND osc-clean by construction (no rung ever equals the rung two positions
 away). `rung` may be negative (a descending run reaches below the base). Every position is EXPLICIT
 (octave + degree), never inferred from proximity (L025).
 """
