@@ -13,6 +13,7 @@ over the shared spun engine.
 from dataclasses import dataclass
 
 from common.domain import FigurationSpec, GestureCell
+from planner.key_planner import key_at_bar
 from tracer import Tracer
 
 
@@ -32,14 +33,21 @@ class LedgerEntry:
                                   # bar so echo/seq/recall render audibly related
 
 
-def ledger_to_specs(*, entries: list[LedgerEntry], home_key: str) -> list[FigurationSpec]:
+def ledger_to_specs(
+    *, entries: list[LedgerEntry], key_journey: list[tuple[int, str]],
+) -> list[FigurationSpec]:
     """One 1-bar FigurationSpec per entry, carrying its own derived cell -- the shape
     the shared spun render engine eats (machinery inventory 2026-07-21: per-bar specs
-    are already legal; seating, tiling, support and spelling are all downstream)."""
+    are already legal; seating, tiling, support and spelling are all downstream). Each
+    spec's ``from_key`` is the bar's LOCAL key on the modulating journey (``key_at_bar``),
+    matching the grid slot the same bar gets (``plan_harmonic_grid`` keys every bar by
+    ``key_at_bar``) so the render-time ``local_key`` stamp equals the grid's key -- the
+    speller reads a consistent frame (finding 0179, "guess is illegal")."""
     assert entries, "ledger_to_specs: an empty ledger renders nothing; fix the scheduler."
     return [
         FigurationSpec(
-            start_bar=e.bar, bars=1, from_key=home_key, lead_voice=0,
+            start_bar=e.bar, bars=1,
+            from_key=key_at_bar(key_journey=key_journey, bar=e.bar), lead_voice=0,
             progression=(e.degree,), figure_family=e.family, lead_role=e.lead_role,
             spun_cell=e.cell, anchor_bar=e.anchor, elaborate=True,
         )
@@ -47,13 +55,17 @@ def ledger_to_specs(*, entries: list[LedgerEntry], home_key: str) -> list[Figura
     ]
 
 
-def trace_ledger(*, entries: list[LedgerEntry], tracer: Tracer) -> None:
-    """Emit the derivation tree so the trace debugs the piece without source (D003)."""
+def trace_ledger(
+    *, entries: list[LedgerEntry], key_journey: list[tuple[int, str]], tracer: Tracer,
+) -> None:
+    """Emit the derivation tree so the trace debugs the piece without source (D003), each
+    bar tagged with its LOCAL key so the modulation journey is legible from the trace."""
     for i, e in enumerate(entries):
         origin: str = "root idea" if e.source is None else f"<- bar {entries[e.source].bar}"
+        local_key: str = key_at_bar(key_journey=key_journey, bar=e.bar)
         tracer.trace_decision(
             f"L2d Derivation bar {e.bar}: {e.verb} {origin} "
-            f"(deg {e.degree}, {e.family}/{e.lead_role}, cell {e.cell.intervals})"
+            f"({local_key} deg {e.degree}, {e.family}/{e.lead_role}, cell {e.cell.intervals})"
         )
 
 

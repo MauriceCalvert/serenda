@@ -42,8 +42,9 @@ from figuration.melody_core.head_from_subject import (
     kopfmotiv_seats,
 )
 from planner import arc_planner, cadence_planner
-from planner.derivation_scheduler import build_derivation_ledger
+from planner.derivation_scheduler import build_derivation_ledger, derivation_regions
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.key_planner import dominant
 from planner.material_ledger import LedgerEntry, ledger_to_specs, trace_ledger
 from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
@@ -91,9 +92,13 @@ class PreludeDerivationModel(FigurationModel):
         self, *, merged: dict, mode_key: str, tonic: str, dominant_label: str,
         answer_interval: int, seed: int, scope: str,
     ) -> list[str]:
-        # One home key: the travel is the derivation chain + the fifths walk inside the
-        # grid, not key modulation -- so no interior cadence exists to stamp (D017).
-        return [tonic]
+        # Home -> dominant -> home: an audible passing key journey (Task 2, corpus-grounded --
+        # the D-minor little preludes bach.db 926/935/940 tour the dominant and return home
+        # ~0.80, no interior cadence). plan_spine anchors the bar boundaries to the derivation
+        # REGIONS (region-aligned, not blind-proportional, so the tonal return coincides with
+        # the thematic reprise), and keeps the single final cadence (D017: one close). This
+        # label list also fills brief.subject_key_path for any incidental consumer.
+        return [tonic, dominant_label, tonic]
 
     def resolve_total_bars(
         self, *, brief: ResolvedBrief, requested: int | None,
@@ -113,8 +118,11 @@ class PreludeDerivationModel(FigurationModel):
         templates_path: Path, inversion_interval: int, cadence_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
-        # A continuous prelude: one key, one final PAC (D017) -- the variation model's
-        # spine shape without the ground's fixed-template pin.
+        # A continuous prelude with an audible passing key journey (Task 2): home ->
+        # dominant -> home, ONE final cadence (D017). The single explicit final cadence (home)
+        # keeps the no-interior-cadence flow; the journey re-keys the grid bar-by-bar
+        # (plan_harmonic_grid uses key_at_bar) so the figure travels to the dominant and back
+        # without any medial stamp.
         policy: CadencePolicy = load_policy(CADENCE_POLICY_PATH)
         cadences: list[CadenceSpec] = [
             cadence_planner.build_cadence_spec(
@@ -125,7 +133,19 @@ class PreludeDerivationModel(FigurationModel):
                 inversion_interval=inversion_interval, cadence_rng=cadence_rng,
             ),
         ]
-        return [(1, brief.home_key)], cadences
+        # Anchor the key boundaries to the derivation REGIONS (shared source of truth with
+        # build_derivation_ledger, so the tonal plan and the derivation plan cannot drift):
+        # depart into the dominant mid-development, RETURN home at the reprise start -- so the
+        # thematic reprise and the tonal return coincide (a modal v->i home). No jitter: the
+        # boundaries must land exactly on the region bars.
+        body_end: int = total_bars - cadences[-1].bars
+        regions = derivation_regions(body_end=body_end)
+        home: str = brief.home_key
+        dom: str = dominant(key=home)
+        key_journey: list[tuple[int, str]] = [
+            (1, home), (regions.dom_start, dom), (regions.reprise_start, home),
+        ]
+        return key_journey, cadences
 
     def build_sections(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
@@ -147,12 +167,12 @@ class PreludeDerivationModel(FigurationModel):
             entries: list[LedgerEntry] = build_derivation_ledger(
                 head=cell_from_subject_pair(pair=candidate),
                 cs_body=cs_body_cell_from_subject_pair(pair=candidate),
-                body_end=body_end, content_rng=content_rng,
+                body_end=body_end, key_journey=key_journey, content_rng=content_rng,
             )
             if not all(cell_reach_ok(cell=e.cell) for e in entries):
                 return False
             specs: list[FigurationSpec] = ledger_to_specs(
-                entries=entries, home_key=brief.home_key,
+                entries=entries, key_journey=key_journey,
             )
             grid: HarmonicGrid = plan_harmonic_grid(
                 key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
@@ -173,7 +193,7 @@ class PreludeDerivationModel(FigurationModel):
             seats=seats,
             what="derivation prelude: head+CS-body roots, derived-cell reaches, per-bar grid seats",
         )
-        trace_ledger(entries=found["entries"], tracer=tracer)
+        trace_ledger(entries=found["entries"], key_journey=key_journey, tracer=tracer)
         validate_figuration_invariants(
             figurations=found["specs"], cadences=cadences, total_bars=total_bars,
         )
