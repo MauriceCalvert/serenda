@@ -34,10 +34,44 @@ python tools/compose.py --genre prelude_fortspinnung --home-key C --seed 1007 --
 ```
 then measure the max adjacent leap of voice 0.
 
-## Fix direction (not built)
+## Root cause (2026-07-22 analysis — a POST-HOC octave clamp cannot fix it)
 
-Root-cause the spun upper-voice register seat for the applied-dominant / spun-gesture
-family: the octave placement of successive spun cells is not clamped to the ≤2-octave
-adjacency budget the checker/gate expects. Fix at the register-seat source (where the
-spun cell is octave-placed against the prior peak), not by post-hoc clamping. Out of
-scope for the verb→figure rename and the minor_affinity fix; filed for its own pass.
+Instrumented the exact seam: voice 0 (the figure) leaps p54 (end of the bar-19–21
+spun_suspension span) → p81 (start of the bar-22 spun_parallel span). A whole-octave shift
+of the bar-22 figure (the sanctioned shape-preserving repair) **cannot move it**:
+
+```
+prev=54 first=81  bar span=[60,81] (21 st wide)  fig compass=[53,89]
+  shift -12 -> bottom 48 < 53 (underflow);  shift +12 -> top 93 > 89 (overflow)
+```
+
+The drawn cell's bar span (21 st) leaves exactly **one** born-in octave in the figure
+instrument's 3-octave compass, and that octave sits 27 st above the previous span's low
+close. The only *connecting* seat (first ∈ [74,78]) is a **3-semitone**, non-octave shift,
+which breaks the cell's chord-tone alignment (harmony) — illegal. So the seam is
+**unfixable at render time by octave transposition**; it is a **draw-time feasibility**
+problem (L021).
+
+It is also a genuine **regression of [[0186-gestureseed-missing-minor-affinity-field]]**:
+before that fix, 1007/C drew a *narrower* head and passed at 24 st; the now-active
+`minor_affinity` mode-bias selects a wide-reach head whose cell has no seam-connecting
+octave. This is the same class as the deferred #0175 (cross-span figure register): its
+clean fix (seed each span from the previous span's close) was built and **reverted** —
+it introduced `exposed_second` faults and needs the seam-veto of #0177.
+
+A verified-and-reverted attempt (this branch, discarded): thread the previous span's last
+figure pitch across the seam and octave-clamp the first bar (with the support re-seating).
+It is correct in principle and byte-neutral off the device_schedule path, but the compass
+lock above defeats it on this exact seam (shift bounded to 0). Kept out.
+
+## Fix direction (options for the operator — all ear-gated, none built)
+
+1. **Draw-time gate (root, recommended).** Extend the head/cell seat gate (#0163
+   `cell_seats_spans`, which `minor_affinity` now feeds) to also reject a cell that cannot
+   seat within two octaves of its neighbouring spans, so `choose_head` picks a
+   seam-connecting head. Changes which head is drawn → the operator's ear judges.
+2. **Cross-span seat continuity (the deferred #0175 rework).** Seat each span's figure
+   opening from the previous span's closing register (not post-hoc), which needs the #0177
+   seam-veto to avoid the `exposed_second` faults that reverted it before.
+3. **Accept** as the residual of deferred #0175 and mark the test an expected-limitation
+   gate for the incomplete spun-applied-dominant feature.
