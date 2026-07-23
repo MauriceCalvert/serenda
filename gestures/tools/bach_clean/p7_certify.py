@@ -27,6 +27,7 @@ def certify(conn: sqlite3.Connection, phase_reports: dict[str, dict]) -> str:
     _assert_every_piece_has_meter(conn)
     _assert_voices_valid(conn)
     _assert_instruments_period(conn)
+    _assert_bars_scrubbed(conn)
     return _render(conn, phase_reports)
 
 
@@ -41,6 +42,19 @@ def _assert_every_piece_has_meter(conn: sqlite3.Connection) -> None:
         "SELECT COUNT(*) FROM tPiece p WHERE NOT EXISTS "
         "(SELECT 1 FROM tTimeSignature s WHERE s.piece = p.ID)").fetchone()[0]
     assert missing == 0, f"{missing} kept pieces have no time signature"
+
+
+def _assert_bars_scrubbed(conn: sqlite3.Connection) -> None:
+    """Every rebarred (non-``bar_unreliable``) piece's max bar fits its span -- proves the
+    stray garbage bars that inflated ``max(bar)`` were scrubbed (#0155 rebar)."""
+    bad = conn.execute(
+        "SELECT COUNT(*) FROM (SELECT MAX(n.bar) mb, MAX(n.Offset) mo, "
+        "  s.numerator * 1.0 / s.denominator bl "
+        "  FROM tNote n JOIN tTrack t ON n.track = t.ID "
+        "  JOIN tTimeSignature s ON s.piece = t.piece "
+        "  WHERE t.piece NOT IN (SELECT piece FROM tMeta WHERE type = 'bar_unreliable') "
+        "  GROUP BY t.piece) WHERE mb > mo / bl + 2").fetchone()[0]
+    assert bad == 0, f"{bad} rebarred pieces keep an out-of-span bar (stray survived the rebar)"
 
 
 def _assert_voices_valid(conn: sqlite3.Connection) -> None:

@@ -1,23 +1,26 @@
 """Phase 6 -- Hygiene, meta, views (spec S5). Populate ``tTimeSignature`` from the
-derived meter, set ``keypitch``/``keymode`` from the catalogue-authoritative key, drop
-the dead ``optimalquantiser`` meta, and rebuild ``vNote``/``vPiece`` (quantise-error
-machinery stripped) plus the new ``vWork``.
+derived meter, set ``keypitch``/``keymode`` from the catalogue-authoritative key, scrub
+the corrupt upstream ``tNote.bar`` (rebar from Offset + metre; flag metre-suspect pieces
+-- #0155), drop the dead ``optimalquantiser`` meta, and rebuild ``vNote``/``vPiece``
+(quantise-error machinery stripped) plus the new ``vWork``.
 """
 from __future__ import annotations
 
 import sqlite3
 
+from tools.bach_clean import rebar
 from tools.bach_clean.views import VNOTE, VPIECE, VWORK
 
 _DEFAULT_NUM, _DEFAULT_DEN = 4, 4      # fallback meter for a piece missing timenum/den
 
 
 def run(conn: sqlite3.Connection) -> dict[str, int]:
-    """Returns {'meters','default_meter','keys_set'}."""
+    """Returns {'meters','default_meter','keys_set','rebarred','flagged_metre','notes_fixed'}."""
     conn.execute("DELETE FROM tMeta WHERE type = 'optimalquantiser'")
     report = {"meters": 0, "default_meter": 0, "keys_set": 0}
     _set_keys(conn, report)
     _populate_time_signature(conn, report)
+    report.update(rebar.run(conn))                  # scrub tNote.bar (needs tTimeSignature)
     for name in ("vNote", "vPiece", "vWork"):
         conn.execute(f"DROP VIEW IF EXISTS {name}")
     for ddl in (VNOTE, VPIECE, VWORK):
