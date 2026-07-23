@@ -226,11 +226,7 @@ affect          ::= name: STRING
                     mode: "major" | "minor"
                     key_character: "dark" | "bright"
                     key_set: [KEY_STRING+]
-                    interval_vocabulary:
-                      step_bias: FLOAT
-                      max_leap_semitones: INT
-                      ascending_bias: FLOAT
-                      chromaticism: "none" | "chromatic_passing" | "augmented_sixth"
+                    interval_vocabulary: IntervalVocabulary
                     contour: "arch" | "ascending" | "descending" | "mixed"
                     notes_per_bar: [POS_INT, POS_INT]
                     rhythmic_archetype: "running" | "dotted" | "suspensive" | "mixed"
@@ -361,8 +357,8 @@ reward          ::= name: STRING
 - Duration sums must equal `bars × bar_length`
 - `EntrySpec.bar` must be ≥ 1
 - `CadenceSpec.bar` must be ≥ 1
-- All MIDI pitches must be in 0–127
-- All degrees must be in 1–7 (0 for rest)
+- All MIDI pitches must be valid concert-pitch MIDI integers per definitions.md §8.
+- All degrees must follow the diatonic degree convention in definitions.md §6.
 
 ## Referential Constraints
 

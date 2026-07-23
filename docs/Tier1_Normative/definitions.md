@@ -372,17 +372,22 @@ which is always one of the eight above.
 
 ## Genre (shorthand for a triple)
 
-A **genre** is not a primitive axis. It is shorthand for an
-**Occasion × Form × Idiom** triple (genre_taxonomy.md §2). A bare genre name
+A **genre** is not a primitive axis. In the current code it is shorthand for an
+**Occasion × Form × Idiom** triple (genre_taxonomy.md §2): a bare genre name
 (e.g. `invention`, `prelude`) resolves to a triple through the legality matrix
 `data/taxonomy/legality.yaml`, which supplies the occasion's default Form and —
 where pinned — its default Idiom; the genre preset `data/genres/<name>.yaml`
 supplies its performance defaults (tempo, metre, voices, affect, humanisation).
-The three primitive axes follow.
+The **target** genre parameterisation is `axes.md` (≈20 axes over 5 dimensions),
+where **occasion and form are presets over axes, not axes** (`axes.md` §5/§8) —
+only idiom is an axis; `axes.md` is authoritative on any overlap. The value
+tables below record what the code accepts today.
 
 ## Occasion
 
-The piece's title / rhetorical function — the Occasion axis. Each occasion
+The piece's title / rhetorical function. In the target genre model this is a
+**preset** (a title + constraint-bundle over the axes), not an axis — see
+`axes.md` §5. The value list the code accepts today follows. Each occasion
 belongs to a **group**, has a default Form, a set of legal Forms, and a genre
 preset. The matrix is `data/taxonomy/legality.yaml`; the group set is
 `VALID_OCCASION_GROUPS` (`src/common/constants_taxonomy.py`): `free`,
@@ -428,7 +433,10 @@ reachability of a given Occasion × Form *cell* is tracked in genre_taxonomy.md
 
 ## Form
 
-The spine-grammar of a piece — the Form axis. The closed set is the
+The spine-grammar of a piece. In the target genre model **form is dissolved**:
+it is the bundle opening-gambit + development-strategy + cadence-architecture +
+length — a preset, not a first-class axis (`axes.md` §5/§8). The value list the
+code accepts today follows. The closed set is the
 `composition_model` registry (`src/composition_model/__init__.py`); each value
 equals a model's `name`. Form legality per occasion and each Form's legal-idiom
 set are data (`data/taxonomy/legality.yaml`).
@@ -691,15 +699,16 @@ Single uppercase letter: `A` through `Z`. Invention uses A, B only.
 
 ## Voice Generation Concepts
 
-> **Term deferral.** `vocabulary.md` §7 retires **treatment** → **transform**: a
-> transform derives new material from a theme (augment, invert, retrograde,
-> fragment, …) and a *treatment* is a recipe that assigns one. That is the
-> canonical term; the `treatment` name and `TREATMENT_VOCABULARY` /
-> `data/treatments/treatments.yaml` below are **retained as-is only because the
-> one-engine unification (A002) that folds treatments into `transform` has not
-> landed yet**. This block documents the values the code accepts *today*. Note
-> also that "Section Labels" (below) label `vocabulary.md`-Sections (rhetorical
-> divisions, §1), not the code's atomic planning tile (see §17).
+> **Term deferral.** Per `axes.md` §5 (resolving finding 0188), `treatment` does
+> **not** rename to `transform` — it **decomposes**: the material-altering part
+> becomes the `follower-transform` axis (using the §7 `transform` primitive) and
+> the voice-configuration part the other four counterpoint axes, so the named
+> treatments below become **presets over the five counterpoint axes**. The
+> `treatment` name, `TREATMENT_VOCABULARY`, and `data/treatments/treatments.yaml`
+> are **retained as-is only because the A002 one-engine unification has not landed
+> yet**; this block documents the values the code accepts *today*. See `axes.md`
+> §5/§9. Note also that "Section Labels" (below) label `vocabulary.md`-Sections
+> (rhetorical divisions, §1), not the code's atomic planning tile (see §17).
 
 Three distinct concepts, previously conflated under "treatment":
 

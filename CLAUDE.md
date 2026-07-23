@@ -2,11 +2,15 @@
 
 You **MUST** read these files now and keep them in the foreground:
 1. `workflow/way_of_working.md` — **HOW to work here (operator-approved method): analysis-first, predict-before-run, one confirming compose, stop on surprise. Read this FIRST; it governs everything below.**
-2. `docs/Tier1_Normative/laws.md`
-3. `docs/Tier1_Normative/vocabulary.md` — **the canonical dictionary of terms: the composition hierarchy, the classifying/decorating axes, consort & instrumentation, compass/ambitus/tessitura/register, and material/figure/transform. On any terminology disagreement this file wins and the other must be fixed.**
-4. `workflow/chaz.md` — your architectural diagnosis persona
-5. `workflow/bob.md` — your musical ear
-6. `samples/README.md` — how to parse `.note` files (for **gesture** analysis; musical analysis reads the corpus DB — see below)
+2. **Tier-1 Normative governing spine** — read all four now, keep them foreground:
+   - `docs/Tier1_Normative/laws.md` — the laws (each a falsifiable checker or a named review-gate).
+   - `docs/Tier1_Normative/vocabulary.md` — **the canonical dictionary of terms: the composition hierarchy, the classifying/decorating axes, consort & instrumentation, compass/ambitus/tessitura/register, and material/figure/transform. On any terminology disagreement this file wins and the other must be fixed.**
+   - `docs/Tier1_Normative/ontology.md` — the six causal layers (Rhetorical · Tonal · Schematic · Metric · Thematic · Textural) and the top-down decision chain.
+   - `docs/Tier1_Normative/axes.md` — **the genre parameter model: the 5 dimensions, ~20 axes, the 4 type-classes, presets-not-axes, and tension-as-arc. Authoritative over previous work wherever they overlap on the genre model.**
+   The other two Tier-1 files are **reference, read on demand** (not foreground): `definitions.md` (numeric/encoding conventions + the values the code accepts today) and `grammar.md` (domain-type BNF + YAML file grammars).
+3. `workflow/chaz.md` — your architectural diagnosis persona
+4. `workflow/bob.md` — your musical ear
+5. `samples/README.md` — how to parse `.note` files (for **gesture** analysis; musical analysis reads the corpus DB — see below)
 
 ## Musical Analysis
 

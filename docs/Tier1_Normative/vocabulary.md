@@ -46,16 +46,26 @@ piece — it sequences movements, each its own piece. [target]
   modulations live in the **body**, not here. (Called "close" in code today —
   `D.close`, the `final` cadence slot.)
 
-## 3 · The classifying triple + the decorating axes
+## 3 · Genre terms — occasion · form · idiom · affect · consort
 
-A piece is a point on **five axes**. Three **classify** it (a "genre" is a named triple):
+A genre is a **correlated signature across the five dimensions / ~20 axes of
+axes.md** (rhetoric · metre · tonality · counterpoint · surface), never a triple
+of classifying axes. For the genre parameter model, **axes.md is authoritative**.
+The terms below are defined here; whether each is an axis or a preset defers to
+axes.md §5:
 
-- **Occasion** — the title / rhetorical function (prelude, fugue, minuet…).
-- **Form** — the spine-grammar = the `composition_model`. Never a synonym for the piece.
-- **Idiom** — the surface manner (broken_chord, chromatic, arioso…).
-
-Two **decorate** it, orthogonally: **Consort** (§5) and **Affect** (the Affekt —
-freude, klage… — that colours key, contour, tension).
+- **Occasion** — a title + constraint-bundle (rhetorical function: prelude, fugue,
+  minuet…). A **preset** (a label / macro over the axes), not an axis (axes.md §5).
+- **Form** — a **preset**, not a classifying axis: it is **dissolved** into the
+  bundle `opening-gambit + development-strategy + cadence-architecture + length`
+  (axes.md §5/§8 supersedes form as a chooseable class). The name
+  `composition_model` denotes this bundle; still never a synonym for the piece.
+- **Idiom** — the surface manner (broken_chord, chromatic, arioso…): a real
+  surface axis (axes.md §3).
+- **Affect** — the Affekt (freude, klage…) macro that expands into mode, density,
+  surface-rhythm, contour, tempo-character and the tension shape. A **preset**,
+  not an axis (axes.md §5).
+- **Consort** (§5) — the render group, orthogonal.
 
 ## 4 · Voice, Beat — not containers
 
@@ -116,10 +126,13 @@ a **figure** (from harmony) or a **transform** (on material). A **treatment** is
 recipe that assigns a transform (a family of transforms). The code's mined / device-ISA
 verb tokens have been renamed to **figures**: the opcode namespace is now `F.` (`F.arpeggio`,
 `F.scale`, `F.subject`…), the grammar package is `src/grammar/figures/`, and the mined
-recipe file is `figure_recipes.yaml` (rename landed 2026-07-22). [target: `treatment`
-becomes **transform** under one engine (A002) — deferred to the engine-unification;
-today only the four material-transform treatments (inversion / augmentation / diminution /
-fragmentation) are true transforms, the rest are voice-configuration recipes.]
+recipe file is `figure_recipes.yaml` (rename landed 2026-07-22). A **treatment** is a **preset** over the five counterpoint axes (material-source ·
+time-offset · pitch-offset · follower-transform · lead — axes.md §5/§6). Under A002 it
+does **not** *rename* to `transform`; it **decomposes** (finding 0188): the
+material-altering part is the `follower-transform` axis, which uses the §7 `transform`
+primitive; the voice-configuration part is the other four counterpoint axes. The four
+material-transform treatments (inversion / augmentation / diminution / fragmentation)
+are follower-transform values; the rest are voice-configuration presets.
 
 ## 8 · Reserved & retired words
 

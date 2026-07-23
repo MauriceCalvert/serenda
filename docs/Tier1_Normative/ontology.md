@@ -1,7 +1,7 @@
 # Ontology
 
 This document defines the layered architecture of baroque composition.
-All terminology is defined in definitions.md.
+All terminology is defined in vocabulary.md (the canonical dictionary of terms); numeric / encoding conventions and permitted values are in definitions.md.
 
 ---
 
@@ -42,10 +42,9 @@ visits multiple **key areas** (confirmed by cadence). All other keys
 are heard relative to the home key.
 
 Constraints: major → first goal must be V; minor → first goal
-typically III; the final cadence must be a distinctly audible cadence
-in the home key (operator ruling 2026-07-21) — commonly authentic to
-I/i, but any genuine cadence (including a Phrygian or half-close, with
-decorations as Bach uses them) may close the piece; it need not be a PAC.
+typically III; the piece must close the home key with a genuine,
+distinctly audible cadence — the cadence type is free (the exact
+final-cadence rule is owned by laws.md D017).
 
 ### Layer 3: Schematic
 
@@ -94,15 +93,19 @@ schema's harmonic implications.
 
 | Aspect | Value |
 |--------|-------|
-| Units | Voices, treatments |
+| Units | Voices, and how they relate (the counterpoint axes) |
 | Governs | Who does what, how voices relate |
 | Why | Rhetoric: imitation = learned/serious; homophony = direct/emphatic |
 | Sources | Fux (counterpoint), common practice |
 
-Key distinctions: **voice** = horizontal melodic strand; **part** =
-music assigned to a performer (may contain multiple voices);
-**treatment** = how subject is deployed; **transformation** = how
-notes are altered.
+Key distinctions: **voice** = horizontal melodic strand (see
+vocabulary.md §4); **part** = music assigned to a performer (may
+contain multiple voices). A **treatment** does not rename to `transform`
+— it **decomposes** (axes.md §5, finding 0188): a treatment is a
+**preset** over the five counterpoint axes (material-source ·
+time-offset · pitch-offset · follower-transform · lead), and the
+note-altering part is the **follower-transform** axis (the
+vocabulary.md §7 `transform` primitive).
 
 ---
 
