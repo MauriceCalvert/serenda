@@ -83,7 +83,7 @@ milestone-1 approach, not reasons to stop:
 
    *Key inference:* `all.db` carries `inferpitch` for only ~38% of these pieces,
    so the loader falls back to the project's cadence-weighted
-   `InferKeySignature` (vendored) over the opening window when a stored key is
+   `InferKeySignature` (`src/common/keysignature.py`) over the opening window when a stored key is
    absent — tonal Baroque states its home key at the opening, so this recovers
    nearly all pieces (Handel 506/508 keyed). Stored `inferpitch` is still
    preferred where present.
