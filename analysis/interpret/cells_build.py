@@ -74,7 +74,9 @@ def _voice_streams(conn: sqlite3.Connection, pid: int) -> list[tuple]:
     for voice, mel, off in conn.execute(
             "SELECT n.voice, d.mel_interval, n.Offset FROM tNote n JOIN tTrack t ON "
             "n.track = t.ID JOIN tNoteDeco d ON d.note_id = n.ID WHERE t.piece = ? "
-            "ORDER BY n.voice, n.rawOffset", (pid,)):
+            "ORDER BY n.voice, n.Offset, n.midiNote", (pid,)):   # match line.py so the
+                                                                 # interval stream + stored
+                                                                 # offsets share one axis
         acc = streams.setdefault(voice, ([], []))
         acc[0].append(mel)
         acc[1].append(float(off))

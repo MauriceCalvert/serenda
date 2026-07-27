@@ -80,8 +80,8 @@ def _voice_streams(conn: sqlite3.Connection, pid: int) -> list[tuple]:
     for voice, mel, off in conn.execute(
             "SELECT n.voice, d.mel_interval, n.Offset FROM tNote n JOIN tTrack t ON "
             "n.track = t.ID JOIN tNoteDeco d ON d.note_id = n.ID WHERE t.piece = ? "
-            "ORDER BY n.voice, n.rawOffset", (pid,)):
-        acc = streams.setdefault(voice, ([], []))
+            "ORDER BY n.voice, n.Offset, n.midiNote", (pid,)):    # match line.py's mel_interval
+        acc = streams.setdefault(voice, ([], []))                # order (Offset, midi)
         acc[0].append(mel)
         acc[1].append(float(off))
     return [(v, ivs, offs) for v, (ivs, offs) in streams.items() if len(offs) > theme.HEAD]
