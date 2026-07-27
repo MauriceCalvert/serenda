@@ -3,6 +3,14 @@
 ``NoteRow`` is the pristine per-note datum the pure decorators operate on. Notes are
 ordered by ``(rawOffset, -midiNote)`` -- the same onset ordering the corpus reader and
 the ``.note`` serialisation use (never let it diverge).
+
+CONTRACT (#0193): that order is an IDENTITY order, matching the `.note` row sequence --
+it is NOT the axis of the values emitted, which are the quantised ``offset``/``duration``.
+The two axes can disagree. Any consumer doing something POSITIONAL (indexing a
+neighbour, taking a window, breaking on an onset) must first re-sort by
+``(offset, midi)``, as ``line.py``, ``figures._by_voice``, ``slices.frames``,
+``nct_context.ordered_voices`` and ``nct_suspension._voice_index`` all do. Reading a
+neighbour straight off this list is the defect #0193 fixed in ``cadence_build``.
 """
 from __future__ import annotations
 

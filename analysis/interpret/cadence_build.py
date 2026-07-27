@@ -82,7 +82,13 @@ def _load_notes(conn: sqlite3.Connection, pid: int) -> list:
         "d.beat_strength, r.local_degree FROM tNote n JOIN tTrack t ON n.track = t.ID "
         "LEFT JOIN tNoteDeco d ON d.note_id = n.ID "
         "LEFT JOIN tNoteRole r ON r.note_id = n.ID "
-        "WHERE t.piece = ? ORDER BY n.rawOffset", (pid,)).fetchall()
+        # (Offset, midiNote) matches line.py:44 and the 3f7fed9 treatment of cells_build /
+        # theme_build. cadence_scan indexes the bass stream POSITIONALLY (bnotes[i-1] is the
+        # approach note) while every value stored here is the quantised Offset -- so ordering
+        # on rawOffset would pick the approach off a different axis than it compares on.
+        # Whole-piece, NOT partitioned by voice: cadence_scan filters to the bass itself, and
+        # _top_deg needs every voice sounding at an offset.
+        "WHERE t.piece = ? ORDER BY n.Offset, n.midiNote", (pid,)).fetchall()
     return [cadence_scan.Note(v, int(m), float(o), float(du), int(b), hd,
             ld, float(bs) if bs is not None else 0.0) for v, m, o, du, b, hd, bs, ld in rows]
 
