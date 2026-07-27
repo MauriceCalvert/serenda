@@ -1,59 +1,53 @@
-"""Recompute ``tNote.bar`` from the reliable quantised ``Offset`` + the piece metre
-(spec S5 hygiene; finding #0155 / memory tnote-bar-reliability-profile). The upstream
-bar is corrupt: sparse stray garbage values on constant-metre pieces (which poison
-``max(bar)`` but leave 98%+ of notes correct), and systematically wrong on metre-changing
-/ free-metre pieces, where a single ``bar_len`` cannot describe the score.
-
-This scrubs each constant-metre piece to ``bar = floor(Offset / bar_len) + 1`` (the
-#0155-validated formula, matching ``analysis/form/form_windows.bar_of``), and FLAGS the
-metre-suspect pieces (``tMeta 'bar_unreliable'``) rather than rebar them wrong -- the DB
-stores one metre per piece, so their true bars need a per-change ``tTimeSignature`` (a
-filed follow-up). Deterministic; ``tNote.bar`` is the only column written.
+"""Recompute ``tNote.bar`` from the reliable ``Offset`` + the authoritative per-change metre
+(``tTimeSignature``, populated from the source MIDI -- #0189). A note's bar accumulates the
+full bars of every EARLIER metre segment plus its position within its own segment, so a
+piece that changes metre (or opens with a pickup) is barred correctly. Metre changes are
+assumed to fall on bar boundaries (they do in the source scores). Deterministic;
+``tNote.bar`` is the only column written. Pieces whose metre could not be read from MIDI are
+flagged ``bar_unreliable`` by the populate step (``midi_populate``), not here.
 """
 from __future__ import annotations
 
+import bisect
 import sqlite3
 
-# a piece whose stored bars disagree with the single-metre recompute on more than this
-# fraction of notes carries metre changes that the one stored metre cannot describe ->
-# flag it, do not rebar it wrong. Constant-metre pieces disagree only on sparse stray
-# notes (<=1%, verified in memory tnote-bar-reliability-profile); >1% is the metre-suspect
-# set (~66 pieces: variations, free-metre recitatives, multi-metre containers).
-_SUSPECT_FRACTION = 0.01
+_EPS = 1e-6
 
 
 def run(conn: sqlite3.Connection) -> dict[str, int]:
-    """Rebar constant-metre pieces; flag metre-suspect + degenerate-metre ones. Counts."""
-    report = {"rebarred": 0, "flagged_metre": 0, "notes_fixed": 0}
-    for pid, num, den in conn.execute(
-            "SELECT piece, numerator, denominator FROM tTimeSignature").fetchall():
-        assert num > 0 and den > 0, f"piece {pid}: bad metre {num}/{den}"
-        if num == 1:                        # a "1/X" metre is not a real signature -- the
-            _flag(conn, pid, "degenerate_meter", report)   # metre was mis-derived, so bar
-        else:                               # AND beat-strength off it are meaningless
-            _rebar_piece(conn, pid, num / den, report)
+    """Rebar every piece from its per-change ``tTimeSignature`` segments. Returns counts."""
+    report = {"rebarred": 0, "notes_fixed": 0}
+    for (pid,) in conn.execute("SELECT ID FROM tPiece").fetchall():
+        _rebar_piece(conn, pid, report)
     conn.commit()
     return report
 
 
-def _rebar_piece(conn: sqlite3.Connection, pid: int, bar_len: float,
-                 report: dict[str, int]) -> None:
-    rows = conn.execute(
-        "SELECT n.ID, n.Offset, n.bar FROM tNote n JOIN tTrack t ON n.track = t.ID "
-        "WHERE t.piece = ?", (pid,)).fetchall()
-    if not rows:
+def _rebar_piece(conn: sqlite3.Connection, pid: int, report: dict[str, int]) -> None:
+    segs = conn.execute("SELECT onset, numerator, denominator FROM tTimeSignature "
+                        "WHERE piece = ? ORDER BY onset", (pid,)).fetchall()
+    rows = conn.execute("SELECT n.ID, n.Offset, n.bar FROM tNote n JOIN tTrack t ON "
+                        "n.track = t.ID WHERE t.piece = ?", (pid,)).fetchall()
+    if not segs or not rows:
         return
-    updates = [(int(off // bar_len) + 1, nid) for nid, off, _ in rows]
-    disagree = sum(1 for (new, _), (_, _, old) in zip(updates, rows) if new != old)
-    if disagree > _SUSPECT_FRACTION * len(rows):
-        _flag(conn, pid, "meter_change", report)
-        return
+    onsets = [float(o) for o, _, _ in segs]
+    cum = _cumulative(segs)
+    updates = [(_bar_at(float(off), segs, onsets, cum), nid) for nid, off, _ in rows]
+    report["notes_fixed"] += sum(1 for (nb, _), (_, _, ob) in zip(updates, rows) if nb != ob)
     conn.executemany("UPDATE tNote SET bar = ? WHERE ID = ?", updates)
     report["rebarred"] += 1
-    report["notes_fixed"] += disagree
 
 
-def _flag(conn: sqlite3.Connection, pid: int, reason: str, report: dict[str, int]) -> None:
-    conn.execute("INSERT INTO tMeta (piece, type, value) VALUES (?, 'bar_unreliable', ?)",
-                 (pid, reason))
-    report["flagged_metre"] += 1
+def _cumulative(segs: list) -> list[int]:
+    """Bars completed before each segment (metre changes fall on bar boundaries)."""
+    cum = [0]
+    for k in range(len(segs) - 1):
+        bar_len = segs[k][1] / segs[k][2]
+        cum.append(cum[-1] + round((segs[k + 1][0] - segs[k][0]) / bar_len))
+    return cum
+
+
+def _bar_at(offset: float, segs: list, onsets: list, cum: list) -> int:
+    i = max(bisect.bisect_right(onsets, offset + _EPS) - 1, 0)
+    bar_len = segs[i][1] / segs[i][2]
+    return cum[i] + int((offset - segs[i][0]) / bar_len + _EPS) + 1

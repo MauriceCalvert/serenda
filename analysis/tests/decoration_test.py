@@ -66,7 +66,7 @@ def check_parallel_fifths_flagged_contrary_not() -> None:
 # ---- line ---------------------------------------------------------------------
 def check_mel_interval_equals_hand_computed() -> None:
     d = line.decorate_line([_n(1, "S", 60, 0.0), _n(2, "S", 62, 1.0), _n(3, "S", 65, 2.0)],
-                           tonic_pc=0, mode="major", timenum=4, timeden=4)
+                           tonic_pc=0, mode="major", segments=[(0.0, 4, 4)])
     d = sorted(d, key=lambda x: x.note_id)
     assert [x.mel_interval for x in d] == [2, 3, None]
     assert [x.leap_or_step for x in d] == ["step", "leap", None]

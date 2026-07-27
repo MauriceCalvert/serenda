@@ -28,7 +28,7 @@ CREATE TABLE tVertical (piece INTEGER, offset REAL, voice_hi TEXT, voice_lo TEXT
     semitones INTEGER, interval_class INTEGER, consonance TEXT);
 CREATE TABLE tHarmony (piece INTEGER, onset REAL, span REAL, root_pc INTEGER, quality TEXT);
 CREATE TABLE tKeyArea (piece INTEGER, bar_lo INTEGER, bar_hi INTEGER, key TEXT, mode TEXT);
-CREATE TABLE tTimeSignature (piece INTEGER, numerator INTEGER, denominator INTEGER);
+CREATE TABLE tTimeSignature (piece INTEGER, numerator INTEGER, denominator INTEGER, onset REAL);
 """
 
 
@@ -42,7 +42,7 @@ def _make_db(path: str) -> None:
     conn.executemany("INSERT INTO tNoteDeco VALUES (?,1,?,?,0)", _DECO)
     conn.executemany("INSERT INTO tHarmony VALUES (1,?,?,?,?)", _HARM)
     conn.execute("INSERT INTO tKeyArea VALUES (1, 1, 2, 'C major', 'major')")
-    conn.execute("INSERT INTO tTimeSignature VALUES (1, 4, 4)")
+    conn.execute("INSERT INTO tTimeSignature VALUES (1, 4, 4, 0.0)")
     conn.commit()
     conn.close()
 

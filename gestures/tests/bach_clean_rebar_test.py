@@ -1,8 +1,6 @@
-"""Falsifiable tests for the tNote.bar rebar hygiene step (spec S5 / E007, #0155).
-
-Accepts: a constant-metre piece with a stray garbage bar is scrubbed to the metre-correct
-value. Rejects: a metre-suspect piece (systematic disagreement with the single-metre
-formula) is FLAGGED and its bars are left untouched -- never silently rebarred wrong.
+"""Falsifiable tests for the segment-aware tNote.bar rebar (spec S5 / E007, #0189). Bar is
+derived from Offset + the per-change tTimeSignature, so a pickup / metre change is barred
+correctly -- a naive single-metre floor would misalign the body after a pickup.
 """
 from __future__ import annotations
 
@@ -14,8 +12,7 @@ _SCHEMA = """
 CREATE TABLE tPiece (ID INTEGER PRIMARY KEY);
 CREATE TABLE tTrack (ID INTEGER PRIMARY KEY, piece INTEGER);
 CREATE TABLE tNote (ID INTEGER PRIMARY KEY, track INTEGER, Offset REAL, bar INTEGER);
-CREATE TABLE tTimeSignature (piece INTEGER, numerator INTEGER, denominator INTEGER);
-CREATE TABLE tMeta (piece INTEGER, type TEXT, value TEXT);
+CREATE TABLE tTimeSignature (piece INTEGER, numerator INTEGER, denominator INTEGER, onset REAL);
 """
 
 
@@ -24,32 +21,23 @@ def _db() -> sqlite3.Connection:
     conn.executescript(_SCHEMA)
     conn.executemany("INSERT INTO tPiece VALUES (?)", [(1,), (2,)])
     conn.executemany("INSERT INTO tTrack VALUES (?,?)", [(10, 1), (20, 2)])
-    conn.executemany("INSERT INTO tTimeSignature VALUES (?,4,4)", [(1,), (2,)])
-    # piece 1: 150 constant-metre notes, bars correct except ONE stray (0.67% < 1%).
-    p1 = [(1000 + i, 10, float(i), i + 1) for i in range(150)]
-    p1[0] = (1000, 10, 0.0, 9999)                          # the stray garbage bar
-    # piece 2: 50 notes whose stored bars follow a DIFFERENT scale (metre-suspect, 98%).
-    p2 = [(2000 + i, 20, float(i), 2 * i + 1) for i in range(50)]
-    conn.executemany("INSERT INTO tNote VALUES (?,?,?,?)", p1 + p2)
+    # piece 1: single 4/4 (bar_len 1.0); 4 notes with WRONG stored bars -> rebar fixes them.
+    conn.execute("INSERT INTO tTimeSignature VALUES (1, 4, 4, 0.0)")
+    conn.executemany("INSERT INTO tNote (ID,track,Offset,bar) VALUES (?,10,?,99)",
+                     [(i, float(i)) for i in range(4)])
+    # piece 2: a 1/4 pickup then a 2/2 body -> the pickup is bar 1, the body starts at bar 2.
+    conn.executemany("INSERT INTO tTimeSignature VALUES (2,?,?,?)", [(1, 4, 0.0), (2, 2, 0.25)])
+    conn.executemany("INSERT INTO tNote (ID,track,Offset,bar) VALUES (?,20,?,0)",
+                     [(10, 0.0), (11, 0.25), (12, 1.25), (13, 2.25)])
     return conn
 
 
-def check_stray_scrubbed_but_meter_suspect_flagged() -> None:
+def check_segment_aware_rebar_handles_pickup() -> None:
     conn = _db()
-    assert rebar.run(conn) == {"rebarred": 1, "flagged_metre": 1, "notes_fixed": 1}
-    # piece 1: the stray 9999 becomes the metre-correct bar 1; the piece is not flagged.
-    assert conn.execute("SELECT bar FROM tNote WHERE ID = 1000").fetchone()[0] == 1
-    assert conn.execute("SELECT COUNT(*) FROM tMeta WHERE piece=1 AND type='bar_unreliable'"
-                        ).fetchone()[0] == 0
-    # reject: piece 2 is flagged and its bars are LEFT UNTOUCHED (not rebarred to floor).
-    assert conn.execute("SELECT COUNT(*) FROM tMeta WHERE piece=2 AND type='bar_unreliable'"
-                        ).fetchone()[0] == 1
-    assert conn.execute("SELECT bar FROM tNote WHERE ID = 2010").fetchone()[0] == 21
-
-
-def check_clean_piece_rebarred_with_nothing_to_fix() -> None:
-    conn = _db()
-    conn.execute("DELETE FROM tNote WHERE track = 20")         # drop the metre-suspect piece
-    conn.execute("UPDATE tNote SET bar = 1 WHERE ID = 1000")   # remove the stray -> all correct
-    rep = rebar.run(conn)
-    assert rep["notes_fixed"] == 0 and rep["flagged_metre"] == 0 and rep["rebarred"] == 1
+    assert rebar.run(conn)["rebarred"] == 2
+    p1 = [b for (b,) in conn.execute("SELECT bar FROM tNote WHERE track=10 ORDER BY Offset")]
+    p2 = [b for (b,) in conn.execute("SELECT bar FROM tNote WHERE track=20 ORDER BY Offset")]
+    assert p1 == [1, 2, 3, 4]                    # single 4/4: the stray 99 bars scrubbed
+    # reject: a naive single-metre floor(offset/bar_len)+1 gives [1,1,2,3] (body misaligned);
+    # segment-aware puts the pickup in bar 1 and the 2/2 body in bars 2..4.
+    assert p2 == [1, 2, 3, 4]

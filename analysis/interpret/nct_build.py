@@ -64,17 +64,15 @@ def _roles_for(conn: sqlite3.Connection, pid: int, run_date: str) -> tuple[int, 
 def _classify_notes(notes: list, deco: dict, ct: dict, pedal: dict, susp: set,
                     areas: list, pid: int, run_date: str) -> tuple[list, int]:
     rows: list = []
-    flagged = 0
     for vnotes in nct_context.ordered_voices(notes).values():
         for i, n in enumerate(vnotes):
             prev = vnotes[i - 1] if i else None
             nxt = vnotes[i + 1] if i + 1 < len(vnotes) else None
             role, flag = _decide(n, prev, nxt, deco, ct, pedal, susp)
             key, deg, infl = nct_context.local_degree(n.bar, areas, n.midi)
-            flagged += int(flag)
             rows.append((n.note_id, pid, role.role, role.confidence, int(flag),
                          key, deg, infl, _METHOD, run_date))
-    return rows, flagged
+    return rows, sum(r[4] for r in rows)
 
 
 def _decide(n, prev, nxt, deco: dict, ct: dict, pedal: dict,
@@ -93,14 +91,10 @@ def _decide(n, prev, nxt, deco: dict, ct: dict, pedal: dict,
 
 
 def _span_arrays(conn: sqlite3.Connection, pid: int) -> tuple[list, list, list]:
-    onsets: list[float] = []
-    ends: list[float] = []
-    pcs: list[frozenset[int]] = []
-    for onset, span, root, qual in conn.execute(_SPAN_SQL, (pid,)):
-        onsets.append(float(onset))
-        ends.append(float(onset) + float(span))
-        pcs.append(chord_pcs(int(root), qual))
-    return onsets, ends, pcs
+    rows = conn.execute(_SPAN_SQL, (pid,)).fetchall()
+    onsets = [float(o) for o, _s, _r, _q in rows]
+    ends = [float(o) + float(s) for o, s, _r, _q in rows]
+    return onsets, ends, [chord_pcs(int(r), q) for _o, _s, r, q in rows]
 
 
 def _chord_map(notes: list, onsets: list, ends: list, pcs: list) -> dict[int, bool | None]:
@@ -117,9 +111,11 @@ def _deco_map(conn: sqlite3.Connection, pid: int) -> dict[int, tuple]:
 
 
 def _meter(conn: sqlite3.Connection, pid: int) -> tuple[int, int]:
-    ts = conn.execute("SELECT numerator, denominator FROM tTimeSignature WHERE piece = ? "
-                      "LIMIT 1", (pid,)).fetchone()
-    return (int(ts[0]), int(ts[1])) if ts else (4, 4)
+    """The coarsest metre (largest bar length) for the pedal bar-length -- avoids the tiny
+    anacrusis metre a pickup piece lists first; a pedal must span at least a full bar."""
+    segs = conn.execute("SELECT numerator, denominator FROM tTimeSignature WHERE piece = ?",
+                        (pid,)).fetchall()
+    return max(segs, key=lambda s: s[0] / s[1]) if segs else (4, 4)
 
 
 def _has_table(conn: sqlite3.Connection, name: str) -> bool:

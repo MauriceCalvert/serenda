@@ -2,7 +2,7 @@
 id: 0189
 slug: per-change-timesignature-schema
 severity: medium
-disposition: open
+disposition: implemented
 scope: gestures/tools/bach_clean
 rules: [E007]
 blocked_by: []
@@ -55,3 +55,30 @@ Audit the T1/T2/T3/T4 decoration+interpret consumers of `tNote.bar` to **respect
 `bar_unreliable` flag** (skip or down-weight flagged pieces) — currently they read `bar`
 unconditionally. See memory `tnote-bar-reliability-profile`, finding
 `workflow/findings/archive/0155-corpus-tnote-bar-unreliable.md`.
+
+## Resolution (2026-07-23)
+
+Fixed at source by reading the authoritative metre from the original MIDI (the operator
+supplied `E:\Music\midi\Bach`; `tPiece.sourceFile` maps 1:1). `mido` (already a dependency
+via `gestures/source/utility/readmidi.py`) parses every time-signature meta event with its
+tick position; ticks convert to whole-note onsets as `tick / (ticks_per_beat * 4)`, aligned
+to the DB `Offset` axis.
+
+- `gestures/tools/bach_clean/midi_meter.py` -- reads `time_signatures(path)` (per-change) +
+  `movement(path)`.
+- `midi_populate.py` -- recreates `tTimeSignature(piece, numerator, denominator, onset)`
+  (multi-row) from the MIDI; the opening metre is anchored to onset 0; a missing/`::mvt`/
+  unreadable file falls back to the single tMeta metre and is flagged
+  `bar_unreliable='fallback_meter'`.
+- `rebar.py` -- now SEGMENT-AWARE: a note's bar accumulates the full bars of every earlier
+  metre segment plus its position in its own segment (a pickup / metre change is barred
+  correctly).
+- `analysis/decoration/line.py` -- `beat_strength`/`on_beat` use the metre in effect at each
+  note's offset (`_meter_at`); `decorate.py` passes the segments.
+
+Full-corpus result: **877 pieces get MIDI metres, only 5 fall back** (the `::mvt` splits);
+`bar_unreliable` drops **113 -> 5**. E.g. BWV1080 Contrapunctus 13b now reads `1/4 pickup ->
+2/2 body -> 3/4 close` (maxbar 72, was a degenerate `1/4`). The full decoration + T7 certify
+gate re-runs GREEN. E007: `gestures/tests/midi_meter_test.py` (synthetic MIDI),
+`bach_clean_rebar_test.py` (segment-aware pickup). Residual: the 5 `::mvt` split movements
+still use a single fallback metre (a per-movement tick-range read would recover them).

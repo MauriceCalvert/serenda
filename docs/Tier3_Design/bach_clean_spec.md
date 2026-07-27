@@ -164,20 +164,23 @@ minimum pitch — no RNG anywhere in the build (reproducibility).
 - **Remove the dead `optimalquantiser` machinery** — the meta is never populated, yet
   `vNote` and `vPiece` reference it (so `vPiece.Quantiser` is always `'missing'`). Drop
   the reference and the quantise-error column from the views.
-- **Populate `tTimeSignature`** (currently empty, 0 rows) from the derived meter for
-  every kept piece. Keep `keypitch`/`keymode` in `tMeta` set to the catalogue-
-  authoritative key.
-- **Rebar `tNote.bar`** from the reliable `Offset` + metre (`bar = floor(Offset/bar_len)
-  + 1`, the #0155-validated formula). The upstream bar is corrupt — sparse stray garbage
-  values on constant-metre pieces (poisoning `max(bar)` but leaving 98%+ of notes right)
-  and systematically wrong on metre-changing / free-metre pieces. So the rebar **scrubs
-  the constant-metre pieces** (fixing the stray notes) and **flags the metre-unreliable
-  ones** with `tMeta 'bar_unreliable'` (value `degenerate_meter` for a `1/X` signature,
-  `meter_change` for >1 % disagreement) rather than rebar them wrong — the DB stores one
-  metre per piece, so their true bars need a per-change `tTimeSignature` (a follow-up).
-  Flagged pieces are kept (their pitch/offset data is intact); bar-dependent analysis
-  excludes them by the flag. ~113 pieces flag; the rest rebar clean (certify: no rebarred
-  piece keeps an out-of-span bar).
+- **Populate `tTimeSignature`** — the AUTHORITATIVE per-change metre, read from each piece's
+  source MIDI (`sourceFile` maps 1:1 to the archive; `mido`). The table is
+  `(piece, numerator, denominator, onset)`, one row per metre change (the upstream extractor
+  kept only the FIRST time signature — #0189). The opening metre is anchored to onset 0; a
+  missing/`::mvt`/unreadable MIDI falls back to the single `tMeta` metre and is flagged
+  `bar_unreliable='fallback_meter'`. Keep `keypitch`/`keymode` in `tMeta` at the
+  catalogue-authoritative key.
+- **Relabel suite movements** — a corpus `occasion='suite'` piece is usually a per-movement
+  file whose MIDI track name carries `<Allemande>` etc. (#0192); read it, retag the occasion
+  to the dance, and rebuild the name. Whole-suite containers without a movement tag stay
+  `suite`.
+- **Rebar `tNote.bar`** SEGMENT-AWARE from `Offset` + the per-change `tTimeSignature`: a
+  note's bar accumulates the full bars of every earlier metre segment plus its position in
+  its own segment, so a pickup / metre change is barred correctly (#0155/#0189). Beat
+  strength (Tier-1 `line.py`) likewise uses the metre in effect at each note's offset. Result:
+  877/882 pieces get MIDI metres, `bar_unreliable` drops **113 → 5** (only the `::mvt`
+  fallbacks). Certify: no piece keeps an out-of-span bar.
 - **Dedup (best-effort).** Duplicate encodings are common (`BWV846` alone maps to 7 DB
   ids). Detect via **`(BWV, occasion)` + approximate note count (±2 %)** — note count
   alone collides across unrelated works and must be anchored to the work identity.
@@ -229,7 +232,7 @@ precede dedup). Within a phase the per-piece work is parallelisable.
 | **3 · Segment** | Split files where catalogue movement-count > 1; rebase trailing movements; assign per-movement occasion/key/`name`; leave attacca joined | split-count = catalogue count; notes conserved; each new piece rebased to bar 1 |
 | **4 · Voice** | Rank tracks by mean MIDI; write S/A/T/B per note (2→S,B; 3→S,A,B; 4→S,A,T,B) | voice ∈ {S,A,T,B}, distinct, count = tracks, register-monotonic, no NULL |
 | **5 · Dedup** | Cluster `(BWV, occasion, ±2 % notes)`; keep canonical; delete redundant; log | no surviving `(BWV, occasion, ±2 %)` collision unless flagged distinct |
-| **6 · Hygiene/views** | Populate `tTimeSignature`; set catalogue keys; **rebar `tNote.bar` from Offset+metre, flag metre-unreliable pieces (#0155)**; strip `optimalquantiser`; rebuild `vWork`/`vNote`/`vPiece` | no out-of-compass note; every piece has a meter; **no rebarred piece keeps an out-of-span bar**; views compile |
+| **6 · Hygiene/views** | Populate per-change `tTimeSignature` + relabel suites **from the source MIDI (#0189/#0192)**; set catalogue keys; **segment-aware rebar of `tNote.bar`**; strip `optimalquantiser`; rebuild `vWork`/`vNote`/`vPiece` | no out-of-compass note; every piece has a meter; **no piece keeps an out-of-span bar**; views compile |
 | **7 · Certify** | Run the full validator suite + reject fixtures; emit clean-DB report (counts by occasion / voice-count / key; deletion / split / dedup logs) | whole suite green; report generated |
 
 ---

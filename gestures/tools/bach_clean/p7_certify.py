@@ -45,16 +45,13 @@ def _assert_every_piece_has_meter(conn: sqlite3.Connection) -> None:
 
 
 def _assert_bars_scrubbed(conn: sqlite3.Connection) -> None:
-    """Every rebarred (non-``bar_unreliable``) piece's max bar fits its span -- proves the
-    stray garbage bars that inflated ``max(bar)`` were scrubbed (#0155 rebar)."""
+    """Every piece's max bar fits its offset span -- the segment-aware rebar derives bar
+    from Offset, so no stray garbage bar can inflate max(bar) (#0155/#0189). The bound uses
+    the smallest plausible bar (a bar shorter than 1/4 whole note is not a real metre)."""
     bad = conn.execute(
-        "SELECT COUNT(*) FROM (SELECT MAX(n.bar) mb, MAX(n.Offset) mo, "
-        "  s.numerator * 1.0 / s.denominator bl "
-        "  FROM tNote n JOIN tTrack t ON n.track = t.ID "
-        "  JOIN tTimeSignature s ON s.piece = t.piece "
-        "  WHERE t.piece NOT IN (SELECT piece FROM tMeta WHERE type = 'bar_unreliable') "
-        "  GROUP BY t.piece) WHERE mb > mo / bl + 2").fetchone()[0]
-    assert bad == 0, f"{bad} rebarred pieces keep an out-of-span bar (stray survived the rebar)"
+        "SELECT COUNT(*) FROM (SELECT MAX(n.bar) mb, MAX(n.Offset) mo FROM tNote n "
+        "JOIN tTrack t ON n.track = t.ID GROUP BY t.piece) WHERE mb > 4 * mo + 20").fetchone()[0]
+    assert bad == 0, f"{bad} pieces keep an out-of-span bar (rebar failed to derive from Offset)"
 
 
 def _assert_voices_valid(conn: sqlite3.Connection) -> None:

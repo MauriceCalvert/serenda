@@ -31,8 +31,10 @@ class NoteDeco:
 
 
 def decorate_line(notes: list[NoteRow], tonic_pc: int, mode: str,
-                  timenum: int, timeden: int) -> list[NoteDeco]:
-    """One ``NoteDeco`` per note."""
+                  segments: list[tuple[float, int, int]]) -> list[NoteDeco]:
+    """One ``NoteDeco`` per note. ``segments`` = the piece's per-change metre
+    ``(onset, numerator, denominator)`` sorted by onset; each note's beat strength uses the
+    metre in effect at its offset (a metre change or a pickup is handled correctly)."""
     bar_start = _bar_starts(notes)
     by_voice: dict[str | None, list[NoteRow]] = {}
     for n in notes:
@@ -44,15 +46,25 @@ def decorate_line(notes: list[NoteRow], tonic_pc: int, mode: str,
             nxt = ordered[i + 1] if i + 1 < len(ordered) else None
             mel = (nxt.midi - n.midi) if nxt is not None else None
             deg, infl = degree(n.midi, tonic_pc, mode)
+            num, den = _meter_at(n.offset, segments)
             pos = n.offset - bar_start[n.bar]
-            beats = pos / (1.0 / timeden)
+            beats = pos / (1.0 / den)
             out.append(NoteDeco(
                 note_id=n.note_id, voice=n.voice, mel_interval=mel,
                 leap_or_step=_leap_or_step(mel),
-                contour=_contour(mel), beat_strength=beat_strength(pos, timenum, timeden),
+                contour=_contour(mel), beat_strength=beat_strength(pos, num, den),
                 on_beat=int(abs(beats - round(beats)) < 1e-6),
                 degree=deg, inflection=infl, pitch_class=n.midi % 12))
     return out
+
+
+def _meter_at(offset: float, segments: list[tuple[float, int, int]]) -> tuple[int, int]:
+    num, den = segments[0][1], segments[0][2]
+    for onset, seg_num, seg_den in segments:
+        if onset > offset + 1e-9:
+            break
+        num, den = seg_num, seg_den
+    return num, den
 
 
 def _bar_starts(notes: list[NoteRow]) -> dict[int, float]:

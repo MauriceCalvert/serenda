@@ -34,7 +34,7 @@ def decorate(db_path: str) -> dict[str, int]:
 
 def _decorate_piece(conn: sqlite3.Connection, pid: int, notes: list[NoteRow],
                     tally: dict[str, int]) -> None:
-    tonic_pc, mode, tnum, tden = _piece_meta(conn, pid)
+    tonic_pc, mode, segments = _piece_meta(conn, pid)
     sl = slices.slices(notes)
     conn.executemany("INSERT INTO tSlice (piece, offset, pitchset, bass_pc, n_sounding) "
                      "VALUES (?,?,?,?,?)",
@@ -54,7 +54,7 @@ def _decorate_piece(conn: sqlite3.Connection, pid: int, notes: list[NoteRow],
                      "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                      [(d.note_id, pid, d.voice, d.mel_interval, d.leap_or_step, d.contour,
                        d.beat_strength, d.on_beat, d.degree, d.inflection, d.pitch_class)
-                      for d in line.decorate_line(notes, tonic_pc, mode, tnum, tden)])
+                      for d in line.decorate_line(notes, tonic_pc, mode, segments)])
     vs = spans.voice_spans(notes)
     conn.executemany("INSERT INTO tVoiceSpan (piece, voice, ambitus_lo, ambitus_hi, "
                      "tessitura_lo, tessitura_hi, register) VALUES (?,?,?,?,?,?,?)",
@@ -80,17 +80,19 @@ def _decorate_piece(conn: sqlite3.Connection, pid: int, notes: list[NoteRow],
         tally[k] += v
 
 
-def _piece_meta(conn: sqlite3.Connection, pid: int) -> tuple[int, str, int, int]:
+def _piece_meta(conn: sqlite3.Connection, pid: int) -> tuple[int, str, list]:
     meta = dict(conn.execute("SELECT type, value FROM tMeta WHERE piece = ? AND "
                              "type IN ('keypitch','keymode')", (pid,)).fetchall())
-    ts = conn.execute("SELECT numerator, denominator FROM tTimeSignature WHERE piece = ? LIMIT 1",
-                      (pid,)).fetchone()
-    tnum, tden = (int(ts[0]), int(ts[1])) if ts else (4, 4)
+    segments = [(float(o), int(n), int(d)) for o, n, d in conn.execute(
+        "SELECT onset, numerator, denominator FROM tTimeSignature WHERE piece = ? "
+        "ORDER BY onset", (pid,))]
+    if not segments:
+        segments = [(0.0, 4, 4)]
     keypitch = str(meta.get("keypitch", "C"))
     tonic = name_to_pc(keypitch) if keypitch in _KNOWN else 0
     mode = str(meta.get("keymode", "major"))
     mode = mode if mode in ("major", "minor") else "major"
-    return tonic, mode, tnum, tden
+    return tonic, mode, segments
 
 
 _KNOWN = frozenset({"C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#",
