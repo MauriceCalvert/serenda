@@ -31,6 +31,31 @@ DEDUP_TOL: float = 0.02
 TIMING_GRID_COARSE: int = 3840
 TIMING_GRID_FINE: int = 23040
 
+# coarsest-first, so the escalation order is the data rather than a hard-coded sequence.
+# `provenance` (which pieces fit) and `requantise` (what to write) MUST pass the same tuple:
+# a piece the flag calls quantisable and the writer cannot read is a contradiction, and
+# requantise asserts against exactly that.
+GRIDS: tuple[int, ...] = (TIMING_GRID_COARSE, TIMING_GRID_FINE)
+
+# a piece carrying either flag is left exactly as found by `requantise`, and is exempt from
+# the certify round-trip gate. Shared by those two modules, hence here rather than private to
+# either: the writer's skip set and the gate's exemption set are the SAME set by construction,
+# and a gate that exempted a different set than the writer skipped would pass vacuously.
+SKIP_META: tuple[str, ...] = ("timing_unreliable", "bar_unreliable")
+
+# D9 doubt budget: a piece whose questionable-note share exceeds this keeps its binary-ladder
+# Duration column untouched; at or below it, the column is rewritten entirely. Operator ruling
+# 2026-07-27. Unlike the offset grids there is NO natural gap in the curve to find -- 0.5% ->
+# 249 pieces, 1% -> 501, 2% -> 631, 5% -> 704 -- so this is a chosen tolerance at the knee,
+# and the arbitrariness is the honest cost of recovering durations at all (spec S3.6 D9).
+DOUBT_BUDGET: float = 0.02
+
+# certify round-trip tolerance, in whole notes. A snapped value is the exact rational the raw
+# value already sat on, so the residual is float representation only -- at the finest grid
+# that is ~1e-6/23040, i.e. four orders below this. A real mis-recognition moves a note by a
+# musical fraction (>= 1/23040 = 4e-5), so nothing wrong can slip under this bar.
+ROUNDTRIP_TOL: float = 1e-9
+
 # a scaled value counts as an integer within this. The grids are exact rationals, so this
 # absorbs float representation only -- never real timing error, which is orders larger.
 TIMING_EPS: float = 1e-6

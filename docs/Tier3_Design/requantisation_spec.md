@@ -159,17 +159,24 @@ tested — requantise writes both columns, so both must be recognisable:
 
 | grid | pieces 100% exact | of 882 |
 |---|---|---|
-| coarse `3840` = 2⁸·3·5 | 851 | 96.5% |
-| **+ fine `23040`** = 2⁹·3²·5 | **874** | **99.1%** |
-| neither → `timing_unreliable` | **8** | **0.9%** |
+| coarse `3840` = 2⁸·3·5 | 869 | 98.5% |
+| **+ fine `23040`** = 2⁹·3²·5 | **876** | **99.3%** |
+| neither → `timing_unreliable` | **6** | **0.7%** |
+
+*(Revised after §3.6: the flag now tests **onsets only**. The first cut also tested
+`rawDuration` against the grid, which was measuring nothing — a gate time sits on the grid
+whenever the sequencer's tick does, since 1/192 and 1/480 both divide 3840. Dropping that
+half moved coarse-exact 851 → 869 and flagged pieces 8 → 6. The two pieces released were
+never damaged; they had been condemned by their gate times.)*
 
 **The fine grid rescues 23 pieces, and they are almost all WTC Book II** (BWV 870–885) — a
 single contiguous contributor block, exactly the per-contributor pattern of §3. Their values
 need one further factor of 2 and of 3, i.e. nested triplet subdivision, not repair.
 
-The remaining 8, worst first: BWV1032 Vivace (10.6% of notes fit), BWV0137 Chorale (35.9%),
+The flagged pieces, worst first: BWV1032 Vivace (10.6% of notes fit), BWV0137 Chorale (35.9%),
 piece 1649 (un-nameable, 80.8%), BWV0137 Chorus (88.4%), BWV0564 Toccata (90.6%), BWV0531
-Prelude (92.3%), BWV0562 Fantasia (96.8%), BWV0568 Prelude (99.5%).
+Prelude (92.3%). *(BWV0562 Fantasia and BWV0568 Prelude appeared here in the first cut and
+were released by the onsets-only revision above.)*
 
 **There is no threshold to tune.** The worst *kept* piece is 100.0% and the best *flagged*
 piece is 99.5% — the predicate is literally "every note fits, or the piece is flagged", which
@@ -180,6 +187,143 @@ piece entirely out of scope. That is the operator-decided trade (no mixed state)
 `timing_exactness` is stored for every piece so the call can be revisited without a re-scan.
 
 Scan cost: 1.3 s over 1,040,073 notes.
+
+---
+
+## 3.6 `rawDuration` is a GATE TIME, not a notated duration *(measured 2026-07-27)*
+
+**Halt lifted 2026-07-27.** This section invalidated the duration half of the project's
+original premise; the design that replaces it is D7/D8/D9 below, ruled by the operator.
+`rawOffset` is unaffected and remains authoritative.
+
+Building Step 4 and running it on a copy of `bach_clean.db` turned the stored `Duration`
+vocabulary from 7 values into **965**, whose second most common value is `11/192` (164,165
+notes, 15.8% of the corpus). That is not a note value. The pattern is unmistakable:
+
+| stored `rawDuration` | notes | true value | shortfall |
+|---|---|---|---|
+| `11/192` | 164,165 | **1/16** | 1/192 |
+| `23/192` | 122,361 | **1/8** | 1/192 |
+| `47/192` | 33,358 | **1/4** | 1/192 |
+| `29/480` | 33,692 | 1/16 | 1/480 |
+| `59/480` | 26,712 | 1/8 | 1/480 |
+| `73/1920` | 9,931 | 1/24 | 7/1920 |
+
+Every one is a clean value minus a **fixed per-file tick** — a sequencer's note-off gap.
+Corroborated independently by inter-onset ratio over 48,179 pairs in 60 pieces:
+`rawDuration / IOI` is ≥0.999 for 51.9% of pairs and in **[0.90, 0.999) for 43.2%**, with p25
+= 0.9583. Notes are systematically released early.
+
+**§2.4 reached the opposite conclusion by measuring the wrong column.** Its "median
+`Duration`/IOI = 1.000, only 6/200 detached" was computed on the *quantised* `Duration`,
+where the upstream quantiser had already rounded the gate back up to the notated value. On
+the raw column the detachment is pervasive. §2.4's *onset*-based findings are unaffected.
+
+### What survives and what does not
+- **`rawOffset` is still authoritative.** Onsets are onsets; §2.3, §3.1 and §3.5 stand, and
+  the 217,713 displaced onsets of §2.2 are still recoverable exactly as designed.
+- **`rawDuration` cannot be read as a rational and written to `Duration`.** Doing so
+  replaces a clean 7-value vocabulary with 965 values of which the second commonest is a
+  detached sixteenth. This is R1 exactly: nothing crashes, and every downstream duration
+  statistic silently becomes an articulation statistic.
+- **§3.5's provenance flag over-claims.** It tested `rawDuration` against the grid, which the
+  gate times happen to satisfy (1/192 and 1/480 both divide 3840). Grid-alignment of a gate
+  time says nothing about notatability, so the flag's duration half is measuring noise. The
+  *offset* half stands, and the 8 flagged pieces remain correctly flagged.
+- **Acceptance criterion 1 is unreachable as written** — recovering "0.375" from a gate time
+  yields `71/192`, not `3/8`.
+
+### Why gate-only recovery was rejected *(measured, 2026-07-27)*
+The obvious repair — estimate the per-file gate constant, add it back, recognise the result —
+was built and measured before being discarded. Fitting both an additive and a multiplicative
+model per piece and taking the better:
+
+- **55 of 882 pieces (6.2%)** recover every note. 161 reach ≥99%.
+- Audited against the onset grid (a recovered duration may never overrun the next same-voice
+  onset), **0.53% of recovered durations are provably wrong** even among the 55 that "pass".
+
+The limit is informational, not algorithmic: a quarter followed by a quarter rest and a
+*staccato* quarter in a running line produce **the same gate time**. Nothing in the MIDI
+separates them. And 90.2% of successful recoveries land exactly on the inter-onset interval
+— i.e. wherever the gate model works, the onsets had already determined the answer. Gate-only
+recovery re-derives what onsets give for free and adds an error rate doing it.
+
+### D7 — the onset axis and the duration axis get DIFFERENT rules *(operator ruling 2026-07-27)*
+D3's whole-piece granularity is right for onsets and fatal for durations, because the two axes
+have different error structures.
+
+- **Offsets: D3 unchanged.** Exact, so 874 of 882 pieces requantise entirely and 8 are
+  flagged. There is no threshold to tune (§3.5).
+- **Durations: D3 with a doubt budget.** *No* piece recovers 100% of its durations — every
+  one of the 882 carries at least one questionable note — so all-or-nothing yields nothing.
+
+### D8 — duration recovery reads the SCORE, not the performance *(operator ruling 2026-07-27)*
+*"We're trying to recover the score, not what was played."* The notated length of a note in a
+continuous voice **is the inter-onset interval**, measured on the trusted onset axis. The gate
+is not the duration; its one job is to reveal whether a rest follows.
+
+Per piece, let `δ` = the modal `(IOI − rawDuration)` over consecutive same-voice pairs — the
+file's articulation constant. Then for each note:
+
+| branch | rule | share |
+|---|---|---|
+| **fill** — `IOI − gate ≤ δ` | `Duration := IOI` (from onsets; nothing guessed) | 86.5% |
+| **rest** — gate clearly short | `Duration :=` nearest notatable to `gate + δ`, capped at `IOI` | 12.6% |
+| **F1 final sonority** — onset = the piece's last onset | `Duration :=` nearest notatable to `rawDuration`, **no δ** | 67.2% of finals |
+| **F2 voice drops out early** | rest-branch rule, capped at `piece_end − onset` | 32.8% of finals |
+
+`Duration ≤ IOI` holds **by construction**, so the 0.53% overrun class that killed gate-only
+recovery cannot occur.
+
+**Why F1 takes no δ:** sequencers do not gate the final note — nothing follows it, so no
+note-off gap is needed. Measured: for finals whose onset is the piece's last onset,
+`gate / (piece_end − onset)` is **1.0000 at every percentile p05…p95**, and 96.5% fill to the
+end exactly. The raw value *is* the notated value. Cross-check: every voice of the closing
+sonority must resolve to the same instant, which is falsifiable rather than assumed.
+
+**Estimator choice is measured, not assumed.** Against snapping up from the bare gate,
+`nearest(gate + δ)` leaves an invalid result on 0.91% of rest-branch notes instead of 4.22%,
+and an unnotatable leftover on 32.8% instead of 38.6%. Use `gate + δ`.
+
+### D9 — the 2% doubt budget, and the residue is declared *(operator ruling 2026-07-27)*
+A note is **questionable** when its recovery is a guess that does not check out: the
+rest-branch leftover does not notate as a rest, the estimate exceeds its `IOI` cap, or a final
+has no rule. Corpus-wide that is **4.76% of notes** — and it is spread across *every* piece
+(median piece 0.82%, p25 0.46%, p75 2.78%), which is why whole-piece perfection is
+unreachable.
+
+**Ruling: a piece whose questionable share is ≤ 2% has its `Duration` column rewritten
+entirely; above 2% it is left untouched on the binary ladder.** Whole-piece semantics survive
+— no piece is ever part-old and part-new — while the error inside a rewritten piece is bounded.
+
+| threshold | pieces | % of corpus notes | guesses inside | corpus doubt avoided |
+|---|---|---|---|---|
+| 0.5% | 249 | 34.5% | 1,115 (0.31%) | 97.7% |
+| 1% | 501 | 59.8% | 2,923 (0.47%) | 94.1% |
+| **2% (chosen)** | **631** | **70.9%** | **4,600 (0.62%)** | **90.7%** |
+| 5% | 704 | 79.6% | 7,611 (0.92%) | 84.6% |
+
+*(These counts predate the F1/F2 final-note rules, which remove 2–4 automatic strikes from
+every piece and disproportionately help short ones. 631 is therefore a floor.)*
+
+**Unlike the offset axis, this threshold is arbitrary** — there is no natural gap in the
+curve, only a knee around 1–2%. That is the honest cost of recovering durations at all.
+
+**And the residue is marked, not hidden.** Every questionable note inside a rewritten piece
+carries a per-note flag. D3's rationale was that per-note salvage pushes mixed-state handling
+onto consumers; that does not apply here, because the status quo is not clean — it is
+*uniformly wrong and unmarked* (§2.2: 217,713 dotted notes, 100% distorted, nothing saying
+which). A consumer ignoring the flag is no worse off than today; one reading it is far better
+off.
+
+D5 is unaffected throughout — the composition vocabulary is untouched.
+
+### Second, minor discrepancy found in the same run
+The on-disk `bach_clean.db` (built 2026-07-23) carries `bar_unreliable` values
+`degenerate_meter` (51) and `meter_change` (62) — 113 pieces, the **pre-`67a01a3`** state. §5.4's
+"5 residual `fallback_meter` pieces" describes the post-fix build, which this artefact predates.
+Probe skip counts taken from it are therefore not representative; only a full Step 6 rebuild
+gives the real figure. Not a defect, but do not benchmark against the on-disk file.
 
 ---
 
@@ -580,13 +724,38 @@ neither blocks nor is blocked by Step 4; sequence it for review convenience only
 D5 is enforced here by **tree separation**, not by naming: the corpus vocabulary never enters
 `src/`, so no future editor can reach both from one import.
 
-### Step 4 — `rational.py` + `requantise.py` + Phase 6 wiring (own commit)
+### Step 4 — `rational.py` + `requantise.py` + `durations.py` + Phase 6 wiring (own commit)
+Two axes, two modules, per D7: `requantise.py` owns `Offset` (exact, whole-piece, D3) and
+`durations.py` owns `Duration` (IOI+gate per D8, 2% doubt budget per D9, per-note flag).
+`provenance.py` tests **onsets only** — grid-alignment of a gate time is meaningless (§3.6).
 Per D1/D2/D3/D4, §5.2b and §5.4. **Design note:** the recognition core is a pure function
 (`raw → Fraction | None`) in `gestures/tools/bach_clean/rational.py`, stdlib-only with the policy
 numbers passed in as arguments, so it is unit-testable standalone against any DB; `requantise.py`
 is the thin build-phase wrapper. The operator's "test on a smaller db" requires this separation,
 since the phase itself is bach-specific. Build policy lands in the existing
 `gestures/tools/bach_clean/constants.py`.
+
+**DONE 2026-07-27.** Modules: `rational.py` (pure grid + notated-value recognition),
+`requantise.py` (offsets), `duration_recover.py` (pure D8 recovery), `durations.py` (D9 budget
++ per-note flag). `tNote.durationDoubt` added in `dbio.add_columns`. Two new certify gates:
+the offset round-trip and `Duration <= IOI`. Measured on a copy of the current
+`bach_clean.db` (9.6 s for 1.04 M notes, both gates passing):
+
+| phase | result |
+|---|---|
+| `provenance` | 882 scanned · 869 coarse · 7 fine-rescued · **6 flagged** |
+| `requantise` | 764 pieces · **642,130 offsets corrected** |
+| `durations` | **599 rewritten** · 165 over budget · 4,634 notes marked doubtful (0.72%) |
+
+599 of 764 eligible pieces = **78.4%**, ahead of the 71.5% D9 predicted before the F1/F2
+final-note rules existed — they land as expected. Recovered vocabulary, previously seven
+binary values: 1/16 (42.8%), 1/8, 1/4, 1/32, **3/16 dotted-8th (10,687)**, 1/2, **3/8
+dotted-quarter (8,308)**, 3/32, **1/24 and 1/12 triplets (10,798 / 10,857)**, dotted half
+2,537. Acceptance criterion 1 is met.
+
+**These counts understate the real build.** The artefact measured carries 113 stale
+`bar_unreliable` pieces from before `67a01a3` (§3.6); a current build has 5, so ~110 more
+pieces become eligible. Only Step 6's rebuild gives the true figure.
 
 ### Step 5 — constant sweep (separate commit — see risk R5)
 Hoist **vocabularies only**. See §8.
@@ -713,9 +882,15 @@ Run validators, lawcheck and sweeps **only at the end**, before presenting.
 
 ## 11. Acceptance criteria
 
-1. `bach_clean.db` contains dotted durations (`0.375`, `0.1875`, `0.75`, `0.09375`) and tuplet
-   values where the source has them — currently **zero** such values exist.
-2. Every piece is either fully requantised or flagged unquantisable; no mixed state (D3).
+1. `bach_clean.db` contains dotted durations (`0.375`, `0.1875`, `0.75`) and tuplet values
+   (`1/12`, `1/24`) where the source has them — currently **zero** such values exist.
+   *(`0.09375` is dropped from the list: double-dotted eighths were an artefact of reading
+   gate times, not a recovered notated value — §3.6.)*
+2. **Offsets:** every piece is either fully requantised or flagged unquantisable; no mixed
+   state (D3). **Durations:** every piece is either fully rewritten or fully untouched,
+   decided by the 2% doubt budget (D9); no piece is part-old and part-new.
+2a. Every questionable note inside a rewritten piece carries its per-note flag (D9), and
+   `Duration <= IOI` holds for every rewritten note (D8, by construction).
 3. `p7_certify` round-trip gate passes, with reject fixtures proving the marker fires.
 4. Build is byte-identical on re-run.
 5. The 882-piece corpus membership is **unchanged** from the current build.

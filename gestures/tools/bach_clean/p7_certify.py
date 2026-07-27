@@ -11,11 +11,13 @@ surfaced in the report for operator review, not fatal -- they are the spec's
 from __future__ import annotations
 
 import collections
+import itertools
 import re
 import sqlite3
 
 from tools.bach_clean.classify import PERIOD
-from tools.bach_clean.constants import COMPASS_MAX, COMPASS_MIN, DEDUP_TOL
+from tools.bach_clean.constants import (
+    COMPASS_MAX, COMPASS_MIN, DEDUP_TOL, ROUNDTRIP_TOL, SKIP_META)
 
 _NAME_RE = re.compile(r"^BWV\d{4} \w+ in [A-G][" + chr(0x266F) + chr(0x266D) + r"]? (Major|Minor)$")
 _VALID_VOICES = frozenset({"S", "A", "T", "B"})
@@ -28,6 +30,8 @@ def certify(conn: sqlite3.Connection, phase_reports: dict[str, dict]) -> str:
     _assert_voices_valid(conn)
     _assert_instruments_period(conn)
     _assert_bars_scrubbed(conn)
+    _assert_requantise_roundtrip(conn)
+    _assert_duration_within_span(conn)
     return _render(conn, phase_reports)
 
 
@@ -52,6 +56,47 @@ def _assert_bars_scrubbed(conn: sqlite3.Connection) -> None:
         "SELECT COUNT(*) FROM (SELECT MAX(n.bar) mb, MAX(n.Offset) mo FROM tNote n "
         "JOIN tTrack t ON n.track = t.ID GROUP BY t.piece) WHERE mb > 4 * mo + 20").fetchone()[0]
     assert bad == 0, f"{bad} pieces keep an out-of-span bar (rebar failed to derive from Offset)"
+
+
+def _assert_requantise_roundtrip(conn: sqlite3.Connection) -> None:
+    """Every requantised note reproduces its own raw timing (requantisation spec S9, R1).
+
+    This is the gate against the failure that costs months: a mis-recognition shifts notes
+    slightly, nothing crashes, and harmony/cadence analysis goes quietly wrong. Skipped
+    pieces are EXEMPT by name rather than by silence -- a piece nobody touched must not be
+    what makes this pass. The snapped value is the exact rational the raw value already sat
+    on, so the residual is float representation only, orders below ROUNDTRIP_TOL.
+    """
+    marks = ",".join("?" * len(SKIP_META))
+    bad = conn.execute(
+        "SELECT COUNT(*) FROM tNote n JOIN tTrack t ON n.track = t.ID "
+        f"WHERE t.piece NOT IN (SELECT piece FROM tMeta WHERE type IN ({marks})) "
+        "AND ABS(n.Offset - n.rawOffset) > ?",
+        (*SKIP_META, ROUNDTRIP_TOL)).fetchone()[0]
+    assert bad == 0, (f"{bad} requantised notes do not reproduce their rawOffset within "
+                      f"{ROUNDTRIP_TOL} -- recognition wrote an onset the raw axis does not "
+                      "support")
+
+
+def _assert_duration_within_span(conn: sqlite3.Connection) -> None:
+    """No rewritten note sounds past the next onset in its own voice (spec D8).
+
+    `Duration <= IOI` is true by construction of the recovery, so this gate exists to catch
+    the construction being broken, not the data. It is the invariant whose 0.53% violation
+    rate condemned gate-only recovery (spec S3.6), so it must never be quietly relaxed.
+    Only rewritten pieces are checked -- a piece left on the binary ladder never claimed it.
+    """
+    rows = conn.execute(
+        "SELECT t.piece, n.voice, n.Offset, n.Duration FROM tNote n JOIN tTrack t ON "
+        "n.track = t.ID WHERE n.durationDoubt IS NOT NULL "
+        "ORDER BY t.piece, n.voice, n.Offset").fetchall()
+    bad = 0
+    for (_, _), group in itertools.groupby(rows, key=lambda r: (r[0], r[1])):
+        seq = list(group)
+        for (_, _, onset, dur), (_, _, nxt, _) in zip(seq, seq[1:]):
+            bad += nxt > onset + 1e-9 and dur > nxt - onset + 1e-7
+    assert bad == 0, (f"{bad} rewritten notes sound past the next onset in their own voice; "
+                      "the recovery's IOI cap has been broken")
 
 
 def _assert_voices_valid(conn: sqlite3.Connection) -> None:

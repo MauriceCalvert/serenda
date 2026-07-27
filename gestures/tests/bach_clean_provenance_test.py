@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import sqlite3
 
-from tools.bach_clean import provenance
-from tools.bach_clean.constants import TIMING_GRID_COARSE, TIMING_GRID_FINE
+from tools.bach_clean import provenance, rational
+from tools.bach_clean.constants import GRIDS, TIMING_EPS, TIMING_GRID_COARSE, TIMING_GRID_FINE
 
 _SCHEMA = """
 CREATE TABLE tPiece (ID INTEGER PRIMARY KEY);
@@ -47,26 +47,32 @@ def _meta(conn: sqlite3.Connection, typ: str) -> dict[int, str]:
             conn.execute("SELECT piece, value FROM tMeta WHERE type = ?", (typ,))}
 
 
-def check_note_grid_escalates_then_gives_up() -> None:
-    assert provenance.note_grid(0.25, 0.25) == TIMING_GRID_COARSE
-    assert provenance.note_grid(1.0 / 3.0, 0.25) == TIMING_GRID_COARSE   # triplets are coarse
-    assert provenance.note_grid(_NESTED, 0.25) == TIMING_GRID_FINE       # escalation needed
-    assert provenance.note_grid(_OFF_GRID, 0.25) is None                 # never a nearest fit
-    assert provenance.note_grid(0.25, _OFF_GRID) is None                 # duration counts too
+def _grid(off: float) -> int | None:
+    return rational.grid_of(off, GRIDS, TIMING_EPS)
+
+
+def check_grid_of_escalates_then_gives_up() -> None:
+    assert _grid(0.25) == TIMING_GRID_COARSE
+    assert _grid(1.0 / 3.0) == TIMING_GRID_COARSE   # triplets are already coarse
+    assert _grid(_NESTED) == TIMING_GRID_FINE       # escalation needed
+    assert _grid(_OFF_GRID) is None                 # never a nearest fit
+    # a gate time is NOT tested: 1/192 divides 3840, so it would "fit" and prove nothing.
+    assert _grid(11.0 / 192.0) == TIMING_GRID_COARSE
 
 
 def check_flags_only_the_genuinely_off_grid_pieces() -> None:
     conn = _db()
     report = provenance.run(conn)
-    assert report == {"timing_scanned": 4, "timing_coarse_exact": 1,
-                      "timing_fine_rescued": 1, "timing_unreliable": 2}
+    assert report == {"timing_scanned": 4, "timing_coarse_exact": 2,
+                      "timing_fine_rescued": 1, "timing_unreliable": 1}
     flags = _meta(conn, "timing_unreliable")
-    assert set(flags) == {3, 4}, "escalation must not flag the nested-triplet piece"
+    assert set(flags) == {3}, ("escalation must not flag the nested-triplet piece, and a "
+                               "gate-time rawDuration must not flag anything at all")
     assert set(flags.values()) == {"off_grid"}
     exact = _meta(conn, "timing_exactness")
     assert set(exact) == {1, 2, 3, 4}                    # measured for EVERY piece
     assert exact[2] == "1.000000"                        # reject: a coarse-only scan says 0.5
-    assert exact[3] == "0.500000" and exact[4] == "0.500000"
+    assert exact[3] == "0.500000" and exact[4] == "1.000000"
 
 
 def check_rescan_replaces_rather_than_accumulates() -> None:
@@ -74,4 +80,4 @@ def check_rescan_replaces_rather_than_accumulates() -> None:
     provenance.run(conn)
     provenance.run(conn)
     assert len(_meta(conn, "timing_exactness")) == 4
-    assert len(_meta(conn, "timing_unreliable")) == 2
+    assert len(_meta(conn, "timing_unreliable")) == 1

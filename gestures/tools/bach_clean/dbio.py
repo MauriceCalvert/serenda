@@ -31,11 +31,18 @@ def connect(db_path: str) -> sqlite3.Connection:
 
 
 def add_columns(conn: sqlite3.Connection) -> None:
-    """Add ``tPiece.name`` and ``tNote.voice`` (idempotent). Both TEXT/nullable."""
+    """Add ``tPiece.name``, ``tNote.voice`` and ``tNote.durationDoubt`` (idempotent).
+
+    ``durationDoubt`` is the D9 per-note marker: 1 where the recovered ``Duration`` is a guess
+    that did not check out, else 0. It is NULL on any piece left on the binary ladder, which
+    is the honest value -- no recovery was attempted, so there is nothing to vouch for.
+    """
     if not _has_column(conn, "tPiece", "name"):
         conn.execute("ALTER TABLE tPiece ADD COLUMN name TEXT")
     if not _has_column(conn, "tNote", "voice"):
         conn.execute("ALTER TABLE tNote ADD COLUMN voice TEXT")
+    if not _has_column(conn, "tNote", "durationDoubt"):
+        conn.execute("ALTER TABLE tNote ADD COLUMN durationDoubt INTEGER")
 
 
 def _has_column(conn: sqlite3.Connection, table: str, col: str) -> bool:
