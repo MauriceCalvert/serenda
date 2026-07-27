@@ -1,6 +1,9 @@
 # Requantisation Spec — recovering dotted notes and tuplets from the corpus
 
 **Status:** design approved by operator 2026-07-27, not started.
+**Revised 2026-07-27** (§5.1, §5.2, new §5.2b, §5.3, §5.4, §5.6, §6, §7, §8, §10, §11): the
+packaging fix is reversed — the project now makes **zero `sys.path` changes** and keeps
+`bach_clean` import-clean. Everything else stands.
 **Scope:** analysis fidelity only. **No music changes.** See §1.
 **Prepared from:** a measurement session on `bach.db` / `all.db` plus a 7-agent verification
 sweep of the repo. Every number below was measured, not assumed; every file:line was verified.
@@ -209,8 +212,10 @@ The DBs are gitignored and main-checkout only. The build's `copy_source` discipl
 
 ## 5. Verified implementation facts
 
-### 5.1 Packaging boundary — `src/` is NOT importable from `bach_clean`
-*(verified independently; adversarial check CONFIRMED, high confidence)*
+### 5.1 Packaging boundary — `src/` is NOT importable from `bach_clean`, and this project keeps it shut
+*(verified independently; adversarial check CONFIRMED, high confidence. Facts re-verified at
+`a84a6f3`; the **conclusion was reversed** by operator review 2026-07-27 — see **Decision** below.
+The facts stand; only what to do about them changed.)*
 
 There is **no packaging mechanism at all**: no `pyproject.toml`, `setup.py`, `setup.cfg`,
 `sitecustomize.py`, or `.pth`. `PYTHONPATH` is unset ambiently. `src/` reaches consumers by three
@@ -234,38 +239,97 @@ Empirically, from the repo root:
 The gestures **test** route is equally blind: `gestures/pytest.ini:3` is `pythonpath = .`
 (rootdir = `gestures/`), run via `runtests.cmd:16-17`.
 
-**Law A009 permits the edge.** `workflow/tools/lawcheck/check_a009.py:24` maps `common → infra`;
-the only edge rejected for `gestures/` is importing `analysis`. The constraint is purely
-`sys.path`, not law.
+**Law A009 does not police the edge.** `workflow/tools/lawcheck/check_a009.py:24` maps
+`common → infra`; `_REJECTED` (`:29`) holds only executor→planner and checker→planner, and the
+only edge rejected for `gestures/` is importing `analysis` (`:32-33`). A `gestures → src` import
+therefore passes lawcheck **silently**. The constraint today is purely `sys.path` — which means
+`sys.path` is the *entire* guard, and opening it removes the guard rather than relaxing it.
 
 **Latent proof of the gap:** `gestures/source/utility/inferkeysignature.py:10` already imports
 `common.keysignature` and is unimportable under every documented gestures invocation. It survives
-only because nothing imports it.
+only because nothing imports it. Filed as **#0196**.
 
-### 5.2 Recommended home for the shared constants
+**`bach_clean` is currently import-clean, and that is load-bearing.** Every module under
+`gestures/tools/bach_clean/` imports only the standard library, `mido`, and `tools.bach_clean.*`
+— verified exhaustively at `a84a6f3`. That self-containment is why the phase pipeline runs under
+`pythonpath = .`, why `gestures/tests/bach_clean_*_test.py` need no path setup, and why §5.4's
+insertion point is cheap.
+
+#### Decision — do not open the boundary; remove the need to cross it
+*(operator decision, 2026-07-27; supersedes the earlier "four path changes" plan)*
+
+The boundary is only a problem if the corpus-side requantiser imports `src`. It need not, for
+three reasons:
+
+1. **D5 forbids merging the two vocabularies; a shared `common.constants` home merges them.**
+   Re-exporting both through the facade yields
+   `from common.constants import VALID_DURATIONS, <corpus vocabulary>` — adjacent lines in one
+   namespace, in a file whose own header says *no value is defined here*. The normative
+   separation would survive only as a naming convention, in the single place most likely to
+   invite conflation. That is precisely the failure D5 names.
+2. **The reach does not include `src/`.** Corpus-vocabulary consumers are
+   `gestures/tools/bach_clean/requantise.py` (writer) and `analysis/io/corpus_reader.py:22`
+   `_DUR_NAMES` (reader). Composition-vocabulary consumers are `src/theory` and `src/planner`.
+   **Zero overlap.** Under *constants live at minimal scope by reach*, `src/common` is not the
+   minimal scope covering gestures+analysis — it is a third tree neither consumer lives in.
+3. **Per D1 the recogniser needs denominator bounds, not a duration list.** The core is
+   `Fraction(raw).limit_denominator(N)`, strip factors of 2, classify the residual denominator.
+   It never consults a table; the `quantiseV1` tables are reference data for reporting only. So
+   the thing that wanted sharing is *build policy numbers*, not a vocabulary.
+
+**Net: this project makes ZERO `sys.path` changes.** `gestures/pytest.ini`, `runtests.cmd`,
+`analysis/build_bach_clean.cmd:2` and the `gestures/tools/bach_clean/build.py:7` docstring are all
+untouched. See §5.2 (composition side) and §5.2b (corpus side).
+
+### 5.2 Home for the COMPOSITION vocabulary — `src/`-internal, no path changes
 `src/common/constants_duration.py`, a cohesive sibling in the existing facade family
 (`constants_notation.py`, `constants_figuration.py`, `constants_humanisation.py`,
 `constants_piece.py`, `constants_cadence.py`, `constants_form.py`, `constants_taxonomy.py`), with
-every public name re-exported from `src/common/constants.py` so all three trees import it as
+every public name re-exported from `src/common/constants.py` so `src/` imports it as
 `from common.constants import ...`. `constants.py:1-10` states the rule: *no value is defined in
 the facade; edit the owning sibling*.
 
 **Note the operator's plan said `durations.py`; the convention-matching name is
 `constants_duration.py`.**
 
-Four path changes required:
-1. Create the module + add its import block to the `constants.py` facade. `analysis/` and `src/`
-   then work unchanged.
-2. `gestures/tools/bach_clean/build.py:7` docstring and `analysis/build_bach_clean.cmd:2`:
-   `PYTHONPATH=gestures` → `PYTHONPATH=gestures;src` (Windows `;`).
-3. `gestures/pytest.ini:3`: `pythonpath = .` → `pythonpath = . ../src`, or the two
-   `gestures/tests/bach_clean_*_test.py` files break the moment bach_clean imports `common`.
-   Update the `pytest.ini:2` comment and `runtests.cmd:3-4` which document the old value.
-4. `analysis/build_bach_clean.cmd:4`: `set PYTHONPATH=.` → `.;src` *if* the decoration/interpret
-   modules start consuming the constants.
+It holds **only** the composition vocabulary, and its job is to settle §5.3 (finding **#0195**) by
+absorbing `src/planner/thematic_transform.py:22`. Both the declaration and every consumer live
+under `src/`, which `pytest.ini:7` (`pythonpath = src .`) already covers.
+
+**One path change, and it is a file creation:** create the module and add its import block to the
+`constants.py` facade. Nothing else moves. *(The earlier draft of this section listed four
+`sys.path` changes — to `build.py:7`, `analysis/build_bach_clean.cmd:2`, `gestures/pytest.ini:3`
+and `analysis/build_bach_clean.cmd:4`. All four are **withdrawn** per §5.1's Decision.)*
+
+### 5.2b Home for the CORPUS vocabulary — inside `gestures/`, no path changes
+Two artefacts, split by kind:
+
+- **`gestures/tools/bach_clean/rational.py`** — the pure recognition core of D1, signature
+  `raw → Fraction | None`. Standard library only (`fractions`); **no project imports at all**, not
+  even `tools.bach_clean.constants`, with the policy numbers passed in as arguments. That keeps it
+  unit-testable standalone against any DB (§7 Step 4's design note) and importable from anywhere
+  under any invocation.
+- **`gestures/tools/bach_clean/constants.py`** — already exists and is already the right shape
+  (*"Build-wide constants for the bach_clean pipeline (minimal-scope per CLAUDE.md: these carry
+  normative force / are shared across phase modules)"*). It gains the requantise **policy**: the
+  D2 two-stage denominator bounds, the admitted residual denominators `{1, 3, 5}`, the residual
+  tolerance, and the `timing_unreliable` threshold. Single-tree reach, nothing shared outward.
+
+`analysis/io/corpus_reader.py:22` `_DUR_NAMES` **stays exactly where it is** — this settles §8's
+"needs a human call" item 1. It is a *display name table keyed by duration*, not a vocabulary, and
+it shares no value semantics with the recogniser because the recogniser never asks for a name.
+Extend it in place with the dotted/tuplet names the requantise makes reachable.
+
+**Residual A007 exposure:** none today — one side holds bounds, the other holds names, and the
+sets are not the same set. *If* they genuinely converge later, the shared reach is
+gestures+analysis and the home is a repo-root module: the repo root is already on `sys.path` for
+both build invocations (`python -m` prepends the cwd, and both `.cmd` files run from the repo
+root). That is **not** free, however — `gestures/pytest.ini` has rootdir `gestures/`, so it would
+need `pythonpath = . ..`. One change, not four. **Do not build it speculatively.**
 
 ### 5.3 There are already FOUR duration vocabularies, and they DISAGREE
-This is pre-existing (L002 / A007) debt the new module must settle, not paper over:
+Pre-existing (L002 / A007) debt the new module must settle, not paper over. **Filed as #0195**,
+which owns the membership decision; this section is the measurement behind it:
 
 | site | contents |
 |---|---|
@@ -275,7 +339,10 @@ This is pre-existing (L002 / A007) debt the new module must settle, not paper ov
 | `docs/Tier4_Specs/music_math.md:45-48` | states a fourth set and still names `andante/shared/constants.py` as canonical — **stale doc** |
 
 `src/planner/thematic_transform.py:22` is the **one unambiguous, semantically load-bearing hoist**
-in the whole codebase.
+in the whole codebase. Note that all four sites are inside `src/`, `gestures/tools/midi_to_note.py`
+(vendored, left alone) or a doc — so settling this needs **no** packaging change (§5.1). The
+disagreement is a composition-side defect that merely happens to be about durations; it is not
+what makes the corpus side want a shared module.
 
 ### 5.4 Insertion point — inside Phase 6, between `midi_populate` and `rebar`
 *(verified independently; adversarial check CONFIRMED, high confidence — an exhaustive grep for
@@ -304,8 +371,12 @@ Ordering inside Phase 6 is therefore a strict chain:
 
 New module `gestures/tools/bach_clean/requantise.py`, mirroring `rebar.py`'s shape: per-piece,
 reads `tTimeSignature` segments + `tNote.rawOffset/rawDuration`, writes `Offset`/`Duration`,
-returns a counts dict. Add the import at `p6_hygiene.py:11` and update the `p6_hygiene.py:1-6`
+returns a counts dict. It is the thin DB wrapper only — the recognition itself lives in
+`rational.py` (§5.2b). Add the import at `p6_hygiene.py:11` and update the `p6_hygiene.py:1-6`
 docstring in the same commit.
+
+Like every existing phase module, both new files import **only** the standard library, `mido` and
+`tools.bach_clean.*`. Preserving that (§5.1) is a hard constraint on this step, not a preference.
 
 **Alignment bonus:** `midi_meter.py:31` computes segment onsets as `tick / (ppq * 4)` — exact MIDI
 tick positions, the same axis `rawOffset` lives on, *not* the quantised `Offset` axis. Today rebar
@@ -359,9 +430,9 @@ is argparse-required on the six interpret builds and is **not** accepted by `dec
 
 ```bash
 set PYTHONUTF8=1
-set PYTHONPATH=gestures;src
+set PYTHONPATH=gestures
 python -m tools.bach_clean.build --source gestures/corpus/bach.db --target gestures/corpus/bach_clean.db
-set PYTHONPATH=.;src
+set PYTHONPATH=.
 python -m analysis.decoration.decorate        --db gestures/corpus/bach_clean.db
 python -m analysis.interpret.build            --db gestures/corpus/bach_clean.db --run-date <DATE>
 python -m analysis.interpret.harmony_build    --db gestures/corpus/bach_clean.db --run-date <DATE>
@@ -387,7 +458,12 @@ authority — **but see §6.4.**
 
 ## 6. Pre-existing defects that MUST be fixed first
 
-### 6.1 LIVE BUG — `cadence_build.py:85` orders by the wrong axis *(blocking)*
+Filing status at `a84a6f3`: §6.1 → **#0193** (high, ready); §6.2 → recorded under #0193
+*Related*; §6.3 → **#0194** (low, ready); §6.6 → recorded under #0195 *Related doc drift*;
+§5.1's dead `src` import → **#0196** (new). §6.4 and §6.5 are deliberately **not** findings — see
+each below.
+
+### 6.1 LIVE BUG — `cadence_build.py:85` orders by the wrong axis *(blocking — #0193)*
 Commit `3f7fed9` fixed `cells_build` / `theme_build` to `ORDER BY Offset, midiNote` because they
 ordered the voice stream by `rawOffset` while storing and comparing quantised `Offset`.
 **`analysis/interpret/cadence_build.py:85` still does `... WHERE t.piece = ? ORDER BY n.rawOffset`**
@@ -398,29 +474,33 @@ and `bnotes[i-1]`; `interior_arrivals` breaks on `n.offset >= final_onset`) whil
 stores is the quantised `Offset`. A requantise that reorders notes relative to `rawOffset` will
 pick the wrong approach/arrival degree.
 
-**Fix to `ORDER BY n.Offset, n.midiNote` before requantising.** File a finding.
+**Fix to `ORDER BY n.Offset, n.midiNote` before requantising.** Filed as **#0193**.
 
-### 6.2 Same trap, currently benign
+### 6.2 Same trap, currently benign *(#0193 Related)*
 `analysis/decoration/rows.py:29` also orders by `rawOffset`, but every Tier-1 consumer re-sorts by
 `(offset, midi)` (`line.py`, `figures._by_voice`, `slices.frames`, `nct_context.ordered_voices`,
 `nct_suspension._voice_index`) or is order-independent (`metrics`, `spans`, `keyarea`). Safe today,
 one careless consumer away from 6.1.
 
-### 6.3 `tNote.beat` goes stale with no rebuild path
+### 6.3 `tNote.beat` goes stale with no rebuild path *(#0194)*
 `p6_hygiene` / `rebar.py` recompute only `tNote.bar` from `Offset`; `beat` is never recomputed by
 any phase. It is loaded into `NoteRow.beat` and exposed by `vNoteDeco` / `vNoteRole` but is not used
 in any computation (`beat_strength` derives from `Offset` minus bar-start). A stale display column
-rather than a correctness break — extend rebar or drop the column. File a finding.
+rather than a correctness break — extend rebar or drop the column. Filed as **#0194**.
 
-### 6.4 `analysis/build_bach_clean.cmd` hardcodes `--run-date 2026-07-23`
+### 6.4 `analysis/build_bach_clean.cmd` hardcodes `--run-date 2026-07-23` *(fix in Step 6, no finding)*
 Re-running it verbatim mis-stamps the E008 dated snapshot. Parameterise it or edit before the
-rebuild. (Also currently **untracked** in git status — confirm before editing.)
+rebuild. *(The earlier draft flagged it as untracked; it is **tracked**, committed at `67a01a3`.)*
+Not filed: it is a one-line edit inside this project's own Step 6, so a finding would outlive its
+own fix.
 
-### 6.5 `tCell.id` is not stable across rebuilds
+### 6.5 `tCell.id` is not stable across rebuilds *(property to know, no finding)*
 `cells_build` mints ids by `INSERT lastrowid` over dict iteration order, so `tCellOccurrence.cell`
 is valid only within one build. Any external citation of a cell id is invalidated by the rebuild.
+Not filed: this is a documented property of a rebuildable derived table, not a defect — the ids
+are never intended to be stable. Recorded here so the rebuild does not surprise anyone.
 
-### 6.6 Doc drift
+### 6.6 Doc drift *(#0195 Related doc drift)*
 - The chain documented in `CLAUDE.md` (and the memory index) stops at `piececlass_build` and omits
   both `certify_build` (T7, landed at `3f7fed9`, already in HEAD) and the source-side
   `tools.bach_clean.build` step — the only place a requantise can enter.
@@ -438,29 +518,37 @@ is valid only within one build. Any external citation of a cell id is invalidate
 `wt.cmd requantise` → branch `s/requantise` at `serenda-wt\requantise`. Before any exploration.
 
 ### Step 1 — fix the blockers (own commit)
-§6.1 `cadence_build` ordering, plus findings filed for §6.2–6.6.
+§6.1 `cadence_build` ordering (**#0193**, the only true blocker). Findings for the rest are
+already filed — #0194, #0195, #0196 — and each is fixed in its own step below, not here.
 
 ### Step 2 — provenance measurement + flag (own commit)
 Pure measurement, no mutation. Per-piece exactness → a `timing_unreliable`-style `tMeta` flag
 mirroring `bar_unreliable`. Immediately useful on its own: in bach it identifies the voice-tangled
 pieces too (§3.3).
 
-### Step 3 — `src/common/constants_duration.py` (own commit)
-Two clearly-named vocabularies per D5. Settle the four-way disagreement in §5.3 explicitly. Wire
-the facade re-export and the four path changes in §5.2. Fold in
-`src/planner/thematic_transform.py:22`.
+### Step 3 — `src/common/constants_duration.py` — composition side only (own commit) *(#0195)*
+The **composition** vocabulary alone, per §5.2. Settle the four-way disagreement of §5.3
+explicitly — decide whether the planner's extra `1/32, 3/32, 3/4, 1/1` are legal, do not take the
+union — fold in `src/planner/thematic_transform.py:22`, wire the facade re-export, correct
+`docs/Tier4_Specs/music_math.md:45`. **No `sys.path` change.** Entirely inside `src/`, so it
+neither blocks nor is blocked by Step 4; sequence it for review convenience only.
 
-### Step 4 — `gestures/tools/bach_clean/requantise.py` + Phase 6 wiring (own commit)
-Per D1/D2/D3/D4 and §5.4. **Design note:** keep the recognition core a pure function
-(`raw → Fraction | None`) in its own module so it is unit-testable standalone against any DB; the
-build phase is a thin wrapper. The operator's "test on a smaller db" requires this separation,
-since the phase itself is bach-specific.
+D5 is enforced here by **tree separation**, not by naming: the corpus vocabulary never enters
+`src/`, so no future editor can reach both from one import.
+
+### Step 4 — `rational.py` + `requantise.py` + Phase 6 wiring (own commit)
+Per D1/D2/D3/D4, §5.2b and §5.4. **Design note:** the recognition core is a pure function
+(`raw → Fraction | None`) in `gestures/tools/bach_clean/rational.py`, stdlib-only with the policy
+numbers passed in as arguments, so it is unit-testable standalone against any DB; `requantise.py`
+is the thin build-phase wrapper. The operator's "test on a smaller db" requires this separation,
+since the phase itself is bach-specific. Build policy lands in the existing
+`gestures/tools/bach_clean/constants.py`.
 
 ### Step 5 — constant sweep (separate commit — see risk R5)
 Hoist **vocabularies only**. See §8.
 
 ### Step 6 — full rebuild + certify
-§5.6. Then re-run the decoration stack and confirm `certify_build` passes.
+Fix §6.4's hardcoded `--run-date` first, then run §5.6 and confirm `certify_build` passes.
 
 ### Deferred, not in scope
 Composition-side tuplet representation, the rhythmic-gait axis, and any change to
@@ -504,9 +592,12 @@ ruling *constants live at minimal scope by reach*, **all 72 stay local.**
 `rhythm_budget.py:78` `_LONGEST = max(VALID_DURATIONS)`. These derive rather than re-list.
 
 **Needs a human call before sweeping:**
-1. `analysis/io/corpus_reader.py:22` `_DUR_NAMES` — structurally a *name table keyed by duration*
-   (like `output/rhythm_split.py:24`), but its keyset doubles as the analysis reader's duration
-   vocabulary and it alone admits `0.09375` (dd-8th), which no engine vocabulary has.
+1. ~~`analysis/io/corpus_reader.py:22` `_DUR_NAMES`~~ — **CALLED 2026-07-27: stays put, unhoisted**
+   (§5.2b). Structurally a *name table keyed by duration* (like `output/rhythm_split.py:24`); its
+   keyset looked like it doubled as the analysis reader's duration vocabulary, and it alone admits
+   `0.09375` (dd-8th), which no engine vocabulary has. But the recogniser is table-free (D1) and
+   never asks for a name, so the two never share a value — there is nothing to hoist. Extend it in
+   place with the dotted/tuplet names the requantise makes reachable.
 2. `fortspinnung/slot_figure.py:24` `_GRAINS` — set-shaped and asserted at `:43`, so it looks like
    a vocabulary, but hoisting would make every figure engine legally 8th-or-16th. Its mirror
    `forms_parse.py:18` `_GRAIN_NAMES` is the YAML-facing half; the two move together or not at all.
@@ -572,6 +663,7 @@ Run validators, lawcheck and sweeps **only at the end**, before presenting.
 | R6 | **Corpus membership churn** — moving requantise ahead of p5 silently changes which 882 pieces exist | §5.4: leave `p5_dedup.quantiseError` upstream |
 | R7 | `torch` dependency creeping in from the ported file | D1: port tables, not code |
 | R8 | `bar_unreliable` pieces corrupted by snapping to an untrusted metre | §5.4: skip the 5 `fallback_meter` pieces |
+| R9 | **Packaging coupling** — putting `src` on the gestures path to share one constant opens an edge lawcheck does not police (§5.1), and lands the corpus vocabulary next to `VALID_DURATIONS` in one namespace, which is the D5 failure | §5.1 Decision: zero `sys.path` changes; corpus side stays inside `gestures/` (§5.2b), composition side inside `src/` (§5.2) |
 
 ---
 
@@ -585,6 +677,10 @@ Run validators, lawcheck and sweeps **only at the end**, before presenting.
 5. The 882-piece corpus membership is **unchanged** from the current build.
 6. `certify_build` (T7) passes after the full decoration rebuild.
 7. No composed music changes — `VALID_DURATIONS` untouched.
+8. **Zero `sys.path` changes**: `gestures/pytest.ini`, `runtests.cmd`,
+   `analysis/build_bach_clean.cmd` and `gestures/tools/bach_clean/build.py`'s docstring are
+   unmodified, and no module under `gestures/tools/bach_clean/` imports anything outside the
+   standard library, `mido` and `tools.bach_clean.*` (§5.1).
 
 ---
 

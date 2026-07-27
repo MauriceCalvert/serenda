@@ -47,9 +47,14 @@ Leave `gestures/tools/midi_to_note.py` alone if its `# lawcheck: vendored` opt-o
 deliberate. Correct `docs/Tier4_Specs/music_math.md:45`.
 
 This is scheduled as step 3 of the requantisation project
-(`docs/Tier3_Design/requantisation_spec.md` §5.3, §8), which needs a single shared
-duration module in any case. Filed separately because the disagreement is a defect in
-its own right and predates that work.
+(`docs/Tier3_Design/requantisation_spec.md` §5.2, §5.3, §8), which creates
+`src/common/constants_duration.py` in any case. Filed separately because the
+disagreement is a defect in its own right and predates that work.
+
+The shared module is **`src/`-internal**: every one of the four sites is under `src/`,
+is the vendored `gestures/tools/midi_to_note.py`, or is a doc, so settling this needs no
+packaging or `sys.path` change. It is unrelated to the corpus-side duration work, which
+stays inside `gestures/` (spec §5.1 Decision, §5.2b).
 
 ## Related doc drift found alongside (fix in the same sweep)
 
