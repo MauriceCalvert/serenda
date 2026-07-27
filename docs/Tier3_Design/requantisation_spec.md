@@ -753,15 +753,64 @@ binary values: 1/16 (42.8%), 1/8, 1/4, 1/32, **3/16 dotted-8th (10,687)**, 1/2, 
 dotted-quarter (8,308)**, 3/32, **1/24 and 1/12 triplets (10,798 / 10,857)**, dotted half
 2,537. Acceptance criterion 1 is met.
 
-**These counts understate the real build.** The artefact measured carries 113 stale
+**These counts understated the real build.** The artefact measured carried 113 stale
 `bar_unreliable` pieces from before `67a01a3` (§3.6); a current build has 5, so ~110 more
-pieces become eligible. Only Step 6's rebuild gives the true figure.
+pieces were expected to become eligible. **Step 6's rebuild confirmed it — the true figures
+are in Step 6 below. The prediction landed: 764 → 871 requantised, i.e. +107.**
 
 ### Step 5 — constant sweep (separate commit — see risk R5)
 Hoist **vocabularies only**. See §8.
 
-### Step 6 — full rebuild + certify
+### Step 6 — full rebuild + certify — **DONE 2026-07-27**
 Fix §6.4's hardcoded `--run-date` first, then run §5.6 and confirm `certify_build` passes.
+
+`build_bach_clean.cmd` was parameterised (§6.4) and hardened: it previously had **no error
+checking at all**, so a mid-chain failure would have run on into `certify_build` against a
+half-rebuilt corpus. Every step now aborts the chain.
+
+The first run died in Phase 1 with `database disk image is malformed` — **#0200**, not a fault
+in this project's work: `dbio.copy_source` deleted the target `.db` but not its `-wal`/`-shm`,
+so SQLite applied a previous run's WAL to the freshly-copied file, yielding a 1282-piece hybrid
+of `bach.db` (1883) and the old clean build (882). Phase 0 now clones through SQLite's backup
+API and gates the result. Fixed, then re-run clean.
+
+#### The true figures *(run by the operator, 2026-07-27)*
+
+| phase | Step 4 (stale artefact) | **Step 6 (true build)** |
+|---|---|---|
+| `provenance` | 882 scanned · 869 coarse · 7 fine · 6 flagged | **identical — 869 / 7 / 6** |
+| `requantise` | 764 pieces · 642,130 offsets | **871 pieces · 713,691 offsets** |
+| `durations` | 599 rewritten · 165 over budget | **686 rewritten · 185 over budget** |
+| doubtful notes | 4,634 | **5,470** (0.53% of the corpus) |
+| `bar_unreliable` | 113 (pre-`67a01a3`) | **5** (`fallback_meter`) |
+| `rebar` beats | — | **488,026 fixed** (#0194) |
+
+`requantise_skipped` = 11 = the 6 `timing_unreliable` plus the 5 `fallback_meter`, which is the
+skip set §5.4 specifies. Duration-rewrite rate held at 686/871 = **78.8%** (Step 4: 78.4%), so
+the F1/F2 final-note rules scale as designed. The §3.5 provenance figures reproduce **exactly**,
+which is the strongest evidence the two-stage grid is a property of the corpus and not of one
+artefact.
+
+`certify_build` passes with all **7 HARD gates at 0**. Corpus membership unchanged at 882 pieces
+/ 1,040,073 notes (criterion 5).
+
+#### Acceptance criterion 1, measured on the rebuilt DB
+
+Dotted values recovered: **3/16 → 14,259 · 3/8 → 9,957 · 3/4 → 2,955**. Tuplets: **1/24 → 3,404 ·
+1/12 → 3,151**. Previously **zero** of these existed. The top of the vocabulary is now
+1/16 (40.8%), 1/8 (30.2%), 1/4 (9.0%), 1/32 (8.6%), 1/2 (2.0%), 3/16 (1.4%), 1/64 (1.0%),
+3/8 (1.0%) — every one a notated value, where §3.6's naive read had `11/192` as its second
+commonest.
+
+**On the 524 distinct stored values.** Classified: **33** distinct single-notehead values cover
+**99.14%** of notes, and every note in an untouched piece is notatable. The 0.86% remainder
+(8,945 notes) is in rewritten pieces and is itself two populations — the larger is *tied*
+durations (5/16, 5/8, 9/16, 5/32, 5/4: a quarter tied to a sixteenth and friends), which are
+perfectly notatable and merely not single noteheads; the smaller carries sequencer-tick
+denominators (5/192, 7/384, 7/192, 1/60, 7/480) and arises where D8's rest branch hits its IOI
+cap. That residue is what `durationDoubt` exists to mark (D9), it sits far inside the 2% budget,
+and it is **declared rather than hidden**. Not a defect — but a reader counting distinct values
+will be alarmed before they classify them, so it is recorded here.
 
 ### Deferred, not in scope
 Composition-side tuplet representation, the rhythmic-gait axis, and any change to
@@ -881,6 +930,11 @@ Run validators, lawcheck and sweeps **only at the end**, before presenting.
 ---
 
 ## 11. Acceptance criteria
+
+**Status after Step 6 (2026-07-27): 1, 2, 2a, 3, 5, 6, 7 and 8 MET — see Step 6 for the
+measurements. 4 (byte-identical re-run) was demonstrated at Step 4 on the source build and has
+not been re-demonstrated across the full seventeen-table chain, which would cost a second
+multi-hour rebuild; it is the one criterion resting on earlier evidence rather than this run.**
 
 1. `bach_clean.db` contains dotted durations (`0.375`, `0.1875`, `0.75`) and tuplet values
    (`1/12`, `1/24`) where the source has them — currently **zero** such values exist.
