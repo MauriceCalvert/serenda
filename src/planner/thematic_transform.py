@@ -122,34 +122,6 @@ def invert(pattern: IntervalPattern) -> IntervalPattern:
     return IntervalPattern(intervals=new_intervals, start_duration=pattern.start_duration)
 
 
-def realise_pattern(
-    pattern:        IntervalPattern,
-    start_degree:   int,
-) -> tuple[list[int], list[Fraction]]:
-    """Realise an IntervalPattern as (degrees, durations) using serenda 1-based degrees.
-
-    Walks diatonic steps from start_degree, wrapping within 1-7.
-    Returns a pair of lists with the same length (number of notes).
-    """
-    assert 1 <= start_degree <= 7, (
-        f"start_degree must be in [1, 7], got {start_degree}."
-    )
-    degrees:   list[int]      = [start_degree]
-    durations: list[Fraction] = [pattern.start_duration]
-    current: int = start_degree
-    for signed_step, dur in pattern.intervals:
-        nxt: int = current + signed_step
-        # wrap into [1, 7]
-        while nxt > 7:
-            nxt -= 7
-        while nxt < 1:
-            nxt += 7
-        degrees.append(nxt)
-        durations.append(dur)
-        current = nxt
-    return degrees, durations
-
-
 def retrograde(pattern: IntervalPattern) -> IntervalPattern:
     """Reverse the note sequence.
 
@@ -175,7 +147,7 @@ def transpose(pattern: IntervalPattern) -> IntervalPattern:
     """Identity transformation (no-op).
 
     Transposition is achieved at realisation time by choosing a different
-    start_degree in realise_pattern.
+    start degree for the pattern.
     """
     return pattern
 

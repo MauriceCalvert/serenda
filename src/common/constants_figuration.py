@@ -317,7 +317,6 @@ FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 # renderer/checker, the figuration model and the brief resolver, so it lives
 # here per the constants law.
 FIGURATION_LEAD_ROLES: frozenset[str] = frozenset({"soprano", "bass"})
-FIGURATION_LEAD_ROLE_DEFAULT: str = "soprano"
 
 # The bass idiom closed set (figuration/fortspinnung). "none" (the default,
 # byte-identical) is the active descending-fifths walk under a normal spun
@@ -395,9 +394,6 @@ GAIT_DENSITY_CHOICES: tuple[int, ...] = (2, 3, 4, 6)
 # per piece, restated every statement bar; a cadence bar lengthens its close).
 # A count window, not a fixed pattern -- the cell is chosen from the engine.
 GAIT_MOTIF_COUNT_RANGE: tuple[int, int] = (3, 4)
-# The light minuet bass: far calmer than the prelude's running walk (a dance
-# accompaniment supports, it does not chatter). Notes per bar, clamped to fit.
-GAIT_BASS_NOTE_RANGE: tuple[int, int] = (1, 3)
 
 # ---------------------------------------------------------------------------
 # Variation / ground surface (the chaconne, M3)

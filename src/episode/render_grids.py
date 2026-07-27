@@ -34,7 +34,6 @@ from episode.render_grids_register import (  # noqa: F401
     seat_voice,
 )
 from episode.render_grids_resample import (  # noqa: F401
-    _resample_pre_attack_pls,
     _resample_to_grid,
 )
 from episode.render_grids_tile import (  # noqa: F401

@@ -38,10 +38,10 @@ class RenderTarget:
     realisation lives here; the performance domain stays target-agnostic."""
 
     name: str
-    dynamic_mode: str
+    dynamic_mode: DynamicMode
     dynamic_cc: int | None
     expression_cc: int | None
-    artic_mode: str
+    artic_mode: ArticMode
     keyswitch: dict[str, int]
     vibrato_cc: int | None
     pedal_cc: int | None

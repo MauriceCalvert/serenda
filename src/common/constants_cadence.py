@@ -71,13 +71,6 @@ KRUMHANSL_MINOR: tuple[float, ...] = (
     6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17,
 )
 
-# Tension thresholds for PAC template selection (v1.1 item 3c): a
-# high-tension intermediate PAC stamps the suspension-laden
-# cadenza_doppia; a hot final close stamps the brilliant
-# cadenza_trillata. Below the thresholds the plain composta stands.
-CADENCE_DOPPIA_MIN_TENSION: float = 0.70
-CADENCE_TRILLATA_MIN_TENSION: float = 0.40
-
 # ---------------------------------------------------------------------------
 # Canonical cadence policy (finding #0071; docs/Tier3_Design/cadence_notes.md)
 # ---------------------------------------------------------------------------
@@ -100,7 +93,6 @@ CADENCE_SLOTS: frozenset[str] = frozenset({
 })
 
 # Cadence strength: inverse to distance from the end (5 = final stop, 1 = none).
-CADENCE_STRENGTH_FINAL: int = 5
 CADENCE_STRENGTH_MIN: int = 1
 CADENCE_STRENGTH_MAX: int = 5
 

@@ -22,7 +22,7 @@ Verdict: here's the generation-side companion. The key shift from the tempo tabl
 
 Three things to weigh before you code this:
 
-**The metre column is the bridge back to your tempo function.** Recall the earlier gotcha — `tempo_words` assumes bpm is referenced to the quarter note. This table tells you when that's false: anything compound (siciliano, gigue, forlane, loure, passepied) beats on the *dotted* quarter, and the alla-breve dances (bourrée, rigaudon, gavotte in cut time) beat on the half. So this `\time` value is exactly what drives the bpm→quarter-note conversion you need before calling the tempo map. The two tables interlock through metre.
+**The metre column is the bridge back to your tempo function.** Recall the earlier gotcha — `planner.tempo.derive_tempo_bpm` assumes bpm is referenced to the quarter note. This table tells you when that's false: anything compound (siciliano, gigue, forlane, loure, passepied) beats on the *dotted* quarter, and the alla-breve dances (bourrée, rigaudon, gavotte in cut time) beat on the half. So this `\time` value is exactly what drives the bpm→quarter-note conversion you need before calling the tempo map. The two tables interlock through metre.
 
 **Gavotte vs bourrée is entirely the `\partial`.** Both are brisk duple. If your generator doesn't emit a distinct anacrusis (`\partial 2` vs `\partial 4`), they're indistinguishable on the page regardless of what else you do. The upbeat isn't decoration here — it's the discriminator.
 

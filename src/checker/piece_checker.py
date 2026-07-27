@@ -29,7 +29,6 @@ from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from common.domain import HarmonicGrid, Note
 
 from checker.piece_checker_applicator import (
-    _adjacent_voice_pairs,
     _all_voice_pairs,
     _verticals_for_pair,
     for_simultaneous_pairs,

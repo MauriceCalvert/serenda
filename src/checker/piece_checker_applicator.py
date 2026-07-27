@@ -23,12 +23,6 @@ def _all_voice_pairs(voices: list[int]) -> list[tuple[int, int]]:
     ]
 
 
-def _adjacent_voice_pairs(voices: list[int]) -> list[tuple[int, int]]:
-    """Index-adjacent voice pairs only -- the spacing ceiling is a
-    neighbouring-voice contract, not an all-pairs one."""
-    return list(zip(voices, voices[1:]))
-
-
 def _verticals_for_pair(
     va: int,
     vb: int,

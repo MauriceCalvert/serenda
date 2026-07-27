@@ -16,20 +16,11 @@ MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
 SOLVER_MAX_SPAN_DIATONIC: int = 7
 
 # ---------------------------------------------------------------------------
-# Instrument range (MIDI pitch bounds per hand assignment)
+# Instrument range (MIDI pitch bounds, harpsichord right hand)
 # ---------------------------------------------------------------------------
 
 HARPSICHORD_RH_LOW:  int = 53   # F3
 HARPSICHORD_RH_HIGH: int = 89   # F6
-HARPSICHORD_LH_LOW:  int = 36   # C2
-HARPSICHORD_LH_HIGH: int = 72   # C5
-
-# ---------------------------------------------------------------------------
-# Interval safety classes
-# ---------------------------------------------------------------------------
-
-SAFE_STEP_INTERVALS: tuple[int, ...] = (1, 2)
-SAFE_LEAP_INTERVALS: tuple[int, ...] = (3, 4)
 
 # ---------------------------------------------------------------------------
 # Chord tones per Roman numeral (T5, section 20)

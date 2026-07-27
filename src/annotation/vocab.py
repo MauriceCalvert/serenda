@@ -25,7 +25,6 @@ _PC_NAMES: tuple[str, ...] = (
 )
 
 # The two engraved voices (definitions.md S10): voice 0 upper, voice 1 lower.
-_VOICE_SHORT: dict[int, str] = {0: "sopr", 1: "bass"}
 _VOICE_FULL:  dict[int, str] = {0: "soprano", 1: "bass"}
 
 # The scores dashboard glosses, verbatim from the design (S4) / the PieceScores
@@ -75,11 +74,6 @@ def key_words(key: str) -> str:
 def pitch_name(midi: int) -> str:
     """Concert MIDI -> scientific pitch name, sharp default (L025: C4 = 60)."""
     return f"{_PC_NAMES[midi % 12]}{midi // 12 - 1}"
-
-
-def voice_short(voice: int) -> str:
-    """The short voice tag for a span suffix ('sopr' / 'bass')."""
-    return _VOICE_SHORT.get(voice, f"v{voice}")
 
 
 def voice_full(voice: int) -> str:

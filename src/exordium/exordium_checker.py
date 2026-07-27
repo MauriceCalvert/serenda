@@ -1,4 +1,4 @@
-"""Automated exordium quality checker — Bob's ear as code.
+"""Automated exordium quality checker -- Bob's ear as code.
 
 Reads .note files and reports all counterpoint faults between voices
 in the answer+CS span (bars 3+).
@@ -23,12 +23,15 @@ class Note:
     pitch: str
 
 
-CONSONANT_SEMITONES: frozenset[int] = frozenset({0, 3, 4, 5, 7, 8, 9, 12, 15, 16})
+# The consonant interval classes as pitch classes: unison, minor/major third,
+# fourth, fifth, minor/major sixth. The test reduces mod 12, so the compounds
+# (octave, tenth, ...) fall out of the same set.
+CONSONANT_SEMITONES: frozenset[int] = frozenset({0, 3, 4, 5, 7, 8, 9})
 
 
 def _is_consonant(semitones: int) -> bool:
     """True if the absolute semitone interval (mod 12) is consonant."""
-    return (abs(semitones) % 12) in {0, 3, 4, 5, 7, 8, 9}
+    return (abs(semitones) % 12) in CONSONANT_SEMITONES
 
 
 def _is_perfect(semitones: int) -> bool:
@@ -180,6 +183,9 @@ def check(path: Path) -> list[str]:
 
 
 def main() -> None:
+    """The CLI report. Its prints name their stream explicitly: this is a
+    report tool whose output IS stdout, not library instrumentation that
+    should have gone to logging (L016's `file=` exemption)."""
     paths: list[Path] = [Path(a) for a in sys.argv[1:]]
     if not paths:
         paths = sorted(Path("output/exordium").glob("*.note"))
@@ -188,13 +194,13 @@ def main() -> None:
         faults: list[str] = check(path=p)
         if faults:
             all_clean = False
-            print(f"\n{p.name}: {len(faults)} fault(s)")
+            print(f"\n{p.name}: {len(faults)} fault(s)", file=sys.stdout)
             for f in faults:
-                print(f"  {f}")
+                print(f"  {f}", file=sys.stdout)
         else:
-            print(f"{p.name}: CLEAN")
+            print(f"{p.name}: CLEAN", file=sys.stdout)
     if all_clean:
-        print("\nAll files clean.")
+        print("\nAll files clean.", file=sys.stdout)
 
 
 if __name__ == "__main__":

@@ -72,7 +72,6 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
 # cadence's bars (dissonance preparation is REQUIRED at authentic
 # cadences), a warning elsewhere (never apply Fux-strict rules
 # uniformly across all phrase positions).
-PIECE_FAULT_SEVERITIES: frozenset[str] = frozenset({"error", "warning"})
 PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "parallel_perfect",
     "range",
@@ -97,9 +96,6 @@ VOICE_CROSSING_MIN_BAR_FRACTION: Fraction = Fraction(1, 2)
 # this far beyond its own register edges -- the relationship holds
 # WITHIN the voice's territory instead of overriding it (#0015).
 PL_ANCHOR_REGISTER_MARGIN_SEMITONES: int = 7
-
-# Rounding grid for .note CSV offsets (4 decimal places).
-NOTE_CSV_DECIMALS: int = 4
 
 # General MIDI program stamped on every channel (v1_2_plan OD-2:
 # instrument designation is score notation, S001-compatible). GM
