@@ -12,8 +12,11 @@ from fractions import Fraction
 import pytest
 
 from common.domain import GestureCell
+from common.constants import VALID_DURATIONS
 from planner.cell_transforms import (
     augment_cell,
+    can_augment,
+    can_diminish,
     diminish_cell,
     drop_anchor,
     invert_cell,
@@ -99,11 +102,51 @@ def check_augment_doubles_diminish_halves() -> None:
 def check_diminish_refuses_sub_grid() -> None:
     # A cell already at the 1/16 grid unit cannot halve (composed 32nds are illegal);
     # the guard must reject it and can_diminish must pre-report it.
-    from planner.cell_transforms import can_diminish
     sixteenth = GestureCell(intervals=(1,), durations=(Fraction(1, 16), Fraction(1, 16)))
     assert not can_diminish(cell=sixteenth)
     with pytest.raises(AssertionError):
         diminish_cell(cell=sixteenth)
+
+
+def check_diminish_refuses_dotted_quaver() -> None:
+    # #0195 reject fixture: a dotted quaver (3/16) clears the old ``dur >= 1/8``
+    # bar and still halves to 3/32, which is OFF the 1/16 composed grid. The old
+    # guard passed this cell and the old snap returned 3/32 verbatim, which
+    # score_source then refused. The vocabulary guard must reject it up front.
+    dotted = GestureCell(
+        intervals=(1,), durations=(Fraction(3, 16), Fraction(3, 16)),
+    )
+    assert Fraction(3, 16) >= Fraction(1, 8), "fixture must clear the OLD grid-floor bar"
+    assert Fraction(3, 32) not in VALID_DURATIONS, "3/32 must not be a composed value"
+    assert not can_diminish(cell=dotted)
+    with pytest.raises(AssertionError):
+        diminish_cell(cell=dotted)
+
+
+def check_augment_refuses_leaving_the_vocabulary() -> None:
+    # #0195 reject fixtures: doubling must never leave VALID_DURATIONS. A minim
+    # would double to 1/1 and a dotted crotchet to 3/4 -- both cadence-only
+    # broadenings, never composed values. The old snap returned them silently.
+    for dur in (Fraction(1, 2), Fraction(3, 8)):
+        cell = GestureCell(intervals=(1,), durations=(dur, dur))
+        assert dur * 2 not in VALID_DURATIONS, f"{dur * 2} must not be a composed value"
+        assert not can_augment(cell=cell)
+        with pytest.raises(AssertionError):
+            augment_cell(cell=cell)
+
+
+def check_duration_guards_accept_what_they_should() -> None:
+    # The guards must not be vacuously false: every legal halving and doubling
+    # of the reference cell passes, and a mixed-duration cell is judged by its
+    # worst member, not its first.
+    assert can_diminish(cell=_CELL) and can_augment(cell=_CELL)
+    mixed = GestureCell(
+        intervals=(1,), durations=(Fraction(1, 4), Fraction(3, 16)),
+    )
+    assert not can_diminish(cell=mixed), "one off-grid halving must condemn the cell"
+    # ... while the SAME cell augments legally (1/4 -> 1/2, 3/16 -> 3/8): the two
+    # guards are independent, so neither may be inferred from the other.
+    assert can_augment(cell=mixed)
 
 
 # --------------------------------------------------------------------------- #

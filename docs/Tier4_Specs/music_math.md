@@ -42,25 +42,34 @@ Highest valid MIDI pitch.
 
 The complete set of note durations permitted in output. All durations
 used when constructing a `Note` must be members of this set (L006).
-Canonical source: `andante/shared/constants.py`.
+Canonical source: `src/common/constants_duration.py`, re-exported by
+`common.constants` and by `theory.sg_constants`.
 
 ```python
 VALID_DURATIONS: frozenset[Fraction] = frozenset({
-    Fraction(1, 1),    # semibreve
-    Fraction(3, 4),    # dotted minim
     Fraction(1, 2),    # minim
     Fraction(3, 8),    # dotted crotchet
     Fraction(1, 4),    # crotchet
     Fraction(3, 16),   # dotted quaver
     Fraction(1, 8),    # quaver
-    Fraction(3, 32),   # dotted semiquaver
     Fraction(1, 16),   # semiquaver
-    Fraction(1, 32),   # demisemiquaver
 })
 ```
 
 Triplet durations and the breve are intentionally excluded; baroque
-instrumental counterpoint does not use them in this system.
+instrumental counterpoint does not use them in this system. So are the
+32nd values: the 1/16 floor is the composed grid, which
+`output.score_source` asserts, and 32nd-level speed is ornament-sign /
+humanisation territory past the engraving boundary.
+
+The ceiling is the minim. Longer values reach the score only as the
+cadential broadening of a final tonic to a full bar, declared separately
+as `CADENCE_BROADENING_DURATIONS` (`common.constants_notation`) — an
+addition on top of this set, not a widening of it.
+
+*(Corrected 2026-07-27, finding #0195. This section previously listed a
+ten-value set, matching neither the code nor L006, and named a
+`andante/shared/constants.py` that does not exist in this project.)*
 
 ---
 

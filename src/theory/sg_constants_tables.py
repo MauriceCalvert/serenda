@@ -110,10 +110,14 @@ DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
 # Valid note durations (whole-note units)
 # ---------------------------------------------------------------------------
 
-VALID_DURATIONS: frozenset[Fraction] = frozenset({
-    Fraction(1, 2), Fraction(3, 8), Fraction(1, 4),
-    Fraction(3, 16), Fraction(1, 8), Fraction(1, 16),
-})
+# Declared in common.constants_duration since 2026-07-27 (#0195) -- the planner
+# held a second, wider list and the two disagreed silently. Re-exported here so
+# every existing ``from theory.sg_constants import VALID_DURATIONS`` resolves
+# unchanged. The OWNING SIBLING is imported rather than the common.constants
+# facade because this module is deliberately plain literals with no loader
+# dependency (see the module docstring), and the facade pulls in siblings that
+# read the environment and the data/ tree.
+from common.constants_duration import VALID_DURATIONS  # noqa: F401,E402  re-export
 
 # ---------------------------------------------------------------------------
 # T6 constants

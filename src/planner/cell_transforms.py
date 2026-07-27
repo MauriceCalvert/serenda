@@ -27,12 +27,16 @@ from planner.thematic_transform import (
     invert,
     retrograde,
 )
+from planner.thematic_transform import can_augment as _pattern_can_augment
+from planner.thematic_transform import can_diminish as _pattern_can_diminish
 from theory.sg_constants_tables import SLOTS_PER_WHOLE_NOTE
 
 # The composed grid unit (1/16): NO composed duration may sit below it -- 32nd-level
 # speed is ornament-sign / humanisation territory (standing ruling; score_source
 # asserts the grid). The ornament figure's written-out mordent therefore runs at the
-# grid unit itself, and diminution refuses a cell it would push off the grid.
+# grid unit itself, and subdivision refuses a cell it would push off the grid.
+# (Diminution refuses too, but against VALID_DURATIONS rather than this bound --
+# the grid floor alone lets a dotted quaver halve to an off-grid 3/32, #0195.)
 _GRID_UNIT: Fraction = Fraction(1, SLOTS_PER_WHOLE_NOTE)
 _ORNAMENT_NOTE_VALUE: Fraction = _GRID_UNIT
 
@@ -98,27 +102,37 @@ def retrograde_cell(*, cell: GestureCell) -> GestureCell:
 
 
 def augment_cell(*, cell: GestureCell) -> GestureCell:
-    """Augmentation: every duration doubled, intervals untouched."""
+    """Augmentation: every duration doubled, intervals untouched. Guarded at source
+    by ``thematic_transform.augment``, which refuses a cell whose doubling would
+    leave VALID_DURATIONS; pre-check with ``can_augment``."""
     return to_cell(pattern=augment(to_pattern(cell=cell)))
 
 
+def can_augment(*, cell: GestureCell) -> bool:
+    """True iff doubling keeps every duration inside VALID_DURATIONS -- the
+    NON-throwing pre-check for ``augment_cell``. A cell carrying a minim cannot
+    augment (1/1 is not composed) and neither can one carrying a dotted crotchet
+    (3/4 is a cadence-only broadening). Delegates to the vocabulary guard in
+    ``thematic_transform`` (A007): the constraint belongs to the duration
+    vocabulary, not to this cell-shaped wrapper."""
+    return _pattern_can_augment(to_pattern(cell=cell))
+
+
 def can_diminish(*, cell: GestureCell) -> bool:
-    """True iff halving keeps every duration on the composed 1/16 grid -- the
+    """True iff halving keeps every duration inside VALID_DURATIONS -- the
     NON-throwing pre-check the scheduler consults to pick its drive figure (a cell
     already running at the grid unit IS the driven density; diminishing it would
-    compose illegal 32nds)."""
-    return all(d >= _GRID_UNIT * 2 for d in cell.durations)
+    compose illegal 32nds). Delegates to the vocabulary guard in
+    ``thematic_transform`` (A007). The former ``d >= 1/16 * 2`` test was necessary
+    but NOT sufficient: a dotted quaver clears it and still halves to an off-grid
+    3/32 (#0195)."""
+    return _pattern_can_diminish(to_pattern(cell=cell))
 
 
 def diminish_cell(*, cell: GestureCell) -> GestureCell:
-    """Diminution: every duration halved, intervals untouched. Rejects at source a
-    cell whose halving would leave the composed grid (falsifiable guard for L006/
-    the 1/16 composition grid; pre-check with ``can_diminish``)."""
-    assert can_diminish(cell=cell), (
-        f"diminishing durations {cell.durations} would compose below the 1/16 grid "
-        f"(score_source rejects sub-grid durations); the scheduler must pick a "
-        f"drive figure the material supports -- consult can_diminish first."
-    )
+    """Diminution: every duration halved, intervals untouched. Guarded at source by
+    ``thematic_transform.diminish``, which refuses a cell whose halving would leave
+    VALID_DURATIONS; pre-check with ``can_diminish``."""
     return to_cell(pattern=diminish(to_pattern(cell=cell)))
 
 
