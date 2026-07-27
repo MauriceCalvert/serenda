@@ -3,6 +3,42 @@
 Loose work items without a single repro. Concrete defects go to
 `workflow/findings/` (run `todo.cmd` at the repo root for the queue).
 
+## Requantisation — recover dotted notes and tuplets (spec approved 2026-07-27, NOT started)
+
+Full spec: **`docs/Tier3_Design/requantisation_spec.md`**. Read it before starting; it
+carries the measurements, the verified insertion point, and the decisions with rationale.
+
+The upstream quantiser's duration vocabulary is binary only, so it destroys every dotted
+note (5.68% of `bach.db`, 100% distorted) and cannot represent any tuplet (5.83% of
+onsets are triple-subdivision). The true values survive in `rawOffset` / `rawDuration`,
+which analysis currently uses only as a sort key.
+
+**Scope: analysis fidelity only. No music changes.** `VALID_DURATIONS` keeps its 1/16
+floor and gains no tuplets, so nothing composed is affected. The composition-side
+rhythmic-gait axis and tuplet representation are a separate, deferred project.
+
+Ordered steps (each its own commit):
+
+1. Fix the blockers — **#0193** (`cadence_build` orders by `rawOffset` while comparing
+   quantised `Offset`; blocks the whole project), plus **#0194**, **#0195**.
+2. Per-piece timing-provenance measurement + flag, mirroring `bar_unreliable`. Useful
+   standalone: in `bach.db` it also identifies the voice-tangled pieces (clean pieces
+   have 0.5% median same-track overlap, dirty ones 38.5%).
+3. `src/common/constants_duration.py` + facade re-export, settling the #0195
+   disagreement. Note `src/` is **not** importable from `gestures/tools/bach_clean`
+   today — four path changes are required (spec §5.2).
+4. `gestures/tools/bach_clean/requantise.py`, wired into Phase 6 **between**
+   `midi_populate` and `rebar` (spec §5.4 — the placement is pinned by three hard
+   constraints, and `p5_dedup`'s `quantiseError` rank must deliberately stay upstream or
+   corpus membership silently changes).
+5. Constant sweep — vocabularies only; the 72 module-policy sites stay local (spec §8).
+6. Full clean-build + decoration rebuild + `certify_build`.
+
+Key decisions already taken: recognition via `Fraction.limit_denominator` **not** lattice
+snapping (the old lattice approach is what failed upstream, and why); whole-piece
+granularity for v1 (operator, 2026-07-27); flag never delete; keep 1/64. Test beds picked
+on measurement: `rameau.db` clean, `corelli.db` dirty.
+
 ## Shelved (tried hard, failed)
 
 Directions the operator abandoned by ear. Recorded so they are not re-proposed
