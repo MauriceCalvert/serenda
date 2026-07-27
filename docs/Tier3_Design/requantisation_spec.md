@@ -151,6 +151,36 @@ problem is not a timing artifact and cleaning the timing will not unlock it.** T
 parking stands for the reason originally given (free hand-based keyboard texture, no fixed voice
 count to recover). Do not re-open Scarlatti on the strength of this project.
 
+### 3.5 The two-stage grid, measured on `bach_clean.db` *(Step 2 result, 2026-07-27)*
+The §3.1 figures are single-grid (3840) and **understate how clean the corpus is**, because a
+legitimately nested-triplet piece fails that grid without being damaged. Escalating coarse →
+fine (D2) separates the two populations cleanly. Both `rawOffset` **and** `rawDuration` are
+tested — requantise writes both columns, so both must be recognisable:
+
+| grid | pieces 100% exact | of 882 |
+|---|---|---|
+| coarse `3840` = 2⁸·3·5 | 851 | 96.5% |
+| **+ fine `23040`** = 2⁹·3²·5 | **874** | **99.1%** |
+| neither → `timing_unreliable` | **8** | **0.9%** |
+
+**The fine grid rescues 23 pieces, and they are almost all WTC Book II** (BWV 870–885) — a
+single contiguous contributor block, exactly the per-contributor pattern of §3. Their values
+need one further factor of 2 and of 3, i.e. nested triplet subdivision, not repair.
+
+The remaining 8, worst first: BWV1032 Vivace (10.6% of notes fit), BWV0137 Chorale (35.9%),
+piece 1649 (un-nameable, 80.8%), BWV0137 Chorus (88.4%), BWV0564 Toccata (90.6%), BWV0531
+Prelude (92.3%), BWV0562 Fantasia (96.8%), BWV0568 Prelude (99.5%).
+
+**There is no threshold to tune.** The worst *kept* piece is 100.0% and the best *flagged*
+piece is 99.5% — the predicate is literally "every note fits, or the piece is flagged", which
+is D3's whole-piece rule with no arbitrary constant in it.
+
+**The visible cost of D3** is BWV0568 Prelude: 12 notes out of 2,565 put an otherwise intact
+piece entirely out of scope. That is the operator-decided trade (no mixed state);
+`timing_exactness` is stored for every piece so the call can be revisited without a re-scan.
+
+Scan cost: 1.3 s over 1,040,073 notes.
+
 ---
 
 ## 4. Decisions taken (with rationale)
@@ -367,7 +397,9 @@ and before the view DROP/CREATE at `:23-26`. Three hard constraints pin it there
 3. Must precede the view rebuild so views are created over final data.
 
 Ordering inside Phase 6 is therefore a strict chain:
-`midi_populate` (metre) → `requantise` (Offset/Duration) → `rebar` (bar) → views.
+`midi_populate` (metre) → `provenance` (timing flag) → `requantise` (Offset/Duration) →
+`rebar` (bar) → views. `provenance` (Step 2, landed) precedes requantise because requantise
+consults its flag.
 
 New module `gestures/tools/bach_clean/requantise.py`, mirroring `rebar.py`'s shape: per-piece,
 reads `tTimeSignature` segments + `tNote.rawOffset/rawDuration`, writes `Offset`/`Duration`,
@@ -394,11 +426,17 @@ requantise anchored on the `tTimeSignature` onsets **tightens** that agreement.
   onsets by far less, so the cut set is effectively invariant — and the split is internally
   self-consistent. Stale, not wrong.
 
-#### `bar_unreliable` interaction
-The 5 residual `fallback_meter` pieces (`midi_populate.py:29-32`) have only a single tMeta-derived
-segment at onset 0. Requantise must consult the same flag and **skip** them — snapping to a metre
-already declared untrustworthy would corrupt otherwise-intact data, and `a17dc76`'s policy for such
-pieces is flag-and-keep, never transform.
+#### Flags requantise must consult and SKIP
+- **`bar_unreliable`.** The 5 residual `fallback_meter` pieces (`midi_populate.py:29-32`) have
+  only a single tMeta-derived segment at onset 0. Requantise must consult the flag and **skip**
+  them — snapping to a metre already declared untrustworthy would corrupt otherwise-intact data,
+  and `a17dc76`'s policy for such pieces is flag-and-keep, never transform.
+- **`timing_unreliable`.** The 8 pieces of §3.5 sit on no small rational grid; there is nothing
+  to recognise. Skipping them is D3 (whole-piece) and D4 (flag, never delete) together.
+
+Both are `tMeta` types, so one query gathers the skip set. Requantise therefore transforms at
+most 874 of 882 pieces, and the certify round-trip gate (§9) must exempt exactly the skipped set
+— not silently pass because a skipped piece was never touched.
 
 ### 5.5 Blast radius — total within the decoration stack, zero outside
 Every one of the 9 Tier-1 decoration tables and all 8 Tier-2 interpret tables must be rebuilt.
@@ -521,10 +559,16 @@ are never intended to be stable. Recorded here so the rebuild does not surprise 
 §6.1 `cadence_build` ordering (**#0193**, the only true blocker). Findings for the rest are
 already filed — #0194, #0195, #0196 — and each is fixed in its own step below, not here.
 
-### Step 2 — provenance measurement + flag (own commit)
+### Step 2 — provenance measurement + flag (own commit) — **DONE 2026-07-27**
 Pure measurement, no mutation. Per-piece exactness → a `timing_unreliable`-style `tMeta` flag
 mirroring `bar_unreliable`. Immediately useful on its own: in bach it identifies the voice-tangled
 pieces too (§3.3).
+
+Delivered as `gestures/tools/bach_clean/provenance.py`, wired into Phase 6 between
+`occasion_relabel` and `rebar` (the slot requantise will occupy, which must see the flag).
+Writes `timing_exactness` for every piece and `timing_unreliable = 'off_grid'` for the 8 that
+fail both grids. Results and the escalation rationale in §3.5. Test:
+`gestures/tests/bach_clean_provenance_test.py` — four fixtures, two of them rejects.
 
 ### Step 3 — `src/common/constants_duration.py` — composition side only (own commit) *(#0195)*
 The **composition** vocabulary alone, per §5.2. Settle the four-way disagreement of §5.3

@@ -1,14 +1,19 @@
 """Phase 6 -- Hygiene, meta, views (spec S5). Set ``keypitch``/``keymode`` from the
 catalogue-authoritative key; populate the authoritative per-change ``tTimeSignature`` from
-the source MIDI and relabel suite movements (#0189/#0192); rebar ``tNote.bar`` segment-aware
-(#0155); drop the dead ``optimalquantiser`` meta; and rebuild ``vNote``/``vPiece`` (quantise-
-error machinery stripped) plus the new ``vWork``.
+the source MIDI and relabel suite movements (#0189/#0192); flag the pieces whose source
+timing was played in rather than sequenced (``timing_unreliable``); rebar ``tNote.bar``
+segment-aware (#0155); drop the dead ``optimalquantiser`` meta; and rebuild
+``vNote``/``vPiece`` (quantise-error machinery stripped) plus the new ``vWork``.
+
+Order inside the phase is a chain, not a list: ``midi_populate`` establishes the
+authoritative metre, ``provenance`` measures the raw timing axis, and ``rebar`` derives
+``bar`` from ``Offset`` and so must run last (requantisation spec S5.4).
 """
 from __future__ import annotations
 
 import sqlite3
 
-from tools.bach_clean import midi_populate, occasion_relabel, rebar
+from tools.bach_clean import midi_populate, occasion_relabel, provenance, rebar
 from tools.bach_clean.views import VNOTE, VPIECE, VWORK
 
 
@@ -19,6 +24,7 @@ def run(conn: sqlite3.Connection) -> dict[str, int]:
     _set_keys(conn, report)
     report.update(midi_populate.rebuild_time_signature(conn))   # per-change tTimeSignature
     report.update(occasion_relabel.relabel_suites(conn))        # suite -> dance movement
+    report.update(provenance.run(conn))                         # timing_unreliable flag
     report.update(rebar.run(conn))                              # segment-aware tNote.bar
     for name in ("vNote", "vPiece", "vWork"):
         conn.execute(f"DROP VIEW IF EXISTS {name}")
