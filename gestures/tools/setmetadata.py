@@ -173,6 +173,12 @@ class Set_Meta_Data:
 
 def set_meta_data(name: str, corpus_dir: str = _CORPUS) -> None:
     global db
+    assert name.lower() != "bach", (
+        "bach.db is retired read-only for provenance (canonical_corpus_spec.md S12): "
+        "setmetadata rewrites bar/beat and corpus_normalise defaults tempo -- the exact "
+        "silent writes that produced #0204. It is never written again; Bach analysis "
+        "moves to canonical.db (gestures/tools/canonical). Name another composer."
+    )
     db_path = os.path.join(corpus_dir, f"{name}.db")
     open_corpus(db_path)  # points DatabaseManager at <corpus_dir>/<name>.db
     db = get_db()

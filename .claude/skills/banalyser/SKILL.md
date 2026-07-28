@@ -116,3 +116,7 @@ Structure + grammar read the **corpus DB** (`gestures/corpus/<composer>.db`); th
 **vocabulary** reads the **`.note` openings** (`analysis/run.py` dumps them from the DB — no
 `samples/` dependency). Scope is Baroque (the Form axis, counterpoint rules, cadence templates):
 generic across Baroque composers and genres, not all music.
+
+**Bach exception (operator ruling 2026-07-28, canonical_corpus_spec.md §12):** `bach.db` is
+retired read-only and never analysed from again; Bach banalysis is frozen until
+`gestures/corpus/canonical.db` lands. The other composers' DBs stay live.

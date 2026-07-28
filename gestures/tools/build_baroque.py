@@ -58,6 +58,10 @@ def build_baroque(all_db: str, corpus_dir: str, n_notes: Optional[int]) -> None:
     """Extract each contemporary into corpus_dir/<name>.db -- full pieces when
     n_notes is None, else the first n_notes per piece."""
     assert os.path.exists(all_db), f"all.db not found: {all_db}"
+    assert not any(k.lower() == "bach" for k in _TARGETS), (
+        "bach.db is retired read-only for provenance (canonical_corpus_spec.md S12) "
+        "and must never be an extraction target; remove it from _TARGETS."
+    )
     for name, surname in _TARGETS.items():
         ids = _piece_ids(all_db, surname)
         if not ids:

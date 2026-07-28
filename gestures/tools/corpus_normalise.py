@@ -11,6 +11,7 @@ Both are idempotent: a second run defaults no tempo and drops no track. Serenda-
 authored (governed by lawcheck), unlike the vendored setmetadata that calls it.
 """
 import logging
+import os
 
 from source.datalayer.db import DatabaseManager
 
@@ -51,6 +52,11 @@ def drop_empty_tracks(db: DatabaseManager) -> int:
 
 def normalise_corpus(db: DatabaseManager) -> None:
     """Apply every corpus normalisation to the open DB, then commit."""
+    assert os.path.basename(db.db_path).lower() != "bach.db", (
+        "bach.db is retired read-only for provenance (canonical_corpus_spec.md S12): "
+        "normalise defaults tempo and DELETEs empty tracks, both forbidden writes on "
+        "the retired corpus. Point at another composer's DB."
+    )
     tempos = default_missing_tempo(db)
     tracks = drop_empty_tracks(db)
     logger.info("normalise: defaulted %d tempo, dropped %d empty track(s)", tempos, tracks)

@@ -98,6 +98,16 @@ make the first moot:
 A regeneration that is not preceded by (1) would re-commit whatever the metadata says
 today, with no more evidence than the values it replaces.
 
+## Update 2026-07-28 -- both fix routes now run through canonical.db
+
+`bach_clean.db` -- the Fix's metre-confirmation source (1) and preferred re-derivation
+target (2) -- was retired and DELETED the same day this finding landed
+(canonical_corpus_spec.md S12, commit d8fe888). The committed grammars are therefore
+FROZEN as they stand (spec S12 transitional freeze) and regenerate -- with
+MIDI-authoritative metres and a corpus-provenance stamp -- only once the canonical corpus
+lands (#0201 steps 1+4). Do not regenerate against `bach.db`: it is retired read-only,
+and its metre metadata is the very field that silently changed once already.
+
 ## Provenance
 
 Found 2026-07-28 during #0201 steps 2-3. The `--db` plumbing did not cause it: the

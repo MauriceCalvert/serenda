@@ -92,27 +92,41 @@ def check_load_notes_piece_filter_selects_one() -> None:
     assert [midi for *_, midi in notes[2]] == [55, 59], notes[2]
 
 
-# -- --db: address the repaired corpus by NAME (#0201), never by renaming it (#0200) --
+# -- --db: address a corpus by its own NAME (#0201), never by renaming it (#0200) --
 
 def check_db_override_replaces_the_composer_filename(tmp_path) -> None:
     """--db must select the FILE while the composer still selects the output subdir.
-    Rejects the old behaviour: without the override the miss would name bach.db."""
+    Rejects the old behaviour: without the override the miss would name telemann.db."""
     with pytest.raises(AssertionError) as e:
-        build_composer(str(tmp_path), str(tmp_path), "bach", 128, None, "bach_clean.db")
+        build_composer(str(tmp_path), str(tmp_path), "telemann", 128, None, "other.db")
     msg = str(e.value)
-    assert msg.endswith("bach_clean.db"), f"--db was ignored, resolved to: {msg}"
+    assert msg.endswith("other.db"), f"--db was ignored, resolved to: {msg}"
 
 
 def check_without_db_override_the_composer_names_the_file(tmp_path) -> None:
     """The default path is unchanged -- <composer>.db when --db is not given."""
-    with pytest.raises(AssertionError, match="bach.db"):
-        build_composer(str(tmp_path), str(tmp_path), "bach", 128, None, None)
+    with pytest.raises(AssertionError, match="telemann.db"):
+        build_composer(str(tmp_path), str(tmp_path), "telemann", 128, None, None)
 
 
 def check_db_requires_exactly_one_composer(monkeypatch, tmp_path) -> None:
-    """REJECT: one DB cannot be several composers' source. Silently sampling telemann
-    out of bach_clean.db is the wrong-composer trap rebuild_from_clean.py already guards."""
-    monkeypatch.setattr("sys.argv", ["build_samples.py", "--db", "bach_clean.db",
-                                     "--corpus", str(tmp_path), "bach", "telemann"])
+    """REJECT: one DB cannot be several composers' source -- silently sampling one
+    composer out of another's DB is the wrong-composer trap (#0201)."""
+    monkeypatch.setattr("sys.argv", ["build_samples.py", "--db", "telemann.db",
+                                     "--corpus", str(tmp_path), "handel", "telemann"])
     with pytest.raises(AssertionError, match="exactly one composer"):
         main()
+
+
+# -- the bach freeze (canonical_corpus_spec.md S12): regeneration is refused --
+
+def check_bach_composer_route_is_refused(tmp_path) -> None:
+    with pytest.raises(AssertionError, match="FROZEN"):
+        build_composer(str(tmp_path), str(tmp_path), "bach", 128, None, None)
+
+
+def check_bach_db_override_route_is_refused(tmp_path) -> None:
+    # the guard keys on the DB file, so aliasing bach.db behind another composer
+    # subdir must fail too
+    with pytest.raises(AssertionError, match="FROZEN"):
+        build_composer(str(tmp_path), str(tmp_path), "telemann", 128, None, "bach.db")

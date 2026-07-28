@@ -21,13 +21,15 @@ every DB has vPiece.
     PYTHONPATH=. python tools/build_samples.py [--corpus DIR] [--samples DIR] [--db NAME]
                        [--limit 128 | --full] [--piece ID] [composer ...]
 
-    # one Bach piece at full depth, on demand:
-    PYTHONPATH=. python tools/build_samples.py --full --piece 5 bach
+    # one piece at full depth, on demand:
+    PYTHONPATH=. python tools/build_samples.py --full --piece 5 telemann
 
-    # samples from the REPAIRED corpus (#0201): --db overrides the <composer>.db filename,
-    # while the composer still names the output subdir. Requires exactly one composer,
-    # since one DB cannot be several composers' sources.
-    PYTHONPATH=. python tools/build_samples.py --db bach_clean.db bach
+BACH IS FROZEN (canonical_corpus_spec.md S12): bach.db is retired read-only and the
+samples/bach .note files must never be regenerated from it -- this tool refuses the
+retired DB. Bach sampling resumes against canonical.db via --db once that corpus lands
+(--db overrides the <composer>.db filename while the composer still names the output
+subdir; requires exactly one composer, since one DB cannot be several composers'
+sources).
 """
 import argparse
 import logging
@@ -84,6 +86,11 @@ def build_composer(corpus_dir: str, samples_dir: str, composer: str,
     full pieces (every note); piece_id set = just that one piece; db overrides the
     `<composer>.db` filename (the composer still names the output subdir)."""
     db_path = os.path.join(corpus_dir, db or f"{composer}.db")
+    assert os.path.basename(db_path).lower() != "bach.db", (
+        "bach.db is retired read-only provenance and the samples/bach .note files are "
+        "FROZEN (canonical_corpus_spec.md S12) -- never regenerate them from the "
+        "retired DB. Bach sampling resumes against canonical.db (--db) once it lands."
+    )
     assert os.path.exists(db_path), f"corpus db not found: {db_path}"
     out_dir = os.path.join(samples_dir, composer)
     os.makedirs(out_dir, exist_ok=True)  # overwrite in place (filenames are piece-stable)
@@ -125,8 +132,9 @@ def main() -> None:
                         help="extract a single piece by its DB id (requires exactly one composer)")
     parser.add_argument("--db", default=None,
                         help="corpus DB filename, overriding <composer>.db (requires exactly one "
-                             "composer). Use it to sample the repaired corpus by NAME, e.g. "
-                             "--db bach_clean.db bach; never rename a DB to be found (#0200)")
+                             "composer). Use it to sample a corpus by its own NAME, e.g. "
+                             "--db canonical.db bach once the canonical corpus lands; never "
+                             "rename a DB to be found (#0200)")
     parser.add_argument("composers", nargs="*", default=list(_COMPOSERS),
                         help=f"composers (default: {', '.join(_COMPOSERS)})")
     args = parser.parse_args()

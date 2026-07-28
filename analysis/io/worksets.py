@@ -109,7 +109,10 @@ def default_corpus() -> str:
 
 
 # The DB filename the device/grammar tools read when no work-set names one. It is a
-# DEFAULT, never a hardcode: every such tool takes --db, so the clean corpus can be
+# DEFAULT, never a hardcode: every such tool takes --db, so another corpus can be
 # addressed by its own name. Disguising one DB as another is the identity-shim that
 # produced the 1282-piece hybrid of #0200 -- never rename a DB to satisfy a tool.
+# NOTE (2026-07-28): bach.db is retired read-only and its mined artefacts are FROZEN
+# (canonical_corpus_spec.md S12) -- reads still work for provenance, but nothing may be
+# REGENERATED from it; the default repoints to canonical.db when that corpus lands.
 DEFAULT_DB = "bach.db"

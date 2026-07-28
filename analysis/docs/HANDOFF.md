@@ -65,8 +65,10 @@ OPERATOR STYLE (critical):
   to 100 by inventing a value; use the real mined data + the real remainder).
 - Verdict first, no filler; diagnose the music before reaching for code; propose before building on
   big moves; he steers hard and expects to.
-- Analysis reads `gestures/corpus/<composer>.db` (bach.db is main-checkout-only, gitignored);
-  `.note`/`samples/` are gesture-only.
+- Analysis reads `gestures/corpus/<composer>.db` (main-checkout-only, gitignored);
+  `.note`/`samples/` are gesture-only. **bach.db is retired read-only and its mined
+  artefacts are FROZEN (canonical_corpus_spec.md §12)** — do not re-mine from it; Bach
+  analysis resumes on canonical.db when it lands.
 
 FIRST ACTION: read the mandated files + the three docs above, then PROPOSE (don't build yet) how to
 mine the figure realization recipes (roadmap item 1) from the decorated instances.

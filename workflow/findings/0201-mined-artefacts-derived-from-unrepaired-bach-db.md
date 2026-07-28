@@ -157,6 +157,19 @@ still the operator's call, and nothing has been regenerated. Re-deriving the min
 now also has to reckon with #0204 -- the committed device-schedule grammars turn out to encode
 a metre `bach.db` no longer reports, so a regeneration is not merely a re-run.
 
+### 2026-07-28 (spec review) -- the repoint is NOT a flag change; the gate must be re-founded
+
+The paragraph above that calls the eventual repoint "a flag change rather than an identity
+shim" holds only inside the fork model it was measured in. `canonical.db` re-keys to
+MOVEMENTS (canonical_corpus_spec.md S13): fresh ids that overlap the old 1..1888 piece-id
+range, and the 877-id portability measured above explicitly does NOT carry over.
+`corpus_reader.assert_pieces_present` documents that portability as its safety premise, so
+against `canonical.db` it degrades to membership-only -- a stale id-keyed discovery could
+pass the gate while meaning different music. Before any repoint, two spec requirements
+(S12/S13, added by the review) apply: regenerated artefacts carry a corpus-provenance stamp
+the gate checks alongside membership, and `canonical.db` never exposes a view named
+`vPiece`, so a stale legacy reader fails loudly on a missing view instead of misjoining.
+
 ## Provenance
 
 Raised 2026-07-27 when the operator asked whether the mined artefacts had been rebuilt after the

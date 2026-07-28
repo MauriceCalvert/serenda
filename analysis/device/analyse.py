@@ -8,10 +8,12 @@ no model step. The heavy `total_bars` lives downstream in relations (batch it th
 
   python -m analysis.device.analyse --piece 1744 --corpus <dir>      # one-piece smoke
   python -m analysis.device.analyse --workset wtc_prelude --corpus <dir>
-  python -m analysis.device.analyse --piece 1744 --db bach_clean.db  # the repaired corpus
+  python -m analysis.device.analyse --piece 1744 --db canonical.db  # once it lands
 
 `--db` applies to the --piece route only: a work-set names its own DB, which is the
-single source of that truth (repoint the work-set, not the tool -- analysis/rebuild_from_clean.py).
+single source of that truth (repoint the work-set, not the tool). bach.db is retired
+read-only and its mined artefacts are FROZEN (canonical_corpus_spec.md S12) -- do not
+re-mine from it.
 """
 from __future__ import annotations
 

@@ -17,9 +17,15 @@ You **MUST** read these files now and keep them in the foreground:
 **Musical analysis is performed on the corpus DB, not the `.note` samples**
 (operator ruling 2026-07-10 — this reverses the former "always on `.note`" rule).
 Harmony, form, whole-piece structure, cadence architecture, feature extraction:
-read `gestures/corpus/<composer>.db` directly. The DB is the ground truth; a `.note`
-file is only a lossy opening serialisation of it, kept for **gesture analysis**
-(below). The read is not a maze: `tPiece(ID, file)` holds pieces, `tTrack(ID, piece)`
+read `gestures/corpus/<composer>.db` directly. **BACH IS THE EXCEPTION while the
+canonical corpus is built** (operator ruling 2026-07-28,
+`docs/Tier3_Design/canonical_corpus_spec.md` §12): `bach_clean.db` is deleted and
+`bach.db` is retired — read-only provenance, never written and never analysed from
+again (it is filesystem read-only and every writer tool refuses it). Bach analysis
+resumes on `gestures/corpus/canonical.db` when the spec's phases land; until then the
+mined Bach artefacts and the `samples/` `.note` files are **frozen** — usable as they
+stand, never regenerated. For the other composers the read is not a maze:
+`tPiece(ID, file)` holds pieces, `tTrack(ID, piece)`
 their voices, `tNote(track, midiNote, Offset, rawOffset, Duration, rawDuration, bar,
 beat)` their notes, `tMeta(piece, type, value)` the header — all surfaced through the
 `vPiece` view. Order a piece's notes by **`rawOffset`** (the un-quantised onset;
@@ -38,12 +44,14 @@ note-per-row CSV: offset/duration in whole notes, bar, beat, pitch). For gesture
 for gesture/head-motif work; for anything harmonic, formal, or whole-piece, go to the
 DB.
 
-The corpus DBs live in `gestures/corpus/` (`bach`, `corelli`, `handel`, `pachelbel`,
-`purcell`, `rameau`, `scarlatti`, `telemann`, `vivaldi`) and are gitignored
-(main-checkout only). Their *writers* — corpus prep (`setmetadata`, `corpus_normalise`,
-`ensure_vpiece`, `build_baroque`) and gesture-sample generation (`build_samples.py`) —
-are the only tools that change the DB; run `ensure_vpiece.py` first so every DB carries
-the `vPiece` view.
+The corpus DBs live in `gestures/corpus/` (`bach` — retired read-only, `corelli`,
+`handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`, `telemann`, `vivaldi`; plus
+`canonical` once built) and are gitignored (main-checkout only). Their *writers* —
+corpus prep (`setmetadata`, `corpus_normalise`, `ensure_vpiece`, `build_baroque`) and
+gesture-sample generation (`build_samples.py`) — are the only tools that change the
+legacy DBs; all of them refuse `bach`, and none may touch `canonical.db` (only the
+`gestures/tools/canonical/` pipeline writes it). `ensure_vpiece.py` sweeps the `vPiece`
+view onto **legacy-schema DBs only** — run it so every legacy DB carries the view.
 
 ## GIT
 

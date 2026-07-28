@@ -43,6 +43,11 @@ def ensure_db(target_path: str, ref: sqlite3.Connection) -> int:
     Reads from the read-side `ref` connection and writes only the target file, so
     no cross-file lock is taken. Returns the number of reference tables copied.
     """
+    assert os.path.basename(target_path).lower() != "bach.db", (
+        "bach.db is retired read-only for provenance (canonical_corpus_spec.md S12): "
+        "ensure_db DROP+CREATEs views in its target, which is a forbidden write on the "
+        "retired corpus. It may serve as the read-only REFERENCE, never the target."
+    )
     tgt = sqlite3.connect(target_path, timeout=30)
     tgt.execute("PRAGMA busy_timeout = 30000")
     copied = 0
@@ -70,19 +75,44 @@ def ensure_db(target_path: str, ref: sqlite3.Connection) -> int:
     return copied
 
 
+def _is_legacy_schema(path: str) -> bool:
+    """True iff the DB carries the legacy tPiece schema this tool exists to serve.
+
+    canonical.db (canonical_corpus_spec.md S12) lives in the same corpus dir but has a
+    different schema; sweeping bach.db's views into it would inject a foreign vPiece into
+    a from-scratch corpus, so the sweep writes ONLY legacy-schema DBs.
+    """
+    con = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
+    con.execute("PRAGMA busy_timeout = 30000")
+    legacy = _has_table(con, "tPiece")
+    con.close()
+    return legacy
+
+
 def ensure_corpus(corpus_dir: str, reference_path: str) -> None:
-    """Ensure vPiece on every .db in corpus_dir, sourced from reference_path."""
+    """Ensure vPiece on every LEGACY-schema .db in corpus_dir, from reference_path.
+
+    The reference is opened read-only: it is a source of view SQL, never a write target
+    (bach.db is retired read-only, canonical_corpus_spec.md S12).
+    """
     assert os.path.exists(reference_path), f"reference DB not found: {reference_path}"
-    ref = sqlite3.connect(reference_path, timeout=30)
-    ref.execute("PRAGMA busy_timeout = 30000")
+    ref = sqlite3.connect(f"file:{reference_path}?mode=ro", uri=True)
     lowered = (_object_sql(ref, "vPiece") or "").lower()
     assert "inferpitch" in lowered and "infermode" in lowered, (
         "reference vPiece must key off inferpitch/infermode -- refusing to "
         "propagate a stale view"
     )
-    for name in sorted(f for f in os.listdir(corpus_dir) if f.endswith(".db")):
+    for name in sorted(f for f in os.listdir(corpus_dir) if f.lower().endswith(".db")):
         target = os.path.join(corpus_dir, name)
-        if os.path.abspath(target) == os.path.abspath(reference_path):
+        if os.path.normcase(os.path.abspath(target)) == os.path.normcase(os.path.abspath(reference_path)):
+            continue
+        if name.lower() == "bach.db":
+            logger.info("%s: skipped -- retired read-only provenance, never a write "
+                        "target (canonical_corpus_spec.md S12)", name)
+            continue
+        if not _is_legacy_schema(target):
+            logger.info("%s: skipped -- no tPiece, not a legacy-schema DB "
+                        "(canonical_corpus_spec.md S12)", name)
             continue
         copied = ensure_db(target, ref)
         logger.info("%s: copied %d reference table(s), recreated vNote+vPiece", name, copied)
