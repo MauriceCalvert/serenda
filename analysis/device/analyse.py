@@ -8,6 +8,10 @@ no model step. The heavy `total_bars` lives downstream in relations (batch it th
 
   python -m analysis.device.analyse --piece 1744 --corpus <dir>      # one-piece smoke
   python -m analysis.device.analyse --workset wtc_prelude --corpus <dir>
+  python -m analysis.device.analyse --piece 1744 --db bach_clean.db  # the repaired corpus
+
+`--db` applies to the --piece route only: a work-set names its own DB, which is the
+single source of that truth (repoint the work-set, not the tool -- analysis/rebuild_from_clean.py).
 """
 from __future__ import annotations
 
@@ -19,8 +23,9 @@ from pathlib import Path
 from analysis.device.detect import detect_piece
 from analysis.device.device_probe import decorate, guess_key
 from analysis.device.decorated_read import parse
-from analysis.io.corpus_reader import load_piece, open_ro
-from analysis.io.worksets import default_corpus, load_workset, select_workset, workset_path
+from analysis.io.corpus_reader import assert_pieces_present, load_piece, open_ro
+from analysis.io.worksets import (DEFAULT_DB, default_corpus, load_workset, select_workset,
+                                  workset_path)
 
 _PKG = Path(__file__).resolve().parent.parent            # analysis/
 
@@ -44,9 +49,13 @@ if __name__ == "__main__":                               # CLI entry (L016: prin
     ap.add_argument("--workset", default=None)
     ap.add_argument("--piece", type=int, default=None)
     ap.add_argument("--corpus", default=default_corpus())
+    ap.add_argument("--db", default=DEFAULT_DB,
+                    help=f"corpus DB filename for --piece (default: {DEFAULT_DB}); a "
+                         f"--workset names its own DB and ignores this")
     ns = ap.parse_args()
     if ns.piece is not None:
-        _conn = open_ro(os.path.join(ns.corpus, "bach.db"))
+        _conn = open_ro(os.path.join(ns.corpus, ns.db))
+        assert_pieces_present(_conn, [ns.piece], db_label=ns.db, source=f"--piece {ns.piece}")
         print(json.dumps(analyse_piece(_conn, ns.piece), indent=1))
     else:
         assert ns.workset, "give --piece <id> or --workset <name>"

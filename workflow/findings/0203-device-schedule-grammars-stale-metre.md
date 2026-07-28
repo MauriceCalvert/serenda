@@ -1,0 +1,107 @@
+---
+id: 0203
+slug: device-schedule-grammars-stale-metre
+severity: medium
+disposition: open
+scope: data/grammars/device_schedule, analysis/device
+rules: [A007]
+blocked_by: []
+---
+
+# The committed device-schedule grammars encode a metre `bach.db` no longer reports
+
+## Repro
+
+```bash
+python -m analysis.device.extract_type_grammars    # defaults: bach.db, the bach_prelude discovery
+git diff --stat data/grammars/device_schedule/
+```
+
+```
+ cadential_miniature.yaml |  8 ++++----
+ figural.yaml             | 12 ++++++------
+ fortspinnung.yaml        | 16 ++++++++--------
+ imitative.yaml           | 14 +++++++-------
+ solo_moto_perpetuo.yaml  | 18 +++++++++---------
+ 5 files changed, 34 insertions(+), 34 deletions(-)
+```
+
+Re-running the producer with **no arguments and no code change** rewrites **34 of the 54
+member lines**. Each changed line differs in exactly one field, `bars:`. Every `piece_id`,
+`mode`, `path`, and every `schedule`/`start`/`transitions` count is byte-identical.
+
+```diff
+-  - {piece_id: 1798, mode: minor, bars: 234, path: [D.imitate, D.trade, D.sequence.down, D.close]}
++  - {piece_id: 1798, mode: minor, bars: 39,  path: [D.imitate, D.trade, D.sequence.down, D.close]}
+```
+
+## Root cause: the metre moved, the offsets did not
+
+`bars` comes from `device_bars.total_bars`, which is `MAX(tNote.Offset) // bar_len + 1`
+with `bar_len = vPiece.TimeNum / vPiece.TimeDen`. Calling that untouched function against
+today's `bach.db` reproduces the NEW numbers exactly, so the producer is faithful and the
+committed file is stale:
+
+| piece | committed | `total_bars` today | metre today |
+|---|---|---|---|
+| 1498 | 31 | **11** | 4/4 |
+| 1798 | 234 | **39** | 6/4 |
+| 1851 | 466 | **174** | 12/16 |
+| 1759 | 24 | 24 | 4/4 |
+| 1820 | 216 | 216 | 3/8 |
+
+Solving each committed value for the `bar_len` that would have produced it separates the
+two candidate causes. For every UNCHANGED piece the implied old `bar_len` equals its
+current one exactly (1820: 0.375 = 0.375), which is only possible if `MAX(Offset)` has not
+moved. For every CHANGED piece the implied old `bar_len` lands near 0.25 -- a bogus ~1/4
+metre -- against real metres of 4/4, 6/4 and 12/16 today.
+
+So this is **metre metadata**, not timing. Nothing here contradicts the requantisation
+spec §5.5: `bach.db`'s `Offset`/`rawOffset` were not repaired and show no sign of having
+been. What changed is `vPiece.TimeNum`/`TimeDen`, written by the sanctioned corpus-prep
+tools (`setmetadata`, `corpus_normalise`), at some point after the grammars were committed
+at `0364e15` (2026-07-14).
+
+## Which set is right
+
+The current one. A `bar_len` of 0.25 is a 1/4 metre, which is not a metre; it is the
+signature of missing or defaulted time-signature metadata. `bars: 234` for a piece that is
+39 bars long is a 6x overstatement, and it is the committed file that carries it.
+
+## Impact
+
+Medium. `members[]` is not decoration -- it is the lambda fidelity dial
+(`src/composition_model/device_schedule_model.py`), where each member's `bars` is the
+length that member's degenerate schedule reproduces at lambda=0. A member claiming 234
+bars for a 39-bar piece misprices that dial, and the error is concentrated: 34 of 54
+members carry it.
+
+Not a break, and nothing regressed today -- the wrongness has been sitting in the tree
+since the metre metadata changed. It surfaced only because #0201's `--db` work re-ran the
+producer for a no-regression check that failed.
+
+## Fix
+
+Do NOT simply commit the regenerated files. Two decisions come first, and the second may
+make the first moot:
+
+1. **Confirm the current metres.** The re-run is only as good as `vPiece.TimeNum/TimeDen`,
+   which is the very field that silently changed once already. `bach_clean.db` carries
+   MIDI-authoritative per-change time signatures (`67a01a3`); `bach.db` does not.
+2. **Prefer re-deriving from the repaired corpus** (#0201 step 4). Regenerating against
+   `bach.db` refreshes `bars` while leaving the grammar mined from 217,713 displaced
+   onsets. The gate added for #0201 currently refuses that route by design -- the
+   `bach_prelude` discovery covers 7 pieces `bach_clean.db` does not hold -- so the
+   discovery must be re-derived against the clean corpus first (`analysis.device.analyse
+   --workset ... --db bach_clean.db`).
+
+A regeneration that is not preceded by (1) would re-commit whatever the metadata says
+today, with no more evidence than the values it replaces.
+
+## Provenance
+
+Found 2026-07-28 during #0201 steps 2-3. The `--db` plumbing did not cause it: the
+regenerated values are what the UNTOUCHED `total_bars` returns from the UNTOUCHED
+`bach.db`, verified before any conclusion was drawn. The regenerated files were reverted
+rather than folded into that commit -- a corpus-artefact refresh is not a side effect of
+adding a flag.

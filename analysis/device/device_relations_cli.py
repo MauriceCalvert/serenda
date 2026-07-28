@@ -19,9 +19,10 @@ import os
 import sqlite3
 import sys
 
-from analysis.io.corpus_reader import open_ro
+from analysis.io.corpus_reader import assert_pieces_present, open_ro
 from analysis.device.device_relations import grammar
-from analysis.io.worksets import default_corpus, load_workset, select_workset, workset_path
+from analysis.io.worksets import (DEFAULT_DB, default_corpus, load_workset, select_workset,
+                                  workset_path)
 
 
 def report(g: dict) -> str:
@@ -64,8 +65,9 @@ def main() -> None:
     ap.add_argument("--corpus", default=default_corpus(),
                     help="corpus dir with the (gitignored) DBs; from a worktree point at the "
                          "main checkout's gestures/corpus")
-    ap.add_argument("--db", default="bach.db",
-                    help="corpus DB filename when --workset is omitted (the work-set names its own)")
+    ap.add_argument("--db", default=DEFAULT_DB,
+                    help=f"corpus DB filename when --workset is omitted, and it must be the "
+                         f"corpus the --discovery was derived from (default: {DEFAULT_DB})")
     ap.add_argument("--out", default=None, help="grammar.json output path (default beside --discovery)")
     args = ap.parse_args()
     pieces = json.load(open(args.discovery, encoding="utf-8"))
@@ -74,6 +76,10 @@ def main() -> None:
         print(f"work-set {args.workset}: {len(pieces)} discovery pieces", file=sys.stdout)
     else:
         conn = open_ro(os.path.join(args.corpus, args.db))
+        # Same join as extract_type_grammars (discovery.piece_id -> DB), same gate: without
+        # --workset nothing has intersected the two, so absence must be named here.
+        assert_pieces_present(conn, [int(p["piece_id"]) for p in pieces],
+                              db_label=args.db, source=f"discovery {os.path.basename(args.discovery)}")
     g = grammar(pieces, conn)
     print(report(g), file=sys.stdout)
     out = args.out or args.discovery.replace("discovery_raw.json", "grammar.json")

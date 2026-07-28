@@ -18,19 +18,24 @@ Two depths, one format:
 Reading a .note is cheap and reliable (unlike a MIDI). Run ensure_vpiece first so
 every DB has vPiece.
 
-    PYTHONPATH=. python tools/build_samples.py [--corpus DIR] [--samples DIR]
+    PYTHONPATH=. python tools/build_samples.py [--corpus DIR] [--samples DIR] [--db NAME]
                        [--limit 128 | --full] [--piece ID] [composer ...]
 
     # one Bach piece at full depth, on demand:
     PYTHONPATH=. python tools/build_samples.py --full --piece 5 bach
+
+    # samples from the REPAIRED corpus (#0201): --db overrides the <composer>.db filename,
+    # while the composer still names the output subdir. Requires exactly one composer,
+    # since one DB cannot be several composers' sources.
+    PYTHONPATH=. python tools/build_samples.py --db bach_clean.db bach
 """
 import argparse
 import logging
 import os
-import re
 import sqlite3
 from pathlib import Path
 
+from tools.note_format import HEADER, META_FIELDS, data_lines, header_lines, safe_stem
 from tools.note_to_midi import convert_note_to_midi
 
 logger = logging.getLogger("build_samples")
@@ -41,39 +46,11 @@ _SAMPLES = os.path.normpath(os.path.join(_HERE, "..", "..", "samples"))
 _SAMPLES_FULL = os.path.normpath(os.path.join(_HERE, "..", "..", "samples_full"))
 _COMPOSERS = ("bach", "telemann", "handel", "scarlatti", "vivaldi")
 _LIMIT = 128
-_PITCHES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
-# vPiece columns emitted as ## header lines, in the order the operator asked for.
-_META_FIELDS = ("Notes", "Polyphony", "InferPitch", "InferMode",
-                "TimeNum", "TimeDen", "Tempo", "Tracks", "NumInstruments", "Instruments")
-_HEADER = "offset,midi,duration,track,length,bar,beat,pitch,lyric"
-
-
-def _pitch_name(midi: int) -> str:
-    return f"{_PITCHES[midi % 12]}{midi // 12 - 1}"
-
-
-def _safe_stem(piece_id: int, source_file: str) -> str:
-    stem = Path(source_file.replace("\\", "/")).stem
-    slug = re.sub(r"[^A-Za-z0-9]+", "_", stem).strip("_")[:60]
-    return f"{piece_id}_{slug}" if slug else str(piece_id)
-
-
-def _header_lines(row: sqlite3.Row) -> list[str]:
-    lines = [f"## sourceFile {row['sourceFile']}"]
-    lines.extend(f"## {field.lower()} {row[field]}" for field in _META_FIELDS)
-    return lines
-
-
-def _data_lines(notes: list) -> list[str]:
-    return [
-        f"{offset:g},{midi},{duration:g},{track},,{bar},{beat:g},{_pitch_name(midi)},"
-        for offset, duration, track, bar, beat, midi in notes
-    ]
 
 
 def _load_meta(conn: sqlite3.Connection) -> dict:
     conn.row_factory = sqlite3.Row
-    cols = "ID, sourceFile, " + ", ".join(_META_FIELDS)
+    cols = "ID, sourceFile, " + ", ".join(META_FIELDS)
     return {row["ID"]: row for row in conn.execute(f"SELECT {cols} FROM vPiece")}
 
 
@@ -101,10 +78,12 @@ def _load_notes(conn: sqlite3.Connection, limit: int | None, piece_id: int | Non
 
 
 def build_composer(corpus_dir: str, samples_dir: str, composer: str,
-                   limit: int | None, piece_id: int | None = None) -> int:
+                   limit: int | None, piece_id: int | None = None,
+                   db: str | None = None) -> int:
     """Write .note + .mid for one composer; return the piece count. limit None =
-    full pieces (every note); piece_id set = just that one piece."""
-    db_path = os.path.join(corpus_dir, f"{composer}.db")
+    full pieces (every note); piece_id set = just that one piece; db overrides the
+    `<composer>.db` filename (the composer still names the output subdir)."""
+    db_path = os.path.join(corpus_dir, db or f"{composer}.db")
     assert os.path.exists(db_path), f"corpus db not found: {db_path}"
     out_dir = os.path.join(samples_dir, composer)
     os.makedirs(out_dir, exist_ok=True)  # overwrite in place (filenames are piece-stable)
@@ -114,15 +93,16 @@ def build_composer(corpus_dir: str, samples_dir: str, composer: str,
     conn.close()
     if piece_id is not None:
         assert piece_id in meta, \
-            f"--piece {piece_id}: no such piece in {composer}.db (valid ids 1..{max(meta) if meta else 0})"
+            f"--piece {piece_id}: no such piece in {os.path.basename(db_path)} " \
+            f"(valid ids 1..{max(meta) if meta else 0})"
         assert piece_id in notes_by_piece, \
             f"--piece {piece_id} ({composer}) has a vPiece row but no notes to sample"
     pieces = 0
     for pid, notes in notes_by_piece.items():
         row = meta.get(pid)
         assert row is not None, f"piece {pid} has notes but no vPiece row"
-        note_path = Path(out_dir) / f"{_safe_stem(pid, row['sourceFile'])}.note"
-        text = "\n".join(_header_lines(row) + [_HEADER] + _data_lines(notes)) + "\n"
+        note_path = Path(out_dir) / f"{safe_stem(pid, row['sourceFile'])}.note"
+        text = "\n".join(header_lines(row) + [HEADER] + data_lines(notes)) + "\n"
         note_path.write_text(text, encoding="utf-8")
         convert_note_to_midi(note_path)
         os.replace(note_path.with_suffix(".midi"), note_path.with_suffix(".mid"))
@@ -143,6 +123,10 @@ def main() -> None:
                         help="every note per piece (full pieces) -> samples_full/, for whole-piece analysis")
     parser.add_argument("--piece", type=int, default=None,
                         help="extract a single piece by its DB id (requires exactly one composer)")
+    parser.add_argument("--db", default=None,
+                        help="corpus DB filename, overriding <composer>.db (requires exactly one "
+                             "composer). Use it to sample the repaired corpus by NAME, e.g. "
+                             "--db bach_clean.db bach; never rename a DB to be found (#0200)")
     parser.add_argument("composers", nargs="*", default=list(_COMPOSERS),
                         help=f"composers (default: {', '.join(_COMPOSERS)})")
     args = parser.parse_args()
@@ -151,9 +135,12 @@ def main() -> None:
     assert full or args.limit > 0, f"--limit must be > 0, or 0/--full for unlimited; got {args.limit}"
     assert args.piece is None or len(composers) == 1, \
         f"--piece needs exactly one composer (piece ids are per-db); got {composers}"
+    assert args.db is None or len(composers) == 1, \
+        f"--db names ONE database, so it needs exactly one composer; got {composers}"
     limit = None if full else args.limit
     samples_dir = args.samples or (_SAMPLES_FULL if full else _SAMPLES)
-    total = sum(build_composer(args.corpus, samples_dir, c, limit, args.piece) for c in composers)
+    total = sum(build_composer(args.corpus, samples_dir, c, limit, args.piece, args.db)
+                for c in composers)
     logger.info("done: %d piece(s) across %d composer(s) -> %s", total, len(composers), samples_dir)
 
 

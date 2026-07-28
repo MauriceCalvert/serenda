@@ -66,6 +66,40 @@ def open_ro(db_path: str) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
 
 
+def assert_pieces_present(conn: sqlite3.Connection, piece_ids: list[int],
+                          *, db_label: str, source: str) -> None:
+    """Every id must have a vPiece row in `conn`; name the absent ones if not.
+
+    Guards the join between an id-carrying artefact (a discovery JSON, a work-set's
+    explicit id list) and a corpus DB. Piece ids are PORTABLE between bach.db and
+    bach_clean.db -- the clean build copies then deletes, so a survivor keeps its row
+    id and the pieces it added take ids past the source's maximum (measured 2026-07-28:
+    877 shared ids, 877 identical sourceFile, 0 mismatches). An id therefore either
+    means the same piece or is ABSENT; it never silently means a different one.
+
+    So the only cross-corpus failure left is absence, and this is where it must be
+    caught. Without it `total_bars` reports the first missing piece as 'missing/bad
+    metre', which is a lie -- the metre is fine, the piece is not in this corpus.
+    """
+    assert piece_ids, (
+        f"{source}: no piece ids to look up in {db_label}. An empty join analyses "
+        f"nothing while reporting success; check the artefact selected any pieces."
+    )
+    have = {int(r[0]) for r in conn.execute("SELECT ID FROM vPiece")}
+    missing = sorted(set(piece_ids) - have)
+    named = 12                      # enough to recognise the set, short enough to read
+    shown = ", ".join(str(m) for m in missing[:named])
+    more = "" if len(missing) <= named else f", ... and {len(missing) - named} more"
+    assert not missing, (
+        f"{source}: {len(missing)} of {len(set(piece_ids))} pieces are not in "
+        f"{db_label}: {shown}{more}. These corpora differ in MEMBERSHIP, not in "
+        f"numbering -- an id absent here was filtered out of this corpus, so the "
+        f"artefact covers pieces it does not contain. Re-derive the artefact against "
+        f"{db_label}, or drop the absent pieces deliberately. Do NOT rename a DB to "
+        f"satisfy the lookup (#0200)."
+    )
+
+
 def load_piece(conn: sqlite3.Connection, piece_id: int,
                *, limit: int | None = None) -> Piece:
     """A piece's header (vPiece) + note rows (tNote/tTrack). `limit` caps to an

@@ -106,3 +106,10 @@ def default_corpus() -> str:
     here = os.path.dirname(os.path.abspath(__file__))
     return os.environ.get("SERENDA_CORPUS") or os.path.normpath(
         os.path.join(here, "..", "..", "gestures", "corpus"))
+
+
+# The DB filename the device/grammar tools read when no work-set names one. It is a
+# DEFAULT, never a hardcode: every such tool takes --db, so the clean corpus can be
+# addressed by its own name. Disguising one DB as another is the identity-shim that
+# produced the 1282-piece hybrid of #0200 -- never rename a DB to satisfy a tool.
+DEFAULT_DB = "bach.db"

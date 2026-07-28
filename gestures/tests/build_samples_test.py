@@ -1,19 +1,25 @@
-"""Falsifiable tests for build_samples pure helpers (locks the .note format)."""
+"""Falsifiable tests for build_samples (locks the .note format + the --db override).
+
+The pure serialisation helpers moved to `tools.note_format` when build_samples hit the
+M008 cap; they are still exercised from here, since what they guarantee is the format of
+the file build_samples writes.
+"""
 import sqlite3
 
-from tools.build_samples import (
-    _HEADER, _data_lines, _header_lines, _load_notes, _pitch_name, _safe_stem,
-)
+import pytest
+
+from tools.build_samples import _load_notes, build_composer, main
+from tools.note_format import HEADER, data_lines, header_lines, pitch_name, safe_stem
 
 
 def check_pitch_name_octave() -> None:
-    assert _pitch_name(60) == "C4"
-    assert _pitch_name(61) == "C#4"
-    assert _pitch_name(69) == "A4"
+    assert pitch_name(60) == "C4"
+    assert pitch_name(61) == "C#4"
+    assert pitch_name(69) == "A4"
 
 
 def check_safe_stem_sanitises_and_prefixes_id() -> None:
-    s = _safe_stem(42, r"E:\Music\Telemann\twv 40,118 - 1.Vivace.mid")
+    s = safe_stem(42, r"E:\Music\Telemann\twv 40,118 - 1.Vivace.mid")
     assert s.startswith("42_"), s
     assert all(ch.isalnum() or ch == "_" for ch in s), s
 
@@ -22,7 +28,7 @@ def check_header_lines_order_and_format() -> None:
     row = {"sourceFile": "x.mid", "Notes": 2326, "Polyphony": 3, "InferPitch": "G",
            "InferMode": "major", "TimeNum": 4, "TimeDen": 4, "Tempo": 99,
            "Tracks": 2, "NumInstruments": 1, "Instruments": "Violin"}
-    lines = _header_lines(row)
+    lines = header_lines(row)
     assert lines[0] == "## sourceFile x.mid", lines
     assert lines[1] == "## notes 2326", lines
     assert lines[2] == "## polyphony 3", lines
@@ -34,10 +40,10 @@ def check_header_lines_order_and_format() -> None:
 
 def check_data_lines_csv_shape() -> None:
     rows = [(0.0, 0.25, 7, 1, 1.0, 60), (1.5, 0.125, 7, 2, 3.0, 72)]
-    out = _data_lines(rows)
+    out = data_lines(rows)
     assert out[0] == "0,60,0.25,7,,1,1,C4,", out[0]
     assert out[1] == "1.5,72,0.125,7,,2,3,C5,", out[1]
-    assert len(_HEADER.split(",")) == len(out[0].split(",")), "row width must match header"
+    assert len(HEADER.split(",")) == len(out[0].split(",")), "row width must match header"
 
 
 def _fixture_conn() -> sqlite3.Connection:
@@ -84,3 +90,29 @@ def check_load_notes_piece_filter_selects_one() -> None:
     notes = _load_notes(_fixture_conn(), limit=None, piece_id=2)
     assert set(notes) == {2}, notes
     assert [midi for *_, midi in notes[2]] == [55, 59], notes[2]
+
+
+# -- --db: address the repaired corpus by NAME (#0201), never by renaming it (#0200) --
+
+def check_db_override_replaces_the_composer_filename(tmp_path) -> None:
+    """--db must select the FILE while the composer still selects the output subdir.
+    Rejects the old behaviour: without the override the miss would name bach.db."""
+    with pytest.raises(AssertionError) as e:
+        build_composer(str(tmp_path), str(tmp_path), "bach", 128, None, "bach_clean.db")
+    msg = str(e.value)
+    assert msg.endswith("bach_clean.db"), f"--db was ignored, resolved to: {msg}"
+
+
+def check_without_db_override_the_composer_names_the_file(tmp_path) -> None:
+    """The default path is unchanged -- <composer>.db when --db is not given."""
+    with pytest.raises(AssertionError, match="bach.db"):
+        build_composer(str(tmp_path), str(tmp_path), "bach", 128, None, None)
+
+
+def check_db_requires_exactly_one_composer(monkeypatch, tmp_path) -> None:
+    """REJECT: one DB cannot be several composers' source. Silently sampling telemann
+    out of bach_clean.db is the wrong-composer trap rebuild_from_clean.py already guards."""
+    monkeypatch.setattr("sys.argv", ["build_samples.py", "--db", "bach_clean.db",
+                                     "--corpus", str(tmp_path), "bach", "telemann"])
+    with pytest.raises(AssertionError, match="exactly one composer"):
+        main()

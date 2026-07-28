@@ -7,31 +7,37 @@ default R (the length knob) + members[] (each member's device PATH, for the lamb
 dial). ONE executor consumes these. Real mined counts only; nothing invented.
 
   python -m analysis.device.extract_type_grammars       # -> data/grammars/device_schedule/<type>.yaml
+  python -m analysis.device.extract_type_grammars --db bach_clean.db --discovery <path>
+
+The discovery JSON and the DB must describe the SAME corpus: the members[] paths come from
+the discovery while `bars` is read from the DB per piece_id, so the two are joined on that
+id. Ids are portable (a clean-corpus survivor keeps its source row id), which makes the join
+sound -- but a piece filtered OUT of the target corpus is simply absent, so the join is gated
+by `assert_pieces_present` and names what is missing rather than mining a silent subset.
 
 Reuses analysis.device.device_relations (DRY): the same parse_bars / _span / total_bars / _CORE_DEV as
 the pooled relations pass, so a per-type schedule is exactly the pooled method on that slice.
 """
 from __future__ import annotations
 
+import argparse
 import collections
 import json
 import os
-import sqlite3
 from pathlib import Path
 
 from analysis.device.device_bars import span, total_bars
 from analysis.device.device_relations import _CORE_DEV
-from analysis.io.worksets import default_corpus
+from analysis.io.corpus_reader import assert_pieces_present, open_ro
+from analysis.io.worksets import DEFAULT_DB, default_corpus
 
 _HERE = Path(__file__).resolve().parent          # analysis/device/
 _PKG = _HERE.parent                              # analysis/
 _REPO = _HERE.parents[1]                          # <repo root>
-_DISCOVERY = _PKG / "discovery" / "bach_prelude" / "discovery_raw.json"
+_DEFAULT_DISCOVERY = _PKG / "discovery" / "bach_prelude" / "discovery_raw.json"
 # Runtime location: the composer (src/device_schedule) reads its grammars from data/, not
 # from the analysis tree. This tool is the data-generation step (like build_samples).
-_OUT_DIR = _REPO / "data" / "grammars" / "device_schedule"
-# bach.db resolved via the shared corpus resolver (SERENDA_CORPUS or <repo>/gestures/corpus).
-_DB = os.path.join(default_corpus(), "bach.db")
+_DEFAULT_OUT_DIR = _REPO / "data" / "grammars" / "device_schedule"
 
 # The 5 starting types (operator 2026-07-14: "a good starting point, refine later"). A priority
 # cascade over the core device-set gives a clean partition; each row's default R is the length
@@ -116,10 +122,16 @@ def emit(type_name: str, members: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _run() -> list[str]:
-    assert _DISCOVERY.is_file(), f"discovery not found: {_DISCOVERY} -- run the analyser first"
-    pieces = json.loads(_DISCOVERY.read_text(encoding="utf-8"))
-    conn = sqlite3.connect(f"file:{_DB}?mode=ro", uri=True)
+def build_grammars(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path) -> list[str]:
+    """Partition `discovery` by type and write one grammar.yaml per type; return the summary."""
+    assert discovery.is_file(), f"discovery not found: {discovery} -- run the analyser first"
+    pieces = json.loads(discovery.read_text(encoding="utf-8"))
+    assert pieces, f"discovery {discovery} holds no pieces"
+    conn = open_ro(os.path.join(corpus_dir, db))
+    # The join is discovery.piece_id -> DB. Gate it BEFORE mining: a piece filtered out of
+    # this corpus would otherwise surface downstream as total_bars' 'missing/bad metre'.
+    assert_pieces_present(conn, [int(p["piece_id"]) for p in pieces],
+                          db_label=db, source=f"discovery {discovery.name}")
     by_type: dict[str, list[dict]] = collections.defaultdict(list)
     for p in pieces:
         path = _core_path(p)
@@ -129,17 +141,30 @@ def _run() -> list[str]:
                   "bars": total_bars(conn, p["piece_id"]), "path": path}
         by_type[classify(path)].append(member)
     conn.close()
-    _OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     summary: list[str] = []
     for type_name in sorted(by_type):
-        out = _OUT_DIR / f"{type_name}.yaml"
+        out = out_dir / f"{type_name}.yaml"
         out.write_text(emit(type_name, by_type[type_name]), encoding="utf-8")
         summary.append(f"  {type_name:22s} {len(by_type[type_name]):2d} pieces -> {out.relative_to(_REPO)}")
     return summary
 
 
 def main() -> list[str]:
-    return _run()
+    ap = argparse.ArgumentParser(description="Per-type device-schedule grammars from a discovery.")
+    ap.add_argument("--discovery", type=Path, default=_DEFAULT_DISCOVERY,
+                    help=f"Part-2 discovery JSON (default: {_DEFAULT_DISCOVERY.name} for bach_prelude)")
+    ap.add_argument("--corpus", default=default_corpus(),
+                    help="corpus dir with the (gitignored) DBs; from a worktree point at "
+                         "the main checkout's gestures/corpus")
+    ap.add_argument("--db", default=DEFAULT_DB,
+                    help=f"corpus DB filename (default: {DEFAULT_DB}); must be the corpus the "
+                         f"--discovery was derived from, and is checked piece-by-piece")
+    ap.add_argument("--out-dir", type=Path, default=_DEFAULT_OUT_DIR,
+                    help=f"grammar output dir (default: {_DEFAULT_OUT_DIR.relative_to(_REPO)})")
+    ns = ap.parse_args()
+    return build_grammars(discovery=ns.discovery, corpus_dir=ns.corpus, db=ns.db,
+                          out_dir=ns.out_dir)
 
 
 if __name__ == "__main__":

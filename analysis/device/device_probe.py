@@ -12,22 +12,19 @@ from all voices (metre-safe: windows come from the data's own bar onsets, not an
 4/4). Bars are re-derived from offset + metre (tNote.bar is unreliable, finding #0155).
 
 Usage: python -m analysis.device.device_probe <piece_id> [<tonic e.g. A> <major|minor>]
+                                              [--corpus DIR] [--db NAME]
 """
 from __future__ import annotations
 
+import argparse
 import os
 import sqlite3
-import sys
 
 from analysis.device.deco_context import MIDI_HI, MIDI_LO, build
 from analysis.device.device_labels import _PC, voice_tokens
-from analysis.io.corpus_reader import Row, load_piece, open_ro
-from analysis.io.worksets import default_corpus
+from analysis.io.corpus_reader import Row, assert_pieces_present, load_piece, open_ro
+from analysis.io.worksets import DEFAULT_DB, default_corpus
 from common.keysignature import KEY_PC, infer_key
-
-# The device catalogue was mined from bach.db; the DB is resolved via the shared corpus
-# resolver (SERENDA_CORPUS or <repo>/gestures/corpus), never a hardcoded path.
-_DB = os.path.join(default_corpus(), "bach.db")
 
 
 def guess_key(rows: list[Row]) -> tuple[str, str]:
@@ -63,13 +60,24 @@ def decorate(conn: sqlite3.Connection, piece_id: int, tonic_name: str, mode: str
     return "\n".join(out)
 
 
-if __name__ == "__main__":
-    assert len(sys.argv) in (2, 3, 4), (
-        "usage: python -m analysis.device.device_probe <piece_id> [<tonic> <major|minor> | auto]")
-    pid = int(sys.argv[1])
-    conn = open_ro(_DB)
-    if len(sys.argv) <= 3:
-        tonic_name, mode = guess_key(load_piece(conn, pid).rows)
+if __name__ == "__main__":                               # CLI entry (L016: print only here)
+    _ap = argparse.ArgumentParser(description="Device analyser Part 1: DECORATE one piece.")
+    _ap.add_argument("piece_id", type=int)
+    _ap.add_argument("tonic", nargs="?", default=None,
+                     help="tonic e.g. A ('auto', or omitted, infers it)")
+    _ap.add_argument("mode", nargs="?", default=None, help="major|minor (omit to infer)")
+    _ap.add_argument("--corpus", default=default_corpus(),
+                     help="corpus dir with the (gitignored) DBs; from a worktree point at "
+                          "the main checkout's gestures/corpus")
+    _ap.add_argument("--db", default=DEFAULT_DB,
+                     help=f"corpus DB filename (default: {DEFAULT_DB}). The device catalogue "
+                          f"was mined from {DEFAULT_DB}, whose timing is unrepaired (#0201); "
+                          f"point this at the clean corpus by NAME, never by renaming it")
+    _ns = _ap.parse_args()
+    _conn = open_ro(os.path.join(_ns.corpus, _ns.db))
+    assert_pieces_present(_conn, [_ns.piece_id], db_label=_ns.db, source=f"--piece {_ns.piece_id}")
+    if _ns.mode is None:
+        _tonic, _mode = guess_key(load_piece(_conn, _ns.piece_id).rows)
     else:
-        tonic_name, mode = sys.argv[2], sys.argv[3]
-    print(decorate(conn, pid, tonic_name, mode))
+        _tonic, _mode = _ns.tonic, _ns.mode
+    print(decorate(_conn, _ns.piece_id, _tonic, _mode))

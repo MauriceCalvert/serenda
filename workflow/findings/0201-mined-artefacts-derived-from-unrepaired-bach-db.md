@@ -95,6 +95,53 @@ it would invalidate every `analysis/runs/` output, all four `docs/Tier3_Design/*
 dossier sets (32 tracked files, linked from six live design docs) and every `samples/*.note`
 in one move.
 
+## Progress 2026-07-28 -- steps 2 and 3 done, and a correction to the reasoning above
+
+**Steps 2 and 3 are implemented.** `device_probe.py`, `analyse.py`, `extract_type_grammars.py`
+and `build_samples.py` all take `--db`; `device_relations_cli.py` keeps the one it had, now
+sharing the default. The filename `bach.db` is no longer written in any of them -- it is
+`worksets.DEFAULT_DB`, in one place, documented as a default rather than a fact.
+
+**The "explicit ids cannot be moved" reasoning above is wrong, and it matters.** It says an
+explicit-id family "cannot be moved at all: its ids are `bach.db` row ids". Measured
+2026-07-28 across the whole shared range:
+
+| | |
+|---|---|
+| ids in both DBs | 877 |
+| identical `sourceFile` | **877** |
+| different `sourceFile` | **0** |
+| ids `p3_segment` added | 1884-1888, past `bach.db`'s max of 1883 |
+
+`bach_clean.db` is a copy-then-delete build, so a survivor KEEPS its source row id and the
+added pieces cannot collide. An id therefore either means the same piece or is ABSENT -- it
+never silently means a different one. Ids are portable; what is not portable is membership.
+
+This makes `--db` sound in the first place, and it downgrades `bach_prelude` (54 -> 47) from
+re-curation to a subsetting decision: the 7 lost pieces are nameable, not unidentifiable.
+`bach_concerto` (7 -> 0) is unaffected by the correction and remains a genuine musical call.
+
+**The residual risk is absence, and it is now gated.** `corpus_reader.assert_pieces_present`
+guards every discovery-to-DB join and names what is missing. Without it the first absent piece
+surfaced as `total_bars`' "missing/bad metre", which is a lie -- the metre is fine, the piece
+is not in the corpus. Verified against the real corpora:
+
+```
+discovery discovery_raw.json: 7 of 54 pieces are not in bach_clean.db:
+1612, 1746, 1777, 1797, 1803, 1804, 1810. These corpora differ in MEMBERSHIP, not in
+numbering -- ...
+```
+
+**The payoff is visible at the sample layer.** Piece 45 (BWV942) sampled from each corpus:
+`bach_clean.db` yields `0.1875` (a dotted eighth) where `bach.db` has no such value at all,
+having flattened those notes to `0.25`/`0.125`. Repaired timing reaches a `.note` for the
+first time.
+
+**Steps 1 and 4 remain**, unchanged in substance: re-curating the explicit-id worksets is
+still the operator's call, and nothing has been regenerated. Re-deriving the mined artefacts
+now also has to reckon with #0203 -- the committed device-schedule grammars turn out to encode
+a metre `bach.db` no longer reports, so a regeneration is not merely a re-run.
+
 ## Provenance
 
 Raised 2026-07-27 when the operator asked whether the mined artefacts had been rebuilt after the
