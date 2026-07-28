@@ -2,8 +2,8 @@
 
 *Design spec, settled 2026-07-28 (operator dialogue). Specifies a corpus built **from
 scratch**: new schema, new loader, new metadata, complete tests. **The movement is the
-fundamental unit.** Supersedes `bach_clean_spec.md` (the `bach.db` → `bach_clean.db` fork
-model) and absorbs the schema design drafted earlier the same day. Corpus DBs are
+fundamental unit.** Replaces the `bach.db` → `bach_clean.db` fork model, whose spec, build and corpus were
+deleted the same day. Corpus DBs are
 gitignored (main-checkout only), so the source lives on a branch and runs against the
 main-checkout `gestures/corpus/`.*
 
@@ -47,7 +47,7 @@ two data-quality fixes"*, and `_update_database` rewrites `bar` and `beat`. So:
   data** for exactly this reason.
 - Tempo is the constant **99** — a fallback standing in for a 270-event map. Fallback is a
   sin (operator ruling); this is one, in the corpus itself.
-- #0203 follows directly: the committed device-schedule grammars encode a metre `bach.db`
+- #0204 follows directly: the committed device-schedule grammars encode a metre `bach.db`
   no longer reports, because a downstream tool rewrote the metre with nothing recording it.
 
 ### What the rewrite must therefore guarantee
@@ -285,7 +285,7 @@ reason it writes: `operator` (hand-pinned, **immune to recomputation**), `quanti
 
 **The selection is itself derived and can go stale.** Improve requantisation, the metrics
 move, and the winner may change — silently altering which music the corpus presents. That
-is #0203 again, but affecting content. `canonical_stamp` records the version the choice was
+is #0204 again, but affecting content. `canonical_stamp` records the version the choice was
 made under; a rebuild *reports* every movement whose winner would now differ instead of
 swapping it. `operator` pins are never recomputed.
 
@@ -592,7 +592,7 @@ schema is not.
 **Read-only must be enforced, not intended.** Four tools currently write to it —
 `setmetadata.py`, `corpus_normalise.py`, `ensure_vpiece.py`, `build_baroque.py` — and
 `setmetadata` is precisely the tool whose silent rewriting of `bar`, `beat` and `tempo`
-produced #0203. Retirement therefore means: those tools are retired or refuse `bach.db`,
+produced #0204. Retirement therefore means: those tools are retired or refuse `bach.db`,
 and `canonical_certify.py` asserts that no tool in the tree opens it read-write. A
 convention that "we don't write to it any more" is exactly the assurance that already
 failed.

@@ -1,10 +1,12 @@
-"""bach_clean -- deterministic pipeline that cleans the pristine ``bach.db`` into
-``bach_clean.db`` (J.S.-Bach-only, period-instrument, 2-4-voice, one-movement-per-row,
-fully SATB-voiced). See ``docs/Tier3_Design/bach_clean_spec.md``.
+"""bach_clean -- RETIRED. Only ``dbio`` survives.
 
-The package is a functional core (pure passes: identity, classification, voice
-ranking, key spelling -- unit-tested against fixtures) plus a thin imperative shell
-(``build.py`` and the per-phase DB writers) that reads ``bach.db`` and emits the
-clean DB. No RNG anywhere (A005 / reproducibility): every ordering is broken by an
-explicit deterministic key.
+The pipeline that cleaned ``bach.db`` into ``bach_clean.db`` was removed on 2026-07-28
+(operator ruling), along with the corpus it built and its spec. It is superseded by
+``docs/Tier3_Design/canonical_corpus_spec.md``, in which the movement is the fundamental
+unit, nothing is ever deleted, and a track is an actuator rather than a voice count.
+
+``dbio`` is kept deliberately: it carries the #0200 lesson that a WAL database is the main
+file PLUS its ``-wal``, so a clone must clear the target's sidecars and copy through
+SQLite's backup API rather than ``shutil.copyfile``. Its test reproduces the previous
+implementation as a reject fixture. The canonical loader needs both.
 """

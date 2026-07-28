@@ -154,7 +154,7 @@ eventual repoint is a flag change rather than an identity shim.
 
 **Steps 1 and 4 remain**, unchanged in substance: re-curating the explicit-id worksets is
 still the operator's call, and nothing has been regenerated. Re-deriving the mined artefacts
-now also has to reckon with #0203 -- the committed device-schedule grammars turn out to encode
+now also has to reckon with #0204 -- the committed device-schedule grammars turn out to encode
 a metre `bach.db` no longer reports, so a regeneration is not merely a re-run.
 
 ## Provenance
