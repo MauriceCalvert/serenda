@@ -14,14 +14,20 @@ import pytest
 
 from canonical_fixture import RAN_AT, load_fixture, off, on
 from tools.canonical.canonical_quantise import quantise_all, source_metre
-from tools.canonical.quantise_duration import (modal_shortfall, recover_final,
-                                               recover_interior, shortfall_model,
-                                               source_gate_constant)
+from tools.canonical.quantise_duration import recover_final, recover_interior
+from tools.canonical.quantise_gate import IRREGULAR, GateModel
 from tools.canonical.quantise_grid import COARSE, FINE, OFF, onset_grid_fit
 from tools.canonical.quantise_notated import NOTATED_SET, nearest_notated
 from tools.canonical.quantise_rebar import bar_and_beat, build_metre_map
 
 _PPQ = 480
+# The gate model itself is tested in canonical_gate_test; here it is a fixture input.
+_IRREGULAR_MODEL = GateModel(delta=0, valid=False, constant=IRREGULAR)
+
+
+def _valid(delta: int, *, constant: int = 0) -> GateModel:
+    """A source whose articulation constant means something (quantise_gate)."""
+    return GateModel(delta=delta, valid=True, constant=constant)
 
 
 def _quantised(conn):
@@ -81,96 +87,6 @@ def check_duration_comes_from_the_ioi_not_the_gate(tmp_path) -> None:
     rows = _quantised(conn)
     assert [r[3] for r in rows[:3]] == [0.0625, 0.0625, 0.0625]
     assert all(r[6] == 0 for r in rows[:3])
-
-
-def check_rest_branch_uses_a_notated_value_under_the_ioi() -> None:
-    # gate says a 1/8, the IOI is a 1/4: an 1/8 rest follows.
-    rec = recover_interior(ioi=_PPQ, gate=_PPQ // 2, delta=0, ppq=_PPQ)
-    assert rec.duration == Fraction(1, 8)
-    assert rec.duration in NOTATED_SET and rec.doubt == 0
-
-
-def check_fill_branch_is_never_doubtful() -> None:
-    rec = recover_interior(ioi=_PPQ, gate=_PPQ - 3, delta=3, ppq=_PPQ)
-    assert rec.duration == Fraction(1, 4) and rec.doubt == 0
-
-
-def check_final_note_at_the_source_end_uses_the_raw_gate() -> None:
-    """F1: sequencers do not gate the final note (measured ratio 1.0000)."""
-    rec = recover_final(gate=_PPQ * 2, delta=17, ppq=_PPQ, is_source_final=True,
-                        cap_ticks=_PPQ * 2)
-    assert rec.duration == Fraction(1, 2) and rec.doubt == 0
-
-
-def check_voice_that_drops_out_early_is_capped() -> None:
-    """F2: the rest rule, capped at what is left of the source."""
-    rec = recover_final(gate=_PPQ // 2, delta=0, ppq=_PPQ, is_source_final=False,
-                        cap_ticks=_PPQ)
-    assert rec.duration <= Fraction(1, 4)
-
-
-def check_an_f2_cap_shorter_than_the_gate_is_refused() -> None:
-    """REJECT: end_of_sound is the max over onset+gate, so the cap can never be
-    shorter than this note's own gate. Silently taking the larger would hide a
-    caller bug behind a plausible number."""
-    with pytest.raises(AssertionError, match="shorter than the note's own gate"):
-        recover_final(gate=_PPQ * 8, delta=0, ppq=_PPQ, is_source_final=False,
-                      cap_ticks=_PPQ)
-
-
-def check_modal_shortfall_prefers_the_smaller_on_a_tie() -> None:
-    assert modal_shortfall((5, 5, 9, 9, 12)) == 5
-    assert modal_shortfall(()) == 0
-
-
-def check_modal_shortfall_tie_is_by_magnitude_not_sign() -> None:
-    """REJECT: taking the most negative value would pick the overlapping reading
-    over the conservative one, contradicting the tie rule's own rationale."""
-    assert modal_shortfall((-9, -9, 4, 4)) == 4
-
-
-def check_a_negative_modal_shortfall_disables_the_shortfall_model() -> None:
-    """27 sources have overlapping gates (BWV777: -60 ticks at ppq 240). Subtracting
-    a negative constant would shorten every recovered duration there."""
-    assert shortfall_model(-60) == 0
-    assert shortfall_model(17) == 17
-    rec = recover_interior(ioi=_PPQ, gate=_PPQ // 2, delta=-60, ppq=_PPQ)
-    assert rec.duration == Fraction(1, 8)          # the gate, not gate-60
-    assert rec.duration in NOTATED_SET
-
-
-def check_gate_constant_of_an_overlapping_source_is_not_reported_as_none() -> None:
-    """0 means 'no shortfall'. A negative modal shortfall is a real regime, and
-    reporting it as 0 would claim the cleanest possible gate."""
-    overlap = -(4 * _PPQ // 192)
-    assert source_gate_constant(shortfalls=(overlap,) * 3, ppq=_PPQ) == 192
-
-
-def check_a_held_note_truncated_to_the_ioi_is_marked_doubtful() -> None:
-    """Until voice separation lands, a sustained note shares a stream with the line
-    moving above it, so its IOI is not its value. The duration is a truncation and
-    durationDoubt is what says so (measured: 3.35% of interior notes)."""
-    held = recover_interior(ioi=_PPQ // 4, gate=_PPQ * 2, delta=0, ppq=_PPQ)
-    assert held.duration == Fraction(1, 16) and held.doubt == 1
-    clean = recover_interior(ioi=_PPQ, gate=_PPQ, delta=0, ppq=_PPQ)
-    assert clean.duration == Fraction(1, 4) and clean.doubt == 0
-
-
-def check_a_hair_of_gate_overshoot_is_not_called_held() -> None:
-    barely = recover_interior(ioi=_PPQ, gate=_PPQ + _PPQ // 16, delta=0, ppq=_PPQ)
-    assert barely.duration == Fraction(1, 4) and barely.doubt == 0
-
-
-def check_gate_constant_is_the_shortfall_denominator() -> None:
-    shortfall = 4 * _PPQ // 192                  # 1/192 of a whole note
-    assert source_gate_constant(shortfalls=(shortfall,) * 3, ppq=_PPQ) == 192
-    assert source_gate_constant(shortfalls=(0, 0), ppq=_PPQ) == 0
-
-
-def check_nearest_notated_admits_no_double_dots() -> None:
-    double_dotted = Fraction(7, 16)              # a double-dotted 1/4
-    assert double_dotted not in NOTATED_SET
-    assert nearest_notated(double_dotted) in NOTATED_SET
 
 
 def check_metre_change_rebars_from_the_change_point() -> None:

@@ -63,11 +63,15 @@ def plan_single(*, name: SourceName, ordinal: int, authority: str, confidence: f
 
 
 def plan_marker_windows(*, name: SourceName, markers: tuple[MarkerRow, ...],
-                        max_tick: int, confidence: float,
-                        expected: int | None) -> SourcePlan:
-    """Consecutive marker ticks become half-open windows (design S2d)."""
+                        max_tick: int, confidence: float, expected: int | None,
+                        cap: int) -> SourcePlan:
+    """Consecutive label ticks become half-open windows (design S2d)."""
     if len(markers) < _MIN_MARKERS:
-        return SourcePlan(claims=(), unsegmented_reason="combined: no usable markers")
+        return SourcePlan(claims=(), unsegmented_reason="combined: no usable labels")
+    if len(markers) > cap:
+        return SourcePlan(claims=(), unsegmented_reason=(
+            f"combined: {len(markers)} labels exceeds the {cap} plausible as movement "
+            f"boundaries -- a per-syllable lyric channel, not a movement list"))
     if expected is not None and expected != len(markers):
         return SourcePlan(claims=(), unsegmented_reason=(
             f"combined: {len(markers)} markers but {expected} movements attested"))

@@ -13,9 +13,10 @@ import sqlite3
 from tools.canonical.certify_types import Violation
 
 # The S6 rule-name roster; a reason outside it means a rule table wrote something the
-# spec does not define, so a consumer could not interpret the choice.
+# spec does not define, so a consumer could not interpret the choice. `path_order` is
+# the deterministic terminus (operator ruling D5, 2026-07-28).
 _REASONS = frozenset({"operator", "quantise_quality", "most_voices", "named_source",
-                      "only_encoding"})
+                      "only_encoding", "path_order"})
 
 
 def check_selection(conn: sqlite3.Connection) -> list[Violation]:

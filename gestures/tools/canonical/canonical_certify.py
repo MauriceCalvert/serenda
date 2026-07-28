@@ -18,6 +18,7 @@ import yaml
 
 from tools.canonical import (certify_agreement, certify_determinism, certify_junk,
                              certify_loss, certify_selection, certify_structure)
+from tools.canonical.canonical_constants import DURATION_DOUBT_MAX
 from tools.canonical.canonical_dbio import connect_ro
 from tools.canonical.certify_types import CertifyResult, Violation
 
@@ -44,9 +45,11 @@ def certify(*, db_path: str, sources_dir: str,
     violations += certify_selection.check_selection(conn)
     violations += certify_selection.check_ordinals(conn)
     violations += certify_agreement.check_agreement(conn)
+    violations += certify_agreement.check_window_provenance(conn)
     violations += certify_junk.check_junk(conn)
     reports = ([f"excluded sources: {len(excluded)}"] + reports
-               + _counts(conn) + derivation_reports + determinism_reports)
+               + _counts(conn) + _duration_budget(conn) + derivation_reports
+               + determinism_reports)
     conn.close()
     return CertifyResult(violations=tuple(violations), reports=tuple(reports))
 
@@ -58,6 +61,34 @@ def _excluded(path: str) -> frozenset[str]:
     assert isinstance(raw, dict) and isinstance(raw.get("exclusions"), list), (
         f"{path}: expected a mapping with an 'exclusions' list")
     return frozenset(str(entry["file"]) for entry in raw["exclusions"])
+
+
+def _duration_budget(conn: sqlite3.Connection) -> list[str]:
+    """Name the encodings whose doubtful share exceeds the duration budget (D10).
+
+    The operator ruled that this corpus KEEPS its IOI durations and flags them rather
+    than withholding them above the budget -- so the flag has to be impossible to miss.
+    An over-budget encoding is a legal state, never a violation; what would be
+    indefensible is shipping one silently. `vMovementStrict` and `vNoteStrict` serve
+    the withholding semantics to anyone who wants them (canonical_views).
+    """
+    over, total = conn.execute(
+        "SELECT COUNT(*) FILTER (WHERE duration_doubt * 1.0 / notes > ?), COUNT(*) "
+        "FROM tEncoding WHERE duration_doubt IS NOT NULL AND notes > 0",
+        (DURATION_DOUBT_MAX,)).fetchone()
+    worst = conn.execute(
+        "SELECT e.ID, s.path, e.duration_doubt * 1.0 / e.notes FROM tEncoding e "
+        "JOIN tSource s ON e.source = s.ID WHERE e.duration_doubt IS NOT NULL "
+        "AND e.notes > 0 ORDER BY 3 DESC, e.ID LIMIT ?", (_WORST_SHOWN,)).fetchall()
+    lines = [f"encodings over the {DURATION_DOUBT_MAX:.0%} duration-doubt budget: "
+             f"{int(over)} of {int(total)} (durations KEPT and flagged -- operator "
+             f"ruling D10; vNoteStrict withholds them)"]
+    return lines + [f"  worst: encoding {r[0]} {float(r[2]):.1%} {os.path.basename(r[1])}"
+                    for r in worst]
+
+
+# Enough to see the shape of the tail without turning the report into a data dump.
+_WORST_SHOWN = 5
 
 
 def _counts(conn: sqlite3.Connection) -> list[str]:

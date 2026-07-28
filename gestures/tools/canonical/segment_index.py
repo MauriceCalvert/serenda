@@ -8,12 +8,13 @@ them per file would re-parse 1892 names per file; the index answers each in O(1)
 """
 from __future__ import annotations
 
+import os
 import sqlite3
 from dataclasses import dataclass, field
 
 from tools.canonical.source_names import (MovementRules, SourceName,
                                           parse_source_name)
-from tools.canonical.work_identify import resolve_work
+from tools.canonical.work_identify import WorkMatch, resolve_foreign, resolve_work
 
 
 @dataclass(frozen=True)
@@ -50,6 +51,23 @@ class SourceIndex:
         return not words & {t.lower() for t in rules.multi_movement_titles}
 
 
+_BWV = "BWV"
+
+
+def _match_work(conn: sqlite3.Connection, *, name: SourceName) -> WorkMatch:
+    """Catalogue lookup for BWV; filename-minted identity for the other catalogues."""
+    if name.catalog == _BWV:
+        return resolve_work(conn, number=name.number, letter=name.letter)
+    return resolve_foreign(conn, catalog=name.catalog, number=name.number,
+                           title=_work_title(name=name))
+
+
+def _work_title(*, name: SourceName) -> str:
+    """A foreign work's title: the filename's leading segment, its collection name."""
+    stem = os.path.splitext(os.path.basename(name.path))[0]
+    return stem.split(" - ")[0].strip()
+
+
 def build_index(conn: sqlite3.Connection, *, rules: MovementRules) -> SourceIndex:
     names: dict[int, SourceName] = {}
     works: dict[int, int | None] = {}
@@ -70,7 +88,7 @@ def build_index(conn: sqlite3.Connection, *, rules: MovementRules) -> SourceInde
         if not name.number:
             works[int(source_id)] = None
             continue
-        match = resolve_work(conn, number=name.number, letter=name.letter)
+        match = _match_work(conn, name=name)
         works[int(source_id)] = match.work_id
         if match.work_id is not None:
             work_numbers.setdefault(match.work_id, (name.number, name.letter))

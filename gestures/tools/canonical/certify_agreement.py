@@ -13,6 +13,12 @@ from tools.canonical.certify_types import Violation
 
 _PIN_REASON = "operator"
 _PIN_PASS = "pin"
+# tMovement.derivation must name the pass that writes movements AND their windows.
+# Phase 2 writes both atomically under one stamp, so the movement's stamp vouches for
+# its encodings; a movement stamped by any other pass means something else created it
+# and the encodings beneath it have no recorded provenance (operator ruling D11 --
+# gated here rather than by adding a per-encoding stamp column).
+_SEGMENT_PASS = "movement_segment"
 
 
 def check_derivation(conn: sqlite3.Connection) -> tuple[list[Violation], list[str]]:
@@ -57,6 +63,18 @@ def _stale_counts(conn: sqlite3.Connection, *,
             f"WHERE d.pass = ? AND d.ID < ?", (pass_name, newest)).fetchone()[0]
         counts.append((label, int(count)))
     return counts
+
+
+def check_window_provenance(conn: sqlite3.Connection) -> list[Violation]:
+    """Every movement -- and so every window under it -- carries phase 2's stamp (D11)."""
+    return [Violation(invariant=5, subject=f"movement {r[0]}", message=(
+        f"is stamped by pass {r[1]!r}, not {_SEGMENT_PASS!r}; its {r[2]} encoding "
+        f"window(s) therefore have no recorded provenance"))
+        for r in conn.execute(
+            "SELECT m.ID, d.pass, (SELECT COUNT(*) FROM tEncoding e "
+            "WHERE e.movement = m.ID) FROM tMovement m "
+            "JOIN tDerivation d ON m.derivation = d.ID WHERE d.pass != ?",
+            (_SEGMENT_PASS,))]
 
 
 def check_agreement(conn: sqlite3.Connection) -> list[Violation]:

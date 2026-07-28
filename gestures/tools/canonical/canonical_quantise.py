@@ -13,8 +13,8 @@ import logging
 import sqlite3
 
 from tools.canonical.canonical_dbio import mint_derivation
-from tools.canonical.quantise_duration import (modal_shortfall, recover_final,
-                                               recover_interior)
+from tools.canonical.quantise_duration import recover_final, recover_interior
+from tools.canonical.quantise_gate import GateModel, gate_model
 from tools.canonical.quantise_grid import whole_notes
 from tools.canonical.quantise_rebar import MetreMap, bar_and_beat, build_metre_map
 from tools.canonical.quantise_streams import (build_streams, source_note_rows,
@@ -68,10 +68,10 @@ def _quantise_source(conn: sqlite3.Connection, *, source_id: int, ppq: int,
     streams = build_streams(rows)
     shortfalls = tuple(s for chords in streams.values()
                        for s in stream_shortfalls(chords))
-    delta = modal_shortfall(shortfalls)
+    model = gate_model(shortfalls=shortfalls, ppq=ppq)
     final_onset = max(int(r["onset_tick"]) for r in rows)
     end_of_sound = max(int(r["release_tick"]) for r in rows)
-    return [_note_row(chord=chord, note=note, nxt=nxt, ppq=ppq, delta=delta,
+    return [_note_row(chord=chord, note=note, nxt=nxt, ppq=ppq, model=model,
                       metre=metre, derivation=derivation, final_onset=final_onset,
                       end_of_sound=end_of_sound)
             for chords in streams.values()
@@ -79,14 +79,14 @@ def _quantise_source(conn: sqlite3.Connection, *, source_id: int, ppq: int,
             for note in chord.notes]
 
 
-def _note_row(*, chord, note, nxt, ppq: int, delta: int, metre: MetreMap,
+def _note_row(*, chord, note, nxt, ppq: int, model: GateModel, metre: MetreMap,
               derivation: int, final_onset: int, end_of_sound: int) -> tuple:
     gate = note.release_tick - note.onset_tick
     if nxt is not None:
         rec = recover_interior(ioi=nxt.onset_tick - chord.onset_tick, gate=gate,
-                               delta=delta, ppq=ppq)
+                               model=model, ppq=ppq)
     else:
-        rec = recover_final(gate=gate, delta=delta, ppq=ppq,
+        rec = recover_final(gate=gate, model=model, ppq=ppq,
                             is_source_final=chord.onset_tick == final_onset,
                             cap_ticks=end_of_sound - note.onset_tick)
     offset = whole_notes(tick=note.onset_tick, ppq=ppq)

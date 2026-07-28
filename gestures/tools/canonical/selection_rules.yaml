@@ -26,14 +26,15 @@ rules:
       - {column: onsets_displaced, order: asc, ratio: true}
       - {column: duration_doubt, order: asc, ratio: true}
       - {column: metre_reliable, order: desc}
-      # gate_constant is DELIBERATELY NOT RANKED. It stores the shortfall's
-      # DENOMINATOR, so its numeric order is the reverse of its quality order (1/480
-      # is a finer shortfall than 1/192, i.e. 480 is the better tool), and 0 -- "no
-      # shortfall" -- must outrank every non-zero value. One ascending integer key
-      # cannot express "0 best, then descending", and a key that looks sensible while
-      # ordering backwards is worse than no key at all. It stays a per-source
-      # diagnostic and a certify agreement check (S10.6); the spec's "good = 0" gloss
-      # is honoured by reporting it, not by mis-sorting on it.
+      # gate_constant is DELIBERATELY NOT RANKED. It stores a REGIME, not a quantity
+      # (ruling D6): NULL not measured, -1 irregular, 0 no shortfall, else the
+      # shortfall's DENOMINATOR -- whose numeric order is the reverse of its quality
+      # order (1/480 is finer than 1/192, so 480 is the better tool), while 0 must
+      # outrank every non-zero value and -1 belongs at the bottom. One ascending
+      # integer key cannot express that, and a key that looks sensible while ordering
+      # backwards is worse than no key at all. It stays a per-source diagnostic and a
+      # certify agreement check (S10.6); the spec's "good = 0" gloss is honoured by
+      # reporting it, not by mis-sorting on it.
       - {column: onset_dispersion, order: asc}
       # Expression in the tempo MAP is better than expression baked into onsets;
       # read together with onset_dispersion above (S6). Per-note so a longer
@@ -50,10 +51,10 @@ rules:
   - reason: named_source
     kind: named_source
 
-  # Deterministic last resort: identity, never content. The reason it writes is
-  # `quantise_quality` -- the selection DID run the quality path and every key tied,
-  # so the pick is arbitrary-but-reproducible. It must not write `only_encoding`,
-  # which would state something false about a movement that has several encodings
-  # (the S6 roster is closed, so the least-false member is the honest choice).
-  - reason: quantise_quality
+  # Deterministic last resort: identity, never content. It writes its OWN reason,
+  # `path_order` (operator ruling D5, 2026-07-28; the spec's S6 roster is widened in
+  # the same commit) -- writing `quantise_quality` here would claim quality decided a
+  # tie that quality did not break, and a consumer reading the reason column would be
+  # told something false about how the choice was made.
+  - reason: path_order
     kind: fallback_lowest_source_id

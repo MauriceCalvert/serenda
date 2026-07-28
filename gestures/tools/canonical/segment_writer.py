@@ -30,12 +30,19 @@ def source_max_tick(conn: sqlite3.Connection, *, source_id: int) -> int:
     return int(greatest)
 
 
-def source_markers(conn: sqlite3.Connection, *,
-                   source_id: int) -> list[tuple[int, str]]:
+def source_markers(conn: sqlite3.Connection, *, source_id: int,
+                   kinds: tuple[str, ...]) -> list[tuple[int, str]]:
+    """The source's label events, over the kinds the rules declare (A003).
+
+    Movement labels are not confined to the marker channel: the sweep found them on
+    marker, cue, lyric and text. The kinds are data so widening the search is a YAML
+    edit, not a code change.
+    """
+    placeholders = ", ".join("?" for _ in kinds)
     return [(int(r[0]), str(r[1] or "")) for r in conn.execute(
-        "SELECT e.at_tick, e.text FROM tEvent e JOIN tTrack t ON e.track = t.ID "
-        "WHERE t.source = ? AND e.kind = 'marker' ORDER BY e.at_tick, e.track, e.seq",
-        (source_id,))]
+        f"SELECT e.at_tick, e.text FROM tEvent e JOIN tTrack t ON e.track = t.ID "
+        f"WHERE t.source = ? AND e.kind IN ({placeholders}) "
+        f"ORDER BY e.at_tick, e.track, e.seq", (source_id, *kinds))]
 
 
 def write_plan(conn: sqlite3.Connection, *,

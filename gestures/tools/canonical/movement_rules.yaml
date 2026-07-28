@@ -69,6 +69,18 @@ marker_junk:
   - "(?i)copyright"
   - "(?i)^track\\s*\\d*$"
 
+# tEvent kinds that may carry a movement LABEL (operator ruling 2026-07-28). The
+# merged source sweep found movement labels on FOUR meta channels, not one: reading
+# 'marker' alone left 232 combined sources unsegmented. Kind names are the loader's
+# (mido 'lyrics'/'cue_marker' land as 'lyric'/'cue').
+label_kinds: [marker, cue, lyric, text]
+
+# Above this many usable labels a source is reported unsegmented rather than windowed.
+# The lyric channel carries one event PER SYLLABLE (2,147 events across 8 files), and
+# a syllable is not a movement boundary; no Bach work approaches this count (the
+# largest, BWV244, has 68 movements). The count oracle catches the rest.
+max_label_windows: 96
+
 # Boundary confidences by evidence class (design S2a). Stored on tMovement, so a
 # consumer can threshold on how well a boundary is known.
 confidence:

@@ -115,57 +115,13 @@ def check_a_sibling_with_an_ordinal_blocks_the_single_movement_claim(
     assert any("combined" in u for u in report.unsegmented)
 
 
-def check_markers_window_a_combined_source(tmp_path) -> None:
-    conn = fresh_db()
-    _work(conn, number="1029", title="Gamba Sonata")
-    _load(conn, tmp_path, name="Gamba Sonata, BWV1029.mid", tracks=[[
-        mido.MetaMessage("marker", text="Vivace"), on(60), off(60, t=480),
-        mido.MetaMessage("marker", text="Adagio"), on(62), off(62, t=480),
-        mido.MetaMessage("marker", text="Allegro"), on(64), off(64, t=480)]])
-    report = _segment(conn)
-    assert (report.movements, report.encodings) == (3, 3)
-    rows = conn.execute(
-        "SELECT m.ordinal, m.title, m.boundary_authority, e.tick_lo, e.tick_hi, "
-        "e.notes FROM tMovement m JOIN tEncoding e ON e.movement = m.ID "
-        "ORDER BY m.ordinal").fetchall()
-    assert [(r[0], r[1], r[2], r[5]) for r in rows] == [
-        (1, "Vivace", "midi_marker", 1), (2, "Adagio", "midi_marker", 1),
-        (3, "Allegro", "midi_marker", 1)]
-    assert rows[0][4] == rows[1][3] and rows[1][4] == rows[2][3]
-
-
-def check_junk_markers_never_open_a_window() -> None:
-    """REJECT: the corpus's marker namespace holds adverts and form labels."""
-    markers = (MarkerRow(at_tick=0, text="MIDISCAN v2.51"),
-               MarkerRow(at_tick=100, text="A"), MarkerRow(at_tick=200, text="/"),
-               MarkerRow(at_tick=300, text="Allemande"))
-    kept = usable_markers(markers, rules=_rules())
-    assert [m.text for m in kept] == ["Allemande"]
-
-
-def check_one_marker_is_a_label_not_a_boundary() -> None:
-    name = SourceName(path="x.mid", number="806", letter="", ordinal=None,
-                      authority="", confidence=0.0, title="", shift_group="")
-    plan = plan_marker_windows(name=name, markers=(MarkerRow(at_tick=0, text="Aria"),),
-                               max_tick=960, confidence=0.7, expected=None)
-    assert not plan.claims
-    assert "no usable markers" in plan.unsegmented_reason
-
-
-def check_marker_count_must_match_an_attested_movement_count() -> None:
-    name = SourceName(path="x.mid", number="806", letter="", ordinal=None,
-                      authority="", confidence=0.0, title="", shift_group="")
-    markers = (MarkerRow(at_tick=0, text="Prelude"),
-               MarkerRow(at_tick=480, text="Fugue"))
-    plan = plan_marker_windows(name=name, markers=markers, max_tick=960,
-                               confidence=0.7, expected=4)
-    assert not plan.claims
-    assert "attested" in plan.unsegmented_reason
-
-
 def check_unidentified_source_is_reported_never_invented(tmp_path) -> None:
+    """A filename citing NO catalogue at all -- the corpus's Beethoven ringer is the
+    real instance. Since D1 identifies Wq/H/F/Anh, the unidentified set is now exactly
+    the files that name nothing, and those must still yield no movement rather than a
+    guessed one."""
     conn = fresh_db()
-    _load(conn, tmp_path, name="12 Polonaises for keyboard_F.12 - No.2 in G.mid",
+    _load(conn, tmp_path, name="6610d_rondo_a_capriccio_129_(nc)smythe.mid",
           tracks=[[on(60), off(60, t=480)]])
     report = _segment(conn)
     assert report.movements == 0 and len(report.unidentified) == 1

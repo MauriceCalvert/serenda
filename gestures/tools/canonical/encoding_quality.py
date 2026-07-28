@@ -14,7 +14,7 @@ import statistics
 
 from tools.canonical.canonical_constants import JUNK_MAX
 from tools.canonical.canonical_dbio import mint_derivation, window_notes
-from tools.canonical.quantise_duration import source_gate_constant
+from tools.canonical.quantise_gate import gate_model
 from tools.canonical.quantise_grid import (COARSE, FINE, OFF,
                                            distance_to_fine_grid, onset_grid_fit)
 from tools.canonical.quantise_streams import source_shortfalls
@@ -76,10 +76,15 @@ def _grid_class(fits: list[str]) -> str:
     return FINE if FINE in fits else COARSE
 
 
-def _gate_constant(conn: sqlite3.Connection, *, source_id: int, ppq: int) -> int:
-    """The source's gate fingerprint, over the SAME stream partition phase 4 used."""
-    return source_gate_constant(
-        shortfalls=source_shortfalls(conn, source_id=source_id), ppq=ppq)
+def _gate_constant(conn: sqlite3.Connection, *, source_id: int,
+                   ppq: int) -> int | None:
+    """The source's gate fingerprint, over the SAME stream partition phase 4 used.
+
+    NULL = nothing measured (no consecutive pair anywhere), -1 = irregular, 0 = no
+    shortfall, else the whole-note denominator (D6, quantise_gate).
+    """
+    return gate_model(shortfalls=source_shortfalls(conn, source_id=source_id),
+                      ppq=ppq).constant
 
 
 def _nonbinary(notes: list) -> int:

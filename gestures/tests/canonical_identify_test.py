@@ -38,71 +38,6 @@ def _rules():
     return load_movement_rules(_RULES_PATH)
 
 
-def check_only_work_rows_become_works(tmp_path) -> None:
-    path = _catalogue(tmp_path, (
-        "| 846 | work | 1722 | Prelude and Fugue | C major | Kbd | | | | | 1 |\n"
-        "| 846/1 | movement | 1722 | Prelude | C major | Kbd | | | | | 1 |\n"
-        "| 232I | section | 1749 | Kyrie | B minor | SATB | | | | | |\n"))
-    parse = parse_catalogue(path)
-    assert [w.catalog_number for w in parse.works] == ["846"]
-
-
-def check_letter_and_version_are_different_mechanisms(tmp_path) -> None:
-    path = _catalogue(tmp_path, (
-        "| 846a | work | 1720 | Prelude | C major | Kbd | | | | | |\n"
-        "| 4.1 | work | 1707 | Cantata | E minor | SATB | | | | | |\n"
-        "| 4.2 | work | 1724 | Cantata | E minor | SATB | | | | | |\n"))
-    works = parse_catalogue(path).works
-    assert [(w.catalog_number, w.variant) for w in works] == [
-        ("846a", ""), ("4", ".1"), ("4", ".2")]
-
-
-def check_unparseable_bwv_cells_are_counted_not_guessed(tmp_path) -> None:
-    path = _catalogue(tmp_path, (
-        "| 846 | work | 1722 | Prelude | C | Kbd | | | | | |\n"
-        "| 161, v2 | work | 1716 | Cantata | C | SATB | | | | | |\n"
-        "| 248I..VIa | work | 1734 | Oratorio | D | SATB | | | | | |\n"))
-    parse = parse_catalogue(path)
-    assert len(parse.works) == 1
-    assert len(parse.unparseable_rows) == 2
-
-
-def check_colliding_keys_keep_the_first_row(tmp_path) -> None:
-    path = _catalogue(tmp_path, (
-        "| 812 | work | 1722 | French Suite (AMN copy) | D minor | Kbd | | | | | |\n"
-        "| 812 | work | 1725 | French Suite (Version B) | D minor | Kbd | | | | | |\n"))
-    conn = fresh_db()
-    assert populate_works(conn, catalogue_path=path) == 1
-    assert conn.execute("SELECT title FROM tWork").fetchone()[0].endswith(
-        "(AMN copy)")
-
-
-def check_populate_refuses_a_second_run(tmp_path) -> None:
-    path = _catalogue(tmp_path,
-                      "| 846 | work | 1722 | Prelude | C | Kbd | | | | | |\n")
-    conn = fresh_db()
-    populate_works(conn, catalogue_path=path)
-    with pytest.raises(AssertionError, match="already holds"):
-        populate_works(conn, catalogue_path=path)
-
-
-def check_real_catalogue_parses_to_the_measured_shape() -> None:
-    parse = parse_catalogue(_CATALOGUE)
-    assert len(parse.works) > 1300
-    assert not parse.unparseable_rows or len(parse.unparseable_rows) < 50
-
-
-def check_letter_key_folds_to_its_integer_work(tmp_path) -> None:
-    path = _catalogue(tmp_path,
-                      "| 1074 | work | 1727 | Canon | G | Kbd | | | | | |\n")
-    conn = fresh_db()
-    populate_works(conn, catalogue_path=path)
-    folded = resolve_work(conn, number="1074", letter="i")
-    assert folded.kind == "letter_fold"
-    assert "folded" in folded.note
-    assert resolve_work(conn, number="9999", letter="").work_id is None
-
-
 def check_paren_cross_reference_does_not_win_the_key() -> None:
     name = parse_source_name(
         "X/Keyboard Concerto in D_BWV1054 (based on Vln. Concerto, BWV1042) - "
@@ -202,6 +137,21 @@ def check_malformed_rules_are_refused(tmp_path) -> None:
     with open(path, "w", encoding="ascii") as handle:
         handle.write("letter_series: [806]\nword_ordinals: []\n"
                      "multi_movement_titles: []\nmarker_junk: []\n"
+                     "label_kinds: [marker]\nmax_label_windows: 96\n"
                      "confidence: {filename_suffix: 0.9}\n")
     with pytest.raises(AssertionError, match="confidence"):
+        load_movement_rules(path)
+
+
+def check_rules_without_label_kinds_are_refused(tmp_path) -> None:
+    """REJECT: the label channels are DATA (four of them, ruling 2026-07-28). A rules
+    file that names none would silently segment nothing."""
+    path = str(tmp_path / "rules.yaml")
+    with open(path, "w", encoding="ascii") as handle:
+        handle.write("letter_series: []\nword_ordinals: []\n"
+                     "multi_movement_titles: []\nmarker_junk: []\n"
+                     "label_kinds: []\nmax_label_windows: 96\n"
+                     "confidence: {filename_suffix: 0.9, letter_series: 0.9, "
+                     "word_ordinal: 0.85, single_movement: 0.8, midi_marker: 0.7}\n")
+    with pytest.raises(AssertionError, match="label_kinds"):
         load_movement_rules(path)

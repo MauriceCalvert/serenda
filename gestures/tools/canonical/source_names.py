@@ -20,6 +20,9 @@ from dataclasses import dataclass
 
 import yaml
 
+from tools.canonical.foreign_names import foreign_key, foreign_number
+from tools.canonical.ordinal_names import descriptive_ordinal
+
 _BWV_FILE = re.compile(r"^bwv(\d+)([a-z]?)(?:_(\d+))?$", re.IGNORECASE)
 _PARENS = re.compile(r"\([^)]*\)")
 # A collection range is written TIGHT ('BWV772-786'); the spaced form 'BWV877 - 1'
@@ -27,11 +30,8 @@ _PARENS = re.compile(r"\([^)]*\)")
 _RANGE = re.compile(r"BWV\s?\d+[a-z]?-\d+", re.IGNORECASE)
 _ANH = re.compile(r"BWV\s?(?:Anh|App)\.?\s?[\d.-]+", re.IGNORECASE)
 _BWV_TOKEN = re.compile(r"BWV\s?(\d+)([a-z]?)", re.IGNORECASE)
-_OWN_BWV = re.compile(r"BWV\s?\d|Anh\.?\s?\d", re.IGNORECASE)
-_ORDINAL_HEAD = re.compile(r"^(\d+)\.")
-_MULTI_HEAD = re.compile(r"^\d+\..*;\s*\d+\.")   # '1.Sinfonia; 8.Chorus' -- two movements
-_MULTI_WORD = re.compile(r";\s*\w+\s+\d")        # 'Contrapunctus 1; Contrapunctus 2'
 _SEGMENT = " - "
+_BWV = "BWV"
 _LETTER_A = ord("a")
 _BWV_STYLE_WIDTH = 4          # 4-digit number: the letter is a variant, not a movement
 
@@ -43,11 +43,14 @@ class MovementRules:
     multi_movement_titles: tuple[str, ...]
     marker_junk: tuple[re.Pattern[str], ...]
     confidence: dict[str, float]
+    label_kinds: tuple[str, ...]
+    max_label_windows: int
 
 
 @dataclass(frozen=True)
 class SourceName:
     path: str
+    catalog: str                 # 'BWV' | 'BWV Anh' | 'Wq' | 'H' | 'F' | '' (D1)
     number: str                  # catalogue number without variant letter ('846')
     letter: str                  # variant letter, '' when none ('a' of '846a')
     ordinal: int | None          # movement ordinal claimed by the filename
@@ -63,8 +66,12 @@ def load_movement_rules(path: str) -> MovementRules:
         raw = yaml.safe_load(handle)
     assert isinstance(raw, dict), f"{path}: expected a mapping at the top level"
     for key in ("letter_series", "word_ordinals", "multi_movement_titles",
-                "marker_junk", "confidence"):
+                "marker_junk", "confidence", "label_kinds", "max_label_windows"):
         assert key in raw, f"{path}: missing required key {key!r}"
+    kinds = tuple(str(k) for k in raw["label_kinds"])
+    assert kinds, f"{path}: label_kinds must name at least one tEvent kind"
+    cap = int(raw["max_label_windows"])
+    assert cap > 1, f"{path}: max_label_windows must exceed 1, got {cap}"
     words = tuple((re.compile(str(w["pattern"])), int(w["shift"]))
                   for w in raw["word_ordinals"])
     conf = {str(k): float(v) for k, v in raw["confidence"].items()}
@@ -77,7 +84,7 @@ def load_movement_rules(path: str) -> MovementRules:
         word_ordinals=words,
         multi_movement_titles=tuple(str(t) for t in raw["multi_movement_titles"]),
         marker_junk=tuple(re.compile(str(p)) for p in raw["marker_junk"]),
-        confidence=conf)
+        confidence=conf, label_kinds=kinds, max_label_windows=cap)
 
 
 def parse_source_name(path: str, *, rules: MovementRules) -> SourceName:
@@ -93,12 +100,13 @@ def _parse_bwv_style(*, path: str, stem: str, match: re.Match[str],
                      rules: MovementRules) -> SourceName:
     number, letter, suffix = match.group(1), match.group(2).lower(), match.group(3)
     if letter and len(number) < _BWV_STYLE_WIDTH and number in rules.letter_series:
-        return SourceName(path=path, number=number, letter="",
+        return SourceName(path=path, catalog=_BWV, number=number, letter="",
                           ordinal=ord(letter) - _LETTER_A + 1, authority="filename",
                           confidence=rules.confidence["letter_series"], title="",
                           shift_group="")
     ordinal = int(suffix) if suffix is not None else None
-    return SourceName(path=path, number=number.lstrip("0") or "0", letter=letter,
+    return SourceName(path=path, catalog=_BWV,
+                      number=number.lstrip("0") or "0", letter=letter,
                       ordinal=ordinal, authority="filename" if ordinal is not None
                       else "", confidence=rules.confidence["filename_suffix"],
                       title="", shift_group=stem[:len(stem) - len(suffix or "")]
@@ -118,48 +126,23 @@ def _work_key(stem: str) -> tuple[str, str] | None:
 
 def _parse_descriptive(*, path: str, stem: str,
                        rules: MovementRules) -> SourceName:
-    key = _work_key(stem)
-    if key is None:
-        return SourceName(path=path, number="", letter="", ordinal=None,
-                          authority="", confidence=0.0, title=stem, shift_group="")
-    number, letter = key
     tail = stem.split(_SEGMENT)[-1].strip()
-    ordinal, authority, confidence = _descriptive_ordinal(tail=tail, rules=rules)
-    return SourceName(path=path, number=number, letter=letter, ordinal=ordinal,
-                      authority=authority, confidence=confidence, title=tail,
-                      shift_group="")
-
-
-def _descriptive_ordinal(*, tail: str,
-                         rules: MovementRules) -> tuple[int | None, str, float]:
-    """The movement ordinal a descriptive final segment claims, or none.
-
-    The combined-movement guard applies to BOTH branches: a segment naming two
-    movements ('1.Sinfonia; 8.Chorus', 'Contrapunctus 1; Contrapunctus 2') is not
-    one movement whichever pattern matched it, and a numeric-branch-only guard would
-    let the word-ordinal loop claim the first number as if it stood alone.
-    """
-    if _MULTI_HEAD.match(tail) is not None or _MULTI_WORD.search(tail) is not None:
-        return None, "", 0.0
-    head = _ORDINAL_HEAD.match(tail)
-    if head is not None and _OWN_BWV.search(tail) is None:
-        return int(head.group(1)), "filename", rules.confidence["filename_suffix"]
-    for pattern, shift in rules.word_ordinals:
-        found = pattern.match(tail)
-        if found is not None:
-            return _word_ordinal(found=found, shift=shift, rules=rules)
-    return None, "", 0.0
-
-
-def _word_ordinal(*, found: re.Match[str], shift: int,
-                  rules: MovementRules) -> tuple[int | None, str, float]:
-    """A word-ordinal match, refusing a sub-lettered one.
-
-    'Contrapunctus 12a' and 'Contrapunctus 12b' are the two halves of a mirror
-    fugue -- two movements. Taking the digits alone would give both ordinal 12 and
-    merge them, so a trailing letter means the pattern does not identify the
-    movement and the file is reported unsegmented instead.
-    """
-    if found.re.groups < 2 or not found.group(2):
-        return int(found.group(1)) + shift, "filename", rules.confidence["word_ordinal"]
-    return None, "", 0.0
+    ordinal, authority, confidence = descriptive_ordinal(
+        tail=tail, word_ordinals=rules.word_ordinals, confidence=rules.confidence)
+    key = _work_key(stem)
+    if key is not None:
+        number, letter = key
+        return SourceName(path=path, catalog=_BWV, number=number, letter=letter,
+                          ordinal=ordinal, authority=authority, confidence=confidence,
+                          title=tail, shift_group="")
+    found = foreign_key(stem)
+    if found is None:
+        return SourceName(path=path, catalog="", number="", letter="", ordinal=None,
+                          authority="", confidence=0.0, title=stem, shift_group="")
+    catalog, number = found
+    return SourceName(
+        path=path, catalog=catalog,
+        number=foreign_number(number=number, tail=tail,
+                              has_ordinal=ordinal is not None),
+        letter="", ordinal=ordinal, authority=authority, confidence=confidence,
+        title=tail, shift_group="")

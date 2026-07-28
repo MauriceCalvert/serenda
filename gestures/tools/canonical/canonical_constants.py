@@ -12,6 +12,15 @@ from __future__ import annotations
 # encoding_quality (writes is_junk) and canonical_certify (gates it, S10.9).
 JUNK_MAX = 0.02
 
+# The duration-doubt budget (operator ruling D10, 2026-07-28). This corpus WRITES its
+# IOI durations above the budget and flags them `durationDoubt = 1` rather than
+# withholding them: refusal would delete the measurement, and spec S1.1 -- "clean is a
+# named selection, not a smaller copy" -- makes the strict reading a query
+# (vNoteStrict), not the only thing on disk. The budget therefore governs visibility:
+# certify names every encoding above it and the strict views withhold exactly those
+# durations. Shared by canonical_certify and canonical_views.
+DURATION_DOUBT_MAX = 0.02
+
 # The two recognition grids per whole note (recovered requantisation method,
 # population design S4a): coarse = 2^8*3*5 (binary to 1/256 + triplets +
 # quintuplets), fine adds one factor of 2 and of 3 (nested triplets). Onset tick

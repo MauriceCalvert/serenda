@@ -90,9 +90,10 @@ def _plan_source(conn: sqlite3.Connection, *, source_id: int, name: SourceName,
                            max_tick=max_tick)
     markers = usable_markers(tuple(
         MarkerRow(at_tick=tick, text=text)
-        for tick, text in segment_writer.source_markers(conn, source_id=source_id)),
-        rules=rules)
+        for tick, text in segment_writer.source_markers(
+            conn, source_id=source_id, kinds=rules.label_kinds)), rules=rules)
     return plan_marker_windows(
         name=name, markers=markers, max_tick=max_tick,
         confidence=rules.confidence["midi_marker"],
-        expected=index.attested_movement_count(work_id=work_id))
+        expected=index.attested_movement_count(work_id=work_id),
+        cap=rules.max_label_windows)

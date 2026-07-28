@@ -335,8 +335,10 @@ degenerates into whatever tiebreak runs next.
 Selection is a declarative ordered rule table (A001, not an if-chain), each rule naming the
 reason it writes: `operator` (hand-pinned, **immune to recomputation**), `quantise_quality`,
 `most_voices`, `named_source`, `only_encoding`, `path_order` (the deterministic terminus —
-(source path, tick_lo) ascending, so no selection can tie; added by the population design,
-operator-confirmed 2026-07-28). The table is **data** (A003): it lives at
+(source path, tick_lo) ascending, so no selection can tie; it writes its OWN reason
+rather than borrowing `quantise_quality`, which would tell a consumer that quality
+decided a tie quality did not break -- operator ruling D5, confirmed 2026-07-28).
+The table is **data** (A003): it lives at
 `gestures/tools/canonical/selection_rules.yaml`, versioned and reviewable;
 `canonical_select.py` executes it and hard-codes no rule. No rule may key on note count or
 duration (§14: written-out repeats must not read as richer).

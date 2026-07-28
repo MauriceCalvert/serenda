@@ -101,7 +101,7 @@ classes, each with its `boundary_authority` and `boundary_confidence`:
 | 3-digit letter series (806–811) | filename | 0.9 | 48 files |
 | word-ordinal pattern from the pattern table (below) | filename | 0.85 | Goldberg ×35, Art of Fugue ×24, BWV990 ×16 |
 | single-movement inference (2c) | catalogue | 0.8 | 578 suffix-less |
-| marker windows in a combined file (2d) | midi_marker | 0.7 | 5 of 94 combined |
+| label windows in a combined file (2d) — `marker`/`cue`/`lyric`/`text` | midi_marker | 0.7 | markers alone segmented 5 of 94 combined; the four channels are the 2026-07-28 ruling |
 
 **Ordinal is identity, not sequence** (S10.4): the filename number IS the ordinal;
 gaps are legal (measured: 21 gapped works, 31 not-starting-at-1 — `BWV147` exists
@@ -156,16 +156,24 @@ holds, otherwise loaded-but-unsegmented and reported. Conservative by design: th
 old splitter's failure mode was inventing boundaries; a reported unsegmented source
 is honest, a wrong window is laundered data (S0).
 
-### 2d. Marker windows (the only in-file segmentation in v1)
+### 2d. Label windows (the only in-file segmentation in v1)
 
-A combined candidate is windowed from its `tEvent` marker rows iff ALL hold:
+A combined candidate is windowed from its `tEvent` **label** rows iff ALL hold:
 
-- ≥ 2 markers whose text passes the junk filter (declared regex roster in
-  `movement_rules.yaml`; measured pollution: MIDISCAN adverts ×38, form labels
-  `A`/`B`/`A'`, bare `/` — movement labels like `Sinfonia`, `Vivace`, `Duetto…` pass);
-- the marker count equals the movement count the work's split siblings / catalogue
+- the labels are drawn from the FOUR meta channels the sweep found them on —
+  `marker`, `cue`, `lyric`, `text` (operator ruling 2026-07-28; reading `marker`
+  alone left 232 combined sources unsegmented). The kinds are data
+  (`movement_rules.yaml: label_kinds`), so widening is a YAML edit;
+- ≥ 2 labels whose text passes the junk filter (declared regex roster in the same
+  file; measured pollution: MIDISCAN adverts ×38, form labels `A`/`B`/`A'`, bare `/`
+  — movement labels like `Sinfonia`, `Vivace`, `Duetto…` pass);
+- **≤ `max_label_windows` (96) labels.** The lyric channel carries one event per
+  SYLLABLE (2,147 across 8 files); without the cap a cantata would split into
+  hundreds of "movements" and the corpus would look richer for it. No Bach work
+  approaches 96 (the largest, BWV244, has 68);
+- the label count equals the movement count the work's split siblings / catalogue
   movement rows attest, when either exists (count oracle; without an oracle the
-  markers are taken as-is — they are the file's own given claim, authority
+  labels are taken as-is — they are the file's own given claim, authority
   `midi_marker`, conf 0.7);
 - every resulting window contains notes.
 
@@ -229,7 +237,12 @@ afterwards). Per source, per **(track, channel)** stream, notes grouped into
 same-onset chords:
 
 - `δ` (gate shortfall) = the modal `(IOI − gate)` in ticks over consecutive pairs of
-  the stream; `0` if no pair.
+  the stream; `0` if no pair. **δ is VALID only when its mode is a non-negative unit
+  fraction of a whole note covering ≥ ½ the pairs** (ruling D6). Otherwise the source
+  is *irregular*: δ := 0 for arithmetic, and every branch below that consults the gate
+  for its VALUE — rest, F1, F2 — is `durationDoubt = 1` regardless of how well the
+  leftover notates. The fill branch is exempt: its value is the IOI, which the gate
+  never touched.
 - For a note with a successor onset in its stream (`ioi = next_onset − onset`,
   `gate = release_tick − onset_tick`, all ticks):
   - **fill**: `ioi − gate <= δ` → `Duration = ioi / (4·ppq)` — measured from onsets,
@@ -243,9 +256,12 @@ same-onset chords:
 - **Final note of its stream (no successor — closes spec §15's open item, from the
   recovered F1/F2 rule):**
   - **F1** — the note sounds at the **source's** final onset: `Duration =` nearest
-    notated value to the **raw gate, no δ** (measured: sequencers do not gate the
-    final note; the ratio gate/(end−onset) = 1.0000 at every percentile). Doubtful
-    when no notated value sits within δ of the gate.
+    notated value to the **raw gate, no δ**. The gate is EVIDENCE TO BE CHECKED, not
+    truth (M17: the retired "gate fills to the end" premise is refuted — 51.3% of
+    finals gate exactly, 19.2% below half; the old percentiles came from the
+    already-filtered clean corpus). Confident only when the model is valid **and** the
+    value sits within `max(δ, 1 tick)` of the gate; doubtful otherwise, and always
+    doubtful for an irregular source.
   - **F2** — the stream ends before the source does: rest rule, capped at
     `source_end_of_sound − onset` (max `onset + gate` over the source's notes).
   In a marker-windowed combined file a movement-final note is stream-interior (its
@@ -314,7 +330,7 @@ Per encoding, stamped `quality_stamp`:
 | `onsets_displaced` | §4a (off-grid onset count) |
 | `duration_doubt` | COUNT(durationDoubt = 1) in window |
 | `grid_class` | §4a |
-| `gate_constant` | the source's modal gate-shortfall **denominator**: `δ` as the reduced fraction `\|δ_ticks\|/(4·ppq)` → its denominator; 0 only when δ = 0. Domain widened from the spec's founding `{0, 192, 480}`: the measurements show a real `1920` class, so the column stores the measured denominator and the founding values remain the expected ones. The **sign is not representable** in the spec's fixed INTEGER column, so an overlapping-gate source (§4d) reports its magnitude — the number still fingerprints the writing tool, which is what the column is for. **Not ranked** (§6). Per-source fact, stored per encoding, gated by S10.6. |
+| `gate_constant` | the source's gate REGIME (ruling D6, amended 2026-07-28): NULL nothing measured, **−1 irregular** — a negative modal shortfall (§4d), a non-unit-fraction mode, or a mode covering under half the pairs — 0 no shortfall, else the whole-note denominator of `δ_ticks/(4·ppq)`. Domain widened from the spec's founding `{0, 192, 480}`: a real `1920` class exists. Reporting an irregular source's MAGNITUDE (the earlier reading) would mint a tool fingerprint the source does not have, so the sentinel replaces it. **Not ranked** (§6). Per-source fact, stored per encoding, gated by S10.6. |
 | `tempo_events` | COUNT of the source's tTempo rows with `tick_lo <= at_tick < tick_hi` |
 | `onset_dispersion` | §4a |
 | `metre_reliable` | §4c |
@@ -347,8 +363,10 @@ canonical and the movement is a derived junk report, S5).
 4. `most_voices` — `voices` desc (inert until phase 3 lands; NULL never compares).
 5. `named_source` — the descriptive-family source (it carries the human title) over
    the bwv-style one.
-6. Final deterministic fallback: lower `tSource.ID` (= lexicographic path, given the
-   sorted load) — keys on identity, never on content.
+6. `path_order` — final deterministic fallback: lower `tSource.ID` (= lexicographic
+   path, given the sorted load). Keys on identity, never on content, and writes its
+   OWN reason (ruling D5) rather than borrowing `quantise_quality`, which would claim
+   quality broke a tie it did not.
 
 `canonical_stamp` records the selection derivation; a re-run under a newer version
 REPORTS movements whose winner would change instead of swapping them (spec §6);
@@ -370,6 +388,55 @@ REPORTS movements whose winner would change instead of swapping them (spec §6);
   surplus catalogue rows, stale stamps, would-change selection winners.
 - Invariant 10 (determinism) samples deterministically: every tSource with
   `ID % 50 == 1` is re-read and its given columns compared row-for-row.
+
+## 7a. Operator rulings of 2026-07-28 (this design amended to match)
+
+Two population designs were written in parallel (this one and
+`canonical_population_design.md`, merged to master @98a7e6f, whose D1–D11 are
+operator-ruled). The operator reconciled them the same day. **Adopted from the ruled
+design, and now implemented here:**
+
+- **D1** — foreign sources are identified under their own catalogues (`Wq`, `H`, `F`,
+  `BWV Anh`), so "JSB only" is a query over `tWork.catalog`, never a deletion (the S4
+  lesson). §1b is extended: the last foreign token outside parens and TIGHT ranges
+  wins; a trailing `No.N` joins the work key only when the filename claims no ordinal
+  of its own (without it the twelve W.F. Bach polonaises share one key and merge).
+- **D2** — a key whose catalogue rows are all *versions* gets a **family** `tWork`
+  (`variant ''`, `catalog_row` NULL, title carried, key/scoring/date NULL). Picking a
+  version would be defaulting; §1a's "first row wins" now applies only to true
+  collisions.
+- **D5** — `path_order` joins the S6 reason roster and the deterministic terminus
+  writes it (§6 rule 6).
+- **D6** — `gate_constant` is a regime, not a magnitude: NULL nothing measured, **−1
+  irregular**, 0 no shortfall, else the whole-note denominator. A δ is *valid* only
+  when its mode is a non-negative unit fraction covering ≥ ½ the pairs; otherwise
+  δ := 0 for arithmetic **and every gate-consulting branch (rest, F1, F2) is
+  `durationDoubt = 1`** — a constant the model calls meaningless may never mint
+  confidence (§4b amended).
+- **D11** — certify gates that every `tMovement` carries the segmentation pass's
+  stamp, which is what vouches for the windows beneath it. No schema change; no
+  `segment_stamp` column (§7 amended).
+- **M17** — the F1 premise "the gate fills to the end" is **refuted** on the sources
+  (51.3% exactly 1.0, 19.2% below half; the old figure came from the already-filtered
+  clean corpus). F1 now treats the gate as evidence to be checked: confident only when
+  the model is valid and the nearest notated value sits within max(δ, 1 tick) of the
+  gate (§4b amended).
+- **Movement labels live on FOUR meta channels** — `marker`, `cue`, `lyric`, `text` —
+  not one; §2d's search is widened, the kinds are data (`label_kinds`), and a declared
+  cap (`max_label_windows`) refuses the per-syllable lyric channel as a movement list.
+
+**Deviation the operator accepted (D10).** The ruled design *withholds* `Duration`
+for any encoding whose doubtful share exceeds 2% (~35–50% of encodings). This corpus
+**writes the IOI durations and flags them** (`durationDoubt = 1`) instead. The reason
+is spec §1.1 — *clean is a named selection, not a smaller copy*: refusal deletes the
+measurement, and a fork drawn at column level is still a fork. The obligation that
+comes with the deviation is visibility, and it is discharged three ways:
+`vMovement` exposes `duration_doubt`, `duration_doubt_ratio` and
+`duration_over_budget`; certify **names** every over-budget encoding in its report;
+and `vMovementStrict` / `vNoteStrict` serve the ruled withholding semantics as a
+query. The residual risk is stated plainly: a consumer that ignores the column, the
+report and both views gets fabricated durations for sustained textures — which
+refusal, and only refusal, would make impossible.
 
 ## 8. Spec errata this design corrects (spec aligned in the same commit)
 

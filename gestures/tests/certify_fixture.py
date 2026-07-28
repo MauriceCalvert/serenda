@@ -71,10 +71,14 @@ def _populate(conn: sqlite3.Connection, *, derivation: int) -> None:
     from tools.canonical.encoding_quality import measure_quality
     conn.execute("INSERT INTO tWork (catalog, catalog_number, variant, title) "
                  "VALUES ('BWV', '846', '', 'Prelude')")
+    # The movement carries the SEGMENT pass's stamp, not the load stamp: that stamp is
+    # what vouches for the windows beneath it (ruling D11, certify_agreement).
+    segment_stamp = mint_derivation(conn, pass_name="movement_segment",
+                                    version="test", ran_at=RAN_AT)
     conn.execute(
         "INSERT INTO tMovement (work, ordinal, title, boundary_authority, "
         "boundary_confidence, derivation) VALUES (1, 1, '', 'filename', 0.95, ?)",
-        (derivation,))
+        (segment_stamp,))
     hi = conn.execute("SELECT MAX(release_tick) + 1 FROM tNote").fetchone()[0]
     notes = conn.execute("SELECT COUNT(*) FROM tNote").fetchone()[0]
     conn.execute(

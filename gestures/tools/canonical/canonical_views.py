@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import sqlite3
 
+from tools.canonical.canonical_constants import DURATION_DOUBT_MAX
+
 _EFFECTIVE = """
     (SELECT x.{col} FROM {table} x JOIN tTrack xt ON x.track = xt.ID
      WHERE xt.source = e.source AND x.at_tick <= e.tick_lo
@@ -40,16 +42,63 @@ SELECT m.ID              AS ID,
        {_EFFECTIVE.format(table="tTimeSignature", col="den")} AS time_den,
        {_EFFECTIVE.format(table="tTempo", col="usec_per_quarter")} AS tempo_usec,
        {_EFFECTIVE.format(table="tKeySignature", col="key")} AS key_sig,
-       e.canonical_reason AS canonical_reason
+       e.canonical_reason AS canonical_reason,
+       e.duration_doubt   AS duration_doubt,
+       CASE WHEN e.duration_doubt IS NULL OR e.notes = 0 THEN NULL
+            ELSE e.duration_doubt * 1.0 / e.notes END AS duration_doubt_ratio,
+       CASE WHEN e.duration_doubt IS NULL OR e.notes = 0 THEN NULL
+            WHEN e.duration_doubt * 1.0 / e.notes > {DURATION_DOUBT_MAX} THEN 1
+            ELSE 0 END AS duration_over_budget
 FROM tMovement m
 JOIN tWork w     ON m.work = w.ID
 JOIN tEncoding e ON e.movement = m.ID AND e.is_canonical = 1
 JOIN tSource s   ON e.source = s.ID
 """
 
+# The strict reading (operator ruling D10): the corpus KEEPS its IOI durations, and
+# whoever wants the withholding semantics gets them here rather than from a second
+# build. Spec S1.1 -- "clean is a named selection, not a smaller copy" -- is the whole
+# argument: a fork at column level is still a fork.
+VMOVEMENT_STRICT_DDL = """
+CREATE VIEW vMovementStrict AS
+SELECT * FROM vMovement WHERE duration_over_budget = 0
+"""
+
+VNOTE_STRICT_DDL = f"""
+CREATE VIEW vNoteStrict AS
+SELECT n.ID            AS ID,
+       e.movement      AS movement,
+       e.ID            AS encoding,
+       n.track         AS track,
+       n.voice         AS voice,
+       n.midiNote      AS midiNote,
+       n.channel       AS channel,
+       n.velocity      AS velocity,
+       n.onset_tick    AS onset_tick,
+       n.release_tick  AS release_tick,
+       n.rawOffset     AS rawOffset,
+       n.Offset        AS Offset,
+       CASE WHEN e.duration_doubt IS NOT NULL AND e.notes > 0
+                 AND e.duration_doubt * 1.0 / e.notes > {DURATION_DOUBT_MAX}
+            THEN NULL ELSE n.Duration END AS Duration,
+       n.bar           AS bar,
+       n.beat          AS beat,
+       n.durationDoubt AS durationDoubt,
+       n.junk_reason   AS junk_reason,
+       n.release_doubt AS release_doubt
+FROM tEncoding e
+JOIN tTrack t ON t.source = e.source
+JOIN tNote n  ON n.track = t.ID
+             AND n.onset_tick >= e.tick_lo AND n.onset_tick < e.tick_hi
+WHERE e.is_canonical = 1
+"""
+
+_VIEWS = (("vMovement", VMOVEMENT_DDL), ("vMovementStrict", VMOVEMENT_STRICT_DDL),
+          ("vNoteStrict", VNOTE_STRICT_DDL))
+
 
 def ensure_vmovement(conn: sqlite3.Connection) -> None:
-    """(Re)create vMovement; refuses a DB carrying the poisoned vPiece name."""
+    """(Re)create every view; refuses a DB carrying the poisoned vPiece name."""
     poisoned = conn.execute(
         "SELECT COUNT(*) FROM sqlite_master WHERE name = 'vPiece'").fetchone()[0]
     assert poisoned == 0, (
@@ -57,5 +106,7 @@ def ensure_vmovement(conn: sqlite3.Connection) -> None:
         "canonical corpus (spec S12: stale legacy readers must fail loudly). Someone "
         "swept a legacy view in; drop it and find the tool that wrote it."
     )
-    conn.execute("DROP VIEW IF EXISTS vMovement")
-    conn.execute(VMOVEMENT_DDL)
+    for name, _ in reversed(_VIEWS):
+        conn.execute(f"DROP VIEW IF EXISTS {name}")
+    for _, ddl in _VIEWS:
+        conn.execute(ddl)

@@ -83,7 +83,7 @@ type-class is the planner/executor seam.
 | tempo | scalar | bpm | genre YAML |
 | harmonic-rhythm | curve | bar · half_bar · beat (accelerates to cadence) | `ResolvedBrief.harmonic_rhythm` |
 | anacrusis | scalar | fraction or none | genre YAML |
-| gait | distribution | metric-accent / agogic profile — **† no closed set yet** | (new) |
+| gait | distribution | **where the metric weight falls in the bar** — the 6 values of §3a | `src/common/dance_readme.md`; the periodic/gait renderers |
 
 ### tonality
 | Axis | Class | Values | Defined today |
@@ -108,6 +108,52 @@ type-class is the planner/executor seam.
 | density | curve | notes-per-bar (rising = animation) | `notes_per_bar` |
 | surface-rhythm | distribution | even · dotted · syncopated · mixed | `rhythmic_archetype` |
 | contour | distribution | arch · ascending · descending · mixed | `ResolvedBrief.contour` |
+
+## 3a · gait — the rhythmic axis, and its closed set
+
+**Why it exists.** `src/common/dance_readme.md` (the project's dance reference)
+states dance identity as three things: **metre**, **upbeat**, and the **rhythmic
+fingerprint / accent tell**. The first two are already axes (`metre`,
+`anacrusis`); the third had no axis, so the model could not tell a **sarabande**
+from a **minuet** — both 3/4, both no upbeat, differing only in that the
+sarabande's weight sits on **beat 2** and the minuet's is an even tread. Every
+dance preset in `data/genres/` compiles to "the periodic gait in <metre>", which
+is exactly the collapse this axis repairs.
+
+**What it is not.** Gait is *where the weight falls*, not *what the notes are*.
+The durational cell (even · dotted · syncopated · mixed) is the existing
+`surface-rhythm` axis and is not duplicated here; the two combine (a siciliano is
+`compound_lilt` gait × dotted surface-rhythm).
+
+**Closed set** (grounded in `dance_readme.md`; the exemplar is the discriminator,
+not an exhaustive membership list):
+
+| Value | The weight | Exemplars |
+|---|---|---|
+| `downbeat` | beat 1, plain tread; other beats unmarked | minuet, allemande, rigaudon |
+| `second_beat` | beat 2 held/stressed — the beat-2 weight *is* the dance | sarabande, chaconne |
+| `third_beat` | displaced, phrases cadence on the weak final beat | polonaise |
+| `half_bar` | the bar splits into two equal weighted halves; phrases begin and end mid-bar | gavotte, alla-breve duple |
+| `compound_lilt` | weight on the dotted-beat groups, long-short inside each | siciliano, gigue, forlane, loure |
+| `hemiola_flicker` | the grouping flickers 3/2 ↔ 6/4, especially into cadences | courante (Fr), hornpipe |
+
+**Class: distribution** (§2) — a weighted vector, because gait is *scheduled*,
+not fixed: the hemiola flicker of a courante appears at cadences and nowhere
+else, and a minuet that never leaves `downbeat` is the mechanical tread the
+operator's ear rejects. A piece therefore carries a gait *distribution over
+spans*, drawn in the planner and rendered deterministically.
+
+**Measurement (falsifiable, and NOT yet satisfiable — see §9).** The realised
+gait of a line is the per-beat-position profile of (a) attack count and (b)
+agogic length — mean sounding length — over the bar, measured on **one line**.
+Measured on `canonical.db` 2026-07-28 over its titled dance movements, this
+profile **fails to discriminate**: sarabandes show 37/31/32% of attacks on beats
+1/2/3 with the *longest* mean note on beat 1, and minuets show 37/33/30% — the
+sarabande tell is absent. The cause is diagnosed, not mysterious: the tell lives
+in the **melody**, and with `tVoice` empty (phase 3 deferred) the measurement
+aggregates every track, so bass and inner parts flood the count. Gait joins the
+counterpoint and surface dimensions as **blocked on voice separation**; the
+recipe above is the gate that must pass once it lands.
 
 ## 4 · Tension — the mandatory arc (a curve objective, not an axis)
 
@@ -200,15 +246,28 @@ counterpoint, complementary / dovetailed rhythm, harmonic fit. Per-voice freedom
 | tension | the arc objective (§4) |
 | humanisation | performance layer (past the engraving boundary) |
 
-## 9 · Drift to resolve
+## 9 · Drift — resolved 2026-07-28
 
-Doc drift is a defect. This file supersedes text elsewhere; the following must be
-reconciled (fix in the adopting commit, or file a finding):
+Doc drift is a defect. All three items are closed; each is recorded with what was
+checked, so a later reader can falsify the claim rather than trust it.
 
-- `ontology.md` Layer 6 names the textural unit "treatment / transformation" —
-  now decomposed (§5).
-- `definitions.md` *Voice Expansion* table is retained "as-is" pending A002 —
-  this file **is** that A002 design: the table becomes the **preset** layer, the
-  *Expansion Parameters* the **axis** layer.
-- `DramaturgicArc` exists but is not realised audibly (§4) — a build gap, not a
-  doc gap.
+- ~~`ontology.md` Layer 6 names the textural unit "treatment / transformation"~~ —
+  **RECONCILED.** Layer 6 now states the decomposition outright ("a treatment does
+  not rename to `transform` — it **decomposes**… a preset over the five
+  counterpoint axes"), citing §5 and finding 0188. Verified in place.
+- ~~`definitions.md` *Voice Expansion* retained "as-is" pending A002~~ —
+  **RECONCILED.** Its *Voice Generation Concepts* block opens with a Term-deferral
+  note pointing at this file's §5: the treatment table is explicitly the **preset**
+  layer, *Expansion Parameters* the **axis** layer, and the retained names are
+  marked as "the values the code accepts today". Verified in place.
+- ~~`DramaturgicArc` exists but is not realised audibly~~ — **ESCALATED to finding
+  0205** (`dramaturgic-arc-planned-but-inaudible`, severity high). D014 forbids
+  parking an unresolved problem in prose with no escalation reference; a build gap
+  belongs in the findings queue, not in a Tier-1 doc's footer. §4 keeps the design;
+  0205 carries the work and its acceptance gate.
+
+**Open, and newly named here:** `gait`'s corpus measurement is blocked on voice
+separation (§3a) — as are all five **counterpoint** axes and the per-voice half of
+all five **surface** axes. Until `tVoice` is populated, `canonical.db` can identify
+roughly a quarter of this model's axes; the rest are structurally supported but
+unmeasurable. That is a build gap in the corpus, not a defect in this model.
