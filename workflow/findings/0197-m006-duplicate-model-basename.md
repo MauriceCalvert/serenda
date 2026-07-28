@@ -2,7 +2,7 @@
 id: 0197
 slug: m006-duplicate-model-basename
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/grammar/figures/ritornello, src/annotation
 rules: [M006]
 blocked_by: []
@@ -76,3 +76,75 @@ Found 2026-07-27 while running the duration-touching test selection for #0195 (r
 Step 3). Not caused by that work — neither file is in its diff, and both are present at `master`.
 Filed rather than fixed in place because the rename is unrelated to the duration vocabulary and
 belongs in its own commit.
+
+## Resolution
+
+Fixed 2026-07-28. The finding under-counted the violation twice; both corrections are recorded
+here rather than edited into the text above, so the original diagnosis stays legible.
+
+**There were two duplicate basenames, not one.** `check_filenames_unique`
+(`tests/sg_rhythm_enum_test.py:333`) asserts on the *first* collision `os.walk` reaches, so
+`plan.py` was hidden behind `model.py`. A whole-tree scan
+(`find src -name '*.py' ! -name '__init__.py' -printf '%f\n' | sort | uniq -d`) reports both.
+Renaming only `model.py` would have left the checker red and the finding's own acceptance test
+failing. Neither `plan.py` is grandfathered either:
+
+| basename | file | first appears (`git log --follow --diff-filter=A`) |
+|---|---|---|
+| `plan.py` | `src/figuration/fortspinnung/plan.py` | 2026-07-03 (`4879b48`) |
+| | `src/grammar/figures/ritornello/plan.py` | 2026-07-11 (`9e74c64`) |
+
+The same asymmetry that picked the ritornello `model.py` picks the ritornello `plan.py`: 3
+importers, all inside its own package, against 12 for the fortspinnung one across
+`composition_model/`, `figuration/` and `tests/`.
+
+The dates in the Fix table above are *arrival-at-current-path* dates (`49c1b72`, the verb→figure
+rename). Followed through the rename, `ritornello/model.py` is 2026-07-09 (`46c827d`) and
+`ritornello/plan.py` is 2026-07-11 (`9e74c64`). Both readings are post-cutoff, so the verdict is
+unchanged — but `check_filenames_unique` has no grandfathering logic at all, so the argument never
+depended on the dates.
+
+**"One importer to repoint" was three.** The finding missed `tests/ritornello_ending_test.py:22`,
+which imports two module-privates (`_FINAL_CLOSE_TEMPLATE`, `_truncation_seam`).
+
+### Changes
+
+Two `git mv` renames, giving the package a consistent prefix on both of its generic names:
+
+- `src/grammar/figures/ritornello/model.py` → `ritornello_model.py`
+- `src/grammar/figures/ritornello/plan.py` → `ritornello_plan.py`
+
+Import sites repointed:
+
+| site | now imports |
+|---|---|
+| `src/composition_model/__init__.py:19` | `ritornello_model` |
+| `tests/ritornello_ending_test.py:22` | `ritornello_model` |
+| `src/grammar/figures/ritornello/ritornello_model.py:38` | `ritornello_plan` |
+| `src/grammar/figures/ritornello/plan_builder.py:11` | `ritornello_plan` |
+| `src/grammar/figures/ritornello/grid_builder.py:19` | `ritornello_plan` |
+
+Doc drift fixed in the same commit: `docs/Tier3_Design/analysis_harness.md:609` named the old
+path in the E-phase re-home plan.
+
+No behaviour change — pure rename plus import repoint; no line inside either module was touched
+beyond its own `RitornelloPlan` import.
+
+### Verification
+
+```bash
+python -m pytest tests/sg_rhythm_enum_test.py::check_filenames_unique tests/ritornello_test.py tests/ritornello_ending_test.py tests/ritornello_pad_test.py tests/ritornello_farpoint_test.py tests/ritornello_register_test.py tests/ritornello_suspensions_test.py tests/ritornello_tables_test.py -q
+```
+
+`46 passed`. `check_filenames_unique` is green — `src/` now holds no duplicate basename at all,
+so M006's whole-tree checker is off standing-red rather than merely one collision lighter.
+`compileall -q src tests` clean. `lawcheck_run.py` over the six touched files: 0 violations,
+exit 0 — and confirmed falsifiable in the same session (a probe file carrying `try:` + `print()`
+is rejected with L001 and L016, exit 1), since a silent pass from that runner proves nothing on
+its own.
+
+### Related
+
+`tools/composition_guide/digests.json` carries 14 references to `src/grammar/verbs/…`, a tree
+that no longer exists. Pre-existing (stale since the 2026-07-22 verb→figure rename), not caused
+by or fixable in this commit — filed as **#0202**.

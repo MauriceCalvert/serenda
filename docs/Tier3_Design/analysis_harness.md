@@ -606,7 +606,7 @@ and both RNG streams verbatim. Gate EVERY step on the byte-equivalence baseline 
 - **Genre → `src/grammar/figures/ritornello/`:** every `figures_*` + `render_epilog/far` (split
   `figures_solo`, 83 SLOC, for M008), `key_stations`, `grid_builder.build_grid`+`_cadence_chords`,
   `SegmentParams`+`RitornelloPlan`, `plan_movement` (da-capo geometry + salt wiring), the model
-  (`composition_model/ritornello.py`→`figures/ritornello/model.py`), and the genre halves of the
+  (`composition_model/ritornello.py`→`figures/ritornello/ritornello_model.py`), and the genre halves of the
   mixed modules (SegmentParams-vocab + rung closure, compass/register constants, `_PROGRAMS_PATH`,
   the tables catalogue + arity map). **Invert `figure_registry`:** each figure module *registers into*
   an engine-owned registry; shared code never imports a genre (entry-point pattern, like

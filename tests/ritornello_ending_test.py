@@ -19,7 +19,7 @@ from common.constants import CADENCE_POLICY_PATH, CADENCE_TEMPLATES_PATH
 from common.domain import CadenceSpec, Note
 from driver import compose
 from grammar.replay import truncated_at
-from grammar.figures.ritornello.model import _FINAL_CLOSE_TEMPLATE, _truncation_seam
+from grammar.figures.ritornello.ritornello_model import _FINAL_CLOSE_TEMPLATE, _truncation_seam
 from grammar.figures.ritornello.plan_builder import plan_movement
 
 _HOME = "G"

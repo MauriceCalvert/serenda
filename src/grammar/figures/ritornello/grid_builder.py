@@ -16,7 +16,7 @@ from fractions import Fraction
 
 from common.domain import CadenceSpec, HarmonicGrid, HarmonicSlot
 from grammar.plan_types import Chord, Segment
-from grammar.figures.ritornello.plan import RitornelloPlan
+from grammar.figures.ritornello.ritornello_plan import RitornelloPlan
 from theory.grid_harmony import natural_scale_pcs, raised_from_chord
 
 _BAR: Fraction = Fraction(1)  # 4/4, the Form's fixed metre (one whole note)

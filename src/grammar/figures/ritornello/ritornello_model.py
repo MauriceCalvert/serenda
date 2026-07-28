@@ -35,7 +35,7 @@ from grammar.figures.ritornello.grid_builder import build_grid
 from grammar.key_resolver import mediant_minor
 from grammar.figures.ritornello.plan_builder import bar_degree_progression, plan_movement
 from grammar.plan_types import Segment
-from grammar.figures.ritornello.plan import RitornelloPlan
+from grammar.figures.ritornello.ritornello_plan import RitornelloPlan
 import grammar.figures.ritornello.figure_registry  # noqa: F401 (side effect: registers the ritornello figures into the engine)
 from grammar.render_dispatch import render_segment
 from grammar.replay import shifted, truncated_at

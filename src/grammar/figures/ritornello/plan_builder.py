@@ -8,7 +8,7 @@ import random
 from fractions import Fraction
 
 from grammar.plan_types import Segment
-from grammar.figures.ritornello.plan import RitornelloPlan
+from grammar.figures.ritornello.ritornello_plan import RitornelloPlan
 from grammar.program_fit import fit_program
 from grammar.segments import build_segments
 
