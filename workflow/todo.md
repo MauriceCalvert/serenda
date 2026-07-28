@@ -18,7 +18,7 @@ topic; a topic with two homes is doc drift. **D1–D11 live in the population de
 operator accepted (D10: durations are written and flagged, not withheld) and the one
 question §8a leaves open for the operator (whether a pin may name a junk encoding).
 
-## Canonical corpus — BUILT 2026-07-28; phase 3 (voices) and the artefact regeneration remain
+## Canonical corpus — BUILT 2026-07-28; the artefact regeneration remains (phase 3 de-prioritised)
 
 Spec: **`docs/Tier3_Design/canonical_corpus_spec.md`**. Population design for phases
 1–6: **`docs/Tier3_Design/canonical_corpus_population.md`**. The predecessor projects
@@ -40,10 +40,15 @@ were absent from `bach.db` too, so nothing regressed.
 
 Remaining, in order:
 
-1. **Phase 3 voice separation** — the hard open problem (§15). The corpus is valid
-   without it (§4), so `tVoice` is empty and `tNote.voice` / `tEncoding.voices` are
-   NULL — the honest state. This gates the "2-to-4-voice" selection the corpus exists
-   to serve, and the `most_voices` selection rule is inert until it lands.
+1. **Phase 3 voice separation — DE-PRIORITISED 2026-07-28, do not pick this up blind.**
+   Still the hard open problem (§15), and `tVoice` is still empty — the honest state
+   (§4). But the reasons for ranking it first were **measured and refuted** (finding
+   0209): it was built to the ruled design, run over the whole corpus, and written off
+   the same day. `most_voices` decided 0 of 1,226 selections, and gait, contour,
+   archetype-bias, surface-rhythm and imitation all measure BETTER on unseparated
+   `(track, channel)` streams than on separated lines. Read 0209 before reopening this;
+   the entry condition is a measurement showing lines beat streams for some axis that
+   wants them, not the fact that §15 lists it as open.
 2. **The 229 unsegmented combined sources** — loaded and reported, never windowed on
    a guess: markers segment only 48 movements, and 13 of the 94 combined files (9
    WTC-II P&F) carry neither marker nor silence gap. All 94 have split siblings, so no

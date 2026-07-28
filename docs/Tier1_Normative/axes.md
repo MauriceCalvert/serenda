@@ -143,17 +143,45 @@ else, and a minuet that never leaves `downbeat` is the mechanical tread the
 operator's ear rejects. A piece therefore carries a gait *distribution over
 spans*, drawn in the planner and rendered deterministically.
 
-**Measurement (falsifiable, and NOT yet satisfiable — see §9).** The realised
+**Measurement (falsifiable, and SATISFIED — corrected 2026-07-28).** The realised
 gait of a line is the per-beat-position profile of (a) attack count and (b)
-agogic length — mean sounding length — over the bar, measured on **one line**.
-Measured on `canonical.db` 2026-07-28 over its titled dance movements, this
-profile **fails to discriminate**: sarabandes show 37/31/32% of attacks on beats
-1/2/3 with the *longest* mean note on beat 1, and minuets show 37/33/30% — the
-sarabande tell is absent. The cause is diagnosed, not mysterious: the tell lives
-in the **melody**, and with `tVoice` empty (phase 3 deferred) the measurement
-aggregates every track, so bass and inner parts flood the count. Gait joins the
-counterpoint and surface dimensions as **blocked on voice separation**; the
-recipe above is the gate that must pass once it lands.
+agogic length — mean sounding length — over the bar, read on **one part**: a
+`(track, channel)` stream, taking the top note of each chord.
+**This section's earlier claim — that the measurement fails and is blocked on voice
+separation — is REFUTED by measurement (2026-07-28, finding 0209).** It fails as
+first written; it succeeds with two corrections, neither of which involves voices.
+
+- **Attack count is not the discriminator.** Sarabandes show 37/31/32% of attacks
+  on beats 1/2/3 and minuets 37/33/30% — flat, and flat again on separated lines.
+  The tell is **agogic and anti-correlated with attack count**: beat 1 takes more,
+  shorter attacks; beat 2 takes fewer, longer ones. Clause (a) is diagnostic
+  colour, never the test.
+- **Normalise per encoding, and read only `durationDoubt = 0`.** Pooling raw mean
+  lengths lets one long-note piece outvote ten others; and `Duration` is recovered
+  from the IOI along a `(track, channel)` stream, so a held note under a moving line
+  in the same stream carries a truncated value — which `durationDoubt = 1` names
+  exactly. A sarabande's beat-2 weight *is* a held note under moving parts, so the
+  doubtful population is precisely what destroys the tell.
+
+Normalised beat weight, doubt-free, over the 3/4 canonical encodings: **sarabande
+0.360/0.391/0.249** (n=11) against **minuet 0.406/0.290/0.304** (n=15). The raw gate
+— an estimator belonging to the note rather than the stream — gives 0.359/0.392/0.248
+and 0.410/0.288/0.302, agreeing to three decimals. The beat-2 weight is real, it is
+in score-derived grid-aligned files (all 30 are `grid_class = coarse`), and **no voice
+separation is needed to see it**: "agogic" here is the notated length, a half note
+against a quarter, which a quantised score preserves exactly.
+
+Two limits, stated so nobody over-reads this. The discriminator is the **aggregate**
+weight, not a per-movement verdict — the per-piece majority vote still favours beat 1
+in both dances (sarabande 7:3:1, minuet 14:0:1), so a gait classifier here is a
+population measure or it needs a far larger sample. And voice separation makes the
+profile **worse**, not better: a corpus-wide `track_mono` pass was built, measured and
+written off the same day, because a filter that claims only streams which never
+sustain refuses exactly the streams carrying the tell (beat-2 votes fell from 4 of 12
+to 0 of 8 on its lines). `tVoice` stays defined and empty.
+
+The recipe above — clause (b), normalised per encoding, doubt-free, aggregated — is
+the gate; finding 0209 carries the test that guards it.
 
 ## 4 · Tension — the mandatory arc (a curve objective, not an axis)
 
@@ -266,8 +294,27 @@ checked, so a later reader can falsify the claim rather than trust it.
   belongs in the findings queue, not in a Tier-1 doc's footer. §4 keeps the design;
   0207 carries the work and its acceptance gate.
 
-**Open, and newly named here:** `gait`'s corpus measurement is blocked on voice
-separation (§3a) — as are all five **counterpoint** axes and the per-voice half of
-all five **surface** axes. Until `tVoice` is populated, `canonical.db` can identify
-roughly a quarter of this model's axes; the rest are structurally supported but
-unmeasurable. That is a build gap in the corpus, not a defect in this model.
+**Corrected 2026-07-28 — this file's "blocked on voice separation" claim was measured
+and is retracted (finding 0209):**
+
+- `gait` is **not blocked**. §3a's measurement works today on `(track, channel)`
+  streams, once normalised per piece and read doubt-free.
+- `contour`, `archetype-bias` and `surface-rhythm` are **not blocked**. Measured over
+  all 5,049 streams of the canonical encodings, a stream's top-note interval sequence
+  is as line-like when it sustains as when it does not (step share 0.56–0.60, zigzag
+  0.56–0.58 across every overlap bucket). The refusal criterion fires on *sustain*,
+  not on interleaving, and a melody over a held inner note still reads as a melody.
+- The imitation-based **counterpoint** axes (`material-source`, `time-offset`,
+  `follower-transform`) are **not blocked**. Shared interval 6-grams between streams
+  separate fugues from dances 84% to 35%; the same reading on separated lines is worse
+  on both sides.
+- **Still unmeasured:** `idiom`, per-voice `density`, `lead`, `pitch-offset`. Nothing
+  says they need separation; nothing says they do not. **Measure before asserting** —
+  that assertion has already been made and been false.
+- `tVoice` stays **defined and empty**. A corpus-wide `track_mono` pass was built,
+  measured against all three families above, degraded every one, and was written off
+  the same day (operator ruling). The table survives because spec §4's
+  actuator-vs-inference distinction is load-bearing; the population did not.
+
+Whatever remains blocked is a build gap in the corpus, not a defect in this model —
+and it is carried by a finding rather than by this footer (D014).
