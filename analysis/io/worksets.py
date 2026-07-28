@@ -113,6 +113,6 @@ def default_corpus() -> str:
 # addressed by its own name. Disguising one DB as another is the identity-shim that
 # produced the 1282-piece hybrid of #0200 -- never rename a DB to satisfy a tool.
 # NOTE (2026-07-28): bach.db is retired read-only and its mined artefacts are FROZEN
-# (canonical_corpus_spec.md S12) -- reads still work for provenance, but nothing may be
+# (canonical_corpus_spec.md section 12) -- reads still work for provenance, but nothing may be
 # REGENERATED from it; the default repoints to canonical.db when that corpus lands.
 DEFAULT_DB = "bach.db"

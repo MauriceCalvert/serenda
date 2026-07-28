@@ -102,7 +102,7 @@ today, with no more evidence than the values it replaces.
 
 `bach_clean.db` -- the Fix's metre-confirmation source (1) and preferred re-derivation
 target (2) -- was retired and DELETED the same day this finding landed
-(canonical_corpus_spec.md S12, commit d8fe888). The committed grammars are therefore
+(canonical_corpus_spec.md §, commit d8fe888). The committed grammars are therefore
 FROZEN as they stand (spec S12 transitional freeze) and regenerate -- with
 MIDI-authoritative metres and a corpus-provenance stamp -- only once the canonical corpus
 lands (#0201 steps 1+4). Do not regenerate against `bach.db`: it is retired read-only,

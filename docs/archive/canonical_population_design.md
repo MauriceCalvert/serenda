@@ -1,3 +1,21 @@
+> **SUPERSEDED — archived 2026-07-28. Do not build from this document.**
+>
+> Two population designs were written in parallel on 2026-07-28. This one was merged to
+> `master` @98a7e6f as design-only; the other, `docs/Tier3_Design/canonical_corpus_population.md`,
+> was implemented — loader, phases 1–6, certify green over 1,884 sources — and is the live
+> companion to `canonical_corpus_spec.md`. The operator reconciled them the same day.
+>
+> **The operator rulings D1–D11 survive**: they are restated, with what each one binds in
+> the built pipeline, in the live document's §7a — including the one deviation the operator
+> accepted (D10: durations are written and flagged rather than withheld). Read them there,
+> not here.
+>
+> Kept for provenance: this is where the measured source sweep (M1–M22) and the D1–D11
+> dialogue were first written down. Nothing in it is authoritative any more, and its
+> section numbers are cited by nothing that still runs.
+
+---
+
 # Canonical Corpus — Population Design (phases 1–6)
 
 *Companion to `canonical_corpus_spec.md` (revised 2026-07-28, merged @29057ab), which

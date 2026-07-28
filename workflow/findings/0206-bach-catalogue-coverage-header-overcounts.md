@@ -36,8 +36,8 @@ canonical corpus spec quoted the header's total (1917) at §9.
 Correct the Coverage line to: rows **1901** (works 1379, movements 271, sections
 251). If the generating script still exists, fix its row counter to skip table
 header lines; the body tables themselves are sound and need no change.
-`canonical_population_design.md` §1.2 already instructs the phase-1 reader to parse
-body rows only and never trust the Coverage header.
+The population design (`canonical_corpus_population.md`) already has the phase-1
+reader parse body rows only and never trust the Coverage header.
 
 ## Provenance
 

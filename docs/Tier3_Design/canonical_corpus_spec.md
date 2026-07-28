@@ -15,6 +15,40 @@ are flagged inline; all three were **confirmed by the operator the same day**.*
 
 ---
 
+## Ownership
+
+This document (**SPEC**) and `canonical_corpus_population.md` (**POP**) are one design in two parts.
+Neither restates the other. On any disagreement the owner below wins and the other
+document is corrected in the same commit; a topic with two homes is doc drift, which is a
+defect.
+
+| topic | owner |
+|---|---|
+| the schema — every table, column and constraint | SPEC §7 |
+| given vs derived; the tick model | SPEC §3 |
+| track/voice ontology | SPEC §4, §4a |
+| junk definition and `JUNK_MAX` | SPEC §5 |
+| the phase list and execution order | SPEC §8 |
+| phase 0 — the loader contract | SPEC §8 |
+| phase 7 — invariants and certify | SPEC §10 |
+| phase-0 and certify test batteries | SPEC §11 |
+| retirement, migration, accepted limitations | SPEC §12–§14 |
+| phases 1–6 — method, constants, per-phase reject fixtures | POP §1–§6 |
+| quality-vector column *definitions* (formula, domain) | POP §5 |
+| the selection *rule table*, reason roster, staleness UX | POP §6 |
+| measured ground truth on the source MIDI | POP §0 |
+| operator rulings D1–D11 and the D10 deviation | POP §7a |
+| certify additions this population requires | POP §7 |
+
+**Citations.** `§n` means a section of *this* document; a section of the other is written
+`SPEC §n` / `POP §n`, and an invariant of SPEC §10 is `inv n`. (The former `Sn` form is
+retired — it read as a third numbering scheme.)
+
+*(`canonical_population_design.md`, the parallel design merged @98a7e6f, is **superseded**
+and archived at `docs/archive/`. Its operator rulings live in POP §7a.)*
+
+---
+
 ## 0. Why a rewrite, not a repair
 
 The corpus is not merely dirty. Information is destroyed at import, and then a chain of
@@ -113,7 +147,7 @@ works. An **encoding** derives wholly from one source and is never assembled acr
 movement lives in exactly one source" — is contradicted by this section's own BWV825
 example, whose movements each live in *two* sources; the certain, schema-enforced fact is
 per-encoding. Restatement confirmed by the operator, 2026-07-28). A movement may be
-encoded in several sources; the duplicates are separate encodings, ranked by S6.
+encoded in several sources; the duplicates are separate encodings, ranked by §6.
 
 ---
 
@@ -135,7 +169,7 @@ encoded in several sources; the duplicates are separate encodings, ranked by S6.
   file.
 
 **Ticks, not whole notes.** This is a change from the earlier draft and from the current
-corpus, and it follows from S0: `rawOffset` today is the *importer's arithmetic*
+corpus, and it follows from §0: `rawOffset` today is the *importer's arithmetic*
 (`ticks/ppqn/4`), with defects 4 and 5 upstream of it. Ticks are integers, exact, and
 lossless given `ppq`; the whole-note position is then a derived value anyone can recompute
 and check. Encoding windows are therefore anchored on ticks (`tick_lo`, `tick_hi`), which
@@ -193,7 +227,7 @@ that cannot honestly separate a line must be able to *say so* rather than assert
 Forcing a value is how `S`/`A`/`T`/`B` came to be 100% populated and unfalsifiable.
 
 **Selections should prefer the certain criterion.** Actuator count is exact and free; voice
-count is inferred and uncertain. Since nothing is deleted (S1), a "2-to-4-voice" selection
+count is inferred and uncertain. Since nothing is deleted (§1), a "2-to-4-voice" selection
 is a query with a confidence threshold, not a build-time filter — and where an actuator-level
 fact suffices, it is the better instrument. The old rule failed not because it counted
 tracks but because it counted tracks *while claiming to count voices*, and then deleted on
@@ -240,12 +274,12 @@ records lines; it does not interpret them.
 
 What *is* time-invariant about a line already has a home: the part name is GIVEN on
 `tTrack` (track name); program changes are GIVEN rows in `tEvent` — a track may change
-program mid-file, so a single instrument column would be a first-wins fix (S0) and does not
+program mid-file, so a single instrument column would be a first-wins fix (§0) and does not
 exist. Continuo, ripieno and concertino are read from there or judged in decoration — they
 are not a second vocabulary.
 
 Identity stays stable when lines cross — the thing a register label cannot do without
-relabelling mid-piece or lying about register. A track count is an ACTUATOR count (S4):
+relabelling mid-piece or lying about register. A track count is an ACTUATOR count (§4):
 exact and meaningful in its own right, but never a substitute for a voice count.
 
 `vocabulary.md`'s "strictly 2 voices, continuo the one sanctioned 3-voice texture"
@@ -278,7 +312,7 @@ Junk is **marked, never removed** (operator ruling). `JUNK_MAX = 0.02`.
   of 370 sampled chunks carry no notes, and the constant 37 chunks per file is a
   sequencer's fixed template, not musical structure.
 - `tEncoding.is_junk` — measured, `junk_notes / notes > JUNK_MAX`, where `junk_notes`
-  counts `junk_reason` marks only; `release_doubt` never counts (gate: S10.9).
+  counts `junk_reason` marks only; `release_doubt` never counts (gate: §10.9).
 
 `JUNK_MAX` is **not** the requantisation project's duration-doubt budget (its "D9"; that
 spec is retired with the fork model, the budget survives in the quantise pass), which is
@@ -288,7 +322,7 @@ movement can sit well inside one budget and blow the other.
 
 **Junk is measured per encoding and only then reaches the movement.** If one encoding is
 full of stray markers and another is clean, the movement is not junk — the clean encoding
-simply wins the canonical slot, via S6. A movement is junk only when *every* encoding of it
+simply wins the canonical slot, via §6. A movement is junk only when *every* encoding of it
 is junk, and that is a derived report, not a stored flag, so it cannot drift out of step.
 
 ---
@@ -296,58 +330,59 @@ is junk, and that is a derived report, not a stored flag, so it cannot drift out
 ## 6. Canonical selection
 
 `is_canonical` is **stored with a reason** (operator ruling), and duplicates are chosen
-between by **quantising quality**.
+between by **quantising quality** — the vector carried on `tEncoding` (§7).
 
-| column | meaning | good |
-|---|---|---|
-| `onsets_displaced` | onsets requantisation had to move | low |
-| `duration_doubt` | notes whose recovered duration is uncertain | low |
-| `grid_class` | two-stage grid provenance: coarse / fine / flagged | fine |
-| `gate_constant` | per-**source** gate REGIME, not a magnitude (operator ruling D6): NULL nothing measured, **-1 irregular** (no stable per-source constant -- a negative modal shortfall, a non-unit fraction, or a mode covering under half the pairs; measured 271 of 1,884 sources), 0 no shortfall, else the modal shortfall's whole-note **denominator** -- 192 and 480 are the founding classes and a real 1920 class exists. Identifies the source tool; stored per encoding, so all encodings of one source must agree (gate: S10.6). An irregular source additionally forces every gate-consulting duration branch to `durationDoubt = 1`. | 0 |
-| `tempo_events` / `onset_dispersion` | where expression lives (see below) | map, not onsets |
-| `metre_reliable` | whether the source's metre survived scrutiny | true |
-| `nonbinary_durations` | dotted/tuplet values recoverable at all | *report only — never ranked*: a movement legitimately written in even values has 0, and ranking on it would prefer the wrong encoding of simple movements |
-| `is_junk` | S5 | false |
+### What this spec fixes
 
-`onset_dispersion` is the standard deviation, in whole notes, of each onset's distance to
-the recovered grid — defined here so the ranking rule has a unit, not a vibe.
-`tempo_events` alone is heuristic (a mapped file can *also* carry baked-in onset rubato);
-it is read together with `onset_dispersion`, which is the decisive half of the pair.
+Four constraints, each with a gate. Everything else about selection — the rule table, the
+roster of reasons, the ranking key, the rebuild UX — is **POP §6**, and is not restated
+here.
 
-`onsets_displaced` is the sharpest single measure: **how much the encoding would have
-to be repaired.** *(Gloss corrected 2026-07-28, population design §4a: the earlier
-"217,713 onsets moved" figure was the raw corpus's dotted-note duration-damage count;
-the requantisation build actually moved 713,691 onsets — float-noise repairs of the
-old importer's arithmetic. Over integer ticks that repair class cannot exist, so the
-column counts onsets fitting no recovered grid.)*
+1. **A canonical is never stored without a reason.** Belt: the schema CHECK on
+   `tEncoding`. Braces: inv 3.
+2. **The rules are data, not code.** An ordered declarative table (A001, no if-chain) at
+   `gestures/tools/canonical/selection_rules.yaml`, versioned and reviewable (A003);
+   `canonical_select.py` executes it and hard-codes no rule. The accepted reasons are the
+   yaml's own roster (POP §6); inv 3 checks every stored `canonical_reason` against it, so
+   the roster lives in one place and cannot drift.
+3. **No rule may key on note count or duration** (§14: a written-out repeat must not read
+   as richer). Counts may enter only as ratios, which are length-invariant; the vector's
+   raw count columns are diagnostics, never rank keys.
+4. **An `operator` pin is immune to recomputation** (inv 5), and every stored choice
+   carries `canonical_stamp` — the pass it was made under — so a later rebuild can *tell*
+   that the winner it would now pick differs from the one on disk. What it does about that
+   is POP §6 (report by default, an explicit flag to adopt). This matters because
+   selection drift changes which music the corpus presents: #0204 again, but on content.
 
-**The tempo map is a quality signal, and today it is thrown away.** Every sampled source
-carries 12–281 `set_tempo` events; `bach.db` keeps none. Rubato encoded as tempo changes
-leaves the notated grid clean; rubato baked into onsets corrupts it — and **without the
-tempo map you cannot tell which happened.** A file with 281 tempo events and exact onsets
-is a well-typeset source; one with flat tempo and the same expression in its onsets is a
-recorded performance, much worse for analysis, and identical if you only read the notes.
+The vector's columns are declared in §7 and **defined — formula, domain, ranked or not —
+in POP §5**. The ranking key itself is POP §6. Where a column is measured but deliberately
+*not* ranked (`gate_constant`, `nonbinary_durations`), POP states why; this section does
+not carry a second, ageing copy of the reasons.
 
-**`tMeta.timing_exactness` cannot do this job** — it is `1.000000` for 876 of 882 pieces. A
-measure constant across 99.3% of the corpus cannot rank two encodings; any rule built on it
-degenerates into whatever tiebreak runs next.
+### Why quality is the criterion
 
-Selection is a declarative ordered rule table (A001, not an if-chain), each rule naming the
-reason it writes: `operator` (hand-pinned, **immune to recomputation**), `quantise_quality`,
-`most_voices`, `named_source`, `only_encoding`, `path_order` (the deterministic terminus —
-(source path, tick_lo) ascending, so no selection can tie; it writes its OWN reason
-rather than borrowing `quantise_quality`, which would tell a consumer that quality
-decided a tie quality did not break -- operator ruling D5, confirmed 2026-07-28).
-The table is **data** (A003): it lives at
-`gestures/tools/canonical/selection_rules.yaml`, versioned and reviewable;
-`canonical_select.py` executes it and hard-codes no rule. No rule may key on note count or
-duration (§14: written-out repeats must not read as richer).
+**`onsets_displaced` is the sharpest single measure: how much the encoding would have to
+be repaired.** Under integer ticks it is the count of onsets fitting no recovered grid
+(POP §4a). *(The "217,713 onsets moved" figure this section used to quote was the raw
+corpus's dotted-note duration-damage count, not an onset count; the requantisation build
+moved 713,691 — float-noise repairs of the old importer's arithmetic, a repair class that
+cannot exist over integer ticks. Corrected 2026-07-28, POP §8.)*
 
-**The selection is itself derived and can go stale.** Improve requantisation, the metrics
-move, and the winner may change — silently altering which music the corpus presents. That
-is #0204 again, but affecting content. `canonical_stamp` records the version the choice was
-made under; a rebuild *reports* every movement whose winner would now differ instead of
-swapping it. `operator` pins are never recomputed.
+**The tempo map is a quality signal, and today it is thrown away.** Sources carry tempo
+maps ranging from a dozen to over three thousand `set_tempo` events; `bach.db` keeps none.
+Rubato encoded as tempo changes leaves the notated grid clean; rubato baked into onsets
+corrupts it — and **without the tempo map you cannot tell which happened.** A file with
+281 tempo events and exact onsets is a well-typeset source; one with flat tempo and the
+same expression in its onsets is a recorded performance, much worse for analysis, and
+identical if you only read the notes. That is why the map is GIVEN and kept in full (§3,
+§8.7), and why `tempo_events` is read together with `onset_dispersion` rather than alone
+(POP §6 states how they enter the key).
+
+**`tMeta.timing_exactness` cannot do this job** — it was `1.000000` for 876 of 882 pieces
+of the retired corpus. A measure constant across 99.3% of the corpus cannot rank two
+encodings; any rule built on it degenerates into whatever tiebreak runs next. Any column
+proposed for the key must clear that bar first, and must order the right way round — the
+two grounds on which POP §5/§6 keep `gate_constant` out of the ranking.
 
 ---
 
@@ -356,7 +391,7 @@ swapping it. `operator` pins are never recomputed.
 ```sql
 CREATE TABLE tWork (
     ID            INTEGER PRIMARY KEY,
-    catalog       TEXT    NOT NULL,            -- 'BWV'; also TWV/HWV/K/RV -- see S12
+    catalog       TEXT    NOT NULL,            -- 'BWV'; also TWV/HWV/K/RV -- see §12
     catalog_number TEXT    NOT NULL,            -- '825', '846a', '1080'
     variant       TEXT    NOT NULL DEFAULT '', -- version suffix ('.1'/'.2'), '' if none
     title         TEXT    NOT NULL,
@@ -372,7 +407,7 @@ CREATE TABLE tMovement (                       -- THE FUNDAMENTAL UNIT
     work                INTEGER NOT NULL REFERENCES tWork(ID),
     ordinal             INTEGER NOT NULL,      -- catalogue position under the boundary
     title               TEXT    NOT NULL DEFAULT '',   --   authority: IDENTITY, not
-    boundary_authority  TEXT    NOT NULL,      --   sequence -- gaps legal (S10.4).
+    boundary_authority  TEXT    NOT NULL,      --   sequence -- gaps legal (§10.4).
     boundary_confidence REAL    NOT NULL,      -- 0..1    filename | midi_marker |
     derivation          INTEGER NOT NULL REFERENCES tDerivation(ID),  -- catalogue | operator
     UNIQUE (work, ordinal)
@@ -387,7 +422,7 @@ CREATE TABLE tSource (
     imported    TEXT    NOT NULL
 );
 
-CREATE TABLE tTrack (                          -- an ACTUATOR when it sounds (S4):
+CREATE TABLE tTrack (                          -- an ACTUATOR when it sounds (§4):
     ID          INTEGER PRIMARY KEY,           --   hand / manual / pedalboard /
     source      INTEGER NOT NULL REFERENCES tSource(ID),     -- instrument / player.
     number      INTEGER NOT NULL,              -- chunk index, 0-based, EVERY chunk
@@ -406,19 +441,19 @@ CREATE TABLE tEncoding (
     tick_lo             INTEGER NOT NULL,      -- half-open window, GIVEN units
     tick_hi             INTEGER NOT NULL,
     voices              INTEGER,               -- COUNT of this encoding's tVoice rows;
-    tracks              INTEGER NOT NULL,      --   NULL until voice_separate ran (S4) --
+    tracks              INTEGER NOT NULL,      --   NULL until voice_separate ran (§4) --
     notes               INTEGER NOT NULL,      --   a NOT NULL here would force a number
     junk_notes          INTEGER,               --   where honesty needs "unknown".
     is_junk             INTEGER NOT NULL DEFAULT 0,  -- tracks: SOUNDING tracks in the
     onsets_displaced    INTEGER,               --   window (junk chunks excluded); the
-    duration_doubt      INTEGER,               --   actuator count for format-1 (S4)
+    duration_doubt      INTEGER,               --   actuator count for format-1 (§4)
     grid_class          TEXT,
     gate_constant       INTEGER,               -- gate-shortfall denominator: 0 = none,
-    tempo_events        INTEGER,               --   192, 480 (shortfall = 1/den, S6);
+    tempo_events        INTEGER,               --   192, 480 (shortfall = 1/den, §6);
                                                --   -1 = irregular, no stable constant
                                                --   (population design, confirmed 2026-07-28)
     onset_dispersion    REAL,                  --   per-source fact, must agree across
-    metre_reliable      INTEGER,               --   the source's encodings (S10.6)
+    metre_reliable      INTEGER,               --   the source's encodings (§10.6)
     nonbinary_durations INTEGER,
     quality_stamp       INTEGER REFERENCES tDerivation(ID),
     is_canonical        INTEGER NOT NULL DEFAULT 0,
@@ -436,7 +471,7 @@ CREATE TABLE tVoice (                          -- a tracked LINE, per encoding.
     confidence      REAL    NOT NULL,          -- 0..1
     derivation      INTEGER NOT NULL REFERENCES tDerivation(ID),
     UNIQUE (encoding, idx)
-);                                             -- ...time-varying. See S4.
+);                                             -- ...time-varying. See §4.
 
 CREATE TABLE tNote (
     ID            INTEGER PRIMARY KEY,
@@ -445,7 +480,7 @@ CREATE TABLE tNote (
                                                --   independent of track in BOTH directions
     midiNote      INTEGER NOT NULL,            -- note identity at load is
     channel       INTEGER NOT NULL,            --   (channel, midiNote), never pitch
-    velocity      INTEGER NOT NULL,            --   alone (S8.4)
+    velocity      INTEGER NOT NULL,            --   alone (§8.4)
     onset_tick    INTEGER NOT NULL,            -- GIVEN
     release_tick  INTEGER NOT NULL,            -- GIVEN: a gate time, never notation
     rawOffset     REAL,                        -- DERIVED: onset_tick / (ppq*4)
@@ -456,8 +491,8 @@ CREATE TABLE tNote (
     durationDoubt INTEGER,                     -- DERIVED: NULL = not yet judged,
                                                --   0 = exact, 1 = doubtful -- the NULL
                                                --   state is NAMED (#0203)
-    junk_reason   TEXT,                        -- S5: should not sound
-    release_doubt TEXT,                        -- S5: overlap_truncated | hanging | NULL
+    junk_reason   TEXT,                        -- §5: should not sound
+    release_doubt TEXT,                        -- §5: overlap_truncated | hanging | NULL
                                                --   -- real note, unreliable gate
     derivation    INTEGER NOT NULL REFERENCES tDerivation(ID),
                                                -- the LOAD stamp: junk_reason /
@@ -472,7 +507,7 @@ CREATE TABLE tNote (
     CHECK (junk_reason IS NULL OR release_doubt IS NULL)
 );                                             -- junk = should not sound; doubt = real
                                                --   note read imperfectly. Never both
-                                               --   (S5, S8.6)
+                                               --   (§5, §8.6)
 
 -- The three metre/tempo/key tables are keyed (track, seq): WHICH chunk carried the
 -- event is given, and seq preserves file order. seq is the event's 0-based position in
@@ -482,7 +517,7 @@ CREATE TABLE tNote (
 -- identical seq values; a per-table counter would not be spec-defined).
 -- A (source, at_tick) key cannot hold the data: measured over the 1,884 source files,
 -- 752 (40%) carry same-tick set_tempo events with CONFLICTING values, and multi-track
--- exports routinely repeat tick-0 metre per track. Nothing is deduplicated (S8.7);
+-- exports routinely repeat tick-0 metre per track. Nothing is deduplicated (§8.7);
 -- the EFFECTIVE value at a tick (MIDI semantics: last in file order wins) is a derived
 -- reading over rows that preserve everything.
 
@@ -528,7 +563,7 @@ CREATE TABLE tEvent (                          -- EVERY remaining file event, GI
 -- payloads (program; controller/value for control_change -- CC64 sustain bears directly
 -- on gate-time reading; bend value; pressure); text for text payloads and, hex-encoded,
 -- for sysex/sequencer_specific blobs. Markers are the midi_marker boundary authority
--- (S14) -- they MUST be in the DB.
+-- (§14) -- they MUST be in the DB.
 
 CREATE TABLE tDerivation (                     -- one row per pass that wrote derived data
     ID        INTEGER PRIMARY KEY,
@@ -542,7 +577,7 @@ CREATE TABLE tDerivation (                     -- one row per pass that wrote de
 `vMovement` presents the canonical encoding of each movement in piece-shaped columns —
 the header/membership surface consumers **repoint to**: `worksets.py` and
 `device_bars.py` read the poisoned name `vPiece` today and are rewritten to `vMovement`
-(S13); it is a landing pad, not transparent compatibility. Specified in S13.
+(§13); it is a landing pad, not transparent compatibility. Specified in §13.
 
 ---
 
@@ -588,7 +623,7 @@ marks, and nothing else. It performs no inference, applies no default, and repai
    same-tick truncation under clause 4, or a chunk-end closure under clause 5 — is
    `release_doubt` only, never `zero_duration`: junk and release-doubt are mutually
    exclusive (schema CHECK), because a real note read imperfectly must not count toward
-   `JUNK_MAX` (S5).
+   `JUNK_MAX` (§5).
 7. **Every `set_tempo`, `time_signature` and `key_signature` becomes a row** in its table,
    keyed (track, seq) so same-tick events — including *conflicting* ones, present in 40%
    of the source files — are all held in file order. Every other event — text-class,
@@ -609,26 +644,52 @@ marks, and nothing else. It performs no inference, applies no default, and repai
 No metre defaulting, no tempo averaging, no `tempo = 99`, no dropping of empty tracks, no
 quantisation, no bar/beat computation, no voice assignment, no key inference. Each is a
 later stamped pass over immutable data. Every one of those, done at load, is a defect
-recorded in S0.
+recorded in §0.
 
 ### Phases
 
-| phase | module | writes |
-|---|---|---|
-| 0 | `midi_load.py` | `tSource`, `tTrack`, `tNote` (given), `tTempo`, `tTimeSignature`, `tKeySignature`, `tEvent` |
-| 1 | `work_identify.py` | `tWork` from `bach_catalogue.md` |
-| 2 | `movement_segment.py` | `tMovement`, `tEncoding` windows (`voices` stays NULL) |
-| 3 | `voice_separate.py` | `tVoice`, `tNote.voice`, `tEncoding.voices` |
-| 4 | `canonical_quantise.py` | `rawOffset`, `Offset`, `Duration`, `bar`, `beat`, `durationDoubt` |
-| 5 | `encoding_quality.py` | the quality vector |
-| 6 | `canonical_select.py` | `is_canonical`, `canonical_reason` (rules: `selection_rules.yaml`) |
-| 7 | `canonical_certify.py` | **mandatory gate** — every invariant in S10 |
+| phase | module | reads (must have run) | writes |
+|---|---|---|---|
+| 0 | `midi_load.py` | the source files | `tSource`, `tTrack`, `tNote` (given), `tTempo`, `tTimeSignature`, `tKeySignature`, `tEvent` |
+| 1 | `work_identify.py` | 0 (`tSource.path`) + `bach_catalogue.md` | `tWork` |
+| 2 | `movement_segment.py` | 1 (`tWork`), 0 (notes, events) | `tMovement`, `tEncoding` windows (`voices` stays NULL) |
+| 3 | `voice_separate.py` | 2 (windows), 0 (given ticks) | `tVoice`, `tNote.voice`, `tEncoding.voices` |
+| 4 | `canonical_quantise.py` | 2 (windows), 0 (ticks, metre rows) | `rawOffset`, `Offset`, `Duration`, `bar`, `beat`, `durationDoubt` |
+| 5 | `encoding_quality.py` | 4 (grid, δ, doubt), 2, 0 | the quality vector |
+| 6 | `canonical_select.py` | 5 (the vector); 3 if `most_voices` is to fire | `is_canonical`, `canonical_reason` (rules: `selection_rules.yaml`) |
+| 7 | `canonical_certify.py` | everything above | **mandatory gate** — every invariant in §10 |
 
-Phases 1–6 are the population design and are specified separately. Phase 0 and phase 7 are
-fully specified here, because they are what make the rest checkable. A phase's module may
-be a **package** when M008's 80-SLOC bound does not hold a single file — `midi_load/` with
-per-clause submodules is the expected shape; the table names the entry point, not a
-single-file promise.
+**Execution order.** The numbering is a dependency order, not a filing convention:
+
+```
+0 → 1 → 2 → 4 → 5 → 6 → 7          3 runs anywhere after 2, before 6
+```
+
+- **0 first, always.** Nothing may be written before the import it stamps over.
+- **1 → 2 is strict**: a movement cannot be cut from a source whose work is unidentified.
+- **4 → 5 → 6 is strict**: the vector is measured from quantised data, and the selection
+  ranks on the vector.
+- **3 floats after 2.** No phase reads `tNote.voice` except phase 6's `most_voices` rule,
+  which is inert while `voices` is NULL (POP §6) — so a build certifies green with phase 3
+  never run, and phase 3 may land later without re-running 4, 5 or 6. It is the one phase
+  the pipeline does not wait for, which is why the corpus is valid without voice
+  separation (§4). Today it is deferred and unbuilt (POP §3); run it before 6 whenever
+  `most_voices` is wanted.
+- **7 last, and after any partial re-run.** Certify is not a build step to be skipped when
+  only one phase changed; it is the gate that makes the rest checkable.
+
+**Re-runs.** Re-running a phase invalidates every phase downstream of it in the chain
+above: re-run those too, or inv 5 reports the stale stamps (which is the design working,
+not a nuisance). Phase 3 has no downstream except 6. Re-running phase 0 invalidates
+everything.
+
+The chain is executed by `gestures/build_canonical.cmd` — `canonical_build.py` for phases
+0–6 (plus the `vMovement` view) and then `canonical_certify.py`, entire or not at all.
+
+Phase 0 and phase 7 are fully specified here, because they are what make the rest
+checkable; phases 1–6 are POP §1–§6. A phase's module may be a **package** when M008's
+80-SLOC bound does not hold a single file — `midi_load/` with per-clause submodules is
+the expected shape; the table names the entry point, not a single-file promise.
 
 ---
 
@@ -641,15 +702,14 @@ Three sources, never mixed:
   markers, text, lyrics, copyright, cues — as `tEvent` rows. Every given item has a named
   schema home; a given item without one is a spec defect, not an implementation detail.
 - **From the catalogue** (`docs/Tier6_Reference/bach_catalogue.md`): BWV, variant, title,
-  key, scoring, date → `tWork`. 1901 body rows (the file's own Coverage header says 1917 —
-  it counts each table's header line as a section row, #0206), of which 1783 `bach.db`
-  pieces already map to 487 BWV numbers. **Caveat for the population design:** only 271
-  rows are `movement` rows (corrected from 248, #0205),
-  and BWV825, BWV1007 and BWV1067 are each a single `work` row — the catalogue cannot
-  authorise movement boundaries for the works that need splitting. *(Measured
-  2026-07-28: 271 movement rows, not 248; they cover 142 works, none of the ones
-  needing splitting — the caveat stands.)*
-- **Derived**: everything in S3's second list, each stamped via `tDerivation`.
+  key, scoring, date → `tWork`. 1,901 body rows — 1,379 `work`, 271 `movement`, 251
+  `section` (POP §0; the file's own Coverage header says 1,917 because it counts each
+  table's header line as a section row, #0206). **Caveat for the population design:** the
+  271 movement rows cover 142 works, none of them the ones that need splitting — BWV825,
+  BWV1007 and BWV1067 are each a single `work` row, so the catalogue cannot authorise
+  their movement boundaries. *(The figure read 248 until the full sweep; corrected via
+  #0205, and the caveat's force is unchanged.)*
+- **Derived**: everything in §3's second list, each stamped via `tDerivation`.
 
 `tMeta` as a key-value bag is retired. Its current contents (`bwv`, `keypitch`, `keymode`,
 `authkey`, `polyphony`, `timing_exactness`) become real columns on the entity they describe.
@@ -673,7 +733,7 @@ must reject (E007).
    `tTempo` / `tTimeSignature` / `tKeySignature` / `tEvent` (the OPEN kind roster, §7),
    counted **per message type**, so no class — lyrics, cues, control changes, sysex —
    can be dropped silently. *This is the single most valuable gate in the spec: the old
-   loader fails it on every count, and it would have caught every defect in S0.*
+   loader fails it on every count, and it would have caught every defect in §0.*
 2. **Partition.** Encodings of one source have pairwise-disjoint tick windows, and every
    note falls inside **at most** one; an encoding's `notes` equals the count its window
    contains. Notes inside no window, and sources with no identified work (hence no
@@ -681,11 +741,11 @@ must reject (E007).
    reported**: certify emits per-source unassigned-note and unidentified-source counts.
    A total-coverage gate here would force windows to be invented over interstitial noise
    and works to be invented for unidentifiable sources — data laundered to satisfy an
-   invariant, the S0 sin with a green light on it.
+   invariant, the §0 sin with a green light on it.
 3. **Selection.** Every movement having any non-junk encoding has exactly one canonical;
-   its `canonical_reason` is non-NULL, drawn from the S6 rule names (belt: the schema
+   its `canonical_reason` is non-NULL, drawn from the §6 rule names (belt: the schema
    CHECK; braces: this gate); and **the canonical is non-junk whenever the movement has
-   any non-junk encoding** — S5's "the clean encoding simply wins" is a gate here, not a
+   any non-junk encoding** — §5's "the clean encoding simply wins" is a gate here, not a
    hope about the rule table's ordering.
 4. **Identity of ordinals.** `tMovement.ordinal` is the movement's position under its
    `boundary_authority` (the catalogue position when authority = catalogue; the filename
@@ -708,11 +768,11 @@ must reject (E007).
    across all encodings of one source. *(Replaces the former "one source per movement",
    whose checkable body — "an encoding names exactly one source" — is guaranteed by the
    single FK column and could never fail: an unfailable check is not an invariant (E007).
-   The per-encoding single-source fact is a design property, stated in S2.)*
+   The per-encoding single-source fact is a design property, stated in §2.)*
 7. **Window sanity.** `tick_lo < tick_hi`; both within the source's tick range.
 8. **Voice locality.** A note's `tVoice` belongs to the encoding whose window contains it.
 9. **Junk.** `is_junk` agrees with `junk_notes / notes > JUNK_MAX`, where `junk_notes`
-   counts `junk_reason` marks only — `release_doubt` never counts (S5). *(The former
+   counts `junk_reason` marks only — `release_doubt` never counts (§5). *(The former
    movement clause — "a movement reported junk has every encoding flagged" — restated the
    definition of a derived report and could never fail; retired, E007.)*
 10. **Determinism.** Re-loading a source with unchanged `sha256` produces identical rows.
@@ -726,7 +786,7 @@ that has never failed proves nothing, so every gate ships a fixture it must reje
 
 ### Loader unit tests — synthetic MIDI written in-test with `mido`
 
-One fixture per S8 clause. Where the old loader has a defined behaviour, the fixture is
+One fixture per §8 clause. Where the old loader has a defined behaviour, the fixture is
 constructed to fail against it; rows marked `—` pin NEW contract surface with no old
 counterpart — they exist to falsify a wrong *new* loader, which is what E007 actually
 demands:
@@ -764,7 +824,7 @@ demands:
 
 ### Invariant reject fixtures
 
-One per S10 gate: a source with a lost meta/text/CC event (inv. 1), overlapping windows
+One per §10 gate: a source with a lost meta/text/CC event (inv. 1), overlapping windows
 and an encoding `notes` count disagreeing with its window (inv. 2), two canonicals on
 one movement, a canonical with a NULL reason, and a junk canonical beside a clean
 sibling (inv. 3), a duplicate ordinal within a work and a movement with no encoding
@@ -898,13 +958,13 @@ instead of silently misjoining ids that overlap the old range.
 - **Written-out repeats are not modelled** (operator ruling: too hard). Two consequences
   must be respected rather than rediscovered: no duplicate comparison may key on note count
   or duration, and an encoding with a written-out repeat must not read as *richer* in the
-  quality vector. Concretely enforced: no `selection_rules.yaml` rule keys on `notes` (S6),
+  quality vector. Concretely enforced: no `selection_rules.yaml` rule keys on `notes` (§6),
   and the vector's count columns are diagnostics, never rank keys.
 - **A movement shared between two works** is not representable. The catalogue has real
   cases — `846/1` is listed both as WTC I No. 1 movement 1 and as Notebook A. M. Bach
   No. 29, with the same DB ids. `tMovement.work` is single-valued, so one parent wins and
   the other relationship is lost. Flagged, not solved.
-- **Movement boundaries have no authority** for the works that need splitting (S9). The
+- **Movement boundaries have no authority** for the works that need splitting (§9). The
   population design must infer them from filenames and MIDI markers, which is exactly why
   `boundary_authority` and `boundary_confidence` are NOT NULL — without them the first run
   launders guesses as facts.
@@ -913,13 +973,20 @@ instead of silently misjoining ids that overlap the old range.
 
 ## 15. Open
 
-- The voice-**separation** method, and how it earns its `confidence`. The vocabulary
-  question is closed (S4): there is no role column. This is the hard open problem, and it
-  gates the "2-to-4-voice" selection the corpus exists to serve — the spec's fix for the
-  223-piece kill is not real until a separation method exists.
-- ~~The **final-note duration rule** (no successor IOI, §3)~~ — CLOSED 2026-07-28:
-  stated in `canonical_corpus_population.md` §4b (the recovered F1/F2 rule).
-*(The `vMovement` column list, formerly open, is closed in §13. The three review
-decisions of 2026-07-28 — the S2 encoding-level restatement of the one-source ruling,
-S10.4 catalogue-position ordinals with legal gaps, and S5 percussion-as-junk — were
-confirmed by the operator the same day and are recorded inline at their sites.)*
+- The voice-**separation** method, and how it earns its `confidence`. Phase 3 is deferred
+  and unbuilt (POP §3): `tVoice` is empty, `tNote.voice` is NULL corpus-wide, and every
+  phase downstream tolerates that by design. It is the hard open problem, and it gates the
+  "2-to-4-voice" selection the corpus exists to serve — the spec's fix for the 223-piece
+  kill is not real until a separation method exists. The *vocabulary* question is closed
+  (§4): there is no role column.
+- **Whether an `operator` pin may name a junk encoding.** §10.3's non-junk gate and §6's
+  pin immunity collide for one state ("that encoding is noisy, use it anyway"); the build
+  refuses such a pin at the pin site rather than weakening the gate, and changing that is
+  a spec change, hence the operator's. Raised by POP §8a; no pin needs it today.
+
+*(Closed since the first draft, recorded so they are not re-opened: the `vMovement` column
+list, in §13; the final-note duration rule, in POP §4b (the F1/F2 rule). The three review
+decisions of 2026-07-28 — the §2 encoding-level restatement of the one-source ruling,
+§10.4 catalogue-position ordinals with legal gaps, and §5 percussion-as-junk — were
+confirmed by the operator the same day and are recorded inline at their sites. Operator
+rulings D1–D11 and the accepted D10 deviation are POP §7a.)*

@@ -118,7 +118,7 @@ def check_db_requires_exactly_one_composer(monkeypatch, tmp_path) -> None:
         main()
 
 
-# -- the bach freeze (canonical_corpus_spec.md S12): regeneration is refused --
+# -- the bach freeze (canonical_corpus_spec.md section 12): regeneration is refused --
 
 def check_bach_composer_route_is_refused(tmp_path) -> None:
     with pytest.raises(AssertionError, match="FROZEN"):

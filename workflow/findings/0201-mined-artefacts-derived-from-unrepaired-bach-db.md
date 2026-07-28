@@ -161,7 +161,7 @@ a metre `bach.db` no longer reports, so a regeneration is not merely a re-run.
 
 The paragraph above that calls the eventual repoint "a flag change rather than an identity
 shim" holds only inside the fork model it was measured in. `canonical.db` re-keys to
-MOVEMENTS (canonical_corpus_spec.md S13): fresh ids that overlap the old 1..1888 piece-id
+MOVEMENTS (canonical_corpus_spec.md §): fresh ids that overlap the old 1..1888 piece-id
 range, and the 877-id portability measured above explicitly does NOT carry over.
 `corpus_reader.assert_pieces_present` documents that portability as its safety premise, so
 against `canonical.db` it degrades to membership-only -- a stale id-keyed discovery could

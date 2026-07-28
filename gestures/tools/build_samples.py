@@ -24,7 +24,7 @@ every DB has vPiece.
     # one piece at full depth, on demand:
     PYTHONPATH=. python tools/build_samples.py --full --piece 5 telemann
 
-BACH IS FROZEN (canonical_corpus_spec.md S12): bach.db is retired read-only and the
+BACH IS FROZEN (canonical_corpus_spec.md section 12): bach.db is retired read-only and the
 samples/bach .note files must never be regenerated from it -- this tool refuses the
 retired DB. Bach sampling resumes against canonical.db via --db once that corpus lands
 (--db overrides the <composer>.db filename while the composer still names the output
@@ -88,7 +88,7 @@ def build_composer(corpus_dir: str, samples_dir: str, composer: str,
     db_path = os.path.join(corpus_dir, db or f"{composer}.db")
     assert os.path.basename(db_path).lower() != "bach.db", (
         "bach.db is retired read-only provenance and the samples/bach .note files are "
-        "FROZEN (canonical_corpus_spec.md S12) -- never regenerate them from the "
+        "FROZEN (canonical_corpus_spec.md section 12) -- never regenerate them from the "
         "retired DB. Bach sampling resumes against canonical.db (--db) once it lands."
     )
     assert os.path.exists(db_path), f"corpus db not found: {db_path}"

@@ -1,4 +1,4 @@
-"""Falsifiable guards for the bach.db retirement (canonical_corpus_spec.md S12).
+"""Falsifiable guards for the bach.db retirement (canonical_corpus_spec.md section 12).
 
 bach.db is read-only provenance; every retired write channel must REFUSE it, and
 each refusal is proven here by driving the tool at a bach target (E007). The

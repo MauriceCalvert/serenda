@@ -47,7 +47,7 @@ def check_ensure_db_is_idempotent(tmp_path) -> None:
 
 def check_ensure_corpus_skips_non_legacy_db(tmp_path) -> None:
     # canonical.db carries no tPiece; the sweep must leave it untouched
-    # (canonical_corpus_spec.md S12) -- sweeping bach.db's vPiece into the
+    # (canonical_corpus_spec.md section 12) -- sweeping bach.db's vPiece into the
     # from-scratch schema was the confirmed hazard. A legacy DB in the same
     # dir must still be served.
     ref_path = str(tmp_path / "bach.db")

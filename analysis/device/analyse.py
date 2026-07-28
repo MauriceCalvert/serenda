@@ -12,7 +12,7 @@ no model step. The heavy `total_bars` lives downstream in relations (batch it th
 
 `--db` applies to the --piece route only: a work-set names its own DB, which is the
 single source of that truth (repoint the work-set, not the tool). bach.db is retired
-read-only and its mined artefacts are FROZEN (canonical_corpus_spec.md S12) -- do not
+read-only and its mined artefacts are FROZEN (canonical_corpus_spec.md section 12) -- do not
 re-mine from it.
 """
 from __future__ import annotations

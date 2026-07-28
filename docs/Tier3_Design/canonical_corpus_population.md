@@ -19,6 +19,40 @@ unilaterally.*
 
 ---
 
+## Ownership
+
+This document (**POP**) and `canonical_corpus_spec.md` (**SPEC**) are one design in two parts.
+Neither restates the other. On any disagreement the owner below wins and the other
+document is corrected in the same commit; a topic with two homes is doc drift, which is a
+defect.
+
+| topic | owner |
+|---|---|
+| the schema — every table, column and constraint | SPEC §7 |
+| given vs derived; the tick model | SPEC §3 |
+| track/voice ontology | SPEC §4, §4a |
+| junk definition and `JUNK_MAX` | SPEC §5 |
+| the phase list and execution order | SPEC §8 |
+| phase 0 — the loader contract | SPEC §8 |
+| phase 7 — invariants and certify | SPEC §10 |
+| phase-0 and certify test batteries | SPEC §11 |
+| retirement, migration, accepted limitations | SPEC §12–§14 |
+| phases 1–6 — method, constants, per-phase reject fixtures | POP §1–§6 |
+| quality-vector column *definitions* (formula, domain) | POP §5 |
+| the selection *rule table*, reason roster, staleness UX | POP §6 |
+| measured ground truth on the source MIDI | POP §0 |
+| operator rulings D1–D11 and the D10 deviation | POP §7a |
+| certify additions this population requires | POP §7 |
+
+**Citations.** `§n` means a section of *this* document; a section of the other is written
+`SPEC §n` / `POP §n`, and an invariant of SPEC §10 is `inv n`. (The former `Sn` form is
+retired — it read as a third numbering scheme.)
+
+*(`canonical_population_design.md`, the parallel design merged @98a7e6f, is **superseded**
+and archived at `docs/archive/`. Its operator rulings live in POP §7a.)*
+
+---
+
 ## 0. Measured ground truth (the facts the rules answer to)
 
 - **1,892 files on disk; 1,884 parse under strict mido; 8 fail** (5 on a data byte
@@ -28,20 +62,20 @@ unilaterally.*
 - Two filename families: **bwv-style 732** (`bwv0846_01.mid`), **descriptive 1,160**
   (`…BWV877 - 1.Prelude.mid`). 1,791 files yield a BWV work id; 101 do not.
 - The catalogue holds **1,901 data rows** (work 1,379 / movement 271 / section 251;
-  the file's own Coverage header over-counts sections by 16, and the spec §9's "248
+  the file's own Coverage header over-counts sections by 16, and the SPEC §9's "248
   movement rows" measures 271). Normalising work rows gives **1,342 distinct
   (catalog_number, variant) keys** (26 colliding keys, 37 surplus rows).
 - Combined multi-movement files: **94 have split siblings**; markers segment **5** of
   them; silence gaps ≥ 2 quarters exist in 81; **13 have neither** (9 are WTC-II
   combined P&F where the prelude runs attacca into the fugue).
-- The old splitter fired 5 times in 877 files (spec S1.6) because it required BOTH a
+- The old splitter fired 5 times in 877 files (spec SPEC §1.6) because it required BOTH a
   resolvable multi-title occasion list AND ≥ 1-whole-note silences.
 - Quantise method (recovered): grids **3840 / 23040**, IOI duration recovery with
   modal-δ gate shortfall, F1/F2 final-note rules, 2% doubt budget. Details in §4.
 
 ## 1. Phase 1 — `work_identify.py`: tWork and source→work keys
 
-### 1a. tWork population (catalogue is the sole source — spec §9)
+### 1a. tWork population (catalogue is the sole source — SPEC §9)
 
 One `tWork` row per normalised catalogue **work-row** key:
 
@@ -55,7 +89,7 @@ One `tWork` row per normalised catalogue **work-row** key:
   deterministic, auditable choice.
 - Kind = movement / section rows never create works. Four integer BWVs exist only as
   movement rows (541, 545, 706, 897): their 8 source files stay **unidentified and
-  reported** (S10.2) — synthesising works from movement rows would put invention
+  reported** (SPEC §10.2) — synthesising works from movement rows would put invention
   where the catalogue is silent; an operator alias table is the sanctioned future fix.
 
 ### 1b. Filename → work key
@@ -103,11 +137,11 @@ classes, each with its `boundary_authority` and `boundary_confidence`:
 | single-movement inference (2c) | catalogue | 0.8 | 578 suffix-less |
 | label windows in a combined file (2d) — `marker`/`cue`/`lyric`/`text` | midi_marker | 0.7 | markers alone segmented 5 of 94 combined; the four channels are the 2026-07-28 ruling |
 
-**Ordinal is identity, not sequence** (S10.4): the filename number IS the ordinal;
+**Ordinal is identity, not sequence** (SPEC §10.4): the filename number IS the ordinal;
 gaps are legal (measured: 21 gapped works, 31 not-starting-at-1 — `BWV147` exists
 only as movement 10). No renumbering, ever. **The one mapping: a bwv-style series
 containing `_00` shifts the whole work's ordinals by +1** (988, 989: `_00` is the
-Aria/theme; S10.4 gates ordinals ≥ 1). Word-ordinal patterns (data, with the same
+Aria/theme; SPEC §10.4 gates ordinals ≥ 1). Word-ordinal patterns (data, with the same
 shift discipline): `Contrapunctus N` → N; `Variation N` → N+1 (988's un-numbered Aria
 holds ordinal 1, and the bwv-style `bwv0988_00` series is shifted the same way, so the
 two families land together — verified); `Partita N` → N (990's first movement IS
@@ -131,13 +165,13 @@ An encoding's window is **half-open on ticks**: `tick_lo <= onset_tick < tick_hi
   (note release / meta / event). The whole file is the movement.
 - A marker-segmented combined file (2d): consecutive marker ticks,
   `[marker_i, marker_{i+1})`, last window closes at `max_tick + 1`.
-- A window that would contain zero notes creates **no encoding** (S10.4: a movement
+- A window that would contain zero notes creates **no encoding** (SPEC §10.4: a movement
   exists because notes exist).
 
 `tEncoding.notes` = COUNT of tNote rows in the window (junk included — `junk_notes`
 is the junk subset). `tEncoding.tracks` = COUNT(DISTINCT track) over those rows —
 sounding tracks; junk chunks have no notes, so they are excluded by construction.
-`voices` stays NULL (phase 3 deferred; S4 — the corpus is valid without it).
+`voices` stays NULL (phase 3 deferred; SPEC §4 — the corpus is valid without it).
 
 ### 2c. Suffix-less files: single-movement vs combined
 
@@ -154,7 +188,7 @@ nothing says the work is bigger:
 Everything else suffix-less is a **combined candidate**: segmented by markers when 2d
 holds, otherwise loaded-but-unsegmented and reported. Conservative by design: the
 old splitter's failure mode was inventing boundaries; a reported unsegmented source
-is honest, a wrong window is laundered data (S0).
+is honest, a wrong window is laundered data (SPEC §0).
 
 ### 2d. Label windows (the only in-file segmentation in v1)
 
@@ -197,8 +231,8 @@ until then the affected movements are visible via `boundary_authority =
 
 ## 3. Phase 3 — `voice_separate.py`: DEFERRED
 
-The hard open problem (spec §15). Not designed here. `tVoice` stays empty,
-`tNote.voice` and `tEncoding.voices` stay NULL — the honest state S4 demands. The
+The hard open problem (SPEC §15). Not designed here. `tVoice` stays empty,
+`tNote.voice` and `tEncoding.voices` stay NULL — the honest state SPEC §4 demands. The
 quantise pass below therefore uses the **(track, channel) stream as its line proxy**
 and re-runs under a new stamp when separation lands.
 
@@ -223,11 +257,11 @@ The retired requantisation project's method survives re-anchored (recovered from
 - Per-encoding `grid_class`: `coarse` iff every onset fits 3840; `fine` iff every
   onset fits 23040 and at least one needed it; `flagged` iff any onset fits neither.
 - `onsets_displaced` = the count of onsets fitting **no** grid — the notes a repair
-  pass WOULD have to move. *(Erratum recorded: the spec §6 gloss "the corpus needed
+  pass WOULD have to move. *(Erratum recorded: the SPEC §6 gloss "the corpus needed
   217,713 onsets moved" mis-attributes a duration-damage statistic — 217,713 is the
   dotted-note count in raw bach.db; the real requantisation moved 713,691 onsets.)*
 - `onset_dispersion` = stdev, in whole notes, of each onset's distance to the
-  nearest fine-grid point (spec §6's definition, grid made concrete).
+  nearest fine-grid point (SPEC §6's definition, grid made concrete).
 
 ### 4b. Durations (IOI method; gate detects rests only)
 
@@ -253,7 +287,7 @@ same-onset chords:
     "double-dotted" values were gate artefacts). Doubtful unless the leftover
     `ioi − Duration` is itself 0 or a notated value (a notatable rest validates the
     guess).
-- **Final note of its stream (no successor — closes spec §15's open item, from the
+- **Final note of its stream (no successor — closes SPEC §15's open item, from the
   recovered F1/F2 rule):**
   - **F1** — the note sounds at the **source's** final onset: `Duration =` nearest
     notated value to the **raw gate, no δ**. The gate is EVIDENCE TO BE CHECKED, not
@@ -276,7 +310,7 @@ same-onset chords:
 
 - The source's **effective time-signature stream**: all its `tTimeSignature` rows
   sorted by `(at_tick, track, seq)`; identical same-tick duplicates collapse; a
-  same-tick conflict resolves to the **last in file order** (MIDI semantics, spec §7
+  same-tick conflict resolves to the **last in file order** (MIDI semantics, SPEC §7
   comment). The stream must start at or before the encoding's `tick_lo`.
 - Segment accumulation (recovered rebar formula, exact fractions):
   `bar = bars_before_segment + floor(rel / bar_len) + 1`;
@@ -284,7 +318,7 @@ same-onset chords:
   (measured convention: d(beat)/d(Offset) = den in 98.6% of bars).
   **bar/beat are file-absolute** (anchored at the source's tick 0 — a pure function
   of given rows); a windowed encoding's movement-relative bar is a consumer
-  derivation, never a stored rebase (the old `::mvt` rebasing is the S0 sin).
+  derivation, never a stored rebase (the old `::mvt` rebasing is the SPEC §0 sin).
   **Consequence a consumer will meet: many sources carry a silent lead-in bar**, so
   their file-absolute bar N is the published bar N−1 (measured: BWV846/1's first note
   sits at tick 1920 = exactly one 4/4 bar at ppq 480, BWV772/1 at 2040, BWV1046/1 at
@@ -294,7 +328,7 @@ same-onset chords:
   in the build "fixes" it, because a fix would be an invention.
 - **A source with no time signature at all (measured: 43 files), or whose changes
   fall off bar boundaries (beat would leave [1, 1+num)), writes NO bar/beat** —
-  NULL, `metre_reliable = 0` on its encodings. The old `(4,4)` fallback is the S0
+  NULL, `metre_reliable = 0` on its encodings. The old `(4,4)` fallback is the SPEC §0
   sin and does not exist here.
 
 ### 4d. What the IOI method cannot know until phase 3 lands
@@ -326,39 +360,40 @@ Per encoding, stamped `quality_stamp`:
 | column | formula |
 |---|---|
 | `junk_notes` | COUNT(junk_reason IS NOT NULL) in window |
-| `is_junk` | `junk_notes / notes > JUNK_MAX` (0.02; S5) |
+| `is_junk` | `junk_notes / notes > JUNK_MAX` (0.02; SPEC §5) |
 | `onsets_displaced` | §4a (off-grid onset count) |
 | `duration_doubt` | COUNT(durationDoubt = 1) in window |
 | `grid_class` | §4a |
-| `gate_constant` | the source's gate REGIME (ruling D6, amended 2026-07-28): NULL nothing measured, **−1 irregular** — a negative modal shortfall (§4d), a non-unit-fraction mode, or a mode covering under half the pairs — 0 no shortfall, else the whole-note denominator of `δ_ticks/(4·ppq)`. Domain widened from the spec's founding `{0, 192, 480}`: a real `1920` class exists. Reporting an irregular source's MAGNITUDE (the earlier reading) would mint a tool fingerprint the source does not have, so the sentinel replaces it. **Not ranked** (§6). Per-source fact, stored per encoding, gated by S10.6. |
+| `gate_constant` | the source's gate REGIME (ruling D6, amended 2026-07-28): NULL nothing measured, **−1 irregular** — a negative modal shortfall (§4d), a non-unit-fraction mode, or a mode covering under half the pairs — 0 no shortfall, else the whole-note denominator of `δ_ticks/(4·ppq)`. Domain widened from the spec's founding `{0, 192, 480}`: a real `1920` class exists. Reporting an irregular source's MAGNITUDE (the earlier reading) would mint a tool fingerprint the source does not have, so the sentinel replaces it. **Not ranked** (§6). Per-source fact, stored per encoding, gated by SPEC §10.6. |
 | `tempo_events` | COUNT of the source's tTempo rows with `tick_lo <= at_tick < tick_hi` |
 | `onset_dispersion` | §4a |
 | `metre_reliable` | §4c |
-| `nonbinary_durations` | COUNT of recovered Durations outside `{2^-k}` — report only, never ranked (spec §6) |
+| `nonbinary_durations` | COUNT of recovered Durations outside `{2^-k}` — report only, never ranked (SPEC §6) |
 
 ## 6. Phase 6 — `canonical_select.py` + `selection_rules.yaml`
 
 The rule table is data (A003), ordered, first-match-wins per movement; every rule
-names the `canonical_reason` it writes (S6 roster: `operator`, `quantise_quality`,
-`most_voices`, `named_source`, `only_encoding`). Candidates = the movement's
+names the `canonical_reason` it writes. **The roster below is the only one** — SPEC inv 3
+checks each stored reason against this yaml, not against a copy in the spec, so adding a
+reason is a data edit here and nowhere else. Candidates = the movement's
 **non-junk** encodings (junk wins only when every encoding is junk — then none is
-canonical and the movement is a derived junk report, S5).
+canonical and the movement is a derived junk report, SPEC §5).
 
 1. `operator` — a pin in `operator_pins.yaml` (movement key → source path). Written
-   by its own pass (`pin`), never recomputed (S10.5).
+   by its own pass (`pin`), never recomputed (SPEC §10.5).
 2. `only_encoding` — exactly one candidate.
-3. `quantise_quality` — lexicographic over **count-neutral** keys (S14: no rule keys
+3. `quantise_quality` — lexicographic over **count-neutral** keys (SPEC §14: no rule keys
    on note count or duration; counts enter only as ratios):
    `grid_class` rank (coarse < fine < flagged), `onsets_displaced/notes` asc,
    `duration_doubt/notes` asc, `metre_reliable` desc, `onset_dispersion` asc,
    `tempo_events/notes` desc (expression in the map, not onsets — read with
-   dispersion per spec §6). A rule decides only if it breaks the tie.
+   dispersion per SPEC §6). A rule decides only if it breaks the tie.
    **`gate_constant` is deliberately absent from the ranking**: it stores a
    *denominator*, so its numeric order is the reverse of its quality order (1/480 is
    a finer shortfall than 1/192), while 0 — "no shortfall" — must outrank every
    non-zero value. One ascending integer key cannot say "0 best, then descending",
    and a key that looks sensible while ordering backwards is worse than no key. It
-   stays a diagnostic and the S10.6 agreement check; the spec's "good = 0" gloss is
+   stays a diagnostic and the SPEC §10.6 agreement check; the spec's "good = 0" gloss is
    honoured by reporting the column, not by mis-sorting on it.
 4. `most_voices` — `voices` desc (inert until phase 3 lands; NULL never compares).
 5. `named_source` — the descriptive-family source (it carries the human title) over
@@ -369,7 +404,7 @@ canonical and the movement is a derived junk report, S5).
    quality broke a tie it did not.
 
 `canonical_stamp` records the selection derivation; a re-run under a newer version
-REPORTS movements whose winner would change instead of swapping them (spec §6);
+REPORTS movements whose winner would change instead of swapping them (SPEC §6);
 `--adopt` is the explicit flag that rewrites them under the new stamp.
 
 ## 7. Additions to phase 7 (certify) this design requires
@@ -378,26 +413,27 @@ REPORTS movements whose winner would change instead of swapping them (spec §6);
   strict-unreadable files with reasons (`data_byte_out_of_range` ×5,
   `malformed_key_signature` ×3). Certify diffs the source directory against
   `tSource` ∪ exclusions: a file loaded despite exclusion, or absent from both, is a
-  violation; the excluded roster itself is printed (never silent). The spec's S8.9
+  violation; the excluded roster itself is printed (never silent). The spec's SPEC §8.9
   loud-fail governs **unexpected** unreadables: a file not in the roster still fails
   the build. (The 8 were never in bach.db either — nothing is lost vs the old
   corpus; the roster makes the loss visible and reversible.)
-- **Reports** (legal states, all counts printed, gated non-zero by the S11 accept
+- **Reports** (legal states, all counts printed, gated non-zero by the SPEC §11 accept
   fixture): unidentified sources, unsegmented sources, unassigned notes (outside
   every window), catalogue ambiguities (versioned/colliding/letter-fold matches),
   surplus catalogue rows, stale stamps, would-change selection winners.
-- Invariant 10 (determinism) samples deterministically: every tSource with
+- SPEC inv 10 (determinism) samples deterministically: every tSource with
   `ID % 50 == 1` is re-read and its given columns compared row-for-row.
 
 ## 7a. Operator rulings of 2026-07-28 (this design amended to match)
 
 Two population designs were written in parallel (this one and
 `canonical_population_design.md`, merged to master @98a7e6f, whose D1–D11 are
-operator-ruled). The operator reconciled them the same day. **Adopted from the ruled
-design, and now implemented here:**
+operator-ruled). The operator reconciled them the same day, and that design is now
+**superseded and archived** (`docs/archive/`) — so this section is the surviving home of
+its rulings. **Adopted from the ruled design, and now implemented here:**
 
 - **D1** — foreign sources are identified under their own catalogues (`Wq`, `H`, `F`,
-  `BWV Anh`), so "JSB only" is a query over `tWork.catalog`, never a deletion (the S4
+  `BWV Anh`), so "JSB only" is a query over `tWork.catalog`, never a deletion (the SPEC §4
   lesson). §1b is extended: the last foreign token outside parens and TIGHT ranges
   wins; a trailing `No.N` joins the work key only when the filename claims no ordinal
   of its own (without it the twelve W.F. Bach polonaises share one key and merge).
@@ -405,8 +441,8 @@ design, and now implemented here:**
   (`variant ''`, `catalog_row` NULL, title carried, key/scoring/date NULL). Picking a
   version would be defaulting; §1a's "first row wins" now applies only to true
   collisions.
-- **D5** — `path_order` joins the S6 reason roster and the deterministic terminus
-  writes it (§6 rule 6).
+- **D5** — `path_order` joins the reason roster (§6 rule 6) and the deterministic
+  terminus writes it rather than borrowing `quantise_quality`.
 - **D6** — `gate_constant` is a regime, not a magnitude: NULL nothing measured, **−1
   irregular**, 0 no shortfall, else the whole-note denominator. A δ is *valid* only
   when its mode is a non-negative unit fraction covering ≥ ½ the pairs; otherwise
@@ -425,10 +461,33 @@ design, and now implemented here:**
   not one; §2d's search is widened, the kinds are data (`label_kinds`), and a declared
   cap (`max_label_windows`) refuses the per-syllable lyric channel as a movement list.
 
+**Carried over from the archived design, so no ruling is lost with it.** These five were
+ruled against that design's machinery; what binds here is the ruling, not its wording:
+
+- **D3 — sub-movement letters** (48 files: `7a.`/`7b.` cantata and Mass parts). RULED:
+  residue in v1; a `sub` column on `tMovement` — a spec change — is the sanctioned path
+  when the vocal repertoire matters. Composite-ordinal encoding is rejected: it bends the
+  catalogue-position ordinal ruling (SPEC §10.4). Today those files land in the
+  unsegmented report.
+- **D4 — the unloadable files.** RULED: the strict line stands — loud failure, no
+  clamp-read path. Implemented as the gated `source_exclusions.yaml` roster of 8 (§7):
+  the cost is encodings, not movements, except the only complete BWV809 source, which the
+  roster names.
+- **D7 — selection staleness UX.** RULED: re-runs report-only, adoption explicit, pins
+  untouchable by either. Implemented as `--adopt` (§6).
+- **D8 — founding constants are data, operator-tunable without re-ruling the design.**
+  The specific values blessed then belonged to the archived design's modules; the binding
+  half is the principle, and this design honours it — thresholds live in
+  `canonical_constants.py` and the yaml rule files, never inline at a use site.
+- **D9 — operator pins.** RULED: the mechanism is sanctioned; the residue report emits
+  ready-to-edit `operator_pins.yaml` stanzas, and the operator fills them or leaves a
+  source parked. No pin values were ruled, and none exists today (see §8a for the one
+  state a pin may not express).
+
 **Deviation the operator accepted (D10).** The ruled design *withholds* `Duration`
 for any encoding whose doubtful share exceeds 2% (~35–50% of encodings). This corpus
 **writes the IOI durations and flags them** (`durationDoubt = 1`) instead. The reason
-is spec §1.1 — *clean is a named selection, not a smaller copy*: refusal deletes the
+is SPEC §1.1 — *clean is a named selection, not a smaller copy*: refusal deletes the
 measurement, and a fork drawn at column level is still a fork. The obligation that
 comes with the deviation is visibility, and it is discharged three ways:
 `vMovement` exposes `duration_doubt`, `duration_doubt_ratio` and
@@ -438,23 +497,27 @@ query. The residual risk is stated plainly: a consumer that ignores the column, 
 report and both views gets fabricated durations for sustained textures — which
 refusal, and only refusal, would make impossible.
 
-## 8. Spec errata this design corrects (spec aligned in the same commit)
+## 8. Spec errata this design corrected (all landed in SPEC)
 
-1. §8 phase table: `quantise.py` → `canonical_quantise.py` (M006 collision with
+1. SPEC §8 phase table: `quantise.py` → `canonical_quantise.py` (M006 collision with
    `gestures/source/utility/quantise.py`).
-2. §6 gloss: "217,713 onsets moved" → that number is the raw corpus's dotted-note
+2. SPEC §6 gloss: "217,713 onsets moved" → that number is the raw corpus's dotted-note
    (duration-damage) count; the requantisation build moved 713,691 onsets. The
    column's meaning under integer ticks is the off-grid count (§4a above).
-3. §6 `gate_constant` domain: founding values 0/192/480 joined by the measured 1920
-   class; the column stores the measured modal denominator.
-4. §9: "only 248 rows are movement rows" → 271 measured (the caveat's force is
+3. `gate_constant` domain: founding values 0/192/480 joined by the measured 1920
+   class; the column stores the regime, not a magnitude. SPEC no longer carries a second
+   definition of it at all — §5 above is the only one.
+4. SPEC §9: "only 248 rows are movement rows" → 271 measured (the caveat's force is
    unchanged: movement rows cover 142 works, none of the ones needing splitting).
+
+*(Erratum 3 is the shape the ownership rule now enforces generally: where SPEC and this
+document both described a column, SPEC's copy was removed rather than re-synchronised.)*
 
 ## 8a. A tension the operator may want to settle
 
-**An operator pin cannot name a junk encoding.** Spec S10.3 makes the non-junk gate
+**An operator pin cannot name a junk encoding.** Spec SPEC §10.3 makes the non-junk gate
 unconditional ("the canonical is non-junk whenever the movement has any non-junk
-encoding"), while S6 makes `operator` pins immune to recomputation. The two collide
+encoding"), while SPEC §6 makes `operator` pins immune to recomputation. The two collide
 for one state: "that encoding is noisy, use it anyway" — a judgement an operator might
 legitimately want to make, e.g. when the only well-typeset encoding of a movement
 happens to carry timpani on channel 9 (the measured percussion caveat, 5 works).
@@ -462,12 +525,12 @@ happens to carry timpani on channel 9 (the measured percussion caveat, 5 works).
 Resolved for now **in favour of the spec, not of convenience**: `canonical_select`
 refuses such a pin at the pin site, naming the conflict, rather than producing a build
 that dies in certify or quietly weakening the gate. Changing this is a spec change
-(S10.3), so it belongs to the operator, not to the implementation. Escalation: raise
+(SPEC §10.3), so it belongs to the operator, not to the implementation. Escalation: raise
 it when a real movement needs it; today no pin exists.
 
 ## 9. Deferred (each with its escalation home — D014)
 
-- Phase 3 voice separation — spec §15, the named open problem.
+- Phase 3 voice separation — SPEC §15, the named open problem.
 - Silence-gap windowing of combined files — revisit when a movement exists ONLY
   inside a gap-only combined file (none does today; the 94 all have split siblings).
 - Word-ordinal patterns beyond the three declared — extend `movement_rules.yaml`

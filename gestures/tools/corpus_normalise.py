@@ -53,7 +53,7 @@ def drop_empty_tracks(db: DatabaseManager) -> int:
 def normalise_corpus(db: DatabaseManager) -> None:
     """Apply every corpus normalisation to the open DB, then commit."""
     assert os.path.basename(db.db_path).lower() != "bach.db", (
-        "bach.db is retired read-only for provenance (canonical_corpus_spec.md S12): "
+        "bach.db is retired read-only for provenance (canonical_corpus_spec.md section 12): "
         "normalise defaults tempo and DELETEs empty tracks, both forbidden writes on "
         "the retired corpus. Point at another composer's DB."
     )

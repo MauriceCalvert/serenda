@@ -3,42 +3,20 @@
 Loose work items without a single repro. Concrete defects go to
 `workflow/findings/` (run `todo.cmd` at the repo root for the queue).
 
-## Canonical corpus — TWO DESIGNS COLLIDED 2026-07-28; operator must reconcile before this branch integrates
+## Canonical corpus — the two-design collision is RESOLVED (2026-07-28)
 
-**Read this first.** Two sessions worked phases 1–6 in parallel on the same day and
-neither saw the other:
+Two sessions designed phases 1–6 in parallel and neither saw the other. Resolved the
+same day, in this order: the implementation landed (@fe16311), the operator's D1–D11
+rulings were executed on top of it (@3f2e7b2), and the design-only
+`canonical_population_design.md` was **superseded and archived** to `docs/archive/`.
 
-- `master` @98a7e6f carries **`canonical_population_design.md`** — design only, nothing
-  built, but its eleven decisions **D1–D11 are operator-RULED** ("approve
-  recommendations", 2026-07-28), plus findings #0205/#0206.
-- branch `s/canonical-corpus` carries **`canonical_corpus_population.md`** + a **complete,
-  tested, certified implementation** (61 files, 189 tests, certify GREEN) — designed
-  against its own measurements, before @98a7e6f existed.
-
-The implementation conforms to the SPEC but **diverges from the ruled design** on
-points that change stored data. Reconciling is operator work, not a merge:
-
-| ruling | merged design says | this branch does |
-|---|---|---|
-| **D10** | doubtful share > 2% → write **NO** Duration for the encoding (all NULL); ~35–50% of encodings refused, "fabricated IOI durations for sustained textures" rejected | writes IOI Durations everywhere, marks the truncated ones `durationDoubt = 1` (9.72% of notes) — explicitly the "per-stream re-scope considered and not taken" |
-| **D6** | `gate_constant = −1` sentinel for the irregular population (share < 0.5, negative mode, non-unit mode); NULL = not measured | stores the magnitude denominator; 0 only for a true zero |
-| **D5** | `path_order` joins the S6 reason roster as the deterministic terminus | writes `quantise_quality` there; certify's roster has no `path_order` |
-| **D1** | foreign composers identified under `Wq`/`F`/`H`/`BWV Anh`; expected unidentified ≈ **9 files** | leaves all **108** unidentified |
-| **D2** | variant-ambiguous works get a family-level tWork (`variant ''`, `catalog_row` NULL) | attaches to the first catalogue row, reports 174 ambiguities |
-| **D7** | `--apply` | `--adopt` (same semantics) |
-| **D11** | certify gates that every encoding was written under `tMovement.derivation`'s pass | not implemented |
-| **M17** | the F1 "gate fills to the end" premise is **refuted on the sources** (p05 = 0.018; only 51.3% at 1.0) | F1 rule implemented and its docstring cites the refuted figure |
-
-The measurements agree where both measured (271 catalogue movement rows, 752 same-tick
-tempo conflicts, zero SMPTE, the terse/verbose families, hyphen-tight ranges,
-paren-strip-first). They differ on the 8-vs-3 unloadable count and on marker evidence
-(the merged sweep found labels on four meta channels — `marker`, `cue_marker`,
-`lyrics`, `text` — where this branch reads `marker` only).
-
-**Decide:** re-implement to D1–D11 (the rulings are authoritative and the corpus must
-be rebuilt), or re-rule the points where the built evidence argues otherwise. Do not
-integrate this branch as-is — it would land a corpus whose Duration and gate_constant
-columns contradict a standing ruling.
+The live pair is `docs/Tier3_Design/canonical_corpus_spec.md` (schema, loader,
+invariants, execution order) and `docs/Tier3_Design/canonical_corpus_population.md`
+(phases 1–6). Each carries an ownership table naming the single owner of every shared
+topic; a topic with two homes is doc drift. **D1–D11 live in the population design's
+§7a**, each with what it binds in the built pipeline — including the one deviation the
+operator accepted (D10: durations are written and flagged, not withheld) and the one
+question §8a leaves open for the operator (whether a pin may name a junk encoding).
 
 ## Canonical corpus — BUILT 2026-07-28; phase 3 (voices) and the artefact regeneration remain
 

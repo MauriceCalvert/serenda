@@ -174,7 +174,7 @@ class Set_Meta_Data:
 def set_meta_data(name: str, corpus_dir: str = _CORPUS) -> None:
     global db
     assert name.lower() != "bach", (
-        "bach.db is retired read-only for provenance (canonical_corpus_spec.md S12): "
+        "bach.db is retired read-only for provenance (canonical_corpus_spec.md section 12): "
         "setmetadata rewrites bar/beat and corpus_normalise defaults tempo -- the exact "
         "silent writes that produced #0204. It is never written again; Bach analysis "
         "moves to canonical.db (gestures/tools/canonical). Name another composer."

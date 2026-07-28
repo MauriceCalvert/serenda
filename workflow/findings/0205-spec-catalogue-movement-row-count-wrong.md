@@ -40,8 +40,9 @@ operator-confirmed authority and doc drift is a defect.
 
 ## Fix
 
-Correct "248" to "271" in `canonical_corpus_spec.md` §9, in the same commit that
-lands `canonical_population_design.md` (which carries the measurement, §0.2 M20).
+Correct "248" to "271" in `canonical_corpus_spec.md` §9. **Done**: §9 now states the
+full census (1,379 work / 271 movement / 251 section) and cites the population design,
+which owns the measurement (`canonical_corpus_population.md` §0).
 
 ## Provenance
 
