@@ -261,10 +261,10 @@ checked, so a later reader can falsify the claim rather than trust it.
   layer, *Expansion Parameters* the **axis** layer, and the retained names are
   marked as "the values the code accepts today". Verified in place.
 - ~~`DramaturgicArc` exists but is not realised audibly~~ — **ESCALATED to finding
-  0205** (`dramaturgic-arc-planned-but-inaudible`, severity high). D014 forbids
+  0207** (`dramaturgic-arc-planned-but-inaudible`, severity high). D014 forbids
   parking an unresolved problem in prose with no escalation reference; a build gap
   belongs in the findings queue, not in a Tier-1 doc's footer. §4 keeps the design;
-  0205 carries the work and its acceptance gate.
+  0207 carries the work and its acceptance gate.
 
 **Open, and newly named here:** `gait`'s corpus measurement is blocked on voice
 separation (§3a) — as are all five **counterpoint** axes and the per-voice half of
