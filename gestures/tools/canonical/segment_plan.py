@@ -1,0 +1,98 @@
+"""Pure planning for phase 2: what movements and windows a source claims (design S2).
+
+Nothing here writes; ``plan_source`` turns one source's parsed name plus its given
+facts (max tick, marker rows) into a MovementClaim list, and ``movement_from_claims``
+resolves the several sources that may attest one movement. Keeping the judgement pure
+is what lets the reject fixtures drive it without a database (A008).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from tools.canonical.source_names import MovementRules, SourceName
+
+
+@dataclass(frozen=True)
+class MarkerRow:
+    at_tick: int
+    text: str
+
+
+@dataclass(frozen=True)
+class MovementClaim:
+    ordinal: int
+    title: str
+    authority: str
+    confidence: float
+    tick_lo: int
+    tick_hi: int
+
+
+@dataclass(frozen=True)
+class SourcePlan:
+    claims: tuple[MovementClaim, ...]
+    unsegmented_reason: str      # '' when the source yielded claims
+
+
+def usable_markers(markers: tuple[MarkerRow, ...], *,
+                   rules: MovementRules) -> tuple[MarkerRow, ...]:
+    """Markers whose text is a plausible movement label (design S2d junk filter).
+
+    One marker per tick: a multi-track export repeats the same label on several
+    chunks, and two labels at one tick cannot both open a window. First in
+    (tick, text) order wins, so the choice is deterministic.
+    """
+    kept = [m for m in markers
+            if not any(p.search(m.text) for p in rules.marker_junk)]
+    seen: set[int] = set()
+    unique: list[MarkerRow] = []
+    for marker in sorted(kept, key=lambda m: (m.at_tick, m.text)):
+        if marker.at_tick in seen:
+            continue
+        seen.add(marker.at_tick)
+        unique.append(marker)
+    return tuple(unique)
+
+
+def plan_single(*, name: SourceName, ordinal: int, authority: str, confidence: float,
+                max_tick: int) -> SourcePlan:
+    """One movement covering the whole source."""
+    claim = MovementClaim(ordinal=ordinal, title=name.title, authority=authority,
+                          confidence=confidence, tick_lo=0, tick_hi=max_tick + 1)
+    return SourcePlan(claims=(claim,), unsegmented_reason="")
+
+
+def plan_marker_windows(*, name: SourceName, markers: tuple[MarkerRow, ...],
+                        max_tick: int, confidence: float,
+                        expected: int | None) -> SourcePlan:
+    """Consecutive marker ticks become half-open windows (design S2d)."""
+    if len(markers) < _MIN_MARKERS:
+        return SourcePlan(claims=(), unsegmented_reason="combined: no usable markers")
+    if expected is not None and expected != len(markers):
+        return SourcePlan(claims=(), unsegmented_reason=(
+            f"combined: {len(markers)} markers but {expected} movements attested"))
+    bounds = [m.at_tick for m in markers] + [max_tick + 1]
+    claims = tuple(
+        MovementClaim(ordinal=i + 1, title=markers[i].text, authority="midi_marker",
+                      confidence=confidence, tick_lo=bounds[i], tick_hi=bounds[i + 1])
+        for i in range(len(markers)))
+    bad = [c for c in claims if c.tick_lo >= c.tick_hi]
+    if bad:
+        return SourcePlan(claims=(), unsegmented_reason=(
+            f"combined: {len(bad)} empty marker window(s)"))
+    return SourcePlan(claims=claims, unsegmented_reason="")
+
+
+_MIN_MARKERS = 2          # one marker names no boundary -- it is a label, not a split
+
+
+@dataclass(frozen=True)
+class Attestation:
+    source_path: str
+    claim: MovementClaim
+
+
+def best_attestation(attestations: tuple[Attestation, ...]) -> Attestation:
+    """Highest confidence wins; ties break on the lexicographically first path."""
+    assert attestations, "best_attestation needs at least one attestation"
+    return min(attestations, key=lambda a: (-a.claim.confidence, a.source_path))

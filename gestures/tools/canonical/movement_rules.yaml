@@ -1,0 +1,79 @@
+# Segmentation rules as DATA (A003) -- executed by source_names.py / segment_plan.py,
+# which hard-code none of it. Every entry records the measurement that grounds it
+# (population design S2a; all counts measured 2026-07-28 over the 1892 sources).
+
+# Works whose bwv-style files use a 3-digit number plus a LETTER as the movement
+# ordinal (a=1, b=2, ...), not as a catalogue variant. Measured: exactly 48 such
+# files, all six English Suites; the letter count matches each suite's descriptive
+# movement count, and the catalogue has no 807a..811a works, so a variant reading is
+# impossible for five of the six. Declared, never inferred -- a 4-digit bwv+letter
+# (bwv0818a) is ALWAYS a variant.
+letter_series: ["806", "807", "808", "809", "810", "811"]
+
+# Word-ordinal patterns for descriptive final segments that carry no " - N." number.
+# `shift` is added to the captured number, and each value is MEASURED against the
+# same work's bwv-style series -- the two families must land on the same ordinal or
+# they merge two different movements under one identity. Confidence 0.85 (design S2a).
+#
+#   Variation +1: BWV988 opens with an un-numbered Aria. The bwv-style series starts
+#     at bwv0988_00 (the Aria) and is itself shifted +1, so "Variation 1" and
+#     bwv0988_01 both land on ordinal 2. Verified aligned.
+#   Partita 0: BWV990's first movement is NOT an un-numbered head -- the file is
+#     "Partita 1 Sarabande in C", and its notes match bwv0990_01 (both 48, 60, ...
+#     76, 76, 60, ... 77, 59), while bwv0990_02 matches "Partita 2" exactly. A +1
+#     shift here paired "Partita 1" with bwv0990_02, merging two distinct movements.
+#   Contrapunctus 0: BWV1080's Contrapunctus 1 is its first movement.
+#
+# The optional SECOND group captures a sub-letter. BWV1080's mirror fugues are
+# "Contrapunctus 12a" and "12b" -- two movements; matching the digits alone would
+# give both ordinal 12 and merge them, so a captured letter makes the pattern
+# decline and the file is reported unsegmented rather than mis-keyed.
+word_ordinals:
+  - pattern: "^Contrapunctus\\s+(\\d+)([a-z]?)"
+    shift: 0
+  - pattern: "^Variation\\s+(\\d+)([a-z]?)"
+    shift: 1
+  - pattern: "^Partita\\s+(\\d+)([a-z]?)"
+    shift: 0
+
+# A suffix-less file of a work whose catalogue TITLE matches any of these is never
+# silently claimed as that work's movement 1: such works are multi-movement, so the
+# file is a combined-encoding candidate (design S2c). Matched case-insensitively as
+# whole words against tWork.title.
+multi_movement_titles:
+  - Suite
+  - Sonata
+  - Sonatas
+  - Partita
+  - Concerto
+  - Concertos
+  - Mass
+  - Passion
+  - Oratorio
+  - Cantata
+  - Magnificat
+  - Variations
+  - Symphony
+  - Overture
+
+# Marker texts that are NOT movement labels. Measured pollution in the corpus's
+# marker namespace: a MIDISCAN advertisement (38 events), bare punctuation (30),
+# form-section labels A / B / A' / B' (69 across four texts). A marker whose text
+# matches any of these is ignored for boundary purposes (design S2d).
+marker_junk:
+  - "^\\s*$"
+  - "^[/\\\\|.,;:-]+\\s*$"
+  - "^[AB]'?\\s*$"
+  - "(?i)midiscan"
+  - "(?i)^untitled"
+  - "(?i)copyright"
+  - "(?i)^track\\s*\\d*$"
+
+# Boundary confidences by evidence class (design S2a). Stored on tMovement, so a
+# consumer can threshold on how well a boundary is known.
+confidence:
+  filename_suffix: 0.95     # bwv-style _NN and descriptive " - N.Title"
+  letter_series: 0.9
+  word_ordinal: 0.85
+  single_movement: 0.8      # catalogue authority: nothing says the work is bigger
+  midi_marker: 0.7

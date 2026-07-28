@@ -1,0 +1,59 @@
+# Canonical-selection rule table (spec S6; A003 -- canonical_select.py executes this
+# and hard-codes no rule). Ordered: the first rule producing a UNIQUE winner decides,
+# and the rule's `reason` is what lands in tEncoding.canonical_reason.
+#
+# S14 (written-out repeats are not modelled) forbids any rule keying on note count or
+# duration: an encoding with a written-out repeat must not read as RICHER. Every
+# count below is therefore a ratio over `notes` -- the rule loader REFUSES a bare
+# count key, so this constraint is mechanical rather than remembered.
+rules:
+  # A hand-pinned choice, immune to recomputation (S6, S10.5). The pins live in
+  # operator_pins.yaml; nothing else may overwrite a row whose reason is 'operator'.
+  - reason: operator
+    kind: operator
+
+  # Nothing to choose between.
+  - reason: only_encoding
+    kind: only_encoding
+
+  # The quality vector, in the order S6 argues for: grid provenance first (it says
+  # how the source was typeset), then how much repair the encoding would need, then
+  # whether its metre survived, then the gate tool, then where the expression lives.
+  - reason: quantise_quality
+    kind: ranked
+    keys:
+      - {column: grid_class, rank: [coarse, fine, flagged]}
+      - {column: onsets_displaced, order: asc, ratio: true}
+      - {column: duration_doubt, order: asc, ratio: true}
+      - {column: metre_reliable, order: desc}
+      # gate_constant is DELIBERATELY NOT RANKED. It stores the shortfall's
+      # DENOMINATOR, so its numeric order is the reverse of its quality order (1/480
+      # is a finer shortfall than 1/192, i.e. 480 is the better tool), and 0 -- "no
+      # shortfall" -- must outrank every non-zero value. One ascending integer key
+      # cannot express "0 best, then descending", and a key that looks sensible while
+      # ordering backwards is worse than no key at all. It stays a per-source
+      # diagnostic and a certify agreement check (S10.6); the spec's "good = 0" gloss
+      # is honoured by reporting it, not by mis-sorting on it.
+      - {column: onset_dispersion, order: asc}
+      # Expression in the tempo MAP is better than expression baked into onsets;
+      # read together with onset_dispersion above (S6). Per-note so a longer
+      # encoding cannot win on sheer length.
+      - {column: tempo_events, order: desc, ratio: true}
+
+  # More separated lines = more of the music resolved. Inert until phase 3 lands
+  # (voices is NULL until then, and NULL never wins a comparison).
+  - reason: most_voices
+    kind: most_voices
+
+  # The descriptive-family file carries the human title; the bwv-style sibling is a
+  # bare catalogue dump of the same music.
+  - reason: named_source
+    kind: named_source
+
+  # Deterministic last resort: identity, never content. The reason it writes is
+  # `quantise_quality` -- the selection DID run the quality path and every key tied,
+  # so the pick is arbitrary-but-reproducible. It must not write `only_encoding`,
+  # which would state something false about a movement that has several encodings
+  # (the S6 roster is closed, so the least-false member is the honest choice).
+  - reason: quantise_quality
+    kind: fallback_lowest_source_id

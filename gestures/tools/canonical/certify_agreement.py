@@ -1,0 +1,76 @@
+"""Invariants 5 and 6 -- derivation staleness and denormalised agreement (S10).
+
+A stale stamp is REPORTED, not failed: a derived column computed under an older pass
+version is legal, it just has to be visible (spec S10.5's "without being reported
+stale"). What IS a failure: an `operator` pin whose stamp comes from a pass other
+than `pin`, which means a recomputation overwrote a hand-made choice.
+"""
+from __future__ import annotations
+
+import sqlite3
+
+from tools.canonical.certify_types import Violation
+
+_PIN_REASON = "operator"
+_PIN_PASS = "pin"
+
+
+def check_derivation(conn: sqlite3.Connection) -> tuple[list[Violation], list[str]]:
+    current = {str(p): int(i) for p, i in conn.execute(
+        "SELECT pass, MAX(ID) FROM tDerivation GROUP BY pass")}
+    reports = [f"derivation passes: " + ", ".join(
+        f"{p}={i}" for p, i in sorted(current.items()))]
+    stale = _stale_counts(conn, current=current)
+    reports += [f"stale {column} stamps: {count}" for column, count in stale if count]
+    if not any(count for _, count in stale):
+        reports.append("stale stamps: none")
+    found = [Violation(invariant=5, subject=f"encoding {r[0]}", message=(
+        f"is an operator pin but its canonical_stamp is pass {r[1]!r}, not "
+        f"{_PIN_PASS!r} -- a recomputation overwrote a hand-pinned choice"))
+        for r in conn.execute(
+            "SELECT e.ID, d.pass FROM tEncoding e JOIN tDerivation d "
+            "ON e.canonical_stamp = d.ID WHERE e.canonical_reason = ? AND d.pass != ?",
+            (_PIN_REASON, _PIN_PASS))]
+    return found, reports
+
+
+def _stale_counts(conn: sqlite3.Connection, *,
+                  current: dict[str, int]) -> list[tuple[str, int]]:
+    # EVERY stamped column, not a sample: a staleness report that silently omits a
+    # column reads as "nothing is stale" when that column is.
+    checks = (("tNote.derivation", "tNote", "derivation", "load"),
+              ("tNote.quantise_stamp", "tNote", "quantise_stamp", "quantise"),
+              ("tNote.voice_stamp", "tNote", "voice_stamp", "voice"),
+              ("tTrack.derivation", "tTrack", "derivation", "load"),
+              ("tMovement.derivation", "tMovement", "derivation",
+               "movement_segment"),
+              ("tVoice.derivation", "tVoice", "derivation", "voice"),
+              ("tEncoding.quality_stamp", "tEncoding", "quality_stamp", "quality"),
+              ("tEncoding.canonical_stamp", "tEncoding", "canonical_stamp", "select"))
+    counts = []
+    for label, table, column, pass_name in checks:
+        newest = current.get(pass_name)
+        if newest is None:
+            continue
+        count = conn.execute(
+            f"SELECT COUNT(*) FROM {table} x JOIN tDerivation d ON x.{column} = d.ID "
+            f"WHERE d.pass = ? AND d.ID < ?", (pass_name, newest)).fetchone()[0]
+        counts.append((label, int(count)))
+    return counts
+
+
+def check_agreement(conn: sqlite3.Connection) -> list[Violation]:
+    found = [Violation(invariant=6, subject=f"encoding {r[0]}", message=(
+        f"stores voices = {r[1]} but has {r[2]} tVoice rows"))
+        for r in conn.execute(
+            "SELECT e.ID, e.voices, (SELECT COUNT(*) FROM tVoice v "
+            "WHERE v.encoding = e.ID) FROM tEncoding e WHERE e.voices IS NOT NULL "
+            "AND e.voices != (SELECT COUNT(*) FROM tVoice v WHERE v.encoding = e.ID)")]
+    found += [Violation(invariant=6, subject=f"source {r[0]}", message=(
+        f"has {r[1]} distinct gate_constant values across its encodings; the gate "
+        f"shortfall is a per-source fact and must agree"))
+        for r in conn.execute(
+            "SELECT source, COUNT(DISTINCT gate_constant) FROM tEncoding "
+            "WHERE gate_constant IS NOT NULL GROUP BY source "
+            "HAVING COUNT(DISTINCT gate_constant) > 1")]
+    return found

@@ -1,0 +1,16 @@
+# Operator-pinned canonical encodings (spec S6: `operator` is hand-pinned and IMMUNE
+# to recomputation -- S10.5 gates that a recompute never overwrites one).
+#
+# Format: one entry per pinned movement.
+#   pins:
+#     - movement: "BWV/846//1"      # catalog / catalog_number / variant / ordinal
+#       source: "E:/Music/midi/Bach/bwv0846_01.mid"
+#
+# The movement key is four slash-separated fields; an empty variant leaves its field
+# empty (the doubled slash above). The source must be an EXISTING encoding of that
+# movement -- a pin naming an absent encoding fails the pass loudly rather than
+# silently selecting nothing.
+#
+# Empty by design: the quality vector chooses today, and every pin is a recorded
+# operator judgement, never a workaround for a rule that should be fixed.
+pins: []

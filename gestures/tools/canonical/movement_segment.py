@@ -1,0 +1,98 @@
+"""Phase 2 (spec S8): tMovement rows and tEncoding tick windows.
+
+Conservative by construction. The old splitter's failure was inventing boundaries
+(spec S1.6: it fired 5 times in 877 files and nothing could reject a non-split), so
+here a source with no evidence is loaded, left unsegmented, and REPORTED -- never
+given a guessed window. Every claim carries its boundary_authority and
+boundary_confidence, so a consumer can threshold on how well a boundary is known.
+
+Ordinals are IDENTITY, never sequence (S10.4): gaps are legal and nothing renumbers.
+The single mapping is the measured _00 series (BWV988/989, whose 00 is the Aria or
+theme): the WHOLE work's ordinals shift +1 so the schema's ordinal >= 1 holds without
+destroying the identity the filename states.
+"""
+from __future__ import annotations
+
+import logging
+import sqlite3
+from dataclasses import dataclass
+
+from tools.canonical import segment_writer
+from tools.canonical.canonical_dbio import mint_derivation
+from tools.canonical.segment_index import SourceIndex, build_index
+from tools.canonical.segment_plan import (Attestation, MarkerRow, SourcePlan,
+                                          plan_marker_windows, plan_single,
+                                          usable_markers)
+from tools.canonical.source_names import MovementRules, SourceName, load_movement_rules
+
+logger = logging.getLogger("movement_segment")
+
+SEGMENT_PASS = "movement_segment"
+SEGMENT_VERSION = "1.0.0"
+
+
+@dataclass(frozen=True)
+class SegmentReport:
+    derivation: int
+    movements: int
+    encodings: int
+    unidentified: tuple[str, ...]
+    unsegmented: tuple[str, ...]
+    ambiguities: tuple[str, ...]
+
+
+def segment_all(conn: sqlite3.Connection, *, rules_path: str,
+                ran_at: str) -> SegmentReport:
+    rules = load_movement_rules(rules_path)
+    derivation = mint_derivation(conn, pass_name=SEGMENT_PASS,
+                                 version=SEGMENT_VERSION, ran_at=ran_at)
+    index = build_index(conn, rules=rules)
+    claims: dict[tuple[int, int], list[Attestation]] = {}
+    windows: list[tuple[int, tuple[int, int], tuple[int, int]]] = []
+    unidentified, unsegmented = [], []
+    for source_id, name in index.ordered_sources():
+        work_id = index.work_of(source_id)
+        if work_id is None:
+            unidentified.append(name.path)
+            continue
+        plan = _plan_source(conn, source_id=source_id, name=name, rules=rules,
+                            work_id=work_id, index=index)
+        if not plan.claims:
+            unsegmented.append(f"{name.path}: {plan.unsegmented_reason}")
+            continue
+        for claim in plan.claims:
+            key = (work_id, claim.ordinal)
+            claims.setdefault(key, []).append(
+                Attestation(source_path=name.path, claim=claim))
+            windows.append((source_id, key, (claim.tick_lo, claim.tick_hi)))
+    movements, encodings = segment_writer.write_plan(
+        conn, claims=claims, windows=windows, derivation=derivation)
+    logger.info("phase 2: %d movements, %d encodings, %d unidentified, %d unsegmented",
+                movements, encodings, len(unidentified), len(unsegmented))
+    return SegmentReport(derivation=derivation, movements=movements,
+                         encodings=encodings, unidentified=tuple(unidentified),
+                         unsegmented=tuple(unsegmented),
+                         ambiguities=index.ambiguities)
+
+
+def _plan_source(conn: sqlite3.Connection, *, source_id: int, name: SourceName,
+                 rules: MovementRules, work_id: int,
+                 index: SourceIndex) -> SourcePlan:
+    max_tick = segment_writer.source_max_tick(conn, source_id=source_id)
+    if name.ordinal is not None:
+        ordinal = name.ordinal + int(index.shifts_ordinals(name))
+        return plan_single(name=name, ordinal=ordinal, authority=name.authority,
+                           confidence=name.confidence, max_tick=max_tick)
+    if index.is_single_movement(conn, work_id=work_id, source_id=source_id,
+                                rules=rules):
+        return plan_single(name=name, ordinal=1, authority="catalogue",
+                           confidence=rules.confidence["single_movement"],
+                           max_tick=max_tick)
+    markers = usable_markers(tuple(
+        MarkerRow(at_tick=tick, text=text)
+        for tick, text in segment_writer.source_markers(conn, source_id=source_id)),
+        rules=rules)
+    return plan_marker_windows(
+        name=name, markers=markers, max_tick=max_tick,
+        confidence=rules.confidence["midi_marker"],
+        expected=index.attested_movement_count(work_id=work_id))

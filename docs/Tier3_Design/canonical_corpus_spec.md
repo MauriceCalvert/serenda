@@ -303,7 +303,7 @@ between by **quantising quality**.
 | `onsets_displaced` | onsets requantisation had to move | low |
 | `duration_doubt` | notes whose recovered duration is uncertain | low |
 | `grid_class` | two-stage grid provenance: coarse / fine / flagged | fine |
-| `gate_constant` | per-**source** gate shortfall (0, 1/192, 1/480; **−1 = irregular** — no stable per-source constant, ≥19.3% of sources, population design §6, operator-confirmed 2026-07-28) — identifies the source tool; stored per encoding, so all encodings of one source must agree (gate: S10.6) | 0 |
+| `gate_constant` | per-**source** gate REGIME, not a magnitude (operator ruling D6): NULL nothing measured, **-1 irregular** (no stable per-source constant -- a negative modal shortfall, a non-unit fraction, or a mode covering under half the pairs; measured 271 of 1,884 sources), 0 no shortfall, else the modal shortfall's whole-note **denominator** -- 192 and 480 are the founding classes and a real 1920 class exists. Identifies the source tool; stored per encoding, so all encodings of one source must agree (gate: S10.6). An irregular source additionally forces every gate-consulting duration branch to `durationDoubt = 1`. | 0 |
 | `tempo_events` / `onset_dispersion` | where expression lives (see below) | map, not onsets |
 | `metre_reliable` | whether the source's metre survived scrutiny | true |
 | `nonbinary_durations` | dotted/tuplet values recoverable at all | *report only — never ranked*: a movement legitimately written in even values has 0, and ranking on it would prefer the wrong encoding of simple movements |
@@ -314,8 +314,12 @@ the recovered grid — defined here so the ranking rule has a unit, not a vibe.
 `tempo_events` alone is heuristic (a mapped file can *also* carry baked-in onset rubato);
 it is read together with `onset_dispersion`, which is the decisive half of the pair.
 
-`onsets_displaced` is the sharpest single measure: **how much the encoding had to be
-repaired.** The corpus needed 217,713 onsets moved, and that is not spread evenly.
+`onsets_displaced` is the sharpest single measure: **how much the encoding would have
+to be repaired.** *(Gloss corrected 2026-07-28, population design §4a: the earlier
+"217,713 onsets moved" figure was the raw corpus's dotted-note duration-damage count;
+the requantisation build actually moved 713,691 onsets — float-noise repairs of the
+old importer's arithmetic. Over integer ticks that repair class cannot exist, so the
+column counts onsets fitting no recovered grid.)*
 
 **The tempo map is a quality signal, and today it is thrown away.** Every sampled source
 carries 12–281 `set_tempo` events; `bach.db` keeps none. Rubato encoded as tempo changes
@@ -613,7 +617,7 @@ recorded in S0.
 | 1 | `work_identify.py` | `tWork` from `bach_catalogue.md` |
 | 2 | `movement_segment.py` | `tMovement`, `tEncoding` windows (`voices` stays NULL) |
 | 3 | `voice_separate.py` | `tVoice`, `tNote.voice`, `tEncoding.voices` |
-| 4 | `quantise.py` | `rawOffset`, `Offset`, `Duration`, `bar`, `beat`, `durationDoubt` |
+| 4 | `canonical_quantise.py` | `rawOffset`, `Offset`, `Duration`, `bar`, `beat`, `durationDoubt` |
 | 5 | `encoding_quality.py` | the quality vector |
 | 6 | `canonical_select.py` | `is_canonical`, `canonical_reason` (rules: `selection_rules.yaml`) |
 | 7 | `canonical_certify.py` | **mandatory gate** — every invariant in S10 |
@@ -640,7 +644,9 @@ Three sources, never mixed:
   pieces already map to 487 BWV numbers. **Caveat for the population design:** only 271
   rows are `movement` rows (corrected from 248, #0205),
   and BWV825, BWV1007 and BWV1067 are each a single `work` row — the catalogue cannot
-  authorise movement boundaries for the works that need splitting.
+  authorise movement boundaries for the works that need splitting. *(Measured
+  2026-07-28: 271 movement rows, not 248; they cover 142 works, none of the ones
+  needing splitting — the caveat stands.)*
 - **Derived**: everything in S3's second list, each stamped via `tDerivation`.
 
 `tMeta` as a key-value bag is retired. Its current contents (`bwv`, `keypitch`, `keymode`,
@@ -909,8 +915,8 @@ instead of silently misjoining ids that overlap the old range.
   question is closed (S4): there is no role column. This is the hard open problem, and it
   gates the "2-to-4-voice" selection the corpus exists to serve — the spec's fix for the
   223-piece kill is not real until a separation method exists.
-- The **final-note duration rule** (no successor IOI, §3) — the quantise-pass design must
-  state it.
+- ~~The **final-note duration rule** (no successor IOI, §3)~~ — CLOSED 2026-07-28:
+  stated in `canonical_corpus_population.md` §4b (the recovered F1/F2 rule).
 *(The `vMovement` column list, formerly open, is closed in §13. The three review
 decisions of 2026-07-28 — the S2 encoding-level restatement of the one-source ruling,
 S10.4 catalogue-position ordinals with legal gaps, and S5 percussion-as-junk — were

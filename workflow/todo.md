@@ -3,41 +3,92 @@
 Loose work items without a single repro. Concrete defects go to
 `workflow/findings/` (run `todo.cmd` at the repo root for the queue).
 
-## Canonical corpus — build phases 1–6, then regenerate the frozen artefacts (spec settled 2026-07-28)
+## Canonical corpus — TWO DESIGNS COLLIDED 2026-07-28; operator must reconcile before this branch integrates
 
-Full spec: **`docs/Tier3_Design/canonical_corpus_spec.md`** (revised the same day by an
-adversarial spec review; its §15 lists three review decisions awaiting operator
-confirmation). The predecessor projects are CLOSED, not pending: the requantisation
-project completed 2026-07-27 (all six steps, @7e49f8e) and was retired the next day
-together with `bach_clean.db` and its whole pipeline (d8fe888); `requantisation_spec.md`
-is deleted — do not look for it. Its two survivals live on in the spec: the
-duration-from-IOI method (quantise pass) and the WAL/backup-API lesson (`dbio.py`).
+**Read this first.** Two sessions worked phases 1–6 in parallel on the same day and
+neither saw the other:
 
-State: phase 0 (loader) and phase 7 (certify) are fully specified, `selection_rules.yaml`
-is named, and the `vMovement` column list is closed (§13). **Nothing is built** —
-`gestures/tools/canonical/` does not exist yet.
+- `master` @98a7e6f carries **`canonical_population_design.md`** — design only, nothing
+  built, but its eleven decisions **D1–D11 are operator-RULED** ("approve
+  recommendations", 2026-07-28), plus findings #0205/#0206.
+- branch `s/canonical-corpus` carries **`canonical_corpus_population.md`** + a **complete,
+  tested, certified implementation** (61 files, 189 tests, certify GREEN) — designed
+  against its own measurements, before @98a7e6f existed.
 
-Ordered work:
+The implementation conforms to the SPEC but **diverges from the ruled design** on
+points that change stored data. Reconciling is operator work, not a merge:
 
-1. Population design for phases 1–6 (§8): movement boundaries from `tEvent` markers +
-   filenames, work identification against `bach_catalogue.md`, windows, quantise,
-   quality, selection. The catalogue authorises boundaries for almost nothing (§9), so
-   the boundary design carries the risk.
-2. Phase 0 loader + the S11 fixture battery (fixtures fail the OLD loader where it has
-   defined behaviour; the v=0 and orphan-note-off rows pin NEW contract surface — the
-   battery includes the v=0, cross-channel-unison, same-tick-conflict and SMPTE cases
-   added by the review).
-3. Phases 1–2 + certify invariants 1/2/4/7 — enough for movement-level reads.
-4. Phases 4–6 + the remaining invariants (quantise carries the requantise project's
-   IOI method and duration-doubt budget).
-5. Phase 3 voice separation — the hard open problem (§15); may land later, the corpus
-   is valid without it (§4).
-6. Regenerate the frozen artefacts (#0201 steps 1+4, #0204) with corpus-provenance
-   stamps; `.note`/gesture regeneration last.
+| ruling | merged design says | this branch does |
+|---|---|---|
+| **D10** | doubtful share > 2% → write **NO** Duration for the encoding (all NULL); ~35–50% of encodings refused, "fabricated IOI durations for sustained textures" rejected | writes IOI Durations everywhere, marks the truncated ones `durationDoubt = 1` (9.72% of notes) — explicitly the "per-stream re-scope considered and not taken" |
+| **D6** | `gate_constant = −1` sentinel for the irregular population (share < 0.5, negative mode, non-unit mode); NULL = not measured | stores the magnitude denominator; 0 only for a true zero |
+| **D5** | `path_order` joins the S6 reason roster as the deterministic terminus | writes `quantise_quality` there; certify's roster has no `path_order` |
+| **D1** | foreign composers identified under `Wq`/`F`/`H`/`BWV Anh`; expected unidentified ≈ **9 files** | leaves all **108** unidentified |
+| **D2** | variant-ambiguous works get a family-level tWork (`variant ''`, `catalog_row` NULL) | attaches to the first catalogue row, reports 174 ambiguities |
+| **D7** | `--apply` | `--adopt` (same semantics) |
+| **D11** | certify gates that every encoding was written under `tMovement.derivation`'s pass | not implemented |
+| **M17** | the F1 "gate fills to the end" premise is **refuted on the sources** (p05 = 0.018; only 51.3% at 1.0) | F1 rule implemented and its docstring cites the refuted figure |
 
-While this is open: **Bach DB analysis is frozen** (`bach.db` retired read-only —
-enforced by tool guards and the filesystem attribute); the mined artefacts stay as they
-stand; the other composers' DBs stay live.
+The measurements agree where both measured (271 catalogue movement rows, 752 same-tick
+tempo conflicts, zero SMPTE, the terse/verbose families, hyphen-tight ranges,
+paren-strip-first). They differ on the 8-vs-3 unloadable count and on marker evidence
+(the merged sweep found labels on four meta channels — `marker`, `cue_marker`,
+`lyrics`, `text` — where this branch reads `marker` only).
+
+**Decide:** re-implement to D1–D11 (the rulings are authoritative and the corpus must
+be rebuilt), or re-rule the points where the built evidence argues otherwise. Do not
+integrate this branch as-is — it would land a corpus whose Duration and gate_constant
+columns contradict a standing ruling.
+
+## Canonical corpus — BUILT 2026-07-28; phase 3 (voices) and the artefact regeneration remain
+
+Spec: **`docs/Tier3_Design/canonical_corpus_spec.md`**. Population design for phases
+1–6: **`docs/Tier3_Design/canonical_corpus_population.md`**. The predecessor projects
+are CLOSED, not pending: the requantisation project completed 2026-07-27 (all six
+steps, @7e49f8e) and was retired the next day together with `bach_clean.db` and its
+whole pipeline (d8fe888); `requantisation_spec.md` is deleted — do not look for it.
+Its two survivals live on: the duration-from-IOI method (now the quantise pass) and
+the WAL/backup-API lesson.
+
+**State: phases 0–2 and 4–7 are BUILT and the corpus exists.** Code in
+`gestures/tools/canonical/` (+ `midi_load/`), driver `gestures/build_canonical.cmd`,
+119 tests in `gestures/tests/canonical_*`. `gestures/corpus/canonical.db` holds 1,884
+sources / 34,098 tracks / 3,873,493 notes / 247,189 events / 1,342 works / 1,204
+movements / 1,597 encodings / 1,197 canonical, and **certify is GREEN (0
+violations)** — including invariant 1, the per-message no-silent-loss gate the old
+loader failed on every count. 8 sources are declared unreadable in
+`source_exclusions.yaml` (5 data-byte-out-of-range, 3 malformed key_signature); they
+were absent from `bach.db` too, so nothing regressed.
+
+Remaining, in order:
+
+1. **Phase 3 voice separation** — the hard open problem (§15). The corpus is valid
+   without it (§4), so `tVoice` is empty and `tNote.voice` / `tEncoding.voices` are
+   NULL — the honest state. This gates the "2-to-4-voice" selection the corpus exists
+   to serve, and the `most_voices` selection rule is inert until it lands.
+2. **The 229 unsegmented combined sources** — loaded and reported, never windowed on
+   a guess: markers segment only 48 movements, and 13 of the 94 combined files (9
+   WTC-II P&F) carry neither marker nor silence gap. All 94 have split siblings, so no
+   movement is missing; revisit only when a movement exists ONLY inside such a file.
+3. **The 108 unidentified sources** — 50 BWV-Anh, 42 unnumbered, 7 Wq/H, 8 whose BWV
+   has no catalogue *work* row (541/545/706/897), 1 range-only. Fixable by operator
+   alias rows, not by inference.
+4. Regenerate the frozen artefacts (#0201 steps 1+4, #0204) with corpus-provenance
+   stamps; `.note`/gesture regeneration last. The decoration stack (T1–T7) re-keys to
+   movement — deferred by operator ruling ("decoration comes later").
+
+The transitional freeze is **not yet lifted, and the reason is now a concrete task
+rather than a missing corpus.** `canonical.db` exists and certifies, but no consumer
+can read it: the analysis harness (`analysis/io/corpus_reader.py`, `worksets.py`,
+`device_bars.py`, `gestures/tools/build_samples.py`) joins the LEGACY schema and the
+`vPiece` name, which `canonical.db` deliberately does not expose (§12: the name is
+poisoned so a stale reader fails loudly rather than misjoining ids). Spec §13 lists
+the rewrite: header/membership readers repoint to `vMovement`, note readers join
+`tNote`/`tTrack` inside the canonical encoding's tick window, and the membership gate
+is re-founded on a corpus-provenance stamp because piece-id portability dies with the
+fork model. **That repoint is the next consumer-facing step (item 4 below).** Until
+it lands, `bach.db` stays retired read-only (tool guards + the filesystem attribute)
+and the mined artefacts stay frozen. The other composers' DBs are untouched and live.
 
 ## Shelved (tried hard, failed)
 

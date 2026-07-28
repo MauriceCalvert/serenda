@@ -1,0 +1,41 @@
+# Sources the phase-0 loader cannot read, declared with a reason (population design S7).
+#
+# The spec's S8.9 "errors are loud" governs UNEXPECTED unreadable files: one not in
+# this roster still fails the build. This roster makes a KNOWN, measured loss visible
+# and reversible instead of silent -- the old loader dropped all eight without a word
+# (they are absent from bach.db too, so nothing regresses).
+#
+# Measured 2026-07-28 by trying mido.MidiFile(clip=False) on all 1892 sources.
+# clip=True would recover the five OSError files by CLAMPING data bytes to 127 --
+# that is a fix, and a silent one (S0: record, never fix). Repairing a source file is
+# a deliberate operator act; when a file is repaired, delete its entry and re-run the
+# whole chain.
+#
+# Two names carry non-ASCII characters (a mojibake u+0161 in the Goldberg files, an
+# u-umlaut in the Wq.188 one). They are written as YAML escapes so this file stays
+# ASCII (L019); yaml.safe_load resolves them to the real filenames on disk.
+exclusions:
+  - file: "Chromatic Fantasia and Fugue in D_BWV903 - 2.Fugue.mid"
+    reason: malformed_key_signature
+    detail: "mido KeySignatureError: Could not decode key with 1 flats and mode 255"
+  - file: "English Suite No.4 in F_BWV809.mid"
+    reason: malformed_key_signature
+    detail: "mido IndexError: list index out of range (key_signature meta of length 1)"
+  - file: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 25 (a 2 clav. Adagio).mid"
+    reason: data_byte_out_of_range
+    detail: "mido OSError: data byte must be in range 0..127"
+  - file: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 6 (canone alla seconda a 1 clav.).mid"
+    reason: data_byte_out_of_range
+    detail: "mido OSError: data byte must be in range 0..127"
+  - file: "Marche f\xFCr die Arche_for 3 trumpets and timpani, Wq.188.mid"
+    reason: malformed_key_signature
+    detail: "mido KeySignatureError: Could not decode key with 2 flats and mode 255"
+  - file: "Passion According to St. Matthew_BWV244 - Part 1 - 8.Aria (Soprano) Blute nur, du liebes Herz.mid"
+    reason: data_byte_out_of_range
+    detail: "mido OSError: data byte must be in range 0..127"
+  - file: "Passion According to St. Matthew_BWV244 - Part 2 - 39.Aria (Alto) Erbarme dich, mein Gott.mid"
+    reason: data_byte_out_of_range
+    detail: "mido OSError: data byte must be in range 0..127"
+  - file: "Toccata and Fugue in D_BWV565 (famous organ work; authorship questionable) - 1.Toccata.mid"
+    reason: data_byte_out_of_range
+    detail: "mido OSError: data byte must be in range 0..127"

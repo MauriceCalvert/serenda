@@ -21,10 +21,22 @@ read `gestures/corpus/<composer>.db` directly. **BACH IS THE EXCEPTION while the
 canonical corpus is built** (operator ruling 2026-07-28,
 `docs/Tier3_Design/canonical_corpus_spec.md` §12): `bach_clean.db` is deleted and
 `bach.db` is retired — read-only provenance, never written and never analysed from
-again (it is filesystem read-only and every writer tool refuses it). Bach analysis
-resumes on `gestures/corpus/canonical.db` when the spec's phases land; until then the
-mined Bach artefacts and the `samples/` `.note` files are **frozen** — usable as they
-stand, never regenerated. For the other composers the read is not a maze:
+again (it is filesystem read-only and every writer tool refuses it). **The Bach corpus
+is now `gestures/corpus/canonical.db`** (built + certified green 2026-07-28; schema in
+the spec §7, build in `gestures/tools/canonical/`) — but the `analysis/` harness still
+speaks the LEGACY schema, so **the consumer repoint of spec §13 is unfinished work**
+(workflow/todo.md): read the new corpus with your own SQL until it lands. The
+**movement** is the unit, `vMovement` is the header/membership surface, and note reads
+join `tNote JOIN tTrack` filtered by the canonical encoding's half-open tick window
+(`tick_lo <= onset_tick < tick_hi`). Order by `onset_tick` (integer, GIVEN);
+`rawOffset`/`Offset` are the derived whole-note positions and `Duration` comes from
+the inter-onset interval — `release_tick` is a MIDI **gate time**, never notation.
+There is deliberately **no `vPiece` view** in `canonical.db`: the name is poisoned so
+a stale legacy reader fails loudly instead of misjoining ids. `tVoice` is empty until
+phase 3 (voice separation) lands, so `tNote.voice` is NULL — that is the honest
+state, not a gap to fill in by inference. The mined Bach artefacts and the `samples/`
+`.note` files stay **frozen** until they are regenerated from the canonical corpus
+(workflow/todo.md). For the other composers the read is not a maze:
 `tPiece(ID, file)` holds pieces, `tTrack(ID, piece)`
 their voices, `tNote(track, midiNote, Offset, rawOffset, Duration, rawDuration, bar,
 beat)` their notes, `tMeta(piece, type, value)` the header — all surfaced through the
@@ -44,9 +56,11 @@ note-per-row CSV: offset/duration in whole notes, bar, beat, pitch). For gesture
 for gesture/head-motif work; for anything harmonic, formal, or whole-piece, go to the
 DB.
 
-The corpus DBs live in `gestures/corpus/` (`bach` — retired read-only, `corelli`,
-`handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`, `telemann`, `vivaldi`; plus
-`canonical` once built) and are gitignored (main-checkout only). Their *writers* —
+The corpus DBs live in `gestures/corpus/` (`canonical` — the Bach corpus, `bach` —
+retired read-only, `corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`,
+`telemann`, `vivaldi`) and are gitignored (main-checkout only). Rebuild the canonical
+corpus with `gestures\build_canonical.cmd` from the main checkout — the chain runs
+entire or not at all, and `canonical_certify` is its mandatory final gate. Their *writers* —
 corpus prep (`setmetadata`, `corpus_normalise`, `ensure_vpiece`, `build_baroque`) and
 gesture-sample generation (`build_samples.py`) — are the only tools that change the
 legacy DBs; all of them refuse `bach`, and none may touch `canonical.db` (only the
