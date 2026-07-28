@@ -1,5 +1,13 @@
 # `bach_clean.db` — Cleaning Specification
 
+> **SUPERSEDED 2026-07-28 by `canonical_corpus_spec.md`.** The fork model specified here —
+> cleaning `bach.db` into a smaller `bach_clean.db` by deletion — is retired, along with
+> `bach_clean.db` itself; `bach.db` is kept read-only for provenance (operator ruling).
+> Deletion is what made surviving duplicates invisible (309 surplus rows), eliminations
+> unrecoverable (223 single-track pieces, 100% killed by a rule counting **actuators**
+> while claiming to count voices), and #0200's 1282-piece hybrid possible. Historical
+> reference only — do not build against it.
+
 *Design spec, settled 2026-07-22 (operator dialogue). Defines how the pristine
 `bach.db` corpus is cleaned into `bach_clean.db`: a J.S.-Bach-only, period-instrument,
 2–4-voice, one-movement-per-row, fully SATB-voiced analysis corpus. This document is

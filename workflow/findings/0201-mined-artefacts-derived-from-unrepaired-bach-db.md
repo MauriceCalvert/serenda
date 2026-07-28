@@ -137,6 +137,21 @@ numbering -- ...
 having flattened those notes to `0.25`/`0.125`. Repaired timing reaches a `.note` for the
 first time.
 
+### 2026-07-28 (later) — steps 1 and 4 are now BLOCKED on the corpus rewrite
+
+`docs/Tier3_Design/canonical_corpus_spec.md` retires `bach_clean.db` outright and keeps
+`bach.db` read-only for provenance (operator ruling). Both remaining steps assumed one of
+those two databases would be the target; neither will be.
+
+Every artefact this finding lists is therefore **frozen**: usable as it stands, not
+re-derivable, and regenerated from `canonical.db` as the last step of that project. Do not
+re-curate worksets or regenerate mined artefacts against a corpus that is being replaced —
+the work would be discarded, and re-deriving from a retired source is exactly the mistake
+the spec exists to stop.
+
+Steps 2 and 3 (this commit's `--db` plumbing) are unaffected and remain the reason the
+eventual repoint is a flag change rather than an identity shim.
+
 **Steps 1 and 4 remain**, unchanged in substance: re-curating the explicit-id worksets is
 still the operator's call, and nothing has been regenerated. Re-deriving the mined artefacts
 now also has to reckon with #0203 -- the committed device-schedule grammars turn out to encode
