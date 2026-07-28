@@ -25,6 +25,12 @@ output/*.mp3
 .DS_Store
 Thumbs.db
 
+# Tilde scratch files: Office owner/lock files (~$bach_clean.xlsx, written
+# beside a workbook while it is open) and editor backup files (foo.py~).
+# Transient, machine-local, never source.
+~$*
+*~
+
 # Pytest / coverage
 .pytest_cache/
 .coverage
