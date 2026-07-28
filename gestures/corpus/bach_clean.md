@@ -153,8 +153,8 @@ Types: `authkey`, `badkey`, `bar_unreliable`, `bwv`, `copyright`,
 |---|---|---|
 | `bar` | INT | 1-based, rebarred against `tTimeSignature` |
 | `beat` | REAL | beat within the bar |
-| `Duration` | REAL | notated duration (from the IOI, not the MIDI gate) |
-| `durationDoubt` | INT | 1 = duration not confidently resolved; 0 = clean; NULL = not assessed |
+| `Duration` | REAL | notated duration (from the IOI, not the MIDI gate) — trustworthy only where `durationDoubt IS NOT NULL` |
+| `durationDoubt` | INT | tri-state: `0` = recovered, checks out · `1` = recovered, a guess · **`NULL` = never recovered**, so `Duration` is the unrepaired binary-ladder value (196 pieces, 257,181 notes). Filter on `IS NOT NULL`, **never** on `= 0` — see finding #0203 |
 | `ID` | INT PK | |
 | `midiNote` | INT | → `tScale.ID` |
 | `Offset` | REAL | quantised onset |
