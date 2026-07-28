@@ -1,0 +1,49 @@
+---
+id: 0205
+slug: spec-catalogue-movement-row-count-wrong
+severity: low
+disposition: open
+scope: docs/Tier3_Design
+rules: []
+blocked_by: []
+---
+
+# canonical_corpus_spec.md §9 claims "only 248 rows are movement rows" — the count is 271
+
+## Repro
+
+Count the `movement` rows in the body tables of
+`docs/Tier6_Reference/bach_catalogue.md` (the `Kind` column of the 16 tables):
+
+```bash
+python -c "import re,io; t=io.open('docs/Tier6_Reference/bach_catalogue.md',encoding='utf-8').read(); print(sum(1 for l in t.splitlines() if re.match(r'\|[^|]*\| movement \|', l)))"
+```
+
+Result: **271**. `canonical_corpus_spec.md` §9 states: *"only 248 rows are
+`movement` rows"*.
+
+No natural slice of the catalogue reproduces 248 either (measured 2026-07-28,
+full-parse of all 16 tables): single-token movement keys 260; single-token outside
+the Anh section 251; plain `N/N`-shaped rows 258; distinct movement keys 204;
+distinct `N/N` keys 192; rows with a work-row parent 260. Nearest are 251 and 258;
+248 matches nothing, so it appears to be a stale or mis-transcribed figure rather
+than a differently-sliced true one.
+
+## Impact
+
+Low. The caveat's *direction* is right and in fact understated — none of the nine
+works the population design must split (825, 1007, 1067, 846, 147, 1080, 971, 988,
+1046) has usable per-movement rows at all (846/1 and 988/1 are Anna-Magdalena
+cross-references, not movement listings; 147/1080/1046 have only versioned work
+rows). The wrong constant does not change any design decision, but the spec is the
+operator-confirmed authority and doc drift is a defect.
+
+## Fix
+
+Correct "248" to "271" in `canonical_corpus_spec.md` §9, in the same commit that
+lands `canonical_population_design.md` (which carries the measurement, §0.2 M20).
+
+## Provenance
+
+Found 2026-07-28 by the canonical-population design measurement sweep (catalogue
+census agent, full parse of every table row).

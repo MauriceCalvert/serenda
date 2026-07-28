@@ -303,7 +303,7 @@ between by **quantising quality**.
 | `onsets_displaced` | onsets requantisation had to move | low |
 | `duration_doubt` | notes whose recovered duration is uncertain | low |
 | `grid_class` | two-stage grid provenance: coarse / fine / flagged | fine |
-| `gate_constant` | per-**source** gate shortfall (0, 1/192, 1/480) — identifies the source tool; stored per encoding, so all encodings of one source must agree (gate: S10.6) | 0 |
+| `gate_constant` | per-**source** gate shortfall (0, 1/192, 1/480; **−1 = irregular** — no stable per-source constant, ≥19.3% of sources, population design §6, operator-confirmed 2026-07-28) — identifies the source tool; stored per encoding, so all encodings of one source must agree (gate: S10.6) | 0 |
 | `tempo_events` / `onset_dispersion` | where expression lives (see below) | map, not onsets |
 | `metre_reliable` | whether the source's metre survived scrutiny | true |
 | `nonbinary_durations` | dotted/tuplet values recoverable at all | *report only — never ranked*: a movement legitimately written in even values has 0, and ranking on it would prefer the wrong encoding of simple movements |
@@ -330,7 +330,9 @@ degenerates into whatever tiebreak runs next.
 
 Selection is a declarative ordered rule table (A001, not an if-chain), each rule naming the
 reason it writes: `operator` (hand-pinned, **immune to recomputation**), `quantise_quality`,
-`most_voices`, `named_source`, `only_encoding`. The table is **data** (A003): it lives at
+`most_voices`, `named_source`, `only_encoding`, `path_order` (the deterministic terminus —
+(source path, tick_lo) ascending, so no selection can tie; added by the population design,
+operator-confirmed 2026-07-28). The table is **data** (A003): it lives at
 `gestures/tools/canonical/selection_rules.yaml`, versioned and reviewable;
 `canonical_select.py` executes it and hard-codes no rule. No rule may key on note count or
 duration (§14: written-out repeats must not read as richer).
@@ -407,6 +409,8 @@ CREATE TABLE tEncoding (
     grid_class          TEXT,
     gate_constant       INTEGER,               -- gate-shortfall denominator: 0 = none,
     tempo_events        INTEGER,               --   192, 480 (shortfall = 1/den, S6);
+                                               --   -1 = irregular, no stable constant
+                                               --   (population design, confirmed 2026-07-28)
     onset_dispersion    REAL,                  --   per-source fact, must agree across
     metre_reliable      INTEGER,               --   the source's encodings (S10.6)
     nonbinary_durations INTEGER,
@@ -609,7 +613,7 @@ recorded in S0.
 | 1 | `work_identify.py` | `tWork` from `bach_catalogue.md` |
 | 2 | `movement_segment.py` | `tMovement`, `tEncoding` windows (`voices` stays NULL) |
 | 3 | `voice_separate.py` | `tVoice`, `tNote.voice`, `tEncoding.voices` |
-| 4 | `quantise.py` | `Offset`, `Duration`, `bar`, `beat`, `durationDoubt` |
+| 4 | `quantise.py` | `rawOffset`, `Offset`, `Duration`, `bar`, `beat`, `durationDoubt` |
 | 5 | `encoding_quality.py` | the quality vector |
 | 6 | `canonical_select.py` | `is_canonical`, `canonical_reason` (rules: `selection_rules.yaml`) |
 | 7 | `canonical_certify.py` | **mandatory gate** — every invariant in S10 |
@@ -631,8 +635,10 @@ Three sources, never mixed:
   markers, text, lyrics, copyright, cues — as `tEvent` rows. Every given item has a named
   schema home; a given item without one is a spec defect, not an implementation detail.
 - **From the catalogue** (`docs/Tier6_Reference/bach_catalogue.md`): BWV, variant, title,
-  key, scoring, date → `tWork`. 1917 rows, of which 1783 `bach.db` pieces already map to
-  487 BWV numbers. **Caveat for the population design:** only 248 rows are `movement` rows,
+  key, scoring, date → `tWork`. 1901 body rows (the file's own Coverage header says 1917 —
+  it counts each table's header line as a section row, #0206), of which 1783 `bach.db`
+  pieces already map to 487 BWV numbers. **Caveat for the population design:** only 271
+  rows are `movement` rows (corrected from 248, #0205),
   and BWV825, BWV1007 and BWV1067 are each a single `work` row — the catalogue cannot
   authorise movement boundaries for the works that need splitting.
 - **Derived**: everything in S3's second list, each stamped via `tDerivation`.

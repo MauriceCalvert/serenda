@@ -1,0 +1,11 @@
+## 2026-07-28 (18:56) — Canonical corpus population design (phases 1-6)
+
+Companion design spec for canonical corpus phases 1-6, written to docs/Tier3_Design/canonical_population_design.md (design only, nothing built). Ground truth: full 7-agent measurement sweep of E:\Music\midi\Bach (1,892 files) -- filename families, label channels (marker/cue/LYRIC/text), gap weakness, metre/tempo stats, gate constants, catalogue census, split-work case studies. Predictions stated first; two overturned (gate constant meaningless for 19.3% of files; final-note fill-to-end premise refuted on raw sources).
+
+Design: shared identify grammar (strip-parens-then-rightmost, terse/verbose families, Anh ranges, Wq-vs-H), effective-metre reading stated falsifiably (last-in-file-order-wins, no metre = NULL bars), phase 1 work_identify (family-level works for variant ambiguity, movement-rows-only mints), phase 2 movement_segment (authority-only windows: operator > filename > labels > catalogue-single presumption; gaps corroborate, never authorise; residue + gated reports; old ::mvt off-by-one pinned as a fixture), phase 3 track_mono interface (confidence = unambiguous-note share), phase 4 quantise (grid classification without snapping; IOI durations with delta-validity rule; exact tick arithmetic, no epsilon; closes spec s15 final-note rule with doubt semantics), phase 5 quality vector definitions (gate_constant -1 sentinel), phase 6 founding selection_rules.yaml (tempo_map key withdrawn as undefined; path_order terminus).
+
+Adversarially reviewed: 7 lenses, 90 raw findings; 10 verified-confirmed (1 high: delta applied unconditionally where meaningless -- fixed with the irregular-delta doubt rule), ~47 verifiers died on the spend limit and were adjudicated by hand; all confirmed defects fixed in place.
+
+Findings filed: 0205 (spec says 248 catalogue movement rows, actual 271), 0206 (bach_catalogue.md Coverage header counts table headers as section rows). Spec corrections staged in the same branch: 248->271 + header caveat, rawOffset added to the s8 phase-4 row.
+
+Open operator decisions D1-D11 presented in s12 of the design; NOT committed -- awaiting approval. Worktree serenda-wt\canonical-population, branch s/canonical-population.
