@@ -9,11 +9,11 @@ tritone pivot) sit in the same closed table (A001: declarative dispatch, not
 an if-chain on transform kind).
 """
 
-from subject_generator.harmony import parse_key
+from theory.harmony import parse_key
 
 from chromatic.cp_types import KeyTransform
 
-# Pitch-class -> root name accepted by subject_generator.harmony.KEY_PC.
+# Pitch-class -> root name accepted by theory.harmony_scale.KEY_PC.
 # Spelling is cosmetic downstream (consumers read pitch classes); these
 # roots all round-trip through parse_key.
 _PC_TO_ROOT: tuple[str, ...] = (

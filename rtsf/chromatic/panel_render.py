@@ -24,8 +24,8 @@ from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Note, Scor
 from figuration.figuration_renderer import render_figuration
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
-from planner.harmonic_planner import natural_scale_pcs, raised_from_chord
-from subject_generator.harmony import parse_key
+from theory.grid_harmony import natural_scale_pcs, raised_from_chord
+from theory.harmony import parse_key
 from subject_generator.subject_writer import VOICE_VELOCITIES
 from exordium.exordium_writer import _Event, _write_mid, _write_note
 from tracer import get_tracer, reset_tracer, set_trace_enabled
@@ -81,6 +81,10 @@ def build_figuration_specs(regions: tuple[ChordRegion, ...]) -> list[FigurationS
                 bars=i - start_idx,
                 from_key=regions[start_idx].key,
                 lead_voice=0,
+                # One root degree per bar (len == bars): a region IS a bar here, and
+                # _ROOT_DEGREE is the same function -> degree reading build_grid uses
+                # for root_pc, so the span's progression and its slots cannot disagree.
+                progression=tuple(_ROOT_DEGREE[r.function] for r in regions[start_idx:i]),
             ))
             start_idx = i
     return specs

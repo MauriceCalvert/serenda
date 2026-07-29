@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.harmony import parse_key
+from theory.harmony import parse_key
 
 from chromatic.constants import (
     GRAMMAR_MAX_DEPTH,

@@ -19,7 +19,7 @@ re-voices for the instrument (s4.3, D004). region_pcs is the single source of
 a region's chord pitch classes (L017), shared with the surface grid.
 """
 
-from planner.harmonic_planner import dominant_triad_pcs, triad_pcs
+from theory.grid_harmony import dominant_triad_pcs, triad_pcs
 
 from chromatic.constants import (
     VL_DISPLACEMENT_CAP,
