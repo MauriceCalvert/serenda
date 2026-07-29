@@ -54,12 +54,16 @@ def recover_interior(*, ioi: int, gate: int, model: GateModel, ppq: int) -> Reco
 def _outlasts(*, gate: int, ioi: int, ppq: int, delta: int) -> bool:
     """Does the gate materially outlast the IOI -- a HELD note under a moving line?
 
-    Until voice separation lands (spec S15) a stream is one (track, channel), which
-    for a keyboard hand is polyphonic: a sustained bass and the quavers above it share
-    a stream, so the bass's IOI is the quaver's, not the bass's value. The IOI is
-    still the only defensible number here -- but the note's own gate says it sounds
-    past that -- so the duration is a TRUNCATION and `durationDoubt` is what says so.
+    A stream is one (track, channel), which for a keyboard hand is polyphonic: a
+    sustained bass and the quavers above it share a stream, so the bass's IOI is the
+    quaver's, not the bass's value. The IOI is still the only defensible number here
+    -- but the note's own gate says it sounds past that -- so the duration is a
+    TRUNCATION and `durationDoubt` is what says so.
     Measured: 129,440 of 3.86M interior notes (3.35%).
+
+    This is PERMANENT, not a wait for separation (spec S4, excised 2026-07-29): the
+    truncation is named rather than separated away, and reading `durationDoubt = 0` is
+    what recovers agogic length -- the recipe axes.md S3a's gait measurement uses.
     """
     return gate - ioi > delta + ppq // _HELD_TOLERANCE_DIVISOR
 
@@ -84,7 +88,7 @@ def recover_final(*, gate: int, model: GateModel, ppq: int, is_source_final: boo
     if value is None:
         return Recovered(duration=whole_notes(tick=cap_ticks, ppq=ppq), doubt=1)
     # The doubt test measures the leftover against the note's OWN gate, not against
-    # the span to the end of the source: a voice that drops out early is followed by a
+    # the span to the end of the source: a stream that drops out early is followed by a
     # rest of arbitrary length, and judging that rest notatable would flag every clean
     # dropout as doubtful.
     leftover = whole_notes(tick=gate, ppq=ppq) - value

@@ -3,7 +3,7 @@
 ``load_paths`` drives the whole phase: it mints ONE load derivation stamp, then loads
 every path in sorted order (deterministic ids, S8.10) inside a single transaction per
 file. It writes GIVEN columns and junk marks, and nothing else -- no metre defaulting,
-no tempo averaging, no dropping, no quantisation, no voice assignment (S8, "what the
+no tempo averaging, no dropping, no quantisation, no line inference (S8, "what the
 loader must NOT do"). ``ran_at`` and ``imported`` are injected by the caller: no clock
 is read below the runner (A008; the byte-identical re-load gate covers every table).
 """

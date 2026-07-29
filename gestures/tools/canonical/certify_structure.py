@@ -1,4 +1,8 @@
-"""Invariants 2, 7, 8 -- partition, window sanity, voice locality (spec S10).
+"""Invariants 2 and 7 -- partition and window sanity (spec S10).
+
+Invariant 8 (voice locality) is RETIRED, not renumbered: there is no tVoice to be
+local to (spec S4, excision 2026-07-29). Its number is not reused -- code and specs
+cite invariants by number, so a reused 8 would silently re-point every citation.
 
 Notes inside no window and sources with no encodings are LEGAL and reported (S10.2):
 a total-coverage gate would force windows to be invented over interstitial noise and
@@ -84,16 +88,3 @@ def _source_limit(conn: sqlite3.Connection, *, source_id: int) -> int:
             (source_id,)).fetchone()[0]
         greatest = max(greatest, int(value))
     return greatest + 1
-
-
-def check_voice_locality(conn: sqlite3.Connection) -> list[Violation]:
-    """A note's voice must belong to an encoding whose window contains it."""
-    return [Violation(invariant=8, subject=f"note {r[0]}", message=(
-        f"is assigned voice {r[1]}, whose encoding {r[2]} does not contain it"))
-        for r in conn.execute(
-            "SELECT n.ID, v.ID, e.ID FROM tNote n "
-            "JOIN tVoice v ON n.voice = v.ID "
-            "JOIN tEncoding e ON v.encoding = e.ID "
-            "JOIN tTrack t ON n.track = t.ID "
-            "WHERE n.voice IS NOT NULL AND (e.source != t.source "
-            "OR n.onset_tick < e.tick_lo OR n.onset_tick >= e.tick_hi)")]

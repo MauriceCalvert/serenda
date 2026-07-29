@@ -170,8 +170,10 @@ An encoding's window is **half-open on ticks**: `tick_lo <= onset_tick < tick_hi
 
 `tEncoding.notes` = COUNT of tNote rows in the window (junk included — `junk_notes`
 is the junk subset). `tEncoding.tracks` = COUNT(DISTINCT track) over those rows —
-sounding tracks; junk chunks have no notes, so they are excluded by construction.
-`voices` stays NULL (phase 3 deferred; SPEC §4 — the corpus is valid without it).
+sounding tracks; junk chunks have no notes, so they are excluded by construction. There
+is no `voices` column to fill (SPEC §4a — the voice surface was excised 2026-07-29);
+where a consumer wants a line count, it counts distinct `(track, channel)` streams,
+which is a query over given data.
 
 ### 2c. Suffix-less files: single-movement vs combined
 
@@ -229,12 +231,25 @@ movement count is unattested. Revisit when a consumer needs marker-segmented wor
 until then the affected movements are visible via `boundary_authority =
 'midi_marker'` and `boundary_confidence = 0.7`, the lowest in the corpus.
 
-## 3. Phase 3 — `voice_separate.py`: DEFERRED
+## 3. Phase 3 — `voice_separate.py`: EXCISED
 
-The hard open problem (SPEC §15). Not designed here. `tVoice` stays empty,
-`tNote.voice` and `tEncoding.voices` stay NULL — the honest state SPEC §4 demands. The
-quantise pass below therefore uses the **(track, channel) stream as its line proxy**
-and re-runs under a new stamp when separation lands.
+Built to the ruled design 2026-07-28, measured, and **removed the next day** (operator
+ruling; the reasoning is SPEC §4a and finding 0209). The phase number stays a gap: it is
+cited across SPEC §8, the build modules and certify, and renumbering 4–7 would silently
+re-point every citation.
+
+This section previously read "DEFERRED — the hard open problem", with the quantise pass
+below using the `(track, channel)` stream as a **line proxy** until separation landed.
+Both halves are retired. The separator ran corpus-wide and green (5,298 lines from 6,451
+streams, confidence mean 0.9966) and then lost every measurement it was put to: gait's
+beat-2 tell fell 4/12 → 1/8 → 0/8 as the reading narrowed to its lines, contour and
+surface-rhythm read identically with and without it across all 5,049 streams, and
+imitation separated fugues from dances *better* at stream level (84% vs 35%) while losing
+35 of 91 dance encodings. `most_voices` had decided 0 of 1,226 selections.
+
+So the **stream is not a proxy — it is the unit.** Nothing downstream re-runs under a new
+stamp, because nothing is waiting. The polyphony a stream carries is handled by naming it
+(`durationDoubt = 1` on a note whose gate outlasts its IOI), not by separating it away.
 
 ## 4. Phase 4 — `canonical_quantise.py`
 
@@ -331,7 +346,7 @@ same-onset chords:
   NULL, `metre_reliable = 0` on its encodings. The old `(4,4)` fallback is the SPEC §0
   sin and does not exist here.
 
-### 4d. What the IOI method cannot know until phase 3 lands
+### 4d. What the IOI method cannot know, permanently
 
 A stream is one `(track, channel)` pair, which for a keyboard hand is **polyphonic**:
 a sustained bass and the quavers moving above it share a stream, so the bass's IOI is
@@ -343,9 +358,15 @@ note's own gate says so. Two consequences, both recorded rather than hidden:
   more than the articulation constant plus a 1/32). **Measured: 129,440 of 3.86M
   interior notes, 3.35%.** `durationDoubt` means exactly this: a real note whose
   recovered duration is uncertain.
-- The cure is **phase 3**: once lines are separated, the IOI is taken along the line
-  and the held bass keeps its value. Until then a consumer wanting only trustworthy
-  durations filters on `durationDoubt = 0`.
+- **There is no cure, and that is the ruling, not a gap.** This bullet used to read
+  "the cure is phase 3: once lines are separated, the IOI is taken along the line and
+  the held bass keeps its value." Phase 3 was built, and the cure was measured to be
+  worse than the disease: a separator that claims only streams which never sustain
+  refuses exactly the held notes this paragraph is about, and the sarabande beat-2
+  agogic tell — a held note under moving parts — vanished with them (SPEC §4a, finding
+  0209). So the truncation is **named, not removed**, and `durationDoubt = 0` is the
+  standing recipe for any consumer that needs trustworthy length. It is what `axes.md`
+  §3a's gait measurement uses to succeed.
 
 A second regime the corpus actually contains: **27 sources have a NEGATIVE modal
 shortfall** — gates that outlast their IOIs, i.e. overlapping legato (BWV777's is −60
@@ -395,10 +416,14 @@ canonical and the movement is a derived junk report, SPEC §5).
    and a key that looks sensible while ordering backwards is worse than no key. It
    stays a diagnostic and the SPEC §10.6 agreement check; the spec's "good = 0" gloss is
    honoured by reporting the column, not by mis-sorting on it.
-4. `most_voices` — `voices` desc (inert until phase 3 lands; NULL never compares).
-5. `named_source` — the descriptive-family source (it carries the human title) over
+   *(The former rule 4, `most_voices` — `voices` desc — is **gone** with the voice
+   excision, SPEC §4a. It ranked on a count of inferred lines that no pass ever wrote,
+   and decided 0 of 1,226 selections. The certain criterion is the actuator count
+   `tracks`, rankable as a ratio like any other count key; no rule uses it today, and a
+   rule nothing needs is a rule that misleads about how choices were made.)*
+4. `named_source` — the descriptive-family source (it carries the human title) over
    the bwv-style one.
-6. `path_order` — final deterministic fallback: lower `tSource.ID` (= lexicographic
+5. `path_order` — final deterministic fallback: lower `tSource.ID` (= lexicographic
    path, given the sorted load). Keys on identity, never on content, and writes its
    OWN reason (ruling D5) rather than borrowing `quantise_quality`, which would claim
    quality broke a tie it did not.
@@ -530,7 +555,10 @@ it when a real movement needs it; today no pin exists.
 
 ## 9. Deferred (each with its escalation home — D014)
 
-- Phase 3 voice separation — SPEC §15, the named open problem.
+- ~~Phase 3 voice separation~~ — **not deferred: EXCISED** 2026-07-29 (§3 above, SPEC
+  §4a, finding 0209). Listed here only so its absence from this roster is not read as an
+  oversight. It is not waiting on anything; reopening it needs a measurement showing
+  lines beat streams for a named axis, not a queue slot.
 - Silence-gap windowing of combined files — revisit when a movement exists ONLY
   inside a gap-only combined file (none does today; the 94 all have split siblings).
 - Word-ordinal patterns beyond the three declared — extend `movement_rules.yaml`

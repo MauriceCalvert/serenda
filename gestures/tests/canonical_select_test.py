@@ -130,11 +130,11 @@ def check_rules_refuse_an_unknown_kind(tmp_path) -> None:
 
 
 def _candidate(**kwargs) -> dict:
-    base = dict(ID=1, source=1, path="x.mid", notes=100, voices=None,
+    base = dict(ID=1, source=1, path="x.mid", notes=100, tracks=1,
                 grid_class="coarse", onsets_displaced=0, duration_doubt=0,
                 metre_reliable=1, gate_constant=0, onset_dispersion=0.0,
-                tempo_events=1, is_junk=0, is_canonical=0, canonical_reason=None,
-                pinned=False)
+                tempo_events=1, nonbinary_durations=0, is_junk=0, is_canonical=0,
+                canonical_reason=None, pinned=False)
     base.update(kwargs)
     return base
 

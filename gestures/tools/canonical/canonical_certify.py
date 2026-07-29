@@ -41,7 +41,6 @@ def certify(*, db_path: str, sources_dir: str,
     determinism, determinism_reports = certify_determinism.check_determinism(conn)
     violations += partition + stale_violations + determinism
     violations += certify_structure.check_windows(conn)
-    violations += certify_structure.check_voice_locality(conn)
     violations += certify_selection.check_selection(conn)
     violations += certify_selection.check_ordinals(conn)
     violations += certify_agreement.check_agreement(conn)
@@ -93,7 +92,7 @@ _WORST_SHOWN = 5
 
 def _counts(conn: sqlite3.Connection) -> list[str]:
     tables = ("tSource", "tTrack", "tNote", "tWork", "tMovement", "tEncoding",
-              "tVoice", "tEvent")
+              "tEvent")
     counts = ", ".join(
         f"{t}={conn.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]}"
         for t in tables)

@@ -26,10 +26,17 @@ SELECT_VERSION = "1.0.0"
 PIN_PASS = "pin"
 PIN_REASON = "operator"
 
-_COLUMNS = ("ID", "source", "path", "notes", "voices", "grid_class",
+# MUST stay identical to selection_engine.RANKABLE plus the bookkeeping columns
+# (ID/source/path/is_canonical/canonical_reason). The engine's load-time assert
+# promises a ranked key names "a column the selector reads"; a key admitted by
+# RANKABLE but absent HERE would compare every candidate equal and vanish without a
+# word -- the exact failure that assert exists to prevent. `tracks` and
+# `nonbinary_durations` were in RANKABLE and missing here (found while excising
+# `voices`, 2026-07-29); no shipped rule named either, so nothing selected differently.
+_COLUMNS = ("ID", "source", "path", "notes", "tracks", "grid_class",
             "onsets_displaced", "duration_doubt", "metre_reliable", "gate_constant",
-            "onset_dispersion", "tempo_events", "is_junk", "is_canonical",
-            "canonical_reason")
+            "onset_dispersion", "tempo_events", "nonbinary_durations", "is_junk",
+            "is_canonical", "canonical_reason")
 
 
 @dataclass(frozen=True)

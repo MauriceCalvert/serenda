@@ -184,14 +184,16 @@ be stated there, not improvised at implementation time.
 
 **DERIVED** — recomputed, each stamped with `derivation`:
 
-`rawOffset` (whole notes), `Offset`, `Duration`, `bar`, `beat`, `durationDoubt`,
-`tNote.voice`, the `tVoice` lines themselves, movement boundaries, every quality metric, junk marks, and
-the canonical selection itself.
+`rawOffset` (whole notes), `Offset`, `Duration`, `bar`, `beat`, `durationDoubt`, movement
+boundaries, every quality metric, junk marks, and the canonical selection itself.
 
-`tNote.voice` deserves emphasis because it looks authoritative — 100% populated in the
-current corpus — and is not. It is an **assignment** the build made. Since it carries the
-voice-count criterion that decides membership, it needs a stamp and a recorded method, like
-any other judgement.
+The old corpus's `tNote.voice` is **not on this list, because it no longer exists** (§4).
+It deserved the emphasis it once got here: it looked authoritative — 100% populated — and
+was an **assignment** the build made, carrying the voice-count criterion that decided
+membership. The answer this spec first gave was to keep the column and make it honest (a
+stamp, a method, a confidence). Measurement said that was still the wrong answer, and the
+column is gone. What replaces it is not a better inference but a **given** unit: the
+**stream**, `(track, channel)` — see §4.
 
 ---
 
@@ -215,76 +217,100 @@ format-0 — never a raw chunk count.
 A **voice** is a tracked line, and it is an *inference*. The two are independent in both
 directions: one actuator routinely carries several voices (a hand playing three lines), and
 one voice routinely moves between actuators (a line handed from right hand to left). Neither
-contains the other, which is why `tNote.track` and `tNote.voice` are separate references.
+contains the other.
+
+**This corpus does not make that inference.** There is no `tVoice` table, no `tNote.voice`,
+no `tEncoding.voices`, no `voice_stamp`, and no phase 3 — excised 2026-07-29 by operator
+ruling. §4a records why, because the reasoning is the load-bearing part and the absence is
+otherwise indistinguishable from an oversight.
+
+**The read unit is the STREAM: the `(track, channel)` pair.** It is not a proxy for a line
+and not an approximation of one — it is *given*, it is exactly "what one actuator plays on
+one channel", and it is what every measurement the corpus was built to serve actually reads
+(§4a). A stream is polyphonic where the music is polyphonic: a keyboard hand sustaining a
+bass under moving quavers is one stream, and its held note's IOI is the quaver's, not its
+own. That truncation is **named, not separated away** — `durationDoubt = 1` marks exactly
+those notes, and reading `durationDoubt = 0` is how a consumer recovers agogic length.
 
 Three consequences follow, and they change what the corpus promises.
 
 **The corpus is complete and correct without voice separation.** Everything given —
-actuators, notes, ticks, tempo, metre — stands on its own. `tVoice` is a derived layer that
-may be partial, low-confidence, or absent for a source, and the DB is still valid. That is
-why `tNote.voice` is nullable and `tVoice` carries `separation` and `confidence`: a corpus
-that cannot honestly separate a line must be able to *say so* rather than assert a number.
-Forcing a value is how `S`/`A`/`T`/`B` came to be 100% populated and unfalsifiable.
+actuators, streams, notes, ticks, tempo, metre — stands on its own. This was the first
+draft's claim in a weaker form ("`tVoice` may be absent and the DB is still valid"), which
+kept a nullable socket so a corpus that could not honestly separate a line could *say so*.
+Measurement retired the socket too: see §4a. The claim itself survives, stronger — there is
+nothing to be absent.
 
-**Selections should prefer the certain criterion.** Actuator count is exact and free; voice
+**Selections must use the certain criterion.** Actuator count is exact and free; a voice
 count is inferred and uncertain. Since nothing is deleted (§1), a "2-to-4-voice" selection
-is a query with a confidence threshold, not a build-time filter — and where an actuator-level
-fact suffices, it is the better instrument. The old rule failed not because it counted
-tracks but because it counted tracks *while claiming to count voices*, and then deleted on
-the result: 223 pieces, 100% of them.
+is a **query** over `tracks` or over distinct `(track, channel)` streams, never a build-time
+filter. The old rule failed not because it counted tracks but because it counted tracks
+*while claiming to count voices*, and then deleted on the result: 223 pieces, 100% of them.
+That failure is what §4 exists to prevent, and removing the voice surface prevents it
+harder than a nullable column did.
 
-**The actuator constrains the inference.** A hand has a compass (`vocabulary.md` §6: an
-instrument's or actuator's fixed physical span) and cannot hold two lines arbitrarily far
-apart, so separation *within* a track is physically bounded in a way separation across the
-whole texture is not. That is the strongest lever available to the separation method, and
-it exists only because the actuator is recorded rather than dissolved into a voice count.
+**The actuator would have constrained the inference** — a hand has a compass
+(`vocabulary.md` §6) and cannot hold two lines arbitrarily far apart, so separation *within*
+a track is physically bounded in a way separation across the whole texture is not. That
+lever is recorded here because it is the one real advantage this schema would give a future
+separator, and §4a's entry condition is what would license using it.
 
-## 4a. Voice: identity, not register
+## 4a. Why the voice surface was removed, not fixed
 
-`vocabulary.md` §4 is explicit:
+The earlier draft of this section designed the honest voice table: identity only, no role
+column, `separation` + `confidence` so a build could admit uncertainty. That design was
+correct about the vocabulary and wrong about the need. **The table is gone; this section is
+the reasoning, kept so it is not re-derived into existence.**
 
-> **Voice** — a tracked line… A voice is its **role** and its pair, **not its register name.**
+**It was built, measured, and it lost.** A corpus-wide separator (`track_mono`: a
+`(track, channel)` stream whose staggered share is ≤ 0.05 is claimed as a line) ran green
+over the whole corpus — 5,298 lines from 6,451 streams, 2.05M of 2.70M in-window notes
+assigned, confidence mean 0.9966. It was then measured against the axes it existed to
+unblock (finding 0209, `axes.md` §3a/§9):
 
-The current corpus labels `tNote.voice` with `S`/`A`/`T`/`B`, which is a register-name
-vocabulary and contradicts the canonical dictionary. It is also insufficient once deletion
-stops: **444 of 1883 pieces carry more than four tracks, up to 34.** Four letters cannot
-label a cantata with four vocal parts plus strings plus continuo, two equal trebles in a
-trio sonata, or a five-voice fugue.
+- **Gait.** The sarabande beat-2 agogic tell shows on whole streams and *disappears* on
+  claimed lines: beat-2 votes fall 4/12 → 1/8 → 0/8 as the reading narrows. The filter
+  refuses streams that SUSTAIN, and sustain is precisely where the tell lives.
+- **Contour, archetype-bias, surface-rhythm.** Across all 5,049 streams, step share
+  0.56–0.60 and zigzag 0.56–0.58 in *every* overlap bucket — a stream reads as line-like
+  whether or not it sustains. Nothing was blocked.
+- **Imitation** (`material-source`, `time-offset`, `follower-transform`). Shared interval
+  6-grams separate fugues from dances 84% vs 35% at stream level; the line reading is worse
+  on both sides *and* loses 35 of 91 dance encodings.
 
-- `tVoice` — the tracked line, one row per line per encoding, unbounded. `idx` orders by
-  register for determinism and asserts nothing about role. `separation` records the method
-  that inferred the line and `confidence` how well; nothing else.
+**A populated table would have been a trap, and an empty one still was.** Separation
+selects a biased subpopulation — everything that never sustains — and a biased
+subpopulation is worse than the whole for every population statistic tried, three for
+three. A `tVoice` column present-but-empty invites exactly the filter that makes an
+analyst's answer worse; a docstring warning is a weaker guard than the column not existing.
+`most_voices` had also decided 0 of 1,226 selections, so nothing downstream lost a reader.
 
-### There is no role column, and the reason is the roster's own law
+**The vocabulary argument is preserved and no longer needs a table.** It stands as the
+reason not to re-add one in the old shape: the retired corpus labelled voices `S`/`A`/`T`/`B`,
+a *register-name* vocabulary that `vocabulary.md` §4 explicitly rejects ("a voice is its
+**role** and its pair, not its register name") and that cannot stretch — **444 of 1883
+sources carry more than four tracks, up to 34**. Nor could a `tVoice.role` have fixed it:
+`contrapuntal_roles.md`'s seven paths (lead, follower, countermelody, free, walking,
+filler, pedal) are governed by P1/P2 — exactly one voice is the foreground figure at any
+instant, and the lead *hands off* across phrases — so a role is a property of a line **over
+a span**, never of a line. Roles therefore belong in the decoration layer as spans, keyed
+to whatever unit that layer separates for itself; the base corpus records what sounded.
 
-The obvious move is a `tVoice.role` drawn from `contrapuntal_roles.md`, whose seven primary
-paths — **lead, follower, countermelody, free, walking, filler, pedal** — are exactly the
-right vocabulary, citation-grounded, already consumed by the engine's function model
-(#0113). It is the wrong place for them.
-
-That roster's governing law is that **exactly one voice is the foreground figure at any
-instant, and the lead hands off between voices across phrases** (P1/P2). A contrapuntal
-role is therefore a property of a *voice over a span*, not of a voice. Stamping `lead` on a
-line is false the moment the subject moves to another voice — which is not an edge case, it
-is the thing fugal texture consists of.
-
-So the roles arrive in the decoration layer as spans, `(voice, tick_lo, tick_hi, role,
-confidence)`, using that existing roster unchanged and unduplicated (A007). The base corpus
-records lines; it does not interpret them.
-
-What *is* time-invariant about a line already has a home: the part name is GIVEN on
-`tTrack` (track name); program changes are GIVEN rows in `tEvent` — a track may change
-program mid-file, so a single instrument column would be a first-wins fix (§0) and does not
-exist. Continuo, ripieno and concertino are read from there or judged in decoration — they
-are not a second vocabulary.
-
-Identity stays stable when lines cross — the thing a register label cannot do without
-relabelling mid-piece or lying about register. A track count is an ACTUATOR count (§4):
-exact and meaningful in its own right, but never a substitute for a voice count.
+What is time-invariant already has a home and needs no voice: the part name is GIVEN on
+`tTrack`, program changes are GIVEN rows in `tEvent` (a track may change program mid-file,
+so a single instrument column would be a first-wins fix, §0). Continuo, ripieno and
+concertino are read from there or judged in decoration.
 
 `vocabulary.md`'s "strictly 2 voices, continuo the one sanctioned 3-voice texture"
 constrains what Sérenda **composes**. The corpus is descriptive and must hold what Bach
 wrote. The two must never be conflated — conflating them is how 223 pieces were deleted.
+
+**Entry condition for ever reopening this.** Not "the corpus would be richer with lines",
+and not that some earlier §15 listed separation as open. The bar is a **measurement showing
+that lines beat streams for a specific named axis** — the evidence that was assumed for
+gait, contour, archetype-bias, surface-rhythm and imitation, and was false for all five.
+Reopening means re-adding the schema surface in the same commit as the measurement that
+justifies it; `canonical_rulings_test.py` fails until someone does, which is the point.
 
 ---
 
@@ -440,13 +466,12 @@ CREATE TABLE tEncoding (
     source              INTEGER NOT NULL REFERENCES tSource(ID),
     tick_lo             INTEGER NOT NULL,      -- half-open window, GIVEN units
     tick_hi             INTEGER NOT NULL,
-    voices              INTEGER,               -- COUNT of this encoding's tVoice rows;
-    tracks              INTEGER NOT NULL,      --   NULL until voice_separate ran (§4) --
-    notes               INTEGER NOT NULL,      --   a NOT NULL here would force a number
-    junk_notes          INTEGER,               --   where honesty needs "unknown".
-    is_junk             INTEGER NOT NULL DEFAULT 0,  -- tracks: SOUNDING tracks in the
-    onsets_displaced    INTEGER,               --   window (junk chunks excluded); the
-    duration_doubt      INTEGER,               --   actuator count for format-1 (§4)
+    tracks              INTEGER NOT NULL,      -- SOUNDING tracks in the window (junk
+    notes               INTEGER NOT NULL,      --   chunks excluded); the ACTUATOR count
+    junk_notes          INTEGER,               --   for format-1 (§4). There is NO
+    is_junk             INTEGER NOT NULL DEFAULT 0,  -- `voices` column: it counted
+    onsets_displaced    INTEGER,               --   tVoice rows, and both went in the
+    duration_doubt      INTEGER,               --   2026-07-29 excision (§4a)
     grid_class          TEXT,
     gate_constant       INTEGER,               -- gate-shortfall denominator: 0 = none,
     tempo_events        INTEGER,               --   192, 480 (shortfall = 1/den, §6);
@@ -463,24 +488,16 @@ CREATE TABLE tEncoding (
     CHECK (is_canonical = 0 OR canonical_reason IS NOT NULL)  -- "stored with a reason"
 );                                             --   is a constraint, not a hope
 
-CREATE TABLE tVoice (                          -- a tracked LINE, per encoding.
-    ID              INTEGER PRIMARY KEY,       -- Identity ONLY -- no role column: a
-    encoding        INTEGER NOT NULL REFERENCES tEncoding(ID),   -- contrapuntal role is
-    idx             INTEGER NOT NULL,          -- register order, determinism only
-    separation      TEXT    NOT NULL,          -- method that inferred this line
-    confidence      REAL    NOT NULL,          -- 0..1
-    derivation      INTEGER NOT NULL REFERENCES tDerivation(ID),
-    UNIQUE (encoding, idx)
-);                                             -- ...time-varying. See §4.
+-- There is NO tVoice table (excised 2026-07-29, §4a). The read unit is the STREAM,
+-- the (track, channel) pair -- given, not inferred, and needing no table of its own.
 
 CREATE TABLE tNote (
     ID            INTEGER PRIMARY KEY,
-    track         INTEGER NOT NULL REFERENCES tTrack(ID),
-    voice         INTEGER REFERENCES tVoice(ID),   -- DERIVED + NULLABLE: an inference,
-                                               --   independent of track in BOTH directions
-    midiNote      INTEGER NOT NULL,            -- note identity at load is
-    channel       INTEGER NOT NULL,            --   (channel, midiNote), never pitch
-    velocity      INTEGER NOT NULL,            --   alone (§8.4)
+    track         INTEGER NOT NULL REFERENCES tTrack(ID),   -- (track, channel) IS the
+    midiNote      INTEGER NOT NULL,            --   stream; there is no `voice` column
+    channel       INTEGER NOT NULL,            -- note identity at load is
+    velocity      INTEGER NOT NULL,            --   (channel, midiNote), never pitch
+                                               --   alone (§8.4)
     onset_tick    INTEGER NOT NULL,            -- GIVEN
     release_tick  INTEGER NOT NULL,            -- GIVEN: a gate time, never notation
     rawOffset     REAL,                        -- DERIVED: onset_tick / (ppq*4)
@@ -497,13 +514,11 @@ CREATE TABLE tNote (
     derivation    INTEGER NOT NULL REFERENCES tDerivation(ID),
                                                -- the LOAD stamp: junk_reason /
                                                --   release_doubt / given columns
-    voice_stamp   INTEGER REFERENCES tDerivation(ID),
-                                               -- phase 3: voice
     quantise_stamp INTEGER REFERENCES tDerivation(ID),
                                                -- phase 4: Offset..durationDoubt.
-                                               -- One stamp PER WRITING PASS: a single
-                                               --   stamp cannot record three passes,
-                                               --   and inv 5 is per column-group
+                                               -- One stamp PER WRITING PASS, and inv 5
+                                               --   is per column-group. (voice_stamp
+                                               --   went with the excision, §4a)
     CHECK (junk_reason IS NULL OR release_doubt IS NULL)
 );                                             -- junk = should not sound; doubt = real
                                                --   note read imperfectly. Never both
@@ -567,11 +582,11 @@ CREATE TABLE tEvent (                          -- EVERY remaining file event, GI
 
 CREATE TABLE tDerivation (                     -- one row per pass that wrote derived data
     ID        INTEGER PRIMARY KEY,
-    pass      TEXT NOT NULL,                   -- 'load' | 'quantise' | 'voice' |
-    version   TEXT NOT NULL,                   --   'quality' | ... -- phase 0 mints
-    ran_at    TEXT NOT NULL,                   --   'load' so junk marks are stamped
-    UNIQUE (pass, version)
-);
+    pass      TEXT NOT NULL,                   -- 'load' | 'movement_segment' |
+    version   TEXT NOT NULL,                   --   'quantise' | 'quality' | 'select' |
+    ran_at    TEXT NOT NULL,                   --   'pin' -- phase 0 mints 'load' so
+    UNIQUE (pass, version)                     --   junk marks are stamped. No 'voice'
+);                                             --   pass exists (§4a)
 ```
 
 `vMovement` presents the canonical encoding of each movement in piece-shaped columns —
@@ -642,9 +657,10 @@ marks, and nothing else. It performs no inference, applies no default, and repai
 ### What the loader must NOT do
 
 No metre defaulting, no tempo averaging, no `tempo = 99`, no dropping of empty tracks, no
-quantisation, no bar/beat computation, no voice assignment, no key inference. Each is a
+quantisation, no bar/beat computation, no line inference, no key inference. Each is a
 later stamped pass over immutable data. Every one of those, done at load, is a defect
-recorded in §0.
+recorded in §0. Line inference is the one that has no later pass either: the old loader
+wrote `S`/`A`/`T`/`B` at import, and there is now no column to write it into (§4a).
 
 ### Phases
 
@@ -652,42 +668,41 @@ recorded in §0.
 |---|---|---|---|
 | 0 | `midi_load.py` | the source files | `tSource`, `tTrack`, `tNote` (given), `tTempo`, `tTimeSignature`, `tKeySignature`, `tEvent` |
 | 1 | `work_identify.py` | 0 (`tSource.path`) + `bach_catalogue.md` | `tWork` |
-| 2 | `movement_segment.py` | 1 (`tWork`), 0 (notes, events) | `tMovement`, `tEncoding` windows (`voices` stays NULL) |
-| 3 | `voice_separate.py` | 2 (windows), 0 (given ticks) | `tVoice`, `tNote.voice`, `tEncoding.voices` |
+| 2 | `movement_segment.py` | 1 (`tWork`), 0 (notes, events) | `tMovement`, `tEncoding` windows |
+| ~~3~~ | ~~`voice_separate.py`~~ | — | **RETIRED** — excised 2026-07-29 (§4a); the number is not reused |
 | 4 | `canonical_quantise.py` | 2 (windows), 0 (ticks, metre rows) | `rawOffset`, `Offset`, `Duration`, `bar`, `beat`, `durationDoubt` |
 | 5 | `encoding_quality.py` | 4 (grid, δ, doubt), 2, 0 | the quality vector |
-| 6 | `canonical_select.py` | 5 (the vector); 3 if `most_voices` is to fire | `is_canonical`, `canonical_reason` (rules: `selection_rules.yaml`) |
+| 6 | `canonical_select.py` | 5 (the vector) | `is_canonical`, `canonical_reason` (rules: `selection_rules.yaml`) |
 | 7 | `canonical_certify.py` | everything above | **mandatory gate** — every invariant in §10 |
 
 **Execution order.** The numbering is a dependency order, not a filing convention:
 
 ```
-0 → 1 → 2 → 4 → 5 → 6 → 7          3 runs anywhere after 2, before 6
+0 → 1 → 2 → 4 → 5 → 6 → 7
 ```
 
 - **0 first, always.** Nothing may be written before the import it stamps over.
 - **1 → 2 is strict**: a movement cannot be cut from a source whose work is unidentified.
 - **4 → 5 → 6 is strict**: the vector is measured from quantised data, and the selection
   ranks on the vector.
-- **3 floats after 2.** No phase reads `tNote.voice` except phase 6's `most_voices` rule,
-  which is inert while `voices` is NULL (POP §6) — so a build certifies green with phase 3
-  never run, and phase 3 may land later without re-running 4, 5 or 6. It is the one phase
-  the pipeline does not wait for, which is why the corpus is valid without voice
-  separation (§4). Today it is deferred and unbuilt (POP §3); run it before 6 whenever
-  `most_voices` is wanted.
+- **3 is a GAP, and stays one.** Voice separation was built, measured, written off and
+  excised (§4a). The number is retired rather than closed up because phase numbers are
+  cited across this spec, POP, the build modules and every certify message — renumbering
+  4–7 would silently re-point all of them. Its only downstream reader was phase 6's
+  `most_voices` rule, which decided 0 of 1,226 selections and is gone with it.
 - **7 last, and after any partial re-run.** Certify is not a build step to be skipped when
   only one phase changed; it is the gate that makes the rest checkable.
 
 **Re-runs.** Re-running a phase invalidates every phase downstream of it in the chain
 above: re-run those too, or inv 5 reports the stale stamps (which is the design working,
-not a nuisance). Phase 3 has no downstream except 6. Re-running phase 0 invalidates
-everything.
+not a nuisance). Re-running phase 0 invalidates everything.
 
 The chain is executed by `gestures/build_canonical.cmd` — `canonical_build.py` for phases
-0–6 (plus the `vMovement` view) and then `canonical_certify.py`, entire or not at all.
+0–2 and 4–6 (plus the `vMovement` view) and then `canonical_certify.py`, entire or not at
+all.
 
 Phase 0 and phase 7 are fully specified here, because they are what make the rest
-checkable; phases 1–6 are POP §1–§6. A phase's module may be a **package** when M008's
+checkable; phases 1, 2 and 4–6 are POP §1–§6. A phase's module may be a **package** when M008's
 80-SLOC bound does not hold a single file — `midi_load/` with per-clause submodules is
 the expected shape; the table names the entry point, not a single-file promise.
 
@@ -760,17 +775,21 @@ must reject (E007).
    by the operator the same day.)*
 5. **Derivation.** No derived column carries a stamp older than the current pass without
    being reported stale. No `operator` pin is overwritten by a recomputation. (`tNote`
-   carries one stamp per writing pass — `derivation` = load, `voice_stamp`,
-   `quantise_stamp` — so column-group staleness is decidable; a single stamp cannot
-   record three passes.)
-6. **Agreement.** Denormalised values agree with their referents: `tEncoding.voices`,
-   where non-NULL, equals that encoding's `tVoice` row count; `gate_constant` is identical
-   across all encodings of one source. *(Replaces the former "one source per movement",
-   whose checkable body — "an encoding names exactly one source" — is guaranteed by the
-   single FK column and could never fail: an unfailable check is not an invariant (E007).
-   The per-encoding single-source fact is a design property, stated in §2.)*
+   carries one stamp per writing pass — `derivation` = load, `quantise_stamp` — so
+   column-group staleness is decidable; one stamp cannot record two passes.)
+6. **Agreement.** Denormalised values agree with their referents: `gate_constant` is
+   identical across all encodings of one source. *(Replaces the former "one source per
+   movement", whose checkable body — "an encoding names exactly one source" — is
+   guaranteed by the single FK column and could never fail: an unfailable check is not an
+   invariant (E007). The per-encoding single-source fact is a design property, stated in
+   §2. The former `voices` vs `tVoice`-row-count clause went with the excision, §4a.)*
 7. **Window sanity.** `tick_lo < tick_hi`; both within the source's tick range.
-8. **Voice locality.** A note's `tVoice` belongs to the encoding whose window contains it.
+8. ~~**Voice locality.**~~ **RETIRED** with the voice excision (§4a): there is no `tVoice`
+   for a note to be local to. The number is **not reused** — code and this spec cite
+   invariants by number, so a recycled 8 would silently re-point every citation. What
+   replaced it is an absence gate: the schema must expose no table, view or column whose
+   name claims a voice (`canonical_rulings_test.py`, with a planted-surface reject
+   fixture, since a detector that has never fired proves nothing).
 9. **Junk.** `is_junk` agrees with `junk_notes / notes > JUNK_MAX`, where `junk_notes`
    counts `junk_reason` marks only — `release_doubt` never counts (§5). *(The former
    movement clause — "a movement reported junk has every encoding flagged" — restated the
@@ -829,9 +848,9 @@ and an encoding `notes` count disagreeing with its window (inv. 2), two canonica
 one movement, a canonical with a NULL reason, and a junk canonical beside a clean
 sibling (inv. 3), a duplicate ordinal within a work and a movement with no encoding
 (inv. 4), a stale derivation stamp and an operator pin overwritten by recomputation
-(inv. 5), a `voices` count disagreeing with its `tVoice` rows and a `gate_constant`
-differing across one source's encodings (inv. 6), an inverted window (inv. 7), a voice
-belonging to a foreign encoding (inv. 8), `is_junk` disagreeing with its ratio and a
+(inv. 5), a `gate_constant` differing across one source's encodings (inv. 6), an inverted
+window (inv. 7), *(inv. 8 retired — §4a; its replacement is the planted-voice-surface
+reject in `canonical_rulings_test.py`)*, `is_junk` disagreeing with its ratio and a
 `release_doubt` note counted as junk (inv. 9), a tampered row a re-load would not
 reproduce (inv. 10).
 
@@ -931,7 +950,7 @@ instead of silently misjoining ids that overlap the old range.
   `(release_tick − onset_tick) / (ppq · 4)` — so regenerated `.note` output can preserve
   the committed order. `vMovement` columns (closing the former open item): `ID`, `work`,
   `catalog`, `catalog_number`, `variant`, `work_title`, `ordinal`, `movement_title`,
-  `sourceFile` (the canonical encoding's source path), `tick_lo`, `tick_hi`, `voices`,
+  `sourceFile` (the canonical encoding's source path), `tick_lo`, `tick_hi`,
   `tracks`, `notes`, `time_num`/`time_den` (the effective time signature at `tick_lo`),
   `tempo_usec` (effective tempo at `tick_lo`; the full map stays in `tTempo`),
   `key_sig` (file spelling at `tick_lo`), `canonical_reason`. The old `InferPitch` /
@@ -973,16 +992,20 @@ instead of silently misjoining ids that overlap the old range.
 
 ## 15. Open
 
-- The voice-**separation** method, and how it earns its `confidence`. Phase 3 is deferred
-  and unbuilt (POP §3): `tVoice` is empty, `tNote.voice` is NULL corpus-wide, and every
-  phase downstream tolerates that by design. It is the hard open problem, and it gates the
-  "2-to-4-voice" selection the corpus exists to serve — the spec's fix for the 223-piece
-  kill is not real until a separation method exists. The *vocabulary* question is closed
-  (§4): there is no role column.
 - **Whether an `operator` pin may name a junk encoding.** §10.3's non-junk gate and §6's
   pin immunity collide for one state ("that encoding is noisy, use it anyway"); the build
   refuses such a pin at the pin site rather than weakening the gate, and changing that is
   a spec change, hence the operator's. Raised by POP §8a; no pin needs it today.
+
+**Closed by removal, 2026-07-29 — the voice-separation method.** This section's first
+entry was "the voice-separation method, and how it earns its `confidence`", called the
+hard open problem and said to gate the 2-to-4-voice selection the corpus exists to serve.
+It is closed, and not by being solved: a separator was built to the ruled design, measured
+against every axis it was meant to unblock, degraded all of them, and the whole voice
+surface was excised (§4a, finding 0209). The 223-piece kill is fixed by *not deleting*
+(§1) plus a query over actuator or stream counts — never by a voice count. §4a states the
+entry condition for reopening: a measurement showing lines beat streams for a named axis.
+Do not reopen this because a document once listed it as open.
 
 *(Closed since the first draft, recorded so they are not re-opened: the `vMovement` column
 list, in §13; the final-note duration rule, in POP §4b (the F1/F2 rule). The three review

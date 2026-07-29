@@ -99,8 +99,10 @@ def check_no_derived_column_is_written_at_load(tmp_path) -> None:
     conn = load_fixture(tmp_path, tracks=[[
         mido.MetaMessage("time_signature", numerator=3, denominator=8),
         on(60), off(60, t=240), on(62), off(62, t=240)]])
+    # `voice` is not in this list because the column does not exist (spec S4a): line
+    # inference is not a later pass the loader must leave alone, it is refused outright.
     derived = conn.execute(
         "SELECT COUNT(*) FROM tNote WHERE bar IS NOT NULL OR beat IS NOT NULL "
         "OR rawOffset IS NOT NULL OR Offset IS NOT NULL OR Duration IS NOT NULL "
-        "OR durationDoubt IS NOT NULL OR voice IS NOT NULL").fetchone()[0]
+        "OR durationDoubt IS NOT NULL").fetchone()[0]
     assert derived == 0

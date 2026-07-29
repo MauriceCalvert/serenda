@@ -2,7 +2,8 @@
 
 D5, D6, D11 and M17 are pinned where they live -- selection reasons in
 canonical_select_test, the gate model in canonical_quantise_test, the window-provenance
-gate in canonical_certify_test. What is left here is what those files have no home for:
+gate in canonical_certify_test, the 2026-07-29 voice excision in
+canonical_excision_test. What is left here is what those files have no home for:
 identity under a foreign catalogue, the variant-family work, and the strict views that
 make D10's deviation safe.
 """
@@ -188,3 +189,7 @@ def check_within_budget_durations_survive_the_strict_views(tmp_path) -> None:
     kept = conn.execute("SELECT COUNT(*) FROM vNoteStrict "
                         "WHERE Duration IS NOT NULL").fetchone()[0]
     assert kept == 2
+
+
+# The 2026-07-29 voice excision lives in canonical_excision_test.py -- its own module
+# because it is its own ruling, and because M008 says so.

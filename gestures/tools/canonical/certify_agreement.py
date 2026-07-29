@@ -46,11 +46,9 @@ def _stale_counts(conn: sqlite3.Connection, *,
     # column reads as "nothing is stale" when that column is.
     checks = (("tNote.derivation", "tNote", "derivation", "load"),
               ("tNote.quantise_stamp", "tNote", "quantise_stamp", "quantise"),
-              ("tNote.voice_stamp", "tNote", "voice_stamp", "voice"),
               ("tTrack.derivation", "tTrack", "derivation", "load"),
               ("tMovement.derivation", "tMovement", "derivation",
                "movement_segment"),
-              ("tVoice.derivation", "tVoice", "derivation", "voice"),
               ("tEncoding.quality_stamp", "tEncoding", "quality_stamp", "quality"),
               ("tEncoding.canonical_stamp", "tEncoding", "canonical_stamp", "select"))
     counts = []
@@ -78,17 +76,13 @@ def check_window_provenance(conn: sqlite3.Connection) -> list[Violation]:
 
 
 def check_agreement(conn: sqlite3.Connection) -> list[Violation]:
-    found = [Violation(invariant=6, subject=f"encoding {r[0]}", message=(
-        f"stores voices = {r[1]} but has {r[2]} tVoice rows"))
-        for r in conn.execute(
-            "SELECT e.ID, e.voices, (SELECT COUNT(*) FROM tVoice v "
-            "WHERE v.encoding = e.ID) FROM tEncoding e WHERE e.voices IS NOT NULL "
-            "AND e.voices != (SELECT COUNT(*) FROM tVoice v WHERE v.encoding = e.ID)")]
-    found += [Violation(invariant=6, subject=f"source {r[0]}", message=(
+    """Inv 6: the gate constant is a per-SOURCE fact, so it must agree across its
+    encodings. The former `voices` vs `tVoice`-row-count clause went with the voice
+    excision (spec S4, 2026-07-29) -- there is no denormalised voice count left."""
+    return [Violation(invariant=6, subject=f"source {r[0]}", message=(
         f"has {r[1]} distinct gate_constant values across its encodings; the gate "
         f"shortfall is a per-source fact and must agree"))
         for r in conn.execute(
             "SELECT source, COUNT(DISTINCT gate_constant) FROM tEncoding "
             "WHERE gate_constant IS NOT NULL GROUP BY source "
             "HAVING COUNT(DISTINCT gate_constant) > 1")]
-    return found

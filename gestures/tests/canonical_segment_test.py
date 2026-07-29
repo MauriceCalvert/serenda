@@ -53,9 +53,9 @@ def check_filename_ordinal_becomes_a_movement_over_the_whole_source(tmp_path) ->
     assert (report.movements, report.encodings) == (1, 1)
     row = conn.execute(
         "SELECT m.ordinal, m.boundary_authority, m.boundary_confidence, e.tick_lo, "
-        "e.tick_hi, e.notes, e.tracks, e.voices FROM tMovement m "
+        "e.tick_hi, e.notes, e.tracks FROM tMovement m "
         "JOIN tEncoding e ON e.movement = m.ID").fetchone()
-    assert row == (1, "filename", 0.95, 0, 481, 1, 1, None)
+    assert row == (1, "filename", 0.95, 0, 481, 1, 1)
 
 
 def check_ordinal_gaps_are_legal_and_never_renumbered(tmp_path) -> None:

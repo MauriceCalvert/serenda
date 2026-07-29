@@ -12,10 +12,18 @@ blocked_by: []
 
 Measured 2026-07-28 on `canonical.db`. Phase 3 (voice separation) was built to the
 ruled design, measured against the axes it was meant to unblock, found not to unblock
-them, and **written off** (operator ruling, same day): the code was discarded and
-`tVoice` stays defined-but-empty. What survives is this measurement record and the
-`axes.md` §3a correction it forced, because without them the same build is the queue's
-top item again.
+them, and **written off** (operator ruling, same day): the code was discarded. What
+survives is this measurement record and the `axes.md` §3a correction it forced, because
+without them the same build is the queue's top item again.
+
+**Update 2026-07-29 — the surface is gone, not just the pass.** The interim ruling
+recorded below (*"`tVoice` stays defined and empty"*) is **SUPERSEDED**: the operator
+excised the whole voice surface — `tVoice`, `tNote.voice`, `tEncoding.voices`,
+`voice_stamp`, the `most_voices` selection rule, invariant 8 and phase 3 itself. The
+argument is this finding's own §"What this leaves": an empty table still invites an
+analyst to filter on "proper lines", and a docstring warning is a weaker guard than the
+column not existing. Reasoning now lives in `canonical_corpus_spec.md` §4a; the absence
+is gated by `canonical_rulings_test.py` with a planted-surface reject fixture.
 
 The numbers below were taken on a corpus with `tVoice` populated by `track_mono`
 (`staggered_share ≤ 0.05` claims a `(track, channel)` stream as a line). That corpus
@@ -156,13 +164,16 @@ because fewer than two of their streams survive the filter.
   column being empty. Hence the write-off.
 - **Still unmeasured:** `idiom`, per-voice `density`, `lead`, `pitch-offset`. Nothing
   here says they need separation; nothing here says they do not.
-- **The real separator remains `canonical_corpus_spec.md` §15's open problem**, but it
-  has lost every justification that was offered for it. Build it when a consumer needs
-  it and can show that lines beat streams — not before, and not because §15 lists it.
-- **`tVoice` stays defined and empty** (operator ruling 2026-07-28). The table is not
-  removed: spec §4's actuator-vs-inference distinction is what stopped 223 pieces
-  being deleted on a counterfeit voice count, and an empty table costs nothing. It was
-  the *populated* one that misled.
+- **The real separator has lost every justification that was offered for it.** It was
+  §15's open problem; §15 no longer lists it (2026-07-29 — "closed by removal"). Build
+  it when a consumer needs it and can show that lines beat streams — not before.
+- ~~**`tVoice` stays defined and empty** (operator ruling 2026-07-28)~~ — **SUPERSEDED
+  2026-07-29: excised entirely.** The 07-28 reading was that the table cost nothing and
+  that spec §4's actuator-vs-inference distinction needed it. Both halves failed on
+  reflection: §4's distinction is prose and is enforced *better* by there being nothing
+  to count, and an empty column is not free — it is a standing invitation to the exact
+  filter measured three times as harmful. It was the populated table that misled; the
+  empty one was the next analyst's trap.
 
 ## Acceptance
 
@@ -175,3 +186,7 @@ Two things, neither of them a separator:
 2. Before anyone builds a separator: a measurement showing lines beat streams for the
    axis that wants them. That evidence did not exist for gait, contour,
    archetype-bias, surface-rhythm, or imitation — it was assumed, and it was false.
+   **Discharged mechanically 2026-07-29**: the schema carries no voice surface and
+   `canonical_rulings_test.py` fails if one reappears, so re-adding it now means
+   re-adding the columns in the same commit as the measurement that licenses them.
+   Item 1 is what keeps this finding open.

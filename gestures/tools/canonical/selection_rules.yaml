@@ -41,10 +41,12 @@ rules:
       # encoding cannot win on sheer length.
       - {column: tempo_events, order: desc, ratio: true}
 
-  # More separated lines = more of the music resolved. Inert until phase 3 lands
-  # (voices is NULL until then, and NULL never wins a comparison).
-  - reason: most_voices
-    kind: most_voices
+  # (The former `most_voices` rule is GONE -- voice excision, spec S4, 2026-07-29. It
+  # ranked on a count of INFERRED lines that no pass ever wrote, and decided 0 of
+  # 1,226 selections; the separator that would have written it degraded every axis it
+  # was measured against, finding 0209. Actuator count (`tracks`) is the certain
+  # criterion and is available as a ranked ratio key if a tie ever wants one -- but
+  # nothing needs it today, and a rule nothing needs is a rule that misleads.)
 
   # The descriptive-family file carries the human title; the bwv-style sibling is a
   # bare catalogue dump of the same music.

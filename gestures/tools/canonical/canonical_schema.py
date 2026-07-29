@@ -5,6 +5,14 @@ constraint, never a changed meaning): STRICT tables, a CHECK on the
 tMovement.boundary_authority roster, and indices for the build's join paths.
 canonical.db must NEVER expose a view named vPiece (spec S12: the name is poisoned so
 stale legacy readers fail loudly); vMovement is created by the build (S13), not here.
+
+There is NO tVoice table and no tNote.voice column -- excised 2026-07-29 (operator
+ruling; spec S4). The corpus records ACTUATORS (tTrack) and the notes they produce;
+a voice is an inference the corpus does not make. The read unit is the STREAM, the
+(track, channel) pair, which is GIVEN and needs no column of its own. A separator was
+built, measured against every axis it was meant to unblock, degraded all of them, and
+was written off (finding 0209) -- so an empty socket would only invite a reader to
+filter on "proper lines", which is measurably worse than reading the whole stream.
 """
 from __future__ import annotations
 
@@ -70,7 +78,6 @@ CREATE TABLE tEncoding (
     source              INTEGER NOT NULL REFERENCES tSource(ID),
     tick_lo             INTEGER NOT NULL,
     tick_hi             INTEGER NOT NULL,
-    voices              INTEGER,
     tracks              INTEGER NOT NULL,
     notes               INTEGER NOT NULL,
     junk_notes          INTEGER,
@@ -91,20 +98,9 @@ CREATE TABLE tEncoding (
     CHECK (is_canonical = 0 OR canonical_reason IS NOT NULL)
 ) STRICT;
 
-CREATE TABLE tVoice (
-    ID         INTEGER PRIMARY KEY,
-    encoding   INTEGER NOT NULL REFERENCES tEncoding(ID),
-    idx        INTEGER NOT NULL,
-    separation TEXT    NOT NULL,
-    confidence REAL    NOT NULL,
-    derivation INTEGER NOT NULL REFERENCES tDerivation(ID),
-    UNIQUE (encoding, idx)
-) STRICT;
-
 CREATE TABLE tNote (
     ID             INTEGER PRIMARY KEY,
     track          INTEGER NOT NULL REFERENCES tTrack(ID),
-    voice          INTEGER REFERENCES tVoice(ID),
     midiNote       INTEGER NOT NULL,
     channel        INTEGER NOT NULL,
     velocity       INTEGER NOT NULL,
@@ -119,7 +115,6 @@ CREATE TABLE tNote (
     junk_reason    TEXT,
     release_doubt  TEXT,
     derivation     INTEGER NOT NULL REFERENCES tDerivation(ID),
-    voice_stamp    INTEGER REFERENCES tDerivation(ID),
     quantise_stamp INTEGER REFERENCES tDerivation(ID),
     CHECK (junk_reason IS NULL OR release_doubt IS NULL)
 ) STRICT;
@@ -165,7 +160,6 @@ CREATE INDEX iTrack_source ON tTrack (source);
 CREATE INDEX iEncoding_movement ON tEncoding (movement);
 CREATE INDEX iEncoding_source ON tEncoding (source);
 CREATE INDEX iMovement_work ON tMovement (work);
-CREATE INDEX iVoice_encoding ON tVoice (encoding);
 CREATE INDEX iNote_track_onset ON tNote (track, onset_tick);
 """
 

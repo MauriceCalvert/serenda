@@ -74,7 +74,7 @@ def check_fill_branch_of_an_irregular_source_stays_confident() -> None:
     assert rec.duration == Fraction(1, 4) and rec.doubt == 0
 
 
-def check_voice_that_drops_out_early_is_capped() -> None:
+def check_a_stream_that_drops_out_early_is_capped() -> None:
     """F2: the rest rule, capped at what is left of the source."""
     rec = recover_final(gate=_PPQ // 2, model=_valid(0), ppq=_PPQ,
                         is_source_final=False, cap_ticks=_PPQ)
@@ -91,9 +91,11 @@ def check_an_f2_cap_shorter_than_the_gate_is_refused() -> None:
 
 
 def check_a_held_note_truncated_to_the_ioi_is_marked_doubtful() -> None:
-    """Until voice separation lands, a sustained note shares a stream with the line
-    moving above it, so its IOI is not its value. The duration is a truncation and
-    durationDoubt is what says so (measured: 3.35% of interior notes)."""
+    """A sustained note shares its (track, channel) stream with the line moving above
+    it, so its IOI is not its value. The duration is a truncation and durationDoubt is
+    what says so (measured: 3.35% of interior notes). This is the PERMANENT reading --
+    the corpus separates no lines (spec S4) -- so `durationDoubt = 0` is how a reader
+    recovers agogic length, not a stopgap until a separator lands."""
     held = recover_interior(ioi=_PPQ // 4, gate=_PPQ * 2, model=_valid(0), ppq=_PPQ)
     assert held.duration == Fraction(1, 16) and held.doubt == 1
     clean = recover_interior(ioi=_PPQ, gate=_PPQ, model=_valid(0), ppq=_PPQ)

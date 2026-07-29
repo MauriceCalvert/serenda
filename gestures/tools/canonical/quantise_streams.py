@@ -1,9 +1,14 @@
 """Split a source's notes into (track, channel) streams of same-onset chords.
 
-The line proxy until phase 3 (voice separation) lands: a stream is what one actuator
-plays on one channel, and IOIs are measured along it. A chord -- several notes at one
-onset -- shares one IOI, so the notes are grouped before the interval is taken;
-otherwise a chord's members would each report an IOI of zero.
+The stream is the corpus's read unit, not a stand-in for something better: it is what
+one actuator plays on one channel, it is GIVEN, and IOIs are measured along it. A
+chord -- several notes at one onset -- shares one IOI, so the notes are grouped before
+the interval is taken; otherwise a chord's members would each report an IOI of zero.
+
+This docstring used to call the stream "the line proxy until phase 3 lands". There is
+no phase 3 (spec S4, excised 2026-07-29): a separator was built and measured, and
+every axis it was meant to serve read BETTER off whole streams than off its claimed
+lines (finding 0209). The stream is the answer, not the approximation.
 """
 from __future__ import annotations
 

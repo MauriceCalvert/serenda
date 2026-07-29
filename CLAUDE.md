@@ -32,9 +32,15 @@ join `tNote JOIN tTrack` filtered by the canonical encoding's half-open tick win
 `rawOffset`/`Offset` are the derived whole-note positions and `Duration` comes from
 the inter-onset interval — `release_tick` is a MIDI **gate time**, never notation.
 There is deliberately **no `vPiece` view** in `canonical.db`: the name is poisoned so
-a stale legacy reader fails loudly instead of misjoining ids. `tVoice` is empty until
-phase 3 (voice separation) lands, so `tNote.voice` is NULL — that is the honest
-state, not a gap to fill in by inference. The mined Bach artefacts and the `samples/`
+a stale legacy reader fails loudly instead of misjoining ids. There is likewise **no
+`tVoice` table, no `tNote.voice`, no `tEncoding.voices` and no phase 3** — the whole
+voice surface was excised (operator ruling 2026-07-29; spec §4a). **The read unit is
+the `(track, channel)` STREAM**, which is given, not inferred. A separator was built,
+run corpus-wide and measured: it degraded gait, contour and imitation alike, so
+separation is not deferred work — it is refused work, and reopening it requires a
+measurement showing lines beat streams for a named axis. Where a stream is polyphonic
+its held notes get a truncated IOI `Duration`, which `durationDoubt = 1` names exactly;
+read `durationDoubt = 0` when length matters. The mined Bach artefacts and the `samples/`
 `.note` files stay **frozen** until they are regenerated from the canonical corpus
 (workflow/todo.md). For the other composers the read is not a maze:
 `tPiece(ID, file)` holds pieces, `tTrack(ID, piece)`

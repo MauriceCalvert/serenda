@@ -178,7 +178,9 @@ population measure or it needs a far larger sample. And voice separation makes t
 profile **worse**, not better: a corpus-wide `track_mono` pass was built, measured and
 written off the same day, because a filter that claims only streams which never
 sustain refuses exactly the streams carrying the tell (beat-2 votes fell from 4 of 12
-to 0 of 8 on its lines). `tVoice` stays defined and empty.
+to 0 of 8 on its lines). The corpus therefore **has no voice surface at all** — `tVoice`,
+`tNote.voice` and `tEncoding.voices` were excised 2026-07-29 (`canonical_corpus_spec.md`
+§4a), so the stream is not the fallback reading here, it is the only one.
 
 The recipe above — clause (b), normalised per encoding, doubt-free, aggregated — is
 the gate; finding 0209 carries the test that guards it.
@@ -311,10 +313,15 @@ and is retracted (finding 0209):**
 - **Still unmeasured:** `idiom`, per-voice `density`, `lead`, `pitch-offset`. Nothing
   says they need separation; nothing says they do not. **Measure before asserting** —
   that assertion has already been made and been false.
-- `tVoice` stays **defined and empty**. A corpus-wide `track_mono` pass was built,
+- The corpus has **no voice surface**. A corpus-wide `track_mono` pass was built,
   measured against all three families above, degraded every one, and was written off
-  the same day (operator ruling). The table survives because spec §4's
-  actuator-vs-inference distinction is load-bearing; the population did not.
+  the same day (operator ruling 2026-07-28). `tVoice`, `tNote.voice`,
+  `tEncoding.voices`, `voice_stamp` and phase 3 were then **excised entirely** (operator
+  ruling 2026-07-29, `canonical_corpus_spec.md` §4a) — superseding the interim "the
+  table stays defined and empty", because an empty socket still invites filtering on
+  "proper lines", which is the move that measurably made every answer worse. Spec §4's
+  actuator-vs-inference distinction survives as prose and is what the removal enforces.
+  **The read unit for every axis on this page is the `(track, channel)` stream.**
 
 Whatever remains blocked is a build gap in the corpus, not a defect in this model —
 and it is carried by a finding rather than by this footer (D014).

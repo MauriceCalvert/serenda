@@ -4,11 +4,13 @@ Usage (from gestures/, PYTHONPATH=.):
     python -m tools.canonical.canonical_build --sources E:/Music/midi/Bach
         --db ../gestures/corpus/canonical.db  [--adopt]
 
-Phases 0-2 and 4-6 run here in order, then vMovement; phase 3 (voice separation) is
-deferred (spec S15 -- the corpus is valid without it, S4) and phase 7 (certify) is a
-SEPARATE mandatory invocation the driver runs last, so the gate can never be
-"included" and quietly weakened. The wall clock is read HERE and only here (A008):
-every pass below receives ran_at as data.
+Phases 0-2 and 4-6 run here in order, then vMovement; phase 7 (certify) is a SEPARATE
+mandatory invocation the driver runs last, so the gate can never be "included" and
+quietly weakened. There is no phase 3: voice separation was excised (spec S4,
+2026-07-29) after being built, measured and written off (finding 0209), and the
+numbering keeps its gap rather than renumbering 4-7 -- the phase numbers are cited
+across the spec, the population design and every certify message. The wall clock is
+read HERE and only here (A008): every pass below receives ran_at as data.
 """
 from __future__ import annotations
 

@@ -18,10 +18,10 @@ topic; a topic with two homes is doc drift. **D1–D11 live in the population de
 operator accepted (D10: durations are written and flagged, not withheld) and the one
 question §8a leaves open for the operator (whether a pin may name a junk encoding).
 
-## Canonical corpus — BUILT 2026-07-28; the artefact regeneration remains (phase 3 de-prioritised)
+## Canonical corpus — BUILT 2026-07-28; the artefact regeneration remains (phase 3 EXCISED 2026-07-29)
 
 Spec: **`docs/Tier3_Design/canonical_corpus_spec.md`**. Population design for phases
-1–6: **`docs/Tier3_Design/canonical_corpus_population.md`**. The predecessor projects
+1–2 and 4–6: **`docs/Tier3_Design/canonical_corpus_population.md`**. The predecessor projects
 are CLOSED, not pending: the requantisation project completed 2026-07-27 (all six
 steps, @7e49f8e) and was retired the next day together with `bach_clean.db` and its
 whole pipeline (d8fe888); `requantisation_spec.md` is deleted — do not look for it.
@@ -40,15 +40,17 @@ were absent from `bach.db` too, so nothing regressed.
 
 Remaining, in order:
 
-1. **Phase 3 voice separation — DE-PRIORITISED 2026-07-28, do not pick this up blind.**
-   Still the hard open problem (§15), and `tVoice` is still empty — the honest state
-   (§4). But the reasons for ranking it first were **measured and refuted** (finding
-   0209): it was built to the ruled design, run over the whole corpus, and written off
-   the same day. `most_voices` decided 0 of 1,226 selections, and gait, contour,
+1. ~~**Phase 3 voice separation**~~ — **EXCISED 2026-07-29, not queued.** It was
+   de-prioritised on 2026-07-28 after being built, run corpus-wide and written off
+   (finding 0209: `most_voices` decided 0 of 1,226 selections; gait, contour,
    archetype-bias, surface-rhythm and imitation all measure BETTER on unseparated
-   `(track, channel)` streams than on separated lines. Read 0209 before reopening this;
-   the entry condition is a measurement showing lines beat streams for some axis that
-   wants them, not the fact that §15 lists it as open.
+   `(track, channel)` streams than on separated lines). The operator then removed the
+   whole surface — `tVoice`, `tNote.voice`, `tEncoding.voices`, `voice_stamp`, phase 3
+   — because a defined-but-empty table still invites filtering on "proper lines", the
+   move that made every measurement worse. Spec §4a carries the reasoning and the
+   entry condition: **a measurement showing lines beat streams for a named axis**. Not
+   a queue slot, not "the spec lists it as open" — that sentence is gone too. Kept
+   here, struck, so its absence reads as a decision rather than an oversight.
 2. **The 229 unsegmented combined sources** — loaded and reported, never windowed on
    a guess: markers segment only 48 movements, and 13 of the 94 combined files (9
    WTC-II P&F) carry neither marker nor silence gap. All 94 have split siblings, so no

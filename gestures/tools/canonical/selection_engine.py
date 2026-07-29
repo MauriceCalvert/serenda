@@ -4,6 +4,13 @@ Loads selection_rules.yaml into frozen rule objects and applies them in order to
 movement's candidate encodings. The engine knows five KINDS, each a small pure
 function -- adding a criterion means adding a rule to the YAML, never an elif here.
 
+The `most_voices` kind is GONE with the voice excision (spec S4, 2026-07-29). It
+ranked on a count of inferred lines, and the criterion it wanted -- "more of the
+music resolved" -- was never measurable: it decided 0 of 1,226 selections while the
+column stayed NULL, and the pass that would have filled it degraded every axis it was
+measured against (finding 0209). `tracks` remains as the certain, GIVEN actuator
+count, admitted only as a ratio (S14) like every other count key.
+
 S14 is enforced at LOAD: a ranked key naming a raw count column without `ratio: true`
 is refused, because an encoding with a written-out repeat must not read as richer.
 """
@@ -19,7 +26,7 @@ import yaml
 # written-out repeat (S14). Admitted only as ratios over `notes`.
 _COUNT_COLUMNS = frozenset({"notes", "junk_notes", "duration_doubt",
                             "onsets_displaced", "tempo_events",
-                            "nonbinary_durations", "tracks", "voices",
+                            "nonbinary_durations", "tracks",
                             # tick bounds are a DURATION proxy: a window twice as
                             # long is not twice as good (S14, same reasoning).
                             "tick_lo", "tick_hi"})
@@ -29,9 +36,9 @@ _COUNT_COLUMNS = frozenset({"notes", "junk_notes", "duration_doubt",
 # without a word, so it is refused at load rather than silently ignored.
 RANKABLE = frozenset({"grid_class", "onsets_displaced", "duration_doubt",
                       "metre_reliable", "gate_constant", "onset_dispersion",
-                      "tempo_events", "nonbinary_durations", "notes", "voices",
+                      "tempo_events", "nonbinary_durations", "notes",
                       "tracks", "is_junk"})
-_KINDS = ("operator", "only_encoding", "ranked", "most_voices", "named_source",
+_KINDS = ("operator", "only_encoding", "ranked", "named_source",
           "fallback_lowest_source_id")
 _BWV_PREFIX = "bwv"          # the bare-catalogue filename family (design S1b)
 
@@ -120,19 +127,10 @@ def _named_source(candidates: list[dict]) -> list[dict]:
     return named or candidates
 
 
-def _most_voices(candidates: list[dict]) -> list[dict]:
-    known = [c for c in candidates if c.get("voices") is not None]
-    if not known:
-        return candidates
-    best = max(int(c["voices"]) for c in known)
-    return [c for c in known if int(c["voices"]) == best]
-
-
 _APPLIERS: dict[str, Callable[[list[dict], Rule], list[dict]]] = {
     "operator": lambda cands, rule: [c for c in cands if c.get("pinned")],
     "only_encoding": lambda cands, rule: cands if len(cands) == 1 else [],
     "ranked": lambda cands, rule: _ranked(cands, keys=rule.keys),
-    "most_voices": lambda cands, rule: _most_voices(cands),
     "named_source": lambda cands, rule: _named_source(cands),
     "fallback_lowest_source_id": lambda cands, rule: [
         min(cands, key=lambda c: int(c["source"]))],

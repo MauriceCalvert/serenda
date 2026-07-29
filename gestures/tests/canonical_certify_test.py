@@ -188,12 +188,6 @@ def check_a_stale_stamp_is_reported_not_failed(tmp_path) -> None:
     assert any("stale tNote.quantise_stamp stamps" in r for r in result.reports)
 
 
-def check_voices_disagreeing_with_tvoice_rows_fails_invariant_six(tmp_path) -> None:
-    conn, db_path, sources = build_valid(tmp_path)
-    conn.execute("UPDATE tEncoding SET voices = 3")
-    assert 6 in _invariants(_run(tmp_path, conn, db_path, sources))
-
-
 def check_gate_constant_differing_across_a_source_fails_invariant_six(
         tmp_path) -> None:
     conn, db_path, sources = build_valid(tmp_path)
@@ -217,19 +211,10 @@ def check_a_window_past_the_source_end_fails_invariant_seven(tmp_path) -> None:
     assert 7 in _invariants(_run(tmp_path, conn, db_path, sources))
 
 
-def check_a_foreign_encoding_voice_fails_invariant_eight(tmp_path) -> None:
-    conn, db_path, sources = build_valid(tmp_path)
-    conn.execute("INSERT INTO tMovement (work, ordinal, title, boundary_authority, "
-                 "boundary_confidence, derivation) VALUES (1, 2, '', 'filename', "
-                 "0.9, 1)")
-    conn.execute("INSERT INTO tEncoding (movement, source, tick_lo, tick_hi, tracks, "
-                 "notes, junk_notes, is_junk, is_canonical, canonical_reason) "
-                 "VALUES (2, 1, 100000, 100001, 1, 0, 0, 0, 1, 'only_encoding')")
-    conn.execute("INSERT INTO tVoice (encoding, idx, separation, confidence, "
-                 "derivation) VALUES (2, 0, 'test', 1.0, 1)")
-    conn.execute("UPDATE tEncoding SET voices = 1 WHERE ID = 2")
-    conn.execute("UPDATE tNote SET voice = 1 WHERE ID = 1")
-    assert 8 in _invariants(_run(tmp_path, conn, db_path, sources))
+# Invariant 8 (voice locality) is RETIRED with the voice excision (spec S4,
+# 2026-07-29), so its reject fixture is gone and the number is NOT reused. The guard
+# that replaced it is check_the_schema_exposes_no_voice_surface below: the old gate
+# policed where a voice assignment could live, the new one asserts there is nowhere.
 
 
 def check_is_junk_disagreeing_with_its_ratio_fails_invariant_nine(tmp_path) -> None:
