@@ -21,7 +21,7 @@ from pathlib import Path
 # The REAPER project generator + headless renderer (a tool, invoked as a subprocess
 # -- the domain never imports the infrastructure adapter, A006/A009).
 _REAPER_RENDER: Path = (
-    Path(__file__).resolve().parent.parent / "tools" / "reaper_render.py"
+    Path(__file__).resolve().parent.parent.parent / "tools" / "reaper_render.py"
 )
 
 

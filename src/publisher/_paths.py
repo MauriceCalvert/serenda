@@ -10,9 +10,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-# The repo root is the publisher package's grandparent; the engine sources live
-# under <root>/src.
-REPO_ROOT: Path = Path(__file__).resolve().parent.parent
+# The repo root is the publisher package's great-grandparent (src/publisher/_paths.py);
+# the engine sources live under <root>/src, i.e. this file's own grandparent.
+REPO_ROOT: Path = Path(__file__).resolve().parent.parent.parent
 
 
 def _canonical_publish_dir() -> Path:

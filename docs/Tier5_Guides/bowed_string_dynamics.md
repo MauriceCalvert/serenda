@@ -222,7 +222,7 @@ single-instrument / no-mix path.
 > the patch its fx_source actually loaded. The maps ship for all 12 VPO instruments
 > but stay **inert** until (a) the render uses `vpo_ks` and (b) that instrument's
 > `.rpp` loads the matching `-KS` patch (the manual REAPER step, §4 of
-> [`../../publisher/_readme.md`](../../publisher/_readme.md)). Add the map and author
+> [`../../src/publisher/_readme.md`](../../src/publisher/_readme.md)). Add the map and author
 > the patch together.
 
 ---
@@ -362,7 +362,7 @@ The method that found all of the above, reusable for any sampled instrument:
    the duck back for the consort.
 
 Renders for audition always go dry, mechanical `.mid` + `.flac` to `D:/Downloads`
-(never the `.rpp`); see [`../../publisher/_readme.md`](../../publisher/_readme.md).
+(never the `.rpp`); see [`../../src/publisher/_readme.md`](../../src/publisher/_readme.md).
 
 ---
 

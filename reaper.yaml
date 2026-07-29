@@ -1,5 +1,5 @@
 # REAPER host adapter (render_mix spec section 3). Only `executable` is genuinely
-# machine-specific; the fx_source projects are COMMITTED under publisher/fx_sources/
+# machine-specific; the fx_source projects are COMMITTED under src/publisher/fx_sources/
 # (repo-relative paths, resolved against the repo root by reaper_render._resolve_fx),
 # so the render setup travels with the repo. An absolute path still overrides per
 # machine (S3.1). Paths are validated at RENDER time, not load time.
@@ -27,34 +27,34 @@ fx_sources:
   # III/415 microtuning + a FLAC <RENDER_CFG>), authored once in REAPER (design
   # 8.2) and cloned across voices by tools/reaper_render.py.
   # -- keyboards --
-  harpsichord:      "publisher/fx_sources/harpsichord.rpp"      # VCSL "Harpsichord, Flemish - Full.sfz" (8'+4', operator 2026-07-09)
-  clavichord:       "publisher/fx_sources/clavichord.rpp"       # VCSL harpsichord (soft) stand-in
-  organ:            "publisher/fx_sources/organ.rpp"            # VCSL "Renaissance Organ"
-  piano:            "publisher/fx_sources/piano.rpp"            # VCSL "Grand Piano, Steinway B" (anachronistic, kept as an option)
+  harpsichord:      "src/publisher/fx_sources/harpsichord.rpp"      # VCSL "Harpsichord, Flemish - Full.sfz" (8'+4', operator 2026-07-09)
+  clavichord:       "src/publisher/fx_sources/clavichord.rpp"       # VCSL harpsichord (soft) stand-in
+  organ:            "src/publisher/fx_sources/organ.rpp"            # VCSL "Renaissance Organ"
+  piano:            "src/publisher/fx_sources/piano.rpp"            # VCSL "Grand Piano, Steinway B" (anachronistic, kept as an option)
   # -- bowed strings --
-  violin:           "publisher/fx_sources/violin.rpp"           # VPO Strings/1st-violin-SOLO-PERF
-  viola:            "publisher/fx_sources/viola.rpp"            # VPO Strings/viola-SOLO-PERF
-  cello:            "publisher/fx_sources/cello.rpp"            # VPO Strings/cello-SOLO-PERF
-  viol_treble:      "publisher/fx_sources/viol_treble.rpp"      # VPO Strings/viola-SOLO-PERF (viol stand-in)
-  viol_tenor:       "publisher/fx_sources/viol_tenor.rpp"       # VPO Strings/cello-SOLO-PERF (viol stand-in)
-  viol_bass:        "publisher/fx_sources/viol_bass.rpp"        # VPO cello-SOLO-PERF (viole de gambe stand-in)
-  violone:          "publisher/fx_sources/violone.rpp"          # VPO Strings/bass-SOLO-PERF (double-bass proxy)
+  violin:           "src/publisher/fx_sources/violin.rpp"           # VPO Strings/1st-violin-SOLO-PERF
+  viola:            "src/publisher/fx_sources/viola.rpp"            # VPO Strings/viola-SOLO-PERF
+  cello:            "src/publisher/fx_sources/cello.rpp"            # VPO Strings/cello-SOLO-PERF
+  viol_treble:      "src/publisher/fx_sources/viol_treble.rpp"      # VPO Strings/viola-SOLO-PERF (viol stand-in)
+  viol_tenor:       "src/publisher/fx_sources/viol_tenor.rpp"       # VPO Strings/cello-SOLO-PERF (viol stand-in)
+  viol_bass:        "src/publisher/fx_sources/viol_bass.rpp"        # VPO cello-SOLO-PERF (viole de gambe stand-in)
+  violone:          "src/publisher/fx_sources/violone.rpp"          # VPO Strings/bass-SOLO-PERF (double-bass proxy)
   # -- plucked --
-  harp:             "publisher/fx_sources/harp.rpp"             # VCSL "Concert Harp.sfz"
+  harp:             "src/publisher/fx_sources/harp.rpp"             # VCSL "Concert Harp.sfz"
   # -- winds --
-  recorder_soprano: "publisher/fx_sources/recorder_soprano.rpp" # VCSL Baroque Soprano Recorder - Sustain
-  recorder_alto:    "publisher/fx_sources/recorder_alto.rpp"    # VCSL Baroque Alto Recorder - Sustain
-  recorder_tenor:   "publisher/fx_sources/recorder_tenor.rpp"   # VCSL Baroque Tenor Recorder - Sustain
-  recorder_bass:    "publisher/fx_sources/recorder_bass.rpp"    # VCSL Baroque Bass Recorder - Sustain
-  flute_concert:    "publisher/fx_sources/flute_concert.rpp"    # VPO Woodwinds/flute-SOLO-PERF
-  oboe:             "publisher/fx_sources/oboe.rpp"             # VPO Woodwinds/oboe-SOLO-PERF
-  bassoon:          "publisher/fx_sources/bassoon.rpp"          # VPO Woodwinds/bassoon-SOLO-PERF
+  recorder_soprano: "src/publisher/fx_sources/recorder_soprano.rpp" # VCSL Baroque Soprano Recorder - Sustain
+  recorder_alto:    "src/publisher/fx_sources/recorder_alto.rpp"    # VCSL Baroque Alto Recorder - Sustain
+  recorder_tenor:   "src/publisher/fx_sources/recorder_tenor.rpp"   # VCSL Baroque Tenor Recorder - Sustain
+  recorder_bass:    "src/publisher/fx_sources/recorder_bass.rpp"    # VCSL Baroque Bass Recorder - Sustain
+  flute_concert:    "src/publisher/fx_sources/flute_concert.rpp"    # VPO Woodwinds/flute-SOLO-PERF
+  oboe:             "src/publisher/fx_sources/oboe.rpp"             # VPO Woodwinds/oboe-SOLO-PERF
+  bassoon:          "src/publisher/fx_sources/bassoon.rpp"          # VPO Woodwinds/bassoon-SOLO-PERF
   # -- natural brass --
-  horn_natural:     "publisher/fx_sources/horn_natural.rpp"     # VPO Brass/french-horn-SOLO-PERF (natural-horn proxy)
-  trumpet_natural:  "publisher/fx_sources/trumpet_natural.rpp"  # VPO Brass/trumpet-SOLO-PERF (natural-trumpet proxy)
+  horn_natural:     "src/publisher/fx_sources/horn_natural.rpp"     # VPO Brass/french-horn-SOLO-PERF (natural-horn proxy)
+  trumpet_natural:  "src/publisher/fx_sources/trumpet_natural.rpp"  # VPO Brass/trumpet-SOLO-PERF (natural-trumpet proxy)
 # reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ). null disables
 # reverb (per-voice `send` is then ignored). A repo-relative path is resolved
 # against the repo root (like fx_sources, via reaper_render._resolve_fx); an
 # absolute path overrides per machine. The room is configured once, by hand --
 # see docs/Tier5_Guides/reverb_setup.md. (section 5.4)
-reverb_bus:        "publisher/fx_sources/reverb_bus.rpp"   # St Margaret's Church (NCEM) IR
+reverb_bus:        "src/publisher/fx_sources/reverb_bus.rpp"   # St Margaret's Church (NCEM) IR

@@ -119,8 +119,8 @@ point.)
 Committed at:
 
 ```
-publisher/fx_sources/ir/st_margarets_ncem_r17_w.wav   (96 kHz mono, RT60 ~1.49 s)
-publisher/fx_sources/ir/ATTRIBUTION.txt               (the CC BY 4.0 credit)
+src/publisher/fx_sources/ir/st_margarets_ncem_r17_w.wav   (96 kHz mono, RT60 ~1.49 s)
+src/publisher/fx_sources/ir/ATTRIBUTION.txt               (the CC BY 4.0 credit)
 ```
 
 ### 3.3 Sourcing and licensing another IR
@@ -164,7 +164,7 @@ A convolution plugin stores the IR's **absolute path** inside the saved `.rpp`
 (just as the `fx_sources` bake absolute sample-library paths). So the IR must
 already sit at its **permanent** committed location before you load it, or the
 saved project points at a path that vanishes. Put the IR at
-`publisher/fx_sources/ir/<name>.wav` in the main checkout, then load it **from
+`src/publisher/fx_sources/ir/<name>.wav` in the main checkout, then load it **from
 there** in REAPER.
 
 ### 4.2 The track
@@ -184,7 +184,7 @@ generator writes the receives itself and strips items). FX chain, in order:
 3. **ReaEQ** — band 1 = **High Pass ~180 Hz**; last band = **High Shelf ~9 kHz,
    −4 dB**.
 
-Save as a **project** to `publisher/fx_sources/reverb_bus.rpp`. Its own
+Save as a **project** to `src/publisher/fx_sources/reverb_bus.rpp`. Its own
 render/FLAC settings are irrelevant — the render inherits those from the first
 instrument `fx_source`, never from the reverb bus.
 
@@ -203,7 +203,7 @@ just that one configured track; everything else in the project is ignored.
 In [`reaper.yaml`](../../reaper.yaml), point `reverb_bus` at the saved project:
 
 ```yaml
-reverb_bus: "publisher/fx_sources/reverb_bus.rpp"
+reverb_bus: "src/publisher/fx_sources/reverb_bus.rpp"
 ```
 
 `null` disables reverb entirely (no aux is built; per-voice `send` is ignored) —
@@ -240,7 +240,7 @@ together, headless, so the whole thing is reproducible from the `.rpp` without
 re-triggering the samplers.
 
 Entry point: [`tools/reaper_render.py`](../../tools/reaper_render.py) (invoked by
-[`publisher/render.py`](../../publisher/render.py) `render_flac`). Given a
+[`src/publisher/render.py`](../../src/publisher/render.py) `render_flac`). Given a
 performance `.human.mid` and an consort:
 
 1. Each voice becomes a track cloned from its `fx_sources` prototype, with the

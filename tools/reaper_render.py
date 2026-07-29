@@ -46,7 +46,7 @@ logger: logging.Logger = logging.getLogger("reaper_render")
 def _resolve_fx(rpp: str) -> Path:
     """Resolve an fx_source path from reaper.yaml: an absolute path as-is, else
     relative to the repo ROOT -- so committed, repo-relative fx_sources
-    (publisher/fx_sources/*.rpp) work from any cwd or clone location, while an
+    (src/publisher/fx_sources/*.rpp) work from any cwd or clone location, while an
     absolute machine-specific path still overrides per machine (reaper.yaml S3.1)."""
     p: Path = Path(rpp)
     return p if p.is_absolute() else (_ROOT / p)

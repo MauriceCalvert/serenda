@@ -1,22 +1,20 @@
-"""Falsifiable tests for the publisher package: scala parsing, the Werckmeister-III
-.scl temperament, publish naming, and the resolved-brief dumper.
+"""Falsifiable tests for the publisher's scala/temperament parsing and publish naming.
 
-Each validator ships with a fixture it must REJECT (a malformed .scl, an
-un-YAML-able brief leaf), so a checker that never fails cannot slip through.
+Each validator ships with a fixture it must REJECT (a malformed .scl), so a checker
+that never fails cannot slip through. The bundle-side concerns -- brief dumping, FLAC
+Vorbis comments, the render command -- live in publisher_bundle_test.py; this module
+was split at that seam when the package moved under src/ (M008 module cap).
 """
 
 import math
-import struct
 from datetime import date
-from fractions import Fraction
 from pathlib import Path
 
 import pytest
-import yaml
 
-from publisher import brief_dump, flac_tags, naming, render, scala
+from publisher import naming, scala
 
-_WERCK3: Path = Path(__file__).resolve().parent.parent / "publisher" / "werck3.scl"
+_WERCK3: Path = Path(__file__).resolve().parent.parent / "src" / "publisher" / "werck3.scl"
 
 
 # --------------------------------------------------------------------------- #
@@ -134,101 +132,9 @@ def check_roman_date() -> None:
     assert naming.roman_date(date(2026, 12, 31)) == "31 XII 2026"
 
 
-# --------------------------------------------------------------------------- #
-# Resolved-brief dumper
-# --------------------------------------------------------------------------- #
-def _resolve_prelude():
-    from brief.brief_resolver import resolve
-    from driver_scoring import AFFECTS_DIR, GENRES_DIR
-    return resolve(
-        genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
-        brief={"genre": "prelude", "home_key": "C", "seed": 42},
-    )
-
-
-def check_brief_dump_roundtrip(tmp_path: Path) -> None:
-    rb = _resolve_prelude()
-    out = brief_dump.dump_brief(rb, tmp_path / "x.brief")
-    loaded = yaml.safe_load(out.read_text(encoding="utf-8"))
-    assert loaded["genre"] == "prelude"
-    assert loaded["home_key"] == "C"
-    assert loaded["metre"] == [4, 4]                 # tuple -> list
-    assert Fraction(loaded["anacrusis"]) == rb.anacrusis  # Fraction -> str, round-trips
-    assert loaded["seed"] == 42
-
-
-def check_brief_dump_rejects_unyamlable() -> None:
-    with pytest.raises(AssertionError):
-        brief_dump._yamlify({"bad": {1, 2, 3}})       # a set is not YAML-safe here
-
-
-# --------------------------------------------------------------------------- #
-# FLAC Vorbis-comment metadata
-# --------------------------------------------------------------------------- #
-def _minimal_flac(*, with_comment: bool) -> tuple[bytes, bytes]:
-    """A tiny valid-shaped FLAC: 'fLaC' + STREAMINFO (+ optional VORBIS_COMMENT)
-    + fake audio frames. Returns (bytes, audio_tail)."""
-    out = bytearray(b"fLaC")
-    streaminfo = bytes(34)
-    audio = b"AUDIOFRAMES-DEADBEEF"
-    if with_comment:
-        out += bytes([0x00]) + len(streaminfo).to_bytes(3, "big") + streaminfo
-        vc = struct.pack("<I", 7) + b"libtest" + struct.pack("<I", 0)
-        out += bytes([0x80 | 4]) + len(vc).to_bytes(3, "big") + vc
-    else:
-        out += bytes([0x80]) + len(streaminfo).to_bytes(3, "big") + streaminfo
-    return bytes(out) + audio, audio
-
-
-def check_flac_tags_roundtrip(tmp_path: Path) -> None:
-    composer = "S" + chr(0xE9) + "renda"              # "Serenda" with acute e (UTF-8)
-    data, audio = _minimal_flac(with_comment=True)
-    p = tmp_path / "x.flac"
-    p.write_bytes(data)
-    tags = {"TITLE": "Prelude in C Major", "COMPOSER": composer,
-            "ARTIST": composer, "GENRE": "Prelude", "DATE": "2026/07/06"}
-    flac_tags.write_vorbis_comments(p, tags)
-    assert flac_tags.read_vorbis_comments(p) == tags   # UTF-8 acute-e round-trips
-    assert p.read_bytes()[:4] == b"fLaC"
-    assert p.read_bytes().endswith(audio)              # audio frames byte-preserved
-
-
-def check_flac_tags_inserted_when_absent(tmp_path: Path) -> None:
-    data, audio = _minimal_flac(with_comment=False)   # STREAMINFO only, no comment block
-    p = tmp_path / "y.flac"
-    p.write_bytes(data)
-    flac_tags.write_vorbis_comments(p, {"TITLE": "Minuet in G Major"})
-    assert flac_tags.read_vorbis_comments(p) == {"TITLE": "Minuet in G Major"}
-    assert p.read_bytes().endswith(audio)
-
-
-def check_flac_tags_rejects_non_flac(tmp_path: Path) -> None:
-    p = tmp_path / "bad.flac"
-    p.write_bytes(b"NOTaFLACstream")
-    with pytest.raises(AssertionError):
-        flac_tags.write_vorbis_comments(p, {"TITLE": "x"})
-
-
 def check_piece_title() -> None:
     assert naming.piece_title(genre="prelude", home_key="C", mode="major") \
         == "Prelude in C Major"
     assert naming.piece_title(genre="chaconne", home_key="Am", mode="minor") \
         == "Chaconne in A Minor"
 
-
-# --------------------------------------------------------------------------- #
-# Render command wiring (the --reverb / --no-reverb passthrough)
-# --------------------------------------------------------------------------- #
-def check_render_cmd_reverb_on_is_the_default(tmp_path: Path) -> None:
-    cmd = render._render_cmd(
-        human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
-        consort="harpsichord", reaper_config=None, reverb=True)
-    assert "--no-reverb" not in cmd            # reverb on: no dry flag
-    assert cmd[cmd.index("--consort") + 1] == "harpsichord"
-
-
-def check_render_cmd_no_reverb_appends_the_dry_flag(tmp_path: Path) -> None:
-    cmd = render._render_cmd(
-        human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
-        consort="harpsichord", reaper_config=None, reverb=False)
-    assert "--no-reverb" in cmd                # reverb off: dry-render flag appended

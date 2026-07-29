@@ -226,8 +226,8 @@ def check_reverb_bus_resolves_relative_against_repo_root() -> None:
     # fx_sources), so the render finds it from any cwd -- not the raw cwd-relative
     # Path it used to be. Falsifiable: a resolver that returns the bare relative
     # path (the old behaviour) fails this.
-    resolved = rr._resolve_fx("publisher/fx_sources/reverb_bus.rpp")
-    assert resolved == rr._ROOT / "publisher" / "fx_sources" / "reverb_bus.rpp"
+    resolved = rr._resolve_fx("src/publisher/fx_sources/reverb_bus.rpp")
+    assert resolved == rr._ROOT / "src" / "publisher" / "fx_sources" / "reverb_bus.rpp"
     assert resolved.is_absolute()
 
 

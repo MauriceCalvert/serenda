@@ -11,9 +11,9 @@ binary state cannot be authored as data, so it stays a human step — everything
 else is generated from it. Read [§4](#4-the-one-manual-step-authoring-an-fx_source-rpp)
 for that; it's the part you actually *do*.
 
-Normative spec: [`../docs/Tier4_Specs/render_mix.md`](../docs/Tier4_Specs/render_mix.md).
-Design: [`../docs/Tier3_Design/render_mix_model.md`](../docs/Tier3_Design/render_mix_model.md).
-Reverb: [`../docs/Tier5_Guides/reverb_setup.md`](../docs/Tier5_Guides/reverb_setup.md).
+Normative spec: [`../../docs/Tier4_Specs/render_mix.md`](../../docs/Tier4_Specs/render_mix.md).
+Design: [`../../docs/Tier3_Design/render_mix_model.md`](../../docs/Tier3_Design/render_mix_model.md).
+Reverb: [`../../docs/Tier5_Guides/reverb_setup.md`](../../docs/Tier5_Guides/reverb_setup.md).
 This file is the *operational* overview and how-to; those are the *what-must-hold*.
 
 ---
@@ -30,7 +30,7 @@ This file is the *operational* overview and how-to; those are the *what-must-hol
 ```
 
 - **Compose** is the engine's job (`src/`, driven by
-  [`../tools/compose.py`](../tools/compose.py)). It is deterministic and
+  [`../../tools/compose.py`](../../tools/compose.py)). It is deterministic and
   timbre-agnostic — it emits notes, not sounds.
 - **Render** voices a performance `.human.mid` through an **consort** of
   per-voice Sforzando instruments and records it to FLAC, headless, in REAPER.
@@ -55,18 +55,18 @@ Since 2026-07-12 every piece shares **one stem name** (`violin`, `recorder_alto`
 
 | Layer | Where | What it holds | Side |
 |---|---|---|---|
-| **Playability** | [`../data/instruments/<stem>.yaml`](../data/instruments) | compass + reach (the octave/compass clamp) | compose |
+| **Playability** | [`../../data/instruments/<stem>.yaml`](../../data/instruments) | compass + reach (the octave/compass clamp) | compose |
 | **Timbre** | [`fx_sources/<stem>.rpp`](fx_sources) | the opaque Sforzando state: SFZ + tuning + FLAC cfg | render |
-| **Articulation** | [`../data/humanisation/mix/<stem>.yaml`](../data/humanisation/mix) | played-length `fill` + attack per articulation label | render |
-| **Host map** | [`../reaper.yaml`](../reaper.yaml) `fx_sources` | stem → the `.rpp` path | render |
-| **Binding** | [`../data/consorts/<name>.yaml`](../data/consorts) | one voice → {instrument, mix, pan, send, level_db} | render |
+| **Articulation** | [`../../data/humanisation/mix/<stem>.yaml`](../../data/humanisation/mix) | played-length `fill` + attack per articulation label | render |
+| **Host map** | [`../../reaper.yaml`](../../reaper.yaml) `fx_sources` | stem → the `.rpp` path | render |
+| **Binding** | [`../../data/consorts/<name>.yaml`](../../data/consorts) | one voice → {instrument, mix, pan, send, level_db} | render |
 
 The split is deliberate: **playability** feeds the planner (an instrument can be
 *composed for* without a sample); **timbre + articulation** are pure render
 concerns that never touch a note. See the tessitura reference for the full
 instrument compass chart:
-[`../docs/Tier6_Reference/baroque_tessiture.md`](../docs/Tier6_Reference/baroque_tessiture.md)
-(regenerate it with [`../tools/tessiture_chart.py`](../tools/tessiture_chart.py)).
+[`../../docs/Tier6_Reference/baroque_tessiture.md`](../../docs/Tier6_Reference/baroque_tessiture.md)
+(regenerate it with [`../../tools/tessiture_chart.py`](../../tools/tessiture_chart.py)).
 
 ---
 
@@ -84,7 +84,7 @@ instrument compass chart:
 | `brief_dump.py`, `_paths.py` | resolved-brief serialisation; path bootstrap. |
 
 The actual render engine — the REAPER project generator + headless
-`-renderproject` — is **not** here; it's [`../tools/reaper_render.py`](../tools/reaper_render.py)
+`-renderproject` — is **not** here; it's [`../../tools/reaper_render.py`](../../tools/reaper_render.py)
 (a tool, invoked as a subprocess so the domain never imports the infrastructure
 adapter, A009).
 
@@ -138,7 +138,7 @@ That's it. No panning, channels, MIDI, or reverb — all generated.
 
 The sample libraries are **VPO3** (`P:/Virtual-Playing-Orchestra3/`, orchestral)
 and **VCSL** (`P:/VCSL-1.2.2-RC/`, baroque-specific). The exact patch each
-`fx_source` loads is noted inline in [`../reaper.yaml`](../reaper.yaml). Use the
+`fx_source` loads is noted inline in [`../../reaper.yaml`](../../reaper.yaml). Use the
 plain `-SOLO-PERF` (sustain) VPO patches — not `-SEC` (section), `-staccato`, or
 `-KS` (keyswitch, which Sérenda never triggers).
 
@@ -169,7 +169,7 @@ descriptor, `[0,1]`) sets its **apparent distance**: more send = further back.
 There is exactly **one** room ([`fx_sources/reverb_bus.rpp`](fx_sources) +
 `fx_sources/ir/`), configured once by hand; the generator clones it and routes one
 `AUXRECV` per voice. Full concept, IR sourcing, and the one-time bus build:
-[`../docs/Tier5_Guides/reverb_setup.md`](../docs/Tier5_Guides/reverb_setup.md).
+[`../../docs/Tier5_Guides/reverb_setup.md`](../../docs/Tier5_Guides/reverb_setup.md).
 Reverb is **on by default**; render `--no-reverb` for a dry mix.
 
 ---
@@ -232,11 +232,11 @@ must exist under **one stem name**:
 3. **Articulation** — `data/humanisation/mix/<stem>.yaml` (model it on a
    same-family sibling: bowed strings sustain, winds are tongued, plucked rings).
 4. **Host map** — add `<stem>: "publisher/fx_sources/<stem>.rpp"` to
-   [`../reaper.yaml`](../reaper.yaml) `fx_sources`.
+   [`../../reaper.yaml`](../../reaper.yaml) `fx_sources`.
 5. **Binding** — reference it from an consort in `data/consorts/` (`instrument`
    and `mix` both = `<stem>`), with its `pan` / `send` / `level_db`.
 
-The inventory guard [`../tests/forces_playability_test.py`](../tests/forces_playability_test.py)
+The inventory guard [`../../tests/instrumentation_playability_test.py`](../../tests/instrumentation_playability_test.py)
 checks the playability library is complete and correctly shaped; keep it and the
 tessitura docs in sync when the instrument set changes.
 
@@ -258,11 +258,11 @@ tessitura docs in sync when the instrument set changes.
 
 ## 10. References
 
-- Spec: [`../docs/Tier4_Specs/render_mix.md`](../docs/Tier4_Specs/render_mix.md)
+- Spec: [`../../docs/Tier4_Specs/render_mix.md`](../../docs/Tier4_Specs/render_mix.md)
   (§1 articulation, §3 host, §5.4 reverb bus, §5.5 per-voice tracks).
-- Design: [`../docs/Tier3_Design/render_mix_model.md`](../docs/Tier3_Design/render_mix_model.md).
-- Reverb how-to: [`../docs/Tier5_Guides/reverb_setup.md`](../docs/Tier5_Guides/reverb_setup.md).
-- Render engine: [`../tools/reaper_render.py`](../tools/reaper_render.py) ·
-  host adapter [`../src/mix/reaper_host.py`](../src/mix/reaper_host.py) ·
-  articulation [`../src/mix/instrument_mix.py`](../src/mix/instrument_mix.py).
-- Instrument compass chart: [`../docs/Tier6_Reference/baroque_tessiture.md`](../docs/Tier6_Reference/baroque_tessiture.md).
+- Design: [`../../docs/Tier3_Design/render_mix_model.md`](../../docs/Tier3_Design/render_mix_model.md).
+- Reverb how-to: [`../../docs/Tier5_Guides/reverb_setup.md`](../../docs/Tier5_Guides/reverb_setup.md).
+- Render engine: [`../../tools/reaper_render.py`](../../tools/reaper_render.py) ·
+  host adapter [`../../src/mix/reaper_host.py`](../../src/mix/reaper_host.py) ·
+  articulation [`../../src/mix/instrument_mix.py`](../../src/mix/instrument_mix.py).
+- Instrument compass chart: [`../../docs/Tier6_Reference/baroque_tessiture.md`](../../docs/Tier6_Reference/baroque_tessiture.md).

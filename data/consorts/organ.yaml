@@ -1,6 +1,6 @@
 # Solo organ -- one instrument, both hands (render_mix spec section 2), for the
 # 2-voice keyboard genres. Both voices bind the SAME organ instrument / mix /
-# fx_source (reaper.yaml -> publisher/fx_sources/organ.rpp, VCSL "Renaissance
+# fx_source (reaper.yaml -> src/publisher/fx_sources/organ.rpp, VCSL "Renaissance
 # Organ", Werckmeister III / A4=415, FLAC); reaper_render clones the one saved
 # track per hand's MIDI channel. Pipes sustain and are velocity-flat, so the ONLY
 # balance lever is the static seat: the LEFT hand (voice 1, the bass) sits -3 dB

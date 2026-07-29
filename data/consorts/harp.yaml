@@ -1,6 +1,6 @@
 # Solo harp -- one instrument, both hands (render_mix spec section 2), for the
 # 2-voice keyboard-style genres. Both voices bind the SAME harp instrument / mix /
-# fx_source (reaper.yaml -> publisher/fx_sources/harp.rpp, VCSL "Concert Harp",
+# fx_source (reaper.yaml -> src/publisher/fx_sources/harp.rpp, VCSL "Concert Harp",
 # Werckmeister III / A4=415, FLAC); reaper_render clones that one saved track per
 # hand's MIDI channel. Both hands sit centre (one instrument) with a uniform room
 # send. level_db: the LEFT hand (voice 1, the bass) is seated -3 dB under the right
