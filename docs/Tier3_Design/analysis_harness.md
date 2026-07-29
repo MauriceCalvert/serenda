@@ -306,7 +306,7 @@ format, and the dossier is a *view*, not a hand-write.
 - **The structured spine is JSON, in two families.** The opening and form workflows each
   define their own `PROFILE`/`TAXONOMY`/`VOCAB` under the *same names* but with *incompatible*
   fields (opening `PROFILE` carries `head_gesture`/`figuration_cells`/…; form `PROFILE`
-  carries `form_scheme`/`sections`/…). So `analysis/contract/schema.py` needs **paired variants** —
+  carries `form_scheme`/`sections`/…). So `analysis/contract/contract_schema.py` needs **paired variants** —
   `OpeningProfile`/`FormProfile`, `OpeningTaxonomy`/`FormTaxonomy`, … (plus `Reuse`/`Pick`) —
   with a run-kind discriminator on the `Result`; there is no single "one definition, two
   surfaces". The opening run returns `{profiles, taxonomy, vocab, reuse, verds}`, the form run
@@ -453,7 +453,7 @@ tree.
 digest → workflow. *Validator:* empty-`feats` throws; a Telemann re-run reproduces the
 five archetypes.
 
-**Phase D — output contract.** `analysis/contract/schema.py` + `dossier.py` + the `Synthesis`
+**Phase D — output contract.** `analysis/contract/contract_schema.py` + `dossier.py` + the `Synthesis`
 phase. *Validator:* round-trips the two existing Telemann JSONs; rejects a
 missing-required-field fixture.
 

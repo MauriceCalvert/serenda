@@ -1,6 +1,5 @@
 """Tests for sg_rhythm_enum: partition-based rhythm pattern enumeration."""
 
-import os
 from fractions import Fraction
 
 from theory.sg_constants import VALID_DURATIONS
@@ -302,36 +301,5 @@ def check_complementarity_single_onset() -> None:
     assert score == 0.0, f"Expected score = 0.0, got {score}"
 
 
-# ---------------------------------------------------------------------------
-# Infrastructure stubs
-# ---------------------------------------------------------------------------
-
-
-def check_init_empty() -> None:
-    """L018: src/__init__.py must be empty (no re-exports)."""
-    from pathlib import Path
-    init_path = Path(__file__).parent.parent / "src" / "__init__.py"
-    content = init_path.read_text(encoding="utf-8").strip()
-    assert content == "", f"src/__init__.py must be empty, found: {content!r}"
-
-
-def check_filenames_unique() -> None:
-    """M006: no two .py files under src/ share the same basename."""
-    seen: dict[str, str] = {}
-    src_root: str = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "src",
-    )
-    for dirpath, _dirnames, filenames in os.walk(src_root):
-        for filename in filenames:
-            if not filename.endswith(".py"):
-                continue
-            if filename == "__init__.py":
-                continue
-            full: str = os.path.join(dirpath, filename)
-            if filename in seen:
-                assert False, (
-                    f"Duplicate basename {filename!r}: "
-                    f"{seen[filename]} and {full}"
-                )
-            seen[filename] = full
+# Infrastructure tests (L018 src/__init__ empty, M006 basename uniqueness) live
+# once in workflow/tools/lawcheck/lawcheck_test.py, beside the checkers they call.

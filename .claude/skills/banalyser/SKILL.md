@@ -71,7 +71,7 @@ Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the s
 result `{profiles, taxonomy, vocab, [reuse,] verds}`.
 
 **4. Persist the outputs** under `docs/Tier3_Design/<name>_analysis/`:
-- the structured `result.json` (the checkable record; validate it with `analysis/contract/schema.py`);
+- the structured `result.json` (the checkable record; validate it with `analysis/contract/contract_schema.py`);
 - `dossier.md` — the workflow's synthesised `dossier`, or the deterministic fallback:
   `python -m analysis.contract.dossier --kind opening|form --result <result.json> --out dossier.md`.
 

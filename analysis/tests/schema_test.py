@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from analysis.contract.schema import load
+from analysis.contract.contract_schema import load
 
 
 def check_unknown_kind_throws() -> None:

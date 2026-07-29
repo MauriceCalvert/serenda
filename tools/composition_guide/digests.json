@@ -4908,7 +4908,7 @@
     "gloss": "The frozen value types shared by loader + miner: OpeningNote(midi, bar, coarse_duration, fine_duration, on_grid) and PieceOpening(piece_id, source_file, key, notes); plus snap_to_grid / is_on_grid."
    },
    {
-    "name": "gestures/pipeline/keys.py : build_key",
+    "name": "gestures/pipeline/inferred_keys.py : build_key",
     "gloss": "Builds a diatonic Key from an inferred (pitch-name, mode) header pair; asserts on an unknown inferpitch. tonic_name/mode_name label a figure's habitat."
    },
    {
@@ -5007,7 +5007,7 @@
    "gestures/pipeline/bridge.py",
    "gestures/pipeline/vocab_emit.py",
    "gestures/pipeline/opening.py",
-   "gestures/pipeline/keys.py",
+   "gestures/pipeline/inferred_keys.py",
    "gestures/pipeline/constants.py",
    "gestures/vocab/shared_gestures.yaml",
    "analysis/worksets/telemann_fantaisie.yaml",

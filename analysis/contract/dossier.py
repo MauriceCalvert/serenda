@@ -12,7 +12,7 @@ import argparse
 import json
 import sys
 
-from analysis.contract.schema import load
+from analysis.contract.contract_schema import load
 
 
 def _lines_opening(r) -> list[str]:

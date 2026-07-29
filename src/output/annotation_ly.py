@@ -14,7 +14,7 @@ from fractions import Fraction
 
 from annotation import vocab
 from annotation.model import Annotation, Span
-from annotation.render import marks_by_bar
+from annotation.annotation_render import marks_by_bar
 from output.bar_geometry import BarGeometry
 
 

@@ -24,7 +24,7 @@ def build_harmony(db_path: str, run_date: str) -> dict[str, int]:
     """Populate ``tHarmony`` for every piece; return {'pieces','spans'}."""
     conn = sqlite3.connect(db_path, timeout=60)
     assert _has_table(conn, "tSlice"), "tSlice missing -- run the Tier-1 decorator first"
-    assert _has_table(conn, "tKeyArea"), "tKeyArea missing -- run interpret.build first"
+    assert _has_table(conn, "tKeyArea"), "tKeyArea missing -- run interpret.interpret_build first"
     harmony_schema.rebuild_harmony(conn)
     report = {"pieces": 0, "spans": 0}
     for pid in piece_ids(conn):

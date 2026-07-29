@@ -1,30 +1,11 @@
-"""Tests for key_journey_resolver, plus mandatory infrastructure tests (L018, M006)."""
-from pathlib import Path
-
+"""Tests for key_journey_resolver."""
 import pytest
 
 from planner.key_journey_resolver import resolve_journey, truncate_journey
 
 
-# ---------------------------------------------------------------------------
-# Infrastructure tests (mandatory: first test file carries these per todo.md)
-# ---------------------------------------------------------------------------
-
-def check_init_empty() -> None:
-    """src/__init__.py must be empty (L018)."""
-    init_path = Path(__file__).parent.parent / "src" / "__init__.py"
-    content = init_path.read_text(encoding="utf-8").strip()
-    assert content == "", f"src/__init__.py must be empty, found: {content!r}"
-
-
-def check_filenames_unique() -> None:
-    """No two .py files under src/ may share the same basename (M006)."""
-    src_root = Path(__file__).parent.parent / "src"
-    names = [p.name for p in src_root.rglob("*.py") if p.name != "__init__.py"]
-    assert len(names) == len(set(names)), (
-        "Duplicate filenames: "
-        + str([n for n in names if names.count(n) > 1])
-    )
+# Infrastructure tests (L018 src/__init__ empty, M006 basename uniqueness) live
+# once in workflow/tools/lawcheck/lawcheck_test.py, beside the checkers they call.
 
 
 # ---------------------------------------------------------------------------

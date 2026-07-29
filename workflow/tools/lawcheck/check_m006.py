@@ -27,13 +27,23 @@ def check(*, path: str, source: str) -> list[Violation]:
 
 
 def check_paths(*, paths: list[str]) -> list[Violation]:
-    """Flag every NEW file whose basename collides with another NEW file's basename."""
-    by_name: dict[str, list[str]] = defaultdict(list)
+    """Flag every NEW file whose basename collides with another NEW file's basename.
+
+    Grouping happens BEFORE dating: a basename nothing else shares can never violate,
+    whatever its age, so it needs no git call. That ordering is what makes a whole-tree
+    sweep affordable -- gitdate shells out per path, and on this repo a name-first pass
+    dates a few dozen files instead of a few thousand. The result is identical: a group
+    is flagged only when two or more of its members are NEW.
+    """
+    all_by_name: dict[str, list[str]] = defaultdict(list)
     for raw in paths:
         name = Path(raw).name
-        if name == _EXEMPT or not gitdate.is_new(path=raw):
-            continue
-        by_name[name].append(raw)
+        if name != _EXEMPT:
+            all_by_name[name].append(raw)
+    by_name: dict[str, list[str]] = {
+        name: [raw for raw in group if gitdate.is_new(path=raw)]
+        for name, group in all_by_name.items() if len(group) > 1
+    }
     out: list[Violation] = []
     for name, group in by_name.items():
         if len(group) < 2:

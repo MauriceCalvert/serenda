@@ -23,7 +23,7 @@ from source.diatonic.core.note import DiatonicNote
 from source.diatonic.core.pattern import DiatonicPattern
 
 from pipeline.constants import HEAD_WINDOW_LENGTHS
-from pipeline.keys import mode_name, tonic_name
+from pipeline.inferred_keys import mode_name, tonic_name
 from pipeline.opening import OpeningNote, PieceOpening
 
 

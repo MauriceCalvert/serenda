@@ -15,7 +15,7 @@ from source.diatonic.core.key import Key
 from source.utility.quantise import quantise_duration
 
 from pipeline.constants import RHYTHM_GRID
-from pipeline.keys import build_key
+from pipeline.inferred_keys import build_key
 from pipeline.opening import OpeningNote, PieceOpening, is_on_grid, snap_to_grid
 
 _DEFAULT_TIME: Tuple[int, int] = (4, 4)
