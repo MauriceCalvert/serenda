@@ -1,18 +1,18 @@
-# rtsf — the chromatic harmonic planner
+# chromatic — the chromatic harmonic planner
 
 An implementation of `docs/Tier3_Design/chromatic_planner.md`: the four-layer,
 top-down chromatic planner for the M4 fantasia model. The deliverable is a set
-of listenable `.mid` files in `rtsf/out/`.
+of listenable `.mid` files in `src/chromatic/out/`.
 
-Everything for this component lives under `rtsf/` (operator instruction). It
+Everything for this component lives under `src/chromatic/`. It
 reuses the shipped engine through narrow seams — the domain types, the
 chord-pitch helpers, the figure-over-bass renderer, the humanisation pass and
 the MIDI writer — and adds nothing to `src/`.
 
 ## Run
 
-    python rtsf/generate.py            # writes rtsf/out/*.mid (+ .note .trace .json)
-    python -m pytest rtsf/tests        # the per-layer falsifiable fixtures
+    python -m chromatic.generate       # writes src/chromatic/out/*.mid (+ .note .trace .json)
+    python -m pytest tests/chromatic   # the per-layer falsifiable fixtures
 
 Each `.mid` ships with a mechanical `.note`, a `.trace` (D003) and a `.json`
 provenance record (seed + chosen derivation + score breakdown), so every
@@ -66,10 +66,10 @@ reliably exclude the cliché and noise poles; the interior ranking is the ear's.
 
 ## Deviations from the project laws (sandbox)
 
-This component is sandboxed under `rtsf/` per operator instruction, so two
+This component is a self-contained package under `src/chromatic/`, so two
 project conventions are relaxed *within it*: its constants live in
 `chromatic/constants.py` rather than `common/constants.py`, and its grammar
-data lives under `rtsf/data/`. The dual-tension arc is kept as a local
+data lives under `src/chromatic/data/`. The dual-tension arc is kept as a local
 `PlannedArc` rather than retrofitted onto the shipped `DramaturgicArc` — the
 design (§8) flags widening `FormalPlan` as an architecture gap to file, not to
 branch in place.

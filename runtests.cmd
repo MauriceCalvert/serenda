@@ -1,21 +1,20 @@
 @echo off
 REM Serenda full test suite -- EVERY location in the repo that holds tests.
 REM
-REM Seven roots. They are separate because each needs a different sys.path: the
+REM Six roots. They are separate because each needs a different sys.path: the
 REM engine roots have their own pytest.ini pythonpath, and the three tool roots
 REM put their OWN directory on the path (their modules import each other as flat
 REM siblings), so each must run with that directory as cwd.
 REM
-REM   tests\                 -> pythonpath=src .   the engine suite
+REM   tests\                 -> pythonpath=src .   the engine suite (incl. chromatic\)
 REM   analysis\tests\        -> pythonpath=src .   the analysis harness
 REM   gestures\tests\        -> pythonpath=.       run from gestures\
-REM   rtsf\tests\            -> conftest inserts src\ + rtsf\
 REM   workflow\tools\        -> flat script dir (includes lawcheck\)
 REM   tools\lab\             -> flat script dir
 REM   tools\callgraph\       -> flat script dir
 REM
 REM Until 2026-07-29 this ran the first two ONLY, so 45 test files across five
-REM roots were never executed by "the full suite" -- which is how rtsf\ came to
+REM roots were never executed by "the full suite" -- which is how the chromatic prototype came to
 REM sit with three collection errors and tools\lab\subject_runner.py with two
 REM dead imports (#0212), both unnoticed. Add a root here when you add tests.
 REM
@@ -27,7 +26,6 @@ set FAIL=0
 call :suite "engine"    "%~dp0."                tests           %*
 call :suite "analysis"  "%~dp0."                analysis\tests  %*
 call :suite "gestures"  "%~dp0gestures"         tests           %*
-call :suite "chromatic" "%~dp0rtsf"             tests           %*
 call :suite "workflow"  "%~dp0workflow\tools"   .               %*
 call :suite "lab"       "%~dp0tools\lab"        .               %*
 call :suite "callgraph" "%~dp0tools\callgraph"  .               %*

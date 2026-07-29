@@ -1,8 +1,8 @@
 """Driver: plan a set of chromatic fantasia panels and write them as .mid.
 
 Run from the repo root:
-    python rtsf/generate.py
-    python rtsf/generate.py --out rtsf/out --draws 32
+    python -m chromatic.generate
+    python -m chromatic.generate --out src/chromatic/out --draws 32
 
 This IS the composition pipeline for the chromatic planner (not a test): it
 runs all four layers (grammar -> geometry -> selector -> arc) to select the
@@ -18,11 +18,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-_RTSF: Path = Path(__file__).resolve().parent
-_SRC: Path = _RTSF.parent / "src"
-for _p in (_SRC, _RTSF):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+_HERE: Path = Path(__file__).resolve().parent    # src/chromatic/
 
 from common.domain import Scoring
 from driver import keyboard_scoring
@@ -42,7 +38,7 @@ from chromatic.panel_render import write_panel
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-_DEFAULT_OUT: Path = _RTSF / "out"
+_DEFAULT_OUT: Path = _HERE / "out"
 
 
 @dataclass(frozen=True)

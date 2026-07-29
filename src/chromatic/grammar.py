@@ -42,7 +42,7 @@ from chromatic.keys import apply_transform
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-_HERE: Path = Path(__file__).resolve().parent.parent   # rtsf/
+_HERE: Path = Path(__file__).resolve().parent          # src/chromatic/
 _GRAMMAR_PATH: Path = _HERE.joinpath(*GRAMMAR_PATH_PARTS)
 
 _GRAMMAR_CACHE: tuple[Production, ...] | None = None

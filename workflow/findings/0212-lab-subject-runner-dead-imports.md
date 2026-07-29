@@ -65,7 +65,7 @@ tools/lab/subject_runner.py:159: [L019] non-ASCII (L019)
 tools/lab/subject_runner.py:184: [L019] non-ASCII (L019)
 ```
 
-This is one instance of a pattern worth naming as a class. Four files are currently
+This is one instance of a pattern worth naming as a class. Five files are currently
 untouchable -- a one-line edit to any of them is gated behind an unrelated repair:
 
 | file | blocks on | why it came up |
@@ -74,11 +74,18 @@ untouchable -- a one-line edit to any of them is gated behind an unrelated repai
 | `tools/allgenres.py` | M008 (115 SLOC, cap 80) | an import rename |
 | `tests/publisher_test.py` | M008 (112 SLOC, cap 80) | an import rename |
 | `gestures/run_mini.py` | L016 x6 (`print` in `main()`, not in the `__main__` guard) | a corpus-path move |
+| `tools/bach_ruler.py` | L016 (same shape: `print` outside the guard) | a ONE-WORD docstring fix |
 
 "Any file you touch must comply" is the right rule for code under active development, but on a
 file nobody has touched since a law was introduced it converts a trivial correction into a
-multi-law cleanup -- which is precisely the incentive that leaves the rot in place. All four
-were found by attempting exactly such a trivial correction and backing it out.
+multi-law cleanup -- which is precisely the incentive that leaves the rot in place. All five
+were found by attempting exactly such a trivial correction and backing it out -- the last of
+them for a single stale WORD in a help string, which is about as small as an edit gets.
+
+The common shape is worth naming: four of the five block on L016 `print()` calls that sit in a
+CLI's `main()` rather than inside the `if __name__ == "__main__":` guard that check_no_print
+exempts. An entry point's `main()` IS the entry point, so that exemption arguably has a gap --
+worth a separate ruling, since widening it would unblock most of this table at a stroke.
 
 `gestures/run_mini.py` additionally now points at a corpus directory that no longer exists
 (`_HERE/corpus`, after the DBs moved to `<repo>/corpus/`). It is referenced by nothing but its

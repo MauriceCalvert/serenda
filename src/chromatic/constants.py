@@ -1,9 +1,9 @@
 """Config constants for the chromatic harmonic planner (Appendix B.3).
 
 All typed, all A005-free (no value is drawn at runtime). The project law
-keeps constants in common/constants.py; this component is sandboxed under
-rtsf/ at the operator's instruction ("put everything there"), so its
-constants live here, beside the code they tune. They are the knobs the
+keeps constants in common/constants.py; this component is a self-contained
+package (src/chromatic/), so its constants live here, beside the code they
+tune -- the narrowest scope that covers their reach. They are the knobs the
 design's probe loop (chromatic_planner.md s10) calibrates against the
 operator's pairwise ear verdict, never by RNG.
 """
