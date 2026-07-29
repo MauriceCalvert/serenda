@@ -6,6 +6,8 @@ nothing; remove the detection and the reject-test fails.
 
 Sibling imports (flat script dir, no package __init__), matching findings_lib_test.
 """
+import os
+import subprocess
 from pathlib import Path
 
 import check_a001
@@ -250,3 +252,63 @@ def check_is_new_true_for_post_cutoff_file_via_repo_relative_path(monkeypatch) -
     repo_root = Path(gitdate.__file__).resolve().parents[3]
     monkeypatch.chdir(repo_root)
     assert gitdate.is_new(path="workflow/tools/lawcheck/gitdate.py") is True
+
+
+# ---- gitdate: grandfathering must survive a rename (--follow) ----------------
+
+_PRE_CUTOFF_DATE = "2026-01-15T12:00:00+00:00"
+_POST_CUTOFF_DATE = "2026-07-29T12:00:00+00:00"
+
+
+def _git(*args: str, cwd: Path, date: str | None = None) -> None:
+    """Run a git command in *cwd*, optionally stamping both commit dates."""
+    env = dict(os.environ)
+    env.update({"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
+    if date is not None:
+        env.update({"GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date})
+    subprocess.run(args=["git", *args], cwd=str(cwd), env=env,
+                   capture_output=True, text=True, check=True)
+
+
+def _repo_with_renamed_file(*, root: Path) -> Path:
+    """A repo where mod.py is added pre-cutoff then renamed post-cutoff."""
+    _git("init", "-q", cwd=root)
+    (root / "old_name.py").write_text("X = 1\n", encoding="utf-8")
+    _git("add", "old_name.py", cwd=root)
+    _git("commit", "-q", "-m", "add", cwd=root, date=_PRE_CUTOFF_DATE)
+    _git("mv", "old_name.py", "new_name.py", cwd=root)
+    _git("commit", "-q", "-m", "move", cwd=root, date=_POST_CUTOFF_DATE)
+    return root / "new_name.py"
+
+
+def check_add_date_follows_renames(tmp_path, monkeypatch) -> None:
+    # A pure relocation must NOT restamp a file as new: the add-date is the
+    # content's first appearance, not the current path's. Without --follow this
+    # returns the MOVE commit's date (2026-07-29) and the assert fails -- which is
+    # the whole point, since a root-collapse refactor renames ~1000 files at once
+    # and would otherwise re-arm M008 over every one of them.
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    moved = _repo_with_renamed_file(root=tmp_path)
+    assert gitdate.add_date(path=str(moved)) == _PRE_CUTOFF_DATE[:10], (
+        "add_date must follow renames; got the rename commit's date instead, so "
+        "every moved file would lose its M006/M008 grandfathering"
+    )
+
+
+def check_is_new_false_for_grandfathered_file_after_rename(tmp_path, monkeypatch) -> None:
+    # End-to-end companion: the classification, not just the date.
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    moved = _repo_with_renamed_file(root=tmp_path)
+    assert gitdate.is_new(path=str(moved)) is False
+
+
+def check_is_new_true_for_genuinely_new_file(tmp_path, monkeypatch) -> None:
+    # The falsifying partner: --follow must not blanket-grandfather. A file first
+    # added AFTER the cutoff stays new, renamed or not.
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    _git("init", "-q", cwd=tmp_path)
+    (tmp_path / "fresh.py").write_text("Y = 2\n", encoding="utf-8")
+    _git("add", "fresh.py", cwd=tmp_path)
+    _git("commit", "-q", "-m", "add", cwd=tmp_path, date=_POST_CUTOFF_DATE)
+    assert gitdate.is_new(path=str(tmp_path / "fresh.py")) is True

@@ -2,9 +2,16 @@
 
 A file is "new" if its git add-date is strictly after the cutoff (2026-06-29);
 files added on or before the cutoff are grandfathered. The add-date is the author
-date of the commit that first added the path:
+date of the commit that first added the CONTENT, followed across renames:
 
-    git log --diff-filter=A --format=%aI -- <path>
+    git log --follow --diff-filter=A --format=%aI -- <path>
+
+``--follow`` is load-bearing, not a nicety. Without it the query reports when the
+*path* first appeared, so `git mv` restamps a file as brand new and silently strips
+the grandfathering M006/M008 grant it by date -- a pure relocation would re-arm the
+size cap over the whole moved tree. M006's own text ("not retroactive; existing
+duplicates are grandfathered") is about when a file was AUTHORED, and moving a file
+does not author it. ``--follow`` needs exactly one pathspec, which is what we pass.
 
 FAIL-OPEN: if git is unavailable, the path is untracked, or no date is returned,
 the file is treated as EXEMPT (grandfathered), never flagged. We never fail closed
@@ -42,10 +49,14 @@ def add_date(*, path: str) -> str | None:
     the empty result fell open -- silently grandfathering a file that should have
     been size-checked (finding #0127 secondary sub-item, masking manual
     lawcheck_run.py pre-checks).
+
+    Rename-following is on (see the module docstring): the date is the content's
+    first appearance, not the current path's. The LAST line is taken because
+    ``git log`` prints newest first, so the earliest add is at the end.
     """
     target = Path(path).resolve()
     result = subprocess.run(
-        args=[_GIT, "-C", str(target.parent), "log", "--diff-filter=A",
+        args=[_GIT, "-C", str(target.parent), "log", "--follow", "--diff-filter=A",
               "--format=%aI", "--", str(target)],
         capture_output=True, text=True, check=False,
     )
