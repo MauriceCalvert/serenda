@@ -2,7 +2,7 @@
 name: banalyser
 description: >-
   Baroque Analyser — extract STRUCTURE, GRAMMAR, and VOCABULARY from a genre-coherent
-  set of Baroque pieces, via the analysis/ harness (analysis_harness.md). Trigger when the
+  set of Baroque pieces, via the src/analysis/ harness (analysis_harness.md). Trigger when the
   operator says "banalyse <work-set>" or asks to analyse / mine the structure, grammar, or
   vocabulary of a corpus slice (e.g. "banalyse the corelli trio-sonata allegros", "banalyse
   telemann_fantaisie at full depth"). Reads the corpus DB for structure + grammar and the
@@ -11,7 +11,7 @@ description: >-
 
 # banalyser — Baroque Analyser
 
-The invokable front door to the `analysis/` harness. It drives the harness end to end over a
+The invokable front door to the `src/analysis/` harness. It drives the harness end to end over a
 **genre-coherent work-set** and returns the structure, grammar and vocabulary of that set.
 
 ## The honesty gradient (read first — it bounds what this delivers)
@@ -40,18 +40,18 @@ they diverge sharply, analyse per-family.
 
 ## Procedure
 
-**1. Resolve the work-set.** Either an existing descriptor in `analysis/worksets/*.yaml`
+**1. Resolve the work-set.** Either an existing descriptor in `src/analysis/worksets/*.yaml`
 (e.g. `telemann_fantaisie`, `bach_concerto`), or a new one you author for the requested set:
 a regex family (`index_patterns` + `tiebreak`) or an ad-hoc id list (`pieces: [...]`), plus
 `db` and optional `voice_roles` (default `keyboard_2hand`; a non-keyboard set needs its splitter
-built first — it will throw, not fall back). See `analysis/io/worksets.py` for the schema.
+built first — it will throw, not fall back). See `src/analysis/io/worksets.py` for the schema.
 
 **2. Run the driver** (from the repo; from a worktree point `--corpus` at the main checkout's
 `corpus`, or set `SERENDA_CORPUS`):
 
     python -m analysis.run --workset <name> [--corpus <dir>] [--limit 128]
 
-It writes `analysis/runs/<name>/` — `opening/<i>.note` (openings, DB-sourced), `form/<i>.txt`
+It writes `src/analysis/runs/<name>/` — `opening/<i>.note` (openings, DB-sourced), `form/<i>.txt`
 (whole-piece digests), and `args.json` (the projected feats + digest paths). It refuses an
 empty work-set.
 
@@ -64,14 +64,14 @@ empty work-set.
 | `grammar` (default) | `opening.js` + `form.js` | + opening archetypes, vocabulary lenses, reuse map |
 | `full` | `opening.js` + `form.js` | + emphasise vocabulary distinctiveness + assemble the grammar scaffold (below) |
 
-    Workflow({ scriptPath: "analysis/workflows/opening.js", args: <args.json> })
-    Workflow({ scriptPath: "analysis/workflows/form.js",    args: <args.json> })
+    Workflow({ scriptPath: "src/analysis/workflows/opening.js", args: <args.json> })
+    Workflow({ scriptPath: "src/analysis/workflows/form.js",    args: <args.json> })
 
 Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the structured
 result `{profiles, taxonomy, vocab, [reuse,] verds}`.
 
 **4. Persist the outputs** under `docs/Tier3_Design/<name>_analysis/`:
-- the structured `result.json` (the checkable record; validate it with `analysis/contract/contract_schema.py`);
+- the structured `result.json` (the checkable record; validate it with `src/analysis/contract/contract_schema.py`);
 - `dossier.md` — the workflow's synthesised `dossier`, or the deterministic fallback:
   `python -m analysis.contract.dossier --kind opening|form --result <result.json> --out dossier.md`.
 
@@ -86,16 +86,16 @@ authoring loop, not an automatic emit.
 
 A separate harness move mines the **device schedule** — the device→device Markov chain + verb
 order a `device_schedule` genre executes (see `docs/Tier3_Design/device_analyser.md`). It is the
-third part of the device analyser: Part 1 `analysis/device_probe.py` DECORATES a piece; Part 2 (an
+third part of the device analyser: Part 1 `src/analysis/device/device_probe.py` DECORATES a piece; Part 2 (an
 agent discovery pass) emits a `discovery_raw.json` of concrete verbs/devices/rules per piece; Part
-3 `analysis/device_relations.py` turns that discovery into a `grammar` (chronology, hierarchy,
+3 `src/analysis/device/device_relations.py` turns that discovery into a `grammar` (chronology, hierarchy,
 schedule, verb-order, global rules). Part 3 is corpus-parameterised (the DB resolves via
 `analysis.worksets`, as `run.py`) and **work-set aware** — `--workset` subsets the discovery to
 that set's pieces, so one shared discovery serves several genre slices:
 
     python -m analysis.device.device_relations_cli --workset <name> \
-        --discovery analysis/discovery/bach_prelude/discovery_raw.json --corpus <corpus_dir> \
-        --out analysis/runs/<name>/device_grammar.json
+        --discovery src/analysis/discovery/bach_prelude/discovery_raw.json --corpus <corpus_dir> \
+        --out src/analysis/runs/<name>/device_grammar.json
 
 It prints the schedule + verb-order report and writes `device_grammar.json`. It needs a Part-2
 discovery that COVERS the work-set; if the discovery and the work-set do not intersect it fails
@@ -113,7 +113,7 @@ musical value is the operator's ear.
 ## Sources (the 2026-07-10 ruling)
 
 Structure + grammar read the **corpus DB** (`corpus/<composer>.db`); the gesture
-**vocabulary** reads the **`.note` openings** (`analysis/run.py` dumps them from the DB — no
+**vocabulary** reads the **`.note` openings** (`src/analysis/run.py` dumps them from the DB — no
 `samples/` dependency). Scope is Baroque (the Form axis, counterpoint rules, cadence templates):
 generic across Baroque composers and genres, not all music.
 

@@ -3,7 +3,7 @@
 (role + confidence + R015 flag + local-key degree). Requires the decorator, the key-area
 build and the harmonic-grid build to have run first. Dated snapshot (run_date).
 
-    PYTHONPATH=<worktree> python -m analysis.interpret.nct_build \
+    PYTHONPATH=<worktree>/src python -m analysis.interpret.nct_build \
         --db corpus/bach_clean.db --run-date 2026-07-22
 """
 from __future__ import annotations

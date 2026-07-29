@@ -3,7 +3,7 @@ segments each piece's slices into chord spans, and labels each with its local ke
 function. Requires the decorator (tSlice) and the key-area build (tKeyArea) to have run
 first. Dated snapshot (run_date).
 
-    PYTHONPATH=<worktree> python -m analysis.interpret.harmony_build \
+    PYTHONPATH=<worktree>/src python -m analysis.interpret.harmony_build \
         --db corpus/bach_clean.db --run-date 2026-07-22
 """
 from __future__ import annotations

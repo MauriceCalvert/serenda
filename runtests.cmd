@@ -1,12 +1,12 @@
 @echo off
 REM Serenda full test suite -- EVERY location in the repo that holds tests.
 REM
-REM Six roots. They are separate because each needs a different sys.path: the
+REM Five roots. They are separate because each needs a different sys.path: the
 REM engine roots have their own pytest.ini pythonpath, and the three tool roots
 REM put their OWN directory on the path (their modules import each other as flat
 REM siblings), so each must run with that directory as cwd.
 REM
-REM   tests\                 -> pythonpath=src .   the engine suite (incl. chromatic\)
+REM   tests\                 -> pythonpath=src .   the engine suite (incl. analysis\, chromatic\)
 REM   analysis\tests\        -> pythonpath=src .   the analysis harness
 REM   gestures\tests\        -> pythonpath=.       run from gestures\
 REM   workflow\tools\        -> flat script dir (includes lawcheck\)

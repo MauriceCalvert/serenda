@@ -4,7 +4,7 @@ head (opening of the earliest-onset voice), find its restatements across all voi
 Writes ``tTheme``. Requires the decorator. Dated snapshot. (Episode / ritornello /
 countersubject are the subjective verify tail -- deferred; see the T5 log.)
 
-    PYTHONPATH=<worktree> python -m analysis.interpret.theme_build \
+    PYTHONPATH=<worktree>/src python -m analysis.interpret.theme_build \
         --db corpus/bach_clean.db --run-date 2026-07-23
 """
 from __future__ import annotations

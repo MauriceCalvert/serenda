@@ -9,7 +9,7 @@ import pytest
 from analysis.io.worksets import Workset, _sort_key, load_workset, select_workset
 
 _WS_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), "..", "worksets"))
+    os.path.join(os.path.dirname(__file__), "..", "..", "src", "analysis", "worksets"))
 
 
 def check_load_shipped_worksets() -> None:

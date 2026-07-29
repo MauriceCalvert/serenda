@@ -23,7 +23,7 @@ canonical corpus is built** (operator ruling 2026-07-28,
 `bach.db` is retired — read-only provenance, never written and never analysed from
 again (it is filesystem read-only and every writer tool refuses it). **The Bach corpus
 is now `corpus/canonical.db`** (built + certified green 2026-07-28; schema in
-the spec §7, build in `gestures/tools/canonical/`) — but the `analysis/` harness still
+the spec §7, build in `gestures/tools/canonical/`) — but the `src/analysis/` harness still
 speaks the LEGACY schema, so **the consumer repoint of spec §13 is unfinished work**
 (workflow/todo.md): read the new corpus with your own SQL until it lands. The
 **movement** is the unit, `vMovement` is the header/membership surface, and note reads
@@ -55,7 +55,7 @@ their voices, `tNote(track, midiNote, Offset, rawOffset, Duration, rawDuration, 
 beat)` their notes, `tMeta(piece, type, value)` the header — all surfaced through the
 `vPiece` view. Order a piece's notes by **`rawOffset`** (the un-quantised onset;
 `Offset` is quantised). Read a worked precedent before writing query code (API
-Discovery): the `analysis/` harness — `corpus_reader.py` (the DB reader), `features.py`
+Discovery): the `src/analysis/` harness — `corpus_reader.py` (the DB reader), `features.py`
 (features; work-set dedup via `worksets.py`) and `form_digest.py` (whole-piece
 structural digest) — plus `gestures/tools/build_samples.py` (the reference reader). The baroque corpus DBs hold **full pieces**, so form and development are
 already present — no extraction step.

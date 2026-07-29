@@ -33,7 +33,7 @@ from analysis.io.worksets import DEFAULT_DB, default_corpus
 
 _HERE = Path(__file__).resolve().parent          # analysis/device/
 _PKG = _HERE.parent                              # analysis/
-_REPO = _HERE.parents[1]                          # <repo root>
+_REPO = _HERE.parents[2]                          # <repo root> (src/analysis/device/)
 _DEFAULT_DISCOVERY = _PKG / "discovery" / "bach_prelude" / "discovery_raw.json"
 # Runtime location: the composer (src/device_schedule) reads its grammars from data/, not
 # from the analysis tree. This tool is the data-generation step (like build_samples).

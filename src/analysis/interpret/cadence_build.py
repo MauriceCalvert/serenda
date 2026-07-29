@@ -3,7 +3,7 @@ beat strength), T3 ``tNoteRole`` (local-key degree) and Tier-2 ``tKeyArea``; det
 final cadence (home key, last-bar tonic anchor) + interior cadences (local key, at a
 rhythmic arrest), and a coarse exordium/body/conclusion map. Dated snapshot (run_date).
 
-    PYTHONPATH=<worktree> python -m analysis.interpret.cadence_build \
+    PYTHONPATH=<worktree>/src python -m analysis.interpret.cadence_build \
         --db corpus/bach_clean.db --run-date 2026-07-23
 """
 from __future__ import annotations

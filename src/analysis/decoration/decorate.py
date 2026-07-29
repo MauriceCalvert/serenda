@@ -2,7 +2,7 @@
 layer for every piece in ``bach_clean.db``. Deterministic + re-runnable; ``tNote`` is
 never mutated. Run from the repo root against the main-checkout corpus:
 
-    PYTHONPATH=<worktree> python -m analysis.decoration.decorate \
+    PYTHONPATH=<worktree>/src python -m analysis.decoration.decorate \
         --db corpus/bach_clean.db
 """
 from __future__ import annotations

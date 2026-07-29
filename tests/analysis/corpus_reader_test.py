@@ -9,7 +9,7 @@ from analysis.io.corpus_reader import dur_name, load_piece, open_ro
 from analysis.io.worksets import load_workset, select_workset
 
 _WS_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), "..", "worksets"))
+    os.path.join(os.path.dirname(__file__), "..", "..", "src", "analysis", "worksets"))
 
 
 def _a_piece(db: str) -> int:

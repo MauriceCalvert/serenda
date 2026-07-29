@@ -88,4 +88,4 @@ SERENDA_MODEL_SNAPSHOT
 # Analysis-harness working outputs (analysis/): per-run digests, feature JSON and
 # result.json, regenerated from the corpus DB -- never source. The committed record
 # of a run is its dossier (docs/..._analysis/) + grammar (data/grammars/).
-/analysis/runs/
+/src/analysis/runs/

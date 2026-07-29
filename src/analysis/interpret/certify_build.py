@@ -3,7 +3,7 @@ emit a snapshot report (row counts + SOFT verify-tail diagnostics). Asserts ever
 is 0 -- the faithfulness gate is green or it throws with the offending counts. Requires the
 full decoration to have been built.
 
-    PYTHONPATH=<worktree> python -m analysis.interpret.certify_build \
+    PYTHONPATH=<worktree>/src python -m analysis.interpret.certify_build \
         --db corpus/bach_clean.db
 """
 from __future__ import annotations

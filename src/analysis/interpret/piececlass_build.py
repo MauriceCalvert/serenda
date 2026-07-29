@@ -3,7 +3,7 @@ authored form-type / idiom / texture heuristics, and write ``tPieceClass`` (per-
 overall confidence). Requires the decorator + T4 cadences/sections + T5 theme + figures.
 Dated snapshot (run_date).
 
-    PYTHONPATH=<worktree> python -m analysis.interpret.piececlass_build \
+    PYTHONPATH=<worktree>/src python -m analysis.interpret.piececlass_build \
         --db corpus/bach_clean.db --run-date 2026-07-23
 """
 from __future__ import annotations

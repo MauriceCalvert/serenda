@@ -6,7 +6,7 @@ detector supplies the modulation map away and back; an unnamed/flagged piece fal
 back to the detected home. Every row is stamped with ``run_date`` -- a dated snapshot
 (E008), not byte-determinism.
 
-    PYTHONPATH=<worktree> python -m analysis.interpret.interpret_build \
+    PYTHONPATH=<worktree>/src python -m analysis.interpret.interpret_build \
         --db corpus/bach_clean.db --run-date 2026-07-22
 """
 from __future__ import annotations

@@ -3,7 +3,7 @@ per (piece, voice), aggregate document frequency across the corpus, and write ``
 (with idf + distinctiveness label) + ``tCellOccurrence``. Requires the decorator to have
 run. Dated snapshot (run_date).
 
-    PYTHONPATH=<worktree> python -m analysis.interpret.cells_build \
+    PYTHONPATH=<worktree>/src python -m analysis.interpret.cells_build \
         --db corpus/bach_clean.db --run-date 2026-07-23
 """
 from __future__ import annotations
