@@ -79,7 +79,7 @@ Rows are ordered by onset, then top pitch first at a tie.
 - Only the first ≤128 notes are here (`build_samples --limit`) — enough for opening/gesture
   grammar, not full form/development.
 - **Need the whole piece** (form, development — past the opening)? That is *musical*
-  analysis: read the corpus DB directly (`gestures/corpus/<composer>.db`), per CLAUDE.md
+  analysis: read the corpus DB directly (`corpus/<composer>.db`), per CLAUDE.md
   "Musical Analysis" — the baroque DBs hold full pieces. `.note` files stay openings for
   gesture work; for a one-off legible full dump you may run
   `build_samples.py --full --piece <id> <composer>` (writes

@@ -61,7 +61,7 @@ def open_ro(db_path: str) -> sqlite3.Connection:
     """Open a corpus DB read-only; fail loudly if absent."""
     assert os.path.isfile(db_path), (
         f"corpus DB not found: {db_path!r}. The DBs are gitignored (main-checkout "
-        f"only); from a worktree point at the main checkout's gestures/corpus."
+        f"only); from a worktree point at the main checkout's corpus/."
     )
     return sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
 

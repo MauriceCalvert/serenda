@@ -101,11 +101,11 @@ def workset_path(name: str) -> str:
 
 
 def default_corpus() -> str:
-    """The corpus dir: $SERENDA_CORPUS, else <repo>/gestures/corpus (gitignored
+    """The corpus dir: $SERENDA_CORPUS, else <repo>/corpus (gitignored
     DBs). This module lives in analysis/io/, so the repo root is two levels up."""
     here = os.path.dirname(os.path.abspath(__file__))
     return os.environ.get("SERENDA_CORPUS") or os.path.normpath(
-        os.path.join(here, "..", "..", "gestures", "corpus"))
+        os.path.join(here, "..", "..", "corpus"))
 
 
 # The DB filename the device/grammar tools read when no work-set names one. It is a

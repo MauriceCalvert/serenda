@@ -194,6 +194,14 @@ def check_a009_passes_entry_point_tool_importing_analysis() -> None:
     assert check_a009.check(path="tools/bach_ruler.py", source=src) == []
 
 
+def check_a009_passes_test_importing_analysis() -> None:
+    # A real edge: tests/gesture_ruler_test.py exercises the character ruler. The
+    # suite must be able to import what it covers -- upstream packages included --
+    # or the rule forbids testing the harness at all.
+    src = "from analysis.gesture.gesture_figures import RHYTHM\n"
+    assert check_a009.check(path="tests/gesture_ruler_test.py", source=src) == []
+
+
 # ---- M008: SLOC (new files only) --------------------------------------------
 
 def check_m008_rejects_oversized_new_function(monkeypatch) -> None:

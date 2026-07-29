@@ -17,12 +17,12 @@ You **MUST** read these files now and keep them in the foreground:
 **Musical analysis is performed on the corpus DB, not the `.note` samples**
 (operator ruling 2026-07-10 — this reverses the former "always on `.note`" rule).
 Harmony, form, whole-piece structure, cadence architecture, feature extraction:
-read `gestures/corpus/<composer>.db` directly. **BACH IS THE EXCEPTION while the
+read `corpus/<composer>.db` directly. **BACH IS THE EXCEPTION while the
 canonical corpus is built** (operator ruling 2026-07-28,
 `docs/Tier3_Design/canonical_corpus_spec.md` §12): `bach_clean.db` is deleted and
 `bach.db` is retired — read-only provenance, never written and never analysed from
 again (it is filesystem read-only and every writer tool refuses it). **The Bach corpus
-is now `gestures/corpus/canonical.db`** (built + certified green 2026-07-28; schema in
+is now `corpus/canonical.db`** (built + certified green 2026-07-28; schema in
 the spec §7, build in `gestures/tools/canonical/`) — but the `analysis/` harness still
 speaks the LEGACY schema, so **the consumer repoint of spec §13 is unfinished work**
 (workflow/todo.md): read the new corpus with your own SQL until it lands. The
@@ -69,7 +69,7 @@ note-per-row CSV: offset/duration in whole notes, bar, beat, pitch). For gesture
 for gesture/head-motif work; for anything harmonic, formal, or whole-piece, go to the
 DB.
 
-The corpus DBs live in `gestures/corpus/` (`canonical` — the Bach corpus, `bach` —
+The corpus DBs live in `corpus/` (`canonical` — the Bach corpus, `bach` —
 retired read-only, `corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`,
 `telemann`, `vivaldi`) and are gitignored (main-checkout only). Rebuild the canonical
 corpus with `gestures\build_canonical.cmd` from the main checkout — the chain runs

@@ -68,7 +68,7 @@ its current, non-generic state.
 
 | Layer | Assets | State |
 |---|---|---|
-| **0 Corpus substrate** | `gestures/corpus/*.db` (9 composers); `gestures/tools/` (`build_samples`, `build_baroque`, `corpus_normalise`, `ensure_vpiece`, `setmetadata`, `midi_to_note`); `gestures/run_extract_vocab.py` | Generic. Only `bach` + `telemann` analysed to a grammar. |
+| **0 Corpus substrate** | `corpus/*.db` (9 composers); `gestures/tools/` (`build_samples`, `build_baroque`, `corpus_normalise`, `ensure_vpiece`, `setmetadata`, `midi_to_note`); `gestures/run_extract_vocab.py` | Generic. Only `bach` + `telemann` analysed to a grammar. |
 | **1 DB→digest extractors** | `extract_features.py` (features + shared DB layer: `Row`, `load_piece`, `canonical_set`, `_voice_of`, `_dur_name`); `form_digest.py` (whole-piece window timeline + thematic-return markers) | *Hardcoded to `telemann.db` + TWV-33; sibling-imported; orders by `Offset`, not `build_samples`' `rawOffset` tuple.* |
 | **2 Analysis workflows** | `analysis_workflow.js` (Profile→Taxonomy→Vocabulary→Reuse→Verify); `form_workflow.js` (FormProfile→FormTaxonomy→FormVocab→FormVerify) | *`analysis_workflow.js` inlines `DATA_CANONICAL` + a frozen `DATA_FEATS` snapshot; `form_workflow.js` reads no `args` at all and hardcodes a dead session-scratchpad path.* The **BWV1054 pass did this by hand** (proof it generalises; tooling uncaptured). |
 | **3 Analysis dossiers** | Telemann: `features.json`, `form_result.json`, `workflow_result.json`. BWV1054: `dossier.md` + 5 `lens_*.md` + 5 `verify_*.md` + 7 `profile_*.md`. | *Two divergent formats (big JSON vs many markdown).* |
@@ -176,7 +176,7 @@ composer-specific part of `extract_features.py`. Promote it to a descriptor:
 @dataclass(frozen=True)
 class Workset:
     name: str                    # 'telemann_fantaisie'
-    db: str                      # 'telemann.db' (under gestures/corpus/)
+    db: str                      # 'telemann.db' (under corpus/)
     index_patterns: list[str]    # regexes over tPiece.file, one capture group = the index
     tiebreak: list[str]          # ordered keys to pick ONE encoding per index, e.g.
                                  # [most_tracks, prefer_named, max_id] == max((tracks, named, id))

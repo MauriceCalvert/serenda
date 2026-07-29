@@ -7,7 +7,7 @@ back to the detected home. Every row is stamped with ``run_date`` -- a dated sna
 (E008), not byte-determinism.
 
     PYTHONPATH=<worktree> python -m analysis.interpret.interpret_build \
-        --db gestures/corpus/bach_clean.db --run-date 2026-07-22
+        --db corpus/bach_clean.db --run-date 2026-07-22
 """
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def _areas_for(conn: sqlite3.Connection, pid: int, notes: list) -> list[KeyArea]
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Tier-2 key-area spine for bach_clean.db")
-    ap.add_argument("--db", default="gestures/corpus/bach_clean.db")
+    ap.add_argument("--db", default="corpus/bach_clean.db")
     ap.add_argument("--run-date", required=True, help="ISO date stamp for the snapshot")
     args = ap.parse_args()
     report = build_keyareas(args.db, args.run_date)

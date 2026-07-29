@@ -43,7 +43,7 @@ from tools.note_to_midi import convert_note_to_midi
 logger = logging.getLogger("build_samples")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_CORPUS = os.path.normpath(os.path.join(_HERE, "..", "corpus"))
+_CORPUS = os.path.normpath(os.path.join(_HERE, "..", "..", "corpus"))
 _SAMPLES = os.path.normpath(os.path.join(_HERE, "..", "..", "samples"))
 _SAMPLES_FULL = os.path.normpath(os.path.join(_HERE, "..", "..", "samples_full"))
 _COMPOSERS = ("bach", "telemann", "handel", "scarlatti", "vivaldi")
@@ -121,7 +121,7 @@ def build_composer(corpus_dir: str, samples_dir: str, composer: str,
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Generate per-piece .note+.mid samples by composer.")
-    parser.add_argument("--corpus", default=_CORPUS, help="corpus dir (default: gestures/corpus)")
+    parser.add_argument("--corpus", default=_CORPUS, help="corpus dir (default: <repo>/corpus)")
     parser.add_argument("--samples", default=None,
                         help="output dir (default: repo-root/samples, or samples_full with --full)")
     parser.add_argument("--limit", type=int, default=_LIMIT,

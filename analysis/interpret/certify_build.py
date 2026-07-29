@@ -4,7 +4,7 @@ is 0 -- the faithfulness gate is green or it throws with the offending counts. R
 full decoration to have been built.
 
     PYTHONPATH=<worktree> python -m analysis.interpret.certify_build \
-        --db gestures/corpus/bach_clean.db
+        --db corpus/bach_clean.db
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def _render(conn: sqlite3.Connection, hard: dict) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Tier-2 T7 faithfulness certify for bach_clean.db")
-    ap.add_argument("--db", default="gestures/corpus/bach_clean.db")
+    ap.add_argument("--db", default="corpus/bach_clean.db")
     args = ap.parse_args()
     sys.stdout.write(run_certify(args.db) + "\n")
 

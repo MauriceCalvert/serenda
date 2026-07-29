@@ -14,8 +14,8 @@ import pytest
 from analysis.gesture.gesture_grammar_figures import bar_rhythm, bar_tonal, bar_figures
 from analysis.gesture.gesture_mine import mine_composer
 
-_CORPUS = os.environ.get("SERENDA_CORPUS_DIR") or os.path.join(
-    os.path.dirname(os.path.dirname(__file__)), "gestures", "corpus")
+_CORPUS = os.environ.get("SERENDA_CORPUS") or os.path.join(
+    os.path.dirname(os.path.dirname(__file__)), "corpus")
 _HAVE = (os.path.isfile(os.path.join(_CORPUS, "bach.db"))
          and os.path.isfile(os.path.join(_CORPUS, "telemann.db")))
 _needs_corpus = pytest.mark.skipif(not _HAVE, reason=f"corpus DBs absent under {_CORPUS}")

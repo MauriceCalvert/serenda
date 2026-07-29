@@ -68,7 +68,7 @@ if __name__ == "__main__":                               # CLI entry (L016: prin
     _ap.add_argument("mode", nargs="?", default=None, help="major|minor (omit to infer)")
     _ap.add_argument("--corpus", default=default_corpus(),
                      help="corpus dir with the (gitignored) DBs; from a worktree point at "
-                          "the main checkout's gestures/corpus")
+                          "the main checkout's corpus/")
     _ap.add_argument("--db", default=DEFAULT_DB,
                      help=f"corpus DB filename (default: {DEFAULT_DB}). The device catalogue "
                           f"was mined from {DEFAULT_DB}, whose timing is unrepaired (#0201); "

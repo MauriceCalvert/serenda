@@ -1,4 +1,4 @@
-"""Schema for gestures/corpus/canonical.db -- canonical_corpus_spec.md S7, verbatim.
+"""Schema for corpus/canonical.db -- canonical_corpus_spec.md S7, verbatim.
 
 The DDL is the spec's, transcribed with three additive hardenings (each a tighter
 constraint, never a changed meaning): STRICT tables, a CHECK on the

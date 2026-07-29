@@ -3,7 +3,7 @@ layer for every piece in ``bach_clean.db``. Deterministic + re-runnable; ``tNote
 never mutated. Run from the repo root against the main-checkout corpus:
 
     PYTHONPATH=<worktree> python -m analysis.decoration.decorate \
-        --db gestures/corpus/bach_clean.db
+        --db corpus/bach_clean.db
 """
 from __future__ import annotations
 
@@ -101,7 +101,7 @@ _KNOWN = frozenset({"C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G",
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Tier-1 deterministic decoration of bach_clean.db")
-    ap.add_argument("--db", default="gestures/corpus/bach_clean.db")
+    ap.add_argument("--db", default="corpus/bach_clean.db")
     args = ap.parse_args()
     tally = decorate(args.db)
     import sys

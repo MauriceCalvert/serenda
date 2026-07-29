@@ -7,7 +7,7 @@ for the same reason corpus_io.py documents:
   * DB open -- BarokV4 called `open_database('pc', name)`, which resolves via
     get_project_path into `barok/db/<name>.db` (outside serenda, and telemann
     isn't there anyway). We point DatabaseManager at the vendored copy under
-    gestures/corpus/ through pipeline.corpus_io.open_corpus instead.
+    <repo>/corpus/ through pipeline.corpus_io.open_corpus instead.
   * logging -- BarokV4 used source.utility.elapsedlogger.get_logger, which pulls
     the `colorlog` pip package. The gestures pipeline never imports it and the
     charter forbids adding an external dependency, so we use the stdlib logging.
@@ -51,7 +51,7 @@ db: DatabaseManager
 logger = logging.getLogger("setmetadata")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_CORPUS = os.path.normpath(os.path.join(_HERE, "..", "corpus"))
+_CORPUS = os.path.normpath(os.path.join(_HERE, "..", "..", "corpus"))
 
 
 @dataclass
@@ -209,7 +209,7 @@ if __name__ == '__main__':
         'database', nargs='+',
         help="corpus DB name(s) under the corpus dir (e.g. telemann vivaldi)",
     )
-    parser.add_argument('--corpus', default=_CORPUS, help="corpus dir (default: gestures/corpus)")
+    parser.add_argument('--corpus', default=_CORPUS, help="corpus dir (default: <repo>/corpus)")
     args = parser.parse_args()
     for name in args.database:
         set_meta_data(name, args.corpus)

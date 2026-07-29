@@ -4,7 +4,7 @@ overall confidence). Requires the decorator + T4 cadences/sections + T5 theme + 
 Dated snapshot (run_date).
 
     PYTHONPATH=<worktree> python -m analysis.interpret.piececlass_build \
-        --db gestures/corpus/bach_clean.db --run-date 2026-07-23
+        --db corpus/bach_clean.db --run-date 2026-07-23
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def _has_table(conn: sqlite3.Connection, name: str) -> bool:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Tier-2 piece classification for bach_clean.db")
-    ap.add_argument("--db", default="gestures/corpus/bach_clean.db")
+    ap.add_argument("--db", default="corpus/bach_clean.db")
     ap.add_argument("--run-date", required=True)
     args = ap.parse_args()
     sys.stdout.write(f"piececlass: {build_piececlass(args.db, args.run_date)}\n")

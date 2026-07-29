@@ -18,8 +18,8 @@ from analysis.gesture.gesture_features import shuffle_line
 from analysis.gesture.gesture_stats import membership, separate
 from analysis.gesture.gesture_figures import FEATURES, TONAL, rhythm_histogram, sequence_fraction, tonal_histogram
 
-_CORPUS = os.environ.get("SERENDA_CORPUS_DIR") or os.path.join(
-    os.path.dirname(os.path.dirname(__file__)), "gestures", "corpus")
+_CORPUS = os.environ.get("SERENDA_CORPUS") or os.path.join(
+    os.path.dirname(os.path.dirname(__file__)), "corpus")
 _HAVE = (os.path.isfile(os.path.join(_CORPUS, "bach.db"))
          and os.path.isfile(os.path.join(_CORPUS, "telemann.db")))
 _needs_corpus = pytest.mark.skipif(not _HAVE, reason=f"corpus DBs absent under {_CORPUS}")

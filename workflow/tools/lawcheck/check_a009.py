@@ -52,10 +52,13 @@ _UPSTREAM_IMPORTERS = {
     "corpus": ("corpus", "analysis"),
     "vendor": ("vendor", "corpus", "analysis"),
 }
-# Repo-root tools/ holds operator entry points (compose, the auditions, the rulers).
-# A CLI that DRIVES the harness is not composition depending on it, so an entry point
-# may import any upstream package. This is today's behaviour, kept deliberately.
-_ENTRY_POINT_PACKAGES = ("tools",)
+# Packages that DRIVE the system rather than being part of it: repo-root tools/ (the
+# operator entry points -- compose, the auditions, the rulers) and tests/ (which must be
+# able to exercise every package it covers, the harness included). Driving an upstream
+# package is not composition depending on it, so these may import anything. Both were
+# outside the old rule's reach, which keyed on the importing file's top-level directory;
+# naming them is what keeps this re-key from newly forbidding what always worked.
+_ENTRY_POINT_PACKAGES = ("tools", "tests")
 # Pre-collapse spellings -> the package each becomes. Longest prefix wins, so the
 # vendored tree is recognised before the corpus tree that contains it.
 _LEGACY_ALIASES = {

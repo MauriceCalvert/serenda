@@ -5,7 +5,7 @@ Writes ``tTheme``. Requires the decorator. Dated snapshot. (Episode / ritornello
 countersubject are the subjective verify tail -- deferred; see the T5 log.)
 
     PYTHONPATH=<worktree> python -m analysis.interpret.theme_build \
-        --db gestures/corpus/bach_clean.db --run-date 2026-07-23
+        --db corpus/bach_clean.db --run-date 2026-07-23
 """
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ def _has_table(conn: sqlite3.Connection, name: str) -> bool:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Tier-2 thematic layer for bach_clean.db")
-    ap.add_argument("--db", default="gestures/corpus/bach_clean.db")
+    ap.add_argument("--db", default="corpus/bach_clean.db")
     ap.add_argument("--run-date", required=True)
     args = ap.parse_args()
     sys.stdout.write(f"themes: {build_themes(args.db, args.run_date)}\n")

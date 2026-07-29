@@ -65,11 +65,28 @@ tools/lab/subject_runner.py:159: [L019] non-ASCII (L019)
 tools/lab/subject_runner.py:184: [L019] non-ASCII (L019)
 ```
 
-This is the second instance of the pattern (see also `tools/allgenres.py` and
-`tests/publisher_test.py`, both post-cutoff and already over M008's 80-SLOC module cap): a file
-that cannot be touched at all without an unrelated repair first. Worth noting as a class --
-"any file you touch must comply" turns a one-line repoint into a multi-law cleanup, which is
-exactly the incentive that leaves rot in place.
+This is one instance of a pattern worth naming as a class. Four files are currently
+untouchable -- a one-line edit to any of them is gated behind an unrelated repair:
+
+| file | blocks on | why it came up |
+|---|---|---|
+| `tools/lab/subject_runner.py` | L001 x1, L019 x3 | the dead imports above |
+| `tools/allgenres.py` | M008 (115 SLOC, cap 80) | an import rename |
+| `tests/publisher_test.py` | M008 (112 SLOC, cap 80) | an import rename |
+| `gestures/run_mini.py` | L016 x6 (`print` in `main()`, not in the `__main__` guard) | a corpus-path move |
+
+"Any file you touch must comply" is the right rule for code under active development, but on a
+file nobody has touched since a law was introduced it converts a trivial correction into a
+multi-law cleanup -- which is precisely the incentive that leaves the rot in place. All four
+were found by attempting exactly such a trivial correction and backing it out.
+
+`gestures/run_mini.py` additionally now points at a corpus directory that no longer exists
+(`_HERE/corpus`, after the DBs moved to `<repo>/corpus/`). It is referenced by nothing but its
+own docstring -- no test, no driver, no other module -- so it is orphaned dev scratch from the
+same era as `gestures/research/prove_*.py`. Either repair it with its L016s or delete it; it
+should not be left half-live. Its `print()`s are a CLI's output sitting in `main()` rather than
+inside the `if __name__ == "__main__":` guard that L016 exempts, which may itself be a gap in
+`check_no_print` worth a separate ruling: an entry point's `main()` is still an entry point.
 
 ## Fix
 

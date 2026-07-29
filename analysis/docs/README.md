@@ -8,7 +8,7 @@ That is A002 (one engine) + A003 (rules are data) made real.
 **Freeze note (2026-07-28, canonical_corpus_spec.md §12):** `bach.db` — the corpus every
 diagram and id below refers to — is retired read-only, and every artefact mined from it
 (discovery JSONs, catalogues, grammars) is FROZEN: usable as it stands, never
-re-mined. Regeneration happens against `gestures/corpus/canonical.db` once it lands,
+re-mined. Regeneration happens against `corpus/canonical.db` once it lands,
 with re-keyed movement ids and a corpus-provenance stamp. Do not re-run the analyser
 pipeline against `bach.db`.
 

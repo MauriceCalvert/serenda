@@ -156,7 +156,7 @@ def main() -> list[str]:
                     help=f"Part-2 discovery JSON (default: {_DEFAULT_DISCOVERY.name} for bach_prelude)")
     ap.add_argument("--corpus", default=default_corpus(),
                     help="corpus dir with the (gitignored) DBs; from a worktree point at "
-                         "the main checkout's gestures/corpus")
+                         "the main checkout's corpus/")
     ap.add_argument("--db", default=DEFAULT_DB,
                     help=f"corpus DB filename (default: {DEFAULT_DB}); must be the corpus the "
                          f"--discovery was derived from, and is checked piece-by-piece")

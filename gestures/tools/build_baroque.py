@@ -28,7 +28,7 @@ from tools.build_mini import build_subset
 logger = logging.getLogger("build_baroque")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_CORPUS = os.path.normpath(os.path.join(_HERE, "..", "corpus"))
+_CORPUS = os.path.normpath(os.path.join(_HERE, "..", "..", "corpus"))
 
 # High-Baroque instrumental composers (Bach's contemporaries), by tComposer.Surname.
 # Scarlatti already has a full dedicated DB, so it is not re-extracted here.
@@ -74,7 +74,7 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Extract Baroque contemporaries from all.db.")
     parser.add_argument("all_db", help="path to all.db (lives outside serenda)")
-    parser.add_argument("--corpus", default=_CORPUS, help="output corpus dir (default: gestures/corpus)")
+    parser.add_argument("--corpus", default=_CORPUS, help="output corpus dir (default: <repo>/corpus)")
     parser.add_argument("--notes", type=int, default=None,
                         help="opening notes per piece; omit for full pieces (default: full)")
     args = parser.parse_args()

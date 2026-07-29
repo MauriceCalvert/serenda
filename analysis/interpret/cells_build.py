@@ -4,7 +4,7 @@ per (piece, voice), aggregate document frequency across the corpus, and write ``
 run. Dated snapshot (run_date).
 
     PYTHONPATH=<worktree> python -m analysis.interpret.cells_build \
-        --db gestures/corpus/bach_clean.db --run-date 2026-07-23
+        --db corpus/bach_clean.db --run-date 2026-07-23
 """
 from __future__ import annotations
 
@@ -95,7 +95,7 @@ def _has_table(conn: sqlite3.Connection, name: str) -> bool:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Tier-2 mined-cell vocabulary for bach_clean.db")
-    ap.add_argument("--db", default="gestures/corpus/bach_clean.db")
+    ap.add_argument("--db", default="corpus/bach_clean.db")
     ap.add_argument("--run-date", required=True)
     args = ap.parse_args()
     sys.stdout.write(f"cells: {build_cells(args.db, args.run_date)}\n")

@@ -75,6 +75,16 @@ SERENDA_MODEL_SNAPSHOT
 # for whole-piece analysis. Same format as /samples/, every note; all ignored.
 /samples_full/
 
+# Corpus DBs (corpus/): ~1GB of vendored SQLite, re-copied from
+# D:\projects\Barokarok\db and rebuilt by gestures/build_canonical.cmd. Never
+# committed. ANCHORED at the repo root: these rules used to live in
+# gestures/.gitignore as the directory-relative `corpus/*.db`, which stopped
+# matching the moment the tree moved -- and an unignored corpus/ is a ~1GB commit
+# that succeeds locally and only fails at push.
+/corpus/*.db
+/corpus/*.db-shm
+/corpus/*.db-wal
+
 # Analysis-harness working outputs (analysis/): per-run digests, feature JSON and
 # result.json, regenerated from the corpus DB -- never source. The committed record
 # of a run is its dossier (docs/..._analysis/) + grammar (data/grammars/).

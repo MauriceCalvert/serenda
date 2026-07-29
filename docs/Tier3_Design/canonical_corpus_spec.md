@@ -5,7 +5,7 @@ scratch**: new schema, new loader, new metadata, complete tests. **The movement 
 fundamental unit.** Replaces the `bach.db` → `bach_clean.db` fork model, whose spec, build and corpus were
 deleted the same day. Corpus DBs are
 gitignored (main-checkout only), so the source lives on a branch and runs against the
-main-checkout `gestures/corpus/`.*
+main-checkout `corpus/`.*
 
 *Revised 2026-07-28 (adversarial spec review; 19 confirmed/partial defects fixed in place):
 `tEvent` + per-chunk meta keys, (channel, pitch) note identity, velocity-0 / orphan-note-off /
@@ -963,7 +963,7 @@ where the belt already holds.)*
 ## 12. Retirement of the existing corpora
 
 Operator ruling 2026-07-28: **retire both; keep `bach.db` read-only for provenance.** The
-new corpus is **`gestures/corpus/canonical.db`** (operator, same date) — a name that
+new corpus is **`corpus/canonical.db`** (operator, same date) — a name that
 collides with neither, since reusing `bach_clean.db` over a new schema would be the
 identity shim of #0200 exactly. The name is composer-neutral because §7 is: `tWork.catalog`
 takes `BWV` but equally `TWV`, `HWV`, `K`, `RV`, so the *content* is Bach-only while the
@@ -981,7 +981,7 @@ schema is not.
 **Read-only must be enforced, not intended.** The write channel was `setmetadata.py` (via
 `corpus_normalise.py`) — precisely the tool whose silent rewriting of `bar`, `beat` and
 `tempo` produced #0204 — plus the *sweep hazard* of `ensure_vpiece.py`, which by default
-writes views into **every** `.db` in `gestures/corpus/` except its reference, and would
+writes views into **every** `.db` in `corpus/` except its reference, and would
 have injected `bach.db`'s `vPiece` into `canonical.db` on its first routine run after the
 build. Enforced 2026-07-28 (review), mechanically:
 

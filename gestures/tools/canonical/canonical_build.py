@@ -2,7 +2,7 @@
 
 Usage (from gestures/, PYTHONPATH=.):
     python -m tools.canonical.canonical_build --sources E:/Music/midi/Bach
-        --db ../gestures/corpus/canonical.db  [--adopt]
+        --db ../corpus/canonical.db  [--adopt]
 
 Phases 0-2 and 4-6 run here in order, then vMovement; phase 7 (certify) is a SEPARATE
 mandatory invocation the driver runs last, so the gate can never be "included" and

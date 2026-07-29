@@ -8,7 +8,7 @@ setlocal
 set PYTHONUTF8=1
 set SOURCES=%1
 if "%SOURCES%"=="" set SOURCES=E:\Music\midi\Bach
-set DB=%~dp0corpus\canonical.db
+set DB=%~dp0..\corpus\canonical.db
 
 pushd "%~dp0"
 set PYTHONPATH=.

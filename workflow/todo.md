@@ -30,7 +30,7 @@ the WAL/backup-API lesson.
 
 **State: phases 0–2 and 4–7 are BUILT and the corpus exists.** Code in
 `gestures/tools/canonical/` (+ `midi_load/`), driver `gestures/build_canonical.cmd`,
-119 tests in `gestures/tests/canonical_*`. `gestures/corpus/canonical.db` holds 1,884
+119 tests in `gestures/tests/canonical_*`. `corpus/canonical.db` holds 1,884
 sources / 34,098 tracks / 3,873,493 notes / 247,189 events / 1,342 works / 1,204
 movements / 1,597 encodings / 1,197 canonical, and **certify is GREEN (0
 violations)** — including invariant 1, the per-message no-silent-loss gate the old

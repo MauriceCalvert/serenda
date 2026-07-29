@@ -22,7 +22,7 @@ _REFERENCE = "bach"                        # canonical source DB (basename, no .
 _DEP_TABLES = ("tScale", "tInstrument", "tComposer")
 _DEP_VIEWS = ("vNote", "vPiece")           # dependency order: vPiece reads vNote
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_CORPUS = os.path.normpath(os.path.join(_HERE, "..", "corpus"))
+_CORPUS = os.path.normpath(os.path.join(_HERE, "..", "..", "corpus"))
 
 
 def _object_sql(conn: sqlite3.Connection, name: str) -> str | None:
@@ -122,7 +122,7 @@ def ensure_corpus(corpus_dir: str, reference_path: str) -> None:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Ensure vPiece on every corpus DB.")
-    parser.add_argument("--corpus", default=_CORPUS, help="corpus dir (default: gestures/corpus)")
+    parser.add_argument("--corpus", default=_CORPUS, help="corpus dir (default: <repo>/corpus)")
     parser.add_argument(
         "--reference", default=os.path.join(_CORPUS, f"{_REFERENCE}.db"),
         help="reference DB to copy views/tables from (default: corpus/bach.db)",

@@ -4,7 +4,7 @@
 build and the harmonic-grid build to have run first. Dated snapshot (run_date).
 
     PYTHONPATH=<worktree> python -m analysis.interpret.nct_build \
-        --db gestures/corpus/bach_clean.db --run-date 2026-07-22
+        --db corpus/bach_clean.db --run-date 2026-07-22
 """
 from __future__ import annotations
 
@@ -125,7 +125,7 @@ def _has_table(conn: sqlite3.Connection, name: str) -> bool:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Tier-2 NCT roles for bach_clean.db")
-    ap.add_argument("--db", default="gestures/corpus/bach_clean.db")
+    ap.add_argument("--db", default="corpus/bach_clean.db")
     ap.add_argument("--run-date", required=True)
     args = ap.parse_args()
     sys.stdout.write(f"nct-roles: {build_roles(args.db, args.run_date)}\n")

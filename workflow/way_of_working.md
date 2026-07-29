@@ -25,7 +25,7 @@ if it were a coding task with a musical flavour.
 
 This forbids the entry move to whack-a-mole (the reactive tweak-and-recompose). If
 you cannot predict the musical result of a change on paper, you are not ready to
-write it — go read the corpus (`gestures/corpus/*.db`; for Bach the frozen artefacts
+write it — go read the corpus (`corpus/*.db`; for Bach the frozen artefacts
 only, since `bach.db` is retired read-only provenance — canonical_corpus_spec.md §12)
 and the code until you can.
 

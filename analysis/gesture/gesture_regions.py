@@ -1,6 +1,6 @@
 """Load a composer REGION -- the gesture vectors of its two-voice pieces (D1).
 
-A per-composer corpus DB (gestures/corpus/<composer>.db) IS one composer's region
+A per-composer corpus DB (corpus/<composer>.db) IS one composer's region
 (the "analysis on the DB" ruling). Each two-track piece (vPiece.Tracks == 2) is
 reduced to the 29-d gesture vector in its INFERRED key (vPiece.InferPitch, the
 sanctioned tonic -- not the notated keypitch the prototype used). Pieces that are

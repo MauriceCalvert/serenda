@@ -7,7 +7,7 @@ with `--workset`, subsets the Part-2 discovery JSON to that set's pieces before 
 
   # the whole discovery:
   python -m analysis.device.device_relations_cli --discovery analysis/discovery/bach_prelude/discovery_raw.json
-  # subset to a work-set (from a worktree, point --corpus at the main checkout's gestures/corpus):
+  # subset to a work-set (from a worktree, point --corpus at the main checkout's corpus/):
   python -m analysis.device.device_relations_cli --workset wtc_prelude \
       --discovery analysis/discovery/bach_prelude/discovery_raw.json --corpus <corpus_dir>
 """
@@ -64,7 +64,7 @@ def main() -> None:
                     help="subset the discovery to this work-set's pieces (analysis/worksets/)")
     ap.add_argument("--corpus", default=default_corpus(),
                     help="corpus dir with the (gitignored) DBs; from a worktree point at the "
-                         "main checkout's gestures/corpus")
+                         "main checkout's corpus")
     ap.add_argument("--db", default=DEFAULT_DB,
                     help=f"corpus DB filename when --workset is omitted, and it must be the "
                          f"corpus the --discovery was derived from (default: {DEFAULT_DB})")
