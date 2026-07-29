@@ -1,0 +1,2 @@
+# lawcheck: vendored
+"""Utility functions."""

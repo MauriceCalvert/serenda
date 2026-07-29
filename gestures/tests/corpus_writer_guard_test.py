@@ -10,7 +10,7 @@ import sqlite3
 import pytest
 
 import tools.build_baroque as build_baroque_mod
-from source.datalayer.db import DatabaseManager
+from vendor.barok.datalayer.db import DatabaseManager
 from tools.corpus_normalise import normalise_corpus
 from tools.setmetadata import set_meta_data
 

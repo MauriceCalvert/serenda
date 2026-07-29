@@ -18,9 +18,9 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
 
-from source.diatonic.core.key import Key
-from source.diatonic.core.note import DiatonicNote
-from source.diatonic.core.pattern import DiatonicPattern
+from vendor.barok.diatonic.core.key import Key
+from vendor.barok.diatonic.core.note import DiatonicNote
+from vendor.barok.diatonic.core.pattern import DiatonicPattern
 
 from pipeline.constants import HEAD_WINDOW_LENGTHS
 from pipeline.inferred_keys import mode_name, tonic_name

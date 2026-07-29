@@ -5,7 +5,7 @@ special case) so the analysis path is DB-free.
 """
 from typing import Optional
 
-from source.diatonic.core.key import Key, Mode
+from vendor.barok.diatonic.core.key import Key, Mode
 
 from pipeline.constants import PITCH_CLASS_BY_NAME, TONIC_NAMES
 

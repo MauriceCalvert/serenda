@@ -13,7 +13,7 @@ authored (governed by lawcheck), unlike the vendored setmetadata that calls it.
 import logging
 import os
 
-from source.datalayer.db import DatabaseManager
+from vendor.barok.datalayer.db import DatabaseManager
 
 logger = logging.getLogger("corpus_normalise")
 

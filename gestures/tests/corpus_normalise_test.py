@@ -6,7 +6,7 @@ nothing else. Remove either mutation and its assertion fails.
 """
 import sqlite3
 
-from source.datalayer.db import DatabaseManager
+from vendor.barok.datalayer.db import DatabaseManager
 from tools.corpus_normalise import (
     DEFAULT_TEMPO_BPM,
     default_missing_tempo,

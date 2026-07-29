@@ -8,7 +8,7 @@ imports it -- key/mode helpers live in pipeline/inferred_keys.py, openings in no
 """
 import os
 
-from source.datalayer import db as _db
+from vendor.barok.datalayer import db as _db
 
 
 def open_corpus(db_path: str) -> None:

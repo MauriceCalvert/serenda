@@ -15,7 +15,7 @@ gestures/
 ├── gesture_design.md        # the build design (start here)
 ├── README.md                # this file
 ├── .gitignore               # excludes the 1.1GB corpus DBs + bytecode
-├── source/                  # single 'source.*' import root (run with this on PYTHONPATH)
+│   (the vendored tree moved to ../src/vendor/barok/, imported as vendor.barok.*)
 │   ├── datalayer/           # barok CURRENT: db, piece, note, meta, track, chord, basemodel, …
 │   ├── utility/             # barok CURRENT: motif, statistic, melody, transposer, quantise, constants, …
 │   └── diatonic/            # BarokV4 ARCHIVED, lifted on top (cache/ stripped — was 65M of pickles)
@@ -70,7 +70,7 @@ the pooled baseline is wanted later, copy `all.db` from
 | Here | Copied from |
 |---|---|
 | `source/datalayer`, `source/utility` | `D:\projects\Barok\barok\source\{datalayer,utility}` |
-| `source/diatonic` | `D:\projects\Barok\BarokV4\source\diatonic` (minus `cache/`) |
+| `../src/vendor/barok/diatonic` | `D:\projects\Barok\BarokV4\source\diatonic` (minus `cache/`; same divergence) |
 | `corpus/*.db`, `corpus/barok.sql` | `D:\projects\Barok\barok\db` |
 | `vocab/{bach,handel,telemann,shared}_gestures.yaml` | mined here 2026-06-29 (build_baroque.py + the head miner) |
 | `reference/gesture_extraction.md`, `subject_gestures.md` | `serenda/docs/Tier3_Design` |

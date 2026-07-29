@@ -6,7 +6,7 @@ Frozen: an opening is built once at load and never mutated afterwards (L022).
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-from source.diatonic.core.key import Key
+from vendor.barok.diatonic.core.key import Key
 
 from pipeline.constants import RHYTHM_GRID
 

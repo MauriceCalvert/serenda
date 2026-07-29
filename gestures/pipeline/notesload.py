@@ -11,8 +11,8 @@ key-labelled opening. The DB path (build_samples, tools/) only ever runs to
 import os
 from typing import Dict, List, Optional, Tuple
 
-from source.diatonic.core.key import Key
-from source.utility.quantise import quantise_duration
+from vendor.barok.diatonic.core.key import Key
+from vendor.barok.utility.quantise import quantise_duration
 
 from pipeline.constants import RHYTHM_GRID
 from pipeline.inferred_keys import build_key

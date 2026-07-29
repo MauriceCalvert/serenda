@@ -12,9 +12,9 @@ import os
 from dataclasses import dataclass
 from typing import List, Tuple
 
-from source.datalayer.note import Note
-from source.diatonic.core.key import Key, Mode
-from source.utility.midiwriter import MidiWriter
+from vendor.barok.datalayer.note import Note
+from vendor.barok.diatonic.core.key import Key, Mode
+from vendor.barok.utility.midiwriter import MidiWriter
 
 from pipeline.constants import INTERVAL_TENTHS
 
@@ -23,7 +23,7 @@ _BAR_WHOLES: float = 1.0   # one whole-note bar (4/4)
 _TEMPO_BPM: int = 100      # unhurried, for listening
 
 
-@dataclass
+@dataclass(frozen=True)
 class RenderedGesture:
     label: str
     intervals: Tuple[int, ...]

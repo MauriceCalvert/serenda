@@ -35,14 +35,14 @@ import os
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, Tuple
 
-from source.datalayer.db import DatabaseManager, get_db
-from source.datalayer.meta import Meta
-from source.datalayer.note import Note
-from source.datalayer.piece import Piece
-from source.datalayer.track import Track
-from source.utility.midinotename import midi_to_note
-from source.utility.pitchclass import pitch_class
-from source.utility.transposer import Transposer
+from vendor.barok.datalayer.db import DatabaseManager, get_db
+from vendor.barok.datalayer.meta import Meta
+from vendor.barok.datalayer.note import Note
+from vendor.barok.datalayer.piece import Piece
+from vendor.barok.datalayer.track import Track
+from vendor.barok.utility.midinotename import midi_to_note
+from vendor.barok.utility.pitchclass import pitch_class
+from vendor.barok.utility.transposer import Transposer
 
 from pipeline.corpus_io import open_corpus
 from tools.corpus_normalise import normalise_corpus
