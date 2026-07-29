@@ -118,6 +118,82 @@ def check_a009_passes_analysis_importing_gestures() -> None:
     assert check_a009.check(path="analysis/features.py", source=src) == []
 
 
+# ---- A009: the harness under src/ is still the harness ----------------------
+# THE FALSIFYING PAIR. Both FAIL against the pre-collapse checker, which keyed the
+# upstream rule on `segs[0] in ("src", "gestures")` and so flagged every one of the
+# harness's ~198 internal imports the moment it moved to src/analysis/. Every other
+# fixture here passes under both spellings, so without these two the matrix is
+# vacuous with respect to the defect the re-key exists to fix.
+
+def check_a009_passes_analysis_importing_itself_under_src() -> None:
+    src = "from analysis.io.corpus_reader import load_piece\n"
+    assert check_a009.check(path="src/analysis/run.py", source=src) == []
+
+
+def check_a009_passes_analysis_submodule_importing_sibling_under_src() -> None:
+    assert check_a009.check(path="src/analysis/io/worksets.py",
+                            source="import analysis.features\n") == []
+
+
+def check_a009_passes_analysis_importing_corpus_under_src() -> None:
+    src = "from corpus.pipeline import notesload\n"
+    assert check_a009.check(path="src/analysis/features.py", source=src) == []
+
+
+def check_a009_passes_analysis_importing_src_infra() -> None:
+    # A real edge: analysis/device/figure_run.py imports common.constants today.
+    src = "from common.constants import STEP_SEMITONES\n"
+    assert check_a009.check(path="src/analysis/device/figure_run.py", source=src) == []
+
+
+def check_a009_rejects_engine_importing_analysis_under_src() -> None:
+    vs = check_a009.check(path="src/planner/foo.py", source="from analysis.features import x\n")
+    assert [v.law for v in vs] == ["A009"], vs
+
+
+def check_a009_rejects_corpus_importing_analysis_under_src() -> None:
+    vs = check_a009.check(path="src/corpus/tools/build_samples.py",
+                          source="import analysis.io.corpus_reader\n")
+    assert [v.law for v in vs] == ["A009"], vs
+
+
+# ---- A009: the vendored boundary, restated as a rule (finding #0196) --------
+# `gestures/` was never on the engine's sys.path, so "the engine must not import the
+# vendored library" needed no checker. One import root dissolves that, so it becomes
+# a rule -- and a rule with no reject fixture would prove nothing.
+
+def check_a009_rejects_engine_importing_vendor() -> None:
+    vs = check_a009.check(path="src/planner/foo.py",
+                          source="from vendor.barok.datalayer.db import open_database\n")
+    assert [v.law for v in vs] == ["A009"], vs
+
+
+def check_a009_rejects_publisher_importing_corpus() -> None:
+    vs = check_a009.check(path="src/publisher/publish.py",
+                          source="import corpus.pipeline.mine\n")
+    assert [v.law for v in vs] == ["A009"], vs
+
+
+def check_a009_passes_corpus_importing_vendor() -> None:
+    src = "from vendor.barok.datalayer import db\n"
+    assert check_a009.check(path="src/corpus/tools/build_samples.py", source=src) == []
+
+
+def check_a009_passes_vendor_internal_analysis_subpackage() -> None:
+    # vendor/barok/diatonic/analysis/ is third-party code that happens to contain a
+    # directory called "analysis". A checker that asked "is 'analysis' anywhere in the
+    # path" would flag this in both directions; prefix-anchoring is what keeps it clean.
+    src = "from vendor.barok.diatonic.analysis.siatec import SIATEC\n"
+    path = "src/vendor/barok/diatonic/analysis/extractor.py"
+    assert check_a009.check(path=path, source=src) == []
+
+
+def check_a009_passes_entry_point_tool_importing_analysis() -> None:
+    # Repo-root tools/ drives the harness; a CLI is not composition.
+    src = "from analysis.gesture import gesture_ruler\n"
+    assert check_a009.check(path="tools/bach_ruler.py", source=src) == []
+
+
 # ---- M008: SLOC (new files only) --------------------------------------------
 
 def check_m008_rejects_oversized_new_function(monkeypatch) -> None:

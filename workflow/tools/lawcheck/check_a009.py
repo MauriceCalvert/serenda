@@ -1,11 +1,27 @@
 """A009 checker: layering is enforced by import direction.
 
-Dependencies point one way. The executor (entry/cadence/episode renderers) and
-the checker must not import the planner. LAYER_MAP is the single source of truth
-for which top-level directory belongs to which layer; it is exported so the
-A005-RNG checker can reuse it (A007). REJECTED edges: only executor->planner and
-checker->planner. The planner importing anything, same-layer edges, and any edge
-touching infrastructure (common/composition_model/exordium, exempt) all pass.
+Two independent rules.
+
+RULE 1 -- layer edges inside the composition engine. The executor (entry/cadence/
+episode renderers) and the checker must not import the planner. LAYER_MAP is the
+single source of truth for which package belongs to which layer. The planner
+importing anything, same-layer edges, and any edge touching infrastructure
+(common/composition_model/exordium/theory) all pass.
+
+RULE 2 -- upstream packages. `analysis` (the harness), `corpus` (corpus build and
+gesture mining) and `vendor` (the vendored barok/BarokV4 library) are UPSTREAM: they
+produce the data/ and docs/ that composition consumes, and must never be a dependency
+of it. _UPSTREAM_IMPORTERS names, per upstream package, the only packages allowed to
+import it. Until the import-root collapse this boundary needed no checker because the
+directory layout enforced it by construction -- `gestures/` was simply never on the
+engine's sys.path, which is what finding #0196 decided to keep true. That guarantee is
+exactly what one shared import root dissolves, so the layout's promise is restated
+here as a rule that can actually fail.
+
+Package identity is read from a path PREFIX, never from "does this segment appear
+anywhere in the path": `vendor/barok/diatonic/analysis/` is vendored third-party code,
+not the analysis harness. _LEGACY_ALIASES carries the pre-collapse spellings, so this
+checker is correct in both layouts and stays green on either side of the move.
 
 A malformed source raises SyntaxError from ast.parse; that unrecoverable input
 error propagates (L001/D015), no try-catch here.
@@ -27,10 +43,27 @@ LAYER_MAP = {
     "theory": "infra",
 }
 _REJECTED = {("executor", "planner"), ("checker", "planner")}
-# The analysis harness is upstream: it produces data/ + docs/ and must never be a
-# dependency of composition, so nothing under src/ or gestures/ may import it.
-_UPSTREAM = "analysis"
-_UPSTREAM_DIRS = ("src", "gestures")
+_ROOT_DIR = "src"
+# Per upstream package, the only packages that may import it. An upstream package may
+# import one further up the chain (analysis reads the corpus; the corpus tools use the
+# vendored datalayer), never one further down.
+_UPSTREAM_IMPORTERS = {
+    "analysis": ("analysis",),
+    "corpus": ("corpus", "analysis"),
+    "vendor": ("vendor", "corpus", "analysis"),
+}
+# Repo-root tools/ holds operator entry points (compose, the auditions, the rulers).
+# A CLI that DRIVES the harness is not composition depending on it, so an entry point
+# may import any upstream package. This is today's behaviour, kept deliberately.
+_ENTRY_POINT_PACKAGES = ("tools",)
+# Pre-collapse spellings -> the package each becomes. Longest prefix wins, so the
+# vendored tree is recognised before the corpus tree that contains it.
+_LEGACY_ALIASES = {
+    ("gestures", "source"): "vendor",
+    ("gestures",): "corpus",
+    ("source",): "vendor",
+    ("pipeline",): "corpus",
+}
 
 
 def _segments(text: str) -> list[str]:
@@ -46,6 +79,19 @@ def _layer_of(*, segments: list[str]) -> str | None:
     return None
 
 
+def _package_of(*, segments: list[str]) -> str | None:
+    """The package a path or dotted module belongs to, in either layout.
+
+    Anchored at the front: a leading `src` root is stripped, then the longest legacy
+    prefix wins, then the first remaining segment names the package.
+    """
+    segs = segments[1:] if segments[:1] == [_ROOT_DIR] else segments
+    for prefix in sorted(_LEGACY_ALIASES, key=len, reverse=True):
+        if tuple(segs[:len(prefix)]) == prefix:
+            return _LEGACY_ALIASES[prefix]
+    return segs[0] if segs else None
+
+
 def _imported_names(node: ast.AST) -> list[str]:
     """Top-level module name(s) an Import/ImportFrom node brings in."""
     if isinstance(node, ast.Import):
@@ -55,25 +101,37 @@ def _imported_names(node: ast.AST) -> list[str]:
     return []
 
 
+def _layer_violation(*, path: str, line: int, name: str, importer: str | None) -> list[Violation]:
+    """Rule 1: one violation if this import crosses a rejected layer edge."""
+    target = _layer_of(segments=_segments(name))
+    if (importer, target) not in _REJECTED:
+        return []
+    return [Violation(
+        law=_LAW, path=path, line=line,
+        message=f"{importer} imports {target} '{name}' (A009); "
+                "dependencies point one way, fix the layering at source")]
+
+
+def _upstream_violation(*, path: str, line: int, name: str, package: str | None) -> list[Violation]:
+    """Rule 2: one violation if a downstream package imports an upstream one."""
+    target = _package_of(segments=_segments(name))
+    allowed = _UPSTREAM_IMPORTERS.get(target)
+    if allowed is None or package in allowed or package in _ENTRY_POINT_PACKAGES:
+        return []
+    return [Violation(
+        law=_LAW, path=path, line=line,
+        message=f"{package} imports upstream {target} '{name}' (A009); "
+                f"{target} produces data/ + docs/, invert the dependency")]
+
+
 def check(*, path: str, source: str) -> list[Violation]:
-    """One violation per import crossing a rejected layer edge, plus any import of
-    upstream `analysis` from a file under src/ or gestures/."""
+    """One violation per import crossing a rejected layer edge or an upstream boundary."""
     segs = _segments(path)
     importer = _layer_of(segments=segs)
-    from_upstream_dir = bool(segs) and segs[0] in _UPSTREAM_DIRS
-    tree = ast.parse(source, filename=path)
+    package = _package_of(segments=segs)
     out: list[Violation] = []
-    for node in ast.walk(tree):
+    for node in ast.walk(ast.parse(source, filename=path)):
         for name in _imported_names(node):
-            target = _layer_of(segments=_segments(name))
-            if importer in ("executor", "checker") and (importer, target) in _REJECTED:
-                out.append(Violation(
-                    law=_LAW, path=path, line=node.lineno,
-                    message=f"{importer} imports {target} '{name}' (A009); "
-                            "dependencies point one way, fix the layering at source"))
-            if from_upstream_dir and _segments(name)[:1] == [_UPSTREAM]:
-                out.append(Violation(
-                    law=_LAW, path=path, line=node.lineno,
-                    message=f"{segs[0]} imports upstream analysis '{name}' (A009); "
-                            "analysis produces data/ + docs/, invert the dependency"))
+            out.extend(_layer_violation(path=path, line=node.lineno, name=name, importer=importer))
+            out.extend(_upstream_violation(path=path, line=node.lineno, name=name, package=package))
     return out
