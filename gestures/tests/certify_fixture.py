@@ -81,9 +81,12 @@ def _populate(conn: sqlite3.Connection, *, derivation: int) -> None:
         (segment_stamp,))
     hi = conn.execute("SELECT MAX(release_tick) + 1 FROM tNote").fetchone()[0]
     notes = conn.execute("SELECT COUNT(*) FROM tNote").fetchone()[0]
+    # channels is RECOUNTED by invariant 12, so the fixture must state the true value
+    # rather than a placeholder -- a valid corpus is one certify accepts.
+    channels = conn.execute("SELECT COUNT(DISTINCT channel) FROM tNote").fetchone()[0]
     conn.execute(
-        "INSERT INTO tEncoding (movement, source, tick_lo, tick_hi, tracks, notes) "
-        "VALUES (1, 1, 0, ?, 1, ?)", (hi, notes))
+        "INSERT INTO tEncoding (movement, source, tick_lo, tick_hi, tracks, channels, "
+        "notes) VALUES (1, 1, 0, ?, 1, ?, ?)", (hi, channels, notes))
     quantise_all(conn, ran_at=RAN_AT)
     measure_quality(conn, ran_at=RAN_AT)
     select_stamp = mint_derivation(conn, pass_name="select", version="test",

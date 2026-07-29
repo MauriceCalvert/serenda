@@ -150,9 +150,9 @@ def _corpus_with_doubt(tmp_path, *, doubt: int, notes: int):
         "boundary_confidence, derivation) VALUES (1, 1, '', 'filename', 0.95, ?)",
         (stamp,))
     conn.execute(
-        "INSERT INTO tEncoding (movement, source, tick_lo, tick_hi, tracks, notes, "
-        "duration_doubt, is_canonical, canonical_reason) "
-        "VALUES (1, 1, 0, 100000, 1, ?, ?, 1, 'only_encoding')", (notes, doubt))
+        "INSERT INTO tEncoding (movement, source, tick_lo, tick_hi, tracks, channels, "
+        "notes, duration_doubt, is_canonical, canonical_reason) "
+        "VALUES (1, 1, 0, 100000, 1, 1, ?, ?, 1, 'only_encoding')", (notes, doubt))
     conn.execute("UPDATE tNote SET Duration = 0.25")
     canonical_views.ensure_vmovement(conn)
     return conn
@@ -167,28 +167,43 @@ def check_vmovement_exposes_the_doubt_ratio(tmp_path) -> None:
     assert row[0] == 50 and abs(row[1] - 0.5) < 1e-9 and row[2] == 1
 
 
-def check_strict_views_withhold_exactly_the_over_budget_durations(tmp_path) -> None:
-    """The ruled semantics as a QUERY (spec S1.1: clean is a named selection, not a
-    smaller copy). Over budget: vMovementStrict drops the movement and vNoteStrict
-    NULLs its durations -- while the base tables keep every measurement."""
+def check_each_strict_view_withholds_at_its_own_level(tmp_path) -> None:
+    """D10 as a QUERY (S1.1: clean is a named selection, not a smaller copy) -- but
+    aggregate and per-note are DIFFERENT questions.
+
+    An over-budget encoding drops out of vMovementStrict, because the movement is the
+    unit there. Its individual notes keep the durations the corpus stamped EXACT:
+    withholding those would discard a measurement on the strength of other notes'
+    doubt (703,233 of them, corpus-wide). The encoding-level verdict stays reachable
+    as a column, so the doubly-strict reading is a WHERE clause.
+    """
     conn = _corpus_with_doubt(tmp_path, doubt=50, notes=100)
+    conn.execute("UPDATE tNote SET durationDoubt = 0")
     assert conn.execute("SELECT COUNT(*) FROM vMovementStrict").fetchone()[0] == 0
     kept = conn.execute("SELECT COUNT(*) FROM vNoteStrict "
                         "WHERE Duration IS NOT NULL").fetchone()[0]
-    assert kept == 0
-    assert conn.execute("SELECT COUNT(*) FROM tNote "
-                        "WHERE Duration IS NOT NULL").fetchone()[0] == 2
+    assert kept == 2
+    assert conn.execute("SELECT DISTINCT duration_over_budget "
+                        "FROM vNoteStrict").fetchall() == [(1,)]
 
 
-def check_within_budget_durations_survive_the_strict_views(tmp_path) -> None:
-    """REJECT of a view that withholds everything: an encoding inside the budget must
-    keep its durations, or the strict reading would be indistinguishable from an
-    empty corpus."""
+def check_a_doubtful_note_is_withheld_even_inside_the_budget(tmp_path) -> None:
+    """REJECT fixture for the leak the encoding-level rule had.
+
+    Gating on the aggregate served every doubtful duration that happened to sit in a
+    within-budget encoding -- 8,193 corpus-wide. The per-note flag exists precisely to
+    say THIS value is a guess; a strict reading may not hand it over because its
+    neighbours are clean. The base table still keeps both measurements.
+    """
     conn = _corpus_with_doubt(tmp_path, doubt=1, notes=100)
+    conn.execute("UPDATE tNote SET durationDoubt = 1 "
+                 "WHERE ID = (SELECT MIN(ID) FROM tNote)")
     assert conn.execute("SELECT COUNT(*) FROM vMovementStrict").fetchone()[0] == 1
     kept = conn.execute("SELECT COUNT(*) FROM vNoteStrict "
                         "WHERE Duration IS NOT NULL").fetchone()[0]
-    assert kept == 2
+    assert kept == 1
+    assert conn.execute("SELECT COUNT(*) FROM tNote "
+                        "WHERE Duration IS NOT NULL").fetchone()[0] == 2
 
 
 # The 2026-07-29 voice excision lives in canonical_excision_test.py -- its own module

@@ -20,6 +20,22 @@ _PIN_PASS = "pin"
 # gated here rather than by adding a per-encoding stamp column).
 _SEGMENT_PASS = "movement_segment"
 
+# EVERY stamped column, not a sample: a staleness report that silently omits a column
+# reads as "nothing is stale" when that column is. Module-level so a test can assert
+# it still covers the schema -- otherwise the rule is a comment that drifts the next
+# time a stamp column is added (as tSource.segment_stamp nearly did).
+_STAMPED_COLUMNS = (("tNote.derivation", "tNote", "derivation", "load"),
+                    ("tNote.quantise_stamp", "tNote", "quantise_stamp", "quantise"),
+                    ("tTrack.derivation", "tTrack", "derivation", "load"),
+                    ("tSegmentReject.stamp", "tSegmentReject", "stamp",
+                     "movement_segment"),
+                    ("tMovement.derivation", "tMovement", "derivation",
+                     "movement_segment"),
+                    ("tEncoding.quality_stamp", "tEncoding", "quality_stamp",
+                     "quality"),
+                    ("tEncoding.canonical_stamp", "tEncoding", "canonical_stamp",
+                     "select"))
+
 
 def check_derivation(conn: sqlite3.Connection) -> tuple[list[Violation], list[str]]:
     current = {str(p): int(i) for p, i in conn.execute(
@@ -42,17 +58,8 @@ def check_derivation(conn: sqlite3.Connection) -> tuple[list[Violation], list[st
 
 def _stale_counts(conn: sqlite3.Connection, *,
                   current: dict[str, int]) -> list[tuple[str, int]]:
-    # EVERY stamped column, not a sample: a staleness report that silently omits a
-    # column reads as "nothing is stale" when that column is.
-    checks = (("tNote.derivation", "tNote", "derivation", "load"),
-              ("tNote.quantise_stamp", "tNote", "quantise_stamp", "quantise"),
-              ("tTrack.derivation", "tTrack", "derivation", "load"),
-              ("tMovement.derivation", "tMovement", "derivation",
-               "movement_segment"),
-              ("tEncoding.quality_stamp", "tEncoding", "quality_stamp", "quality"),
-              ("tEncoding.canonical_stamp", "tEncoding", "canonical_stamp", "select"))
     counts = []
-    for label, table, column, pass_name in checks:
+    for label, table, column, pass_name in _STAMPED_COLUMNS:
         newest = current.get(pass_name)
         if newest is None:
             continue

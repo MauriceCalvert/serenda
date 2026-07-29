@@ -2,9 +2,15 @@
 
 Conservative by construction. The old splitter's failure was inventing boundaries
 (spec S1.6: it fired 5 times in 877 files and nothing could reject a non-split), so
-here a source with no evidence is loaded, left unsegmented, and REPORTED -- never
+here a source with no evidence is loaded, left unsegmented, and RECORDED -- never
 given a guessed window. Every claim carries its boundary_authority and
 boundary_confidence, so a consumer can threshold on how well a boundary is known.
+
+"Recorded" used to mean a log line, which dies with the build: afterwards the corpus
+knew THAT 289 sources had no encoding and never why. Each of the three refusal paths
+below now writes a tSegmentReject row, and certify gates its presence, so the refusal
+is evidence in the artefact rather than a claim about a variable that no longer
+exists.
 
 Ordinals are IDENTITY, never sequence (S10.4): gaps are legal and nothing renumbers.
 The single mapping is the measured _00 series (BWV988/989, whose 00 is the Aria or
@@ -18,17 +24,23 @@ import sqlite3
 from dataclasses import dataclass
 
 from tools.canonical import segment_writer
+from tools.canonical.canonical_constants import (SEGMENT_EMPTY_WINDOWS,
+                                                 SEGMENT_UNIDENTIFIED,
+                                                 SEGMENT_UNSEGMENTED)
 from tools.canonical.canonical_dbio import mint_derivation
 from tools.canonical.segment_index import SourceIndex, build_index
 from tools.canonical.segment_plan import (Attestation, MarkerRow, SourcePlan,
-                                          plan_marker_windows, plan_single,
-                                          usable_markers)
+                                          SourceReject, plan_marker_windows,
+                                          plan_single, usable_markers)
 from tools.canonical.source_names import MovementRules, SourceName, load_movement_rules
 
 logger = logging.getLogger("movement_segment")
 
 SEGMENT_PASS = "movement_segment"
-SEGMENT_VERSION = "1.0.0"
+SEGMENT_VERSION = "1.1.0"
+
+_UNIDENTIFIED_DETAIL = "no catalogue work matches the filename"
+_EMPTY_WINDOWS_DETAIL = "every planned window held no notes"
 
 
 @dataclass(frozen=True)
@@ -38,6 +50,7 @@ class SegmentReport:
     encodings: int
     unidentified: tuple[str, ...]
     unsegmented: tuple[str, ...]
+    empty_windows: tuple[str, ...]
     ambiguities: tuple[str, ...]
 
 
@@ -50,28 +63,48 @@ def segment_all(conn: sqlite3.Connection, *, rules_path: str,
     claims: dict[tuple[int, int], list[Attestation]] = {}
     windows: list[tuple[int, tuple[int, int], tuple[int, int]]] = []
     unidentified, unsegmented = [], []
+    rejects: list[SourceReject] = []
     for source_id, name in index.ordered_sources():
         work_id = index.work_of(source_id)
         if work_id is None:
             unidentified.append(name.path)
+            rejects.append(SourceReject(
+                source_id=int(source_id), path=name.path,
+                kind=SEGMENT_UNIDENTIFIED, detail=_UNIDENTIFIED_DETAIL))
             continue
         plan = _plan_source(conn, source_id=source_id, name=name, rules=rules,
                             work_id=work_id, index=index)
         if not plan.claims:
             unsegmented.append(f"{name.path}: {plan.unsegmented_reason}")
+            rejects.append(SourceReject(
+                source_id=int(source_id), path=name.path,
+                kind=SEGMENT_UNSEGMENTED, detail=plan.unsegmented_reason))
             continue
         for claim in plan.claims:
             key = (work_id, claim.ordinal)
             claims.setdefault(key, []).append(
                 Attestation(source_path=name.path, claim=claim))
             windows.append((source_id, key, (claim.tick_lo, claim.tick_hi)))
-    movements, encodings = segment_writer.write_plan(
+    written = segment_writer.write_plan(
         conn, claims=claims, windows=windows, derivation=derivation)
-    logger.info("phase 2: %d movements, %d encodings, %d unidentified, %d unsegmented",
-                movements, encodings, len(unidentified), len(unsegmented))
-    return SegmentReport(derivation=derivation, movements=movements,
-                         encodings=encodings, unidentified=tuple(unidentified),
+    empty_windows = tuple(index.names[source_id].path
+                          for source_id in written.empty_sources)
+    rejects += [SourceReject(source_id=source_id,
+                             path=index.names[source_id].path,
+                             kind=SEGMENT_EMPTY_WINDOWS,
+                             detail=_EMPTY_WINDOWS_DETAIL)
+                for source_id in written.empty_sources]
+    segment_writer.write_rejects(conn, rejects=tuple(rejects),
+                                 derivation=derivation)
+    logger.info("phase 2: %d movements, %d encodings, %d unidentified, "
+                "%d unsegmented, %d empty-window -- all %d in tSegmentReject",
+                written.movements, written.encodings, len(unidentified),
+                len(unsegmented), len(empty_windows), len(rejects))
+    return SegmentReport(derivation=derivation, movements=written.movements,
+                         encodings=written.encodings,
+                         unidentified=tuple(unidentified),
                          unsegmented=tuple(unsegmented),
+                         empty_windows=empty_windows,
                          ambiguities=index.ambiguities)
 
 

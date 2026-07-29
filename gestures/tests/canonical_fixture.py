@@ -46,10 +46,18 @@ def load_fixture(tmp_path, *, tracks: list[list[mido.messages.BaseMessage]],
 
 
 def note_rows(conn: sqlite3.Connection) -> list[tuple]:
-    """(midiNote, channel, onset_tick, release_tick, junk_reason, release_doubt)."""
+    """(midiNote, channel, onset_tick, release_tick, junk_reason, release_doubt).
+
+    The last two are sparse RELATIONS, not columns (schema S7), LEFT JOINed back here
+    so these fixtures keep asserting what the loader JUDGED rather than where it
+    happened to store the judgement.
+    """
     return conn.execute(
-        "SELECT midiNote, channel, onset_tick, release_tick, junk_reason, "
-        "release_doubt FROM tNote ORDER BY ID").fetchall()
+        "SELECT n.midiNote, n.channel, n.onset_tick, n.release_tick, j.reason, "
+        "d.doubt FROM tNote n "
+        "LEFT JOIN tNoteJunk j ON j.note = n.ID "
+        "LEFT JOIN tNoteReleaseDoubt d ON d.note = n.ID "
+        "ORDER BY n.ID").fetchall()
 
 
 def event_rows(conn: sqlite3.Connection) -> list[tuple]:

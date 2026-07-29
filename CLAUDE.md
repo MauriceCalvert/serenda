@@ -40,7 +40,14 @@ run corpus-wide and measured: it degraded gait, contour and imitation alike, so
 separation is not deferred work — it is refused work, and reopening it requires a
 measurement showing lines beat streams for a named axis. Where a stream is polyphonic
 its held notes get a truncated IOI `Duration`, which `durationDoubt = 1` names exactly;
-read `durationDoubt = 0` when length matters. The mined Bach artefacts and the `samples/`
+read `durationDoubt = 0` when length matters. **Optional facts are RELATIONS, not
+nullable columns** (operator ruling 2026-07-29): a note that should not sound has a
+`tNoteJunk` row, one whose gate is unreliable a `tNoteReleaseDoubt` row (never both —
+certify inv 2), and a loaded source that yielded no encoding a `tSegmentReject` row
+naming which rule refused it and why. LEFT JOIN them, or read `vNoteStrict`, which
+reassembles `junk_reason`/`release_doubt` and withholds `Duration` for exactly the
+`durationDoubt = 1` notes while carrying `duration_over_budget` for the
+encoding-level reading. The mined Bach artefacts and the `samples/`
 `.note` files stay **frozen** until they are regenerated from the canonical corpus
 (workflow/todo.md). For the other composers the read is not a maze:
 `tPiece(ID, file)` holds pieces, `tTrack(ID, piece)`

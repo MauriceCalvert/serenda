@@ -61,13 +61,21 @@ def _report_phase2(report) -> None:
     Computing a report and then dropping it is the unfalsifiable-report pattern the
     spec's own revision retired: if nobody can see the catalogue ambiguities, "the
     ambiguity is reported" is a claim about a variable, not about the build.
+
+    Printing alone did not escape that criticism -- once build() returns, the claim is
+    again about a variable, and the variable is gone. The three refusal paths now also
+    write a tSegmentReject row, which certify gates; this log stays as the readable
+    running commentary, no longer as the only record. Catalogue ambiguities are still
+    log-only: they attach to a source that DID segment, so nothing is missing.
     """
     logger.info("phase 2: %d movements, %d encodings; %d unidentified, "
-                "%d unsegmented, %d catalogue ambiguities", report.movements,
-                report.encodings, len(report.unidentified), len(report.unsegmented),
+                "%d unsegmented, %d empty-window, %d catalogue ambiguities",
+                report.movements, report.encodings, len(report.unidentified),
+                len(report.unsegmented), len(report.empty_windows),
                 len(report.ambiguities))
     for label, entries in (("unidentified", report.unidentified),
                            ("unsegmented", report.unsegmented),
+                           ("empty-window", report.empty_windows),
                            ("ambiguous", report.ambiguities)):
         for entry in entries:
             logger.info("  %s: %s", label, entry)

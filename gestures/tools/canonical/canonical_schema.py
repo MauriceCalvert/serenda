@@ -6,6 +6,25 @@ tMovement.boundary_authority roster, and indices for the build's join paths.
 canonical.db must NEVER expose a view named vPiece (spec S12: the name is poisoned so
 stale legacy readers fail loudly); vMovement is created by the build (S13), not here.
 
+Three OPTIONAL attribute groups are separate relations, not nullable columns, each
+keyed by the entity it describes (operator ruling 2026-07-29). A row exists only when
+the fact does, so the key carries the meaning and NULL is never asked to:
+
+  tSegmentReject     -- why a loaded source yielded no encoding. Phase 2 refuses to
+                        invent a window; the refusal is recorded rather than logged.
+                        PRIMARY KEY (source) makes "at most one reject" structural.
+  tNoteJunk          -- a note that should not sound (S5).      4,190 of 3.87M
+  tNoteReleaseDoubt  -- a real note whose GATE is unreliable.  17,936 of 3.87M
+
+The last two were 99.89% and 99.54% NULL as columns. Their old companion CHECK
+(junk_reason IS NULL OR release_doubt IS NULL -- never both, S5/S8.6) cannot be a
+CHECK across two tables, so certify gates it as invariant 2; every other cross-table
+rule in this corpus is already gated the same way.
+
+The reassembled read shape is unchanged: canonical_dbio.window_notes and the vNote
+views LEFT JOIN both tables, so consumers still see junk_reason / release_doubt. The
+DECOMPOSITION IS IN THE STORAGE, not in the interface.
+
 There is NO tVoice table and no tNote.voice column -- excised 2026-07-29 (operator
 ruling; spec S4). The corpus records ACTUATORS (tTrack) and the notes they produce;
 a voice is an inference the corpus does not make. The read unit is the STREAM, the
@@ -18,7 +37,13 @@ from __future__ import annotations
 
 import sqlite3
 
-DDL = """
+from tools.canonical.canonical_constants import SEGMENT_REJECTS
+
+# The tSource.segment_reject roster, rendered from the one Python definition so the
+# DDL and the writers can never drift apart (A007).
+_REJECT_ROSTER = ", ".join(f"'{kind}'" for kind in SEGMENT_REJECTS)
+
+DDL = f"""
 CREATE TABLE tWork (
     ID             INTEGER PRIMARY KEY,
     catalog        TEXT    NOT NULL,
@@ -62,6 +87,15 @@ CREATE TABLE tSource (
     imported    TEXT    NOT NULL
 ) STRICT;
 
+CREATE TABLE tSegmentReject (
+    source INTEGER PRIMARY KEY REFERENCES tSource(ID),
+    kind   TEXT    NOT NULL,
+    detail TEXT    NOT NULL,
+    stamp  INTEGER NOT NULL REFERENCES tDerivation(ID),
+    CHECK (kind IN ({_REJECT_ROSTER})),
+    CHECK (detail <> '')
+) STRICT;
+
 CREATE TABLE tTrack (
     ID          INTEGER PRIMARY KEY,
     source      INTEGER NOT NULL REFERENCES tSource(ID),
@@ -79,6 +113,7 @@ CREATE TABLE tEncoding (
     tick_lo             INTEGER NOT NULL,
     tick_hi             INTEGER NOT NULL,
     tracks              INTEGER NOT NULL,
+    channels            INTEGER NOT NULL,
     notes               INTEGER NOT NULL,
     junk_notes          INTEGER,
     is_junk             INTEGER NOT NULL DEFAULT 0,
@@ -112,11 +147,20 @@ CREATE TABLE tNote (
     bar            INTEGER,
     beat           REAL,
     durationDoubt  INTEGER,
-    junk_reason    TEXT,
-    release_doubt  TEXT,
     derivation     INTEGER NOT NULL REFERENCES tDerivation(ID),
-    quantise_stamp INTEGER REFERENCES tDerivation(ID),
-    CHECK (junk_reason IS NULL OR release_doubt IS NULL)
+    quantise_stamp INTEGER REFERENCES tDerivation(ID)
+) STRICT;
+
+CREATE TABLE tNoteJunk (
+    note   INTEGER PRIMARY KEY REFERENCES tNote(ID),
+    reason TEXT    NOT NULL,
+    CHECK (reason <> '')
+) STRICT;
+
+CREATE TABLE tNoteReleaseDoubt (
+    note  INTEGER PRIMARY KEY REFERENCES tNote(ID),
+    doubt TEXT    NOT NULL,
+    CHECK (doubt <> '')
 ) STRICT;
 
 CREATE TABLE tTimeSignature (

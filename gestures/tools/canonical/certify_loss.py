@@ -46,15 +46,17 @@ def check_source(conn: sqlite3.Connection, *, source_id: int,
     for stored, attribute in _DOUBT:
         _compare(found=found, path=path, what=f"release_doubt={stored}",
                  expected=getattr(counted, attribute), stored=_scalar(
-                     conn, "SELECT COUNT(*) FROM tNote n JOIN tTrack t "
-                     "ON n.track = t.ID WHERE t.source = ? AND "
-                     "n.release_doubt = ?", source_id, stored))
+                     conn, "SELECT COUNT(*) FROM tNoteReleaseDoubt x "
+                     "JOIN tNote n ON x.note = n.ID JOIN tTrack t "
+                     "ON n.track = t.ID WHERE t.source = ? AND x.doubt = ?",
+                     source_id, stored))
     for reason in _JUNK:
         _compare(found=found, path=path, what=f"junk_reason={reason}",
                  expected=getattr(counted, reason), stored=_scalar(
-                     conn, "SELECT COUNT(*) FROM tNote n JOIN tTrack t "
-                     "ON n.track = t.ID WHERE t.source = ? AND "
-                     "n.junk_reason = ?", source_id, reason))
+                     conn, "SELECT COUNT(*) FROM tNoteJunk x "
+                     "JOIN tNote n ON x.note = n.ID JOIN tTrack t "
+                     "ON n.track = t.ID WHERE t.source = ? AND x.reason = ?",
+                     source_id, reason))
     return found
 
 

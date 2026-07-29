@@ -380,7 +380,7 @@ Per encoding, stamped `quality_stamp`:
 
 | column | formula |
 |---|---|
-| `junk_notes` | COUNT(junk_reason IS NOT NULL) in window |
+| `junk_notes` | COUNT of the window's notes carrying a `tNoteJunk` row (2026-07-29: junk is a sparse RELATION, no longer a `tNote.junk_reason` column) |
 | `is_junk` | `junk_notes / notes > JUNK_MAX` (0.02; SPEC §5) |
 | `onsets_displaced` | §4a (off-grid onset count) |
 | `duration_doubt` | COUNT(durationDoubt = 1) in window |
@@ -521,6 +521,17 @@ and `vMovementStrict` / `vNoteStrict` serve the ruled withholding semantics as a
 query. The residual risk is stated plainly: a consumer that ignores the column, the
 report and both views gets fabricated durations for sustained textures — which
 refusal, and only refusal, would make impossible.
+
+**Each view withholds at its own level (amended 2026-07-29).** `vNoteStrict` first
+withheld a note's `Duration` whenever its ENCODING's aggregate doubt exceeded the
+budget, which was wrong in both directions at once: it withheld **703,233** durations
+the corpus itself stamps `durationDoubt = 0`, and served **8,193** it stamps `1`.
+Aggregate and per-note are different questions, and answering the second with the
+first made the stamped flag dead weight. `vNoteStrict` now withholds exactly the
+flagged notes (444,904, 21.2%) and carries `duration_over_budget` as a column;
+`vMovementStrict` still selects whole movements on that flag, because the movement is
+the unit there. The doubly-strict reading is therefore a WHERE clause rather than a
+third view: `Duration IS NOT NULL AND duration_over_budget = 0` (953,007 notes).
 
 ## 8. Spec errata this design corrected (all landed in SPEC)
 

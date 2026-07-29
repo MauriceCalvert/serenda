@@ -149,3 +149,57 @@ def check_a_movement_whose_window_holds_no_notes_does_not_survive(tmp_path) -> N
     report = _segment(conn)
     assert (report.movements, report.encodings) == (0, 0)
     assert conn.execute("SELECT COUNT(*) FROM tMovement").fetchone()[0] == 0
+
+
+# --- the refusal must be RECORDED, not merely logged -------------------------------
+# Each of the three paths that ends with "this source gets no encoding" writes its
+# reason to tSource. Before this, the reason lived in a local list that reached a
+# logger and then died with the build, so the corpus knew THAT a source was refused
+# and never why.
+
+def check_unidentified_source_records_its_reject_on_the_source(tmp_path) -> None:
+    conn = fresh_db()
+    _load(conn, tmp_path, name="6610d_rondo_a_capriccio_129_(nc)smythe.mid",
+          tracks=[[on(60), off(60, t=480)]])
+    report = _segment(conn)
+    assert len(report.unidentified) == 1
+    assert conn.execute(
+        "SELECT kind, detail <> '', stamp IS NOT NULL FROM tSegmentReject"
+    ).fetchone() == ("unidentified", 1, 1)
+
+
+def check_unsegmented_source_records_the_planner_own_reason(tmp_path) -> None:
+    """The detail is the planner's sentence, not a generic label: "combined: ..." is
+    what tells an operator the file is a whole suite with no usable boundaries."""
+    conn = fresh_db()
+    _work(conn, number="806", title="English Suite No.1 in A major")
+    _load(conn, tmp_path, name="English Suite No.1 in A_BWV806.mid",
+          tracks=[[on(60), off(60, t=480)]])
+    _segment(conn)
+    kind, detail = conn.execute(
+        "SELECT kind, detail FROM tSegmentReject").fetchone()
+    assert kind == "unsegmented"
+    assert "combined" in detail
+
+
+def check_a_source_whose_windows_all_hold_no_notes_records_a_reject(tmp_path) -> None:
+    """The third path: identified AND planned, but every window turned out empty.
+    It produced no log line at all before -- it is not even in the SegmentReport."""
+    conn = fresh_db()
+    _work(conn, number="846", title="Prelude")
+    _load(conn, tmp_path, name="bwv0846_01.mid",
+          tracks=[[mido.MetaMessage("marker", text="empty", time=480)]])
+    report = _segment(conn)
+    assert len(report.empty_windows) == 1
+    assert conn.execute("SELECT kind, detail FROM tSegmentReject").fetchone() == (
+        "empty_windows", "every planned window held no notes")
+
+
+def check_a_segmented_source_is_left_unstamped(tmp_path) -> None:
+    """REJECT fixture for the recorder itself. A column stamped on every source
+    would carry no information; only a refusal may write it."""
+    conn = fresh_db()
+    _work(conn, number="846", title="Prelude and Fugue")
+    _load(conn, tmp_path, name="bwv0846_01.mid", tracks=[[on(60), off(60, t=480)]])
+    _segment(conn)
+    assert conn.execute("SELECT COUNT(*) FROM tSegmentReject").fetchone() == (0,)

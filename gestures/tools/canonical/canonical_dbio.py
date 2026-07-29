@@ -53,11 +53,19 @@ def window_notes(conn: sqlite3.Connection, *, source_id: int, tick_lo: int,
 
     One shared join shape (A007): membership is tick_lo <= onset_tick < tick_hi over
     the SOURCE's tracks; junk notes are included (junk_notes is the marked subset).
+
+    junk_reason and release_doubt are sparse relations, not columns (schema S7), and
+    are LEFT JOINed back here so every consumer keeps the row shape it always read.
+    The decomposition removed 7.7M meaningless NULLs from storage; it was never meant
+    to reach the callers.
     """
     cur = conn.cursor()
     cur.row_factory = sqlite3.Row
     return cur.execute(
-        "SELECT n.* FROM tNote n JOIN tTrack t ON n.track = t.ID "
+        "SELECT n.*, j.reason AS junk_reason, d.doubt AS release_doubt "
+        "FROM tNote n JOIN tTrack t ON n.track = t.ID "
+        "LEFT JOIN tNoteJunk j ON j.note = n.ID "
+        "LEFT JOIN tNoteReleaseDoubt d ON d.note = n.ID "
         "WHERE t.source = ? AND n.onset_tick >= ? AND n.onset_tick < ? "
         "ORDER BY n.ID",
         (source_id, tick_lo, tick_hi)).fetchall()

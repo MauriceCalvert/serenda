@@ -448,6 +448,23 @@ CREATE TABLE tSource (
     imported    TEXT    NOT NULL
 );
 
+CREATE TABLE tSegmentReject (                  -- why a LOADED source got no encoding
+    source INTEGER PRIMARY KEY REFERENCES tSource(ID),   -- PK: at most one reject per
+    kind   TEXT    NOT NULL,                   --   source, structurally, not by CHECK
+    detail TEXT    NOT NULL,
+    stamp  INTEGER NOT NULL REFERENCES tDerivation(ID),  -- a JUDGEMENT is stamped
+    CHECK (kind IN ('unidentified', 'unsegmented', 'empty_windows')),
+    CHECK (detail <> '')
+);
+-- A ROW EXISTS ONLY WHERE THE FACT DOES, so the key carries the meaning and no NULL is
+-- asked to (operator ruling 2026-07-29; this was three nullable tSource columns).
+-- `kind` names WHICH refusal fired; `detail` carries the planner's own sentence
+-- ("combined: 25 markers but 11 movements attested"). The kind is queryable, the
+-- detail is what tells an operator what to fix. The three kinds are the three code
+-- paths that end without an encoding: unidentified (no catalogue work matched),
+-- unsegmented (a work, but no boundary evidence), empty_windows (planned, but every
+-- window held no notes -- the path that formerly produced no record whatsoever).
+
 CREATE TABLE tTrack (                          -- an ACTUATOR when it sounds (§4):
     ID          INTEGER PRIMARY KEY,           --   hand / manual / pedalboard /
     source      INTEGER NOT NULL REFERENCES tSource(ID),     -- instrument / player.
@@ -467,11 +484,12 @@ CREATE TABLE tEncoding (
     tick_lo             INTEGER NOT NULL,      -- half-open window, GIVEN units
     tick_hi             INTEGER NOT NULL,
     tracks              INTEGER NOT NULL,      -- SOUNDING tracks in the window (junk
-    notes               INTEGER NOT NULL,      --   chunks excluded); the ACTUATOR count
-    junk_notes          INTEGER,               --   for format-1 (§4). There is NO
-    is_junk             INTEGER NOT NULL DEFAULT 0,  -- `voices` column: it counted
-    onsets_displaced    INTEGER,               --   tVoice rows, and both went in the
-    duration_doubt      INTEGER,               --   2026-07-29 excision (§4a)
+    channels            INTEGER NOT NULL,      --   chunks excluded); the ACTUATOR count
+    notes               INTEGER NOT NULL,      --   for format-1 (§4). There is NO
+    junk_notes          INTEGER,               --   `voices` column: it counted tVoice
+    is_junk             INTEGER NOT NULL DEFAULT 0,  -- rows, and both went in the
+    onsets_displaced    INTEGER,               --   2026-07-29 excision (§4a).
+    duration_doubt      INTEGER,
     grid_class          TEXT,
     gate_constant       INTEGER,               -- gate-shortfall denominator: 0 = none,
     tempo_events        INTEGER,               --   192, 480 (shortfall = 1/den, §6);
@@ -508,21 +526,50 @@ CREATE TABLE tNote (
     durationDoubt INTEGER,                     -- DERIVED: NULL = not yet judged,
                                                --   0 = exact, 1 = doubtful -- the NULL
                                                --   state is NAMED (#0203)
-    junk_reason   TEXT,                        -- §5: should not sound
-    release_doubt TEXT,                        -- §5: overlap_truncated | hanging | NULL
-                                               --   -- real note, unreliable gate
+                                               -- junk_reason and release_doubt are NOT
+                                               --   columns: see tNoteJunk and
+                                               --   tNoteReleaseDoubt below
     derivation    INTEGER NOT NULL REFERENCES tDerivation(ID),
-                                               -- the LOAD stamp: junk_reason /
-                                               --   release_doubt / given columns
+                                               -- the LOAD stamp: the given columns and
+                                               --   both sparse note relations
     quantise_stamp INTEGER REFERENCES tDerivation(ID),
                                                -- phase 4: Offset..durationDoubt.
                                                -- One stamp PER WRITING PASS, and inv 5
                                                --   is per column-group. (voice_stamp
                                                --   went with the excision, §4a)
-    CHECK (junk_reason IS NULL OR release_doubt IS NULL)
-);                                             -- junk = should not sound; doubt = real
-                                               --   note read imperfectly. Never both
-                                               --   (§5, §8.6)
+);
+
+CREATE TABLE tNoteJunk (                       -- §5: this note should not sound.
+    note   INTEGER PRIMARY KEY REFERENCES tNote(ID),     --   4,190 of 3,873,493 notes
+    reason TEXT    NOT NULL,                   -- zero_duration | percussion |
+    CHECK (reason <> '')                       --   out_of_range
+);
+
+CREATE TABLE tNoteReleaseDoubt (               -- §5: a REAL note whose gate is
+    note  INTEGER PRIMARY KEY REFERENCES tNote(ID),      --   unreliable. 17,936 notes
+    doubt TEXT    NOT NULL,                    -- overlap_truncated | hanging
+    CHECK (doubt <> '')
+);
+-- As columns these were 99.89% and 99.54% NULL. As relations a row exists only where
+-- the fact does. Their old companion CHECK (junk_reason IS NULL OR release_doubt IS
+-- NULL -- junk = should not sound, doubt = a real note read imperfectly, NEVER BOTH,
+-- §5/§8.6) cannot be written across two tables, so it is gated as invariant 2 with its
+-- own reject fixture. A constraint that moves must move somewhere that can FAIL, or
+-- the decomposition quietly costs a guarantee.
+--
+-- The read shape is unchanged: canonical_dbio.window_notes and vNoteStrict LEFT JOIN
+-- both, so consumers still see junk_reason / release_doubt. The decomposition is in
+-- the STORAGE, not the interface.
+
+-- `tracks` and `channels` answer DIFFERENT questions and neither substitutes for the
+-- other. A track is a MIDI chunk — an actuator; a channel is a sound, 96.4% of them
+-- carrying a single program. BWV1068's Overture is 1 track over 6 channels; BWV825's
+-- Praeludium is 7 tracks over 1. Measured over the 1,226 canonical movements, a
+-- movement's channels stratify by register — 2 → S 70.7 / B 54.4, 3 → S 71.5 / A 63.1
+-- / B 51.4, 4 → S 72.5 / A 66.8 / T 58.7 / B 50.0, cleanly separated in 98/94/76% of
+-- cases — so `channels` carries VOICE INTENT (2=SB, 3=SAB, 4=SATB) and is the column
+-- to select a texture on. It is a proxy, not a measurement: it reflects the file
+-- preparer's decomposition and varies within a work (BWV825 runs 1,2,1,2,4,2).
 
 -- The three metre/tempo/key tables are keyed (track, seq): WHICH chunk carried the
 -- event is given, and seq preserves file order. seq is the event's 0-based position in
@@ -757,6 +804,17 @@ must reject (E007).
    A total-coverage gate here would force windows to be invented over interstitial noise
    and works to be invented for unidentifiable sources — data laundered to satisfy an
    invariant, the §0 sin with a green light on it.
+
+   Legal, but **declared**: a source with no encoding must carry a `tSegmentReject` row
+   naming the rule that refused it. An undeclared sourceless source is a violation,
+   exactly as invariant 1 makes an undeclared missing file one. Invariant 2 also gates
+   what the split of `tNoteJunk` from `tNoteReleaseDoubt` put beyond a CHECK's reach:
+   no note may appear in both. This closes a real hole: the reason was computed at the point of refusal
+   and written only to a log line, so once the build exited the corpus recorded **that**
+   289 of 1,884 sources (1,168,677 notes, 30%) had no encoding and never **why** — the
+   unfalsifiable-report pattern this spec retired, surviving inside its own remedy.
+   Refusing to invent a window stays right; refusing to record the refusal was the
+   defect.
 3. **Selection.** Every movement having any non-junk encoding has exactly one canonical;
    its `canonical_reason` is non-NULL, drawn from the §6 rule names (belt: the schema
    CHECK; braces: this gate); and **the canonical is non-junk whenever the movement has
@@ -795,6 +853,23 @@ must reject (E007).
    movement clause — "a movement reported junk has every encoding flagged" — restated the
    definition of a derived report and could never fail; retired, E007.)*
 10. **Determinism.** Re-loading a source with unchanged `sha256` produces identical rows.
+11. **Field discipline.** Every column of every table declares, as data, when it may be
+    NULL and what values it admits; certify checks both. Invariants 1–10 are structural
+    — they never look at a VALUE, so a velocity of 999, a negative tick or a zero
+    duration certified green, and a NULL never had to justify itself. Two readings are
+    enforced: a NULL is an **absent fact with a stated licence**, never an unwritten
+    value; and a non-NULL value lies in its declared domain. The third clause is what
+    keeps the other two from decaying — **coverage**: the declared column set must EQUAL
+    the live schema's, so adding a column without a rule fails. "Every field is checked"
+    is thereby falsifiable rather than true only on the day it was written.
+12. **Count crosschecks.** Every denormalised number is recomputed from the GIVEN rows
+    it summarises — never from another derived number, since two derived values agree
+    whenever both are wrong the same way. Covers the window counts on `tEncoding`
+    (`tracks`, `notes`, `junk_notes`, `duration_doubt`), the cardinalities that tie
+    tables together (`tSegmentReject` against sourceless sources; movements against
+    encodings), and every foreign-key edge walked for dangling references —
+    `PRAGMA foreign_keys` is per-connection, so a row written while it was off survives
+    every later open and only a scan finds it.
 
 ---
 
@@ -821,6 +896,10 @@ demands:
 | a CC64 + pitch-bend pair | 2 `tEvent` rows (`control_change` 64/value, `pitch_bend`) | dropped |
 | a mid-track `program_change` pair | 2 `tEvent` rows | first-wins |
 | a same-channel re-onset of a sounding pitch | 2 notes, first `release_doubt='overlap_truncated'` | 1 note, first lost |
+<!-- The mark names a JUDGEMENT, not a column: since 2026-07-29 junk and release doubt
+     are the sparse relations tNoteJunk / tNoteReleaseDoubt, and the fixtures read them
+     back through canonical_fixture.note_rows, which LEFT JOINs both. Every row of this
+     table states what the loader must JUDGE, which the decomposition did not change. -->
 | a cross-channel unison (same pitch, two channels, one chunk) | 2 independent notes, NO truncation | 1 note, first lost |
 | a note ended by `note_on` velocity 0 | 1 note, exact `release_tick`, no marks | — |
 | an orphan `note_off` | 1 `tEvent` row (`orphan_note_off`), no `tNote` row | — |
@@ -852,7 +931,18 @@ sibling (inv. 3), a duplicate ordinal within a work and a movement with no encod
 window (inv. 7), *(inv. 8 retired — §4a; its replacement is the planted-voice-surface
 reject in `canonical_rulings_test.py`)*, `is_junk` disagreeing with its ratio and a
 `release_doubt` note counted as junk (inv. 9), a tampered row a re-load would not
-reproduce (inv. 10).
+reproduce (inv. 10), a velocity of 999, a negative tick, an unlicensed NULL, a `bar`
+absent under `metre_reliable = 1`, an untitled work that still carries catalogue data,
+and an **undeclared column** — the coverage clause, without which "every field is
+checked" decays the moment one is added (inv. 11), and a `tracks` count disagreeing
+with its window, a wrong `duration_doubt`, and a dangling foreign key written while
+`PRAGMA foreign_keys` was off (inv. 12).
+
+A sourceless source with no `tSegmentReject` row is a reject fixture too (inv. 2):
+leaving a source unsegmented is legal, leaving the REASON in a log line that dies with
+the build is not. So is a note carrying both a `tNoteJunk` and a `tNoteReleaseDoubt`
+row — the CHECK that could not survive the two relations splitting, re-gated where it
+can fail.
 
 *(A note outside every window and an ordinal gap are legal-and-REPORTED states, not
 violations — and the report itself is gated: an ACCEPT fixture with one unassigned note

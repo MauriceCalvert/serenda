@@ -58,6 +58,16 @@ JOIN tSource s   ON e.source = s.ID
 # whoever wants the withholding semantics gets them here rather than from a second
 # build. Spec S1.1 -- "clean is a named selection, not a smaller copy" -- is the whole
 # argument: a fork at column level is still a fork.
+#
+# EACH VIEW WITHHOLDS AT ITS OWN LEVEL (2026-07-29). vNoteStrict formerly withheld a
+# note's Duration when its ENCODING's aggregate doubt exceeded the budget, which was
+# wrong in both directions at once: it withheld 703,233 durations the corpus itself
+# stamps durationDoubt = 0, and it served 8,193 that it stamps 1. Aggregate and
+# per-note are different questions; using the aggregate to answer the per-note one
+# made the stamped flag dead weight. vNoteStrict now withholds exactly the flagged
+# notes, vMovementStrict still selects whole movements on duration_over_budget, and
+# vNoteStrict carries that same flag as a column so the doubly-strict reading is a
+# WHERE clause rather than a second view.
 VMOVEMENT_STRICT_DDL = """
 CREATE VIEW vMovementStrict AS
 SELECT * FROM vMovement WHERE duration_over_budget = 0
@@ -76,18 +86,21 @@ SELECT n.ID            AS ID,
        n.release_tick  AS release_tick,
        n.rawOffset     AS rawOffset,
        n.Offset        AS Offset,
-       CASE WHEN e.duration_doubt IS NOT NULL AND e.notes > 0
-                 AND e.duration_doubt * 1.0 / e.notes > {DURATION_DOUBT_MAX}
-            THEN NULL ELSE n.Duration END AS Duration,
+       CASE WHEN n.durationDoubt = 1 THEN NULL ELSE n.Duration END AS Duration,
        n.bar           AS bar,
        n.beat          AS beat,
        n.durationDoubt AS durationDoubt,
-       n.junk_reason   AS junk_reason,
-       n.release_doubt AS release_doubt
+       CASE WHEN e.duration_doubt IS NULL OR e.notes = 0 THEN NULL
+            WHEN e.duration_doubt * 1.0 / e.notes > {DURATION_DOUBT_MAX} THEN 1
+            ELSE 0 END AS duration_over_budget,
+       j.reason        AS junk_reason,
+       d.doubt         AS release_doubt
 FROM tEncoding e
 JOIN tTrack t ON t.source = e.source
 JOIN tNote n  ON n.track = t.ID
              AND n.onset_tick >= e.tick_lo AND n.onset_tick < e.tick_hi
+LEFT JOIN tNoteJunk j          ON j.note = n.ID
+LEFT JOIN tNoteReleaseDoubt d  ON d.note = n.ID
 WHERE e.is_canonical = 1
 """
 

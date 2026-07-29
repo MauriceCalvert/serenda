@@ -46,8 +46,11 @@ def _check_one(conn: sqlite3.Connection, *, source_id: int, path: str,
     counted = recount(path=path)
     stored = conn.execute(
         "SELECT t.number, n.midiNote, n.channel, n.velocity, n.onset_tick, "
-        "n.release_tick, n.junk_reason, n.release_doubt FROM tNote n "
-        "JOIN tTrack t ON n.track = t.ID WHERE t.source = ? ORDER BY n.ID",
+        "n.release_tick, j.reason, d.doubt FROM tNote n "
+        "JOIN tTrack t ON n.track = t.ID "
+        "LEFT JOIN tNoteJunk j ON j.note = n.ID "
+        "LEFT JOIN tNoteReleaseDoubt d ON d.note = n.ID "
+        "WHERE t.source = ? ORDER BY n.ID",
         (source_id,)).fetchall()
     if len(stored) != len(counted.rows):
         return [Violation(invariant=10, subject=path, message=(

@@ -21,6 +21,19 @@ JUNK_MAX = 0.02
 # durations. Shared by canonical_certify and canonical_views.
 DURATION_DOUBT_MAX = 0.02
 
+# Why a LOADED source produced no encoding (spec S10.2). Phase 2 refuses to invent a
+# window over evidence it does not have, which is right and stays; what was missing is
+# the RECORD of that refusal. The reason is computed per source and used to live only
+# in a log line, so after the build nothing could say which rule rejected which file.
+# It now lands on tSource and certify gates its presence exactly as invariant 1 gates
+# the exclusion roster: a source either carries an encoding or a declared reason.
+# Shared by canonical_schema (the CHECK roster), movement_segment (writes them) and
+# certify_structure (gates them).
+SEGMENT_UNIDENTIFIED = "unidentified"    # no catalogue work matches the filename
+SEGMENT_UNSEGMENTED = "unsegmented"      # a work, but no boundary evidence to split on
+SEGMENT_EMPTY_WINDOWS = "empty_windows"  # windows planned, every one held no notes
+SEGMENT_REJECTS = (SEGMENT_UNIDENTIFIED, SEGMENT_UNSEGMENTED, SEGMENT_EMPTY_WINDOWS)
+
 # The two recognition grids per whole note (recovered requantisation method,
 # population design S4a): coarse = 2^8*3*5 (binary to 1/256 + triplets +
 # quintuplets), fine adds one factor of 2 and of 3 (nested triplets). Onset tick

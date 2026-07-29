@@ -43,8 +43,9 @@ def _encode(conn, *, movement: int, source: int, notes: int) -> int:
                       "JOIN tTrack t ON n.track = t.ID WHERE t.source = ?",
                       (source,)).fetchone()[0]
     return int(conn.execute(
-        "INSERT INTO tEncoding (movement, source, tick_lo, tick_hi, tracks, notes) "
-        "VALUES (?, ?, 0, ?, 1, ?)", (movement, source, hi, notes)).lastrowid)
+        "INSERT INTO tEncoding (movement, source, tick_lo, tick_hi, tracks, channels, "
+        "notes) VALUES (?, ?, 0, ?, 1, 1, ?)",
+        (movement, source, hi, notes)).lastrowid)
 
 
 def _percussion_track(count: int, clean: int):
@@ -82,7 +83,7 @@ def check_release_doubt_never_counts_toward_junk(tmp_path) -> None:
     assert conn.execute("SELECT junk_notes, is_junk FROM tEncoding").fetchone() == (
         0, 0)
     assert conn.execute(
-        "SELECT COUNT(*) FROM tNote WHERE release_doubt IS NOT NULL").fetchone()[0] == 1
+        "SELECT COUNT(*) FROM tNoteReleaseDoubt").fetchone()[0] == 1
 
 
 def check_grid_class_flags_an_off_grid_onset(tmp_path) -> None:

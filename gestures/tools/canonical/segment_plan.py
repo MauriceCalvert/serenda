@@ -34,6 +34,20 @@ class SourcePlan:
     unsegmented_reason: str      # '' when the source yielded claims
 
 
+@dataclass(frozen=True)
+class SourceReject:
+    """Why one loaded source produced no encoding -- persisted, never only logged.
+
+    `kind` is a SEGMENT_REJECTS member (the coarse rule that fired) and `detail` the
+    specific reason the planner computed. Both are needed: the kind is queryable, the
+    detail is the sentence that tells an operator what to fix.
+    """
+    source_id: int
+    path: str
+    kind: str
+    detail: str
+
+
 def usable_markers(markers: tuple[MarkerRow, ...], *,
                    rules: MovementRules) -> tuple[MarkerRow, ...]:
     """Markers whose text is a plausible movement label (design S2d junk filter).

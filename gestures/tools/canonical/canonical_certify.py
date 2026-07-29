@@ -16,8 +16,9 @@ import sqlite3
 
 import yaml
 
-from tools.canonical import (certify_agreement, certify_determinism, certify_junk,
-                             certify_loss, certify_selection, certify_structure)
+from tools.canonical import (certify_agreement, certify_counts, certify_determinism,
+                             certify_fields, certify_junk, certify_loss,
+                             certify_selection, certify_structure)
 from tools.canonical.canonical_constants import DURATION_DOUBT_MAX
 from tools.canonical.canonical_dbio import connect_ro
 from tools.canonical.certify_types import CertifyResult, Violation
@@ -41,14 +42,18 @@ def certify(*, db_path: str, sources_dir: str,
     determinism, determinism_reports = certify_determinism.check_determinism(conn)
     violations += partition + stale_violations + determinism
     violations += certify_structure.check_windows(conn)
+    violations += certify_structure.check_note_marks(conn)
     violations += certify_selection.check_selection(conn)
     violations += certify_selection.check_ordinals(conn)
     violations += certify_agreement.check_agreement(conn)
     violations += certify_agreement.check_window_provenance(conn)
     violations += certify_junk.check_junk(conn)
+    field_violations, field_reports = certify_fields.check_fields(conn)
+    count_violations, count_reports = certify_counts.check_counts(conn)
+    violations += field_violations + count_violations
     reports = ([f"excluded sources: {len(excluded)}"] + reports
                + _counts(conn) + _duration_budget(conn) + derivation_reports
-               + determinism_reports)
+               + determinism_reports + field_reports + count_reports)
     conn.close()
     return CertifyResult(violations=tuple(violations), reports=tuple(reports))
 
