@@ -75,6 +75,26 @@ fork model. **That repoint is the next consumer-facing step (item 4 below).** Un
 it lands, `bach.db` stays retired read-only (tool guards + the filesystem attribute)
 and the mined artefacts stay frozen. The other composers' DBs are untouched and live.
 
+**Progress 2026-07-30 — the §13 PREREQUISITE has landed.** The provenance stamp and the
+re-founded gate are built (`analysis/io/provenance.py`, `analysis/io/membership.py`):
+identity is checked before membership, an unstamped artefact is refused against canonical
+and allowed against legacy, and `assert_pieces_present` moved out of the legacy reader.
+Nothing else may repoint before this, because a stale id is *present* in the new corpus
+rather than absent. Still open, in order: (a) reader dispatch in `run.py`, `features.py`,
+`form_digest.py`, `gesture_regions.py`, `build_samples.py`, `build_mini.py` — two lines
+each, since `canonical_reader` already returns the harness's own `Piece`/`Row` types
+(§13 corrected: this is a dispatch, not N rewrites); (b) the canonical path in
+`worksets.py`, where the dedup **tiebreak becomes obsolete** rather than repointing —
+`tEncoding.is_canonical = 1` already picks one encoding per movement by the §6 quality
+vector; (c) re-derive the two explicit-id Bach worksets (`bach_prelude`, `bach_concerto`)
+as BWV lists off `catalog`/`catalog_number` — their raw ids are dead, whereas the two
+regex worksets (`bach_invention`, `wtc_prelude`) re-resolve unchanged because they match
+on `sourceFile`; (d) stamp the regenerated artefacts. **Two operator decisions block
+parts of this** — whether *"decoration comes later"* was meant to cover `features.py` +
+`form_digest` (§13 listed them under the decoration stack in error), and whether the
+inert `analysis/decoration/` + `analysis/interpret/` stack (~2,800 lines, reads the
+deleted `bach_clean.db`) is revived over canonical or deleted.
+
 ## Shelved (tried hard, failed)
 
 Directions the operator abandoned by ear. Recorded so they are not re-proposed

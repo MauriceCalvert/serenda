@@ -18,10 +18,12 @@ import os
 import sqlite3
 import sys
 
-from analysis.io.corpus_reader import load_piece, open_ro, voices
+from analysis.io.corpus_reader import open_ro, voices
+from analysis.io.reader import load_any
 from analysis.form.form_windows import (WIN_BARS, bar_length, rebar, window_rows,
                                         window_stat)
-from analysis.io.worksets import default_corpus, load_workset, select_workset, workset_path
+from analysis.io.selection import (DEFAULT_DB, add_slice_args, default_corpus,
+                                   select_movements, slice_from_ns)
 
 
 def _header_lines(num: int, pid: int, header: dict, rows: list, max_bar: int) -> list[str]:
@@ -50,7 +52,7 @@ def _footer(path: list[str], cadences: list[int]) -> list[str]:
 
 
 def digest(conn: sqlite3.Connection, num: int, pid: int) -> str:
-    piece = load_piece(conn, pid, limit=None)
+    piece = load_any(conn, pid, limit=None)
     rows = rebar(piece.rows, bar_length(piece.header))  # tNote.bar is unreliable (#0155)
     max_bar = max(r.bar for r in rows)
     lines = _header_lines(num, pid, piece.header, rows, max_bar)
@@ -71,14 +73,15 @@ def digest(conn: sqlite3.Connection, num: int, pid: int) -> str:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Whole-piece form digests for a work-set.")
-    ap.add_argument("--workset", required=True, help="descriptor under analysis/worksets/")
+    ap = argparse.ArgumentParser(description="Whole-piece form digests for a corpus slice.")
+    ap.add_argument("--name", default="all", help="label for the slice")
+    ap.add_argument("--db", default=DEFAULT_DB, help="corpus DB filename")
     ap.add_argument("--corpus", default=default_corpus(), help="corpus dir (gitignored DBs)")
     ap.add_argument("--out", required=True, help="output dir; one <index>.txt per piece")
+    add_slice_args(ap)
     args = ap.parse_args()
-    ws = load_workset(workset_path(args.workset))
-    conn = open_ro(os.path.join(args.corpus, ws.db))
-    chosen = select_workset(conn, ws)
+    conn = open_ro(os.path.join(args.corpus, args.db))
+    chosen = select_movements(conn, slice_from_ns(args, name=args.name))
     os.makedirs(args.out, exist_ok=True)
     for i, pid in sorted(chosen.items()):
         with open(os.path.join(args.out, f"{i}.txt"), "w", encoding="utf-8") as handle:

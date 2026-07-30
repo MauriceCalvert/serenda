@@ -22,8 +22,10 @@ import sqlite3
 
 from analysis.device.deco_context import MIDI_HI, MIDI_LO, build
 from analysis.device.device_labels import _PC, voice_tokens
-from analysis.io.corpus_reader import Row, assert_pieces_present, load_piece, open_ro
-from analysis.io.worksets import DEFAULT_DB, default_corpus
+from analysis.io.corpus_reader import Row, open_ro
+from analysis.io.membership import assert_pieces_present
+from analysis.io.reader import load_any
+from analysis.io.selection import DEFAULT_DB, default_corpus
 from common.keysignature import KEY_PC, infer_key
 
 
@@ -77,7 +79,7 @@ if __name__ == "__main__":                               # CLI entry (L016: prin
     _conn = open_ro(os.path.join(_ns.corpus, _ns.db))
     assert_pieces_present(_conn, [_ns.piece_id], db_label=_ns.db, source=f"--piece {_ns.piece_id}")
     if _ns.mode is None:
-        _tonic, _mode = guess_key(load_piece(_conn, _ns.piece_id).rows)
+        _tonic, _mode = guess_key(load_any(_conn, _ns.piece_id).rows)
     else:
         _tonic, _mode = _ns.tonic, _ns.mode
     print(decorate(_conn, _ns.piece_id, _tonic, _mode))

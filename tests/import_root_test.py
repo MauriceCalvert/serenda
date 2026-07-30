@@ -21,7 +21,7 @@ _REPO: Path = Path(__file__).resolve().parent.parent
 _SRC: Path = _REPO / "src"
 
 # Packages that MUST resolve from src/ alone -- one per tree the collapse absorbed.
-_RESOLVE = ("common.domain", "analysis.io.worksets", "corpus.pipeline.opening",
+_RESOLVE = ("common.domain", "analysis.io.selection", "corpus.pipeline.opening",
             "chromatic.constants", "publisher.naming", "vendor.barok.datalayer.db")
 # Names that MUST NOT resolve: the four dissolved roots, and src itself as a package.
 # `tools` is the repo-root entry-point dir -- it stays outside src/ on purpose, so from

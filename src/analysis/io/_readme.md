@@ -8,8 +8,18 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
 - `canonical_reader.py` — the same job against the canonical Bach corpus, whose unit is the
   **movement** and whose notes come from `tNote JOIN tTrack` inside the encoding's half-open
   tick window, ordered by `onset_tick`.
-- `worksets.py` — work-set selection: which pieces of which DB a named slice contains,
-  including the work-set dedup the feature pass relies on.
+- `selection.py` — which canonical movements a slice contains, addressed by CATALOGUE
+  (`BWV 846`), never by row id — ids are reassigned by every rebuild. Replaces the deleted
+  `worksets.py`; its dedup tiebreak is gone rather than repointed, because `vMovement`
+  already exposes one canonical encoding per movement.
+- `reader.py` — `load_any`: the one place that chooses between the two readers, from the
+  DB's schema rather than a caller's flag.
+- `provenance.py` — corpus identity: the schema probe (`is_canonical_schema`) and the
+  `CorpusStamp` an artefact carries to say which corpus generation its ids address.
+- `membership.py` — the id-carrying-artefact gate: right corpus first
+  (`assert_same_corpus`), then membership (`assert_pieces_present`). Movement ids do not
+  survive a rebuild, so identity has to be checked before absence — a stale id is
+  *present* in the new corpus, just pointing at something else.
 
 ## Outputs
 

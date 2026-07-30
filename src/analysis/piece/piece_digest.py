@@ -24,21 +24,15 @@ import sqlite3
 import sys
 
 from analysis.form.form_windows import bar_length, rebar
-from analysis.io.canonical_reader import is_canonical_schema, load_movement
-from analysis.io.corpus_reader import Piece, load_piece, open_ro, pitch_name
-from analysis.io.worksets import default_corpus
+from analysis.io.corpus_reader import Piece, open_ro, pitch_name
+from analysis.io.reader import load_any
+from analysis.io.selection import DEFAULT_DB, default_corpus
 from analysis.piece.piece_profile import compass, durations, hygiene, landmarks, surface
 from analysis.piece.piece_recurrence import Recall, recalls
 from analysis.piece.piece_texture import crossings, dovetail, doubling
 
 _SHOWN = 12          # recurrence pairs printed per relation before the tail is counted
 _KINDS = ("literal", "transposed", "exchanged", "loose")
-
-
-def load_any(conn: sqlite3.Connection, piece_id: int) -> Piece:
-    """The piece, read through whichever reader this DB's schema calls for."""
-    reader = load_movement if is_canonical_schema(conn) else load_piece
-    return reader(conn, piece_id)
 
 
 def _head(piece: Piece, rows: list, bars: int) -> list[str]:
