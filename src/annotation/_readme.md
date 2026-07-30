@@ -1,0 +1,21 @@
+# annotation
+
+The **rehearsal-mark layer**: turning a composed piece's plan into readable annotation — a
+header block stating what was planned, and running marks and spans naming what the music is
+doing bar by bar. Built as one pure function of the plan, so the annotation cannot drift from
+the composition it describes.
+
+- `model.py` — the annotation IR.
+- `build.py` — the builder; `build_header.py` the plan header block, field by field;
+  `build_running.py` the running marks (boundaries) and spans (roles).
+- `tonal.py` — the tonal-plan derivations the header, marks and validator share.
+- `provenance.py` — run provenance stamped into the header.
+- `vocab.py` — the canonical surface forms, and the ASCII → glyph upgrade.
+- `annotation_render.py` — the ASCII text sink.
+- `validate.py` — the validator: the label must match the music. A mark that claims something
+  the notes do not do is a fault, not a cosmetic slip.
+
+## Outputs
+
+The annotation IR, rendered as ASCII text or emitted into the engraved score through the
+LilyPond annotation sink in `output/annotation_ly.py`.

@@ -1,0 +1,31 @@
+# mix
+
+The **render mix** — who plays what, how each instrument articulates, and how the voices are
+balanced against each other over time. This is the bridge from a composed piece to an audio
+render.
+
+**The consort**
+
+- `consort.py` — the single named selection of who plays what and how the voices sit.
+- `consort_loader.py` — load `data/consorts/<name>.yaml` and split it into its parts.
+- `consort_descriptor.py` — the parsed descriptor dataclasses.
+- `consort_balance.py` — the dynamic part of a consort.
+- `instrument_mix.py` — how one instrument articulates.
+
+**Resolution**
+
+- `resolve.py` — the resolver: consort + composition → the per-voice render instructions.
+- `mix_resolve_timeline.py` — the lead timeline and the subject-statement exemption.
+- `mix_resolve_ride.py` — the per-voice dB level ride.
+- `mix_resolve_intervals.py` — interval algebra over half-open whole-note spans.
+- `mix_resolve_types.py` — the writer-facing data types.
+
+**The machine edge**
+
+- `reaper_host.py` — the adapter that drives REAPER to audio.
+
+## Outputs
+
+Per-voice render instructions — instrument assignment, articulation, and a level ride over
+time — and, through the REAPER host, the rendered audio itself. Timbral contrast matters here:
+same-family voices blend, which costs voice clarity.

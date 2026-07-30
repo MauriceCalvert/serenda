@@ -1,0 +1,43 @@
+# theory
+
+**Music theory as a library** — the pure arithmetic of intervals, degrees, keys, metre and
+rhythm that the planner, generator and renderers all call. Deterministic and stateless: no
+decisions are made here, only computations.
+
+**Harmony**
+
+- `harmony.py` — the facade: interval, consonance and diatonic-degree helpers.
+- `harmony_degrees.py` — degree arithmetic and pitch levels.
+- `harmony_intervals.py` — invertible-counterpoint consonance.
+- `harmony_scale.py` — key parsing and diatonic position → MIDI.
+- `harmony_seat.py` — compass seating on the octave grid and pitch-level bounds.
+- `harmony_realise.py` — realise degree / pitch-level voices into tied MIDI statements.
+- `grid_harmony.py`, `grid_harmony_spelling.py` — pure harmonic-grid query and coordinated
+  chromatic spelling.
+- `chord_ladder.py` — the chord-tone ladder and pitch-class seat for a figure spun on absolute
+  MIDI.
+
+**Rhythm and metre**
+
+- `metre.py` — metre, beat, duration and onset helpers.
+- `rhythm_partition.py`, `rhythm_enumerate.py` — constrained duration-partition enumeration and
+  the public pattern enumeration the subject generator uses.
+- `rhythm_order.py` — orderings of a duration multiset by zone character.
+- `rhythm_km_templates.py`, `rhythm_km_ratio.py` — curated head rhythm templates and their
+  metre-relative instantiation.
+- `rhythm_shape.py` — duration runs, undotting, grid alignment.
+- `tempo_notation.py` — metronome beat-unit arithmetic.
+
+**Gestures and tables**
+
+- `gestures.py`, `gestures_seed_build.py`, `gestures_vocab_load.py` — head-gesture
+  instantiation and vocabulary loading for the kopfmotiv search.
+- `sg_constants.py`, `sg_constants_tables.py` — the subject generator's constants and static
+  reference tables.
+- `relaxation.py` — the relaxation hierarchy, held as data.
+- `subject_yaml.py` — save and load a generated subject pair as `.subject.yaml`.
+
+## Outputs
+
+None — a pure library. `subject_yaml.py` is the one exception, reading and writing
+`.subject.yaml` files.

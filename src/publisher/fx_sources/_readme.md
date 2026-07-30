@@ -1,0 +1,22 @@
+# publisher / fx_sources
+
+The **per-instrument REAPER project templates** — one `.rpp` per instrument, holding that
+instrument's sampler and effect state. This is the one irreducibly manual part of the project:
+a plugin's binary state cannot be authored as data, so each `.rpp` is made by hand in REAPER
+and everything downstream is generated from it. See `publisher/_readme.md` §4 for the
+authoring procedure.
+
+- **Keyboard** — `harpsichord.rpp`, `clavichord.rpp`, `organ.rpp`, `piano.rpp`, `harp.rpp`.
+- **Strings** — `violin.rpp`, `viola.rpp`, `cello.rpp`, `violone.rpp`, and the viol consort
+  (`viol_treble.rpp`, `viol_tenor.rpp`, `viol_bass.rpp`).
+- **Winds** — `flute_concert.rpp`, `oboe.rpp`, `bassoon.rpp`, and the recorder consort
+  (soprano, alto, tenor, bass).
+- **Brass** — `trumpet_natural.rpp`, `horn_natural.rpp` (valveless: the harmonic-series lock in
+  `playability/` exists for these).
+- `reverb_bus.rpp` — the shared convolution room, on by default.
+- `ir/` — the impulse response that room uses.
+
+## Outputs
+
+None — these are inputs. The render step assembles the per-voice tracks from them and drives
+REAPER to audio.

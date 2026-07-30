@@ -1,0 +1,35 @@
+# common
+
+The **shared foundation** — the domain vocabulary every layer speaks, and the constants
+carrying normative force. Nothing here imports upward; this is the bottom of the dependency
+direction the layering law enforces.
+
+**Domain types**
+
+- `domain.py` — the facade. Behind it: `domain_brief.py` (the resolved brief),
+  `domain_form.py` and `domain_plan.py` (the formal plan and its span specs — entries,
+  episodes, gait, figuration), `domain_harmony.py` (the functional grid),
+  `domain_subject.py`, `domain_cadence.py`, `domain_exordium.py`, `domain_note.py`,
+  `domain_instrument.py`, `domain_scoring.py`, `domain_surface.py` (the surface-algebra
+  recipe), `domain_arioso.py`.
+
+**Constants**
+
+- `constants.py` — the facade, split by reach into `constants_cadence.py`,
+  `constants_duration.py` (the note values output may use), `constants_figuration.py`,
+  `constants_form.py`, `constants_humanisation.py`, `constants_notation.py`,
+  `constants_piece.py`, `constants_prelude.py` (the normative WTC-prelude arch geometry),
+  `constants_taxonomy.py`, `constants_root.py`. A constant used by one module lives in that
+  module, not here.
+
+**Primitives and services**
+
+- `note_event.py` — the `.note` / `.mid` output primitive and pitch naming.
+- `keysignature.py` — key-signature inference by tonal profile plus cadence weighting.
+- `range_guard.py` — the born-in-compass exit guard for generators.
+- `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
+- `testing/` — fixture builders and fakes for the value contracts and ports.
+
+## Outputs
+
+None — this is a library. It produces the typed values everything else is built from.

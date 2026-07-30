@@ -1,0 +1,19 @@
+# brief
+
+The **front door of composition**: resolving a terse brief into a fully specified
+`ResolvedBrief`. Every knob the planner reads is decided here — nothing downstream guesses,
+and external YAML is treated as faulty until validated.
+
+- `brief_resolver.py` — the orchestrator: load the genre and affect files, overlay the brief,
+  return the resolved aggregate.
+- `brief_resolver_genre.py` — the genre file and its genre-level knobs.
+- `brief_resolver_affect.py` — the affect file, parsed and validated.
+- `brief_resolver_journey.py` — home key, exordium, key journey, archetype, anacrusis.
+- `brief_resolver_instrument.py` — the instrumentation / consort bindings.
+- `brief_resolver_tempo.py` — humanisation intensity and playback tempo.
+- `vector_resolver.py` — the Occasion / Form / Idiom vector triple from the genre taxonomy.
+
+## Outputs
+
+One `ResolvedBrief` — the validated input contract for the planner. The publisher can also
+serialise it back out as a `.brief` YAML file for reproducing a run.

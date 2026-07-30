@@ -1,0 +1,31 @@
+# surface
+
+The **surface algebra** — a sub-genre declares its note surface as a recipe, and one
+recipe-driven dispatch renders it, replacing what used to be a bespoke renderer per genre.
+Five families compose to make a surface: rhythm, deployment, accompaniment, voicing and frame.
+
+- `surface_types.py` — the shared types and the five family interfaces.
+- `surface_recipe.py` — load a `SurfaceRecipe` from a genre YAML's `surface:` block.
+- `surface_render.py` — the one dispatch that renders a recipe.
+- `surface_contract.py` — the primitives' construction contracts.
+
+**The families**
+
+- `surface_rhythm.py` — a bar's duration cells.
+- `surface_deploy.py` — the lead voice's pitch line.
+- `surface_accompany.py` — the lower voices.
+- `surface_voicing.py` — the voicing service injected into accompaniment.
+- `surface_frame.py` — per-voice ranges and the register frame.
+
+**Specialisations**
+
+- `surface_dance.py` — dance rhythm primitives, the family that makes a new sub-genre cheap.
+- `surface_continuo.py`, `surface_companion.py` — continuo realization: the accompany producer
+  for the three-voice continuo texture and its single monophonic arpeggiated inner voice.
+
+Continuo is the one sanctioned exception to the standing two-voice rule.
+
+## Outputs
+
+The rendered notes of a span, produced from a declared recipe rather than from genre-specific
+code.

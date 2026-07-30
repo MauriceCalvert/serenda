@@ -1,0 +1,49 @@
+# figuration
+
+The **note surface** — the figure families that turn a planned span into actual notes. This is
+where a harmonic frame becomes an arpeggio, a walking bass, a spun cell or a singing melody.
+
+**The dispatcher and the frame**
+
+- `figuration_renderer.py` — the prelude body: figure over bass.
+- `figuration_span_frame.py` — the per-span, per-bar register-role frame the families share.
+- `rhythm_budget.py` — the computed figuration rhythm, derived from budget rather than picked
+  from a list of variants; `figuration_checker.py` is its falsifiable validator.
+- `idiom_fingerprint.py` — per-idiom fingerprint checks.
+
+**Figure families**
+
+- `figuration_arpeggio*.py` (broken chord over a walking bass, with its voicing, walk and
+  non-stalling line), `figuration_scalar.py`, `figuration_walk*.py`, `figuration_chordal.py`,
+  `figuration_pedal.py`, `figuration_bariolage.py`, `figuration_chromatic.py`,
+  `figuration_suspension.py` (durezze e ligature), `figuration_head_descent.py` (the opening
+  announcement), `figuration_inner_fill.py` (the held inner voice of the 846 texture).
+
+**The spun families** — one mined head gesture spun through a harmony, shape and rhythm
+together:
+
+- `figuration_spun_cell.py` (the cell itself), `figuration_spun_gesture.py`,
+  `figuration_spun_parallel.py` (shadowed in parallel sixths), `figuration_spun_dialogue.py`
+  (over a moving partner), `figuration_spun_suspension.py`, `figuration_spun_thread.py` and
+  `spun_thread_bass.py` / `spun_thread_figure.py` / `spun_thread_seat.py` (the Fortspinnung
+  wheel's threaded circle of fifths, with register seating as the crux).
+- `spun_elaboration.py` — developing variation on the spun figure.
+
+**Gait, ground and arioso**
+
+- `gait_renderer*.py` — the periodic dances' tune-and-accompaniment surface: the melody walk
+  and its phrase arch, the rhythmic-cell choice, the light consonant bass, and the
+  Fortspinnung development span.
+- `ground_renderer.py`, `ground_bass_walk.py`, `ground_variation_passes.py` — the chaconne's
+  ground and its variation passes.
+- `arioso_*.py` — the cantabile idiom: rhythm plane, pitch fill, pulsing chordal
+  accompaniment and its triad voicing.
+
+**Sub-packages**
+
+- `fortspinnung/` — the Fortspinnung prelude generator and planner.
+- `melody_core/` — the shared melody-construction core.
+
+## Outputs
+
+The composed notes of every rendered span — the actual musical surface of a piece.

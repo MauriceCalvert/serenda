@@ -1,0 +1,51 @@
+# episode
+
+**Episodes** — the music between entries and cadences, and the largest single subsystem here.
+An episode is planned as a sequence of transposed repetitions of a paired skeleton, then
+realised by a constraint solver rather than by a template.
+
+**Planning**
+
+- `episode_planner.py` — fill every gap between entries and cadences; `episode_planner_gaps.py`
+  finds those gaps and their keys, `episode_planner_build.py` builds one `EpisodeSpec`.
+- `episode_planner_skeleton.py`, `episode_planner_zone.py` — paired-skeleton extraction and
+  subject-zone / concurrent-countersubject indexing.
+- `episode_planner_schedule.py`, `episode_planner_transposition.py` — the fragmentation
+  schedule, duration accounting, and the per-repetition transposition around the key journey.
+- `episode_planner_register.py`, `episode_planner_octaves.py`, `episode_planner_offset.py` —
+  register targets, octave assignment, and the lower voice's rhythmic offset.
+
+**Rendering**
+
+- `episode_renderer.py` — the driver; `render_types.py` its shared frozen records.
+- `render_grids*.py` — grid construction, extension, resampling, tiling, and the
+  pitch-level / degree / register arithmetic underneath.
+- `render_knots*.py` — knot construction, register placement, harmonic context, and the
+  follower re-derivation that keeps the follower off the leader's contour.
+- `render_repetition*.py`, `render_rep_reseat.py` — the per-repetition phase: frame, lines,
+  transform back-off, seam vetoes, register-continuity reseat, storage.
+- `render_free_tail*.py`, `render_seams.py`, `render_solve.py`, `render_finalise.py` — the
+  directed free tail, seam and dominant-pedal handling, window escalation, and emission.
+
+**Figures and rhythm**
+
+- `figure_select*.py` — diminution-figure selection: ranking and weighted draw, geometry,
+  YAML-backed melodic and bass tables, over-long-gap tiling, anti-planing mirror.
+- `rhythm_transform*.py` — transform a base rhythm into a varied grid per repetition
+  (original / diminish / augment, with subdivision helpers), loaded from YAML.
+
+**The solver**
+
+- `episode_solver.py` — the facade over a diatonic second-order pathfinder.
+- `solver_path.py` (single voice), `solver_pair.py` (the two-voice joint solve).
+- `solver_constraints*.py` — hard vetoes and the composite transition cost, including oriented
+  vertical-dissonance handling.
+- `solver_costs*.py` — the named soft-cost terms, melodic and pairwise. Note there are two
+  melodic-cost paths: a new cost term must be added to both.
+- `solver_types*.py` — the solver's domain data, tuneable config and grid primitives.
+- `voice_leading.py` — the low-level predicates renderer and solver share.
+
+## Outputs
+
+Rendered episode notes for every gap in the plan, plus the trace of transform choices,
+transpositions and solver escalations behind them.

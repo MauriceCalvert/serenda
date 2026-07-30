@@ -1,0 +1,16 @@
+# entry
+
+The **entry renderer** — stamping a planned subject entry into absolute-time notes. The
+planner decides which voice enters where, in which treatment and octave; this package
+realises that decision faithfully and adds nothing of its own.
+
+- `entry_renderer.py` — the renderer: an `EntrySpec` → `Note`s.
+- `entry_renderer_treatments.py` — per-voice raw-line emission for each entry treatment
+  (inversion, augmentation, and the rest of the transform vocabulary).
+- `entry_renderer_register.py` — register seating and chromatic spelling for the rendered
+  entry.
+
+## Outputs
+
+Absolute-time notes for one entry, seated in register and spelled — the exposition and
+development material of every imitative Form.

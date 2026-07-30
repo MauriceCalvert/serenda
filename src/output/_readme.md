@@ -1,0 +1,45 @@
+# output
+
+The **notation subsystem** — engraving a composed piece as a readable score. `engrave.py` is
+its one entry point. Two backends are written from a single frozen input: MusicXML as the
+interchange floor, LilyPond as the finish.
+
+**Input**
+
+- `score_source.py`, `score_types.py` — composed score → the frozen writer input.
+
+**Spelling and accidentals**
+
+- `spelling.py` — enharmonic letter spelling, the first thing a reader notices. Output is
+  context-decided: a raised degree spells sharp, a lowered one flat, and a flat key spells with
+  flats.
+- `pitch_letters.py` — diatonic letter arithmetic; `accidental_state.py` — the accidental state
+  machine; `courtesy*.py` — cautionary accidentals and their per-bar triggers;
+  `key_notation.py` — key signatures.
+
+**Layout resolution** — physical position decides, never voice identity:
+
+- `staff_layout.py`, `staff_assign.py`, `staff_excursion.py`, `staff_geometry.py` — staff
+  assignment by register, with excursions and ledger arithmetic.
+- `stem_assign.py` — stem direction by position; `beam_assign.py`, `beam_units.py` — beam roles
+  and groups; `chord_group.py` — same-voice chords; `cross_staff.py` — cross-staff flagging.
+- `bar_geometry.py` — bar arithmetic with anacrusis; `rhythm_split.py` — beat-revealing duration
+  splitting; `rest_fill.py` — gap filling; `layout_types.py` — the tag vocabulary.
+
+**Backends**
+
+- `musicxml_writer.py`, `mx_measure.py`, `mx_note.py`, `mx_support.py`, `mx_front_matter.py`,
+  `musicxml_file.py` — MusicXML 4.0, plain or compressed.
+- `lilypond_writer.py`, `ly_score_frame.py`, `ly_staves.py`, `ly_voice.py`, `ly_note_tokens.py`,
+  `ly_pitch.py`, `annotation_ly.py` — LilyPond, including the annotation sink.
+- `pdf_compile.py` — compile the `.ly` to PDF at the IO edge.
+
+**Validation and render-time**
+
+- `layout_check.py`, `layout_check_rules.py` — the falsifiable REJECT validator.
+- `ornament_realise.py` — ornament realisation into the rendered `.mid`, after the score.
+
+## Outputs
+
+`.musicxml` / `.mxl`, `.ly` and the compiled PDF, plus the ornament-realised MIDI. The engraved
+score is the determinism boundary: it must be byte-reproducible.

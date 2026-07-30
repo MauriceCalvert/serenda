@@ -1,0 +1,47 @@
+# planner
+
+The **planner** — where every decision and all randomness live. It turns a resolved brief and
+a subject pair into a validated `FormalPlan`; the executor downstream is deterministic.
+
+**Assembly**
+
+- `formal_planner.py` — the assembler: brief + subject pair in, validated plan out;
+  `formal_planner_trace.py` its harmony-grid trace.
+- `plan_invariants.py`, `plan_invariants_checks.py` — the runtime invariants, mirroring the
+  formal plan specification.
+
+**Tonal plan**
+
+- `key_planner.py`, `key_planner_journey_shape.py`, `key_planner_arrival_jitter.py` — bar
+  allocation for the key journey, proportional placement, and arrival jitter with re-clamp.
+- `key_journey_resolver.py` — an abstract journey plus a concrete home key → concrete keys.
+- `harmonic_planner*.py` — the per-bar / half-bar functional grid: prototypes from the sounding
+  line and from cadence-owned bars, the dominant-preparation override, the function table
+  loaded from data, the proto slots and the resolve pass.
+- `progression_planner.py` — composed functional progressions.
+
+**Rhetoric and shape**
+
+- `arc_planner.py` — the dramaturgic arc from named tension-curve templates.
+- `cadence_planner*.py` — cadence placement at key arrivals, the interior budget and its
+  demotion, and per-note octave seating for the two cadence voices.
+- `tempo.py` — affect-sourced tempo: term → bpm, plus the engraved marking.
+
+**Material and entries**
+
+- `material_ledger.py` — the planner's whole-piece memory.
+- `derivation_pool.py`, `derivation_scheduler.py` — the growing tree of ideas and the
+  derivation ledger behind whole-piece-aware planning.
+- `cell_transforms.py`, `thematic_transform.py` — the transformation vocabulary of baroque
+  motivic development.
+- `entry_planner*.py` — bars, voices, treatments, registers and explicit octaves for every
+  entry: the lead schedule, per-span placement across exposition / development / peroration,
+  key-arrival alignment, register fitting, the seam context and the realisation gate with its
+  register-collision scoring.
+- `figuration_variety.py` — the per-piece figuration variety draw.
+
+## Outputs
+
+One validated `FormalPlan` — the complete specification of the piece — plus its trace. A seed
+must vary everything: a seed-invariant melody is a defect, and the fix belongs here, not
+downstream.
