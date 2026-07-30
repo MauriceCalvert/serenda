@@ -15,8 +15,9 @@ from __future__ import annotations
 import pytest
 
 from analysis.form.form_windows import bar_length, rebar
-from analysis.io.canonical_reader import is_canonical_schema, load_movement
+from analysis.io.canonical_reader import load_movement
 from analysis.io.corpus_reader import open_ro
+from analysis.io.provenance import is_canonical_schema
 from analysis.piece.piece_digest import digest
 from analysis.piece.piece_profile import surface
 from analysis.piece.piece_recurrence import recalls

@@ -6,18 +6,17 @@ from __future__ import annotations
 import os
 
 from analysis.io.corpus_reader import dur_name, load_piece, open_ro
-from analysis.io.worksets import load_workset, select_workset
-
-_WS_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "src", "analysis", "worksets"))
 
 
 def _a_piece(db: str) -> int:
+    """Any piece of a LEGACY corpus. These checks are about the legacy reader's ordering
+    and quantisation contract, so the corpus must stay legacy; which piece is immaterial,
+    and picking it straight from vPiece avoids depending on selection machinery."""
     conn = open_ro(db)
-    sel = select_workset(conn, load_workset(
-        os.path.join(_WS_DIR, "telemann_fantaisie.yaml")))
+    pid = conn.execute("SELECT MIN(ID) FROM vPiece").fetchone()[0]
     conn.close()
-    return min(sel.values())
+    assert pid is not None, f"{db}: vPiece is empty; not a legacy corpus?"
+    return int(pid)
 
 
 def check_reader_values_are_quantised_offset(telemann_db) -> None:

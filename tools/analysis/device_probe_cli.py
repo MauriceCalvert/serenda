@@ -1,14 +1,16 @@
 """CLI entry for ``analysis.device.device_probe`` (A010: src/ is library code, entry points live here).
 
-The argv parsing and reporting lifted out of src/analysis/device/device_probe.py; the callables it drives stay
-there and are imported below. Body unchanged by the move.
+The argv parsing and reporting lifted out of src/analysis/device/device_probe.py; the callables it drives
+stay there and are imported below. Body unchanged by the move.
 """
 
 from __future__ import annotations
 import argparse
 import os
-from analysis.io.corpus_reader import Row, assert_pieces_present, load_piece, open_ro
-from analysis.io.worksets import DEFAULT_DB, default_corpus
+from analysis.io.corpus_reader import Row, open_ro
+from analysis.io.membership import assert_pieces_present
+from analysis.io.reader import load_any
+from analysis.io.selection import DEFAULT_DB, default_corpus
 
 from analysis.device.device_probe import decorate, guess_key
 
@@ -30,7 +32,7 @@ if __name__ == "__main__":                               # CLI entry (L016: prin
     _conn = open_ro(os.path.join(_ns.corpus, _ns.db))
     assert_pieces_present(_conn, [_ns.piece_id], db_label=_ns.db, source=f"--piece {_ns.piece_id}")
     if _ns.mode is None:
-        _tonic, _mode = guess_key(load_piece(_conn, _ns.piece_id).rows)
+        _tonic, _mode = guess_key(load_any(_conn, _ns.piece_id).rows)
     else:
         _tonic, _mode = _ns.tonic, _ns.mode
     print(decorate(_conn, _ns.piece_id, _tonic, _mode))

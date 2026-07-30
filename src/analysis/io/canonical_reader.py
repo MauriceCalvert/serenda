@@ -49,16 +49,6 @@ _NOTE_SQL = """
 """
 
 
-def is_canonical_schema(conn: sqlite3.Connection) -> bool:
-    """True when `conn` speaks the canonical schema (a `tMovement` table exists).
-    Lets a CLI pick the reader from the DB rather than from a flag the caller can
-    get wrong."""
-    found = conn.execute(
-        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'tMovement'"
-    ).fetchone()
-    return int(found[0]) > 0
-
-
 def load_movement(conn: sqlite3.Connection, movement_id: int,
                   *, limit: int | None = None) -> Piece:
     """A canonical movement's header + note rows as the harness's `Piece`.

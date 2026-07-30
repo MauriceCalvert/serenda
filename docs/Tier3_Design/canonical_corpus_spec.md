@@ -123,7 +123,7 @@ stamped, reversible layer over an immutable import.
 
 ## 2. The four identities
 
-`tPiece` currently does four jobs. The catalogue proves it cannot: `bach_catalogue.md`
+`tPiece` currently does four jobs. The catalogue proves it cannot: `bach_catalogue.yaml`
 lists 12 `DB ids` for BWV825 (2 encodings × 6 movements) and 7 for BWV1067 (7 movements of
 one encoding). One column, two meanings, indistinguishable.
 
@@ -424,7 +424,7 @@ CREATE TABLE tWork (
     work_key      TEXT,
     scoring       TEXT,
     composed      TEXT,
-    catalog_row   INTEGER,                     -- provenance into bach_catalogue.md
+    catalog_row   INTEGER,                     -- provenance into bach_catalogue.yaml
     UNIQUE (catalog, catalog_number, variant)
 );
 
@@ -714,7 +714,7 @@ wrote `S`/`A`/`T`/`B` at import, and there is now no column to write it into (§
 | phase | module | reads (must have run) | writes |
 |---|---|---|---|
 | 0 | `midi_load.py` | the source files | `tSource`, `tTrack`, `tNote` (given), `tTempo`, `tTimeSignature`, `tKeySignature`, `tEvent` |
-| 1 | `work_identify.py` | 0 (`tSource.path`) + `bach_catalogue.md` | `tWork` |
+| 1 | `work_identify.py` | 0 (`tSource.path`) + `bach_catalogue.yaml` | `tWork` |
 | 2 | `movement_segment.py` | 1 (`tWork`), 0 (notes, events) | `tMovement`, `tEncoding` windows |
 | ~~3~~ | ~~`voice_separate.py`~~ | — | **RETIRED** — excised 2026-07-29 (§4a); the number is not reused |
 | 4 | `canonical_quantise.py` | 2 (windows), 0 (ticks, metre rows) | `rawOffset`, `Offset`, `Duration`, `bar`, `beat`, `durationDoubt` |
@@ -763,10 +763,12 @@ Three sources, never mixed:
   signatures, key signatures (their tables), and every other event — program changes,
   markers, text, lyrics, copyright, cues — as `tEvent` rows. Every given item has a named
   schema home; a given item without one is a spec defect, not an implementation detail.
-- **From the catalogue** (`docs/Tier6_Reference/bach_catalogue.md`): BWV, variant, title,
-  key, scoring, date → `tWork`. 1,901 body rows — 1,379 `work`, 271 `movement`, 251
-  `section` (POP §0; the file's own Coverage header says 1,917 because it counts each
-  table's header line as a section row, #0206). **Caveat for the population design:** the
+- **From the catalogue** (`docs/Tier6_Reference/bach_catalogue.yaml`): BWV, variant, title,
+  section, genre, key, scoring, date → `tWork`. 1,901 records — 1,379 `work`, 271
+  `movement`, 251 `section` (POP §0). *(The markdown catalogue carried a hand-written
+  Coverage header claiming 1,917 because it counted each table's header line as a section
+  row, #0206; the YAML has no such header — its record counts ARE the counts.)*
+  **Caveat for the population design:** the
   271 movement rows cover 142 works, none of them the ones that need splitting — BWV825,
   BWV1007 and BWV1067 are each a single `work` row, so the catalogue cannot authorise
   their movement boundaries. *(The figure read 248 until the full sweep; corrected via
@@ -975,8 +977,10 @@ schema is not.
   `tTheme`, `tPieceClass`, and its certify gates. None of it is migrated; all of it is
   rebuilt over the canonical corpus once the decoration re-key lands.
 - **`bach.db` is kept, read-only, as provenance only.** It is the only record of what the
-  corpus looked like before this rewrite, and `bach_catalogue.md`'s `DB ids` column keys to
-  its `tPiece.ID` values. It is never written and never analysed from again.
+  corpus looked like before this rewrite. It is never written and never analysed from
+  again. The `DB ids` column that keyed to its `tPiece.ID` values went when the catalogue
+  was converted to `bach_catalogue.yaml` (2026-07-30): those ids are dead, and a stale one
+  misjoins silently rather than failing, so the new catalogue carries none.
 
 **Read-only must be enforced, not intended.** The write channel was `setmetadata.py` (via
 `corpus_normalise.py`) — precisely the tool whose silent rewriting of `bar`, `beat` and
@@ -1032,8 +1036,18 @@ instead of silently misjoining ids that overlap the old range.
   n.track = t.ID WHERE t.piece = ...` ordered by `(rawOffset, -midiNote, rawDuration)`
   (`corpus_reader.py`, `build_samples.py`, `build_mini.py`, `gesture_regions.py`). The new
   schema reuses the names `tNote`/`tTrack` with different shapes, so those names cannot be
-  shadowed by compatibility views: **note-reading consumers are rewritten** against the
-  new schema. The header readers are a required rewrite too, not compatibility:
+  shadowed by compatibility views.
+
+  **Corrected 2026-07-30 — the note-read rewrite is a reader DISPATCH, not N rewrites.**
+  This bullet originally said "note-reading consumers are rewritten", written before
+  `analysis/io/canonical_reader.py` existed. That module reads the canonical schema and
+  returns the **same** frozen `Piece`/`Row` dataclasses the legacy reader yields, so every
+  digest above the read edge works on both corpora *unchanged*. What each consumer needs is
+  therefore two lines — probe the schema with `provenance.is_canonical_schema`, then call
+  `load_movement` or `load_piece` — not a rewrite of its note handling.
+  `analysis/piece/piece_digest.py` is the worked precedent. Consumers still to dispatch:
+  `run.py`, `features.py`, `form_digest.py`, `gesture_regions.py`, `build_samples.py`,
+  `build_mini.py`. The header readers are a genuine rewrite, not compatibility:
   `worksets.py` and `device_bars.py` repoint from the poisoned `vPiece` name to
   `vMovement` — a small SQL change each, listed here so nobody discovers it as a
   surprise crash. The committed ordering key stays exactly derivable — old `rawDuration` ≡
@@ -1048,15 +1062,40 @@ instead of silently misjoining ids that overlap the old range.
   lands — NULL until then, never back-filled.
 - **Ids do not survive.** Movement ids are new. Every explicit-id workset and every
   discovery JSON re-keys to movements. The id portability measured on 2026-07-28 (877
-  shared ids, 877 identical `sourceFile`) does **not** carry over — and
-  `corpus_reader.assert_pieces_present`'s docstring *relies on that portability*, so the
-  gate is membership-only against `canonical.db` and must be re-founded before any
-  repoint: regenerated artefacts carry a **corpus-provenance stamp** (DB path + schema
-  version + `canonical_stamp`) that the gate checks alongside membership, and the
-  `vPiece` name poisoning (§12) makes a stale-artefact misjoin loud in the meantime.
+  shared ids, 877 identical `sourceFile`) does **not** carry over, so the gate had to be
+  re-founded before any repoint.
+
+  **Built 2026-07-30** — `analysis/io/provenance.py` + `analysis/io/membership.py`. The
+  gate now checks **identity first, membership second**, because the second is meaningless
+  without the first: a stale id is *present* in the new corpus, merely pointing at a
+  different movement, so membership alone cannot see the fault. A corpus stamps itself as
+  `(schema, db_label, derivations)`, an artefact records the stamp of the corpus it was
+  mined from, and a mismatch is refused. An **unstamped** artefact is refused against
+  canonical (unstamped means pre-repoint, which means bach.db piece ids) but allowed
+  against legacy, whose DBs are untouched and whose ids are stable.
+
+  Two deviations from the sketch above, both deliberate. **`db_label` is the DB BASENAME,
+  not its path** — a path makes one corpus stamp differently per checkout, which is a
+  false mismatch that would fire on every worktree run and get the gate switched off; the
+  basename still separates `telemann.db` from `corelli.db`, which for legacy is the only
+  discriminator available. **The identity is the whole `tDerivation` set, not
+  `canonical_stamp` alone** — `canonical_stamp` is one derivation id (the `select` pass),
+  which does not change when `load` or `quantise` is re-run, and `ran_at` is inside the
+  identity so that a rebuild at an unchanged pass version still invalidates every artefact
+  mined from the previous id space. The `vPiece` name poisoning (§12) remains the
+  belt-and-braces for anything that bypasses the gate.
 - **The decoration stack re-keys to movement** — `tSection`, `tCadence`, `tTheme`,
-  `tPieceClass`, `features.py`, `form_digest`. This is most of the downstream work and it
-  retires #0192 by construction. Deferred by operator ruling: *"decoration comes later"*.
+  `tPieceClass`. This is most of the downstream work and it retires #0192 by construction.
+  Deferred by operator ruling: *"decoration comes later"*.
+
+  **Correction 2026-07-30:** this bullet also listed `features.py` and `form_digest`. They
+  are **not** the decoration stack — they live in `analysis/features/` and `analysis/form/`,
+  write no tables, and are the two modules `analysis/run.py` (the harness entry point)
+  imports. Listing them here put the harness's own dependencies behind a deferral aimed at
+  the Tier-1/Tier-2 table stack, which is why the harness still cannot read `canonical.db`
+  even though `canonical_reader` exists. Their repoint is a reader dispatch (first bullet),
+  and whether the deferral was meant to cover them is an open operator question, not a
+  settled ruling.
 - **Rebuild cost.** T1–T7 rebuild entirely; `cells_build`'s df/idf are global aggregates
   and cannot be built partially.
 

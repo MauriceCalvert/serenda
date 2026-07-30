@@ -1,15 +1,15 @@
 """CLI entry for ``analysis.piece.piece_digest`` (A010: src/ is library code, entry points live here).
 
-The argv parsing and reporting lifted out of src/analysis/piece/piece_digest.py; the callables it drives stay
-there and are imported below. Body unchanged by the move.
+The argv parsing and reporting lifted out of src/analysis/piece/piece_digest.py; the callables it drives
+stay there and are imported below. Body unchanged by the move.
 """
 
 from __future__ import annotations
 import argparse
 import os
 import sys
-from analysis.io.corpus_reader import Piece, load_piece, open_ro, pitch_name
-from analysis.io.worksets import default_corpus
+from analysis.io.corpus_reader import Piece, open_ro, pitch_name
+from analysis.io.selection import DEFAULT_DB, default_corpus
 
 from analysis.piece.piece_digest import digest
 

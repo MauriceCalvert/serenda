@@ -36,7 +36,7 @@ logger = logging.getLogger("canonical_build")
 # root; both are read off the INSTALLED package, not off this script's location.
 _PKG = os.path.dirname(os.path.abspath(_canonical_pkg.__file__))
 _CATALOGUE = os.path.normpath(os.path.join(
-    _PKG, "..", "..", "..", "..", "docs", "Tier6_Reference", "bach_catalogue.md"))
+    _PKG, "..", "..", "..", "..", "docs", "Tier6_Reference", "bach_catalogue.yaml"))
 
 
 def source_roster(*, sources_dir: str, exclusions_path: str) -> tuple[str, ...]:

@@ -3,6 +3,7 @@
 The argv parsing and reporting lifted out of src/subject_generator/subject_writer.py; the callables it drives stay
 there and are imported below. Body unchanged by the move.
 """
+import logging
 
 import argparse
 import logging
@@ -30,6 +31,10 @@ from subject_generator.subject_writer_shared import (
 
 from subject_generator.subject_writer import logger
 
+
+# A CLI owns its logger; borrowing the library's would file this script's output
+# under the library's name.
+logger: logging.Logger = logging.getLogger(__name__)
 
 # A CLI owns its logger; borrowing the library's would file this script's output
 # under the library's name.

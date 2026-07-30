@@ -1,13 +1,13 @@
-"""DECORATE every piece of a work-set (device-analyser Part 1, batched).
+"""DECORATE every piece of a corpus slice (device-analyser Part 1, batched).
 
-Resolves the work-set exactly as run.py does (analysis.io.worksets, never a
+Resolves the slice exactly as run.py does (analysis.io.selection, never a
 hardcoded DB path), decorates each chosen piece with device_probe.decorate over
-the work-set's own corpus connection, and writes one decorated text file per
-index under analysis/discovery/<workset>/decorated/. Deterministic -- the auto
+that slice's own corpus connection, and writes one decorated text file per
+index under analysis/discovery/<name>/decorated/. Deterministic -- the auto
 key+mode comes from device_probe.guess_key. This is the reusable Part-1 batch the
 discovery re-run (the model Part-2 pass) and figure-recipe mining (item 1) read.
 
-  python tools/analysis/decorate_workset.py --workset wtc_prelude [--corpus <dir>]
+  python tools/analysis/decorate_workset.py --name wtc_prelude [--corpus <dir>]
 """
 from __future__ import annotations
 
@@ -17,28 +17,28 @@ from pathlib import Path
 
 import analysis
 from analysis.device.device_probe import decorate, guess_key
-from analysis.io.corpus_reader import load_piece, open_ro
-from analysis.io.worksets import default_corpus, load_workset, select_workset, workset_path
+from analysis.io.corpus_reader import open_ro
+from analysis.io.reader import load_any
+from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args, default_corpus,
+                                   select_movements, slice_from_ns)
 
 _PKG = Path(analysis.__file__).resolve().parent   # the installed analysis/ package
 
 
-def out_dir(workset_name: str) -> Path:
-    """The decorated-text directory for a work-set, under the committed discovery tree."""
-    return _PKG / "discovery" / workset_name / "decorated"
+def out_dir(name: str) -> Path:
+    """The decorated-text directory for a slice, under the committed discovery tree."""
+    return _PKG / "discovery" / name / "decorated"
 
 
-def decorate_workset(workset_name: str, corpus_dir: str) -> dict[int, str]:
-    """Decorate every piece of *workset_name*; write <idx>.txt files; return {idx: path}."""
-    ws = load_workset(workset_path(workset_name))
-    conn = open_ro(str(Path(corpus_dir) / ws.db))
-    chosen = select_workset(conn, ws)
-    assert chosen, f"work-set {workset_name}: empty selection; nothing to decorate"
-    dest = out_dir(workset_name)
+def decorate_slice(sl: Slice, db_path: str) -> dict[int, str]:
+    """Decorate every movement of *sl*; write <idx>.txt files; return {idx: path}."""
+    conn = open_ro(db_path)
+    chosen = select_movements(conn, sl)
+    dest = out_dir(sl.name)
     dest.mkdir(parents=True, exist_ok=True)
     written: dict[int, str] = {}
     for idx, pid in sorted(chosen.items()):
-        tonic_name, mode = guess_key(load_piece(conn, pid).rows)
+        tonic_name, mode = guess_key(load_any(conn, pid).rows)
         text = decorate(conn, pid, tonic_name, mode)
         path = dest / f"{idx}.txt"
         path.write_text(text, encoding="utf-8")
@@ -47,12 +47,15 @@ def decorate_workset(workset_name: str, corpus_dir: str) -> dict[int, str]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Decorate every piece of a work-set (Part 1).")
-    ap.add_argument("--workset", required=True, help="descriptor under analysis/worksets/")
+    ap = argparse.ArgumentParser(description="Decorate every movement of a slice (Part 1).")
+    ap.add_argument("--name", default="all", help="label for the slice and its output dir")
+    ap.add_argument("--db", default=DEFAULT_DB, help=f"corpus DB (default: {DEFAULT_DB})")
     ap.add_argument("--corpus", default=default_corpus(), help="corpus dir (gitignored DBs)")
+    add_slice_args(ap)
     args = ap.parse_args()
-    written = decorate_workset(args.workset, args.corpus)
-    print(f"decorated {len(written)} pieces -> {out_dir(args.workset)}", file=sys.stdout)
+    written = decorate_slice(slice_from_ns(args, name=args.name),
+                             str(Path(args.corpus) / args.db))
+    print(f"decorated {len(written)} pieces -> {out_dir(args.name)}", file=sys.stdout)
 
 
 if __name__ == "__main__":

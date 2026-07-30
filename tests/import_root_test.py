@@ -41,7 +41,7 @@ _SRC: Path = _REPO / "src"
 # Names that MUST resolve from the install alone -- one per tree the collapse absorbed,
 # plus a loose top-level module (declared as py-modules in pyproject.toml, which the
 # package finder does not discover by itself).
-_RESOLVE = ("common.domain", "analysis.io.worksets", "corpus.pipeline.opening",
+_RESOLVE = ("common.domain", "analysis.io.selection", "corpus.pipeline.opening",
             "chromatic.constants", "publisher.naming", "vendor.barok.datalayer.db",
             "driver")
 # Names that MUST NOT resolve: the dissolved roots, and src itself as a package.

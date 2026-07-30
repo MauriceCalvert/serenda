@@ -44,10 +44,13 @@ authors deserve the royalty.
 
 ## Datasets (included)
 
-- `docs/Tier6_Reference/bach_catalogue/` -- a J.S. Bach works catalogue with
-  key, time signature and meter, built 2026-07-11 from public web sources
-  (see its `README.md` for columns, coverage and rebuild steps). Two provenances,
-  both redistributable:
+- `docs/Tier6_Reference/bach_catalogue.yaml` -- a J.S. Bach works catalogue with
+  key, time signature and meter, built 2026-07-11 from public web sources. 1,901
+  records (1,379 `work`, 271 `movement`, 251 `section`), sorted by BWV, each carrying
+  a bibliographic `section` and a musical `genre`. Converted 2026-07-30 from the
+  intermediate `bach_catalogue.md`, itself a consolidation of the original
+  `bach_catalogue/` CSVs; both are retired and the YAML is the source the corpus build
+  parses. Two provenances, both redistributable:
   - Work list (title/key/scoring/date, complete BWV) -- the English Wikipedia
     *List of compositions by Johann Sebastian Bach* (CC-BY-SA 4.0).
   - Per-piece time signature + meter + key signature -- parsed from digitised

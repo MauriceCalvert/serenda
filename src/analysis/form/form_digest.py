@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import sqlite3
 
-from analysis.io.corpus_reader import load_piece, open_ro, voices
+from analysis.io.corpus_reader import open_ro, voices
+from analysis.io.reader import load_any
 from analysis.form.form_windows import (WIN_BARS, bar_length, rebar, window_rows,
                                         window_stat)
 
@@ -46,7 +47,7 @@ def _footer(path: list[str], cadences: list[int]) -> list[str]:
 
 
 def digest(conn: sqlite3.Connection, num: int, pid: int) -> str:
-    piece = load_piece(conn, pid, limit=None)
+    piece = load_any(conn, pid, limit=None)
     rows = rebar(piece.rows, bar_length(piece.header))  # tNote.bar is unreliable (#0155)
     max_bar = max(r.bar for r in rows)
     lines = _header_lines(num, pid, piece.header, rows, max_bar)

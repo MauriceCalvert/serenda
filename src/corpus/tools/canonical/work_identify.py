@@ -95,7 +95,7 @@ def resolve_foreign(conn: sqlite3.Connection, *, catalog: str, number: str,
                     title: str) -> WorkMatch:
     """Mint (or find) the work of a non-BWV catalogue -- Wq / H / F / BWV Anh (D1).
 
-    `bach_catalogue.md` holds BWV only, so these works have no catalogue row and
+    `bach_catalogue.yaml` holds BWV only, so these works have no catalogue row and
     `catalog_row` stays NULL: the filename is their whole provenance, and saying so is
     honest where inventing a row would not be. Identifying them keeps "JSB only" a
     query over `catalog` rather than a deletion -- the S4 lesson that cost 223 pieces.

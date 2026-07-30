@@ -27,7 +27,8 @@ from pathlib import Path
 
 from analysis.device.device_bars import span, total_bars
 from analysis.device.device_relations import _CORE_DEV
-from analysis.io.corpus_reader import assert_pieces_present, open_ro
+from analysis.io.corpus_reader import open_ro
+from analysis.io.membership import assert_pieces_present
 
 _HERE = Path(__file__).resolve().parent          # analysis/device/
 _PKG = _HERE.parent                              # analysis/

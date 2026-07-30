@@ -1,0 +1,96 @@
+"""Corpus identity: which corpus generation an id-carrying artefact was derived from.
+
+Piece ids used to be PORTABLE (bach.db <-> bach_clean.db: the clean build copied then
+deleted, so a survivor kept its row id), and the membership gate rested on exactly that --
+an id either meant the same piece or was ABSENT, never a different one. `canonical.db`
+ends it: spec S13 *"ids do not survive"*, movement ids are assigned afresh by the build.
+A bach.db id read against canonical.db therefore resolves to a DIFFERENT movement, and
+membership cannot catch that, because the id is present.
+
+So the gate is re-founded on IDENTITY, checked before membership (`membership.py`). A
+corpus stamps itself from its own tables; an artefact records the stamp of the corpus it
+was mined from; a mismatch is refused.
+
+Identity is `(schema, db_label, derivations)`:
+  * `schema` -- which id space, and so which reader ('legacy' | 'canonical');
+  * `db_label` -- the DB BASENAME, so one corpus stamps identically from a worktree and
+    from the main checkout, while telemann.db and corelli.db stay distinguishable. For
+    legacy that basename is the ONLY discriminator: those DBs carry no derivation rows;
+  * `derivations` -- every `tDerivation` row as `pass@version@ran_at`. `ran_at` is IN the
+    identity deliberately: a rebuild reassigns movement ids even at an unchanged pass
+    version, so a rebuild must invalidate every id-carrying artefact rather than silently
+    outlive one. Relax this only if the build is ever made id-reproducible.
+
+The DB path beyond its basename is NOT identity (S13 says "DB path"; a path would make
+the same corpus stamp differently per checkout, which is a false mismatch).
+"""
+from __future__ import annotations
+
+import os
+import sqlite3
+from dataclasses import dataclass
+
+_SCHEMAS = ("legacy", "canonical")
+# The membership surface per schema. canonical.db deliberately exposes no `vPiece`: the
+# name is poisoned so a stale legacy reader fails loudly rather than misjoining ids (S12).
+MEMBERSHIP_VIEW = {"legacy": "vPiece", "canonical": "vMovement"}
+
+
+@dataclass(frozen=True)
+class CorpusStamp:
+    schema: str                   # 'legacy' | 'canonical'
+    db_label: str                 # the DB basename, not its path
+    derivations: tuple[str, ...]  # 'pass@version@ran_at', sorted; () for legacy
+
+
+def is_canonical_schema(conn: sqlite3.Connection) -> bool:
+    """True when `conn` speaks the canonical schema (a `tMovement` table exists).
+
+    Lets a CLI pick its reader from the DB rather than from a flag the caller can get
+    wrong. Lives here rather than in `canonical_reader` because "which corpus is this"
+    is the question this module answers, and `stamp_of` asks it first.
+    """
+    found = conn.execute(
+        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'tMovement'"
+    ).fetchone()
+    return int(found[0]) > 0
+
+
+def stamp_of(conn: sqlite3.Connection, db_path: str) -> CorpusStamp:
+    """The stamp a corpus computes for itself; `db_path` contributes its basename only."""
+    label = os.path.basename(db_path)
+    assert label, f"stamp_of: db_path {db_path!r} has no basename to identify the corpus"
+    if not is_canonical_schema(conn):
+        return CorpusStamp(schema="legacy", db_label=label, derivations=())
+    rows = conn.execute("SELECT pass, version, ran_at FROM tDerivation").fetchall()
+    assert rows, (
+        f"{label}: canonical schema but tDerivation is empty, so the corpus cannot "
+        f"identify its own build. A canonical DB is written only by the "
+        f"src/corpus/tools/canonical/ pipeline; this one was not, or its build did not "
+        f"reach the end (canonical_certify is the mandatory final gate)."
+    )
+    return CorpusStamp(schema="canonical", db_label=label,
+                       derivations=tuple(sorted(f"{p}@{v}@{r}" for p, v, r in rows)))
+
+
+def to_json(stamp: CorpusStamp) -> dict[str, object]:
+    """The artefact-side record, written into every id-carrying artefact it produces."""
+    return {"schema": stamp.schema, "db_label": stamp.db_label,
+            "derivations": list(stamp.derivations)}
+
+
+def from_json(raw: object, *, source: str) -> CorpusStamp:
+    """Read a stamp back off an artefact. External data, so every field is checked."""
+    assert isinstance(raw, dict), (
+        f"{source}: corpus stamp must be a mapping, got {type(raw).__name__}")
+    schema, label = raw.get("schema"), raw.get("db_label")
+    assert schema in _SCHEMAS, (
+        f"{source}: corpus stamp schema must be one of {_SCHEMAS}, got {schema!r}")
+    assert isinstance(label, str) and label, (
+        f"{source}: corpus stamp needs a non-empty db_label naming the corpus it came from")
+    derivations = raw.get("derivations", [])
+    assert isinstance(derivations, list) and all(isinstance(d, str) for d in derivations), (
+        f"{source}: corpus stamp derivations must be a list of 'pass@version@ran_at' "
+        f"strings, got {derivations!r}")
+    return CorpusStamp(schema=schema, db_label=label,
+                       derivations=tuple(sorted(derivations)))

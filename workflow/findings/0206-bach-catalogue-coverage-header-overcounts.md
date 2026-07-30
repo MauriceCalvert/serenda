@@ -2,7 +2,7 @@
 id: 0206
 slug: bach-catalogue-coverage-header-overcounts
 severity: low
-disposition: open
+disposition: implemented
 scope: docs/Tier6_Reference
 rules: []
 blocked_by: []
@@ -43,3 +43,15 @@ reader parse body rows only and never trust the Coverage header.
 
 Found 2026-07-28 by the canonical-population design measurement sweep (catalogue
 census agent). Related: #0205 (the spec's stale movement-row figure).
+
+## Resolution
+
+Resolved by removing the thing that was wrong. The markdown catalogue was converted
+to `bach_catalogue.yaml` on 2026-07-30 (BWV-sorted, `section`/`genre` added, the dead
+`DB ids` column dropped), and the hand-written Coverage header did not survive the
+move -- a YAML list has no table headers to miscount and no separate tally to drift
+from its own contents.
+
+The counts the finding established are exactly what the converted file holds:
+1,379 `work` + 271 `movement` + 251 `section` = 1,901 -- not the header's 1,917 with
+267 sections. The spec's S9 note was updated to say so in the past tense.

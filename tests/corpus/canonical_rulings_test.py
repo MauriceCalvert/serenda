@@ -88,7 +88,7 @@ def check_foreign_source_yields_a_work_and_a_movement(tmp_path) -> None:
     assert report.unidentified == () and report.movements == 1
     row = conn.execute(
         "SELECT catalog, catalog_number, catalog_row FROM tWork").fetchone()
-    # catalog_row NULL: bach_catalogue.md holds BWV only, so the filename is this
+    # catalog_row NULL: bach_catalogue.yaml holds BWV only, so the filename is this
     # work's whole provenance and the schema must say so rather than invent a row.
     assert row[0] == "F" and row[1] == "12 No.2" and row[2] is None
 
@@ -180,9 +180,8 @@ def check_each_strict_view_withholds_at_its_own_level(tmp_path) -> None:
     conn = _corpus_with_doubt(tmp_path, doubt=50, notes=100)
     conn.execute("UPDATE tNote SET durationDoubt = 0")
     assert conn.execute("SELECT COUNT(*) FROM vMovementStrict").fetchone()[0] == 0
-    kept = conn.execute("SELECT COUNT(*) FROM vNoteStrict "
-                        "WHERE Duration IS NOT NULL").fetchone()[0]
-    assert kept == 2
+    assert conn.execute("SELECT COUNT(*) FROM vNoteStrict "
+                        "WHERE Duration IS NOT NULL").fetchone()[0] == 2
     assert conn.execute("SELECT DISTINCT duration_over_budget "
                         "FROM vNoteStrict").fetchall() == [(1,)]
 

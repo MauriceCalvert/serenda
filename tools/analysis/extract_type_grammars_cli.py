@@ -1,13 +1,13 @@
 """CLI entry for ``analysis.device.extract_type_grammars`` (A010: src/ is library code, entry points live here).
 
-The argv parsing and reporting lifted out of src/analysis/device/extract_type_grammars.py; the callables it drives stay
-there and are imported below. Body unchanged by the move.
+The argv parsing and reporting lifted out of src/analysis/device/extract_type_grammars.py; the callables it drives
+stay there and are imported below. Body unchanged by the move.
 """
 
 from __future__ import annotations
 import argparse
 from pathlib import Path
-from analysis.io.worksets import DEFAULT_DB, default_corpus
+from analysis.io.selection import DEFAULT_DB, default_corpus
 
 from analysis.device.extract_type_grammars import _DEFAULT_DISCOVERY, _DEFAULT_OUT_DIR, _REPO, build_grammars
 

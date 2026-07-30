@@ -20,7 +20,7 @@ import sqlite3
 
 from analysis.device.deco_context import MIDI_HI, MIDI_LO, build
 from analysis.device.device_labels import _PC, voice_tokens
-from analysis.io.corpus_reader import Row, assert_pieces_present, load_piece, open_ro
+from analysis.io.corpus_reader import Row, open_ro
 from common.keysignature import KEY_PC, infer_key
 
 

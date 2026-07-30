@@ -20,7 +20,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _RULES_PATH = os.path.normpath(os.path.join(
     _HERE, "..", "..", "src", "corpus", "tools", "canonical", "movement_rules.yaml"))
 _CATALOGUE = os.path.normpath(os.path.join(
-    _HERE, "..", "..", "docs", "Tier6_Reference", "bach_catalogue.md"))
+    _HERE, "..", "..", "docs", "Tier6_Reference", "bach_catalogue.yaml"))
 
 _HEADER = ("| BWV | Kind | Date | Title | Key | Scoring | Time sig | Meter | "
            "Score keys | Score source | DB ids |\n"

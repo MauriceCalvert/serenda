@@ -10,11 +10,11 @@ device-scheduling composer needs -- grounded in the corpus, not invented:
   3. SCHEDULE    -- device->device transition probabilities (with START/END): what follows what.
   4. FIGURE-ORDER  -- each figure's mean RELATIVE position inside the devices that contain it.
 
-The pure computation half of the banalyser Part-3 move (the CLI, work-set/corpus resolution, and
+The pure computation half of the banalyser Part-3 move (the CLI, slice/corpus resolution, and
 the printable report live in the sibling `device_relations_cli.py`, run as
 `python -m analysis.device.device_relations_cli`). Pure over the Part-2 discovery JSON:
 `grammar(pieces, conn)` emits the grammar dict. Deterministic. The corpus connection is passed IN
-(the CLI resolves it via `analysis.io.worksets`, exactly as `run.py` -- never a hardcoded DB path).
+(the CLI resolves it via `analysis.io.selection`, exactly as `run.py` -- never a hardcoded DB path).
 """
 from __future__ import annotations
 

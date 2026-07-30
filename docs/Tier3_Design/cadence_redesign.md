@@ -18,7 +18,7 @@ as a form-length change (carried as an option, §6.2, not built).
 (1883 Bach-family keyboard pieces) with the method in §4.1, and the classification
 was adversarially verified by ten independent readers (§4.7). The corpus reader is
 `analysis/io/corpus_reader.py`; the key inference is `common/keysignature.py`; the
-canonical key source is `docs/Tier6_Reference/bach_catalogue.md`.
+canonical key source is `docs/Tier6_Reference/bach_catalogue.yaml`.
 
 ---
 
@@ -169,7 +169,7 @@ right was the crux; three hazards had to be cleared:
   always end root-position tonic. The column is often the relative key or plain
   wrong (piece 1 is labelled D minor but *sounds* F minor).
 - **Canonical tonic.** The tonic is resolved, in priority order: (1)
-  `docs/Tier6_Reference/bach_catalogue.md`, which already maps each BWV to its
+  `docs/Tier6_Reference/bach_catalogue.yaml`, which already maps each BWV to its
   `bach.db` `tPiece.ID`(s) and its catalogue key (used only where every catalogue
   row for that id agrees — keyboard works map one key per id cleanly); (2) the
   filename's own `"in <KEY>[-]"` annotation for the CPE/WF works with no BWV; (3)
@@ -603,7 +603,7 @@ In the same commit as the code:
 ## 9. Sources
 
 - **Corpus:** `bach.db` (1883 Bach-family keyboard pieces), read via
-  `analysis/io/corpus_reader.py`; canonical keys `docs/Tier6_Reference/bach_catalogue.md`
+  `analysis/io/corpus_reader.py`; canonical keys `docs/Tier6_Reference/bach_catalogue.yaml`
   + `bach_catalogue/bach_catalogue_joined.csv` (Wikipedia BWV catalogue, CC‑BY‑SA);
   key inference `common/keysignature.py` (Krumhansl‑Schmuckler).
 - **Verification:** workflow `verify-cadence-tails` (ten independent readers, 125

@@ -1,5 +1,5 @@
 ---
-id: 0214
+id: 0216
 slug: eight-tools-scripts-keep-dead-syspath-bootstraps
 severity: low
 disposition: open
