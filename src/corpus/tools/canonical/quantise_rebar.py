@@ -61,14 +61,25 @@ def build_metre_map(*, changes: tuple[tuple[Fraction, int, int], ...]) -> MetreM
     return MetreMap(segments=tuple(segments), reason="")
 
 
-def bar_and_beat(*, offset: Fraction, metre: MetreMap) -> tuple[int, Fraction]:
-    """The 1-based bar and denominator-unit beat of a position in whole notes."""
-    assert metre.usable, f"bar_and_beat called on an unusable metre map: {metre.reason}"
+def segment_at(*, offset: Fraction, metre: MetreMap) -> MetreSegment:
+    """The metre segment in force at a position in whole notes.
+
+    Extracted from `bar_and_beat` so the decoration pass reads the metre through the SAME
+    authority that assigned `tNote.bar`/`beat` -- a second, independently written walk is
+    how the two would drift apart (A007).
+    """
+    assert metre.usable, f"segment_at called on an unusable metre map: {metre.reason}"
     segment = metre.segments[0]
     for candidate in metre.segments:
         if candidate.at_whole > offset:
             break
         segment = candidate
+    return segment
+
+
+def bar_and_beat(*, offset: Fraction, metre: MetreMap) -> tuple[int, Fraction]:
+    """The 1-based bar and denominator-unit beat of a position in whole notes."""
+    segment = segment_at(offset=offset, metre=metre)
     bar_len = Fraction(segment.num, segment.den)
     rel = offset - segment.at_whole
     bars_in = int(rel / bar_len)
