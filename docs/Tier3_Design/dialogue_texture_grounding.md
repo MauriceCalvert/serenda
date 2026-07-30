@@ -4,7 +4,7 @@ Grounding target for the genuine two-voice dialogue texture (`figuration_spun_di
 the device-schedule spin policy; the old BaroqueGrammar figure engine that first motivated it has
 been excised). Originally the "figures → real music" rework (operator directive 2026-07-13).
 Every number below is measured from real Bach — the 2-part inventions BWV 772–786 in
-`gestures/corpus/bach.db`, via `analysis/corpus_reader.py` — by a 9-agent analysis
+`corpus/bach.db`, via `analysis/corpus_reader.py` — by a 9-agent analysis
 (`workflows/scripts/ground-grammar-rework-*.js`). These are the falsifiable targets the
 rework is judged against; **do not invent or drift from them** (operator: no fabricated
 benchmarks). Where the corpus disagrees with an earlier assumption, the corpus wins.

@@ -1,7 +1,7 @@
 """Set inferred key / optimal transposition / polyphony metadata on a corpus DB.
 
 Vendored from BarokV4 `source/main/setmetadata.py`. The analysis (Set_Meta_Data)
-is copied verbatim; only the two seams that reach outside gestures/ are adapted,
+is copied verbatim; only the two seams that reach outside src/corpus/ are adapted,
 for the same reason corpus_io.py documents:
 
   * DB open -- BarokV4 called `open_database('pc', name)`, which resolves via
@@ -177,7 +177,7 @@ def set_meta_data(name: str, corpus_dir: str = _CORPUS) -> None:
         "bach.db is retired read-only for provenance (canonical_corpus_spec.md section 12): "
         "setmetadata rewrites bar/beat and corpus_normalise defaults tempo -- the exact "
         "silent writes that produced #0204. It is never written again; Bach analysis "
-        "moves to canonical.db (gestures/tools/canonical). Name another composer."
+        "moves to canonical.db (src/corpus/tools/canonical). Name another composer."
     )
     db_path = os.path.join(corpus_dir, f"{name}.db")
     open_corpus(db_path)  # points DatabaseManager at <corpus_dir>/<name>.db

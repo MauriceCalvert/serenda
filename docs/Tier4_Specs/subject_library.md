@@ -4,7 +4,7 @@
 the invertibility skeleton invariant. Provide access by name.
 
 **File:** `subject_library.py`
-**Data:** `data/subject_gestures/*.yaml` (for future subject generation;
+**Data:** `data/subject_src/corpus/*.yaml` (for future subject generation;
           subject pairs themselves are stored as YAML in `data/subjects/`)
 
 ---

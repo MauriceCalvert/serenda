@@ -5,6 +5,6 @@ structure / grammar / vocabulary. Musical analysis reads the corpus DB (CLAUDE.m
 "Musical Analysis"); this package is that reader plus the extraction pipeline.
 
 Import direction (A009): analysis -> gestures is allowed; nothing under src/ or
-gestures/ may import analysis (it is upstream of composition, a one-way producer
+src/corpus/ may import analysis (it is upstream of composition, a one-way producer
 of docs/ prose and data/grammars/ YAML).
 """

@@ -17,7 +17,7 @@
 cites but which was never committed (doc-drift: `gesture_stream_method.md` and
 `acceptance_instrument.md` are absent; their content survives only in
 `workflow/archive/completed_260628.md` and the finding). Sources of truth for the
-*validated* method are the reference scripts `gestures/research/{validate_method,
+*validated* method are the reference scripts `src/corpus/research/{validate_method,
 validate_method2,prove_gestures,prove_v2,prove_v3}.py`.
 
 **One-line goal:** give serenda's 2-voice output composer-distinct, *order-borne*
@@ -128,7 +128,7 @@ ratio). Each 2-track piece → one vector; z-scored across the pooled set; a
 **Hardening required before it is a repo tool:**
 - Route DB reads through `analysis/corpus_reader.py` (the sanctioned reader), not
   raw SQL against a hardcoded `D:\…\all.db`. Regions come from the 9
-  `gestures/corpus/*.db` (RULED §8-B), so `BACH=id 120` and surname lookups become
+  `corpus/*.db` (RULED §8-B), so `BACH=id 120` and surname lookups become
   a per-DB composer resolve.
 - Fix the tonic: the prototypes read `keypitch` (notated); the project mandates
   the **inferred** key (`inferpitch`/`infermode`, `gesture_extraction.md:90-95`),
@@ -147,12 +147,12 @@ Ship as a `check_*`/`Check*` pytest module + a callable tool. Gates corpus regen
 
 ## §5 Deliverable 2 — the authored grammar (A003 data) — THE CRUX
 
-A per-composer YAML data contract, sibling to `gestures/vocab/*_gestures.yaml`,
+A per-composer YAML data contract, sibling to `src/corpus/vocab/*_gestures.yaml`,
 holding the **curated** grammar (all already mineable from the reference scripts):
 
 ```
 composer: bach
-provenance: { source: gestures/corpus/bach.db, pieces: N, mined: 2026-07-.. }
+provenance: { source: corpus/bach.db, pieces: N, mined: 2026-07-.. }
 marginals:            # prove_gestures.profile — per-voice tonal+rhythm distributions
   melody: { tonal: {...}, rhythm: {...} }
   bass:   { tonal: {...}, rhythm: {...} }
@@ -242,7 +242,7 @@ It is still **never a taste oracle**: the ear stays final for taste; the ruler
 only certifies that the output carries *some* real composer's order-borne
 character rather than sitting in generic limbo.
 
-**B. DB source. — RULED: the sanctioned `gestures/corpus/*.db`.** Mine the grammar
+**B. DB source. — RULED: the sanctioned `corpus/*.db`.** Mine the grammar
 and score the composer regions against the 9 baroque corpus DBs (full pieces,
 `vPiece`; per the "analysis on the DB" ruling). The must-flag battery uses pairs
 present there (Bach vs Telemann / Pachelbel / Handel / …). **Zipoli is dropped**
@@ -284,7 +284,7 @@ Per the design discipline — the honest gaps:
    can deliver *texture-family* character, not a full composer fingerprint — set
    expectations accordingly. **Confirmed weaker on the corpus DBs (D2, 2026-07-11):**
    mined imitation is Bach 0.59 (matches the all.db proof) but Telemann **0.51**, not
-   the proof's 0.11 — `gestures/corpus/telemann.db` has only 49 two-voice pieces, which
+   the proof's 0.11 — `corpus/telemann.db` has only 49 two-voice pieces, which
    skew contrapuntal. The galant-vs-contrapuntal contrast the grammar expresses via
    imitation is muted (the ruler still separates the two on the full vector); D3 must
    not lean on imitation degree alone for composer character.
@@ -307,4 +307,4 @@ Per the design discipline — the honest gaps:
 
 *Related:* [[0070]] blandness ceiling (the target), [[0071]] cadence engine
 (reused), [[0113]] direction+conversation, `gesture_extraction.md` (altitude),
-`gestures/reference/subject_gestures.md` (the motivic-identity layer below).
+`src/corpus/reference/subject_gestures.md` (the motivic-identity layer below).

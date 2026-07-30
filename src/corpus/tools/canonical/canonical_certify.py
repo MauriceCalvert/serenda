@@ -1,6 +1,6 @@
 """Phase 7 (spec S10): the MANDATORY certify gate. Never omit it.
 
-Usage (from gestures/, PYTHONPATH=.):
+Usage (from src/corpus/, PYTHONPATH=.):
     python -m tools.canonical.canonical_certify --db corpus/canonical.db
         --sources E:/Music/midi/Bach --exclusions tools/canonical/source_exclusions.yaml
 

@@ -194,7 +194,7 @@ Numbered for citation from the phase sections. **M** = measured this sweep.
 
 ## 1. Shared machinery
 
-Modules shared by phases 1–2 (and 6), under `gestures/tools/canonical/identify/`.
+Modules shared by phases 1–2 (and 6), under `src/corpus/tools/canonical/identify/`.
 Everything here is pure (A008): filename/catalogue in, claims out; no DB access.
 
 ### 1.1 Token grammar (`tokens.py`)
@@ -891,7 +891,7 @@ Phase modules are packages (M008; the spec's §8 names entry points, not single
 files):
 
 ```
-gestures/tools/canonical/
+src/corpus/tools/canonical/
   identify/            tokens.py  catalogue.py  claims.py          (§1.1–1.2, pure)
   data/                movement_maps.yaml  confidence.yaml
                        operator_pins.yaml  selection_rules.yaml
@@ -918,7 +918,7 @@ unchanged version must be byte-identical (spec §11's property test — inv 10 g
 re-loading only), and every derived column's NULL state is named in its phase's
 section above (#0203's rule applied throughout).
 
-Tests live in `gestures/tests/` (pytest, `check_` / `Check*` per pytest.ini), the
+Tests live in `tests/corpus/` (pytest, `check_` / `Check*` per pytest.ini), the
 fixture batteries of §§2–7 written as synthetic in-test MIDI + tiny synthetic DBs,
 run once at the end of the build session (E008 discipline).
 

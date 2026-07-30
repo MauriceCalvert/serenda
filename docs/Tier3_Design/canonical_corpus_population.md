@@ -125,7 +125,7 @@ unnumbered, 7 Wq/H, 8 movement-only BWVs, 2 range-only collections).
 
 ### 2a. Movement evidence, in authority order
 
-The rules live in `gestures/tools/canonical/movement_rules.yaml` (A003). Evidence
+The rules live in `src/corpus/tools/canonical/movement_rules.yaml` (A003). Evidence
 classes, each with its `boundary_authority` and `boundary_confidence`:
 
 | evidence | authority | conf | measured base |
@@ -253,7 +253,7 @@ stamp, because nothing is waiting. The polyphony a stream carries is handled by 
 
 ## 4. Phase 4 — `canonical_quantise.py`
 
-*(Renamed from the spec table's `quantise.py`: M006 — `gestures/source/utility/
+*(Renamed from the spec table's `quantise.py`: M006 — `src/vendor/barok/utility/
 quantise.py` already exists; the spec table is aligned in the same commit.)*
 
 All arithmetic on **ticks and exact Fractions**; floats only at column-write time.
@@ -536,7 +536,7 @@ third view: `Duration IS NOT NULL AND duration_over_budget = 0` (953,007 notes).
 ## 8. Spec errata this design corrected (all landed in SPEC)
 
 1. SPEC §8 phase table: `quantise.py` → `canonical_quantise.py` (M006 collision with
-   `gestures/source/utility/quantise.py`).
+   `src/vendor/barok/utility/quantise.py`).
 2. SPEC §6 gloss: "217,713 onsets moved" → that number is the raw corpus's dotted-note
    (duration-damage) count; the requantisation build moved 713,691 onsets. The
    column's meaning under integer ticks is the off-grid count (§4a above).

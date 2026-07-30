@@ -5,7 +5,7 @@
 
 *Written 2026-07-10. Evidence base: the 25 distinct keyboard-fantaisie openings of
 Telemann's **36 Fantaisies pour le clavessin, TWV 33** (Nos 1–13, 25–36), extracted
-from the corpus DB **`gestures/corpus/telemann.db`** (`extract_features.py`, reading the
+from the corpus DB **`corpus/telemann.db`** (`extract_features.py`, reading the
 DB directly). This is an **opening / head-grammar** analysis: the feature extractor
 windows to the **first ≤128 notes** (~bars 1–16) — enough for the Kopfmotiv, the
 two-voice grammar and the opening tonal move (the bulk of what a genre needs). The

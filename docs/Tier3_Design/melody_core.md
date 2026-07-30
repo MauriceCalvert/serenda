@@ -143,7 +143,7 @@ Per span `fg`, given the grid slice, bar range, metre (3/4), `GaitVariant`, rang
 
 1. **Head.** `choose_head(brief, span_bars, bl, rng)` *(melody_head.py)* draws the
    opening motif from the **mined per-composer head vocabulary**
-   (`gestures/vocab/<composer>_gestures.yaml`, unioned across
+   (`src/corpus/vocab/<composer>_gestures.yaml`, unioned across
    `MELODY_HEAD_COMPOSERS`), preferring a head whose mined habitat matches the
    piece mode. This **replaces the retired hand-authored `gesture_seeds` /
    `head_gestures.yaml`**. Two filters keep the head **born-in-compass by gesture
@@ -327,7 +327,7 @@ form/surface, ear-gate, don't merge until the operator auditions.
 
 1. **No automated "nice" oracle — and no single-piece ruler either.** Stages 1–2 are
    gated on the operator's ear. The #0118 gesture-figure discriminator is `open`,
-   validated as a *method* only: research-only code (`gestures/research/validate_method2.py`,
+   validated as a *method* only: research-only code (`src/corpus/research/validate_method2.py`,
    Deliverable 1 to promote it = undone), no pytest fixtures, not wired into any
    pipeline. Crucially it is **corpus-vs-corpus** (needs ~30+ pieces/composer for
    centroids) — it **cannot score a single piece**. The only single-piece tool
@@ -339,7 +339,7 @@ form/surface, ear-gate, don't merge until the operator auditions.
    for stage 1 is audition bandwidth, not code.
 2. **Head vocabulary — now mined, not hand-authored.** The original thin
    hand-authored 3/4 pool is retired: `choose_head` *(melody_head.py)* draws from the
-   **mined per-composer pools** (`gestures/vocab/<composer>_gestures.yaml`, unioned
+   **mined per-composer pools** (`src/corpus/vocab/<composer>_gestures.yaml`, unioned
    over `MELODY_HEAD_COMPOSERS`), filtered to diatonic heads with reach ≤
    `_HEAD_REACH_CAP = 5`. The draw is not metre-gated (mined heads are
    budget-agnostic); it prefers a head whose mined habitat matches the piece mode.

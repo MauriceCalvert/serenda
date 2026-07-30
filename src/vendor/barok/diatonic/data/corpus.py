@@ -13,9 +13,9 @@ from vendor.barok.utility.melody import extract_melody
 from vendor.barok.utility.progress import Progress
 from vendor.barok.utility.transposer import Transposer, transpose_notes
 
-# Self-contained default: keep all cache inside the gestures/ workspace
-# (gestures/cache). Vendored from figaro, whose absolute cache path pointed
-# outside serenda; the gestures/ rule forbids any external pointer.
+# Self-contained default: keep all cache inside the src/corpus/ workspace
+# (src/corpus/cache). Vendored from figaro, whose absolute cache path pointed
+# outside serenda; the src/corpus/ rule forbids any external pointer.
 _DEFAULT_CACHE_DIR = Path(__file__).resolve().parents[3] / "cache"
 
 

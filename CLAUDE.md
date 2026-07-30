@@ -23,7 +23,7 @@ canonical corpus is built** (operator ruling 2026-07-28,
 `bach.db` is retired — read-only provenance, never written and never analysed from
 again (it is filesystem read-only and every writer tool refuses it). **The Bach corpus
 is now `corpus/canonical.db`** (built + certified green 2026-07-28; schema in
-the spec §7, build in `gestures/tools/canonical/`) — but the `src/analysis/` harness still
+the spec §7, build in `src/corpus/tools/canonical/`) — but the `src/analysis/` harness still
 speaks the LEGACY schema, so **the consumer repoint of spec §13 is unfinished work**
 (workflow/todo.md): read the new corpus with your own SQL until it lands. The
 **movement** is the unit, `vMovement` is the header/membership surface, and note reads
@@ -57,12 +57,12 @@ beat)` their notes, `tMeta(piece, type, value)` the header — all surfaced thro
 `Offset` is quantised). Read a worked precedent before writing query code (API
 Discovery): the `src/analysis/` harness — `corpus_reader.py` (the DB reader), `features.py`
 (features; work-set dedup via `worksets.py`) and `form_digest.py` (whole-piece
-structural digest) — plus `gestures/tools/build_samples.py` (the reference reader). The baroque corpus DBs hold **full pieces**, so form and development are
+structural digest) — plus `src/corpus/tools/build_samples.py` (the reference reader). The baroque corpus DBs hold **full pieces**, so form and development are
 already present — no extraction step.
 
 **The `.note` samples are for GESTURE analysis only.** Head-gesture vocabulary is
-mined from the `.note` openings in `samples/` — `gestures/run_extract_vocab.py` reads
-the samples (never the DB) and `gestures/pipeline/notesload.py` is its `.note` reader.
+mined from the `.note` openings in `samples/` — `src/corpus/run_extract_vocab.py` reads
+the samples (never the DB) and `src/corpus/pipeline/notesload.py` is its `.note` reader.
 A `.note` file is a piece's opening as legible text (a `## key value` header plus a
 note-per-row CSV: offset/duration in whole notes, bar, beat, pitch). For gesture work
 **read `samples/README.md`** — the `.note` parsing guide. Reserve the `.note` route
@@ -72,12 +72,12 @@ DB.
 The corpus DBs live in `corpus/` (`canonical` — the Bach corpus, `bach` —
 retired read-only, `corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`,
 `telemann`, `vivaldi`) and are gitignored (main-checkout only). Rebuild the canonical
-corpus with `gestures\build_canonical.cmd` from the main checkout — the chain runs
+corpus with `src\corpus\build_canonical.cmd` from the main checkout — the chain runs
 entire or not at all, and `canonical_certify` is its mandatory final gate. Their *writers* —
 corpus prep (`setmetadata`, `corpus_normalise`, `ensure_vpiece`, `build_baroque`) and
 gesture-sample generation (`build_samples.py`) — are the only tools that change the
 legacy DBs; all of them refuse `bach`, and none may touch `canonical.db` (only the
-`gestures/tools/canonical/` pipeline writes it). `ensure_vpiece.py` sweeps the `vPiece`
+`src/corpus/tools/canonical/` pipeline writes it). `ensure_vpiece.py` sweeps the `vPiece`
 view onto **legacy-schema DBs only** — run it so every legacy DB carries the view.
 
 ## GIT

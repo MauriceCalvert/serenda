@@ -1,6 +1,6 @@
 """The gesture ruler: composer-CHARACTER acceptance instrument (finding #118, D1).
 
-Promotes gestures/research/validate_method2.py to a maintained tool. It measures
+Promotes src/corpus/research/validate_method2.py to a maintained tool. It measures
 whether 2-voice gesture textures carry composer-distinct, ORDER-BORNE character --
 a floor ("not generic limbo"), NEVER a taste score and NEVER a generation objective
 (operator ruling 2026-07-11: a character/provenance ruler is exempt from "the ear

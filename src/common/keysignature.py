@@ -1,6 +1,6 @@
 """Key-signature inference (Krumhansl-Schmuckler tonal profiles + cadence weighting).
 
-Moved here from gestures/source/utility/inferkeysignature.py (operator 2026-07-15) so
+Moved here from src/vendor/barok/utility/inferkeysignature.py (operator 2026-07-15) so
 the key finder is a shared FOUNDATION utility -- analysis, gestures, and generation
 infer key the same way, from one home. Pure algorithm: numpy + duration-weighted pitch
 profiles, with no data-layer coupling. Feed it notes as (midi, duration) pairs

@@ -108,17 +108,12 @@ def check_a009_rejects_src_importing_analysis() -> None:
     assert [v.law for v in vs] == ["A009"], vs
 
 
-def check_a009_rejects_gestures_importing_analysis() -> None:
-    vs = check_a009.check(path="gestures/tools/x.py", source="import analysis.features\n")
-    assert [v.law for v in vs] == ["A009"], vs
-
-
-def check_a009_passes_analysis_importing_gestures() -> None:
-    src = "from gestures.pipeline import notesload\n"
-    assert check_a009.check(path="analysis/features.py", source=src) == []
-
-
 # ---- A009: the harness under src/ is still the harness ----------------------
+# Two pre-collapse fixtures retired here with the tree they named: one asserted
+# gestures/tools -> analysis was rejected, the other that analysis -> gestures/pipeline
+# was allowed. Both still PASSED after the aliases were dropped -- "gestures" simply
+# became an unknown package rather than an alias of corpus -- which is exactly why they
+# had to go rather than be left as reassuring noise about a directory that is gone.
 # THE FALSIFYING PAIR. Both FAIL against the pre-collapse checker, which keyed the
 # upstream rule on `segs[0] in ("src", "gestures")` and so flagged every one of the
 # harness's ~198 internal imports the moment it moved to src/analysis/. Every other

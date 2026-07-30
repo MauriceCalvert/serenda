@@ -1,6 +1,6 @@
 """Re-run quality + selection over an EXISTING corpus (spec S6's staleness report).
 
-Usage (from gestures/, PYTHONPATH=.):
+Usage (from src/corpus/, PYTHONPATH=.):
     python -m tools.canonical.canonical_reselect --db corpus/canonical.db [--adopt]
 
 Why this exists as its own entry point: `canonical_build` creates the DB from scratch

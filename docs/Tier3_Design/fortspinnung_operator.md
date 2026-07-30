@@ -49,7 +49,7 @@ Fortspinnung the operator named (BWV 784/775/779) as the target aesthetic.
 
 ## Why this shape (grounded in the corpus)
 
-Three real invention openings, dissected from `gestures/corpus/bach.db`
+Three real invention openings, dissected from `corpus/bach.db`
 (Offset/Duration in whole notes), establish the mechanism:
 
 - **BWV 784 (A minor) — the model.** A near-constant broken-chord *figure* rides
@@ -82,7 +82,7 @@ byte-identical corpus are untouched (out of scope; parked).
 ## Inputs / outputs
 
 Input:
-- `head`: a mined gesture — `(degrees|interval-shape, rhythm, archetype, mode-habitat)` from `gestures/vocab/*.yaml`.
+- `head`: a mined gesture — `(degrees|interval-shape, rhythm, archetype, mode-habitat)` from `src/corpus/vocab/*.yaml`.
 - `harmonic_context`: home key + mode + span length (bars). NOT a fixed chord
   progression — the engine *generates* the progression (see below).
 - `rng`: seeded (A005).

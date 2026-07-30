@@ -20,8 +20,8 @@ here as a rule that can actually fail.
 
 Package identity is read from a path PREFIX, never from "does this segment appear
 anywhere in the path": `vendor/barok/diatonic/analysis/` is vendored third-party code,
-not the analysis harness. _LEGACY_ALIASES carries the pre-collapse spellings, so this
-checker is correct in both layouts and stays green on either side of the move.
+not the analysis harness. The pre-collapse aliases (gestures -> corpus, source ->
+vendor, ...) were carried while the move was in flight and dropped once it landed.
 
 A malformed source raises SyntaxError from ast.parse; that unrecoverable input
 error propagates (L001/D015), no try-catch here.
@@ -59,14 +59,6 @@ _UPSTREAM_IMPORTERS = {
 # outside the old rule's reach, which keyed on the importing file's top-level directory;
 # naming them is what keeps this re-key from newly forbidding what always worked.
 _ENTRY_POINT_PACKAGES = ("tools", "tests")
-# Pre-collapse spellings -> the package each becomes. Longest prefix wins, so the
-# vendored tree is recognised before the corpus tree that contains it.
-_LEGACY_ALIASES = {
-    ("gestures", "source"): "vendor",
-    ("gestures",): "corpus",
-    ("source",): "vendor",
-    ("pipeline",): "corpus",
-}
 
 
 def _segments(text: str) -> list[str]:
@@ -83,15 +75,13 @@ def _layer_of(*, segments: list[str]) -> str | None:
 
 
 def _package_of(*, segments: list[str]) -> str | None:
-    """The package a path or dotted module belongs to, in either layout.
+    """The package a path or dotted module belongs to.
 
-    Anchored at the front: a leading `src` root is stripped, then the longest legacy
-    prefix wins, then the first remaining segment names the package.
+    Anchored at the front: a leading `src` root is stripped, then the first remaining
+    segment names the package. Front-anchored, never "does this segment appear
+    anywhere" -- vendor/barok/diatonic/analysis/ is third-party code, not the harness.
     """
     segs = segments[1:] if segments[:1] == [_ROOT_DIR] else segments
-    for prefix in sorted(_LEGACY_ALIASES, key=len, reverse=True):
-        if tuple(segs[:len(prefix)]) == prefix:
-            return _LEGACY_ALIASES[prefix]
     return segs[0] if segs else None
 
 

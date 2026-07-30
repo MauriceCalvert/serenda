@@ -1,7 +1,7 @@
 """The COMPOSITION duration vocabulary -- the note values L006 permits in output.
 
 Composition side only. The corpus-side duration work lives entirely inside
-``gestures/`` (requantisation_spec 5.1 Decision, 5.2b) and never enters ``src/``:
+``src/corpus/`` (requantisation_spec 5.1 Decision, 5.2b) and never enters ``src/``:
 the two vocabularies are held apart by TREE SEPARATION, not by naming (D5), so no
 future editor can reach both from one import. Nothing corpus-shaped belongs here.
 

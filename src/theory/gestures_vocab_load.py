@@ -1,7 +1,7 @@
 """Head-gesture vocabulary loading and validation (theory.gestures split).
 
 The YAML load + defensive validation half of theory.gestures: it reads the
-dormant data/subject_gestures/head_gestures.yaml table (23 curated openings that
+dormant data/subject_src/corpus/head_gestures.yaml table (23 curated openings that
 couple SHAPE to RHYTHM) and normalises each entry into the internal gesture dict
 the seed builder consumes. All names re-export through the theory.gestures
 facade, so external callers are unchanged.

@@ -1,6 +1,6 @@
 """The canonical-corpus phase chain (spec S8 phase table; run via build_canonical.cmd).
 
-Usage (from gestures/, PYTHONPATH=.):
+Usage (from src/corpus/, PYTHONPATH=.):
     python -m tools.canonical.canonical_build --sources E:/Music/midi/Bach
         --db ../corpus/canonical.db  [--adopt]
 

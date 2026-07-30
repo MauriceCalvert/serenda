@@ -77,7 +77,7 @@ start_time`.
 
 ### The repair chain hides the loss
 
-`gestures/tools/setmetadata.py` states its own purpose: *"tempo to 99, drop empty tracks —
+`src/corpus/tools/setmetadata.py` states its own purpose: *"tempo to 99, drop empty tracks —
 two data-quality fixes"*, and `_update_database` rewrites `bar` and `beat`. So:
 
 - `bach.db` reports **zero** empty tracks. The sources are 92% empty tracks (370 chunks
@@ -367,7 +367,7 @@ here.
 1. **A canonical is never stored without a reason.** Belt: the schema CHECK on
    `tEncoding`. Braces: inv 3.
 2. **The rules are data, not code.** An ordered declarative table (A001, no if-chain) at
-   `gestures/tools/canonical/selection_rules.yaml`, versioned and reviewable (A003);
+   `src/corpus/tools/canonical/selection_rules.yaml`, versioned and reviewable (A003);
    `canonical_select.py` executes it and hard-codes no rule. The accepted reasons are the
    yaml's own roster (POP §6); inv 3 checks every stored `canonical_reason` against it, so
    the roster lives in one place and cannot drift.
@@ -645,7 +645,7 @@ the header/membership surface consumers **repoint to**: `worksets.py` and
 
 ## 8. The loader
 
-`gestures/tools/canonical/midi_load.py`. Pure import: it writes GIVEN columns and junk
+`src/corpus/tools/canonical/midi_load.py`. Pure import: it writes GIVEN columns and junk
 marks, and nothing else. It performs no inference, applies no default, and repairs nothing.
 
 ### Contract
@@ -744,7 +744,7 @@ wrote `S`/`A`/`T`/`B` at import, and there is now no column to write it into (§
 above: re-run those too, or inv 5 reports the stale stamps (which is the design working,
 not a nuisance). Re-running phase 0 invalidates everything.
 
-The chain is executed by `gestures/build_canonical.cmd` — `canonical_build.py` for phases
+The chain is executed by `src/corpus/build_canonical.cmd` — `canonical_build.py` for phases
 0–2 and 4–6 (plus the `vMovement` view) and then `canonical_certify.py`, entire or not at
 all.
 
@@ -875,7 +875,7 @@ must reject (E007).
 
 ## 11. Tests
 
-`gestures/tests/`, pytest, `check_` functions and `Check*` classes (pytest.ini). A validator
+`tests/corpus/`, pytest, `check_` functions and `Check*` classes (pytest.ini). A validator
 that has never failed proves nothing, so every gate ships a fixture it must reject.
 
 ### Loader unit tests — synthetic MIDI written in-test with `mido`

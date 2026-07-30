@@ -95,7 +95,7 @@ enumeration guard. Delete the line.
 
 The affect/mode congruence steer is doubly dead: the weight defaults to 0.0
 (wire-but-zeroed), **and** the congruence values it would multiply are all
-0.0 because `data/subject_gestures/head_gestures.yaml` carries no
+0.0 because `data/subject_src/corpus/head_gestures.yaml` carries no
 `habitat` block for any gesture (verified: zero occurrences). At ANY
 weight the steer adds `0.0 × w` to every sort key. The env override
 `SERENDA_GESTURE_MODE_CONGRUENCE_WEIGHT` doubles the dead surface.

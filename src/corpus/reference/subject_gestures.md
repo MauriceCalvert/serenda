@@ -131,7 +131,7 @@ the listener whistles — never got it.
 
 ## The dormant vocabulary
 
-`data/subject_gestures/` has been LEGACY since the v8 search
+`data/subject_src/corpus/` has been LEGACY since the v8 search
 replaced the old assembler, but its content is exactly the missing
 layer, and it couples shape TO rhythm:
 

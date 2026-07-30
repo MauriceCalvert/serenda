@@ -4,7 +4,7 @@ Source-scoped: every value is a pure function of that source's given rows, so wi
 never change it (phase 5 aggregates per window afterwards). Writes rawOffset, Offset,
 Duration, bar, beat, durationDoubt and quantise_stamp for every note of every source.
 
-Named canonical_quantise (not quantise) because gestures/source/utility/quantise.py
+Named canonical_quantise (not quantise) because src/vendor/barok/utility/quantise.py
 already exists -- M006 requires project-unique filenames.
 """
 from __future__ import annotations

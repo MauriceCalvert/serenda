@@ -1,6 +1,6 @@
 # Gesture Extraction — build design
 
-Working design for the `gestures/` prototype. Derived from
+Working design for the `src/corpus/` prototype. Derived from
 `docs/Tier3_Design/gesture_extraction.md` (the cold-start spec). This file
 records the concrete build decisions, the reuse plan, and the gaps the
 chosen approach does not yet close. It is the workspace design, not a
@@ -17,7 +17,7 @@ re-statement of the spec — read the spec for full rationale.
 > single Bach file and to imitative-only slicing are historical.
 
 > **LIVE vocabulary built + wired (2026-06-29).** The miner now produces the
-> live serenda head vocabulary: `gestures/vocab/{bach,handel,telemann,shared}_gestures.yaml`
+> live serenda head vocabulary: `src/corpus/vocab/{bach,handel,telemann,shared}_gestures.yaml`
 > — the best-50 4-6-note heads per composer, deduped (key + opening pitches +
 > a small note-count tolerance, to collapse the same work under two filenames),
 > dropped of no-variety runs, with full provenance (count, mode/key habitat,
@@ -153,7 +153,7 @@ diatonic/*` (lift into current stack, adapt to current `Note`/`Piece`).
 | Discovery | `BarokV4/.../analysis/siatec.py` `SIATEC(min_length, max_length, min_occurrences)` | lift |
 | Vocab + rank | `BarokV4/.../analysis/vocabulary.py` `PatternVocabulary`, signature hash | lift |
 | Corpus loader | `BarokV4/.../data/corpus.py` `Corpus.load` | lift |
-| Target schema | `data/subject_gestures/{head_gestures,tail_cells,kadenz_formulas}.yaml` | current |
+| Target schema | `data/subject_src/corpus/{head_gestures,tail_cells,kadenz_formulas}.yaml` | current |
 
 **Representation is settled:** signed **diatonic degree intervals +
 duration**, not chromatic (`diatonic_design.md` — chromatic fails to

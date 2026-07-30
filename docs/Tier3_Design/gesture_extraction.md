@@ -8,7 +8,7 @@ what to reuse, and what the open decisions are.
 **One-line goal.** Mine the short melodic-rhythmic figures Bach *reuses*
 and that are *distinctive to him vs other composers*, and emit them as
 candidate entries for serenda's hand-authored gesture vocabulary
-(`data/subject_gestures/{head_gestures,tail_cells,kadenz_formulas}.yaml`).
+(`data/subject_src/corpus/{head_gestures,tail_cells,kadenz_formulas}.yaml`).
 The corpus **proposes** figures; the operator's ear **disposes**.
 
 ---
@@ -125,7 +125,7 @@ stack, adapting to the current `Note`/`Piece`, is part of the work).
 | Orchestrator | `BarokV4/source/diatonic/analysis/extractor.py` — `PatternExtractor.extract_from_piece(piece, segments)` | archived (lift) |
 | Vocabulary + rank | `BarokV4/source/diatonic/analysis/vocabulary.py` — `class PatternVocabulary`; `VocabularyPattern(signature, frequency, num_pieces)`; `build_from_extractions(...)`; `_merge_by_signature` (SHA-signature dedup); ranks `freq × num_pieces × log(avg_dur) × stepwise_bonus`, `min_stepwise_proportion=0.3` | archived (lift) |
 | Corpus loader | `BarokV4/source/diatonic/data/corpus.py` — `class Corpus`; `.load(sql, min_notes, limit, melody_only=True)` (caches DiatonicPiece) | archived (lift) |
-| Target vocab schema | `data/subject_gestures/head_gestures.yaml` (24 gestures, 6 archetypes); `tail_cells.yaml`; `kadenz_formulas.yaml`; richer `andante/.../diminutions.yaml` (~1,100 figures); `Figure` dataclass in `andante/builder/figuration/types.py` | current |
+| Target vocab schema | `data/subject_src/corpus/head_gestures.yaml` (24 gestures, 6 archetypes); `tail_cells.yaml`; `kadenz_formulas.yaml`; richer `andante/.../diminutions.yaml` (~1,100 figures); `Figure` dataclass in `andante/builder/figuration/types.py` | current |
 
 **Representation is already solved.** `diatonic_design.md` argues why the
 discovery alphabet must be **diatonic scale-degree intervals**, not
@@ -328,7 +328,7 @@ gesture audition (`tools/gesture_sweep.py`, subjects tab).
 - `BarokV4/source/diatonic/core/key.py` (`Key.pitch_to_scale_degree`)
 - `BarokV4/source/diatonic/data/corpus.py`
 - `Design/diatonic_design.md`, `Design/whyGPTFailsAtMusic.md` (rationale)
-- Target vocab: `data/subject_gestures/{head_gestures,tail_cells,kadenz_formulas}.yaml`
+- Target vocab: `data/subject_src/corpus/{head_gestures,tail_cells,kadenz_formulas}.yaml`
 
 See also the `figure-mining-machinery-inventory`, `bach-corpus-available`,
 and `corpus-learning-postmortem` memories.

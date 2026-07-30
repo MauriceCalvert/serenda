@@ -15,6 +15,6 @@ def open_corpus(db_path: str) -> None:
     """Make `db_path` the active database for datalayer queries (prep only)."""
     assert os.path.exists(db_path), (
         f"corpus db not found: {db_path} -- copy it into <repo>/corpus/ "
-        f"(see gestures/README.md)"
+        f"(see src/corpus/README.md)"
     )
     _db._db_instance = _db.DatabaseManager(db_path)

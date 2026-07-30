@@ -1,6 +1,6 @@
 """Head-gesture instantiation for the kopfmotiv search (Phase S S1).
 
-The dormant data/subject_gestures/head_gestures.yaml vocabulary -- 23
+The dormant data/subject_src/corpus/head_gestures.yaml vocabulary -- 23
 curated openings that couple SHAPE to RHYTHM -- becomes candidate seeds
 for the v8 kopfmotiv search (v1_5 OD-A, route (c) stage S1,
 docs/Tier3_Design/subject_gestures.md). Each gesture compatible with

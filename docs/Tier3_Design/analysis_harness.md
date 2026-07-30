@@ -32,10 +32,10 @@ incompatible states, and the **grammar data** it yields has no shared schema:
    already reaches into `extract_features.py` by a `sys.path` sibling hack — the tell
    that this code wants to be a package.
 
-2. **There are four DB/score readers and they disagree.** `gestures/tools/build_samples.py`
+2. **There are four DB/score readers and they disagree.** `src/corpus/tools/build_samples.py`
    reads notes from `tNote`/`tTrack` (header from the `vPiece` view), emits the **quantised
    `Offset`/`Duration`** values, and orders by the `(rawOffset, -midiNote, rawDuration)`
-   tuple; `gestures/pipeline/notesload.py` reads `.note` files (gesture path);
+   tuple; `src/corpus/pipeline/notesload.py` reads `.note` files (gesture path);
    `extract_features.py` also reads `tNote`/`tTrack` but orders by the quantised `Offset`
    alone and shifts onsets to 0. One analysis-grade reader should exist, following
    `build_samples`' convention — the one the committed `.note` serialisation is built from:
@@ -68,7 +68,7 @@ its current, non-generic state.
 
 | Layer | Assets | State |
 |---|---|---|
-| **0 Corpus substrate** | `corpus/*.db` (9 composers); `gestures/tools/` (`build_samples`, `build_baroque`, `corpus_normalise`, `ensure_vpiece`, `setmetadata`, `midi_to_note`); `gestures/run_extract_vocab.py` | Generic. Only `bach` + `telemann` analysed to a grammar. |
+| **0 Corpus substrate** | `corpus/*.db` (9 composers); `src/corpus/tools/` (`build_samples`, `build_baroque`, `corpus_normalise`, `ensure_vpiece`, `setmetadata`, `midi_to_note`); `src/corpus/run_extract_vocab.py` | Generic. Only `bach` + `telemann` analysed to a grammar. |
 | **1 DB→digest extractors** | `extract_features.py` (features + shared DB layer: `Row`, `load_piece`, `canonical_set`, `_voice_of`, `_dur_name`); `form_digest.py` (whole-piece window timeline + thematic-return markers) | *Hardcoded to `telemann.db` + TWV-33; sibling-imported; orders by `Offset`, not `build_samples`' `rawOffset` tuple.* |
 | **2 Analysis workflows** | `analysis_workflow.js` (Profile→Taxonomy→Vocabulary→Reuse→Verify); `form_workflow.js` (FormProfile→FormTaxonomy→FormVocab→FormVerify) | *`analysis_workflow.js` inlines `DATA_CANONICAL` + a frozen `DATA_FEATS` snapshot; `form_workflow.js` reads no `args` at all and hardcodes a dead session-scratchpad path.* The **BWV1054 pass did this by hand** (proof it generalises; tooling uncaptured). |
 | **3 Analysis dossiers** | Telemann: `features.json`, `form_result.json`, `workflow_result.json`. BWV1054: `dossier.md` + 5 `lens_*.md` + 5 `verify_*.md` + 7 `profile_*.md`. | *Two divergent formats (big JSON vs many markdown).* |
@@ -222,7 +222,7 @@ consumes downstream.
 - **Code → `analysis/`.** `extract_features.py` → `analysis/features.py`;
   `form_digest.py` → `analysis/form_digest.py`; the DB layer → `analysis/corpus_reader.py`;
   the workflows → `analysis/workflows/`. `analysis/` gets its own `pytest.ini` scope like
-  `gestures/`, or joins the root suite (§10 decision) — resolve this *before* Phase B, since
+  `src/corpus/`, or joins the root suite (§10 decision) — resolve this *before* Phase B, since
   the A009 layer name below needs `analysis` to be a top-level import package.
 - **A run's outputs → where they belong.** The prose dossier stays in
   `docs/Tier3_Design/<piece>_analysis/` (design artifact); the machine grammar it yields
@@ -235,15 +235,15 @@ consumes downstream.
   digests-of-record. The BWV1054 folder is already prose-only — it stays, and becomes the
   template for the generated dossier layout (move D).
 
-**Import direction (A009).** `analysis/` may import `gestures/` corpus utilities; neither
-`src/` nor `gestures/` may import `analysis/` — analysis is upstream of composition, a
+**Import direction (A009).** `analysis/` may import `src/corpus/` corpus utilities; neither
+`src/` nor `src/corpus/` may import `analysis/` — analysis is upstream of composition, a
 one-way producer of `docs/` prose and `data/grammars/` YAML. This is **not** covered by the
 existing checker: `workflow/tools/lawcheck/check_a009.py` maps only `src/` sub-packages and
 its rejected-edge set is executor/planner-specific. Move B must **extend** it — add
 `analysis`/`src`/`gestures` layer nodes, the rejected edges (`src→analysis`,
 `gestures→analysis`), and broaden the importer gate — as an explicit task, not a free
-assertion. And `analysis/` importing `gestures/` needs `gestures/` importable: give
-`analysis/` a path shim, or lift the reader so it carries no `gestures/` import at all.
+assertion. And `analysis/` importing `src/corpus/` needs `src/corpus/` importable: give
+`analysis/` a path shim, or lift the reader so it carries no `src/corpus/` import at all.
 
 ---
 
@@ -497,7 +497,7 @@ superset feature table with work-set-declared voice roles. The decisions are kep
 as the record.
 
 1. **Package home.** `analysis/` (new top-level, recommended — analysis is a distinct
-   lifecycle from gesture-vocab mining) vs. `gestures/analyse/` (co-locate all
+   lifecycle from gesture-vocab mining) vs. `src/corpus/analyse/` (co-locate all
    corpus-reading code under the existing sub-project). *Recommend `analysis/`.*
 2. **Engine home for E.** `src/grammar/` (recommended) vs. folding into an existing
    package. And whether E is in scope now or deferred until a *second* deep grammar exists

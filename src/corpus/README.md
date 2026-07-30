@@ -1,4 +1,4 @@
-# gestures/ — self-contained gesture-extraction workspace
+# src/corpus/ — self-contained gesture-extraction workspace
 
 **Rule (load-bearing).** Everything this prototype needs is copied *into*
 this folder. **Nothing here points outside
@@ -11,7 +11,7 @@ path.
 ## Layout
 
 ```
-gestures/
+src/corpus/
 ├── gesture_design.md        # the build design (start here)
 ├── README.md                # this file
 ├── .gitignore               # excludes the 1.1GB corpus DBs + bytecode
@@ -34,7 +34,7 @@ gestures/
                              # best-50 4-6-note heads per composer, deduped + variety-filtered,
                              # full provenance (count, mode/key habitat, occurrences). Contours
                              # shared by 2+ composers live in shared_gestures.yaml. The
-                             # hand-authored head_gestures/tail_cells/kadenz_formulas are RETIRED.
+                             # hand-authored head_src/corpus/tail_cells/kadenz_formulas are RETIRED.
 reference/                   # rationale (read-only): gesture_extraction.md (the spec),
                              # subject_gestures.md, diatonic_design.md, whyGPTFailsAtMusic.md
 ```
@@ -44,7 +44,7 @@ reference/                   # rationale (read-only): gesture_extraction.md (the
 Both barok and BarokV4 root their imports at `source.*` (e.g.
 `from source.datalayer.db import open_database`,
 `from source.diatonic.analysis.siatec import SIATEC`). They are merged here
-under one `source/` so a single `PYTHONPATH=gestures` resolves all three
+under one `source/` so a single `PYTHONPATH=src` resolves all three
 sub-packages. `db.py` is byte-identical between the two trees — same
 lineage — so the merge is safe at the datalayer boundary.
 
