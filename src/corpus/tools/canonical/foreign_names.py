@@ -1,6 +1,6 @@
 """Identity for the non-BWV catalogues -- Wq, H, F, BWV Anh (operator ruling D1).
 
-`bach_catalogue.md` holds BWV only, so these works are identified from the filename and
+`bach_catalogue.yaml` holds BWV only, so these works are identified from the filename and
 carry `catalog_row` NULL: the filename is their whole provenance, and saying so is
 honest where inventing a catalogue row would not be. Identifying them at all is what
 keeps "JSB only" a QUERY over `tWork.catalog` rather than a deletion -- the S4 lesson

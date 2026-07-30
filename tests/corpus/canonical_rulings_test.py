@@ -88,7 +88,7 @@ def check_foreign_source_yields_a_work_and_a_movement(tmp_path) -> None:
     assert report.unidentified == () and report.movements == 1
     row = conn.execute(
         "SELECT catalog, catalog_number, catalog_row FROM tWork").fetchone()
-    # catalog_row NULL: bach_catalogue.md holds BWV only, so the filename is this
+    # catalog_row NULL: bach_catalogue.yaml holds BWV only, so the filename is this
     # work's whole provenance and the schema must say so rather than invent a row.
     assert row[0] == "F" and row[1] == "12 No.2" and row[2] is None
 

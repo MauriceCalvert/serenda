@@ -34,7 +34,7 @@ logger = logging.getLogger("canonical_build")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CATALOGUE = os.path.normpath(os.path.join(
-    _HERE, "..", "..", "..", "..", "docs", "Tier6_Reference", "bach_catalogue.md"))
+    _HERE, "..", "..", "..", "..", "docs", "Tier6_Reference", "bach_catalogue.yaml"))
 
 
 def source_roster(*, sources_dir: str, exclusions_path: str) -> tuple[str, ...]:

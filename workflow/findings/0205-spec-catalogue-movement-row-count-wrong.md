@@ -2,7 +2,7 @@
 id: 0205
 slug: spec-catalogue-movement-row-count-wrong
 severity: low
-disposition: open
+disposition: implemented
 scope: docs/Tier3_Design
 rules: []
 blocked_by: []
@@ -48,3 +48,12 @@ which owns the measurement (`canonical_corpus_population.md` §0).
 
 Found 2026-07-28 by the canonical-population design measurement sweep (catalogue
 census agent, full parse of every table row).
+
+## Resolution
+
+`canonical_corpus_spec.md` S9 now reads 271, with the 248 figure noted as corrected.
+Confirmed against the converted catalogue 2026-07-30: `bach_catalogue.yaml` holds
+1,379 `work` + 271 `movement` + 251 `section` = 1,901 records, and those counts are
+now structural rather than hand-written, so the claim cannot drift from the file
+again. `canonical_catalogue_test.check_real_catalogue_parses_to_the_measured_shape`
+reads the real file.

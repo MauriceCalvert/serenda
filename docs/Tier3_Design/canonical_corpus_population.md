@@ -4,7 +4,7 @@
 invariants govern). This document specifies the population passes the spec left open:
 work identification, movement segmentation, quantisation, quality, and selection —
 grounded in measurements taken 2026-07-28 over all 1,892 source files in
-`E:\Music\midi\Bach`, the full `bach_catalogue.md`, and the retired requantisation
+`E:\Music\midi\Bach`, the full `bach_catalogue.yaml`, and the retired requantisation
 pipeline recovered from git history (`d8fe888^`). Every rule below cites the
 measurement that grounds it; nothing is invented.*
 
