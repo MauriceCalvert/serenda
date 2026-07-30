@@ -16,18 +16,9 @@ import sqlite3
 import sys
 
 from analysis.io.corpus_reader import load_piece, open_ro, voices
-from analysis.form.form_windows import WIN_BARS, rebar, window_rows, window_stat
+from analysis.form.form_windows import (WIN_BARS, bar_length, rebar, window_rows,
+                                        window_stat)
 from analysis.io.worksets import default_corpus, load_workset, select_workset, workset_path
-
-
-def _bar_len(header: dict) -> float:
-    """Whole notes per bar from the header's INITIAL time signature. Throws on a
-    missing/degenerate metre so a bad piece is loud, not silently mis-barred."""
-    num, den = str(header.get("timenum", "")), str(header.get("timeden", ""))
-    assert num.isdigit() and den.isdigit() and int(num) > 0 and int(den) > 0, (
-        f"form digest: piece has no usable metre (timenum={num!r} timeden={den!r}); "
-        f"cannot derive bars from offset")
-    return int(num) / int(den)
 
 
 def _header_lines(num: int, pid: int, header: dict, rows: list, max_bar: int) -> list[str]:
@@ -57,7 +48,7 @@ def _footer(path: list[str], cadences: list[int]) -> list[str]:
 
 def digest(conn: sqlite3.Connection, num: int, pid: int) -> str:
     piece = load_piece(conn, pid, limit=None)
-    rows = rebar(piece.rows, _bar_len(piece.header))   # tNote.bar is unreliable (#0155)
+    rows = rebar(piece.rows, bar_length(piece.header))  # tNote.bar is unreliable (#0155)
     max_bar = max(r.bar for r in rows)
     lines = _header_lines(num, pid, piece.header, rows, max_bar)
     sigs: list[tuple[int, tuple[int, ...]]] = []

@@ -683,6 +683,45 @@ arity map — lifted to a genre-supplied schema.
 
 ---
 
+## 14. The single-piece digest (`analysis/piece/`, 2026-07-30)
+
+A third digest joins `features` (openings) and `form_digest` (work-set timelines):
+**`analysis/piece/piece_digest.py`**, which interrogates ONE piece and reports what is
+countable without assuming a form.
+
+    python -m analysis.piece.piece_digest --db canonical.db --id 500
+
+Sections: `SURFACE` (the piece's own onset lattice + occupancy — a moto-perpetuo
+scores 1.0), `STREAMS`, `CURRENCY`, `TEXTURE` (crossings, unison/octave collapse runs,
+dovetailing), `LANDMARKS`, `RECURRENCE`, `HYGIENE`. Split per M008 into
+`piece_profile` / `piece_texture` / `piece_recurrence` / `piece_digest`.
+
+**`RECURRENCE` is the load-bearing part.** A bar's signature is `(slot, semitones from
+the bar's first note)` per stream; matching bar pairs under four relations — `literal`,
+`transposed`, `exchanged` (invertible counterpoint), `loose` (matching only modulo the
+octave) — recovers a piece's reuse with no form-specific input. Validated against
+BWV 855, where it finds unprompted: the two episode models and both their reuses (one
+voice-exchanged at a fifth, one byte-literal nineteen bars later), the sequence step
+inside each episode, the entry transpositions, and both bare-octave passages. The
+hand analysis it reproduces is [bwv855_analysis.md](../Tier6_Reference/bwv855_analysis.md),
+which doubles as the test oracle (`analysis/tests/piece_digest_test.py`).
+
+Two deliberate non-features. It offers **no harmonic reading** — a triad-template
+reduction was measured against BWV 855's chromatic subject and produced garbage, so
+harmony stays an agent/human judgement (the §12 honesty gradient applies: this is
+structure, digested by tool). And matching is **bar-anchored**, so a restatement
+straddling a barline is invisible; a sliding window is the obvious extension.
+
+**`analysis/io/canonical_reader.py`** ships with it: a narrow bridge that reads the
+CANONICAL schema (movements, `is_canonical` encodings, the half-open tick window,
+`(track, channel)` streams, `tNoteJunk` excluded) and returns the harness's own
+`Piece`/`Row`. It is **not** the full consumer repoint of `canonical_corpus_spec.md`
+§13 — it repoints one reader so the digests work on the live Bach corpus, and leaves
+`features`/`form_digest` on the legacy path. `piece_digest` picks its reader by
+detecting the schema, never by a flag.
+
+---
+
 *Parents:* [bwv1054_genre.md](bwv1054_genre.md) / [bwv1054_grammar.md](bwv1054_grammar.md)
 (the first grammar + its hand-run analysis), [telemann_fantaisie_genre.md](telemann_fantaisie_genre.md)
 / [telemann_fantaisie_grammar.md](telemann_fantaisie_grammar.md) (the second grammar + its

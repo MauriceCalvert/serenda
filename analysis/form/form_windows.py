@@ -53,6 +53,18 @@ def window_rows(rows: list[Row], lo: int, hi: int) -> list[Row]:
     return [r for r in rows if lo <= r.bar < hi]
 
 
+def bar_length(header: dict) -> float:
+    """Whole notes per bar from the header's INITIAL time signature. Throws on a
+    missing/degenerate metre so a bad piece is loud, not silently mis-barred. Hoisted
+    here from form_digest when the single-piece digest became a second consumer
+    (A007): both corpora's headers carry the same lowercase timenum/timeden keys."""
+    num, den = str(header.get("timenum", "")), str(header.get("timeden", ""))
+    assert num.isdigit() and den.isdigit() and int(num) > 0 and int(den) > 0, (
+        f"digest: piece has no usable metre (timenum={num!r} timeden={den!r}); "
+        f"cannot derive bars from offset")
+    return int(num) / int(den)
+
+
 def bar_of(offset: float, bar_len: float) -> int:
     """1-indexed bar for a whole-note `offset` under a constant `bar_len` (whole
     notes per bar). The corpus tNote.bar/beat are unreliable -- the corpus builder

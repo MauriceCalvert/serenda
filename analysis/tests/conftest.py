@@ -31,3 +31,12 @@ def bach_db() -> str:
     if not os.path.isfile(path):
         pytest.skip(f"bach.db not available at {path} (set SERENDA_CORPUS)")
     return path
+
+
+@pytest.fixture
+def canonical_db() -> str:
+    """The live Bach corpus (canonical schema: movements, not pieces)."""
+    path = os.path.join(_corpus_dir(), "canonical.db")
+    if not os.path.isfile(path):
+        pytest.skip(f"canonical.db not available at {path} (set SERENDA_CORPUS)")
+    return path
