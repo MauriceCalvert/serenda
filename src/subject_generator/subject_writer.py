@@ -34,7 +34,6 @@ re-imported below so external call sites resolve unchanged.
 """
 import argparse
 import logging
-import sys
 from pathlib import Path
 
 from common.constants import _ROOT
@@ -46,8 +45,6 @@ __all__ = [
     "VOICE_VELOCITIES",
 ]
 
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
 
 # The pure degree->MIDI helper has a single home in theory.harmony (#0088,
 # A007/L017; hoisted in component_refactor_plan.md Phase 1). midi_name + the

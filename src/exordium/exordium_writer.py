@@ -18,12 +18,9 @@ external callers resolve the public names from ``exordium.exordium_writer`` unch
 import argparse
 import logging
 import random
-import sys
 from pathlib import Path
 
 from common.constants import _ROOT
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
 
 # Public surface re-exported from the siblings (byte-for-byte API stability).
 from common.note_event import NoteEvent as _Event

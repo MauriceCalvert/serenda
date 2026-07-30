@@ -48,7 +48,7 @@ def main() -> None:
     for key in ALL_KEYS:
         logger.info("--- Key: %s ---", key)
         cmd: list[str] = [
-            sys.executable, "-m", "src.exordium.exordium_writer",
+            sys.executable, "-m", "exordium.exordium_writer",
             "--key", key,
             "--tempo", str(args.tempo),
             "--out", str(args.out),

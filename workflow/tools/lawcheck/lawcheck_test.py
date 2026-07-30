@@ -244,21 +244,17 @@ def check_m006_passes_new_colliding_with_grandfathered(monkeypatch) -> None:
 
 
 # ---- M006/L018 over the real tree (the guards the engine suite used to duplicate) --
-# These were two hand-rolled copies, in tests/key_journey_resolver_test.py and
+# The M006 guard was two hand-rolled copies, in tests/key_journey_resolver_test.py and
 # tests/sg_rhythm_enum_test.py, each walking src/ itself and asserting NO two basenames
 # collide -- stricter than the law, which grandfathers pre-cutoff duplicates, and a
 # straight A007 duplication of check_m006. One copy, calling the real checker, here
-# where it is an importable sibling.
+# where it is an importable sibling. (Their L018 companion asserted src/__init__.py was
+# EMPTY; that file is now deliberately ABSENT -- src/ is the import root and must not
+# also be a package -- so the assertion moved to tests/import_root_test.py.)
 
 
 def _repo_root() -> Path:
     return Path(gitdate.__file__).resolve().parents[3]
-
-
-def check_src_init_is_empty() -> None:
-    """L018: src/__init__.py must not re-export."""
-    content = (_repo_root() / "src" / "__init__.py").read_text(encoding="utf-8").strip()
-    assert content == "", f"src/__init__.py must be empty, found: {content!r}"
 
 
 def check_m006_holds_across_src(monkeypatch) -> None:
