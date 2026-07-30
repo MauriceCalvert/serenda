@@ -3,7 +3,7 @@
 Two line-compatible .note dialects exist and one parser serves both (verified
 2026-07-09 against real files):
 
-- samples / samples_full (gestures/tools/build_samples.py): '## key value'
+- samples / samples_full (src/corpus/tools/build_samples.py): '## key value'
   header lines, then CSV offset,midi,duration,track,length,bar,beat,pitch,lyric
 - engine output (src/subject_generator/subject_writer_midi.py write_note):
   no '##' header, CSV offset,midi,duration,track,bar,beat,pitch

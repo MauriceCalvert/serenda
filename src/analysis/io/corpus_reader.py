@@ -4,7 +4,7 @@ Reads a piece's header + note stream from a composer DB the way the committed
 `.note` serialisation is built: notes from `tNote` joined through `tTrack`, emitting
 the QUANTISED `Offset`/`Duration` values, ordered by the `(rawOffset, -midiNote,
 rawDuration)` tuple; header from the `vPiece` view, keyed by the lowercase `.note`
-convention. This mirrors `gestures/tools/build_samples.py:_load_notes/_load_meta`
+convention. This mirrors `corpus.tools.build_samples:_load_notes/_load_meta`
 (the source-of-truth convention); the SQL is duplicated deliberately -- converging
 `build_samples` onto this reader is DRY debt tracked in workflow/todo.md. Do NOT let
 the ORDER BY diverge, or reader output stops matching the `.note`.

@@ -117,7 +117,7 @@ assert PERIODIC_CIRCLE_OUT_STEPS >= 1, (
 )
 
 # Melody-core head vocabulary: the MINED per-composer gesture pools the melody
-# core opens phrases from (gestures/vocab/<composer>_gestures.yaml), replacing
+# core opens phrases from (src/corpus/vocab/<composer>_gestures.yaml), replacing
 # the retired hand-authored head_gestures.yaml on the melody-core path. The pool
 # is the union of these composers' files; the draw prefers heads whose mined
 # habitat matches the piece mode, and chromatic heads are skipped (the core is
@@ -135,7 +135,7 @@ MELODY_HEAD_COMPOSERS: tuple[str, ...] = tuple(
     for c in os.environ.get("SERENDA_MELODY_HEAD_COMPOSERS", "").split(",")
     if c.strip()
 ) or MELODY_HEAD_COMPOSERS_DEFAULT
-MELODY_HEAD_VOCAB_DIR: Path = _ROOT / "gestures" / "vocab"
+MELODY_HEAD_VOCAB_DIR: Path = _ROOT / "src" / "corpus" / "vocab"
 
 # Salts keeping the planner's independent draws decorrelated from the
 # brief resolver's (which uses seed and seed+1) and from each other.

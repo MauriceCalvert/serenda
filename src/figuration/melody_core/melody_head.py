@@ -1,7 +1,7 @@
 """Head-gesture choice for the melody core -- mined per-composer vocabulary.
 
 ``choose_head`` draws the phrase's opening motif from the MINED per-composer
-gesture pools (``gestures/vocab/<composer>_gestures.yaml``), replacing the retired
+gesture pools (``src/corpus/vocab/<composer>_gestures.yaml``), replacing the retired
 hand-authored ``head_gestures.yaml``. Pools are unioned across
 ``MELODY_HEAD_COMPOSERS``; the draw prefers heads whose mined habitat matches the
 piece mode (a minor piece opens from a minor-habitat head). Chromatic heads are

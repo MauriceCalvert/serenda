@@ -51,7 +51,7 @@ def load_witnesses(directory: Path) -> dict[str, VoiceRows]:
     """Every witness .note in *directory*, keyed by file stem. Throws if the
     directory is missing or holds no .note files (L021)."""
     fix: str = (
-        "run gestures/tools/build_samples.py --full --piece <id> bach to build "
+        "run src/corpus/tools/build_samples.py --full --piece <id> bach to build "
         "the witness extracts; the gate never silently skips (L021)")
     assert directory.is_dir(), (
         f"plagiarism_scan: witness directory {directory} is missing -- {fix}")

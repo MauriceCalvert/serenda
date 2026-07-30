@@ -18,7 +18,7 @@ from figuration.fortspinnung.engine_library import RegisterProfile
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
 _VOCAB_PATH: Path = (
-    Path(__file__).resolve().parents[3] / "gestures" / "vocab" / "bach_gestures.yaml"
+    Path(__file__).resolve().parents[2] / "corpus" / "vocab" / "bach_gestures.yaml"
 )
 _cache: dict[str, list["HeadGesture"]] = {}
 

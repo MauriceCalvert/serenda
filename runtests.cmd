@@ -1,34 +1,35 @@
 @echo off
 REM Serenda full test suite -- EVERY location in the repo that holds tests.
 REM
-REM Five roots. They are separate because each needs a different sys.path: the
-REM engine roots have their own pytest.ini pythonpath, and the three tool roots
-REM put their OWN directory on the path (their modules import each other as flat
-REM siblings), so each must run with that directory as cwd.
+REM Four roots. The engine root has its own pytest.ini pythonpath; the three tool
+REM roots put their OWN directory on the path (their modules import each other as
+REM flat siblings), so each must run with that directory as cwd.
 REM
-REM   tests\                 -> pythonpath=src .   the engine suite (incl. analysis\, chromatic\)
-REM   analysis\tests\        -> pythonpath=src .   the analysis harness
-REM   gestures\tests\        -> pythonpath=.       run from gestures\
+REM   tests\                 -> pythonpath=src .   the engine suite, and since the
+REM                                                import-root collapse also the
+REM                                                analysis\, chromatic\ and corpus\
+REM                                                subpackages that used to be four
+REM                                                separate roots
 REM   workflow\tools\        -> flat script dir (includes lawcheck\)
 REM   tools\lab\             -> flat script dir
 REM   tools\callgraph\       -> flat script dir
 REM
-REM Until 2026-07-29 this ran the first two ONLY, so 45 test files across five
-REM roots were never executed by "the full suite" -- which is how the chromatic prototype came to
-REM sit with three collection errors and tools\lab\subject_runner.py with two
-REM dead imports (#0212), both unnoticed. Add a root here when you add tests.
+REM Until 2026-07-29 this ran 2 of the then 7 roots, so 45 test files were never
+REM executed by "the full suite" -- which is how the chromatic prototype came to sit
+REM with three collection errors and tools\lab\subject_runner.py with two dead
+REM imports (#0212), both unnoticed. Add a root here when you add tests.
 REM
 REM Paths are anchored to this file's location, so it runs from anywhere.
 REM Exit code is non-zero if ANY root fails.
+REM Scripted invocation must redirect stdin (runtests.cmd ... ^< NUL) or the trailing
+REM pause blocks; the pause is kept for the operator's interactive run.
 setlocal
 set FAIL=0
 
-call :suite "engine"    "%~dp0."                tests           %*
-call :suite "analysis"  "%~dp0."                analysis\tests  %*
-call :suite "gestures"  "%~dp0gestures"         tests           %*
-call :suite "workflow"  "%~dp0workflow\tools"   .               %*
-call :suite "lab"       "%~dp0tools\lab"        .               %*
-call :suite "callgraph" "%~dp0tools\callgraph"  .               %*
+call :suite "engine"    "%~dp0."                tests  %*
+call :suite "workflow"  "%~dp0workflow\tools"   .      %*
+call :suite "lab"       "%~dp0tools\lab"        .      %*
+call :suite "callgraph" "%~dp0tools\callgraph"  .      %*
 
 echo.
 if %FAIL%==0 (echo ALL SUITES PASSED) else (echo SUITE FAILURES -- see output above)

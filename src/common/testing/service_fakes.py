@@ -59,7 +59,7 @@ class FakeFigureSource:
 
 class FakeGestureVocab:
     """An in-memory `GestureVocab` fake: returns a hand-built seed pool instead
-    of reading the mined `gestures/vocab/*.yaml` and populating the module-global
+    of reading the mined `src/corpus/vocab/*.yaml` and populating the module-global
     `_pool_cache`, so a `choose_head` test runs with a known small table and no
     disk I/O. `head_seeds` ignores *composers* (the fake is the whole vocabulary)
     and records each requested key in `requested` so a test can assert the port
