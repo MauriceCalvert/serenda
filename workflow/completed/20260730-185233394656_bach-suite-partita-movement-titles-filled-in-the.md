@@ -45,7 +45,7 @@ VERIFICATION (every record, before writing)
   * BWV 810/6 is E MAJOR against the suite's E minor -- Passepied II, not the Gigue the
     filename claims.
 
-DEFECT FOUND -- finding #0216 (open, medium)
+DEFECT FOUND -- finding #0217 (open, medium)
 Two MIDI collections of the English Suites disagree on movement count and the build
 merges them BY ORDINAL, so four movements carry a title from the wrong piece:
 807/6 (is Bourree I), 808/5 (is Les agrements de la meme Sarabande), 808/6 (is
