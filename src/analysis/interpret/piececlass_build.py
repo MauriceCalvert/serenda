@@ -8,9 +8,7 @@ Dated snapshot (run_date).
 """
 from __future__ import annotations
 
-import argparse
 import sqlite3
-import sys
 
 from analysis.decoration.rows import piece_ids
 from analysis.interpret import piececlass, piececlass_schema
@@ -57,15 +55,3 @@ def _classify(conn: sqlite3.Connection, pid: int, run_date: str) -> tuple | None
 def _has_table(conn: sqlite3.Connection, name: str) -> bool:
     return conn.execute("SELECT 1 FROM sqlite_master WHERE type IN ('table','view') AND "
                         "name = ?", (name,)).fetchone() is not None
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Tier-2 piece classification for bach_clean.db")
-    ap.add_argument("--db", default="corpus/bach_clean.db")
-    ap.add_argument("--run-date", required=True)
-    args = ap.parse_args()
-    sys.stdout.write(f"piececlass: {build_piececlass(args.db, args.run_date)}\n")
-
-
-if __name__ == "__main__":
-    main()

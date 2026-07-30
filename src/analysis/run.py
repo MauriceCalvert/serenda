@@ -15,10 +15,8 @@ src/ and only pytest.ini's `pythonpath` puts it there, so a bare `python -m` fai
 """
 from __future__ import annotations
 
-import argparse
 import json
 import os
-import sys
 from dataclasses import asdict
 
 from analysis.io.corpus_reader import load_piece, note_text, open_ro
@@ -70,23 +68,3 @@ def prepare(workset_name: str, corpus_dir: str, out_dir: str, *, limit: int = 12
     return {"workset": ws.name, "label": ws.name, "repo_root": repo_root, "db": ws.db,
             "nums": sorted(chosen), "feats": feats, "opening_notes": openings,
             "form_digests": forms}
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Prepare workflow args for a work-set.")
-    ap.add_argument("--workset", required=True, help="descriptor under analysis/worksets/")
-    ap.add_argument("--corpus", default=default_corpus(), help="corpus dir (gitignored DBs)")
-    ap.add_argument("--out", default=None, help="run dir (default analysis/runs/<workset>)")
-    ap.add_argument("--limit", type=int, default=128, help="opening window in notes")
-    args = ap.parse_args()
-    here = os.path.dirname(os.path.abspath(__file__))
-    out_dir = args.out or os.path.join(here, "runs", args.workset)
-    os.makedirs(out_dir, exist_ok=True)
-    payload = prepare(args.workset, args.corpus, out_dir, limit=args.limit)
-    args_path = _write(os.path.join(out_dir, "args.json"),
-                       json.dumps(payload, indent=2))
-    print(f"prepared {len(payload['feats'])} pieces -> {args_path}", file=sys.stdout)
-
-
-if __name__ == "__main__":
-    main()

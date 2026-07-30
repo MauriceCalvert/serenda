@@ -17,6 +17,7 @@ is a named review-gate.
 - **A007** DRY
 - **A008** Functional core, imperative shell. Generation is pure and deterministic; all file, render, MIDI, and other IO lives at the edges. A pure core is what makes ≤80-SLOC modules (M008), unit tests, and A005 determinism tractable.
 - **A009** Layering is enforced by import direction. Dependencies point one way: the executor (renderers, checker) must not import the planner; infrastructure must not import domain. This operationalises A006 and is checked statically.
+- **A010** `src/` is library code: no module under it may carry an `if __name__ == "__main__":` guard. CLI entry points live in `tools/`, which is outside the distribution on purpose. A module that is both a library and a program is pulled in two directions — the library half must stay cheaply importable, while the CLI half wants argv parsing, printing and file writes, i.e. an imperative shell inside the functional core (A008). It also forks invocation into two incompatible styles (`python -m pkg.mod` for modules inside `src/`, `python tools/x.py` for everything else), which is what the `sys.path` bootstraps existed to paper over. The fix is never to move a library file: keep the callable in `src/` and put the argv parsing in a `tools/` script that imports it. Checked by `check_a010.py`; what counts as a guard is defined once in `mainguard.py` and shared with L016, so the two laws cannot disagree about it.
 
 ## Design
 

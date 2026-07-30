@@ -13,7 +13,7 @@ blocked_by: []
 ## Repro
 
 ```bash
-python -m analysis.device.extract_type_grammars    # defaults: bach.db, the bach_prelude discovery
+python tools/analysis/extract_type_grammars_cli.py    # defaults: bach.db, the bach_prelude discovery
 git diff --stat data/grammars/device_schedule/
 ```
 

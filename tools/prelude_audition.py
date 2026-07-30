@@ -21,12 +21,10 @@ the textures. The operator judges by ear.
 
 import argparse
 import logging
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from figuration.fortspinnung.audition import (  # noqa: E402
+from figuration.fortspinnung.audition import (
     PRODUCTION_BASS,
     PRODUCTION_CHORDS_PER_LEAD,
     PRODUCTION_ENGINE,
@@ -37,13 +35,13 @@ from figuration.fortspinnung.audition import (  # noqa: E402
     batch_midi_bytes,
     production_allowed,
 )
-from figuration.fortspinnung.audition import events_to_midi_bytes  # noqa: E402
-from figuration.fortspinnung.engine_library import engine_names  # noqa: E402
-from figuration.fortspinnung.forms_load import form_names, load_form  # noqa: E402
-from figuration.fortspinnung.full_prelude import compose_full_prelude  # noqa: E402
-from figuration.fortspinnung.keys import key_from_name  # noqa: E402
-from figuration.fortspinnung.planner_audition import planned_batch_bytes  # noqa: E402
-from repetition_cli import warn_repetition  # noqa: E402  (sibling tool)
+from figuration.fortspinnung.audition import events_to_midi_bytes
+from figuration.fortspinnung.engine_library import engine_names
+from figuration.fortspinnung.forms_load import form_names, load_form
+from figuration.fortspinnung.full_prelude import compose_full_prelude
+from figuration.fortspinnung.keys import key_from_name
+from figuration.fortspinnung.planner_audition import planned_batch_bytes
+from repetition_cli import warn_repetition  # sibling tool
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("prelude_audition")

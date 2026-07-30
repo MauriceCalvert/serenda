@@ -11,7 +11,7 @@ the MIDI writer — and adds nothing to `src/`.
 
 ## Run
 
-    python -m chromatic.generate       # writes src/chromatic/out/*.mid (+ .note .trace .json)
+    python tools/chromatic/generate.py       # writes src/chromatic/out/*.mid (+ .note .trace .json)
     python -m pytest tests/chromatic   # the per-layer falsifiable fixtures
 
 Each `.mid` ships with a mechanical `.note`, a `.trace` (D003) and a `.json`

@@ -13,13 +13,11 @@ Usage:
 
 import argparse
 import logging
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from fortspinnung_compose import compose_fortspinnung  # noqa: E402
-from repetition_cli import warn_repetition  # noqa: E402  (sibling tool)
+from fortspinnung_compose import compose_fortspinnung
+from repetition_cli import warn_repetition  # sibling tool
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("fortspinnung_audition")

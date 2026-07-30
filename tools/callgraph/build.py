@@ -15,17 +15,15 @@ Run (end-to-end -- scans the current tree's src/, builds, opens the overview):
 import argparse
 import logging
 import subprocess
-import sys
 import webbrowser
 from pathlib import Path
 
 _log: logging.Logger = logging.getLogger("callgraph")
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from model import DotModel, package          # noqa: E402
-from overview import build_overview          # noqa: E402
-from drill import build_drill                # noqa: E402
-from htmlwrap import wrap                     # noqa: E402
+from model import DotModel, package
+from overview import build_overview
+from drill import build_drill
+from htmlwrap import wrap
 
 _REPO: Path = Path(__file__).resolve().parents[2]
 

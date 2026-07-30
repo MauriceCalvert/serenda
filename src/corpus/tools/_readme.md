@@ -17,7 +17,12 @@ pipeline writes.
 - `build_samples.py` — generate the per-piece `.note` (and `.mid`) samples, grouped by
   composer. This is the reference reader worth reading before writing any query code.
 - `note_format.py` — the `.note` serialisation: header lines plus the note-per-row CSV.
-- `midi_to_note.py`, `note_to_midi.py` — conversion both ways.
+- `note_to_midi.py` — the `.note` -> `.mid` conversion (its CLI is
+  `tools/corpus/note_to_midi_cli.py`; the reverse direction moved wholesale to
+  `tools/corpus/midi_to_note.py`, being a pure entry point).
+
+Under A010 none of these is runnable in place: each one's CLI is a `tools/corpus/*_cli.py`
+script that imports it, and `build_canonical.cmd` (also in `tools/corpus/`) drives the chain.
 
 **Sub-packages**
 

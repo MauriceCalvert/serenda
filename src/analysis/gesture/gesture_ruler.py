@@ -16,7 +16,6 @@ tests/gesture_ruler_test.py: MUST-FLAG (two real composers separate), MUST-NOT-F
 
 import os
 import random
-import sys
 from statistics import mean
 
 from analysis.gesture.gesture_regions import load_region
@@ -71,14 +70,3 @@ def report(corpus_dir: str, composer_a: str, composer_b: str) -> str:
         f"  SCRAMBLED dist={ds:5.2f}  p={ps:.3f}  LOO={accs * 100:4.1f}%",
         f"  NULL ({composer_a} vs self)  LOO mean={null_mean * 100:4.1f}%  max={null_max * 100:4.1f}%",
     ])
-
-
-def main() -> None:
-    assert len(sys.argv) == 4, (
-        "usage: gesture_ruler.py <corpus_dir> <composerA> <composerB>"
-    )
-    sys.stdout.write(report(sys.argv[1], sys.argv[2], sys.argv[3]) + "\n")
-
-
-if __name__ == "__main__":
-    main()

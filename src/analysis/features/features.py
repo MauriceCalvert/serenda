@@ -12,13 +12,9 @@ src/ and only pytest.ini's `pythonpath` puts it there, so a bare `python -m` fai
 """
 from __future__ import annotations
 
-import argparse
 import json
-import os
 import sqlite3
-import sys
 from collections import Counter
-from dataclasses import asdict
 
 from analysis.io.corpus_reader import Row, dur_name, load_piece, open_ro, voices
 from analysis.features.feature_calc import (axis_recurrence, bass_step_profile, homorhythm,
@@ -85,26 +81,3 @@ def features(conn: sqlite3.Connection, num: int, pid: int, *, limit: int = 128,
         head_intervals=" ".join(str(head[i + 1].midi - head[i].midi) for i in range(len(head) - 1)),
         **{f"lh_{k}": v for k, v in bass_step_profile(lh).items()},
     )
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Feature table for a work-set (analysis harness).")
-    ap.add_argument("--workset", required=True, help="descriptor under analysis/worksets/")
-    ap.add_argument("--corpus", default=default_corpus(), help="corpus dir (gitignored DBs)")
-    ap.add_argument("--limit", type=int, default=128, help="opening window in notes; 0 = whole piece")
-    ap.add_argument("--json", default=None)
-    args = ap.parse_args()
-    ws = load_workset(workset_path(args.workset))
-    conn = open_ro(os.path.join(args.corpus, ws.db))
-    chosen = select_workset(conn, ws)
-    feats = [features(conn, i, pid, limit=args.limit, roles=ws.voice_roles)
-             for i, pid in sorted(chosen.items())]
-    if args.json:
-        with open(args.json, "w", encoding="utf-8") as handle:
-            json.dump([asdict(f) for f in feats], handle, indent=2)
-    print(f"{len(feats)} pieces from workset {ws.name}"
-          + (f" -> {args.json}" if args.json else ""), file=sys.stdout)
-
-
-if __name__ == "__main__":
-    main()

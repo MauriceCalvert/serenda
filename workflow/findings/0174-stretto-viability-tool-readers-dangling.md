@@ -15,7 +15,7 @@ diagnostic-tool readers were deliberately LEFT at HEAD (not updated) because the
 edit could not be landed cleanly in that finding's bounded overnight scope -- see
 below. They now reference a field that no longer exists:
 
-- `src/subject_generator/subject_stats.py` -- the CLI's `_print_score` builds
+- `tools/subject_generator/subject_stats.py` -- the CLI's `_print_score` builds
   `field_map` with `"stretto_viability": result.stretto_viability` (line ~196) and
   `FUGUE_PRIORITY`/`INVENTION_PRIORITY` still list a `("stretto_viability", ...)`
   row. Running the CLI now raises `AttributeError` at `_print_score`.
@@ -27,7 +27,7 @@ below. They now reference a field that no longer exists:
 
 ## Repro
 
-`python src/subject_generator/subject_stats.py --n 1` (or invoking the lab
+`python tools/subject_generator/subject_stats.py --n 1` (or invoking the lab
 `subject_runner`) -> `AttributeError: 'SubjectScore' object has no attribute
 'stretto_viability'`.
 

@@ -198,7 +198,7 @@ precedence being the arbitration rule.
 ## 6. Deliverables (item 1)
 `runs/wtc_prelude/figure_recipes.yaml` (the enriched recipes) + `figure_recipes.evidence.json`
 (per-figure n, keep-rates, confusion table, partition-consistency, coverage %, subdivision split,
-single-voice blind-spot note). Regenerable via `python -m analysis.device.mine_figure_recipes
+single-voice blind-spot note). Regenerable via `python tools/analysis/mine_figure_recipes.py
 --workset wtc_prelude`.
 
 ## 7. Results (wtc_prelude, 48 preludes)

@@ -4,8 +4,6 @@ Vendored verbatim from andante260201/scripts/note_to_midi.py (only dependency is
 `mido`, already in the barok venv). Kept self-contained per the gestures charter.
 """
 # lawcheck: vendored -- copied verbatim from andante260201/scripts/note_to_midi.py.
-import csv
-import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -103,21 +101,3 @@ def convert_note_to_midi(note_path: Path) -> None:
     output_path = note_path.with_suffix(".midi")
     mid.save(str(output_path))
     print(f"Wrote {len(notes)} notes to {output_path}")
-
-
-def main() -> None:
-    """Convert .note to MIDI format."""
-    if len(sys.argv) < 2:
-        print("Usage: python note_to_midi.py <note_file>")
-        sys.exit(1)
-
-    note_path = Path(sys.argv[1])
-    if not note_path.exists():
-        print(f"File not found: {note_path}")
-        sys.exit(1)
-
-    convert_note_to_midi(note_path=note_path)
-
-
-if __name__ == "__main__":
-    main()

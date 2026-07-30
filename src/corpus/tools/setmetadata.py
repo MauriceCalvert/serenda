@@ -29,7 +29,6 @@ extracts, kept in a governed module because this file is lawcheck-exempt.
 """
 # lawcheck: vendored -- Set_Meta_Data is copied verbatim from BarokV4
 # source/main/setmetadata.py; only the DB-open/logging seams are adapted.
-import argparse
 import logging
 import os
 from dataclasses import dataclass
@@ -198,18 +197,3 @@ def set_meta_data(name: str, corpus_dir: str = _CORPUS) -> None:
         print('Keyboard interrupt!')
     db.commit(final=True)
     print(f"Done: {processed}/{num_pieces} pieces processed in {name}.db")
-
-
-if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    parser = argparse.ArgumentParser(
-        description="Set inferred key / transposition / polyphony metadata on vendored corpus DB(s)."
-    )
-    parser.add_argument(
-        'database', nargs='+',
-        help="corpus DB name(s) under the corpus dir (e.g. telemann vivaldi)",
-    )
-    parser.add_argument('--corpus', default=_CORPUS, help="corpus dir (default: <repo>/corpus)")
-    args = parser.parse_args()
-    for name in args.database:
-        set_meta_data(name, args.corpus)

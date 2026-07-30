@@ -49,7 +49,7 @@ built first — it will throw, not fall back). See `src/analysis/io/worksets.py`
 **2. Run the driver** (from the repo; from a worktree point `--corpus` at the main checkout's
 `corpus`, or set `SERENDA_CORPUS`):
 
-    python -m analysis.run --workset <name> [--corpus <dir>] [--limit 128]
+    python tools/analysis/run_cli.py --workset <name> [--corpus <dir>] [--limit 128]
 
 It writes `src/analysis/runs/<name>/` — `opening/<i>.note` (openings, DB-sourced), `form/<i>.txt`
 (whole-piece digests), and `args.json` (the projected feats + digest paths). It refuses an
@@ -73,7 +73,7 @@ result `{profiles, taxonomy, vocab, [reuse,] verds}`.
 **4. Persist the outputs** under `docs/Tier3_Design/<name>_analysis/`:
 - the structured `result.json` (the checkable record; validate it with `src/analysis/contract/contract_schema.py`);
 - `dossier.md` — the workflow's synthesised `dossier`, or the deterministic fallback:
-  `python -m analysis.contract.dossier --kind opening|form --result <result.json> --out dossier.md`.
+  `python tools/analysis/dossier.py --kind opening|form --result <result.json> --out dossier.md`.
 
 **5. (`full` only) Assemble the grammar scaffold** in `data/grammars/<name>/` — the four-layer
 stack (program → skeletons → bar_programs → cells, see `data/grammars/ritornello/`). banalyser
@@ -93,7 +93,7 @@ schedule, verb-order, global rules). Part 3 is corpus-parameterised (the DB reso
 `analysis.worksets`, as `run.py`) and **work-set aware** — `--workset` subsets the discovery to
 that set's pieces, so one shared discovery serves several genre slices:
 
-    python -m analysis.device.device_relations_cli --workset <name> \
+    python tools/analysis/device_relations_cli.py --workset <name> \
         --discovery src/analysis/discovery/bach_prelude/discovery_raw.json --corpus <corpus_dir> \
         --out src/analysis/runs/<name>/device_grammar.json
 
