@@ -6,12 +6,9 @@ instrument is the contract (operator ruling 2026-07-12).
 Falsifiable: `_missing` flags an instrument with no profile (the fixture below),
 and the live check fails the moment a registered instrument lacks its file.
 """
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from common.constants import _ROOT  # noqa: E402
+from common.constants import _ROOT
 
 _INSTRUMENTS_DIR: Path = _ROOT / "data" / "instruments"
 _PROFILES_DIR: Path = _ROOT / "data" / "humanisation" / "instruments"

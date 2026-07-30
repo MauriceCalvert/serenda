@@ -115,18 +115,3 @@ def _write_figures(conn: sqlite3.Connection, movement: int, notes: list,
         "period, derivation) VALUES (?,?,?,?,?,?,?)",
         [(movement, s.stream, s.off_lo, s.off_hi, s.transposition, s.period, derivation)
          for s in sequence_candidates(notes)])
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Decorate a canonical corpus (Tier 1).")
-    ap.add_argument("--db", required=True, help="canonical.db to decorate IN PLACE")
-    ap.add_argument("--ran-at", required=True, help="ISO timestamp for the derivation stamp")
-    args = ap.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    conn = sqlite3.connect(args.db, timeout=60)
-    derivation = decorate_all(conn, ran_at=args.ran_at)
-    print(f"decorated {args.db} (derivation {derivation})", file=sys.stdout)
-
-
-if __name__ == "__main__":
-    main()

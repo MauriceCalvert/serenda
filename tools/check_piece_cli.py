@@ -12,10 +12,9 @@ from csv import DictReader
 from fractions import Fraction
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from common.domain import Note                       # noqa: E402
-from checker.piece_checker import PieceFault, check_piece  # noqa: E402
+from common.domain import Note
+from checker.piece_checker import PieceFault, check_piece
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 _logger: logging.Logger = logging.getLogger("check_piece_cli")

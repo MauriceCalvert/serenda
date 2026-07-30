@@ -39,17 +39,12 @@ from pathlib import Path
 
 import yaml
 
-_ROOT: Path = Path(__file__).resolve().parent.parent
-_HERE: Path = Path(__file__).resolve().parent
-sys.path.insert(0, str(_ROOT / "src"))
-sys.path.insert(0, str(_ROOT))  # so `import publisher` resolves for --publish
-sys.path.insert(0, str(_HERE))  # so `import compose_run` resolves as a sibling
 
-from brief.vector_resolver import resolve_vectors  # noqa: E402
-from driver_scoring import GENRES_DIR  # noqa: E402
-from theory.harmony_scale import KEY_PC  # noqa: E402  (the accepted key roots)
-from compose_render_args import add_render_publish_args  # noqa: E402
-from compose_run import (  # noqa: E402
+from brief.vector_resolver import resolve_vectors
+from driver_scoring import GENRES_DIR
+from theory.harmony_scale import KEY_PC  # the accepted key roots
+from compose_render_args import add_render_publish_args
+from compose_run import (
     _SeedResult, _resolve_annotate, _run_assembly, _run_batch, _run_publish,
 )
 

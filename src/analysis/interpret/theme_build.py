@@ -9,9 +9,7 @@ countersubject are the subjective verify tail -- deferred; see the T5 log.)
 """
 from __future__ import annotations
 
-import argparse
 import sqlite3
-import sys
 
 from analysis.decoration.rows import piece_ids
 from analysis.interpret import theme, theme_schema
@@ -90,15 +88,3 @@ def _voice_streams(conn: sqlite3.Connection, pid: int) -> list[tuple]:
 def _has_table(conn: sqlite3.Connection, name: str) -> bool:
     return conn.execute("SELECT 1 FROM sqlite_master WHERE type IN ('table','view') AND "
                         "name = ?", (name,)).fetchone() is not None
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Tier-2 thematic layer for bach_clean.db")
-    ap.add_argument("--db", default="corpus/bach_clean.db")
-    ap.add_argument("--run-date", required=True)
-    args = ap.parse_args()
-    sys.stdout.write(f"themes: {build_themes(args.db, args.run_date)}\n")
-
-
-if __name__ == "__main__":
-    main()

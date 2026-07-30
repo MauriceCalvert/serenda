@@ -32,7 +32,7 @@ incompatible states, and the **grammar data** it yields has no shared schema:
    already reaches into `extract_features.py` by a `sys.path` sibling hack — the tell
    that this code wants to be a package.
 
-2. **There are four DB/score readers and they disagree.** `src/corpus/tools/build_samples.py`
+2. **There are four DB/score readers and they disagree.** `tools/corpus/build_samples_cli.py`
    reads notes from `tNote`/`tTrack` (header from the `vPiece` view), emits the **quantised
    `Offset`/`Duration`** values, and orders by the `(rawOffset, -midiNote, rawDuration)`
    tuple; `src/corpus/pipeline/notesload.py` reads `.note` files (gesture path);
@@ -68,7 +68,7 @@ its current, non-generic state.
 
 | Layer | Assets | State |
 |---|---|---|
-| **0 Corpus substrate** | `corpus/*.db` (9 composers); `src/corpus/tools/` (`build_samples`, `build_baroque`, `corpus_normalise`, `ensure_vpiece`, `setmetadata`, `midi_to_note`); `src/corpus/run_extract_vocab.py` | Generic. Only `bach` + `telemann` analysed to a grammar. |
+| **0 Corpus substrate** | `corpus/*.db` (9 composers); `src/corpus/tools/` (`build_samples`, `build_baroque`, `corpus_normalise`, `ensure_vpiece`, `setmetadata`, `midi_to_note`); `tools/corpus/run_extract_vocab.py` | Generic. Only `bach` + `telemann` analysed to a grammar. |
 | **1 DB→digest extractors** | `extract_features.py` (features + shared DB layer: `Row`, `load_piece`, `canonical_set`, `_voice_of`, `_dur_name`); `form_digest.py` (whole-piece window timeline + thematic-return markers) | *Hardcoded to `telemann.db` + TWV-33; sibling-imported; orders by `Offset`, not `build_samples`' `rawOffset` tuple.* |
 | **2 Analysis workflows** | `analysis_workflow.js` (Profile→Taxonomy→Vocabulary→Reuse→Verify); `form_workflow.js` (FormProfile→FormTaxonomy→FormVocab→FormVerify) | *`analysis_workflow.js` inlines `DATA_CANONICAL` + a frozen `DATA_FEATS` snapshot; `form_workflow.js` reads no `args` at all and hardcodes a dead session-scratchpad path.* The **BWV1054 pass did this by hand** (proof it generalises; tooling uncaptured). |
 | **3 Analysis dossiers** | Telemann: `features.json`, `form_result.json`, `workflow_result.json`. BWV1054: `dossier.md` + 5 `lens_*.md` + 5 `verify_*.md` + 7 `profile_*.md`. | *Two divergent formats (big JSON vs many markdown).* |
@@ -693,7 +693,7 @@ A third digest joins `features` (openings) and `form_digest` (work-set timelines
 **`src/analysis/piece/piece_digest.py`**, which interrogates ONE piece and reports what
 is countable without assuming a form.
 
-    PYTHONPATH=src python -m analysis.piece.piece_digest --db canonical.db --id 500
+    python tools/analysis/piece_digest_cli.py --db canonical.db --id 500
 
 Sections: `SURFACE` (the piece's own onset lattice + occupancy — a moto-perpetuo
 scores 1.0), `STREAMS`, `CURRENCY`, `TEXTURE` (crossings, unison/octave collapse runs,

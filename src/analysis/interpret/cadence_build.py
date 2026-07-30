@@ -8,9 +8,7 @@ rhythmic arrest), and a coarse exordium/body/conclusion map. Dated snapshot (run
 """
 from __future__ import annotations
 
-import argparse
 import sqlite3
-import sys
 
 from analysis.decoration.rows import piece_ids
 from analysis.interpret import cadence, cadence_scan, cadence_schema, section
@@ -120,15 +118,3 @@ def _area_key(bar: int, areas: list, default: str) -> str:
 def _has_table(conn: sqlite3.Connection, name: str) -> bool:
     return conn.execute("SELECT 1 FROM sqlite_master WHERE type IN ('table','view') AND "
                         "name = ?", (name,)).fetchone() is not None
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Tier-2 cadences + sections for bach_clean.db")
-    ap.add_argument("--db", default="corpus/bach_clean.db")
-    ap.add_argument("--run-date", required=True)
-    args = ap.parse_args()
-    sys.stdout.write(f"cadences: {build_cadences(args.db, args.run_date)}\n")
-
-
-if __name__ == "__main__":
-    main()

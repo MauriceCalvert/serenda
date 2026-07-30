@@ -5,8 +5,9 @@ argument wall + brief builder; the compose orchestration -- the parallel seed
 batch, the sequential publish path, and the suite/partita assembly path -- live
 here. Behaviour-preserving: the facade imports these unchanged.
 
-Imported by compose.py AFTER it puts src/ (and the repo root) on sys.path, so the
-`from driver import compose` below resolves exactly as it did at compose.py's top.
+Imported by compose.py as a flat sibling: a script's own directory is sys.path[0], so
+`import compose_run` needs no path setup. The engine imports below resolve from the
+checkout's editable install (pyproject.toml), not from anything compose.py arranges.
 """
 
 import argparse

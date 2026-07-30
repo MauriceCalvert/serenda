@@ -5,11 +5,19 @@ M008 cap; they are still exercised from here, since what they guarantee is the f
 the file build_samples writes.
 """
 import sqlite3
+import sys
+from pathlib import Path
 
 import pytest
 
-from corpus.tools.build_samples import _load_notes, build_composer, main
+from corpus.tools.build_samples import _load_notes, build_composer
 from corpus.tools.note_format import HEADER, data_lines, header_lines, pitch_name, safe_stem
+
+# The argv validation lives in the CLI entry, which is a tools/ script -- outside the
+# distribution on purpose (A010), so the suite puts that flat dir on the path itself.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "corpus"))
+
+from build_samples_cli import main  # noqa: E402
 
 
 def check_pitch_name_octave() -> None:

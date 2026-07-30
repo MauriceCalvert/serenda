@@ -33,8 +33,11 @@ ear.
 - `exordium_perf.py` — performance passes on the raw event list (chord roll, consort spread).
 - `exordium_ccrender.py` — the target-agnostic performance channel: dynamic CC and friends.
 - `exordium_buildmid.py` — the MIDI and `.note` writers.
-- `exordium_all_keys.py` — run the writer across every supported key.
-- `exordium_checker.py` — an automated quality check on the generated opening.
+The two runnable pieces moved out under A010: `tools/exordium/exordium_all_keys.py` (run
+the writer across every supported key), `tools/exordium/exordium_checker.py` (an automated
+quality check on a generated opening), and `tools/exordium/exordium_writer_cli_entry.py`
+(the writer's argv entry). `exordium_writer.py` stays here as the FACADE its 24 importers
+resolve public names through.
 
 ## Outputs
 

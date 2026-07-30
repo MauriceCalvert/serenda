@@ -8,9 +8,7 @@ build and the harmonic-grid build to have run first. Dated snapshot (run_date).
 """
 from __future__ import annotations
 
-import argparse
 import sqlite3
-import sys
 
 from analysis.decoration.rows import load_piece_notes, piece_ids
 from analysis.interpret import nct, nct_context, nct_schema, nct_suspension
@@ -121,15 +119,3 @@ def _meter(conn: sqlite3.Connection, pid: int) -> tuple[int, int]:
 def _has_table(conn: sqlite3.Connection, name: str) -> bool:
     return conn.execute("SELECT 1 FROM sqlite_master WHERE type IN ('table','view') AND "
                         "name = ?", (name,)).fetchone() is not None
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Tier-2 NCT roles for bach_clean.db")
-    ap.add_argument("--db", default="corpus/bach_clean.db")
-    ap.add_argument("--run-date", required=True)
-    args = ap.parse_args()
-    sys.stdout.write(f"nct-roles: {build_roles(args.db, args.run_date)}\n")
-
-
-if __name__ == "__main__":
-    main()

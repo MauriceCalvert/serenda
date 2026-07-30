@@ -1,8 +1,14 @@
 # analysis
 
 The **banalyser harness** — the read-only half of the project. It extracts structure,
-grammar and vocabulary from the corpus DBs; it never composes. `run.py` is the driver that
-prepares the argument payload the workflows consume.
+grammar and vocabulary from the corpus DBs; it never composes. `run.py` prepares the
+argument payload the workflows consume.
+
+**Nothing in this package is runnable.** Under A010 it is library code; every entry point
+lives in `tools/analysis/` and imports back into it — `run_cli.py`, `features_cli.py`,
+`form_digest_cli.py`, `piece_digest_cli.py`, `dossier.py`, `decorate.py`, `analyse.py`,
+the `*_build*` builders, the miners, and the proof round trip. Run them by path with the
+checkout's own interpreter; the `python -m analysis.*` route is gone.
 
 **Inputs and plumbing**
 

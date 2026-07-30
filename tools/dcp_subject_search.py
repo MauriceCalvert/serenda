@@ -36,7 +36,6 @@ and testable, and the engine imports stay behind the BLAS cap below.
 """
 import argparse
 import os
-import sys
 from pathlib import Path
 
 # Cap BLAS threading BEFORE the engine (numpy/OpenBLAS) loads, exactly as the
@@ -52,9 +51,8 @@ for _var in _BLAS_THREAD_VARS:
     os.environ.setdefault(_var, "1")
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(_ROOT / "src"))
 
-from subject_generator.subject_dcp_run import run_search  # noqa: E402
+from subject_generator.subject_dcp_run import run_search
 
 _DEFAULT_OUT: Path = _ROOT / "output" / "subjects_dcp"
 # Under the OR criterion octave-only survivors are plentiful; cap the ranked

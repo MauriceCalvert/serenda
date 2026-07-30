@@ -1,15 +1,17 @@
 @echo off
 REM Serenda full test suite -- EVERY location in the repo that holds tests.
 REM
-REM Four roots. The engine root has its own pytest.ini pythonpath; the three tool
-REM roots put their OWN directory on the path (their modules import each other as
-REM flat siblings), so each must run with that directory as cwd.
+REM Four roots. The engine root needs no path setup at all: the import root comes from
+REM the editable install in THIS checkout's .venv (pyproject.toml). That is why every
+REM suite runs on that interpreter rather than on whatever `python` happens to resolve
+REM to -- a global interpreter would either fail to import the engine or, worse, import
+REM a different checkout's. The three tool roots additionally put their OWN directory on
+REM the path (their modules import each other as flat siblings), so each must run with
+REM that directory as cwd.
 REM
-REM   tests\                 -> pythonpath=src .   the engine suite, and since the
-REM                                                import-root collapse also the
-REM                                                analysis\, chromatic\ and corpus\
-REM                                                subpackages that used to be four
-REM                                                separate roots
+REM   tests\                 -> the engine suite, and since the import-root collapse
+REM                             also the analysis\, chromatic\ and corpus\ subpackages
+REM                             that used to be four separate roots
 REM   workflow\tools\        -> flat script dir (includes lawcheck\)
 REM   tools\lab\             -> flat script dir
 REM   tools\callgraph\       -> flat script dir
@@ -25,6 +27,15 @@ REM Scripted invocation must redirect stdin (runtests.cmd ... ^< NUL) or the tra
 REM pause blocks; the pause is kept for the operator's interactive run.
 setlocal
 set FAIL=0
+
+REM This checkout's interpreter. Resolved once and passed down, so a missing venv is one
+REM clear message here instead of four ModuleNotFoundError storms below.
+set PY=%~dp0.venv\Scripts\python.exe
+if not exist "%PY%" (
+    echo FATAL: no venv in this checkout -- "%PY%" does not exist.
+    echo Run setup.cmd once to create it, then re-run this.
+    exit /b 1
+)
 
 call :suite "engine"    "%~dp0."                tests  %*
 call :suite "workflow"  "%~dp0workflow\tools"   .      %*
@@ -59,7 +70,7 @@ if errorlevel 1 (
     endlocal & set FAIL=1
     exit /b 1
 )
-python -m pytest "%TARGET%" %1 %2 %3 %4 %5 %6 %7 %8 %9
+"%PY%" -m pytest "%TARGET%" %1 %2 %3 %4 %5 %6 %7 %8 %9
 set RC=%ERRORLEVEL%
 popd
 endlocal & if not "%RC%"=="0" (set FAIL=1)

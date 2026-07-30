@@ -19,12 +19,11 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from publisher._paths import PUBLISH_DIR   # bootstraps <root>/src onto sys.path first
-from driver import ComposeResult, compose
 from common.constants import HUMANISATION_DEFAULT_PROFILE
 from common.domain import ResolvedBrief
-
+from driver import ComposeResult, compose
 from publisher import brief_dump, flac_tags, naming, render, score_pdf
+from publisher._paths import PUBLISH_DIR
 
 _logger: logging.Logger = logging.getLogger("publisher")
 

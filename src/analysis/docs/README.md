@@ -87,6 +87,6 @@ variety. See `docs/Tier3_Design/grammar_yaml_schema.md` §schedule.
 5. **Widen genres** — run on Scarlatti sonatas, Corelli allegros, etc. (one YAML each).
 
 ## Reproduce
-- Decorate: `python -m analysis.device.device_probe <id> auto`.
-- Relations: `python -m analysis.device.device_relations_cli --workset bach_prelude --discovery analysis/discovery/bach_prelude/discovery_raw.json`.
+- Decorate: `python tools/analysis/device_probe_cli.py <id> auto`.
+- Relations: `python tools/analysis/device_relations_cli.py --workset bach_prelude --discovery analysis/discovery/bach_prelude/discovery_raw.json`.
 - Proof round-trip: `python analysis/proof/roundtrip.py`.

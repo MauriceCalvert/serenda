@@ -8,9 +8,7 @@ run. Dated snapshot (run_date).
 """
 from __future__ import annotations
 
-import argparse
 import sqlite3
-import sys
 
 from analysis.decoration.rows import piece_ids
 from analysis.interpret import cells, cells_schema
@@ -91,15 +89,3 @@ def _has_notes(conn: sqlite3.Connection, pid: int) -> bool:
 def _has_table(conn: sqlite3.Connection, name: str) -> bool:
     return conn.execute("SELECT 1 FROM sqlite_master WHERE type IN ('table','view') AND "
                         "name = ?", (name,)).fetchone() is not None
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Tier-2 mined-cell vocabulary for bach_clean.db")
-    ap.add_argument("--db", default="corpus/bach_clean.db")
-    ap.add_argument("--run-date", required=True)
-    args = ap.parse_args()
-    sys.stdout.write(f"cells: {build_cells(args.db, args.run_date)}\n")
-
-
-if __name__ == "__main__":
-    main()

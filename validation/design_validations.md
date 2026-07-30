@@ -1,11 +1,12 @@
 # Design Validation Tests
 
-Design-testing tools that run *outside* the main codebase. Nothing here
-is imported by production code.
+The record of the design-probing done *before* the implementation existed. Nothing
+here was ever imported by production code.
 
-Run all scripts from the **serenda root**, not from inside this folder:
-
-    python validation/spike.py
+This folder now holds **documents only**. Its one script, `spike.py`, was deleted
+2026-07-30: it still imported `src.entry_renderer`, a module gone since the
+import-root collapse, so it had long since stopped running. What it established is
+recorded below; the script itself is recoverable from git history.
 
 ---
 
@@ -98,8 +99,10 @@ stub codebase, we needed every data structure to actually instantiate,
 every function boundary to actually transfer data, and every YAML file to
 actually parse.
 
-**How to run.** From the serenda root: `python validation/spike.py`.
-Requires `mido` and `pyyaml`.
+**How to run.** No longer runnable: `validation/spike.py` was deleted 2026-07-30.
+It still imported `src.entry_renderer`, a module that has not existed since the
+import-root collapse, so the script had been dead for some time. The record of what
+it proved stands; the script itself does not (recover it from git history if needed).
 Outputs: `output/spike_subject09.mid`, `output/spike_subject17.mid`,
 `output/spike_subject19.mid`.
 

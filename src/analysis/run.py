@@ -15,10 +15,8 @@ src/ and only pytest.ini's `pythonpath` puts it there, so a bare `python -m` fai
 """
 from __future__ import annotations
 
-import argparse
 import json
 import os
-import sys
 from dataclasses import asdict
 
 from analysis.io.corpus_reader import note_text, open_ro
@@ -70,26 +68,3 @@ def prepare(sl: Slice, db_path: str, out_dir: str, *, limit: int = 128) -> dict:
     return {"workset": sl.name, "label": sl.name, "repo_root": repo_root,
             "db": os.path.basename(db_path), "nums": sorted(chosen), "feats": feats,
             "opening_notes": openings, "form_digests": forms}
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Prepare workflow args for a corpus slice.")
-    ap.add_argument("--name", default="all", help="label for the run dir and payload")
-    ap.add_argument("--db", default=DEFAULT_DB, help="corpus DB filename")
-    ap.add_argument("--corpus", default=default_corpus(), help="corpus dir (gitignored DBs)")
-    ap.add_argument("--out", default=None, help="run dir (default analysis/runs/<name>)")
-    ap.add_argument("--limit", type=int, default=128, help="opening window in notes")
-    add_slice_args(ap)
-    args = ap.parse_args()
-    here = os.path.dirname(os.path.abspath(__file__))
-    out_dir = args.out or os.path.join(here, "runs", args.name)
-    os.makedirs(out_dir, exist_ok=True)
-    payload = prepare(slice_from_ns(args, name=args.name),
-                      os.path.join(args.corpus, args.db), out_dir, limit=args.limit)
-    args_path = _write(os.path.join(out_dir, "args.json"),
-                       json.dumps(payload, indent=2))
-    print(f"prepared {len(payload['feats'])} pieces -> {args_path}", file=sys.stdout)
-
-
-if __name__ == "__main__":
-    main()

@@ -11,7 +11,6 @@ extracts built by the current build_subset).
 
     PYTHONPATH=. python tools/ensure_vpiece.py [--corpus DIR]
 """
-import argparse
 import logging
 import os
 import sqlite3
@@ -117,15 +116,3 @@ def ensure_corpus(corpus_dir: str, reference_path: str) -> None:
         copied = ensure_db(target, ref)
         logger.info("%s: copied %d reference table(s), recreated vNote+vPiece", name, copied)
     ref.close()
-
-
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    parser = argparse.ArgumentParser(description="Ensure vPiece on every corpus DB.")
-    parser.add_argument("--corpus", default=_CORPUS, help="corpus dir (default: <repo>/corpus)")
-    parser.add_argument(
-        "--reference", default=os.path.join(_CORPUS, f"{_REFERENCE}.db"),
-        help="reference DB to copy views/tables from (default: corpus/bach.db)",
-    )
-    args = parser.parse_args()
-    ensure_corpus(args.corpus, args.reference)

@@ -1,0 +1,78 @@
+# Serenda -- the ONE declaration of what this project is and where its code lives.
+#
+# Before this file existed, the import root was restated in three dialects that could
+# drift apart: `pythonpath = src` in pytest.ini, `set PYTHONPATH=.` in
+# build_canonical.cmd, and ~20 hand-rolled `sys.path.insert(0, ROOT / "src")` lines at
+# the top of tools/ scripts. All three were workarounds for a missing package
+# definition. `pip install -e .` replaces the lot; none of them survive.
+#
+# INSTALL PER WORKTREE, NEVER GLOBALLY.
+# An editable install binds ONE interpreter to ONE checkout. Installed into the global
+# interpreter it would make every serenda-wt/<topic> worktree silently import the MAIN
+# checkout's engine -- a session would test mainline while believing it was testing its
+# branch. That is precisely the failure the external-worktree rule exists to prevent,
+# in its worst form: silent. wt.cmd therefore creates a per-worktree .venv and installs
+# into that; see CLAUDE.md GIT.
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "serenda"
+version = "0.1.0"
+description = "Baroque composition engine, corpus analysis harness, and operator tooling."
+requires-python = ">=3.11"
+
+# Pinned to the verified versions: this is an application, not a library others resolve
+# against, so an exact pin is the honest constraint.
+dependencies = [
+    "ortools==9.15.6755",   # CP-SAT solver behind the realisation layer
+    "mido==1.3.3",          # MIDI read/write (lab HQ render, .mid emission)
+    "PyYAML==6.0.3",        # the rule/data loader (data/**.yaml) and lab shadow writer
+    "numpy==2.4.2",         # peak measurement / gain for the post-render normalise
+    "soundfile==0.14.0",    # FLAC read/write (libsndfile) for the post-render normalise
+    "ruamel.yaml==0.19.1",  # comment-preserving round-trip writer (tools/lab/yaml_editor.py)
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+# src-layout. Every package and loose module under src/ maps to a TOP-LEVEL import name,
+# so `import analysis.run` resolves and `import src.analysis.run` does not -- the latter
+# would create a second module object beside the first and silently break isinstance.
+#
+# `package-dir` being exactly {"": "src"} is also what makes setuptools choose its static
+# strategy for an editable install: a plain .pth entry pointing at THIS worktree's src/.
+# New files are therefore picked up without reinstalling, and there is no generated file
+# map to go stale.
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+# The loose top-level modules under src/. Enumerated because setuptools' package finder
+# only discovers directories with an __init__.py; a module missing here is invisible to a
+# real (non-editable) build. tests/packaging_test.py asserts this list stays complete, so
+# the omission fails a test instead of producing a quietly incomplete wheel.
+py-modules = [
+    "counterpoint_solver",
+    "driver",
+    "driver_cadence_reseat",
+    "driver_capability",
+    "driver_outputs",
+    "driver_pipeline",
+    "driver_reprise",
+    "driver_scoring",
+    "driver_sidecar",
+    "driver_spans",
+    "fortspinnung_compose",
+    "rng",
+    "subject_source",
+    "tracer",
+    "tracer_faults",
+    "tracer_pipeline",
+    "tracer_plan_lines",
+    "tracer_tree",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

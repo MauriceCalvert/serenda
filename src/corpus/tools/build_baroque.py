@@ -17,7 +17,6 @@ N notes per piece (a shallow opening-only baseline); omit it for full pieces.
     PYTHONPATH=. <barok-venv>/python tools/build_baroque.py D:/projects/Barok/barok/db/all.db
     PYTHONPATH=. <barok-venv>/python tools/build_baroque.py all.db --notes 128 --corpus DIR
 """
-import argparse
 import logging
 import os
 import sqlite3
@@ -68,14 +67,3 @@ def build_baroque(all_db: str, corpus_dir: str, n_notes: Optional[int]) -> None:
             logger.warning("%s: no pieces for surname '%s' -- skipped", name, surname)
             continue
         build_subset(all_db, os.path.join(corpus_dir, f"{name}.db"), ids, n_notes)
-
-
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    parser = argparse.ArgumentParser(description="Extract Baroque contemporaries from all.db.")
-    parser.add_argument("all_db", help="path to all.db (lives outside serenda)")
-    parser.add_argument("--corpus", default=_CORPUS, help="output corpus dir (default: <repo>/corpus)")
-    parser.add_argument("--notes", type=int, default=None,
-                        help="opening notes per piece; omit for full pieces (default: full)")
-    args = parser.parse_args()
-    build_baroque(args.all_db, args.corpus, args.notes)
