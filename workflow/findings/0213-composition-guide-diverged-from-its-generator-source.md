@@ -2,7 +2,7 @@
 id: 0213
 slug: composition-guide-diverged-from-its-generator-source
 severity: medium
-disposition: open
+disposition: implemented
 scope: tools/composition_guide, docs/Tier5_Guides/composition_guide.html
 rules: [A003, A007]
 blocked_by: []
@@ -80,3 +80,63 @@ here rather than left silent.
    produces no diff, or that every `<repo>`-relative path named in `digests.json`
    exists on disk. The second is cheap and would have caught
    `grammar/verbs/ritornello/model.py` immediately.
+
+## Resolution
+
+`digests.json` and `frag/*.html` brought up to the current tree; the guide is
+regenerated from them and is once again reproducible with
+`python tools/composition_guide/build.py`.
+
+**digests.json** — 31 declared `source_files` pointed at files that do not exist; all
+31 resolved against the tree, not guessed:
+
+- `verb -> figure` (the dominant family). Applied with guards so `reverb` and
+  `verbatim` survive: `(?<!re)(?<![A-Za-z])verb(?!atim)`. One pass fixes the paths
+  (`grammar/verbs/` → `grammar/figures/`, `verbs_b.py` → `figures_b.py`,
+  `verb_registry.py` → `figure_registry.py`, `verb_isa.py` → `figure_isa.py`,
+  `verb_recipes.yaml` → `figure_recipes.yaml`) and the prose together. All-caps
+  `VERB (device analyser category)` needed its own pass.
+- `V.<figure>` → `F.<figure>` for the nine mined primitives only. A bare `V.` is the
+  harmonic dominant ("ends open on V.") and was left alone.
+- `74c4d55` (section→span, ambitus→compass, forces→instrumentation), applied
+  **identifier-scoped**: `build_sections`→`build_spans`, `PlanSections`→`PlanSpans`,
+  `section_boundar*`→`span_boundar*`, `_SECTION_IDIOMS`→`_SPAN_IDIOMS`,
+  `exordium_section`→`exordium_span`, `piece_checker_sections`→`piece_checker_spans`,
+  R016's "section end"→"span end". `sectional` / `SectionalModel` (the Sectional
+  FORM), this file's own `section_id` key, and `enforces` are untouched.
+- `src/episode/section_builder.py` was **deleted** in `cdb574e` (dead-code sweep),
+  not renamed — the entry is dropped rather than repointed.
+- `"analysis/…"` → `"src/analysis/…"` (import-root collapse). The `gestures/` →
+  `src/corpus/` moves were already correct in this file; only the HTML lacked them.
+
+**fragments** — carried the same staleness, including the `@@TABLE grammar-verbs@@`
+directive that keys into the JSON. Nine rewritten.
+
+**One over-broad rule of mine, caught and reverted.** A blanket `ambitus`→`compass`
+is WRONG: `vocabulary.md` §6 keeps compass / ambitus / tessitura / register as four
+distinct terms and `ambitus.html` still exists. `74c4d55` renamed identifiers, not the
+vocabulary. Three occurrences, judged individually: a glosslink whose text said
+"compass" while its href pointed at `ambitus.html` (mismatched — href corrected); the
+consorts glossary strip, which legitimately lists both (compass added beside ambitus,
+matching what the HTML already rendered); and the voice-overlap assertion, which
+`vocabulary.md:94` explicitly calls a compass overlap "(not 'ambitus')" — changed.
+
+**Result.** The rebuild's 104-line regression is gone. 22 lines still differ from the
+previously committed HTML and every one is the rebuild being *more* correct: the
+`analysis/`→`src/analysis/` and `gestures/`→`src/corpus/` path updates the HTML never
+received, plus `F.turn`, `_SPAN_IDIOMS` and R016's "span end" — each verified against
+the code (`sectional.py:69`, `constants_cadence.py:85`, `piece_checker_spans.py:16`).
+
+**Guard shipped** — `tests/composition_guide_paths_test.py`. Asserts every path named
+in `source_files` and in table entry names exists on disk. Proven falsifiable two
+ways: it FAILS against the pre-fix `digests.json` (naming
+`src/grammar/verbs/ritornello/verb_registry.py` and the rest), and it ships reject
+fixtures for the extractor itself — one of which caught a real flaw during
+development, where `arioso.yaml/continuo.yaml` (prose) was being looked up as a path.
+The discriminator is now that a real path's first segment carries no file extension;
+deliberately not a whitelist of current top-level directories, since flagging a path
+under a directory that no longer exists is the entire point.
+
+**Known limit, stated not implied.** A stale *identifier* (`build_spans`,
+`F.arpeggio`) is not mechanically detectable this way and still depends on review.
+Only paths are guarded.

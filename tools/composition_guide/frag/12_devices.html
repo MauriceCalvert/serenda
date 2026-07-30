@@ -6,11 +6,11 @@
 <h3>Three instruction sets bound to data</h3>
 <p>Three fixed instruction sets (authored code) are bound to mined parameters (YAML):</p>
 <ul>
-<li><strong>verb ISA</strong> — binds a verb's realisation primitive to an existing figure family (no new note-maker).</li>
-<li><strong>device ISA</strong> — binds each device to one realisation <em>policy</em> (<code>spin</code> / <code>pedal</code> / <code>cadence</code>) that decides how its verbs tile its span, plus a harmony op (<code>sequence</code> / <code>modulate</code> / <code>pedal</code> / <code>solo</code> / <code>cadence</code>). This replaced a hard-coded if-ladder with a declarative policy table.</li>
+<li><strong>figure ISA</strong> — binds a figure's realisation primitive to an existing figure family (no new note-maker).</li>
+<li><strong>device ISA</strong> — binds each device to one realisation <em>policy</em> (<code>spin</code> / <code>pedal</code> / <code>cadence</code>) that decides how its figures tile its span, plus a harmony op (<code>sequence</code> / <code>modulate</code> / <code>pedal</code> / <code>solo</code> / <code>cadence</code>). This replaced a hard-coded if-ladder with a declarative policy table.</li>
 <li><strong>rule ISA</strong> — binds a checker to a scope (global / phase / device); the executor <em>declares</em> rules and surfaces them in the trace, but the <a href="#rules">piece checker</a> enforces the global ones after realisation.</li>
 </ul>
-<p>The shared vocabulary — 6 verbs, 8 devices, 4 rules — lives in one file, <code>base_recipes.yaml</code>; per-<em>type</em> files (<code>fortspinnung</code>, <code>imitative</code>, <code>cadential_miniature</code>, <code>figural</code>, <code>solo_moto_perpetuo</code>) carry only the schedule.</p>
+<p>The shared vocabulary — 6 figures, 8 devices, 4 rules — lives in one file, <code>base_recipes.yaml</code>; per-<em>type</em> files (<code>fortspinnung</code>, <code>imitative</code>, <code>cadential_miniature</code>, <code>figural</code>, <code>solo_moto_perpetuo</code>) carry only the schedule.</p>
 
 <h3>The walk: two knobs</h3>
 <p>The schedule is a mined bigram model — <code>start</code> counts, <code>transitions</code> (predecessor → successor counts, where a successor may be <code>END</code>), and the member paths. Two knobs drive the walk:</p>
