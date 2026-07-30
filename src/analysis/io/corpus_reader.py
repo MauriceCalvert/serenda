@@ -35,7 +35,11 @@ _NOTE_SQL = """
 """
 
 
-def _pitch_name(midi: int) -> str:
+def pitch_name(midi: int) -> str:
+    """Scientific pitch spelling, sharp-default (CLAUDE.md "Musical notation": the
+    INTERNAL default is sharp; enharmonic respelling is an engraving decision). Public
+    because every digest that prints a pitch needs it -- duplicating the table would
+    be the A007 violation."""
     return f"{_PITCHES[midi % 12]}{midi // 12 - 1}"
 
 
@@ -110,7 +114,7 @@ def load_piece(conn: sqlite3.Connection, piece_id: int,
         params["limit"] = limit
     conn.row_factory = None
     rows = [Row(offset=o, midi=m, duration=d, track=str(tr), bar=b, beat=be,
-                pitch=_pitch_name(m))
+                pitch=pitch_name(m))
             for o, d, tr, b, be, m in conn.execute(_NOTE_SQL.format(cap=cap), params)]
     assert rows, (f"piece {piece_id}: no notes (bad id, or a vPiece row whose "
                   f"tNote/tTrack rows are missing)")

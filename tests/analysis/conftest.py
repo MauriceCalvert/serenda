@@ -49,3 +49,9 @@ def telemann_db() -> str:
 @pytest.fixture
 def bach_db() -> str:
     return _db_or_skip(name="bach.db")
+
+
+@pytest.fixture
+def canonical_db() -> str:
+    """The live Bach corpus (canonical schema: movements, not pieces)."""
+    return _db_or_skip(name="canonical.db")
