@@ -6,7 +6,10 @@ agents interpret -- a windowed texture/tonal timeline, thematic-return markers
 (~b1(OPENING) = ritornello/da-capo), the bass-root tonal path, and cadence-arrest
 windows. One <index>.txt per piece.
 
-    python -m analysis.form.form_digest --workset telemann_fantaisie --out <dir>
+    PYTHONPATH=src python -m analysis.form.form_digest --workset X --out <dir>
+
+`src` must be on the path: since the import-root collapse the harness lives under
+src/ and only pytest.ini's `pythonpath` puts it there, so a bare `python -m` fails.
 """
 from __future__ import annotations
 

@@ -6,9 +6,12 @@ and (3) writes args.json bundling the projected feats + digest paths. A workflow
 script has no filesystem access, so everything it needs arrives through this payload;
 the frozen DATA_CANONICAL/DATA_FEATS snapshots are gone (regenerated each run). Then:
 
-    python -m analysis.run --workset telemann_fantaisie
+    PYTHONPATH=src python -m analysis.run --workset telemann_fantaisie
     Workflow(analysis/workflows/opening.js, args=<runs/telemann_fantaisie/args.json>)
     Workflow(analysis/workflows/form.js,    args=<same>)
+
+`src` must be on the path: since the import-root collapse the harness lives under
+src/ and only pytest.ini's `pythonpath` puts it there, so a bare `python -m` fails.
 """
 from __future__ import annotations
 

@@ -5,7 +5,10 @@ now corpus_reader (quantised Offset/Duration ordered by the rawOffset tuple), th
 work-set dedup is worksets.select_workset, and the voice split is work-set-declared
 (S10.3). Emits one Feat per piece + an optional JSON dump.
 
-    python -m analysis.features.features --workset telemann_fantaisie [--limit 0] [--json out.json]
+    PYTHONPATH=src python -m analysis.features.features --workset X [--limit 0] [--json out.json]
+
+`src` must be on the path: since the import-root collapse the harness lives under
+src/ and only pytest.ini's `pythonpath` puts it there, so a bare `python -m` fails.
 """
 from __future__ import annotations
 

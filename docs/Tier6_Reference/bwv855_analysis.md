@@ -4,7 +4,7 @@ Bach, *Well-Tempered Clavier* Book 1, Prelude and Fugue No. 10 in E minor, secon
 movement. The only two-voice fugue in the book, and therefore the closest thing in
 the repertoire to a worked example of what this project's engine is trying to write.
 
-**Provenance.** All structural claims below are measured off `gestures/corpus/canonical.db`,
+**Provenance.** All structural claims below are measured off `corpus/canonical.db`,
 movement 500 (`vMovement`: work 949, `BWV 855`, ordinal 2, `2.Fugue`), 811 notes,
 2 streams, 3/4, encoding window ticks 0–49537, `duration_doubt = 0`, `junk_notes = 0`.
 Reproduce with:

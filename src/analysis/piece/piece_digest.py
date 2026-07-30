@@ -1,7 +1,11 @@
 """Single-piece structural digest -- form-agnostic evidence for one piece.
 
-    python -m analysis.piece.piece_digest --db canonical.db --id 500
-    python -m analysis.piece.piece_digest --db telemann.db  --id 42 --out d.txt
+    PYTHONPATH=src python -m analysis.piece.piece_digest --db canonical.db --id 500
+    PYTHONPATH=src python -m analysis.piece.piece_digest --db telemann.db --id 42 --out d.txt
+
+`src` must be on the path: since the import-root collapse the harness lives under
+src/ and only pytest.ini's `pythonpath` puts it there, so a bare `python -m` fails.
+From a worktree add --corpus (or SERENDA_CORPUS): the DBs are main-checkout only.
 
 The corpus schema is detected from the DB, not asserted by a flag: `canonical.db`
 speaks the movement schema (read through `canonical_reader`), every other corpus DB

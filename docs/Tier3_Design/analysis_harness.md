@@ -683,13 +683,17 @@ arity map — lifted to a genre-supplied schema.
 
 ---
 
-## 14. The single-piece digest (`analysis/piece/`, 2026-07-30)
+## 14. The single-piece digest (`src/analysis/piece/`, 2026-07-30)
+
+*Paths below are post-collapse (@c42e7ed): the harness lives at `src/analysis/`, its
+tests at `tests/analysis/`, and the corpus DBs at `<repo>/corpus/`. The import name is
+unchanged — `pythonpath = src`, so it is still `analysis.piece.piece_digest`.*
 
 A third digest joins `features` (openings) and `form_digest` (work-set timelines):
-**`analysis/piece/piece_digest.py`**, which interrogates ONE piece and reports what is
-countable without assuming a form.
+**`src/analysis/piece/piece_digest.py`**, which interrogates ONE piece and reports what
+is countable without assuming a form.
 
-    python -m analysis.piece.piece_digest --db canonical.db --id 500
+    PYTHONPATH=src python -m analysis.piece.piece_digest --db canonical.db --id 500
 
 Sections: `SURFACE` (the piece's own onset lattice + occupancy — a moto-perpetuo
 scores 1.0), `STREAMS`, `CURRENCY`, `TEXTURE` (crossings, unison/octave collapse runs,
@@ -704,7 +708,7 @@ BWV 855, where it finds unprompted: the two episode models and both their reuses
 voice-exchanged at a fifth, one byte-literal nineteen bars later), the sequence step
 inside each episode, the entry transpositions, and both bare-octave passages. The
 hand analysis it reproduces is [bwv855_analysis.md](../Tier6_Reference/bwv855_analysis.md),
-which doubles as the test oracle (`analysis/tests/piece_digest_test.py`).
+which doubles as the test oracle (`tests/analysis/piece_digest_test.py`).
 
 Two deliberate non-features. It offers **no harmonic reading** — a triad-template
 reduction was measured against BWV 855's chromatic subject and produced garbage, so
@@ -712,7 +716,7 @@ harmony stays an agent/human judgement (the §12 honesty gradient applies: this 
 structure, digested by tool). And matching is **bar-anchored**, so a restatement
 straddling a barline is invisible; a sliding window is the obvious extension.
 
-**`analysis/io/canonical_reader.py`** ships with it: a narrow bridge that reads the
+**`src/analysis/io/canonical_reader.py`** ships with it: a narrow bridge that reads the
 CANONICAL schema (movements, `is_canonical` encodings, the half-open tick window,
 `(track, channel)` streams, `tNoteJunk` excluded) and returns the harness's own
 `Piece`/`Row`. It is **not** the full consumer repoint of `canonical_corpus_spec.md`
