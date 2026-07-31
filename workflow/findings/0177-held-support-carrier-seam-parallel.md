@@ -16,7 +16,12 @@ blocked_by: []
 > is unchanged and could still surface on a seed where a held-support span abuts a carrier swap; kept
 > open at low severity until such a seed is found or the seam-veto (fix 1) lands.
 
-# A held-support spun span can plane into a parallel perfect across a carrier-swap seam (develop-heavy seeds)
+# A held-support spun span can plane into a parallel perfect across a BAR boundary (and therefore also across a span seam)
+
+> **RE-SCOPED 2026-07-31.** The title said "across a carrier-swap seam". That framing is
+> WRONG and it is load-bearing: the live faults are one BAR apart, INSIDE spans, and the
+> span-seam-only fix (candidate 1 below) provably catches **none** of them. The bar-wide
+> blind spot SUBSUMES the span seam. See the re-measurement at the end.
 
 Surfaced 2026-07-20 by the applied-dominant work. The applied-dominant V/V (grid) must sit on the
 descending-fifths **sequence**, and its raised leading tone forces that sequence onto a **held-support**
@@ -58,3 +63,46 @@ assert any(f.kind == 'parallel_perfect' for f in r.faults)   # currently fires
 
 Ear-gated where it changes the seam texture. Related: [[0175]] (the figure-register thread touches the
 same seams), and the base_recipes note documenting the trade.
+
+## Re-measured 2026-07-31 -- the header is right that the repro is dead, and wrong about the mechanism
+
+**(a) The named repro IS clean.** `prelude_fortspinnung 3331/Em --bars 30` yields
+`faults=[]`; this finding's own `assert any(f.kind == 'parallel_perfect' ...)` does not
+fire. The 2026-07-20 header stands.
+
+**(b) The fault class is LIVE, at error severity.** In a 60-point sweep (10 seeds x 6 keys,
+`total_bars=30`) **six** combinations produce `parallel_perfect`: (777,C), (42,Am),
+(2024,Am), (42,Em), (2024,D), (777,D). For example:
+
+```
+777/C  voices=(0,1) sev=error  parallel fifths 319/16->20: 67/48 -> 69/50
+42/Am  voices=(0,1) sev=error  parallel fifths 223/16->14: 73/54 -> 78/59
+```
+
+**(c) None of them is at a carrier-swap seam.** Every one sits INSIDE a `spun_suspension`
+span, at a BAR boundary: 777/C bar 21 inside span (19,21); 42/Am bar 15 inside (14,15);
+2024/Am bar 21 inside (19,21); 42/Em bar 15 inside (14,15); 777/D bar 21 inside (19,21).
+
+Proof at source: `figuration_spun_cell.py:398` and `figuration_spun_suspension.py:93` both
+open with `notes: list[RawNote] = []` **per bar**, and both then call
+`_first_parallel_free(..., prev_notes=notes, fig_objs=fig_objs, ...)` where `fig_objs` is
+built from the CURRENT bar's `fig_notes` alone. `spin_bar_support` / `spin_bar_suspension`
+have no parameter that could carry the previous bar's notes -- `prev_pos` is a bare position
+used only for the voice-led tiebreak. So `find_pair_parallels` is **never shown a cross-bar
+pair**, at a seam or anywhere else.
+
+### Consequence for the fix
+
+**Fix candidate 1 (cross-span veto) is not enough** -- it would catch zero of the six. The
+correct fix is candidate 2 generalised from the span seam to the BAR seam: give
+`spin_bar_support` and `spin_bar_suspension` the previous bar's closing figure and support
+tails, and SEED the accumulator with them instead of resetting, so `_first_parallel_free`
+sees the cross-bar pair. Reuse `realize_seam.py`'s `_SEAM_TAIL` length rather than retyping
+the literal (L017). That subsumes the span seam, so it also delivers what candidate 1 was
+for.
+
+Severity stays low only because the finding thought it latent; on this evidence it is a live
+error-severity fault on 6 of 60 seed/key combinations. Raise it when the coupled change of
+[[0175]] is scheduled -- it is step 2 of that one change, and [[0175]]'s carry must not ship
+without it (that pairing is why the earlier cross-span attempt was reverted for
+`exposed_second` faults).

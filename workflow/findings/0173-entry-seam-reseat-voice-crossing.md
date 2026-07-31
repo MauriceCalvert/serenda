@@ -2,7 +2,7 @@
 id: 0173
 slug: entry-seam-reseat-voice-crossing
 severity: low
-disposition: open
+disposition: wontfix
 scope: composition_model ; planner
 rules: [L004, D012]
 blocked_by: []
@@ -66,3 +66,60 @@ than the alternative is taste). Bounded and real, but unconfirmable + taste-gate
 a confirming attempt needs a seed where the reseat currently crosses AND a non-crossing octave is
 reachable, or the deeper predecessor-register fix (keep the CS tail from diving so low), which is
 larger free-material work.
+
+## Resolution 2026-07-31 -- WONTFIX: the proposed fix is provably vacuous
+
+The 2026-07-19 skip said this was *unconfirmable* because the only known repro is boxed in.
+That was too kind to the fix. **The seed it says it could not manufacture exists, and it
+disproves the fix rather than confirming it.**
+
+`fughetta seed 7 / home_key C` fires FOUR reseats, every one with MORE THAN ONE feasible
+octave, and produces four crossings. The instrumented feasible sets:
+
+| prev | first | compass | feasible k | chosen |
+|---|---|---|---|---|
+| 59 | 84 | (29, 89) | -2, -1 | -1 |
+| 50 | 76 | (29, 89) | -3, -2, -1 | -1 |
+| 59 | 84 | (29, 89) | -2, -1 | -1 |
+| 52 | 84 | (29, 89) | -2, -1 | -1 |
+
+In every case the alternatives are strictly LOWER than the one chosen. That is structural,
+not luck.
+
+**The invariant.** A reseat only fires when `|d| > max_leap` (`d = pitches[0] -
+prev_pitch`). For a positive AND a negative shift both to be feasible you would need
+`|d + 12k| <= max_leap` on each side, which forces `|d| <= max_leap - 12` -- contradicting
+the firing condition. So **the feasible shift set is always single-signed.**
+`seam_octave_shift` ranks by `(|k|, gap, k)`, so it returns the shift of least magnitude:
+the placement NEAREST the unshifted seat, which for a downward reseat is the HIGHEST
+feasible placement -- already the least-crossing one available.
+
+A crossing-aware cap can therefore only REMOVE options; it can never find a higher
+placement, because none exists. It would change nothing on `fughetta 7/C`, nothing on
+`fughetta 42/C`, and nothing anywhere else.
+
+Verified both ways: algebraically above, and exhaustively over the three real compasses x
+four leap ceilings x four line widths -- **6,128 firing cases, 0 two-signed feasible sets.**
+
+### What landed instead
+
+No behaviour change, and no ear gate -- this closes on a proof, not on taste.
+
+- The invariant is now in `seam_octave_shift`'s docstring
+  (`src/planner/entry_planner_octaves.py`), so the vacuous fix is not rebuilt by the next
+  reader of this finding.
+- `tests/seam_octave_shift_invariant_test.py` pins it (3 checks): the feasible set is never
+  two-signed, the chosen shift is always the minimal-magnitude one (and the highest, for a
+  downward reseat), and a seam already inside the ceiling is left alone. If the invariant
+  ever breaks, that test announces it and this finding must be REOPENED -- the wontfix
+  rests entirely on it.
+
+### The residual, unchanged
+
+The crossing is still real, still a WARNING, and still the better half of a trade against an
+unplayable `physical_leap` ERROR (confirmed by monkeypatching the reseat to 0: `fughetta
+42/C` then throws `leap 57->84 = 27 semitones exceeds the physical ceiling 24`). The only
+live fix is the deeper one this finding already named -- stop the counter-subject tail
+diving to A3 so the successor entry is reachable without a reseat. That is register work in
+the free-material generator, not in the seam primitive, and it is a different piece of work
+under a different finding if the operator ever wants it.

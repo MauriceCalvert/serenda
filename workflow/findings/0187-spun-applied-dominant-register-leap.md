@@ -75,3 +75,42 @@ lock above defeats it on this exact seam (shift bounded to 0). Kept out.
    seam-veto to avoid the `exposed_second` faults that reverted it before.
 3. **Accept** as the residual of deferred #0175 and mark the test an expected-limitation
    gate for the incomplete spun-applied-dominant feature.
+
+## Re-measured 2026-07-31 -- confirmed verbatim, and the ORDER is now settled
+
+`tests/spun_applied_dominant_test.py` still fails exactly as filed (`1 failed, 7 passed`;
+`seed 1007/C: figure leaps 27 st (> 2 octaves)`). One thing this finding does not say: the
+leap is also an **error-severity piece fault**, `physical_leap @21 'leap 54->81 = 27
+semitones exceeds the instrument's physical ceiling 24 on voice 0'`.
+
+The 2026-07-22 root-cause analysis reproduces numerically on today's tree. Instrumenting
+`_thread_bar_octave` over the 1007/C compose prints, at the bar-22 span opening:
+
+```
+SEAM prev=None first=81 barspan=[60,81] (21st) compass=[53,89] k_range=[0,0] applied k=0
+```
+
+-- this finding's numbers verbatim, and `k_range=[0,0]` proves no whole-octave shift is
+legal (down puts 60 below 53, up puts 81 above 89). The post-hoc clamp is bounded to zero,
+as claimed.
+
+**Two refinements that settle the build order.**
+
+1. `prev=None`. Bar 22 is a span's first bar, and `prev_fig_last` is reset per span
+   (`figuration_spun_gesture.py:234`), so the thread was never even offered a reference
+   here. **[[0175]]'s cross-span carry is a PREREQUISITE, not an alternative** -- the
+   finding lists them as options 1 and 2 as though either would do.
+2. The compass lock is **not** universal. Other seams in the same piece print
+   `k_range=[-1,0]` and `[0,1]`, so the carry WOULD close those. The 27-st seam is the
+   residue that only a draw-time gate reaches.
+
+So the two are complementary and strictly ordered: **the carry first (it closes the seams
+that have headroom), then this gate (it reaches the ones that do not).** Option 1 remains
+correct and is now specifiable exactly: a `_SEAM_OCTAVE_HEADROOM = 12` predicate
+(`(lo - inst_low) >= 12 or (inst_high - hi) >= 12` -- precisely the condition for
+`k_min <= -1 or k_max >= 1`) added to `cell_seats_spans`
+(`figuration_spun_gesture.py:294`), which today tests only born-in-compass and never
+headroom.
+
+Ear-gated: it changes which head is drawn. Step 3 of the single coupled change described in
+[[0175]].

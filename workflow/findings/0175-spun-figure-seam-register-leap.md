@@ -64,3 +64,54 @@ benefit, and same-carrier cross-span seams are already <= 2 octaves without it. 
 smoothing is deferred; if wanted it needs the seam-veto of [[0177]] to avoid the exposed seconds.
 Disposition stays **open** pending the operator's ear on whether the residual same-carrier seams (<= 2
 octaves, e.g. 1007/C's ~17 st b21->22) warrant it.
+
+## Re-measured 2026-07-31 -- the progress note above is STALE, and this has REGRESSED
+
+The three ORIGINAL repros are indeed gone at default length. The fault CLASS is not, and
+it is now **error severity**, not a wide interval:
+
+| repro | this finding said | today, default bars | today, `--bars 30` |
+|---|---|---|---|
+| 1005/Am | 25 st | 22 | 23 |
+| 1007/Am | 25 st | 22 | **26** |
+| 3331/Em | 27 st | 17 | 23 |
+| 1007/C | -- | -- | **27** |
+
+The 2026-07-20 note claims "1007/C 24 st ... 1007/Am 23 (--bars 30)". **Both have regressed
+past two octaves since it was written.**
+
+A 60-point sweep (10 seeds x 6 keys at `total_bars=30`) puts **8 combinations over 24 st**:
+(1007,C) 27, (1007,Am) 26, (9,Am) 26, (9,G) 26, (1005,Em) 25, (1007,Em) 25, (1005,Fm) 25,
+(1007,Fm) 25. Each is an ERROR-severity piece fault, e.g.
+`[error] physical_leap @21 'leap 54->81 = 27 semitones exceeds the instrument's physical
+ceiling 24 on voice 0'`.
+
+### Root cause located exactly
+
+**11 of 13 `physical_leap`s land on a figuration-span OPENING bar.** At
+`src/figuration/figuration_spun_gesture.py:233-234` both threads are reset per span:
+
+```python
+prev_sup_pos: int | None = None
+prev_fig_last: int | None = None    # the previous bar's last figure MIDI (0175 thread)
+```
+
+and `_thread_bar_octave` early-returns on that `None` (`figuration_spun_gesture.py:181`). So
+the within-span thread that landed in the progress note above is **a no-op on the first bar
+of every span**, and the support's voice-leading target resets identically -- which is why
+voice 1 leaps 27 st too, not just the figure.
+
+### This is ONE change with #0177 and #0187, in that order
+
+The cross-span carry was built and reverted before because it introduced `exposed_second`
+faults. That revert is the direct consequence of shipping the carry WITHOUT #0177's widened
+parallel veto. They must land together:
+
+1. **#0175** -- a `SpunCarry` threading each span's closing figure/support state into the
+   next, replacing the two resets above (mirror `src/realizer/realize_seam.py`, which
+   already has this shape on the VM route -- L017, one seam authority);
+2. **#0177** -- the widened veto, WITHOUT which (1) reintroduces the exposed seconds;
+3. **#0187** -- the draw-time headroom gate, which only reaches the residue (1) cannot.
+
+Ear-gated: it changes the figure's shape at seams, and the operator's standing rule is that
+ear-gated texture changes are auditioned before merging. Not landed here.

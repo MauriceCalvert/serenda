@@ -38,7 +38,19 @@ def seam_octave_shift(
     so the line's internal intervals -- and every vertical interval CLASS against
     the other voice -- are preserved (L025): a reseat cannot create a parallel or
     a dissonance the un-shifted placement did not already have. Shared by the
-    final-cadence reseat (#0150) and the development-entry reseat."""
+    final-cadence reseat (#0150) and the development-entry reseat.
+
+    THE FEASIBLE SHIFT SET IS SINGLE-SIGNED, and that is why a crossing-aware variant
+    of this function would be vacuous (#0173, closed wontfix). A reseat only fires when
+    `|d| > max_leap`, where `d = pitches[0] - prev_pitch`; for both a positive and a
+    negative `k` to be feasible you would need `|d + 12k| <= max_leap` on each side, i.e.
+    `|d| <= max_leap - 12` -- which contradicts `|d| > max_leap`. So every feasible shift
+    has the same sign, minimal `|k|` is always the placement NEAREST the unshifted seat,
+    and when the line shifts DOWN that is the HIGHEST feasible placement: already the
+    least-crossing one available. A cap that rejected crossing placements could only
+    remove options, never find a higher one, because none exists. Do not rebuild it;
+    the live alternative is register work on the PREDECESSOR (stop the counter-subject
+    tail diving), which is a different function entirely."""
     if abs(pitches[0] - prev_pitch) <= max_leap:
         return 0
     lo, hi = compass
