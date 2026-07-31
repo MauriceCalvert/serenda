@@ -84,14 +84,24 @@ def movement_metre(conn: sqlite3.Connection, *, movement_id: int, ppq: int) -> M
 
 
 def _origin(conn: sqlite3.Connection, *, movement_id: int) -> int:
-    """The movement's first onset -- its bar 1, and the zero of its offsets."""
+    """The movement's NOTATED start -- its bar 1, and the zero of its offsets.
+
+    Read from `tMovement.origin_tick`, decided at LOAD by `plan_metre.notated_origin`. It used
+    to be `MIN(onset_tick)`, the movement's first NOTE, which is the notated downbeat only
+    where the movement opens on the beat with no rest; on an upbeat, a leading rest or a window
+    boundary inside a combined file it rotated every bar and beat in the movement, silently,
+    and stored a note notated on beat 2 as beat 1 (#0225).
+
+    It cannot be recomputed here, which is why it is a column: the window boundary is discarded
+    after planning and the numerator-1 anacrusis markers are filtered out of the metre stream,
+    so by this point nothing survives that could tell a pickup from a downbeat.
+    """
     row = conn.execute(
-        "SELECT MIN(n.onset_tick) FROM tNote n JOIN tActuator a ON a.ID = n.actuator "
-        "WHERE a.movement = ?", (movement_id,)).fetchone()
-    assert row is not None and row[0] is not None, (
-        f"movement {movement_id} holds no notes -- the load pass must not write one "
-        f"(file_plan skips an empty window), so this movement was written by something "
-        f"that does not honour E10.")
+        "SELECT origin_tick FROM tMovement WHERE ID = ?", (movement_id,)).fetchone()
+    assert row is not None, (
+        f"movement {movement_id} has no tMovement row, so it has no notated origin. Either "
+        f"the id is not a movement, or this DB predates the origin_tick column (#0225) and "
+        f"needs a rebuild: tools/corpus/build_canonical.cmd.")
     return int(row[0])
 
 

@@ -2,7 +2,7 @@
 id: 0225
 slug: movement-beat-anchor-is-the-first-onset-not-the-downbeat
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical/canonical_quantise.py, src/corpus/tools/canonical/quantise_rebar.py
 rules: [D003, E007]
 blocked_by: []
@@ -142,3 +142,56 @@ re-quantise -- which is why this is `large` despite being mechanical, and why it
 own session. NOT ear-gated: it is a correctness fix with measurable fixtures (a movement
 whose first note is an upbeat must report the notated beat; a leading rest must number bar 1
 from the rest), both of which FAIL against today's code.
+
+## Resolution (2026-08-01) -- candidate 1, decided at LOAD and stored
+
+The origin is now `tMovement.origin_tick`: the bar line at or before the movement's window,
+computed once by the pure `plan_metre.notated_origin` and read by
+`canonical_quantise._origin`. `MIN(onset_tick)` is gone.
+
+It is a COLUMN rather than a derivation because it cannot be recovered afterwards, which is
+the point neither candidate in the Fix accounted for. By quantise time both facts that could
+distinguish a pickup from a downbeat are gone: the window boundary lives only inside
+`file_plan._windows` and is discarded, and the numerator-1 anacrusis markers are filtered out
+of the metre stream by `plan_metre` (#0220, correctly -- an anacrusis is not a metre). So
+`MIN(onset_tick)` was not a shortcut the old code took; it was all that was left to it.
+
+`notated_origin` reads the UNFILTERED signature stream for exactly that reason: an anacrusis
+is not a metre but it IS a bar, and counting it as its own short bar is what puts the next bar
+line on the real downbeat.
+
+Threaded through: `MetrePlan.origin_tick` -> `plan_metre(ppq=)` -> `file_plan` (passes
+`parse.ppq`) -> `tMovement.origin_tick INTEGER NOT NULL CHECK (origin_tick >= 0)` ->
+`file_writer` -> `canonical_quantise`. The docstring disagreement that this finding calls
+"half the defect" is resolved in `quantise_rebar`: bar is MOVEMENT-relative, not
+FILE-ABSOLUTE -- E2 made the movement the unit -- while what the old warning was really
+protecting survives and is restated, that the origin is a stored fact decided once at load and
+never a rebase applied by a reader.
+
+### The certify gate caught the change, correctly
+
+Adding the column turned `certify_fields` red: *"exists in the schema but has no field rule --
+every column must declare when it may be NULL and what values it admits, or 'every field is
+checked' is false the moment a column is added."* That is the gate doing its job. The rule
+added is stronger than NOT NULL: `origin_tick` must lie AT OR BEFORE the movement's first
+onset, because an origin after the first note would mean a note sounding before the bar it is
+numbered in -- the rotation this column exists to stop, inverted.
+
+### Falsifiability (E007)
+
+`tests/corpus/notated_origin_test.py`, 7 checks, pure. The two the finding demands are
+`check_an_upbeat_reports_the_notated_bar_line_not_the_first_note` and
+`check_a_leading_rest_numbers_bar_one_from_the_rest`; each asserts the notated anchor differs
+from what the first-onset anchor would give, so each fails against the old code by
+construction. Both also assert `origin != first_onset` explicitly, so a fixture that stopped
+distinguishing the two anchors fails loudly instead of passing vacuously. A downbeat-opening
+movement is asserted UNAFFECTED, so the fix cannot be a regression where there was no bug.
+
+440 corpus checks green.
+
+### It takes a REBUILD to reach the data
+
+Same shape as #0223, and structural: this is a schema change, so the installed `canonical.db`
+has no `origin_tick` and `canonical_quantise` refuses it by name, pointing at the rebuild. Run
+`tools\corpusuild_canonical.cmd` from the main checkout after this merges. Until then the
+code and the DB disagree, and the refusal is what makes that legible instead of silent.

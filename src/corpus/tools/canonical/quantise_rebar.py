@@ -6,9 +6,18 @@ signature, or whose changes do not land on bar boundaries, writes bar and beat N
 notes -- honest, and detectable (`metre_reliable = 0`).
 
 beat is 1-based in the metre's DENOMINATOR units (measured convention: d(beat) /
-d(Offset) equals the denominator in 98.6% of bars). bar is 1-based and FILE-ABSOLUTE:
-a windowed encoding's movement-relative bar is a consumer derivation, never a stored
-rebase (the old `::mvt` rebasing broke every later re-read).
+d(Offset) equals the denominator in 98.6% of bars).
+
+bar is 1-based and MOVEMENT-RELATIVE, anchored on `tMovement.origin_tick`. This docstring
+said FILE-ABSOLUTE until 2026-08-01, and the disagreement with `canonical_quantise` was half
+of #0225: the entity-model re-key (E2) made the movement the unit, so a windowed encoding's
+bar 1 is its own, not the file's. What the old warning was really about survives and still
+holds -- the origin is a STORED fact decided once at load, never a rebase applied by a
+reader, which is what made the retired `::mvt` rebasing break every later re-read.
+
+The anchor is the NOTATED start (the bar line at or before the movement's window), not its
+first sounding note. Anchoring on the first note is only correct where the movement opens on
+the beat with no rest; on an upbeat or a leading rest it rotates every bar and beat below.
 """
 from __future__ import annotations
 

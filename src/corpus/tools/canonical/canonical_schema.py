@@ -122,6 +122,11 @@ CREATE TABLE tMovement (
     time_num          INTEGER,
     time_den          INTEGER,
     metre_authority   TEXT    NOT NULL,
+    -- The movement's NOTATED start in FILE ticks: the bar line at or before its
+    -- window, not its first sounding note (#0225). Stored because it cannot be
+    -- recovered afterwards -- the window boundary and the anacrusis markers are both
+    -- gone by then -- and quantise anchors bar/beat on it.
+    origin_tick       INTEGER NOT NULL DEFAULT 0,
     key_sig           TEXT,
     preferred         INTEGER NOT NULL DEFAULT 0,
     preference_reason TEXT,
@@ -135,6 +140,7 @@ CREATE TABLE tMovement (
     CHECK (preference_reason IS NULL OR preference_reason IN ({_roster(PREFERENCE_REASONS)})),
     CHECK ((time_num IS NULL) = (time_den IS NULL)),
     CHECK (time_num IS NULL OR time_num > 1),
+    CHECK (origin_tick >= 0),
     UNIQUE (file, ordinal)
 ) STRICT;
 

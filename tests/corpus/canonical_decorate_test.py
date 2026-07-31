@@ -40,7 +40,7 @@ def _corpus(path: Path, work_key: str | None = "G major") -> str:
         CREATE TABLE tWork (ID INTEGER PRIMARY KEY, work_key TEXT);
         CREATE TABLE tFile (ID INTEGER PRIMARY KEY, work INT, ppq INT);
         CREATE TABLE tMovement (ID INTEGER PRIMARY KEY, file INT, ordinal INT,
-            time_num INT, time_den INT);
+            time_num INT, time_den INT, origin_tick INT NOT NULL DEFAULT 0);
         CREATE TABLE tMovementMetre (movement INT, at_tick INT, num INT, den INT);
         CREATE TABLE tActuator (ID INTEGER PRIMARY KEY, movement INT, ordinal INT);
         CREATE TABLE tNote (ID INTEGER PRIMARY KEY, actuator INT, midiNote INT,
@@ -48,7 +48,8 @@ def _corpus(path: Path, work_key: str | None = "G major") -> str:
             bar INT, beat REAL, durationDoubt INT);
         CREATE TABLE tNoteJunk (note INTEGER PRIMARY KEY, reason TEXT);
         INSERT INTO tFile VALUES (7, 1, 240);
-        INSERT INTO tMovement VALUES (1, 7, 1, 4, 4);
+        INSERT INTO tMovement (ID, file, ordinal, time_num, time_den)
+            VALUES (1, 7, 1, 4, 4);
         INSERT INTO tActuator VALUES (1, 1, 1), (2, 1, 2);
         CREATE VIEW vMovement AS SELECT m.ID AS ID, f.work AS work
             FROM tMovement m JOIN tFile f ON f.ID = m.file;

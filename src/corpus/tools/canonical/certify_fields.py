@@ -156,6 +156,15 @@ RULES: tuple[FieldRule, ...] = (
        domain="x.time_den >= 1"),
     _r("tMovement", "metre_authority",
        domain=_TEXT_NONEMPTY.format(c="metre_authority")),
+    # The movement's NOTATED start in FILE ticks (#0225). NOT NULL and never negative: every
+    # movement has one, because a movement with no metre in force takes its own window
+    # boundary, so there is no "unknown origin" state to license. It must also lie AT OR
+    # BEFORE the movement's first note -- an origin after it would mean a note sounding
+    # before the bar it is numbered in, which is the rotation this column exists to stop.
+    _r("tMovement", "origin_tick",
+       domain="x.origin_tick >= 0 AND x.origin_tick <= COALESCE((SELECT MIN(n.onset_tick) "
+              "FROM tNote n JOIN tActuator a ON a.ID = n.actuator WHERE a.movement = x.ID), "
+              "x.origin_tick)"),
     _r("tMovement", "key_sig", licence=_UNMEASURED),
     _r("tMovement", "preferred", domain="x.preferred IN (0,1)"),
     _r("tMovement", "preference_reason", licence="x.preferred = 0",

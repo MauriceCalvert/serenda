@@ -140,7 +140,7 @@ def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
             title_authority=title.authority,
             genre="" if record is None else record.genre,
             metre=plan_metre(time_sigs=time_sigs, key_sigs=key_sigs, tick_lo=tick_lo,
-                             tick_hi=tick_hi,
+                             tick_hi=tick_hi, ppq=parse.ppq,
                              from_catalogue=catalogue_metre(
                                  None if record is None else record.time_sig)),
             actuators=plan_actuators(notes=mine, events=events, tick_lo=tick_lo,
