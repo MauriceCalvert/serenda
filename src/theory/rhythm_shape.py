@@ -67,9 +67,23 @@ def _derive_zone_note_counts(
     zone_duration: Fraction,
     notes_per_bar: tuple[int, int],
     bl: Fraction,
+    *,
+    min_notes: int = 1,
 ) -> tuple[int, int]:
-    """Derive (min_notes, max_notes) for a zone from the per-bar target."""
+    """Derive (min_notes, max_notes) for a zone from the per-bar target.
+
+    `min_notes` is the zone's own architectural floor -- the Fortspinnung needs at least
+    FORT_MIN_NOTES and the Kadenz at least KAD_MIN_NOTES (#0199). It is passed EXPLICITLY
+    rather than keyed off the `zone` string, and that is load-bearing: four non-subject
+    callers (gait_renderer_rhythm x2, ground_bass_walk, rhythm_budget) pass
+    `zone="fortspinnung"` purely as an ORDERING mode, so a string-keyed floor would silently
+    forbid 1- and 2-note gait, ground-bass and countersubject rhythms.
+
+    `n_max` below is already `max(n_min, ...)`, so lifting the floor lifts the ceiling with
+    it and `range(n_min, n_max + 1)` can never invert.
+    """
+    assert min_notes >= 1, f"min_notes must be >= 1, got {min_notes}"
     ratio: float = float(zone_duration / bl)
-    n_min: int = max(1, round(notes_per_bar[0] * ratio))
+    n_min: int = max(min_notes, round(notes_per_bar[0] * ratio))
     n_max: int = max(n_min, ceil(notes_per_bar[1] * ratio))
     return (n_min, n_max)

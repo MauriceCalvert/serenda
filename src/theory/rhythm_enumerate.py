@@ -160,6 +160,7 @@ def enumerate_rhythm_patterns(
     max_orderings: int | None = None,
     note_count_range: tuple[int, int] | None = None,
     filter_duration_runs: bool = True,
+    min_notes: int = 1,
 ) -> list[list[Fraction]]:
     """Enumerate all valid rhythm patterns for a zone via duration partitioning.
 
@@ -168,7 +169,9 @@ def enumerate_rhythm_patterns(
 
     Note count is derived from notes_per_bar and zone_duration unless
     note_count_range is provided (used by the kopfmotiv wrapper to set
-    the count directly).
+    the count directly). `min_notes` raises the derived floor for a zone whose
+    architecture demands one (#0199); it does not apply to the note_count_range
+    branch, which states its count outright.
     """
     assert zone_duration > Fraction(0), (
         f"zone_duration must be positive, got {zone_duration}"
@@ -186,6 +189,7 @@ def enumerate_rhythm_patterns(
             zone_duration=zone_duration,
             notes_per_bar=notes_per_bar,
             bl=bl,
+            min_notes=min_notes,
         )
     seen: set[tuple[Fraction, ...]] = set()
     result: list[list[Fraction]] = []

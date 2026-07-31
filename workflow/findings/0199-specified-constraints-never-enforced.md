@@ -99,3 +99,40 @@ the operator's ear like any other generation change.
 
 Run that count before writing the implementation -- it decides which kind of change this is,
 and it is cheap.
+
+## 2026-08-01 -- the measurement was run; TWO of the three are now enforced
+
+The decisive test recorded above was run before writing any code, and it settled the
+question for two of the three constants.
+
+**Measured over all 48 shipped genre files: the floor lifts the derived `n_min` in ZERO
+zones.** So enforcing `FORT_MIN_NOTES` and `KAD_MIN_NOTES` is a **no-op on generated
+output** -- it makes the specs true and guards the future without moving a single note, and
+needed no audition. Implemented.
+
+`_derive_zone_note_counts` and `enumerate_rhythm_patterns` take a keyword-only `min_notes`
+(default 1, so the four non-subject callers are untouched), and `continuation_replay` passes
+the two constants at its two call sites -- **the only two that change**.
+
+The trap is avoided and pinned: the floor is NOT keyed off the `zone` string.
+`check_the_floor_is_not_keyed_off_the_zone_string` asserts the derivation takes no `zone`
+parameter at all, because `zone="fortspinnung"` is an ORDERING mode for
+`gait_renderer_rhythm` (x2), `ground_bass_walk` and `rhythm_budget`, and a string-keyed floor
+would silently forbid their 1- and 2-note rhythms.
+
+7 checks, including the reject fixture (a sparse short zone derives `n_min = 1` and must be
+lifted to 3) and its complement (a generous zone must be UNAFFECTED, which is why no shipped
+genre moves). 55 rhythm/enumeration regression checks green.
+
+### `MIN_INDEPENDENCE_THRESHOLD` remains, and it is the ear-gated third
+
+Its equivalent measurement is not cheap: deciding whether the rejection would ever fire means
+GENERATING subjects, which is CP-SAT-bound -- an attempt at 24 subjects across three genres
+exceeded ten minutes without finishing. Unlike the note-count floors, this one cannot be
+settled by reading the genre files.
+
+So it stays open with a clear shape: either run that generation sweep to completion and check
+whether any candidate scores `cell_independence <= 0.50` (if none does, it lands like the
+other two), or accept it as a generation change and audition it. Retiring it -- the finding's
+option 2 -- would mean deleting the `subject_scorer.md` paragraphs in the same commit, and
+that is the operator's call rather than a default.

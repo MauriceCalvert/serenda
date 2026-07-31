@@ -10,7 +10,8 @@ from collections.abc import Iterator
 from fractions import Fraction
 
 from common.domain import ContinuationCandidate, ResolvedBrief
-from theory.sg_constants import MAX_FORT_ORDERINGS
+from theory.sg_constants import (FORT_MIN_NOTES, KAD_MIN_NOTES,
+                                 MAX_FORT_ORDERINGS)
 from subject_generator.objective import KopfmotivCandidate
 from theory.rhythm_enumerate import enumerate_rhythm_patterns
 from subject_generator.solver import ObjectiveWeights
@@ -105,6 +106,7 @@ def _search_split(
         notes_per_bar=brief.notes_per_bar,
         bl=bl,
         max_orderings=MAX_FORT_ORDERINGS,
+        min_notes=FORT_MIN_NOTES,
     )
     rng.shuffle(fort_rhythms)
     kad_onset: Fraction = km_dur + fort_dur
@@ -115,6 +117,7 @@ def _search_split(
         zone="kadenz",
         notes_per_bar=brief.notes_per_bar,
         bl=bl,
+        min_notes=KAD_MIN_NOTES,
     )
     rng.shuffle(kad_rhythms)
     km_intervals: tuple[int, ...] = _extract_km_intervals(
