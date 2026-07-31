@@ -22,7 +22,12 @@ from dataclasses import dataclass
 
 _FUGUE = frozenset({"fugue", "fughetta", "ricercar", "canzona"})
 _IMIT2 = frozenset({"invention", "canon", "duetto"})
-_DANCE = frozenset({"gigue", "allemande", "courante", "sarabande", "menuet", "minuet",
+# `minuet` is NOT listed: `interpret_occasion._FORMS` normalises it to `menuet`, so a member
+# spelled `minuet` could never fire. It WAS listed until 2026-07-31, and carrying it is exactly
+# what kept #0223 invisible -- Tier 2 matched both spellings, so nothing downstream broke while
+# `occasion` quietly held two names for one dance. A set member that cannot fire is not
+# harmless; it is what hides the defect it compensates for.
+_DANCE = frozenset({"gigue", "allemande", "courante", "sarabande", "menuet",
                     "gavotte", "bourree", "passepied", "loure", "rondeau", "entree",
                     "polonaise", "partite", "variation", "air"})
 _GROUND = frozenset({"ciacona", "passacaglia"})

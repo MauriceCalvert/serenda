@@ -58,7 +58,12 @@ INTERPRET_PASS = "interpret"
 # countersubject, `tTheme.actuator` is NULL for the movement-scoped episode, and T6 gains the
 # three structural scans that reach the ambiguous tail (bass ostinato, medial bipartition, head
 # returns). Labels move, which is exactly what `run_date` exists to mark.
-INTERPRET_VERSION = "2.1.0"
+# 2.2.0 -- the menuet is ONE occasion (#0223). `interpret_occasion._FORMS` normalises `minuet`
+# onto `menuet`, as it already did for giga/gigue and chaconne/ciacona, and the unreachable
+# `minuet` member is dropped from `interpret_class._DANCE`. One movement's `occasion` moves
+# (menuet 28 -> 29, minuet 1 -> 0, measured on the 2026-07-31 corpus); no form, texture or
+# idiom label moves, because both spellings already took the same `_DANCE` branch.
+INTERPRET_VERSION = "2.2.0"
 
 
 def interpret_all(conn: sqlite3.Connection, *,

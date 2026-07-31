@@ -37,6 +37,13 @@ import re
 # classifier's sets are matched against a single vocabulary. Both spellings of the pairs the
 # corpus actually mixes are listed (menuet/minuet, duet/duetto, ciacona/chaconne): normalising
 # by guesswork is what a table exists to avoid.
+#
+# The RULE, stated rather than left to be read off the rows: both spellings appear as KEYS,
+# exactly ONE of them is the VALUE, and every value is its own fixed point. `minuet` mapped to
+# itself until 2026-07-31 (#0223) -- against this very comment -- so `occasion` carried two
+# spellings of the menuet, and a consumer that followed the comment and selected
+# `occasion = 'menuet'` silently lost a movement, the query succeeding all the while.
+# `check_every_canonical_spelling_is_its_own_fixed_point` makes that shape unreintroducible.
 _FORMS: dict[str, str] = {
     # imitative
     "fugue": "fugue", "fuga": "fugue", "fughetta": "fughetta", "ricercar": "ricercar",
@@ -45,7 +52,7 @@ _FORMS: dict[str, str] = {
     # dances
     "allemande": "allemande", "courante": "courante", "corrente": "courante",
     "sarabande": "sarabande", "gigue": "gigue", "giga": "gigue", "gavotte": "gavotte",
-    "bourree": "bourree", "menuet": "menuet", "minuet": "minuet", "passepied": "passepied",
+    "bourree": "bourree", "menuet": "menuet", "minuet": "menuet", "passepied": "passepied",
     "loure": "loure", "rondeau": "rondeau", "entree": "entree", "polonaise": "polonaise",
     "ciacona": "ciacona", "chaconne": "ciacona", "passacaglia": "passacaglia",
     "partite": "partite", "variation": "variation", "air": "air",
