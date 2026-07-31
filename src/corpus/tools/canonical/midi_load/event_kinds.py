@@ -1,4 +1,4 @@
-"""tEvent classification -- the OPEN kind roster of spec S7.
+"""tEvent classification -- the OPEN kind roster of SPEC section 7.
 
 Maps a mido message to (kind, channel, num, num2, text). The founding kinds carry
 their spec names (mido's 'lyrics'/'cue_marker'/'pitchwheel'/'aftertouch'/'polytouch'

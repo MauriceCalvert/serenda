@@ -155,7 +155,7 @@ groups:
   - id: countersubject
     title: "countersubject"
     file: data/rules/cs_weights.yaml
-    note: "Everything that shapes the countersubject — the line composed against the subject. The two suspension gates live in cs_weights.yaml (historically zeroed until v1.2's calibration switched them on); the remaining weights are the CS objective and span limits drawn from sg_tunables.yaml."
+    note: "Everything that shapes the countersubject — the line composed against the subject. The two suspension gates live in cs_weights.yaml (historically zeroed until v1.2's calibration switched them on); the remaining weights are the CS objective and span limits drawn from sg_tunables.yaml. The countersubject's stepwise reward is NOT here: the knob diet (2026-07-21) merged it with the subject's into the single stepwise_weight lever, curated once in the subject · line widget."
     curated:
       # --- cs_weights.yaml: the expressive suspension gates ---
       - key: suspension_chain_bonus
@@ -177,12 +177,6 @@ groups:
       - key: contrary_motion_bonus
         file: data/rules/sg_tunables.yaml
         label: CS contrary motion
-        min: 0
-        max: 80
-        step: 5
-      - key: stepwise_bonus
-        file: data/rules/sg_tunables.yaml
-        label: CS stepwise motion
         min: 0
         max: 80
         step: 5
@@ -255,11 +249,6 @@ groups:
         min: 1
         max: 60
         step: 1
-      - key: kopfmotiv_quality_threshold
-        label: kopfmotiv quality min
-        min: 0
-        max: 1
-        step: 0.05
       - key: kopfmotiv_span_fugue
         label: kopfmotiv span fugue
         min: 3
@@ -274,11 +263,6 @@ groups:
         label: kopfmotiv tonic max
         min: 0
         max: 4
-        step: 1
-      - key: kopfmotiv_top_k
-        label: kopfmotiv top-k
-        min: 1
-        max: 20
         step: 1
       - key: km_max_notes_offset
         label: kopfmotiv head-note ceiling
@@ -326,8 +310,12 @@ groups:
         min: 6
         max: 21
         step: 1
-      - key: subject_step_weight
-        label: subject stepwise weight
+      # ONE lever, both voices (knob diet 2026-07-21): the subject's reward
+      # is round(stepwise_weight * affect step_bias), the CS solve takes it
+      # flat. Curated HERE ONLY — a second entry in the countersubject group
+      # would emit the same knob id twice.
+      - key: stepwise_weight
+        label: stepwise weight (subject + CS)
         min: 0
         max: 80
         step: 5
@@ -341,13 +329,8 @@ groups:
     title: "subject · pair scoring"
     file: data/rules/sg_tunables.yaml
     scan_rest: true
-    note: "How finished subject+countersubject pairs are ranked and how many are tried before the generator picks. The six-element weight vectors (under 'show all') decide which qualities a fugue vs an invention prizes; they should each roughly sum to 1."
+    note: "How many complete subjects the generator tries before it picks, plus the line-span knobs under 'show all'. The fugue/invention pair-scoring weight vectors are NOT here: the knob diet (2026-07-21) demoted them to diagnostic-only literals in subject_scorer.py, so there is nothing to turn."
     curated:
-      - key: complementarity_min
-        label: complementarity min
-        min: 0
-        max: 1
-        step: 0.05
       - key: phase3_subject_cap
         label: subjects per kopfmotiv
         min: 1

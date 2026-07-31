@@ -2,10 +2,20 @@
 
 The root is declared in pyproject.toml and made real by the per-checkout editable
 install (setup.cmd / wt.cmd). Nothing in the repo puts it on sys.path any more: no
-`pythonpath` in pytest.ini, no `PYTHONPATH=` in a .cmd, no `sys.path.insert` at the top
-of a tools/ script.
+`pythonpath` in pytest.ini, no `PYTHONPATH=` in a .cmd.
 
-Two questions are asked here, and the second is the important one.
+The rule for a tools/ script is NOT "no sys.path.insert" -- an earlier version of this
+docstring said that, and it was false of the tree it described (#0216). The rule is **no
+bootstrap that re-adds THIS checkout's src/**, because the install already provides it.
+Two lab entry points bootstrap a DIFFERENT tree -- the shadow build under output/lab/,
+which the install cannot name -- and are load-bearing: `run_compose` invokes them BY PATH
+with cwd at the shadow root, so sys.path[0] is the shadow's tools/lab and nothing else
+would put the shadow's src/ in front of the real one. Deleting either line silently makes
+the lab compose from THIS checkout while reporting on the shadow's patched data
+(#0216 "a NINTH file"); tests/shadow_engine_test.py pins that half.
+`check_only_the_sanctioned_bootstraps_survive` below pins both directions here.
+
+Three questions are asked here, and the second is the important one.
 
 1. Do the right names resolve and the wrong ones refuse? This CANNOT be asserted
    in-process: pytest inserts its rootdir at sys.path[0] to resolve test packages, so
@@ -49,6 +59,18 @@ _RESOLVE = ("common.domain", "analysis.io.selection", "corpus.pipeline.opening",
 # purpose, so it must be unreachable (its own suites put it on the path themselves).
 _REFUSE = ("src", "src.common.domain", "gestures", "rtsf", "tools", "pipeline", "source")
 
+_BOOTSTRAP: str = "sys.path.insert"
+# The lab entry points, and ONLY these, may bootstrap: each puts the shadow build's own
+# src/ in front of the install (see the module docstring). Repo-relative, posix form.
+_SHADOW_ENTRY_POINTS: frozenset[str] = frozenset({
+    "tools/lab/shadow_runner.py", "tools/lab/subject_runner.py",
+})
+# Dead bootstraps not yet deleted (finding #0216). Each merely re-adds this checkout's
+# src/. lab_core.py's is blocked on the five L001 in the same file -- one of them wraps
+# subprocess.run's TimeoutExpired, which has no non-raising equivalent -- so touching the
+# file would stage a lawcheck failure. This set must only ever SHRINK; empty closes #0216.
+_KNOWN_DEAD_BOOTSTRAPS: frozenset[str] = frozenset({"tools/lab/lab_core.py"})
+
 
 def _import_in_clean_interpreter(*, module: str, tmp: Path) -> subprocess.CompletedProcess:
     """Import *module* in a fresh interpreter with PYTHONPATH removed, cwd outside the repo.
@@ -90,6 +112,61 @@ def check_every_absorbed_tree_resolves_from_the_install(tmp_path) -> None:
         result = _import_in_clean_interpreter(module=module, tmp=tmp_path)
         assert result.returncode == 0, (
             f"`import {module}` failed with no PYTHONPATH set:\n{result.stderr}")
+
+
+def _scripts_with_bootstrap(*, root: Path) -> set[str]:
+    """Every non-test .py under root/tools carrying a sys.path insert, repo-relative.
+
+    A `tools/**/*_test.py` is excluded on purpose: those reach the FLAT TOOL DIR, which
+    stays outside the distribution by design, so their inserts are correct and unrelated.
+    """
+    out: set[str] = set()
+    for path in sorted((root / "tools").rglob("*.py")):
+        if path.name.endswith("_test.py"):
+            continue
+        if _BOOTSTRAP in path.read_text(encoding="utf-8"):
+            out.add(path.relative_to(root).as_posix())
+    return out
+
+
+def check_only_the_sanctioned_bootstraps_survive() -> None:
+    """Both directions of the real rule, over the live tree.
+
+    Falsified by a deleted shadow bootstrap (the #0216 "ninth file" defect) and by a new
+    one re-adding this checkout's src/. Neither assert is one-sided: the first is what
+    caught the silent lab regression, the second is what stops the creep back.
+    """
+    found: set[str] = _scripts_with_bootstrap(root=_REPO)
+    missing: set[str] = set(_SHADOW_ENTRY_POINTS) - found
+    assert not missing, (
+        f"{sorted(missing)} lost the sys.path bootstrap that puts the SHADOW tree in "
+        f"front of the install. Without it the lab composes from this checkout and its "
+        f"patched data is never read -- restore the line (see the module docstring)."
+    )
+    stray: set[str] = found - set(_SHADOW_ENTRY_POINTS) - set(_KNOWN_DEAD_BOOTSTRAPS)
+    assert not stray, (
+        f"{sorted(stray)} bootstrap sys.path. A tools/ script must not re-add this "
+        f"checkout's src/ -- the editable install already provides it; delete the line. "
+        f"Only the lab shadow entry points may bootstrap, and they name another tree."
+    )
+
+
+def check_the_bootstrap_scan_sees_a_stray_insert(tmp_path) -> None:
+    """The reject fixture for the scan above: it must SEE a planted bootstrap, ignore a
+    clean script, and exempt a tools/ test. A scan that returns nothing would let
+    check_only_the_sanctioned_bootstraps_survive pass over any tree at all."""
+    tools: Path = tmp_path / "tools" / "lab"
+    tools.mkdir(parents=True)
+    (tools / "stray.py").write_text(
+        'import sys\nsys.path.insert(0, "src")\n', encoding="utf-8")
+    (tools / "clean.py").write_text("import sys\nprint(sys.path)\n", encoding="utf-8")
+    (tools / "flat_test.py").write_text(
+        'import sys\nsys.path.insert(0, "tools")\n', encoding="utf-8")
+    found: set[str] = _scripts_with_bootstrap(root=tmp_path)
+    assert found == {"tools/lab/stray.py"}, (
+        f"the bootstrap scan reported {sorted(found)}; it must report exactly the "
+        f"planted stray, so a real one cannot hide from it"
+    )
 
 
 def check_the_old_roots_no_longer_resolve(tmp_path) -> None:

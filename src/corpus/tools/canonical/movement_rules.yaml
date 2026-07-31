@@ -1,6 +1,6 @@
 # Segmentation rules as DATA (A003) -- executed by source_names.py / segment_plan.py,
 # which hard-code none of it. Every entry records the measurement that grounds it
-# (population design S2a; all counts measured 2026-07-28 over the 1892 sources).
+# (POP section 2a; all counts measured 2026-07-28 over the 1892 sources).
 
 # Works whose bwv-style files use a 3-digit number plus a LETTER as the movement
 # ordinal (a=1, b=2, ...), not as a catalogue variant. Measured: exactly 48 such
@@ -13,7 +13,7 @@ letter_series: ["806", "807", "808", "809", "810", "811"]
 # Word-ordinal patterns for descriptive final segments that carry no " - N." number.
 # `shift` is added to the captured number, and each value is MEASURED against the
 # same work's bwv-style series -- the two families must land on the same ordinal or
-# they merge two different movements under one identity. Confidence 0.85 (design S2a).
+# they merge two movements under one identity. Confidence 0.85 (POP section 2a).
 #
 #   Variation +1: BWV988 opens with an un-numbered Aria. The bwv-style series starts
 #     at bwv0988_00 (the Aria) and is itself shifted +1, so "Variation 1" and
@@ -38,7 +38,7 @@ word_ordinals:
 
 # A suffix-less file of a work whose catalogue TITLE matches any of these is never
 # silently claimed as that work's movement 1: such works are multi-movement, so the
-# file is a combined-encoding candidate (design S2c). Matched case-insensitively as
+# file is a combined-encoding candidate (POP section 2c). Matched case-insensitively as
 # whole words against tWork.title.
 multi_movement_titles:
   - Suite
@@ -59,7 +59,7 @@ multi_movement_titles:
 # Marker texts that are NOT movement labels. Measured pollution in the corpus's
 # marker namespace: a MIDISCAN advertisement (38 events), bare punctuation (30),
 # form-section labels A / B / A' / B' (69 across four texts). A marker whose text
-# matches any of these is ignored for boundary purposes (design S2d).
+# matches any of these is ignored for boundary purposes (POP section 2d).
 marker_junk:
   - "^\\s*$"
   - "^[/\\\\|.,;:-]+\\s*$"
@@ -81,7 +81,7 @@ label_kinds: [marker, cue, lyric, text]
 # largest, BWV244, has 68 movements). The count oracle catches the rest.
 max_label_windows: 96
 
-# Boundary confidences by evidence class (design S2a). Stored on tMovement, so a
+# Boundary confidences by evidence class (POP section 2a). Stored on tMovement, so a
 # consumer can threshold on how well a boundary is known.
 confidence:
   filename_suffix: 0.95     # bwv-style _NN and descriptive " - N.Title"

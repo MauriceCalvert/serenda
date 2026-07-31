@@ -1,10 +1,10 @@
 """The mido edge: one file -> SourceParse (A008 imperative shell of phase 0).
 
 The header is validated by THIS module before mido sees the bytes, so a rejection is
-loud and names the file (S8.9): a truncated or non-MIDI file, and any SMPTE-division
-file (frame-based ticks; ``ppq`` does not exist and storing a frame rate as ppq would
-silently wreck every derived position for the source -- S8.3), fail here with the path
-and the reason. ``ppq`` and ``midi_format`` are read from the raw header bytes -- the
+loud and names the file (SPEC section 8 clause 9): a truncated or non-MIDI file, and any
+SMPTE-division file (frame-based ticks; ``ppq`` does not exist and storing a frame rate
+as ppq would silently wreck every derived position -- SPEC section 8 clause 3), fail here
+with the path and the reason. ``ppq`` and ``midi_format`` are read from the header -- the
 GIVEN values -- and cross-checked against mido's parse.
 """
 from __future__ import annotations
@@ -68,7 +68,7 @@ def _count_chunks(*, data: bytes) -> int:
 def _assert_header(*, path: str, data: bytes) -> None:
     assert len(data) >= _HEADER_LEN, (
         f"{path}: {len(data)} bytes is shorter than a MIDI header -- the file is "
-        f"truncated or not MIDI; it is NOT loaded (S8.9, never silently skipped)."
+        f"truncated or not MIDI; it is NOT loaded (SPEC section 8 clause 9, never silently skipped)."
     )
     assert data[:4] == b"MThd", (
         f"{path}: does not start with MThd -- not a Standard MIDI File; not loaded."
@@ -80,7 +80,7 @@ def _assert_header(*, path: str, data: bytes) -> None:
     )
     division = int.from_bytes(data[12:14], "big")
     assert not division & _SMPTE_BIT, (
-        f"{path}: SMPTE time division (0x{division:04x}) is rejected loudly (S8.3): "
+        f"{path}: SMPTE time division (0x{division:04x}) is rejected loudly (SPEC section 8 clause 3): "
         f"its ticks are frame-based and ppq does not exist for it. Convert the file "
         f"to PPQ division before loading, or exclude it from the corpus."
     )

@@ -1,8 +1,8 @@
-"""Segment-aware bar and beat from the source's own metre (population design S4c).
+"""Segment-aware bar and beat from the source's own metre (POP section 4c).
 
 No defaulting, ever: the old importer's `(4,4)` fallback quantised every piece as 4/4
-and is the S0 sin this corpus exists to retire. A source with no time signature, or
-whose changes do not land on bar boundaries, writes bar and beat NULL for ALL its
+and is the SPEC section 0 sin this corpus exists to retire. A source with no time
+signature, or whose changes do not land on bar boundaries, writes bar and beat NULL for its
 notes -- honest, and detectable (`metre_reliable = 0`).
 
 beat is 1-based in the metre's DENOMINATOR units (measured convention: d(beat) /

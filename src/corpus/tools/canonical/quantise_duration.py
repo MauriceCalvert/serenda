@@ -1,4 +1,4 @@
-"""Duration recovery from the inter-onset interval (population design S4b).
+"""Duration recovery from the inter-onset interval (POP section 4b).
 
 `release_tick` is a MIDI GATE TIME, not notation -- a notated 1/16 is stored as
 11/192. Duration therefore comes from the IOI on the trusted onset axis, and the gate
@@ -61,7 +61,7 @@ def _outlasts(*, gate: int, ioi: int, ppq: int, delta: int) -> bool:
     TRUNCATION and `durationDoubt` is what says so.
     Measured: 129,440 of 3.86M interior notes (3.35%).
 
-    This is PERMANENT, not a wait for separation (spec S4, excised 2026-07-29): the
+    This is PERMANENT, not a wait for separation (SPEC section 4, excised 2026-07-29): the
     truncation is named rather than separated away, and reading `durationDoubt = 0` is
     what recovers agogic length for any consumer that needs it. (It was the gait
     measurement that first needed it; that axis was excised 2026-07-31 -- axes.md S3a --

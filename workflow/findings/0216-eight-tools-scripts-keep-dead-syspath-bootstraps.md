@@ -2,7 +2,7 @@
 id: 0216
 slug: eight-tools-scripts-keep-dead-syspath-bootstraps
 severity: low
-disposition: open
+disposition: implemented
 scope: tools
 rules: [A007, M008, L001, L019, A001]
 blocked_by: []
@@ -128,3 +128,102 @@ Still open, and genuinely just tidying: the seven remaining deletions, each gate
 own unrelated repair (four M008 splits, one A001 `msg.type` chain, one L001 in
 `_falsify_cs.py` -- which is dead scratch nothing imports and is a DELETE candidate rather
 than a repair, and `lab_core.py`'s L001 x5 + L019 x21).
+
+## Resolution (2026-08-01)
+
+Six of the seven bootstraps are gone (eight insert LINES: `allgenres.py` carried two).
+`lab_core.py` keeps its one, deliberately -- see "what is NOT done" below.
+
+**Deleted, each behind its own repair.**
+
+| file | repair | result |
+|---|---|---|
+| `tools/lab/_falsify_cs.py` | none -- FILE DELETED | nothing imports it (grep: only archived #0032 and the archived completed log mention it); its single L001 IS the falsification, so it cannot comply without ceasing to be what it is |
+| `tools/humanise_midi.py` | A001: the five-branch `msg.type` chain became a module-level `_HEADER_FIELDS` rule table (`msg.type -> (_Header field, payload reader)`) plus `_absorb_header` / `_is_note_off`; the per-track walk moved into `_scan_track` | output proven BYTE-IDENTICAL on `bwv0772.mid` against the pre-change file |
+| `tools/repetition_cli.py` | M008 84 -> 35: the two format readers split to a new `tools/repetition_load.py` (49) | `check_file` / `warn_repetition`, the names `tests/repetition_test.py`, `prelude_audition.py` and `fortspinnung_audition.py` import, stayed put |
+| `tools/tessiture_chart.py` | M008 114 -> 47: the drawing split to a new `tools/tessiture_svg.py` (72); `build_svg` further divided into `_header_svg` / `_axis_svg` | fresh SVG proven byte-identical to the pre-split renderer's |
+| `tools/allgenres.py` | M008 115 -> 53: the survey engine (task, outcome, worker, pool, prune) split to a new `tools/allgenres_survey.py` (62) | one real genre composed through the pool end to end |
+| `tools/genresamples.py` | M008 157 -> 63: enumeration + partition to `tools/genresamples_combo.py` (49), worker + pool to `tools/genresamples_pool.py` (48) | `--dry-run` summary byte-identical but for the output path; one combo composed through the pool |
+
+The splits are on the seam the CLI already had -- "decide what to do" vs "do it" vs "report
+it" -- never a cut at statement 80. The new modules are flat siblings (`import
+repetition_load`), which resolves because a script's own directory is `sys.path[0]`; that
+is not a bootstrap. Moving the pool workers out of `__main__` also makes them picklable by
+a real module name rather than `__mp_main__`, which is strictly safer under spawn.
+
+**What the finding got wrong.**
+
+* The counts were stale in both directions, as its own addendum says; measured today they
+  were 115 / 157 / 114 / 84, and `lab_core.py` had L019 on 21 lines.
+* `allgenres.py` carried **two** inserts, not one. The second, `sys.path.insert(0, _ROOT)`,
+  was commented "so `import publisher` (the FLAC render edge) resolves" -- stale since the
+  root collapse: `publisher` lives at `src/publisher/` and resolves from the install
+  (`import_root_test._RESOLVE` already asserts `publisher.naming`).
+* `_falsify_cs.py`'s insert was `sys.path.insert(0, "src")` -- a *relative* path, so it only
+  ever did anything when run from the repo root. Dead twice over.
+* The finding's premise "removing the bootstrap leaves the script working" held for all six,
+  but the fix cost is not one line: `humanise_midi.py` needed a dispatch table and the other
+  four needed five new modules between them.
+* M008 is gated on git ADD-date, not edit date, so it is grandfathering that decides, not
+  the change. Verified: `humanise_midi.py` 2026-06-17 and `lab_core.py` 2026-06-11 are both
+  before the 2026-06-29 cutoff and exempt; the four split files (2026-07-04 .. 2026-07-21)
+  are not. The finding's dating claim was correct.
+
+  Consequence worth stating plainly: making `humanise_midi.py` A001-clean GREW it from 71 to
+  83 logical statements (the rule table, the two helpers, the `_scan_track` extraction that
+  took `_read_midi` from 37 to 15). Lawcheck passes because the file is grandfathered, not
+  because it is under the cap; forcing `SERENDA_LAWCHECK_NEW` reports `module has 83
+  statements`. Not split further: the seam exists (a `humanise_midi_read.py` mirroring
+  `repetition_load.py`) but the cap does not apply and a sixth new module for three
+  statements is ceremony. Recorded here so the next reader does not think it slipped past.
+
+**What is NOT done, and why.** `tools/lab/lab_core.py` keeps its insert (line 818, inside
+`rehumanise_wav`, guarded by `if src_dir not in sys.path`). It is dead by the stated rule --
+it re-adds THIS checkout's `src/` -- but the file cannot be staged clean:
+
+1. `build_shadow` L548 and `drop_shadow` L572 -- `try: shutil.rmtree(...) except OSError:
+   pass`. Removable: `shutil.rmtree(..., ignore_errors=True)` is the same best-effort intent.
+2. `compose_batch` L721 and `audition_batch` L903 -- `try: ... finally: drop_shadow(...)`.
+   Removable: a context-manager class gives the same cleanup guarantee via the language,
+   with no `try` of our own.
+3. `audition_batch` L921 -- `try: subprocess.run(..., timeout=...) except TimeoutExpired:`,
+   which turns a knob-exploded search space into a per-seed timeout record instead of a 500.
+   **Not removable.** `subprocess` has no non-raising timeout: `run`, `wait` and
+   `communicate` all raise. A `Popen` + poll loop would avoid the `try` but must drain the
+   child's pipes concurrently or deadlock on a full stderr buffer -- a real rewrite of a lab
+   path that cannot be exercised without a full shadow compose, to delete one dead line.
+
+Fixing only 1 and 2 (and the 21 L019s) would still leave one L001, so the file would still
+fail the staged-file lint and the bootstrap still could not go. Left whole rather than
+churned. Its entry is recorded in `_KNOWN_DEAD_BOOTSTRAPS` in `tests/import_root_test.py`.
+
+**The rule, now enforced.** `tests/import_root_test.py`'s docstring claimed no `tools/`
+script carries a `sys.path.insert`; it now states the real rule (no bootstrap that re-adds
+THIS checkout's `src/`) and names the two shadow entry points as the sanctioned exception.
+Two new checks back it:
+
+* `check_only_the_sanctioned_bootstraps_survive` -- both directions. The shadow entry points
+  MUST bootstrap (the #0216 "ninth file" defect), and nothing outside them plus
+  `_KNOWN_DEAD_BOOTSTRAPS` may.
+* `check_the_bootstrap_scan_sees_a_stray_insert` -- the E007 fixture for the scan itself.
+
+**Reject-fixture proof** (E007: replayed against the pre-fix state, not asserted).
+`git archive HEAD tools` into a temp root, then `_scripts_with_bootstrap` over it returns
+
+    ['tools/allgenres.py', 'tools/genresamples.py', 'tools/humanise_midi.py',
+     'tools/lab/_falsify_cs.py', 'tools/lab/lab_core.py', 'tools/lab/shadow_runner.py',
+     'tools/lab/subject_runner.py', 'tools/repetition_cli.py', 'tools/tessiture_chart.py']
+
+whose `stray` set is the exact six files this change fixed -- so the check FAILS on the
+pre-fix tree and passes on the fixed one. The other direction: deleting the
+`sys.path.insert` line from the temp tree's `shadow_runner.py` makes `missing ==
+['tools/lab/shadow_runner.py']`, so the check also fails on the regression the addendum
+documents. For the scan fixture, a scan that reads no files returns `set()` and a scan
+without the `*_test.py` exemption returns `{stray.py, flat_test.py}`; both differ from the
+fixture's expected `{'tools/lab/stray.py'}` and fail it.
+
+**Noted in passing, not fixed** (outside this change's file set): the committed
+`docs/Tier6_Reference/baroque_tessiture.svg` is STALE. `tessiture_chart.py --check` exits 1
+both before and after the split -- the natural horn's top note moved D6/86 -> F5/77 in the
+YAML and the chart was never regenerated. Pre-existing, and the split is proven not to have
+caused it (pre-split and post-split renders are byte-identical to each other).

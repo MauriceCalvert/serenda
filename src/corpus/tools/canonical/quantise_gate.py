@@ -1,5 +1,5 @@
 """The source's gate model: its articulation constant and whether that constant means
-anything (population design S4b; operator ruling D6, 2026-07-28).
+anything (POP section 4b; operator ruling D6, 2026-07-28).
 
 A sequencer writes each gate a fixed shortfall below the IOI; that shortfall is the
 source's articulation constant, and it is what makes the rest branch's estimate

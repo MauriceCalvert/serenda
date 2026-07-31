@@ -3,7 +3,7 @@
 Ported from the retired `analysis/interpret/piececlass.py`. Pure + deterministic authored
 heuristics over the Tier-1..T5 feature record. Three changes, all forced:
 
-  * `n_voices`/`bal_v`/`ans_v` count STREAMS, not voices (spec S4a). The heuristics never used
+  * `n_voices`/`bal_v`/`ans_v` count STREAMS, not voices (SPEC section 4a). The heuristics never used
     the voice for anything but counting and grouping, so the substitution is faithful -- but a
     stream may carry two lines, so a keyboard movement counts 2 where a voice reading would have
     counted 3 or 4. The thresholds below are BALANCE ratios and per-stream shares rather than

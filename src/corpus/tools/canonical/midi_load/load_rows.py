@@ -1,9 +1,9 @@
 """Row value-objects the phase-0 loader emits (pure data, A008 functional core).
 
 Every field is GIVEN (read from the file) or a load JUDGEMENT (junk_reason,
-release_doubt) -- spec S3/S8. ``number`` is always the 0-based chunk index within the
-source file; the writer resolves it to a tTrack id. ``seq`` is the message's 0-based
-position in its chunk's FULL event stream (spec S7): one shared index space across
+release_doubt) -- SPEC sections 3 and 8. ``number`` is always the 0-based chunk index
+within the source file; the writer resolves it to a tTrack id. ``seq`` is the message's
+0-based position in its chunk's FULL event stream (SPEC section 7): one index space over
 tTimeSignature / tTempo / tKeySignature / tEvent, so global file order is
 reconstructible and two conforming loaders store identical values.
 """

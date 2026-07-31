@@ -22,6 +22,10 @@ Serial by design: the FLAC render shells out to REAPER, which is single-instance
 so genres cannot render concurrently. A run of the full genre set is long (one
 REAPER render per piece); ``--no-flac`` skips the audio for a quick score survey.
 
+The survey engine (the queued task, the worker and the pool) lives in
+allgenres_survey.py, imported as a flat sibling -- a script's own directory is
+sys.path[0], so no path setup is needed.
+
 Usage:
     python tools/allgenres.py                       # -> D:\\Downloads\\allgenres, seed 1000
     python tools/allgenres.py --seed 2000 --bars 32
@@ -31,21 +35,13 @@ Usage:
 
 import argparse
 import logging
-import os
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import NamedTuple
 
-_ROOT: Path = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(_ROOT / "src"))    # the engine packages (brief, driver, ...)
-sys.path.insert(0, str(_ROOT))            # so `import publisher` (the FLAC render edge) resolves
+from driver_scoring import GENRES_DIR
+from theory.harmony_scale import KEY_PC  # the accepted key roots
 
-from common.constants import HUMANISATION_DEFAULT_PROFILE  # noqa: E402
-from driver import compose  # noqa: E402
-from driver_scoring import GENRES_DIR  # noqa: E402
-from theory.harmony_scale import KEY_PC  # noqa: E402  (the accepted key roots)
-from publisher.render import render_flac  # noqa: E402
+from allgenres_survey import Outcome, Task, run_survey
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("allgenres")
@@ -60,120 +56,11 @@ _DEFAULT_BARS: int = 32
 # harpsichord maps cleanly; a genre that binds its own consort keeps it.
 _DEFAULT_CONSORT: str = "harpsichord"
 
-# Cap BLAS to one thread per process before the pool spawns (numpy/OpenBLAS would
-# otherwise size a core-count thread pool and exhaust the paging file, WinError
-# 1455). setdefault so an operator's own override wins. Matches genresamples.py.
-_BLAS_THREAD_VARS: tuple[str, ...] = (
-    "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS",
-)
-
-# Intermediates pruned once the .flac is rendered, so the delivered folder holds
-# only the five artifacts (.flac/.mid/.pdf/.note/.trace): the humanised MIDI and
-# the .ly/.mxl engraving sources, plus the .rpp REAPER project the FLAC render
-# clones next to its output.
-_PRUNE_SUFFIXES: tuple[str, ...] = (".human.mid", ".ly", ".mxl", ".rpp")
-
-
-class _Task(NamedTuple):
-    """One genre queued for compose+render in the worker (picklable primitives)."""
-
-    genre: str
-    seed: int
-    out_dir: str
-    bars: int
-    home_key: str | None
-    consort_default: str
-    annotate: bool
-    flac: bool
-
-
-class _Outcome(NamedTuple):
-    """The survey result for one genre. ``status`` is the falsifiable verdict."""
-
-    genre: str
-    seed: int
-    status: str          # "ok" | "no_flac" | "failed"
-    detail: str
-    out_dir: str
-
-
-def _prune_intermediates(note_path: Path) -> None:
-    """Delete the .human.mid / .ly / .mxl intermediates beside ``note_path`` so the
-    folder holds only the five deliverables. Defensive: skip any that are absent."""
-    base: str = note_path.name[: -len(".note")]
-    for suffix in _PRUNE_SUFFIXES:
-        p: Path = note_path.with_name(base + suffix)
-        if p.exists():
-            p.unlink()
-
-
-def _run_genre(task: _Task) -> _Outcome:
-    """Compose one genre, render its FLAC, prune the intermediates. Runs in a worker
-    process; a compose/render failure RAISES and the parent records a failed outcome
-    (L001: the resilience lives in the parent via future.exception, no try/except).
-    Deterministic per seed."""
-    out_dir: Path = Path(task.out_dir)
-    brief: dict = {"genre": task.genre, "seed": task.seed}
-    if task.home_key is not None:
-        brief["home_key"] = task.home_key
-    result = compose(
-        brief_dict=brief, output_dir=out_dir, total_bars=task.bars,
-        humanise_profile=HUMANISATION_DEFAULT_PROFILE,
-        notation=True, annotate=task.annotate, pdf=True,
-    )
-    assert result.note_path is not None and result.human_mid_path is not None, (
-        f"{task.genre}: compose wrote no .note / .human.mid to render"
-    )
-    errors: int = sum(1 for f in result.faults if f.severity == "error")
-    pdf: str = "ok" if result.pdf_path is not None else "MISSING"
-    body: str = (
-        f"{result.plan.total_bars} bars, {len(result.notes)} notes, "
-        f"{errors} err, pdf={pdf}"
-    )
-    if not task.flac:
-        _prune_intermediates(result.note_path)
-        return _Outcome(task.genre, task.seed, "no_flac", f"{body} (flac skipped)", str(out_dir))
-
-    consort: str = result.brief.consort or task.consort_default
-    render_flac(
-        human_mid=result.human_mid_path,
-        out_flac=result.note_path.with_suffix(".flac"),
-        consort=consort,
-    )
-    _prune_intermediates(result.note_path)
-    return _Outcome(task.genre, task.seed, "ok", f"{body}, consort={consort}", str(out_dir))
-
 
 def _genre_names() -> list[str]:
     """Sorted genre-preset stems (data/genres/*.yaml). Sorted => a reproducible
     seed assignment (genre i gets --seed + i)."""
     return sorted(p.stem for p in GENRES_DIR.glob("*.yaml"))
-
-
-def _run_survey(tasks: list[_Task]) -> list[_Outcome]:
-    """Compose+render every genre serially in a single worker process (the FLAC
-    render shells out to single-instance REAPER, so genres cannot run concurrently).
-    Resilience via the future's exception (L001: no try/except) -- a genre whose
-    compose or render raises is recorded as failed and the survey continues. Live
-    progress is logged as each genre completes."""
-    for var in _BLAS_THREAD_VARS:
-        os.environ.setdefault(var, "1")
-    os.environ["SERENDA_CS_SOLVE_WORKERS"] = "1"
-    outcomes: list[_Outcome] = []
-    with ProcessPoolExecutor(max_workers=1) as pool:
-        pending = [(t, pool.submit(_run_genre, t)) for t in tasks]
-        for t, future in pending:
-            failure: BaseException | None = future.exception()
-            if failure is None:
-                o: _Outcome = future.result()
-                _logger.info("OK   %-22s seed %d -> %s (%s)", o.genre, o.seed, o.out_dir, o.detail)
-                outcomes.append(o)
-                continue
-            text: str = str(failure)
-            reason: str = (text.splitlines()[0] if text else type(failure).__name__)[:180]
-            _logger.warning("FAIL %-22s seed %d -- %s", t.genre, t.seed, reason)
-            outcomes.append(_Outcome(t.genre, t.seed, "failed", f"failed: {reason}", t.out_dir))
-    return outcomes
 
 
 def _assert_home_key(key: str) -> None:
@@ -186,7 +73,7 @@ def _assert_home_key(key: str) -> None:
     )
 
 
-def _summary(outcomes: list[_Outcome], out: Path) -> str:
+def _summary(outcomes: list[Outcome], out: Path) -> str:
     """The survey dashboard: a status roll-up and one row per genre."""
     counts: dict[str, int] = {"ok": 0, "no_flac": 0, "failed": 0}
     for o in outcomes:
@@ -269,8 +156,8 @@ def main() -> int:
     genres: list[str] = _genre_names()
     selected: list[tuple[int, str]] = _select(genres, args.only)
     args.out.mkdir(parents=True, exist_ok=True)
-    tasks: list[_Task] = [
-        _Task(
+    tasks: list[Task] = [
+        Task(
             genre=g, seed=args.seed + i, out_dir=str(args.out / g), bars=args.bars,
             home_key=args.home_key, consort_default=args.consort,
             annotate=args.annotate, flac=args.flac,
@@ -281,7 +168,7 @@ def main() -> int:
         "composing %d genres into %s (%s)",
         len(tasks), args.out, "flac on" if args.flac else "score-only",
     )
-    outcomes: list[_Outcome] = _run_survey(tasks)
+    outcomes: list[Outcome] = run_survey(tasks)
     summary: str = _summary(outcomes, args.out)
     (args.out / "allgenres_summary.txt").write_text(summary, encoding="utf-8")
     print(summary, file=sys.stdout)   # deliberate CLI stdout (L016-exempt)

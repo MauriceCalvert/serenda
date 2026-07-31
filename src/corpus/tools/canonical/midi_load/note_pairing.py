@@ -1,25 +1,28 @@
-"""Per-chunk note pairing -- spec S8 clauses 2, 4, 5, 6, 8.
+"""Per-chunk note pairing -- SPEC section 8 clauses 2, 4, 5, 6, 8.
 
 Note identity at load is (channel, midiNote) WITHIN one chunk; chunks never share
-state (S8.4: two chunks that both use channel 0 must not truncate each other's
-unisons). A re-onset of a sounding identity closes the previous note at the new onset
-(`overlap_truncated`); a note-off with nothing sounding is an `orphan_note_off` tEvent
-row; a note still open at the chunk's end is closed there (`hanging`).
+state (SPEC section 8 clause 4: two chunks that both use channel 0 must not truncate
+each other's unisons). A re-onset of a sounding identity closes the previous note at
+the new onset (`overlap_truncated`); a note-off with nothing sounding is an
+`orphan_note_off` tEvent row; a note still open at the chunk's end is closed there
+(`hanging`).
 
-Junk versus release-doubt (S5): junk = the note should not sound (percussion /
-out_of_range / file-given zero_duration); release-doubt = a real note whose GATE is
-unreliable. They are mutually exclusive (schema CHECK) and junk wins: the gate of a
-note that should not sound at all is moot. `zero_duration` is only ever FILE-GIVEN
-(its note-off at its own onset tick); a zero length the loader synthesizes (same-tick
-truncation, chunk-end closure) is release-doubt only (S8.6).
+Junk versus release-doubt (SPEC section 5): junk = the note should not sound
+(percussion / out_of_range / file-given zero_duration); release-doubt = a real note
+whose GATE is unreliable. They are mutually exclusive (schema CHECK) and junk wins:
+the gate of a note that should not sound at all is moot. `zero_duration` is only ever
+FILE-GIVEN (its note-off at its own onset tick); a zero length the loader synthesizes
+(same-tick truncation, chunk-end closure) is release-doubt only (SPEC section 8
+clause 6).
 """
 from __future__ import annotations
 
 from corpus.tools.canonical.midi_load.load_rows import EventRow, NoteRow
 
-_PERCUSSION_CHANNEL = 9          # the GM drum channel (S5; operator-confirmed caveat)
+_PERCUSSION_CHANNEL = 9          # the GM drum channel (SPEC section 5; operator-
+                                 #   confirmed caveat)
 _PITCH_LO = 1                    # junk window: MIDI 0 or > 108 is a fixed absurdity,
-_PITCH_HI = 108                  # deliberately NOT a per-actuator compass (S5)
+_PITCH_HI = 108                  # NOT a per-actuator compass (SPEC section 5)
 
 
 def _junk_reason(*, channel: int, pitch: int, file_given_zero: bool) -> str | None:
@@ -64,8 +67,8 @@ class NotePairer:
 
         The order is SORTED, not insertion order: these notes share one release
         tick, so nothing in the file orders them, and a dict's insertion order is an
-        implementation artefact another conforming loader would not reproduce. Spec
-        S7 demands exactly that kind of determinism of `seq`; the same reasoning
+        implementation artefact another conforming loader would not reproduce. SPEC
+        section 7 demands exactly that determinism of `seq`; the same reasoning
         binds here, and invariant 10 compares row for row. (Measured: one source of
         1,884 -- the Wq.117 No.39 piece -- has two hanging notes in one chunk, so
         the difference is real, rare, and would surface as a false gate failure.)

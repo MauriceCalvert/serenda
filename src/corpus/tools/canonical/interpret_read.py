@@ -15,7 +15,7 @@ resolved per module are resolved ONCE:
     a movement whose metre the corpus refused carries no bar at all, rather than having one
     defaulted to 4/4. `bar_range` returns None for those, and the bar-keyed passes SKIP them
     and report the count. A key area over invented bars would be a Tier-2 label resting on
-    the exact S0 sin this corpus exists to retire.
+    the exact SPEC section 0 sin this corpus exists to retire.
 
 BARS RESTART AT 1 FOR EACH MOVEMENT (E2/E13). They used to be FILE-ABSOLUTE -- the third
 movement of a combined file opened at bar 214 -- because the bar axis was a property of the
@@ -102,9 +102,9 @@ def bar_range(rows: list[DecoNote]) -> tuple[int, int] | None:
 def by_stream(rows: list[DecoNote]) -> dict[int, list[DecoNote]]:
     """Notes grouped by ACTUATOR, each list in (offset, midi) order.
 
-    The read unit is the given actuator, not a voice: the voice surface was excised (spec
-    S4a) and the old code used the voice only as an opaque label, so every Tier-2 pass that
-    grouped by voice groups by actuator unchanged. Re-sorting is not optional -- the SQL
+    The read unit is the given actuator, not a voice: the voice surface was excised (SPEC
+    section 4a) and the old code used the voice as an opaque label, so every Tier-2 pass
+    that grouped by voice groups by actuator unchanged. Re-sorting is not optional -- the SQL
     order is an identity order, and anything indexing a neighbour needs a positional one
     (#0193).
     """
@@ -122,7 +122,7 @@ def lowest_stream(rows: list[DecoNote]) -> int | None:
     Replaces `bass_voice`, which asked the same question of the excised voice label. Mean
     pitch is what both old implementations used, so the substitution is faithful; where one
     actuator carries two lines its mean sits between them, which is the accepted cost of
-    reading streams (the separator was built, measured and refused -- spec S4a).
+    reading streams (the separator was built, measured and refused -- SPEC section 4a).
 
     MEAN PITCH, NEVER `tActuator.ordinal`. The ordinal is MIDI order and is explicitly NOT
     register (E7): over 1202 multi-actuator movements it runs top-line-first in 787 and

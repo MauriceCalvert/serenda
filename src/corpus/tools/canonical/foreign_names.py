@@ -3,8 +3,8 @@
 `bach_catalogue.yaml` holds BWV only, so these works are identified from the filename and
 carry `catalog_row` NULL: the filename is their whole provenance, and saying so is
 honest where inventing a catalogue row would not be. Identifying them at all is what
-keeps "JSB only" a QUERY over `tWork.catalog` rather than a deletion -- the S4 lesson
-that cost 223 pieces.
+keeps "JSB only" a QUERY over `tWork.catalog` rather than a deletion -- the SPEC
+section 4 lesson that cost 223 pieces.
 
 Pure string work: this module returns catalogue keys, never SourceName rows, so it
 stays free of the assembly in source_names (no import cycle).

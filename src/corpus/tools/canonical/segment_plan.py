@@ -1,4 +1,4 @@
-"""Pure planning for phase 2: what movements and windows a source claims (design S2).
+"""Pure planning for phase 2: what movements and windows a source claims (POP section 2).
 
 Nothing here writes; ``plan_source`` turns one source's parsed name plus its given
 facts (max tick, marker rows) into a MovementClaim list, and ``movement_from_claims``
@@ -50,7 +50,7 @@ class SourceReject:
 
 def usable_markers(markers: tuple[MarkerRow, ...], *,
                    rules: MovementRules) -> tuple[MarkerRow, ...]:
-    """Markers whose text is a plausible movement label (design S2d junk filter).
+    """Markers whose text is a plausible movement label (POP section 2d junk filter).
 
     One marker per tick: a multi-track export repeats the same label on several
     chunks, and two labels at one tick cannot both open a window. First in
@@ -79,7 +79,7 @@ def plan_single(*, name: SourceName, ordinal: int, authority: str, confidence: f
 def plan_marker_windows(*, name: SourceName, markers: tuple[MarkerRow, ...],
                         max_tick: int, confidence: float, expected: int | None,
                         cap: int) -> SourcePlan:
-    """Consecutive label ticks become half-open windows (design S2d)."""
+    """Consecutive label ticks become half-open windows (POP section 2d)."""
     if len(markers) < _MIN_MARKERS:
         return SourcePlan(claims=(), unsegmented_reason="combined: no usable labels")
     if len(markers) > cap:

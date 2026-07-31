@@ -400,12 +400,6 @@ versa. Turn it up for a countersubject that visibly balances and mirrors
 the subject, the two lines see-sawing against each other; turn it down and
 it's freer to shadow the subject's direction.
 
-<!-- knob: data/rules/sg_tunables.yaml::stepwise_bonus -->
-**CS stepwise motion `(40)`** — How smoothly the countersubject moves.
-Turn it up for a flowing, mostly-stepwise line gliding beneath an angular
-subject; turn it down to let the countersubject be as jumpy as the subject
-itself.
-
 <!-- knob: data/rules/sg_tunables.yaml::cs_max_descent_diatonic -->
 **CS max descent `(3)`** — How far the countersubject is allowed to sink,
 overall, below where it started (about a third). It keeps the line from
@@ -502,13 +496,6 @@ range of possible openings, so one piece opens quite differently from the
 next; keep it lower and it works from a narrower set, so openings start to
 resemble one another across pieces.
 
-<!-- knob: data/rules/sg_tunables.yaml::kopfmotiv_quality_threshold -->
-**kopfmotiv quality min `(0.80)`** — How choosy Sérenda is about an
-opening gesture before it will use one. Set it high and only its most
-polished openings pass, so themes begin with real poise; set it low and
-rougher, more surprising openings get through. Set it very high and it may
-struggle to find any opening it considers good enough.
-
 <!-- knob: data/rules/sg_tunables.yaml::kopfmotiv_span_fugue -->
 **kopfmotiv span fugue `(5)`** — The widest range a *fugue* theme's
 opening may cover — about a sixth. Fugue openings are kept deliberately
@@ -528,12 +515,6 @@ rein them in.
 makes a theme sound static and obvious before it's begun. Allow more for
 grounded, fanfare-like openings; keep it at one for openings that get
 moving straight away.
-
-<!-- knob: data/rules/sg_tunables.yaml::kopfmotiv_top_k -->
-**kopfmotiv top-k `(5)`** — How many of its favourite openings Sérenda
-carries forward to develop into full themes. Few means it commits to its
-top one or two ideas; many means it explores a wider range of openings for
-each piece (and takes a little longer to do it).
 
 <!-- knob: data/rules/sg_tunables.yaml::km_max_notes_offset -->
 **kopfmotiv head-note ceiling `(3)`** — How many notes the opening gesture
@@ -591,17 +572,20 @@ starts to resist. This is the hinge the two controls above pivot around.
 Raise it (and the hard ceiling below) to breed genuinely rangy, sweeping
 themes.
 
+<!-- knob: data/rules/sg_tunables.yaml::stepwise_weight -->
+**stepwise weight (subject + CS) `(40)`** — How strongly the lines are
+steered to move by step. This is ONE lever driving BOTH voices: the theme
+takes it scaled by the affect's own preference for stepwise motion (lament
+walks more than joy), and the countersubject takes the same setting flat.
+Turn it up for smoother, more singable themes and a flowing, mostly-stepwise
+countersubject gliding beneath them; turn it down and both lines are free to
+leap, the countersubject as jumpy as the theme itself. The natural partner
+to the leap control above.
+
 <!-- knob: data/rules/sg_tunables.yaml::subject_max_span_diatonic -->
 **subject max span `(14)`** — The widest a theme is ever allowed to range
 — two octaves. A theme broader than this is refused outright. A safety
 limit; you'll rarely need to lower it.
-
-<!-- knob: data/rules/sg_tunables.yaml::subject_step_weight -->
-**subject stepwise weight `(40)`** — How strongly the theme is steered to
-move by step, taking its cue from the affect's own preference for stepwise
-motion (lament walks more than joy). Turn it up for smoother, more singable
-themes; turn it down to let the theme leap more freely. The natural
-partner to the leap control above.
 
 <!-- knob: data/rules/sg_tunables.yaml::tonic_max_recurrence -->
 **tonic recurrence max `(2)`** — How often the theme may return to the
@@ -613,88 +597,39 @@ allow less to force the theme to keep moving away from home.
 
 ## Panel: subject · pair scoring
 
-*How Sérenda chooses between finished theme-and-countersubject pairings,
-and a few important controls hidden under "show all."*
-
-<!-- knob: data/rules/sg_tunables.yaml::complementarity_min -->
-**complementarity min `(0.3)`** — How strictly the theme and its
-countersubject must take turns — one moving while the other holds. Turn it
-up and the two lines interlock like gears, each filling the other's
-silences; leave it low and they may move in lock-step, which sounds dull.
-Raise it for livelier interplay.
+*How hard Sérenda looks before it settles on a finished
+theme-and-countersubject pairing, plus the three span controls hidden under
+"show all."*
 
 <!-- knob: data/rules/sg_tunables.yaml::phase3_subject_cap -->
 **subjects per kopfmotiv `(30)`** — How many complete themes Sérenda
 writes from each opening before keeping the best one. More gives a
 better-chosen theme but takes longer; fewer is quicker but less considered.
 
-<!-- knob: data/rules/sg_tunables.yaml::reject_crossed_minor_second -->
-**reject crossed minor second `(1)`** *(show all — the on-screen note for
-this one is wrong; this is its real meaning)* — When on, Sérenda throws
-out any pairing where the lower voice rises to sound a *semitone above* the
-upper — a particular grinding half-step clash the ear catches at once.
-Tellingly, a crossed whole-step and an ordinary uncrossed semitone are
-both left alone; only this crossed half-step offends. Leave it on unless
-you specifically want to hear that clash.
-
 <!-- knob: data/rules/sg_tunables.yaml::line_span_soft_target -->
-**line span soft target `(13)`** *(show all — on-screen note also wrong)*
-— How wide a combined stretch the two voices are encouraged to stay within
-during a statement. Keep it narrow for pairings that sit comfortably under
-the hands; allow more and the two lines may spread further apart.
+**line span soft target `(13)`** *(show all)* — How wide a combined stretch
+the two voices are encouraged to stay within during a statement. Keep it
+narrow for pairings that sit comfortably under the hands; allow more and the
+two lines may spread further apart.
 
 <!-- knob: data/rules/sg_tunables.yaml::line_span_excess_penalty -->
-**line span excess penalty `(25)`** *(show all — on-screen note also
-wrong)* — How firmly Sérenda holds the two voices within that comfortable
-stretch. Turn it up and they rarely spread beyond it; turn it down and
-they wander wider when the music tempts them.
+**line span excess penalty `(25)`** *(show all)* — How firmly Sérenda holds
+the two voices within that comfortable stretch. Turn it up and they rarely
+spread beyond it; turn it down and they wander wider when the music tempts
+them.
 
 <!-- knob: data/rules/sg_tunables.yaml::line_span_safety_ceiling -->
-**line span safety ceiling `(16)`** *(show all — on-screen note also
-wrong)* — The widest the two voices together are ever allowed to spread;
-anything wider is refused, so both lines stay playable. A safety limit, not
-a matter of taste.
+**line span safety ceiling `(16)`** *(show all)* — The widest the two voices
+together are ever allowed to spread; anything wider is refused, so both lines
+stay playable. A safety limit, not a matter of taste.
 
-<!-- knob: data/rules/sg_tunables.yaml::fugue_weights.0 -->
-<!-- knob: data/rules/sg_tunables.yaml::fugue_weights.1 -->
-<!-- knob: data/rules/sg_tunables.yaml::fugue_weights.2 -->
-<!-- knob: data/rules/sg_tunables.yaml::fugue_weights.3 -->
-<!-- knob: data/rules/sg_tunables.yaml::fugue_weights.4 -->
-<!-- knob: data/rules/sg_tunables.yaml::fugue_weights.5 -->
-**fugue weights `[0.30, 0.25, 0.20, 0.12, 0.08, 0.05]`** *(show all — six
-values)* — Which qualities matter most when Sérenda chooses a *fugue*
-theme. The six, in order, are: how well the opening overlaps with itself
-(stretto — the heaviest for a fugue); whether the pairing still sounds good
-with the voices swapped top to bottom; how gracefully the theme survives
-being answered at the fifth; whether the theme's two halves are distinct
-enough to develop separately; how well-shaped the line simply is; and how
-well the material survives being repeated at other pitches. They share a
-fixed budget of emphasis, so favouring one eases another — push the first
-up for a stretto-obsessed fugue, the fifth up to prize sheer melodic
-beauty.
-
-<!-- knob: data/rules/sg_tunables.yaml::invention_weights.0 -->
-<!-- knob: data/rules/sg_tunables.yaml::invention_weights.1 -->
-<!-- knob: data/rules/sg_tunables.yaml::invention_weights.2 -->
-<!-- knob: data/rules/sg_tunables.yaml::invention_weights.3 -->
-<!-- knob: data/rules/sg_tunables.yaml::invention_weights.4 -->
-<!-- knob: data/rules/sg_tunables.yaml::invention_weights.5 -->
-**invention weights `[0.30, 0.25, 0.18, 0.12, 0.10, 0.05]`** *(show all —
-six values)* — The same six qualities, but ranked for an *invention*:
-here, surviving repetition at other pitches leads (inventions live on
-sequences), with self-overlap dropping to last (inventions don't need it).
-Same trade-off — favouring one quality eases the rest. This is how you tell
-Sérenda what an invention should be good at, as distinct from a fugue.
-
-<!-- knob: data/rules/sg_tunables.yaml::gesture_mode_congruence_weight -->
-**gesture mode congruence weight `(0.0)`** *(show all)* — Only matters when
-ready-made head gestures are in play (gesture pool bias above zero). Each
-borrowed gesture remembers the mode — bright major or shadowed minor — it
-was mined from; this leans Sérenda toward gestures whose remembered mood
-matches the current piece's. At zero it leans not at all and any fitting
-gesture is as welcome as any other. Turn it up for openings whose character
-chimes with the affect; it only nudges the ranking, and never overrides the
-rules of consonance and voice-leading.
+*Four controls that used to live in this panel are gone, not hidden. The
+crossed-minor-second reject is now always on (it was ear-settled, and its
+"off" position only restored a clash nobody wanted); the gesture
+mode-congruence lean multiplied data that does not exist; the pairing
+complementarity floor never bit; and the six-value fugue/invention weight
+vectors are now fixed diagnostics inside the program, not settings. Knob
+diet, 2026-07-21.*
 
 ---
 

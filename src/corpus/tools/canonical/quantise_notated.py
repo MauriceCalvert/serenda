@@ -1,4 +1,4 @@
-"""The notated-duration table and its lookups (population design S4b).
+"""The notated-duration table and its lookups (POP section 4b).
 
 Values in whole notes: binary {2^-k}, dotted {3*2^-k}, and the triplet family
 {1/(3*2^k), 2/(3*2^k), 4/(3*2^k)}, clipped to [1/64, 2]. **Double dots are

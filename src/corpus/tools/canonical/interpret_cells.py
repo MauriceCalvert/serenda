@@ -4,7 +4,7 @@ Ported from the retired `analysis/interpret/cells.py`. Two changes, both forced 
 
   * a cell is an n-gram of consecutive melodic intervals within one STREAM (the given
     `(track, channel)` read unit), not within a voice line -- the voice surface was excised
-    (spec S4a);
+    (SPEC section 4a);
   * `df` counts MOVEMENTS, not pieces. The unit changed, so the name had to: the corpus holds
     1,226 canonical movements, and calling them pieces is how a stale reader convinces itself
     the ids are the old ones.

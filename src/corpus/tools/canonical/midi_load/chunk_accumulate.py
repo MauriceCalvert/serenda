@@ -2,7 +2,7 @@
 
 Each SMF message type routes to the table it belongs in: notes to the per-chunk
 pairer, the three metre/tempo/key types to their own tables, end_of_track to the
-chunk bound, and everything else to the OPEN tEvent roster (spec S7). The single
+chunk bound, and everything else to the OPEN tEvent roster (SPEC section 7). The single
 remaining conditional is inside `_note_on`, where velocity 0 means note_off -- a
 property of one message type, not a dispatch over many.
 """

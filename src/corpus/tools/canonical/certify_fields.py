@@ -97,8 +97,12 @@ RULES: tuple[FieldRule, ...] = (
     _r("tWork", "catalog",
        domain="EXISTS (SELECT 1 FROM tCatalog c WHERE c.catalog = x.catalog)"),
     _r("tWork", "catalog_number", domain=_TEXT_NONEMPTY.format(c="catalog_number")),
-    # '' is legal: a work identified only by its filename has no catalogue title, and
-    # S10.2 keeps those stubs rather than inventing one.
+    # '' is legal: a work identified only by its filename has no catalogue title (POP
+    # section 1b, operator ruling D1) and SPEC section 9's "no metadata may be a fix"
+    # forbids inventing one. The stub's own gate is invariant 11's reject fixture -- an
+    # untitled work that still carries catalogue data (SPEC section 11). (The citation
+    # here used to be the RETIRED invariant 2, whose partition-over-windows argument no
+    # section states any more; see the SPEC section 10 preamble.)
     _r("tWork", "title"),
     _r("tWork", "section"),
     _r("tWork", "genre"),
@@ -202,7 +206,7 @@ RULES: tuple[FieldRule, ...] = (
     _r("tNote", "Offset", licence="x.quantise_stamp IS NULL", domain="x.Offset >= 0"),
     _r("tNote", "Duration", licence="x.quantise_stamp IS NULL", domain="x.Duration >= 0"),
     # bar/beat are withheld EXACTLY where the movement carries no metre -- a refusal, not
-    # a gap, and the S0 sin this corpus exists to retire is filling it with 4/4.
+    # a gap; the SPEC section 0 sin this corpus exists to retire is filling it with 4/4.
     _r("tNote", "bar", licence=_NO_MOVEMENT_METRE.format(c="bar"),
        domain="x.bar >= 1"),
     _r("tNote", "beat", licence=_NO_MOVEMENT_METRE.format(c="beat"),
@@ -520,7 +524,7 @@ def check_fields(conn: sqlite3.Connection) -> tuple[list[Violation], list[str]]:
     return found, [f"field rules: {len(rules)} columns declared ({layered}), "
                    f"{len(rules) - licensed} must never be NULL, "
                    f"{licensed} NULL-licensed",
-                   f"untitled catalogue stubs (legal, S10.2): {stubs}"]
+                   f"untitled catalogue stubs (legal -- the invariant that once forbade them was retired with tEncoding): {stubs}"]
 
 
 def _check_coverage(conn: sqlite3.Connection, *,

@@ -1,9 +1,10 @@
 """Tier-2 tables + views, keyed to movements and ACTUATORS (phase 9).
 
 Replaces the seven per-layer `*_schema.py` modules of the retired `analysis/interpret/`,
-which keyed on `piece` and `voice` -- both gone (spec S4a/S13). One module because the layer
-is one schema: seven files each holding one CREATE TABLE made the parallel-table design look
-like seven designs, and `decorate_schema` already sets the precedent of one home per tier.
+which keyed on `piece` and `voice` -- both gone (SPEC sections 4a and 13). One module
+because the layer is one schema: seven files each holding one CREATE TABLE made the
+parallel-table design look like seven designs, and `decorate_schema` already sets the
+precedent of one home per tier.
 
 TIER 2 IS A DATED SNAPSHOT, NOT A DERIVATION. Every row carries `method` + `confidence` +
 `run_date` instead of a `tDerivation` stamp, and that is deliberate (E008): a derivation id
@@ -91,7 +92,7 @@ _TABLES: tuple[tuple[str, str], ...] = (
      "ref_lo REAL NOT NULL, ref_hi REAL NOT NULL, "
      "method TEXT NOT NULL, confidence REAL NOT NULL, run_date TEXT NOT NULL"),
     # T6 -- one classification row per movement. Named tMovementClass, not tPieceClass:
-    # the word `piece` is poisoned in this corpus (S12) precisely so a stale reader fails
+    # the word `piece` is poisoned in this corpus (SPEC section 12) so a stale reader fails
     # loudly instead of misjoining ids.
     ("tMovementClass",
      "movement INTEGER PRIMARY KEY REFERENCES tMovement(ID), form_type TEXT NOT NULL, "

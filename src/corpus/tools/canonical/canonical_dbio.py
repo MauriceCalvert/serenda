@@ -8,8 +8,8 @@ configuration cannot arise at all: a killed build leaves a self-healing ``-journ
 never a ``-wal`` that rewrites a later copy.
 
 ``ran_at`` is always INJECTED by the caller (the runner passes the wall clock, tests
-pass a fixed string): the S11 byte-identical re-load gate covers every table, so no
-module below the runner may read a clock (A008).
+pass a fixed string): the SPEC section 11 byte-identical re-load gate covers every
+table, so no module below the runner may read a clock (A008).
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def create_db(db_path: str) -> sqlite3.Connection:
     """Create a fresh canonical DB at ``db_path``; refuses to overwrite an existing one."""
     assert not os.path.exists(db_path), (
         f"target already exists: {db_path!r}. The canonical corpus is built from "
-        f"scratch (spec S0); delete the file and its sidecars, then re-run."
+        f"scratch (SPEC section 0); delete the file and its sidecars, then re-run."
     )
     for suffix in _SIDECARS[1:]:
         stale = db_path + suffix

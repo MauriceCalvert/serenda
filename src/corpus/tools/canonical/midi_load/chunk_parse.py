@@ -1,12 +1,13 @@
-"""One walk over one chunk's messages -> ChunkRows (pure; spec S8 clauses 1-8).
+"""One walk over one chunk's messages -> ChunkRows (pure; SPEC section 8 clauses 1-8).
 
 The per-message routing is a table in chunk_accumulate (A001); this module owns the
 walk, the chunk bound and the assembly. The chunk's end is its end_of_track event's
 absolute tick; a chunk lacking end_of_track (tolerated by readers) uses its last
-event's tick (S8.5). tTrack.name is the FIRST track_name event's text as a convenience
-copy -- every track_name event ALSO lands in tEvent, so nothing is first-wins-lost.
+event's tick (SPEC section 8 clause 5). tTrack.name is the FIRST track_name event's text
+as a convenience copy -- every track_name event ALSO lands in tEvent, so nothing is
+first-wins-lost.
 
-tTrack.junk_reason for a soundless chunk (S5 founding cases, made mechanical):
+tTrack.junk_reason for a soundless chunk (SPEC section 5 founding cases, made mechanical):
 'meta_only' when every content message is meta (the conductor / sequencer-template
 case), else 'no_notes' -- which also covers a chunk carrying only channel traffic
 (CC, program changes) that never sounds.

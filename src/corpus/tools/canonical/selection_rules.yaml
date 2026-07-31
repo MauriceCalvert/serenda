@@ -1,14 +1,17 @@
-# Canonical-selection rule table (spec S6; A003 -- canonical_select.py executes this
-# and hard-codes no rule). Ordered: the first rule producing a UNIQUE winner decides,
+# Canonical-selection rule table (SPEC section 6; A003 -- canonical_select.py executes
+# this and hard-codes no rule). Ordered: the first rule producing a UNIQUE winner decides,
 # and the rule's `reason` is what lands in tEncoding.canonical_reason.
 #
-# S14 (written-out repeats are not modelled) forbids any rule keying on note count or
-# duration: an encoding with a written-out repeat must not read as RICHER. Every
+# SPEC section 14 (written-out repeats are not modelled) forbids any rule keying on
+# note count or duration: an encoding with a repeat must not read as RICHER. Every
 # count below is therefore a ratio over `notes` -- the rule loader REFUSES a bare
 # count key, so this constraint is mechanical rather than remembered.
 rules:
-  # A hand-pinned choice, immune to recomputation (S6, S10.5). The pins live in
-  # operator_pins.yaml; nothing else may overwrite a row whose reason is 'operator'.
+  # A hand-pinned choice, immune to recomputation (SPEC section 6 clause 4). The pins
+  # live in operator_pins.yaml; nothing else may overwrite a row whose reason is
+  # 'operator'. NO invariant enforces that any more -- the gate was the former
+  # invariant 5 and it went with certify_agreement.py (SPEC section 10 invariant 8;
+  # finding 0222). See the head of operator_pins.yaml.
   - reason: operator
     kind: operator
 
@@ -16,8 +19,8 @@ rules:
   - reason: only_file
     kind: only_file
 
-  # The quality vector, in the order S6 argues for: grid provenance first (it says
-  # how the source was typeset), then how much repair the encoding would need, then
+  # The quality vector, in the order SPEC section 6 argues for: grid provenance first
+  # (it says how the source was typeset), then how much repair the encoding needs, then
   # whether its metre survived, then the gate tool, then where the expression lives.
   - reason: quantise_quality
     kind: ranked
@@ -32,9 +35,12 @@ rules:
       # order (1/480 is finer than 1/192, so 480 is the better tool), while 0 must
       # outrank every non-zero value and -1 belongs at the bottom. One ascending
       # integer key cannot express that, and a key that looks sensible while ordering
-      # backwards is worse than no key at all. It stays a per-source diagnostic and a
-      # certify agreement check (S10.6); the spec's "good = 0" gloss is honoured by
-      # reporting it, not by mis-sorting on it.
+      # backwards is worse than no key at all. It stays a per-source diagnostic; the
+      # spec's "good = 0" gloss is honoured by reporting it, not by mis-sorting on it.
+      # (This used to name a certify AGREEMENT check as well. There is none: the former
+      # invariant 6 compared gate_constant across a source's encodings, and it went with
+      # certify_agreement.py and tEncoding -- SPEC section 10 invariant 6 is now the
+      # junk-preferred-movement gate. Finding 0222 records the loss.)
       - {column: onset_dispersion, order: asc}
       # (The former `tempo_events` key is GONE. It preferred expression in the tempo
       # MAP over expression baked into onsets, and tempo is dropped entire (E13):
@@ -42,7 +48,7 @@ rules:
       # tracks state different tempi at once, is rubato painted in by a sequencer.
       # There is nothing left for the key to read.)
 
-  # (The former `most_voices` rule is GONE -- voice excision, spec S4, 2026-07-29. It
+  # (The former `most_voices` rule is GONE -- voice excision, SPEC section 4, 2026-07-29. It
   # ranked on a count of INFERRED lines that no pass ever wrote, and decided 0 of
   # 1,226 selections; the separator that would have written it degraded every axis it
   # was measured against, finding 0209. Actuator count (`tracks`) is the certain
@@ -55,7 +61,7 @@ rules:
     kind: named_source
 
   # Deterministic last resort: identity, never content. It writes its OWN reason,
-  # `path_order` (operator ruling D5, 2026-07-28; the spec's S6 roster is widened in
+  # `path_order` (operator ruling D5, 2026-07-28; SPEC section 6's roster is widened in
   # the same commit) -- writing `quantise_quality` here would claim quality decided a
   # tie that quality did not break, and a consumer reading the reason column would be
   # told something false about how the choice was made.

@@ -1,7 +1,7 @@
 """The movement's OCCASION -- its named musical form -- read, never inferred (Tier 2, T6).
 
 The retired T6 classifier took this from `tMeta.occasion`, a per-piece key-value row in
-`bach.db`. Both are gone: `tMeta` was retired as a bag that cannot be constrained (spec S9), and
+`bach.db`. Both are gone: `tMeta` was retired as a bag that cannot be constrained (SPEC section 9), and
 the occasion has no column in the canonical schema. So the question the re-key had to answer is
 what the corpus can actually STATE about a movement's form. Two things can, and both are given:
 

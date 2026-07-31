@@ -1,4 +1,4 @@
-"""Grid recognition over integer ticks (population design S4a).
+"""Grid recognition over integer ticks (POP section 4a).
 
 An onset either FITS a grid or it does not -- there is no epsilon and no snapping
 ("recognition reads the rational a value already is"). Over ticks the test is exact

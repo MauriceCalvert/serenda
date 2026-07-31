@@ -1,19 +1,20 @@
-"""The selection rule engine: data in, one winner out (A001/A003, spec S6).
+"""The selection rule engine: data in, one winner out (A001/A003, SPEC section 6).
 
 Loads selection_rules.yaml into frozen rule objects and applies them in order to a
 (work, ordinal) set's candidate movements -- the set E18 makes a QUERY rather
 than a stored fusion. The engine knows five KINDS, each a small pure function; adding a
 criterion means adding a rule to the YAML, never an elif here.
 
-The `most_voices` kind is GONE with the voice excision (spec S4, 2026-07-29). It
+The `most_voices` kind is GONE with the voice excision (SPEC section 4, 2026-07-29). It
 ranked on a count of inferred lines, and the criterion it wanted -- "more of the
 music resolved" -- was never measurable: it decided 0 of 1,226 selections while the
 column stayed NULL, and the pass that would have filled it degraded every axis it was
 measured against (finding 0209). `tracks` remains as the certain, GIVEN actuator
-count, admitted only as a ratio (S14) like every other count key.
+count, admitted only as a ratio (SPEC section 14) like every other count key.
 
-S14 is enforced at LOAD: a ranked key naming a raw count column without `ratio: true`
-is refused, because an encoding with a written-out repeat must not read as richer.
+SPEC section 14 is enforced at LOAD: a ranked key naming a raw count column without
+`ratio: true` is refused, because an encoding with a written-out repeat must not read
+as richer.
 """
 from __future__ import annotations
 
@@ -42,7 +43,7 @@ RANKABLE = frozenset({"grid_class", "onsets_displaced", "duration_doubt",
                       "notes", "actuators", "is_junk"})
 _KINDS = ("operator", "only_file", "ranked", "named_source",
           "fallback_lowest_file_id")
-_BWV_PREFIX = "bwv"          # the bare-catalogue filename family (design S1b)
+_BWV_PREFIX = "bwv"          # the bare-catalogue filename family (POP section 1b)
 
 
 @dataclass(frozen=True)
@@ -90,7 +91,7 @@ def _rank_key(*, raw: dict, path: str) -> RankKey:
     )
     assert column not in _COUNT_COLUMNS or ratio, (
         f"{path}: ranked key {column!r} is a raw count. Written-out repeats are not "
-        f"modelled (spec S14), so a longer encoding must not read as better -- give "
+        f"modelled (SPEC section 14), so a longer encoding must not read as better -- give "
         f"the key 'ratio: true' so it is measured per note, or drop it."
     )
     order = str(raw.get("order", "asc"))

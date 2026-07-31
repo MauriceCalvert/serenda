@@ -1,5 +1,11 @@
-# Operator-pinned canonical encodings (spec S6: `operator` is hand-pinned and IMMUNE
-# to recomputation -- S10.5 gates that a recompute never overwrites one).
+# Operator-pinned canonical encodings (SPEC section 6 clause 4: `operator` is hand-pinned
+# and IMMUNE to recomputation).
+#
+# NOTHING GATES THAT TODAY. The check was the former invariant 5, and it went with
+# certify_agreement.py when the entity-model rewrite landed -- SPEC section 10 invariant 8
+# says so in as many words, and finding 0222 records the loss. SPEC section 6 clause 4
+# still cites "inv 5"; that citation is itself stale, since invariant 5 is now the
+# one-preferred-reading-per-set gate. The rule stands; only its enforcement is absent.
 #
 # Format: one entry per pinned movement.
 #   pins:

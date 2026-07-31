@@ -1,4 +1,4 @@
-"""Lab core checks — knob scan, dotted-path patching, manifest build,
+"""Lab core checks - knob scan, dotted-path patching, manifest build,
 shadow construction, .note parsing. The shadow checks build a real
 shadow tree (under output/lab/, gitignored) and assert the live files
 are untouched."""
@@ -95,6 +95,18 @@ def check_manifest_dedup_across_groups_same_file() -> None:
     assert len(solver_ids) == len(set(solver_ids)), (
         "the same knob id must not appear twice across solver groups"
     )
+
+
+def check_manifest_dedup_by_knob_id_across_all_groups() -> None:
+    # The sibling check above only inspects groups whose own file is the
+    # solver config, so it cannot see a knob curated twice via a cross-file
+    # `file:` entry (#0178: stepwise_weight is reachable from both the
+    # subject_line and countersubject widgets and must be curated in ONE).
+    # A duplicate id would render two sliders writing the same override key.
+    m: dict = lab_core.build_manifest(affect="Klage", genre="fugue")
+    ids: list[str] = [k["id"] for g in m["groups"] for k in g["knobs"]]
+    dupes: set[str] = {i for i in ids if ids.count(i) > 1}
+    assert not dupes, f"knob ids emitted more than once across widgets: {dupes}"
 
 
 def check_split_overrides() -> None:
@@ -203,7 +215,19 @@ def check_manifest_subject_groups() -> None:
     line_keys: set[str] = {k["key"] for k in groups["subject_line"]["knobs"]}
     assert "figure_weight" in line_keys
     pair_keys: set[str] = {k["key"] for k in groups["subject_pair"]["knobs"]}
-    assert "fugue_weights.0" in pair_keys, "weight vectors must surface via scan"
+    # The knob diet (2026-07-21) moved the fugue/invention weight vectors out
+    # of sg_tunables.yaml into subject_scorer.py literals, so the scan_rest
+    # remainder of the pair widget is now the line-span trio. Assert it is
+    # genuinely SCANNED (curated False), or the check would still pass if the
+    # widget curated it and scan_rest had quietly stopped working.
+    assert "line_span_soft_target" in pair_keys, (
+        "uncurated sg_tunables leaves must surface via scan_rest"
+    )
+    by_key: dict[str, dict] = {k["key"]: k for k in groups["subject_pair"]["knobs"]}
+    assert by_key["line_span_soft_target"]["curated"] is False, (
+        "line_span_soft_target must reach the pair widget through scan_rest, "
+        "not as a curated entry"
+    )
     # CS knobs must not linger in any subject group's show-all.
     for gid in ("subject_kopfmotiv", "subject_line", "subject_pair"):
         keys: set[str] = {k["key"] for k in groups[gid]["knobs"]}
@@ -215,7 +239,7 @@ def check_manifest_subject_groups() -> None:
 def check_countersubject_gathers_both_files() -> None:
     # The countersubject widget pulls its two suspension gates from
     # cs_weights.yaml and the CS objective/span knobs from
-    # sg_tunables.yaml — one widget, two files, each knob keeping its
+    # sg_tunables.yaml - one widget, two files, each knob keeping its
     # own file identity in the id.
     m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
     groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
@@ -234,27 +258,33 @@ def check_countersubject_gathers_both_files() -> None:
 
 
 def check_leap_diet_knobs_curated_with_audition_ranges() -> None:
-    # The OD-2 audition needs all three levers reachable: the
-    # subject_step_weight and leap_bonus levers live in the subject ·
-    # line widget; the wired CS stepwise_bonus now lives in the
-    # countersubject widget. All three must be curated with a range
-    # wide enough for the shortlist.
+    # The OD-2 audition needs both levers reachable. The knob diet
+    # (2026-07-21) merged the former subject_step_weight and the CS
+    # stepwise_bonus into ONE stepwise_weight driving both voices, so the
+    # widgets must offer it exactly once, alongside leap_bonus, each with a
+    # range wide enough for the shortlist.
     m: dict = lab_core.build_manifest(affect="Klage", genre="invention")
     groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
     by_key: dict[str, dict] = {}
     for gid in ("subject_line", "countersubject"):
         by_key.update({k["key"]: k for k in groups[gid]["knobs"]})
-    for key in ("subject_step_weight", "stepwise_bonus", "leap_bonus"):
+    for key in ("stepwise_weight", "leap_bonus"):
         assert key in by_key, f"{key} missing from the subject/CS widgets"
         assert by_key[key]["curated"] is True
         assert by_key[key]["max"] >= 60, (
             f"{key} range too small for the OD-2 shortlist"
         )
+    # The retired names must not come back: either one re-curated would
+    # reintroduce a knob sg_tunables.yaml no longer carries.
+    for gone in ("subject_step_weight", "stepwise_bonus"):
+        assert gone not in by_key, (
+            f"{gone} was merged into stepwise_weight by the knob diet"
+        )
 
 
 def check_gesture_bias_knob_accepts_fractions() -> None:
     # Phase S S1: the audition sweeps 0..1 in 0.05 steps, and the lab
-    # coerces override values to the YAML default's type — the default
+    # coerces override values to the YAML default's type - the default
     # must therefore be a FLOAT (0.0, not 0), or every fractional
     # setting dies with "Integer knob cannot take fractional value".
     import yaml as _yaml
@@ -302,7 +332,7 @@ def check_has_at_presence() -> None:
 def check_build_manifest_every_genre_loads() -> None:
     # Regression for #0082: the genre widget's curated subject_length_bars
     # knob is absent from figuration/variation genres by design. build_manifest
-    # must omit it there, not abort — every genre must produce a manifest.
+    # must omit it there, not abort - every genre must produce a manifest.
     for genre in ("chaconne", "fugue", "invention",
                   "minuet", "prelude"):
         m: dict = lab_core.build_manifest(affect="Sehnsucht", genre=genre)
@@ -360,16 +390,10 @@ def check_archetype_applicable_tracks_composition_model() -> None:
 
 def check_manifest_carries_archetype_applicable() -> None:
     # The manifest surfaces the flag so the UI can grey the toolbar control.
-    # invention is imitative -> applicable True. (Guarded against the unrelated
-    # MANUAL.md gap by being skipped if build_manifest cannot run here.)
-    import pytest
-
-    try:
-        m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
-    except AssertionError as exc:
-        if "MANUAL.md" in str(exc):
-            pytest.skip("build_manifest blocked by unrelated MANUAL.md gap")
-        raise
+    # invention is imitative -> applicable True. The skip guard that used to
+    # swallow a MANUAL.md gap here is gone (#0178): the manifest and the manual
+    # now name the same post-diet knobs, so build_manifest must simply work.
+    m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
     assert m["archetype_applicable"] is True
 
 
@@ -413,16 +437,9 @@ def check_genre_consort_meta_rejects_unknown_genre() -> None:
 
 def check_manifest_carries_genre_consort_context() -> None:
     # The manifest surfaces the consort facts so the UI can populate and grey
-    # the toolbar control. (Skipped if build_manifest is blocked by the unrelated
-    # MANUAL.md gap, exactly as the archetype-flag check is.)
-    import pytest
-
-    try:
-        m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
-    except AssertionError as exc:
-        if "MANUAL.md" in str(exc):
-            pytest.skip("build_manifest blocked by unrelated MANUAL.md gap")
-        raise
+    # the toolbar control. The MANUAL.md skip guard is gone (#0178), exactly as
+    # for the archetype-flag check.
+    m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
     assert m["genre_voice_count"] == 2
     assert m["genre_consort"] is None
     assert m["genre_has_instrumentation"] is False

@@ -3,7 +3,7 @@
 Replaces the retired `analysis/decoration/rows.py`, which read the retired cleaning fork's
 corpus and keyed on `tNote.voice`. Both are gone: the corpus is `canonical.db` and the
 voice surface was
-excised 2026-07-29 (spec S4a). **The read unit is the ACTUATOR** -- one producer of
+excised 2026-07-29 (SPEC section 4a). **The read unit is the ACTUATOR** -- one producer of
 sound, a hand, a manual, a pedalboard, a player -- which is GIVEN rather than inferred.
 Every decorator that grouped by voice groups by actuator instead: the old code used the
 voice only as an opaque label (lowest-mean-pitch picks the bass, pitch comparison picks
@@ -106,8 +106,8 @@ def movement_metre(conn: sqlite3.Connection, movement: int) -> MetreMap:
     """The movement's metre map, via the SAME reader the quantise pass used to assign
     `tNote.bar`/`beat` -- decoration must not walk the metre itself, or the two answers
     drift (A007). An unusable map is returned as such (`.usable` false, `.reason` set);
-    the caller withholds metric decoration rather than inventing a metre, which is the S0
-    sin this corpus exists to retire.
+    the caller withholds metric decoration rather than inventing a metre, which is the
+    SPEC section 0 sin this corpus exists to retire.
 
     Metre is a MOVEMENT fact (E13) and `ppq` a file one, so the only lookup left here is
     the movement's file. The quantise reader takes both.

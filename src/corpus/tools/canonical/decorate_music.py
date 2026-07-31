@@ -3,7 +3,7 @@
 Ported unchanged from the retired `analysis/decoration/music.py`: none of it touched the
 corpus schema, so the piece->movement and voice->stream re-keying does not reach it.
 
-Everything here is exact by construction (spec S0): an interval *is* the interval, a
+Everything here is exact by construction (SPEC section 0): an interval *is* the interval, a
 downbeat *is* a downbeat -- no confidence. Pitch is MIDI; pitch-class is ``midi % 12``.
 Home-key degree uses fixed major/minor interval->degree maps (internal sharp default,
 CLAUDE.md notation rule): a chromatic tone folds to its nearest diatonic degree with a
