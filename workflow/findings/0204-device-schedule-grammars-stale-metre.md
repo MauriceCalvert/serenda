@@ -116,3 +116,41 @@ regenerated values are what the UNTOUCHED `total_bars` returns from the UNTOUCHE
 `bach.db`, verified before any conclusion was drawn. The regenerated files were reverted
 rather than folded into that commit -- a corpus-artefact refresh is not a side effect of
 adding a flag.
+
+## Re-verified 2026-08-01 -- the SILENT-MISJOIN HAZARD IS NOW LIVE
+
+The stale values reproduce exactly as filed -- `total_bars` run untouched against the
+untouched `bach.db` gives 11 / 39 / 174 against the committed 31 / 234 / 466, and the two
+unchanged pieces stay unchanged.
+
+**What has changed since filing is worse than the staleness.** The 54 committed members span
+`piece_id` 45..1877 and carry **no corpus stamp** (verified: no grammar file under
+`data/grammars/device_schedule/` mentions a corpus, stamp, provenance or derivation).
+`canonical.db`'s `vMovement` spans **ID 1..1976**. The committed range therefore sits ENTIRELY
+INSIDE the live corpus's id space, so every stale id **resolves to a real -- and different --
+movement**. That is precisely the S13 failure the membership gate exists to prevent: not an
+error, a wrong answer.
+
+It is latent rather than firing today only because nothing currently reads these ids against
+`canonical.db` -- `analysis_engine`'s `FLAGS` records the discovery route as deliberately
+unwired. That is luck about wiring, not a property of the data, and it is exactly the
+condition under which the next person to wire it gets silently wrong music.
+
+**Both of this finding's fix preconditions are now SETTLED**, which is the other change:
+
+1. *"Confirm the current metres."* Answered. `canonical.db` carries metre with stated
+   provenance -- `metre_authority` catalogue 21 / midi 1221 / none 80 -- plus 732
+   `tMovementMetre` change rows. The bogus ~0.25 `bar_len` that produced the stale values
+   cannot recur, because the corpus refuses to invent a metre it cannot determine (which is
+   what #0227's unbarred movements are).
+2. *"Prefer re-deriving from the repaired corpus."* That corpus is `canonical.db`.
+
+**One correction to the eventual implementation**, worth recording now: do NOT recompute
+`total_bars` as `MAX(rawOffset) // bar_len + 1` against canonical. With 732 metre-change rows
+the single-`bar_len` formula is wrong BY CONSTRUCTION on any movement whose metre changes --
+the same class of error this finding is about. Read `MAX(tNote.bar)`, which the corpus rebars
+from the authoritative per-change map, and refuse a NULL with the barring diagnosis
+`analysis/io/barring.py` already provides rather than restating it.
+
+Still ear-gated: regenerating replaces the grammar composition runs on. But the STAMPING half
+of [[0201]] is not, and landing it closes the misjoin hazard above without touching a note.

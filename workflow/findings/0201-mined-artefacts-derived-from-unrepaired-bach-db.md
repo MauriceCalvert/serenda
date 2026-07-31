@@ -177,3 +177,29 @@ Raised 2026-07-27 when the operator asked whether the mined artefacts had been r
 cleaned-corpus rebuild. They had not, and the answer that they did not *need* to be is only
 half true: they are unaffected by that rebuild because they read a different database — which is
 itself the problem.
+
+## Re-verified 2026-08-01 -- the CORPUS blocker is gone; the work is now unblocked and scoped
+
+Both remaining steps were parked in 2026-07-28 on "a corpus that is being replaced". It has
+landed: `canonical.db` is 31 tables + 13 views, `vMovement` = 1,322 rows, `tDerivation`
+populated, and there is no `vPiece` and no `tTrack`, exactly as SPEC section 12 requires. So
+the reason for the freeze has expired.
+
+Every pre-collapse path this finding cites now resolves: work-sets are gone (`Slice` in
+`src/analysis/io/selection.py`), `worksets.DEFAULT_DB` is `selection.DEFAULT_DB =
+"canonical.db"`, and `corpus_reader.assert_pieces_present` is `analysis/io/membership.py`
+re-founded on `corpus_provenance.CorpusStamp`. The finding's own §"spec review" requirement --
+that regenerated artefacts carry a corpus-provenance stamp the gate checks alongside
+membership -- is therefore now buildable rather than hypothetical.
+
+**The scoped next step, and it splits cleanly by ear-gating:**
+
+* **NOT ear-gated, and it is the safety half:** stamp the discovery artefact. Change it from a
+  bare list to `{"corpus": <stamp>, "pieces": [...]}`, have the reader accept the bare list as
+  the legacy shape and return `None` for the stamp so an unstamped file fails at the GATE
+  rather than at a `KeyError`, and pass that stamp as `artefact=` into
+  `assert_pieces_present`. This makes the hazard below impossible and changes no note.
+* **Ear-gated:** actually regenerating the grammar, gesture vocabulary and mined subjects. That
+  replaces what composition currently runs on, and is the operator's call.
+
+Land the first without the second.
