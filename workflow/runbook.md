@@ -8,8 +8,6 @@ All paths use forward slashes (they work in both PowerShell and the Bash tool as
 Python arguments). Run compose/render from your **external worktree**
 (`serenda-wt/<topic>`), never the main checkout.
 
----
-
 ## 0. Preflight (do this once per shell, before ANY compose)
 
 **Cap the BLAS thread pool FIRST.** Uncapped, `compose.py`'s worker pool OOMs
@@ -30,6 +28,57 @@ $env:OPENBLAS_NUM_THREADS=1; $env:OMP_NUM_THREADS=1; $env:MKL_NUM_THREADS=1; $en
 **Seed convention for auditions:** one piece, a fresh seed **starting at 1000**
 per new piece; **keep the same seed while iterating** on that piece so before/after
 is apples-to-apples.
+
+---
+
+## 0a. Rebuild the canonical corpus (Bach)
+
+From the **main checkout** — the corpus DBs are gitignored and main-checkout only.
+The chain runs entire or not at all, and certify is the mandatory final gate.
+
+```bash
+tools\corpusuild_canonical.cmd E:\Music\midi\Bach
+```
+
+That is the whole thing. It deletes nothing, so remove the target first if one exists:
+
+```bash
+del corpus\canonical.db corpus\canonical.db-wal corpus\canonical.db-shm
+```
+
+The two steps it runs, if you need them separately (paths relative to the checkout):
+
+```bash
+.venv\Scripts\python.exe tools\corpus\canonical_build.py --sources E:\Music\midi\Bach --db corpus\canonical.db
+```
+
+```bash
+.venv\Scripts\python.exe tools\corpus\canonical_certify_cli.py --db corpus\canonical.db --sources E:\Music\midi\Bach --exclusions src\corpus	ools\canonical\source_exclusions.yaml
+```
+
+`canonical_build.py` runs the merged load pass (parse → identify → segment → elide →
+write, E17), then quantise, quality, select and the views, in one invocation. There is
+no separate load/identify/segment step any more: a note cannot be stored until its file
+has been identified and segmented, because `tFile.work` is NOT NULL.
+
+**What green looks like** — the shape of a correct run over the full 1,884 sources:
+
+```
+tFile: 1,790     tMovement: 1,976     tActuator: 8,268     tNote: 3,532,494
+refused unpositioned: 52   unidentified: 40   multi_work: 2
+certify: GREEN (0 violations)
+```
+
+A refusal is a *recorded* decision, not a loss: every one names the rule that made it,
+and `tFileReject` is queryable. `unpositioned` is the sub-movement-letter residue
+(`4a.Sarabande`), `multi_work` the two anthologies whose constituent works are all
+encoded individually anyway.
+
+Phases 8 (decorate) and 9 (interpret) are **not in the chain yet** — they still read the
+retired schema, and so does the `src/analysis/` harness. Read the new corpus with your
+own SQL until they land.
+
+---
 
 ---
 

@@ -14,7 +14,20 @@ import mido
 
 from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.canonical_schema import create_schema
-from corpus.tools.canonical.midi_load.load_source import load_file
+from corpus.tools.canonical.file_plan import plan_file
+from corpus.tools.canonical.file_writer import write_file
+from corpus.tools.canonical.instrument_map import load_instrument_map
+from corpus.tools.canonical.midi_load.source_reader import read_source
+from corpus.tools.canonical.source_names import SourceName, load_movement_rules
+from corpus.tools.canonical.work_identify import populate_instruments
+
+import os
+
+_PKG = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..", "..", "src", "corpus", "tools", "canonical"))
+_RULES = load_movement_rules(os.path.join(_PKG, "movement_rules.yaml"))
+_INSTRUMENTS = load_instrument_map(os.path.join(_PKG, "gm_instruments.yaml"))
 
 RAN_AT = "2026-01-01T00:00:00"
 
@@ -36,35 +49,75 @@ def fresh_db() -> sqlite3.Connection:
     return conn
 
 
-def load_fixture(tmp_path, *, tracks: list[list[mido.messages.BaseMessage]],
-                 ppq: int = 480) -> sqlite3.Connection:
-    path = make_file(str(tmp_path / "fixture.mid"), tracks=tracks, ppq=ppq)
+def load_path(path: str) -> sqlite3.Connection:
+    """Run the merged pass over an EXISTING file, with identification short-circuited."""
     conn = fresh_db()
     derivation = mint_derivation(conn, pass_name="load", version="test", ran_at=RAN_AT)
-    load_file(conn, path=path, derivation=derivation, imported=RAN_AT)
+    conn.execute("INSERT INTO tComposer (ID, name) VALUES (1, 'J. S. Bach')")
+    conn.execute("INSERT INTO tCatalog (catalog, composer) VALUES ('BWV', 1)")
+    conn.execute("INSERT INTO tWork (ID, catalog, catalog_number, title, section) "
+                 "VALUES (1, 'BWV', '781', 'Invention', 'keyboard')")
+    roster = populate_instruments(conn, instruments=_INSTRUMENTS)
+    parse = read_source(path=path)
+    name = SourceName(path=path, catalog="BWV", number="781", letter="", ordinal=None,
+                      authority="", confidence=1.0, title="", shift_group="")
+    plan = plan_file(parse=parse, name=name, work_id=1, catalog_number="781",
+                     rules=_RULES, instruments=_INSTRUMENTS, catalogue_movements={},
+                     source_family="bwv")
+    write_file(conn, plan=plan, sha256=parse.sha256, ppq=parse.ppq,
+               midi_format=parse.midi_format, imported=RAN_AT, derivation=derivation,
+               instruments=roster)
     return conn
 
 
-def note_rows(conn: sqlite3.Connection) -> list[tuple]:
-    """(midiNote, channel, onset_tick, release_tick, junk_reason, release_doubt).
+def load_fixture(tmp_path, *, tracks: list[list[mido.messages.BaseMessage]],
+                 ppq: int = 480) -> sqlite3.Connection:
+    """Write the tracks and run the MERGED load pass over them (E17).
 
-    The last two are sparse RELATIONS, not columns (schema S7), LEFT JOINed back here
-    so these fixtures keep asserting what the loader JUDGED rather than where it
-    happened to store the judgement.
+    Identification is short-circuited -- the work is handed in rather than resolved from
+    the filename -- because this battery is about the loader's note-pairing JUDGEMENTS,
+    and `canonical_identify_test` owns the filename question. Everything downstream of
+    the parse is the real path: plan_file elides (track, channel) into actuators, and
+    file_writer writes them.
+    """
+    return load_path(make_file(str(tmp_path / "bwv0781.mid"), tracks=tracks, ppq=ppq))
+
+
+def note_rows(conn: sqlite3.Connection) -> list[tuple]:
+    """(midiNote, actuator_ordinal, onset_tick, release_tick, junk_reason, release_doubt).
+
+    The second field used to be `channel`. The channel is elided into the ACTUATOR at
+    load and dropped (E5/E6), and the actuator ordinal carries the same distinction at
+    the level the model keeps: two channels in one track are two actuators, 1 and 2. A
+    fixture that still asserted on a channel would be asserting on a coordinate the
+    corpus deliberately does not hold.
+
+    The last two are sparse RELATIONS, not columns, LEFT JOINed back here so these
+    fixtures keep asserting what the loader JUDGED rather than where it happened to
+    store the judgement.
     """
     return conn.execute(
-        "SELECT n.midiNote, n.channel, n.onset_tick, n.release_tick, j.reason, "
-        "d.doubt FROM tNote n "
+        "SELECT n.midiNote, a.ordinal, n.onset_tick, n.release_tick, j.reason, "
+        "d.doubt FROM tNote n JOIN tActuator a ON a.ID = n.actuator "
         "LEFT JOIN tNoteJunk j ON j.note = n.ID "
         "LEFT JOIN tNoteReleaseDoubt d ON d.note = n.ID "
         "ORDER BY n.ID").fetchall()
 
 
-def event_rows(conn: sqlite3.Connection) -> list[tuple]:
-    """(kind, at_tick, channel, num, num2, text) in seq order."""
+def actuator_rows(conn: sqlite3.Connection) -> list[tuple]:
+    """(movement_ordinal, actuator_ordinal, instrument) -- the elision's result.
+
+    Replaces `event_rows`. tEvent is gone: transport never enters the model (E5), and
+    the three kinds that ARE facts about surviving entities are rescued into them --
+    program_change into tActuatorInstrument, track_name and marker into a movement's
+    title and ordinal. Those are asserted where they now live.
+    """
     return conn.execute(
-        "SELECT kind, at_tick, channel, num, num2, text FROM tEvent "
-        "ORDER BY track, seq").fetchall()
+        "SELECT m.ordinal, a.ordinal, i.name FROM tActuator a "
+        "JOIN tMovement m ON m.ID = a.movement "
+        "LEFT JOIN tActuatorInstrument ai ON ai.actuator = a.ID "
+        "LEFT JOIN tInstrument i ON i.ID = ai.instrument "
+        "ORDER BY m.ordinal, a.ordinal").fetchall()
 
 
 def on(pitch: int, *, t: int = 0, ch: int = 0, vel: int = 64) -> mido.Message:

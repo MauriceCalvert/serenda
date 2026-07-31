@@ -1,7 +1,7 @@
 """The voice EXCISION (operator ruling 2026-07-29, SPEC S4a) as a falsifiable gate.
 
-The ruling is an ABSENCE: no tVoice table, no tNote.voice, no tEncoding.voices, no
-voice_stamp, no phase 3. An absence needs a checker more than a presence does --
+The ruling is an ABSENCE: no tVoice table, no tNote.voice, no voice count on the
+movement, no voice_stamp, no phase 3. An absence needs a checker more than a presence does --
 nothing fails when a column quietly comes back, and finding 0209's own lesson is that
 the EMPTY table was already a trap, because it invites an analyst to filter on "proper
 lines", which was measured three times to make the answer worse.
@@ -14,20 +14,14 @@ from __future__ import annotations
 
 import sqlite3
 
-from canonical_fixture import RAN_AT, fresh_db, make_file, off, on
+from canonical_fixture import fresh_db, load_fixture, off, on
 from corpus.tools.canonical import canonical_views
-from corpus.tools.canonical.canonical_dbio import mint_derivation
-from corpus.tools.canonical.midi_load.load_source import load_file
 
 
 def _corpus_with_views(tmp_path) -> sqlite3.Connection:
     """A loaded corpus carrying every VIEW as well as every table: the excision has to
     hold on the surfaces consumers actually read, not only on the base schema."""
-    conn = fresh_db()
-    path = make_file(str(tmp_path / "bwv0846_01.mid"),
-                     tracks=[[on(60), off(60, t=480)]])
-    derivation = mint_derivation(conn, pass_name="load", version="test", ran_at=RAN_AT)
-    load_file(conn, path=path, derivation=derivation, imported=RAN_AT)
+    conn = load_fixture(tmp_path, tracks=[[on(60), off(60, t=480)]])
     canonical_views.ensure_vmovement(conn)
     return conn
 
@@ -60,9 +54,9 @@ def check_the_voice_surface_detector_finds_a_planted_one() -> None:
     """REJECT fixture: plant both shapes the excision removed -- the table and the
     column -- and the detector must name both."""
     conn = fresh_db()
-    conn.execute("CREATE TABLE tVoice (ID INTEGER PRIMARY KEY, encoding INTEGER)")
-    conn.execute("ALTER TABLE tEncoding ADD COLUMN voices INTEGER")
-    assert _voice_surface(conn) == ["tEncoding.voices", "table tVoice"]
+    conn.execute("CREATE TABLE tVoice (ID INTEGER PRIMARY KEY, movement INTEGER)")
+    conn.execute("ALTER TABLE tMovement ADD COLUMN voices INTEGER")
+    assert _voice_surface(conn) == ["tMovement.voices", "table tVoice"]
 
 
 def check_the_selection_engine_knows_no_voice_criterion() -> None:

@@ -2,7 +2,7 @@
 id: 220
 slug: numerator-one-time-signatures-poison-74-movements
 severity: medium
-disposition: open
+disposition: implemented
 scope: corpus/canonical.db
 rules: []
 blocked_by: []
@@ -132,3 +132,23 @@ repair goes (fix at source):
 The schema half of that is written (`canonical_schema.py`, `canonical_constants.py`); the
 reading half lands with the loader rework, which is what computes a movement's metre.
 Disposition stays `open` until that lands and certify runs green over it.
+
+## Resolution
+
+Implemented 2026-07-31 on `s/entity-model`, in the metre READING rather than in the data
+or the parser -- the events are given and are still read faithfully.
+
+- `canonical_constants.METRE_MIN_NUMERATOR = 2`, carrying the measurement as its rationale.
+- `tMovement` CHECKs `time_num IS NULL OR time_num > 1`; `tMovementMetre` CHECKs `num > 1`.
+  A numerator-1 metre cannot be written at all.
+- `plan_metre` takes the first stated signature at or before the movement's start whose
+  numerator is not 1, and `metre_authority` records whether the catalogue or the MIDI
+  supplied it. Where neither does, the metre is unset and the authority is `none` -- an
+  unknown metre is a better answer than 1/16.
+- certify inv 4 gates it, with two reject fixtures (a numerator-1 metre on a movement, and
+  one on a metre change).
+
+Measured over the rebuilt corpus: **0 movements carry a numerator-1 metre**, against 74 of
+1226 before. Metre authority over 1,976 movements is midi 1,816 / none 138 / catalogue 22.
+The English Suite dump that opened this finding now reads 4/4, 3/4 and 2/2 where it read
+1/16, 1/8 and 1/4.

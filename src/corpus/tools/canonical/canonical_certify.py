@@ -1,11 +1,31 @@
-"""Phase 7 (spec S10): the MANDATORY certify gate. Never omit it.
+"""The MANDATORY certify gate. Never omit it, and never trust a DB whose gate did not run.
 
-Usage (from src/corpus/, PYTHONPATH=.):
-    python -m tools.canonical.canonical_certify --db corpus/canonical.db
-        --sources E:/Music/midi/Bach --exclusions tools/canonical/source_exclusions.yaml
+Written fresh for the entity model rather than retrofitted. The old battery was organised
+around the old shape -- windows, encodings, orthogonal parents -- and a good half of its
+checks existed to catch failures the chain now makes structurally IMPOSSIBLE: a note in
+two windows, a note in none, an encoding whose movement belongs to another work. Those
+are not passing checks now, they are unaskable questions, and keeping them would have
+read as coverage.
 
-Runs every S10 invariant, prints the legal-state report ALWAYS, and exits 1 on any
-violation. Opens the DB strictly read-only: a gate that could write is not a gate.
+What remains needs checking precisely because it is NOT structural:
+
+    inv 1  every source is a tFile or a tFileReject -- never both, never neither
+    inv 2  no note is both junk and release-doubtful
+    inv 3  the elision is faithful: actuators re-counted against a fresh read (E5)
+    inv 4  no movement carries a metre whose numerator is 1 (E13, finding 0220)
+    inv 5  exactly one preferred movement per (work, ordinal) set (E18)
+    inv 6  no preferred movement is junk
+    inv 7  no movement without an actuator, no actuator without a note
+    inv 8  every derived row names the pass that wrote it
+    inv 9  every refusal names a rule and a reason
+    inv 10 vPiece does not exist
+
+inv 3 is the one that could not be cheapened. `(track, channel)` is dropped at load and
+is not recoverable without a rebuild, so a self-consistency check would prove nothing:
+the files are re-read and their distinct pairs counted again. Trusting the loader here
+would have the corpus assert something no evidence inside it supports.
+
+Opens the DB strictly read-only: a gate that could write is not a gate.
 """
 from __future__ import annotations
 
@@ -15,54 +35,32 @@ import sqlite3
 
 import yaml
 
-from corpus.tools.canonical import (certify_agreement, certify_counts, certify_decoration,
-                             certify_determinism, certify_fields, certify_interpret,
-                             certify_junk, certify_loss, certify_selection,
-                             certify_structure)
-from corpus.tools.canonical.canonical_constants import DURATION_DOUBT_MAX
+from corpus.tools.canonical.canonical_constants import (DURATION_DOUBT_MAX, JUNK_MAX,
+                                                        METRE_MIN_NUMERATOR)
 from corpus.tools.canonical.canonical_dbio import connect_ro
 from corpus.tools.canonical.certify_types import CertifyResult, Violation
+from corpus.tools.canonical.midi_load.source_reader import read_source
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("canonical_certify")
 
 
-def certify(*, db_path: str, sources_dir: str,
-            exclusions_path: str) -> CertifyResult:
+def certify(*, db_path: str, sources_dir: str, exclusions_path: str) -> CertifyResult:
     conn = connect_ro(db_path)
     excluded = _excluded(exclusions_path)
-    violations: list[Violation] = list(
-        certify_loss.check_roster(conn, sources_dir=sources_dir, excluded=excluded))
-    for source_id, path in conn.execute(
-            "SELECT ID, path FROM tSource ORDER BY ID").fetchall():
-        violations += certify_loss.check_source(conn, source_id=int(source_id),
-                                                path=str(path))
-    partition, reports = certify_structure.check_partition(conn)
-    stale_violations, derivation_reports = certify_agreement.check_derivation(conn)
-    determinism, determinism_reports = certify_determinism.check_determinism(conn)
-    violations += partition + stale_violations + determinism
-    violations += certify_structure.check_windows(conn)
-    violations += certify_structure.check_note_marks(conn)
-    violations += certify_selection.check_selection(conn)
-    violations += certify_selection.check_ordinals(conn)
-    violations += certify_agreement.check_agreement(conn)
-    violations += certify_agreement.check_window_provenance(conn)
-    violations += certify_junk.check_junk(conn)
-    field_violations, field_reports = certify_fields.check_fields(conn)
-    count_violations, count_reports = certify_counts.check_counts(conn)
-    deco_violations, deco_reports = certify_decoration.check_decoration(conn)
-    t2_violations, t2_reports = certify_interpret.check_interpretation(conn)
-    violations += field_violations + count_violations + deco_violations + t2_violations
-    reports = ([f"excluded sources: {len(excluded)}"] + reports
-               + _counts(conn) + _duration_budget(conn) + derivation_reports
-               + determinism_reports + field_reports + count_reports + deco_reports
-               + t2_reports)
+    violations: list[Violation] = []
+    for check in (_inv1_roster, _inv2_junk_exclusive, _inv3_actuator_reread,
+                  _inv4_no_unit_metre, _inv5_one_preferred_per_set,
+                  _inv6_preferred_not_junk, _inv7_no_empty_parents, _inv8_stamped,
+                  _inv9_refusals_named, _inv10_no_vpiece):
+        violations += check(conn, sources_dir=sources_dir, excluded=excluded)
+    reports = _reports(conn)
     conn.close()
     return CertifyResult(violations=tuple(violations), reports=tuple(reports))
 
 
 def _excluded(path: str) -> frozenset[str]:
-    assert os.path.isfile(path), f"exclusions roster not found: {path!r}"
+    assert os.path.isfile(path), f"exclusion roster not found: {path!r}"
     with open(path, encoding="utf-8") as handle:
         raw = yaml.safe_load(handle)
     assert isinstance(raw, dict) and isinstance(raw.get("exclusions"), list), (
@@ -70,40 +68,209 @@ def _excluded(path: str) -> frozenset[str]:
     return frozenset(str(entry["file"]) for entry in raw["exclusions"])
 
 
-def _duration_budget(conn: sqlite3.Connection) -> list[str]:
-    """Name the encodings whose doubtful share exceeds the duration budget (D10).
+def _scalar(conn: sqlite3.Connection, sql: str) -> int:
+    return int(conn.execute(sql).fetchone()[0])
 
-    The operator ruled that this corpus KEEPS its IOI durations and flags them rather
-    than withholding them above the budget -- so the flag has to be impossible to miss.
-    An over-budget encoding is a legal state, never a violation; what would be
-    indefensible is shipping one silently. `vMovementStrict` and `vNoteStrict` serve
-    the withholding semantics to anyone who wants them (canonical_views).
+
+def _v(invariant: int, subject: str, message: str) -> Violation:
+    return Violation(invariant=invariant, subject=subject, message=message)
+
+
+def _inv1_roster(conn: sqlite3.Connection, *, sources_dir: str,
+                 excluded: frozenset[str], **_) -> list[Violation]:
+    """A source is loaded or declared refused. A file that vanishes between the roster
+    and the corpus is the failure the reject table exists to prevent."""
+    on_disk = {n for n in os.listdir(sources_dir) if n.lower().endswith(".mid")}
+    held = {os.path.basename(str(p)) for p, in conn.execute("SELECT path FROM tFile")}
+    refused = {os.path.basename(str(p))
+               for p, in conn.execute("SELECT path FROM tFileReject")}
+    missing = sorted(on_disk - excluded - held - refused)
+    both = sorted(held & refused)
+    out = []
+    if missing:
+        out.append(_v(1, "roster", f"{len(missing)} source(s) neither loaded nor "
+                                   f"refused, e.g. {missing[:5]}"))
+    if both:
+        out.append(_v(1, "roster", f"{len(both)} source(s) both loaded and refused: "
+                                   f"{both[:5]}"))
+    return out
+
+
+def _inv2_junk_exclusive(conn: sqlite3.Connection, **_) -> list[Violation]:
+    """A note that should not sound cannot also be a real note read imperfectly. The
+    old companion CHECK cannot span two tables, so it is gated here."""
+    n = _scalar(conn, "SELECT COUNT(*) FROM tNoteJunk j "
+                      "JOIN tNoteReleaseDoubt d ON d.note = j.note")
+    return [_v(2, "notes", f"{n} note(s) are both junk and release-doubtful")] if n else []
+
+
+def _inv3_actuator_reread(conn: sqlite3.Connection, **_) -> list[Violation]:
+    """The elision, checked against the files rather than trusted (E5).
+
+    PER MOVEMENT, not per file. An actuator belongs to a movement, so a 46-movement
+    Goldberg written on two streams holds 92 actuators while the file has two distinct
+    pairs in total; comparing those two numbers says nothing about the elision. The
+    movement's own notes give back its tick span, and the pairs are re-counted from the
+    FILE inside that span -- which is the only reading that could disagree, because
+    `(track, channel)` is not recoverable from the corpus at all.
     """
-    over, total = conn.execute(
-        "SELECT COUNT(*) FILTER (WHERE duration_doubt * 1.0 / notes > ?), COUNT(*) "
-        "FROM tEncoding WHERE duration_doubt IS NOT NULL AND notes > 0",
-        (DURATION_DOUBT_MAX,)).fetchone()
-    worst = conn.execute(
-        "SELECT e.ID, s.path, e.duration_doubt * 1.0 / e.notes FROM tEncoding e "
-        "JOIN tSource s ON e.source = s.ID WHERE e.duration_doubt IS NOT NULL "
-        "AND e.notes > 0 ORDER BY 3 DESC, e.ID LIMIT ?", (_WORST_SHOWN,)).fetchall()
-    lines = [f"encodings over the {DURATION_DOUBT_MAX:.0%} duration-doubt budget: "
-             f"{int(over)} of {int(total)} (durations KEPT and flagged -- operator "
-             f"ruling D10; vNoteStrict withholds them)"]
-    return lines + [f"  worst: encoding {r[0]} {float(r[2]):.1%} {os.path.basename(r[1])}"
-                    for r in worst]
+    out: list[Violation] = []
+    for file_id, path in conn.execute(
+            "SELECT ID, path FROM tFile ORDER BY ID").fetchall():
+        name = os.path.basename(str(path))
+        if not os.path.isfile(str(path)):
+            out.append(_v(3, name, "in tFile but not on disk -- the elision cannot be "
+                                   "re-checked, so the corpus asserts what it cannot "
+                                   "show"))
+            continue
+        notes = [(n.number, n.channel, n.onset_tick)
+                 for c in read_source(path=str(path)).chunks for n in c.notes]
+        for movement, stored, lo, hi in conn.execute("""
+                SELECT m.ID, (SELECT COUNT(*) FROM tActuator a WHERE a.movement = m.ID),
+                       MIN(n.onset_tick), MAX(n.onset_tick)
+                FROM tMovement m JOIN tActuator a ON a.movement = m.ID
+                JOIN tNote n ON n.actuator = a.ID
+                WHERE m.file = ? GROUP BY m.ID""", (int(file_id),)).fetchall():
+            pairs = {(t, c) for t, c, tick in notes if int(lo) <= tick <= int(hi)}
+            if int(stored) != len(pairs):
+                out.append(_v(3, name, f"movement {movement} holds {stored} actuator(s) "
+                                       f"but ticks {lo}..{hi} of the file carry "
+                                       f"{len(pairs)} distinct (track, channel) pair(s)"))
+    return out
 
 
-# Enough to see the shape of the tail without turning the report into a data dump.
-_WORST_SHOWN = 5
+def _inv4_no_unit_metre(conn: sqlite3.Connection, **_) -> list[Violation]:
+    """A numerator-1 signature is an anacrusis marker, not a metre (finding 0220)."""
+    out = []
+    n = _scalar(conn, "SELECT COUNT(*) FROM tMovement WHERE time_num IS NOT NULL AND "
+                      f"time_num < {METRE_MIN_NUMERATOR}")
+    if n:
+        out.append(_v(4, "tMovement", f"{n} movement(s) carry a metre with numerator 1 "
+                                      f"-- that is a pickup bar, and it is how an "
+                                      f"Allemande came to be served in 1/16"))
+    m = _scalar(conn, f"SELECT COUNT(*) FROM tMovementMetre WHERE num < "
+                      f"{METRE_MIN_NUMERATOR}")
+    if m:
+        out.append(_v(4, "tMovementMetre", f"{m} metre change(s) carry numerator 1"))
+    return out
 
 
-def _counts(conn: sqlite3.Connection) -> list[str]:
-    tables = ("tSource", "tTrack", "tNote", "tWork", "tMovement", "tEncoding",
-              "tEvent")
-    counts = ", ".join(
-        f"{t}={conn.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]}"
-        for t in tables)
-    canonical = conn.execute(
-        "SELECT COUNT(*) FROM tEncoding WHERE is_canonical = 1").fetchone()[0]
-    return [f"rows: {counts}", f"canonical encodings: {canonical}"]
+def _inv5_one_preferred_per_set(conn: sqlite3.Connection, **_) -> list[Violation]:
+    """E18's gate. The competition set is the QUERY (work, ordinal): two preferred
+    readings make the corpus ambiguous, none hides its music from every consumer."""
+    rows = conn.execute(f"""
+        SELECT w.catalog, w.catalog_number, m.ordinal, SUM(m.preferred), SUM(clean)
+        FROM (SELECT m.ID, m.file, m.ordinal, m.preferred,
+                     CASE WHEN SUM(j.note IS NOT NULL) * 1.0 / COUNT(n.ID) > {JUNK_MAX}
+                          THEN 0 ELSE 1 END AS clean
+              FROM tMovement m JOIN tActuator a ON a.movement = m.ID
+              JOIN tNote n ON n.actuator = a.ID
+              LEFT JOIN tNoteJunk j ON j.note = n.ID GROUP BY m.ID) m
+        JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work
+        GROUP BY w.ID, m.ordinal""").fetchall()
+    many = [r for r in rows if int(r[3] or 0) > 1]
+    # A set whose every reading is JUNK cannot have a preferred one: inv 6 forbids
+    # preferring it, and inventing a clean reading is not on offer. That is a legal
+    # state, reported below rather than failed -- the alternative is two invariants
+    # that contradict each other on the same seven movements.
+    none = [r for r in rows if int(r[3] or 0) == 0 and int(r[4] or 0) > 0]
+    out = []
+    if many:
+        out.append(_v(5, "selection", f"{len(many)} (work, ordinal) set(s) carry more "
+                                      f"than one preferred movement, e.g. "
+                                      f"{[tuple(r[:3]) for r in many[:5]]}"))
+    if none:
+        out.append(_v(5, "selection", f"{len(none)} set(s) carry no preferred movement, "
+                                      f"e.g. {[tuple(r[:3]) for r in none[:5]]} -- music "
+                                      f"no consumer reading vMovement can find"))
+    return out
+
+
+def _inv6_preferred_not_junk(conn: sqlite3.Connection, **_) -> list[Violation]:
+    rows = conn.execute(f"""
+        SELECT m.ID FROM tMovement m JOIN tActuator a ON a.movement = m.ID
+        JOIN tNote n ON n.actuator = a.ID LEFT JOIN tNoteJunk j ON j.note = n.ID
+        WHERE m.preferred = 1 GROUP BY m.ID
+        HAVING SUM(j.note IS NOT NULL) * 1.0 / COUNT(n.ID) > {JUNK_MAX}""").fetchall()
+    return [_v(6, "selection", f"{len(rows)} preferred movement(s) are junk, e.g. "
+                               f"{[int(r[0]) for r in rows[:5]]}")] if rows else []
+
+
+def _inv7_no_empty_parents(conn: sqlite3.Connection, **_) -> list[Violation]:
+    out = []
+    n = _scalar(conn, "SELECT COUNT(*) FROM tMovement m WHERE NOT EXISTS "
+                      "(SELECT 1 FROM tActuator a WHERE a.movement = m.ID)")
+    if n:
+        out.append(_v(7, "tMovement", f"{n} movement(s) hold no actuator"))
+    n = _scalar(conn, "SELECT COUNT(*) FROM tActuator a WHERE NOT EXISTS "
+                      "(SELECT 1 FROM tNote n WHERE n.actuator = a.ID)")
+    if n:
+        out.append(_v(7, "tActuator", f"{n} actuator(s) hold no note -- an actuator is "
+                                      f"a producer of sound, so one producing none is "
+                                      f"not an entity"))
+    return out
+
+
+def _inv8_stamped(conn: sqlite3.Connection, **_) -> list[Violation]:
+    out = []
+    for table in ("tFile", "tMovement", "tActuator", "tNote"):
+        n = _scalar(conn, f"SELECT COUNT(*) FROM {table} t WHERE NOT EXISTS "
+                          f"(SELECT 1 FROM tDerivation d WHERE d.ID = t.derivation)")
+        if n:
+            out.append(_v(8, table, f"{n} row(s) name no derivation"))
+    n = _scalar(conn, "SELECT COUNT(*) FROM tNote WHERE Duration IS NOT NULL "
+                      "AND quantise_stamp IS NULL")
+    if n:
+        out.append(_v(8, "tNote", f"{n} note(s) carry a Duration with no quantise stamp "
+                                  f"-- a derived value whose pass is unnamed cannot be "
+                                  f"re-derived"))
+    return out
+
+
+def _inv9_refusals_named(conn: sqlite3.Connection, **_) -> list[Violation]:
+    n = _scalar(conn, "SELECT COUNT(*) FROM tFileReject WHERE TRIM(detail) = ''")
+    return [_v(9, "tFileReject", f"{n} refusal(s) name no reason")] if n else []
+
+
+def _inv10_no_vpiece(conn: sqlite3.Connection, **_) -> list[Violation]:
+    n = _scalar(conn, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'vPiece'")
+    return [_v(10, "views", "a view named vPiece exists -- that name is POISONED so a "
+                            "stale legacy reader fails loudly instead of misjoining "
+                            "ids")] if n else []
+
+
+def _reports(conn: sqlite3.Connection) -> list[str]:
+    """LEGAL states that must nevertheless be visible. A total-coverage gate would force
+    the loader to invent a work for every file, so these are reported, not failed."""
+    out = [f"{t}: {_scalar(conn, f'SELECT COUNT(*) FROM {t}'):,}"
+           for t in ("tFile", "tMovement", "tActuator", "tNote", "tWork")]
+    for label, column in (("refused", "kind"),):
+        for value, count in conn.execute(
+                f"SELECT {column}, COUNT(*) FROM tFileReject GROUP BY 1 ORDER BY 2 DESC"):
+            out.append(f"{label} {value}: {count}")
+    for column in ("metre_authority", "title_authority", "ordinal_authority"):
+        for value, count in conn.execute(
+                f"SELECT {column}, COUNT(*) FROM tMovement GROUP BY 1 ORDER BY 2 DESC"):
+            out.append(f"{column} {value}: {count}")
+    over = _scalar(conn, "SELECT COUNT(*) FROM vMovement WHERE duration_over_budget = 1")
+    out.append(f"movements over the {DURATION_DOUBT_MAX:.0%} duration-doubt budget: {over}")
+    out.append("actuators carrying an instrument: "
+               f"{_scalar(conn, 'SELECT COUNT(*) FROM tActuatorInstrument'):,}")
+    out.append(f"(work, ordinal) sets whose every reading is junk, so none is preferred: "
+               f"{_junk_only_sets(conn)}")
+    return out
+
+
+def _junk_only_sets(conn: sqlite3.Connection) -> int:
+    """Sets inv 5 exempts: no clean reading exists, so no reading can be preferred."""
+    return _scalar(conn, f"""
+        SELECT COUNT(*) FROM (
+          SELECT w.ID, m.ordinal FROM
+            (SELECT m.ID, m.file, m.ordinal,
+                    CASE WHEN SUM(j.note IS NOT NULL) * 1.0 / COUNT(n.ID) > {JUNK_MAX}
+                         THEN 0 ELSE 1 END AS clean
+             FROM tMovement m JOIN tActuator a ON a.movement = m.ID
+             JOIN tNote n ON n.actuator = a.ID
+             LEFT JOIN tNoteJunk j ON j.note = n.ID GROUP BY m.ID) m
+          JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work
+          GROUP BY w.ID, m.ordinal HAVING SUM(clean) = 0)""")

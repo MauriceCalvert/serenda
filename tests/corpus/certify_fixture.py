@@ -15,29 +15,15 @@ import sqlite3
 import mido
 
 from canonical_fixture import RAN_AT, make_file, off, on
+from schema_fixture import stripped_ddl
 from corpus.tools.canonical import canonical_views
 from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.canonical_decorate import decorate_all
 from corpus.tools.canonical.canonical_interpret import interpret_all
-from corpus.tools.canonical.canonical_schema import DDL
 from corpus.tools.canonical.midi_load.load_source import load_file
 
 RUN_DATE = "2026-07-30"
 
-# Drop UNIQUE/CHECK table constraints (whole lines), then repair the comma the
-# removal leaves dangling before the closing paren.
-_CONSTRAINT_LINE = re.compile(r"^\s*(UNIQUE|CHECK)\s*\(.*$", re.MULTILINE)
-_DANGLING = re.compile(r",(\s*\n\s*\)\s*STRICT;)")
-
-
-def stripped_ddl() -> str:
-    """The real DDL with its table-level UNIQUE/CHECK constraints removed."""
-    without = _CONSTRAINT_LINE.sub("", DDL)
-    repaired = _DANGLING.sub(r"\1", without)
-    assert "CHECK (" not in repaired and "UNIQUE (" not in repaired, (
-        "the constraint stripper missed something -- the reject fixtures would then "
-        "be blocked by the belt instead of testing the gate")
-    return repaired
 
 
 def stripped_db(path: str) -> sqlite3.Connection:

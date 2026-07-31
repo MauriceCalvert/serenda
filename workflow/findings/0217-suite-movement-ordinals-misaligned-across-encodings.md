@@ -2,7 +2,7 @@
 id: 217
 slug: suite-movement-ordinals-misaligned-across-encodings
 severity: medium
-disposition: open
+disposition: implemented
 scope: corpus/tools/canonical/movement_segment
 rules: []
 blocked_by: []
@@ -64,3 +64,33 @@ open a new movement otherwise. Correct titles for all four works now exist as
 `kind: movement` records in `docs/Tier6_Reference/bach_catalogue.yaml`; the build does not
 read them yet (`catalogue_parse.parse_catalogue` skips every non-`work` record), so a
 title pass over the catalogue would fix the symptom independently of the join.
+
+## Resolution
+
+Closed 2026-07-31 on `s/entity-model` by removing the mechanism, not by correcting the
+four titles.
+
+E2 makes a movement belong to its FILE. Two files encoding the Allemande of BWV 807 hold
+two movements, each its own row, neither deleted and neither fused -- so there is no
+cross-file fusion left to get wrong, and ordinal is no longer a join key across
+collections that disagree on movement count. Which of the two a consumer should read is
+`tMovement.preferred`, decided per movement on measured quality (E14), over the set the
+query `(work, ordinal)` returns (E18).
+
+The four titles are right for the second reason the finding gave: E15 ranks the catalogue
+ABOVE the filename, because a filename is the only source that makes no checkable claim
+about what it names. Verified on the rebuilt corpus --
+`English Suite No.2 in A_BWV807 - 6.Gigue.mid` now carries the title **Bourree I**, from
+the catalogue record for BWV 807/6, with `title_authority = 'catalogue'`.
+
+Two guards came out of building it, because the same disease had a second vector (E19):
+
+- a filename stating a SUB-movement letter (`4a.Sarabande`) is refused `unpositioned`
+  rather than given ordinal 1 -- 52 files, each recorded with its reason;
+- an UNATTESTED ordinal may not reach the catalogue at all. `single` means "no source
+  stated a position", which is true of a one-movement work and of a whole-work file the
+  markers could not split; joining on it would have titled four different English Suite
+  movements "Prelude".
+
+Corpus-wide the catalogue now supplies 227 movement titles, the track name 455, the
+filename 990, and 304 movements are honestly untitled.

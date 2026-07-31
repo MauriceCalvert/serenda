@@ -1,0 +1,50 @@
+"""The constraint-stripped DDL (not collected: no _test suffix).
+
+Lifted out of `certify_fixture` so a schema-level fixture does not drag in the
+decoration and interpretation layers. It is about the DDL and nothing else, and a
+certify battery that had to import phase 8 to get at it would fail to collect whenever
+phase 8 was mid-repoint -- which is exactly what happened.
+
+Some invariants restate a constraint the SCHEMA already enforces: a numerator-1 metre, a
+preference reason on an unpreferred movement. Those rejects must be built against a
+database WITHOUT the belt, because the gate has to catch them where the belt is absent --
+a hand-edited DB, a partial restore, a schema migration.
+"""
+from __future__ import annotations
+
+import re
+
+from corpus.tools.canonical.canonical_schema import DDL
+
+# Drop table-level UNIQUE/CHECK constraints (whole lines), then repair the comma the
+# removal leaves dangling before the closing paren.
+_CONSTRAINT_LINE = re.compile(r"^\s*(UNIQUE|CHECK)\s*\(.*$", re.MULTILINE)
+_DANGLING = re.compile(r",(\s*\n\s*\)\s*STRICT;)")
+
+
+def stripped_ddl() -> str:
+    """The real DDL with its table-level UNIQUE/CHECK constraints removed."""
+    _assert_one_line_constraints()
+    without = _CONSTRAINT_LINE.sub("", DDL)
+    repaired = _DANGLING.sub(r"\1", without)
+    assert "CHECK (" not in repaired and "UNIQUE (" not in repaired, (
+        "the constraint stripper missed something -- the reject fixtures would then "
+        "be blocked by the belt instead of testing the gate")
+    return repaired
+
+
+def _assert_one_line_constraints() -> None:
+    """Every CHECK/UNIQUE must fit on one line, because the stripper is line-based.
+
+    A constraint wrapped across two lines loses only its first line and leaves the
+    continuation behind (`OR preference_reason IN (...)`), which is a syntax error at
+    the far end -- in a test fixture, where it reads as the fixture being broken rather
+    than the schema. Caught here, at the DDL, where the fix is obvious.
+    """
+    dangling = [line.strip() for line in DDL.splitlines()
+                if line.strip().startswith(("CHECK", "UNIQUE"))
+                and not line.rstrip().endswith((",", ")"))]
+    assert not dangling, (
+        f"these constraints span more than one line: {dangling}. Join each onto one "
+        f"line -- the reject fixtures strip constraints line by line, so a wrapped one "
+        f"leaves its own tail behind.")

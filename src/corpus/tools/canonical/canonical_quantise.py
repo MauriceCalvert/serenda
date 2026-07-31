@@ -1,8 +1,22 @@
-"""Phase 4 (spec S8): the derived tNote columns, stamped.
+"""The derived tNote columns, stamped: rawOffset, Offset, Duration, bar, beat,
+durationDoubt.
 
-Source-scoped: every value is a pure function of that source's given rows, so windows
-never change it (phase 5 aggregates per window afterwards). Writes rawOffset, Offset,
-Duration, bar, beat, durationDoubt and quantise_stamp for every note of every source.
+MOVEMENT-scoped now, where it used to be source-scoped. That is not a rename: under the
+entity model the movement is the unit a metre belongs to (E13) and the unit a consumer
+reads, so three things become right that were approximations before.
+
+  * **Bars are numbered from the MOVEMENT's start.** They used to be file-absolute,
+    which meant the third movement of a combined file opened at bar 214. The movement's
+    origin is its first onset -- there is no stored window any more, and none is needed,
+    because a movement's notes are exactly the notes under its actuators (E3).
+  * **`Offset` is movement-relative** for the same reason, so a consumer reading one
+    movement gets whole-note positions from its own beginning.
+  * **"the final note" means the movement's final note**, so the F2 end-of-piece rule
+    fires once per movement rather than once per file.
+
+The GATE MODEL stays a FILE fingerprint: it describes how the sequencer that wrote this
+file treated note-off, which is a property of the writing tool and not of the music, so
+it is measured across every movement in the file and applied to each.
 
 Named canonical_quantise (not quantise) because src/vendor/barok/utility/quantise.py
 already exists -- M006 requires project-unique filenames.
@@ -17,70 +31,91 @@ from corpus.tools.canonical.quantise_duration import recover_final, recover_inte
 from corpus.tools.canonical.quantise_gate import GateModel, gate_model
 from corpus.tools.canonical.quantise_grid import whole_notes
 from corpus.tools.canonical.quantise_rebar import MetreMap, bar_and_beat, build_metre_map
-from corpus.tools.canonical.quantise_streams import (build_streams, source_note_rows,
-                                              stream_shortfalls)
+from corpus.tools.canonical.quantise_streams import (build_streams, file_shortfalls,
+                                                     movement_note_rows)
 
 logger = logging.getLogger("canonical_quantise")
 
 QUANTISE_PASS = "quantise"
-QUANTISE_VERSION = "1.0.0"
+QUANTISE_VERSION = "2.0.0"          # 2.x: movement-scoped (E2/E13)
 
 _UPDATE = ("UPDATE tNote SET rawOffset = ?, Offset = ?, Duration = ?, bar = ?, "
            "beat = ?, durationDoubt = ?, quantise_stamp = ? WHERE ID = ?")
 
 
 def quantise_all(conn: sqlite3.Connection, *, ran_at: str) -> int:
-    """Quantise every source; returns the derivation id."""
+    """Quantise every movement of every file; returns the derivation id."""
     derivation = mint_derivation(conn, pass_name=QUANTISE_PASS,
                                  version=QUANTISE_VERSION, ran_at=ran_at)
     unusable = 0
-    for source_id, ppq in conn.execute(
-            "SELECT ID, ppq FROM tSource ORDER BY ID").fetchall():
-        metre = source_metre(conn, source_id=int(source_id), ppq=int(ppq))
-        unusable += int(not metre.usable)
-        rows = _quantise_source(conn, source_id=int(source_id), ppq=int(ppq),
-                                metre=metre, derivation=derivation)
-        conn.executemany(_UPDATE, rows)
-    logger.info("phase 4: quantised; %d sources wrote NULL bar/beat (metre unusable)",
-                unusable)
+    for file_id, ppq in conn.execute("SELECT ID, ppq FROM tFile ORDER BY ID").fetchall():
+        model = gate_model(shortfalls=file_shortfalls(conn, file_id=int(file_id)),
+                           ppq=int(ppq))
+        for movement_id, in conn.execute(
+                "SELECT ID FROM tMovement WHERE file = ? ORDER BY ordinal",
+                (int(file_id),)).fetchall():
+            metre = movement_metre(conn, movement_id=int(movement_id), ppq=int(ppq))
+            unusable += int(not metre.usable)
+            rows = _quantise_movement(conn, movement_id=int(movement_id), ppq=int(ppq),
+                                      metre=metre, model=model, derivation=derivation)
+            conn.executemany(_UPDATE, rows)
+    logger.info("quantise: %d movements wrote NULL bar/beat (metre unusable)", unusable)
     return derivation
 
 
-def source_metre(conn: sqlite3.Connection, *, source_id: int, ppq: int) -> MetreMap:
-    """The source's effective metre stream: same-tick conflicts resolve LAST-wins."""
-    rows = conn.execute(
-        "SELECT s.at_tick, s.num, s.den FROM tTimeSignature s "
-        "JOIN tTrack t ON s.track = t.ID WHERE t.source = ? "
-        "ORDER BY s.at_tick, s.track, s.seq", (source_id,)).fetchall()
-    effective: dict[int, tuple[int, int]] = {}
-    for at_tick, num, den in rows:
-        effective[int(at_tick)] = (int(num), int(den))
-    changes = tuple((whole_notes(tick=tick, ppq=ppq), num, den)
-                    for tick, (num, den) in sorted(effective.items()))
-    return build_metre_map(changes=changes)
+def movement_metre(conn: sqlite3.Connection, *, movement_id: int, ppq: int) -> MetreMap:
+    """The movement's metre stream, relative to its own start.
+
+    The metre in force at the start is on tMovement; every later change is a
+    tMovementMetre row. Numerator-1 signatures never reach either -- an anacrusis is not
+    a metre (finding 0220) -- so nothing here has to filter them out again.
+    """
+    head = conn.execute("SELECT time_num, time_den FROM tMovement WHERE ID = ?",
+                        (movement_id,)).fetchone()
+    if head is None or head[0] is None:
+        return build_metre_map(changes=())
+    origin = _origin(conn, movement_id=movement_id)
+    changes = [(0.0, int(head[0]), int(head[1]))]
+    changes += [(whole_notes(tick=int(at_tick) - origin, ppq=ppq), int(num), int(den))
+                for at_tick, num, den in conn.execute(
+                    "SELECT at_tick, num, den FROM tMovementMetre WHERE movement = ? "
+                    "ORDER BY at_tick", (movement_id,))]
+    return build_metre_map(changes=tuple(changes))
 
 
-def _quantise_source(conn: sqlite3.Connection, *, source_id: int, ppq: int,
-                     metre: MetreMap, derivation: int) -> list[tuple]:
-    rows = source_note_rows(conn, source_id=source_id)
+def _origin(conn: sqlite3.Connection, *, movement_id: int) -> int:
+    """The movement's first onset -- its bar 1, and the zero of its offsets."""
+    row = conn.execute(
+        "SELECT MIN(n.onset_tick) FROM tNote n JOIN tActuator a ON a.ID = n.actuator "
+        "WHERE a.movement = ?", (movement_id,)).fetchone()
+    assert row is not None and row[0] is not None, (
+        f"movement {movement_id} holds no notes -- the load pass must not write one "
+        f"(file_plan skips an empty window), so this movement was written by something "
+        f"that does not honour E10.")
+    return int(row[0])
+
+
+def _quantise_movement(conn: sqlite3.Connection, *, movement_id: int, ppq: int,
+                       metre: MetreMap, model: GateModel,
+                       derivation: int) -> list[tuple]:
+    rows = movement_note_rows(conn, movement_id=movement_id)
     if not rows:
         return []
     streams = build_streams(rows)
-    shortfalls = tuple(s for chords in streams.values()
-                       for s in stream_shortfalls(chords))
-    model = gate_model(shortfalls=shortfalls, ppq=ppq)
+    origin = min(int(r["onset_tick"]) for r in rows)
     final_onset = max(int(r["onset_tick"]) for r in rows)
     end_of_sound = max(int(r["release_tick"]) for r in rows)
     return [_note_row(chord=chord, note=note, nxt=nxt, ppq=ppq, model=model,
                       metre=metre, derivation=derivation, final_onset=final_onset,
-                      end_of_sound=end_of_sound)
+                      end_of_sound=end_of_sound, origin=origin)
             for chords in streams.values()
             for chord, nxt in zip(chords, list(chords[1:]) + [None])
             for note in chord.notes]
 
 
 def _note_row(*, chord, note, nxt, ppq: int, model: GateModel, metre: MetreMap,
-              derivation: int, final_onset: int, end_of_sound: int) -> tuple:
+              derivation: int, final_onset: int, end_of_sound: int,
+              origin: int) -> tuple:
     gate = note.release_tick - note.onset_tick
     if nxt is not None:
         rec = recover_interior(ioi=nxt.onset_tick - chord.onset_tick, gate=gate,
@@ -89,7 +124,7 @@ def _note_row(*, chord, note, nxt, ppq: int, model: GateModel, metre: MetreMap,
         rec = recover_final(gate=gate, model=model, ppq=ppq,
                             is_source_final=chord.onset_tick == final_onset,
                             cap_ticks=end_of_sound - note.onset_tick)
-    offset = whole_notes(tick=note.onset_tick, ppq=ppq)
+    offset = whole_notes(tick=note.onset_tick - origin, ppq=ppq)
     bar, beat = bar_and_beat(offset=offset, metre=metre) if metre.usable \
         else (None, None)
     return (float(offset), float(offset), float(rec.duration), bar,

@@ -78,11 +78,12 @@ def _flat(parse: SourceParse, field: str) -> tuple:
 
 
 def _windows(*, parse: SourceParse, name: SourceName, rules: MovementRules,
-             claim_ordinal: int | None) -> tuple[tuple[int, int, int, str, str], ...]:
+             claim_ordinal: int | None,
+             shift: int) -> tuple[tuple[int, int, int, str, str], ...]:
     """(ordinal, tick_lo, tick_hi, ordinal_authority, marker_title) per movement."""
     max_tick = max((c.end_tick for c in parse.chunks), default=0)
     if name.ordinal is not None:
-        return ((name.ordinal, 0, max_tick + 1, "filename", ""),)
+        return ((name.ordinal + shift, 0, max_tick + 1, "filename", ""),)
     markers = usable_markers(tuple(
         MarkerRow(at_tick=e.at_tick, text=e.text or "")
         for e in _flat(parse, "events") if e.kind in rules.label_kinds), rules=rules)
@@ -100,7 +101,8 @@ def _windows(*, parse: SourceParse, name: SourceName, rules: MovementRules,
 def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
               catalog_number: str, rules: MovementRules, instruments: InstrumentMap,
               catalogue_movements: dict[int, CatalogueMovement],
-              source_family: str) -> FilePlan | FileReject:
+              source_family: str,
+              ordinal_shift: int = 0) -> FilePlan | FileReject:
     if name.span:
         return FileReject(path=parse.path, kind=FILE_MULTI_WORK, detail=(
             f"the filename spans several works ({name.span}); a file holds movements of "
@@ -119,7 +121,8 @@ def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
     claim = read_track_name(track_zero)
     matches = claim.number is not None and claim.number.lower() == catalog_number.lower()
     windows = _windows(parse=parse, name=name, rules=rules,
-                       claim_ordinal=claim.ordinal if matches else None)
+                       claim_ordinal=claim.ordinal if matches else None,
+                       shift=ordinal_shift)
     notes, events = _flat(parse, "notes"), _flat(parse, "events")
     time_sigs, key_sigs = _flat(parse, "time_sigs"), _flat(parse, "key_sigs")
     movements: list[MovementPlan] = []

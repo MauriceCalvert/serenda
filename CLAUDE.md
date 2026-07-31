@@ -22,43 +22,64 @@ canonical corpus is built** (operator ruling 2026-07-28,
 `docs/Tier3_Design/canonical_corpus_spec.md` §12): `bach_clean.db` is deleted and
 `bach.db` is retired — read-only provenance, never written and never analysed from
 again (it is filesystem read-only and every writer tool refuses it). **The Bach corpus
-is now `corpus/canonical.db`** (built + certified green 2026-07-28; schema in
-the spec §7, build in `src/corpus/tools/canonical/`) — but the `src/analysis/` harness still
-speaks the LEGACY schema, so **the consumer repoint of spec §13 is unfinished work**
-(workflow/todo.md): read the new corpus with your own SQL until it lands. The
-**movement** is the unit, `vMovement` is the header/membership surface, and note reads
-join `tNote JOIN tTrack` filtered by the canonical encoding's half-open tick window
-(`tick_lo <= onset_tick < tick_hi`). Order by `onset_tick` (integer, GIVEN);
-`rawOffset`/`Offset` are the derived whole-note positions and `Duration` comes from
-the inter-onset interval — `release_tick` is a MIDI **gate time**, never notation.
-There is deliberately **no `vPiece` view** in `canonical.db`: the name is poisoned so
-a stale legacy reader fails loudly instead of misjoining ids. There is likewise **no
-`tVoice` table, no `tNote.voice`, no `tEncoding.voices` and no phase 3** — the whole
-voice surface was excised (operator ruling 2026-07-29; spec §4a). **The read unit is
-the `(track, channel)` STREAM**, which is given, not inferred. A separator was built,
-run corpus-wide and measured: it degraded gait, contour and imitation alike, so
-separation is not deferred work — it is refused work, and reopening it requires a
-measurement showing lines beat streams for a named axis. Where a stream is polyphonic
-its held notes get a truncated IOI `Duration`, which `durationDoubt = 1` names exactly;
-read `durationDoubt = 0` when length matters. **Optional facts are RELATIONS, not
-nullable columns** (operator ruling 2026-07-29): a note that should not sound has a
-`tNoteJunk` row, one whose gate is unreliable a `tNoteReleaseDoubt` row (never both —
-certify inv 2), and a loaded source that yielded no encoding a `tSegmentReject` row
-naming which rule refused it and why. LEFT JOIN them, or read `vNoteStrict`, which
-reassembles `junk_reason`/`release_doubt` and withholds `Duration` for exactly the
-`durationDoubt = 1` notes while carrying `duration_over_budget` for the
-encoding-level reading. The mined Bach artefacts and the `samples/`
-`.note` files stay **frozen** until they are regenerated from the canonical corpus
+is now `corpus/canonical.db`**, rebuilt on the ENTITY MODEL
+(`docs/Tier3_Design/canonical_entity_model.md`, rulings E1-E19). Seven entities on ONE
+chain, and every arrow is a foreign key:
+
+    tNote -> tActuator -> tMovement -> tFile -> tWork -> tCatalog -> tComposer
+
+**The half-open tick-window read is GONE.** A note used to reach its file by a range
+predicate (`tick_lo <= onset_tick < tick_hi`) that every consumer reimplemented; it is
+now the join `tNote JOIN tActuator ON tActuator.ID = tNote.actuator JOIN tMovement ON
+tMovement.ID = tActuator.movement`. "A note belongs to a single movement" is structural
+rather than asserted.
+
+The **movement** is still the unit, and it belongs to its FILE (E2): two files encoding
+the Allemande of BWV 807 hold two movements, neither fused. Which to read is
+`tMovement.preferred`; the set it was preferred within is the query
+`(tFile.work, tMovement.ordinal)` (E18). `tMovement.ordinal` is the movement's position
+in the WORK. `vMovement` is the header surface and shows preferred movements only;
+`vNoteStrict` is the note surface.
+
+The read unit below a movement is the **ACTUATOR** -- one producer of sound, a hand, a
+manual, a pedalboard, a player. `(track, channel)` is elided into it at load and dropped
+(E5/E6); `tActuator.ordinal` is MIDI order and is **NOT register**. GM programs are
+elided into `tInstrument` the same way, and no row means the file named no instrument --
+never a default. There is no `tVoice`, no `tNote.voice` and no phase 3: a separator was
+built, run corpus-wide and measured, it degraded gait, contour and imitation alike, so
+separation is REFUSED work, not deferred work.
+
+Order by `onset_tick` (integer, GIVEN). `rawOffset`/`Offset` are whole-note positions
+**from the movement's own start**, and `bar` numbering likewise starts at 1 for each
+movement. `Duration` comes from the inter-onset interval -- `release_tick` is a MIDI
+**gate time**, never notation. Where a stream is polyphonic its held notes get a
+truncated IOI `Duration`, which `durationDoubt = 1` names exactly; read
+`durationDoubt = 0` when length matters, or read `vNoteStrict`, which withholds exactly
+those durations and carries `duration_over_budget` for the movement-level reading.
+
+**Tempo is dropped entire** (E13) -- 111,497 events changing inside 82% of movements is
+rubato painted in by a sequencer. A movement's metre is `time_num`/`time_den` with
+`metre_authority` saying whether the catalogue or the MIDI supplied it; changes are
+`tMovementMetre`. A numerator-1 signature is an ANACRUSIS marker and never a metre.
+
+**Optional facts are RELATIONS, not nullable columns**: `tNoteJunk` (a note that should
+not sound), `tNoteReleaseDoubt` (an unreliable gate), `tActuatorInstrument`,
+`tMovementMetre`, and `tFileReject` -- a file the loader refused, keyed by PATH because a
+refused file has no `tFile` row. There is deliberately **no `vPiece` view**: the name is
+poisoned so a stale legacy reader fails loudly instead of misjoining ids.
+
+Rebuild with `tools\corpusuild_canonical.cmd` from the main checkout -- the chain runs
+entire or not at all, and `canonical_certify` is its mandatory final gate. Phases 8
+(decorate) and 9 (interpret) are NOT in the chain yet: they still read the retired
+schema, and the `src/analysis/` harness with them. The mined Bach artefacts and the
+`samples/` `.note` files stay **frozen** until they are regenerated
 (workflow/todo.md). For the other composers the read is not a maze:
 `tPiece(ID, file)` holds pieces, `tTrack(ID, piece)`
 their voices, `tNote(track, midiNote, Offset, rawOffset, Duration, rawDuration, bar,
 beat)` their notes, `tMeta(piece, type, value)` the header — all surfaced through the
 `vPiece` view. Order a piece's notes by **`rawOffset`** (the un-quantised onset;
-`Offset` is quantised). Read a worked precedent before writing query code (API
-Discovery): the `src/analysis/` harness — `corpus_reader.py` (the DB reader), `features.py`
-(features; work-set dedup via `worksets.py`) and `form_digest.py` (whole-piece
-structural digest) — plus `tools/corpus/build_samples_cli.py` (the reference reader). The baroque corpus DBs hold **full pieces**, so form and development are
-already present — no extraction step.
+`Offset` is quantised). The baroque corpus DBs hold **full pieces**, so form and
+development are already present — no extraction step.
 
 **The `.note` samples are for GESTURE analysis only.** Head-gesture vocabulary is
 mined from the `.note` openings in `samples/` — `tools/corpus/run_extract_vocab.py` reads

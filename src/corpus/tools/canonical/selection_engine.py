@@ -1,8 +1,9 @@
 """The selection rule engine: data in, one winner out (A001/A003, spec S6).
 
 Loads selection_rules.yaml into frozen rule objects and applies them in order to a
-movement's candidate encodings. The engine knows five KINDS, each a small pure
-function -- adding a criterion means adding a rule to the YAML, never an elif here.
+(work, ordinal) set's candidate movements -- the set E18 makes a QUERY rather
+than a stored fusion. The engine knows five KINDS, each a small pure function; adding a
+criterion means adding a rule to the YAML, never an elif here.
 
 The `most_voices` kind is GONE with the voice excision (spec S4, 2026-07-29). It
 ranked on a count of inferred lines, and the criterion it wanted -- "more of the
@@ -23,23 +24,24 @@ from typing import Callable
 import yaml
 
 # Columns that grow with the amount of music; ranking on them raw would prefer a
-# written-out repeat (S14). Admitted only as ratios over `notes`.
+# written-out repeat, which is not modelled. Admitted only as ratios over `notes`.
 _COUNT_COLUMNS = frozenset({"notes", "junk_notes", "duration_doubt",
-                            "onsets_displaced", "tempo_events",
-                            "nonbinary_durations", "tracks",
-                            # tick bounds are a DURATION proxy: a window twice as
-                            # long is not twice as good (S14, same reasoning).
-                            "tick_lo", "tick_hi"})
+                            "onsets_displaced", "nonbinary_durations", "actuators"})
 
 # The columns a ranked key may name -- exactly what canonical_select projects onto a
 # candidate. A key outside this set would compare every candidate equal and disappear
 # without a word, so it is refused at load rather than silently ignored.
+#
+# `tempo_events` is GONE: tempo is dropped entire (E13), so a rule preferring expression
+# in the tempo map over expression baked into onsets has nothing left to read. It was
+# the last key in the ranked rule and broke no ties the earlier keys had not.
+# `gate_constant` was never ranked (it stores a REGIME, not a magnitude -- ruling D6) and
+# is not stored at all now; `tick_lo`/`tick_hi` went with the windows.
 RANKABLE = frozenset({"grid_class", "onsets_displaced", "duration_doubt",
-                      "metre_reliable", "gate_constant", "onset_dispersion",
-                      "tempo_events", "nonbinary_durations", "notes",
-                      "tracks", "is_junk"})
-_KINDS = ("operator", "only_encoding", "ranked", "named_source",
-          "fallback_lowest_source_id")
+                      "metre_reliable", "onset_dispersion", "nonbinary_durations",
+                      "notes", "actuators", "is_junk"})
+_KINDS = ("operator", "only_file", "ranked", "named_source",
+          "fallback_lowest_file_id")
 _BWV_PREFIX = "bwv"          # the bare-catalogue filename family (design S1b)
 
 
@@ -129,11 +131,11 @@ def _named_source(candidates: list[dict]) -> list[dict]:
 
 _APPLIERS: dict[str, Callable[[list[dict], Rule], list[dict]]] = {
     "operator": lambda cands, rule: [c for c in cands if c.get("pinned")],
-    "only_encoding": lambda cands, rule: cands if len(cands) == 1 else [],
+    "only_file": lambda cands, rule: cands if len(cands) == 1 else [],
     "ranked": lambda cands, rule: _ranked(cands, keys=rule.keys),
     "named_source": lambda cands, rule: _named_source(cands),
-    "fallback_lowest_source_id": lambda cands, rule: [
-        min(cands, key=lambda c: int(c["source"]))],
+    "fallback_lowest_file_id": lambda cands, rule: [
+        min(cands, key=lambda c: int(c["file"]))],
 }
 
 
@@ -145,7 +147,7 @@ def choose(candidates: list[dict], *, rules: tuple[Rule, ...]) -> tuple[dict, st
     a deterministic tiebreak, so the loop always settles -- the closing line is the
     belt for a table whose author forgot to end with one.
     """
-    assert candidates, "choose needs at least one candidate encoding"
+    assert candidates, "choose needs at least one candidate movement"
     pool = list(candidates)
     for rule in rules:
         survivors = _APPLIERS[rule.kind](pool, rule)
@@ -153,4 +155,4 @@ def choose(candidates: list[dict], *, rules: tuple[Rule, ...]) -> tuple[dict, st
             return survivors[0], rule.reason
         if survivors:
             pool = survivors
-    return min(pool, key=lambda c: int(c["source"])), rules[-1].reason
+    return min(pool, key=lambda c: int(c["file"])), rules[-1].reason

@@ -1,15 +1,35 @@
-"""vMovement -- the canonical header/membership surface (spec S13).
+"""The read surface: vMovement, vMovementStrict, vNoteStrict.
 
-One row per movement that HAS a canonical encoding, in piece-shaped columns; note
-reads never go through views (S13: consumers join tNote/tTrack directly). The name
-vPiece is POISONED in canonical.db (S12): any stale legacy reader must fail loudly on
-a missing view rather than silently misjoin ids -- ``ensure_vmovement`` therefore
-asserts the poisoned name is absent before touching anything.
+These views are the SEAM. Everything downstream -- the decoration and interpretation
+layers, the analysis harness -- reads movements and notes through them, so repointing
+them onto the entity model is what lets those layers stop caring that a note used to
+reach its file by two different paths.
 
-Effective time-signature / tempo / key at tick_lo follow MIDI semantics: the row with
-the greatest at_tick <= tick_lo wins, same-tick conflicts resolved by LAST in file
-order = highest (track, seq) (spec S7 comment). NULL when the source carries no such
-event at or before tick_lo -- never a default (S0).
+What changed with the model, and why each is not a rename:
+
+  * **No tick window.** A note's movement was a range predicate over `tEncoding`
+    (`tick_lo <= onset_tick < tick_hi`) that every consumer reimplemented. It is now the
+    foreign key `tNote.actuator -> tActuator.movement`, so the join is the join.
+  * **`preferred` replaces `is_canonical`.** The verdict moved from the encoding to the
+    movement (E14); the set it ranges over is the query `(work, ordinal)` (E18).
+  * **`duration_doubt` is COMPUTED, not stored.** E14 keeps the verdict and drops the
+    workings: the eight quality metrics were computed once, used once by selection, and
+    read by nothing else. A ratio over rows the corpus already holds does not need a
+    column, and a stored one can go stale against the notes it describes.
+  * **No tempo.** Dropped entire (E13): 111,497 events, changing inside 82% of movements,
+    with 988 instants where two tracks state different tempi at once. That is rubato
+    painted in by a sequencer, the same species as control_change.
+  * **`composer` is reachable.** That is what `tCatalog` is for -- the catalogue
+    determines whose music it is, so "JSB only" is a join rather than a deletion.
+
+canonical.db must NEVER expose a view named vPiece: the name is POISONED so a stale
+legacy reader fails loudly on a missing view rather than silently misjoining ids.
+`ensure_vmovement` asserts its absence before touching anything.
+
+EACH VIEW WITHHOLDS AT ITS OWN LEVEL. vNoteStrict withholds exactly the notes stamped
+`durationDoubt = 1`; vMovementStrict selects whole movements on `duration_over_budget`.
+Aggregate and per-note are different questions, and using the aggregate to answer the
+per-note one made the stamped flag dead weight.
 """
 from __future__ import annotations
 
@@ -17,57 +37,56 @@ import sqlite3
 
 from corpus.tools.canonical.canonical_constants import DURATION_DOUBT_MAX
 
-_EFFECTIVE = """
-    (SELECT x.{col} FROM {table} x JOIN tTrack xt ON x.track = xt.ID
-     WHERE xt.source = e.source AND x.at_tick <= e.tick_lo
-     ORDER BY x.at_tick DESC, x.track DESC, x.seq DESC LIMIT 1)"""
+# A movement's notes, once, as a scalar subquery. Written here rather than inline three
+# times so the join path has one definition (A007).
+_NOTES_OF = """
+    (SELECT COUNT(*) FROM tNote n JOIN tActuator a ON a.ID = n.actuator
+     WHERE a.movement = m.ID)"""
+_DOUBT_OF = """
+    (SELECT COUNT(*) FROM tNote n JOIN tActuator a ON a.ID = n.actuator
+     WHERE a.movement = m.ID AND n.durationDoubt = 1)"""
 
 VMOVEMENT_DDL = f"""
 CREATE VIEW vMovement AS
-SELECT m.ID              AS ID,
-       m.work            AS work,
-       w.catalog         AS catalog,
-       w.catalog_number  AS catalog_number,
-       w.variant         AS variant,
-       w.title           AS work_title,
-       m.ordinal         AS ordinal,
-       m.title           AS movement_title,
-       s.path            AS sourceFile,
-       e.tick_lo         AS tick_lo,
-       e.tick_hi         AS tick_hi,
-       e.tracks          AS tracks,
-       e.notes           AS notes,
-       {_EFFECTIVE.format(table="tTimeSignature", col="num")} AS time_num,
-       {_EFFECTIVE.format(table="tTimeSignature", col="den")} AS time_den,
-       {_EFFECTIVE.format(table="tTempo", col="usec_per_quarter")} AS tempo_usec,
-       {_EFFECTIVE.format(table="tKeySignature", col="key")} AS key_sig,
-       e.canonical_reason AS canonical_reason,
-       e.duration_doubt   AS duration_doubt,
-       CASE WHEN e.duration_doubt IS NULL OR e.notes = 0 THEN NULL
-            ELSE e.duration_doubt * 1.0 / e.notes END AS duration_doubt_ratio,
-       CASE WHEN e.duration_doubt IS NULL OR e.notes = 0 THEN NULL
-            WHEN e.duration_doubt * 1.0 / e.notes > {DURATION_DOUBT_MAX} THEN 1
+SELECT m.ID                AS ID,
+       m.file              AS file,
+       f.work              AS work,
+       w.catalog           AS catalog,
+       c.composer          AS composer_id,
+       p.name              AS composer,
+       w.catalog_number    AS catalog_number,
+       w.title             AS work_title,
+       w.genre             AS work_genre,
+       w.section           AS section,
+       m.ordinal           AS ordinal,
+       m.ordinal_authority AS ordinal_authority,
+       m.title             AS movement_title,
+       m.title_authority   AS title_authority,
+       m.genre             AS genre,
+       f.path              AS sourceFile,
+       f.source            AS collection,
+       f.ppq               AS ppq,
+       (SELECT COUNT(*) FROM tActuator a WHERE a.movement = m.ID) AS actuators,
+       {_NOTES_OF}         AS notes,
+       m.time_num          AS time_num,
+       m.time_den          AS time_den,
+       m.metre_authority   AS metre_authority,
+       m.key_sig           AS key_sig,
+       m.preference_reason AS preference_reason,
+       {_DOUBT_OF}         AS duration_doubt,
+       CASE WHEN {_NOTES_OF} = 0 THEN NULL
+            ELSE {_DOUBT_OF} * 1.0 / {_NOTES_OF} END AS duration_doubt_ratio,
+       CASE WHEN {_NOTES_OF} = 0 THEN NULL
+            WHEN {_DOUBT_OF} * 1.0 / {_NOTES_OF} > {DURATION_DOUBT_MAX} THEN 1
             ELSE 0 END AS duration_over_budget
 FROM tMovement m
-JOIN tWork w     ON m.work = w.ID
-JOIN tEncoding e ON e.movement = m.ID AND e.is_canonical = 1
-JOIN tSource s   ON e.source = s.ID
+JOIN tFile f     ON f.ID = m.file
+JOIN tWork w     ON w.ID = f.work
+JOIN tCatalog c  ON c.catalog = w.catalog
+JOIN tComposer p ON p.ID = c.composer
+WHERE m.preferred = 1
 """
 
-# The strict reading (operator ruling D10): the corpus KEEPS its IOI durations, and
-# whoever wants the withholding semantics gets them here rather than from a second
-# build. Spec S1.1 -- "clean is a named selection, not a smaller copy" -- is the whole
-# argument: a fork at column level is still a fork.
-#
-# EACH VIEW WITHHOLDS AT ITS OWN LEVEL (2026-07-29). vNoteStrict formerly withheld a
-# note's Duration when its ENCODING's aggregate doubt exceeded the budget, which was
-# wrong in both directions at once: it withheld 703,233 durations the corpus itself
-# stamps durationDoubt = 0, and it served 8,193 that it stamps 1. Aggregate and
-# per-note are different questions; using the aggregate to answer the per-note one
-# made the stamped flag dead weight. vNoteStrict now withholds exactly the flagged
-# notes, vMovementStrict still selects whole movements on duration_over_budget, and
-# vNoteStrict carries that same flag as a column so the doubly-strict reading is a
-# WHERE clause rather than a second view.
 VMOVEMENT_STRICT_DDL = """
 CREATE VIEW vMovementStrict AS
 SELECT * FROM vMovement WHERE duration_over_budget = 0
@@ -76,11 +95,10 @@ SELECT * FROM vMovement WHERE duration_over_budget = 0
 VNOTE_STRICT_DDL = f"""
 CREATE VIEW vNoteStrict AS
 SELECT n.ID            AS ID,
-       e.movement      AS movement,
-       e.ID            AS encoding,
-       n.track         AS track,
+       a.movement      AS movement,
+       n.actuator      AS actuator,
+       a.ordinal       AS actuator_ordinal,
        n.midiNote      AS midiNote,
-       n.channel       AS channel,
        n.velocity      AS velocity,
        n.onset_tick    AS onset_tick,
        n.release_tick  AS release_tick,
@@ -90,18 +108,14 @@ SELECT n.ID            AS ID,
        n.bar           AS bar,
        n.beat          AS beat,
        n.durationDoubt AS durationDoubt,
-       CASE WHEN e.duration_doubt IS NULL OR e.notes = 0 THEN NULL
-            WHEN e.duration_doubt * 1.0 / e.notes > {DURATION_DOUBT_MAX} THEN 1
-            ELSE 0 END AS duration_over_budget,
+       v.duration_over_budget AS duration_over_budget,
        j.reason        AS junk_reason,
        d.doubt         AS release_doubt
-FROM tEncoding e
-JOIN tTrack t ON t.source = e.source
-JOIN tNote n  ON n.track = t.ID
-             AND n.onset_tick >= e.tick_lo AND n.onset_tick < e.tick_hi
-LEFT JOIN tNoteJunk j          ON j.note = n.ID
-LEFT JOIN tNoteReleaseDoubt d  ON d.note = n.ID
-WHERE e.is_canonical = 1
+FROM tNote n
+JOIN tActuator a              ON a.ID = n.actuator
+JOIN vMovement v              ON v.ID = a.movement
+LEFT JOIN tNoteJunk j         ON j.note = n.ID
+LEFT JOIN tNoteReleaseDoubt d ON d.note = n.ID
 """
 
 _VIEWS = (("vMovement", VMOVEMENT_DDL), ("vMovementStrict", VMOVEMENT_STRICT_DDL),
@@ -114,8 +128,8 @@ def ensure_vmovement(conn: sqlite3.Connection) -> None:
         "SELECT COUNT(*) FROM sqlite_master WHERE name = 'vPiece'").fetchone()[0]
     assert poisoned == 0, (
         "this database exposes a view named vPiece -- that name is POISONED in the "
-        "canonical corpus (spec S12: stale legacy readers must fail loudly). Someone "
-        "swept a legacy view in; drop it and find the tool that wrote it."
+        "canonical corpus, so a stale legacy reader fails loudly instead of misjoining "
+        "ids. Someone swept a legacy view in; drop it and find the tool that wrote it."
     )
     for name, _ in reversed(_VIEWS):
         conn.execute(f"DROP VIEW IF EXISTS {name}")

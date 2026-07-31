@@ -1,8 +1,18 @@
-"""S11 loader battery -- loud rejection, tick-exact recovery, byte-identical re-load.
+"""The loader battery -- loud rejection, tick-exact recovery, byte-identical re-load.
 
-The determinism gate compares EVERY table including ids (S8.10): ran_at is injected,
-so two loads of one file are exact duplicates. The real-corpus check pins the spec's
-reference numbers for bwv0846_01.mid (37 chunks, 549 sounding note_ons).
+The determinism gate compares EVERY table including ids: `ran_at` is injected, so two
+loads of one file are exact duplicates. The real-corpus check pins the reference numbers
+for bwv0846_01.mid: 549 sounding note_ons, on THREE actuators.
+
+The old reference said 37, which was the chunk count. Measured: that file has 37 chunks
+of which 34 carry no note at all, and its 549 notes sit on exactly three (track, channel)
+pairs -- (4,11), (5,12), (6,13). Three producers of sound in a WTC prelude, and 34 chunks
+of transport. Which is the elision's whole point (E5/E6): the corpus counts what makes
+sound, not how the file was packed.
+
+The table roster shrank with the model. tSource/tTrack/tEvent/tTempo are gone -- transport
+does not enter the corpus -- and what replaces them on the determinism gate is the chain
+the loader now writes.
 """
 from __future__ import annotations
 
@@ -12,14 +22,12 @@ import sqlite3
 import mido
 import pytest
 
-from canonical_fixture import (RAN_AT, fresh_db, load_fixture, make_file, off, on)
-from corpus.tools.canonical.canonical_dbio import mint_derivation
-from corpus.tools.canonical.midi_load.load_source import load_file
+from canonical_fixture import (RAN_AT, load_fixture, load_path, make_file, off, on)
 
 _BWV0846_01 = r"E:\Music\midi\Bach\bwv0846_01.mid"
 
-_TABLES = ("tSource", "tTrack", "tNote", "tTempo", "tTimeSignature",
-           "tKeySignature", "tEvent", "tDerivation")
+_TABLES = ("tFile", "tMovement", "tMovementMetre", "tActuator", "tActuatorInstrument",
+           "tNote", "tNoteJunk", "tNoteReleaseDoubt", "tDerivation")
 
 
 def _dump(conn: sqlite3.Connection) -> dict[str, list[tuple]]:
@@ -28,10 +36,7 @@ def _dump(conn: sqlite3.Connection) -> dict[str, list[tuple]]:
 
 
 def _load_path(path: str) -> sqlite3.Connection:
-    conn = fresh_db()
-    derivation = mint_derivation(conn, pass_name="load", version="test", ran_at=RAN_AT)
-    load_file(conn, path=path, derivation=derivation, imported=RAN_AT)
-    return conn
+    return load_path(path)
 
 
 def check_smpte_division_is_rejected_naming_the_file(tmp_path) -> None:
@@ -103,7 +108,9 @@ def check_byte_identical_reload_including_ids(tmp_path) -> None:
 @pytest.mark.skipif(not os.path.isfile(_BWV0846_01),
                     reason="real source corpus not present on this machine")
 def check_real_corpus_no_silent_loss_reference() -> None:
+    """No note is lost. The NOTE count is the claim; the actuator count is the elision
+    reporting how many things in that file actually sound."""
     conn = _load_path(_BWV0846_01)
-    tracks = conn.execute("SELECT COUNT(*) FROM tTrack").fetchone()[0]
+    actuators = conn.execute("SELECT COUNT(*) FROM tActuator").fetchone()[0]
     notes = conn.execute("SELECT COUNT(*) FROM tNote").fetchone()[0]
-    assert (tracks, notes) == (37, 549)
+    assert (actuators, notes) == (3, 549)

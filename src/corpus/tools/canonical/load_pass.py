@@ -51,6 +51,20 @@ class LoadReport:
     notes_reported: tuple[str, ...]
 
 
+def _shift_groups(names) -> frozenset[str]:
+    """Works whose filenames number from ZERO, and which therefore shift +1.
+
+    Measured: the `_00` series (BWV 988 and 989, whose 00 is the Aria or the theme).
+    `tMovement.ordinal >= 1`, so the WHOLE work's ordinals move together -- shifting only
+    the offending file would renumber it into its neighbour and destroy the identity the
+    filenames state. The decision is made ACROSS the roster and before the loop, because
+    the merged pass sees one file at a time and this is the one judgement that is not a
+    property of the file in front of it.
+    """
+    return frozenset(n.shift_group for n in names
+                     if n.ordinal == 0 and n.shift_group)
+
+
 def _family(path: str) -> str:
     stem = os.path.splitext(os.path.basename(path))[0]
     return FILE_SOURCE_BWV if _BWV_STYLE.match(stem) else FILE_SOURCE_NAMED
@@ -81,9 +95,10 @@ def load_paths(conn: sqlite3.Connection, *, paths: tuple[str, ...], ran_at: str,
     rejects: list[str] = []
     disagreements: list[str] = []
     notes_reported: list[str] = []
-    for path in sorted(paths):
+    names = {path: parse_source_name(path, rules=rules) for path in sorted(paths)}
+    shifted = _shift_groups(names.values())
+    for path, name in names.items():
         parse = read_source(path=path)
-        name = parse_source_name(path, rules=rules)
         work = _work_of(conn, name)
         if work is not None and work.note:
             notes_reported.append(work.note)
@@ -93,7 +108,9 @@ def load_paths(conn: sqlite3.Connection, *, paths: tuple[str, ...], ran_at: str,
                          catalog_number=name.number + name.letter, rules=rules,
                          instruments=instruments,
                          catalogue_movements=records.get(key, {}),
-                         source_family=_family(path))
+                         source_family=_family(path),
+                         ordinal_shift=int(bool(name.shift_group)
+                                           and name.shift_group in shifted))
         if isinstance(plan, FileReject):
             write_reject(conn, reject=plan, sha256=parse.sha256, derivation=derivation)
             rejects.append(f"{plan.kind}: {os.path.basename(path)} -- {plan.detail}")

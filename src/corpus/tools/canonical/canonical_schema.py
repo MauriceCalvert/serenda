@@ -132,8 +132,7 @@ CREATE TABLE tMovement (
     CHECK (metre_authority   IN ({_roster(METRE_AUTHORITIES)})),
     CHECK (preferred IN (0, 1)),
     CHECK (preferred = 0 OR preference_reason IS NOT NULL),
-    CHECK (preference_reason IS NULL
-           OR preference_reason IN ({_roster(PREFERENCE_REASONS)})),
+    CHECK (preference_reason IS NULL OR preference_reason IN ({_roster(PREFERENCE_REASONS)})),
     CHECK ((time_num IS NULL) = (time_den IS NULL)),
     CHECK (time_num IS NULL OR time_num > 1),
     UNIQUE (file, ordinal)
