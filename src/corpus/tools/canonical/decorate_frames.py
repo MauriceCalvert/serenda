@@ -45,15 +45,16 @@ def frames(notes: list[DecoRow]) -> list[tuple[float, list[DecoRow]]]:
     return out
 
 
-def stream_top(sounding: list[DecoRow]) -> dict[str, int]:
-    """Each stream's representative (top) sounding MIDI at this frame.
+def stream_top(sounding: list[DecoRow]) -> dict[int, int]:
+    """Each actuator's representative (top) sounding MIDI at this frame.
 
-    A stream sounding a chord is represented by its highest pitch -- the line a listener
-    tracks. There is no `None` case any more: a stream identity is always present, where
-    the retired voice column could be NULL and fell back to '?'.
+    An actuator sounding a chord is represented by its highest pitch -- the line a
+    listener tracks. There is no `None` case any more: an actuator identity is always
+    present (it is a NOT NULL foreign key), where the retired voice column could be NULL
+    and fell back to '?'.
     """
-    top: dict[str, int] = {}
+    top: dict[int, int] = {}
     for n in sounding:
-        if n.stream not in top or n.midi > top[n.stream]:
-            top[n.stream] = n.midi
+        if n.actuator not in top or n.midi > top[n.actuator]:
+            top[n.actuator] = n.midi
     return top

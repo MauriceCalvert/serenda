@@ -8,7 +8,7 @@ TWO SCHEMAS, ONE DISPATCH (spec S13). The other composers' DBs are legacy and li
 `canonical.db`, which has neither `vPiece.Tracks` nor `vPiece.InferPitch`. Both are replaced,
 and both replacements are better than what they replace:
 
-  * `Tracks == 2` -> `tEncoding.channels = 2`. The actuator count IS the CHANNEL count
+  * `Tracks == 2` -> a PREFERRED movement with exactly two tActuator rows. The actuator
     (operator ruling 2026-07-29); `tracks` is kept for posterity and is never a selection key.
     Selecting on it was how a 2-line keyboard movement written as one type-0 track got missed
     and a 2-track orchestral tutti got included.
@@ -44,22 +44,28 @@ _LEGACY_NOTES_SQL: str = (
     "FROM tNote n JOIN tTrack t ON n.track = t.ID "
     "WHERE t.piece IN (SELECT ID FROM vPiece WHERE Tracks = ?)"
 )
-# The canonical two-actuator slice: movements whose CANONICAL encoding sounds on exactly two
-# channels. Junk notes are excluded (a note marked as one that should not sound is not a line),
-# and `Row.track` carries the given `(track, channel)` STREAM -- the read unit, not a voice.
-_CANONICAL_MOVEMENTS: str = (
-    "SELECT e.movement FROM tEncoding e "
-    "WHERE e.is_canonical = 1 AND e.channels = ?"
+# The canonical two-actuator slice: PREFERRED movements carrying exactly two actuators.
+# Junk notes are excluded (a note marked as one that should not sound is not a line), and
+# `Row.track` carries the ACTUATOR -- the given read unit, not a voice.
+#
+# `e.channels = ?` became a COUNT over tActuator, and that is a correction rather than a
+# translation. The old column counted distinct MIDI channels; actuator identity is the
+# `(track, channel)` PAIR (E6), and a channel-only rule fuses lines the file kept apart in
+# 114 movements. This slice therefore now means what its name always claimed.
+_TWO_ACTUATOR = (
+    "SELECT m.ID AS movement FROM tMovement m WHERE m.preferred = 1 AND ? = "
+    "(SELECT COUNT(*) FROM tActuator a WHERE a.movement = m.ID)"
 )
+_CANONICAL_MOVEMENTS: str = _TWO_ACTUATOR
 _CANONICAL_NOTES_SQL: str = (
-    "SELECT e.movement, n.rawOffset, n.midiNote, n.Duration, "
-    "       n.track || ':' || n.channel, n.bar, n.beat "
-    "FROM tEncoding e "
-    "JOIN tTrack t ON t.source = e.source "
-    "JOIN tNote  n ON n.track = t.ID "
-    "             AND n.onset_tick >= e.tick_lo AND n.onset_tick < e.tick_hi "
+    "SELECT a.movement, n.rawOffset, n.midiNote, n.Duration, "
+    "       n.actuator, n.bar, n.beat "
+    "FROM tNote n "
+    "JOIN tActuator a ON a.ID = n.actuator "
+    "JOIN tMovement m ON m.ID = a.movement "
     "LEFT JOIN tNoteJunk j ON j.note = n.ID "
-    "WHERE e.is_canonical = 1 AND e.channels = ? AND j.note IS NULL "
+    "WHERE m.preferred = 1 AND j.note IS NULL "
+    "AND ? = (SELECT COUNT(*) FROM tActuator x WHERE x.movement = m.ID) "
     # A gesture vector's rhythm histogram is METRE-RELATIVE (it bins each note against its beat
     # position), so a movement whose metre the corpus refused has no gesture profile -- bar and
     # beat are NULL for all of its notes. Excluding them here drops those movements whole, since
@@ -71,9 +77,10 @@ _CANONICAL_NOTES_SQL: str = (
 # The catalogue key first (Tier 1: an external fact), then the Tier-2 detected opening area. A
 # movement with neither is absent from the result and is therefore dropped.
 _CANONICAL_TONICS: str = (
-    "SELECT e.movement, w.work_key FROM tEncoding e "
-    "JOIN tMovement m ON m.ID = e.movement JOIN tWork w ON w.ID = m.work "
-    "WHERE e.is_canonical = 1 AND e.channels = ?"
+    "SELECT m.ID, w.work_key FROM tMovement m "
+    "JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work "
+    "WHERE m.preferred = 1 AND ? = "
+    "(SELECT COUNT(*) FROM tActuator a WHERE a.movement = m.ID)"
 )
 _DETECTED_TONICS: str = (
     "SELECT movement, key FROM tKeyArea WHERE bar_lo = "

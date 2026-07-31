@@ -37,7 +37,7 @@ class MetreMap:
 def build_metre_map(*, changes: tuple[tuple[Fraction, int, int], ...]) -> MetreMap:
     """Accumulate bars over (position, num, den) changes, in file order by position."""
     if not changes:
-        return MetreMap(segments=(), reason="source carries no time signature")
+        return MetreMap(segments=(), reason="movement carries no time signature")
     if changes[0][0] != 0:
         return MetreMap(segments=(), reason=(
             f"first time signature sits at {changes[0][0]} whole notes, not 0: "

@@ -45,9 +45,11 @@ def _corpus(tmp_path) -> tuple[str, str, str]:
                  "VALUES (1, 'BWV', '781', 'Invention', 'keyboard')")
     conn.execute("INSERT INTO tDerivation (ID, pass, version, ran_at) "
                  "VALUES (1, 'load', 'test', ?)", (RAN_AT,))
+    # A REAL 64-char digest, not 'x': invariant 11 declares the length, and a fixture
+    # that calls itself green has to be one.
     conn.execute("INSERT INTO tFile (ID, path, work, source, sha256, ppq, midi_format, "
-                 "imported, derivation) VALUES (1, ?, 1, 'bwv', 'x', 480, 1, ?, 1)",
-                 (path, RAN_AT))
+                 "imported, derivation) VALUES (1, ?, 1, 'bwv', ?, 480, 1, ?, 1)",
+                 (path, "0" * 64, RAN_AT))
     conn.execute("INSERT INTO tMovement (ID, file, ordinal, ordinal_authority, title, "
                  "title_authority, genre, time_num, time_den, metre_authority, "
                  "preferred, preference_reason, derivation) VALUES "
@@ -55,9 +57,14 @@ def _corpus(tmp_path) -> tuple[str, str, str]:
     for actuator in (1, 2):
         conn.execute("INSERT INTO tActuator (ID, movement, ordinal, derivation) "
                      "VALUES (?, 1, ?, 1)", (actuator, actuator))
+        # Stamped as quantised, so the derived columns must be FILLED: rawOffset/Offset/
+        # durationDoubt are licensed NULL only before phase 4 has run, and this corpus
+        # says it has.
         conn.execute("INSERT INTO tNote (ID, actuator, midiNote, velocity, onset_tick, "
-                     "release_tick, Duration, quantise_stamp, derivation) VALUES "
-                     "(?, ?, 60, 64, 0, 480, 0.25, 1, 1)", (actuator, actuator))
+                     "release_tick, rawOffset, Offset, Duration, bar, beat, "
+                     "durationDoubt, quantise_stamp, derivation) VALUES "
+                     "(?, ?, 60, 64, 0, 480, 0.0, 0.0, 0.25, 1, 1.0, 0, 1, 1)",
+                     (actuator, actuator))
     canonical_views.ensure_vmovement(conn)
     conn.commit()
     conn.close()

@@ -11,10 +11,7 @@ import os
 
 import mido
 
-from canonical_fixture import RAN_AT, fresh_db, make_file, off, on
-from corpus.tools.canonical.canonical_dbio import mint_derivation
-from corpus.tools.canonical.midi_load.load_source import load_file
-from corpus.tools.canonical.movement_segment import segment_all
+from canonical_fixture import fresh_db, load_into, make_file, off, on
 from corpus.tools.canonical.segment_plan import MarkerRow, plan_marker_windows, usable_markers
 from corpus.tools.canonical.source_names import SourceName, load_movement_rules
 
@@ -27,40 +24,26 @@ def _rules():
     return load_movement_rules(_RULES_PATH)
 
 
-def _work(conn, *, number: str, title: str) -> int:
-    cur = conn.execute(
-        "INSERT INTO tWork (catalog, catalog_number, variant, title) "
-        "VALUES ('BWV', ?, '', ?)", (number, title))
-    return int(cur.lastrowid)
-
-
-def _load(conn, tmp_path, *, name: str, tracks) -> None:
-    path = make_file(str(tmp_path / name), tracks=tracks)
-    derivation = mint_derivation(conn, pass_name="load", version="test", ran_at=RAN_AT)
-    load_file(conn, path=path, derivation=derivation, imported=RAN_AT)
-
-
-def _segment(conn):
-    return segment_all(conn, rules_path=_RULES_PATH, ran_at=RAN_AT)
-
-
 def check_markers_window_a_combined_source(tmp_path) -> None:
-    conn = fresh_db()
-    _work(conn, number="1029", title="Gamba Sonata")
-    _load(conn, tmp_path, name="Gamba Sonata, BWV1029.mid", tracks=[[
+    """Three markers in one file are three MOVEMENTS OF THAT FILE (E2), each with its own
+    actuators and notes.
+
+    Run through the merged pass (E17) rather than a separate phase 2: there is no
+    `segment_all` and no tEncoding window to assert on any more, so what is checked is the
+    thing that survived -- the ordinals, the titles the markers supplied, the authority
+    that named them, and the fact that each movement got its own note."""
+    path = make_file(str(tmp_path / "Gamba Sonata, BWV1029.mid"), tracks=[[
         mido.MetaMessage("marker", text="Vivace"), on(60), off(60, t=480),
         mido.MetaMessage("marker", text="Adagio"), on(62), off(62, t=480),
         mido.MetaMessage("marker", text="Allegro"), on(64), off(64, t=480)]])
-    report = _segment(conn)
-    assert (report.movements, report.encodings) == (3, 3)
+    conn = load_into(fresh_db(), path, number="1029", title="Gamba Sonata")
     rows = conn.execute(
-        "SELECT m.ordinal, m.title, m.boundary_authority, e.tick_lo, e.tick_hi, "
-        "e.notes FROM tMovement m JOIN tEncoding e ON e.movement = m.ID "
-        "ORDER BY m.ordinal").fetchall()
-    assert [(r[0], r[1], r[2], r[5]) for r in rows] == [
-        (1, "Vivace", "midi_marker", 1), (2, "Adagio", "midi_marker", 1),
-        (3, "Allegro", "midi_marker", 1)]
-    assert rows[0][4] == rows[1][3] and rows[1][4] == rows[2][3]
+        "SELECT m.ordinal, m.title, m.ordinal_authority, "
+        "(SELECT COUNT(*) FROM tNote n JOIN tActuator a ON a.ID = n.actuator "
+        " WHERE a.movement = m.ID) "
+        "FROM tMovement m ORDER BY m.ordinal").fetchall()
+    assert rows == [(1, "Vivace", "midi_marker", 1), (2, "Adagio", "midi_marker", 1),
+                    (3, "Allegro", "midi_marker", 1)]
 
 
 def check_junk_markers_never_open_a_window() -> None:

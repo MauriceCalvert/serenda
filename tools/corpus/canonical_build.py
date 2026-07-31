@@ -10,7 +10,20 @@ and what follows it is:
     quality   the selection vector -- computed, never stored              (E14)
     select    tMovement.preferred over the (work, ordinal) sets           (E14/E18)
     views     vMovement / vMovementStrict / vNoteStrict
+    decorate  phase 8, the deterministic Tier-1 layer over the notes
+    interpret phase 9, the calibrated Tier-2 layer over Tier 1
     certify   a SEPARATE mandatory invocation the driver runs last
+
+PHASES 8 AND 9 ARE IN THE CHAIN. They were held out while they still read the retired
+schema, and certify said so rather than pretending to cover a layer nobody was writing.
+Both now read through the entity model, and certify gates them (invariants 13 and 14),
+so the order that matters is the one that held them out: the GATE came first, and the
+chain admitted them second. A layer in the build with no invariant over it is 2.1M rows
+nothing has read.
+
+They stay SEPARATELY INVOCABLE either way -- `canonical_decorate` and
+`canonical_interpret` are still their own entry points, so a Tier-2 change costs one pass
+rather than a re-import of 1,884 sources.
 
 Certify is invoked separately so the gate can never be "included" and quietly weakened.
 The wall clock is read HERE and only here (A008): every pass below receives ran_at as
@@ -27,6 +40,8 @@ import yaml
 
 from corpus.tools import canonical as _canonical_pkg
 from corpus.tools.canonical import canonical_dbio, canonical_schema, canonical_views
+from corpus.tools.canonical.canonical_decorate import decorate_all
+from corpus.tools.canonical.canonical_interpret import interpret_all
 from corpus.tools.canonical.canonical_quantise import quantise_all
 from corpus.tools.canonical.canonical_select import select_preferred
 from corpus.tools.canonical.instrument_map import load_instrument_map
@@ -99,6 +114,16 @@ def build(*, sources_dir: str, db_path: str, adopt: bool) -> None:
     for entry in sel.would_change:
         logger.info("  would change: %s", entry)
     canonical_views.ensure_vmovement(conn)
+    conn.commit()
+    logger.info("decorate")
+    decorate_all(conn, ran_at=ran_at)
+    conn.commit()
+    logger.info("interpret")
+    # Tier 2 is CALIBRATED, so its rows are dated rather than derivation-stamped (E008):
+    # `run_date` is the day part of the same wall clock every other pass received.
+    reports = interpret_all(conn, run_date=ran_at[:10])
+    for layer, counts in reports.items():
+        logger.info("  %s: %s", layer, counts)
     conn.commit()
     conn.close()
     logger.info("built %s -- run canonical_certify next (mandatory gate)", db_path)

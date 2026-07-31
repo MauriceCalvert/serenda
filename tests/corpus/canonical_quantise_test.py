@@ -13,7 +13,7 @@ import mido
 import pytest
 
 from canonical_fixture import RAN_AT, load_fixture, off, on
-from corpus.tools.canonical.canonical_quantise import quantise_all, source_metre
+from corpus.tools.canonical.canonical_quantise import movement_metre, quantise_all
 from corpus.tools.canonical.quantise_duration import recover_final, recover_interior
 from corpus.tools.canonical.quantise_gate import IRREGULAR, GateModel
 from corpus.tools.canonical.quantise_grid import COARSE, FINE, OFF, onset_grid_fit
@@ -71,7 +71,9 @@ def check_offset_always_equals_rawoffset(tmp_path) -> None:
         on(60, t=7), off(60, t=113), on(62, t=3), off(62, t=477)]], ppq=_PPQ)
     rows = _quantised(conn)
     assert all(r[1] == r[2] for r in rows)
-    assert rows[0][1] == 7 / (4 * _PPQ)
+    # 0.0, not 7/(4*ppq): offsets are MOVEMENT-relative (E2), and the movement's own
+    # first onset IS its zero, so a file that opens 7 ticks late still starts at 0.
+    assert rows[0][1] == 0.0
 
 
 def check_duration_comes_from_the_ioi_not_the_gate(tmp_path) -> None:
@@ -112,17 +114,27 @@ def check_a_mid_bar_metre_change_writes_no_bar_at_all(tmp_path) -> None:
         mido.MetaMessage("time_signature", numerator=4, denominator=4),
         on(60), off(60, t=_PPQ),
         mido.MetaMessage("time_signature", numerator=3, denominator=4)]], ppq=_PPQ)
-    metre = source_metre(conn, source_id=1, ppq=_PPQ)
+    metre = movement_metre(conn, movement_id=1, ppq=_PPQ)
     assert not metre.usable and "mid-bar" in metre.reason
     assert [r[4] for r in _quantised(conn)] == [None]
 
 
 def check_metre_starting_after_tick_zero_is_unusable(tmp_path) -> None:
+    """A time signature that arrives after the music has started buys the movement no
+    metre, and therefore no bars.
+
+    WHERE the refusal happens moved with E13/E17, and the reason moved with it. Metre is
+    a MOVEMENT fact decided in the single load pass, so a signature that is not in force
+    at the movement's start never reaches `tMovement.time_num` at all -- the read then
+    finds no metre rather than finding one and rejecting its position. The contract
+    checked here is the one that matters and is unchanged: unusable, and NULL bars
+    rather than an invented 4/4."""
     conn = load_fixture(tmp_path, tracks=[[
         on(60), off(60, t=_PPQ),
         mido.MetaMessage("time_signature", numerator=4, denominator=4)]], ppq=_PPQ)
-    metre = source_metre(conn, source_id=1, ppq=_PPQ)
-    assert not metre.usable and "not 0" in metre.reason
+    metre = movement_metre(conn, movement_id=1, ppq=_PPQ)
+    assert not metre.usable and "no time signature" in metre.reason
+    assert [r[4] for r in _quantised(conn)] == [None]
 
 
 def check_same_tick_metre_conflict_resolves_last_in_file_order(tmp_path) -> None:
@@ -130,7 +142,7 @@ def check_same_tick_metre_conflict_resolves_last_in_file_order(tmp_path) -> None
         mido.MetaMessage("time_signature", numerator=3, denominator=4),
         mido.MetaMessage("time_signature", numerator=4, denominator=4),
         on(60), off(60, t=_PPQ * 4)]], ppq=_PPQ)
-    metre = source_metre(conn, source_id=1, ppq=_PPQ)
+    metre = movement_metre(conn, movement_id=1, ppq=_PPQ)
     assert (metre.segments[0].num, metre.segments[0].den) == (4, 4)
 
 

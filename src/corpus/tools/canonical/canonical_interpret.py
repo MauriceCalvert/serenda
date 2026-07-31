@@ -33,7 +33,6 @@ have no key areas, so they have no harmony and no roles. Reported at every step,
 from __future__ import annotations
 
 import logging
-import os
 import sqlite3
 
 from corpus.tools.canonical import (interpret_cadences, interpret_classes, interpret_read,
@@ -44,14 +43,15 @@ from corpus.tools.canonical.decorate_schema import DECO_TABLES, present_tables
 logger = logging.getLogger("canonical_interpret")
 
 INTERPRET_PASS = "interpret"
-INTERPRET_VERSION = "1.0.0"
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_CATALOGUE = os.path.normpath(os.path.join(
-    _HERE, "..", "..", "..", "..", "docs", "Tier6_Reference", "bach_catalogue.yaml"))
+# 2.0.0 -- Tier 2 stopped reading the catalogue. `catalogue_path` is gone from this pass and
+# from T6: the work genre comes from `tWork.genre` through `vMovement` (E16), because E11
+# makes the DB authoritative after the build and forbids a standing catalogue join. The
+# layer's rows are keyed on `actuator` rather than a `(track, channel)` label with it.
+INTERPRET_VERSION = "2.0.0"
 
 
-def interpret_all(conn: sqlite3.Connection, *, run_date: str,
-                  catalogue_path: str = _CATALOGUE) -> dict[str, dict[str, int]]:
+def interpret_all(conn: sqlite3.Connection, *,
+                  run_date: str) -> dict[str, dict[str, int]]:
     """Rebuild and repopulate every Tier-2 table; returns each layer's report."""
     missing = sorted(set(DECO_TABLES) - present_tables(conn))
     assert not missing, (
@@ -67,8 +67,7 @@ def interpret_all(conn: sqlite3.Connection, *, run_date: str,
         "T4_cadences": interpret_cadences.build_cadences(conn, run_date=run_date),
         "T5_cells": interpret_vocabulary.build_cells(conn, run_date=run_date),
         "T5_themes": interpret_vocabulary.build_themes(conn, run_date=run_date),
-        "T6_classes": interpret_classes.build_classes(
-            conn, catalogue_path=catalogue_path, run_date=run_date),
+        "T6_classes": interpret_classes.build_classes(conn, run_date=run_date),
     }
     logger.info("interpret: %d canonical movements, run_date %s", movements, run_date)
     return reports

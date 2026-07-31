@@ -126,16 +126,16 @@ def check_a_df_above_the_witness_count_is_rejected(tmp_path) -> None:
 
 def check_two_heads_in_one_movement_are_rejected(tmp_path) -> None:
     _rejects(tmp_path,
-             ("INSERT INTO tTheme (movement, stream, off_lo, off_hi, role, ref_lo, ref_hi, "
-              "method, confidence, run_date) SELECT movement, stream, off_lo, off_hi, 'head', "
+             ("INSERT INTO tTheme (movement, actuator, off_lo, off_hi, role, ref_lo, ref_hi, "
+              "method, confidence, run_date) SELECT movement, actuator, off_lo, off_hi, 'head', "
               "ref_lo, ref_hi, method, confidence, run_date FROM tTheme LIMIT 1",),
              phrase="other than exactly one head")
 
 
 def check_an_entry_pointing_at_no_head_is_rejected(tmp_path) -> None:
     _rejects(tmp_path,
-             ("INSERT INTO tTheme (movement, stream, off_lo, off_hi, role, ref_lo, ref_hi, "
-              "method, confidence, run_date) SELECT movement, stream, off_lo, off_hi, "
+             ("INSERT INTO tTheme (movement, actuator, off_lo, off_hi, role, ref_lo, ref_hi, "
+              "method, confidence, run_date) SELECT movement, actuator, off_lo, off_hi, "
               "'subject', 99.0, 99.5, method, confidence, run_date FROM tTheme LIMIT 1",),
              phrase="is not its movement's head span")
 

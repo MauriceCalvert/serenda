@@ -19,7 +19,7 @@ HEAD = 5        # head = 5 intervals (6 notes)
 
 @dataclass(frozen=True)
 class Match:
-    stream: str
+    actuator: int
     off_lo: float
     off_hi: float
     quality: str        # 'exact' | 'contour'
@@ -48,7 +48,7 @@ def is_shapely(head: list[int]) -> bool:
     return 1 in signs and -1 in signs
 
 
-def restatements(head: list[int], stream: str, intervals: list[int | None],
+def restatements(head: list[int], actuator: int, intervals: list[int | None],
                  offsets: list[float], doubts: list[int],
                  allow_contour: bool) -> list[Match]:
     """Every restatement of ``head`` in one stream (exact always; contour only when
@@ -60,7 +60,7 @@ def restatements(head: list[int], stream: str, intervals: list[int | None],
             continue
         quality = _match(head, [int(v) for v in window])
         if quality == "exact" or (quality == "contour" and allow_contour):
-            out.append(Match(stream, offsets[i], offsets[i + HEAD], quality))
+            out.append(Match(actuator, offsets[i], offsets[i + HEAD], quality))
     return out
 
 

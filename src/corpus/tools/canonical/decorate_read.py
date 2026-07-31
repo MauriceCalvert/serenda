@@ -28,7 +28,7 @@ Policy = Literal["strict", "flagged"]
 _VIEW: dict[str, str] = {"strict": "vNoteDecoStrict", "flagged": "vNoteDeco"}
 
 _SQL = """
-    SELECT note_id, stream, midiNote, offset, duration, duration_doubt, bar, beat,
+    SELECT note_id, actuator, midiNote, offset, duration, duration_doubt, bar, beat,
            mel_interval, leap_or_step, contour,
            mel_doubt, beat_strength, on_beat, degree, inflection, pitch_class
     FROM {view} WHERE movement = :movement ORDER BY offset, midiNote
@@ -49,7 +49,7 @@ class DecoNote:
     Tier-1 layers, not gaps, and invariant 13 gates that they are withheld uniformly.
     """
     note_id:        int
-    stream:         str
+    actuator:       int
     midi:           int
     offset:         float
     duration:       float
@@ -83,7 +83,7 @@ def read_movement(conn: sqlite3.Connection, movement: int, *, policy: Policy) ->
         f"movement {movement}: no decoration rows. Run the decorate pass over this "
         f"corpus first (canonical_decorate); an undecorated movement is not an empty one."
     )
-    return [DecoNote(note_id=int(r[0]), stream=str(r[1]), midi=int(r[2]),
+    return [DecoNote(note_id=int(r[0]), actuator=int(r[1]), midi=int(r[2]),
                      offset=float(r[3]), duration=float(r[4]),
                      duration_doubt=int(r[5]),
                      bar=None if r[6] is None else int(r[6]),

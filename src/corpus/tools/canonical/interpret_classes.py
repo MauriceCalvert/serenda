@@ -22,20 +22,22 @@ logger = logging.getLogger("interpret_classes")
 
 CLASS_METHOD = "authored-heuristic"
 _VERIFY_TAIL = 0.6      # overall confidence below which the row goes to the verify tail
-_ENTRY_SHARE = 0.15     # a stream holding this share of the thematic entries counts as carrying it
+_ENTRY_SHARE = 0.15     # an actuator holding this share of the thematic entries counts as carrying it
 _INSERT = ("INSERT INTO tMovementClass (movement, form_type, form_conf, idiom, idiom_conf, "
            "texture, texture_conf, confidence, occasion, method, run_date) "
            "VALUES (?,?,?,?,?,?,?,?,?,?,?)")
 
 
-def build_classes(conn: sqlite3.Connection, *, catalogue_path: str,
-                  run_date: str) -> dict[str, int]:
-    """Populate `tMovementClass`; returns counts including the verify tail."""
-    genres = interpret_occasion.work_genres(conn, catalogue_path)
+def build_classes(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
+    """Populate `tMovementClass`; returns counts including the verify tail.
+
+    No `catalogue_path`. The work genre now rides on `MovementRef` from `tWork.genre`
+    (E16), so this pass reads no YAML: E11 makes the DB authoritative after the build, and
+    a Tier-2 pass that re-opened the catalogue would be the standing join E11 abolished.
+    """
     report = {"movements": 0, "verify_tail": 0, "no_occasion": 0}
     for ref in interpret_read.movements(conn):
-        occasion = interpret_occasion.occasion(
-            ref.movement_title, genres.get((ref.catalog_number, ref.variant)))
+        occasion = interpret_occasion.occasion(ref.movement_title, ref.work_genre)
         report["no_occasion"] += int(occasion is None)
         features = _features(conn, ref.movement, occasion)
         form, form_conf = interpret_class.classify_form(features)
@@ -71,8 +73,8 @@ def _features(conn: sqlite3.Connection, movement: int, occasion: str | None) -> 
         arp=arp, scale=scale, walk=walk, leap=leap, n_fig=n_fig)
 
 
-def _melody_stream(streams: dict[str, list[DecoNote]]) -> str | None:
-    """The melody-bearing stream: the one with the highest mean pitch.
+def _melody_stream(streams: dict[int, list[DecoNote]]) -> int | None:
+    """The melody-bearing actuator: the one with the highest mean pitch.
 
     Replaces the retired `for voice in ('S', 'A')` scan. There is no S/A label any more, and the
     figure profile is a statement about the melodic surface, so the upper line is the one to
@@ -84,12 +86,12 @@ def _melody_stream(streams: dict[str, list[DecoNote]]) -> str | None:
 
 
 def _figure_shares(conn: sqlite3.Connection, movement: int,
-                   stream: str | None) -> tuple[float, float, float, float, int]:
-    if stream is None:
+                   actuator: int | None) -> tuple[float, float, float, float, int]:
+    if actuator is None:
         return 0.0, 0.0, 0.0, 0.0, 0
     rows = conn.execute(
-        "SELECT shape, COUNT(*) FROM tFigureShape WHERE movement = ? AND stream = ? "
-        "GROUP BY shape", (movement, stream)).fetchall()
+        "SELECT shape, COUNT(*) FROM tFigureShape WHERE movement = ? AND actuator = ? "
+        "GROUP BY shape", (movement, actuator)).fetchall()
     total = sum(int(c) for _, c in rows)
     if not total:
         return 0.0, 0.0, 0.0, 0.0, 0
@@ -99,28 +101,29 @@ def _figure_shares(conn: sqlite3.Connection, movement: int,
 
 
 def _theme(conn: sqlite3.Connection, movement: int) -> tuple[int, int, int]:
-    """(streams holding >= 15% of the entries, streams answering, streams carrying anything)."""
-    per_stream: dict[str, int] = {}
-    answering: set[str] = set()
-    carrying: set[str] = set()
-    for stream, role, count in conn.execute(
-            "SELECT stream, role, COUNT(*) FROM tTheme WHERE movement = ? AND role IN "
-            "('subject','answer') GROUP BY stream, role", (movement,)):
-        per_stream[str(stream)] = per_stream.get(str(stream), 0) + int(count)
-        carrying.add(str(stream))
+    """(actuators holding >= 15% of the entries, actuators answering, actuators carrying
+    anything)."""
+    per_stream: dict[int, int] = {}
+    answering: set[int] = set()
+    carrying: set[int] = set()
+    for actuator, role, count in conn.execute(
+            "SELECT actuator, role, COUNT(*) FROM tTheme WHERE movement = ? AND role IN "
+            "('subject','answer') GROUP BY actuator, role", (movement,)):
+        per_stream[int(actuator)] = per_stream.get(int(actuator), 0) + int(count)
+        carrying.add(int(actuator))
         if str(role) == "answer":
-            answering.add(str(stream))
+            answering.add(int(actuator))
     total = sum(per_stream.values())
     balanced = sum(1 for c in per_stream.values() if total and c >= _ENTRY_SHARE * total)
     return balanced, len(answering), len(carrying)
 
 
 def _duration_dominance(conn: sqlite3.Connection, movement: int) -> float:
-    """The busiest stream's dominant note-value fraction -- a running surface reads near 1."""
-    per_stream: dict[str, list[int]] = {}
-    for stream, count in conn.execute(
-            "SELECT stream, count FROM tDurHist WHERE movement = ?", (movement,)):
-        per_stream.setdefault(str(stream), []).append(int(count))
+    """The busiest actuator's dominant note-value fraction -- a running surface reads near 1."""
+    per_stream: dict[int, list[int]] = {}
+    for actuator, count in conn.execute(
+            "SELECT actuator, count FROM tDurHist WHERE movement = ?", (movement,)):
+        per_stream.setdefault(int(actuator), []).append(int(count))
     return max((max(cs) / sum(cs) for cs in per_stream.values() if sum(cs)), default=0.0)
 
 

@@ -67,8 +67,14 @@ def check_roles_cover_every_decorated_note(tmp_path: Path) -> None:
 
 
 def check_the_occasion_is_read_not_guessed(tmp_path: Path) -> None:
-    """The fixture's movement is titled 'Prelude', so the occasion is stated. A movement whose
-    title and catalogue genre name no form gets NULL -- never a default."""
+    """The fixture's WORK carries genre 'prelude', so the occasion is stated. A movement
+    whose title and work genre name no form gets NULL -- never a default.
+
+    This reads the genre off `tWork.genre` through `vMovement.work_genre` (E16). It used to
+    come from a `work_genres()` lookup that re-opened `bach_catalogue.yaml` during phase 9,
+    which E11 forbids: after the build the DB is authoritative. The fixture's movement has
+    no title of its own (its filename states no form), so this exercises the work-genre
+    fallback specifically -- the half that moved."""
     conn, _db, _sources = build_interpreted(tmp_path)
     assert conn.execute("SELECT occasion FROM tMovementClass").fetchone()[0] == "prelude"
 
@@ -125,8 +131,11 @@ def check_an_undecorated_corpus_is_rejected(tmp_path: Path) -> None:
 
 
 def check_an_empty_corpus_is_rejected(tmp_path: Path) -> None:
-    """REJECT: a DB with no canonical movements."""
+    """REJECT: a DB with no canonical movements.
+
+    Unpreferring the movement is how that state is now reached: the verdict moved from
+    `tEncoding.is_canonical` onto `tMovement.preferred` (E14), and vMovement filters on it."""
     conn, _db, _sources = build_decorated(tmp_path)
-    conn.execute("UPDATE tEncoding SET is_canonical = 0")
+    conn.execute("UPDATE tMovement SET preferred = 0, preference_reason = NULL")
     with pytest.raises(AssertionError, match="no canonical movements"):
         interpret_all(conn, run_date=RUN_DATE)

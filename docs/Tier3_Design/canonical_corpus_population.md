@@ -1,5 +1,14 @@
 # Canonical Corpus — Population Design (phases 1–6)
 
+> **SUPERSEDED IN PART BY `canonical_entity_model.md` (ENT).** ENT owns the entity
+> model — what the corpus is about, what identifies each thing, and what the loader
+> therefore keeps or discards — and **where ENT and this document disagree, ENT
+> wins**. In particular `tEncoding`, `tTrack`, `tSource`, `tEvent`, the half-open
+> tick window and all tempo are GONE; a movement belongs to its FILE (E2); load,
+> identify and segment are ONE pass (E17); and the selection verdict is
+> `tMovement.preferred` over the query `(work, ordinal)` (E14/E18). Read this
+> document for the reasoning it still owns, never for the schema.
+
 *Companion to `canonical_corpus_spec.md` (the spec; its §8 phase table and §10
 invariants govern). This document specifies the population passes the spec left open:
 work identification, movement segmentation, quantisation, quality, and selection —

@@ -29,20 +29,22 @@ def _db(path: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(str(path))
     conn.executescript("""
         CREATE TABLE tMovement (ID INTEGER PRIMARY KEY);
+        CREATE TABLE tActuator (ID INTEGER PRIMARY KEY, movement INT, ordinal INT);
         CREATE TABLE tDerivation (ID INTEGER PRIMARY KEY);
         CREATE TABLE tNote (ID INTEGER PRIMARY KEY, midiNote INT, bar INT, beat REAL,
                             rawOffset REAL, Offset REAL, Duration REAL,
                             durationDoubt INT);
         INSERT INTO tMovement VALUES (1);
+        INSERT INTO tActuator VALUES (1, 1, 1);
         INSERT INTO tDerivation VALUES (1);
         INSERT INTO tNote VALUES (1, 60, 1, 1.0, 0.0, 0.0, 0.25, 0),
                                  (2, 64, 1, 2.0, 0.25, 0.25, 0.25, 1);
     """)
     rebuild(conn)
     conn.executemany(
-        "INSERT INTO tNoteDeco (note_id, movement, stream, mel_interval, leap_or_step, "
+        "INSERT INTO tNoteDeco (note_id, movement, actuator, mel_interval, leap_or_step, "
         "contour, mel_doubt, beat_strength, on_beat, degree, inflection, pitch_class, "
-        "derivation) VALUES (?, 1, 's', ?, ?, ?, ?, 1.0, 1, 1, 0, 0, 1)", _DECO)
+        "derivation) VALUES (?, 1, 1, ?, ?, ?, ?, 1.0, 1, 1, 0, 0, 1)", _DECO)
     conn.commit()
     return conn
 

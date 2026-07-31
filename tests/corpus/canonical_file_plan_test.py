@@ -16,6 +16,7 @@ from corpus.tools.canonical.canonical_constants import (FILE_MULTI_WORK,
                                                         FILE_UNPOSITIONED)
 from corpus.tools.canonical.catalogue_parse import CatalogueMovement
 from corpus.tools.canonical.file_plan import FilePlan, FileReject, plan_file
+from corpus.tools.canonical.load_pass import _shift_groups
 from corpus.tools.canonical.instrument_map import load_instrument_map
 from corpus.tools.canonical.midi_load.load_rows import ChunkRows, NoteRow, SourceParse
 from corpus.tools.canonical.source_names import load_movement_rules, parse_source_name
@@ -41,13 +42,13 @@ def _parse(path: str, notes: tuple[NoteRow, ...], *, name: str = "") -> SourcePa
 
 
 def _plan(path: str, *, notes=None, work_id: int | None = 1, records=None,
-          name: str = ""):
+          name: str = "", ordinal_shift: int = 0):
     parsed = parse_source_name(path, rules=_RULES)
     return plan_file(parse=_parse(path, notes or (_note(0, 0, 0),), name=name),
                      name=parsed, work_id=work_id,
                      catalog_number=parsed.number + parsed.letter, rules=_RULES,
                      instruments=_INSTRUMENTS, catalogue_movements=records or {},
-                     source_family="named")
+                     source_family="named", ordinal_shift=ordinal_shift)
 
 
 def check_an_anthology_is_refused_and_the_span_is_named() -> None:
@@ -136,3 +137,33 @@ def check_no_instrument_row_where_the_file_named_none() -> None:
     plan = _plan("bwv0781.mid")
     assert isinstance(plan, FilePlan)
     assert plan.movements[0].actuators[0].instrument is None
+
+
+# --- ordinal rules salvaged from the retired canonical_segment_test ------------------
+#
+# That battery tested `segment_all`, a separate phase 2 writing tEncoding tick windows,
+# which E17 merged away. Its SUBJECT here survives untouched -- both rules are live, at
+# file_plan._windows and load_pass._shift_groups -- and nothing else covered them, so
+# they move rather than die with their old harness.
+
+def check_ordinal_gaps_are_legal_and_never_renumbered() -> None:
+    """BWV147 exists in the sources only as movement 10 (S10.4: identity, not sequence).
+    A build that renumbered it to 1 would re-key everything the day a fuller source
+    landed. Under E2 the ordinal is the movement's position in the WORK, which is what
+    makes the gap meaningful rather than an index to be compacted."""
+    plan = _plan("bwv0147_10.mid")
+    assert isinstance(plan, FilePlan)
+    assert [m.ordinal for m in plan.movements] == [10]
+
+
+def check_zero_suffix_shifts_the_whole_series() -> None:
+    """A `_00` filename numbers from zero, so the WHOLE work shifts +1: tMovement.ordinal
+    is >= 1, and shifting only the offending file would renumber it into its neighbour.
+
+    The decision is made ACROSS the roster and before the per-file loop, because the
+    merged pass sees one file at a time and this is the one judgement that is not a
+    property of the file in front of it (load_pass._shift_groups)."""
+    names = [parse_source_name(f"bwv0988_{n}.mid", rules=_RULES) for n in ("00", "01")]
+    assert _shift_groups(names), "the _00 series did not register as a shift group"
+    shifted = [_plan(n.path, ordinal_shift=1) for n in names]
+    assert [p.movements[0].ordinal for p in shifted] == [1, 2]

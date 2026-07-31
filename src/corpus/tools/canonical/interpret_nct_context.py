@@ -43,7 +43,7 @@ def pedal_map(notes: list[DecoNote], bass: str | None,
     Reading it as a pedal would exempt it from R015 on the strength of a number the corpus
     already flagged as unreliable.
     """
-    return {n.note_id: (n.stream == bass and n.duration_doubt == 0
+    return {n.note_id: (n.actuator == bass and n.duration_doubt == 0
                         and n.duration >= bar_len - 1e-6) for n in notes}
 
 

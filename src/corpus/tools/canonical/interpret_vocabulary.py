@@ -29,17 +29,17 @@ _THEME_CONF = {"exact": 0.85, "contour": 0.5}
 _EPS = 1e-9
 
 
-def streams_of(rows: list[DecoNote]) -> list[tuple[str, list[int | None], list[float],
+def streams_of(rows: list[DecoNote]) -> list[tuple[int, list[int | None], list[float],
                                                    list[int]]]:
-    """(stream, intervals, offsets, doubts) per stream, in the Tier-1 (offset, midi) order.
+    """(actuator, intervals, offsets, doubts) per stream, in the Tier-1 (offset, midi) order.
 
     The three parallel lists share one axis by construction: they are read off the same ordered
     rows. The last note of a stream carries `mel_interval` None, which both consumers read as the
     line's end.
     """
-    return [(stream, [n.mel_interval for n in notes], [n.offset for n in notes],
+    return [(actuator, [n.mel_interval for n in notes], [n.offset for n in notes],
              [n.mel_doubt for n in notes])
-            for stream, notes in sorted(interpret_read.by_stream(rows).items())]
+            for actuator, notes in sorted(interpret_read.by_stream(rows).items())]
 
 
 def build_cells(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
@@ -55,13 +55,13 @@ def build_cells(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
     cell_id = _insert_cells(conn, aggregate, witnesses, run_date)
     written = 0
     for ref in interpret_read.movements(conn):
-        rows = [(cell_id[o.intervals], ref.movement, stream, o.off_lo, o.off_hi, CELL_METHOD,
-                 run_date)
-                for stream, ivs, offs, doubts in streams_of(
+        rows = [(cell_id[o.intervals], ref.movement, actuator, o.off_lo, o.off_hi,
+                 CELL_METHOD, run_date)
+                for actuator, ivs, offs, doubts in streams_of(
                     interpret_read.notes(conn, ref.movement))
                 for o in interpret_cells.cells(ivs, offs, doubts)]
         conn.executemany(
-            "INSERT INTO tCellOccurrence (cell, movement, stream, off_lo, off_hi, method, "
+            "INSERT INTO tCellOccurrence (cell, movement, actuator, off_lo, off_hi, method, "
             "run_date) VALUES (?,?,?,?,?,?,?)", rows)
         written += len(rows)
     conn.commit()
@@ -125,7 +125,7 @@ def build_themes(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
             report["no_head"] += 1
             continue
         conn.executemany(
-            "INSERT INTO tTheme (movement, stream, off_lo, off_hi, role, ref_lo, ref_hi, "
+            "INSERT INTO tTheme (movement, actuator, off_lo, off_hi, role, ref_lo, ref_hi, "
             "method, confidence, run_date) VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
         report["movements"] += 1
     conn.commit()
@@ -135,25 +135,25 @@ def build_themes(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
 
 def _theme_rows(movement: int, streams: list[tuple], run_date: str,
                 report: dict) -> list[tuple] | None:
-    head_stream, ivs, offs, doubts = min(streams, key=lambda s: (s[2][0], s[0]))
+    head_actuator, ivs, offs, doubts = min(streams, key=lambda s: (s[2][0], s[0]))
     head = interpret_theme.head_ivs(ivs, doubts)
     if head is None:
         return None
     head_lo, head_hi = offs[0], offs[interpret_theme.HEAD]
     allow_contour = interpret_theme.is_shapely(head)
-    matches = [m for stream, s_ivs, s_offs, s_doubts in streams
-               for m in interpret_theme.restatements(head, stream, s_ivs, s_offs, s_doubts,
-                                                     allow_contour)
-               if not (stream == head_stream and abs(m.off_lo - head_lo) < _EPS)]
+    matches = [m for actuator, s_ivs, s_offs, s_doubts in streams
+               for m in interpret_theme.restatements(head, actuator, s_ivs, s_offs,
+                                                     s_doubts, allow_contour)
+               if not (actuator == head_actuator and abs(m.off_lo - head_lo) < _EPS)]
     report["head"] += 1
-    rows = [(movement, head_stream, head_lo, head_hi, "head", head_lo, head_hi, THEME_METHOD,
-             0.9, run_date)]
+    rows = [(movement, head_actuator, head_lo, head_hi, "head", head_lo, head_hi,
+             THEME_METHOD, 0.9, run_date)]
     answered = False
-    for m in sorted(matches, key=lambda x: (x.off_lo, x.stream)):
+    for m in sorted(matches, key=lambda x: (x.off_lo, x.actuator)):
         role, conf = "subject", _THEME_CONF[m.quality]
-        if not answered and m.stream != head_stream:
+        if not answered and m.actuator != head_actuator:
             role, conf, answered = "answer", 0.5, True
         report[role] += 1
-        rows.append((movement, m.stream, m.off_lo, m.off_hi, role, head_lo, head_hi,
+        rows.append((movement, m.actuator, m.off_lo, m.off_hi, role, head_lo, head_hi,
                      THEME_METHOD, conf, run_date))
     return rows

@@ -23,7 +23,7 @@ _UNIT = 3       # intervals per sequence unit
 
 @dataclass(frozen=True)
 class FigureShape:
-    stream: str
+    actuator: int
     off_lo: float
     off_hi: float
     shape:  str
@@ -31,7 +31,7 @@ class FigureShape:
 
 @dataclass(frozen=True)
 class SequenceCand:
-    stream:        str
+    actuator:      int
     off_lo:        float
     off_hi:        float
     transposition: int
@@ -41,11 +41,11 @@ class SequenceCand:
 def figure_shapes(notes: list[DecoRow]) -> list[FigureShape]:
     """Non-overlapping fixed windows, each classified to one geometric shape."""
     out: list[FigureShape] = []
-    for stream, ns in sorted(by_stream(notes).items()):
+    for actuator, ns in sorted(by_stream(notes).items()):
         for i in range(0, len(ns) - _WINDOW + 1, _WINDOW):
             win = ns[i:i + _WINDOW]
             iv = [win[j + 1].midi - win[j].midi for j in range(_WINDOW - 1)]
-            out.append(FigureShape(stream, win[0].offset,
+            out.append(FigureShape(actuator, win[0].offset,
                                    win[-1].offset + win[-1].duration, _shape(iv)))
     return out
 
@@ -55,14 +55,14 @@ def sequence_candidates(notes: list[DecoRow]) -> list[SequenceCand]:
     rosalia candidate (transposition and period reported)."""
     out: list[SequenceCand] = []
     span = 2 * _UNIT
-    for stream, ns in sorted(by_stream(notes).items()):
+    for actuator, ns in sorted(by_stream(notes).items()):
         iv = [ns[j + 1].midi - ns[j].midi for j in range(len(ns) - 1)]
         for i in range(len(ns) - span):
             repeated = iv[i:i + _UNIT] == iv[i + _UNIT:i + span]
             shifted = ns[i + _UNIT].midi - ns[i].midi
             if repeated and shifted != 0:
                 out.append(SequenceCand(
-                    stream, ns[i].offset, ns[i + span].offset + ns[i + span].duration,
+                    actuator, ns[i].offset, ns[i + span].offset + ns[i + span].duration,
                     transposition=shifted,
                     period=round(ns[i + _UNIT].offset - ns[i].offset, 6)))
     return out

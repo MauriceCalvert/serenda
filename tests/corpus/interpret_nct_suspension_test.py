@@ -5,8 +5,8 @@ and the pair sounds a dissonance, resolving DOWN a step to B4 -- a textbook susp
 fixture removes exactly one requirement (resolves up / consonant / weak beat / unprepared /
 doubtful length) and the note must then NOT be a suspension.
 
-Re-keyed with the port: rows are `DecoNote`, lines are STREAMS, `tVertical` gives
-`stream_hi`/`stream_lo`, and the strong-beat test reads the note's OWN stored `beat_strength`
+Re-keyed with the port: rows are `DecoNote`, lines are ACTUATORS, `tVertical` gives
+`actuator_hi`/`actuator_lo`, and the strong-beat test reads the note's OWN stored `beat_strength`
 rather than recomputing a bar position -- recomputing is what produced #0214 one tier down.
 """
 from __future__ import annotations
@@ -14,12 +14,12 @@ from __future__ import annotations
 from corpus.tools.canonical.decorate_read import DecoNote
 from corpus.tools.canonical.interpret_nct_suspension import suspensions
 
-_HI, _LO = "1:0", "2:1"
+_HI, _LO = 1, 2
 
 
-def _n(note_id: int, stream: str, midi: int, offset: float, duration: float,
+def _n(note_id: int, actuator: int, midi: int, offset: float, duration: float,
        beat_strength: float, *, doubt: int = 0) -> DecoNote:
-    return DecoNote(note_id=note_id, stream=stream, midi=midi, offset=offset,
+    return DecoNote(note_id=note_id, actuator=actuator, midi=midi, offset=offset,
                     duration=duration, duration_doubt=doubt, bar=1, beat=1.0,
                     mel_interval=None, leap_or_step=None, contour=None, mel_doubt=0,
                     beat_strength=beat_strength, on_beat=1, degree=1, inflection=0,
@@ -74,9 +74,32 @@ def check_reject_a_doubtful_held_length() -> None:
 def check_reject_a_movement_with_no_metre() -> None:
     """REJECT: no metre, so no strong beat. Every `beat_strength` is NULL and no dissonance can be
     a suspension arrival -- rather than every dissonance becoming one."""
-    metreless = [DecoNote(note_id=n.note_id, stream=n.stream, midi=n.midi, offset=n.offset,
+    metreless = [DecoNote(note_id=n.note_id, actuator=n.actuator, midi=n.midi, offset=n.offset,
                           duration=n.duration, duration_doubt=0, bar=None, beat=None,
                           mel_interval=None, leap_or_step=None, contour=None, mel_doubt=0,
                           beat_strength=None, on_beat=None, degree=None, inflection=None,
                           pitch_class=n.pitch_class) for n in _NOTES]
     assert suspensions(metreless, _DISS, _DEP) == set()
+
+
+def check_verticals_carry_integer_actuators(tmp_path) -> None:
+    """REJECT the type seam that silently zeroed the pass.
+
+    `suspensions` indexes its streams by `DecoNote.actuator`, an INT. `interpret_roles`
+    reads the pair out of `tVertical` and used to `str()` both columns -- correct while the
+    stream was a '<track>:<channel>' label, and silently wrong after the re-key: a string
+    key matches no int key, every candidate list comes back empty, and the pass reports
+    ZERO suspensions over the whole corpus without raising anything.
+
+    That is the failure this checks. Nothing else could: the unit checks above pass ints in
+    directly, so they stay green while the real caller hands over strings. Measured on the
+    full build the day it was caught -- 1,987,312 notes, 0 suspensions.
+    """
+    from corpus.tools.canonical.interpret_roles import _verticals
+    from certify_fixture import build_decorated
+    conn, _db, _sources = build_decorated(tmp_path)
+    rows = _verticals(conn, 1)
+    assert rows, "the decorated fixture produced no verticals to type-check"
+    assert all(isinstance(hi, int) and isinstance(lo, int) for _o, hi, lo, _c in rows), (
+        f"tVertical actuators must reach `suspensions` as ints, got "
+        f"{[(type(hi).__name__, type(lo).__name__) for _o, hi, lo, _c in rows[:3]]}")

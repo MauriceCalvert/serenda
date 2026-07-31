@@ -36,12 +36,16 @@ from corpus.tools.canonical.decorate_verticals import motion, verticals
 logger = logging.getLogger("canonical_decorate")
 
 DECORATE_PASS = "decorate"
+# 2.0.0 -- the stream re-key. Every table's `stream TEXT` ('<track>:<channel>') became
+# `actuator INTEGER REFERENCES tActuator(ID)`, because the pair is elided at load and dropped
+# (E5/E6) and there is no label left to spell. MAJOR, not minor: a DB decorated at 1.x carries
+# columns that no longer exist by name, so a reader does not get stale values, it gets no column.
 # 1.1.0 -- the read surface gained `duration_doubt` and moved `offset` onto `rawOffset`, the axis
-# the pass actually measures on (decorate_schema). The stored ROWS are unchanged, so the bump is
-# not about their values: it is that a DB decorated at 1.0.0 carries views that no longer answer
-# the questions `decorate_read` asks, and the version is what makes that a REPORTED staleness
-# (invariant 5) rather than a "no such column" surprise at the first read.
-DECORATE_VERSION = "1.1.0"
+# the pass actually measures on (decorate_schema). The stored ROWS were unchanged, so that bump
+# was not about their values: it was that a DB decorated at 1.0.0 carried views that no longer
+# answered the questions `decorate_read` asks, and the version is what makes that a REPORTED
+# staleness rather than a "no such column" surprise at the first read.
+DECORATE_VERSION = "2.0.0"
 
 
 def decorate_all(conn: sqlite3.Connection, *, ran_at: str) -> int:
@@ -69,10 +73,10 @@ def _decorate_movement(conn: sqlite3.Connection, movement: int, derivation: int)
     home = home_key(conn, movement)
     sl = slices(notes)
     conn.executemany(
-        "INSERT INTO tNoteDeco (note_id, movement, stream, mel_interval, leap_or_step, "
+        "INSERT INTO tNoteDeco (note_id, movement, actuator, mel_interval, leap_or_step, "
         "contour, mel_doubt, beat_strength, on_beat, degree, inflection, pitch_class, "
         "derivation) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        [(d.note_id, movement, d.stream, d.mel_interval, d.leap_or_step, d.contour,
+        [(d.note_id, movement, d.actuator, d.mel_interval, d.leap_or_step, d.contour,
           d.mel_doubt, d.beat_strength, d.on_beat, d.degree, d.inflection,
           d.pitch_class, derivation)
          for d in decorate_line(notes, home, metre)])
@@ -81,20 +85,20 @@ def _decorate_movement(conn: sqlite3.Connection, movement: int, derivation: int)
         "VALUES (?,?,?,?,?,?)",
         [(movement, s.offset, s.pitchset, s.bass_pc, s.n_sounding, derivation) for s in sl])
     conn.executemany(
-        "INSERT INTO tVertical (movement, offset, stream_hi, stream_lo, semitones, "
+        "INSERT INTO tVertical (movement, offset, actuator_hi, actuator_lo, semitones, "
         "interval_class, consonance, derivation) VALUES (?,?,?,?,?,?,?,?)",
-        [(movement, v.offset, v.stream_hi, v.stream_lo, v.semitones, v.interval_class,
+        [(movement, v.offset, v.actuator_hi, v.actuator_lo, v.semitones, v.interval_class,
           v.consonance, derivation) for v in verticals(notes)])
     conn.executemany(
-        "INSERT INTO tMotion (movement, offset, stream_pair, motion, into_perfect, "
-        "derivation) VALUES (?,?,?,?,?,?)",
-        [(movement, m.offset, m.stream_pair, m.motion, m.into_perfect, derivation)
-         for m in motion(notes)])
+        "INSERT INTO tMotion (movement, offset, actuator_a, actuator_b, motion, "
+        "into_perfect, derivation) VALUES (?,?,?,?,?,?,?)",
+        [(movement, m.offset, m.actuator_a, m.actuator_b, m.motion, m.into_perfect,
+          derivation) for m in motion(notes)])
     conn.executemany(
-        "INSERT INTO tStreamSpan (movement, stream, ambitus_lo, ambitus_hi, tessitura_lo, "
-        "tessitura_hi, register, derivation) VALUES (?,?,?,?,?,?,?,?)",
-        [(movement, s.stream, s.ambitus_lo, s.ambitus_hi, s.tessitura_lo, s.tessitura_hi,
-          s.register, derivation) for s in stream_spans(notes)])
+        "INSERT INTO tStreamSpan (movement, actuator, ambitus_lo, ambitus_hi, "
+        "tessitura_lo, tessitura_hi, register, derivation) VALUES (?,?,?,?,?,?,?,?)",
+        [(movement, s.actuator, s.ambitus_lo, s.ambitus_hi, s.tessitura_lo,
+          s.tessitura_hi, s.register, derivation) for s in stream_spans(notes)])
     _write_figures(conn, movement, notes, derivation)
     metric = movement_metric(notes, len(sl))
     conn.execute(
@@ -103,20 +107,21 @@ def _decorate_movement(conn: sqlite3.Connection, movement: int, derivation: int)
         (movement, metric.n_notes, metric.span_bars, metric.note_density,
          metric.harmonic_density, derivation))
     conn.executemany(
-        "INSERT INTO tDurHist (movement, stream, dur, count, derivation) VALUES (?,?,?,?,?)",
-        [(movement, s, d, c, derivation) for s, d, c in dur_histogram(notes)])
+        "INSERT INTO tDurHist (movement, actuator, dur, count, derivation) "
+        "VALUES (?,?,?,?,?)",
+        [(movement, a, d, c, derivation) for a, d, c in dur_histogram(notes)])
     return metre.usable
 
 
 def _write_figures(conn: sqlite3.Connection, movement: int, notes: list,
                    derivation: int) -> None:
     conn.executemany(
-        "INSERT INTO tFigureShape (movement, stream, off_lo, off_hi, shape, derivation) "
+        "INSERT INTO tFigureShape (movement, actuator, off_lo, off_hi, shape, derivation) "
         "VALUES (?,?,?,?,?,?)",
-        [(movement, f.stream, f.off_lo, f.off_hi, f.shape, derivation)
+        [(movement, f.actuator, f.off_lo, f.off_hi, f.shape, derivation)
          for f in figure_shapes(notes)])
     conn.executemany(
-        "INSERT INTO tSequenceCand (movement, stream, off_lo, off_hi, transposition, "
+        "INSERT INTO tSequenceCand (movement, actuator, off_lo, off_hi, transposition, "
         "period, derivation) VALUES (?,?,?,?,?,?,?)",
-        [(movement, s.stream, s.off_lo, s.off_hi, s.transposition, s.period, derivation)
+        [(movement, s.actuator, s.off_lo, s.off_hi, s.transposition, s.period, derivation)
          for s in sequence_candidates(notes)])

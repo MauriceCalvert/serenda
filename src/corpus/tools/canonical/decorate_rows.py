@@ -2,22 +2,24 @@
 
 Replaces the retired `analysis/decoration/rows.py`, which read `bach_clean.db` and keyed
 on `tNote.voice`. Both are gone: the corpus is `canonical.db` and the voice surface was
-excised 2026-07-29 (spec S4a). **The read unit is the `(track, channel)` STREAM**, which
-is GIVEN rather than inferred. Every decorator that grouped by voice groups by stream
-instead -- the old code used the voice only as an opaque label (lowest-mean-pitch picks
-the bass, pitch comparison picks the upper of a pair), so the substitution is faithful.
+excised 2026-07-29 (spec S4a). **The read unit is the ACTUATOR** -- one producer of
+sound, a hand, a manual, a pedalboard, a player -- which is GIVEN rather than inferred.
+Every decorator that grouped by voice groups by actuator instead: the old code used the
+voice only as an opaque label (lowest-mean-pitch picks the bass, pitch comparison picks
+the upper of a pair), so the substitution is faithful.
 
-WHY THE PAIR, and not either half (operator 2026-07-30): DAWs write type 0 and type 1
-files differently. A type-0 file is ONE track with the parts separated by channel; a
-type-1 file separates them by track and may leave every part on one channel. Neither
-component survives both conventions, and the corpus holds both -- measured 2026-07-30:
-all 41 format-0 movements are single-TRACK (keying on track alone fuses each to one line),
-while 37 format-1 movements are single-CHANNEL (keying on channel alone fuses those). The
-pair is the only key that reads both correctly.
+THE STREAM IS NOW A FOREIGN KEY, not a reassembled label. This module used to read
+`(track, channel)` from two columns and format them into `'<track>:<channel>'`. That pair
+determines actuator identity at load and is then DROPPED (E5/E6): transport coordinates
+never enter the model, so there is no longer a label to rebuild -- `tNote.actuator` names
+the stream directly. The partition is unchanged (the same notes fall in the same streams);
+only where the identity lives has moved, and it moved into a place a foreign key can
+constrain.
 
-Selection is a different question and uses the CHANNEL count alone: `tracks` is kept for
-posterity and is never a selection key, and nothing above 4 actuators is composed from.
-That does not reach this module -- everything is decorated.
+`tActuator.ordinal` is MIDI ORDER and is NOT register (E7): measured over 1202
+multi-actuator movements, MIDI order runs top-line-first in 787 and bass-first in 9. No
+decorator may read the ordinal as a register, which is why `decorate_spans` measures
+register from the notes and `lowest_stream` compares mean pitch.
 
 Lives under `corpus/tools/canonical/` and not under `analysis/`: decoration writes the
 corpus, and A009 permits `analysis -> corpus` but never the reverse, so a pipeline phase
@@ -44,81 +46,90 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 
-from corpus.tools.canonical.canonical_quantise import source_metre
+from corpus.tools.canonical.canonical_quantise import movement_metre as _quantise_metre
 from corpus.tools.canonical.quantise_rebar import MetreMap
 
-# Notes of one movement's canonical encoding, junk excluded, in the GIVEN onset order.
+# A movement's sounding notes, junk excluded, in the GIVEN onset order. The membership
+# test is the foreign key `tNote.actuator -> tActuator.movement` (E3), not the half-open
+# tick window every consumer used to reimplement.
+#
+# There is NO `preferred` predicate here, and that is deliberate rather than an omission:
+# a caller takes the movement id from `vMovement`, which already filters `preferred = 1`
+# (canonical_views). Repeating the filter on the note read would let a caller that passed
+# a non-preferred id silently receive nothing instead of that movement's notes.
 # `-midiNote` mirrors the reader's stable within-onset ordering (corpus_reader).
 _NOTE_SQL = """
-    SELECT n.ID, t.ID, n.channel, n.midiNote, n.rawOffset, n.Duration,
+    SELECT n.ID, n.actuator, n.midiNote, n.rawOffset, n.Duration,
            n.bar, n.beat, n.durationDoubt
-    FROM tEncoding e
-    JOIN tTrack t ON t.source = e.source
-    JOIN tNote  n ON n.track = t.ID
-                 AND n.onset_tick >= e.tick_lo AND n.onset_tick < e.tick_hi
+    FROM tNote n
+    JOIN tActuator a ON a.ID = n.actuator
     LEFT JOIN tNoteJunk j ON j.note = n.ID
-    WHERE e.movement = :movement AND e.is_canonical = 1 AND j.note IS NULL
+    WHERE a.movement = :movement AND j.note IS NULL
     ORDER BY n.onset_tick, -n.midiNote, n.release_tick
 """
 
 
 @dataclass(frozen=True)
 class DecoRow:
-    """One pristine note. `stream` is the given read unit, NOT a voice: there is no
-    voice surface, and a stream may carry more than one line at once -- which is what
+    """One pristine note. `actuator` is the given read unit, NOT a voice: there is no
+    voice surface, and one actuator may carry more than one line at once -- which is what
     `duration_doubt` and `melodic_doubt` exist to say out loud."""
     note_id:        int
-    stream:         str          # '<track>:<channel>'
+    actuator:       int          # tActuator.ID -- the stream, as a key rather than a label
     midi:           int
-    offset:         float        # whole notes
+    offset:         float        # whole notes, from the MOVEMENT's own start
     duration:       float        # whole notes, IOI-derived
-    bar:            int | None   # NULL where the source's metre is unusable (4.95% of
-    beat:           float | None #   notes, 24 movements) -- a refusal, not a gap to fill
+    bar:            int | None   # NULL where the movement's metre is unusable -- a
+    beat:           float | None #   refusal, not a gap to fill. Bar 1 is the movement's.
     duration_doubt: int          # 1 = the real gate overran the next onset in this stream
 
 
 def load_movement_notes(conn: sqlite3.Connection, movement: int) -> list[DecoRow]:
-    """All sounding notes of a movement's canonical encoding, in onset order."""
-    rows = [DecoRow(note_id=int(nid), stream=f"{track}:{chan}", midi=int(midi),
+    """All sounding notes of a movement, in onset order."""
+    rows = [DecoRow(note_id=int(nid), actuator=int(actuator), midi=int(midi),
                     offset=float(off), duration=float(dur),
                     bar=None if bar is None else int(bar),
                     beat=None if beat is None else float(beat),
                     duration_doubt=int(doubt))
-            for nid, track, chan, midi, off, dur, bar, beat, doubt
+            for nid, actuator, midi, off, dur, bar, beat, doubt
             in conn.execute(_NOTE_SQL, {"movement": movement})]
     assert rows, (
-        f"movement {movement}: no sounding notes. Either the id is not a movement, its "
-        f"encoding is not marked is_canonical = 1, or every note carries a tNoteJunk row."
+        f"movement {movement}: no sounding notes. Either the id is not a movement, or "
+        f"every note under its actuators carries a tNoteJunk row. Check "
+        f"`SELECT * FROM tActuator WHERE movement = {movement}`."
     )
     return rows
 
 
 def movement_metre(conn: sqlite3.Connection, movement: int) -> MetreMap:
-    """The metre map of the movement's canonical encoding, via the SAME reader the
-    quantise pass used to assign `tNote.bar`/`beat` -- decoration must not walk the time
-    signatures itself, or the two answers drift (A007). An unusable map is returned as
-    such (`.usable` false, `.reason` set); the caller withholds metric decoration rather
-    than inventing a metre, which is the S0 sin this corpus exists to retire."""
+    """The movement's metre map, via the SAME reader the quantise pass used to assign
+    `tNote.bar`/`beat` -- decoration must not walk the metre itself, or the two answers
+    drift (A007). An unusable map is returned as such (`.usable` false, `.reason` set);
+    the caller withholds metric decoration rather than inventing a metre, which is the S0
+    sin this corpus exists to retire.
+
+    Metre is a MOVEMENT fact (E13) and `ppq` a file one, so the only lookup left here is
+    the movement's file. The quantise reader takes both.
+    """
     row = conn.execute(
-        "SELECT s.ID, s.ppq FROM tEncoding e JOIN tSource s ON s.ID = e.source "
-        "WHERE e.movement = :movement AND e.is_canonical = 1",
-        {"movement": movement}).fetchone()
+        "SELECT f.ppq FROM tMovement m JOIN tFile f ON f.ID = m.file WHERE m.ID = ?",
+        (movement,)).fetchone()
     assert row is not None, (
-        f"movement {movement}: no canonical encoding, so no metre. Check "
-        f"`SELECT * FROM tEncoding WHERE movement = {movement}`.")
-    return source_metre(conn, source_id=int(row[0]), ppq=int(row[1]))
+        f"movement {movement}: no tMovement row, so no metre and no file to take a ppq "
+        f"from. Check `SELECT * FROM tMovement WHERE ID = {movement}`.")
+    return _quantise_metre(conn, movement_id=movement, ppq=int(row[0]))
 
 
-def by_stream(rows: list[DecoRow]) -> dict[str, list[DecoRow]]:
-    """Notes grouped by stream, each list in (offset, midi) order.
+def by_stream(rows: list[DecoRow]) -> dict[int, list[DecoRow]]:
+    """Notes grouped by actuator, each list in (offset, midi) order.
 
     The onset order the SQL returns is an IDENTITY order, not a positional one (#0193):
     anything that indexes a neighbour must re-sort first, which is what this does once so
     that each decorator does not have to remember to.
     """
-    grouped: dict[str, list[DecoRow]] = {}
+    grouped: dict[int, list[DecoRow]] = {}
     for row in rows:
-        grouped.setdefault(row.stream, []).append(row)
+        grouped.setdefault(row.actuator, []).append(row)
     for notes in grouped.values():
         notes.sort(key=lambda n: (n.offset, n.midi))
     return grouped

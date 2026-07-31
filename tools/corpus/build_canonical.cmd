@@ -11,9 +11,12 @@ REM tWork, with tFile.work NOT NULL) makes that unexecutable, because a note can
 REM stored until its file has been identified and segmented. canonical_build.py now runs
 REM that merged pass, then quantise, quality, select and the views, in one invocation.
 REM
-REM Phases 8 (decorate) and 9 (interpret) are NOT in the chain yet: they still read the
-REM retired schema. Certify covers the build above; it does not pretend to cover a layer
-REM that is not being written.
+REM Phases 8 (decorate) and 9 (interpret) ARE in the chain, and certify covers them --
+REM invariant 13 for the decoration layer, 14 for Tier 2, 11 for field discipline across
+REM both. That order was the point: the gate landed first, the chain admitted them second,
+REM because a layer in the build with no invariant over it is millions of rows nothing has
+REM read. Both remain separately invocable (canonical_decorate / canonical_interpret), so
+REM a Tier-2 change still costs one pass rather than a re-import.
 REM
 REM No PYTHONPATH and no pushd here: the engine imports resolve from this checkout's
 REM editable install (pyproject.toml). That is also why the checkout's OWN interpreter is
@@ -34,7 +37,7 @@ if not exist "%PY%" (
     exit /b 1
 )
 
-echo === build: load + quantise + quality + select + views ===
+echo === build: load + quantise + quality + select + views + decorate + interpret ===
 "%PY%" "%~dp0canonical_build.py" --sources "%SOURCES%" --db "%DB%"
 if errorlevel 1 goto :failed
 

@@ -54,7 +54,7 @@ def median_duration(notes: list[DecoNote]) -> float:
 def final_arrival(notes: list[DecoNote], bass: str | None) -> Arrival | None:
     """The home-key final cadence arrival: the last tonic bass note within the closing region,
     else the last bass note. Degrees vs the HOME key; anchored on offset order."""
-    bnotes = [n for n in notes if n.stream == bass]
+    bnotes = [n for n in notes if n.actuator == bass]
     if not bnotes:
         return None
     tonic = [n for n in bnotes[-_FINAL_REGION:] if n.degree == 1]
@@ -74,7 +74,7 @@ def interior_arrivals(notes: list[DecoNote], bass: str | None, med: float,
     A note with no `beat_strength` (its movement's metre refused) can never be a strong-beat
     arrival, so a metre-less movement yields no interior cadences rather than arbitrary ones.
     """
-    bnotes = [n for n in notes if n.stream == bass]
+    bnotes = [n for n in notes if n.actuator == bass]
     out: list[Arrival] = []
     for i, n in enumerate(bnotes):
         if n.offset >= final_onset - _EPS:

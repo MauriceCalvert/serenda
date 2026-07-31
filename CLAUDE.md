@@ -70,8 +70,8 @@ poisoned so a stale legacy reader fails loudly instead of misjoining ids.
 
 Rebuild with `tools\corpusuild_canonical.cmd` from the main checkout -- the chain runs
 entire or not at all, and `canonical_certify` is its mandatory final gate. Phases 8
-(decorate) and 9 (interpret) are NOT in the chain yet: they still read the retired
-schema, and the `src/analysis/` harness with them. The mined Bach artefacts and the
+(decorate) and 9 (interpret) are IN the chain, and certify gates them (invariants 13, 14
+and 11); the `src/analysis/` harness reads the entity model too. The mined Bach artefacts and the
 `samples/` `.note` files stay **frozen** until they are regenerated
 (workflow/todo.md). For the other composers the read is not a maze:
 `tPiece(ID, file)` holds pieces, `tTrack(ID, piece)`

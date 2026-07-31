@@ -41,9 +41,9 @@ def movement_metric(notes: list[DecoRow], n_slices: int) -> MovementMetric:
         harmonic_density=round(n_slices / span, 4))
 
 
-def dur_histogram(notes: list[DecoRow]) -> list[tuple[str, float, int]]:
-    """(stream, duration, count) rows -- the per-stream note-value distribution."""
-    counts: dict[tuple[str, float], int] = collections.Counter()
+def dur_histogram(notes: list[DecoRow]) -> list[tuple[int, float, int]]:
+    """(actuator, duration, count) rows -- the per-actuator note-value distribution."""
+    counts: dict[tuple[int, float], int] = collections.Counter()
     for n in notes:
-        counts[(n.stream, round(n.duration, 6))] += 1
-    return [(s, d, c) for (s, d), c in sorted(counts.items())]
+        counts[(n.actuator, round(n.duration, 6))] += 1
+    return [(a, d, c) for (a, d), c in sorted(counts.items())]

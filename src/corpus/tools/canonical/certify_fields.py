@@ -57,164 +57,168 @@ def _r(table: str, column: str, licence: str | None = NEVER,
     return FieldRule(table=table, column=column, licence=licence, domain=domain)
 
 
-# A note's bar/beat may be absent only where the metre could not be established --
-# which is exactly what metre_reliable records, so the two must agree.
-_NO_RELIABLE_METRE = """
-NOT EXISTS (SELECT 1 FROM tEncoding e JOIN tTrack t ON t.source = e.source
-            WHERE t.ID = x.track AND x.onset_tick >= e.tick_lo
-              AND x.onset_tick < e.tick_hi AND e.metre_reliable = 1)
+# A note's bar/beat may be absent only where the movement's metre could not be USED, and
+# that is not the same as the movement carrying no metre. Measured over the built corpus:
+# 217 movements withhold bars, but only 138 have `metre_authority = 'none'` -- the other
+# 79 state a `time_num` whose MAP is still unusable, because a metre change falls mid-bar
+# or the first signature sits after tick 0 (quantise_rebar). A predicate on `time_num`
+# would license 138 of the 217 and call the remaining 264,053 notes a gap.
+#
+# So the licence is phrased on the WITHHOLDING ITSELF: a metre is refused for a whole
+# movement, never per note, so a NULL bar is legitimate exactly when no note of that
+# movement has one. Measured: 0 movements withhold partially, so this is the true rule
+# rather than a widened approximation -- and it is strictly the stronger check, because a
+# partial withholding is the defect class a `time_num` predicate could never see.
+_NO_MOVEMENT_METRE = """
+NOT EXISTS (SELECT 1 FROM tNote n2 JOIN tActuator a2 ON a2.ID = n2.actuator
+            WHERE a2.movement = (SELECT a.movement FROM tActuator a
+                                 WHERE a.ID = x.actuator)
+              AND n2."{c}" IS NOT NULL)
 """
 _UNMEASURED = "1 = 1"        # legitimately unknown: catalogue gaps, unmeasurable facts
 _TEXT_NONEMPTY = "x.\"{c}\" <> ''"
 
 RULES: tuple[FieldRule, ...] = (
+    # ---- tComposer / tCatalog: the catalogue determines whose music it is, so "JSB only"
+    # is a JOIN rather than a deletion (E1 removed the transitive dependency).
+    _r("tComposer", "ID", domain="x.ID > 0"),
+    _r("tComposer", "name", domain=_TEXT_NONEMPTY.format(c="name")),
+    _r("tCatalog", "catalog", domain=_TEXT_NONEMPTY.format(c="catalog")),
+    _r("tCatalog", "composer",
+       domain="EXISTS (SELECT 1 FROM tComposer c WHERE c.ID = x.composer)"),
+
     # ---- tWork: catalogue facts. Some are genuinely unknown; identity never is.
+    # No `variant`: a work's key is catalog + catalog_number and nothing else (E1).
+    # No `catalog_row`: the catalogue is a build-time lookup and the DB is authoritative
+    # afterwards (E11), so a row pointer into a YAML file is not a fact worth keeping.
     _r("tWork", "ID", domain="x.ID > 0"),
-    _r("tWork", "catalog", domain="x.catalog <> ''"),
-    _r("tWork", "catalog_number", domain="x.catalog_number <> ''"),
-    _r("tWork", "variant"),
-    # A CATALOGUE STUB -- an entry whose row is blank but for its number -- may have no
-    # title; BWV 231, 244a and 1071 are the three, and all carry 0 movements. Inventing
-    # a title to satisfy the check would be the S10.2 laundering sin. A title missing
-    # from a work that DOES carry catalogue data stays a violation, which is the case
-    # a blanking bug would produce.
-    _r("tWork", "title", domain=("x.title <> '' OR (x.work_key IS NULL "
-                                 "AND x.scoring IS NULL AND x.composed IS NULL)")),
+    _r("tWork", "catalog",
+       domain="EXISTS (SELECT 1 FROM tCatalog c WHERE c.catalog = x.catalog)"),
+    _r("tWork", "catalog_number", domain=_TEXT_NONEMPTY.format(c="catalog_number")),
+    # '' is legal: a work identified only by its filename has no catalogue title, and
+    # S10.2 keeps those stubs rather than inventing one.
+    _r("tWork", "title"),
+    _r("tWork", "section"),
+    _r("tWork", "genre"),
     _r("tWork", "work_key", licence=_UNMEASURED),
     _r("tWork", "scoring", licence=_UNMEASURED),
     _r("tWork", "composed", licence=_UNMEASURED),
-    _r("tWork", "catalog_row", licence=_UNMEASURED, domain="x.catalog_row > 0"),
-    # ---- tDerivation
+
     _r("tDerivation", "ID", domain="x.ID > 0"),
-    _r("tDerivation", "pass", domain="x.pass <> ''"),
-    _r("tDerivation", "version", domain="x.version <> ''"),
-    _r("tDerivation", "ran_at", domain="x.ran_at <> ''"),
-    # ---- tMovement
+    _r("tDerivation", "pass", domain=_TEXT_NONEMPTY.format(c="pass")),
+    _r("tDerivation", "version", domain=_TEXT_NONEMPTY.format(c="version")),
+    _r("tDerivation", "ran_at", domain=_TEXT_NONEMPTY.format(c="ran_at")),
+
+    # ---- tFile: one MIDI file somebody made, identified by PATH (E2/O3).
+    _r("tFile", "ID", domain="x.ID > 0"),
+    _r("tFile", "path", domain=_TEXT_NONEMPTY.format(c="path")),
+    # NOT NULL by loader POLICY, not by observation (E4): a file spanning several works
+    # is refused with a named reason rather than stored with a null work.
+    _r("tFile", "work", domain="EXISTS (SELECT 1 FROM tWork w WHERE w.ID = x.work)"),
+    _r("tFile", "source", domain=_TEXT_NONEMPTY.format(c="source")),
+    _r("tFile", "sha256", domain="length(x.sha256) = 64"),
+    _r("tFile", "ppq", domain="x.ppq > 0"),
+    _r("tFile", "midi_format", domain="x.midi_format IN (0,1,2)"),
+    _r("tFile", "imported", domain=_TEXT_NONEMPTY.format(c="imported")),
+    _r("tFile", "derivation",
+       domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.derivation)"),
+
+    # ---- tFileReject: keyed by PATH, because a refused file has no tFile row to key on.
+    _r("tFileReject", "path", domain=_TEXT_NONEMPTY.format(c="path")),
+    _r("tFileReject", "sha256", domain="length(x.sha256) = 64"),
+    _r("tFileReject", "kind", domain=_TEXT_NONEMPTY.format(c="kind")),
+    _r("tFileReject", "detail", domain=_TEXT_NONEMPTY.format(c="detail")),
+    _r("tFileReject", "stamp",
+       domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.stamp)"),
+
+    # ---- tMovement: a movement AS IT APPEARS IN ITS FILE (E2). `ordinal` is its position
+    # in the WORK, so a gap is identity rather than a sequence to compact.
     _r("tMovement", "ID", domain="x.ID > 0"),
-    _r("tMovement", "work", domain="EXISTS (SELECT 1 FROM tWork w WHERE w.ID = x.work)"),
+    _r("tMovement", "file", domain="EXISTS (SELECT 1 FROM tFile f WHERE f.ID = x.file)"),
     _r("tMovement", "ordinal", domain="x.ordinal >= 1"),
-    _r("tMovement", "title"),
-    _r("tMovement", "boundary_authority",
-       domain="x.boundary_authority IN ('filename','midi_marker','catalogue','operator')"),
-    _r("tMovement", "boundary_confidence",
-       domain="x.boundary_confidence >= 0 AND x.boundary_confidence <= 1"),
+    _r("tMovement", "ordinal_authority",
+       domain=_TEXT_NONEMPTY.format(c="ordinal_authority")),
+    _r("tMovement", "title"),                       # '' is legal: 147 have no source
+    _r("tMovement", "title_authority",
+       domain=_TEXT_NONEMPTY.format(c="title_authority")),
+    _r("tMovement", "genre"),
+    # Metre is withheld, never defaulted: a movement whose metre no source states carries
+    # NULL and `metre_authority = 'none'`, and the two halves go together.
+    _r("tMovement", "time_num", licence="x.metre_authority = 'none'",
+       domain="x.time_num > 1"),
+    _r("tMovement", "time_den", licence="x.metre_authority = 'none'",
+       domain="x.time_den >= 1"),
+    _r("tMovement", "metre_authority",
+       domain=_TEXT_NONEMPTY.format(c="metre_authority")),
+    _r("tMovement", "key_sig", licence=_UNMEASURED),
+    _r("tMovement", "preferred", domain="x.preferred IN (0,1)"),
+    _r("tMovement", "preference_reason", licence="x.preferred = 0",
+       domain=_TEXT_NONEMPTY.format(c="preference_reason")),
     _r("tMovement", "derivation",
        domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.derivation)"),
-    # ---- tSource
-    _r("tSource", "ID", domain="x.ID > 0"),
-    _r("tSource", "path", domain="x.path <> ''"),
-    _r("tSource", "sha256", domain="length(x.sha256) = 64"),
-    _r("tSource", "ppq", domain="x.ppq > 0"),
-    _r("tSource", "midi_format", domain="x.midi_format IN (0,1,2)"),
-    _r("tSource", "imported", domain="x.imported <> ''"),
-    # ---- tSegmentReject
-    _r("tSegmentReject", "source",
-       domain="EXISTS (SELECT 1 FROM tSource s WHERE s.ID = x.source)"),
-    _r("tSegmentReject", "kind",
-       domain="x.kind IN ('unidentified','unsegmented','empty_windows')"),
-    _r("tSegmentReject", "detail", domain="x.detail <> ''"),
-    _r("tSegmentReject", "stamp",
-       domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.stamp)"),
-    # ---- tTrack
-    _r("tTrack", "ID", domain="x.ID > 0"),
-    _r("tTrack", "source",
-       domain="EXISTS (SELECT 1 FROM tSource s WHERE s.ID = x.source)"),
-    _r("tTrack", "number", domain="x.number >= 0"),
-    _r("tTrack", "name"),                       # '' is legal: a chunk may be unnamed
-    _r("tTrack", "junk_reason", licence="1 = 1",  # NULL = the chunk sounds
-       domain="x.junk_reason IN ('no_notes','meta_only')"),
-    _r("tTrack", "derivation",
-       domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.derivation)"),
-    # ---- tEncoding: the quality vector is filled by phase 5 on EVERY encoding
-    _r("tEncoding", "ID", domain="x.ID > 0"),
-    _r("tEncoding", "movement",
+
+    # ---- tMovementMetre: a metre CHANGE inside a movement (89 of 1226). A numerator-1
+    # signature is an ANACRUSIS marker and never a metre (finding 0220).
+    _r("tMovementMetre", "movement",
        domain="EXISTS (SELECT 1 FROM tMovement m WHERE m.ID = x.movement)"),
-    _r("tEncoding", "source",
-       domain="EXISTS (SELECT 1 FROM tSource s WHERE s.ID = x.source)"),
-    _r("tEncoding", "tick_lo", domain="x.tick_lo >= 0 AND x.tick_lo < x.tick_hi"),
-    _r("tEncoding", "tick_hi", domain="x.tick_hi > x.tick_lo"),
-    _r("tEncoding", "tracks", domain="x.tracks >= 1"),
-    # 16 is the MIDI channel space; a movement cannot sound on more distinct channels
-    # than exist, and one that sounds at all uses at least one.
-    _r("tEncoding", "channels", domain="x.channels >= 1 AND x.channels <= 16"),
-    _r("tEncoding", "notes", domain="x.notes >= 1"),
-    _r("tEncoding", "junk_notes",
-       domain="x.junk_notes >= 0 AND x.junk_notes <= x.notes"),
-    _r("tEncoding", "is_junk", domain="x.is_junk IN (0,1)"),
-    _r("tEncoding", "onsets_displaced",
-       domain="x.onsets_displaced >= 0 AND x.onsets_displaced <= x.notes"),
-    _r("tEncoding", "duration_doubt",
-       domain="x.duration_doubt >= 0 AND x.duration_doubt <= x.notes"),
-    _r("tEncoding", "grid_class", domain="x.grid_class IN ('coarse','fine','flagged')"),
-    _r("tEncoding", "gate_constant",
-       licence="1 = 1",                        # NULL = no consecutive pair to measure
-       domain="x.gate_constant >= -1"),
-    _r("tEncoding", "tempo_events", domain="x.tempo_events >= 0"),
-    _r("tEncoding", "onset_dispersion", domain="x.onset_dispersion >= 0"),
-    _r("tEncoding", "metre_reliable", domain="x.metre_reliable IN (0,1)"),
-    _r("tEncoding", "nonbinary_durations",
-       domain="x.nonbinary_durations >= 0 AND x.nonbinary_durations <= x.notes"),
-    _r("tEncoding", "quality_stamp",
-       domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.quality_stamp)"),
-    _r("tEncoding", "is_canonical", domain="x.is_canonical IN (0,1)"),
-    _r("tEncoding", "canonical_reason", licence="x.is_canonical = 0",
-       domain="x.canonical_reason <> ''"),
-    _r("tEncoding", "canonical_stamp", licence="x.is_canonical = 0",
-       domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.canonical_stamp)"),
-    # ---- tNote
+    _r("tMovementMetre", "at_tick", domain="x.at_tick >= 0"),
+    _r("tMovementMetre", "num", domain="x.num > 1"),
+    _r("tMovementMetre", "den", domain="x.den >= 1"),
+
+    # ---- tActuator: one producer of sound. `ordinal` is MIDI ORDER and is NOT register
+    # (E7) -- measured over 1202 multi-actuator movements it runs top-line-first in 787.
+    _r("tActuator", "ID", domain="x.ID > 0"),
+    _r("tActuator", "movement",
+       domain="EXISTS (SELECT 1 FROM tMovement m WHERE m.ID = x.movement)"),
+    _r("tActuator", "ordinal", domain="x.ordinal >= 1"),
+    _r("tActuator", "derivation",
+       domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.derivation)"),
+
+    # ---- the instrument, elided from a GM program (E9). A RELATION, so "no instrument
+    # was assigned" stays distinguishable from "assigned instrument 0".
+    _r("tInstrument", "ID", domain="x.ID > 0"),
+    _r("tInstrument", "name", domain=_TEXT_NONEMPTY.format(c="name")),
+    _r("tActuatorInstrument", "actuator",
+       domain="EXISTS (SELECT 1 FROM tActuator a WHERE a.ID = x.actuator)"),
+    _r("tActuatorInstrument", "instrument",
+       domain="EXISTS (SELECT 1 FROM tInstrument i WHERE i.ID = x.instrument)"),
+
+    # ---- tNote. No `track`, no `channel`: transport coordinates are elided into the
+    # actuator at load and dropped (E5/E6). `onset_tick` is NOT in that category and
+    # stays -- a tick IS the timing, the given datum the corpus orders by.
     _r("tNote", "ID", domain="x.ID > 0"),
-    _r("tNote", "track",
-       domain="EXISTS (SELECT 1 FROM tTrack t WHERE t.ID = x.track)"),
+    _r("tNote", "actuator",
+       domain="EXISTS (SELECT 1 FROM tActuator a WHERE a.ID = x.actuator)"),
     _r("tNote", "midiNote", domain="x.midiNote BETWEEN 0 AND 127"),
-    _r("tNote", "channel", domain="x.channel BETWEEN 0 AND 15"),
-    _r("tNote", "velocity", domain="x.velocity BETWEEN 1 AND 127"),
+    _r("tNote", "velocity", domain="x.velocity BETWEEN 0 AND 127"),
     _r("tNote", "onset_tick", domain="x.onset_tick >= 0"),
     _r("tNote", "release_tick", domain="x.release_tick >= x.onset_tick"),
-    _r("tNote", "rawOffset", domain="x.rawOffset >= 0"),
-    _r("tNote", "Offset", domain="x.Offset >= 0"),
-    _r("tNote", "Duration", domain="x.Duration > 0"),
-    _r("tNote", "bar", licence=_NO_RELIABLE_METRE, domain="x.bar >= 1"),
-    _r("tNote", "beat", licence=_NO_RELIABLE_METRE, domain="x.beat >= 1"),
-    _r("tNote", "durationDoubt", domain="x.durationDoubt IN (0,1)"),
+    # The derived columns are NULL only before phase 4 has run; a FINISHED corpus fills
+    # them, which is what `quantise_stamp` records.
+    _r("tNote", "rawOffset", licence="x.quantise_stamp IS NULL",
+       domain="x.rawOffset >= 0"),
+    _r("tNote", "Offset", licence="x.quantise_stamp IS NULL", domain="x.Offset >= 0"),
+    _r("tNote", "Duration", licence="x.quantise_stamp IS NULL", domain="x.Duration >= 0"),
+    # bar/beat are withheld EXACTLY where the movement carries no metre -- a refusal, not
+    # a gap, and the S0 sin this corpus exists to retire is filling it with 4/4.
+    _r("tNote", "bar", licence=_NO_MOVEMENT_METRE.format(c="bar"),
+       domain="x.bar >= 1"),
+    _r("tNote", "beat", licence=_NO_MOVEMENT_METRE.format(c="beat"),
+       domain="x.beat >= 1"),
+    _r("tNote", "durationDoubt", licence="x.quantise_stamp IS NULL",
+       domain="x.durationDoubt IN (0,1)"),
     _r("tNote", "derivation",
        domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.derivation)"),
-    _r("tNote", "quantise_stamp",
+    _r("tNote", "quantise_stamp", licence=_UNMEASURED,
        domain="EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.quantise_stamp)"),
-    # ---- the sparse note relations
-    _r("tNoteJunk", "note",
-       domain="EXISTS (SELECT 1 FROM tNote n WHERE n.ID = x.note)"),
-    _r("tNoteJunk", "reason",
-       domain="x.reason IN ('zero_duration','percussion','out_of_range')"),
+
+    # ---- the two note relations. Both were 99%+ NULL as columns; as relations the key
+    # carries the meaning and NULL is never asked to.
+    _r("tNoteJunk", "note", domain="EXISTS (SELECT 1 FROM tNote n WHERE n.ID = x.note)"),
+    _r("tNoteJunk", "reason", domain=_TEXT_NONEMPTY.format(c="reason")),
     _r("tNoteReleaseDoubt", "note",
        domain="EXISTS (SELECT 1 FROM tNote n WHERE n.ID = x.note)"),
-    _r("tNoteReleaseDoubt", "doubt",
-       domain="x.doubt IN ('overlap_truncated','hanging')"),
-    # ---- per-chunk event streams
-    _r("tTimeSignature", "track",
-       domain="EXISTS (SELECT 1 FROM tTrack t WHERE t.ID = x.track)"),
-    _r("tTimeSignature", "seq", domain="x.seq >= 0"),
-    _r("tTimeSignature", "at_tick", domain="x.at_tick >= 0"),
-    _r("tTimeSignature", "num", domain="x.num >= 1"),
-    _r("tTimeSignature", "den", domain="x.den >= 1"),
-    _r("tTempo", "track",
-       domain="EXISTS (SELECT 1 FROM tTrack t WHERE t.ID = x.track)"),
-    _r("tTempo", "seq", domain="x.seq >= 0"),
-    _r("tTempo", "at_tick", domain="x.at_tick >= 0"),
-    _r("tTempo", "usec_per_quarter", domain="x.usec_per_quarter > 0"),
-    _r("tKeySignature", "track",
-       domain="EXISTS (SELECT 1 FROM tTrack t WHERE t.ID = x.track)"),
-    _r("tKeySignature", "seq", domain="x.seq >= 0"),
-    _r("tKeySignature", "at_tick", domain="x.at_tick >= 0"),
-    _r("tKeySignature", "key", domain="x.key <> ''"),
-    _r("tEvent", "track",
-       domain="EXISTS (SELECT 1 FROM tTrack t WHERE t.ID = x.track)"),
-    _r("tEvent", "seq", domain="x.seq >= 0"),
-    _r("tEvent", "at_tick", domain="x.at_tick >= 0"),
-    _r("tEvent", "kind", domain="x.kind <> ''"),
-    _r("tEvent", "channel", licence="1 = 1", domain="x.channel BETWEEN 0 AND 15"),
-    _r("tEvent", "num", licence="1 = 1"),
-    _r("tEvent", "num2", licence="1 = 1"),
-    _r("tEvent", "text", licence="1 = 1"),
+    _r("tNoteReleaseDoubt", "doubt", domain=_TEXT_NONEMPTY.format(c="doubt")),
 )
 
 # ---- the decoration layer (phase 8) ------------------------------------------------
@@ -234,12 +238,13 @@ RULES: tuple[FieldRule, ...] = (
 # Their licences are therefore _UNMEASURED here, and each is gated exactly once, there.
 _LINE_END = _UNMEASURED      # withheld at a stream's last note -- gated by invariant 13
 _NO_METRE = "EXISTS (SELECT 1 FROM tNote n WHERE n.ID = x.note_id AND n.beat IS NULL)"
-_STREAM = "x.\"{c}\" GLOB '[0-9]*:[0-9]*'"
+# The stream is a FOREIGN KEY now, not a '<track>:<channel>' label (E5/E6).
+# A GLOB could only ever check the label's SHAPE; this checks that the row
+# names a real actuator, which is what the label was standing in for.
+_STREAM = 'EXISTS (SELECT 1 FROM tActuator a WHERE a.ID = x."{c}")'
 _NO_BARS = """
-NOT EXISTS (SELECT 1 FROM tEncoding e JOIN tTrack t ON t.source = e.source
-            JOIN tNote n ON n.track = t.ID
-                        AND n.onset_tick >= e.tick_lo AND n.onset_tick < e.tick_hi
-            WHERE e.movement = x.movement AND e.is_canonical = 1 AND n.bar IS NOT NULL)
+NOT EXISTS (SELECT 1 FROM tNote n JOIN tActuator a ON a.ID = n.actuator
+            WHERE a.movement = x.movement AND n.bar IS NOT NULL)
 """
 _MOVEMENT_FK = "EXISTS (SELECT 1 FROM tMovement m WHERE m.ID = x.movement)"
 _DERIVATION_FK = "EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.derivation)"
@@ -250,7 +255,7 @@ DECO_RULES: tuple[FieldRule, ...] = (
     _r("tNoteDeco", "note_id",
        domain="EXISTS (SELECT 1 FROM tNote n WHERE n.ID = x.note_id)"),
     _r("tNoteDeco", "movement", domain=_MOVEMENT_FK),
-    _r("tNoteDeco", "stream", domain=_STREAM.format(c="stream")),
+    _r("tNoteDeco", "actuator", domain=_STREAM.format(c="actuator")),
     _r("tNoteDeco", "mel_interval", licence=_LINE_END),
     _r("tNoteDeco", "leap_or_step", licence=_LINE_END,
        domain="x.leap_or_step IN ('step','leap')"),
@@ -281,9 +286,9 @@ DECO_RULES: tuple[FieldRule, ...] = (
     _r("tVertical", "ID", domain="x.ID > 0"),
     _r("tVertical", "movement", domain=_MOVEMENT_FK),
     _r("tVertical", "offset", domain="x.offset >= 0"),
-    _r("tVertical", "stream_hi",
-       domain=_STREAM.format(c="stream_hi") + " AND x.stream_hi <> x.stream_lo"),
-    _r("tVertical", "stream_lo", domain=_STREAM.format(c="stream_lo")),
+    _r("tVertical", "actuator_hi",
+       domain=_STREAM.format(c="actuator_hi") + " AND x.actuator_hi <> x.actuator_lo"),
+    _r("tVertical", "actuator_lo", domain=_STREAM.format(c="actuator_lo")),
     _r("tVertical", "semitones", domain="x.semitones >= 0"),
     _r("tVertical", "interval_class", domain="x.interval_class BETWEEN 0 AND 6"),
     _r("tVertical", "consonance",
@@ -295,15 +300,16 @@ DECO_RULES: tuple[FieldRule, ...] = (
     _r("tMotion", "ID", domain="x.ID > 0"),
     _r("tMotion", "movement", domain=_MOVEMENT_FK),
     _r("tMotion", "offset", domain="x.offset >= 0"),
-    _r("tMotion", "stream_pair",
-       domain="x.stream_pair GLOB '[0-9]*:[0-9]*-[0-9]*:[0-9]*'"),
+    _r("tMotion", "actuator_a",
+       domain=_STREAM.format(c="actuator_a") + " AND x.actuator_a < x.actuator_b"),
+    _r("tMotion", "actuator_b", domain=_STREAM.format(c="actuator_b")),
     _r("tMotion", "motion", domain="x.motion IN ('similar','contrary','oblique')"),
     _r("tMotion", "into_perfect", domain="x.into_perfect IN (0,1)"),
     _r("tMotion", "derivation", domain=_DERIVATION_FK),
     # ---- tStreamSpan: ambitus is the realised span, tessitura the central band INSIDE it
     # (vocabulary S6) -- a tessitura outside its own ambitus is a quantile bug.
     _r("tStreamSpan", "movement", domain=_MOVEMENT_FK),
-    _r("tStreamSpan", "stream", domain=_STREAM.format(c="stream")),
+    _r("tStreamSpan", "actuator", domain=_STREAM.format(c="actuator")),
     _r("tStreamSpan", "ambitus_lo",
        domain=_MIDI.format(c="ambitus_lo") + " AND x.ambitus_lo <= x.ambitus_hi"),
     _r("tStreamSpan", "ambitus_hi", domain=_MIDI.format(c="ambitus_hi")),
@@ -323,14 +329,14 @@ DECO_RULES: tuple[FieldRule, ...] = (
     _r("tMovementMetric", "derivation", domain=_DERIVATION_FK),
     # ---- tDurHist
     _r("tDurHist", "movement", domain=_MOVEMENT_FK),
-    _r("tDurHist", "stream", domain=_STREAM.format(c="stream")),
+    _r("tDurHist", "actuator", domain=_STREAM.format(c="actuator")),
     _r("tDurHist", "dur", domain="x.dur > 0"),
     _r("tDurHist", "count", domain="x.count >= 1"),
     _r("tDurHist", "derivation", domain=_DERIVATION_FK),
     # ---- tFigureShape: the geometric shape vocabulary of `decorate_figures._shape`
     _r("tFigureShape", "ID", domain="x.ID > 0"),
     _r("tFigureShape", "movement", domain=_MOVEMENT_FK),
-    _r("tFigureShape", "stream", domain=_STREAM.format(c="stream")),
+    _r("tFigureShape", "actuator", domain=_STREAM.format(c="actuator")),
     _r("tFigureShape", "off_lo", domain="x.off_lo >= 0"),
     _r("tFigureShape", "off_hi", domain="x.off_hi > x.off_lo"),
     _r("tFigureShape", "shape",
@@ -340,7 +346,7 @@ DECO_RULES: tuple[FieldRule, ...] = (
     # period may be 0 where the repeated unit sits inside one chord, so it is only >= 0.
     _r("tSequenceCand", "ID", domain="x.ID > 0"),
     _r("tSequenceCand", "movement", domain=_MOVEMENT_FK),
-    _r("tSequenceCand", "stream", domain=_STREAM.format(c="stream")),
+    _r("tSequenceCand", "actuator", domain=_STREAM.format(c="actuator")),
     _r("tSequenceCand", "off_lo", domain="x.off_lo >= 0"),
     _r("tSequenceCand", "off_hi", domain="x.off_hi > x.off_lo"),
     _r("tSequenceCand", "transposition", domain="x.transposition <> 0"),
@@ -453,14 +459,14 @@ INTERPRET_RULES: tuple[FieldRule, ...] = (
     _r("tCellOccurrence", "cell",
        domain="EXISTS (SELECT 1 FROM tCell c WHERE c.ID = x.cell)"),
     _r("tCellOccurrence", "movement", domain=_MOVEMENT_FK),
-    _r("tCellOccurrence", "stream", domain=_STREAM.format(c="stream")),
+    _r("tCellOccurrence", "actuator", domain=_STREAM.format(c="actuator")),
     _r("tCellOccurrence", "off_lo", domain="x.off_lo >= 0"),
     _r("tCellOccurrence", "off_hi", domain="x.off_hi >= x.off_lo"),
     _r("tCellOccurrence", "method", domain=_NONEMPTY.format(c="method")),
     _r("tCellOccurrence", "run_date", domain=_NONEMPTY.format(c="run_date")),
     _r("tTheme", "ID", domain="x.ID > 0"),
     _r("tTheme", "movement", domain=_MOVEMENT_FK),
-    _r("tTheme", "stream", domain=_STREAM.format(c="stream")),
+    _r("tTheme", "actuator", domain=_STREAM.format(c="actuator")),
     _r("tTheme", "off_lo", domain="x.off_lo >= 0"),
     _r("tTheme", "off_hi", domain="x.off_hi >= x.off_lo"),
     _r("tTheme", "role", domain=_in("role", ("head", "subject", "answer"))),

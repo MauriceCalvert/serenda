@@ -18,13 +18,16 @@ from corpus.tools.canonical.canonical_decorate import (DECORATE_VERSION,
                                                        decorate_all)
 from corpus.tools.canonical.decorate_read import read_movement
 
-# (id, track, channel, midi, onset_tick, release_tick, rawOffset, Duration, bar, beat, doubt)
+# (id, actuator, midi, onset_tick, release_tick, rawOffset, Duration, bar, beat, doubt).
+# Two ACTUATORS, which is what the loader elides the file's two (track, channel) pairs
+# into (E5/E6): the transport coordinates are dropped, the distinction they carried is
+# kept. Bars start at 1 for the MOVEMENT (E2), which is where they start here.
 _NOTES = (
-    (1, 10, 0, 67, 0,   240, 0.00, 0.25, 1, 1.0, 0),
-    (2, 10, 0, 71, 240, 480, 0.25, 0.25, 1, 2.0, 1),   # doubtful gate
-    (3, 10, 0, 74, 480, 720, 0.50, 0.25, 1, 3.0, 0),
-    (4, 10, 0, 67, 720, 960, 0.75, 0.25, 1, 4.0, 0),
-    (5, 11, 1, 55, 0,   960, 0.00, 1.00, 1, 1.0, 0),   # a second stream, sustained
+    (1, 1, 67, 0,   240, 0.00, 0.25, 1, 1.0, 0),
+    (2, 1, 71, 240, 480, 0.25, 0.25, 1, 2.0, 1),   # doubtful gate
+    (3, 1, 74, 480, 720, 0.50, 0.25, 1, 3.0, 0),
+    (4, 1, 67, 720, 960, 0.75, 0.25, 1, 4.0, 0),
+    (5, 2, 55, 0,   960, 0.00, 1.00, 1, 1.0, 0),   # a second stream, sustained
 )
 _PPQ = 240
 
@@ -35,31 +38,29 @@ def _corpus(path: Path, work_key: str | None = "G major") -> str:
         CREATE TABLE tDerivation (ID INTEGER PRIMARY KEY, pass TEXT NOT NULL,
             version TEXT NOT NULL, ran_at TEXT NOT NULL, UNIQUE (pass, version));
         CREATE TABLE tWork (ID INTEGER PRIMARY KEY, work_key TEXT);
-        CREATE TABLE tMovement (ID INTEGER PRIMARY KEY, work INT);
-        CREATE TABLE tSource (ID INTEGER PRIMARY KEY, ppq INT);
-        CREATE TABLE tEncoding (ID INTEGER PRIMARY KEY, movement INT, source INT,
-            tick_lo INT, tick_hi INT, is_canonical INT);
-        CREATE TABLE tTrack (ID INTEGER PRIMARY KEY, source INT);
-        CREATE TABLE tTimeSignature (track INT, seq INT, at_tick INT, num INT, den INT);
-        CREATE TABLE tNote (ID INTEGER PRIMARY KEY, track INT, channel INT, midiNote INT,
+        CREATE TABLE tFile (ID INTEGER PRIMARY KEY, work INT, ppq INT);
+        CREATE TABLE tMovement (ID INTEGER PRIMARY KEY, file INT, ordinal INT,
+            time_num INT, time_den INT);
+        CREATE TABLE tMovementMetre (movement INT, at_tick INT, num INT, den INT);
+        CREATE TABLE tActuator (ID INTEGER PRIMARY KEY, movement INT, ordinal INT);
+        CREATE TABLE tNote (ID INTEGER PRIMARY KEY, actuator INT, midiNote INT,
             onset_tick INT, release_tick INT, rawOffset REAL, Offset REAL, Duration REAL,
             bar INT, beat REAL, durationDoubt INT);
         CREATE TABLE tNoteJunk (note INTEGER PRIMARY KEY, reason TEXT);
-        INSERT INTO tMovement VALUES (1, 1);
-        INSERT INTO tSource VALUES (7, 240);
-        INSERT INTO tEncoding VALUES (100, 1, 7, 0, 2000, 1);
-        INSERT INTO tTrack VALUES (10, 7), (11, 7);
-        INSERT INTO tTimeSignature VALUES (10, 0, 0, 4, 4);
-        CREATE VIEW vMovement AS SELECT ID, work FROM tMovement;
+        INSERT INTO tFile VALUES (7, 1, 240);
+        INSERT INTO tMovement VALUES (1, 7, 1, 4, 4);
+        INSERT INTO tActuator VALUES (1, 1, 1), (2, 1, 2);
+        CREATE VIEW vMovement AS SELECT m.ID AS ID, f.work AS work
+            FROM tMovement m JOIN tFile f ON f.ID = m.file;
     """)
     conn.execute("INSERT INTO tWork VALUES (1, ?)", (work_key,))
     # Offset mirrors rawOffset here: these fixtures are already on the grid, so the
     # quantised and un-quantised positions coincide.
     conn.executemany(
-        "INSERT INTO tNote (ID, track, channel, midiNote, onset_tick, release_tick, "
+        "INSERT INTO tNote (ID, actuator, midiNote, onset_tick, release_tick, "
         "rawOffset, Offset, Duration, bar, beat, durationDoubt) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-        [(*n[:7], n[6], *n[7:]) for n in _NOTES])
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        [(*n[:6], n[5], *n[6:]) for n in _NOTES])
     conn.commit()
     conn.close()
     return str(path)

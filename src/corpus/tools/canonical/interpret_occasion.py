@@ -8,9 +8,14 @@ what the corpus can actually STATE about a movement's form. Two things can, and 
   1. **`tMovement.title`** -- the movement's own name, from its filename or a MIDI marker:
      '1.Prelude', '2.Fugue', 'Gigue', 'Contrapunctus 4'. Measured over the built corpus
      (2026-07-30): 823 of 1,226 movements carry a title, 403 carry none.
-  2. **The catalogue's work `genre`** (`docs/Tier6_Reference/bach_catalogue.yaml`, the same file
-     phase 1 parses) -- 'fugue', 'invention', 'concerto', 'menuet', and for 124 of 1,901 records
-     nothing at all.
+  2. **The work's `genre`**, read from `tWork.genre` and served as `vMovement.work_genre` --
+     'fugue', 'invention', 'concerto', 'menuet', and for some works nothing at all. This used
+     to be read from `docs/Tier6_Reference/bach_catalogue.yaml` at interpret time, with a
+     `work_genres()` lookup keyed `(catalog_number, variant)`. Both are gone: E16 moved genre
+     INTO the schema and E11 forbids joining to the catalogue at read time at all, because
+     after the build the DB is authoritative. The deferral was recorded here when it was
+     taken -- "the eventual home is a `tWork.genre` column at the next rebuild" -- and that
+     rebuild has landed.
 
 Neither is inference: this module MATCHES a known form word and otherwise WITHHOLDS. It never
 derives a form from a section, a scoring or a note count, and it never falls back to a default.
@@ -27,7 +32,6 @@ behaviour change, not an omission.
 from __future__ import annotations
 
 import re
-import sqlite3
 
 # Form words, as they appear in a title or a catalogue genre, mapped to ONE spelling so the
 # classifier's sets are matched against a single vocabulary. Both spellings of the pairs the
@@ -86,24 +90,3 @@ def occasion(movement_title: str, work_genre: str | None) -> str | None:
     if not work_genre or work_genre.lower() in _CONTAINERS:
         return None
     return form_term(work_genre)
-
-
-def work_genres(conn: sqlite3.Connection, catalogue_path: str) -> dict[tuple[str, str], str]:
-    """(catalog_number, variant) -> catalogue genre, for the works this corpus holds.
-
-    Read from the catalogue rather than from `tWork`, which has no genre column: adding one is a
-    phase-1 change and therefore a corpus rebuild, which is on operator hold. The catalogue IS
-    the authority phase 1 reads, so this is the same fact from the same place, not a second
-    source -- and the eventual home is a `tWork.genre` column at the next rebuild.
-
-    `variant` survives in the key only because vMovement still carries the column. The
-    catalogue has no versions left to distinguish -- E12 collapsed them onto their
-    number -- so every catalogue side of this join is variant '', and the pairing is a
-    formality that goes with the column at the rebuild.
-    """
-    from corpus.tools.canonical.catalogue_parse import parse_catalogue
-    held = {(str(n), str(v)) for n, v in conn.execute(
-        "SELECT DISTINCT catalog_number, variant FROM vMovement")}
-    return {(w.catalog_number, ""): w.genre
-            for w in parse_catalogue(catalogue_path).works
-            if (w.catalog_number, "") in held and w.genre}

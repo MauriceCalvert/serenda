@@ -25,7 +25,7 @@ _LOW, _HIGH = 55, 72        # median-MIDI bands for the register locator
 
 @dataclass(frozen=True)
 class StreamSpan:
-    stream:       str
+    actuator:     int
     ambitus_lo:   int
     ambitus_hi:   int
     tessitura_lo: int
@@ -34,14 +34,14 @@ class StreamSpan:
 
 
 def stream_spans(notes: list[DecoRow]) -> list[StreamSpan]:
-    """One span record per stream present."""
+    """One span record per actuator present."""
     out: list[StreamSpan] = []
-    for stream, ns in sorted(by_stream(notes).items()):
+    for actuator, ns in sorted(by_stream(notes).items()):
         pitches = [n.midi for n in ns]
         lo_t, hi_t = _weighted_band(ns, 0.10, 0.90)
         median = _weighted_band(ns, 0.5, 0.5)[0]
         out.append(StreamSpan(
-            stream=stream, ambitus_lo=min(pitches), ambitus_hi=max(pitches),
+            actuator=actuator, ambitus_lo=min(pitches), ambitus_hi=max(pitches),
             tessitura_lo=lo_t, tessitura_hi=hi_t, register=_register(median)))
     return out
 
@@ -51,7 +51,7 @@ def _weighted_band(ns: list[DecoRow], lo_q: float, hi_q: float) -> tuple[int, in
     samples = sorted((n.midi, n.duration) for n in ns)
     total = sum(d for _, d in samples)
     assert total > 0, (
-        f"stream {ns[0].stream!r} has zero total duration across {len(ns)} notes; "
+        f"actuator {ns[0].actuator} has zero total duration across {len(ns)} notes; "
         f"a tessitura cannot be weighted by nothing")
     return _quantile(samples, total, lo_q), _quantile(samples, total, hi_q)
 

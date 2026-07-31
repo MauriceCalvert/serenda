@@ -1,4 +1,4 @@
-"""Tier-2 tables + views, keyed to movements and STREAMS (phase 9).
+"""Tier-2 tables + views, keyed to movements and ACTUATORS (phase 9).
 
 Replaces the seven per-layer `*_schema.py` modules of the retired `analysis/interpret/`,
 which keyed on `piece` and `voice` -- both gone (spec S4a/S13). One module because the layer
@@ -16,9 +16,16 @@ consumer thresholds; `method` is what it blames.
 `rebuild` DROPs then CREATEs, so the pass is idempotent and separately re-runnable against an
 existing corpus -- the same property decoration has, for the same reason.
 
-BARS ARE FILE-ABSOLUTE (spec: a windowed encoding's movement-relative bar is a consumer
-derivation, never a stored rebase). A movement cut from a combined source therefore starts at
-bar 137, not bar 1, and every bar-keyed table here shares that axis.
+BARS RESTART AT 1 FOR EACH MOVEMENT (E2/E13), and every bar-keyed table here shares that
+axis. They used to be file-absolute -- a movement cut from a combined source started at bar
+137 -- because the bar axis belonged to the source and a movement-relative bar was a consumer
+derivation. There is no window to rebase from any more: a movement's notes are exactly the
+notes under its actuators (E3), so `canonical_quantise` numbers from the movement's own first
+onset.
+
+THE STREAM IS `actuator`, a foreign key to `tActuator(ID)`, not a `'<track>:<channel>'`
+label. The pair is elided at load and dropped (E5/E6); `decorate_schema` records the same
+move and the reasoning for it.
 """
 from __future__ import annotations
 
@@ -66,13 +73,14 @@ _TABLES: tuple[tuple[str, str], ...] = (
      "method TEXT NOT NULL, run_date TEXT NOT NULL"),
     ("tCellOccurrence",
      "ID INTEGER PRIMARY KEY, cell INTEGER NOT NULL REFERENCES tCell(ID), "
-     "movement INTEGER NOT NULL REFERENCES tMovement(ID), stream TEXT NOT NULL, "
+     "movement INTEGER NOT NULL REFERENCES tMovement(ID), "
+     "actuator INTEGER NOT NULL REFERENCES tActuator(ID), "
      "off_lo REAL NOT NULL, off_hi REAL NOT NULL, method TEXT NOT NULL, "
      "run_date TEXT NOT NULL"),
     ("tTheme",
      "ID INTEGER PRIMARY KEY, movement INTEGER NOT NULL REFERENCES tMovement(ID), "
-     "stream TEXT NOT NULL, off_lo REAL NOT NULL, off_hi REAL NOT NULL, "
-     "role TEXT NOT NULL, ref_lo REAL NOT NULL, ref_hi REAL NOT NULL, "
+     "actuator INTEGER NOT NULL REFERENCES tActuator(ID), "
+     "off_lo REAL NOT NULL, off_hi REAL NOT NULL, role TEXT NOT NULL, ref_lo REAL NOT NULL, ref_hi REAL NOT NULL, "
      "method TEXT NOT NULL, confidence REAL NOT NULL, run_date TEXT NOT NULL"),
     # T6 -- one classification row per movement. Named tMovementClass, not tPieceClass:
     # the word `piece` is poisoned in this corpus (S12) precisely so a stale reader fails
@@ -85,7 +93,9 @@ _TABLES: tuple[tuple[str, str], ...] = (
 )
 # The header columns every Tier-2 view carries, so a reader never has to join vMovement to
 # find out WHICH movement a label is about.
-_HEADER = ("m.catalog, m.catalog_number, m.variant, m.work_title, m.ordinal, "
+# No `m.variant`: a work's key is catalog + catalog_number and nothing else (E1), and
+# `m.section` is the catalogue's section label, a different fact, not a stand-in for it.
+_HEADER = ("m.catalog, m.catalog_number, m.work_title, m.work_genre, m.ordinal, "
            "m.movement_title, m.sourceFile")
 _VIEWS: tuple[tuple[str, str], ...] = tuple(
     (f"v{table[1:]}", f"SELECT x.*, {_HEADER} FROM {table} x "
@@ -93,12 +103,12 @@ _VIEWS: tuple[tuple[str, str], ...] = tuple(
     for table in ("tKeyArea", "tHarmony", "tCadence", "tSection", "tTheme",
                   "tMovementClass")) + (
     ("vNoteRole",
-     "SELECT r.*, n.midiNote, n.bar, n.beat, d.stream, d.degree AS home_degree, "
+     "SELECT r.*, n.midiNote, n.bar, n.beat, d.actuator, d.degree AS home_degree, "
      "d.mel_doubt, " + _HEADER + " FROM tNoteRole r JOIN tNote n ON n.ID = r.note_id "
      "JOIN vMovement m ON m.ID = r.movement "
      "LEFT JOIN tNoteDeco d ON d.note_id = r.note_id"),
     ("vCell",
-     "SELECT o.movement, o.stream, o.off_lo, o.off_hi, c.intervals, c.df, c.idf, c.label, "
+     "SELECT o.movement, o.actuator, o.off_lo, o.off_hi, c.intervals, c.df, c.idf, c.label, "
      + _HEADER + " FROM tCellOccurrence o JOIN tCell c ON c.ID = o.cell "
      "JOIN vMovement m ON m.ID = o.movement"),
 )

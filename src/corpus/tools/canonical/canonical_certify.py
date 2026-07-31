@@ -25,6 +25,19 @@ is not recoverable without a rebuild, so a self-consistency check would prove no
 the files are re-read and their distinct pairs counted again. Trusting the loader here
 would have the corpus assert something no evidence inside it supports.
 
+THE LAYER GATES RUN HERE TOO, and this is what makes the build chain able to admit
+phases 8 and 9. Each is separately invocable, so each reports ABSENT rather than failing
+when its layer has not been written -- a canonical DB before decoration is a real state:
+
+    inv 11 field discipline: every column of every table, declared and checked
+    inv 13 decoration coherence: the Tier-1 layer agrees with the notes beneath it
+    inv 14 interpretation coherence: the Tier-2 layer agrees with Tier 1
+
+They keep their own numbers rather than being renumbered into a run of 1..13. A number
+here is an IDENTITY -- the messages, the tests and the operator's notes all cite it -- and
+12 is simply the gap where the retired recount invariant was. Renumbering to close a gap
+would silently re-point every existing reference.
+
 Opens the DB strictly read-only: a gate that could write is not a gate.
 """
 from __future__ import annotations
@@ -38,6 +51,9 @@ import yaml
 from corpus.tools.canonical.canonical_constants import (DURATION_DOUBT_MAX, JUNK_MAX,
                                                         METRE_MIN_NUMERATOR)
 from corpus.tools.canonical.canonical_dbio import connect_ro
+from corpus.tools.canonical.certify_decoration import check_decoration
+from corpus.tools.canonical.certify_fields import check_fields
+from corpus.tools.canonical.certify_interpret import check_interpretation
 from corpus.tools.canonical.certify_types import CertifyResult, Violation
 from corpus.tools.canonical.midi_load.source_reader import read_source
 
@@ -55,6 +71,14 @@ def certify(*, db_path: str, sources_dir: str, exclusions_path: str) -> CertifyR
                   _inv9_refusals_named, _inv10_no_vpiece):
         violations += check(conn, sources_dir=sources_dir, excluded=excluded)
     reports = _reports(conn)
+    # The LAYER gates. Each takes only the connection and returns its own reports, because
+    # each answers a question about a layer that may or may not be there -- so the report
+    # is where "ABSENT" gets said out loud, and silence would be indistinguishable from a
+    # layer that was checked and found clean.
+    for layer in (check_fields, check_decoration, check_interpretation):
+        found, said = layer(conn)
+        violations += found
+        reports += said
     conn.close()
     return CertifyResult(violations=tuple(violations), reports=tuple(reports))
 

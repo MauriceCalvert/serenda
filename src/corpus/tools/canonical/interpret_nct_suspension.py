@@ -1,7 +1,7 @@
 """Suspension detection from real sounding dissonance (Tier 2, T3, R015 suspension clause).
 
 Ported from the retired `analysis/interpret/nct_suspension.py`, re-keyed voice -> STREAM and
-reading `tVertical.stream_hi`/`stream_lo`.
+reading `tVertical.actuator_hi`/`actuator_lo`.
 
 A suspension is a VERTICAL event the per-onset role pass cannot see: a line consonant at its
 onset is HELD (a tie) or re-struck at the SAME pitch into a STRONG beat where another line has
@@ -29,7 +29,7 @@ _EPS = 1e-6
 def suspensions(notes: list[DecoNote], verticals: list[tuple],
                 departures: dict[int, int | None]) -> set[int]:
     """note_ids that are suspensions: held/re-struck into a strong-beat dissonance and
-    resolving down a step. ``verticals`` = (offset, stream_hi, stream_lo, consonance).
+    resolving down a step. ``verticals`` = (offset, actuator_hi, actuator_lo, consonance).
 
     The strong-beat test reads `beat_strength` off the notes sounding at the offset, so a
     movement whose metre the corpus refused (every `beat_strength` NULL) yields no suspensions
@@ -69,16 +69,16 @@ def _prepared(n: DecoNote, offset: float, same_prev: set[int]) -> bool:
     return abs(n.offset - offset) < _EPS and n.note_id in same_prev   # re-struck same pitch
 
 
-def _stream_index(notes: list[DecoNote]) -> dict[str, tuple[list[DecoNote], list[float]]]:
-    by_stream: dict[str, list[DecoNote]] = {}
+def _stream_index(notes: list[DecoNote]) -> dict[int, tuple[list[DecoNote], list[float]]]:
+    by_stream: dict[int, list[DecoNote]] = {}
     for n in notes:
-        by_stream.setdefault(n.stream, []).append(n)
+        by_stream.setdefault(n.actuator, []).append(n)
     return {s: (sorted(ns, key=lambda n: n.offset),
                 [n.offset for n in sorted(ns, key=lambda n: n.offset)])
             for s, ns in by_stream.items()}
 
 
-def _same_as_prev(idx: dict[str, tuple[list[DecoNote], list[float]]]) -> set[int]:
+def _same_as_prev(idx: dict[int, tuple[list[DecoNote], list[float]]]) -> set[int]:
     out: set[int] = set()
     for ns, _onsets in idx.values():
         for i in range(1, len(ns)):

@@ -1,5 +1,14 @@
 # Canonical Corpus — Specification
 
+> **SUPERSEDED IN PART BY `canonical_entity_model.md` (ENT).** ENT owns the entity
+> model — what the corpus is about, what identifies each thing, and what the loader
+> therefore keeps or discards — and **where ENT and this document disagree, ENT
+> wins**. In particular `tEncoding`, `tTrack`, `tSource`, `tEvent`, the half-open
+> tick window and all tempo are GONE; a movement belongs to its FILE (E2); load,
+> identify and segment are ONE pass (E17); and the selection verdict is
+> `tMovement.preferred` over the query `(work, ordinal)` (E14/E18). Read this
+> document for the reasoning it still owns, never for the schema.
+
 *Design spec, settled 2026-07-28 (operator dialogue). Specifies a corpus built **from
 scratch**: new schema, new loader, new metadata, complete tests. **The movement is the
 fundamental unit.** Replaces the `bach.db` → `bach_clean.db` fork model, whose spec, build and corpus were

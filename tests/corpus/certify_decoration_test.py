@@ -96,11 +96,14 @@ def check_a_decorated_junk_note_is_rejected(tmp_path) -> None:
              phrase="JUNK note")
 
 
-def check_a_mislabelled_stream_is_rejected(tmp_path) -> None:
-    """The read unit is GIVEN. A label that is not the note's own '<track>:<channel>' means
-    every per-line fact above it was measured on the wrong line."""
+def check_a_misattributed_actuator_is_rejected(tmp_path) -> None:
+    """The read unit is GIVEN. An actuator that is not the note's own means every per-line
+    fact above it was measured on the wrong line.
+
+    The re-key made this the ONLY surviving anchoring clause, so it carries more weight than
+    before: the foreign key guarantees the actuator EXISTS, never that it is this note's."""
     _rejects(tmp_path,
-             ("UPDATE tNoteDeco SET stream = '9:9' "
+             ("UPDATE tNoteDeco SET actuator = (SELECT MAX(actuator) + 1 FROM tNoteDeco) "
               "WHERE note_id = (SELECT MIN(note_id) FROM tNoteDeco)",),
              phrase="not the note's own")
 
@@ -119,10 +122,10 @@ def check_a_missing_per_movement_table_row_is_rejected(tmp_path) -> None:
 
 def check_a_span_for_a_silent_stream_is_rejected(tmp_path) -> None:
     _rejects(tmp_path,
-             ("INSERT INTO tStreamSpan (movement, stream, ambitus_lo, ambitus_hi, "
-              "tessitura_lo, tessitura_hi, register, derivation) SELECT movement, '7:7', "
-              "ambitus_lo, ambitus_hi, tessitura_lo, tessitura_hi, register, derivation "
-              "FROM tStreamSpan LIMIT 1",),
+             ("INSERT INTO tStreamSpan (movement, actuator, ambitus_lo, ambitus_hi, "
+              "tessitura_lo, tessitura_hi, register, derivation) SELECT movement, "
+              "(SELECT MAX(actuator) + 1 FROM tStreamSpan), ambitus_lo, ambitus_hi, "
+              "tessitura_lo, tessitura_hi, register, derivation FROM tStreamSpan LIMIT 1",),
              phrase="does not sound")
 
 

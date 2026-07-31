@@ -717,8 +717,9 @@ structure, digested by tool). And matching is **bar-anchored**, so a restatement
 straddling a barline is invisible; a sliding window is the obvious extension.
 
 **`src/analysis/io/canonical_reader.py`** ships with it: a narrow bridge that reads the
-CANONICAL schema (movements, `is_canonical` encodings, the half-open tick window,
-`(track, channel)` streams, `tNoteJunk` excluded) and returns the harness's own
+CANONICAL schema (movements resolved through `vMovement.preferred`, note membership by
+the `tNote.actuator -> tActuator.movement` foreign key, ACTUATOR streams, `tNoteJunk`
+excluded) and returns the harness's own
 `Piece`/`Row`. It is **not** the full consumer repoint of `canonical_corpus_spec.md`
 §13 — it repoints one reader so the digests work on the live Bach corpus, and leaves
 `features`/`form_digest` on the legacy path. `piece_digest` picks its reader by

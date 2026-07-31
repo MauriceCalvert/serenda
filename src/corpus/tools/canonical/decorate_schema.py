@@ -1,10 +1,28 @@
 """Decoration tables + views, keyed to the pristine canonical notes.
 
 The retired `analysis/decoration/decoration_schema.py` keyed on `piece` and `voice`;
-both are gone. Keys are now `movement` and the `(track, channel)` STREAM, tables are
-STRICT like the rest of the canonical schema, and every row carries a `derivation` stamp
-so the pass that made it is nameable (spec principle 3: a judgement carries a stamp).
-`tNote` is never touched.
+both are gone. Keys are now `movement` and the ACTUATOR, tables are STRICT like the rest
+of the canonical schema, and every row carries a `derivation` stamp so the pass that made
+it is nameable (spec principle 3: a judgement carries a stamp). `tNote` is never touched.
+
+THE STREAM IS A FOREIGN KEY, NOT A LABEL. These tables used to key on `stream TEXT`
+holding `'<track>:<channel>'`. That pair is elided into `tActuator` at load and DROPPED
+(E5/E6), so there is nothing left to spell: `actuator INTEGER REFERENCES tActuator(ID)`
+names the same stream and names it in a form the database can constrain. The old TEXT
+column could only ever be checked for SHAPE -- a GLOB against `'[0-9]*:[0-9]*'` -- while
+the foreign key makes "this row names a real actuator" true by construction.
+
+`tMotion` gains by the same move. Its `stream_pair` was `f"{a}-{b}"`, two identities in
+one column, a denormalisation that survived only because a string could hold it. It is now
+`actuator_a`/`actuator_b`, each a foreign key, with `CHECK (actuator_a < actuator_b)`
+stating the canonical ordering the label used to encode implicitly.
+
+`movement` STAYS on every table, and it is a deliberate DENORMALISATION rather than a key:
+`tActuator` already carries the movement, so a decoration row can reach one by two paths --
+exactly the two-paths problem the entity model was built to kill. It is kept for the index
+below (without it a per-movement read scans the whole table), and because it is a second
+path it is GATED rather than trusted: `certify_decoration` checks every row's `movement`
+against its actuator's.
 
 `rebuild` DROPs then CREATEs, so the pass is idempotent and separately re-runnable
 against an existing corpus -- a decoration change must not cost a re-import of 1,884
@@ -39,7 +57,8 @@ import sqlite3
 _TABLES: tuple[tuple[str, str], ...] = (
     ("tNoteDeco",
      "note_id INTEGER PRIMARY KEY REFERENCES tNote(ID) ON DELETE CASCADE, "
-     "movement INTEGER NOT NULL REFERENCES tMovement(ID), stream TEXT NOT NULL, "
+     "movement INTEGER NOT NULL REFERENCES tMovement(ID), "
+     "actuator INTEGER NOT NULL REFERENCES tActuator(ID), "
      "mel_interval INTEGER, leap_or_step TEXT, contour TEXT, mel_doubt INTEGER NOT NULL, "
      "beat_strength REAL, on_beat INTEGER, degree INTEGER, inflection INTEGER, "
      "pitch_class INTEGER, derivation INTEGER NOT NULL REFERENCES tDerivation(ID)"),
@@ -49,36 +68,46 @@ _TABLES: tuple[tuple[str, str], ...] = (
      "derivation INTEGER NOT NULL REFERENCES tDerivation(ID)"),
     ("tVertical",
      "ID INTEGER PRIMARY KEY, movement INTEGER NOT NULL REFERENCES tMovement(ID), "
-     "offset REAL NOT NULL, stream_hi TEXT, stream_lo TEXT, semitones INTEGER, "
+     "offset REAL NOT NULL, "
+     "actuator_hi INTEGER NOT NULL REFERENCES tActuator(ID), "
+     "actuator_lo INTEGER NOT NULL REFERENCES tActuator(ID), semitones INTEGER, "
      "interval_class INTEGER, consonance TEXT, "
      "derivation INTEGER NOT NULL REFERENCES tDerivation(ID)"),
     # No fault columns: `parallel_perfect`/`hidden` were removed 2026-07-30 (#0215).
     # Grading Bach is a category error, and the checker already grades what WE write.
     ("tMotion",
      "ID INTEGER PRIMARY KEY, movement INTEGER NOT NULL REFERENCES tMovement(ID), "
-     "offset REAL NOT NULL, stream_pair TEXT, motion TEXT, into_perfect INTEGER, "
-     "derivation INTEGER NOT NULL REFERENCES tDerivation(ID)"),
+     "offset REAL NOT NULL, "
+     "actuator_a INTEGER NOT NULL REFERENCES tActuator(ID), "
+     "actuator_b INTEGER NOT NULL REFERENCES tActuator(ID), "
+     "motion TEXT, into_perfect INTEGER, "
+     "derivation INTEGER NOT NULL REFERENCES tDerivation(ID), "
+     "CHECK (actuator_a < actuator_b)"),
     ("tStreamSpan",
-     "movement INTEGER NOT NULL REFERENCES tMovement(ID), stream TEXT NOT NULL, "
+     "movement INTEGER NOT NULL REFERENCES tMovement(ID), "
+     "actuator INTEGER NOT NULL REFERENCES tActuator(ID), "
      "ambitus_lo INTEGER, ambitus_hi INTEGER, tessitura_lo INTEGER, tessitura_hi INTEGER, "
      "register TEXT, derivation INTEGER NOT NULL REFERENCES tDerivation(ID), "
-     "PRIMARY KEY (movement, stream)"),
+     "PRIMARY KEY (movement, actuator)"),
     ("tMovementMetric",
      "movement INTEGER PRIMARY KEY REFERENCES tMovement(ID), n_notes INTEGER, "
      "span_bars INTEGER, note_density REAL, harmonic_density REAL, "
      "derivation INTEGER NOT NULL REFERENCES tDerivation(ID)"),
     ("tDurHist",
-     "movement INTEGER NOT NULL REFERENCES tMovement(ID), stream TEXT NOT NULL, "
+     "movement INTEGER NOT NULL REFERENCES tMovement(ID), "
+     "actuator INTEGER NOT NULL REFERENCES tActuator(ID), "
      "dur REAL NOT NULL, count INTEGER, "
      "derivation INTEGER NOT NULL REFERENCES tDerivation(ID), "
-     "PRIMARY KEY (movement, stream, dur)"),
+     "PRIMARY KEY (movement, actuator, dur)"),
     ("tFigureShape",
      "ID INTEGER PRIMARY KEY, movement INTEGER NOT NULL REFERENCES tMovement(ID), "
-     "stream TEXT, off_lo REAL, off_hi REAL, shape TEXT, "
+     "actuator INTEGER NOT NULL REFERENCES tActuator(ID), "
+     "off_lo REAL, off_hi REAL, shape TEXT, "
      "derivation INTEGER NOT NULL REFERENCES tDerivation(ID)"),
     ("tSequenceCand",
      "ID INTEGER PRIMARY KEY, movement INTEGER NOT NULL REFERENCES tMovement(ID), "
-     "stream TEXT, off_lo REAL, off_hi REAL, transposition INTEGER, period REAL, "
+     "actuator INTEGER NOT NULL REFERENCES tActuator(ID), "
+     "off_lo REAL, off_hi REAL, transposition INTEGER, period REAL, "
      "derivation INTEGER NOT NULL REFERENCES tDerivation(ID)"),
 )
 # The three fields a doubtful successor makes meaningless. Withheld, never zeroed: a 0
@@ -95,13 +124,13 @@ _VIEWS: tuple[tuple[str, str], ...] = (
     # vNoteStrict's job at the note level -- so the flag is what keeps the served length
     # honest (carry the doubt, force the decision).
     ("vNoteDeco",
-     "SELECT d.note_id, d.movement, d.stream, n.midiNote, n.bar, n.beat, "
+     "SELECT d.note_id, d.movement, d.actuator, n.midiNote, n.bar, n.beat, "
      "n.rawOffset AS offset, n.Duration AS duration, n.durationDoubt AS duration_doubt, "
      "d.mel_interval, d.leap_or_step, "
      "d.contour, d.mel_doubt, d.beat_strength, d.on_beat, d.degree, d.inflection, "
      "d.pitch_class FROM tNote n JOIN tNoteDeco d ON d.note_id = n.ID"),
     ("vNoteDecoStrict",
-     "SELECT d.note_id, d.movement, d.stream, n.midiNote, n.bar, n.beat, "
+     "SELECT d.note_id, d.movement, d.actuator, n.midiNote, n.bar, n.beat, "
      "n.rawOffset AS offset, n.Duration AS duration, n.durationDoubt AS duration_doubt, "
      f"{_STRICT_COLS} "
      "FROM tNote n JOIN tNoteDeco d ON d.note_id = n.ID"),

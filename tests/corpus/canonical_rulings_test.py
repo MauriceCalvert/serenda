@@ -11,11 +11,9 @@ from __future__ import annotations
 
 import os
 
-from canonical_fixture import RAN_AT, fresh_db, make_file, off, on
+from canonical_fixture import RAN_AT, fresh_db, load_into, make_file, off, on, prefer_all
 from corpus.tools.canonical import canonical_views
-from corpus.tools.canonical.canonical_dbio import mint_derivation
-from corpus.tools.canonical.midi_load.load_source import load_file
-from corpus.tools.canonical.movement_segment import segment_all
+from corpus.tools.canonical.canonical_quantise import quantise_all
 from corpus.tools.canonical.source_names import load_movement_rules, parse_source_name
 from corpus.tools.canonical.work_identify import resolve_work
 
@@ -26,12 +24,6 @@ _RULES_PATH = os.path.normpath(os.path.join(
 
 def _rules():
     return load_movement_rules(_RULES_PATH)
-
-
-def _load(conn, tmp_path, *, name: str, tracks) -> None:
-    path = make_file(str(tmp_path / name), tracks=tracks)
-    derivation = mint_derivation(conn, pass_name="load", version="test", ran_at=RAN_AT)
-    load_file(conn, path=path, derivation=derivation, imported=RAN_AT)
 
 
 # ---------------------------------------------------------------- D1: foreign works
@@ -80,17 +72,18 @@ def check_a_head_ordinal_keeps_the_collection_number_out_of_the_work_key() -> No
     assert name.number == "75" and name.ordinal == 1
 
 
-def check_foreign_source_yields_a_work_and_a_movement(tmp_path) -> None:
-    conn = fresh_db()
-    _load(conn, tmp_path, name="12 Polonaises for keyboard_F.12 - Polonaise No.2.mid",
-          tracks=[[on(60), off(60, t=480)]])
-    report = segment_all(conn, rules_path=_RULES_PATH, ran_at=RAN_AT)
-    assert report.unidentified == () and report.movements == 1
-    row = conn.execute(
-        "SELECT catalog, catalog_number, catalog_row FROM tWork").fetchone()
-    # catalog_row NULL: bach_catalogue.yaml holds BWV only, so the filename is this
-    # work's whole provenance and the schema must say so rather than invent a row.
-    assert row[0] == "F" and row[1] == "12 No.2" and row[2] is None
+def check_a_foreign_name_parses_to_its_own_catalogue_and_number() -> None:
+    """D1 at the level the entity model keeps it: the NAME resolves to a foreign catalogue
+    and number, so "JSB only" stays a query rather than a deletion.
+
+    The old form loaded a file and then ran a separate `segment_all`, then asserted
+    `tWork.catalog_row`. Neither survives: load, identify and segment are ONE pass (E17),
+    and `catalog_row` went with E11 -- the catalogue is a build-time lookup, so a row
+    pointer into a YAML file is not a fact the DB keeps. What is checked is the part that
+    is still a claim about this corpus."""
+    name = parse_source_name(
+        path="12 Polonaises for keyboard_F.12 - Polonaise No.2.mid", rules=_rules())
+    assert name.catalog == "F" and name.number == "12 No.2"
 
 
 # ------------------------------------------------------------ D2: RETIRED by E12
@@ -111,32 +104,35 @@ def check_an_unversioned_key_is_untouched() -> None:
     """The common case must not acquire a family row: BWV846 has one catalogue row
     and that row IS the work, provenance included."""
     conn = fresh_db()
-    conn.execute("INSERT INTO tWork (catalog, catalog_number, variant, title, "
-                 "catalog_row) VALUES ('BWV', '846', '', 'Prelude and Fugue', 5)")
-    match = resolve_work(conn, number="846", letter="")
+    conn.execute("INSERT INTO tComposer (ID, name) VALUES (1, 'J. S. Bach')")
+    conn.execute("INSERT INTO tCatalog (catalog, composer) VALUES ('BWV', 1)")
+    conn.execute("INSERT INTO tWork (catalog, catalog_number, title) "
+                 "VALUES ('BWV', '846', 'Prelude and Fugue')")
+    match = resolve_work(conn, catalog="BWV", number="846", letter="")
     assert match.kind == "exact" and match.note == ""
     assert conn.execute("SELECT COUNT(*) FROM tWork").fetchone()[0] == 1
 
 
 # ------------------------------------------------- D10: the strict views (deviation)
 
-def _corpus_with_doubt(tmp_path, *, doubt: int, notes: int):
-    conn = fresh_db()
-    _load(conn, tmp_path, name="bwv0846_01.mid",
-          tracks=[[on(60), off(60, t=480), on(62), off(62, t=480)]])
-    stamp = mint_derivation(conn, pass_name="movement_segment", version="test",
-                            ran_at=RAN_AT)
-    conn.execute("INSERT INTO tWork (catalog, catalog_number, variant, title) "
-                 "VALUES ('BWV', '846', '', 'Prelude')")
-    conn.execute(
-        "INSERT INTO tMovement (work, ordinal, title, boundary_authority, "
-        "boundary_confidence, derivation) VALUES (1, 1, '', 'filename', 0.95, ?)",
-        (stamp,))
-    conn.execute(
-        "INSERT INTO tEncoding (movement, source, tick_lo, tick_hi, tracks, channels, "
-        "notes, duration_doubt, is_canonical, canonical_reason) "
-        "VALUES (1, 1, 0, 100000, 1, 1, ?, ?, 1, 'only_encoding')", (notes, doubt))
-    conn.execute("UPDATE tNote SET Duration = 0.25")
+def _corpus_with_doubt(tmp_path, *, notes: int, doubtful: int):
+    """A one-movement corpus of `notes` notes, `doubtful` of them durationDoubt = 1.
+
+    The doubt is COUNTED FROM THE NOTES now rather than stated on the movement: E14 kept
+    the selection verdict and dropped the workings, so `vMovement.duration_doubt` and its
+    ratio are computed over `tNote` (canonical_views). A fixture can no longer assert a
+    ratio its notes do not support -- which is the point, since the old one declared
+    50/100 over a two-note corpus."""
+    track = []
+    for i in range(notes):
+        track += [on(60 + i % 12), off(60 + i % 12, t=480)]
+    path = make_file(str(tmp_path / "bwv0846_01.mid"), tracks=[track])
+    conn = load_into(fresh_db(), path, number="846", title="Prelude")
+    quantise_all(conn, ran_at=RAN_AT)
+    prefer_all(conn)
+    conn.execute("UPDATE tNote SET Duration = 0.25, durationDoubt = 0")
+    conn.execute("UPDATE tNote SET durationDoubt = 1 WHERE ID IN "
+                 "(SELECT ID FROM tNote ORDER BY ID LIMIT ?)", (doubtful,))
     canonical_views.ensure_vmovement(conn)
     return conn
 
@@ -144,7 +140,7 @@ def _corpus_with_doubt(tmp_path, *, doubt: int, notes: int):
 def check_vmovement_exposes_the_doubt_ratio(tmp_path) -> None:
     """D10's deviation is only safe if the danger is visible: no consumer may read a
     movement without seeing how much of its duration data is a guess."""
-    conn = _corpus_with_doubt(tmp_path, doubt=50, notes=100)
+    conn = _corpus_with_doubt(tmp_path, notes=100, doubtful=50)
     row = conn.execute("SELECT duration_doubt, duration_doubt_ratio, "
                        "duration_over_budget FROM vMovement").fetchone()
     assert row[0] == 50 and abs(row[1] - 0.5) < 1e-9 and row[2] == 1
@@ -160,11 +156,10 @@ def check_each_strict_view_withholds_at_its_own_level(tmp_path) -> None:
     doubt (703,233 of them, corpus-wide). The encoding-level verdict stays reachable
     as a column, so the doubly-strict reading is a WHERE clause.
     """
-    conn = _corpus_with_doubt(tmp_path, doubt=50, notes=100)
-    conn.execute("UPDATE tNote SET durationDoubt = 0")
+    conn = _corpus_with_doubt(tmp_path, notes=100, doubtful=50)
     assert conn.execute("SELECT COUNT(*) FROM vMovementStrict").fetchone()[0] == 0
     assert conn.execute("SELECT COUNT(*) FROM vNoteStrict "
-                        "WHERE Duration IS NOT NULL").fetchone()[0] == 2
+                        "WHERE Duration IS NOT NULL").fetchone()[0] == 50
     assert conn.execute("SELECT DISTINCT duration_over_budget "
                         "FROM vNoteStrict").fetchall() == [(1,)]
 
@@ -177,15 +172,13 @@ def check_a_doubtful_note_is_withheld_even_inside_the_budget(tmp_path) -> None:
     say THIS value is a guess; a strict reading may not hand it over because its
     neighbours are clean. The base table still keeps both measurements.
     """
-    conn = _corpus_with_doubt(tmp_path, doubt=1, notes=100)
-    conn.execute("UPDATE tNote SET durationDoubt = 1 "
-                 "WHERE ID = (SELECT MIN(ID) FROM tNote)")
+    conn = _corpus_with_doubt(tmp_path, notes=100, doubtful=1)
     assert conn.execute("SELECT COUNT(*) FROM vMovementStrict").fetchone()[0] == 1
     kept = conn.execute("SELECT COUNT(*) FROM vNoteStrict "
                         "WHERE Duration IS NOT NULL").fetchone()[0]
-    assert kept == 1
+    assert kept == 99
     assert conn.execute("SELECT COUNT(*) FROM tNote "
-                        "WHERE Duration IS NOT NULL").fetchone()[0] == 2
+                        "WHERE Duration IS NOT NULL").fetchone()[0] == 100
 
 
 # The 2026-07-29 voice excision lives in canonical_excision_test.py -- its own module

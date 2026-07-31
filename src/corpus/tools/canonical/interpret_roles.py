@@ -145,8 +145,15 @@ def _areas(conn: sqlite3.Connection, movement: int) -> list[tuple[int, int, str,
 
 
 def _verticals(conn: sqlite3.Connection, movement: int) -> list[tuple]:
-    return [(float(o), str(hi), str(lo), str(c)) for o, hi, lo, c in conn.execute(
-        "SELECT offset, stream_hi, stream_lo, consonance FROM tVertical WHERE movement = ?",
+    """(offset, actuator_hi, actuator_lo, consonance) for the suspension pass.
+
+    The two actuator columns are INTEGERS and must stay so. They were `str()` here while the
+    stream was a `'<track>:<channel>'` label; under the re-key `suspensions` indexes its
+    streams by `DecoNote.actuator`, which is an int, so a string key silently matches nothing
+    and the pass returns zero suspensions over the whole corpus without failing. Pinned by
+    `check_verticals_carry_integer_actuators`."""
+    return [(float(o), int(hi), int(lo), str(c)) for o, hi, lo, c in conn.execute(
+        "SELECT offset, actuator_hi, actuator_lo, consonance FROM tVertical WHERE movement = ?",
         (movement,))]
 
 

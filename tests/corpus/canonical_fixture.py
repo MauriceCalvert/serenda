@@ -49,25 +49,48 @@ def fresh_db() -> sqlite3.Connection:
     return conn
 
 
-def load_path(path: str) -> sqlite3.Connection:
-    """Run the merged pass over an EXISTING file, with identification short-circuited."""
-    conn = fresh_db()
+def load_into(conn: sqlite3.Connection, path: str, *, number: str = "781",
+              title: str = "Invention", genre: str = "",
+              work_key: str | None = None) -> sqlite3.Connection:
+    """Run the merged pass over an EXISTING file into an EXISTING schema'd connection.
+
+    Split out of `load_path` so a battery that needs a FILE-backed database (certify opens
+    read-only by path, and a gate that could write is not a gate) runs the same merged pass
+    rather than a second hand-rolled one. One definition of "load a fixture" (A007).
+    """
     derivation = mint_derivation(conn, pass_name="load", version="test", ran_at=RAN_AT)
     conn.execute("INSERT INTO tComposer (ID, name) VALUES (1, 'J. S. Bach')")
     conn.execute("INSERT INTO tCatalog (catalog, composer) VALUES ('BWV', 1)")
-    conn.execute("INSERT INTO tWork (ID, catalog, catalog_number, title, section) "
-                 "VALUES (1, 'BWV', '781', 'Invention', 'keyboard')")
+    conn.execute("INSERT INTO tWork (ID, catalog, catalog_number, title, section, genre, "
+                 "work_key) VALUES (1, 'BWV', ?, ?, 'keyboard', ?, ?)",
+                 (number, title, genre, work_key))
     roster = populate_instruments(conn, instruments=_INSTRUMENTS)
     parse = read_source(path=path)
-    name = SourceName(path=path, catalog="BWV", number="781", letter="", ordinal=None,
+    name = SourceName(path=path, catalog="BWV", number=number, letter="", ordinal=None,
                       authority="", confidence=1.0, title="", shift_group="")
-    plan = plan_file(parse=parse, name=name, work_id=1, catalog_number="781",
+    plan = plan_file(parse=parse, name=name, work_id=1, catalog_number=number,
                      rules=_RULES, instruments=_INSTRUMENTS, catalogue_movements={},
                      source_family="bwv")
     write_file(conn, plan=plan, sha256=parse.sha256, ppq=parse.ppq,
                midi_format=parse.midi_format, imported=RAN_AT, derivation=derivation,
                instruments=roster)
     return conn
+
+
+def prefer_all(conn: sqlite3.Connection) -> None:
+    """Mark every movement preferred with reason `only_file`.
+
+    The real chain reaches this through `select_preferred`, which ranks a (work, ordinal)
+    competition set on measured quality (E18). A fixture holds ONE file per work, so the
+    set has one member and `only_file` is the verdict selection would itself record --
+    the shortcut asserts nothing selection would not.
+    """
+    conn.execute("UPDATE tMovement SET preferred = 1, preference_reason = 'only_file'")
+
+
+def load_path(path: str) -> sqlite3.Connection:
+    """Run the merged pass over an EXISTING file, with identification short-circuited."""
+    return load_into(fresh_db(), path)
 
 
 def load_fixture(tmp_path, *, tracks: list[list[mido.messages.BaseMessage]],

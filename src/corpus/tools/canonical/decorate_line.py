@@ -4,8 +4,8 @@ Ported from the retired `analysis/decoration/line.py`. Two changes, both forced 
 canonical schema: lines are grouped by the `(track, channel)` STREAM rather than by the
 excised voice, and every note now carries `mel_doubt`.
 
-Within each stream (ordered by offset): `mel_interval` = directed semitones to the next
-same-stream note, `contour` up/down/same, `leap_or_step` (step iff |interval| <= 2).
+Within each actuator's stream (ordered by offset): `mel_interval` = directed semitones to
+the next same-stream note, `contour` up/down/same, `leap_or_step` (step iff |interval| <= 2).
 `beat_strength`/`on_beat` from the note's position within its bar and the metre in effect
 there. `degree`/`inflection`/`pitch_class` are relative to the catalogue HOME key (local
 key is Tier 2). Pure + deterministic.
@@ -32,7 +32,7 @@ _GRID = 960
 @dataclass(frozen=True)
 class NoteDeco:
     note_id:       int
-    stream:        str
+    actuator:      int
     mel_interval:  int | None
     leap_or_step:  str | None
     contour:       str | None
@@ -69,7 +69,7 @@ def decorate_line(notes: list[DecoRow], home: tuple[int, str] | None,
             deg, infl = degree(n.midi, *home) if home is not None else (None, None)
             strength, on_beat = _metric(n, metre)
             out.append(NoteDeco(
-                note_id=n.note_id, stream=n.stream, mel_interval=mel,
+                note_id=n.note_id, actuator=n.actuator, mel_interval=mel,
                 leap_or_step=_leap_or_step(mel), contour=_contour(mel),
                 mel_doubt=melodic_doubt(n, nxt),
                 beat_strength=strength, on_beat=on_beat,

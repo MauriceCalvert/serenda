@@ -1,29 +1,35 @@
 """Helpers for the certify battery (not collected: no _test suffix).
 
 Some invariants restate a constraint the SCHEMA already enforces -- a duplicate
-ordinal, a canonical row with a NULL reason. Spec S11 requires those rejects to be
+ordinal, a preferred movement with a NULL reason. Spec S11 requires those rejects to be
 built against a CONSTRAINT-STRIPPED database: the gate must catch them even where the
 belt normally holds, because a real corruption arrives through a path that never met
 the constraint (a hand-edited DB, a partial restore, a schema migration).
+
+BUILT BY THE REAL MERGED PASS (E17). This module used to hand-roll a corpus: it called
+`load_file` into tSource/tTrack, then INSERTed a tMovement and a tEncoding window itself,
+then measured quality and stamped `is_canonical`. None of those tables exist, and the
+hand-rolling was the reason it could drift -- it wrote `only_encoding` where the writer
+produced `only_file`. It now runs `canonical_fixture.load_into`, the same
+parse -> identify -> segment -> elide -> write pass the build runs, so a fixture cannot
+describe a corpus the loader would not produce.
 """
 from __future__ import annotations
 
 import os
-import re
 import sqlite3
 
 import mido
 
-from canonical_fixture import RAN_AT, make_file, off, on
+from canonical_fixture import RAN_AT, load_into, make_file, off, on, prefer_all
 from schema_fixture import stripped_ddl
 from corpus.tools.canonical import canonical_views
-from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.canonical_decorate import decorate_all
 from corpus.tools.canonical.canonical_interpret import interpret_all
-from corpus.tools.canonical.midi_load.load_source import load_file
+from corpus.tools.canonical.canonical_quantise import quantise_all
+from corpus.tools.canonical.canonical_schema import DDL
 
 RUN_DATE = "2026-07-30"
-
 
 
 def stripped_db(path: str) -> sqlite3.Connection:
@@ -35,8 +41,11 @@ def stripped_db(path: str) -> sqlite3.Connection:
 def build_valid(tmp_path, *, name: str = "src.mid", tracks=None,
                 stripped: bool = False,
                 work_key: str | None = None) -> tuple[sqlite3.Connection, str, str]:
-    """A minimal VALID corpus: one source, one work, one movement, one canonical
-    encoding. Returns (conn, db_path, sources_dir)."""
+    """A minimal VALID corpus: one file, one work, one preferred movement.
+
+    Returns (conn, db_path, sources_dir). The DB is FILE-backed because certify opens it
+    read-only by path -- a gate that could write is not a gate.
+    """
     sources = str(tmp_path / "sources")
     os.makedirs(sources, exist_ok=True)
     path = make_file(os.path.join(sources, name), tracks=tracks or [[
@@ -44,10 +53,14 @@ def build_valid(tmp_path, *, name: str = "src.mid", tracks=None,
         on(60), off(60, t=480), on(62), off(62, t=480)]])
     db_path = str(tmp_path / "canonical.db")
     conn = stripped_db(db_path) if stripped else _plain_db(db_path)
-    derivation = mint_derivation(conn, pass_name="load", version="test",
-                                 ran_at=RAN_AT)
-    load_file(conn, path=path, derivation=derivation, imported=RAN_AT)
-    _populate(conn, derivation=derivation, work_key=work_key)
+    load_into(conn, path, number="846", title="Prelude", genre="prelude",
+              work_key=work_key)
+    quantise_all(conn, ran_at=RAN_AT)
+    prefer_all(conn)
+    # The VIEWS are part of a built corpus, not an extra: canonical_build creates them as
+    # the last step of the chain, and certify's own report reads vMovement. A fixture that
+    # stopped at the tables would describe a state the build never leaves behind.
+    canonical_views.ensure_vmovement(conn)
     conn.commit()
     return conn, db_path, sources
 
@@ -89,7 +102,6 @@ def build_interpreted(tmp_path, *, work_key: str | None = "C major"
                       ) -> tuple[sqlite3.Connection, str, str]:
     """A valid corpus carrying both the phase-8 decoration and the phase-9 Tier-2 layers."""
     conn, db_path, sources = build_valid(tmp_path, tracks=_T2_TRACKS, work_key=work_key)
-    canonical_views.ensure_vmovement(conn)
     decorate_all(conn, ran_at=RAN_AT)
     interpret_all(conn, run_date=RUN_DATE)
     conn.commit()
@@ -100,13 +112,12 @@ def build_decorated(tmp_path, *, work_key: str | None = "G major"
                     ) -> tuple[sqlite3.Connection, str, str]:
     """A valid corpus carrying the phase-8 decoration layer.
 
-    `vMovement` is created here because decoration reads its movement roster and catalogue
-    key through it -- `build_valid` alone stops at the tables, which is the state an
-    undecorated corpus is legitimately in.
+    Decoration reads its movement roster and catalogue key through `vMovement`, which
+    `build_valid` now creates -- an undecorated corpus legitimately lacks the decoration
+    TABLES, but never the views.
     """
     conn, db_path, sources = build_valid(tmp_path, tracks=_DECO_TRACKS,
                                          work_key=work_key)
-    canonical_views.ensure_vmovement(conn)
     decorate_all(conn, ran_at=RAN_AT)
     conn.commit()
     return conn, db_path, sources
@@ -116,38 +127,6 @@ def _plain_db(path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.executescript(DDL)
     return conn
-
-
-def _populate(conn: sqlite3.Connection, *, derivation: int,
-              work_key: str | None = None) -> None:
-    from corpus.tools.canonical.canonical_quantise import quantise_all
-    from corpus.tools.canonical.encoding_quality import measure_quality
-    conn.execute("INSERT INTO tWork (catalog, catalog_number, variant, title, work_key) "
-                 "VALUES ('BWV', '846', '', 'Prelude', ?)", (work_key,))
-    # The movement carries the SEGMENT pass's stamp, not the load stamp: that stamp is
-    # what vouches for the windows beneath it (ruling D11, certify_agreement).
-    segment_stamp = mint_derivation(conn, pass_name="movement_segment",
-                                    version="test", ran_at=RAN_AT)
-    conn.execute(
-        "INSERT INTO tMovement (work, ordinal, title, boundary_authority, "
-        "boundary_confidence, derivation) VALUES (1, 1, '', 'filename', 0.95, ?)",
-        (segment_stamp,))
-    hi = conn.execute("SELECT MAX(release_tick) + 1 FROM tNote").fetchone()[0]
-    notes = conn.execute("SELECT COUNT(*) FROM tNote").fetchone()[0]
-    # tracks and channels are both RECOUNTED by invariant 12, so the fixture must state the
-    # true values rather than placeholders -- a valid corpus is one certify accepts. (tracks
-    # was hardcoded to 1, which held only while every fixture was single-track.)
-    tracks, channels = conn.execute(
-        "SELECT COUNT(DISTINCT track), COUNT(DISTINCT channel) FROM tNote").fetchone()
-    conn.execute(
-        "INSERT INTO tEncoding (movement, source, tick_lo, tick_hi, tracks, channels, "
-        "notes) VALUES (1, 1, 0, ?, ?, ?, ?)", (hi, tracks, channels, notes))
-    quantise_all(conn, ran_at=RAN_AT)
-    measure_quality(conn, ran_at=RAN_AT)
-    select_stamp = mint_derivation(conn, pass_name="select", version="test",
-                                   ran_at=RAN_AT)
-    conn.execute("UPDATE tEncoding SET is_canonical = 1, canonical_reason = "
-                 "'only_encoding', canonical_stamp = ?", (select_stamp,))
 
 
 def empty_exclusions(tmp_path) -> str:

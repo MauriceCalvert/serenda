@@ -9,17 +9,27 @@ consumer repoint of canonical_corpus_spec.md S13 -- it repoints one reader, not 
 harness.
 
 Canonical read conventions this honours:
-  * the MOVEMENT is the unit; `tEncoding.is_canonical = 1` picks its encoding, and
-    note membership is the half-open tick window `tick_lo <= onset_tick < tick_hi`;
+  * the MOVEMENT is the unit, and `vMovement` resolves which reading of it to serve --
+    `tMovement.preferred` (E14) over the query `(work, ordinal)` (E18);
+  * note membership is the FOREIGN KEY `tNote.actuator -> tActuator.movement` (E3).
+    The half-open tick window is gone: it was a range predicate standing in for a key,
+    and every consumer reimplemented it;
   * `onset_tick` is GIVEN and authoritative -- order by it, never by the derived
     `rawOffset`/`Offset`;
-  * the read unit is the `(track, channel)` STREAM, which is given, not inferred
-    (there is no voice surface: no `tVoice`, no `tNote.voice`);
+  * the read unit is the ACTUATOR, which is given, not inferred (there is no voice
+    surface: no `tVoice`, no `tNote.voice`). `(track, channel)` is elided into it at
+    load and dropped (E5/E6), so `Row.track` carries the actuator id as its label;
   * a note that should not sound has a `tNoteJunk` row and is EXCLUDED here;
-  * `Duration` is derived from the inter-onset interval, so where a stream is
+  * `Duration` is derived from the inter-onset interval, so where an actuator is
     polyphonic a held note carries a truncated one. That count is surfaced in the
     header as `durationdoubt` rather than silently dropped: a digest that cares about
     length must read the ratio and say so.
+
+NO TEMPO. The legacy `.note` header carries one and the canonical corpus does not: tempo
+is dropped entire (E13), being 111,497 events changing inside 82% of movements -- rubato
+painted in by a sequencer. The key is therefore ABSENT from the header this returns rather
+than served empty, so a digest that needs a tempo fails on a missing key instead of
+quietly reading 0 as a fact. `features.py` already treats it as optional.
 """
 from __future__ import annotations
 
@@ -27,24 +37,22 @@ import sqlite3
 
 from analysis.io.corpus_reader import Piece, Row, pitch_name
 
-# Movement header columns from vMovement -> lowercase keys. The four that overlap the
-# legacy `.note` header (notes/timenum/timeden/tempo/tracks) keep their legacy names so
-# a consumer's metre helper works on either corpus unchanged.
+# Movement header columns from vMovement -> lowercase keys. Those that overlap the legacy
+# `.note` header (notes/timenum/timeden/tracks) keep their legacy names so a consumer's
+# metre helper works on either corpus unchanged. `tempo` is not among them any more.
 _HEADER_SQL = """
     SELECT sourceFile, catalog, catalog_number, work_title, movement_title, ordinal,
-           notes, tracks, time_num, time_den, tempo_usec, duration_doubt
+           notes, actuators, time_num, time_den, duration_doubt
     FROM vMovement WHERE ID = :movement
 """
 # Ordered by the GIVEN onset_tick (never the derived offsets); the -midiNote and
 # release_tick components mirror corpus_reader's stable within-onset ordering.
 _NOTE_SQL = """
-    SELECT n.rawOffset, n.Duration, t.ID, n.channel, n.bar, n.beat, n.midiNote
-    FROM tEncoding e
-    JOIN tTrack t ON t.source = e.source
-    JOIN tNote  n ON n.track = t.ID
-                 AND n.onset_tick >= e.tick_lo AND n.onset_tick < e.tick_hi
+    SELECT n.rawOffset, n.Duration, n.actuator, n.bar, n.beat, n.midiNote
+    FROM tNote n
+    JOIN tActuator a ON a.ID = n.actuator
     LEFT JOIN tNoteJunk j ON j.note = n.ID
-    WHERE e.movement = :movement AND e.is_canonical = 1 AND j.note IS NULL
+    WHERE a.movement = :movement AND j.note IS NULL
     ORDER BY n.onset_tick, -n.midiNote, n.release_tick
 """
 
@@ -53,21 +61,25 @@ def load_movement(conn: sqlite3.Connection, movement_id: int,
                   *, limit: int | None = None) -> Piece:
     """A canonical movement's header + note rows as the harness's `Piece`.
 
-    `Row.track` is the `(track, channel)` STREAM identity -- the given read unit --
-    not a voice. `Row.offset`/`Row.duration` are whole notes, as on the legacy path.
-    `limit` caps to an opening window of that many notes, applied AFTER ordering.
+    `Row.track` is the ACTUATOR identity -- the given read unit -- not a voice. It stays
+    a STRING because `Row` is shared with the legacy reader, where the label really is
+    text; inside the corpus the actuator is an integer foreign key, and the two layers
+    are correctly different. `Row.offset`/`Row.duration` are whole notes, as on the
+    legacy path, and both are now MOVEMENT-relative (E2). `limit` caps to an opening
+    window of that many notes, applied AFTER ordering.
     """
     assert limit is None or limit > 0, (
         f"load_movement: limit must be a positive note count or None, got {limit!r}")
     rows = [Row(offset=float(off), midi=int(midi), duration=float(dur),
-                track=f"{track}:{channel}", bar=int(bar), beat=float(beat),
+                track=str(actuator), bar=int(bar), beat=float(beat),
                 pitch=pitch_name(int(midi)))
-            for off, dur, track, channel, bar, beat, midi
+            for off, dur, actuator, bar, beat, midi
             in conn.execute(_NOTE_SQL, {"movement": movement_id})]
     assert rows, (
-        f"movement {movement_id}: no notes. Either the id is not a movement, or its "
-        f"encoding is not marked is_canonical = 1, or every note carries a tNoteJunk "
-        f"row. Check `SELECT * FROM vMovement WHERE ID = {movement_id}`."
+        f"movement {movement_id}: no notes. Either the id is not a movement, it is not "
+        f"the PREFERRED reading of its (work, ordinal) set, or every note under its "
+        f"actuators carries a tNoteJunk row. Check "
+        f"`SELECT * FROM vMovement WHERE ID = {movement_id}`."
     )
     return Piece(piece_id=movement_id, header=_read_header(conn, movement_id),
                  rows=rows if limit is None else rows[:limit])
@@ -85,10 +97,13 @@ def _read_header(conn: sqlite3.Connection, movement_id: int) -> dict[str, str]:
     return {
         "sourcefile": str(row["sourceFile"] or ""),
         "notes": str(row["notes"] or ""),
-        "tracks": str(row["tracks"] or ""),
+        # The `.note` convention calls this `Tracks`; under the entity model the count of
+        # sounding streams IS the actuator count, so the legacy KEY is kept (a consumer's
+        # metre helper works on either corpus) while the VALUE comes from the entity that
+        # replaced it. No `tempo` key at all -- see the module docstring.
+        "tracks": str(row["actuators"] or ""),
         "timenum": str(row["time_num"] or ""),
         "timeden": str(row["time_den"] or ""),
-        "tempo": str(row["tempo_usec"] or ""),
         "work": work,
         "worktitle": str(row["work_title"] or ""),
         "movementtitle": str(row["movement_title"] or ""),

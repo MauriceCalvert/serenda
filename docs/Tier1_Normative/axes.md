@@ -146,7 +146,7 @@ spans*, drawn in the planner and rendered deterministically.
 **Measurement (falsifiable, and SATISFIED — corrected 2026-07-28).** The realised
 gait of a line is the per-beat-position profile of (a) attack count and (b)
 agogic length — mean sounding length — over the bar, read on **one part**: a
-`(track, channel)` stream, taking the top note of each chord.
+ACTUATOR stream, taking the top note of each chord.
 **This section's earlier claim — that the measurement fails and is blocked on voice
 separation — is REFUTED by measurement (2026-07-28, finding 0209).** It fails as
 first written; it succeeds with two corrections, neither of which involves voices.
@@ -158,7 +158,7 @@ first written; it succeeds with two corrections, neither of which involves voice
   colour, never the test.
 - **Normalise per encoding, and read only `durationDoubt = 0`.** Pooling raw mean
   lengths lets one long-note piece outvote ten others; and `Duration` is recovered
-  from the IOI along a `(track, channel)` stream, so a held note under a moving line
+  from the IOI along an ACTUATOR stream, so a held note under a moving line
   in the same stream carries a truncated value — which `durationDoubt = 1` names
   exactly. A sarabande's beat-2 weight *is* a held note under moving parts, so the
   doubtful population is precisely what destroys the tell.
@@ -179,7 +179,7 @@ profile **worse**, not better: a corpus-wide `track_mono` pass was built, measur
 written off the same day, because a filter that claims only streams which never
 sustain refuses exactly the streams carrying the tell (beat-2 votes fell from 4 of 12
 to 0 of 8 on its lines). The corpus therefore **has no voice surface at all** — `tVoice`,
-`tNote.voice` and `tEncoding.voices` were excised 2026-07-29 (`canonical_corpus_spec.md`
+`tNote.voice` and the encoding's voice count were excised 2026-07-29 (`canonical_corpus_spec.md`
 §4a), so the stream is not the fallback reading here, it is the only one.
 
 The recipe above — clause (b), normalised per encoding, doubt-free, aggregated — is
@@ -299,7 +299,7 @@ checked, so a later reader can falsify the claim rather than trust it.
 **Corrected 2026-07-28 — this file's "blocked on voice separation" claim was measured
 and is retracted (finding 0209):**
 
-- `gait` is **not blocked**. §3a's measurement works today on `(track, channel)`
+- `gait` is **not blocked**. §3a's measurement works today on ACTUATOR
   streams, once normalised per piece and read doubt-free.
 - `contour`, `archetype-bias` and `surface-rhythm` are **not blocked**. Measured over
   all 5,049 streams of the canonical encodings, a stream's top-note interval sequence
@@ -316,12 +316,12 @@ and is retracted (finding 0209):**
 - The corpus has **no voice surface**. A corpus-wide `track_mono` pass was built,
   measured against all three families above, degraded every one, and was written off
   the same day (operator ruling 2026-07-28). `tVoice`, `tNote.voice`,
-  `tEncoding.voices`, `voice_stamp` and phase 3 were then **excised entirely** (operator
+  the encoding's voice count, `voice_stamp` and phase 3 were then **excised entirely** (operator
   ruling 2026-07-29, `canonical_corpus_spec.md` §4a) — superseding the interim "the
   table stays defined and empty", because an empty socket still invites filtering on
   "proper lines", which is the move that measurably made every answer worse. Spec §4's
   actuator-vs-inference distinction survives as prose and is what the removal enforces.
-  **The read unit for every axis on this page is the `(track, channel)` stream.**
+  **The read unit for every axis on this page is the ACTUATOR** (`tNote.actuator`).
 
 Whatever remains blocked is a build gap in the corpus, not a defect in this model —
 and it is carried by a finding rather than by this footer (D014).
