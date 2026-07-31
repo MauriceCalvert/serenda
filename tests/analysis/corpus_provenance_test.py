@@ -14,7 +14,7 @@ from __future__ import annotations
 import pytest
 
 from analysis.io.corpus_reader import open_ro
-from analysis.io.provenance import (CorpusStamp, from_json, is_canonical_schema, stamp_of,
+from analysis.io.corpus_provenance import (CorpusStamp, from_json, is_canonical_schema, stamp_of,
                                     to_json)
 from tests.analysis.provenance_fixture import DERIVATIONS, make_canonical, make_legacy
 

@@ -15,7 +15,7 @@ import sqlite3
 
 from analysis.io.canonical_reader import load_movement
 from analysis.io.corpus_reader import Piece, load_piece
-from analysis.io.provenance import is_canonical_schema
+from analysis.io.corpus_provenance import is_canonical_schema
 
 
 def load_any(conn: sqlite3.Connection, piece_id: int, *,

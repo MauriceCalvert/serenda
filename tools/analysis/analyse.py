@@ -2,7 +2,8 @@
 
 The deterministic replacement for the model-discovery Workflow. For one piece: infer the key,
 decorate (device_probe), parse (decorated_read), DETECT (detect.detect_piece) -> a discovery-schema
-dict. For a slice: map over its movements and write a detected `discovery_raw.json`
+dict; the two callables live in `analysis.device.detect_slice` (A010). For a slice: map over its
+movements and write a detected `discovery_raw.json`
 (byte-compatible with the model's), which `device_relations_cli`/`extract_type_grammars` then turn
 into a grammar -- no model step. The heavy `total_bars` lives downstream in relations (batch it
 there for scale).
@@ -23,29 +24,13 @@ import os
 from pathlib import Path
 
 import analysis
-from analysis.device.detect import detect_piece
-from analysis.device.device_probe import decorate, guess_key
-from analysis.device.decorated_read import parse
+from analysis.device.detect_slice import analyse_piece, run
 from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
-from analysis.io.reader import load_any
 from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args, default_corpus,
                                    select_movements, slice_from_ns)
 
 _PKG = Path(analysis.__file__).resolve().parent   # the installed analysis/ package
-
-
-def analyse_piece(conn, pid: int) -> dict:
-    """DB piece id -> the DETECTed discovery-schema dict (decorate is deterministic)."""
-    tonic, mode = guess_key(load_any(conn, pid).rows)
-    return detect_piece(parse(decorate(conn, pid, tonic, mode)))
-
-
-def run(sl: Slice, db_path: str) -> list:
-    """DETECT every movement of a slice -> the discovery-schema list (model drop-in)."""
-    conn = open_ro(db_path)
-    ids = sorted(select_movements(conn, sl).values())
-    return [analyse_piece(conn, pid) for pid in ids]
 
 
 if __name__ == "__main__":                               # CLI entry (L016: print only here)

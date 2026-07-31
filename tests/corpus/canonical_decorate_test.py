@@ -14,7 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from corpus.tools.canonical.canonical_decorate import decorate_all
+from corpus.tools.canonical.canonical_decorate import (DECORATE_VERSION,
+                                                       decorate_all)
 from corpus.tools.canonical.decorate_read import read_movement
 
 # (id, track, channel, midi, onset_tick, release_tick, rawOffset, Duration, bar, beat, doubt)
@@ -86,7 +87,7 @@ def check_every_row_carries_the_derivation_stamp(tmp_path: Path) -> None:
     assert unstamped == 0
     row = conn.execute("SELECT pass, version FROM tDerivation WHERE ID = ?",
                        (derivation,)).fetchone()
-    assert row == ("decorate", "1.0.0")
+    assert row == ("decorate", DECORATE_VERSION)
 
 
 def check_pass_is_idempotent(tmp_path: Path) -> None:

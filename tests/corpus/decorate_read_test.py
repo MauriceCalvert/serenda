@@ -31,10 +31,12 @@ def _db(path: Path) -> sqlite3.Connection:
         CREATE TABLE tMovement (ID INTEGER PRIMARY KEY);
         CREATE TABLE tDerivation (ID INTEGER PRIMARY KEY);
         CREATE TABLE tNote (ID INTEGER PRIMARY KEY, midiNote INT, bar INT, beat REAL,
-                            Offset REAL, Duration REAL);
+                            rawOffset REAL, Offset REAL, Duration REAL,
+                            durationDoubt INT);
         INSERT INTO tMovement VALUES (1);
         INSERT INTO tDerivation VALUES (1);
-        INSERT INTO tNote VALUES (1, 60, 1, 1.0, 0.0, 0.25), (2, 64, 1, 2.0, 0.25, 0.25);
+        INSERT INTO tNote VALUES (1, 60, 1, 1.0, 0.0, 0.0, 0.25, 0),
+                                 (2, 64, 1, 2.0, 0.25, 0.25, 0.25, 1);
     """)
     rebuild(conn)
     conn.executemany(

@@ -28,7 +28,22 @@ echo === build (phases 0-6 + vMovement) ===
 "%PY%" "%~dp0canonical_build.py" --sources "%SOURCES%" --db "%DB%"
 if errorlevel 1 goto :failed
 
-echo === certify (phase 7, mandatory gate) ===
+REM Phases 8 and 9 run BEFORE phase 7. A phase NUMBER is an identity, not a position in the
+REM chain -- the same reading tMovement.ordinal takes, and why the excised phase 3 leaves a gap:
+REM certify keeps the 7 it is cited by across the spec, the population design and every violation
+REM message, and it stays the LAST step, because a gate that ran before a pass would not be gating
+REM it. Both layers are separately invocable and idempotent, so re-running either alone against an
+REM existing corpus stays supported and cheap; they are in the chain so a full build cannot yield a
+REM corpus whose Tier-1 or Tier-2 layer was never written.
+echo === decorate (phase 8, Tier-1 layer) ===
+"%PY%" "%~dp0canonical_decorate_cli.py" --db "%DB%"
+if errorlevel 1 goto :failed
+
+echo === interpret (phase 9, Tier-2 layer) ===
+"%PY%" "%~dp0canonical_interpret_cli.py" --db "%DB%"
+if errorlevel 1 goto :failed
+
+echo === certify (phase 7, mandatory gate -- runs LAST, over phases 8 and 9 as well) ===
 "%PY%" "%~dp0canonical_certify_cli.py" --db "%DB%" --sources "%SOURCES%" --exclusions "%RULES%"
 if errorlevel 1 goto :failed
 

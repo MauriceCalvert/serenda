@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from analysis.io.provenance import MEMBERSHIP_VIEW, CorpusStamp, stamp_of
+from analysis.io.corpus_provenance import MEMBERSHIP_VIEW, CorpusStamp, stamp_of
 
 _NAMED = 12   # enough ids to recognise the set, few enough to read
 

@@ -36,7 +36,12 @@ from corpus.tools.canonical.decorate_verticals import motion, verticals
 logger = logging.getLogger("canonical_decorate")
 
 DECORATE_PASS = "decorate"
-DECORATE_VERSION = "1.0.0"
+# 1.1.0 -- the read surface gained `duration_doubt` and moved `offset` onto `rawOffset`, the axis
+# the pass actually measures on (decorate_schema). The stored ROWS are unchanged, so the bump is
+# not about their values: it is that a DB decorated at 1.0.0 carries views that no longer answer
+# the questions `decorate_read` asks, and the version is what makes that a REPORTED staleness
+# (invariant 5) rather than a "no such column" surprise at the first read.
+DECORATE_VERSION = "1.1.0"
 
 
 def decorate_all(conn: sqlite3.Connection, *, ran_at: str) -> int:
