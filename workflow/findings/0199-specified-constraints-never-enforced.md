@@ -81,3 +81,21 @@ two call sites -- **the only two that change**. `n_max` is already `max(n_min, .
 lifting the floor lifts the ceiling with it and the range can never invert.
 
 `MIN_INDEPENDENCE_THRESHOLD` is the independent half and should be a second commit.
+
+### Whether this is ear-gated is DECIDABLE, and worth deciding first
+
+`_derive_zone_note_counts` computes `n_min = max(1, round(notes_per_bar[0] * ratio))`, so the
+floor only BINDS where that lands below 3 (fort) or 2 (kadenz) -- i.e. on short zones or low
+target densities. Whether that happens for the genres actually composed is a measurement, not
+a judgement:
+
+> for each shipped genre, enumerate the zones the subject solver requests and count how many
+> would have their `n_min` lifted by `FORT_MIN_NOTES` / `KAD_MIN_NOTES`.
+
+If the answer is **zero**, enforcing the constraints is a no-op on output: it makes the specs
+true and guards the future, and can land without an audition. If it is **non-zero**, it
+changes which rhythms are enumerated and therefore which subjects are generated, and it needs
+the operator's ear like any other generation change.
+
+Run that count before writing the implementation -- it decides which kind of change this is,
+and it is cheap.
