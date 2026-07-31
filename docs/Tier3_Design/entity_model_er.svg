@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 950" width="1350" height="950" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    svg{--fg:#16181d;--muted:#5c626e;--line:#8d95a1;--box:#ffffff;--stroke:#c3c9d4;--hdrbg:#eef1f6;
+        --chain:#1f5fa8;--soft:#7b8494;--warn:#c0392b;--warnbg:#fbeceb;--ok:#1f7a4d;--okbg:#eef7f2}
+    @media (prefers-color-scheme: dark){
+      svg{--fg:#e6e8ec;--muted:#98a0ac;--line:#6b7280;--box:#1b1f26;--stroke:#3a4149;--hdrbg:#242a33;
+          --chain:#6fa8e8;--soft:#8b93a1;--warn:#f87171;--warnbg:#2b1a1a;--ok:#4ade80;--okbg:#15251c}
+    }
+    .t{fill:var(--fg)} .m{fill:var(--muted)} .mono{font-family:Consolas,"SF Mono",Menlo,monospace}
+    .box{fill:var(--box);stroke:var(--stroke);stroke-width:1.5}
+    .chainbox{fill:var(--box);stroke:var(--chain);stroke-width:2}
+    .hdr{fill:var(--hdrbg)}
+    .lnchain{stroke:var(--chain);stroke-width:2.4;fill:none}
+    .lnsoft{stroke:var(--soft);stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+  </style>
+  <defs>
+    <marker id="one" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M3,1 L3,9" stroke="context-stroke" stroke-width="1.7" fill="none"/>
+    </marker>
+    <marker id="many" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0,5 L10,0 M0,5 L10,10 M0,5 L10,5" stroke="context-stroke" stroke-width="1.6" fill="none"/>
+    </marker>
+    <marker id="zeroone" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="11" markerHeight="10" orient="auto">
+      <circle cx="3" cy="5" r="2.4" stroke="context-stroke" stroke-width="1.3" fill="none"/>
+      <path d="M9,1 L9,9" stroke="context-stroke" stroke-width="1.5" fill="none"/>
+    </marker>
+  </defs>
+
+  <text class="t" x="32" y="36" font-size="21" font-weight="600">canonical corpus &#8212; entity model <tspan class="m" font-weight="400" font-size="15">(proposed, ENT 2026-07-30)</tspan></text>
+  <text class="m" x="32" y="58" font-size="13">Seven tables. One path from a note to the work: every arrow is a foreign key and one sentence about the world.</text>
+  <text class="m mono" x="32" y="76" font-size="11">row counts projected from corpus/canonical.db &#183; nothing implemented, the rebuild is under operator hold</text>
+
+  <!-- the chain -->
+  <g>
+    <rect class="chainbox" x="40" y="112" width="228" height="104" rx="6"/>
+    <rect class="hdr" x="41.5" y="113.5" width="225" height="26" rx="5"/>
+    <text class="t mono" x="54" y="131" font-size="13" font-weight="700">tWork</text>
+    <text class="m mono" x="256" y="131" font-size="11" text-anchor="end">511</text>
+    <text class="t mono" x="54" y="159" font-size="10.5">&#9679; ID</text>
+    <text class="t mono" x="54" y="173.5" font-size="10.5">&#8599; catalog &#8594; tCatalog</text>
+    <text class="t mono" x="54" y="188" font-size="10.5">catalog_number &#183; title</text>
+    <text class="m mono" x="54" y="205" font-size="10">UNIQUE (catalog, catalog_number)</text>
+  </g>
+
+  <g>
+    <rect class="chainbox" x="40" y="272" width="228" height="119" rx="6"/>
+    <rect class="hdr" x="41.5" y="273.5" width="225" height="26" rx="5"/>
+    <text class="t mono" x="54" y="291" font-size="13" font-weight="700">tFile</text>
+    <text class="m mono" x="256" y="291" font-size="11" text-anchor="end">1834</text>
+    <text class="t mono" x="54" y="319" font-size="10.5">&#9679; ID</text>
+    <text class="t mono" x="54" y="333.5" font-size="10.5">path            UNIQUE</text>
+    <text class="t mono" x="54" y="348" font-size="10.5">&#8599; work &#8594; tWork</text>
+    <text class="m mono" x="54" y="362.5" font-size="10.5">sha256 &#183; ppq &#183; midi_format</text>
+    <text class="m mono" x="54" y="380" font-size="10">one .mid file &#8212; one work only (E4)</text>
+  </g>
+
+  <g>
+    <rect class="chainbox" x="40" y="447" width="228" height="104" rx="6"/>
+    <rect class="hdr" x="41.5" y="448.5" width="225" height="26" rx="5"/>
+    <text class="t mono" x="54" y="466" font-size="13" font-weight="700">tMovement</text>
+    <text class="m mono" x="256" y="466" font-size="11" text-anchor="end">1881</text>
+    <text class="t mono" x="54" y="494" font-size="10.5">&#9679; ID</text>
+    <text class="t mono" x="54" y="508.5" font-size="10.5">&#8599; file &#8594; tFile</text>
+    <text class="t mono" x="54" y="523" font-size="10.5">ordinal &#183; title</text>
+    <text class="m mono" x="54" y="540" font-size="10">UNIQUE (file, ordinal)</text>
+  </g>
+
+  <g>
+    <rect class="chainbox" x="40" y="607" width="228" height="104" rx="6"/>
+    <rect class="hdr" x="41.5" y="608.5" width="225" height="26" rx="5"/>
+    <text class="t mono" x="54" y="626" font-size="13" font-weight="700">tActuator</text>
+    <text class="m mono" x="256" y="626" font-size="11" text-anchor="end">8178</text>
+    <text class="t mono" x="54" y="654" font-size="10.5">&#9679; ID</text>
+    <text class="t mono" x="54" y="668.5" font-size="10.5">&#8599; movement &#8594; tMovement</text>
+    <text class="t mono" x="54" y="683" font-size="10.5">ordinal</text>
+    <text class="m mono" x="54" y="700" font-size="10">UNIQUE (movement, ordinal)</text>
+  </g>
+
+  <g>
+    <rect class="chainbox" x="40" y="767" width="228" height="148" rx="6"/>
+    <rect class="hdr" x="41.5" y="768.5" width="225" height="26" rx="5"/>
+    <text class="t mono" x="54" y="786" font-size="13" font-weight="700">tNote</text>
+    <text class="m mono" x="256" y="786" font-size="11" text-anchor="end">3 687 677</text>
+    <text class="t mono" x="54" y="814" font-size="10.5">&#9679; ID</text>
+    <text class="t mono" x="54" y="828.5" font-size="10.5">&#8599; actuator &#8594; tActuator</text>
+    <text class="t mono" x="54" y="843" font-size="10.5">midiNote &#183; velocity</text>
+    <text class="t mono" x="54" y="857.5" font-size="10.5">onset_tick      GIVEN</text>
+    <text class="m mono" x="54" y="872" font-size="10.5">release_tick    MIDI gate</text>
+    <text class="m mono" x="54" y="886.5" font-size="10.5">Offset &#183; Duration</text>
+    <text class="m mono" x="54" y="901" font-size="10.5">bar &#183; beat &#183; durationDoubt</text>
+  </g>
+
+  <path class="lnchain" marker-start="url(#one)" marker-end="url(#many)" d="M154,216 L154,272"/>
+  <path class="lnchain" marker-start="url(#one)" marker-end="url(#many)" d="M154,391 L154,447"/>
+  <path class="lnchain" marker-start="url(#one)" marker-end="url(#many)" d="M154,551 L154,607"/>
+  <path class="lnchain" marker-start="url(#one)" marker-end="url(#many)" d="M154,711 L154,767"/>
+  <text class="m mono" x="164" y="248" font-size="10">1 : N</text>
+  <text class="m mono" x="164" y="423" font-size="10">1 : N</text>
+  <text class="m mono" x="164" y="583" font-size="10">1 : N</text>
+  <text class="m mono" x="164" y="743" font-size="10">1 : N</text>
+
+  <!-- composer / catalog -->
+  <g>
+    <rect class="box" x="330" y="112" width="230" height="60" rx="6"/>
+    <rect class="hdr" x="331.5" y="113.5" width="227" height="24" rx="5"/>
+    <text class="t mono" x="344" y="130" font-size="12" font-weight="700">tCatalog</text>
+    <text class="t mono" x="344" y="153" font-size="10.5">&#9679; catalog &#183; &#8599; composer</text>
+  </g>
+  <g>
+    <rect class="box" x="330" y="200" width="230" height="60" rx="6"/>
+    <rect class="hdr" x="331.5" y="201.5" width="227" height="24" rx="5"/>
+    <text class="t mono" x="344" y="218" font-size="12" font-weight="700">tComposer</text>
+    <text class="t mono" x="344" y="241" font-size="10.5">&#9679; ID &#183; name</text>
+  </g>
+  <path class="lnsoft" marker-end="url(#one)" d="M268,150 L330,142"/>
+  <path class="lnsoft" marker-end="url(#one)" d="M445,172 L445,200"/>
+  <text class="m mono" x="330" y="278" font-size="10">BWV &#8594; Bach &#183; F &#8594; W.F. &#183; Wq/H &#8594; C.P.E.</text>
+  <text class="m mono" x="330" y="292" font-size="10">catalog determined the composer all along &#8212;</text>
+  <text class="m mono" x="330" y="306" font-size="10">a transitive dependency, now a table</text>
+
+  <!-- instrument -->
+  <g>
+    <rect class="box" x="330" y="607" width="230" height="60" rx="6"/>
+    <rect class="hdr" x="331.5" y="608.5" width="227" height="24" rx="5"/>
+    <text class="t mono" x="344" y="625" font-size="12" font-weight="700">tActuatorInstrument</text>
+    <text class="t mono" x="344" y="648" font-size="10.5">&#9679;&#8599; actuator &#183; &#8599; instrument</text>
+  </g>
+  <g>
+    <rect class="box" x="330" y="695" width="230" height="60" rx="6"/>
+    <rect class="hdr" x="331.5" y="696.5" width="227" height="24" rx="5"/>
+    <text class="t mono" x="344" y="713" font-size="12" font-weight="700">tInstrument</text>
+    <text class="t mono" x="344" y="736" font-size="10.5">&#9679; ID &#183; name</text>
+  </g>
+  <path class="lnsoft" marker-end="url(#zeroone)" d="M268,645 L330,640"/>
+  <path class="lnsoft" marker-end="url(#one)" d="M445,667 L445,695"/>
+  <text class="m mono" x="330" y="775" font-size="10">optional fact = RELATION, not a nullable column.</text>
+  <text class="m mono" x="330" y="789" font-size="10">no row for synth patches, anachronisms, or GM 0</text>
+  <text class="m mono" x="330" y="803" font-size="10">&#8212; &#8220;don&#8217;t assert a piano in Bach&#8221; (E9)</text>
+
+  <!-- what disappears -->
+  <rect x="620" y="112" width="330" height="330" rx="8" fill="var(--warnbg)" stroke="var(--warn)" stroke-width="1.5"/>
+  <text class="mono" fill="var(--warn)" x="638" y="136" font-size="12" font-weight="700">WHAT DISAPPEARS &#8212; 14 tables &#8594; 7</text>
+  <text class="t mono" x="638" y="163" font-size="11" font-weight="700">tEncoding</text>
+  <text class="m mono" x="638" y="177" font-size="10">the movement &#215; file intersection. A movement</text>
+  <text class="m mono" x="638" y="190" font-size="10">now IS a file&#8217;s movement, so there is nothing left</text>
+  <text class="m mono" x="638" y="203" font-size="10">to intersect. Closes #0217.</text>
+  <text class="t mono" x="638" y="226" font-size="11" font-weight="700">tTrack &#183; tNote.channel</text>
+  <text class="m mono" x="638" y="240" font-size="10">not entities &#8212; MIDI transport coordinates. They</text>
+  <text class="m mono" x="638" y="253" font-size="10">decide actuator identity at load, then go (E5).</text>
+  <text class="t mono" x="638" y="276" font-size="11" font-weight="700">tick_lo / tick_hi</text>
+  <text class="m mono" x="638" y="290" font-size="10">a range predicate standing in for a foreign key.</text>
+  <text class="m mono" x="638" y="303" font-size="10">A note is in a movement because it points at it.</text>
+  <text class="t mono" x="638" y="326" font-size="11" font-weight="700">tEvent &#8212; 185 000 of 247 189 rows</text>
+  <text class="m mono" x="638" y="340" font-size="10">control_change, midi_port, pitch_bend, sysex,</text>
+  <text class="m mono" x="638" y="353" font-size="10">orphan_note_off, channel_pressure &#8212; transport.</text>
+  <text class="t mono" x="638" y="376" font-size="11" font-weight="700">tSegmentReject &#183; unsegmented</text>
+  <text class="m mono" x="638" y="390" font-size="10">a file that cannot be split is a file with ONE</text>
+  <text class="m mono" x="638" y="403" font-size="10">movement. 239 files, 982 861 notes rejoin (E10).</text>
+  <text class="m mono" x="638" y="426" font-size="10">still open: tTempo / tTimeSignature / tKeySignature</text>
+  <text class="m mono" x="638" y="437" font-size="10">move to tFile, pending a dedupe rule (O4).</text>
+
+  <!-- rescues -->
+  <rect x="620" y="470" width="330" height="180" rx="8" fill="var(--okbg)" stroke="var(--ok)" stroke-width="1.5"/>
+  <text class="mono" fill="var(--ok)" x="638" y="494" font-size="12" font-weight="700">RESCUED BEFORE tEvent GOES</text>
+  <text class="m mono" x="638" y="514" font-size="10">the coordinates address these; once elided,</text>
+  <text class="m mono" x="638" y="527" font-size="10">nothing connects them to anything again.</text>
+  <text class="t mono" x="638" y="551" font-size="10.5">program_change  10 209  &#8594; instrument</text>
+  <text class="t mono" x="638" y="571" font-size="10.5">track_name      31 610  &#8594; tMovement.title</text>
+  <text class="m mono" x="638" y="585" font-size="10">track 0 carries e.g. BWV.827/3 &#8249;Corrente&#8250;</text>
+  <text class="t mono" x="638" y="606" font-size="10.5">marker          21 066  &#8594; boundaries</text>
+  <text class="m mono" x="638" y="620" font-size="10">48 movements are boundary_authority=midi_marker</text>
+  <text class="m mono" x="638" y="640" font-size="10" font-weight="700">capture now, interpret later &#8212; no second chance</text>
+
+  <!-- the reading -->
+  <rect x="980" y="112" width="340" height="150" rx="8" fill="none" stroke="var(--stroke)" stroke-width="1" stroke-dasharray="3 5"/>
+  <text class="t mono" x="998" y="136" font-size="12" font-weight="700">HOW YOU READ A MOVEMENT</text>
+  <text class="m mono" x="998" y="158" font-size="10">before:</text>
+  <text class="m mono" x="998" y="173" font-size="10">tNote JOIN tTrack JOIN tSource JOIN tEncoding</text>
+  <text class="m mono" x="998" y="187" font-size="10">WHERE tick_lo &#8804; onset_tick &#60; tick_hi</text>
+  <text class="m mono" x="998" y="201" font-size="10">AND is_canonical = 1</text>
+  <text class="t mono" x="998" y="225" font-size="10">after:</text>
+  <text class="t mono" x="998" y="240" font-size="10.5" font-weight="700">tNote JOIN tActuator ON actuator</text>
+  <text class="t mono" x="998" y="254" font-size="10.5" font-weight="700">WHERE movement = ?</text>
+
+  <!-- rulings -->
+  <text class="t" x="980" y="298" font-size="13" font-weight="600">The rulings that shape it</text>
+  <text class="m mono" x="980" y="322" font-size="10.5"><tspan font-weight="700">E1</tspan> work key = catalog + catalog_number. No variant.</text>
+  <text class="m mono" x="980" y="341" font-size="10.5"><tspan font-weight="700">E2</tspan> a movement belongs to its FILE. Two files</text>
+  <text class="m mono" x="1002" y="354" font-size="10.5">encoding one Allemande = two movements.</text>
+  <text class="m mono" x="1002" y="367" font-size="10.5">406 of 1233 movements are in &#62;1 file today.</text>
+  <text class="m mono" x="980" y="386" font-size="10.5"><tspan font-weight="700">E6</tspan> actuator = distinct (track, channel) PAIR.</text>
+  <text class="m mono" x="1002" y="399" font-size="10.5">a channel-only rule flattens 14 movements to</text>
+  <text class="m mono" x="1002" y="412" font-size="10.5">one line and fuses lines in 114 more.</text>
+  <text class="m mono" x="980" y="431" font-size="10.5"><tspan font-weight="700">E7</tspan> ordinal = MIDI order, and ordinal is NOT</text>
+  <text class="m mono" x="1002" y="444" font-size="10.5">register: top-first 787, bass-first 9,</text>
+  <text class="m mono" x="1002" y="457" font-size="10.5">interleaved 406 of 1202.</text>
+  <text class="m mono" x="980" y="476" font-size="10.5"><tspan font-weight="700">E8</tspan> instrument change starts a NEW actuator.</text>
+  <text class="m mono" x="1002" y="489" font-size="10.5">66 of 1226 movements shift; 2&#8211;4 slice 833&#8594;819.</text>
+  <text class="m mono" x="980" y="508" font-size="10.5"><tspan font-weight="700">E11</tspan> the catalogue is a BUILD-TIME lookup.</text>
+  <text class="m mono" x="1002" y="521" font-size="10.5">everything lands in the DB; nothing joins to</text>
+  <text class="m mono" x="1002" y="534" font-size="10.5">the YAML at read time. Closes #0218.</text>
+  <text class="m mono" x="980" y="553" font-size="10.5"><tspan font-weight="700">E12</tspan> versions are not a work-level entity.</text>
+  <text class="m mono" x="1002" y="566" font-size="10.5">84 BWV numbers have &#62;1 catalogue record, only</text>
+  <text class="m mono" x="1002" y="579" font-size="10.5">34 have music, ~6 differ in movement content.</text>
+
+  <text class="t" x="980" y="616" font-size="13" font-weight="600">Still open</text>
+  <text class="m mono" x="980" y="638" font-size="10.5"><tspan font-weight="700">O1</tspan> one movement reaches 111 actuators under E8</text>
+  <text class="m mono" x="980" y="655" font-size="10.5"><tspan font-weight="700">O2</tspan> 50 unidentified files / 185 816 notes: no work</text>
+  <text class="m mono" x="980" y="672" font-size="10.5"><tspan font-weight="700">O3</tspan> tFile vs tSource naming</text>
+  <text class="m mono" x="980" y="689" font-size="10.5"><tspan font-weight="700">O4</tspan> where the meta-event streams land</text>
+  <text class="m mono" x="980" y="706" font-size="10.5"><tspan font-weight="700">O5</tspan> title precedence: track_name vs catalogue</text>
+
+  <line x1="620" y1="700" x2="950" y2="700" stroke="var(--stroke)" stroke-width="1"/>
+  <text class="t" x="620" y="722" font-size="12" font-weight="600">What survives untouched</text>
+  <text class="m" x="620" y="741" font-size="11">SPEC &#167;4 &#8212; <tspan font-weight="600">track is an actuator; voice is an inference.</tspan></text>
+  <text class="m" x="620" y="757" font-size="11">The actuator becomes a row and the coordinates stop being</text>
+  <text class="m" x="620" y="773" font-size="11">stored; the reasoning is unchanged and the corpus still makes</text>
+  <text class="m" x="620" y="789" font-size="11">no inference. There is no tVoice, no tNote.voice, no phase 3.</text>
+  <text class="m" x="620" y="812" font-size="11">SPEC &#167;3 &#8212; onset_tick stays. Track and channel are how the file</text>
+  <text class="m" x="620" y="828" font-size="11">was packed; a tick <tspan font-style="italic">is</tspan> the timing.</text>
+  <text class="m" x="620" y="851" font-size="11">Optional facts stay relations &#8212; tNoteJunk and tNoteReleaseDoubt</text>
+  <text class="m" x="620" y="867" font-size="11">carry over onto the new tNote unchanged.</text>
+  <text class="m mono" x="620" y="898" font-size="10">&#9679; primary key &#160; &#8599; foreign key &#160; &#8212;&#8722;&lt; one-to-many &#160; &#8212;&#8722;&#9702;| zero-or-one</text>
+  <text class="m mono" x="620" y="914" font-size="10">counts: tWork/tFile/tMovement/tActuator/tNote projected under O2 = hold out unidentified</text>
+</svg>
