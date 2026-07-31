@@ -34,6 +34,11 @@ _SEGMENT = " - "
 _BWV = "BWV"
 _LETTER_A = ord("a")
 _BWV_STYLE_WIDTH = 4          # 4-digit number: the letter is a variant, not a movement
+# '4a.Sarabande', '5b.Minuet 2', '7c.Recitative' -- the filename DOES state a position
+# and it is not an integer movement ordinal. POP D3 rules sub-movement letters residue;
+# what changes under E10 is that the residue can no longer hide in the unsegmented
+# report, because an unsegmented file is now a file with one movement. 53 files.
+_SUB_POSITION = re.compile(r"^\s*(\d+[a-z])\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -58,6 +63,8 @@ class SourceName:
     confidence: float
     title: str                   # the movement/work title text the name carries
     shift_group: str             # works whose _00 forces a +1 shift share this key
+    span: str = ""               # a BWV RANGE and no work key: the file spans works (E4)
+    sub_position: str = ""       # a SUB-movement letter ('4a.Sarabande') -- POP D3
 
 
 def load_movement_rules(path: str) -> MovementRules:
@@ -130,15 +137,24 @@ def _parse_descriptive(*, path: str, stem: str,
     ordinal, authority, confidence = descriptive_ordinal(
         tail=tail, word_ordinals=rules.word_ordinals, confidence=rules.confidence)
     key = _work_key(stem)
+    sub = _SUB_POSITION.match(tail) if ordinal is None else None
     if key is not None:
         number, letter = key
         return SourceName(path=path, catalog=_BWV, number=number, letter=letter,
                           ordinal=ordinal, authority=authority, confidence=confidence,
-                          title=tail, shift_group="")
+                          title=tail, shift_group="",
+                          sub_position="" if sub is None else sub.group(1))
     found = foreign_key(stem)
     if found is None:
+        # A range is normally a collection PREFIX and is stripped, because the file also
+        # names its own work ('BWV772-786 - 3.Invention BWV774'). Where the range is the
+        # ONLY BWV evidence there is, the file is an ANTHOLOGY -- it spans every work in
+        # the span -- and E4 refuses it by name rather than filing it as unidentified,
+        # which would read as "we could not tell what this is".
+        span = _RANGE.search(stem)
         return SourceName(path=path, catalog="", number="", letter="", ordinal=None,
-                          authority="", confidence=0.0, title=stem, shift_group="")
+                          authority="", confidence=0.0, title=stem, shift_group="",
+                          span="" if span is None else span.group(0))
     catalog, number = found
     return SourceName(
         path=path, catalog=catalog,

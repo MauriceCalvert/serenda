@@ -1,60 +1,83 @@
-"""Schema for corpus/canonical.db -- canonical_corpus_spec.md S7, verbatim.
+"""Schema for corpus/canonical.db -- canonical_entity_model.md section 2.
 
-The DDL is the spec's, transcribed with three additive hardenings (each a tighter
-constraint, never a changed meaning): STRICT tables, a CHECK on the
-tMovement.boundary_authority roster, and indices for the build's join paths.
-canonical.db must NEVER expose a view named vPiece (spec S12: the name is poisoned so
-stale legacy readers fail loudly); vMovement is created by the build (S13), not here.
+Seven entities on one chain, and each arrow is a foreign key:
 
-Three OPTIONAL attribute groups are separate relations, not nullable columns, each
-keyed by the entity it describes (operator ruling 2026-07-29). A row exists only when
-the fact does, so the key carries the meaning and NULL is never asked to:
+    tNote -> tActuator -> tMovement -> tFile -> tWork -> tCatalog -> tComposer
 
-  tSegmentReject     -- why a loaded source yielded no encoding. Phase 2 refuses to
-                        invent a window; the refusal is recorded rather than logged.
-                        PRIMARY KEY (source) makes "at most one reject" structural.
-  tNoteJunk          -- a note that should not sound (S5).      4,190 of 3.87M
-  tNoteReleaseDoubt  -- a real note whose GATE is unreliable.  17,936 of 3.87M
+A note reaches its file by exactly one path, so "a note belongs to a single movement"
+is structural rather than asserted (E3), and a movement belongs to its FILE (E2): two
+files that encode the Allemande of BWV 807 hold two movements, each its own row,
+neither deleted and neither fused. Which of them a consumer should read is
+`tMovement.preferred`, and the set they compete in is the query
+(tFile.work, tMovement.ordinal) -- ordinal being the movement's position in the WORK.
+
+MIDI transport coordinates are elided at load and never stored (E5): `(track, channel)`
+determines actuator identity and is then dropped, a GM program determines an instrument
+and is then dropped. `onset_tick` is NOT in that category and stays -- track and channel
+are how the file was packed, while a tick IS the timing, the given datum the corpus
+orders by.
+
+Optional facts are RELATIONS, not nullable columns (standing operator ruling). A row
+exists only when the fact does, so the key carries the meaning and NULL is never asked
+to:
+
+  tFileReject         -- a file the loader refused, and which rule refused it. Keyed by
+                         PATH, because a refused file has no tFile row to key on.
+  tActuatorInstrument -- "no instrument was assigned" stays distinguishable from
+                         "assigned instrument 0".
+  tMovementMetre      -- a metre CHANGE inside a movement. The metre in force at the
+                         start is on tMovement itself.
+  tNoteJunk           -- a note that should not sound.
+  tNoteReleaseDoubt   -- a real note whose GATE is unreliable.
 
 The last two were 99.89% and 99.54% NULL as columns. Their old companion CHECK
-(junk_reason IS NULL OR release_doubt IS NULL -- never both, S5/S8.6) cannot be a
-CHECK across two tables, so certify gates it as invariant 2; every other cross-table
-rule in this corpus is already gated the same way.
+(never both) cannot be a CHECK across two tables, so certify gates it; every other
+cross-table rule in this corpus is already gated the same way.
 
-The reassembled read shape is unchanged: canonical_dbio.window_notes and the vNote
-views LEFT JOIN both tables, so consumers still see junk_reason / release_doubt. The
-DECOMPOSITION IS IN THE STORAGE, not in the interface.
+canonical.db must NEVER expose a view named vPiece: the name is poisoned so a stale
+legacy reader fails loudly rather than misjoining ids. The views are created by
+canonical_views, not here.
 
-There is NO tVoice table and no tNote.voice column -- excised 2026-07-29 (operator
-ruling; spec S4). The corpus records ACTUATORS (tTrack) and the notes they produce;
-a voice is an inference the corpus does not make. The read unit is the STREAM, the
-(track, channel) pair, which is GIVEN and needs no column of its own. A separator was
-built, measured against every axis it was meant to unblock, degraded all of them, and
-was written off (finding 0209) -- so an empty socket would only invite a reader to
-filter on "proper lines", which is measurably worse than reading the whole stream.
+There is no tVoice table and no tNote.voice column. The corpus records ACTUATORS and
+the notes they produce; a voice is an inference the corpus does not make.
 """
 from __future__ import annotations
 
 import sqlite3
 
-from corpus.tools.canonical.canonical_constants import SEGMENT_REJECTS
+from corpus.tools.canonical.canonical_constants import (
+    FILE_REJECTS, FILE_SOURCES, METRE_AUTHORITIES, ORDINAL_AUTHORITIES,
+    PREFERENCE_REASONS, TITLE_AUTHORITIES)
 
-# The tSource.segment_reject roster, rendered from the one Python definition so the
-# DDL and the writers can never drift apart (A007).
-_REJECT_ROSTER = ", ".join(f"'{kind}'" for kind in SEGMENT_REJECTS)
+
+def _roster(values: tuple[str, ...]) -> str:
+    """A CHECK IN (...) list rendered from the one Python definition, so the DDL and the
+    writers can never drift apart (A007)."""
+    return ", ".join(f"'{value}'" for value in values)
+
 
 DDL = f"""
+CREATE TABLE tComposer (
+    ID   INTEGER PRIMARY KEY,
+    name TEXT    NOT NULL UNIQUE
+) STRICT;
+
+CREATE TABLE tCatalog (
+    catalog  TEXT    PRIMARY KEY,
+    composer INTEGER NOT NULL REFERENCES tComposer(ID)
+) STRICT;
+
 CREATE TABLE tWork (
     ID             INTEGER PRIMARY KEY,
-    catalog        TEXT    NOT NULL,
+    catalog        TEXT    NOT NULL REFERENCES tCatalog(catalog),
     catalog_number TEXT    NOT NULL,
-    variant        TEXT    NOT NULL DEFAULT '',
-    title          TEXT    NOT NULL,
+    title          TEXT    NOT NULL DEFAULT '',
+    section        TEXT    NOT NULL DEFAULT '',
+    genre          TEXT    NOT NULL DEFAULT '',
     work_key       TEXT,
     scoring        TEXT,
     composed       TEXT,
-    catalog_row    INTEGER,
-    UNIQUE (catalog, catalog_number, variant)
+    UNIQUE (catalog, catalog_number)
 ) STRICT;
 
 CREATE TABLE tDerivation (
@@ -65,79 +88,89 @@ CREATE TABLE tDerivation (
     UNIQUE (pass, version)
 ) STRICT;
 
-CREATE TABLE tMovement (
-    ID                  INTEGER PRIMARY KEY,
-    work                INTEGER NOT NULL REFERENCES tWork(ID),
-    ordinal             INTEGER NOT NULL,
-    title               TEXT    NOT NULL DEFAULT '',
-    boundary_authority  TEXT    NOT NULL,
-    boundary_confidence REAL    NOT NULL,
-    derivation          INTEGER NOT NULL REFERENCES tDerivation(ID),
-    CHECK (boundary_authority IN ('filename', 'midi_marker', 'catalogue', 'operator')),
-    CHECK (ordinal >= 1),
-    UNIQUE (work, ordinal)
-) STRICT;
-
-CREATE TABLE tSource (
+CREATE TABLE tFile (
     ID          INTEGER PRIMARY KEY,
     path        TEXT    NOT NULL UNIQUE,
+    work        INTEGER NOT NULL REFERENCES tWork(ID),
+    source      TEXT    NOT NULL,
     sha256      TEXT    NOT NULL,
     ppq         INTEGER NOT NULL,
     midi_format INTEGER NOT NULL,
-    imported    TEXT    NOT NULL
+    imported    TEXT    NOT NULL,
+    derivation  INTEGER NOT NULL REFERENCES tDerivation(ID),
+    CHECK (source IN ({_roster(FILE_SOURCES)}))
 ) STRICT;
 
-CREATE TABLE tSegmentReject (
-    source INTEGER PRIMARY KEY REFERENCES tSource(ID),
+CREATE TABLE tFileReject (
+    path   TEXT    PRIMARY KEY,
+    sha256 TEXT    NOT NULL,
     kind   TEXT    NOT NULL,
     detail TEXT    NOT NULL,
     stamp  INTEGER NOT NULL REFERENCES tDerivation(ID),
-    CHECK (kind IN ({_REJECT_ROSTER})),
+    CHECK (kind IN ({_roster(FILE_REJECTS)})),
     CHECK (detail <> '')
 ) STRICT;
 
-CREATE TABLE tTrack (
-    ID          INTEGER PRIMARY KEY,
-    source      INTEGER NOT NULL REFERENCES tSource(ID),
-    number      INTEGER NOT NULL,
-    name        TEXT    NOT NULL DEFAULT '',
-    junk_reason TEXT,
-    derivation  INTEGER NOT NULL REFERENCES tDerivation(ID),
-    UNIQUE (source, number)
+CREATE TABLE tMovement (
+    ID                INTEGER PRIMARY KEY,
+    file              INTEGER NOT NULL REFERENCES tFile(ID),
+    ordinal           INTEGER NOT NULL,
+    ordinal_authority TEXT    NOT NULL,
+    title             TEXT    NOT NULL DEFAULT '',
+    title_authority   TEXT    NOT NULL,
+    genre             TEXT    NOT NULL DEFAULT '',
+    time_num          INTEGER,
+    time_den          INTEGER,
+    metre_authority   TEXT    NOT NULL,
+    key_sig           TEXT,
+    preferred         INTEGER NOT NULL DEFAULT 0,
+    preference_reason TEXT,
+    derivation        INTEGER NOT NULL REFERENCES tDerivation(ID),
+    CHECK (ordinal >= 1),
+    CHECK (ordinal_authority IN ({_roster(ORDINAL_AUTHORITIES)})),
+    CHECK (title_authority   IN ({_roster(TITLE_AUTHORITIES)})),
+    CHECK (metre_authority   IN ({_roster(METRE_AUTHORITIES)})),
+    CHECK (preferred IN (0, 1)),
+    CHECK (preferred = 0 OR preference_reason IS NOT NULL),
+    CHECK (preference_reason IS NULL
+           OR preference_reason IN ({_roster(PREFERENCE_REASONS)})),
+    CHECK ((time_num IS NULL) = (time_den IS NULL)),
+    CHECK (time_num IS NULL OR time_num > 1),
+    UNIQUE (file, ordinal)
 ) STRICT;
 
-CREATE TABLE tEncoding (
-    ID                  INTEGER PRIMARY KEY,
-    movement            INTEGER NOT NULL REFERENCES tMovement(ID),
-    source              INTEGER NOT NULL REFERENCES tSource(ID),
-    tick_lo             INTEGER NOT NULL,
-    tick_hi             INTEGER NOT NULL,
-    tracks              INTEGER NOT NULL,
-    channels            INTEGER NOT NULL,
-    notes               INTEGER NOT NULL,
-    junk_notes          INTEGER,
-    is_junk             INTEGER NOT NULL DEFAULT 0,
-    onsets_displaced    INTEGER,
-    duration_doubt      INTEGER,
-    grid_class          TEXT,
-    gate_constant       INTEGER,
-    tempo_events        INTEGER,
-    onset_dispersion    REAL,
-    metre_reliable      INTEGER,
-    nonbinary_durations INTEGER,
-    quality_stamp       INTEGER REFERENCES tDerivation(ID),
-    is_canonical        INTEGER NOT NULL DEFAULT 0,
-    canonical_reason    TEXT,
-    canonical_stamp     INTEGER REFERENCES tDerivation(ID),
-    UNIQUE (movement, source, tick_lo),
-    CHECK (is_canonical = 0 OR canonical_reason IS NOT NULL)
+CREATE TABLE tMovementMetre (
+    movement INTEGER NOT NULL REFERENCES tMovement(ID),
+    at_tick  INTEGER NOT NULL,
+    num      INTEGER NOT NULL,
+    den      INTEGER NOT NULL,
+    PRIMARY KEY (movement, at_tick),
+    CHECK (num > 1)
+) STRICT;
+
+CREATE TABLE tActuator (
+    ID         INTEGER PRIMARY KEY,
+    movement   INTEGER NOT NULL REFERENCES tMovement(ID),
+    ordinal    INTEGER NOT NULL,
+    derivation INTEGER NOT NULL REFERENCES tDerivation(ID),
+    CHECK (ordinal >= 1),
+    UNIQUE (movement, ordinal)
+) STRICT;
+
+CREATE TABLE tInstrument (
+    ID   INTEGER PRIMARY KEY,
+    name TEXT    NOT NULL UNIQUE
+) STRICT;
+
+CREATE TABLE tActuatorInstrument (
+    actuator   INTEGER PRIMARY KEY REFERENCES tActuator(ID),
+    instrument INTEGER NOT NULL REFERENCES tInstrument(ID)
 ) STRICT;
 
 CREATE TABLE tNote (
     ID             INTEGER PRIMARY KEY,
-    track          INTEGER NOT NULL REFERENCES tTrack(ID),
+    actuator       INTEGER NOT NULL REFERENCES tActuator(ID),
     midiNote       INTEGER NOT NULL,
-    channel        INTEGER NOT NULL,
     velocity       INTEGER NOT NULL,
     onset_tick     INTEGER NOT NULL,
     release_tick   INTEGER NOT NULL,
@@ -163,53 +196,17 @@ CREATE TABLE tNoteReleaseDoubt (
     CHECK (doubt <> '')
 ) STRICT;
 
-CREATE TABLE tTimeSignature (
-    track   INTEGER NOT NULL REFERENCES tTrack(ID),
-    seq     INTEGER NOT NULL,
-    at_tick INTEGER NOT NULL,
-    num     INTEGER NOT NULL,
-    den     INTEGER NOT NULL,
-    PRIMARY KEY (track, seq)
-) STRICT;
-
-CREATE TABLE tTempo (
-    track            INTEGER NOT NULL REFERENCES tTrack(ID),
-    seq              INTEGER NOT NULL,
-    at_tick          INTEGER NOT NULL,
-    usec_per_quarter INTEGER NOT NULL,
-    PRIMARY KEY (track, seq)
-) STRICT;
-
-CREATE TABLE tKeySignature (
-    track   INTEGER NOT NULL REFERENCES tTrack(ID),
-    seq     INTEGER NOT NULL,
-    at_tick INTEGER NOT NULL,
-    key     TEXT    NOT NULL,
-    PRIMARY KEY (track, seq)
-) STRICT;
-
-CREATE TABLE tEvent (
-    track   INTEGER NOT NULL REFERENCES tTrack(ID),
-    seq     INTEGER NOT NULL,
-    at_tick INTEGER NOT NULL,
-    kind    TEXT    NOT NULL,
-    channel INTEGER,
-    num     INTEGER,
-    num2    INTEGER,
-    text    TEXT,
-    PRIMARY KEY (track, seq)
-) STRICT;
-
-CREATE INDEX iTrack_source ON tTrack (source);
-CREATE INDEX iEncoding_movement ON tEncoding (movement);
-CREATE INDEX iEncoding_source ON tEncoding (source);
-CREATE INDEX iMovement_work ON tMovement (work);
-CREATE INDEX iNote_track_onset ON tNote (track, onset_tick);
+CREATE INDEX iWork_catalog      ON tWork      (catalog);
+CREATE INDEX iFile_work         ON tFile      (work);
+CREATE INDEX iMovement_file     ON tMovement  (file);
+CREATE INDEX iMovement_pref     ON tMovement  (preferred);
+CREATE INDEX iActuator_movement ON tActuator  (movement);
+CREATE INDEX iNote_actuator     ON tNote      (actuator, onset_tick);
 """
 
 
 def create_schema(conn: sqlite3.Connection) -> None:
-    """Create every S7 table in an EMPTY database; throws if any table already exists."""
+    """Create every table in an EMPTY database; throws if any table already exists."""
     existing = conn.execute(
         "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')").fetchall()
     assert not existing, (

@@ -1,0 +1,129 @@
+"""The merged load pass (E17): parse, identify, segment, elide, write -- per file.
+
+What used to be phases 0, 1 and 2. The chain `tNote -> tActuator -> tMovement -> tFile
+-> tWork` with `tFile.work` NOT NULL means a note cannot be stored until its file has
+been identified and segmented, so the three cannot be separate passes over a growing
+database. The catalogue is read ONCE before the loop (E11); after that the DB is
+authoritative and nothing joins back to the file.
+
+The judgement is all in `file_plan` (pure) and the writing all in `file_writer`
+(imperative). This module is the loop between them, and the only thing it decides for
+itself is which collection a file belongs to.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import re
+import sqlite3
+from dataclasses import dataclass
+
+from corpus.tools.canonical.canonical_constants import FILE_SOURCE_BWV, FILE_SOURCE_NAMED
+from corpus.tools.canonical.canonical_dbio import mint_derivation
+from corpus.tools.canonical.file_plan import FilePlan, FileReject, plan_file
+from corpus.tools.canonical.file_writer import write_file, write_reject
+from corpus.tools.canonical.instrument_map import InstrumentMap
+from corpus.tools.canonical.midi_load.source_reader import read_source
+from corpus.tools.canonical.source_names import (MovementRules, SourceName,
+                                                 parse_source_name)
+from corpus.tools.canonical.work_identify import (catalogue_movements,
+                                                  populate_instruments, populate_works,
+                                                  resolve_foreign, resolve_work)
+
+logger = logging.getLogger("load_pass")
+
+LOAD_PASS = "load"
+LOAD_VERSION = "2.0.0"          # 2.x: the merged pass (E17)
+
+_BWV_STYLE = re.compile(r"^bwv\d", re.IGNORECASE)
+_FOREIGN_MINTED = ("Wq", "H", "F")
+
+
+@dataclass(frozen=True)
+class LoadReport:
+    derivation: int
+    files: int
+    movements: int
+    actuators: int
+    notes: int
+    rejects: tuple[str, ...]
+    disagreements: tuple[str, ...]
+    notes_reported: tuple[str, ...]
+
+
+def _family(path: str) -> str:
+    stem = os.path.splitext(os.path.basename(path))[0]
+    return FILE_SOURCE_BWV if _BWV_STYLE.match(stem) else FILE_SOURCE_NAMED
+
+
+def _work_of(conn: sqlite3.Connection, name: SourceName):
+    """The file's work, by the route its own filename supports."""
+    if name.catalog in _FOREIGN_MINTED and name.number:
+        return resolve_foreign(conn, catalog=name.catalog, number=name.number,
+                               title=name.title)
+    if not name.number:
+        return None
+    return resolve_work(conn, catalog=name.catalog or "BWV", number=name.number,
+                        letter=name.letter)
+
+
+def load_paths(conn: sqlite3.Connection, *, paths: tuple[str, ...], ran_at: str,
+               rules: MovementRules, instruments: InstrumentMap,
+               catalogue_path: str) -> LoadReport:
+    assert paths, ("load_paths got an empty path list -- point the build at the source "
+                   "directory's .mid files.")
+    derivation = mint_derivation(conn, pass_name=LOAD_PASS, version=LOAD_VERSION,
+                                 ran_at=ran_at)
+    populate_works(conn, catalogue_path=catalogue_path)
+    roster = populate_instruments(conn, instruments=instruments)
+    records = catalogue_movements(catalogue_path)
+    conn.commit()
+    rejects: list[str] = []
+    disagreements: list[str] = []
+    notes_reported: list[str] = []
+    for path in sorted(paths):
+        parse = read_source(path=path)
+        name = parse_source_name(path, rules=rules)
+        work = _work_of(conn, name)
+        if work is not None and work.note:
+            notes_reported.append(work.note)
+        key = (name.catalog or "BWV", name.number + name.letter)
+        plan = plan_file(parse=parse, name=name,
+                         work_id=None if work is None else work.work_id,
+                         catalog_number=name.number + name.letter, rules=rules,
+                         instruments=instruments,
+                         catalogue_movements=records.get(key, {}),
+                         source_family=_family(path))
+        if isinstance(plan, FileReject):
+            write_reject(conn, reject=plan, sha256=parse.sha256, derivation=derivation)
+            rejects.append(f"{plan.kind}: {os.path.basename(path)} -- {plan.detail}")
+        else:
+            _write(conn, plan=plan, parse=parse, imported=ran_at,
+                   derivation=derivation, roster=roster)
+            disagreements += [f"{os.path.basename(path)}/{m.ordinal}: {m.disagreement}"
+                              for m in plan.movements if m.disagreement]
+        conn.commit()
+    return _report(conn, derivation=derivation, rejects=tuple(rejects),
+                   disagreements=tuple(disagreements),
+                   notes_reported=tuple(notes_reported))
+
+
+def _write(conn: sqlite3.Connection, *, plan: FilePlan, parse, imported: str,
+           derivation: int, roster: dict[str, int]) -> None:
+    write_file(conn, plan=plan, sha256=parse.sha256, ppq=parse.ppq,
+               midi_format=parse.midi_format, imported=imported,
+               derivation=derivation, instruments=roster)
+
+
+def _report(conn: sqlite3.Connection, *, derivation: int, rejects: tuple[str, ...],
+            disagreements: tuple[str, ...],
+            notes_reported: tuple[str, ...]) -> LoadReport:
+    counts = {t: int(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0])
+              for t in ("tFile", "tMovement", "tActuator", "tNote")}
+    logger.info("load: %d files, %d movements, %d actuators, %d notes; %d refused, "
+                "%d track-name disagreements", counts["tFile"], counts["tMovement"],
+                counts["tActuator"], counts["tNote"], len(rejects), len(disagreements))
+    return LoadReport(derivation=derivation, files=counts["tFile"],
+                      movements=counts["tMovement"], actuators=counts["tActuator"],
+                      notes=counts["tNote"], rejects=rejects,
+                      disagreements=disagreements, notes_reported=notes_reported)

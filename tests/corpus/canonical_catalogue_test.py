@@ -147,10 +147,10 @@ def check_a_letter_key_with_no_work_folds_to_its_integer(tmp_path) -> None:
     file over one would lose music the catalogue does name."""
     conn = fresh_db()
     populate_works(conn, catalogue_path=_catalogue(tmp_path, [_work("1074")]))
-    folded = resolve_work(conn, number="1074", letter="i")
+    folded = resolve_work(conn, catalog="BWV", number="1074", letter="i")
     assert folded.kind == "letter_fold" and "folded" in folded.note
-    assert resolve_work(conn, number="1074", letter="").kind == "exact"
-    assert resolve_work(conn, number="9999", letter="").work_id is None
+    assert resolve_work(conn, catalog="BWV", number="1074", letter="").kind == "exact"
+    assert resolve_work(conn, catalog="BWV", number="9999", letter="").work_id is None
 
 
 def check_only_a_movement_states_a_metre() -> None:

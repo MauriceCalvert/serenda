@@ -114,6 +114,40 @@ assigned" must stay distinguishable from "assigned instrument 0".
 
 ## 3. The loader's contract
 
+### It is one pass, not three (E17)
+
+The chain of §2 makes the current phase order **unexecutable**, and repairing that is a
+restructuring rather than an edit. Today the build is a sequence of passes over a growing
+database:
+
+```
+phase 0  load      every .mid  ->  tSource, tTrack, tNote, tEvent
+phase 1  identify  catalogue   ->  tWork, then source -> work keys
+phase 2  segment   windows     ->  tMovement, tEncoding
+```
+
+Phase 0 can store notes before anything knows what work the file encodes, because
+`tNote.track → tTrack.source → tSource` needs no work. There is no such path here: a note
+needs an actuator, an actuator a movement, a movement a file, and a file a work — and E4
+makes `tFile.work` NOT NULL. **A note cannot be stored until its file has been identified
+and segmented.**
+
+Phases 0, 1 and 2 therefore become **one per-file pass** — parse, identify, segment,
+derive actuators, write — with the catalogue read once before it. `read_source` is
+already a pure parse returning a `SourceParse`, so the pass splits the same way: a pure
+`plan_file(parse, works, rules) -> FilePlan | FileReject` and an imperative
+`write_file(conn, plan)`. That split is what keeps the merged pass testable, because
+there is no longer an intermediate database state to inspect between load and segment.
+
+Two consequences:
+
+- **A refused file is never stored at all.** It has no `tFile` row to hang a rejection
+  on, which is why `tFileReject` is keyed by **path**.
+- **The elision is not the only thing without a second chance.** The rescue list below
+  is about `tEvent`, but once the file is written there is no `tEvent` to return to at
+  all: a movement's ordinal, its title, its metre and its actuator set are each decided
+  in that one pass or not at all.
+
 ### It elides
 
 MIDI transport coordinates never enter the model. `(track, channel)` determines actuator
@@ -419,6 +453,59 @@ All operator, 2026-07-30, unless noted.
   **886 catalogue works have no music** and are not captured (E11), so the file is a
   superset and a round-trip would silently lose two thirds of it.
 
+- **E17** — **load, identify and segment are ONE per-file pass.** §3 states it and why;
+  the ruling is that the phase table changes rather than the schema bending to keep three
+  passes. Measured: with the §2 schema in place the existing writer cannot run at all
+  (`tests/corpus/canonical_load_notes_test.py` — 12 failures, `no such table: tSource`),
+  which is not a bug to patch but the shape of the model asserting itself. A refused file
+  is never stored, so `tFileReject` is keyed by path.
+
+  *Raised as finding #0221 and ruled 2026-07-31.*
+
+- **E18** — **the set a `preferred` movement is preferred WITHIN is `(work, ordinal)`,
+  and it is a query, not a stored fusion.** E14 keeps the selection verdict; E2 abolishes
+  the cross-file movement identity that verdict used to range over. The two are
+  compatible only if the competition set is recoverable, and it is: two movements of one
+  work sharing an ordinal are the same music. That is already E2's own claim from the
+  other direction — *"a catalogue record `807/6` titles every file's movement 6"*.
+
+  Nothing is stored, so nothing can be fused wrongly, which is what #0217 was. Measured:
+  406 of 1233 movements exist in more than one file, and the query returns exactly those
+  sets. The certify gate is **at most one preferred movement per (work, ordinal)**, plus
+  **at least one** wherever the set is non-empty — a set with no preferred reading is a
+  movement no consumer can find.
+
+- **E19** — **E10 and POP D3 collide, and a SUB-movement letter is refused rather than
+  given ordinal 1.** Found while building E17, not predicted by either document.
+
+  D3 rules sub-movement letters (`4a.Sarabande`, `5b.Minuet 2`, `7c.Recitative`) residue
+  in v1, and under the old model that was harmless because those files landed in the
+  **unsegmented report** — which was a reject, so they never entered the corpus. E10
+  abolishes that category. Left alone they take ordinal 1, and then the catalogue titles
+  four different English Suite movements *Prelude*: finding #0217's disease with a
+  different vector, and wider — it would reach every one of the 53 such files.
+
+  They are not *unpositioned* by accident: the filename **does** state a position, and it
+  is not an integer movement ordinal. So the refusal is honest and its kind is named
+  `unpositioned`, recorded on `tFileReject` rather than in a report that stops existing
+  when the build ends.
+
+  Measured, and the discriminator matters: 573 files state no ordinal, of which 145 are
+  their work's only file and **375 are the same single-movement work encoded twice**
+  (`bwv0781.mid` beside `2_Part Inventions … BWV781.mid`). Ordinal 1 is *correct* for all
+  520 of those — they are movement 1, and the pair is exactly E18's competition set with
+  two members. Only the **53** letter files are a guess. A rule keyed on "the work has
+  sibling files" would have refused 375 files for nothing.
+
+  **Second half of the same ruling: an UNATTESTED ordinal may not reach the catalogue.**
+  `single` means "no source stated a position, and this file is one movement, so it is
+  movement 1" — true of a one-movement work *and* of a whole-work file the markers could
+  not split, and those are not the same claim. The catalogue is therefore consulted for
+  title, genre and metre only where some source actually states the position
+  (`filename`, `track_name`, `midi_marker`, `catalogue`). Guessing an ordinal and then
+  using the guess to look up a title is how a whole suite gets named after its first
+  movement.
+
 ---
 
 ## 5. Open
@@ -480,7 +567,9 @@ Changes ENT forces elsewhere, to be made in the same commit as the implementatio
 | SPEC §2 "The four identities" | rewritten: five entities, `tMovement` keyed `file + ordinal`, `tEncoding` removed. The BWV825 example that motivated `tEncoding` now resolves as two files. |
 | SPEC §4 "Track is an actuator" | **the reasoning stands and is reinforced** — actuator is given, voice is an inference, and the corpus still makes no inference. What changes is that the actuator becomes a *row* and `(track, channel)` stops being stored. §4a (why the voice surface was removed) is untouched. |
 | SPEC §7 "Schema" | replaced by §2 here. |
-| SPEC §8 "The loader" | gains §3 here — the elision and the three rescues. |
+| SPEC §8 "The loader" | gains §3 here — the merged pass, the elision and the three rescues. |
+| SPEC §8 phase table | **rewritten.** Phases 0, 1 and 2 are one per-file pass (E17), so the table no longer describes the build. The numbering keeps its gaps: a phase number is an identity, not a position. |
+| POP §1a "26 colliding keys, first row wins" | retired — the catalogue is one record per key and its parser refuses a repeat (E1). |
 | SPEC §10 "Invariants" | E4 becomes a certify gate; the actuator-count re-read check is new. |
 | POP D2 (family work) | **retired.** It existed to represent a BWV number whose catalogue rows are all versions; E1 + E12 remove the problem. |
 | POP §1a "first row wins" | retired with D2. |

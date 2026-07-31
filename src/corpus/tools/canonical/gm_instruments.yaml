@@ -1,0 +1,159 @@
+# GM program -> instrument (canonical_entity_model.md E9). DATA, not code (A003).
+#
+# The loader elides a program number into an INSTRUMENT and drops the number. An
+# instrument is asserted only where the GM value NAMES one; everywhere else the absence
+# of a tActuatorInstrument row says "nothing was assigned", which must stay
+# distinguishable from "assigned instrument 0".
+#
+# Four reasons a program names no instrument:
+#
+#   unset        GM 0, Acoustic Grand Piano. It is both a real choice and the value a
+#                sequencer leaves when nobody chose, and the two are indistinguishable.
+#                "Unset, don't assert a piano in Bach, HE ONLY SAW PIANOS LATE IN LIFE."
+#   patch        a sound, not an instrument -- String Ensemble, Choir Aahs, Voice Oohs,
+#                every synth lead/pad/FX. Minting tInstrument('String Ensemble') is the
+#                MIDI artefact returning in costume.
+#   anachronism  a real instrument with no baroque referent -- steel drums, banjo, koto,
+#                bagpipe, saxophones, the pianos, the electric guitars and basses.
+#   technique    a way of playing an instrument already named -- pizzicato and tremolo
+#                strings, muted trumpet, guitar harmonics.
+#
+# THE ORGAN FAMILY COLLAPSES. GM 16-20 all map to `organ`, because on an organ a
+# program change inside that range is stops being drawn on one manual, not a second
+# player: 23% of consecutive program-change transitions in this corpus stay inside it,
+# and reading them as instrument changes exploded bwv0538_01 to 111 actuators.
+#
+# The map is TOTAL over 0..127. A program in neither list is an assertion failure, not
+# a silent skip, so a value this file has no opinion about cannot pass unnoticed.
+
+named:
+  6: harpsichord
+  7: clavichord          # the GM slot's baroque referent; a clavinet is an electrified one
+  16: organ
+  17: organ
+  18: organ
+  19: organ
+  20: organ
+  24: guitar
+  40: violin
+  41: viola
+  42: cello
+  43: contrabass
+  46: harp
+  47: timpani
+  56: trumpet
+  57: trombone
+  60: horn
+  68: oboe
+  69: english-horn
+  70: bassoon
+  71: clarinet
+  72: piccolo
+  73: flute
+  74: recorder
+
+unnamed:
+  0: unset
+  1: anachronism
+  2: anachronism
+  3: anachronism
+  4: anachronism
+  5: anachronism
+  8: anachronism
+  9: anachronism
+  10: anachronism
+  11: anachronism
+  12: anachronism
+  13: anachronism
+  14: anachronism
+  15: anachronism
+  21: anachronism
+  22: anachronism
+  23: anachronism
+  25: anachronism
+  26: anachronism
+  27: anachronism
+  28: anachronism
+  29: anachronism
+  30: anachronism
+  31: technique
+  32: anachronism
+  33: anachronism
+  34: anachronism
+  35: anachronism
+  36: anachronism
+  37: anachronism
+  38: patch
+  39: patch
+  44: technique
+  45: technique
+  48: patch
+  49: patch
+  50: patch
+  51: patch
+  52: patch
+  53: patch
+  54: patch
+  55: patch
+  58: anachronism
+  59: technique
+  61: patch
+  62: patch
+  63: patch
+  64: anachronism
+  65: anachronism
+  66: anachronism
+  67: anachronism
+  75: anachronism
+  76: anachronism
+  77: anachronism
+  78: anachronism
+  79: anachronism
+  80: patch
+  81: patch
+  82: patch
+  83: patch
+  84: patch
+  85: patch
+  86: patch
+  87: patch
+  88: patch
+  89: patch
+  90: patch
+  91: patch
+  92: patch
+  93: patch
+  94: patch
+  95: patch
+  96: patch
+  97: patch
+  98: patch
+  99: patch
+  100: patch
+  101: patch
+  102: patch
+  103: patch
+  104: anachronism
+  105: anachronism
+  106: anachronism
+  107: anachronism
+  108: anachronism
+  109: anachronism
+  110: anachronism      # the GM slot is the folk fiddle; the violin is GM 40
+  111: anachronism
+  112: anachronism
+  113: anachronism
+  114: anachronism
+  115: anachronism
+  116: anachronism
+  117: anachronism
+  118: patch
+  119: patch
+  120: patch
+  121: patch
+  122: patch
+  123: patch
+  124: patch
+  125: patch
+  126: patch
+  127: patch

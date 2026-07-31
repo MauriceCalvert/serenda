@@ -2,7 +2,7 @@
 id: 221
 slug: ent-loader-contract-requires-inverting-the-phase-order
 severity: high
-disposition: open
+disposition: implemented
 scope: corpus/tools/canonical, docs/Tier3_Design/canonical_entity_model
 rules: []
 blocked_by: []
@@ -80,3 +80,18 @@ between load and segment.
 
 State the (work, ordinal) competition set as a ruling in ENT beside E14, so certify has
 something to gate rather than something to guess.
+
+## Resolution
+
+Ruled into ENT 2026-07-31, as **E17** (load, identify and segment are one per-file pass)
+and **E18** (the set a `preferred` movement is preferred within is the query
+`(work, ordinal)`, not a stored fusion). ENT section 3 gains the merged pass and the two
+consequences that follow from it -- a refused file is never stored, so `tFileReject` is
+keyed by path; and nothing has a second chance, not just the three rescues, because after
+the write there is no `tEvent` to return to.
+
+Section 6's doc-drift register gains SPEC section 8's phase table, which no longer
+describes the build, and retires POP section 1a's "26 colliding keys, first row wins" --
+the catalogue is one record per key now and its parser refuses a repeat.
+
+Built in the same commit as the ruling.

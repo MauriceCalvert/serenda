@@ -1,18 +1,23 @@
-"""Phase 1: tWork from the catalogue, and work resolution for phase 2.
+"""Phase 1: the identity tables, and work resolution for the merged load pass.
 
-tWork carries no derivation stamp: it is given-from-catalogue.
+tComposer / tCatalog / tWork / tInstrument are all GIVEN -- from the catalogue and from
+the GM map -- so none carries a derivation stamp.
+
+`catalog` determines the composer, which in the old flat tWork was a transitive
+dependency on a non-key attribute: every BWV row repeated "Bach". tCatalog removes it,
+and it is what makes "JSB only" a query over one small table rather than a scan.
 
 Catalogue-key COLLISION and VERSION handling both left this module on 2026-07-31. The
-catalogue is now one record per (catalog, number) -- its parser refuses a repeat rather
-than reporting a surplus (E1), and version rows were collapsed at the source under E12.
-So `populate_works` inserts plainly and would throw on a duplicate, which is the honest
-behaviour: a repeat is a defect in the file, not a state to survive.
+catalogue is one record per (catalog, number) -- its parser refuses a repeat (E1) and
+version rows were collapsed at the source (E12) -- so `populate_works` inserts plainly
+and would throw on a duplicate, which is the honest behaviour: a repeat is a defect in
+the file, not a state to survive.
 
 `_family_work` went with them. It minted a `variant ''` row for a number whose catalogue
-rows were ALL versions (ruling D2), so that a filename saying "BWV 997" did not have to
-pick between 997.1 and 997.2. There are no version rows left to pick between, so the
-family work has nothing to represent -- and it was the direct cause of finding 0218,
-where the only key the catalogue could write reached a work with zero movements.
+rows were ALL versions (ruling D2), so a filename saying "BWV 997" did not have to pick
+between 997.1 and 997.2. There are no version rows left to pick between, and it was the
+direct cause of finding 0218: the only key a catalogue movement record could write named
+a work holding zero movements.
 """
 from __future__ import annotations
 
@@ -20,42 +25,90 @@ import logging
 import sqlite3
 from dataclasses import dataclass
 
-from corpus.tools.canonical.catalogue_parse import parse_catalogue
+from corpus.tools.canonical.catalogue_parse import CatalogueMovement, parse_catalogue
+from corpus.tools.canonical.instrument_map import InstrumentMap
 
 logger = logging.getLogger("work_identify")
 
-WORK_PASS = "work_identify"
-WORK_VERSION = "1.0.0"
-
-
-def populate_works(conn: sqlite3.Connection, *, catalogue_path: str) -> int:
-    """Insert one tWork per normalised work-row key; returns the row count."""
-    existing = conn.execute("SELECT COUNT(*) FROM tWork").fetchone()[0]
-    assert existing == 0, (
-        f"tWork already holds {existing} rows -- phase 1 populates a fresh build "
-        f"exactly once; re-running it is a fresh-DB operation."
-    )
-    parse = parse_catalogue(catalogue_path)
-    for work in parse.works:
-        conn.execute(
-            "INSERT INTO tWork (catalog, catalog_number, variant, title, "
-            "work_key, scoring, composed, catalog_row) VALUES (?, ?, '', ?, ?, ?, ?, NULL)",
-            (work.catalog, work.catalog_number, work.title, work.work_key,
-             work.scoring, work.composed))
-    inserted = conn.execute("SELECT COUNT(*) FROM tWork").fetchone()[0]
-    logger.info("tWork: %d rows", inserted)
-    return int(inserted)
+# Which composer a catalogue is the catalogue OF. Module-private: nothing else needs it,
+# and it is the one fact tCatalog exists to hold.
+_COMPOSER_OF = {
+    "BWV": "J. S. Bach",
+    "BWV Anh": "attributed to J. S. Bach",
+    "F": "W. F. Bach",
+    "Wq": "C. P. E. Bach",
+    "H": "C. P. E. Bach",
+}
 
 
 @dataclass(frozen=True)
-class WorkMatch:
+class WorkRef:
     work_id: int | None
     kind: str          # 'exact' | 'letter_fold' | 'foreign' | 'none'
     note: str          # human-readable, for the ambiguity report ('' when clean)
 
 
-def resolve_work(conn: sqlite3.Connection, *, number: str, letter: str) -> WorkMatch:
-    """Match a filename-derived (number, letter) key to a tWork row (design S1b).
+def _composer(conn: sqlite3.Connection, name: str) -> int:
+    conn.execute("INSERT OR IGNORE INTO tComposer (name) VALUES (?)", (name,))
+    return int(conn.execute(
+        "SELECT ID FROM tComposer WHERE name = ?", (name,)).fetchone()[0])
+
+
+def ensure_catalog(conn: sqlite3.Connection, catalog: str) -> None:
+    """Create the catalogue and its composer if absent. Foreign catalogues are minted
+    from filenames (ruling D1), so they arrive during the load rather than from the
+    catalogue file, and both routes land here."""
+    assert catalog in _COMPOSER_OF, (
+        f"catalogue {catalog!r} has no composer. tCatalog exists to remove the "
+        f"transitive dependency catalog -> composer, so a new catalogue is a decision "
+        f"about whose music it is -- add it to _COMPOSER_OF.")
+    conn.execute("INSERT OR IGNORE INTO tCatalog (catalog, composer) VALUES (?, ?)",
+                 (catalog, _composer(conn, _COMPOSER_OF[catalog])))
+
+
+def populate_works(conn: sqlite3.Connection, *, catalogue_path: str) -> int:
+    """Insert one tWork per catalogue record; returns the row count."""
+    existing = conn.execute("SELECT COUNT(*) FROM tWork").fetchone()[0]
+    assert existing == 0, (
+        f"tWork already holds {existing} rows -- phase 1 populates a fresh build "
+        f"exactly once; re-running it is a fresh-DB operation.")
+    for work in parse_catalogue(catalogue_path).works:
+        ensure_catalog(conn, work.catalog)
+        conn.execute(
+            "INSERT INTO tWork (catalog, catalog_number, title, section, genre, "
+            "work_key, scoring, composed) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (work.catalog, work.catalog_number, work.title, work.section, work.genre,
+             work.work_key, work.scoring, work.composed))
+    inserted = int(conn.execute("SELECT COUNT(*) FROM tWork").fetchone()[0])
+    logger.info("tWork: %d rows over %d catalogues", inserted, int(conn.execute(
+        "SELECT COUNT(*) FROM tCatalog").fetchone()[0]))
+    return inserted
+
+
+def populate_instruments(conn: sqlite3.Connection, *,
+                         instruments: InstrumentMap) -> dict[str, int]:
+    """Every instrument the map CAN assert, so the roster is the map's, not the corpus's.
+
+    Writing only the ones this corpus happens to use would make tInstrument a summary of
+    the data rather than the vocabulary it is read against, and a later build with one
+    more recorder would silently widen it.
+    """
+    for name in instruments.names:
+        conn.execute("INSERT OR IGNORE INTO tInstrument (name) VALUES (?)", (name,))
+    return {str(n): int(i) for i, n in conn.execute("SELECT ID, name FROM tInstrument")}
+
+
+def catalogue_movements(catalogue_path: str) -> dict[tuple[str, str],
+                                                     dict[int, CatalogueMovement]]:
+    """(catalog, number) -> ordinal -> record. The titling and metre evidence E15/E13
+    rank first, read once at build time (E11) and never joined to again."""
+    return {(w.catalog, w.catalog_number): {m.ordinal: m for m in w.movements}
+            for w in parse_catalogue(catalogue_path).works if w.movements}
+
+
+def resolve_work(conn: sqlite3.Connection, *, catalog: str, number: str,
+                 letter: str) -> WorkRef:
+    """Match a filename-derived key to a tWork row.
 
     One row per key, so the match is a lookup. A letter key with no catalogue work
     (`957v`, `1074i`) folds to its integer row and is reported: the letter is the
@@ -64,32 +117,33 @@ def resolve_work(conn: sqlite3.Connection, *, number: str, letter: str) -> WorkM
     """
     key = number + letter
     row = conn.execute(
-        "SELECT ID FROM tWork WHERE catalog = 'BWV' AND catalog_number = ?",
-        (key,)).fetchone()
+        "SELECT ID FROM tWork WHERE catalog = ? AND catalog_number = ?",
+        (catalog, key)).fetchone()
     if row is not None:
-        return WorkMatch(work_id=int(row[0]), kind="exact", note="")
+        return WorkRef(work_id=int(row[0]), kind="exact", note="")
     if letter:
-        folded = resolve_work(conn, number=number, letter="")
+        folded = resolve_work(conn, catalog=catalog, number=number, letter="")
         if folded.work_id is not None:
-            return WorkMatch(work_id=folded.work_id, kind="letter_fold", note=(
-                f"BWV {key}: no such catalogue work; folded to BWV {number}"))
-    return WorkMatch(work_id=None, kind="none", note=f"BWV {key}: no catalogue work")
+            return WorkRef(work_id=folded.work_id, kind="letter_fold", note=(
+                f"{catalog} {key}: no such catalogue work; folded to {catalog} {number}"))
+    return WorkRef(work_id=None, kind="none", note=f"{catalog} {key}: no catalogue work")
 
 
 def resolve_foreign(conn: sqlite3.Connection, *, catalog: str, number: str,
-                    title: str) -> WorkMatch:
-    """Mint (or find) the work of a non-BWV catalogue -- Wq / H / F / BWV Anh (D1).
+                    title: str) -> WorkRef:
+    """Mint (or find) the work of a catalogue the file names but bach_catalogue.yaml
+    does not carry -- Wq / H / F (ruling D1).
 
-    `bach_catalogue.yaml` holds BWV only, so these works have no catalogue row and
-    `catalog_row` stays NULL: the filename is their whole provenance, and saying so is
-    honest where inventing a row would not be. Identifying them keeps "JSB only" a
-    query over `catalog` rather than a deletion -- the S4 lesson that cost 223 pieces.
+    Identifying them keeps "JSB only" a query over tCatalog rather than a deletion. They
+    have no catalogue record, so the filename is their whole provenance and the title
+    comes from it; `BWV Anh` is NOT here, because the catalogue does carry its 215 works
+    and the corpus's filename-derived numbers join them exactly.
     """
+    ensure_catalog(conn, catalog)
     conn.execute(
-        "INSERT OR IGNORE INTO tWork (catalog, catalog_number, variant, title) "
-        "VALUES (?, ?, '', ?)", (catalog, number, title))
-    found = conn.execute(
-        "SELECT ID FROM tWork WHERE catalog = ? AND catalog_number = ? "
-        "AND variant = ''", (catalog, number)).fetchone()
-    return WorkMatch(work_id=int(found[0]), kind="foreign",
-                     note=f"{catalog} {number}: identified from the filename")
+        "INSERT OR IGNORE INTO tWork (catalog, catalog_number, title, section) "
+        "VALUES (?, ?, ?, 'filename')", (catalog, number, title))
+    found = conn.execute("SELECT ID FROM tWork WHERE catalog = ? AND catalog_number = ?",
+                         (catalog, number)).fetchone()
+    return WorkRef(work_id=int(found[0]), kind="foreign",
+                   note=f"{catalog} {number}: identified from the filename")

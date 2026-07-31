@@ -1,0 +1,138 @@
+"""E17's pure half: what one file becomes, and every rule that refuses it.
+
+`plan_file` is the whole judgement of the merged load pass, so it is where the ENT
+section 4 gates are falsifiable without a database -- which is the point of splitting it
+from the writer, since the merged pass has no intermediate state to inspect (A008).
+
+Each refusal below ships with the fixture it must reject (E008): a validator that has
+never failed proves nothing.
+"""
+from __future__ import annotations
+
+import os
+
+from corpus.tools.canonical.canonical_constants import (FILE_MULTI_WORK,
+                                                        FILE_UNIDENTIFIED,
+                                                        FILE_UNPOSITIONED)
+from corpus.tools.canonical.catalogue_parse import CatalogueMovement
+from corpus.tools.canonical.file_plan import FilePlan, FileReject, plan_file
+from corpus.tools.canonical.instrument_map import load_instrument_map
+from corpus.tools.canonical.midi_load.load_rows import ChunkRows, NoteRow, SourceParse
+from corpus.tools.canonical.source_names import load_movement_rules, parse_source_name
+
+_PKG = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..", "..", "src", "corpus", "tools", "canonical"))
+_RULES = load_movement_rules(os.path.join(_PKG, "movement_rules.yaml"))
+_INSTRUMENTS = load_instrument_map(os.path.join(_PKG, "gm_instruments.yaml"))
+
+
+def _note(track: int, channel: int, tick: int) -> NoteRow:
+    return NoteRow(number=track, midi_note=60, channel=channel, velocity=64,
+                   onset_tick=tick, release_tick=tick + 48, junk_reason=None,
+                   release_doubt=None)
+
+
+def _parse(path: str, notes: tuple[NoteRow, ...], *, name: str = "") -> SourceParse:
+    chunk = ChunkRows(number=0, name=name, junk_reason=None, end_tick=4096,
+                      notes=notes, tempos=(), time_sigs=(), key_sigs=(), events=())
+    return SourceParse(path=path, sha256="0" * 64, ppq=480, midi_format=1,
+                       chunks=(chunk,))
+
+
+def _plan(path: str, *, notes=None, work_id: int | None = 1, records=None,
+          name: str = ""):
+    parsed = parse_source_name(path, rules=_RULES)
+    return plan_file(parse=_parse(path, notes or (_note(0, 0, 0),), name=name),
+                     name=parsed, work_id=work_id,
+                     catalog_number=parsed.number + parsed.letter, rules=_RULES,
+                     instruments=_INSTRUMENTS, catalogue_movements=records or {},
+                     source_family="named")
+
+
+def check_an_anthology_is_refused_and_the_span_is_named() -> None:
+    """E4 is a loader POLICY, not an observation. The two anthologies in this corpus are
+    the WTC Book 1 and the 3-part Sinfonias, and refusing them costs nothing because
+    every constituent work is already encoded individually -- but the refusal has to say
+    WHICH works, or it reads as "we could not tell what this is"."""
+    reject = _plan("Well_tempered Clavier, Book 1, BWV846-869.mid", work_id=None)
+    assert isinstance(reject, FileReject)
+    assert reject.kind == FILE_MULTI_WORK
+    assert "BWV846-869" in reject.detail
+
+
+def check_a_sub_movement_letter_is_refused_rather_than_given_ordinal_one() -> None:
+    """REJECT, and the reason this gate exists. POP D3 rules sub-movement letters
+    residue; under the old model they hid in the unsegmented report, which E10 abolished.
+    Left alone they take ordinal 1, and then the catalogue titles four different English
+    Suite movements 'Prelude' -- finding 0217's disease with a different vector."""
+    reject = _plan("English Suite No.2 in A_BWV807 - 4a.Sarabande.mid")
+    assert isinstance(reject, FileReject)
+    assert reject.kind == FILE_UNPOSITIONED
+    assert "4a" in reject.detail
+
+
+def check_an_unidentified_file_is_refused() -> None:
+    reject = _plan("Some Piece By Somebody Else.mid", work_id=None)
+    assert isinstance(reject, FileReject)
+    assert reject.kind == FILE_UNIDENTIFIED
+
+
+def check_a_filename_ordinal_is_the_movements_position_in_the_work() -> None:
+    plan = _plan("English Suite No.2 in A_BWV807 - 6.Gigue.mid")
+    assert isinstance(plan, FilePlan)
+    assert [m.ordinal for m in plan.movements] == [6]
+    assert plan.movements[0].ordinal_authority == "filename"
+
+
+def check_the_catalogue_outranks_the_filename_for_a_title() -> None:
+    """Finding 0217 in one check. The file is named 6.Gigue; BWV 807/6 is the first
+    Bourree, and the filename is the only source that makes no checkable claim about
+    what it names (E15)."""
+    records = {6: CatalogueMovement(ordinal=6, title="Bourree I", genre="bourree",
+                                    movement_key=None, scoring=None, composed=None,
+                                    time_sig=None)}
+    plan = _plan("English Suite No.2 in A_BWV807 - 6.Gigue.mid", records=records)
+    assert isinstance(plan, FilePlan)
+    assert plan.movements[0].title == "Bourree I"
+    assert plan.movements[0].title_authority == "catalogue"
+
+
+def check_an_unattested_ordinal_never_reaches_the_catalogue() -> None:
+    """REJECT of the join that would restore 0217. A file stating no position is
+    movement 1 by default -- true of a one-movement work AND of a whole-work file the
+    markers could not split, which are not the same claim. So a `single` ordinal may not
+    fetch a catalogue title: the guess would land on 1 and name a whole suite 'Prelude'."""
+    records = {1: CatalogueMovement(ordinal=1, title="Prelude", genre="prelude",
+                                    movement_key=None, scoring=None, composed=None,
+                                    time_sig=None)}
+    plan = _plan("bwv0781.mid", records=records)
+    assert isinstance(plan, FilePlan)
+    assert plan.movements[0].ordinal_authority == "single"
+    assert plan.movements[0].title == "" and plan.movements[0].title_authority == "none"
+
+
+def check_an_unsegmented_file_is_one_movement_not_a_reject() -> None:
+    """E10: once a movement belongs to its file, a file that could not be split is a
+    file with ONE movement. 239 files and 982,861 notes rejoin the corpus at no cost."""
+    plan = _plan("bwv0781.mid")
+    assert isinstance(plan, FilePlan)
+    assert len(plan.movements) == 1
+    assert plan.movements[0].ordinal == 1
+
+
+def check_actuator_identity_is_the_pair_not_the_channel() -> None:
+    """E6. Two tracks on ONE channel are two actuators: a channel-only rule collapses 14
+    movements whose several tracks share a channel, flattening the texture."""
+    notes = (_note(0, 0, 0), _note(1, 0, 0), _note(0, 1, 0))
+    plan = _plan("bwv0781.mid", notes=notes)
+    assert isinstance(plan, FilePlan)
+    assert [a.ordinal for a in plan.movements[0].actuators] == [1, 2, 3]
+
+
+def check_no_instrument_row_where_the_file_named_none() -> None:
+    """"Nothing was assigned" must stay distinguishable from "assigned instrument 0"
+    (E9), so an actuator with no program change carries no instrument at all."""
+    plan = _plan("bwv0781.mid")
+    assert isinstance(plan, FilePlan)
+    assert plan.movements[0].actuators[0].instrument is None
