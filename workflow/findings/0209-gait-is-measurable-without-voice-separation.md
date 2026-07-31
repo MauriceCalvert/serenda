@@ -2,8 +2,8 @@
 id: 0209
 slug: gait-is-measurable-without-voice-separation
 severity: medium
-disposition: open
-scope: docs/Tier1_Normative/axes.md, gestures/corpus
+disposition: superseded
+scope: docs/Tier1_Normative/axes.md
 rules: [E007, D014]
 blocked_by: []
 ---
@@ -190,3 +190,42 @@ Two things, neither of them a separator:
    `canonical_rulings_test.py` fails if one reappears, so re-adding it now means
    re-adding the columns in the same commit as the measurement that licenses them.
    Item 1 is what keeps this finding open.
+
+## Closed 2026-07-31 — SUPERSEDED by the excision of the gait axis
+
+Acceptance item 1 was built, and building it is what closed this finding: by removing
+the axis it existed to guard.
+
+**What was built.** A probe to §3a's recipe — `gait_weight.py` (choose one part by mean
+pitch, top note of each chord, drop the doubtful, profile the bar, normalise per
+movement, aggregate) and `gait_corpus.py` (3/4 movements by `tMovementClass.occasion`,
+metre-change movements excluded, notes from `vNoteStrict`) — guarded by 12 checks,
+green, including the menuet-gait reject fixture this finding names.
+
+**What it returned.** Written to §3a's recipe and predicting §3a's numbers, it gave
+sarabande 0.351/0.342/0.307 against menuet 0.394/0.306/0.300. The ordering holds; the
+magnitude does not. The separation is **0.036, not 0.101**, and the sarabande aggregate
+peaks on beat **1**. Three readings were measured before concluding, and all three agree
+on the direction and on the weakness.
+
+**The ruling.** Three attempts at this axis — blamed on `tVoice`, then unblocked by
+correcting the statistic, then re-measured — and none convincing. Gait was **excised
+entirely** (operator, 2026-07-31): the axis, its closed set, §3a's measurement, and this
+probe. axes.md §3a is now the excision record and carries the entry condition for ever
+reopening it. The dance accent tell survives as an AUTHORED per-dance property in
+`src/common/dance_readme.md`, realised by `src/figuration/gait_renderer*.py` — those
+renderers are untouched and merely share the name.
+
+Acceptance item 2 was already discharged mechanically, and nothing here reopens it: this
+finding's §2 evidence against a separator stands independently of whether gait is an
+axis, and it remains why `canonical_corpus_spec.md` §4a refuses one.
+
+**Three escalations found on the way**, all filed rather than parked:
+
+* **#0223** — `interpret_occasion._FORMS` normalises every spelling pair except
+  menuet/minuet, against its own docstring.
+* **#0224** — the §3a reconciliation; superseded alongside this finding.
+* **#0225** — the beat anchor. `quantise_rebar` documents `bar` as FILE-ABSOLUTE while
+  `canonical_quantise._origin` anchors bar 1 beat 1 at the movement's first onset; 5 of
+  34 sarabandes start off the bar line. This one does **not** die with the gait axis:
+  every beat-keyed Tier-2 statistic rides on that anchor.
