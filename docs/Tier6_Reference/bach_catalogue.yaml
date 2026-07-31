@@ -43,6 +43,59 @@
 # 6-movement encoding of an 8- or 7-movement work (finding filed).
 #
 # `kind` is work | movement | section; only `work` rows create works at build time.
+#
+# ---------------------------------------------------------------------------------------
+# THE `scoring` FIELD
+#
+# Wikipedia's shorthand, carried over verbatim. It is terse to the point of obscurity, so
+# the whole vocabulary actually present in this file is decoded below -- 86 distinct tokens
+# over 1612 values, read off the data rather than from memory. Read a value as:
+#
+#     <soloists><CHOIR>  <instruments...>  <continuo>       e.g.  satbSATB Cnt 3Tbn Str Bc
+#
+#   * CASE CARRIES MEANING. Lower case = vocal SOLOISTS, upper case = CHOIR. `satbSATB` is
+#     four soloists plus a four-part choir; `atbSATB` has no soprano soloist; `sbSATB` only
+#     soprano and bass. A bare `SATB` is choir alone, a bare `s` or `b` a solo voice alone.
+#     `2SATB` is a DOUBLE choir; `SSATB` a five-part one.
+#   * A LEADING NUMBER IS A COUNT: `3Tbn` is three trombones, `2Vl` two violin parts.
+#   * `?` is the catalogue's own doubt, not a typo -- `Lu (Lw?)`, `(+colla parte instr.?)`.
+#   * `(or)` marks alternatives: `Kb (or) Org`.
+#
+# Voices
+#   s a t b  solo soprano / alto / tenor / bass     SATB  four-part choir
+#   V        voice, unspecified (the Schemelli songs are `V Bc`)
+#   colla parte instr.   instruments doubling the voice parts
+#
+# Keyboard and plucked
+#   Keyboard unspecified keyboard      Kb  keyboard          Hc  harpsichord
+#   Organ / Org  organ                 Org/man.  organ, MANUALS ONLY (no pedal)
+#   Lu       lute                      Lw  Lautenwerck (lute-harpsichord)
+#
+# Strings
+#   Str      string ensemble           Vl  violin            Vlp  violino piccolo
+#   Va, Vla  viola -- the source uses BOTH for one instrument
+#   Vc       cello                     Vne violone
+#   Gam, Vdg viola da gamba -- again one instrument under two abbreviations
+#
+# Woodwind
+#   Fl       flute (traverso)          Ob  oboe              Oba  oboe d'amore
+#   Odc      oboe da caccia            Tai taille (tenor oboe)
+#   Bas, Fag bassoon -- a third such pair (`Bas` in the cantatas, `Fag` twice)
+#
+# Brass and percussion
+#   Tr       tromba (trumpet)          Tdt tromba da tirarsi (slide trumpet)
+#   Hn       horn                      Nho natural horn / corno da caccia
+#   Cnt      cornett                   Tbn trombone
+#   Tne      trombone -- PROBABLE, not certain: one occurrence, BWV 21.3 `3Tr Tmp 4Tne`
+#   Tmp      timpani                   Bel bells (only BWV 53, which does call for them)
+#
+# Continuo
+#   Bc       basso continuo
+#
+# Three infelicities are left as-is because they are in the source: `Va`/`Vla`,
+# `Gam`/`Vdg` and `Bas`/`Fag` are each one instrument under two abbreviations. A consumer
+# normalising scoring must fold all three pairs.
+# ---------------------------------------------------------------------------------------
 - bwv: '1'
   kind: work
   section: cantata

@@ -3,6 +3,40 @@
 Loose work items without a single repro. Concrete defects go to
 `workflow/findings/` (run `todo.cmd` at the repo root for the queue).
 
+## Kern-derived key + metre lookup for the corpus (operator ruling 2026-07-31)
+
+`bach_catalogue.yaml` is **canonical for key and metre** (ENT E13). It cannot serve that
+role yet, so E13 ships an interim -- catalogue where it speaks, MIDI elsewhere, with
+`tMovement.metre_authority` recording which. This job is what makes the rule true.
+
+**What is missing.** `time_sig` is on 33.2% of work records and 49.4% of movement records;
+only 190 movement records join a corpus movement at all, and just **24 of those carry a
+`time_sig` -- 2% of the 1226 canonical movements**. Worse, the values are *aggregates*, as
+the catalogue's own header says ("aggregated over every digitised movement of the BWV"):
+29 of 38 distinct work-level `time_sig` strings hold more than one metre (`3/4; 4/4`,
+`12/8; 4/4`), and so do 40 of 216 at movement level. `score_keys` is worse -- 83 of 216.
+
+**What is wanted.** Movement-level, SINGLE-VALUED `key` and `time_sig` on the catalogue's
+movement records, sourced from Humdrum kern editions. Work-level `time_sig`/`score_keys`
+stay as summaries and get marked as such so nobody reads one as a movement's metre.
+
+**Scope honestly.** The kern collections the catalogue already cites -- chorales-370,
+chorales-185, wtc, inventions, brandenburg, art-of-the-fugue, musical-offering -- cover
+**166 of 1226 movements (14%)**: WTC 97, inventions 30, Brandenburg 17, Art of Fugue 11,
+Musical Offering 6, chorales 5. They include **no suite, partita, lute or organ work** --
+i.e. none of English/French suites (86 movements), other keyboard suites (100), partitas
+(40), lute (22), organ (183). Mining what is already cited takes coverage from 2% to 14%
+and stops. Reaching the suites needs sources beyond those, and finding them is part of the
+job, not a detail of it.
+
+**Order.** Establish the source before writing any parser: what kern exists for the suites
+and organ works, under what licence, and whether its movement segmentation agrees with
+`tMovement`. A parser written before that question is answered will be rewritten.
+
+**Blocked by nothing**; independent of the ENT rebuild, which is why it is a separate job.
+The interim stands until this lands, so nothing waits on it.
+
+
 ## Canonical corpus — the two-design collision is RESOLVED (2026-07-28)
 
 Two sessions designed phases 1–6 in parallel and neither saw the other. Resolved the

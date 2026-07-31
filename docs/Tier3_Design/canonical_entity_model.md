@@ -74,13 +74,16 @@ source."*
 ## 2. The relations
 
 ```
-tWork              (ID, catalog → tCatalog, catalog_number, title)
+tWork              (ID, catalog → tCatalog, catalog_number, title,
+                    section, genre, work_key, scoring, composed)
                                                     UNIQUE (catalog, catalog_number)
 tCatalog           (catalog PK, composer → tComposer)
 tComposer          (ID, name)
 
-tFile              (ID, path UNIQUE, work → tWork, sha256, ppq, midi_format, imported)
-tMovement          (ID, file → tFile, ordinal, title)      UNIQUE (file, ordinal)
+tFile              (ID, path UNIQUE, work → tWork, source, sha256, ppq, midi_format, imported)
+tMovement          (ID, file → tFile, ordinal, title, genre,
+                    time_num, time_den, key_sig, metre_authority,
+                    preferred, preference_reason)           UNIQUE (file, ordinal)
 tActuator          (ID, movement → tMovement, ordinal)     UNIQUE (movement, ordinal)
 tNote              (ID, actuator → tActuator, midiNote, velocity,
                     onset_tick, release_tick, Offset, Duration, bar, beat, durationDoubt)
@@ -154,14 +157,45 @@ All operator, 2026-07-30, unless noted.
   movements are currently in more than one file (403 in two, 3 in three), and the machinery
   that fused them is the direct cause of #0217.
 
+  **`ordinal` is the movement's position within the WORK**, not its index within the file.
+  *Corrected 2026-07-31; the first form said index-within-file and was degenerate:*
+  **1585 of 1595 files contain exactly one movement**, so nearly every ordinal would have
+  been 1 and a suite's movement order would have been destroyed — BWV 807's Bourrée I and
+  its Gigue both "movement 1" of their own files.
+
+  `UNIQUE (file, ordinal)` still holds — one file cannot hold two movement-6s — and two
+  files of one work may each carry a movement 6. That is correct and is the point: same
+  music, two transcriptions, neither fused.
+
+  It is also what makes E11's keying work. A catalogue record `807/6` titles *every* file's
+  movement 6. And #0217 cannot recur: there is no cross-file fusion left to get wrong, so a
+  bad ordinal is one file's error rather than a merge that silently relabels four movements.
+  Assigning the ordinal is the identification pass's job, and the MIDI track name is its best
+  witness — `BWV.812/6` states the position outright, which no filename does.
+
 - **E3** — the chain is `note → actuator → movement → file → work`. `tNote` carries **no**
   movement foreign key; "a note belongs to a single movement" becomes structural rather
   than asserted. Measured: every note in an encoded file already falls in exactly one
   window — 0 in two, 0 in none — so the constraint costs nothing to adopt.
 
-- **E4** — a file holds movements of **exactly one work**. Measured true: 0 of 1595 encoded
-  files span more than one work. Enforced as a foreign key *and* a certify invariant, since
-  an anthology file would break it and nothing in the model prevents one arriving.
+- **E4** — a file holds movements of **exactly one work**. This is a **loader policy, not
+  an observation**: a file that spans several works is refused with a named reason, and
+  `tFile.work` is NOT NULL because of the policy, not because MIDI files happen to comply.
+
+  *Corrected 2026-07-31. It was first stated as measured fact — "0 of 1595 encoded files
+  span more than one work" — which is true and misleading: the measurement ran over files
+  that already had encodings, and anthology files were refused before it, so they could not
+  appear in it. Anthologies demonstrably exist.*
+
+  The two in this corpus are `Well_tempered Clavier, Book 1, BWV846-869.mid` (44,180 notes,
+  24 works) and `3_Part Inventions (Sinfonias), BWV787-801.mid` (9,694 notes, 15 works).
+  Refusing them costs nothing: **all 24 WTC works and all 15 sinfonias are already encoded
+  individually**, checked. The policy is therefore safe *here*, and would have to be
+  revisited the first time an anthology is the only copy of something — at which point the
+  choice is to split the file or to move the work key from `tFile` to `tMovement`.
+
+  The certify gate is the rejection rule, not a compliance assertion: *a source resolving
+  to more than one work is refused, and the refusal names the works.*
 
 - **E5** — MIDI transport coordinates are **elided at load** and never stored. "Those are
   MIDI artefacts that pollute the model."
@@ -179,10 +213,32 @@ All operator, 2026-07-30, unless noted.
   bass-first in 9, and interleaved in 406 (34%). No consumer may read ordinal as register;
   the column carries that warning.
 
-- **E8** — **an instrument change starts a new actuator.** The instrument therefore stays
-  single-valued and needs no temporal modelling; `tNote.actuator` records which segment a
-  note belongs to. Measured: 66 of 1226 movements change actuator count, and the composable
-  2–4 slice moves 833 → 819. *See O1 — the tail is not benign.*
+- **E8** — **the instrument is read once, at the movement's start.** A later program change
+  on the same actuator does not create a new one: it is a registration or timbre change,
+  a performance decision below this model's resolution, and it is dropped with the rest of
+  the transport (`control_change`, `pitch_bend`).
+
+  *This retracts the ruling first taken the same day — "an instrument change starts a new
+  actuator" — which measurement refuted before it was built. The retraction is recorded
+  rather than silently corrected, because the reasoning is the useful part.*
+
+  **A program change is not an instrument change.** Of 1765 consecutive program-change
+  transitions on a stream, **777 (44%) are no-ops** — the same program written again — and
+  **399 (23%) stay inside the organ family** (GM 16–20), which on an organ is stops being
+  drawn on one manual, not a second player. The movements that exploded under the retracted
+  rule are all organ works doing exactly this: `bwv0538_01` (Toccata and Fugue in D minor)
+  cycles Church Organ · Reed Organ · Bassoon · Flute and would have become **111
+  actuators**; then 564 (37), 596 (35), 593 (33), 552 (31), 594 (23).
+
+  After E9's own mapping collapses the organ stops to `organ` and sends synth patches, GM 0
+  and anachronisms to nothing, only **222 of 988** real program changes alter the instrument
+  at all — **102 of 8444 streams, 1.2%** — and the survivors are `organ → ocarina` (16),
+  `organ → recorder` (14), `organ → piccolo` (14), `piano → tuba` (12). Sequencer tricks
+  simulating a solo stop with a flute patch. The rule bought 1.2% and what it bought was
+  noise.
+
+  Actuator identity is therefore **E6 alone**, with nothing layered on it, and the
+  composable 2–4 slice stays at **833**.
 
 - **E9** — a program number is elided into an **instrument**, and the GM→instrument map is
   **data, not code** (A003). The loader asserts an instrument only where the GM value names
@@ -227,33 +283,191 @@ All operator, 2026-07-30, unless noted.
   249, 1050, 1080 (autograph vs print), 1019. A version table for six works is not
   justified; two files with their own movements covers them.
 
+- **E13** — **metre and key are MOVEMENT facts, and the catalogue is canonical for them.**
+  Tempo is dropped entirely. The three were one open item (O4) on a wrong premise: that they
+  are file-level facts wanting a new home. They are neither one thing nor file facts, and
+  `vMovement` has been surfacing them as movement properties all along.
+
+  `tMovement` carries `time_num`, `time_den`, `key_sig` — the values in force at its start —
+  plus **`metre_authority`** ∈ {`catalogue`, `midi`}, in the idiom of the existing
+  `boundary_authority`, so no consumer has to guess which it is reading.
+
+  **Tempo is dropped, entire.** Operator: *"tempo is really a personal, performance thing."*
+  Measured: 111,497 events, 59 per file, **736 distinct values in one file**, changing inside
+  **1005 of 1226 movements (82%)**, with **988 instants where two tracks state different
+  tempi at once**. That is rubato and ritardandi painted in by a sequencer — the same species
+  as `control_change` and `pitch_bend`, and it goes with them. Nothing unrecoverable is lost:
+  `tFile.path` + `sha256` identify the file exactly.
+
+  **Metre changes and is modelled** — `tMovementMetre(movement, at_tick, num, den)`, 89 of
+  1226 movements (7.3%). Genuine cases are `4/4 → 3/4` (11), `4/4 → 2/4` (6), `3/4 → 4/4`
+  (3): French overtures, toccatas.
+
+  **Key does not, and is not.** Only 29 movements show a change and **23 of them involve
+  C major** — a sequencer resetting to zero accidentals, not a modulation. Of the 6 residue,
+  one is `G,Gm`, a Menuet I/II pair whose parallel-minor trio is a movement-splitting
+  question. `tMovement.key_sig` alone; the loader ignores a mid-movement reset to C.
+
+  **Catalogue-canonical is the destination, not today's state.** The catalogue's metre comes
+  from Humdrum kern editions — scholarly text, incomparably better evidence than a MIDI meta
+  event. But it cannot serve the rule yet: `time_sig` is on 33.2% of works and 49.4% of
+  movement records, only 190 movement records join a corpus movement at all, and **just 24 of
+  those carry a `time_sig` — 2% of the corpus**. Worse, the values are *aggregates*, exactly
+  as the catalogue's own header warns ("aggregated over every digitised movement of the
+  BWV"): 29 of 38 distinct work-level `time_sig` strings hold more than one metre
+  (`3/4; 4/4`, `12/8; 4/4`), as do 40 of 216 at movement level. A field reading `3/4; 4/4`
+  is a summary, not a metre, and a work-level metre cannot describe a suite whose four dances
+  have four.
+
+  So the rule is **interim**: the catalogue wins where it speaks (24 movements), the MIDI
+  fills the rest with numerator-1 events filtered out (finding **#0220**), and
+  `metre_authority` records which. Work-level `time_sig` / `score_keys` are summaries and
+  must never be read as a movement's metre. Filling the catalogue with movement-level,
+  single-valued key and metre from kern is a separate job (`workflow/todo.md`) — and note it
+  does not reach far on the sources already cited: those collections cover **166 of 1226
+  movements (14%)** and include no suite, partita, lute or organ work.
+
+- **E14** — of `tEncoding`'s 22 columns, **keep the verdict and drop the workings.** The
+  table stored a decision's *inputs* in perpetuity: eight quality metrics
+  (`onsets_displaced`, `duration_doubt`, `grid_class`, `gate_constant`, `tempo_events`,
+  `onset_dispersion`, `metre_reliable`, `nonbinary_durations`) computed once, used once, and
+  **read by nothing outside the build and its own three tests**. A decision's audit trail
+  belongs in a build report, not in the schema.
+
+  Gone with the entity: `ID`/`movement`/`source` (the movement *is* the file's movement),
+  `tick_lo`/`tick_hi` (E3), `tracks`/`channels` (E5, transport) with `notes` being
+  `COUNT(*)`, `junk_notes` (a rollup of `tNoteJunk`), `is_junk` (**7 rows of 1642**, and
+  `tSegmentReject` already exists), and `quality_stamp`/`canonical_stamp` (on top of the
+  row's own `derivation`). `tempo_events` is dead outright under E13.
+
+  **The verdict survives and moves to `tMovement`** as `preferred` + `preference_reason`.
+  It cannot be cheapened to a per-file rule: of the **406 movements that exist in more than
+  one file**, the `bwv*` family wins **238** and the named family **125**, so "always trust
+  collection X" would be wrong 31% of the time. Quality varies movement by movement inside
+  both collections. Selection had a job in 406 of 1233 movements at all — the other 820 are
+  `only_encoding` — and of those 406 the metrics decided 372, tied on 25 (`path_order`) and
+  deferred to `named_source` on 9.
+
+  `tMovement` therefore carries: `ordinal`, `title`, `time_num`, `time_den`, `key_sig`,
+  `metre_authority`, `preferred`, `preference_reason`.
+
+  *What this costs:* re-running selection means re-reading the files rather than re-sorting a
+  table. `canonical_reselect.py` exists for that and would re-read anyway, and
+  `tFile.path` + `sha256` pin the files exactly. Nothing else consumes the metrics.
+
+- **E15** — a movement's title is taken in the order **catalogue → MIDI track name →
+  filename**. No source covers the corpus, so the order is what matters, not a choice
+  between them. Coverage over 1226 canonical movements: filename **823 (67%)**, a `<...>`
+  title in the track-0 name **288 (23%)**, a catalogue movement record **184 (15%)**, and
+  **147 (12%)** have none of the three — an untitled movement is a real answer.
+
+  **The filename ranks last because it is the only source that makes no checkable claim
+  about what it is**, and it is the one that mislabelled four movements (#0217). It also
+  carries ordinal prefixes (`6.Gigue`) and typos (`Passagio`).
+
+  **The track name outranks it because it states its own identity and can therefore be
+  audited**: of the 288, **238 assert a BWV and ordinal that match the movement they sit
+  on**. Most of the 50 residue are not disagreements — `BWV.812/6 <Gigue>` on corpus
+  ordinal 5 is the name giving the *published* ordinal where the file merged Menuet I and II
+  — and genuine sloppiness is rare (`bwv0819a_03` claiming `BWV.819/3`). Where the name's
+  own claim contradicts the movement, the loader must report it rather than silently prefer
+  one.
+
+- **E16** — **the catalogue's shape falls out of `tWork → tMovement`, and `kind` disappears.**
+  The file becomes a list of works, each carrying `catalog` + `number` and a nested
+  `movements:` list whose `ordinal` *is* `tMovement.ordinal` (E2 as corrected). The nesting
+  is no longer a separate act of design; it is the entity model serialised. The join
+  `(catalog, number, ordinal)` needs no bridging rule, which is what #0218 was about.
+
+  Three consequences settle the leftovers:
+
+  **`kind: work` / `kind: movement` become position, not a field** — a record is a work
+  because it is top-level, a movement because it is under `movements:`.
+
+  **`kind: section` is dissolved into `tCatalog`.** It brought nothing: measured over its
+  251 records, **241 have no parent work record**, **0 carry a field their parent lacks**,
+  and **0 match a corpus `catalog_number`**. It is not a level — it is a junk drawer from
+  the markdown conversion. **230 of 251 carry `section: fragment`** with keys like `I 3`,
+  `II 42`, `N 213`, `deest`, `—`, which are not BWV numbers at all but rows from the other
+  Wikipedia tables: the BWV Anh. numbering, the N numbers, works outside the catalogue,
+  and unnumbered ones. Those are **works of their own catalogue** under POP D1, and the
+  mechanism already exists and is already used — `tWork` carries `BWV Anh` 20, `F` 4,
+  `Wq` 4, `H` 2. The only genuine sections-of-a-work are the eight Christmas Oratorio parts
+  (248I–VI), and the corpus does not key by them anyway: BWV 248's music sits under
+  `catalog_number = '248'` with no part level.
+
+  **Versions are handled by the movement**, confirming E12 from the other direction. Two
+  readings are two files with their own movement sets, so the difference lives at the
+  movement level and no version entity is wanted; `tFile.source` names *which* reading, and
+  that is the only part the movements do not carry. In this corpus the question is nearly
+  moot: we hold two *transcriptions of one reading* far more often than two readings. Of
+  the 34 versioned numbers with music only ~6 differ in movement content, and the only
+  works whose files disagree on movement count are BWV 526, 1029 and 1060 — three
+  single-movement files beside one whole-work file, not versions. Collapsing the catalogue's
+  version rows costs the per-version `key`/`scoring`/`date`, but under E11 only works with
+  music are captured and the lost readings are the ones we hold nothing for (BWV 4.1 is
+  *lost*), so nothing measurable goes.
+
+  **`genre` and `section` move into the schema**, because E11 requires it: 1940 of 2067
+  records carry a genre (59 distinct values) and all 2067 carry a section (16 values). Genre
+  is load-bearing — the genre taxonomy and the `composition_model` registry key off it —
+  and a catalogue field with no column is a field E11 cannot honour. `tWork` also regains
+  `work_key`, `scoring` and `composed`, which §2's first listing dropped by omission;
+  `catalogue_parse` has been producing all three on `CatalogueWork` all along.
+
+  **The relationship is one-way.** The DB is generated *from* the catalogue, never back:
+  **886 catalogue works have no music** and are not captured (E11), so the file is a
+  superset and a round-trip would silently lose two thirds of it.
+
 ---
 
 ## 5. Open
 
-- **O1 — the actuator explosion under E8.** Most of the 66 affected movements gain one or
-  two actuators, but the tail runs to 20, 24, 33, 37, and **one movement reaches 111**.
-  That is a file doing timbral effects with rapid program changes, and 111 "producers of
-  sound" models nothing. It wants inspecting as a junk-file candidate rather than a blanket
-  cap, but the loader needs an answer before it runs.
+*Ids are stable: a closed item keeps its number and is recorded as closed rather than
+letting the survivors renumber.*
 
-- **O2 — the 50 `unidentified` files** (185,816 notes). E10 absorbs `unsegmented`; these
-  have no work, and `tFile.work` is NOT NULL. Nullable work, a placeholder work, or held
-  out — undecided.
+- **O1 — CLOSED 2026-07-31.** Was: the actuator explosion under the first form of E8. The
+  explosion was organ registration read as instrument change; E8 was retracted and the
+  question no longer exists. No cap and no junk-file rule are needed.
 
-- **O3 — naming.** This document says `tFile` for the MIDI file so that "source" is free.
-  If `tSource` is kept instead, the catalogue-side word must change; they cannot both be
-  "source".
+- **O2 — CLOSED 2026-07-31.** Was: what to do with the 50 `unidentified` files (185,816
+  notes) given `tFile.work` is NOT NULL. Answer: **nothing in the model changes** — no
+  nullable work, no placeholder. The 50 are three unrelated groups, each with its own
+  answer:
 
-- **O4 — meta-events.** `tTempo`, `tTimeSignature` and `tKeySignature` hang off `tTrack`,
-  which dies. They are file-level facts at ticks and belong on `tFile` — but 18 / 26 / 103
-  files respectively carry them on more than one track, so the move needs a dedupe rule.
+  | group | files | notes | answer |
+  | --- | --- | --- | --- |
+  | catalogue gaps — BWV 541, 545, 706, 897 | 8 | 15,923 | recoverable; four catalogue rows fix it (finding **#0219**) |
+  | redundant anthologies — WTC I, 3-part Sinfonias | 2 | 53,874 | refused by E4; every constituent work is already encoded individually |
+  | Anna Magdalena Notebook, collection prefix defeated the matcher | 8 | 6,780 | filename parsing; 53 of that collection's 70 files encode fine |
+  | not Bach — J. C. Bach sonatas, Op. 16/17, Handel, Beethoven Op. 129 | ~32 | 109,239 | POP D1 — captured under their own catalogue when one exists; held out until then |
 
-- **O5 — title precedence.** `track_name` (E-rescue) and the catalogue (E11) can both name
-  a movement, and they disagree: measured over the 166 catalogue movement records added on
-  2026-07-30, 7 disagreed with the DB — 4 of them #0217's mislabels, 3 benign spelling
-  variants (`Corrente`/`Courante`, `Giga`/`Gigue`, a `Passagio` typo). A precedence rule is
-  needed, not a merge.
+- **O3 — CLOSED 2026-07-31.** The MIDI file entity is **`tFile`**, and `tSource` is retired.
+  The original reason (freeing "source" for the catalogue's manuscript versions) died with
+  E12; three grounds replaced it. E12 puts the reading label *on the file*, so the word is
+  wanted as an attribute — `tFile.source = 'altnickol'` reads, `tSource.source` does not.
+  In Bach scholarship a *source* is a manuscript or a print, not a MIDI file somebody
+  sequenced in 1997, and `vocabulary.md` does not protect the word (its three hits are two
+  "source of truth" and the `material-source` axis). And the churn is negligible: real usage
+  is 39 occurrences, all inside `src/corpus/tools/canonical/`, which this rework rewrites
+  wholesale — the 47-file first count was substring noise from `SubjectSource`,
+  `subject_source` and `MinedSubjectSource`, which is itself the argument that `tSource` is
+  not a searchable name.
+
+- **O4 — CLOSED 2026-07-31.** See **E13**. The premise was wrong: metre, key and tempo are
+  not one question and they are not file facts.
+
+- **O5 — CLOSED 2026-07-31.** See **E15**: catalogue → track name → filename. Measuring it
+  also exposed that E2's first form keyed `ordinal` to the file rather than the work, which
+  E2 now corrects.
+
+---
+
+**All five open items are closed.** What remains before this can be built is not a list of
+questions but the work itself: the loader rewrite, the certify gates named in §4 (E4's
+rejection rule, E5's actuator re-read, E13's numerator-1 filter), and the doc-drift register
+in §6. Findings **#0219** (four missing catalogue works) and **#0220** (numerator-1 metres)
+are independent of the rebuild and can land first.
 
 ---
 
