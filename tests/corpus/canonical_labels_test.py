@@ -1,4 +1,4 @@
-"""Phase 2 -- label windows: the only in-file segmentation (design S2d).
+"""Phase 2 -- label windows: the only in-file segmentation (POP section 2d).
 
 Split from canonical_segment_test at M008. Movement labels live on FOUR meta channels
 (marker, cue, lyric, text -- operator ruling 2026-07-28), which is why the junk filter
@@ -13,7 +13,8 @@ import mido
 
 from canonical_fixture import fresh_db, load_into, make_file, off, on
 from corpus.tools.canonical.segment_plan import MarkerRow, plan_marker_windows, usable_markers
-from corpus.tools.canonical.source_names import SourceName, load_movement_rules
+from corpus.tools.canonical.source_names import SourceName
+from corpus.tools.canonical.source_rules_load import load_movement_rules
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _RULES_PATH = os.path.normpath(os.path.join(

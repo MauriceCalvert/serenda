@@ -1,4 +1,4 @@
-"""Falsifiable tests for NCT-role classification (Tier 2, T3 / S3, E007). Each validator
+"""Falsifiable tests for NCT-role classification (Tier 2, T3 / SPEC section 3, E007). Each validator
 ships a reject fixture: a stepwise passing tone must be ``passing`` not ``chord``; a
 suspension must be prepared + strong + resolve down; a leapt dissonance is R015-flagged.
 """

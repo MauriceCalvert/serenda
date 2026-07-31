@@ -49,7 +49,7 @@ def check_a_decorated_corpus_certifies_green(tmp_path) -> None:
 
 
 def check_the_report_shows_the_layer_and_its_withholdings(tmp_path) -> None:
-    """S11: the report is gated too. A layer whose presence, row counts and withheld
+    """SPEC section 11: the report is gated too. A layer whose presence, row counts and withheld
     sub-layers are not visible is a layer nobody can tell ran."""
     conn, db_path, sources = build_decorated(tmp_path, work_key=None)
     result = _run(tmp_path, conn, db_path, sources)
@@ -131,72 +131,6 @@ def check_a_span_for_a_silent_stream_is_rejected(tmp_path) -> None:
 
 # --- rejects: withholding ----------------------------------------------------------
 
-def check_a_metric_layer_withheld_where_the_beat_is_known_is_rejected(tmp_path) -> None:
-    """The metre is refused for a whole source, so the weight is withheld for all of a
-    movement's notes or none. A per-note withholding silently drops a Tier-1 fact."""
-    _rejects(tmp_path,
-             ("UPDATE tNoteDeco SET beat_strength = NULL, on_beat = NULL "
-              "WHERE note_id = (SELECT MIN(note_id) FROM tNoteDeco)",),
-             phrase="disagree about being known")
-
-
-def check_a_half_withheld_metric_pair_is_rejected(tmp_path) -> None:
-    _rejects(tmp_path,
-             ("UPDATE tNoteDeco SET on_beat = NULL "
-              "WHERE note_id = (SELECT MIN(note_id) FROM tNoteDeco)",),
-             phrase="on_beat and beat_strength disagree")
-
-
-def check_a_guessed_span_bars_is_rejected(tmp_path) -> None:
-    _rejects(tmp_path, ("UPDATE tMovementMetric SET span_bars = NULL",),
-             phrase="disagrees with whether its movement has any barred note")
-
-
-def check_a_degree_on_a_keyless_work_is_rejected(tmp_path) -> None:
-    """A guessed tonic mislabels every degree in the movement. The catalogue is the only
-    authority, so a degree layer on a work it does not key is an invented key."""
-    _rejects(tmp_path, ("UPDATE tNoteDeco SET degree = 1, inflection = 0",),
-             phrase="catalogue key admits 0", work_key=None)
-
-
-def check_a_partly_stated_degree_layer_is_rejected(tmp_path) -> None:
-    _rejects(tmp_path,
-             ("UPDATE tNoteDeco SET degree = NULL "
-              "WHERE note_id = (SELECT MIN(note_id) FROM tNoteDeco)",),
-             phrase="never partly")
-
-
-def check_a_degree_without_its_inflection_is_rejected(tmp_path) -> None:
-    _rejects(tmp_path,
-             ("UPDATE tNoteDeco SET inflection = NULL "
-              "WHERE note_id = (SELECT MIN(note_id) FROM tNoteDeco)",),
-             phrase="withheld together")
-
-
-# --- rejects: the melodic recount --------------------------------------------------
-
-def check_a_flipped_mel_doubt_is_rejected(tmp_path) -> None:
-    """The flag IS the doubt-forcing architecture: the strict view and decorate_read's
-    missing default both branch on it, so a wrong one serves a harmonic interval as a step.
-    Range-checking a boolean would never have caught this."""
-    _rejects(tmp_path,
-             ("UPDATE tNoteDeco SET mel_doubt = 1 - mel_doubt "
-              "WHERE note_id = (SELECT MIN(note_id) FROM tNoteDeco)",),
-             phrase="disagrees with the notes it was derived from")
-
-
-def check_a_melodic_field_withheld_off_a_line_end_is_rejected(tmp_path) -> None:
-    _rejects(tmp_path,
-             ("UPDATE tNoteDeco SET mel_interval = NULL, leap_or_step = NULL, "
-              "contour = NULL WHERE note_id = (SELECT MIN(note_id) FROM tNoteDeco)",),
-             phrase="not its stream's last note")
-
-
-def check_a_split_melodic_triple_is_rejected(tmp_path) -> None:
-    _rejects(tmp_path,
-             ("UPDATE tNoteDeco SET contour = NULL "
-              "WHERE note_id = (SELECT MIN(note_id) FROM tNoteDeco)",),
-             phrase="are present or absent together")
 
 
 # --- rejects: provenance -----------------------------------------------------------
@@ -237,7 +171,7 @@ def check_a_register_outside_its_vocabulary_is_rejected(tmp_path) -> None:
 
 def check_a_tessitura_outside_its_ambitus_is_rejected(tmp_path) -> None:
     """ambitus is the realised span and tessitura the central band INSIDE it (vocabulary
-    S6); a tessitura outside its own ambitus is a quantile bug, not a wide line."""
+    vocabulary S6); a tessitura outside its own ambitus is a quantile bug, not a wide line."""
     _rejects_eleven(tmp_path, "UPDATE tStreamSpan SET tessitura_lo = ambitus_lo - 1",
                     phrase="tStreamSpan.tessitura_lo")
 

@@ -47,7 +47,7 @@ from corpus.tools.canonical.canonical_select import select_preferred
 from corpus.tools.canonical.instrument_map import load_instrument_map
 from corpus.tools.canonical.load_pass import load_paths
 from corpus.tools.canonical.movement_quality import measure_quality
-from corpus.tools.canonical.source_names import load_movement_rules
+from corpus.tools.canonical.source_rules_load import load_movement_rules
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("canonical_build")

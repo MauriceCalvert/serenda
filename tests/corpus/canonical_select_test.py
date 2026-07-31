@@ -1,8 +1,10 @@
 """Phases 5-6 -- the quality vector and the declarative selection engine.
 
-Two rejects carry the most weight. S14: a rule keying on a raw count is refused at
-LOAD, because an encoding with a written-out repeat must not read as richer. S10.5: an
-operator pin survives recomputation -- the whole point of a hand-pinned choice.
+Two rejects carry the most weight. SPEC section 14: a rule keying on a raw count is
+refused at LOAD, because an encoding with a written-out repeat must not read as richer.
+And the operator pin survives recomputation -- the whole point of a hand-pinned choice.
+(That second one was cited as an invariant number until 2026-08-01; the entity-model
+rewrite renumbered section 10, so a live and unrelated invariant now holds it.)
 
 RE-KEYED ONTO THE ENTITY MODEL. The verdict is `tMovement.preferred` +
 `preference_reason` (E14); `tEncoding.is_canonical` is gone with the table. The set the
@@ -52,7 +54,7 @@ def check_quality_ranking_prefers_the_cleaner_encoding() -> None:
 
 
 def check_a_written_out_repeat_does_not_win_on_length() -> None:
-    """S14, made falsifiable: the same music written out twice has twice the notes
+    """SPEC section 14, made falsifiable: the same music written out twice has twice the notes
     AND twice the doubtful ones. Per note the two are identical, so the ratio must
     tie and a later rule must decide -- a RAW count key would hand it to the longer
     one. The named_source rule settles it here, proving the counts did not."""
@@ -150,7 +152,8 @@ def check_exactly_one_movement_of_the_set_is_preferred(tmp_path) -> None:
 
 
 def check_operator_pin_beats_quality_and_survives_a_rerun(tmp_path) -> None:
-    """S10.5: a RECOMPUTATION over the unchanged pins file never moves the pin, even
+    """An operator pin is immune to recomputation: over the unchanged pins file it never
+    moves, even
     with --adopt, and never leaves a second preferred movement behind."""
     conn, bare, _rival = _two_file_work(tmp_path)
     pins = _pins(tmp_path, path=bare)

@@ -1,4 +1,4 @@
-"""Falsifiable tests for T5 cell mining + distinctiveness (Tier 2, T5 / S3, E007)."""
+"""Falsifiable tests for T5 cell mining + distinctiveness (Tier 2, T5 / SPEC section 3, E007)."""
 from __future__ import annotations
 
 from corpus.tools.canonical.interpret_cells import Occurrence, cells, idf, label

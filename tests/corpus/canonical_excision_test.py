@@ -1,4 +1,4 @@
-"""The voice EXCISION (operator ruling 2026-07-29, SPEC S4a) as a falsifiable gate.
+"""The voice EXCISION (operator ruling 2026-07-29, SPEC section 4a) as a falsifiable gate.
 
 The ruling is an ABSENCE: no tVoice table, no tNote.voice, no voice count on the
 movement, no voice_stamp, no phase 3. An absence needs a checker more than a presence does --
@@ -46,7 +46,7 @@ def check_the_schema_exposes_no_voice_surface(tmp_path) -> None:
     back into a socket someone fills."""
     conn = _corpus_with_views(tmp_path)
     assert _voice_surface(conn) == [], (
-        "the canonical schema has re-grown a voice surface; SPEC S4 says the corpus "
+        "the canonical schema has re-grown a voice surface; SPEC section 4 says the corpus "
         "records actuators and streams, and infers no lines")
 
 
@@ -63,7 +63,7 @@ def check_the_selection_engine_knows_no_voice_criterion() -> None:
     """`most_voices` ranked a count of INFERRED lines and decided 0 of 1,226
     selections. A rule table naming it must now be REFUSED at load, not silently
     ignored -- a criterion that vanishes without a word is how the 223-piece kill
-    happened (SPEC S4)."""
+    happened (SPEC section 4)."""
     from corpus.tools.canonical.selection_engine import RANKABLE, _KINDS
     assert "most_voices" not in _KINDS
     assert "voices" not in RANKABLE

@@ -1,4 +1,4 @@
-"""Falsifiable tests for the Tier-2 harmonic grid (Tier 2, T2 / S3, E007)."""
+"""Falsifiable tests for the Tier-2 harmonic grid (Tier 2, T2 / SPEC section 3, E007)."""
 from __future__ import annotations
 
 from corpus.tools.canonical.interpret_chords import best_chord

@@ -2,7 +2,7 @@
 id: 208
 slug: canonical-code-comments-cite-retired-section-form
 severity: low
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical
 rules: []
 blocked_by: []
@@ -152,3 +152,44 @@ construction -- so the violation is genuinely pre-existing and not caused here.
 **Still open, therefore:** those three files, the four cross-document citations
 (`vocabulary S6` x3, `axes.md S3a`) that are correctly left because only SPEC and POP retired
 the form, and the 32 occurrences under `tests/corpus/`. Disposition stays **open**.
+
+## Closed 2026-08-01 -- the deferred three split, and the test battery swept
+
+The residue recorded above is gone. Across `src/corpus/tools/canonical/` and `tests/corpus/`
+the only `Sn` citations left are **six, all pointing at OTHER documents** -- `vocabulary S6`
+(x4) and `axes.md S3a` (x2). Those stay on purpose: only SPEC and POP retired the form, and it
+is still the live convention for every other document in the project (`src/output/spelling.py`
+cites `notation_output.md S4`, and the form appears across roughly 200 files). Retiring it
+repo-wide is a separate, much larger sweep and belongs to its own finding.
+
+**The three deferred files were split rather than left.** Each carried a pre-existing M008, so
+landing their comment fixes obliged the splits -- and the seams were real, not cuts at
+statement 80:
+
+| module | was | now |
+|---|---|---|
+| `certify_decoration.py` | 111 | 63, plus `certify_withholding.py` (the three "does the layer decline CLEANLY" gates) and `certify_decoration_report.py` (counts a human reads, not verdicts) |
+| `certify_interpret.py` | 98 | 70, plus `certify_harmony.py` (home anchor, leading tone, final cadence -- "is this possible music", against the structural questions left behind) |
+| `source_names.py` | 81 | 59, plus `source_rules_load.py` (A008: the one function that reads a file, apart from the pure filename parsing) |
+
+`tests/corpus/certify_decoration_test.py` split with its module, along the same seam.
+
+Three shared names fell out of the splits, and each went to the module that already owned the
+concept rather than to whichever half asked first -- both halves needed them, so either
+importing from the other would have been a cycle: `scalar` and `DECORATION_INVARIANT` /
+`INTERPRETATION_INVARIANT` to `certify_types` (which defines `Violation`, the thing that takes
+an invariant number), and `deco_stamps` to `decorate_schema` (which defines `DECO_TABLES`, the
+roster it queries).
+
+### The retired-invariant trap bit again, in the tests
+
+Three test citations named section-10 invariants that the entity-model rewrite **renumbered
+away**, and whose numbers live unrelated invariants now hold -- `S10.4` ("identity, not
+sequence", where invariant 4 is now "no unit metre"), `S10.9` (junk-vs-doubt, now invariant 2)
+and `S10.5` (the operator pin, now "one preferred reading per set"). Repointing them by number
+would have produced comments that read correctly and say something false, which is worse than
+a visibly stale one. Each now names the RULE, and says the number was retired.
+
+440 corpus checks green; lawcheck clean on every changed file, and the four new modules verified
+under a forced post-cutoff gate rather than relying on their being invisible to it until
+committed.

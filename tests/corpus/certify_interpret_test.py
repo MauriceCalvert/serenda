@@ -47,7 +47,7 @@ def check_an_interpreted_corpus_certifies_green(tmp_path) -> None:
 
 
 def check_the_report_shows_the_layer_and_its_verify_tail(tmp_path) -> None:
-    """S11: the report is gated too. A layer whose coverage and verify tail are invisible is a
+    """SPEC section 11: the report is gated too. A layer whose coverage and verify tail are invisible is a
     layer nobody can tell ran, let alone ran well."""
     conn, db_path, sources = build_interpreted(tmp_path)
     result = _run(tmp_path, conn, db_path, sources)

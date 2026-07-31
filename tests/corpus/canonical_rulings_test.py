@@ -14,7 +14,8 @@ import os
 from canonical_fixture import RAN_AT, fresh_db, load_into, make_file, off, on, prefer_all
 from corpus.tools.canonical import canonical_views
 from corpus.tools.canonical.canonical_quantise import quantise_all
-from corpus.tools.canonical.source_names import load_movement_rules, parse_source_name
+from corpus.tools.canonical.source_names import parse_source_name
+from corpus.tools.canonical.source_rules_load import load_movement_rules
 from corpus.tools.canonical.work_identify import resolve_work
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -147,7 +148,7 @@ def check_vmovement_exposes_the_doubt_ratio(tmp_path) -> None:
 
 
 def check_each_strict_view_withholds_at_its_own_level(tmp_path) -> None:
-    """D10 as a QUERY (S1.1: clean is a named selection, not a smaller copy) -- but
+    """D10 as a QUERY (SPEC section 1 clause 1: clean is a named selection, not a smaller copy) -- but
     aggregate and per-note are DIFFERENT questions.
 
     An over-budget encoding drops out of vMovementStrict, because the movement is the

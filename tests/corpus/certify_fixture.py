@@ -1,7 +1,7 @@
 """Helpers for the certify battery (not collected: no _test suffix).
 
 Some invariants restate a constraint the SCHEMA already enforces -- a duplicate
-ordinal, a preferred movement with a NULL reason. Spec S11 requires those rejects to be
+ordinal, a preferred movement with a NULL reason. SPEC section 11 requires those rejects to be
 built against a CONSTRAINT-STRIPPED database: the gate must catch them even where the
 belt normally holds, because a real corruption arrives through a path that never met
 the constraint (a hand-edited DB, a partial restore, a schema migration).

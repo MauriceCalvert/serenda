@@ -1,6 +1,6 @@
 """Shared helpers for the canonical-loader test battery (not collected: no _test suffix).
 
-Fixtures are SYNTHETIC MIDI written in-test with mido (spec S11): a test whose fixture
+Fixtures are SYNTHETIC MIDI written in-test with mido (SPEC section 11): a test whose fixture
 is a build artefact dies with that artefact. ``load_fixture`` saves the tracks to a
 real file (mido appends end_of_track on save, exactly as real encoders do) and loads
 it into an in-memory canonical DB with a FIXED ran_at, so re-load comparisons are
@@ -18,7 +18,8 @@ from corpus.tools.canonical.file_plan import plan_file
 from corpus.tools.canonical.file_writer import write_file
 from corpus.tools.canonical.instrument_map import load_instrument_map
 from corpus.tools.canonical.midi_load.source_reader import read_source
-from corpus.tools.canonical.source_names import SourceName, load_movement_rules
+from corpus.tools.canonical.source_names import SourceName
+from corpus.tools.canonical.source_rules_load import load_movement_rules
 from corpus.tools.canonical.work_identify import populate_instruments
 
 import os

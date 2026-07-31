@@ -11,6 +11,8 @@ and the report itself is gated by an accept fixture (SPEC section 11).
 """
 from __future__ import annotations
 
+import sqlite3
+
 from dataclasses import dataclass
 
 
@@ -29,3 +31,22 @@ class CertifyResult:
     @property
     def green(self) -> bool:
         return not self.violations
+
+
+# The decoration layer's certify invariant number. Here rather than in `certify_decoration`
+# because that module split its withholding gates out (#0208) and both halves raise under it;
+# either importing from the other would be a cycle, and `Violation` -- which takes it -- is
+# already defined in this module.
+DECORATION_INVARIANT: int = 13
+# The Tier-2 interpretation layer's, for the same reason: `certify_interpret`
+# split its harmonic gates out and both halves raise under it.
+INTERPRETATION_INVARIANT: int = 14
+
+
+def scalar(conn: sqlite3.Connection, sql: str) -> int:
+    """The single integer a COUNT/scalar query returns.
+
+    Shared by the certify halves rather than defined in each (A007): when
+    `certify_decoration` split its report surface out (#0208) both sides needed it, and the
+    obvious home -- either half importing from the other -- would have been a cycle."""
+    return int(conn.execute(sql).fetchone()[0])

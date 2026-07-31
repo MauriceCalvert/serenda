@@ -171,3 +171,14 @@ def present_tables(conn: sqlite3.Connection) -> frozenset[str]:
     live = {str(name) for (name,) in conn.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table'")}
     return frozenset(live & set(DECO_TABLES))
+
+
+def deco_stamps(conn: sqlite3.Connection) -> set[int]:
+    """Every derivation id the decoration layer's rows carry.
+
+    Lives beside `DECO_TABLES` rather than in either certify half (A007): when
+    `certify_decoration` split (#0208) both the derivation CHECK and the report needed it, and
+    either half importing from the other would have been a cycle. It is a fact about the
+    decoration tables, so it belongs with their roster."""
+    return {int(d) for table in DECO_TABLES
+            for (d,) in conn.execute(f"SELECT DISTINCT derivation FROM {table}")}

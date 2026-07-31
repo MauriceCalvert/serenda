@@ -1,4 +1,4 @@
-"""Falsifiable tests for cadence classification (Tier 2, T4 / S3, E007). Each type ships a
+"""Falsifiable tests for cadence classification (Tier 2, T4 / SPEC section 3, E007). Each type ships a
 reject fixture that removes one requirement and asserts the label changes."""
 from __future__ import annotations
 

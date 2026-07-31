@@ -1,4 +1,4 @@
-"""Falsifiable checks for the decoration read edge (E007, spec S4a + S13).
+"""Falsifiable checks for the decoration read edge (E007, SPEC sections 4a and 13).
 
 Two properties, each with reject fixtures:
 

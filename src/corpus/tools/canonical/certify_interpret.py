@@ -39,7 +39,11 @@ from __future__ import annotations
 
 import sqlite3
 
-from corpus.tools.canonical.certify_types import Violation
+from corpus.tools.canonical.certify_harmony import (_check_dominant_leading_tone,
+                                                    _check_final_cadence,
+                                                    _check_home_anchor)
+from corpus.tools.canonical.certify_types import (INTERPRETATION_INVARIANT,
+                                                  Violation)
 from corpus.tools.canonical.decorate_key import parse_key
 from corpus.tools.canonical.decorate_music import name_to_pc
 from corpus.tools.canonical.interpret_cells import label as cell_label
@@ -49,7 +53,6 @@ from corpus.tools.canonical.interpret_class import (FORM_VOCABULARY, IDIOM_VOCAB
 from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES, present_tables
 from corpus.tools.canonical.interpret_theme import MOVEMENT_ROLES
 
-INVARIANT = 14
 # Built FROM the vocabulary rather than spelled out again: a role added to `interpret_theme`
 # must move this gate with it, or the gate silently stops gating (the `_in` lesson).
 _MOVEMENT_ROLE_SQL = ", ".join(f"'{role}'" for role in sorted(MOVEMENT_ROLES))
@@ -79,7 +82,7 @@ def check_interpretation(conn: sqlite3.Connection) -> tuple[list[Violation], lis
                     "interpretation is stored and invariant 14 checked nothing"]
     missing = sorted(set(INTERPRET_TABLES) - present)
     if missing:
-        return [Violation(invariant=INVARIANT, subject="Tier-2 layer", message=(
+        return [Violation(invariant=INTERPRETATION_INVARIANT, subject="Tier-2 layer", message=(
             f"is PARTIAL: {len(present)} of {len(INTERPRET_TABLES)} tables exist, missing "
             f"{missing}. Re-run canonical_interpret over this DB"))], [
             f"Tier-2 layer: PARTIAL, {sorted(present)} present"]
@@ -94,53 +97,6 @@ def check_interpretation(conn: sqlite3.Connection) -> tuple[list[Violation], lis
     return found, _reports(conn)
 
 
-def _check_home_anchor(conn: sqlite3.Connection) -> list[Violation]:
-    """A catalogued key must BE the movement's opening key area (compared by pitch class)."""
-    found = []
-    for movement, work_key, key, mode in conn.execute(
-            "SELECT m.ID, w.work_key, "
-            "(SELECT k.key FROM tKeyArea k WHERE k.movement = m.ID ORDER BY k.bar_lo LIMIT 1), "
-            "(SELECT k.mode FROM tKeyArea k WHERE k.movement = m.ID ORDER BY k.bar_lo LIMIT 1) "
-            "FROM vMovement m JOIN tWork w ON w.ID = m.work"):
-        catalogue = parse_key(work_key)
-        if catalogue is None or key is None:
-            continue                     # no catalogue key, or the layer was withheld: both legal
-        if name_to_pc(str(key).split()[0]) != catalogue[0] or str(mode) != catalogue[1]:
-            found.append(Violation(invariant=INVARIANT, subject=f"movement {movement}",
-                                   message=(
-                f"opens in key area {key!r} but its catalogue key is {work_key!r}. The home key "
-                f"is TAKEN from the catalogue, not detected (operator ruling 2026-07-22), so a "
-                f"disagreement means the anchoring did not run -- the detector is grading "
-                f"itself")))
-    return found
-
-
-def _check_dominant_leading_tone(conn: sqlite3.Connection) -> list[Violation]:
-    """Every `dominant` span contains its local leading tone."""
-    bad = [(local_key, root, quality) for local_key, root, quality in conn.execute(
-        "SELECT local_key, root_pc, quality FROM tHarmony WHERE function = 'dominant'")
-        if (name_to_pc(str(local_key).split()[0]) - 1) % 12
-        not in chord_pcs(int(root), str(quality))]
-    if not bad:
-        return []
-    return [Violation(invariant=INVARIANT, subject="tHarmony", message=(
-        f"labels {len(bad)} span(s) 'dominant' whose chord does not contain the local leading "
-        f"tone (first: {bad[0]}). The function rule requires it, so this cannot happen unless "
-        f"the rule and the stored labels have diverged -- and in minor it is what stops a "
-        f"natural-subtonic triad reading as a dominant"))]
-
-
-def _check_final_cadence(conn: sqlite3.Connection) -> list[Violation]:
-    """Exactly one is_final cadence per movement that has any (D017)."""
-    bad = int(conn.execute(
-        "SELECT COUNT(*) FROM (SELECT movement FROM tCadence GROUP BY movement "
-        "HAVING SUM(is_final) != 1)").fetchone()[0])
-    if not bad:
-        return []
-    return [Violation(invariant=INVARIANT, subject="tCadence", message=(
-        f"gives {bad} movement(s) other than exactly one is_final cadence. A movement closes "
-        f"once; 'unknown' is the type for an unrecognised close, never a missing row, so the "
-        f"verify tail stays countable"))]
 
 
 def _check_distinctiveness(conn: sqlite3.Connection) -> list[Violation]:
@@ -155,11 +111,11 @@ def _check_distinctiveness(conn: sqlite3.Connection) -> list[Violation]:
                             (witnesses,)).fetchone()[0])
     found = []
     if bad:
-        found.append(Violation(invariant=INVARIANT, subject="tCell", message=(
+        found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject="tCell", message=(
             f"stores a distinctiveness label on {bad} cell(s) that disagrees with the df rule "
             f"over {witnesses} witness movements -- the threshold moved without the labels")))
     if over:
-        found.append(Violation(invariant=INVARIANT, subject="tCell", message=(
+        found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject="tCell", message=(
             f"has {over} cell(s) whose df exceeds the {witnesses} movements that carry any cell "
             f"at all; df counts DISTINCT movements, so it cannot")))
     return found
@@ -185,16 +141,16 @@ def _check_themes(conn: sqlite3.Connection) -> list[Violation]:
         f"(x.role IN ({_MOVEMENT_ROLE_SQL}))").fetchone()[0])
     found = []
     if heads:
-        found.append(Violation(invariant=INVARIANT, subject="tTheme", message=(
+        found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject="tTheme", message=(
             f"gives {heads} movement(s) other than exactly one head. Every entry is a "
             f"restatement OF something, so a movement with entries and no single head has "
             f"nothing they restate")))
     if orphans:
-        found.append(Violation(invariant=INVARIANT, subject="tTheme", message=(
+        found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject="tTheme", message=(
             f"has {orphans} non-head row(s) whose ref span is not its movement's head span -- "
             f"the reference points at a figure that was never labelled the head")))
     if sited:
-        found.append(Violation(invariant=INVARIANT, subject="tTheme.actuator", message=(
+        found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject="tTheme.actuator", message=(
             f"disagrees with the role on {sited} row(s): a movement-scoped role "
             f"({sorted(MOVEMENT_ROLES)}) must carry NO actuator and every other role must carry "
             f"one. A stream named on a movement-wide label is a location the label does not "
@@ -209,7 +165,7 @@ def _check_classes(conn: sqlite3.Connection) -> list[Violation]:
         "SELECT COUNT(*) FROM vMovement m WHERE NOT EXISTS "
         "(SELECT 1 FROM tMovementClass c WHERE c.movement = m.ID)").fetchone()[0])
     if uncovered:
-        found.append(Violation(invariant=INVARIANT, subject="tMovementClass", message=(
+        found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject="tMovementClass", message=(
             f"leaves {uncovered} movement(s) unclassified. Every movement gets a row -- the "
             f"texture and idiom axes survive a withheld metre, and the form axis says so through "
             f"its confidence; an absent row cannot be told from a pass that never reached it")))
@@ -218,7 +174,7 @@ def _check_classes(conn: sqlite3.Connection) -> list[Violation]:
         bad = [str(v) for (v,) in conn.execute(
             f"SELECT DISTINCT {column} FROM tMovementClass") if str(v) not in vocabulary]
         if bad:
-            found.append(Violation(invariant=INVARIANT,
+            found.append(Violation(invariant=INTERPRETATION_INVARIANT,
                                    subject=f"tMovementClass.{column}", message=(
                 f"holds {sorted(bad)}, outside its declared vocabulary "
                 f"{sorted(vocabulary)} -- a consumer switching on this column would fall "
@@ -228,7 +184,7 @@ def _check_classes(conn: sqlite3.Connection) -> list[Violation]:
         "OR idiom_conf NOT BETWEEN 0 AND 1 OR texture_conf NOT BETWEEN 0 AND 1 "
         "OR confidence NOT BETWEEN 0 AND 1").fetchone()[0])
     if out_of_range:
-        found.append(Violation(invariant=INVARIANT, subject="tMovementClass", message=(
+        found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject="tMovementClass", message=(
             f"has {out_of_range} row(s) with a confidence outside 0..1; a confidence is what a "
             f"consumer thresholds, so one outside the range silently passes or fails every "
             f"threshold")))
@@ -243,7 +199,7 @@ def _check_cascade(conn: sqlite3.Connection) -> list[Violation]:
             f"SELECT COUNT(DISTINCT x.movement) FROM {layer} x WHERE NOT EXISTS "
             f"(SELECT 1 FROM {upstream} u WHERE u.movement = x.movement)").fetchone()[0])
         if stray:
-            found.append(Violation(invariant=INVARIANT, subject=layer, message=(
+            found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject=layer, message=(
                 f"has rows for {stray} movement(s) with no {upstream} row. Withholding cascades "
                 f"DOWNWARD -- no metre, no bars, no key areas, no harmony -- so a row here "
                 f"without its input is a layer that ran on nothing and labelled it anyway")))
@@ -256,7 +212,7 @@ def _check_snapshot(conn: sqlite3.Connection) -> list[Violation]:
     for table in INTERPRET_TABLES:
         dates = [str(d) for (d,) in conn.execute(f"SELECT DISTINCT run_date FROM {table}")]
         if len(dates) > 1:
-            found.append(Violation(invariant=INVARIANT, subject=table, message=(
+            found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject=table, message=(
                 f"carries {len(dates)} run_dates {sorted(dates)}. The pass rebuilds the whole "
                 f"layer, so a second date means rows survived an earlier snapshot and the table "
                 f"now mixes two calibrations of labels that are compared with each other")))
@@ -264,7 +220,7 @@ def _check_snapshot(conn: sqlite3.Connection) -> list[Violation]:
 
 
 def _reports(conn: sqlite3.Connection) -> list[str]:
-    """The legal states of a present Tier-2 layer, made visible (S11 gates the report too)."""
+    """The legal states of a present Tier-2 layer, made visible (SPEC section 11 gates the report too)."""
     counts = ", ".join(f"{t}={int(conn.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0])}"
                        for t in INTERPRET_TABLES)
     dates = sorted({str(d) for (d,) in conn.execute("SELECT DISTINCT run_date FROM tCell")})

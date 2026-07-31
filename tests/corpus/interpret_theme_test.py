@@ -1,4 +1,4 @@
-"""Falsifiable tests for T5 thematic detection (Tier 2, T5 / S3, E007)."""
+"""Falsifiable tests for T5 thematic detection (Tier 2, T5 / SPEC section 3, E007)."""
 from __future__ import annotations
 
 from corpus.tools.canonical.interpret_theme import Match, head_ivs, is_shapely, restatements

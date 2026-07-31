@@ -5,7 +5,7 @@ drew for itself: it carried `# --- the quality vector ---` and `# --- the rules 
 section markers, and those two sections are about MEASURING an encoding, while the rest is
 about RANKING measured candidates. Two questions, two modules.
 
-The heaviest reject here is S14: a rule keying on a raw count is refused at LOAD, because
+The heaviest reject here is SPEC section 14: a rule keying on a raw count is refused at LOAD, because
 an encoding with a written-out repeat must not read as richer than one with a repeat sign.
 """
 from __future__ import annotations
@@ -53,8 +53,8 @@ def check_is_junk_flips_only_above_the_budget(tmp_path) -> None:
 
 
 def check_release_doubt_never_counts_toward_junk(tmp_path) -> None:
-    """S10.9's reject: a real note read imperfectly is not a note that should not
-    sound."""
+    """The junk/doubt exclusivity reject (SPEC section 10 invariant 2): a real note read
+    imperfectly is not a note that should not sound."""
     conn, quality = _measured(tmp_path, tracks=[[on(60), on(60, t=240), off(60, t=240)]])
     assert (quality[1].junk_notes, quality[1].is_junk) == (0, 0)
     assert conn.execute("SELECT COUNT(*) FROM tNoteReleaseDoubt").fetchone()[0] == 1
@@ -75,7 +75,7 @@ def check_grid_class_is_coarse_when_every_onset_is_binary(tmp_path) -> None:
 
 
 def check_rules_refuse_a_raw_count_key(tmp_path) -> None:
-    """REJECT (S14): written-out repeats must not make an encoding look richer."""
+    """REJECT (SPEC section 14): written-out repeats must not make an encoding look richer."""
     path = str(tmp_path / "rules.yaml")
     with open(path, "w", encoding="ascii") as handle:
         handle.write("rules:\n  - reason: quantise_quality\n    kind: ranked\n"

@@ -75,7 +75,7 @@ def check_ensure_corpus_skips_non_legacy_db(tmp_path) -> None:
 
 
 def check_ensure_db_refuses_bach_target(tmp_path) -> None:
-    # bach.db is retired read-only (spec S12); it may be the read-only REFERENCE but
+    # bach.db is retired read-only (SPEC section 12); it may be the read-only REFERENCE but
     # never the write target -- even via a non-default --reference sweep, and even
     # though it carries the legacy tPiece schema.
     ref_path = str(tmp_path / "telemann.db")

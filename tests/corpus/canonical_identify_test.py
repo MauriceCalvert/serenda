@@ -1,4 +1,4 @@
-"""Phase 1 -- catalogue parsing, tWork population, filename keying (design S1).
+"""Phase 1 -- catalogue parsing, tWork population, filename keying (POP section 1).
 
 Each check pins a rule against the trap it exists to defeat, and every trap is a
 MEASURED case from the real corpus: the paren cross-reference (8 files), the
@@ -13,7 +13,8 @@ import pytest
 
 from canonical_fixture import fresh_db
 from corpus.tools.canonical.catalogue_parse import parse_catalogue
-from corpus.tools.canonical.source_names import load_movement_rules, parse_source_name
+from corpus.tools.canonical.source_names import parse_source_name
+from corpus.tools.canonical.source_rules_load import load_movement_rules
 from corpus.tools.canonical.work_identify import populate_works, resolve_work
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

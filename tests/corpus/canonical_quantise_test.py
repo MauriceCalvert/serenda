@@ -66,7 +66,7 @@ def check_off_grid_onset_is_flagged_not_moved() -> None:
 
 
 def check_offset_always_equals_rawoffset(tmp_path) -> None:
-    """Ticks are exact, so nothing is ever snapped (design S4a)."""
+    """Ticks are exact, so nothing is ever snapped (POP section 4a)."""
     conn = load_fixture(tmp_path, tracks=[[
         on(60, t=7), off(60, t=113), on(62, t=3), off(62, t=477)]], ppq=_PPQ)
     rows = _quantised(conn)

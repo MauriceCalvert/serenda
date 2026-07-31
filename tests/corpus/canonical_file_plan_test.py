@@ -19,7 +19,8 @@ from corpus.tools.canonical.file_plan import FilePlan, FileReject, plan_file
 from corpus.tools.canonical.load_pass import _shift_groups
 from corpus.tools.canonical.instrument_map import load_instrument_map
 from corpus.tools.canonical.midi_load.load_rows import ChunkRows, NoteRow, SourceParse
-from corpus.tools.canonical.source_names import load_movement_rules, parse_source_name
+from corpus.tools.canonical.source_names import parse_source_name
+from corpus.tools.canonical.source_rules_load import load_movement_rules
 
 _PKG = os.path.normpath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
@@ -147,7 +148,7 @@ def check_no_instrument_row_where_the_file_named_none() -> None:
 # they move rather than die with their old harness.
 
 def check_ordinal_gaps_are_legal_and_never_renumbered() -> None:
-    """BWV147 exists in the sources only as movement 10 (S10.4: identity, not sequence).
+    """BWV147 exists in the sources only as movement 10 (the ordinal is IDENTITY, not sequence -- the invariant that said so was renumbered away by the entity-model rewrite, so it is named rather than cited).
     A build that renumbered it to 1 would re-key everything the day a fuller source
     landed. Under E2 the ordinal is the movement's position in the WORK, which is what
     makes the gap meaningful rather than an index to be compacted."""

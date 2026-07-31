@@ -1,4 +1,4 @@
-"""Filename parsing for both source families (population design S1b / S2a).
+"""Filename parsing for both source families (POP sections 1b and 2a).
 
 Pure: a filename plus the loaded rules yields a SourceName; nothing here touches the
 DB or the disk. The rules are DATA (movement_rules.yaml) and are validated on load --
@@ -18,7 +18,6 @@ import os
 import re
 from dataclasses import dataclass
 
-import yaml
 
 from corpus.tools.canonical.foreign_names import foreign_key, foreign_number
 from corpus.tools.canonical.ordinal_names import descriptive_ordinal
@@ -67,32 +66,6 @@ class SourceName:
     sub_position: str = ""       # a SUB-movement letter ('4a.Sarabande') -- POP D3
 
 
-def load_movement_rules(path: str) -> MovementRules:
-    assert os.path.isfile(path), f"movement rules not found: {path!r}"
-    with open(path, encoding="utf-8") as handle:
-        raw = yaml.safe_load(handle)
-    assert isinstance(raw, dict), f"{path}: expected a mapping at the top level"
-    for key in ("letter_series", "word_ordinals", "multi_movement_titles",
-                "marker_junk", "confidence", "label_kinds", "max_label_windows"):
-        assert key in raw, f"{path}: missing required key {key!r}"
-    kinds = tuple(str(k) for k in raw["label_kinds"])
-    assert kinds, f"{path}: label_kinds must name at least one tEvent kind"
-    cap = int(raw["max_label_windows"])
-    assert cap > 1, f"{path}: max_label_windows must exceed 1, got {cap}"
-    words = tuple((re.compile(str(w["pattern"])), int(w["shift"]))
-                  for w in raw["word_ordinals"])
-    conf = {str(k): float(v) for k, v in raw["confidence"].items()}
-    for name in ("filename_suffix", "letter_series", "word_ordinal",
-                 "single_movement", "midi_marker"):
-        assert name in conf, f"{path}: confidence.{name} is required"
-        assert 0.0 < conf[name] <= 1.0, f"{path}: confidence.{name} must be in (0, 1]"
-    return MovementRules(
-        letter_series=frozenset(str(s) for s in raw["letter_series"]),
-        word_ordinals=words,
-        multi_movement_titles=tuple(str(t) for t in raw["multi_movement_titles"]),
-        marker_junk=tuple(re.compile(str(p)) for p in raw["marker_junk"]),
-        confidence=conf, label_kinds=kinds, max_label_windows=cap)
-
 
 def parse_source_name(path: str, *, rules: MovementRules) -> SourceName:
     """Parse one source path into its work key and movement claim."""
@@ -121,7 +94,7 @@ def _parse_bwv_style(*, path: str, stem: str, match: re.Match[str],
 
 
 def _work_key(stem: str) -> tuple[str, str] | None:
-    """Last BWV token outside parentheses, ranges and Anh spans (design S1b)."""
+    """Last BWV token outside parentheses, ranges and Anh spans (POP section 1b)."""
     for candidate in (_PARENS.sub(" ", stem), stem):
         cleaned = _ANH.sub(" ", _RANGE.sub(" ", candidate))
         tokens = _BWV_TOKEN.findall(cleaned)

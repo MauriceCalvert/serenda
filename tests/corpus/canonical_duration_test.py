@@ -1,4 +1,4 @@
-"""The four duration branches -- fill, rest, F1, F2 (population design S4b).
+"""The four duration branches -- fill, rest, F1, F2 (POP section 4b).
 
 Split from canonical_quantise_test at M008. Each check drives one branch directly with
 a chosen GateModel, so a branch's doubt rule is pinned in isolation from the DB. The
@@ -94,7 +94,7 @@ def check_a_held_note_truncated_to_the_ioi_is_marked_doubtful() -> None:
     """A sustained note shares its (track, channel) stream with the line moving above
     it, so its IOI is not its value. The duration is a truncation and durationDoubt is
     what says so (measured: 3.35% of interior notes). This is the PERMANENT reading --
-    the corpus separates no lines (spec S4) -- so `durationDoubt = 0` is how a reader
+    the corpus separates no lines (SPEC section 4) -- so `durationDoubt = 0` is how a reader
     recovers agogic length, not a stopgap until a separator lands."""
     held = recover_interior(ioi=_PPQ // 4, gate=_PPQ * 2, model=_valid(0), ppq=_PPQ)
     assert held.duration == Fraction(1, 16) and held.doubt == 1

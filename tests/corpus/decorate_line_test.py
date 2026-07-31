@@ -115,7 +115,7 @@ def check_offbeat_is_weak() -> None:
 def check_unusable_metre_withholds_metric_decoration() -> None:
     """The corpus stores bar/beat NULL for 24 movements whose metre it cannot trust
     (4.95% of notes). Decoration must WITHHOLD there, never default to 4/4 -- that
-    default is the S0 sin this corpus exists to retire. Melody and degree still land."""
+    default is the SPEC section 0 sin this corpus exists to retire. Melody and degree still land."""
     notes = [DecoRow(1, 1, 60, 0.0, 0.25, None, None, 0),
              DecoRow(2, 1, 64, 0.25, 0.25, None, None, 0)]
     got = [d for d in decorate_line(notes, (0, "major"), _map(4, 4)) if d.note_id == 1][0]
