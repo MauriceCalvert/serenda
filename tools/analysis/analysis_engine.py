@@ -75,11 +75,10 @@ FLAGS: tuple[tuple[str, str], ...] = (
      "deterministic caller exists to exercise them. (The `workflows/` half is JavaScript and the "
      "`dossier` renderer is a tools/ entry point, so neither is inside the measured tree at all.)"),
     ("src/analysis/device/discovery_io.py",
-     "reads a discovery JSON + its decorated .txt set. The committed ones were keyed to the "
-     "retired bach.db, their piece ids were dead, the corpus provenance gate refused them "
-     "outright, and they have now been DELETED (#0201/#0204: regenerated, not repointed). Both "
-     "paths are caller arguments with no default, so nothing runs until a discovery is "
-     "regenerated against canonical.db."),
+     "its WRITE half is exercised -- phase 6 emits detected_raw.json through write_discovery, "
+     "stamped with the corpus the ids came from (#0201). Its READ half is not: load_decorated "
+     "needs a decorated .txt set, and both paths are caller arguments with no default, so "
+     "nothing reads until a decorate pass is run against canonical.db."),
     ("src/analysis/device/device_recover.py",
      "the round-trip acceptance gate: recovers the device chain from a GENERATED .note, so it "
      "needs a composed piece as input rather than a corpus read. Driven by "
@@ -228,9 +227,16 @@ def phase_6_device(ctx: Context) -> dict:
     as producing byte-compatible labels deterministically, which is what makes the device leg
     part of a .cmd at all."""
     from analysis.device.detect_slice import analyse_piece
+    from analysis.device.discovery_io import write_discovery
+    from analysis.io.corpus_provenance import stamp_of
+    from pathlib import Path
     detected = [analyse_piece(ctx.conn, pid) for pid in ctx.movements]
     path = os.path.join(ctx.out_dir, "detected_raw.json")
-    _write(path, json.dumps(detected, indent=1))
+    # STAMPED with the corpus these ids came from (#0201/#0204). Movement ids are assigned by
+    # the build, and an unstamped discovery read against a later corpus does not fail -- every
+    # id is present, pointing at different music. The stamp is what makes that detectable.
+    write_discovery(Path(path), pieces=detected,
+                    stamp=stamp_of(ctx.conn, os.path.basename(ctx.db_path)))
     return {"pieces": len(detected), "path": path}
 
 

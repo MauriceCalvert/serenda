@@ -203,3 +203,34 @@ membership -- is therefore now buildable rather than hypothetical.
   replaces what composition currently runs on, and is the operator's call.
 
 Land the first without the second.
+
+### 2026-08-01 -- the SAFETY half is built; the regeneration half remains
+
+The spec-review requirement ("regenerated artefacts carry a corpus-provenance stamp the gate
+checks alongside membership") is **implemented**. Disposition stays open: nothing has been
+regenerated, which is the ear-gated half and the operator's call.
+
+* `discovery_io.write_discovery` / `read_discovery` -- a discovery is now
+  `{"corpus": <stamp>, "pieces": [...]}`. The reader accepts a bare list as the LEGACY shape
+  and returns a `None` stamp deliberately, so an unstamped artefact fails at the provenance
+  GATE, which names the problem, rather than at a `KeyError`, which does not.
+* `analysis_engine` phase 6 emits through it, stamped with `stamp_of(conn, db_label)`.
+  Confirmed on a live run: `detected_raw.json` now carries
+  `{"schema": "canonical", "db_label": "canonical.db", "derivations": [decorate@2.0.0, load@2.0.0,
+  pin@2.0.0, quantise@2.0.0, select@2.0.0]}` beside its 4 pieces, and the engine reaches GREEN.
+* `tests/analysis/discovery_stamp_test.py`, 6 checks. The reject fixture is
+  `check_an_unstamped_discovery_is_refused_against_canonical`, and it is the entire reason the
+  legacy shape returns `None` instead of raising. A second reject covers the subtler case: a
+  discovery that IS stamped, but with a DIFFERENT corpus generation -- which is precisely what a
+  rebuild produces.
+
+The engine's `FLAGS` entry for `discovery_io` was corrected with it: its WRITE half is now
+exercised, its READ half still is not, and the declaration says so rather than claiming the
+module is untouched.
+
+**What this does and does not close.** New discoveries can no longer be silently misjoined.
+The COMMITTED grammars under `data/grammars/device_schedule/` are still unstamped and still
+carry ids in the live corpus's range -- they are frozen artefacts that composition runs on, and
+replacing them is the ear-gated step. The gate now exists to refuse them the moment anything
+tries to read them against `canonical.db`, which is the honest interim state: loud rather than
+silently wrong.
