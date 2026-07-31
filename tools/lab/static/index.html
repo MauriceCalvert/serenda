@@ -1089,9 +1089,8 @@ function auditionToNotes(cand, voice) {
     }));
 }
 function scoreTip(s) {
-  return "The pair scorer's six components, each 0-1, blended into the overall " +
+  return "The pair scorer's five components, each 0-1, blended into the overall " +
     `score with per-genre weights (this pair was scored as a ${s.genre_type}):\n\n` +
-    `stretto viability ${s.stretto_viability.toFixed(2)} — can the opening overlap itself without collisions (vital for fugues)?\n` +
     `inversion consonance ${s.inversion_consonance.toFixed(2)} — does the pair still work with the voices swapped?\n` +
     `tonal answer ${s.tonal_answer_compat.toFixed(2)} — how gracefully the subject survives the answer's adjustments\n` +
     `independence ${s.cell_independence.toFixed(2)} — are the subject's halves distinct enough to develop separately?\n` +

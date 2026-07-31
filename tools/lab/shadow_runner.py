@@ -15,8 +15,23 @@ import sys
 import time
 from pathlib import Path
 
+# LOAD-BEARING, and the one sanctioned exception to "a tools/ script carries no sys.path
+# bootstrap" (#0216). Every other bootstrap merely re-added a path the editable install
+# already provides; this one puts a DIFFERENT tree in front of it.
+#
+# lab_core.run_compose invokes this file as `python <shadow>/tools/lab/shadow_runner.py`
+# with cwd at the shadow root, so sys.path[0] is the shadow's tools/lab -- nothing puts
+# <shadow>/src on the path, and the install's .pth names the REAL checkout. Without this
+# line `from driver import compose` imports the REAL engine; every loader then derives its
+# data path from that file's location, so the shadow's PATCHED data/ is never read and the
+# lab composes identically whatever the knobs say, silently.
+#
+# Deleted as a "dead bootstrap" by the packaging refactor (8de42a03) and restored
+# 2026-07-31. `tests/shadow_engine_test.py` is what keeps it restored.
+_SHADOW_ROOT: Path = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(_SHADOW_ROOT / "src"))
 
-from driver import compose
+from driver import compose  # noqa: E402
 
 
 def main() -> int:
@@ -24,6 +39,12 @@ def main() -> int:
         level=logging.INFO, format="%(levelname)s %(name)s: %(message)s",
     )
     assert len(sys.argv) == 2, "usage: shadow_runner.py <args.json>"
+    # WHICH engine ran, recorded in the run's own log (D003: the trace must debug without
+    # the source). When the bootstrap above went missing this line is what would have shown
+    # a real-checkout path under a shadow run, instead of every knob quietly composing the
+    # same piece.
+    import driver
+    logging.getLogger("shadow_runner").info("engine: %s", driver.__file__)
     args: dict = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     t0: float = time.perf_counter()
     result = compose(

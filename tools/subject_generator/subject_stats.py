@@ -18,7 +18,13 @@ from common.constants import _ROOT
 from common.domain import GeneratedSubjectPair, ResolvedBrief, SubjectPair
 from subject_generator.generate import generate
 from subject_generator.subject_checker import check_pair, compute_cell_stretch_map
-from subject_generator.subject_scorer import score as score_subject
+from subject_generator.subject_scorer import (
+    FUGUE_COMPONENTS,
+    FUGUE_WEIGHTS,
+    INVENTION_COMPONENTS,
+    INVENTION_WEIGHTS,
+    score as score_subject,
+)
 
 # ---------------------------------------------------------------------------
 # Constants (L002)
@@ -36,23 +42,6 @@ VIABILITY_LABEL_WIDTH:  int = 14
 VIABILITY_COL_WIDTH:    int = 12
 INVENTION_FLOOR_CELL_A: int = 6
 
-FUGUE_PRIORITY: tuple[tuple[str, float], ...] = (
-    ("stretto_viability",    0.30),
-    ("inversion_consonance", 0.25),
-    ("tonal_answer_compat",  0.20),
-    ("cell_independence",    0.12),
-    ("melodic_quality",      0.08),
-    ("cell_sequenceability", 0.05),
-)
-
-INVENTION_PRIORITY: tuple[tuple[str, float], ...] = (
-    ("cell_sequenceability", 0.30),
-    ("inversion_consonance", 0.25),
-    ("harmonic_clarity",     0.18),
-    ("cell_independence",    0.12),
-    ("melodic_quality",      0.10),
-    ("stretto_viability",    0.05),
-)
 
 logger = logging.getLogger(__name__)
 
@@ -168,21 +157,19 @@ def _print_score(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> None:
     """Print scorer breakdown from subject_scorer.score."""
     print("Scorer Breakdown")
     result = score_subject(pair=pair, brief=brief)
-    priority = FUGUE_PRIORITY if result.genre_type == "fugue" else INVENTION_PRIORITY
-    field_map: dict[str, float] = {
-        "stretto_viability":    result.stretto_viability,
-        "inversion_consonance": result.inversion_consonance,
-        "tonal_answer_compat":  result.tonal_answer_compat,
-        "harmonic_clarity":     result.tonal_answer_compat,
-        "cell_independence":    result.cell_independence,
-        "melodic_quality":      result.melodic_quality,
-        "cell_sequenceability": result.cell_sequenceability,
-    }
+    # Names and weights come from the SCORER (A007). This file used to carry its own
+    # copies, which had drifted: they still listed `stretto_viability`, a field #0171
+    # deleted -- so running this CLI raised AttributeError -- and `harmonic_clarity`,
+    # which no SubjectScore field has ever had (#0174).
+    fugue: bool = result.genre_type == "fugue"
+    names = FUGUE_COMPONENTS if fugue else INVENTION_COMPONENTS
+    weights = FUGUE_WEIGHTS if fugue else INVENTION_WEIGHTS
+    priority = tuple(zip(names, weights))
     print(f"  genre_type: {result.genre_type}")
     print(f"  {'Rank':<5}  {'Component':<24}  {'Score':>6}  {'Weight':>7}")
     print(f"  {'----':<5}  {'---------':<24}  {'-----':>6}  {'------':>7}")
     for rank, (name, weight) in enumerate(priority, start=1):
-        value = field_map.get(name, 0.0)
+        value = getattr(result, name)
         print(f"  {rank:<5}  {name:<24}  {value:>6.3f}  {weight:>7.2f}")
     print(f"  {'':35}  {result.overall:>6.3f}  (overall)")
 
@@ -276,11 +263,10 @@ def main() -> None:
             affects_dir=AFFECTS_DIR,
             brief={"genre": args.genre, "affect": args.affect, "seed": seed},
         )
-        try:
-            pair = generate(brief=brief)
-        except RuntimeError as err:
-            print(f"seed={seed}: generate failed: {err}")
-            continue
+        # No handler: `raise RuntimeError` occurs nowhere in src/subject_generator, so the
+        # former try/except here was unreachable (L001, #0174). The generator asserts
+        # instead, and an assert should stop a diagnostic run rather than be swallowed.
+        pair = generate(brief=brief)
         _print_stats(pair=pair, brief=brief, seed=seed)
 
 

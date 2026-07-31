@@ -2,7 +2,7 @@
 id: 174
 slug: stretto-viability-tool-readers-dangling
 severity: low
-disposition: open
+disposition: implemented
 scope: subject_generator
 rules: [L001, L016, L019]
 blocked_by: []
@@ -55,3 +55,41 @@ Cleaning these to compliance is a behaviour-touching, operator-scope refactor
 through a `file=`-stream or logging; reconsider the lab runner's per-seed guard),
 well beyond finding 0171's scope. Fix the readers and the file-level lawcheck debt
 together in one deliberate pass.
+
+## Resolution (2026-07-31)
+
+All three dangling readers are gone and the CLI runs:
+`python tools/subject_generator/subject_stats.py --n 1` now prints its full report
+(five components, correct weights) instead of raising `AttributeError`.
+
+Rather than delete three lines, the duplication that produced them was removed. The CLI
+carried its OWN copies of the scorer's weight tables (`FUGUE_PRIORITY` /
+`INVENTION_PRIORITY`) and they had drifted twice over: they still listed
+`stretto_viability`, the field #0171 deleted, and `harmonic_clarity`, a component **no
+`SubjectScore` field has ever had** -- it was silently aliased to `tonal_answer_compat` in
+the local `field_map`.
+
+So the component ORDER became data at its source (A007). `subject_scorer` gains
+`FUGUE_COMPONENTS` / `INVENTION_COMPONENTS` beside its weight vectors -- they were prose
+comments stating exactly that order -- and `score` now builds its components tuple BY NAME
+from them, with an assert that the two vectors stay the same length (an unequal `zip` would
+silently drop a term). Behaviour is identical; the comment is now executable.
+
+`subject_stats` imports both, so the report cannot drift from the scorer again, and reads
+each value with `getattr` instead of a hand-written map.
+
+Also cleared, in the same file: the `try/except RuntimeError` around `generate`. `raise
+RuntimeError` occurs nowhere in `src/subject_generator/`, so it was unreachable -- and the
+generator asserts, which should stop a diagnostic run rather than be swallowed. That was the
+file's only remaining lawcheck violation.
+
+`tools/lab/static/index.html`: "six components" -> "five", and the `s.stretto_viability`
+line deleted.
+
+### The stated blocker was mostly stale
+
+This finding deferred on "~30 `print()` calls (L016) and 3 `try/except` (L001)". Measured
+today: `check_no_print` was widened to exempt `tools/` wholesale, so **none** of the prints
+fire, and only ONE `try` remained -- the dead one above. The multi-law cleanup it feared had
+already evaporated; only `subject_runner.py` still needed its L001/L019 clearing, which
+#0212 did in the same commit (same staged file, one hook gate).

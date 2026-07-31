@@ -16,12 +16,17 @@ import json
 import logging
 import os
 import sys
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import Future, ProcessPoolExecutor
 from fractions import Fraction
 from pathlib import Path
 
 import mido
 
+# LOAD-BEARING, like shadow_runner.py's and unlike the other bootstraps #0216 lists:
+# lab_core runs this file as `python <shadow>/tools/lab/subject_runner.py` with cwd at
+# the shadow root, so sys.path[0] is the shadow's tools/lab and the editable install
+# would otherwise resolve `driver` to the REAL checkout, reading the real data/ instead
+# of the shadow's patched copy. Do not delete it as dead.
 _SHADOW_ROOT: Path = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(_SHADOW_ROOT / "src"))
 
@@ -30,19 +35,19 @@ from brief.brief_resolver import resolve  # noqa: E402
 from common.domain import GeneratedSubjectPair, ResolvedBrief  # noqa: E402
 from subject_generator import subject_scorer  # noqa: E402
 from subject_generator.generate import generate  # noqa: E402
-from subject_generator.harmony import (  # noqa: E402
+from theory.harmony import (  # noqa: E402
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     diatonic_pos_to_midi,
     parse_key,
 )
-from subject_generator.metre import bar_length  # noqa: E402
+from theory.metre import bar_length  # noqa: E402
 
 # Statement-alignment anchor octaves (the gate's checking convention);
 # playback then transposes whole octaves so the subject starts C4..B4.
 _SUBJECT_ANCHOR_OCTAVE: int = 5
 _CS_ANCHOR_OCTAVE: int = 4
-_LISTEN_LOW: int = 60   # C4 — subject first note lands in [C4, C5)
+_LISTEN_LOW: int = 60   # C4 -- subject first note lands in [C4, C5)
 _LISTEN_SPAN: int = 12
 
 
@@ -153,14 +158,11 @@ def _one_seed(brief_dict: dict, seed: int) -> dict:
         affects_dir=driver.AFFECTS_DIR,
         brief=seed_brief,
     )
-    # The generator is defensively asserted throughout (including its
-    # internal "no piece-clean pair in 30 attempts"); a seed that trips
-    # an assert must surface as a failed candidate, not kill the whole
-    # strip — hence the one deliberate except in this tool.
-    try:
-        pair: GeneratedSubjectPair = generate(brief=brief)
-    except AssertionError as exc:
-        return {"seed": seed, "ok": False, "error": str(exc).splitlines()[0][:200]}
+    # The generator is defensively asserted throughout (including its internal "no
+    # piece-clean pair in 30 attempts"). A seed that trips one must surface as a failed
+    # candidate rather than kill the strip -- captured at the POOL boundary in main(),
+    # where Future.exception() returns it as a value, so no handler is needed here (L001).
+    pair: GeneratedSubjectPair = generate(brief=brief)
     score = subject_scorer.score(pair=pair, brief=brief)
     bl: Fraction = bar_length(metre=pair.metre)
     total: Fraction = sum(pair.subject_durations, Fraction(0))
@@ -173,7 +175,6 @@ def _one_seed(brief_dict: dict, seed: int) -> dict:
         "pair": _pair_payload(pair=pair),
         "scores": {
             "overall": score.overall,
-            "stretto_viability": score.stretto_viability,
             "inversion_consonance": score.inversion_consonance,
             "tonal_answer_compat": score.tonal_answer_compat,
             "cell_independence": score.cell_independence,
@@ -181,7 +182,7 @@ def _one_seed(brief_dict: dict, seed: int) -> dict:
             "cell_sequenceability": score.cell_sequenceability,
             "genre_type": score.genre_type,
         },
-        # v1.3 N6: generate() applies the D013/R015 gate internally —
+        # v1.3 N6: generate() applies the D013/R015 gate internally --
         # every returned pair is piece-clean by construction.
         "gate": {"clean": True, "reasons": []},
         "audition_notes": _statement_notes(pair=pair),
@@ -194,6 +195,19 @@ def _one_seed_task(task: tuple[dict, int]) -> dict:
     lambda) so it is importable by spawned workers on Windows."""
     brief_dict, seed = task
     return _one_seed(brief_dict=brief_dict, seed=seed)
+
+
+def _record(*, future: Future, seed: int) -> dict:
+    """The candidate a finished future stands for.
+
+    `Future.exception()` RETURNS the worker's exception rather than raising it, which is
+    what lets a failed seed become a failed candidate with no handler in this file. The
+    generator asserts defensively, so a seed that trips one is an expected outcome of a
+    sweep, not a crash."""
+    failure = future.exception()
+    if failure is None:
+        return future.result()
+    return {"seed": seed, "ok": False, "error": str(failure).splitlines()[0][:200]}
 
 
 def main() -> int:
@@ -213,11 +227,16 @@ def main() -> int:
     seeds: list[int] = list(args["seeds"])
     tasks: list[tuple[dict, int]] = [(args["brief"], seed) for seed in seeds]
     workers: int = max(1, min(len(tasks), os.cpu_count() or 1))
-    if workers == 1 or len(tasks) == 1:
-        results: list[dict] = [_one_seed_task(task) for task in tasks]
-    else:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            results = list(pool.map(_one_seed_task, tasks))
+    # ONE path, always through the pool. The former `workers == 1` shortcut ran the task
+    # inline, and that inline call is the only reason this module ever needed a handler:
+    # an assert tripped by a seed had to be caught somewhere. Through the pool,
+    # Future.exception() RETURNS the worker's exception as a value, so the boundary
+    # captures it without a try (L001) and a bad seed still becomes a failed candidate.
+    # Order is preserved because the futures are zipped back against their own seeds.
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        futures: list[Future] = [pool.submit(_one_seed_task, task) for task in tasks]
+        results: list[dict] = [_record(future=future, seed=seed)
+                               for future, seed in zip(futures, seeds)]
     candidates: list[dict] = []
     for c in results:
         seed = c["seed"]
