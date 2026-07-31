@@ -27,6 +27,11 @@ A genre slice is addressed against the CATALOGUE's genre, never a title (see
 `analysis.io.selection`), so it is a lower bound wherever the catalogue is thin; phase 2
 carries that bound into the run record as `genre_bound` rather than leaving it to be
 noticed.
+
+Phase 2 also drops the movements the corpus could not BAR (`analysis.io.barring`): 116
+canonical movements carry NULL bar/beat throughout because their metre map was unusable,
+and every phase below is bar-anchored. The drop is reported as `unbarred` beside the
+slice's own `selected` count -- a genre slice that analyses 17 of 21 allemandes says so.
 """
 from __future__ import annotations
 
@@ -153,6 +158,7 @@ def phase_2_selection(ctx: Context) -> dict:
     identity half is for ids arriving from OUTSIDE -- a discovery JSON, a frozen work-set -- and
     that is precisely the case `FLAGS` records as refused.
     """
+    from analysis.io.barring import barring_note, partition_barrable
     from analysis.io.membership import assert_pieces_present
     from analysis.io.corpus_provenance import stamp_of
     from analysis.io.selection import coverage_note
@@ -161,8 +167,25 @@ def phase_2_selection(ctx: Context) -> dict:
     assert_pieces_present(ctx.conn, chosen, db_label=label,
                           source=f"slice {ctx.slice.name!r}",
                           artefact=stamp_of(ctx.conn, label))
-    report = {"movements": len(chosen), "first": chosen[0], "last": chosen[-1],
-              "_ids": tuple(chosen)}
+    # Every phase below is bar-anchored, and 116 canonical movements carry no bar numbers
+    # at all because the corpus refused to invent their metre. They are dropped HERE, once,
+    # and the drop is REPORTED: analysing the barrable subset in silence would be the same
+    # class of error as the (4,4) fallback the corpus exists to retire -- a quiet,
+    # plausible, wrong answer.
+    barring = partition_barrable(ctx.conn, tuple(chosen))
+    assert barring.barrable, (
+        f"slice {ctx.slice.name!r}: all {len(chosen)} selected movements are unbarred, so "
+        f"there is nothing a bar-anchored phase can read. The corpus could not determine "
+        f"their metre and declined to invent one; pick a slice that holds barrable "
+        f"movements, or repair the metre at source in "
+        f"docs/Tier6_Reference/bach_catalogue.yaml and rebuild.")
+    report = {"movements": len(barring.barrable), "selected": len(chosen),
+              "first": barring.barrable[0], "last": barring.barrable[-1],
+              "_ids": barring.barrable}
+    unbarred = barring_note(barring, slice_name=ctx.slice.name)
+    if unbarred:
+        report["unbarred"] = unbarred
+        logger.warning("%s", unbarred)
     # A genre slice's lower bound belongs IN the run record, not only in the log: the run
     # dir is what a later reader has, and "247 gigues" with no bound beside it reads as
     # the whole family.
@@ -219,18 +242,25 @@ def phase_7_gesture(ctx: Context) -> dict:
     `vPiece.Tracks`/`InferPitch`, which canonical does not have and which were measured
     unreliable. A region of zero is a legal state for a narrow slice, so it is REPORTED rather
     than asserted: the whole corpus is what makes this leg meaningful.
+
+    The slice reaches both legs as a FILTER, not only as a label (#0228). It used to reach the
+    miner as `composer` -- a naming argument -- and the region not at all, so a four-movement
+    slice wrote the whole corpus's 247-piece grammar into the slice's own run directory, beside
+    `piece/`, `form/` and `features.json`, which really were the slice's. Nothing in the
+    directory said which file answered a different question.
     """
     from analysis.gesture.gesture_mine import mine_composer
     from analysis.gesture.gesture_regions import load_region
     from analysis.gesture.gesture_stats import zscore
-    region = load_region(ctx.db_path)
-    grammar = mine_composer(ctx.db_path, ctx.slice.name)
+    region = load_region(ctx.db_path, movements=ctx.movements)
+    grammar = mine_composer(ctx.db_path, ctx.slice.name, movements=ctx.movements)
     path = os.path.join(ctx.out_dir, "gesture_grammar.yaml")
     _write(path, json.dumps(grammar["imitation"], indent=1))
     return {"vectors": len(region),
             "dimensions": len(region[0]) if region else 0,
             "scaled": len(zscore([region])[0]) if region else 0,
-            "grammar_pieces": grammar["pieces"], "grammar_summary": path}
+            "grammar_pieces": grammar["pieces"], "grammar_summary": path,
+            "mined_from": len(ctx.movements)}
 
 
 def phase_8_payload(ctx: Context) -> dict:

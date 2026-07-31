@@ -2,7 +2,7 @@
 id: 0228
 slug: gesture-phase-ignores-the-slice-and-mines-the-whole-corpus
 severity: high
-disposition: open
+disposition: implemented
 scope: src/analysis/gesture/gesture_mine.py, src/analysis/gesture/gesture_regions.py, tools/analysis/analysis_engine.py
 rules: [A007]
 blocked_by: []
@@ -66,3 +66,47 @@ it must be the slice's zero, not the corpus's 247.
 A two-movement slice over a many-movement corpus must mine exactly those two: a fixture
 whose corpus is strictly larger than its slice, asserting the mined piece count equals the
 slice size, fails today and passes after.
+
+## Resolution (2026-07-31)
+
+The selection is threaded, and the label is kept separate from the filter so the two can
+never be confused again -- `mine_composer(db_path, composer, *, movements=None)`, where
+`composer` NAMES the emitted grammar and `movements` FILTERS what is mined. `load_region`,
+`piece_tonics`, `piece_notes` and `_detected` all take the same keyword.
+
+The restriction goes into the SQL, not into a post-fetch filter: the whole-corpus note read
+is 3.5M rows, which is the wrong thing to pull across for a four-movement slice. One shared
+`restrict()` helper appends `AND <column> IN (...)` to each query. The ids are interpolated
+rather than bound because a slice can exceed SQLite's variable limit, and `int()` is the
+guard that makes that safe -- there is no string to inject, and `column` is a literal fixed
+in the module.
+
+`None` means the whole corpus (a REAL caller -- the ruler compares two composers' entire
+regions), and an empty tuple is refused outright, because an empty restriction would mine
+nothing and report success: the exact failure this finding is about, inverted.
+
+`mine_composer`'s `assert pieces >= 1` is RELAXED for a slice, not removed. A whole-corpus
+mine that reduces nothing is a broken corpus and stays loud; a narrow slice holding no clean
+two-voice movement is a legal, reportable zero -- which is what phase 7's docstring already
+claimed and could not previously deliver.
+
+Confirmed on the finding's sibling repro (`--genre allemande`, 17 barrable movements):
+
+```
+phase 7 gesture  {'vectors': 7, 'dimensions': 29, 'scaled': 7,
+                  'grammar_pieces': 7, 'mined_from': 17}
+```
+
+7 clean two-voice movements out of the slice's 17 -- not the corpus's 247. Phase 7 also now
+reports `mined_from`, so the run record states what the grammar was mined from rather than
+leaving it to be inferred from a filename.
+
+### Falsifiability (E007)
+
+`tests/analysis/gesture_slice_test.py`, 10 checks. Every one builds a corpus STRICTLY
+LARGER than the slice it asks for -- the shape this finding names -- so on the old code the
+mined count equalled the corpus and each fails. `check_the_corpus_is_strictly_larger_than_
+the_slice` asserts that premise directly, because a fixture whose corpus equals its slice
+would pass against the unfiltered code and prove nothing. Both directions are covered: the
+whole-corpus assert must still fire on a corpus in which nothing reduces, and `restrict`
+must refuse an empty movement set.

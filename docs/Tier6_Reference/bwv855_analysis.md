@@ -5,12 +5,16 @@ movement. The only two-voice fugue in the book, and therefore the closest thing 
 the repertoire to a worked example of what this project's engine is trying to write.
 
 **Provenance.** All structural claims below are measured off `corpus/canonical.db`,
-movement 500 (`vMovement`: work 949, `BWV 855`, ordinal 2, `2.Fugue`), 811 notes,
-2 streams, 3/4, encoding window ticks 0–49537, `duration_doubt = 0`, `junk_notes = 0`.
-Reproduce with:
+`BWV 855` ordinal 2 (`2.Fugue`) — 811 notes, 2 streams, 3/4, `duration_doubt = 0`,
+`junk_notes = 0`. Address it by CATALOGUE, never by row id: movement ids are assigned by
+the build and do not survive it, so a pinned id goes stale silently at the next rebuild
+(this document said "movement 500" until 2026-07-31, by which time 500 was no longer the
+preferred reading of its set — finding #0226). Reproduce with:
 
 ```sql
-SELECT * FROM vNoteStrict WHERE movement = 500 ORDER BY rawOffset, midiNote;
+SELECT n.* FROM vNoteStrict n JOIN vMovement m ON m.ID = n.movement
+WHERE m.catalog = 'BWV' AND m.catalog_number = '855' AND m.ordinal = 2
+ORDER BY n.rawOffset, n.midiNote;
 ```
 
 **Harmonic labels are NOT machine-derived.** The chord roots in §5 and §6 are a
@@ -26,10 +30,17 @@ measured.
 
 Three things a consumer of this movement must know.
 
-- **Bar offset.** The source MIDI carries an empty leading bar, so `tNote.bar` runs
-  2–43. **Score bar = `bar` − 1.** Every bar number in this document is a score bar.
-  Corroborated independently: a published analysis of the same piece numbers all nine
-  entries exactly as this offset predicts.
+- **Bar offset — none any more.** `tNote.bar` runs **1–42 and equals the score bar**;
+  every bar number in this document is a score bar, and no adjustment is needed.
+  This entry formerly read "the source MIDI carries an empty leading bar, so `tNote.bar`
+  runs 2–43, score bar = `bar` − 1". That empty bar belongs to the FILE, which encodes
+  the prelude and the fugue together; the entity model numbers bars from the MOVEMENT's
+  start (E2), so it is no longer in front of this movement. Measured 2026-07-31: the
+  movement's first onset is `rawOffset` 0.0 with no anacrusis and no leading rest, and
+  the two octave passages, both episode recurrences and the surface gap each moved by
+  exactly one 3/4 bar (0.75 whole notes) — that leading bar and nothing else. The
+  independent corroboration still holds: the nine entries land where the published
+  analysis numbers them, now with no offset applied.
 - **A spurious final note.** `D4` at score bar 42 beat 3 (tick 49152, `Duration` 1/4)
   sounds after the final chord and is harmonically foreign. **Its velocity is 1**;
   every real note in the movement is velocity 64, and the encoding has only two

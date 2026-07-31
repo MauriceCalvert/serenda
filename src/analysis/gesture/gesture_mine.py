@@ -1,7 +1,8 @@
 """Mine a composer's gesture GRAMMAR from a corpus DB (finding #118, D2).
 
-Reads every two-voice piece of a per-composer corpus DB (the sanctioned analysis
-source, bulk-loaded like the ruler), reduces each to melody + bass, and accumulates
+Reads the two-voice pieces of a corpus DB (the sanctioned analysis source, bulk-loaded
+like the ruler) -- every one of them, or just a caller's SLICE of movements when it names
+one (#0228) -- reduces each to melody + bass, and accumulates
 the bar-level GENERATOR figures into the frozen grammar: per-voice marginals +
 succession bigrams, the conversation table P(bass_rhythm | melody_rhythm), and the
 imitation degree P(bass 'run' | melody 'run') + bass-sustain fraction. The mining is
@@ -44,12 +45,21 @@ def _tally(marginals: dict, succession: dict, bars: dict[int, tuple[str, str]]) 
             succession[plane][a][b] += 1
 
 
-def mine_composer(db_path: str, composer: str) -> dict:
+def mine_composer(db_path: str, composer: str, *,
+                  movements: tuple[int, ...] | None = None) -> dict:
     """The frozen grammar MAPPING of every clean two-voice piece in ``db_path`` -- the
     plain data (analysis produces data/, A009) the loader ``gesture_stream.grammar``
-    reads back and validates."""
+    reads back and validates.
+
+    `composer` NAMES the emitted grammar; `movements` FILTERS what is mined. They are two
+    parameters because they are two things (#0228): the engine passed its slice's name as
+    `composer` and no filter at all, so a four-movement slice emitted the whole corpus's
+    grammar wearing the slice's name -- into the slice's own run directory, beside files
+    that really were the slice's.
+    """
     conn = open_ro(db_path)
-    tonics, notes = piece_tonics(conn), piece_notes(conn)
+    tonics = piece_tonics(conn, movements=movements)
+    notes = piece_notes(conn, movements=movements)
     conn.close()
     m_marg, m_succ = _fresh()
     b_marg, b_succ = _fresh()
@@ -65,7 +75,14 @@ def mine_composer(db_path: str, composer: str) -> dict:
         _tally(b_marg, b_succ, bbars)
         for bar in set(mbars) & set(bbars):
             conversation[mbars[bar][1]][bbars[bar][1]] += 1
-    assert pieces >= 1, f"{composer}: no clean two-voice pieces in {db_path}"
+    # A WHOLE-CORPUS mine with no two-voice piece is a broken corpus and must be loud. A
+    # SLICE with none is a legal, reportable zero -- a four-movement allemande slice may
+    # simply hold no clean two-voice movement, and that is an answer, not a failure. The
+    # two only became distinguishable when the slice reached this function at all.
+    assert pieces >= 1 or movements is not None, (
+        f"{composer}: no clean two-voice pieces in {db_path}. This is the WHOLE corpus, "
+        f"so a zero here means the reduction rejected every piece in it -- check "
+        f"melody_bass rather than the selection.")
     run = conversation.get("run", Counter())
     b_rhythm = b_marg["rhythm"]
     return {

@@ -2,7 +2,7 @@
 id: 0227
 slug: canonical-reader-crashes-on-a-deliberately-unbarred-movement
 severity: high
-disposition: open
+disposition: implemented
 scope: src/analysis/io/canonical_reader.py
 rules: [E007, A008]
 blocked_by: []
@@ -88,3 +88,65 @@ chorales lose a third of the family either way.
 A movement whose notes carry NULL bar must produce the diagnostic refusal, not a
 `TypeError` and not a `Piece` with invented bar numbers; and a movement with a usable
 metre map must be unaffected.
+
+## Resolution (2026-07-31)
+
+All three parts built, plus a fourth the repro exposed.
+
+**1. The reader refuses.** `canonical_reader.load_movement` calls `assert_barrable` BEFORE
+building rows, so the diagnosis arrives instead of the coercion. The message names the
+movement, the cause (distinguishing "the source states no time signature at all" from "a
+metre IS stated but its map was unusable" -- different fixes), that the withholding is
+DESIGNED, and where the real fix lives. `assert` evaluates its message lazily, so the extra
+`metre_authority` query costs nothing on the passing path.
+
+**2. The predicate is a query.** New `src/analysis/io/barring.py`: `is_barrable`,
+`assert_barrable`, `metre_authority`, `partition_barrable` and `barring_note` -- the same
+shape as `vNoteStrict` serving duration refusal as a query rather than a nullable column.
+`partition_barrable` reads the unbarred set ONCE for the whole corpus and intersects, so a
+driver's cost does not scale with slice size.
+
+**3. The engine counts and reports it.** Phase 2 partitions, passes only barrable movements
+downstream, and carries the loss in the run record beside the slice's own size. A slice with
+nothing left refuses rather than reporting success on zero. Confirmed on the finding's own
+repro:
+
+```
+phase 2 selection  {'movements': 17, 'selected': 21, 'unbarred': "slice 'drain_allemande'
+  analyses 17 of 21 movements: 4 carry no bar numbers because the corpus could not
+  determine their metre, and every bar-anchored phase excludes them (1940, 1956, 1963,
+  1970)", 'genre_bound': ...}
+...
+ENGINE GREEN
+```
+
+17 of 21 allemandes, matching this finding's own table exactly.
+
+**4. Phase 8 was reaching round the partition.** `tools\analyse.cmd --genre allemande` still
+died at phase 8 after the above, because `analysis.run.prepare` runs its OWN
+`select_movements` off the slice rather than reading the ids phase 2 resolved -- a second,
+independent selection (A007). The filter is now applied inside `prepare`, which is where the
+read is, so the standalone `tools/analysis/run_cli.py` is covered by the same line rather
+than being left with the hole.
+
+### The operator decision this finding raised
+
+It asked whether bar-dependent phases should SKIP these movements or the whole slice should
+REFUSE. Built as **exclude-and-report**, because refusing the slice makes `--genre chorale`
+(8 of 25 unbarred) wholly unanalysable and loses the 17 analysable movements for nothing --
+and because this finding's own acceptance sentence ("a genre slice that analyses 17 of 21
+allemandes must say so in the phase report") presumes exclusion with the report as the
+honesty gate. Reversing it later is a one-line change at the phase-2 partition. Flagged for
+the operator rather than treated as settled.
+
+### Falsifiability (E007)
+
+`tests/analysis/barring_test.py`, 10 checks, hermetic -- a real canonical schema built in
+memory with one barred and one unbarred movement, so it runs in a worktree where the corpus
+DBs are absent, and pins the DESIGNED state rather than what the installed corpus holds
+today. The reject fixture
+(`check_the_reader_refuses_rather_than_raising_typeerror`) was PROVEN to reject: replaying
+the pre-fix coercion over the same fixture rows reproduces
+`TypeError: int() argument must be ... not 'NoneType'` -- the finding's own traceback -- which
+`pytest.raises(AssertionError)` does not catch. Both directions are asserted throughout, so a
+predicate that always answers "barrable" fails.

@@ -1,11 +1,17 @@
 """Single-piece structural digest -- form-agnostic evidence for one piece.
 
-    PYTHONPATH=src python -m analysis.piece.piece_digest --db canonical.db --id 500
-    PYTHONPATH=src python -m analysis.piece.piece_digest --db telemann.db --id 42 --out d.txt
+    python tools/analysis/piece_digest_cli.py --db canonical.db --id 1111
+    python tools/analysis/piece_digest_cli.py --db telemann.db --id 42 --out d.txt
 
-`src` must be on the path: since the import-root collapse the harness lives under
-src/ and only pytest.ini's `pythonpath` puts it there, so a bare `python -m` fails.
-From a worktree add --corpus (or SERENDA_CORPUS): the DBs are main-checkout only.
+Driven from `tools/`, never `python -m` on this module: `src/` is library code and
+carries no `__main__` guard (A010), and the import root comes from the checkout's
+editable install rather than a PYTHONPATH (pytest.ini sets none, deliberately). From a
+worktree add --corpus (or SERENDA_CORPUS): the DBs are main-checkout only.
+
+`--id` takes a MOVEMENT id, which the build assigns and a rebuild does not preserve
+(#0226). The ids above are examples, not names: to address particular music, resolve it
+by CATALOGUE first -- `analysis.io.selection.Slice`, or
+`tools\\analyse.cmd --catalog BWV --numbers 855 --ordinals 2`.
 
 The corpus schema is detected from the DB, not asserted by a flag: `canonical.db`
 speaks the movement schema (read through `canonical_reader`), every other corpus DB

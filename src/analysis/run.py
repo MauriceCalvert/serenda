@@ -25,6 +25,7 @@ import json
 import os
 from dataclasses import asdict
 
+from analysis.io.barring import partition_barrable
 from analysis.io.corpus_reader import note_text, open_ro
 from analysis.io.reader import load_any
 from analysis.features.features import features
@@ -54,8 +55,22 @@ def _write(path: str, text: str) -> str:
 
 
 def prepare(sl: Slice, db_path: str, out_dir: str, *, limit: int = 128) -> dict:
+    """The payload for one slice, over the movements this corpus can actually bar.
+
+    The barrable partition is applied HERE rather than being expected from a caller
+    (#0227). Both callers -- the engine's phase 8 and the standalone `run_cli` -- reach
+    this function, and the engine's phase 2 has already dropped the unbarred movements;
+    re-applying it is idempotent and costs one query, whereas trusting the caller left
+    `run_cli` reading whatever the slice named. The filter belongs where the read is.
+    """
     conn = open_ro(db_path)
     chosen = select_movements(conn, sl)
+    barrable = set(partition_barrable(conn, tuple(sorted(chosen.values()))).barrable)
+    chosen = {index: pid for index, pid in chosen.items() if pid in barrable}
+    assert chosen, (
+        f"slice {sl.name!r}: every selected movement is unbarred, so there is no "
+        f"bar-anchored payload to build. The corpus could not determine their metre and "
+        f"declined to invent one -- see analysis.io.barring.")
     op_dir = os.path.join(out_dir, "opening")
     fm_dir = os.path.join(out_dir, "form")
     os.makedirs(op_dir, exist_ok=True)

@@ -88,17 +88,43 @@ _DETECTED_TONICS: str = (
 )
 
 
-def piece_tonics(conn: sqlite3.Connection) -> dict[int, int]:
+def restrict(sql: str, *, column: str, movements: tuple[int, ...] | None) -> str:
+    """Narrow a whole-corpus query to a selected set of units, or leave it whole.
+
+    `None` means the whole corpus -- the ruler compares two composers' entire regions, so
+    that is a real caller and not merely a default. A tuple means a SLICE, and it must not
+    be empty: an empty restriction would silently mine nothing and report success, which is
+    the failure this exists to stop.
+
+    The ids are INTERPOLATED rather than bound because a slice may hold more units than
+    SQLite's variable limit, and `int()` is the guard that makes that safe -- there is no
+    string here to inject. `column` is a literal fixed in this module, never a caller's.
+    """
+    if movements is None:
+        return sql
+    assert movements, (
+        "restrict: an EMPTY movement set was passed. None means 'the whole corpus'; an "
+        "empty tuple means 'nothing', which would mine zero units and report success. "
+        "Pass None deliberately, or fix the caller that produced an empty slice.")
+    ids = ", ".join(str(int(m)) for m in movements)
+    return f"{sql} AND {column} IN ({ids})"
+
+
+def piece_tonics(conn: sqlite3.Connection, *,
+                 movements: tuple[int, ...] | None = None) -> dict[int, int]:
     """{piece or movement id: tonic_pc} for every two-voice unit with a stated key.
-    Shared by the ruler (load_region) and the miner (gesture_mine)."""
+    Shared by the ruler (load_region) and the miner (gesture_mine). `movements` narrows
+    the read to a slice; None reads the whole corpus."""
     if is_canonical_schema(conn):
-        return _canonical_tonics(conn)
+        return _canonical_tonics(conn, movements=movements)
     rows = conn.execute(
-        "SELECT ID, InferPitch FROM vPiece WHERE Tracks = ?", (_TWO_VOICE,)).fetchall()
+        restrict("SELECT ID, InferPitch FROM vPiece WHERE Tracks = ?",
+                 column="ID", movements=movements), (_TWO_VOICE,)).fetchall()
     return {pid: _PITCH_CLASS[str(p)] for pid, p in rows if str(p) in _PITCH_CLASS}
 
 
-def _canonical_tonics(conn: sqlite3.Connection) -> dict[int, int]:
+def _canonical_tonics(conn: sqlite3.Connection, *,
+                      movements: tuple[int, ...] | None = None) -> dict[int, int]:
     """Catalogue key where there is one, else the Tier-2 detected opening key area.
 
     The Tier-2 fallback is only consulted when it exists: a corpus that has not been
@@ -107,43 +133,57 @@ def _canonical_tonics(conn: sqlite3.Connection) -> dict[int, int]:
     the 2026-07-22 ruling.
     """
     out: dict[int, int] = {}
-    for movement, work_key in conn.execute(_CANONICAL_TONICS, (_TWO_VOICE,)):
+    catalogue = restrict(_CANONICAL_TONICS, column="m.ID", movements=movements)
+    for movement, work_key in conn.execute(catalogue, (_TWO_VOICE,)):
         parsed = parse_key(work_key)
         if parsed is not None:
             out[int(movement)] = parsed[0]
-    for movement, key in _detected(conn):
+    for movement, key in _detected(conn, movements=movements):
         if movement not in out and str(key).split()[0] in _PITCH_CLASS:
             out[int(movement)] = _PITCH_CLASS[str(key).split()[0]]
     return out
 
 
-def _detected(conn: sqlite3.Connection) -> list[tuple[int, str]]:
+def _detected(conn: sqlite3.Connection, *,
+              movements: tuple[int, ...] | None = None) -> list[tuple[int, str]]:
     """The Tier-2 opening key area per movement, or nothing if Tier 2 has not been built."""
     if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND "
                         "name = 'tKeyArea'").fetchone():
         return []
-    return [(int(m), str(k)) for m, k in conn.execute(_DETECTED_TONICS)]
+    sql = restrict(_DETECTED_TONICS, column="movement", movements=movements)
+    return [(int(m), str(k)) for m, k in conn.execute(sql)]
 
 
-def piece_notes(conn: sqlite3.Connection) -> dict[int, list[Row]]:
+def piece_notes(conn: sqlite3.Connection, *,
+                movements: tuple[int, ...] | None = None) -> dict[int, list[Row]]:
     """Every two-voice unit's notes as {id: [Row, ...]}, in ONE bulk query.
-    Shared by the ruler and the miner."""
+    Shared by the ruler and the miner. `movements` narrows the read to a slice, and it
+    narrows it in SQL rather than after the fetch: the whole-corpus read is 3.5M rows,
+    which is the wrong thing to pull across for a four-movement slice."""
     canonical = is_canonical_schema(conn)
     sql = _CANONICAL_NOTES_SQL if canonical else _LEGACY_NOTES_SQL
+    column = "m.ID" if canonical else "t.piece"
     out: dict[int, list[Row]] = {}
-    for pid, off, midi, dur, line, bar, beat in conn.execute(sql, (_TWO_VOICE,)):
+    for pid, off, midi, dur, line, bar, beat in conn.execute(
+            restrict(sql, column=column, movements=movements), (_TWO_VOICE,)):
         out.setdefault(pid, []).append(
             Row(offset=off, midi=midi, duration=dur, track=str(line),
                 bar=bar, beat=beat, pitch=""))
     return out
 
 
-def load_region(db_path: str, rng: random.Random | None = None) -> list[list[float]]:
+def load_region(db_path: str, rng: random.Random | None = None, *,
+                movements: tuple[int, ...] | None = None) -> list[list[float]]:
     """The composer's region: the 29-d gesture vector of every clean two-voice
-    unit in ``db_path`` (``rng`` given => contour-scrambled, the order control)."""
+    unit in ``db_path`` (``rng`` given => contour-scrambled, the order control).
+
+    `movements` restricts the region to a SLICE. It is a filter and it is separate from
+    any naming label on purpose (#0228): the engine used to pass the slice's NAME to the
+    miner and nothing at all to the region, so a four-movement slice reported the whole
+    corpus's 247 pieces under the slice's own name."""
     conn = open_ro(db_path)
-    tonics = piece_tonics(conn)
-    notes = piece_notes(conn)
+    tonics = piece_tonics(conn, movements=movements)
+    notes = piece_notes(conn, movements=movements)
     conn.close()
     region: list[list[float]] = []
     for pid, tonic in tonics.items():

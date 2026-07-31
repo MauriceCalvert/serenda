@@ -2,7 +2,7 @@
 id: 0226
 slug: piece-digest-test-pinned-to-a-movement-id-a-rebuild-invalidated
 severity: high
-disposition: open
+disposition: implemented
 scope: tests/analysis/piece_digest_test.py
 rules: [E007, E003]
 blocked_by: []
@@ -84,3 +84,46 @@ invocations, so the literal is likely not confined to this test.
 
 Found 2026-07-31 in the gate run for the gait excision. Pre-existing on `master` at
 `c0eee989`; unrelated to that change, which touches no selection code.
+
+## Resolution (2026-07-31)
+
+The oracle is now NAMED, not numbered. `_BWV855_FUGUE = 500` is gone; a `bwv855_fugue`
+fixture resolves `catalog = 'BWV', catalog_number = '855', ordinal = 2` through
+`analysis.io.selection.select_movements` -- the existing machinery, as the Fix said, so
+this is a call and not a new lookup. It resolves to movement **1111** in the corpus built
+2026-07-31, and to whatever the next rebuild assigns, without further edit.
+
+**13 checks pass** (was 9 failed / 2 passed), including two new reject fixtures E007
+demands: a catalogue number the corpus does not hold, and a real work with an ordinal it
+has no movement for, must each THROW naming the filters. The second matters on its own --
+a lookup that quietly fell back to "any movement of BWV 855" would satisfy the first and
+then silently analyse the *prelude*.
+
+The fixture SKIPS with its own named reason when the corpus holds no such movement, and
+that skip is deliberately distinct from the conftest's "no DB" skip: one means "you are in
+a worktree", the other means "the corpus is here and does not contain the oracle".
+
+### A stale bar convention fell out with it
+
+With the right movement selected, three checks still failed -- consistently, by exactly one
+bar. Cause, measured rather than adjusted around: the entity model numbers bars from the
+MOVEMENT's start (E2), and this movement's first onset is `rawOffset` 0.0 with no anacrusis
+and no leading rest, so the combined prelude-and-fugue FILE's empty leading bar is no longer
+in front of it. `tNote.bar` runs **1-42**, not 2-43, and the digest's bars now EQUAL the
+score's. Every affected number moved by 0.75 whole notes -- one 3/4 bar, that leading bar and
+nothing else. The hand-measured oracle values are untouched; only the `_SCORE_TO_DIGEST = 1`
+compensation is gone, and it is not applied anywhere now.
+
+### The pinning was not confined to the test, exactly as this finding predicted
+
+Three further sites carried `500` or the stale convention, all repointed and all now
+addressing the music by CATALOGUE:
+
+| site | was |
+|---|---|
+| `docs/Tier6_Reference/bwv855_analysis.md` | "movement 500"; "`tNote.bar` runs 2-43, score bar = `bar` - 1" |
+| `docs/Tier3_Design/analysis_harness.md` | `--id 500`; and "`pythonpath = src`", which pytest.ini deliberately no longer sets |
+| `src/analysis/piece/piece_digest.py` | `--id 500`, invoked as `PYTHONPATH=src python -m ...`, which A010 forbids and which no longer works |
+
+Each now says that `--id` takes a build-assigned movement id, that the number shown is an
+example and not a name for the music, and how to address the music by catalogue instead.

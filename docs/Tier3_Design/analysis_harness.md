@@ -687,13 +687,19 @@ arity map — lifted to a genre-supplied schema.
 
 *Paths below are post-collapse (@c42e7ed): the harness lives at `src/analysis/`, its
 tests at `tests/analysis/`, and the corpus DBs at `<repo>/corpus/`. The import name is
-unchanged — `pythonpath = src`, so it is still `analysis.piece.piece_digest`.*
+unchanged — the checkout's editable install maps `src/` to top-level names, so it is
+still `analysis.piece.piece_digest`. (Not `pythonpath = src`: pytest.ini deliberately
+sets none, so the suite cannot pass against a tree the tools themselves cannot import.)*
 
 A third digest joins `features` (openings) and `form_digest` (work-set timelines):
 **`src/analysis/piece/piece_digest.py`**, which interrogates ONE piece and reports what
 is countable without assuming a form.
 
-    python tools/analysis/piece_digest_cli.py --db canonical.db --id 500
+    python tools/analysis/piece_digest_cli.py --db canonical.db --id 1111
+
+`--id` is a MOVEMENT id, which the build assigns and a rebuild does not preserve, so the
+number above is an example rather than a name for the music (#0226). Address particular
+music by CATALOGUE — `analyse.cmd --catalog BWV --numbers 855 --ordinals 2`.
 
 Sections: `SURFACE` (the piece's own onset lattice + occupancy — a moto-perpetuo
 scores 1.0), `STREAMS`, `CURRENCY`, `TEXTURE` (crossings, unison/octave collapse runs,

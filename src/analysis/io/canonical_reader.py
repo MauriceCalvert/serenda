@@ -23,7 +23,12 @@ Canonical read conventions this honours:
   * `Duration` is derived from the inter-onset interval, so where an actuator is
     polyphonic a held note carries a truncated one. That count is surfaced in the
     header as `durationdoubt` rather than silently dropped: a digest that cares about
-    length must read the ratio and say so.
+    length must read the ratio and say so;
+  * a movement the corpus could not BAR is REFUSED here, not coerced. 116 canonical
+    movements carry NULL bar/beat throughout because their metre map was unusable, and
+    that absence is a fact the corpus states rather than a hole to fill -- see
+    `analysis.io.barring`, which also gives a driver the predicate to partition a slice
+    on instead of meeting the refusal one movement at a time.
 
 NO TEMPO. The legacy `.note` header carries one and the canonical corpus does not: tempo
 is dropped entire (E13), being 111,497 events changing inside 82% of movements -- rubato
@@ -35,6 +40,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from analysis.io.barring import assert_barrable
 from analysis.io.corpus_reader import Piece, Row, pitch_name
 
 # Movement header columns from vMovement -> lowercase keys. Those that overlap the legacy
@@ -70,6 +76,11 @@ def load_movement(conn: sqlite3.Connection, movement_id: int,
     """
     assert limit is None or limit > 0, (
         f"load_movement: limit must be a positive note count or None, got {limit!r}")
+    # BEFORE the rows are built, because `int(bar)` on a NULL bar raises a bare TypeError
+    # that names neither the movement, the cause, nor the fix -- and 116 canonical
+    # movements are deliberately unbarred, so this is a state the reader MEETS rather than
+    # a corruption it can assume away.
+    assert_barrable(conn, movement_id)
     rows = [Row(offset=float(off), midi=int(midi), duration=float(dur),
                 track=str(actuator), bar=int(bar), beat=float(beat),
                 pitch=pitch_name(int(midi)))
