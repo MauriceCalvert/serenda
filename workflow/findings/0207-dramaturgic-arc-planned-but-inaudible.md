@@ -60,3 +60,35 @@ fixture — a deliberately flat piece whose measured curve must NOT match its
 planned one. Without that fixture this finding's fix is unfalsifiable in exactly
 the way the current state is. Musical acceptance stays the operator's ear
 (E003).
+
+## Verified 2026-07-31 -- SPLIT IT: phase 1 is mechanical and drainable now
+
+Confirmed: `climax_bar` / `tension_curve` / `register_apex_*` are written into the plan and
+read by nothing downstream.
+
+The important finding is that **this decomposes into two pieces of very different
+character**, and they should not be attempted in one commit:
+
+**PHASE 1 -- the measurement loop (step 4). Purely additive, changes no note, NOT ear-gated.**
+This is the acceptance gate this finding names as its own criterion, and it can land on its
+own:
+
+* `src/common/curve.py` -- hoist the four curve primitives that exist today ONLY inside
+  `src/chromatic/arc.py` (`normalise`, `leaky_integrate` (Farbood temporal integration),
+  `resample`, `dtw_distance`) so there is one implementation; `arc.py` imports them and must
+  stay byte-identical, which its own tests gate.
+* `src/scorer/tension_measure.py` -- `measure_tension(notes, grid, ...) -> curve`, one value
+  per bar on `DramaturgicArc.tension_curve`'s existing convention, built from carriers read
+  off the EMITTED stream only: registral ascent, onset density, dissonance fraction (reuse
+  the checker's vertical machinery), harmonic rhythm.
+* The reject fixture the finding demands: a deliberately FLAT piece whose measured curve
+  must NOT match its planned one.
+
+Landing phase 1 alone converts this finding from "falsifiable-but-inaudible" -- the E007
+trap it is filed under -- into a measured gap with a number on it. That is worth having
+before any generation changes, because it is what would tell the operator whether phase 2
+worked.
+
+**PHASE 2 -- driving the carriers (steps 2-3).** Genuinely ear-gated, genuinely the
+project's central unsolved problem, and it needs operator rulings on which carriers move and
+how far. Not attemptable unattended.

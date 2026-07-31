@@ -100,3 +100,45 @@ rest, not from the first sound. Both must FAIL against today's code.
 Found 2026-07-31 diagnosing #0224's gait discrepancy. Carried forward when #0209 and
 #0224 were superseded by the excision of the gait axis: this defect has nothing to do
 with gait and outlives it.
+
+## Verified 2026-07-31 -- CANDIDATE 1, and the origin must be decided at LOAD
+
+Re-verified against the tree; the defect stands. The Fix asks for the two candidates to be
+weighed on evidence. They were, and the evidence settles it: **candidate 1 (anchor at the
+notated start), with the origin computed at LOAD and STORED on `tMovement`.**
+
+The decisive point is that **it cannot be derived later**, which neither candidate as
+written accounts for:
+
+* the window boundary of a combined encoding exists only inside `file_plan._windows`
+  (`file_plan.py:80-98`) and is DISCARDED at `:129-130`;
+* the numerator-1 anacrusis markers -- the corpus's own best evidence of where a pickup bar
+  starts (#0220, `plan_metre.py:20-26`) -- are filtered out at `plan_metre.py:77` and never
+  persisted.
+
+So by the time `canonical_quantise._origin` runs, every fact that could distinguish "the
+movement starts here" from "the first note sounds here" has already been thrown away.
+`MIN(onset_tick)` is not a shortcut it took; it is the only thing left to it.
+
+### The shape
+
+1. `plan_metre.notated_origin(*, time_sigs, tick_lo, ppq) -> int` -- pure: walk the file's
+   signature stream from tick 0 accumulating bar lines (a leading numerator-1 signature
+   counts as its own SHORT bar, which is exactly what it encodes) and return the greatest
+   bar line `<= tick_lo`. No signature in force -> return `tick_lo`; no metre means no bar
+   lines, and bar/beat are NULL anyway.
+2. `MetrePlan` gains `origin_tick`; `plan_metre` gains `ppq`; `file_plan` passes
+   `parse.ppq`.
+3. `tMovement` gains `origin_tick INTEGER NOT NULL CHECK (origin_tick >= 0)`;
+   `file_writer._write_movement` writes it.
+4. `canonical_quantise._origin` reads that column instead of `MIN(onset_tick)`, and the
+   DUPLICATE origin query at `:105` goes -- `quantise_all` should read it once per movement
+   and pass it to both `movement_metre` and `_quantise_movement` (A007).
+5. `quantise_rebar`'s docstring is corrected to match, since the disagreement is half the
+   defect.
+
+**A schema change, so it needs a full `build_canonical.cmd` rebuild**, not just a
+re-quantise -- which is why this is `large` despite being mechanical, and why it wants its
+own session. NOT ear-gated: it is a correctness fix with measurable fixtures (a movement
+whose first note is an upbeat must report the notated beat; a leading rest must number bar 1
+from the rest), both of which FAIL against today's code.

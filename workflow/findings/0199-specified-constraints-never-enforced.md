@@ -58,3 +58,26 @@ Do not do neither: the current state is a silent doc/code disagreement.
 Swept in the same pass (deleted, not filed): `src/common/tempi.py` +
 `tempi_vocabulary.py` (the *rejected* bpm-to-word direction per archived finding
 0022/0065), `src/episode/span_builder.py`, and 17 unreferenced constants.
+
+## Verified 2026-07-31 -- IMPLEMENT, and do NOT key it off the `zone` string
+
+All three constants confirmed still defined-and-unread. Of the two options this finding
+offers, the verified reading is **implement** -- the constraints are real and the specs are
+right; nothing has decided to drop them.
+
+**The trap, which is the reason this is worth writing down before anyone starts.** The
+obvious implementation keys the floor off `zone == "fortspinnung"` / `"kadenz"`. That would
+be wrong, and quietly so: `zone="fortspinnung"` is used by FOUR non-subject callers purely
+as an ordering mode (`rhythm_order._order_fortspinnung` = permute freely) --
+`gait_renderer_rhythm.py:62,83`, `ground_bass_walk.py:48`, `rhythm_budget.py:131`,
+`countersubject_solve.py:66`. Keying on the string would silently forbid 1- and 2-note
+gait, ground-bass and countersubject rhythms: a far larger blast radius than the finding
+contemplates, in code that has nothing to do with subjects.
+
+Thread an EXPLICIT floor instead: `_derive_zone_note_counts` (`rhythm_shape.py:66-75`) and
+`enumerate_rhythm_patterns` (`rhythm_enumerate.py:152-189`) each gain a keyword-only
+`min_notes`, and `continuation_replay.py` passes `FORT_MIN_NOTES` / `KAD_MIN_NOTES` at its
+two call sites -- **the only two that change**. `n_max` is already `max(n_min, ...)`, so
+lifting the floor lifts the ceiling with it and the range can never invert.
+
+`MIN_INDEPENDENCE_THRESHOLD` is the independent half and should be a second commit.
