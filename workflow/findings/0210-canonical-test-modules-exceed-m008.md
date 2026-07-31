@@ -2,7 +2,7 @@
 id: 0210
 slug: canonical-test-modules-exceed-m008
 severity: low
-disposition: open
+disposition: implemented
 scope: gestures/tests
 rules: [M008]
 blocked_by: []
@@ -48,3 +48,31 @@ Each file split along a real seam — not a mechanical cut at statement 80 — s
 (`PYTHONPATH=.:tests python -m pytest tests/ -q` from `gestures/`). The certify battery
 is one fixture per S10 invariant plus the accept report; the selection battery is the
 rule engine plus the D5 reason roster. Those are candidate seams, not a prescription.
+
+## Resolution (2026-07-31)
+
+Both split along real seams, and both under the cap. Note the paths moved: the import-root
+collapse put these at `tests/corpus/`, not `gestures/tests/`.
+
+The measured sizes had also fallen a long way since filing -- **certify 149 -> 82, select
+184 -> 124** -- so certify was only TWO statements over, which is what decided its seam:
+cutting sixteen invariant fixtures in half for two statements would have been the mechanical
+cut this finding's acceptance forbids.
+
+| module | was | now |
+|---|---|---|
+| `canonical_certify_test.py` | 82 | 54 -- one fixture per invariant, nothing else |
+| `certify_reject_fixture.py` | (new) | the `_corpus`/`_run`/`_broken` harness |
+| `canonical_select_test.py` | 124 | 71 -- RANKING measured candidates, and the two-file competition |
+| `canonical_select_quality_test.py` | (new) | 61 -- MEASURING an encoding, and the rules file that keys on it |
+
+**certify** splits harness from checks, following the `canonical_fixture.py` pattern already
+in that directory: the three helpers are the only statements in the battery that are not an
+invariant, so taking them out leaves each check reading as exactly what it is.
+
+**select** splits along a seam the file had already drawn for itself -- it carried
+`# --- the quality vector ---` and `# --- the rules file ---` section comments, and those two
+sections are about MEASURING an encoding while the rest is about RANKING measured candidates.
+Two questions, two modules; the section markers were the design, waiting to be honoured.
+
+The full corpus battery is green: **433 checks**, lawcheck clean on all four files.

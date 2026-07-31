@@ -10,7 +10,10 @@ verdict ranges over is the QUERY `(tFile.work, tMovement.ordinal)` (E18), never 
 fusion -- which is why a competition here is built as TWO FILES of one work rather than
 two encodings of one movement. Quality is computed by `movement_quality.measure_quality`
 and passed in, never stored: E14 kept the verdict and dropped the workings.
-"""
+
+The quality VECTOR and its rules file are in `canonical_select_quality_test` (M008,
+#0210); what remains here is the RANKING of measured candidates and the selection over
+a real two-file competition set."""
 from __future__ import annotations
 
 import os
@@ -19,7 +22,6 @@ import pytest
 
 from canonical_fixture import (RAN_AT, fresh_db, load_into, make_file, off, on,
                                prefer_all)
-from corpus.tools.canonical.canonical_constants import JUNK_MAX
 from corpus.tools.canonical.canonical_quantise import quantise_all
 from corpus.tools.canonical.canonical_select import select_preferred
 from corpus.tools.canonical.movement_quality import measure_quality
@@ -30,91 +32,6 @@ _RULES = os.path.normpath(os.path.join(
     _HERE, "..", "..", "src", "corpus", "tools", "canonical", "selection_rules.yaml"))
 _PPQ = 480
 
-
-def _percussion_track(count: int, clean: int):
-    track = []
-    for i in range(clean):
-        track += [on(60 + (i % 12), t=0 if i else 0), off(60 + (i % 12), t=120)]
-    for _ in range(count):
-        track += [on(36, ch=9), off(36, t=120, ch=9)]
-    return track
-
-
-def _measured(tmp_path, *, tracks, ppq: int = _PPQ, name: str = "bwv0846_01.mid"):
-    """Load one file through the merged pass, quantise it, and measure its movement."""
-    path = make_file(str(tmp_path / name), tracks=tracks, ppq=ppq)
-    conn = load_into(fresh_db(), path, number="846", title="Prelude")
-    quantise_all(conn, ran_at=RAN_AT)
-    return conn, measure_quality(conn)
-
-
-# --- the quality vector ------------------------------------------------------------
-
-def check_is_junk_flips_only_above_the_budget(tmp_path) -> None:
-    """REJECT: exactly JUNK_MAX is NOT junk -- the gate is strictly greater."""
-    conn, quality = _measured(tmp_path, tracks=[_percussion_track(2, 98)])
-    vector = quality[1]
-    assert (vector.junk_notes, vector.notes) == (2, 100)
-    assert vector.junk_notes / vector.notes == JUNK_MAX and vector.is_junk == 0
-
-
-def check_release_doubt_never_counts_toward_junk(tmp_path) -> None:
-    """S10.9's reject: a real note read imperfectly is not a note that should not
-    sound."""
-    conn, quality = _measured(tmp_path, tracks=[[on(60), on(60, t=240), off(60, t=240)]])
-    assert (quality[1].junk_notes, quality[1].is_junk) == (0, 0)
-    assert conn.execute("SELECT COUNT(*) FROM tNoteReleaseDoubt").fetchone()[0] == 1
-
-
-def check_grid_class_flags_an_off_grid_onset(tmp_path) -> None:
-    # ppq 1024: one tick is 1/4096 of a whole note, which neither grid represents,
-    # so an odd tick is genuinely off-grid (at ppq 480 nothing can be).
-    _conn, quality = _measured(tmp_path, ppq=1024, tracks=[[
-        on(60), off(60, t=1024), on(62, t=1), off(62, t=100)]])
-    assert (quality[1].grid_class, quality[1].onsets_displaced) == ("flagged", 1)
-
-
-def check_grid_class_is_coarse_when_every_onset_is_binary(tmp_path) -> None:
-    _conn, quality = _measured(tmp_path, tracks=[[
-        on(60), off(60, t=480), on(62), off(62, t=240)]])
-    assert (quality[1].grid_class, quality[1].onsets_displaced) == ("coarse", 0)
-
-
-# --- the rules file ----------------------------------------------------------------
-
-def check_rules_refuse_a_raw_count_key(tmp_path) -> None:
-    """REJECT (S14): written-out repeats must not make an encoding look richer."""
-    path = str(tmp_path / "rules.yaml")
-    with open(path, "w", encoding="ascii") as handle:
-        handle.write("rules:\n  - reason: quantise_quality\n    kind: ranked\n"
-                     "    keys:\n      - {column: notes, order: desc}\n")
-    with pytest.raises(AssertionError, match="raw count"):
-        load_rules(path)
-
-
-def check_rules_refuse_an_unknown_kind(tmp_path) -> None:
-    path = str(tmp_path / "rules.yaml")
-    with open(path, "w", encoding="ascii") as handle:
-        handle.write("rules:\n  - reason: whatever\n    kind: coin_flip\n")
-    with pytest.raises(AssertionError, match="unknown rule kind"):
-        load_rules(path)
-
-
-def check_a_ranked_key_naming_an_unknown_column_is_refused(tmp_path) -> None:
-    """REJECT: such a key sorts every candidate equal and vanishes without a word."""
-    path = str(tmp_path / "rules.yaml")
-    with open(path, "w", encoding="ascii") as handle:
-        handle.write("rules:\n  - reason: quantise_quality\n    kind: ranked\n"
-                     "    keys:\n      - {column: tick_hi, order: desc}\n")
-    with pytest.raises(AssertionError, match="raw count|not a column"):
-        load_rules(path)
-
-
-# --- the engine, on hand-built candidates ------------------------------------------
-#
-# `_candidate` mirrors canonical_select._QUALITY plus the bookkeeping keys the writer
-# adds. `is_canonical`/`canonical_reason` became `preferred`/`preference_reason` with
-# E14, and `tracks`/`tempo_events` are gone entirely -- transport (E5) and tempo (E13).
 
 def _candidate(**kwargs) -> dict:
     base = dict(ID=1, file=1, path="x.mid", notes=100, actuators=1,
@@ -177,8 +94,6 @@ def check_only_file_names_its_reason() -> None:
     winner, reason = choose([_candidate()], rules=rules)
     assert (winner["ID"], reason) == (1, "only_file")
 
-
-# --- selection over a real two-file competition set ---------------------------------
 
 def _two_file_work(tmp_path) -> tuple:
     """One work, ONE ordinal, TWO files -- E18's competition set, built as the model
