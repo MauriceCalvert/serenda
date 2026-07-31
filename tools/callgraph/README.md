@@ -27,11 +27,11 @@ End-to-end: scans **the current tree's** `src/`, renders every page, and opens
 the overview in your browser.
 
 ```sh
-python tools/callgraph/build.py            # build + open the overview
-python tools/callgraph/build.py --no-open  # build only, no browser
+python tools/callgraph/callgraph_build.py            # build + open the overview
+python tools/callgraph/callgraph_build.py --no-open  # build only, no browser
 
 # analyse another tree / tune options
-python tools/callgraph/build.py \
+python tools/callgraph/callgraph_build.py \
     --root ../serenda-wt/some-branch/src \
     --out  ./out \
     --root-pkg driver \

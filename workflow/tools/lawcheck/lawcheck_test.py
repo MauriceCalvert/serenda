@@ -312,18 +312,60 @@ def check_m006_passes_new_colliding_with_grandfathered(monkeypatch) -> None:
 # where it is an importable sibling. (Their L018 companion asserted src/__init__.py was
 # EMPTY; that file is now deliberately ABSENT -- src/ is the import root and must not
 # also be a package -- so the assertion moved to tests/import_root_test.py.)
+#
+# The scope is the PROJECT, not src/ (#0211). It was left at src/ when this copy landed,
+# which made M006's stated guarantee false: the pre-commit hook lints only STAGED files,
+# so a collision between two files never staged together was evaluated by nothing at all.
 
 
 def _repo_root() -> Path:
     return Path(gitdate.__file__).resolve().parents[3]
 
 
-def check_m006_holds_across_src(monkeypatch) -> None:
-    """M006: no two NEW .py files under src/ share a basename."""
+def _governed_py_paths() -> list[str]:
+    """Every .py file the PROJECT governs, taken from git rather than a filesystem walk.
+
+    M006 says "across the entire project", and until #0211 only `src/` was ever swept --
+    so a collision involving `tools/`, `tests/` or `workflow/` could not be seen, which
+    is how #0197 went green while a third member of the same colliding group sat outside
+    the walk.
+
+    `git ls-files` is the definition of project source, and it is the only basis that
+    cannot drift. A walk has to enumerate its own exclusions, and the obvious ones
+    (`.git`, `__pycache__`, `.pytest_cache`) are NOT enough: `output/lab/_shadow/` holds
+    full copies of the tree, so a walk reports every basename in it as a duplicate of
+    itself. Measured 2026-07-31 -- 3,257 files walked against 1,329 tracked, and 900
+    "colliding" basenames against 14.
+    """
+    listed = subprocess.run(
+        args=["git", "-C", str(_repo_root()), "ls-files", "*.py"],
+        capture_output=True, text=True, check=True)
+    return [str(_repo_root() / line) for line in listed.stdout.split() if line]
+
+
+def check_the_m006_sweep_reaches_outside_src() -> None:
+    """REJECT fixture for the WIDENING (#0211). Against the former `src/`-only walk this
+    assertion is false, so it fails; it passes only once the sweep covers the project.
+    Without it the widening is unfalsifiable -- a helper that quietly returned `src/`
+    paths alone would keep the suite green forever, which is exactly how the gap survived
+    #0197.
+
+    The test is on the TOP-LEVEL directory, not on any path component: `src/` itself
+    contains a `corpus/tools/`, so a naive "is 'tools' anywhere in the parts" check is
+    satisfied by the src-only walk and proves nothing.
+    """
+    tops = {Path(path).relative_to(_repo_root()).parts[0]
+            for path in _governed_py_paths()}
+    for governed in ("tools", "tests", "workflow"):
+        assert governed in tops, (
+            f"the M006 sweep must cover the whole project, not just src/: no top-level "
+            f"{governed}/ path is in the governed set (found {sorted(tops)})")
+
+
+def check_m006_holds_across_the_project(monkeypatch) -> None:
+    """M006: no two NEW .py files anywhere in the project share a basename."""
     monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
-    src_root = _repo_root() / "src"
-    paths = [str(p) for p in src_root.rglob("*.py") if "__pycache__" not in p.parts]
-    violations = check_m006.check_paths(paths=paths)
+    violations = check_m006.check_paths(paths=_governed_py_paths())
     assert violations == [], "\n".join(v.message for v in violations)
 
 

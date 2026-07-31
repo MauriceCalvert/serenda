@@ -12,7 +12,7 @@ from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
-from annotation.build import build_annotation
+from annotation.annotation_build import build_annotation
 from annotation.model import Annotation
 from annotation.provenance import Provenance, brief_hash
 from annotation.validate import assert_annotation_valid

@@ -9,7 +9,7 @@ module, so pytest does not collect it (pytest.ini python_files).
 
 from fractions import Fraction
 
-from annotation.build import build_annotation
+from annotation.annotation_build import build_annotation
 from annotation.model import Annotation
 from annotation.provenance import Provenance, brief_hash
 from common.domain import FormalPlan, ResolvedBrief

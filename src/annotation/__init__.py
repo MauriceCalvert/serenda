@@ -10,6 +10,6 @@ note. Tokens are stored ASCII-canonical (definitions.md S6) and upgraded to
 pretty glyphs by each sink, so the same annotation round-trips through MIDI,
 MusicXML and LilyPond without mangling.
 
-Import from the concrete modules (`annotation.build`, `annotation.annotation_render`,
+Import from the concrete modules (`annotation.annotation_build`, `annotation.annotation_render`,
 `annotation.validate`, ...); this package `__init__` stays empty (L018).
 """

@@ -5,7 +5,7 @@ cross-package call collapsed to a clickable boundary stub (folder), each member
 linking to its source. Excluded packages are dropped as stub / edge endpoint.
 Laid out hierarchically (dot).
 """
-from model import DotModel, DEFINES, package, source_link
+from callgraph_model import DotModel, DEFINES, package, source_link
 from theme import (
     BG, NODE_FG, MEMBER_FILL, MEMBER_BORDER, STUB_FILL, STUB_BORDER,
     EDGE_INTERNAL, EDGE_OUT, EDGE_IN, PEN_BASE,

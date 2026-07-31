@@ -2,7 +2,7 @@
 id: 0211
 slug: m006-unenforced-outside-src
 severity: medium
-disposition: open
+disposition: implemented
 scope: tools/callgraph, tools/composition_guide, workflow/tools/lawcheck
 rules: [M006]
 blocked_by: []
@@ -94,3 +94,67 @@ README, which must move with it.
 
 Do **not** fix this by narrowing the law to `src/`. The whole-project scope is what makes a
 basename a usable identifier in a repo with several import roots collapsing into one.
+
+## Resolution (2026-07-31)
+
+M006 now holds project-wide and is checked project-wide. **0 violations over 1,329
+git-tracked `.py` files.**
+
+### The violating set had shrunk, and the walk in the Repro was wrong
+
+Re-measured with the real checker: **5 violations / 2 basenames**, not 7 / 3. The
+`theme.py` group is gone -- the import-root collapse renamed `analysis/interpret/theme.py`
+to `src/corpus/tools/canonical/interpret_theme.py`, so `tools/callgraph/theme.py` is the
+sole holder and renaming it would be churn with no law behind it. It was left alone.
+
+More important, **this finding's own repro over-reports by an order of magnitude**. It
+walks the filesystem excluding only `.git`, `__pycache__` and `.pytest_cache` -- but
+`output/lab/_shadow/` holds full COPIES of the source tree, so every basename in it is
+reported as a duplicate of itself. Measured: **3,257 files walked against 1,329 tracked,
+and 900 "colliding" basenames against 14.** The sweep is therefore founded on
+`git ls-files`, which is the definition of project source and cannot drift as a hand-kept
+exclusion list can.
+
+### Three renames, not four -- and a different third
+
+| from | to |
+|---|---|
+| `tools/callgraph/build.py` | `tools/callgraph/callgraph_build.py` |
+| `tools/callgraph/model.py` | `tools/callgraph/callgraph_model.py` |
+| `src/annotation/build.py` | `src/annotation/annotation_build.py` |
+
+The first two are as prescribed. The third is a **deliberate deviation** from the Fix's
+`tools/composition_guide/build.py -> guide_build.py`, and the reason is exactly the trap
+[#0216](0216-eight-tools-scripts-keep-dead-syspath-bootstraps.md) names as a class:
+`tools/composition_guide/build.py` carries a pre-existing **M008 violation (117
+statements, cap 80)**, so renaming it obliges splitting a 117-statement module-level
+script -- a real refactor with real behaviour risk, dragged into a commit about a
+basename. `src/annotation/build.py` is lawcheck-clean, has **three** references, and
+`annotation_build.py` matches the convention its own package already uses
+(`annotation_render.py`); `model.py` is precisely the generic name M006 tells you not to
+use.
+
+`src/annotation/model.py` was left alone on purpose: after the `callgraph_model.py`
+rename it holds that basename uniquely, and [#0197](archive/0197-m006-duplicate-model-basename.md)
+already ruled it the wrong one to move (eight importers). Both findings' rulings are
+honoured.
+
+Renames used `git mv`, and `gitdate` follows renames (`git log --follow`), so no file was
+restamped and no grandfathering was stripped.
+
+### The guard is widened, and the widening is falsifiable
+
+`check_m006_holds_across_src` becomes `check_m006_holds_across_the_project`, fed by a new
+`_governed_py_paths()` built from `git ls-files`. Runtime 3.8s -- `check_paths` groups by
+basename BEFORE dating, so it shells out to git for ~30 files, not 1,329.
+
+The E007 fixture the widening demands is `check_the_m006_sweep_reaches_outside_src`, and
+it was PROVEN to reject: against the former `src/`-only walk the governed set's top-level
+directories are exactly `['src']`, so all three of `tools`, `tests` and `workflow` are
+missing and the check fails. It asserts on the **top-level** directory rather than on any
+path component, because `src/` itself contains a `corpus/tools/` -- a naive "is 'tools'
+anywhere in the parts" test is satisfied by the src-only walk and proves nothing. That
+weakness was caught by running the falsifier against the old basis rather than assuming it.
+
+Verified: 51 lawcheck checks, 7 callgraph checks, 56 annotation/engrave/lilypond/import-root
+checks, all green.

@@ -4,7 +4,7 @@ One node per top-level package (sized by code volume), `uses` edges aggregated t
 package->package and coloured by caller, laid out force-directed (neato).
 Excluded packages never appear as node or edge endpoint.
 """
-from model import DotModel, USES, package
+from callgraph_model import DotModel, USES, package
 from theme import BG, NODE_FG, PKG_FILL, ROOT_FILL, ROOT_FG, PEN_BASE, colour_for
 
 _PEN_PER_CALL: float = 0.12

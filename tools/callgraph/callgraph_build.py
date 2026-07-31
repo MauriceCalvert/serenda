@@ -20,7 +20,7 @@ from pathlib import Path
 
 _log: logging.Logger = logging.getLogger("callgraph")
 
-from model import DotModel, package
+from callgraph_model import DotModel, package
 from overview import build_overview
 from drill import build_drill
 from htmlwrap import wrap
