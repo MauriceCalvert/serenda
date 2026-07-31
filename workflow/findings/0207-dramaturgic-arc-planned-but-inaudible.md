@@ -92,3 +92,52 @@ worked.
 **PHASE 2 -- driving the carriers (steps 2-3).** Genuinely ear-gated, genuinely the
 project's central unsolved problem, and it needs operator rulings on which carriers move and
 how far. Not attemptable unattended.
+
+## PHASE 1 LANDED 2026-08-01 -- the arc is now MEASURABLE (steps 1-3 remain)
+
+Step 4 is built, which is the acceptance gate this finding names for itself. Disposition
+stays **open**: the arc is still not driving anything, so the defect as titled is live. What
+has changed is that it is now a measured gap with a number on it rather than an
+unfalsifiable one.
+
+* `src/common/curve.py` -- the four curve primitives (`normalise`, `leaky_integrate`,
+  `resample`, `dtw_distance`) hoisted out of `chromatic/arc.py`, where they were the only
+  copy. `arc.py` imports them and its 28 checks still pass, which is the guard on the move.
+* `src/scorer/tension_measure.py` -- `measure_tension(notes, bar_length, total_bars)`, one
+  value per bar on `DramaturgicArc.tension_curve`'s own convention, so the planned and the
+  realised curve are directly comparable.
+* `tests/tension_measure_test.py` -- 6 checks including the reject fixture this finding
+  demands.
+
+### It reads the notes and NOTHING else
+
+Not the plan, not the grid, not the trace -- and `check_the_measure_reads_the_notes_and_not_
+the_plan` pins that as a contract by asserting the signature, because a measurement that
+could see the plan would agree with it by construction.
+
+That is also why **harmonic rhythm is absent** from the carriers, though this finding lists
+it: harmonic rhythm is only knowable from the `HarmonicGrid`, which is a PLAN artefact, so
+reading it would contaminate the measurement with the intent it exists to test. The three
+carriers used -- registral ascent, onset density, dissonance fraction -- are all recoverable
+from the sounding surface. Step 3 may still DRIVE harmonic rhythm; step 4 just must not read
+it.
+
+### The reject fixture found a real defect on its first run
+
+`check_the_flat_piece_measures_flat` failed immediately: a deliberately flat 16-bar fixture
+measured a rise from **0.5 to 1.0** -- a whole nonexistent arch. The cause was the leaky
+integrator's STARTUP TRANSIENT, seeded from rest, asymptotically climbing while the music did
+nothing at all. Reporting a nonexistent arc on a flat piece is precisely this finding's
+failure mode, so it was fixed at source rather than by loosening the threshold:
+`leaky_integrate` now takes a REQUIRED `initial`, because the choice is a real one and a
+default hides it. `arc.py` passes `0.0` (a chord sequence genuinely begins at the home
+tonic, so its transient IS the music); `measure_tension` seeds from the first bar.
+
+Worth recording as the general shape: the gate caught the measurer, on the first run, before
+any generation work leaned on it. That is what step 4 is for.
+
+### What remains
+
+Steps 2-3 -- pushing each span's point on the curve down as a local target and driving the
+carriers to crest together. Genuinely ear-gated and genuinely the project's central unsolved
+problem. Phase 1 is what will tell the operator whether phase 2 worked.
