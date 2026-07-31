@@ -374,8 +374,10 @@ note's own gate says so. Two consequences, both recorded rather than hidden:
   refuses exactly the held notes this paragraph is about, and the sarabande beat-2
   agogic tell — a held note under moving parts — vanished with them (SPEC §4a, finding
   0209). So the truncation is **named, not removed**, and `durationDoubt = 0` is the
-  standing recipe for any consumer that needs trustworthy length. It is what `axes.md`
-  §3a's gait measurement uses to succeed.
+  standing recipe for any consumer that needs trustworthy length. The gait measurement
+  was its first consumer; that axis was **excised 2026-07-31** (`axes.md` §3a) for
+  returning no convincing separation, which changes nothing here — the flag is justified
+  by the truncation it names, not by any one reader of it.
 
 A second regime the corpus actually contains: **27 sources have a NEGATIVE modal
 shortfall** — gates that outlast their IOIs, i.e. overlapping legato (BWV777's is −60

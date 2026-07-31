@@ -2,18 +2,17 @@
 name: banalyser
 description: >-
   Baroque Analyser — extract STRUCTURE, GRAMMAR, and VOCABULARY from a genre-coherent
-  set of Baroque pieces, via the src/analysis/ harness (analysis_harness.md). Trigger when the
-  operator says "banalyse <slice>" or asks to analyse / mine the structure, grammar, or
-  vocabulary of a corpus slice (e.g. "banalyse the BWV 846-869 preludes", "banalyse the little
-  preludes at full depth"). Reads the corpus DB for structure + grammar and the .note openings
-  for gesture vocabulary (CLAUDE.md "Musical Analysis"). The engine reads canonical.db and
-  refuses a legacy composer DB.
+  slice of the canonical Bach corpus, via the analysis engine (tools/analyse.cmd) and the
+  src/analysis/ harness (analysis_harness.md). Trigger when the operator says "banalyse
+  <slice>" or asks to analyse / mine the structure, grammar, or vocabulary of a corpus
+  slice (e.g. "banalyse the allemandes", "banalyse BWV 846-848 at full depth"). Reads the
+  corpus DB (CLAUDE.md "Musical Analysis").
 ---
 
 # banalyser — Baroque Analyser
 
-The invokable front door to the `src/analysis/` harness. It drives the harness end to end over a
-**genre-coherent work-set** and returns the structure, grammar and vocabulary of that set.
+The invokable front door to the analysis engine. It drives the engine end to end over a
+**genre-coherent slice** and returns the structure, grammar and vocabulary of that slice.
 
 ## The honesty gradient (read first — it bounds what this delivers)
 
@@ -28,64 +27,82 @@ only one is truly extraction. **Do not promise more than this.**
   extracted**. The corpus can *falsify* a proposed grammar and *supply distributions*; it can
   never *generate* the abstraction (memory `corpus-learning-postmortem`). banalyser produces
   the analysis + a **grammar scaffold + evidence** (the program/skeleton layers follow from the
-  tonal-path/return/cadence evidence; the surface **verbs are left for authoring**), never a
+  tonal-path/return/cadence evidence; the surface **figures are left for authoring**), never a
   finished generative grammar.
 
 **Faithfulness, not value.** The workflows' verify phases check that the analysis *read the
 notes right* — NOT that the result is good music. banalyser cannot self-certify a grammar; the
 operator's ear is the only quality oracle (memory `musical-life-and-no-automated-oracle`).
 
-**Coherent set precondition.** A random grab-bag yields mush. The set should be a genre/type
+**Coherent set precondition.** A random grab-bag yields mush. The slice should be a genre/type
 family; if it is heterogeneous, the taxonomy phase discovers sub-families — read them and, if
 they diverge sharply, analyse per-family.
 
-## Procedure
+## 1. Name the slice
 
-**1. Name the slice on the command line.** There are no work-set descriptor files: the six
-`src/analysis/worksets/*.yaml` and their loader were deleted because they pinned raw piece ids,
-and movement ids are reassigned by every corpus rebuild. A slice is addressed by **catalogue**
-instead (`src/analysis/io/selection.py`), through flags every analysis CLI shares:
+A slice is named on the command line and resolved against the corpus in front of you — there
+are no stored descriptors. (The old `worksets/*.yaml` are gone: they pinned raw piece ids,
+which do not survive a corpus rebuild, and every one of them died silently the first time it
+was rebuilt.) The flags are shared by every analysis CLI (`analysis.io.selection`):
 
-| flag | meaning |
-|---|---|
-| `--name <label>` | label for the run and its output dir (default `engine`) |
-| `--catalog <BWV>` | catalogue; omitted = every catalogue |
-| `--numbers 846,847` | catalogue numbers; omitted = all |
-| `--ordinals 1,2` | movement ordinals within each work; omitted = all |
-| `--limit-movements N` | cap after ordering (a smoke run); 0 = no cap |
+| flag | selects | example |
+|---|---|---|
+| `--genre` | the MOVEMENT's catalogue genre | `--genre allemande` |
+| `--work-genre` | the WORK's catalogue genre | `--work-genre prelude-and-fugue` |
+| `--catalog` | one catalogue | `--catalog BWV` |
+| `--numbers` | catalogue numbers | `--numbers 846,847` |
+| `--ordinals` | movement position within the work | `--ordinals 1` |
+| `--limit-movements` | a smoke-run cap (NOT a filter) | `--limit-movements 4` |
+
+All of them AND together. Start by reading the vocabulary the corpus actually carries —
+guessing produces a throw, not an analysis:
+
+```bash
+tools\analyse.cmd --list-genres
+```
+
+**Genre is catalogue-authored and nothing infers it from a title** (886 of 1,322 movements take
+their title from a filename or a MIDI track name — one is an email address). So a genre slice
+is a **lower bound** wherever the catalogue is thin: `--genre` labels only 189 movements,
+`--work-genre` 1,166 of 1,322. The engine announces this as `genre_bound` in the phase-2
+report — **carry that bound into your write-up**; "the 15 preludes" is not "Bach's preludes".
 
 An empty selection **throws** — it is never reported as an empty analysis. `voice_roles` is a
-`Slice` field with no CLI flag and is fixed at `keyboard_2hand`; a non-keyboard consort needs its
-splitter built before it can be analysed, and will throw rather than fall back.
+`Slice` field with no CLI flag and is fixed at `keyboard_2hand`; a non-keyboard consort needs
+its splitter built before it can be analysed, and will throw rather than fall back.
 
-**2. Run the engine** (from the main checkout, whose `corpus/` holds the gitignored DBs; from a
-worktree set `SERENDA_CORPUS` or pass `--corpus <dir>`):
+## 2. Run the engine
 
-    tools\analyse.cmd --name <label> [--catalog BWV --numbers 846,847]
+```bash
+tools\analyse.cmd --genre allemande --name allemande
+```
 
-Eight phases in dependency order, **fail-fast** (`tools/analysis/analysis_engine.py`): corpus →
-selection → piece digests → features → form → device DETECT → gesture → payload. It writes
-`src/analysis/runs/<label>/` (gitignored):
+Phase-ordered and fail-fast, from the **main checkout** (the corpus DBs are gitignored and live
+only there; from a worktree set `SERENDA_CORPUS`). It writes `src/analysis/runs/<name>/`:
+`piece/<id>.txt` (per-movement digest), `form/<id>.txt` (whole-piece digest), `features.json`,
+`detected_raw.json` (device labels), `gesture_grammar.yaml`, and `args.json` — the payload the
+workflows consume. `--coverage` additionally measures which of `src/analysis/` the run
+exercised and prints every unexercised module.
 
-- `piece/<id>.txt` — the form-agnostic single-piece digests;
-- `features.json` — one row per movement, the numeric surface;
-- `form/<id>.txt` — the whole-piece form digests;
-- `detected_raw.json` — the DETECT device/figure labels, in the discovery schema;
-- `gesture_grammar.yaml` — the mined imitation summary of phase 7;
-- `payload/` + `args.json` — the workflow payload (projected feats + opening `.note` +
-  form-digest paths).
-
-**Corpus scope.** Phase 1 asserts the DB is the **canonical schema** and carries the Tier-1/Tier-2
-decoration layers, so the engine reads `corpus/canonical.db` (Bach) and **refuses a legacy
-composer DB**. The catalogue-addressed selection queries `vMovement`, which only canonical has.
-Analysing Corelli/Telemann/Rameau through this driver is therefore not possible today; the
-single-composer legs that do read a legacy DB are run directly (e.g.
+**Corpus scope.** Phase 1 asserts the DB is the **canonical schema** and carries the
+Tier-1/Tier-2 decoration layers, so the engine reads `corpus/canonical.db` (Bach) and **refuses
+a legacy composer DB** — the catalogue-addressed selection queries `vMovement`, which only
+canonical has. Analysing Corelli/Telemann/Rameau through this driver is therefore not possible
+today; the single-composer legs that do read a legacy DB are run directly (e.g.
 `tools/analysis/gesture_ruler_cli.py <corpus_dir> A B`). Say so rather than reporting a
 half-analysis.
 
-**3. Run the workflows** by the requested **depth** (Workflow tool, `args` = the parsed
-`src/analysis/runs/<label>/args.json` phase 8 wrote). `full` is heavyweight (~35
-agents/workflow) — confirm before launching it.
+**Known, open, and load-bearing for a genre slice** — check both before trusting a run:
+- **#0227** — a movement the corpus deliberately left unbarred (116 of them, e.g. 4 of the 21
+  allemandes) crashes phase 3 with a bare `TypeError`. Until it is fixed, a slice containing
+  one cannot be analysed end to end.
+- **#0228** — phase 7 ignores the slice and mines the WHOLE corpus, writing it into the
+  slice's run dir as `gesture_grammar.yaml`. Do not report that file as the slice's vocabulary.
+
+## 3. Run the workflows
+
+By the requested **depth** (Workflow tool, `args` = the parsed `args.json`). `full` is
+heavyweight (~35 agents/workflow) — confirm before launching it.
 
 | depth | workflows | yields |
 |---|---|---|
@@ -99,8 +116,9 @@ agents/workflow) — confirm before launching it.
 Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the structured
 result `{profiles, taxonomy, vocab, [reuse,] verds}`.
 
-**4. Persist the outputs.** Save the workflow's structured `result.json` beside the run, then
-render it:
+## 4. Persist the outputs
+
+Save the workflow's structured `result.json` beside the run, then render it:
 
     python tools/analysis/dossier.py --kind opening|form --result <result.json> --out <dossier.md>
 
@@ -115,68 +133,51 @@ in them was measured against the retired `bach.db` — so `--out` is a path the 
 without asking: a committed result is a claim about a corpus generation and needs a corpus stamp
 to stay true.
 
-**5. (`full` only) Assemble the grammar scaffold** in `data/grammars/<name>/` — the four-layer
-stack (program → skeletons → bar_programs → cells, see `data/grammars/ritornello/`). banalyser
-drafts **Layers 1–2** (program + harmonic skeleton) from the tonal-path / return / cadence
-evidence and attaches the **distinctiveness-labelled vocabulary** to Layers 3–4; the surface
-**verbs are authored by hand/agent**, then the genre is auditioned. This step is a human/agent
-authoring loop, not an automatic emit.
+## 5. (`full` only) Assemble the grammar scaffold
 
-## Device-schedule grammar (Part 3 move)
+In `data/grammars/<name>/` — the four-layer stack (program → skeletons → bar_programs → cells,
+see `data/grammars/ritornello/`). banalyser drafts **Layers 1–2** (program + harmonic skeleton)
+from the tonal-path / return / cadence evidence and attaches the **distinctiveness-labelled
+vocabulary** to Layers 3–4; the surface **figures are authored by hand/agent**, then the genre
+is auditioned. This step is a human/agent authoring loop, not an automatic emit.
 
-A separate harness move mines the **device schedule** — the device→device Markov chain + verb
-order a `device_schedule` genre executes (see `docs/Tier3_Design/device_analyser.md`). It is the
-third part of the device analyser: Part 1 `src/analysis/device/device_probe.py` DECORATES a piece;
-Part 2 emits a discovery-schema JSON of concrete figures/devices/rules per piece — either the
-deterministic DETECT pass (engine phase 6, or `tools/analysis/analyse.py`, which writes
-`src/analysis/runs/<label>/detected_raw.json`) or an agent discovery pass; Part 3
-`src/analysis/device/device_relations.py` turns that discovery into a `grammar` (chronology,
-hierarchy, schedule, figure-order, global rules). Part 3 is corpus-parameterised and
-**slice-aware** — `--name` plus the slice flags subsets the discovery to those movements, so one
-shared discovery serves several genre slices:
+## The mining legs are NOT in the engine, by decision
 
-    python tools/analysis/device_relations_cli.py --name <label> --catalog BWV \
-        --discovery src/analysis/runs/<label>/detected_raw.json --corpus <corpus_dir> \
-        --out src/analysis/runs/<label>/device_grammar.json
+Grammar mining (`device_relations`, `extract_type_grammars`) and figure mining
+(`figure_gates`/`figure_measure`/`figure_mine`/`figure_recipes`) are deliberately unwired: each
+OVERWRITES a frozen artefact that composition currently runs on, and regeneration is
+operator-gated (#0201/#0204). The engine's own `FLAGS` list declares this, and `--coverage`
+measures it rather than taking the declaration's word. Do not wire them into a banalysis run;
+ask the operator.
 
-`--discovery` is **required and has no default**: the committed
-`src/analysis/discovery/<workset>/` trees were deleted with the corpus rebuild, because their
-piece ids addressed the retired `bach.db` and the corpus-provenance gate refuses such an artefact
-outright. Run Part 1/2 over the slice first; there is nothing frozen left to point at.
-
-It prints the schedule + figure-order report and writes the grammar JSON (default: `grammar.json`
-beside the discovery). It needs a discovery that COVERS the slice; if the two do not intersect,
-or the discovery names a piece this corpus does not hold, it fails loud. Reads the corpus DB only
-for per-piece total-bar normalisation (position 0=open..1=close), never the `.note` samples.
-
-The downstream emitters take the same required `--discovery`:
-`tools/analysis/extract_type_grammars_cli.py` (per-type device-schedule grammars — note it
-**overwrites** `data/grammars/device_schedule/*.yaml`, so it is operator-gated), and
-`tools/analysis/mine_figure_recipes.py` / `tools/analysis/detect_eval.py`, which additionally need
-`--decorated <dir>` naming the decorated `.txt` set the discovery labelled.
+If the operator does gate one open, note that **every one of those CLIs now takes a required
+`--discovery` with no default**, and `mine_figure_recipes.py` / `detect_eval.py` additionally
+need `--decorated <dir>` naming the decorated `.txt` set the discovery labelled. The committed
+`src/analysis/discovery/<workset>/` trees were deleted with the corpus rebuild — their piece ids
+addressed the retired `bach.db` and the corpus-provenance gate refuses such an artefact outright
+— so there is nothing frozen left to point at. Run the DETECT pass over the slice first (engine
+phase 6 writes `src/analysis/runs/<name>/detected_raw.json`).
 
 ## Report
 
 Lead with the three tiers, in the honesty order: the **vocabulary** (with each cell's
 generic-vs-dialect-vs-off-limits label), the **structure** (form-type + sections + cadence/tonal
 architecture + returns), and the **grammar** (the scaffold + what evidence supports it, and that
-the verbs remain to be authored + auditioned). State plainly that faithfulness was verified but
-musical value is the operator's ear.
+the figures remain to be authored + auditioned). State the slice's `genre_bound` and any
+movements excluded. State plainly that faithfulness was verified but musical value is the
+operator's ear.
 
 ## Sources (the 2026-07-10 ruling)
 
-Structure + grammar read the **corpus DB**; the gesture **vocabulary** reads the **`.note`
-openings**, which phase 8 dumps from the DB into `runs/<label>/payload/opening/` (`src/analysis/run.py`
-— no `samples/` dependency). Scope is Baroque (the Form axis, counterpoint rules, cadence
+Structure + grammar read the **corpus DB**; the gesture **vocabulary** reads the `.note`
+openings, which the engine dumps from the DB (no `samples/` dependency). The Bach corpus is
+`corpus/canonical.db` — `bach.db` is retired read-only and never analysed from again
+(canonical_corpus_spec.md §12). Scope is Baroque (the Form axis, counterpoint rules, cadence
 templates): generic across Baroque composers and genres, not all music.
 
-**The Bach corpus is `corpus/canonical.db`** (operator ruling 2026-07-28,
-canonical_corpus_spec.md §12): `bach.db` is retired read-only, never written and never analysed
-from again. Everything mined from it is stale by construction — its movement ids address an id
-space `canonical.db` does not share — so the analysis RESULTS derived from it were deleted rather
-than repointed, and the corpus-provenance gate refuses any that survive elsewhere.
-
-**Results are dated by their corpus.** Any headline number you quote must come from a run you
-made against the corpus in front of you, or be stamped with the corpus it came from. Numbers
-found in the harness's own `docs/` are METHOD illustrations from the retired corpus, not current
-measurements.
+**Results are dated by their corpus.** Everything mined from `bach.db` is stale by construction
+— its movement ids address an id space `canonical.db` does not share — so the analysis RESULTS
+derived from it were deleted rather than repointed. Any headline number you quote must come from
+a run you made against the corpus in front of you, or be stamped with the corpus it came from.
+Numbers found in the harness's own `docs/` are METHOD illustrations from the retired corpus, not
+current measurements.

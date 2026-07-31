@@ -39,7 +39,7 @@ plus surface:
 | Dimension | ontology.md layer | Governs |
 |---|---|---|
 | **rhetoric** | Rhetorical | the argument over time — opening, development, punctuation, length |
-| **metre** | Metric | the temporal grid, gait |
+| **metre** | Metric | the temporal grid |
 | **tonality** | Tonal | mode, key trajectory |
 | **counterpoint** | Textural | how the two voices relate |
 | **surface** | (Textural → Notes) | the note-level manner, per voice |
@@ -83,7 +83,9 @@ type-class is the planner/executor seam.
 | tempo | scalar | bpm | genre YAML |
 | harmonic-rhythm | curve | bar · half_bar · beat (accelerates to cadence) | `ResolvedBrief.harmonic_rhythm` |
 | anacrusis | scalar | fraction or none | genre YAML |
-| gait | distribution | **where the metric weight falls in the bar** — the 6 values of §3a | `src/common/dance_readme.md`; the periodic/gait renderers |
+
+There is deliberately no `gait` axis: it was proposed, measured three times and
+excised — §3a records why, and what carries the dance accent tell instead.
 
 ### tonality
 | Axis | Class | Values | Defined today |
@@ -109,81 +111,86 @@ type-class is the planner/executor seam.
 | surface-rhythm | distribution | even · dotted · syncopated · mixed | `rhythmic_archetype` |
 | contour | distribution | arch · ascending · descending · mixed | `ResolvedBrief.contour` |
 
-## 3a · gait — the rhythmic axis, and its closed set
+## 3a · gait — EXCISED (operator ruling 2026-07-31)
 
-**Why it exists.** `src/common/dance_readme.md` (the project's dance reference)
-states dance identity as three things: **metre**, **upbeat**, and the **rhythmic
-fingerprint / accent tell**. The first two are already axes (`metre`,
-`anacrusis`); the third had no axis, so the model could not tell a **sarabande**
-from a **minuet** — both 3/4, both no upbeat, differing only in that the
-sarabande's weight sits on **beat 2** and the minuet's is an even tread. Every
-dance preset in `data/genres/` compiles to "the periodic gait in <metre>", which
-is exactly the collapse this axis repairs.
+**There is no `gait` axis.** It was proposed, measured three times over eleven
+months of corpus work, never produced a convincing result, and was removed —
+section, axis row, closed set, measurement and all. This section is the record of
+why, kept so the same axis is not proposed a fourth time.
 
-**What it is not.** Gait is *where the weight falls*, not *what the notes are*.
-The durational cell (even · dotted · syncopated · mixed) is the existing
-`surface-rhythm` axis and is not duplicated here; the two combine (a siciliano is
-`compound_lilt` gait × dotted surface-rhythm).
+### What it was for
 
-**Closed set** (grounded in `dance_readme.md`; the exemplar is the discriminator,
-not an exhaustive membership list):
+`src/common/dance_readme.md` states dance identity as three things: **metre**,
+**upbeat**, and the **rhythmic fingerprint / accent tell**. The first two are
+axes (`metre`, `anacrusis`); the third was not, so the genre model could not tell
+a **sarabande** from a **minuet** — both 3/4, both no upbeat, differing only in
+that the sarabande's weight sits on **beat 2** and the minuet's is an even tread.
+`gait` was to be that third axis: a distribution over a closed set (`downbeat`,
+`second_beat`, `third_beat`, `half_bar`, `compound_lilt`, `hemiola_flicker`).
 
-| Value | The weight | Exemplars |
-|---|---|---|
-| `downbeat` | beat 1, plain tread; other beats unmarked | minuet, allemande, rigaudon |
-| `second_beat` | beat 2 held/stressed — the beat-2 weight *is* the dance | sarabande, chaconne |
-| `third_beat` | displaced, phrases cadence on the weak final beat | polonaise |
-| `half_bar` | the bar splits into two equal weighted halves; phrases begin and end mid-bar | gavotte, alla-breve duple |
-| `compound_lilt` | weight on the dotted-beat groups, long-short inside each | siciliano, gigue, forlane, loure |
-| `hemiola_flicker` | the grouping flickers 3/2 ↔ 6/4, especially into cadences | courante (Fr), hornpipe |
+### The three attempts, and what each returned
 
-**Class: distribution** (§2) — a weighted vector, because gait is *scheduled*,
-not fixed: the hemiola flicker of a courante appears at cadences and nowhere
-else, and a minuet that never leaves `downbeat` is the mechanical tread the
-operator's ear rejects. A piece therefore carries a gait *distribution over
-spans*, drawn in the planner and rendered deterministically.
+1. **As first written, the measurement failed**, and this section blamed the
+   corpus: with `tVoice` empty the profile aggregated every track, so bass and
+   inner parts flooded the count. Gait was recorded as *blocked on voice
+   separation*.
+2. **Phase 3 was built to unblock it** (2026-07-28): `voice_separate` over the
+   ruled `track_mono` method, run corpus-wide — 5,298 lines from 6,451 streams,
+   certify green. Measured against gait, the tell got **worse**, monotonically:
+   beat-2 votes fell 4/12 → 1/8 → 0/8 as the reading narrowed from all notes to
+   claimed lines. `staggered_share` refuses a stream when a pitch sounds across
+   another onset, which is the definition of a held note under moving parts —
+   i.e. the sarabande tell itself. Phase 3 was discarded and the whole voice
+   surface excised (`canonical_corpus_spec.md` §4a).
+3. **The diagnosis was corrected** (finding 0209): the blocker was the statistic,
+   not `tVoice` — normalise per piece, and read only `durationDoubt = 0`. That
+   returned sarabande 0.360/**0.391**/0.249 against minuet 0.406/0.290/0.304, a
+   separation of 0.101 with a clear beat-2 peak, and this section was rewritten as
+   SATISFIED.
+4. **Re-measured on `canonical.db`** (2026-07-31, finding 0224), the figures did
+   not hold. Three readings, each written to this section's own recipe:
 
-**Measurement (falsifiable, and SATISFIED — corrected 2026-07-28).** The realised
-gait of a line is the per-beat-position profile of (a) attack count and (b)
-agogic length — mean sounding length — over the bar, read on **one part**: a
-ACTUATOR stream, taking the top note of each chord.
-**This section's earlier claim — that the measurement fails and is blocked on voice
-separation — is REFUTED by measurement (2026-07-28, finding 0209).** It fails as
-first written; it succeeds with two corrections, neither of which involves voices.
+   | reading | sarabande | menuet | beat-2 separation |
+   |---|---|---|---|
+   | every actuator, bucketed by beat span | 0.364/0.322/0.314 | 0.386/0.310/0.305 | 0.012 |
+   | every actuator, on-beat attacks only | 0.391/0.312/0.297 | 0.391/0.305/0.303 | 0.007 |
+   | upper actuator only ("one part") | 0.351/0.342/0.307 | 0.394/0.306/0.300 | 0.036 |
 
-- **Attack count is not the discriminator.** Sarabandes show 37/31/32% of attacks
-  on beats 1/2/3 and minuets 37/33/30% — flat, and flat again on separated lines.
-  The tell is **agogic and anti-correlated with attack count**: beat 1 takes more,
-  shorter attacks; beat 2 takes fewer, longer ones. Clause (a) is diagnostic
-  colour, never the test.
-- **Normalise per encoding, and read only `durationDoubt = 0`.** Pooling raw mean
-  lengths lets one long-note piece outvote ten others; and `Duration` is recovered
-  from the IOI along an ACTUATOR stream, so a held note under a moving line
-  in the same stream carries a truncated value — which `durationDoubt = 1` names
-  exactly. A sarabande's beat-2 weight *is* a held note under moving parts, so the
-  doubtful population is precisely what destroys the tell.
+   The direction survives under all three. Nothing else does: the best separation
+   is **0.036**, and under every reading the sarabande aggregate peaks on beat
+   **1**, not beat 2. Per-movement, 10 of 29 sarabandes peak on beat 2 against 2
+   of 21 menuets — the sturdier statistic, and still not a classifier.
 
-Normalised beat weight, doubt-free, over the 3/4 canonical encodings: **sarabande
-0.360/0.391/0.249** (n=11) against **minuet 0.406/0.290/0.304** (n=15). The raw gate
-— an estimator belonging to the note rather than the stream — gives 0.359/0.392/0.248
-and 0.410/0.288/0.302, agreeing to three decimals. The beat-2 weight is real, it is
-in score-derived grid-aligned files (all 30 are `grid_class = coarse`), and **no voice
-separation is needed to see it**: "agogic" here is the notated length, a half note
-against a quarter, which a quantised score preserves exactly.
+### Why excised rather than kept and weakened
 
-Two limits, stated so nobody over-reads this. The discriminator is the **aggregate**
-weight, not a per-movement verdict — the per-piece majority vote still favours beat 1
-in both dances (sarabande 7:3:1, minuet 14:0:1), so a gait classifier here is a
-population measure or it needs a far larger sample. And voice separation makes the
-profile **worse**, not better: a corpus-wide `track_mono` pass was built, measured and
-written off the same day, because a filter that claims only streams which never
-sustain refuses exactly the streams carrying the tell (beat-2 votes fell from 4 of 12
-to 0 of 8 on its lines). The corpus therefore **has no voice surface at all** — `tVoice`,
-`tNote.voice` and the encoding's voice count were excised 2026-07-29 (`canonical_corpus_spec.md`
-§4a), so the stream is not the fallback reading here, it is the only one.
+- **It cannot do the job it was invented for.** An axis is a parameter of a
+  *piece*. This one was only ever readable as a population aggregate — the
+  per-movement majority favours beat 1 in *both* dances — so it could never have
+  told one sarabande from one minuet, which is the whole reason it was proposed.
+- **Defined-but-unusable is the `tVoice` mistake again.** The argument that
+  retired the voice surface applies here verbatim: an empty socket invites the
+  next analyst to read it, and a caveat in prose is a weaker guard than the axis
+  not existing. That reasoning cost a corpus-wide build to learn once already.
+- **The distinction is already carried, authored.** `dance_readme.md`'s accent-tell
+  column states the sarabande's beat-2 weight in words, and the periodic/gait
+  renderers realise it. It never needed to be mined to be true.
 
-The recipe above — clause (b), normalised per encoding, doubt-free, aggregated — is
-the gate; finding 0209 carries the test that guards it.
+### What replaces it (operator ruling 2026-07-31)
+
+The accent tell stays an **authored per-dance property**, not a measured axis:
+hand-written in `src/common/dance_readme.md`, ear-gated, and realised by
+`src/figuration/gait_renderer*.py` (untouched by this excision — those modules are
+the dance *realisation* and merely share the name). Where a dance needs its accent
+built rather than described, that is the dance-overlay debt already tracked on
+`data/genres/sarabande.yaml` and finding #0134 — a preset, per §5's
+presets-not-axes rule, not a parameter.
+
+### Entry condition for ever re-opening this
+
+A measurement showing the accent tell separates the dances **per piece**, not as a
+population aggregate. Three attempts have produced a population statistic; none has
+produced a classifier. "It ought to be measurable" is not the entry condition — that
+claim has been made three times and been wrong three times.
 
 ## 4 · Tension — the mandatory arc (a curve objective, not an axis)
 
@@ -299,8 +306,11 @@ checked, so a later reader can falsify the claim rather than trust it.
 **Corrected 2026-07-28 — this file's "blocked on voice separation" claim was measured
 and is retracted (finding 0209):**
 
-- `gait` is **not blocked**. §3a's measurement works today on ACTUATOR
-  streams, once normalised per piece and read doubt-free.
+- `gait` was **not blocked** on voice separation — that diagnosis was wrong, and
+  correcting it is what finding 0209 established. The axis was nonetheless
+  **EXCISED on 2026-07-31** after a third measurement returned a 0.036 aggregate
+  separation with the sarabande peaking on the wrong beat: not blocked, just not
+  convincing. See §3a for the full record and the entry condition for reopening it.
 - `contour`, `archetype-bias` and `surface-rhythm` are **not blocked**. Measured over
   all 5,049 streams of the canonical encodings, a stream's top-note interval sequence
   is as line-like when it sustains as when it does not (step share 0.56–0.60, zigzag

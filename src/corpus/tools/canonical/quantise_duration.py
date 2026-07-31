@@ -63,7 +63,9 @@ def _outlasts(*, gate: int, ioi: int, ppq: int, delta: int) -> bool:
 
     This is PERMANENT, not a wait for separation (spec S4, excised 2026-07-29): the
     truncation is named rather than separated away, and reading `durationDoubt = 0` is
-    what recovers agogic length -- the recipe axes.md S3a's gait measurement uses.
+    what recovers agogic length for any consumer that needs it. (It was the gait
+    measurement that first needed it; that axis was excised 2026-07-31 -- axes.md S3a --
+    but the flag's justification is the truncation itself, not any one reader.)
     """
     return gate - ioi > delta + ppq // _HELD_TOLERANCE_DIVISOR
 
