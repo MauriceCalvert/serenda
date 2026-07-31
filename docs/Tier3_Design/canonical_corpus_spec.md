@@ -721,11 +721,13 @@ wrote `S`/`A`/`T`/`B` at import, and there is now no column to write it into (§
 | 5 | `encoding_quality.py` | 4 (grid, δ, doubt), 2, 0 | the quality vector |
 | 6 | `canonical_select.py` | 5 (the vector) | `is_canonical`, `canonical_reason` (rules: `selection_rules.yaml`) |
 | 7 | `canonical_certify.py` | everything above | **mandatory gate** — every invariant in §10 |
+| 8 | `canonical_decorate.py` | 6 (`vMovement`), 4 (bar/beat), 1 (`tWork.work_key`) | the Tier-1 decoration layer: `tNoteDeco`, `tSlice`, `tVertical`, `tMotion`, `tStreamSpan`, `tMovementMetric`, `tDurHist`, `tFigureShape`, `tSequenceCand` |
+| 9 | `canonical_interpret.py` | 8 (the whole layer) | the Tier-2 interpretation layer: `tKeyArea`, `tHarmony`, `tNoteRole`, `tCadence`, `tSection`, `tCell`, `tCellOccurrence`, `tTheme`, `tMovementClass` |
 
 **Execution order.** The numbering is a dependency order, not a filing convention:
 
 ```
-0 → 1 → 2 → 4 → 5 → 6 → 7
+0 → 1 → 2 → 4 → 5 → 6 → 8 → 9 → 7
 ```
 
 - **0 first, always.** Nothing may be written before the import it stamps over.
@@ -738,7 +740,25 @@ wrote `S`/`A`/`T`/`B` at import, and there is now no column to write it into (§
   4–7 would silently re-point all of them. Its only downstream reader was phase 6's
   `most_voices` rule, which decided 0 of 1,226 selections and is gone with it.
 - **7 last, and after any partial re-run.** Certify is not a build step to be skipped when
-  only one phase changed; it is the gate that makes the rest checkable.
+  only one phase changed; it is the gate that makes the rest checkable. Note that "last" is
+  about execution, not about the number: **phase 8 runs BEFORE phase 7**, because a gate
+  that ran before a pass would not be gating it. A phase number is an identity — the same
+  reading `tMovement.ordinal` takes in inv 4, and the reason the excised 3 leaves a gap —
+  and certify keeps its 7 because the spec, POP, the build modules and every violation
+  message cite it.
+- **8 and 9 are SEPARATELY INVOCABLE, and stay so.** Each reads the layer below and writes only
+  its own tables, dropping and recreating them, so both are idempotent and a change to either
+  costs one pass rather than a re-import of 1,884 sources. They are in the chain so that a full
+  build cannot yield a corpus whose Tier-1 or Tier-2 layer was never written; a canonical DB
+  *before* them remains a legal artefact, which is why invs 13/14 REPORT an absent layer rather
+  than failing it, and fail only a partial one.
+- **8 → 9 is strict, and 9 has a different CONTRACT.** Tier 1 is exact and deterministic: a
+  re-run reproduces the rows, which is what invariant 13 recounts. Tier 2 is CALIBRATED --
+  every row carries method + confidence + `run_date`, and re-running MAY move labels (E008),
+  which is why invariant 14 checks internal consistency rather than any particular label. A gate
+  that demanded a label would fail on every recalibration and be switched off. Tier 2 also
+  WITHHOLDS in a cascade rather than defaulting: 24 movements have no trusted metre, so no bars,
+  so no key areas, so no harmony and no roles — reported at every step, invented at none.
 
 **Re-runs.** Re-running a phase invalidates every phase downstream of it in the chain
 above: re-run those too, or inv 5 reports the stale stamps (which is the design working,
@@ -872,6 +892,74 @@ must reject (E007).
     encodings), and every foreign-key edge walked for dangling references —
     `PRAGMA foreign_keys` is per-connection, so a row written while it was off survives
     every later open and only a scan finds it.
+13. **Decoration coherence.** The phase-8 layer agrees with the notes beneath it. Invariants
+    1–12 never looked at it, so 2.1M rows were green-lit unread: a re-keying bug, a
+    half-finished pass or a withheld sub-layer served as a value would all have certified.
+    The layer's *columns* are invariant 11's business (declared separately, folded in per
+    table actually present, so coverage holds both before and after the pass); this
+    invariant checks what a column cannot state about itself.
+
+    Three layer states, one of them silent: **absent** is REPORTED (a canonical DB before
+    phase 8 is real, and the fail-fast chain cannot reach certify with the pass skipped);
+    **partial** is a violation (half a layer reads downstream as an absence of facts rather
+    than an unfinished pass); **present** is checked. What is checked:
+
+    - **Anchoring.** Every `tNoteDeco.note_id` is a live, non-junk note lying inside the
+      canonical encoding window of its *stated* movement, and its `stream` is that note's own
+      `'<track>:<channel>'`. A stale id is the failure that matters: after a re-cut it still
+      RESOLVES, so the foreign key holds while every interval is measured off the wrong
+      neighbour.
+    - **Coverage.** Every sounding note of every canonical encoding is decorated; the five
+      per-movement tables cover every movement (the four pair-wise/window tables are
+      legitimately empty for some — a monophonic movement has no stream PAIR); and the
+      per-stream rosters (`tStreamSpan`, `tDurHist`) equal the streams that actually sound,
+      compared against the NOTES rather than against `tNoteDeco`, since two derived rosters
+      agree whenever both are wrong the same way.
+    - **Withholding, uniformly and for the stated reason.** The metric layer
+      (`beat_strength`/`on_beat`, and `tMovementMetric.span_bars`) is absent exactly where
+      the corpus refused a metre — a metre is refused per SOURCE, so per movement it is all
+      or nothing. The degree layer is absent exactly where the movement's work states no one
+      clean major/minor catalogue key, read back through the pass's own `parse_key`. Serving
+      either where the corpus declines to state it is an invented metre or an invented key,
+      the §0 sin; withholding either where it IS known silently drops a Tier-1 fact.
+    - **`mel_doubt` RECOUNTED**, not range-checked. The flag is the whole doubt-forcing
+      architecture — the strict view and `decorate_read`'s absent default both branch on it —
+      and a domain check on a boolean proves nothing (E007). It is recomputed from the given
+      onset order: doubtful iff the next note in the stream shares this note's onset (a chord
+      partner, so the interval is harmonic) or the gate overran it (`durationDoubt = 1`). The
+      three melodic fields are likewise checked absent exactly on a stream's last note, and
+      present or absent together.
+    - **One stamp.** The pass rebuilds the whole layer under a single freshly minted
+      derivation whose `pass` is `decorate`, so two ids in the layer mean rows survived an
+      earlier run and no longer describe the derivation they name.
+14. **Tier-2 faithfulness.** The phase-9 layer agrees with what it was derived from. This has to
+    be a DIFFERENT KIND of gate from 13, because Tier 2 has a different contract (§8): its labels
+    are calibrated and may move between runs, so what is checkable is not a label but INTERNAL
+    CONSISTENCY — a label agreeing with the rule that produced it, with the corpus fact it
+    claims, and with its own siblings. Same three layer states as 13 (absent reported, partial
+    failed, present checked). What is checked:
+
+    - **Home anchoring.** A movement whose work states one clean catalogue key has its earliest
+      key area IN that key, compared BY PITCH CLASS (the corpus mixes A-flat and G-sharp
+      spellings, so a string compare would report every enharmonic as a fault). This is the one
+      check that ties the tonal spine to an external fact; without it the detector grades itself.
+    - **Dominant implies a leading tone.** `function` labels `dominant` only when the chord holds
+      the local leading tone, so this holds by construction — which is exactly why it is gated:
+      it is the clause that would lapse silently if the function rules were edited, and in minor
+      it is what stops a natural-subtonic triad reading as a dominant.
+    - **One final cadence** per movement that has any (D017); `unknown` is the type for an
+      unrecognised close, never a missing row, so the verify tail stays countable.
+    - **Distinctiveness agrees with its own rule.** Every `tCell.label` is recomputed from `df`
+      and the witness count; a stored label that disagrees means the threshold moved without the
+      labels, and every downstream grammar would then quote the wrong cells.
+    - **One head** per movement with themes, and every subject/answer's ref span IS that head's.
+    - **In-vocabulary classes**, one row per movement, every confidence in 0..1. The domain rules
+      are built FROM the classifier's own frozensets, so a rule cannot drift from what it gates.
+    - **Withholding cascades downward, never upward** — roles only where there is harmony,
+      harmony only where there are key areas. A row deeper in the chain than its own input is a
+      layer that ran on nothing and labelled it anyway.
+    - **One `run_date` per layer.** A second means rows survived an earlier snapshot, so the
+      table mixes two calibrations of labels that get compared with each other.
 
 ---
 
@@ -939,6 +1027,42 @@ and an **undeclared column** — the coverage clause, without which "every field
 checked" decays the moment one is added (inv. 11), and a `tracks` count disagreeing
 with its window, a wrong `duration_doubt`, and a dangling foreign key written while
 `PRAGMA foreign_keys` was off (inv. 12).
+
+Inv. 13 ships its own battery over a DECORATED valid corpus (`certify_decoration_test.py`,
+one reject per clause): a dropped decoration table (partial layer), a row re-pointed at a
+non-canonical movement, a decorated junk note, a mislabelled stream, a deleted `tNoteDeco`
+row (an undecorated sounding note), an emptied `tSlice` (a per-movement table with a gap), a
+`tStreamSpan` row for a stream that does not sound, a metric weight withheld where the beat
+IS known, a half-withheld `beat_strength`/`on_beat` pair, a NULLed `span_bars` on a barred
+movement, a degree stated on a keyless work, a partly-stated degree layer, a degree without
+its inflection, a flipped `mel_doubt`, a melodic field withheld off a line end, a split
+melodic triple, two derivation stamps in one layer, and a foreign pass stamp — plus, through
+inv. 11, a `register` outside its vocabulary, a tessitura outside its own ambitus, a
+`beat_strength` off the metric ladder, a `motion` of `parallel` (which `_classify` cannot
+produce — parallel is a subtype of similar), and an **undeclared decoration column**. The
+accept side is gated too: a decorated corpus certifies GREEN with the layer's stamp, row
+counts and withheld sub-layers visible in the report, and an UNDECORATED one certifies green
+while reporting the layer absent.
+
+Inv. 14 ships the same shape (`certify_interpret_test.py`) over an INTERPRETED corpus — a fixture
+of three bars in C major closing V→I under a soprano tonic, so a layer that produced nothing could
+not be mistaken for one that worked. Rejects: a dropped Tier-2 table, a key area contradicting the
+catalogue key, a `dominant` whose chord lacks the leading tone, two final cadences, no final
+cadence, a stale distinctiveness label, a `df` above the witness count, two heads in one movement,
+an entry pointing at no head, an unclassified movement, a class outside its vocabulary (named by
+invs 11 AND 14, from the one frozenset), a confidence out of range, a role outside its vocabulary,
+a layer present where its input is absent, two `run_date`s in one layer, and an undeclared Tier-2
+column. Accepts: an interpreted corpus GREEN with coverage and verify tail in the report, and a
+decorated-but-uninterpreted one GREEN with the layer reported absent.
+
+**Measured on the built corpus (2026-07-30, over a backup-API clone).** Both layers pass certify
+GREEN with 0 violations: 259 columns declared (98 core, 70 decoration, 91 Tier-2) over 2,101,086
+decorated notes / 7,079,583 verticals / 4,261,254 motions, and 26,538 key areas / 696,154 harmony
+spans / 2,041,112 note roles / 3,890 cadences / 3,596 sections / 15,821 cells in 1,395,247
+occurrences / 43,230 themes / 1,226 classifications. The withholding is visible rather than
+inferred: degree withheld on 207 movements (no clean catalogue key), the metric layer on 24 (metre
+refused), and Tier-2 coverage 1,202 key areas / 1,190 harmony / 1,190 roles / 1,202 cadences of
+1,226 movements.
 
 A sourceless source with no `tSegmentReject` row is a reject fixture too (inv. 2):
 leaving a source unsegmented is legal, leaving the REASON in a log line that dies with
@@ -1087,6 +1211,28 @@ instead of silently misjoining ids that overlap the old range.
 - **The decoration stack re-keys to movement** — `tSection`, `tCadence`, `tTheme`,
   `tPieceClass`. This is most of the downstream work and it retires #0192 by construction.
   Deferred by operator ruling: *"decoration comes later"*.
+
+  **Tier 1 LANDED 2026-07-30 as phase 8** (operator ruling: extend the canonical pipeline
+  rather than write a sidecar). The nine Tier-1 tables live in
+  `src/corpus/tools/canonical/decorate_*.py` under `canonical_decorate`, not under
+  `analysis/`: decoration WRITES the corpus, and A009 permits `analysis → corpus` and never
+  the reverse, so a pipeline phase cannot import the harness. Re-keyed `piece → movement` and
+  `voice → (track, channel)` STREAM; the old code used the voice only as an opaque label, so
+  the substitution is faithful. Gated by invariant 13 (§10) and wired into
+  `build_canonical.cmd` before certify.
+
+  **Tier 2 LANDED the same day, as phase 9** — `interpret_*.py` + `canonical_interpret`, gated by
+  invariant 14. `tPieceClass` is renamed **`tMovementClass`**: the word `piece` is poisoned in this
+  corpus (§12) precisely so a stale reader fails loudly instead of misjoining ids. Two things the
+  re-key had to settle rather than port. `tMeta.occasion` does not exist, so a movement's form is
+  READ from its own `tMovement.title` and, failing that, from the catalogue work `genre` — and is
+  WITHHELD when neither states one (418 of 1,226), because a wrong occasion propagates into a
+  confident wrong form type whereas an absent one drops the movement to the structural branch at
+  honest low confidence. Tempo markings are not forms (operator ruling 2026-07-30), so `allegro`
+  left the ritornello set — 99 movement titles carry the word. And `interpret_section` now takes a
+  bar RANGE rather than a `max_bar`, because bars are file-absolute: the retired code split
+  `1..max_bar` and so placed a combined-source movement's exordium inside a different movement, in
+  well-formed rows whose only fault was the numbers.
 
   **Correction 2026-07-30:** this bullet also listed `features.py` and `form_digest`. They
   are **not** the decoration stack — they live in `analysis/features/` and `analysis/form/`,

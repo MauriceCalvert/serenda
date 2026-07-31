@@ -16,9 +16,10 @@ import sqlite3
 
 import yaml
 
-from corpus.tools.canonical import (certify_agreement, certify_counts, certify_determinism,
-                             certify_fields, certify_junk, certify_loss,
-                             certify_selection, certify_structure)
+from corpus.tools.canonical import (certify_agreement, certify_counts, certify_decoration,
+                             certify_determinism, certify_fields, certify_interpret,
+                             certify_junk, certify_loss, certify_selection,
+                             certify_structure)
 from corpus.tools.canonical.canonical_constants import DURATION_DOUBT_MAX
 from corpus.tools.canonical.canonical_dbio import connect_ro
 from corpus.tools.canonical.certify_types import CertifyResult, Violation
@@ -50,10 +51,13 @@ def certify(*, db_path: str, sources_dir: str,
     violations += certify_junk.check_junk(conn)
     field_violations, field_reports = certify_fields.check_fields(conn)
     count_violations, count_reports = certify_counts.check_counts(conn)
-    violations += field_violations + count_violations
+    deco_violations, deco_reports = certify_decoration.check_decoration(conn)
+    t2_violations, t2_reports = certify_interpret.check_interpretation(conn)
+    violations += field_violations + count_violations + deco_violations + t2_violations
     reports = ([f"excluded sources: {len(excluded)}"] + reports
                + _counts(conn) + _duration_budget(conn) + derivation_reports
-               + determinism_reports + field_reports + count_reports)
+               + determinism_reports + field_reports + count_reports + deco_reports
+               + t2_reports)
     conn.close()
     return CertifyResult(violations=tuple(violations), reports=tuple(reports))
 

@@ -10,6 +10,20 @@ so the pass that made it is nameable (spec principle 3: a judgement carries a st
 against an existing corpus -- a decoration change must not cost a re-import of 1,884
 sources.
 
+EVERY TABLE IS INDEXED ON `movement`, because every consumer of this layer reads it one
+movement at a time (`decorate_read.read_movement`, the Tier-2 passes, the certify gate).
+Without the index a single movement's read scans all 2.1M `tNoteDeco` rows, so a loop over
+1,226 movements is quadratic -- the layer would be unusable at the exact granularity it was
+designed for. The three tables whose PRIMARY KEY already leads with `movement` need no
+second index.
+
+BOTH VIEWS SERVE `rawOffset` AS `offset`, because that is the axis the pass itself measured
+on (`decorate_rows` reads `rawOffset` and `by_stream` orders by it). The two columns hold the
+same value today -- phase 4 writes `Offset = rawOffset` -- but they are documented as the
+quantised and un-quantised positions, so a view that served the other one would let a consumer
+re-derive neighbours on a different axis than the intervals were computed on the day they
+diverge.
+
 THE STRICT VIEW is the operator's "ensure later consumers actually make the decision"
 (2026-07-30) in schema form. `tNoteDeco` carries every melodic field plus `mel_doubt`;
 `vNoteDecoStrict` WITHHOLDS exactly the three melodic fields whose meaning the doubt
@@ -75,28 +89,56 @@ _STRICT_COLS = ", ".join(
     [f"CASE WHEN d.mel_doubt = 1 THEN NULL ELSE d.{c} END AS {c}" for c in _WITHHELD]
     + [f"d.{c}" for c in _KEPT])
 _VIEWS: tuple[tuple[str, str], ...] = (
+    # `duration_doubt` rides along because the two doubts are DIFFERENT axes and a consumer
+    # may need both: mel_doubt says the melodic successor is not one, durationDoubt says this
+    # note's own length is an IOI truncation. Neither view withholds the duration -- that is
+    # vNoteStrict's job at the note level -- so the flag is what keeps the served length
+    # honest (carry the doubt, force the decision).
     ("vNoteDeco",
      "SELECT d.note_id, d.movement, d.stream, n.midiNote, n.bar, n.beat, "
-     "n.Offset AS offset, n.Duration AS duration, d.mel_interval, d.leap_or_step, "
+     "n.rawOffset AS offset, n.Duration AS duration, n.durationDoubt AS duration_doubt, "
+     "d.mel_interval, d.leap_or_step, "
      "d.contour, d.mel_doubt, d.beat_strength, d.on_beat, d.degree, d.inflection, "
      "d.pitch_class FROM tNote n JOIN tNoteDeco d ON d.note_id = n.ID"),
     ("vNoteDecoStrict",
      "SELECT d.note_id, d.movement, d.stream, n.midiNote, n.bar, n.beat, "
-     f"n.Offset AS offset, n.Duration AS duration, {_STRICT_COLS} "
+     "n.rawOffset AS offset, n.Duration AS duration, n.durationDoubt AS duration_doubt, "
+     f"{_STRICT_COLS} "
      "FROM tNote n JOIN tNoteDeco d ON d.note_id = n.ID"),
 )
 DECO_TABLES: tuple[str, ...] = tuple(name for name, _ in _TABLES)
 DECO_VIEWS: tuple[str, ...] = tuple(name for name, _ in _VIEWS)
+# The tables whose PRIMARY KEY does not already lead with `movement`, hence the ones that
+# need an explicit index for the per-movement read (see the module docstring).
+_MOVEMENT_INDEXED: tuple[str, ...] = ("tNoteDeco", "tSlice", "tVertical", "tMotion",
+                                      "tFigureShape", "tSequenceCand")
 
 
 def rebuild(conn: sqlite3.Connection) -> None:
-    """Drop and recreate every decoration table + view (idempotent, re-runnable)."""
+    """Drop and recreate every decoration table, index + view (idempotent, re-runnable)."""
     for name in DECO_VIEWS:
         conn.execute(f"DROP VIEW IF EXISTS {name}")
     for name in reversed(DECO_TABLES):
         conn.execute(f"DROP TABLE IF EXISTS {name}")
     for name, cols in _TABLES:
         conn.execute(f"CREATE TABLE {name} ({cols}) STRICT")
+    for name in _MOVEMENT_INDEXED:
+        conn.execute(f"CREATE INDEX i{name}_movement ON {name} (movement)")
     for name, body in _VIEWS:
         conn.execute(f"CREATE VIEW {name} AS {body}")
     conn.commit()
+
+
+def present_tables(conn: sqlite3.Connection) -> frozenset[str]:
+    """Which decoration tables this DB actually carries.
+
+    The layer is written by a SEPARATE pass, so a canonical DB legitimately exists both
+    before and after it (that separability is what makes a decoration change cost one pass
+    instead of a re-import). Certify therefore has to ASK rather than assume: an absent
+    layer is a reported state, a PARTIAL one is a violation, and a present one is checked
+    field by field. Returning the set rather than a bool is what lets the gate tell those
+    three apart.
+    """
+    live = {str(name) for (name,) in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table'")}
+    return frozenset(live & set(DECO_TABLES))

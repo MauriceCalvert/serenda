@@ -28,7 +28,8 @@ Policy = Literal["strict", "flagged"]
 _VIEW: dict[str, str] = {"strict": "vNoteDecoStrict", "flagged": "vNoteDeco"}
 
 _SQL = """
-    SELECT note_id, stream, midiNote, offset, mel_interval, leap_or_step, contour,
+    SELECT note_id, stream, midiNote, offset, duration, duration_doubt, bar, beat,
+           mel_interval, leap_or_step, contour,
            mel_doubt, beat_strength, on_beat, degree, inflection, pitch_class
     FROM {view} WHERE movement = :movement ORDER BY offset, midiNote
 """
@@ -38,20 +39,32 @@ _SQL = """
 class DecoNote:
     """One decorated note. The three melodic fields are None either because the note ends
     its line or -- under `strict` -- because `mel_doubt` says the successor is not a
-    melodic one. `mel_doubt` is always present, so the two cases stay distinguishable."""
-    note_id:       int
-    stream:        str
-    midi:          int
-    offset:        float
-    mel_interval:  int | None
-    leap_or_step:  str | None
-    contour:       str | None
-    mel_doubt:     int
-    beat_strength: float
-    on_beat:       int
-    degree:        int
-    inflection:    int
-    pitch_class:   int
+    melodic one. `mel_doubt` is always present, so the two cases stay distinguishable.
+
+    `duration`/`bar`/`beat` come from `tNote` and are carried here because Tier 2 needs them
+    (key profiles are duration-weighted; key areas, cadences and sections are bar-keyed) and
+    the alternative -- a second note read alongside this one -- is how two consumers end up
+    on two different axes (A007). `beat_strength`, `on_beat`, `degree` and `inflection` are
+    None exactly where the corpus refused a metre or the catalogue refused a key: withheld
+    Tier-1 layers, not gaps, and invariant 13 gates that they are withheld uniformly.
+    """
+    note_id:        int
+    stream:         str
+    midi:           int
+    offset:         float
+    duration:       float
+    duration_doubt: int
+    bar:            int | None
+    beat:           float | None
+    mel_interval:   int | None
+    leap_or_step:   str | None
+    contour:        str | None
+    mel_doubt:      int
+    beat_strength:  float | None
+    on_beat:        int | None
+    degree:         int | None
+    inflection:     int | None
+    pitch_class:    int
 
 
 def read_movement(conn: sqlite3.Connection, movement: int, *, policy: Policy) -> list[DecoNote]:
@@ -71,9 +84,15 @@ def read_movement(conn: sqlite3.Connection, movement: int, *, policy: Policy) ->
         f"corpus first (canonical_decorate); an undecorated movement is not an empty one."
     )
     return [DecoNote(note_id=int(r[0]), stream=str(r[1]), midi=int(r[2]),
-                     offset=float(r[3]),
-                     mel_interval=None if r[4] is None else int(r[4]),
-                     leap_or_step=r[5], contour=r[6], mel_doubt=int(r[7]),
-                     beat_strength=float(r[8]), on_beat=int(r[9]), degree=int(r[10]),
-                     inflection=int(r[11]), pitch_class=int(r[12]))
+                     offset=float(r[3]), duration=float(r[4]),
+                     duration_doubt=int(r[5]),
+                     bar=None if r[6] is None else int(r[6]),
+                     beat=None if r[7] is None else float(r[7]),
+                     mel_interval=None if r[8] is None else int(r[8]),
+                     leap_or_step=r[9], contour=r[10], mel_doubt=int(r[11]),
+                     beat_strength=None if r[12] is None else float(r[12]),
+                     on_beat=None if r[13] is None else int(r[13]),
+                     degree=None if r[14] is None else int(r[14]),
+                     inflection=None if r[15] is None else int(r[15]),
+                     pitch_class=int(r[16]))
             for r in rows]

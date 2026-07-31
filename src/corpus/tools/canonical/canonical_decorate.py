@@ -13,11 +13,12 @@ row is reused). That is Tier 1's contract; Tier 2's calibrated layer is the one 
 labels may move between runs (E008).
 
     python -m corpus.tools.canonical.canonical_decorate --db corpus/canonical.db \\
-        --ran-at 2026-07-30T12:00:00
+        [--ran-at 2026-07-30T12:00:00]
 """
 from __future__ import annotations
 
 import argparse
+import datetime
 import logging
 import sqlite3
 import sys
@@ -36,7 +37,12 @@ from corpus.tools.canonical.decorate_verticals import motion, verticals
 logger = logging.getLogger("canonical_decorate")
 
 DECORATE_PASS = "decorate"
-DECORATE_VERSION = "1.0.0"
+# 1.1.0 -- the read surface gained `duration_doubt` and moved `offset` onto `rawOffset`, the axis
+# the pass actually measures on (decorate_schema). The stored ROWS are unchanged, so the bump is
+# not about their values: it is that a DB decorated at 1.0.0 carries views that no longer answer
+# the questions `decorate_read` asks, and the version is what makes that a REPORTED staleness
+# (invariant 5) rather than a "no such column" surprise at the first read.
+DECORATE_VERSION = "1.1.0"
 
 
 def decorate_all(conn: sqlite3.Connection, *, ran_at: str) -> int:
@@ -118,13 +124,21 @@ def _write_figures(conn: sqlite3.Connection, movement: int, notes: list,
 
 
 def main() -> None:
+    """The runner edge (A008): the wall clock is read HERE and nowhere below.
+
+    `--ran-at` is optional so `build_canonical.cmd` can invoke the phase without inventing a
+    timestamp in batch -- `decorate_all` still requires one as data, exactly as every other
+    pass does, and a test still pins it.
+    """
     ap = argparse.ArgumentParser(description="Decorate a canonical corpus (Tier 1).")
     ap.add_argument("--db", required=True, help="canonical.db to decorate IN PLACE")
-    ap.add_argument("--ran-at", required=True, help="ISO timestamp for the derivation stamp")
+    ap.add_argument("--ran-at", default=None,
+                    help="ISO timestamp for the derivation stamp (default: now)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    ran_at = args.ran_at or datetime.datetime.now().isoformat(timespec="seconds")
     conn = sqlite3.connect(args.db, timeout=60)
-    derivation = decorate_all(conn, ran_at=args.ran_at)
+    derivation = decorate_all(conn, ran_at=ran_at)
     print(f"decorated {args.db} (derivation {derivation})", file=sys.stdout)
 
 

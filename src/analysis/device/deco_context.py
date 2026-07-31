@@ -13,7 +13,12 @@ from dataclasses import dataclass
 
 from analysis.device.device_labels import _PC, bar_bounds, harm_label
 from analysis.form.form_windows import rebar
-from analysis.io.corpus_reader import load_piece, voices
+from analysis.io.corpus_reader import voices
+# Through the DISPATCH, not the legacy reader. This module called `load_piece` directly, whose SQL
+# joins `tTrack.piece` -- a column `canonical.db` does not have -- so the WHOLE device leg crashed
+# on the live Bach corpus. Found by `tools/analyse.py`, which is what a driver is for: the module
+# was in spec S13's repoint list only via its callers, and nothing exercised it end to end.
+from analysis.io.reader import load_any
 
 # The 88-key piano range (A0..C8); stray out-of-range markers are excluded (device_probe #0155).
 MIDI_LO, MIDI_HI = 21, 108
@@ -41,7 +46,7 @@ class DecoContext:
 def build(conn: sqlite3.Connection, piece_id: int, tonic_name: str, mode: str) -> DecoContext:
     """The decoration context for one piece (the same rebar/voices/harmony decorate() serialises)."""
     tonic = _PC.index(tonic_name)
-    piece = load_piece(conn, piece_id)
+    piece = load_any(conn, piece_id)
     tn, td = int(piece.header["timenum"]), int(piece.header["timeden"])
     assert tn > 0 and td > 0, f"piece {piece_id}: bad metre {tn}/{td}; cannot re-bar"
     rows = [r for r in rebar(piece.rows, tn / td) if MIDI_LO <= r.midi <= MIDI_HI]

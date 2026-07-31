@@ -18,6 +18,12 @@ The third check is the one that keeps the other two honest: COVERAGE. The declar
 declaring it and certify fails, so "every field is checked" is falsifiable rather than
 a claim that quietly decays -- the same trick that caught tSource.segment_stamp
 missing from the staleness roster.
+
+The DECORATION layer (phase 8) is declared in its own roster, `DECO_RULES`, and folded in
+only when the DB carries it. Coverage then holds in both states: an undecorated corpus must
+declare exactly the core columns, a decorated one exactly the core plus the layer. One
+combined roster would have made certify demand decoration of every DB, and -- the worse
+half -- would have let the layer's rules go quietly unenforced if its tables were dropped.
 """
 from __future__ import annotations
 
@@ -25,6 +31,15 @@ import sqlite3
 from dataclasses import dataclass
 
 from corpus.tools.canonical.certify_types import Violation
+from corpus.tools.canonical.decorate_schema import DECO_TABLES, present_tables
+from corpus.tools.canonical.interpret_cadence import TYPES as _CADENCE_TYPES
+from corpus.tools.canonical.interpret_chords import QUALITIES as _CHORD_QUALITIES
+from corpus.tools.canonical.interpret_class import (FORM_VOCABULARY, IDIOM_VOCABULARY,
+                                                    TEXTURE_VOCABULARY)
+from corpus.tools.canonical.interpret_harmony import FUNCTIONS as _FUNCTIONS
+from corpus.tools.canonical.interpret_nct import ROLES as _ROLES
+from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES
+from corpus.tools.canonical.interpret_schema import present_tables as interpret_present
 
 NEVER = None  # the column may not be NULL in a finished corpus
 
@@ -202,28 +217,309 @@ RULES: tuple[FieldRule, ...] = (
     _r("tEvent", "text", licence="1 = 1"),
 )
 
+# ---- the decoration layer (phase 8) ------------------------------------------------
+#
+# Declared SEPARATELY because the layer is separately invocable: a canonical DB is a legal
+# artefact both before and after the pass, so the coverage clause has to compare against
+# whichever schema is actually present. Mixing these into RULES would make certify demand
+# decoration of an undecorated corpus and, worse, would make it silently stop demanding
+# these rules if the tables were dropped.
+#
+# Two licences here cannot be phrased in SQL at all and say so:
+#   * `degree`/`inflection` are withheld when the movement's WORK states no one clean
+#     major/minor catalogue key -- a regex over an engraved key name, which invariant 13
+#     evaluates through the pass's own `parse_key` predicate instead.
+#   * the three melodic fields are withheld on a stream's last note, which is a fact about
+#     onset ORDER, not about the row; invariant 13 recounts it.
+# Their licences are therefore _UNMEASURED here, and each is gated exactly once, there.
+_LINE_END = _UNMEASURED      # withheld at a stream's last note -- gated by invariant 13
+_NO_METRE = "EXISTS (SELECT 1 FROM tNote n WHERE n.ID = x.note_id AND n.beat IS NULL)"
+_STREAM = "x.\"{c}\" GLOB '[0-9]*:[0-9]*'"
+_NO_BARS = """
+NOT EXISTS (SELECT 1 FROM tEncoding e JOIN tTrack t ON t.source = e.source
+            JOIN tNote n ON n.track = t.ID
+                        AND n.onset_tick >= e.tick_lo AND n.onset_tick < e.tick_hi
+            WHERE e.movement = x.movement AND e.is_canonical = 1 AND n.bar IS NOT NULL)
+"""
+_MOVEMENT_FK = "EXISTS (SELECT 1 FROM tMovement m WHERE m.ID = x.movement)"
+_DERIVATION_FK = "EXISTS (SELECT 1 FROM tDerivation d WHERE d.ID = x.derivation)"
+_MIDI = "x.\"{c}\" BETWEEN 0 AND 127"
+
+DECO_RULES: tuple[FieldRule, ...] = (
+    # ---- tNoteDeco: one row per sounding note
+    _r("tNoteDeco", "note_id",
+       domain="EXISTS (SELECT 1 FROM tNote n WHERE n.ID = x.note_id)"),
+    _r("tNoteDeco", "movement", domain=_MOVEMENT_FK),
+    _r("tNoteDeco", "stream", domain=_STREAM.format(c="stream")),
+    _r("tNoteDeco", "mel_interval", licence=_LINE_END),
+    _r("tNoteDeco", "leap_or_step", licence=_LINE_END,
+       domain="x.leap_or_step IN ('step','leap')"),
+    _r("tNoteDeco", "contour", licence=_LINE_END,
+       domain="x.contour IN ('up','down','same')"),
+    _r("tNoteDeco", "mel_doubt", domain="x.mel_doubt IN (0,1)"),
+    # The four weights beat_strength can take (decorate_music.beat_strength): downbeat,
+    # secondary strong beat, other on-beat, off-beat subdivision. A fifth value would mean
+    # the metric vocabulary changed without this rule noticing.
+    _r("tNoteDeco", "beat_strength", licence=_NO_METRE,
+       domain="x.beat_strength IN (0.25, 0.5, 0.75, 1.0)"),
+    _r("tNoteDeco", "on_beat", licence=_NO_METRE, domain="x.on_beat IN (0,1)"),
+    _r("tNoteDeco", "degree", licence=_UNMEASURED, domain="x.degree BETWEEN 1 AND 7"),
+    _r("tNoteDeco", "inflection", licence=_UNMEASURED,
+       domain="x.inflection BETWEEN -1 AND 1"),
+    _r("tNoteDeco", "pitch_class", domain="x.pitch_class BETWEEN 0 AND 11"),
+    _r("tNoteDeco", "derivation", domain=_DERIVATION_FK),
+    # ---- tSlice: the sonority substrate
+    _r("tSlice", "ID", domain="x.ID > 0"),
+    _r("tSlice", "movement", domain=_MOVEMENT_FK),
+    _r("tSlice", "offset", domain="x.offset >= 0"),
+    _r("tSlice", "pitchset", domain="x.pitchset <> ''"),
+    _r("tSlice", "bass_pc", domain="x.bass_pc BETWEEN 0 AND 11"),
+    _r("tSlice", "n_sounding", domain="x.n_sounding >= 1"),
+    _r("tSlice", "derivation", domain=_DERIVATION_FK),
+    # ---- tVertical: stream-pair intervals. hi is the higher pitch, so semitones >= 0;
+    # a pair is two DISTINCT streams.
+    _r("tVertical", "ID", domain="x.ID > 0"),
+    _r("tVertical", "movement", domain=_MOVEMENT_FK),
+    _r("tVertical", "offset", domain="x.offset >= 0"),
+    _r("tVertical", "stream_hi",
+       domain=_STREAM.format(c="stream_hi") + " AND x.stream_hi <> x.stream_lo"),
+    _r("tVertical", "stream_lo", domain=_STREAM.format(c="stream_lo")),
+    _r("tVertical", "semitones", domain="x.semitones >= 0"),
+    _r("tVertical", "interval_class", domain="x.interval_class BETWEEN 0 AND 6"),
+    _r("tVertical", "consonance",
+       domain="x.consonance IN ('perfect','imperfect','dissonant')"),
+    _r("tVertical", "derivation", domain=_DERIVATION_FK),
+    # ---- tMotion: parallel motion is NOT a value -- `_classify` distinguishes only
+    # direction (similar/contrary/oblique) and parallel is a subtype of similar. `static`
+    # is classified and then dropped, so it may not appear either.
+    _r("tMotion", "ID", domain="x.ID > 0"),
+    _r("tMotion", "movement", domain=_MOVEMENT_FK),
+    _r("tMotion", "offset", domain="x.offset >= 0"),
+    _r("tMotion", "stream_pair",
+       domain="x.stream_pair GLOB '[0-9]*:[0-9]*-[0-9]*:[0-9]*'"),
+    _r("tMotion", "motion", domain="x.motion IN ('similar','contrary','oblique')"),
+    _r("tMotion", "into_perfect", domain="x.into_perfect IN (0,1)"),
+    _r("tMotion", "derivation", domain=_DERIVATION_FK),
+    # ---- tStreamSpan: ambitus is the realised span, tessitura the central band INSIDE it
+    # (vocabulary S6) -- a tessitura outside its own ambitus is a quantile bug.
+    _r("tStreamSpan", "movement", domain=_MOVEMENT_FK),
+    _r("tStreamSpan", "stream", domain=_STREAM.format(c="stream")),
+    _r("tStreamSpan", "ambitus_lo",
+       domain=_MIDI.format(c="ambitus_lo") + " AND x.ambitus_lo <= x.ambitus_hi"),
+    _r("tStreamSpan", "ambitus_hi", domain=_MIDI.format(c="ambitus_hi")),
+    _r("tStreamSpan", "tessitura_lo",
+       domain=_MIDI.format(c="tessitura_lo") + " AND x.tessitura_lo <= x.tessitura_hi "
+              "AND x.tessitura_lo >= x.ambitus_lo"),
+    _r("tStreamSpan", "tessitura_hi",
+       domain=_MIDI.format(c="tessitura_hi") + " AND x.tessitura_hi <= x.ambitus_hi"),
+    _r("tStreamSpan", "register", domain="x.register IN ('low','middle','high')"),
+    _r("tStreamSpan", "derivation", domain=_DERIVATION_FK),
+    # ---- tMovementMetric: span_bars is the one withheld field (no trusted metre)
+    _r("tMovementMetric", "movement", domain=_MOVEMENT_FK),
+    _r("tMovementMetric", "n_notes", domain="x.n_notes >= 1"),
+    _r("tMovementMetric", "span_bars", licence=_NO_BARS, domain="x.span_bars >= 1"),
+    _r("tMovementMetric", "note_density", domain="x.note_density > 0"),
+    _r("tMovementMetric", "harmonic_density", domain="x.harmonic_density > 0"),
+    _r("tMovementMetric", "derivation", domain=_DERIVATION_FK),
+    # ---- tDurHist
+    _r("tDurHist", "movement", domain=_MOVEMENT_FK),
+    _r("tDurHist", "stream", domain=_STREAM.format(c="stream")),
+    _r("tDurHist", "dur", domain="x.dur > 0"),
+    _r("tDurHist", "count", domain="x.count >= 1"),
+    _r("tDurHist", "derivation", domain=_DERIVATION_FK),
+    # ---- tFigureShape: the geometric shape vocabulary of `decorate_figures._shape`
+    _r("tFigureShape", "ID", domain="x.ID > 0"),
+    _r("tFigureShape", "movement", domain=_MOVEMENT_FK),
+    _r("tFigureShape", "stream", domain=_STREAM.format(c="stream")),
+    _r("tFigureShape", "off_lo", domain="x.off_lo >= 0"),
+    _r("tFigureShape", "off_hi", domain="x.off_hi > x.off_lo"),
+    _r("tFigureShape", "shape",
+       domain="x.shape IN ('hold','scale','neighbour','walk','arpeggio','leap')"),
+    _r("tFigureShape", "derivation", domain=_DERIVATION_FK),
+    # ---- tSequenceCand: a real transposition (0 is a literal repeat, not a sequence); the
+    # period may be 0 where the repeated unit sits inside one chord, so it is only >= 0.
+    _r("tSequenceCand", "ID", domain="x.ID > 0"),
+    _r("tSequenceCand", "movement", domain=_MOVEMENT_FK),
+    _r("tSequenceCand", "stream", domain=_STREAM.format(c="stream")),
+    _r("tSequenceCand", "off_lo", domain="x.off_lo >= 0"),
+    _r("tSequenceCand", "off_hi", domain="x.off_hi > x.off_lo"),
+    _r("tSequenceCand", "transposition", domain="x.transposition <> 0"),
+    _r("tSequenceCand", "period", domain="x.period >= 0"),
+    _r("tSequenceCand", "derivation", domain=_DERIVATION_FK),
+)
+
+
+# ---- the Tier-2 interpretation layer (phase 9) --------------------------------------
+#
+# Declared separately from DECO_RULES for the same reason DECO_RULES is separate from RULES: the
+# layer is separately invocable, so a canonical DB is legal with Tier 1 and without Tier 2, and
+# the coverage clause must compare against whichever schema is present.
+#
+# Tier 2 is CALIBRATED, so almost every licence here is either NEVER (the row exists, so its own
+# label exists) or a withheld upstream layer. What is NOT checked here is any particular label --
+# that is invariant 14's business, and demanding a label would fail on every recalibration (E008).
+_CONF01 = "x.\"{c}\" BETWEEN 0 AND 1"
+_PC = "x.\"{c}\" BETWEEN 0 AND 11"
+_NONEMPTY = "x.\"{c}\" <> ''"
+# The local key/degree/inflection are withheld together when the note's bar falls in no key area
+# -- which happens when the corpus refused the movement's metre, so there is no bar at all. Not
+# expressible as a predicate on the row; gated by invariant 14's cascade check instead.
+_NO_LOCAL_KEY = _UNMEASURED
+
+
+def _in(column: str, values) -> str:
+    """`column IN (...)` built FROM the vocabulary the code itself uses.
+
+    Spelling the values out again in SQL is how a domain rule drifts from the classifier it is
+    meant to gate: the set moves, the rule keeps passing, and the gate silently stops gating.
+    """
+    listed = ", ".join(f"'{v}'" for v in sorted(values))
+    return f"x.\"{column}\" IN ({listed})"
+
+
+INTERPRET_RULES: tuple[FieldRule, ...] = (
+    # ---- T1 key areas. `confidence` here is a correlation MARGIN, not a 0..1 probability: it
+    # can exceed 1 when one key wins decisively, so the domain is >= 0 and no more.
+    _r("tKeyArea", "ID", domain="x.ID > 0"),
+    _r("tKeyArea", "movement", domain=_MOVEMENT_FK),
+    _r("tKeyArea", "bar_lo", domain="x.bar_lo >= 1 AND x.bar_lo <= x.bar_hi"),
+    _r("tKeyArea", "bar_hi", domain="x.bar_hi >= 1"),
+    _r("tKeyArea", "key", domain=_NONEMPTY.format(c="key")),
+    _r("tKeyArea", "mode", domain=_in("mode", ("major", "minor"))),
+    _r("tKeyArea", "method", domain=_in("method", ("detected", "anchored"))),
+    _r("tKeyArea", "confidence", domain="x.confidence >= 0"),
+    _r("tKeyArea", "run_date", domain=_NONEMPTY.format(c="run_date")),
+    # ---- T2 harmony
+    _r("tHarmony", "ID", domain="x.ID > 0"),
+    _r("tHarmony", "movement", domain=_MOVEMENT_FK),
+    _r("tHarmony", "onset", domain="x.onset >= 0"),
+    _r("tHarmony", "span", domain="x.span >= 0"),
+    _r("tHarmony", "local_key", domain=_NONEMPTY.format(c="local_key")),
+    _r("tHarmony", "root_pc", domain=_PC.format(c="root_pc")),
+    _r("tHarmony", "quality", domain=_in("quality", _CHORD_QUALITIES)),
+    _r("tHarmony", "inversion", domain="x.inversion BETWEEN 0 AND 3"),
+    _r("tHarmony", "bass_pc", domain=_PC.format(c="bass_pc")),
+    _r("tHarmony", "function", domain=_in("function", _FUNCTIONS)),
+    _r("tHarmony", "method", domain=_NONEMPTY.format(c="method")),
+    _r("tHarmony", "confidence", domain=_CONF01.format(c="confidence")),
+    _r("tHarmony", "run_date", domain=_NONEMPTY.format(c="run_date")),
+    # ---- T3 roles
+    _r("tNoteRole", "note_id",
+       domain="EXISTS (SELECT 1 FROM tNote n WHERE n.ID = x.note_id)"),
+    _r("tNoteRole", "movement", domain=_MOVEMENT_FK),
+    _r("tNoteRole", "role", domain=_in("role", _ROLES)),
+    _r("tNoteRole", "confidence", domain=_CONF01.format(c="confidence")),
+    _r("tNoteRole", "flagged", domain="x.flagged IN (0,1)"),
+    _r("tNoteRole", "local_key", licence=_NO_LOCAL_KEY,
+       domain=_NONEMPTY.format(c="local_key")),
+    _r("tNoteRole", "local_degree", licence=_NO_LOCAL_KEY,
+       domain="x.local_degree BETWEEN 1 AND 7"),
+    _r("tNoteRole", "local_inflection", licence=_NO_LOCAL_KEY,
+       domain="x.local_inflection BETWEEN -1 AND 1"),
+    _r("tNoteRole", "method", domain=_NONEMPTY.format(c="method")),
+    _r("tNoteRole", "run_date", domain=_NONEMPTY.format(c="run_date")),
+    # ---- T4 cadences + sections
+    _r("tCadence", "ID", domain="x.ID > 0"),
+    _r("tCadence", "movement", domain=_MOVEMENT_FK),
+    _r("tCadence", "bar", domain="x.bar >= 1"),
+    _r("tCadence", "onset", domain="x.onset >= 0"),
+    _r("tCadence", "type", domain=_in("type", _CADENCE_TYPES)),
+    _r("tCadence", "strength", domain="x.strength BETWEEN 0 AND 5"),
+    _r("tCadence", "is_final", domain="x.is_final IN (0,1)"),
+    _r("tCadence", "key", domain=_NONEMPTY.format(c="key")),
+    _r("tCadence", "method", domain=_NONEMPTY.format(c="method")),
+    _r("tCadence", "confidence", domain=_CONF01.format(c="confidence")),
+    _r("tCadence", "run_date", domain=_NONEMPTY.format(c="run_date")),
+    _r("tSection", "ID", domain="x.ID > 0"),
+    _r("tSection", "movement", domain=_MOVEMENT_FK),
+    _r("tSection", "phase", domain=_in("phase", ("exordium", "body", "conclusion"))),
+    _r("tSection", "bar_lo", domain="x.bar_lo >= 1 AND x.bar_lo <= x.bar_hi"),
+    _r("tSection", "bar_hi", domain="x.bar_hi >= 1"),
+    _r("tSection", "kind", domain=_NONEMPTY.format(c="kind")),
+    _r("tSection", "method", domain=_NONEMPTY.format(c="method")),
+    _r("tSection", "confidence", domain=_CONF01.format(c="confidence")),
+    _r("tSection", "run_date", domain=_NONEMPTY.format(c="run_date")),
+    # ---- T5 vocabulary
+    _r("tCell", "ID", domain="x.ID > 0"),
+    _r("tCell", "n", domain="x.n >= 1"),
+    _r("tCell", "intervals", domain=_NONEMPTY.format(c="intervals")),
+    _r("tCell", "df", domain="x.df >= 1 AND x.df <= x.tf"),
+    _r("tCell", "tf", domain="x.tf >= 1"),
+    _r("tCell", "idf", domain="x.idf >= 0"),
+    _r("tCell", "label", domain=_in("label", ("genre-general", "distinctive"))),
+    _r("tCell", "method", domain=_NONEMPTY.format(c="method")),
+    _r("tCell", "run_date", domain=_NONEMPTY.format(c="run_date")),
+    _r("tCellOccurrence", "ID", domain="x.ID > 0"),
+    _r("tCellOccurrence", "cell",
+       domain="EXISTS (SELECT 1 FROM tCell c WHERE c.ID = x.cell)"),
+    _r("tCellOccurrence", "movement", domain=_MOVEMENT_FK),
+    _r("tCellOccurrence", "stream", domain=_STREAM.format(c="stream")),
+    _r("tCellOccurrence", "off_lo", domain="x.off_lo >= 0"),
+    _r("tCellOccurrence", "off_hi", domain="x.off_hi >= x.off_lo"),
+    _r("tCellOccurrence", "method", domain=_NONEMPTY.format(c="method")),
+    _r("tCellOccurrence", "run_date", domain=_NONEMPTY.format(c="run_date")),
+    _r("tTheme", "ID", domain="x.ID > 0"),
+    _r("tTheme", "movement", domain=_MOVEMENT_FK),
+    _r("tTheme", "stream", domain=_STREAM.format(c="stream")),
+    _r("tTheme", "off_lo", domain="x.off_lo >= 0"),
+    _r("tTheme", "off_hi", domain="x.off_hi >= x.off_lo"),
+    _r("tTheme", "role", domain=_in("role", ("head", "subject", "answer"))),
+    _r("tTheme", "ref_lo", domain="x.ref_lo >= 0"),
+    _r("tTheme", "ref_hi", domain="x.ref_hi >= x.ref_lo"),
+    _r("tTheme", "method", domain=_NONEMPTY.format(c="method")),
+    _r("tTheme", "confidence", domain=_CONF01.format(c="confidence")),
+    _r("tTheme", "run_date", domain=_NONEMPTY.format(c="run_date")),
+    # ---- T6 classification. `occasion` is NULL where neither the movement title nor the
+    # catalogue genre names a form -- a real absence (403 movements carry no title at all), and
+    # not expressible as a predicate on this row.
+    _r("tMovementClass", "movement", domain=_MOVEMENT_FK),
+    _r("tMovementClass", "form_type", domain=_in("form_type", FORM_VOCABULARY)),
+    _r("tMovementClass", "form_conf", domain=_CONF01.format(c="form_conf")),
+    _r("tMovementClass", "idiom", domain=_in("idiom", IDIOM_VOCABULARY)),
+    _r("tMovementClass", "idiom_conf", domain=_CONF01.format(c="idiom_conf")),
+    _r("tMovementClass", "texture", domain=_in("texture", TEXTURE_VOCABULARY)),
+    _r("tMovementClass", "texture_conf", domain=_CONF01.format(c="texture_conf")),
+    _r("tMovementClass", "confidence", domain=_CONF01.format(c="confidence")),
+    _r("tMovementClass", "occasion", licence=_UNMEASURED,
+       domain=_NONEMPTY.format(c="occasion")),
+    _r("tMovementClass", "method", domain=_NONEMPTY.format(c="method")),
+    _r("tMovementClass", "run_date", domain=_NONEMPTY.format(c="run_date")),
+)
+
 
 def check_fields(conn: sqlite3.Connection) -> tuple[list[Violation], list[str]]:
-    found = list(_check_coverage(conn))
-    for rule in RULES:
+    # Declared per PRESENT table, not per layer: a half-dropped layer must still have its
+    # survivors checked (and its casualties reported undeclared by the coverage clause)
+    # rather than crash the gate on the first missing table. Invariants 13/14 are what name a
+    # layer incomplete; invariant 11 stays a statement about the columns that exist.
+    present = present_tables(conn) | interpret_present(conn)
+    rules = RULES + tuple(r for r in DECO_RULES + INTERPRET_RULES if r.table in present)
+    found = list(_check_coverage(conn, rules=rules))
+    for rule in rules:
         found += _check_rule(conn, rule=rule)
-    licensed = sum(1 for r in RULES if r.licence is not NEVER)
+    licensed = sum(1 for r in rules if r.licence is not NEVER)
     stubs = int(conn.execute(
         "SELECT COUNT(*) FROM tWork WHERE title = ''").fetchone()[0])
-    return found, [f"field rules: {len(RULES)} columns declared, "
-                   f"{len(RULES) - licensed} must never be NULL, "
+    layered = ", ".join(
+        f"{sum(1 for r in rules if r.table in tables)} {label}"
+        for label, tables in (("core", {r.table for r in RULES}),
+                              ("decoration", set(DECO_TABLES)),
+                              ("Tier-2", set(INTERPRET_TABLES))))
+    return found, [f"field rules: {len(rules)} columns declared ({layered}), "
+                   f"{len(rules) - licensed} must never be NULL, "
                    f"{licensed} NULL-licensed",
                    f"untitled catalogue stubs (legal, S10.2): {stubs}"]
 
 
-def _check_coverage(conn: sqlite3.Connection) -> list[Violation]:
+def _check_coverage(conn: sqlite3.Connection, *,
+                    rules: tuple[FieldRule, ...]) -> list[Violation]:
     """The declared column set must BE the schema's -- no additions, no removals."""
     live: set[tuple[str, str]] = {
         (str(t[0]), str(c[1]))
         for t in conn.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
         for c in conn.execute(f"PRAGMA table_info({t[0]})").fetchall()}
-    declared = {(r.table, r.column) for r in RULES}
+    declared = {(r.table, r.column) for r in rules}
     found = [Violation(invariant=11, subject=f"{t}.{c}", message=(
         "exists in the schema but has no field rule -- every column must declare "
         "when it may be NULL and what values it admits, or 'every field is checked' "

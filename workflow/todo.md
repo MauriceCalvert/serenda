@@ -59,8 +59,39 @@ Remaining, in order:
    has no catalogue *work* row (541/545/706/897), 1 range-only. Fixable by operator
    alias rows, not by inference.
 4. Regenerate the frozen artefacts (#0201 steps 1+4, #0204) with corpus-provenance
-   stamps; `.note`/gesture regeneration last. The decoration stack (T1–T7) re-keys to
-   movement — deferred by operator ruling ("decoration comes later").
+   stamps; `.note`/gesture regeneration last. **This is now the ONLY thing between the engine
+   and a fully live analysis chain** — the decoration and interpretation stacks landed
+   2026-07-30 as canonical phases 8 and 9 (next section), and `tools/analyse.cmd --coverage`
+   measures exactly which modules still wait on it: the grammar-mining and figure-mining legs,
+   deterministic and ready but blocked because mining would OVERWRITE a frozen artefact the
+   composer currently runs on. That overwrite is an operator-gated step, not a wiring one.
+
+## Analysis engine — RESUSCITATED end to end (2026-07-30)
+
+The whole Tier-1/Tier-2 stack now runs against `canonical.db`, as canonical pipeline PHASES rather
+than a sidecar (A009: `analysis -> corpus`, never the reverse), and there is at last one command
+that runs the engine:
+
+- **Phase 8 decorate** + **invariant 13** (9 tables, 27 reject fixtures), and **phase 9 interpret**
+  — `src/corpus/tools/canonical/interpret_*.py`, 9 Tier-2 tables (`tMovementClass`, not
+  `tPieceClass`: `piece` is a poisoned name) + **invariant 14** with its own reject battery. Both
+  wired into `build_canonical.cmd` BEFORE certify, both separately invocable and idempotent.
+  `src/analysis/{decoration,interpret}/` are DELETED — 31 modules became 24, and nothing else
+  imported them.
+- **Certified GREEN on the real corpus** over a backup-API clone: 259 columns declared (98 core,
+  70 decoration, 91 Tier-2), 0 violations, across 2.1M decorated notes and 4.2M Tier-2 rows.
+- **`tools/analyse.cmd`** — 8 phases, fail-fast: corpus identity, catalogue selection, piece
+  digests, features, form, DETECT devices, gesture region + grammar, model-leg payload.
+  `--coverage` measures `src/analysis/` and prints every file at 0% with a stated reason; the
+  UNDECLARED list is empty, and a non-empty one exits non-zero. It earned its keep on the first
+  run: `analysis/device/deco_context.py` called the LEGACY reader directly, so the entire device
+  leg crashed on canonical.
+- Gesture repointed: `vPiece.Tracks` -> `tEncoding.channels` (the actuator count; `tracks` is
+  posterity only) and `InferPitch` -> the catalogue key, falling back to the Tier-2 detected area.
+
+Remaining, small: `build_samples.py` / `build_mini.py` still carry legacy SQL. They are the `.note`
+sample generators, and their regeneration IS item 4 above, so they repoint as part of it rather
+than before it.
 
 The transitional freeze is **not yet lifted, and the reason is now a concrete task
 rather than a missing corpus.** `canonical.db` exists and certifies, but no consumer
