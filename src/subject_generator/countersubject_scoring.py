@@ -38,6 +38,12 @@ SUSPENSION_SELECTION_BONUS: int = 25
 _VARIETY_WEIGHT: int = 10
 _HARSH_WEIGHT: int = 15
 
+# How long a CS note must sound before a fixed-voice attack under it counts as a harsh
+# contact (the "sustained note" of _count_harsh_contacts' Case B). A crotchet: a shorter
+# note is gone before the clash can register, so a 7th or tritone struck against it is
+# passing colour, not a clang the ear holds against the candidate.
+_EXPOSED_NOTE_MIN: Fraction = Fraction(1, 4)
+
 
 def _cs_onsets(
     cs_durations: list[Fraction],
@@ -89,7 +95,7 @@ def _count_harsh_contacts(
                 if cs_onsets[k] <= fv_onset < cs_ends[k]:
                     if cs_onsets[k] == fv_onset:
                         break  # simultaneous attack, not a sustain clash
-                    if cs_durations[k] < Fraction(1, 4):
+                    if cs_durations[k] < _EXPOSED_NOTE_MIN:
                         break  # short note, not exposed
                     cs_d: int = cs_degrees[k]
                     fv_d: int = fv.degrees[fi]

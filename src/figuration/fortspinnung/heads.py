@@ -15,8 +15,8 @@ from pathlib import Path
 import yaml
 
 from figuration.fortspinnung.engine_library import RegisterProfile
+from figuration.fortspinnung.grain import SIXTEENTH
 
-_SIXTEENTH: Fraction = Fraction(1, 16)
 _VOCAB_PATH: Path = (
     Path(__file__).resolve().parents[2] / "corpus" / "vocab" / "bach_gestures.yaml"
 )
@@ -45,7 +45,7 @@ def _sixteenth_rhythm(name: str, rhythm: object) -> tuple[Fraction, ...] | None:
         f"head {name!r}: rhythm entries must be duration strings, got {rhythm!r}"
     )
     parsed = tuple(Fraction(s) for s in rhythm)
-    return parsed if all(d == _SIXTEENTH for d in parsed) else None
+    return parsed if all(d == SIXTEENTH for d in parsed) else None
 
 
 def load_running_triadic_heads() -> list[HeadGesture]:

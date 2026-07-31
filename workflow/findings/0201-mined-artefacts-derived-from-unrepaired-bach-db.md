@@ -12,7 +12,8 @@ blocked_by: []
 
 ## Repro
 
-The requantisation project repaired timing in `bach_clean.db` and deliberately left `bach.db`
+The requantisation project repaired timing in the corpus derived by the (now retired) cleaning
+fork — **the cleaned corpus** below — and deliberately left `bach.db`
 untouched (`requantisation_spec.md` §5.5: requantising `bach.db` "would invalidate everything
 under `analysis/runs/`, `docs/Tier3_Design/*_analysis/`, and `samples/*.note` — **do not do
 that in this project**").
@@ -37,12 +38,12 @@ any of those producers today reproduces the same wrongness, because they read `b
 
 ## Why it is not a one-line repoint
 
-`bach_clean.db` is **not a repaired copy of `bach.db`**. It is a different corpus: 882 pieces
+The cleaned corpus is **not a repaired copy of `bach.db`**. It is a different corpus: 882 pieces
 against 1883, filtered to JSB-only, in-period, 2-to-4-voice, one movement per row, with
 `p3_segment` adding 5 pieces and `p5_dedup` deleting 64. Measured 2026-07-27 by
 `analysis/rebuild_from_clean.py`:
 
-| workset | route | on its own db | on `bach_clean.db` |
+| workset | route | on its own db | on the cleaned corpus |
 |---|---|---|---|
 | `bach_concerto` | explicit ids | 7 | **0** |
 | `bach_prelude` | explicit ids | 54 | 47 |
@@ -56,7 +57,7 @@ exactly what the 2-to-4-voice filter removes. Choosing a replacement set is re-c
 musical decision, not arithmetic.
 
 There is a further trap the driver had to be taught: the regexes are loose enough that
-**`telemann_fantaisie`'s TWV family matches 24 Bach files** in `bach_clean.db`. Repointing a
+**`telemann_fantaisie`'s TWV family matches 24 Bach files** in the cleaned corpus. Repointing a
 non-Bach workset would not fail loudly; it would quietly analyse the wrong composer.
 
 ## Impact
@@ -71,13 +72,13 @@ because they do not exist in the corpus the grammar is mined from.
 `analysis/rebuild_from_clean.py` (+ `.cmd`) preflights every workset, reports the per-workset
 membership delta, emits `clean_<name>.yaml` descriptors for the sets it can honestly move, and
 **refuses the rest by name**. Verified end-to-end: it rebuilds `clean_bach_invention` (8 pieces)
-and `clean_wtc_prelude` (41), both against `bach_clean.db`, matching its own preflight exactly.
+and `clean_wtc_prelude` (41), both against the cleaned corpus, matching its own preflight exactly.
 
 That covers the `analysis/runs` route only.
 
 ## Fix — what remains, in order of cost
 
-1. **Re-curate the explicit-id worksets** against `bach_clean.db`, or decide they stay on
+1. **Re-curate the explicit-id worksets** against the cleaned corpus, or decide they stay on
    `bach.db` and are excluded from the clean path. `bach_concerto` needs a new set outright.
    Operator call: it is a choice about which music to study.
 2. **Give the device/grammar extractors a `--db`**, as `device_relations_cli.py:67` already has.
@@ -113,7 +114,7 @@ explicit-id family "cannot be moved at all: its ids are `bach.db` row ids". Meas
 | different `sourceFile` | **0** |
 | ids `p3_segment` added | 1884-1888, past `bach.db`'s max of 1883 |
 
-`bach_clean.db` is a copy-then-delete build, so a survivor KEEPS its source row id and the
+The cleaned corpus is a copy-then-delete build, so a survivor KEEPS its source row id and the
 added pieces cannot collide. An id therefore either means the same piece or is ABSENT -- it
 never silently means a different one. Ids are portable; what is not portable is membership.
 
@@ -127,19 +128,19 @@ surfaced as `total_bars`' "missing/bad metre", which is a lie -- the metre is fi
 is not in the corpus. Verified against the real corpora:
 
 ```
-discovery discovery_raw.json: 7 of 54 pieces are not in bach_clean.db:
+discovery discovery_raw.json: 7 of 54 pieces are not in <target>.db:
 1612, 1746, 1777, 1797, 1803, 1804, 1810. These corpora differ in MEMBERSHIP, not in
 numbering -- ...
 ```
 
 **The payoff is visible at the sample layer.** Piece 45 (BWV942) sampled from each corpus:
-`bach_clean.db` yields `0.1875` (a dotted eighth) where `bach.db` has no such value at all,
+the cleaned corpus yields `0.1875` (a dotted eighth) where `bach.db` has no such value at all,
 having flattened those notes to `0.25`/`0.125`. Repaired timing reaches a `.note` for the
 first time.
 
 ### 2026-07-28 (later) — steps 1 and 4 are now BLOCKED on the corpus rewrite
 
-`docs/Tier3_Design/canonical_corpus_spec.md` retires `bach_clean.db` outright and keeps
+`docs/Tier3_Design/canonical_corpus_spec.md` retires the cleaned corpus outright and keeps
 `bach.db` read-only for provenance (operator ruling). Both remaining steps assumed one of
 those two databases would be the target; neither will be.
 
@@ -173,6 +174,6 @@ the gate checks alongside membership, and `canonical.db` never exposes a view na
 ## Provenance
 
 Raised 2026-07-27 when the operator asked whether the mined artefacts had been rebuilt after the
-`bach_clean.db` rebuild. They had not, and the answer that they did not *need* to be is only
+cleaned-corpus rebuild. They had not, and the answer that they did not *need* to be is only
 half true: they are unaffected by that rebuild because they read a different database — which is
 itself the problem.

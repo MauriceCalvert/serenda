@@ -16,6 +16,24 @@ from dataclasses import dataclass
 
 HEAD = 5        # head = 5 intervals (6 notes)
 
+# THE ROLE VOCABULARY, declared once and read by the writer, by T6 and by both certify gates.
+# Spelling it out again in any of those is how a domain rule drifts from the code it gates.
+#
+# ENTRY_ROLES are the roles that ARE a restatement of the head, so they are what "the subject is
+# stated here" counts. `ritornello` is a REFINEMENT of `subject` -- a restatement that also
+# re-enters at a structural seam -- and never a second row over the same span, which is what
+# keeps the roles a PARTITION of the labelled spans rather than overlapping claims.
+ENTRY_ROLES = frozenset({"subject", "answer", "ritornello"})
+# The stream-less role. An episode is the absence of the head from the WHOLE texture, so it is a
+# fact about the movement and carries no actuator (see `interpret_schema`'s tTheme comment).
+MOVEMENT_ROLES = frozenset({"episode"})
+THEME_ROLES = ENTRY_ROLES | MOVEMENT_ROLES | {"head", "countersubject"}
+
+# One stream as every T5 pass reads it: (actuator, intervals, offsets, doubts), the three lists
+# sharing one axis by construction. Named here rather than in the pass that builds it so the pure
+# matchers can state their operand without depending on the writer that assembles it.
+Stream = tuple[int, list[int | None], list[float], list[int]]
+
 
 @dataclass(frozen=True)
 class Match:

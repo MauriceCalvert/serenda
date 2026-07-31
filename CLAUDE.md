@@ -19,9 +19,9 @@ You **MUST** read these files now and keep them in the foreground:
 Harmony, form, whole-piece structure, cadence architecture, feature extraction:
 read `corpus/<composer>.db` directly. **BACH IS THE EXCEPTION while the
 canonical corpus is built** (operator ruling 2026-07-28,
-`docs/Tier3_Design/canonical_corpus_spec.md` §12): `bach_clean.db` is deleted and
-`bach.db` is retired — read-only provenance, never written and never analysed from
-again (it is filesystem read-only and every writer tool refuses it). **The Bach corpus
+`docs/Tier3_Design/canonical_corpus_spec.md` §12): `bach.db` is retired — read-only
+provenance, never written and never analysed from again (it is filesystem read-only and
+every writer tool refuses it). **The Bach corpus
 is now `corpus/canonical.db`**, rebuilt on the ENTITY MODEL
 (`docs/Tier3_Design/canonical_entity_model.md`, rulings E1-E19). Seven entities on ONE
 chain, and every arrow is a foreign key:

@@ -12,6 +12,8 @@ its own audition path.
 - `period.py`, `period_threads.py`, `period_cadence.py` — assemble one period: a figure ridden
   around a harmonic circle, the per-chord state threaded across it, and the period's closes.
 - `events.py` — the period event type shared by the pure core.
+- `grain.py` — the package's note value: the running 16th every figure, answer and bass is
+  counted in, declared once (#0198).
 
 **Harmony and voice**
 

@@ -1,25 +1,32 @@
 """DETECT acceptance: precision/recall of the deterministic detector vs the model discovery.
 
 The label-level round-trip (item 3). Over a workset's committed decorated pieces, run DETECT and
-compare its figure/device labels to the model's `discovery_raw.json` (ground truth) at BAR
-granularity per name (the model mixes voiceless + voice-scoped labels, so voice is projected out).
-Reports per-name and micro-averaged P/R; a rough detector fails visibly, not silently. Pure core
-(`evaluate`); the __main__ shell loads + prints.
+compare its figure/device labels to a discovery JSON (ground truth) at BAR granularity per name
+(the model mixes voiceless + voice-scoped labels, so voice is projected out). Reports per-name and
+micro-averaged P/R; a rough detector fails visibly, not silently. Pure core (`evaluate`); the
+__main__ shell loads + prints.
 
-  python tools/analysis/detect_eval.py [--workset wtc_prelude]
+Both inputs are REQUIRED. They used to be resolved from a `--workset` name against the committed
+`analysis/discovery/<workset>/` tree, which was deleted with the corpus rebuild (bach.db piece
+ids), so a name-shaped default could only ever name a path that does not exist (L021).
+
+  python tools/analysis/detect_eval.py --discovery <discovery.json> --decorated <dir>
 """
 from __future__ import annotations
 
 import argparse
 import collections
 import json
+from pathlib import Path
 
+import analysis
 from analysis.device import discovery_io
 from analysis.device.detect import detect_piece
 from analysis.device.device_bars import parse_bars
 from analysis.device.figure_mine import BIND
 
 _CATS: tuple[str, ...] = ("figures", "devices")
+_PKG = Path(analysis.__file__).resolve().parent   # the installed analysis/ package
 
 
 def _bars_by_name(entries: list) -> dict:
@@ -66,11 +73,16 @@ def _summarise(names: dict) -> dict:
 
 
 if __name__ == "__main__":                               # CLI entry (L016: print only here)
-    ap = argparse.ArgumentParser(description="DETECT precision/recall vs model discovery.")
-    ap.add_argument("--workset", default="wtc_prelude")
+    ap = argparse.ArgumentParser(description="DETECT precision/recall vs a discovery.")
+    ap.add_argument("--discovery", type=Path, required=True,
+                    help="discovery-schema JSON to score against (the ground truth)")
+    ap.add_argument("--decorated", type=Path, required=True,
+                    help="directory of decorated .txt pieces the discovery labelled")
+    ap.add_argument("--name", default="detect_eval", help="label for the run dir")
     ns = ap.parse_args()
-    _res = evaluate(discovery_io.load_discovery(ns.workset), discovery_io.load_decorated(ns.workset))
-    _out = discovery_io.workset_dir(ns.workset).parent.parent / "runs" / ns.workset / "detect_eval.json"
+    _res = evaluate(discovery_io.load_discovery(ns.discovery),
+                    discovery_io.load_decorated(ns.decorated))
+    _out = _PKG / "runs" / ns.name / "detect_eval.json"
     _out.parent.mkdir(parents=True, exist_ok=True)
     _out.write_text(json.dumps(_res, indent=1), encoding="utf-8")
     for _cat in _CATS:

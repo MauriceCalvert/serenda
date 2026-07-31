@@ -279,7 +279,7 @@ def check_score_cell_b_too_short() -> None:
     # With kadenz_end=4, searching backwards from 4 to kopf_end=2.
     # Onset at idx=3 is 3/4, bar_offset=3/4 -> beat_pos=3 (odd) -> not strong.
     # Onset at idx=2 is 1/2, bar_offset=1/2 -> beat_pos=2 (even) -> strong.
-    # cell_b = [5, 1], duration = 1/2 >= MIN_CELL_B_LENGTH.
+    # cell_b = [5, 1], duration = 1/2 >= MIN_CELL_B_DURATION.
     # So cell_b is extractable. independence result depends on intervals.
     assert 0.0 <= result <= 1.0
 

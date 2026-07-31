@@ -11,6 +11,13 @@ from fractions import Fraction
 # (onset, duration, midi)
 MinedNote = tuple[Fraction, Fraction, int]
 
+# The lattice a mined onset/duration is rounded onto: 192 = 64 * 3 per whole note, so
+# every value down to a 64th and its triplet lands exactly.
+_LATTICE_DENOM: int = 192
+# The shortest note the lattice can carry. A duration that rounds away to zero is floored
+# to one lattice unit, so a mined note always sounds -- a note of no length is not music.
+_MIN_DURATION: Fraction = Fraction(1, _LATTICE_DENOM)
+
 
 def _track_notes(rows: list[dict[str, str]], track: str) -> list[MinedNote]:
     """One voice's notes, onset-sorted, in whole-note units."""
@@ -19,8 +26,8 @@ def _track_notes(rows: list[dict[str, str]], track: str) -> list[MinedNote]:
         if r["track"] != track:
             continue
         out.append((
-            Fraction(r["offset"]).limit_denominator(192),
-            max(Fraction(1, 192), Fraction(r["duration"]).limit_denominator(192)),
+            Fraction(r["offset"]).limit_denominator(_LATTICE_DENOM),
+            max(_MIN_DURATION, Fraction(r["duration"]).limit_denominator(_LATTICE_DENOM)),
             int(r["midi"]),
         ))
     return sorted(out)
@@ -40,7 +47,7 @@ def exposition_voices(
     }
     lead: str = min(tracks, key=lambda t: first[t])
     foll: str = next(t for t in tracks if t != lead)
-    entry: Fraction = Fraction(first[foll]).limit_denominator(192)
+    entry: Fraction = Fraction(first[foll]).limit_denominator(_LATTICE_DENOM)
     if entry <= 0:
         return None  # both voices start together: not a fugal exposition
     leader: list[MinedNote] = _track_notes(rows, lead)

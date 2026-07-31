@@ -9,13 +9,18 @@ import argparse
 from pathlib import Path
 from analysis.io.selection import DEFAULT_DB, default_corpus
 
-from analysis.device.extract_type_grammars import _DEFAULT_DISCOVERY, _DEFAULT_OUT_DIR, _REPO, build_grammars
+from analysis.device.extract_type_grammars import _DEFAULT_OUT_DIR, _REPO, build_grammars
 
 
 def main() -> list[str]:
     ap = argparse.ArgumentParser(description="Per-type device-schedule grammars from a discovery.")
-    ap.add_argument("--discovery", type=Path, default=_DEFAULT_DISCOVERY,
-                    help=f"Part-2 discovery JSON (default: {_DEFAULT_DISCOVERY.name} for bach_prelude)")
+    # REQUIRED, with no default: the old default named the deleted
+    # analysis/discovery/bach_prelude/ tree, so running this bare would have mined a path that
+    # cannot exist -- and this tool OVERWRITES the live device-schedule grammars.
+    ap.add_argument("--discovery", type=Path, required=True,
+                    help="discovery-schema JSON (per-piece figures/devices/rules). "
+                         "tools/analysis/analyse.py writes one as "
+                         "src/analysis/runs/<label>/detected_raw.json")
     ap.add_argument("--corpus", default=default_corpus(),
                     help="corpus dir with the (gitignored) DBs; from a worktree point at "
                          "the main checkout's corpus/")

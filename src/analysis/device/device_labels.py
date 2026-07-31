@@ -21,6 +21,10 @@ _DEGREE = {0: "1", 1: "b2", 2: "2", 3: "b3", 4: "3", 5: "4",
            6: "#4", 7: "5", 8: "b6", 9: "6", 10: "b7", 11: "7"}
 _CONSONANT = {0, 3, 4, 7, 8, 9}
 _PERFECT = {0, 7}
+# How long a dissonance must be HELD (whole-note units, so an 8th) before it reads as a
+# suspension rather than a passing clash. A suspension leans: it is prepared, it sounds
+# long enough on the strong half-bar to be heard as strain, then it steps down.
+_SUSPENSION_MIN_HOLD: float = 0.125
 
 
 def deg(pc: int, tonic: int) -> str:
@@ -120,7 +124,8 @@ def token(r: Row, tonic: int, chord: set[int], is_upper: bool,
     if is_upper and bass_note is not None:
         ic = abs(r.midi - bass_note.midi) % 12
         if ic not in _CONSONANT:
-            if strong and r.duration >= 0.125 and next_midi is not None and 0 < r.midi - next_midi <= 2:
+            if (strong and r.duration >= _SUSPENSION_MIN_HOLD
+                    and next_midi is not None and 0 < r.midi - next_midi <= 2):
                 flags += "s"                             # suspension: HELD dissonance (>=8th), steps down
             else:
                 flags += "~"

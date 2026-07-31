@@ -21,8 +21,8 @@ one of them is legal-and-silent:
 `mel_doubt` is RECOUNTED here rather than merely range-checked. The whole doubt-forcing
 architecture (the strict view, `decorate_read`'s missing default) rests on that one flag
 being right, and a domain check on a boolean proves nothing (E007). The recount recomputes
-it from the GIVEN rows -- onset order and `durationDoubt` -- exactly as certify_counts
-recomputes the denormalised counts.
+it from the GIVEN rows -- onset order and `durationDoubt` -- and compares. A gate that reads a
+stored verdict back to itself is not a gate.
 """
 from __future__ import annotations
 

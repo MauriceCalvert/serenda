@@ -45,7 +45,9 @@ INVENTION_WEIGHTS: tuple[float, ...] = (
 )
 # Priority order: sequenceability first (invention), then invertibility
 
-MIN_CELL_B_LENGTH: Fraction = Fraction(1, 4)  # minimum secondary cell length (one beat)
+# Declared once for the whole package in subject_generator/subject_cell_b.py (#0198);
+# the checker's cell-B gate reads the same name.
+MIN_CELL_B_DURATION: Fraction = Fraction(1, 4)  # minimum secondary cell duration (one beat)
 MIN_INDEPENDENCE_THRESHOLD: float = 0.50      # fraction of positions that must differ
 ```
 
@@ -134,7 +136,7 @@ extraction algorithm from subject_architecture.md §18:
    note.
 3. Cell B = `pair.subject_degrees[boundary : pair.zones.kadenz_end]`.
 
-If cell B is shorter than `MIN_CELL_B_LENGTH` (in duration), returns 0.0
+If cell B is shorter than `MIN_CELL_B_DURATION` (in duration), returns 0.0
 (no secondary cell defined).
 
 **Fortspinnung boundary guarantee.** The generation constraint in

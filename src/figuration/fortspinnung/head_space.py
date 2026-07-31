@@ -21,9 +21,9 @@ generation + the gate (head_gate.py) supersedes mining.
 from fractions import Fraction
 from itertools import product
 
+from figuration.fortspinnung.grain import SIXTEENTH
 from figuration.fortspinnung.heads import HeadGesture
 
-_SIXTEENTH: Fraction = Fraction(1, 16)
 # The stepwise moves, in the mined raw encoding (tenths of a diatonic degree)
 # the classic rider compares against leap_threshold (7): +/-10 rides leap_reach
 # (2 rungs), +/-5 rides step_reach (1 rung), 0 stays. Order fixes the digits.
@@ -46,7 +46,7 @@ def enumerate_heads(*, notes: int, leaps: bool = False) -> tuple[HeadGesture, ..
     an index into the active vocabulary (stepwise: 0=-10 .. 4=+10)."""
     assert notes >= 2, f"a head needs at least 2 notes to have a move, got {notes}"
     moves = _LEAP_MOVES if leaps else _STEP_MOVES
-    rhythm = (_SIXTEENTH,) * notes
+    rhythm: tuple[Fraction, ...] = (SIXTEENTH,) * notes
     heads: list[HeadGesture] = []
     for pattern in product(range(len(moves)), repeat=notes - 1):
         heads.append(HeadGesture(

@@ -1,5 +1,12 @@
 # Figure-recipe mining (Item 1) + the DETECT bridge (Item 3) — design v2
 
+> **RESULTS WITHDRAWN — this is the METHOD, not a current measurement.** Every figure in §7
+> (and the probe counts quoted in §1a/§1b/§2a) was measured over the `wtc_prelude` discovery
+> mined from the retired `bach.db`. That discovery and its decorated `.txt` set have been
+> DELETED with the corpus rebuild, so the run is not even reproducible as it stands: re-mine
+> against `canonical.db` before quoting any number here. The partition design, the free-vs-
+> restated param split and the three falsifiability gates are unaffected.
+
 Operator 2026-07-15. The device analyser mined the *relations* (schedule, hierarchy,
 figure-order) but the `figures:` recipes stay skeletal: the live `base_recipes.yaml` binds each
 figure to a realisation primitive (`{realize: broken_chord}`) and nothing else. The generative
@@ -21,7 +28,7 @@ changes the sound and is ear-gated (operator: don't merge ear-gated texture chan
 
 ## 1. What a figure instance *is*: a per-cell PARTITION, not a bag of filters
 
-Discovery (`discovery_raw.json`) labels each figure with a **`bars` field** scoping it to bars and,
+A discovery JSON labels each figure with a **`bars` field** scoping it to bars and,
 in the majority, to a *voice* (`S:1-2,5,8`; `1-34` = voiceless). A figure is a **short intra-bar
 gesture**, coarser than a bar, so several figures share a bar. v1 ran an independent predicate per
 figure — and a single note satisfied several at once (in single-voice BWV846 the half-note frame
@@ -196,31 +203,36 @@ precedence being the arbitration rule.
   → one `GROUP BY` batch, never per-piece.
 
 ## 6. Deliverables (item 1)
-`runs/wtc_prelude/figure_recipes.yaml` (the enriched recipes) + `figure_recipes.evidence.json`
+`runs/<label>/figure_recipes.yaml` (the enriched recipes) + `figure_recipes.evidence.json`
 (per-figure n, keep-rates, confusion table, partition-consistency, coverage %, subdivision split,
 single-voice blind-spot note). Regenerable via `python tools/analysis/mine_figure_recipes.py
---workset wtc_prelude`.
+--discovery <discovery.json> --decorated <dir>` — both are required arguments, because the
+committed `analysis/discovery/<workset>/` tree a `--workset` name used to resolve against is gone.
 
-## 7. Results (wtc_prelude, 48 preludes)
+## 7. Results — WITHDRAWN (wtc_prelude, 48 preludes, measured on the retired bach.db)
 
-`runs/wtc_prelude/figure_recipes.yaml` + `.evidence.json`. **Coverage 95%** (1940 covered /
-92 residue cells; residue = the small `V.x` tail: `reit-stepdown` 34, `reiter-note` 29, …).
-Subdivision histogram `{16: 31, 8: 12, 32: 4, 64: 1}` pieces — the bimodality currency is
-relative to. Cell-recall (gate 1) against the model's voice-specified labels:
+*Kept as the shape of the output and the confusion structure the method exposes. Every number
+below is struck through: it describes a corpus generation that no longer exists.*
+
+~~**Coverage 95%**~~ (~~1940~~ covered / ~~92~~ residue cells; residue = the small `V.x` tail:
+`reit-stepdown` ~~34~~, `reiter-note` ~~29~~, …). Subdivision histogram
+~~`{16: 31, 8: 12, 32: 4, 64: 1}`~~ pieces — the bimodality currency is relative to. Cell-recall
+(gate 1) against the model's voice-specified labels — **recall column withdrawn**, the
+verdict/note columns record what the method found confusable:
 
 | figure | recall | verdict | note |
 |---|---|---|---|
-| F.suspension | 1.00 | pass | (evidence-only recipe; `s`-flag scoped) |
-| F.hold | 0.99 | pass | frame tones, currency {4,2,1} |
-| F.trill | 0.93 | pass | fixed from 0.18 — narrow-long trills were mis-routed to osc_axis |
-| F.osc_axis | 0.84 | pass | bariolage housed (axis_interval {5,9,3,7}) |
-| F.scale | 0.80 | pass | leans descending 58/42 |
-| F.arpeggio | 0.58 | **borderline** | 26% → osc_axis (Alberti/murmuring split), 28% short-run unclaimed |
-| V.neighbour | 0.48 | **below** | narrow-oscillation family confusion (turn↔neighbour↔trill) |
-| V.turn | 0.43 | **below** | idem — the critique predicted this |
+| F.suspension | ~~1.00~~ | pass | (evidence-only recipe; `s`-flag scoped) |
+| F.hold | ~~0.99~~ | pass | frame tones, currency {4,2,1} |
+| F.trill | ~~0.93~~ | pass | fixed from ~~0.18~~ — narrow-long trills were mis-routed to osc_axis |
+| F.osc_axis | ~~0.84~~ | pass | bariolage housed (axis_interval {5,9,3,7}) |
+| F.scale | ~~0.80~~ | pass | leans descending ~~58/42~~ |
+| F.arpeggio | ~~0.58~~ | **borderline** | → osc_axis (Alberti/murmuring split) + short-run unclaimed |
+| V.neighbour | ~~0.48~~ | **below** | narrow-oscillation family confusion (turn↔neighbour↔trill) |
+| V.turn | ~~0.43~~ | **below** | idem — the critique predicted this |
 | F.subject | n/a | excluded | no shape-predicate (schema) |
 
-The three sub-0.60 figures are reported, not tuned over the bar (E007): `arpeggio` is a
+The three sub-floor figures were reported, not tuned over the bar (E007): `arpeggio` is a
 more-discriminating split than the model's single label, and `turn`/`neighbour`/`trill` form
 one confusable narrow-oscillation family at the model's coarse label granularity. The mined
 params are musically sound (trill oscillates 1–2 semitones at 32nd/64th; arpeggio is

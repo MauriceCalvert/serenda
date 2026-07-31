@@ -44,6 +44,10 @@ def _rh_lh(vs: dict[str, list[Row]]) -> tuple[list[Row], list[Row]]:
 # Declarative voice-role table (A001): work-set-declared, no silent fallback (S10.3).
 _HAND_SPLITTERS = {"keyboard_2hand": _rh_lh}
 
+# The running currency reported when a movement yields no notes at all to measure one
+# from: a 16th (whole-note units), the baroque default finest value.
+_DEFAULT_FASTEST_CURRENCY: float = 0.0625
+
 
 def _split(vs: dict[str, list[Row]], roles: str) -> tuple[list[Row], list[Row]]:
     fn = _HAND_SPLITTERS.get(roles)
@@ -59,7 +63,7 @@ def features(conn: sqlite3.Connection, num: int, pid: int, *, limit: int = 128,
     rh, lh = _split(vs, roles)
     total = len(rows)
     durs = Counter(dur_name(r.duration) for r in rows)
-    fastest = min((r.duration for r in rows), default=0.0625)
+    fastest = min((r.duration for r in rows), default=_DEFAULT_FASTEST_CURRENCY)
     head = rh[:6]
     axis_pitch, axis_share = axis_recurrence(rh)
     return Feat(

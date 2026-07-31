@@ -385,9 +385,21 @@ All operator, 2026-07-30, unless noted.
   `tMovement` therefore carries: `ordinal`, `title`, `time_num`, `time_den`, `key_sig`,
   `metre_authority`, `preferred`, `preference_reason`.
 
-  *What this costs:* re-running selection means re-reading the files rather than re-sorting a
-  table. `canonical_reselect.py` exists for that and would re-read anyway, and
-  `tFile.path` + `sha256` pin the files exactly. Nothing else consumes the metrics.
+  *What this costs, restated honestly (2026-07-31, finding 0222):* re-running selection means
+  re-reading the files rather than re-sorting a table — and **there is now no tool that does
+  it.** `canonical_reselect.py`, named here as the mechanism, imported two functions the
+  entity model retired, so it had been unimportable since the repoint; the operator ruled it
+  deleted. `canonical_build.py`'s `--adopt` was not a substitute: it builds from scratch over
+  an empty schema, so nothing can have been preferred beforehand and the flag was inert. It
+  is removed too. Re-selecting over a built corpus needs a NEW entry point.
+
+  The second half of the original claim was also wrong. `tFile.path` + `sha256` do not pin
+  the files: `sha256` is STORED and never re-verified against disk. `certify_fields` checks
+  only that it is 64 characters long, and invariant 3 re-reads whatever is at the path NOW
+  without asking whether it is the file that was loaded. The sampled re-hash that once made
+  the claim true lived in `certify_determinism.py` and went with the rest. So a re-selection
+  would re-read the files, but nothing would tell it — or anyone — that they are the same
+  files. Nothing else consumes the metrics.
 
 - **E15** — a movement's title is taken in the order **catalogue → MIDI track name →
   filename**. No source covers the corpus, so the order is what matters, not a choice

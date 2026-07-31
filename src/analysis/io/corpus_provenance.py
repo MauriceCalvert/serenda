@@ -1,8 +1,9 @@
 """Corpus identity: which corpus generation an id-carrying artefact was derived from.
 
-Piece ids used to be PORTABLE (bach.db <-> bach_clean.db: the clean build copied then
-deleted, so a survivor kept its row id), and the membership gate rested on exactly that --
-an id either meant the same piece or was ABSENT, never a different one. `canonical.db`
+Piece ids used to be PORTABLE between the legacy corpus and its derived fork (that build
+copied then deleted, so a survivor kept its row id), and the membership gate rested on
+exactly that -- an id either meant the same piece or was ABSENT, never a different one.
+`canonical.db`
 ends it: spec S13 *"ids do not survive"*, movement ids are assigned afresh by the build.
 A bach.db id read against canonical.db therefore resolves to a DIFFERENT movement, and
 membership cannot catch that, because the id is present.

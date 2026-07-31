@@ -27,6 +27,12 @@ _DANCE = frozenset({"gigue", "allemande", "courante", "sarabande", "menuet", "mi
                     "polonaise", "partite", "variation", "air"})
 _GROUND = frozenset({"ciacona", "passacaglia"})
 _RITORN = frozenset({"concerto"})
+# A ritornello RETURNS: two statements are a piece with a repeat, three are a refrain. Below this
+# the head simply recurs, which every imitative movement does.
+MIN_RETURNS = 3
+# What the tail branches may claim. Above `through_composed`'s 0.5 so a fired scan wins, below
+# `_VERIFY_TAIL` (0.6) so every one of them still lands in the tail for a human read.
+_TAIL_CONF = 0.55
 
 
 @dataclass(frozen=True)
@@ -47,6 +53,12 @@ class Features:
     walk: float
     leap: float
     n_fig: int              # melody-stream figure-window count
+    # ---- the three structural scans that reach the ambiguous tail (finding 0191). Each is
+    # WITHHELD-AS-FALSE where it cannot be measured, so they are read only after every occasion
+    # branch has declined -- never as evidence against a form.
+    ostinato: bool          # the lowest line repeats verbatim on a 3..8 bar period, >= 3 laps
+    bipartite: bool         # a medial bass arrest at the halfway point with the head across it
+    returns: int            # tTheme `ritornello` rows: head restatements at a structural seam
 
 
 def classify_texture(f: Features) -> tuple[str, float]:
@@ -77,11 +89,22 @@ def classify_form(f: Features) -> tuple[str, float]:
     if f.occasion in _DANCE:
         return "binary", 0.85 if f.home_return else 0.70
     if f.occasion in _GROUND:
-        return "ground", 0.8
+        return "ground", 0.9 if f.ostinato else 0.8
     if f.occasion in _RITORN:
-        return "ritornello", 0.55
+        return "ritornello", 0.75 if f.returns >= MIN_RETURNS else 0.55
     if f.entries_all and f.has_answer and f.ans_v >= 2:
         return "fugue", 0.5                          # structural-only: verify tail
+    # THE AMBIGUOUS TAIL (finding 0191): no occasion named a form, so structure is all there is.
+    # Ordered by how specific the evidence is -- a verbatim repeating bass is a near-certain
+    # ground, three seam returns are a strong ritornello, and a medial seam is the weakest of the
+    # three because any two-part shape shows one. All at 0.55: enough to beat `through_composed`,
+    # not enough to escape the verify tail.
+    if f.ostinato:
+        return "ground", _TAIL_CONF
+    if f.returns >= MIN_RETURNS:
+        return "ritornello", _TAIL_CONF
+    if f.bipartite:
+        return "binary", _TAIL_CONF
     return "through_composed", 0.5
 
 

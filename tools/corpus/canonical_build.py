@@ -89,7 +89,7 @@ def _report_load(report) -> None:
             logger.info("  %s: %s", label, entry)
 
 
-def build(*, sources_dir: str, db_path: str, adopt: bool) -> None:
+def build(*, sources_dir: str, db_path: str) -> None:
     ran_at = datetime.datetime.now().isoformat(timespec="seconds")
     paths = source_roster(sources_dir=sources_dir,
                           exclusions_path=os.path.join(_PKG, "source_exclusions.yaml"))
@@ -110,9 +110,20 @@ def build(*, sources_dir: str, db_path: str, adopt: bool) -> None:
     quality = measure_quality(conn)
     sel = select_preferred(conn, rules_path=os.path.join(_PKG, "selection_rules.yaml"),
                            pins_path=os.path.join(_PKG, "operator_pins.yaml"),
-                           ran_at=ran_at, quality=quality, adopt=adopt)
-    for entry in sel.would_change:
-        logger.info("  would change: %s", entry)
+                           ran_at=ran_at, quality=quality)
+    # A build cannot have a PREVIOUS winner to differ from: create_db refuses an existing
+    # target and create_schema demands an empty DB, so every tMovement here was written by
+    # this run's load pass with `preferred = 0`. The report-don't-swap branch inside
+    # select_preferred therefore cannot fire, and the `--adopt` flag that used to accept its
+    # verdict was inert -- a flag that provably cannot do anything is a lie to the operator,
+    # so it is gone (finding 0222). Asserted rather than dropped silently: a non-empty report
+    # here means something wrote `preferred` before selection ran, and the selector's response
+    # to that is to SKIP writing the winner, which surfaces far away as certify inv 5.
+    assert not sel.would_change, (
+        f"selection reports {len(sel.would_change)} movement(s) whose stored winner differs "
+        f"from this run's: {list(sel.would_change[:3])}. This is a from-scratch build over an "
+        f"empty schema, so nothing can have been preferred before phase 6 -- find the pass "
+        f"that wrote tMovement.preferred early and fix it there.")
     canonical_views.ensure_vmovement(conn)
     conn.commit()
     logger.info("decorate")
@@ -133,7 +144,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build canonical.db from scratch.")
     parser.add_argument("--sources", required=True, help="MIDI source directory")
     parser.add_argument("--db", required=True, help="target canonical.db path")
-    parser.add_argument("--adopt", action="store_true",
-                        help="adopt changed selection winners")
     args = parser.parse_args()
-    build(sources_dir=args.sources, db_path=args.db, adopt=args.adopt)
+    build(sources_dir=args.sources, db_path=args.db)

@@ -15,6 +15,8 @@ solver, scored, gated, and only then admitted to a library.
 **Phase 2 — cells and zones**
 
 - `zones.py` — the head / spinning / cadence zones a subject is divided into.
+- `subject_cell_b.py` — the subject's secondary cell (cell B) and the minimum duration its
+  checker and scorer derivations share, declared once (#0198).
 - `cells.py`, `cells_extract.py`, `cells_pairing.py`, `cells_types.py` — the cell catalogue:
   extraction, dedup, two-voice consonance, fragment yield, sequenceability.
 - `cell_tables*.py` — vertical compatibility and horizontal chaining tables for episode cells,

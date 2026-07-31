@@ -47,8 +47,12 @@ from corpus.tools.canonical.interpret_chords import chord_pcs
 from corpus.tools.canonical.interpret_class import (FORM_VOCABULARY, IDIOM_VOCABULARY,
                                                     TEXTURE_VOCABULARY)
 from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES, present_tables
+from corpus.tools.canonical.interpret_theme import MOVEMENT_ROLES
 
 INVARIANT = 14
+# Built FROM the vocabulary rather than spelled out again: a role added to `interpret_theme`
+# must move this gate with it, or the gate silently stops gating (the `_in` lesson).
+_MOVEMENT_ROLE_SQL = ", ".join(f"'{role}'" for role in sorted(MOVEMENT_ROLES))
 # Every Tier-2 table carries a run_date; the movement-keyed ones also carry a movement. tCell is
 # the corpus-wide aggregate and has no movement, which is why the roster is split rather than
 # assumed -- and the split is asserted against the schema so a new table must be classified.
@@ -162,14 +166,23 @@ def _check_distinctiveness(conn: sqlite3.Connection) -> list[Violation]:
 
 
 def _check_themes(conn: sqlite3.Connection) -> list[Violation]:
-    """One head per movement with themes, and every entry points at that head."""
+    """One head per movement with themes; every other row points at it and is sited correctly.
+
+    The ref-span clause covers EVERY non-head role, not the two it was written for: the verify
+    tail (finding 0190) added ritornello, countersubject and episode, and all three are claims
+    about the same head -- an episode's whole content is which material is absent. Naming roles
+    here is what would let a new one arrive unchecked.
+    """
     heads = int(conn.execute(
         "SELECT COUNT(*) FROM (SELECT movement FROM tTheme GROUP BY movement "
         "HAVING SUM(role = 'head') != 1)").fetchone()[0])
     orphans = int(conn.execute(
-        "SELECT COUNT(*) FROM tTheme t WHERE t.role IN ('subject','answer') AND NOT EXISTS "
+        "SELECT COUNT(*) FROM tTheme t WHERE t.role <> 'head' AND NOT EXISTS "
         "(SELECT 1 FROM tTheme h WHERE h.movement = t.movement AND h.role = 'head' "
         "AND h.off_lo = t.ref_lo AND h.off_hi = t.ref_hi)").fetchone()[0])
+    sited = int(conn.execute(
+        f"SELECT COUNT(*) FROM tTheme x WHERE (x.actuator IS NULL) <> "
+        f"(x.role IN ({_MOVEMENT_ROLE_SQL}))").fetchone()[0])
     found = []
     if heads:
         found.append(Violation(invariant=INVARIANT, subject="tTheme", message=(
@@ -178,8 +191,14 @@ def _check_themes(conn: sqlite3.Connection) -> list[Violation]:
             f"nothing they restate")))
     if orphans:
         found.append(Violation(invariant=INVARIANT, subject="tTheme", message=(
-            f"has {orphans} subject/answer row(s) whose ref span is not its movement's head "
-            f"span -- the reference points at a figure that was never labelled the head")))
+            f"has {orphans} non-head row(s) whose ref span is not its movement's head span -- "
+            f"the reference points at a figure that was never labelled the head")))
+    if sited:
+        found.append(Violation(invariant=INVARIANT, subject="tTheme.actuator", message=(
+            f"disagrees with the role on {sited} row(s): a movement-scoped role "
+            f"({sorted(MOVEMENT_ROLES)}) must carry NO actuator and every other role must carry "
+            f"one. A stream named on a movement-wide label is a location the label does not "
+            f"have; a missing one on a stream role is an unwritten value")))
     return found
 
 

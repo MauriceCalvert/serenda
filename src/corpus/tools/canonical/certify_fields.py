@@ -40,6 +40,8 @@ from corpus.tools.canonical.interpret_harmony import FUNCTIONS as _FUNCTIONS
 from corpus.tools.canonical.interpret_nct import ROLES as _ROLES
 from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES
 from corpus.tools.canonical.interpret_schema import present_tables as interpret_present
+from corpus.tools.canonical.interpret_theme import MOVEMENT_ROLES as _MOVEMENT_ROLES
+from corpus.tools.canonical.interpret_theme import THEME_ROLES as _THEME_ROLES
 
 NEVER = None  # the column may not be NULL in a finished corpus
 
@@ -466,10 +468,14 @@ INTERPRET_RULES: tuple[FieldRule, ...] = (
     _r("tCellOccurrence", "run_date", domain=_NONEMPTY.format(c="run_date")),
     _r("tTheme", "ID", domain="x.ID > 0"),
     _r("tTheme", "movement", domain=_MOVEMENT_FK),
-    _r("tTheme", "actuator", domain=_STREAM.format(c="actuator")),
+    # NULL on exactly the movement-scoped roles: an episode is the head's absence from the WHOLE
+    # texture, so it has no stream. The licence PERMITS the NULL there; invariant 14 REQUIRES it
+    # there, so the pair leaves no third state riding on an absence (#0203).
+    _r("tTheme", "actuator", licence=_in("role", _MOVEMENT_ROLES),
+       domain=_STREAM.format(c="actuator")),
     _r("tTheme", "off_lo", domain="x.off_lo >= 0"),
     _r("tTheme", "off_hi", domain="x.off_hi >= x.off_lo"),
-    _r("tTheme", "role", domain=_in("role", ("head", "subject", "answer"))),
+    _r("tTheme", "role", domain=_in("role", _THEME_ROLES)),
     _r("tTheme", "ref_lo", domain="x.ref_lo >= 0"),
     _r("tTheme", "ref_hi", domain="x.ref_hi >= x.ref_lo"),
     _r("tTheme", "method", domain=_NONEMPTY.format(c="method")),

@@ -14,15 +14,21 @@ from __future__ import annotations
 import logging
 import sqlite3
 
-from corpus.tools.canonical import interpret_class, interpret_occasion, interpret_read
+from corpus.tools.canonical import (interpret_class, interpret_form_scan, interpret_occasion,
+                                    interpret_read)
 from corpus.tools.canonical.decorate_read import DecoNote
 from corpus.tools.canonical.interpret_class import Features
+from corpus.tools.canonical.interpret_theme import ENTRY_ROLES
 
 logger = logging.getLogger("interpret_classes")
 
 CLASS_METHOD = "authored-heuristic"
 _VERIFY_TAIL = 0.6      # overall confidence below which the row goes to the verify tail
 _ENTRY_SHARE = 0.15     # an actuator holding this share of the thematic entries counts as carrying it
+# The roles that ARE a restatement of the head, built from T5's vocabulary rather than listed
+# again: `ritornello` is a refinement of `subject`, so a query naming only subject/answer would
+# stop counting an entry the moment T5 labelled it a return (finding 0190).
+_ENTRY_ROLE_SQL = ", ".join(f"'{role}'" for role in sorted(ENTRY_ROLES))
 _INSERT = ("INSERT INTO tMovementClass (movement, form_type, form_conf, idiom, idiom_conf, "
            "texture, texture_conf, confidence, occasion, method, run_date) "
            "VALUES (?,?,?,?,?,?,?,?,?,?,?)")
@@ -61,8 +67,12 @@ def _features(conn: sqlite3.Connection, movement: int, occasion: str | None) -> 
     rows = interpret_read.notes(conn, movement)
     streams = interpret_read.by_stream(rows)
     counts = sorted(len(ns) for ns in streams.values())
-    entries, answers, carriers = _theme(conn, movement)
+    entries, answers, carriers, returns = _theme(conn, movement)
     arp, scale, walk, leap, n_fig = _figure_shares(conn, movement, _melody_stream(streams))
+    ostinato, bipartite = interpret_form_scan.scan(
+        rows, interpret_read.lowest_stream(rows),
+        [float(onset) for (onset,) in conn.execute(
+            "SELECT off_lo FROM tTheme WHERE movement = ? AND role <> 'episode'", (movement,))])
     return Features(
         occasion=occasion, n_streams=len(counts),
         bal_act=(counts[0] / counts[-1]) if counts and counts[-1] else 0.0,
@@ -70,7 +80,8 @@ def _features(conn: sqlite3.Connection, movement: int, occasion: str | None) -> 
         ndens=_note_density(conn, movement), icad=_interior_cadences(conn, movement),
         home_return=_home_return(conn, movement),
         entries_all=carriers >= max(len(counts), 1), has_answer=answers >= 1,
-        arp=arp, scale=scale, walk=walk, leap=leap, n_fig=n_fig)
+        arp=arp, scale=scale, walk=walk, leap=leap, n_fig=n_fig,
+        ostinato=ostinato, bipartite=bipartite, returns=returns)
 
 
 def _melody_stream(streams: dict[int, list[DecoNote]]) -> int | None:
@@ -100,22 +111,24 @@ def _figure_shares(conn: sqlite3.Connection, movement: int,
             share.get("leap", 0.0), total)
 
 
-def _theme(conn: sqlite3.Connection, movement: int) -> tuple[int, int, int]:
+def _theme(conn: sqlite3.Connection, movement: int) -> tuple[int, int, int, int]:
     """(actuators holding >= 15% of the entries, actuators answering, actuators carrying
-    anything)."""
+    anything, ritornello returns)."""
     per_stream: dict[int, int] = {}
     answering: set[int] = set()
     carrying: set[int] = set()
+    returns = 0
     for actuator, role, count in conn.execute(
-            "SELECT actuator, role, COUNT(*) FROM tTheme WHERE movement = ? AND role IN "
-            "('subject','answer') GROUP BY actuator, role", (movement,)):
+            f"SELECT actuator, role, COUNT(*) FROM tTheme WHERE movement = ? AND role IN "
+            f"({_ENTRY_ROLE_SQL}) GROUP BY actuator, role", (movement,)):
         per_stream[int(actuator)] = per_stream.get(int(actuator), 0) + int(count)
         carrying.add(int(actuator))
+        returns += int(count) if str(role) == "ritornello" else 0
         if str(role) == "answer":
             answering.add(int(actuator))
     total = sum(per_stream.values())
     balanced = sum(1 for c in per_stream.values() if total and c >= _ENTRY_SHARE * total)
-    return balanced, len(answering), len(carrying)
+    return balanced, len(answering), len(carrying), returns
 
 
 def _duration_dominance(conn: sqlite3.Connection, movement: int) -> float:

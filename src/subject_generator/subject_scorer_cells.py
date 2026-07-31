@@ -3,12 +3,11 @@ from collections import Counter
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair
+from subject_generator.subject_cell_b import MIN_CELL_B_DURATION
 from subject_generator.subject_scorer_onsets import bar_length
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-MIN_CELL_B_LENGTH: Fraction = Fraction(1, 4)
 
 # Rhythm-bonus awarded when the two cells differ in most-common duration.
 _RHYTHM_BONUS: float = 0.2
@@ -72,7 +71,7 @@ def score_cell_independence(
     cell_b_durs: list[Fraction] = pair.subject_durations[cell_b_start:kadenz_end]
 
     cell_b_total: Fraction = sum(cell_b_durs, Fraction(0))
-    if cell_b_total < MIN_CELL_B_LENGTH:
+    if cell_b_total < MIN_CELL_B_DURATION:
         return 0.0
 
     interval_independence: float | None = _interval_independence(

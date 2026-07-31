@@ -140,6 +140,50 @@ def check_an_entry_pointing_at_no_head_is_rejected(tmp_path) -> None:
              phrase="is not its movement's head span")
 
 
+def check_a_verify_tail_role_pointing_at_no_head_is_rejected(tmp_path) -> None:
+    """The ref-span clause covers EVERY non-head role, not the two it was written for. When the
+    verify tail landed (finding 0190) a check naming 'subject','answer' would have let three new
+    roles arrive unchecked -- which is the failure mode, not the role."""
+    _rejects(tmp_path,
+             ("INSERT INTO tTheme (movement, actuator, off_lo, off_hi, role, ref_lo, ref_hi, "
+              "method, confidence, run_date) SELECT movement, actuator, off_lo, off_hi, "
+              "'ritornello', 99.0, 99.5, method, confidence, run_date FROM tTheme "
+              "WHERE role = 'head'",),
+             phrase="is not its movement's head span")
+
+
+def check_a_movement_scoped_role_naming_a_stream_is_rejected(tmp_path) -> None:
+    """An episode is the head's absence from the WHOLE texture, so naming one actuator for it is
+    a location the label does not have."""
+    _rejects(tmp_path,
+             ("INSERT INTO tTheme (movement, actuator, off_lo, off_hi, role, ref_lo, ref_hi, "
+              "method, confidence, run_date) SELECT movement, actuator, off_lo, off_hi, "
+              "'episode', ref_lo, ref_hi, method, confidence, run_date FROM tTheme "
+              "WHERE role = 'head'",),
+             phrase="disagrees with the role")
+
+
+def check_a_stream_role_without_an_actuator_is_rejected(tmp_path) -> None:
+    """The other half of the same pair: the NULL is licensed for episodes ONLY, so a head with
+    no actuator is an unwritten value rather than an absent fact (#0203)."""
+    _rejects(tmp_path, ("UPDATE tTheme SET actuator = NULL WHERE role = 'head'",),
+             phrase="disagrees with the role")
+
+
+def check_an_unlicensed_null_actuator_is_rejected(tmp_path) -> None:
+    """Invariant 11's side of it: the licence permits the NULL only where the role is movement
+    scoped, and it is built from `interpret_theme.MOVEMENT_ROLES` rather than spelled out."""
+    _rejects(tmp_path, ("UPDATE tTheme SET actuator = NULL WHERE role = 'head'",),
+             phrase="tTheme.actuator", invariant=11)
+
+
+def check_a_theme_role_outside_its_vocabulary_is_rejected(tmp_path) -> None:
+    """The domain rule is built FROM `interpret_theme.THEME_ROLES`, so a role added to the
+    writer moves the gate with it and one invented here fails."""
+    _rejects(tmp_path, ("UPDATE tTheme SET role = 'coda' WHERE role = 'head'",),
+             phrase="tTheme.role", invariant=11)
+
+
 def check_an_unclassified_movement_is_rejected(tmp_path) -> None:
     _rejects(tmp_path, ("DELETE FROM tMovementClass",), phrase="unclassified")
 

@@ -1,15 +1,20 @@
 """CLI for the device-analyser Part-3 RELATIONS move (banalyser harness).
 
 Resolves the corpus DB via `analysis.io.selection` exactly as `run.py` (never a hardcoded path) and,
-with `--name`, subsets the Part-2 discovery JSON to that slice's movements before handing the pure
+with `--name`, subsets the discovery JSON to that slice's movements before handing the pure
 `device_relations.grammar` the pieces + an open connection. Emits the grammar report + a
 `grammar.json`.
 
+`--discovery` is required and has no default: the committed `analysis/discovery/<workset>/` trees
+were deleted with the corpus rebuild (their piece ids addressed the retired bach.db).
+`tools/analysis/analyse.py` DETECTs a slice of canonical.db and writes a discovery-schema JSON at
+`src/analysis/runs/<label>/detected_raw.json`.
+
   # the whole discovery:
-  python tools/analysis/device_relations_cli.py --discovery analysis/discovery/bach_prelude/discovery_raw.json
-  # subset to a work-set (from a worktree, point --corpus at the main checkout's corpus/):
-  python tools/analysis/device_relations_cli.py --workset wtc_prelude \
-      --discovery analysis/discovery/bach_prelude/discovery_raw.json --corpus <corpus_dir>
+  python tools/analysis/device_relations_cli.py --discovery src/analysis/runs/<label>/detected_raw.json
+  # subset to a slice (from a worktree, point --corpus at the main checkout's corpus/):
+  python tools/analysis/device_relations_cli.py --name <slice> --catalog BWV \
+      --discovery src/analysis/runs/<label>/detected_raw.json --corpus <corpus_dir>
 """
 from __future__ import annotations
 
@@ -84,7 +89,12 @@ def main() -> None:
                               db_label=args.db, source=f"discovery {os.path.basename(args.discovery)}")
     g = grammar(pieces, conn)
     print(report(g))
-    out = args.out or args.discovery.replace("discovery_raw.json", "grammar.json")
+    # Beside the discovery, ALWAYS under a distinct name. The old default was a
+    # `replace("discovery_raw.json", "grammar.json")` on the path, which silently became a no-op
+    # -- and so overwrote the input -- for any discovery not named exactly `discovery_raw.json`
+    # (`detected_raw.json`, the name the DETECT pass writes, is precisely that case).
+    out = args.out or os.path.join(os.path.dirname(os.path.abspath(args.discovery)),
+                                   "grammar.json")
     json.dump(g, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(f"\ngrammar written: {out}")
 

@@ -30,6 +30,7 @@ from figuration.fortspinnung.bass import distribute, render_bass
 from figuration.fortspinnung.bass_ornament import render_ornament
 from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
+from figuration.fortspinnung.grain import SIXTEENTH
 from figuration.fortspinnung.scale import scale_pcs
 from figuration.fortspinnung.voicing import Spread
 
@@ -163,8 +164,9 @@ def render_accompaniment(
         tiles = _tiles(onset, distribute(span, _WALK_NOTES))
         at = lead_sampler(lead_mids, lead_durs, onset)
         # D013 pairs at common offsets: the lead sounding ONE SIXTEENTH before
-        # each walk attack vs. at it (answer.py's convention).
-        leads = [(at(max(onset, tiles[k][0] - Fraction(1, 16))), at(tiles[k][0]))
+        # each walk attack vs. at it (answer.py's convention -- the SAME package
+        # grain, so it reads the hoisted name rather than re-declaring it, #0198).
+        leads = [(at(max(onset, tiles[k][0] - SIXTEENTH)), at(tiles[k][0]))
                  for k in range(_WALK_NOTES)]
         idxs = _walk_indices(lad, pcs, i0, i1, leads)
         events = [PeriodEvent(t, d, lad[k], 1) for k, (t, d) in zip(idxs, tiles)]

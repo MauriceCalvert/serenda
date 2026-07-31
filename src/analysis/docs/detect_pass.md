@@ -1,5 +1,11 @@
 # The DETECT pass + single-pass `analyse.py` (Item 3) — design
 
+> **RESULTS WITHDRAWN — this is the METHOD.** The acceptance numbers it quotes were measured
+> over the `wtc_prelude` discovery mined from the retired `bach.db`; that committed discovery and
+> its decorated `.txt` set were DELETED with the corpus rebuild. Re-run the gate against
+> `canonical.db` before quoting a precision/recall figure. The detector designs and the
+> round-trip contract are unaffected.
+
 Operator 2026-07-15. Model DISCOVERY (Part 2) finds NEW vocabulary by pattern-matching; it is a
 Workflow fan-out, one agent per piece — fine for 48 preludes, ruinous for 555 Scarlatti sonatas.
 **DETECT** is its deterministic counterpart: given the CATALOGUED vocabulary, re-derive the
@@ -8,20 +14,22 @@ to extend the catalogue; DETECT the whole corpus. This is the Scarlatti-scale en
 
 ## 1. The contract: DETECT emits the discovery schema (drop-in)
 
-`device_relations.grammar(pieces, conn)` and `extract_type_grammars` already consume the Part-2
+`device_relations.grammar(pieces, conn)` and `extract_type_grammars` already consume a
 discovery JSON — a list of pieces, each `{piece_id, mode, tonic, voices, figures[], devices[],
 rules[]}` where each item is `{name, bars, definition}` and `bars` is the voice-scoped string
 `parse_voice_bars` reads. **DETECT emits exactly that schema**, so relations + per-type grammars
 run unchanged on detected labels. DETECT is a deterministic substitute for the discovery step —
-nothing downstream knows the difference.
+nothing downstream knows the difference. Since the committed model discoveries were deleted, it
+is now the ONLY producer of that input in the tree; both consumers take its path as a required
+argument.
 
 ## 2. Figures — reuse the item-1 partition (already built)
 
 `figure_shapes.classify` is the figure detector. Over every voice-bar of a decorated piece it names
 the figures present; aggregate the (voice, bar) cells per figure and format them back into a `bars`
 string (`format_voice_bars`, the inverse of `parse_voice_bars`). Coverage and the confusion
-profile are the item-1 numbers (95% on wtc_prelude). No new figure logic — item 1 built it
-detect-ready on purpose.
+profile are the item-1 numbers (~~95% on wtc_prelude~~ — withdrawn, see the banner). No new
+figure logic — item 1 built it detect-ready on purpose.
 
 ## 3. Devices — structural detectors, ranked by feasibility (item-1 critique)
 
@@ -57,11 +65,15 @@ For one piece: `load_piece → device_probe.decorate → decorated_read.parse �
 per-piece (the Scarlatti cost driver).
 
 ## 6. Acceptance — the label-level round-trip (precision/recall)
-`detect_eval.py`: run DETECT over wtc_prelude and compare to the committed model
-`discovery_raw.json` (ground truth) — per-category, per-figure/device **precision & recall** at
-cell granularity. This is the objective gate the ear-oracle problem does not block (the
-label-level analogue of the executor round-trip). A detector below a stated floor is reported,
-not tuned. Figures inherit the item-1 confusion; devices get their own agreement table.
+`tools/analysis/detect_eval.py --discovery <json> --decorated <dir>`: run DETECT over a decorated
+set and compare to a discovery JSON (ground truth) — per-category, per-figure/device **precision &
+recall** at cell granularity. This is the objective gate the ear-oracle problem does not block
+(the label-level analogue of the executor round-trip). A detector below a stated floor is
+reported, not tuned. Figures inherit the item-1 confusion; devices get their own agreement table.
+
+Both paths are required: the committed model discovery this gate was first run against was
+deleted with the corpus rebuild, so the gate has **no current score** until a ground truth is
+re-established over `canonical.db`.
 
 ## 7. Scarlatti scale (the payoff, a follow-on run)
 Not 555 model agents. `cluster` pieces by a cheap texture/feature signature → model-discover a

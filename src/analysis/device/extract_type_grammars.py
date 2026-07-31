@@ -6,8 +6,9 @@ transitions} as FULL-EMPIRICAL mined bigram COUNTS (incl START/END, not tidied) 
 default R (the length knob) + members[] (each member's device PATH, for the lambda fidelity
 dial). ONE executor consumes these. Real mined counts only; nothing invented.
 
-  python -m analysis.device.extract_type_grammars       # -> data/grammars/device_schedule/<type>.yaml
-  python -m analysis.device.extract_type_grammars --db bach_clean.db --discovery <path>
+  python -m analysis.device.extract_type_grammars --discovery <path>   # REQUIRED, no default
+                                                        # -> data/grammars/device_schedule/<type>.yaml
+  python -m analysis.device.extract_type_grammars --db corpus/canonical.db --discovery <path>
 
 The discovery JSON and the DB must describe the SAME corpus: the members[] paths come from
 the discovery while `bars` is read from the DB per piece_id, so the two are joined on that
@@ -31,9 +32,11 @@ from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
 
 _HERE = Path(__file__).resolve().parent          # analysis/device/
-_PKG = _HERE.parent                              # analysis/
 _REPO = _HERE.parents[2]                          # <repo root> (src/analysis/device/)
-_DEFAULT_DISCOVERY = _PKG / "discovery" / "bach_prelude" / "discovery_raw.json"
+# There is deliberately NO default discovery path. It used to be
+# `analysis/discovery/bach_prelude/discovery_raw.json`, which was deleted with the corpus
+# rebuild: those piece ids addressed the retired bach.db, so the default could only name a
+# path that can never exist -- a silent trap, not a convenience (L021). The caller names it.
 # Runtime location: the composer (src/device_schedule) reads its grammars from data/, not
 # from the analysis tree. This tool is the data-generation step (like build_samples).
 _DEFAULT_OUT_DIR = _REPO / "data" / "grammars" / "device_schedule"
@@ -123,9 +126,17 @@ def emit(type_name: str, members: list[dict]) -> str:
 
 def build_grammars(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path) -> list[str]:
     """Partition `discovery` by type and write one grammar.yaml per type; return the summary."""
-    assert discovery.is_file(), f"discovery not found: {discovery} -- run the analyser first"
+    assert discovery.is_file(), (
+        f"discovery JSON not found: {discovery}. The committed "
+        f"analysis/discovery/<workset>/discovery_raw.json files were deleted with the corpus "
+        f"rebuild -- their piece ids addressed the retired bach.db and the corpus-provenance "
+        f"gate refuses them. Regenerate one against canonical.db: `python "
+        f"tools/analysis/analyse.py --name <label>` writes "
+        f"src/analysis/runs/<label>/detected_raw.json in the same schema; pass that.")
     pieces = json.loads(discovery.read_text(encoding="utf-8"))
-    assert pieces, f"discovery {discovery} holds no pieces"
+    assert pieces, (
+        f"discovery {discovery} holds no pieces. An empty discovery would emit empty grammars "
+        f"over the live data/grammars/device_schedule/ files; re-run the pass that wrote it.")
     conn = open_ro(os.path.join(corpus_dir, db))
     # The join is discovery.piece_id -> DB. Gate it BEFORE mining: a piece filtered out of
     # this corpus would otherwise surface downstream as total_bars' 'missing/bad metre'.

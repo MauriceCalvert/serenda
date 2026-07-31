@@ -11,6 +11,7 @@ are byte-identical to their originals.
 from fractions import Fraction
 
 from common.domain import CellStretchMap, IntervalPoint, ParallelFault, SubjectPair, VoiceEvent
+from subject_generator.subject_cell_b import MIN_CELL_B_DURATION
 from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
@@ -28,7 +29,6 @@ CANDIDATE_DELAYS: tuple[Fraction, ...] = (
 )
 CANDIDATE_TRANSPOSITIONS: tuple[int, ...] = (-4, -3, -2, -1, 1, 2, 3, 4)
 
-MIN_CELL_B_DURATION: Fraction = Fraction(1, 4)
 KOPFMOTIV_FALLBACK_NOTES: int = 4
 
 

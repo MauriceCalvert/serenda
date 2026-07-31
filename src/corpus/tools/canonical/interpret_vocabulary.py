@@ -1,10 +1,12 @@
-"""T5: the mined interval-cell vocabulary and the thematic layer (`tCell`, `tCellOccurrence`,
-`tTheme`).
+"""T5: the mined interval-cell vocabulary (`tCell`, `tCellOccurrence`), and the stream read both
+T5 layers share.
 
-Replaces the retired `cells_build.py` and `theme_build.py`. One module because both read exactly
-the same thing -- each stream's `mel_interval` sequence with its onsets and its doubt flags -- and
-having read it twice was how their two `_voice_streams` helpers could drift apart on ordering
-(A007). `streams_of` is that read, once.
+Replaces the retired `cells_build.py`. `streams_of` is the ONE read of each stream's
+`mel_interval` sequence with its onsets and its doubt flags: the thematic half
+(`interpret_theme_build`) imports it from here rather than repeating it, which is what stops the
+two `_voice_streams` helpers of the retired code from drifting apart on ordering again (A007).
+The theme writer moved out when the verify tail landed (finding 0190) -- it carries the role
+partition, the tail and T4's cadence read, and M008 caps a module at 80 SLOC.
 
 NEITHER LAYER IS BAR-KEYED, so both run for all 1,226 movements, including the 24 whose metre the
 corpus refused. Offsets are enough.
@@ -18,19 +20,16 @@ from __future__ import annotations
 import logging
 import sqlite3
 
-from corpus.tools.canonical import interpret_cells, interpret_read, interpret_theme
+from corpus.tools.canonical import interpret_cells, interpret_read
 from corpus.tools.canonical.decorate_read import DecoNote
+from corpus.tools.canonical.interpret_theme import Stream
 
 logger = logging.getLogger("interpret_vocabulary")
 
 CELL_METHOD = "interval-ngram"
-THEME_METHOD = "head-restatement"
-_THEME_CONF = {"exact": 0.85, "contour": 0.5}
-_EPS = 1e-9
 
 
-def streams_of(rows: list[DecoNote]) -> list[tuple[int, list[int | None], list[float],
-                                                   list[int]]]:
+def streams_of(rows: list[DecoNote]) -> list[Stream]:
     """(actuator, intervals, offsets, doubts) per stream, in the Tier-1 (offset, midi) order.
 
     The three parallel lists share one axis by construction: they are read off the same ordered
@@ -109,51 +108,3 @@ def _insert_cells(conn: sqlite3.Connection, aggregate: dict, n_movements: int,
              interpret_cells.idf(df, n_movements),
              interpret_cells.label(df, n_movements), CELL_METHOD, run_date)).lastrowid)
     return out
-
-
-def build_themes(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
-    """Populate `tTheme`; returns counts by role."""
-    report = {"movements": 0, "head": 0, "subject": 0, "answer": 0, "no_head": 0}
-    for ref in interpret_read.movements(conn):
-        streams = [s for s in streams_of(interpret_read.notes(conn, ref.movement))
-                   if len(s[2]) > interpret_theme.HEAD]
-        if not streams:
-            report["no_head"] += 1
-            continue
-        rows = _theme_rows(ref.movement, streams, run_date, report)
-        if rows is None:
-            report["no_head"] += 1
-            continue
-        conn.executemany(
-            "INSERT INTO tTheme (movement, actuator, off_lo, off_hi, role, ref_lo, ref_hi, "
-            "method, confidence, run_date) VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
-        report["movements"] += 1
-    conn.commit()
-    logger.info("T5 themes: %s", report)
-    return report
-
-
-def _theme_rows(movement: int, streams: list[tuple], run_date: str,
-                report: dict) -> list[tuple] | None:
-    head_actuator, ivs, offs, doubts = min(streams, key=lambda s: (s[2][0], s[0]))
-    head = interpret_theme.head_ivs(ivs, doubts)
-    if head is None:
-        return None
-    head_lo, head_hi = offs[0], offs[interpret_theme.HEAD]
-    allow_contour = interpret_theme.is_shapely(head)
-    matches = [m for actuator, s_ivs, s_offs, s_doubts in streams
-               for m in interpret_theme.restatements(head, actuator, s_ivs, s_offs,
-                                                     s_doubts, allow_contour)
-               if not (actuator == head_actuator and abs(m.off_lo - head_lo) < _EPS)]
-    report["head"] += 1
-    rows = [(movement, head_actuator, head_lo, head_hi, "head", head_lo, head_hi,
-             THEME_METHOD, 0.9, run_date)]
-    answered = False
-    for m in sorted(matches, key=lambda x: (x.off_lo, x.actuator)):
-        role, conf = "subject", _THEME_CONF[m.quality]
-        if not answered and m.actuator != head_actuator:
-            role, conf, answered = "answer", 0.5, True
-        report[role] += 1
-        rows.append((movement, m.actuator, m.off_lo, m.off_hi, role, head_lo, head_hi,
-                     THEME_METHOD, conf, run_date))
-    return rows

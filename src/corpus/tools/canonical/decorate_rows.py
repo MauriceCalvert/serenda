@@ -1,7 +1,8 @@
 """The decoration read edge: canonical notes as the pure decorators' input datum.
 
-Replaces the retired `analysis/decoration/rows.py`, which read `bach_clean.db` and keyed
-on `tNote.voice`. Both are gone: the corpus is `canonical.db` and the voice surface was
+Replaces the retired `analysis/decoration/rows.py`, which read the retired cleaning fork's
+corpus and keyed on `tNote.voice`. Both are gone: the corpus is `canonical.db` and the
+voice surface was
 excised 2026-07-29 (spec S4a). **The read unit is the ACTUATOR** -- one producer of
 sound, a hand, a manual, a pedalboard, a player -- which is GIVEN rather than inferred.
 Every decorator that grouped by voice groups by actuator instead: the old code used the

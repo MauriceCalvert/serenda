@@ -62,12 +62,15 @@ FLAGS: tuple[tuple[str, str], ...] = (
      "deterministic caller exists to exercise them. (The `workflows/` half is JavaScript and the "
      "`dossier` renderer is a tools/ entry point, so neither is inside the measured tree at all.)"),
     ("src/analysis/device/discovery_io.py",
-     "reads and writes the FROZEN discovery JSONs, which are keyed to the retired bach.db and "
-     "whose piece ids are dead. The corpus provenance gate refuses them outright (unstamped "
-     "against canonical) -- the designed behaviour: they are regenerated, not repointed "
-     "(#0201/#0204)."),
+     "reads a discovery JSON + its decorated .txt set. The committed ones were keyed to the "
+     "retired bach.db, their piece ids were dead, the corpus provenance gate refused them "
+     "outright, and they have now been DELETED (#0201/#0204: regenerated, not repointed). Both "
+     "paths are caller arguments with no default, so nothing runs until a discovery is "
+     "regenerated against canonical.db."),
     ("src/analysis/device/device_recover.py",
-     "recovers a device grammar from one of those discovery JSONs -- same dead input."),
+     "the round-trip acceptance gate: recovers the device chain from a GENERATED .note, so it "
+     "needs a composed piece as input rather than a corpus read. Driven by "
+     "tools/analysis/device_recover_cli.py."),
     ("src/analysis/device/device_relations.py",
      "the GRAMMAR-MINING leg over a DETECT run (with extract_type_grammars). Deterministic and "
      "live-able: phase 6 already writes the detected_raw.json they consume. NOT wired, because "

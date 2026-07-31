@@ -12,8 +12,15 @@ would be wrong 31% of the time: quality varies movement by movement inside both.
 Two rules govern the write and both are about not lying later. An `operator` pin is
 never recomputed -- the pass reads it, keeps it, and counts it. And a selection that
 WOULD change under a newer version is REPORTED, not swapped: improving the quality
-vector must not silently alter which music the corpus presents. `--adopt` is the
-explicit act of accepting the new winners.
+vector must not silently alter which music the corpus presents.
+
+`adopt` -- accepting the new winners rather than reporting them -- has NO ENTRY POINT
+today (finding 0222). `canonical_reselect.py` was the tool that set it and it is deleted;
+the only caller left is `canonical_build`, which builds from scratch over an empty schema,
+so no candidate can carry a previous `preferred` and `would_change` is always empty there.
+The parameter and its branch survive as the report-don't-swap MECHANISM, exercised only by
+`canonical_select_test.py`, which plants a stored winner a build cannot produce. Wiring an
+over-an-existing-corpus re-selection back up is what would make it reachable again.
 """
 from __future__ import annotations
 

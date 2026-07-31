@@ -77,10 +77,18 @@ _TABLES: tuple[tuple[str, str], ...] = (
      "actuator INTEGER NOT NULL REFERENCES tActuator(ID), "
      "off_lo REAL NOT NULL, off_hi REAL NOT NULL, method TEXT NOT NULL, "
      "run_date TEXT NOT NULL"),
+    # T5 themes -- six roles over one head. `actuator` is NULL for exactly the MOVEMENT_ROLES
+    # roles (`episode`), and that NULL is DECLARED rather than incidental: an episode is the
+    # absence of the head from the WHOLE texture, so naming one stream for it would be a
+    # location the label does not have. Invariant 11's licence permits the NULL only where the
+    # role is episode and invariant 14 requires it there, so nothing rides on an unnamed absence
+    # (the #0203 lesson). `ref_lo`/`ref_hi` is the head span on EVERY non-head row, episodes
+    # included -- an episode's content is which material is missing.
     ("tTheme",
      "ID INTEGER PRIMARY KEY, movement INTEGER NOT NULL REFERENCES tMovement(ID), "
-     "actuator INTEGER NOT NULL REFERENCES tActuator(ID), "
-     "off_lo REAL NOT NULL, off_hi REAL NOT NULL, role TEXT NOT NULL, ref_lo REAL NOT NULL, ref_hi REAL NOT NULL, "
+     "actuator INTEGER REFERENCES tActuator(ID), "
+     "off_lo REAL NOT NULL, off_hi REAL NOT NULL, role TEXT NOT NULL, "
+     "ref_lo REAL NOT NULL, ref_hi REAL NOT NULL, "
      "method TEXT NOT NULL, confidence REAL NOT NULL, run_date TEXT NOT NULL"),
     # T6 -- one classification row per movement. Named tMovementClass, not tPieceClass:
     # the word `piece` is poisoned in this corpus (S12) precisely so a stale reader fails

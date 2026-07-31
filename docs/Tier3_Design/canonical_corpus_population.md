@@ -383,7 +383,15 @@ ticks at ppq 240). There the shortfall model does not hold at all, so the estima
 falls back to the raw gate rather than subtracting a negative constant, which would
 shorten every duration in those sources.
 
-## 5. Phase 5 — `encoding_quality.py`: the quality vector
+## 5. Phase 5 — the quality vector
+
+> **Superseded by the entity model.** The module this section designed,
+> `encoding_quality.py`, measured per ENCODING and STORED its vector on `tEncoding` under a
+> `quality_stamp`. Its successor is `movement_quality.py`: the vector is measured per
+> MOVEMENT and **computed per run, never stored** (E14), so there is no stamp and nothing to
+> recount. `encoding_quality.py` was deleted on 2026-07-31 (finding 0222) — it had been
+> unimportable since the repoint. The formulas below are kept as the record of what each
+> measure MEANS; read `movement_quality.py` for what is computed today.
 
 Per encoding, stamped `quality_stamp`:
 
@@ -439,7 +447,18 @@ canonical and the movement is a derived junk report, SPEC §5).
 
 `canonical_stamp` records the selection derivation; a re-run under a newer version
 REPORTS movements whose winner would change instead of swapping them (SPEC §6);
-`--adopt` is the explicit flag that rewrites them under the new stamp.
+`--adopt` was the explicit flag that rewrote them under the new stamp.
+
+> **The adoption flag has NO ENTRY POINT today** (finding 0222). It lived on
+> `canonical_reselect.py`, which re-ran quality + selection over an EXISTING corpus; that
+> tool was deleted on 2026-07-31. `canonical_build.py` also carried a `--adopt`, but it
+> builds from scratch over an empty schema — `create_db` refuses an existing target and
+> `create_schema` demands an empty DB — so no candidate can carry a previous `preferred`,
+> the report-don't-swap branch could never fire, and the flag could never do anything. It is
+> removed rather than left standing as a lie about what the operator can choose. The
+> mechanism survives inside `select_preferred` and is exercised only by its tests; the D7
+> ruling below is therefore **designed and implemented but currently unreachable**, and
+> re-running selection over a built corpus needs a new entry point.
 
 ## 7. Additions to phase 7 (certify) this design requires
 

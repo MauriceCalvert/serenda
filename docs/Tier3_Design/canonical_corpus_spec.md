@@ -11,8 +11,8 @@
 
 *Design spec, settled 2026-07-28 (operator dialogue). Specifies a corpus built **from
 scratch**: new schema, new loader, new metadata, complete tests. **The movement is the
-fundamental unit.** Replaces the `bach.db` → `bach_clean.db` fork model, whose spec, build and corpus were
-deleted the same day. Corpus DBs are
+fundamental unit.** Replaces the cleaning-fork model that derived a second corpus from
+`bach.db`, whose spec, build and corpus were deleted the same day. Corpus DBs are
 gitignored (main-checkout only), so the source lives on a branch and runs against the
 main-checkout `corpus/`.*
 
@@ -112,8 +112,8 @@ stamped, reversible layer over an immutable import.
 1. **One database.** No fork, no second "clean" DB. "Clean" is a *named selection*, not a
    smaller copy. The fork is what let #0200 assemble a 1282-piece hybrid that would have
    certified green.
-2. **Nothing is deleted.** Rows are marked and demoted, never removed. `bach_clean.db`'s
-   `tMeta.delete_reason` reads `kept` on all 877 rows that carry it — the deleted rows are
+2. **Nothing is deleted.** Rows are marked and demoted, never removed. The retired fork's
+   `tMeta.delete_reason` read `kept` on all 877 rows that carried it — the deleted rows are
    gone, so only survivors can hold an explanation. A reason on the survivor is not a
    record of the deletion.
 3. **Given and derived are distinct, and derived is stamped.** Given = what the MIDI file
@@ -566,9 +566,11 @@ CREATE TABLE tNoteReleaseDoubt (               -- §5: a REAL note whose gate is
 -- own reject fixture. A constraint that moves must move somewhere that can FAIL, or
 -- the decomposition quietly costs a guarantee.
 --
--- The read shape is unchanged: canonical_dbio.window_notes and vNoteStrict LEFT JOIN
--- both, so consumers still see junk_reason / release_doubt. The decomposition is in
--- the STORAGE, not the interface.
+-- The read shape is unchanged: vNoteStrict LEFT JOINs both, so consumers still see
+-- junk_reason / release_doubt. The decomposition is in the STORAGE, not the interface.
+-- (`canonical_dbio.window_notes` was the other LEFT-JOINing reader. It joined
+-- tNote -> tTrack -> tSource, none of which the entity model has, and it is deleted with
+-- the certify modules that were its only callers -- finding 0222.)
 
 -- `tracks` and `channels` answer DIFFERENT questions and neither substitutes for the
 -- other. A track is a MIDI chunk — an actuator; a channel is a sound, 96.4% of them
@@ -727,7 +729,7 @@ wrote `S`/`A`/`T`/`B` at import, and there is now no column to write it into (§
 | 2 | `movement_segment.py` | 1 (`tWork`), 0 (notes, events) | `tMovement`, `tEncoding` windows |
 | ~~3~~ | ~~`voice_separate.py`~~ | — | **RETIRED** — excised 2026-07-29 (§4a); the number is not reused |
 | 4 | `canonical_quantise.py` | 2 (windows), 0 (ticks, metre rows) | `rawOffset`, `Offset`, `Duration`, `bar`, `beat`, `durationDoubt` |
-| 5 | `encoding_quality.py` | 4 (grid, δ, doubt), 2, 0 | the quality vector |
+| 5 | `movement_quality.py` | 4 (grid, δ, doubt), 2, 0 | the quality vector — COMPUTED, never stored (E14). *(`encoding_quality.py`, the per-encoding vector this superseded, is deleted — finding 0222.)* |
 | 6 | `canonical_select.py` | 5 (the vector) | `is_canonical`, `canonical_reason` (rules: `selection_rules.yaml`) |
 | 7 | `canonical_certify.py` | everything above | **mandatory gate** — every invariant in §10 |
 | 8 | `canonical_decorate.py` | 6 (`vMovement`), 4 (bar/beat), 1 (`tWork.work_key`) | the Tier-1 decoration layer: `tNoteDeco`, `tSlice`, `tVertical`, `tMotion`, `tStreamSpan`, `tMovementMetric`, `tDurHist`, `tFigureShape`, `tSequenceCand` |
@@ -819,90 +821,90 @@ never defaulted, averaged, or back-filled with a constant.
 Enforced by `canonical_certify.py`, run as the mandatory final phase. Each ships fixtures it
 must reject (E007).
 
-1. **No silent loss.** For every source: `COUNT(tNote) == ` the number of `note_on`
-   messages with velocity > 0 in the file; `COUNT(tTrack) == ` the number of chunks; and
-   **every other message is accounted for** — matched note-offs as `release_tick`,
-   `end_of_track` as the chunk bound, and everything else as exactly one row in
-   `tTempo` / `tTimeSignature` / `tKeySignature` / `tEvent` (the OPEN kind roster, §7),
-   counted **per message type**, so no class — lyrics, cues, control changes, sysex —
-   can be dropped silently. *This is the single most valuable gate in the spec: the old
-   loader fails it on every count, and it would have caught every defect in §0.*
-2. **Partition.** Encodings of one source have pairwise-disjoint tick windows, and every
-   note falls inside **at most** one; an encoding's `notes` equals the count its window
-   contains. Notes inside no window, and sources with no identified work (hence no
-   encodings — the catalogue maps only 1783 of 1883 pieces, §9), are **legal and
-   reported**: certify emits per-source unassigned-note and unidentified-source counts.
-   A total-coverage gate here would force windows to be invented over interstitial noise
-   and works to be invented for unidentifiable sources — data laundered to satisfy an
-   invariant, the §0 sin with a green light on it.
+**This section was rewritten for the ENTITY MODEL (2026-07-31).** What it stated before —
+partition over `tEncoding` tick windows, count crosschecks over `tSource`/`tTrack`,
+sampled re-load determinism — described a battery written for the retired shape. The
+entity-model repoint wrote `canonical_certify` fresh rather than porting it, and the older
+`certify_*` modules were then left unregistered and unreachable; the operator ruled them
+DELETED, loss accepted, on 2026-07-31. **Finding 0222 is the record**, and it names the four
+rules that are now permanently unchecked — sha256 re-verification, the file-side note
+denominator, an independent junk/doubt classification, and any parser-independent read of a
+source. Do not read the list below as a superset of the old one. It is what runs.
 
-   Legal, but **declared**: a source with no encoding must carry a `tSegmentReject` row
-   naming the rule that refused it. An undeclared sourceless source is a violation,
-   exactly as invariant 1 makes an undeclared missing file one. Invariant 2 also gates
-   what the split of `tNoteJunk` from `tNoteReleaseDoubt` put beyond a CHECK's reach:
-   no note may appear in both. This closes a real hole: the reason was computed at the point of refusal
-   and written only to a log line, so once the build exited the corpus recorded **that**
-   289 of 1,884 sources (1,168,677 notes, 30%) had no encoding and never **why** — the
-   unfalsifiable-report pattern this spec retired, surviving inside its own remedy.
-   Refusing to invent a window stays right; refusing to record the refusal was the
-   defect.
-3. **Selection.** Every movement having any non-junk encoding has exactly one canonical;
-   its `canonical_reason` is non-NULL, drawn from the §6 rule names (belt: the schema
-   CHECK; braces: this gate); and **the canonical is non-junk whenever the movement has
-   any non-junk encoding** — §5's "the clean encoding simply wins" is a gate here, not a
-   hope about the rule table's ordering.
-4. **Identity of ordinals.** `tMovement.ordinal` is the movement's position under its
-   `boundary_authority` (the catalogue position when authority = catalogue; the filename
-   or marker number otherwise): **identity, not sequence — gaps are legal.** The corpus
-   routinely holds one famous movement of a work (BWV147 exists in the sources only as
-   movement 10). Contiguity is NOT gated: renumbering a lone middle movement to 1 would
-   destroy the identity `work + ordinal` carries and silently re-key everything when a
-   fuller source lands later. Gated instead: ordinals are ≥ 1, unique within a work
-   (schema), and every movement has at least one encoding — a movement exists *because*
-   notes exist; catalogue coverage and per-work gaps are a report over `tWork`, not rows
-   with no notes. *(Review decision 2026-07-28 — catalogue-position ordinals; confirmed
-   by the operator the same day.)*
-5. **Derivation.** No derived column carries a stamp older than the current pass without
-   being reported stale. No `operator` pin is overwritten by a recomputation. (`tNote`
-   carries one stamp per writing pass — `derivation` = load, `quantise_stamp` — so
-   column-group staleness is decidable; one stamp cannot record two passes.)
-6. **Agreement.** Denormalised values agree with their referents: `gate_constant` is
-   identical across all encodings of one source. *(Replaces the former "one source per
-   movement", whose checkable body — "an encoding names exactly one source" — is
-   guaranteed by the single FK column and could never fail: an unfailable check is not an
-   invariant (E007). The per-encoding single-source fact is a design property, stated in
-   §2. The former `voices` vs `tVoice`-row-count clause went with the excision, §4a.)*
-7. **Window sanity.** `tick_lo < tick_hi`; both within the source's tick range.
-8. ~~**Voice locality.**~~ **RETIRED** with the voice excision (§4a): there is no `tVoice`
-   for a note to be local to. The number is **not reused** — code and this spec cite
-   invariants by number, so a recycled 8 would silently re-point every citation. What
-   replaced it is an absence gate: the schema must expose no table, view or column whose
-   name claims a voice (`canonical_rulings_test.py`, with a planted-surface reject
-   fixture, since a detector that has never fired proves nothing).
-9. **Junk.** `is_junk` agrees with `junk_notes / notes > JUNK_MAX`, where `junk_notes`
-   counts `junk_reason` marks only — `release_doubt` never counts (§5). *(The former
-   movement clause — "a movement reported junk has every encoding flagged" — restated the
-   definition of a derived report and could never fail; retired, E007.)*
-10. **Determinism.** Re-loading a source with unchanged `sha256` produces identical rows.
-11. **Field discipline.** Every column of every table declares, as data, when it may be
-    NULL and what values it admits; certify checks both. Invariants 1–10 are structural
-    — they never look at a VALUE, so a velocity of 999, a negative tick or a zero
-    duration certified green, and a NULL never had to justify itself. Two readings are
-    enforced: a NULL is an **absent fact with a stated licence**, never an unwritten
-    value; and a non-NULL value lies in its declared domain. The third clause is what
-    keeps the other two from decaying — **coverage**: the declared column set must EQUAL
-    the live schema's, so adding a column without a rule fails. "Every field is checked"
-    is thereby falsifiable rather than true only on the day it was written.
-12. **Count crosschecks.** Every denormalised number is recomputed from the GIVEN rows
-    it summarises — never from another derived number, since two derived values agree
-    whenever both are wrong the same way. Covers the window counts on `tEncoding`
-    (`tracks`, `notes`, `junk_notes`, `duration_doubt`), the cardinalities that tie
-    tables together (`tSegmentReject` against sourceless sources; movements against
-    encodings), and every foreign-key edge walked for dangling references —
-    `PRAGMA foreign_keys` is per-connection, so a row written while it was off survives
-    every later open and only a scan finds it.
+Half the old battery is gone because the entity chain makes its questions UNASKABLE rather
+than merely passing: a note reaches its file down one foreign-key path, so "a note in two
+windows", "a note in none" and "an encoding whose movement belongs to another work" are not
+green checks now, they are malformed. Keeping them would have read as coverage.
+
+1. **Roster.** Every `.mid` in the sources directory is a `tFile`, a `tFileReject`, or
+   declared in `source_exclusions.yaml` — and never both loaded and refused. A file that
+   vanishes between the roster and the corpus is the failure the reject table exists to
+   prevent. *(This gate compares NAMES on disk against paths in the DB. It does not open
+   any file, and it does not check that an excluded file was left unloaded.)*
+2. **Junk and doubt are exclusive.** No note carries both a `tNoteJunk` and a
+   `tNoteReleaseDoubt` row. Junk means the note should not sound; doubt means a real note
+   was read imperfectly (§5/§8.6). This was a schema CHECK while both lived on `tNote`;
+   splitting them into two relations put it beyond a single table's reach, so it is gated
+   here. A constraint that moves must move somewhere it can FAIL.
+3. **The elision is faithful** (E5). `(track, channel)` is elided into `tActuator` at load
+   and then dropped, so it is not recoverable from the corpus at all and a self-consistency
+   check would prove nothing. The FILES are re-read and their distinct `(track, channel)`
+   pairs counted again, **per movement, not per file**: an actuator belongs to a movement,
+   so a 46-movement Goldberg written on two streams holds 92 actuators while the file has
+   two distinct pairs in total, and comparing those two numbers says nothing. The movement's
+   own stored notes give back its tick span (`MIN`/`MAX(onset_tick)`), and the file's pairs
+   are counted inside that span. A `tFile` whose path is no longer on disk is a violation:
+   the corpus would otherwise assert an elision it cannot show.
+
+   **What this gate does NOT do** (finding 0222): it never checks that the file at that path
+   is the file that was loaded. `tFile.sha256` is stored and is checked only for LENGTH
+   (invariant 11); nothing re-hashes it. And its span comes from the STORED notes, so it
+   cannot see a note the loader never stored.
+4. **No unit metre.** No `tMovement.time_num` and no `tMovementMetre.num` is 1. A
+   numerator-1 signature is an ANACRUSIS marker, never a metre (E13, finding 0220) — it is
+   how an Allemande came to be served in 1/16.
+5. **One preferred reading per set** (E18). The competition set is the QUERY
+   `(tWork, tMovement.ordinal)`, not a stored fusion. Two preferred movements make the
+   corpus ambiguous; none hides that music from every consumer reading `vMovement`. A set
+   whose every reading is junk is EXEMPT and counted in the report instead — invariant 6
+   forbids preferring a junk reading, and inventing a clean one is not on offer, so failing
+   it here would set two invariants against each other on the same seven movements.
+6. **No preferred movement is junk** — junk notes over total notes above `JUNK_MAX`.
+   §5's "the clean reading simply wins" is a gate, not a hope about rule ordering.
+7. **No empty parents.** No movement without an actuator; no actuator without a note. An
+   actuator is a producer of sound, so one producing none is not an entity.
+8. **Every derived row names its pass.** `derivation` on `tFile`, `tMovement`, `tActuator`
+   and `tNote` resolves to a live `tDerivation` row, and a `tNote` carrying a `Duration`
+   carries a `quantise_stamp` — a derived value whose pass is unnamed cannot be re-derived.
+   *(This is a RESOLUTION check, not a staleness report. The old invariant 5's stale-stamp
+   sweep and its operator-pin protection went with `certify_agreement.py`.)*
+9. **Every refusal names a reason.** No `tFileReject` row has a blank `detail`. Refusing a
+   file is legal; leaving the reason in a log line that dies with the build is the
+   unfalsifiable-report pattern this spec retired.
+10. **No `vPiece`.** That name is POISONED, so a stale legacy reader fails loudly instead of
+    misjoining ids. A view by that name existing is a violation.
+11. **Field discipline** (`certify_fields.py`). Invariants 1–10 are structural — not one of
+    them looks at a VALUE, so a velocity of 999, a negative tick or a zero duration would
+    certify green, and a NULL never had to justify itself. So every column of every table
+    carries two declarations as data: a **licence** (the predicate under which it may be
+    NULL; `NEVER` means it may not be, whatever the DDL says — a column nullable only
+    because a later pass fills it must still be full in a FINISHED corpus) and a **domain**
+    (the predicate every non-NULL value must satisfy). The third clause keeps the other two
+    honest — **coverage**: the declared `(table, column)` set must EQUAL the live schema's,
+    so adding a column without a rule fails and removing one leaves a rule pointing at
+    nothing. "Every field is checked" is thereby falsifiable rather than true only on the
+    day it was written. The decoration and Tier-2 rosters are folded in **per table actually
+    present**, so coverage holds over an undecorated corpus and a decorated one alike.
+12. ~~**Count crosschecks.**~~ **GONE — not renumbered, and not replaced.** It recomputed
+    the denormalised counts on `tEncoding` and walked every foreign-key edge for dangling
+    references. `tEncoding` does not exist, and the counts it recounted are not stored at
+    all any more (the quality vector is computed per run, E14). The number stays a GAP
+    because a number here is an IDENTITY — messages, tests and the operator's notes cite it
+    — so recycling 12 would silently re-point every existing citation. **Nothing walks the
+    foreign-key graph for orphans now**; `PRAGMA foreign_keys` is per-connection, so a row
+    written while it was off survives every later open, and only a scan would find it.
 13. **Decoration coherence.** The phase-8 layer agrees with the notes beneath it. Invariants
-    1–12 never looked at it, so 2.1M rows were green-lit unread: a re-keying bug, a
+    1–11 never look at it, so 2.1M rows were green-lit unread: a re-keying bug, a
     half-finished pass or a withheld sub-layer served as a value would all have certified.
     The layer's *columns* are invariant 11's business (declared separately, folded in per
     table actually present, so coverage holds both before and after the pass); this
@@ -913,15 +915,19 @@ must reject (E007).
     **partial** is a violation (half a layer reads downstream as an absence of facts rather
     than an unfinished pass); **present** is checked. What is checked:
 
-    - **Anchoring.** Every `tNoteDeco.note_id` is a live, non-junk note lying inside the
-      canonical encoding window of its *stated* movement, and its `stream` is that note's own
-      `'<track>:<channel>'`. A stale id is the failure that matters: after a re-cut it still
-      RESOLVES, so the foreign key holds while every interval is measured off the wrong
-      neighbour.
-    - **Coverage.** Every sounding note of every canonical encoding is decorated; the five
-      per-movement tables cover every movement (the four pair-wise/window tables are
-      legitimately empty for some — a monophonic movement has no stream PAIR); and the
-      per-stream rosters (`tStreamSpan`, `tDurHist`) equal the streams that actually sound,
+    - **Anchoring.** Every `tNoteDeco` row describes a live, non-junk note, names that note's
+      OWN actuator, and states the movement that actuator belongs to. The old clause — "this
+      note is not in the movement the decoration claims" — is retired rather than renamed:
+      under E3 a note reaches its movement down the single foreign key
+      `tNote.actuator → tActuator.movement`, so a stale id pointing into another window is
+      unaskable. What is gated instead is the surviving DENORMALISATION: `tNoteDeco.movement`
+      is kept for the per-movement index, giving a row two paths to a movement, and the two
+      must agree or the layer can be read two ways.
+    - **Coverage.** Every sounding note of every PREFERRED movement is decorated; the five
+      per-movement tables cover every movement in `vMovement` (the four pair-wise/window
+      tables are legitimately empty for some — a monophonic movement has no stream PAIR); no
+      table holds rows for a movement outside `vMovement`; and the per-stream rosters
+      (`tStreamSpan`, `tDurHist`) equal the `(movement, actuator)` pairs that actually sound,
       compared against the NOTES rather than against `tNoteDeco`, since two derived rosters
       agree whenever both are wrong the same way.
     - **Withholding, uniformly and for the stated reason.** The metric layer
@@ -1021,21 +1027,26 @@ demands:
 
 ### Invariant reject fixtures
 
-One per §10 gate: a source with a lost meta/text/CC event (inv. 1), overlapping windows
-and an encoding `notes` count disagreeing with its window (inv. 2), two canonicals on
-one movement, a canonical with a NULL reason, and a junk canonical beside a clean
-sibling (inv. 3), a duplicate ordinal within a work and a movement with no encoding
-(inv. 4), a stale derivation stamp and an operator pin overwritten by recomputation
-(inv. 5), a `gate_constant` differing across one source's encodings (inv. 6), an inverted
-window (inv. 7), *(inv. 8 retired — §4a; its replacement is the planted-voice-surface
-reject in `canonical_rulings_test.py`)*, `is_junk` disagreeing with its ratio and a
-`release_doubt` note counted as junk (inv. 9), a tampered row a re-load would not
-reproduce (inv. 10), a velocity of 999, a negative tick, an unlicensed NULL, a `bar`
-absent under `metre_reliable = 1`, an untitled work that still carries catalogue data,
-and an **undeclared column** — the coverage clause, without which "every field is
-checked" decays the moment one is added (inv. 11), and a `tracks` count disagreeing
-with its window, a wrong `duration_doubt`, and a dangling foreign key written while
-`PRAGMA foreign_keys` was off (inv. 12).
+One per §10 gate, in `canonical_certify_test.py` over a corpus built by the real chain —
+plus an ACCEPT case, since a battery that only rejects never shows the gate passes a sound
+corpus: a source neither loaded nor refused, and one both loaded and refused (inv. 1), a
+note carrying both a `tNoteJunk` and a `tNoteReleaseDoubt` row — the CHECK that could not
+survive the two relations splitting, re-gated where it can fail (inv. 2), an invented
+actuator the file's `(track, channel)` pairs do not support (inv. 3), a numerator-1 metre
+and a numerator-1 metre CHANGE (inv. 4), two preferred movements in one `(work, ordinal)`
+set and a set with none (inv. 5), a junk preferred movement (inv. 6), an actuator with no
+note and a movement with no actuator (inv. 7), a `Duration` with no `quantise_stamp` and a
+row naming no derivation (inv. 8), a refusal with a blank reason (inv. 9), the poisoned
+`vPiece` view name (inv. 10), and a velocity of 999, a negative tick, an unlicensed NULL, a
+`bar` absent where the movement's other notes have one, an untitled work that still carries
+catalogue data, and an **undeclared column** — the coverage clause, without which "every
+field is checked" decays the moment one is added (inv. 11).
+
+*(Inv. 12 has no fixture because it no longer exists — §10. The old battery's fixtures went
+with the modules they falsified: the lost meta/text/CC event, the overlapping windows, the
+`gate_constant` disagreement, the inverted window, the `is_junk` ratio, and the tampered row
+a re-load would not reproduce all tested `tEncoding`-shaped gates that the entity model
+deleted. Finding 0222 records what that cost.)*
 
 Inv. 13 ships its own battery over a DECORATED valid corpus (`certify_decoration_test.py`,
 one reject per clause): a dropped decoration table (partial layer), a row re-pointed at a
@@ -1073,19 +1084,17 @@ inferred: degree withheld on 207 movements (no clean catalogue key), the metric 
 refused), and Tier-2 coverage 1,202 key areas / 1,190 harmony / 1,190 roles / 1,202 cadences of
 1,226 movements.
 
-A sourceless source with no `tSegmentReject` row is a reject fixture too (inv. 2):
-leaving a source unsegmented is legal, leaving the REASON in a log line that dies with
-the build is not. So is a note carrying both a `tNoteJunk` and a `tNoteReleaseDoubt`
-row — the CHECK that could not survive the two relations splitting, re-gated where it
-can fail.
+*(An ordinal gap and a `(work, ordinal)` set whose every reading is junk are
+legal-and-REPORTED states, not violations. Rejects the schema itself forbids are built
+against a constraint-stripped DB: the gate must catch them even where the belt already
+holds.)*
 
-*(A note outside every window and an ordinal gap are legal-and-REPORTED states, not
-violations — and the report itself is gated: an ACCEPT fixture with one unassigned note
-and one unidentified source must show both non-zero counts in certify's output,
-otherwise "reported" would be exactly the unfalsifiable-report pattern this revision
-retired. Rejects the schema itself forbids — the duplicate ordinal, the NULL canonical
-reason — are built against a constraint-stripped DB: the gate must catch them even
-where the belt already holds.)*
+**A caution for anyone reading this section as an inventory of what is checked.** The
+reject fixtures below §10's live gates are what SURVIVES. The old battery's fixtures
+included the ones that mattered most and they are gone with it — no fixture now plants a
+swapped source file, a note dropped before the first marker, or a misclassified junk
+reason, because there is no gate left that would catch them. Finding 0222 states each in
+full. Do not infer coverage from the length of this list.
 
 ### Property tests
 
@@ -1099,12 +1108,12 @@ where the belt already holds.)*
 
 Operator ruling 2026-07-28: **retire both; keep `bach.db` read-only for provenance.** The
 new corpus is **`corpus/canonical.db`** (operator, same date) — a name that
-collides with neither, since reusing `bach_clean.db` over a new schema would be the
-identity shim of #0200 exactly. The name is composer-neutral because §7 is: `tWork.catalog`
+collides with neither, since reusing the retired fork's DB name over a new schema would be
+the identity shim of #0200 exactly. The name is composer-neutral because §7 is: `tWork.catalog`
 takes `BWV` but equally `TWV`, `HWV`, `K`, `RV`, so the *content* is Bach-only while the
 schema is not.
 
-- **`bach_clean.db` is retired outright.** It is a derived artefact of a model this spec
+- **The cleaning fork's derived corpus is retired outright.** It is an artefact of a model this spec
   replaces, and it is the fork whose existence caused #0200. Everything built on it goes
   with it: the whole T1–T7 decoration stack, `tSection`, `tCadence`, `tCell` (26,854 cells),
   `tTheme`, `tPieceClass`, and its certify gates. None of it is migrated; all of it is

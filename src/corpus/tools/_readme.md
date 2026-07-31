@@ -27,7 +27,6 @@ script that imports it, and `build_canonical.cmd` (also in `tools/corpus/`) driv
 **Sub-packages**
 
 - `canonical/` — the canonical Bach corpus build.
-- `bach_clean/` — the DB-IO shell left from the retired cleaning fork.
 
 ## Outputs
 

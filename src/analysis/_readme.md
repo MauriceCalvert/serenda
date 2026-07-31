@@ -12,8 +12,10 @@ checkout's own interpreter; the `python -m analysis.*` route is gone.
 
 **Inputs and plumbing**
 
-- `io/` — the one analysis-grade corpus reader, the canonical-schema loader, and work-set selection.
-- `worksets/` — a YAML per corpus slice (`bach_prelude`, `wtc_prelude`, `telemann_fantaisie`, …).
+- `io/` — the one analysis-grade corpus reader, the canonical-schema loader, and movement
+  selection. A slice is named on the command line and addressed by CATALOGUE (`io/selection.py`);
+  the six committed `worksets/*.yaml` descriptors are gone, because they pinned raw piece ids
+  and ids do not survive a corpus rebuild.
 - `workflows/` — the form and opening workflow definitions.
 - `contract/` — the frozen result schemas plus the prose-dossier renderer.
 
@@ -45,8 +47,11 @@ checkout's own interpreter; the `python -m analysis.*` route is gone.
   parallel tables and views (`tNoteDeco`, `tSlice`, `tVertical`, `tHarmony`, `tKeyArea`,
   `tCadence`, `tTheme`, `tPieceClass`, …), never touching the pristine note rows.
 - **Decorated pieces** — one `.txt` per piece from the DECORATE pass.
-- **Discovery** — `discovery_raw.json`, `catalogue.json` / `catalogue.md` and a frontier map
-  per work-set; `detect` acceptance scores (precision/recall) alongside them.
+- **Discovery** — a discovery-schema JSON per slice (the DETECT pass writes
+  `runs/<label>/detected_raw.json`), plus `detect` acceptance scores (precision/recall)
+  alongside it. These are run outputs under the gitignored `runs/`, never committed: a
+  discovery's piece ids belong to the corpus generation it was mined from, so it is
+  regenerated rather than kept.
 - **Grammar and vocabulary** — `figure_recipes.yaml` + `figure_recipes.evidence.json`, the
   per-type device-schedule grammars, the relations grammar JSON, mined `span_beats`, and the
   composer gesture-vocabulary YAML.
@@ -57,6 +62,11 @@ checkout's own interpreter; the `python -m analysis.*` route is gone.
 
 ## Committed artefacts
 
-- `discovery/`, `reference/` — checked-in catalogues, raw discovery JSON, decorated samples,
-  and reference studies.
-- `docs/` — the harness's own README, handoff and pass notes.
+- `docs/` — the harness's own README and pass notes (method, not measurements).
+- `proof/` — the round-trip proof's hand-written `grammar_min.yaml` and its `out.note`.
+
+The former `discovery/` and `reference/` trees — committed catalogues, raw discovery JSON,
+decorated samples and reference studies — were DELETED with the corpus rebuild. Every number
+in them was measured against the retired `bach.db`, and every piece id in them addressed that
+DB's id space, which `canonical.db` does not share (the corpus-provenance gate refuses such an
+artefact outright). Analysis RESULTS are regenerated against the live corpus, not repointed.

@@ -1,9 +1,10 @@
 """Falsifiable tests for the id-carrying-artefact gate (E007, #0201, spec S13).
 
-The gate used to rest on id PORTABILITY: bach.db and bach_clean.db shared ids (the clean
-build copied then deleted, so a survivor kept its row id -- measured 2026-07-28, 877
-shared ids, 0 mismatches), so an id either meant the same piece or was ABSENT, never a
-different one. Absence was therefore the only failure worth checking.
+The gate used to rest on id PORTABILITY: the legacy corpus and the corpus its retired
+cleaning fork derived shared ids (that build copied then deleted, so a survivor kept its
+row id -- measured 2026-07-28, 877 shared ids, 0 mismatches), so an id either meant the
+same piece or was ABSENT, never a different one. Absence was therefore the only failure
+worth checking.
 
 `canonical.db` ends that. Movement ids are assigned afresh by the build (S13, *"ids do not
 survive"*), so a bach.db id read there resolves to a DIFFERENT movement -- present, wrong,
@@ -43,10 +44,10 @@ def check_absent_id_is_rejected(tmp_path: Path) -> None:
     the message must name the missing pieces rather than merely counting them."""
     conn = open_ro(make_legacy(tmp_path / "c.db", [1, 2, 3]))
     with pytest.raises(AssertionError) as e:
-        assert_pieces_present(conn, [2, 7, 9], db_label="clean.db", source="fixture")
+        assert_pieces_present(conn, [2, 7, 9], db_label="fixture.db", source="fixture")
     msg = str(e.value)
     assert "7" in msg and "9" in msg, f"missing ids not named: {msg}"
-    assert "clean.db" in msg, f"target DB not named: {msg}"
+    assert "fixture.db" in msg, f"target DB not named: {msg}"
     assert "MEMBERSHIP" in msg, f"cause not explained: {msg}"
 
 
@@ -55,14 +56,14 @@ def check_empty_id_list_is_rejected(tmp_path: Path) -> None:
     2-to-4-voice filter removes -- and it must fail rather than analyse nothing successfully."""
     conn = open_ro(make_legacy(tmp_path / "c.db", [1, 2, 3]))
     with pytest.raises(AssertionError, match="no piece ids"):
-        assert_pieces_present(conn, [], db_label="clean.db", source="fixture")
+        assert_pieces_present(conn, [], db_label="fixture.db", source="fixture")
 
 
 def check_missing_id_list_is_capped(tmp_path: Path) -> None:
     """A wholesale mismatch must stay readable: name the first 12, count the rest."""
     conn = open_ro(make_legacy(tmp_path / "c.db", [1]))
     with pytest.raises(AssertionError) as e:
-        assert_pieces_present(conn, list(range(100, 140)), db_label="clean.db", source="fixture")
+        assert_pieces_present(conn, list(range(100, 140)), db_label="fixture.db", source="fixture")
     msg = str(e.value)
     assert "and 28 more" in msg, f"long id list not capped: {msg}"
     assert "139" not in msg, f"capped list leaked the tail: {msg}"
@@ -131,7 +132,7 @@ def check_extract_type_grammars_gates_before_mining(tmp_path: Path) -> None:
     fails with "missing/bad metre". Requiring the MEMBERSHIP wording rejects that path,
     so the check fails if the gate is removed OR moved after the mining loop.
     """
-    db = make_legacy(tmp_path / "clean.db", [1, 2])
+    db = make_legacy(tmp_path / "fixture.db", [1, 2])
     discovery = tmp_path / "discovery_raw.json"
     discovery.write_text(json.dumps([
         {"piece_id": 1, "mode": "major", "devices": [{"name": "D.imitate", "bars": "1-4"}]},
@@ -147,7 +148,7 @@ def check_extract_type_grammars_gates_before_mining(tmp_path: Path) -> None:
 
 def check_empty_discovery_is_rejected(tmp_path: Path) -> None:
     """REJECT: an empty discovery would emit zero grammars and report success."""
-    db = make_legacy(tmp_path / "clean.db", [1])
+    db = make_legacy(tmp_path / "fixture.db", [1])
     discovery = tmp_path / "discovery_raw.json"
     discovery.write_text("[]", encoding="utf-8")
     with pytest.raises(AssertionError, match="no pieces"):

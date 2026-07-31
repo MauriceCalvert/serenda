@@ -12,7 +12,8 @@ from corpus.tools.canonical.interpret_class import (Features, classify_form, cla
 def _feat(**kw) -> Features:
     base = dict(occasion=None, n_streams=2, bal_act=0.9, bal_v=2, ans_v=1, dur_dom=0.5,
                 ndens=20.0, icad=0, home_return=True, entries_all=True, has_answer=True,
-                arp=0.0, scale=0.0, walk=0.0, leap=0.0, n_fig=50)
+                arp=0.0, scale=0.0, walk=0.0, leap=0.0, n_fig=50,
+                ostinato=False, bipartite=False, returns=0)
     base.update(kw)
     return Features(**base)
 
@@ -56,6 +57,44 @@ def check_no_occasion_falls_to_the_structural_branch() -> None:
     form, confidence = classify_form(_feat(occasion=None, entries_all=False,
                                            has_answer=False))
     assert (form, confidence) == ("through_composed", 0.5)
+
+
+def _tail(**kw) -> Features:
+    """The ambiguous tail: no occasion and no fugal exposition, so only structure can speak."""
+    return _feat(occasion=None, entries_all=False, has_answer=False, ans_v=0, **kw)
+
+
+def check_the_structural_scans_reach_the_ambiguous_tail() -> None:
+    """Finding 0191: the 71% that carry no form-naming title must not all land on
+    `through_composed`. Each scan claims its form at 0.55 -- above the fallback, below the
+    verify-tail threshold, so every one of them still gets a human read."""
+    assert classify_form(_tail(ostinato=True)) == ("ground", 0.55)
+    assert classify_form(_tail(returns=3)) == ("ritornello", 0.55)
+    assert classify_form(_tail(bipartite=True)) == ("binary", 0.55)
+
+
+def check_two_returns_are_not_a_ritornello() -> None:
+    """REJECT: two statements are a piece with a repeat; three are a refrain. Below the
+    threshold the movement must fall through to the honest fallback."""
+    assert classify_form(_tail(returns=2)) == ("through_composed", 0.5)
+
+
+def check_the_scans_never_outrank_a_stated_occasion() -> None:
+    """REJECT: a titled gigue whose bass happens to repeat is still a BINARY dance. The scans
+    are read only after every occasion branch has declined -- the occasion prior is the whole
+    reason `classify_form` is trustworthy at all (finding 0191)."""
+    assert classify_form(_feat(occasion="gigue", ostinato=True, returns=5))[0] == "binary"
+    assert classify_form(_feat(occasion="fugue", bipartite=True))[0] == "fugue"
+
+
+def check_a_scan_corroborates_a_stated_occasion() -> None:
+    """A named ground whose bass really does repeat is more certain than one that does not; a
+    named concerto with three head returns likewise. Structure adjusts CONFIDENCE, never the
+    label."""
+    assert classify_form(_feat(occasion="ciacona", ostinato=True))[1] > \
+        classify_form(_feat(occasion="ciacona", ostinato=False))[1]
+    assert classify_form(_feat(occasion="concerto", returns=4))[1] > \
+        classify_form(_feat(occasion="concerto", returns=0))[1]
 
 
 def check_idiom_geometry_before_running_and_guards() -> None:

@@ -22,8 +22,15 @@ THE LAYER ORDER IS A DEPENDENCY ORDER, and every step withholds rather than defa
     T2 harmony     <- Tier-1 tSlice + T1 key areas               (needs T1)
     T3 roles       <- Tier-1 notes/tVertical + T2 harmony        (needs T2)
     T4 cadences    <- Tier-1 degrees + T3 local degrees          (needs bars + a key)
-    T5 vocabulary  <- Tier-1 mel_interval                        (offset-based: ALL movements)
+    T5 cells       <- Tier-1 mel_interval                        (offset-based: ALL movements)
+    T5 themes      <- Tier-1 mel_interval + T4 cadence onsets    (offset-based: ALL movements)
     T6 classes     <- T4 + T5 + Tier-1 figures/metrics           (every movement, honest conf)
+
+T5 THEMES READS T4, BUT IS NOT GATED BY IT. The three mechanical roles come off the interval
+string alone; only `ritornello` -- and the cadence veto on `episode` -- needs a seam to sit at.
+So a movement T4 withheld still gets its head, subjects, answer and countersubject, and simply
+carries no returns. That is why themes stays offset-based and runs for every movement, while
+running AFTER the layer it consults.
 
 Running a later layer without an earlier one is not defended against by a table check here: the
 driver runs them in order, and each layer's own report names how many movements it skipped and
@@ -36,8 +43,8 @@ import logging
 import sqlite3
 
 from corpus.tools.canonical import (interpret_cadences, interpret_classes, interpret_read,
-                                    interpret_roles, interpret_schema, interpret_tonal,
-                                    interpret_vocabulary)
+                                    interpret_roles, interpret_schema, interpret_theme_build,
+                                    interpret_tonal, interpret_vocabulary)
 from corpus.tools.canonical.decorate_schema import DECO_TABLES, present_tables
 
 logger = logging.getLogger("canonical_interpret")
@@ -47,7 +54,11 @@ INTERPRET_PASS = "interpret"
 # from T6: the work genre comes from `tWork.genre` through `vMovement` (E16), because E11
 # makes the DB authoritative after the build and forbids a standing catalogue join. The
 # layer's rows are keyed on `actuator` rather than a `(track, channel)` label with it.
-INTERPRET_VERSION = "2.0.0"
+# 2.1.0 -- T5's verify tail (findings 0190/0191): `tTheme.role` gains ritornello / episode /
+# countersubject, `tTheme.actuator` is NULL for the movement-scoped episode, and T6 gains the
+# three structural scans that reach the ambiguous tail (bass ostinato, medial bipartition, head
+# returns). Labels move, which is exactly what `run_date` exists to mark.
+INTERPRET_VERSION = "2.1.0"
 
 
 def interpret_all(conn: sqlite3.Connection, *,
@@ -66,7 +77,7 @@ def interpret_all(conn: sqlite3.Connection, *,
         "T3_roles": interpret_roles.build_roles(conn, run_date=run_date),
         "T4_cadences": interpret_cadences.build_cadences(conn, run_date=run_date),
         "T5_cells": interpret_vocabulary.build_cells(conn, run_date=run_date),
-        "T5_themes": interpret_vocabulary.build_themes(conn, run_date=run_date),
+        "T5_themes": interpret_theme_build.build_themes(conn, run_date=run_date),
         "T6_classes": interpret_classes.build_classes(conn, run_date=run_date),
     }
     logger.info("interpret: %d canonical movements, run_date %s", movements, run_date)

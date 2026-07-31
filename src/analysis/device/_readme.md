@@ -9,7 +9,10 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 - `device_probe.py`, `device_labels.py`, `decorate_workset.py` — decorate one piece or a whole
   work-set for discovery.
 - `deco_context.py`, `db_structured.py` — the structured intermediate, with per-note offsets.
-- `decorated_read.py`, `discovery_io.py` — read back the committed decorated/discovery artefacts.
+- `decorated_read.py`, `discovery_io.py` — read back a decorated `.txt` set and a
+  discovery-schema JSON. Both paths are caller arguments: the committed
+  `analysis/discovery/<workset>/` trees were deleted with the corpus rebuild (bach.db ids), so
+  there is deliberately no work-set-name default that could resolve to a path which cannot exist.
 
 **Part 2 — DETECT**
 
@@ -38,7 +41,7 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 ## Outputs
 
 - One decorated `.txt` per piece.
-- `discovery_raw.json` and the per-work-set catalogue.
+- A discovery-schema JSON per slice (the DETECT pass writes `runs/<label>/detected_raw.json`).
 - `figure_recipes.yaml` + `figure_recipes.evidence.json`.
 - The relations grammar JSON, the per-type device-schedule grammar files, mined
   `span_beats` JSON, and detector acceptance scores.

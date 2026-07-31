@@ -2,8 +2,8 @@
 id: 0203
 slug: durationdoubt-null-is-an-unnamed-third-state
 severity: medium
-disposition: open
-scope: gestures/tools/bach_clean, docs/Tier3_Design
+disposition: wontfix
+scope: src/corpus/tools/canonical
 rules: [D003, E007]
 blocked_by: []
 ---
@@ -96,6 +96,39 @@ not on `= 0`.
 
 ## Context
 
-Found while documenting the schema in `gestures/corpus/bach_clean.md` (@07a3872): the column
-was gone through field by field and the NULL block did not match the column's name. Successor
-to the requantise project (#0194, #0201).
+Found while documenting the schema of the cleaning fork's corpus (@07a3872): the column was gone
+through field by field and the NULL block did not match the column's name. Successor to the
+requantise project (#0194, #0201).
+
+## Resolution — WONTFIX (operator ruling 2026-07-31)
+
+The corpus this describes no longer exists: `bach_clean.db` was deleted with its build and its
+schema doc, so the repro cannot be run and the 196 affected pieces are not in any live artefact.
+The canonical corpus closed the defect class structurally, so no code was written for it here —
+hence `wontfix` rather than `implemented`.
+
+`canonical.db` reaches the same end this finding demanded (*name it, certify it, document it*) by
+a different route: rather than inventing a third value, the NULL is **licensed against the fact
+that explains it**.
+
+- **Named.** `certify_fields.py` declares
+  `_r("tNote", "durationDoubt", licence="x.quantise_stamp IS NULL", domain="x.durationDoubt IN
+  (0,1)")`. The NULL is legal on exactly the notes the quantise pass never touched, and illegal
+  everywhere else — so it is an absent FACT with a stated reason, not the side effect of not
+  writing that this finding condemned.
+- **Certified.** That licence is invariant 11, and invariant 8 independently asserts no `Duration`
+  exists without a `quantise_stamp`. The pair is what makes the licence non-vacuous: a note cannot
+  carry a length and also claim recovery never ran.
+- **Documented, and the consumer rule inverted.** The trap here was that `durationDoubt = 0` read
+  as "clean" while admitting the unrepaired block. In `canonical.db` the doubtful population is
+  27.16% and `durationDoubt = 1` names it exactly, so `= 0` IS the honest filter — and CLAUDE.md
+  states it in those words, with `vNoteStrict` withholding precisely those durations for a
+  consumer that would rather not remember.
+
+The finding's proposal (1) — a `2` or a sibling `durationSource` column — was therefore NOT
+adopted, and deliberately: the successor's licence expresses the same three states without adding
+a column whose value could itself go unwritten.
+
+**Still true and worth keeping in view:** a NULL whose meaning rides on an absence is a defect,
+and the reason this one is safe is that a checker rejects it, not that a document explains it.
+That is the transferable half of this finding.

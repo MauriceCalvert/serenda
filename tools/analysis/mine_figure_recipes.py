@@ -1,11 +1,15 @@
 """Driver (IO shell) for item-1 figure-recipe mining.
 
-Reads the committed discovery + decorated `.txt` of a workset, runs the pure `figure_mine.mine`,
-and writes the regenerable deliverable under `runs/<workset>/`: `figure_recipes.yaml` (the enriched
-recipes) + `figure_recipes.evidence.json` (n, self-keep, confusion, coverage, subdivision). This is
-an ANALYSIS deliverable -- it does NOT touch the live `data/grammars/.../base_recipes.yaml`.
+Reads a discovery JSON + its decorated `.txt` set, runs the pure `figure_mine.mine`, and writes
+the regenerable deliverable under `runs/<name>/`: `figure_recipes.yaml` (the enriched recipes) +
+`figure_recipes.evidence.json` (n, self-keep, confusion, coverage, subdivision). This is an
+ANALYSIS deliverable -- it does NOT touch the live `data/grammars/.../base_recipes.yaml`.
 
-  python tools/analysis/mine_figure_recipes.py [--workset wtc_prelude]
+Both inputs are REQUIRED. They used to be resolved from a `--workset` name against the committed
+`analysis/discovery/<workset>/` tree, which was deleted with the corpus rebuild (bach.db piece
+ids), so a name-shaped default could only ever name a path that does not exist (L021).
+
+  python tools/analysis/mine_figure_recipes.py --discovery <discovery.json> --decorated <dir>
 """
 from __future__ import annotations
 
@@ -19,10 +23,10 @@ from analysis.device import discovery_io, figure_mine, figure_recipes
 _PKG = Path(analysis.__file__).resolve().parent   # the installed analysis/ package
 
 
-def run(workset: str) -> tuple:
-    pieces = discovery_io.load_discovery(workset)
-    recipes, evidence = figure_mine.mine(pieces, discovery_io.load_decorated(workset))
-    out = _PKG / "runs" / workset
+def run(discovery: Path, decorated: Path, name: str) -> tuple:
+    pieces = discovery_io.load_discovery(discovery)
+    recipes, evidence = figure_mine.mine(pieces, discovery_io.load_decorated(decorated))
+    out = _PKG / "runs" / name
     out.mkdir(parents=True, exist_ok=True)
     (out / "figure_recipes.yaml").write_text(figure_recipes.emit_yaml(recipes), encoding="utf-8")
     (out / "figure_recipes.evidence.json").write_text(
@@ -32,9 +36,14 @@ def run(workset: str) -> tuple:
 
 if __name__ == "__main__":                                   # CLI entry (L016: print only here)
     ap = argparse.ArgumentParser(description="Mine figure realization recipes (item 1).")
-    ap.add_argument("--workset", default="wtc_prelude")
+    ap.add_argument("--discovery", type=Path, required=True,
+                    help="discovery-schema JSON; tools/analysis/analyse.py writes one as "
+                         "src/analysis/runs/<label>/detected_raw.json")
+    ap.add_argument("--decorated", type=Path, required=True,
+                    help="directory of decorated .txt pieces the discovery labelled")
+    ap.add_argument("--name", default="figure_recipes", help="label for the run dir")
     ns = ap.parse_args()
-    _recipes, _evidence, _out = run(ns.workset)
+    _recipes, _evidence, _out = run(ns.discovery, ns.decorated, ns.name)
     _cov = _evidence["_global"]["coverage"]
     print(f"wrote {_out / 'figure_recipes.yaml'}")
     print(f"coverage {_cov['coverage_pct']}%  ({_cov['covered_cells']} covered / "

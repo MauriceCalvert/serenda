@@ -2,8 +2,8 @@
 id: 0192
 slug: suite-occasion-is-an-assembly-not-a-movement
 severity: medium
-disposition: open
-scope: gestures/tools/bach_clean
+disposition: wontfix
+scope: src/corpus/tools/canonical
 rules: []
 blocked_by: []
 ---
@@ -57,3 +57,28 @@ movement boundaries (a single movement can change metre), so a seam-guess split 
 8000-note file is a correctness risk, not undertaken. **29 are single movements whose MIDI
 has no `<movement>` tag** -- the movement is genuinely undetermined, so they honestly stay
 `suite`. Disposition stays open for the container-split; the naming half is done.
+
+## Resolution — WONTFIX (operator ruling 2026-07-31)
+
+The corpus this describes no longer exists: `bach_clean.db` was deleted with its build, so the
+repro above cannot be run. The defect class is closed **by construction** in the successor rather
+than fixed, which is why this is `wontfix` and not `implemented` — no code was written for it.
+
+Two independent structural changes each make `occasion='suite'` unreachable:
+
+- **`suite` is not in the occasion vocabulary at all.** `interpret_occasion._FORMS` is the single
+  form-word table, and `suite` is absent from it, so `form_term` cannot return it from a title.
+- **A container genre yields no occasion.** `suite` IS in `interpret_occasion._CONTAINERS`, and
+  `occasion()` returns `None` for a container genre rather than reading it as the movement's form
+  — the finding's option (b), taken as the default. Those movements carry `tMovementClass.occasion
+  IS NULL` and land in the verify tail, counted in invariant 14's report ("N movements with no
+  stated occasion") rather than polluting a per-genre statistic.
+
+The container-split half (option (a)) also stopped being this finding's problem. Under the entity
+model a movement belongs to its FILE (E2) and `tMovement.ordinal` is its position in the WORK
+(E18), so a multi-movement file is a modelled fact with a named boundary authority, not an
+un-splittable blob wearing one occasion. A file the loader cannot resolve is refused into
+`tFileReject` with a stated reason (invariant 9), never stored under a guess.
+
+What is NOT claimed: that every such movement now gets its right dance. It does not — it gets
+`None`, honestly, which is the whole of what this finding asked for on the statistics side.

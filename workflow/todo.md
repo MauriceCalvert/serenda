@@ -57,8 +57,9 @@ question §8a leaves open for the operator (whether a pin may name a junk encodi
 Spec: **`docs/Tier3_Design/canonical_corpus_spec.md`**. Population design for phases
 1–2 and 4–6: **`docs/Tier3_Design/canonical_corpus_population.md`**. The predecessor projects
 are CLOSED, not pending: the requantisation project completed 2026-07-27 (all six
-steps, @7e49f8e) and was retired the next day together with `bach_clean.db` and its
-whole pipeline (d8fe888); `requantisation_spec.md` is deleted — do not look for it.
+steps, @7e49f8e) and was retired the next day together with the cleaning fork's derived
+corpus and its whole pipeline (d8fe888); `requantisation_spec.md` is deleted — do not
+look for it.
 Its two survivals live on: the duration-from-IOI method (now the quantise pass) and
 the WAL/backup-API lesson.
 
@@ -158,7 +159,7 @@ on `sourceFile`; (d) stamp the regenerated artefacts. **Two operator decisions b
 parts of this** — whether *"decoration comes later"* was meant to cover `features.py` +
 `form_digest` (§13 listed them under the decoration stack in error), and whether the
 inert `analysis/decoration/` + `analysis/interpret/` stack (~2,800 lines, reads the
-deleted `bach_clean.db`) is revived over canonical or deleted.
+retired cleaning fork's deleted corpus) is revived over canonical or deleted.
 
 ## Shelved (tried hard, failed)
 

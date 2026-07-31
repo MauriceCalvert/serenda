@@ -86,21 +86,22 @@ Do NOT simply commit the regenerated files. Two decisions come first, and the se
 make the first moot:
 
 1. **Confirm the current metres.** The re-run is only as good as `vPiece.TimeNum/TimeDen`,
-   which is the very field that silently changed once already. `bach_clean.db` carries
-   MIDI-authoritative per-change time signatures (`67a01a3`); `bach.db` does not.
+   which is the very field that silently changed once already. The repaired corpus derived
+   by the (now retired) cleaning fork carried MIDI-authoritative per-change time signatures
+   (`67a01a3`); `bach.db` does not.
 2. **Prefer re-deriving from the repaired corpus** (#0201 step 4). Regenerating against
    `bach.db` refreshes `bars` while leaving the grammar mined from 217,713 displaced
    onsets. The gate added for #0201 currently refuses that route by design -- the
-   `bach_prelude` discovery covers 7 pieces `bach_clean.db` does not hold -- so the
-   discovery must be re-derived against the clean corpus first (`analysis.device.analyse
-   --workset ... --db bach_clean.db`).
+   `bach_prelude` discovery covers 7 pieces that repaired corpus did not hold -- so the
+   discovery must be re-derived against the repaired corpus first (`analysis.device.analyse
+   --workset ... --db <repaired>.db`).
 
 A regeneration that is not preceded by (1) would re-commit whatever the metadata says
 today, with no more evidence than the values it replaces.
 
 ## Update 2026-07-28 -- both fix routes now run through canonical.db
 
-`bach_clean.db` -- the Fix's metre-confirmation source (1) and preferred re-derivation
+That repaired corpus -- the Fix's metre-confirmation source (1) and preferred re-derivation
 target (2) -- was retired and DELETED the same day this finding landed
 (canonical_corpus_spec.md §, commit d8fe888). The committed grammars are therefore
 FROZEN as they stand (spec S12 transitional freeze) and regenerate -- with

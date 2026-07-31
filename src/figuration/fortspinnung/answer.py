@@ -19,8 +19,8 @@ from checker.piece_checker import is_parallel_perfect_pair
 from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder
+from figuration.fortspinnung.grain import SIXTEENTH
 
-_SIXTEENTH: Fraction = Fraction(1, 16)
 # The parallel-perfect veto dominates so PP is ~0 by construction; the echo pull
 # (follow the lead's direction -> idiomatic parallel 3rds/6ths) outranks smoothness.
 _W_PARALLEL: int = 100
@@ -56,10 +56,10 @@ def _follower_durations(intensity: str, span: Fraction) -> list[Fraction]:
     2-note dyad on the 16th grid (the extra 16th on the earlier note)."""
     if intensity == "held":
         return [span]
-    assert span >= 2 * _SIXTEENTH, (
+    assert span >= 2 * SIXTEENTH, (
         f"a sparse (2-note) follower needs span >= 2/16, got {span}; use held for a shorter chord"
     )
-    k = int(span / _SIXTEENTH)
+    k = int(span / SIXTEENTH)
     base, extra = divmod(k, 2)
     return [Fraction(base + (1 if j < extra else 0), 16) for j in range(2)]
 
@@ -155,7 +155,7 @@ def render_answer(
     t: Fraction = onset
     for j, d in enumerate(_follower_durations(intensity, span)):
         lead_now = lead_at(t)
-        window = [lead_at(t + Fraction(k, 16)) for k in range(max(1, int(d / _SIXTEENTH)))]
+        window = [lead_at(t + Fraction(k, 16)) for k in range(max(1, int(d / SIXTEENTH)))]
         cands = _own_side(ladder, window, high_follower)  # no voice crossing
         if j == 0 and pin_pc is not None:
             cands = [m for m in cands if m % 12 == pin_pc]
@@ -171,5 +171,5 @@ def render_answer(
         events.append(PeriodEvent(t, d, rung, voice))
         foll_prev = rung
         t += d
-        lead_before = lead_at(t - _SIXTEENTH)
+        lead_before = lead_at(t - SIXTEENTH)
     return events, foll_prev, lead_mids[-1]

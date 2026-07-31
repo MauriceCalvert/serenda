@@ -5,23 +5,31 @@ The reusable dataset **and** the working spine of the new composer architecture 
 its replacement: **mine a genre's grammar into YAML, run it through one general executor.**
 That is A002 (one engine) + A003 (rules are data) made real.
 
-**Freeze note (2026-07-28, canonical_corpus_spec.md §12):** `bach.db` — the corpus every
-diagram and id below refers to — is retired read-only, and every artefact mined from it
-(discovery JSONs, catalogues, grammars) is FROZEN: usable as it stands, never
-re-mined. Regeneration happens against `corpus/canonical.db` once it lands,
-with re-keyed movement ids and a corpus-provenance stamp. Do not re-run the analyser
-pipeline against `bach.db`.
+> **RESULTS WITHDRAWN — this document is METHOD ONLY.**
+>
+> Every measurement below was made against `bach.db`, which is retired read-only
+> (canonical_corpus_spec.md §12). The Bach corpus is now `corpus/canonical.db`, rebuilt on the
+> entity model with **re-keyed movement ids**: a `bach.db` piece id resolves to a *different*
+> movement there, silently, because it is present. So the mined artefacts were not frozen for
+> later reuse — they were **deleted**, and the corpus-provenance gate refuses any that survive
+> elsewhere. The committed `analysis/discovery/` and `analysis/reference/` trees this document
+> catalogued are gone.
+>
+> The **method** — the three categories, the analyser⇄executor duality, the round-trip gate —
+> stands. Every **number** is struck through until it is re-measured against `canonical.db`.
+> Do not quote one as current, and do not re-run the analyser pipeline against `bach.db`.
 
 ## Architecture (analyser ⇄ executor over one YAML contract)
 
 ```
-corpus (bach.db) ──ANALYSER──▶ grammar.yaml ──EXECUTOR──▶ notes
-                    (decompiler)               (VM)          ▲
-                                                             └ PLANNER calls the executor
+corpus (canonical.db) ──ANALYSER──▶ grammar.yaml ──EXECUTOR──▶ notes
+                        (decompiler)               (VM)          ▲
+                                                                 └ PLANNER calls the executor
 ```
-- **Analyser** = three moves: **decorate** (`analysis/device_probe.py`) → **discover**
-  figures/devices/rules (model pattern-matching, a workflow) → **relations**
-  (`analysis/device_relations.py`) → `grammar.yaml`.
+- **Analyser** = three moves: **decorate** (`analysis/device/device_probe.py`) → **detect or
+  discover** figures/devices/rules (`analysis/device/detect.py` deterministically, or a model
+  pattern-matching workflow) → **relations** (`analysis/device/device_relations.py`) →
+  `grammar.yaml`.
 - **Executor** = a VM with a fixed instruction set (figure-realization primitives, device
   harmony ops, rule constraint-checkers); the YAML binds discovered vocabulary to it with
   mined weights. One engine, genre-agnostic.
@@ -40,28 +48,35 @@ Specs: `docs/Tier3_Design/device_analyser.md` (the 3-category method + naming sc
   metricConsonance, roleBraid, subjectTail.
 
 ## Contents
-- `corpus/corpus_ids.json` — the 54 curated keyboard preludes (WTC mode-balanced + little
-  preludes; organ/chorale/fugue excluded). bach.db piece ids.
-- `decorated_samples/decor_784_Am_invention.txt`, `decor_780_Fm_invention.txt` — worked
-  Part-1 decorations (the two pieces walked through by hand).
-- `discovery/discovery_raw.json` — per-piece discovered figures/devices/rules + `.x` frontier.
-- `discovery/catalogue.json` / `.md` — the aggregated catalogue (each item: total, maj, min).
-- `discovery/grammar.json` — the **relations**: chronology, hierarchy, device→device
-  schedule (Markov), figure-order-within-device. Emitted by `device_relations.py`.
-- `proof/` — the two-sided proof: `grammar_min.yaml` (a tiny hand-written grammar),
-  `grammar_executor.py` (minimal VM), `roundtrip.py` (recovers the grammar from the notes),
-  `out.note`. `python analysis/proof/roundtrip.py` prints a PASS ledger.
-- `reference/bach_2voice_texture_analysis.json`, `fortspinnung_machinery_study.json` — prior
-  analyses kept for reuse.
 
-## Headline results
+Only the proof survives as committed data. The former `corpus_ids.json` (54 curated bach.db
+piece ids), the worked `decorated_samples/`, the whole `discovery/` tree (`discovery_raw.json`,
+`catalogue.json`/`.md`, `grammar.json`, the frontier map) and the `reference/` studies were
+DELETED with the corpus rebuild — see the banner above.
+
+- `../proof/` — the two-sided proof: `grammar_min.yaml` (a tiny hand-written grammar),
+  `tools/analysis/grammar_executor.py` (minimal VM), `tools/analysis/roundtrip.py` (recovers the
+  grammar from the notes), `out.note`. It is corpus-independent — a hand-written grammar
+  executed and recovered — which is why it survived the rebuild.
+
+To rebuild the deleted inputs, DETECT a slice of `canonical.db`:
+`python tools/analysis/analyse.py --name <label> [--catalog BWV --numbers ...]` writes
+`src/analysis/runs/<label>/detected_raw.json` in the discovery schema, and every downstream tool
+takes that path as a required argument.
+
+## Headline results — WITHDRAWN (measured on the retired bach.db)
+
+The three claims below were the analyser's findings over 54 `bach.db` preludes. They are kept
+as the shape of the result the method produces — **not** as current measurements; the numbers are
+struck through and must be re-derived against `canonical.db` before being quoted anywhere.
+
 - Core vocabulary is small and **mostly mode-independent**: 3 near-universal rules
-  (`metricConsonance` 53/54, `roleBraid` 49/54, `subjectTail`), ~8 figures, ~8 devices.
+  (`metricConsonance` ~~53/54~~, `roleBraid` ~~49/54~~, `subjectTail`), ~8 figures, ~8 devices.
 - **Mode is a weighting, not a separate grammar** — minor concentrates chromatic/suspension/
   Picardy; major concentrates continuous figuration.
 - **Grammar relations** hold: a chronological phase arc (**state → develop → close**), a
-  hierarchy (**rules govern ▸ devices contain figures 71% ▸ figures**), a device Markov schedule
-  (`D.close` → END at 96%), and a fixed figure-order inside each device.
+  hierarchy (**rules govern ▸ devices contain figures ~~71%~~ ▸ figures**), a device Markov
+  schedule (`D.close` → END at ~~96%~~), and a fixed figure-order inside each device.
 
 ## The schedule model (operator 2026-07-14 — locked)
 
@@ -81,12 +96,20 @@ variety. See `docs/Tier3_Design/grammar_yaml_schema.md` §schedule.
 2. **Grow the executor** — add the `oscillate`/`suspend` primitives, real harmonic ops, and
    the **two-live-voice counterpoint core** (the rules as real constraints, not `16-vs-1`).
 3. **Single-pass analyser + banalyser integration** — read→decorate→**detect**→relations→
-   `grammar.yaml`, folded in beside `form_digest`/`opening`; `corpus_ids` → a workset yaml.
-4. **Re-run discovery with a rule-SCOPE question** — the current catalogue's rules are
-   provisionally all `global`; some are phase/device-local (Picardy, suspension-chain).
-5. **Widen genres** — run on Scarlatti sonatas, Corelli allegros, etc. (one YAML each).
+   `grammar.yaml`, folded in beside `form_digest`/`opening`. DONE: it is phase 6 of
+   `tools\analyse.cmd`, and the slice is addressed by catalogue rather than by a work-set file.
+4. **Re-run discovery with a rule-SCOPE question** — the catalogue's rules were provisionally all
+   `global`; some are phase/device-local (Picardy, suspension-chain).
+5. **Widen genres** — run on Scarlatti sonatas, Corelli allegros, etc. (one YAML each). Blocked:
+   the engine's selection reads `vMovement`, which only `canonical.db` has.
+
+**0. Re-measure everything against `canonical.db`** — it precedes all of the above. Nothing in
+this document is a live number until it does.
 
 ## Reproduce
-- Decorate: `python tools/analysis/device_probe_cli.py <id> auto`.
-- Relations: `python tools/analysis/device_relations_cli.py --workset bach_prelude --discovery analysis/discovery/bach_prelude/discovery_raw.json`.
-- Proof round-trip: `python analysis/proof/roundtrip.py`.
+- DETECT a slice: `python tools/analysis/analyse.py --name <label> [--catalog BWV --numbers ...]`
+  → `src/analysis/runs/<label>/detected_raw.json`.
+- Decorate one piece: `python tools/analysis/device_probe_cli.py <id> auto`.
+- Relations: `python tools/analysis/device_relations_cli.py --discovery src/analysis/runs/<label>/detected_raw.json`
+  (`--discovery` is required — there is no committed discovery left to default to).
+- Proof round-trip: `python tools/analysis/roundtrip.py`.

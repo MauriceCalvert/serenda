@@ -35,9 +35,9 @@ from figuration.fortspinnung.bass_veto import interior_clear, seat_clear
 from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder, seat_on_pc
+from figuration.fortspinnung.grain import SIXTEENTH
 from figuration.fortspinnung.voicing import Spread
 
-_SIXTEENTH: Fraction = Fraction(1, 16)
 _BAR_WHOLE: Fraction = Fraction(1)   # a 4/4 bar -- the pedal-oscillation grain
 # Note counts per chord for the fixed intensities; ``running`` fills the grid.
 _FIXED_COUNT: dict[str, int] = {"sparse": 2, "broken": 3}
@@ -93,7 +93,7 @@ def _seat_index(
 
 def sixteenths_in(span: Fraction) -> int:
     """The whole number of 16ths in *span* (the bass shares the 16th grid)."""
-    k = span / _SIXTEENTH
+    k = span / SIXTEENTH
     assert k.denominator == 1, f"span {span} is not a whole number of 16ths"
     return int(k)
 
@@ -146,7 +146,7 @@ def _broken_pitches(
             idx = pref
         else:
             idx = interior_clear(ladder, idx, pref, direction,
-                                 lead_at(max(onset, t - _SIXTEENTH)), out[-1], lead_at(t))
+                                 lead_at(max(onset, t - SIXTEENTH)), out[-1], lead_at(t))
         out.append(ladder[idx])
         t += durations[k]
     return out
