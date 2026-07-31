@@ -2,7 +2,7 @@
 id: 218
 slug: catalogue-movement-records-cannot-reach-a-family-work
 severity: medium
-disposition: open
+disposition: implemented
 scope: corpus/tools/canonical/work_identify
 rules: []
 blocked_by: []
@@ -90,3 +90,31 @@ not change. Give the movement consumer the inverse of D2:
 
 Whatever is chosen, write it into `canonical_corpus_population.md` beside D2 — the rule is
 missing from the design, not just from the code.
+
+## Resolution
+
+Dissolved 2026-07-31 on `s/entity-model`, by removing the problem rather than bridging it.
+
+The finding asked for the inverse of D2: try `(catalog_number, variant)`, fall back to the
+family work, assert on anything else. That rule is no longer writable, because neither
+side of it exists.
+
+**The catalogue has no version keys left.** E12 rules that versions are not a work-level
+entity -- where two files genuinely encode different readings they are already two files
+with their own movements, and the reading is a property of the transcription. So the 139
+dotted-version work rows collapsed onto their number when the file was reshaped, and a
+movement record can only ever write `997/5`.
+
+**D2's family work has no work to do**, so `work_identify._family_work` is deleted and
+`resolve_work` is a plain lookup. Its two checks in `canonical_rulings_test` went with it
+rather than being rewritten: a test that pins retired behaviour argues for restoring it.
+
+The measurement that made this finding urgent is now zero by construction rather than by
+policy: no `tWork` row carries a variant, so there is no such thing as a versioned work
+holding no movements, and the 147 movements the finding counted as unreachable are
+reachable by the only key the catalogue can write.
+
+The finding's own warning was the reason to settle it before writing a consumer -- "a
+title pass built on the obvious join silently drops 147 movements, and silence is the
+failure mode". The title pass is now being written against a catalogue where the obvious
+join is the correct one.

@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" width="1400" height="900"
+     font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+     role="img" aria-label="Entity-relationship diagram of the canonical corpus: note belongs to actuator, actuator to movement, movement to file, file to work.">
+  <title>Canonical corpus — entity model</title>
+  <desc>Seven entities on one chain — note to actuator to movement to file to work — with a
+  catalogue/composer identity pair, an instrument lookup, and five relations that carry
+  optional facts. Row counts are projections computed from corpus/canonical.db.</desc>
+
+  <style>
+    :root {
+      --bg:      #ffffff;
+      --ink:     #16181b;
+      --dim:     #6c6f76;
+      --box:     #fbfaf8;
+      --head:    #ece7de;
+      --line:    #b3aea4;
+      --spine:   #8a5c2e;
+      --spinebg: #f4e9dc;
+      --aux:     #4a6b7c;
+      --auxbg:   #e6eef2;
+      --key:     #8a5c2e;
+      --dash:    #9aa0a8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:      #16181b;
+        --ink:     #e9e7e2;
+        --dim:     #979ca4;
+        --box:     #212429;
+        --head:    #2e3238;
+        --line:    #4b5058;
+        --spine:   #d3a066;
+        --spinebg: #2f2820;
+        --aux:     #86b4c9;
+        --auxbg:   #1e2a31;
+        --key:     #d3a066;
+        --dash:    #767c85;
+      }
+    }
+    .bg    { fill: var(--bg); }
+    .h1    { fill: var(--ink); font-size: 21px; font-weight: 650; }
+    .h2    { fill: var(--dim); font-size: 13px; }
+    .box   { fill: var(--box); stroke: var(--line); stroke-width: 1.2; }
+    .hdr   { fill: var(--head); stroke: var(--line); stroke-width: 1.2; }
+    .hdrS  { fill: var(--spinebg); stroke: var(--spine); stroke-width: 1.4; }
+    .boxS  { fill: var(--box); stroke: var(--spine); stroke-width: 1.4; }
+    .hdrA  { fill: var(--auxbg); stroke: var(--aux); stroke-width: 1.2; }
+    .boxA  { fill: var(--box); stroke: var(--aux); stroke-width: 1.2; }
+    .tname { fill: var(--ink); font-size: 13.5px; font-weight: 640; }
+    .tnums { fill: var(--dim); font-size: 11px; text-anchor: end; }
+    .fld   { fill: var(--ink); font-size: 11.5px; }
+    .fkey  { fill: var(--key); font-size: 11.5px; }
+    .note  { fill: var(--dim); font-size: 10.5px; font-style: italic; }
+    .edge  { stroke: var(--spine); stroke-width: 1.6; fill: none; }
+    .edgeA { stroke: var(--aux);   stroke-width: 1.3; fill: none; }
+    .edgeD { stroke: var(--dash);  stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+    .card  { fill: var(--dim); font-size: 10.5px; }
+    .lgd   { fill: var(--dim); font-size: 11.5px; }
+    .lgdb  { fill: var(--ink); font-size: 11.5px; font-weight: 640; }
+  </style>
+
+  <defs>
+    <marker id="a-spine" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            orient="auto-start-reverse">
+      <path d="M0,0.6 L10,5 L0,9.4 z" fill="var(--spine)"/>
+    </marker>
+    <marker id="a-aux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5"
+            orient="auto-start-reverse">
+      <path d="M0,0.6 L10,5 L0,9.4 z" fill="var(--aux)"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1400" height="900"/>
+
+  <text class="h1" x="40" y="40">Canonical corpus — entity model</text>
+  <text class="h2" x="40" y="63">note → actuator → movement → file → work. One path, and every arrow on it is a foreign key.</text>
+
+  <!-- ============================ identity band ============================ -->
+  <g>
+    <rect class="box" x="40" y="96" width="190" height="64" rx="4"/>
+    <path class="hdr" d="M40,100 a4,4 0 0 1 4,-4 h182 a4,4 0 0 1 4,4 v20 h-190 z"/>
+    <text class="tname" x="52" y="114">tComposer</text>
+    <text class="tnums" x="218" y="114">≈ 4</text>
+    <text class="fld"   x="52" y="136">ID</text>
+    <text class="fld"   x="52" y="152">name</text>
+  </g>
+
+  <g>
+    <rect class="box" x="288" y="96" width="212" height="64" rx="4"/>
+    <path class="hdr" d="M288,100 a4,4 0 0 1 4,-4 h204 a4,4 0 0 1 4,4 v20 h-212 z"/>
+    <text class="tname" x="300" y="114">tCatalog</text>
+    <text class="tnums" x="488" y="114">≈ 5</text>
+    <text class="fld"   x="300" y="136">catalog <tspan class="note">PK</tspan></text>
+    <text class="fkey"  x="300" y="152">composer → tComposer</text>
+  </g>
+
+  <g>
+    <rect class="boxS" x="560" y="96" width="258" height="198" rx="4"/>
+    <path class="hdrS" d="M560,100 a4,4 0 0 1 4,-4 h250 a4,4 0 0 1 4,4 v22 h-258 z"/>
+    <text class="tname" x="572" y="115">tWork</text>
+    <text class="tnums" x="806" y="115">≈ 511</text>
+    <text class="fld"   x="572" y="139">ID</text>
+    <text class="fkey"  x="572" y="155">catalog → tCatalog</text>
+    <text class="fld"   x="572" y="171">catalog_number</text>
+    <text class="fld"   x="572" y="187">title</text>
+    <text class="fld"   x="572" y="203">section</text>
+    <text class="fld"   x="572" y="219">genre</text>
+    <text class="fld"   x="572" y="235">work_key</text>
+    <text class="fld"   x="572" y="251">scoring</text>
+    <text class="fld"   x="572" y="267">composed</text>
+    <text class="note"  x="572" y="285">UNIQUE (catalog, catalog_number)</text>
+  </g>
+
+  <!-- catalog identity edges -->
+  <path class="edge" d="M288,128 H236" marker-end="url(#a-spine)"/>
+  <text class="card" x="248" y="122">n · 1</text>
+  <path class="edge" d="M560,128 H506" marker-end="url(#a-spine)"/>
+  <text class="card" x="518" y="122">n · 1</text>
+
+  <!-- ============================ the chain ============================ -->
+  <g>
+    <rect class="boxS" x="40" y="330" width="266" height="180" rx="4"/>
+    <path class="hdrS" d="M40,334 a4,4 0 0 1 4,-4 h258 a4,4 0 0 1 4,4 v22 h-266 z"/>
+    <text class="tname" x="52" y="349">tFile</text>
+    <text class="tnums" x="294" y="349">≈ 1,834</text>
+    <text class="fld"   x="52" y="373">ID</text>
+    <text class="fld"   x="52" y="389">path <tspan class="note">UNIQUE</tspan></text>
+    <text class="fkey"  x="52" y="405">work → tWork <tspan class="note">NOT NULL</tspan></text>
+    <text class="fld"   x="52" y="421">source</text>
+    <text class="fld"   x="52" y="437">sha256</text>
+    <text class="fld"   x="52" y="453">ppq</text>
+    <text class="fld"   x="52" y="469">midi_format</text>
+    <text class="fld"   x="52" y="485">imported</text>
+    <text class="fld"   x="52" y="501">derivation</text>
+  </g>
+  <text class="note" x="40" y="524">one MIDI file somebody made; it holds movements of exactly one work</text>
+
+  <g>
+    <rect class="boxS" x="356" y="330" width="292" height="262" rx="4"/>
+    <path class="hdrS" d="M356,334 a4,4 0 0 1 4,-4 h284 a4,4 0 0 1 4,4 v22 h-292 z"/>
+    <text class="tname" x="368" y="349">tMovement</text>
+    <text class="tnums" x="636" y="349">≈ 1,881</text>
+    <text class="fld"   x="368" y="373">ID</text>
+    <text class="fkey"  x="368" y="389">file → tFile</text>
+    <text class="fld"   x="368" y="405">ordinal <tspan class="note">position in the WORK</tspan></text>
+    <text class="fld"   x="368" y="421">ordinal_authority</text>
+    <text class="fld"   x="368" y="437">title</text>
+    <text class="fld"   x="368" y="453">title_authority</text>
+    <text class="fld"   x="368" y="469">genre</text>
+    <text class="fld"   x="368" y="485">time_num · time_den</text>
+    <text class="fld"   x="368" y="501">metre_authority</text>
+    <text class="fld"   x="368" y="517">key_sig</text>
+    <text class="fld"   x="368" y="533">preferred</text>
+    <text class="fld"   x="368" y="549">preference_reason</text>
+    <text class="fld"   x="368" y="565">derivation</text>
+    <text class="note"  x="368" y="583">UNIQUE (file, ordinal)</text>
+  </g>
+  <text class="note" x="356" y="612">a movement lives in exactly one file</text>
+
+  <g>
+    <rect class="boxS" x="700" y="330" width="212" height="102" rx="4"/>
+    <path class="hdrS" d="M700,334 a4,4 0 0 1 4,-4 h204 a4,4 0 0 1 4,4 v22 h-212 z"/>
+    <text class="tname" x="712" y="349">tActuator</text>
+    <text class="tnums" x="900" y="349">≈ 8,178</text>
+    <text class="fld"   x="712" y="373">ID</text>
+    <text class="fkey"  x="712" y="389">movement → tMovement</text>
+    <text class="fld"   x="712" y="405">ordinal</text>
+    <text class="note"  x="712" y="423">UNIQUE (movement, ordinal)</text>
+  </g>
+  <text class="note" x="700" y="452">one producer of sound — a hand,</text>
+  <text class="note" x="700" y="466">a manual, a pedalboard, a player</text>
+  <text class="note" x="700" y="484">ordinal is MIDI order, not register</text>
+
+  <g>
+    <rect class="boxS" x="962" y="330" width="216" height="228" rx="4"/>
+    <path class="hdrS" d="M962,334 a4,4 0 0 1 4,-4 h208 a4,4 0 0 1 4,4 v22 h-216 z"/>
+    <text class="tname" x="974" y="349">tNote</text>
+    <text class="tnums" x="1166" y="349">≈ 3,687,677</text>
+    <text class="fld"   x="974" y="373">ID</text>
+    <text class="fkey"  x="974" y="389">actuator → tActuator</text>
+    <text class="fld"   x="974" y="405">midiNote</text>
+    <text class="fld"   x="974" y="421">velocity</text>
+    <text class="fld"   x="974" y="437">onset_tick <tspan class="note">GIVEN</tspan></text>
+    <text class="fld"   x="974" y="453">release_tick <tspan class="note">gate</tspan></text>
+    <text class="fld"   x="974" y="469">Offset</text>
+    <text class="fld"   x="974" y="485">Duration</text>
+    <text class="fld"   x="974" y="501">bar · beat</text>
+    <text class="fld"   x="974" y="517">durationDoubt</text>
+    <text class="fld"   x="974" y="533">derivation</text>
+  </g>
+  <text class="note" x="962" y="581">no movement key: &#8220;a note belongs to one</text>
+  <text class="note" x="962" y="595">movement&#8221; is structural, not asserted</text>
+
+  <!-- chain edges -->
+  <path class="edge" d="M172,330 V312 H720 V300" marker-end="url(#a-spine)"/>
+  <text class="card" x="440" y="308">n · 1</text>
+  <path class="edge" d="M356,404 H312" marker-end="url(#a-spine)"/>
+  <text class="card" x="320" y="398">n · 1</text>
+  <path class="edge" d="M700,372 H654" marker-end="url(#a-spine)"/>
+  <text class="card" x="662" y="366">n · 1</text>
+  <path class="edge" d="M962,372 H918" marker-end="url(#a-spine)"/>
+  <text class="card" x="925" y="366">n · 1</text>
+
+  <!-- ============================ optional-fact relations ============================ -->
+  <g>
+    <rect class="boxA" x="40" y="640" width="266" height="96" rx="4"/>
+    <path class="hdrA" d="M40,644 a4,4 0 0 1 4,-4 h258 a4,4 0 0 1 4,4 v22 h-266 z"/>
+    <text class="tname" x="52" y="659">tFileReject</text>
+    <text class="tnums" x="294" y="659">≈ 50</text>
+    <text class="fld"   x="52" y="683">path <tspan class="note">PK</tspan></text>
+    <text class="fld"   x="52" y="699">sha256</text>
+    <text class="fld"   x="52" y="715">kind</text>
+    <text class="fld"   x="52" y="731">detail</text>
+  </g>
+  <text class="note" x="40" y="754">a file the loader refused, and which rule refused it.</text>
+  <text class="note" x="40" y="768">Keyed by path: a refused file has no tFile row.</text>
+
+  <g>
+    <rect class="boxA" x="356" y="640" width="252" height="80" rx="4"/>
+    <path class="hdrA" d="M356,644 a4,4 0 0 1 4,-4 h244 a4,4 0 0 1 4,4 v20 h-252 z"/>
+    <text class="tname" x="368" y="658">tMovementMetre</text>
+    <text class="tnums" x="596" y="658">≈ 3,718</text>
+    <text class="fkey"  x="368" y="680">movement → tMovement</text>
+    <text class="fld"   x="368" y="696">at_tick</text>
+    <text class="fld"   x="368" y="712">num · den</text>
+  </g>
+  <text class="note" x="356" y="740">metre changes inside a movement. The metre in</text>
+  <text class="note" x="356" y="754">force at the start is on tMovement itself.</text>
+
+  <g>
+    <rect class="boxA" x="660" y="640" width="248" height="64" rx="4"/>
+    <path class="hdrA" d="M660,644 a4,4 0 0 1 4,-4 h240 a4,4 0 0 1 4,4 v20 h-248 z"/>
+    <text class="tname" x="672" y="658">tActuatorInstrument</text>
+    <text class="tnums" x="896" y="658">≈ 4,484</text>
+    <text class="fkey"  x="672" y="680">actuator → tActuator <tspan class="note">PK</tspan></text>
+    <text class="fkey"  x="672" y="696">instrument → tInstrument</text>
+  </g>
+
+  <g>
+    <rect class="box" x="660" y="760" width="248" height="64" rx="4"/>
+    <path class="hdr" d="M660,764 a4,4 0 0 1 4,-4 h240 a4,4 0 0 1 4,4 v20 h-248 z"/>
+    <text class="tname" x="672" y="778">tInstrument</text>
+    <text class="tnums" x="896" y="778">≈ 20</text>
+    <text class="fld"   x="672" y="800">ID</text>
+    <text class="fld"   x="672" y="816">name</text>
+  </g>
+
+  <g>
+    <rect class="boxA" x="962" y="640" width="216" height="64" rx="4"/>
+    <path class="hdrA" d="M962,644 a4,4 0 0 1 4,-4 h208 a4,4 0 0 1 4,4 v20 h-216 z"/>
+    <text class="tname" x="974" y="658">tNoteJunk</text>
+    <text class="tnums" x="1166" y="658">≈ 4,183</text>
+    <text class="fkey"  x="974" y="680">note → tNote <tspan class="note">PK</tspan></text>
+    <text class="fld"   x="974" y="696">reason</text>
+  </g>
+
+  <g>
+    <rect class="boxA" x="962" y="760" width="216" height="64" rx="4"/>
+    <path class="hdrA" d="M962,764 a4,4 0 0 1 4,-4 h208 a4,4 0 0 1 4,4 v20 h-216 z"/>
+    <text class="tname" x="974" y="778">tNoteReleaseDoubt</text>
+    <text class="tnums" x="1166" y="778">≈ 16,765</text>
+    <text class="fkey"  x="974" y="800">note → tNote <tspan class="note">PK</tspan></text>
+    <text class="fld"   x="974" y="816">doubt</text>
+  </g>
+
+  <!-- relation edges -->
+  <path class="edgeA" d="M596,640 V598" marker-end="url(#a-aux)"/>
+  <path class="edgeA" d="M896,640 V438" marker-end="url(#a-aux)"/>
+  <path class="edgeA" d="M784,704 V754" marker-end="url(#a-aux)"/>
+  <path class="edgeA" d="M950,672 H962"/>
+  <path class="edgeA" d="M950,792 H962"/>
+  <path class="edgeA" d="M950,792 V672"/>
+  <path class="edgeA" d="M950,672 V564" marker-end="url(#a-aux)"/>
+  <path class="edgeD" d="M172,640 V532"/>
+  <text class="note" x="182" y="608">no key — the file it names</text>
+  <text class="note" x="182" y="622">was never stored</text>
+
+  <!-- ============================ derivation ============================ -->
+  <g>
+    <rect class="box" x="1224" y="330" width="144" height="96" rx="4"/>
+    <path class="hdr" d="M1224,334 a4,4 0 0 1 4,-4 h136 a4,4 0 0 1 4,4 v20 h-144 z"/>
+    <text class="tname" x="1236" y="348">tDerivation</text>
+    <text class="tnums" x="1356" y="348">≈ 6</text>
+    <text class="fld"   x="1236" y="370">ID</text>
+    <text class="fld"   x="1236" y="386">pass</text>
+    <text class="fld"   x="1236" y="402">version</text>
+    <text class="fld"   x="1236" y="418">ran_at</text>
+  </g>
+  <path class="edgeD" d="M1224,378 H1184"/>
+  <text class="note" x="1224" y="446">every derived row names</text>
+  <text class="note" x="1224" y="460">the pass that wrote it</text>
+
+  <!-- ============================ legend ============================ -->
+  <g>
+    <line x1="40" y1="828" x2="1360" y2="828" stroke="var(--line)" stroke-width="1"/>
+    <rect x="40" y="844" width="22" height="11" rx="2" class="hdrS"/>
+    <text class="lgd" x="72" y="854">the chain — note → actuator → movement → file → work</text>
+    <rect x="470" y="844" width="22" height="11" rx="2" class="hdrA"/>
+    <text class="lgd" x="502" y="854">an optional fact, held as a relation so no NULL carries meaning</text>
+    <rect x="960" y="844" width="22" height="11" rx="2" class="hdr"/>
+    <text class="lgd" x="992" y="854">a lookup</text>
+    <text class="lgdb" x="40" y="876">≈ n</text>
+    <text class="lgd" x="72" y="876">a projected row count — these rules queried against corpus/canonical.db, reporting what it would hold. Not a measurement of a built corpus.</text>
+  </g>
+</svg>

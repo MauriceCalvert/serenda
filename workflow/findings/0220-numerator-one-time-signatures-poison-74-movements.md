@@ -75,3 +75,60 @@ nothing needs filtering.
 
 Either way the check is falsifiable and belongs in certify: *no `tMovement` carries a metre
 whose numerator is 1.*
+
+## Cause — ESTABLISHED 2026-07-31
+
+**The files say it, and a numerator-1 time signature is an ANACRUSIS marker, not a metre.**
+
+The check this finding specified was run: `Allein Gott in der Hoh sei Ehr_BWV711.mid`
+re-read outside the loader, from the raw SMF bytes (MThd, then each MTrk's delta-time /
+status stream, extracting only `FF 58`):
+
+```
+E:/Music/midi/Bach/Allein Gott in der Hoh sei Ehr_BWV711.mid  format=1 ppq=192
+   trk=0 tick=0    raw=01 02 24 08  -> 1/4
+   trk=0 tick=192  raw=03 02 24 08  -> 3/4
+```
+
+`01 02 24 08` is numerator 1, denominator 2^2, 36 clocks per click, 8 demisemiquavers
+per crotchet — a well-formed event that says 1/4. The loader's parse is correct and
+must not change. What it means is visible in the second event: the metre becomes 3/4 at
+tick 192, which at ppq=192 is exactly one crotchet later. The chorale prelude opens with
+a one-crotchet upbeat and the sequencer wrote that pickup as its own short bar.
+
+That generalises across the corpus. Of the 285 numerator-1 events that have a successor,
+**269 (94.4%) are followed by a real metre exactly one such "bar" later** — the pickup
+span computed as `ppq * 4 * num / den`:
+
+```
+numerator-1 events: 294   at_tick=0: 115   successor: 285   last-in-track: 9
+successor EXACTLY one bar later: 269 (94.4%)
+```
+
+The 16 residue are the same species with a longer pickup (`1/4` restored two crotchets
+later, `1/2` restored two minims later — the Gavotte/Bourrée II section breaks in
+`bwv808f`, `bwv808g`, `bwv811f`, `bwv811g`), and 9 are trailing events with no successor.
+
+So neither branch of the finding's two candidates is right as stated: it is not sloppy
+MIDI and it is not a mis-parse — it is a **correct encoding of a pickup bar** that only
+becomes a defect when something reads it as the movement's metre.
+
+## Fix — where it lands
+
+Not a data filter over `tTimeSignature`, and not a parser change. The events are given
+data and are read faithfully; the defect is in the *metre reading*, so that is where the
+repair goes (fix at source):
+
+- `canonical_constants.METRE_MIN_NUMERATOR = 2`, with the measurement above as its
+  rationale;
+- `tMovement` CHECKs `time_num IS NULL OR time_num > 1`, and `tMovementMetre` CHECKs
+  `num > 1`, so a numerator-1 metre cannot be written at all;
+- the movement's metre is the first stated signature at or before its start whose
+  numerator is not 1, and `metre_authority` records whether the catalogue or the MIDI
+  supplied it (E13);
+- certify gates it — *no movement carries a metre whose numerator is 1* — with a reject
+  fixture, per E008.
+
+The schema half of that is written (`canonical_schema.py`, `canonical_constants.py`); the
+reading half lands with the loader rework, which is what computes a movement's metre.
+Disposition stays `open` until that lands and certify runs green over it.

@@ -95,10 +95,15 @@ def work_genres(conn: sqlite3.Connection, catalogue_path: str) -> dict[tuple[str
     phase-1 change and therefore a corpus rebuild, which is on operator hold. The catalogue IS
     the authority phase 1 reads, so this is the same fact from the same place, not a second
     source -- and the eventual home is a `tWork.genre` column at the next rebuild.
+
+    `variant` survives in the key only because vMovement still carries the column. The
+    catalogue has no versions left to distinguish -- E12 collapsed them onto their
+    number -- so every catalogue side of this join is variant '', and the pairing is a
+    formality that goes with the column at the rebuild.
     """
     from corpus.tools.canonical.catalogue_parse import parse_catalogue
     held = {(str(n), str(v)) for n, v in conn.execute(
         "SELECT DISTINCT catalog_number, variant FROM vMovement")}
-    return {(w.catalog_number, w.variant): w.genre
+    return {(w.catalog_number, ""): w.genre
             for w in parse_catalogue(catalogue_path).works
-            if (w.catalog_number, w.variant) in held and w.genre}
+            if (w.catalog_number, "") in held and w.genre}

@@ -1,13 +1,13 @@
-"""Phase 1 -- the catalogue reader and work resolution (population design S1a).
+"""Phase 1 -- what the catalogue reader promises about a WELL-FORMED file (ENT E16).
 
-Split from canonical_identify_test at M008: this module is about
-`bach_catalogue.yaml` and tWork, the other about filenames. The catalogue is external
-data and therefore assumed faulty -- every check here pins what happens to a record the
-file gets wrong.
+The rejects live next door in canonical_catalogue_reject_test: this module is about the
+shape the reader hands the build, that one about every way the file can be wrong. The
+seam is real -- these checks read `docs/Tier6_Reference/bach_catalogue.yaml` itself and
+would fail on a bad conversion, those construct the fault they name.
 
-Repointed from the markdown catalogue 2026-07-30. The contract did not move with the
-format: only `kind: work` records create works, and a `bwv` that does not normalise is
-counted rather than guessed at.
+Repointed to the nested shape 2026-07-31. `kind` is gone: a record is a work because it
+is top-level and a movement because it is nested, and a movement's `ordinal` IS its
+position in the work, so (catalog, number, ordinal) joins tMovement with no bridge.
 """
 from __future__ import annotations
 
@@ -32,114 +32,132 @@ def _catalogue(tmp_path, records: list[dict]) -> str:
     return path
 
 
-def _work(bwv: str, **over) -> dict:
-    record = {"bwv": bwv, "kind": "work", "section": "keyboard", "genre": "prelude",
-              "title": "Prelude", "key": "C major", "scoring": "Kbd", "date": "1722"}
+def _work(number: str, **over) -> dict:
+    record = {"catalog": "BWV", "number": number, "title": "Prelude",
+              "section": "keyboard", "genre": "prelude", "key": "C major",
+              "scoring": "Keyboard", "date": "1722"}
     record.update(over)
     return record
 
 
-def check_only_work_records_become_works(tmp_path) -> None:
-    path = _catalogue(tmp_path, [
-        _work("846", title="Prelude and Fugue", genre="prelude-and-fugue"),
-        _work("846/1", kind="movement"),
-        _work("232I", kind="section"),
-    ])
-    parse = parse_catalogue(path)
-    assert [w.catalog_number for w in parse.works] == ["846"]
-
-
-def check_section_and_genre_are_carried(tmp_path) -> None:
-    """The two fields the format change added. Genre may legitimately be EMPTY -- 124 of
-    1901 real records state none -- and empty must survive as empty, not become a guess."""
-    path = _catalogue(tmp_path, [
-        _work("846", section="keyboard", genre="prelude-and-fugue"),
-        _work("1079", section="contrapuntal-cycle", genre=""),
-    ])
+def check_a_nested_record_is_a_movement_and_a_top_level_one_a_work(tmp_path) -> None:
+    path = _catalogue(tmp_path, [_work("846", movements=[
+        {"ordinal": 1, "title": "Prelude", "genre": "prelude"},
+        {"ordinal": 2, "title": "Fugue", "genre": "fugue"}])])
     works = parse_catalogue(path).works
-    assert [(w.section, w.genre) for w in works] == [
-        ("keyboard", "prelude-and-fugue"), ("contrapuntal-cycle", "")]
+    assert len(works) == 1
+    assert [(m.ordinal, m.title) for m in works[0].movements] == [
+        (1, "Prelude"), (2, "Fugue")]
 
 
-def check_letter_and_version_are_different_mechanisms(tmp_path) -> None:
-    path = _catalogue(tmp_path, [_work("846a"), _work("4.1"), _work("4.2")])
-    works = parse_catalogue(path).works
-    assert [(w.catalog_number, w.variant) for w in works] == [
-        ("846a", ""), ("4", ".1"), ("4", ".2")]
+def check_a_work_with_no_movements_carries_an_empty_tuple(tmp_path) -> None:
+    """Most works have no movement records. Absence must read as absence, not as a
+    work whose movements were lost somewhere in the reader."""
+    works = parse_catalogue(_catalogue(tmp_path, [_work("846")])).works
+    assert works[0].movements == ()
 
 
-def check_unparseable_bwv_values_are_counted_not_guessed(tmp_path) -> None:
-    """REJECT: a bwv that fits no key. Guessing an integer out of '161, v2' would attach
-    a work's sources to whichever number won the guess."""
-    path = _catalogue(tmp_path,
-                      [_work("846"), _work("161, v2"), _work("248I..VIa")])
-    parse = parse_catalogue(path)
-    assert len(parse.works) == 1
-    assert len(parse.unparseable_rows) == 2
+def check_a_numeric_number_is_coerced_not_crashed(tmp_path) -> None:
+    """YAML will happily read `number: 1027` as an int. External data is assumed faulty,
+    so it is coerced to text rather than crashing the build."""
+    path = _catalogue(tmp_path, [{"catalog": "BWV", "number": 1027,
+                                  "section": "chamber", "title": "Sonata"}])
+    assert parse_catalogue(path).works[0].catalog_number == "1027"
 
 
-def check_a_numeric_bwv_is_coerced_not_crashed(tmp_path) -> None:
-    """REJECT-adjacent: YAML will happily read `bwv: 1027` as an int. External data is
-    assumed faulty, so it is coerced to text rather than crashing the build."""
-    path = _catalogue(tmp_path, [{"bwv": 1027, "kind": "work", "section": "chamber",
-                                  "genre": "sonata", "title": "Sonata"}])
-    assert [w.catalog_number for w in parse_catalogue(path).works] == ["1027"]
-
-
-def check_a_non_list_catalogue_is_rejected(tmp_path) -> None:
-    """REJECT: a YAML mapping where a list was meant -- the shape a hand edit can produce."""
-    path = str(tmp_path / "cat.yaml")
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write("works:\n  - bwv: '846'\n")
-    with pytest.raises(AssertionError, match="expected a YAML list"):
-        parse_catalogue(path)
-
-
-def check_a_catalogue_with_no_works_is_rejected(tmp_path) -> None:
-    """REJECT: every record skipped. Returning zero works would build an empty tWork and
-    report success."""
-    path = _catalogue(tmp_path, [_work("846/1", kind="movement")])
-    with pytest.raises(AssertionError, match="no parseable work records"):
-        parse_catalogue(path)
-
-
-def check_colliding_keys_keep_the_first_record(tmp_path) -> None:
-    path = _catalogue(tmp_path, [
-        _work("812", title="French Suite (AMN copy)", date="1722"),
-        _work("812", title="French Suite (Version B)", date="1725"),
-    ])
-    conn = fresh_db()
-    assert populate_works(conn, catalogue_path=path) == 1
-    assert conn.execute("SELECT title FROM tWork").fetchone()[0].endswith("(AMN copy)")
-
-
-def check_populate_refuses_a_second_run(tmp_path) -> None:
-    path = _catalogue(tmp_path, [_work("846")])
-    conn = fresh_db()
-    populate_works(conn, catalogue_path=path)
-    with pytest.raises(AssertionError, match="already holds"):
-        populate_works(conn, catalogue_path=path)
+def check_an_untitled_work_is_a_real_answer(tmp_path) -> None:
+    """33 Anhang works state a number and nothing else. An empty title is what the
+    catalogue says, and inventing one from the section would launder a guess (E15)."""
+    path = _catalogue(tmp_path, [{"catalog": "BWV Anh", "number": "10",
+                                  "section": "fragment"}])
+    work = parse_catalogue(path).works[0]
+    assert work.title == "" and work.genre == "" and work.work_key is None
 
 
 def check_real_catalogue_parses_to_the_measured_shape() -> None:
-    parse = parse_catalogue(_CATALOGUE)
-    assert len(parse.works) > 1300
-    assert not parse.unparseable_rows or len(parse.unparseable_rows) < 50
+    works = parse_catalogue(_CATALOGUE).works
+    movements = sum(len(w.movements) for w in works)
+    assert len(works) == 1497, len(works)
+    assert movements == 356, movements
+    assert sum(1 for w in works if w.movements) == 162
+
+
+def check_real_catalogue_holds_exactly_two_catalogues() -> None:
+    """`catalog` is half of a work's identity (E1), so a third value appearing is a
+    conversion that invented a catalogue rather than a work."""
+    assert {w.catalog for w in parse_catalogue(_CATALOGUE).works} == {"BWV", "BWV Anh"}
 
 
 def check_real_catalogue_carries_section_everywhere() -> None:
-    """Every record got a section in the conversion; a blank one means a heading was
-    added to the file that the migration never mapped."""
     works = parse_catalogue(_CATALOGUE).works
     blank = [w.catalog_number for w in works if not w.section]
     assert not blank, f"{len(blank)} works carry no section, e.g. {blank[:8]}"
 
 
-def check_letter_key_folds_to_its_integer_work(tmp_path) -> None:
-    path = _catalogue(tmp_path, [_work("1074", title="Canon", genre="canon")])
+def check_real_catalogue_movement_ordinals_are_positions_in_the_work() -> None:
+    """BWV 807 is the case that mislabelled four movements when ordinal meant anything
+    else: the English Suite has EIGHT movements, and the Gigue is the eighth."""
+    works = {(w.catalog, w.catalog_number): w for w in parse_catalogue(_CATALOGUE).works}
+    suite = works[("BWV", "807")]
+    assert [m.ordinal for m in suite.movements] == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert suite.movements[7].title == "Gigue"
+    assert suite.movements[5].title.startswith("Bourree")
+
+
+def check_christmas_oratorio_parts_are_works_not_movements() -> None:
+    """A part is a group of movements. BWV 248's movement list is the continuous 1-64
+    numbering, so folding the parts into it would collide -- they are works."""
+    works = {(w.catalog, w.catalog_number): w for w in parse_catalogue(_CATALOGUE).works}
+    assert ("BWV", "248I") in works and ("BWV", "248VI") in works
+    ordinals = [m.ordinal for m in works[("BWV", "248")].movements]
+    assert min(ordinals) >= 5 and max(ordinals) <= 64
+
+
+def check_works_present_only_as_movement_rows_have_gained_their_parent() -> None:
+    """The corpus holds the only copies of BWV 541 and 545, and every one of their files
+    was refused as unidentified while the catalogue named them only inside a movement
+    key. The entity model requires the parent, so the parent exists."""
+    numbers = {w.catalog_number for w in parse_catalogue(_CATALOGUE).works
+               if w.catalog == "BWV"}
+    assert {"541", "545", "706", "897", "872a", "299", "145"} <= numbers
+    assert not [n for n in range(1, 1129) if str(n) not in numbers]
+
+
+def check_populate_writes_one_work_row_per_catalogue_key(tmp_path) -> None:
+    """The reader's one-record-per-key promise is what lets phase 1 insert plainly. It
+    used to INSERT OR IGNORE and count a surplus, which meant a duplicated key lost a
+    work in silence; now the catalogue cannot hold one."""
+    path = _catalogue(tmp_path, [_work("846"), _work("846a"), _work("847")])
     conn = fresh_db()
-    populate_works(conn, catalogue_path=path)
+    assert populate_works(conn, catalogue_path=path) == 3
+    assert [r[0] for r in conn.execute(
+        "SELECT catalog_number FROM tWork ORDER BY catalog_number")] == [
+            "846", "846a", "847"]
+
+
+def check_populate_refuses_a_second_run(tmp_path) -> None:
+    conn = fresh_db()
+    populate_works(conn, catalogue_path=_catalogue(tmp_path, [_work("846")]))
+    with pytest.raises(AssertionError, match="already holds"):
+        populate_works(conn, catalogue_path=_catalogue(tmp_path, [_work("846")]))
+
+
+def check_a_letter_key_with_no_work_folds_to_its_integer(tmp_path) -> None:
+    """'957v' and '1074i' are the filename's letters, not the catalogue's. Refusing the
+    file over one would lose music the catalogue does name."""
+    conn = fresh_db()
+    populate_works(conn, catalogue_path=_catalogue(tmp_path, [_work("1074")]))
     folded = resolve_work(conn, number="1074", letter="i")
-    assert folded.kind == "letter_fold"
-    assert "folded" in folded.note
+    assert folded.kind == "letter_fold" and "folded" in folded.note
+    assert resolve_work(conn, number="1074", letter="").kind == "exact"
     assert resolve_work(conn, number="9999", letter="").work_id is None
+
+
+def check_only_a_movement_states_a_metre() -> None:
+    """A work-level kern field is an AGGREGATE over every digitised movement of the BWV
+    and must never be read as a metre (E13). It is not on CatalogueWork at all, so the
+    mistake is not available; a movement's own time_sig is."""
+    works = parse_catalogue(_CATALOGUE).works
+    assert not hasattr(works[0], "time_sig")
+    stated = [m for w in works for m in w.movements if m.time_sig]
+    assert len(stated) == 156, len(stated)

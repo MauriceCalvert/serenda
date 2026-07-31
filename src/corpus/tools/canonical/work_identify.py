@@ -1,10 +1,18 @@
-"""Phase 1 (spec S8): tWork from the catalogue, and work resolution for phase 2.
+"""Phase 1: tWork from the catalogue, and work resolution for phase 2.
 
-tWork carries no derivation stamp: it is given-from-catalogue, and catalog_row is its
-provenance (population design S1a). 26 catalogue keys collide (measured); the FIRST
-row in catalogue order wins -- nothing in the data can arbitrate (all colliding
-groups carry identical DB-id lists), so first-in-order is the one deterministic,
-auditable choice. Surplus rows are counted and reported by the caller.
+tWork carries no derivation stamp: it is given-from-catalogue.
+
+Catalogue-key COLLISION and VERSION handling both left this module on 2026-07-31. The
+catalogue is now one record per (catalog, number) -- its parser refuses a repeat rather
+than reporting a surplus (E1), and version rows were collapsed at the source under E12.
+So `populate_works` inserts plainly and would throw on a duplicate, which is the honest
+behaviour: a repeat is a defect in the file, not a state to survive.
+
+`_family_work` went with them. It minted a `variant ''` row for a number whose catalogue
+rows were ALL versions (ruling D2), so that a filename saying "BWV 997" did not have to
+pick between 997.1 and 997.2. There are no version rows left to pick between, so the
+family work has nothing to represent -- and it was the direct cause of finding 0218,
+where the only key the catalogue could write reached a work with zero movements.
 """
 from __future__ import annotations
 
@@ -28,67 +36,44 @@ def populate_works(conn: sqlite3.Connection, *, catalogue_path: str) -> int:
         f"exactly once; re-running it is a fresh-DB operation."
     )
     parse = parse_catalogue(catalogue_path)
-    surplus = 0
     for work in parse.works:
-        cur = conn.execute(
-            "INSERT OR IGNORE INTO tWork (catalog, catalog_number, variant, title, "
-            "work_key, scoring, composed, catalog_row) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            ("BWV", work.catalog_number, work.variant, work.title, work.work_key,
-             work.scoring, work.composed, work.catalog_row))
-        surplus += int(cur.rowcount == 0)
+        conn.execute(
+            "INSERT INTO tWork (catalog, catalog_number, variant, title, "
+            "work_key, scoring, composed, catalog_row) VALUES (?, ?, '', ?, ?, ?, ?, NULL)",
+            (work.catalog, work.catalog_number, work.title, work.work_key,
+             work.scoring, work.composed))
     inserted = conn.execute("SELECT COUNT(*) FROM tWork").fetchone()[0]
-    logger.info("tWork: %d rows (%d colliding surplus skipped, %d unparseable work "
-                "rows at lines %s)", inserted, surplus,
-                len(parse.unparseable_rows), list(parse.unparseable_rows))
+    logger.info("tWork: %d rows", inserted)
     return int(inserted)
 
 
 @dataclass(frozen=True)
 class WorkMatch:
     work_id: int | None
-    kind: str          # 'exact' | 'variant_family' | 'letter_fold' | 'foreign' | 'none'
+    kind: str          # 'exact' | 'letter_fold' | 'foreign' | 'none'
     note: str          # human-readable, for the ambiguity report ('' when clean)
 
 
 def resolve_work(conn: sqlite3.Connection, *, number: str, letter: str) -> WorkMatch:
-    """Match a filename-derived (number, letter) key to a tWork row (design S1b)."""
+    """Match a filename-derived (number, letter) key to a tWork row (design S1b).
+
+    One row per key, so the match is a lookup. A letter key with no catalogue work
+    (`957v`, `1074i`) folds to its integer row and is reported: the letter is the
+    filename's, not the catalogue's, and refusing the file over it would lose music the
+    catalogue does name.
+    """
     key = number + letter
-    rows = conn.execute(
-        "SELECT ID, variant, title FROM tWork WHERE catalog = 'BWV' AND "
-        "catalog_number = ? ORDER BY (variant != ''), catalog_row", (key,)).fetchall()
-    if rows:
-        work_id, variant, title = rows[0]
-        if variant == "":
-            return WorkMatch(work_id=int(work_id), kind="exact", note="")
-        return _family_work(conn, key=key, rows=rows, title=str(title))
+    row = conn.execute(
+        "SELECT ID FROM tWork WHERE catalog = 'BWV' AND catalog_number = ?",
+        (key,)).fetchone()
+    if row is not None:
+        return WorkMatch(work_id=int(row[0]), kind="exact", note="")
     if letter:
         folded = resolve_work(conn, number=number, letter="")
         if folded.work_id is not None:
             return WorkMatch(work_id=folded.work_id, kind="letter_fold", note=(
                 f"BWV {key}: no such catalogue work; folded to BWV {number}"))
     return WorkMatch(work_id=None, kind="none", note=f"BWV {key}: no catalogue work")
-
-
-def _family_work(conn: sqlite3.Connection, *, key: str, rows: list,
-                 title: str) -> WorkMatch:
-    """A key whose catalogue rows are ALL versions gets a family row (ruling D2).
-
-    Picking one version would be defaulting -- the filename says BWV4, not BWV4.1 --
-    so the work is represented at the level the source actually identifies: variant
-    '', `catalog_row` NULL (no single row is its provenance), and the version rows
-    stay beside it for whoever wants them. Only the title is carried over, because the
-    versions share the work's name; key, scoring and date differ between versions and
-    are left NULL rather than borrowed from an arbitrary one.
-    """
-    conn.execute(
-        "INSERT OR IGNORE INTO tWork (catalog, catalog_number, variant, title) "
-        "VALUES ('BWV', ?, '', ?)", (key, title))
-    found = conn.execute(
-        "SELECT ID FROM tWork WHERE catalog = 'BWV' AND catalog_number = ? "
-        "AND variant = ''", (key,)).fetchone()
-    return WorkMatch(work_id=int(found[0]), kind="variant_family", note=(
-        f"BWV {key}: {len(rows)} catalogue rows, all versions; represented by a "
-        f"family work (variant '')"))
 
 
 def resolve_foreign(conn: sqlite3.Connection, *, catalog: str, number: str,

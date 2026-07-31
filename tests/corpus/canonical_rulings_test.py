@@ -93,36 +93,19 @@ def check_foreign_source_yields_a_work_and_a_movement(tmp_path) -> None:
     assert row[0] == "F" and row[1] == "12 No.2" and row[2] is None
 
 
-# ------------------------------------------------------------ D2: variant families
-
-def check_a_versioned_only_key_gets_a_family_work() -> None:
-    """BWV4 exists in the catalogue only as 4.1 and 4.2. The filename says BWV4, so
-    the work is represented at THAT level; picking a version would be defaulting."""
-    conn = fresh_db()
-    for variant, row in ((".1", 10), (".2", 20)):
-        conn.execute(
-            "INSERT INTO tWork (catalog, catalog_number, variant, title, catalog_row) "
-            "VALUES ('BWV', '4', ?, 'Christ lag in Todes Banden', ?)", (variant, row))
-    match = resolve_work(conn, number="4", letter="")
-    assert match.kind == "variant_family" and "family work" in match.note
-    family = conn.execute(
-        "SELECT variant, catalog_row, title FROM tWork WHERE ID = ?",
-        (match.work_id,)).fetchone()
-    assert family[0] == "" and family[1] is None
-    assert family[2] == "Christ lag in Todes Banden"
-
-
-def check_the_family_work_is_minted_once_for_many_sources() -> None:
-    """REJECT of a per-source mint: two files of BWV4 must land on ONE work, or the
-    movement identity (work, ordinal) splits and the duplicates stop being duplicates."""
-    conn = fresh_db()
-    conn.execute("INSERT INTO tWork (catalog, catalog_number, variant, title, "
-                 "catalog_row) VALUES ('BWV', '4', '.1', 'Cantata', 10)")
-    first = resolve_work(conn, number="4", letter="")
-    second = resolve_work(conn, number="4", letter="")
-    assert first.work_id == second.work_id
-    assert conn.execute("SELECT COUNT(*) FROM tWork").fetchone()[0] == 2
-
+# ------------------------------------------------------------ D2: RETIRED by E12
+#
+# D2 minted a `variant ''` family work for a BWV number whose catalogue rows were ALL
+# versions, so a filename saying "BWV 997" did not have to pick between 997.1 and 997.2.
+# It was right about the problem and it created finding 0218: the only key a catalogue
+# movement record could write was `997.1/5`, and the versioned work it named held zero
+# movements while all the music hung off the family.
+#
+# E12 removes the problem instead of bridging it -- versions are not a work-level
+# entity, and the catalogue now holds one record per number. There is nothing left for a
+# family work to represent, so its two checks are gone rather than rewritten: a test
+# that pins retired behaviour is worse than no test, because it argues for restoring it.
+# What survives is the case that always mattered, below -- a plain key resolves plainly.
 
 def check_an_unversioned_key_is_untouched() -> None:
     """The common case must not acquire a family row: BWV846 has one catalogue row
