@@ -13,12 +13,11 @@ row is reused). That is Tier 1's contract; Tier 2's calibrated layer is the one 
 labels may move between runs (E008).
 
     python -m corpus.tools.canonical.canonical_decorate --db corpus/canonical.db \\
-        [--ran-at 2026-07-30T12:00:00]
+        --ran-at 2026-07-30T12:00:00
 """
 from __future__ import annotations
 
 import argparse
-import datetime
 import logging
 import sqlite3
 import sys
@@ -121,26 +120,3 @@ def _write_figures(conn: sqlite3.Connection, movement: int, notes: list,
         "period, derivation) VALUES (?,?,?,?,?,?,?)",
         [(movement, s.stream, s.off_lo, s.off_hi, s.transposition, s.period, derivation)
          for s in sequence_candidates(notes)])
-
-
-def main() -> None:
-    """The runner edge (A008): the wall clock is read HERE and nowhere below.
-
-    `--ran-at` is optional so `build_canonical.cmd` can invoke the phase without inventing a
-    timestamp in batch -- `decorate_all` still requires one as data, exactly as every other
-    pass does, and a test still pins it.
-    """
-    ap = argparse.ArgumentParser(description="Decorate a canonical corpus (Tier 1).")
-    ap.add_argument("--db", required=True, help="canonical.db to decorate IN PLACE")
-    ap.add_argument("--ran-at", default=None,
-                    help="ISO timestamp for the derivation stamp (default: now)")
-    args = ap.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    ran_at = args.ran_at or datetime.datetime.now().isoformat(timespec="seconds")
-    conn = sqlite3.connect(args.db, timeout=60)
-    derivation = decorate_all(conn, ran_at=ran_at)
-    print(f"decorated {args.db} (derivation {derivation})", file=sys.stdout)
-
-
-if __name__ == "__main__":
-    main()

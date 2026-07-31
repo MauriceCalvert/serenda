@@ -31,13 +31,12 @@ import logging
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from checker.interval_ngram import (  # noqa: E402
+from checker.interval_ngram import (
     ScanReport, WindowMatch, WitnessIndexes, build_witness_indexes,
     find_head_quotes, find_window_matches,
 )
-from checker.note_stream_reader import VoiceRows, read_voices  # noqa: E402
+from checker.note_stream_reader import VoiceRows, read_voices
 
 _DEFAULT_WITNESSES: Path = Path(
     r"D:\projects\Barok\barok\source\serenda\samples_full\bach")

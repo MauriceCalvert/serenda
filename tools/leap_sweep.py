@@ -27,7 +27,6 @@ from pathlib import Path
 import yaml
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(_ROOT / "src"))
 
 logging.basicConfig(level=logging.WARNING)
 

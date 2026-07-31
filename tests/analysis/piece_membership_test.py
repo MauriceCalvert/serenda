@@ -28,7 +28,7 @@ import pytest
 from analysis.device.extract_type_grammars import build_grammars
 from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
-from analysis.io.provenance import stamp_of
+from analysis.io.corpus_provenance import stamp_of
 from tests.analysis.provenance_fixture import make_canonical, make_legacy
 
 

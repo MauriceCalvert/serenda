@@ -6,12 +6,14 @@ nothing; remove the detection and the reject-test fails.
 
 Sibling imports (flat script dir, no package __init__), matching findings_lib_test.
 """
+import ast
 import os
 import subprocess
 from pathlib import Path
 
 import check_a001
 import check_a009
+import check_a010
 import check_ascii_only
 import check_frozen_dataclass
 import check_l018
@@ -21,6 +23,7 @@ import check_no_print
 import check_no_try
 import gitdate
 import lawcheck_run
+import mainguard
 
 
 # ---- L001: no try -----------------------------------------------------------
@@ -55,6 +58,27 @@ def check_ascii_passes_plain_ascii() -> None:
 def check_print_rejects_library_print() -> None:
     src = "def f():\n    print('hello')\n    return 1\n"
     vs = check_no_print.check(path="x.py", source=src)
+    assert [v.law for v in vs] == ["L016"], vs
+
+
+def check_print_rejects_library_print_outside_the_guard() -> None:
+    # The shape A010 creates everywhere: argv handling in a main() the guard merely calls.
+    # In src/ that is still library code and still a violation.
+    src = 'def main():\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n'
+    vs = check_no_print.check(path="src/analysis/features/features.py", source=src)
+    assert [v.law for v in vs] == ["L016"], vs
+
+
+def check_print_passes_in_a_tools_entry_point() -> None:
+    # Same source under tools/ is a program reporting its result, not library code.
+    src = 'def main():\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n'
+    assert check_no_print.check(path="tools/analysis/features_cli.py", source=src) == []
+
+
+def check_print_tools_exemption_is_front_anchored() -> None:
+    # A "tools" directory nested inside the library is still the library.
+    src = 'def f():\n    print("hi")\n'
+    vs = check_no_print.check(path="src/corpus/tools/build_samples.py", source=src)
     assert [v.law for v in vs] == ["L016"], vs
 
 
@@ -195,6 +219,48 @@ def check_a009_passes_test_importing_analysis() -> None:
     # or the rule forbids testing the harness at all.
     src = "from analysis.gesture.gesture_figures import RHYTHM\n"
     assert check_a009.check(path="tests/gesture_ruler_test.py", source=src) == []
+
+
+# ---- A010: no CLI entry under src/ ------------------------------------------
+
+def check_a010_rejects_main_guard_under_src() -> None:
+    src = 'def main() -> None:\n    pass\n\n\nif __name__ == "__main__":\n    main()\n'
+    vs = check_a010.check(path="src/analysis/features/features.py", source=src)
+    assert [v.law for v in vs] == ["A010"], vs
+
+
+def check_a010_passes_the_same_guard_in_a_tools_entry_point() -> None:
+    # The identical source is CORRECT once it lives in tools/ -- that is the whole point
+    # of the law, so the pass fixture is the reject fixture at a different path.
+    src = 'def main() -> None:\n    pass\n\n\nif __name__ == "__main__":\n    main()\n'
+    assert check_a010.check(path="tools/analysis/features_cli.py", source=src) == []
+
+
+def check_a010_passes_a_library_module_with_no_guard() -> None:
+    src = "def features(conn, num, pid):\n    return []\n"
+    assert check_a010.check(path="src/analysis/features/features.py", source=src) == []
+
+
+def check_a010_is_front_anchored_not_substring() -> None:
+    # A tools/ tree that merely CONTAINS a directory called src is not the library.
+    src = 'if __name__ == "__main__":\n    main()\n'
+    assert check_a010.check(path="tools/vendorsrc/src/thing.py", source=src) == []
+
+
+def check_a010_ignores_a_guard_nested_inside_a_function() -> None:
+    # Only a MODULE-level guard is an entry point; the checker walks tree.body, not the
+    # whole tree, so a nested one must not be reported.
+    src = 'def f():\n    if __name__ == "__main__":\n        pass\n'
+    assert check_a010.check(path="src/planner/foo.py", source=src) == []
+
+
+def check_a010_and_l016_agree_on_what_a_main_guard_is() -> None:
+    # Both laws read the same syntax through mainguard. If they ever disagreed, a file
+    # could be exempt from L016 for having a guard while A010 denied it had one.
+    src = 'if __name__ == "__main__":\n    print("hi")\n'
+    assert mainguard.main_guard_span(ast.parse(src)) is not None
+    assert check_no_print.check(path="src/x.py", source=src) == []
+    assert [v.law for v in check_a010.check(path="src/x.py", source=src)] == ["A010"]
 
 
 # ---- M008: SLOC (new files only) --------------------------------------------

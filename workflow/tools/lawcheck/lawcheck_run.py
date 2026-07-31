@@ -1,9 +1,9 @@
 """Law-checker driver.
 
 Cheap tier (categorical): L001 no-try, L016 no-print, L019 ascii, L022 frozen.
-Hard tier (mod): A009 import-direction, M008 SLOC, L018 init-registry, A001
-if-chain dispatch -- per-file. M006 (duplicate basename) is CROSS-FILE, run over
-the whole path set after the per-file pass.
+Hard tier (mod): A009 import-direction, A010 no-CLI-under-src, M008 SLOC, L018
+init-registry, A001 if-chain dispatch -- per-file. M006 (duplicate basename) is
+CROSS-FILE, run over the whole path set after the per-file pass.
 
 CLI tool. Lints the .py files passed as arguments and prints any violations; the
 pre-commit hook passes only the staged .py files (changed-files mode), so existing
@@ -24,6 +24,7 @@ from pathlib import Path
 
 import check_a001
 import check_a009
+import check_a010
 import check_ascii_only
 import check_frozen_dataclass
 import check_l018
@@ -40,6 +41,7 @@ _CHECKERS = (
     check_ascii_only.check,
     check_frozen_dataclass.check,
     check_a009.check,
+    check_a010.check,
     check_m008.check,
     check_l018.check,
     check_a001.check,
@@ -90,6 +92,12 @@ def lint_paths(*, paths: list[str]) -> list[Violation]:
 
 
 if __name__ == "__main__":
+    # An L019 violation QUOTES the offending characters, so the report is non-ASCII by
+    # construction -- and this runs from a pre-commit hook on a cp1252 console, where
+    # printing it raised UnicodeEncodeError and killed the checker mid-report. The commit
+    # was then blocked by a crash rather than by a verdict, with the remaining files
+    # never linted. Replace what the console cannot encode; never fail while reporting.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     violations = lint_paths(paths=sys.argv[1:])
     for v in violations:
         print(v.format())

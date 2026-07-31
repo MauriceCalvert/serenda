@@ -764,7 +764,7 @@ wrote `S`/`A`/`T`/`B` at import, and there is now no column to write it into (§
 above: re-run those too, or inv 5 reports the stale stamps (which is the design working,
 not a nuisance). Re-running phase 0 invalidates everything.
 
-The chain is executed by `src/corpus/build_canonical.cmd` — `canonical_build.py` for phases
+The chain is executed by `tools\corpus\build_canonical.cmd` — `canonical_build.py` for phases
 0–2 and 4–6 (plus the `vMovement` view) and then `canonical_certify.py`, entire or not at
 all.
 

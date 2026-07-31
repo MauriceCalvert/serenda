@@ -18,15 +18,12 @@ found to produce garbage (see the package docstring).
 """
 from __future__ import annotations
 
-import argparse
 import os
 import sqlite3
-import sys
 
 from analysis.form.form_windows import bar_length, rebar
 from analysis.io.corpus_reader import Piece, open_ro, pitch_name
 from analysis.io.reader import load_any
-from analysis.io.selection import DEFAULT_DB, default_corpus
 from analysis.piece.piece_profile import compass, durations, hygiene, landmarks, surface
 from analysis.piece.piece_recurrence import Recall, recalls
 from analysis.piece.piece_texture import crossings, dovetail, doubling
@@ -101,25 +98,3 @@ def digest(conn: sqlite3.Connection, piece_id: int) -> str:
     lines += _recall_lines(recalls(rows, bar_len=bar_length(piece.header), grid=surf.grid))
     lines += ["HYGIENE"] + ["  " + w for w in hygiene(rows, surf) or ["clean"]]
     return "\n".join(lines) + "\n"
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Form-agnostic structural digest of one piece.")
-    ap.add_argument("--db", required=True, help="DB filename under --corpus, e.g. canonical.db")
-    ap.add_argument("--id", required=True, type=int,
-                    help="movement id (canonical schema) or piece id (legacy schema)")
-    ap.add_argument("--corpus", default=default_corpus(), help="corpus dir (gitignored DBs)")
-    ap.add_argument("--out", default="", help="write here instead of stdout")
-    args = ap.parse_args()
-    conn = open_ro(os.path.join(args.corpus, args.db))
-    text = digest(conn, args.id)
-    if not args.out:
-        sys.stdout.write(text)
-        return
-    with open(args.out, "w", encoding="utf-8") as handle:
-        handle.write(text)
-    print(f"wrote {args.out}", file=sys.stdout)
-
-
-if __name__ == "__main__":
-    main()

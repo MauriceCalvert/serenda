@@ -180,9 +180,8 @@ def check_each_strict_view_withholds_at_its_own_level(tmp_path) -> None:
     conn = _corpus_with_doubt(tmp_path, doubt=50, notes=100)
     conn.execute("UPDATE tNote SET durationDoubt = 0")
     assert conn.execute("SELECT COUNT(*) FROM vMovementStrict").fetchone()[0] == 0
-    kept = conn.execute("SELECT COUNT(*) FROM vNoteStrict "
-                        "WHERE Duration IS NOT NULL").fetchone()[0]
-    assert kept == 2
+    assert conn.execute("SELECT COUNT(*) FROM vNoteStrict "
+                        "WHERE Duration IS NOT NULL").fetchone()[0] == 2
     assert conn.execute("SELECT DISTINCT duration_over_budget "
                         "FROM vNoteStrict").fetchall() == [(1,)]
 

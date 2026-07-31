@@ -57,11 +57,11 @@ beat)` their notes, `tMeta(piece, type, value)` the header — all surfaced thro
 `Offset` is quantised). Read a worked precedent before writing query code (API
 Discovery): the `src/analysis/` harness — `corpus_reader.py` (the DB reader), `features.py`
 (features; work-set dedup via `worksets.py`) and `form_digest.py` (whole-piece
-structural digest) — plus `src/corpus/tools/build_samples.py` (the reference reader). The baroque corpus DBs hold **full pieces**, so form and development are
+structural digest) — plus `tools/corpus/build_samples_cli.py` (the reference reader). The baroque corpus DBs hold **full pieces**, so form and development are
 already present — no extraction step.
 
 **The `.note` samples are for GESTURE analysis only.** Head-gesture vocabulary is
-mined from the `.note` openings in `samples/` — `src/corpus/run_extract_vocab.py` reads
+mined from the `.note` openings in `samples/` — `tools/corpus/run_extract_vocab.py` reads
 the samples (never the DB) and `src/corpus/pipeline/notesload.py` is its `.note` reader.
 A `.note` file is a piece's opening as legible text (a `## key value` header plus a
 note-per-row CSV: offset/duration in whole notes, bar, beat, pitch). For gesture work
@@ -72,7 +72,7 @@ DB.
 The corpus DBs live in `corpus/` (`canonical` — the Bach corpus, `bach` —
 retired read-only, `corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`,
 `telemann`, `vivaldi`) and are gitignored (main-checkout only). Rebuild the canonical
-corpus with `src\corpus\build_canonical.cmd` from the main checkout — the chain runs
+corpus with `tools\corpus\build_canonical.cmd` from the main checkout — the chain runs
 entire or not at all, and `canonical_certify` is its mandatory final gate. Their *writers* —
 corpus prep (`setmetadata`, `corpus_normalise`, `ensure_vpiece`, `build_baroque`) and
 gesture-sample generation (`build_samples.py`) — are the only tools that change the
@@ -113,7 +113,13 @@ what keeps the merges race-free.
   holds mechanically rather than by memory. When you do,
   `wt.cmd <topic>` (→ `workflow/tools/wt.py`) builds it to spec — branch
   `s/<topic>` off `master`, checked out at `serenda-wt\<topic>` — and refuses a
-  topic/branch/path collision before touching git.
+  topic/branch/path collision before touching git. It also gives the worktree its
+  **own `.venv`** and editable-installs the project into it, which is what makes
+  `import analysis.run` resolve. That install is per-checkout by necessity: it
+  binds one interpreter to one source tree, so a global one would make every
+  worktree silently import the MAIN checkout's engine (see `pyproject.toml`).
+  **Run everything with the checkout's own `.venv\Scripts\python.exe`**, never a
+  bare `python`. The main checkout needs the same thing once: `setup.cmd`.
 - **Integrate by fast-forwarding (or merging) your branch into `master` only.**
   Because `master` is not checked out, the ff is a cheap ref update: on a race
   (another session advanced `master` first), re-read its tip and retry — never
@@ -135,6 +141,10 @@ what keeps the merges race-free.
   checkout** (never from inside the worktree you are removing):
   1. unlink any fluidsynth junction first — link-only, never recurse into the
      junction;
+  1a. delete the worktree's `.venv`. Being gitignored it does not block the
+     removal, but `git worktree remove` deletes the tree recursively and a
+     Windows file lock on `python.exe` makes that fail halfway; clearing it
+     first turns a partial failure into a clean removal;
   2. `git worktree remove serenda-wt\<topic>`;
   3. confirm the branch is in `master` with
      `git merge-base --is-ancestor s/<topic> master`, then

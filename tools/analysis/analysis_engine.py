@@ -1,0 +1,317 @@
+"""The analysis engine, start to finish: one phase-ordered, fail-fast run (`tools/analyse.cmd`).
+
+The engine had no driver. Its legs were reachable only as a dozen `python -m` invocations whose
+order was folklore, which is how `analysis/decoration/` and `analysis/interpret/` could sit inert
+for two months without anything noticing. This is that driver, and it answers one question the
+operator asked directly: **which parts of `src/analysis/` does the engine actually exercise, and
+for the rest, WHY not?**
+
+That answer is MEASURED, never asserted (operator, 2026-07-30): `--coverage` runs every phase
+below under coverage.py over `src/analysis/`, then prints every file at 0%. A module that appears
+there and is not in `FLAGS` is an unexercised module nobody declared -- which is the whole point of
+measuring rather than reasoning.
+
+PHASE ORDER IS A DEPENDENCY ORDER and the run is fail-fast: a phase whose input is missing stops
+the run rather than reporting a partial analysis as a complete one. The corpus phases (decorate,
+interpret) are NOT run here -- they WRITE the corpus and belong to `build_canonical.cmd`; this
+driver only reads, and phase 1 refuses a corpus that has not had them run over it.
+
+    tools\\analyse.cmd                       the whole corpus
+    tools\\analyse.cmd --catalog BWV --numbers 846,847
+    tools\\analyse.cmd --coverage            + the coverage report and the flag list
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import sqlite3
+import time
+from dataclasses import dataclass
+from typing import Callable
+
+logger = logging.getLogger("analyse")
+
+# tools/analysis/<this file> -> THREE hops to the repo root. No sys.path bootstrap: the engine imports resolve
+# from this checkout's editable install (pyproject.toml, A010/#0216), and a bootstrap would bind the
+# driver to whichever checkout the path happened to name.
+_REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args,
+                                   default_corpus, select_movements, slice_from_ns)
+
+# EVERY OTHER ANALYSIS IMPORT IS INSIDE ITS PHASE, and that is a measurement requirement rather
+# than a style: coverage starts after this module is imported, so anything imported at the top
+# would have run its module-level statements BEFORE measurement began and would then be reported at
+# 0% while being fully exercised. The first coverage run said exactly that about four files. A
+# lazy import also means each phase declares its own dependency, so the flag list below is a
+# statement about the ENGINE and not about this module's import block.
+#
+# Modules the engine does NOT exercise, each with the reason. Prefixes are repo-relative, matching
+# what the coverage report prints. Anything reported at 0% and not matched here is an UNDECLARED
+# gap -- the list is a declaration for the measurement to falsify, never a summary of it. The
+# report also marks a prefix that no longer names any Python, so a declaration cannot quietly
+# outlive its subject: several entries were pruned when the A010 packaging refactor moved those
+# CLIs into `tools/`, which is outside the measured tree -- a tools/ script is exercised by
+# whoever runs it, not by this driver.
+FLAGS: tuple[tuple[str, str], ...] = (
+    ("src/analysis/contract/",
+     "the MODEL-INTERPRETATION leg's schemas. A .cmd can build the model's input (phase 8 writes "
+     "args.json) and validate its output against these, but the middle is an agent step: no "
+     "deterministic caller exists to exercise them. (The `workflows/` half is JavaScript and the "
+     "`dossier` renderer is a tools/ entry point, so neither is inside the measured tree at all.)"),
+    ("src/analysis/device/discovery_io.py",
+     "reads and writes the FROZEN discovery JSONs, which are keyed to the retired bach.db and "
+     "whose piece ids are dead. The corpus provenance gate refuses them outright (unstamped "
+     "against canonical) -- the designed behaviour: they are regenerated, not repointed "
+     "(#0201/#0204)."),
+    ("src/analysis/device/device_recover.py",
+     "recovers a device grammar from one of those discovery JSONs -- same dead input."),
+    ("src/analysis/device/device_relations.py",
+     "the GRAMMAR-MINING leg over a DETECT run (with extract_type_grammars). Deterministic and "
+     "live-able: phase 6 already writes the detected_raw.json they consume. NOT wired, because "
+     "mining OVERWRITES a frozen artefact (#0201 step 4) that composition currently runs on, and "
+     "regeneration is an operator-gated step -- wiring it here would have this driver silently "
+     "replace that grammar."),
+    ("src/analysis/device/extract_type_grammars.py", "see device_relations."),
+    ("src/analysis/device/db_structured.py",
+     "the DB-structured decoration path, an alternative to device_probe's .txt route. The engine "
+     "takes one of the two (deco_context is shared); this is the other."),
+    ("src/analysis/device/figure_gates.py",
+     "the FIGURE-MINING leg (with figure_measure, figure_mine, figure_recipes). Mines figure "
+     "recipes from the decorated corpus and writes them as data -- same frozen-artefact gate as "
+     "device_relations."),
+    ("src/analysis/device/figure_measure.py", "see figure_gates."),
+    ("src/analysis/device/figure_mine.py", "see figure_gates."),
+    ("src/analysis/device/figure_recipes.py", "see figure_gates."),
+    ("src/analysis/gesture/gesture_ruler.py",
+     "the composer-CHARACTER ruler compares TWO composers' regions. canonical.db is Bach alone, "
+     "so the ruler needs a second corpus (a legacy composer DB) and is run per PAIR rather than "
+     "per corpus: `tools/analysis/gesture_ruler_cli.py <corpus_dir> A B`."),
+)
+
+
+@dataclass(frozen=True)
+class Phase:
+    number: int
+    name: str
+    run: Callable[["Context"], dict]
+
+
+@dataclass(frozen=True)
+class Context:
+    conn: sqlite3.Connection
+    slice: Slice
+    db_path: str
+    out_dir: str
+    movements: tuple[int, ...] = ()
+
+
+def phase_1_corpus(ctx: Context) -> dict:
+    """Identity BEFORE membership: a stale id is PRESENT in the new corpus, merely pointing at a
+    different movement, so asking whether it belongs is meaningless until the corpus is
+    identified. The engine reads the canonical corpus and refuses a legacy one here -- not
+    because legacy is unreadable (the other composers' DBs are live) but because every phase
+    below reads the Tier-1/Tier-2 layers, which only canonical carries."""
+    from analysis.io.corpus_provenance import is_canonical_schema, stamp_of, to_json
+    assert is_canonical_schema(ctx.conn), (
+        f"{ctx.db_path} is not the canonical schema. The engine reads the decoration and "
+        f"Tier-2 layers, which exist only on canonical.db; a legacy composer DB has neither. "
+        f"Point --db at canonical.db, or run the single-composer legs (gesture_ruler) directly.")
+    stamp = to_json(stamp_of(ctx.conn, ctx.db_path))
+    layers = {name: _table_rows(ctx.conn, name)
+              for name in ("tNoteDeco", "tSlice", "tKeyArea", "tHarmony", "tNoteRole",
+                           "tCadence", "tCell", "tTheme", "tMovementClass")}
+    missing = [name for name, rows in layers.items() if rows == 0]
+    assert not missing, (
+        f"this corpus is missing {missing}. The analysis engine READS those layers; writing "
+        f"them is build_canonical.cmd's job (phase 8 decorate, phase 9 interpret). Run it, or "
+        f"run canonical_decorate/canonical_interpret over this DB, then re-run this driver.")
+    return {"db": os.path.basename(ctx.db_path), "stamp": stamp, "layers": layers}
+
+
+def phase_2_selection(ctx: Context) -> dict:
+    """Catalogue-addressed selection, then the membership gate.
+
+    Raw ids do not survive a rebuild, which is exactly how the six legacy work-sets died -- so a
+    slice names a catalogue and resolves to ids against the corpus in front of it. Those ids are
+    therefore an artefact of THIS corpus, which is why its own stamp is passed as the artefact
+    stamp: the identity half of the gate is satisfied by construction here, and what is actually
+    being exercised is the membership half (every id resolves in the membership view). The gate's
+    identity half is for ids arriving from OUTSIDE -- a discovery JSON, a frozen work-set -- and
+    that is precisely the case `FLAGS` records as refused.
+    """
+    from analysis.io.membership import assert_pieces_present
+    from analysis.io.corpus_provenance import stamp_of
+    label = os.path.basename(ctx.db_path)
+    chosen = sorted(select_movements(ctx.conn, ctx.slice).values())
+    assert_pieces_present(ctx.conn, chosen, db_label=label,
+                          source=f"slice {ctx.slice.name!r}",
+                          artefact=stamp_of(ctx.conn, label))
+    return {"movements": len(chosen), "first": chosen[0], "last": chosen[-1],
+            "_ids": tuple(chosen)}
+
+
+def phase_3_piece(ctx: Context) -> dict:
+    """The per-movement digest: surface, streams, texture, landmarks, recurrence."""
+    from analysis.piece.piece_digest import digest as piece_digest
+    written = _write_each(ctx, "piece", ".txt",
+                          lambda pid: piece_digest(ctx.conn, pid))
+    return {"digests": written}
+
+
+def phase_4_features(ctx: Context) -> dict:
+    """The superset feature table -- one row per movement, the numeric surface every later
+    judgement is thresholded against."""
+    from analysis.features.features import features
+    rows = [features(ctx.conn, i, pid, limit=_OPENING, roles=ctx.slice.voice_roles)
+            for i, pid in enumerate(ctx.movements, start=1)]
+    path = os.path.join(ctx.out_dir, "features.json")
+    _write(path, json.dumps([_asdict(r) for r in rows], indent=1))
+    return {"rows": len(rows), "path": path}
+
+
+def phase_5_form(ctx: Context) -> dict:
+    """The whole-piece structural digest. The baroque corpus holds FULL movements, so form is
+    already present -- there is no extraction step."""
+    from analysis.form.form_digest import digest as form_digest
+    written = _write_each(ctx, "form", ".txt",
+                          lambda pid: form_digest(ctx.conn, pid, pid))
+    return {"digests": written}
+
+
+def phase_6_device(ctx: Context) -> dict:
+    """DETECT: the device labels, with NO model step. `docs/detect_pass.md` documents this pass
+    as producing byte-compatible labels deterministically, which is what makes the device leg
+    part of a .cmd at all."""
+    from analysis.device.detect_slice import analyse_piece
+    detected = [analyse_piece(ctx.conn, pid) for pid in ctx.movements]
+    path = os.path.join(ctx.out_dir, "detected_raw.json")
+    _write(path, json.dumps(detected, indent=1))
+    return {"pieces": len(detected), "path": path}
+
+
+def phase_7_gesture(ctx: Context) -> dict:
+    """The gesture region: the 29-d vector of every clean two-voice movement.
+
+    Selection is by CHANNEL count (the actuator count; `tracks` is posterity only) and the tonic
+    is the catalogue key, falling back to the Tier-2 detected opening area -- both replacing
+    `vPiece.Tracks`/`InferPitch`, which canonical does not have and which were measured
+    unreliable. A region of zero is a legal state for a narrow slice, so it is REPORTED rather
+    than asserted: the whole corpus is what makes this leg meaningful.
+    """
+    from analysis.gesture.gesture_mine import mine_composer
+    from analysis.gesture.gesture_regions import load_region
+    from analysis.gesture.gesture_stats import zscore
+    region = load_region(ctx.db_path)
+    grammar = mine_composer(ctx.db_path, ctx.slice.name)
+    path = os.path.join(ctx.out_dir, "gesture_grammar.yaml")
+    _write(path, json.dumps(grammar["imitation"], indent=1))
+    return {"vectors": len(region),
+            "dimensions": len(region[0]) if region else 0,
+            "scaled": len(zscore([region])[0]) if region else 0,
+            "grammar_pieces": grammar["pieces"], "grammar_summary": path}
+
+
+def phase_8_payload(ctx: Context) -> dict:
+    """The hand-off to the model-interpretation leg: openings as .note text, form digests, and
+    the projected feature table, bundled as args.json. This is where the deterministic engine
+    stops and the agent step begins -- so the driver's job is to make that boundary explicit,
+    not to pretend it runs the whole way."""
+    from analysis.io.corpus_reader import note_text
+    from analysis.io.reader import load_any
+    from analysis.run import prepare
+    payload = prepare(ctx.slice, ctx.db_path, os.path.join(ctx.out_dir, "payload"),
+                      limit=_OPENING)
+    path = os.path.join(ctx.out_dir, "args.json")
+    _write(path, json.dumps(payload, indent=2))
+    sample = note_text(load_any(ctx.conn, ctx.movements[0], limit=8))
+    return {"pieces": len(payload["feats"]), "path": path,
+            "note_lines": len(sample.splitlines())}
+
+
+PHASES: tuple[Phase, ...] = (
+    Phase(1, "corpus", phase_1_corpus),
+    Phase(2, "selection", phase_2_selection),
+    Phase(3, "piece", phase_3_piece),
+    Phase(4, "features", phase_4_features),
+    Phase(5, "form", phase_5_form),
+    Phase(6, "device", phase_6_device),
+    Phase(7, "gesture", phase_7_gesture),
+    Phase(8, "payload", phase_8_payload),
+)
+_OPENING = 128          # notes of a movement's opening the feature/payload legs read
+
+
+def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, dict, float]]:
+    """Every phase in order, fail-fast. Returns (phase, report, seconds) per phase."""
+    os.makedirs(out_dir, exist_ok=True)
+    from analysis.io.corpus_reader import open_ro
+    conn = open_ro(db_path)
+    ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir)
+    results: list[tuple[Phase, dict, float]] = []
+    for phase in PHASES:
+        started = time.monotonic()
+        report = phase.run(ctx)
+        results.append((phase, report, time.monotonic() - started))
+        if "_ids" in report:
+            ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir,
+                          movements=report.pop("_ids"))
+    conn.close()
+    return results
+
+
+def _write_each(ctx: Context, name: str, suffix: str,
+                render: Callable[[int], str]) -> int:
+    directory = os.path.join(ctx.out_dir, name)
+    os.makedirs(directory, exist_ok=True)
+    for pid in ctx.movements:
+        _write(os.path.join(directory, f"{pid}{suffix}"), render(pid))
+    return len(ctx.movements)
+
+
+def _write(path: str, text: str) -> str:
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    return path
+
+
+def _asdict(row: object) -> dict:
+    from dataclasses import asdict
+    return asdict(row)
+
+
+def _table_rows(conn: sqlite3.Connection, table: str) -> int:
+    present = conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                           (table,)).fetchone()
+    if present is None:
+        return 0
+    return int(conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Run the whole analysis engine over a slice.")
+    ap.add_argument("--name", default="engine", help="label for the run dir")
+    ap.add_argument("--db", default=DEFAULT_DB)
+    ap.add_argument("--corpus", default=default_corpus())
+    ap.add_argument("--out", default=None, help="run dir (default analysis/runs/<name>)")
+    ap.add_argument("--coverage", action="store_true",
+                    help="measure src/analysis coverage and print the 0%% flag list")
+    add_slice_args(ap)
+    ns = ap.parse_args()
+    out_dir = ns.out or os.path.join(_REPO, "src", "analysis", "runs", ns.name)
+    db_path = os.path.join(ns.corpus, ns.db)
+    slice_ = slice_from_ns(ns, name=ns.name)
+    if ns.coverage:
+        from analysis_coverage import run_measured
+        return run_measured(slice_, db_path, out_dir, repo=_REPO, flags=FLAGS)
+    for phase, report, seconds in run_engine(slice_, db_path, out_dir):
+        logger.info(f"phase {phase.number} {phase.name:10s} {seconds:7.1f}s  {report}")
+    logger.info(f"ENGINE GREEN: {out_dir}")
+    return 0
+
+
+if __name__ == "__main__":                       # CLI entry (L016: output only here)
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    raise SystemExit(main())

@@ -10,7 +10,6 @@ the ONLY corpus read; deployment (D3) is deterministic off the frozen YAML.
     python -m analysis.gesture.gesture_mine <corpus.db> <composer> <out.yaml>
 """
 
-import sys
 from collections import Counter, defaultdict
 
 import yaml
@@ -86,12 +85,3 @@ def save_grammar(doc: dict, path: str) -> None:
     with open(path, "w", encoding="utf-8") as handle:
         yaml.safe_dump(doc, handle, sort_keys=False, default_flow_style=False,
                        allow_unicode=False)
-
-
-def main() -> None:
-    assert len(sys.argv) == 4, "usage: gesture_mine.py <corpus.db> <composer> <out.yaml>"
-    save_grammar(mine_composer(sys.argv[1], sys.argv[2]), sys.argv[3])
-
-
-if __name__ == "__main__":
-    main()

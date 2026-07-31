@@ -20,7 +20,6 @@ the pooled relations pass, so a per-type schedule is exactly the pooled method o
 """
 from __future__ import annotations
 
-import argparse
 import collections
 import json
 import os
@@ -30,7 +29,6 @@ from analysis.device.device_bars import span, total_bars
 from analysis.device.device_relations import _CORE_DEV
 from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
-from analysis.io.selection import DEFAULT_DB, default_corpus
 
 _HERE = Path(__file__).resolve().parent          # analysis/device/
 _PKG = _HERE.parent                              # analysis/
@@ -149,25 +147,3 @@ def build_grammars(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path) 
         out.write_text(emit(type_name, by_type[type_name]), encoding="utf-8")
         summary.append(f"  {type_name:22s} {len(by_type[type_name]):2d} pieces -> {out.relative_to(_REPO)}")
     return summary
-
-
-def main() -> list[str]:
-    ap = argparse.ArgumentParser(description="Per-type device-schedule grammars from a discovery.")
-    ap.add_argument("--discovery", type=Path, default=_DEFAULT_DISCOVERY,
-                    help=f"Part-2 discovery JSON (default: {_DEFAULT_DISCOVERY.name} for bach_prelude)")
-    ap.add_argument("--corpus", default=default_corpus(),
-                    help="corpus dir with the (gitignored) DBs; from a worktree point at "
-                         "the main checkout's corpus/")
-    ap.add_argument("--db", default=DEFAULT_DB,
-                    help=f"corpus DB filename (default: {DEFAULT_DB}); must be the corpus the "
-                         f"--discovery was derived from, and is checked piece-by-piece")
-    ap.add_argument("--out-dir", type=Path, default=_DEFAULT_OUT_DIR,
-                    help=f"grammar output dir (default: {_DEFAULT_OUT_DIR.relative_to(_REPO)})")
-    ns = ap.parse_args()
-    return build_grammars(discovery=ns.discovery, corpus_dir=ns.corpus, db=ns.db,
-                          out_dir=ns.out_dir)
-
-
-if __name__ == "__main__":
-    for _line in main():
-        print(_line)

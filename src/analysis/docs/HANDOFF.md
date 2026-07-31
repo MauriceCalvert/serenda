@@ -23,7 +23,7 @@ build on it.
 
 DONE (committed):
 - Analyser, 3 moves: `analysis/device_probe.py` (Part 1 DECORATE — N-voice, metre-safe, auto
-  key+mode; run `python -m analysis.device.device_probe <id> auto`), a discovery WORKFLOW (Part 2 —
+  key+mode; run `python tools/analysis/device_probe_cli.py <id> auto`), a discovery WORKFLOW (Part 2 —
   concrete figures/devices/rules), `analysis/device_relations.py` (Part 3 RELATIONS → grammar.json).
 - Data/results: `analysis/` — 54 mode-balanced keyboard preludes → `catalogue.md`
   /`catalogue.json`, `grammar.json` (relations), decorated samples, reference analyses, README.

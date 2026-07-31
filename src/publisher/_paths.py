@@ -1,13 +1,16 @@
-"""Filesystem anchors for the publisher, and the engine-source bootstrap.
+"""Filesystem anchors for the publisher.
 
-Kept out of ``__init__.py`` (L018: package inits stay empty). Importing this
-module puts ``<root>/src`` on ``sys.path`` so the publisher's engine imports
-(driver, output, brief) resolve when the package is used standalone, exactly as
-tools/compose.py sets up its path. Import it before any engine import.
+Kept out of ``__init__.py`` (L018: package inits stay empty).
+
+This module used to double as an engine-source bootstrap, putting ``<root>/src`` on
+``sys.path`` so the publisher's engine imports resolved when the package was used
+standalone. That is the editable install's job now (pyproject.toml), so the bootstrap
+is gone and importing this module has no effect on the import system -- it is plain
+data. What remains is the one thing it always did honestly: locate the canonical
+``publish/`` directory.
 """
 
 import subprocess
-import sys
 from pathlib import Path
 
 # The repo root is the publisher package's great-grandparent (src/publisher/_paths.py);
@@ -38,7 +41,3 @@ def _canonical_publish_dir() -> Path:
 # from any worktree takes the next free number from -- and adds to -- master's one
 # collection (operator ruling 2026-07-10).
 PUBLISH_DIR: Path = _canonical_publish_dir()
-
-_SRC: str = str(REPO_ROOT / "src")
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)

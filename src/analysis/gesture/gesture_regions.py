@@ -28,7 +28,7 @@ import random
 import sqlite3
 
 from analysis.io.corpus_reader import Row, open_ro
-from analysis.io.provenance import is_canonical_schema
+from analysis.io.corpus_provenance import is_canonical_schema
 from analysis.gesture.gesture_features import feature_vector
 from corpus.tools.canonical.decorate_key import parse_key
 

@@ -8,7 +8,6 @@ is instant. Deterministic given the seed.
     python tools/build_mini.py <src.db> <dst.db> [--pieces N] [--notes M]
                                [--like "%Fugue%" --like "%Invention%"] [--seed S]
 """
-import argparse
 import logging
 import os
 import random
@@ -192,20 +191,3 @@ def build_mini(
     piece_ids = _select_piece_ids(src, n_pieces, like_patterns, seed)
     src.close()
     build_subset(src_path, dst_path, piece_ids, n_notes)
-
-
-def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("src")
-    parser.add_argument("dst")
-    parser.add_argument("--pieces", type=int, default=50)
-    parser.add_argument("--notes", type=int, default=50)
-    parser.add_argument("--like", action="append", default=None)
-    parser.add_argument("--seed", type=int, default=42)
-    args = parser.parse_args()
-    build_mini(args.src, args.dst, args.pieces, args.notes, args.like, args.seed)
-
-
-if __name__ == "__main__":
-    main()

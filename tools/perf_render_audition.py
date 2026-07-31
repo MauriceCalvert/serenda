@@ -18,11 +18,10 @@ from pathlib import Path
 
 import mido
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from common.constants import _ROOT  # noqa: E402
-from driver import compose  # noqa: E402
-from humanisation.target import RenderTarget, load_target  # noqa: E402
+from common.constants import _ROOT
+from driver import compose
+from humanisation.target import RenderTarget, load_target
 
 logger: logging.Logger = logging.getLogger(__name__)
 

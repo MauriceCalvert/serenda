@@ -9,7 +9,6 @@ violation. Opens the DB strictly read-only: a gate that could write is not a gat
 """
 from __future__ import annotations
 
-import argparse
 import logging
 import os
 import sqlite3
@@ -108,25 +107,3 @@ def _counts(conn: sqlite3.Connection) -> list[str]:
     canonical = conn.execute(
         "SELECT COUNT(*) FROM tEncoding WHERE is_canonical = 1").fetchone()[0]
     return [f"rows: {counts}", f"canonical encodings: {canonical}"]
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Certify a canonical corpus DB.")
-    parser.add_argument("--db", required=True)
-    parser.add_argument("--sources", required=True)
-    parser.add_argument("--exclusions", required=True)
-    args = parser.parse_args()
-    result = certify(db_path=args.db, sources_dir=args.sources,
-                     exclusions_path=args.exclusions)
-    for line in result.reports:
-        logger.info("report: %s", line)
-    for violation in result.violations:
-        logger.error("INVARIANT %d %s: %s", violation.invariant, violation.subject,
-                     violation.message)
-    logger.info("certify: %s (%d violations)",
-                "GREEN" if result.green else "FAILED", len(result.violations))
-    return 0 if result.green else 1
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

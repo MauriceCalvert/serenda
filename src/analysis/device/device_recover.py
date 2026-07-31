@@ -18,7 +18,6 @@ DEVICE is detected PURELY from the notes -- never from the plan's labels:
 from __future__ import annotations
 
 import collections
-import sys
 
 _MAJOR: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
 
@@ -100,9 +99,3 @@ def _normalise(dev: str) -> str:
 
 def matches(planned: list[str], recovered: list[str]) -> bool:
     return [_normalise(d) for d in planned] == [_normalise(d) for d in recovered]
-
-
-if __name__ == "__main__":
-    notes = read_note(sys.argv[1])
-    last = max(b for _o, _m, _t, b in notes)
-    print("recovered:", recover(notes, [(1, last)]))

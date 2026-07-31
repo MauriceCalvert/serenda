@@ -15,10 +15,8 @@ import sys
 import time
 from pathlib import Path
 
-_SHADOW_ROOT: Path = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(_SHADOW_ROOT / "src"))
 
-from driver import compose  # noqa: E402
+from driver import compose
 
 
 def main() -> int:

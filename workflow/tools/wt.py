@@ -11,6 +11,13 @@ worktree to spec: a ``s/<topic>`` branch off ``master``, checked out at
 It fails loudly -- before touching git -- if the topic, the target directory,
 or the branch would collide, so a half-made worktree is never left behind.
 
+It then gives the worktree its OWN virtualenv and editable-installs the project
+into it. That install is what makes ``import analysis.run`` resolve, and it MUST
+be per-worktree: an editable install binds one interpreter to one checkout, so a
+global one would make every worktree silently import the MAIN checkout's engine
+(pyproject.toml). ``--system-site-packages`` inherits the already-installed
+dependencies, so this costs seconds and megabytes, not a dependency download.
+
 Usage:
     python workflow/tools/wt.py <topic>
     wt.cmd <topic>                      (from the repo root, via the shim)
@@ -25,7 +32,10 @@ from __future__ import annotations
 import argparse
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+import venv_setup
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 WORKTREE_PARENT_NAME: str = "serenda-wt"
@@ -104,7 +114,7 @@ def create_worktree(repo_root: Path, topic: str) -> Path:
 
 
 def main() -> int:
-    """Parse the topic argument, create the worktree, print where it landed."""
+    """Parse the topic argument, create the worktree, provision its venv, report."""
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Create an external s/<topic> worktree under serenda-wt/.",
     )
@@ -115,9 +125,13 @@ def main() -> int:
     args: argparse.Namespace = parser.parse_args()
     topic: str = args.topic.strip()
     target: Path = create_worktree(repo_root=REPO_ROOT, topic=topic)
-    print(f"worktree: {target}")
-    print(f"branch:   {branch_name(topic)} (off {INTEGRATION_REF})")
-    print(f"next:     cd {target}")
+    python: Path = venv_setup.provision(target)
+    # Explicit stream: L016's sanctioned exemption for deliberate stdout reporting,
+    # which is what a CLI's closing summary is.
+    print(f"worktree: {target}", file=sys.stdout)
+    print(f"branch:   {branch_name(topic)} (off {INTEGRATION_REF})", file=sys.stdout)
+    print(f"python:   {python}  (editable install of this worktree)", file=sys.stdout)
+    print(f"next:     cd {target}", file=sys.stdout)
     return 0
 
 

@@ -11,10 +11,9 @@ import mido
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-import reaper_render as rr  # noqa: E402
-from mix.reaper_host import build_reaper_host, ReaperHost  # noqa: E402
+import reaper_render as rr
+from mix.reaper_host import build_reaper_host, ReaperHost
 
 _BASE: str = (
     '<REAPER_PROJECT 0.1 "7.75" 1 0\n'

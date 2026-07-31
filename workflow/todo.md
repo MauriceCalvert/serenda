@@ -29,7 +29,7 @@ Its two survivals live on: the duration-from-IOI method (now the quantise pass) 
 the WAL/backup-API lesson.
 
 **State: phases 0–2 and 4–7 are BUILT and the corpus exists.** Code in
-`src/corpus/tools/canonical/` (+ `midi_load/`), driver `src/corpus/build_canonical.cmd`,
+`src/corpus/tools/canonical/` (+ `midi_load/`), driver `tools\corpus\build_canonical.cmd`,
 119 tests in `tests/corpus/canonical_*`. `corpus/canonical.db` holds 1,884
 sources / 34,098 tracks / 3,873,493 notes / 247,189 events / 1,342 works / 1,204
 movements / 1,597 encodings / 1,197 canonical, and **certify is GREEN (0
@@ -96,7 +96,7 @@ than before it.
 The transitional freeze is **not yet lifted, and the reason is now a concrete task
 rather than a missing corpus.** `canonical.db` exists and certifies, but no consumer
 can read it: the analysis harness (`analysis/io/corpus_reader.py`, `worksets.py`,
-`device_bars.py`, `src/corpus/tools/build_samples.py`) joins the LEGACY schema and the
+`device_bars.py`, `tools/corpus/build_samples_cli.py`) joins the LEGACY schema and the
 `vPiece` name, which `canonical.db` deliberately does not expose (§12: the name is
 poisoned so a stale reader fails loudly rather than misjoining ids). Spec §13 lists
 the rewrite: header/membership readers repoint to `vMovement`, note readers join
@@ -331,7 +331,7 @@ the bridge, and the byte-equivalence baseline (bwv1054 seeds 13/3331) live in
 **analysis_harness.md §13**.
 
 - **DRY debt (Phase A).** `analysis/corpus_reader.py` duplicates the note/meta SQL of
-  `src/corpus/tools/build_samples.py` (`_load_notes`/`_load_meta`) -- the `.note` read
+  `tools/corpus/build_samples_cli.py` (`_load_notes`/`_load_meta`) -- the `.note` read
   convention. Converge both onto ONE reader that lives in `src/corpus/` (so `src/corpus/`
   -> it and `analysis/` -> `src/corpus/` -> it both hold, respecting A009), once the
   harness is proven. Until then the two MUST NOT diverge the ORDER BY

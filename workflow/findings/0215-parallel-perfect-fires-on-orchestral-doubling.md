@@ -54,7 +54,7 @@ itself is sound.
 ## Repro
 
 ```
-python -m corpus.tools.canonical.canonical_decorate --db <clone>.db --ran-at <ts>
+python tools/corpus/canonical_decorate_cli.py --db <clone>.db --ran-at <ts>
 sqlite3 <clone>.db "SELECT COUNT(*) FROM tMotion WHERE parallel_perfect = 1"   -- 406166
 ```
 

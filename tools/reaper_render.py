@@ -38,7 +38,6 @@ from pathlib import Path
 import mido
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(_ROOT / "src"))
 
 logger: logging.Logger = logging.getLogger("reaper_render")
 
