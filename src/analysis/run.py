@@ -1,17 +1,23 @@
 """Driver: prepare the args payload the analysis workflows consume (move C).
 
-Given a work-set it (1) computes the feature table, (2) dumps each piece's opening
-(.note text, from the DB) and whole-piece form digest under analysis/runs/<workset>/,
+Given a slice it (1) computes the feature table, (2) dumps each piece's opening
+(.note text, from the DB) and whole-piece form digest under analysis/runs/<name>/,
 and (3) writes args.json bundling the projected feats + digest paths. A workflow
 script has no filesystem access, so everything it needs arrives through this payload;
 the frozen DATA_CANONICAL/DATA_FEATS snapshots are gone (regenerated each run). Then:
 
-    PYTHONPATH=src python -m analysis.run --workset telemann_fantaisie
-    Workflow(analysis/workflows/opening.js, args=<runs/telemann_fantaisie/args.json>)
-    Workflow(analysis/workflows/form.js,    args=<same>)
+    tools\\analyse.cmd --genre allemande --name allemande    (phase 8 calls prepare)
+    Workflow(src/analysis/workflows/opening.js, args=<runs/allemande/args.json>)
+    Workflow(src/analysis/workflows/form.js,    args=<same>)
 
-`src` must be on the path: since the import-root collapse the harness lives under
-src/ and only pytest.ini's `pythonpath` puts it there, so a bare `python -m` fails.
+The slice is named on the command line -- catalogue, numbers, ordinals, genre,
+work-genre -- and resolved against the corpus at read time (`analysis.io.selection`).
+There is no `--workset`: the stored descriptors pinned raw piece ids, which do not
+survive a corpus rebuild.
+
+Imports resolve from the checkout's own editable install (pyproject.toml, A010), which
+setup.cmd / wt.cmd create. There is no PYTHONPATH to set and no path bootstrap: one that
+named a directory would bind this module to whichever checkout that path happened to be.
 """
 from __future__ import annotations
 

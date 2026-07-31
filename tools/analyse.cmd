@@ -3,6 +3,9 @@ REM The analysis engine, start to finish -- phase-ordered and FAIL-FAST.
 REM
 REM   tools\analyse.cmd                                    the whole canonical corpus
 REM   tools\analyse.cmd --catalog BWV --numbers 846,847    one catalogue slice
+REM   tools\analyse.cmd --genre allemande                  one movement-genre family
+REM   tools\analyse.cmd --work-genre prelude-and-fugue     one work-genre family
+REM   tools\analyse.cmd --list-genres                      what those two flags accept
 REM   tools\analyse.cmd --coverage                         + the 0%% coverage flag list
 REM
 REM Run from the MAIN CHECKOUT: the corpus DBs are gitignored and live only there (set

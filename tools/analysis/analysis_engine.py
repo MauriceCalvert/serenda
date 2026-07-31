@@ -18,7 +18,15 @@ driver only reads, and phase 1 refuses a corpus that has not had them run over i
 
     tools\\analyse.cmd                       the whole corpus
     tools\\analyse.cmd --catalog BWV --numbers 846,847
+    tools\\analyse.cmd --genre allemande     one movement-genre family
+    tools\\analyse.cmd --work-genre suite    one work-genre family
+    tools\\analyse.cmd --list-genres         what those two flags accept, and how thin each is
     tools\\analyse.cmd --coverage            + the coverage report and the flag list
+
+A genre slice is addressed against the CATALOGUE's genre, never a title (see
+`analysis.io.selection`), so it is a lower bound wherever the catalogue is thin; phase 2
+carries that bound into the run record as `genre_bound` rather than leaving it to be
+noticed.
 """
 from __future__ import annotations
 
@@ -144,13 +152,21 @@ def phase_2_selection(ctx: Context) -> dict:
     """
     from analysis.io.membership import assert_pieces_present
     from analysis.io.corpus_provenance import stamp_of
+    from analysis.io.selection import coverage_note
     label = os.path.basename(ctx.db_path)
     chosen = sorted(select_movements(ctx.conn, ctx.slice).values())
     assert_pieces_present(ctx.conn, chosen, db_label=label,
                           source=f"slice {ctx.slice.name!r}",
                           artefact=stamp_of(ctx.conn, label))
-    return {"movements": len(chosen), "first": chosen[0], "last": chosen[-1],
-            "_ids": tuple(chosen)}
+    report = {"movements": len(chosen), "first": chosen[0], "last": chosen[-1],
+              "_ids": tuple(chosen)}
+    # A genre slice's lower bound belongs IN the run record, not only in the log: the run
+    # dir is what a later reader has, and "247 gigues" with no bound beside it reads as
+    # the whole family.
+    bound = coverage_note(ctx.conn, ctx.slice)
+    if bound:
+        report["genre_bound"] = bound
+    return report
 
 
 def phase_3_piece(ctx: Context) -> dict:
@@ -290,6 +306,28 @@ def _table_rows(conn: sqlite3.Connection, table: str) -> int:
     return int(conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
 
 
+def _list_genres(db_path: str) -> int:
+    """The addressable genre vocabulary -- what `--genre` / `--work-genre` may be given.
+
+    Discoverability is not a nicety here: the vocabulary is the CATALOGUE's, not a
+    general vocabulary of Baroque genres, so guessing at it produces a throw rather than
+    an analysis. Printing the per-genre count with it also shows the operator, before any
+    run, how thin a family is.
+    """
+    from analysis.io.corpus_reader import open_ro
+    from analysis.io.selection import genre_coverage, genre_vocabulary
+    conn = open_ro(db_path)
+    for field, flag in (("genre", "--genre"), ("work_genre", "--work-genre")):
+        carrying, total = genre_coverage(conn, field)
+        logger.info(f"\n{flag}  ({carrying} of {total} movements carry a {field})")
+        for name in genre_vocabulary(conn, field):
+            count = conn.execute(
+                f"SELECT COUNT(*) FROM vMovement WHERE {field} = ?", (name,)).fetchone()[0]
+            logger.info(f"  {count:5d}  {name}")
+    conn.close()
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Run the whole analysis engine over a slice.")
     ap.add_argument("--name", default="engine", help="label for the run dir")
@@ -298,11 +336,15 @@ def main() -> int:
     ap.add_argument("--out", default=None, help="run dir (default analysis/runs/<name>)")
     ap.add_argument("--coverage", action="store_true",
                     help="measure src/analysis coverage and print the 0%% flag list")
+    ap.add_argument("--list-genres", action="store_true",
+                    help="print the genres this corpus can be sliced by, and exit")
     add_slice_args(ap)
     ns = ap.parse_args()
     out_dir = ns.out or os.path.join(_REPO, "src", "analysis", "runs", ns.name)
     db_path = os.path.join(ns.corpus, ns.db)
     slice_ = slice_from_ns(ns, name=ns.name)
+    if ns.list_genres:
+        return _list_genres(db_path)
     if ns.coverage:
         from analysis_coverage import run_measured
         return run_measured(slice_, db_path, out_dir, repo=_REPO, flags=FLAGS)
