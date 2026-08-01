@@ -58,3 +58,16 @@ chain.
 ## Provenance
 
 Filed 2026-08-01 closing out #0201, whose remaining scope this is.
+
+## OPERATOR RULING 2026-08-01 -- regenerate to SCRATCH, A/B before committing
+
+Approved, with a gate. Build the new samples, then the gesture vocabulary, then the mined
+subjects, to a SCRATCH path -- not over the committed artefacts. Then compose the same few
+pieces against both vocabularies and present the openings side by side for the ear.
+
+Only after that do the regenerated artefacts replace the committed ones, and when they do they
+carry a corpus-provenance stamp (as `discovery_io` now stamps a discovery) so a stale set fails
+at the gate rather than resolving to different music.
+
+Step 1 of this finding still stands as the first task: `build_samples.py` has `--db` but needs a
+canonical-schema reader before it can read `canonical.db` at all.

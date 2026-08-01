@@ -55,3 +55,16 @@ Building the 4-voice-shaped overlay as-specced would reintroduce the whack-a-mol
 2-voice is a design commitment only the operator should make. Left open pending that scope ruling; the
 Phase-3 presets already compose fault-clean as the plain 2-voice periodic gait in each dance's
 metre/tempo (no character overlay).
+
+## OPERATOR RULING 2026-08-01 -- GREENLIT to build
+
+The operator has approved building this. It changes notes, so it is auditioned AFTER landing,
+not before: build it canonically, verify against the checker (Bob's correctness floor), commit,
+and flag it for the ear.
+
+For this one the build starts with the RE-SCOPE the finding names: the overlay spec
+predates the standing 2-voice rule, so the metric-rhythmic accents (sarabande beat-2
+weight, gavotte half-bar upbeat, bourree quarter upbeat, courante hemiola) are
+reconciled onto the 2-voice periodic gait FIRST. Do not build the 4-voice arioso
+surface the spec is written against -- memory records that as the root of a
+three-session whack-a-mole.

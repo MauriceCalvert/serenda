@@ -56,3 +56,9 @@ operator-owned. Choosing among these is a design + ear decision, not something a
 settle without a tweak-and-recompose loop (the exact whack-a-mole the way_of_working forbids). Left
 open for an operator-audited session; when a mechanism lands it must ship the D006 "no two adjacent
 laps byte-identical" falsifiable checker with a fixture it rejects.
+
+## OPERATOR RULING 2026-08-01 -- GREENLIT to build
+
+The operator has approved building this. It changes notes, so it is auditioned AFTER landing,
+not before: build it canonically, verify against the checker (Bob's correctness floor), commit,
+and flag it for the ear.

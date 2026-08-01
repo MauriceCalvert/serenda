@@ -266,3 +266,28 @@ mean, and what should it be? It needs the ear, because every answer moves every
 spun bass span.
 
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+
+## OPERATOR RULING 2026-08-01 -- the target names the cell's SPAN, not its root
+
+**Build the span-centred target.** The register target says where the cell's whole SPAN sits;
+the root is seated roughly half the cell's reach above it, rather than being placed nearest the
+target itself.
+
+This is the answer to the root cause traced on 2026-08-01: `voice_base_pos` seats the chord
+ROOT nearest the target (52), the cell then reaches about 15 semitones below it, and the bottom
+lands at 32. Every step is correct by its own contract -- what is wrong is that the target
+governs the root while the thing that must sit in the singing band is the span.
+
+Explicitly NOT the two alternatives, and the reasons are measured:
+
+* raising `FIGURATION_LOWER_TARGET_MIDI` moves every bass figure equally regardless of its
+  cell's reach, which is the blunt version of the same idea;
+* substituting `planning_low()` in `_fig_seat_window` was BUILT and REVERTED -- it lifts the
+  seat floor to 59 against a target of 52 and spawns an unprepared strong-beat dissonance.
+  The reservation is a physical bound and is not where the tessitura belongs.
+
+Already landed and available to build on: the spun seat now reads the shared per-bar
+`fig_register_target` (the A007 fork with its four sibling families is closed), so a trajectory
+is read the moment a planner stamps one, continuous across span boundaries by construction.
+
+Ear-gated: it moves every spun bass span. Land it, then audition.

@@ -141,3 +141,18 @@ any generation work leaned on it. That is what step 4 is for.
 Steps 2-3 -- pushing each span's point on the curve down as a local target and driving the
 carriers to crest together. Genuinely ear-gated and genuinely the project's central unsolved
 problem. Phase 1 is what will tell the operator whether phase 2 worked.
+
+## OPERATOR RULING 2026-08-01 -- phase 2 drives REGISTER and DENSITY first
+
+Build steps 2-3 with exactly two carriers: **registral ascent and onset density**. Push each
+span's point on the curve down as a local target, drive those two toward it, then MEASURE the
+realised curve back off the emitted notes with `scorer.tension_measure` (phase 1, already
+landed) and compare against the plan.
+
+Two carriers deliberately, not four: both are recoverable from the sounding surface, so the
+loop stays falsifiable and a flat result is attributable. Harmonic rhythm, dissonance
+accumulation and dominant-pedal preparation are NOT in this pass -- with four carriers moving at
+once a flat outcome cannot be traced to which one failed.
+
+Note the phase-1 contract this must not break: `measure_tension` reads the NOTES and nothing
+else. Step 3 may drive whatever it likes; step 4 may not read the plan.

@@ -113,3 +113,9 @@ unchanged; what has changed is that they are no longer waiting on a checker verd
 never coming.
 
 Disposition stays **open**, on item 1 alone.
+
+## OPERATOR RULING 2026-08-01 -- GREENLIT to build
+
+The operator has approved building this. It changes notes, so it is auditioned AFTER landing,
+not before: build it canonically, verify against the checker (Bob's correctness floor), commit,
+and flag it for the ear.

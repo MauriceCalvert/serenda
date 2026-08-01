@@ -109,3 +109,9 @@ and it is worth knowing before someone budgets an hour for it.
    MOVING bass, since that is the only configuration where a parallel is reachable.
 
 Still ear-gated on whether the scale gather is musically better; that part is unchanged.
+
+## OPERATOR RULING 2026-08-01 -- GREENLIT to build
+
+The operator has approved building this. It changes notes, so it is auditioned AFTER landing,
+not before: build it canonically, verify against the checker (Bob's correctness floor), commit,
+and flag it for the ear.
