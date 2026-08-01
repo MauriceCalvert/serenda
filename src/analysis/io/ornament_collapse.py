@@ -47,6 +47,11 @@ _FLOOR: Fraction = min(VALID_DURATIONS)
 # main note by a step; the measured groups span at most a whole tone, and a wider leap is a
 # figure, not a decoration.
 _REACH: int = 2
+# The shortest run that counts as an ALTERNATION: two full cycles. Categorical, not tuned --
+# a figure that does not repeat is not an alternation, whatever its length. It is also the
+# guard that keeps an arpeggio out of the compound-ornament path (#0237): a sub-floor
+# `76 80 76 73` has no two-pitch suffix at all, and `[76, 74, 73]` has one of only two notes.
+_MIN_ALTERNATION_NOTES: int = 4
 
 
 @dataclass(frozen=True)
@@ -69,30 +74,73 @@ def beat_length(*, metre: tuple[int, int]) -> Fraction:
             else Fraction(1, metre[1]))
 
 
-def _decorates_first(run: Sequence[SignedNote]) -> bool:
-    """True when every note of `run` lies within a step of the note the run begins on."""
-    return all(abs(n.pitch - run[0].pitch) <= _REACH for n in run)
+def _decorates(run: Sequence[SignedNote], *, main: int) -> bool:
+    """True when every note of `run` lies within a step of its structural note."""
+    return all(abs(n.pitch - run[main].pitch) <= _REACH for n in run)
 
 
-def _collapsed(run: Sequence[SignedNote], *, beat: Fraction) -> SignedNote:
-    """`run` as its structural note: the pitch it begins on, spanning the whole group.
+def _alternation_start(run: Sequence[SignedNote]) -> int | None:
+    """Where the run's longest two-pitch ALTERNATION begins, or None if it has none.
 
-    The main note is the one the group STARTS on, which is what the corpus's encodings
-    agree on across every measured shape -- BWV 772's `72 71 72 71` resolving to 72, BWV
-    783's `69 68` resolving to 69, BWV 778's `47 48 ...` beginning and ending on 47.
+    At least `_MIN_ALTERNATION_NOTES` -- two full cycles -- because something that does not
+    repeat is not an alternation. That is also what keeps an arpeggio out.
     """
+    for start in range(max(0, len(run) - _MIN_ALTERNATION_NOTES + 1)):
+        tail: Sequence[SignedNote] = run[start:]
+        if len({n.pitch for n in tail}) != 2:
+            continue
+        if all(tail[k].pitch == tail[k - 2].pitch for k in range(2, len(tail))):
+            return start
+    return None
+
+
+def _main_index(run: Sequence[SignedNote]) -> int | None:
+    """Which note of `run` carries the sign, or None to refuse the run.
+
+    The first pitch first, which is the rule this pass has always applied and is right for
+    every SIMPLE ornament the corpus holds: BWV 772's `72 71 72 71` resolving to 72, BWV
+    783's `69 68` mordent, BWV 778's `47 48 ...`, and a lone sub-floor grace note.
+
+    A COMPOUND ornament is the case that rule could not name (#0237) -- an approach figure
+    (a slide, an Anschlag) running into an alternation, where the main note is one the group
+    ARRIVES at, so the first pitch sits a third or a fourth away and the whole group was
+    refused. Where the first pitch does not work, the note the ALTERNATION is on is tried:
+    `[69, 71, 73, 71, 73, ...]` is one approach note into a 71/73 alternation, and 71 is the
+    written note.
+
+    STRICTLY ADDITIVE, which is what makes it safe. The alternation is consulted only after
+    the first-pitch anchor has failed, so no run this pass used to collapse can change its
+    answer -- the widening can only turn a refusal into a naming, never the reverse.
+    """
+    if _decorates(run, main=0):
+        return 0
+    start: int | None = _alternation_start(run)
+    if start is None or not _decorates(run, main=start):
+        return None
+    return start
+
+
+def _collapsed(run: Sequence[SignedNote], *, main: int, beat: Fraction) -> SignedNote:
+    """`run` as its structural note: the pitch its alternation is on, spanning the whole
+    group -- approach included, because the approach sounds in that time and is realised
+    by the player from the sign."""
     span: Fraction = run[-1].onset + run[-1].duration - run[0].onset
     return SignedNote(
-        onset=run[0].onset, duration=span, pitch=run[0].pitch,
+        onset=run[0].onset, duration=span, pitch=run[main].pitch,
         ornament=ORNAMENT_TRILL if span >= beat else ORNAMENT_MORDENT)
 
 
 def _refusal(run: Sequence[SignedNote]) -> str:
+    """Why this run was left alone. Reported against the FIRST pitch, because that is the
+    anchor that failed first and the one the reader can see; where an alternation was tried
+    too, it is named so the refusal is not mistaken for the simple case."""
     reach: int = max(abs(n.pitch - run[0].pitch) for n in run)
+    tried: str = ("" if _alternation_start(run) is None
+                  else " Its alternation was tried too and does not decorate it either.")
     return (f"onset {run[0].onset}: {len(run)} sub-{_FLOOR} notes reaching {reach} "
             f"semitones from the pitch they begin on ({run[0].pitch}), so they do not "
-            f"decorate it. Pitches {[n.pitch for n in run]}. Left uncollapsed: naming "
-            f"the shape would be a guess, and reshaping it would make this a fixer.")
+            f"decorate it.{tried} Pitches {[n.pitch for n in run]}. Left uncollapsed: "
+            f"naming the shape would be a guess, and reshaping it would make this a fixer.")
 
 
 def collapse_stream(*, notes: Sequence[SignedNote],
@@ -117,8 +165,9 @@ def collapse_stream(*, notes: Sequence[SignedNote],
         while end < len(notes) and notes[end].duration < _FLOOR:
             end += 1
         run: Sequence[SignedNote] = notes[index:end]
-        if _decorates_first(run):
-            out.append(_collapsed(run, beat=beat))
+        main: int | None = _main_index(run)
+        if main is not None:
+            out.append(_collapsed(run, main=main, beat=beat))
         else:
             refusals.append(_refusal(run))
             out.extend(run)
