@@ -1,4 +1,4 @@
-"""The analysis grid is derived from the notated origin, not read off the notes (#0233).
+"""The analysis grid is derived from the notated origin, not read off the notes (#0225).
 
 Each check that matters asserts the two anchors DISAGREE on its fixture, so a fixture that
 stopped discriminating fails loudly instead of passing vacuously -- the shape `af2d67c6`'s
@@ -32,8 +32,8 @@ def check_offset_is_measured_from_the_notated_origin_not_the_first_note() -> Non
     # The fixture must still discriminate: if the stored grid ever agreed, this check
     # would pass without testing anything.
     assert float(derived) != stored, (
-        f"fixture no longer reproduces #0233: stored {stored} already equals the derived "
-        f"{derived}, so this check can no longer fail against the first-note anchor")
+        f"fixture no longer reproduces the #0225 rotation: stored {stored} already equals "
+        f"the derived {derived}, so this check can no longer fail against a first-note anchor")
 
 
 def check_bar_and_beat_place_the_upbeat_note_off_the_downbeat() -> None:

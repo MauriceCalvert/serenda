@@ -15,7 +15,7 @@ Canonical read conventions this honours:
     The half-open tick window is gone: it was a range predicate standing in for a key,
     and every consumer reimplemented it;
   * `onset_tick` is GIVEN and authoritative -- order by it, never by the derived
-    `rawOffset`/`Offset`, and (since #0233) take the VALUES from it too. The stored
+    `rawOffset`/`Offset`, and (since #0225) take the VALUES from it too. The stored
     offset/bar/beat are anchored on the movement's first NOTE rather than on
     `tMovement.origin_tick`, so a movement opening on a rest or an upbeat carries a whole
     grid rotated by the distance between the two. `analysis.io.canonical_grid` derives the
@@ -59,7 +59,7 @@ _HEADER_SQL = """
     FROM vMovement WHERE ID = :movement
 """
 # Ordered by the GIVEN onset_tick, and now SELECTING it: offset/bar/beat are derived from
-# it here rather than read from the rotated stamped columns (#0233, module docstring). The
+# it here rather than read from the rotated stamped columns (#0225, module docstring). The
 # -midiNote and release_tick components mirror corpus_reader's stable within-onset
 # ordering. `Duration` is kept as stored -- it is an inter-onset interval, a DIFFERENCE of
 # two onsets, so the anchor cancels and the rotation cannot reach it.
@@ -82,7 +82,7 @@ def load_movement(conn: sqlite3.Connection, movement_id: int,
     text; inside the corpus the actuator is an integer foreign key, and the two layers
     are correctly different. `Row.offset`/`Row.duration` are whole notes, as on the
     legacy path, and both are now MOVEMENT-relative (E2) -- measured from the movement's
-    NOTATED start, not from its first sounding note (#0233). `limit` caps to an opening
+    NOTATED start, not from its first sounding note (#0225). `limit` caps to an opening
     window of that many notes, applied AFTER ordering.
     """
     assert limit is None or limit > 0, (

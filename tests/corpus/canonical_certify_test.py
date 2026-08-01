@@ -149,3 +149,27 @@ def check_inv10_rejects_the_poisoned_view_name(tmp_path) -> None:
     ids -- which is what it would do, since the id spaces do not correspond."""
     result = _run(tmp_path, "CREATE VIEW vPiece AS SELECT * FROM tMovement")
     assert _broken(result, 10)
+
+
+def check_inv11_rejects_a_grid_not_measured_from_the_notated_origin(tmp_path) -> None:
+    """The reject fixture the origin_tick rule did not have (#0225).
+
+    Its previous form constrained the column only to ITSELF -- non-negative, and at or
+    before the first onset -- and every one of the 443 movements the built corpus left
+    rotated satisfied both, because being SMALLER than the first onset is exactly the
+    rotated case. Here the notes move a quaver later while their stamped offsets stay at 0,
+    which is precisely what `min(onset_tick)` anchoring produces, and the rule must catch it.
+    """
+    result = _run(tmp_path, "UPDATE tNote SET onset_tick = 240, release_tick = 720")
+    assert _broken(result, 11)
+
+
+def check_inv11_accepts_a_grid_measured_from_the_notated_origin(tmp_path) -> None:
+    """The same movement with its offsets moved WITH the notes: a leading rest is legal and
+    must pass. Without this, the check above would also pass if the rule simply rejected
+    every movement whose first note is not at its origin."""
+    result = _run(tmp_path,
+                  "UPDATE tNote SET onset_tick = 240, release_tick = 720, "
+                  "rawOffset = 0.125, Offset = 0.125")
+    assert not _broken(result, 11), [
+        f"{v.subject}: {v.message}" for v in result.violations if v.invariant == 11]

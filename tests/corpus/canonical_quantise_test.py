@@ -71,9 +71,13 @@ def check_offset_always_equals_rawoffset(tmp_path) -> None:
         on(60, t=7), off(60, t=113), on(62, t=3), off(62, t=477)]], ppq=_PPQ)
     rows = _quantised(conn)
     assert all(r[1] == r[2] for r in rows)
-    # 0.0, not 7/(4*ppq): offsets are MOVEMENT-relative (E2), and the movement's own
-    # first onset IS its zero, so a file that opens 7 ticks late still starts at 0.
-    assert rows[0][1] == 0.0
+    # 7/(4*ppq), NOT 0.0 -- and this line is why #0225 half-landed (#0225). It used to
+    # assert 0.0, on the reasoning that "the movement's own first onset IS its zero", which
+    # is the pre-#0225 rule stated as intended behaviour. Offsets are still MOVEMENT-relative
+    # (E2); the zero is the movement's NOTATED start, and this fixture states no time
+    # signature, so its window opens at tick 0 and the 7 ticks before the first note are
+    # real. A test that pins the old anchor keeps the old anchor alive.
+    assert rows[0][1] == pytest.approx(7 / (_PPQ * 4.0))
 
 
 def check_duration_comes_from_the_ioi_not_the_gate(tmp_path) -> None:
@@ -99,6 +103,44 @@ def check_metre_change_rebars_from_the_change_point() -> None:
     assert bar_and_beat(offset=Fraction(3, 8), metre=metre) == (2, 1)
     assert bar_and_beat(offset=Fraction(3, 4), metre=metre) == (3, 1)
     assert bar_and_beat(offset=Fraction(1), metre=metre) == (3, 2)
+
+
+def _leading_rest(tmp_path, *, rest_ticks: int):
+    """4/4 from tick 0, first note delayed by `rest_ticks`: a movement opening on a rest."""
+    return load_fixture(tmp_path, tracks=[[
+        mido.MetaMessage("time_signature", numerator=4, denominator=4),
+        on(60, t=rest_ticks), off(60, t=_PPQ),
+        on(62), off(62, t=_PPQ)]], ppq=_PPQ)
+
+
+def check_a_leading_rest_does_not_rotate_the_stamped_grid(tmp_path) -> None:
+    """END TO END, and the check #0225's fix did not ship (#0225).
+
+    Its seven checks exercised the pure `notated_origin`, which was correct; nothing
+    asserted that quantise USED it, and `_quantise_movement` kept a `min(onset_tick)`
+    anchor of its own. That rotated 443 of 1242 metred movements in the built corpus, so
+    the suite stayed green while the defect shipped. This check reads the STAMPED columns.
+    """
+    rest = _PPQ // 2                                   # a quaver of silence before bar 1
+    rows = _quantised(_leading_rest(tmp_path, rest_ticks=rest))
+    onset, raw_offset, offset, _dur, bar, beat, _doubt = rows[0]
+    assert onset == rest
+    assert raw_offset == pytest.approx(rest / (_PPQ * 4.0))     # 0.125, not 0.0
+    assert offset == pytest.approx(rest / (_PPQ * 4.0))
+    assert (bar, beat) == (1, 1.5)                              # beat 1.5, not beat 1
+    # The fixture must keep DISCRIMINATING: were the first onset the origin, rawOffset
+    # would be 0 and the beat 1, so a fixture that stopped separating the two anchors
+    # would pass this vacuously.
+    assert raw_offset != 0.0, (
+        "fixture no longer separates the notated origin from the first onset")
+
+
+def check_a_downbeat_opening_movement_is_unaffected(tmp_path) -> None:
+    """The negative: where the two anchors coincide the fix changes nothing, so it cannot
+    be a regression where there was no bug."""
+    rows = _quantised(_leading_rest(tmp_path, rest_ticks=0))
+    assert rows[0][1] == pytest.approx(0.0)
+    assert (rows[0][4], rows[0][5]) == (1, 1.0)
 
 
 def check_a_source_without_a_time_signature_writes_no_bar(tmp_path) -> None:

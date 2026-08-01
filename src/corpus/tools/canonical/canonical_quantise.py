@@ -7,8 +7,10 @@ reads, so three things become right that were approximations before.
 
   * **Bars are numbered from the MOVEMENT's start.** They used to be file-absolute,
     which meant the third movement of a combined file opened at bar 214. The movement's
-    origin is its first onset -- there is no stored window any more, and none is needed,
-    because a movement's notes are exactly the notes under its actuators (E3).
+    origin is `tMovement.origin_tick`, its NOTATED start -- the bar line at or before its
+    window, decided once at load by `plan_metre.notated_origin` (#0225). It is emphatically
+    NOT the first onset: on an upbeat or a leading rest those differ, and taking the first
+    note rotates every bar and beat below it.
   * **`Offset` is movement-relative** for the same reason, so a consumer reading one
     movement gets whole-note positions from its own beginning.
   * **"the final note" means the movement's final note**, so the F2 end-of-piece rule
@@ -54,10 +56,15 @@ def quantise_all(conn: sqlite3.Connection, *, ran_at: str) -> int:
         for movement_id, in conn.execute(
                 "SELECT ID FROM tMovement WHERE file = ? ORDER BY ordinal",
                 (int(file_id),)).fetchall():
+            # Read ONCE and passed to both, per #0225's own plan: the bar lines and the
+            # note offsets must be measured from the same zero or the metre map slides
+            # against the notes it numbers.
+            origin = movement_origin(conn, movement_id=int(movement_id))
             metre = movement_metre(conn, movement_id=int(movement_id), ppq=int(ppq))
             unusable += int(not metre.usable)
             rows = _quantise_movement(conn, movement_id=int(movement_id), ppq=int(ppq),
-                                      metre=metre, model=model, derivation=derivation)
+                                      metre=metre, model=model, derivation=derivation,
+                                      origin=origin)
             conn.executemany(_UPDATE, rows)
     logger.info("quantise: %d movements wrote NULL bar/beat (metre unusable)", unusable)
     return derivation
@@ -74,7 +81,7 @@ def movement_metre(conn: sqlite3.Connection, *, movement_id: int, ppq: int) -> M
                         (movement_id,)).fetchone()
     if head is None or head[0] is None:
         return build_metre_map(changes=())
-    origin = _origin(conn, movement_id=movement_id)
+    origin = movement_origin(conn, movement_id=movement_id)
     changes = [(0.0, int(head[0]), int(head[1]))]
     changes += [(whole_notes(tick=int(at_tick) - origin, ppq=ppq), int(num), int(den))
                 for at_tick, num, den in conn.execute(
@@ -83,7 +90,7 @@ def movement_metre(conn: sqlite3.Connection, *, movement_id: int, ppq: int) -> M
     return build_metre_map(changes=tuple(changes))
 
 
-def _origin(conn: sqlite3.Connection, *, movement_id: int) -> int:
+def movement_origin(conn: sqlite3.Connection, *, movement_id: int) -> int:
     """The movement's NOTATED start -- its bar 1, and the zero of its offsets.
 
     Read from `tMovement.origin_tick`, decided at LOAD by `plan_metre.notated_origin`. It used
@@ -95,6 +102,11 @@ def _origin(conn: sqlite3.Connection, *, movement_id: int) -> int:
     It cannot be recomputed here, which is why it is a column: the window boundary is discarded
     after planning and the numerator-1 anacrusis markers are filtered out of the metre stream,
     so by this point nothing survives that could tell a pickup from a downbeat.
+
+    PUBLIC because it is the only place the anchor is read. It was private, and #0225's fix
+    reached only its own callers while `_quantise_movement` kept a second, divergent anchor
+    of its own -- so every reader that needs the origin takes it from here (A007), rather
+    than each re-querying the column and being free to disagree about what it means.
     """
     row = conn.execute(
         "SELECT origin_tick FROM tMovement WHERE ID = ?", (movement_id,)).fetchone()
@@ -106,13 +118,23 @@ def _origin(conn: sqlite3.Connection, *, movement_id: int) -> int:
 
 
 def _quantise_movement(conn: sqlite3.Connection, *, movement_id: int, ppq: int,
-                       metre: MetreMap, model: GateModel,
-                       derivation: int) -> list[tuple]:
+                       metre: MetreMap, model: GateModel, derivation: int,
+                       origin: int) -> list[tuple]:
+    """Stamp one movement's derived columns, measured from its NOTATED origin.
+
+    `origin` is a PARAMETER, not a local: it used to be `min(onset_tick)` computed here,
+    which is what survived #0225's fix and rotated 443 of 1242 metred movements. The
+    caller reads it once so the metre map and these offsets share one zero.
+    """
     rows = movement_note_rows(conn, movement_id=movement_id)
     if not rows:
         return []
+    assert origin <= min(int(r["onset_tick"]) for r in rows), (
+        f"movement {movement_id}: notated origin {origin} lies AFTER its first onset "
+        f"{min(int(r['onset_tick']) for r in rows)}, so a note would sound before the bar "
+        f"it is numbered in. plan_metre.notated_origin returns the greatest bar line at or "
+        f"before the movement's window, so this means the stored column is wrong.")
     streams = build_streams(rows)
-    origin = min(int(r["onset_tick"]) for r in rows)
     final_onset = max(int(r["onset_tick"]) for r in rows)
     end_of_sound = max(int(r["release_tick"]) for r in rows)
     return [_note_row(chord=chord, note=note, nxt=nxt, ppq=ppq, model=model,

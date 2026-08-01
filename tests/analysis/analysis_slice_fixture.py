@@ -48,7 +48,7 @@ class MovementSpec:
     `first_tick` is where the movement's first NOTE sounds, `origin_tick` where its notated
     bar 1 begins; `first_tick > origin_tick` models an anacrusis or a leading rest. The
     stored `rawOffset`/`bar`/`beat` are written anchored on `first_tick`, which REPRODUCES
-    #0233 -- so a reader trusting them and one deriving the grid from `origin_tick` give
+    #0225 -- so a reader trusting them and one deriving the grid from `origin_tick` give
     different answers, which is what lets a test of the difference fail. The defaults leave
     the two equal, so every existing spec is unchanged.
 
@@ -74,7 +74,7 @@ def _add_notes(conn: sqlite3.Connection, *, spec: MovementSpec, actuator: int,
         f"Omit it for the default chromatic run.")
     for index in range(spec.notes):
         tick = spec.first_tick + index * _STEP
-        # Anchored on first_tick, NOT on origin_tick: the stored grid reproduces #0233.
+        # Anchored on first_tick, NOT origin_tick: reproduces the #0225 rotation.
         stored = (tick - spec.first_tick) / _WHOLE
         bar = 1 + int(tick - spec.first_tick) // int(_WHOLE) if spec.barred else None
         beat = (1.0 + (int(tick - spec.first_tick) % int(_WHOLE)) / _PPQ

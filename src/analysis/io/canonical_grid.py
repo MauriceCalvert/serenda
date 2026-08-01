@@ -2,7 +2,7 @@
 
 `tNote.rawOffset` / `Offset` / `bar` / `beat` are stamped by `canonical_quantise`, which
 anchors them on the movement's FIRST NOTE instead of on `tMovement.origin_tick`
-(finding #0233 -- the half of #0225 that did not land). A movement that opens on a rest,
+(finding #0225, whose fix reached only half its callers). A movement that opens on a rest,
 an upbeat, or a window boundary therefore has its entire grid rotated by the distance
 between the two anchors, silently: Bach's Invention 1 opens with a semiquaver rest, and
 the corpus stamps its first note as bar 1 beat 1. 443 of 1242 metred preferred movements
@@ -22,8 +22,9 @@ facts the corpus states authoritatively:
 Every helper it composes with is the corpus's own (`movement_metre`, `whole_notes`,
 `bar_and_beat`), so this is the SAME authority that was meant to assign bar and beat, read
 through the anchor that was meant to be used -- not a second walk that could drift (A007).
-When #0233 lands, this module's output and the stored columns agree, and the assertion in
-`assert_grid_agrees` becomes the cheap way to prove it.
+Once #0225's second fix is rebuilt into the corpus, this module's output and the stored
+columns agree, and `rotation()` below returns zero for every movement -- which is the cheap
+way to prove the rebuild landed rather than to assume it.
 """
 from __future__ import annotations
 
@@ -31,14 +32,12 @@ import sqlite3
 from dataclasses import dataclass
 from fractions import Fraction
 
-from corpus.tools.canonical.canonical_quantise import movement_metre
+from corpus.tools.canonical.canonical_quantise import movement_metre, movement_origin
 from corpus.tools.canonical.quantise_grid import whole_notes
 from corpus.tools.canonical.quantise_rebar import MetreMap, bar_and_beat
 
 _PPQ_SQL = """
-    SELECT f.ppq, m.origin_tick
-    FROM tMovement m JOIN tFile f ON f.ID = m.file
-    WHERE m.ID = :movement
+    SELECT f.ppq FROM tMovement m JOIN tFile f ON f.ID = m.file WHERE m.ID = :movement
 """
 
 
@@ -72,9 +71,12 @@ def movement_grid(conn: sqlite3.Connection, movement_id: int) -> MovementGrid:
     """
     row = conn.execute(_PPQ_SQL, {"movement": movement_id}).fetchone()
     assert row is not None, (
-        f"movement {movement_id}: no tMovement/tFile row, so it has neither a ppq nor a "
-        f"notated origin. Check `SELECT * FROM vMovement WHERE ID = {movement_id}`.")
-    ppq, origin_tick = int(row[0]), int(row[1])
+        f"movement {movement_id}: no tMovement/tFile row, so it has no ppq. Check "
+        f"`SELECT * FROM vMovement WHERE ID = {movement_id}`.")
+    ppq: int = int(row[0])
+    # Through the corpus's own reader, never a second query for the same column: two
+    # readings of one fact are free to diverge, which is exactly how #0225 half-landed.
+    origin_tick: int = movement_origin(conn, movement_id=movement_id)
     metre: MetreMap = movement_metre(conn, movement_id=movement_id, ppq=ppq)
     assert metre.usable, (
         f"movement {movement_id}: its metre map is unusable ({metre.reason}), so it has "
@@ -87,7 +89,7 @@ def movement_grid(conn: sqlite3.Connection, movement_id: int) -> MovementGrid:
 def rotation(conn: sqlite3.Connection, movement_id: int) -> Fraction:
     """How far the STORED grid is rotated from the derived one, in whole notes.
 
-    Zero once #0233 lands. Non-zero is the measurement, not an error: it is what makes the
+    Zero once #0225 is rebuilt. Non-zero is the measurement, not an error: it is what makes the
     defect's blast radius a query rather than a claim.
     """
     grid = movement_grid(conn, movement_id)
