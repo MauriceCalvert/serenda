@@ -46,7 +46,7 @@ from figuration.figuration_arpeggio_voicing import (
     _figure_tones,
 )
 from figuration.figuration_arpeggio_walk import _bar_walk_notes
-from figuration.figuration_pedal_scale import bar_scale_notes
+from figuration.figuration_pedal_scale import drone_figure_notes
 from theory.harmony import parse_key
 from tracer import NULL_TRACER, Tracer
 
@@ -220,16 +220,7 @@ def _drone_bar(
         peak_off=peak_off, fig_is_upper=ctx.roles.fig_is_upper, pos_midi=ctx.pos_midi,
         bar=bar,
     )
-    if bar in (ctx.spec.pedal_scale_bars or frozenset()):
-        return (
-            bar_scale_notes(
-                bar=bar, spec=ctx.spec, slot=slot, tones=tones, bar_start=bar_start,
-                bar_length=ctx.bar_length, metre=ctx.metre, pos_midi=ctx.pos_midi,
-            ),
-            _pedal_bass_notes(bar_start, bar_end, ctx.pedal_pitch, ctx.spec.pedal_degree),
-            ctx.pos_midi(fig_base_pos + peak_off),
-        )
-    bar_fig, _s_count, _s_durs, _drive = _bar_figure_notes(
+    bar_fig: list[RawNote] = drone_figure_notes(
         bar=bar, spec=ctx.spec, slot=slot, tones=tones, bar_start=bar_start,
         bar_length=ctx.bar_length, metre=ctx.metre, pos_midi=ctx.pos_midi,
     )

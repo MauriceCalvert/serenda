@@ -29,7 +29,7 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicSlot
 from figuration._skeleton import PosMidi
-from figuration.figuration_arpeggio_voicing import RawNote
+from figuration.figuration_arpeggio_voicing import RawNote, _bar_figure_notes
 from figuration.rhythm_budget import choose_soprano_rhythm, soprano_note_count
 
 # Fewest diatonic positions a cascade needs before it is a scale rather than a neighbour
@@ -81,3 +81,27 @@ def bar_scale_notes(
         out.append((t, dur, pos_midi(pos), (pos % 7) + 1))
         t += dur
     return out
+
+
+def drone_figure_notes(
+    *, bar: int, spec: FigurationSpec, slot: HarmonicSlot, tones: list[int],
+    bar_start: Fraction, bar_length: Fraction, metre: tuple[int, int], pos_midi: PosMidi,
+) -> list[RawNote]:
+    """This DRONE bar's figure notes: the stepwise cascade where the planner drew the bar
+    into ``spec.pedal_scale_bars``, the broken chord everywhere else.
+
+    The surface dispatch lives HERE, beside the branch it introduces, rather than in the span
+    renderer: the two builders are one decision with two faces and belong together (A007), and
+    the renderer keeps exactly one call per bar. The arpeggio branch's rhythm outputs
+    (``s_count`` / ``s_durs`` / ``drive``) are the WALK bar's business -- a drone bar's bass is
+    the fixed pedal, which needs none of them -- so only the notes come back."""
+    if bar in (spec.pedal_scale_bars or frozenset()):
+        return bar_scale_notes(
+            bar=bar, spec=spec, slot=slot, tones=tones, bar_start=bar_start,
+            bar_length=bar_length, metre=metre, pos_midi=pos_midi,
+        )
+    notes, _s_count, _s_durs, _drive = _bar_figure_notes(
+        bar=bar, spec=spec, slot=slot, tones=tones, bar_start=bar_start,
+        bar_length=bar_length, metre=metre, pos_midi=pos_midi,
+    )
+    return notes
