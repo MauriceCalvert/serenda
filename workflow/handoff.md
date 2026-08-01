@@ -1,58 +1,103 @@
-# Handoff -- 2026-08-01 findings drain
+# Handoff -- 2026-08-01 findings drain, second pass
 
-Read this, then `todo.cmd`. Every ruling below is also written into the finding it governs, so
-the queue is self-describing; this file exists so a fresh session knows where it stands in one
-read.
+Read this, then `todo.cmd`. Every ruling and measurement below is also written into the
+finding it governs; this file exists so a fresh session knows where it stands in one read.
 
-## What happened
+## The one thing to decide first
 
-The ready queue went **20 -> 8**. Thirteen findings closed and integrated: #0233, #0237, #0238,
-#0239, #0240, #0242, #0243, #0245, #0247, #0199, #0201, #0204, #0236.
+**Four findings now converge on ONE absent planner output: a per-bar figure register
+TRAJECTORY.** `figuration_span_frame.fig_register_target` has been wired since the previous
+session -- absolute-bar indexed, continuous across span boundaries -- and **nothing has ever
+stamped one**, so it returns the module constant every time.
 
-The **canonical corpus was rebuilt** with the count-in fix (#0242), the stated-ordinal selection
-rule (#0239) and the register report (#0243). `certify: GREEN`. It is live at
-`corpus/canonical.db`; the previous build is kept as `corpus/canonical_pre0242.db` and can be
-renamed back. **Delete that file once you are satisfied.**
+* **#0229** is down to this as its last route; every other one is built and refused (table
+  in the finding).
+* **#0244**'s four low semiquavers are a DRIFT down the falling-fifths circle, not a height.
+  No single target can answer a drift.
+* **#0246**'s pedal phase cannot climb: its peak is pinned at the top rung of a three-rung
+  ladder by a D013 seam guard that is itself correct, so a peak-menu climb is a MEASURED
+  no-op. A climb needs a register vocabulary wider than the ladder.
+* **#0207** phase 2 is ruled to drive register + density, and register means this.
 
-Four changes that MOVE NOTES were landed unauditioned, on the operator's standing authorisation.
-Each is one revert away:
+That is a planner build (`device_schedule_model` / `prelude_arch`), and it is the operator
+decision worth making before any of the four is touched again.
 
-* the **device-schedule grammars** regenerated from `canonical.db` (#0204) -- modulation
-  survives at 34%, and the pathological `bars` tail is gone;
-* the **speller** no longer permits a false relation inside one line (#0245);
-* `literal_repeat` reports as a **warning** over the repertoire (#0236);
-* the **spun seat** reads the shared per-bar register target (#0229's A007 fork).
+## What the operator's rulings produced
 
-## Three things were built and then REFUSED on measurement
+**#0165 -- IMPLEMENTED.** The pedal drone runs the mined stepwise cascade. Predicted to hit
+a `parallel_perfect` on the first compose; measured over 54 pieces, **hard faults unchanged**
+(23 and 27, exactly the baseline). The drone-only restriction is what removes the risk, and
+both halves of that claim ship as fixtures.
 
-Recorded so they are not re-attempted:
+**#0123 -- IMPLEMENTED.** The fortspinnung wheel's laps shrink -- each turn opens one station
+deeper -- instead of repeating verbatim. C/seed-42 is 21 bars, down from 27. Faults 94 -> 90.
+The D006 "no two adjacent laps identical" checker ships with the old shape as the fixture it
+rejects.
 
-1. **#0236's relaxation** (report a loop only where another voice loops too). Clears every
-   real-Bach flag and takes all four generated reject fixtures to ZERO warnings. Five
-   structural discriminators are now measured and dead -- see the finding.
-2. **#0244's planning floor** (`planning_low()` in `_fig_seat_window`). Lifts the seat to 59
-   against a target of 52 and spawns an unprepared dissonance on the first run.
-3. **#0165 as "just a renderer branch"**. `_bar_figure_notes` role-indexes exactly three tones,
-   so a scale needs its own bar builder.
+**#0229 + #0244 -- the ruled span-centred target was BUILT, MEASURED and REFUSED BY THE EAR.**
+The numbers were good (running notes below the planning floor 220 -> 8 over 36 pieces, faults
+unchanged, the reported repro's four sub-C2 notes gone). Bob, blind, rejected it twice in the
+same terms: *"the section has no foundation"*, *"the exchange barely reads as an exchange"* --
+the carrier swap is invertible counterpoint and must invert at the DOUBLE octave, so seating
+the span-centre above the target lands the bass in the tenor and the section is rootless. He
+named the opening's own B1/D2/E2/F2 as the foundation it throws away, which is BELOW the
+planning floor the fix wanted to enforce. **A running spun bass lives in the bass.** Reverted.
 
-## The eight that remain, and the rulings that unblock them
+What did land from that work: **the bass-led support now clears the figure by a minor sixth.**
+The interval is the ear's own boundary from the same A/B -- 1, 2 and 5 semitones rejected, 8
+accepted. An octave was tried first and refused: it lifts lines that were already clear.
 
-| # | ruling |
-|---|---|
-| **0229 + 0244** | Build the **span-centred target**: the target names where the cell's SPAN sits, root seated ~half the reach above it. Not the raised-constant version, not the planning floor (measured, refused). |
-| **0246, 0165, 0123, 0134** | **GREENLIT to build.** Audition AFTER landing, not before. 0134 starts with the 2-voice RE-SCOPE, not the 4-voice spec. |
-| **0248** | Regenerate to **scratch**, A/B the openings, then commit. Needs a canonical-schema reader in `build_samples.py` first. |
-| **0207** | Phase 2 drives **register + density only**. Measure back with `scorer.tension_measure`; do not let step 4 read the plan. |
+**#0134 -- RE-SCOPED (the ruling's step one), not built.** Two results:
+* the spec it is written against, `docs/Tier3_Design/dance_idiom_model.md`, was PRUNED at
+  `6d27e2b8`. Recover with `git show 6d27e2b8^:docs/...`. Five live docs still linked to it;
+  they point at the finding now.
+* the overlay is **already voice-count-neutral** in three of its four facets, so building it
+  does NOT reintroduce the 4-voice arioso surface. The fourth, the sarabande's beat-2 accent,
+  must NOT be built by teaching `is_strong_beat_onset` the dance's accents -- that is the
+  metric-consonance authority, and a dance-dependent strong beat makes the DISSONANCE RULE
+  dance-dependent. The lever is `rhythm_budget._metric_fit` (an agogic accent). Build order
+  is in the finding.
 
-## Two corrections from that session, so they are not inherited
+## Two red-on-master checks found and filed
 
-* The generated reject fixtures for #0236 ARE in the tree, at
-  `tests/fixtures/repetition/reject/`. An earlier note in that finding said otherwise.
-* `lawcheck_run.py` lints only the paths given as ARGUMENTS. Running it bare reports nothing and
-  proves nothing -- that is how `check_l025` sat written-but-unwired. It is wired now, with a
-  roster guard (`check_every_per_file_checker_is_wired`) that makes the same omission fail.
+Both pre-existing, both confirmed against `01bc6843`, neither caused by this session:
+
+* **#0249** -- `check_passacaglia_uses_a_distinct_bass_ground` fails. The ground is
+  `(1, 7, 6, 5)` (the descending tetrachord), the test wants `(1, 4, 7, 5)`. Which is right
+  is a data question. **Do not fix it by retyping the assertion.**
+* **#0250** -- `domain_plan.py` is 88 statements against M008's cap of 80 (87 before this
+  session). `lawcheck_run` lints only the paths it is given, so it is reported only when
+  someone happens to ask -- the same shape as the `check_l025` trap. The fix is a split, not
+  a raised cap.
+
+The same lint showed this session's own change pushing `figuration_pedal.py` from clean to 82;
+fixed at source in the same commit rather than filed.
+
+## Three things measured and refused, so they are not re-attempted
+
+1. **The span-centred target** (above) -- clean on every metric, rejected by the ear.
+2. **#0246's registral climb through the peak menu** -- a no-op, because `_seam_safe_open_peak`
+   already runs the opening peak to the menu's top over a dominant pedal.
+3. **`D.pedal.expands` restored to the mined distribution** -- still a D003 lie, but for a NEW
+   reason: a DEVICE pedal span is routed to the recipe-driven VM (`realizer/realize_span`),
+   not to `figuration_pedal`, and the VM realises `F.arpeggio` only. One renderer is ahead of
+   the other. `base_recipes.yaml` records that in place of its stale claim.
+
+## Hazard hit this session
+
+`git stash push -- <path>` on a tree with no changes there creates NO stash, and the following
+`git stash pop` then pops the repo's preserved `s/idiom-chromatic` stash into your worktree.
+The stash stack is shared across worktrees. Commit before any stash-based A/B, or better, use
+`git diff > patch` / `git checkout -- <paths>` / `git apply patch`, which is what the rest of
+this session used.
 
 ## Where the work is
 
-Worktree `serenda-wt/drain-findings` on branch `s/drain-findings`, clean. `master` and `maurice`
-are level with it. Prune the worktree when you no longer want it.
+Worktree `serenda-wt/drain-findings` on branch `s/drain-findings`, clean. `master` and
+`maurice` are level with it. Not pruned -- pruning was not authorised.
+
+## Ear-gated and awaiting audition
+
+Three landed changes move notes and have not been auditioned: the bass-led support clearance
+(6 of 36 pieces), the pedal drone cascade (every pedal-bearing piece), and the fortspinnung
+lap shrink (every fortspinnung piece's length). Each is one revert away.
