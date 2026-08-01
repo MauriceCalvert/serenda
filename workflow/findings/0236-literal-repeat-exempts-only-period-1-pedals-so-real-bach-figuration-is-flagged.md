@@ -122,3 +122,54 @@ relaxation now would be asserting the one thing that has not been measured.
 So the next step is concrete rather than exploratory: regenerate (or locate) a set of collapsing
 preludes, run both halves, and put the OR-across-voices ruling in front of the operator with the
 number attached. Disposition stays **open**; nothing was tuned.
+
+## 2026-08-01 (later) -- the generated half WAS available, and it REFUTES the candidate
+
+Two corrections to the section above, both of which matter more than the measurement did.
+
+### Correction 1: the generated fixtures are in the tree
+
+That section says the 18 flagged preludes "are not in the tree, and without them a relaxation
+cannot be shown to still catch what the gate exists for". Wrong. Four of them are committed at
+`tests/fixtures/repetition/reject/` -- `full_prelude_engines_C/G`, `full_prelude_suspend_C/G`
+-- and `check_reject_fixtures_all_flag` runs the gate over every one. The study's generated
+half was one directory away the whole time.
+
+### Correction 2: the candidate relaxation is REFUTED, by those fixtures
+
+The section above concludes that what every real-Bach case shares is ONE voice locked while the
+other moves, and points at the OR-across-voices ruling as the thing to revisit. That was built
+and measured:
+
+* over real Bach it works -- **all four Invention flags and all four BWV 999 flags clear**,
+  with a `_MIN_LOOP_BARS` overlap floor so two consecutive figures meeting at one bar do not
+  read as both hands locked;
+* over the generated rejects it is a **disaster**: all four fixtures drop to **ZERO warnings**.
+
+So the generated collapses are one-voice-locked too. "One voice locked while the other moves"
+is TRUE of every real-Bach case and equally true of the pieces the gate exists to catch, which
+makes it a description rather than a discriminator. Reverted; the OR ruling stands, and it
+stands on evidence now rather than on precedent.
+
+### What this leaves
+
+The finding is still real -- the gate flags BWV 774, 783, 998/2, 1080/4 and BWV 999 four times,
+and BWV 999 is the model `prelude_fortspinnung` imitates. What is now known is that three
+candidate discriminators are dead, each for a measured reason:
+
+| candidate | verdict |
+|---|---|
+| period length | Bach's flagged cells run 3, 4, 8 and 9 events -- the whole range a collapse occupies |
+| distinct-pitch count | widening to 3 spares BWV 783 and still flags BWV 999's 9-event cell |
+| **is the other voice moving** | **refuted: the generated rejects are one-voice-locked too** |
+
+Whatever separates them is not in the loop's own shape, nor in the other voice's activity. The
+next candidate has to come from somewhere else -- the most likely being HARMONIC: BWV 999's
+bass holds a figure while the harmony beneath it travels, and a collapsing tail repeats over
+static harmony. The gate's docstring rejects harmonic monotony as a SOLE criterion ("Bach's own
+preludes score equal or worse"), which is not the same claim as rejecting it as a secondary one
+applied only to an already-flagged loop. That is the measurement to run next, and it is now
+cheap: both halves of the study are in the tree.
+
+Disposition stays **open**. Nothing was tuned, and one plausible answer is now closed off with a
+number attached rather than left for the next person to re-derive.
