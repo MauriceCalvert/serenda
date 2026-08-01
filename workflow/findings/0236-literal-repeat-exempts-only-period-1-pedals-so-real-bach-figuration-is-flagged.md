@@ -173,3 +173,41 @@ cheap: both halves of the study are in the tree.
 
 Disposition stays **open**. Nothing was tuned, and one plausible answer is now closed off with a
 number attached rather than left for the next person to re-derive.
+
+## 2026-08-01 (final) -- FIVE candidates measured, all dead, and the framing is probably wrong
+
+With both halves of the study in hand, every structural discriminator that suggests itself was
+measured against the 8 real-Bach flags AND the 4 generated rejects. All of them fail, and the
+pattern in HOW they fail is the useful part.
+
+| candidate | real Bach | generated rejects | verdict |
+|---|---|---|---|
+| period in EVENTS | 3, 4, 8, 9 | 14 (all four) | separates *on this sample* -- but it is a threshold fitted to four pieces |
+| period in BARS | sub-bar | **0.88 bars** | dead: both are sub-bar cells, the generated ones just use finer values |
+| distinct pitches in the cell | 2-3 | -- | dead: widening to 3 spares BWV 783 and still flags BWV 999's 9-event cell |
+| is the OTHER voice also looping | one voice locked | **one voice locked** | REFUTED -- the relaxation takes all four rejects to zero warnings |
+| does the harmony TRAVEL beneath | yes | **yes** (3/4 and 3/3 distinct pc-sets per bar) | dead: the generated collapses modulate under their loop too |
+
+**On every structural measure tried, a collapsing generated tail and a real Bach held figure
+are the same shape.** The difference the ear hears is not in the loop, not in its length, not
+in its pitch content, and not in what the other voice is doing.
+
+### Which suggests the finding is aimed at the wrong thing
+
+This gate is a PRE-AUDITION gate on GENERATED output -- that is what it was calibrated for and
+what the reject fixtures measure. It meets real Bach only when `corpus_check_cli` runs the
+whole checker over the corpus, which is an ANALYSIS use it was never tuned for.
+
+So "the gate flags real Bach" may not be a defect in the rule at all. On generated output it
+does its job: all four reject fixtures flag, all four pass fixtures are clean. On the corpus it
+reports a real property of the music -- BWV 999 *does* hold one figure for five bars -- and
+calling that an `error` in an analysis report is a reporting decision, not a detection one.
+
+The next move is therefore a question about SEVERITY and AUDIENCE rather than another
+discriminator: should `corpus_check_cli` report `literal_repeat` over real Bach as an error at
+all, when the property it names is one the repertoire genuinely has? That is cheap to change
+and needs no new rule -- and it is the operator's call, because it decides what an analysis
+report means.
+
+Disposition stays **open**. Five candidates are now closed off with measurements attached, so
+the next person starts from evidence rather than from the same five ideas.
