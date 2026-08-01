@@ -2,7 +2,7 @@
 id: 0165
 slug: pedal-gather-upper-verb-variety
 severity: low
-disposition: open
+disposition: implemented
 scope: src/figuration/figuration_pedal.py, data/grammars/device_schedule/base_recipes.yaml
 rules: [A003, D003]
 blocked_by: []
@@ -115,3 +115,59 @@ Still ear-gated on whether the scale gather is musically better; that part is un
 The operator has approved building this. It changes notes, so it is auditioned AFTER landing,
 not before: build it canonically, verify against the checker (Bob's correctness floor), commit,
 and flag it for the ear.
+
+## Resolution -- 2026-08-01: the cascade is BUILT, drone-only, and the predicted parallel never came
+
+`figuration_pedal` realises both surfaces now. A drone bar drawn into the span's
+`pedal_scale_bars` runs a stepwise diatonic CASCADE -- the run from the bar's peak down to
+its anchor, restarting on the peak whenever it reaches the bottom, tiled across the SAME
+attack budget the arpeggio branch would have taken -- instead of cycling the three-tone
+stack. Real output, `wtc_prelude` G seed 1000 bar 33, upper voice:
+
+```
+before   G5 B4 G5 B5 G5 B4 G5 B4 ...      three pitches
+after    A5 G5 F#5 E5 D5 C5 B4 ...        a scale
+```
+
+* `src/figuration/figuration_pedal_scale.py` -- the cascade bar builder. It keeps the two
+  invariants the role wave exists to hold (OPEN on the peak, CLOSE on the anchor), so the
+  bar seam and the span->cadence seam stay imperfect and D013 is satisfied by the same
+  construction as before. A peak and anchor too close to run asserts and names the planner
+  as the fix rather than degenerating into a two-note oscillation labelled "scale" (D003).
+* `src/composition_model/pedal_surface.py` -- the planner draw at the mined ~40% share, per
+  candidate bar, shared by both planners that lay pedal spans (A005/A007). WALK bars and a
+  span's FIRST bar are never candidates.
+* `FigurationSpec.pedal_scale_bars` carries it; empty is the byte-identical all-arpeggio path.
+
+### The parallel risk this finding called "the hard part" did not materialise, as re-diagnosed
+
+The 2026-07-19 skip note predicted "build -> compose -> hit a `parallel_perfect` (the first
+follow-on fault, a way_of_working hard stop)". Measured over 54 pieces (three genres, six
+keys, three seeds): **hard faults unchanged, 23 for `prelude_fortspinnung` + `wtc_prelude`
+and 27 for the `pedal` genre, exactly the baseline in both.** No follow-on fault of any
+kind. The re-diagnosis was right that the risk lives on the WALK bars, and the cascade never
+goes there.
+
+That claim is now a pair of fixtures rather than an argument
+(`tests/pedal_scale_cascade_test.py`), and the pair is the point: one runs the cascade
+against a bass descending with it and asserts the shared D013 authority DOES report faults
+-- the danger is real -- and the other runs the same cascade over a held drone and asserts
+it reports none. Either alone would prove nothing.
+
+### `D.pedal.expands` is NOT restored, and the reason has changed
+
+This finding's step 3 says to restore the mined `{V.arpeggio ~60, V.scale ~40}` once the
+renderer branch exists. It cannot be, and the blocker is no longer the one recorded here: a
+DEVICE pedal span is not rendered by `figuration_pedal` at all. `realize_plan.vm_figure_bars`
+routes every `figure_family == "pedal"` span to the recipe-driven VM (`realizer/realize_span`),
+which realises `F.arpeggio` only. Drawing `F.scale` there would still be the D003 lie this
+finding was filed to avoid.
+
+So the mined distribution is realisable on the LEGACY pedal path (the `pedal` idiom and the
+prelude arch's GATHER/PEDAL phases, which is where the surface poverty was actually heard)
+and blocked on the VM path until the VM grows the same branch. `base_recipes.yaml` records
+that in place of its now-stale claim that "the shipped pedal renderer realises the arpeggio
+family only". That VM branch is the remaining work and belongs to the realizer, not here.
+
+**Ear-gated as filed**: whether the cascade is musically better than the broken chord is the
+operator's call, and it changes notes in every pedal-bearing piece.

@@ -200,6 +200,13 @@ class FigurationSpec:
     # seed-drawn drone/walk span layout. None (the default) means not a spanned
     # pedal piece; every other span leaves it None and is byte-identical.
     pedal_walk_bars: "frozenset[int] | None" = None
+    # The pedal idiom's per-bar upper SURFACE (pedal render only, #0165): the ABSOLUTE DRONE
+    # bars whose figure runs a stepwise cascade instead of the broken chord -- the mined
+    # ~40% scale share of real pedal points, seed-drawn in the planner (A005,
+    # composition_model.pedal_surface). Walk bars are never in it: a stepwise run over a
+    # MOVING bass is the classic parallel generator, while over the oblique drone it cannot
+    # form one. None/empty (the default) leaves every span all-arpeggio and byte-identical.
+    pedal_scale_bars: "frozenset[int] | None" = None
     # The pedal idiom's drone scale DEGREE (pedal render only): 1 = the tonic drone (the
     # default, byte-identical for every existing pedal/gait span); 5 = the DOMINANT pedal,
     # the WTC prelude's GATHER phase (the bass gathers onto a held dominant as the tension

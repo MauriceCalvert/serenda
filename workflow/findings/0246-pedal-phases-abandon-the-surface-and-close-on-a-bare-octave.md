@@ -119,3 +119,48 @@ Disposition stays **open**, on item 1 alone.
 The operator has approved building this. It changes notes, so it is auditioned AFTER landing,
 not before: build it canonically, verify against the checker (Bob's correctness floor), commit,
 and flag it for the ear.
+
+## 2026-08-01 -- the SURFACE half is fixed; the CLIMB half is measured and is not available here
+
+This finding's live item 1 names three gaps under the pedal phase: "no accumulation, no
+registral climb, and no reference to the material the piece is made of". One of them is
+closed, one is measured and refused at this layer, one is unchanged.
+
+### Closed: the three-pitches-per-two-bar-unit surface
+
+The sharpest complaint in the repro -- "the last five bars reduce to three pitches per
+two-bar unit over two chords" -- was not a metaphor. `_figure_tones` returns exactly THREE
+positions and the role wave cycles those three, so a pedal bar could not sound a fourth
+pitch. [#0165](0165-pedal-gather-upper-verb-variety.md) is now implemented and its cascade is
+that fourth pitch and the rest: a drone bar drawn into `pedal_scale_bars` runs a stepwise
+diatonic run from its peak to its anchor instead of the broken chord, at the mined ~40%
+share of real pedal points. Measured on `wtc_prelude` G seed 1000 bar 33: `G5 B4 G5 B5 G5
+B4` became `A5 G5 F#5 E5 D5 C5 B4`. Hard faults unchanged over 54 pieces.
+
+### Refused HERE: the registral climb
+
+Built and reverted the same day. The obvious cure is to let the drone bars' peak walk UP the
+peak menu across the span instead of threading nearest the previous bar's peak (which is a
+definition of flat). It is a **no-op on this finding's own repro**, and the trace says why:
+
+`_seam_safe_open_peak` advances the span's opening peak to the first menu rung IMPERFECT
+against the drone. Over the GATHER's DOMINANT pedal the 5th is a perfect fifth above it and
+the octave is an octave, so the search runs to the 10th -- the menu's TOP rung -- and the
+span opens at its ceiling. A climb through the peak menu therefore has nowhere to go, and
+bars 26-28 measure identical before and after.
+
+That is worth recording precisely, because it means **the pedal phase's flatness is not a
+threading bug**: the figure is pinned at the top of a three-rung ladder by a D013 seam
+guard that is itself correct. A climb needs a register vocabulary wider than the ladder --
+which is a per-bar register TRAJECTORY, the same missing mechanism
+[#0229](0229-spun-seat-ignores-the-planned-register-trajectory.md) is down to its last route
+on and [#0207](0207-dramaturgic-arc-planned-but-inaudible.md)'s phase 2 needs. Three
+findings, three symptoms, one absent planner output.
+
+### Unchanged: the invariant cell, and the bare-octave final
+
+The pedal spans still carry no reference to the material the piece is made of -- the cell is
+filled onto the spun spans only. And the bare-octave final is the taste question this
+finding filed it as; the operator's ear decides, and nothing here touched it.
+
+Disposition stays **open** on the climb and the cell.

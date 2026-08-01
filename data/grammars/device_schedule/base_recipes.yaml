@@ -19,10 +19,14 @@ figures:
 # higher). expands is CONSULTED where a policy draws (pedal upper figure, close tells) and
 # descriptive for spin (the figure IS the invariant cell, honesty ledger S10).
 #
-# D.pedal.expands is {F.arpeggio: 100}, NOT the mined {arpeggio ~60, scale ~40}: the shipped pedal
-# renderer (figuration_pedal) realises the arpeggio family only, so drawing F.scale would label a
-# bar with a figure the renderer did not realise (D003). Per-bar scale figuration in the gather is a
-# finding (device_schedule_executor.md S13 / workflow/findings).
+# D.pedal.expands is {F.arpeggio: 100}, NOT the mined {arpeggio ~60, scale ~40}, because a DEVICE
+# pedal span is realised by the recipe-driven VM (realizer/realize_span, routed by
+# realize_plan.vm_figure_bars), and the VM realises F.arpeggio only -- drawing F.scale would label a
+# bar with a figure the renderer did not realise (D003). The LEGACY pedal renderer
+# (figuration_pedal) realises both surfaces as of #0165: its drone bars run the mined stepwise
+# cascade, drawn per bar in the planner (composition_model.pedal_surface). Restoring the mined
+# distribution here waits on the VM growing the same F.scale branch -- one renderer ahead, one
+# behind (device_schedule_executor.md S13 / workflow/findings #0165).
 # figure_family = the spin TEXTURE (elaboration_rhetoric.md #3, textural contrast): different
 # devices render DIFFERENT 2-voice textures so the piece contrasts section-to-section instead of one
 # monotonous fabric. Both textures the corpus deploys on a descending-fifths SEQUENCE are used, chosen

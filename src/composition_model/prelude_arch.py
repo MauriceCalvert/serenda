@@ -63,6 +63,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
+from composition_model.pedal_surface import draw_pedal_scale_bars
 from figuration.figuration_renderer import render_figuration
 from figuration.melody_core.melody_head import (
     DEFAULT_GESTURE_VOCAB, GestureVocab, choose_head,
@@ -248,9 +249,19 @@ class PreludeArchModel(CompositionModel):
         cell: GestureCell = GestureCell(
             intervals=head.intervals, durations=head.durations,
         )
+        # The pedal phases' upper SURFACE (#0165, and the arch's own #0246): which of the
+        # all-drone GATHER/PEDAL bars run a stepwise cascade rather than the three-tone
+        # broken chord. Drawn here in the planner (A005). The arch's pedal arrival stated
+        # three pitches per two-bar unit, which is what blind evaluators heard as the piece
+        # running out rather than arriving.
+        scale_bars: frozenset[int] = draw_pedal_scale_bars(
+            spans=[fg for fg in spans if fg.figure_family == _PEDAL_FAMILY],
+            rng=content_rng,
+        )
         spans = [
             replace(fg, spun_cell=cell, figure_family=self._spun_family)
-            if fg.figure_family == _SPUN_FAMILY else fg
+            if fg.figure_family == _SPUN_FAMILY
+            else replace(fg, pedal_scale_bars=scale_bars)
             for fg in spans
         ]
         validate_figuration_invariants(

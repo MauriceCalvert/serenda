@@ -46,6 +46,7 @@ from figuration.figuration_arpeggio_voicing import (
     _figure_tones,
 )
 from figuration.figuration_arpeggio_walk import _bar_walk_notes
+from figuration.figuration_pedal_scale import bar_scale_notes
 from theory.harmony import parse_key
 from tracer import NULL_TRACER, Tracer
 
@@ -198,9 +199,15 @@ def _drone_bar(
     ctx: _PedalCtx, *, bar: int, prev_peak_midi: int | None,
     bar_start: Fraction, bar_end: Fraction,
 ) -> tuple[list[RawNote], list[RawNote], int]:
-    """One DRONE bar: the SAME arpeggio figure closing IMPERFECT above the fixed pedal (so
-    the bar seam is imperfect), over the re-struck drone. The emergent-melody peak threads
-    across drone and walk bars alike. Returns (figure notes, bass notes, next peak MIDI)."""
+    """One DRONE bar: the figure closing IMPERFECT above the fixed pedal (so the bar seam is
+    imperfect), over the re-struck drone. The emergent-melody peak threads across drone and
+    walk bars alike. Returns (figure notes, bass notes, next peak MIDI).
+
+    The SURFACE is the arpeggio unless the planner drew this bar into ``pedal_scale_bars``
+    (#0165), in which case the same tone stack is run as a stepwise cascade instead -- the
+    mined ~40% scale share of real pedal points. Both builders open on the peak and close on
+    the anchor, so the D013 endpoint invariant is the same either way, and a cascade is only
+    ever laid over the DRONE, where the bass is oblique and cannot form a parallel."""
     slot, fig_base_pos, _walk_base_pos = _bar_base_positions(
         bar=bar, roles=ctx.roles, scoring=ctx.scoring, bar_length=ctx.bar_length,
         harmonic_grid=ctx.harmonic_grid, frame_key=ctx.frame_key, max_offset=ctx.max_offset,
@@ -213,6 +220,15 @@ def _drone_bar(
         peak_off=peak_off, fig_is_upper=ctx.roles.fig_is_upper, pos_midi=ctx.pos_midi,
         bar=bar,
     )
+    if bar in (ctx.spec.pedal_scale_bars or frozenset()):
+        return (
+            bar_scale_notes(
+                bar=bar, spec=ctx.spec, slot=slot, tones=tones, bar_start=bar_start,
+                bar_length=ctx.bar_length, metre=ctx.metre, pos_midi=ctx.pos_midi,
+            ),
+            _pedal_bass_notes(bar_start, bar_end, ctx.pedal_pitch, ctx.spec.pedal_degree),
+            ctx.pos_midi(fig_base_pos + peak_off),
+        )
     bar_fig, _s_count, _s_durs, _drive = _bar_figure_notes(
         bar=bar, spec=ctx.spec, slot=slot, tones=tones, bar_start=bar_start,
         bar_length=ctx.bar_length, metre=ctx.metre, pos_midi=ctx.pos_midi,

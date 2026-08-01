@@ -26,6 +26,7 @@ from common.constants import (
     FORTSPINNUNG_IDIOM,
     PEDAL_IDIOM,
 )
+from composition_model.pedal_surface import draw_pedal_scale_bars
 from figuration.figuration_pedal import PEDAL_FIGURE_VARIANT_COUNT
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.fortspinnung_model import FortspinnungModel
@@ -417,8 +418,14 @@ class FigurationModel(CompositionModel):
             spans=spans, content_rng=content_rng,
         )
         figure_variant: int = content_rng.randrange(PEDAL_FIGURE_VARIANT_COUNT)
+        # WHICH drone bars cascade instead of arpeggiating (#0165, the mined ~40% scale
+        # share). Drawn here with the rest of the pedal layout so the executor draws no RNG.
+        scale_bars: frozenset[int] = draw_pedal_scale_bars(
+            spans=spans, rng=content_rng, walk_bars=walk_bars,
+        )
         spans = [
-            replace(sp, pedal_walk_bars=walk_bars, figure_variant=figure_variant)
+            replace(sp, pedal_walk_bars=walk_bars, figure_variant=figure_variant,
+                    pedal_scale_bars=scale_bars)
             for sp in spans
         ]
         validate_figuration_invariants(
