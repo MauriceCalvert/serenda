@@ -1,5 +1,5 @@
 ---
-id: 0234
+id: 0239
 slug: select-prefers-fused-prelude-fugue-encodings
 severity: high
 disposition: open
@@ -91,6 +91,10 @@ prelude-only one, and no work may end up with the same movement content preferre
 ordinals. Both are checkable as certify invariants over the built DB, which is where they
 belong — the current certify is GREEN with this defect present, so it is also a gap in the
 gate.
+
+## Renumbered on integration
+
+Filed as 0234; renumbered to 0239 when merging to master, because `s/ornament-collapse` had already landed a different finding on that id (CLAUDE.md: ids may collide across parallel branches and the integrator renumbers). Commit messages on this branch predate the renumber and still name the old id.
 
 ## Provenance
 

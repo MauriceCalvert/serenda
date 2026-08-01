@@ -1,5 +1,5 @@
 ---
-id: 0235
+id: 0240
 slug: reverb-ir-path-stale-after-import-root-collapse
 severity: high
 disposition: open
@@ -90,6 +90,10 @@ the path. And a reverb-on render must NOT be byte-identical to the same piece re
 (`reaper_render.py --help`; the genre YAMLs say `consort:` too). `--ensemble` is rejected with
 `unrecognized arguments`, so every runbook render command as written fails. Same vocabulary
 rename, same missed sweep. Fix in the same commit.
+
+## Renumbered on integration
+
+Filed as 0235; renumbered to 0240 when merging to master, because `s/ornament-collapse` had already landed a different finding on that id (CLAUDE.md: ids may collide across parallel branches and the integrator renumbers). Commit messages on this branch predate the renumber and still name the old id.
 
 ## Provenance
 
