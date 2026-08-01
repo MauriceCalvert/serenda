@@ -8,6 +8,7 @@ not an edit to any orchestrator.
 """
 
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
+from composition_model.canon_model import CanonModel
 from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.dialogue_model import LineEngineModel
 from composition_model.figuration import FigurationModel
@@ -33,6 +34,9 @@ MODELS: dict[str, CompositionModel] = {
         ImitativeModel(), FigurationModel(), FortspinnungModel(), PeriodicModel(),
         VariationModel(), SectionalModel(), RitornelloModel(), PreludeArchModel(),
         PreludeDerivationModel(), DeviceScheduleModel(), LineEngineModel(),
+        # The canon Form (finding #0136): the ONE model whose second voice is not
+        # composed but DERIVED from the first by a fixed distance and interval.
+        CanonModel(),
     )
 }
 

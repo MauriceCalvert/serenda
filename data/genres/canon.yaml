@@ -1,0 +1,62 @@
+name:                canon
+# The strict canon (finding #0136). Occasion `canon` over its OWN Form (S3/S5.3):
+# voice 2 is not composed, it is DERIVED from voice 1 by the lock below -- which the
+# imitative Form, whose answer is freely developed, cannot express as a knob.
+occasion:            canon
+form:                canon
+idiom:               dialogue
+
+# --- THE LOCK (A003: the canon IS these two numbers) -------------------------
+# comes(t) == dux(t - distance_bars) + interval_semitones, for the whole piece.
+#   distance_bars       -- MUST equal the length of `ground:` below. The ground's
+#                          period is what makes the comes replay its model over the
+#                          SAME chord; canon.canon_lock refuses any other pairing.
+#   interval_semitones  -- MUST be a whole number of octaves. -12 = the comes an
+#                          octave BELOW (left hand). A canon at the fifth would move
+#                          the derived voice's pitch classes out of the key, which no
+#                          chromatic warrant licenses; canon.canon_lock refuses it
+#                          rather than fake a tonal answer and stop being strict.
+canon:
+  distance_bars:       4
+  interval_semitones:  -12
+
+# The harmonic GROUND, one root degree per bar, stated over and over: I - IV - V - I.
+# Four bars, so the canon distance is four bars. It ENDS on the tonic because the
+# canon's close is the dux's own last note, which the comes repeats a distance later
+# -- there is no cadence stamp to close it from outside (a stamped cadence would be
+# music neither voice derived).
+ground:              [1, 4, 5, 1]
+
+metre:               [4, 4]
+voice_count:         2
+tempo:               92
+default_affect:      Freude
+humanisation_intensity: 0.4
+consort:             harpsichord
+
+# Continuous flow (D017): a canon runs on -- the two voices never stop together, so
+# there is no interior arrival to stamp. plan_spine returns zero cadences.
+continuous_flow:     true
+harmonic_rhythm:     bar
+scope:               short
+
+# --- Subject knobs (the material; the treatment is mechanical) ----------------
+# The dux's cells are the generated SUBJECT re-barred; bar b sings the subject's bars
+# rotated one place per canonic cycle, so the comes (one rotation behind) interleaves
+# with its model instead of marching beside it. TWO bars, not four: the curated
+# kopfmotiv rhythm templates reach 3 bars in 4/4, and a 4-bar subject makes every
+# (kopfmotiv, rhythm) combination infeasible in the subject generator.
+subject_length_bars: 2
+inversion_distances: [7]
+stretto:             none
+opening_degree:      1
+codetta:             none
+subject_modulates:   false
+opening_octave:      4
+answer_interval:     8
+archetype_bias:      [scalar, sequence, triadic]
+
+# The ground does not modulate (the canon sounds in one key throughout), so these
+# are inert -- the canon Form's journey_labels returns the tonic alone.
+development_journey_major: [V]
+development_journey_minor: [III]

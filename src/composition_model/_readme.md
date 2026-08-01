@@ -19,6 +19,10 @@ and a YAML, never a branch in the pipeline.
   span/journey coverage, the plan bridge, the deterministic seatable-subject draw, and the
   event → note adapter.
 - `imitative.py` — subject stated, answered, developed.
+- `canon_model.py` — the strict canon: the ONE Form whose second voice is not composed but
+  DERIVED from the first at a fixed distance and interval (finding #0136). It subclasses the
+  imitative model for its MATERIAL (the generated subject) and replaces its TREATMENT; the
+  derivation, its feasibility gate and its falsifiable invariant live in the `canon/` package.
 - `variation.py` — the chaconne: a ground with variations.
 - `sectional.py` — block contrast and return.
 - `dialogue_model.py` — the carrier-swap dialogue, driving the line-engine socket.

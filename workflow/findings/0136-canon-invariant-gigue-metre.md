@@ -5,7 +5,7 @@ severity: low
 scope: src/composition_model/imitative.py, data/genres, data/taxonomy/legality.yaml
 rules: []
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # `canon` needs a strict-imitation invariant; `gigue`/compound-metre dances not yet shipped
@@ -112,3 +112,61 @@ canon distance/interval must be co-designed) plus its falsifiable invariant chec
 sweep item. The gigue half of this finding is already largely closed (blocker 1 metre-relative heads
 FIXED 2026-07-17; gigue ships 7/8; the residual development parallel is split to #0167, itself skipped
 this run with a diagnosis). Left open for a dedicated canon build.
+
+## Resolution (2026-08-01) -- the canon half is BUILT; both halves now closed
+
+`--genre canon` and `--occasion canon` both resolve and compose. The `FileNotFoundError` repro
+is closed.
+
+### The invariant, which is what this finding actually asked for
+
+`src/canon/canon_invariant.py` states strictness as a **BIJECTION, not a sample**: the multiset
+`{(onset + distance, pitch + interval, duration) : dux note}` must EQUAL
+`{(onset, pitch, duration) : comes note}`. Every underived sound and every unrealised derivation
+is a breach, so a comes deviating by one note fails in both directions at once. Fractions
+throughout, no tolerance. It **gates every compose** -- `CanonModel.render_body` asserts zero
+breaches on the notes it just built, so a canon that is not strict cannot leave the model.
+
+Five reject fixtures, each mutating a real strict canon: comes off by a semitone (the case this
+finding names), off by a beat, changed duration, a note dropped, a note added. Plus a negative
+control and a check that the SHIPPED genre is strict. 32-piece sweep (8 keys x 4 seeds):
+**0 errors, 0 breaches**, 11 `exposed_second` warnings (D012, never gates).
+
+### The feasibility problem is real at the NOTE and false at the PIECE
+
+This finding predicted that "a strict canon constrains the harmony so tightly that not every
+subject admits one", and the co-design it asked for is exactly what dissolves it. Two conditions,
+both stated as DATA and both enforced by a refusing gate: the interval must be a whole number of
+OCTAVES (the derived voice's pitch classes stay in the local scale, so no chromatic warrant is
+needed), and the distance must equal the harmonic ground's PERIOD (the comes always replays its
+model over the same chord).
+
+Measured over 32 pieces / 3,184 dux notes: **10.5% of candidate seats refused, 33% of notes could
+not take their first-choice seat, 45 notes had exactly ONE legal seat -- and 32 of 32 briefs
+admitted a canon on the FIRST subject drawn.** The constraint bites hard note by note and never
+fatally piece by piece. The refusal path is real and was OBSERVED firing: an earlier over-strict
+gate (consonance at every shared instant) refused all 8 subjects with the loud message naming the
+fix. That is L021 working, not a retry loop dressed up.
+
+### Additive, proven 88 of 96
+
+Baseline captured before editing and re-captured after in one checkout, compared as exact note
+lists: **88 pairs compared, 88 identical, 0 moved**, including the heaviest genres (bwv1054 at
+2,765 notes, fughetta, fugue, gigue, fortspinnung, wtc_prelude).
+
+**The hole is reported rather than papered over**: 8 imitative pairs could not be re-captured
+because the machine entered a state where `subject_generator.generate`'s ThreadPoolExecutor
+livelocks -- 65-75 live threads at near-zero CPU, with even OS-level timeouts failing to fire.
+`gigue|42` composed in 154s earlier in the same session WITH the change in place and byte-matched
+its baseline, then would not complete in three later fresh processes. That livelock is
+pre-existing and deserves its own finding.
+
+### What ships, and what does not
+
+ONE canon shape: distance 4 bars over a 4-bar I-IV-V-I ground, octave below, 4/4. **A canon at
+the fifth is REFUSED by design** -- it would need real/tonal answer mutation on the derived voice,
+which would stop the comes being mechanically derived and so stop it being a canon.
+
+NOT auditioned. `output/canon/` holds `canon_C_42`, `canon_Am_13`, `canon_G_101`. The technical
+read is 0 errors and strict by the invariant; whether two rotated rhythmic cells over 20 bars read
+as authentic or as monotonous is the ear's call, not mine.

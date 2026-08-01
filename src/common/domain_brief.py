@@ -12,6 +12,7 @@ from common.constants import (
     HUMANISATION_DEFAULT_INTENSITY,
     LEAD_STRATEGY_DEFAULT,
 )
+from common.domain_canon import CanonLock
 from common.domain_instrument import (
     IntervalVocabulary,
 )
@@ -215,3 +216,10 @@ class ResolvedBrief:
     # ear-gated). Read from the genre YAML `surface:` via surface_recipe_from_block. Defaults None so
     # every existing genre keeps its bespoke render_body (byte-identical).
     surface:                "SurfaceRecipe | None" = None
+
+    # --- Canon (finding #0136) -------------------------------------------------------
+    # The dux/comes LOCK (a CanonLock: the fixed distance and interval the derived voice
+    # is minted by) when the genre YAML carries a `canon:` block. Read and validated
+    # against the genre's `ground:` by canon.canon_lock.lock_from_block. Only the canon
+    # Form reads it; defaults None, so every other genre is untouched.
+    canon:                  "CanonLock | None" = None

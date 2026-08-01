@@ -3,7 +3,8 @@
 import logging
 from pathlib import Path
 
-from common.domain import ResolvedBrief
+from canon.canon_lock import lock_from_block
+from common.domain import CanonLock, ResolvedBrief
 from common.constants import (
     BASS_IDIOM_DEFAULT,
     CONTINUOUS_FLOW_IDIOMS,
@@ -86,11 +87,14 @@ def resolve(
         notes_per_bar_raw=affect.notes_per_bar_raw,
     )
 
+    ground_degrees: tuple[int, ...] = _resolve_ground_degrees(merged)
+
     return ResolvedBrief(
         genre=brief["genre"],
         occasion=genre.occasion,
         idiom=genre.idiom,
-        ground_degrees=_resolve_ground_degrees(merged),
+        ground_degrees=ground_degrees,
+        canon=_resolve_canon_lock(merged=merged, ground_degrees=ground_degrees),
         composition_model=genre.composition_model,
         schedule_type=str(merged.get("schedule_type", "")),
         schedule_r=(None if merged.get("schedule_r") is None else float(merged["schedule_r"])),
@@ -141,6 +145,18 @@ def resolve(
         tempo_term=affect.tempo_term,
         anacrusis=journey.anacrusis,
     )
+
+
+def _resolve_canon_lock(
+    *, merged: dict, ground_degrees: tuple[int, ...],
+) -> CanonLock | None:
+    """The genre's dux/comes lock from its YAML `canon:` block, validated against
+    the ground it must lock to (canon.canon_lock). None when the genre declares no
+    block -- every non-canon genre, untouched."""
+    block: object = merged.get("canon")
+    if block is None:
+        return None
+    return lock_from_block(block=block, ground_len=len(ground_degrees))
 
 
 def _resolve_ground_degrees(merged: dict) -> tuple[int, ...]:

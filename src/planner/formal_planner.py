@@ -110,6 +110,11 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # line_engine (line_engine_socket.md): a carrier-swap dialogue over the figuration spine; a
     # prelude-length two-part texture (reuses the figuration geometry).
     "line_engine": 12,
+    # canon (finding #0136) self-sizes via resolve_total_bars to a whole number of
+    # ground cycles (the ground's period IS the canon distance), so this floor is the
+    # required registry entry, not the sizer. Two cycles is the least that is a canon
+    # at all: one for the dux alone before the comes enters, one for the comes alone.
+    "canon": 8,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "figuration": (30, 40),
@@ -131,6 +136,9 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "fortspinnung": (30, 40),
     # line_engine: a ~20-32-bar two-part dialogue (like the figuration prelude it rides).
     "line_engine": (20, 32),
+    # canon self-sizes (resolve_total_bars draws 5-7 ground cycles); this range is
+    # the required registry entry, not the sizer.
+    "canon": (20, 32),
 }
 
 

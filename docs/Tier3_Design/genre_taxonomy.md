@@ -12,7 +12,7 @@ existing charter (Forces + Text stay out of scope).*
 **All five phases built & verified** — the vector architecture, every Form
 (including the sectional Form), the assembly container, all figure idioms, and
 occasion breadth across every built Form. Residual items are bounded refinements
-tracked as findings (dance overlay, canon invariant, compound-metre cadence
+tracked as findings (dance overlay, compound-metre cadence
 templates, the descending-lament passacaglia ground, the fugue/full housekeeping).
 
 **Built & verified** (Phases 0–2 complete; Phase 3 occasion breadth; Phase 4
@@ -53,8 +53,7 @@ sectional Form; Phase 5 assembly):
 **Residual refinements (tracked as findings; see workflow/findings/):** the dance
 **overlay** (accents/upbeats/hemiola — Phase-3 dances compose the plain gait
 meanwhile, finding 0134); the compound/unusual-metre occasions (gigue, passepied,
-loure, hornpipe — need cadence templates for their metres, finding 0136); the
-`canon` strict-imitation invariant (0136); the descending-lament passacaglia ground
+loure, hornpipe — need cadence templates for their metres, finding 0136); the descending-lament passacaglia ground
 (a variation-renderer seam refinement, 0139). The housekeeping renames (`fugue_2`
 → `fugue`, evict `full`) landed in 0133 (implemented). Each remaining item is a
 bounded add on the built architecture.
@@ -239,7 +238,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | ricercar | imitative | imitative | imitative | dialogue (archaic, long note-values) | ⬜ | ≈ YAML |
 | capriccio | imitative | imitative | imitative | dialogue | ⬜ | ≈ YAML |
 | canzona | imitative | imitative | imitative, sectional | dialogue | ⬜ | ≈ YAML (sectional variant later) |
-| canon | imitative | imitative | imitative | strict dialogue (fixed distance/interval) | ⬜ | needs a strict-imitation invariant |
+| canon | imitative | **canon** | canon, imitative | strict dialogue (fixed distance/interval) | ⬜ | SHIPPED (0136): its own Form -- the comes is DERIVED, not composed |
 | sinfonia | imitative | imitative | imitative | dialogue | 🔒 | 3-voice → Forces OOS; parks with the constraint named |
 | allemande | dance | periodic | periodic | brisé / walking | ⬜ | dance overlay designed (dance_idiom_model.md) |
 | courante | dance | periodic | periodic | brisé, hemiola | ⬜ | overlay |
@@ -340,8 +339,11 @@ All ≈-YAML occasions, plus the two structural additions.
   periodic Form + the dance overlay (dance_idiom_model.md, findings F0083–F0086):
   allemande, courante, sarabande, gavotte, bourrée, passepied, loure, rigaudon,
   hornpipe. **gigue** binds the **imitative** Form (its fugal tell).
-- **Imitative occasions:** fughetta, ricercar, capriccio, canzona, canon
-  (canon needs a strict-imitation invariant — a real code item, not a YAML).
+- **Imitative occasions:** fughetta, ricercar, capriccio, canzona, canon.
+  `canon` was the one that needed real code, not a YAML: it took its OWN Form
+  (composition_model `canon`), because strict imitation DERIVES the second voice
+  and the imitative Form composes it. Shipped in 0136 with its falsifiable
+  invariant (src/canon/canon_invariant.py).
 - **Ground occasions:** `passacaglia` (build `ground_type: bass`), `folia`,
   `partite/divisions` over the variation Form.
 - **Evict `full`** from `data/genres/` to a test-fixtures location; update the

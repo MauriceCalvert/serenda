@@ -39,6 +39,12 @@ forms:
     legal_idioms: [broken_chord]
   imitative:
     legal_idioms: [dialogue, fortspinnung]
+  # The canon Form (finding #0136): strict imitation at a FIXED distance and interval
+  # -- the dux is composed over a ground whose period is that distance, and the comes
+  # is mechanically derived from it, never composed. Its surface is the subject's own
+  # cells, so the idiom is a brief default only (dialogue, the imitative surface).
+  canon:
+    legal_idioms: [dialogue]
   periodic:
     legal_idioms: [chordal, broken_chord, walking_bass, batterie, arioso]
   variation:
@@ -111,7 +117,10 @@ occasions:
   ricercar:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   capriccio: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   canzona:   {group: imitative, default_form: imitative, legal_forms: [imitative, sectional], default_idiom: dialogue}
-  canon:     {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
+  # `canon` now defaults to its OWN Form (finding #0136): the imitative Form develops a
+  # free answer, which a strict canon must not. `imitative` stays legal so
+  # `--occasion canon --form imitative` still reaches the free-imitation reading.
+  canon:     {group: imitative, default_form: canon, legal_forms: [canon, imitative], default_idiom: dialogue}
   sinfonia:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue, charter_blocked: true}
 
   # --- dance (members-as-occasions, ruling S1.5) ----------------------------
