@@ -160,7 +160,7 @@ sanctioned performance layer and is what a listener hears.
 ```bash
 python tools/reaper_render.py \
     --mid <dir>/<stem>.human.mid \
-    --ensemble harpsichord --allow-flat-dynamics \
+    --consort harpsichord --allow-flat-dynamics \
     --out <dir>/<stem>.flac
 ```
 
@@ -243,7 +243,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_TH
 D=d:/downloads/prelude_C_1000
 python tools/compose.py --genre prelude --home-key C --seed 1000 --out "$D"          # .note .mid .human.mid .ly .pdf .trace
 python tools/reaper_render.py --mid "$D"/prelude_C_1000.human.mid \
-    --ensemble harpsichord --allow-flat-dynamics --out "$D"/prelude_C_1000.flac      # .flac (+ .rpp to delete)
+    --consort harpsichord --allow-flat-dynamics --out "$D"/prelude_C_1000.flac      # .flac (+ .rpp to delete)
 rm -f "$D"/prelude_C_1000.rpp
 # .brief: run the §6 recipe (plain compose does not write one)
 ls "$D"   # verify flac/mid/trace/pdf/note/brief all present before saying "delivered"

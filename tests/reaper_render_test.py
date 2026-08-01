@@ -200,7 +200,7 @@ def _host(**over) -> dict:
 def check_reaper_host_builds_and_defaults() -> None:
     host = build_reaper_host(_host())
     assert host.launch_flags == ("-newinst", "-nosplash")
-    assert host.render_figure == "-renderproject"
+    assert host.render_verb == "-renderproject"
     assert host.midi_ppq == 480 and host.tail_ms == 1500
     assert host.reverb_bus is None
     assert host.fx_source_for("flute_concert", "ens") == "f.rpp"

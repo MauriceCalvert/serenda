@@ -151,7 +151,7 @@ domain must not import.
 ReaperHost = frozen dataclass:
     executable:         str            # path to reaper.exe; MUST exist at render time
     launch_flags:       tuple[str,...] # default (-newinst, -nosplash)
-    render_figure:        str            # default -renderproject
+    render_verb:        str              # default -renderproject
     channel_per_voice:  bool = True    # voice i -> MIDI channel i+1
     midi_ppq:           int = 480      # > 0
     tail_ms:            int = 1500     # >= 0

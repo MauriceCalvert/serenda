@@ -79,7 +79,7 @@ saved REAPER project that holds its **opaque plugin state**.
 ```yaml
 executable:   "C:/Program Files/REAPER (x64)/reaper.exe"
 launch_flags: [-newinst, -nosplash]   # fresh isolated instance, no splash
-render_figure:  -renderproject           # renders, then self-exits
+render_verb:  -renderproject             # renders, then self-exits
 channel_per_voice: true                # voice i -> MIDI channel i+1; separates cloned instances
 midi_ppq:     480                       # ticks/QN in the emitted <SOURCE MIDI>
 tail_ms:      1500                      # release/hall padding after the last note

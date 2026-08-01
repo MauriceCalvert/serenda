@@ -2,7 +2,7 @@
 id: 0240
 slug: reverb-ir-path-stale-after-import-root-collapse
 severity: high
-disposition: open
+disposition: implemented
 scope: src/publisher/fx_sources/reverb_bus.rpp, tools/reaper_render.py, workflow/runbook.md
 rules: [D003, A007]
 blocked_by: []
@@ -99,3 +99,64 @@ Filed as 0235; renumbered to 0240 when merging to master, because `s/ornament-co
 
 Found 2026-08-01 rendering the canon (#0136) and `prelude_fortspinnung` audition set. All five
 FLACs produced that day are dry and must be re-rendered once this is fixed.
+
+## Resolution
+
+Landed in two commits. `@e0e7c62c` took **fix direction 2** -- the operator re-pointed the asset
+in REAPER and re-saved it, on the ruling that REAPER writes its own chunk rather than a
+hand-patched length-prefixed base64 field. That commit proved the falsifiable check this finding
+asks for: on `canon_C_42`, reverb-on and `--no-reverb` were byte-identical before
+(both `sha256 01bdd71f...`) and differ after (`2792e66b...` vs `01bdd71f...`).
+
+This commit closes the two items that commit left open, plus the collateral.
+
+### The hang is now a message (the half that mattered)
+
+`src/publisher/reverb_ir.py` reads the IR path back OUT of ReaVerb's base64 VST state, and
+`tools/reaper_render.py` asserts it exists **before** REAPER is invoked. A missing room was an
+*infinite block* on a modal dialog no headless `-renderproject` can answer; it is now a refusal
+naming the absent file, the bus that named it, and the two ways out (re-point in REAPER, or pass
+`--no-reverb` deliberately). The resolved path is logged on every reverb render, so a dry render
+can no longer look like a wet one in the log.
+
+**Fix direction 3 was NOT taken, and deliberately.** Rewriting the chunk at render time would make
+the asset location-independent, but it means this repo hand-writing a reverse-engineered binary
+format -- the exact move the operator's 2026-08-01 ruling rejects, and a silent-corruption risk in
+the same family as the defect itself. Reading is safe where writing is not: the read cannot damage
+the asset, and it converts the failure mode from silent to loud, which is what the finding asks
+for. The module says so in its docstring so the next reader does not re-litigate it.
+
+### Reject fixtures (E007)
+
+`tests/reverb_ir_test.py`, 9 checks. The one this finding names is
+`check_a_missing_impulse_response_is_refused_before_reaper`. Four more refuse chunk shapes that
+would otherwise yield a plausible-but-wrong path: no `FILELDR` block at all (an empty convolution,
+i.e. a dry render reporting success), a length prefix that disagrees with the path it precedes
+(**the signature of a hand-patched chunk** -- which is how fix direction 1 would fail), two ReaVerb
+instances, and an unterminated `<VST>` block.
+
+The committed bus is checked for SHAPE, not for its absolute path existing: that path is
+machine-specific by design (`reaper.yaml` S3.1), so asserting it in the suite would bind the tests
+to one machine. What IS asserted repo-relatively is that the IR the chunk names is committed under
+`fx_sources/ir/` -- otherwise a fresh clone has nothing to re-point the bus at.
+
+### Collateral: the runbook flag
+
+`workflow/runbook.md` S3/S5 gave `--ensemble harpsichord`; the argument is `--consort`. Both
+occurrences fixed, so every runbook render command as written now runs.
+
+### Collateral found while fixing it: `render_verb` was renamed and only half reverted
+
+`tests/reaper_render_test.py:203` asserted `ReaperHost.render_figure`, which has never existed --
+a **red test on master**, and it failed the moment this finding's gate ran. [[0185]] lists
+`render_verb` under "what was deliberately NOT renamed" (it is the REAPER command `-renderproject`,
+an English verb, not a grammar figure) and records the sweep being reverted; the revert reached
+`reaper_host.py`, `reaper.yaml` and `reaper_render.py` but missed the test and two docs
+(`render_mix.md:154`, `render_mix_model.md:82`). All three corrected here -- same vocabulary sweep,
+same missed corner, same commit.
+
+### What this does not do
+
+The five dry FLACs from 2026-08-01 still need re-rendering; that is an audition action, not a code
+one. And the embedded path remains absolute, so a future move of `fx_sources/` breaks the room
+again -- the difference is that it now breaks LOUDLY, at the first render, naming the file.

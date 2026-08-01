@@ -37,6 +37,8 @@ from pathlib import Path
 
 import mido
 
+from publisher.reverb_ir import assert_impulse_response_present
+
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
 logger: logging.Logger = logging.getLogger("reaper_render")
@@ -770,6 +772,12 @@ def main() -> None:
                 f"reaper.yaml reverb_bus = {host.reverb_bus} -> {reverb_rpp}, but "
                 f"that file does not exist at render time; save the reverb-bus "
                 f"REAPER project there")
+            # The bus existing is not the same as its ROOM existing: ReaVerb's IR is
+            # an absolute path buried in the plugin's base64 state, and a missing one
+            # hangs a headless render on a modal dialog -- or renders silently dry
+            # past it (#0240). Read it and refuse here, before REAPER is invoked.
+            logger.info("reverb IR %s", assert_impulse_response_present(
+                rpp_path=reverb_rpp))
             reverb_nodes = parse_rpp(reverb_rpp.read_text(encoding="utf-8"))
     else:
         assert args.template is not None and args.template.exists(), (
