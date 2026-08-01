@@ -15,7 +15,13 @@ Canonical read conventions this honours:
     The half-open tick window is gone: it was a range predicate standing in for a key,
     and every consumer reimplemented it;
   * `onset_tick` is GIVEN and authoritative -- order by it, never by the derived
-    `rawOffset`/`Offset`;
+    `rawOffset`/`Offset`, and (since #0225) take the VALUES from it too. The stored
+    offset/bar/beat are anchored on the movement's first NOTE rather than on
+    `tMovement.origin_tick`, so a movement opening on a rest or an upbeat carries a whole
+    grid rotated by the distance between the two. `analysis.io.canonical_grid` derives the
+    grid from the given ticks through the corpus's OWN metre helpers, and this reader no
+    longer reads the stamped columns at all. It does not repair them -- repairing a value
+    downstream is illegal (D008); see that module's docstring;
   * the read unit is the ACTUATOR, which is given, not inferred (there is no voice
     surface: no `tVoice`, no `tNote.voice`). `(track, channel)` is elided into it at
     load and dropped (E5/E6), so `Row.track` carries the actuator id as its label;
@@ -41,6 +47,7 @@ from __future__ import annotations
 import sqlite3
 
 from analysis.io.barring import assert_barrable
+from analysis.io.canonical_grid import MovementGrid, movement_grid
 from analysis.io.corpus_reader import Piece, Row, pitch_name
 
 # Movement header columns from vMovement -> lowercase keys. Those that overlap the legacy
@@ -51,10 +58,13 @@ _HEADER_SQL = """
            notes, actuators, time_num, time_den, duration_doubt
     FROM vMovement WHERE ID = :movement
 """
-# Ordered by the GIVEN onset_tick (never the derived offsets); the -midiNote and
-# release_tick components mirror corpus_reader's stable within-onset ordering.
+# Ordered by the GIVEN onset_tick, and now SELECTING it: offset/bar/beat are derived from
+# it here rather than read from the rotated stamped columns (#0225, module docstring). The
+# -midiNote and release_tick components mirror corpus_reader's stable within-onset
+# ordering. `Duration` is kept as stored -- it is an inter-onset interval, a DIFFERENCE of
+# two onsets, so the anchor cancels and the rotation cannot reach it.
 _NOTE_SQL = """
-    SELECT n.rawOffset, n.Duration, n.actuator, n.bar, n.beat, n.midiNote
+    SELECT n.onset_tick, n.Duration, n.actuator, n.midiNote
     FROM tNote n
     JOIN tActuator a ON a.ID = n.actuator
     LEFT JOIN tNoteJunk j ON j.note = n.ID
@@ -71,20 +81,20 @@ def load_movement(conn: sqlite3.Connection, movement_id: int,
     a STRING because `Row` is shared with the legacy reader, where the label really is
     text; inside the corpus the actuator is an integer foreign key, and the two layers
     are correctly different. `Row.offset`/`Row.duration` are whole notes, as on the
-    legacy path, and both are now MOVEMENT-relative (E2). `limit` caps to an opening
+    legacy path, and both are now MOVEMENT-relative (E2) -- measured from the movement's
+    NOTATED start, not from its first sounding note (#0225). `limit` caps to an opening
     window of that many notes, applied AFTER ordering.
     """
     assert limit is None or limit > 0, (
         f"load_movement: limit must be a positive note count or None, got {limit!r}")
-    # BEFORE the rows are built, because `int(bar)` on a NULL bar raises a bare TypeError
-    # that names neither the movement, the cause, nor the fix -- and 116 canonical
-    # movements are deliberately unbarred, so this is a state the reader MEETS rather than
-    # a corruption it can assume away.
+    # BEFORE the grid is built. 116 canonical movements are deliberately unbarred, and that
+    # is a state the reader MEETS rather than a corruption it can assume away; `barring`
+    # gives the fuller of the two diagnoses, naming what `metre_authority` says about why.
     assert_barrable(conn, movement_id)
-    rows = [Row(offset=float(off), midi=int(midi), duration=float(dur),
-                track=str(actuator), bar=int(bar), beat=float(beat),
-                pitch=pitch_name(int(midi)))
-            for off, dur, actuator, bar, beat, midi
+    grid: MovementGrid = movement_grid(conn, movement_id)
+    rows = [_row(grid=grid, onset_tick=int(tick), duration=float(dur),
+                 actuator=int(actuator), midi=int(midi))
+            for tick, dur, actuator, midi
             in conn.execute(_NOTE_SQL, {"movement": movement_id})]
     assert rows, (
         f"movement {movement_id}: no notes. Either the id is not a movement, it is not "
@@ -94,6 +104,15 @@ def load_movement(conn: sqlite3.Connection, movement_id: int,
     )
     return Piece(piece_id=movement_id, header=_read_header(conn, movement_id),
                  rows=rows if limit is None else rows[:limit])
+
+
+def _row(*, grid: MovementGrid, onset_tick: int, duration: float,
+         actuator: int, midi: int) -> Row:
+    """One note as the harness's `Row`, with its position derived from the given tick."""
+    bar, beat = grid.bar_beat(onset_tick=onset_tick)
+    return Row(offset=float(grid.offset(onset_tick=onset_tick)), midi=midi,
+               duration=duration, track=str(actuator), bar=bar, beat=float(beat),
+               pitch=pitch_name(midi))
 
 
 def _read_header(conn: sqlite3.Connection, movement_id: int) -> dict[str, str]:

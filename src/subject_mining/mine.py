@@ -12,6 +12,7 @@ from fractions import Fraction
 from checker.piece_checker_parallels import find_pair_parallels
 from common.domain import GeneratedSubjectPair, Note, SubjectZones
 from theory.harmony_scale import KEY_PC
+from theory.metre import is_compound_metre
 from subject_mining.degrees import reduce_line
 from subject_mining.mine_voices import MinedNote, exposition_voices
 from subject_mining.note_parse import header_int
@@ -66,7 +67,11 @@ def mine_pair(
     if root_pc is None:
         return None
     metre: tuple[int, int] = (header_int(header, "timenum", 4), header_int(header, "timeden", 4))
-    if metre[1] == 8 and metre[0] % 3 == 0:
+    # Through `theory.metre`, never a local copy. The copy this replaces read
+    # `den == 8 and num % 3 == 0`, which drops the canonical predicate's `num > 3` and so
+    # rejected simple triple 3/8 as compound -- two predicates for one concept, with the
+    # wrong one deciding what may be composed (#0234). It cost BWV 774 and 777.
+    if is_compound_metre(metre=metre):
         return None  # compound metre: the cadence engine has no realisation
     voices = exposition_voices(rows)
     if voices is None:

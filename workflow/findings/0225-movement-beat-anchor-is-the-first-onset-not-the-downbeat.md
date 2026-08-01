@@ -143,11 +143,16 @@ own session. NOT ear-gated: it is a correctness fix with measurable fixtures (a 
 whose first note is an upbeat must report the notated beat; a leading rest must number bar 1
 from the rest), both of which FAIL against today's code.
 
-## Resolution (2026-08-01) -- candidate 1, decided at LOAD and stored
+## Resolution (2026-08-01, FIRST ATTEMPT -- incomplete, see the reopening below)
 
 The origin is now `tMovement.origin_tick`: the bar line at or before the movement's window,
 computed once by the pure `plan_metre.notated_origin` and read by
-`canonical_quantise._origin`. `MIN(onset_tick)` is gone.
+`canonical_quantise._origin`. ~~`MIN(onset_tick)` is gone.~~
+
+> **This sentence was false and is struck.** `MIN(onset_tick)` was gone from `_origin`
+> only. `_quantise_movement` -- the function that actually stamps every note's
+> `rawOffset`/`Offset`/`bar`/`beat` -- kept an inline `min(onset_tick)` of its own, which
+> `af2d67c6` did not touch. See "Reopened" below.
 
 It is a COLUMN rather than a derivation because it cannot be recovered afterwards, which is
 the point neither candidate in the Fix accounted for. By quantise time both facts that could
@@ -192,6 +197,158 @@ movement is asserted UNAFFECTED, so the fix cannot be a regression where there w
 ### It takes a REBUILD to reach the data
 
 Same shape as #0223, and structural: this is a schema change, so the installed `canonical.db`
-has no `origin_tick` and `canonical_quantise` refuses it by name, pointing at the rebuild. Run
+has no `origin_tick` and `canonical_quantise` refuses it by name, pointing at the rebuild. RUN
 `tools\corpusuild_canonical.cmd` from the main checkout after this merges. Until then the
 code and the DB disagree, and the refusal is what makes that legible instead of silent.
+
+---
+
+# Reopened 2026-08-01 -- the fix reached `_origin` and not the caller that stamps the grid
+
+Raised separately as #0233 and folded back here on the operator's ruling: this is the
+remainder of one defect, not a second one, and two records would have let a reader fix the
+finding without noticing that the Resolution above asserts something untrue.
+
+## What was actually left
+
+`af2d67c6` rewrote `_origin()` and touched nothing else in the module. Its only caller is
+`movement_metre`, which anchors metre CHANGES. The function that stamps every note's
+derived columns kept its own anchor, four lines further down and unaltered:
+
+```
+line  77   origin = _origin(conn, movement_id=movement_id)   # movement_metre  -- fixed
+line 115   origin = min(int(r["onset_tick"]) for r in rows)  # _quantise_movement -- not
+```
+
+So within one module the bar lines and the note offsets were measured from different
+zeros. **The Fix section above had already specified exactly this**, at step 4 of "The
+shape": *"the DUPLICATE origin query at `:105` goes -- `quantise_all` should read it once
+per movement and pass it to both `movement_metre` and `_quantise_movement` (A007)."* The
+plan named the requirement; the implementation did half of it.
+
+The corpus was rebuilt at 11:18 on 2026-08-01, ten hours after the commit, so the live
+`canonical.db` carries the rotation.
+
+## Repro
+
+Bach's Invention 1 (BWV 772) opens with a **semiquaver rest**; the subject's first C is the
+second semiquaver of bar 1. Movement 1385, `origin_tick = 0`, ppq 480:
+
+```sql
+SELECT onset_tick, rawOffset, bar, beat, midiNote
+FROM tNote WHERE actuator = 6611 ORDER BY onset_tick LIMIT 3;
+--  2040 | 0.0    | 1 | 1.0  | 60     <- the rest is eaten; C lands on beat 1
+--  2160 | 0.0625 | 1 | 1.25 | 62
+--  2280 | 0.125  | 1 | 1.5  | 64
+```
+
+`onset_tick 2040` is one 4/4 bar (1920) plus one semiquaver (120). Anchored on
+`origin_tick = 0` the first note is `rawOffset 1.0625`, bar 2 beat 1.25.
+
+The rotation is visible without knowing the piece. In a perpetual-semiquaver 4/4 texture
+the on-beat positions should be at least as populated as the off-beat ones; every one of
+the eight most-populated beat buckets was an off-beat:
+
+```
+3.75|38  3.25|37  4.25|36  4.75|34  1.25|34  2.75|32  1.75|32  2.25|30
+```
+
+**Blast radius, stated precisely** -- the first figure raised here was `443 of 1242`
+movements with a non-zero `(MIN(onset_tick) - origin_tick) mod bar_ticks`, and that
+UNDERSTATED it. Two different populations:
+
+| population | count | what was wrong |
+|---|---|---|
+| first note not at the origin | **1231** | every `rawOffset`/`Offset` in the movement |
+| first note off the BAR LINE | 443 | the above, plus every `bar` and `beat` |
+
+The 443 is the subset whose displacement is not a whole number of bars, so it is the set
+whose metrical POSITIONS moved; the wider 1231 is the set whose offsets moved at all. On the
+443 the interior-cadence rate collapses to 7.7% against 42.8% on the rest -- the
+agogic-arrest test needs a strong beat and finds none. It is why 14 of the 15 two-part
+Inventions reported only a final PAC.
+
+## Why neither gate caught it
+
+**The certify field rule** (added by `af2d67c6`) constrained `origin_tick` only to ITSELF:
+non-negative, and at or before the first onset. Every rotated movement satisfies both --
+being SMALLER than the first onset is exactly the rotated case. A rule the defect satisfies
+proves nothing (E007).
+
+**The seven checks in `tests/corpus/notated_origin_test.py`** exercise
+`plan_metre.notated_origin`, which is pure and was correct. Nothing asserted that quantise
+USED it. The fix shipped with tests for the half that worked.
+
+**And one existing check pinned the defect as the contract.**
+`canonical_quantise_test.check_offset_always_equals_rawoffset` asserted `rawOffset == 0.0`
+for a file opening 7 ticks late, commented *"the movement's own first onset IS its zero"* --
+the pre-#0225 rule stated as intended behaviour. A test that pins the old anchor keeps the
+old anchor alive.
+
+## Resolution (2026-08-01, second attempt)
+
+1. `movement_origin` is now PUBLIC and is the only place the anchor is read.
+   `_quantise_movement` takes `origin` as a PARAMETER; `quantise_all` reads it once per
+   movement and passes it to both consumers -- step 4 of the plan above, finally done. The
+   inline `min(...)` is gone, this time from the function that stamps the grid.
+2. `_quantise_movement` asserts `origin <= min(onset_tick)` before stamping, so a wrong
+   stored column fails at the point of use rather than silently rotating the movement.
+3. The module docstring no longer says "the movement's origin is its first onset". It was
+   still saying so -- the same doc-vs-code disagreement this finding opened on.
+4. `analysis.io.canonical_grid` takes its origin from `movement_origin` rather than
+   re-querying the column, so there is one reading of the fact rather than two free to
+   diverge.
+5. **The certify rule now binds the STAMPED GRID to the origin**, not just the origin to
+   itself: the first note's `rawOffset` must equal its tick distance from `origin_tick`.
+   Stated at movement level (1,226 evaluations, not 3.87M) and null-safe, so a pre-phase-4
+   corpus still passes.
+6. `check_offset_always_equals_rawoffset` now asserts the notated anchor, carrying a comment
+   that records its old assertion as part of why this survived.
+
+### Falsifiability (E007) -- end to end this time
+
+- `canonical_quantise_test.check_a_leading_rest_does_not_rotate_the_stamped_grid` reads the
+  STAMPED columns after a real `quantise_all`, and asserts `rawOffset != 0.0` explicitly so
+  a fixture that stopped separating the two anchors fails rather than passing vacuously.
+- `check_a_downbeat_opening_movement_is_unaffected` -- no regression where there was no bug.
+- `canonical_certify_test.check_inv11_rejects_a_grid_not_measured_from_the_notated_origin`
+  moves the notes a quaver later while their offsets stay at 0, which is exactly what
+  `min(onset_tick)` anchoring produces. The OLD rule cannot reject it, having no clause that
+  mentions `rawOffset` at all.
+- `check_inv11_accepts_a_grid_measured_from_the_notated_origin` -- the paired accept, so the
+  rule cannot pass its reject test by rejecting everything.
+
+442 corpus checks green; `tests/analysis` 177 passed, 28 skipped.
+
+### The rebuild -- DONE, and verified 2026-08-01
+
+Unlike the first attempt this was NOT a schema change, so `canonical.db` was not refused by
+name -- the installed corpus was quietly wrong instead, which is precisely why the certify
+rule had to be strengthened first.
+
+Rebuilt from the main checkout: 1,790 files, 1,976 movements, 8,268 actuators, 3,532,494
+notes. **certify GREEN, 0 violations** -- which now MEANS something for this defect, the
+strengthened rule having checked the stamped grid against the origin on every movement.
+
+Independently confirmed after the rebuild:
+
+```
+movements where STORED rawOffset != derived-from-origin : 0 of 1838
+movements whose first note is not at the origin          : 1231
+```
+
+And the downstream symptom is gone: every one of the 15 two-part Inventions now carries at
+least one interior cadence (BWV 772 and 774 and 781 carry two), where 14 of 15 previously
+reported only the final PAC. Corpus-wide the Tier-2 pass detects 2,696 interior cadences.
+
+### One trap this closed on the way
+
+The first post-rebuild verification re-ran `(MIN(onset_tick) - origin_tick) mod bar_ticks`
+and got an unchanged **443**, which read as a failed fix. It was not: that expression
+measures whether a movement HAS an anacrusis, a property of the music that no code change
+can move. It is a fine at-risk population and a useless verification. The stored-versus-
+derived comparison above is the one that discriminates, and it is certify's, not a reader's.
+
+`analysis.io.canonical_grid` shipped that expression as a function called `rotation`,
+documented as "how far the STORED grid is rotated from the derived one" -- wrong twice, and
+renamed to `anacrusis` with the mistake recorded in its docstring so it is not repeated.

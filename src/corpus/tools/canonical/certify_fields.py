@@ -80,6 +80,36 @@ NOT EXISTS (SELECT 1 FROM tNote n2 JOIN tActuator a2 ON a2.ID = n2.actuator
 _UNMEASURED = "1 = 1"        # legitimately unknown: catalogue gaps, unmeasurable facts
 _TEXT_NONEMPTY = "x.\"{c}\" <> ''"
 
+# The movement's NOTATED start in FILE ticks (#0225), and -- the half this rule was missing
+# -- proof that quantise actually MEASURED FROM IT.
+#
+# The first two clauses constrain the column to itself: non-negative, and at or before the
+# first note, since an origin after it would mean a note sounding before the bar it is
+# numbered in. Both were satisfied by every one of the 443 movements #0225 left rotated,
+# because being SMALLER than the first onset is exactly the rotated case. A rule the defect
+# satisfies proves nothing (E007), and the shipped checks tested the pure `notated_origin`
+# rather than the stamped result, so nothing anywhere connected the column to the grid.
+#
+# The third clause is that connection: the first note's stamped `rawOffset` must equal its
+# tick distance from the origin. It is stated at MOVEMENT level -- one row per movement, not
+# one per note -- so it costs 1,226 evaluations rather than 3.87M. The tolerance is float
+# representation only: `rawOffset` is REAL and the true value is a rational on the tick grid.
+# Null-safe on both sides, so a corpus before phase 4 (no rawOffset) and a movement with no
+# notes both pass rather than failing for the wrong reason.
+_FIRST_ONSET = ("(SELECT MIN(n.onset_tick) FROM tNote n JOIN tActuator a ON a.ID = n.actuator "
+                "WHERE a.movement = x.ID)")
+_FIRST_RAWOFFSET = ("(SELECT n.rawOffset FROM tNote n JOIN tActuator a ON a.ID = n.actuator "
+                    "WHERE a.movement = x.ID ORDER BY n.onset_tick LIMIT 1)")
+_MOVEMENT_PPQ = "(SELECT f.ppq FROM tFile f WHERE f.ID = x.file)"
+_GRID_EPSILON = "1e-9"
+_ORIGIN_ANCHORS_THE_GRID = (
+    f"x.origin_tick >= 0 "
+    f"AND x.origin_tick <= COALESCE({_FIRST_ONSET}, x.origin_tick) "
+    f"AND ({_FIRST_ONSET} IS NULL OR {_FIRST_RAWOFFSET} IS NULL OR "
+    f"     ABS({_FIRST_RAWOFFSET} - ({_FIRST_ONSET} - x.origin_tick) * 1.0 "
+    f"         / (4.0 * {_MOVEMENT_PPQ})) < {_GRID_EPSILON})"
+)
+
 RULES: tuple[FieldRule, ...] = (
     # ---- tComposer / tCatalog: the catalogue determines whose music it is, so "JSB only"
     # is a JOIN rather than a deletion (E1 removed the transitive dependency).
@@ -161,10 +191,7 @@ RULES: tuple[FieldRule, ...] = (
     # boundary, so there is no "unknown origin" state to license. It must also lie AT OR
     # BEFORE the movement's first note -- an origin after it would mean a note sounding
     # before the bar it is numbered in, which is the rotation this column exists to stop.
-    _r("tMovement", "origin_tick",
-       domain="x.origin_tick >= 0 AND x.origin_tick <= COALESCE((SELECT MIN(n.onset_tick) "
-              "FROM tNote n JOIN tActuator a ON a.ID = n.actuator WHERE a.movement = x.ID), "
-              "x.origin_tick)"),
+    _r("tMovement", "origin_tick", domain=_ORIGIN_ANCHORS_THE_GRID),
     _r("tMovement", "key_sig", licence=_UNMEASURED),
     _r("tMovement", "preferred", domain="x.preferred IN (0,1)"),
     _r("tMovement", "preference_reason", licence="x.preferred = 0",
