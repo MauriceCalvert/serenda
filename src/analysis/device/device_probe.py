@@ -11,8 +11,11 @@ Voices are sorted high->low (v0 = soprano ... vN = bass); harmony is inferred pe
 from all voices (metre-safe: windows come from the data's own bar onsets, not an assumed
 4/4). Bars are re-derived from offset + metre (tNote.bar is unreliable, finding #0155).
 
-Usage: python -m analysis.device.device_probe <piece_id> [<tonic e.g. A> <major|minor>]
-                                              [--corpus DIR] [--db NAME]
+THE HOME KEY IS READ, NOT GUESSED, WHERE THE CORPUS STATES ONE (`piece_key`, finding #0232).
+The guess below is what a piece with no stated key falls through to, and it is the only thing
+a legacy DB or the DB-free decorated `.txt` route ever had.
+
+CLI: tools/analysis/device_probe_cli.py (A010 -- src/ carries no entry point).
 """
 from __future__ import annotations
 
@@ -20,7 +23,9 @@ import sqlite3
 
 from analysis.device.deco_context import MIDI_HI, MIDI_LO, build
 from analysis.device.device_labels import _PC, voice_tokens
+from analysis.io.corpus_key import stated_key
 from analysis.io.corpus_reader import Row, open_ro
+from analysis.io.reader import load_any
 from common.keysignature import KEY_PC, infer_key
 
 
@@ -34,6 +39,27 @@ def guess_key(rows: list[Row]) -> tuple[str, str]:
     assert sane, "guess_key: no notes in the piano range; cannot infer the tonic"
     name, mode = infer_key([(r.midi, r.duration) for r in sane])
     return _PC[KEY_PC[name]], mode
+
+
+def piece_key(conn: sqlite3.Connection, piece_id: int) -> tuple[str, str]:
+    """The piece's HOME key as `(tonic name, mode)`: the key the CORPUS states where it states
+    one, and `guess_key` only where it does not (finding #0232).
+
+    Krumhansl-Schmuckler is a good key finder and it is still the wrong authority for a NAMED
+    work: measured over the 77 prelude-and-fugue openings it disagreed with the corpus's
+    catalogue-anchored key on 17, almost all of them the MODE. Every degree token here is
+    spelled against this tonic, so that is not one mislabelled movement -- it moves every
+    figure and device label on it, silently, because the labels stay internally consistent.
+
+    The guess is not removed and is not a fallback in the "fixer" sense (D008): a corpus that
+    states no key for this piece has not been contradicted, and a piece read from a legacy DB
+    has nothing to state. The notes are loaded ONLY on that path, so a stated key also spares
+    the read.
+    """
+    stated = stated_key(conn, piece_id)
+    if stated is not None:
+        return _PC[stated[0]], stated[1]
+    return guess_key(load_any(conn, piece_id).rows)
 
 
 def decorate(conn: sqlite3.Connection, piece_id: int, tonic_name: str, mode: str) -> str:

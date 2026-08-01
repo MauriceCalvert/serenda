@@ -93,7 +93,7 @@ def modulate_bars(piece: DecoratedPiece, body: list) -> list:
     assert piece.mode in _TRIADS, (
         f"piece {piece.piece_id}: mode {piece.mode!r} is neither 'major' nor 'minor', so it has "
         f"no diatonic triad set to read a key area against. A decorated header's mode comes from "
-        f"device_probe.guess_key, which emits only those two -- this text was not written by it.")
+        f"device_probe.piece_key, which emits only those two -- this text was not written by it.")
     local = {bar: _local_key(piece, bar) for bar in body}
     home = (0, piece.mode)
     held: set[int] = set()

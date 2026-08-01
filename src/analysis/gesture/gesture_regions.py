@@ -12,12 +12,14 @@ and both replacements are better than what they replace:
     (operator ruling 2026-07-29); `tracks` is kept for posterity and is never a selection key.
     Selecting on it was how a 2-line keyboard movement written as one type-0 track got missed
     and a 2-track orchestral tutti got included.
-  * `InferPitch` -> the CATALOGUE key (`tWork.work_key`, via the Tier-1 `decorate_key.parse_key`),
-    falling back to the Tier-2 detected opening key area. `InferPitch` was measured unreliable,
-    and this is the same ruling the decoration layer already implements: a named work's home key
-    is an external fact, not a judgement. A movement for which neither states a key is DROPPED,
+  * `InferPitch` -> the key the CORPUS states (`corpus_key.stated_key`: the catalogue first,
+    the Tier-2 detected opening area second). `InferPitch` was measured unreliable, and this is
+    the same ruling the decoration layer already implements: a named work's home key is an
+    external fact, not a judgement. A movement for which neither states a key is DROPPED,
     exactly as an unreadable `InferPitch` dropped a piece -- a gesture vector is measured
-    relative to a tonic, so a guessed tonic rotates every histogram in it.
+    relative to a tonic, so a guessed tonic rotates every histogram in it. The precedence
+    itself now lives in `analysis.io.corpus_key`, because the DETECT pass needs the same one
+    and had grown a second answer (A007, finding #0232).
 
 Notes load in ONE bulk query, NOT the per-piece reader: that runs a windowed query per piece
 (~7s each on the unindexed legacy DBs -- an hour per region). The feature reduction groups by
@@ -27,10 +29,10 @@ line and onset itself, so this read is order-agnostic. Read-only; nothing here w
 import random
 import sqlite3
 
+from analysis.io.corpus_key import stated_key
 from analysis.io.corpus_reader import Row, open_ro
 from analysis.io.corpus_provenance import is_canonical_schema
 from analysis.gesture.gesture_features import feature_vector
-from corpus.tools.canonical.decorate_key import parse_key
 
 # Legacy `vPiece.InferPitch` is a sharp pitch-class name (confirmed on bach.db: C..B, no
 # flats), so a 12-entry map is exhaustive; an unknown value skips the piece.
@@ -56,7 +58,6 @@ _TWO_ACTUATOR = (
     "SELECT m.ID AS movement FROM tMovement m WHERE m.preferred = 1 AND ? = "
     "(SELECT COUNT(*) FROM tActuator a WHERE a.movement = m.ID)"
 )
-_CANONICAL_MOVEMENTS: str = _TWO_ACTUATOR
 _CANONICAL_NOTES_SQL: str = (
     "SELECT a.movement, n.rawOffset, n.midiNote, n.Duration, "
     "       n.actuator, n.bar, n.beat "
@@ -73,18 +74,6 @@ _CANONICAL_NOTES_SQL: str = (
     # having no two lines. Better than the alternatives: defaulting the metre is the S0 sin, and
     # passing a NULL beat through crashed `rhythm_histogram` outright.
     "AND n.bar IS NOT NULL AND n.beat IS NOT NULL"
-)
-# The catalogue key first (Tier 1: an external fact), then the Tier-2 detected opening area. A
-# movement with neither is absent from the result and is therefore dropped.
-_CANONICAL_TONICS: str = (
-    "SELECT m.ID, w.work_key FROM tMovement m "
-    "JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work "
-    "WHERE m.preferred = 1 AND ? = "
-    "(SELECT COUNT(*) FROM tActuator a WHERE a.movement = m.ID)"
-)
-_DETECTED_TONICS: str = (
-    "SELECT movement, key FROM tKeyArea WHERE bar_lo = "
-    "(SELECT MIN(k.bar_lo) FROM tKeyArea k WHERE k.movement = tKeyArea.movement)"
 )
 
 
@@ -125,33 +114,18 @@ def piece_tonics(conn: sqlite3.Connection, *,
 
 def _canonical_tonics(conn: sqlite3.Connection, *,
                       movements: tuple[int, ...] | None = None) -> dict[int, int]:
-    """Catalogue key where there is one, else the Tier-2 detected opening key area.
+    """The stated tonic of every two-actuator movement in the selection, or nothing for one
+    the corpus states no key for.
 
-    The Tier-2 fallback is only consulted when it exists: a corpus that has not been
-    interpreted (phase 9) simply yields fewer movements, which is a smaller region and not a
-    wrong one. Reaching for a detected key where the catalogue HAS one would be the reverse of
-    the 2026-07-22 ruling.
+    The PRECEDENCE -- catalogue first, Tier-2 detected second -- is not implemented here: it
+    is `corpus_key.stated_key`, which the DETECT pass reads too (A007, finding #0232). This
+    function owns only the other half of the question, which membership of the REGION is: two
+    actuators, preferred encoding, inside the slice.
     """
-    out: dict[int, int] = {}
-    catalogue = restrict(_CANONICAL_TONICS, column="m.ID", movements=movements)
-    for movement, work_key in conn.execute(catalogue, (_TWO_VOICE,)):
-        parsed = parse_key(work_key)
-        if parsed is not None:
-            out[int(movement)] = parsed[0]
-    for movement, key in _detected(conn, movements=movements):
-        if movement not in out and str(key).split()[0] in _PITCH_CLASS:
-            out[int(movement)] = _PITCH_CLASS[str(key).split()[0]]
-    return out
-
-
-def _detected(conn: sqlite3.Connection, *,
-              movements: tuple[int, ...] | None = None) -> list[tuple[int, str]]:
-    """The Tier-2 opening key area per movement, or nothing if Tier 2 has not been built."""
-    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND "
-                        "name = 'tKeyArea'").fetchone():
-        return []
-    sql = restrict(_DETECTED_TONICS, column="movement", movements=movements)
-    return [(int(m), str(k)) for m, k in conn.execute(sql)]
+    ids = conn.execute(restrict(_TWO_ACTUATOR, column="m.ID", movements=movements),
+                       (_TWO_VOICE,)).fetchall()
+    stated = ((int(row[0]), stated_key(conn, int(row[0]))) for row in ids)
+    return {movement: key[0] for movement, key in stated if key is not None}
 
 
 def piece_notes(conn: sqlite3.Connection, *,

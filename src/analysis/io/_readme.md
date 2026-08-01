@@ -14,6 +14,10 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
   already exposes one canonical encoding per movement.
 - `reader.py` — `load_any`: the one place that chooses between the two readers, from the
   DB's schema rather than a caller's flag.
+- `corpus_key.py` — `stated_key`: the movement's home key as the CORPUS states it, catalogue
+  (Tier 1) before detected opening area (Tier 2), `None` where it states none. The ONE
+  precedence, read by the gesture region and the DETECT pass alike (#0232): a guessed tonic
+  rotates every gesture histogram and re-spells every degree token in a decorated piece.
 - `provenance.py` — corpus identity: the schema probe (`is_canonical_schema`) and the
   `CorpusStamp` an artefact carries to say which corpus generation its ids address.
 - `membership.py` — the id-carrying-artefact gate: right corpus first

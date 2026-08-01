@@ -32,12 +32,18 @@ _STEP = 240                   # a quaver
 _WHOLE = float(_PPQ * 4)
 _PITCH = (48, 72)             # actuator 1 sits low (bass), actuator 2 high (melody)
 _SPAN = 8                     # pitches walked before repeating, so histograms are not flat
+_CHROMATIC = tuple(range(_SPAN))   # the default walk: semitones above the actuator's base
 
 
 @dataclass(frozen=True)
 class MovementSpec:
     """One synthetic movement. `barred=False` models the 116 canonical movements the
-    corpus declined to bar: NULL bar/beat for EVERY note, never partially."""
+    corpus declined to bar: NULL bar/beat for EVERY note, never partially.
+
+    `pitches` are the semitone offsets above each actuator's base, walked in order and
+    repeated; the default is a chromatic run, which is deliberately KEYLESS. Give a scale
+    instead where the test needs the notes themselves to imply a key -- a key finder read
+    over this fixture is otherwise measuring the fixture's accident."""
     movement: int
     metre_authority: str = "midi"
     time_num: int | None = 4
@@ -45,10 +51,14 @@ class MovementSpec:
     barred: bool = True
     actuators: int = 1
     notes: int = 2
+    pitches: tuple[int, ...] = _CHROMATIC
 
 
 def _add_notes(conn: sqlite3.Connection, *, spec: MovementSpec, actuator: int,
                ordinal: int, derivation: int) -> None:
+    assert spec.pitches, (
+        f"movement {spec.movement}: pitches is empty, so no note has a pitch to walk to. "
+        f"Omit it for the default chromatic run.")
     for index in range(spec.notes):
         tick = index * _STEP
         bar = 1 + tick // int(_WHOLE) if spec.barred else None
@@ -57,7 +67,8 @@ def _add_notes(conn: sqlite3.Connection, *, spec: MovementSpec, actuator: int,
             "INSERT INTO tNote (ID, actuator, midiNote, velocity, onset_tick, "
             "release_tick, rawOffset, Offset, Duration, bar, beat, durationDoubt, "
             "derivation) VALUES (?, ?, ?, 64, ?, ?, ?, ?, 0.125, ?, ?, 0, ?)",
-            (actuator * 1000 + index, actuator, _PITCH[ordinal - 1] + index % _SPAN,
+            (actuator * 1000 + index, actuator,
+             _PITCH[ordinal - 1] + spec.pitches[index % len(spec.pitches)],
              tick, tick + _STEP, tick / _WHOLE, tick / _WHOLE, bar, beat, derivation))
 
 
@@ -78,31 +89,38 @@ def _add_movement(conn: sqlite3.Connection, *, spec: MovementSpec,
                    derivation=derivation)
 
 
-def build(*specs: MovementSpec) -> sqlite3.Connection:
-    """A canonical-schema corpus holding exactly these movements, views included."""
-    return _populate(sqlite3.connect(":memory:"), specs)
+def build(*specs: MovementSpec,
+          work_key: "str | None" = WORK_KEY) -> sqlite3.Connection:
+    """A canonical-schema corpus holding exactly these movements, views included.
+
+    `work_key` is the CATALOGUE key of the one work these movements belong to. None models
+    the 200 canonical works the catalogue gives no key, and a string the catalogue cannot
+    parse ('E major / C major') models the 7 ambiguous ones -- both are cases a reader must
+    answer "the corpus states none" to rather than substitute a default."""
+    return _populate(sqlite3.connect(":memory:"), specs, work_key)
 
 
-def build_file(path: str, *specs: MovementSpec) -> str:
+def build_file(path: str, *specs: MovementSpec,
+               work_key: "str | None" = WORK_KEY) -> str:
     """The same corpus on DISK, returning its path.
 
     The gesture legs take a db_path and `open_ro` it themselves (they close the
     connection before reducing, so the read is one bulk query and not a live cursor), so
     an in-memory handle cannot reach them.
     """
-    _populate(sqlite3.connect(path), specs).commit()
+    _populate(sqlite3.connect(path), specs, work_key).commit()
     return path
 
 
-def _populate(conn: sqlite3.Connection,
-              specs: tuple[MovementSpec, ...]) -> sqlite3.Connection:
+def _populate(conn: sqlite3.Connection, specs: tuple[MovementSpec, ...],
+              work_key: "str | None") -> sqlite3.Connection:
     assert specs, "build: a corpus with no movements tests nothing; pass a MovementSpec."
     create_schema(conn)
     derivation = mint_derivation(conn, pass_name="load", version="test", ran_at=STAMP)
     conn.execute("INSERT INTO tComposer (ID, name) VALUES (1, 'J. S. Bach')")
     conn.execute("INSERT INTO tCatalog (catalog, composer) VALUES ('BWV', 1)")
     conn.execute("INSERT INTO tWork (ID, catalog, catalog_number, title, work_key) "
-                 "VALUES (1, 'BWV', '846', 'Fixture', ?)", (WORK_KEY,))
+                 "VALUES (1, 'BWV', '846', 'Fixture', ?)", (work_key,))
     conn.execute(
         "INSERT INTO tFile (ID, path, work, source, sha256, ppq, midi_format, "
         "imported, derivation) VALUES (1, 'bwv0846.mid', 1, 'bwv', ?, ?, 1, ?, ?)",

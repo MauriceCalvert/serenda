@@ -9,18 +9,18 @@ import argparse
 import os
 from analysis.io.corpus_reader import Row, open_ro
 from analysis.io.membership import assert_pieces_present
-from analysis.io.reader import load_any
 from analysis.io.selection import DEFAULT_DB, default_corpus
 
-from analysis.device.device_probe import decorate, guess_key
+from analysis.device.device_probe import decorate, piece_key
 
 
 if __name__ == "__main__":                               # CLI entry (L016: print only here)
     _ap = argparse.ArgumentParser(description="Device analyser Part 1: DECORATE one piece.")
     _ap.add_argument("piece_id", type=int)
     _ap.add_argument("tonic", nargs="?", default=None,
-                     help="tonic e.g. A ('auto', or omitted, infers it)")
-    _ap.add_argument("mode", nargs="?", default=None, help="major|minor (omit to infer)")
+                     help="tonic e.g. A; omit to take the corpus's stated home key")
+    _ap.add_argument("mode", nargs="?", default=None,
+                     help="major|minor; omit to take the corpus's stated home key")
     _ap.add_argument("--corpus", default=default_corpus(),
                      help="corpus dir with the (gitignored) DBs; from a worktree point at "
                           "the main checkout's corpus/")
@@ -32,7 +32,7 @@ if __name__ == "__main__":                               # CLI entry (L016: prin
     _conn = open_ro(os.path.join(_ns.corpus, _ns.db))
     assert_pieces_present(_conn, [_ns.piece_id], db_label=_ns.db, source=f"--piece {_ns.piece_id}")
     if _ns.mode is None:
-        _tonic, _mode = guess_key(load_any(_conn, _ns.piece_id).rows)
+        _tonic, _mode = piece_key(_conn, _ns.piece_id)
     else:
         _tonic, _mode = _ns.tonic, _ns.mode
     print(decorate(_conn, _ns.piece_id, _tonic, _mode))

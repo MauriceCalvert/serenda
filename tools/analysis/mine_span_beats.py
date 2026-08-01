@@ -18,10 +18,9 @@ from pathlib import Path
 import analysis
 from analysis.device import figure_measure
 from analysis.device.db_structured import structured
-from analysis.device.device_probe import guess_key
+from analysis.device.device_probe import piece_key
 from analysis.device.figure_shapes import classify
 from analysis.io.corpus_reader import open_ro
-from analysis.io.reader import load_any
 from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args, default_corpus,
                                    select_movements, slice_from_ns)
 
@@ -32,7 +31,7 @@ def mine(conn, ids: list) -> dict:
     """{figure: [lo,hi] span_beats} over the pieces, from offset-bearing DB decorations."""
     runs: dict = collections.defaultdict(list)
     for pid in ids:
-        tonic, mode = guess_key(load_any(conn, pid).rows)
+        tonic, mode = piece_key(conn, pid)
         deco = structured(conn, pid, tonic, mode)
         for voices in deco.bars.values():
             for toks in voices.values():
