@@ -25,6 +25,8 @@ from pathlib import Path
 
 import analysis
 from analysis.device.detect_slice import analyse_piece, run
+from analysis.device.discovery_io import write_discovery
+from analysis.io.corpus_provenance import stamp_of
 from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
 from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args, default_corpus,
@@ -46,8 +48,15 @@ if __name__ == "__main__":                               # CLI entry (L016: prin
         assert_pieces_present(_conn, [ns.piece], db_label=ns.db, source=f"--piece {ns.piece}")
         print(json.dumps(analyse_piece(_conn, ns.piece), indent=1))
     else:
-        _pieces = run(slice_from_ns(ns, name=ns.name), os.path.join(ns.corpus, ns.db))
+        _db_path = os.path.join(ns.corpus, ns.db)
+        _pieces = run(slice_from_ns(ns, name=ns.name), _db_path)
         _out = _PKG / "runs" / ns.name / "detected_raw.json"
         _out.parent.mkdir(parents=True, exist_ok=True)
-        _out.write_text(json.dumps(_pieces, indent=1), encoding="utf-8")
+        # STAMPED, through the writer `analysis_engine` phase 6 already uses (#0201). This
+        # tool emitted a BARE LIST -- the legacy shape -- so every consumer that checks
+        # provenance refused its discoveries, which is every one of them since the gate
+        # landed. Two producers of one artefact, one stamped and one not, and the unstamped
+        # one is the tool a person reaches for: it is where #0204's regeneration died.
+        write_discovery(_out, pieces=_pieces,
+                        stamp=stamp_of(open_ro(_db_path), _db_path))
         print(f"DETECTed {len(_pieces)} pieces -> {_out}")

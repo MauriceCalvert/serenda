@@ -3,24 +3,18 @@
 # start/transitions = raw counts; the walk normalises each row at sample time.
 meta:
   type: cadential_miniature
-  n_pieces: 8
-  modes: {major: 5, minor: 3}
+  n_pieces: 4
+  modes: {major: 2, minor: 2}
 schedule:
   R: 0.30          # length knob (repeatability), operator-tuneable
-  start: {D.sequence.down: 3, D.pedal: 2, D.trade: 2, D.close: 1}
+  start: {D.trade: 4}
   transitions:
-    D.close: {END: 8}
-    D.pedal: {D.close: 2}
-    D.sequence.down: {D.close: 3}
-    D.trade: {D.close: 2}
+    D.close: {END: 4}
+    D.trade: {D.close: 4}
 # members[] -- each piece's device PATH, for the lambda fidelity dial
 # (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).
 members:
-  - {piece_id: 1750, mode: major, bars: 18, path: [D.pedal, D.close]}
-  - {piece_id: 1756, mode: major, bars: 30, path: [D.trade, D.close]}
-  - {piece_id: 1768, mode: major, bars: 106, path: [D.pedal, D.close]}
-  - {piece_id: 1771, mode: minor, bars: 72, path: [D.sequence.down, D.close]}
-  - {piece_id: 1774, mode: major, bars: 91, path: [D.sequence.down, D.close]}
-  - {piece_id: 1789, mode: minor, bars: 19, path: [D.trade, D.close]}
-  - {piece_id: 1859, mode: major, bars: 34, path: [D.close]}
-  - {piece_id: 1877, mode: minor, bars: 294, path: [D.sequence.down, D.close]}
+  - {piece_id: 1152, mode: major, bars: 19, path: [D.trade, D.close]}
+  - {piece_id: 1176, mode: major, bars: 24, path: [D.trade, D.close]}
+  - {piece_id: 1299, mode: minor, bars: 29, path: [D.trade, D.close]}
+  - {piece_id: 1308, mode: minor, bars: 31, path: [D.trade, D.close]}

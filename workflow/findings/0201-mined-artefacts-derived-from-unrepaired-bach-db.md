@@ -259,3 +259,20 @@ check would pass.
 
 Step 1 (re-curating the explicit-id worksets) is moot: work-sets are gone, replaced by
 catalogue-addressed `Slice`. Step 4 stays open behind #0231.
+
+## 2026-08-01 -- step 4 is DONE; this finding closes with [[0204]]
+
+The regeneration this finding lists as step 4 has landed -- see
+[#0204](0204-device-schedule-grammars-stale-metre.md) for the measurement, the producer
+defect it exposed (`analyse.py` wrote an UNSTAMPED discovery, which is why every attempt was
+refused by this finding own gate), and the three tests that were pinning the artefact.
+
+Step 1 was already moot: work-sets are gone, replaced by catalogue-addressed `Slice`. Steps 2
+and 3 landed in 2026-07-28. So all four steps are now closed, and the safety half this finding
+built is what made step 4 provable rather than hopeful: the gate REFUSED the stale-shaped
+artefact instead of silently misjoining ids, which is exactly what it was for.
+
+The gesture vocabulary, `data/gesture_grammar/bach.yaml` and the mined subjects are NOT
+regenerated here -- they run through `build_samples.py` and the `.note` route, which is a
+separate producer chain. They remain frozen, and that is now the only part of this finding
+outstanding; it wants its own finding rather than keeping this one open.

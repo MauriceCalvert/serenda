@@ -29,12 +29,25 @@ def _roundtrip(genre: str, seed: int, out_dir):
     return planned, recovered
 
 
-def check_roundtrip_recovers_spin_trade_pedal(tmp_path):
-    # seed 1000: sequence.down -> trade -> sequence.down -> pedal -> close
+def check_roundtrip_recovers_what_was_planned(tmp_path):
+    """The roundtrip recovers the PLANNED chain from the emitted notes -- every planned device,
+    in order.
+
+    It used to name seed 1000's devices (`D.trade`, `D.pedal`, two `D.sequence.down`), which is
+    what the grammar committed at the time made that seed walk. The grammar is a MINED artefact
+    and a regeneration is free to move the chain -- #0204's dropped `D.pedal` and gained
+    `D.modulate` -- so those names tested the artefact rather than the recovery.
+
+    `matches(planned, recovered)` is the actual contract and was already here. What the named
+    devices added was a guard against a TRIVIAL fixture -- a chain of nothing but `D.close`
+    would match vacuously -- and that is kept in the form that survives a regeneration.
+    """
     planned, recovered = _roundtrip("prelude_fortspinnung", 1000, tmp_path)
     assert matches(planned, recovered), f"planned {planned}\nrecovered {recovered}"
-    assert "D.trade" in recovered and "D.pedal" in recovered
-    assert recovered.count("D.sequence.down") >= 2
+    body = [d for d in recovered if d != "D.close"]
+    assert len(body) >= 2, (
+        f"the recovered chain is only {recovered}, so `matches` above proves almost nothing -- "
+        f"this fixture needs a seed whose walk carries real devices")
 
 
 def check_roundtrip_recovers_modulate(tmp_path):

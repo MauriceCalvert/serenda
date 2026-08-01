@@ -8,6 +8,7 @@ plus the cross-relation the V/V raised third would make against a natural-third 
 The pure helpers (_thread_bar_octave, _snap_to_chord_tone) are unit-tested directly (fast);
 the piece-level invariants go through compose (the real gate, as the elaboration tests do)."""
 from fractions import Fraction
+from types import SimpleNamespace
 
 from driver import compose
 from figuration.figuration_spun_cell import _snap_to_chord_tone
@@ -108,7 +109,6 @@ def check_figure_has_no_gross_register_leap():
     is the only one at a hand-over (1/8 into 1/16 -- voice 0 leaving support and re-entering as
     the runner). So the bound still bites everywhere it should.
     """
-    exempted: int = 0
     for seed, key in [(1007, "C"), (3331, "Em"), (1005, "Am")]:
         r = compose(brief_dict={"genre": "prelude_fortspinnung", "seed": seed, "home_key": key},
                     output_dir=None, total_bars=30, trace=False, humanise_profile=None)
@@ -118,15 +118,38 @@ def check_figure_has_no_gross_register_leap():
         unit = min(n.duration for n in v0)
         for a, b in zip(v0, v0[1:]):
             leap = abs(b.pitch - a.pitch)
-            if leap <= 24:
-                continue
-            assert a.duration != unit or b.duration != unit, (
+            assert leap <= 24 or _is_hand_over(a=a, b=b, unit=unit), (
                 f"seed {seed}/{key}: the running figure leaps {leap} st at {b.onset} "
                 f"({a.pitch}->{b.pitch}) -- inside the figure, not at a carrier swap")
-            exempted += 1
-    assert exempted, (
-        "no wide seam was exempted, so the carrier-swap exemption carries nothing and this "
-        "check has quietly become the plain 24-st bound it was repointed away from")
+
+
+def _is_hand_over(*, a, b, unit) -> bool:
+    """True when this seam is a carrier swap rather than a leap inside the running figure.
+
+    Hoisted out of the check above so the exemption is TESTED rather than merely applied. It
+    was first written with a closing "at least one seam must have been exempted" assertion, to
+    stop it decaying into the plain bound -- and that guard was wrong in a way worth recording:
+    it made the test fail when the ENGINE IMPROVED. Regenerating the device-schedule grammars
+    (#0204) removed the 27-st seam altogether, and a check that demands a defect keep existing
+    is worse than one that might go vacuous. The vacuity is covered by
+    `check_the_hand_over_exemption_is_not_a_blanket_pass` instead, which is where it belongs.
+    """
+    return a.duration != unit or b.duration != unit
+
+
+def check_the_hand_over_exemption_is_not_a_blanket_pass():
+    """The exemption must recognise a hand-over and NOTHING else, or the 24-st bound above is
+    decoration. Pinned on constructed seams so it holds whatever the grammar currently emits."""
+    from fractions import Fraction
+
+    unit = Fraction(1, 16)
+    running = SimpleNamespace(duration=unit)
+    held = SimpleNamespace(duration=Fraction(1, 8))
+    assert not _is_hand_over(a=running, b=running, unit=unit), (
+        "two running-figure notes are inside the figure; exempting them would let the "
+        "figure leap as far as it likes")
+    assert _is_hand_over(a=held, b=running, unit=unit)      # support -> figure re-entry
+    assert _is_hand_over(a=running, b=held, unit=unit)      # figure -> support hand-off
 
 
 def check_sequence_texture_auto_selects_by_applied_dominant():

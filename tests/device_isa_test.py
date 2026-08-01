@@ -8,7 +8,8 @@ break shape + the cursor continuity. Negative: no develop chunk spans the whole 
 from fractions import Fraction
 
 from common.domain import GestureCell
-from device_schedule.device_isa import _MAX_DEVELOP_RUN, _chunk_sizes, _develop_specs
+from device_schedule.device_isa import (_MAX_DEVELOP_RUN, _SPUN, _chunk_sizes,
+                                        _develop_specs)
 
 _CELL = GestureCell(intervals=(2, -3), durations=(Fraction(1, 16),) * 3)
 
@@ -23,7 +24,7 @@ def check_chunk_sizes_cap_at_max_run():
 
 
 def check_long_descend_alternates_develop_and_state():
-    specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, cursor=[0], develop="descend")
+    specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, cursor=[0], develop="descend", family=_SPUN)
     assert [s.spun_develop for s in specs] == ["descend", None], \
         "a 6-bar descend must break into descend(3) then state(3)"
     assert [s.bars for s in specs] == [3, 3]
@@ -32,7 +33,7 @@ def check_long_descend_alternates_develop_and_state():
 
 def check_break_is_not_one_monotonic_run():
     # the falsifier for '6 bars descending in a row': no develop chunk spans the whole span.
-    specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, cursor=[0], develop="descend")
+    specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, cursor=[0], develop="descend", family=_SPUN)
     develop_runs = [s.bars for s in specs if s.spun_develop is not None]
     assert develop_runs and max(develop_runs) <= _MAX_DEVELOP_RUN, \
         f"a develop run must not exceed {_MAX_DEVELOP_RUN} bars, got {develop_runs}"
@@ -42,7 +43,7 @@ def check_cursor_continues_across_the_break():
     # the descending-fifths harmony CONTINUES through the state chunk ('continuing E,A,D'): the
     # cursor advances across every chunk, so the two chunks get different, consecutive fifths slices.
     cur = [0]
-    specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, cursor=cur, develop="descend")
+    specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, cursor=cur, develop="descend", family=_SPUN)
     assert cur[0] == 6, "the cursor must advance by every bar across both chunks"
     assert specs[0].progression != specs[1].progression, "the chunks must not share harmony"
     assert specs[0].progression + specs[1].progression == (1, 4, 7, 3, 6, 2), \
@@ -51,5 +52,5 @@ def check_cursor_continues_across_the_break():
 
 def check_short_develop_is_a_single_unbroken_chunk():
     # <= _MAX_DEVELOP_RUN bars: no split, one develop spec (short spans unchanged).
-    specs = _develop_specs(start_bar=1, bars=3, key="C", cell=_CELL, cursor=[0], develop="descend")
+    specs = _develop_specs(start_bar=1, bars=3, key="C", cell=_CELL, cursor=[0], develop="descend", family=_SPUN)
     assert len(specs) == 1 and specs[0].spun_develop == "descend" and specs[0].bars == 3

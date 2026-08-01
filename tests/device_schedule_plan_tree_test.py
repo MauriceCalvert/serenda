@@ -42,10 +42,22 @@ def check_trace_children_are_grammar_walk_key_then_blocks_then_close(tmp_path):
 
 
 def check_trace_has_one_block_per_walked_device(tmp_path):
+    """One block per device the walk ACTUALLY took, read off the trace's own WALK chain.
+
+    It used to list the four devices seed 1000 happened to walk under the grammar committed at
+    the time (`D.pedal` among them). The grammar is a MINED artefact and a regeneration is free
+    to move which devices a seed walks -- #0204's did, dropping `D.pedal` and gaining
+    `D.modulate` -- so pinning them tested the artefact rather than the tracer. This is the
+    predicate the check's own name states (#0230 pattern), and it is strictly stronger: it
+    holds for every device walked, not for four named ones.
+    """
     text = _trace(tmp_path)
-    # seed 1000 walk: sequence.down, trade, sequence.down, pedal, close
-    for dev in ("D.sequence.down", "D.trade", "D.pedal", "D.close"):
-        assert dev in text, f"{dev} block missing from the trace"
+    walk = next(ln for ln in text.splitlines() if "WALK" in ln)
+    walked = re.findall(r"D\.[a-z.]+", walk)
+    assert walked, f"the WALK line names no device: {walk}"
+    body = text.replace(walk, "")
+    for dev in walked:
+        assert dev in body, f"{dev} is in the walk chain but has no block in the trace"
 
 
 def check_close_block_carries_the_cadence_tells(tmp_path):
@@ -66,11 +78,20 @@ def check_global_rules_render_with_braces(tmp_path):
 
 
 def check_per_bar_leaf_count_matches_the_body_bars(tmp_path):
+    """Every body bar emits exactly one `b<n>  F.<figure>` leaf and the close block emits none,
+    so the leaves are CONTIGUOUS and each bar appears once -- whatever the body's length.
+
+    It used to assert a bare 19, which was seed 1000's body under the grammar committed at the
+    time. A regenerated grammar walks a different device chain and gives the piece a different
+    length (#0204), so the constant tested the artefact rather than the invariant the check's
+    own name states. A gap or a duplicate is the real defect and both still fail here.
+    """
     text = _trace(tmp_path)
-    # every body bar emits one "b<n>  F.<figure>" leaf; the close block emits none.
-    bar_leaves = re.findall(r"b\d+  F\.", text)
-    # seed 1000 is 21 bars with a 2-bar close -> 19 body bars.
-    assert len(bar_leaves) == 19, f"expected 19 per-bar leaves, got {len(bar_leaves)}"
+    numbers = [int(n) for n in re.findall(r"b(\d+)  F\.", text)]
+    assert numbers, "no per-bar figure leaves at all"
+    assert len(numbers) == len(set(numbers)), f"a bar emitted two leaves: {numbers}"
+    assert sorted(numbers) == list(range(min(numbers), max(numbers) + 1)), (
+        f"the per-bar leaves are not contiguous, so a body bar emitted none: {numbers}")
 
 
 def check_footer_reports_zero_errors(tmp_path):

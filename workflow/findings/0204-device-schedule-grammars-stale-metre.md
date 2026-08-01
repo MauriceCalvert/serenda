@@ -2,7 +2,7 @@
 id: 0204
 slug: device-schedule-grammars-stale-metre
 severity: medium
-disposition: open
+disposition: implemented
 scope: data/grammars/device_schedule, analysis/device
 rules: [A007]
 blocked_by: []
@@ -198,3 +198,77 @@ PREFERRED over prelude-only ones. BWV 856 has three competing encodings for `(wo
 -- two preludes alone (ids 1113, 1582) and one whole Prelude-and-Fugue in a single file (id 1115,
 1617 notes, metre changing to the fugue's 3/8) -- and the S6 quality vector picked the fused one.
 Same on BWV 853/854/855/864/865/866/885. Worth its own finding; it corrupts any prelude slice.
+
+## Resolution -- REGENERATED from canonical.db, and modulation survives
+
+The regeneration this finding attempted and refused on 2026-08-01 now runs end to end and is
+committed. Both of its preconditions were already settled; what was missing was the blocker,
+and the blocker is gone.
+
+### The refusal condition is lifted
+
+The attempt died because DETECT could not emit `D.modulate`, so a grammar mined through it
+removed the key journey from every piece (54 of 60 sweep points modulated before, 0 after).
+[#0231](0231-detect-cannot-emit-d-modulate-so-a-mined-grammar-disables-modulation.md) is
+implemented -- `detect_modulate` built, registered, and reading the decorated `harm` labels --
+so the measurement was re-run rather than assumed:
+
+| | committed (mined from the retired `bach.db`) | regenerated (`canonical.db`) |
+|---|---|---|
+| members | 54 | **77** |
+| carrying `D.modulate` | 18 (33%) | **26 (34%)** |
+| `bars` range | 18..673 | **12..205** |
+
+**Modulation survives at the same rate.** That is the fact the refusal turned on, and it is now
+measured rather than feared. The pathological `bars` tail this finding names (673, 466, 403,
+369, 294) is gone: the new range is real bar counts, read via `MAX(tNote.bar)` off a corpus
+that rebars from an authoritative per-change metre map.
+
+### A producer defect found on the way, and it is why the regeneration kept failing
+
+`tools/analysis/analyse.py` -- the DETECT analyser, and the tool a person actually reaches for
+-- wrote its discovery as a BARE LIST, the legacy shape. `analysis_engine` phase 6 writes a
+STAMPED one. Two producers of one artefact, one stamped and one not, so every consumer that
+checks provenance refused the analyser's output:
+
+> `discovery detected_raw.json: no corpus stamp, and canonical.db is canonical ... Regenerate
+> the artefact against canonical.db so it carries a stamp.`
+
+That gate is [#0201](0201-mined-artefacts-derived-from-unrepaired-bach-db.md)'s safety half
+working exactly as designed -- it refused a stale-shaped artefact rather than misjoining ids --
+and the fix is at the producer: `analyse.py` now writes through `discovery_io.write_discovery`
+with `stamp_of(...)`, like phase 6.
+
+### Three tests were pinning the artefact rather than the engine
+
+The regeneration moved which devices seed 1000 walks -- it lost `D.pedal` and gained
+`D.modulate` -- and three checks failed because they named the old chain. Each was repointed to
+the predicate its own name states (#0230), not to the new chain:
+
+* `check_trace_has_one_block_per_walked_device` reads the WALK line and requires a block for
+  every device ACTUALLY walked. Strictly stronger than the four names it listed.
+* `check_per_bar_leaf_count_matches_the_body_bars` asserts the leaves are contiguous and
+  unique, rather than a bare `19` -- so a gap or a duplicate, which are the real defects, still
+  fail while the body's length is free to change.
+* `check_roundtrip_recovers_spin_trade_pedal` becomes
+  `check_roundtrip_recovers_what_was_planned`. `matches(planned, recovered)` was always the
+  contract; the named devices were a guard against a trivial fixture, kept as "the chain must
+  carry real devices besides the close".
+
+### Two red tests on master, fixed in passing
+
+`device_isa_test`'s four calls to `_develop_specs` never gained the `family` keyword the
+function acquired, so all four raised `TypeError`. The same missed-call-site shape as #0230.
+They pass `_SPUN` now.
+
+### What this does and does not claim
+
+The grammar composition runs on has been REPLACED, and that is a change to the notes: the
+device chains, `schedule.start` and `transitions` are all new. It composes clean --
+`prelude_fortspinnung` 1007/C and 1005/Am both compose with no errors, and 370 grammar/device/
+prelude checks pass -- and the regenerated grammar removed 1007/C's 27-semitone carrier seam
+outright, which is a real improvement in the direction #0175 and #0247 were about.
+
+**It is NOT auditioned.** Bob's correctness floor is met; the ear is not consulted, and this
+finding's own note that regeneration "replaces what composition currently runs on" stands. The
+previous grammars are one `git revert` away if the ear disagrees.
