@@ -28,6 +28,7 @@ import check_a010
 import check_ascii_only
 import check_frozen_dataclass
 import check_l018
+import check_l025
 import check_m006
 import check_m008
 import check_no_print
@@ -35,6 +36,13 @@ import check_no_try
 from violation import Violation
 
 # Per-file checkers: each is check(*, path, source) -> list[Violation].
+#
+# THIS TUPLE IS THE WIRING, and a checker missing from it is silent rather than absent --
+# which is worse, because the module exists and reads as coverage. `check_l025` was written
+# for #0229, rejects the exact function it was built against, and sat here unwired: every
+# lawcheck run since reported clean on a nine-line violation of all four of L025's clauses.
+# `lawcheck_test.check_every_per_file_checker_is_wired` now derives the expected set from the
+# directory, so a checker cannot be written and forgotten again.
 _CHECKERS = (
     check_no_try.check,
     check_no_print.check,
@@ -44,6 +52,7 @@ _CHECKERS = (
     check_a010.check,
     check_m008.check,
     check_l018.check,
+    check_l025.check,
     check_a001.check,
 )
 

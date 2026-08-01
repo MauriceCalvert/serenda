@@ -17,6 +17,7 @@ import check_a010
 import check_ascii_only
 import check_frozen_dataclass
 import check_l018
+import check_l025
 import check_m006
 import check_m008
 import check_no_print
@@ -531,3 +532,85 @@ def check_is_new_true_for_genuinely_new_file(tmp_path, monkeypatch) -> None:
     _git("add", "fresh.py", cwd=tmp_path)
     _git("commit", "-q", "-m", "add", cwd=tmp_path, date=_POST_CUTOFF_DATE)
     assert gitdate.is_new(path=str(tmp_path / "fresh.py")) is True
+
+
+# ---------------------------------------------------------------------------
+# L025: no function may DERIVE an octave count and shift a pitch by it (#0229).
+# ---------------------------------------------------------------------------
+
+_THREAD_BAR_OCTAVE = '''
+def _thread_bar_octave(*, fig_notes, prev_last_midi, inst_low, inst_high):
+    first_midi = fig_notes[0][2]
+    lo = min(m for _o, _d, m, _g in fig_notes)
+    hi = max(m for _o, _d, m, _g in fig_notes)
+    diff = prev_last_midi - first_midi
+    k_ideal = (diff + 6) // 12
+    k_min = -((lo - inst_low) // 12)
+    k_max = (inst_high - hi) // 12
+    k = max(k_min, min(k_max, k_ideal))
+    shift = 12 * k
+    return [(o, d, m + shift, g) for o, d, m, g in fig_notes]
+'''
+
+
+def check_l025_rejects_the_shape_that_landed() -> None:
+    """THE reject fixture: `_thread_bar_octave` itself, the nine lines that violated all
+    four of L025's clauses and survived seven weeks because nothing checked the law."""
+    found = check_l025.check(path="src/f.py", source=_THREAD_BAR_OCTAVE)
+    assert len(found) == 1, found
+    assert found[0].law == "L025" and "_thread_bar_octave" in found[0].message
+
+
+def check_l025_passes_ordinary_octave_arithmetic() -> None:
+    """Either half alone is ordinary: folding to a pitch class, or converting a GIVEN
+    octave count to semitones. Only measuring a distance in octaves and then moving by
+    that many is the forbidden shape."""
+    fold = "def pc(midi):\n    return midi % 12\n"
+    given = "def at_octave(root, octave):\n    return root + 12 * octave\n"
+    measure = "def octaves_apart(a, b):\n    return (a - b) // 12\n"
+    for source in (fold, given, measure):
+        assert check_l025.check(path="src/f.py", source=source) == [], source
+
+
+def check_l025_is_live_against_the_real_module() -> None:
+    """A checker is only worth having if it fires where the law is broken. The finding it
+    was written for names `figuration_spun_bar._thread_bar_octave`, and until that function
+    is deleted (the #0229 fix) this must keep reporting it -- if it stops without the
+    function going away, the checker was narrowed rather than the code fixed."""
+    module = Path(lawcheck_run.__file__).parents[3] / "src" / "figuration" / "figuration_spun_bar.py"
+    if not module.exists():
+        return
+    source = module.read_text(encoding="utf-8")
+    live = check_l025.check(path=str(module), source=source)
+    assert bool(live) == ("def _thread_bar_octave(" in source), (
+        "check_l025 and figuration_spun_bar disagree about whether the illegal "
+        "octave-inference is still there")
+
+
+def check_every_per_file_checker_is_wired() -> None:
+    """A checker that exists but is not in `_CHECKERS` is SILENT, which reads as coverage
+    while proving nothing -- exactly how check_l025 rejected `_thread_bar_octave` from the
+    day it was written while every lawcheck run reported clean.
+
+    The expected set is derived from the directory rather than listed here, so writing a
+    new checker and forgetting to wire it fails immediately.
+    """
+    import importlib
+
+    wired = {fn.__module__ for fn in lawcheck_run._CHECKERS}
+    on_disk: set[str] = set()
+    for path in sorted(Path(lawcheck_run.__file__).parent.glob("check_*.py")):
+        module = importlib.import_module(path.stem)
+        # A CROSS-FILE checker (M006's duplicate-basename scan) exposes `check_paths` and is
+        # run by `lint_paths` over the whole governed set rather than per file. It is wired,
+        # just elsewhere -- and this guard caught it on its first run, which is the guard
+        # working rather than a special case being carved out for it.
+        if hasattr(module, "check_paths"):
+            assert path.stem not in wired, (
+                f"{path.stem} is cross-file and must not also be in _CHECKERS")
+            continue
+        if hasattr(module, "check"):
+            on_disk.add(path.stem)
+    assert on_disk == wired, (
+        f"per-file checkers on disk but not wired into lawcheck_run._CHECKERS: "
+        f"{sorted(on_disk - wired)}; wired but absent: {sorted(wired - on_disk)}")
