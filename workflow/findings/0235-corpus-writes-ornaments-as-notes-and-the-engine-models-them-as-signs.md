@@ -2,7 +2,7 @@
 id: 0235
 slug: corpus-writes-ornaments-as-notes-and-the-engine-models-them-as-signs
 severity: high
-disposition: open
+disposition: implemented
 scope: src/subject_mining/mine.py, src/checker/piece_checker_repetition.py, src/analysis/proof/corpus_check.py, src/common/domain_note.py
 rules: [S001, A007, E003]
 blocked_by: []
@@ -104,3 +104,52 @@ trill, turn, appoggiatura, slide) is unmeasured. Measure before asserting.
 Both repros come from the Bach-vs-engine divergence study. This finding is the gate on its
 rung R1 (inject Bach's subject): until it lands, the minable slice excludes BWV 772, and
 rung R6's ceiling reads as 26 errors against real Bach when the true figure is 0.
+
+## Resolution
+
+`analysis.io.ornament_collapse` re-encodes a sub-floor group as one structural note plus a
+`VALID_ORNAMENTS` sign; `analysis.io.canonical_stream` is the ONE place the corpus becomes
+engine-shaped notes, so the pass runs once and every consumer reads through it (A007).
+R6 over the 15 Inventions goes **26 errors -> 10**, and error-free movements 6 -> 10 of 14.
+
+**The discriminator is categorical, not a threshold.** A note below `VALID_DURATIONS`'s 1/16
+floor is one the engine cannot compose (L006), which by S001 is performance and not score.
+Measured over the slice: 1,260 sub-floor notes in `{1/32, 1/48, 1/24, 1/64, 3/64, 1/96}`, and
+NOT ONE on-grid two-pitch alternation of six notes or more. So the engine's own rhythmic
+vocabulary separates the populations and no number had to be chosen to make it do so.
+
+`VALID_ORNAMENTS` was measured, per the open question above, and was too short: it held only
+`trill`, and the corpus's groups are bimodal (2-5 notes against 8-72). `mordent` was added,
+split from `trill` by whether the group fills a BEAT -- a metrical fact the movement states,
+never a note count.
+
+### Three claims in this finding were wrong, and are corrected here
+
+1. **"Every one of the 26 sits on a written-out ornament" is false.** Four are on-grid Bach
+   figuration that no ornament pass may touch: BWV 774's octave drums (`57 45 57` and
+   `74 74 62`, quavers) and BWV 783's arpeggios (`76 80 76 73`, `73 76 78 76`). They are a
+   separate cause -- **#0236**.
+2. **BWV 772 holds 32 sub-semiquaver notes, not 18.** The finding omits `1/24 x12` entirely,
+   and its own list (`1/96 x2, 1/48 x16, 1/32 x2`) sums to 20.
+3. **`_grid_fits` rejects the COUNTERSUBJECT, not the subject.** BWV 772's head is
+   `60 62 64 65 62 64 60 67` (C D E F D E C G), every note at 1/16 and already on-grid. The
+   follower enters at tick 3000; the ornament at ticks 3360-3520 falls in the countersubject
+   window `[entry, 2*entry)`.
+
+### What is NOT closed
+
+* **Compound ornaments** (an approach figure running into an alternation) are REFUSED, not
+  guessed at, and the R6 driver prints each one. Six `parallel_perfect` errors survive
+  because of it -- **#0237**, which carries the resolution path.
+* **The four on-grid figures** -- **#0236**.
+* **Criterion 5 (round trip) is partial by construction, not by omission.**
+  `output.ornament_realise` re-expands a sign into strict 1/32s from the UPPER auxiliary
+  while the corpus wrote 1/24+1/48 from the MAIN note, and a sign does not record how many
+  alternations the player made. Structural pitch, onset and span round-trip; the written
+  notes cannot. Pinned by `check_round_trip_preserves_the_structural_pitch_and_span`.
+* **Criterion 2 (`mine_pair` accepts BWV 772) is NOT delivered.** The miner reads three
+  committed `.note` fixtures under `data/mined_subjects/`, never the DB, and BWV 772 is not
+  among them; `MinedSubjectSource` has no production caller (every model wires the CP-SAT
+  `DEFAULT_SUBJECT_SOURCE`). A009 additionally forbids `subject_mining` from importing
+  `analysis`, so the collapse can only reach the miner through a written `.note`. The
+  operator chose a `tools/` collapsed-`.note` writer for that; it is not built here.

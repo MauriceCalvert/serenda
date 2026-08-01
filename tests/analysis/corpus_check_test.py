@@ -11,8 +11,9 @@ import pytest
 # `check_movement` is reached through the MODULE, never imported by name: pytest.ini makes
 # `check_` the test prefix, so importing it here would collect the production function as a
 # test case and error on a missing `conn` fixture.
+from analysis.io.canonical_stream import exact_duration as _exact
 from analysis.proof import corpus_check
-from analysis.proof.corpus_check import _exact, movement_notes, simultaneity_refusal
+from analysis.proof.corpus_check import movement_notes, simultaneity_refusal
 from tests.analysis.analysis_slice_fixture import MovementSpec, build
 
 _PPQ = 480

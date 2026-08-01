@@ -41,39 +41,12 @@ the engine's note domain cannot express is itself a result of rung R6.
 from __future__ import annotations
 
 import sqlite3
-from fractions import Fraction
 
 from analysis.io.canonical_grid import MovementGrid, movement_grid
+from analysis.io.canonical_stream import signed_streams
 from checker.piece_checker import check_piece
 from checker.piece_checker_faults import PieceFault
 from common.domain import Note
-
-_NOTE_SQL = """
-    SELECT n.onset_tick, n.Duration, n.actuator, n.midiNote
-    FROM tNote n
-    JOIN tActuator a ON a.ID = n.actuator
-    LEFT JOIN tNoteJunk j ON j.note = n.ID
-    WHERE a.movement = :movement AND j.note IS NULL
-    ORDER BY n.onset_tick, -n.midiNote
-"""
-
-
-def _exact(duration: float, *, ppq: int) -> Fraction:
-    """The stored REAL `Duration` back as the rational it encodes.
-
-    `Duration` is an inter-onset interval -- a difference of two onset ticks over
-    `4 * ppq` -- so it lies exactly on the tick grid and the denominator bound is that
-    grid, not a tolerance. This RECOVERS a value, it does not round one: the round trip is
-    asserted, so a duration that is not on the grid throws instead of being quietly
-    approximated (D008 -- nothing downstream repairs).
-    """
-    grid: int = 4 * ppq
-    exact: Fraction = Fraction(duration).limit_denominator(grid)
-    assert abs(float(exact) - duration) < 1.0 / (grid * grid), (
-        f"stored Duration {duration!r} is not on the {grid}-per-whole-note tick grid, so "
-        f"it is not an inter-onset interval of this movement's ticks. Either ppq is wrong "
-        f"or the duration was written by something other than canonical_quantise.")
-    return exact
 
 
 def _voice_of(conn: sqlite3.Connection, movement_id: int) -> dict[int, int]:
@@ -122,6 +95,14 @@ def movement_notes(conn: sqlite3.Connection,
     `degree` is 1 throughout and `local_key` is None: neither is a corpus fact, and the
     checks that read them (the chromatic warrant) are the ones this deliberately does not
     run. Stating that here is cheaper than a reader inferring a degree from the placeholder.
+
+    ORNAMENTS ARRIVE ALREADY SIGNED (`analysis.io.canonical_stream`, finding #0235). The
+    corpus writes a trill as twenty-one alternating semiquavers, and reading those as
+    structural voice moves is what made real Bach's counterpoint report faults it does not
+    commit: each step of the alternation was a parallel against the other voice's genuine
+    motion, and the alternation itself was a literal loop. Collapsed, the trilling voice is
+    OBLIQUE across its own span, which `is_parallel_perfect_pair` excludes outright
+    (`da == 0 or db == 0`), so those faults do not survive -- by construction, not by luck.
     """
     grid: MovementGrid = movement_grid(conn, movement_id)
     voice = _voice_of(conn, movement_id)
@@ -131,13 +112,26 @@ def movement_notes(conn: sqlite3.Connection,
         f"crossing checks would read every bar after the first change against the wrong "
         f"grid. Check a single-metre movement, or give the checker a metre map.")
     segment = grid.metre.segments[0]
-    notes = [Note(pitch=int(midi), onset=grid.offset(onset_tick=int(tick)),
-                  duration=_exact(float(dur), ppq=grid.ppq),
-                  voice=voice[int(actuator)], degree=1)
-             for tick, dur, actuator, midi
-             in conn.execute(_NOTE_SQL, {"movement": movement_id})]
+    metre: tuple[int, int] = (segment.num, segment.den)
+    streams, _ = signed_streams(conn, movement_id, grid=grid, metre=metre)
+    notes = [Note(pitch=n.pitch, onset=n.onset, duration=n.duration,
+                  voice=voice[actuator], degree=1, ornament=n.ornament)
+             for actuator, stream in streams.items() for n in stream]
     assert notes, f"movement {movement_id}: no notes to check."
-    return notes, (segment.num, segment.den)
+    return sorted(notes, key=lambda n: (n.onset, -n.pitch)), metre
+
+
+def collapse_refusals(conn: sqlite3.Connection, movement_id: int) -> tuple[str, ...]:
+    """Every sub-floor group the ornament pass declined to name, or `()`.
+
+    A driver prints these for the same reason it prints `simultaneity_refusal`: a run that
+    reports a fault count while silently leaving part of the movement unspoken-for reads as
+    a measurement of the whole.
+    """
+    grid: MovementGrid = movement_grid(conn, movement_id)
+    segment = grid.metre.segments[0]
+    return signed_streams(conn, movement_id, grid=grid,
+                          metre=(segment.num, segment.den))[1]
 
 
 def check_movement(conn: sqlite3.Connection, movement_id: int) -> list[PieceFault]:

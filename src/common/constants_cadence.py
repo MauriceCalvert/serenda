@@ -102,7 +102,18 @@ CADENCE_STRENGTH_MAX: int = 5
 # job"). The cadence renderer realises the cadential-trill TELL as a sign
 # exactly when the drawn template does not write the trill out in notes.
 ORNAMENT_TRILL: str = "trill"
-VALID_ORNAMENTS: frozenset[str] = frozenset({ORNAMENT_TRILL})
+# The MORDENT is the short bite -- one turn around the written note, over inside
+# a single beat -- as against the trill's sustained alternation. Added 2026-08-01
+# (finding #0235) because the corpus holds BOTH and the single-token vocabulary
+# could only name one of them: over the 15 two-part Inventions the sub-floor
+# ornamental groups are bimodal, 2-5 notes against 8-72, and signing a 4-note
+# bite `trill` would make `ornament_realise` sound it as a sustained alternation.
+# The split is by BEAT, not by note count (`analysis.io.ornament_collapse`): a
+# group filling a beat or more is a trill, one contained inside a beat a mordent.
+# A beat is a metrical fact the movement states; a note count would be a number
+# chosen to make a population come out.
+ORNAMENT_MORDENT: str = "mordent"
+VALID_ORNAMENTS: frozenset[str] = frozenset({ORNAMENT_TRILL, ORNAMENT_MORDENT})
 # Templates whose figuration already WRITES OUT the cadential trill: signing
 # those would sound the trill twice.
 TRILL_WRITTEN_OUT_TEMPLATES: frozenset[str] = frozenset({"cadenza_trillata"})

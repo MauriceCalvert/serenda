@@ -23,7 +23,7 @@ from analysis.io.selection import (
     Slice, add_slice_args, coverage_note, default_corpus, select_movements, slice_from_ns,
 )
 from analysis.proof.corpus_check import (
-    check_movement, movement_notes, simultaneity_refusal,
+    check_movement, collapse_refusals, movement_notes, simultaneity_refusal,
 )
 from checker.piece_checker_faults import PieceFault
 
@@ -49,6 +49,11 @@ def _report(conn: sqlite3.Connection, movement_id: int) -> tuple[int, Counter]:
     for f in sorted((f for f in faults if f.severity == "error"),
                     key=lambda f: f.onset)[:8]:
         print(f"       ERROR {f.kind} at {f.onset} voices={f.voices}: {f.detail}")
+    # An ornamental group the collapse declined to name is part of this movement the pass
+    # did not speak for, so it is printed beside the count rather than left to be inferred
+    # from a total that looks complete (#0235).
+    for why in collapse_refusals(conn, movement_id):
+        print(f"       UNCOLLAPSED {why}")
     return errors, kinds
 
 
