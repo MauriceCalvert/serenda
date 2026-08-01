@@ -1,0 +1,60 @@
+---
+id: 0248
+slug: gesture-vocabulary-and-mined-subjects-still-read-the-retired-corpus
+severity: medium
+disposition: open
+scope: src/corpus/pipeline/notesload.py, tools/corpus/run_extract_vocab.py, samples, data/gesture_grammar, src/subject_mining
+rules: [A007]
+blocked_by: []
+---
+
+# The `.note` samples, the gesture vocabulary and the mined subjects are still derived from the retired `bach.db`
+
+Split out of [#0201](0201-mined-artefacts-derived-from-unrepaired-bach-db.md), which is now
+closed. That finding's four steps are all done -- the `--db` plumbing, the corpus-provenance
+stamp, the membership gate, and (via [#0204](0204-device-schedule-grammars-stale-metre.md)) the
+device-schedule regeneration. **One producer chain was never in scope for any of them**, and
+keeping #0201 open for it would have hidden the fact that everything else had landed.
+
+## What is still frozen
+
+| artefact | producer | reads |
+|---|---|---|
+| `samples/**` (3,766 `.note` files under `samples/bach`) | `build_samples.py` | a composer `.db` |
+| gesture vocabulary | `tools/corpus/run_extract_vocab.py` | `samples/*.note`, i.e. the samples above |
+| `data/gesture_grammar/bach.yaml` | the gesture mine | the same route |
+| mined subjects | `src/subject_mining/source.py` | the same route |
+
+All of them descend from `bach.db` -- retired, read-only, and holding the 217,713 displaced
+onsets the requantisation proved wrong. CLAUDE.md states the freeze outright: the mined Bach
+artefacts and the `samples/` `.note` files stay frozen until regenerated.
+
+## Why it is a separate finding and not a tail
+
+It is a DIFFERENT producer chain with a different shape. The device-schedule route reads the
+corpus DB directly, so #0204's regeneration was one analyser run plus one extractor run against
+`canonical.db`. This route goes through the `.note` SAMPLES -- an intermediate, committed,
+3,766-file artefact that `samples/README.md` documents as the gesture-analysis surface.
+Regenerating it is an artefact churn of a wholly different size, and the vocabulary it feeds
+drives the HEAD GESTURES composition opens with.
+
+## What it needs
+
+1. Decide whether `canonical.db` is addressable as a "composer" for `build_samples.py`, or
+   whether that tool takes the `--db` treatment the other producers got (#0201 step 3 gave it
+   `--db`; what it lacks is a canonical-schema reader).
+2. Regenerate the samples, then the vocabulary, then the mined subjects, in that order -- each
+   reads the previous.
+3. Stamp them, as `discovery_io` now stamps a discovery, so a stale sample set fails at a gate
+   rather than resolving to different music (the S13 hazard #0204 measured).
+
+## Ear-gated, and say so
+
+The gesture vocabulary decides the head motif every piece opens with. Regenerating it replaces
+the opening material of everything the engine composes, which is the operator's call and not a
+mechanical refresh -- the same boundary #0204's regeneration sits on, one step earlier in the
+chain.
+
+## Provenance
+
+Filed 2026-08-01 closing out #0201, whose remaining scope this is.
