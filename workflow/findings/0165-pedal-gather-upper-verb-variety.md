@@ -57,3 +57,55 @@ problem in the same family as #0163/#0172. So the likely course is: build -> com
 settle. High risk of whack-a-mole for a surface-variety enhancement (not a fault). Left open for an
 operator-audited feature session; when built it needs a D013 reject fixture on the scale-over-pedal
 vertical.
+
+## 2026-08-01 -- the parallel risk this finding calls "the hard part" DISSOLVES, and the build is bigger than it reads
+
+Two things established by tracing the renderer, both of which change how the next attempt
+should start.
+
+### The D013 parallel risk applies to the WALK bars only, and the scale need not go there
+
+The 2026-07-19 skip note says the likely course is "build -> compose -> hit a
+`parallel_perfect` (the first follow-on fault, a way_of_working hard stop)", because "a
+descending diatonic scale over a WALKING bass is exactly the configuration that breeds parallel
+octaves/fifths at common offsets".
+
+That is true of the walk bars and **false of the drone bars**, which are the majority of a
+pedal span. On a drone bar the bass is a HELD or re-struck pedal -- one pitch, oblique against
+anything above it -- and `is_parallel_perfect_pair` excludes oblique motion outright
+(`da == 0 or db == 0`). A scale run over a held pedal cannot make a parallel perfect. It is
+parallel-clean by construction, in exactly the way this finding credits the arpeggio branch
+with being.
+
+So the scale variant should be a **drone-bar** figure, and the walk bars keep the arpeggio.
+That is not a workaround: it is the musical distinction as well -- over a standing bass the
+upper voice may run freely; over a moving one it must be steered. The predicted follow-on fault
+is avoided by construction rather than by luck, which is the only way way_of_working permits
+avoiding it.
+
+### But the build is not "only the renderer branch is missing"
+
+This finding says "The draw mechanism already exists and is tested; only the renderer branch is
+missing." The renderer branch is more than a branch. `_figure_tones` returns exactly THREE tone
+positions -- `[close, mid, peak]` -- and `_bar_figure_notes` does not tile them: it cycles a
+ROLE WAVE (`FIGURATION_FIGURE_ROLE_WAVE`) whose values index those three, then forces the bar to
+open on role 2 (the peak) and close on role 0 (the anchor), which is what keeps the
+imperfect-endpoint seam invariant D013 depends on.
+
+A scale is a variable-length stepwise run, so it cannot be expressed as three role-indexed
+tones. It needs its own note builder beside `_bar_figure_notes`, one that keeps the same two
+invariants the wave exists to hold: open on the peak, close on the anchor, both imperfect
+against the bass. That is a real module, not a branch -- which is why this stayed low priority,
+and it is worth knowing before someone budgets an hour for it.
+
+### What the next attempt should do
+
+1. Build `_scale_tones` + a stepwise bar builder that runs peak -> anchor diatonically, keeping
+   the imperfect endpoints.
+2. Wire it on DRONE bars only; assert the walk bars still take the arpeggio.
+3. Restore `D.pedal.expands` to the mined `{V.arpeggio: ~60, V.scale: ~40}` and the
+   `verb_schedule.bar_verbs` pedal branch to a real `draw_verb`.
+4. Ship the D013 reject fixture this finding asks for -- but note it must be a scale over a
+   MOVING bass, since that is the only configuration where a parallel is reachable.
+
+Still ear-gated on whether the scale gather is musically better; that part is unchanged.
