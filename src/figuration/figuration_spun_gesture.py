@@ -104,7 +104,7 @@ def render_spun_span(
         bar_end: Fraction = bar * bar_length
         slot = slot_at(grid=harmonic_grid, onset=bar_start)
         fig_base, sup_base = _bar_bases(
-            slot=slot, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
+            slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
             sup_inst=sup_inst, up=up, down=down, develop=spec.spun_develop,
         )
         fig_notes = _bar_fig_notes(

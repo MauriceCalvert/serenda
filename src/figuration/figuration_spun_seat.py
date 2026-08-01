@@ -17,7 +17,7 @@ from fractions import Fraction
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument, Scoring
 from figuration._skeleton import voice_base_fits, voice_base_pos
 from common import voice_layout
-from figuration.figuration_span_frame import SpanRoles, span_roles
+from figuration.figuration_span_frame import SpanRoles, fig_register_target, span_roles
 from theory.grid_harmony import slot_at
 
 # Diatonic-step headroom beyond the cell's bare reach: the strong/skip snap can round
@@ -57,10 +57,22 @@ def _cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:
 
 def _fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, int, int]:
     """The born-in-compass budget the spun figure seat reserves for a cell of reach
-    (*up*, *down*) on *fig_inst*: (max_offset above the root, a raised inst_low reserving the
+    (*up*, *down*) on *fig_inst*: (max_offset above the root, a raised floor reserving the
     down-reach in semitones, inst_high). Shared by the THROWING seat (``_bar_bases``) and the
     draw-time seatability gate (``cell_seats_spans``) so the gate predicts the render seat
-    exactly and the two can never drift (A007)."""
+    exactly and the two can never drift (A007).
+
+    THE FLOOR IS THE PLANNING FLOOR, not the bottom key (#0244). It reserved from
+    ``sounding_low`` -- the lowest key the instrument physically has -- where `periodic`,
+    `periodic_arioso`, `episode_planner_register`, `render_knots_build`,
+    `render_repetition_lines` and `exordium_span_register` all budget against
+    ``planning_low()``. That was an A007 fork with a measurable cost: the harpsichord's left
+    hand runs to MIDI 29 (F1, a real key on an FF-f''' instrument), so a running figure could
+    be seated with its reach ending at the very bottom of the keyboard -- four semiquavers at
+    32-34 in the reported case. ``tessitura_low`` is 41, and its comment is an operator ruling
+    that says exactly this: "the bass camped at the bottom keys (operator, fifth listening).
+    Lines visit below F2, they do not live there." A figure's SEAT is where it lives.
+    """
     return (
         up + _REACH_CUSHION,
         fig_inst.sounding_low + 2 * (down + _REACH_CUSHION),
@@ -69,8 +81,8 @@ def _fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, 
 
 
 def _bar_bases(
-    *, slot, roles: SpanRoles, frame_key: str, fig_inst, sup_inst,
-    up: int, down: int, develop: "str | None",
+    *, slot, spec: FigurationSpec, bar: int, roles: SpanRoles, frame_key: str,
+    fig_inst, sup_inst, up: int, down: int, develop: "str | None",
 ) -> tuple[int, int]:
     """Seat the figure root and the support root for one bar's chord, each near its
     register role's target (finding #0072). The figure seat only reserves the ROOT
@@ -78,8 +90,23 @@ def _bar_bases(
     each plus the snap cushion -- so the seating window stays wide; the higher rotation
     anchors (third, fifth) are kept in compass by rotation_anchors itself, not the seat.
     A DEVELOP span shifts the figure target by ``_DEVELOP_SEAT_LIFT`` so a descend opens high
-    and marches down (an ascend the mirror); a state span keeps the plain target."""
-    fig_target: int = roles.fig_target + _DEVELOP_SEAT_LIFT.get(develop, 0)
+    and marches down (an ascend the mirror); a state span keeps the plain target.
+
+    The target is the PER-BAR one (#0229). This read `roles.fig_target` directly -- a module
+    constant, so every bar of every piece was seated at one fixed height and the seat had no
+    memory of where the previous bar went. `fig_register_target` is the shared accessor its
+    four sibling families already use (`figuration_arpeggio`, `_chromatic`, `_bariolage`,
+    `_scalar`); the spun family alone kept a private answer, which is a straight A007 fork.
+    Reading it here makes the planner's trajectory authoritative where the renderer actually
+    seats (the one arrangement of the three cuts #0229 measured that did not get silently
+    overruled), and it is continuous ACROSS span boundaries by construction, because
+    `register_targets` is indexed by ABSOLUTE bar over the whole piece.
+
+    With no trajectory drawn it returns `roles.fig_target`, so this is byte-identical until a
+    planner stamps one.
+    """
+    fig_target: int = (fig_register_target(spec=spec, roles=roles, bar=bar)
+                       + _DEVELOP_SEAT_LIFT.get(develop, 0))
     max_offset, seat_low, seat_high = _fig_seat_window(fig_inst=fig_inst, up=up, down=down)
     fig_base: int = voice_base_pos(
         slot=slot, frame_key=frame_key, target_midi=fig_target,
