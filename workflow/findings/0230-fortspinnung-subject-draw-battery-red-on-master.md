@@ -2,7 +2,7 @@
 id: 0230
 slug: fortspinnung-subject-draw-battery-red-on-master
 severity: medium
-disposition: open
+disposition: implemented
 scope: tests/fortspinnung_subject_draw_test.py
 rules: [E007, E003]
 blocked_by: []
@@ -70,3 +70,28 @@ caller is stale.
 Found 2026-08-01 while running the figuration batteries as the gate for the #0177 seam veto.
 Not caused by that work -- verified by running this module against pristine `master` in the main
 checkout, where it fails identically. It has simply never been in anyone's targeted run.
+
+## Resolution (2026-08-01)
+
+The four calls now pass `seats` and `what`. **4 passed** (was 4 failed).
+
+Each check got the predicate its own name implies, rather than one blanket lambda:
+`check_seating_seed_is_drawn_once_and_unchanged` and the kopfmotiv re-draw check take
+`kopfmotiv_seats`; the spin-model re-draw check takes both gates, matching what it asserts on
+the result; the exhaustion check takes both.
+
+The exhaustion check earned its keep on the way past: it asserts the failure message NAMES the
+requirement, so a `what` of `"test: kopfmotiv seats"` made it fail with
+
+> Expected regex: 'both seat' -- Actual: "no subject satisfying [test: kopfmotiv seats] in 12
+> deterministic re-draws from seed 7 ..."
+
+That is the check working. `what` is not decoration -- it is the sentence that tells whoever
+hits the re-draw budget what was being asked for -- so it now reads "kopfmotiv and spin model
+both seat".
+
+`git grep draw_seatable_subject` finds TWO other callers, not one, and both already pass
+`seats` and `what`: `composition_model/fortspinnung.py:138` and
+`composition_model/prelude_derivation.py:191`. This battery was the sole stale site -- which is
+the shape of the defect: production followed the signature change, its test did not, and
+nothing ran the test to notice.

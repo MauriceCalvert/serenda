@@ -73,6 +73,8 @@ def check_over_reaching_seed_is_redrawn_to_a_seatable_subject():
     src = _FakeSource(over_at=1003, over=_over_reach(), seating=seating)
     result = draw_seatable_subject(
         brief=a_brief(seed=1003), subject_source=src, tracer=NULL_TRACER,
+        seats=lambda pair: kopfmotiv_seats(pair=pair),
+        what="test: kopfmotiv seats",
     )
     assert kopfmotiv_seats(pair=result), "the drawn subject must seat"
     assert result is seating
@@ -90,6 +92,8 @@ def check_spin_model_over_reaching_seed_is_redrawn():
     src = _FakeSource(over_at=2000, over=_spin_over_reach(), seating=seating)
     result = draw_seatable_subject(
         brief=a_brief(seed=2000), subject_source=src, tracer=NULL_TRACER,
+        seats=lambda pair: kopfmotiv_seats(pair=pair) and spin_model_seats(pair=pair),
+        what="test: kopfmotiv + spin model seat",
     )
     assert kopfmotiv_seats(pair=result) and spin_model_seats(pair=result), "both must seat"
     assert result is seating
@@ -104,6 +108,8 @@ def check_seating_seed_is_drawn_once_and_unchanged():
     src = _FakeSource(over_at=-1, over=_over_reach(), seating=seating)  # base seed never over-reaches
     result = draw_seatable_subject(
         brief=a_brief(seed=1000), subject_source=src, tracer=NULL_TRACER,
+        seats=lambda pair: kopfmotiv_seats(pair=pair),
+        what="test: kopfmotiv seats",
     )
     assert result is seating
     assert src.seeds_seen == [1000], src.seeds_seen        # exactly one draw, the natural seed
@@ -123,4 +129,6 @@ def check_exhausting_the_redraw_budget_asserts_with_a_fix_message():
     with pytest.raises(AssertionError, match="both seat"):
         draw_seatable_subject(
             brief=a_brief(seed=7), subject_source=_AllOver(), tracer=NULL_TRACER,
+            seats=lambda pair: kopfmotiv_seats(pair=pair) and spin_model_seats(pair=pair),
+            what="kopfmotiv and spin model both seat",
         )
