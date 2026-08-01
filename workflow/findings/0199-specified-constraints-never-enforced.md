@@ -150,3 +150,33 @@ What it would reject is a subject with no usable secondary cell at all. Whether 
 is the whole question: it is what the spec asks for, and it may also be what some genre relies
 on. That makes it a real generation change, so implement-vs-retire stays the operator's call --
 but it is now settled on evidence rather than assumed, and no sweep is needed to decide it.
+
+### 2026-08-01 (measured) -- the third constant FIRES on 2 of 60, so it is genuinely the operator's
+
+The generation sweep was run to completion rather than reasoned about: 5 genres
+(fughetta, invention, ricercar, canzona, fantaisie_canon) x seeds 1-12 = **60 subjects, 0
+generator refusals**.
+
+| `cell_independence` | subjects |
+|---|---|
+| 1.0000 | 53 |
+| 0.7000 | 5 |
+| **0.0000** | **2** |
+
+The two are `ricercar` seed 4 and `fantaisie_canon` seed 12. Zero is one of
+`score_cell_independence`'s early-return paths, so those subjects have **no usable secondary
+cell at all** -- which is exactly what `subject_scorer.md` says must be rejected.
+
+So enforcing it is NOT a no-op: it would refuse 2 of 60 subjects, and the generator would draw
+different ones. That is a generation change and needs the ear, unlike `FORT_MIN_NOTES` /
+`KAD_MIN_NOTES`, which the same kind of measurement showed touched nothing.
+
+**Worth recording as method.** The first six subjects all scored exactly 1.0000, which pointed
+at "no-op, land it". Six was not sixty. The full sweep reversed the answer -- the two zeros sit
+at seeds 4 and 12 of genres that had not been reached yet.
+
+The operator's call is now a concrete one rather than an abstract implement-vs-retire: **should
+a subject with no usable secondary cell be refused?** The spec says yes. If yes, enforce it and
+audition the replacement subjects for those two seeds. If no, delete the constant AND the
+`subject_scorer.md` paragraphs in the same commit, because the current state is a silent
+doc/code disagreement either way.
