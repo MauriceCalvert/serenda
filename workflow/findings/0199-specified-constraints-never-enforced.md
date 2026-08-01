@@ -136,3 +136,17 @@ whether any candidate scores `cell_independence <= 0.50` (if none does, it lands
 other two), or accept it as a generation change and audition it. Retiring it -- the finding's
 option 2 -- would mean deleting the `subject_scorer.md` paragraphs in the same commit, and
 that is the operator's call rather than a default.
+
+### 2026-08-01 -- the third constant IS behaviour-changing, established by reading the metric
+
+The expensive generation sweep is not needed to classify it. `score_cell_independence`
+(`subject_scorer_cells.py:55`) has **four early `return 0.0` paths**: no secondary cell
+(`cell_b_start < 0`), a cell B shorter than `MIN_CELL_B_DURATION`, an incomparable interval
+profile, and the guard below them. Zero is well under the 0.50 threshold, so the spec's
+rejection is REACHABLE by construction -- it is not vacuous the way the note-count floors
+turned out to be.
+
+What it would reject is a subject with no usable secondary cell at all. Whether that is right
+is the whole question: it is what the spec asks for, and it may also be what some genre relies
+on. That makes it a real generation change, so implement-vs-retire stays the operator's call --
+but it is now settled on evidence rather than assumed, and no sweep is needed to decide it.
