@@ -120,3 +120,25 @@ def score(
         overall=overall,
         genre_type=genre_type,
     )
+
+
+def is_rejected(*, result: SubjectScore) -> bool:
+    """The spec's independence rejection: a subject with no usable SECONDARY CELL.
+
+    `subject_scorer.md` states it outright -- a candidate is rejected when its
+    `cell_independence` is at or below `MIN_INDEPENDENCE_THRESHOLD` -- and nothing read the
+    constant, so the spec and the code disagreed in silence (#0199).
+
+    IT IS A DIAGNOSTIC VERDICT, NOT A GENERATION GATE, and that is a fact about where this
+    module sits rather than a softening. Nothing under `src/` imports `subject_scorer`: its
+    only callers are `tools/lab/subject_runner` and `tools/subject_generator/subject_stats`,
+    both of which generate subjects and then MEASURE them. So enforcing the threshold here
+    cannot move a composed note, which is what the #0199 measurement (2 of 60 subjects score
+    0.0) would otherwise have implied.
+
+    `score_cell_independence` has four early `return 0.0` paths -- no secondary cell, a cell B
+    under `MIN_CELL_B_DURATION`, an incomparable interval profile, and the guard below them --
+    so this is reachable by construction rather than vacuous, which is what separates it from
+    the two note-count floors that turned out to touch nothing.
+    """
+    return result.cell_independence <= MIN_INDEPENDENCE_THRESHOLD

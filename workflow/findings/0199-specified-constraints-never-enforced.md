@@ -2,7 +2,7 @@
 id: 199
 slug: specified-constraints-never-enforced
 severity: medium
-disposition: open
+disposition: implemented
 scope: subject_generator/theory
 rules: [A007, E008]
 blocked_by: []
@@ -180,3 +180,52 @@ a subject with no usable secondary cell be refused?** The spec says yes. If yes,
 audition the replacement subjects for those two seeds. If no, delete the constant AND the
 `subject_scorer.md` paragraphs in the same commit, because the current state is a silent
 doc/code disagreement either way.
+
+## 2026-08-01 (later) -- the third constant is IMPLEMENTED, and the "needs the ear" reasoning was wrong
+
+All three constants are now read. `MIN_INDEPENDENCE_THRESHOLD` is enforced by
+`subject_scorer.is_rejected`, exactly as `subject_scorer.md` specifies -- inclusive `<=`, as
+the spec words it.
+
+### The correction: the scorer is not in the composition path at all
+
+The section above concludes that enforcing this constant "would refuse 2 of 60 subjects, and
+the generator would draw different ones. That is a generation change and needs the ear."
+
+That assumes `score()` gates generation. **It does not.** Nothing under `src/` imports
+`subject_scorer` -- verified by an AST sweep, not by grep -- and its only callers are
+`tools/lab/subject_runner.py` and `tools/subject_generator/subject_stats.py`, both of which
+GENERATE subjects and then MEASURE them. The 60-subject sweep did the same: it generated, then
+scored. The scoring was downstream observation, never a filter.
+
+So the rejection is a diagnostic VERDICT and cannot move a composed note. It lands the way
+`FORT_MIN_NOTES` and `KAD_MIN_NOTES` did -- making the spec true and guarding the future
+without an audition -- and for the same kind of reason, established the same way: by measuring
+where the code actually sits rather than assuming it from what it is named.
+
+**Worth recording as method, alongside the "six was not sixty" note above.** That note was
+about sampling. This one is about REACHABILITY: the sweep's finding (2 of 60 score 0.0) was
+correct and its consequence (a generation change) did not follow, because nothing downstream
+consumed the verdict. Measuring the value is not the same as measuring what reads it.
+
+### It is reachable, which is what separates it from the two note-count floors
+
+`score_cell_independence` has four early `return 0.0` paths, so the rejection is not vacuous:
+the ricercar seed 4 and fantaisie_canon seed 12 subjects the sweep found are what it refuses.
+`check_a_subject_with_no_usable_secondary_cell_is_rejected` is that fixture, and
+`check_an_independent_subject_is_accepted` is its complement, without which a function that
+always says yes would pass.
+
+### The classification is now guarded, not just argued
+
+`check_the_scorer_is_not_in_the_composition_path` asserts, by AST sweep over `src/`, that no
+module imports `subject_scorer`. The moment one does, the rejection starts deciding which
+subjects EXIST -- which genuinely is a generation change needing the operator's ear -- and this
+check fails naming the importer. That is the guard on the whole reasoning above, so it cannot
+quietly stop being true.
+
+`subject_runner` now reports `independence_rejected` beside the component scores, so the
+verdict is visible where subjects are auditioned rather than computed and discarded.
+
+**This finding is closed.** All three constants specified-but-unread are now enforced, none of
+them changed a note, and each ships with the fixture it must reject.

@@ -181,6 +181,10 @@ def _one_seed(brief_dict: dict, seed: int) -> dict:
             "melodic_quality": score.melodic_quality,
             "cell_sequenceability": score.cell_sequenceability,
             "genre_type": score.genre_type,
+            # The spec's independence rejection, surfaced rather than left implicit
+            # (#0199): a subject with no usable SECONDARY CELL. A verdict, not a filter --
+            # this runner reports on generated subjects, it does not choose them.
+            "independence_rejected": subject_scorer.is_rejected(result=score),
         },
         # v1.3 N6: generate() applies the D013/R015 gate internally --
         # every returned pair is piece-clean by construction.
