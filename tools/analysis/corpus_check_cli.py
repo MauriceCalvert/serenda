@@ -1,0 +1,94 @@
+"""Rung R6: run the engine's hard-fault checker over a slice of REAL corpus movements.
+
+    python tools/analysis/corpus_check_cli.py --catalog BWV --work-genre invention
+
+The ceiling of the Bach-vs-engine divergence study. See `analysis.proof.corpus_check` for
+what is and is not checked -- notably that `unprepared_dissonance` can only be a WARNING
+here, because D012 scopes it to cadence spans and a real movement carries none.
+
+Faults are reported, never raised (D015). Exit status is the ERROR count, so the run gates
+in a shell without the warnings, which inform rather than gate.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import sqlite3
+import sys
+from collections import Counter
+
+from analysis.io.barring import partition_barrable, barring_note
+from analysis.io.canonical_grid import rotation
+from analysis.io.selection import (
+    Slice, add_slice_args, coverage_note, default_corpus, select_movements, slice_from_ns,
+)
+from analysis.proof.corpus_check import (
+    check_movement, movement_notes, simultaneity_refusal,
+)
+from checker.piece_checker_faults import PieceFault
+
+
+def _label(conn: sqlite3.Connection, movement_id: int) -> str:
+    row = conn.execute(
+        "SELECT catalog, catalog_number, ordinal FROM vMovement WHERE ID = :m",
+        {"m": movement_id}).fetchone()
+    return f"{row[0]} {row[1]}/{row[2]}" if row else f"movement {movement_id}"
+
+
+def _report(conn: sqlite3.Connection, movement_id: int) -> tuple[int, Counter]:
+    """One movement's line, returning its error count and its fault-kind tally."""
+    notes, metre = movement_notes(conn, movement_id)
+    faults: list[PieceFault] = check_movement(conn, movement_id)
+    kinds: Counter = Counter(f"{f.kind}:{f.severity}" for f in faults)
+    errors: int = sum(1 for f in faults if f.severity == "error")
+    rot = rotation(conn, movement_id)
+    print(f"  {_label(conn, movement_id):<12} mov={movement_id:<5} "
+          f"{metre[0]}/{metre[1]:<4} notes={len(notes):<5} "
+          f"errors={errors:<3} rot={str(rot):<5} "
+          f"{' '.join(f'{k}={v}' for k, v in sorted(kinds.items())) or '-- clean --'}")
+    for f in sorted((f for f in faults if f.severity == "error"),
+                    key=lambda f: f.onset)[:8]:
+        print(f"       ERROR {f.kind} at {f.onset} voices={f.voices}: {f.detail}")
+    return errors, kinds
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--corpus", default=os.path.join(default_corpus(), "canonical.db"))
+    add_slice_args(ap)
+    ns = ap.parse_args(argv)
+    sl: Slice = slice_from_ns(ns, name="r6")
+    conn = sqlite3.connect(f"file:{ns.corpus}?mode=ro", uri=True)
+    movements = select_movements(conn, sl)
+    assert movements, (
+        f"slice {sl.name!r} selected no movements from {ns.corpus}. Widen it, or check "
+        f"the catalogue spelling -- nothing here infers a genre from a title.")
+    note = coverage_note(conn, sl)
+    if note:
+        print(f"NOTE: {note}")
+    barring = partition_barrable(conn, tuple(movements))
+    if barring.unbarred:
+        print(f"NOTE: {barring_note(barring, slice_name=sl.name)}")
+    refused = {m: simultaneity_refusal(conn, m) for m in barring.barrable}
+    expressible = [m for m in barring.barrable if not refused[m]]
+    print(f"R6 -- the engine's checker over {len(expressible)} REAL movements "
+          f"({len(barring.barrable) - len(expressible)} refused: the note domain cannot "
+          f"express them):")
+    for movement_id, why in refused.items():
+        if why:
+            print(f"  {_label(conn, movement_id):<12} REFUSED -- {why}")
+    total: Counter = Counter()
+    errors = 0
+    for movement_id in expressible:
+        movement_errors, kinds = _report(conn, movement_id)
+        errors += movement_errors
+        total.update(kinds)
+    print(f"\nTOTAL errors={errors} over {len(expressible)} of "
+          f"{len(barring.barrable)} movements")
+    for kind, count in sorted(total.items()):
+        print(f"  {kind:<32} {count}")
+    return errors
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
