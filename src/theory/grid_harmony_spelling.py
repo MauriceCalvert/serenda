@@ -120,11 +120,27 @@ def spell_lines(
     (v1_3_plan item 4, OD-3 ruled "suppress").
 
     Each line is spelled provisionally by spell_line, then raises are
-    SUPPRESSED wherever another voice emits the natural form of the
-    same pc inside the same slot window -- one mode per slot, the
-    natural line stands (no simultaneous or near false relations).
+    SUPPRESSED wherever the natural form of the same pc is emitted
+    inside the same slot window -- one mode per slot, the natural
+    reading stands (no simultaneous or near false relations).
     Suppressing a raised 7th cascades: a melodic 6th raised only to
-    meet it reverts too (no augmented second left behind)."""
+    meet it reverts too (no augmented second left behind).
+
+    INCLUDING THE LINE'S OWN (#0245). This used to skip the voice being
+    spelled, so a false relation was suppressed between two hands and
+    permitted inside one. That is the wrong way round: a raised and a
+    lowered form of one degree a semiquaver apart in the SAME hand is
+    the harder clash to hear away, not the easier one, and it is what
+    broke a spun cell -- `spell_line` spared the raise where the line
+    fell away by step and applied it where it did not, so two
+    occurrences of ONE diatonic position came out a semitone apart and
+    a neighbour figure stopped returning to its axis.
+
+    A note cannot suppress itself: the match requires the other note to
+    be UNRAISED (`provisional == natural`), which the raised note under
+    test never is. An arpeggiated dominant is untouched for the same
+    reason -- there the leading tone appears only in its raised form,
+    so there is no natural beside it to stand."""
     provisional: list[list[int]] = [
         spell_line(midis=midis, onsets=onsets, grid=grid)
         for midis, onsets in lines
@@ -143,8 +159,6 @@ def spell_lines(
                 continue  # not raised
             conflict: bool = False
             for lj, (mj, _oj) in enumerate(lines):
-                if lj == li:
-                    continue
                 for j, nj in enumerate(mj):
                     if (
                         slot_keys[lj][j] == slot_keys[li][i]
