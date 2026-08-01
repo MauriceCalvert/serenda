@@ -1,0 +1,158 @@
+"""The spun dialogue's MOVING peer counter-line: a second voice that runs near the
+figure's own density and interlocks with it, instead of holding under it.
+
+Split out of figuration_spun_cell (M008). Where figuration_spun_support holds one chord
+tone per strong beat (melody + accompaniment), the peer attacks on its own per-bar rhythm
+pattern, steps by 2nds and 3rds within a register band, prefers CONTRARY motion to the
+figure, and admits stepwise passing tones on weak 8ths -- free two-part counterpoint.
+
+It stays on its own side of the figure (L004) and every candidate is vetoed by the shared
+D013 authority (figuration_spun_vertical._first_parallel_free), so a sustained peer note
+over the moving figure cannot slide into hidden octaves/fifths.
+
+Determinism (A005): the rhythm pattern is chosen by BAR INDEX (V001), never by RNG.
+"""
+
+from fractions import Fraction
+
+from common.domain import Note
+from figuration._skeleton import PosMidi
+from figuration.figuration_spun_cell import RawNote
+from figuration.figuration_spun_vertical import (
+    _FIG_V,
+    _consonance_rank,
+    _fig_sounding,
+    _first_parallel_free,
+)
+from theory.metre import is_strong_beat_onset
+
+# The peer counter-line moves at most a 6th (5 diatonic steps) per onset, so it steps/
+# arpeggiates within a register band instead of leaping octaves between chord tones.
+_PEER_MAX_STEP: int = 5
+# The peer stays within an octave of its register SEAT (base_pos), so it cannot drift into
+# the deep bass following a long descending sequence -- which would leap at the next phase
+# seam. It voice-leads from its previous note but is pulled back toward its register target.
+_PEER_BAND: int = 7
+
+_PEER_STEP: Fraction = Fraction(1, 8)   # the peer's base grid: an 8th note (half the 16th figure)
+# Per-bar peer rhythm patterns (present 8th-slots of a bar), cycled by bar index so the counter-
+# line is NOT wall-to-wall quavers (operator ear 2026-07-15): running 8ths, calm quarters, a mixed
+# bar, a syncopated long-short bar. Position-driven (V001) -> deterministic. Slot 0 (the downbeat)
+# is always present; a note is held to the NEXT onset, so the gaps become quarters / dotted values.
+_PEER_RHYTHMS: tuple[tuple[int, ...], ...] = (
+    (0, 1, 2, 3, 4, 5, 6, 7),   # running 8ths (busy)
+    (0, 2, 4, 6),               # quarters (calm, breathing)
+    (0, 1, 2, 4, 6, 7),         # mixed: 8-8-q-q-8-8
+    (0, 3, 4, 7),               # syncopated: long-short-long-short
+)
+
+
+def peer_onsets_in_bar(*, bar_start: Fraction, bar_end: Fraction) -> list[Fraction]:
+    """The peer voice's onsets across one bar, from a per-bar rhythm pattern cycled by bar index
+    (V001), so the counter-line varies -- running 8ths, calm quarters, mixed, syncopated -- instead
+    of a wall of quavers. Metre-general: slots are 8th positions; only those inside the bar are
+    kept and the downbeat is always present, so a note held to the next onset yields the pattern's
+    quarter/dotted values."""
+    bar_length: Fraction = bar_end - bar_start
+    bar_index: int = int(bar_start / bar_length) if bar_length > 0 else 0
+    pattern: tuple[int, ...] = _PEER_RHYTHMS[bar_index % len(_PEER_RHYTHMS)]
+    onsets: list[Fraction] = [
+        bar_start + slot * _PEER_STEP for slot in pattern
+        if bar_start + slot * _PEER_STEP < bar_end
+    ]
+    return onsets or [bar_start]
+
+
+def _fig_dir_at(*, fig_notes: list[RawNote], onset: Fraction, prev_onset: "Fraction | None") -> int:
+    """The figure's melodic DIRECTION across [prev_onset, onset]: +1 rising, -1 falling,
+    0 level/unknown -- the sign the peer is asked to move OPPOSITE to (contrary motion)."""
+    if prev_onset is None:
+        return 0
+    then: int = _fig_sounding(fig_notes=fig_notes, onset=prev_onset)
+    now: int = _fig_sounding(fig_notes=fig_notes, onset=onset)
+    return (now > then) - (now < then)
+
+
+def _ranked_peer_positions(
+    *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
+    prev_pos: int | None, fig_dir: int, is_strong: bool,
+    inst_low: int, inst_high: int, pos_midi: PosMidi,
+) -> list[int]:
+    """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
+    but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
+    (find_pair_parallels), not a hand-rolled copy (L017: one parallel detector for the whole
+    project). Candidates are every diatonic position within a 6th of the previous note (so the line
+    STEPS by a 2nd, the backbone of Bach melody, not only arpeggiates 3rds), on the peer's own side
+    of the figure so the lines never cross (L004).
+
+    Ranking differs by metric weight. On a STRONG beat the note must be a consonance against the
+    figure (a strong-beat clash is a real dissonance), so consonance dominates. On a WEAK 8th,
+    voice-leading dominates and consonance is only a tiebreak -- a stepwise PASSING TONE between two
+    consonances is admitted (idiomatic). Among equal moves the peer prefers CONTRARY motion to the
+    figure then actually moving. A005: pure function of the grid."""
+    prev: int = prev_pos if prev_pos is not None else base_pos
+    cands: list[tuple[int, int]] = []
+    for pos in range(prev - _PEER_MAX_STEP, prev + _PEER_MAX_STEP + 1):
+        if abs(pos - base_pos) > _PEER_BAND:      # stay near the register seat, no deep drift
+            continue
+        m: int = pos_midi(pos)
+        if m < inst_low or m > inst_high:
+            continue
+        if (m >= clear_midi) if fig_is_upper else (m <= clear_midi):
+            continue
+        cands.append((pos, _consonance_rank(fig_midi - m)))
+    if not cands:                       # window fully blocked -- fall back to the seat
+        cands = [(base_pos, _consonance_rank(fig_midi - pos_midi(base_pos)))]
+
+    def peer_dir(pos: int) -> int:
+        return (pos > prev) - (pos < prev)
+
+    def key(ps: tuple[int, int]) -> tuple:
+        pos, cons = ps
+        step: int = abs(pos - prev)
+        contrary: int = 0 if (fig_dir != 0 and peer_dir(pos) == -fig_dir) else 1
+        if is_strong:
+            return (cons, step, contrary)              # strong beat: a consonant chord tone, nearest
+        melodic: int = 0 if 1 <= step <= 2 else 1      # weak 8th: prefer a real 2nd/3rd step
+        return (melodic, step, cons, contrary)         # then smallest, then passing consonance
+
+    return [pos for pos, _c in sorted(cands, key=key)]
+
+
+def spin_bar_peer(
+    *, fig_notes: list[RawNote], peer_base_pos: int, fig_is_upper: bool,
+    peer_onsets: list[Fraction], bar_end: Fraction, metre: tuple[int, int],
+    inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
+) -> tuple[list[RawNote], int]:
+    """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per peer
+    onset -- so the second voice runs near the figure's density and interlocks with it, instead of
+    a drone. Each note SUSTAINS to its next onset (operator ear 2026-07-15: the former 8th-cap left
+    the calm/syncopated bars gappy -- 'crotchets too short, too much breath'), so the calm (0,2,4,6)
+    bar flows as crotchets, the syncopated (0,3,4,7) bar breathes as dotted crotchets, the running
+    (0..7) bar stays 8ths. Every candidate is parallel-vetoed by the checker's OWN D013 authority
+    (find_pair_parallels, sustain-aware, _first_parallel_free) -- the SAME single source of truth
+    every other generator uses (L017), so a sustained note over the moving figure cannot slide into
+    hidden octaves/fifths. Strong beats land on chord tones consonant with the figure; weak 8ths
+    admit stepwise passing tones; the line never crosses the figure. Returns the notes + last pos."""
+    notes: list[RawNote] = []
+    prev: int | None = prev_pos
+    fig_pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
+    clear_midi: int = min(fig_pitches) if fig_is_upper else max(fig_pitches)
+    fig_objs: list[Note] = [
+        Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
+    for j, onset in enumerate(peer_onsets):
+        end: Fraction = peer_onsets[j + 1] if j + 1 < len(peer_onsets) else bar_end
+        prev_onset: "Fraction | None" = peer_onsets[j - 1] if j > 0 else None
+        ranked: list[int] = _ranked_peer_positions(
+            fig_midi=_fig_sounding(fig_notes=fig_notes, onset=onset), clear_midi=clear_midi,
+            base_pos=peer_base_pos, fig_is_upper=fig_is_upper, prev_pos=prev,
+            fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
+            is_strong=is_strong_beat_onset(onset, metre),
+            inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
+        pos: int = _first_parallel_free(
+            ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
+            fig_objs=fig_objs, pos_midi=pos_midi)
+        notes.append((onset, end - onset, pos_midi(pos), (pos % 7) + 1))
+        prev = pos
+    assert prev is not None, "a dialogue bar has no peer onset"
+    return notes, prev

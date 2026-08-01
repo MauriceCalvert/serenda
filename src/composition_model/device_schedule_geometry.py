@@ -1,0 +1,165 @@
+"""The device-schedule prelude's GEOMETRY: the walked device chain, where each device's
+bars land, and the key journey that follows from them.
+
+Split out of device_schedule_model (M008). Every seam of the model re-derives the same
+skeleton -- resolve_total_bars sizes the piece from it, plan_spine reads the key journey
+off it, build_spans expands each block, render_body asks which bars are solo, and the
+trace re-walks it to explain the run. That re-derivation has to be DETERMINISTIC and
+identical at every seam (A005), which is exactly why it is one module and not five copies:
+the walk is seeded from the brief, the tiling is proportional to each device's recipe
+``span_bars``, and the journey steps a fifth at each ``D.modulate`` and nowhere else (the
+round-trip's key signature).
+
+The opening head is reserved here too: bar 1 is model-authored framing, not a walked
+device, so it never enters a tiled block or a recovered span.
+"""
+from __future__ import annotations
+
+import random
+from pathlib import Path
+
+from common.domain import CadenceSpec, FormalPlan, ResolvedBrief
+from device_schedule.grammar_load import ScheduleGrammar, load_schedule_grammar
+from device_schedule.grammar_recipes import load_recipes
+from device_schedule.recipe_types import Recipes
+from device_schedule.walk import walk_schedule
+from planner.key_planner import dominant
+
+# The mined per-type grammars (data-generation: analysis/extract_type_grammars.py).
+_GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
+
+_SCHEDULE_RNG_SALT: int = 0x5C4ED   # the walk stream (A005: seed-derived, replicated by plan_spine)
+
+# The opening HEAD INTRO (operator ear 2026-07-15: "diving in with the full descending sequence is
+# too abrupt"). A model-authored bar prepended BEFORE the walk's devices -- a minim-rest anacrusis
+# then the descending gesture as four quavers (figuration_head_descent), then the spin engages. NOT
+# a mined device (kept out of the device vocabulary AND the round-trip), so bar 1 is reserved from
+# the tiling and never enters a recovered span.
+INTRO_BARS: int = 1
+
+# The shared device recipes, loaded once (S2: not per type). A module cache -- the file is read a
+# single time across every compose in the process.
+_RECIPES_CACHE: "Recipes | None" = None
+
+
+def recipes() -> Recipes:
+    global _RECIPES_CACHE
+    if _RECIPES_CACHE is None:
+        _RECIPES_CACHE = load_recipes()
+    return _RECIPES_CACHE
+
+
+def grammar_for(*, schedule_type: str) -> ScheduleGrammar:
+    assert schedule_type, (
+        "device_schedule model needs `schedule_type` on the brief (the prelude type: "
+        f"one of {sorted(p.stem for p in _GRAMMARS_DIR.glob('*.yaml'))}); set it in the genre YAML"
+    )
+    return load_schedule_grammar(_GRAMMARS_DIR / f"{schedule_type}.yaml")
+
+
+def plan_devices(*, brief: ResolvedBrief) -> list[str]:
+    """Walk the schedule -> the device plan (incl the terminal D.close). Deterministic from
+    the seed (A005), so plan_spine, resolve_total_bars and build_spans get the same plan.
+    When ``brief.schedule_bars`` is set the walk is LENGTH-TARGETED (draws mined devices to fill
+    that many bars minus the opening head), so the SEED varies content and the REQUEST fixes
+    length (any seed -> ~schedule_bars); otherwise length is EMERGENT from R."""
+    grammar = grammar_for(schedule_type=brief.schedule_type)
+    rng = random.Random(brief.seed + _SCHEDULE_RNG_SALT)
+    target: int | None = (
+        None if brief.schedule_bars is None else brief.schedule_bars - INTRO_BARS)
+    return walk_schedule(
+        grammar, rng=rng, r=brief.schedule_r,
+        lam=brief.schedule_lambda, mold_piece=brief.schedule_mold,
+        target_bars=target, bars_of=recipes().span_bars,
+    )
+
+
+def _body(devices: list[str]) -> list[str]:
+    body = [d for d in devices if d != "D.close"]
+    return body or ["D.sequence.down"]
+
+
+def _intro_bars() -> set[int]:
+    """The first ``INTRO_BARS`` bars -- reserved for the opening head (not tiled to a device)."""
+    return set(range(1, INTRO_BARS + 1))
+
+
+def tiled_blocks(
+    *, brief: ResolvedBrief, total_bars: int, cadence_bars: set[int],
+) -> list[tuple[int, int, str]]:
+    """(start_bar, bars, device) blocks over the bars that are neither cadence nor opening-head.
+    Same call in plan_spine and build_spans so the key journey and the spans stay in lock-step
+    (A005). The first ``INTRO_BARS`` bars are reserved for the opening head -- model-authored
+    framing, not a tiled device, so it never enters a recovered span (round-trip stays green)."""
+    body = _body(plan_devices(brief=brief))
+    reserved = cadence_bars | _intro_bars()
+    free = [b for b in range(1, total_bars + 1) if b not in reserved]
+    return tile(free_bars=free, devices=body)
+
+
+def tile(*, free_bars: list[int], devices: list[str]) -> list[tuple[int, int, str]]:
+    """Tile the contiguous free bars across the devices, proportional to each device's recipe
+    span_bars (>=1 bar each; the single source of the span, not a hardcoded table -- S1.2).
+    Returns (start_bar, bars, device) blocks in order."""
+    n = len(free_bars)
+    devices = devices[:n]                                   # defensive: never more blocks than bars
+    weights = [recipes().span_bars(d) for d in devices]
+    total_w = sum(weights)
+    counts = [max(1, round(n * w / total_w)) for w in weights]
+    while sum(counts) > n:
+        counts[counts.index(max(counts))] -= 1
+    while sum(counts) < n:
+        counts[counts.index(min(counts))] += 1
+    out: list[tuple[int, int, str]] = []
+    i = 0
+    for dev, c in zip(devices, counts):
+        block = free_bars[i:i + c]
+        out.append((block[0], len(block), dev))
+        i += c
+    return out
+
+
+def piece_total_bars(*, plan: FormalPlan) -> int:
+    """The piece's last bar (figuration spans + cadence bars) -- the shared total the tiling,
+    the solo re-derive and the trace all size to."""
+    cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
+    return max([f.start_bar + f.bars - 1 for f in plan.figurations] + sorted(cadence_bars) or [0])
+
+
+def solo_bars(*, brief: ResolvedBrief, plan: FormalPlan) -> set[int]:
+    """The bars belonging to D.solo blocks (re-derived deterministically), so render_body
+    can drop the bass voice there -- a single unaccompanied line."""
+    cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
+    blocks = tiled_blocks(
+        brief=brief, total_bars=piece_total_bars(plan=plan), cadence_bars=cadence_bars)
+    return {b for start, bars, dev in blocks if dev == "D.solo" for b in range(start, start + bars)}
+
+
+def key_journey(
+    *, blocks: list[tuple[int, int, str]], home: str, cadences: list[CadenceSpec],
+) -> list[tuple[int, str]]:
+    """Derive the key journey from the device plan: the key steps a fifth at each D.modulate
+    (a real modulation), and returns home for the final cadence. Keys change ONLY at modulate
+    devices, so a key change in the notes is uniquely a modulate (the round-trip's signature)."""
+    out: list[tuple[int, str]] = [(1, home)]
+    cur = home
+    for start, _bars, dev in blocks:
+        if dev == "D.modulate":
+            cur = dominant(cur)
+            out.append((start, cur))
+    if cur != home and cadences:
+        close_start = min(c.bar - c.bars + 1 for c in cadences)
+        out.append((close_start, home))
+    return _dedup_journey(out)
+
+
+def _dedup_journey(entries: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """Keep strictly-ascending start bars (last wins on a tie) and drop consecutive-equal keys."""
+    by_bar: dict[int, str] = {}
+    for bar, key in entries:
+        by_bar[bar] = key
+    out: list[tuple[int, str]] = []
+    for bar in sorted(by_bar):
+        if not out or out[-1][1] != by_bar[bar]:
+            out.append((bar, by_bar[bar]))
+    return out

@@ -22,6 +22,7 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from figuration._skeleton import PosMidi
+from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from figuration.figuration_spun_cell import RawNote
 from figuration.figuration_spun_gesture import render_spun_span
 from tracer import NULL_TRACER, Tracer
@@ -84,11 +85,15 @@ def _parallel_shadow(
     *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
     bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
     prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
+    prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
 ) -> tuple[list[RawNote], int]:
     """The spun_parallel second voice: a locked parallel-6ths shadow of the figure (metre and bar
     bounds are not needed -- the shadow follows the figure's own rhythm, note for note). ``raised_pcs``
     is accepted for the shared second-voice contract but not consumed -- the shadow tracks the figure a
-    6th away and inherits the figure's spelling, so it never independently drones a leading tone."""
+    6th away and inherits the figure's spelling, so it never independently drones a leading tone.
+    ``prev_fig`` / ``prev_sup`` (the seam carry) are accepted for the same contract and not consumed:
+    a diatonic 6th is always IMPERFECT, so this family is parallel-clean by construction and has
+    nothing for a seam veto to decide."""
     return spin_bar_parallel(
         fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
         inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos, pos_midi=pos_midi)
@@ -101,8 +106,10 @@ def _render_spun_parallel_span(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     tracer: Tracer = NULL_TRACER,
+    spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> list[Note]:
     """Render one parallel span: the cell-tiled lead shadowed a diatonic 6th below (parallel 6ths)."""
     return render_spun_span(
         spec, scoring, bar_length, metre, harmonic_grid,
-        second_voice=_parallel_shadow, label="SpunParallel", tracer=tracer)
+        second_voice=_parallel_shadow, label="SpunParallel", tracer=tracer,
+        carry=spun_carry)

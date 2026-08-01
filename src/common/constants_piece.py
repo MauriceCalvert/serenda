@@ -20,6 +20,16 @@ PIECE_CONSONANT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 3, 4, 7, 8, 9})
 # Perfect interval classes for the parallel-perfects check (D013).
 PIECE_PERFECT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 7})
 
+# Boundary notes each side of a seam that the AT-SOURCE parallel veto tests (D013).
+# A seam veto hands find_pair_parallels the CLOSING notes of one bar/span together with
+# the opening notes of the next; it needs enough of the closing side to yield the last
+# vertical before the boundary, and four notes is one beat of running semiquavers -- the
+# fastest currency the spun families write. Cross-package normative force (L017, one seam
+# authority): the VM route's SpanCarry (realizer/realize_seam) and the legacy spun
+# families' SpunCarry (figuration/figuration_spun_carry) both read it, so the two seam
+# vetoes cannot drift to different widths.
+PARALLEL_SEAM_TAIL_NOTES: int = 4
+
 # Maximum melodic step in semitones (R015 "by step" = major second or less).
 PIECE_STEP_MAX_SEMITONES: int = 2
 

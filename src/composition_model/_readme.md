@@ -22,9 +22,12 @@ and a YAML, never a branch in the pipeline.
 - `variation.py` — the chaconne: a ground with variations.
 - `sectional.py` — block contrast and return.
 - `dialogue_model.py` — the carrier-swap dialogue, driving the line-engine socket.
-- `device_schedule_model.py` — the device-schedule Form, executed by the three-ISA VM;
-  `device_schedule_seat.py` its seatable spun-cell selection, `device_schedule_vm_route.py`
-  its routing seam into the recipe-driven realizer.
+- `device_schedule_model.py` — the device-schedule Form, executed by the three-ISA VM. It owns
+  the pipeline SEAMS and delegates the rest: `device_schedule_geometry.py` the walk / tiling /
+  key-journey re-derivation every seam shares, `device_schedule_texture.py` the
+  harmonic-necessity texture choice, `device_schedule_seat.py` its seatable spun-cell selection,
+  `device_schedule_vm_route.py` its routing seam into the recipe-driven realizer, and
+  `device_schedule_tree.py` the run's single indented `.trace` explanation.
 
 ## Outputs
 

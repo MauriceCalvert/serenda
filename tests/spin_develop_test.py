@@ -8,7 +8,7 @@ onto seq.down". The compass wrap keeps a marching rosalia born-in-compass (L003)
 from fractions import Fraction
 
 from common.domain import GestureCell
-from figuration.figuration_spun_cell import spin_bar_ascend, spin_bar_descend
+from figuration.figuration_spun_rosalia import spin_bar_ascend, spin_bar_descend
 
 _CELL = GestureCell(intervals=(1,), durations=(Fraction(1, 8), Fraction(1, 8)))
 _CS = Fraction(1, 4)                                   # articulated cell span (two 8ths)

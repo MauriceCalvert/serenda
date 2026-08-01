@@ -12,11 +12,8 @@ from fractions import Fraction
 
 from checker.piece_checker import find_pair_parallels
 from common.domain import Note
-from figuration.figuration_spun_cell import (
-    _first_parallel_free,
-    peer_onsets_in_bar,
-    spin_bar_peer,
-)
+from figuration.figuration_spun_peer import peer_onsets_in_bar, spin_bar_peer
+from figuration.figuration_spun_vertical import _first_parallel_free
 
 
 def _pm(p: int) -> int:

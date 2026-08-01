@@ -24,7 +24,7 @@ from tracer import NULL_TRACER, Tracer
 # pedal is not the descending-fifths idiom), and the carrier-swap DIALOGUE (its moving peer cannot keep
 # OFF the raised leading tone the way a held support / the auto-upgraded sequence can, so a V/V there
 # would false-relate). Every other spun family either keeps off the leading tone (gesture/suspension) or
-# is auto-upgraded to one that does (parallel -> suspension, device_schedule_model._auto_texture_
+# is auto-upgraded to one that does (parallel -> suspension, device_schedule_texture.auto_texture_
 # sequences). Named here (not imported from device_schedule) to keep the planner below the composition-
 # model layer (A009); the strings are the data values figure_family uses (base_recipes.yaml).
 _PEDAL_FAMILY: str = "pedal"

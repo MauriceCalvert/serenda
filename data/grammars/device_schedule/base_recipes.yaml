@@ -37,9 +37,13 @@ figures:
 # A MODULATE thins to a PLAIN melody+accompaniment (spun_gesture) so the key change sings; a carrier-
 # swap TRADE keeps the busy free-counterpoint dialogue. The peer (dialogue) and the held support both
 # keep off the applied-dominant leading tone, so ONLY the locked parallel-sixth shadow needs the upgrade.
-# KNOWN GAP: the held-support families are NOT parallel-clean by construction across a carrier-swap seam
-# (the legacy render path has no cross-span parallel veto), so a develop-heavy seed can throw a
-# carrier-seam parallel on an upgraded span -- see workflow/findings #0177.
+# The held-support families are NOT parallel-clean by construction, so their veto is now shown the pair
+# that STRADDLES a bar line and a span seam (the SpunCarry, figuration/figuration_spun_carry, #0177);
+# the earlier "carrier-swap seam" framing of that gap was WRONG -- the measured faults sit one BAR apart
+# INSIDE spans. KNOWN RESIDUE (#0177): a parallel the grid SPELLER creates after the veto has run is
+# invisible to it (the #0008 seam convention leaves the spelled surface to the checker), and a bar whose
+# clear/compass filter leaves only paralleling support candidates has nothing to choose -- a draw-time
+# feasibility problem (L021), not a veto gap.
 devices:
   D.sequence.down: {policy: spin,    harmony: {op: sequence, dir: down}, develop: descend, span_bars: 6, expands: {F.subject: 100}, figure_family: spun_parallel}
   D.sequence.up:   {policy: spin,    harmony: {op: sequence, dir: up},   develop: ascend,  span_bars: 6, expands: {F.subject: 100}, figure_family: spun_parallel}

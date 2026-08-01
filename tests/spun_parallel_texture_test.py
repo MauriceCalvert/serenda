@@ -56,7 +56,7 @@ def check_devices_are_mapped_to_distinct_spin_textures():
     """The base recipes route different devices to different spin textures (data-authored A003).
     Falsifiable: the pre-feature grammar stamped every spin device with one family. The sequence's
     AUTHORED DEFAULT is the parallel-sixth idiom; it auto-upgrades to spun_suspension per span only
-    where a V/V lands (device_schedule_model._auto_texture_sequences, 2026-07-20). The modulate thins to
+    where a V/V lands (device_schedule_texture.auto_texture_sequences, 2026-07-20). The modulate thins to
     a plain held support; the trade dialogues."""
     dev = load_recipes().devices
     assert dev["D.sequence.down"].figure_family == "spun_parallel"   # authored DEFAULT (auto-upgrades)

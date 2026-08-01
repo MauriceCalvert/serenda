@@ -21,7 +21,7 @@ from common.testing.dto_builders import (
     a_scoring,
 )
 from driver import compose
-from figuration.figuration_spun_gesture import cell_seats_spans
+from figuration.figuration_spun_seat import cell_seats_spans
 from subject_generator.spun_cell import generate_subject_cell
 
 _S: Fraction = Fraction(1, 16)

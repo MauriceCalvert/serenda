@@ -11,7 +11,7 @@ from fractions import Fraction
 
 from driver import compose
 from figuration.figuration_spun_cell import _snap_to_chord_tone
-from figuration.figuration_spun_gesture import _thread_bar_octave
+from figuration.figuration_spun_bar import _thread_bar_octave
 
 _S: Fraction = Fraction(1, 16)
 

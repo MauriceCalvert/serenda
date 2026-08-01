@@ -22,11 +22,22 @@ where a harmonic frame becomes an arpeggio, a walking bass, a spun cell or a sin
 **The spun families** — one mined head gesture spun through a harmony, shape and rhythm
 together:
 
-- `figuration_spun_cell.py` (the cell itself), `figuration_spun_gesture.py`,
+- The shared engine: `figuration_spun_gesture.py` (the span orchestrator every family
+  walks its bars through), `figuration_spun_seat.py` (where the two lines sit, and the
+  draw-time gate that predicts it), `figuration_spun_bar.py` (which builder draws one
+  bar's figure, and the octave it lands in), `figuration_spun_carry.py` (the seam context
+  the cross-boundary parallel veto reads).
+- The FIGURE: `figuration_spun_cell.py` (the cell tiled and rotated through one bar) and
+  `figuration_spun_rosalia.py` (the same cell marched as a diatonic sequence — develop).
+- The SECOND voice: `figuration_spun_vertical.py` (what sounds against the figure, how
+  consonant it is, the shared D013 veto), `figuration_spun_support.py` (the held
+  strong-beat drone) and `figuration_spun_peer.py` (the moving counter-line).
+- The families themselves — which second voice, and nothing else:
   `figuration_spun_parallel.py` (shadowed in parallel sixths), `figuration_spun_dialogue.py`
-  (over a moving partner), `figuration_spun_suspension.py`, `figuration_spun_thread.py` and
-  `spun_thread_bass.py` / `spun_thread_figure.py` / `spun_thread_seat.py` (the Fortspinnung
-  wheel's threaded circle of fifths, with register seating as the crux).
+  (over a moving partner), `figuration_spun_suspension.py`. `figuration_spun_thread.py` and
+  `spun_thread_bass.py` / `spun_thread_figure.py` / `spun_thread_seat.py` run their own
+  orchestrator (the Fortspinnung wheel's threaded circle of fifths, with register seating
+  as the crux).
 - `spun_elaboration.py` — developing variation on the spun figure.
 
 **Gait, ground and arioso**

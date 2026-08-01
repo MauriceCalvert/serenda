@@ -21,16 +21,16 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from figuration._skeleton import PosMidi
-from figuration.figuration_spun_cell import (
-    RawNote,
+from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from figuration.figuration_spun_cell import RawNote, _SUPPORT_OFFSETS
+from figuration.figuration_spun_gesture import render_spun_span
+from figuration.figuration_spun_support import _ranked_support_positions
+from figuration.figuration_spun_vertical import (
+    _FIG_V,
     _consonance_rank,
     _fig_sounding,
     _first_parallel_free,
-    _ranked_support_positions,
-    _SUPPORT_OFFSETS,
-    _FIG_V,
 )
-from figuration.figuration_spun_gesture import render_spun_span
 from tracer import NULL_TRACER, Tracer
 from theory.metre import strong_beat_onsets_in_range
 
@@ -84,17 +84,24 @@ def spin_bar_suspension(
     *, fig_notes: list[RawNote], sup_base_pos: int, fig_is_upper: bool,
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
     prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
+    prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice, leaning into a suspension at the downbeat: the threaded previous
     pitch is re-struck as an accented dissonance against the figure and resolves down by step, else a
     plain parallel-vetoed held chord tone (exactly spin_bar_support). ``raised_pcs`` keeps the plain
     held support off the applied-dominant leading tone (see _ranked_support_positions). Returns notes
-    + last position."""
+    + last position.
+
+    ``prev_fig`` / ``prev_sup`` (the SpunCarry) seed the D013 detector with the previous bar's / span's
+    closing pair, so the PLAIN-support path cannot plane into a parallel across the bar line -- where
+    every live parallel_perfect of finding 0177 sits. The suspension path needs no seeding: it
+    RE-STRIKES the carried pitch, so the support does not move at the boundary and D013 (which
+    requires both voices to move) cannot fire there."""
     notes: list[RawNote] = []
     prev: "int | None" = prev_pos
     fig_pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
     clear_midi: int = min(fig_pitches) if fig_is_upper else max(fig_pitches)
-    fig_objs: list[Note] = [
+    fig_objs: list[Note] = list(prev_fig) + [
         Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
     for j, onset in enumerate(strong_onsets):
         end: Fraction = strong_onsets[j + 1] if j + 1 < len(strong_onsets) else bar_end
@@ -115,7 +122,7 @@ def spin_bar_suspension(
             inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs)
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
-            fig_objs=fig_objs, pos_midi=pos_midi)
+            fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=prev_sup)
         notes.append((onset, end - onset, pos_midi(pos), (pos % 7) + 1))
         prev = pos
     assert prev is not None, "a spun-suspension bar has no strong beat to support"
@@ -126,13 +133,14 @@ def _suspension_support(
     *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
     bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
     prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
+    prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
 ) -> tuple[list[RawNote], int]:
     """The spun_suspension second voice: the held support that leans into a downbeat suspension."""
     return spin_bar_suspension(
         fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
         strong_onsets=strong_beat_onsets_in_range(start=bar_start, end=bar_end, metre=metre),
         bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos, pos_midi=pos_midi,
-        raised_pcs=raised_pcs)
+        raised_pcs=raised_pcs, prev_fig=prev_fig, prev_sup=prev_sup)
 
 
 def _render_spun_suspension_span(
@@ -142,8 +150,10 @@ def _render_spun_suspension_span(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     tracer: Tracer = NULL_TRACER,
+    spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> list[Note]:
     """Render one suspension span: the cell-tiled lead over a support that leans into 4-3/7-6 aches."""
     return render_spun_span(
         spec, scoring, bar_length, metre, harmonic_grid,
-        second_voice=_suspension_support, label="SpunSuspension", tracer=tracer)
+        second_voice=_suspension_support, label="SpunSuspension", tracer=tracer,
+        carry=spun_carry)

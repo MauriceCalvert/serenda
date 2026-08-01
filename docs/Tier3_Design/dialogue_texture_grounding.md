@@ -82,7 +82,7 @@ Analysable set: the 7–8 inventions stored as two separate MIDI tracks (4 minor
 
 ## 2. Architecture (each goal reuses existing machinery — map-confirmed)
 
-- **G2 dialogue (the core).** The drone lives in `figuration_spun_cell.spin_bar_support`/`_support_pos`
+- **G2 dialogue (the core).** The drone lives in `figuration_spun_support.spin_bar_support`/`_support_pos`
   (one held chord tone per strong beat). Replace with a moving PEER line derived from the same
   `GestureCell`: complementary interlock (fill the 16ths the lead leaves; carrier-swap cell) hitting
   density ratio ~1.0, coverage ≥95%, interlock ~48%, hold-cap 4×16th; + imitation (canonic entry at

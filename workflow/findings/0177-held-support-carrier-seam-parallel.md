@@ -2,7 +2,7 @@
 id: 0177
 slug: held-support-carrier-seam-parallel
 severity: low
-disposition: open
+disposition: implemented
 scope: src/composition_model/device_schedule_model.py, src/figuration/figuration_spun_cell.py
 rules: [D013]
 blocked_by: []
@@ -178,3 +178,55 @@ with a validated neutraliser.
 **Severity should rise to medium** on this evidence -- it is a live error-severity fault on 4
 of 60 seed/key combinations even after the veto, and the residue is three named defects rather
 than this one.
+
+## Resolution
+
+### LANDED 2026-08-01 -- the three M008 splits were done, and the veto is in
+
+The blocker recorded above is cleared. All three modules split on real seams first, then the
+patch re-applied to wherever each function now lives.
+
+**The splits are proven behaviour-neutral** by a THREE-run A/B of the same 60-point sweep, in
+one checkout:
+
+| run | `parallel_perfect` | `physical_leap` | `exposed_second` (warn) |
+|---|---|---|---|
+| HEAD baseline | 6 | 13 | 24 |
+| after the SPLITS | **6** | 13 | 24 |
+| after the SEAM VETO | **4** | 13 | 24 |
+
+The middle row is the load-bearing one: the splits moved nothing, so the -2 belongs to the veto
+and to nothing else. `cross_relation` (11) and `unprepared_dissonance` (31) were identical in
+all three runs too.
+
+| module | was | now |
+|---|---|---|
+| `figuration_spun_cell.py` | 201 | 53, + `_rosalia` (36), `_vertical` (23), `_support` (33), `_peer` (56) |
+| `device_schedule_model.py` | 167 | 66, + `_geometry` (71), `_texture` (16), `_tree` (15) |
+| `figuration_spun_gesture.py` | 96 | 35, + `_seat` (34), `_bar` (28) |
+
+The seams are the engine's own: cell TILED vs cell MARCHED (the fork `_bar_fig_notes` already
+dispatches on); the HELD drone vs the MOVING counter-line; WHERE the lines sit vs WHICH octave
+one bar lands in; the pipeline's seams vs the deterministic geometry every seam re-derives.
+`figuration_spun_vertical` is the third module for the names both halves needed -- neither
+sibling imports the other, so no cycle.
+
+lawcheck exits 0 over all 32 changed files, and again under `SERENDA_LAWCHECK_NEW="src/;tests/"`,
+which forces M008/M006 down the post-cutoff branch so the new modules are judged on their own
+merits rather than falling open on a file git cannot date.
+
+Three things the split surfaced: a DEAD import in `figuration_spun_cell`
+(`_nearest_chord_tone`, plus a docstring sentence asserting it was reused) which is what made
+the shrunk module a true leaf; `_ROTATION_OFFSETS` and `_SUPPORT_OFFSETS` both spelled `(0,2,4)`
+-- one concept twice, which would have become a cross-file L002 duplicate had they been split
+apart; and a `build_spans` parameter literally named `key_journey` that would have shadowed the
+geometry function of the same name at the one call site.
+
+### What this finding does NOT close
+
+The four surviving `parallel_perfect` faults are three different defects, each at a different
+layer, and each is named in the code rather than left to be rediscovered: `42/Am` and `42/Em`
+are created by the grid SPELLER after the veto runs (raw tritone, spelled fifth -- no
+pre-spelling veto can ever see them, per the #0008 seam convention); `2024/Am` has no clean
+support candidate at all (draw-time feasibility, L021); `2024/D` is at the figuration -> cadence
+seam, outside the spun engine.

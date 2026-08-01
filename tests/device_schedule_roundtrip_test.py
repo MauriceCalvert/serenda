@@ -7,7 +7,7 @@ three seeds together exercise all six devices (sequence.down, trade, pedal, solo
 close).
 """
 from analysis.device.device_recover import matches, read_note, recover
-from composition_model import get_model
+from composition_model.device_schedule_geometry import tiled_blocks
 from driver import compose
 
 
@@ -16,11 +16,11 @@ def _roundtrip(genre: str, seed: int, out_dir):
         brief_dict={"genre": genre, "seed": seed, "home_key": "C"},
         output_dir=out_dir, trace=False, humanise_profile=None,
     )
-    model = get_model("device_schedule")
     cadences = result.plan.cadences
     cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
     total_bars = max([f.start_bar + f.bars - 1 for f in result.plan.figurations] + sorted(cadence_bars))
-    blocks = model._tiled_blocks(result.brief, total_bars, cadence_bars)
+    blocks = tiled_blocks(
+        brief=result.brief, total_bars=total_bars, cadence_bars=cadence_bars)
     planned = [dev for (_s, _b, dev) in blocks] + ["D.close"]
     cad_start = min(c.bar - c.bars + 1 for c in cadences)
     cad_end = max(c.bar for c in cadences)

@@ -33,7 +33,7 @@ from common.domain import (
 from composition_model.base import ModelKnobs, PlanSpans
 from composition_model.figuration import FigurationModel
 from composition_model.fortspinnung_subject_draw import draw_seatable_subject
-from figuration.figuration_spun_gesture import cell_seats_spans
+from figuration.figuration_spun_seat import cell_seats_spans
 from figuration.melody_core.head_from_subject import (
     cell_from_subject_pair,
     cell_reach_ok,

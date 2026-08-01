@@ -21,7 +21,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from figuration.figuration_spun_gesture import cell_seats_spans
+from figuration.figuration_spun_seat import cell_seats_spans
 from subject_generator.spun_cell import generate_subject_cell
 from theory.metre import bar_length
 

@@ -12,9 +12,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from checker.piece_checker_parallels import find_pair_parallels
+from common.constants import PARALLEL_SEAM_TAIL_NOTES
 from common.domain import Note
 
-_SEAM_TAIL: int = 4        # how many boundary notes each side to test across the seam
+# How many boundary notes each side to test across the seam. Hoisted to common.constants
+# (L017: ONE seam authority) once the legacy spun families grew their own seam carry --
+# two seam vetoes measuring the boundary differently would be two authorities.
+_SEAM_TAIL: int = PARALLEL_SEAM_TAIL_NOTES
 
 
 @dataclass(frozen=True)

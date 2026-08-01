@@ -329,7 +329,7 @@ SCORES  <k=v …>                                                            (fo
   unchanged** for every other model. `tracer.py` (facade) + `NullTracer` gain the `trace_tree`
   no-op (Protocol parity).
 - No `driver.py` change; no `FigurationSpec` provenance bloat. The tree is assembled from the walk
-  (deterministic re-derive, as `_solo_bars` already does) + the frozen specs + the grid.
+  (deterministic re-derive, as `device_schedule_geometry.solo_bars` already does) + the frozen specs + the grid.
 
 ### 8.5 Worked example (seed 1000; illustrative)
 
@@ -509,7 +509,7 @@ minimally with the frozen interfaces preserved. Each is a *narrowing*, not a red
   `render_tree(root: TraceNode)` / `trace_tree(root: TraceNode)` signatures carry no counts
   channel (and `TraceNode` is deliberately music-agnostic, S8.4). Building the tree in
   `render_body` -- the model's last seam, which already tallies each span's notes and re-derives
-  the walk exactly as `_solo_bars` does -- lets the realise leaves carry their `<c0> v0 / <c1> v1`
+  the walk exactly as `device_schedule_geometry.solo_bars` does -- lets the realise leaves carry their `<c0> v0 / <c1> v1`
   directly, keeps both frozen signatures and the generic node untouched, and stays A005/A008-clean.
   Only the CALL SITE of `build_plan_tree` moved; no interface changed. The FAULTS/SCORES footer is
   still appended by `get_output` from the stored faults/scores (the gate runs after render).
@@ -576,7 +576,7 @@ fix the first ask surfaced. All within the frozen interfaces; the round-trip gat
   still recovers `sequence.down`. The trace op line reflects the per-chunk develop honestly
   (`develop=descend x3 then state x3`, D003).
 
-- **Peer sustain (spun_dialogue, `figuration_spun_cell.spin_bar_peer`).** "Bar-2 bass crotchets too
+- **Peer sustain (spun_dialogue, `figuration_spun_peer.spin_bar_peer`).** "Bar-2 bass crotchets too
   short, too much breath -- make them dotted?" The peer note formerly capped at an 8th, leaving the
   calm/syncopated rhythm patterns gappy. It now SUSTAINS to its next onset, so the calm `(0,2,4,6)`
   bar flows as crotchets, the syncopated `(0,3,4,7)` bar breathes as dotted crotchets, and the

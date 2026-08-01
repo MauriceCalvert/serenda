@@ -41,6 +41,7 @@ from figuration.figuration_chromatic import _render_chromatic_span
 from figuration.figuration_head_descent import _render_head_descent_span
 from figuration.figuration_pedal import _render_pedal_span
 from figuration.figuration_scalar import _render_scalar_span
+from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from figuration.figuration_spun_dialogue import _render_spun_dialogue_span
 from figuration.figuration_spun_gesture import _render_spun_gesture_span
 from figuration.figuration_spun_parallel import _render_spun_parallel_span
@@ -82,14 +83,20 @@ _FIGURE_FAMILIES = {
 _METRE_FAMILIES = {
     "arpeggio": _render_arpeggio_span,
     "pedal": _render_pedal_span,
-    "spun_gesture": _render_spun_gesture_span,
-    "spun_dialogue": _render_spun_dialogue_span,
-    "spun_parallel": _render_spun_parallel_span,
-    "spun_suspension": _render_spun_suspension_span,
     # head_descent needs the metre to size its per-beat crotchets (the descending-tetrachord
     # opening announcement, operator ear 2026-07-15).
     "head_descent": _render_head_descent_span,
     "spun_thread": _render_spun_thread_span,
+}
+# The families that spin the drawn cell through the shared ``render_spun_span`` orchestrator:
+# metre-aware like the above, and additionally consuming the cross-span SEAM CARRY, so a span's
+# opening bar is parallel-vetoed against the previous span's close (finding 0177). spun_thread
+# runs its own orchestrator (an unbroken threaded ladder, no per-bar seam) and takes none.
+_SPUN_FAMILIES = {
+    "spun_gesture": _render_spun_gesture_span,
+    "spun_dialogue": _render_spun_dialogue_span,
+    "spun_parallel": _render_spun_parallel_span,
+    "spun_suspension": _render_spun_suspension_span,
 }
 
 
@@ -101,6 +108,7 @@ def render_figuration(
     harmonic_grid: HarmonicGrid,
     figure_family: str,
     tracer: Tracer = NULL_TRACER,
+    spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> list[Note]:
     """Render one figuration span to Notes (figure over bass), in the
     family the lock selects (Probe 2 / prelude_probe.md S5).
@@ -112,15 +120,25 @@ def render_figuration(
     neighbours between them.
 
     Parallel-clean by construction: see _render_arpeggio_span.
+
+    ``spun_carry`` is the previous span's closing notes per voice; only the SPUN families
+    consume it (their seam veto, finding 0177). The default empty carry leaves every caller
+    that does not thread a seam byte-identical.
     """
     assert figure_family in VALID_FIGURE_FAMILIES, (
         f"unknown figure_family {figure_family!r}"
     )
     # The held-bass/held-upper families take a common signature; the metre-aware
-    # families (arpeggio, pedal) additionally need the metre for their walking bass.
+    # families (arpeggio, pedal) additionally need the metre for their walking bass, and
+    # the spun families additionally the seam carry.
     # Declarative dispatch (A001: no if-chain) -- adding a family is one entry.
-    if figure_family in _METRE_FAMILIES:
-        notes: list[Note] = _METRE_FAMILIES[figure_family](
+    if figure_family in _SPUN_FAMILIES:
+        notes: list[Note] = _SPUN_FAMILIES[figure_family](
+            spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
+            harmonic_grid=harmonic_grid, tracer=tracer, spun_carry=spun_carry,
+        )
+    elif figure_family in _METRE_FAMILIES:
+        notes = _METRE_FAMILIES[figure_family](
             spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
             harmonic_grid=harmonic_grid, tracer=tracer,
         )

@@ -8,7 +8,7 @@ NOTE signatures are asserted by the round-trip test (device_schedule_roundtrip_t
 from driver import compose
 
 from composition_model import MODELS, get_model
-from composition_model.device_schedule_model import _key_journey, _tile
+from composition_model.device_schedule_geometry import key_journey, tile
 from device_schedule.device_isa import next_progression
 
 
@@ -85,7 +85,7 @@ def check_length_is_emergent_and_credible():
 
 def check_tile_covers_exactly_the_free_bars():
     free = list(range(1, 20))
-    placed = _tile(free_bars=free, devices=["D.sequence.down", "D.trade", "D.pedal"])
+    placed = tile(free_bars=free, devices=["D.sequence.down", "D.trade", "D.pedal"])
     covered = [b for (s, n, _d) in placed for b in range(s, s + n)]
     assert covered == free, f"tiling must cover exactly the free bars once, got {covered}"
 
@@ -95,7 +95,7 @@ def check_key_journey_steps_at_modulate():
     blocks = [(1, 4, "D.sequence.down"), (5, 4, "D.modulate"), (9, 3, "D.pedal")]
     cad = [CadenceSpec(bar=13, cadence_type="PAC", local_key="C", suspension=None, bars=2,
                        octaves={}, template="", slot="final", strength="s5", tells=())]
-    j = _key_journey(blocks=blocks, home="C", cadences=cad)
+    j = key_journey(blocks=blocks, home="C", cadences=cad)
     keys = [k for _b, k in j]
     assert keys[0] == "C" and "G" in keys and keys[-1] == "C", f"journey must C -> G -> home, got {j}"
 
@@ -105,13 +105,14 @@ def check_total_bars_is_sum_of_span_bars():
     # the one model-authored framing bar (the opening head), floored. The piece ends on the walk's
     # final PAC -- there is no trailing tag. Falsifies any code path where length ignores the recipe
     # spans or the intro bar.
-    from composition_model.device_schedule_model import (
-        _recipes, _INTRO_BARS, _MIN_TOTAL_BARS)
+    from composition_model.device_schedule_geometry import (
+        INTRO_BARS, plan_devices, recipes)
+    from composition_model.device_schedule_model import _MIN_TOTAL_BARS
     r = _compose()
     model = get_model("device_schedule")
-    chain = model._plan_devices(r.brief)
-    expected = max(_MIN_TOTAL_BARS + _INTRO_BARS,
-                   sum(_recipes().span_bars(d) for d in chain) + _INTRO_BARS)
+    chain = plan_devices(brief=r.brief)
+    expected = max(_MIN_TOTAL_BARS + INTRO_BARS,
+                   sum(recipes().span_bars(d) for d in chain) + INTRO_BARS)
     assert model.resolve_total_bars(brief=r.brief, requested=None) == expected
 
 
