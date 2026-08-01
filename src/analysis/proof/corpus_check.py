@@ -41,6 +41,7 @@ the engine's note domain cannot express is itself a result of rung R6.
 from __future__ import annotations
 
 import sqlite3
+from dataclasses import replace
 
 from analysis.io.canonical_grid import MovementGrid, movement_grid
 from analysis.io.canonical_stream import signed_streams
@@ -134,7 +135,38 @@ def collapse_refusals(conn: sqlite3.Connection, movement_id: int) -> tuple[str, 
                           metre=(segment.num, segment.den))[1]
 
 
+# Fault kinds CALIBRATED ON GENERATED OUTPUT, reported here as warnings (#0236).
+#
+# `literal_repeat` was tuned against 18 collapsing generated preludes, and it does that job:
+# all four committed reject fixtures flag and all four pass fixtures stay clean. Over the
+# REPERTOIRE it names a property real Bach genuinely has -- BWV 999's bass holds one figure
+# for five bars, and the gate flags that prelude four times, plus BWV 774 twice, BWV 783
+# twice and BWV 998/2.
+#
+# It is not a rule that can be narrowed into agreement. Five structural discriminators were
+# measured against the real-Bach flags AND the generated rejects together, and every one
+# fails: the two populations show the same cell length in bars (generated 0.88), the same
+# distinct-pitch counts, the same one-voice-locked texture, and the same travelling harmony
+# underneath -- 3 of 4 distinct pitch-class sets per bar in BOTH. On every structural measure
+# a collapsing tail and a held Bach figure are the same shape.
+#
+# So this is a SEVERITY question, not a detection one, and D012 already settles that kind: it
+# downgrades leading-tone, dissonance and hidden-motion rules outside the context they were
+# scoped for. `unprepared_dissonance` is downgraded on this rung for exactly that reason (see
+# the module docstring). This is the same move for the same cause -- a gate reporting outside
+# its calibration -- and it keeps the finding VISIBLE rather than silencing it.
+_GENERATOR_CALIBRATED: frozenset[str] = frozenset({"literal_repeat"})
+
+
 def check_movement(conn: sqlite3.Connection, movement_id: int) -> list[PieceFault]:
-    """Every hard fault the engine's checker finds in a real movement."""
+    """Every hard fault the engine's checker finds in a real movement.
+
+    A fault whose gate was calibrated on GENERATED output is reported at warning severity
+    (`_GENERATOR_CALIBRATED`): over the repertoire it describes the music rather than
+    indicting it, and errors are meant to be the honest headline of this rung.
+    """
     notes, metre = movement_notes(conn, movement_id)
-    return check_piece(notes=notes, metre=metre)
+    return [
+        f if f.kind not in _GENERATOR_CALIBRATED else replace(f, severity="warning")
+        for f in check_piece(notes=notes, metre=metre)
+    ]

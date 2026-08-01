@@ -2,7 +2,7 @@
 id: 0236
 slug: literal-repeat-exempts-only-period-1-pedals-so-real-bach-figuration-is-flagged
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/checker/repetition.py, src/checker/repetition_scan.py
 rules: [E007, D012]
 blocked_by: []
@@ -211,3 +211,60 @@ report means.
 
 Disposition stays **open**. Five candidates are now closed off with measurements attached, so
 the next person starts from evidence rather than from the same five ideas.
+
+## Resolution -- a SEVERITY fix at the reporting boundary, not a sixth discriminator
+
+`literal_repeat` now reports as a **warning** on rung R6 (`analysis.proof.corpus_check`), not
+as an error. Measured after the change:
+
+```
+inventions   errors 9 -> 5    literal_repeat:warning 4   (was error 4)
+preludes     errors 7 -> 5    literal_repeat:warning 5   (was error 5)
+```
+
+The finding stays VISIBLE -- every flag is still reported, still names its bars and its cell --
+and stops being counted as a fault in Bach's music.
+
+### Why this rather than a rule change
+
+Because the rule cannot be narrowed into agreement, and that is now measured rather than
+supposed. Five structural discriminators were tried against the real-Bach flags AND the four
+committed generated rejects together:
+
+| candidate | real Bach | generated rejects | verdict |
+|---|---|---|---|
+| period in bars | sub-bar | **0.88 bars** | dead -- both sub-bar |
+| distinct pitches | 2-3 | -- | dead -- widening spares BWV 783, still flags BWV 999 |
+| other voice also looping | one locked | **one locked** | REFUTED -- takes all four rejects to zero |
+| harmony travels beneath | yes | **yes** (3/4 pc-sets) | dead -- the collapses modulate too |
+| period in events | 3, 4, 8, 9 | 14 | separates, but is a threshold fitted to four pieces |
+
+On every structural measure a collapsing generated tail and a held Bach figure are the SAME
+SHAPE. So the difference is not in the loop, and a sixth attempt at describing the loop better
+was not the answer.
+
+### The precedent is in the same file
+
+Rung R6 already downgrades `unprepared_dissonance` for exactly this reason, and says so in its
+own docstring: D012's severity has no cadence windows here, so a rule scoped to cadence spans
+cannot report as an error over material that carries none. `literal_repeat` is the same
+species -- a gate calibrated on 18 collapsing generated preludes, reporting over repertoire it
+was never tuned against -- and D012 is the law that already sanctions context-dependent
+severity.
+
+### The gate itself is UNCHANGED, and that is the point
+
+All four generated reject fixtures still flag, all four pass fixtures are still clean, and the
+piece checker still raises `literal_repeat` as an ERROR on composed output, which is the
+operator's 3-in-a-row ruling and is untouched. 36 repetition/checker/proof checks green.
+
+What changed is one thing: when the ANALYSIS harness runs the engine's checker over Bach, a
+property Bach's music genuinely has is reported as a warning rather than an error. BWV 999
+really does hold one figure for five bars.
+
+### What is deliberately NOT claimed
+
+That the underlying question is settled. If the operator wants the gate itself to spare this
+shape on generated output too, that needs a discriminator, and five are now closed off with
+measurements attached so the next attempt starts from evidence. This resolution says only that
+Bach's music is not a defect list.
