@@ -172,3 +172,45 @@ it must reject — `_thread_bar_octave` itself being the first.
 Filed 2026-08-01 from the coupled #0175/#0177/#0187 work; re-diagnosed the same day after the
 1007/C measurement and the operator's ruling that the repair is the root cause. The former
 compass diagnosis is kept above only where it was measured and survived.
+
+## 2026-08-01 -- the L025 COLLATERAL is closed; the finding itself is not
+
+This finding's last section says "`workflow/tools/lawcheck/` ships ... **there is no
+`check_l025`**". There is. `check_l025.py` exists, is written against `_thread_bar_octave` by
+name, and rejects it correctly on the first run. It was never added to
+`lawcheck_run._CHECKERS`, nor imported by `lawcheck_test` -- so every lawcheck run since it was
+written reported CLEAN on the nine-line violation, and the module read as coverage while
+proving nothing.
+
+That is worse than the checker being absent, because an absent checker is visible in the
+directory listing. Wired now, with the guard that makes it unrepeatable:
+`check_every_per_file_checker_is_wired` derives the expected set from the directory rather than
+listing it. It earned its keep immediately by catching `check_m006`, which is cross-file and
+wired through `lint_paths` instead.
+
+The checker keeps the tight scope its docstring argues for -- it catches measure-the-gap-in-
+octaves-then-move, not `_skeleton._find_octave`'s search-a-range-and-keep-the-nearest. That
+second shape is the wider question this finding raises and it is still open here, deliberately:
+a checker that reddens the whole tree on the day it lands gets switched off instead of obeyed.
+
+`check_l025_is_live_against_the_real_module` ties the checker to `figuration_spun_bar`, so it
+must keep reporting that module until `_thread_bar_octave` is deleted. If it goes quiet without
+the function going away, the checker was narrowed rather than the code fixed.
+
+**The finding stays OPEN.** `_thread_bar_octave` is still there, the spun seat still reads the
+module constant instead of a planned trajectory, and the three measured cuts still migrated
+faults rather than removing them. What has changed is that the law is now enforced rather than
+merely written, so the illegal function is reported the moment anyone touches that file.
+
+### It is now coupled to #0244, and they should be decided together
+
+[#0244](0244-figuration-emits-pitches-below-any-keyboard-compass.md) was re-diagnosed the same
+day and lands on the same mechanism from below: `_fig_seat_window` reserves the cell's reach
+from `sounding_low` (the physical bottom key) where six other planners budget against
+`Instrument.planning_low()` (the tessitura floor the operator ruled at the fifth listening).
+So the spun seat ignores BOTH the planned trajectory and the planning floor -- it does not plan
+its register at all, it clamps it.
+
+One operator decision covers both: **should the spun seat budget against a planned trajectory
+and the planning floor, at the cost of moving every spun bass span?** Fixing either alone
+re-runs the migration this finding already measured and reverted.
