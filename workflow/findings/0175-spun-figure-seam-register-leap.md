@@ -2,7 +2,7 @@
 id: 0175
 slug: spun-figure-seam-register-leap
 severity: low
-disposition: open
+disposition: superseded
 scope: src/figuration/figuration_spun_gesture.py, src/figuration/figuration_spun_cell.py
 rules: [D006]
 blocked_by: []
@@ -154,3 +154,18 @@ That is a SCORING change and squarely the operator's.
 
 **Disposition stays open, and the fix direction in this finding should not be attempted as
 written.**
+
+## SUPERSEDED 2026-08-01 by [#0229](0229-drawn-cell-reach-leaves-no-octave-headroom-in-the-figure-compass.md)
+
+This finding's fix -- thread the figure seat across span seams -- is REFUTED by the
+measurement recorded above: a carry can only ask for an octave shift, and at all eight
+faulting seams `k_range = [0,0]`, so no shift exists to ask for. Where it can act there is no
+fault, and on the flagship seed it would widen the faulting seam from 27 st to ~39.
+
+The fault is real and unfixed. What is closed is this finding's DIAGNOSIS: the defect is not at
+the seam. It is that the drawn cell occupies 17-22 st of a 36-st figure compass, leaving no
+octave to move into anywhere -- and, on four of the eight seams, that this finding's own
+2026-07-20 within-span thread manufactures the leap by trading a small interior seam for a large
+exterior one. Both are #0229.
+
+Kept for its measurements; the work continues there.

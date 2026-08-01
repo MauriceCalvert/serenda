@@ -2,7 +2,7 @@
 id: 0187
 slug: spun-applied-dominant-register-leap
 severity: medium
-disposition: open
+disposition: superseded
 scope: src/figuration
 rules: [D013]
 blocked_by: []
@@ -139,3 +139,19 @@ drawn cells spanning 17-22 st of it. Widening the compass, or scoring cells on t
 the live direction -- and it is a scoring change, so it is the operator's.
 
 **Disposition stays open; option 1 is refuted, not merely deferred.**
+
+## SUPERSEDED 2026-08-01 by [#0229](0229-drawn-cell-reach-leaves-no-octave-headroom-in-the-figure-compass.md)
+
+This finding's option 1 -- a draw-time headroom gate -- is REFUTED by the enumeration recorded
+above: it leaves 14 of 60 seed/key combinations with no seatable cell, so the genre stops
+composing. A gate cannot select for a property the candidate pool does not contain, which is the
+L021 shape: fix the infeasibility at the draw, do not screen for it downstream.
+
+Options 2 and 3 fall with it -- 2 is [[0175]]'s carry, itself refuted, and 3 accepts the fault.
+
+The 27-st leap on `1007/C` is real and unfixed, and
+`tests/spun_applied_dominant_test.py::check_figure_has_no_gross_register_leap` still fails on
+it. That test stays red on purpose: it is the live gate on #0229, which owns the cause (a
+17-22 st cell drawn into a 36-st compass) and the fix direction (widen the compass, or score
+cells on reach -- a change to the candidate POOL rather than a filter over one that cannot
+satisfy it).
