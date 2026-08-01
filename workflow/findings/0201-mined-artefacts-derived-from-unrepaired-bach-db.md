@@ -234,3 +234,28 @@ carry ids in the live corpus's range -- they are frozen artefacts that compositi
 replacing them is the ear-gated step. The gate now exists to refuse them the moment anything
 tries to read them against `canonical.db`, which is the honest interim state: loud rather than
 silently wrong.
+
+### 2026-08-01 -- the safety half now reaches the PRODUCER, and step 4 has a named blocker
+
+Step 4 was attempted. The regeneration ran end-to-end and was refused on measurement -- see
+[#0204](0204-device-schedule-grammars-stale-metre.md) and its blocker
+[#0231](0231-detect-cannot-emit-d-modulate-so-a-mined-grammar-disables-modulation.md).
+
+The safety half was extended one step further than the engine's writer, and it landed:
+
+* `extract_type_grammars` now reads through `discovery_io.read_discovery` and passes the stamp
+  as `artefact=` to `assert_pieces_present`. Before this the producer could join a stale,
+  unstamped discovery to `canonical.db`, every id would resolve, and it would write a WRONG
+  grammar OVER the committed files. That is this finding's own "next person to wire it gets
+  silently wrong music", at the one producer that writes a committed artefact.
+* `device_bars.total_bars` dispatches on schema as `analysis.io.reader.load_any` does: legacy
+  keeps its formula, canonical reads `MAX(tNote.bar)` with junk notes excluded and refuses an
+  unbarred movement through `barring`'s diagnosis. Without it the producer cannot read canonical
+  at all -- `total_bars` was still reading `vPiece`, which canonical deliberately does not expose.
+
+9 new falsifiable checks, each proven red against the un-fixed code -- including the one only
+`artefact=` can catch: a discovery stamped by an EARLIER canonical build, where the unstamped
+check would pass.
+
+Step 1 (re-curating the explicit-id worksets) is moot: work-sets are gone, replaced by
+catalogue-addressed `Slice`. Step 4 stays open behind #0231.

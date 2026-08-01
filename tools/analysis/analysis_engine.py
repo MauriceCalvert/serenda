@@ -76,9 +76,11 @@ FLAGS: tuple[tuple[str, str], ...] = (
      "`dossier` renderer is a tools/ entry point, so neither is inside the measured tree at all.)"),
     ("src/analysis/device/discovery_io.py",
      "its WRITE half is exercised -- phase 6 emits detected_raw.json through write_discovery, "
-     "stamped with the corpus the ids came from (#0201). Its READ half is not: load_decorated "
-     "needs a decorated .txt set, and both paths are caller arguments with no default, so "
-     "nothing reads until a decorate pass is run against canonical.db."),
+     "stamped with the corpus the ids came from (#0201). Neither READ half is, for two "
+     "different reasons: `read_discovery` has a live consumer (extract_type_grammars reads "
+     "the stamp through it and hands it to the gate), but that consumer is the frozen-artefact "
+     "one this list refuses to wire below; `load_decorated` has no consumer here at all -- it "
+     "needs a decorated .txt set whose path is a caller argument with no default."),
     ("src/analysis/device/device_recover.py",
      "the round-trip acceptance gate: recovers the device chain from a GENERATED .note, so it "
      "needs a composed piece as input rather than a corpus read. Driven by "

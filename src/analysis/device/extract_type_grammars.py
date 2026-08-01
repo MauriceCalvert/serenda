@@ -6,15 +6,16 @@ transitions} as FULL-EMPIRICAL mined bigram COUNTS (incl START/END, not tidied) 
 default R (the length knob) + members[] (each member's device PATH, for the lambda fidelity
 dial). ONE executor consumes these. Real mined counts only; nothing invented.
 
-  python -m analysis.device.extract_type_grammars --discovery <path>   # REQUIRED, no default
+  python tools/analysis/extract_type_grammars_cli.py --discovery <path>   # REQUIRED, no default
                                                         # -> data/grammars/device_schedule/<type>.yaml
-  python -m analysis.device.extract_type_grammars --db corpus/canonical.db --discovery <path>
+  python tools/analysis/extract_type_grammars_cli.py --db canonical.db --discovery <path>
 
 The discovery JSON and the DB must describe the SAME corpus: the members[] paths come from
 the discovery while `bars` is read from the DB per piece_id, so the two are joined on that
-id. Ids are portable (a clean-corpus survivor keeps its source row id), which makes the join
-sound -- but a piece filtered OUT of the target corpus is simply absent, so the join is gated
-by `assert_pieces_present` and names what is missing rather than mining a silent subset.
+id. Ids are NOT portable across corpus generations -- a canonical build assigns movement ids
+afresh (spec S13), and a stale id resolves to a DIFFERENT movement rather than failing -- so
+the join is gated on IDENTITY first (the discovery's corpus stamp) and only then on
+MEMBERSHIP, and names what is wrong rather than mining a silent subset.
 
 Reuses analysis.device.device_relations (DRY): the same parse_bars / _span / total_bars / _CORE_DEV as
 the pooled relations pass, so a per-type schedule is exactly the pooled method on that slice.
@@ -22,12 +23,12 @@ the pooled relations pass, so a per-type schedule is exactly the pooled method o
 from __future__ import annotations
 
 import collections
-import json
 import os
 from pathlib import Path
 
 from analysis.device.device_bars import span, total_bars
 from analysis.device.device_relations import _CORE_DEV
+from analysis.device.discovery_io import read_discovery
 from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
 
@@ -126,22 +127,16 @@ def emit(type_name: str, members: list[dict]) -> str:
 
 def build_grammars(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path) -> list[str]:
     """Partition `discovery` by type and write one grammar.yaml per type; return the summary."""
-    assert discovery.is_file(), (
-        f"discovery JSON not found: {discovery}. The committed "
-        f"analysis/discovery/<workset>/discovery_raw.json files were deleted with the corpus "
-        f"rebuild -- their piece ids addressed the retired bach.db and the corpus-provenance "
-        f"gate refuses them. Regenerate one against canonical.db: `python "
-        f"tools/analysis/analyse.py --name <label>` writes "
-        f"src/analysis/runs/<label>/detected_raw.json in the same schema; pass that.")
-    pieces = json.loads(discovery.read_text(encoding="utf-8"))
-    assert pieces, (
-        f"discovery {discovery} holds no pieces. An empty discovery would emit empty grammars "
-        f"over the live data/grammars/device_schedule/ files; re-run the pass that wrote it.")
+    stamp, pieces = read_discovery(discovery)
     conn = open_ro(os.path.join(corpus_dir, db))
-    # The join is discovery.piece_id -> DB. Gate it BEFORE mining: a piece filtered out of
-    # this corpus would otherwise surface downstream as total_bars' 'missing/bad metre'.
+    # The join is discovery.piece_id -> DB, and IDENTITY is checked before membership: on
+    # canonical every stale id RESOLVES (the committed members span 45..1877, vMovement spans
+    # 1..1976), so membership alone would mine a wrong answer rather than fail (#0204). The
+    # stamp the discovery carries is what makes that detectable; an unstamped one is refused
+    # here, which is why this reads through `read_discovery` rather than `json.loads`.
     assert_pieces_present(conn, [int(p["piece_id"]) for p in pieces],
-                          db_label=db, source=f"discovery {discovery.name}")
+                          db_label=db, source=f"discovery {discovery.name}",
+                          artefact=stamp)
     by_type: dict[str, list[dict]] = collections.defaultdict(list)
     for p in pieces:
         path = _core_path(p)
@@ -156,5 +151,17 @@ def build_grammars(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path) 
     for type_name in sorted(by_type):
         out = out_dir / f"{type_name}.yaml"
         out.write_text(emit(type_name, by_type[type_name]), encoding="utf-8")
-        summary.append(f"  {type_name:22s} {len(by_type[type_name]):2d} pieces -> {out.relative_to(_REPO)}")
+        summary.append(f"  {type_name:22s} {len(by_type[type_name]):2d} pieces -> {_shown(out)}")
     return summary
+
+
+def _shown(path: Path) -> str:
+    """Repo-relative inside the checkout, absolute outside it.
+
+    `--out-dir` is a free argument, and writing a regeneration to a SCRATCH dir so the
+    before/after diff can be read before it replaces the live grammars is the sanctioned way
+    to use it. `relative_to` throws on exactly that path, which turned a successful mine into
+    a traceback after the first file was written -- a reporting line must not be able to fail
+    a run whose work is already done.
+    """
+    return str(path.relative_to(_REPO)) if path.is_relative_to(_REPO) else str(path)

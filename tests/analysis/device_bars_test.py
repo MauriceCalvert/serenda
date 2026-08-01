@@ -1,9 +1,19 @@
-"""Falsifiable guards for the device-analyser bar-span helpers (device_bars)."""
+"""Falsifiable guards for the device-analyser bar-span helpers (device_bars).
+
+`total_bars` DISPATCHES on schema (#0204), so it carries two sets of guards: the legacy
+formula against `bach.db` (skipped in a worktree without the corpus), and the canonical
+`MAX(tNote.bar)` read against a synthetic corpus, which runs everywhere.
+"""
 from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
 
 from analysis.device.device_bars import (format_voice_bars, parse_bars, parse_voice_bars, span,
                                           total_bars)
 from analysis.io.corpus_reader import open_ro
+from tests.analysis.provenance_fixture import make_canonical
 
 _BWV846 = 1744  # bach.db piece id: WTC I Prelude 1 in C (the #0155 corrupt-bar case)
 
@@ -31,6 +41,39 @@ def check_total_bars_rebars_corrupt_bwv846(bach_db) -> None:
     conn = open_ro(bach_db)
     n = total_bars(conn, _BWV846)
     assert 20 <= n < 60, f"total_bars(BWV846)={n}; expected ~37 (SELECT MAX(tNote.bar) regressed if ~145)"
+
+
+def check_total_bars_on_canonical_reads_the_corpus_own_barring(tmp_path: Path) -> None:
+    """On canonical the count is READ (`MAX(tNote.bar)`), never re-derived from one metre.
+
+    Discriminating: the fixture carries no `vPiece`, no `tTrack` and no time signature at
+    all, so the legacy formula cannot even execute here -- a dispatch that fell through to
+    it raises OperationalError instead of returning 39.
+    """
+    path = make_canonical(tmp_path / "canonical.db", [7],
+                          notes={7: [(1, False), (20, False), (39, False)]})
+    assert total_bars(open_ro(path), 7) == 39
+
+
+def check_total_bars_on_canonical_ignores_a_junk_note(tmp_path: Path) -> None:
+    """REJECT: a note the loader marked non-sounding must not extend the piece. Bar 99 is
+    junk, so the count is 39; without the tNoteJunk exclusion this returns 99."""
+    path = make_canonical(tmp_path / "canonical.db", [7],
+                          notes={7: [(1, False), (39, False), (99, True)]})
+    assert total_bars(open_ro(path), 7) == 39
+
+
+def check_total_bars_refuses_an_unbarred_canonical_movement(tmp_path: Path) -> None:
+    """REJECT: the movement whose metre map the corpus could not use. `MAX(bar)` over NULLs
+    is NULL, and coercing that to a bar count would invent the very metre `quantise_rebar`
+    withheld -- so it must refuse, naming the movement and the stated cause (#0204)."""
+    path = make_canonical(tmp_path / "canonical.db", [7],
+                          notes={7: [(None, False), (None, False)]}, authority="none")
+    with pytest.raises(AssertionError) as e:
+        total_bars(open_ro(path), 7)
+    msg = str(e.value)
+    assert "movement 7" in msg, f"movement not named: {msg}"
+    assert "no time signature" in msg, f"stated cause not carried: {msg}"
 
 
 def check_parse_voice_bars_keeps_voice_and_bar() -> None:

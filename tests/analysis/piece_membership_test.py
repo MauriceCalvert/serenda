@@ -17,16 +17,18 @@ and silent. Membership cannot see it. So the gate now checks IDENTITY first
   * and the two things that must NOT fail: an unstamped LEGACY read (the untouched
     composer DBs, whose ids are stable) and a matching stamp.
 
+This is the GATE. Whether a given producer actually CALLS it is a separate question with a
+separate answer -- `grammar_gate_test.py` asks it of `extract_type_grammars`, the one
+producer that writes a committed artefact composition then runs on (#0204).
+
 Every check is synthetic (no corpus DB), so they run everywhere rather than skipping.
 """
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
-from analysis.device.extract_type_grammars import build_grammars
 from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
 from analysis.io.corpus_provenance import stamp_of
@@ -123,34 +125,3 @@ def check_canonical_membership_does_not_read_vpiece(tmp_path: Path) -> None:
     with pytest.raises(AssertionError, match="MEMBERSHIP"):
         assert_pieces_present(open_ro(path), [1, 99], db_label="canonical.db",
                               source="fixture", artefact=stamp)
-
-
-def check_extract_type_grammars_gates_before_mining(tmp_path: Path) -> None:
-    """REJECT: a discovery covering a piece the target corpus filtered out.
-
-    Discriminating, not merely raising: ungated, piece 99 reaches `total_bars`, which
-    fails with "missing/bad metre". Requiring the MEMBERSHIP wording rejects that path,
-    so the check fails if the gate is removed OR moved after the mining loop.
-    """
-    db = make_legacy(tmp_path / "fixture.db", [1, 2])
-    discovery = tmp_path / "discovery_raw.json"
-    discovery.write_text(json.dumps([
-        {"piece_id": 1, "mode": "major", "devices": [{"name": "D.imitate", "bars": "1-4"}]},
-        {"piece_id": 99, "mode": "minor", "devices": [{"name": "D.imitate", "bars": "1-4"}]},
-    ]), encoding="utf-8")
-    with pytest.raises(AssertionError) as e:
-        build_grammars(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
-                       out_dir=tmp_path / "out")
-    msg = str(e.value)
-    assert "99" in msg and "MEMBERSHIP" in msg, f"gate did not fire first: {msg}"
-    assert not (tmp_path / "out").exists(), "grammars were written despite the failed gate"
-
-
-def check_empty_discovery_is_rejected(tmp_path: Path) -> None:
-    """REJECT: an empty discovery would emit zero grammars and report success."""
-    db = make_legacy(tmp_path / "fixture.db", [1])
-    discovery = tmp_path / "discovery_raw.json"
-    discovery.write_text("[]", encoding="utf-8")
-    with pytest.raises(AssertionError, match="no pieces"):
-        build_grammars(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
-                       out_dir=tmp_path / "out")

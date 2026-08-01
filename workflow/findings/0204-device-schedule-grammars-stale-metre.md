@@ -154,3 +154,47 @@ from the authoritative per-change map, and refuse a NULL with the barring diagno
 
 Still ear-gated: regenerating replaces the grammar composition runs on. But the STAMPING half
 of [[0201]] is not, and landing it closes the misjoin hazard above without touching a note.
+
+## ATTEMPTED 2026-08-01 -- regeneration completed, measured, and REFUSED; two corrections to this finding
+
+The regeneration was run end-to-end against `canonical.db` to a SCRATCH directory and measured.
+`data/grammars/device_schedule/` was never written and is byte-identical to HEAD.
+
+**Blocked by [#0231](0231-detect-cannot-emit-d-modulate-so-a-mined-grammar-disables-modulation.md).**
+Phase 6's DETECT pass cannot emit `D.modulate`, which `base_recipes.yaml` makes the only device
+carrying `harmony: {op: modulate}`. A grammar mined through it removes the key journey from
+every piece: 54 of 60 sweep points modulated before, 0 after. Every fault count IMPROVED
+(17 -> 12 errors) -- which is the trap, being the arithmetic of a simpler one-key piece, not
+evidence of better music.
+
+### Correction 1: `Member.bars` is INERT, so the Impact section is wrong
+
+This finding calls `members[].bars` "the lambda fidelity dial ... a member claiming 234 bars for
+a 39-bar piece misprices that dial". At the code level that is false: `grammar_load` parses and
+validates `bars`, and **no runtime path reads it** -- `walk.py`'s `_degenerate` uses only
+`member.path`, and `prelude_fortspinnung.yaml` sets `schedule_lambda 1.0`, at which `members[]`
+is not consulted at all. The stale values cost **zero notes** today.
+
+The defect is real but it is DATA HONESTY and the misjoin hazard, not a mispriced dial. What a
+regeneration would actually replace is `schedule.start` / `transitions` -- which is why it is
+ear-gated.
+
+### Correction 2: the bars delta cannot be reproduced as filed, and the naive formula is confirmed wrong
+
+The per-piece before/after (piece 1798: 234 vs 39) is not measurable: the corpus re-keyed, so
+the member set changed entirely -- 0 ids in common, committed 45..1877 against regenerated
+1112..1666. What IS measurable: the new numbers are real bar counts (range 12..205, median 56)
+and the committed set's pathological tail (673, 466, 403, 369, 294) is gone.
+
+And this finding's own correction is confirmed exactly: `MAX(tNote.bar)` versus the naive
+`MAX(rawOffset)//bar_len+1` agrees on 69 of 77 movements and disagrees on **precisely the 8 that
+carry `tMovementMetre` change rows** (BWV 856 92-vs-38, 853 128-vs-99, 885 105-vs-84, and five
+more). Zero false disagreements.
+
+### A separate defect found in the slice
+
+12 of the 77 ordinal-1 movements are FUSED prelude+fugue encodings that `canonical_select`
+PREFERRED over prelude-only ones. BWV 856 has three competing encodings for `(work, ordinal 1)`
+-- two preludes alone (ids 1113, 1582) and one whole Prelude-and-Fugue in a single file (id 1115,
+1617 notes, metre changing to the fugue's 3/8) -- and the S6 quality vector picked the fused one.
+Same on BWV 853/854/855/864/865/866/885. Worth its own finding; it corrupts any prelude slice.

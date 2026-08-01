@@ -1,14 +1,33 @@
 """Bar-span helpers for the device-analyser Part-3 relations.
 
 `parse_bars` turns a free-form discovered 'bars' string into a set of bar numbers;
-`span` is its (min, max); `total_bars` is the piece's real bar count from offset + metre
-(tNote.bar is unreliable, #0155). Split out of `device_relations` to keep it within the
-M008 size cap; imported by `device_relations` and `extract_type_grammars`.
+`span` is its (min, max); `total_bars` is the piece's real bar count. Split out of
+`device_relations` to keep it within the M008 size cap; imported by `device_relations`
+and `extract_type_grammars`.
+
+`total_bars` DISPATCHES ON SCHEMA, the same choice `analysis.io.reader.load_any` makes and
+for the same reason -- the two corpora answer "how many bars" from different authorities:
+
+  * LEGACY (`vPiece`): `MAX(Offset) // bar_len + 1` from the piece's ONE stated metre,
+    because `tNote.bar` there is unreliable (#0155 -- bach.db stores 145 for a ~35-bar
+    BWV846). That is the formula the legacy decorate/rebar pass used, so the derived count
+    stays consistent with the discovered bar numbers;
+  * CANONICAL: `MAX(tNote.bar)`, because the corpus rebars from a MIDI-authoritative
+    per-change metre map and 732 `tMovementMetre` rows make a single-`bar_len` formula
+    wrong BY CONSTRUCTION on every movement whose metre changes (#0204). The reliability
+    that condemned `tNote.bar` on bach.db is a property of that build, not of the column.
+
+A canonical movement the corpus declined to bar is REFUSED with `barring`'s own diagnosis
+rather than counted: `MAX(bar)` over NULLs is NULL, and coercing that to a bar count would
+invent exactly the metre `quantise_rebar` withheld.
 """
 from __future__ import annotations
 
 import re
 import sqlite3
+
+from analysis.io.barring import assert_barrable
+from analysis.io.corpus_provenance import is_canonical_schema
 
 
 def parse_voice_bars(s: object) -> list[tuple[str | None, int]]:
@@ -77,15 +96,43 @@ def span(item: dict) -> "tuple[int, int] | None":
     return (min(bs), max(bs)) if bs else None
 
 
-def total_bars(conn: sqlite3.Connection, pid: int) -> int:
-    """The piece's real bar count. tNote.bar is unreliable (#0155 -- e.g. BWV846 stores
-    145 for a ~35-bar piece), so derive the last onset's bar from the quantised Offset +
-    the initial metre, the SAME formula the decorate/rebar pass uses
-    (bar = floor(offset / bar_len) + 1), so chronology stays consistent with the
-    discovered bar numbers."""
+# The canonical count: the corpus's OWN bar numbering, junk notes excluded (a note that
+# should not sound must not extend the piece -- the same exclusion `canonical_reader`
+# makes). Membership is the foreign key `tNote.actuator -> tActuator.movement` (E3).
+_CANONICAL_BARS_SQL = """
+    SELECT MAX(n.bar) FROM tNote n
+    JOIN tActuator a ON a.ID = n.actuator
+    LEFT JOIN tNoteJunk j ON j.note = n.ID
+    WHERE a.movement = :m AND j.note IS NULL
+"""
+
+
+def _legacy_total_bars(conn: sqlite3.Connection, pid: int) -> int:
+    """Derive the last onset's bar from the quantised Offset + the single stated metre --
+    the SAME formula the legacy decorate/rebar pass uses (bar = floor(offset / bar_len) +
+    1), so chronology stays consistent with the discovered bar numbers."""
     hdr = conn.execute("SELECT TimeNum, TimeDen FROM vPiece WHERE ID=:p", {"p": pid}).fetchone()
     assert hdr and int(hdr[0]) > 0 and int(hdr[1]) > 0, f"piece {pid}: missing/bad metre"
     bar_len = int(hdr[0]) / int(hdr[1])
     r = conn.execute("SELECT MAX(n.Offset) FROM tNote n JOIN tTrack t ON n.track=t.ID "
                      "WHERE t.piece=:p", {"p": pid}).fetchone()
     return int((r[0] or 0.0) // bar_len) + 1
+
+
+def _canonical_total_bars(conn: sqlite3.Connection, movement_id: int) -> int:
+    """The movement's own last bar number, read rather than re-derived."""
+    assert_barrable(conn, movement_id)
+    row = conn.execute(_CANONICAL_BARS_SQL, {"m": movement_id}).fetchone()
+    assert row and row[0] is not None, (
+        f"movement {movement_id}: no sounding notes, so it has no bar count. Every note "
+        f"it carries has a tNoteJunk row (the loader marked them non-sounding); a "
+        f"movement that sounds nothing cannot contribute a member to a device grammar.")
+    return int(row[0])
+
+
+def total_bars(conn: sqlite3.Connection, pid: int) -> int:
+    """The piece's (legacy) or movement's (canonical) real bar count -- see the module
+    docstring for why the two are read from different authorities."""
+    if is_canonical_schema(conn):
+        return _canonical_total_bars(conn, pid)
+    return _legacy_total_bars(conn, pid)
