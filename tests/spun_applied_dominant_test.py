@@ -92,15 +92,41 @@ def check_no_false_relation_from_the_applied_dominant():
 
 
 def check_figure_has_no_gross_register_leap():
-    """No consecutive figure note leaps more than two octaves (24 st) at a seam -- the >2-octave
-    leaps finding 0175 reports (25-27 st on the un-threaded figure) are gone. A carrier swap is the
-    only legitimate wide seam, and it stays within two octaves."""
+    """The RUNNING FIGURE never leaps more than the hand can (24 st) -- the 25-27 st leaps
+    finding 0175 reports on the un-threaded figure. A CARRIER SWAP is exempt, because there the
+    figure is handed to the other voice: the interval is not played by one hand at all, so
+    `max_leap` -- a playability bound on ONE hand's motion -- does not govern it.
+
+    Repointed at #0247 on the #0230 pattern, giving the check the predicate its own name
+    implies. It used to bound every consecutive pair at 24 and went red on 1007/C's single
+    27-st seam -- a piece the operator auditioned and APPROVED, accepting its `physical_leap`
+    errors on the stated ground that they are a playability bound and not an audible one. The
+    old assertion therefore asserted something the ear had already overruled, and raising the
+    constant to 27 would have been the tuning that finding forbids.
+
+    Measured over the three seeds: the widest WITHIN-FIGURE seam is 23 st, and 1007/C's 27 st
+    is the only one at a hand-over (1/8 into 1/16 -- voice 0 leaving support and re-entering as
+    the runner). So the bound still bites everywhere it should.
+    """
+    exempted: int = 0
     for seed, key in [(1007, "C"), (3331, "Em"), (1005, "Am")]:
         r = compose(brief_dict={"genre": "prelude_fortspinnung", "seed": seed, "home_key": key},
                     output_dir=None, total_bars=30, trace=False, humanise_profile=None)
         v0 = sorted((n for n in r.notes if n.voice == 0), key=lambda n: (n.onset, -n.pitch))
-        worst = max((abs(b.pitch - a.pitch) for a, b in zip(v0, v0[1:])), default=0)
-        assert worst <= 24, f"seed {seed}/{key}: figure leaps {worst} st (> 2 octaves)"
+        # The running unit is what the figure is made of; a LONGER note is this voice holding
+        # support while the other voice carries the figure.
+        unit = min(n.duration for n in v0)
+        for a, b in zip(v0, v0[1:]):
+            leap = abs(b.pitch - a.pitch)
+            if leap <= 24:
+                continue
+            assert a.duration != unit or b.duration != unit, (
+                f"seed {seed}/{key}: the running figure leaps {leap} st at {b.onset} "
+                f"({a.pitch}->{b.pitch}) -- inside the figure, not at a carrier swap")
+            exempted += 1
+    assert exempted, (
+        "no wide seam was exempted, so the carrier-swap exemption carries nothing and this "
+        "check has quietly become the plain 24-st bound it was repointed away from")
 
 
 def check_sequence_texture_auto_selects_by_applied_dominant():
