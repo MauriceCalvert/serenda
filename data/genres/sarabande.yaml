@@ -1,7 +1,7 @@
 name:                sarabande
 # genre_taxonomy.md S5.3: a dance occasion over the periodic Form. Slow triple
 # time, weighted second beat. The characteristic beat-2 accent is the dance
-# overlay (dance_idiom_model.md F0084), which is designed but not yet built --
+# overlay (#0134, F0084), which is designed but not yet built --
 # tracked as debt; this preset composes the periodic gait in the sarabande's
 # metre and tempo meanwhile.
 occasion:            sarabande

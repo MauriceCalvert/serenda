@@ -11,7 +11,7 @@ humanisation_intensity: 0.5
 # hornpipe is felt in 2 DOTTED-HALF beats per 3/2 bar (the characteristic cut/
 # hemiola feel), so its felt-beat pulse of ~72 converts to 72 x (dotted-half /
 # quarter) = 72 x 3 = 216 crotchet BPM (#0136; the felt-beat overlay,
-# dance_idiom_model.md S5, is the deferred #0134 build).
+# the felt-beat conversion, is the deferred #0134 build).
 tempo:               216
 default_affect:      Freude
 metre:               [3, 2]

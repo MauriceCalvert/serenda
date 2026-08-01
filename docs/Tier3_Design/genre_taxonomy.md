@@ -240,7 +240,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | canzona | imitative | imitative | imitative, sectional | dialogue | ⬜ | ≈ YAML (sectional variant later) |
 | canon | imitative | **canon** | canon, imitative | strict dialogue (fixed distance/interval) | ⬜ | SHIPPED (0136): its own Form -- the comes is DERIVED, not composed |
 | sinfonia | imitative | imitative | imitative | dialogue | 🔒 | 3-voice → Forces OOS; parks with the constraint named |
-| allemande | dance | periodic | periodic | brisé / walking | ⬜ | dance overlay designed (dance_idiom_model.md) |
+| allemande | dance | periodic | periodic | brisé / walking | ⬜ | dance overlay designed (#0134) |
 | courante | dance | periodic | periodic | brisé, hemiola | ⬜ | overlay |
 | sarabande | dance | periodic | periodic | chordal / brisé, beat-2 accent | ⬜ | overlay (F0084 accent) |
 | minuet | dance | periodic | periodic | chordal / brisé | ✅ | the built periodic exemplar |
@@ -336,7 +336,7 @@ The load-bearing migration; honours genre_pluralism.md §6.
 All ≈-YAML occasions, plus the two structural additions.
 
 - **Dances as occasions** (members-as-occasions, grouped `dance`), over the
-  periodic Form + the dance overlay (dance_idiom_model.md, findings F0083–F0086):
+  periodic Form + the dance overlay (#0134; findings F0083–F0086):
   allemande, courante, sarabande, gavotte, bourrée, passepied, loure, rigaudon,
   hornpipe. **gigue** binds the **imitative** Form (its fugal tell).
 - **Imitative occasions:** fughetta, ricercar, capriccio, canzona, canon.
@@ -416,9 +416,12 @@ The last milestone; unlocks mixed-idiom occasions and the operator's
   axis).
 - `composition_model_registry.md` — drop `fortspinnung` from the model set
   after Phase 1.
-- `dance_idiom_model.md` — reconcile "dance is not a genre" with "dance members
+- The dance overlay — reconcile "dance is not a genre" with "dance members
   are occasions": the dance name is an **occasion**; its metric-rhythmic profile
-  stays the overlay **mechanism**.
+  stays the overlay **mechanism**. The design note that carried this
+  (`dance_idiom_model.md`) was pruned with the rest of the retired Tier-3 notes at
+  `6d27e2b8`; the surviving statement of the overlay, RE-SCOPED to the standing
+  2-voice rule, is [#0134](../../workflow/findings/0134-dance-overlay-not-wired.md).
 - The MEMORY index entries for the fortspinnung threads gain a pointer to this
   plan.
 
@@ -437,8 +440,9 @@ The last milestone; unlocks mixed-idiom occasions and the operator's
 ---
 
 *Parents:* [genre_pluralism.md](genre_pluralism.md) (the Form axis + §6
-fortspinnung ruling), [dance_idiom_model.md](dance_idiom_model.md) (the dance
-overlay), [composition_model_registry.md](composition_model_registry.md) (the
+fortspinnung ruling), [#0134](../../workflow/findings/0134-dance-overlay-not-wired.md)
+(the dance overlay -- its design note was pruned at `6d27e2b8`),
+[composition_model_registry.md](composition_model_registry.md) (the
 registry this plan prunes). *Originating bug:* the `fortspinnung` genre's grand
 form dropped the singing broken chords the operator heard from the tower's
 static broken-bass — resolved at Phase 2.
