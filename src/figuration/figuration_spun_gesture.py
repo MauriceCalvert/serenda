@@ -31,7 +31,8 @@ from common.domain import (
 from common.range_guard import assert_in_range
 from figuration._emit import spell_and_emit
 from figuration._skeleton import key_pos_midi
-from figuration.figuration_span_frame import _LineRoles, _line_roles
+from common import voice_layout
+from figuration.figuration_span_frame import SpanRoles, span_roles
 from figuration.figuration_spun_bar import _bar_fig_notes, _thread_bar_octave
 from figuration.figuration_spun_carry import (
     EMPTY_SPUN_CARRY,
@@ -85,7 +86,8 @@ def render_spun_span(
         "without its planner draw. Fix the planner."
     )
     cell = spec.spun_cell
-    roles: _LineRoles = _line_roles(spec)
+    roles: SpanRoles = span_roles(
+        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     frame_key: str = spec.from_key
     pos_midi = key_pos_midi(frame_key)
     up, down = _cell_reach(cell.intervals)

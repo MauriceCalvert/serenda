@@ -21,7 +21,8 @@ from fractions import Fraction
 from common.constants import BASS_IDIOM_PEDAL_LEAP
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Note, Scoring
 from common.range_guard import assert_in_range
-from figuration.figuration_span_frame import _LineRoles, _line_roles
+from common import voice_layout
+from figuration.figuration_span_frame import SpanRoles, span_roles
 from figuration.spun_thread_bass import render_thread_bass
 from figuration.spun_thread_figure import RawMidi, leap_arch, thread_bar_figure
 from theory.grid_harmony import slot_at
@@ -58,7 +59,8 @@ def _render_spun_thread_span(
         "fort-zone spin model (spin_model_from_subject_pair) and carry it on the spec (A005); "
         "an empty model means the executor ran without its planner draw. Fix the planner."
     )
-    roles: _LineRoles = _line_roles(spec)
+    roles: SpanRoles = span_roles(
+        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     key_pc, mode = parse_key(spec.from_key)
     fig_inst = scoring.assignments[roles.fig_voice]
     bass_inst = scoring.assignments[roles.walk_voice]

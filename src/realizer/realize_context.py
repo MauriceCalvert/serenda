@@ -57,7 +57,7 @@ class RealizeRoles:
     inst_high: int
     runner_voice: int                   # the voice index carrying the run (fig_voice)
     holder_voice: int                   # the companion voice index (walk_voice)
-    lead_is_upper: bool                 # from figuration_span_frame._line_roles (L004)
+    lead_is_upper: bool                 # from figuration_span_frame.span_roles (L004)
 
 
 @dataclass(frozen=True)

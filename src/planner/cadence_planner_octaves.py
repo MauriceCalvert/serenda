@@ -13,6 +13,8 @@ from pathlib import Path
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common.constants import PIECE_MAX_SPACING_SEMITONES
 from common.domain import DramaturgicArc, Scoring
+from common import voice_layout
+from common.voice_layout import VoiceLayout
 from planner import arc_planner, entry_planner
 
 # Final templates whose soprano is a LONG stepwise descent to the tonic (P3): they
@@ -117,9 +119,11 @@ def _octaves_for(
         name=template_name,
         metre=metre,
     )
-    voices: list[int] = sorted(scoring.assignments)
-    soprano_voice: int = voices[0]
-    bass_voice: int = voices[-1]
+    # The close's two lines are a REGISTER pair (a cadence has no lead concept), so
+    # they come from the canonical layout rather than a re-spelled sort (#0156).
+    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
+    soprano_voice: int = layout.top
+    bass_voice: int = layout.bass
     octaves: dict[int, list[int]] = {}
 
     # #0038: bound the RUNNING soprano-bass span across the close, not

@@ -25,6 +25,8 @@ from common.constants import (
     TRILL_WRITTEN_OUT_TEMPLATES,
 )
 from common.domain import CadenceSpec, HarmonicGrid, Note, Scoring
+from common import voice_layout
+from common.voice_layout import VoiceLayout
 from theory.grid_harmony import spell_lines
 from theory.harmony import (
     MAJOR_SCALE_ST,
@@ -297,8 +299,11 @@ def render_cadence(
         f"spans {template.bars} bar(s) -- planner and template disagree"
     )
 
-    soprano_voice: int = min(spec.octaves)
-    bass_voice: int = max(spec.octaves)
+    # The renderer holds no scoring here, only the voices the planner seated octaves
+    # for -- so the register pair comes from a layout over THOSE indices (#0156).
+    close_layout: VoiceLayout = voice_layout.from_present(indices=spec.octaves)
+    soprano_voice: int = close_layout.top
+    bass_voice: int = close_layout.bass
 
     soprano_degrees, bass_degrees, sop_octaves, bass_octaves = (
         _substitute_degrees_octaves(

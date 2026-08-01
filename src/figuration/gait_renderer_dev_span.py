@@ -29,6 +29,7 @@ from episode.solver_types import (
     SolverConfig,
     load_solver_config,
 )
+from common import voice_layout
 from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from figuration.gait_renderer_bass import _seam_bass_position
@@ -216,7 +217,7 @@ def render_gait_development(
     gait walk (a pure function of grid + variant); the solver is deterministic; no
     RNG on this render path."""
     mel_voice: int = spec.lead_voice
-    bass_voice: int = 1 - mel_voice
+    bass_voice: int = voice_layout.from_scoring(scoring=scoring).bass
     mel_inst = scoring.assignments[mel_voice]
     bass_inst = scoring.assignments[bass_voice]
     variant: GaitVariant | None = spec.gait_variant

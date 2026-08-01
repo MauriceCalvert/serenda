@@ -23,7 +23,7 @@ from figuration.rhythm_budget import (
     harmonic_tension,
 )
 from figuration._skeleton import PosMidi
-from figuration.figuration_span_frame import _LineRoles, _bar_base_positions
+from figuration.figuration_span_frame import SpanRoles, _bar_base_positions
 from figuration.figuration_walk_line import (
     _bass_line_pos,
     _walk_bass_pitches,
@@ -37,7 +37,7 @@ from theory.metre import is_strong_beat_onset
 def _next_anchor_pos(
     bar: int,
     spec: FigurationSpec,
-    roles: _LineRoles,
+    roles: SpanRoles,
     scoring: Scoring,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid,
@@ -119,7 +119,7 @@ def _coalesce_walk_notes(
 def _bar_walk_notes(
     bar: int,
     spec: FigurationSpec,
-    roles: _LineRoles,
+    roles: SpanRoles,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],

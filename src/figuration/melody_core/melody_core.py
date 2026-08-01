@@ -22,6 +22,7 @@ from common.domain import (
     Scoring,
 )
 from common.range_guard import assert_in_range
+from common import voice_layout
 from figuration._emit import spell_and_emit
 from figuration.melody_core.melody_bass import derive_bass
 from figuration.melody_core.melody_fill import RawNote, fill_line
@@ -55,7 +56,7 @@ def render_melody_core(
     """Render one periodic span as a goal-directed, head-seeded melody over the
     inherited consonant bass -- the same contract as ``render_gait``."""
     mel_voice: int = spec.lead_voice
-    bass_voice: int = 1 - mel_voice
+    bass_voice: int = voice_layout.from_scoring(scoring=scoring).bass
     variant: GaitVariant | None = spec.gait_variant
     assert variant is not None and variant.head_name, (
         "render_melody_core needs a GaitVariant carrying a chosen head; the "

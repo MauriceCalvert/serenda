@@ -34,8 +34,9 @@ from common.domain import (
 )
 from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi, pedal_midi
+from common import voice_layout
 from figuration.figuration_span_frame import (
-    _LineRoles, _bar_base_positions, _imperfect_above, _line_roles,
+    SpanRoles, _bar_base_positions, _imperfect_above, span_roles,
 )
 from figuration.figuration_arpeggio_voicing import (
     RawNote,
@@ -102,7 +103,7 @@ class _PedalCtx:
     bar_length:     Fraction
     metre:          tuple[int, int]
     harmonic_grid:  HarmonicGrid
-    roles:          _LineRoles
+    roles:          SpanRoles
     fig_voice:      int
     walk_voice:     int
     frame_key:      str
@@ -120,7 +121,8 @@ def _pedal_ctx(
     metre: tuple[int, int], harmonic_grid: HarmonicGrid,
 ) -> _PedalCtx:
     """Resolve the span's register roles, figure ladder and fixed pedal pitch once."""
-    roles: _LineRoles = _line_roles(spec=spec)
+    roles: SpanRoles = span_roles(
+        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     frame_key: str = spec.from_key
     ladder: tuple[int, ...] = FIGURATION_CHORD_TONE_LADDER
     peak_indices: tuple[int, ...] = (

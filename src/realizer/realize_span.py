@@ -4,7 +4,7 @@
 pedal-GATHER: the upper voice runs `F.arpeggio` (broken_chord) tiled to the bar budget over a held
 pedal DRONE in the low voice; both voices are spelled ONCE per span (A007) and the opening is
 seam-vetoed against the prior VM span's close. It drives the correct law-checked layers verbatim
-(_line_roles, _bar_base_positions, key_pos_midi, pedal_midi, spell_and_emit, find_pair_parallels)
+(span_roles, _bar_base_positions, key_pos_midi, pedal_midi, spell_and_emit, find_pair_parallels)
 and makes ONLY the middle: which notes, at which values, in which shape.
 """
 from __future__ import annotations
@@ -16,7 +16,8 @@ from fractions import Fraction
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from figuration._emit import RawVoices
 from figuration._skeleton import key_pos_midi, pedal_midi
-from figuration.figuration_span_frame import _LineRoles, _bar_base_positions, _line_roles
+from common import voice_layout
+from figuration.figuration_span_frame import SpanRoles, _bar_base_positions, span_roles
 from tracer import NULL_TRACER, Tracer
 
 from realizer.realize_broken_chord import cadence_arch
@@ -51,7 +52,7 @@ class _SpanCtx:
     bar_length: Fraction
     metre: tuple[int, int]
     harmonic_grid: HarmonicGrid
-    roles: _LineRoles
+    roles: SpanRoles
     realize_roles: RealizeRoles
     locus: Locus
     recipes: dict[str, MinedFigureRecipe]
@@ -64,7 +65,8 @@ def _build_span_ctx(
 ) -> _SpanCtx:
     """Resolve the span's register roles, drone pitch and position axes once."""
     sr = resolved.span_recipes[spec.start_bar]
-    roles = _line_roles(spec=spec)
+    roles = span_roles(
+        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     runner_inst = scoring.assignments[roles.fig_voice]
     holder_inst = scoring.assignments[roles.walk_voice]
     realize_roles = RealizeRoles(

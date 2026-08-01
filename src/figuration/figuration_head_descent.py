@@ -15,7 +15,8 @@ from fractions import Fraction
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from figuration.figuration_chromatic import _spell_chord_tone
-from figuration.figuration_span_frame import _LineRoles, _line_roles
+from common import voice_layout
+from figuration.figuration_span_frame import SpanRoles, span_roles
 from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
 
@@ -41,7 +42,8 @@ def _render_head_descent_span(
         f"the head-descent anacrusis is soprano-led (unaccompanied); lead_role must be 'soprano', "
         f"got {spec.lead_role!r}. Fix the intro spec, not the family."
     )
-    roles: _LineRoles = _line_roles(spec=spec)
+    roles: SpanRoles = span_roles(
+        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     upper: int = roles.fig_voice
     frame_key: str = spec.from_key
     pos_midi: PosMidi = key_pos_midi(key=frame_key)

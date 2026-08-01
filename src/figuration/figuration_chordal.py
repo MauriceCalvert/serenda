@@ -26,7 +26,8 @@ from common.domain import (
     Scoring,
 )
 from figuration.figuration_chromatic import _spell_chord_tone
-from figuration.figuration_span_frame import _LineRoles, _bar_base_positions, _line_roles
+from common import voice_layout
+from figuration.figuration_span_frame import SpanRoles, _bar_base_positions, span_roles
 from figuration._skeleton import PosMidi, key_pos_midi
 from tracer import NULL_TRACER, Tracer
 
@@ -52,7 +53,8 @@ def _render_chordal_span(
         f"the chordal family has no trading figure; lead_role must be 'soprano', "
         f"got {spec.lead_role!r}. Fix the model."
     )
-    roles: _LineRoles = _line_roles(spec=spec)
+    roles: SpanRoles = span_roles(
+        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     upper_voice: int = roles.fig_voice
     lower_voice: int = roles.walk_voice
     frame_key: str = spec.from_key

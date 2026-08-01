@@ -25,6 +25,7 @@ from common.domain import (
     HarmonicSlot,
     Scoring,
 )
+from common import voice_layout
 from figuration._skeleton import key_pos_midi, voice_base_pos
 from figuration.melody_core.melody_skeleton_contour import plan_register_trajectory
 from theory.grid_harmony import slot_at
@@ -113,7 +114,7 @@ def build_frame(
     the texture moves together."""
     mel_voice: int = spec.lead_voice
     mel_inst = scoring.assignments[mel_voice]
-    bass_inst = scoring.assignments[1 - mel_voice]
+    bass_inst = scoring.assignments[voice_layout.from_scoring(scoring=scoring).bass]
     variant: GaitVariant | None = spec.gait_variant
     head_up, head_down = _head_reach(variant=variant)
     # The head's strong/skip notes snap to the nearest chord tone, which can round

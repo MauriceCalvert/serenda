@@ -26,6 +26,7 @@ from common.domain import (
     Note,
     Scoring,
 )
+from common import voice_layout
 from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from figuration.gait_renderer_bass import _gait_bass_pos
@@ -234,7 +235,7 @@ def render_gait(
     singable melody over a light, consonant bass. See the ``gait_renderer``
     module docstring."""
     mel_voice: int = spec.lead_voice
-    bass_voice: int = 1 - mel_voice
+    bass_voice: int = voice_layout.from_scoring(scoring=scoring).bass
     mel_inst = scoring.assignments[mel_voice]
     bass_inst = scoring.assignments[bass_voice]
     variant: GaitVariant | None = spec.gait_variant

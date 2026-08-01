@@ -18,6 +18,8 @@ from common.domain import (
     PairedSkeleton,
     Scoring,
 )
+from common import voice_layout
+from common.voice_layout import VoiceLayout
 from episode.episode_planner_gaps import _key_at_bar
 from episode.episode_planner_octaves import _compute_octaves
 from episode.episode_planner_register import _compute_register
@@ -177,8 +179,11 @@ def _plan_one_episode(
     # 7. Lead of the skeleton's outer pair alternates between the two
     # outer voices, starting at the bottom voice. For two voices that is
     # {1, 0}; for a three-voice consort {2, 0} (the middle voice is
-    # layered, not a skeleton line -- three_voice_texture.md T1b).
-    lead_voice: int = (voice_count - 1) if gap_idx % 2 == 0 else 0
+    # layered, not a skeleton line -- three_voice_texture.md T1b). Both are the
+    # layout's OUTER seats, named rather than re-derived as `voice_count - 1` (#0156);
+    # the lead may be the LOW voice, so it is never collapsed to the top.
+    layout: VoiceLayout = voice_layout.dense(voice_count=voice_count)
+    lead_voice: int = layout.bass if gap_idx % 2 == 0 else layout.top
 
     # 8. Register and octaves
     register: dict[int, tuple[int, int]] = _compute_register(

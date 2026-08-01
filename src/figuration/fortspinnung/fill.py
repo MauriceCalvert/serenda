@@ -31,16 +31,24 @@ the 1-4-5-1 Vordersatz (asserted). Deterministic (A005)."""
 
 from fractions import Fraction
 
-from checker.piece_checker import find_pair_parallels
+from common import voice_layout
 from common.domain import Note
 
 from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.plan import PlanStep
 from figuration.fortspinnung.scale import degree_pc
+from figuration.inner_fill_core import FillUnit, realise_inner_fill
 
-# The two inner fill voices; voices 0 (soprano) and 1 (bass) are the pair.
-FILL_VOICES: tuple[int, int] = (2, 3)
+# How many voices the tower EMITS: the spun soprano/bass pair plus the two inner
+# fills. These are EMIT slots, not register ranks (#0156 LAYER 3): the tower writes
+# the sounding bass at emit 1 and the tenor fills after it, and the output
+# re-registers by pitch. Naming them through the canonical spin frame is what stops
+# a reader taking the highest index for the bass.
+_SPIN_EMIT_VOICES: int = 4
+# The two inner fill voices; emit 0 (soprano) and emit 1 (bass) are the pair.
+FILL_VOICES: tuple[int, ...] = voice_layout.dense(
+    voice_count=_SPIN_EMIT_VOICES).spin_frame().fill_slots
 # The Vordersatz progression these realizations are voiced for (scale degrees).
 _VORDERSATZ_DEGREES: tuple[int, ...] = (1, 4, 5, 1)
 # Each fill level as (voice, per-chord scale-degree) inner lines. ``triad``'s two
@@ -91,26 +99,6 @@ def _notes(events: list[PeriodEvent]) -> list[Note]:
                  degree=0) for e in events]
 
 
-def _choose_fill_midi(
-    *, ps: PlanStep, pattern_degree: int, anchor: int, onset: Fraction,
-    span: Fraction, voice: int, emitted_v: list[PeriodEvent],
-    others: list[list[Note]], placed: set[int],
-) -> int | None:
-    """The fill tone this voice sounds under one chord, or None (it rests): the
-    patterned chord tone first, then the other triad members (a fuller realizer),
-    each seated in the tenor and vetoed by ``find_pair_parallels`` (across rests)
-    against every stream in ``others``. Never doubles a sibling's pitch (``placed``);
-    the first candidate that clears wins, else None."""
-    for deg in _fill_degrees(ps.step.degree, pattern_degree):
-        midi: int = _seat_near(degree_pc(ps.key_pc, ps.mode, deg), anchor)
-        if midi in placed:
-            continue
-        seq: list[Note] = _notes(emitted_v + [PeriodEvent(onset, span, midi, voice)])
-        if all(not find_pair_parallels(o, seq) for o in others):
-            return midi
-    return None
-
-
 def vordersatz_fill(
     *, level: str, vordersatz: tuple[PlanStep, ...], onsets: tuple[Fraction, ...],
     spans: tuple[Fraction, ...], reg: RegisterProfile,
@@ -123,7 +111,11 @@ def vordersatz_fill(
     other fill voice: a tone that would complete a parallel perfect steps to
     another triad member, or omits (rests that chord) if none clears.
     ``voice0``/``voice1`` are the rendered soprano/bass streams. ``none`` returns
-    no events (the bare statement)."""
+    no events (the bare statement).
+
+    The loop itself is the SHARED ``inner_fill_core`` (A007); this function supplies
+    only what the Vordersatz needs -- the patterned contrary-motion degree per (voice,
+    chord), a FIXED tenor anchor, and the soprano/bass/sibling veto set."""
     assert level in _FILL_LEVELS, (
         f"vordersatz_fill level must be one of {list(FILL_LEVELS)}, got {level!r}"
     )
@@ -137,27 +129,31 @@ def vordersatz_fill(
     non_solo: list[tuple[PlanStep, Fraction, Fraction]] = [
         (ps, o, s) for ps, o, s in zip(vordersatz, onsets, spans) if not ps.solo
     ]
-    degrees: tuple[int, ...] = tuple(ps.step.degree for ps, _o, _s in non_solo)
+    steps: list[PlanStep] = [ps for ps, _o, _s in non_solo]
+    degrees: tuple[int, ...] = tuple(ps.step.degree for ps in steps)
     assert degrees == _VORDERSATZ_DEGREES, (
         f"the fill realizes the {list(_VORDERSATZ_DEGREES)} (I-IV-V-I) Vordersatz; "
         f"got degrees {list(degrees)} -- a different vordersatz engine needs its "
         f"own inner-voice realization (never silently mis-voiced)"
     )
     anchor: int = reg.bass_anchor + _TENOR_LIFT
-    fixed: dict[int, list[Note]] = {0: _notes(voice0), 1: _notes(voice1)}
-    emitted: dict[int, list[PeriodEvent]] = {v: [] for v, _degs in lines}
-    events: list[PeriodEvent] = []
-    for chord, (ps, onset, span) in enumerate(non_solo):
-        placed: set[int] = set()   # sibling midis this chord -- never doubled in unison
-        for v, degs in lines:
-            others: list[list[Note]] = [fixed[0], fixed[1]] + [
-                _notes(emitted[ov]) for ov in emitted if ov != v]
-            midi: int | None = _choose_fill_midi(
-                ps=ps, pattern_degree=degs[chord], anchor=anchor, onset=onset,
-                span=span, voice=v, emitted_v=emitted[v], others=others, placed=placed)
-            if midi is not None:
-                event = PeriodEvent(onset, span, midi, v)
-                events.append(event)
-                emitted[v].append(event)
-                placed.add(midi)
-    return events
+    fixed: list[list[Note]] = [_notes(voice0), _notes(voice1)]
+    patterns: dict[int, tuple[int, ...]] = {v: degs for v, degs in lines}
+    fill_voices: tuple[int, ...] = tuple(v for v, _degs in lines)
+    units: list[FillUnit] = [
+        FillUnit(onset=o, span=s, degree=ps.step.degree) for ps, o, s in non_solo]
+
+    def _degrees(*, unit: FillUnit, index: int, voice: int) -> tuple[int, ...]:
+        return _fill_degrees(unit.degree, patterns[voice][index])
+
+    def _seat(*, unit: FillUnit, index: int, degree: int,
+              prev_midi: int | None) -> int | None:
+        ps: PlanStep = steps[index]
+        return _seat_near(degree_pc(ps.key_pc, ps.mode, degree), anchor)
+
+    def _veto(*, voice: int, emitted: dict[int, list[Note]]) -> list[list[Note]]:
+        return fixed + [emitted[ov] for ov in fill_voices if ov != voice]
+
+    return [PeriodEvent(p.onset, p.span, p.midi, p.voice) for p in realise_inner_fill(
+        units=units, fill_voices=fill_voices, degrees_for=_degrees,
+        seat=_seat, veto_against=_veto)]

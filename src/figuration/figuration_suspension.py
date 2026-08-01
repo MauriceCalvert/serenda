@@ -41,7 +41,8 @@ from fractions import Fraction
 from common.constants import FIGURATION_FIGURE_NOTE_VALUE
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from figuration._skeleton import PosMidi, key_pos_midi
-from figuration.figuration_span_frame import _LineRoles, _line_roles
+from common import voice_layout
+from figuration.figuration_span_frame import SpanRoles, span_roles
 from tracer import NULL_TRACER, Tracer
 
 # The bass sits a diatonic SIXTH (5 steps) below the 7-6 upper; the 2-3 upper sits
@@ -179,18 +180,17 @@ def _render_suspension_span(
         f"the suspension-chain family has no trading figure; lead_role must be "
         f"'soprano', got {spec.lead_role!r}. Fix the model."
     )
-    roles: _LineRoles = _line_roles(spec=spec)
+    roles: SpanRoles = span_roles(
+        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     upper_voice: int = roles.fig_voice
     lower_voice: int = roles.walk_voice
     pos_midi: PosMidi = key_pos_midi(key=spec.from_key)
-    tops: list[int] = [
-        _top_pos(pos_midi=pos_midi,
-                 upper_high=scoring.assignments[upper_voice].sounding_high,
-                 degree_offset=d)
-        for d in _SEGMENT_TOP_DEGREES
-    ]
     plan: list[tuple[int, bool, int]] = _chain_plan(
-        tops=tops, bars=spec.bars, pos_midi=pos_midi,
+        tops=[_top_pos(pos_midi=pos_midi,
+                       upper_high=scoring.assignments[upper_voice].sounding_high,
+                       degree_offset=d)
+              for d in _SEGMENT_TOP_DEGREES],
+        bars=spec.bars, pos_midi=pos_midi,
         bass_low=scoring.assignments[lower_voice].sounding_low,
     )
     span_start: Fraction = (spec.start_bar - 1) * bar_length

@@ -17,6 +17,8 @@ from common.domain import (
     Note,
     Scoring,
 )
+from common import voice_layout
+from common.voice_layout import VoiceLayout
 from episode.render_grids import _pl_to_midi
 from episode.render_types import RepetitionResult
 from theory.grid_harmony import spell_lines
@@ -58,11 +60,12 @@ def _degrees_to_notes(
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
 
     # The skeleton's two lines ride the outer pair the planner recorded in
-    # opening_octave; the follower is its opposite member (1 - leader).
-    _pair: list[int] = sorted(spec.opening_octave)
+    # opening_octave; the follower is its opposite OUTER member -- the canonical
+    # `other_outer`, not a re-spelled `1 - leader` (#0156).
+    pair_layout: VoiceLayout = voice_layout.from_present(indices=spec.opening_octave)
     for rep_idx, rep in enumerate(results):
         leader_v: int = leader_voices[rep_idx]
-        follower_v: int = _pair[0] + _pair[-1] - leader_v
+        follower_v: int = pair_layout.other_outer(voice=leader_v)
 
         lines: list[tuple[int, tuple[tuple[Fraction, Fraction], ...],
                           tuple[int, ...], int, int]] = [

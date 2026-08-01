@@ -45,6 +45,7 @@ from common.domain import (
     Note,
     Scoring,
 )
+from common import voice_layout
 from figuration.gait_renderer import _strong_beat_offsets
 from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi
@@ -101,7 +102,7 @@ def render_variation(
     which matters where the dominant-prep override moves the ground under that
     seam (the final cycle's lead-in to the cadence)."""
     mel_voice: int = spec.lead_voice
-    bass_voice: int = 1 - mel_voice
+    bass_voice: int = voice_layout.from_scoring(scoring=scoring).bass
     frame_key: str = spec.from_key
     mel_inst = scoring.assignments[mel_voice]
     bass_inst = scoring.assignments[bass_voice]

@@ -24,7 +24,8 @@ from common.domain import (
     Scoring,
 )
 from figuration.figuration_chromatic import _spell_chord_tone
-from figuration.figuration_span_frame import _LineRoles, _bar_base_positions, _line_roles
+from common import voice_layout
+from figuration.figuration_span_frame import SpanRoles, _bar_base_positions, span_roles
 from figuration._skeleton import PosMidi, key_pos_midi
 from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
@@ -60,7 +61,8 @@ def _render_walk_span(
         f"the walking_bass family has a held upper, not a trading figure; "
         f"lead_role must be 'soprano', got {spec.lead_role!r}. Fix the model."
     )
-    roles: _LineRoles = _line_roles(spec=spec)
+    roles: SpanRoles = span_roles(
+        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     upper_voice: int = roles.fig_voice     # the held chord tone (high)
     lower_voice: int = roles.walk_voice    # the walking bass (low)
     frame_key: str = spec.from_key
@@ -80,8 +82,8 @@ def _render_walk_span(
         # The next bar's root (for the walk target); the last bar walks toward its
         # own root (a settled close, no leap into a bar that does not exist).
         next_bar: int = min(bar + 1, last_bar)
-        next_start: Fraction = (next_bar - 1) * bar_length
-        next_slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=next_start)
+        next_slot: HarmonicSlot = slot_at(
+            grid=harmonic_grid, onset=(next_bar - 1) * bar_length)
         _n, _u, next_lower_pos = _bar_base_positions(
             bar=next_bar, roles=roles, scoring=scoring, bar_length=bar_length,
             harmonic_grid=harmonic_grid, frame_key=frame_key,

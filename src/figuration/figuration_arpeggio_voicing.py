@@ -30,7 +30,7 @@ from figuration.rhythm_budget import (
 )
 from figuration._skeleton import PosMidi
 from figuration.figuration_span_frame import (
-    _LineRoles,
+    SpanRoles,
     _bar_base_positions,
     _imperfect_above,
 )
@@ -126,7 +126,7 @@ class _BarVoicing:
 
 def _bar_voicing(
     bar: int,
-    roles: _LineRoles,
+    roles: SpanRoles,
     scoring: Scoring,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid,

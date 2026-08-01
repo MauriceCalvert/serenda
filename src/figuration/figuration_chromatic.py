@@ -20,10 +20,11 @@ from common.domain import (
     Note,
     Scoring,
 )
+from common import voice_layout
 from figuration.figuration_span_frame import (
-    _LineRoles,
+    SpanRoles,
     _bar_base_positions,
-    _line_roles,
+    span_roles,
     fig_register_target,
 )
 from figuration._skeleton import PosMidi, key_pos_midi
@@ -134,7 +135,8 @@ def _render_chromatic_span(
         f"lead_role must be 'soprano', got {spec.lead_role!r} -- only the "
         f"arpeggio family trades (finding #0072). Fix the figuration model."
     )
-    roles: _LineRoles = _line_roles(spec=spec)
+    roles: SpanRoles = span_roles(
+        spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     upper_voice: int = roles.fig_voice
     lower_voice: int = roles.walk_voice
     frame_key: str = spec.from_key

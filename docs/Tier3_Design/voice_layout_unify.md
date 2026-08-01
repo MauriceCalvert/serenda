@@ -1,6 +1,13 @@
 # Voice-Layout Unify — canonical `VoiceLayout` + one inner-fill core
 
-**Status:** design for sign-off (2026-07-11). Parked (operator: "hold, file as todo").
+**Status:** BUILT (2026-08-01), byte-neutral. Steps 1-5 and 8-18 landed as designed;
+`src/common/voice_layout.py` is the canonical REGISTER source, `SpanRoles` the ROLE
+layer over it, and `src/figuration/inner_fill_core.py` the one fill loop. Acceptance
+was a note-for-note compose sweep over every genre preset at two seeds in ONE
+checkout: no note moved. **Steps 6, 7 and 19 did NOT land** — see "What did not land"
+below; they are behavioural or moot, not forgotten.
+
+Originally a design for sign-off (2026-07-11), parked (operator: "hold, file as todo").
 Product of a 7-agent mapping/design pass over the whole codebase (finding #0156). The
 smell: "which voice INDEX plays which ROLE" (figure/soprano/top, bass/bottom, inner/fill,
 lead, follower) is re-derived **inconsistently** across figuration, periodic, episode,
@@ -123,6 +130,49 @@ fill unification lands **independently of and before** any fortspinnung re-index
   one emit index (incl. the 846 dyad); the ta-da-DAAH final writes only emit 0/1 in a vc4
   piece. A monophonic layout can't represent a chord-on-one-index — leave to the output's
   pitch-split, do NOT force onto `layout.bass`.
+
+## As-built deviations from the plan
+
+- **Step 3 needed no `held_inner` branch.** `span_roles` seats the walk on `layout.bass`
+  unconditionally, so at vc3 the walk is already voice 2 and the inner seat is free; the
+  arpeggio simply asks `layout.inner[0]` for its fill (asserting a free inner seat
+  exists). The `replace(roles, walk_voice=_BASS_VOICE)` hack dissolved as designed, and
+  `figuration_inner_fill`'s hardcoded `INNER_FILL_VOICE = 1` / `_BASS_VOICE = 2` are gone
+  — the three indices are parameters now.
+- **`_LineRoles` -> `SpanRoles` and `_line_roles` -> `span_roles` are public**, and the
+  15 span renderers pass `layout=voice_layout.from_scoring(scoring=scoring)`. Where the
+  layout is read once the call is inlined rather than bound to a throwaway local (M008).
+- **`_EpisodeContext` carries the layout itself**, with `top_voice`/`bottom_voice` as
+  properties and `pair_other` delegating to `other_outer`, so the eight reader sites are
+  untouched and the episode's `== 0` top-voice tests became `== ctx.top_voice`.
+- **`other_outer` asserts an outer-pair argument.** That is what makes it a real
+  unification rather than a renamed subtraction — and it is why `entry_planner_build`
+  stays out (below).
+
+## What did not land, and why
+
+- **Step 6 (the `figuration_checker` walk fix) — DELIBERATELY OUT OF SCOPE.** It is the
+  one non-byte-identical change in the plan, and the config it unblocks (the vc3
+  held-inner `wtc_prelude`) is not a composition target under the standing 2-voice rule
+  (2026-07-17). `figuration_checker.py` therefore still derives the walk as
+  `1 - figure_voice`; at the shipping vc2 that agrees with `SpanRoles.walk_voice`, and at
+  vc3 held-inner it still stalls. The canonical source it needs now exists, so the fix is
+  a two-line change plus its both-ways fixtures whenever the operator wants vc3.
+- **Step 7 (the `wtc_prelude.yaml` doc comment) — MOOT.** The preset now declares
+  `voice_count: 2` and its comment says "2 voices (figure + bass)", which is accurate.
+  There is no 3-voice comment left to fix.
+- **Step 19 (the fortspinnung re-index) — DELIBERATELY OUT OF SCOPE**, as the design
+  already marks it: optional, audition-gated, and only byte-safe in audio if
+  `harpsichord4.yaml`'s LH mix seat moves in lockstep. Option A shipped instead: the EMIT
+  convention is now NAMED (`VoiceLayout.spin_frame()` / `SpinFrame`), and
+  `fortspinnung/fill.py` derives `FILL_VOICES` from it rather than hardcoding `(2, 3)`.
+- **`entry_planner_build.py` — NOT migrated, on purpose.** Its `_opposite` looks like
+  `other_outer`, but its lead may be an INTERIOR voice (a development entry can lead from
+  the middle) and it falls back to the top voice in that case. `other_outer` asserts an
+  outer-pair lead by design, so routing this site through it would turn a supported case
+  into a crash. The duplication there is apparent, not real.
+- **`surface/surface_continuo.py`'s own `_BASS_VOICE = 2`** is a 4-voice surface-algebra
+  constant outside this finding's scope list; untouched.
 
 ## Risks
 

@@ -16,7 +16,8 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument, Scoring
 from figuration._skeleton import voice_base_fits, voice_base_pos
-from figuration.figuration_span_frame import _LineRoles, _line_roles
+from common import voice_layout
+from figuration.figuration_span_frame import SpanRoles, span_roles
 from theory.grid_harmony import slot_at
 
 # Diatonic-step headroom beyond the cell's bare reach: the strong/skip snap can round
@@ -68,7 +69,7 @@ def _fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, 
 
 
 def _bar_bases(
-    *, slot, roles: _LineRoles, frame_key: str, fig_inst, sup_inst,
+    *, slot, roles: SpanRoles, frame_key: str, fig_inst, sup_inst,
     up: int, down: int, develop: "str | None",
 ) -> tuple[int, int]:
     """Seat the figure root and the support root for one bar's chord, each near its
@@ -114,7 +115,8 @@ def cell_seats_spans(
     for spec in figurations:
         if spec.spun_cell is None:
             continue
-        roles: _LineRoles = _line_roles(spec)
+        roles: SpanRoles = span_roles(
+            spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
         fig_inst: Instrument = scoring.assignments[roles.fig_voice]
         max_offset, seat_low, seat_high = _fig_seat_window(fig_inst=fig_inst, up=up, down=down)
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):

@@ -289,7 +289,7 @@ def _follower_knots(
         f_grid=f_grid, leader_result=lead.result, leader_grid=lead.grid,
         pl_low=sl.pl_low_lower, pl_high=sl.pl_high_lower,
         lower_opening=sl.lower_opening,
-        follower_is_above=(frame.follower_voice == 0),
+        follower_is_above=(frame.follower_voice == ctx.top_voice),
         harmonic_grid=ctx.harmonic_grid,
         key=ctx.key, metre=ctx.metre, rep_onset=frame.rep_onset,
         bar_length=ctx.bar_length,
@@ -341,7 +341,7 @@ def _seed_uncross(
     shift would breach the follower tessitura (then keep the soft crossing,
     #0059, over an off-instrument note, #0066)."""
     follower_inst: Instrument = ctx.scoring.assignments[frame.follower_voice]
-    follower_is_above: bool = frame.follower_voice == 0
+    follower_is_above: bool = frame.follower_voice == ctx.top_voice
     # The leader's REALISED position at each follower-knot onset (the note it
     # sounds there) -- so the uncross tests the whole span, not just the seed
     # (#0144): a clean downbeat can still hide a mid-figure crossing.

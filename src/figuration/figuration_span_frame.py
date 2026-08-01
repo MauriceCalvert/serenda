@@ -25,21 +25,24 @@ from common.domain import (
     HarmonicSlot,
     Scoring,
 )
+from common.voice_layout import VoiceLayout
 from figuration._skeleton import voice_base_pos
 from theory.grid_harmony import slot_at
 
 
 @dataclass(frozen=True)
-class _LineRoles:
-    """The per-span register-role binding (finding #0072). The FIGURE rides one
-    register and the WALK the complementary one; which voice INDEX each maps to
-    is fixed here so voice 0 stays above voice 1 (L004) whichever leads.
+class SpanRoles:
+    """LAYER 2 -- the per-span ROLE binding (finding #0072, canonicalised by
+    #0156). The FIGURE rides one register and the WALK the complementary one;
+    which voice INDEX each maps to is resolved from a ``VoiceLayout`` so voice 0
+    stays above the bass (L004) whichever line leads.
 
-    soprano-leads (the default, byte-identical): figure in the HIGH register =
-    voice 0; walk in the LOW register = voice 1. bass-leads: figure in the LOW
-    register = voice 1; walk in the HIGH register = voice 0. ``fig_is_upper`` is
+    soprano-leads (the default): figure on the layout's TOP seat, walk on its
+    BASS seat. bass-leads: figure at the BASS, walk on TOP. ``fig_is_upper`` is
     the vertical sense the producers and guards read (the figure on top, or the
-    walk on top)."""
+    walk on top). The role is keyed to ``lead_role``, NEVER hardwired to a
+    register -- and the register it resolves to is the layout's, never a
+    re-derived ``1 - lead_voice``."""
     fig_voice:     int   # voice index carrying the running figure
     walk_voice:    int   # voice index carrying the slow melodic line
     fig_target:    int   # register target (MIDI) for the figure's base octave
@@ -47,23 +50,23 @@ class _LineRoles:
     fig_is_upper:  bool  # True: figure above walk (soprano-leads); False: below
 
 
-def _line_roles(spec: FigurationSpec) -> _LineRoles:
-    """Resolve the span's register-role binding from ``spec.lead_role``. Voice
-    ``spec.lead_voice`` is the historical figuring voice (always the HIGH-register
-    voice in the keyboard scoring); ``1 - lead_voice`` is its pair. The figure
-    rides the HIGH-register voice when the soprano leads and the LOW-register
-    voice when the bass leads, so the higher-sounding line is always
-    ``lead_voice`` (voice 0) -- no crossing."""
-    upper_voice: int = spec.lead_voice
-    lower_voice: int = 1 - upper_voice
+def span_roles(*, spec: FigurationSpec, layout: VoiceLayout) -> SpanRoles:
+    """Resolve the span's role binding from ``spec.lead_role`` over *layout*. The
+    figure rides the TOP seat when the soprano leads and the BASS seat when the
+    bass leads, so the higher-sounding line is always the top voice -- no
+    crossing. At three voices the walk stays on the register BASS (it is
+    ``layout.bass``, not "the voice that is not the figure"), which is what
+    leaves the inner seat free for a held fill."""
+    upper_voice: int = layout.top
+    lower_voice: int = layout.bass
     if spec.lead_role == "bass":
-        return _LineRoles(
+        return SpanRoles(
             fig_voice=lower_voice, walk_voice=upper_voice,
             fig_target=FIGURATION_LOWER_TARGET_MIDI,
             walk_target=FIGURATION_UPPER_TARGET_MIDI,
             fig_is_upper=False,
         )
-    return _LineRoles(
+    return SpanRoles(
         fig_voice=upper_voice, walk_voice=lower_voice,
         fig_target=FIGURATION_UPPER_TARGET_MIDI,
         walk_target=FIGURATION_LOWER_TARGET_MIDI,
@@ -71,7 +74,7 @@ def _line_roles(spec: FigurationSpec) -> _LineRoles:
     )
 
 
-def fig_register_target(*, spec: FigurationSpec, roles: _LineRoles, bar: int) -> int:
+def fig_register_target(*, spec: FigurationSpec, roles: SpanRoles, bar: int) -> int:
     """The FIGURE's register target (MIDI) for this ABSOLUTE bar. With no seed-drawn
     contour (no gait_variant carrier, or its register_targets empty) this is the
     family's fixed ``roles.fig_target`` -- byte-identical to the pre-variety engine.
@@ -96,7 +99,7 @@ def fig_register_target(*, spec: FigurationSpec, roles: _LineRoles, bar: int) ->
 
 def _bar_base_positions(
     bar: int,
-    roles: _LineRoles,
+    roles: SpanRoles,
     scoring: Scoring,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid,

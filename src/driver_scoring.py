@@ -19,6 +19,8 @@ from common.domain import (
     Instrument,
     Scoring,
 )
+from common import voice_layout
+from common.voice_layout import VoiceLayout
 from mix.consort import ConsortBinding, ConsortMix
 from driver_capability import _capability_fields
 
@@ -97,18 +99,15 @@ def keyboard_scoring(instrument: str, voice_count: int = 2) -> Scoring:
         )
 
     # The bottom voice takes the left hand; every voice above it the right hand.
-    # The duet keeps voice 0 = rh, voice 1 = lh exactly (byte-identical).
-    bass_voice: int = voice_count - 1
+    # The duet keeps voice 0 = rh, voice 1 = lh exactly (byte-identical). This seat
+    # IS the canonical register layout (#0156): the bass is `layout.bass`, and the
+    # register preferences come from the layout rather than being spelled again.
+    layout: VoiceLayout = voice_layout.dense(voice_count=voice_count)
     assignments: dict[int, Instrument] = {}
-    preferences: dict[int, str] = {}
-    for v in range(voice_count):
-        if v == bass_voice:
-            assignments[v] = _inst(name=f"{instrument}_lh", actuator=lh)
-            preferences[v] = "low"
-        else:
-            assignments[v] = _inst(name=f"{instrument}_rh", actuator=rh)
-            preferences[v] = "high" if v == 0 else "mid"
-    return Scoring(assignments=assignments, preferences=preferences)
+    for v in layout.present:
+        actuator, hand = (lh, "lh") if v == layout.bass else (rh, "rh")
+        assignments[v] = _inst(name=f"{instrument}_{hand}", actuator=actuator)
+    return Scoring(assignments=assignments, preferences=layout.preferences())
 
 
 def _monophonic_instrument(name: str) -> Instrument:
@@ -159,20 +158,13 @@ def scoring_from_instrumentation(instrumentation: tuple[str, ...]) -> Scoring:
     """Score a consort: voice i rides instrument instrumentation[i] (top to bottom).
     The declarative Instrumentation axis (A003) -- the genre's `instrumentation:` list drives
     the scoring instead of the hard-coded harpsichord pair. Highest voice
-    prefers "high", lowest "low", any inner voices "mid"."""
+    prefers "high", lowest "low", any inner voices "mid" -- the SAME register layout
+    the keyboard pair seats, read from the one canonical source (#0156)."""
     assert len(instrumentation) >= 1, "instrumentation must name at least one instrument"
-    n: int = len(instrumentation)
-
-    def _pref(i: int) -> str:
-        if i == 0:
-            return "high"
-        if i == n - 1:
-            return "low"
-        return "mid"
-
+    layout: VoiceLayout = voice_layout.dense(voice_count=len(instrumentation))
     return Scoring(
         assignments={i: _monophonic_instrument(name) for i, name in enumerate(instrumentation)},
-        preferences={i: _pref(i) for i in range(n)},
+        preferences=layout.preferences(),
     )
 
 

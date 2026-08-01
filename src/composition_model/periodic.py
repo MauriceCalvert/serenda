@@ -32,6 +32,8 @@ from common.domain import (
     Scoring,
 )
 from cadence.cadence_policy import CadencePolicy, load_policy
+from common import voice_layout
+from common.voice_layout import VoiceLayout
 from common.constants import (
     CADENCE_POLICY_PATH,
     CADENCE_SLOT_DOUBLE_BAR,
@@ -143,17 +145,19 @@ def _circle_of_fifths_anchors(
 
 
 def _drone_pitch(
-    *, brief: ResolvedBrief, scoring: Scoring, lead_voice: int,
+    *, brief: ResolvedBrief, scoring: Scoring,
 ) -> int | None:
     """The fixed drone-pedal pitch for a bass_drone periodic genre (the Rameau
     musette): the HOME key's tonic placed in the bass instrument's register, or
     None when the genre declares no drone (so the spec's drone_pitch stays None and
     the gait bass is byte-identical). Computed once, from the home key, so every
     gait span re-strikes the SAME pitch -- a bagpipe drone under the moving
-    harmony, not the per-bar chord root."""
+    harmony, not the per-bar chord root. The drone is a REGISTER fact: it rides the
+    layout's bass seat, not "the voice that is not the lead" (#0156)."""
     if not brief.bass_drone:
         return None
-    bass_inst = scoring.assignments[1 - lead_voice]
+    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
+    bass_inst = scoring.assignments[layout.bass]
     return tonic_pedal_midi(
         key=brief.home_key, target_midi=FIGURATION_LOWER_TARGET_MIDI,
         inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
@@ -423,9 +427,12 @@ class PeriodicModel(CompositionModel):
             contour: str = content_rng.choice(GAIT_CONTOURS)
             register_offset: int = content_rng.choice(GAIT_REGISTER_OFFSETS)
             density: int = content_rng.choice(GAIT_DENSITY_CHOICES)
+            # The melody rides the span's ROLE lead; the bass is a REGISTER seat and
+            # comes from the layout, not from the lead's complement (#0156).
             lead_voice: int = figurations[0].lead_voice
             mel_inst = scoring.assignments[lead_voice]
-            bass_inst = scoring.assignments[1 - lead_voice]
+            bass_inst = scoring.assignments[
+                voice_layout.from_scoring(scoring=scoring).bass]
             head_up, head_down = head_reach(intervals=head.intervals)
             mel_lo, mel_hi = melody_register_band(
                 sounding_low=mel_inst.sounding_low,
@@ -451,9 +458,7 @@ class PeriodicModel(CompositionModel):
         # ONCE from the HOME key so every gait bar of every span re-strikes the
         # SAME home-tonic pitch (a bagpipe drone) under the moving harmony, not the
         # per-bar chord root. None when the genre declares no drone (byte-identical).
-        drone_pitch: int | None = _drone_pitch(
-            brief=brief, scoring=scoring, lead_voice=figurations[0].lead_voice,
-        )
+        drone_pitch: int | None = _drone_pitch(brief=brief, scoring=scoring)
         figurations = [
             replace(
                 fg,

@@ -12,7 +12,6 @@ figure constants -- no RNG. Chromatic spelling is the shared grid-driven
 spell_and_emit tail.
 """
 
-from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import (
@@ -29,9 +28,11 @@ from common.domain import (
 from figuration.figuration_checker import figuration_bass_rhythm_faults
 from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi
+from common import voice_layout
+from common.voice_layout import VoiceLayout
 from figuration.figuration_span_frame import (
-    _LineRoles,
-    _line_roles,
+    SpanRoles,
+    span_roles,
     fig_register_target,
 )
 from figuration.figuration_arpeggio_voicing import (
@@ -41,11 +42,7 @@ from figuration.figuration_arpeggio_voicing import (
     _bar_voicing,
 )
 from figuration.figuration_arpeggio_walk import _bar_walk_notes
-from figuration.figuration_inner_fill import (
-    INNER_FILL_VOICE,
-    _BASS_VOICE,
-    arpeggio_inner_fill,
-)
+from figuration.figuration_inner_fill import arpeggio_inner_fill
 from theory.harmony import parse_key
 from tracer import NULL_TRACER, Tracer
 
@@ -89,17 +86,17 @@ def _render_arpeggio_span(
     parallel perfect with the figure (D013) -- prevention, never repair.
 
     Figure-trading (finding #0072): which REGISTER carries the figure is owned by
-    ``spec.lead_role`` via ``_line_roles``. The default ("soprano") runs the
+    ``spec.lead_role`` via ``span_roles``. The default ("soprano") runs the
     figure HIGH (voice 0) over the slow line LOW (voice 1) -- byte-identical to the
     pre-trade engine. With ``lead_role == "bass"`` the figure runs LOW (voice 1)
     and the slow melodic line sings HIGH (voice 0); voice 0 still stays above
     voice 1 (L004), and every parallel/seam guard holds whichever line leads
     because it is an interval-class (mod-12) predicate, not a register test."""
-    roles: _LineRoles = _line_roles(spec=spec)
-    if spec.held_inner:
-        # 3-voice: the walking bass seats at the LOW voice (keyboard_scoring puts the
-        # bass at the highest index) so voice 1 is free for the held inner fill.
-        roles = replace(roles, walk_voice=_BASS_VOICE)
+    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
+    # The walk already rides `layout.bass` whatever the voice count (#0156), so the
+    # 3-voice held-inner case needs no walk override: the frame seats the walk at the
+    # register bass and the fill takes the free inner seat between it and the figure.
+    roles: SpanRoles = span_roles(spec=spec, layout=layout)
     fig_voice: int = roles.fig_voice
     walk_voice: int = roles.walk_voice
     frame_key: str = spec.from_key
@@ -144,11 +141,17 @@ def _render_arpeggio_span(
     if spec.held_inner:
         # 846 held inner voice (2.5-voice fill): a sustained chord tone per bar, seated
         # in the tenor between the walk and the figure, voice-led + parallel-vetoed. A
-        # real monophonic voice (voice 2), NOT an intra-voice overlap.
-        raw[INNER_FILL_VOICE] = arpeggio_inner_fill(
+        # real monophonic voice on the free INNER seat, NOT an intra-voice overlap.
+        assert layout.inner, (
+            f"held_inner needs a free seat between the figure and the walk, but the "
+            f"scoring seats only {layout.present!r}; a two-voice arpeggio has no inner "
+            f"voice. Widen the genre's voice_count or turn held_inner off"
+        )
+        raw[layout.inner[0]] = arpeggio_inner_fill(
             fig_raw=raw[fig_voice], walk_raw=raw[walk_voice],
             progression=spec.progression, start_bar=spec.start_bar,
-            frame_key=frame_key, bar_length=bar_length,
+            frame_key=frame_key, bar_length=bar_length, fig_voice=fig_voice,
+            fill_voice=layout.inner[0], walk_voice=walk_voice,
         )
     tracer.trace_decision(
         f"L2f Figuration bars {spec.start_bar}-"

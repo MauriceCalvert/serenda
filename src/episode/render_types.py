@@ -15,6 +15,7 @@ from common.domain import (
     HarmonicGrid,
     Scoring,
 )
+from common.voice_layout import VoiceLayout
 from counterpoint_solver import CounterpointSolver
 from episode.rhythm_transform import TransformSpec
 from episode.solver_types import SolverConfig
@@ -78,18 +79,30 @@ class _EpisodeContext:
     exchange_at: int
     episode_onset: Fraction
     episode_end: Fraction
-    top_voice: int
-    bottom_voice: int
+    # The canonical register layout over the voices this episode was scored for
+    # (#0156): the ONE source for which index is the top and which the bass, so no
+    # phase re-derives it as `1 - v` or `(vc - 1) - lead`.
+    layout: VoiceLayout
     # The injected counterpoint solver + its (once-loaded) config: every solve in
     # the rep/tail bodies routes through `solver.solve_voice/solve_pair(config=...)`
     # so the engine is swappable and no site lazy-loads solver_config.yaml.
     solver: CounterpointSolver
     config: SolverConfig
 
+    @property
+    def top_voice(self) -> int:
+        """The highest-seated voice of the structural pair."""
+        return self.layout.top
+
+    @property
+    def bottom_voice(self) -> int:
+        """The lowest-seated voice of the structural pair."""
+        return self.layout.bass
+
     def pair_other(self, v: int) -> int:
         """The opposite member of the structural (outer) pair. For {0, 1}
         this is 1 - v."""
-        return self.top_voice + self.bottom_voice - v
+        return self.layout.other_outer(voice=v)
 
 
 @dataclass(frozen=True)

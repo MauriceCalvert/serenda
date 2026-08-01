@@ -23,6 +23,8 @@ from common.domain import (
     Note,
     Scoring,
 )
+from common import voice_layout
+from common.voice_layout import VoiceLayout
 from counterpoint_solver import CounterpointSolver, DEFAULT_COUNTERPOINT_SOLVER
 from episode.episode_solver import load_solver_config
 from episode.solver_types import SolverConfig
@@ -133,10 +135,9 @@ def render_episode(
     exchange_at: int = spec.exchange_at if spec.exchange_at is not None else spec.repetition_count
 
     # The structural pair: the two outer voices carry the skeleton's two
-    # lines. For the two-voice genres these are {0, 1}.
-    voices_present: list[int] = sorted(scoring.assignments)
-    top_voice: int = voices_present[0]
-    bottom_voice: int = voices_present[-1]
+    # lines. For the two-voice genres these are {0, 1}. Resolved ONCE, from the
+    # canonical register layout, and threaded on the context (#0156).
+    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
 
     cumulative_offset: Fraction = Fraction(0)
     results: list[RepetitionResult] = []
@@ -155,7 +156,7 @@ def render_episode(
         transforms=transforms, cadence_onset=cadence_onset,
         statement_span=statement_span, exchange_at=exchange_at,
         episode_onset=episode_onset, episode_end=episode_end,
-        top_voice=top_voice, bottom_voice=bottom_voice,
+        layout=layout,
         solver=solver, config=config,
     )
 

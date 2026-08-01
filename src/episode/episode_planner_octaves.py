@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from common.constants import MIDDLE_VOICE_ANCHOR_DEGREE
 from common.domain import PairedSkeleton
+from common import voice_layout
 from theory.harmony import parse_key
 from theory.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
 
@@ -109,11 +110,12 @@ def _compute_octaves(
 ) -> dict[int, list[int]]:
     """Assign octaves for both voices of the skeleton."""
     octaves: dict[int, list[int]] = {}
-    # The skeleton's two lines ride the OUTER pair: lead and its opposite
-    # outer voice (three_voice_texture.md T1b). For two voices this is
-    # 1 - lead_voice; for three it maps 0<->2, matching the renderer's
-    # _pair_other. Requires lead_voice to be an outer voice {0, n-1}.
-    follower: int = (voice_count - 1) - lead_voice
+    # The skeleton's two lines ride the OUTER pair: lead and its opposite outer
+    # voice (three_voice_texture.md T1b). This is the renderer's `pair_other` --
+    # the SAME canonical operation, no longer a second spelling of it (#0156); it
+    # asserts the lead really is an outer voice instead of assuming it.
+    follower: int = voice_layout.dense(voice_count=voice_count).other_outer(
+        voice=lead_voice)
 
     if lead_voice in register:
         octaves[lead_voice] = _assign_octaves(
