@@ -137,7 +137,7 @@
   <text class="note" x="40" y="524">one MIDI file somebody made; it holds movements of exactly one work</text>
 
   <g>
-    <rect class="boxS" x="356" y="330" width="292" height="262" rx="4"/>
+    <rect class="boxS" x="356" y="330" width="292" height="278" rx="4"/>
     <path class="hdrS" d="M356,334 a4,4 0 0 1 4,-4 h284 a4,4 0 0 1 4,4 v22 h-292 z"/>
     <text class="tname" x="368" y="349">tMovement</text>
     <text class="tnums" x="636" y="349">1,976</text>
@@ -150,13 +150,14 @@
     <text class="fld"   x="368" y="469">genre</text>
     <text class="fld"   x="368" y="485">time_num · time_den</text>
     <text class="fld"   x="368" y="501">metre_authority</text>
-    <text class="fld"   x="368" y="517">key_sig</text>
-    <text class="fld"   x="368" y="533">preferred</text>
-    <text class="fld"   x="368" y="549">preference_reason</text>
-    <text class="fld"   x="368" y="565">derivation</text>
-    <text class="note"  x="368" y="583">UNIQUE (file, ordinal)</text>
+    <text class="fld"   x="368" y="517">key_sig <tspan class="note">the MIDI byte</tspan></text>
+    <text class="fld"   x="368" y="533">key · key_authority</text>
+    <text class="fld"   x="368" y="549">preferred</text>
+    <text class="fld"   x="368" y="565">preference_reason</text>
+    <text class="fld"   x="368" y="581">derivation</text>
+    <text class="note"  x="368" y="599">UNIQUE (file, ordinal)</text>
   </g>
-  <text class="note" x="356" y="612">a movement lives in exactly one file</text>
+  <text class="note" x="356" y="628">a movement lives in exactly one file</text>
 
   <g>
     <rect class="boxS" x="700" y="330" width="212" height="102" rx="4"/>

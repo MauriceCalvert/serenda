@@ -54,6 +54,18 @@ TITLE_AUTHORITIES = ("catalogue", "track_name", "filename", "none")
 # than a wrong one.
 METRE_AUTHORITIES = ("catalogue", "midi", "none")
 
+# Where a movement's KEY came from (finding 0241), ranked as METRE_AUTHORITIES ranks the
+# metre's, and for the same reason. `midi` is the WEAK reading and is named so on every
+# row that carries it: the key-signature byte is a signature rather than a key (E-flat
+# major and C minor are both "3 flats"), and a file that states none yields the zero-
+# accidental default, so `C` may mean "C major" or "nobody said". Before this existed,
+# 40% of the single-movement works whose catalogue key is one clean major/minor key
+# carried a movement key that CONTRADICTED it.
+KEY_AUTHORITY_CATALOGUE = "catalogue"
+KEY_AUTHORITY_MIDI = "midi"
+KEY_AUTHORITY_NONE = "none"
+KEY_AUTHORITIES = (KEY_AUTHORITY_CATALOGUE, KEY_AUTHORITY_MIDI, KEY_AUTHORITY_NONE)
+
 # Why one movement of a (work, ordinal) set is the preferred reading (E14). Ordered as
 # selection applies them; `path_order` writes its own reason rather than borrowing
 # `quantise_quality`, which would claim quality decided a tie quality did not break.

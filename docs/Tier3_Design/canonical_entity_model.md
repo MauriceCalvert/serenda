@@ -83,6 +83,7 @@ tComposer          (ID, name)
 tFile              (ID, path UNIQUE, work → tWork, source, sha256, ppq, midi_format, imported)
 tMovement          (ID, file → tFile, ordinal, title, genre,
                     time_num, time_den, key_sig, metre_authority,
+                    key, key_authority,
                     preferred, preference_reason)           UNIQUE (file, ordinal)
 tActuator          (ID, movement → tMovement, ordinal)     UNIQUE (movement, ordinal)
 tNote              (ID, actuator → tActuator, midiNote, velocity,
@@ -326,6 +327,30 @@ All operator, 2026-07-30, unless noted.
   plus **`metre_authority`** ∈ {`catalogue`, `midi`}, in the idiom of the existing
   `boundary_authority`, so no consumer has to guess which it is reading.
 
+  **The key got only half of this until 2026-08-01 (finding 0241).** The rule above named
+  metre AND key, but the build implemented it for the metre alone: `plan_metre` ranked the
+  catalogue over the MIDI and recorded `metre_authority`, while the key was passed through
+  raw from the key-signature byte with no authority beside it — `CatalogueMovement.key` was
+  parsed and dropped on the floor. Measured over the 184 single-movement works whose
+  catalogue key is one clean major/minor key, **74 (40%) of the stored keys contradicted the
+  catalogue**, and 352 (work, ordinal) pairs had two source files disagreeing with each
+  other. BWV 775 — the D minor Invention No. 4 — read `C`.
+
+  The byte cannot carry the fact even in principle. It is a SIGNATURE, not a key: E-flat
+  major and C minor are both "3 flats", and where the sequencer left the mode flag at zero
+  the two are the same value. Its ABSENCE reads as C major, so "no source said" and "the
+  source said C" are indistinguishable — 223 of 1322 preferred movements were labelled
+  exactly `C`.
+
+  `tMovement` therefore now carries **`key`** and **`key_authority`** ∈ {`catalogue`,
+  `midi`, `none`}, ranked and shaped exactly as the metre's pair, with `key` NULL exactly
+  where the authority is `none` (a schema CHECK, not a convention). `key_sig` stays, holding
+  the byte verbatim: it is what the file said, and dropping it would hide the disagreement
+  rather than resolve it. A work key reaches a movement only where the work IS that movement
+  — the catalogue divides it into no movements and the file plans exactly one — because
+  handing a work key to every movement of a divided work would give a cantata's inner aria
+  the opening chorus's key.
+
   **Tempo is dropped, entire.** Operator: *"tempo is really a personal, performance thing."*
   Measured: 111,497 events, 59 per file, **736 distinct values in one file**, changing inside
   **1005 of 1226 movements (82%)**, with **988 instants where two tracks state different
@@ -340,7 +365,10 @@ All operator, 2026-07-30, unless noted.
   **Key does not, and is not.** Only 29 movements show a change and **23 of them involve
   C major** — a sequencer resetting to zero accidentals, not a modulation. Of the 6 residue,
   one is `G,Gm`, a Menuet I/II pair whose parallel-minor trio is a movement-splitting
-  question. `tMovement.key_sig` alone; the loader ignores a mid-movement reset to C.
+  question. `tMovement.key_sig` alone; the loader ignores a mid-movement reset to C. (The
+  key IN FORCE is a separate question from the key that is TRUE, which is `tMovement.key`
+  above — the reset filter decides which byte the movement inherits, not which key the
+  movement is in.)
 
   **Catalogue-canonical is the destination, not today's state.** The catalogue's metre comes
   from Humdrum kern editions — scholarly text, incomparably better evidence than a MIDI meta
@@ -383,7 +411,7 @@ All operator, 2026-07-30, unless noted.
   deferred to `named_source` on 9.
 
   `tMovement` therefore carries: `ordinal`, `title`, `time_num`, `time_den`, `key_sig`,
-  `metre_authority`, `preferred`, `preference_reason`.
+  `metre_authority`, `key`, `key_authority`, `preferred`, `preference_reason`.
 
   *What this costs, restated honestly (2026-07-31, finding 0222):* re-running selection means
   re-reading the files rather than re-sorting a table — and **there is now no tool that does

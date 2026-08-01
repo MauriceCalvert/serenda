@@ -72,6 +72,8 @@ SELECT m.ID                AS ID,
        m.time_den          AS time_den,
        m.metre_authority   AS metre_authority,
        m.key_sig           AS key_sig,
+       m.key               AS key,
+       m.key_authority     AS key_authority,
        m.preference_reason AS preference_reason,
        {_DOUBT_OF}         AS duration_doubt,
        CASE WHEN {_NOTES_OF} = 0 THEN NULL

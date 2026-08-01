@@ -99,9 +99,9 @@ def _add_movement(conn: sqlite3.Connection, *, spec: MovementSpec,
                   derivation: int) -> None:
     conn.execute(
         "INSERT INTO tMovement (ID, file, ordinal, ordinal_authority, title, "
-        "title_authority, time_num, time_den, metre_authority, origin_tick, preferred, "
-        "preference_reason, derivation) "
-        "VALUES (?, 1, ?, 'single', '', 'none', ?, ?, ?, ?, 1, 'only_file', ?)",
+        "title_authority, time_num, time_den, metre_authority, key_authority, "
+        "origin_tick, preferred, preference_reason, derivation) "
+        "VALUES (?, 1, ?, 'single', '', 'none', ?, ?, ?, 'none', ?, 1, 'only_file', ?)",
         (spec.movement, spec.movement, spec.time_num, spec.time_den,
          spec.metre_authority, spec.origin_tick, derivation))
     for ordinal in range(1, spec.actuators + 1):
