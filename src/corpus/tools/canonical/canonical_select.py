@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 import yaml
 
+from corpus.tools.canonical.canonical_constants import UNATTESTED_ORDINAL
 from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.movement_quality import MovementQuality
 from corpus.tools.canonical.selection_engine import choose, load_rules
@@ -48,6 +49,9 @@ PIN_REASON = "operator"
 # vanish without a word -- the exact failure that assert exists to prevent.
 _QUALITY = ("notes", "actuators", "grid_class", "onsets_displaced", "duration_doubt",
             "metre_reliable", "onset_dispersion", "nonbinary_durations", "is_junk")
+# ...plus `ordinal_stated`, projected in `_candidates` from tMovement rather than from the
+# quality vector, because it is a fact about the movement's IDENTITY and not about how
+# well it was typeset.
 
 
 @dataclass(frozen=True)
@@ -123,11 +127,18 @@ def _candidates(conn: sqlite3.Connection, *, members: list[tuple[int, str]],
             f"movement {movement_id} has no quality vector -- measure_quality runs over "
             f"every movement, so a gap means selection ran against a stale measurement.")
         stored = conn.execute(
-            "SELECT preferred, preference_reason, file FROM tMovement WHERE ID = ?",
-            (movement_id,)).fetchone()
+            "SELECT preferred, preference_reason, file, ordinal_authority "
+            "FROM tMovement WHERE ID = ?", (movement_id,)).fetchone()
         row = {name: getattr(vector, name) for name in _QUALITY}
         row.update(ID=movement_id, path=path, file=int(stored[2]),
                    preferred=int(stored[0]), preference_reason=stored[1],
+                   # IDENTITY, not quality (finding 0239): 1 where some source STATED this
+                   # movement's position, 0 where the loader ASSUMED it because the file
+                   # yielded one window. The two stated authorities rank EQUAL -- a filename
+                   # and a MIDI marker both make a checkable claim, and nothing measured says
+                   # one is better -- so this is a boolean rather than an order over the
+                   # roster, which would assert a ranking there is no evidence for.
+                   ordinal_stated=int(stored[3] != UNATTESTED_ORDINAL),
                    pinned=pinned_path is not None
                    and os.path.normcase(path) == os.path.normcase(pinned_path))
         candidates.append(row)

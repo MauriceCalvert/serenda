@@ -19,6 +19,29 @@ rules:
   - reason: only_file
     kind: only_file
 
+  # IDENTITY BEFORE QUALITY (finding 0239). An ordinal some source STATED beats one the
+  # loader ASSUMED. `ordinal_authority = 'single'` does not mean "movement 1"; it means
+  # "this file yielded one window and nothing said where it sits" -- which is equally true
+  # of a one-movement work and of a WHOLE-WORK file the markers could not split. Ten WTC
+  # works were preferring a single file holding the prelude AND the fugue as the work's
+  # "prelude" (BWV 885: 4,381 notes against 518), and the fugue was then counted twice,
+  # once fused into ordinal 1 and once at ordinal 2.
+  #
+  # It ranks ABOVE quantise_quality deliberately: a beautifully typeset encoding of the
+  # WRONG MUSIC is not a better reading. Establish what the candidate is, then rank how
+  # well it is written.
+  #
+  # It is a no-op wherever it should be. Measured over the 2026-08-01 corpus: 505
+  # competition sets have more than one candidate, 102 of them are all-assumed (every
+  # candidate equal, the rule passes the pool straight on) and only 25 change hands. All
+  # ten fused prelude-and-fugue works are among the 25; the rest are the same disease in
+  # other clothes -- whole Brandenburg, French Suite and Magnificat files preferred as
+  # their own first movement.
+  - reason: stated_ordinal
+    kind: ranked
+    keys:
+      - {column: ordinal_stated, order: desc}
+
   # The quality vector, in the order SPEC section 6 argues for: grid provenance first
   # (it says how the source was typeset), then how much repair the encoding needs, then
   # whether its metre survived, then the gate tool, then where the expression lives.

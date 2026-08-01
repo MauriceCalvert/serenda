@@ -24,7 +24,8 @@ from dataclasses import dataclass
 
 from corpus.tools.canonical.canonical_constants import (FILE_MULTI_WORK,
                                                         FILE_UNIDENTIFIED,
-                                                        FILE_UNPOSITIONED)
+                                                        FILE_UNPOSITIONED,
+                                                        UNATTESTED_ORDINAL)
 from corpus.tools.canonical.catalogue_parse import CatalogueMovement
 from corpus.tools.canonical.instrument_map import InstrumentMap
 from corpus.tools.canonical.midi_load.load_rows import SourceParse
@@ -37,14 +38,12 @@ from corpus.tools.canonical.segment_plan import MarkerRow, plan_marker_windows, 
 from corpus.tools.canonical.source_names import MovementRules, SourceName
 
 _TRACK_ZERO = 0
-# The ordinal authority that ATTESTS nothing. `single` means "no source stated a
-# position, and this file is one movement, so it is movement 1" -- true of a work with
-# one movement and of a whole-work file the markers could not split, and those are not
-# the same claim. A `single` ordinal therefore MAY NOT reach the catalogue: joining on it
-# would title a whole English Suite "Prelude" because the guess happened to land on 1,
-# which is finding 0217's disease with a different vector. The catalogue is consulted
-# only for a movement whose position some source actually states.
-_UNATTESTED = "single"
+# The ordinal authority that ATTESTS nothing -- see `canonical_constants`, which now owns
+# it because SELECTION reads it too (finding 0239). A `single` ordinal MAY NOT reach the
+# catalogue: joining on it would title a whole English Suite "Prelude" because the guess
+# happened to land on 1, which is finding 0217's disease with a different vector. The
+# catalogue is consulted only for a movement whose position some source actually states.
+_UNATTESTED = UNATTESTED_ORDINAL
 
 
 @dataclass(frozen=True)
@@ -160,6 +159,10 @@ def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
             from_filename=name.title)
         metre = plan_metre(time_sigs=time_sigs, key_sigs=key_sigs, tick_lo=tick_lo,
                            tick_hi=tick_hi, ppq=parse.ppq,
+                           # `mine` is this window's notes and is non-empty by construction
+                           # (`sounding` drops silent windows), so the origin can always skip a
+                           # count-in bar rather than absorbing it into the music (#0242).
+                           first_onset=min(n.onset_tick for n in mine),
                            from_catalogue=catalogue_metre(
                                None if record is None else record.time_sig))
         movements.append(MovementPlan(

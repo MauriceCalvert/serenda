@@ -40,7 +40,7 @@ _COUNT_COLUMNS = frozenset({"notes", "junk_notes", "duration_doubt",
 # is not stored at all now; `tick_lo`/`tick_hi` went with the windows.
 RANKABLE = frozenset({"grid_class", "onsets_displaced", "duration_doubt",
                       "metre_reliable", "onset_dispersion", "nonbinary_durations",
-                      "notes", "actuators", "is_junk"})
+                      "notes", "actuators", "is_junk", "ordinal_stated"})
 _KINDS = ("operator", "only_file", "ranked", "named_source",
           "fallback_lowest_file_id")
 _BWV_PREFIX = "bwv"          # the bare-catalogue filename family (POP section 1b)

@@ -43,6 +43,14 @@ FILE_SOURCES = (FILE_SOURCE_BWV, FILE_SOURCE_NAMED)
 # error, findable by query.
 ORDINAL_AUTHORITIES = ("filename", "track_name", "midi_marker", "catalogue", "single")
 
+# The one authority that ATTESTS NOTHING. `single` means "no source stated a position,
+# and this file yielded one movement, so it is movement 1" -- true of a work with one
+# movement and of a WHOLE-WORK file the markers could not split, and those are not the
+# same claim. It is why a `single` ordinal may not reach the catalogue (file_plan), and
+# -- finding 0239 -- why it may not win a selection against a sibling that states one:
+# a file holding a whole prelude AND fugue was preferred as the work's "prelude".
+UNATTESTED_ORDINAL = "single"
+
 # Where a movement's TITLE came from, in the order E15 ranks the sources: the catalogue
 # first, then the MIDI track name (it states its own BWV and ordinal, so it can be
 # audited), then the filename -- last because it is the only source that makes no
@@ -69,8 +77,8 @@ KEY_AUTHORITIES = (KEY_AUTHORITY_CATALOGUE, KEY_AUTHORITY_MIDI, KEY_AUTHORITY_NO
 # Why one movement of a (work, ordinal) set is the preferred reading (E14). Ordered as
 # selection applies them; `path_order` writes its own reason rather than borrowing
 # `quantise_quality`, which would claim quality decided a tie quality did not break.
-PREFERENCE_REASONS = ("operator", "only_file", "quantise_quality", "named_source",
-                      "path_order")
+PREFERENCE_REASONS = ("operator", "only_file", "stated_ordinal", "quantise_quality",
+                      "named_source", "path_order")
 
 # The two recognition grids per whole note: coarse = 2^8*3*5 (binary to 1/256 +
 # triplets + quintuplets), fine adds one factor of 2 and of 3 (nested triplets). An

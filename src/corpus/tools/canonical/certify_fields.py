@@ -102,12 +102,31 @@ _FIRST_RAWOFFSET = ("(SELECT n.rawOffset FROM tNote n JOIN tActuator a ON a.ID =
                     "WHERE a.movement = x.ID ORDER BY n.onset_tick LIMIT 1)")
 _MOVEMENT_PPQ = "(SELECT f.ppq FROM tFile f WHERE f.ID = x.file)"
 _GRID_EPSILON = "1e-9"
+# The fourth clause looks FORWARDS, and it is the one the first three could not see (#0242).
+#
+# They all reason backwards from the origin -- non-negative, at or before the first note,
+# consistent with that note's rawOffset. A movement whose origin sits a whole bar too EARLY
+# satisfies every one of them in the strongest possible way: with the origin further back, no
+# note can precede it and the rawOffset agrees exactly. The 2026-08-01 verification -- "0 notes
+# precede their movement origin across 3.53M notes" -- was true, and said nothing about the 541
+# movements numbered a bar late.
+#
+# So: no movement's first note may fall a FULL BAR or more after its origin. A leading bar that
+# sounds nothing in any part is a sequencer's count-in, not music, and the loader now skips it
+# (`plan_metre.music_origin`). Sub-bar leads are untouched -- an upbeat is real, and BWV 772's
+# semiquaver must survive -- so the bound is one bar, not zero.
+#
+# Held where the movement has a metre to measure a bar with; a movement with none withholds
+# bar/beat anyway, so there is nothing to be a bar late about.
+_ONE_BAR_TICKS = f"(4.0 * {_MOVEMENT_PPQ} * x.time_num / x.time_den)"
 _ORIGIN_ANCHORS_THE_GRID = (
     f"x.origin_tick >= 0 "
     f"AND x.origin_tick <= COALESCE({_FIRST_ONSET}, x.origin_tick) "
     f"AND ({_FIRST_ONSET} IS NULL OR {_FIRST_RAWOFFSET} IS NULL OR "
     f"     ABS({_FIRST_RAWOFFSET} - ({_FIRST_ONSET} - x.origin_tick) * 1.0 "
-    f"         / (4.0 * {_MOVEMENT_PPQ})) < {_GRID_EPSILON})"
+    f"         / (4.0 * {_MOVEMENT_PPQ})) < {_GRID_EPSILON}) "
+    f"AND ({_FIRST_ONSET} IS NULL OR x.time_num IS NULL OR x.time_den IS NULL OR "
+    f"     {_FIRST_ONSET} - x.origin_tick < {_ONE_BAR_TICKS})"
 )
 
 RULES: tuple[FieldRule, ...] = (
@@ -200,7 +219,21 @@ RULES: tuple[FieldRule, ...] = (
        domain=_TEXT_NONEMPTY.format(c="key")),
     _r("tMovement", "key_authority",
        domain=_TEXT_NONEMPTY.format(c="key_authority")),
-    _r("tMovement", "preferred", domain="x.preferred IN (0,1)"),
+    # A preferred reading may not have an ASSUMED ordinal where a sibling STATES one
+    # (finding 0239). `single` does not mean "movement 1" -- it means the file yielded one
+    # window and no source said where it sits, which is equally true of a one-movement work
+    # and of a whole-work file the markers could not split. Ten WTC works were preferring a
+    # file holding the prelude AND the fugue as the work's "prelude", and certify was GREEN
+    # over all of them: nothing here compared a reading against its siblings' provenance.
+    # Where every candidate is assumed the rule is vacuous, which is correct -- there is no
+    # better-attested reading to prefer.
+    _r("tMovement", "preferred", domain=(
+        "x.preferred IN (0,1) "
+        "AND (x.preferred = 0 OR x.ordinal_authority <> 'single' OR NOT EXISTS ("
+        "  SELECT 1 FROM tMovement s JOIN tFile sf ON sf.ID = s.file "
+        "  WHERE sf.work = (SELECT f.work FROM tFile f WHERE f.ID = x.file) "
+        "    AND s.ordinal = x.ordinal AND s.ID <> x.ID "
+        "    AND s.ordinal_authority <> 'single'))")),
     _r("tMovement", "preference_reason", licence="x.preferred = 0",
        domain=_TEXT_NONEMPTY.format(c="preference_reason")),
     _r("tMovement", "derivation",

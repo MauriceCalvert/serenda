@@ -54,6 +54,7 @@ from corpus.tools.canonical.canonical_dbio import connect_ro
 from corpus.tools.canonical.certify_decoration import check_decoration
 from corpus.tools.canonical.certify_fields import check_fields
 from corpus.tools.canonical.certify_interpret import check_interpretation
+from corpus.tools.canonical.certify_register import displaced_readings
 from corpus.tools.canonical.certify_types import CertifyResult, Violation
 from corpus.tools.canonical.midi_load.source_reader import read_source
 
@@ -282,6 +283,11 @@ def _reports(conn: sqlite3.Connection) -> list[str]:
                f"{_scalar(conn, 'SELECT COUNT(*) FROM tActuatorInstrument'):,}")
     out.append(f"(work, ordinal) sets whose every reading is junk, so none is preferred: "
                f"{_junk_only_sets(conn)}")
+    # Preferred readings sitting a whole octave from a rejected sibling (#0243). NAMED
+    # rather than counted, and reported rather than failed: several are a legitimate organ
+    # 8'-versus-4' transcription, and only the ear separates those from BWV 847, which is
+    # simply wrong. A count would say "there are 10" and leave nobody able to act on it.
+    out += displaced_readings(conn)
     return out
 
 

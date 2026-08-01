@@ -66,9 +66,32 @@ def _bar_ticks(*, num: int, den: int, ppq: int) -> int:
     return numerator // den
 
 
+def _bar_line_at_or_before(*, events: list, target: int, ppq: int) -> int | None:
+    """The greatest bar line at or before `target`, or None where no signature governs it.
+
+    Numerator-1 signatures are counted HERE, unlike everywhere else. `plan_metre` filters them
+    out because an anacrusis is not a metre (#0220) -- but it IS a bar, and a short one, so
+    counting it is exactly what puts the following bar line on the real downbeat.
+    """
+    if not events or events[0].at_tick > target:
+        return None
+    cursor: int = events[0].at_tick
+    index: int = 0
+    for _ in range(_MAX_BARS_WALKED):
+        while index + 1 < len(events) and events[index + 1].at_tick <= cursor:
+            index += 1
+        step = _bar_ticks(num=events[index].num, den=events[index].den, ppq=ppq)
+        if cursor + step > target:
+            return cursor
+        cursor += step
+    raise AssertionError(
+        f"walked {_MAX_BARS_WALKED} bars from tick {events[0].at_tick} without reaching "
+        f"{target}: the time-signature stream is malformed, not the music long")
+
+
 def notated_origin(*, time_sigs: tuple[TimeSigRow, ...], tick_lo: int, ppq: int) -> int:
-    """The tick of the bar line at or before `tick_lo` -- where the movement is NOTATED to
-    begin, which is not where it first sounds.
+    """The tick of the bar line at or before `tick_lo` -- where the movement's WINDOW is
+    notated to begin, which is not where it first sounds.
 
     `MIN(onset_tick)` is the first NOTE, and that is the notated downbeat only when the
     movement opens on the beat with no rest. Where it does not -- an upbeat, a leading rest, a
@@ -77,28 +100,58 @@ def notated_origin(*, time_sigs: tuple[TimeSigRow, ...], tick_lo: int, ppq: int)
     (#0225). Measured over the 3/4 sarabandes and menuets: 6 of 59 movements start off the bar
     line, by a whole number of beats or a clean fraction of one -- an upbeat, not noise.
 
-    Numerator-1 signatures are read HERE, unlike everywhere else. `plan_metre` filters them out
-    because an anacrusis is not a metre (#0220) -- but it IS a bar, and a short one, so
-    counting it is exactly what puts the following bar line on the real downbeat.
-
     Where no signature is in force at `tick_lo`, `tick_lo` is returned: no metre means no bar
     lines to align to, and bar/beat are withheld for that movement anyway.
+
+    This is the WINDOW's bar line, not the music's: see `music_origin`.
+    """
+    line = _bar_line_at_or_before(
+        events=sorted(time_sigs, key=lambda row: row.at_tick), target=tick_lo, ppq=ppq)
+    return tick_lo if line is None else line
+
+
+def music_origin(*, time_sigs: tuple[TimeSigRow, ...], tick_lo: int,
+                 first_onset: int | None, ppq: int) -> int:
+    """Where the movement's MUSIC is notated to begin: the bar line of the bar its first note
+    falls in, which skips any whole leading bar that sounds nothing at all (#0242).
+
+    `notated_origin` alone anchors on the window, and for a single-movement file that window
+    starts at the FILE's tick 0. A sequencer writing a count-in bar therefore has that bar
+    absorbed into the music, and every bar number in the movement runs one high. Measured on
+    the 2026-08-01 corpus: 541 of 1,242 metred preferred movements, 426 of them landing on the
+    second bar line EXACTLY -- which is not a population of opening rests.
+
+    The corpus falsifies itself, so this is not an appeal to the printed score. Of 463
+    (work, ordinal) groups holding more than one reading, **269 have one reading leading a full
+    bar while a sibling does not**, and 228 of those 269 open on the same pitch -- the same
+    music, encoded twice, one of them a bar late. Applying this rule takes those 228 from
+    **0 agreeing on the lead to 182**. The residue is edition difference (one score writes a
+    pickup the other absorbs), not something this rule causes. It also restores BWV 855's fugue
+    to the 42 bars measured by hand from the printed score.
+
+    IT IS NOT #0225 REGRESSING, and the distinction is the whole safety argument. #0225's
+    defect was anchoring ON the first note, which rotates the grid by an arbitrary fraction of a
+    bar so a note notated on beat 2 is stored as beat 1. This advances by WHOLE BARS only, so
+    every note keeps its position within its bar and only the bar's NUMBER changes. That is why
+    BWV 772's `1 bar + 1 semiquaver` becomes `1 semiquaver` -- the count-in goes, the upbeat
+    Bach writes survives exactly.
+
+    What it gives up: a movement that genuinely opens with a whole bar of rest in EVERY part
+    would be numbered a bar early. No such movement was found. The 83 groups where two source
+    families both wrote a leading bar mostly disagree about the sub-bar remainder while agreeing
+    about the whole bar, which is the signature of a shared export convention rather than of
+    shared music -- and a keyboard piece that opens on a bar of total silence is not a thing the
+    repertoire does.
     """
     events = sorted(time_sigs, key=lambda row: row.at_tick)
-    if not events or events[0].at_tick > tick_lo:
-        return tick_lo
-    cursor: int = events[0].at_tick
-    index: int = 0
-    for _ in range(_MAX_BARS_WALKED):
-        while index + 1 < len(events) and events[index + 1].at_tick <= cursor:
-            index += 1
-        step = _bar_ticks(num=events[index].num, den=events[index].den, ppq=ppq)
-        if cursor + step > tick_lo:
-            return cursor
-        cursor += step
-    raise AssertionError(
-        f"walked {_MAX_BARS_WALKED} bars from tick {events[0].at_tick} without reaching "
-        f"{tick_lo}: the time-signature stream is malformed, not the music long")
+    window = _bar_line_at_or_before(events=events, target=tick_lo, ppq=ppq)
+    if window is None or first_onset is None:
+        return tick_lo if window is None else window
+    started = _bar_line_at_or_before(events=events, target=first_onset, ppq=ppq)
+    assert started is not None and started >= window, (
+        f"the bar line before the first note ({started}) is before the bar line before the "
+        f"window ({window}); the note sounds outside the movement it was assigned to")
+    return started
 
 
 def catalogue_metre(time_sig: str | None) -> tuple[int, int] | None:
@@ -127,12 +180,14 @@ def _in_force(rows: list, *, tick_lo: int):
 
 
 def plan_metre(*, time_sigs: tuple[TimeSigRow, ...], key_sigs: tuple[KeySigRow, ...],
-               tick_lo: int, tick_hi: int, ppq: int,
+               tick_lo: int, tick_hi: int, ppq: int, first_onset: int | None,
                from_catalogue: tuple[int, int] | None) -> MetrePlan:
     # The origin is computed from the UNFILTERED stream, before the numerator-1 rows are
     # dropped below: an anacrusis is not a metre but it IS a bar, and counting it is what puts
-    # the next bar line on the real downbeat (#0225).
-    origin = notated_origin(time_sigs=time_sigs, tick_lo=tick_lo, ppq=ppq)
+    # the next bar line on the real downbeat (#0225). It then skips any whole leading bar that
+    # sounds nothing, which is a sequencer's count-in and not the music (#0242).
+    origin = music_origin(time_sigs=time_sigs, tick_lo=tick_lo,
+                          first_onset=first_onset, ppq=ppq)
     real = [r for r in time_sigs if r.num >= METRE_MIN_NUMERATOR]
     keys = [k for k in key_sigs if not k.key.startswith(_KEY_RESET) or k.at_tick <= tick_lo]
     key_row = _in_force(keys, tick_lo=tick_lo)
