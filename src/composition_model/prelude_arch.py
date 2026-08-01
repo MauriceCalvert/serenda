@@ -41,6 +41,7 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
+from common.constants import VALID_FIGURE_FAMILIES
 from common.constants_prelude import (
     DOMINANT_PEDAL_BARS as _GATHER_BARS,
     HEAD_BARS as _HEAD_BARS,
@@ -63,7 +64,9 @@ from common.domain import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from figuration.figuration_renderer import render_figuration
-from figuration.melody_core.melody_head import choose_head
+from figuration.melody_core.melody_head import (
+    DEFAULT_GESTURE_VOCAB, GestureVocab, choose_head,
+)
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
@@ -156,6 +159,42 @@ def _phase_spans(*, home_key: str, body_end: int) -> list[FigurationSpec]:
 class PreludeArchModel(CompositionModel):
     name = "prelude_arch"
 
+    def __init__(self, *, vocab: GestureVocab = DEFAULT_GESTURE_VOCAB,
+                 spun_family: str = _SPUN_FAMILY) -> None:
+        """The head-gesture pool this model draws its invariant cell from, and the
+        second-voice TEXTURE its HEAD/SPIN spans render in.
+
+        `spun_family` selects which spun family renders those spans. The default is the
+        shipped one (`spun_gesture`: the figure over a HELD strong-beat support), so
+        every existing prelude is byte-unchanged. The siblings share this model's whole
+        span geometry and differ ONLY in the second voice
+        (figuration_spun_gesture's own contract), so the choice is a texture, not a
+        different piece: `spun_dialogue` gives the follower a moving peer counter-line
+        instead of two held chord tones a bar.
+
+        Held support is not a defect -- it is the BWV 846 prelude this model was built
+        for. It becomes wrong only when the pinned material comes from a prelude whose
+        two hands both run (BWV 847), which is a mismatch between specimen and model,
+        not a fault in either.
+
+        Injected exactly as ``choose_head`` already takes it and as
+        ``generate_pair`` takes a ``SubjectSource`` -- a parameter with a
+        production default, never a global. The registry keeps constructing
+        the singleton with the default, so the composed result is unchanged;
+        a caller wanting a PINNED cell (the Bach-vs-engine divergence study
+        pins BWV 847's opening figure) constructs its own model with its own
+        vocab and hands it to ``driver.compose``.
+
+        This does not make the model stateful in the sense base.py forbids: a
+        vocabulary provider is a read-only dependency resolved once at
+        construction, not per-piece state carried between compositions.
+        """
+        assert spun_family in VALID_FIGURE_FAMILIES, (
+            f"unknown spun_family {spun_family!r}; known: "
+            f"{sorted(VALID_FIGURE_FAMILIES)}")
+        self._vocab: GestureVocab = vocab
+        self._spun_family: str = spun_family
+
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
         # No subject: the same inert, schema-valid defaults the figuration Forms supply.
         return ModelKnobs(
@@ -204,13 +243,14 @@ class PreludeArchModel(CompositionModel):
         # templates" (operator 2026-07-12).
         head: GestureSeed = choose_head(
             brief=brief, span_bars=total_bars, bl=bar_length(metre=brief.metre),
-            rng=content_rng,
+            rng=content_rng, vocab=self._vocab,
         )
         cell: GestureCell = GestureCell(
             intervals=head.intervals, durations=head.durations,
         )
         spans = [
-            replace(fg, spun_cell=cell) if fg.figure_family == _SPUN_FAMILY else fg
+            replace(fg, spun_cell=cell, figure_family=self._spun_family)
+            if fg.figure_family == _SPUN_FAMILY else fg
             for fg in spans
         ]
         validate_figuration_invariants(

@@ -30,6 +30,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model import get_model
+from composition_model.base import CompositionModel
 from humanisation.engine import Humaniser, REAL_HUMANISER
 from humanisation.target import RenderTarget
 from mix.consort import ConsortMix
@@ -122,6 +123,7 @@ def compose(
     annotate: bool = False,
     write_sidecar: bool = False,
     pdf: bool = False,
+    model: CompositionModel | None = None,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -188,7 +190,15 @@ def compose(
     # v1.3 item 11, means every caller sees the subjects the pipeline
     # composes); the figuration model opens cold on figuration with no
     # subject (prelude_probe.md S4, PD-2). Registry dispatch, not a branch.
-    model = get_model(brief.composition_model)
+    # `model` overrides the registry lookup for a caller that must drive a model it
+    # CONSTRUCTED -- the divergence study composes with a PreludeArchModel whose head
+    # vocabulary is pinned to one Bach figure. Same injection shape as note_writer /
+    # mid_writer / humaniser above; None keeps the registry dispatch byte-identical.
+    model = model if model is not None else get_model(brief.composition_model)
+    assert model.name == brief.composition_model, (
+        f"caller supplied a {model.name!r} model but the brief asks for "
+        f"{brief.composition_model!r}; the override replaces the registry lookup, it does "
+        f"not reinterpret the brief -- fix the brief or pass the matching model")
     pair: GeneratedSubjectPair | None = model.generate_pair(
         brief=brief, tracer=tracer,
     )
@@ -212,6 +222,7 @@ def compose(
         tension_curve=curve,
         total_bars=total_bars,
         tracer=tracer,
+        model=model,
     )
     tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo)
 

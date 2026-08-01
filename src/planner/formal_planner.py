@@ -28,6 +28,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model import PlanSpans, get_model
+from composition_model.base import CompositionModel
 # Re-exported for external callers and the figuration_test fixtures, which
 # import the invariant validators from formal_planner (their historical home).
 from planner.plan_invariants import (  # noqa: F401
@@ -163,6 +164,7 @@ def plan(
     tension_curve: str,
     total_bars: int | None = None,
     tracer: Tracer = NULL_TRACER,
+    model: CompositionModel | None = None,
 ) -> FormalPlan:
     """Produce a complete, coverage-validated FormalPlan.
 
@@ -170,6 +172,15 @@ def plan(
     brief field if present, else the affect's default_tension_curve
     (resolution happens in the driver; this function takes the
     resolved name).
+
+    `model` is the SAME instance the driver is composing with. It used to be
+    looked up here a second time, which was invisible while every model was a
+    stateless registry singleton -- two lookups of a stateless object are
+    interchangeable. It stops being invisible the moment a model carries an
+    injected dependency: the driver's instance would generate the pair and
+    render the body while a REGISTRY instance silently planned the spans, so a
+    dependency injected at the edge reached two of the three seams and was
+    discarded by the one in between. None keeps the registry lookup.
     """
     genre: str = brief.genre
     min_bars: int
@@ -204,7 +215,11 @@ def plan(
     # and its spans (genre_pluralism.md S11; registry dispatch, not a
     # branch). The default spine is the shared allocate+plan_cadences; the
     # periodic model overrides it for binary I->V || V->I motion.
-    model = get_model(brief.composition_model)
+    model = model if model is not None else get_model(brief.composition_model)
+    assert model.name == brief.composition_model, (
+        f"planner was handed a {model.name!r} model but the brief asks for "
+        f"{brief.composition_model!r}; the override replaces the registry lookup, it "
+        f"does not reinterpret the brief")
     # The cadence variant stream (A005: RNG in the planner). Seeded from the
     # brief so a piece's cadence choices are reproducible, and salted so the
     # stream is decorrelated from the form draws. Pinned bars or seed-form
