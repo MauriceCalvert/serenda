@@ -69,3 +69,47 @@ place the engine is allowed to decorate is the place it decorates least.
    the literal-repeat class, and #0236 is already open on the checker's exemption being too
    narrow. Whether these bars should have been flagged by `literal_repeat` is a concrete
    question with a yes/no answer, and it should be answered before any of item 1 is touched.
+
+## 2026-08-01 -- item 2 is ANSWERED: no, and correctly so
+
+This finding says the transposed self-repeat "is not a taste question ... whether these bars
+should have been flagged by `literal_repeat` is a concrete question with a yes/no answer, and
+it should be answered before any of item 1 is touched". Measured on the repro:
+
+```
+voice 0   bars 26 -> 29   same rhythm, pitch offset -7 throughout
+voice 1   bars 26 -> 29   same rhythm, pitch offset -7 throughout
+voice 1   bars 27 -> 30   same rhythm, pitch offset -7 throughout
+```
+
+So bars 29-30 are bars 26-27 transposed **down a fifth**, exactly as reported. (Voice 0's bar
+27 -> 30 is not an exact transposition -- 10 notes against 11 -- so the repeat is not total.)
+
+**The answer is NO, and the gate is right.** `checker/repetition.py` keys on the ABSOLUTE
+(pitch, duration) plane by design, and its docstring states the reason:
+
+> Fortspinnung / harmonic sequence is immune: it transposes, so the absolute (pitch, duration)
+> stream is not periodic -- only the interval stream is, and we do not key on that.
+
+A -7 transposition IS a sequence. Keying on the interval stream instead would flag every real
+Bach sequence, which is the cardinal sin the gate is built to avoid -- and
+[#0236](0236-literal-repeat-exempts-only-period-1-pedals-so-real-bach-figuration-is-flagged.md)
+has since measured how narrow the safe margin already is: three candidate relaxations tried,
+all three dead, one of them refuted by the very fixtures this gate exists to catch.
+
+So this passage is not a checker gap. `literal_repeat` was never going to speak to it, and
+widening it until it did would break the thing it protects.
+
+### What that leaves
+
+Everything in this finding is now item 1 -- the taste question, and the design gap under it:
+
+> What the design does not do is give the pedal phase anything to intensify WITH: no
+> accumulation, no registral climb, and no reference to the material the piece is made of.
+
+That is a feature build (the pedal spans carry the invariant cell, or gain a climb), and its
+acceptance is the ear's. The bare-octave final is the operator's call as filed. Both are
+unchanged; what has changed is that they are no longer waiting on a checker verdict that was
+never coming.
+
+Disposition stays **open**, on item 1 alone.
