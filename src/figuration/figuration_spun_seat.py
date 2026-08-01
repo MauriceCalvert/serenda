@@ -62,16 +62,20 @@ def _fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, 
     draw-time seatability gate (``cell_seats_spans``) so the gate predicts the render seat
     exactly and the two can never drift (A007).
 
-    THE FLOOR IS THE PLANNING FLOOR, not the bottom key (#0244). It reserved from
-    ``sounding_low`` -- the lowest key the instrument physically has -- where `periodic`,
+    THE FLOOR IS THE BOTTOM KEY, deliberately (#0244). Reserving from
+    ``Instrument.planning_low()`` instead -- the tessitura floor that `periodic`,
     `periodic_arioso`, `episode_planner_register`, `render_knots_build`,
-    `render_repetition_lines` and `exordium_span_register` all budget against
-    ``planning_low()``. That was an A007 fork with a measurable cost: the harpsichord's left
-    hand runs to MIDI 29 (F1, a real key on an FF-f''' instrument), so a running figure could
-    be seated with its reach ending at the very bottom of the keyboard -- four semiquavers at
-    32-34 in the reported case. ``tessitura_low`` is 41, and its comment is an operator ruling
-    that says exactly this: "the bass camped at the bottom keys (operator, fifth listening).
-    Lines visit below F2, they do not live there." A figure's SEAT is where it lives.
+    `render_repetition_lines` and `exordium_span_register` all budget against -- was BUILT and
+    MEASURED twice, and refused both times. On the harpsichord's left hand ([29, 65],
+    ``tessitura_low`` 41) it lifts the seat floor to 59 against a bass figure whose target is
+    52 and spawns an unprepared strong-beat dissonance on the first run; reaching the same
+    height through the register TARGET instead (the span-centred seat) composes cleanly but
+    turns the bass-led carrier swap into a TENOR, which the blind ear rejected -- "the section
+    has no foundation" (Bob, 2026-08-01, #0244).
+
+    This budget exists so the cell cannot fall off the KEYBOARD, which is a physical bound.
+    Where the line LIVES is the register target's business, and the ear's answer for a
+    bass-led spun figure is that it lives IN THE BASS.
     """
     return (
         up + _REACH_CUSHION,

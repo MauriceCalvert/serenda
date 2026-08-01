@@ -291,3 +291,50 @@ Already landed and available to build on: the spun seat now reads the shared per
 is read the moment a planner stamps one, continuous across span boundaries by construction.
 
 Ear-gated: it moves every spun bass span. Land it, then audition.
+
+## 2026-08-01 -- the span-centred target is REFUSED BY THE EAR; the trajectory is the only route left
+
+Built exactly as ruled and measured over 36 pieces plus #0244's repro; the numbers improved
+across the board and the blind ear rejected it anyway. The full measurement, the A/B quotes
+and the revert are recorded once, in
+[#0244](0244-figuration-emits-pitches-below-any-keyboard-compass.md) -- both findings turn on
+the same two cuts and the account should not be told twice.
+
+The short of it: seating the root half the cell's reach above the target lifts the bass-led
+carrier swap out of the bass. Bob, blind, called it in both directions -- "the section has no
+foundation", "the exchange barely reads as an exchange" -- and diagnosed it as invertible
+counterpoint inverting at the seventh instead of the double octave, so the section has a bass
+and a tenor and no treble. Reverted.
+
+**What that leaves is this finding's own fix-direction item 2, and now nothing else.** Every
+other route has been built and refused:
+
+| route | outcome |
+|---|---|
+| `_thread_bar_octave` (proximity octave repair) | ILLEGAL (L025), `check_l025` live against it |
+| a ±7/bar ramp, an anchor plan, planning through the seat | built, measured, faults MIGRATED (17 -> 7 at span openings, 2 -> 9 at bar seams) |
+| `planning_low()` in the seat reservation | built, spawns an unprepared strong-beat dissonance |
+| the span-centred target | built, measured clean, REFUSED BY THE EAR |
+| raising `FIGURATION_LOWER_TARGET_MIDI` | the blunt version of the span-centred target; same objection, less precision |
+
+The A007 fork closed in the previous session: `_bar_bases` reads `fig_register_target` where
+the renderer actually seats. **It has never once returned anything but the module constant,
+because no planner stamps a trajectory.** `device_schedule_model` calls neither
+`draw_figuration_variety` nor anything else that would, so the accessor is a wire with nothing
+on the other end.
+
+That is the whole remaining mechanism, and #0244's trace says why it is the right one: the
+four low semiquavers are a **drift** (E♭2/C2 at bar 15, B♭1/D2 at bar 17, A♭1/C2 at bar 19 --
+the seat following the chord root down the falling-fifths circle without re-octaving), not a
+height. A single target cannot answer a drift; a per-bar trajectory can say "this span opens
+in the bass and re-octaves at bar 17", which is exactly what `_thread_bar_octave` was faking
+and exactly what belongs in the planner (A005).
+
+### The operator decision this now needs
+
+**Should `device_schedule_model` (and `prelude_arch`) draw a per-bar figure register
+trajectory?** It is a planner build, not a renderer tweak, and it is the last route: the
+target's MEANING is settled and refused, the reservation's floor is settled and refused, and
+the repair is illegal. If the answer is no, this finding should be closed `wontfix` with the
+five refusals above as its record, and `_thread_bar_octave` deleted on its own account (L025)
+with the seam leaps accepted as the honest cost.

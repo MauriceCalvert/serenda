@@ -221,3 +221,90 @@ Already landed and available to build on: the spun seat now reads the shared per
 is read the moment a planner stamps one, continuous across span boundaries by construction.
 
 Ear-gated: it moves every spun bass span. Land it, then audition.
+
+## 2026-08-01 -- the span-centred target is BUILT, MEASURED and REFUSED BY THE EAR
+
+The operator's ruling was built exactly as written: `_span_centre_lift` in
+`figuration_spun_seat` seated the chord root half the cell's net diatonic reach above the
+register target, so the target named the SPAN's centre rather than the root's height. Half a
+diatonic step of net reach is 12/14 of a semitone, rounded to the nearest, antisymmetric in
+the reach; on the reported cell (`up` 0, `down` 7) that is a lift of 6 semitones.
+
+A second cut followed it, because the seat alone does not reach the notes: `rotation_anchors`
+ranks its chord-tone anchors by nearness to the seated root and takes three, so whenever the
+register ABOVE the root is full it opens statements a diatonic fifth and seventh BELOW it,
+each carrying the cell's whole down-reach. Preferring the anchors whose statement stays inside
+the voice's planned band -- an ORDERING, never a filter, thinning to two rather than starving
+-- is what actually moved the reported notes.
+
+**The numbers were good.** Over 36 pieces (`prelude_fortspinnung` + `wtc_prelude`, six keys,
+three seeds, mechanical):
+
+| | master | span-centred seat | + rotation band |
+|---|---|---|---|
+| running v1 notes below `planning_low` (41) | 220 | 142 | **8** |
+| running v0 notes above `planning_high` (84) | 26 | 21 | **17** |
+| lowest v1 pitch anywhere | 29 | 29 | **33** |
+| hard faults | 23 | 23 | **23** |
+
+On this finding's own repro (movement 1564, Cm, seed 42, 32 bars, `spun_dialogue`) the four
+semiquavers at MIDI 32/34 became **none below 36**, and the lower voice's range went 32..62 ->
+39..62. No follow-on faults, no crashes, 36/36 composing.
+
+**And the blind ear rejected it, twice, in the same terms.** Bob, given unlabelled A/B pairs
+and told only that the readings differ in where the lines sit:
+
+> the section has no foundation ... nothing sounds below A2 ... the running figure has moved
+> down only about a seventh from where the right hand was playing it, and overlaps the
+> register it just left. The exchange barely reads as an exchange.
+
+and, on the piece where he did prefer the raised reading (for an unrelated fault in the
+alternative), the same complaint unprompted:
+
+> the left-hand floor is A2 and never goes lower ... the exchange is precisely the section in
+> which the subject has arrived in the bass; that is the one place the bass register is
+> non-negotiable.
+
+He named the opening's own bass -- B1 (35), D2, E2, F2 (41) -- as the foundation the raised
+reading throws away. **That is below this finding's proposed planning floor**, and it is the
+register he says the transferred subject must state. In his second pass the diagnosis is
+explicit: the carrier swap is invertible counterpoint, and it must invert at the DOUBLE
+octave so the figure's lowest note per bar is the real harmonic bass. Seated a span-centre
+above its target it inverts at the seventh, lands in the tenor, and every sonority in the
+section is rootless.
+
+Reverted. Both cuts. The seat and the rotation are back at master.
+
+### What this settles, and what it leaves
+
+* **The planning floor is refused for the spun bass, by BOTH routes.** Substituting
+  `planning_low()` in the reservation was refused on measurement (an unprepared dissonance);
+  reaching the same height through the TARGET composes cleanly and is refused on the ear. A
+  running bass figure lives in the bass. `_fig_seat_window`'s docstring said the opposite --
+  it described the reverted experiment as if it had shipped -- and now records both refusals.
+* **The four notes are a DRIFT, not a height.** This finding's own trace says so: E♭2/C2 at
+  bar 15, B♭1/D2 at bar 17, A♭1/C2 at bar 19 -- the seat follows the chord root down the
+  falling-fifths circle and never re-octaves. Nothing that sets one height for the whole span
+  can fix a drift; raising the height just moves the drift up and costs the bass function.
+* **The remaining mechanism is [#0229](0229-spun-seat-ignores-the-planned-register-trajectory.md)'s
+  fix-direction item 2, still unbuilt: a planner-stamped per-bar register trajectory.** The
+  accessor is wired (`fig_register_target`, absolute-bar indexed, continuous across span
+  boundaries) and NOTHING stamps one, so it returns the module constant every time. A
+  trajectory can say "this span opens in the bass and re-octaves at bar 17" -- which is the
+  only shape that answers a drift without moving the span's home.
+
+### One thing DID land, and the ear asked for it
+
+Blind, on the master reading, Bob found the mirror defect one voice up: over a bass-led figure
+the slow line had only to clear the figure's bar-extreme by a semitone (L004), so it sat a
+tone or a semitone above thirty-two re-articulations a bar -- "the two parts stop being two
+things", "a shape you can see and cannot hear". `figuration_spun_seat._BASS_LED_SUPPORT_LIFT`
+already declares the intent ("clear of the low figure -- not hugging just above it"), but the
+seat only AIMS and the note is chosen in `figuration_spun_support`, which never asked.
+
+A minor sixth of clearance is now a ranking term there, below consonance and never a filter.
+The interval is the ear's own boundary read off the A/B: 1, 2 and 5 semitones rejected, 8
+accepted without comment. An octave was tried first and refused on the same evidence -- it
+lifts lines that were already clear, breaking a descending sequence at its seam and spending
+the piece's ceiling mid-episode. 6 of 36 pieces move, all bass-led spans, hard faults
+unchanged at 23, and the piece whose descent Bob preferred is byte-identical.

@@ -38,6 +38,33 @@ _SUPPORT_OCTAVES: tuple[int, ...] = (-2, -1, 0, 1, 2)
 # at the next span seam. A PREFERENCE (not a hard filter): an out-of-band chord tone is still
 # taken when the band + the clear/consonance constraints leave nothing in band.
 _SUPPORT_BAND: int = 7
+# Semitones of REGISTER GAP the slow line prefers to open over a BASS-LED figure. Clearing the
+# figure's bar-extreme by a semitone satisfies L004 (no crossing) and nothing else: a held note
+# sitting a tone above thirty-two re-articulations a bar is not heard as a voice, it is heard as
+# part of the churn -- on a plucked keyboard it has largely decayed before the next attack, so a
+# melody placed inside the figure's own octave "is a shape you can see and cannot hear" (Bob,
+# blind A/B, 2026-08-01). ``figuration_spun_seat._BASS_LED_SUPPORT_LIFT`` already states the
+# intent -- the bass-led support is SEATED an octave above its target so it sings "clear of the
+# low figure, not hugging just above it" -- but the seat only AIMS, and the note is chosen here.
+#
+# A MINOR SIXTH, and the number is the ear's, read off a blind A/B over the pair of readings this
+# preference does and does not change: gaps of 1, 2 and 5 semitones were rejected ("the two parts
+# stop being two things"), a gap of 8 accepted without comment ("a clear minor sixth below").
+# An octave was tried first and REFUSED on the same evidence -- it lifts lines that were already
+# clear, breaking a descending sequence at its seam and spending the piece's ceiling mid-episode.
+# The smallest imperfect consonance that reads as separation rather than adjacency.
+#
+# A PREFERENCE, ranked below consonance and never a filter, so a bar with no clear candidate
+# still sounds rather than asserting. Bass-led only, mirroring the lift's own asymmetry: a high
+# figure over a slow bass is already a wide, idiomatic spacing and needs no extra gap.
+_BASS_LED_SUPPORT_CLEARANCE: int = 8
+
+
+def _clears_the_figure(*, midi: int, clear_midi: int, fig_is_upper: bool) -> bool:
+    """Whether a support pitch opens the full register gap over a BASS-LED figure. Always true
+    where the figure leads high -- that texture's spacing is the seat's business, not this
+    ranking's, and forcing a gap DOWNWARD would deepen every soprano-led bass."""
+    return fig_is_upper or midi >= clear_midi + _BASS_LED_SUPPORT_CLEARANCE
 
 
 def _ranked_support_positions(
@@ -49,7 +76,8 @@ def _ranked_support_positions(
     whole-bar RANGE when the figure leads high, above it when it leads low (*clear_midi* is that bar
     extreme) -- so the two lines never CROSS (L004) however far the figure's rotation sweeps, RANKED
     best-first: a true IMPERFECT CONSONANCE (a third/sixth, any octave -- never a tritone/second/
-    seventh) against *fig_midi* first, then near the register seat, then the root, then voice-led
+    seventh) against *fig_midi* first, then -- under a BASS-LED figure -- a minor sixth clear of that
+    bar extreme rather than hugging it, then near the register seat, then the root, then voice-led
     (nearest the previous support note). ``spin_bar_support`` then takes the first candidate that adds
     no D013 parallel against the running figure (find_pair_parallels), so the held support cannot
     slide into hidden octaves/fifths over a descending spin (#0163 class 1). Register spacing does NOT
@@ -82,6 +110,8 @@ def _ranked_support_positions(
     target: int = prev_pos if prev_pos is not None else base_pos
     ranked: list[tuple[int, int]] = sorted(cands, key=lambda ps: (
         ps[1],                                          # an imperfect consonance first
+        0 if _clears_the_figure(midi=pos_midi(ps[0]), clear_midi=clear_midi,
+                                fig_is_upper=fig_is_upper) else 1,   # then clear of the churn
         0 if abs(ps[0] - base_pos) <= _SUPPORT_BAND else 1,  # then stay near the register seat
         0 if (ps[0] - base_pos) % 7 == 0 else 1,        # then the root
         abs(ps[0] - target),                            # then voice-led (stepwise)
