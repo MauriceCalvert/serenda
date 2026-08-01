@@ -25,6 +25,7 @@ _DANGLING = re.compile(r",(\s*\n\s*\)\s*STRICT;)")
 def stripped_ddl() -> str:
     """The real DDL with its table-level UNIQUE/CHECK constraints removed."""
     _assert_one_line_constraints()
+    _assert_no_comment_among_the_constraints()
     without = _CONSTRAINT_LINE.sub("", DDL)
     repaired = _DANGLING.sub(r"\1", without)
     assert "CHECK (" not in repaired and "UNIQUE (" not in repaired, (
@@ -48,3 +49,32 @@ def _assert_one_line_constraints() -> None:
         f"these constraints span more than one line: {dangling}. Join each onto one "
         f"line -- the reject fixtures strip constraints line by line, so a wrapped one "
         f"leaves its own tail behind.")
+
+
+def _assert_no_comment_among_the_constraints() -> None:
+    """No `--` comment may sit between a table's first constraint and its closing paren.
+
+    The stripper removes constraint LINES; the dangling-comma repair then expects the
+    last column's comma to be followed by nothing but whitespace before `) STRICT;`. A
+    comment parked in the constraint block survives the strip, sits between the two, and
+    the comma is never repaired -- which surfaces as `near ")": syntax error` in whatever
+    fixture happened to build a database, nowhere near the schema that caused it.
+
+    Comment the constraint at the COLUMN it constrains, where every other explanation in
+    this DDL already lives.
+    """
+    offenders: list[str] = []
+    in_constraints = False
+    for line in DDL.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(("CHECK", "UNIQUE")):
+            in_constraints = True
+        elif stripped.startswith(")"):
+            in_constraints = False
+        elif in_constraints and stripped.startswith("--"):
+            offenders.append(stripped)
+    assert not offenders, (
+        f"these comments sit among the table-level constraints: {offenders}. Move each "
+        f"up to the column it explains -- the stripper drops constraint lines and then "
+        f"repairs the dangling comma, and a comment left between the two blocks the "
+        f"repair.")

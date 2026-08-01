@@ -193,6 +193,13 @@ RULES: tuple[FieldRule, ...] = (
     # before the bar it is numbered in, which is the rotation this column exists to stop.
     _r("tMovement", "origin_tick", domain=_ORIGIN_ANCHORS_THE_GRID),
     _r("tMovement", "key_sig", licence=_UNMEASURED),
+    # The key is withheld, never defaulted, exactly as the metre is: NULL goes with
+    # `key_authority = 'none'` and with nothing else, so "no source stated a key" can
+    # never be read as C major -- which is the whole of finding 0241.
+    _r("tMovement", "key", licence="x.key_authority = 'none'",
+       domain=_TEXT_NONEMPTY.format(c="key")),
+    _r("tMovement", "key_authority",
+       domain=_TEXT_NONEMPTY.format(c="key_authority")),
     _r("tMovement", "preferred", domain="x.preferred IN (0,1)"),
     _r("tMovement", "preference_reason", licence="x.preferred = 0",
        domain=_TEXT_NONEMPTY.format(c="preference_reason")),

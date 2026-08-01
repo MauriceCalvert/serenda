@@ -10,6 +10,15 @@ key signature and is NOT usable: measured 2026-07-30, it reads `C` for works in 
 B-flat major and G minor alike, because a file with no key signature set defaults to C.
 That is the same unreliability the retired `InferPitch` had.
 
+Since 2026-08-01 there is a THIRD field, `vMovement.key` with `key_authority` beside it
+(finding 0241) -- the catalogue-first ranking `metre_authority` already gives the metre.
+This module still reads `tWork.work_key`, deliberately: across the single-movement works
+the degree layer covers, the two agree by construction, so repointing would change no
+value while moving a Tier-1 read onto a field one release old. `key` IS the better source
+for a DIVIDED work, where the catalogue states a key per movement and `work_key` can only
+offer the work's -- which is the approximation `home_key` makes below. Repoint when the
+degree layer is extended past single-movement works, not before.
+
 Coverage, measured on the built corpus: 1019 of 1226 movements (83.1%) carry a clean
 major/minor catalogue key; 200 carry none; 7 are ambiguous (`E major / C major`). The
 degree layer is WITHHELD for the remaining 207 rather than guessed -- a wrong tonic

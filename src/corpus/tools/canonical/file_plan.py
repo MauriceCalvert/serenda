@@ -29,6 +29,7 @@ from corpus.tools.canonical.catalogue_parse import CatalogueMovement
 from corpus.tools.canonical.instrument_map import InstrumentMap
 from corpus.tools.canonical.midi_load.load_rows import SourceParse
 from corpus.tools.canonical.plan_actuators import ActuatorPlan, plan_actuators
+from corpus.tools.canonical.plan_key import KeyPlan, plan_key
 from corpus.tools.canonical.plan_metre import MetrePlan, catalogue_metre, plan_metre
 from corpus.tools.canonical.plan_titles import (plan_title, ordinal_disagreement,
                                                 read_track_name)
@@ -54,6 +55,7 @@ class MovementPlan:
     title_authority: str
     genre: str
     metre: MetrePlan
+    key: KeyPlan
     actuators: tuple[ActuatorPlan, ...]
     disagreement: str          # '' when the track name does not contradict the ordinal
 
@@ -98,10 +100,28 @@ def _windows(*, parse: SourceParse, name: SourceName, rules: MovementRules,
     return ((1, 0, max_tick + 1, "single", ""),)
 
 
+def _catalogue_key(*, record: CatalogueMovement | None, work_key: str | None,
+                   divided: bool, sole_movement: bool) -> str | None:
+    """The catalogue's key for THIS movement, or None where it states none (#0241).
+
+    A movement record's own key is the direct answer. Failing that, the WORK's key is
+    this movement's key only where the work IS this movement: the catalogue divides the
+    work into no movements AND this file plans exactly one. Both halves are load-bearing
+    -- handing a work key to every movement of a divided work would give a cantata's
+    inner aria the opening chorus's key, and a wrong key is worse than the `none` that is
+    always available.
+    """
+    if record is not None and record.movement_key:
+        return record.movement_key
+    if divided or not sole_movement:
+        return None
+    return work_key
+
+
 def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
               catalog_number: str, rules: MovementRules, instruments: InstrumentMap,
               catalogue_movements: dict[int, CatalogueMovement],
-              source_family: str,
+              source_family: str, work_key: str | None = None,
               ordinal_shift: int = 0) -> FilePlan | FileReject:
     if name.span:
         return FileReject(path=parse.path, kind=FILE_MULTI_WORK, detail=(
@@ -125,24 +145,33 @@ def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
                        shift=ordinal_shift)
     notes, events = _flat(parse, "notes"), _flat(parse, "events")
     time_sigs, key_sigs = _flat(parse, "time_sigs"), _flat(parse, "key_sigs")
+    # The windows that actually SOUND, decided before the loop because `_catalogue_key`
+    # needs to know whether this file is one movement, and a window holding no notes is
+    # not one (E10).
+    sounding = tuple((w, tuple(n for n in notes if w[1] <= n.onset_tick < w[2]))
+                     for w in windows)
+    sounding = tuple((w, mine) for w, mine in sounding if mine)
     movements: list[MovementPlan] = []
-    for ordinal, tick_lo, tick_hi, authority, marker_title in windows:
-        mine = tuple(n for n in notes if tick_lo <= n.onset_tick < tick_hi)
-        if not mine:
-            continue
+    for (ordinal, tick_lo, tick_hi, authority, marker_title), mine in sounding:
         record = catalogue_movements.get(ordinal) if authority != _UNATTESTED else None
         title = plan_title(
             from_catalogue="" if record is None else record.title,
             from_track_name=claim.title if len(windows) == 1 else marker_title,
             from_filename=name.title)
+        metre = plan_metre(time_sigs=time_sigs, key_sigs=key_sigs, tick_lo=tick_lo,
+                           tick_hi=tick_hi, ppq=parse.ppq,
+                           from_catalogue=catalogue_metre(
+                               None if record is None else record.time_sig))
         movements.append(MovementPlan(
             ordinal=ordinal, ordinal_authority=authority, title=title.title,
             title_authority=title.authority,
             genre="" if record is None else record.genre,
-            metre=plan_metre(time_sigs=time_sigs, key_sigs=key_sigs, tick_lo=tick_lo,
-                             tick_hi=tick_hi, ppq=parse.ppq,
-                             from_catalogue=catalogue_metre(
-                                 None if record is None else record.time_sig)),
+            metre=metre,
+            key=plan_key(from_catalogue=_catalogue_key(
+                             record=record, work_key=work_key,
+                             divided=bool(catalogue_movements),
+                             sole_movement=len(sounding) == 1),
+                         key_sig=metre.key_sig),
             actuators=plan_actuators(notes=mine, events=events, tick_lo=tick_lo,
                                      tick_hi=tick_hi, instruments=instruments),
             disagreement=ordinal_disagreement(claim=claim, number=catalog_number,

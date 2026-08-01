@@ -51,10 +51,12 @@ def _write_movement(conn: sqlite3.Connection, *, movement: MovementPlan, file_id
     cur = conn.execute(
         "INSERT INTO tMovement (file, ordinal, ordinal_authority, title, "
         "title_authority, genre, time_num, time_den, metre_authority, origin_tick, "
-        "key_sig, derivation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "key_sig, key, key_authority, derivation) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (file_id, movement.ordinal, movement.ordinal_authority, movement.title,
          movement.title_authority, movement.genre, metre.time_num, metre.time_den,
-         metre.authority, metre.origin_tick, metre.key_sig, derivation))
+         metre.authority, metre.origin_tick, metre.key_sig, movement.key.key,
+         movement.key.authority, derivation))
     movement_id = int(cur.lastrowid)
     conn.executemany(
         "INSERT INTO tMovementMetre (movement, at_tick, num, den) VALUES (?, ?, ?, ?)",

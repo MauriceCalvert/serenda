@@ -46,8 +46,8 @@ from __future__ import annotations
 import sqlite3
 
 from corpus.tools.canonical.canonical_constants import (
-    FILE_REJECTS, FILE_SOURCES, METRE_AUTHORITIES, ORDINAL_AUTHORITIES,
-    PREFERENCE_REASONS, TITLE_AUTHORITIES)
+    FILE_REJECTS, FILE_SOURCES, KEY_AUTHORITIES, METRE_AUTHORITIES,
+    ORDINAL_AUTHORITIES, PREFERENCE_REASONS, TITLE_AUTHORITIES)
 
 
 def _roster(values: tuple[str, ...]) -> str:
@@ -127,7 +127,17 @@ CREATE TABLE tMovement (
     -- recovered afterwards -- the window boundary and the anacrusis markers are both
     -- gone by then -- and quantise anchors bar/beat on it.
     origin_tick       INTEGER NOT NULL DEFAULT 0,
+    -- The MIDI key-signature byte, verbatim. A SIGNATURE, not a key: it cannot tell
+    -- E-flat major from C minor, and its absence reads as C, so 40% of it contradicted
+    -- the catalogue. Read `key` instead (#0241); this stays because it is what the
+    -- file said.
     key_sig           TEXT,
+    -- The movement's KEY: catalogue first, MIDI second, `key_authority` naming which --
+    -- the contract `metre_authority` already gives the metre (#0241). A key and its
+    -- authority are ONE fact, so the CHECK below ties them: 'none' means nothing is
+    -- known and the key is NULL, and every other authority names a source that spoke.
+    key               TEXT,
+    key_authority     TEXT    NOT NULL,
     preferred         INTEGER NOT NULL DEFAULT 0,
     preference_reason TEXT,
     derivation        INTEGER NOT NULL REFERENCES tDerivation(ID),
@@ -135,6 +145,8 @@ CREATE TABLE tMovement (
     CHECK (ordinal_authority IN ({_roster(ORDINAL_AUTHORITIES)})),
     CHECK (title_authority   IN ({_roster(TITLE_AUTHORITIES)})),
     CHECK (metre_authority   IN ({_roster(METRE_AUTHORITIES)})),
+    CHECK (key_authority     IN ({_roster(KEY_AUTHORITIES)})),
+    CHECK ((key IS NULL) = (key_authority = 'none')),
     CHECK (preferred IN (0, 1)),
     CHECK (preferred = 0 OR preference_reason IS NOT NULL),
     CHECK (preference_reason IS NULL OR preference_reason IN ({_roster(PREFERENCE_REASONS)})),

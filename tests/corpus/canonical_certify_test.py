@@ -84,9 +84,9 @@ def check_inv5_rejects_two_preferred_movements_in_one_set(tmp_path) -> None:
                   f"imported, derivation) VALUES (2, 'other.mid', 1, 'named', 'y', 480, "
                   f"1, '{RAN_AT}', 1)",
                   "INSERT INTO tMovement (ID, file, ordinal, ordinal_authority, title, "
-                  "title_authority, genre, metre_authority, preferred, "
+                  "title_authority, genre, metre_authority, key_authority, preferred, "
                   "preference_reason, derivation) VALUES (2, 2, 1, 'single', '', "
-                  "'none', '', 'none', 1, 'only_file', 1)",
+                  "'none', '', 'none', 'none', 1, 'only_file', 1)",
                   # a real second member: a movement with no music is inv 7's case,
                   # not inv 5's, and would not join the set at all
                   "INSERT INTO tActuator (ID, movement, ordinal, derivation) "
@@ -120,9 +120,9 @@ def check_inv7_rejects_an_actuator_with_no_note(tmp_path) -> None:
 def check_inv7_rejects_a_movement_with_no_actuator(tmp_path) -> None:
     result = _run(tmp_path,
                   "INSERT INTO tMovement (ID, file, ordinal, ordinal_authority, title, "
-                  "title_authority, genre, metre_authority, preferred, "
+                  "title_authority, genre, metre_authority, key_authority, preferred, "
                   "preference_reason, derivation) VALUES (3, 1, 7, 'single', '', "
-                  "'none', '', 'none', 1, 'only_file', 1)")
+                  "'none', '', 'none', 'none', 1, 'only_file', 1)")
     assert _broken(result, 7)
 
 

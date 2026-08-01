@@ -48,8 +48,9 @@ def _corpus(tmp_path) -> tuple[str, str, str]:
                  (path, "0" * 64, RAN_AT))
     conn.execute("INSERT INTO tMovement (ID, file, ordinal, ordinal_authority, title, "
                  "title_authority, genre, time_num, time_den, metre_authority, "
-                 "preferred, preference_reason, derivation) VALUES "
-                 "(1, 1, 1, 'single', '', 'none', '', 4, 4, 'midi', 1, 'only_file', 1)")
+                 "key_authority, preferred, preference_reason, derivation) VALUES "
+                 "(1, 1, 1, 'single', '', 'none', '', 4, 4, 'midi', 'none', 1, "
+                 "'only_file', 1)")
     for actuator in (1, 2):
         conn.execute("INSERT INTO tActuator (ID, movement, ordinal, derivation) "
                      "VALUES (?, 1, ?, 1)", (actuator, actuator))
