@@ -5,7 +5,7 @@ severity: low
 scope: src/figuration/fortspinnung/plan.py (_spin, _leg), full_prelude.py
 rules: [D016, D006]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Interior legs spin the wheel in verbatim laps -- engine-writing padding
@@ -62,3 +62,46 @@ laps byte-identical" falsifiable checker with a fixture it rejects.
 The operator has approved building this. It changes notes, so it is auditioned AFTER landing,
 not before: build it canonically, verify against the checker (Bob's correctness floor), commit,
 and flag it for the ear.
+
+## Resolution -- 2026-08-01: the laps SHRINK, which is the finding's own second candidate
+
+`plan._spin` spun `circle + circle[1:] * (repeats - 1)`: laps 2 and 3 note for note the
+same as lap 1. Every lap now opens one station DEEPER than the last, so an eight-station
+wheel spun three times gives laps of 8, 7 and 6 stations instead of 8, 7 and 7.
+
+That is candidate 2 -- "shorten later laps ... a compile-time truncation, D005
+compute-from-budget" -- and it was chosen over the others because it is the only one that
+needs no new generation MECHANISM, which is what the 2026-07-19 skip note flagged as the
+risk. It is fragmentation: a sequence restated in shrinking units as it drives toward its
+bend, which is the sequence's own intensifier. Stations are dropped from the FRONT, so every
+lap still ends where the wheel ends -- the leg keeps its arrival and tightens only its
+approach, and the bend alignment in `_leg` is untouched.
+
+It obeys the constraint this finding sets: **no harmonic material is added inside a leg.**
+The wheel's rigidity is the design's point (prelude_planner_design.md section 3); this takes
+material away rather than inventing any.
+
+### The D006 checker this finding demands, with the fixture it rejects
+
+`tests/fortspinnung_lap_shrink_test.py`. The reject fixture is the old shape itself: the test
+constructs `circle + circle[1:] * 2`, ASSERTS that its laps 2 and 3 are identical (so the
+fixture is exhibiting the defect rather than assuming it), and then asserts the compiler no
+longer produces it. Six more checks pin the mechanism: the shrink profile, the arrival kept
+every lap, the one-lap case unchanged, the open-circle case (no seam to elide, so the shrink
+starts a lap later), the refusal when a journey asks for more distinct laps than the wheel
+has stations to give up, and the floor that refusal protects.
+
+A wheel cannot spin more laps than it has stations: `_spin` ASSERTS rather than clamping,
+because a clamped implementation silently re-admits duplicate laps -- exactly this defect.
+
+### Measured
+
+The C/seed-42 tour is **21 bars, down from 27**: shorter, and that is the point -- the review
+this finding quotes asked "would the piece lose something necessary, or would it just be
+shorter?", and the laps that were "just shorter" are gone. Over 18 pieces (six keys, three
+seeds) hard faults went **94 -> 90**; no follow-on fault. `fortspinnung_selfsize_test`'s
+emergent-length assertion moved 27 -> 21, which its own comment already called incidental
+("the INVARIANT under test is that the request is ignored").
+
+**Ear-gated as filed**: whether the tightened tour is better than the verbatim one is the
+operator's call, and it changes every fortspinnung piece's length.

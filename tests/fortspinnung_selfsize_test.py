@@ -28,12 +28,12 @@ def check_fortspinnung_self_sizes_ignoring_request() -> None:
     rb = _resolve("fortspinnung", "C", 42)
     model = get_model(rb.composition_model)
     natural: int = emergent_total_bars(rb)
-    # 27 bars since 2026-07-08: the concert form gained a Vordersatz fore-statement
-    # (a solo subject statement + the I-IV-V-I foundation, ~1.9 bars) and a 6-note
-    # Kopfmotiv (each chord spans one 16th more). The exact number is incidental;
-    # the INVARIANT under test is that the request is ignored (all three requests
-    # below resolve to this same emergent length).
-    assert natural == 27, f"C/seed-42 tour is 27 bars, got {natural}"
+    # 21 bars since 2026-08-01 (was 27): the wheel's laps SHRINK (#0123) -- each turn
+    # opens one station deeper than the last, so a leg spirals inward toward its bend
+    # instead of restating the circle verbatim, and the tour is that much tighter. The
+    # exact number is incidental; the INVARIANT under test is that the request is ignored
+    # (all three requests below resolve to this same emergent length).
+    assert natural == 21, f"C/seed-42 tour is 21 bars, got {natural}"
     assert model.resolve_total_bars(brief=rb, requested=None) == natural
     assert model.resolve_total_bars(brief=rb, requested=32) == natural   # over-size ignored
     assert model.resolve_total_bars(brief=rb, requested=5) == natural    # under-size ignored

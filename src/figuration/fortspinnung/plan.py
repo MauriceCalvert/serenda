@@ -48,17 +48,47 @@ class PlanStep:
     suspend: str | None    # the chain role: "anchor" / "hold" / None (#0121 Engine 3)
 
 
+# Stations each successive lap of the wheel drops from its FRONT (#0123). Eliding only the
+# seam tonic left laps 2 and 3 note-for-note repeats of lap 1 -- same degrees, same figure,
+# same floor -- which an examiner-style review named exactly: "if I removed this bar, would
+# the piece lose something necessary, or would it just be shorter?" For a verbatim lap the
+# honest answer was "just shorter". One station per lap is fragmentation, the sequence's own
+# intensifier: each turn opens deeper into the wheel, so the leg spirals INWARD toward its
+# bend instead of restating. It adds no harmonic material inside a leg -- the design's
+# rigidity is the point (prelude_planner_design.md section 3) -- it takes some away.
+_LAP_SHRINK_STATIONS: int = 1
+# ... and a lap shorter than this is a fragment rather than a turn of the wheel, so the
+# shrink is bounded by it and a journey asking for more laps than the wheel can shrink
+# through is a PLAN error, named at the compile.
+_MIN_LAP_STATIONS: int = 3
+
+
 def _spin(circle: tuple[EngineStep, ...], repeats: int) -> list[EngineStep]:
-    """``repeats`` turns of ``circle``, ELIDING the repeated boundary chord when
-    the circle closes and opens on the same degree (the descending-fifths wheel
-    closes and opens on the tonic). A plain ``circle * repeats`` re-strikes that
-    tonic at every spin seam -- a bar-level repeat that reads as the music
-    stalling; eliding it (tonic -> the next spin's second chord) lets the wheel
-    flow continuously across spins, which is what a spinning-out sequence does.
-    A circle that does not close on its opening degree repeats verbatim."""
-    if repeats == 1 or circle[-1].degree != circle[0].degree:
-        return list(circle) * repeats
-    return list(circle) + list(circle[1:]) * (repeats - 1)
+    """``repeats`` turns of ``circle``, each SHORTER than the last (#0123).
+
+    The first lap is the whole circle. Every later lap drops ``_LAP_SHRINK_STATIONS`` more
+    from its FRONT, so the wheel keeps its arrival and tightens its approach -- textbook
+    fragmentation, and the reason no two adjacent laps can be byte-identical any more.
+
+    The seam elision is the first station of that same drop: where the circle closes and
+    opens on the same degree (the descending-fifths wheel closes and opens on the tonic) a
+    plain restatement would re-strike that tonic at every seam, a bar-level repeat that reads
+    as the music stalling. Dropping it lets the wheel flow continuously across spins, which
+    is what a spinning-out sequence does. A circle that does NOT close on its opening degree
+    keeps its first station and shrinks from there."""
+    if repeats == 1:
+        return list(circle)
+    elide: int = 1 if circle[-1].degree == circle[0].degree else 0
+    deepest: int = elide + (repeats - 2) * _LAP_SHRINK_STATIONS   # the LAST lap's open index
+    assert deepest <= len(circle) - _MIN_LAP_STATIONS, (
+        f"a {len(circle)}-station wheel cannot spin {repeats} distinct laps: the last would "
+        f"open {deepest} stations in, leaving {len(circle) - deepest} (< {_MIN_LAP_STATIONS}, "
+        f"a fragment rather than a turn). Ask for fewer repeats or a longer circle."
+    )
+    laps: list[list[EngineStep]] = [list(circle)] + [
+        list(circle[elide + (k - 1) * _LAP_SHRINK_STATIONS:]) for k in range(1, repeats)
+    ]
+    return [step for lap in laps for step in lap]
 
 
 def _leg(key: Key, nxt: Key | None, engine: Engine, repeats: int) -> list[tuple[Key, EngineStep]]:
