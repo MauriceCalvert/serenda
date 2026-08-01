@@ -5,16 +5,6 @@ docs/Tier6_Reference/bwv855_analysis.md. Those numbers are the fixture: the dige
 must recover them without being told anything about fugues. If a change to the
 engine stops it finding the two octave bars or the literal episode repeat, these fail.
 
-Bar numbering here is the digest's own (offset + initial metre) and it now AGREES with
-the printed score. It used to run one ahead: the MIDI file carries an empty leading bar,
-so score bar N was digest bar N+1 and every assertion below carried a `+1`. The entity
-model numbers bars from the MOVEMENT's start (E2), and this movement's first onset is
-`rawOffset` 0.0 -- no anacrusis, no leading rest -- so the file's empty bar is no longer
-in front of it. Measured 2026-07-31: the two octave passages, the episode recurrences and
-the surface gap all moved by exactly one bar (0.75 whole notes at 3/4), which is that
-leading bar and nothing else. The hand-measured oracle values are UNCHANGED; only the
-compensation is gone, so it is not applied here at all.
-
 THE ORACLE IS NAMED, NOT NUMBERED (#0226). This file used to open with
 `_BWV855_FUGUE = 500`, a movement row id. The entity-model repoint re-keyed the corpus,
 500 stopped being the preferred reading of its (work, ordinal) set, and nine of these
@@ -22,6 +12,24 @@ eleven checks went red at their first line -- failing identically for any rebuil
 they could not self-heal and taught whoever ran the suite that the red was normal. A row
 id is not a stable name for a piece of music; `BWV 855, movement 2` is, and the corpus
 states it. Replacing 500 with today's id would merely re-arm the trap.
+
+AND ITS BARS ARE RELATIVE, NOT ABSOLUTE (#0238). The same trap has a second half, and
+naming the movement did not close it: this file went red again at the very next rebuild
+because it pinned ABSOLUTE bar numbers, which the grid anchor is free to move. It has
+moved twice. #0225 stamped the grid from the notated origin rather than the first note;
+#0242 is open on that origin still absorbing a MIDI count-in bar, and BWV 855's file
+carries exactly such a bar -- measured here, the movement's first onset sits at offset
+0.75 (one 3/4 bar) and its bars run 2..43 rather than 1..42.
+
+So every bar assertion below is stated as an offset from the movement's OWN first bar,
+and every position as a relation between measured quantities. The write-up's "score bar
+19" means *the 19th bar of the movement*, and that is what is asserted -- true whether
+the anchor puts the movement's first bar at 1 or at 2, and still false if the doubling
+run moves to the 20th bar of the music. Fixing #0242 will shift these numbers back by
+one and must NOT touch this file; if it does, the assertions were absolute again.
+
+The hand-measured oracle values are unchanged throughout. What changed is that they are
+now read as spans and intervals, which is what the write-up actually measured.
 """
 from __future__ import annotations
 
@@ -79,6 +87,16 @@ def _rows(path: str, movement: int) -> list:
     return rebar(piece.rows, bar_length(piece.header))
 
 
+def _first_bar(rows: list) -> int:
+    """The movement's own first bar -- the origin every oracle bar below counts from.
+
+    Read, never assumed: the grid anchor decides whether the music starts at bar 1 or
+    behind a count-in (#0242), and neither reading changes which bar of the MUSIC the
+    write-up measured.
+    """
+    return min(r.bar for r in rows)
+
+
 def check_canonical_schema_is_detected(canonical_db, bach_db) -> None:
     """The reader is chosen from the DB, not from a flag. Both directions asserted,
     so a detector that always says 'canonical' fails."""
@@ -118,8 +136,15 @@ def check_an_ordinal_the_work_lacks_fails_loudly(canonical_db) -> None:
 
 def check_absent_movement_throws_rather_than_returning_nothing(canonical_db) -> None:
     """REJECT fixture: an id with no canonical encoding must be loud. A reader that
-    returns an empty piece analyses nothing while reporting success."""
-    with pytest.raises(AssertionError, match="no notes"):
+    returns an empty piece analyses nothing while reporting success.
+
+    Matched on the ID, not on one guard's wording. An absent movement now trips the
+    grid's missing-ppq refusal before it ever reaches the note load, so pinning the
+    old "no notes" text asserted WHICH loud refusal fires first -- a fact about call
+    order, not about the contract. The contract is that it refuses and says which
+    movement.
+    """
+    with pytest.raises(AssertionError, match="movement -1"):
         load_movement(open_ro(canonical_db), -1)
 
 
@@ -128,10 +153,16 @@ def check_the_only_break_in_the_surface_is_the_encoding_artifact(
     """Read as encoded, the surface is NOT quite unbroken -- and the single gap is
     the stuck velocity-1 note after the final chord, not music. The continuity
     measure and the hygiene check must agree about where the defect is."""
-    s = surface(_rows(canonical_db, bwv855_fugue))
+    rows = _rows(canonical_db, bwv855_fugue)
+    s = surface(rows)
     assert abs(s.grid - 0.0625) < 1e-9, f"expected a 16th lattice, got {s.grid}"
     assert s.longest_gap == 6, f"expected one 6-slot gap, got {s.longest_gap}"
-    assert abs(s.gap_at - 30.875) < 1e-9, f"gap at {s.gap_at}, not the artifact"
+    # The gap's ABSOLUTE offset moves with the grid anchor; what identifies it as the
+    # artifact is that it runs right up to the stranded note and nothing follows.
+    stranded = max(r.offset for r in rows)
+    assert abs(s.gap_at + s.longest_gap * s.grid - stranded) < 1e-9, (
+        f"the gap at {s.gap_at} does not end on the stranded onset at {stranded}, "
+        f"so it is a hole in the music rather than the encoding artifact")
 
 
 def check_the_music_proper_is_perpetual_motion(canonical_db, bwv855_fugue) -> None:
@@ -143,7 +174,9 @@ def check_the_music_proper_is_perpetual_motion(canonical_db, bwv855_fugue) -> No
     s = surface([r for r in rows if r.offset < last])
     assert s.occupancy == 1.0, f"expected an unbroken surface, got {s.occupancy}"
     assert s.longest_gap == 0
-    assert max(r.bar for r in rows) == _BARS, "the movement numbers its own bars (E2)"
+    span = max(r.bar for r in rows) - _first_bar(rows) + 1
+    assert span == _BARS, (
+        f"the movement spans {span} bars, not the hand-measured {_BARS}")
 
 
 def check_no_voice_crossing_anywhere(canonical_db, bwv855_fugue) -> None:
@@ -151,11 +184,15 @@ def check_no_voice_crossing_anywhere(canonical_db, bwv855_fugue) -> None:
 
 
 def check_both_octave_passages_are_found(canonical_db, bwv855_fugue) -> None:
-    """The two structural seams -- the piece's only punctuation. Score bar 19 doubles
-    at TWO octaves, score bar 38 at one."""
-    runs = {d.start_bar: d for d in doubling(_rows(canonical_db, bwv855_fugue))}
-    first, second = 19, 38
-    assert first in runs and second in runs, f"found runs at {sorted(runs)}"
+    """The two structural seams -- the piece's only punctuation. The 19th bar of the
+    movement doubles at TWO octaves, the 38th at one."""
+    rows = _rows(canonical_db, bwv855_fugue)
+    runs = {d.start_bar: d for d in doubling(rows)}
+    origin = _first_bar(rows)
+    first, second = origin + 18, origin + 37
+    assert first in runs and second in runs, (
+        f"expected doubling in the 19th and 38th bars of the movement "
+        f"(bars {first} and {second} as numbered here); found runs at {sorted(runs)}")
     assert runs[first].semitones == 24 and runs[first].slots >= 12
     assert runs[second].semitones == 12 and runs[second].slots >= 12
 
@@ -175,10 +212,18 @@ def check_recurrence_recovers_the_episode_reuse(canonical_db, bwv855_fugue) -> N
     rows = _rows(canonical_db, bwv855_fugue)
     found = recalls(rows, bar_len=bar_length({"timenum": "3", "timeden": "4"}),
                     grid=surface(rows).grid)
+    origin = _first_bar(rows)
     literal = _pairs(found, "literal")
-    assert (15, 35) in literal and (16, 36) in literal, sorted(literal)
+    assert (origin + 14, origin + 34) in literal, (
+        f"the 15th bar of the movement is not recalled literally in the 35th: "
+        f"{sorted(literal)}")
+    assert (origin + 15, origin + 35) in literal, (
+        f"the 16th bar of the movement is not recalled literally in the 36th: "
+        f"{sorted(literal)}")
     exchanged = _pairs(found, "exchanged")
-    assert (5, 24) in exchanged, sorted(exchanged)
+    assert (origin + 4, origin + 23) in exchanged, (
+        f"the 5th bar of the movement is not restated voice-exchanged in the 24th: "
+        f"{sorted(exchanged)}")
 
 
 def check_hygiene_catches_the_stuck_final_note(canonical_db, bwv855_fugue) -> None:
