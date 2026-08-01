@@ -67,6 +67,59 @@ _BRAID = """# piece 996  tonic C major  bars 2  voices 2
   B: C3:1:1:=
 """
 
+# Bars 2-3 sound the raised 4th (D major = V/V) resolving onto G: two bars tonicising the
+# dominant, which is the sustained shift `detect_pass.md` S3 specifies. Bar 4 is home again.
+_MODULATE = """# piece 995  tonic C major  bars 4  voices 1
+
+-- bar  1  harm 1:M|1:M  n=[4] --
+  S: C4:1:16:= E4:3:16:= G4:5:16:= C5:1:16:=
+
+-- bar  2  harm 2:M|5:M  n=[8] --
+  S: D4:2:16:= F#4:#4:16:= A4:6:16:= D5:2:16:= G4:5:16:= B4:7:16:= D5:2:16:= G5:5:16:=
+
+-- bar  3  harm 2:M|5:M  n=[8] --
+  S: D5:2:16:= F#5:#4:16:= A5:6:16:= D6:2:16:= G5:5:16:= B5:7:16:= D6:2:16:= G6:5:16:=
+
+-- bar  4  harm 1:M|1:M  n=[4] --
+  S: C5:1:1:= E5:3:1:= G5:5:1:= C6:1:1:=
+"""
+
+# The SAME tonicisation, one bar of it. A single applied-dominant bar is the corpus's single
+# most common key area (38.4% of tKeyArea rows are one bar long) and is NOT a modulation.
+_TOUCH = """# piece 994  tonic C major  bars 4  voices 1
+
+-- bar  1  harm 1:M|1:M  n=[4] --
+  S: C4:1:16:= E4:3:16:= G4:5:16:= C5:1:16:=
+
+-- bar  2  harm 2:M|5:M  n=[8] --
+  S: D4:2:16:= F#4:#4:16:= A4:6:16:= D5:2:16:= G4:5:16:= B4:7:16:= D5:2:16:= G5:5:16:=
+
+-- bar  3  harm 1:M|1:M  n=[4] --
+  S: C5:1:16:= E5:3:16:= G5:5:16:= C6:1:16:=
+
+-- bar  4  harm 1:M|1:M  n=[4] --
+  S: C5:1:1:= E5:3:1:= G5:5:1:= C6:1:1:=
+"""
+
+
+# A minor with its HARMONIC dominant (E major, raised G#) and its natural subtonic (G major).
+# Both belong to the one key -- pooling the natural and harmonic forms is what stops every
+# dominant in a minor movement reading as a modulation to the dominant.
+_MINOR_HOME = """# piece 993  tonic A minor  bars 4  voices 1
+
+-- bar  1  harm 1:m|1:m  n=[4] --
+  S: A4:1:16:= C5:b3:16:= E5:5:16:= A5:1:16:=
+
+-- bar  2  harm 5:M|5:M  n=[4] --
+  S: E4:5:16:= G#4:7:16:= B4:2:16:= E5:5:16:=
+
+-- bar  3  harm 5:M|5:M  n=[4] --
+  S: B4:2:16:= G#4:7:16:= E4:5:16:= B3:2:16:=
+
+-- bar  4  harm b7:M|1:m  n=[4] --
+  S: G4:b7:1:= B4:2:1:= D5:4:1:= A4:1:1:=
+"""
+
 
 def _dev(piece: dict, name: str) -> set:
     for e in piece["devices"]:
@@ -125,3 +178,29 @@ def check_detect_role_braid_rule() -> None:
     """Every bar pairs a running soprano with a held bass -> R.roleBraid."""
     names = {e["name"] for e in detect_piece(parse(_BRAID))["rules"]}
     assert "R.roleBraid" in names
+
+
+def check_detect_modulate_sustained_tonicisation() -> None:
+    """A key-area shift held for MODULATE_MIN_BARS bars IS a modulation (#0231 fixture 2)."""
+    assert _dev(detect_piece(parse(_MODULATE)), "D.modulate") == {2, 3}
+
+
+def check_detect_modulate_rejects_a_single_bar_touch() -> None:
+    """The same tonicisation held ONE bar is a passing touch, not a modulation."""
+    assert _dev(detect_piece(parse(_TOUCH)), "D.modulate") == set()
+
+
+def check_detect_modulate_silent_in_one_key() -> None:
+    """A piece that never leaves its key emits NO D.modulate (#0231 fixture 1). This rejects the
+    plausible-but-wrong detector that treats a bare dominant bar as tonicising the dominant:
+    _SOLO is I-V-V-I, so a symmetric 'the local key must sound its own tonic triad' rule labels
+    bars 2-3 a modulation to G. Home only has to EXPLAIN a bar to keep it."""
+    assert _dev(detect_piece(parse(_SOLO)), "D.modulate") == set()
+    assert _dev(detect_piece(parse(_SEQ)), "D.modulate") == set()
+
+
+def check_detect_modulate_pools_the_minor_dominant_forms() -> None:
+    """REJECT: a minor movement sounding its HARMONIC dominant (raised leading tone) and its
+    NATURAL subtonic is in one key throughout. Splitting the two minor forms would read bars
+    2-3 as a modulation to the dominant -- in Bach's minor that is most of the corpus."""
+    assert _dev(detect_piece(parse(_MINOR_HOME)), "D.modulate") == set()

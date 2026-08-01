@@ -1,14 +1,17 @@
 """DETECT devices over a decorated piece (item 3): the robust structural detectors.
 
-Feasible over the offset-free decorated piece: D.solo (one sounding voice), D.pedal (a bass
-degree held across bars), D.close (the final dominant->tonic cadence), and D.sequence.up/down
-(constant diatonic root motion -- detect_seq). D.trade / D.imitate / D.modulate need timing or a
-2nd voice to migrate to and are the item-3 DB follow-on (residue for now). Emits the discovery
-schema (voiceless device `bars`). Pure.
+Read straight off the offset-free decorated piece here: D.solo (one sounding voice), D.pedal (a
+bass degree held across bars), D.close (the final dominant->tonic cadence), and D.sequence.up/down
+(constant diatonic root motion -- detect_seq). The three harder ones live beside it: D.trade and
+D.imitate in `detect_texture`, D.modulate in `detect_modulate` (#0231 -- it was the last of the
+deferred residue, and while it was missing every grammar mined through DETECT dropped the key
+journey). All EIGHT core devices are emitted, so DETECT and the model discovery now agree in
+VOCABULARY. Emits the discovery schema (voiceless device `bars`). Pure.
 """
 from __future__ import annotations
 
 from analysis.device.decorated_read import DecoratedPiece
+from analysis.device.detect_modulate import modulate_bars
 from analysis.device.detect_seq import sequence_devices
 from analysis.device.detect_texture import imitate_bars, trade_bars
 from analysis.device.device_bars import format_voice_bars
@@ -63,7 +66,8 @@ def detect_devices(piece: DecoratedPiece) -> list[dict]:
     body = _body(piece)
     spans: dict = {"D.solo": [b for b in body if len(piece.bars[b]) == 1],
                    "D.pedal": _pedal(piece, body), "D.close": _close(piece, body),
-                   "D.trade": trade_bars(piece, body), "D.imitate": imitate_bars(piece, body)}
+                   "D.trade": trade_bars(piece, body), "D.imitate": imitate_bars(piece, body),
+                   "D.modulate": modulate_bars(piece, body)}
     spans.update(sequence_devices(piece, body))
     return [{"name": name, "bars": format_voice_bars([(None, b) for b in bars]),
              "definition": f"detected: {len(bars)} bars"}

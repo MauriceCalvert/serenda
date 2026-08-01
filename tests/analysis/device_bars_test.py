@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from analysis.device.device_bars import (format_voice_bars, parse_bars, parse_voice_bars, span,
-                                          total_bars)
+from analysis.device.device_bars import (consecutive_runs, format_voice_bars, parse_bars,
+                                          parse_voice_bars, span, total_bars)
 from analysis.io.corpus_reader import open_ro
 from tests.analysis.provenance_fixture import make_canonical
 
@@ -95,6 +95,21 @@ def check_parse_bars_is_projection_of_voice_bars() -> None:
     """L017: parse_bars is exactly the bar-set projection of parse_voice_bars."""
     for s in ("S:1,17 A:3,19", "3,5,7-10", "B2:10;A:50", ""):
         assert parse_bars(s) == {b for _v, b in parse_voice_bars(s)}
+
+
+def check_consecutive_runs_keeps_only_held_spans() -> None:
+    """The shared held-span predicate: a run shorter than minlen is DROPPED entire, not
+    truncated -- bar 1 below sits alone and 9 has only one neighbour."""
+    assert consecutive_runs([1, 4, 5, 6, 9, 10], 3) == [4, 5, 6]
+    assert consecutive_runs([1, 4, 5, 6, 9, 10], 2) == [4, 5, 6, 9, 10]
+
+
+def check_consecutive_runs_sorts_and_dedups_and_can_return_nothing() -> None:
+    """REJECT: an unsorted, duplicated input must not fabricate a run, and a set with no run
+    long enough yields the empty list rather than its longest near-miss."""
+    assert consecutive_runs([6, 5, 5, 4], 3) == [4, 5, 6]
+    assert consecutive_runs([1, 3, 5], 2) == []
+    assert consecutive_runs([], 2) == []
 
 
 def check_format_voice_bars_inverts_parse() -> None:

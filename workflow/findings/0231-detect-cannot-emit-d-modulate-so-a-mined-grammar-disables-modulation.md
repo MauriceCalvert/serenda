@@ -2,7 +2,7 @@
 id: 0231
 slug: detect-cannot-emit-d-modulate-so-a-mined-grammar-disables-modulation
 severity: high
-disposition: open
+disposition: implemented
 scope: src/analysis/device/detect_devices.py, data/grammars/device_schedule/base_recipes.yaml
 rules: [E007, D003]
 blocked_by: []
@@ -81,3 +81,65 @@ composing anything.
 Found 2026-08-01 attempting #0204's regeneration. The regeneration itself was completed to a
 scratch directory and measured; `data/grammars/device_schedule/` was never written and is
 byte-identical to HEAD.
+
+## Resolution (2026-08-01)
+
+`src/analysis/device/detect_modulate.py` (31 statements) built to detect_pass.md S3, matching
+`detect_texture`'s shape exactly; `detect_devices` registers it and phase 6 picks it up with no
+other change. **DETECT now emits EIGHT devices**, and `device_relations._CORE_DEV` already
+listed `D.modulate` among its eight -- the consumer had been waiting for a producer.
+
+It reads the decorated `harm` labels, NOT `tKeyArea`, so it stays pure over a `DecoratedPiece`
+and does not strand `detect_eval`'s decorated-only contract. `tKeyArea` is the ORACLE it was
+measured against.
+
+Both design decisions were settled from the corpus rather than taste. **"Sustained" = 2 bars**
+is confirmed: 9,684 of canonical's 25,210 key areas (38.4%) last exactly ONE bar -- the single
+commonest length -- so a 1-bar threshold would label the passing tonicisation that is the
+corpus's modal key area. **The frame is the movement's HOME key, never the previous area**,
+because `base_recipes.yaml` gives `D.modulate` `{op: modulate, step: fifth}` against `D.close`'s
+`locus: home` -- a DEPARTURE -- and a previous-area frame would emit it on the return home,
+which is a resolution.
+
+Measured over 77 movements: 80 spans / 204 bars on 33 of them (4.5% of body bars), lengths
+{2:52, 3:17, 4:9, 5:1, 8:1}. The keys named are dominant- and subdominant-dominated, which is
+right for Bach. It UNDER-fires against `tKeyArea` (R=0.059), and that is the right failure
+direction for a grammar miner -- `tKeyArea` calls 52.8% of all body bars away-from-home, with up
+to 13 distinct keys in one movement.
+
+### The obvious detector was wrong, and the oracle would have endorsed it
+
+The symmetric rule -- require the local key to sound its own tonic triad, applied to home too --
+scores HIGHER raw precision against `tKeyArea` (0.730 vs 0.691) **and labels a plain I-V-V-I as
+a modulation to the dominant**. It agrees with the oracle because the oracle makes the same
+mistake: `tKeyArea`'s profile window also drifts onto the dominant in V-heavy bars. Trusting
+that single precision number would have shipped it. The discriminating measurement was the
+single-key-area count: the chosen asymmetric rule fires on 1 of 46 such movements, the symmetric
+one on 4.
+
+### Falsifiability (E007)
+
+Six checks, hermetic -- no corpus, no composing. The positive reject fixture was **written and
+run BEFORE implementing**, on the unmodified tree, and failed with `assert set() == {2, 3}`:
+this finding's gap, reproduced. The negative fixture ("a piece in one key emits nothing") cannot
+fail against un-built code, since a detector that emits nothing passes every negative test, so
+it was falsified against a plausible WRONG implementation instead -- the symmetric variant fires
+on the `_SOLO` I-V-V-I fixture and the check rejects it. A one-bar-touch fixture makes
+`MODULATE_MIN_BARS` falsifiable rather than decorative.
+
+182 analysis checks pass; lawcheck exit 0; `data/grammars/` byte-identical to HEAD, so no
+composed note can have changed.
+
+### Two things this does NOT do
+
+The **DETECT-vs-model agreement number** this finding asks for is UNMEETABLE today, and that is
+worth stating rather than quietly omitting: `detect_eval` requires a model discovery JSON and
+the decorated `.txt` set it labelled, and both were deleted with the corpus rebuild for carrying
+dead `bach.db` ids. It needs a ground truth re-established over `canonical.db` first -- an agent
+step, not a deterministic one. The `tKeyArea` comparison substitutes, and is arguably the better
+oracle for being external to the DETECT pass rather than a second reading of the same text.
+
+And it does not fix [#0232](0232-detect-guesses-the-home-key-instead-of-reading-the-anchored-one.md),
+filed from this work: DETECT GUESSES the home key and disagrees with the corpus's anchored one
+on 17 of 77 movements, which produce 60% of this detector's output. That poisons every device
+label, not only this one, and fixing it moves every label corpus-wide.

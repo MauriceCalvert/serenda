@@ -18,8 +18,9 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 
 - `detect.py`, `analyse.py` — decorated piece → the discovery-schema dict; the single-pass
   DB → decorate → detect driver.
-- `detect_rules.py`, `detect_devices.py`, `detect_seq.py`, `detect_texture.py` — the substrate
-  rules, structural devices, harmonic sequences, and the harder texture/imitation detectors.
+- `detect_rules.py`, `detect_devices.py`, `detect_seq.py`, `detect_texture.py`,
+  `detect_modulate.py` — the substrate rules, structural devices, harmonic sequences, the harder
+  texture/imitation detectors, and the held key-area shift (`D.modulate`).
 - `detect_figures.py`, `figure_shapes.py`, `figure_shapes_osc.py`, `figure_run.py` — the figure
   layer: per-cell shape partition, the oscillate family, and the shared melodic predicates.
 - `detect_eval.py` — falsifiability: precision/recall of the deterministic detector against

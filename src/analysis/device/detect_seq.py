@@ -12,7 +12,11 @@ from analysis.device.decorated_read import DecoratedPiece
 from analysis.device.device_labels import _DEGREE
 
 SEQ_MIN_BARS: int = 3
-_DEG_SEMI: dict[str, int] = {tok: pc for pc, tok in _DEGREE.items()}
+# The inverse of the decorator's degree table: a `harm` degree token -> its semitones above the
+# tonic. PUBLIC and read back by every detector that parses a `harm` label (`detect_modulate`
+# imports it), so the inversion exists once rather than once per reader (L002). It sits here
+# rather than beside `_DEGREE` because `device_labels` is already over the M008 statement cap.
+DEGREE_SEMI: dict[str, int] = {token: pc for pc, token in _DEGREE.items()}
 # semitone-from-tonic -> diatonic scale-degree index 0..6 (accidentals fold to their diatonic step)
 _DIA: dict[int, int] = {0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 3, 7: 4, 8: 5, 9: 5, 10: 6, 11: 6}
 _DOWN_STEPS: frozenset[int] = frozenset({3, -1, -2})   # descending-fifths circle / step / third
@@ -22,7 +26,7 @@ def _dia_root(piece: DecoratedPiece, bar: int) -> "int | None":
     """The diatonic index (0..6) of a bar's first-half harmonic root, or None if unknown."""
     if bar not in piece.harm:
         return None
-    semi = _DEG_SEMI.get(piece.harm[bar][0].split(":")[0])
+    semi = DEGREE_SEMI.get(piece.harm[bar][0].split(":")[0])
     return _DIA[semi] if semi is not None else None
 
 

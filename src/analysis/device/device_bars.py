@@ -60,6 +60,24 @@ def parse_bars(s: object) -> set[int]:
     return {b for _voice, b in parse_voice_bars(s)}
 
 
+def consecutive_runs(bars: list[int], minlen: int) -> list[int]:
+    """The bars lying in a maximal run of >= `minlen` CONSECUTIVE bar numbers, sorted and
+    de-duplicated: [1,2,5,6,7], 3 -> [5,6,7]. The span predicate every held-device detector
+    shares (`detect_texture` for the traded texture, `detect_modulate` for a held key area), so
+    "how long must it last to count" is asked in one place rather than once per detector."""
+    ordered = sorted(set(bars))
+    out: list[int] = []
+    i = 0
+    while i < len(ordered):
+        j = i
+        while j + 1 < len(ordered) and ordered[j + 1] == ordered[j] + 1:
+            j += 1
+        if j - i + 1 >= minlen:
+            out.extend(ordered[i:j + 1])
+        i = j + 1
+    return out
+
+
 def _compress(bars: list[int]) -> str:
     """Sorted bar list -> compact ranges, e.g. [1,2,3,5] -> '1-3,5'."""
     out: list[str] = []

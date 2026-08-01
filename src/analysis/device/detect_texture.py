@@ -9,26 +9,12 @@ real imitative core is deferred, as in the executor). Pure.
 from __future__ import annotations
 
 from analysis.device.decorated_read import DecoratedPiece, Tok
+from analysis.device.device_bars import consecutive_runs
 
 _TRADE_RUN_NOTES: int = 4     # a voice "runs" in a bar if it carries >= 4 onsets
 _TRADE_MIN_VOICES: int = 2    # the traded texture needs >= 2 voices running at once
 _TRADE_MIN_BARS: int = 2
 _IMITATE_MIN_HEAD: int = 3    # the head contour must be >= 3 intervals to match on
-
-
-def _consecutive_runs(bars: list, minlen: int) -> list:
-    """Keep only bars lying in a maximal run of >= minlen consecutive bars."""
-    bars = sorted(set(bars))
-    out: list = []
-    i = 0
-    while i < len(bars):
-        j = i
-        while j + 1 < len(bars) and bars[j + 1] == bars[j] + 1:
-            j += 1
-        if j - i + 1 >= minlen:
-            out.extend(bars[i:j + 1])
-        i = j + 1
-    return out
 
 
 def _top_voice(piece: DecoratedPiece, bar: int) -> str:
@@ -44,7 +30,7 @@ def trade_bars(piece: DecoratedPiece, body: list) -> list:
     """Bars (in runs of >= _TRADE_MIN_BARS) where >= 2 voices each run the fast subdivision."""
     hot = [b for b in body
            if sum(len(t) >= _TRADE_RUN_NOTES for t in piece.bars[b].values()) >= _TRADE_MIN_VOICES]
-    return _consecutive_runs(hot, _TRADE_MIN_BARS)
+    return consecutive_runs(hot, _TRADE_MIN_BARS)
 
 
 def imitate_bars(piece: DecoratedPiece, body: list) -> list:

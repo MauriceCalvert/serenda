@@ -41,6 +41,13 @@ Over the decorated piece (which now carries the per-half-bar `harm N:M` labels �
 - **`D.solo`** — a run of bars with exactly one sounding voice.
 - **`D.close`** — the final cadence: a dominant→tonic `harm` motion in the last bars.
 - **`D.modulate`** — a sustained shift of the `harm` key-area (a tonicisation held ≥2 bars).
+  BUILT (`detect_modulate`, #0231 — it was the last of the deferred residue, and while it was
+  missing every grammar mined through DETECT lost the key journey). A bar's key is the one that
+  explains its `harm` chords; **home only has to explain the bar to keep it, an away key must also
+  sound its own tonic triad** — the asymmetry is what stops a bare dominant bar reading as a
+  modulation to the dominant. Measured against home, never against the previous area. The ≥2-bar
+  threshold is confirmed against `tKeyArea`: 38.4% of the corpus's 25,210 key areas last exactly
+  one bar.
 - **`D.trade`** — HARD + ill-posed: the decorator tags running texture, not a literal
   carrier-swap, and a single-voice piece has no voice to swap to (grammar_yaml_schema.md:130).
   DETECT scopes it to a **decorator-observable running-texture marker** (≥2 voices each carrying
@@ -85,7 +92,8 @@ fraction is a first-class metric.
 
 ## 8. Modules (M008; pure core, IO shell)
 `decorated_read` (+harm), `voice_bars_format` (or a `format_voice_bars` in `device_bars`),
-`detect_figures.py`, `detect_devices.py`, `detect_rules.py`, `detect.py` (orchestrate →
+`detect_figures.py`, `detect_devices.py`, `detect_rules.py`, `detect_texture.py`,
+`detect_modulate.py`, `detect.py` (orchestrate →
 discovery-schema piece), `detect_eval.py` (the P/R gate), `analyse.py` (the DB→grammar driver).
 Each ships positive+negative tests (E004) and the P/R gate is the falsifiable acceptance.
 
