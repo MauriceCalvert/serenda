@@ -1,0 +1,137 @@
+---
+id: 0229
+slug: spun-seat-ignores-the-planned-register-trajectory
+severity: high
+disposition: open
+scope: src/figuration/figuration_spun_bar.py, src/figuration/figuration_spun_seat.py, src/composition_model/device_schedule_model.py, workflow/tools/lawcheck
+rules: [L025, L003, A007, A005]
+blocked_by: []
+---
+
+# The spun seat never reads the planned register trajectory, so every bar is seated at ONE fixed target — and an illegal octave "repair" was added to paper over the joins
+
+Supersedes [#0175](0175-spun-figure-seam-register-leap.md) and
+[#0187](0187-spun-applied-dominant-register-leap.md), and **replaces this finding's own former
+diagnosis** (drawn-cell reach vs the figure compass), which measurement on 2026-08-01 showed to
+be a minority mechanism aimed at the wrong layer.
+
+**Operator ruling 2026-08-01: the "repair" IS the root cause. Moving octaves after the fact to
+close a join is the defect, not a mechanism that unfortunately fails to fire.**
+
+## The law it breaks
+
+`_thread_bar_octave` (`figuration_spun_bar.py:66-94`) shifts an already-rendered bar by a whole
+octave toward the previous bar's last note. **L025**:
+
+> Octave must be explicit. […] **No function may infer a MIDI octave from proximity, register
+> bounds, prior pitch, or any contextual guess.** The caller owns the octave; the function
+> returns one deterministic result or asserts. `place_near` and all semantic equivalents are
+> forbidden. A pitch is either exactly correct or wrong; there is no such thing as the nearest
+> correct pitch.
+
+`_thread_bar_octave` violates **all four** clauses in nine lines:
+
+| clause | the code |
+|---|---|
+| proximity | `k_ideal` = *nearest* whole octave to `diff` |
+| prior pitch | `diff = prev_last_midi - first_midi` |
+| register bounds | `k_min`/`k_max` from `inst_low`/`inst_high` |
+| `place_near` equivalent | "shift the bar toward the previous bar's close" |
+
+It is also an illegal fixer under CLAUDE.md ("Any function that 'fixes' things is illegal; fix
+at source"). L025 dates from the **initial commit**; `_thread_bar_octave` landed 2026-07-20 at
+`99ba01a8` as the fix FOR #0175. The law's own revocation note already recorded the cost:
+
+> **L024** — revoked by **L025** (proximity-based octave selection was **the root cause of a
+> class of silent pitch bugs**; replaced by explicit octave).
+
+The same class of bug was re-introduced by hand, seven weeks after the law forbidding it.
+
+## Why the register is wrong in the first place (the actual source)
+
+Two independent gaps, either of which alone produces a fixed-height figure:
+
+1. **The spun seat never asks for the planned trajectory.** `figuration_span_frame.fig_register_target`
+   exists precisely to give a per-bar figure register, and **four** figuration families read it —
+   `figuration_arpeggio:123`, `figuration_chromatic:158`, `figuration_bariolage:98`,
+   `figuration_scalar:107`. The spun family does not: `figuration_spun_seat._bar_bases:82` takes
+   `roles.fig_target` directly — the module constant `FIGURATION_UPPER_TARGET_MIDI = 64`. **One
+   fixed height for the whole piece.** That is a straight A007 fork: five families, one of them
+   with its own private answer.
+2. **`device_schedule_model` never draws a trajectory at all.** `draw_figuration_variety` is
+   called only by `composition_model/figuration.py:365` and `sectional.py:200`. The
+   device_schedule model calls neither and stamps no `gait_variant`, so even after fixing (1)
+   there would be nothing to read.
+
+So every bar of a 30-bar `prelude_fortspinnung` is seated near MIDI 64 with no memory of where
+the previous bar or span went. The notes then diverge from that target anyway — the rosalia
+marches within the bar, and `_DEVELOP_SEAT_LIFT` (`±12`) shoves descend/ascend spans a whole
+octave — which is a *second* hand-patch on the same missing mechanism. Consecutive spans land in
+different octaves, and the joins leap.
+
+## The measurement (2026-08-01, `prelude_fortspinnung` 1007/C, `--bars 30`)
+
+Read off the emitted `.note` against the trace's real span boundaries. Faults per the checker's
+own rule (`physical_leap`, harpsichord `max_leap = 24`):
+
+> **2 faults, both 27 st: v0 bar 21->22 (54->81) and v1 bar 5->6 (33->60).**
+
+* **One of the two is in voice 1**, the support voice, which `_thread_bar_octave` never touches.
+  A perfect fix to the figure thread leaves half the faults standing. No cell-reach or
+  figure-compass account can explain it.
+* Of the 9 bar seams >= 13 st, **6 are at span OPENINGS**, where the thread is disabled by
+  construction — `prev_last_midi is None` -> "leaves the bar unshifted". At those bars the
+  compass is irrelevant; the repair never asks.
+* Only 3 seams are span-interior, where `k_range == [0,0]` genuinely blocked a shift.
+* At bars 13 and 19 a down-shift **was** legal (`k_min = -1`) and went unused, refuting "no
+  shift is ever available" as a general claim.
+
+### What the former diagnosis got right, and what it got wrong
+
+RIGHT, and independently reproduced here: #0175's cross-span carry would make 1007/C **worse** —
+b19-21 closes at 54, `k_min = -1` so the carry may drop it to 42, and b22 opens at 81, widening
+that join from 27 st to 39 st. That refutation stands.
+
+WRONG: the compass framing. The proposed reject fixture (*reach > compass - 12*, i.e. > 24 st)
+**fires on nothing** — every cell drawn today is 17-22 st and passes it. A fixture that cannot
+fail proves nothing (E007).
+
+## Fix direction
+
+1. **Delete `_thread_bar_octave`** and its `spec.elaborate` gate. It is illegal, it is disabled
+   exactly where the faults are, and it manufactures leaps of its own (measured: on 1007/C and
+   9/Am it octave-drops a span's last bar to close a 10-st interior seam and creates a 26-27 st
+   exterior one).
+2. **Make the octave explicit and planned.** `device_schedule_model` draws a per-bar register
+   trajectory (as `figuration.py` and `sectional.py` already do), and the spun seat reads it
+   through `fig_register_target` like its four siblings. The trajectory must be continuous
+   ACROSS span boundaries — that continuity is the thing `_thread_bar_octave` was trying to
+   fake, and it belongs in the planner (A005: decisions in the planner, determinism in the
+   executor).
+3. **Reconsider `_DEVELOP_SEAT_LIFT`** once (2) lands: an authored trajectory can express "this
+   descend span opens high" directly, which is what the `±12` was approximating.
+4. The realiser asserts when an explicit octave will not fit the compass, instead of searching
+   for a nearby one that does.
+
+## Collateral: L025 has no checker
+
+`workflow/tools/lawcheck/` ships `check_a001`, `a009`, `a010`, `ascii_only`, `frozen_dataclass`,
+`l018`, `m006`, `m008`, `no_print`, `no_try` — **there is no `check_l025`**. A foundational law
+with no falsifiable checker is how a nine-line violation of all four of its clauses landed and
+survived three findings' worth of investigation (E007: every law gets a checker where feasible).
+Note the checker must distinguish octave-from-proximity (illegal) from choosing a chord TONE
+near a reference within a fixed octave frame (legal, and pervasive — `arioso_fill.py:15`
+explicitly documents itself as L025-clean while calling `_nearest_chord_tone`).
+
+## Reject fixture (E007)
+
+No spun bar's octave may depend on any previously rendered pitch: rendering a span with a
+different preceding span must not change that span's own notes. That is falsifiable, it fails
+today, and it is the property `_thread_bar_octave` destroys. Plus a `check_l025` with fixtures
+it must reject — `_thread_bar_octave` itself being the first.
+
+## Provenance
+
+Filed 2026-08-01 from the coupled #0175/#0177/#0187 work; re-diagnosed the same day after the
+1007/C measurement and the operator's ruling that the repair is the root cause. The former
+compass diagnosis is kept above only where it was measured and survived.
