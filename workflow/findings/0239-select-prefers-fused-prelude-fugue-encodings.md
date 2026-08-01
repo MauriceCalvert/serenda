@@ -2,7 +2,7 @@
 id: 0239
 slug: select-prefers-fused-prelude-fugue-encodings
 severity: high
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical/canonical_select.py, src/corpus/tools/canonical/selection_rules.yaml, src/corpus/tools/canonical/selection_engine.py
 rules: [D003, A007]
 blocked_by: []
@@ -101,3 +101,72 @@ Filed as 0234; renumbered to 0239 when merging to master, because `s/ornament-co
 Reported unfiled from a previous session (as "12 of 77", naming 8 of the 10 works); re-measured
 2026-08-01 against the fresh rebuild, which confirmed the defect, corrected the count to 10,
 added BWV 850 and 857, and found the ordinal-2 double-count.
+
+## Resolution
+
+Rebuilt corpus, `certify: GREEN`. **All ten works now prefer a prelude-only reading** (518 to
+1,207 notes, against the 1,507 to 4,381 of the fused files), and the fugue is no longer
+counted twice.
+
+### Root cause, traced -- it is an ATTESTATION defect, not a ranking-weight one
+
+`tMovement.ordinal_authority` already recorded the answer. Every one of the ten fused readings
+carries `single`; every prelude-only sibling carries `filename`. And `single` does not mean
+"movement 1" -- it means *this file yielded one window and no source said where it sits*,
+which is equally true of a one-movement work and of a whole-work file the markers could not
+split.
+
+`file_plan` already knew that, in as many words: it refuses to join a `single` ordinal to the
+catalogue for exactly this reason ("joining on it would title a whole English Suite Prelude
+because the guess happened to land on 1"). Selection did not, so the distrust stopped at the
+catalogue and never reached the choice of reading.
+
+### The rule
+
+A new `stated_ordinal` rule ranks a stated ordinal above an assumed one, ABOVE
+`quantise_quality`: a beautifully typeset encoding of the WRONG MUSIC is not a better reading.
+Establish what a candidate is, then rank how well it is written. The two stated authorities
+(`filename`, `midi_marker`) rank EQUAL -- both make a checkable claim and nothing measured
+says one is better -- so it is a boolean, not an order over the roster.
+
+The rule is data (`selection_rules.yaml`), not code, and the constant it derives from moved to
+`canonical_constants.UNATTESTED_ORDINAL` now that two phases read it.
+
+### Blast radius, measured BEFORE writing it
+
+Of 505 competition sets with more than one candidate: **102 are all-assumed** (every candidate
+equal, so the rule passes the pool straight through -- vacuous, as it must be) and **25 change
+hands**. All ten of this finding's works are among the 25. The other 15 are the same disease
+in other clothes, and each is visibly right:
+
+* whole **Brandenburg** files (BWV 1047, 1048) preferred over `1.(Allegro moderato)`;
+* whole **French Suite** files (BWV 815, 816, 817) preferred over `Allemande`;
+* the whole **Magnificat** (BWV 243) over `1.Coro Magnificat anima mea`;
+* whole concerto files (BWV 909, 979, 1058, 1061, 1065) over their own first movements;
+* **BWV 1080** preferring `Canon 3` as the Art of Fugue's ordinal 1, against two readings of
+  Contrapunctus 1 -- which now compete with each other on quality, as they should.
+
+### The double-count closes as a consequence, and is stated as such
+
+The fused reading is no longer preferred at ANY ordinal, so the fugue is no longer preferred
+both fused into ordinal 1 and alone at ordinal 2. That is a CONSEQUENCE, not a separate
+invariant: content-equality across movements is not cheaply checkable and no such check was
+written. What is gated is the cause.
+
+### Reject fixture (E007)
+
+certify's `tMovement.preferred` rule now refuses a preferred movement carrying an assumed
+ordinal where a sibling states one. Verified to reject exactly the **25** on the un-fixed
+corpus and **0** on the rebuilt one -- and the old corpus passed certify GREEN with all 25
+present, which is the gap in the gate this finding names.
+
+`tests/corpus/stated_ordinal_test.py`, 9 checks: the fused-versus-prelude case; both candidate
+orderings, so a rule that failed to fire could not pass on the lowest-file-id fallback; the
+assumed candidate given the BETTER quantise quality and still losing; both no-op directions;
+an operator pin still winning; and the two wiring checks that stop a ranked key naming a
+column the selector does not project.
+
+### NOT this finding, and still true
+
+BWV 869/884/887/889 are unaffected, as recorded. Their preferred readings are genuinely titled
+`1.Prelude`, and the 2x there is between two prelude-only editions.

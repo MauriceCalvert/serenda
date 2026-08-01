@@ -2,7 +2,7 @@
 id: 0242
 slug: origin-tick-does-not-skip-a-midi-count-in-bar
 severity: high
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical/plan_metre.py, src/corpus/tools/canonical/canonical_quantise.py, src/corpus/tools/canonical/certify_fields.py
 rules: [E007, D008]
 blocked_by: []
@@ -117,3 +117,72 @@ overwhelmingly a count-in here, but "a movement that genuinely opens with a bar 
 real thing elsewhere in the corpus and must be counted before the rule is written, not assumed
 away. Ship the reject-fixture checker above in the same change, or the next rebuild proves
 nothing again.
+
+## Resolution
+
+Rebuilt corpus, `certify: GREEN (0 violations)`, live at `corpus/canonical.db`. The previous
+build is kept beside it as `canonical_pre0242.db` and can simply be renamed back.
+
+### The rule, and the measurement that chose it
+
+`plan_metre.music_origin` returns the bar line of the bar the movement's FIRST NOTE falls in,
+which skips every whole leading bar that sounds nothing. `notated_origin` is unchanged and
+still answers the question it always answered -- where the WINDOW starts; `music_origin` is
+layered on it.
+
+This finding demanded that the genuine-opening-rest case be counted before the rule was
+written rather than assumed away. It was, and the corpus answers for itself: of 463
+`(work, ordinal)` groups holding several readings, **269 have one reading leading a full bar
+while a sibling does not**, and 228 of those open on the SAME PITCH -- the same music encoded
+twice, one a bar late. Applying the rule takes those 228 from **0 agreeing on the lead to
+182**. The residue is edition difference (one score writes a pickup the other absorbs), not
+something the rule causes.
+
+The counter-evidence was looked for too: 83 groups have two source families BOTH writing a
+leading bar. They mostly disagree about the sub-bar remainder while agreeing about the whole
+bar -- the signature of a shared export convention rather than of shared music -- and a
+keyboard piece opening on a bar of total silence is not something the repertoire does.
+
+### Why it is not #0225 in reverse
+
+#0225's defect was anchoring ON the first note, which rotates the grid by an arbitrary
+fraction of a bar so a note notated on beat 2 is stored as beat 1. This advances by WHOLE
+BARS only, so every note keeps its position within its bar and only the bar's NUMBER changes.
+BWV 772's "one bar + one semiquaver" becomes "one semiquaver": the count-in goes, the upbeat
+Bach writes survives. `check_the_position_within_the_bar_never_moves` sweeps a bar's worth of
+onsets at every leading-bar count and pins that invariance.
+
+### The three predicted outcomes, all confirmed on the rebuild
+
+* **BWV 855's fugue reports bars 1..42**, matching the hand-measured oracle in
+  `bwv855_analysis.md`. It read 2..43 before.
+* **BWV 775's two encodings agree at last** -- ppq 240 and ppq 480 both lead 0.000 bars. The
+  corpus no longer contradicts itself, which is the repro this finding opens with.
+* `tests/analysis` is **215 green with `piece_digest_test` UNTOUCHED** -- exactly the property
+  [#0238](0238-piece-digest-test-is-red-again-on-master-after-the-0225-rebuild.md) was rebuilt
+  to have. Had it needed an edit, its assertions were still absolute.
+
+### The checker, and the defect the checker itself had
+
+certify's origin rule gained the clause it was missing. Its three existing clauses all reason
+BACKWARDS from the origin, and an origin a bar too EARLY satisfies every one of them in the
+strongest possible way -- so "0 notes precede their movement origin across 3.53M notes" was
+true and said nothing about the 541. The new clause looks forward: no movement's first note
+may fall a full bar or more after its origin. Verified to reject **762** movements (541
+preferred) on the un-fixed corpus and **0** on the rebuilt one.
+
+The first cut of that clause was itself wrong, and the gate caught it. It measured the bar in
+`tMovement.time_num`/`time_den`, which record the metre at the movement's WINDOW start. BWV
+995's Gavotte II changes metre to 4/4 at the very bar line its origin lands on, so its
+450-tick lead -- 0.94 of a 4/4 bar -- read as 2.5 bars of 3/8 and surfaced as the one
+surviving violation. The rule now measures in the metre in force AT the origin, from
+`tMovementMetre`. That is the error class
+[#0204](0204-device-schedule-grammars-stale-metre.md) already named: a single `bar_len` is
+wrong by construction wherever a metre-change row exists.
+
+### Consequence for consumers
+
+Every absolute `bar` and `Offset` on the 541 affected movements moved down by a bar, and they
+are now right. Anything holding a pinned bar number from a previous build is stale --
+including the frozen mined artefacts, which
+[#0201](0201-mined-artefacts-derived-from-unrepaired-bach-db.md) already tracks.

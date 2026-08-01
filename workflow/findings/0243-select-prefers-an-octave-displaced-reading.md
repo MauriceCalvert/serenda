@@ -2,7 +2,7 @@
 id: 0243
 slug: select-prefers-an-octave-displaced-reading
 severity: high
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical/canonical_select.py, src/corpus/tools/canonical/selection_rules.yaml, src/corpus/tools/canonical/certify_fields.py
 rules: [E007, D003]
 blocked_by: []
@@ -93,3 +93,48 @@ Any analysis reading a preferred movement's absolute register -- compass, ambitu
 seat, hand-gap -- may be reading a displaced transcription. Intervals, durations and contour
 are unaffected. The divergence study takes BWV 847 from **mov 1564**, not from `vMovement`,
 for exactly this reason.
+
+## Resolution
+
+`certify_register.displaced_readings` runs inside the certify gate and NAMES every preferred
+reading whose opening is a constant whole-octave transposition of a rejected sibling. On the
+2026-08-01 rebuild it reports all ten, in the certify output, as an adjudication list.
+
+Reported, not failed -- which is this finding's own ruling, not a softening of it. BWV
+526/530/572/588 are organ works where an 8'-versus-4' transcription or a pedal part at
+sounding versus notated pitch differs by an octave legitimately, and BWV 1048 is an ensemble
+work; only BWV 847 is proven wrong, and it was proven by ear. A gate would fail every build
+over four decisions nobody has made. A count would say "there are 10" and leave nobody able
+to act. A named line puts each pair in front of the person who can decide it.
+
+### It reproduces the finding's own measurement exactly
+
+Run against the corpus this finding was measured on, the detector returns the same 10 pairs,
+the same movement ids and the same intervals -- BWV 1048 +12, BWV 526 ordinals 1/2/3, BWV 530
+ordinals 1/3, BWV 572, BWV 588, **BWV 847 +12**, BWV 981.
+
+### The method note is enforced, not just recorded
+
+This finding warns that its first detector returned 0 and was wrong, because it required the
+two readings to hold the same note count -- which excludes BWV 847 itself (1,090 against
+1,094), the one case already proven by hand. So the positive control is a CHECK here rather
+than a remark: `check_the_known_positive_control_is_detected` runs BWV 847's actual opening
+through the comparison, and `check_the_detector_names_the_movements_it_flags` builds two
+readings of one movement an octave apart over the real schema and asserts the pair and the
+interval are both named.
+
+The rejects are what keep it from becoming noise: two readings at the same pitch, a
+transposition by a fifth (a different key is not a displaced transcription), an offset that
+holds for seven notes and breaks on the eighth (an ordinary difference of edition), and an
+opening too short to establish a constant offset at all.
+
+### What stays open, and it is not code
+
+Which of the ten are wrong is an EAR question and remains unanswered for nine of them. BWV 847
+is settled: the operator identified C3 + C5 by ear, which is the reading the corpus rejects.
+Re-pointing it is an `operator_pins.yaml` entry, not a rule change -- selection cannot see
+register and, per this finding, should not be taught to guess at it.
+
+The consequence for consumers is unchanged and still worth stating: any analysis reading a
+preferred movement's absolute register -- compass, ambitus, tessitura, seat, hand-gap -- may
+be reading a displaced transcription. Intervals, durations and contour are unaffected.
