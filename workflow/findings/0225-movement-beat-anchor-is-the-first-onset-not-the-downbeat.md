@@ -253,10 +253,20 @@ the eight most-populated beat buckets was an off-beat:
 3.75|38  3.25|37  4.25|36  4.75|34  1.25|34  2.75|32  1.75|32  2.25|30
 ```
 
-**443 of 1242 metred preferred movements** carry a non-zero
-`(MIN(onset_tick) - origin_tick) mod bar_ticks`. On those the interior-cadence rate
-collapses to 7.7% against 42.8% on the rest -- the agogic-arrest test needs a strong beat
-and finds none. It is why 14 of the 15 two-part Inventions report only a final PAC.
+**Blast radius, stated precisely** -- the first figure raised here was `443 of 1242`
+movements with a non-zero `(MIN(onset_tick) - origin_tick) mod bar_ticks`, and that
+UNDERSTATED it. Two different populations:
+
+| population | count | what was wrong |
+|---|---|---|
+| first note not at the origin | **1231** | every `rawOffset`/`Offset` in the movement |
+| first note off the BAR LINE | 443 | the above, plus every `bar` and `beat` |
+
+The 443 is the subset whose displacement is not a whole number of bars, so it is the set
+whose metrical POSITIONS moved; the wider 1231 is the set whose offsets moved at all. On the
+443 the interior-cadence rate collapses to 7.7% against 42.8% on the rest -- the
+agogic-arrest test needs a strong beat and finds none. It is why 14 of the 15 two-part
+Inventions reported only a final PAC.
 
 ## Why neither gate caught it
 
@@ -310,8 +320,35 @@ old anchor alive.
 
 442 corpus checks green; `tests/analysis` 177 passed, 28 skipped.
 
-### The rebuild
+### The rebuild -- DONE, and verified 2026-08-01
 
-Unlike the first attempt this is NOT a schema change, so `canonical.db` is not refused by
-name -- the installed corpus is quietly wrong instead, which is precisely why the certify
-rule above had to be strengthened. Rebuild from the main checkout, then re-run certify.
+Unlike the first attempt this was NOT a schema change, so `canonical.db` was not refused by
+name -- the installed corpus was quietly wrong instead, which is precisely why the certify
+rule had to be strengthened first.
+
+Rebuilt from the main checkout: 1,790 files, 1,976 movements, 8,268 actuators, 3,532,494
+notes. **certify GREEN, 0 violations** -- which now MEANS something for this defect, the
+strengthened rule having checked the stamped grid against the origin on every movement.
+
+Independently confirmed after the rebuild:
+
+```
+movements where STORED rawOffset != derived-from-origin : 0 of 1838
+movements whose first note is not at the origin          : 1231
+```
+
+And the downstream symptom is gone: every one of the 15 two-part Inventions now carries at
+least one interior cadence (BWV 772 and 774 and 781 carry two), where 14 of 15 previously
+reported only the final PAC. Corpus-wide the Tier-2 pass detects 2,696 interior cadences.
+
+### One trap this closed on the way
+
+The first post-rebuild verification re-ran `(MIN(onset_tick) - origin_tick) mod bar_ticks`
+and got an unchanged **443**, which read as a failed fix. It was not: that expression
+measures whether a movement HAS an anacrusis, a property of the music that no code change
+can move. It is a fine at-risk population and a useless verification. The stored-versus-
+derived comparison above is the one that discriminates, and it is certify's, not a reader's.
+
+`analysis.io.canonical_grid` shipped that expression as a function called `rotation`,
+documented as "how far the STORED grid is rotated from the derived one" -- wrong twice, and
+renamed to `anacrusis` with the mistake recorded in its docstring so it is not repeated.

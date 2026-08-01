@@ -8,7 +8,7 @@ from fractions import Fraction
 
 import pytest
 
-from analysis.io.canonical_grid import movement_grid, rotation
+from analysis.io.canonical_grid import anacrusis, movement_grid
 from analysis.io.canonical_reader import load_movement
 from tests.analysis.analysis_slice_fixture import MovementSpec, build
 
@@ -51,12 +51,12 @@ def check_a_downbeat_opening_movement_is_unaffected() -> None:
     grid = movement_grid(conn, 8)
     assert grid.offset(onset_tick=0) == Fraction(0)
     assert grid.bar_beat(onset_tick=0) == (1, Fraction(1))
-    assert rotation(conn, 8) == Fraction(0)
+    assert anacrusis(conn, 8) == Fraction(0)
 
 
-def check_rotation_reports_how_far_the_stored_grid_is_displaced() -> None:
+def check_anacrusis_reports_the_leading_rest() -> None:
     conn = build(_upbeat())
-    assert rotation(conn, 7) == Fraction(_QUAVER, _WHOLE) == Fraction(1, 8)
+    assert anacrusis(conn, 7) == Fraction(_QUAVER, _WHOLE) == Fraction(1, 8)
 
 
 def check_the_loader_serves_the_derived_grid() -> None:

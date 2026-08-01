@@ -18,7 +18,7 @@ import sys
 from collections import Counter
 
 from analysis.io.barring import partition_barrable, barring_note
-from analysis.io.canonical_grid import rotation
+from analysis.io.canonical_grid import anacrusis
 from analysis.io.selection import (
     Slice, add_slice_args, coverage_note, default_corpus, select_movements, slice_from_ns,
 )
@@ -41,10 +41,10 @@ def _report(conn: sqlite3.Connection, movement_id: int) -> tuple[int, Counter]:
     faults: list[PieceFault] = check_movement(conn, movement_id)
     kinds: Counter = Counter(f"{f.kind}:{f.severity}" for f in faults)
     errors: int = sum(1 for f in faults if f.severity == "error")
-    rot = rotation(conn, movement_id)
+    upbeat = anacrusis(conn, movement_id)
     print(f"  {_label(conn, movement_id):<12} mov={movement_id:<5} "
           f"{metre[0]}/{metre[1]:<4} notes={len(notes):<5} "
-          f"errors={errors:<3} rot={str(rot):<5} "
+          f"errors={errors:<3} upbeat={str(upbeat):<5} "
           f"{' '.join(f'{k}={v}' for k, v in sorted(kinds.items())) or '-- clean --'}")
     for f in sorted((f for f in faults if f.severity == "error"),
                     key=lambda f: f.onset)[:8]:

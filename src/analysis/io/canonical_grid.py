@@ -1,17 +1,20 @@
 """A movement's bar grid, DERIVED from the given ticks rather than read off the notes.
 
-`tNote.rawOffset` / `Offset` / `bar` / `beat` are stamped by `canonical_quantise`, which
-anchors them on the movement's FIRST NOTE instead of on `tMovement.origin_tick`
-(finding #0225, whose fix reached only half its callers). A movement that opens on a rest,
-an upbeat, or a window boundary therefore has its entire grid rotated by the distance
-between the two anchors, silently: Bach's Invention 1 opens with a semiquaver rest, and
-the corpus stamps its first note as bar 1 beat 1. 443 of 1242 metred preferred movements
-are affected.
+`tNote.rawOffset` / `Offset` / `bar` / `beat` are stamped by `canonical_quantise`. For one
+build they were anchored on the movement's FIRST NOTE rather than on
+`tMovement.origin_tick` -- #0225's fix reached `_origin()` and not the function that stamps
+the grid -- so every movement opening on a rest, an upbeat or a window boundary carried a
+silently rotated grid. Bach's Invention 1 opens with a semiquaver rest, and the corpus
+stamped its first note as bar 1 beat 1. **Fixed and rebuilt 2026-08-01**; the stored columns
+are now correct, and certify's `origin_tick` rule holds them so.
 
-This module does NOT repair those columns. Repairing a bad value downstream is illegal
-(CLAUDE.md "Problem Handling"; D008), and a reader that added the rotation back would be
-a second, silently divergent grid. It IGNORES them, and computes the grid from the two
-facts the corpus states authoritatively:
+This module was written while they were not, and it stays, because what it does is right
+independently of that: it takes the grid from the facts the corpus states rather than from
+the columns something else derived. That is the difference between a reader that was correct
+by luck for one build and one that cannot be wrong. It never repaired the bad columns --
+repairing a value downstream is illegal (CLAUDE.md "Problem Handling"; D008), and a reader
+that added the rotation back would have been a second, silently divergent grid. It ignores
+them, and computes from the two facts the corpus states authoritatively:
 
   * `tNote.onset_tick` -- GIVEN, never derived (`canonical_reader` already orders by it
     "never by the derived `rawOffset`/`Offset`"); this module extends that rule from
@@ -22,9 +25,10 @@ facts the corpus states authoritatively:
 Every helper it composes with is the corpus's own (`movement_metre`, `whole_notes`,
 `bar_and_beat`), so this is the SAME authority that was meant to assign bar and beat, read
 through the anchor that was meant to be used -- not a second walk that could drift (A007).
-Once #0225's second fix is rebuilt into the corpus, this module's output and the stored
-columns agree, and `rotation()` below returns zero for every movement -- which is the cheap
-way to prove the rebuild landed rather than to assume it.
+Once #0225's second fix is rebuilt into the corpus this module's output and the stored
+columns agree -- verified 2026-08-01 on the rebuild: 0 of 1,838 metred movements disagree.
+Proving that is CERTIFY's job, not this module's; see `anacrusis()` below for the mistake
+of trying to do it here.
 """
 from __future__ import annotations
 
@@ -86,11 +90,19 @@ def movement_grid(conn: sqlite3.Connection, movement_id: int) -> MovementGrid:
     return MovementGrid(origin_tick=origin_tick, ppq=ppq, metre=metre)
 
 
-def rotation(conn: sqlite3.Connection, movement_id: int) -> Fraction:
-    """How far the STORED grid is rotated from the derived one, in whole notes.
+def anacrusis(conn: sqlite3.Connection, movement_id: int) -> Fraction:
+    """How far into its first bar the movement's first note sounds, in whole notes.
 
-    Zero once #0225 is rebuilt. Non-zero is the measurement, not an error: it is what makes the
-    defect's blast radius a query rather than a claim.
+    Zero when it opens on the downbeat; otherwise the size of its upbeat or leading rest.
+    A PROPERTY OF THE MUSIC, not a defect measure -- it reads the same before and after
+    #0225's fix, because both anchors are unchanged by it.
+
+    It was called `rotation` and documented as "how far the STORED grid is rotated from the
+    derived one" for one commit. That was wrong twice over: it never compared the two grids,
+    and using it to verify the rebuild returned an unchanged 443 that looked like a failed
+    fix. The stored-versus-derived invariant is CERTIFY's (the `origin_tick` field rule
+    checks the first note's `rawOffset` against its tick distance from the origin, on every
+    movement), and duplicating it here would be a second gate free to disagree with it.
     """
     grid = movement_grid(conn, movement_id)
     row = conn.execute(
