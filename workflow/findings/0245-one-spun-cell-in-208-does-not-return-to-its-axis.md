@@ -66,3 +66,94 @@ shape (in which case fix upstream by co-selecting cell and harmony, D004), or wh
 seat is snapping individual notes to chord tones (which vocabulary.md S7 forbids outright:
 "**Never** reshape or snap individual notes to chord tones -- that destroys the theme").
 The second would be the more serious answer and is the one to rule out first.
+
+## Diagnosed 2026-08-01 -- it is the SPELLER, and the answer is neither option this finding offers
+
+Reproduced on the rebuilt corpus. The malformed groups are in bar 3 of voice 0, exactly as
+filed, and the mechanism is now traced rather than guessed.
+
+### The cell is well-formed in diatonic positions; the damage happens after
+
+The pinned cell is `(-5, -1, +1, -2, +2, -1, +1)`, so one 8-note statement walks the positions
+
+    p1 = a      p2 = a-5    p3 = a-6    p4 = a-5
+    p5 = a-7    p6 = a-5    p7 = a-6    p8 = a-5
+
+**p2, p4, p6 and p8 are the SAME diatonic position.** The neighbour figure returns by
+construction; `spin_bar_figure` tiles it faithfully, and its chord-tone snap is not implicated
+-- `snap_strong` touches only notes at least an eighth long on a strong beat, and these are
+running sixteenths.
+
+Measured on the emitted file, bar 3, voice 0:
+
+    beat 1   74  65  63  65      p2 == p4  (both 65)      correct
+    beat 3   79  70  69  71      p2 = 70, p4 = 71         WRONG
+    beat 4   67  70  69  71      p6 = 70, p8 = 71         WRONG
+
+One diatonic position, two pitches, inside one statement. Nothing in the cell path can do that.
+
+### The mechanism: `grid_harmony_spelling.spell_line`, doing exactly what it is written to do
+
+Its docstring states both passes:
+
+> Pass 1, chord raises: a natural pc listed in the slot's `raised_natural_pcs` is raised one
+> semitone, EXCEPT when the line falls away from it by step.
+> Pass 2, ascending submediant: a natural 6th stepping up into a raised leading tone is raised
+> too, removing the augmented second pass 1 would otherwise create.
+
+In C minor the position a-5 is degree 7. At p2 the line falls away by step (B-flat to A-flat),
+so pass 1 spares it: 70. At p4 it does not, so pass 1 raises it: 71. Pass 2 then raises the
+6th between them to avoid the augmented second it just created: A-flat 68 becomes A-natural 69.
+
+So both "chromatic" notes the finding names are produced by a rule working correctly, and the
+raised 6/7 is licit by its own lights -- the slot does carry a raised natural pc. The finding's
+observation that the bass is E-flat and not a dominant is about the CHORD; the raise comes from
+the slot's `raised_natural_pcs`, not from the bass.
+
+### Why it is a defect anyway: a layer conflict, not a bad rule
+
+`spell_line` is a melodic convention applied at LINE scope, and it says so: "the melodic-minor
+convention needs neighbours". A spun cell is not a line. Its identity is that it LEAVES a pitch
+and COMES BACK to it, and a rule that inflects individual notes by their local contour cannot
+see that the note it is raising is the axis the figure must return to.
+
+This is the same principle vocabulary.md S7 states for seating, one layer over:
+
+> **Never** reshape or snap individual notes to chord tones -- that destroys the theme.
+
+S7 names snapping because the speller was not in view when it was written. Chromatic
+re-spelling of individual cell notes destroys the theme by the identical mechanism, and the
+measurement above is the proof: 207 of 208 cells return, and the one that does not was
+re-spelled rather than re-shaped.
+
+### So the finding's open question is answered, and both its candidates are wrong
+
+* NOT the seat snapping notes to chord tones (`snap_strong` cannot reach a sixteenth);
+* NOT the cell seated against a chord whose tones cannot carry it (the cell seats fine and the
+  positions are exactly right).
+
+It is the speller inflecting two notes of an invariant motif independently of each other.
+
+### A second, narrower defect the same trace exposes
+
+Pass 1's exception is "the line falls away from it by step". At p4 the line leaves the raised
+leading tone by a DESCENDING FOURTH into p5, and at p8 by a fifth across the bar line. A
+leading tone quit by leap resolves nowhere -- which is precisely the R015 fault this finding
+reports -- so the exception's shape ("does not descend by step") admits exactly the case that
+is hardest to defend. The principled form is "is not resolved UP by step", which is narrower
+and strictly more conservative.
+
+### What it needs, and why it is not landed here
+
+Two candidate fixes, and both move notes:
+
+1. **Spell the cell as a unit.** Every occurrence of one diatonic position within a statement
+   takes one spelling. Faithful to the motif; it can leave an augmented second or a false
+   relation that pass 2 and `spell_lines`' cross-voice suppression exist to prevent.
+2. **Tighten pass 1's exception** to "not resolved up by step", which removes this instance
+   and every leading tone quit by leap.
+
+Both are generation changes and neither can be judged by the checker -- an unraised B-flat
+here is as legal as a raised B-natural, so the fault count does not move and only the ear can
+say which is music. Left OPEN for that ruling, with the mechanism now settled so the decision
+is between two named rules rather than an investigation.
