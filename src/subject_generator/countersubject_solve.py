@@ -29,7 +29,7 @@ from theory.sg_constants import (
     MIN_CLOSING_DURATION,
     SOLVER_MAX_SPAN_DIATONIC,
 )
-from subject_generator.solve_pool import SOLVE_WORKERS, solve_batch
+from subject_generator.solve_pool import solve_batch, solve_workers
 from subject_generator.solver import (
     CounterpointSpec,
     CounterpointWeights,
@@ -301,7 +301,7 @@ def _solve_best_cs_safe(
     best_result: tuple[list[int], list[int], list[Fraction]] | None = None
     best_score: int = -1
     n_feasible: int = 0
-    batch_size: int = max(1, min(len(cs_rhythms), SOLVE_WORKERS))
+    batch_size: int = max(1, min(len(cs_rhythms), solve_workers()))
     for batch_start in range(0, len(cs_rhythms), batch_size):
         batch: list[list[Fraction]] = cs_rhythms[batch_start:batch_start + batch_size]
         ctxs: list[SolverContext] = [

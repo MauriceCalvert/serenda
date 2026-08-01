@@ -2,7 +2,7 @@
 id: 0233
 slug: shared-solve-pool-livelocks-imitative-genres
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/subject_generator/solve_pool.py, src/subject_generator/generate.py, tools/compose_run.py
 rules: [A006, A008]
 blocked_by: []
@@ -103,3 +103,56 @@ Observed 2026-08-01 during #0136's additive proof; recorded 2026-08-01 from a st
 the call path. **The repro has not been reduced to a test** — the hang was seen in whole-genre
 composes, and the re-entrant call path above is a hypothesis consistent with every observed
 symptom, not a demonstrated one. First work on this finding should be to reproduce it.
+
+## Resolution
+
+### The hypothesis is now demonstrated, which was this finding's own first instruction
+
+`check_a_nested_solve_batch_completes_rather_than_hanging` fills the pool and has every
+worker call `solve_batch` again. Against the un-fixed code it **hangs and the check fails on
+its 20-second ceiling**; with the fix it passes in under a second. Verified by reverting the
+guard, running it, and restoring -- so the re-entrancy deadlock is no longer a hypothesis
+consistent with the symptoms but a reproduced failure.
+
+The whole battery runs its work on a DAEMON thread under a wall-clock ceiling, because a
+deadlock test that hangs the suite is worse than no test: the one thing it must do is FAIL.
+
+### The fix is at the pool, not at the call sites
+
+A `solve_batch` call from a thread already ON the pool now solves **inline** instead of
+submitting. That costs nothing in correctness -- the function is already documented as
+byte-identical to `[solve_pitch_sequence(ctx=c) for c in ctxs]`, so a serial schedule is one
+of its permitted ones -- and it removes the deadlock by construction rather than by keeping
+the two searches apart, which was the docstring claim nothing enforced.
+
+Worker threads are marked with a `threading.local` flag set inside the worker, not by thread
+NAME: a name is a label anything may set, and this is load-bearing.
+
+### `SOLVE_WORKERS` is read when the pool is BUILT
+
+`solve_workers()` replaces the import-time module constant. The old read meant
+`compose_run`'s write could not affect its own process at all -- its line-20 top-level
+`from driver import compose` had already imported the engine 150 lines earlier -- and it
+reached children only because Windows `spawn` snapshots `os.environ`. Any other entry point
+(a direct call, a test, a tool) silently got one thread per core, 48 on the machine this was
+found on. `check_a_later_env_write_is_still_observed` covers the accessor and
+`check_the_pool_is_built_at_the_size_the_env_asks_for` covers the pool it sizes.
+
+Three stale comments went with it: `compose_run` and `subject_dcp_pool` both claimed the
+child "reads this on import", and `subject_dcp_pool` named the now-removed
+`solve_pool.SOLVE_WORKERS`.
+
+### The third hazard is left alone, deliberately
+
+`generate._collect_passers` returning from inside its `with ThreadPoolExecutor(...)` drains
+the already-submitted batch on `__exit__`. That is wasted work, not a block, and raising
+`PAIR_ATTEMPT_WORKERS` would make it waste more rather than hang -- so it stays recorded in
+this finding rather than fixed, and touching it would risk changing which pair is found.
+
+### NOT verified: that this was THE cause of the observed hang
+
+The finding reports 65-75 threads at near-zero CPU during a whole-genre compose. What is
+demonstrated is that the re-entrancy deadlock is real, reachable from this pool, and produces
+exactly that signature. Whether the composes that hung took that path was **not** reproduced
+-- they were whole-genre runs and the failure was not captured. The mechanism is closed; if a
+hang recurs it is a different one, and this finding should not be reopened for it.

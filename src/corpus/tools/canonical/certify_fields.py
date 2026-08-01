@@ -118,7 +118,21 @@ _GRID_EPSILON = "1e-9"
 #
 # Held where the movement has a metre to measure a bar with; a movement with none withholds
 # bar/beat anyway, so there is nothing to be a bar late about.
-_ONE_BAR_TICKS = f"(4.0 * {_MOVEMENT_PPQ} * x.time_num / x.time_den)"
+# Measured in the metre in force AT THE ORIGIN, which is not always the movement's
+# `time_num`/`time_den`: those record the metre at its WINDOW start, and a movement whose
+# metre changes between the window and the first note begins its music in a different one.
+# BWV 995's Gavotte II is the case -- window in 3/8, a change to 4/4 at the very bar line
+# the origin lands on, first note 450 ticks later. That is 0.94 of a 4/4 bar and 2.5 of a
+# 3/8 one, so the naive form reports a violation on a movement that has none. This is the
+# same class of error #0204 records: a single `bar_len` is wrong BY CONSTRUCTION wherever
+# tMovementMetre has a row.
+_ORIGIN_NUM = ("COALESCE((SELECT mm.num FROM tMovementMetre mm WHERE mm.movement = x.ID "
+               "AND mm.at_tick <= x.origin_tick ORDER BY mm.at_tick DESC LIMIT 1), "
+               "x.time_num)")
+_ORIGIN_DEN = ("COALESCE((SELECT mm.den FROM tMovementMetre mm WHERE mm.movement = x.ID "
+               "AND mm.at_tick <= x.origin_tick ORDER BY mm.at_tick DESC LIMIT 1), "
+               "x.time_den)")
+_ONE_BAR_TICKS = f"(4.0 * {_MOVEMENT_PPQ} * {_ORIGIN_NUM} / {_ORIGIN_DEN})"
 _ORIGIN_ANCHORS_THE_GRID = (
     f"x.origin_tick >= 0 "
     f"AND x.origin_tick <= COALESCE({_FIRST_ONSET}, x.origin_tick) "

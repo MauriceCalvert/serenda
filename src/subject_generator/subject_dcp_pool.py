@@ -67,10 +67,11 @@ def _worker_log_init(log_file: Path | None) -> None:
 
 def set_solve_parallelism(*, workers: int) -> None:
     """Divide the cores across the worker processes so each worker's CP-SAT
-    thread pool (solve_pool.SOLVE_WORKERS) sizes to cores/workers, not the full
+    thread pool (solve_pool.solve_workers) sizes to cores/workers, not the full
     core count -- the fix for the 384-thread oversubscription that OOM'd the
-    first sweep. Set in the PARENT before the pool spawns so every (spawned)
-    child inherits it at import (mirrors compose_run/genresamples)."""
+    first sweep. Set in the PARENT before the pool spawns; the child reads it when
+    it BUILDS its pool, at its first solve (#0233), so the write no longer has to
+    beat an import to be seen (mirrors compose_run/genresamples)."""
     cores: int = os.cpu_count() or 1
     os.environ["SERENDA_CS_SOLVE_WORKERS"] = str(max(1, cores // max(1, workers)))
 

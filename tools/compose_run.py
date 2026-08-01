@@ -164,8 +164,11 @@ def _run_batch(
     # pool (countersubject._shared_cs_pool). Left unbounded, every process would
     # size that pool to the full core count and the `workers` processes together
     # would oversubscribe the machine many times over. Divide the cores across
-    # the processes so the CS pools sum to roughly the core count; the child
-    # reads this on import.
+    # the processes so the CS pools sum to roughly the core count. The child reads
+    # it when it BUILDS its pool, at its first solve (#0233) -- it used to read at
+    # import, so this write could not affect the PARENT process at all (line 20's
+    # top-level `from driver import compose` had already imported the engine) and
+    # reached children only because Windows `spawn` snapshots os.environ.
     cores: int = os.cpu_count() or 1
     os.environ["SERENDA_CS_SOLVE_WORKERS"] = str(max(1, cores // workers))
     results: list[_SeedResult] = []
