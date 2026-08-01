@@ -96,6 +96,43 @@ WRONG: the compass framing. The proposed reject fixture (*reach > compass - 12*,
 **fires on nothing** — every cell drawn today is 17-22 st and passes it. A fixture that cannot
 fail proves nothing (E007).
 
+## Attempted 2026-08-01 and REVERTED -- what the three cuts measured
+
+The fix below was built and measured over a 60-point sweep (10 seeds x 6 keys, `--bars 30`).
+All three cuts deleted `_thread_bar_octave` and planned the register instead; they differ in
+what the plan said.
+
+| | master | 1: +-7/bar ramp | 2: anchor plan | 3: plan through the SEAT |
+|---|---|---|---|---|
+| pieces composing | 59/60 (1 crash) | 60/60 | 60/60 | **60/60** |
+| total physical_leap | 21 | 19 | 19 | **18** |
+| at a span opening | 17 | 8 | 8 | **7** |
+| v0 at a bar seam | 2 | 9 | 9 | **9** |
+
+**The span-opening mechanism is genuinely fixed** (17 -> 7) and the crash with it: the
+1/60 `SpunSuspension` note at MIDI 97 was the rosalia exhausting `_MAX_OCTAVE_WRAPS`, and a
+planned anchor removes it. But faults MIGRATE to bar seams inside spans (2 -> 9), so the net
+is only 21 -> 18. Reverted rather than shipped: the aggregate is within noise of the operator's
+own warning not to read fault counts as quality, and the distribution change is ear-gated.
+
+Three things were learned that the next cut must start from:
+
+1. **Within-span continuity was `_thread_bar_octave`'s doing, not the seat's.** The b19-21
+   reading that looked like cooperation (closes 78/71/54 against opens 76/69, gaps of 2) was
+   the repair's output. Remove it and the same discontinuity appears one level down. Any plan
+   that only fixes span boundaries will show exactly this migration.
+2. **A separately-computed planning band is silently overruled by the seat.** Cut 2 planned
+   anchors in `melody_register_band` while the renderer seats in `_fig_seat_window`; 35 of 60
+   pieces changed and not one fault moved. Cut 3 planned *through* `voice_base_pos` over
+   `_fig_seat_window` -- the renderer's own function -- which is the only version where the
+   plan is authoritative (A007).
+3. **The ramp is a step, not the drift.** Cut 1 ramped by the figure's within-bar march
+   (measured 15 st); a sequence RESTATES a step on, and the +-7/bar ramp pushed bars an octave
+   out of the singing band (Dm/1006 openings 72 -> 84, 74 -> 86).
+
+`check_figure_has_no_gross_register_leap` is **already red on master** (1007/C, 27 st) -- it
+is a pre-existing failure, not something a cut introduced.
+
 ## Fix direction
 
 1. **Delete `_thread_bar_octave`** and its `spec.elaborate` gate. It is illegal, it is disabled
