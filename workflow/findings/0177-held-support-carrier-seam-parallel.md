@@ -106,3 +106,75 @@ error-severity fault on 6 of 60 seed/key combinations. Raise it when the coupled
 [[0175]] is scheduled -- it is step 2 of that one change, and [[0175]]'s carry must not ship
 without it (that pairing is why the earlier cross-span attempt was reverted for
 `exposed_second` faults).
+
+## BUILT and MEASURED 2026-08-01 -- the veto lands; it answers 2 of the 6, and the other 4 are three different defects
+
+The bar-boundary veto is implemented: `spin_bar_support` and `spin_bar_suspension` take the
+previous bar's closing figure/support tails and SEED the accumulator instead of resetting it,
+so `find_pair_parallels` is finally shown a cross-bar pair. A frozen `SpunCarry` threads it
+span-to-span, mirroring `realizer/realize_seam.py` with its `_SEAM_TAIL` hoisted rather than
+retyped (L017).
+
+**60-point sweep, before and after, run in ONE checkout** with the carry neutralised for the
+baseline (and the neutralised run reproduced the untouched tree's numbers exactly, which
+validates the neutraliser):
+
+| | before | after |
+|---|---|---|
+| `parallel_perfect` | 6 | **4** |
+| `physical_leap` | 13 | 13 |
+| `exposed_second` (warning) | 24 | **24** |
+| worst voice-0 leap | 27 st | 27 st |
+
+**Exactly two pieces of 60 changed at all, and both strictly improved** (`777/C`, `777/D`).
+Crucially `exposed_second` is UNCHANGED -- the failure mode that caused the earlier cross-span
+attempt to be reverted does not appear, which is what the pairing with [[0175]] was for.
+
+### The other four are not this defect
+
+Instrumenting every `_first_parallel_free` call at the faulting onsets, rather than adjusting
+anything:
+
+* `42/Am` and `42/Em` -- created by the grid SPELLER **after** the veto runs. The veto sees raw
+  72/54 (a tritone); the checker sees spelled 73/54 (a fifth). **No pre-spelling veto can ever
+  see these**, by the #0008 seam convention that `find_pair_parallels`' own docstring states.
+* `2024/Am` -- only two support candidates survive the clear/compass filter and BOTH parallel.
+  The veto correctly reports that nothing clean exists: a draw-time feasibility problem (L021),
+  not a veto gap.
+* `2024/D` -- at the figuration -> cadence seam, outside the spun engine altogether.
+
+Each is recorded in the test, in `base_recipes.yaml` and in the log rather than left to be
+rediscovered.
+
+### Landing is blocked on THREE M008 splits, not on the ear
+
+10 new checks pass, including a reject fixture asserting the UNSEEDED veto still takes the
+parallel so the seeded test cannot pass vacuously; 110 figuration/seam and 90
+device-schedule/prelude checks green. But `figuration_spun_cell.py` (201 statements),
+`device_schedule_model.py` (169) and `figuration_spun_gesture.py` (97) are all post-cutoff and
+already far over the M008 cap, and the pre-commit hook lints every staged file. Landing this
+therefore requires splitting three modules of the composition engine first -- real work with
+real behaviour risk, and not something to fold into this change.
+
+### The built change is preserved, not discarded
+
+Reverted from the branch rather than committed, because the pre-commit hook lints every staged
+file and the three modules above are far over the cap. It is kept whole so re-applying it is a
+patch, not a rebuild:
+
+```
+<scratchpad>/seam/seam_veto.patch              the src/ + data/ diff
+<scratchpad>/seam/figuration_spun_carry.py     the new module
+<scratchpad>/seam/spun_seam_carry_test.py      the 10 checks
+```
+
+Order to land it: split `figuration_spun_cell.py`, `device_schedule_model.py` and
+`figuration_spun_gesture.py` under M008 first -- each on a real seam, as
+[#0208](0208-canonical-code-comments-cite-retired-section-form.md) and
+[#0176](0176-fortspinnung-module-m008-split.md) did -- then apply the patch. The measurement
+above stands whatever order it lands in: it was taken as a before/after A/B in ONE checkout
+with a validated neutraliser.
+
+**Severity should rise to medium** on this evidence -- it is a live error-severity fault on 4
+of 60 seed/key combinations even after the veto, and the residue is three named defects rather
+than this one.

@@ -114,3 +114,28 @@ headroom.
 
 Ear-gated: it changes which head is drawn. Step 3 of the single coupled change described in
 [[0175]].
+
+## MEASURED 2026-08-01 -- the draw-time gate is INFEASIBLE: it turns a fault into a crash
+
+Option 1 was specified exactly and then enumerated before being written: every kopfmotiv
+candidate for all 60 sweep points, forcing the seat gate to reject, catching the generator's
+assert, and scoring each candidate against the exact render prediction.
+
+* With the specified predicate on **every spun bar, 14 of 60 seed/key combinations have NO
+  passing candidate** among the 20 offered. `generate_subject_cell` asserts "no seatable spun
+  cell" and the genre stops composing -- an error-severity fault becomes a hard stop.
+* Restricted to span-OPENING bars only, **4 of 60 still have none** (`1007/D`, `3331/D`,
+  `555/G`, `2024/G`).
+* Where it does pass, the accepted candidate is typically ranked **5th to 14th**, so it
+  discards the top-ranked kopfmotiv on nearly every piece: the SUBJECT of essentially every
+  `prelude_fortspinnung` changes.
+
+Not built. The prerequisite ordering recorded here on 2026-07-31 is also void, because
+[[0175]]'s carry is itself a no-op at this seam (`k_range = [0,0]`, confirmed again) -- so
+"the carry first, then the gate" describes two steps neither of which reaches this fault.
+
+The real constraint is the one the generator's own assert names: a 36-st figure compass against
+drawn cells spanning 17-22 st of it. Widening the compass, or scoring cells on their reach, is
+the live direction -- and it is a scoring change, so it is the operator's.
+
+**Disposition stays open; option 1 is refuted, not merely deferred.**

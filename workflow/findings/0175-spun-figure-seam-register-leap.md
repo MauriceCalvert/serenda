@@ -115,3 +115,42 @@ parallel veto. They must land together:
 
 Ear-gated: it changes the figure's shape at seams, and the operator's standing rule is that
 ear-gated texture changes are auditioned before merging. Not landed here.
+
+## MEASURED 2026-08-01 -- the cross-span carry is FALSIFIED: a no-op where it is needed, a regression where it acts
+
+The build was attempted, and instrumenting `_thread_bar_octave` over every spun bar of all 11
+leap-bearing combinations settled it before the code was written:
+
+* **At all EIGHT voice-0 `physical_leap` seams the opening bar's `k_range` is `[0,0]`.** The
+  drawn bar spans 17-22 st inside a 36-st figure compass and the seat centres it, so no
+  whole-octave shift is legal. The carry is a provable NO-OP exactly where the fault is.
+* **Where the carry CAN act there is no fault**, and on `1007/C` -- the flagship audition seed
+  -- it would shift the bar-19-21 descend span down an octave (gap 19, ideal -2 clamped to -1),
+  dropping that span's close from 54 to ~42 and **WIDENING the faulting bar-22 seam from 27 st
+  to ~39**.
+
+So the cross-span OCTAVE thread was not built. What was built is the seam-veto carry (tails
+only) that [[0177]] needs. The remaining five `physical_leap`s are carrier swaps where voice 1
+moves from a deep bass-led figure (~33) to a soprano-led support seat (~60); a role-keyed carry
+cannot reach them, and `_ranked_support_positions` ranks the register band ABOVE voice-leading,
+so a carried target would be outranked anyway.
+
+### The root cause this finding never named
+
+On `1007/C` and `9/Am` the deep span close is **produced by the within-span thread that landed
+for this finding on 2026-07-20**: it octave-shifts the span's LAST bar down (k=-1) to close a
+10-st intra-span seam, and thereby drops the span's close by 12 st, manufacturing the 26-27 st
+leap at the next span boundary. The 2026-07-20 fix is the proximate cause of four of the eight
+seams it was meant to help.
+
+On `1005/Em|Fm` and `1007/Em|Fm` the cause is different again: the descend rosalia's within-bar
+march (16 st in the final bar) against the next span's authored seat, compounded by
+`_DEVELOP_SEAT_LIFT` (+12), which deliberately opens a descend span an octave high.
+
+Both point at the same place, and it is not the seam: the figure compass is 36 st (`[53,89]`)
+and the drawn cells routinely occupy 17-22 st of it, which is what leaves `k_range = [0,0]`
+everywhere. The generator's own assert message already names widening that compass as the fix.
+That is a SCORING change and squarely the operator's.
+
+**Disposition stays open, and the fix direction in this finding should not be attempted as
+written.**
