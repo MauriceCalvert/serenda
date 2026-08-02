@@ -1,0 +1,114 @@
+"""Check `bach_catalogue.yaml` against the corpus, and project the coverage it would give.
+
+    <checkout>\\.venv\\Scripts\\python.exe tools\\corpus\\catalogue_agreement_cli.py
+        [--catalogue docs/Tier6_Reference/bach_catalogue.yaml] [--corpus <dir>] [--db canonical.db]
+
+Two answers, because authoring a movement record raises two questions and they have
+different failure modes:
+
+  * AGREEMENT -- does every ordinal the corpus encodes for a COMPLETELY enumerated work
+    have a record? Exit 1 naming the ones that do not. UNENCODED ordinals (the catalogue
+    names a movement the corpus does not hold) are printed as a count only: they are legal,
+    because the catalogue is a superset of the corpus by design (E11).
+  * COVERAGE -- how many movements would carry a genre after the next rebuild? A
+    PROJECTION, computed by applying `file_plan`'s own join rule to the corpus in front of
+    us. `canonical.db` is 1.4 GB and shared, so this is the honest way to measure an
+    authoring pass without rebuilding it.
+
+This is an AUTHORING gate, not a build gate: it is what you run after writing movement
+records and before asking for a rebuild. It reads the corpus READ-ONLY and never writes.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import logging
+import os
+import sqlite3
+
+from analysis.io.selection import default_corpus
+from corpus.tools.canonical.catalogue_agreement import (Disagreement, disagreements,
+                                                        unnamed)
+from corpus.tools.canonical.catalogue_coverage import CorpusMovement, project
+from corpus.tools.canonical.catalogue_parse import parse_catalogue
+
+logger = logging.getLogger("catalogue_agreement")
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.normpath(os.path.join(_HERE, "..", ".."))
+_CATALOGUE = os.path.join("docs", "Tier6_Reference", "bach_catalogue.yaml")
+_SHOWN = 40                                   # enough to act on; the count carries the rest
+
+
+def _catalogue_ordinals(path: str) -> dict[tuple[str, str], tuple[int, ...]]:
+    """`{(catalog, number) -> ordinals}` for the works that enumerate movements."""
+    return {(w.catalog, w.catalog_number): tuple(m.ordinal for m in w.movements)
+            for w in parse_catalogue(path).works if w.movements}
+
+
+def _catalogue_genres(path: str) -> dict[tuple[str, str, int], str]:
+    """`{(catalog, number, ordinal) -> genre}` -- the join key `file_plan` uses (E16)."""
+    return {(w.catalog, w.catalog_number, m.ordinal): m.genre
+            for w in parse_catalogue(path).works for m in w.movements}
+
+
+def _open(db_path: str) -> sqlite3.Connection:
+    assert os.path.isfile(db_path), (
+        f"corpus not found: {db_path!r}. The DBs are gitignored and live in the main "
+        f"checkout only, so from a worktree set SERENDA_CORPUS or pass --corpus.")
+    return sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+
+
+def _corpus_ordinals(conn: sqlite3.Connection) -> dict[tuple[str, str], tuple[int, ...]]:
+    """`{(catalog, number) -> ordinals}` off `vMovement` -- canonical readings only."""
+    out: dict[tuple[str, str], list[int]] = collections.defaultdict(list)
+    for catalog, number, ordinal in conn.execute(
+            "SELECT catalog, catalog_number, ordinal FROM vMovement"):
+        out[(str(catalog), str(number))].append(int(ordinal))
+    return {key: tuple(sorted(ordinals)) for key, ordinals in out.items()}
+
+
+def _corpus_movements(conn: sqlite3.Connection) -> tuple[CorpusMovement, ...]:
+    return tuple(CorpusMovement(str(c), str(n), int(o), str(a), str(g or ""))
+                 for c, n, o, a, g in conn.execute(
+        "SELECT catalog, catalog_number, ordinal, ordinal_authority, genre FROM vMovement"))
+
+
+def _report(found: tuple[Disagreement, ...]) -> int:
+    bad = unnamed(found)
+    logger.info("%d ordinal(s) named but not encoded (legal -- the catalogue is a superset)",
+                len(found) - len(bad))
+    if not bad:
+        logger.info("AGREEMENT GREEN: every encoded ordinal of an enumerated work is named")
+        return 0
+    works = sorted({(d.catalog, d.number) for d in bad})
+    logger.error("%d encoded ordinal(s) over %d work(s) the catalogue enumerates but does "
+                 "NOT name -- each one silently loses its title, key and genre while its "
+                 "siblings keep theirs:", len(bad), len(works))
+    for entry in bad[:_SHOWN]:
+        logger.error("  %s", entry.line())
+    if len(bad) > _SHOWN:
+        logger.error("  ... and %d more", len(bad) - _SHOWN)
+    return 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--catalogue", default=os.path.join(_REPO, _CATALOGUE))
+    ap.add_argument("--corpus", default=default_corpus())
+    ap.add_argument("--db", default="canonical.db")
+    ns = ap.parse_args()
+    conn = _open(os.path.join(ns.corpus, ns.db))
+    coverage = project(movements=_corpus_movements(conn),
+                       catalogue=_catalogue_genres(ns.catalogue))
+    found = disagreements(catalogue=_catalogue_ordinals(ns.catalogue),
+                          corpus=_corpus_ordinals(conn))
+    conn.close()
+    logger.info("PROJECTED after the next rebuild -- %s", coverage.line())
+    logger.info("%d movement(s) would newly gain one", len(coverage.gained))
+    return _report(found)
+
+
+if __name__ == "__main__":                       # CLI entry (L016: output only here)
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    raise SystemExit(main())

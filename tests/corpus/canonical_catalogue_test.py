@@ -75,11 +75,17 @@ def check_an_untitled_work_is_a_real_answer(tmp_path) -> None:
 
 
 def check_real_catalogue_parses_to_the_measured_shape() -> None:
+    """The shipped file's shape, pinned so a conversion or an authoring pass cannot lose
+    records in silence. These three numbers GROW as movements are authored and must be
+    updated deliberately in the same commit -- a failure here is either real loss or an
+    un-recorded pass, and both need a person. Last moved 2026-08-02 by the movement-genre
+    pass (162/356 -> 290/730)."""
     works = parse_catalogue(_CATALOGUE).works
     movements = sum(len(w.movements) for w in works)
+    enumerated = sum(1 for w in works if w.movements)
     assert len(works) == 1497, len(works)
-    assert movements == 356, movements
-    assert sum(1 for w in works if w.movements) == 162
+    assert movements == 730, movements
+    assert enumerated == 290, enumerated
 
 
 def check_real_catalogue_holds_exactly_two_catalogues() -> None:

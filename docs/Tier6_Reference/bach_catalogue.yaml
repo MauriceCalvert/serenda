@@ -76,6 +76,108 @@
 # removing them destroys the content.
 #
 # ---------------------------------------------------------------------------------------
+# MOVEMENT GENRE -- THE PER-FAMILY RULING (2026-08-02)
+#
+# `--genre` addresses `tMovement.genre`, which comes from HERE and from nowhere else:
+# nothing infers a genre from a title, because 883 of the corpus's 1,322 movements take
+# their title from a filename or a MIDI track name and one of them is an email address
+# (`analysis/io/selection.py`). So a family that carries no movement genre is a family the
+# catalogue has not spoken about, and this section records what was decided per family and
+# why -- including the refusals, which are decisions and not gaps.
+#
+# THE RULE, applied uniformly and not per family: a movement record carries a genre where
+# the source names a FORM, and no genre where it names a TEMPO. That is the 2026-07-30
+# ruling read forwards as well as backwards -- "Adagio" is not a genre, and "Siciliano",
+# "Giga" and "Fuga" are, wherever they appear. A movement whose printed name is a tempo
+# keeps its `title` and states no `genre` (the shape BWV 526 already used).
+#
+# AUTHORED, and the corroboration each rests on:
+#   * prelude-and-fugue / fantasia-and-fugue / toccata-and-fugue and their fughetta
+#     variants -- ordinal 1 the free movement, ordinal 2 the fugal one. Three independent
+#     corroborations: the BWV sub-numbering itself (534/1 Prelude, 534/2 Fugue); the
+#     corpus's own sibling READINGS, where an untitled preferred movement usually has a
+#     non-preferred sibling at the same ordinal titled '1.Prelude' or '2.Fugue', and where
+#     NO reading anywhere in the family puts a fugue at ordinal 1 or a prelude at ordinal
+#     2; and the notes themselves -- the solo lead-in before the first two-note overlap is
+#     longer at ordinal 2 in 84 of 93 works (median 2.5 whole notes against 0.000 at
+#     ordinal 1), which is a fugal subject entry and nothing else. The nine exceptions are
+#     all free preludes that open with a single-line flourish (BWV 543, 903, 907, 908,
+#     944), which is the idiom, not a fugue.
+#   * suites, partitas and the orchestral ouvertures -- per-work dance lists from Wikipedia
+#     and IMSLP, each ordinal checked against the corpus's metre, span and note count, on
+#     the standard the 2026-07-30 suite pass set out above.
+#   * the fugues and dances inside SONATAS -- BWV 965 and 966 (after Reincken) are suites
+#     in all but name, and BWV 1001/2, 1003/2, 1005/2, 964/2 are fugues.
+#
+# A FUSED SPAN IS NEITHER OF THE FORMS IT FUSES, and that is the second rule. Where the
+# corpus holds prelude AND fugue as ONE movement, the record states the title and withholds
+# the genre: BWV 561 (both readings are the Fantasia and Fugue welded, despite one being
+# filenamed '1.Fantasia'; the fugue subject enters monophonically at bar 50 of 159), BWV 565
+# ordinal 1 (the whole work, bars 1-143 -- there is no toccata-only file in the corpus at
+# all), BWV 582 (7,407 notes = the passacaglia's 168 bars AND the fugue's 125), and
+# BWV 551 and 898 (one unsegmented file each). Writing 'prelude' on any of them would
+# mislabel the fugue half, and vice versa. A fugue plus its own coda is NOT this case and
+# keeps its genre (BWV 566/4).
+#
+# REFUSED, and why -- an empty genre is honest, a wrong one is silent corruption:
+#   * CONCERTO movement names are tempo marks, all 121 of them but a handful. The handful
+#     that name a form (BWV 977/3 Giga, 1053/2 and 1055/2 Siciliano, 1061/3 Fuga, 1046/4
+#     Menuet) take it under the uniform rule above; the rest stay empty.
+#   * TRIO SONATA (BWV 525-530) movements are tempo marks. Empty.
+#   * The KEYBOARD TOCCATAS (BWV 910-916) are single continuous pieces the corpus split
+#     into 2-4 files; their sections are tempo-named or unnamed, the splits do not match the
+#     printed sections (BWV 911 fuses printed 3-6 into one ordinal), BWV 912 is TRUNCATED --
+#     46% of the work, including the only section that carries a form name, is not encoded --
+#     and BWV 915's ordinal 1 CONTAINS its ordinal 2 because preference mixed a 2-way and a
+#     3-way segmentation. Empty, whole family.
+#   * BWV 988 (Goldberg), BWV 1080 (Art of Fugue), BWV 1079 (Musical Offering) and BWV 990 --
+#     the corpus's ordinals do not index the work (finding 0253), so no record here can reach
+#     the right music. Refused until the corpus is fixed, not deferred for want of sources.
+#   * The VOCAL type words -- recitative, chorus/coro, arioso, duetto, terzetto, and 'aria'
+#     in its vocal sense -- are NOT genres and 199 of the 203 genre-less vocal movements stay
+#     empty. **OPERATOR RULING 2026-08-02: leave the vocal families empty.** Three reasons
+#     were put to him, in order of weight. (1) They are SCORING and FUNCTION labels, not
+#     forms: BWV 244/1 (double-chorus chorale fantasia, 12/8), BWV 243/11 (stile antico vocal
+#     fugue) and BWV 211/10 (a light three-voice tune) are all 'Chorus' and share no grammar,
+#     and the corpus itself holds compounds -- 'Recitative and Arioso', 'Aria and Chorus',
+#     'Aria and Chorale' -- which a form word should not need. (2) The corpus title is 21%
+#     WRONG in the choral family (9 outright type errors in an exhaustive audit of 43 rows,
+#     in BOTH directions: BWV 6/1 titled 'Chorale' is a chorus, BWV 22/5 titled 'Chorus' is a
+#     chorale) -- German 'Chor' and 'Choral' are one letter apart. (3) The genuinely formal
+#     words are the ones the type words HIDE: chorale fantasia, permutation fugue, da capo
+#     aria, chorale motet. Writing 'chorus' spends the one slot the column has.
+#     If the vocal type is ever wanted -- and it is worth having -- it belongs in a NEW
+#     movement field beside `scoring: SATB`, never in `genre`. The ruling closes `genre` to
+#     it; it does not close that door.
+#     Two vocal movements ARE authored, because they name a form the sources state and add
+#     nothing to the vocabulary: BWV 227/6 `fugue` and BWV 156/1 `sinfonia`.
+#   * `chorale` is the one vocal type that IS a genre in the sarabande/fugue sense, and the
+#     183 records already here were authored from the chorale-tune index (which names hymn
+#     and stanza), never from a title. It is NOT extended, because the index join is already
+#     producing four rows on the wrong music -- BWV 248/5, /9, /12 and BWV 227/1, finding
+#     0254. The arithmetic: every sound chorale row spans 38-131 quarters; BWV 248/9 spans
+#     11.5 and BWV 227/1 spans 1,892.
+#
+# NOT REACHABLE AT ALL, whatever this file says: 230 of the 1,322 movements carry
+# `ordinal_authority = 'single'`, and `file_plan` refuses to join a `single` ordinal to
+# the catalogue -- rightly, because `single` means "one window, and no source said where it
+# sits". Not one of them carries a genre and no edit here can give one. That is the whole
+# invention / sinfonia / standalone-fugue / little-prelude tier, and finding 0252 carries
+# it. Do not author records for those works expecting an effect.
+#
+# WHAT THE PASS MOVED, measured rather than estimated: the file went from 162 enumerated
+# works / 356 movement records / 353 with a genre to 290 / 730 / 686. Projected onto the
+# corpus in front of it, movement genre goes from 192 to 523 of 1,322 (39.6%) at the next
+# rebuild and the vocabulary from 26 strings to 35 -- `prelude` 16 -> 100 (ALL 48 WTC
+# preludes, both books), `fugue` 2 -> 101, `fantasia` 1 -> 12, `sarabande` 24 -> 37, plus
+# nine new words: fughetta, variation, siciliano, loure, chaconne, forlane, badinerie,
+# rejouissance and polonaise.
+#
+# CHECK IT: `tools\corpus\catalogue_agreement_cli.py` reports both halves without a
+# rebuild -- whether every ordinal the corpus encodes for a completely enumerated work has
+# a record, and what movement-genre coverage the next rebuild would produce.
+#
+# ---------------------------------------------------------------------------------------
 # WORK-LEVEL KERN FIELDS ARE AGGREGATES, AND ARE NAMED SO
 #
 # `time_sig_aggregate`, `meter_aggregate` and `score_keys_aggregate` are aggregated over
@@ -2941,6 +3043,9 @@
   score_keys_aggregate: C major
   score_source: chorales-370
   movements:
+  - ordinal: 1
+    title: Sinfonia
+    genre: sinfonia
   - ordinal: 6
     title: chorale setting "Herr, wie du willt, so schicks mit mir" (s. 1)
     genre: chorale
@@ -3829,6 +3934,9 @@
     meter: simple quadruple
     score_keys: E minor
     score_source: chorales-370
+  - ordinal: 6
+    title: Fuge Ihr aber seid nicht fleischlich
+    genre: fugue
   - ordinal: 7
     title: chorale setting "Jesu, meine Freude" (s. 4)
     genre: chorale
@@ -7381,13 +7489,28 @@
   key: C major
   scoring: Organ
   date: c. 1703–1706
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '532'
   title: Prelude and Fugue
   section: organ
+  genre: prelude-and-fugue
   key: D major
   scoring: Organ
   date: c. 1708–1712
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '533'
   title: Prelude and Fugue ("Cathedral")
@@ -7396,6 +7519,13 @@
   key: E minor
   scoring: Organ
   date: c.1704
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 533a
   title: Prelude and Fugue
@@ -7410,6 +7540,13 @@
   genre: prelude-and-fugue
   key: F minor
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '535'
   title: Prelude and Fugue
@@ -7418,6 +7555,13 @@
   key: G minor
   scoring: Organ
   date: after 1717
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 535a
   title: Prelude and Fugue (incomplete)
@@ -7434,6 +7578,13 @@
   key: A major
   scoring: Organ
   date: 1708–1717
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 536a
   title: Prelude and Fugue
@@ -7450,6 +7601,13 @@
   key: C minor
   scoring: Organ
   date: 1729–1750
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '538'
   title: Toccata and Fugue ("Dorian")
@@ -7458,6 +7616,13 @@
   key: D minor
   scoring: Organ
   date: 1712–1717
+  movements:
+  - ordinal: 1
+    title: Toccata
+    genre: toccata
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '539'
   title: Prelude and Fugue
@@ -7466,6 +7631,13 @@
   key: D minor
   scoring: Organ
   date: 1724–1750?
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '540'
   title: Toccata and Fugue
@@ -7474,14 +7646,28 @@
   key: F major
   scoring: Organ
   date: c.1712–1717?
+  movements:
+  - ordinal: 1
+    title: Toccata
+    genre: toccata
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '541'
   title: Toccata and Fugue (Trio BWV 528/3 e. v. as possible middle movement)
   section: organ
-  genre: toccata-and-fugue
+  genre: prelude-and-fugue
   key: G major
   scoring: Organ
   date: c.1712–1717?
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '542'
   title: Fantasia and Fugue ("Great"; independent compositions?; fugue also in F minor)
@@ -7490,6 +7676,13 @@
   key: G minor
   scoring: Organ
   date: c.1714–1720?
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '543'
   title: Prelude and Fugue
@@ -7498,6 +7691,13 @@
   key: A minor
   scoring: Organ
   date: after c.1730
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '544'
   title: Prelude and Fugue
@@ -7506,6 +7706,13 @@
   key: B minor
   scoring: Organ
   date: 1727–1731 (JSB)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '545'
   title: Prelude and Fugue (middle movement BWV 529/2 e. v. removed after 1722)
@@ -7514,6 +7721,13 @@
   key: C major
   scoring: Organ
   date: 1708–1717 after 1722
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 545a
   title: Prelude and Fugue (early version)
@@ -7538,6 +7752,13 @@
   key: C minor
   scoring: Organ
   date: 1708–1750
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '547'
   title: Prelude and Fugue
@@ -7546,6 +7767,13 @@
   key: C major
   scoring: Organ
   date: 1719–1750
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '548'
   title: Prelude and Fugue ("Wedge")
@@ -7554,6 +7782,13 @@
   key: E minor
   scoring: Organ
   date: 1727–1731 (JSB)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '549'
   title: Prelude and Fugue
@@ -7562,6 +7797,13 @@
   key: C minor
   scoring: Organ
   date: 1705–1750
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 549a
   title: 'Prelude (or: Fantasia) and Fugue'
@@ -7578,6 +7820,13 @@
   key: G major
   scoring: Organ
   date: c.1708–1712
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '551'
   title: Prelude and Fugue
@@ -7594,6 +7843,13 @@
   key: E♭ major
   scoring: Organ
   date: '1739'
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '553'
   title: Eight Short Preludes and Fugues No. 1
@@ -7601,6 +7857,13 @@
   genre: prelude-and-fugue
   key: C major
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '554'
   title: Eight Short Preludes and Fugues No. 2
@@ -7608,6 +7871,13 @@
   genre: prelude-and-fugue
   key: D minor
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '555'
   title: Eight Short Preludes and Fugues No. 3
@@ -7615,6 +7885,13 @@
   genre: prelude-and-fugue
   key: E minor
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '556'
   title: Eight Short Preludes and Fugues No. 4
@@ -7622,6 +7899,13 @@
   genre: prelude-and-fugue
   key: F major
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '557'
   title: Eight Short Preludes and Fugues No. 5
@@ -7629,6 +7913,13 @@
   genre: prelude-and-fugue
   key: G major
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '558'
   title: Eight Short Preludes and Fugues No. 6
@@ -7636,6 +7927,13 @@
   genre: prelude-and-fugue
   key: G minor
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '559'
   title: Eight Short Preludes and Fugues No. 7
@@ -7643,6 +7941,13 @@
   genre: prelude-and-fugue
   key: A minor
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '560'
   title: Eight Short Preludes and Fugues No. 8
@@ -7650,6 +7955,13 @@
   genre: prelude-and-fugue
   key: B♭ major
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '561'
   title: Fantasia and Fugue
@@ -7657,6 +7969,9 @@
   genre: fantasia-and-fugue
   key: A minor
   scoring: Organ
+  movements:
+  - ordinal: 1
+    title: Fantasia and Fugue
 - catalog: BWV
   number: '562'
   title: Fantasia and Fugue (unfinished fugue added c.1747–1748)
@@ -7665,6 +7980,13 @@
   key: C minor
   scoring: Organ
   date: 1720–c.1748
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '563'
   title: Fantasia and Imitatio
@@ -7681,6 +8003,15 @@
   key: C major
   scoring: Organ
   date: 1708–1717
+  movements:
+  - ordinal: 1
+    title: Toccata
+    genre: toccata
+  - ordinal: 2
+    title: Adagio
+  - ordinal: 3
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '565'
   title: Toccata and Fugue
@@ -7689,6 +8020,12 @@
   key: D minor
   scoring: Organ
   date: c.1704?
+  movements:
+  - ordinal: 1
+    title: Toccata and Fugue
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '566'
   title: 'Prelude and Fugue (earliest manuscripts: C major; /1 as Toccata in BGA)'
@@ -7697,6 +8034,16 @@
   key: E major / C major
   scoring: Organ
   date: 1703–1707
+  movements:
+  - ordinal: 1
+    title: Toccata
+    genre: toccata
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
+  - ordinal: 4
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '567'
   title: Prelude
@@ -7895,6 +8242,19 @@
   key: F major
   scoring: Organ
   date: c.1723–1727 or later
+  movements:
+  - ordinal: 1
+    title: Alla Siciliana
+    genre: siciliano
+  - ordinal: 2
+    title: Allemande
+    genre: allemande
+  - ordinal: 3
+    title: Aria
+    genre: aria
+  - ordinal: 4
+    title: Alla Gigue
+    genre: gigue
 - catalog: BWV
   number: '591'
   title: Kleines harmonisches Labyrinth
@@ -9952,9 +10312,41 @@
   number: '806'
   title: English Suites, No. 1
   section: keyboard
+  genre: suite
   key: A major
   scoring: Keyboard
   date: 1714–1723
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Allemande
+    genre: allemande
+  - ordinal: 3
+    title: Courante I
+    genre: courante
+  - ordinal: 4
+    title: Courante II
+    genre: courante
+  - ordinal: 5
+    title: Double I
+    genre: double
+  - ordinal: 6
+    title: Double II
+    genre: double
+  - ordinal: 7
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 8
+    title: Bourree I
+    genre: bourree
+  - ordinal: 9
+    title: Bourree II
+    genre: bourree
+  - ordinal: 10
+    title: Gigue
+    genre: gigue
 - catalog: BWV
   number: 806a
   title: English Suites, No. 1a
@@ -10143,9 +10535,29 @@
   number: '813'
   title: Notebook A. M. Bach (1722) No. 2 – French Suites, No. 2
   section: keyboard
+  genre: suite
   key: C minor
   scoring: Keyboard
   date: c. 1722–1725
+  movements:
+  - ordinal: 1
+    title: Allemande
+    genre: allemande
+  - ordinal: 2
+    title: Courante
+    genre: courante
+  - ordinal: 3
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 4
+    title: Air
+    genre: air
+  - ordinal: 5
+    title: Menuet I and II
+    genre: menuet
+  - ordinal: 6
+    title: Gigue
+    genre: gigue
 - catalog: BWV
   number: 813a
   title: 'French Suites, No. 2 – Version B (early version): No. 6 Menuet II'
@@ -10226,9 +10638,32 @@
   number: '816'
   title: Notebook A. M. Bach (1722) No. 5 French Suites, No. 5
   section: keyboard
+  genre: suite
   key: G major
   scoring: Keyboard
   date: c. 1724–1725
+  movements:
+  - ordinal: 1
+    title: Allemande
+    genre: allemande
+  - ordinal: 2
+    title: Courante
+    genre: courante
+  - ordinal: 3
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 4
+    title: Gavotte
+    genre: gavotte
+  - ordinal: 5
+    title: Bourree
+    genre: bourree
+  - ordinal: 6
+    title: Loure
+    genre: loure
+  - ordinal: 7
+    title: Gigue
+    genre: gigue
 - catalog: BWV
   number: '817'
   title: French Suites, No. 6 – Version A (Altnickol)
@@ -10266,6 +10701,22 @@
   key: A minor
   scoring: Keyboard
   date: 1720–1722
+  movements:
+  - ordinal: 1
+    title: Allemande
+    genre: allemande
+  - ordinal: 2
+    title: Courante
+    genre: courante
+  - ordinal: 3
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 4
+    title: Double
+    genre: double
+  - ordinal: 5
+    title: Gigue
+    genre: gigue
 - catalog: BWV
   number: 818a
   title: Suite for keyboard (later version)
@@ -10301,6 +10752,22 @@
   key: E♭ major
   scoring: Keyboard
   date: before 1726
+  movements:
+  - ordinal: 1
+    title: Allemande
+    genre: allemande
+  - ordinal: 2
+    title: Courante
+    genre: courante
+  - ordinal: 3
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 4
+    title: Bourree
+    genre: bourree
+  - ordinal: 5
+    title: Menuet I and II
+    genre: menuet
 - catalog: BWV
   number: 819a
   title: Suite for keyboard (later version)
@@ -10616,6 +11083,31 @@
   key: B minor
   scoring: Harpsichord
   date: 1733–1735
+  movements:
+  - ordinal: 1
+    title: Ouverture
+    genre: overture
+  - ordinal: 2
+    title: Courante
+    genre: courante
+  - ordinal: 3
+    title: Gavotte I and II
+    genre: gavotte
+  - ordinal: 4
+    title: Passepied I and II
+    genre: passepied
+  - ordinal: 5
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 6
+    title: Bourree I and II
+    genre: bourree
+  - ordinal: 7
+    title: Gigue
+    genre: gigue
+  - ordinal: 8
+    title: Echo
+    genre: echo
 - catalog: BWV
   number: 831a
   title: Overture in the French style (early version)
@@ -10792,6 +11284,9 @@
     meter: simple quadruple
     score_keys: C major
     score_source: wtc
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 846a
   title: 'Klavierbüchlein WFB No. 14: Praeludium 1 (early WTC I No. 1/1)'
@@ -10816,6 +11311,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: C minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 847a
   title: Prelude and Fughetta (early WTC I No. 2)
@@ -10839,6 +11341,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: C# major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 848a
   title: Prelude and Fughetta (early WTC I No. 3)
@@ -10862,6 +11371,13 @@
   meter_aggregate: other (6/4); simple duple
   score_keys_aggregate: C# minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 849a
   title: Prelude and Fughetta (early WTC I No. 4)
@@ -10885,6 +11401,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: D major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 850a
   title: Prelude and Fughetta (early WTC I No. 5)
@@ -10908,6 +11431,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: D minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 851a
   title: Prelude and Fughetta (early WTC I No. 6)
@@ -10931,6 +11461,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: Eb major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 852a
   title: Prelude and Fughetta (early WTC I No. 7)
@@ -10954,6 +11491,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: D# minor; Eb minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 853a
   title: Prelude and Fughetta (early WTC I No. 8)
@@ -10977,6 +11521,13 @@
   meter_aggregate: compound quadruple; simple quadruple
   score_keys_aggregate: E major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 854a
   title: Prelude and Fughetta (early WTC I No. 9)
@@ -11000,6 +11551,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: E minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 855a
   title: 'Prelude and Fughetta (early WTC I No. 10) (/1 = WFB No. 18: Praeludium 5)'
@@ -11024,6 +11582,13 @@
   meter_aggregate: compound quadruple; simple triple
   score_keys_aggregate: F major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 856a
   title: Prelude and Fughetta (early WTC I No. 11)
@@ -11047,6 +11612,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: F minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 857a
   title: Prelude and Fughetta (early WTC I No. 12)
@@ -11070,6 +11642,13 @@
   meter_aggregate: compound quadruple; simple quadruple
   score_keys_aggregate: F# major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 858a
   title: Prelude and Fughetta (early WTC I No. 13)
@@ -11093,6 +11672,13 @@
   meter_aggregate: compound duple; simple quadruple
   score_keys_aggregate: F# minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 859a
   title: Prelude and Fughetta (early WTC I No. 14)
@@ -11116,6 +11702,13 @@
   meter_aggregate: compound duple; other (24/16)
   score_keys_aggregate: G major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 860a
   title: Prelude and Fughetta (early WTC I No. 15)
@@ -11139,6 +11732,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: G minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 861a
   title: Prelude and Fughetta (early WTC I No. 16)
@@ -11162,6 +11762,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: Ab major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 862a
   title: Prelude and Fughetta (early WTC I No. 17)
@@ -11185,6 +11792,13 @@
   meter_aggregate: compound duple; simple quadruple
   score_keys_aggregate: G# minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 863a
   title: Prelude and Fughetta (early WTC I No. 18)
@@ -11208,6 +11822,13 @@
   meter_aggregate: compound triple; simple quadruple
   score_keys_aggregate: A major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 864a
   title: Prelude and Fughetta (early WTC I No. 19)
@@ -11231,6 +11852,13 @@
   meter_aggregate: compound triple; simple quadruple
   score_keys_aggregate: A minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 865a
   title: Prelude and Fughetta (early WTC I No. 20)
@@ -11254,6 +11882,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: Bb major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 866a
   title: Prelude and Fughetta (early WTC I No. 21)
@@ -11277,6 +11912,13 @@
   meter_aggregate: simple duple; simple quadruple
   score_keys_aggregate: Bb minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 867a
   title: Prelude and Fughetta (early WTC I No. 22)
@@ -11300,6 +11942,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: B major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 868a
   title: Prelude and Fughetta (early WTC I No. 23)
@@ -11323,6 +11972,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: B minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 869a
   title: Prelude and Fughetta (early WTC I No. 24)
@@ -11346,6 +12002,13 @@
   meter_aggregate: simple duple; simple quadruple
   score_keys_aggregate: C major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 870a
   title: Prelude and Fughetta
@@ -11378,6 +12041,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: C minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '872'
   title: Well-Tempered Clavier II, P. & F. No. 3
@@ -11390,6 +12060,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: C# major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 872a
   title: Well-Tempered Clavier II, P. & F. No. 3 (early version)
@@ -11400,13 +12077,13 @@
   movements:
   - ordinal: 1
     title: Prelude (early WTC II, P. & F. No. 3/1)
-    genre: prelude-and-fugue
+    genre: prelude
     key: C major
     scoring: Keyboard
     date: 1739–1740
   - ordinal: 2
     title: Fughetta (early WTC II, P. & F. No. 3/2)
-    genre: prelude-and-fugue
+    genre: fughetta
     key: C major
     scoring: Keyboard
     date: '1738'
@@ -11422,6 +12099,13 @@
   meter_aggregate: compound quadruple; compound triple
   score_keys_aggregate: C# minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '874'
   title: Well-Tempered Clavier II, P. & F. No. 5
@@ -11434,6 +12118,13 @@
   meter_aggregate: simple duple
   score_keys_aggregate: D major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '875'
   title: Well-Tempered Clavier II, P. & F. No. 6
@@ -11446,6 +12137,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: D minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 875a
   title: Preambulum (early WTC II, P. & F. No. 6/1)
@@ -11470,6 +12168,13 @@
   meter_aggregate: compound triple; simple duple
   score_keys_aggregate: Eb major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '877'
   title: Well-Tempered Clavier II, P. & F. No. 8
@@ -11482,6 +12187,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: D# minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '878'
   title: Well-Tempered Clavier II, P. & F. No. 9
@@ -11494,6 +12206,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: E major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '879'
   title: Well-Tempered Clavier II, P. & F. No. 10
@@ -11506,6 +12225,13 @@
   meter_aggregate: simple duple; simple triple
   score_keys_aggregate: E minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '880'
   title: Well-Tempered Clavier II, P. & F. No. 11
@@ -11518,6 +12244,13 @@
   meter_aggregate: compound duple; simple triple
   score_keys_aggregate: F major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '881'
   title: Well-Tempered Clavier II, P. & F. No. 12
@@ -11530,6 +12263,13 @@
   meter_aggregate: simple duple
   score_keys_aggregate: F minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '882'
   title: Well-Tempered Clavier II, P. & F. No. 13
@@ -11542,6 +12282,13 @@
   meter_aggregate: simple duple; simple triple
   score_keys_aggregate: F# major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '883'
   title: Well-Tempered Clavier II, P. & F. No. 14
@@ -11554,6 +12301,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: F# minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '884'
   title: Well-Tempered Clavier II, P. & F. No. 15
@@ -11566,6 +12320,13 @@
   meter_aggregate: simple triple
   score_keys_aggregate: G major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '885'
   title: Well-Tempered Clavier II, P. & F. No. 16
@@ -11578,6 +12339,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: G minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '886'
   title: Well-Tempered Clavier II, P. & F. No. 17
@@ -11590,6 +12358,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: Ab major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '887'
   title: Well-Tempered Clavier II, P. & F. No. 18
@@ -11602,6 +12377,13 @@
   meter_aggregate: compound duple; simple quadruple
   score_keys_aggregate: G# minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '888'
   title: Well-Tempered Clavier II, P. & F. No. 19
@@ -11614,6 +12396,13 @@
   meter_aggregate: compound quadruple; simple quadruple
   score_keys_aggregate: A major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '889'
   title: Well-Tempered Clavier II, P. & F. No. 20
@@ -11626,6 +12415,13 @@
   meter_aggregate: simple quadruple
   score_keys_aggregate: A minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '890'
   title: Well-Tempered Clavier II, P. & F. No. 21
@@ -11638,6 +12434,13 @@
   meter_aggregate: compound quadruple; simple triple
   score_keys_aggregate: Bb major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '891'
   title: Well-Tempered Clavier II, P. & F. No. 22
@@ -11650,6 +12453,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: Bb minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '892'
   title: Well-Tempered Clavier II, P. & F. No. 23
@@ -11662,6 +12472,13 @@
   meter_aggregate: simple duple; simple quadruple
   score_keys_aggregate: B major
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '893'
   title: Well-Tempered Clavier II, P. & F. No. 24
@@ -11674,6 +12491,13 @@
   meter_aggregate: simple quadruple; simple triple
   score_keys_aggregate: B minor
   score_source: wtc
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '894'
   title: Prelude and Fugue
@@ -11682,6 +12506,13 @@
   key: A minor
   scoring: Keyboard
   date: 1710–1717 (JTK)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '895'
   title: Prelude and Fugue
@@ -11690,6 +12521,13 @@
   key: A minor
   scoring: Keyboard
   date: 1709 (JCB)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '896'
   title: Prelude and Fugue
@@ -11698,6 +12536,13 @@
   key: A major
   scoring: Keyboard
   date: 1704–1707
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '897'
   title: Prelude and Fugue
@@ -11732,6 +12577,13 @@
   key: D minor
   scoring: Keyboard
   date: before 1727
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fughetta
+    genre: fughetta
 - catalog: BWV
   number: '900'
   title: Prelude and Fughetta
@@ -11740,6 +12592,13 @@
   key: E minor
   scoring: Keyboard
   date: before 1727
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fughetta
+    genre: fughetta
 - catalog: BWV
   number: '901'
   title: Prelude and Fughetta
@@ -11748,6 +12607,13 @@
   key: F major
   scoring: Keyboard
   date: before 1727
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fughetta
+    genre: fughetta
 - catalog: BWV
   number: '902'
   title: Prelude and Fughetta
@@ -11756,6 +12622,13 @@
   key: G major
   scoring: Keyboard
   date: c.1729
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fughetta
+    genre: fughetta
 - catalog: BWV
   number: '903'
   title: Chromatic Fantasia and Fugue
@@ -11763,6 +12636,13 @@
   genre: fantasia-and-fugue
   key: D minor
   scoring: Keyboard
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: 903a
   title: Fantasia (early BWV 903/1)
@@ -11778,6 +12658,13 @@
   key: A minor
   scoring: Keyboard
   date: before 1727
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '905'
   title: Fantasia and Fugue
@@ -11785,6 +12672,13 @@
   genre: fantasia-and-fugue
   key: D minor
   scoring: Keyboard
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '906'
   title: Fantasia and Fugue (Fugue incomplete)
@@ -11793,6 +12687,13 @@
   key: C minor
   scoring: Keyboard
   date: before 1729 c.1738
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '907'
   title: Fantasia and Fughetta
@@ -11800,6 +12701,13 @@
   genre: fantasia-and-fughetta
   key: B♭ major
   scoring: Keyboard
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fughetta
+    genre: fughetta
 - catalog: BWV
   number: '908'
   title: Fantasia and Fughetta
@@ -11807,6 +12715,13 @@
   genre: fantasia-and-fughetta
   key: D major
   scoring: Keyboard
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fughetta
+    genre: fughetta
 - catalog: BWV
   number: '909'
   title: Concerto e Fuga
@@ -12123,6 +13038,13 @@
   key: A minor
   scoring: Keyboard
   date: 1707–1713
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
 - catalog: BWV
   number: '945'
   title: Fugue
@@ -12293,6 +13215,16 @@
   genre: sonata
   key: D minor
   scoring: Keyboard
+  movements:
+  - ordinal: 1
+    title: Adagio
+  - ordinal: 2
+    title: Fuga
+    genre: fugue
+  - ordinal: 3
+    title: Andante
+  - ordinal: 4
+    title: Allegro
 - catalog: BWV
   number: '965'
   title: Sonata for keyboard after Reincken
@@ -12301,6 +13233,26 @@
   key: A minor
   scoring: Keyboard
   date: c.1714–1717 or earlier
+  movements:
+  - ordinal: 1
+    title: Adagio
+  - ordinal: 2
+    title: Fuga
+    genre: fugue
+  - ordinal: 3
+    title: Adagio
+  - ordinal: 4
+    title: Allemande
+    genre: allemande
+  - ordinal: 5
+    title: Courante
+    genre: courante
+  - ordinal: 6
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 7
+    title: Gigue
+    genre: gigue
 - catalog: BWV
   number: '966'
   title: Sonata for keyboard after Reincken
@@ -12309,6 +13261,18 @@
   key: A minor
   scoring: Keyboard
   date: c.1714–1717 or earlier
+  movements:
+  - ordinal: 1
+    title: Praeludium
+    genre: prelude
+  - ordinal: 2
+    title: Fuga
+    genre: fugue
+  - ordinal: 3
+    title: Adagio
+  - ordinal: 4
+    title: Allemande
+    genre: allemande
 - catalog: BWV
   number: '967'
   title: Sonata transcription, 1st movement
@@ -12504,6 +13468,40 @@
   key: A minor
   scoring: Keyboard
   date: 1707–1713
+  movements:
+  - ordinal: 1
+    title: Aria
+    genre: aria
+  - ordinal: 2
+    title: Variatio 1
+    genre: variation
+  - ordinal: 3
+    title: Variatio 2
+    genre: variation
+  - ordinal: 4
+    title: Variatio 3
+    genre: variation
+  - ordinal: 5
+    title: Variatio 4
+    genre: variation
+  - ordinal: 6
+    title: Variatio 5
+    genre: variation
+  - ordinal: 7
+    title: Variatio 6
+    genre: variation
+  - ordinal: 8
+    title: Variatio 7
+    genre: variation
+  - ordinal: 9
+    title: Variatio 8
+    genre: variation
+  - ordinal: 10
+    title: Variatio 9
+    genre: variation
+  - ordinal: 11
+    title: Variatio 10
+    genre: variation
 - catalog: BWV
   number: '990'
   title: Sarabanda con Partitis
@@ -12526,6 +13524,21 @@
   key: B♭ major
   scoring: Keyboard
   date: 1704–1707
+  movements:
+  - ordinal: 1
+    title: Arioso. Adagio
+  - ordinal: 2
+    title: Ist eine Vorstellung unterschiedlicher Casuum, die ihm in der Fremde koennten vorfallen
+  - ordinal: 3
+    title: Ist ein allgemeines Lamento der Freunde
+  - ordinal: 4
+    title: Allhier kommen die Freunde, weil sie doch sehen, dass es anders nicht sein kann, und nehmen Abschied
+  - ordinal: 5
+    title: Aria di Postiglione
+    genre: aria
+  - ordinal: 6
+    title: Fuga all'imitatione di Posta
+    genre: fugue
 - catalog: BWV
   number: '993'
   title: Capriccio in honorem Johann Christoph Bachii Ohrdrufiensis [scores]
@@ -12626,6 +13639,15 @@
   key: E♭ major
   scoring: Lu (or) Hc
   date: 1735–1745
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Fugue
+    genre: fugue
+  - ordinal: 3
+    title: Allegro
 - catalog: BWV
   number: '999'
   title: Prelude for lute (Twelve Little Preludes No. 3)
@@ -12650,6 +13672,17 @@
   key: G minor
   scoring: Vl
   date: '1720'
+  movements:
+  - ordinal: 1
+    title: Adagio
+  - ordinal: 2
+    title: Fuga
+    genre: fugue
+  - ordinal: 3
+    title: Siciliana
+    genre: siciliano
+  - ordinal: 4
+    title: Presto
 - catalog: BWV
   number: '1002'
   title: 'Partitas and sonatas for solo violin No. 2: Partita No. 1'
@@ -12658,6 +13691,31 @@
   key: B minor
   scoring: Vl
   date: '1720'
+  movements:
+  - ordinal: 1
+    title: Allemanda
+    genre: allemande
+  - ordinal: 2
+    title: Double
+    genre: double
+  - ordinal: 3
+    title: Corrente
+    genre: courante
+  - ordinal: 4
+    title: Double (Presto)
+    genre: double
+  - ordinal: 5
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 6
+    title: Double
+    genre: double
+  - ordinal: 7
+    title: Tempo di Borea
+    genre: bourree
+  - ordinal: 8
+    title: Double
+    genre: double
 - catalog: BWV
   number: '1003'
   title: 'Sonatas and partitas for solo violin No. 3: Sonata No. 2'
@@ -12666,6 +13724,16 @@
   key: A minor
   scoring: Vl
   date: '1720'
+  movements:
+  - ordinal: 1
+    title: Grave
+  - ordinal: 2
+    title: Fuga
+    genre: fugue
+  - ordinal: 3
+    title: Andante
+  - ordinal: 4
+    title: Allegro
 - catalog: BWV
   number: '1004'
   title: 'Partitas and sonatas for solo violin No. 4: Partita No. 2'
@@ -12674,6 +13742,22 @@
   key: D minor
   scoring: Vl
   date: '1720'
+  movements:
+  - ordinal: 1
+    title: Allemanda
+    genre: allemande
+  - ordinal: 2
+    title: Corrente
+    genre: courante
+  - ordinal: 3
+    title: Sarabanda
+    genre: sarabande
+  - ordinal: 4
+    title: Giga
+    genre: gigue
+  - ordinal: 5
+    title: Ciaccona
+    genre: chaconne
 - catalog: BWV
   number: '1005'
   title: 'Sonatas and partitas for solo violin No. 5: Sonata No. 3'
@@ -12682,11 +13766,41 @@
   key: C major
   scoring: Vl
   date: '1720'
+  movements:
+  - ordinal: 1
+    title: Adagio
+  - ordinal: 2
+    title: Fuga
+    genre: fugue
+  - ordinal: 3
+    title: Largo
+  - ordinal: 4
+    title: Allegro assai
 - catalog: BWV
   number: '1006'
   title: Suite
   section: lute
+  genre: suite
   key: E major
+  movements:
+  - ordinal: 1
+    title: Preludio
+    genre: prelude
+  - ordinal: 2
+    title: Loure
+    genre: loure
+  - ordinal: 3
+    title: Gavotte en Rondeau
+    genre: gavotte
+  - ordinal: 4
+    title: Menuet I and II
+    genre: menuet
+  - ordinal: 5
+    title: Bourree
+    genre: bourree
+  - ordinal: 6
+    title: Gigue
+    genre: gigue
 - catalog: BWV
   number: '1007'
   title: Suite for cello No. 1
@@ -12695,6 +13809,28 @@
   key: G major
   scoring: Vc
   date: 1720 (AMB)
+  movements:
+  - ordinal: 1
+    title: Prelude
+    genre: prelude
+  - ordinal: 2
+    title: Allemande
+    genre: allemande
+  - ordinal: 3
+    title: Courante
+    genre: courante
+  - ordinal: 4
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 5
+    title: Menuet I
+    genre: menuet
+  - ordinal: 6
+    title: Menuet II
+    genre: menuet
+  - ordinal: 7
+    title: Gigue
+    genre: gigue
 - catalog: BWV
   number: '1008'
   title: Suite for cello No. 2
@@ -12743,6 +13879,19 @@
   key: A minor
   scoring: Fl
   date: 1717–1723?
+  movements:
+  - ordinal: 1
+    title: Allemande
+    genre: allemande
+  - ordinal: 2
+    title: Corrente
+    genre: courante
+  - ordinal: 3
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 4
+    title: Bourree angloise
+    genre: bourree
 - catalog: BWV
   number: '1014'
   title: Sonata for violin and harpsichord No. 1
@@ -12775,6 +13924,16 @@
   key: C minor
   scoring: Vl Hc
   date: 1717–1723?
+  movements:
+  - ordinal: 1
+    title: Siciliano
+    genre: siciliano
+  - ordinal: 2
+    title: Allegro
+  - ordinal: 3
+    title: Adagio
+  - ordinal: 4
+    title: Allegro
 - catalog: BWV
   number: '1018'
   title: Sonata for violin and harpsichord No. 5
@@ -12834,6 +13993,27 @@
   genre: suite
   key: A major
   scoring: Vl Kb
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Courante
+    genre: courante
+  - ordinal: 3
+    title: Entree
+    genre: entree
+  - ordinal: 4
+    title: Rondeau
+    genre: rondeau
+  - ordinal: 5
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 6
+    title: Menuet
+    genre: menuet
+  - ordinal: 7
+    title: Allegro
 - catalog: BWV
   number: '1026'
   title: Fugue for violin and continuo
@@ -12869,6 +14049,14 @@
   title: Sonata for flute and harpsichord
   section: chamber
   genre: sonata
+  movements:
+  - ordinal: 1
+    title: Andante
+  - ordinal: 2
+    title: Siciliano
+    genre: siciliano
+  - ordinal: 3
+    title: Presto
 - catalog: BWV
   number: '1031'
   title: Sonata
@@ -12876,6 +14064,14 @@
   genre: sonata
   key: E♭ major
   scoring: Fl Hc
+  movements:
+  - ordinal: 1
+    title: Allegro moderato
+  - ordinal: 2
+    title: Siciliano
+    genre: siciliano
+  - ordinal: 3
+    title: Allegro
 - catalog: BWV
   number: '1032'
   title: Sonata for flute and harpsichord (/1 incomplete)
@@ -12891,6 +14087,16 @@
   genre: sonata
   key: C major
   scoring: Fl Bc
+  movements:
+  - ordinal: 1
+    title: Andante - Presto
+  - ordinal: 2
+    title: Allegro
+  - ordinal: 3
+    title: Adagio
+  - ordinal: 4
+    title: Menuet I and II
+    genre: menuet
 - catalog: BWV
   number: '1034'
   title: Sonata for flute and continuo
@@ -12907,6 +14113,16 @@
   key: E major
   scoring: Fl Bc
   date: 1740s
+  movements:
+  - ordinal: 1
+    title: Adagio ma non tanto
+  - ordinal: 2
+    title: Allegro
+  - ordinal: 3
+    title: Siciliano
+    genre: siciliano
+  - ordinal: 4
+    title: Allegro assai
 - catalog: BWV
   number: '1036'
   title: Trio
@@ -12990,11 +14206,22 @@
   number: '1046'
   title: Brandenburg Concerto No. 1
   section: orchestral
+  genre: concerto
   key: F major
   time_sig_aggregate: 2/2; 2/4; 3/4; 3/8; 6/8
   meter_aggregate: compound duple; simple duple; simple triple
   score_keys_aggregate: A minor; D minor; F major
   score_source: brandenburg
+  movements:
+  - ordinal: 1
+    title: Allegro
+  - ordinal: 2
+    title: Adagio
+  - ordinal: 3
+    title: Allegro
+  - ordinal: 4
+    title: Menuet, Trio I, Polonaise, Trio II
+    genre: menuet
 - catalog: BWV
   number: '1047'
   title: Brandenburg Concerto No. 2
@@ -13195,6 +14422,28 @@
   key: C major
   scoring: 2Ob Bas Str Bc
   date: May 1724–End 1725
+  movements:
+  - ordinal: 1
+    title: Ouverture
+    genre: overture
+  - ordinal: 2
+    title: Courante
+    genre: courante
+  - ordinal: 3
+    title: Gavotte I and II
+    genre: gavotte
+  - ordinal: 4
+    title: Forlane
+    genre: forlane
+  - ordinal: 5
+    title: Menuet I and II
+    genre: menuet
+  - ordinal: 6
+    title: Bourree I and II
+    genre: bourree
+  - ordinal: 7
+    title: Passepied I and II
+    genre: passepied
 - catalog: BWV
   number: '1067'
   title: Orchestral Suite No. 2
@@ -13203,6 +14452,28 @@
   key: B minor
   scoring: Fl Str Bc
   date: 1738–1739
+  movements:
+  - ordinal: 1
+    title: Ouverture
+    genre: overture
+  - ordinal: 2
+    title: Rondeau
+    genre: rondeau
+  - ordinal: 3
+    title: Sarabande
+    genre: sarabande
+  - ordinal: 4
+    title: Bourree I and II
+    genre: bourree
+  - ordinal: 5
+    title: Polonaise and Double
+    genre: polonaise
+  - ordinal: 6
+    title: Menuet
+    genre: menuet
+  - ordinal: 7
+    title: Badinerie
+    genre: badinerie
 - catalog: BWV
   number: '1068'
   title: Orchestral Suite No. 3
@@ -13211,6 +14482,22 @@
   key: D major
   scoring: 3Tr Tmp 2Ob (Vl) Str Bc
   date: c.1730
+  movements:
+  - ordinal: 1
+    title: Ouverture
+    genre: overture
+  - ordinal: 2
+    title: Air
+    genre: air
+  - ordinal: 3
+    title: Gavotte I and II
+    genre: gavotte
+  - ordinal: 4
+    title: Bourree
+    genre: bourree
+  - ordinal: 5
+    title: Gigue
+    genre: gigue
 - catalog: BWV
   number: '1069'
   title: Orchestral Suite No. 4
@@ -13219,6 +14506,22 @@
   key: D major
   scoring: 3Tr Tmp 2Ob Bas Str Bc
   date: before late 1727
+  movements:
+  - ordinal: 1
+    title: Ouverture
+    genre: overture
+  - ordinal: 2
+    title: Bourree I and II
+    genre: bourree
+  - ordinal: 3
+    title: Gavotte
+    genre: gavotte
+  - ordinal: 4
+    title: Menuet I and II
+    genre: menuet
+  - ordinal: 5
+    title: Rejouissance
+    genre: rejouissance
 - catalog: BWV
   number: '1070'
   title: Orchestral Suite (No. 5)
@@ -13226,6 +14529,20 @@
   genre: suite
   key: G minor
   scoring: Str Bc
+  movements:
+  - ordinal: 1
+    title: Larghetto - Un poco allegro
+  - ordinal: 2
+    title: Torneo
+  - ordinal: 3
+    title: Aria
+    genre: aria
+  - ordinal: 4
+    title: Menuet and Trio
+    genre: menuet
+  - ordinal: 5
+    title: Capriccio
+    genre: capriccio
 - catalog: BWV
   number: '1071'
   section: orchestral
