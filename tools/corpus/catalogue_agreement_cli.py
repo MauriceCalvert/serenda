@@ -76,9 +76,19 @@ def _corpus_ordinals(conn: sqlite3.Connection) -> dict[tuple[str, str], tuple[in
 
 
 def _corpus_movements(conn: sqlite3.Connection) -> tuple[CorpusMovement, ...]:
-    return tuple(CorpusMovement(str(c), str(n), int(o), str(a), str(g or ""))
-                 for c, n, o, a, g in conn.execute(
-        "SELECT catalog, catalog_number, ordinal, ordinal_authority, genre FROM vMovement"))
+    """The roster the projection reads, with #0252 rule 2's two further preconditions.
+
+    `sole_in_file` is the corpus's own answer to "did this file plan exactly one movement?"
+    -- counted over `tMovement`, not `vMovement`, because a file's non-preferred readings are
+    still movements it planned and `vMovement` hides them.
+    """
+    return tuple(CorpusMovement(str(c), str(n), int(o), str(a), str(g or ""),
+                                work_genre=str(wg or ""), sole_in_file=int(in_file) == 1)
+                 for c, n, o, a, g, wg, in_file in conn.execute("""
+        SELECT v.catalog, v.catalog_number, v.ordinal, v.ordinal_authority, v.genre,
+               v.work_genre,
+               (SELECT COUNT(*) FROM tMovement m2 WHERE m2.file = m.file)
+        FROM vMovement v JOIN tMovement m ON m.ID = v.ID"""))
 
 
 def _report(found: tuple[Disagreement, ...]) -> int:

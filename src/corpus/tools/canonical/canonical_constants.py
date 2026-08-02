@@ -51,6 +51,37 @@ ORDINAL_AUTHORITIES = ("filename", "track_name", "midi_marker", "catalogue", "si
 # a file holding a whole prelude AND fugue was preferred as the work's "prelude".
 UNATTESTED_ORDINAL = "single"
 
+# Work genres that name the WORK rather than any one movement's form. Here, beside
+# UNATTESTED_ORDINAL and for the identical reason: TWO phases now ask the question --
+# `file_plan` (load) when a lone unattested movement inherits its work's genre (#0252
+# rule 2), and `interpret_occasion` (interpret) when a movement's form falls through to
+# the work's. A copy in each is a second source of truth, and the load-side one writes
+# `tMovement.genre`, the ADDRESSABLE column, so it is the copy that would go wrong.
+#
+# `concerto` and `variation` joined the set at #0261: a movement of a concerto is an
+# Allegro and a movement of a variation set is one variation, so neither IS the work's
+# genre. They were reachable only through `occasion`, which has no consumer, until rule 2
+# made this set decide an addressable column.
+WORK_CONTAINERS = frozenset({"suite", "partita", "sonata", "cantata", "mass", "passion",
+                             "oratorio", "magnificat", "motet", "trio", "song",
+                             "concerto", "variation"})
+
+# A genre naming TWO forms names the work: 'prelude-and-fugue' is a container exactly as
+# 'suite' is. Matched STRUCTURALLY rather than enumerated (#0261) -- `tWork.genre` holds
+# NINE such pairs today and the finding that named them listed seven, which is the whole
+# argument against an enumeration. A hyphen alone is not the signal: a 'chorale-prelude'
+# names ONE form and must still propagate, so the connective is matched, not the
+# punctuation.
+COMPOUND_CONNECTIVE = "-and-"
+
+
+def is_work_container(work_genre: str) -> bool:
+    """True where the genre names the WORK rather than one movement's own form."""
+    genre = work_genre.lower()
+    if COMPOUND_CONNECTIVE in genre:
+        return True
+    return genre in WORK_CONTAINERS
+
 # Where a movement's TITLE came from, in the order E15 ranks the sources: the catalogue
 # first, then the MIDI track name (it states its own BWV and ordinal, so it can be
 # audited), then the filename -- last because it is the only source that makes no

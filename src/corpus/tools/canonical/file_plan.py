@@ -25,7 +25,9 @@ from dataclasses import dataclass
 from corpus.tools.canonical.canonical_constants import (FILE_MULTI_WORK,
                                                         FILE_UNIDENTIFIED,
                                                         FILE_UNPOSITIONED,
-                                                        UNATTESTED_ORDINAL)
+                                                        UNATTESTED_ORDINAL,
+                                                        is_work_container)
+from corpus.tools.canonical.catalogue_agreement import is_complete
 from corpus.tools.canonical.catalogue_parse import CatalogueMovement
 from corpus.tools.canonical.instrument_map import InstrumentMap
 from corpus.tools.canonical.midi_load.load_rows import SourceParse
@@ -78,8 +80,36 @@ def _flat(parse: SourceParse, field: str) -> tuple:
     return tuple(row for chunk in parse.chunks for row in getattr(chunk, field))
 
 
+def _expected_movements(catalogue_movements: dict[int, CatalogueMovement]) -> int | None:
+    """How many movements the catalogue attests for this work -- but ONLY where it attests a
+    COMPLETE list (1..n, no gap). None everywhere else, which is most works.
+
+    This is the count oracle `movement_rules.yaml` has always claimed is in force ("no Bach
+    work approaches this count ... the count oracle catches the rest") and which
+    `plan_marker_windows` has always implemented. It was never wired: the one production
+    caller passed `expected=None`, so the parameter was dead and the YAML documented
+    behaviour that did not exist. That single argument is the shared root cause of #0253 AND
+    #0254's ordinal half -- BWV 988's fourteen canons of a DIFFERENT work admitted as the
+    Goldberg's movements 1-14, BWV 995's eight windows for a six-movement suite (whence the
+    5-note "Prelude"), BWV 1033's whole sonata admitted a second time as a fifth movement,
+    and BWV 248's Part-local marker numbering read as positions in the work.
+
+    A SPARSE enumeration must stay None. The cantatas are enumerated in part, and refusing a
+    file because the catalogue happens to name three of its movements would lose music the
+    catalogue does describe -- the same argument `catalogue_agreement` makes for restricting
+    its own rule to complete works. `is_complete(())` is vacuously true, so the empty case is
+    refused first: a work the catalogue divides into no movements attests no count at all.
+    """
+    ordinals = tuple(catalogue_movements)
+    if not ordinals:
+        return None
+    if not is_complete(ordinals):
+        return None
+    return len(ordinals)
+
+
 def _windows(*, parse: SourceParse, name: SourceName, rules: MovementRules,
-             claim_ordinal: int | None,
+             claim_ordinal: int | None, expected: int | None,
              shift: int) -> tuple[tuple[int, int, int, str, str], ...]:
     """(ordinal, tick_lo, tick_hi, ordinal_authority, marker_title) per movement."""
     max_tick = max((c.end_tick for c in parse.chunks), default=0)
@@ -90,7 +120,7 @@ def _windows(*, parse: SourceParse, name: SourceName, rules: MovementRules,
         for e in _flat(parse, "events") if e.kind in rules.label_kinds), rules=rules)
     split = plan_marker_windows(name=name, markers=markers, max_tick=max_tick,
                                 confidence=rules.confidence["midi_marker"],
-                                expected=None, cap=rules.max_label_windows)
+                                expected=expected, cap=rules.max_label_windows)
     if split.claims:
         return tuple((c.ordinal, c.tick_lo, c.tick_hi, "midi_marker", c.title)
                      for c in split.claims)
@@ -117,10 +147,45 @@ def _catalogue_key(*, record: CatalogueMovement | None, work_key: str | None,
     return work_key
 
 
+def _catalogue_genre(*, record: CatalogueMovement | None, work_genre: str | None,
+                     attested: bool, divided: bool, sole_movement: bool) -> str:
+    """The catalogue's genre for THIS movement, or '' where it states none (#0252).
+
+    Same shape as `_catalogue_key` and for the same reason, with one gate more. A movement
+    record's own genre is the direct answer; failing that the WORK's genre is this movement's
+    genre only where the work IS this movement -- and that takes three things, not two:
+
+      * the catalogue divides the work into NO movements (`not divided`). A work it enumerates
+        has a per-movement answer, and the work's genre is about the whole;
+      * this file plans exactly ONE sounding window (`sole_movement`);
+      * and no source ATTESTED that window's position (`not attested`). This is the gate the
+        key rule does not need and the genre rule does, measured: without it the rule fires on
+        73 further movements and every one is wrong -- BWV 831's Courante, Gavotte, Passepied,
+        Bourree and Gigue all become 'overture', and BWV 910-916's toccata sections all become
+        'toccata', which is the family the catalogue header deliberately left empty. A
+        `filename` ordinal SAYS "I am movement N of something", which contradicts "the work is
+        one movement"; `single` says only that nothing stated a position, which for an
+        undivided work is exactly "the file is the work".
+
+    A container genre states nothing about a movement's form even then, so it withholds --
+    `canonical_constants.is_work_container`, the ONE predicate, shared with the interpret
+    phase for the same reason `UNATTESTED_ORDINAL` lives there: a second copy of that set is
+    a second source of truth, and this is the copy that writes the addressable column.
+    """
+    if record is not None and record.genre:
+        return record.genre
+    if attested or divided or not sole_movement:
+        return ""
+    if not work_genre or is_work_container(work_genre):
+        return ""
+    return work_genre
+
+
 def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
               catalog_number: str, rules: MovementRules, instruments: InstrumentMap,
               catalogue_movements: dict[int, CatalogueMovement],
               source_family: str, work_key: str | None = None,
+              work_genre: str | None = None,
               ordinal_shift: int = 0) -> FilePlan | FileReject:
     if name.span:
         return FileReject(path=parse.path, kind=FILE_MULTI_WORK, detail=(
@@ -141,6 +206,7 @@ def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
     matches = claim.number is not None and claim.number.lower() == catalog_number.lower()
     windows = _windows(parse=parse, name=name, rules=rules,
                        claim_ordinal=claim.ordinal if matches else None,
+                       expected=_expected_movements(catalogue_movements),
                        shift=ordinal_shift)
     notes, events = _flat(parse, "notes"), _flat(parse, "events")
     time_sigs, key_sigs = _flat(parse, "time_sigs"), _flat(parse, "key_sigs")
@@ -168,7 +234,10 @@ def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
         movements.append(MovementPlan(
             ordinal=ordinal, ordinal_authority=authority, title=title.title,
             title_authority=title.authority,
-            genre="" if record is None else record.genre,
+            genre=_catalogue_genre(record=record, work_genre=work_genre,
+                                   attested=authority != _UNATTESTED,
+                                   divided=bool(catalogue_movements),
+                                   sole_movement=len(sounding) == 1),
             metre=metre,
             key=plan_key(from_catalogue=_catalogue_key(
                              record=record, work_key=work_key,

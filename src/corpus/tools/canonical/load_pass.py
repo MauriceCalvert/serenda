@@ -110,6 +110,7 @@ def load_paths(conn: sqlite3.Connection, *, paths: tuple[str, ...], ran_at: str,
                          catalogue_movements=records.get(key, {}),
                          source_family=_family(path),
                          work_key=None if work is None else work.work_key,
+                         work_genre=None if work is None else work.work_genre,
                          ordinal_shift=int(bool(name.shift_group)
                                            and name.shift_group in shifted))
         if isinstance(plan, FileReject):

@@ -49,6 +49,12 @@ class WorkRef:
     # The catalogue's key for the work, carried so the load pass can hand it to
     # `plan_key` without a second query (#0241). None where the catalogue states none.
     work_key: str | None = None
+    # The catalogue's genre for the work, carried the same way and for the same reason
+    # (#0252): a work that the catalogue divides into no movements, encoded as a file that
+    # yields one unattested window, IS its movement -- so the work's genre is that
+    # movement's genre, and `plan_file` cannot know it without being handed it. None where
+    # the catalogue states none, and always None for a foreign work, which has no record.
+    work_genre: str | None = None
 
 
 def _composer(conn: sqlite3.Connection, name: str) -> int:
@@ -120,15 +126,17 @@ def resolve_work(conn: sqlite3.Connection, *, catalog: str, number: str,
     """
     key = number + letter
     row = conn.execute(
-        "SELECT ID, work_key FROM tWork WHERE catalog = ? AND catalog_number = ?",
+        "SELECT ID, work_key, genre FROM tWork WHERE catalog = ? AND catalog_number = ?",
         (catalog, key)).fetchone()
     if row is not None:
         return WorkRef(work_id=int(row[0]), kind="exact", note="",
-                       work_key=None if row[1] is None else str(row[1]))
+                       work_key=None if row[1] is None else str(row[1]),
+                       work_genre=None if row[2] is None else str(row[2]))
     if letter:
         folded = resolve_work(conn, catalog=catalog, number=number, letter="")
         if folded.work_id is not None:
-            return WorkRef(work_id=folded.work_id, kind="letter_fold", work_key=folded.work_key, note=(
+            return WorkRef(work_id=folded.work_id, kind="letter_fold", work_key=folded.work_key,
+                           work_genre=folded.work_genre, note=(
                 f"{catalog} {key}: no such catalogue work; folded to {catalog} {number}"))
     return WorkRef(work_id=None, kind="none", note=f"{catalog} {key}: no catalogue work")
 

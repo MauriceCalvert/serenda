@@ -43,13 +43,14 @@ def _parse(path: str, notes: tuple[NoteRow, ...], *, name: str = "") -> SourcePa
 
 
 def _plan(path: str, *, notes=None, work_id: int | None = 1, records=None,
-          name: str = "", ordinal_shift: int = 0):
+          name: str = "", ordinal_shift: int = 0, work_genre: str | None = None):
     parsed = parse_source_name(path, rules=_RULES)
     return plan_file(parse=_parse(path, notes or (_note(0, 0, 0),), name=name),
                      name=parsed, work_id=work_id,
                      catalog_number=parsed.number + parsed.letter, rules=_RULES,
                      instruments=_INSTRUMENTS, catalogue_movements=records or {},
-                     source_family="named", ordinal_shift=ordinal_shift)
+                     source_family="named", ordinal_shift=ordinal_shift,
+                     work_genre=work_genre)
 
 
 def check_an_anthology_is_refused_and_the_span_is_named() -> None:
@@ -130,6 +131,78 @@ def check_actuator_identity_is_the_pair_not_the_channel() -> None:
     plan = _plan("bwv0781.mid", notes=notes)
     assert isinstance(plan, FilePlan)
     assert [a.ordinal for a in plan.movements[0].actuators] == [1, 2, 3]
+
+
+# --- #0252 rule 2: work-genre inheritance for a lone, unattested movement -------------
+#
+# `check_an_unattested_ordinal_never_reaches_the_catalogue` above stays true and is the
+# reason these are separate rules: a `single` ordinal still may not fetch a catalogue
+# RECORD, because that record is about a POSITION the file never stated. The work's genre
+# is not about a position -- for a work the catalogue divides into no movements, encoded
+# as a file that yields one window, the work's genre and its movement's genre are the same
+# fact. 230 movements carried no genre and could not be reached by any catalogue edit;
+# this rule reaches 189 of them.
+
+
+def check_a_lone_unattested_movement_takes_its_works_genre() -> None:
+    """The NO-OP direction, and it must come first: a rule that never fires cannot be
+    proven to be safe. BWV 781 is Invention 15 -- one movement, one file, no catalogue
+    record set, work genre 'invention'. Pre-fix this was '' for all 230 such movements."""
+    plan = _plan("bwv0781.mid", work_genre="invention")
+    assert isinstance(plan, FilePlan)
+    assert plan.movements[0].ordinal_authority == "single"
+    assert plan.movements[0].genre == "invention"
+
+
+def check_an_attested_ordinal_never_inherits_the_work_genre() -> None:
+    """REJECT fixture, and the one the finding did not name -- measured, not reasoned.
+    Without this gate the rule fires on 73 further movements and every one is wrong: the
+    French Overture's Courante, Gavotte, Passepied, Bourree and Gigue all become
+    'overture', and BWV 910-916's toccata sections all become 'toccata' -- the family the
+    catalogue header deliberately left empty. A `filename` ordinal SAYS 'I am movement N
+    of something', which contradicts 'the work is one movement'."""
+    plan = _plan("English Suite No.2 in A_BWV807 - 6.Gigue.mid", work_genre="suite")
+    assert isinstance(plan, FilePlan)
+    assert plan.movements[0].ordinal_authority == "filename"
+    assert plan.movements[0].genre == ""
+
+
+def check_a_lone_movement_of_an_enumerated_work_does_not_inherit() -> None:
+    """REJECT fixture 1 of the finding: the whole-English-Suite case. The catalogue
+    enumerates BWV 807's movements, so the work genre is about the whole and this file --
+    which the markers could not split -- is not one of them."""
+    records = {1: CatalogueMovement(ordinal=1, title="Prelude", genre="prelude",
+                                    movement_key=None, scoring=None, composed=None,
+                                    time_sig=None)}
+    plan = _plan("bwv0781.mid", records=records, work_genre="suite")
+    assert isinstance(plan, FilePlan)
+    assert plan.movements[0].genre == ""
+
+
+def check_a_lone_movement_of_a_container_work_does_not_inherit() -> None:
+    """REJECT fixture 2 of the finding: BWV 551 and BWV 898 are exactly this -- one
+    unsegmented file holding both halves of a prelude-and-fugue, which is neither a
+    prelude nor a fugue. The container set is `canonical_constants.is_work_container`, the
+    same predicate the occasion layer uses, so the two cannot drift apart."""
+    for genre in ("prelude-and-fugue", "suite", "cantata", "concerto"):
+        plan = _plan("bwv0781.mid", work_genre=genre)
+        assert isinstance(plan, FilePlan)
+        assert plan.movements[0].genre == "", (
+            f"a lone movement of a {genre!r} work must withhold: the genre names the "
+            f"work, and this rule writes the ADDRESSABLE column")
+
+
+def check_a_movement_record_still_beats_the_work_genre() -> None:
+    """MUST-NOT-REJECT: where the catalogue does state this movement's genre, that wins.
+    A rule that let the work genre override an authored record would silently discard the
+    2026-08-02 authoring pass."""
+    records = {6: CatalogueMovement(ordinal=6, title="Gigue", genre="gigue",
+                                    movement_key=None, scoring=None, composed=None,
+                                    time_sig=None)}
+    plan = _plan("English Suite No.2 in A_BWV807 - 6.Gigue.mid", records=records,
+                 work_genre="suite")
+    assert isinstance(plan, FilePlan)
+    assert plan.movements[0].genre == "gigue"
 
 
 def check_no_instrument_row_where_the_file_named_none() -> None:

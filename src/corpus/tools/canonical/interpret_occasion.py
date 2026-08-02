@@ -33,6 +33,8 @@ from __future__ import annotations
 
 import re
 
+from corpus.tools.canonical.canonical_constants import is_work_container
+
 # Form words, as they appear in a title or a catalogue genre, mapped to ONE spelling so the
 # classifier's sets are matched against a single vocabulary. Both spellings of the pairs the
 # corpus actually mixes are listed (menuet/minuet, duet/duetto, ciacona/chaconne): normalising
@@ -46,7 +48,13 @@ import re
 # `check_every_canonical_spelling_is_its_own_fixed_point` makes that shape unreintroducible.
 _FORMS: dict[str, str] = {
     # imitative
-    "fugue": "fugue", "fuga": "fugue", "fughetta": "fughetta", "ricercar": "ricercar",
+    # `fuge` is the GERMAN spelling and was missing until #0261, which is why 16 movements
+    # titled exactly `Fuge` yielded no form word and fell through to their work's genre --
+    # where the compound bug then called every one of them a prelude. Withholding alone would
+    # have left them None, so the container rule and this row are one fix: the title states the
+    # form, and the module's contract is to MATCH a stated form rather than withhold from one.
+    "fugue": "fugue", "fuga": "fugue", "fuge": "fugue",
+    "fughetta": "fughetta", "ricercar": "ricercar",
     "ricercare": "ricercar", "canzona": "canzona", "contrapunctus": "fugue",
     "invention": "invention", "canon": "canon", "duet": "duetto", "duetto": "duetto",
     # dances
@@ -61,10 +69,6 @@ _FORMS: dict[str, str] = {
     "fantasia": "fantasia", "toccata": "toccata", "sinfonia": "sinfonia",
     "concerto": "concerto", "aria": "aria", "chorale": "chorale", "capriccio": "capriccio",
 }
-# Multi-movement containers: the genre names the WORK, not this movement, so it states nothing
-# about the movement's own form and must not be read as if it did.
-_CONTAINERS = frozenset({"suite", "partita", "sonata", "cantata", "mass", "passion",
-                         "oratorio", "magnificat", "motet", "trio", "song"})
 _WORD = re.compile(r"[A-Za-z]{3,}")
 
 
@@ -87,13 +91,20 @@ def occasion(movement_title: str, work_genre: str | None) -> str | None:
 
     The title wins because it is ABOUT this movement, whereas the genre is about the work: for a
     WTC prelude-and-fugue pair the genre says 'prelude-and-fugue' for both halves, while the
-    titles say '1.Prelude' and '2.Fugue'. A hyphenated container genre is left to the title
-    rather than split on the movement's ordinal -- 964 of 1,226 movements take their boundary
-    from a FILENAME, so an ordinal is not a reliable index into the genre's parts.
+    titles say '1.Prelude' and '2.Fugue'. A compound container genre is left to the title rather
+    than split on the movement's ordinal -- 964 of 1,226 movements take their boundary from a
+    FILENAME, so an ordinal is not a reliable index into the genre's parts, and #0253 measures
+    eight works where it indexes nothing at all.
+
+    Until #0261 that sentence was false: the compound genres were absent from `_CONTAINERS`, so
+    the fallthrough reached `form_term('prelude-and-fugue')`, which takes the FIRST form word
+    and returned 'prelude' for both halves. 88 movements took the first half of their pair and
+    16 of them were titled `Fuge`. Withholding is the correct answer -- the corpus cannot tell
+    which half a movement is without a reliable ordinal, and it has not got one.
     """
     from_title = form_term(movement_title)
     if from_title is not None:
         return from_title
-    if not work_genre or work_genre.lower() in _CONTAINERS:
+    if not work_genre or is_work_container(work_genre):
         return None
     return form_term(work_genre)
