@@ -18,8 +18,9 @@ drafted then removed — reconstruct it from the spec.
 
 ## Read first (mandatory, before any code)
 
-1. `CLAUDE.md` and its four mandated files: `docs/Tier1_Normative/laws.md`,
-   `v1_7_plan.md`, `workflow/chaz.md`, `workflow/bob.md`.
+1. `CLAUDE.md`, then whatever its read-when table sends you to for this work — at
+   minimum `workflow/way_of_working.md`, `docs/Tier1_Normative/laws.md`,
+   `workflow/chaz.md` and `workflow/bob.md`.
 2. The two documents above.
 3. The code you will extend — read the source before calling it (CLAUDE.md "API
    Discovery"): `src/humanisation/{engine,analysis,dynamics,articulation,profile}.py`,
