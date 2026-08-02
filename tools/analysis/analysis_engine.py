@@ -474,7 +474,7 @@ def phase_10_grammar(ctx: Context) -> dict:
     """
     from analysis.device.device_relations import grammar
     from analysis.device.discovery_io import load_discovery
-    from analysis.device.extract_type_grammars import build_grammars
+    from analysis.device.extract_type_grammars import build_grammar
     discovery = Path(ctx.out_dir) / DETECTED
     pieces = load_discovery(discovery)
     assert pieces, (
@@ -483,8 +483,9 @@ def phase_10_grammar(ctx: Context) -> dict:
     relations = os.path.join(ctx.out_dir, "grammar.json")
     _write(relations, json.dumps(grammar(pieces, ctx.conn), indent=1, ensure_ascii=False))
     out_dir = Path(ctx.out_dir) / _GRAMMARS
-    summary = build_grammars(discovery=discovery, corpus_dir=os.path.dirname(ctx.db_path),
-                             db=os.path.basename(ctx.db_path), out_dir=out_dir)
+    summary = build_grammar(discovery=discovery, corpus_dir=os.path.dirname(ctx.db_path),
+                            db=os.path.basename(ctx.db_path), out_dir=out_dir,
+                            slice_name=ctx.slice.name)
     return {"pieces": len(pieces), "relations": relations,
             "grammars": str(out_dir), "types": summary}
 

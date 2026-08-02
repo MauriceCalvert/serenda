@@ -13,7 +13,7 @@
     {
       "number": 1,
       "name": "corpus",
-      "seconds": 0.225,
+      "seconds": 0.229,
       "report": {
         "db": "canonical.db",
         "stamp": {
@@ -52,7 +52,7 @@
     {
       "number": 2,
       "name": "selection",
-      "seconds": 0.593,
+      "seconds": 0.614,
       "report": {
         "movements": 15,
         "selected": 15,
@@ -64,7 +64,7 @@
     {
       "number": 3,
       "name": "piece",
-      "seconds": 0.702,
+      "seconds": 0.745,
       "report": {
         "digests": 15
       }
@@ -72,7 +72,7 @@
     {
       "number": 4,
       "name": "features",
-      "seconds": 0.146,
+      "seconds": 0.151,
       "report": {
         "rows": 15,
         "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\features.json"
@@ -81,7 +81,7 @@
     {
       "number": 5,
       "name": "form",
-      "seconds": 0.179,
+      "seconds": 0.183,
       "report": {
         "digests": 15
       }
@@ -97,7 +97,7 @@
     {
       "number": 6,
       "name": "device",
-      "seconds": 0.696,
+      "seconds": 0.718,
       "report": {
         "pieces": 15,
         "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\detected_raw.json"
@@ -106,7 +106,7 @@
     {
       "number": 7,
       "name": "gesture",
-      "seconds": 0.186,
+      "seconds": 0.199,
       "report": {
         "vectors": 15,
         "dimensions": 29,
@@ -119,7 +119,7 @@
     {
       "number": 8,
       "name": "payload",
-      "seconds": 1.06,
+      "seconds": 1.101,
       "report": {
         "pieces": 15,
         "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\args.json",
@@ -129,7 +129,7 @@
     {
       "number": 9,
       "name": "decorate",
-      "seconds": 0.534,
+      "seconds": 0.559,
       "report": {
         "pieces": 15,
         "dir": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\decorated"
@@ -138,23 +138,20 @@
     {
       "number": 10,
       "name": "grammar",
-      "seconds": 0.031,
+      "seconds": 0.032,
       "report": {
         "pieces": 15,
         "relations": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\grammar.json",
         "grammars": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\grammars",
         "types": [
-          "  figural                 3 pieces -> data\\mined\\inventions\\grammars\\figural.yaml",
-          "  fortspinnung            3 pieces -> data\\mined\\inventions\\grammars\\fortspinnung.yaml",
-          "  imitative               8 pieces -> data\\mined\\inventions\\grammars\\imitative.yaml",
-          "  solo_moto_perpetuo      1 pieces -> data\\mined\\inventions\\grammars\\solo_moto_perpetuo.yaml"
+          "  inventions             15 pieces -> data\\mined\\inventions\\grammars\\inventions.yaml"
         ]
       }
     },
     {
       "number": 11,
       "name": "figure",
-      "seconds": 0.08,
+      "seconds": 0.085,
       "report": {
         "decorated": 15,
         "figures": 9,

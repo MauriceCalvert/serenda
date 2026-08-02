@@ -36,7 +36,12 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 **Part 3 — RELATIONS**
 
 - `device_relations.py`, `device_bars.py` — vocabulary → grammar.
-- `extract_type_grammars.py` — per-type device-schedule grammars from the pooled discovery.
+- `extract_type_grammars.py` — the SLICE's device-schedule grammar from its discovery. It
+  split the pool into five prelude types by an if-chain over device presence until
+  2026-08-02; the operator ruled that away (closed, total, order-dependent, and it
+  relabelled a genre slice with another genre's names). The slice is the category now, and
+  sub-families are discovered by the workflows with evidence. The module keeps its name for
+  the moment; the name is stale and the docstring says so.
 - `device_recover.py` — round-trip: recover the device chain from a *generated* `.note`.
 
 ## Outputs
@@ -44,5 +49,5 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 - One decorated `.txt` per piece.
 - A discovery-schema JSON per slice (the DETECT pass writes `runs/<label>/detected_raw.json`).
 - `figure_recipes.yaml` + `figure_recipes.evidence.json`.
-- The relations grammar JSON, the per-type device-schedule grammar files, mined
+- The relations grammar JSON, the slice's device-schedule grammar file, mined
   `span_beats` JSON, and detector acceptance scores.

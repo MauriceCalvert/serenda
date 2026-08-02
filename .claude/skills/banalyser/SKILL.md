@@ -214,7 +214,7 @@ worktree prune deletes.
 | 6 `device` | `detected_raw.json` — the discovery both mines read |
 | 7 `gesture` | `gesture_grammar.yaml` — melody/bass marginals, succession bigrams, conversation table |
 | 9 `decorate` | `decorated/<id>.txt` — the device analyser's Part 1, and phase 11's input |
-| 10 `grammar` | `grammar.json` (relation graph) + `grammars/<type>.yaml` (per-type schedules) |
+| 10 `grammar` | `grammar.json` (relation graph) + `grammars/<slice>.yaml` — ONE schedule, named and stamped for the slice |
 | 11 `figure` | `figure_recipes.yaml` + `figure_recipes.evidence.json`, with a coverage report |
 
 The folder is **self-contained** — inputs (`detected_raw.json`, `decorated/`) sit beside the

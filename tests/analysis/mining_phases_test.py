@@ -1,27 +1,24 @@
-"""Phases 9-11 run the mining legs, and write into `data/mined/<slice>/` -- never `data/grammars/`.
+"""Phases 9-11 mine into `data/mined/<slice>/`, and never into `data/grammars/`.
 
-The grammar- and figure-mining legs sat unwired for months behind a stated reason that was
-wrong on its facts. It said re-mining would silently revert hand-edited work; it would not
--- `extract_type_grammars` writes `out_dir / f"{type}.yaml"` and the hand-edit was to
-`base_recipes.yaml`, which that expression never names. The actual obstacle was
-`_DEFAULT_OUT_DIR`: a DEFAULT ARGUMENT pointing at `data/grammars/device_schedule/`, the five
-grammars composition runs on at runtime. Nothing about the code was frozen. A caller that
-passes `out_dir` mines safely, and a caller that forgets overwrites the composer.
+Two operator rulings shaped this file, and both replaced a MECHANISM with its absence.
 
-So the invariant worth a test is not "does the mine work" -- phase 11 reports its own
-coverage -- but **where it writes**. `check_the_engine_never_names_the_composed_grammar_dir`
-is the regression guard: it fails the moment someone calls `build_grammars` without
-`out_dir`, which is the one mistake that reaches composed music.
+**One directory** (2026-08-02): *"all data input and output by the analysis pipeline must
+live together in data/mined/[slice]. src/analysis may not contain any data that changes at
+each mining run."* `src/analysis/runs/` is gone; a slice's digests and its mined grammars sit
+together, committed, because they are one claim about one corpus generation and separating
+them is how half of it goes stale unnoticed.
 
-Operator ruling 2026-08-02 then gave the artefacts a PERMANENT home and, a step later,
-collapsed the last split: *"all data input and output by the analysis pipeline must live
-together in data/mined/[slice]. src/analysis may not contain any data that changes at each
-mining run."* So `src/analysis/runs/` is gone and there is ONE directory per slice, committed
--- a mined grammar is weeks of corpus work, not scratch a worktree prune deletes, and the
-digests that produced it are the same claim about the same corpus generation.
+**The slice is the category** (same day): `classify()` sorted every piece into one of five
+PRELUDE types by an if-chain over device presence. Closed (no sixth bucket without editing
+Python), total (`figural` was the else-branch), order-dependent (a piece with both D.imitate
+and D.solo took whichever line the cascade tested first). Fifteen inventions, selected BY
+catalogue genre, came out wearing prelude labels in files that would have overwritten the
+prelude-mined ones by name. Now: one grammar per slice, named and stamped for it.
 
-`data/grammars/` is the thing it must never touch: that is what composition EXECUTES at
-runtime, and this is evidence.
+`data/grammars/` is the thing the mine must never touch -- what composition EXECUTES at
+runtime, as against the evidence mined here. That was once protected by an AST guard against
+calling `build_grammars` without `out_dir`; the default it guarded is DELETED, so the guard
+is gone too. A default you cannot forget beats a check that catches forgetting it.
 
 The end-to-end check is corpus-gated like the rest of this package (absent DBs are the
 worktree case, not a fault). It asserts the positive -- one directory holding both the mined
@@ -31,39 +28,25 @@ by a mine that silently did nothing.
 """
 from __future__ import annotations
 
-import ast
-import json
 import hashlib
+import inspect
+import json
 from pathlib import Path
 
 import pytest
 
+import analysis.device.extract_type_grammars as _MINE
 import tools.analysis.analysis_engine as _ENGINE
-from analysis.device.extract_type_grammars import _DEFAULT_OUT_DIR
 from analysis.io.selection import Slice
+
+# What the mine must never write into: the grammars composition EXECUTES at runtime.
+_COMPOSED_GRAMMARS = Path(_MINE.__file__).resolve().parents[3] / "data" / "grammars"
 
 _ENGINE_PATH = Path(_ENGINE.__file__).resolve()
 
 # The three phases the operator ruled belong in the pipeline, in the order they must run:
 # decorate writes phase 11's input, and both mines read phase 6's discovery.
 _EXPECTED_TAIL = ((9, "decorate"), (10, "grammar"), (11, "figure"))
-
-
-def _calls_without_out_dir(source: str) -> list[int]:
-    """Line numbers of every `build_grammars(...)` call that omits `out_dir`."""
-    return [node.lineno for node in ast.walk(ast.parse(source))
-            if isinstance(node, ast.Call)
-            and _called_name(node.func) == "build_grammars"
-            and "out_dir" not in {kw.arg for kw in node.keywords}]
-
-
-def _called_name(func: ast.expr) -> str:
-    """`f(...)` -> 'f'; `mod.f(...)` -> 'f'; anything else -> ''."""
-    if isinstance(func, ast.Name):
-        return func.id
-    if isinstance(func, ast.Attribute):
-        return func.attr
-    return ""
 
 
 def _tree_digest(root: Path) -> dict[str, str]:
@@ -85,38 +68,39 @@ class CheckMiningPhasesAreWired:
         numbers = [p.number for p in _ENGINE.PHASES]
         assert numbers == sorted(numbers), f"phases out of order: {numbers}"
 
-    def check_every_build_grammars_call_passes_out_dir(self) -> None:
-        """THE regression guard: the one mistake that reaches composed music.
+    def check_the_mine_has_no_default_output_path(self) -> None:
+        """The hazard is DELETED, not guarded -- which is why the old AST guard is gone.
 
-        `build_grammars(out_dir=...)` is keyword-only, so omitting it is SILENT -- it takes
-        `_DEFAULT_OUT_DIR` and overwrites the five grammars the composer runs on at runtime.
-
-        Read the source as a SYNTAX TREE, not as text. The first version of this check
-        grepped for the constant's name and failed on the FLAGS comment that explains why
-        the constant is dangerous -- a check that cannot tell a call from a comment reports
-        prose as a defect and would be silenced by deleting the explanation.
+        `build_grammars` used to take `out_dir` from `_DEFAULT_OUT_DIR`, pointing at
+        `data/grammars/device_schedule/` -- the grammars composition executes at runtime --
+        so a caller who forgot one keyword overwrote the composer. An AST check stood here
+        to catch that call. A default you cannot forget is better than a check that catches
+        forgetting it, so the default was removed and the check with it.
         """
-        naked = _calls_without_out_dir(_ENGINE_PATH.read_text(encoding="utf-8"))
-        assert naked == [], (
-            f"build_grammars called without out_dir at line(s) {naked} of {_ENGINE_PATH.name} "
-            f"-- it then writes {_DEFAULT_OUT_DIR}, the grammars composition runs on. Pass a "
-            f"path under data/mined/<slice>/.")
+        assert not hasattr(_MINE, "_DEFAULT_OUT_DIR"), (
+            "extract_type_grammars grew a default output path again. It points at the "
+            "grammars composition runs on; a mine must be told where to write.")
+        params = inspect.signature(_MINE.build_grammar).parameters
+        for required in ("out_dir", "slice_name"):
+            assert params[required].default is inspect.Parameter.empty, (
+                f"build_grammar.{required} acquired a default; both must be supplied by the "
+                f"caller -- the out-dir because forgetting it once overwrote composed music, "
+                f"the slice name because a grammar is named for the slice it was mined from")
 
-    def check_the_guard_rejects_a_naked_call(self) -> None:
-        """Falsifiability: the guard must fail on the call it exists to prevent (E008)."""
-        assert _calls_without_out_dir(
-            "build_grammars(discovery=d, corpus_dir=c, db=x)") == [1], "naked call accepted"
-        assert _calls_without_out_dir(
-            "build_grammars(discovery=d, corpus_dir=c, db=x, out_dir=o)") == [], \
-            "a correct call was reported as naked"
-        assert _calls_without_out_dir("# build_grammars(discovery=d) in a comment") == [], \
-            "a comment was read as a call -- the check is scanning text, not syntax"
+    def check_the_classifier_is_gone(self) -> None:
+        """The slice is the category (operator ruling 2026-08-02).
 
-    def check_the_composed_grammar_dir_is_where_we_think(self) -> None:
-        """Falsifier for the guard above: if this path moves, the guard guards nothing."""
-        assert _DEFAULT_OUT_DIR.parts[-3:] == ("data", "grammars", "device_schedule"), (
-            f"_DEFAULT_OUT_DIR moved to {_DEFAULT_OUT_DIR}; the source-scan guard in this "
-            f"file is keyed to the old location and must be re-pointed")
+        `classify()` sorted every piece into one of five PRELUDE types by an if-chain over
+        device presence: closed (no sixth bucket without editing Python), total (`figural`
+        was the else-branch), and order-dependent (a piece with both D.imitate and D.solo
+        took whichever line came first). A slice selected by catalogue genre came out
+        wearing another genre's labels, and its files collided by name with that genre's.
+        """
+        for gone in ("classify", "_TYPE_DEFAULT_R"):
+            assert not hasattr(_MINE, gone), (
+                f"{gone} is back: the five-type cascade sorts Bach into five buckets and "
+                f"cannot name a sixth. Mine per SLICE and let the workflows discover "
+                f"sub-families with evidence.")
 
 
 class CheckOneDirectoryHoldsTheSlicesData:
@@ -130,8 +114,8 @@ class CheckOneDirectoryHoldsTheSlicesData:
         mined directory were collapsed into one when the ruling landed, so redirecting the
         single path redirects everything.
         """
-        before = _tree_digest(_DEFAULT_OUT_DIR)
-        assert before, f"nothing under {_DEFAULT_OUT_DIR} to protect -- the test is blind"
+        before = _tree_digest(_COMPOSED_GRAMMARS)
+        assert before, f"nothing under {_COMPOSED_GRAMMARS} to protect -- the test is blind"
 
         mined = tmp_path / "mined" / "mining_phases_test"
         results = _ENGINE.run_engine(
@@ -140,7 +124,7 @@ class CheckOneDirectoryHoldsTheSlicesData:
 
         reports = {(p.number, p.name): r for p, r, _ in results}
         assert reports[(9, "decorate")]["pieces"] > 0, "phase 9 decorated nothing"
-        assert reports[(10, "grammar")]["types"], "phase 10 mined no type grammar"
+        assert reports[(10, "grammar")]["types"], "phase 10 mined no grammar"
         assert reports[(11, "figure")]["figures"] > 0, "phase 11 mined no figure"
 
         # POSITIVE: the mined artefacts AND the agent-step digests share one directory, dated
@@ -159,6 +143,6 @@ class CheckOneDirectoryHoldsTheSlicesData:
         assert provenance["corpus"]["derivations"], "provenance carries no corpus stamp"
 
         # NEGATIVE: and the composer's grammars did not move a byte.
-        assert _tree_digest(_DEFAULT_OUT_DIR) == before, (
-            f"a mining phase wrote into {_DEFAULT_OUT_DIR} -- that directory is what "
+        assert _tree_digest(_COMPOSED_GRAMMARS) == before, (
+            f"a mining phase wrote into {_COMPOSED_GRAMMARS} -- that directory is what "
             f"composition runs on at runtime, and a run must never touch it")
