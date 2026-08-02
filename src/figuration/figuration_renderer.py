@@ -86,17 +86,24 @@ _METRE_FAMILIES = {
     # head_descent needs the metre to size its per-beat crotchets (the descending-tetrachord
     # opening announcement, operator ear 2026-07-15).
     "head_descent": _render_head_descent_span,
-    "spun_thread": _render_spun_thread_span,
 }
-# The families that spin the drawn cell through the shared ``render_spun_span`` orchestrator:
-# metre-aware like the above, and additionally consuming the cross-span SEAM CARRY, so a span's
-# opening bar is parallel-vetoed against the previous span's close (finding 0177). spun_thread
-# runs its own orchestrator (an unbroken threaded ladder, no per-bar seam) and takes none.
+# The families that consume the cross-span SEAM CARRY: metre-aware like the above, plus the
+# previous span's close, so a span's opening bar is parallel-vetoed against it (finding 0177).
+#
+# spun_thread used to be excluded, on the reasoning that it "runs its own orchestrator (an
+# unbroken threaded ladder, no per-bar seam) and takes none". The premise was right and the
+# conclusion wrong: it has no seam WITHIN a span precisely because each bar threads out of the
+# last -- and it therefore had nothing at all to thread out of at a SPAN boundary, so it opened
+# every span at its role target. That is the 26-semitone leap `fortspinnung` G/1001 left at bar
+# 26, which `reseat_span_seam` could not close because both its stages were compass-blocked. It
+# consumes the carry for CONTINUITY rather than for a parallel veto, which is the same seam fact
+# read for a different purpose.
 _SPUN_FAMILIES = {
     "spun_gesture": _render_spun_gesture_span,
     "spun_dialogue": _render_spun_dialogue_span,
     "spun_parallel": _render_spun_parallel_span,
     "spun_suspension": _render_spun_suspension_span,
+    "spun_thread": _render_spun_thread_span,
 }
 
 

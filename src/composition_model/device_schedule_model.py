@@ -61,6 +61,7 @@ from subject_generator.spun_cell import generate_subject_cell
 from device_schedule.device_isa import realise_device
 from planner.cadence_planner import plan_cadences
 from planner.figure_register_trajectory import stamp_figure_register
+from planner.harmonic_grammar import plan_grammar_progression
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
@@ -169,14 +170,25 @@ class DeviceScheduleModel(CompositionModel):
         probe: GestureCell = generate_subject_cell(
             brief=brief, rng=random.Random(brief.seed + _CELL_RNG_SALT),
         )
-        cursor = [0]                                   # continuous descending-fifths phase
+        # The body's ROOTS, planned once for the whole walk and sliced per device
+        # (harmonic_grammar_campaign.md step 3). This replaced a shared descending-fifths cursor
+        # that every device advanced for itself, which is why this path took a fifth on 1.000 of
+        # its barlines and ran a mean circle chain of 10.71 bars against Bach's 1.39. The skeleton
+        # comes first and the devices spend it -- the inverse of the cycle being the generator.
+        # Planned here in the planner off the seeded content stream (A005).
+        body_bars: int = sum(bars for _s, bars, _d in blocks)
+        body_roots: tuple[int, ...] = plan_grammar_progression(
+            bars=body_bars, key=brief.home_key, rng=content_rng,
+        ) if body_bars else ()
         figurations: list[FigurationSpec] = [_head_intro_spec(home=brief.home_key)]
+        spent: int = 0
         for start, bars, dev in blocks:
             key = key_at_bar(key_journey=key_journey, bar=start)
             figurations.extend(realise_device(
                 recipe=recipes().device(dev), start_bar=start, bars=bars, key=key,
-                cell=probe, cursor=cursor,
+                cell=probe, progression=body_roots[spent:spent + bars],
             ))
+            spent += bars
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
         )

@@ -306,6 +306,31 @@ FIGURAL_CHROMATIC_MAX_DURATION: Fraction = Fraction(1, 4)
 FIGURATION_UPPER_TARGET_MIDI: int = 64   # ~E4
 FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 
+# Semitones of vertical clearance the spun span's two lines keep from each other -- ONE
+# number read at BOTH layers that decide the pitch (#0264): the SEAT chooses the pair of
+# octaves so the two are born this far apart (figuration_spun_seat._support_octave), and the
+# support's chord-tone ranking keeps them so (figuration_spun_support._clears_the_figure).
+# It was _BASS_LED_SUPPORT_CLEARANCE, private to the note ranking, which is why the seat
+# could hand that ranking a bar with nothing left to rank.
+#
+# A MINOR SIXTH, and the number is the ear's, read off a blind A/B over the pair of readings
+# this clearance does and does not change: gaps of 1, 2 and 5 semitones were rejected ("the
+# two parts stop being two things"), a gap of 8 accepted without comment ("a clear minor
+# sixth below"). An octave was tried first and REFUSED on the same evidence -- it lifts lines
+# that were already clear, breaking a descending sequence at its seam and spending the piece's
+# ceiling mid-episode. The smallest imperfect consonance that reads as separation rather than
+# adjacency (#0244 A/B, 2026-08-01).
+#
+# Why a held note needs it at all: a held note sitting a tone above thirty-two
+# re-articulations a bar is not heard as a voice, it is heard as part of the churn -- on a
+# plucked keyboard it has largely decayed before the next attack, so a melody placed inside
+# the figure's own octave "is a shape you can see and cannot hear" (Bob, blind A/B,
+# 2026-08-01). It is SYMMETRIC (#0264): the note ranking applied it only under a bass-led
+# figure, on the premise that "a high figure over a slow bass is already a wide, idiomatic
+# spacing" -- and the blind ear then found the collision in a SOPRANO-led span, which is what
+# refuted the premise. Both directions now clear.
+FIGURATION_SUPPORT_CLEARANCE: int = 8
+
 # Figure-trading register roles (finding #0072, the BWV 856 model). Which
 # REGISTER carries the running figure for one figuration span: "soprano" runs
 # the fast figure in the HIGH register over a slow melodic line below (the

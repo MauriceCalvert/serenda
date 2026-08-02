@@ -23,6 +23,7 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Note, Scori
 from common.range_guard import assert_in_range
 from common import voice_layout
 from figuration.figuration_span_frame import SpanRoles, span_roles
+from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from figuration.spun_thread_bass import render_thread_bass
 from figuration.spun_thread_figure import RawMidi, leap_arch, thread_bar_figure
 from theory.grid_harmony import slot_at
@@ -51,9 +52,23 @@ def _render_spun_thread_span(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     tracer: Tracer = NULL_TRACER,
+    spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> list[Note]:
-    """Render one WHEEL span: the threaded figure over the active descending-fifths bass,
-    carrier-swapped by ``spec.lead_role``."""
+    """Render one WHEEL span: the threaded figure over the active harmonic walk,
+    carrier-swapped by ``spec.lead_role``.
+
+    ``spun_carry`` is the previous SPAN's closing notes per voice. The thread is unbroken WITHIN
+    a span -- each bar opens one diatonic step out of the last note -- but it used to open every
+    span at its role target, blind to where the previous one ended, and `refold_anchor` then
+    folded that target into the ladder band by whole octaves. Measured: `fortspinnung` G/1001 left
+    a 26-semitone leap at bar 26, past the harpsichord's physical ceiling of 24.
+
+    `fortspinnung_reseat.reseat_span_seam` exists for exactly this and could not close it -- both
+    its stages were blocked by compass, which is the no-op its own docstring reserves for "a
+    genuine conflict the checker still reports". A reseat can only move what it is given; the seam
+    has to be born reachable (D008), and the family already knows how -- it just needed the
+    predecessor. So the carry seeds the thread and the span opens a step out of the previous
+    span's close, exactly as every bar inside a span already does."""
     assert spec.spin_model is not None, (
         "spun_thread span carries no spin_model -- the fortspinnung planner must draw the "
         "fort-zone spin model (spin_model_from_subject_pair) and carry it on the spec (A005); "
@@ -74,7 +89,11 @@ def _render_spun_thread_span(
     if pedal_leap and invert:
         model = leap_arch(model)   # the bass-led low figure leaps wide
     fig_raw: list[RawMidi] = []
-    prev: int | None = None
+    # Seed the thread from the previous span's close on THIS span's figure voice (the carry is
+    # voice-keyed, so a carrier swap seeds from the line the new figure voice was actually
+    # playing). Empty at the piece's first wheel span, where there is nothing to continue.
+    seam_tail: tuple[Note, ...] = spun_carry.tail(voice=roles.fig_voice)
+    prev: int | None = seam_tail[-1].pitch if seam_tail else None
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         bar_start: Fraction = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length

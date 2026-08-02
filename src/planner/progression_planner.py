@@ -21,15 +21,35 @@ harmonic_planner._resolve, so the shape is mode-agnostic here.
 """
 
 from common.constants import DESCENDING_FIFTHS_DEGREE_CYCLE
+from planner.harmonic_grammar import plan_grammar_progression
+from rng import RngSource
+
+# The grammar walks DEGREES, and its class weights are read off the diatonic scale, so it needs a
+# key to know which degree-steps are steps and which are thirds. Major and minor differ only in
+# the third/sixth/seventh, which moves the class of a handful of pairs; the callers here pass the
+# span's own key where they have it. C major is the neutral frame for a caller that does not.
+_GRAMMAR_FRAME_KEY: str = "C"
 
 
 def plan_figuration_progression(
     span_bars: int,
     cycle: tuple[int, ...] = DESCENDING_FIFTHS_DEGREE_CYCLE,
+    rng: "RngSource | None" = None,
+    key: str = _GRAMMAR_FRAME_KEY,
 ) -> tuple[int, ...]:
-    """The root-degree progression for one figuration span: walk the given
-    *cycle* of diatonic degrees (default a descending circle of fifths,
-    I IV vii iii vi ii V), tonic-anchored at both ends.
+    """The root-degree progression for one figuration span.
+
+    With *rng* (the caller's planner stream) the interior is walked by the measured harmonic
+    GRAMMAR (`planner.harmonic_grammar`) -- the campaign's step 3. Without it, the historical
+    behaviour: walk *cycle* (default a descending circle of fifths, I IV vii iii vi ii V). The
+    endpoint contract is identical either way, which is what makes the grammar a drop-in: the
+    cadence handoff does not know the difference.
+
+    The cycle path survives for callers that have no planner stream to draw from, and for the
+    genres whose ground IS the genre. It is not a fallback (L021): where it runs it is the
+    authored answer, not a degraded one.
+
+    Historical description of the cycle path, unchanged: tonic-anchored at both ends.
 
     The cycle selects the harmonic flavour (the minuet draws one per piece from
     GAIT_PROGRESSION_CYCLES for harmonic variety; the prelude keeps the default).
@@ -59,6 +79,8 @@ def plan_figuration_progression(
     assert cycle and cycle[0] == 1, (
         f"a progression cycle must open on the tonic (degree 1), got {cycle}"
     )
+    if rng is not None:
+        return plan_grammar_progression(bars=span_bars, key=key, rng=rng)
     degrees: list[int] = [cycle[i % len(cycle)] for i in range(span_bars)]
     if span_bars >= 2:
         degrees[-1] = 1   # resolve the sequence home (T -> cadence PD)

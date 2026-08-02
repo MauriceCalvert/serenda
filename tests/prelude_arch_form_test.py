@@ -6,6 +6,8 @@ carrier-swapped SPIN spans (descending fifths, tonic withheld) -> GATHER (domina
 Each check ships a fixture the pre-grammar single-span arpeggio prelude, or a mis-built
 arch, would fail.
 """
+import random
+
 import pytest
 
 from composition_model.prelude_arch import _phase_spans
@@ -133,4 +135,4 @@ def check_prelude_arch_phase_budget_enforced():
     error, not a silent squeeze of the spin to nothing. Falsifiable: proves the budget assert
     bites (a 12-bar body leaves only 3 spin bars)."""
     with pytest.raises(AssertionError, match="spin"):
-        _phase_spans(home_key="C", body_end=12)
+        _phase_spans(home_key="C", body_end=12, content_rng=random.Random(1))

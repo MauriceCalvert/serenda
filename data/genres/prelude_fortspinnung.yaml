@@ -20,6 +20,14 @@ humanisation_intensity: 0.4
 # Stolz (pride): the fortspinnung device walk drives forward assertively -- MAJOR,
 # running, high sequenceability (the descending-fifths spin is its engine).
 default_affect:      Stolz
+# Stolz's own term is Allegro, which derives 130 in this metre at this density -- too fast for
+# this genre by ear (operator, 2026-08-02, on the harmonic-grammar rework). Allegretto derives
+# ~116. The TERM is overridden, never the bpm: the number still comes from term + metre + density
+# (#0065), so this stays a statement of tempo CHARACTER rather than a dial, and the same term
+# would land elsewhere in another metre. Scoped to this genre rather than retuning Stolz, which
+# is shared with canzona, toccata, rigaudon, fortspinnung and fortspinnung_form -- none of which
+# were auditioned.
+tempo_term:          Allegretto
 metre:               [4, 4]
 voice_count:         2
 # The render binding: two voices played by ONE harpsichord (harpsichord.yaml).

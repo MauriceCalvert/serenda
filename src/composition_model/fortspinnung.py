@@ -58,6 +58,11 @@ from composition_model.fortspinnung_reseat import (closing_verticals,
                                                    reseat_span_seam)
 from composition_model.fortspinnung_subject_draw import draw_seatable_subject
 from figuration.figuration_renderer import render_figuration
+from figuration.figuration_spun_carry import (
+    EMPTY_SPUN_CARRY,
+    SpunCarry as SpunSeamCarry,
+    next_spun_carry,
+)
 from figuration.melody_core.head_from_subject import (
     cell_from_subject_pair,
     kopfmotiv_seats,
@@ -152,6 +157,7 @@ class FortspinnungModel(CompositionModel):
         spans: list[FigurationSpec] = phase_spans(
             home_key=brief.home_key, body_end=total_bars - final.bars,
             key_journey=key_journey, bass_idiom=brief.bass_idiom,
+            content_rng=content_rng,
         )
         # Two subject-derived materials, drawn from the RIGHT zones (design 4.1): the HEAD's
         # statement cell is the KOPFMOTIV (cell_from_subject_pair); the WHEEL's spin model is
@@ -188,12 +194,18 @@ class FortspinnungModel(CompositionModel):
         compass: dict[int, tuple[int, int]] = scoring.voice_compass()
         notes: list[Note] = []
         prev_close: dict[int, int] = {}
+        # The previous span's closing notes, so the WHEEL's thread OPENS out of them instead of
+        # at its role target. `reseat_span_seam` below still runs and is still the net -- but it
+        # can only move what it is handed, and a seam it cannot close (both stages compass-blocked)
+        # is a leap it must leave. Constructing the seam reachable is the fix; reseating it is the
+        # guard (D008/D010).
+        carry: SpunSeamCarry = EMPTY_SPUN_CARRY
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
             family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
             phase_notes: list[Note] = render_figuration(
                 spec=fg, scoring=scoring, bar_length=bar_length,
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-                figure_family=family, tracer=tracer,
+                figure_family=family, tracer=tracer, spun_carry=carry,
             )
             phase_notes = reseat_span_seam(
                 phase_notes=phase_notes, prev_close=prev_close,
@@ -201,6 +213,7 @@ class FortspinnungModel(CompositionModel):
                 start_bar=fg.start_bar,
             )
             notes.extend(phase_notes)
+            carry = next_spun_carry(notes=phase_notes, spec=fg)
             for voice, pitch in closing_verticals(phase_notes).items():
                 prev_close[voice] = pitch
             tracer.trace_render_span(spec=fg, notes=phase_notes, plan=plan)

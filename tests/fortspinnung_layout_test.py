@@ -6,17 +6,26 @@ the source: `fortspinnung.py` became model + layout + reseat, and its battery fo
 Every check here is arithmetic over spans, so the whole file runs in milliseconds; the
 compose-backed checks that used to sit beside them are in `fortspinnung_form_test.py`.
 """
+import random
+
 import pytest
 
 from common.constants import BASS_IDIOM_DEFAULT, BASS_IDIOM_PEDAL_LEAP
 from composition_model.fortspinnung_layout import (
-    _MAX_SWAP_BARS, _WHEEL_STATIONS, _swap_roles, _wheel_placements,
+    _MAX_SWAP_BARS, _swap_roles, _wheel_placements,
     _wheel_progression, _wheel_spans, phase_spans,
 )
 from planner.key_planner import key_at_bar
 
 # The smallest body the phase-bank accepts: HEAD 4 + MIN_WHEEL 4.
 _MIN_N: int = 4
+
+
+def _RNG() -> random.Random:
+    """A fixed planner stream. The wheel's roots are DRAWN now (campaign step 3), so each
+    geometry check seeds its own and the spans stay reproducible. None of them asserts on the
+    degrees, which is the point: the phase geometry is independent of the harmony that fills it."""
+    return random.Random(1)
 
 
 # --- pure planner-geometry checks (fast, no compose) ------------------------
@@ -27,23 +36,39 @@ def check_wheel_progression_ends_on_the_dominant():
     resolution / double cadence, design 4.1). Falsifiable: plan_figuration_progression pins
     the last bar to the TONIC (degree 1), the very thing this variant must avoid."""
     for n in range(_MIN_N, 20):
-        prog = _wheel_progression(n)
+        prog = _wheel_progression(n, key="C", rng=_RNG())
         assert len(prog) == n, (n, prog)
         assert prog[-1] == 5, (n, prog)          # delivers the dominant
         assert prog[-1] != 1                      # never a terminal tonic
-def check_wheel_walks_the_descending_fifths_stations():
-    """Every wheel bar is one of the descending-fifths stations I IV vii iii vi ii V -- the
-    circle of fifths, not an arbitrary progression. Falsifiable: a stepwise or tonic-anchored
-    fill would carry degrees outside the wheel."""
-    prog = _wheel_progression(14)
-    assert set(prog) <= set(_WHEEL_STATIONS), prog
-    assert set(prog) == set(_WHEEL_STATIONS), prog   # two full turns hit every station
+def check_wheel_is_no_longer_one_unbroken_circle():
+    """REPLACES `check_wheel_walks_the_descending_fifths_stations`, whose contract this rework
+    deliberately deletes.
+
+    That check asserted every wheel bar was one of the descending-fifths stations I IV vii iii
+    vi ii V -- i.e. that the ENTIRE wheel was one circle chain. Measured against the corpus that
+    is the defect, not the design: Bach's circle chains run a mean of 1.39 bars, 60.6% of his
+    movements contain none at all, and no movement in 651 has a mean chain above 4.17, so a
+    wheel-length chain sits outside the whole corpus (harmonic_grammar_campaign rows A5/A6).
+
+    What the wheel must still do is unchanged and is asserted here: fill its bars and deliver the
+    dominant. What it must no longer do is run a single sequence to get there. Falsifiable both
+    ways -- a regression to the tiled stations makes the run-length assert fail, and a walk that
+    stopped delivering V fails the sibling check above."""
+    prog = _wheel_progression(24, key="C", rng=_RNG())
+    assert len(prog) == 24, prog
+    longest = best = 0
+    for a, b in zip(prog, prog[1:]):
+        best = best + 1 if (b - a) % 7 == 3 else 0     # a diatonic fourth up = the circle step
+        longest = max(longest, best)
+    assert longest <= 4, (
+        f"the wheel still runs a {longest}-barline circle chain: {prog}. Bach's longest per-piece "
+        f"mean anywhere in 651 movements is 4.17.")
 def check_phase_budget_enforced():
     """A body too short for HEAD (4) + a real WHEEL (>= 4) is a hard error, not a silent
     squeeze of the wheel to nothing. Falsifiable: proves the budget assert bites (a 6-bar
     body leaves only 2 wheel bars)."""
     with pytest.raises(AssertionError, match="wheel"):
-        phase_spans(home_key="C", body_end=6, key_journey=[(1, "C")])
+        phase_spans(home_key="C", body_end=6, key_journey=[(1, "C")], content_rng=_RNG())
 # --- pure spanning-geometry checks (fortspinnung_rework.md) ---------------
 
 def check_wheel_spans_are_key_aligned():
@@ -53,7 +78,7 @@ def check_wheel_spans_are_key_aligned():
     carries a from_key that disagrees with key_at_bar for part of its bars."""
     journey = [(1, "Am"), (13, "Em"), (28, "Am")]
     secs = _wheel_spans(
-        wheel_start=5, body_end=33, key_journey=journey, bass_idiom=BASS_IDIOM_DEFAULT)
+        wheel_start=5, body_end=33, key_journey=journey, bass_idiom=BASS_IDIOM_DEFAULT, home_key="Am", content_rng=_RNG())
     assert {s.from_key for s in secs} == {"Am", "Em"}, [s.from_key for s in secs]
     for s in secs:
         bars_keys = {key_at_bar(key_journey=journey, bar=b)
@@ -64,7 +89,7 @@ def check_wheel_splits_long_regions_for_carrier_swap():
     figure TRADES hands (the A1 echange-de-mains) instead of one 'same idiom' monolith. Both
     leads appear. Falsifiable: a 29-bar one-key wheel staying one soprano span (the old body)."""
     secs = _wheel_spans(
-        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_DEFAULT)
+        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_DEFAULT, home_key="Am", content_rng=_RNG())
     assert len(secs) >= 5, len(secs)
     assert all(s.bars <= _MAX_SWAP_BARS for s in secs), [s.bars for s in secs]
     assert {s.lead_role for s in secs} == {"soprano", "bass"}, [s.lead_role for s in secs]
@@ -74,7 +99,7 @@ def check_pedal_leap_is_one_calm_interior_relief():
     pedal_leap riding all spans (the boring-follower audition), the relief on the terminal-V
     span, or a bass-led relief (a wide leap, not the calm eye of the storm)."""
     secs = _wheel_spans(
-        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_PEDAL_LEAP)
+        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_PEDAL_LEAP, home_key="Am", content_rng=_RNG())
     relief = [s for s in secs if s.bass_idiom == BASS_IDIOM_PEDAL_LEAP]
     assert len(relief) == 1, [s.bass_idiom for s in secs]
     assert relief[0].lead_role == "soprano", relief[0]
@@ -84,7 +109,7 @@ def check_bass_idiom_none_has_no_relief():
     """With bass_idiom 'none' every span rides the active bass -- no pedal_leap relief at all
     (the interesting follower). Falsifiable: a relief appearing without the idiom on."""
     secs = _wheel_spans(
-        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_DEFAULT)
+        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_DEFAULT, home_key="Am", content_rng=_RNG())
     assert all(s.bass_idiom == BASS_IDIOM_DEFAULT for s in secs), [s.bass_idiom for s in secs]
 def check_swap_roles_hold_the_prior_lead_on_a_short_span():
     """A span shorter than the trade minimum holds the prior lead (a trade needs room, D005);

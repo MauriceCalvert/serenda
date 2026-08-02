@@ -4,11 +4,20 @@ sounding, how consonant the interval is, and the D013 veto both second voices co
 Split out of figuration_spun_cell (M008). The held support (figuration_spun_support),
 the moving peer (figuration_spun_peer) and the suspension support
 (figuration_spun_suspension) each choose their next pitch differently -- that is the
-one axis the textures differ on -- but they all judge a candidate the SAME way: read
-the figure note sounding under it, rank the interval, then refuse anything that adds a
+one axis the textures differ on -- but they all judge a candidate the SAME way: find the
+figure's bar extreme, keep to their own side of it and a ruled gap clear of it, read the
+figure note sounding under it, rank the interval, then refuse anything that adds a
 parallel perfect. That shared judgement is this module, so the three textures cannot
 drift into three readings of one law (L017: ONE parallel authority, the checker's own
 find_pair_parallels, never a hand-rolled attack-sampled copy -- the leak of #0163).
+
+They HAD drifted, on exactly that axis (#0264). The bar-extreme and the own-side test were
+written out in each texture -- three and four copies -- and the ruled clearance beyond them
+existed in ONE texture and in ONE direction, so a bass-led dialogue's peer could sit three
+semitones over the figure and sustain there. Bob found it blind, in both readings of an A/B,
+and named the cause: "whatever chooses the octave is not looking at what the other hand is
+doing that bar." ``figure_clear_midi`` / ``on_own_side`` / ``clears_the_figure`` are that one
+question, asked once.
 
 Determinism (A005): pure functions of the notes handed in; no RNG.
 """
@@ -17,6 +26,7 @@ from fractions import Fraction
 
 from checker.piece_checker import find_pair_parallels
 from common.constants import (
+    FIGURATION_SUPPORT_CLEARANCE,
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_PERFECT_SEMITONE_CLASSES,
 )
@@ -48,6 +58,49 @@ def _fig_sounding(*, fig_notes: list[RawNote], onset: Fraction) -> int:
             break
         cur = m
     return cur
+
+
+def figure_clear_midi(*, fig_notes: list[RawNote], fig_is_upper: bool) -> int:
+    """The figure's whole-bar EXTREME -- its lowest note when it leads high, its highest when
+    it leads low. The second voice must stay on its own side of this, not merely of the figure
+    note sounding with it, or a held note is crossed the moment the figure's rotation sweeps
+    past it (L004). Three textures each computed this line for themselves; it is one fact
+    about the bar, so it is computed once (A007)."""
+    pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
+    return min(pitches) if fig_is_upper else max(pitches)
+
+
+def on_own_side(*, midi: int, clear_midi: int, fig_is_upper: bool) -> bool:
+    """Whether a second-voice pitch is on its OWN side of the figure's bar extreme -- strictly
+    below when the figure leads high, strictly above when it leads low. This is L004 and
+    nothing more: it admits a semitone. The four spun textures each carried their own copy of
+    this expression, which is how they came to disagree about what sits above it
+    (``clears_the_figure``)."""
+    return (midi < clear_midi) if fig_is_upper else (midi > clear_midi)
+
+
+def clears_the_figure(*, midi: int, clear_midi: int, fig_is_upper: bool) -> bool:
+    """Whether a second-voice pitch opens the full RULED gap on its own side of the figure's
+    bar extreme -- not merely clearing it (``on_own_side``) but clearing it audibly.
+
+    ONE authority since #0264, and the finding's real mechanism. A held note a tone away from
+    thirty-two re-articulations a bar is not heard as a voice, it is heard as part of the churn:
+    on a plucked keyboard it has largely decayed before the next attack, so a line inside the
+    figure's own octave "is a shape you can see and cannot hear" (Bob, blind A/B, 2026-08-01).
+    Only the HELD support asked this question, and only under a bass-led figure. The moving peer
+    and the suspension support never asked it at all -- which is why the collision Bob then found
+    blind, twice, was in a bass-led ``spun_dialogue`` bar whose peer sat three semitones over the
+    figure's own bar maximum and held there. Measured after the fact on that exact bar
+    (``prelude_fortspinnung`` Dm/1000 bar 13): peer 65 against a figure reaching 62.
+
+    The locked parallel shadow (``figuration_spun_parallel``) is deliberately NOT a caller: it
+    partners the figure at a fixed diatonic SIXTH, which already meets this gap by construction,
+    and widening it would destroy the idiom rather than protect it.
+
+    A PREFERENCE everywhere it is consulted -- ranked, never a filter -- so a bar whose compass
+    leaves no clear candidate still sounds rather than asserting."""
+    gap: int = clear_midi - midi if fig_is_upper else midi - clear_midi
+    return gap >= FIGURATION_SUPPORT_CLEARANCE
 
 
 def _consonance_rank(interval: int) -> int:
