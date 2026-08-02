@@ -39,6 +39,11 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   key-arrival alignment, register fitting, the seam context and the realisation gate with its
   register-collision scoring.
 - `figuration_variety.py` — the per-piece figuration variety draw.
+- `figure_register_trajectory.py` — the per-bar figure register: which OCTAVE each bar's figure
+  sits in, stated as an exact target so the seat has no choice left to make (L025). Absolute-bar
+  indexed over the whole piece, so the line is continuous across span boundaries by construction;
+  it replaced a proximity re-octave applied after the notes existed (#0229). Its docstring records
+  the measured ceiling of the lever, which is small — read it before driving anything from it.
 
 ## Outputs
 

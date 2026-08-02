@@ -156,3 +156,40 @@ once a flat outcome cannot be traced to which one failed.
 
 Note the phase-1 contract this must not break: `measure_tension` reads the NOTES and nothing
 else. Step 3 may drive whatever it likes; step 4 may not read the plan.
+
+## 2026-08-02 -- phase 2's REGISTER carrier now has a seam, and a measured ceiling on what it can carry
+
+The operator's phase-2 ruling names registral ascent and onset density as the two carriers. The
+register half now has somewhere to be driven from: `planner.figure_register_trajectory` states a
+per-bar figure register for the whole piece, absolute-bar indexed, and it is authoritative at the
+seat (#0229). Adding an arc term is a change to what that module's per-bar HOME says, not a new
+mechanism -- which is the cheapest shape phase 2 could have asked for.
+
+It was deliberately NOT driven from the arc in the same commit, on this finding's own reasoning:
+with two things moving at once a flat outcome cannot be attributed to which one failed. The
+register carrier's first job was to stop moving at random before it is asked to move on purpose.
+
+**But phase 2 should know the ceiling before it spends effort here**, because it was measured
+while building the seam. 874 spun bars over 36 pieces, on the seat's own chosen root:
+
+* the register target owns only the seat's OCTAVE. Its per-bar median move is **5.00 semitones at
+  every leash setting and under a globally optimal, unleashed choice**, because 5 semitones is
+  the falling-fifths root motion the figure is anchored to -- and that motion is the harmonic
+  PLAN's, not the seat's (see
+  [#0265](0265-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md), which
+  means a registral carrier is partly hostage to the progression the piece is built on);
+* two seats fall inside a +-7 leash on only **15.2%** of bars, exactly one on 66.7%, and none on
+  18.1% where the compass decides outright. So a bar-by-bar registral ascent has an octave of
+  granularity and, most bars, no choice to exercise;
+* and a rule that takes the freedom it does have -- letting the register climb away from its home
+  -- costs a home spread of 7.93 semitones against 4.85. That is the span-centred seat the blind
+  ear refused twice on #0244 ("the section has no foundation"), reached from a different
+  direction.
+
+So registral ascent as a tension carrier is available in ONE currency: a deliberate octave EVENT
+at a form point, roughly once per phase. It is not available as a gradual per-bar climb, and a
+phase-2 design that assumes a smooth register ramp will measure flat for reasons that have
+nothing to do with the arc. `scorer.tension_measure` (phase 1) reads registral ascent off the
+emitted notes and will report exactly that, which is what phase 1 was built for.
+
+Unchanged otherwise; steps 2-3 remain, and the density carrier is untouched.

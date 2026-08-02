@@ -85,6 +85,7 @@ for that family.
 | `pair_rules.md` | Consolidated pair constraints (hard/soft/preference) |
 | `exordium_design.md` | Opening section design, answer intervals, recipes |
 | `pitch_realization.md` | Pitch pipeline: tessitura, voice separation, octave placement |
+| `harmonic_grammar_campaign.md` | The fifths-fabric rework: measurements, analysis gates, build order, checks |
 
 ---
 

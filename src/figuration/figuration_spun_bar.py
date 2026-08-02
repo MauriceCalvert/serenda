@@ -8,9 +8,11 @@ live here:
   * WHICH per-bar builder -- a develop span rides the cell as a rosalia (the marching
     diatonic sequence), a state span rotates it round the bar's chord, and an elaborate
     span additionally breathes (a per-bar rhythm variant). Declarative dispatch (A001).
-  * WHICH OCTAVE -- a rigid whole-octave shift toward the previous bar's close, so the
-    figure register threads across bar and span seams instead of re-opening two octaves
-    away (finding 0175).
+
+WHICH OCTAVE was the module's second responsibility and is no longer its business at all: the
+octave is the PLANNER's, named per bar as an exact register target
+(``planner.figure_register_trajectory``) and read by the seat. See the note where the old
+proximity repair stood.
 
 Determinism (A005): integer arithmetic keyed on the bar index (V001); no RNG.
 """
@@ -63,32 +65,13 @@ def _bar_fig_notes(
     )
 
 
-def _thread_bar_octave(
-    *, fig_notes: list[RawNote], prev_last_midi: int | None, inst_low: int, inst_high: int,
-) -> list[RawNote]:
-    """Octave-shift a bar's WHOLE figure toward *prev_last_midi* so the seam leap (the previous
-    bar's last figure note -> this bar's first) is at most an octave -- a continuous figure-register
-    thread (finding 0175). The support voice already threads (its prev_pos + _SUPPORT_BAND); the
-    figure had neither thread nor band, so a bar that swept low was followed by one re-opening high
-    (a >2-octave leap at the bar/span seam). The shift is a RIGID whole-octave transposition
-    (+12 semitones == +7 diatonic positions, degree-preserving), so the cell's shape, rhythm and
-    harmony are untouched -- only the octave the bar sits in moves; it is bounded to keep the whole
-    bar born in compass. Deterministic (A005): integer arithmetic, no RNG. prev_last_midi None
-    (a span's first bar today) leaves the bar unshifted -- its natural seat is the opening reference."""
-    if prev_last_midi is None or not fig_notes:
-        return fig_notes
-    first_midi: int = fig_notes[0][2]
-    lo: int = min(m for _o, _d, m, _g in fig_notes)
-    hi: int = max(m for _o, _d, m, _g in fig_notes)
-    diff: int = prev_last_midi - first_midi
-    # nearest whole octave (round half away from zero); // floors, so truncate toward zero by sign
-    k_ideal: int = (diff + 6) // 12 if diff >= 0 else -((-diff + 6) // 12)
-    k_min: int = -((lo - inst_low) // 12)                        # ceil((inst_low - lo)/12)
-    k_max: int = (inst_high - hi) // 12                          # floor((inst_high - hi)/12)
-    if k_min > k_max:                                            # bar taller than compass (born-in guard)
-        return fig_notes
-    k: int = max(k_min, min(k_max, k_ideal))
-    if k == 0:
-        return fig_notes
-    shift: int = 12 * k
-    return [(o, d, m + shift, g) for o, d, m, g in fig_notes]
+# ``_thread_bar_octave`` lived here: it measured the gap to the previous bar's closing pitch in
+# whole octaves and transposed the whole bar by that many, to keep the figure's register from
+# re-opening two octaves away (finding #0175). It broke all four clauses of L025 in nine lines
+# -- proximity, prior pitch, register bounds, a place_near equivalent -- and it was an illegal
+# fixer besides (CLAUDE.md: "any function that 'fixes' things is illegal; fix at source").
+# DELETED (#0229, operator ruling 2026-08-01: "the repair IS the root cause"). The continuity it
+# faked from rendered pitches is now stated by the planner before a note exists, as an exact
+# per-bar octave (``planner.figure_register_trajectory``), read through the seat's own
+# ``fig_register_target``. ``workflow/tools/lawcheck/check_l025`` was written against this
+# function by name and must now report this module clean.

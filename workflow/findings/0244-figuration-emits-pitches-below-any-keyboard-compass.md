@@ -308,3 +308,56 @@ accepted without comment. An octave was tried first and refused on the same evid
 lifts lines that were already clear, breaking a descending sequence at its seam and spending
 the piece's ceiling mid-episode. 6 of 36 pieces move, all bass-led spans, hard faults
 unchanged at 23, and the piece whose descent Bob preferred is byte-identical.
+
+## 2026-08-02 -- the trajectory is BUILT and this finding's own repro is UNCHANGED
+
+[#0229](0229-spun-seat-ignores-the-planned-register-trajectory.md)'s last route -- the planner-
+stamped per-bar register trajectory this finding said was "the only shape that answers a drift
+without moving the span's home" -- is built and shipped. Run against this finding's repro
+(movement 1564, Cm, seed 42, 32 bars, `spun_dialogue`) it changes nothing:
+
+```
+bar 17  A#1  midi 34  1/16   bar 19  A#1 34 / G#1 32 / A#1 34
+lower voice range 32..62
+```
+
+Byte-identical to the reported reading. Across the wider sweep the same mechanism does move the
+population -- running notes below MIDI 41 go 84 -> 63 over 36 pieces and the lowest running note
+31 -> 33 -- but not these four notes, and the reason is measurable rather than mysterious.
+
+### Why a trajectory cannot answer this drift after all
+
+The drift this finding traced is a descent of about five semitones below the bass figure's home
+as the seat follows the chord root down the falling-fifths circle. **That excursion is INSIDE any
+leash wide enough to offer a choice at all.** The trajectory's rule is "take the octave nearest
+the previous bar's, among those within the leash of home", so where the drift stays inside the
+leash, continuity actively PRESERVES it -- correctly, by its own contract. The only rule that
+would pull those bars back up is "take the octave nearest home", which is the argmin already
+shipped.
+
+The measurement behind that (874 spun bars, 36 pieces, the engine's own seat window): two seats
+fall inside the +-7 leash on 15.2% of bars, exactly one on 66.7%, and none on 18.1% where the
+compass decides outright. There is not enough freedom in the octave grid to re-octave a
+five-semitone drift, because five semitones is not an octave.
+
+Which is the same wall from the other side: this finding's own note that the four notes are "a
+DRIFT, not a height" is right, and the drift is a WITHIN-OCTAVE motion. A register target owns
+only the octave. Measured over the same sweep, our within-octave residual is 3.31 semitones a bar
+against Bach's 2.25, and the seat's median per-bar move is 5.00 semitones at every leash setting
+AND under a globally optimal, unleashed octave choice -- because 5 semitones is the falling-fifths
+root motion itself.
+
+**So this finding now joins #0229 in pointing at [#0265](0265-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md):**
+the register is the HARMONIC PLAN's root motion. Our roots move by a fifth on 66% of bars
+against Bach's 19% (`vHarmony`, one root per bar), and a root-anchored figure's per-bar register
+move IS that motion folded into the octave -- which predicts both sides' measured register with
+no free parameters. The falling-fifths circle this finding traced under bar 19 is therefore not
+the seat following the harmony down; it is the harmony itself, and it is not reachable from a
+register target.
+
+Stays **open**, now with its last proposed mechanism built and measured rather than pending. Note
+for whoever takes it next: Bob named this piece's own opening bass -- B1 (35), D2, E2, F2 -- as
+the foundation the raised reading threw away, and Bach's WTC preludes put 165 running notes below
+MIDI 41 with a lowest of 35. A running baroque bass genuinely visits this register. The complaint
+is that these four notes CAMP there at speed, which is a question about the line's shape, not
+about a floor.

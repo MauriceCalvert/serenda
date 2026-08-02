@@ -11,6 +11,11 @@ This module owns the per-bar register primitives the whole family shares:
 ``_root_degree_in_frame(slot, frame_key)``
     The slot chord's root as a 1-based degree of *frame_key*'s natural scale.
 
+``octave_seats(...)``
+    Every octave that seats a voice's chord root with its figure span on the
+    instrument -- the complete choice set, which the planner walks to author a
+    per-bar register trajectory (#0229) and the seat argmins over.
+
 ``_voice_octave(...)``
     The octave placing a voice's chord root nearest a register target while
     keeping its figure span on the instrument.
@@ -67,6 +72,40 @@ def _root_degree_in_frame(slot: HarmonicSlot, frame_key: str) -> int:
     )
 
 
+def octave_seats(
+    root_degree: int,
+    frame_key: str,
+    max_offset: int,
+    inst_low: int,
+    inst_high: int,
+) -> tuple[tuple[int, int], ...]:
+    """Every ``(octave, root MIDI)`` that keeps the whole figure
+    (root .. root+*max_offset*) on the instrument -- the seat's COMPLETE choice set,
+    in ascending octave order.
+
+    The choice set is the thing L025 says belongs to the caller. ``_find_octave``
+    below takes the member nearest a target, which is a per-bar argmin to a constant
+    and therefore an accident of the chord root's pitch class; the PLANNER
+    (``planner.figure_register_trajectory``) instead walks this set once per bar and
+    states the winner as an exact target, so the octave is authored rather than
+    emergent (#0229). Both read the same set, so the plan and the seat can never
+    disagree about what was available (A007)."""
+    root_pc, mode = parse_key(key=frame_key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    out: list[tuple[int, int]] = []
+    for o in range(0, 9):
+        base_pos: int = o * 7 + (root_degree - 1)
+        root_midi: int = diatonic_pos_to_midi(
+            pos=base_pos, root_pc=root_pc, scale=scale,
+        )
+        top_midi: int = diatonic_pos_to_midi(
+            pos=base_pos + max_offset, root_pc=root_pc, scale=scale,
+        )
+        if root_midi >= inst_low and top_midi <= inst_high:
+            out.append((o, root_midi))
+    return tuple(out)
+
+
 def _find_octave(
     root_degree: int,
     frame_key: str,
@@ -80,25 +119,13 @@ def _find_octave(
     or None if no octave fits. The shared search the THROWING seat
     (``_voice_octave``) and the NON-throwing seatability gate (``voice_base_fits``)
     both consume, so a draw-time seat check can never disagree with the render
-    seat it predicts (A007)."""
-    root_pc, mode = parse_key(key=frame_key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    best_oct: int | None = None
-    best_dist: int | None = None
-    for o in range(0, 9):
-        base_pos: int = o * 7 + (root_degree - 1)
-        root_midi: int = diatonic_pos_to_midi(
-            pos=base_pos, root_pc=root_pc, scale=scale,
-        )
-        top_midi: int = diatonic_pos_to_midi(
-            pos=base_pos + max_offset, root_pc=root_pc, scale=scale,
-        )
-        if root_midi < inst_low or top_midi > inst_high:
-            continue
-        dist: int = abs(root_midi - target_midi)
-        if best_dist is None or dist < best_dist:
-            best_dist, best_oct = dist, o
-    return best_oct
+    seat it predicts (A007). Ties keep the LOWER octave, as the linear scan did."""
+    seats: tuple[tuple[int, int], ...] = octave_seats(
+        root_degree, frame_key, max_offset, inst_low, inst_high,
+    )
+    if not seats:
+        return None
+    return min(seats, key=lambda s: (abs(s[1] - target_midi), s[0]))[0]
 
 
 def _voice_octave(

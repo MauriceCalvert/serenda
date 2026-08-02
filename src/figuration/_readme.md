@@ -25,8 +25,10 @@ together:
 - The shared engine: `figuration_spun_gesture.py` (the span orchestrator every family
   walks its bars through), `figuration_spun_seat.py` (where the two lines sit, and the
   draw-time gate that predicts it), `figuration_spun_bar.py` (which builder draws one
-  bar's figure, and the octave it lands in), `figuration_spun_carry.py` (the seam context
-  the cross-boundary parallel veto reads).
+  bar's figure), `figuration_spun_carry.py` (the seam context the cross-boundary parallel
+  veto reads). The OCTAVE a bar lands in is not decided in this package at all: the planner
+  states it per bar (`planner.figure_register_trajectory`) and the seat reads it through
+  `fig_register_target` (#0229, L025 — the octave belongs to the caller).
 - The FIGURE: `figuration_spun_cell.py` (the cell tiled and rotated through one bar) and
   `figuration_spun_rosalia.py` (the same cell marched as a diatonic sequence — develop).
 - The SECOND voice: `figuration_spun_vertical.py` (what sounds against the figure, how

@@ -2,47 +2,20 @@
   item 1  applied-dominant V/V bloom on the descending-fifths sequence,
   item 2  the strong-beat figure snaps to a chord tone (no unprepared dissonance),
   item 3  the sequence spans lean into suspensions (support resolves down),
-  item 4  finding 0175: the spun figure is register-threaded across span seams,
 plus the cross-relation the V/V raised third would make against a natural-third drone.
 
-The pure helpers (_thread_bar_octave, _snap_to_chord_tone) are unit-tested directly (fast);
-the piece-level invariants go through compose (the real gate, as the elaboration tests do)."""
-from fractions import Fraction
+Item 4 (finding 0175, "the spun figure is register-threaded across span seams") lived here as
+three unit checks on ``_thread_bar_octave``. That function is deleted (#0229: it inferred the
+octave from the previous bar's rendered pitch, which L025 forbids), and the property it was
+tested for is now a PLANNER property -- see figure_register_trajectory_test.py, where it is
+asserted on the plan rather than on a repair applied after the notes exist.
+
+The pure helper (_snap_to_chord_tone) is unit-tested directly (fast); the piece-level
+invariants go through compose (the real gate, as the elaboration tests do)."""
 from types import SimpleNamespace
 
 from driver import compose
 from figuration.figuration_spun_cell import _snap_to_chord_tone
-from figuration.figuration_spun_bar import _thread_bar_octave
-
-_S: Fraction = Fraction(1, 16)
-
-
-# --- item 4: the octave-clamp helper (pure, deterministic) --------------------------------
-
-def check_thread_octave_clamps_a_high_reopen_toward_the_previous_note():
-    """A bar re-opening 19 st above the previous bar's last note is octave-shifted toward it so the
-    seam is at most an octave, by a RIGID whole-octave transposition (shape-preserving). Falsifiable:
-    the un-threaded figure (prev None) leaves the 19 st leap; a non-octave shift would change intervals."""
-    bar = [(Fraction(0), _S, 79, 1), (_S, _S, 76, 6), (2 * _S, _S, 72, 3)]   # opens on 79 (G5)
-    shifted = _thread_bar_octave(fig_notes=bar, prev_last_midi=60, inst_low=36, inst_high=96)
-    assert abs(shifted[0][2] - 60) <= 12, f"seam {abs(shifted[0][2] - 60)} st > octave"
-    shifts = {m - o for (_o1, _d1, o, _g1), (_o2, _d2, m, _g2) in zip(bar, shifted)}
-    assert len(shifts) == 1 and next(iter(shifts)) % 12 == 0, f"not a rigid octave shift: {shifts}"
-    assert [g for _o, _d, _m, g in shifted] == [1, 6, 3], "degrees (shape) preserved"
-
-
-def check_thread_octave_is_a_noop_without_a_previous_note():
-    """A span's first bar (prev None) keeps its natural seat -- the opening reference."""
-    bar = [(Fraction(0), _S, 79, 1)]
-    assert _thread_bar_octave(fig_notes=bar, prev_last_midi=None, inst_low=36, inst_high=96) == bar
-
-
-def check_thread_octave_respects_the_compass():
-    """The clamp never shifts a note out of the instrument compass: a bar that cannot drop an octave
-    without falling below inst_low is left where it is (born-in-compass beats seam-continuity)."""
-    bar = [(Fraction(0), _S, 60, 1), (_S, _S, 55, 6)]   # lo 55; a -12 shift -> 43 < inst_low 48
-    shifted = _thread_bar_octave(fig_notes=bar, prev_last_midi=36, inst_low=48, inst_high=96)
-    assert [m for _o, _d, m, _g in shifted] == [60, 55], "compass forbids the down-shift -> unchanged"
 
 
 # --- item 2: the strong-beat chord-tone snap (pure) ---------------------------------------

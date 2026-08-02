@@ -259,3 +259,12 @@ Two gates, in order:
 - **It does not claim grammar can be extracted.** Stages 3–6 make the scaffold better-grounded
   and make it composable. The surface figures are still authored, and the ear is still the only
   oracle for whether they are any good.
+
+## What consumes this plan
+
+[harmonic_grammar_campaign.md](harmonic_grammar_campaign.md) — the rework of the figuration
+genres' harmonic fabric (operator ruling 2026-08-02: *"all the others are endless circles of
+fifths, these need to be reworked from the ground up"*). It waits on Stage 0 and needs the
+cadence, key-area and function layers this plan repairs; its section 2.2 records what those
+layers measure today and cites #0255, #0257 and #0258 as the reader-side account of the same
+defect.

@@ -33,13 +33,11 @@ _REACH_CUSHION: int = 2
 # register-continuous into the GATHER's high figure re-entry (no phase-seam physical leap).
 _BASS_LED_SUPPORT_LIFT: int = 12
 
-# Semitones a DEVELOP span shifts the figure SEAT so its within-bar march has room in the right
-# direction and stays in a singing register (operator ear 2026-07-15: a descend that opens at the
-# mid-register chord root "immediately goes far too low"). A descend opens an octave HIGH (near
-# C5) and marches down into the middle; an ascend opens an octave LOW and climbs. voice_base_pos
-# clamps a lift that would exit the compass, so this never overshoots. A state span (not in the
-# table) keeps its register target, so spun_gesture / wtc_prelude are byte-unchanged.
-_DEVELOP_SEAT_LIFT: dict[str, int] = {"descend": 12, "ascend": -12}
+# The DEVELOP opening lift ("a descend opens an octave HIGH and marches down into the middle",
+# operator ear 2026-07-15) used to be added to the register target HERE. It moved to
+# ``planner.figure_register_trajectory._DEVELOP_HOME_LIFT`` (#0229 fix-direction item 3): with
+# the planner naming an EXACT octave, a second lift inside the seat would double-count it, and
+# "this descend span opens high" is a plan decision, so it is planned (A005).
 
 
 def _cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:
@@ -86,15 +84,13 @@ def _fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, 
 
 def _bar_bases(
     *, slot, spec: FigurationSpec, bar: int, roles: SpanRoles, frame_key: str,
-    fig_inst, sup_inst, up: int, down: int, develop: "str | None",
+    fig_inst, sup_inst, up: int, down: int,
 ) -> tuple[int, int]:
     """Seat the figure root and the support root for one bar's chord, each near its
     register role's target (finding #0072). The figure seat only reserves the ROOT
     anchor's own cell -- its up-reach above and, via a raised floor, its down-reach below,
     each plus the snap cushion -- so the seating window stays wide; the higher rotation
     anchors (third, fifth) are kept in compass by rotation_anchors itself, not the seat.
-    A DEVELOP span shifts the figure target by ``_DEVELOP_SEAT_LIFT`` so a descend opens high
-    and marches down (an ascend the mirror); a state span keeps the plain target.
 
     The target is the PER-BAR one (#0229). This read `roles.fig_target` directly -- a module
     constant, so every bar of every piece was seated at one fixed height and the seat had no
@@ -106,11 +102,20 @@ def _bar_bases(
     overruled), and it is continuous ACROSS span boundaries by construction, because
     `register_targets` is indexed by ABSOLUTE bar over the whole piece.
 
-    With no trajectory drawn it returns `roles.fig_target`, so this is byte-identical until a
-    planner stamps one.
+    Where a trajectory is stamped the target is EXACT -- the planner names the root MIDI of
+    the octave it chose, so ``voice_base_pos``'s argmin has a zero-distance winner and no
+    decision left to make. That is L025's "the caller owns the octave" honoured at the one
+    place the octave is actually decided.
     """
-    fig_target: int = (fig_register_target(spec=spec, roles=roles, bar=bar)
-                       + _DEVELOP_SEAT_LIFT.get(develop, 0))
+    assert spec.spun_develop is None or (
+        spec.gait_variant is not None and spec.gait_variant.register_targets), (
+        f"span at bar {spec.start_bar} sets spun_develop={spec.spun_develop!r} but carries no "
+        f"register trajectory. The develop opening lift is planned now "
+        f"(planner.figure_register_trajectory._DEVELOP_HOME_LIFT), not added in the seat, so a "
+        f"develop span without a trajectory would open at the plain target and march from the "
+        f"wrong end. Stamp plan_figure_register on every span in the model's build_spans."
+    )
+    fig_target: int = fig_register_target(spec=spec, roles=roles, bar=bar)
     max_offset, seat_low, seat_high = _fig_seat_window(fig_inst=fig_inst, up=up, down=down)
     fig_base: int = voice_base_pos(
         slot=slot, frame_key=frame_key, target_midi=fig_target,
