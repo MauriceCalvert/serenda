@@ -173,7 +173,7 @@
 # nine new words: fughetta, variation, siciliano, loure, chaconne, forlane, badinerie,
 # rejouissance and polonaise.
 #
-# CHECK IT: `tools\corpus\catalogue_agreement_cli.py` reports both halves without a
+# CHECK IT: `tools\corpus\catalogue_agreement.cmd` reports both halves without a
 # rebuild -- whether every ordinal the corpus encodes for a completely enumerated work has
 # a record, and what movement-genre coverage the next rebuild would produce.
 #

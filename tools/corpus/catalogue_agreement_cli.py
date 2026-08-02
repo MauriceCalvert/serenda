@@ -1,7 +1,14 @@
 """Check `bach_catalogue.yaml` against the corpus, and project the coverage it would give.
 
-    <checkout>\\.venv\\Scripts\\python.exe tools\\corpus\\catalogue_agreement_cli.py
+Invoke it through its WRAPPER, never as a bare script:
+
+    tools\\corpus\\catalogue_agreement.cmd
         [--catalogue docs/Tier6_Reference/bach_catalogue.yaml] [--corpus <dir>] [--db canonical.db]
+
+The wrapper exists for the reason `analyse.cmd` and `build_canonical.cmd` do: this module
+imports `analysis` and `corpus`, which resolve only through the checkout's editable install
+(pyproject.toml), so a bare `python tools\\corpus\\catalogue_agreement_cli.py` dies on
+`ModuleNotFoundError: No module named 'analysis'` whatever directory it is run from.
 
 Two answers, because authoring a movement record raises two questions and they have
 different failure modes:

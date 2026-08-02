@@ -760,7 +760,7 @@ the fix belongs in `docs/Tier6_Reference/bach_catalogue.yaml`, at source.
 
 **The 2026-08-02 authoring pass did exactly that**, and the catalogue now enumerates movements
 for 290 of its 1,497 works (730 records, 686 with a genre) against the 162/356/353 it carried
-before. Measured with `tools\corpus\catalogue_agreement_cli.py`, which projects the join
+before. Measured with `tools\corpus\catalogue_agreement.cmd`, which projects the join
 without a rebuild, the next rebuild will take movement genre from **192 to 523 of 1,322
 (39.6%)** and the vocabulary from 26 strings to 35 — `prelude` 16 → 100 (all 48 WTC preludes,
 both books), `fugue` 2 → 101, `fantasia` 1 → 12, and nine new dances and forms (`fughetta`,

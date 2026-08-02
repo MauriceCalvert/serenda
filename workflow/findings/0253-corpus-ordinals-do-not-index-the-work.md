@@ -17,8 +17,12 @@ Written while authoring movement genres into `bach_catalogue.yaml`. The catalogu
 movement's position in the work sends a genre to the wrong music. The new checker is
 
 ```bash
-SERENDA_CORPUS=<main>/corpus .venv/Scripts/python.exe tools/corpus/catalogue_agreement_cli.py
+tools\corpus\catalogue_agreement.cmd
 ```
+
+Run from the MAIN CHECKOUT; from a worktree set `SERENDA_CORPUS` first. The `.cmd` picks the
+checkout's own interpreter -- a bare `python` has no editable install and cannot import
+`analysis` or `corpus`.
 
 `src/corpus/tools/canonical/catalogue_agreement.py` + `tests/corpus/catalogue_agreement_test.py`
 (9 checks, each building the fault it names). Its rule: **every ordinal the corpus encodes
@@ -170,5 +174,5 @@ current certify is GREEN with all of this present, so it is also a gap in the ga
 4. **a marker window count may not exceed the catalogue's movement count for a completely
    enumerated work.** Rejects the BWV 995 eight-window split against six records.
 
-`tools/corpus/catalogue_agreement_cli.py` already gates (4)'s consequence from the catalogue
+`tools\corpus\catalogue_agreement.cmd` already gates (4)'s consequence from the catalogue
 side and is the falsifiable check shipped with this finding.
