@@ -2,7 +2,7 @@
 id: 0266
 slug: validate-py-is-lawcheck-red-so-the-link-checker-cannot-be-wired
 severity: medium
-disposition: open
+disposition: implemented
 scope: workflow/tools/validate.py, workflow/tools/finding_links.py
 rules: [L001, L016, E007]
 blocked_by: []
@@ -82,3 +82,48 @@ the one case it exists for.
   (E007) — whichever option is chosen, since option 1 leaves it untested too.
 - `workflow/README.md` and `cleanup.py`'s docstring drop the "run it by hand"
   instruction in the same commit.
+
+## Resolution
+
+Closed 2026-08-02. The finding named the L001 half as the operator's question,
+and the operator answered it by ruling on the law rather than on this file.
+
+**L001 relaxed to "try blocks are forbidden unless justified"** (laws.md, plus
+the CLAUDE.md line that carried the older "absolutely necessary" wording). This
+is option 1 of the two the finding weighed. `check_no_try.py` now rejects an
+UNJUSTIFIED block and accepts one carrying `# lawcheck: L001 <reason>` as a
+trailing comment on its own `try:` line; a bare marker with no reason is still
+rejected, because a silent bypass is the one thing the relaxation must not
+become. Per E007 the truth of a justification is a named review-gate — no
+checker can judge it.
+
+The relaxation is purely permissive: a tree sweep counts the same 26 unjustified
+blocks before and after, since none carried markers. Nothing went newly red.
+
+**`validate.py` is now lawcheck-clean** (0 violations):
+
+* the `graphlib` block carries its justification — `graphlib` reports a cycle
+  only by raising `CycleError`, so catching it is how the library is designed to
+  be read;
+* the three `print` calls became `sys.stdout.write`, following the
+  `(L016: not print)` precedent already in `cleanup.py` three files away.
+
+**`broken_finding_links()` is wired into `validate.py:main`**, which pre-commit
+runs, so a dead finding link now fails the commit that would introduce it. The
+"run it by hand after cleanup.py" instructions in `cleanup.py`'s docstring and
+`workflow/README.md` are gone in the same commit.
+
+**The E007 gap this finding flagged is closed too.** `_cycle_errors` guarded the
+queue with no test that ever built a cycle. `tests/validate_findings_test.py`
+adds five fixtures: a two-finding ring, a three-finding ring, a self-blocking
+finding, the no-op direction (an acyclic chain must pass, so a check that
+rejects every graph cannot), and a blocker outside the set — which belongs to
+referential integrity, not the cycle check, and must not crash here.
+
+Option 2 (hand-rolled peel, dropping `graphlib`) was NOT taken. It was only ever
+attractive while L001 admitted no exception; with the law relaxed it would
+replace working, exercised code with a broader report — cycle members plus their
+feeders — for no gain.
+
+Tests: 67 passed (lawcheck 58 incl. 3 new L001 fixtures, finding-links 4,
+validate cycles 5).

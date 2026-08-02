@@ -1,6 +1,8 @@
 """Validate workflow finding files; exit non-zero on any hard violation."""
 from __future__ import annotations
 import graphlib
+import sys
+from finding_links import broken_finding_links
 from findings_lib import DISPOSITIONS, Finding, FindingStore, SEVERITIES
 
 IMPLEMENTED = "implemented"
@@ -12,7 +14,7 @@ def _cycle_errors(
 ) -> list[str]:
     """Return a one-item list naming a dependency cycle, or empty."""
     graph = {f.id: [b for b in f.blocked_by if b in present] for f in findings}
-    try:
+    try:  # lawcheck: L001 graphlib reports a cycle ONLY by raising CycleError
         graphlib.TopologicalSorter(graph).prepare()
     except graphlib.CycleError as exc:
         return [f"dependency cycle: {exc.args[1]}"]
@@ -49,18 +51,19 @@ def _structural_errors(
 
 
 def main() -> int:
-    """Run every check; print violations; return 1 if any, else 0."""
+    """Run every check; report violations; return 1 if any, else 0 (L016: not print)."""
     store = FindingStore()
     findings = store.all()
     present = {f.id for f in findings}
     errors = _structural_errors(store, store.spec_rule_ids())
     errors.extend(_cycle_errors(findings, present))
+    errors.extend(broken_finding_links())
     if not errors:
-        print(f"OK: {len(findings)} findings valid")
+        sys.stdout.write(f"OK: {len(findings)} findings valid\n")
         return 0
-    print(f"FAIL: {len(errors)} violation(s)")
+    sys.stdout.write(f"FAIL: {len(errors)} violation(s)\n")
     for msg in errors:
-        print(f"  - {msg}")
+        sys.stdout.write(f"  - {msg}\n")
     return 1
 
 
