@@ -14,7 +14,9 @@ from dataclasses import replace
 
 from common.constants import BASS_IDIOM_DEFAULT, BASS_IDIOM_PEDAL_LEAP
 from common.domain import FigurationSpec, GestureCell
+from planner.harmonic_grammar import DOMINANT_CLOSE, plan_grammar_progression
 from planner.key_planner import key_at_bar
+from rng import RngSource
 
 
 # Phase bar budgets. A SHORT Vordersatz head frames a long spinning wheel body; the
@@ -44,16 +46,20 @@ def _tiled(cell: tuple[int, ...], bars: int) -> tuple[int, ...]:
     return tuple(cell[i % len(cell)] for i in range(bars))
 
 
-def _wheel_progression(bars: int) -> tuple[int, ...]:
-    """The descending-fifths wheel over *bars*, phase-aligned so the LAST bar stands on
-    the dominant (degree 5): the wheel delivers V to the cadence stamp and never presents
-    the tonic as the terminal body bar (no premature resolution / double cadence, design
-    4.1). Earlier bars walk the wheel's stations (an interior tonic is the wheel's own
-    circle-of-fifths pass, not a cadence)."""
+def _wheel_progression(bars: int, *, key: str, rng: "RngSource") -> tuple[int, ...]:
+    """The wheel's roots over *bars*, walked by the grammar and closing on the DOMINANT: the
+    wheel delivers V to the cadence stamp and never presents the tonic as the terminal body bar
+    (no premature resolution / double cadence, design 4.1).
+
+    It was `_WHEEL_STATIONS` -- the full seven-station descending-fifths cycle -- phase-aligned so
+    the last bar landed on V. That made the ENTIRE wheel one unbroken circle chain, which is the
+    fabric the harmonic-grammar campaign measured and replaced: Bach's circle chains run a mean of
+    1.39 bars and 60.6% of his movements contain none at all, so a wheel-length chain is outside
+    the whole corpus. The wheel keeps its name and its job -- a long spinning developmental body
+    delivering V -- and stops being a single sequence to get there."""
     assert bars >= 1, f"wheel needs >= 1 bar, got {bars}"
-    n: int = len(_WHEEL_STATIONS)
-    last: int = n - 1  # index of the dominant (degree 5) in _WHEEL_STATIONS
-    return tuple(_WHEEL_STATIONS[(i - (bars - 1) + last) % n] for i in range(bars))
+    return plan_grammar_progression(
+        bars=bars, key=key, rng=rng, close=DOMINANT_CLOSE)
 
 
 def _span(
@@ -142,6 +148,7 @@ def _relief_index(placements: list[tuple[int, int, str]], roles: list[str]) -> i
 
 def _wheel_spans(
     *, wheel_start: int, body_end: int, key_journey: list[tuple[int, str]], bass_idiom: str,
+    home_key: str, content_rng: RngSource,
 ) -> list[FigurationSpec]:
     """The WHEEL as key-aligned, carrier-swapped spun_thread spans. The full descending-
     fifths progression is computed ONCE over the whole wheel (phase-aligned so its last degree
@@ -149,7 +156,8 @@ def _wheel_spans(
     on V (no premature tonic / double cadence). Most spans ride the DEFAULT active bass (the
     interesting follower, fix 3); when ``bass_idiom`` is pedal_leap ONE interior span carries
     it as a soprano-led sustained-pedal relief (the demotion, fix 3)."""
-    wheel: tuple[int, ...] = _wheel_progression(body_end - wheel_start + 1)
+    wheel: tuple[int, ...] = _wheel_progression(
+        body_end - wheel_start + 1, key=home_key, rng=content_rng)
     placements: list[tuple[int, int, str]] = _wheel_placements(
         wheel_start=wheel_start, body_end=body_end, key_journey=key_journey)
     roles: list[str] = _swap_roles(placements)
@@ -173,7 +181,7 @@ def _wheel_spans(
 
 def phase_spans(
     *, home_key: str, body_end: int, key_journey: list[tuple[int, str]],
-    bass_idiom: str = BASS_IDIOM_DEFAULT,
+    content_rng: RngSource, bass_idiom: str = BASS_IDIOM_DEFAULT,
 ) -> list[FigurationSpec]:
     """The phase-bank over body bars [1, body_end]: the HEAD (Vordersatz, home key) then the
     WHEEL as key-aligned carrier-swap spans following the modulating ``key_journey``. The
@@ -197,7 +205,7 @@ def phase_spans(
         family=_HEAD_FAMILY)]
     spans += _wheel_spans(
         wheel_start=wheel_start, body_end=body_end, key_journey=key_journey,
-        bass_idiom=bass_idiom)
+        bass_idiom=bass_idiom, home_key=home_key, content_rng=content_rng)
     # Contiguity + exact tiling of [1, body_end]: every span abuts the last from bar 1.
     bar: int = 1
     for sp in spans:

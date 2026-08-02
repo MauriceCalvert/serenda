@@ -463,8 +463,12 @@ class PeriodicModel(CompositionModel):
             replace(
                 fg,
                 gait_variant=variant,
+                # The grammar walks the interior now (campaign step 3). `cycle` -- one of
+                # GAIT_PROGRESSION_CYCLES drawn per piece -- was the minuet's harmonic-variety
+                # lever; the walk varies by seed on its own AND varies within the piece, which
+                # a per-piece cycle never could. The endpoint contract is unchanged.
                 progression=plan_figuration_progression(
-                    span_bars=fg.bars, cycle=cycle,
+                    span_bars=fg.bars, cycle=cycle, rng=content_rng, key=brief.home_key,
                 ),
                 drone_pitch=drone_pitch,
             )

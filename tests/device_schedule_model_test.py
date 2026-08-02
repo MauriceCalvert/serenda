@@ -9,7 +9,6 @@ from driver import compose
 
 from composition_model import MODELS, get_model
 from composition_model.device_schedule_geometry import key_journey, tile
-from device_schedule.device_isa import next_progression
 
 
 def _compose(genre: str = "prelude_fortspinnung", seed: int = 1000, home_key: str = "C"):
@@ -131,10 +130,26 @@ def check_R_is_the_length_knob():
     assert mean_len(0.3) < mean_len(0.95), "R must drive length: low R must be shorter than high R"
 
 
-def check_prog_advances_cursor():
-    # the fifths cursor lives in device_isa now (next_progression); it must advance so
-    # successive spans get a different harmonic phase (no literal repeat).
-    cur = [0]
-    a = next_progression(bars=3, cursor=cur)
-    b = next_progression(bars=3, cursor=cur)
-    assert cur[0] == 6 and a != b, f"cursor must advance so successive spans differ: {a} {b}"
+def check_successive_spans_get_different_harmony():
+    """The contract the fifths cursor used to carry, restated for what replaced it.
+
+    `next_progression` advanced a shared `_FIFTHS_CYCLE` cursor so successive spans got a
+    different harmonic PHASE -- no literal repeat. That cursor is gone (harmonic_grammar_campaign
+    step 3): the body's roots are planned once for the whole walk and sliced per device, so
+    successive spans differ because the walk moved on, not because a phase counter did.
+
+    Falsifiable on the same property, one layer up where it is now decided: no two adjacent spun
+    spans of the same length may carry the same progression. A regression to a tiled constant
+    (the old `_tiled(_SPIN_STATIONS, n)` shape) fails this immediately."""
+    r = _compose()
+    spans = [f for f in sorted(r.plan.figurations, key=lambda s: s.start_bar)
+             if f.spun_cell is not None]
+    assert len(spans) >= 3, f"need several spun spans to test, got {len(spans)}"
+    repeats = [(a.start_bar, b.start_bar, a.progression)
+               for a, b in zip(spans, spans[1:])
+               if len(a.progression) == len(b.progression)
+               and a.progression == b.progression]
+    assert not repeats, (
+        f"adjacent spun spans repeat their progression verbatim: {repeats}. Successive spans must "
+        f"get different harmony -- that is what the fifths cursor bought and what the planned "
+        f"walk must keep.")

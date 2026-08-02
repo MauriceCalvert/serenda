@@ -69,6 +69,7 @@ from figuration.melody_core.melody_head import (
     DEFAULT_GESTURE_VOCAB, GestureVocab, choose_head,
 )
 from planner.figure_register_trajectory import stamp_figure_register
+from planner.harmonic_grammar import OPEN_CLOSE, plan_grammar_progression
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
@@ -87,6 +88,10 @@ _SPUN_FAMILY: str = "spun_gesture"   # HEAD + the two SPIN spans spin the drawn 
 _PEDAL_FAMILY: str = "pedal"
 _DOMINANT_DEGREE: int = 5        # the GATHER pedal degree (the dominant pedal)
 _TONIC_DEGREE: int = 1           # the PEDAL degree (the tonic pedal) and head close
+# The SPIN departs from the subdominant -- the HEAD has just closed I-ii-V-I, so the body opens by
+# leaving the tonic it established rather than restating it. It is `STATIONS_SPIN`'s own first
+# degree, kept when the tiling behind it was replaced by the grammar.
+_SPIN_OPENING_DEGREE: int = 4
 
 
 def _tiled(cell: tuple[int, ...], bars: int) -> tuple[int, ...]:
@@ -120,10 +125,22 @@ def _pedal_span(
     )
 
 
-def _phase_spans(*, home_key: str, body_end: int) -> list[FigurationSpec]:
+def _phase_spans(
+    *, home_key: str, body_end: int, content_rng: "RngSource",
+) -> list[FigurationSpec]:
     """The phase-bank arch over body bars [1, body_end]: HEAD, two carrier-swapped SPIN
     spans, GATHER (dominant pedal), PEDAL (tonic pedal). The terminal cadence owns
-    [body_end + 1, total]."""
+    [body_end + 1, total].
+
+    The SPIN's roots come from the grammar now, not from `STATIONS_SPIN` tiled
+    (harmonic_grammar_campaign step 3). Measured over the 36-piece sweep, the tiled cycle took a
+    fifth on 0.598 of this genre's barlines against Bach's 0.178 and ran a mean chain of 2.42
+    bars against his 1.39. What the tiling asserted is kept as an explicit CONTRACT rather than
+    as a side effect of the constant: the spin withholds the TONIC for its whole length (so the
+    arch has somewhere to arrive) and closes nothing (it hands to the dominant PEDAL, not to a
+    cadence). The HEAD keeps its authored cadential cell -- a tonic prolongation is a structural
+    anchor, and prolongation is first-class in the corpus (0.147) rather than something the
+    fabric should be asked to rediscover."""
     spin_total: int = body_end - _HEAD_BARS - _GATHER_BARS - _PEDAL_BARS
     assert spin_total >= _MIN_SPIN_BARS, (
         f"prelude arch: {body_end} body bars leave {spin_total} for the spin (need "
@@ -138,13 +155,20 @@ def _phase_spans(*, home_key: str, body_end: int) -> list[FigurationSpec]:
         start_bar=bar, bars=_HEAD_BARS, key=home_key,
         progression=_tiled(_HEAD_CELL, _HEAD_BARS), lead_role="soprano"))
     bar += _HEAD_BARS
+    # ONE walk over the whole spin, sliced across the carrier swap, so the harmony runs straight
+    # through the hand-trade instead of restarting at it.
+    spin: tuple[int, ...] = plan_grammar_progression(
+        bars=spin_a + spin_b, key=home_key, rng=content_rng,
+        opening_degree=_SPIN_OPENING_DEGREE, close=OPEN_CLOSE,
+        avoid=frozenset({_TONIC_DEGREE}),
+    )
     spans.append(_spun_span(
         start_bar=bar, bars=spin_a, key=home_key,
-        progression=_tiled(_SPIN_STATIONS, spin_a), lead_role="soprano"))
+        progression=spin[:spin_a], lead_role="soprano"))
     bar += spin_a
     spans.append(_spun_span(
         start_bar=bar, bars=spin_b, key=home_key,
-        progression=_tiled(_SPIN_STATIONS, spin_b), lead_role="bass"))
+        progression=spin[spin_a:], lead_role="bass"))
     bar += spin_b
     spans.append(_pedal_span(
         start_bar=bar, bars=_GATHER_BARS, key=home_key, degree=_DOMINANT_DEGREE))
@@ -235,6 +259,7 @@ class PreludeArchModel(CompositionModel):
         final: CadenceSpec = cadences[-1]
         spans: list[FigurationSpec] = _phase_spans(
             home_key=brief.home_key, body_end=total_bars - final.bars,
+            content_rng=content_rng,
         )
         # Draw the piece's INVARIANT cell here in the planner (A005): one mined head
         # gesture (choose_head -- the per-composer mined vocabulary, mode-congruent),

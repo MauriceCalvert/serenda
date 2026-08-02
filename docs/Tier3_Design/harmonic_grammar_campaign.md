@@ -1,7 +1,11 @@
 # Harmonic Grammar Campaign
 
-**Status:** planned, not started. Written 2026-08-02, to be launched when the corpus is settled
-and rebuilt (operator ruling, same day).
+**Status:** **LAUNCHED 2026-08-03** on `s/harmgram`. Written 2026-08-02, to be launched when the
+corpus is settled and rebuilt (operator ruling, same day) — **that gate is now OPEN**: Stage 0's
+four findings (#0252 ruled rule 2, #0253, #0254, #0261) are all `implemented`, the single rebuild
+landed 2026-08-02 (1,953 movements, 993 carrying a genre against 192 before; `canonical_certify`
+GREEN, `catalogue_agreement` GREEN), so rows A1-A4 and A6 measure against settled ids and slices.
+Step 0 is done (section 5).
 
 **Its prerequisite is a separate, already-written plan.**
 [analysis_pipeline_completion.md](analysis_pipeline_completion.md) (`s/analysis-pipeline`,
@@ -265,9 +269,11 @@ necessary, never as a reason to queue this campaign behind stages that do not pe
   settled by having landed.
 * Findings: **#0229** (fix direction implemented, route refused), **#0244** (repro unchanged),
   **#0246** (climb blocked by compass arithmetic, 4 keys of 12), **#0207** (register carrier has a
-  seam and a measured ceiling), **#0265** (this campaign's diagnosis), **#0264** (the figure and
-  support octaves are chosen independently — hands can land 2 semitones apart and hold; found
-  blind by Bob in BOTH readings).
+  seam and a measured ceiling), **#0265** (this campaign's diagnosis), **#0264**
+  (**implemented 2026-08-03**, and its mechanism corrected on measurement — the hands do land 2
+  semitones apart and hold, exactly as Bob found blind in BOTH readings, but not because the two
+  octaves are chosen independently; the ruled clearance was simply absent from three of the four
+  spun second-voice textures. See section 5, Step 0).
 * **Ear-approved and NOT to be broken without a ruling:** the circle-of-fifths minuet
   (`@9b97c8c`, recorded as the 2-voice gait reference) and the fortspinnung circle
   (`@828de47`). The circle is not wrong; its being the DEFAULT FABRIC everywhere is.
@@ -294,6 +300,22 @@ they measure against ids and genre slices the rebuild moves. The cadence detecto
 function labeller (A2) are built HERE, in step 1; no pipeline stage supplies them (section 2.2).
 **A5 needs nothing and can run today.**
 
+### 3.1 · What the rows returned (measured 2026-08-03, each independently re-derived)
+
+Every figure below was produced twice, by two readings written independently against the rebuilt
+`canonical.db`. Four rows confirmed outright; one (A5) had a sub-claim withdrawn on confirmation,
+recorded as such.
+
+| # | verdict |
+|---|---|
+| **A1** | **The gate as written is a TAUTOLOGY and must be rewritten.** `is_final = 1` is emitted UNCONDITIONALLY — 1,221 of 1,221 movements carry exactly one, and it is a *certified invariant* (D017) enforced by `certify_harmony.py`, not a detection. So "fires on >= 90% of preludes" reads 98.4% and measures nothing. Strip the free final and **interior coverage is 58.7%** (74/126), with 52 preludes at zero. Worse, firing is governed by TEXTURE not phrase: the interior test wants a bass note >= 5x the movement's median duration, which in a figuration prelude is constant for the whole piece — 26 of the 27 preludes whose bass never reaches 5x have ZERO interior cadences, while BWV 846 sits at 16x and gets 44 in 35 bars. Same defect class as [#0257](../../workflow/findings/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md), one layer down. **Restate the gate as an interior-close rate band.** |
+| **A2** | **DECIDED WITHOUT BUILDING THE LABELLER — express the filler as raw root intervals, not functions.** The gate fails 4.7x over (`other` = 23.685%, and there is *no* subsetting that reaches 0.05), and the column is not repairable by re-labelling: 68% of `other` is a chord-IDENTIFICATION artefact — 51.21% of harmony rows rest on a bare two-pitch-class dyad, and 29.4% of `other` is `augmented`, a chord Bach does not write, from a transposition-DEPENDENT tie-break. Only 33.5% of PACs read D->T. And the transition matrix reproduces the marginal (D->T 55.6% against a 55.7% marginal), so **the column carries no sequential information at all** — a grammar mined from it would encode the labeller's failure modes. Root motion needs nothing that does not already exist. This closes the row per section 0's rule: an analysis item whose decision can be made without building it does not get built. |
+| **A3** | **Answered on its robust half, which is actionable; one clause held.** The campaign's own tables reproduce (max bucket delta 0.002). What replaces the cycle: **P(step\|step) = 0.474 against P(fifth\|fifth) = 0.239** — a step fabric is self-sustaining in Bach and a fifth fabric is not; **0.569 of step->step REVERSES direction** (a neighbour, not a walk) and 0.557 of fifth->fifth likewise, which IS the mechanism behind his 1.39-bar mean chain; and **prolongation is first-class** (`same` 0.147, `0,0` the commonest bigram). HELD: "reserve the fifth for cadences" rests on a 1.43x that falls to **1.11x** once the cadence-flooded movements are dropped — on the clean subset the cadence marker is THIRD (1.51x) and SAME (1.45x). So A1 is load-bearing for the fifth rule, and the skeleton is built on step-fabric + prolongation, which survive every sensitivity run. |
+| **A4** | **ANSWERED: NO. Harmonic rhythm stays fixed — do not build the axis.** Once the labelling artefact is removed it is ~1 chord per bar in EVERY genre (WTC 1.61 roots/bar at a 1/4 threshold, calibrating to ~1.1 against BWV 846's known 1.00); the genre spread collapses from 3.2x to 1.35x **and inverts**, which proves the raw spread was note density; and there is no end-of-piece acceleration anywhere (ratio 0.986). The engine's existing one-chord-per-bar is CORRECT. The one cheap refinement the data supports is a second chord in the bar ~43% of the time — a two-state choice, not an axis. **Row closes.** |
+| **A5** | **ANSWERED, and it is the circle-device rule.** A chain is RARE (1.05–1.07 per 100 bars; 60.6% of 439 movements contain none at all, 35 of 49 WTC preludes contain none), SHORT (89.7% are 2–3 barlines; median span 3 bars), MID-piece (median position 0.45), ENTERED from a step (0.355) or a third (0.305) and LEFT to a step (0.365) or a third (0.273) — essentially never from or to another same-direction fifth — and functionally shaped: it DEPARTS a dominant (2.17x), LANDS on a predominant (1.94x), is FOLLOWED by a dominant (1.76x), and does NOT land on the tonic (0.72x). **Withdrawn on confirmation:** the chain-end cadence-adjacency ratio, which rests on 4–5 events in the WTC and is indistinguishable from baseline. **Measurement artefact to carry forward:** the predicate must be `folded == +5` exactly — 17.8% of runs under `abs(folded) in {5,6}` are alternating TRITONE oscillations, which section 1.1 inherited. |
+| **A6** | **ANSWERED: ONE grammar, not per-slice.** Across the 11 slices with >= 15 measurable movements (525 movements, 27,730 barlines) the between-slice sd of every bucket is roughly a QUARTER of the within-slice per-piece sd, and all ten non-prelude slices' marginals fall inside the prelude slice's own p10..p90 band — **50 containments out of 50**. Mine the 124-movement prelude slice, keep the WTC-49 as the calibration control. **Corrects section 1.1:** "Bach's longest run anywhere is 5" is true of the WTC-49 and false of the corpus (prelude reaches 12, toccata 21). The defensible check is the DISTRIBUTION — 96.2% of movements top out at <= 5, no movement in 651 has a mean chain above 4.17 — so Step 3's check is written against mean < 2.0 with a hard ceiling of 4.2, and our 10.71 is outside the entire corpus, which is a stronger indictment than the original framing. |
+| **A7** | Out of scope, unchanged. |
+
 ---
 
 ## 4. Where we need to go
@@ -319,26 +341,67 @@ so before anything is built on it a second time.
 
 Ordered so each step is separately auditable and separately revertible.
 
-**Step 0 — do not wait for the pipeline.**
-* **#0264**: `_bar_bases` chooses the figure's octave and the support's octave independently three
-  lines apart. Choose them together so the pair is born clear. Needs no corpus. Ear-confirmed
-  defect in both master and branch.
+**Step 0 — do not wait for the pipeline.** **#0264 DONE 2026-08-03** (`s/harmgram`), with one
+correction recorded here.
+* **#0264**: filed as *"`_bar_bases` chooses the figure's octave and the support's octave
+  independently three lines apart"*. **That mechanism was measured and is wrong** — over the sweep
+  the independent-argmin seat produced ZERO collisions, and the bars the finding cites are bass-led
+  `spun_dialogue` bars whose two seats are a clean octave apart. The real defect: the ruled
+  minor-sixth clearance lived in ONE of the four spun second-voice textures and in ONE direction;
+  the moving peer and the suspension support never asked the question at all. Fixed as one
+  authority in `figuration_spun_vertical` (`figure_clear_midi` / `on_own_side` /
+  `clears_the_figure`). The finding is rewritten with the measured mechanism, its refuted original
+  preserved as #0265's was. The seat fix was kept and is explicitly NOT claimed to fix those bars —
+  its hole is real, reachable and currently unreached, so it ships with a unit reject fixture
+  rather than a piece-level one.
+  It also reversed a prior ear-scoped decision **on measurement, not on argument**: the support's
+  clearance was bass-led only because a symmetric one "would deepen every soprano-led bass"; over
+  three pieces the support's lowest note is IDENTICAL either way and only the top of the left hand
+  moves, while the tightest sustained pair goes 2→9, 7→10 and 2→8 semitones.
+  **This is the third unmeasured premise about our own code refuted in two days**; the second
+  guard in section 0 has now paid for itself three times.
 * **A5** (circle-chain contexts): runs on `root_pc`, available today, and it is what tells us how
   to keep the ear-approved circle pieces intact.
 
 **Step 1 — build the instruments (A1, A2), and prove them on Bach before pointing them at us.**
 A detector is not trusted because it runs; it is trusted because it reproduces a hand-check.
+**REDIRECTED by the measurements (section 3.1).** A2 is **decided without being built** — the
+filler is expressed as raw root intervals, because `tHarmony.function` fails its gate 4.7x over,
+is not repairable by re-labelling, and carries no sequential information. A1 is **not built here
+either**: its gate was measuring a certified invariant rather than a detection, and the honest
+repair is to the existing corpus writer (`interpret_cadence_scan._ARREST`, texture-blind the way
+#0257's flag was metre-blind), not a new detector beside it — A009 forbids `corpus -> analysis`,
+so a detector built in the harness could never feed back. **Still owed**, and A1 remains
+load-bearing for the fifth-at-cadence clause of A3 alone.
 
 **Step 2 — mine the grammar (A3, A4), as an EXPLICIT authored grammar, not a learned model.**
 The corpus-learning postmortem forbids learning structure statistically; measuring the corpus to
 inform an explicit design is the project's own method and is what this is.
+**DONE 2026-08-03.** `common/constants_harmonic_grammar.py` holds the measured distributions as
+normative constants; `planner/harmonic_grammar.py` is the authored sampler — a class-transition
+table, a direction rule and two endpoint anchors, all readable and all arguable. Nothing is
+fitted. A4 contributed a decision not to build.
 
 **Step 3 — build the phrase/cadence skeleton in the figuration path.**
 The seam is `plan_harmonic_grid`'s figuration branch, which today takes the model's `progression`
 tuple literally. The skeleton comes first, the filler second — the inverse of today, where the
 cycle is the generator and cadences are stamped on top.
+**DONE 2026-08-03 for the five device-schedule preludes, deliberately NOT for the rest.** The cut
+is `device_isa.next_progression`'s shared `_FIFTHS_CYCLE` cursor — measured at a fifth on **1.000**
+of that path's barlines, unbroken across every span boundary, and the true source of the 0.657 /
+10.71 figures. It is gone: the body's roots are planned ONCE for the whole walk
+(`device_schedule_model.build_spans`) and SLICED per device, the plan-once-slice-per-span shape
+`fortspinnung_layout` already used, which removes the shared mutable cursor entirely. The
+ear-approved circle pieces are untouched by construction — the circle-of-fifths minuet (@9b97c8c)
+keeps `GAIT_PROGRESSION_CYCLES` and the fortspinnung wheel (@828de47) keeps `_WHEEL_STATIONS`;
+neither reaches the new module. `wtc_prelude` was left on `STATIONS_SPIN` as an unchanged CONTROL.
 
 **Step 4 — re-measure the register, change nothing else.** Section 4's falsification test.
+**DONE, and it PASSES — section 1.4's mechanism survives.** Measured over the same 36-piece sweep,
+no seat change: the median per-bar figure register move falls **4.06 -> 3.17** toward Bach's 2.46
+on the reworked genre, while the unchanged `wtc_prelude` control sits at 4.50. Fixing the root
+motion moved the register for free, exactly as claimed, so the six failed register cures are
+explained rather than merely abandoned.
 
 **Step 5 — decide the fate of `s/figreg-trajectory`** on the re-measured evidence, not on the
 evidence that existed when it was written.

@@ -125,6 +125,7 @@ def render_spun_span(
             raised_pcs=slot.raised_natural_pcs if spec.elaborate else frozenset(),
             prev_fig=seam.tail(voice=roles.fig_voice),
             prev_sup=seam.tail(voice=roles.walk_voice),
+            max_leap=sup_inst.physical_max_leap,
         )
         raw[roles.walk_voice].extend(sup_notes)
         seam = bar_spun_carry(
@@ -149,13 +150,15 @@ def _strong_beat_support(
     bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
     prev_pos: int | None, pos_midi, raised_pcs: frozenset[int] = frozenset(),
     prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
+    max_leap: int | None = None,
 ) -> tuple[list[RawNote], int]:
     """The spun_gesture second voice: a held chord tone per strong beat (the drone)."""
     return spin_bar_support(
         fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
         strong_onsets=strong_beat_onsets_in_range(start=bar_start, end=bar_end, metre=metre),
         bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos,
-        pos_midi=pos_midi, raised_pcs=raised_pcs, prev_fig=prev_fig, prev_sup=prev_sup)
+        pos_midi=pos_midi, raised_pcs=raised_pcs, prev_fig=prev_fig, prev_sup=prev_sup,
+        max_leap=max_leap)
 
 
 def _render_spun_gesture_span(

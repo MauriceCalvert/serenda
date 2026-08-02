@@ -145,8 +145,12 @@ def draw_arioso_spans(
     return [
         replace(
             fg, lead_voice=0, gait_variant=variant, arioso_plan=plan,
+            # The grammar walks the interior now (campaign step 3); `slow_cycle` was the
+            # per-piece harmonic-variety draw it replaces. The arioso's slow character comes
+            # from tempo 66 and one chord per bar, which A4 measured as Bach's own rate, so
+            # nothing about the pacing changes -- only what the roots do inside it.
             progression=plan_figuration_progression(
-                span_bars=fg.bars, cycle=slow_cycle,
+                span_bars=fg.bars, cycle=slow_cycle, rng=content_rng, key=fg.from_key,
             ),
         )
         for fg in figurations

@@ -30,6 +30,8 @@ from figuration.figuration_spun_vertical import (
     _consonance_rank,
     _fig_sounding,
     _first_parallel_free,
+    clears_the_figure,
+    figure_clear_midi,
 )
 from tracer import NULL_TRACER, Tracer
 from theory.metre import strong_beat_onsets_in_range
@@ -53,12 +55,19 @@ def _suspension(
     """A prepared suspension on this downbeat, or None to fall back to a plain support. The held
     previous pitch *prev* leans as a DISSONANCE against *fig_midi* and resolves DOWN one diatonic step
     to a chord tone: prep (prev, re-struck) for the first half of the span, resolution for the second.
-    None unless prev is on the support's side (no crossing, L004), truly dissonant, and its downward
-    step is an in-compass chord tone that releases the dissonance."""
+    None unless prev CLEARS the figure's bar extreme by the ruled gap, is truly dissonant, and its
+    downward step is an in-compass chord tone that releases the dissonance.
+
+    The clearance is a FILTER here rather than a ranking (#0264), and that is the honest shape: the
+    suspended pitch is CARRIED from the previous bar, so there is no candidate set to re-rank -- the
+    only choice is whether to lean on it at all. A suspension is a dissonance in interval CLASS, which
+    an octave and a second satisfies as well as a second does; sitting inside the figure's own churn
+    is not what makes it ache, it is what makes it inaudible. Declining leaves the plain support path,
+    which ranks for the same clearance."""
     prev_m: int = pos_midi(prev)
     if prev_m < inst_low or prev_m > inst_high:
         return None
-    if (prev_m >= clear_midi) if fig_is_upper else (prev_m <= clear_midi):
+    if not clears_the_figure(midi=prev_m, clear_midi=clear_midi, fig_is_upper=fig_is_upper):
         return None
     if _consonance_rank(fig_midi - prev_m) != _DISSONANT:
         return None                                       # not a real ache -> plain support
@@ -68,7 +77,7 @@ def _suspension(
         return None
     if res_m < inst_low or res_m > inst_high:
         return None
-    if (res_m >= clear_midi) if fig_is_upper else (res_m <= clear_midi):
+    if not clears_the_figure(midi=res_m, clear_midi=clear_midi, fig_is_upper=fig_is_upper):
         return None
     if _consonance_rank(fig_midi - res_m) == _DISSONANT:
         return None                                       # the resolution must release the dissonance
@@ -85,6 +94,7 @@ def spin_bar_suspension(
     strong_onsets: list[Fraction], bar_end: Fraction, inst_low: int, inst_high: int,
     prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
     prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
+    max_leap: int | None = None,
 ) -> tuple[list[RawNote], int]:
     """One bar's support voice, leaning into a suspension at the downbeat: the threaded previous
     pitch is re-struck as an accented dissonance against the figure and resolves down by step, else a
@@ -99,8 +109,7 @@ def spin_bar_suspension(
     requires both voices to move) cannot fire there."""
     notes: list[RawNote] = []
     prev: "int | None" = prev_pos
-    fig_pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
-    clear_midi: int = min(fig_pitches) if fig_is_upper else max(fig_pitches)
+    clear_midi: int = figure_clear_midi(fig_notes=fig_notes, fig_is_upper=fig_is_upper)
     fig_objs: list[Note] = list(prev_fig) + [
         Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
     for j, onset in enumerate(strong_onsets):
@@ -119,7 +128,8 @@ def spin_bar_suspension(
         ranked: list[int] = _ranked_support_positions(
             fig_midi=fig_midi, clear_midi=clear_midi, base_pos=sup_base_pos,
             fig_is_upper=fig_is_upper, prev_pos=prev, inst_low=inst_low,
-            inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs)
+            inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs,
+            max_leap=max_leap)
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=prev_sup)

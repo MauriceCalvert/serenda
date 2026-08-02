@@ -56,14 +56,23 @@ def check_fortspinnung_wheel_carrier_swaps():
     wheel = _phases(_cached())[1:]
     assert {f.lead_role for f in wheel} == {"soprano", "bass"}, [f.lead_role for f in wheel]
 def check_fortspinnung_wheel_withholds_the_terminal_tonic():
-    """The WHEEL spans' progressions, concatenated in playing order, ARE the phase-aligned
-    descending-fifths wheel ending on the dominant (5) -- the tonic is withheld as the terminal
-    body bar so the one cadence owns the V->I (D017, design 4.1). Falsifiable: a terminal tonic
-    (degree 1), or a concatenation that is not the phase-aligned wheel (a broken slice)."""
-    wheel = _phases(_cached())[1:]
+    """The WHEEL spans' progressions, concatenated in playing order, end on the dominant (5) --
+    the tonic is withheld as the terminal body bar so the one cadence owns the V->I (D017,
+    design 4.1) -- and they TILE the wheel exactly, one degree per bar with no gap at a span seam.
+
+    The second assertion used to be `prog == _wheel_progression(len(prog))`, i.e. that the
+    concatenation reproduced the phase-aligned descending-fifths wheel exactly. The wheel's roots
+    are drawn from the grammar now (campaign step 3), so re-deriving them cannot reproduce the
+    same draw and that equality is no longer the contract. What it was really guarding -- that the
+    per-span SLICES abut and lose no bar -- is asserted directly here instead, which is stricter:
+    the old form would have passed a correct-looking wheel of the wrong length."""
+    plan = _cached()
+    wheel = _phases(plan)[1:]
     prog = tuple(d for f in wheel for d in f.progression)
     assert prog[-1] == 5, prog
-    assert prog == _wheel_progression(len(prog)), prog
+    assert all(len(f.progression) == f.bars for f in wheel), (
+        [(f.start_bar, f.bars, len(f.progression)) for f in wheel])
+    assert len(prog) == sum(f.bars for f in wheel), prog
 def check_fortspinnung_head_cell_and_wheel_spin_model():
     """The HEAD carries the KOPFMOTIV statement cell (spun_cell); both WHEEL spans carry the
     SAME fort-zone SPIN MODEL (spin_model), drawn from the subject's fortspinnung zone and

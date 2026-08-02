@@ -11,6 +11,7 @@ from common.constants import (
     GROUND_DEGREES,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
     VALID_BASS_IDIOMS,
+    VALID_TEMPO_TERMS,
 )
 from brief.brief_resolver_genre import resolve_genre
 from brief.brief_resolver_instrument import resolve_instrument
@@ -80,10 +81,27 @@ def resolve(
         subject_modulates=subject_modulates,
     )
 
+    # A genre (or a brief) may override the affect's tempo TERM without taking the rest of the
+    # affect with it. The affect owns tempo INTENT by default and still does -- this is a
+    # correction to that intent for one genre, not a bpm knob: #0065's derivation still supplies
+    # the NUMBER from term + metre + density, so the same term lands differently in another
+    # context and the flat-table failure that finding rejects stays rejected.
+    #
+    # Why it exists: `prelude_fortspinnung` carries Stolz, whose Allegro derives 130 in 4/4 at
+    # this density, and the ear ruled that too fast at ~116 (operator, 2026-08-02). Retuning
+    # Stolz itself would have moved canzona, toccata, rigaudon, fortspinnung and
+    # fortspinnung_form, none of which were auditioned; redefining Allegretto would have been a
+    # claim about the word rather than about this piece.
+    tempo_term: str | None = merged.get("tempo_term") or affect.tempo_term
+    assert tempo_term is None or tempo_term in VALID_TEMPO_TERMS, (
+        f"genre/brief sets tempo_term {tempo_term!r}, which is not a tempo term; it must be one "
+        f"of {sorted(VALID_TEMPO_TERMS)}. The override names a TERM (the affect's own vocabulary), "
+        f"never a bpm -- the number is derived from the term, the metre and the density."
+    )
     tempo = resolve_tempo(
         merged=merged,
         metre=genre.metre,
-        tempo_term=affect.tempo_term,
+        tempo_term=tempo_term,
         notes_per_bar_raw=affect.notes_per_bar_raw,
     )
 
@@ -143,7 +161,7 @@ def resolve(
         interval_vocabulary=affect.interval_vocabulary,
         humanisation_intensity=tempo.humanisation_intensity,
         tempo_bpm=tempo.tempo_bpm,
-        tempo_term=affect.tempo_term,
+        tempo_term=tempo_term,
         anacrusis=journey.anacrusis,
     )
 

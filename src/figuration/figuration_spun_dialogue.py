@@ -31,6 +31,7 @@ def _moving_peer(
     bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
     prev_pos: int | None, pos_midi, raised_pcs: frozenset[int] = frozenset(),
     prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
+    max_leap: int | None = None,
 ) -> tuple[list[RawNote], int]:
     """The spun_dialogue second voice: a moving 8th-note peer counter-line; the metre marks
     which peer onsets are strong beats (chord-tone-consonant) vs weak (passing tones). ``raised_pcs``
@@ -39,7 +40,11 @@ def _moving_peer(
     unlike the sustained drone which must not hold it. ``prev_fig`` / ``prev_sup`` (the seam carry)
     are likewise accepted for the shared contract and not consumed: every live parallel_perfect of
     finding 0177 sits in a HELD-support span, and seeding the peer's veto would change the dialogue
-    texture with no measured fault to answer for (an ear-gated change, unauditioned)."""
+    texture with no measured fault to answer for (an ear-gated change, unauditioned).
+
+    ``max_leap`` is accepted for the shared contract and not consumed: the peer's candidate window
+    is already bounded to a 6th from its previous note (``_PEER_MAX_STEP``), so it cannot reach an
+    unplayable interval the way the held support can."""
     return spin_bar_peer(
         fig_notes=fig_notes, peer_base_pos=base_pos, fig_is_upper=fig_is_upper,
         peer_onsets=peer_onsets_in_bar(bar_start=bar_start, bar_end=bar_end),

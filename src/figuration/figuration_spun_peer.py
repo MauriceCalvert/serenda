@@ -23,6 +23,9 @@ from figuration.figuration_spun_vertical import (
     _consonance_rank,
     _fig_sounding,
     _first_parallel_free,
+    clears_the_figure,
+    figure_clear_midi,
+    on_own_side,
 )
 from theory.metre import is_strong_beat_onset
 
@@ -98,7 +101,7 @@ def _ranked_peer_positions(
         m: int = pos_midi(pos)
         if m < inst_low or m > inst_high:
             continue
-        if (m >= clear_midi) if fig_is_upper else (m <= clear_midi):
+        if not on_own_side(midi=m, clear_midi=clear_midi, fig_is_upper=fig_is_upper):
             continue
         cands.append((pos, _consonance_rank(fig_midi - m)))
     if not cands:                       # window fully blocked -- fall back to the seat
@@ -111,10 +114,17 @@ def _ranked_peer_positions(
         pos, cons = ps
         step: int = abs(pos - prev)
         contrary: int = 0 if (fig_dir != 0 and peer_dir(pos) == -fig_dir) else 1
+        # Clear of the figure's bar EXTREME by the ruled gap, not merely above/below it (#0264).
+        # Every peer note sustains to the next peer onset -- an 8th over a 16th figure -- so a
+        # peer sitting just past the extreme is the sustained collision the ear rejected, not a
+        # passing brush. It ranks under the metric primary and over the melodic tie-breaks: the
+        # texture's job (a consonant strong beat, a stepwise weak one) still comes first.
+        clear: int = 0 if clears_the_figure(
+            midi=pos_midi(pos), clear_midi=clear_midi, fig_is_upper=fig_is_upper) else 1
         if is_strong:
-            return (cons, step, contrary)              # strong beat: a consonant chord tone, nearest
+            return (cons, clear, step, contrary)       # strong beat: a consonant chord tone, clear
         melodic: int = 0 if 1 <= step <= 2 else 1      # weak 8th: prefer a real 2nd/3rd step
-        return (melodic, step, cons, contrary)         # then smallest, then passing consonance
+        return (melodic, clear, step, cons, contrary)  # then clear, smallest, passing consonance
 
     return [pos for pos, _c in sorted(cands, key=key)]
 
@@ -136,8 +146,7 @@ def spin_bar_peer(
     admit stepwise passing tones; the line never crosses the figure. Returns the notes + last pos."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
-    fig_pitches: list[int] = [m for _o, _d, m, _g in fig_notes]
-    clear_midi: int = min(fig_pitches) if fig_is_upper else max(fig_pitches)
+    clear_midi: int = figure_clear_midi(fig_notes=fig_notes, fig_is_upper=fig_is_upper)
     fig_objs: list[Note] = [
         Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
     for j, onset in enumerate(peer_onsets):
