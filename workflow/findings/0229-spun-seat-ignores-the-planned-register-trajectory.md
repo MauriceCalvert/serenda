@@ -427,9 +427,13 @@ DEVELOP span -- so the `_DEVELOP_HOME_LIFT` move is what spawned them; plus `unp
 
 ### What this leaves
 
-The residue is filed as [#0255](0255-figure-anchored-at-the-chord-root-so-its-register-steps-by-fifths.md):
-the figure is anchored at the chord ROOT, so its register steps by the harmony's own fifths.
-That is where the 2.46-vs-5.00 lives and it is not reachable from any register target.
+The residue is filed as [#0255](0255-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md):
+the register gap is the HARMONIC PLAN's root motion. (Filed first as an ANCHOR defect and
+rewritten the same day: `vHarmony` says our roots move by a fifth on 66% of bars against Bach's
+19%, and the root-motion mix predicts the register statistic on both sides with no free
+parameters -- Bach's figure is root-anchored too.) That is where the 2.46-vs-5.00 lives, and it
+is not reachable from any register target OR from the figuration layer at all, which is why all
+six routes above failed.
 
 **Disposition: this finding's own fix direction is implemented in full.** Whether the branch is
 kept is the ear's call and the operator's -- the metrics do not make the case for it, and the

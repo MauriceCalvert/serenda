@@ -3,6 +3,33 @@
 Loose work items without a single repro. Concrete defects go to
 `workflow/findings/` (run `todo.cmd` at the repo root for the queue).
 
+## Harmonic grammar campaign — the fifths fabric (operator ruling 2026-08-02)
+
+**Plan:** `docs/Tier3_Design/harmonic_grammar_campaign.md`. Launched when the analysis
+pipeline and a fresh `canonical.db` are ready — the operator's ruling is that we do not have
+enough information to fix this yet, and the three corpus layers it needs are the three
+weakest ones.
+
+**The measurement that produced it.** Bar-to-bar root motion, 49 WTC preludes against a
+36-piece engine sweep: Bach steps 0.351 / thirds 0.256 / fifths 0.187; ours 0.059 / 0.065 /
+0.657. Consecutive circle-of-fifths chains: Bach's mean run 1.39 bars and his longest
+anywhere is 5; our `prelude_fortspinnung` mean run is **10.71**, with 85% of its barlines
+inside a chain of four or more. **Our average chain is twice Bach's longest.** Bach uses the
+circle as punctuation (1.43x more likely at a cadence); we use it as the fabric.
+
+**Why it matters beyond harmony.** The figure is seated at the chord root, so the per-bar
+register move IS the root motion folded into an octave. That is why three sessions of
+register work at the figuration layer went nowhere: the register is downstream. Fix the root
+motion and the register follows for free — which is the campaign's own falsification test.
+
+**Not blocked for everything.** #0256 (the two hands' octaves chosen independently) needs no
+corpus, and the circle-chain-context analysis (A5) runs on `root_pc` today.
+
+**Ear-approved and not to be broken without a ruling:** the circle-of-fifths minuet
+(@9b97c8c) and the fortspinnung circle (@828de47). The circle is a legitimate device; its
+being the DEFAULT everywhere is the defect.
+
+
 ## Kern-derived key + metre lookup for the corpus (operator ruling 2026-07-31)
 
 `bach_catalogue.yaml` is **canonical for key and metre** (ENT E13). It cannot serve that
