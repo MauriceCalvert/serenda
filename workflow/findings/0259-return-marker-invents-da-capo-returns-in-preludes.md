@@ -2,7 +2,7 @@
 id: 0259
 slug: return-marker-invents-da-capo-returns-in-preludes
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/analysis/form/form_windows.py, src/analysis/workflows/form.js
 rules: [E007, L002]
 blocked_by: []
@@ -102,3 +102,24 @@ count of movements carrying `~b1(OPENING)` must be ≤ 5; HEAD measures 21.
 
 `homo` in the same digest line is a MEASUREMENT — the share of the longest actuator's onsets
 coinciding with another's (`form_windows.py:101-102`) — defined, reproducible, no threshold.
+
+## Resolution
+
+**Deleted** @b9658f70, with the alternative reading wired in the same commit -- which is this
+finding's own Direction-2 condition: *"deletion must be accompanied by the alternative reading
+(`tTheme`) rather than by silence."*
+
+`win_sig`, `similar`, `_SIM_HITS` and `_return_marker` are gone from `form_windows`; the
+`return` column is gone from the digest table and the `RETURNS:` footer with it; `form.js` no
+longer describes a `~bX` marker, and its FormProfile phase now reads the Tier-2 THEMES block
+(head span, per-role counts, entry offsets) and is told to say `no return stated` where the
+corpus states none rather than inferring one from the window table.
+
+`tTheme` holds 58,676 rows on the rebuilt corpus and is read by `analysis.form.tier2_report`,
+reduced the same way `tHarmony` is -- 199 theme rows for one prelude is a dump, so what is
+printed is the head span, the role counts and the entry offsets, which is what "does the head
+come back, and where?" actually needs.
+
+The reject fixture is grep-level and shared with #0257
+(`check_the_deleted_markers_stay_deleted`): the digest must carry no `~b`, and must still name
+where the question is answered.

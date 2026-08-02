@@ -2,7 +2,7 @@
 id: 0255
 slug: harness-never-selects-the-movement-key-then-calls-it-noise
 severity: high
-disposition: open
+disposition: implemented
 scope: src/analysis/io/canonical_reader.py, src/analysis/features/features.py, src/analysis/features/feature_types.py, src/analysis/form/form_digest.py, src/analysis/run.py, src/analysis/workflows/form.js, src/analysis/workflows/opening.js
 rules: [L021, L017, A007]
 blocked_by: []
@@ -202,3 +202,37 @@ an agent step, not a command. The nearest proxy is #0232's own number on this ex
 statistical key-finder disagreed with the catalogue on 17 of 77 (22%). To ground the severity
 rather than infer it, run `opening.js` over this slice and compare the emitted `home_key`/`mode`
 against `vMovement.key`. Until then a reader could fairly argue medium.
+
+## Resolution
+
+Implemented @b9658f70. `corpus_key.stated_key` now serves phases 4, 5 and 8, and returns a
+`StatedKey` carrying the AUTHORITY with the key -- both tiers answer the same question and are
+not the same kind of answer, so a consumer that prints one must be able to say which it got.
+
+**Which reader: `corpus_key.stated_key`** (the operator default). It never touches the MIDI
+byte, and costs 8 movements their per-movement catalogue key against 115 saved from a wrong
+one.
+
+Measured on `--work-genre prelude-and-fugue --ordinals 1` after the rebuild: **76 of 76 feature
+rows carry a key and an authority** (75 `catalogue`, 1 `tier2-keyarea`) where HEAD carried
+none. BWV 855's prelude, the finding's own example, reads `E minor` in `features.json`, in its
+form digest and in `args.json`.
+
+All three of the finding's obstacles are addressed. The anchor template is REWRITTEN, not
+filled: it named `key_sig`/`meter_class`/`catalogue_note`, three fields that exist nowhere in
+the tree, and fed only `key_auth` it injected the literal string `undefined` into the prompt --
+it now carries `(key, mode, authority)` and nothing else. `mode` travels with the key because
+#0232 measured the disagreements as "almost all of them the MODE". The three "noise" sentences
+are deleted in the same commit. `run_test._FEAT_KEYS` is updated, so the projection change is
+not additive-silent.
+
+Reject fixtures, all three directions: **A** the key is read (`check_the_key_is_read_from_the_corpus_not_withheld`);
+**B** the LEGACY path still reads `inferpitch` and does NOT throw, and now says what that value
+is worth (`check_digest_over_telemann` asserts the `LEGACY corpus`/`InferPitch` sentence) --
+a fix demanding a stated key would break every legacy composer DB; **C** the prompt-text
+direction, as a grep-level guard that the "inferred key is NOISE" sentence is gone.
+
+**The adjacent tempo note is also addressed.** `Feat.tempo` is no longer projected into
+`args.json` -- the canonical corpus drops tempo entire (E13) so it is 0 for every movement, and
+0 is not "no tempo" but a number an agent would compare against. The digest says so once; the
+PICK phase still asks for a tempo and now says plainly that it is an authoring proposal.

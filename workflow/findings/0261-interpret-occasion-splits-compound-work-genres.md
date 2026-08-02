@@ -2,7 +2,7 @@
 id: 0261
 slug: interpret-occasion-splits-compound-work-genres
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical/interpret_occasion.py
 rules: [L021, E007]
 blocked_by: []
@@ -150,3 +150,33 @@ a defect to fix.
 occasion-carrying rows runs 0.40–0.905, median 0.635, mean 0.637**, with 743 of 1,000 below 0.70.
 The "0.50–0.55" figures quoted elsewhere belong to **`form_conf`**, where 591 of 1,000 rows sit
 at exactly 0.5 or 0.55. Do not repeat 0.50–0.55 as the occasion confidence.
+
+## Resolution
+
+Implemented @abe3df7a, before #0252's rule 2 as the ordering constraint requires.
+
+The compound connective is matched **STRUCTURALLY** (`-and-`) rather than enumerated, and that
+is the substantive difference from the fix sketch: `tWork.genre` holds NINE such pairs and this
+finding listed seven -- `trio-and-fugue` and `ciacona-and-fugue` were missed because they carry
+no PREFERRED movement, so a `vMovement` query does not see them. An enumeration would have gone
+stale on the tenth. A hyphen alone is not the signal: `chorale-prelude` names ONE form and must
+still propagate, so the connective is matched and not the punctuation.
+
+`concerto` and `variation` joined the single-word set: a movement of a concerto is an Allegro
+and a movement of a variation set is one variation, so neither IS the work's genre. They were
+reachable only through `occasion`, which has no consumer, until rule 2 made this set decide an
+addressable column.
+
+**The German `Fuge` joins `_FORMS`,** and that is the half the container rule alone would not
+have delivered: 16 movements STATED their form and were heard to state nothing, so withholding
+would have left them `None`. The container rule and this row are one fix -- the module's
+contract is to MATCH a stated form, not to withhold from one.
+
+The predicate lives in `canonical_constants.is_work_container`, beside `UNATTESTED_ORDINAL` and
+for the identical reason: two phases now ask the question, and the load-side one writes the
+ADDRESSABLE column.
+
+Reject fixtures in `tests/corpus/interpret_occasion_test.py`, proven to reject: pre-fix,
+`form_term('prelude-and-fugue')` returned the pair's first half for every one of the nine
+genres. The must-not-reject direction is pinned in both forms -- a stated title still wins, and
+a single-word non-container genre still propagates.

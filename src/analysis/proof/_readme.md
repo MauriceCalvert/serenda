@@ -4,12 +4,19 @@ The **round-trip proof** that a mined grammar is real. Mining that cannot be exe
 into notes, and recovered again from those notes, has proved nothing — this package closes
 that loop.
 
-- `grammar_executor.py` — run a `grammar.yaml` into notes.
-- `roundtrip.py` — executor(grammar) → notes → RECOVER the grammar, then compare.
+- `roundtrip.py` — the GATE: recover the grammar's schedule, figures and rules from the
+  executed notes and return a `Verdict`. Pure and importable, so a test can run it; the
+  executor that produces the notes is an entry point (`tools/analysis/grammar_executor.py`)
+  and the ledger that prints the result is its CLI (`tools/analysis/roundtrip.py`).
+- `corpus_check.py` — the corpus-side proof: that what the harness reads back matches what
+  the corpus states.
+- `prelude_pin.py` — the pinned prelude reading a change is measured against.
 - `grammar_min.yaml` — the minimal grammar the proof runs on.
 - `out.note` — the executed result, kept as the worked example.
 
 ## Outputs
 
-`out.note` (the executed grammar as notes) and the recovered grammar, with the comparison
-against the input grammar as the actual verdict.
+A `Verdict` — the recovered elements, each with whether it held and the evidence. The gate
+is `tests/analysis/roundtrip_gate_test.py`, which runs executor → recovery → assert; before
+it existed the loop was two `__main__` scripts nobody ran, and a loop nobody runs proves as
+little as a validator that never fails.

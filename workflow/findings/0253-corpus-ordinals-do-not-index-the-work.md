@@ -2,7 +2,7 @@
 id: 0253
 slug: corpus-ordinals-do-not-index-the-work
 severity: high
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical/segment_plan.py, src/corpus/tools/canonical/work_identify.py, src/corpus/tools/canonical/selection_rules.yaml
 rules: [E007, D010]
 blocked_by: []
@@ -176,3 +176,51 @@ current certify is GREEN with all of this present, so it is also a gap in the ga
 
 `tools\corpus\catalogue_agreement.cmd` already gates (4)'s consequence from the catalogue
 side and is the falsifiable check shipped with this finding.
+
+## Resolution
+
+Four source fixes and the gate that would have caught all of them (@c1cdcbe8), then one
+rebuild.
+
+**`is_complete` requires n > 1** -- one predicate, two consumers, and the root cause of two
+opposite failures on the same work. A lone `ordinal: 1` record names a POSITION, not a count
+(#0252's argument on the catalogue side). Read as a complete list, the agreement gate reported
+BWV 988's encoded ordinals 2..47 as 46 `unnamed` errors, and the count oracle would have
+derived `expected = 1` and REFUSED the Goldberg's own 47-window whole-work file, collapsing the
+work to one unsegmented movement. Measured: of 160 completely enumerated works exactly two
+enumerate with one record.
+
+**The count oracle is wired.** `plan_marker_windows`' `expected` parameter had one production
+caller passing `None`, so `movement_rules.yaml` documented a count check that did not exist.
+Measured over every marker file under a completely enumerated work: it rejects exactly BWV 537
+(5 markers vs 2), BWV 901 (4 vs 2), BWV 995 (8 vs 6) and BWV 1033 (5 vs 4) -- the four faults
+this finding names -- and leaves BWV 526 (3/3) and BWV 1007 (7/7) alone.
+
+**A `substantial` selection rule**, ranked below `stated_ordinal` and above `quantise_quality`.
+`quantise_quality` cannot see identity and its failure mode is perverse: a five-note marker
+window quantises PERFECTLY, so the smaller the fragment the better it scores. One order of
+magnitude (#0254's criterion), measured: 11 of 505 multi-candidate sets change hands and every
+one is a defect named here or in #0254. The rule order is load-bearing -- BWV 815's 416-note
+Allemande legitimately beats a 9,065-note whole-suite file, which is #0239's fix, and a
+substance rule above `stated_ordinal` would undo it.
+
+**A transcriber's email is not a movement label** -- one more `marker_junk` pattern.
+
+**Certify invariant 15** gates all four over the built DB and takes the catalogue as a second
+input. **Proven to reject** on the pre-fix corpus: BWV 995/1 and /2 as fragments, 7 email
+titles, 1 over-split file. Section 15a is EXACT over the `(onset_tick, midiNote)` stream rather
+than the count-and-span approximation sketched above, which false-positives: BWV 142's arias
+*Jesu, dir sei Dank* and *Jesu, dir sei Preis* both hold 1,876 notes over ticks 0..15,168 and
+are different music.
+
+**After the rebuild, certify is GREEN and invariant 15 reports 0 violations.**
+
+### Not fixed, and named rather than glossed
+
+* **BWV 988's foreign file.** `… - 14 Canons on the Goldberg Ground.mid` is BWV 1087 and still
+  loads under BWV 988's number; the count oracle cannot see it (a one-record catalogue attests
+  no count) and no textual signal distinguishes it. What IS fixed is its consequence: its
+  32-note windows no longer beat the Aria's 2,108, because the `substantial` rule refuses a
+  fragment. The spurious ordinals remain.
+* **BWV 1080's two numbering schemes**, **BWV 1079** and **BWV 990** -- the finding already
+  says neither can be settled from the corpus.

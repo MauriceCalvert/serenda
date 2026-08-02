@@ -2,7 +2,7 @@
 id: 0260
 slug: phase-7-writes-two-numbers-of-the-grammar-it-mined
 severity: medium
-disposition: open
+disposition: implemented
 scope: tools/analysis/analysis_engine.py, src/analysis/gesture/gesture_mine.py, tools/analysis/gesture_mine_cli.py
 rules: [A007, L017, D003]
 blocked_by: []
@@ -153,3 +153,33 @@ the empty case. Without this the checker degenerates into "0.0 is an error".
 **Must reject a slice-blind CLI:** `gesture_mine_cli` given a two-movement slice over a
 many-movement corpus must mine exactly two — the same fixture shape #0228 used, applied to the
 caller it missed.
+
+## Resolution
+
+All three parts implemented @dcae9232.
+
+**1. The whole mapping goes through `save_grammar`**, the module's own writer. Measured on the
+prelude slice: **3,909 bytes and all six keys** (`composer`, `pieces`, `marginals`,
+`succession`, `conversation`, `imitation`) where HEAD wrote 74 bytes and two.
+
+**2. `gesture_mine_cli` takes the slice flags** `add_slice_args` gives every other analysis
+CLI, plus a `--name` that LABELS the emitted grammar without filtering it -- which is the
+distinction #0228 was about. An unnamed slice still passes `movements=None`, not `()`: the two
+are different answers, and `mine_composer` asserts on an empty WHOLE-corpus mine while
+permitting an empty slice.
+
+**3. `run.json`** in every run directory: the slice as it was NAMED (never as ids, which a
+rebuild reassigns), every phase report, and with them the corpus stamp, `genre_bound`,
+`unbarred`, `single_stream` and `grammar_pieces`. Those existed only in terminal scrollback,
+which is what turned an honestly-reported empty mine into an undisclosed empty file (D003).
+
+Reject fixtures in `tests/analysis/gesture_grammar_write_test.py`, all four the finding names,
+including the two that stop the checker degenerating: a legitimate zero-valued measurement must
+still be written and stay distinguishable from an empty mine, and an unnamed slice must still
+mean the whole corpus.
+
+**The report key is renamed `grammar_summary` → `grammar`**, since it is no longer a summary.
+
+**Not done:** the §6 distinctiveness label (TF-IDF `genre-general` vs
+`distinctive-to-one-witness`) is still unbuilt. It is the plan's stage-3 item 3 and is not in
+this branch; without it a mined grammar can still quote a single piece. Filed as **#0268**.

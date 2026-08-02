@@ -2,7 +2,7 @@
 id: 0252
 slug: single-ordinal-movements-can-never-carry-a-catalogue-genre
 severity: high
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical/file_plan.py, docs/Tier6_Reference/bach_catalogue.yaml
 rules: [L017, L021]
 blocked_by: []
@@ -151,3 +151,33 @@ WHERE ordinal_authority = 'single' AND genre = '' AND COALESCE(work_genre, '') <
                          'prelude-and-partita','allemande-and-courante');
 -- 189
 ```
+
+## Resolution
+
+**Rule 2 implemented** (@c1cdcbe8, after #0261 as the ruling requires). `file_plan._catalogue_genre`
+gives a movement its WORK's genre where the file plans exactly one sounding window, the
+catalogue divides the work into no movements, no source ATTESTED the window's position, and
+the work genre is not a container.
+
+The `attested` gate is the one the finding did not name, and it is measured rather than
+reasoned: without it the rule fires on 73 further movements and every one is wrong -- the
+French Overture's Courante, Gavotte, Passepied, Bourrée and Gigue all become `overture`, and
+BWV 910-916's toccata sections all become `toccata`, the family the catalogue header
+deliberately left empty. A `filename` ordinal SAYS "I am movement N of something", which
+contradicts "the work is one movement".
+
+The container predicate is `canonical_constants.is_work_container`, shared with the interpret
+layer -- a second copy would be a second source of truth, and this is the copy that writes the
+addressable column.
+
+**Measured, on the rebuilt corpus:** movement genre 523 → **715 of 1,313 (54.5%)**, the
+vocabulary 35 → 39 strings. The families the finding named as unreachable are reachable:
+`invention` 0 → 15, `sinfonia` 0 → 17, `prelude` 100 → 126, `fugue` 101 → 126.
+
+**A consequence the finding did not anticipate, recorded because a banalyser user must know
+it:** rule 2 widened `--genre chorale` from 25 movements to 83 by admitting 58 organ chorale
+SETTINGS (the Leipzig chorales, the Orgelbüchlein, the Schübler). Those are legitimately long
+-- 21 span 204 to 1,003 quarters -- so #0254's 30-200-quarter falsifier no longer isolates a
+defect over the whole family and is scoped to record-derived genres. `--genre chorale` now
+means "a chorale setting OR a four-part chorale verse", which are two different musical
+objects under one word.

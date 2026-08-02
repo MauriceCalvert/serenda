@@ -2,7 +2,7 @@
 id: 0257
 slug: cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/analysis/form/form_windows.py, src/analysis/form/form_digest.py, src/analysis/workflows/form.js, tests/analysis/form_digest_test.py
 rules: [E007, L002, L017]
 blocked_by: []
@@ -163,3 +163,26 @@ carrying the old line that the checker rejects.
 actuator's onsets coinciding with another's (`form_windows.py:101-102`), defined and
 reproducible, no threshold. It is not part of this finding. The `~bX` return marker IS a
 heuristic and is [#0259](0259-return-marker-invents-da-capo-returns-in-preludes.md).
+
+## Resolution
+
+**Deleted** @b9658f70 -- the cheaper honest answer the finding offers, and now the coherent one
+because #0258's Tier-2 reporting phase landed in the same commit, so the deletion leaves an
+ANSWER rather than a silence.
+
+`form_windows` no longer computes the flag, `WindowStat` no longer carries it, `form_digest`
+no longer prints the `CADENCE / ARREST` line, and `form.js`'s READ no longer teaches it as a
+phrase/section close. In its place the digest names where the question IS answered, and
+`tier2/<id>.txt` answers it from `tCadence` with the `method` and `confidence` beside every
+value -- which is what makes a reader able to weigh it rather than take it.
+
+The reject fixture is grep-level (`check_the_deleted_markers_stay_deleted`), because the defect
+was never numeric: the digest rendered an uncalibrated flag as a named structural LAYER. The
+old smoke test asserted `"CADENCE / ARREST" in text`, which is exactly why it could never fail
+on a flag firing in 55.56% of windows.
+
+**The governing rule is written into the module** (`form_windows`' docstring) and applied to the
+survivors: `homo` and `bass_pc` are MEASUREMENTS with no threshold and nothing that fires, so
+they publish no rate; `feature_calc.imitation_lag` is the one surviving heuristic and its rate
+is measured and recorded there -- **30 of 76 (39.5%)** on
+`--work-genre prelude-and-fugue --ordinals 1`.

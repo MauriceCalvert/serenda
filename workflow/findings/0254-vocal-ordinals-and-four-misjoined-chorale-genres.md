@@ -2,7 +2,7 @@
 id: 0254
 slug: vocal-ordinals-and-four-misjoined-chorale-genres
 severity: high
-disposition: open
+disposition: implemented
 scope: src/corpus/tools/canonical/segment_plan.py, src/corpus/tools/canonical/plan_titles.py, src/corpus/tools/canonical/selection_rules.yaml
 rules: [E007, L021]
 blocked_by: []
@@ -139,3 +139,37 @@ in 244 and 245.
 Measured 2026-08-02 against `corpus/canonical.db` by the movement-genre authoring pass; the
 choral-family audit is exhaustive over the 43 rows, the aria/recitative sample is ~60, and
 the two span outliers were re-measured directly before filing.
+
+## Resolution
+
+The ordinal half is implemented (@c1cdcbe8); the vocabulary half was already ruled (leave the
+vocal families empty) and is untouched.
+
+**Fixture 2 -- `quantise_quality` may not arbitrate between candidates an order of magnitude
+apart** -- is the `substantial` selection rule (see #0253's Resolution). It moves BWV 248/4 and
+/6 off the recitative that beat a 338- and a 460-quarter aria, and BWV 1079/2 and BWV 596/2 off
+their fragments.
+
+**Fixture 3 -- a compound or lettered filename is REFUSED, not defaulted to ordinal 1.** The
+combined-movement guard already existed in `descriptive_ordinal` and was SILENT: it withheld an
+ordinal, correctly, and the file then fell through to `single` at ordinal 1, making ordinal 1 a
+dumping ground colliding with the work's real first movement. Nine files; measured, all nine
+are non-preferred today, so refusing them loses no music any consumer reads. `_SUB_POSITION`
+also learns the lettered-run form (BWV 245's `16abcde`, `21abcdef`), anchored to the segment's
+END because the loose `\d+[a-z]+\b` also matches `1er Menuet` and would refuse real music.
+
+**Fixture 1 -- the chorale span -- ships as a certify REPORT, not a violation, and the reason
+is a measurement this finding could not have made.** #0252's rule 2 widened `--genre chorale`
+from the 25 movements audited here to 83, by admitting 58 organ chorale SETTINGS whose length
+carries no such expectation: 21 of them span 204 to 1,003 quarters. Applied to the whole
+family the check would name 21 pieces of correct data and teach an operator to ignore it, so it
+is scoped to record-derived genres (`ordinal_authority <> 'single'`, which is rule 2's own
+precondition) -- where it names BWV 248/9 (11.5 quarters) and BWV 227/1 (1,892) and nothing
+else, exactly as measured here.
+
+It is a REPORT because neither can be fixed from here and this finding rules out the fix that
+would silence it: deleting a true catalogue record to compensate for a corpus mis-join puts the
+repair in the wrong layer and loses the fact. Failing the build on it would leave the MANDATORY
+gate permanently red on a defect with no available fix, which trains an operator to force past
+it. It is said out loud on every certify run and goes away by itself when BWV 248 is
+re-ordinalled.

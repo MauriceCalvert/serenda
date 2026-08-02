@@ -11,5 +11,5 @@ the frozen contract in `analysis/contract/`.
 
 ## Outputs
 
-A validated workflow result matching `schema_form.py` or `schema_opening.py`, which
-`dossier.py` can render to prose.
+A validated workflow result matching the form or opening contract in
+`analysis/contract/`, which `tools/analysis/dossier.py` renders to prose.

@@ -2,7 +2,7 @@
 id: 0256
 slug: rh-lh-split-ranks-by-busyness-so-the-bass-is-discarded
 severity: high
-disposition: open
+disposition: implemented
 scope: src/analysis/features/features.py, src/analysis/features/feature_calc.py, src/analysis/io/selection.py, src/analysis/run.py, docs/Tier3_Design/analysis_harness.md
 rules: [L021, A007, D003, E007]
 blocked_by: []
@@ -201,3 +201,42 @@ actuators 5934/5935 have identical `(offset, midi)` sequences (n=20 each); likew
 would have out-ranked the assigned LH at 20+20=40 notes had it not been split in two. Extent
 unmeasured. #0215 is the decorator counting orchestral doubling as parallels — related in kind,
 different site.
+
+## Resolution
+
+Implemented @b9658f70. **Renamed to `bass_*`/`treble_*` over the lowest- and highest-mean
+stream, AND a single-stream window is refused** (the operator default, option (b) plus (a)'s
+refusal at the limit).
+
+`_treble_bass` sorts by MEAN PITCH, so no stream below the assigned bass can be excluded --
+that is the structural property the finding asks for, not an arithmetic one. The hand metaphor
+is dropped because it was never true of the data: the corpus gives ACTUATORS, and on a
+three-actuator prelude the left hand plays alto+bass, so no pair of given streams is a hand.
+
+The `len(ranked) < 2` branch THROWS (L021) instead of emitting `0.0/0.0/0.0` and a fabricated
+pedal run of 1. Because a driver must not meet that refusal one movement at a time,
+`analysis.io.stream_window` partitions a slice on it exactly as `analysis.io.barring` does for
+the metre -- measured on the prelude slice, 3 of 79 movements are dropped and REPORTED
+(`single_stream` in the phase-4 record and in `run.json`).
+
+`unnamed_onsets` is on the feature row and in `args.json`, so the shortfall is stated rather
+than left to subtraction -- D003, and the finding's point that `args.json` did not even carry
+the operands.
+
+**The second, uncoordinated copy is gone.** `feature_calc.imitation_lag` searched the two
+BUSIEST streams, so a subject entering in a sparse stream -- in a keyboard texture, a bass
+entry -- could not be seen. It searches every pair. `homorhythm` is untouched: it ranks by
+busyness and compares against ALL others, so it is correct, as the finding says.
+
+Reject fixtures in `tests/analysis/treble_bass_test.py`, including the discriminating
+negative the finding names: **BWV 846/1**, three actuators whose excluded stream sits ABOVE
+the assigned bass, so the property must hold for HEAD too -- without it a checker could pass
+by rejecting `len(vs) > 2`, which fires on 928 of 1,322 movements and is useless.
+
+**The doc drift is corrected in the same commit.** `analysis_harness.md` §10.3 declared the
+CONSORT the failing case and 2-hand keyboard the case that works, which is the opposite of what
+is measured; §10.3 now carries the correction, and records that the work-set declaration site
+the 2026-07-10 ruling named no longer exists.
+
+**Adjacent and still unmeasured:** the duplicated organ pedal actuators the finding names
+(movements under BWV 533/534/535) are not investigated here.

@@ -6,19 +6,43 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
 - `corpus_reader.py` — the one analysis-grade corpus reader (legacy schema: `tPiece`,
   `tTrack`, `tNote`, `tMeta`, surfaced through `vPiece`; order a piece's notes by `rawOffset`).
 - `canonical_reader.py` — the same job against the canonical Bach corpus, whose unit is the
-  **movement** and whose notes come from `tNote JOIN tTrack` inside the encoding's half-open
-  tick window, ordered by `onset_tick`.
+  **movement** and whose note membership is the FOREIGN KEY `tNote.actuator ->
+  tActuator.movement` (E3), ordered by the GIVEN `onset_tick`. **The half-open tick window
+  is gone** — it was a range predicate standing in for a key, and every consumer
+  reimplemented it. This paragraph described that window until #0262, and the record of what
+  a reader following it costs is in the tree: `device/deco_context.py` says the module
+  "called `load_piece` directly … so the WHOLE device leg crashed on the live Bach corpus".
+  A movement the corpus could not BAR is refused here, not coerced.
+- `canonical_grid.py` — the movement's bar/beat/offset grid, derived from the given ticks
+  through the corpus's OWN metre helpers. The stamped `rawOffset`/`bar`/`beat` columns are
+  anchored on the first NOTE rather than on the notated start, so a movement opening on a
+  rest carries a rotated grid (#0225); this derives instead of repairing (D008).
+- `canonical_stream.py` — the actuator streams of a canonical movement, read in bulk for
+  the legs that want every movement at once rather than one at a time.
+- `barring.py` — which movements the corpus could BAR, served as a QUERY. The reader refuses
+  an unbarred movement with a diagnosis; `partition_barrable` gives a driver the predicate
+  to split a slice on, so the refusal is met once and reported rather than one movement at a
+  time.
+- `stream_window.py` — the same shape for the treble/bass split (#0256): how many streams a
+  movement's OPENING WINDOW holds, and the partition a driver applies so a single-stream
+  movement is dropped-and-reported instead of aborting the slice.
+- `note_reader.py` / `note_metre.py` — the `.note` text route: parsing a committed sample
+  back into `Row`s, and reading its header metre.
+- `ornament_collapse.py` — collapsing a written-out ornament to the note it decorates, so a
+  figure miner does not read a mordent as four melodic events.
 - `selection.py` — which canonical movements a slice contains, addressed by CATALOGUE
-  (`BWV 846`), never by row id — ids are reassigned by every rebuild. Replaces the deleted
-  `worksets.py`; its dedup tiebreak is gone rather than repointed, because `vMovement`
-  already exposes one canonical encoding per movement.
+  (`BWV 846`), never by row id — ids are reassigned by every rebuild. It replaces the six
+  deleted work-set descriptors, whose dedup tiebreak is gone rather than repointed because
+  `vMovement` already exposes one canonical encoding per movement. `--genre` and
+  `--work-genre` address a FAMILY, and both are catalogue-authored: nothing here infers a
+  genre from a title.
 - `reader.py` — `load_any`: the one place that chooses between the two readers, from the
   DB's schema rather than a caller's flag.
 - `corpus_key.py` — `stated_key`: the movement's home key as the CORPUS states it, catalogue
   (Tier 1) before detected opening area (Tier 2), `None` where it states none. The ONE
   precedence, read by the gesture region and the DETECT pass alike (#0232): a guessed tonic
   rotates every gesture histogram and re-spells every degree token in a decorated piece.
-- `provenance.py` — corpus identity: the schema probe (`is_canonical_schema`) and the
+- `corpus_provenance.py` — corpus identity: the schema probe (`is_canonical_schema`) and the
   `CorpusStamp` an artefact carries to say which corpus generation its ids address.
 - `membership.py` — the id-carrying-artefact gate: right corpus first
   (`assert_same_corpus`), then membership (`assert_pieces_present`). Movement ids do not
@@ -27,5 +51,5 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
 
 ## Outputs
 
-No files. It yields loaded `Piece` / `Row` objects and the resolved piece lists for a
-work-set.
+No files. It yields loaded `Piece` / `Row` objects, the resolved movement list for a slice,
+and the two partitions a driver needs to report what a slice could not analyse.

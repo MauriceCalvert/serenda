@@ -2,7 +2,7 @@
 id: 0262
 slug: io-readme-prescribes-the-deleted-tick-window-read
 severity: medium
-disposition: open
+disposition: implemented
 scope: src/analysis/io, src/analysis/device, src/analysis/proof, src/analysis/contract, src/analysis/decoration, src/analysis/interpret
 rules: [E002, E007]
 blocked_by: []
@@ -116,3 +116,37 @@ Recorded so they are not repeated:
    the catalogue truth and the built-corpus truth apart.
 
 `workflow/runbook.md`'s single analysis statement is also clean.
+
+## Resolution
+
+Implemented, with the checker the finding asks for
+(`tests/analysis/readme_drift_test.py`, four checks, proven to reject).
+
+**The tick-window sentence is rewritten.** `io/_readme.md` now describes the actuator foreign
+key (E3) and says the half-open window is gone. The grep-level guard refuses `tick_lo`/
+`tick_hi` anywhere under `src/analysis/`, and refuses `tTrack` beside `canonical` **in
+documentation only** -- the second direction the finding asks for, and it is why: in a `.py`
+that pairing is how the tree RECORDS the outage (`device/deco_context.py` says the module
+"joins `tTrack.piece` … so the WHOLE device leg crashed"), and a guard that deleted that
+sentence would delete the only account of what the readme cost. A README saying it is
+PRESCRIBING it.
+
+**The wider drift is swept.** Measured by the checker rather than by hand: 13 phantom module
+names across 5 readmes (all files that moved to `tools/` under A010, plus `provenance.py` →
+`corpus_provenance.py` and the deleted `worksets.py`) and 12 undocumented modules. Both are
+now zero, and both directions are gated -- "no phantom bullets" alone is satisfied by a readme
+with no bullets, and "every module documented" by one that lists everything and describes
+nothing. The checker deliberately does NOT impose one-bullet-per-file, so a readme may group
+modules under a prose heading.
+
+**The two missing `_readme.md` files are moot:** `src/analysis/decoration/` and
+`src/analysis/interpret/` have both been DELETED -- the decorate and interpret passes live in
+`src/corpus/tools/canonical/` and run inside `build_canonical.cmd`. The remedy is to record
+that their subject is gone, not to write two files about nothing; `check_every_analysis_package_has_a_readme`
+keeps the invariant true for the packages that do exist.
+
+**Not done:** the 34 deleted-dossier citations across 22 tracked files. The finding says
+correctly that they need a decision per citation and not a sweep -- each is either restated as
+an AUTHORED assertion or re-derived against `canonical.db`. The dossier CONVENTION that would
+let them be re-derived is now written down (`analysis_harness.md` §15a), which is the
+precondition; the citations themselves are filed as **#0269**.

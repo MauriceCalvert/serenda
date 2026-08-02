@@ -2,7 +2,7 @@
 id: 0258
 slug: tier2-layers-are-gated-then-never-read
 severity: medium
-disposition: open
+disposition: implemented
 scope: tools/analysis/analysis_engine.py, src/analysis/form/form_digest.py, src/analysis/piece/piece_digest.py, docs/Tier3_Design/analysis_harness.md
 rules: [E007, D003, A007]
 blocked_by: []
@@ -200,3 +200,39 @@ checker degenerates into "declare nothing, pass always", which is exactly the fa
 one level up: the movement key is on `vMovement`, not in a Tier-2 table, and is equally unread.
 [#0190](0190-ttheme-deferred-roles.md) and [#0191](0191-t6-form-type-deep-scans-deferred.md)
 are about what the BUILD writes into these tables; neither says anything about who reads them.
+
+## Resolution
+
+Both parts implemented @b9658f70.
+
+**Part 1 -- the declaration is true.** Phase 1's message no longer claims the engine reads the
+layers; it says what it is, a build precondition. The gate reads its table set from
+`DECO_TABLES + INTERPRET_TABLES` -- the writers' own schema, so a table added to phase 8 is
+gated the day it is added -- which takes it from NINE tables to **eighteen**, closing the
+second defect: it returned GREEN on a corpus whose `tSection` (3,666 rows live), `tVertical`
+and `tMotion` were empty. `TABLE_READS` is the table-level twin of `FLAGS`, declaring per table
+what is read and why not.
+
+**Part 2 -- the layers are read.** A new phase 5b (`analysis.form.tier2_report`) surfaces
+`tKeyArea` / `tCadence` / `tSection` / `tTheme` / `tMovementClass` per movement, and the
+payload carries the reports so the interpretation leg reads them.
+
+**The three operator decisions, as ruled:**
+
+* **Precedence** -- the CORPUS layer wins where it exists, and the report says so in its own
+  text. The two heuristics that disagreed with it are deleted (#0257, #0259) rather than shown
+  alongside, because neither shipped a measured fire rate.
+* **Reduction** -- the key-area PATH, the cadence LIST, the section SPANS and a reduced theme
+  block. Never raw `tHarmony` rows: 424 for one prelude is a dump, so the count is printed and
+  the rows are not.
+* **Honesty** -- `method` and `confidence` on every value, and the two warnings printed in the
+  file itself: `tSection` is a fixed template carried by 1,210 of 1,230 movements at confidence
+  0.4, so it shows the template's shape and not the movement's form; `tMovementClass` is
+  `authored-heuristic`, a hypothesis to test against the notes. Reading these layers buys
+  harmony and cadence, **not form**, and the output says so.
+
+`tTheme` is read here, which is what let #0259's marker be deleted rather than merely silenced.
+
+**Not done:** F2's SQL-trace checker. `TABLE_READS` is a declaration a reader can check against
+the code; it is not yet MEASURED the way `--coverage` measures the module list, so it can go
+stale. Filed as **#0267**.
