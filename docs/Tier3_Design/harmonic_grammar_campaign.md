@@ -1,14 +1,28 @@
 # Harmonic Grammar Campaign
 
-**Status:** planned, not started. Written 2026-08-02, to be launched when the analysis pipeline
-and a fresh `canonical.db` are ready (operator ruling, same day).
+**Status:** planned, not started. Written 2026-08-02, to be launched when the corpus is settled
+and rebuilt (operator ruling, same day).
 
 **Its prerequisite is a separate, already-written plan.**
 [analysis_pipeline_completion.md](analysis_pipeline_completion.md) (`s/analysis-pipeline`,
 2026-08-02) is the work list for completing the harness and settling the corpus; this document is
-its CONSUMER. That plan's Stage 0 ("settle the corpus, then rebuild ONCE") is the gate section 3
-below waits on. Neither supersedes the other: theirs makes the corpus answerable, this one says
+its CONSUMER. Neither supersedes the other: theirs makes the corpus answerable, this one says
 what to ask it and what to do with the answer. Read that one first.
+
+**The gate is that plan's Stage 0 — "settle the corpus, then rebuild ONCE" — and nothing beyond
+it.** Corrected 2026-08-02: this paragraph previously read "to be launched when the analysis
+pipeline… is ready", which contradicted the Stage-0 wording in its own next sentence and
+overstated the wait by five stages. Rows A1-A4 and A6 of section 3 measure against movement ids
+and genre slices **that the rebuild moves**, which is the whole of why they wait. Stages 1-6
+repair the *harness reader*; this campaign reads `canonical.db` **by direct query** — every figure
+in section 1 was obtained that way — so it does not consume the reader and must not be scheduled
+behind it.
+
+**What blocks the gate is one operator ruling, not a build.** Stage 0 is *"blocked on one operator
+ruling (#0252 rule 1 vs rule 2)"*, under the hard ordering that
+[#0261](../../workflow/findings/0261-interpret-occasion-splits-compound-work-genres.md) lands
+**before** #0252's rule 2. Until that ruling exists no amount of pipeline work opens this
+campaign; once it exists, Stage 0 plus the single rebuild is the entire wait.
 
 **What it is for.** On 2026-08-02 the register work that four findings converged on was built,
 measured, and found to be aimed at a symptom. The disease is one layer up: our harmonic plan says
@@ -201,8 +215,22 @@ This is the reason the campaign waits for the pipeline. Measured on the current 
 | `tSection` | — | not evaluated | unknown |
 
 **The campaign needs exactly the three weakest layers**: where the phrases close (cadence), what
-key we are in (key area), and what each chord is doing (function). Hence the ruling to finish the
-pipeline first.
+key we are in (key area), and what each chord is doing (function).
+
+**But finishing the pipeline does not repair them, and this section used to imply it did**
+(corrected 2026-08-02). Walking the other plan's stages against this table: Stage 0 fixes the
+catalogue — genre, ordinals, containers; Stages 1-2 fix the harness *reader* (#0255 key selection,
+#0256 hand split, #0257 the cadence flag, #0258 the unread layers); Stage 1.3 *surfaces* the
+Tier-2 layers with `method` and `confidence` beside each value, which exposes the confidence
+without raising it; Stages 3-6 are vocabulary, interpretation, round-trip and composability.
+**No stage re-labels `tHarmony.function` or re-derives `tKeyArea`.** The other plan says as much
+in its own caution — reading the Tier-2 layers "buys harmony and cadence, not form".
+
+So repairing these three layers is **this campaign's Step 1**, not a thing to wait for: A1's gate
+is a cadence detector firing on >= 90% of preludes and A2's is `other <= 0.05` corpus-wide, which
+are precisely the two repairs. What the campaign genuinely waits on is narrower and is stated at
+the top: Stage 0 settles the catalogue, the rebuild moves the ids and slices every row below
+measures against, and one operator ruling gates both.
 
 **And the parallel audit reached the same place from the other side**, which is worth recording
 because two independent routes to one conclusion is the strongest evidence either produces. The
@@ -219,8 +247,12 @@ Tier-1/Tier-2 fact about 77 movements, of which the engine reads ONE). Specifica
   — the cadence flag fires on 56% of windows and 25x more often in 3/2 than 3/8. Row A1 below is
   the same requirement stated as a gate.
 
-So the "wait for the pipeline" ruling is not caution; it is two measurements agreeing that the
-layers this campaign reads cannot currently be read.
+Two independent routes reaching one conclusion is the strongest evidence either produces, and what
+they agree on is the **diagnosis** — the layers this campaign reads cannot currently be read, at
+the store and at the reader alike. They do not, between them, establish the **schedule**: the
+reader-side half is repaired by the other plan, the store-side half by this campaign's Step 1, and
+neither is the Stage-0 gate. Read this subsection as evidence that the repairs in Step 1 are
+necessary, never as a reason to queue this campaign behind stages that do not perform them.
 
 ### 2.3 Committed / open
 
@@ -257,7 +289,10 @@ deleted, not built** (section 0).
 | A6 | Does the same grammar hold outside the WTC preludes? | whether one grammar serves all figuration genres or each needs its own slice | A1-A3 on a second slice (suites, inventions, sinfonias) | the marginals from a second slice sit inside the first slice's spread, or they do not and the answer is per-slice |
 | A7 | What sets register on the IMITATIVE path? | invention's +1.338 st/bar drift | nothing new | out of campaign scope; filed, not fixed here |
 
-Rows A1-A4 and A6 need the new pipeline. **A5 needs nothing and can run today.**
+Rows A1-A4 and A6 need the **settled and rebuilt corpus** (Stage 0), not the finished pipeline —
+they measure against ids and genre slices the rebuild moves. The cadence detector (A1) and the
+function labeller (A2) are built HERE, in step 1; no pipeline stage supplies them (section 2.2).
+**A5 needs nothing and can run today.**
 
 ---
 

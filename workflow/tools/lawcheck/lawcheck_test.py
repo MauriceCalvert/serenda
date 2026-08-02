@@ -27,7 +27,9 @@ import lawcheck_run
 import mainguard
 
 
-# ---- L001: no try -----------------------------------------------------------
+# ---- L001: no try unless justified ------------------------------------------
+# Relaxed by operator ruling 2026-08-02. The checker keeps the falsifiable half
+# (an UNJUSTIFIED try is rejected); whether a justification holds is a review-gate.
 
 def check_no_try_rejects_try_block() -> None:
     src = "def f(x):\n    try:\n        return g(x)\n    except ValueError:\n        return 0\n"
@@ -38,6 +40,52 @@ def check_no_try_rejects_try_block() -> None:
 def check_no_try_passes_clean_source() -> None:
     src = "def f(x):\n    assert x is not None, 'x required'\n    return x + 1\n"
     assert check_no_try.check(path="x.py", source=src) == []
+
+
+def check_no_try_accepts_a_justified_block() -> None:
+    """The real case the ruling exists for: graphlib signals a cycle by raising."""
+    src = (
+        "def f(g):\n"
+        "    try:  # lawcheck: L001 graphlib signals a cycle only by raising\n"
+        "        graphlib.TopologicalSorter(g).prepare()\n"
+        "    except graphlib.CycleError as exc:\n"
+        "        return [exc.args[1]]\n"
+        "    return []\n"
+    )
+    assert check_no_try.check(path="x.py", source=src) == []
+
+
+def check_no_try_rejects_a_bare_marker_with_no_reason() -> None:
+    """A marker with no reason is a silent bypass -- the one thing the
+    relaxation must not become."""
+    src = (
+        "def f(x):\n"
+        "    try:  # lawcheck: L001\n"
+        "        return g(x)\n"
+        "    except ValueError:\n"
+        "        return 0\n"
+    )
+    vs = check_no_try.check(path="x.py", source=src)
+    assert [v.law for v in vs] == ["L001"], vs
+
+
+def check_no_try_justification_does_not_leak_to_the_next_block() -> None:
+    """One marker exempts exactly its own try, never a later unmarked one."""
+    src = (
+        "def f(x):\n"
+        "    try:  # lawcheck: L001 the API raises and offers no probe\n"
+        "        return g(x)\n"
+        "    except ValueError:\n"
+        "        return 0\n"
+        "def h(x):\n"
+        "    try:\n"
+        "        return g(x)\n"
+        "    except ValueError:\n"
+        "        return 0\n"
+    )
+    vs = check_no_try.check(path="x.py", source=src)
+    assert [v.law for v in vs] == ["L001"], vs
+    assert vs[0].line == 7, vs
 
 
 # ---- L019: ASCII only -------------------------------------------------------

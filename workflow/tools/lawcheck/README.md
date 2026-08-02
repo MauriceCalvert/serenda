@@ -12,7 +12,7 @@ laws it enforces.
 
 | Law | Module | Mechanism | Rejects |
 |-----|--------|-----------|---------|
-| L001 no try | `check_no_try.py` | AST | any `try`/`except`/`finally` |
+| L001 no unjustified try | `check_no_try.py` | AST | `try`/`except`/`finally` without a trailing `# lawcheck: L001 <reason>` on its own `try:` line (an empty reason is still a rejection) |
 | L016 no print in library | `check_no_print.py` | AST | `print()` outside the `__main__` guard and without `file=` |
 | L019 ASCII only | `check_ascii_only.py` | byte scan | any code point > 0x7F |
 | L022 frozen dataclasses | `check_frozen_dataclass.py` | AST | `@dataclass` not `frozen=True` and not `# L022-exempt` |

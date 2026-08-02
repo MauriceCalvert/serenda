@@ -253,7 +253,7 @@ Two gates, in order:
 ## What this plan deliberately does not do
 
 - **It does not re-propose voice separation.** Refused on measurement, @8e9d0d7.
-- **It does not re-propose the subdivision-tree study.** [#0251](../../workflow/findings/0251-subdivision-tree-shoehorn-and-the-trajectory-null.md) is `wontfix` with a named reopening
+- **It does not re-propose the subdivision-tree study.** [#0251](../../workflow/findings/archive/0251-subdivision-tree-shoehorn-and-the-trajectory-null.md) is `wontfix` with a named reopening
   condition — an A/B audition, never another measurement. A measurement-led figuration-depth
   study over the prelude family would be that work in a new hat.
 - **It does not claim grammar can be extracted.** Stages 3–6 make the scaffold better-grounded
@@ -264,7 +264,16 @@ Two gates, in order:
 
 [harmonic_grammar_campaign.md](harmonic_grammar_campaign.md) — the rework of the figuration
 genres' harmonic fabric (operator ruling 2026-08-02: *"all the others are endless circles of
-fifths, these need to be reworked from the ground up"*). It waits on Stage 0 and needs the
-cadence, key-area and function layers this plan repairs; its section 2.2 records what those
-layers measure today and cites #0255, #0257 and #0258 as the reader-side account of the same
-defect.
+fifths, these need to be reworked from the ground up"*). It waits on **Stage 0 and the single
+rebuild, and on nothing else in this plan** — its rows measure against ids and genre slices the
+rebuild moves.
+
+**Corrected 2026-08-02:** this paragraph previously said the campaign "needs the cadence, key-area
+and function layers this plan repairs". **This plan does not repair those layers.** Stage 0 fixes
+the catalogue; stages 1-2 fix the *reader*; stage 1.3 surfaces the Tier-2 layers with `method` and
+`confidence`, which exposes their confidence without raising it — as this plan's own stage-1
+caution says, reading them "buys harmony and cadence, not form". Re-labelling `tHarmony.function`
+and re-deriving `tKeyArea` are the campaign's own step 1 (its rows A1 and A2). The campaign reads
+`canonical.db` by direct query and does not consume this harness, so it must not be scheduled
+behind stages 1-6. Its section 2.2 still records what those layers measure today and cites #0255,
+#0257 and #0258 as the reader-side account of the same underlying defect.

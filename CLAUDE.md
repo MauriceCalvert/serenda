@@ -290,7 +290,11 @@ After completing all code changes, you MUST:
 ## Coding
 
 Type hint everything.
-Try/catch blocks are forbidden unless absolutely necessary.
+Try/catch blocks are forbidden unless justified (L001, operator ruling
+2026-08-02). A justified block carries its reason as a trailing
+`# lawcheck: L001 <reason>` on its own `try:` line; an unjustified one — or a
+bare marker with no reason — is rejected by lawcheck. Whether the reason holds
+is a review-gate, not a checker.
 All of Tier1_Normative must always be respected.
 Code must be absolutely defensive; always assume external data (YAML etc.) is faulty.
 Obvious defaults are good. If there is any doubt, throw.

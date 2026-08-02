@@ -5,11 +5,11 @@ together with the register fix
 [#0160](../../workflow/findings/archive/0160-ricercar-voice0-register-overflow.md) that
 the gigue's dominant fault turned out to be. The imitative 6/8 gigue now ships and is
 **7/8 clean**. **Change 2** (development parallels) is deferred to finding
-[#0167](../../workflow/findings/0167-imitative-development-sustain-straddle-parallel.md)
+[#0167](../../workflow/findings/archive/0167-imitative-development-sustain-straddle-parallel.md)
 — the empirical diagnosis (§ below) sharpened its scope past the `solver_pair` core, and
 it re-auditions the imitative corpus, so it is a separate ear-gated follow-up. Revised
 after two adversarial-evaluation rounds — see §9 changelog. Closes
-[#0136](../../workflow/findings/0136-canon-invariant-gigue-metre.md) blocker 1; blocker 2
+[#0136](../../workflow/findings/archive/0136-canon-invariant-gigue-metre.md) blocker 1; blocker 2
 = #0167.
 
 Three coordinated changes, each a canonical root-fix:

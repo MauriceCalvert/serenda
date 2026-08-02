@@ -76,10 +76,15 @@ open --> implemented                     (closed by the fixing commit)
 
 - Every `rules:` id exists as a law in `docs/Tier1_Normative/laws.md`.
 - Every `blocked_by:` id exists (referential integrity).
-- No dependency cycles.
+- No dependency cycles (fixtures: `tests/validate_findings_test.py`).
 - A finding cannot be `implemented` while any blocker is still open.
 - An `implemented` finding must have a `## Resolution` section.
 - Filename `NNNN-` prefix must match the front-matter id.
+- Every markdown link to a finding file resolves (`tools/finding_links.py`,
+  wired in by #0266). `cleanup.py` archives a closed finding, which breaks any
+  doc that linked to its live path; `FindingStore` reads both directories, so
+  nothing else notices — two links stayed dead across two sweeps before this
+  check existed.
 
 The hook is not installed automatically. From the repo root (Git Bash):
 
