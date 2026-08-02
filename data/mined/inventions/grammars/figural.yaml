@@ -1,0 +1,21 @@
+# Device-schedule grammar -- prelude type 'figural'.
+# FULL-EMPIRICAL mined bigram counts (incl START/END). ONE executor consumes this.
+# start/transitions = raw counts; the walk normalises each row at sample time.
+meta:
+  type: figural
+  n_pieces: 3
+  modes: {major: 1, minor: 2}
+schedule:
+  R: 0.90          # length knob (repeatability), operator-tuneable
+  start: {D.trade: 3}
+  transitions:
+    D.close: {END: 3}
+    D.modulate: {D.close: 1}
+    D.sequence.up: {D.close: 2, D.modulate: 1}
+    D.trade: {D.sequence.up: 3}
+# members[] -- each piece's device PATH, for the lambda fidelity dial
+# (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).
+members:
+  - {piece_id: 1362, mode: major, bars: 22, path: [D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1372, mode: minor, bars: 23, path: [D.trade, D.sequence.up, D.modulate, D.close]}
+  - {piece_id: 1376, mode: minor, bars: 22, path: [D.trade, D.sequence.up, D.close]}

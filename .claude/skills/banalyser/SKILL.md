@@ -93,12 +93,12 @@ tools\analyse.cmd --genre allemande --name allemande
 
 Phase-ordered and fail-fast, **eleven phases**, from the **main checkout** (the corpus DBs are
 gitignored and live only there; from a worktree set `SERENDA_CORPUS`). It writes
-`src/analysis/runs/<name>/`: `piece/<id>.txt` (per-movement digest), `form/<id>.txt`
-(whole-piece digest), `tier2/<id>.txt` (what the corpus states), `features.json`,
-`detected_raw.json` (device labels), `gesture_grammar.yaml`, `args.json` — the payload the
-workflows consume — plus the mining outputs of phases 9–11 (`decorated/`, `grammar.json`,
-`grammars/`, `figure_recipes.yaml`; see the mining section below) and `run.json`, the run's own
-self-describing record. `--coverage` additionally measures which of `src/analysis/` the run
+**two** places. The agent-step scratch goes to `src/analysis/runs/<name>/` (gitignored):
+`piece/<id>.txt` (per-movement digest), `form/<id>.txt` (whole-piece digest), `tier2/<id>.txt`
+(what the corpus states), `features.json`, `args.json` — the payload the workflows consume —
+and `run.json`, the run's own self-describing record. Everything MINED goes to
+`data/mined/<slice>/`, which is committed — see the mining section below.
+`--coverage` additionally measures which of `src/analysis/` the run
 exercised and prints every unexercised module — and flags any FLAGS entry whose reason has
 EXPIRED because the module now runs, so a stale declaration cannot outlive its subject.
 
@@ -197,24 +197,36 @@ keeping because the shape of the error is a common one:
   was a missing *step*, not a missing capability. `device_probe.decorate` produces those
   exact bytes from an open connection.
 
-So the pipeline now runs, every time, after the payload:
+So the pipeline now runs, every time, after the payload — and it is **authored from and to
+`data/mined/<slice>/`** (operator ruling 2026-08-02: *"src/analysis contains code only,
+everything related to mining inventions belongs alongside in data/mined/inventions"*). That
+directory is **committed**: a mined grammar is weeks of corpus work, not scratch that a
+worktree prune deletes.
 
-| phase | writes (all under `src/analysis/runs/<name>/`) |
+| phase | writes (all under `data/mined/<slice>/`) |
 |---|---|
+| 6 `device` | `detected_raw.json` — the discovery both mines read |
+| 7 `gesture` | `gesture_grammar.yaml` — melody/bass marginals, succession bigrams, conversation table |
 | 9 `decorate` | `decorated/<id>.txt` — the device analyser's Part 1, and phase 11's input |
-| 10 `grammar` | `grammar.json` (the relation graph) + `grammars/<type>.yaml` (per-type schedules) |
+| 10 `grammar` | `grammar.json` (relation graph) + `grammars/<type>.yaml` (per-type schedules) |
 | 11 `figure` | `figure_recipes.yaml` + `figure_recipes.evidence.json`, with a coverage report |
 
-**The engine never writes `data/`.** That is the invariant the wiring rests on, and
-`tests/analysis/mining_phases_test.py` holds it from both sides — it asserts the run
-directory fills *and* that `data/grammars/device_schedule/` is byte-identical afterwards,
-because either check alone is satisfied by a mine that silently did nothing. A separate AST
-check fails any `build_grammars` call that omits `out_dir`.
+The folder is **self-contained** — inputs (`detected_raw.json`, `decorated/`) sit beside the
+outputs mined from them, so the mine can be re-run from the folder — and **dated**, by
+`provenance.json`: the slice as a QUERY (never as ids, which a rebuild reassigns), the corpus
+stamp, and the movements resolved at the time. `src/analysis/runs/<name>/` keeps only the
+agent-step scratch: `piece/`, `form/`, `tier2/`, `features.json`, `payload/`, `args.json`,
+`run.json`.
 
-**Promoting a mined grammar into `data/` is still a deliberate operator act**, and the reason
-survives intact: those files record no slice and no corpus stamp, so a diff against a fresh
-mine conflates the corpus generation with the slice mined. Mining is now a read; installing
-is still a decision.
+**`data/mined/` is not `data/grammars/`.** The latter is what composition *executes* at
+runtime; this is evidence. `tests/analysis/mining_phases_test.py` holds that from both sides —
+the mined directory fills *and* `data/grammars/device_schedule/` is byte-identical afterwards,
+because either check alone is satisfied by a mine that silently did nothing — plus an AST check
+that fails any `build_grammars` call omitting `out_dir`. (The test redirects `mined_root` at a
+tmp dir; that override exists only so a test cannot deposit a folder in the repo.)
+
+**Promoting a mined grammar into `data/grammars/` is still a deliberate operator act.**
+Mining is a read; installing is a decision.
 
 ## Report
 

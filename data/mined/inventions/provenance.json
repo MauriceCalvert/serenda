@@ -1,0 +1,40 @@
+{
+  "slice": {
+    "name": "inventions",
+    "catalog": "",
+    "numbers": [],
+    "ordinals": [],
+    "genre": "invention",
+    "work_genre": "",
+    "limit": 0,
+    "voice_roles": "keyboard_2hand"
+  },
+  "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+      "decorate@2.0.0@2026-08-02T17:45:33",
+      "load@2.0.0@2026-08-02T17:45:33",
+      "pin@2.0.0@2026-08-02T17:45:33",
+      "quantise@2.0.0@2026-08-02T17:45:33",
+      "select@2.0.0@2026-08-02T17:45:33"
+    ]
+  },
+  "movements": [
+    8,
+    9,
+    13,
+    16,
+    18,
+    1362,
+    1363,
+    1364,
+    1366,
+    1367,
+    1369,
+    1371,
+    1372,
+    1373,
+    1376
+  ]
+}

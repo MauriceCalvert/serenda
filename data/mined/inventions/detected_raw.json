@@ -1,0 +1,1124 @@
+{
+ "corpus": {
+  "schema": "canonical",
+  "db_label": "canonical.db",
+  "derivations": [
+   "decorate@2.0.0@2026-08-02T17:45:33",
+   "load@2.0.0@2026-08-02T17:45:33",
+   "pin@2.0.0@2026-08-02T17:45:33",
+   "quantise@2.0.0@2026-08-02T17:45:33",
+   "select@2.0.0@2026-08-02T17:45:33"
+  ]
+ },
+ "pieces": [
+  {
+   "piece_id": 8,
+   "mode": "minor",
+   "tonic": "A",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:1,3-5,7-11,13,18,22;A:3-4,8-17,19-20,22,24",
+     "definition": "detected in 28 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:25;A:1,25",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:1-12,14-25;A:1-4,6-8,11-13,18-22",
+     "definition": "detected in 39 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:2,13,19-21,23-25;A:16,25",
+     "definition": "detected in 10 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "25",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "1-25",
+     "definition": "detected: 25 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "15-18",
+     "definition": "detected: 4 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 9,
+   "mode": "major",
+   "tonic": "A#",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:1-4,6,17,21,27-31,33,35;A:9-16,19-20,27-37",
+     "definition": "detected in 35 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:7-16,19-20,23-26,32,36-37,39;A:1-8,10,17-18,21-26,38-39",
+     "definition": "detected in 39 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:33-35",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:24-26",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:1-10,17-18,21-32,34,36-38;A:7-9,11-16,19-20,23-38",
+     "definition": "detected in 55 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "39",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "7-11,17-38",
+     "definition": "detected: 27 bars"
+    },
+    {
+     "name": "D.imitate",
+     "bars": "11",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "24-26,29-31,37-39",
+     "definition": "detected: 9 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 13,
+   "mode": "minor",
+   "tonic": "D",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:3-4,39,46,51;A:5-7,9,26-27,41,44-45",
+     "definition": "detected in 14 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:14,52;A:52",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:1-2,5-11,13,16-17,22-36,38,40-41,44-45,48-50;A:3-4,8,10-16,18-22,24,28,35-36,38-40,42-43,46-48,50-51",
+     "definition": "detected in 64 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:19-21;A:29-33",
+     "definition": "detected in 8 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:17,29,37,42;A:28,49",
+     "definition": "detected in 6 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.solo",
+     "bars": "1-2",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.close",
+     "bars": "52",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "16-17,19-22,28-33,47-51",
+     "definition": "detected: 17 bars"
+    },
+    {
+     "name": "D.imitate",
+     "bars": "3,46",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "26-29",
+     "definition": "detected: 4 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "15-17",
+     "definition": "detected: 3 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 16,
+   "mode": "minor",
+   "tonic": "E",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:12,14,20;A:2,9,11,13,23",
+     "definition": "detected in 8 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:18-19,23;A:7,11,22-23",
+     "definition": "detected in 7 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:13,16-17,20,22;A:3-4,18-19",
+     "definition": "detected in 9 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:3-6,9,11,13,15,17,19,22;A:5-6,17,19-20,22",
+     "definition": "detected in 17 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:14,23",
+     "definition": "detected in 2 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:2,6-8,10,15,21,23;A:7-8,15-17",
+     "definition": "detected in 13 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:1-5,7,9-13,17,20-21,23;A:1-4,6,9-10,12-15,20-22",
+     "definition": "detected in 29 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "23",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "1-23",
+     "definition": "detected: 23 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "3-5",
+     "definition": "detected: 3 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "12-15",
+     "definition": "detected: 4 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 18,
+   "mode": "minor",
+   "tonic": "F",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:14,24;A:22",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:1-2,9-10,12-13,15,17,20-21,24-27,29-30,34;A:4-6,17-18,22-23,28,32,34",
+     "definition": "detected in 27 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "A:16",
+     "definition": "detected in 1 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:3-8,11,14,17-20,22-23,25-28,31-32;A:1-4,7-16,19-21,24-31",
+     "definition": "detected in 45 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:8,20",
+     "definition": "detected in 2 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:7,15-16,19,33;A:3,11,14,31-33",
+     "definition": "detected in 11 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:1-2,4-6,9-10,12-13,17-18,21-22,27-30,32;A:1-2,5-6,8-9,12,17-18,20,23-24,29-30",
+     "definition": "detected in 32 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "34",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "1-33",
+     "definition": "detected: 33 bars"
+    },
+    {
+     "name": "D.imitate",
+     "bars": "5",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.modulate",
+     "bars": "15-16",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "1-3,20-24",
+     "definition": "detected: 8 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "14-16",
+     "definition": "detected: 3 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    }
+   ]
+  },
+  {
+   "piece_id": 1362,
+   "mode": "major",
+   "tonic": "C",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:1-2,5;A:5-10,13-15",
+     "definition": "detected in 12 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:22;A:22",
+     "definition": "detected in 2 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:20;A:2,14",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:1-21;A:1-5,7-13,15-21",
+     "definition": "detected in 40 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:1-2",
+     "definition": "detected in 2 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:11;A:3,7-10,19-20",
+     "definition": "detected in 8 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "22",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "1-21",
+     "definition": "detected: 21 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "8-10",
+     "definition": "detected: 3 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 1363,
+   "mode": "minor",
+   "tonic": "C",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:6,11,17-18;A:7-8,16,19,22",
+     "definition": "detected in 9 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:27;A:27",
+     "definition": "detected in 2 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:4,6,11,16,18;A:6,8,14,16",
+     "definition": "detected in 9 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:1-2,5-6,8-10,12-14,17-18,20-24;A:3-4,7-8,10-13,15-16,18-26",
+     "definition": "detected in 36 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:2-3,6,14-15,18,24-26;A:4-5,8,12,16,23",
+     "definition": "detected in 15 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:1-5,7-10,12-17,19-20,22-25;A:3-7,9-15,17-21,24-26",
+     "definition": "detected in 41 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.solo",
+     "bars": "1-2",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.close",
+     "bars": "26-27",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "3-26",
+     "definition": "detected: 24 bars"
+    },
+    {
+     "name": "D.imitate",
+     "bars": "3",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "12-14",
+     "definition": "detected: 3 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 1364,
+   "mode": "major",
+   "tonic": "D",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:6,8,55;A:19,25,36",
+     "definition": "detected in 6 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:13,27,31,60;A:26,29,59-60",
+     "definition": "detected in 8 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:48-51;A:6-9",
+     "definition": "detected in 8 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:2,7,9-10,15-16,19-22,25-26,29-30,33-34,36,39,43-44,47,52,56-57;A:4,10-14,17-18,22-24,27-28,31-34,37-42,46,48-55,57-58",
+     "definition": "detected in 58 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:4,12,23-24,38,40-41,46,54,59",
+     "definition": "detected in 10 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:3,37,42,45,58;A:5,20-21,35,47",
+     "definition": "detected in 10 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.solo",
+     "bars": "1-2,28,30,32,44",
+     "definition": "detected: 6 bars"
+    },
+    {
+     "name": "D.pedal",
+     "bars": "6-9",
+     "definition": "detected: 4 bars"
+    },
+    {
+     "name": "D.close",
+     "bars": "60",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "4-5,20-24,33-35,37-42,46-47,57-58",
+     "definition": "detected: 20 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "22-24,33-35,40-42,55-57",
+     "definition": "detected: 12 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "5-7",
+     "definition": "detected: 3 bars"
+    }
+   ],
+   "rules": []
+  },
+  {
+   "piece_id": 1366,
+   "mode": "major",
+   "tonic": "D#",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:4-5,12,31;A:9-10,16,27",
+     "definition": "detected in 8 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:1-2,9-11,16-17,23-24,27-28,32;A:1,5-6,12-13,20-22,25-26,32",
+     "definition": "detected in 23 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:19;A:8,15,23",
+     "definition": "detected in 4 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:25;A:23,32",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:3,18,29",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:32",
+     "definition": "detected in 1 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:1-2,4-17,19-28,31-32;A:1-6,8-10,12-13,15-31",
+     "definition": "detected in 56 voice-bar cells"
+    },
+    {
+     "name": "V.turn",
+     "bars": "S:3,5,12,18,20,29-30;A:7,9-11,14,16,27",
+     "definition": "detected in 14 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "32",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "1-32",
+     "definition": "detected: 32 bars"
+    },
+    {
+     "name": "D.imitate",
+     "bars": "21",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "20-22",
+     "definition": "detected: 3 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "3-5,8-11",
+     "definition": "detected: 7 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 1367,
+   "mode": "major",
+   "tonic": "E",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:9-13,17-20,42,52,54-55,57,62;A:9-13,15,29,31,36,38,51-55,60-61",
+     "definition": "detected in 32 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "A:20,39,62",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:4,16-17,28-32,39-40,50,60-61;A:8,16,18-19,24,46,58",
+     "definition": "detected in 20 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:1-2,5-6,15,21-22,25-26,29-30,33,35,37,43-44,47-48,56,59;A:1-2,5-6,14,17,21-22,25-26,33,35,37,43-44,47-48,56-57,59",
+     "definition": "detected in 40 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:3,14,27,35,49",
+     "definition": "detected in 5 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:36,38",
+     "definition": "detected in 2 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:3,7,10,12,23,27,34,45-46,49;A:3,7,23,27,45,49-50,52,54",
+     "definition": "detected in 19 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "62",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "18-19,45-46,49-50,60-61",
+     "definition": "detected: 8 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "3-5,10-12,45-47",
+     "definition": "detected: 9 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "30-33",
+     "definition": "detected: 4 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 1369,
+   "mode": "major",
+   "tonic": "F",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:3,7,9,18,20,29;A:4,10,14,21,26,32",
+     "definition": "detected in 12 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:12,34;A:34",
+     "definition": "detected in 3 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:1-3,8-9,11,13-19,21-25,30-31,33;A:2-4,8-10,12-26,30-32",
+     "definition": "detected in 45 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:4-6,26-28;A:5-7,27-29",
+     "definition": "detected in 12 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:10,32;A:11,33",
+     "definition": "detected in 4 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.solo",
+     "bars": "1",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.close",
+     "bars": "34",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "2-11,13-33",
+     "definition": "detected: 31 bars"
+    },
+    {
+     "name": "D.imitate",
+     "bars": "2,12",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.modulate",
+     "bars": "16-17",
+     "definition": "detected: 2 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "5-7,27-29",
+     "definition": "detected: 6 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 1371,
+   "mode": "major",
+   "tonic": "G",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:1-3,7-8,15,17-19,25,27-28,30,32;A:2-3,14,16,27-28,31",
+     "definition": "detected in 21 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:9,14,16,32;A:7-8,10-13,15,17-19,32",
+     "definition": "detected in 15 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:1,4-6,13,15,17,25,27-28;A:2,4-6,14,16,20-23,26-28",
+     "definition": "detected in 23 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:4-8,10-12;A:4-6,9,12-13,18-23,26",
+     "definition": "detected in 21 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:9-12,24,30-31",
+     "definition": "detected in 7 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:10-12,16,23;A:12,15,17,25,29",
+     "definition": "detected in 10 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:9-12,29-31;A:10-11,13,30-31",
+     "definition": "detected in 12 voice-bar cells"
+    },
+    {
+     "name": "V.turn",
+     "bars": "S:24;A:7-8",
+     "definition": "detected in 3 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.solo",
+     "bars": "1",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.close",
+     "bars": "32",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "2-13,15-32",
+     "definition": "detected: 30 bars"
+    },
+    {
+     "name": "D.imitate",
+     "bars": "14",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "5-9,20-22",
+     "definition": "detected: 8 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "10-12",
+     "definition": "detected: 3 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 1372,
+   "mode": "minor",
+   "tonic": "G",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:15,18,22;A:22",
+     "definition": "detected in 4 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:12,16,23;A:1,11,23",
+     "definition": "detected in 6 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:16",
+     "definition": "detected in 1 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:1-6,11,13-15,18-23;A:2-5,7-19,21,23",
+     "definition": "detected in 35 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:8",
+     "definition": "detected in 1 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:8-10,12,17,23;A:2,5-6,18,20-21",
+     "definition": "detected in 12 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:1,3-8,10-11,13,15,22;A:2-3,5,7,9,12-17,19,22-23",
+     "definition": "detected in 26 voice-bar cells"
+    },
+    {
+     "name": "V.turn",
+     "bars": "S:4,12,16;A:1,14,19",
+     "definition": "detected in 6 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "23",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "1-23",
+     "definition": "detected: 23 bars"
+    },
+    {
+     "name": "D.modulate",
+     "bars": "10-13",
+     "definition": "detected: 4 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "5-7",
+     "definition": "detected: 3 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 1373,
+   "mode": "major",
+   "tonic": "A",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:12-14,16,18-21;A:5-7,10,13-14,16-17",
+     "definition": "detected in 16 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:4,21;A:2,6,15-16,21",
+     "definition": "detected in 7 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:2-6,9-14,16,18-20;A:1-2,4-5,9-10,12-14",
+     "definition": "detected in 24 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:2-4,7-8,10-11,17,20-21;A:1-2,4,7-10,12,16-17,19,21",
+     "definition": "detected in 22 voice-bar cells"
+    },
+    {
+     "name": "F.suspension",
+     "bars": "S:20",
+     "definition": "detected in 1 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:1-2,6,9-10,14-15;A:3-4,11-12,18-20",
+     "definition": "detected in 14 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:2-3,10-11;A:1,4-6,9-10,12,15,19-21",
+     "definition": "detected in 15 voice-bar cells"
+    },
+    {
+     "name": "V.turn",
+     "bars": "S:3,11;A:1,5-6,9,14-15",
+     "definition": "detected in 8 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "21",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "1-21",
+     "definition": "detected: 21 bars"
+    },
+    {
+     "name": "D.imitate",
+     "bars": "18",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.sequence.down",
+     "bars": "5-7",
+     "definition": "detected: 3 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    },
+    {
+     "name": "R.metricConsonance",
+     "definition": "detected: >=80% of downbeats are chord tones"
+    }
+   ]
+  },
+  {
+   "piece_id": 1376,
+   "mode": "minor",
+   "tonic": "B",
+   "voices": 2,
+   "figures": [
+    {
+     "name": "F.arpeggio",
+     "bars": "S:4,11,13,19;A:10,15,17,21",
+     "definition": "detected in 8 voice-bar cells"
+    },
+    {
+     "name": "F.hold",
+     "bars": "S:22;A:22",
+     "definition": "detected in 2 voice-bar cells"
+    },
+    {
+     "name": "F.osc_axis",
+     "bars": "S:1-2,6,8-9,14-15,20;A:3-4,12-13,18-19",
+     "definition": "detected in 14 voice-bar cells"
+    },
+    {
+     "name": "F.scale",
+     "bars": "S:4-5,10,16,18;A:5-6,8-9,11,14,16-17,19-20",
+     "definition": "detected in 15 voice-bar cells"
+    },
+    {
+     "name": "F.trill",
+     "bars": "S:2-3,5,12,15,19,21;A:13",
+     "definition": "detected in 8 voice-bar cells"
+    },
+    {
+     "name": "V.neighbour",
+     "bars": "S:1,3-5,7,10-14,16-19,21;A:1,3-7,11-12,14-15,18-21",
+     "definition": "detected in 29 voice-bar cells"
+    },
+    {
+     "name": "V.turn",
+     "bars": "S:7;A:7",
+     "definition": "detected in 2 voice-bar cells"
+    }
+   ],
+   "devices": [
+    {
+     "name": "D.close",
+     "bars": "22",
+     "definition": "detected: 1 bars"
+    },
+    {
+     "name": "D.trade",
+     "bars": "1-21",
+     "definition": "detected: 21 bars"
+    },
+    {
+     "name": "D.sequence.up",
+     "bars": "15-17",
+     "definition": "detected: 3 bars"
+    }
+   ],
+   "rules": [
+    {
+     "name": "R.motoPerpetuo",
+     "definition": "detected: >=90% of body bars run a fast stream"
+    }
+   ]
+  }
+ ]
+}
