@@ -427,7 +427,7 @@ DEVELOP span -- so the `_DEVELOP_HOME_LIFT` move is what spawned them; plus `unp
 
 ### What this leaves
 
-The residue is filed as [#0255](0255-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md):
+The residue is filed as [#0263](0263-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md):
 the register gap is the HARMONIC PLAN's root motion. (Filed first as an ANCHOR defect and
 rewritten the same day: `vHarmony` says our roots move by a fifth on 66% of bars against Bach's
 19%, and the root-motion mix predicts the register statistic on both sides with no free
@@ -480,12 +480,12 @@ cost.
 He also finds the same defect in MASTER's reading of Dm/1000 (bar 13, three semitones), so it is
 not a regression this cut owns -- it is a standing defect of the seat that this cut makes visible
 in a new place. Filed as
-[#0256](0256-the-figure-seat-picks-its-octave-without-looking-at-the-other-hand.md): the figure's
+[#0264](0264-the-figure-seat-picks-its-octave-without-looking-at-the-other-hand.md): the figure's
 octave and the support's octave are chosen independently, three lines apart in the same function.
 
 His third observation -- an apex placed in the first two thirds leaves the ending grey -- is
 [#0207](0207-dramaturgic-arc-planned-but-inaudible.md) phase 2, named from the notes.
 
 **Where that leaves the branch:** 2 of 3 to the ear, a crash and a hard error removed, the
-register statistic unmoved, and one new warning class whose cause is #0256 rather than this
+register statistic unmoved, and one new warning class whose cause is #0264 rather than this
 mechanism. Keeping it is the operator's call and it is not a landslide either way.

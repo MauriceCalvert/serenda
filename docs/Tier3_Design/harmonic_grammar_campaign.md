@@ -3,6 +3,13 @@
 **Status:** planned, not started. Written 2026-08-02, to be launched when the analysis pipeline
 and a fresh `canonical.db` are ready (operator ruling, same day).
 
+**Its prerequisite is a separate, already-written plan.**
+[analysis_pipeline_completion.md](analysis_pipeline_completion.md) (`s/analysis-pipeline`,
+2026-08-02) is the work list for completing the harness and settling the corpus; this document is
+its CONSUMER. That plan's Stage 0 ("settle the corpus, then rebuild ONCE") is the gate section 3
+below waits on. Neither supersedes the other: theirs makes the corpus answerable, this one says
+what to ask it and what to do with the answer. Read that one first.
+
 **What it is for.** On 2026-08-02 the register work that four findings converged on was built,
 measured, and found to be aimed at a symptom. The disease is one layer up: our harmonic plan says
 the same thing every bar. This document records what was measured, what it means, what we cannot
@@ -197,16 +204,34 @@ This is the reason the campaign waits for the pipeline. Measured on the current 
 key we are in (key area), and what each chord is doing (function). Hence the ruling to finish the
 pipeline first.
 
+**And the parallel audit reached the same place from the other side**, which is worth recording
+because two independent routes to one conclusion is the strongest evidence either produces. The
+2026-08-02 harness stock-take found the harness *re-derives by heuristic what the corpus already
+states, then presents the derivation as ground truth*
+([#0258](../../workflow/findings/0258-tier2-layers-are-gated-then-never-read.md): 359,829 rows of
+Tier-1/Tier-2 fact about 77 movements, of which the engine reads ONE). Specifically:
+
+* [#0255](../../workflow/findings/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md)
+  — 1,178 of 1,230 movements carry a catalogue-authority key and every one reaches the agent as
+  `?` under "the inferred key is NOISE". That is the same wound as `tKeyArea`'s 0.4 ceiling, seen
+  at the reader rather than at the store.
+* [#0257](../../workflow/findings/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md)
+  — the cadence flag fires on 56% of windows and 25x more often in 3/2 than 3/8. Row A1 below is
+  the same requirement stated as a gate.
+
+So the "wait for the pipeline" ruling is not caution; it is two measurements agreeing that the
+layers this campaign reads cannot currently be read.
+
 ### 2.3 Committed / open
 
-* `s/figreg-trajectory` @ `65bfd0d2` (+ an uncommitted #0255 rewrite): the register trajectory,
+* `s/figreg-trajectory` @ `65bfd0d2` (+ an uncommitted #0263 rewrite): the register trajectory,
   the L025 deletion of `_thread_bar_octave`, `octave_seats`, 13 new checks. **Committed,
   deliberately NOT fast-forwarded** — its behaviour is symptom-level and should be re-measured
   after the harmonic rework, not merged before it. Its independently-good parts (the illegal
   function gone, a crash gone, one hard error gone) do not depend on the trajectory behaviour.
 * Findings: **#0229** (fix direction implemented, route refused), **#0244** (repro unchanged),
   **#0246** (climb blocked by compass arithmetic, 4 keys of 12), **#0207** (register carrier has a
-  seam and a measured ceiling), **#0255** (this campaign's diagnosis), **#0256** (the figure and
+  seam and a measured ceiling), **#0263** (this campaign's diagnosis), **#0264** (the figure and
   support octaves are chosen independently — hands can land 2 semitones apart and hold; found
   blind by Bob in BOTH readings).
 * **Ear-approved and NOT to be broken without a ruling:** the circle-of-fifths minuet
@@ -258,7 +283,7 @@ so before anything is built on it a second time.
 Ordered so each step is separately auditable and separately revertible.
 
 **Step 0 — do not wait for the pipeline.**
-* **#0256**: `_bar_bases` chooses the figure's octave and the support's octave independently three
+* **#0264**: `_bar_bases` chooses the figure's octave and the support's octave independently three
   lines apart. Choose them together so the pair is born clear. Needs no corpus. Ear-confirmed
   defect in both master and branch.
 * **A5** (circle-chain contexts): runs on `root_pc`, available today, and it is what tells us how

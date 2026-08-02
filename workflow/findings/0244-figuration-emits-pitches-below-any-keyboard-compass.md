@@ -347,7 +347,7 @@ against Bach's 2.25, and the seat's median per-bar move is 5.00 semitones at eve
 AND under a globally optimal, unleashed octave choice -- because 5 semitones is the falling-fifths
 root motion itself.
 
-**So this finding now joins #0229 in pointing at [#0255](0255-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md):**
+**So this finding now joins #0229 in pointing at [#0263](0263-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md):**
 the register is the HARMONIC PLAN's root motion. Our roots move by a fifth on 66% of bars
 against Bach's 19% (`vHarmony`, one root per bar), and a root-anchored figure's per-bar register
 move IS that motion folded into the octave -- which predicts both sides' measured register with

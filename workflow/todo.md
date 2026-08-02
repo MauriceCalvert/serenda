@@ -22,7 +22,7 @@ register move IS the root motion folded into an octave. That is why three sessio
 register work at the figuration layer went nowhere: the register is downstream. Fix the root
 motion and the register follows for free — which is the campaign's own falsification test.
 
-**Not blocked for everything.** #0256 (the two hands' octaves chosen independently) needs no
+**Not blocked for everything.** #0264 (the two hands' octaves chosen independently) needs no
 corpus, and the circle-chain-context analysis (A5) runs on `root_pc` today.
 
 **Ear-approved and not to be broken without a ruling:** the circle-of-fifths minuet
