@@ -80,6 +80,13 @@ open --> implemented                     (closed by the fixing commit)
 - A finding cannot be `implemented` while any blocker is still open.
 - An `implemented` finding must have a `## Resolution` section.
 - Filename `NNNN-` prefix must match the front-matter id.
+Checked separately, **not yet by `validate.py`** (#0266 carries the wiring):
+
+- Every markdown link to a finding file resolves — `python
+  workflow/tools/finding_links.py`. `cleanup.py` archives a closed finding,
+  which breaks any doc that linked to its live path; `FindingStore` reads both
+  directories, so nothing else notices. Two links stayed dead across two sweeps
+  before this check existed. **Run it after every `cleanup.py`.**
 
 The hook is not installed automatically. From the repo root (Git Bash):
 

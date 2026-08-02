@@ -253,7 +253,7 @@ Two gates, in order:
 ## What this plan deliberately does not do
 
 - **It does not re-propose voice separation.** Refused on measurement, @8e9d0d7.
-- **It does not re-propose the subdivision-tree study.** [#0251](../../workflow/findings/0251-subdivision-tree-shoehorn-and-the-trajectory-null.md) is `wontfix` with a named reopening
+- **It does not re-propose the subdivision-tree study.** [#0251](../../workflow/findings/archive/0251-subdivision-tree-shoehorn-and-the-trajectory-null.md) is `wontfix` with a named reopening
   condition — an A/B audition, never another measurement. A measurement-led figuration-depth
   study over the prelude family would be that work in a new hat.
 - **It does not claim grammar can be extracted.** Stages 3–6 make the scaffold better-grounded

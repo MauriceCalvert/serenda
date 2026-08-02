@@ -15,6 +15,14 @@ workflow/findings/ AND workflow/findings/archive/, so #id references,
 id-uniqueness, and blocked_by integrity are unaffected by where a finding file
 lives -- validate.py and todo.py keep working across the move.
 
+The ONE thing the move DOES break is a markdown link naming the live path:
+archiving #0251 turns a doc's `findings/0251-....md` into a dead link, and
+FindingStore's tolerance is precisely why nothing noticed for two sweeps.
+finding_links.broken_finding_links detects exactly this and MUST be run after
+this script until #0266 wires it into validate.py:
+
+    python workflow/tools/finding_links.py
+
 The pre-cutover monolith completed.md is retired to workflow/archive/completed.md;
 there is no live single-file log to trim any more. The activity log is one file
 per entry (workflow/tools/log.py); read the whole live log with completed.cmd
