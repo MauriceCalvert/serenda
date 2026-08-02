@@ -154,10 +154,35 @@ WHERE ordinal_authority = 'single' AND genre = '' AND COALESCE(work_genre, '') <
 
 ## Resolution
 
-**Rule 2 implemented** (@c1cdcbe8, after #0261 as the ruling requires). `file_plan._catalogue_genre`
-gives a movement its WORK's genre where the file plans exactly one sounding window, the
-catalogue divides the work into no movements, no source ATTESTED the window's position, and
-the work genre is not a container.
+**Rule 2 implemented** (@abe3df7a). `file_plan._catalogue_genre` gives a movement its WORK's
+genre where the file plans exactly one sounding window, the catalogue divides the work into
+no movements, no source ATTESTED the window's position, and the work genre is not a
+container.
+
+**The ordering constraint was satisfied, not skipped.** The ruling requires #0261 to land
+before rule 2, because rule 2 moves the container set onto `tMovement.genre` -- the
+addressable column -- and 88 silent interpretation mislabels would have become a
+`--genre prelude` slice containing fugues. Both landed in `abe3df7a`, one commit, so the
+window never opened.
+
+**The container predicate is STRUCTURAL, not a denylist, and that changes the risk profile of
+the ruling.** The ruling states its accepted risk plainly: *"rule 2's safety is a DENYLIST
+(`_CONTAINERS`), where rule 1's would have been an allowlist. A container genre missing from
+that list means a multi-movement work in one unsplit file silently inherits a wrong genre."*
+Both this finding and #0261 proposed ENUMERATING the compound genres, and the enumeration is
+what carried that risk.
+
+`canonical_constants.is_work_container` matches the `-and-` CONNECTIVE instead: a genre naming
+two forms names the WORK, whatever the two are, so a tenth pair needs no edit. The enumeration
+would already have been short -- `tWork.genre` holds NINE compound genres and #0261 listed
+seven, because `trio-and-fugue` and `ciacona-and-fugue` carry no PREFERRED movement and a
+`vMovement` query does not see them. Matching the connective rather than the punctuation also
+keeps `chorale-prelude` propagating, which names ONE form.
+
+What remains a denylist is the single-word set (`suite`, `partita`, `sonata`, `cantata`, …,
+plus `concerto` and `variation` added at #0261) -- small, closed, and about container WORDS
+rather than a combinatorial family. The staleness the operator weighed and accepted applied to
+the compound half, and the compound half no longer has a list that can go stale.
 
 The `attested` gate is the one the finding did not name, and it is measured rather than
 reasoned: without it the rule fires on 73 further movements and every one is wrong -- the

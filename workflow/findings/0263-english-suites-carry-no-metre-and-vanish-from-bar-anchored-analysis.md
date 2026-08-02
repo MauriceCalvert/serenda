@@ -136,6 +136,41 @@ Per movement, after adding the metre and rebuilding:
 
 Check 3 is the gate. Checks 1 and 2 can pass with a wrong metre; 3 cannot.
 
+### CORRECTION, measured 2026-08-02: check 3 does NOT discriminate a metre from HALF of it
+
+The sentence above is too strong, and the way it is too strong matters, because it invites
+exactly the wrong build. Mechanising check 3 -- first as a SEARCH over candidate metres,
+then, when that failed, as a comparison of a proposed metre against its neighbouring bar
+lengths -- produced a tool that had to be thrown away. Measured over all 27 unbarred
+movements of BWV 806-811 + 1025, using `piece_recurrence.recalls` unmodified:
+
+* **As a search it returns the shortest admissible bar in 14 of 27**, and the answers are
+  wrong in a way this repertoire makes obvious: five allemandes come out `3/8` or `2/4`,
+  courantes come out at 160-192 bars.
+* **A per-bar rate does not rescue it.** On BWV 806/8 the literal-match count per bar climbs
+  `0.047 -> 0.812 -> 2.932` as the bar goes `1.5 -> 1.0 -> 0.5`, so normalising by bar count
+  leaves the bias intact.
+* **Nor does comparing against the neighbouring bar lengths.** BWV 806/2's Allemande passes
+  under `4/4` (36 literal/transposed pairs against 16 at twice the bar) **and** under `2/4`
+  (96 against 36). "Beats the bar twice its size" is the same bias one step removed.
+
+**The mechanism.** A bar's signature is `(slot, semitones from the bar's first note)` per
+stream, so a shorter bar carries a SHORTER signature; a shorter signature is less
+constraining and matches more easily. Recurrence count is therefore confounded with bar
+length -- it ranks candidates by how permissive their signatures are, not by how well they
+fit the music. The curve is not strictly monotone (3 of 27) because real periodic structure
+puts local bumps in it, but the confound dominates.
+
+**What check 3 can still do**, and it is worth keeping in the narrower form: a proposed
+metre that yields NO literal or transposed pair at all is REFUTED -- there, recurrence
+really has collapsed. What it cannot do is choose between a metre and its half or double,
+which is the commonest way a metre is wrong.
+
+**Consequence for the fix above:** the 27 metres cannot be derived from the corpus. They
+need a score, or someone who can read one. No tool is shipped for this, deliberately -- a
+checker that passes both `4/4` and `2/4` for the same allemande is worse than none, because
+it would launder a guess as a verification.
+
 ## What this is NOT
 
 Not a loader defect -- refusing to invent a metre is the designed behaviour and is
