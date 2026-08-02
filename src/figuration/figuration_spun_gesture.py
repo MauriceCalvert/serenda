@@ -33,7 +33,7 @@ from figuration._emit import spell_and_emit
 from figuration._skeleton import key_pos_midi
 from common import voice_layout
 from figuration.figuration_span_frame import SpanRoles, span_roles
-from figuration.figuration_spun_bar import _bar_fig_notes, _thread_bar_octave
+from figuration.figuration_spun_bar import _bar_fig_notes
 from figuration.figuration_spun_carry import (
     EMPTY_SPUN_CARRY,
     SpunCarry,
@@ -71,10 +71,11 @@ def render_spun_span(
     moving peer counter-line (spun_dialogue). Everything except the second voice (seating,
     rotation, carrier-swap by ``spec.lead_role``, spelling, range guard) is shared here.
 
-    An ``elaborate`` span (the device_schedule Form) threads the figure register BAR TO BAR within the
-    span so no bar-to-bar seam leaps more than an octave (finding 0175): a bar that swept low is not
-    followed by one re-opening high. A non-elaborate span (wtc_prelude / prelude_arch) is byte-unchanged
-    (the thread is gated off).
+    The figure's register comes from the PLAN: ``_bar_bases`` seats each bar at the per-bar target
+    the planner laid down (``planner.figure_register_trajectory``), absolute-bar indexed, so the
+    register is continuous across bar AND span seams by construction. An ``elaborate`` span used to
+    get that continuity from a post-hoc proximity re-octave instead (``_thread_bar_octave``, finding
+    0175); that is deleted -- it broke L025 and, measured, manufactured seam leaps of its own.
 
     ``carry`` is the PREVIOUS span's closing notes per voice (finding 0177). An elaborate span threads
     it bar to bar, handing each bar's second voice the previous BAR's closing pair -- the previous
@@ -95,7 +96,6 @@ def render_spun_span(
     sup_inst = scoring.assignments[roles.walk_voice]
     raw: dict[int, list[RawNote]] = {roles.fig_voice: [], roles.walk_voice: []}
     prev_sup_pos: int | None = None
-    prev_fig_last: int | None = None                 # the previous bar's last figure MIDI (0175 thread)
     # The seam context handed to each bar's second voice: the previous SPAN's close at the first
     # bar, then this span's own previous BAR (finding 0177). Empty off the elaborate path.
     seam: SpunCarry = carry if spec.elaborate else EMPTY_SPUN_CARRY
@@ -105,21 +105,16 @@ def render_spun_span(
         slot = slot_at(grid=harmonic_grid, onset=bar_start)
         fig_base, sup_base = _bar_bases(
             slot=slot, spec=spec, bar=bar, roles=roles, frame_key=frame_key, fig_inst=fig_inst,
-            sup_inst=sup_inst, up=up, down=down, develop=spec.spun_develop,
+            sup_inst=sup_inst, up=up, down=down,
         )
         fig_notes = _bar_fig_notes(
             spec=spec, cell=cell, fig_base=fig_base, up=up, down=down, fig_inst=fig_inst,
             bar=bar, bar_start=bar_start, bar_end=bar_end, metre=metre, pos_midi=pos_midi,
         )
-        if spec.elaborate:                           # gate: device_schedule only (wtc byte-unchanged)
-            fig_notes = _thread_bar_octave(
-                fig_notes=fig_notes, prev_last_midi=prev_fig_last,
-                inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
-            )
         raw[roles.fig_voice].extend(fig_notes)
-        # The support seats against the (possibly re-octaved) figure, so it clears the shifted
-        # range correctly (L004) and its imperfect-consonance/parallel checks are against the
-        # notes that actually sound.
+        # The support seats against the figure's PLANNED register, which is now the register
+        # that actually sounds -- nothing re-octaves the bar after the fact -- so its
+        # imperfect-consonance/parallel checks are against the emitted notes (L004).
         # The applied-dominant leading-tone exclusion is device_schedule-only (elaborate), so a
         # non-elaborate span (wtc_prelude / prelude_arch) keeps its byte-identical support.
         sup_notes, prev_sup_pos = second_voice(
@@ -132,8 +127,6 @@ def render_spun_span(
             prev_sup=seam.tail(voice=roles.walk_voice),
         )
         raw[roles.walk_voice].extend(sup_notes)
-        # An empty bar (a degenerate cell) leaves the thread's reference where it was.
-        prev_fig_last = fig_notes[-1][2] if fig_notes else prev_fig_last
         seam = bar_spun_carry(
             fig_notes=fig_notes, fig_voice=roles.fig_voice,
             sup_notes=sup_notes, sup_voice=roles.walk_voice,

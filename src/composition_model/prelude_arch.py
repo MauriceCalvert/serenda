@@ -68,6 +68,7 @@ from figuration.figuration_renderer import render_figuration
 from figuration.melody_core.melody_head import (
     DEFAULT_GESTURE_VOCAB, GestureVocab, choose_head,
 )
+from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
@@ -270,6 +271,14 @@ class PreludeArchModel(CompositionModel):
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
+        )
+        # The per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure
+        # sits in. The arch's own carrier swap is where it earns its keep -- SPIN-b hands the
+        # figure to the bass, so the register HOME moves (64 -> 52) and the trajectory makes
+        # that one deliberate octave event instead of a per-bar argmin's accident.
+        spans = stamp_figure_register(
+            figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring,
+            metre=brief.metre, total_bars=total_bars,
         )
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,

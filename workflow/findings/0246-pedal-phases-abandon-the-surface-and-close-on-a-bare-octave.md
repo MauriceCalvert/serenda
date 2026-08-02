@@ -164,3 +164,52 @@ filled onto the spun spans only. And the bare-octave final is the taste question
 finding filed it as; the operator's ear decides, and nothing here touched it.
 
 Disposition stays **open** on the climb and the cell.
+
+## 2026-08-02 -- the climb is blocked by ARITHMETIC, not by the missing trajectory
+
+This finding's live item says the registral climb "needs a register vocabulary wider than the
+ladder -- which is a per-bar register TRAJECTORY, the same missing mechanism #0229 is down to its
+last route on". That trajectory is now built (#0229), and it does **not** unblock the climb. The
+pedal phase was deliberately left out of it, and the reason is a computation rather than a
+judgement.
+
+`figuration_pedal._drone_bar` seats its figure through `_bar_base_positions` with
+`max_offset = max(FIGURATION_CHORD_TONE_LADDER)` = 9 diatonic steps, about 15 semitones, reserved
+ABOVE the root against the right hand's ceiling of 89. So a seatable root must be <= 74. Over the
+GATHER's dominant pedal the root degree is constant for the whole span, which leaves at most two
+octaves, and the seat is usually already in the upper one. Enumerated with the engine's own
+`octave_seats` over the right hand [53, 89] against the figure target 64:
+
+| key | V-pedal seats | seat taken | an octave up available? |
+|---|---|---|---|
+| C | 55, 67 | 67 | no |
+| G | **62 only** | 62 | no -- one seat exists at all |
+| D | 57, 69 | 69 | no |
+| F | 60, 72 | 60 | yes -> 72 |
+| A | **64 only** | 64 | no |
+| E | 59, 71 | 59 | yes -> 71 |
+| Bb | 53, 65 | 65 | no |
+| Am | **64 only** | 64 | no |
+| Dm | 57, 69 | 69 | no |
+| Em | 59, 71 | 59 | yes -> 71 |
+| Gm | 62, 74 | 62 | yes -> 74 |
+| Cm | 55, 67 | 67 | no |
+
+**A base-octave climb over the dominant pedal is available in 4 keys of 12**, and in three of
+those twelve the compass admits exactly ONE seat, so there is no octave choice to make at all.
+
+That is the same wall this finding already measured one level up. `_seam_safe_open_peak` runs the
+opening peak to the menu's TOP rung over a dominant pedal, so a peak-menu climb is a no-op; and
+the base octave is pinned at its top seat for the same underlying reason -- the figure reserves
+its full ladder reach above the root against a ceiling it is already near. The trajectory would
+have been a third no-op, so it was not wired, and the A007 fork it would have closed is recorded
+here instead of being closed for its own sake.
+
+**Where the climb actually lives:** the reservation. `max_offset` reserves the whole ladder even
+though `_figure_tones` picks three rungs from it, so the seat budgets headroom the bar will not
+use, and that budget is what caps the root at 74. Reserving what the bar will actually sound --
+or lowering the ceiling reservation for the drone surface specifically -- is the change that makes
+a climb expressible. That is a seat change, not a planner change, and it is unbuilt.
+
+Stays **open** on the climb and the cell, with the climb's blocker now named and quantified
+rather than attributed to an absent planner output.

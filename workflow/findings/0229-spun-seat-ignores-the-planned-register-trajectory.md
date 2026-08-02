@@ -338,3 +338,150 @@ target's MEANING is settled and refused, the reservation's floor is settled and 
 the repair is illegal. If the answer is no, this finding should be closed `wontfix` with the
 five refusals above as its record, and `_thread_bar_octave` deleted on its own account (L025)
 with the seam leaps accepted as the honest cost.
+
+## 2026-08-02 -- BUILT. Fix-direction items 1, 2 and 3 are done; the route is measured and it is the SIXTH refusal
+
+The per-bar register trajectory this finding is down to its last route on is built, wired,
+tested and composed. It works exactly as specified and it does not cure the symptom, and the
+measurement says no version of it could.
+
+### What landed
+
+* **`_thread_bar_octave` is DELETED** (item 1). It broke all four L025 clauses in nine lines and
+  the operator ruled it the root cause. `check_l025` was written against it by name; its
+  exemption in `tests/lawcheck_l025_test.py::_REFERRED_TO_OPERATOR` is gone, so
+  `figuration_spun_bar.py` is now scanned like any other file, and `_REFERRED_TO_OPERATOR`
+  shrank from two names to one.
+* **`planner/figure_register_trajectory.py`** (item 2). The planner walks every spun bar and
+  states an EXACT root MIDI -- the octave it chose -- so `voice_base_pos`'s argmin has a
+  zero-distance winner and no decision left. Absolute-bar indexed over the whole piece, so
+  continuity across span boundaries is structural rather than repaired. `device_schedule_model`
+  and `prelude_arch` each call `stamp_figure_register` once (A007: one stamp, not two).
+* **`_DEVELOP_SEAT_LIFT` moved to the planner** as `_DEVELOP_HOME_LIFT` (item 3). With an exact
+  target a lift inside the seat would double-count; "this descend span opens high" is a plan
+  decision, so it is planned. The seat asserts that a develop span carries a trajectory, which
+  is the reject fixture for the move.
+* `_skeleton.octave_seats` -- the seat's COMPLETE choice set, which `_find_octave` argmins over
+  and the planner walks. One enumeration, so plan and seat can never disagree about what was
+  available.
+* 13 falsifiable checks in `tests/figure_register_trajectory_test.py`. One of them caught a real
+  error in its own first draft: it asserted "no bar seam leaps more than an octave" and reported
+  the CARRIER SWAP as a defect, which is the one place the register must leap.
+
+### The rule, and why it is that rule
+
+Among the octaves that seat the figure in compass AND sit within +-7 semitones of its role's
+register target, take the one nearest the PREVIOUS bar's. The leash is one semitone looser than
+the argmin's own implicit +-6, chosen so the register's HOME cannot move -- the ear's standing
+ruling from #0244. One rule gives both behaviours: within a phase the home holds, so the figure
+keeps its octave; at a carrier swap the ROLE changes, the home jumps 64 <-> 52, and the leash
+forces a deliberate octave event exactly there.
+
+### The measurement, which is the point
+
+874 spun bars over 36 pieces, on the SEAT's own chosen root, using the engine's own seat window:
+
+| rule | median\|d\| | mean\|d\| | P(octave event) | home spread |
+|---|---|---|---|---|
+| argmin to a constant (what this replaced) | 5.00 | 5.14 | 0.329 | 4.85 |
+| planned, leash +-7 (shipped) | 5.00 | 5.02 | 0.314 | 4.95 |
+| planned, leash +-12 | 5.00 | 4.68 | 0.286 | 5.75 |
+| **OPTIMAL, global lookahead, NO leash** | **5.00** | 5.27 | **0.176** | **7.93** |
+| Bach WTC preludes | 2.46 | 3.26 | 0.148 | - |
+
+The median is 5.00 at every band AND under the global optimum. A register target owns only the
+seat's octave; 5 semitones is the falling-fifths root motion, and re-octaving can turn a
+5-semitone step into a 7-semitone one but never into a 2-semitone one. The one thing the lever
+CAN buy -- an octave-event rate near Bach's -- costs a home spread of 7.93 against 4.85, which is
+the span-centred seat Bob refused twice, arrived at from the other direction.
+
+Two further facts from the same sweep, both load-bearing:
+
+* **The seat has no freedom to use.** Two seats fall inside the +-7 leash on 15.2% of spun bars;
+  on 66.7% exactly one does, and on 18.1% none does and the compass decides outright. At +-6 --
+  the argmin's own window -- a choice exists on 1.6% of bars.
+* **The seat is the JAGGEDEST layer.** Its own root moves a median 5.00 where the emitted bar
+  mean moves 4.62: the cell rotation and the rosalia DAMP the seat. So the trajectory is aimed at
+  the right layer, and that layer has nothing left to give.
+
+### What the compose confirmed (36 pieces, predicted before it was run)
+
+| | master | branch |
+|---|---|---|
+| pieces composing | 35/36 | **36/36** |
+| hard errors | 1 (`physical_leap`) | **0** |
+| median \|delta register\| (emitted) | 4.06 | 4.00 |
+| P(octave event) (emitted) | 0.279 | 0.262 |
+| running notes below MIDI 41 | 84 | **63** |
+| lowest running note | 31 | **33** |
+| warnings | 22 | 29 |
+
+The crash is gone: the `SpunSuspension` note at MIDI 97 on C/1000 was the rosalia exhausting
+`_MAX_OCTAVE_WRAPS`, and this finding predicted a planned anchor would remove it. So did the one
+`physical_leap` error. 32 of 35 comparable pieces moved notes.
+
+**Against that: a follow-on fault, which is way_of_working's first hard stop.** 4 new
+`exposed_second` warnings, a kind master does not produce on this slice, every one of them on a
+DEVELOP span -- so the `_DEVELOP_HOME_LIFT` move is what spawned them; plus `unprepared_dissonance`
+22 -> 25. Reported, not chased.
+
+### What this leaves
+
+The residue is filed as [#0251](0251-figure-anchored-at-the-chord-root-so-its-register-steps-by-fifths.md):
+the figure is anchored at the chord ROOT, so its register steps by the harmony's own fifths.
+That is where the 2.46-vs-5.00 lives and it is not reachable from any register target.
+
+**Disposition: this finding's own fix direction is implemented in full.** Whether the branch is
+kept is the ear's call and the operator's -- the metrics do not make the case for it, and the
+honest summary is a crash and a hard error removed, a follow-on warning class introduced, and the
+register statistic unmoved.
+
+### The EAR, blind: the branch wins 2 of 3, and Bob states the thesis himself
+
+Bob was given three unlabelled A/B pairs (`prelude_fortspinnung` G/1000 and Dm/1000,
+`wtc_prelude` F/1001), orientation shuffled, told only that the readings differ in where the lines
+sit, and given nothing else -- no goal, no diff, no context.
+
+| pair | he kept | that is |
+|---|---|---|
+| G/1000 | X | **master** |
+| Dm/1000 | X | **the branch** ("and it is the close one") |
+| F/1001 | Y | **the branch** ("and it isn't close at all") |
+
+His overall reading, arrived at independently:
+
+> The reading I kept, every time, is the one where register moves in SPANS and the one I threw
+> away is the one where it moves PER BAR. [...] pair 2 Y lifting bars 26 and 28 while leaving 27
+> alone is the clearest specimen, an octave up and down and up in three consecutive bars, which is
+> a mechanism showing through the music.
+
+That specimen is master's per-bar argmin, described from the notes alone by someone who did not
+know it existed. It is the thesis of this cut, confirmed by the oracle rather than by a metric --
+which matters, because the metrics do NOT make the case (the seat's median per-bar move is
+unchanged at 5.00).
+
+On `wtc_prelude` F/1001 the win is large and it is not where the change was aimed. Bars 14-22 are
+the bass-led SPIN, where the upper voice holds a sustained line. Master's held line
+"wanders in a fifth-wide band with no direction at all" and takes an unprepared minor-ninth leap;
+the branch's climbs an octave across the span to the piece's apex. The trajectory moved the
+FIGURE; the support seats against it, so the exposed slow line inherited the shape. The audible
+gain is in the voice the change does not name.
+
+**And he confirmed the follow-on fault, blind, without being told there was one.** He rejected
+G/1000's branch reading partly on its bar 15 -- "the right hand plays F-sharp 4 against a held
+E4. Two semitones. Sustained." That is exactly one of the four new `exposed_second` warnings this
+cut introduced, and it is exactly the bar the checker names. The metric and the ear agree on the
+cost.
+
+He also finds the same defect in MASTER's reading of Dm/1000 (bar 13, three semitones), so it is
+not a regression this cut owns -- it is a standing defect of the seat that this cut makes visible
+in a new place. Filed as
+[#0252](0252-the-figure-seat-picks-its-octave-without-looking-at-the-other-hand.md): the figure's
+octave and the support's octave are chosen independently, three lines apart in the same function.
+
+His third observation -- an apex placed in the first two thirds leaves the ending grey -- is
+[#0207](0207-dramaturgic-arc-planned-but-inaudible.md) phase 2, named from the notes.
+
+**Where that leaves the branch:** 2 of 3 to the ear, a crash and a hard error removed, the
+register statistic unmoved, and one new warning class whose cause is #0252 rather than this
+mechanism. Keeping it is the operator's call and it is not a landslide either way.

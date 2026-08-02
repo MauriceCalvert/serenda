@@ -60,6 +60,7 @@ from composition_model.device_schedule_tree import emit_plan_tree, voice_counts
 from subject_generator.spun_cell import generate_subject_cell
 from device_schedule.device_isa import realise_device
 from planner.cadence_planner import plan_cadences
+from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
@@ -194,6 +195,14 @@ class DeviceScheduleModel(CompositionModel):
         figurations = seat_spun_cell(
             brief=brief, figurations=figurations, harmonic_grid=harmonic_grid,
             scoring=scoring, probe=probe, cell_rng_salt=_CELL_RNG_SALT,
+        )
+        # The per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure
+        # sits in, decided here against the FINAL cell and the real grid. Last, because the seat
+        # window is a function of the cell's reach and the chord roots are the grid's. It also
+        # carries the develop opening lift, which used to be a +-12 inside the seat.
+        figurations = stamp_figure_register(
+            figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
+            metre=brief.metre, total_bars=total_bars,
         )
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid)
 

@@ -22,7 +22,6 @@ does NOT draw (never stamps these) is byte-identical to the pre-variety engine.
 """
 
 from dataclasses import dataclass
-from fractions import Fraction
 
 from common.constants import (
     GAIT_CONTOURS,
@@ -33,6 +32,7 @@ from common.constants import (
 from common.domain import GaitVariant, Scoring
 from figuration.melody_core.melody_skeleton import head_reach, melody_register_band
 from figuration.melody_core.melody_skeleton_contour import plan_register_trajectory
+from planner.figure_register_trajectory import register_carrier
 from rng import RngSource
 
 
@@ -83,13 +83,11 @@ def draw_figuration_variety(
     )
     # Carry the register trajectory on a GaitVariant (A007: reuse its register_targets
     # field rather than grow FigurationSpec). The other ranks are inert -- the figure
-    # families read only register_targets, via fig_register_target.
-    contour_carrier: GaitVariant = GaitVariant(
-        motif_rank=0, secondary_rank=0, rhythm_plan_rank=0, cadence_rank=0,
-        peak_fraction=Fraction(1, 2), peak_steps=0, register_targets=register_targets,
-    )
+    # families read only register_targets, via fig_register_target. ONE constructor, shared
+    # with the spun models' own trajectory (figure_register_trajectory), so the two carriers
+    # can never disagree about which GaitVariant fields are load-bearing.
     return FigurationVariety(
         cycle=cycle,
         figure_variant=figure_variant,
-        contour_carrier=contour_carrier,
+        contour_carrier=register_carrier(targets=register_targets),
     )

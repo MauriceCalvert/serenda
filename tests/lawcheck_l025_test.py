@@ -70,19 +70,18 @@ def check_a_pitch_class_fold_is_accepted():
 # reading -- referred in #0229, not decided by this checker. Listed here so the test stays
 # honest and green while the question is open; removing a name from this list must make the
 # test fail, so nothing new can hide behind it.
-# figuration_spun_bar.py holds `_thread_bar_octave`, the OPEN #0229 violation: the repair is
-# still in the tree because removing it without a replacement regressed the register (measured:
-# v0 bar-seam faults 2 -> 9 over a 60-piece sweep, and the shipped
-# check_figure_has_no_gross_register_leap guard went red). It is listed so this checker can ship
-# and keep watch while #0229 is open, NOT to excuse it.
+# figuration_spun_bar.py WAS the second entry, for `_thread_bar_octave` -- the open #0229
+# violation this checker was written against. That function is DELETED and its replacement is a
+# per-bar octave stated by the planner (planner.figure_register_trajectory), so the exemption is
+# gone and the file is scanned like any other. This list only ever shrinks: putting a name back
+# means a proximity re-octave has returned to the tree.
 _REFERRED_TO_OPERATOR: frozenset[str] = frozenset({
     "entry_planner_octaves.py",     # interpretive question -- see the note above
-    "figuration_spun_bar.py",       # the OPEN #0229 violation
 })
 
 
 def check_the_live_tree_carries_no_unrecorded_violation():
-    """No NEW site may match the illegal shape. The two recorded sites are allowed by name
+    """No NEW site may match the illegal shape. The recorded site is allowed by name
     only -- anything else names the file that introduced it."""
     src = Path(__file__).resolve().parents[1] / "src"
     offenders: list[str] = []
