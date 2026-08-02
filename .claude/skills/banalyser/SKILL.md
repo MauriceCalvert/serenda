@@ -125,6 +125,14 @@ heavyweight (~35 agents/workflow) — confirm before launching it.
     Workflow({ scriptPath: "src/analysis/workflows/opening.js", args: <args.json> })
     Workflow({ scriptPath: "src/analysis/workflows/form.js",    args: <args.json> })
 
+**On Windows those two paths are REFUSED as written** — the working tree is CRLF (correctly:
+the blob is LF and `core.eol` defaults to `native`), and the Workflow tool's permission layer
+rejects a script containing control characters before it ever parses it, with a message about
+the approval dialog that names neither cause nor remedy. Copy each script to an LF file and
+point `scriptPath` at the copy. This is [#0271](../../../workflow/findings/0271-banalyser-cannot-launch-a-workflow-by-its-committed-path-on-windows.md),
+open and awaiting a ruling on where the fix belongs; the workaround is stated here so a run is
+not blocked meanwhile.
+
 Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the structured
 result `{profiles, taxonomy, vocab, [reuse,] verds}`.
 
@@ -141,10 +149,15 @@ rather than producing a plausible-looking dossier.
 **The committed-dossier convention** (ruled 2026-08-02, `analysis_harness.md` §15a):
 
     docs/Tier3_Design/<slice>_analysis/
-        dossier.md          the prose
-        result.json         the workflow's structured return
-        args.json           the payload the run was launched with
+        <kind>_dossier.md   the prose, one per workflow that ran
+        <kind>_result.json  that workflow's structured return
+        args.json           the payload the run was launched with (SHARED, unprefixed)
         corpus_stamp.json   copied from the run's own run.json (phase 1's report)
+
+`<kind>` is `opening` or `form`. Only `structure` depth runs ONE workflow; `grammar` and
+`full` run both, and each returns its own result against its own contract, so each gets its
+own pair. `args.json` and `corpus_stamp.json` are shared and never prefixed — both workflows
+consume the same payload and describe the same corpus generation.
 
 The stamp is not a formality. A committed dossier is a claim about a corpus GENERATION, and
 movement ids do not survive a rebuild — a dossier without a stamp gives a later reader no way to

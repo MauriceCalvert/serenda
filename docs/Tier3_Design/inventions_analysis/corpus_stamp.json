@@ -1,0 +1,45 @@
+{
+  "db": "canonical.db",
+  "stamp": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+      "decorate@2.0.0@2026-08-02T17:45:33",
+      "load@2.0.0@2026-08-02T17:45:33",
+      "pin@2.0.0@2026-08-02T17:45:33",
+      "quantise@2.0.0@2026-08-02T17:45:33",
+      "select@2.0.0@2026-08-02T17:45:33"
+    ]
+  },
+  "layers": {
+    "tCadence": 3891,
+    "tCell": 16069,
+    "tCellOccurrence": 1490776,
+    "tDurHist": 53664,
+    "tFigureShape": 554722,
+    "tHarmony": 684963,
+    "tKeyArea": 26183,
+    "tMotion": 4477602,
+    "tMovementClass": 1313,
+    "tMovementMetric": 1313,
+    "tNoteDeco": 2226931,
+    "tNoteRole": 1989670,
+    "tSection": 3648,
+    "tSequenceCand": 16643,
+    "tSlice": 1163659,
+    "tStreamSpan": 5571,
+    "tTheme": 58676,
+    "tVertical": 7374611
+  },
+  "slice": {
+    "name": "inventions",
+    "catalog": "",
+    "numbers": [],
+    "ordinals": [],
+    "genre": "invention",
+    "work_genre": "",
+    "limit": 0,
+    "voice_roles": "keyboard_2hand"
+  },
+  "genre_bound": "genre: 598 of 1313 movements carry no genre in the catalogue, so slice 'inventions' is a LOWER BOUND on that family"
+}

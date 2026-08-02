@@ -825,6 +825,16 @@ is addressed (`wtc_preludes_analysis/`, not `bwv846_869_analysis/`).
 the `args.json` the run was launched with — the three that together make a claim
 reproducible.
 
+**One pair per WORKFLOW, `<kind>_` prefixed, where the depth ran more than one.** Only
+`structure` depth runs a single workflow; `grammar` and `full` run `opening.js` AND
+`form.js`, and each returns its own result against its own contract — so a single
+`dossier.md` cannot hold both without discarding one or fusing two schemas the contract
+validates separately. Those folders carry `opening_dossier.md` + `opening_result.json` and
+`form_dossier.md` + `form_result.json`. `args.json` and `corpus_stamp.json` stay
+UNPREFIXED and single: both workflows consume the same payload and describe the same
+corpus generation, so duplicating them would create the second source of truth the stamp
+exists to prevent. First applied by `inventions_analysis/` (2026-08-02).
+
 **And it MUST carry the corpus stamp beside it**, in `corpus_stamp.json`, copied from the
 run's own `run.json` (phase 1's report carries it). This is the load-bearing half of the
 ruling, not a formality: *a committed dossier is a claim about a corpus GENERATION*, its
