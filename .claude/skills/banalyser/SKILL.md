@@ -93,11 +93,13 @@ tools\analyse.cmd --genre allemande --name allemande
 
 Phase-ordered and fail-fast, **eleven phases**, from the **main checkout** (the corpus DBs are
 gitignored and live only there; from a worktree set `SERENDA_CORPUS`). It writes
-**two** places. The agent-step scratch goes to `src/analysis/runs/<name>/` (gitignored):
+ONE place — `data/mined/<slice>/`, **committed** (operator ruling 2026-08-02: *"all data
+input and output by the analysis pipeline must live together in data/mined/[slice].
+src/analysis may not contain any data that changes at each mining run"*). It holds
 `piece/<id>.txt` (per-movement digest), `form/<id>.txt` (whole-piece digest), `tier2/<id>.txt`
 (what the corpus states), `features.json`, `args.json` — the payload the workflows consume —
-and `run.json`, the run's own self-describing record. Everything MINED goes to
-`data/mined/<slice>/`, which is committed — see the mining section below.
+`run.json` (the run's own self-describing record), `provenance.json` (which dates the set),
+and everything MINED — see the mining section below.
 `--coverage` additionally measures which of `src/analysis/` the run
 exercised and prints every unexercised module — and flags any FLAGS entry whose reason has
 EXPIRED because the module now runs, so a stale declaration cannot outlive its subject.
@@ -156,23 +158,27 @@ rather than producing a plausible-looking dossier.
     docs/Tier3_Design/<slice>_analysis/
         <kind>_dossier.md   the prose, one per workflow that ran
         <kind>_result.json  that workflow's structured return
-        args.json           the payload the run was launched with (SHARED, unprefixed)
-        corpus_stamp.json   copied from the run's own run.json (phase 1's report)
 
 `<kind>` is `opening` or `form`. Only `structure` depth runs ONE workflow; `grammar` and
 `full` run both, and each returns its own result against its own contract, so each gets its
-own pair. `args.json` and `corpus_stamp.json` are shared and never prefixed — both workflows
-consume the same payload and describe the same corpus generation.
+own pair.
+
+**The dossier folder no longer copies `args.json` or `corpus_stamp.json`.** It did until
+2026-08-02, when the slice's data got a committed home: `data/mined/<slice>/` now carries the
+payload and `provenance.json` (the slice as a query, the corpus stamp, the ids it resolved
+to). Copying them here would be a second source of truth that can drift from the first (L017),
+and drift is precisely the failure the stamp exists to prevent. The dossier is the PROSE and
+its structured return; the data it describes is one directory away, under the same slice name.
 
 The stamp is not a formality. A committed dossier is a claim about a corpus GENERATION, and
-movement ids do not survive a rebuild — a dossier without a stamp gives a later reader no way to
-tell which generation it describes, which is exactly why the previous folders had to be deleted
-rather than repointed. If a dossier's stamp does not match the corpus in front of you, it is
-stale by construction: re-run rather than re-read.
+movement ids do not survive a rebuild — a dossier whose slice directory is missing or whose
+`provenance.json` does not match the corpus in front of you is **stale by construction**:
+re-run rather than re-read. That is exactly why the previous folders had to be deleted rather
+than repointed.
 
-`src/analysis/runs/<name>/` stays gitignored working output, and now holds a `run.json` — the
-run's own self-describing record (every phase report, the slice as it was named, the corpus
-stamp, `genre_bound`, `unbarred`, `single_stream` and `grammar_pieces`). Copy the stamp from
+`data/mined/<slice>/` holds a `run.json` — the run's own self-describing record (every phase
+report, the slice as it was named, the corpus stamp, `genre_bound`, `unbarred`,
+`single_stream` and `grammar_pieces`) — and a `provenance.json` dating the set. Read the stamp from
 there.
 
 ## 5. (`full` only) Assemble the grammar scaffold
@@ -214,9 +220,10 @@ worktree prune deletes.
 The folder is **self-contained** — inputs (`detected_raw.json`, `decorated/`) sit beside the
 outputs mined from them, so the mine can be re-run from the folder — and **dated**, by
 `provenance.json`: the slice as a QUERY (never as ids, which a rebuild reassigns), the corpus
-stamp, and the movements resolved at the time. `src/analysis/runs/<name>/` keeps only the
-agent-step scratch: `piece/`, `form/`, `tier2/`, `features.json`, `payload/`, `args.json`,
-`run.json`.
+stamp, and the movements resolved at the time. The agent-step digests — `piece/`, `form/`,
+`tier2/`, `features.json`, `payload/`, `args.json`, `run.json` — sit in the SAME directory:
+they are the same claim about the same corpus generation, and separating them is how one half
+goes stale without the other noticing.
 
 **`data/mined/` is not `data/grammars/`.** The latter is what composition *executes* at
 runtime; this is evidence. `tests/analysis/mining_phases_test.py` holds that from both sides —

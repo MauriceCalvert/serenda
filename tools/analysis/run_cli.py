@@ -20,7 +20,8 @@ def main() -> None:
     ap.add_argument("--name", default="all", help="label for the run dir and payload")
     ap.add_argument("--db", default=DEFAULT_DB, help="corpus DB filename")
     ap.add_argument("--corpus", default=default_corpus(), help="corpus dir (gitignored DBs)")
-    ap.add_argument("--out", default=None, help="run dir (default analysis/runs/<name>)")
+    ap.add_argument("--out", default=None,
+                    help="the slice's data dir (default data/mined/<name>)")
     ap.add_argument("--limit", type=int, default=128, help="opening window in notes")
     add_slice_args(ap)
     args = ap.parse_args()

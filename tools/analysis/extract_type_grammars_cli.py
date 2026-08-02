@@ -20,7 +20,7 @@ def main() -> list[str]:
     ap.add_argument("--discovery", type=Path, required=True,
                     help="discovery-schema JSON (per-piece figures/devices/rules). "
                          "tools/analysis/analyse.py writes one as "
-                         "src/analysis/runs/<label>/detected_raw.json")
+                         "data/mined/<label>/detected_raw.json")
     ap.add_argument("--corpus", default=default_corpus(),
                     help="corpus dir with the (gitignored) DBs; from a worktree point at "
                          "the main checkout's corpus/")

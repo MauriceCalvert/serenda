@@ -108,9 +108,10 @@ docs/Tier3_Design/<piece>_analysis/   # OUTPUT of a run: prose dossier + result.
 
 Rule of thumb for the relocation (move B): **reusable code → `src/analysis/`; a specific
 piece's findings → `docs/…/<piece>_analysis/`; the machine grammar it yields →
-`data/grammars/<name>/`.** The corpus DBs stay gitignored; `analysis/runs/` is
-gitignored; the committed record of a run is the dossier + the `result.json` snapshot +
-the exact `args` used.
+`data/grammars/<name>/`.** The corpus DBs stay gitignored. `data/mined/<slice>/` is
+COMMITTED (operator ruling 2026-08-02): all of a slice's data, in and out, lives there --
+`src/analysis/` may hold no data that changes at each mining run, and `src/analysis/runs/`
+is gone. The committed record of a run is therefore that directory plus the dossier.
 
 ---
 
@@ -226,9 +227,10 @@ consumes downstream.
   the A009 layer name below needs `analysis` to be a top-level import package.
 - **A run's outputs → where they belong.** The prose dossier stays in
   `docs/Tier3_Design/<piece>_analysis/` (design artifact); the machine grammar it yields
-  goes to `data/grammars/<name>/` (move E); the `result.json` + the `args` used sit
-  beside the dossier as the reproducible record. Working intermediates (digests, feature
-  tables) go to `analysis/runs/<name>/`, **gitignored**.
+  goes to `data/grammars/<name>/` (move E); the `result.json` sits beside the dossier as
+  the reproducible record. Digests, feature tables, the discovery, the decorated set and
+  the mined grammars all go to `data/mined/<slice>/`, **committed** and dated by its own
+  `provenance.json`.
 - **The `<piece>_analysis/` folders lose their scripts.** `extract_features.py` /
   `form_digest.py` / `*.js` move out of `telemann_fantaisie_analysis/`; that folder keeps
   `features.json`, `form_result.json`, `workflow_result.json`, and the two `.md`
@@ -311,7 +313,7 @@ format, and the dossier is a *view*, not a hand-write.
   with a run-kind discriminator on the `Result`; there is no single "one definition, two
   surfaces". The opening run returns `{profiles, taxonomy, vocab, reuse, verds}`, the form run
   `{profiles, taxonomy, vocab, verds}` (no `reuse`; the key is `verds`, not `verdicts`)
-  → `analysis/runs/<name>/result.json`.
+  → `data/mined/<name>/result.json`.
 - **The synthesised dossier covers the survey run; the deep single-piece run is richer.**
   For a many-piece *survey* (the Telemann mode), add a final **`Synthesis`** phase: one agent
   reads `result.json` + the digests and returns the dossier markdown; `analysis/dossier.py`
@@ -821,30 +823,37 @@ result had no convention at all. This is that convention.
 **Where.** `docs/Tier3_Design/<slice>_analysis/`, one folder per SLICE, named as the slice
 is addressed (`wtc_preludes_analysis/`, not `bwv846_869_analysis/`).
 
-**What.** The prose `dossier.md`, the structured `result.json` the workflow returned, and
-the `args.json` the run was launched with — the three that together make a claim
-reproducible.
+**What.** The PROSE and the structured return, and nothing else: `<kind>_dossier.md` +
+`<kind>_result.json`. The data those describe lives one directory away, in
+`data/mined/<slice>/`, under the same slice name.
 
 **One pair per WORKFLOW, `<kind>_` prefixed, where the depth ran more than one.** Only
 `structure` depth runs a single workflow; `grammar` and `full` run `opening.js` AND
 `form.js`, and each returns its own result against its own contract — so a single
 `dossier.md` cannot hold both without discarding one or fusing two schemas the contract
 validates separately. Those folders carry `opening_dossier.md` + `opening_result.json` and
-`form_dossier.md` + `form_result.json`. `args.json` and `corpus_stamp.json` stay
-UNPREFIXED and single: both workflows consume the same payload and describe the same
-corpus generation, so duplicating them would create the second source of truth the stamp
-exists to prevent. First applied by `inventions_analysis/` (2026-08-02).
+`form_dossier.md` + `form_result.json`. First applied by `inventions_analysis/` (2026-08-02).
 
-**And it MUST carry the corpus stamp beside it**, in `corpus_stamp.json`, copied from the
-run's own `run.json` (phase 1's report carries it). This is the load-bearing half of the
-ruling, not a formality: *a committed dossier is a claim about a corpus GENERATION*, its
-movement ids do not survive a rebuild (#0226), and a dossier without a stamp gives a later
-reader no way to tell which generation it describes — which is precisely why the previous
-folders had to be deleted rather than repointed. A dossier whose stamp does not match the
-corpus in front of you is **stale by construction**; re-run rather than re-read it.
+**The folder no longer copies `args.json` or `corpus_stamp.json`.** It did for one day. The
+2026-08-02 ruling — *all data in and out of the analysis pipeline lives together in
+`data/mined/[slice]`* — gave the slice's data a committed home carrying both the payload and
+`provenance.json` (the slice as a QUERY, the corpus stamp, the ids it resolved to). Copying
+them here would be a second source of truth able to drift from the first (L017), and drift is
+exactly what the stamp exists to prevent: two stamps that disagree are worse than one stamp
+somewhere else.
 
-Working intermediates stay in `src/analysis/runs/<name>/`, gitignored. `run.json` is the
-run's own self-describing record and is what the stamp is copied from.
+**The stamp requirement itself is unchanged and load-bearing.** *A committed dossier is a
+claim about a corpus GENERATION*, its movement ids do not survive a rebuild (#0226), and a
+reader with no way to date it cannot use it — which is precisely why the previous folders had
+to be deleted rather than repointed. What changed is WHERE the date lives: a dossier whose
+`data/mined/<slice>/provenance.json` is missing, or whose stamp does not match the corpus in
+front of you, is **stale by construction**; re-run rather than re-read it.
+
+A slice's data -- digests, payload, discovery, decorated set, mined grammars -- all lives
+in `data/mined/<slice>/`, committed. `run.json` is the run's own self-describing record and
+`provenance.json` dates the set: the slice as a QUERY, the corpus stamp, and the ids it
+resolved to. Because that directory carries the stamp, the dossier folder does NOT duplicate
+`args.json`/`corpus_stamp.json` -- it points at the slice's data directory instead (L017).
 
 ---
 

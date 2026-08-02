@@ -52,6 +52,7 @@ logger = logging.getLogger("analyse")
 # driver to whichever checkout the path happened to name.
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from analysis.io.paths import mined_dir
 from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args,
                                    default_corpus, select_movements, slice_from_ns)
 
@@ -208,28 +209,15 @@ class Context:
     conn: sqlite3.Connection
     slice: Slice
     db_path: str
+    # `data/mined/<slice>/` -- the slice's ONE data directory, in and out (see
+    # `analysis.io.selection.mined_dir`). It was two directories for a day: a gitignored
+    # `src/analysis/runs/<name>/` for the digests and a committed `data/mined/<slice>/` for
+    # the mined artefacts, with a `mined_root` override on this dataclass to keep tests out
+    # of the repo. The operator ruled the split away -- "all data input and output by the
+    # analysis pipeline must live together" -- and the override went with it: a test now
+    # redirects `out_dir` like any other caller, because there is only one path to redirect.
     out_dir: str
     movements: tuple[int, ...] = ()
-    # Empty = `<repo>/data/mined`, which is what every real run uses. A TEST overrides it, so
-    # that exercising the mining phases cannot deposit a `data/mined/<test-name>/` in the repo
-    # -- a test that dirties the tree it is testing is how junk becomes convention.
-    mined_root: str = ""
-
-    @property
-    def mined_dir(self) -> str:
-        """`data/mined/<slice>/` -- the MINED artefacts' permanent, committed home.
-
-        Operator ruling 2026-08-02: *"src/analysis contains code only, everything related to
-        mining inventions belongs alongside in data/mined/inventions and it should be authored
-        from there, to there."* So the mine reads and writes HERE, not into the run directory:
-        `src/analysis/runs/` is gitignored scratch that a worktree prune deletes, and a mined
-        grammar is weeks of corpus work, not scratch.
-
-        `data/mined/` is NOT `data/grammars/`. The latter is what composition executes at
-        runtime; this is evidence. Promoting one into the other stays a deliberate act.
-        """
-        return os.path.join(self.mined_root or os.path.join(_REPO, "data", "mined"),
-                            self.slice.name)
 
 
 def phase_1_corpus(ctx: Context) -> dict:
@@ -387,7 +375,7 @@ def phase_6_device(ctx: Context) -> dict:
     from analysis.io.corpus_provenance import stamp_of
     detected = [analyse_piece(ctx.conn, pid) for pid in ctx.movements]
     _stamp_mined(ctx)
-    path = os.path.join(ctx.mined_dir, DETECTED)
+    path = os.path.join(ctx.out_dir, DETECTED)
     # STAMPED with the corpus these ids came from (#0201/#0204). Movement ids are assigned by
     # the build, and an unstamped discovery read against a later corpus does not fail -- every
     # id is present, pointing at different music. The stamp is what makes that detectable.
@@ -417,7 +405,7 @@ def phase_7_gesture(ctx: Context) -> dict:
     region = load_region(ctx.db_path, movements=ctx.movements)
     grammar = mine_composer(ctx.db_path, ctx.slice.name, movements=ctx.movements)
     _stamp_mined(ctx)
-    path = os.path.join(ctx.mined_dir, "gesture_grammar.yaml")
+    path = os.path.join(ctx.out_dir, "gesture_grammar.yaml")
     # THROUGH `save_grammar`, the module's own writer (#0260). This wrote
     # `json.dumps(grammar["imitation"])` -- 2 of the mine's 236 numbers, under the whole
     # thing's filename. What it discarded was `marginals` + `succession` +
@@ -469,8 +457,8 @@ def phase_9_decorate(ctx: Context) -> dict:
     from analysis.device.device_probe import decorate, piece_key
     written = _write_each(ctx, _DECORATED, ".txt",
                           lambda pid: decorate(ctx.conn, pid, *piece_key(ctx.conn, pid)),
-                          root=ctx.mined_dir)
-    return {"pieces": written, "dir": os.path.join(ctx.mined_dir, _DECORATED)}
+                          root=ctx.out_dir)
+    return {"pieces": written, "dir": os.path.join(ctx.out_dir, _DECORATED)}
 
 
 def phase_10_grammar(ctx: Context) -> dict:
@@ -487,14 +475,14 @@ def phase_10_grammar(ctx: Context) -> dict:
     from analysis.device.device_relations import grammar
     from analysis.device.discovery_io import load_discovery
     from analysis.device.extract_type_grammars import build_grammars
-    discovery = Path(ctx.mined_dir) / DETECTED
+    discovery = Path(ctx.out_dir) / DETECTED
     pieces = load_discovery(discovery)
     assert pieces, (
         f"{discovery} holds no discovery pieces, so the grammar mine would report success "
         f"over nothing. Phase 6 must run before phase 10.")
-    relations = os.path.join(ctx.mined_dir, "grammar.json")
+    relations = os.path.join(ctx.out_dir, "grammar.json")
     _write(relations, json.dumps(grammar(pieces, ctx.conn), indent=1, ensure_ascii=False))
-    out_dir = Path(ctx.mined_dir) / _GRAMMARS
+    out_dir = Path(ctx.out_dir) / _GRAMMARS
     summary = build_grammars(discovery=discovery, corpus_dir=os.path.dirname(ctx.db_path),
                              db=os.path.basename(ctx.db_path), out_dir=out_dir)
     return {"pieces": len(pieces), "relations": relations,
@@ -512,12 +500,12 @@ def phase_11_figure(ctx: Context) -> dict:
     """
     from analysis.device import figure_mine, figure_recipes
     from analysis.device.discovery_io import load_decorated, load_discovery
-    discovery = Path(ctx.mined_dir) / DETECTED
-    decorated = load_decorated(Path(ctx.mined_dir) / _DECORATED)
+    discovery = Path(ctx.out_dir) / DETECTED
+    decorated = load_decorated(Path(ctx.out_dir) / _DECORATED)
     recipes, evidence = figure_mine.mine(load_discovery(discovery), decorated)
-    _write(os.path.join(ctx.mined_dir, "figure_recipes.yaml"),
+    _write(os.path.join(ctx.out_dir, "figure_recipes.yaml"),
            figure_recipes.emit_yaml(recipes))
-    _write(os.path.join(ctx.mined_dir, "figure_recipes.evidence.json"),
+    _write(os.path.join(ctx.out_dir, "figure_recipes.evidence.json"),
            json.dumps(evidence, indent=1, ensure_ascii=True))
     coverage = evidence["_global"]["coverage"]
     return {"decorated": len(decorated), "figures": len(recipes),
@@ -555,8 +543,7 @@ DETECTED = "detected_raw.json"
 RUN_RECORD = "run.json"
 
 
-def run_engine(slice_: Slice, db_path: str, out_dir: str, *,
-               mined_root: str = "") -> list[tuple[Phase, dict, float]]:
+def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, dict, float]]:
     """Every phase in order, fail-fast. Returns (phase, report, seconds) per phase.
 
     It also PERSISTS the phase reports as `run.json` (#0260). A run directory carried no
@@ -568,8 +555,7 @@ def run_engine(slice_: Slice, db_path: str, out_dir: str, *,
     os.makedirs(out_dir, exist_ok=True)
     from analysis.io.corpus_reader import open_ro
     conn = open_ro(db_path)
-    ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir,
-                  mined_root=mined_root)
+    ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir)
     results: list[tuple[Phase, dict, float]] = []
     for phase in PHASES:
         started = time.monotonic()
@@ -577,7 +563,7 @@ def run_engine(slice_: Slice, db_path: str, out_dir: str, *,
         results.append((phase, report, time.monotonic() - started))
         if "_ids" in report:
             ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir,
-                          movements=report.pop("_ids"), mined_root=mined_root)
+                          movements=report.pop("_ids"))
     conn.close()
     _write(os.path.join(out_dir, RUN_RECORD), json.dumps(_run_record(slice_, results),
                                                          indent=2))
@@ -612,8 +598,8 @@ def _stamp_mined(ctx: Context) -> str:
     named, never as the ids it resolved to: ids rot, queries re-resolve.
     """
     from analysis.io.corpus_provenance import stamp_of, to_json
-    os.makedirs(ctx.mined_dir, exist_ok=True)
-    path = os.path.join(ctx.mined_dir, "provenance.json")
+    os.makedirs(ctx.out_dir, exist_ok=True)
+    path = os.path.join(ctx.out_dir, "provenance.json")
     _write(path, json.dumps({
         "slice": {"name": ctx.slice.name, "catalog": ctx.slice.catalog,
                   "numbers": list(ctx.slice.numbers), "ordinals": list(ctx.slice.ordinals),
@@ -680,14 +666,14 @@ def main() -> int:
     ap.add_argument("--name", default="engine", help="label for the run dir")
     ap.add_argument("--db", default=DEFAULT_DB)
     ap.add_argument("--corpus", default=default_corpus())
-    ap.add_argument("--out", default=None, help="run dir (default analysis/runs/<name>)")
+    ap.add_argument("--out", default=None, help="the slice's data dir (default data/mined/<name>)")
     ap.add_argument("--coverage", action="store_true",
                     help="measure src/analysis coverage and print the 0%% flag list")
     ap.add_argument("--list-genres", action="store_true",
                     help="print the genres this corpus can be sliced by, and exit")
     add_slice_args(ap)
     ns = ap.parse_args()
-    out_dir = ns.out or os.path.join(_REPO, "src", "analysis", "runs", ns.name)
+    out_dir = ns.out or mined_dir(ns.name)
     db_path = os.path.join(ns.corpus, ns.db)
     slice_ = slice_from_ns(ns, name=ns.name)
     if ns.list_genres:

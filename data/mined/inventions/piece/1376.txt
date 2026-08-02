@@ -1,0 +1,30 @@
+### BWV 786  (id 1376)
+metre 4/4 | 22 bars | 554 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 337 slots | 325 filled | occupancy 0.9644 | longest gap 1 @ 0.0625
+
+STREAMS
+  6547       C#2-E4    27st  242 notes
+  6546       B3-C6    25st  312 notes
+
+CURRENCY
+  16th x307 | 8th x141 | 0.0208 x51 | 0.0417 x43 | 0.0156 x4 | d-8th x3 | whole x2 | 0.0833 x1 | 32nd x1 | dd-8th x1
+
+TEXTURE
+  crossings 1 | dovetail 364
+  doubling  none
+
+LANDMARKS
+  climax  C6 b10 (6546)
+  nadir   C#2 b5 (6547)
+
+RECURRENCE (1 bar pairs)
+  transposed b6~b20[-7,+5]
+
+HYGIENE
+  rare duration '0.0833' (1x)
+  rare duration '32nd' (1x)
+  rare duration 'dd-8th' (1x)
+  rare duration 'whole' (2x)

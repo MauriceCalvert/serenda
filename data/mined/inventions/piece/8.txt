@@ -1,0 +1,29 @@
+### BWV 784 No.13 in A, BWV784  (id 8)
+metre 4/4 | 25 bars | 564 notes | 2 streams | durationDoubt 4
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 397 slots | 397 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  14         D2-A4    31st  263 notes
+  13         F#3-C6    30st  301 notes
+
+CURRENCY
+  16th x403 | 8th x147 | d-8th x9 | 0.0469 x2 | quarter x1 | whole x1 | d-half x1
+
+TEXTURE
+  crossings 0 | dovetail 344
+  doubling  none
+
+LANDMARKS
+  climax  C6 b9 (13)
+  nadir   D2 b6 (14)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.0469' (2x)
+  rare duration 'd-half' (1x)
+  rare duration 'quarter' (1x)
+  rare duration 'whole' (1x)

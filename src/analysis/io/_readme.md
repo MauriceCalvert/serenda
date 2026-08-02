@@ -36,6 +36,12 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
   `vMovement` already exposes one canonical encoding per movement. `--genre` and
   `--work-genre` address a FAMILY, and both are catalogue-authored: nothing here infers a
   genre from a title.
+- `paths.py` — `mined_dir`: where a slice's data lives, `data/mined/<slice>/`. Committed,
+  and the ONE home for everything the analysis pipeline reads and writes (operator ruling
+  2026-08-02) — `src/analysis/` holds no data that changes at each mining run. Its own
+  module rather than another function in `selection.py`, which is already past the M008
+  statement cap; it replaces four callers that each computed this path, three of them
+  inside the installed package as `analysis.__file__ / "runs"`.
 - `reader.py` — `load_any`: the one place that chooses between the two readers, from the
   DB's schema rather than a caller's flag.
 - `corpus_key.py` — `stated_key`: the movement's home key as the CORPUS states it, catalogue

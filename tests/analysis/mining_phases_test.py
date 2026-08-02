@@ -13,15 +13,21 @@ coverage -- but **where it writes**. `check_the_engine_never_names_the_composed_
 is the regression guard: it fails the moment someone calls `build_grammars` without
 `out_dir`, which is the one mistake that reaches composed music.
 
-Operator ruling 2026-08-02 then gave the mined artefacts a PERMANENT home: `data/mined/<slice>/`,
-committed, because `src/analysis/` is code and a mined grammar is weeks of corpus work rather
-than scratch a worktree prune deletes. So the destination under test is that directory, and
-`data/grammars/` -- what composition executes at runtime -- remains the thing it must not touch.
+Operator ruling 2026-08-02 then gave the artefacts a PERMANENT home and, a step later,
+collapsed the last split: *"all data input and output by the analysis pipeline must live
+together in data/mined/[slice]. src/analysis may not contain any data that changes at each
+mining run."* So `src/analysis/runs/` is gone and there is ONE directory per slice, committed
+-- a mined grammar is weeks of corpus work, not scratch a worktree prune deletes, and the
+digests that produced it are the same claim about the same corpus generation.
+
+`data/grammars/` is the thing it must never touch: that is what composition EXECUTES at
+runtime, and this is evidence.
 
 The end-to-end check is corpus-gated like the rest of this package (absent DBs are the
-worktree case, not a fault). It asserts the positive (the mined directory fills, dated) and
-the negative (`data/grammars/` is byte-identical afterwards) in one pass, because either
-alone is satisfiable by a mine that silently did nothing.
+worktree case, not a fault). It asserts the positive -- one directory holding both the mined
+artefacts and the agent-step digests, dated by provenance -- and the negative, that
+`data/grammars/` is byte-identical afterwards, in one pass, because either alone is satisfied
+by a mine that silently did nothing.
 """
 from __future__ import annotations
 
@@ -113,36 +119,38 @@ class CheckMiningPhasesAreWired:
             f"file is keyed to the old location and must be re-pointed")
 
 
-class CheckMiningWritesOnlyIntoTheMinedDir:
+class CheckOneDirectoryHoldsTheSlicesData:
 
-    def check_a_run_fills_the_mined_dir_and_leaves_data_untouched(
+    def check_one_dir_holds_everything_and_data_grammars_is_untouched(
             self, canonical_db: str, tmp_path: Path) -> None:
-        """Operator ruling: mining is authored INTO `data/mined/<slice>/`, a committed home.
+        """Operator ruling: ALL of a slice's data -- in and out -- lives in ONE directory.
 
-        `mined_root` is redirected at `tmp_path` so the test cannot deposit a
-        `data/mined/mining_phases_test/` in the repo. That override exists for this reason
-        alone -- every real run takes the default.
+        `out_dir` is redirected at `tmp_path`, which is also what keeps this test out of the
+        repo. There is no separate override to remember any more: the run directory and the
+        mined directory were collapsed into one when the ruling landed, so redirecting the
+        single path redirects everything.
         """
         before = _tree_digest(_DEFAULT_OUT_DIR)
         assert before, f"nothing under {_DEFAULT_OUT_DIR} to protect -- the test is blind"
 
-        out_dir, mined_root = tmp_path / "run", tmp_path / "mined"
-        name = "mining_phases_test"
+        mined = tmp_path / "mined" / "mining_phases_test"
         results = _ENGINE.run_engine(
-            Slice(name=name, genre="invention", limit=2),
-            canonical_db, str(out_dir), mined_root=str(mined_root))
+            Slice(name="mining_phases_test", genre="invention", limit=2),
+            canonical_db, str(mined))
 
         reports = {(p.number, p.name): r for p, r, _ in results}
         assert reports[(9, "decorate")]["pieces"] > 0, "phase 9 decorated nothing"
         assert reports[(10, "grammar")]["types"], "phase 10 mined no type grammar"
         assert reports[(11, "figure")]["figures"] > 0, "phase 11 mined no figure"
 
-        # POSITIVE: every mined artefact lands in data/mined/<slice>/, dated by provenance.
-        mined = mined_root / name
+        # POSITIVE: the mined artefacts AND the agent-step digests share one directory, dated
+        # by provenance. Asserting BOTH kinds is the ruling under test -- data in and data
+        # out, together -- and it is what fails if a second directory reappears.
         for produced in ("decorated", "grammars", "grammar.json", "detected_raw.json",
-                         "figure_recipes.yaml", "gesture_grammar.yaml", "provenance.json"):
+                         "figure_recipes.yaml", "gesture_grammar.yaml", "provenance.json",
+                         "piece", "form", "tier2", "features.json", "args.json", "run.json"):
             assert (mined / produced).exists(), (
-                f"mined artefact {produced!r} is missing from {mined}")
+                f"slice artefact {produced!r} is missing from {mined}")
 
         # The stamp is what makes the home permanent rather than merely durable: ids do not
         # survive a corpus rebuild, so an undated mined set cannot be read later.
