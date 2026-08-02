@@ -1,0 +1,127 @@
+---
+id: 0252
+slug: single-ordinal-movements-can-never-carry-a-catalogue-genre
+severity: high
+disposition: open
+scope: src/corpus/tools/canonical/file_plan.py, docs/Tier6_Reference/bach_catalogue.yaml
+rules: [L017, L021]
+blocked_by: []
+---
+
+# 230 movements can never carry a catalogue genre, title or key — `file_plan` refuses to join a `single` ordinal, and that is the entire invention/sinfonia/fugue/prelude tier
+
+## Repro
+
+Measured 2026-08-02 against `corpus/canonical.db` (1,322 preferred movements):
+
+```sql
+SELECT ordinal_authority, COUNT(*) n, SUM(genre <> '') with_genre
+FROM vMovement GROUP BY 1 ORDER BY 2 DESC;
+-- filename     928   186
+-- single       230     0      <- not one, and not one is reachable
+-- midi_marker  164     6
+```
+
+> **Every `single`-ordinal movement in the corpus carries an empty genre, and no edit to
+> `bach_catalogue.yaml` can change that.** `file_plan.plan_file` line 155 reads
+>
+> ```python
+> record = catalogue_movements.get(ordinal) if authority != _UNATTESTED else None
+> ```
+>
+> so a movement whose ordinal came from `single` never sees a catalogue record at all —
+> not its genre, not its title, not its key.
+
+227 works are single-movement-with-`single`-authority. Grouped by their work genre, the
+blocked movements are exactly the families a genre slice most wants:
+
+    55 chorale   26 prelude   25 fugue   15 sinfonia   15 invention   10 menuet
+     7 fantasia   6 canon      6 aria     4 trio        4 toccata      4 polonaise
+     4 motet      4 duet       4 allemande   3 song   … and 21 with no work genre
+
+That is **17.4% of the corpus**, and it includes all fifteen Inventions (BWV 772–786), all
+fifteen Sinfonias (BWV 787–801), the twenty-five standalone Fugues (BWV 574–581, 945–962,
+1000) and the twenty-six standalone Preludes (BWV 567–569, 921–943, 999).
+
+## Why the rule exists, and why it is right as far as it goes
+
+`file_plan`'s own comment states it:
+
+> A `single` ordinal MAY NOT reach the catalogue: joining on it would title a whole English
+> Suite "Prelude" because the guess happened to land on 1.
+
+`single` does not mean "movement 1". It means *this file yielded one window and no source
+said where it sits* — equally true of a one-movement work and of a whole-work file the
+markers could not split. Finding [#0239](0239-select-prefers-fused-prelude-fugue-encodings.md)
+traced the same distrust into SELECTION and was right to. Nothing here argues for removing
+the refusal.
+
+## What it costs, and why that cost is now visible
+
+It was invisible while the catalogue enumerated 162 works. The 2026-08-02 movement-genre
+pass raised that to 287 works and 718 records, and the ceiling appeared: of the 900 corpus
+movements with no genre and a reachable ordinal, **828 are BWV/BWV Anh and can be
+authored; the other 230 cannot be reached at all.** Authoring records for them is not
+merely wasted — it is misleading, because the file would assert a genre the build silently
+drops, and `--list-genres` would keep reporting the smaller number with no explanation.
+
+The corpus already computes the missing fact under another name. `interpret_occasion.occasion`
+takes the movement's form from its title and, failing that, **from the work's genre where
+that genre is not a multi-movement container** — precisely "a single-movement work's genre
+is its movement's genre". So the ruling exists at the interpret layer and is absent at
+`tMovement.genre`, which is the addressable one.
+
+## Fix direction (NOT applied — needs an operator ruling and a rebuild)
+
+The discriminator the refusal needs is already in `plan_file`'s hands: it receives
+`catalogue_movements` and already computes `divided=bool(catalogue_movements)` for the key
+rule. Two candidate rules, in increasing order of nerve:
+
+1. **Complete-list join.** A `single` ordinal may join the catalogue where the catalogue's
+   record set for that work is COMPLETE (ordinals 1..n with no gap) *and* n == 1. Then "the
+   file is the work" and "the record is the work's only movement" agree, and ordinal 1 is
+   not a guess between several movements — there is only one. A whole-English-Suite file
+   still does not join, because BWV 806 enumerates ten. Cost: it needs the catalogue to
+   enumerate a one-movement record for each of the 227 works, which is 227 records that
+   assert nothing the work genre does not already say.
+2. **Work-genre inheritance.** Where a file plans exactly ONE movement and the catalogue
+   divides the work into no movements, the movement takes the work's genre unless that
+   genre is a container (`interpret_occasion._CONTAINERS`). No new records at all; it is
+   the interpret-layer rule moved to where the addressable column is. This is not
+   "guessing from the section" — the header's prohibition — because a single-movement
+   work's genre and its movement's genre are the same fact, not an inference.
+
+`_CONTAINERS` would need one addition either way: `prelude-and-fugue`, `fantasia-and-fugue`,
+`toccata-and-fugue` and their fughetta variants are containers too, and BWV 551 and 898 are
+exactly the case — one unsegmented file holding both halves, which is neither a prelude nor
+a fugue.
+
+## Reject fixture (E007)
+
+Whichever rule is chosen ships with fixtures it must refuse:
+
+* a `single` movement of a work the catalogue enumerates with more than one movement must
+  NOT take the ordinal-1 record's genre (the whole-English-Suite case, and the BWV 551
+  prelude-and-fugue case);
+* a `single` movement of a work whose genre is a container must NOT take the work genre;
+* a `single` movement of a one-movement work whose genre is a form MUST take it — the
+  no-op direction, so a rule that never fires cannot pass.
+
+## Measured consequence if fixed
+
+At the 2026-08-02 catalogue state, rule 2 alone would carry a genre to **189 of the 230** —
+the other 41 being the 21 whose work states no genre either, plus the 20 whose work genre is
+a container. That takes movement-genre coverage from the projected 513/1,322 to
+**702/1,322 (53%)** with no further authoring, which is more than the whole 2026-08-02
+authoring pass delivered (321).
+
+```sql
+SELECT COUNT(*) FROM vMovement
+WHERE ordinal_authority = 'single' AND genre = '' AND COALESCE(work_genre, '') <> ''
+  AND work_genre NOT IN ('suite','partita','sonata','cantata','mass','passion','oratorio',
+                         'magnificat','motet','trio','song','concerto','variation',
+                         'prelude-and-fugue','fantasia-and-fugue','toccata-and-fugue',
+                         'prelude-and-fughetta','fantasia-and-fughetta',
+                         'prelude-and-partita','allemande-and-courante');
+-- 189
+```

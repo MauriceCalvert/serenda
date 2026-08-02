@@ -747,34 +747,57 @@ the rest:
   `suite`, `concerto`) — the repertoire-family question.
 
 Two filters rather than one because they answer different questions and have very different
-coverage: 189 of 1,322 movements carry a movement genre, 1,166 carry a work genre. Selecting
-a work genre returns every movement of those works *including* the ones with no movement genre
-of their own, which a single conflated filter would silently drop.
+coverage: 192 of 1,322 movements carry a movement genre in the corpus as built, 1,166 carry a
+work genre. Selecting a work genre returns every movement of those works *including* the ones
+with no movement genre of their own, which a single conflated filter would silently drop.
 
 **Nothing infers genre from a title, and that is the design decision, not an omission.**
-`title_authority` is `filename` or `track_name` for 886 of the 1,322 movements — the title is
+`title_authority` is `filename` or `track_name` for 883 of the 1,322 movements — the title is
 whatever the source file happened to be called (one is an email address; another carries
 C.P.E. Bach's Wq numbering). A title→genre map over that would invent a genre the catalogue
 never asserted, which is the S0 fallback sin in a new place. Where a movement genre is missing,
-the fix belongs in `docs/Tier6_Reference/bach_catalogue.yaml`, at source: the catalogue
-enumerates movements for only 356 of its 1,497 works.
+the fix belongs in `docs/Tier6_Reference/bach_catalogue.yaml`, at source.
 
-Which makes a genre slice a **lower bound**, and the bound is announced rather than left to be
-discovered — `select_movements` logs it (a `warning`, so it surfaces with no logging config at
-all) and the engine's phase 2 carries it into the run record as `genre_bound`. `--genre prelude`
-returning 15 movements must never read as "Bach wrote 15 preludes". `tools\analyse.cmd
---list-genres` prints both vocabularies with per-genre counts, because the vocabulary is the
-catalogue's rather than a general vocabulary of Baroque genres, and guessing at it throws.
+**The 2026-08-02 authoring pass did exactly that**, and the catalogue now enumerates movements
+for 290 of its 1,497 works (730 records, 686 with a genre) against the 162/356/353 it carried
+before. Measured with `tools\corpus\catalogue_agreement.cmd`, which projects the join
+without a rebuild, the next rebuild will take movement genre from **192 to 523 of 1,322
+(39.6%)** and the vocabulary from 26 strings to 35 — `prelude` 16 → 100 (all 48 WTC preludes,
+both books), `fugue` 2 → 101, `fantasia` 1 → 12, and nine new dances and forms (`fughetta`,
+`variation`, `siciliano`, `loure`, `chaconne`, `forlane`, `badinerie`, `rejouissance`,
+`polonaise`). The families deliberately left EMPTY, and why, are recorded in the catalogue's
+own header: concerto and trio-sonata movement names are tempo marks, the keyboard toccatas are
+continuous pieces the corpus split into sections, and the vocal type words (recitative, chorus,
+arioso, duetto, terzetto, vocal `aria`) are **ruled out of `genre` entirely** — operator,
+2026-08-02; if the vocal type is ever wanted it belongs in a new field beside `scoring: SATB`.
+**Three findings bound what remains** — #0252 (230 movements carry a `single` ordinal
+and `file_plan` refuses to join those to the catalogue at all, so no edit reaches them), #0253
+(eight works whose corpus ordinals do not index the work), and #0254 (the vocal ordinals, and
+4 of the 25 shipped `chorale` genres sitting on the wrong music).
+
+A genre slice therefore remains a **lower bound**, and the bound is announced rather than left
+to be discovered — `select_movements` logs it (a `warning`, so it surfaces with no logging
+config at all) and the engine's phase 2 carries it into the run record as `genre_bound`.
+`tools\analyse.cmd --list-genres` prints both vocabularies with per-genre counts, because the
+vocabulary is the catalogue's rather than a general vocabulary of Baroque genres, and guessing
+at it throws.
 
 The vocabulary is READ from the corpus (`SELECT DISTINCT`), never hardcoded: a genre list in
 the module would be a second source of truth that goes stale the first time the catalogue
 gains a dance, and would then reject a genre the corpus holds.
 
-**Two open findings sit directly on this path** and are why a genre slice is not yet
-end-to-end for every family: **#0227** (a movement the corpus deliberately left unbarred — 116
-of them — crashes the canonical reader with a bare `TypeError`; 4 of the 21 allemandes are
-such) and **#0228** (phase 7 ignores the slice and mines the whole corpus into the slice's own
-run directory).
+---
+
+## 16. The completion plan (2026-08-02)
+
+An audit of the engine against Bach's preludes measured the gap between this spec and what the
+harness does, and produced a staged work list:
+[analysis_pipeline_completion.md](analysis_pipeline_completion.md). Its governing finding is
+that the harness **re-derives by heuristic the facts the corpus already states** — over a
+77-movement prelude run the corpus holds 359,829 rows of Tier-1/Tier-2 fact and the engine reads
+one (#0258) — and then presents the derivation to the interpreting agent as ground truth (#0255,
+#0257, #0259). Eight findings, #0255–#0262, carry the repros. This section is a pointer; the plan
+is the work list and this file remains the spec.
 
 ---
 

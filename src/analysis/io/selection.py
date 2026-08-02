@@ -25,15 +25,21 @@ they are different questions, so they are two filters:
 
 Both are CATALOGUE-authored (`docs/Tier6_Reference/bach_catalogue.yaml`), and nothing
 here infers either from a title. That is deliberate and it is the whole design decision:
-`title_authority` is `filename` or `track_name` for 886 of the corpus's 1,322 movements,
+`title_authority` is `filename` or `track_name` for 883 of the corpus's 1,322 movements,
 i.e. the title is whatever the source file happened to be called -- one is an email
 address, another carries C.P.E. Bach's Wq numbering. A title->genre map over that would
 be a fixer over unauthored data, inventing a genre the catalogue never asserted. Where a
-movement genre is missing the fix belongs in the catalogue, at source.
+movement genre is missing the fix belongs in the catalogue, at source -- and the
+2026-08-02 pass did that, taking movement genre from a projected 192 to 523 of 1,322 at
+the next rebuild.
 
 Which means a genre slice is a LOWER BOUND wherever the catalogue is thin, and that bound
 is announced rather than left to be discovered (`coverage_note`): `--genre prelude`
-returning 15 movements must not read as "Bach wrote 15 preludes".
+returning 15 movements must not read as "Bach wrote 15 preludes". The bound is not uniform
+across families, and the catalogue's own header records which are empty by DECISION
+(concerto and trio-sonata movement names are tempo marks; the vocal type words are ruled
+out of `genre` entirely -- operator, 2026-08-02) and which by DEFECT (findings 0252, 0253,
+0254).
 """
 from __future__ import annotations
 

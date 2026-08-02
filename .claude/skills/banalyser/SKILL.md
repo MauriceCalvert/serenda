@@ -61,11 +61,25 @@ guessing produces a throw, not an analysis:
 tools\analyse.cmd --list-genres
 ```
 
-**Genre is catalogue-authored and nothing infers it from a title** (886 of 1,322 movements take
+**Genre is catalogue-authored and nothing infers it from a title** (883 of 1,322 movements take
 their title from a filename or a MIDI track name — one is an email address). So a genre slice
-is a **lower bound** wherever the catalogue is thin: `--genre` labels only 189 movements,
-`--work-genre` 1,166 of 1,322. The engine announces this as `genre_bound` in the phase-2
-report — **carry that bound into your write-up**; "the 15 preludes" is not "Bach's preludes".
+is a **lower bound** wherever the catalogue is thin: in the corpus as built, `--genre` labels
+192 movements and `--work-genre` 1,166 of 1,322. The engine announces this as `genre_bound` in
+the phase-2 report — **carry that bound into your write-up**; "the 15 preludes" is not "Bach's
+preludes".
+
+The 2026-08-02 catalogue pass raises that to a projected **523 of 1,322 (39.6%)** at the next
+rebuild — `prelude` 16 → 100 (all 48 WTC preludes, both books) and `fugue` 2 → 101 — so
+**re-read `--list-genres` rather than trusting these figures** if the corpus has been rebuilt
+since. Three findings bound what is still empty and each names a family you must not treat as
+absent-because-Bach-wrote-none: **#0252** (230 movements carry a `single` ordinal, which the
+loader refuses to join to the catalogue — the whole invention / sinfonia / standalone-fugue /
+little-prelude tier), **#0253** (eight works whose ordinals do not index the work, incl.
+BWV 988 and BWV 1080), **#0254** (the vocal ordinals, and 4 of the 25 shipped `chorale`
+genres on the wrong music). Concerto, trio-sonata, keyboard-toccata and **all vocal** movements
+are empty **by decision** — tempo marks, unnamed sections, and (operator ruling 2026-08-02)
+the vocal type words are not genres at all. See the catalogue header's per-family ruling before
+reporting any of those families as "Bach wrote none".
 
 An empty selection **throws** — it is never reported as an empty analysis. `voice_roles` is a
 `Slice` field with no CLI flag and is fixed at `keyboard_2hand`; a non-keyboard consort needs
@@ -92,12 +106,10 @@ today; the single-composer legs that do read a legacy DB are run directly (e.g.
 `tools/analysis/gesture_ruler_cli.py <corpus_dir> A B`). Say so rather than reporting a
 half-analysis.
 
-**Known, open, and load-bearing for a genre slice** — check both before trusting a run:
-- **#0227** — a movement the corpus deliberately left unbarred (116 of them, e.g. 4 of the 21
-  allemandes) crashes phase 3 with a bare `TypeError`. Until it is fixed, a slice containing
-  one cannot be analysed end to end.
-- **#0228** — phase 7 ignores the slice and mines the WHOLE corpus, writing it into the
-  slice's run dir as `gesture_grammar.yaml`. Do not report that file as the slice's vocabulary.
+**Load-bearing for a genre slice.** #0227 (the unbarred-movement `TypeError` in phase 3) and
+#0228 (phase 7 mining the whole corpus into the slice's run dir) are both **implemented** and
+no longer block a run. What still bounds a slice is the catalogue coverage above — #0252,
+#0253 and #0254 — so read the `genre_bound` line the engine emits and quote it.
 
 ## 3. Run the workflows
 
