@@ -4,6 +4,24 @@ Pure functions over `corpus_reader.Row` lists -- the falsifiable, reproducible b
 for a grammar doc (every claim must trace to a number here). Split out of the
 feature extractor so `features.py` stays within the M008 cap. Ported from the
 Telemann pass's extract_features.py; the DB layer now comes from corpus_reader.
+
+MEASUREMENT VERSUS HEURISTIC, and the fire rates (#0257's governing rule, applied to this
+module): every heuristic the digest presents to the agent ships a measured fire rate, or
+it is not presented as a fact. Measured over `--work-genre prelude-and-fugue --ordinals 1`
+against the 2026-08-02 corpus, 76 movements:
+
+  * `imitation_lag` is the module's one HEURISTIC -- it declares an imitative entry when a
+    later stream reproduces >= 4 of the lead's opening intervals EXACTLY. **Fires on 30 of
+    76 (39.5%).** Plausible for a prelude-and-fugue family whose ordinal-1 members are
+    preludes, and it is an exact-match test rather than a tuned threshold, so there is no
+    knob to calibrate -- but the rate is published so a reader can weigh it.
+  * `max_pedal_run`, `axis_recurrence`, `homorhythm` and `bass_step_profile` are
+    MEASUREMENTS, not heuristics: each is a count or a share over the notes, defined and
+    reproducible, with no threshold and nothing that fires. They publish no rate because
+    they make no claim -- a reader thresholds them, and the threshold is the reader's.
+
+Re-measure with `tools\\analyse.cmd --work-genre prelude-and-fugue --ordinals 1` and read
+`features.json`; the rate belongs beside the code that produces it, not in a dossier.
 """
 from __future__ import annotations
 
@@ -31,11 +49,30 @@ def axis_recurrence(voice: list[Row]) -> tuple[str, float]:
 
 def imitation_lag(voices: dict[str, list[Row]]) -> float | None:
     """If a later voice restates the lead's opening interval string at a fixed onset
-    lag, the lag in whole notes (an imitative entry); else None."""
+    lag, the lag in whole notes (an imitative entry); else None.
+
+    It searches EVERY pair, not the two busiest (#0256). The busiest-two pick was a second,
+    uncoordinated copy of the split `features._treble_bass` used to make, and it had the same
+    consequence one step further on: a subject entering in a sparse stream -- which in a
+    keyboard texture is where a bass entry lives -- could not be seen at all. There is no
+    shared definition to reach for here, because the question is different: the split names
+    two streams to REPORT, while imitation asks whether ANY later stream answers an earlier
+    one. Pairwise is that question, and with at most four actuators (memory
+    `channel-is-voice-intent-satb`) it costs six comparisons.
+    """
     if len(voices) < 2:
         return None
-    ranked = sorted(voices.values(), key=len, reverse=True)[:2]
-    lead, follow = sorted(ranked, key=lambda v: v[0].offset)
+    ordered = sorted(voices.values(), key=lambda v: v[0].offset)
+    for i, lead in enumerate(ordered):
+        for follow in ordered[i + 1:]:
+            lag = _lag(lead, follow)
+            if lag is not None:
+                return lag
+    return None
+
+
+def _lag(lead: list[Row], follow: list[Row]) -> float | None:
+    """The onset lag at which `follow` restates `lead`'s opening interval string."""
     lead_ms = [r.midi for r in lead[:6]]
     lead_iv = [b - a for a, b in zip(lead_ms, lead_ms[1:])]
     if len(lead_iv) < 4:

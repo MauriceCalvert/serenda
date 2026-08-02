@@ -12,8 +12,18 @@ import os
 from analysis.io.selection import Slice
 from analysis.run import prepare
 
-_FEAT_KEYS = {"n", "key", "metre", "tempo", "homo", "curr", "run", "axis", "ped",
-              "lhstep", "lhleap", "imit", "rho", "lho"}
+# The projected feat, pinned by `==` so a field added or dropped is loud rather than
+# additive-silent. `key_auth`/`mode` joined it at #0255 (the anchor in form.js/opening.js
+# tests key_auth and this projection never carried it, so the anchor was dead in every
+# committed run); `treb`/`bass`/`bassstep`/`bassleap`/`unnamed` replaced the `rh_`/`lh_`
+# names at #0256; `tempo` left because the canonical corpus drops it entire (E13) and a
+# projected 0 is a number an agent would compare against.
+# The CATALOGUE address (`cat`/`num`/`ord`/`title`/`genre`/`work_genre`) is merged in
+# beside the projection: a movement id does not survive a rebuild, so a payload keyed only
+# on it cannot express the prelude-to-fugue relation.
+_FEAT_KEYS = {"n", "key", "mode", "key_auth", "metre", "homo", "curr", "run", "axis",
+              "ped", "bassstep", "bassleap", "imit", "treb", "bass", "unnamed",
+              "cat", "num", "ord", "title", "genre", "work_genre"}
 # WTC I no. 1: prelude + fugue, addressed by catalogue so it survives a rebuild.
 _SLICE = Slice(name="bwv846", catalog="BWV", numbers=(846,))
 
@@ -25,6 +35,36 @@ def check_prepare_over_a_canonical_slice(canonical_db, tmp_path) -> None:
     assert set(payload["feats"][0]) == _FEAT_KEYS          # projected to the workflow shape
     assert payload["db"] == "canonical.db"
     assert len(payload["opening_notes"]) == 2 and len(payload["form_digests"]) == 2
+    assert len(payload["tier2_reports"]) == 2
+
+
+def check_the_payload_carries_the_catalogue_address(canonical_db, tmp_path) -> None:
+    """REJECT fixture for the id-only payload (#0226, plan stage 4). A movement id is
+    assigned by the build and a rebuild reassigns it, so `(catalog, number, ordinal)` is
+    the only address a workflow can use to say "this prelude and THAT fugue"."""
+    feats = prepare(_SLICE, canonical_db, str(tmp_path))["feats"]
+    addressed = {(f["cat"], f["num"], f["ord"]) for f in feats}
+    assert addressed == {("BWV", "846", 1), ("BWV", "846", 2)}, addressed
+
+
+def check_the_key_is_read_from_the_corpus_not_withheld(canonical_db, tmp_path) -> None:
+    """REJECT fixture for #0255, direction A. BWV 846 is C major with CATALOGUE authority;
+    HEAD read `?` for all 1,230 prepared movements and carried key_auth on none."""
+    feats = prepare(_SLICE, canonical_db, str(tmp_path))["feats"]
+    assert all(f["key"] == "C" and f["mode"] == "major" for f in feats), feats
+    assert all(f["key_auth"] == "catalogue" for f in feats), feats
+
+
+def check_the_tier2_report_states_its_method_and_confidence(canonical_db, tmp_path) -> None:
+    """#0258: the layers are read, and NOTHING is printed without the method and
+    confidence beside it -- a report that dropped them would launder a heuristic into a
+    fact, which is #0257's defect one layer down."""
+    payload = prepare(_SLICE, canonical_db, str(tmp_path))
+    text = open(sorted(payload["tier2_reports"].values())[0], encoding="utf-8").read()
+    for section in ("KEY AREAS", "CADENCES", "SECTIONS", "CLASS", "THEMES", "HARMONY"):
+        assert section in text, section
+    assert "authored-heuristic" in text, "the class layer must name its method"
+    assert "TEMPLATE" in text, "the section template warning must survive"
 
 
 def check_prepare_writes_digests(canonical_db, tmp_path) -> None:
@@ -35,4 +75,10 @@ def check_prepare_writes_digests(canonical_db, tmp_path) -> None:
     text = open(opening, encoding="utf-8").read()
     assert text.startswith("## sourceFile") and "offset,midi,duration" in text
     form = payload["form_digests"][key]
-    assert "TONAL PATH" in open(form, encoding="utf-8").read()
+    digest = open(form, encoding="utf-8").read()
+    assert "TONAL PATH" in digest
+    # REJECT fixtures for the two deleted markers (#0257, #0259). Grep-level, because the
+    # defect was what the digest ASSERTED to the agent, which no numeric test can reach.
+    assert "CADENCE / ARREST" not in digest
+    assert "~b" not in digest
+    assert "inferred key is NOISE" not in digest

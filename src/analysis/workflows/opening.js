@@ -20,15 +20,17 @@ const ROOT = A.repo_root
 if (!canonical || !feats || !feats.length) throw new Error('opening.js: args needs {opening_notes, feats}; run analysis/run.py first')
 const nums = (A.nums && A.nums.length ? A.nums : Object.keys(canonical).map(Number)).sort((a, b) => a - b)
 const featOf = (n) => feats.find((f) => f.n === n)
-// Optional authoritative anchor (scholarly catalogue) folded into feats by run.py /
-// an enrichment step; no-op for a work-set whose feats carry no key_auth.
+// The home key the CORPUS states, with the authority that states it (#0255). Empty for a
+// movement the corpus states no key for, and there `home_key`/`mode` really are the
+// agent's judgement. See form.js for why the July-2026 key_sig/meter_class shape is gone.
 const anchorOf = (n) => {
   const f = featOf(n) || {}
   if (!f.key_auth) return ''
-  return `AUTHORITATIVE key/metre for piece ${n} from a scholarly catalogue -- trust this over the inferred header key: key=${f.key_auth}, key_signature=${f.key_sig}, meter_class=${f.meter_class}${f.catalogue_note ? '; NOTE: ' + f.catalogue_note : ''}.\n\n`
+  return `HOME KEY for piece ${n}, stated by the corpus on ${f.key_auth} authority: ${f.key} ${f.mode}. Report it as `+
+    `home_key/mode unchanged -- do NOT re-derive it from the notes. If the notes disagree, say so in distinctive_features rather than overriding it.\n\n`
 }
 
-const PARSE = 'A .note file is a text score: `## key value` header lines (inferpitch/infermode = a NOISY inferred key, timenum/timeden = metre, tempo, tracks) then a CSV whose columns are offset,midi,duration,track,bar,beat,pitch,lyric. All times are in WHOLE notes (0.0625=16th, 0.03125=32nd, 0.125=8th, 0.25=quarter, 0.5=half, 1=whole). Distinct `track` values are separate voices/hands; group by track to read each line. Same offset across tracks = simultaneity. A pitch recurring at successive offsets in one voice = a pedal/axis tone. Trust the notes over the inferred header key.'
+const PARSE = 'A .note file is a text score: `## key value` header lines (timenum/timeden = metre, tracks) then a CSV whose columns are offset,midi,duration,track,bar,beat,pitch,lyric. All times are in WHOLE notes (0.0625=16th, 0.03125=32nd, 0.125=8th, 0.25=quarter, 0.5=half, 1=whole). Distinct `track` values are separate voices/hands; group by track to read each line. Same offset across tracks = simultaneity. A pitch recurring at successive offsets in one voice = a pedal/axis tone. The home key comes from the ANCHOR above where one is given; the header carries no reliable key of its own.'
 
 const PROFILE_SCHEMA = {
   type: 'object', additionalProperties: false,
@@ -129,7 +131,7 @@ const profiles = (await parallel(nums.map((n) => () =>
     `Read the .note file: ${canonical[n]}\n\n${PARSE}\n\n` +
     `Mechanical features already computed (a GUIDE, not gospel; verify against the notes): ${JSON.stringify(featOf(n))}\n\n` +
     anchorOf(n) +
-    `Produce a rigorous structural profile of the opening. Determine the true home key + mode from the notes (the header key is often wrong). Describe: the head gesture (bar 1 -- contour, rhythm, texture); the two-voice relationship (imitative/fugato? homophonic melody+accompaniment? bariolage with a repeated inner axis-tone? dialogue/carrier-swap between hands? which hand leads?); the rhythmic currency and any pedal/axis-tone recurrence and its period; 2-5 figuration/motivic cells described ABSTRACTLY (contour + rhythm + function -- NEVER a literal pitch template); the bass character (walking/stepwise vs arpeggiated/leaping vs sustained-pedal vs slow harmonic); the opening harmonic motion (first progression, any sequence/Fortspinnung, tonicisation, cadence within the extract); and the 2-4 most DISTINCTIVE features. End with a concise texture label.`,
+    `Produce a rigorous structural profile of the opening. Take the home key + mode from the ANCHOR above if one is given -- the corpus states it and it is not yours to re-derive; determine them from the notes ONLY where no anchor appears. Describe: the head gesture (bar 1 -- contour, rhythm, texture); the two-voice relationship (imitative/fugato? homophonic melody+accompaniment? bariolage with a repeated inner axis-tone? dialogue/carrier-swap between hands? which hand leads?); the rhythmic currency and any pedal/axis-tone recurrence and its period; 2-5 figuration/motivic cells described ABSTRACTLY (contour + rhythm + function -- NEVER a literal pitch template); the bass character (walking/stepwise vs arpeggiated/leaping vs sustained-pedal vs slow harmonic); the opening harmonic motion (first progression, any sequence/Fortspinnung, tonicisation, cadence within the extract); and the 2-4 most DISTINCTIVE features. End with a concise texture label.`,
     { label: `profile:${n}`, phase: 'Profile', schema: PROFILE_SCHEMA },
   ),
 ))).filter(Boolean)
@@ -141,7 +143,7 @@ const taxonomy = await agent(
   `Structural profiles of all ${nums.length} openings from ${LABEL} follow, plus the mechanical feature digest. These are OPENINGS only.\n\n` +
   `PROFILES:\n${JSON.stringify(profiles)}\n\nFEATURES:\n${JSON.stringify(feats)}\n\n` +
   `Cluster the openings into 3-6 DISTINCT opening-texture archetypes -- groups whose members share a defining textural/contrapuntal manner and differ sharply from other groups. Ground every trait in the profiles/features and cite piece numbers. For each: name, 3-6 defining traits, member numbers, 1-2 exemplars, and the contrast axis.\n\n` +
-  `Then SELECT the 3 archetypes MAXIMALLY distinct from one another (so three generated pieces would sound unmistakably different; aim to span a running-figuration manner, a melody+accompaniment manner, and an imitative/contrapuntal manner if the data supports them). For each of the 3 picks: archetype name, why distinct, a concrete home key + mode + metre + tempo drawn from actual members, 1-3 exemplar numbers, and a model_hint naming the composition manner.`,
+  `Then SELECT the 3 archetypes MAXIMALLY distinct from one another (so three generated pieces would sound unmistakably different; aim to span a running-figuration manner, a melody+accompaniment manner, and an imitative/contrapuntal manner if the data supports them). For each of the 3 picks: archetype name, why distinct, a concrete home key + mode + metre drawn from actual members, a tempo you PROPOSE for a generated piece (the corpus states none -- E13 drops tempo entire, so this is an authoring choice and not a measurement), 1-3 exemplar numbers, and a model_hint naming the composition manner.`,
   { label: 'taxonomy', phase: 'Taxonomy', schema: TAXONOMY_SCHEMA },
 )
 log(`archetypes: ${taxonomy.archetypes.map((a) => a.name).join(' | ')}`)

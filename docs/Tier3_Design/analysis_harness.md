@@ -512,6 +512,29 @@ as the record.
    features are scoped to keyboard work-sets. Keep one superset table, but the *voice model*
    is the real decision. *Recommend: one superset, work-set-declared voice roles.*
 
+   > **CORRECTED 2026-08-02 ([#0256](../../workflow/findings/0256-rh-lh-split-ranks-by-busyness-so-the-bass-is-discarded.md)).**
+   > The paragraph above declares the CONSORT the failing case and treats 2-hand keyboard as
+   > the case that works. **It asserts the opposite of what is measured.** The split ranked
+   > by BUSYNESS and only ordered the resulting pair by pitch; on a keyboard texture the bass
+   > is the sparsest stream by construction, so busyness selected against the very line the
+   > fields were named for — 33 of 77 prelude openings (42.9%) excluded the lowest-mean
+   > actuator, every movement with ≥5 actuators dropped its bass, and 13 of the 48 WTC
+   > ordinal-1 preludes (27.1%) did, where there is no third hand to blame.
+   >
+   > The fields are now `treble_*`/`bass_*` over the highest- and lowest-mean stream of the
+   > window, and the hand metaphor is dropped: the corpus gives **actuators**, not hands, and
+   > on a three-actuator prelude the left hand plays alto+bass, so no pair of given streams
+   > is a hand. A window holding one stream is **refused** (L021) rather than served a
+   > fabricated `0.0/0.0/0.0` bass profile; `analysis.io.stream_window` partitions a slice on
+   > that condition so a driver meets the refusal once and reports it, exactly as
+   > `analysis.io.barring` does for the metre.
+   >
+   > `Slice.voice_roles` and the `_HAND_SPLITTERS` dispatch table survive and still have one
+   > entry. The work-set declaration site this ruling named **no longer exists** (work-sets
+   > were deleted at S13), so "work-set-declared voice roles" is not implementable as
+   > written; what replaced it is a split that names only what the corpus gives. A genuine
+   > consort model is still unbuilt and will still throw rather than fall back.
+
 ---
 
 ## 11. What this does not address

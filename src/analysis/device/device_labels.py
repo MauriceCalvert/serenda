@@ -15,8 +15,12 @@ from __future__ import annotations
 from collections import Counter
 
 from analysis.io.corpus_reader import Row
+from common.constants import PITCH_CLASS_NAMES
 
-_PC = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+# The internal sharp-default spelling, hoisted to common/constants at #0255 when a
+# fourth copy would otherwise have been written. Aliased rather than renamed at every
+# use: `_PC[...]` reads as a table lookup here and the module has many of them.
+_PC = PITCH_CLASS_NAMES
 _DEGREE = {0: "1", 1: "b2", 2: "2", 3: "b3", 4: "3", 5: "4",
            6: "#4", 7: "5", 8: "b6", 9: "6", 10: "b7", 11: "7"}
 _CONSONANT = {0, 3, 4, 7, 8, 9}

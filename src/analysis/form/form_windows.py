@@ -1,8 +1,34 @@
 """Per-window helpers for the whole-piece form digest (analysis_harness.md move B).
 
 Split out of form_digest.py so the digest orchestrator stays within the M008 cap.
-Each 4-bar window yields a legible stats line plus the fields the digest accumulates
-(lead-voice interval signature, bass pitch-class, cadence-arrest flag).
+Each 4-bar window yields a legible stats line plus the bass pitch-class the digest
+accumulates into its tonal path.
+
+TWO MARKERS WERE DELETED HERE (#0257, #0259), and those deletions are the module's
+current shape:
+
+  * the CADENCE/ARREST flag was `any(r.duration >= 0.5)` -- an ABSOLUTE whole-note
+    threshold knowing nothing of the bar. In 3/2 (bar = 1.5 whole notes) an ordinary bass
+    note changing once per bar trips it in EVERY window; in 3/8 (bar = 0.375) a note held
+    a full bar cannot trip it at all. Measured over 1,053 prelude windows: 55.56% flagged,
+    88.6% where the bar is >= 1.5 whole notes against 3.5% where it is <= 0.5 -- a 25.4x
+    spread driven by the time signature alone -- 19 movements flagging every window, and
+    16 of 77 failing to flag the window holding their own final cadence.
+  * the `~bX` RETURN marker compared at most the first twelve onsets of a window,
+    position-wise and interval-only, at a magic 0.7 overlap. Scale-free and rhythm-free,
+    so any two arpeggio bars over related harmony matched: it reported `~b1(OPENING)` --
+    which `form.js` taught the agent to read as a da-capo -- in 21 of 77 preludes,
+    including BWV 846, which is 35 bars of unbroken semiquavers and returns to nothing.
+
+Neither is recalibrated here, because the corpus answers both questions better and now
+gets to: `tCadence` and `tTheme` are read by `analysis.form.tier2_report`, with the
+`method` and `confidence` that make them weighable. The governing rule these two failed,
+and the one the plan states: **every heuristic the digest presents to the agent ships a
+measured fire rate, or it is not presented as a fact.**
+
+What survives is measurement, not judgement. `homo` is the share of the longest actuator's
+onsets coinciding with another's -- defined, reproducible, no threshold -- and `bass_pc` is
+a count. Neither publishes a fire rate because neither fires.
 """
 from __future__ import annotations
 
@@ -10,19 +36,16 @@ from collections import Counter
 from dataclasses import dataclass, replace
 
 from analysis.io.corpus_reader import Row, dur_name, voices
+from common.constants import PITCH_CLASS_NAMES
 
-_PC = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+_PC = PITCH_CLASS_NAMES        # the internal sharp default (common/constants, #0255)
 WIN_BARS = 4          # digest window (bars)
-_LONG = 0.5           # a note >= a half note = an arrival/pedal
-_SIM_HITS = 0.7       # interval-signature overlap to call a thematic return
 
 
 @dataclass(frozen=True)
 class WindowStat:
     line: str
-    sig: tuple[int, ...]
     bass: str
-    cadence: bool
 
 
 def bass_pc(win: list[Row]) -> str:
@@ -31,22 +54,6 @@ def bass_pc(win: list[Row]) -> str:
     low = min(win, key=lambda r: r.midi)
     lows = [r.midi for r in win if r.midi <= low.midi + 4]
     return _PC[Counter(p % 12 for p in lows).most_common(1)[0][0]]
-
-
-def win_sig(win: list[Row]) -> tuple[int, ...]:
-    """The window's lead-voice melodic-interval signature (for return detection)."""
-    seen: dict[float, int] = {}
-    for r in sorted(win, key=lambda r: (r.offset, -r.midi)):
-        seen.setdefault(r.offset, r.midi)
-    line = [seen[o] for o in sorted(seen)][:12]
-    return tuple(b - a for a, b in zip(line, line[1:]))
-
-
-def similar(a: tuple[int, ...], b: tuple[int, ...]) -> float:
-    if not a or not b:
-        return 0.0
-    n = min(len(a), len(b))
-    return sum(1 for i in range(n) if a[i] == b[i]) / n
 
 
 def window_rows(rows: list[Row], lo: int, hi: int) -> list[Row]:
@@ -82,28 +89,23 @@ def rebar(rows: list[Row], bar_len: float) -> list[Row]:
     return [replace(r, bar=bar_of(r.offset, bar_len)) for r in rows]
 
 
-def _return_marker(sig: tuple[int, ...], sigs: list[tuple[int, tuple[int, ...]]]) -> str:
-    for prev_bar, prev_sig in sigs:
-        if similar(sig, prev_sig) >= _SIM_HITS and len(sig) >= 5:
-            return f"~b{prev_bar}" + ("(OPENING)" if prev_bar == 1 else "")
-    return ""
+def window_stat(w0: int, w1: int, win: list[Row], max_bar: int) -> WindowStat:
+    """One window's digest line + the bass pitch-class the tonal path accumulates.
 
-
-def window_stat(w0: int, w1: int, win: list[Row], max_bar: int,
-                sigs: list[tuple[int, tuple[int, ...]]]) -> WindowStat:
-    """One window's digest line + its accumulated fields."""
-    ranked = sorted(voices(win).values(), key=len, reverse=True)
-    mean = lambda v: sum(x.midi for x in v) / len(v)
-    rh = max(ranked[0], ranked[-1], key=mean)
-    lh = min(ranked[0], ranked[-1], key=mean)
+    The treble/bass pair is by MEAN PITCH, matching `features._treble_bass` (#0256): this
+    line used to take `ranked[0]` and `ranked[-1]` of a BUSYNESS ordering and then label
+    them by pitch, so on a three-stream window the reported ratio could compare the two
+    busiest and silently omit the bass -- the same defect as the feature table's, in the
+    surface the agent reads rather than in the row it thresholds.
+    """
+    streams = sorted(voices(win).values(), key=lambda v: sum(x.midi for x in v) / len(v))
+    treble, bass = streams[-1], streams[0]
+    busiest = max(streams, key=len)
     npb = round(len(win) / WIN_BARS, 1)
-    ratio = f"{len(rh)}:{len(lh)}" if len(ranked) > 1 else f"{len(win)}:0"
-    others = {round(r.offset, 4) for v in ranked[1:] for r in v}
-    homo = round(sum(1 for r in ranked[0] if round(r.offset, 4) in others) / len(ranked[0]), 2)
+    ratio = f"{len(treble)}:{len(bass)}" if len(streams) > 1 else f"{len(win)}:0"
+    others = {round(r.offset, 4) for v in streams if v is not busiest for r in v}
+    homo = round(sum(1 for r in busiest if round(r.offset, 4) in others) / len(busiest), 2)
     lo, hi = min(r.midi for r in win), max(r.midi for r in win)
-    sig = win_sig(win)
     line = (f"b{w0:<3}-{min(w1 - 1, max_bar):<4}    {dur_name(min(r.duration for r in win)):<7} "
-            f"{npb:<6} {ratio:<6} {homo:<5} {lo}-{hi:<7} {bass_pc(win):<7} "
-            f"{_return_marker(sig, sigs)}")
-    return WindowStat(line=line, sig=sig, bass=bass_pc(win),
-                      cadence=any(r.duration >= _LONG for r in win) or npb < 3)
+            f"{npb:<6} {ratio:<6} {homo:<5} {lo}-{hi:<7} {bass_pc(win):<7}")
+    return WindowStat(line=line, bass=bass_pc(win))

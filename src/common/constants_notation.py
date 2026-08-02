@@ -22,6 +22,18 @@ from fractions import Fraction
 
 MIDDLE_C: int = 60
 
+# The twelve pitch classes in the INTERNAL sharp default (operator ruling 2026-07-08;
+# definitions.md section 9, L026): `D#`, never `Eb`, so one canonical spelling avoids
+# confusion. ENGRAVED output is enharmonic and context-decided, which is a different
+# question and a different code path -- this table is what a LABEL is spelled with.
+#
+# Here rather than in one of its readers because it carries normative force and three
+# modules had grown their own copy: `analysis.device.device_labels` (degree and voice
+# tokens), `analysis.form.form_windows` (the digest's bass pitch-class) and, from #0255,
+# the harness's stated-key reader. A fourth copy was what forced the hoist (A007/L002).
+PITCH_CLASS_NAMES: tuple[str, ...] = (
+    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+
 # The composer credit printed under the title of every engraved page
 # (operator ruling 2026-07-03): the monogram plus the composition date,
 # "AMC yy/mm/dd". The date is injected at the IO edge (engrave_score), so

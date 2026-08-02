@@ -28,7 +28,7 @@ def check_features_over_a_canonical_slice(canonical_db) -> None:
     assert len(chosen) == 2, f"BWV 846 should be prelude + fugue, got {len(chosen)}"
     feats = [features(conn, i, pid, roles=sl.voice_roles) for i, pid in sorted(chosen.items())]
     f = feats[0]
-    assert f.total_notes > 0 and f.voices >= 1 and f.rh_onsets > 0
+    assert f.total_notes > 0 and f.voices >= 1 and f.treble_onsets > 0
     assert "/" in f.metre
     assert 0.0 <= f.homorhythm <= 1.0
     assert f.dur_profile and abs(sum(f.dur_profile.values()) - 1.0) < 0.05

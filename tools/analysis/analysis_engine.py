@@ -108,6 +108,45 @@ FLAGS: tuple[tuple[str, str], ...] = (
      "per corpus: `tools/analysis/gesture_ruler_cli.py <corpus_dir> A B`."),
 )
 
+# The TABLE-level twin of FLAGS (#0258). Phase 1 gates eighteen phase-8/9 tables and its
+# message used to claim the engine read them; it reads five. `FLAGS` exists precisely so a
+# non-consumption is DECLARED and then MEASURED rather than asserted, and there was no
+# equivalent for tables -- so the layers were unread, undeclared, and invisible to the same
+# discipline. `tests/analysis/table_reads_test.py` traces the SQL a run issues and refuses
+# BOTH directions: a table declared read that only the gate touches, and a table a phase
+# reads that is absent here.
+#
+# Empty reason = the engine READS it, and the string names where.
+TABLE_READS: tuple[tuple[str, str], ...] = (
+    ("tKeyArea", ""),        # corpus_key.stated_key (Tier-2 fallback) + phase 5b
+    ("tCadence", ""),        # phase 5b
+    ("tSection", ""),        # phase 5b
+    ("tMovementClass", ""),  # phase 5b
+    ("tHarmony", ""),        # phase 5b -- counted, never dumped (424 rows for one prelude)
+    ("tNoteDeco",
+     "the per-note Tier-1 decoration. The device leg builds its OWN labels from the notes "
+     "(device_labels), deliberately: detect_eval runs the same detector over the DB-free "
+     "decorated .txt route with no connection, so a detector reading this table could not "
+     "be evaluated on the route it is evaluated on."),
+    ("tNoteRole", "see tNoteDeco -- the same leg, the same route constraint."),
+    ("tSlice", "the Tier-1 slice grid, an input to tHarmony rather than a digest surface."),
+    ("tCell", "the corpus-wide interval-cell aggregate. The gesture leg mines its own "
+              "vocabulary from the slice's notes, which is what makes it a SLICE's "
+              "vocabulary; this table is the whole corpus's."),
+    ("tCellOccurrence", "see tCell."),
+    ("tTheme", "the thematic-return layer. NOT read yet, and that is the open half of "
+               "#0259: the digest's own `~bX` marker was deleted as uncalibrated and this "
+               "is what should answer the return question in its place."),
+    ("tVertical", "phase-8 vertical intervals; the piece digest measures its own texture."),
+    ("tMotion", "phase-8 part motion; same."),
+    ("tStreamSpan", "phase-8 stream extents; the reader gives the actuators directly."),
+    ("tMovementMetric", "phase-8 per-movement metrics, superseded by features.json."),
+    ("tDurHist", "phase-8 duration histogram, superseded by Feat.dur_profile."),
+    ("tFigureShape", "phase-8 figure shapes -- the FIGURE-MINING leg's input, and that leg "
+                     "is the frozen-artefact one FLAGS refuses to wire."),
+    ("tSequenceCand", "phase-8 sequence candidates; same leg."),
+)
+
 
 @dataclass(frozen=True)
 class Phase:
@@ -128,24 +167,39 @@ class Context:
 def phase_1_corpus(ctx: Context) -> dict:
     """Identity BEFORE membership: a stale id is PRESENT in the new corpus, merely pointing at a
     different movement, so asking whether it belongs is meaningless until the corpus is
-    identified. The engine reads the canonical corpus and refuses a legacy one here -- not
-    because legacy is unreadable (the other composers' DBs are live) but because every phase
-    below reads the Tier-1/Tier-2 layers, which only canonical carries."""
+    identified.
+
+    The layer check is a BUILD PRECONDITION, and #0258 is that it used to say otherwise. Its
+    message read "the analysis engine READS those layers" while a full 77-movement run
+    executed 5,119 SQL statements of which TEN touched a layer -- nine being this gate's own
+    COUNT(*). What the gate legitimately asserts is that phases 8 and 9 have been run over
+    this DB, so that is what it now says; which layers are read, and why the rest are not, is
+    `TABLE_READS` below, and a test measures the declaration rather than trusting it.
+
+    The gated set is `DECO_TABLES + INTERPRET_TABLES`, read from the schema modules that
+    define them. It named nine of eighteen and returned GREEN on a corpus whose `tSection`,
+    `tVertical` and `tMotion` were empty -- `tSection` holds 3,666 rows in the live corpus and
+    was not counted at all. Taking the set from the writer's own schema is what stops the two
+    drifting again: a table added to phase 8 is gated the day it is added.
+    """
     from analysis.io.corpus_provenance import is_canonical_schema, stamp_of, to_json
+    from corpus.tools.canonical.decorate_schema import DECO_TABLES
+    from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES
     assert is_canonical_schema(ctx.conn), (
         f"{ctx.db_path} is not the canonical schema. The engine reads the decoration and "
         f"Tier-2 layers, which exist only on canonical.db; a legacy composer DB has neither. "
         f"Point --db at canonical.db, or run the single-composer legs (gesture_ruler) directly.")
     stamp = to_json(stamp_of(ctx.conn, ctx.db_path))
     layers = {name: _table_rows(ctx.conn, name)
-              for name in ("tNoteDeco", "tSlice", "tKeyArea", "tHarmony", "tNoteRole",
-                           "tCadence", "tCell", "tTheme", "tMovementClass")}
-    missing = [name for name, rows in layers.items() if rows == 0]
+              for name in tuple(DECO_TABLES) + tuple(INTERPRET_TABLES)}
+    missing = sorted(name for name, rows in layers.items() if rows == 0)
     assert not missing, (
-        f"this corpus is missing {missing}. The analysis engine READS those layers; writing "
-        f"them is build_canonical.cmd's job (phase 8 decorate, phase 9 interpret). Run it, or "
+        f"this corpus has not had phases 8 and 9 run over it: {missing} is/are EMPTY. That "
+        f"is a build precondition, not a statement that the engine reads them (see "
+        f"TABLE_READS for what it does read). Writing them is build_canonical.cmd's job; or "
         f"run canonical_decorate/canonical_interpret over this DB, then re-run this driver.")
-    return {"db": os.path.basename(ctx.db_path), "stamp": stamp, "layers": layers}
+    return {"db": os.path.basename(ctx.db_path), "stamp": stamp,
+            "layers": {name: rows for name, rows in sorted(layers.items())}}
 
 
 def phase_2_selection(ctx: Context) -> dict:
@@ -206,13 +260,32 @@ def phase_3_piece(ctx: Context) -> dict:
 
 def phase_4_features(ctx: Context) -> dict:
     """The superset feature table -- one row per movement, the numeric surface every later
-    judgement is thresholded against."""
+    judgement is thresholded against.
+
+    It PARTITIONS the slice on whether each opening window holds a treble AND a bass, the
+    same way phase 2 partitions on barrability and for the same reason (#0256). The feature
+    reader now REFUSES a single-stream window instead of emitting a fabricated
+    0.0/0.0/0.0 bass profile, and a driver that met that refusal one movement at a time
+    would abort the whole slice on the first organ prelude whose opening 128 notes sit in
+    one manual. The drop is REPORTED, never silent.
+    """
     from analysis.features.features import features
+    from analysis.io.stream_window import partition_splittable, splitting_note
+    split = partition_splittable(ctx.conn, ctx.movements, limit=_OPENING)
+    assert split.splittable, (
+        f"slice {ctx.slice.name!r}: every movement exposes ONE stream in its first "
+        f"{_OPENING} notes, so no feature row has a treble/bass pair to measure. Widen the "
+        f"opening window, or pick a slice whose movements carry more than one actuator.")
     rows = [features(ctx.conn, i, pid, limit=_OPENING, roles=ctx.slice.voice_roles)
-            for i, pid in enumerate(ctx.movements, start=1)]
+            for i, pid in enumerate(split.splittable, start=1)]
     path = os.path.join(ctx.out_dir, "features.json")
     _write(path, json.dumps([_asdict(r) for r in rows], indent=1))
-    return {"rows": len(rows), "path": path}
+    report = {"rows": len(rows), "path": path}
+    note = splitting_note(split, slice_name=ctx.slice.name, limit=_OPENING)
+    if note:
+        report["single_stream"] = note
+        logger.warning("%s", note)
+    return report
 
 
 def phase_5_form(ctx: Context) -> dict:
@@ -222,6 +295,19 @@ def phase_5_form(ctx: Context) -> dict:
     written = _write_each(ctx, "form", ".txt",
                           lambda pid: form_digest(ctx.conn, pid, pid))
     return {"digests": written}
+
+
+def phase_5b_tier2(ctx: Context) -> dict:
+    """What the CORPUS states about each movement's tonal and formal architecture (#0258).
+
+    Between form and device because it answers the same questions form does, from the other
+    direction: the digest DERIVES a tonal path by heuristic and this READS the one the corpus
+    holds. Every value carries `method` and `confidence` -- see `analysis.form.tier2_report`
+    for why that is the module's whole discipline and for what the layers do NOT buy.
+    """
+    from analysis.form.tier2_report import report
+    written = _write_each(ctx, "tier2", ".txt", lambda pid: report(ctx.conn, pid))
+    return {"reports": written}
 
 
 def phase_6_device(ctx: Context) -> dict:
@@ -294,6 +380,9 @@ PHASES: tuple[Phase, ...] = (
     Phase(3, "piece", phase_3_piece),
     Phase(4, "features", phase_4_features),
     Phase(5, "form", phase_5_form),
+    # 5b, not 6: the numbers are cited in findings, run records and the operator's notes, so
+    # renumbering the four phases after it would silently re-point every reference.
+    Phase(5, "tier2", phase_5b_tier2),
     Phase(6, "device", phase_6_device),
     Phase(7, "gesture", phase_7_gesture),
     Phase(8, "payload", phase_8_payload),

@@ -125,7 +125,7 @@ def _canonical_tonics(conn: sqlite3.Connection, *,
     ids = conn.execute(restrict(_TWO_ACTUATOR, column="m.ID", movements=movements),
                        (_TWO_VOICE,)).fetchall()
     stated = ((int(row[0]), stated_key(conn, int(row[0]))) for row in ids)
-    return {movement: key[0] for movement, key in stated if key is not None}
+    return {movement: key.tonic for movement, key in stated if key is not None}
 
 
 def piece_notes(conn: sqlite3.Connection, *,

@@ -58,7 +58,7 @@ def piece_key(conn: sqlite3.Connection, piece_id: int) -> tuple[str, str]:
     """
     stated = stated_key(conn, piece_id)
     if stated is not None:
-        return _PC[stated[0]], stated[1]
+        return _PC[stated.tonic], stated.mode
     return guess_key(load_any(conn, piece_id).rows)
 
 

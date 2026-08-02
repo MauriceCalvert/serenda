@@ -63,16 +63,26 @@ _SET_NOTES = """
     JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work
     GROUP BY m.ID
 """
-# A four-part chorale verse's length, in quarters (#0254): 23 of the 25 shipped `chorale`
-# genres span 38..131 and the two outliers are 11.5 and 1,892. Module-private -- one
-# report reads them.
+# A four-part chorale VERSE's length, in quarters (#0254): 23 of the 25 chorale genres the
+# 2026-08-02 authoring pass shipped span 38..131 and the two outliers are 11.5 and 1,892.
+#
+# RESTRICTED TO RECORD-DERIVED GENRES, and that restriction is measured rather than
+# defensive. #0252 rule 2 lets a lone unattested movement inherit its WORK's genre, which
+# took the `chorale` family from 25 movements to 83 -- the other 58 being organ chorale
+# SETTINGS (the Leipzig chorales, the Orgelbuchlein, the Schubler), which are legitimately
+# long: 21 of them span 204 to 1,003 quarters. The arithmetic below is about a four-part
+# verse inside a vocal work, so applied to those it names 21 pieces of correct data and
+# teaches an operator to ignore the line. `ordinal_authority = 'single'` IS rule 2's own
+# precondition, so excluding it is exactly "the movements #0254 measured" -- and it leaves
+# the check naming BWV 248/9 and BWV 227/1 and nothing else, which is what the finding says.
 _CHORALE_QUARTERS_MIN = 30.0
 _CHORALE_QUARTERS_MAX = 200.0
 _CHORALE_SPANS = """
     SELECT v.catalog_number, v.ordinal,
            ROUND((SELECT MAX(n.rawOffset) - MIN(n.rawOffset) FROM tNote n
                   JOIN tActuator a ON a.ID = n.actuator WHERE a.movement = v.ID) * 4, 1)
-    FROM vMovement v WHERE v.genre = 'chorale' ORDER BY 3
+    FROM vMovement v
+    WHERE v.genre = 'chorale' AND v.ordinal_authority <> 'single' ORDER BY 3
 """
 _MARKER_WINDOWS = """
     SELECT w.catalog, w.catalog_number, m.file, COUNT(*)

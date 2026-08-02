@@ -17,15 +17,32 @@ const LABEL = A.label || A.workset || 'the work-set'
 if (!digests || !Object.keys(digests).length) throw new Error('form.js: args needs {form_digests}; run analysis/run.py first')
 const NUMS = (A.nums && A.nums.length ? A.nums : Object.keys(digests).map(Number)).sort((a, b) => a - b)
 const digestPath = (n) => digests[String(n)]
-// Optional authoritative anchor (scholarly catalogue) carried on A.feats; no-op for a
-// work-set whose feats carry no key_auth. The digest's inferred key is noise.
+// The corpus's own tonal/formal layers, per movement (#0258). Absent from an older
+// args.json, so the phases below fall back to the digest alone rather than throwing.
+const tier2 = A.tier2_reports || {}
+const tier2Path = (n) => tier2[String(n)]
+const tier2Block = (n) => tier2Path(n) ? `Its TIER-2 REPORT: ${tier2Path(n)}
+
+${TIER2}
+
+` : ''
+// The home key the CORPUS states, with the authority that states it (#0255). Empty for a
+// movement the corpus states no key for -- 52 of 1,230 -- and there the digest says so and
+// the bass path is the evidence.
+//
+// It used to name key_sig / meter_class / catalogue_note, three fields that exist nowhere
+// in the tree: fed only key_auth it injected the literal string `undefined` into the
+// prompt. It carries (key, mode, authority) and nothing else, which is what the reader
+// actually produces.
 const anchorOf = (n) => {
   const f = (A.feats || []).find((x) => x.n === n) || {}
   if (!f.key_auth) return ''
-  return `AUTHORITATIVE home key from a scholarly catalogue (trust over the digest's inferred key): ${f.key_auth}, key_signature ${f.key_sig}, meter_class ${f.meter_class}${f.catalogue_note ? '; NOTE: ' + f.catalogue_note : ''}.\n\n`
+  return `HOME KEY, stated by the corpus on ${f.key_auth} authority: ${f.key} ${f.mode}. Read it as given -- do NOT re-derive the tonic from the bass path, and if the bass path disagrees, say so as a finding about the piece rather than correcting the key.\n\n`
 }
 
-const READ = 'A FORM DIGEST is a whole-piece structural summary read from the corpus DB (the FULL piece). It lists, per 4-bar window: the fastest currency, notes/bar, the RH:LH onset split, the homorhythm (0=independent voices, 1=locked), the register lo-hi (MIDI), the bass pitch-class, and a `~bX` marker when that window RECURS earlier material (`~b1(OPENING)` = the head returns = a ritornello/da-capo). Below the table: the TONAL PATH (bass root per window -> the modulation journey), the CADENCE/ARREST windows (a long note or sparse texture = a phrase/section close), and a RETURNS summary. The inferred key is noise -- read the tonic from the bass path; the metre is only the INITIAL signature (changes are unrecorded, so infer a new section from a currency/feel/register shift + a cadence + fresh texture).'
+const READ = 'A FORM DIGEST is a whole-piece structural summary read from the corpus DB (the FULL piece). It lists, per 4-bar window: the fastest currency, notes/bar, the treble:bass onset split (the HIGHEST-mean and LOWEST-mean stream of that window -- the corpus gives actuators, not hands), the homorhythm (0=independent voices, 1=locked), the register lo-hi (MIDI) and the bass pitch-class. Below the table: the TONAL PATH (bass root per window -> the modulation journey). The header states the home key ON THE AUTHORITY NAMED BESIDE IT, or says the corpus states none -- read what it says rather than assuming; the metre is only the INITIAL signature (changes are unrecorded, so infer a new section from a currency/feel/register shift + fresh texture). The digest carries NO cadence and NO thematic-return marker: those heuristics were measured uncalibrated and deleted, and the corpus states both -- read them from the TIER-2 REPORT beside it.'
+
+const TIER2 = 'A TIER-2 REPORT is what the CORPUS states about that movement: the KEY-AREA path, the CADENCE list (bar, type, strength, is_final, key), the SECTION spans, the THEMES block (head span, per-role counts, entry offsets) and the movement CLASS. EVERY value carries its `method` and `confidence` in brackets, and you must weigh them: Tier 2 is a calibrated snapshot whose labels may move between runs, not a derivation. Two warnings are printed in the file itself and are not decoration -- the SECTION spans are a fixed exordium/body/conclusion TEMPLATE carried by 1,210 of 1,230 movements at confidence 0.4, so they show the shape of the template and not the form of this movement; and the CLASS is method `authored-heuristic`, a hypothesis to test against the notes. WHERE THIS LAYER AND ANY DIGEST HEURISTIC DISAGREE, THIS LAYER WINS -- it is what the corpus states -- but say which you used.'
 
 const PROFILE_SCHEMA = {
   type: 'object', additionalProperties: false,
@@ -76,8 +93,8 @@ phase('FormProfile')
 const profiles = (await parallel(NUMS.map((n) => () =>
   agent(
     `Analyse the WHOLE-PIECE FORM of ${LABEL} piece ${n}. Read its form digest: ${digestPath(n)}\n\n${READ}\n\n` +
-    anchorOf(n) +
-    `Determine: (1) the FORM SCHEME (binary / rounded-binary / da-capo-ternary / ritornello / through-composed / fast-slow(-fast) / fugato-then-dance / sectional-toccata / variation -- pick the best fit and say why); (2) the SECTIONS as bar ranges with a one-phrase character each (texture + currency + key), reading boundaries from currency/register/homorhythm shifts + cadence windows + fresh material; (3) the DEVELOPMENT -- how material is spun/sequenced/varied across the span; (4) the CADENCE + TONAL architecture -- where the real structural cadences fall and the overall modulation journey and home-key return; (5) the THEMATIC RETURNS (the ~bX / ~b1(OPENING) markers -- does the head come back? a ritornello refrain? a da capo?); (6) 2-4 DISTINCTIVE form features. Cite window bar-numbers. Note if a section recurring verbatim early is a written-out ||: :|| repeat, not a development.`,
+    tier2Block(n) + anchorOf(n) +
+    `Determine: (1) the FORM SCHEME (binary / rounded-binary / da-capo-ternary / ritornello / through-composed / fast-slow(-fast) / fugato-then-dance / sectional-toccata / variation -- pick the best fit and say why); (2) the SECTIONS as bar ranges with a one-phrase character each (texture + currency + key), reading boundaries from currency/register/homorhythm shifts + the Tier-2 cadences + fresh material; (3) the DEVELOPMENT -- how material is spun/sequenced/varied across the span; (4) the CADENCE + TONAL architecture -- read the cadences and key areas from the Tier-2 report, cite their method and confidence, and reconcile them with the digest's tonal path; (5) the THEMATIC RETURNS -- read the Tier-2 THEMES block (head span, roles, entry offsets): does the head come back? a ritornello refrain? a da capo? Say `no return stated` where the corpus states none rather than inferring one from the window table; (6) 2-4 DISTINCTIVE form features. Cite window bar-numbers. Note if a section recurring verbatim early is a written-out ||: :|| repeat, not a development.`,
     { label: `form:${n}`, phase: 'FormProfile', schema: PROFILE_SCHEMA },
   ),
 ))).filter(Boolean)
@@ -118,7 +135,7 @@ const claims = [{ claim: taxonomy.dominant_pattern, exemplars: (taxonomy.form_ty
 const verds = (await parallel(claims.map((c) => () =>
   agent(
     `Adversarially verify this whole-piece FORM claim against the digests. Try to REFUTE it.\n\nCLAIM: ${c.claim}\n\n${READ}\n\n` +
-    `Read these exemplar digests and check the claim window-by-window -- do the section boundaries, the returns (~bX markers), the tonal path and the cadence windows actually support it? Files:\n${(c.exemplars || []).map(digestPath).filter(Boolean).join('\n')}\n\n` +
+    `Read these exemplar digests (and the Tier-2 report beside each) and check the claim window-by-window -- do the section boundaries, the Tier-2 themes and cadences, and the tonal path actually support it? Files:\n${(c.exemplars || []).map(digestPath).filter(Boolean).join('\n')}\n${(c.exemplars || []).map(tier2Path).filter(Boolean).join('\n')}\n\n${TIER2}\n\n` +
     `Return CONFIRMED / PARTIAL / REFUTED with specific window bar-number evidence and any correction.`,
     { label: `formverify`, phase: 'FormVerify', schema: VERDICT_SCHEMA },
   ),

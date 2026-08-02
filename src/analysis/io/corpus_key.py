@@ -27,10 +27,37 @@ falls back to its statistical guess (`device_probe.piece_key`).
 from __future__ import annotations
 
 import sqlite3
+from dataclasses import dataclass
 
 from analysis.io.corpus_provenance import is_canonical_schema
+from common.constants import PITCH_CLASS_NAMES
 from corpus.tools.canonical.decorate_key import home_key
 from corpus.tools.canonical.decorate_music import name_to_pc
+
+# The two things the corpus can be stating, named so a consumer can say which it read.
+# Tier 1 is an external fact and Tier 2 is a judgement, so a digest that prints one
+# without the other launders a heuristic into a fact -- the defect #0257 names one layer
+# up, and the reason `StatedKey` carries an authority at all rather than just a key.
+KEY_FROM_CATALOGUE = "catalogue"
+KEY_FROM_KEY_AREA = "tier2-keyarea"
+
+
+@dataclass(frozen=True)
+class StatedKey:
+    """What the corpus states about a movement's home key, and on whose authority.
+
+    `tonic` is a pitch class rather than a name because that is what every consumer
+    computes with; `name` is the same fact spelled for a human, in the INTERNAL sharp
+    default (CLAUDE.md: `D#`, never `Eb` -- engraved output is a separate, enharmonic
+    question).
+    """
+    tonic: int
+    mode: str
+    authority: str
+
+    @property
+    def name(self) -> str:
+        return f"{PITCH_CLASS_NAMES[self.tonic]} {self.mode}"
 
 # The Tier-2 opening area: `tKeyArea` is bar-keyed and its rows are the movement's key journey
 # in order, so the FIRST one is the opening -- the same row `interpret_keyarea.anchor_home`
@@ -40,20 +67,30 @@ _OPENING_AREA = ("SELECT key, mode FROM tKeyArea WHERE movement = :movement "
 _HAS_KEY_AREAS = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tKeyArea'"
 
 
-def stated_key(conn: sqlite3.Connection, movement: int) -> "tuple[int, str] | None":
-    """`(tonic pitch class, 'major'|'minor')` the corpus STATES for this movement, or None.
+def stated_key(conn: sqlite3.Connection, movement: int) -> "StatedKey | None":
+    """What the corpus STATES about this movement's home key, or None.
 
     None means the corpus states no home key -- a legacy DB, an un-interpreted canonical one,
     or a movement whose catalogue key is absent or not one clean major/minor key (207 of the
     1,226 canonical movements). It is never a default: substituting C major for silence is the
     failure this refusal exists to prevent.
+
+    It returns the AUTHORITY with the key (#0255). Both tiers answer the same question and
+    they are not the same kind of answer -- the catalogue is an external fact, `tKeyArea` is
+    this corpus's own reading -- so a consumer that prints one must be able to say which it
+    got. Withholding that was how the harness came to hand an agent a derived value under a
+    sentence claiming it was ground truth.
     """
     if not is_canonical_schema(conn):
         return None
     catalogue = home_key(conn, movement)
     if catalogue is not None:
-        return catalogue
-    return _detected_key(conn, movement)
+        return StatedKey(tonic=catalogue[0], mode=catalogue[1],
+                         authority=KEY_FROM_CATALOGUE)
+    detected = _detected_key(conn, movement)
+    if detected is None:
+        return None
+    return StatedKey(tonic=detected[0], mode=detected[1], authority=KEY_FROM_KEY_AREA)
 
 
 def _detected_key(conn: sqlite3.Connection, movement: int) -> "tuple[int, str] | None":

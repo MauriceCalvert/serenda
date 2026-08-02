@@ -239,4 +239,5 @@ from common.constants_notation import (
     NOTATION_SLOPE_QUANTUM,
     NOTATION_SPLIT_HYSTERESIS,
     NOTATION_TEXT_FONT,
+    PITCH_CLASS_NAMES,
 )
