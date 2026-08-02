@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 from composition_model import VALID_COMPOSITION_MODELS, get_model
+from grammar.grammar_registry import get_grammar
 from composition_model.base import CompositionModel, ModelKnobs
 from common.constants import (
     FIGURATION_FIGURE_TRADING_DEFAULT,
@@ -101,6 +102,7 @@ class GenreResolution:
     figure_family: str
     figure_trading: bool
     harmonic_shape: str
+    grammar: str | None
     lead_strategy: str
     knobs: ModelKnobs
     harmonic_rhythm: str
@@ -183,6 +185,14 @@ def _resolve_form_knobs(
             f"got {harmonic_shape!r}; fix the genre file or brief"
         )
 
+    # The deep-grammar bridge (E2): a genre may name a `data/grammars/<name>/` stack that
+    # renders its body instead of the model's. Validated at RESOLVE time against the engine
+    # registry rather than at render time, so a typo in a genre YAML fails while the
+    # operator is reading the genre file, not eleven phases later inside a model.
+    grammar_name = merged.get("grammar")
+    if grammar_name is not None:
+        get_grammar(str(grammar_name))          # throws, naming the registered set
+
     # Figure-trading opt-in (finding #0072, figuration model only): when True the
     # model alternates the running figure between the soprano and bass registers
     # across spans (the BWV 856 trade). Defaults off so a composed prelude is
@@ -223,7 +233,8 @@ def _resolve_form_knobs(
     if scope not in VALID_SCOPE:
         raise ValueError(f"scope must be in {VALID_SCOPE}, got {scope!r}")
     return (figure_family, figure_trading, harmonic_shape, lead_strategy, knobs,
-            harmonic_rhythm, scope)
+            harmonic_rhythm, scope,
+            None if grammar_name is None else str(grammar_name))
 
 
 def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
@@ -231,7 +242,7 @@ def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
     merged = _load_and_overlay(genres_dir=genres_dir, brief=brief)
     metre, voice_count, composition_model, model = _validate_core(merged=merged)
     (figure_family, figure_trading, harmonic_shape, lead_strategy, knobs,
-     harmonic_rhythm, scope) = _resolve_form_knobs(
+     harmonic_rhythm, scope, grammar) = _resolve_form_knobs(
         merged=merged, model=model, voice_count=voice_count)
     return GenreResolution(
         merged=merged,
@@ -244,6 +255,7 @@ def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
         figure_family=figure_family,
         figure_trading=figure_trading,
         harmonic_shape=harmonic_shape,
+        grammar=grammar,
         lead_strategy=lead_strategy,
         knobs=knobs,
         harmonic_rhythm=harmonic_rhythm,

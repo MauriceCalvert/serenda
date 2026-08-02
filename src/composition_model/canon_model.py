@@ -143,7 +143,7 @@ class CanonModel(ImitativeModel):
             ),
         )
 
-    def render_body(
+    def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,
         pair: GeneratedSubjectPair | None, scoring: Scoring,
         bar_length: Fraction, tracer: Tracer,

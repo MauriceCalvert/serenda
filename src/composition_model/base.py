@@ -233,7 +233,6 @@ class CompositionModel(ABC):
 
     # --- Seam 3b: render -----------------------------------------------------
 
-    @abstractmethod
     def render_body(
         self,
         *,
@@ -244,8 +243,46 @@ class CompositionModel(ABC):
         bar_length: Fraction,
         tracer: Tracer,
     ) -> list[Note]:
-        """Render the model's body spans (everything but the shared
-        cadences and the shared adaptive episodes the driver renders)."""
+        """THE ONE DISPATCH POINT for the `data/genres/` -> `data/grammars/` bridge
+        (E2, analysis_harness.md S7.4).
+
+        A genre YAML may name `grammar: <name>`, and when it does the deep four-layer
+        stack renders the body instead of the model's own. It is one point rather than an
+        edit in each model because a Form model is selected by `form:` and has a SINGLE
+        fixed body -- there is no shallow path inside `RitornelloModel` to fall back to --
+        so the bridge has to live above the models, not inside them.
+
+        `brief.grammar` is None for every genre that does not name one, which is all of
+        them today, so this is a straight call through to the model and the composed notes
+        are unchanged. The RELATION is pinned (S7.4 asks for a decision): a grammar
+        OVERRIDES the body and does not imply a form; per-form orchestration stays in the
+        model (S7.3).
+        """
+        if brief.grammar is None:
+            return self.render_model_body(
+                brief=brief, plan=plan, pair=pair, scoring=scoring,
+                bar_length=bar_length, tracer=tracer)
+        from grammar.grammar_registry import get_grammar
+        return get_grammar(brief.grammar)(
+            brief=brief, plan=plan, pair=pair, scoring=scoring,
+            bar_length=bar_length, tracer=tracer)
+
+    @abstractmethod
+    def render_model_body(
+        self,
+        *,
+        brief: ResolvedBrief,
+        plan: FormalPlan,
+        pair: GeneratedSubjectPair | None,
+        scoring: Scoring,
+        bar_length: Fraction,
+        tracer: Tracer,
+    ) -> list[Note]:
+        """Render the model's OWN body spans (everything but the shared cadences and
+        the shared adaptive episodes the driver renders).
+
+        Renamed from `render_body` at E2 so that name could become the bridge's dispatch
+        point above. A model overrides this; nothing calls it directly."""
 
     # --- Seam 3c: performance (A004) -----------------------------------------
 

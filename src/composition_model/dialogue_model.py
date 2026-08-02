@@ -70,7 +70,7 @@ class LineEngineModel(FigurationModel):
 
     name = "line_engine"
 
-    def render_body(
+    def render_model_body(
         self, *, brief, plan, pair, scoring: Scoring, bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:
         notes: list[Note] = []

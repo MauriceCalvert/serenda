@@ -106,6 +106,7 @@ def resolve(
         figure_family=genre.figure_family,
         figure_trading=genre.figure_trading,
         harmonic_shape=genre.harmonic_shape,
+        grammar=genre.grammar,
         affect=affect_name,
         mode=journey.mode,
         home_key=journey.home_key,

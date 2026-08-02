@@ -18,17 +18,35 @@ from grammar.program_validate import validate_program
 _PROGRAM_PATH: Path = (
     Path(__file__).resolve().parents[2] / "data" / "grammars" / "ritornello" / "program.yaml"
 )
-_TOP_KEYS: frozenset[str] = frozenset(
-    {"ranges", "odd_delta", "rung_step", "ladders", "a_segments", "b_segments"}
+_REQUIRED_KEYS: frozenset[str] = frozenset(
+    {"ranges", "odd_delta", "rung_step", "ladders"}
 )
+# The two ways a program may name its parts; a file uses exactly one. The A/B pair is
+# ritornello's and is kept verbatim so its bytes do not move. `parts` is the general form
+# E2 adds -- an ORDERED list of {name, segments}, because a form's parts have an order and
+# a mapping does not promise one. `performance` names the parts a repeat sounds twice
+# (A004) and is legal under either shape.
+_AB_KEYS: frozenset[str] = frozenset({"a_segments", "b_segments"})
+_PARTS_KEY: str = "parts"
+_PERFORMANCE_KEY: str = "performance"
 _RUNG_SLOTS: frozenset[str] = frozenset({"launch", "major", "minor"})
 
 
 def parse_program(*, data: object, source: str) -> ProgramTable:
     """Parse + structurally validate the table (testable on raw dicts)."""
-    assert isinstance(data, dict) and set(data) == _TOP_KEYS, (
-        f"{source}: top level must be exactly {sorted(_TOP_KEYS)}"
+    assert isinstance(data, dict), f"{source}: top level must be a mapping"
+    keys: set[str] = set(data)
+    assert _REQUIRED_KEYS <= keys, (
+        f"{source}: top level is missing {sorted(_REQUIRED_KEYS - keys)}"
     )
+    has_ab, has_parts = _AB_KEYS <= keys, _PARTS_KEY in keys
+    assert has_ab != has_parts, (
+        f"{source}: name the parts EITHER as {sorted(_AB_KEYS)} (the two-part form) OR as "
+        f"a {_PARTS_KEY!r} list of {{name, segments}} (N parts) -- this file has "
+        f"{'both' if has_ab and has_parts else 'neither'}"
+    )
+    extra: set[str] = keys - _REQUIRED_KEYS - _AB_KEYS - {_PARTS_KEY, _PERFORMANCE_KEY}
+    assert not extra, f"{source}: unknown top-level keys {sorted(extra)}"
     ranges: tuple[FieldRange, ...] = _ranges(raw=data["ranges"], source=source)
     fields: set[str] = {r.field for r in ranges}
     odd: frozenset[str] = frozenset(str(f) for f in data["odd_delta"])
@@ -44,14 +62,58 @@ def parse_program(*, data: object, source: str) -> ProgramTable:
     ladders: tuple[tuple[int, tuple[str, ...]], ...] = _ladders(
         raw=data["ladders"], choices=choices, source=source,
     )
+    parts: tuple[tuple[str, tuple[Entry, ...]], ...] = _parts(data=data, source=source)
     return ProgramTable(
         ranges=ranges, odd_delta=odd, rung_field=str(rung["field"]),
-        rung_choices=choices, ladders=ladders,
-        a_entries=_entries(raw=data["a_segments"], part="a_segments",
-                           source=source),
-        b_entries=_entries(raw=data["b_segments"], part="b_segments",
-                           source=source),
+        rung_choices=choices, ladders=ladders, parts=parts,
+        performance=_performance(raw=data.get(_PERFORMANCE_KEY), parts=parts,
+                                 source=source),
     )
+
+
+def _parts(*, data: dict, source: str) -> tuple[tuple[str, tuple[Entry, ...]], ...]:
+    """The program's ordered named parts, from whichever surface form the file uses."""
+    if _PARTS_KEY not in data:
+        return (("a", _entries(raw=data["a_segments"], part="a_segments", source=source)),
+                ("b", _entries(raw=data["b_segments"], part="b_segments", source=source)))
+    raw: object = data[_PARTS_KEY]
+    assert isinstance(raw, list) and raw, (
+        f"{source}: {_PARTS_KEY} must be a non-empty ORDERED list of {{name, segments}}"
+    )
+    out: list[tuple[str, tuple[Entry, ...]]] = []
+    for item in raw:
+        assert isinstance(item, dict) and set(item) == {"name", "segments"}, (
+            f"{source}: each part must be exactly {{name, segments}}, got {item!r}"
+        )
+        name: str = str(item["name"])
+        out.append((name, _entries(raw=item["segments"], part=name, source=source)))
+    names: list[str] = [n for n, _e in out]
+    assert len(set(names)) == len(names), (
+        f"{source}: duplicate part name in {names} -- a part is addressed by name"
+    )
+    return tuple(out)
+
+
+def _performance(*, raw: object, parts: tuple[tuple[str, tuple[Entry, ...]], ...],
+                 source: str) -> tuple[str, ...]:
+    """The parts a performance repeats (A004).
+
+    Every name must be a part this program declares: a repeat of a part that does not
+    exist is a typo, and ignoring it silently would drop a repeat the author asked for.
+    """
+    if raw is None:
+        return ()
+    assert isinstance(raw, list), (
+        f"{source}: {_PERFORMANCE_KEY} must be a list of part names to repeat"
+    )
+    names: set[str] = {n for n, _e in parts}
+    repeats: tuple[str, ...] = tuple(str(n) for n in raw)
+    unknown: list[str] = [n for n in repeats if n not in names]
+    assert not unknown, (
+        f"{source}: {_PERFORMANCE_KEY} names {unknown}, which are not parts of this "
+        f"program; it declares {sorted(names)}"
+    )
+    return repeats
 
 
 def _ranges(*, raw: object, source: str) -> tuple[FieldRange, ...]:

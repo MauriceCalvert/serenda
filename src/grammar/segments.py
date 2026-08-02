@@ -16,7 +16,7 @@ from grammar.key_resolver import resolve_key
 from grammar.plan_types import ProgramFit, Segment, SegmentParams
 from grammar.program_loader import load_program
 from grammar.program_types import Entry, ProgramTable
-from grammar.skeleton_lang import compose
+from grammar.skeleton_lang import compose, load_skeletons
 from rng import RngSource
 
 _CELL_VARIANTS: int = 4
@@ -97,15 +97,23 @@ def _substituted(*, template: str, bound: dict[str, int]) -> str:
 
 
 def spec_bars(*, spec: SegmentSpec) -> int:
-    """The spec's bar count, derived from its composed skeleton's span sum."""
+    """The spec's bar count, derived from its composed skeleton's span sum.
+
+    `sum == bars * bar_length` (E2), where the bar length is the skeleton file's own -- it
+    was `sum.denominator == 1`, which is "whole bars" only in 4/4 and is why the skeleton
+    layer could not express a 3/4 sarabande or a 6/8 gigue. Ritornello declares no
+    bar_length and gets 1, so the arithmetic and the bytes are unchanged.
+    """
     total: Fraction = sum(
         (c.span for c in compose(recipe=spec.recipe, bindings=spec.params)),
         Fraction(0),
     )
-    assert total.denominator == 1, (
-        f"{spec.kind}/{spec.recipe}: harmony spans {total}, not whole bars"
+    bars: Fraction = total / load_skeletons().bar_length
+    assert bars.denominator == 1, (
+        f"{spec.kind}/{spec.recipe}: harmony spans {total} whole notes, which is {bars} "
+        f"bars at bar_length {load_skeletons().bar_length} -- not whole bars"
     )
-    return int(total)
+    return int(bars)
 
 
 def build_segments(

@@ -208,7 +208,7 @@ class DeviceScheduleModel(CompositionModel):
 
     # --- Seam 3b: render (shared figure engine; solo drops the bass voice; emit the trace tree) ---
 
-    def render_body(
+    def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
         scoring: Scoring, bar_length: Fraction, tracer: Tracer,
     ) -> list[Note]:

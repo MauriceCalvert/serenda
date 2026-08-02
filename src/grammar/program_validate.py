@@ -24,7 +24,7 @@ def validate_program(*, table: ProgramTable, source: str) -> None:
     fields: dict[str, tuple[int, int]] = {
         r.field: (r.lo, r.hi) for r in table.ranges
     }
-    for entry in table.a_entries + table.b_entries:
+    for entry in tuple(e for _name, entries in table.parts for e in entries):
         _check_params(entry=entry, fields=fields,
                       rung_field=table.rung_field, source=source)
         if entry.foreach is None:
@@ -86,7 +86,7 @@ def _check_recipe(*, name: str, entry: Entry, source: str) -> None:
         f"{where}: recipe {name!r} has no bar program in bar_programs.yaml"
     )
     bound: set[str] = {key for key, _v in entry.params}
-    for part in load_skeletons()[1][name].parts:
+    for part in load_skeletons().recipes[name].parts:
         assert part.repeat_param is None or part.repeat_param in bound, (
             f"{where}: recipe {name!r} needs ${part.repeat_param} but the "
             f"entry binds only {sorted(bound)}"
@@ -96,7 +96,7 @@ def _check_recipe(*, name: str, entry: Entry, source: str) -> None:
 def _check_rungs(*, entry: Entry, source: str) -> None:
     for _slot, name in entry.rung_recipes:
         _check_recipe(name=name, entry=entry, source=source)
-        for part in load_skeletons()[1][name].parts:
+        for part in load_skeletons().recipes[name].parts:
             assert part.repeat_param is None, (
                 f"{source}: {entry.kind}: rung recipe {name!r} must use "
                 f"literal repeats (the program fit is key-free)"

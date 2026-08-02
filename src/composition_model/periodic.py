@@ -549,7 +549,7 @@ class PeriodicModel(CompositionModel):
 
     # --- Seam 3b: render -----------------------------------------------------
 
-    def render_body(
+    def render_model_body(
         self,
         *,
         brief: ResolvedBrief,

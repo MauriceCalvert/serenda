@@ -235,7 +235,7 @@ class SectionalModel(CompositionModel):
 
     # --- Seam 3b: render (each span in its own family) ---------------------
 
-    def render_body(
+    def render_model_body(
         self, *, brief: ResolvedBrief, plan: FormalPlan,
         pair: GeneratedSubjectPair | None, scoring: Scoring,
         bar_length: Fraction, tracer: Tracer,

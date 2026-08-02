@@ -110,6 +110,17 @@ class ResolvedBrief:
     # prelude harmony reposes and travels instead of churning one root per bar. Inert for
     # every non-figuration model.
     harmonic_shape:         str = "cycle"
+    # The DEEP GRAMMAR this genre consumes (E2, analysis_harness.md S7.4): a name under
+    # `data/grammars/` whose package registers a body renderer through
+    # `grammar.grammar_registry`. When set it OVERRIDES the Form model's body at the one
+    # dispatch point (`composition_model.base.render_body`); it does not imply a form, and
+    # per-form orchestration stays in the model (S7.3).
+    #
+    # None for every genre today, which is what makes the bridge byte-identical: the
+    # dispatch calls straight through to the model. It is None rather than "" because the
+    # absence is a real state and an empty string would have to be tested for separately
+    # from an unregistered name -- and an unregistered name must THROW, never fall back.
+    grammar:                str | None = None
     # The Instrumentation axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
     # monophonic instrument file name per voice, e.g.
     # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the
