@@ -811,6 +811,33 @@ gains a dance, and would then reject a genre the corpus holds.
 
 ---
 
+## 15a. The committed-dossier convention (2026-08-02, ruled)
+
+The old `docs/Tier3_Design/<name>_analysis/` folders were deleted with the corpus rebuild
+because every number in them addressed the retired `bach.db`, and nothing replaced them —
+so `dossier.py --out` pointed at a path the operator invented each time and a committed
+result had no convention at all. This is that convention.
+
+**Where.** `docs/Tier3_Design/<slice>_analysis/`, one folder per SLICE, named as the slice
+is addressed (`wtc_preludes_analysis/`, not `bwv846_869_analysis/`).
+
+**What.** The prose `dossier.md`, the structured `result.json` the workflow returned, and
+the `args.json` the run was launched with — the three that together make a claim
+reproducible.
+
+**And it MUST carry the corpus stamp beside it**, in `corpus_stamp.json`, copied from the
+run's own `run.json` (phase 1's report carries it). This is the load-bearing half of the
+ruling, not a formality: *a committed dossier is a claim about a corpus GENERATION*, its
+movement ids do not survive a rebuild (#0226), and a dossier without a stamp gives a later
+reader no way to tell which generation it describes — which is precisely why the previous
+folders had to be deleted rather than repointed. A dossier whose stamp does not match the
+corpus in front of you is **stale by construction**; re-run rather than re-read it.
+
+Working intermediates stay in `src/analysis/runs/<name>/`, gitignored. `run.json` is the
+run's own self-describing record and is what the stamp is copied from.
+
+---
+
 ## 16. The completion plan (2026-08-02)
 
 An audit of the engine against Bach's preludes measured the gap between this spec and what the

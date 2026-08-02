@@ -138,12 +138,24 @@ Save the workflow's structured `result.json` beside the run, then render it:
 `src/analysis/contract/contract_schema.py` before rendering, so a malformed result fails there
 rather than producing a plausible-looking dossier.
 
-There is **no committed dossier convention today.** The old
-`docs/Tier3_Design/<name>_analysis/` folders were deleted with the corpus rebuild — every number
-in them was measured against the retired `bach.db` — so `--out` is a path the operator names, and
-`src/analysis/runs/` is gitignored working output. Do not recreate a `<name>_analysis/` folder
-without asking: a committed result is a claim about a corpus generation and needs a corpus stamp
-to stay true.
+**The committed-dossier convention** (ruled 2026-08-02, `analysis_harness.md` §15a):
+
+    docs/Tier3_Design/<slice>_analysis/
+        dossier.md          the prose
+        result.json         the workflow's structured return
+        args.json           the payload the run was launched with
+        corpus_stamp.json   copied from the run's own run.json (phase 1's report)
+
+The stamp is not a formality. A committed dossier is a claim about a corpus GENERATION, and
+movement ids do not survive a rebuild — a dossier without a stamp gives a later reader no way to
+tell which generation it describes, which is exactly why the previous folders had to be deleted
+rather than repointed. If a dossier's stamp does not match the corpus in front of you, it is
+stale by construction: re-run rather than re-read.
+
+`src/analysis/runs/<name>/` stays gitignored working output, and now holds a `run.json` — the
+run's own self-describing record (every phase report, the slice as it was named, the corpus
+stamp, `genre_bound`, `unbarred`, `single_stream` and `grammar_pieces`). Copy the stamp from
+there.
 
 ## 5. (`full` only) Assemble the grammar scaffold
 

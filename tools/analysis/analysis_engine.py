@@ -88,17 +88,27 @@ FLAGS: tuple[tuple[str, str], ...] = (
     ("src/analysis/device/device_relations.py",
      "the GRAMMAR-MINING leg over a DETECT run (with extract_type_grammars). Deterministic and "
      "live-able: phase 6 already writes the detected_raw.json they consume. NOT wired, because "
-     "mining OVERWRITES a frozen artefact (#0201 step 4) that composition currently runs on, and "
-     "regeneration is an operator-gated step -- wiring it here would have this driver silently "
-     "replace that grammar."),
+     "mining OVERWRITES data/grammars/device_schedule/, which composition runs on at runtime. "
+     "THE REASON HAS CHANGED and this is the current one (measured 2026-08-02): #0201/#0204 are "
+     "implemented and those grammars WERE regenerated from canonical.db at 2ee8bcf3, so the "
+     "original freeze is spent -- but 978fcc6a then HAND-EDITED them for #0165 (the pedal drone's "
+     "mined stepwise cascade), so a blind regeneration is a silent revert of authored work. And "
+     "the files record no SLICE, so a diff against a fresh mine conflates two changes: the corpus "
+     "generation (a rebuild reassigns every piece_id) and the slice mined. Regenerating the five "
+     "type grammars over the 79-movement prelude slice differs from the committed set in all five "
+     "files (8 to 57 lines each). Run the CLI with --out-dir into a run directory and diff; "
+     "overwriting is an operator decision because it moves composed notes."),
     ("src/analysis/device/extract_type_grammars.py", "see device_relations."),
     ("src/analysis/device/db_structured.py",
      "the DB-structured decoration path, an alternative to device_probe's .txt route. The engine "
      "takes one of the two (deco_context is shared); this is the other."),
     ("src/analysis/device/figure_gates.py",
      "the FIGURE-MINING leg (with figure_measure, figure_mine, figure_recipes). Mines figure "
-     "recipes from the decorated corpus and writes them as data -- same frozen-artefact gate as "
-     "device_relations."),
+     "recipes from the decorated corpus and writes them as data -- same overwrite gate as "
+     "device_relations, plus one more obstacle: mine_figure_recipes also needs --decorated "
+     "naming a decorated .txt set, and the committed src/analysis/discovery/ trees were deleted "
+     "with the corpus rebuild, so there is nothing frozen left to point at. Run the DETECT pass "
+     "over the slice first (phase 6 writes detected_raw.json)."),
     ("src/analysis/device/figure_measure.py", "see figure_gates."),
     ("src/analysis/device/figure_mine.py", "see figure_gates."),
     ("src/analysis/device/figure_recipes.py", "see figure_gates."),
@@ -343,17 +353,28 @@ def phase_7_gesture(ctx: Context) -> dict:
     `piece/`, `form/` and `features.json`, which really were the slice's. Nothing in the
     directory said which file answered a different question.
     """
-    from analysis.gesture.gesture_mine import mine_composer
+    from analysis.gesture.gesture_mine import mine_composer, save_grammar
     from analysis.gesture.gesture_regions import load_region
     from analysis.gesture.gesture_stats import zscore
     region = load_region(ctx.db_path, movements=ctx.movements)
     grammar = mine_composer(ctx.db_path, ctx.slice.name, movements=ctx.movements)
     path = os.path.join(ctx.out_dir, "gesture_grammar.yaml")
-    _write(path, json.dumps(grammar["imitation"], indent=1))
+    # THROUGH `save_grammar`, the module's own writer (#0260). This wrote
+    # `json.dumps(grammar["imitation"])` -- 2 of the mine's 236 numbers, under the whole
+    # thing's filename. What it discarded was `marginals` + `succession` +
+    # `conversation`: the per-voice figure vocabulary, the succession bigrams and
+    # P(bass_rhythm | melody_rhythm), which IS the vocabulary tier the gesture leg exists
+    # to extract, and the two keys (`composer`, `pieces`) that disclose an empty mine.
+    # Every gesture_grammar.yaml in the checkout -- 8 of 8, across five slices -- held the
+    # same 2-key fragment, and 25 of 68 addressable slices wrote a byte-identical
+    # 40-character file whose reader could not tell "imitation degree 0.0" from "mined
+    # nothing". Two writers for one artefact, and the one in use was not the one that
+    # documents itself as the writer (A007/L017).
+    save_grammar(grammar, path)
     return {"vectors": len(region),
             "dimensions": len(region[0]) if region else 0,
             "scaled": len(zscore([region])[0]) if region else 0,
-            "grammar_pieces": grammar["pieces"], "grammar_summary": path,
+            "grammar_pieces": grammar["pieces"], "grammar": path,
             "mined_from": len(ctx.movements)}
 
 
@@ -390,8 +411,18 @@ PHASES: tuple[Phase, ...] = (
 _OPENING = 128          # notes of a movement's opening the feature/payload legs read
 
 
+RUN_RECORD = "run.json"
+
+
 def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, dict, float]]:
-    """Every phase in order, fail-fast. Returns (phase, report, seconds) per phase."""
+    """Every phase in order, fail-fast. Returns (phase, report, seconds) per phase.
+
+    It also PERSISTS the phase reports as `run.json` (#0260). A run directory carried no
+    run record at all, so `genre_bound`, `unbarred`, the corpus stamp and `grammar_pieces:
+    0` existed only in terminal scrollback -- which is what turned a phase report that
+    honestly disclosed an empty mine into an undisclosed empty file on disk. D003: the
+    trace must debug without the source.
+    """
     os.makedirs(out_dir, exist_ok=True)
     from analysis.io.corpus_reader import open_ro
     conn = open_ro(db_path)
@@ -405,7 +436,27 @@ def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, d
             ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir,
                           movements=report.pop("_ids"))
     conn.close()
+    _write(os.path.join(out_dir, RUN_RECORD), json.dumps(_run_record(slice_, results),
+                                                         indent=2))
     return results
+
+
+def _run_record(slice_: Slice, results: list[tuple[Phase, dict, float]]) -> dict:
+    """The self-describing record of one run: what was asked for, and what each phase said.
+
+    The SLICE is recorded as the operator named it, not as the ids it resolved to: ids do
+    not survive a rebuild (#0226) and a record pinning them would go stale silently, which
+    is how the six legacy work-sets died. The corpus stamp travels in phase 1's own report.
+    """
+    return {
+        "slice": {"name": slice_.name, "catalog": slice_.catalog,
+                  "numbers": list(slice_.numbers), "ordinals": list(slice_.ordinals),
+                  "genre": slice_.genre, "work_genre": slice_.work_genre,
+                  "limit": slice_.limit, "voice_roles": slice_.voice_roles},
+        "phases": [{"number": phase.number, "name": phase.name,
+                    "seconds": round(seconds, 3), "report": report}
+                   for phase, report, seconds in results],
+    }
 
 
 def _write_each(ctx: Context, name: str, suffix: str,

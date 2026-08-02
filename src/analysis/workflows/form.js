@@ -111,17 +111,51 @@ const taxonomy = await agent(
 log(`form types: ${taxonomy.form_types.map((t) => t.name).join(' | ')}`)
 
 // ---- Phase 3: vocabulary lenses ----
+//
+// The catalogue is KEYED BY FORM-TYPE, which S5 has always specified and `form.js` has
+// never done: it shipped ONE general set, so a fugue slice and a prelude slice drew the
+// same four lenses and there was no prelude lens at all -- nothing asking about figuration
+// type, harmonic rhythm, pedal preparation, or the relation between a prelude's figure and
+// its own harmony. The taxonomy phase has just named the form types, so the selection is a
+// READ of what was discovered rather than a guess made before the analysis.
+//
+// A form-typed lens is ADDED to the general set, never substituted for it: the general
+// four are about any whole piece, and dropping them for a family would lose the comparison
+// that makes a family analysis worth doing.
+const FORM_LENSES = {
+  prelude: {
+    figuration_type: 'the FIGURATION grammar: what single cell the piece spins (broken chord / scalar run / arpeggio-with-pedal / bariolage / suspension chain / toccata flourish), how strictly it is maintained, and where it BREAKS -- a prelude is usually one figure carried across a harmonic journey, so the breaks are the form.',
+    harmonic_rhythm: 'the HARMONIC RHYTHM: how many chords per bar, whether that rate is constant or accelerates into the close, and how it relates to the figure period. Cite the Tier-2 key areas and cadences with their confidences.',
+    pedal_preparation: 'the PEDAL / CADENTIAL PREPARATION: whether a dominant pedal or a written-out cadenza precedes the close, how long it is as a fraction of the piece, and what the figure does over it.',
+    figure_harmony_relation: 'the relation between the FIGURE and its own HARMONY: does the cell spell the chord (an arpeggiation), decorate a line (passing/neighbour), or run against it (a scale over a static bass)? This is the question a generated prelude most often gets wrong, and it is the one the corpus can answer.',
+  },
+  fugue: {
+    subject_answer: 'the SUBJECT and ANSWER grammar: subject length, the answer interval, real vs tonal adjustment, and the entry order across the streams. Read the Tier-2 THEMES block for the head span and entry offsets.',
+    episode_grammar: 'the EPISODE grammar: what material the episodes spin, the sequence models used, and how each prepares the next entry.',
+    stretto_close: 'the STRETTO / CLOSE grammar: whether entries overlap, at what distance, and what precedes the final cadence.',
+  },
+  ritornello: {
+    frame_episode: 'the FRAME / EPISODE alternation: the ritornello unit, how much of it returns each time, in what key, and what the episodes do between returns.',
+  },
+}
+const formTypeNames = () => (taxonomy.form_types || []).map((t) => String(t.name || '').toLowerCase())
+const formTyped = () => Object.assign({}, ...Object.keys(FORM_LENSES)
+  .filter((k) => formTypeNames().some((n) => n.includes(k)) || String(LABEL).toLowerCase().includes(k))
+  .map((k) => FORM_LENSES[k]))
 const lensSpec = A.lenses || {
   section_grammar: 'the SECTION grammar: the recurring section TYPES (opening spin, development, cadential drive, contrasting lyrical/dance panel, reprise) and the rules for their ORDER and CONTRAST across the whole piece.',
   development: 'the DEVELOPMENT grammar: how opening material is spun across the body -- sequence models (falling-fifths / step-ladders), motivic fragmentation, register transfer, textural escalation, carrier-swap continuation -- and how a piece TRAVELS rather than stalls.',
   cadence_tonal: 'the CADENCE + TONAL architecture across the whole piece: where the real STRUCTURAL cadences fall (vs the openings, which flow without interior cadences), the modulation journey, and how the home key is regained. Reconcile with law D017 (continuous flow) -- do these full pieces cadence internally, and where?',
   reprise: 'the RETURN / REPRISE grammar: ritornello refrains, rounded-binary head-returns, da-capo, and written-out ||: :|| repeats -- when the head comes back, at what fraction of the form, transposed or at pitch, and how the reprise is prepared.',
 }
+// The general set PLUS whatever the taxonomy just discovered this family to be.
+const lenses = Object.assign({}, lensSpec, A.lenses ? {} : formTyped())
 phase('FormVocab')
-const vocab = (await parallel(Object.keys(lensSpec).map((L) => () =>
+log(`lenses: ${Object.keys(lenses).join(' | ')}`)
+const vocab = (await parallel(Object.keys(lenses).map((L) => () =>
   agent(
-    `Lens: ${L}. From the ${NUMS.length} whole-piece FORM profiles, mine ${lensSpec[L]}\n\n` +
-    `You may re-Read any form digest to check window-level evidence. Digests: ${NUMS.map(digestPath).join(' ')}\n\n${READ}\n\n` +
+    `Lens: ${L}. From the ${NUMS.length} whole-piece FORM profiles, mine ${lenses[L]}\n\n` +
+    `You may re-Read any form digest to check window-level evidence, and the TIER-2 report beside it for what the corpus states. Digests: ${NUMS.map(digestPath).join(' ')}\nTier-2: ${NUMS.map(tier2Path).filter(Boolean).join(' ')}\n\n${READ}\n\n${TIER2}\n\n` +
     `PROFILES:\n${JSON.stringify(profiles)}\n\nFORM TAXONOMY:\n${JSON.stringify(taxonomy)}\n\n` +
     `Return named CLASSES for this lens: each a name, an abstract description (a reusable structural verb/contract, never a literal pitch string), the piece numbers evidencing it, and a one-line note (generic baroque form, dialect, or a plagiarism-sensitive signature?). Ground each class in specific pieces + window bars.`,
     { label: `formvocab:${L}`, phase: 'FormVocab', schema: VOCAB_SCHEMA },
