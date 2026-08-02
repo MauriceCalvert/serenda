@@ -788,6 +788,19 @@ gains a dance, and would then reject a genre the corpus holds.
 
 ---
 
+## 16. The completion plan (2026-08-02)
+
+An audit of the engine against Bach's preludes measured the gap between this spec and what the
+harness does, and produced a staged work list:
+[analysis_pipeline_completion.md](analysis_pipeline_completion.md). Its governing finding is
+that the harness **re-derives by heuristic the facts the corpus already states** — over a
+77-movement prelude run the corpus holds 359,829 rows of Tier-1/Tier-2 fact and the engine reads
+one (#0258) — and then presents the derivation to the interpreting agent as ground truth (#0255,
+#0257, #0259). Eight findings, #0255–#0262, carry the repros. This section is a pointer; the plan
+is the work list and this file remains the spec.
+
+---
+
 *Parents:* [bwv1054_genre.md](bwv1054_genre.md) / [bwv1054_grammar.md](bwv1054_grammar.md)
 (the first grammar + its hand-run analysis), [telemann_fantaisie_genre.md](telemann_fantaisie_genre.md)
 / [telemann_fantaisie_grammar.md](telemann_fantaisie_grammar.md) (the second grammar + its
