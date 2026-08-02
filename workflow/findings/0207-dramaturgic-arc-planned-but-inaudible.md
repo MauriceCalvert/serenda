@@ -175,7 +175,7 @@ while building the seam. 874 spun bars over 36 pieces, on the seat's own chosen 
 * the register target owns only the seat's OCTAVE. Its per-bar median move is **5.00 semitones at
   every leash setting and under a globally optimal, unleashed choice**, because 5 semitones is
   the falling-fifths root motion the figure is anchored to (see
-  [#0251](0251-figure-anchored-at-the-chord-root-so-its-register-steps-by-fifths.md));
+  [#0255](0255-figure-anchored-at-the-chord-root-so-its-register-steps-by-fifths.md));
 * two seats fall inside a +-7 leash on only **15.2%** of bars, exactly one on 66.7%, and none on
   18.1% where the compass decides outright. So a bar-by-bar registral ascent has an octave of
   granularity and, most bars, no choice to exercise;

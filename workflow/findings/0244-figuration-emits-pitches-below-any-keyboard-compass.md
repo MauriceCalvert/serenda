@@ -347,7 +347,7 @@ against Bach's 2.25, and the seat's median per-bar move is 5.00 semitones at eve
 AND under a globally optimal, unleashed octave choice -- because 5 semitones is the falling-fifths
 root motion itself.
 
-**So this finding now joins #0229 in pointing at [#0251](0251-figure-anchored-at-the-chord-root-so-its-register-steps-by-fifths.md):**
+**So this finding now joins #0229 in pointing at [#0255](0255-figure-anchored-at-the-chord-root-so-its-register-steps-by-fifths.md):**
 the figure is anchored at the chord root and transposed bodily with it, where Bach re-voices a
 held chord by step. That is what puts A-sharp 1 under bar 19, and it is not reachable from a
 register target.

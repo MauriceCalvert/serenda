@@ -1,5 +1,5 @@
 ---
-id: 0251
+id: 0255
 slug: figure-anchored-at-the-chord-root-so-its-register-steps-by-fifths
 severity: high
 disposition: open
