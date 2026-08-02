@@ -42,6 +42,7 @@ import os
 import sqlite3
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable
 
 logger = logging.getLogger("analyse")
@@ -70,48 +71,38 @@ from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args,
 # whoever runs it, not by this driver.
 FLAGS: tuple[tuple[str, str], ...] = (
     ("src/analysis/contract/",
-     "the MODEL-INTERPRETATION leg's schemas. A .cmd can build the model's input (phase 8 writes "
-     "args.json) and validate its output against these, but the middle is an agent step: no "
-     "deterministic caller exists to exercise them. (The `workflows/` half is JavaScript and the "
-     "`dossier` renderer is a tools/ entry point, so neither is inside the measured tree at all.)"),
-    ("src/analysis/device/discovery_io.py",
-     "its WRITE half is exercised -- phase 6 emits detected_raw.json through write_discovery, "
-     "stamped with the corpus the ids came from (#0201). Neither READ half is, for two "
-     "different reasons: `read_discovery` has a live consumer (extract_type_grammars reads "
-     "the stamp through it and hands it to the gate), but that consumer is the frozen-artefact "
-     "one this list refuses to wire below; `load_decorated` has no consumer here at all -- it "
-     "needs a decorated .txt set whose path is a caller argument with no default."),
+     "the MODEL-INTERPRETATION leg's schemas. Exercised by the CHAIN but not by this driver, "
+     "and the distinction is the whole entry: phase 8 writes the agent step's input and "
+     "`tools/analysis/dossier.py` validates its output through these on the way out, so they "
+     "do run -- one step later, either side of an agent. No deterministic caller sits inside "
+     "the engine because there is no result to validate until the workflow has returned. (The "
+     "`workflows/` half is JavaScript and `dossier` is a tools/ entry point, so neither is "
+     "inside the measured tree at all -- which is why `--coverage` cannot see this happen.)"),
+    # SEVEN entries stood here until 2026-08-02: discovery_io, device_relations,
+    # extract_type_grammars, figure_gates, figure_measure, figure_mine, figure_recipes -- the
+    # grammar- and figure-mining legs. Phases 9-11 now run them (operator ruling: "the 11
+    # flagged should have been run directly after the 8 phases, as part of the analyse
+    # pipeline"), so the declarations are deleted rather than reworded: a reason for not
+    # running something that now runs is not a reason, it is drift.
+    #
+    # Worth recording WHY they sat here, because the stated reason was wrong on its facts. It
+    # said a blind re-mine would silently revert 978fcc6a's hand-edit -- but that commit edited
+    # `base_recipes.yaml`, and `extract_type_grammars` writes `out_dir / f"{type}.yaml"`, which
+    # never includes it. The five type grammars were regenerated from canonical.db at 2ee8bcf3
+    # and are untouched since. The real obstacle was never a property of the code at all: it
+    # was `_DEFAULT_OUT_DIR`, a DEFAULT ARGUMENT pointing at the files composition runs on.
+    # Phase 10 passes `out_dir` and the objection disappears. The figure leg's obstacle was
+    # equally mechanical -- a missing decorated `.txt` set, which phase 9 now writes.
     ("src/analysis/device/device_recover.py",
      "the round-trip acceptance gate: recovers the device chain from a GENERATED .note, so it "
-     "needs a composed piece as input rather than a corpus read. Driven by "
-     "tools/analysis/device_recover_cli.py."),
-    ("src/analysis/device/device_relations.py",
-     "the GRAMMAR-MINING leg over a DETECT run (with extract_type_grammars). Deterministic and "
-     "live-able: phase 6 already writes the detected_raw.json they consume. NOT wired, because "
-     "mining OVERWRITES data/grammars/device_schedule/, which composition runs on at runtime. "
-     "THE REASON HAS CHANGED and this is the current one (measured 2026-08-02): #0201/#0204 are "
-     "implemented and those grammars WERE regenerated from canonical.db at 2ee8bcf3, so the "
-     "original freeze is spent -- but 978fcc6a then HAND-EDITED them for #0165 (the pedal drone's "
-     "mined stepwise cascade), so a blind regeneration is a silent revert of authored work. And "
-     "the files record no SLICE, so a diff against a fresh mine conflates two changes: the corpus "
-     "generation (a rebuild reassigns every piece_id) and the slice mined. Regenerating the five "
-     "type grammars over the 79-movement prelude slice differs from the committed set in all five "
-     "files (8 to 57 lines each). Run the CLI with --out-dir into a run directory and diff; "
-     "overwriting is an operator decision because it moves composed notes."),
-    ("src/analysis/device/extract_type_grammars.py", "see device_relations."),
+     "needs a composed piece as input rather than a corpus read. This is not a gap in the "
+     "analysis pipeline -- it belongs to the COMPOSE pipeline, whose output is its input. "
+     "Driven by tools/analysis/device_recover_cli.py."),
     ("src/analysis/device/db_structured.py",
      "the DB-structured decoration path, an alternative to device_probe's .txt route. The engine "
-     "takes one of the two (deco_context is shared); this is the other."),
-    ("src/analysis/device/figure_gates.py",
-     "the FIGURE-MINING leg (with figure_measure, figure_mine, figure_recipes). Mines figure "
-     "recipes from the decorated corpus and writes them as data -- same overwrite gate as "
-     "device_relations, plus one more obstacle: mine_figure_recipes also needs --decorated "
-     "naming a decorated .txt set, and the committed src/analysis/discovery/ trees were deleted "
-     "with the corpus rebuild, so there is nothing frozen left to point at. Run the DETECT pass "
-     "over the slice first (phase 6 writes detected_raw.json)."),
-    ("src/analysis/device/figure_measure.py", "see figure_gates."),
-    ("src/analysis/device/figure_mine.py", "see figure_gates."),
-    ("src/analysis/device/figure_recipes.py", "see figure_gates."),
+     "takes one of the two (deco_context is shared); this is the other, and phase 9 having made "
+     "device_probe's route a standing phase settles which. Running both would be a CROSS-CHECK "
+     "(do the two routes agree?), which is a new purpose and an operator decision, not a gap."),
     ("src/analysis/gesture/gesture_ruler.py",
      "the composer-CHARACTER ruler compares TWO composers' regions. canonical.db is Bach alone, "
      "so the ruler needs a second corpus (a legacy composer DB) and is run per PAIR rather than "
@@ -152,9 +143,10 @@ TABLE_READS: tuple[tuple[str, str], ...] = (
     ("tStreamSpan", "phase-8 stream extents; the reader gives the actuators directly."),
     ("tMovementMetric", "phase-8 per-movement metrics, superseded by features.json."),
     ("tDurHist", "phase-8 duration histogram, superseded by Feat.dur_profile."),
-    ("tFigureShape", "phase-8 figure shapes -- the FIGURE-MINING leg's input, and that leg "
-                     "is the frozen-artefact one FLAGS refuses to wire."),
-    ("tSequenceCand", "phase-8 sequence candidates; same leg."),
+    ("tFigureShape", "the corpus's own figure shapes. The figure leg RUNS now (phase 11) but "
+                     "does not read this: it mines from the decorated .txt set phase 9 writes, "
+                     "the same DB-free route detect_eval evaluates it on."),
+    ("tSequenceCand", "phase-8 sequence candidates; same leg, same reason."),
 )
 
 
@@ -327,9 +319,8 @@ def phase_6_device(ctx: Context) -> dict:
     from analysis.device.detect_slice import analyse_piece
     from analysis.device.discovery_io import write_discovery
     from analysis.io.corpus_provenance import stamp_of
-    from pathlib import Path
     detected = [analyse_piece(ctx.conn, pid) for pid in ctx.movements]
-    path = os.path.join(ctx.out_dir, "detected_raw.json")
+    path = os.path.join(ctx.out_dir, DETECTED)
     # STAMPED with the corpus these ids came from (#0201/#0204). Movement ids are assigned by
     # the build, and an unstamped discovery read against a later corpus does not fail -- every
     # id is present, pointing at different music. The stamp is what makes that detectable.
@@ -395,6 +386,76 @@ def phase_8_payload(ctx: Context) -> dict:
             "note_lines": len(sample.splitlines())}
 
 
+def phase_9_decorate(ctx: Context) -> dict:
+    """DECORATE the slice to `.txt` -- the device analyser's Part 1, and the input the figure
+    mine has been missing.
+
+    This is the phase whose ABSENCE kept four modules dark. `figure_mine` reads a decorated
+    `.txt` set, the committed `src/analysis/discovery/<workset>/decorated/` trees were deleted
+    with the corpus rebuild, and nothing in the engine rebuilt them -- so `--decorated` had
+    nowhere to point and the whole figure leg was declared unwireable. It was never
+    unwireable: `device_probe.decorate` produces those exact bytes from an open connection,
+    and `piece_key` takes the tonic from what the corpus STATES rather than guessing it
+    (#0232). Deterministic, corpus-read-only, and it writes into the run directory.
+    """
+    from analysis.device.device_probe import decorate, piece_key
+    written = _write_each(ctx, _DECORATED, ".txt",
+                          lambda pid: decorate(ctx.conn, pid, *piece_key(ctx.conn, pid)))
+    return {"pieces": written, "dir": os.path.join(ctx.out_dir, _DECORATED)}
+
+
+def phase_10_grammar(ctx: Context) -> dict:
+    """MINE the device grammar from phase 6's discovery: the relation graph + the per-type
+    schedules.
+
+    Wired on one condition, which is the whole reason it was not wired before: it writes into
+    the RUN directory and never into `data/grammars/device_schedule/`. The freeze this leg sat
+    under was never a property of the code -- it was `extract_type_grammars._DEFAULT_OUT_DIR`,
+    a default argument pointing at the five grammars composition runs on at runtime. Passing
+    `out_dir` makes the mine a read, and promoting a mined grammar into `data/` stays a
+    separate, deliberate operator act with a diff to look at.
+    """
+    from analysis.device.device_relations import grammar
+    from analysis.device.discovery_io import load_discovery
+    from analysis.device.extract_type_grammars import build_grammars
+    discovery = Path(ctx.out_dir) / DETECTED
+    pieces = load_discovery(discovery)
+    assert pieces, (
+        f"{discovery} holds no discovery pieces, so the grammar mine would report success "
+        f"over nothing. Phase 6 must run before phase 10.")
+    relations = os.path.join(ctx.out_dir, "grammar.json")
+    _write(relations, json.dumps(grammar(pieces, ctx.conn), indent=1, ensure_ascii=False))
+    out_dir = Path(ctx.out_dir) / _GRAMMARS
+    summary = build_grammars(discovery=discovery, corpus_dir=os.path.dirname(ctx.db_path),
+                             db=os.path.basename(ctx.db_path), out_dir=out_dir)
+    return {"pieces": len(pieces), "relations": relations,
+            "grammars": str(out_dir), "types": summary}
+
+
+def phase_11_figure(ctx: Context) -> dict:
+    """MINE the figure realisation recipes from the discovery + the decorated set.
+
+    Same rule as phase 10: into the run directory. `mine_figure_recipes.run` already wrote to
+    `analysis/runs/<name>/` rather than to `data/`, so this leg's only real blocker was the
+    missing decorated set that phase 9 now produces. The library is called directly rather
+    than through that CLI: the engine is itself an entry point, and one tools/ script
+    importing another would put an entry point on a library's import path (A009/A010).
+    """
+    from analysis.device import figure_mine, figure_recipes
+    from analysis.device.discovery_io import load_decorated, load_discovery
+    discovery = Path(ctx.out_dir) / DETECTED
+    decorated = load_decorated(Path(ctx.out_dir) / _DECORATED)
+    recipes, evidence = figure_mine.mine(load_discovery(discovery), decorated)
+    _write(os.path.join(ctx.out_dir, "figure_recipes.yaml"), figure_recipes.emit_yaml(recipes))
+    _write(os.path.join(ctx.out_dir, "figure_recipes.evidence.json"),
+           json.dumps(evidence, indent=1, ensure_ascii=True))
+    coverage = evidence["_global"]["coverage"]
+    return {"decorated": len(decorated), "figures": len(recipes),
+            "coverage_pct": coverage["coverage_pct"],
+            "covered_cells": coverage["covered_cells"],
+            "residue_cells": coverage["residue_cells"]}
+
+
 PHASES: tuple[Phase, ...] = (
     Phase(1, "corpus", phase_1_corpus),
     Phase(2, "selection", phase_2_selection),
@@ -407,8 +468,18 @@ PHASES: tuple[Phase, ...] = (
     Phase(6, "device", phase_6_device),
     Phase(7, "gesture", phase_7_gesture),
     Phase(8, "payload", phase_8_payload),
+    # The MINING legs, after the payload because they consume phase 6 and phase 9 rather than
+    # feeding the agent step. They run every time and write only into the run directory
+    # (operator ruling 2026-08-02: "the 11 flagged should have been run directly after the 8
+    # phases, as part of the analyse pipeline").
+    Phase(9, "decorate", phase_9_decorate),
+    Phase(10, "grammar", phase_10_grammar),
+    Phase(11, "figure", phase_11_figure),
 )
 _OPENING = 128          # notes of a movement's opening the feature/payload legs read
+_DECORATED = "decorated"    # phase 9's .txt set, phase 11's input
+_GRAMMARS = "grammars"      # phase 10's per-type schedules, NEVER data/grammars/
+DETECTED = "detected_raw.json"
 
 
 RUN_RECORD = "run.json"

@@ -67,11 +67,45 @@ def _parses(source: str) -> tuple[bool, str]:
     return done.returncode == 0, done.stderr.strip()
 
 
+# The Workflow tool's permission layer refuses a script carrying control characters, and
+# refuses it BEFORE the parse -- so this is a separate gate from _parses() and cannot be
+# folded into it. TAB and LF are the two C0 bytes legitimately present in source.
+_ALLOWED_CONTROL = frozenset({9, 10})
+
+
+def _has_control_chars(raw: bytes) -> bool:
+    """Would the permission layer refuse these bytes? CR is the one that bites (#0271)."""
+    return any(b < 32 and b not in _ALLOWED_CONTROL for b in raw)
+
+
 def _scripts() -> list[Path]:
     assert _WORKFLOWS.is_dir(), f"no workflows package at {_WORKFLOWS}"
     found = sorted(_WORKFLOWS.glob("*.js"))
     assert found, f"no workflow scripts under {_WORKFLOWS} -- the checker has no subject"
     return found
+
+
+class CheckWorkflowScriptsAreLaunchable:
+    """#0271: the launch is refused before the parse, so this gate needs no node."""
+
+    def check_shipped_scripts_carry_no_control_characters(self) -> None:
+        """`.gitattributes` pins these to eol=lf; this is what that pin is FOR.
+
+        The blob was always LF -- it is the WORKING TREE that carried CR, because
+        `core.eol` defaults to `native` on Windows. So the fault is invisible to any
+        check that reads git rather than the filesystem, and this one reads the files.
+        """
+        fouled = [f"{s.name}: {sum(1 for b in s.read_bytes() if b == 13)} CR"
+                  for s in _scripts() if _has_control_chars(s.read_bytes())]
+        assert not fouled, (
+            "workflow script(s) the Workflow permission layer will refuse before it "
+            f"parses them -- check .gitattributes pins {_WORKFLOWS.name}/*.js to "
+            f"eol=lf, then re-checkout: {fouled}")
+
+    def check_the_control_char_gate_rejects_crlf(self) -> None:
+        """Falsifiability: the gate must fail on the bytes that caused #0271."""
+        assert _has_control_chars(b"const a = 1\r\nconst b = 2\r\n"), "CRLF accepted"
+        assert not _has_control_chars(b"const a = 1\n\tconst b = 2\n"), "LF+TAB rejected"
 
 
 @pytest.mark.skipif(_NODE is None, reason="node not installed (external oracle)")

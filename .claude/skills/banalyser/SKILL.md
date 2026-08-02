@@ -91,12 +91,16 @@ its splitter built before it can be analysed, and will throw rather than fall ba
 tools\analyse.cmd --genre allemande --name allemande
 ```
 
-Phase-ordered and fail-fast, from the **main checkout** (the corpus DBs are gitignored and live
-only there; from a worktree set `SERENDA_CORPUS`). It writes `src/analysis/runs/<name>/`:
-`piece/<id>.txt` (per-movement digest), `form/<id>.txt` (whole-piece digest), `features.json`,
-`detected_raw.json` (device labels), `gesture_grammar.yaml`, and `args.json` — the payload the
-workflows consume. `--coverage` additionally measures which of `src/analysis/` the run
-exercised and prints every unexercised module.
+Phase-ordered and fail-fast, **eleven phases**, from the **main checkout** (the corpus DBs are
+gitignored and live only there; from a worktree set `SERENDA_CORPUS`). It writes
+`src/analysis/runs/<name>/`: `piece/<id>.txt` (per-movement digest), `form/<id>.txt`
+(whole-piece digest), `tier2/<id>.txt` (what the corpus states), `features.json`,
+`detected_raw.json` (device labels), `gesture_grammar.yaml`, `args.json` — the payload the
+workflows consume — plus the mining outputs of phases 9–11 (`decorated/`, `grammar.json`,
+`grammars/`, `figure_recipes.yaml`; see the mining section below) and `run.json`, the run's own
+self-describing record. `--coverage` additionally measures which of `src/analysis/` the run
+exercised and prints every unexercised module — and flags any FLAGS entry whose reason has
+EXPIRED because the module now runs, so a stale declaration cannot outlive its subject.
 
 **Corpus scope.** Phase 1 asserts the DB is the **canonical schema** and carries the
 Tier-1/Tier-2 decoration layers, so the engine reads `corpus/canonical.db` (Bach) and **refuses
@@ -125,13 +129,14 @@ heavyweight (~35 agents/workflow) — confirm before launching it.
     Workflow({ scriptPath: "src/analysis/workflows/opening.js", args: <args.json> })
     Workflow({ scriptPath: "src/analysis/workflows/form.js",    args: <args.json> })
 
-**On Windows those two paths are REFUSED as written** — the working tree is CRLF (correctly:
-the blob is LF and `core.eol` defaults to `native`), and the Workflow tool's permission layer
-rejects a script containing control characters before it ever parses it, with a message about
-the approval dialog that names neither cause nor remedy. Copy each script to an LF file and
-point `scriptPath` at the copy. This is [#0271](../../../workflow/findings/0271-banalyser-cannot-launch-a-workflow-by-its-committed-path-on-windows.md),
-open and awaiting a ruling on where the fix belongs; the workaround is stated here so a run is
-not blocked meanwhile.
+Those two paths launch as written on every platform, and that is load-bearing rather than
+incidental: the Workflow permission layer refuses a script containing control characters
+*before* it parses it, so on Windows — where `core.eol` defaults to `native` — a CRLF working
+tree used to make the documented launch impossible with a message naming neither cause nor
+remedy. `.gitattributes` now pins `src/analysis/workflows/*.js text eol=lf`
+([#0271](../../../workflow/findings/0271-banalyser-cannot-launch-a-workflow-by-its-committed-path-on-windows.md)).
+If a script ever fails to launch with a complaint about the approval dialog, check for CR
+before looking anywhere else.
 
 Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the structured
 result `{profiles, taxonomy, vocab, [reuse,] verds}`.
@@ -178,22 +183,38 @@ from the tonal-path / return / cadence evidence and attaches the **distinctivene
 vocabulary** to Layers 3–4; the surface **figures are authored by hand/agent**, then the genre
 is auditioned. This step is a human/agent authoring loop, not an automatic emit.
 
-## The mining legs are NOT in the engine, by decision
+## The mining legs ARE in the engine — phases 9–11 (operator ruling 2026-08-02)
 
-Grammar mining (`device_relations`, `extract_type_grammars`) and figure mining
-(`figure_gates`/`figure_measure`/`figure_mine`/`figure_recipes`) are deliberately unwired: each
-OVERWRITES a frozen artefact that composition currently runs on, and regeneration is
-operator-gated (#0201/#0204). The engine's own `FLAGS` list declares this, and `--coverage`
-measures it rather than taking the declaration's word. Do not wire them into a banalysis run;
-ask the operator.
+They used to be excluded, on the grounds that each *"OVERWRITES a frozen artefact that
+composition currently runs on"*. That was wrong twice over, and the correction is worth
+keeping because the shape of the error is a common one:
 
-If the operator does gate one open, note that **every one of those CLIs now takes a required
-`--discovery` with no default**, and `mine_figure_recipes.py` / `detect_eval.py` additionally
-need `--decorated <dir>` naming the decorated `.txt` set the discovery labelled. The committed
-`src/analysis/discovery/<workset>/` trees were deleted with the corpus rebuild — their piece ids
-addressed the retired `bach.db` and the corpus-provenance gate refuses such an artefact outright
-— so there is nothing frozen left to point at. Run the DETECT pass over the slice first (engine
-phase 6 writes `src/analysis/runs/<name>/detected_raw.json`).
+* the overwrite was never a property of the code — it was
+  `extract_type_grammars._DEFAULT_OUT_DIR`, a **default argument** pointing at
+  `data/grammars/device_schedule/`. A caller that passes `out_dir` mines into its own run;
+* the figure leg's extra obstacle — no decorated `.txt` set to point `--decorated` at, the
+  committed `src/analysis/discovery/` trees having been deleted with the corpus rebuild —
+  was a missing *step*, not a missing capability. `device_probe.decorate` produces those
+  exact bytes from an open connection.
+
+So the pipeline now runs, every time, after the payload:
+
+| phase | writes (all under `src/analysis/runs/<name>/`) |
+|---|---|
+| 9 `decorate` | `decorated/<id>.txt` — the device analyser's Part 1, and phase 11's input |
+| 10 `grammar` | `grammar.json` (the relation graph) + `grammars/<type>.yaml` (per-type schedules) |
+| 11 `figure` | `figure_recipes.yaml` + `figure_recipes.evidence.json`, with a coverage report |
+
+**The engine never writes `data/`.** That is the invariant the wiring rests on, and
+`tests/analysis/mining_phases_test.py` holds it from both sides — it asserts the run
+directory fills *and* that `data/grammars/device_schedule/` is byte-identical afterwards,
+because either check alone is satisfied by a mine that silently did nothing. A separate AST
+check fails any `build_grammars` call that omits `out_dir`.
+
+**Promoting a mined grammar into `data/` is still a deliberate operator act**, and the reason
+survives intact: those files record no slice and no corpus stamp, so a diff against a fresh
+mine conflates the corpus generation with the slice mined. Mining is now a read; installing
+is still a decision.
 
 ## Report
 

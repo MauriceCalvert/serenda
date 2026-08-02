@@ -28,3 +28,12 @@
 workflow/completed/**       text eol=lf
 workflow/archive/completed.md   text eol=lf
 workflow/findings/*.md  text eol=lf
+
+# Workflow scripts: the Workflow tool's permission layer refuses a script
+# containing control characters, and CR is one -- so on Windows, where
+# core.eol defaults to native, the launch the banalyser skill documents was
+# rejected BEFORE the script was ever parsed (#0271). Scoped to this package
+# rather than to *.js on purpose: the constraint is not "JavaScript needs LF",
+# it is "this consumer refuses CR", and a future .js elsewhere carries no such
+# constraint. Every workflow script must live here, so nothing falls through.
+src/analysis/workflows/*.js  text eol=lf
