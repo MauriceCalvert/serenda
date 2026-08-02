@@ -17,16 +17,16 @@ import argparse
 import json
 from pathlib import Path
 
-import analysis
+from analysis.io.paths import mined_dir
+
 from analysis.device import discovery_io, figure_mine, figure_recipes
 
-_PKG = Path(analysis.__file__).resolve().parent   # the installed analysis/ package
 
 
 def run(discovery: Path, decorated: Path, name: str) -> tuple:
     pieces = discovery_io.load_discovery(discovery)
     recipes, evidence = figure_mine.mine(pieces, discovery_io.load_decorated(decorated))
-    out = _PKG / "runs" / name
+    out = Path(mined_dir(name))
     out.mkdir(parents=True, exist_ok=True)
     (out / "figure_recipes.yaml").write_text(figure_recipes.emit_yaml(recipes), encoding="utf-8")
     (out / "figure_recipes.evidence.json").write_text(
@@ -38,7 +38,7 @@ if __name__ == "__main__":                                   # CLI entry (L016: 
     ap = argparse.ArgumentParser(description="Mine figure realization recipes (item 1).")
     ap.add_argument("--discovery", type=Path, required=True,
                     help="discovery-schema JSON; tools/analysis/analyse.py writes one as "
-                         "src/analysis/runs/<label>/detected_raw.json")
+                         "data/mined/<label>/detected_raw.json")
     ap.add_argument("--decorated", type=Path, required=True,
                     help="directory of decorated .txt pieces the discovery labelled")
     ap.add_argument("--name", default="figure_recipes", help="label for the run dir")

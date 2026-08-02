@@ -61,7 +61,7 @@ DELETED with the corpus rebuild — see the banner above.
 
 To rebuild the deleted inputs, DETECT a slice of `canonical.db`:
 `python tools/analysis/analyse.py --name <label> [--catalog BWV --numbers ...]` writes
-`src/analysis/runs/<label>/detected_raw.json` in the discovery schema, and every downstream tool
+`data/mined/<label>/detected_raw.json` in the discovery schema, and every downstream tool
 takes that path as a required argument.
 
 ## Headline results — WITHDRAWN (measured on the retired bach.db)
@@ -108,8 +108,8 @@ this document is a live number until it does.
 
 ## Reproduce
 - DETECT a slice: `python tools/analysis/analyse.py --name <label> [--catalog BWV --numbers ...]`
-  → `src/analysis/runs/<label>/detected_raw.json`.
+  → `data/mined/<label>/detected_raw.json`.
 - Decorate one piece: `python tools/analysis/device_probe_cli.py <id> auto`.
-- Relations: `python tools/analysis/device_relations_cli.py --discovery src/analysis/runs/<label>/detected_raw.json`
+- Relations: `python tools/analysis/device_relations_cli.py --discovery data/mined/<label>/detected_raw.json`
   (`--discovery` is required — there is no committed discovery left to default to).
 - Proof round-trip: `python tools/analysis/roundtrip.py`.

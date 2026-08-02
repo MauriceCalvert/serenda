@@ -23,16 +23,15 @@ import json
 import os
 from pathlib import Path
 
-import analysis
 from analysis.device.detect_slice import analyse_piece, run
 from analysis.device.discovery_io import write_discovery
 from analysis.io.corpus_provenance import stamp_of
 from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
+from analysis.io.paths import mined_dir
 from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args, default_corpus,
                                    select_movements, slice_from_ns)
 
-_PKG = Path(analysis.__file__).resolve().parent   # the installed analysis/ package
 
 
 if __name__ == "__main__":                               # CLI entry (L016: print only here)
@@ -50,7 +49,7 @@ if __name__ == "__main__":                               # CLI entry (L016: prin
     else:
         _db_path = os.path.join(ns.corpus, ns.db)
         _pieces = run(slice_from_ns(ns, name=ns.name), _db_path)
-        _out = _PKG / "runs" / ns.name / "detected_raw.json"
+        _out = Path(mined_dir(ns.name)) / "detected_raw.json"
         _out.parent.mkdir(parents=True, exist_ok=True)
         # STAMPED, through the writer `analysis_engine` phase 6 already uses (#0201). This
         # tool emitted a BARE LIST -- the legacy shape -- so every consumer that checks

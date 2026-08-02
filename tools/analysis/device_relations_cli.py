@@ -8,13 +8,13 @@ with `--name`, subsets the discovery JSON to that slice's movements before handi
 `--discovery` is required and has no default: the committed `analysis/discovery/<workset>/` trees
 were deleted with the corpus rebuild (their piece ids addressed the retired bach.db).
 `tools/analysis/analyse.py` DETECTs a slice of canonical.db and writes a discovery-schema JSON at
-`src/analysis/runs/<label>/detected_raw.json`.
+`data/mined/<label>/detected_raw.json`.
 
   # the whole discovery:
-  python tools/analysis/device_relations_cli.py --discovery src/analysis/runs/<label>/detected_raw.json
+  python tools/analysis/device_relations_cli.py --discovery data/mined/<label>/detected_raw.json
   # subset to a slice (from a worktree, point --corpus at the main checkout's corpus/):
   python tools/analysis/device_relations_cli.py --name <slice> --catalog BWV \
-      --discovery src/analysis/runs/<label>/detected_raw.json --corpus <corpus_dir>
+      --discovery data/mined/<label>/detected_raw.json --corpus <corpus_dir>
 """
 from __future__ import annotations
 

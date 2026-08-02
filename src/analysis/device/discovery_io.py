@@ -21,7 +21,7 @@ from analysis.io.corpus_provenance import CorpusStamp, from_json, to_json
 # fix rather than only the symptom.
 _REGENERATE = ("`python tools/analysis/analyse.py --name <label> [--catalog BWV --numbers ...]` "
                "DETECTs a slice of canonical.db and writes "
-               "src/analysis/runs/<label>/detected_raw.json (the same schema)")
+               "data/mined/<label>/detected_raw.json (the same schema)")
 
 
 def load_decorated(decorated_dir: Path) -> dict:

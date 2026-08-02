@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 1376
+KEY AREAS (4): b1-7 B minor [anchored 0.05] -> b8-12 D major [detected 0.19] -> b13-16 A major [detected 0.11] -> b17-22 B minor [detected 0.11]
+CADENCES (1): b22 PAC str5 FINAL in B minor [degree-arrival 0.90]
+SECTIONS (3): exordium b1-7 (B minor) [degree-arrival 0.40] | body b8-16 (modulating) [degree-arrival 0.40] | conclusion b17-22 (B minor) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (20): answer x1 spans 2.94-3.25 (head 0-1.25) [head-restatement 0.50-0.50] | countersubject x4 spans 2.94-19.8 (head 0-1.25) [head-restatement 0.30-0.30] | episode x7 spans 1.25-21 (head 0-1.25) [head-restatement 0.40-0.40] | head x1 spans 0-1.25 (head 0-1.25) [head-restatement 0.90-0.90] | subject x7 spans 5.44-19.8 (head 0-1.25) [head-restatement 0.50-0.50]
+  entry offsets (whole notes, subject/answer/head): 0, 2.94, 5.44, 7.88, 11.9, 13.9, 14.4, 17.9, 19.4
+CLASS: form fugue [0.75] | idiom cantabile_melodic [0.54] | texture imitative [0.78] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 325 row(s) behind the key-area path above, deliberately not printed -- 424 chord rows for one prelude is a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

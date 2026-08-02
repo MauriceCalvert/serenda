@@ -1,17 +1,5 @@
 {
   "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "shell": "bash",
-            "statusMessage": "Loading CLAUDE.md mandated files",
-            "command": "{ echo 'CLAUDE.md mandates these files be read and kept in the foreground for the whole session. Their current contents follow.'; for f in docs/Tier1_Normative/laws.md docs/Tier1_Normative/vocabulary.md workflow/chaz.md workflow/bob.md; do echo; echo \"========== $f ==========\"; cat \"$f\" 2>/dev/null; done; }"
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "Edit|Write|NotebookEdit",

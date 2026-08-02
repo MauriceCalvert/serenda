@@ -2,7 +2,7 @@
 id: 0271
 slug: banalyser-cannot-launch-a-workflow-by-its-committed-path-on-windows
 severity: medium
-disposition: open
+disposition: implemented
 scope: .claude/skills/banalyser, src/analysis/workflows
 rules: [E007]
 blocked_by: []
@@ -72,3 +72,35 @@ invisible while #0271 held. Fixing #0270 alone leaves the documented launch stil
 Option 1 is the obvious one and 2 and 3 are recorded so the choice is visible; it needs an
 operator ruling because `.gitattributes` is repo-wide policy and #0270's own history shows
 what a silent exception to that policy costs.
+
+## Resolution
+
+**OPERATOR RULING 2026-08-02: option 1, scoped to the package —
+`src/analysis/workflows/*.js text eol=lf`.**
+
+Scoped to the directory rather than to `*.js` deliberately, and the rule carries that
+reason as a comment: the constraint is not *"JavaScript needs LF"* but *"this consumer
+refuses CR"*. A future `.js` elsewhere in the tree carries no such constraint, and a
+repo-wide `*.js eol=lf` would assert one it does not have. Nothing falls through the crack,
+because a workflow script has nowhere else to live — the engine resolves them from this
+package. (Today the two rules select the same set: the repo tracks exactly two `.js` files,
+and both are workflow scripts.)
+
+**The working tree needed renormalising, which the attribute alone does not do.** Adding
+`eol=lf` governs future checkouts; the files already materialised stay CR until re-written.
+So: `git add --renormalize src/analysis/workflows/`, delete both files, `git checkout --`.
+Verified after: `form.js` 16,153 bytes CR=0 LF=185, `opening.js` 14,441 bytes CR=0 LF=202.
+
+**The guard is a SEPARATE gate from #0270's, and must be.** The permission layer refuses
+control characters *before* the parse, so a parse check cannot catch this — node accepts CR
+without complaint. `tests/analysis/workflow_parse_test.py` therefore grows
+`CheckWorkflowScriptsAreLaunchable`, which carries no `node` skipif because it needs none:
+
+* `check_shipped_scripts_carry_no_control_characters` reads the FILESYSTEM, not git. That is
+  the load-bearing detail — the blob was always LF, and it was the working tree that
+  carried CR, so any check reading `git show` would have passed throughout the outage.
+* `check_the_control_char_gate_rejects_crlf` is the falsifier (E008): the gate must return
+  true for `b"...\r\n..."` and false for LF+TAB, so a gate that accepts everything fails
+  its own test.
+
+Seven checks pass in the file; lawcheck clean.

@@ -19,14 +19,14 @@ import collections
 import json
 from pathlib import Path
 
-import analysis
+from analysis.io.paths import mined_dir
+
 from analysis.device import discovery_io
 from analysis.device.detect import detect_piece
 from analysis.device.device_bars import parse_bars
 from analysis.device.figure_mine import BIND
 
 _CATS: tuple[str, ...] = ("figures", "devices")
-_PKG = Path(analysis.__file__).resolve().parent   # the installed analysis/ package
 
 
 def _bars_by_name(entries: list) -> dict:
@@ -82,7 +82,7 @@ if __name__ == "__main__":                               # CLI entry (L016: prin
     ns = ap.parse_args()
     _res = evaluate(discovery_io.load_discovery(ns.discovery),
                     discovery_io.load_decorated(ns.decorated))
-    _out = _PKG / "runs" / ns.name / "detect_eval.json"
+    _out = Path(mined_dir(ns.name)) / "detect_eval.json"
     _out.parent.mkdir(parents=True, exist_ok=True)
     _out.write_text(json.dumps(_res, indent=1), encoding="utf-8")
     for _cat in _CATS:

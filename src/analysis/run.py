@@ -1,7 +1,7 @@
 """Driver: prepare the args payload the analysis workflows consume (move C).
 
 Given a slice it (1) computes the feature table, (2) dumps each piece's opening
-(.note text, from the DB) and whole-piece form digest under analysis/runs/<name>/,
+(.note text, from the DB) and whole-piece form digest under data/mined/<name>/,
 and (3) writes args.json bundling the projected feats + digest paths. A workflow
 script has no filesystem access, so everything it needs arrives through this payload;
 the frozen DATA_CANONICAL/DATA_FEATS snapshots are gone (regenerated each run). Then:

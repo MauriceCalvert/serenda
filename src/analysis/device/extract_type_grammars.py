@@ -1,14 +1,32 @@
-"""Extract per-TYPE device-schedule grammars from the pooled discovery (operator 2026-07-14).
+"""Mine the device-schedule grammar for ONE SLICE from its discovery.
 
-The 54-prelude pool is not one form: it splits by core device-set into 5 prelude TYPES. This
-partitions the discovery and emits one grammar.yaml per type -- meta + schedule{start,
-transitions} as FULL-EMPIRICAL mined bigram COUNTS (incl START/END, not tidied) + a per-type
-default R (the length knob) + members[] (each member's device PATH, for the lambda fidelity
-dial). ONE executor consumes these. Real mined counts only; nothing invented.
+The slice IS the category. This module used to split a pooled discovery into five prelude
+TYPES -- `imitative`, `solo_moto_perpetuo`, `fortspinnung`, `cadential_miniature`, `figural`
+-- assigned by an if-chain over which core devices a piece contained. The operator ruled that
+away on 2026-08-02 as nonsense, and it was:
 
-  python tools/analysis/extract_type_grammars_cli.py --discovery <path>   # REQUIRED, no default
-                                                        # -> data/grammars/device_schedule/<type>.yaml
-  python tools/analysis/extract_type_grammars_cli.py --db canonical.db --discovery <path>
+  * the buckets were not categories of music but a truth table over the detector's own
+    8-token vocabulary -- `imitative` meant "the detector emitted D.imitate";
+  * the cascade was TOTAL with a remainder: `return "figural"` caught whatever the other four
+    missed, so three of fifteen inventions were labelled by exclusion;
+  * it was ORDER-DEPENDENT: of five inventions carrying D.solo, four also carried D.imitate
+    and took that label because the line came first;
+  * it was CLOSED -- no sixth bucket without editing Python, so no genre could be its own
+    kind. A slice selected BY catalogue genre (`--genre invention`) came out labelled with
+    prelude names, and would have overwritten the prelude-mined files it collided with:
+    same filename, different music, no record of which slice.
+
+So: one grammar per slice, named for the slice, stamped with the slice and the corpus.
+Sub-families are DISCOVERED by the analysis workflows -- with members, exemplars and
+adversarial verification -- rather than asserted by four predicates. `meta.type` carries the
+slice name, which is what `device_schedule.grammar_load` reads.
+
+Emits meta + schedule{start, transitions} as FULL-EMPIRICAL mined bigram COUNTS (incl
+START/END, not tidied) + R (the length knob) + members[] (each member's device PATH, for the
+lambda fidelity dial). Real mined counts only; nothing invented.
+
+  python tools/analysis/extract_type_grammars_cli.py --discovery <path> --name <slice>
+      --out-dir <dir>                            # all three REQUIRED, no defaults
 
 The discovery JSON and the DB must describe the SAME corpus: the members[] paths come from
 the discovery while `bars` is read from the DB per piece_id, so the two are joined on that
@@ -17,8 +35,9 @@ afresh (spec S13), and a stale id resolves to a DIFFERENT movement rather than f
 the join is gated on IDENTITY first (the discovery's corpus stamp) and only then on
 MEMBERSHIP, and names what is wrong rather than mining a silent subset.
 
-Reuses analysis.device.device_relations (DRY): the same parse_bars / _span / total_bars / _CORE_DEV as
-the pooled relations pass, so a per-type schedule is exactly the pooled method on that slice.
+Reuses analysis.device.device_relations (DRY): the same parse_bars / _span / total_bars /
+_CORE_DEV as the pooled relations pass, so the slice's schedule is exactly the pooled method
+on that slice.
 """
 from __future__ import annotations
 
@@ -29,29 +48,20 @@ from pathlib import Path
 from analysis.device.device_bars import span, total_bars
 from analysis.device.device_relations import _CORE_DEV
 from analysis.device.discovery_io import read_discovery
+from analysis.io.corpus_provenance import CorpusStamp
 from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
 
-_HERE = Path(__file__).resolve().parent          # analysis/device/
-_REPO = _HERE.parents[2]                          # <repo root> (src/analysis/device/)
-# There is deliberately NO default discovery path. It used to be
-# `analysis/discovery/bach_prelude/discovery_raw.json`, which was deleted with the corpus
-# rebuild: those piece ids addressed the retired bach.db, so the default could only name a
-# path that can never exist -- a silent trap, not a convenience (L021). The caller names it.
-# Runtime location: the composer (src/device_schedule) reads its grammars from data/, not
-# from the analysis tree. This tool is the data-generation step (like build_samples).
-_DEFAULT_OUT_DIR = _REPO / "data" / "grammars" / "device_schedule"
+_REPO = Path(__file__).resolve().parents[3]   # src/analysis/device/ -> the checkout root
+_DEFAULT_R = 0.90       # the length knob; the operator's dial, so this is only a start value
 
-# The 5 starting types (operator 2026-07-14: "a good starting point, refine later"). A priority
-# cascade over the core device-set gives a clean partition; each row's default R is the length
-# knob (mined-tuneable / ear-tuneable -- R is the operator's knob, so this is a sane default).
-_TYPE_DEFAULT_R: dict[str, float] = {
-    "imitative": 0.90,
-    "solo_moto_perpetuo": 0.90,
-    "fortspinnung": 0.90,
-    "cadential_miniature": 0.30,   # miniatures are short by construction
-    "figural": 0.90,
-}
+# There is deliberately NO default discovery path AND no default OUT-DIR. The out-dir default
+# used to be `data/grammars/device_schedule/` -- the grammars composition executes at runtime --
+# so a caller who forgot one keyword overwrote the composer. That is not a hazard to guard, it
+# is a default to delete: a mine writes into its slice's own directory, which only the caller
+# knows. (The discovery default went the same way and for the same reason: it named
+# `analysis/discovery/bach_prelude/discovery_raw.json`, deleted with the corpus rebuild, so it
+# could only ever name a path that cannot exist -- a silent trap, not a convenience (L021).)
 
 
 def _core_path(piece: dict) -> list[str]:
@@ -60,20 +70,6 @@ def _core_path(piece: dict) -> list[str]:
     devs = [(n, sp) for n, sp in devs if sp and n in _CORE_DEV]
     devs.sort(key=lambda x: x[1][0])
     return [n for n, _sp in devs]
-
-
-def classify(path: list[str]) -> str:
-    """Priority cascade over the core device-set -> one of the 5 types."""
-    ds = set(path)
-    if "D.imitate" in ds:
-        return "imitative"
-    if "D.solo" in ds:
-        return "solo_moto_perpetuo"
-    if len(ds) <= 2:
-        return "cadential_miniature"
-    if {"D.sequence.down", "D.trade"} <= ds:
-        return "fortspinnung"
-    return "figural"
 
 
 def _bigrams(paths: list[list[str]]) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
@@ -94,21 +90,34 @@ def _yaml_map(counts: dict[str, int]) -> str:
     return "{" + ", ".join(f"{k}: {v}" for k, v in items) + "}"
 
 
-def emit(type_name: str, members: list[dict]) -> str:
-    """Serialise a type's grammar.yaml (hand-rolled flow YAML: exact, no dependency)."""
+def emit(slice_name: str, members: list[dict], *, stamp: CorpusStamp) -> str:
+    """Serialise the SLICE's grammar.yaml (hand-rolled flow YAML: exact, no dependency)."""
     paths = [m["path"] for m in members]
     start, trans = _bigrams(paths)
     modes = collections.Counter(m["mode"] for m in members)
     lines = [
-        f"# Device-schedule grammar -- prelude type '{type_name}'.",
+        f"# Device-schedule grammar mined from the slice '{slice_name}'.",
         "# FULL-EMPIRICAL mined bigram counts (incl START/END). ONE executor consumes this.",
         "# start/transitions = raw counts; the walk normalises each row at sample time.",
+        "#",
+        "# The SLICE is the category. This file used to be one of five prelude TYPES assigned by",
+        "# an if-chain over device presence -- `imitative` meant 'contains D.imitate' and nothing",
+        "# more, `figural` was the else-branch, and a piece carrying both D.imitate and D.solo",
+        "# took the first label the cascade tested. Five buckets over Bach is nonsense, and the",
+        "# names collided across genres: a slice of inventions overwrote a slice of preludes,",
+        "# same filename, different music, no record of which. The operator ruled it away",
+        "# (2026-08-02). Sub-families are DISCOVERED, with evidence, by the analysis workflows.",
         "meta:",
-        f"  type: {type_name}",
+        f"  type: {slice_name}",
+        f"  slice: {slice_name}",
         f"  n_pieces: {len(members)}",
         f"  modes: {{major: {modes.get('major', 0)}, minor: {modes.get('minor', 0)}}}",
+        "  corpus:",
+        f"    schema: {stamp.schema}",
+        f"    db_label: {stamp.db_label}",
+        f"    derivations: [{', '.join(stamp.derivations)}]",
         "schedule:",
-        f"  R: {_TYPE_DEFAULT_R[type_name]:.2f}          # length knob (repeatability), operator-tuneable",
+        f"  R: {_DEFAULT_R:.2f}          # length knob (repeatability), operator-tuneable",
         f"  start: {_yaml_map(start)}",
         "  transitions:",
     ]
@@ -125,8 +134,21 @@ def emit(type_name: str, members: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_grammars(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path) -> list[str]:
-    """Partition `discovery` by type and write one grammar.yaml per type; return the summary."""
+def build_grammar(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path,
+                  slice_name: str) -> list[str]:
+    """Mine ONE device-schedule grammar for the slice; return the summary.
+
+    It used to partition the discovery into five prelude types by an if-chain over device
+    presence, which is what the operator ruled away: the slice IS the category, named from
+    the catalogue by whoever asked for it, and a closed five-way classifier cannot say
+    "invention" -- it relabelled fifteen inventions with prelude names and would have
+    overwritten the prelude-mined grammars they collided with.
+
+    A heterogeneous slice is therefore mined as ONE aggregate, honestly. Where a slice
+    really does hold sub-families, they are DISCOVERED by the analysis workflows -- with
+    members, exemplars and adversarial verification -- not asserted by four predicates.
+    """
+    assert slice_name, "a mined grammar is named for its slice; there is no default"
     stamp, pieces = read_discovery(discovery)
     conn = open_ro(os.path.join(corpus_dir, db))
     # The join is discovery.piece_id -> DB, and IDENTITY is checked before membership: on
@@ -137,22 +159,21 @@ def build_grammars(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path) 
     assert_pieces_present(conn, [int(p["piece_id"]) for p in pieces],
                           db_label=db, source=f"discovery {discovery.name}",
                           artefact=stamp)
-    by_type: dict[str, list[dict]] = collections.defaultdict(list)
+    members: list[dict] = []
     for p in pieces:
         path = _core_path(p)
         if not path:
             continue                                        # a piece with no core device: skip
-        member = {"piece_id": int(p["piece_id"]), "mode": str(p["mode"]),
-                  "bars": total_bars(conn, p["piece_id"]), "path": path}
-        by_type[classify(path)].append(member)
+        members.append({"piece_id": int(p["piece_id"]), "mode": str(p["mode"]),
+                        "bars": total_bars(conn, p["piece_id"]), "path": path})
     conn.close()
+    assert members, (
+        f"slice {slice_name!r}: no piece in {discovery.name} carries a core device, so the "
+        f"mine would write an empty schedule and report success")
     out_dir.mkdir(parents=True, exist_ok=True)
-    summary: list[str] = []
-    for type_name in sorted(by_type):
-        out = out_dir / f"{type_name}.yaml"
-        out.write_text(emit(type_name, by_type[type_name]), encoding="utf-8")
-        summary.append(f"  {type_name:22s} {len(by_type[type_name]):2d} pieces -> {_shown(out)}")
-    return summary
+    out = out_dir / f"{slice_name}.yaml"
+    out.write_text(emit(slice_name, members, stamp=stamp), encoding="utf-8")
+    return [f"  {slice_name:22s} {len(members):2d} pieces -> {_shown(out)}"]
 
 
 def _shown(path: Path) -> str:

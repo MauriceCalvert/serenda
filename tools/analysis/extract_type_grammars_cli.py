@@ -9,7 +9,7 @@ import argparse
 from pathlib import Path
 from analysis.io.selection import DEFAULT_DB, default_corpus
 
-from analysis.device.extract_type_grammars import _DEFAULT_OUT_DIR, _REPO, build_grammars
+from analysis.device.extract_type_grammars import _REPO, build_grammar
 
 
 def main() -> list[str]:
@@ -20,18 +20,22 @@ def main() -> list[str]:
     ap.add_argument("--discovery", type=Path, required=True,
                     help="discovery-schema JSON (per-piece figures/devices/rules). "
                          "tools/analysis/analyse.py writes one as "
-                         "src/analysis/runs/<label>/detected_raw.json")
+                         "data/mined/<label>/detected_raw.json")
     ap.add_argument("--corpus", default=default_corpus(),
                     help="corpus dir with the (gitignored) DBs; from a worktree point at "
                          "the main checkout's corpus/")
     ap.add_argument("--db", default=DEFAULT_DB,
                     help=f"corpus DB filename (default: {DEFAULT_DB}); must be the corpus the "
                          f"--discovery was derived from, and is checked piece-by-piece")
-    ap.add_argument("--out-dir", type=Path, default=_DEFAULT_OUT_DIR,
-                    help=f"grammar output dir (default: {_DEFAULT_OUT_DIR.relative_to(_REPO)})")
+    ap.add_argument("--out-dir", type=Path, required=True,
+                    help="grammar output dir -- REQUIRED. There is no default: the old one "
+                         "named data/grammars/device_schedule/, the grammars composition "
+                         "executes at runtime, so forgetting the flag overwrote the composer.")
+    ap.add_argument("--name", required=True,
+                    help="the SLICE this discovery came from -- the grammar is named for it")
     ns = ap.parse_args()
-    return build_grammars(discovery=ns.discovery, corpus_dir=ns.corpus, db=ns.db,
-                          out_dir=ns.out_dir)
+    return build_grammar(discovery=ns.discovery, corpus_dir=ns.corpus, db=ns.db,
+                         out_dir=ns.out_dir, slice_name=ns.name)
 
 
 if __name__ == "__main__":
