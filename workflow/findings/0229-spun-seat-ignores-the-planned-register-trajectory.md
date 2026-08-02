@@ -427,7 +427,7 @@ DEVELOP span -- so the `_DEVELOP_HOME_LIFT` move is what spawned them; plus `unp
 
 ### What this leaves
 
-The residue is filed as [#0263](0263-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md):
+The residue is filed as [#0265](0265-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md):
 the register gap is the HARMONIC PLAN's root motion. (Filed first as an ANCHOR defect and
 rewritten the same day: `vHarmony` says our roots move by a fifth on 66% of bars against Bach's
 19%, and the root-motion mix predicts the register statistic on both sides with no free

@@ -47,7 +47,7 @@ cannot move the octave, so when the two bases collide the support has nothing le
 
 ## Why it is worth its own finding
 
-It is not the register trajectory (#0229) and not the anchor (#0263). Both of those are about
+It is not the register trajectory (#0229) and not the anchor (#0265). Both of those are about
 where ONE line sits over time; this is about where TWO lines sit relative to each other in ONE
 bar. A perfect answer to either of the others leaves this untouched -- which the A/B demonstrates,
 since the collision appears in the planned reading of one piece and the argmin reading of another.

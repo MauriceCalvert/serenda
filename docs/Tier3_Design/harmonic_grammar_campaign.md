@@ -224,14 +224,16 @@ layers this campaign reads cannot currently be read.
 
 ### 2.3 Committed / open
 
-* `s/figreg-trajectory` @ `65bfd0d2` (+ an uncommitted #0263 rewrite): the register trajectory,
-  the L025 deletion of `_thread_bar_octave`, `octave_seats`, 13 new checks. **Committed,
-  deliberately NOT fast-forwarded** — its behaviour is symptom-level and should be re-measured
-  after the harmonic rework, not merged before it. Its independently-good parts (the illegal
-  function gone, a crash gone, one hard error gone) do not depend on the trajectory behaviour.
+* `s/figreg-trajectory`: the register trajectory, the L025 deletion of `_thread_bar_octave`,
+  `octave_seats`, 13 new checks. **Merged to `master` on 2026-08-02** — the earlier decision to
+  hold it off the integration line is withdrawn, because its independently-good parts (the illegal
+  function gone, a crash gone, one hard error gone) do not depend on the trajectory behaviour and
+  were being held hostage by it. The caveat that survives: the trajectory's *behaviour* is
+  symptom-level, so it is to be re-measured after the harmonic rework rather than treated as
+  settled by having landed.
 * Findings: **#0229** (fix direction implemented, route refused), **#0244** (repro unchanged),
   **#0246** (climb blocked by compass arithmetic, 4 keys of 12), **#0207** (register carrier has a
-  seam and a measured ceiling), **#0263** (this campaign's diagnosis), **#0264** (the figure and
+  seam and a measured ceiling), **#0265** (this campaign's diagnosis), **#0264** (the figure and
   support octaves are chosen independently — hands can land 2 semitones apart and hold; found
   blind by Bob in BOTH readings).
 * **Ear-approved and NOT to be broken without a ruling:** the circle-of-fifths minuet
