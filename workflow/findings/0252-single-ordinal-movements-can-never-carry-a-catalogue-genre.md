@@ -71,7 +71,33 @@ that genre is not a multi-movement container** — precisely "a single-movement 
 is its movement's genre". So the ruling exists at the interpret layer and is absent at
 `tMovement.genre`, which is the addressable one.
 
-## Fix direction (NOT applied — needs an operator ruling and a rebuild)
+## OPERATOR RULING 2026-08-02 — rule 2, work-genre inheritance
+
+**Rule 2 is adopted.** A file planning exactly one movement, where the catalogue divides
+the work into no movements, takes the work's genre unless that genre is a container. No
+new catalogue records.
+
+The reasoning that decided it, recorded so it is not re-litigated:
+
+* **Rule 1's extra reach is illusory.** Rule 2 misses 41 movements — but 20 are containers,
+  which rule 1 must refuse too, and 21 have no work genre, so rule 1 reaches them only by
+  hand-authoring a genre that does not exist yet. Authoring the WORK genre instead lets
+  rule 2 carry it: one edit rather than two. Rule 1 buys no reach that rule 2 lacks.
+* **L017 decides the tie.** Rule 1's 227 records "assert nothing the work genre does not
+  already say" — duplicating a fact, against single-source-of-truth. Rule 2 propagates it.
+* **The rule already exists one layer up.** `interpret_occasion.occasion` falls back to the
+  work's genre where that genre is not a container. Rule 2 moves an already-ruled behaviour
+  to the addressable column; rule 1 would build a parallel mechanism beside it.
+
+**The accepted risk, stated plainly:** rule 2's safety is a DENYLIST (`_CONTAINERS`), where
+rule 1's would have been an allowlist. A container genre missing from that list means a
+multi-movement work in one unsplit file silently inherits a wrong genre. This is why the
+ordering constraint is real rather than bureaucratic:
+**[#0261](0261-interpret-occasion-splits-compound-work-genres.md) must land BEFORE this**,
+or its 88 silent interpretation mislabels become a `--genre prelude` slice containing
+fugues. The three reject fixtures below are the other half of that guard.
+
+## Fix direction (RULED: rule 2 — above; needs #0261 first, then the single rebuild)
 
 The discriminator the refusal needs is already in `plan_file`'s hands: it receives
 `catalogue_movements` and already computes `divided=bool(catalogue_movements)` for the key
