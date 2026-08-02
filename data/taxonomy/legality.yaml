@@ -74,7 +74,11 @@ forms:
   # The device ISA owns the surface (figure families per device), so the idiom is a brief
   # default only -- broken_chord, mirroring baroque_grammar.
   device_schedule:
-    legal_idioms: [broken_chord]
+    # `scalar` joined broken_chord on 2026-08-02, on mined evidence rather than taste: over
+    # BWV 772-786 the figure mine counted F.scale in 13 of 15 movements across 406 voice-bar
+    # cells, against F.arpeggio's 216. A form whose only legal idiom is broken_chord cannot
+    # describe a repertoire whose commonest figure is a run.
+    legal_idioms: [broken_chord, scalar]
   # The fortspinnung Form (fortspinnung_circle_of_fifths.md, design v2): a
   # circle-of-fifths spun-cell Form (HEAD Vordersatz -> descending-fifths WHEEL ->
   # cadence). Its cell comes from the SUBJECT generator, not an idiom figure engine, so
@@ -111,7 +115,11 @@ occasions:
   concerto:  {group: free, default_form: ritornello, legal_forms: [ritornello], preset: bwv1054}
 
   # --- imitative ------------------------------------------------------------
-  invention: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
+  # `device_schedule` joined the invention's legal forms on 2026-08-02, when the mined
+  # schedule stopped being one of five PRELUDE types and became the slice's own grammar
+  # (data/grammars/device_schedule/inventions.yaml, mined from BWV 772-786). `imitative`
+  # stays the DEFAULT: it is the shipped, ear-tested route (data/genres/invention.yaml).
+  invention: {group: imitative, default_form: imitative, legal_forms: [imitative, device_schedule], default_idiom: dialogue}
   fugue:     {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   fughetta:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   ricercar:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}

@@ -1,0 +1,39 @@
+name:                invention_schedule
+# The two-part Invention on the DEVICE-SCHEDULE form, driven by the schedule mined from all
+# fifteen (BWV 772-786) -- data/grammars/device_schedule/inventions.yaml, mined 2026-08-02
+# from canonical.db and carrying its own slice + corpus stamp. The first genre whose grammar
+# is named for the SLICE it came from rather than for one of five prelude types.
+#
+# It does NOT replace data/genres/invention.yaml, which is the shipped, ear-tested route on
+# the imitative Form and stays the occasion's default. This is a second reading of the same
+# repertoire through a different Form; the ear decides whether it is worth keeping.
+occasion:            invention
+form:                device_schedule
+# scalar, not broken_chord: the figure mine counted F.scale in 13 of 15 movements across 406
+# voice-bar cells, against F.arpeggio's 216. The running line is a scale far more often than
+# a chord, and the form's legal_idioms were widened for that measurement.
+idiom:               scalar
+schedule_type:       inventions
+schedule_lambda:     1.0
+# ONE cadence in 12 of the 15 movements, always the last bar, and no piece punctuated before
+# 81% of its span. Continuous flow here is what the corpus states, not a preference.
+continuous_flow:     true
+humanisation_intensity: 0.4
+default_affect:      Freude
+# 8 of 15 are in 4/4 (3/8 x3, 3/4 x2, 9/8, 12/8). The schedule encodes device ORDER and is
+# metre-agnostic, so this takes the majority; the compound-metre members are a separate ear
+# question, not a limitation of the grammar.
+metre:               [4, 4]
+# Two co-equal lines: imitation degree 0.708, bass-sustain 0.032, and D.trade (carrier swap)
+# in 15 of 15. Neither hand accompanies -- there is no accompaniment idiom in this set.
+voice_count:         2
+harmonic_rhythm:     bar
+# Median 32 bars across the fifteen (range 21-62).
+scope:               medium
+opening_octave:      4
+# The measured arc, from the form dossier's cadence_tonal lens: major-key movements run
+# tonic -> dominant -> supertonic/submediant/mediant minors -> subdominant -> home; minor-key
+# ones tonic -> dominant minor and/or relative major -> flat side -> home. Home is regained
+# late in both, between 62% and 88% of the span (median ~76%).
+development_journey_major: [V, vi, ii, IV]
+development_journey_minor: [v, III, iv]
