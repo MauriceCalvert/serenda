@@ -201,6 +201,14 @@ def plan_file(*, parse: SourceParse, name: SourceName, work_id: int | None,
             f"an integer, so this file's position cannot be recorded without inventing "
             f"one -- and an invented ordinal would join it to another movement's "
             f"catalogue title"))
+    if name.multi_position:
+        return FileReject(path=parse.path, kind=FILE_UNPOSITIONED, detail=(
+            f"the filename names SEVERAL movements ({name.multi_position!r}), so it "
+            f"states more than one position while tMovement.ordinal holds one integer "
+            f"(#0254). The former behaviour claimed no ordinal at all and fell through "
+            f"to 'single' at ordinal 1, making ordinal 1 a dumping ground that collides "
+            f"with the work's real first movement -- name the constituent movements' own "
+            f"files, or split this one"))
     track_zero = next((c.name for c in parse.chunks if c.number == _TRACK_ZERO), "")
     claim = read_track_name(track_zero)
     matches = claim.number is not None and claim.number.lower() == catalog_number.lower()

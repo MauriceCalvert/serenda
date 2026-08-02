@@ -134,3 +134,20 @@ def empty_exclusions(tmp_path) -> str:
     with open(path, "w", encoding="ascii") as handle:
         handle.write("exclusions: []\n")
     return path
+
+
+def catalogue_path(tmp_path) -> str:
+    """A two-movement BWV 781 record set, written where certify invariant 15 reads it.
+
+    TWO movements rather than one, and that is the fixture's point rather than a detail:
+    `is_complete` requires n > 1 (a lone `ordinal: 1` names a position, not a count --
+    #0252's argument moved to the catalogue side), so a one-record catalogue would make
+    invariant 15d unreachable and its reject fixture would pass vacuously.
+    """
+    path = str(tmp_path / "catalogue.yaml")
+    with open(path, "w", encoding="ascii") as handle:
+        handle.write("- catalog: BWV\n  number: '781'\n  title: Invention\n"
+                     "  section: keyboard\n  movements:\n"
+                     "  - ordinal: 1\n    title: Invention\n"
+                     "  - ordinal: 2\n    title: Second\n")
+    return path

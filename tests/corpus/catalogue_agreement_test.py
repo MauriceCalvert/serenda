@@ -38,10 +38,29 @@ def check_an_encoded_ordinal_the_catalogue_does_not_name_is_reported() -> None:
 
 
 def check_a_movement_count_that_disagrees_with_the_corpus_is_rejected() -> None:
-    """The count case stated as a count: one record against forty-six encoded movements
-    (BWV 988). The rule must refuse it rather than reporting 45 movements with no genre."""
+    """The count case stated as a count: two records against forty-six encoded movements.
+    The rule must refuse it rather than reporting 44 movements with no genre."""
+    found = _found({(_BWV, "988"): (1, 2)}, {(_BWV, "988"): tuple(range(1, 47))})
+    assert len(unnamed(found)) == 44
+
+
+def check_a_lone_record_is_not_a_complete_enumeration() -> None:
+    """REJECT fixture for the `n > 1` clause, and BWV 988 is the case that produced it.
+
+    The catalogue names ONE movement of the Goldberg Variations, its Aria. Read as a
+    complete list that says the work has one movement, and the corpus's other 45 encoded
+    ordinals all become `unnamed` -- 45 false errors burying the four real misalignments
+    #0253 names. It says no such thing: naming position 1 is not naming a count, which is
+    #0252's own argument moved to the catalogue side.
+
+    Both directions, so the clause cannot degenerate into "one record is always fine":
+    the record's own ordinal is still checked as UNENCODED where the corpus lacks it.
+    """
     found = _found({(_BWV, "988"): (1,)}, {(_BWV, "988"): tuple(range(1, 47))})
-    assert len(unnamed(found)) == 45
+    assert unnamed(found) == ()
+    assert found == ()
+    absent = _found({(_BWV, "988"): (1,)}, {(_BWV, "988"): (2,)})
+    assert [(d.ordinal, d.kind) for d in absent] == [(1, UNENCODED)]
 
 
 def check_an_ordinal_the_corpus_does_not_encode_is_legal() -> None:
@@ -71,10 +90,10 @@ def check_an_enumerated_work_the_corpus_does_not_hold_reports_only_unencoded() -
 def check_the_same_number_under_two_catalogues_is_two_works() -> None:
     """BWV 113 and BWV Anh 113 are different works (E1), so an ordinal held under one must
     not satisfy the other."""
-    found = _found({(_BWV, "113"): (1,), ("BWV Anh", "113"): (1,)},
-                   {("BWV Anh", "113"): (1, 2)})
+    found = _found({(_BWV, "113"): (1, 2), ("BWV Anh", "113"): (1, 2)},
+                   {("BWV Anh", "113"): (1, 2, 3)})
     assert [(d.catalog, d.ordinal, d.kind) for d in found] == [
-        (_BWV, 1, UNENCODED), ("BWV Anh", 2, UNNAMED)]
+        (_BWV, 1, UNENCODED), (_BWV, 2, UNENCODED), ("BWV Anh", 3, UNNAMED)]
 
 
 def check_a_sparse_enumeration_claims_only_what_it_names() -> None:
@@ -88,12 +107,14 @@ def check_a_sparse_enumeration_claims_only_what_it_names() -> None:
     assert [(d.ordinal, d.kind) for d in found] == [(17, UNENCODED)]
 
 
-def check_completeness_is_contiguity_from_one() -> None:
+def check_completeness_is_contiguity_from_one_over_more_than_one() -> None:
     """The discriminator, pinned on its own: `ordinal` IS the position in the work (E2), so
-    a set covering every position up to its own maximum is claiming to be the whole list."""
+    a set covering every position up to its own maximum, and covering MORE THAN ONE, is
+    claiming to be the whole list. One record names a position and no count."""
     assert is_complete((1, 2, 3))
     assert is_complete((3, 1, 2))          # order of authoring is not a fact
-    assert is_complete((1,))
+    assert is_complete((1, 2))             # the smallest genuine claim about a count
+    assert not is_complete((1,))           # names movement 1, not "the work has one"
     assert not is_complete((2, 3))         # no ordinal 1 -- starts mid-work
     assert not is_complete((1, 2, 4))      # a gap -- movement 3 is unstated
 

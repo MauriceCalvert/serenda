@@ -68,6 +68,13 @@ marker_junk:
   - "(?i)^untitled"
   - "(?i)copyright"
   - "(?i)^track\\s*\\d*$"
+  # A TRANSCRIBER'S EMAIL ADDRESS is not a movement heading (#0253 section 5). Seven
+  # movements carry one as their title today: BWV 537/5 'email - hotjuggle@hotmail.com'
+  # (3,471 notes -- the whole Fantasia and Fugue in one window, sitting beside the two
+  # real movements) and six rows titled 'dalmojr@magiclink.com.br' under BWV 619 and 626.
+  # Measured over the corpus's whole marker namespace: this matches those texts and
+  # nothing that is a plausible movement label.
+  - "\\S+@\\S+\\.\\S+"
 
 # tEvent kinds that may carry a movement LABEL (operator ruling 2026-07-28). The
 # merged source sweep found movement labels on FOUR meta channels, not one: reading

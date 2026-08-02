@@ -20,7 +20,8 @@ from dataclasses import dataclass
 
 
 from corpus.tools.canonical.foreign_names import foreign_key, foreign_number
-from corpus.tools.canonical.ordinal_names import descriptive_ordinal
+from corpus.tools.canonical.ordinal_names import (descriptive_ordinal,
+                                                  names_several_movements)
 
 _BWV_FILE = re.compile(r"^bwv(\d+)([a-z]?)(?:_(\d+))?$", re.IGNORECASE)
 _PARENS = re.compile(r"\([^)]*\)")
@@ -37,7 +38,13 @@ _BWV_STYLE_WIDTH = 4          # 4-digit number: the letter is a variant, not a m
 # and it is not an integer movement ordinal. POP D3 rules sub-movement letters residue;
 # what changes under E10 is that the residue can no longer hide in the unsegmented
 # report, because an unsegmented file is now a file with one movement. 53 files.
-_SUB_POSITION = re.compile(r"^\s*(\d+[a-z])\b", re.IGNORECASE)
+# The second alternative is a RUN of sub-movement letters standing as the whole segment
+# -- BWV 245's '16abcde' and '21abcedf', the St John Passion's five- and six-part
+# turba complexes written as one file (#0254). It is anchored to the segment's END rather
+# than written `\d+[a-z]+\b`, because the loose form also matches ordinal words like
+# '1er Menuet' and would refuse real music; measured over every source path, the tight
+# form newly refuses exactly those two files and nothing else.
+_SUB_POSITION = re.compile(r"^\s*(\d+[a-z])\b|^\s*(\d+[a-z]{2,})\s*$", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -64,6 +71,12 @@ class SourceName:
     shift_group: str             # works whose _00 forces a +1 shift share this key
     span: str = ""               # a BWV RANGE and no work key: the file spans works (E4)
     sub_position: str = ""       # a SUB-movement letter ('4a.Sarabande') -- POP D3
+    # The segment names SEVERAL movements ('30.Aria ...; 31.Recitative ...'). Carried
+    # rather than left as a silent "no ordinal" (#0254): the file states positions 30 AND
+    # 31, and `tMovement.ordinal` holds one integer, so the loader must refuse it exactly
+    # as it refuses a sub-movement letter. Before this it fell through to `single` at
+    # ordinal 1, making ordinal 1 a dumping ground that collides with the real movement 1.
+    multi_position: str = ""
 
 
 
@@ -93,6 +106,11 @@ def _parse_bwv_style(*, path: str, stem: str, match: re.Match[str],
                       if suffix is not None else "")
 
 
+def _sub_text(found: re.Match[str]) -> str:
+    """The sub-movement position, whichever of `_SUB_POSITION`'s two alternatives fired."""
+    return found.group(1) or found.group(2)
+
+
 def _work_key(stem: str) -> tuple[str, str] | None:
     """Last BWV token outside parentheses, ranges and Anh spans (POP section 1b)."""
     for candidate in (_PARENS.sub(" ", stem), stem):
@@ -111,12 +129,14 @@ def _parse_descriptive(*, path: str, stem: str,
         tail=tail, word_ordinals=rules.word_ordinals, confidence=rules.confidence)
     key = _work_key(stem)
     sub = _SUB_POSITION.match(tail) if ordinal is None else None
+    multi = tail if ordinal is None and names_several_movements(tail) else ""
     if key is not None:
         number, letter = key
         return SourceName(path=path, catalog=_BWV, number=number, letter=letter,
                           ordinal=ordinal, authority=authority, confidence=confidence,
                           title=tail, shift_group="",
-                          sub_position="" if sub is None else sub.group(1))
+                          sub_position="" if sub is None else _sub_text(sub),
+                          multi_position=multi)
     found = foreign_key(stem)
     if found is None:
         # A range is normally a collection PREFIX and is stripped, because the file also

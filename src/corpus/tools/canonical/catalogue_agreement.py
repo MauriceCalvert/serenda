@@ -47,8 +47,30 @@ UNENCODED = "unencoded"    # the catalogue names it, the corpus does not hold it
 
 
 def is_complete(ordinals: tuple[int, ...]) -> bool:
-    """Does this record set claim to be the work's WHOLE movement list? 1..n with no gap."""
-    return sorted(ordinals) == list(range(1, len(set(ordinals)) + 1))
+    """Does this record set claim to be the work's WHOLE movement list? 1..n with no gap,
+    and n > 1.
+
+    The `n > 1` clause is #0252's own argument moved to the catalogue side: **naming
+    position 1 is not naming a count.** A lone `ordinal: 1` record says "the work's first
+    movement is the Aria"; it does not say the work has one movement, any more than
+    `ordinal_authority = 'single'` says a file's window is movement 1. Without the clause
+    every work whose catalogue names only its opening movement reads as completely
+    enumerated, and both consumers of this predicate then go wrong in opposite
+    directions -- measured, on the same work:
+
+      * the AGREEMENT gate reported BWV 988's encoded ordinals 2..47 as 46 `unnamed`
+        errors, burying the four real misalignments under them;
+      * `file_plan._expected_movements` would have derived `expected = 1` for BWV 988 and
+        `plan_marker_windows` would then have REFUSED the Goldberg's own whole-work file
+        -- 47 marker windows against an attested 1 -- collapsing the entire work to a
+        single unsegmented movement.
+
+    Measured over the 2026-08-02 catalogue: 160 works enumerate completely and exactly
+    TWO of them do so with one record (BWV 561, BWV 988), so the clause costs the check
+    nothing it was usefully saying.
+    """
+    return len(set(ordinals)) > 1 and sorted(ordinals) == list(
+        range(1, len(set(ordinals)) + 1))
 
 
 @dataclass(frozen=True)

@@ -32,6 +32,14 @@ when its layer has not been written -- a canonical DB before decoration is a rea
     inv 11 field discipline: every column of every table, declared and checked
     inv 13 decoration coherence: the Tier-1 layer agrees with the notes beneath it
     inv 14 interpretation coherence: the Tier-2 layer agrees with Tier 1
+    inv 15 ordinal identity: does a movement's ordinal index its work? (0253/0254)
+
+inv 15 is the newest and its own existence is the finding. Certify was GREEN with a
+foreign work admitted under BWV 988's number, a five-note "Prelude" preferred over a
+1,690-note one, and a transcriber's email address standing as a movement -- every one of
+them internally consistent, so no other invariant could see them. It needs the CATALOGUE
+as well as the DB (one of its four checks compares a file's marker windows against the
+movement count the catalogue attests), which is why `certify` takes a catalogue path.
 
 They keep their own numbers rather than being renumbered into a run of 1..13. A number
 here is an IDENTITY -- the messages, the tests and the operator's notes all cite it -- and
@@ -53,6 +61,7 @@ from corpus.tools.canonical.canonical_constants import (DURATION_DOUBT_MAX, JUNK
 from corpus.tools.canonical.canonical_dbio import connect_ro
 from corpus.tools.canonical.certify_decoration import check_decoration
 from corpus.tools.canonical.certify_fields import check_fields
+from corpus.tools.canonical.certify_identity import check_identity
 from corpus.tools.canonical.certify_interpret import check_interpretation
 from corpus.tools.canonical.certify_register import displaced_readings
 from corpus.tools.canonical.certify_types import CertifyResult, Violation
@@ -62,7 +71,8 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("canonical_certify")
 
 
-def certify(*, db_path: str, sources_dir: str, exclusions_path: str) -> CertifyResult:
+def certify(*, db_path: str, sources_dir: str, exclusions_path: str,
+            catalogue_path: str) -> CertifyResult:
     conn = connect_ro(db_path)
     excluded = _excluded(exclusions_path)
     violations: list[Violation] = []
@@ -80,6 +90,12 @@ def certify(*, db_path: str, sources_dir: str, exclusions_path: str) -> CertifyR
         found, said = layer(conn)
         violations += found
         reports += said
+    # Not in the loop above: it is not a LAYER gate (it needs no absent/present branch --
+    # ordinals are written by the load pass, so they are always there) and it takes the
+    # catalogue as a second input, so it does not share that signature.
+    found, said = check_identity(conn, catalogue_path=catalogue_path)
+    violations += found
+    reports += said
     conn.close()
     return CertifyResult(violations=tuple(violations), reports=tuple(reports))
 

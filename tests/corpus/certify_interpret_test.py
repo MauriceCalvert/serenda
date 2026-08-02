@@ -12,7 +12,8 @@ before it is a real state.
 """
 from __future__ import annotations
 
-from certify_fixture import build_decorated, build_interpreted, empty_exclusions
+from certify_fixture import (build_decorated, build_interpreted,
+                             catalogue_path, empty_exclusions)
 from corpus.tools.canonical.canonical_certify import certify
 from corpus.tools.canonical.certify_interpret import _CORPUS_WIDE, _MOVEMENT_KEYED
 from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES
@@ -22,7 +23,8 @@ def _run(tmp_path, conn, db_path, sources):
     conn.commit()
     conn.close()
     return certify(db_path=db_path, sources_dir=sources,
-                   exclusions_path=empty_exclusions(tmp_path))
+                   exclusions_path=empty_exclusions(tmp_path),
+                   catalogue_path=catalogue_path(tmp_path))
 
 
 def _rejects(tmp_path, statements: tuple[str, ...], *, phrase: str,

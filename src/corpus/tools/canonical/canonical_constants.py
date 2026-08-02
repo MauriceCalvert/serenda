@@ -108,8 +108,37 @@ KEY_AUTHORITIES = (KEY_AUTHORITY_CATALOGUE, KEY_AUTHORITY_MIDI, KEY_AUTHORITY_NO
 # Why one movement of a (work, ordinal) set is the preferred reading (E14). Ordered as
 # selection applies them; `path_order` writes its own reason rather than borrowing
 # `quantise_quality`, which would claim quality decided a tie quality did not break.
-PREFERENCE_REASONS = ("operator", "only_file", "stated_ordinal", "quantise_quality",
-                      "named_source", "path_order")
+PREFERENCE_REASONS = ("operator", "only_file", "stated_ordinal", "substantial",
+                      "quantise_quality", "named_source", "path_order")
+
+# IDENTITY BEFORE QUALITY, second half (#0253/#0254). `stated_ordinal` asks whether a
+# candidate's POSITION was stated; this asks whether the candidate is the movement's
+# music at all. A window holding a tenth of what a sibling holds at the same (work,
+# ordinal) is a FRAGMENT, not a rival reading, and `quantise_quality` cannot see that --
+# a five-note marker window quantises perfectly, which is how BWV 995's "Prelude" came to
+# be five notes and the Goldberg's Aria thirty-two notes of a canon from another work.
+#
+# ONE ORDER OF MAGNITUDE, which is #0254's own criterion, and the boundary is measured
+# rather than chosen: over the 505 multi-candidate sets of the 2026-08-02 corpus, this
+# floor moves 11 sets and every one is a defect named in #0253 or #0254 (BWV 988 x5,
+# 995 x2, 248 x2, 1079, 596). The nearest LEGITIMATE case is BWV 813's Allemande, whose
+# two encodings differ 2.01x because one writes its repeat out -- a factor of five clear
+# of the floor. A 25% floor swallows it, and SPEC section 14 forbids exactly that: a
+# written-out repeat must not read as a different movement.
+#
+# This is a THRESHOLD, not an order. "Longer is better" is what section 14 refuses; "a
+# tenth of the music is not the same music" is a statement about identity, and it is
+# projected as a boolean for the same reason `ordinal_stated` is.
+SUBSTANTIAL_SHARE_MIN = 0.10
+
+# The certify gate's floor for the same property, and it is DELIBERATELY not the same
+# number. Certify asks a weaker question -- may a preferred movement hold under this
+# share of a REJECTED sibling's notes? -- and the answer must stay true where
+# `stated_ordinal` legitimately prefers a small candidate: a per-movement file's 416-note
+# Allemande beating a 9,065-note whole-suite file (BWV 815/1, 4.6%) is the #0239 fix
+# working, not a fault. Measured: at 1% exactly BWV 995/1 and /2 violate it and nothing
+# else does, which is what the finding states.
+PREFERRED_SHARE_MIN = 0.01
 
 # The two recognition grids per whole note: coarse = 2^8*3*5 (binary to 1/256 +
 # triplets + quintuplets), fine adds one factor of 2 and of 3 (nested triplets). An

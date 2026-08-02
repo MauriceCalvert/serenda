@@ -30,6 +30,18 @@ _MULTI_WORD = re.compile(r";\s*\w+\s+\d")        # 'Contrapunctus 1; Contrapunct
 Claim = tuple[int | None, str, float]
 
 
+def names_several_movements(tail: str) -> bool:
+    """Does this final segment name MORE THAN ONE movement ('1.Sinfonia; 8.Chorus')?
+
+    Public because two callers need the same answer and a second copy of these two
+    patterns would be a second source of truth (#0254). `descriptive_ordinal` uses it to
+    withhold an ordinal; `source_names` uses it to say WHY none was claimed, so the
+    loader can refuse the file instead of defaulting it to ordinal 1 -- which is how
+    ordinal 1 became a dumping ground colliding with the real movement 1.
+    """
+    return _MULTI_HEAD.match(tail) is not None or _MULTI_WORD.search(tail) is not None
+
+
 def descriptive_ordinal(*, tail: str, word_ordinals: tuple[tuple[re.Pattern[str], int],
                                                            ...],
                         confidence: dict[str, float]) -> Claim:
@@ -40,7 +52,7 @@ def descriptive_ordinal(*, tail: str, word_ordinals: tuple[tuple[re.Pattern[str]
     numeric-branch-only guard would let the word-ordinal loop claim the first number as
     if it stood alone.
     """
-    if _MULTI_HEAD.match(tail) is not None or _MULTI_WORD.search(tail) is not None:
+    if names_several_movements(tail):
         return None, "", 0.0
     head = _ORDINAL_HEAD.match(tail)
     if head is not None and _OWN_BWV.search(tail) is None:

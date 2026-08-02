@@ -41,6 +41,10 @@ DECORATION_INVARIANT: int = 13
 # The Tier-2 interpretation layer's, for the same reason: `certify_interpret`
 # split its harmonic gates out and both halves raise under it.
 INTERPRETATION_INVARIANT: int = 14
+# Ordinal identity (findings 0253/0254): does a movement's ordinal index its work? Here
+# beside the other two for the same reason -- `certify_identity` raises it from four
+# separate checks, and `Violation`, which takes it, is defined in this module.
+IDENTITY_INVARIANT: int = 15
 
 
 def scalar(conn: sqlite3.Connection, sql: str) -> int:

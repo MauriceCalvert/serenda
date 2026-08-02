@@ -22,6 +22,7 @@ from __future__ import annotations
 import os
 
 from canonical_fixture import RAN_AT, make_file, off, on
+from certify_fixture import catalogue_path
 from certify_reject_fixture import _broken, _corpus, _run
 from corpus.tools.canonical.canonical_certify import certify
 
@@ -35,7 +36,8 @@ def check_a_sound_corpus_certifies_green(tmp_path) -> None:
 def check_inv1_rejects_a_source_neither_loaded_nor_refused(tmp_path) -> None:
     db_path, sources, exclusions = _corpus(tmp_path)
     make_file(os.path.join(sources, "bwv0782.mid"), tracks=[[on(60), off(60, t=480)]])
-    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions)
+    result = certify(db_path=db_path, sources_dir=sources, exclusions_path=exclusions,
+                     catalogue_path=catalogue_path(tmp_path))
     assert _broken(result, 1)
 
 

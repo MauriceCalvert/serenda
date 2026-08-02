@@ -56,6 +56,23 @@ def check_junk_markers_never_open_a_window() -> None:
     assert [m.text for m in kept] == ["Allemande"]
 
 
+def check_a_transcribers_email_never_opens_a_window() -> None:
+    """REJECT fixture for #0253 section 5, verbatim from the corpus: BWV 537's marker file
+    carries 'email - hotjuggle@hotmail.com', which opened a 3,471-note window holding the
+    whole Fantasia AND Fugue beside the two real movements, and BWV 619/626 carry
+    'dalmojr@magiclink.com.br'. A MIDI text event holding a transcriber's address was read
+    as a movement label and then as a movement.
+
+    Both directions: a heading that merely CONTAINS an '@' is a heading, so the filter
+    cannot degenerate into banning the character."""
+    markers = (MarkerRow(at_tick=0, text="email - hotjuggle@hotmail.com"),
+               MarkerRow(at_tick=100, text="dalmojr@magiclink.com.br"),
+               MarkerRow(at_tick=200, text="Aria @ 4 voci"),
+               MarkerRow(at_tick=300, text="Fuga"))
+    kept = usable_markers(markers, rules=_rules())
+    assert [m.text for m in kept] == ["Aria @ 4 voci", "Fuga"]
+
+
 def check_one_marker_is_a_label_not_a_boundary() -> None:
     name = SourceName(path="x.mid", catalog="BWV", number="806", letter="",
                       ordinal=None, authority="", confidence=0.0, title="",

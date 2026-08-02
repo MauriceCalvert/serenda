@@ -31,7 +31,8 @@ from dataclasses import dataclass
 
 import yaml
 
-from corpus.tools.canonical.canonical_constants import UNATTESTED_ORDINAL
+from corpus.tools.canonical.canonical_constants import (SUBSTANTIAL_SHARE_MIN,
+                                                        UNATTESTED_ORDINAL)
 from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.movement_quality import MovementQuality
 from corpus.tools.canonical.selection_engine import choose, load_rules
@@ -49,9 +50,11 @@ PIN_REASON = "operator"
 # vanish without a word -- the exact failure that assert exists to prevent.
 _QUALITY = ("notes", "actuators", "grid_class", "onsets_displaced", "duration_doubt",
             "metre_reliable", "onset_dispersion", "nonbinary_durations", "is_junk")
-# ...plus `ordinal_stated`, projected in `_candidates` from tMovement rather than from the
-# quality vector, because it is a fact about the movement's IDENTITY and not about how
-# well it was typeset.
+# ...plus `ordinal_stated` and `substantial`, projected in `_candidates` rather than taken
+# from the quality vector, because both are facts about the movement's IDENTITY and not
+# about how well it was typeset. `substantial` is the only one that cannot be computed
+# from the candidate alone: it is a comparison WITHIN the set, so it is filled after the
+# roster is built (#0253/#0254).
 
 
 @dataclass(frozen=True)
@@ -151,7 +154,19 @@ def _candidates(conn: sqlite3.Connection, *, members: list[tuple[int, str]],
         f"(junk_notes/notes > JUNK_MAX). The preferred movement must be non-junk, so "
         f"certify would reject this build. Pin a clean file, or take the junk criterion "
         f"to the operator -- do not weaken the gate here.")
-    return [c for c in candidates if not c["is_junk"]]
+    return _with_substance([c for c in candidates if not c["is_junk"]])
+
+
+def _with_substance(candidates: list[dict]) -> list[dict]:
+    """Fill each candidate's `substantial` flag -- the within-set identity fact (#0253).
+
+    Measured AFTER the junk filter, so a junk candidate holding the most notes cannot
+    make every clean sibling read as a fragment. The largest candidate always passes by
+    construction, so the rule can never empty a set.
+    """
+    largest = max((int(c["notes"]) for c in candidates), default=0)
+    floor = largest * SUBSTANTIAL_SHARE_MIN
+    return [dict(c, substantial=int(int(c["notes"]) >= floor)) for c in candidates]
 
 
 def _write_winner(conn: sqlite3.Connection, *, members: list[tuple[int, str]],

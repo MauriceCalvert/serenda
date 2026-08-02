@@ -30,6 +30,9 @@ set ROOT=%~dp0..\..
 set DB=%ROOT%\corpus\canonical.db
 set PY=%ROOT%\.venv\Scripts\python.exe
 set RULES=%ROOT%\src\corpus\tools\canonical\source_exclusions.yaml
+REM Certify invariant 15 reads the SAME catalogue the load pass did: its fourth check
+REM compares a file's marker windows against the movement count the catalogue attests.
+set CATALOGUE=%ROOT%\docs\Tier6_Reference\bach_catalogue.yaml
 
 if not exist "%PY%" (
     echo FATAL: no venv in this checkout -- "%PY%" does not exist.
@@ -42,7 +45,7 @@ echo === build: load + quantise + quality + select + views + decorate + interpre
 if errorlevel 1 goto :failed
 
 echo === certify (MANDATORY gate -- runs LAST, read-only) ===
-"%PY%" "%~dp0canonical_certify_cli.py" --db "%DB%" --sources "%SOURCES%" --exclusions "%RULES%"
+"%PY%" "%~dp0canonical_certify_cli.py" --db "%DB%" --sources "%SOURCES%" --exclusions "%RULES%" --catalogue "%CATALOGUE%"
 if errorlevel 1 goto :failed
 
 echo BUILD GREEN: %DB%

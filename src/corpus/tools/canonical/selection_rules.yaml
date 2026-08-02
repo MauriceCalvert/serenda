@@ -42,6 +42,31 @@ rules:
     keys:
       - {column: ordinal_stated, order: desc}
 
+  # IDENTITY BEFORE QUALITY, second half (#0253/#0254). `stated_ordinal` asks whether the
+  # candidate's POSITION was stated; this asks whether the candidate is the movement's
+  # music at all. `substantial` is 0 where the candidate holds under
+  # canonical_constants.SUBSTANTIAL_SHARE_MIN of the largest note count in its own set --
+  # one order of magnitude, which is #0254's own criterion, measured against the corpus.
+  #
+  # It ranks BELOW stated_ordinal on purpose, and that order is load-bearing rather than
+  # cosmetic: a per-movement file's 416-note Allemande legitimately beats a 9,065-note
+  # whole-suite file (BWV 815/1), which is the #0239 fix, and a substance rule placed
+  # above it would undo exactly that. It ranks ABOVE quantise_quality for the reason
+  # #0239 gives for stated_ordinal -- a five-note marker window quantises perfectly, so
+  # typesetting quality is being asked to arbitrate between candidates that are not the
+  # same music. Measured over the 2026-08-02 corpus: 11 sets change hands and every one
+  # is a defect named in #0253 or #0254 -- the Goldberg Aria (32 notes of a canon from
+  # BWV 1087 beating 2,108 notes of the Aria), BWV 995's five-note "Prelude" and
+  # four-note "Allemande", two BWV 248 recitative/aria collisions.
+  #
+  # This is NOT "longer is better", which SPEC section 14 forbids: it is a threshold, and
+  # the nearest legitimate case (BWV 813's Allemande, whose two encodings differ 2.01x
+  # because one writes its repeat out) sits a factor of five clear of it.
+  - reason: substantial
+    kind: ranked
+    keys:
+      - {column: substantial, order: desc}
+
   # The quality vector, in the order SPEC section 6 argues for: grid provenance first
   # (it says how the source was typeset), then how much repair the encoding needs, then
   # whether its metre survived, then the gate tool, then where the expression lives.

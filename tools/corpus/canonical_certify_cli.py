@@ -20,9 +20,14 @@ def main() -> int:
     parser.add_argument("--db", required=True)
     parser.add_argument("--sources", required=True)
     parser.add_argument("--exclusions", required=True)
+    # Invariant 15's fourth check compares a file's marker windows against the movement
+    # count the catalogue attests, so the gate reads the same catalogue the loader did.
+    # Required rather than defaulted: certifying against a DIFFERENT catalogue than the
+    # build used would report a segmentation fault that is really a catalogue mismatch.
+    parser.add_argument("--catalogue", required=True)
     args = parser.parse_args()
     result = certify(db_path=args.db, sources_dir=args.sources,
-                     exclusions_path=args.exclusions)
+                     exclusions_path=args.exclusions, catalogue_path=args.catalogue)
     for line in result.reports:
         logger.info("report: %s", line)
     for violation in result.violations:

@@ -75,6 +75,51 @@ def check_a_sub_movement_letter_is_refused_rather_than_given_ordinal_one() -> No
     assert "4a" in reject.detail
 
 
+def check_a_lettered_run_is_a_sub_movement_position_too() -> None:
+    """REJECT, #0254: the St John Passion's turba complexes are written as '16abcde' and
+    '21abcdef' -- five and six sub-movements in one file. `\\d+[a-z]\\b` cannot see them
+    (the boundary fails between 'a' and 'b'), so both landed at ordinal 1.
+
+    The pattern's second alternative is anchored to the segment's END rather than written
+    `\\d+[a-z]+\\b`, because the loose form also matches ordinal words like '1er Menuet'
+    and would refuse real music. Measured over every source path in the corpus, the tight
+    form newly refuses exactly these two files."""
+    for stem in ("16abcde", "21abcdef"):
+        reject = _plan(f"Passion According to St. John_BWV245 - Part 2 - {stem}.mid")
+        assert isinstance(reject, FileReject), stem
+        assert reject.kind == FILE_UNPOSITIONED
+        assert stem in reject.detail
+
+
+def check_a_word_ordinal_is_not_read_as_a_sub_movement_letter() -> None:
+    """MUST NOT REJECT -- the guard that stops the rule above eating real music. '1er
+    Menuet' begins with a digit and letters and is a movement heading, not a position."""
+    plan = _plan("Suite in G_BWV822 - 1er Menuet.mid")
+    assert isinstance(plan, FilePlan)
+
+
+def check_a_filename_naming_two_movements_is_refused() -> None:
+    """REJECT, #0254: nine files name two movements ('30.Aria ...; 31.Recitative ...').
+    `descriptive_ordinal` already withheld an ordinal from them -- correctly, since they
+    state TWO positions -- but the withholding was silent, so they fell through to
+    'single' at ordinal 1 and made ordinal 1 a dumping ground colliding with the work's
+    real first movement. Measured: all nine are non-preferred today, so refusing them
+    loses no music that any consumer reads."""
+    reject = _plan("Partita No.1 in Bb_BWV825 - 1.Praeludium; 6.Gigue.mid")
+    assert isinstance(reject, FileReject)
+    assert reject.kind == FILE_UNPOSITIONED
+    assert "SEVERAL movements" in reject.detail
+
+
+def check_a_single_numbered_movement_is_still_accepted() -> None:
+    """MUST NOT REJECT: the guard that stops the compound rule swallowing the ordinary
+    ' - N.Title' form the corpus is mostly made of."""
+    plan = _plan("Partita No.1 in Bb_BWV825 - 1.Praeludium.mid")
+    assert isinstance(plan, FilePlan)
+    assert plan.movements[0].ordinal == 1
+    assert plan.movements[0].ordinal_authority == "filename"
+
+
 def check_an_unidentified_file_is_refused() -> None:
     reject = _plan("Some Piece By Somebody Else.mid", work_id=None)
     assert isinstance(reject, FileReject)
