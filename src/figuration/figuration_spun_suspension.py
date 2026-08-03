@@ -144,13 +144,21 @@ def _suspension_support(
     bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
     prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
     prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
+    max_leap: int | None = None,
 ) -> tuple[list[RawNote], int]:
-    """The spun_suspension second voice: the held support that leans into a downbeat suspension."""
+    """The spun_suspension second voice: the held support that leans into a downbeat suspension.
+
+    ``max_leap`` completes the `SecondVoice` protocol. `render_spun_span` passes the support
+    instrument's physical leap bound to every second voice (figuration_spun_gesture:128); three of
+    the four implementations took it and this one did not, so any piece routing a spun_suspension
+    span died with a TypeError at render -- deterministically, for the whole (genre, key, seed)
+    cell. `spin_bar_suspension` below has accepted and used the bound since the same commit; only
+    this adapter was missed, so the bound was also never reaching the ranking it was added for."""
     return spin_bar_suspension(
         fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
         strong_onsets=strong_beat_onsets_in_range(start=bar_start, end=bar_end, metre=metre),
         bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos, pos_midi=pos_midi,
-        raised_pcs=raised_pcs, prev_fig=prev_fig, prev_sup=prev_sup)
+        raised_pcs=raised_pcs, prev_fig=prev_fig, prev_sup=prev_sup, max_leap=max_leap)
 
 
 def _render_spun_suspension_span(
