@@ -94,18 +94,43 @@ def _voice0_by_bar(r, bars: range) -> list[tuple[int, ...]]:
 
 
 def check_prelude_arch_spin_does_not_repeat_bars_verbatim():
-    """The SPIN's descending-fifths stations RE-TILE (5 stations over a 10-bar spin), but
-    the figure must NOT emit the two cycles as byte-identical bars -- the per-bar rotation
-    alternates direction, so a station recurring 5 bars later reads differently. Falsifiable:
-    the pre-alternation build emitted bars 5-9 == bars 10-14 verbatim (the 'says it twice'
-    blemish)."""
+    """A SPIN bar must not be a pure function of its chord root: two bars on one root do not
+    render byte-identically. The corpus is the calibration -- over the 125-movement prelude
+    slice Bach writes genuinely different material at 98.67% of repeated-root bar pairs
+    (WTC-49 97.23%) and a literally identical bar at 1.16%, and 120 of the 125 movements never
+    restate a bar at all (harmonic_grammar_campaign S5.2).
+
+    **THIS CHECK IS CURRENTLY RED, IT IS CORRECT TO BE RED, AND IT IS NOT TO BE WEAKENED.**
+    The mechanism is architectural, not a blemish: a non-elaborate spun span states one
+    invariant cell per chord from a root-seated anchor (figuration_spun_cell.spin_bar_figure),
+    so the bar is a pure function of (chord root, drawn cell, seat) and equal roots give equal
+    bars by construction. The grammar emits equal roots deliberately -- prolongation is
+    first-class in Bach at 0.147, and harmonic_grammar._closing_a_loop keeps the second bar on
+    a root while refusing the third. The failing pair is bars 5 and 10, both degree 4, five
+    bars apart, which no anti-repetition rule over seven diatonic degrees in a thirteen-bar
+    span could prevent either. Three routes to per-bar variation have been measured and all
+    three are refuted (campaign S5.2 and S5.4): making the span `elaborate` leaves 18 of 44
+    adjacent pairs identical and does not reach this pair; a continuous anchor cursor doubles
+    the per-bar register move 2.00 -> 5.00; and running the cell across the barline is either
+    inert on half the mined vocabulary or unmoors 38.9% of the figure's notes from the chord
+    they sound over. The cure is one layer up, in how a bar is composed at all.
+
+    Two earlier readings of this docstring were stale and are recorded here so they are not
+    re-invented: it used to attribute the check to `STATIONS_SPIN` re-tiling five stations over
+    a ten-bar spin (those stations were deleted by the campaign's step 3, which put the spin's
+    roots on the grammar) and to a per-bar rotation that "alternates direction" (the even-bar
+    anchor reversal, deleted by operator ruling 2026-08-03 -- it was a root-independent
+    register jolt, not an arch, and it was MASKING this defect).
+
+    Falsifiable: passes the moment a spun bar carries something the chord root does not
+    determine; fails on today's build, which is the fixture."""
     r = _prelude()
-    block_a = _voice0_by_bar(r, range(5, 10))    # SPIN-A first cycle
-    block_b = _voice0_by_bar(r, range(10, 15))   # SPIN-A second cycle (same stations)
-    assert block_a != block_b, "SPIN emits its two harmonic cycles as identical bars"
-    # and no adjacent same-station pair is identical either
+    block_a = _voice0_by_bar(r, range(5, 10))    # SPIN-A, first five bars
+    block_b = _voice0_by_bar(r, range(10, 15))   # SPIN-A, next five -- each bar 5 later
+    assert block_a != block_b, "SPIN emits two five-bar windows as identical bars"
+    # and no bar equals the one exactly five bars after it either
     for a, b in zip(block_a, block_b):
-        assert a != b, f"a spin bar repeats verbatim one cycle later: {a}"
+        assert a != b, f"a spin bar repeats verbatim five bars later: {a}"
 
 
 def check_prelude_arch_seeds_draw_different_cells():

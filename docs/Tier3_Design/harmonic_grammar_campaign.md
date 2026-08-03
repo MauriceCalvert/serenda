@@ -568,7 +568,9 @@ N = statements the drawn cell fits in the bar; the sweep is `{1: 226, 2: 138, 3:
   anchor set is unchanged; augmentation halves the statements that fit and drops whole anchors, so
   it costs at N=2 and N=3. Each is free only in the regime where the bar has nothing to vary.
 
-**Why no figure-layer variation can close it.** The spun figure's bar is a pure function of (chord
+**Why no figure-layer variation can close it.** *(A third route — the cross-barline run of §8 #5 —
+was measured 2026-08-03 and is refuted too; see §5.4. This paragraph is now a RESULT, not an
+argument.)* The spun figure's bar is a pure function of (chord
 root, drawn cell, seat), and every FIGURATION bar carries exactly one grid slot, so equal roots give
 equal bars by construction. The grammar emits equal roots deliberately:
 `harmonic_grammar._closing_a_loop` refuses the THIRD bar on a root and keeps the second, because
@@ -681,6 +683,81 @@ coalesces on (root, quality), so two same-root spans MUST differ in quality). Th
 of one-root bars. **He simply composes a different bar.** Our engine tiles one invariant cell per
 chord; that is a different generative model, and no single mechanism inside it reproduces
 "different material". This is the honest statement of the gap, and it is bigger than a knob.
+
+### 5.4 · The cross-barline run measured — the THIRD route, and the figure layer is now exhausted
+
+§8 #5 named one candidate that had never been measured: *"let a long cell RUN across barlines
+instead of restarting it each bar, which would also vary the bar for free"*. It is measured, and
+**"for free" is false in every reading.** With this, all three routes ever named for giving a
+non-elaborate spun span per-bar variation are measured and refuted, and §5.2's "no figure-layer
+variation can close it" stops being an argument and becomes a result.
+
+"Run across the barline" is ambiguous, and the ambiguity is exactly where the cost hides, so three
+readings were built. `spin_bar_figure` sets `t = bar_start; s = 0` every bar; a variant is defined
+by which of those two it carries across the barline, and whether the final statement is still
+truncated at `bar_end`.
+
+| variant | cell index `k` | anchor index `s` | truncated at the bar line |
+|---|---|---|---|
+| shipped | resets | resets | yes |
+| **C1a** | CARRIES | resets | yes |
+| C1b | CARRIES | CARRIES | yes |
+| **C2** (the literal reading) | CARRIES | CARRIES | no — truncated at the SPAN end only |
+
+Same harness as §5.2 and the same predicates, re-derived independently: the 18-piece `wtc_prelude`
+sweep (C, G, D, F, Am, Em x seeds 1000/1001/1002, 30 bars), 410 spun bars re-seated with
+`figuration_spun_seat._bar_bases` and re-rendered through the production spin. Calibration is
+exact — the shipped row reproduces the emitted notes on **408 of 410** bars, the statements-per-bar
+regime reads **{1: 226, 2: 138, 3: 46}**, and the identical-pair columns read **259/280** and
+**44/44**, every one of them §5.2's own recorded figure. The new rows extend that table:
+
+| variant | reg move med | mean | N=1 | N=2 | N=3 | same-root pairs still IDENTICAL | adjacent identical |
+|---|---|---|---|---|---|---|---|
+| shipped | **2.00** | 2.49 | 2.00 | 2.00 | 2.00 | 259 / 280 | 44 / 44 |
+| **C1a** | **2.00** | 3.07 | 2.00 | **3.00** | 2.00 | 113 / 280 | 12 / 44 |
+| C1b | **3.00** | 3.93 | 3.00 | 3.00 | 3.00 | 23 / 280 | 4 / 44 |
+| **C2** | **3.50** | 3.61 | 3.00 | 4.00 | 3.00 | 2 / 280 | **0 / 44** |
+
+**C1a — the register-safe reading — fails on three counts.**
+
+* **It is not register-free, and §6's own standing check is what catches it.** The aggregate median
+  holds at 2.00, which is precisely the trap that check exists for ("measured per statements-per-bar
+  regime, not in aggregate"): at **N=2 it reads 3.00 against a shipped 2.00**, the mean rises
+  2.49 -> 3.07, and octave-scale events (a per-bar move >= 8 semitones) go **4/356 -> 20/356, a 5x
+  multiplication**, with the worst move 10.5 -> 13.0. Route A failed this check the same way.
+* **It does not fix the red test.** `check_prelude_arch_spin_does_not_repeat_bars_verbatim` stays
+  red, and the reason is arithmetic rather than luck (below).
+* **It is exactly INERT on 26 of the 50 mined head gestures (52%)** — those bars stay byte-identical
+  to shipped. P(inert) is 53.5% for a major piece and 42.9% for a minor one. A cure that is a coin
+  flip on the seed's draw is not a cure.
+
+**The inertness mechanism, and a predicate of my own refuted on the way.** The first reading was
+"C1a is inert when the cell span DIVIDES the bar" — 22 of 50 gestures. That predicate is **wrong and
+it understates the inert set**, which the red test's own cell demonstrates. That cell is
+`span = 11/32`, four notes, so 2.909 statements fit a 4/4 bar and it is not a bar divisor; yet the
+bar consumes exactly **TWELVE** notes, 12 % 4 == 0, and `k` returns to 0 at every single barline.
+The truncated final note still ADVANCES the index, so the real condition is *"the bar ends inside
+the last note of a statement"*, which is far wider than divisibility. Simulating the actual loop
+over the pool gives 26, not 22. Measured, printed bar by bar (bars 5-14 of C/1000/32), not inferred.
+
+**C2 — the literal reading — closes the defect completely and is not adoptable.** It takes adjacent
+identical pairs to **0/44** and same-root pairs to 2/280, and it passes the red test. It pays twice:
+the register median goes 2.00 -> 3.50 with octave-scale events at 10.1%, and, decisively,
+**736 of 1,892 figure notes — 38.9% — sound over a chord they were not seated for.** A statement
+that crosses a barline carries the previous chord's pitches into the new one. That is the cost
+§8 #5 predicted ("a statement straddling a chord change, which is the thing the current tiling
+exists to avoid") and it is a categorically worse defect than a repeated bar: a repeated bar is
+dull, an unmoored 39% is wrong. C1b sits between the two and is dominated by both.
+
+**What this settles.** Every route that keeps the bar seated at its own chord and opening on its own
+anchor can only PERMUTE material inside the bar, and over a 4-note cell tiled twelve times that
+permutation has a fixed point on half the vocabulary. Every route that breaks the per-bar reseat
+buys its difference by moving the register (B, C1b) or by unmooring the harmony (C2). There is no
+third kind of move available at this layer. §5.3's closing sentence — *"He simply composes a
+different bar... it is bigger than a knob"* — is now demonstrated rather than asserted, and §8 #5's
+alternative is closed with it.
+
+**Sixth premise refuted by measuring it first, and the second one that was mine.**
 
 ---
 
@@ -854,6 +931,16 @@ guard against it*. The alternative shaped like that ruling is to let a long cell
 barlines instead of restarting it each bar, which would also vary the bar for free — at the cost of
 a statement straddling a chord change, which is the thing the current tiling exists to avoid.
 
+**That alternative is MEASURED as of 2026-08-03, and "for free" is false in all three of its
+readings — §5.4.** The register-safe reading (carry the cell index, re-anchor per bar) is exactly
+INERT on 26 of the 50 mined gestures and costs 3.00 against a shipped 2.00 at N=2, with octave-scale
+register events multiplied 5x; the literal reading (statements truncated only at the span end)
+closes the defect outright — 0/44 adjacent identical pairs, and it passes the red test — and unmoors
+**38.9%** of the figure's notes from the chord they sound over. So #5 has no net-positive fix at
+this layer either: the <= 1/2-bar gate trades overflow for identical bars, and the cross-barline run
+trades it for register or for harmony. Status unchanged — **open, NOT fixed** — but no longer for
+want of a measurement: the cause is one layer up (§5.4's closing paragraph).
+
 **#6 — `FigurationSpec.elaborate` is one boolean gating four unrelated behaviours** (§5.2): the
 per-bar rhythm variant, the strong-beat chord-tone snap, the seam carry and the raised-pc support
 exclusion. It is set True at exactly two sites (`device_isa.py:167`, `material_ledger.py:52`) and
@@ -862,3 +949,10 @@ capability it needs (register-free rhythm variation) without also taking three e
 that the measurement shows contribute nothing to the defect. Same shape as the
 `SLOTS_PER_WHOLE_NOTE` / `COMPOSED_GRID` split under #2 — a constant doing two jobs — and the same
 remedy applies if route A is ever revived. Status: open, not filed, no change made.
+
+**Route A is not going to be revived** (§5.4: all three figure-layer routes are now measured and
+refuted), so the split's one concrete consumer is gone and there is nothing here to build. The
+entry stays as a standing architecture note rather than as pending work: `elaborate` is still a
+boolean doing four jobs, and the next caller that needs one of the four without the other three
+should split it then, on that caller's evidence. Building it now with no consumer would be
+speculative generality, which is the opposite of the minimal-scope rule it appeals to.
