@@ -40,6 +40,17 @@ The move is physical only — `findings_lib.FindingStore` reads both
 and `blocked_by` integrity hold regardless of where a finding lives.
 Re-running is a no-op.
 
+## What earns a finding (ruling 2026-08-03)
+
+A finding is **not** the default home for a defect you trip over. When you
+find an issue, write a summary analysis, then triage on one question: *is
+this a separate problem, worth firing up its own session?* Only then does it
+get a file here. A bug in the work you are already doing does not: it goes on
+the session's outstanding list and is fixed at the next clean state, before
+the next piece of work starts. The full procedure — and why the old
+file-everything default was ended at 265 open findings — is
+`way_of_working.md` § *When you find an issue*.
+
 ## Finding file format
 
 YAML front-matter, then a free-markdown body.
