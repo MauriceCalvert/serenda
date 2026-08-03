@@ -11,16 +11,17 @@ HIGH over a slow support (soprano-led) or LOW under one (bass-led), so voice 0 s
 voice 1 (L004) whichever leads.
 
 This module is the SPAN ORCHESTRATOR every spun family shares (A007) -- it walks the bars,
-and each family hands it only its own second voice. The pieces it drives live next door:
-the seat (figuration_spun_seat), one bar's figure (figuration_spun_bar), the per-bar figure
-note-making (figuration_spun_cell / figuration_spun_rosalia) and the held support
+and each family hands it only its own second voice, called once per bar with the shared
+``SecondVoiceRequest`` (figuration_spun_request, which owns that contract). The other pieces
+it drives live next door: the seat (figuration_spun_seat), one bar's figure
+(figuration_spun_bar), the per-bar figure note-making (figuration_spun_cell /
+figuration_spun_rosalia) and the held support
 (figuration_spun_support). Determinism (A005): every pitch is a function of the drawn cell
 and the grid -- no RNG; the born-in-compass seat reserves the cell's reach both ways and the
 single-exit range guard is the net.
 """
 
 from fractions import Fraction
-from typing import Callable
 
 from common.domain import (
     FigurationSpec,
@@ -40,19 +41,12 @@ from figuration.figuration_spun_carry import (
     bar_spun_carry,
 )
 from figuration.figuration_spun_cell import RawNote
+from figuration.figuration_spun_request import SecondVoice, SecondVoiceRequest
 from figuration.figuration_spun_seat import _bar_bases, _cell_reach
 from figuration.figuration_spun_support import spin_bar_support
 from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range
 from tracer import NULL_TRACER, Tracer
-
-# A second-voice builder: given the bar's figure notes + the support seat + the bar frame +
-# the previous boundary's closing pair (``prev_fig`` / ``prev_sup``, the seam carry), produce
-# the second voice's notes and its last position (threaded for voice-leading). The
-# spun_gesture family passes the strong-beat HELD support; the spun_dialogue family passes a
-# MOVING peer -- the one axis the two textures differ on (the rest of the span is shared).
-SecondVoice = Callable[..., tuple[list[RawNote], int]]
-
 
 def render_spun_span(
     spec: FigurationSpec,
@@ -117,7 +111,7 @@ def render_spun_span(
         # imperfect-consonance/parallel checks are against the emitted notes (L004).
         # The applied-dominant leading-tone exclusion is device_schedule-only (elaborate), so a
         # non-elaborate span (wtc_prelude / prelude_arch) keeps its byte-identical support.
-        sup_notes, prev_sup_pos = second_voice(
+        sup_notes, prev_sup_pos = second_voice(SecondVoiceRequest(
             fig_notes=fig_notes, base_pos=sup_base, fig_is_upper=roles.fig_is_upper,
             bar_start=bar_start, bar_end=bar_end, metre=metre,
             inst_low=sup_inst.sounding_low, inst_high=sup_inst.sounding_high,
@@ -126,7 +120,7 @@ def render_spun_span(
             prev_fig=seam.tail(voice=roles.fig_voice),
             prev_sup=seam.tail(voice=roles.walk_voice),
             max_leap=sup_inst.physical_max_leap,
-        )
+        ))
         raw[roles.walk_voice].extend(sup_notes)
         seam = bar_spun_carry(
             fig_notes=fig_notes, fig_voice=roles.fig_voice,
@@ -145,20 +139,15 @@ def render_spun_span(
     return notes
 
 
-def _strong_beat_support(
-    *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
-    bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
-    prev_pos: int | None, pos_midi, raised_pcs: frozenset[int] = frozenset(),
-    prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
-    max_leap: int | None = None,
-) -> tuple[list[RawNote], int]:
+def _strong_beat_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     """The spun_gesture second voice: a held chord tone per strong beat (the drone)."""
     return spin_bar_support(
-        fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
-        strong_onsets=strong_beat_onsets_in_range(start=bar_start, end=bar_end, metre=metre),
-        bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos,
-        pos_midi=pos_midi, raised_pcs=raised_pcs, prev_fig=prev_fig, prev_sup=prev_sup,
-        max_leap=max_leap)
+        fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
+        strong_onsets=strong_beat_onsets_in_range(
+            start=req.bar_start, end=req.bar_end, metre=req.metre),
+        bar_end=req.bar_end, inst_low=req.inst_low, inst_high=req.inst_high,
+        prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
+        prev_fig=req.prev_fig, prev_sup=req.prev_sup, max_leap=req.max_leap)
 
 
 def _render_spun_gesture_span(

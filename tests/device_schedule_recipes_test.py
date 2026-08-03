@@ -10,7 +10,7 @@ from fractions import Fraction
 import pytest
 
 from common.domain import GestureCell
-from device_schedule.device_isa import next_progression, realise_device
+from device_schedule.device_isa import realise_device
 from device_schedule.grammar_recipes import load_recipes, parse_recipes
 from device_schedule.figure_isa import PRIMITIVES, bind_figure
 from device_schedule.figure_schedule import bar_figures, draw_figure
@@ -103,12 +103,20 @@ def _cell() -> GestureCell:
     return GestureCell(intervals=(2, -3), durations=(Fraction(1, 16),) * 3)
 
 
+# A device is HANDED its own slice of the piece-level root plan (planner.harmonic_grammar) and
+# spends it; it derives no harmony for itself. The shared descending-fifths cursor that used to
+# supply this was deleted at 47446dec -- one continuous circle across every span was the fabric
+# defect the root-motion grammar replaced -- so these fixtures pass a slice, as the model does.
+def _progression(bars: int) -> tuple[int, ...]:
+    return tuple((1, 4, 5, 6, 2)[i % 5] for i in range(bars))
+
+
 def check_sequence_up_ascends_and_down_descends_and_differ():
     r = load_recipes()
     up = realise_device(recipe=r.device("D.sequence.up"), start_bar=1, bars=4, key="C",
-                        cell=_cell(), cursor=[0])
+                        cell=_cell(), progression=_progression(4))
     dn = realise_device(recipe=r.device("D.sequence.down"), start_bar=1, bars=4, key="C",
-                        cell=_cell(), cursor=[0])
+                        cell=_cell(), progression=_progression(4))
     assert up[0].spun_develop == "ascend"
     assert dn[0].spun_develop == "descend"
     assert up[0].spun_develop != dn[0].spun_develop, "seq.up must NOT fold onto seq.down"
@@ -117,7 +125,7 @@ def check_sequence_up_ascends_and_down_descends_and_differ():
 def check_trade_swaps_lead_role():
     r = load_recipes()
     specs = realise_device(recipe=r.device("D.trade"), start_bar=1, bars=4, key="C",
-                           cell=_cell(), cursor=[0])
+                           cell=_cell(), progression=_progression(4))
     roles = [s.lead_role for s in specs]
     assert roles == ["soprano", "bass"], f"trade must alternate the carrier every 2 bars, got {roles}"
 
@@ -125,15 +133,19 @@ def check_trade_swaps_lead_role():
 def check_pedal_realises_pedal_family_on_the_degree():
     r = load_recipes()
     specs = realise_device(recipe=r.device("D.pedal"), start_bar=1, bars=3, key="C",
-                           cell=_cell(), cursor=[0])
+                           cell=_cell(), progression=_progression(3))
     assert len(specs) == 1 and specs[0].figure_family == "pedal" and specs[0].pedal_degree == 5
 
 
-def check_next_progression_advances_and_differs():
-    cur = [0]
-    a = next_progression(bars=3, cursor=cur)
-    b = next_progression(bars=3, cursor=cur)
-    assert cur[0] == 6 and a != b
+def check_a_device_is_refused_a_progression_that_does_not_match_its_span():
+    """A device spends exactly one root degree per bar, so a slice of the wrong length means the
+    block tiling and the piece-level plan disagree -- which must fail loud, not be padded. This
+    replaces the deleted `next_progression` fixture: the shared fifths cursor it exercised is
+    gone (47446dec), and the slice contract is what took its place."""
+    r = load_recipes()
+    with pytest.raises(AssertionError, match="root degrees"):
+        realise_device(recipe=r.device("D.sequence.down"), start_bar=1, bars=4, key="C",
+                       cell=_cell(), progression=_progression(3))
 
 
 def check_bar_figures_spin_is_all_subject_pedal_is_all_arpeggio():

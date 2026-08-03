@@ -60,22 +60,41 @@ def parse_bars(s: object) -> set[int]:
     return {b for _voice, b in parse_voice_bars(s)}
 
 
-def consecutive_runs(bars: list[int], minlen: int) -> list[int]:
-    """The bars lying in a maximal run of >= `minlen` CONSECUTIVE bar numbers, sorted and
-    de-duplicated: [1,2,5,6,7], 3 -> [5,6,7]. The span predicate every held-device detector
-    shares (`detect_texture` for the traded texture, `detect_modulate` for a held key area), so
-    "how long must it last to count" is asked in one place rather than once per detector."""
+def maximal_runs(bars: list[int]) -> list[tuple[int, int]]:
+    """(first bar, length) of each maximal run of CONSECUTIVE bar numbers, sorted and
+    de-duplicated: [1,2,5,6,7] -> [(1,2),(5,3)]. The one scan the two run readings share
+    (L017) -- `consecutive_runs` asks which bars are in a long-enough run, `run_lengths` asks
+    how long each run is."""
     ordered = sorted(set(bars))
-    out: list[int] = []
+    out: list[tuple[int, int]] = []
     i = 0
     while i < len(ordered):
         j = i
         while j + 1 < len(ordered) and ordered[j + 1] == ordered[j] + 1:
             j += 1
-        if j - i + 1 >= minlen:
-            out.extend(ordered[i:j + 1])
+        out.append((ordered[i], j - i + 1))
         i = j + 1
     return out
+
+
+def consecutive_runs(bars: list[int], minlen: int) -> list[int]:
+    """The bars lying in a maximal run of >= `minlen` CONSECUTIVE bar numbers, sorted and
+    de-duplicated: [1,2,5,6,7], 3 -> [5,6,7]. The span predicate every held-device detector
+    shares (`detect_texture` for the traded texture, `detect_modulate` for a held key area), so
+    "how long must it last to count" is asked in one place rather than once per detector."""
+    return [b for first, n in maximal_runs(bars) if n >= minlen
+            for b in range(first, first + n)]
+
+
+def run_lengths(s: object) -> list[int]:
+    """The LENGTH of every maximal run of consecutive bars a discovered 'bars' string names.
+
+    This, not `span`, is how long a device RUNS. `span` is the (min, max) envelope, so a device
+    detected at bars 3-5 and again at 20-22 spans 20 bars and runs two episodes of three; over
+    the fifteen inventions the envelope reading reports `D.sequence.down` at up to 45 bars where
+    every actual run is 3 to 5. The envelope is the right reading for ORDERING a piece's devices
+    (`extract_type_grammars._core_path` sorts on it) and the wrong one for measuring a length."""
+    return [n for _first, n in maximal_runs(sorted(parse_bars(s)))]
 
 
 def _compress(bars: list[int]) -> str:

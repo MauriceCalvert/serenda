@@ -23,33 +23,27 @@ from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from figuration.figuration_spun_cell import RawNote
 from figuration.figuration_spun_gesture import render_spun_span
 from figuration.figuration_spun_peer import peer_onsets_in_bar, spin_bar_peer
+from figuration.figuration_spun_request import SecondVoiceRequest
 from tracer import NULL_TRACER, Tracer
 
 
-def _moving_peer(
-    *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
-    bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
-    prev_pos: int | None, pos_midi, raised_pcs: frozenset[int] = frozenset(),
-    prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
-    max_leap: int | None = None,
-) -> tuple[list[RawNote], int]:
+def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     """The spun_dialogue second voice: a moving 8th-note peer counter-line; the metre marks
-    which peer onsets are strong beats (chord-tone-consonant) vs weak (passing tones). ``raised_pcs``
-    (the applied-dominant leading tone) is accepted for the shared second-voice contract but not
-    consumed here -- a moving peer may pass through the leading tone (the speller raises it in step),
-    unlike the sustained drone which must not hold it. ``prev_fig`` / ``prev_sup`` (the seam carry)
-    are likewise accepted for the shared contract and not consumed: every live parallel_perfect of
-    finding 0177 sits in a HELD-support span, and seeding the peer's veto would change the dialogue
-    texture with no measured fault to answer for (an ear-gated change, unauditioned).
+    which peer onsets are strong beats (chord-tone-consonant) vs weak (passing tones).
 
-    ``max_leap`` is accepted for the shared contract and not consumed: the peer's candidate window
-    is already bounded to a 6th from its previous note (``_PEER_MAX_STEP``), so it cannot reach an
-    unplayable interval the way the held support can."""
+    ``raised_pcs`` (the applied-dominant leading tone) is left unread -- a moving peer may pass
+    through the leading tone (the speller raises it in step), unlike the sustained drone which must
+    not hold it. ``prev_fig`` / ``prev_sup`` (the seam carry) are likewise unread: every live
+    parallel_perfect of finding 0177 sits in a HELD-support span, and seeding the peer's veto would
+    change the dialogue texture with no measured fault to answer for (an ear-gated change,
+    unauditioned). ``max_leap`` is unread because the peer's candidate window is already bounded to
+    a 6th from its previous note (``_PEER_MAX_STEP``), so it cannot reach an unplayable interval
+    the way the held support can."""
     return spin_bar_peer(
-        fig_notes=fig_notes, peer_base_pos=base_pos, fig_is_upper=fig_is_upper,
-        peer_onsets=peer_onsets_in_bar(bar_start=bar_start, bar_end=bar_end),
-        bar_end=bar_end, metre=metre, inst_low=inst_low, inst_high=inst_high,
-        prev_pos=prev_pos, pos_midi=pos_midi)
+        fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
+        peer_onsets=peer_onsets_in_bar(bar_start=req.bar_start, bar_end=req.bar_end),
+        bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
+        prev_pos=req.prev_pos, pos_midi=req.pos_midi)
 
 
 def _render_spun_dialogue_span(

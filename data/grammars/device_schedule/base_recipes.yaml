@@ -15,6 +15,13 @@ figures:
   F.trill:      {realize: oscillate}                           # a written-out trill/neighbour
 
 # span_bars = the device's characteristic length (data); R (not this) is the length knob (S1.2).
+# These eight are HAND-AUTHORED and shared by every device-schedule genre, and they are the
+# FALLBACK, not the authority: a slice that has been span-mined
+# (analysis/device/extract_span_bars.py) states its own measured lengths in its own grammar file
+# and those win, per device. On the fifteen inventions the measurement falsified five of the
+# eight -- D.solo 6 against a corpus solo exposure of 1-2 bars, which is the seven unaccompanied
+# opening bars the ear rejected on 2026-08-03. Every number below is still authored; each stays
+# only until the slice that uses it is mined.
 # develop: state = the cell rotates in place | descend/ascend = a rosalia (restate a step lower/
 # higher). expands is CONSULTED where a policy draws (pedal upper figure, close tells) and
 # descriptive for spin (the figure IS the invariant cell, honesty ledger S10).

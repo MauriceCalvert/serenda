@@ -83,8 +83,10 @@ def check_length_is_emergent_and_credible():
 # --- pure helpers -------------------------------------------------------------------------
 
 def check_tile_covers_exactly_the_free_bars():
+    from composition_model.device_schedule_geometry import recipes
     free = list(range(1, 20))
-    placed = tile(free_bars=free, devices=["D.sequence.down", "D.trade", "D.pedal"])
+    placed = tile(free_bars=free, devices=["D.sequence.down", "D.trade", "D.pedal"],
+                  bars_of=recipes().span_bars)
     covered = [b for (s, n, _d) in placed for b in range(s, s + n)]
     assert covered == free, f"tiling must cover exactly the free bars once, got {covered}"
 
@@ -100,18 +102,20 @@ def check_key_journey_steps_at_modulate():
 
 
 def check_total_bars_is_sum_of_span_bars():
-    # length is EMERGENT: total bars == sum of each walked device's recipe span_bars (S1.2) PLUS
-    # the one model-authored framing bar (the opening head), floored. The piece ends on the walk's
-    # final PAC -- there is no trailing tag. Falsifies any code path where length ignores the recipe
-    # spans or the intro bar.
+    # length is EMERGENT: total bars == sum of each walked device's span (S1.2) PLUS the one
+    # model-authored framing bar (the opening head), floored. The piece ends on the walk's final
+    # PAC -- there is no trailing tag. The span read here is `span_bars_of`, the SAME resolver the
+    # model uses -- the slice's own mined length where it has one, else the shared base recipe --
+    # so this falsifies any path where length ignores the spans, the intro bar, or a slice's mine.
     from composition_model.device_schedule_geometry import (
-        INTRO_BARS, plan_devices, recipes)
+        INTRO_BARS, plan_devices, span_bars_of)
     from composition_model.device_schedule_model import _MIN_TOTAL_BARS
     r = _compose()
     model = get_model("device_schedule")
     chain = plan_devices(brief=r.brief)
+    bars_of = span_bars_of(brief=r.brief)
     expected = max(_MIN_TOTAL_BARS + INTRO_BARS,
-                   sum(recipes().span_bars(d) for d in chain) + INTRO_BARS)
+                   sum(bars_of(d) for d in chain) + INTRO_BARS)
     assert model.resolve_total_bars(brief=r.brief, requested=None) == expected
 
 

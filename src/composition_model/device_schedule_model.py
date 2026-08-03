@@ -2,7 +2,8 @@
 
 The mined-grammar composer: a per-TYPE device grammar.yaml (full-empirical schedule) is WALKED
 with the length knob R and the fidelity dial lambda into a device PLAN (the FORM). The shared
-figure/device/rule VOCABULARY lives in ONE data file (base_recipes.yaml) and drives a three-ISA VM
+figure/device/rule VOCABULARY lives in ONE data file (base_recipes.yaml -- except each device's
+``span_bars``, which a span-mined slice states for itself in its own grammar) and drives a three-ISA VM
 (figure_isa / device_isa / device_rules): each device is EXPANDED through its policy into figuration
 spans, so the executor is data-driven (A002 one engine, A003 rules-are-data, A008 pure core), not
 a hardcoded if-ladder. Each device leaves a signature recoverable from the notes (the round-trip
@@ -49,6 +50,7 @@ from composition_model.device_schedule_geometry import (
     plan_devices,
     recipes,
     solo_bars,
+    span_bars_of,
     tiled_blocks,
 )
 # Aliased: ``build_spans`` receives the resolved journey as a parameter of the same name,
@@ -131,7 +133,8 @@ class DeviceScheduleModel(CompositionModel):
         # No request -> length is EMERGENT: Sigma span_bars over the R-walked chain (data) + the
         # opening head (1 bar); the piece ends on the walk's final PAC. Floor guards R->0.
         chain = plan_devices(brief=brief)
-        total = sum(recipes().span_bars(dev) for dev in chain) + INTRO_BARS
+        bars_of = span_bars_of(brief=brief)
+        total = sum(bars_of(dev) for dev in chain) + INTRO_BARS
         return max(_MIN_TOTAL_BARS + INTRO_BARS, total)
 
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
