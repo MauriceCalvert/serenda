@@ -139,3 +139,22 @@ and the source-side `tools.bach_clean.build`) is documentation of the corpus pip
 duration vocabulary; it belongs with the spec's Step 6 rebuild, which is the commit that touches
 that chain. `digests.json` needs no change — it quotes `VALID_DURATIONS` *membership*
 (denominators {2,4,8,16}), which this work did not alter, and names no file path.
+
+---
+
+## Superseded in part, 2026-08-03
+
+The narrowing this finding landed -- `VALID_DURATIONS` floored at the semiquaver, the planner
+narrowing to it rather than L006 widening -- was REVERSED for the floor by operator ruling on
+2026-08-03: the DEMISEMIQUAVER is a composed value again. The reason it was refused here (32nd-
+level speed is ornament/humanisation territory) was measured against the corpus and holds for
+`{1/48, 1/24, 1/64, 3/64, 1/96}`, but not for 1/32: 7 of the 50 live mined head gestures carry
+one, including two that are scalar RUNS rather than decorations, and the floor made `wtc_prelude`
+abort on 3 of every 10 independent draws instead of making those gestures unwritten.
+
+What this finding established and what SURVIVES intact is the more important half: there is ONE
+duration vocabulary and the planner does not get its own. The 2026-08-03 work kept that and
+separated a different conflation the single floor had hidden -- the composed GRID
+(`constants_duration.COMPOSED_GRID`, now 1/32) from the SUBJECT lattice
+(`SLOTS_PER_WHOLE_NOTE`, still 16). `score_source` had been borrowing the subject lattice for
+the engraving assert. The dotted semiquaver 3/32 this finding also refused remains refused.

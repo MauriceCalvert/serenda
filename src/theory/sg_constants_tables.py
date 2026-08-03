@@ -108,12 +108,30 @@ DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
 # facade because this module is deliberately plain literals with no loader
 # dependency (see the module docstring), and the facade pulls in siblings that
 # read the environment and the data/ tree.
-from common.constants_duration import VALID_DURATIONS  # noqa: F401,E402  re-export
+# The GENERATOR vocabulary, re-exported under the name every consumer in this tree already
+# imports. It is NOT `common.constants_duration.VALID_DURATIONS` -- that is the wider COMPOSED
+# vocabulary (L006, what may reach a Note) and since 2026-08-03 it also holds the demisemiquaver,
+# which belongs to the mined figure gestures and to nothing this tree builds. Aliased rather than
+# renamed at 13 call sites because the distinction is a property of the TREE, which is how the
+# composition and corpus vocabularies are already held apart (D5).
+from common.constants_duration import (  # noqa: F401,E402  re-export
+    GENERATOR_DURATIONS as VALID_DURATIONS,
+)
 
 # ---------------------------------------------------------------------------
 # T6 constants
 # ---------------------------------------------------------------------------
 
+# The SUBJECT GENERATOR's tick lattice -- its cell geometry, its km rhythm ratios and its
+# transform catalogue all count in 1/SLOTS_PER_WHOLE_NOTE units. It is NOT the composed grid:
+# that is `common.constants_duration.COMPOSED_GRID`, which `output.score_source` asserts.
+#
+# The two were the same number until 2026-08-03 and `score_source` simply borrowed this one,
+# which is why reinstating the demisemiquaver looked like it required doubling this lattice.
+# It does not, and doubling it would have been a silent change to every subject's rhythm for no
+# reason: **a subject never reaches 1/32 anyway** -- `CS_MIN_NOTE_DURATION` below floors subject
+# and counter-subject at the QUAVER, eight times coarser. The demisemiquaver is the figure
+# vocabulary's, not the subject's (operator ruling 2026-08-03).
 SLOTS_PER_WHOLE_NOTE:  int = 16
 
 CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 8)

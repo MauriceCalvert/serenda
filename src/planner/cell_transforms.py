@@ -31,12 +31,17 @@ from planner.thematic_transform import can_augment as _pattern_can_augment
 from planner.thematic_transform import can_diminish as _pattern_can_diminish
 from theory.sg_constants_tables import SLOTS_PER_WHOLE_NOTE
 
-# The composed grid unit (1/16): NO composed duration may sit below it -- 32nd-level
-# speed is ornament-sign / humanisation territory (standing ruling; score_source
-# asserts the grid). The ornament figure's written-out mordent therefore runs at the
-# grid unit itself, and subdivision refuses a cell it would push off the grid.
-# (Diminution refuses too, but against VALID_DURATIONS rather than this bound --
-# the grid floor alone lets a dotted quaver halve to an off-grid 3/32, #0195.)
+# The SUBJECT lattice unit (1/16). Deliberately NOT the composed grid, which is
+# `constants_duration.COMPOSED_GRID` -- 1/32 since the demisemiquaver was reinstated on
+# 2026-08-03 -- and which `score_source` asserts. These transforms operate on SUBJECT material,
+# floored at the QUAVER by `CS_MIN_NOTE_DURATION`, so the coarser lattice is the correct bound
+# here and the reinstated demisemiquaver deliberately does not reach it: the finer vocabulary
+# belongs to the mined FIGURE gestures, not to subjects. The comment this replaces read "NO
+# composed duration may sit below it", which is no longer true of the engine as a whole.
+# The ornament figure's written-out mordent runs at this unit, and subdivision refuses a cell it
+# would push below it. (Diminution refuses too, but against VALID_DURATIONS rather than this
+# bound -- the lattice floor alone lets a dotted quaver halve to 3/32, still not a composed
+# value, #0195.)
 _GRID_UNIT: Fraction = Fraction(1, SLOTS_PER_WHOLE_NOTE)
 _ORNAMENT_NOTE_VALUE: Fraction = _GRID_UNIT
 
