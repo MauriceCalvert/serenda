@@ -1,7 +1,7 @@
 """Driver (IO shell) for item-1 figure-recipe mining.
 
 Reads a discovery JSON + its decorated `.txt` set, runs the pure `figure_mine.mine`, and writes
-the regenerable deliverable under `runs/<name>/`: `figure_recipes.yaml` (the enriched recipes) +
+the regenerable deliverable under `data/mined/<name>/`: `figure_recipes.yaml` (the recipes) +
 `figure_recipes.evidence.json` (n, self-keep, confusion, coverage, subdivision). This is an
 ANALYSIS deliverable -- it does NOT touch the live `data/grammars/.../base_recipes.yaml`.
 
@@ -41,7 +41,8 @@ if __name__ == "__main__":                                   # CLI entry (L016: 
                          "data/mined/<label>/detected_raw.json")
     ap.add_argument("--decorated", type=Path, required=True,
                     help="directory of decorated .txt pieces the discovery labelled")
-    ap.add_argument("--name", default="figure_recipes", help="label for the run dir")
+    ap.add_argument("--name", default="figure_recipes",
+                    help="slice name; output goes to data/mined/<name>/")
     ns = ap.parse_args()
     _recipes, _evidence, _out = run(ns.discovery, ns.decorated, ns.name)
     _cov = _evidence["_global"]["coverage"]

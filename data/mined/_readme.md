@@ -1,0 +1,60 @@
+# `data/mined/` — the analysis pipeline's one data home
+
+One folder per **slice**: `data/mined/<slice>/`. A slice is a genre-coherent set of
+canonical-corpus movements (`inventions` = the 15 two-part inventions, `preludes` = 125
+preludes). Everything the analysis pipeline reads or writes for that slice lives in its
+folder and is **committed** — a mined grammar is corpus work, not scratch, and the digests
+that produced it are the same claim about the same corpus generation (operator ruling
+2026-08-02; `src/analysis/io/paths.py`).
+
+Produced whole, or not at all, by one fail-fast run:
+
+```
+tools\analyse.cmd --genre invention --name inventions
+```
+
+Eleven phases in order, from the **main checkout** (the corpus DBs are gitignored and live
+only there). Re-running a slice overwrites its folder; there is no partial update.
+
+## What each phase leaves behind
+
+| Path | Phase | Holds |
+|---|---|---|
+| `provenance.json` | 6–11 | The slice as the **query** the operator named (never as the ids it resolved to), the corpus **stamp** (schema + `derivations`), and the movement ids selected. The gate that catches a stale artefact. |
+| `run.json` | all | Per-phase seconds and reports — corpus layer row-counts, how many movements were selected, and every **drop** (unbarred movements, single-stream openings) with its reason. |
+| `piece/<id>.txt` | 3 | Per-movement digest: surface occupancy, streams, currency mix, texture, landmarks, bar-pair recurrence. Form-agnostic. |
+| `features.json` | 4 | One numeric row per movement over its opening 128 notes — key, metre, duration profile, homorhythm, imitation lag, bass step/leap, register. The table every later threshold is taken against. |
+| `form/<id>.txt` | 5 | Whole-piece form digest: a 4-bar window table (currency, notes/bar, treble:bass, homorhythm, register, bass root) and the derived tonal path. Heuristic. |
+| `tier2/<id>.txt` | 5b | What the **corpus states**: key areas, cadences, sections, themes, classification — each with its `method` and `confidence`. On disagreement with `form/`, this wins. |
+| `detected_raw.json` | 6 | DETECT output in the discovery schema: per movement, its `figures` and `devices` with the bars each occupies (`S:1,3-5;A:8-17`), and the whole-piece `rules` that fired. Corpus-stamped. The input to phases 10 and 11. |
+| `gesture_grammar.yaml` | 7 | Composer-character gesture vocabulary mined from the slice: `marginals` (melody and bass tonal/rhythmic counts), `succession` (what follows what), `conversation` (how the two voices trade), `imitation`. |
+| `payload/` + `args.json` | 8 | The hand-off to the agent step. `payload/opening/<id>.note` is the first 128 notes as `.note` text; `payload/form/` and `payload/tier2/` are copies of the two digests. `args.json` bundles the projected feature table and absolute paths to all three. **This is where the deterministic engine stops.** |
+| `decorated/<id>.txt` | 9 | The slice decorated bar by bar, one line per voice, each note a `PITCH:DEG:RHY:FLAGS` token (degree against the tonic, note value, chord-tone/NCT and dissonance-vs-bass flags), with the bar's harmony in the header. The file states its own legend. Phase 11 mines it. |
+| `grammar.json` | 10 | The device **relation** graph: chronology (where in the piece each device sits, 0–1) and containment. |
+| `grammars/<slice>.yaml` | 10 | The mined **device-schedule grammar**: a length knob `R`, START/END bigram counts over the device alphabet, per-device `span_bars` (how many bars each device runs), and `members[]` — each movement's own device path, for the fidelity dial. Composition reads `data/grammars/device_schedule/`; promoting one there is a separate, deliberate act. |
+| `figure_recipes.yaml` | 11 | How each figure is **realised**: currency mix, contour, notes per run, axis interval. Only parameters free of the figure's own shape-predicate are mined. Not the live `base_recipes.yaml`. |
+| `figure_recipes.evidence.json` | 11 | The acceptance evidence behind those recipes — n, self-keep recall, the confusion matrix against every other figure, and global coverage. |
+
+## Reading it
+
+- **"What is this music?"** → `piece/` for the surface, `form/` for the shape over time,
+  `tier2/` for what the corpus asserts about key and section.
+- **"What grammar does the slice speak?"** → `grammars/<slice>.yaml` (device order),
+  `figure_recipes.yaml` (device realisation), `gesture_grammar.yaml` (line character).
+- **"Is this number trustworthy?"** → `figure_recipes.evidence.json` for the figure mine,
+  the `confidence` on every Tier-2 value, and `run.json` for what was dropped.
+
+## The two rules that make it safe
+
+**Ids are corpus-generation-scoped.** `13` and `1362` are `tMovement` ids assigned by the
+build, not BWV numbers. Read against a later corpus they resolve silently to different
+music — which is why `provenance.json` and `detected_raw.json` carry the corpus stamp, and
+why artefacts are **regenerated, never repointed**.
+
+**The slice is the category.** One grammar per slice, named after it and corpus-stamped.
+There is no classifier assigning types within a slice; sub-families are discovered, with
+evidence, by the analysis workflows.
+
+A folder also reflects the pipeline **as it stood when that slice was mined** — read
+`meta.corpus.derivations` and `provenance.json` before comparing two slices. `inventions/`
+predates the `span_bars` leg and its grammar carries none; `preludes/` has it.
