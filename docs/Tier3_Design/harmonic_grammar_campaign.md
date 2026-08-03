@@ -311,7 +311,7 @@ recorded as such.
 | **A1** | **The gate as written is a TAUTOLOGY and must be rewritten.** `is_final = 1` is emitted UNCONDITIONALLY — 1,221 of 1,221 movements carry exactly one, and it is a *certified invariant* (D017) enforced by `certify_harmony.py`, not a detection. So "fires on >= 90% of preludes" reads 98.4% and measures nothing. Strip the free final and **interior coverage is 58.7%** (74/126), with 52 preludes at zero. Worse, firing is governed by TEXTURE not phrase: the interior test wants a bass note >= 5x the movement's median duration, which in a figuration prelude is constant for the whole piece — 26 of the 27 preludes whose bass never reaches 5x have ZERO interior cadences, while BWV 846 sits at 16x and gets 44 in 35 bars. Same defect class as [#0257](../../workflow/findings/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md), one layer down. **Restate the gate as an interior-close rate band.** |
 | **A2** | **DECIDED WITHOUT BUILDING THE LABELLER — express the filler as raw root intervals, not functions.** The gate fails 4.7x over (`other` = 23.685%, and there is *no* subsetting that reaches 0.05), and the column is not repairable by re-labelling: 68% of `other` is a chord-IDENTIFICATION artefact — 51.21% of harmony rows rest on a bare two-pitch-class dyad, and 29.4% of `other` is `augmented`, a chord Bach does not write, from a transposition-DEPENDENT tie-break. Only 33.5% of PACs read D->T. And the transition matrix reproduces the marginal (D->T 55.6% against a 55.7% marginal), so **the column carries no sequential information at all** — a grammar mined from it would encode the labeller's failure modes. Root motion needs nothing that does not already exist. This closes the row per section 0's rule: an analysis item whose decision can be made without building it does not get built. |
 | **A3** | **Answered on its robust half, which is actionable; one clause held.** The campaign's own tables reproduce (max bucket delta 0.002). What replaces the cycle: **P(step\|step) = 0.474 against P(fifth\|fifth) = 0.239** — a step fabric is self-sustaining in Bach and a fifth fabric is not; **0.569 of step->step REVERSES direction** (a neighbour, not a walk) and 0.557 of fifth->fifth likewise, which IS the mechanism behind his 1.39-bar mean chain; and **prolongation is first-class** (`same` 0.147, `0,0` the commonest bigram). HELD: "reserve the fifth for cadences" rests on a 1.43x that falls to **1.11x** once the cadence-flooded movements are dropped — on the clean subset the cadence marker is THIRD (1.51x) and SAME (1.45x). So A1 is load-bearing for the fifth rule, and the skeleton is built on step-fabric + prolongation, which survive every sensitivity run. |
-| **A4** | **ANSWERED: NO. Harmonic rhythm stays fixed — do not build the axis.** Once the labelling artefact is removed it is ~1 chord per bar in EVERY genre (WTC 1.61 roots/bar at a 1/4 threshold, calibrating to ~1.1 against BWV 846's known 1.00); the genre spread collapses from 3.2x to 1.35x **and inverts**, which proves the raw spread was note density; and there is no end-of-piece acceleration anywhere (ratio 0.986). The engine's existing one-chord-per-bar is CORRECT. The one cheap refinement the data supports is a second chord in the bar ~43% of the time — a two-state choice, not an axis. **Row closes.** |
+| **A4** | **ANSWERED: NO. Harmonic rhythm stays fixed — do not build the axis.** Once the labelling artefact is removed it is ~1 chord per bar in EVERY genre (WTC 1.61 roots/bar at a 1/4 threshold, calibrating to ~1.1 against BWV 846's known 1.00); the genre spread collapses from 3.2x to 1.35x **and inverts**, which proves the raw spread was note density; and there is no end-of-piece acceleration anywhere (ratio 0.986). The engine's existing one-chord-per-bar is CORRECT. The one cheap refinement the data supports is a second chord in the bar ~43% of the time — a two-state choice, not an axis. ~~**Row closes.**~~ **RE-OPENED and corrected 2026-08-03, when it was mined in order to BUILD it — see §5.3.** The "1.61 roots/bar" and the "~43%" are two different readings of the column (1.61 needs raw spans and gives 33.4% two-or-more; 43% needs root-coalescing and gives 1.76). The 43% is a knife-edge on one predicate, is governed by METRE (2/2 0.105 .. 9/8 0.890) rather than texture, and is POOLED — per-movement p10 0.107 to p90 0.868 — so "a two-state choice" does not survive as an authoring model. The chord lands on the next BEAT, not the midpoint. And it is LESS likely over a repeated root (0.388 vs 0.423), which kills the use §5.2 proposed for it. |
 | **A5** | **ANSWERED, and it is the circle-device rule.** A chain is RARE (1.05–1.07 per 100 bars; 60.6% of 439 movements contain none at all, 35 of 49 WTC preludes contain none), SHORT (89.7% are 2–3 barlines; median span 3 bars), MID-piece (median position 0.45), ENTERED from a step (0.355) or a third (0.305) and LEFT to a step (0.365) or a third (0.273) — essentially never from or to another same-direction fifth — and functionally shaped: it DEPARTS a dominant (2.17x), LANDS on a predominant (1.94x), is FOLLOWED by a dominant (1.76x), and does NOT land on the tonic (0.72x). **Withdrawn on confirmation:** the chain-end cadence-adjacency ratio, which rests on 4–5 events in the WTC and is indistinguishable from baseline. **Measurement artefact to carry forward:** the predicate must be `folded == +5` exactly — 17.8% of runs under `abs(folded) in {5,6}` are alternating TRITONE oscillations, which section 1.1 inherited. |
 | **A6** | **ANSWERED: ONE grammar, not per-slice.** Across the 11 slices with >= 15 measurable movements (525 movements, 27,730 barlines) the between-slice sd of every bucket is roughly a QUARTER of the within-slice per-piece sd, and all ten non-prelude slices' marginals fall inside the prelude slice's own p10..p90 band — **50 containments out of 50**. Mine the 124-movement prelude slice, keep the WTC-49 as the calibration control. **Corrects section 1.1:** "Bach's longest run anywhere is 5" is true of the WTC-49 and false of the corpus (prelude reaches 12, toccata 21). The defensible check is the DISTRIBUTION — 96.2% of movements top out at <= 5, no movement in 651 has a mean chain above 4.17 — so Step 3's check is written against mean < 2.0 with a hard ceiling of 4.2, and our 10.71 is outside the entire corpus, which is a stronger indictment than the original framing. |
 | **A7** | Out of scope, unchanged. |
@@ -594,9 +594,14 @@ Two negative results worth keeping: Bach's answer is NOT a new inversion (the ba
 over a prolonged root, 0.834, than over a changed one, 0.881) and NOT a re-voicing of the same
 rhythm (rhythm preserved 0.173 over a repeated root against 0.214 over a changed one).
 
-**What closes it is row A4's second chord in the bar — already this campaign's identified cure for
-§5.1's parked cost.** Two bars on one root then differ by their second chord, and the seat still
-follows the root, so §1.4's mechanism is untouched. **Refinement of §5.1:** it says building this
+**~~What closes it is row A4's second chord in the bar~~ — REFUTED THE SAME DAY, BY MEASURING IT
+BEFORE BUILDING IT (§5.3). Bach makes a second chord LESS likely over a repeated root, not more
+(0.388 against 0.423), so conditioning one on repetition would invent a mechanism the corpus
+denies, and an unconditioned one at his own rate would leave most identical pairs standing. The
+paragraph below is kept as written because being wrong in public is the point of this document;
+read §5.3 for what replaced it.** The claim was: two bars on one root differ by their second chord,
+and the seat still follows the root, so §1.4's mechanism is untouched. **Refinement of §5.1:** it
+says building this
 "means teaching the shared spun orchestrator to read the grid twice a bar", which is half of it and
 the cheaper half is already built. `plan_harmonic_grid` ALREADY emits half-bar slots — measured, 80
 of 580 slots over the sweep — but only in the terminal cadence stamp (bars 31-32 of a 32-bar piece,
@@ -606,6 +611,76 @@ TYPE and the planner both already carry sub-bar harmony; what is missing is the 
 choosing to emit it and the orchestrator reading it. **JOB 1 and the phrase grammar's unparking are
 therefore the same job** — a scheduling fact neither section had, and the reason no local fix to the
 arch was taken.
+
+### 5.3 · Row A4 re-opened: what the second chord actually IS, and what it is NOT
+
+Row A4 was closed on a RATE and nothing else. Building it (operator ruling 2026-08-03, "build row
+A4") required the grammar, so the grammar was mined first — 125-movement prelude slice, WTC-48 as
+the control, `tHarmony` runs coalesced by root, a second root counted only where it holds at least
+one NOTATED BEAT. Five results, and the first two are refutations of this document.
+
+**1. It is NOT the cure for §5.2, and the §5.2 paragraph above is wrong.** The engine's motivating
+case was "a prolonged root must not render as an identical bar, so give the bar a second chord".
+Bach does the opposite: **P(2+ roots | the downbeat root repeats) = 0.388 (457/1179) against
+P(2+ | it changed) = 0.423 (2175/5140)**, z = -2.2. The sign is negative at every threshold tried
+(1/16: 0.847 vs 0.942; 1/8: 0.590 vs 0.691; 1/4: 0.231 vs 0.330) and in the within-movement paired
+test (45 movements, median difference -0.057, repeat higher in only 16 of 45). A prolonged root is
+where he moves the harmony LEAST. So the engine must not condition a second chord on repetition,
+and an unconditioned one at his own rate would leave the majority of identical bars standing.
+**Fifth premise of this campaign refuted by measuring it first, and the first one that was mine.**
+
+**2. The row's own two numbers come from two different readings.** "WTC 1.61 roots/bar" reproduces
+only WITHOUT coalescing consecutive same-root spans (1.622) — and that reading gives 33.4%
+two-or-more, not 43%. With coalescing it is 1.761 roots/bar and 42.7%. Both numbers are in row A4
+as if from one predicate; they are not.
+
+**3. "~43%, a two-state choice" does not survive as an AUTHORING model.** The 43% is a knife-edge
+on one predicate, not a plateau — 94.3% at any overlap, 78.6% at 1/8, **41.7% at one beat**, 34.9%
+at a quarter, 8.0% at a half. It is governed by METRE rather than texture, because the beat
+threshold means different things per metre: 2/2 0.105, 3/4 0.243, 4/4 0.419, 3/8 0.430, 6/8 0.830,
+9/8 0.890, 12/16 0.964 (by actuator count it is flat, 0.314-0.461, so it is not note density).
+And it is POOLED: per-movement P(2+) has median 0.359, p10 0.107, p90 0.868, spanning 0.000 to
+1.000 over 123 movements. **A per-bar coin at p = 0.43 reproduces the corpus mean and no individual
+prelude.** Harmonic rhythm is a property of the PIECE, drawn once, not a per-bar two-state flip.
+
+**4. It lands on the next BEAT, not the bar midpoint** — which refutes the obvious implementation
+(`start + bl/2`, the split `_cadence_bar_protos` already uses). Only 15.8% of second roots start at
+exactly 0.5 of the bar (WTC 11.8%); 26.5% start one beat after the barline, 18.8% two beats, and
+59.0% land on an integer beat. The midpoint stands out only where it coincides with a beat — 4/4
+0.245 (statistically tied with beat 2 at 0.234), 2/2 0.324 — and collapses elsewhere: 3/4 0.107,
+3/2 0.143, 12/8 0.066, 9/8 0.038, 12/16 0.000.
+
+**5. What IS buildable, and cheaply.** The within-bar move is the same alphabet re-weighted, not a
+new grammar: step 0.314 / third 0.344 / fifth 0.299 / tritone 0.044, against the bar-to-bar
+(excluding `same`) 0.419 / 0.291 / 0.243 / 0.048 — ratios 1.23x fifth, 1.18x third, 0.75x step.
+chi2(3df) = 66.8 against 16.3 critical at p = .001, so the re-weighting is real, but
+`planner/harmonic_grammar.py` keeps its classes, its fold and its direction rule and needs ONE
+extra weight row. And its FUNCTION is a hand-off, not a preparation: chord 2 IS the next downbeat's
+root in 26.2% of two-root bars against chord 1's 14.0% (WTC 30.4% vs 10.6%, a 2.9x lift), while
+chord 2 being the DOMINANT of the next downbeat is 14.8% against 12.6% — inside noise. The second
+chord arrives EARLY at the next bar's harmony; it does not approach it with a V.
+
+**The confound that caps all of the above: 57.1% of the qualifying chord spans rest on a template
+fit <= 0.667 — a bare two-pitch-class dyad matched to a triad**, which is the very defect that
+closed row A2 (`tHarmony.function` unusable, 68% of `other` a chord-identification artefact). A
+passing dyad names a spurious root, so **every second-chord figure here is an UPPER bound**.
+Filtering to fit >= 0.75 moves the within-bar fifth share 0.299 -> 0.455 and destroys coverage
+(613 of 6443 bars), so it is directional only. Row A2 declined to build on this column; row A4
+rests on the same column one level down, and that should be weighed before anything is built.
+Two further construction confounds: the final bar survives in 1 movement of 125 (`_close_spans`
+ends the last chord at the last slice's onset) and bar 1 in 36 of 125 (a monophonic opening names
+no chord at the downbeat).
+
+**And what Bach's answer to a prolonged root actually is, since it is not a second chord.** From
+§5.2's measurement: 98.67% genuinely different material, not a new inversion (the bass moves LESS
+over a held root than a changed one), not a re-voiced rhythm (preserved 0.173 against 0.214), note
+count differing in 76.9%. Within the bar the one same-root mechanism that is real is the BASS —
+27.5% of one-root bars carry two or more raw spans, and of those `bass_pc` changes in 50.2% and
+`inversion` in 47.7% (the 84.3% quality-change figure is an artefact: `interpret_harmony.segment()`
+coalesces on (root, quality), so two same-root spans MUST differ in quality). That is roughly 14%
+of one-root bars. **He simply composes a different bar.** Our engine tiles one invariant cell per
+chord; that is a different generative model, and no single mechanism inside it reproduces
+"different material". This is the honest statement of the gap, and it is bigger than a knob.
 
 ---
 
