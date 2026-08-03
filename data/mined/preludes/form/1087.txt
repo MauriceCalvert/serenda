@@ -1,0 +1,21 @@
+### Piece 1087  (piece_id 1087)
+key E minor | metre 4/4 | 41 bars | 1207 notes | 4 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       32nd    27.8   31:64  0.42  51-84      G      
+b5  -8       32nd    28.5   34:64  0.47  45-84      C      
+b9  -12      0.0208  38.2   73:64  0.52  43-79      G      
+b13 -16      32nd    27.2   29:64  0.47  47-77      C      
+b17 -20      0.0208  29.0   36:64  0.41  46-84      B      
+b21 -24      16th    25.8   30:64  0.52  48-84      E      
+b25 -28      16th    32.0   64:64  1.0   50-81      F#     
+b29 -32      16th    30.0   56:64  0.88  39-76      G      
+b33 -36      16th    28.2   47:49  1.0   36-83      C      
+b37 -40      16th    30.8   35:36  1.0   45-76      B      
+b41 -41      16th    4.2    6:3    0.5   40-66      E      
+
+TONAL PATH (bass-root per 4-bar window): G C G C B E F# G C B E
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

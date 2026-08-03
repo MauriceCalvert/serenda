@@ -107,6 +107,13 @@ def _cell() -> GestureCell:
 # spends it; it derives no harmony for itself. The shared descending-fifths cursor that used to
 # supply this was deleted at 47446dec -- one continuous circle across every span was the fabric
 # defect the root-motion grammar replaced -- so these fixtures pass a slice, as the model does.
+#
+# A piece frame these span fixtures sit comfortably inside. `realise_device` needs it for one
+# thing: placing the piece's intensification, where the carrier-swap period halves. At 40 bars
+# that falls at b26, past every 4-bar fixture below, so each one exercises the UNESCALATED period.
+_TOTAL: int = 40
+
+
 def _progression(bars: int) -> tuple[int, ...]:
     return tuple((1, 4, 5, 6, 2)[i % 5] for i in range(bars))
 
@@ -114,9 +121,9 @@ def _progression(bars: int) -> tuple[int, ...]:
 def check_sequence_up_ascends_and_down_descends_and_differ():
     r = load_recipes()
     up = realise_device(recipe=r.device("D.sequence.up"), start_bar=1, bars=4, key="C",
-                        cell=_cell(), progression=_progression(4))
+                        cell=_cell(), progression=_progression(4), total_bars=_TOTAL)
     dn = realise_device(recipe=r.device("D.sequence.down"), start_bar=1, bars=4, key="C",
-                        cell=_cell(), progression=_progression(4))
+                        cell=_cell(), progression=_progression(4), total_bars=_TOTAL)
     assert up[0].spun_develop == "ascend"
     assert dn[0].spun_develop == "descend"
     assert up[0].spun_develop != dn[0].spun_develop, "seq.up must NOT fold onto seq.down"
@@ -125,7 +132,7 @@ def check_sequence_up_ascends_and_down_descends_and_differ():
 def check_trade_swaps_lead_role():
     r = load_recipes()
     specs = realise_device(recipe=r.device("D.trade"), start_bar=1, bars=4, key="C",
-                           cell=_cell(), progression=_progression(4))
+                           cell=_cell(), progression=_progression(4), total_bars=_TOTAL)
     roles = [s.lead_role for s in specs]
     assert roles == ["soprano", "bass"], f"trade must alternate the carrier every 2 bars, got {roles}"
 
@@ -133,7 +140,7 @@ def check_trade_swaps_lead_role():
 def check_pedal_realises_pedal_family_on_the_degree():
     r = load_recipes()
     specs = realise_device(recipe=r.device("D.pedal"), start_bar=1, bars=3, key="C",
-                           cell=_cell(), progression=_progression(3))
+                           cell=_cell(), progression=_progression(3), total_bars=_TOTAL)
     assert len(specs) == 1 and specs[0].figure_family == "pedal" and specs[0].pedal_degree == 5
 
 
@@ -145,7 +152,7 @@ def check_a_device_is_refused_a_progression_that_does_not_match_its_span():
     r = load_recipes()
     with pytest.raises(AssertionError, match="root degrees"):
         realise_device(recipe=r.device("D.sequence.down"), start_bar=1, bars=4, key="C",
-                       cell=_cell(), progression=_progression(3))
+                       cell=_cell(), progression=_progression(3), total_bars=_TOTAL)
 
 
 def check_bar_figures_spin_is_all_subject_pedal_is_all_arpeggio():

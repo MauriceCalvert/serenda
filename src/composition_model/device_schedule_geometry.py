@@ -64,6 +64,22 @@ def grammar_for(*, schedule_type: str) -> ScheduleGrammar:
     return load_schedule_grammar(_GRAMMARS_DIR / f"{schedule_type}.yaml")
 
 
+def mine_inputs() -> dict:
+    """The keyword arguments a SPAN MINE needs from the composer, as one map to splat into
+    `analysis.device.extract_type_grammars.build_grammar`.
+
+    The mine measures each device's length on a slice, and to solve the ground device's residual
+    it must price the devices it declines to mine (the authored `base_recipes.yaml` spans) and
+    know what the model authors outside the walk (the opening head). Nothing under src/analysis
+    may import this package, so the ENTRY POINTS hand these down -- and there are two of them
+    (`tools/analysis/analysis_engine.py` phase 10 and `tools/analysis/extract_type_grammars_cli.py`).
+    Two call sites each spelling out what the mine needs is how the first version half-landed:
+    the CLI got them and the engine's phase 10 did not, which broke every full analysis run. One
+    map, splatted at both, so a new composer-side argument reaches both or neither."""
+    return {"base_spans": {n: d.span_bars for n, d in recipes().devices.items()},
+            "reserved_bars": INTRO_BARS}
+
+
 def span_bars_of(*, brief: ResolvedBrief) -> Callable[[str], int]:
     """The device -> bars reader for this brief's slice: the slice grammar's own MINED span
     where it has one, else the shared authored base recipe. THE single source of a device's

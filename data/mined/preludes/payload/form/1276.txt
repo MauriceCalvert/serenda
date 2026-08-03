@@ -1,0 +1,18 @@
+### Piece 1276  (piece_id 1276)
+key C minor | metre 4/4 | 29 bars | 833 notes | 7 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       32nd    40.5   54:54  1.0   31-60      B      
+b5  -8       32nd    48.8   65:65  1.0   27-60      G      
+b9  -12      32nd    22.0   38:2   0.11  36-77      C      
+b13 -16      16th    20.0   25:4   0.08  26-81      E      
+b17 -20      16th    27.5   30:3   0.51  27-79      E      
+b21 -24      0.0417  27.8   31:3   0.62  28-79      G#     
+b25 -28      16th    19.5   29:2   0.17  24-77      C      
+b29 -29      quarter 2.2    1:1    1.0   36-72      C      
+
+TONAL PATH (bass-root per 4-bar window): B G C E E G# C C
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

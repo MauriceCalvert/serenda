@@ -1,14 +1,20 @@
 name:                prelude_fortspinnung
-# A prelude whose FORM is the mined device schedule (operator 2026-07-14): the
-# fortspinnung type (always D.trade + D.sequence.down) walked with the R length knob.
-# Occasion/Form/Idiom: prelude x device_schedule x broken_chord (the idiom is a brief
-# default -- the device ISA picks the per-device figure family). See
+# A prelude whose FORM is the mined device schedule (operator 2026-07-14), walked with the R
+# length knob. Occasion/Form/Idiom: prelude x device_schedule x broken_chord (the idiom is a
+# brief default -- the device ISA picks the per-device figure family). See
 # docs/Tier3_Design/grammar_yaml_schema.md.
+#
+# It named the `fortspinnung` TYPE until 2026-08-03 -- one of the deleted five-way classifier's
+# buckets, whose file carried no slice or corpus stamp and whose member ids addressed the
+# retired bach.db. All five prelude genres now share the `preludes` SLICE (125 movements of
+# canonical.db, mined by `--genre prelude`). Its transitions still run D.trade -> D.sequence.down
+# more than any other edge (36 of 125), so the fortspinnung character is DRAWN rather than
+# asserted by a bucket name.
 occasion:            prelude
 form:                device_schedule
 idiom:               broken_chord
 # The device grammar (data/grammars/device_schedule/<schedule_type>.yaml) + its knobs.
-schedule_type:       fortspinnung
+schedule_type:       preludes
 # schedule_r:        omit -> the grammar's mined default R (0.90); set to tune length.
 schedule_lambda:     1.0          # full type variety (lambda<1 needs schedule_mold)
 # Length is EMERGENT from the walk by default (resolve_total_bars self-sizes from R), so no

@@ -1,0 +1,30 @@
+### BWV 858 Prelude  (id 1096)
+metre 12/16 | 30 bars | 493 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 358 slots | 358 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  5200       F#3-C6    30st  325 notes
+  5201       C#2-G#4   31st  168 notes
+
+CURRENCY
+  16th x239 | 0.0208 x88 | d-8th x87 | 8th x57 | 32nd x12 | 0.4375 x4 | 0.0833 x2 | d-quarter x2 | quarter x1 | 0.5625 x1
+
+TEXTURE
+  crossings 0 | dovetail 678
+  doubling  none
+
+LANDMARKS
+  climax  C6 b13 (5200)
+  nadir   C#2 b26 (5201)
+
+RECURRENCE (3 bar pairs)
+  transposed b2~b25[-12,-12] b14~b17[-2,-2] b15~b18[-2]
+
+HYGIENE
+  rare duration '0.0833' (2x)
+  rare duration '0.5625' (1x)
+  rare duration 'd-quarter' (2x)
+  rare duration 'quarter' (1x)

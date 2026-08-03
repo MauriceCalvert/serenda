@@ -87,6 +87,26 @@ class CheckMiningPhasesAreWired:
                 f"caller -- the out-dir because forgetting it once overwrote composed music, "
                 f"the slice name because a grammar is named for the slice it was mined from")
 
+    def check_every_composer_side_mine_argument_comes_from_mine_inputs(self) -> None:
+        """`build_grammar` is fed from TWO sources: the slice/IO arguments each entry point
+        names for itself, and the COMPOSER's, which only `mine_inputs()` knows (the authored
+        base spans and the reserved opening head -- nothing under src/analysis may import
+        either package). There are two entry points, so a composer-side argument added at one
+        of them half-lands: that is exactly what `base_spans`/`reserved_bars` did, reaching
+        `extract_type_grammars_cli` and not phase 10, which broke every full analysis run.
+
+        Falsifiable: any required parameter of `build_grammar` that is neither an IO argument
+        nor supplied by `mine_inputs()` fails here, whichever entry point its author remembered.
+        """
+        from composition_model.device_schedule_geometry import mine_inputs
+        io_args = {"discovery", "corpus_dir", "db", "out_dir", "slice_name"}
+        required = {n for n, p in inspect.signature(_MINE.build_grammar).parameters.items()
+                    if p.default is inspect.Parameter.empty}
+        assert required - io_args == set(mine_inputs()), (
+            f"build_grammar's composer-side arguments are {sorted(required - io_args)} but "
+            f"mine_inputs() supplies {sorted(mine_inputs())}. Add it to mine_inputs, which both "
+            f"entry points splat, rather than to one call site.")
+
     def check_the_classifier_is_gone(self) -> None:
         """The slice is the category (operator ruling 2026-08-02).
 

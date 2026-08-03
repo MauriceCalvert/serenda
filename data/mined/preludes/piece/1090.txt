@@ -1,0 +1,27 @@
+### BWV 856 Prelude  (id 1090)
+metre 12/8 | 18 bars | 827 notes | 2 streams | durationDoubt 3
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 431 slots | 431 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  5180       F3-C6    31st  451 notes
+  5181       C2-D#4   27st  376 notes
+
+CURRENCY
+  16th x447 | 0.0417 x260 | 8th x105 | 32nd x10 | quarter x5
+
+TEXTURE
+  crossings 0 | dovetail 764
+  doubling  none
+
+LANDMARKS
+  climax  C6 b15 (5180)
+  nadir   C2 b13 (5181)
+
+RECURRENCE (1 bar pairs)
+  transposed b5~b11[+5,+5]
+
+HYGIENE
+  clean

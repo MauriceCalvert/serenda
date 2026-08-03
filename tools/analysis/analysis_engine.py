@@ -471,10 +471,18 @@ def phase_10_grammar(ctx: Context) -> dict:
     a default argument pointing at the five grammars composition runs on at runtime. Passing
     `out_dir` makes the mine a read, and promoting a mined grammar into `data/` stays a
     separate, deliberate operator act with a diff to look at.
+
+    The mine also measures each device's SPAN (`extract_span_bars`), which needs the composer's
+    authored fallback spans and its reserved opening head to solve the ground device's residual.
+    Nothing under src/analysis imports src/device_schedule or src/composition_model, so the
+    ENTRY POINTS hand them down -- from `mine_inputs()`, the one map both this phase and
+    `extract_type_grammars_cli` splat, so a new composer-side argument cannot reach one and miss
+    the other (L017; it half-landed here first time and broke every full run).
     """
     from analysis.device.device_relations import grammar
     from analysis.device.discovery_io import load_discovery
     from analysis.device.extract_type_grammars import build_grammar
+    from composition_model.device_schedule_geometry import mine_inputs
     discovery = Path(ctx.out_dir) / DETECTED
     pieces = load_discovery(discovery)
     assert pieces, (
@@ -483,7 +491,8 @@ def phase_10_grammar(ctx: Context) -> dict:
     relations = os.path.join(ctx.out_dir, "grammar.json")
     _write(relations, json.dumps(grammar(pieces, ctx.conn), indent=1, ensure_ascii=False))
     out_dir = Path(ctx.out_dir) / _GRAMMARS
-    summary = build_grammar(discovery=discovery, corpus_dir=os.path.dirname(ctx.db_path),
+    summary = build_grammar(**mine_inputs(), discovery=discovery,
+                            corpus_dir=os.path.dirname(ctx.db_path),
                             db=os.path.basename(ctx.db_path), out_dir=out_dir,
                             slice_name=ctx.slice.name)
     return {"pieces": len(pieces), "relations": relations,

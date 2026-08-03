@@ -1,0 +1,16 @@
+### Piece 1713  (piece_id 1713)
+key E minor | metre 3/4 | 22 bars | 214 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       8th     9.0    16:13  0.44  51-78      E      
+b5  -8       8th     9.8    7:24   0.42  43-81      G      
+b9  -12      16th    10.2   16:19  0.79  36-79      D      
+b13 -16      8th     8.5    17:17  0.59  50-81      F#     
+b17 -20      8th     11.0   21:20  0.81  40-79      G      
+b21 -22      0.0833  5.0    6:8    0.62  40-72      E      
+
+TONAL PATH (bass-root per 4-bar window): E G D F# G E
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

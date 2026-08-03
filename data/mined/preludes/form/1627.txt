@@ -1,0 +1,32 @@
+### Piece 1627  (piece_id 1627)
+key A# major | metre 6/8 | 87 bars | 1742 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       0.0208  19.8   31:24  0.61  46-82      A#     
+b5  -8       0.0208  17.8   31:25  0.45  45-77      A#     
+b9  -12      16th    22.8   46:45  0.93  38-75      F      
+b13 -16      16th    15.8   33:30  0.45  41-70      A      
+b17 -20      16th    17.2   31:24  0.58  39-77      D#     
+b21 -24      16th    22.2   39:30  0.9   41-77      A      
+b25 -28      0.0208  21.0   29:37  0.78  47-79      C      
+b29 -32      16th    21.2   46:39  0.85  41-82      F      
+b33 -36      16th    23.5   46:48  0.96  41-79      G      
+b37 -40      16th    16.0   34:30  0.47  52-84      G#     
+b41 -44      16th    18.5   32:34  0.74  50-81      F      
+b45 -48      16th    24.2   43:19  1.0   45-81      C      
+b49 -52      16th    20.0   26:29  0.76  45-82      C      
+b53 -56      16th    23.5   46:48  0.96  39-77      G      
+b57 -60      16th    16.5   15:36  0.33  43-79      B      
+b61 -64      16th    20.5   21:41  0.78  38-75      F      
+b65 -68      16th    18.5   20:28  0.82  41-75      A      
+b69 -72      16th    19.5   18:40  0.57  43-80      A#     
+b73 -76      16th    16.8   17:28  0.86  38-80      D#     
+b77 -80      16th    24.0   48:48  1.0   41-80      F      
+b81 -84      16th    20.5   36:42  0.81  41-84      A      
+b85 -87      16th    15.8   34:29  0.85  39-84      F#     
+
+TONAL PATH (bass-root per 4-bar window): A# A# F A D# A C F G G# F C C G B F A A# D# F A F#
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

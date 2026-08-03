@@ -55,19 +55,41 @@ _SPUN_DEVELOP: dict[str, "str | None"] = {"state": None, "descend": "descend", "
 _MAX_DEVELOP_RUN: int = 3
 
 
+def press_bar(*, recipe: DeviceRecipe, total_bars: int) -> "int | None":
+    """The absolute bar at which this device's carrier-swap period HALVES, or None if it does not.
+
+    The escalation is the PIECE's, not the block's: the corpus fixes one exchange period per piece
+    and halves it once, at the intensification (opening_dossier two_voice). So the fraction is read
+    against the whole piece and a device block simply finds out whether that bar falls inside it --
+    a piece whose walk draws two D.trade blocks escalates ONCE, in whichever block holds the bar,
+    rather than once per block."""
+    if recipe.swap_halves_at is None:
+        return None
+    return max(1, round(total_bars * recipe.swap_halves_at))
+
+
 def realise_device(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
-    cell: GestureCell, progression: tuple[int, ...],
+    cell: GestureCell, progression: tuple[int, ...], total_bars: int,
 ) -> list[FigurationSpec]:
     """One device -> its complete, distinct realisation (1+ figuration spans).
 
     *progression* is this device's own slice of the piece-level root-degree plan, one degree per
     bar. The device SPENDS it; it never derives harmony for itself (that is what the fifths cursor
-    did, and it is why every prelude on this path ran one unbroken circle for its whole length)."""
+    did, and it is why every prelude on this path ran one unbroken circle for its whole length).
+
+    *total_bars* is the PIECE's length, and it is here for one reason: the carrier-swap escalation
+    is a property of the piece's shape, not of a block's, so the device must be able to place the
+    piece's intensification (`press_bar`). It is handed in rather than derived -- a device knows
+    only its own span."""
     assert len(progression) == bars, (
         f"device {recipe.name!r} at bar {start_bar} was handed {len(progression)} root degrees for "
         f"{bars} bars. The piece-level plan (planner.harmonic_grammar) must be sliced exactly to "
         f"each device's span -- a short slice means the block tiling and the plan disagree."
+    )
+    assert total_bars >= bars, (
+        f"device {recipe.name!r} spans {bars} bars inside a piece of {total_bars} -- a block "
+        f"cannot be longer than its piece. The caller passed the wrong frame."
     )
     policy = _POLICY_REALISE.get(recipe.policy)
     assert policy is not None, (
@@ -76,23 +98,25 @@ def realise_device(
         f"cadence planner's job, not the figuration body). Fix the recipe or the tiling."
     )
     return policy(recipe=recipe, start_bar=start_bar, bars=bars, key=key, cell=cell,
-                  progression=progression)
+                  progression=progression, total_bars=total_bars)
 
 
 def _spin(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
-    cell: GestureCell, progression: tuple[int, ...],
+    cell: GestureCell, progression: tuple[int, ...], total_bars: int,
 ) -> list[FigurationSpec]:
     """Spin the invariant cell. A trade (swap_period_bars set) hands the figure between the voices
-    every swap period; a develop rosalia (descend/ascend) breaks its monotonic run at
-    _MAX_DEVELOP_RUN bars, then rotates in place while the harmony walks on; a plain state spin
-    runs one carrier for the whole span."""
+    every swap period, halving that period once at the piece's intensification if the recipe asks;
+    a develop rosalia (descend/ascend) breaks its monotonic run at _MAX_DEVELOP_RUN bars, then
+    rotates in place while the harmony walks on; a plain state spin runs one carrier for the whole
+    span."""
     develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
     family: str = recipe.figure_family or _SPUN   # the device's spin texture (A003), default dialogue
     if recipe.swap_period_bars is not None:
         return _trade_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
                             progression=progression, develop=develop,
-                            swap=recipe.swap_period_bars, family=family)
+                            swap=recipe.swap_period_bars, family=family,
+                            halve_from=press_bar(recipe=recipe, total_bars=total_bars))
     if develop is None:
         return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
                            progression=progression, role="soprano", develop=None, family=family)]
@@ -102,16 +126,29 @@ def _spin(
 
 def _trade_specs(
     *, start_bar: int, bars: int, key: str, cell: GestureCell, progression: tuple[int, ...],
-    develop: "str | None", swap: int, family: str,
+    develop: "str | None", swap: int, family: str, halve_from: "int | None" = None,
 ) -> list[FigurationSpec]:
     """The carrier-swap: hand the figure between the voices every *swap* bars (lead_role
     alternates soprano/bass), so both voices take turns running the cell -- the invention dialogue.
     Each sub-span takes its own slice of the device's progression, so the harmony walks straight
-    through the swap instead of restarting at it."""
+    through the swap instead of restarting at it.
+
+    From *halve_from* on, the period HALVES -- the corpus's one structural escalation, and on this
+    engine the only thing that ever happened to a long trade block: a 33-bar ground device at a
+    fixed two-bar period is seventeen identical exchanges, a metronomic relay. The dossier is
+    explicit that the period is the piece's structural clock and that halving it is "the standard,
+    and often the only, structural escalation, applied exactly where the sequence needs driving".
+
+    A chunk that STRADDLES the boundary keeps the old period: the new one begins at the first
+    exchange that starts at or after *halve_from*. Clamping the chunk to land exactly on the bar
+    would emit a short chunk at the old period first, which sounds like an early swap -- an
+    artefact of the arithmetic rather than the escalation."""
     out: list[FigurationSpec] = []
     bar, remaining, role = start_bar, bars, "soprano"
     while remaining > 0:
-        chunk: int = min(swap, remaining)
+        period: int = (swap if halve_from is None or bar < halve_from
+                       else max(1, swap // 2))
+        chunk: int = min(period, remaining)
         spent: int = bar - start_bar
         out.append(_spun_spec(start_bar=bar, bars=chunk, key=key, cell=cell,
                               progression=progression[spent:spent + chunk],
@@ -169,10 +206,13 @@ def _spun_spec(
 
 def _pedal(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
-    cell: GestureCell, progression: tuple[int, ...],
+    cell: GestureCell, progression: tuple[int, ...], total_bars: int,
 ) -> list[FigurationSpec]:
     """A held pedal: the bass sustains ``harmony.degree`` while the arpeggio figure moves above
-    it over the planned progression -- a dominant prolongation, the gather into the close."""
+    it over the planned progression -- a dominant prolongation, the gather into the close.
+
+    ``total_bars`` is taken for the shared policy contract and not consumed: only the carrier swap
+    escalates, and a pedal has no exchange period to halve."""
     degree: int = recipe.harmony.degree if recipe.harmony.degree is not None else 1
     return [FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,

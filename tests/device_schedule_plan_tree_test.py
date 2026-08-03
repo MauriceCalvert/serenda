@@ -29,7 +29,10 @@ def check_trace_begins_with_the_legend(tmp_path):
 def check_trace_is_an_indented_tree(tmp_path):
     text = _trace(tmp_path)
     assert chr(0x2514) in text or chr(0x251C) in text, "no box-drawing connectors"
-    assert "PIECE  fortspinnung  C major" in text
+    # The root line names the loaded GRAMMAR, which is the mined SLICE. It read `fortspinnung`
+    # until 2026-08-03, when the five prelude type files were replaced by the one `preludes`
+    # slice the five genres now share -- the name changed, the line's job did not.
+    assert "PIECE  preludes  C major" in text
 
 
 def check_trace_children_are_grammar_walk_key_then_blocks_then_close(tmp_path):

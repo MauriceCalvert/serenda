@@ -1,0 +1,35 @@
+### BWV 567  (id 1312)
+metre 3/4 | 34 bars | 475 notes | 6 streams | durationDoubt 12
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.125 wn | 201 slots | 196 filled | occupancy 0.9751 | longest gap 1 @ 13.625
+
+STREAMS
+  6257       C2-C4    24st  50 notes
+  6256       C1-C3    24st  50 notes
+  6258       C1-C3    24st  50 notes
+  6253       G#4-A5    13st  107 notes
+  6254       B3-F5    18st  98 notes
+  6255       E2-A4    29st  120 notes
+
+CURRENCY
+  8th x252 | quarter x119 | d-half x25 | half x21 | 0.0208 x12 | d-quarter x12 | 16th x12 | 1.5000 x6 | 32nd x4 | 0.0417 x3 | 2.0000 x3 | 0.6250 x2 | 0.8750 x1 | whole x1 | 1.6250 x1 | 2.1250 x1
+
+TEXTURE
+  crossings 0 | dovetail 1448
+  doubling  none
+
+LANDMARKS
+  climax  A5 b4 (6253)
+  nadir   C1 b1 (6256)
+
+RECURRENCE (2 bar pairs)
+  transposed b17~b31[+5] b20~b21[+5]
+
+HYGIENE
+  rare duration '0.6250' (2x)
+  rare duration '0.8750' (1x)
+  rare duration '1.6250' (1x)
+  rare duration '2.1250' (1x)
+  rare duration 'whole' (1x)

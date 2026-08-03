@@ -1,0 +1,24 @@
+### Piece 1283  (piece_id 1283)
+key C major | metre 4/4 | 56 bars | 2010 notes | 6 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    26.8   55:9   0.15  36-76      C      
+b5  -8       16th    56.0   64:32  0.5   33-72      C      
+b9  -12      0.0208  31.2   40:13  0.42  31-79      G      
+b13 -16      16th    26.8   55:9   0.15  36-76      C      
+b17 -20      16th    56.0   64:32  0.5   33-72      C      
+b21 -24      0.0208  31.2   40:13  0.42  31-79      G      
+b25 -28      16th    31.5   48:8   0.71  35-72      C      
+b29 -32      0.0208  31.2   33:10  0.45  32-76      G#     
+b33 -36      16th    38.8   53:19  0.28  35-79      B      
+b37 -40      16th    38.0   46:20  0.7   40-81      G      
+b41 -44      16th    31.5   48:8   0.71  35-72      C      
+b45 -48      0.0208  31.2   33:10  0.45  32-76      G#     
+b49 -52      16th    38.8   53:19  0.28  35-79      B      
+b53 -56      16th    33.5   46:14  0.7   36-81      C      
+
+TONAL PATH (bass-root per 4-bar window): C C G C C G C G# B G C G# B C
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.
