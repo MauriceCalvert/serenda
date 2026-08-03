@@ -524,6 +524,89 @@ resolutions per piece, with the leading tone raised for free by
 way through the body is not an interior arrival, it is the ending. The correct statement of the
 defect is placement, not absence.
 
+### 5.2 · The arch's verbatim repeat — both candidate routes MEASURED, both refuted
+
+Deleting the parity arch (§8 #3) exposed the defect it was masking: a non-elaborate spun span
+states one invariant cell per chord, so a repeated root is a byte-identical bar, and
+`check_prelude_arch_spin_does_not_repeat_bars_verbatim` fails correctly. Two routes were named for
+giving the arch per-bar variation *that does not move the register* — make its spans `elaborate`,
+or make the anchor cursor continuous across barlines. **Neither is register-free, and neither
+closes the defect.**
+
+Method: an 18-piece `wtc_prelude` sweep (C, G, D, F, Am, Em x seeds 1000/1001/1002, 30 bars),
+410 spun bars. Each bar is re-seated with the production seat (`figuration_spun_seat._bar_bases`)
+and re-rendered through the production `spin_bar_figure`, so the variants differ in exactly one
+argument and nothing is re-implemented. The shipped variant reproduces the EMITTED notes on 408 of
+410 bars; both misses are minor-key leading tones raised by `spell_and_emit` downstream of this
+stage (Am/1000 bar 3, 79 -> 80, `raised={7}`), which applies identically to every variant.
+
+| variant | reg move med | mean | N=1 | N=2 | N=3 | same-root pairs still IDENTICAL | adjacent identical |
+|---|---|---|---|---|---|---|---|
+| shipped | **2.00** | 2.49 | 2.00 | 2.00 | 2.00 | 259 / 280 | 44 / 44 |
+| anchor cursor (route B) | **5.00** | 5.42 | 5.00 | 5.00 | 3.00 | 86 | **0** |
+| rhythm only (route A's register-free half) | 2.00 | 2.79 | 2.00 | 2.50 | 3.75 | 149 | 18 |
+| full `elaborate` (rhythm + snap) | 2.00 | 2.84 | 2.00 | 2.50 | 3.75 | 149 | 18 |
+
+N = statements the drawn cell fits in the bar; the sweep is `{1: 226, 2: 138, 3: 46}` and
+`len(rotation_anchors)` is 3 on all 410 bars.
+
+* **Route B is the parity arch under another name.** It moves the emitted per-bar figure register
+  from 2.00 to 5.00 — from just inside Bach's 2.46 to twice it — which is the same statistic, in
+  the same direction, at the same magnitude that §8 #3 was deleted for.
+* **Route A does not close the defect.** It leaves 18 of 44 adjacent same-root pairs byte-identical
+  and it does NOT fix the red test. That test's pair is bars 5 and 10 (both degree 4, gap 5) and
+  `bar_rhythm_cell`'s relief period is 3, so neither bar is a relief bar and the two stay
+  identical. Verified by rendering that exact pair, not inferred from the period.
+* **The `elaborate` bundle buys nothing here.** One boolean gates four behaviours — the per-bar
+  rhythm variant (`figuration_spun_bar.py:68`), the strong-beat snap (`:82`), the seam carry
+  (`figuration_spun_gesture.py:101,131`) and the raised-pc support exclusion (`:125`). Rhythm-only
+  and full-elaborate are identical in EVERY column above, because the snap is keyed on the chord
+  root and so changes two same-root bars the same way. Route A cannot be taken without three
+  ear-gated changes that measurably do not address the thing it was proposed for.
+* **Neither route is register-free at all**, which was the premise both were offered under.
+  Rotation changes which statement is TRUNCATED at the barline, so it costs even at N=3 where the
+  anchor set is unchanged; augmentation halves the statements that fit and drops whole anchors, so
+  it costs at N=2 and N=3. Each is free only in the regime where the bar has nothing to vary.
+
+**Why no figure-layer variation can close it.** The spun figure's bar is a pure function of (chord
+root, drawn cell, seat), and every FIGURATION bar carries exactly one grid slot, so equal roots give
+equal bars by construction. The grammar emits equal roots deliberately:
+`harmonic_grammar._closing_a_loop` refuses the THIRD bar on a root and keeps the second, because
+prolongation is first-class in Bach. Nor can a harmonic constraint rescue the red test — its pair is
+a recurrence FIVE bars apart, which no anti-repetition rule over seven diatonic degrees in a
+thirteen-bar span can prevent.
+
+**And the corpus says plainly that this is a defect, not a licence.** Measured on the 125-movement
+prelude slice (and the WTC-49 as the control), at bar pairs whose downbeat root REPEATS: Bach writes
+genuinely different material in **98.67%** of them (WTC-49 97.23%), and a literally identical bar in
+**1.16%** (WTC-49 2.77%), against a 0.04% baseline where the root changes. 120 of 125 movements
+never restate a bar verbatim at all; the 20 pairs that exist are concentrated in five thin
+broken-chord textures (BWV 999/1, 848/1, 922/1, 894/1, 1006/1) whose identical bars carry a median
+of 7 notes against 20 for the slice. His root repeats across a barline on 18.78% of prelude bar
+pairs / 15.57% of WTC-49 — which independently CONFIRMS §1's 0.147-0.156 on the WTC. Our
+`wtc_prelude` sweep restates the bar on **44 of 44** adjacent repeated-root pairs. That is the size
+of the gap, and it is why the red test is not to be weakened.
+Two caveats travel with the figure, both stated by the measurement: `tHarmony` is a Tier-2
+heuristic, and only 62.7% of "repeated root" pairs also share the chord QUALITY — so a third of them
+are a quality change over a held root, which is itself a mechanism we do not have. And the downbeat
+root is a point sample, which over-counts prolongation and therefore biases the 1.16% UPWARD.
+Two negative results worth keeping: Bach's answer is NOT a new inversion (the bass changes *less*
+over a prolonged root, 0.834, than over a changed one, 0.881) and NOT a re-voicing of the same
+rhythm (rhythm preserved 0.173 over a repeated root against 0.214 over a changed one).
+
+**What closes it is row A4's second chord in the bar — already this campaign's identified cure for
+§5.1's parked cost.** Two bars on one root then differ by their second chord, and the seat still
+follows the root, so §1.4's mechanism is untouched. **Refinement of §5.1:** it says building this
+"means teaching the shared spun orchestrator to read the grid twice a bar", which is half of it and
+the cheaper half is already built. `plan_harmonic_grid` ALREADY emits half-bar slots — measured, 80
+of 580 slots over the sweep — but only in the terminal cadence stamp (bars 31-32 of a 32-bar piece,
+degrees 4 then 5, then 5 then 1), never inside a figuration span, and `render_spun_span` reads
+`slot_at(onset=bar_start)` once per bar so it could not see them if they were there. So the grid
+TYPE and the planner both already carry sub-bar harmony; what is missing is the body planner
+choosing to emit it and the orchestrator reading it. **JOB 1 and the phrase grammar's unparking are
+therefore the same job** — a scheduling fact neither section had, and the reason no local fix to the
+arch was taken.
+
 ---
 
 ## 6. The checks at every step
@@ -540,7 +623,9 @@ Each is falsifiable, fails today, and ships with the fixture it must reject (E00
 | 3 | the ear-approved circle pieces (minuet, fortspinnung) keep a declared circle device and are auditioned unchanged-or-better | — | a silent flattening of the minuet |
 | 3b | interior V -> I arrivals are not all at the END: median arrival position through the body < 0.90, and < 0.65 of them in the final quarter | position is 0.97 and 0.72 of arrivals sit in the final quarter — the walk resolving into the cadence, not a piece that departs and returns | today's sweep (BEFORE side) |
 | 3b | a phrase close never states a root the previous bar already stated, and never completes a third repeat across a phrase seam | an authored close appended verbatim after a free bar that legally restated its first degree gives three identical bars (seed 1007, bars 16-18) | that seam, in `phrase_plan_test` |
+| 3b | a spun span's bar is not a pure function of its chord root: two bars on one root, at any distance inside a span, do not render byte-identically. Bach's rate is 0.0116 (WTC-49 0.0277) | 259 of 280 same-root bar pairs are identical, and 44 of 44 ADJACENT ones | today's `wtc_prelude` sweep; and any candidate that reads the same on the 5-bar-gap pair the red test names |
 | 4 | median per-bar figure register move falls from 4.06 toward 2.46 **with no seat change** | it is 4.06 | if it does NOT fall, section 1.4 is refuted — say so |
+| 4 | a candidate that claims to be register-free is measured against the SHIPPED per-bar move before adoption, per statements-per-bar regime, not in aggregate | route B reads 5.00 against a shipped 2.00, and route A reads 2.00 in aggregate while costing 3.75 at N=3 | the §5.2 table |
 | 4 | the register statistic is measured on a genre whose cells fit at least as many statements per bar as `rotation_anchors` returns, or the parity term is separated out first | `wtc_prelude` reads 7.83 where its own planned seat reads 2.00 | the 2x2 in step 4 |
 | 5 | the trajectory is re-measured against the reworked harmony before any merge decision | — | merging on the old evidence |
 | 6 | Bob, blind, `.note` only, A/B against the previous reading | — | presenting on metrics alone |
@@ -564,9 +649,15 @@ whether a mechanism did what it claimed — never to decide whether the music is
 
 ## 8. Defects found while measuring, NOT fixed here
 
-Turned up by the step-3b sweeps. Recorded so they are not re-discovered; **none is filed as a
-finding without the operator's ruling** (standing rule), and only the first was fixed, because it
-blocked this work's own gate.
+Turned up by the step-3b and §5.2 sweeps. Recorded so they are not re-discovered, and only the
+first was fixed, because it blocked this work's own gate.
+
+**NONE OF THESE IS FILED, and none will be — operator ruling 2026-08-03, asked directly which of
+the six to open:** *"don't file findings, we're drowning in them. when you get to a suitable state,
+solve your problems before continuing."* The queue stood at 265. So THIS SECTION is the durable
+record — a defect lives here with its measurement until it is solved, and clearing what has
+accumulated here takes priority over starting the next step. The earlier note in this section that
+each entry awaited a filing ruling is superseded: the ruling is standing and it is "no".
 
 | # | defect | evidence | status |
 |---|---|---|---|
@@ -607,11 +698,21 @@ cell per chord, so a repeated root is a repeated BAR;
 `check_prelude_arch_spin_does_not_repeat_bars_verbatim` now fails on a genuine verbatim repeat,
 and `wtc_prelude`'s hard `literal_repeat` count goes 1 -> 3 over the 30-cell sweep. The test is
 CORRECT to fail and has not been weakened. `prelude_fortspinnung` does not have the problem
-because it is `elaborate` and `bar_rhythm_cell` varies each bar's rhythm — variation that costs no
-register. The arch has no such variation, and supplying it (either by making the arch elaborate,
-or by making the anchor cursor continuous across barlines so consecutive bars differ by a third
-rather than by the anchor SET) is an open design question, not a patch.
-| 4 | `figuration_pedal._drone_bar` calls `_bar_base_positions` without `fig_target`, so the GATHER and PEDAL spans seat the figure at the constant `roles.fig_target` and ignore the planned trajectory; and `plan_figure_register` only visits spans carrying a `spun_cell`, so pedal bars receive a forward-fill. The planner is not authoritative on 5 of 28 body bars in `wtc_prelude`. **The architectural fact is real. The DEFECT it was thought to be is not** — see below. | found in passing during the step-4 diagnosis | open, and NOT to be fixed the obvious way |
+because it is `elaborate` and `bar_rhythm_cell` varies each bar's rhythm. The arch has no such
+variation, and supplying it — either by making the arch elaborate, or by making the anchor cursor
+continuous across barlines — was an open design question. **Both were measured 2026-08-03 and both
+are refuted; see §5.2.** Neither is register-free, one does not fix the red test, and the cause is
+one layer up. The clause "variation that costs no register" is itself corrected there: rhythm
+variation is free only at one statement per bar, because augmenting the cell drops whole
+statements and with them their anchors.
+**#4 — `figuration_pedal._drone_bar` calls `_bar_base_positions` without `fig_target`**, so the
+GATHER and PEDAL spans seat the figure at the constant `roles.fig_target` and ignore the planned
+trajectory; and `plan_figure_register` only visits spans carrying a `spun_cell`, so pedal bars
+receive a forward-fill. The planner is not authoritative on 5 of 28 body bars in `wtc_prelude`.
+Found in passing during the step-4 diagnosis. **The architectural fact is real. The DEFECT it was
+thought to be is not** — see below. Open, and NOT to be fixed the obvious way.
+(This entry was written as a fourth table row stranded after the #3 prose, where it did not render
+as part of the table; restated here in the shape the other post-table entries already use.)
 
 **On #4, because the obvious fix was built, measured and REVERTED the same day.** The evidence for
 it was the "SPIN-b -> GATHER seam emits a median 23.17-semitone figure move", and that statistic
@@ -649,3 +750,40 @@ should be indexed by voice.** Both hands then get a continuous register of their
 stays audible as a swap, and the pedal's figure inherits the register of the hand it lands in
 rather than a constant. That is a design change to the trajectory's key, not a parameter, and it
 is the entry condition for repairing #4.
+
+**#5 — `melody_head.choose_head` filters the mined head pool for pitch REACH and never for
+DURATION, so `prelude_arch` spins cells that cannot spin.** The pool is gated on chromaticism and
+on `_HEAD_REACH_CAP = 5` diatonic steps; the bar length is passed in and deliberately ignored —
+`choose_head`'s own docstring says *"``span_bars``/``bl`` are reserved (the mined heads are
+budget-agnostic)"*. `spin_bar_figure` tiles the drawn cell from the bar's anchor and truncates the
+last statement at the barline, so a cell longer than the bar renders as a truncated FRAGMENT, once
+per bar, with no rotation at all. Measured over the §5.2 sweep: **226 of 410 arch bars (55%) run a
+cell that overflows the bar**, 180 of them a cell 2.5 bars long, losing a median of 4 of its 6
+notes. The live pool is 50 gestures spanning 1/8 to 5/2 whole notes (median 1/2); 5 exceed one 4/4
+bar and all 5 are Bach's. This is what leaves 54% of bars at ONE statement, which is in turn why
+route B above costs register: at one statement a bar has a single anchor, so any anchor variation
+is a register move. Status: **open, NOT fixed, and not a free fix.**
+
+Narrowing the draw to heads that fit was measured through the supported injection path
+(`PreludeArchModel(vocab=...)`, its own docstring's contract), at a <= 1/2 bar gate, same keys and
+seeds: overflow **226 -> 0** at *exactly* no register cost (median 2.00 / mean 2.49 on both sides,
+unchanged to the digit) — but hard `literal_repeat` faults only **3 -> 2**, and byte-identical
+same-root pairs get **worse, 259 -> 266**. The overflow was partly MASKING the §5.2 defect, the
+same way the parity arch was: a 2.5-bar cell emits one statement a bar, so two identical bars are
+only two identical statements, under the 3x hard threshold; a cell that fits emits two, so the same
+two bars trip it. All three of the sweep's hard faults sit on 2.5-bar cells today. And the gate has
+a real cost the pool numbers make plain: the minor-habitat pool is only 7 gestures, of which 4
+survive <= 1/2 bar and **1** survives <= 1/3 — every seed of a minor prelude would draw the same
+cell. Note also the precedent pulls the other way: §8 #2's ruling was to *widen the vocabulary, not
+guard against it*. The alternative shaped like that ruling is to let a long cell RUN across
+barlines instead of restarting it each bar, which would also vary the bar for free — at the cost of
+a statement straddling a chord change, which is the thing the current tiling exists to avoid.
+
+**#6 — `FigurationSpec.elaborate` is one boolean gating four unrelated behaviours** (§5.2): the
+per-bar rhythm variant, the strong-beat chord-tone snap, the seam carry and the raised-pc support
+exclusion. It is set True at exactly two sites (`device_isa.py:167`, `material_ledger.py:52`) and
+read at six. The consequence is concrete and was met head-on here: the arch cannot take the one
+capability it needs (register-free rhythm variation) without also taking three ear-gated changes
+that the measurement shows contribute nothing to the defect. Same shape as the
+`SLOTS_PER_WHOLE_NOTE` / `COMPOSED_GRID` split under #2 — a constant doing two jobs — and the same
+remedy applies if route A is ever revived. Status: open, not filed, no change made.
