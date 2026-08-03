@@ -61,8 +61,9 @@ from subject_generator.spun_cell import generate_subject_cell
 from device_schedule.device_isa import realise_device
 from planner.cadence_planner import plan_cadences
 from planner.figure_register_trajectory import stamp_figure_register
-from planner.harmonic_grammar import plan_grammar_progression
+from planner.harmonic_grammar import TONIC_CLOSE
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.phrase_plan import Phrase, plan_phrased_body
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from composition_model.device_schedule_vm_route import render_one_span, resolved_plan
@@ -176,10 +177,24 @@ class DeviceScheduleModel(CompositionModel):
         # its barlines and ran a mean circle chain of 10.71 bars against Bach's 1.39. The skeleton
         # comes first and the devices spend it -- the inverse of the cycle being the generator.
         # Planned here in the planner off the seeded content stream (A005).
+        #
+        # The walk is now PHRASED (campaign step 3b): it is cut into phrases that each close in a
+        # named key, because the fabric alone gave a piece that moves correctly bar to bar and
+        # never departs or returns -- one walk from the tonic with one close at the very end. The
+        # closes are root degrees only; nothing is stamped on the surface (D017), and the walk
+        # runs straight through every phrase seam. The terminal contract is unchanged: the last
+        # phrase still resolves home so the handoff to the cadence stamp cannot retrogress
+        # (#0053). The body is contiguous by construction -- `tiled_blocks` reserves the opening
+        # head at the front and the cadence at the back -- so its first block's bar is its start.
         body_bars: int = sum(bars for _s, bars, _d in blocks)
-        body_roots: tuple[int, ...] = plan_grammar_progression(
-            bars=body_bars, key=brief.home_key, rng=content_rng,
-        ) if body_bars else ()
+        body_roots: tuple[int, ...] = ()
+        phrases: tuple[Phrase, ...] = ()
+        if body_bars:
+            body_roots, phrases = plan_phrased_body(
+                start_bar=blocks[0][0], bars=body_bars, key_journey=key_journey,
+                rng=content_rng, terminal_close=TONIC_CLOSE,
+            )
+            _trace_phrases(phrases=phrases, tracer=tracer)
         figurations: list[FigurationSpec] = [_head_intro_spec(home=brief.home_key)]
         spent: int = 0
         for start, bars, dev in blocks:
@@ -252,6 +267,17 @@ class DeviceScheduleModel(CompositionModel):
 
 
 # --- module helpers -------------------------------------------------------------------------
+
+def _trace_phrases(*, phrases: tuple[Phrase, ...], tracer: Tracer) -> None:
+    """Say where the harmony is planned to ARRIVE, and how (D003: a decision the listener is meant
+    to hear is a decision the run's own explanation must state). A phrase close adds nothing to
+    the surface, so the trace is the only place it is visible before the notes exist."""
+    for p in phrases:
+        tracer.trace_decision(
+            f"L2h Phrase: bars {p.start_bar}-{p.start_bar + p.bars - 1} in {p.key} "
+            f"close {p.close_name} {p.close}"
+        )
+
 
 def _head_intro_spec(*, home: str) -> FigurationSpec:
     """The opening head: a minim-rest anacrusis then a descending quaver tetrachord over the first

@@ -14,8 +14,9 @@ from dataclasses import replace
 
 from common.constants import BASS_IDIOM_DEFAULT, BASS_IDIOM_PEDAL_LEAP
 from common.domain import FigurationSpec, GestureCell
-from planner.harmonic_grammar import DOMINANT_CLOSE, plan_grammar_progression
+from planner.harmonic_grammar import DOMINANT_CLOSE
 from planner.key_planner import key_at_bar
+from planner.phrase_plan import plan_phrased_body
 from rng import RngSource
 
 
@@ -46,7 +47,9 @@ def _tiled(cell: tuple[int, ...], bars: int) -> tuple[int, ...]:
     return tuple(cell[i % len(cell)] for i in range(bars))
 
 
-def _wheel_progression(bars: int, *, key: str, rng: "RngSource") -> tuple[int, ...]:
+def _wheel_progression(
+    *, wheel_start: int, bars: int, key_journey: list[tuple[int, str]], rng: "RngSource",
+) -> tuple[int, ...]:
     """The wheel's roots over *bars*, walked by the grammar and closing on the DOMINANT: the
     wheel delivers V to the cadence stamp and never presents the tonic as the terminal body bar
     (no premature resolution / double cadence, design 4.1).
@@ -56,10 +59,19 @@ def _wheel_progression(bars: int, *, key: str, rng: "RngSource") -> tuple[int, .
     fabric the harmonic-grammar campaign measured and replaced: Bach's circle chains run a mean of
     1.39 bars and 60.6% of his movements contain none at all, so a wheel-length chain is outside
     the whole corpus. The wheel keeps its name and its job -- a long spinning developmental body
-    delivering V -- and stops being a single sequence to get there."""
+    delivering V -- and stops being a single sequence to get there.
+
+    It is PHRASED (campaign step 3b), and it is the one caller where the phrase plan reads a
+    MODULATING journey: the wheel's spans are already cut at every key boundary, so its phrases
+    are cut at the same places and each one closes in the key its own span sounds in. A wheel that
+    changes key without arriving is a re-labelling; a wheel that closes before it changes is a
+    modulation, which is the only interior close D017 names as unambiguously idiomatic."""
     assert bars >= 1, f"wheel needs >= 1 bar, got {bars}"
-    return plan_grammar_progression(
-        bars=bars, key=key, rng=rng, close=DOMINANT_CLOSE)
+    degrees, _phrases = plan_phrased_body(
+        start_bar=wheel_start, bars=bars, key_journey=key_journey, rng=rng,
+        terminal_close=DOMINANT_CLOSE,
+    )
+    return degrees
 
 
 def _span(
@@ -148,16 +160,21 @@ def _relief_index(placements: list[tuple[int, int, str]], roles: list[str]) -> i
 
 def _wheel_spans(
     *, wheel_start: int, body_end: int, key_journey: list[tuple[int, str]], bass_idiom: str,
-    home_key: str, content_rng: RngSource,
+    content_rng: RngSource,
 ) -> list[FigurationSpec]:
-    """The WHEEL as key-aligned, carrier-swapped spun_thread spans. The full descending-
-    fifths progression is computed ONCE over the whole wheel (phase-aligned so its last degree
-    is the dominant at body_end) and SLICED per span, so the terminal body bar still stands
-    on V (no premature tonic / double cadence). Most spans ride the DEFAULT active bass (the
-    interesting follower, fix 3); when ``bass_idiom`` is pedal_leap ONE interior span carries
-    it as a soprano-led sustained-pedal relief (the demotion, fix 3)."""
+    """The WHEEL as key-aligned, carrier-swapped spun_thread spans. The progression is computed
+    ONCE over the whole wheel (its last degree the dominant at body_end) and SLICED per span, so
+    the terminal body bar still stands on V (no premature tonic / double cadence). Most spans
+    ride the DEFAULT active bass (the interesting follower, fix 3); when ``bass_idiom`` is
+    pedal_leap ONE interior span carries it as a soprano-led sustained-pedal relief (fix 3).
+
+    The wheel no longer needs `home_key`: the walk reads its key per PHRASE off the same
+    ``key_journey`` the placements are cut from, so the harmony and the spans cannot disagree
+    about which key a bar is in -- which they could when one read the journey and the other the
+    home key."""
     wheel: tuple[int, ...] = _wheel_progression(
-        body_end - wheel_start + 1, key=home_key, rng=content_rng)
+        wheel_start=wheel_start, bars=body_end - wheel_start + 1,
+        key_journey=key_journey, rng=content_rng)
     placements: list[tuple[int, int, str]] = _wheel_placements(
         wheel_start=wheel_start, body_end=body_end, key_journey=key_journey)
     roles: list[str] = _swap_roles(placements)
@@ -205,7 +222,7 @@ def phase_spans(
         family=_HEAD_FAMILY)]
     spans += _wheel_spans(
         wheel_start=wheel_start, body_end=body_end, key_journey=key_journey,
-        bass_idiom=bass_idiom, home_key=home_key, content_rng=content_rng)
+        bass_idiom=bass_idiom, content_rng=content_rng)
     # Contiguity + exact tiling of [1, body_end]: every span abuts the last from bar 1.
     bar: int = 1
     for sp in spans:

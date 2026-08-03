@@ -36,7 +36,8 @@ def check_wheel_progression_ends_on_the_dominant():
     resolution / double cadence, design 4.1). Falsifiable: plan_figuration_progression pins
     the last bar to the TONIC (degree 1), the very thing this variant must avoid."""
     for n in range(_MIN_N, 20):
-        prog = _wheel_progression(n, key="C", rng=_RNG())
+        prog = _wheel_progression(
+            wheel_start=5, bars=n, key_journey=[(1, "C")], rng=_RNG())
         assert len(prog) == n, (n, prog)
         assert prog[-1] == 5, (n, prog)          # delivers the dominant
         assert prog[-1] != 1                      # never a terminal tonic
@@ -54,7 +55,8 @@ def check_wheel_is_no_longer_one_unbroken_circle():
     dominant. What it must no longer do is run a single sequence to get there. Falsifiable both
     ways -- a regression to the tiled stations makes the run-length assert fail, and a walk that
     stopped delivering V fails the sibling check above."""
-    prog = _wheel_progression(24, key="C", rng=_RNG())
+    prog = _wheel_progression(
+        wheel_start=5, bars=24, key_journey=[(1, "C")], rng=_RNG())
     assert len(prog) == 24, prog
     longest = best = 0
     for a, b in zip(prog, prog[1:]):
@@ -78,7 +80,7 @@ def check_wheel_spans_are_key_aligned():
     carries a from_key that disagrees with key_at_bar for part of its bars."""
     journey = [(1, "Am"), (13, "Em"), (28, "Am")]
     secs = _wheel_spans(
-        wheel_start=5, body_end=33, key_journey=journey, bass_idiom=BASS_IDIOM_DEFAULT, home_key="Am", content_rng=_RNG())
+        wheel_start=5, body_end=33, key_journey=journey, bass_idiom=BASS_IDIOM_DEFAULT, content_rng=_RNG())
     assert {s.from_key for s in secs} == {"Am", "Em"}, [s.from_key for s in secs]
     for s in secs:
         bars_keys = {key_at_bar(key_journey=journey, bar=b)
@@ -89,7 +91,7 @@ def check_wheel_splits_long_regions_for_carrier_swap():
     figure TRADES hands (the A1 echange-de-mains) instead of one 'same idiom' monolith. Both
     leads appear. Falsifiable: a 29-bar one-key wheel staying one soprano span (the old body)."""
     secs = _wheel_spans(
-        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_DEFAULT, home_key="Am", content_rng=_RNG())
+        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_DEFAULT, content_rng=_RNG())
     assert len(secs) >= 5, len(secs)
     assert all(s.bars <= _MAX_SWAP_BARS for s in secs), [s.bars for s in secs]
     assert {s.lead_role for s in secs} == {"soprano", "bass"}, [s.lead_role for s in secs]
@@ -99,7 +101,7 @@ def check_pedal_leap_is_one_calm_interior_relief():
     pedal_leap riding all spans (the boring-follower audition), the relief on the terminal-V
     span, or a bass-led relief (a wide leap, not the calm eye of the storm)."""
     secs = _wheel_spans(
-        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_PEDAL_LEAP, home_key="Am", content_rng=_RNG())
+        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_PEDAL_LEAP, content_rng=_RNG())
     relief = [s for s in secs if s.bass_idiom == BASS_IDIOM_PEDAL_LEAP]
     assert len(relief) == 1, [s.bass_idiom for s in secs]
     assert relief[0].lead_role == "soprano", relief[0]
@@ -109,7 +111,7 @@ def check_bass_idiom_none_has_no_relief():
     """With bass_idiom 'none' every span rides the active bass -- no pedal_leap relief at all
     (the interesting follower). Falsifiable: a relief appearing without the idiom on."""
     secs = _wheel_spans(
-        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_DEFAULT, home_key="Am", content_rng=_RNG())
+        wheel_start=5, body_end=33, key_journey=[(1, "Am")], bass_idiom=BASS_IDIOM_DEFAULT, content_rng=_RNG())
     assert all(s.bass_idiom == BASS_IDIOM_DEFAULT for s in secs), [s.bass_idiom for s in secs]
 def check_swap_roles_hold_the_prior_lead_on_a_short_span():
     """A span shorter than the trade minimum holds the prior lead (a trade needs room, D005);

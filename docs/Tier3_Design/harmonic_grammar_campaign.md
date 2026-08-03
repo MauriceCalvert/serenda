@@ -394,7 +394,31 @@ of that path's barlines, unbroken across every span boundary, and the true sourc
 `fortspinnung_layout` already used, which removes the shared mutable cursor entirely. The
 ear-approved circle pieces are untouched by construction — the circle-of-fifths minuet (@9b97c8c)
 keeps `GAIT_PROGRESSION_CYCLES` and the fortspinnung wheel (@828de47) keeps `_WHEEL_STATIONS`;
-neither reaches the new module. `wtc_prelude` was left on `STATIONS_SPIN` as an unchanged CONTROL.
+neither reaches the new module. ~~`wtc_prelude` was left on `STATIONS_SPIN` as an unchanged
+CONTROL.~~ **Corrected 2026-08-03 — that sentence was already false when written.**
+`prelude_arch._phase_spans` calls `plan_grammar_progression` for its SPIN (keeping `STATIONS_SPIN`'s
+opening degree and its tonic-withheld contract, but not its tiling), which is why this document's
+own step-3 table reports `wtc_prelude` moving fifth 0.598 -> 0.230. There was no unchanged control
+in that sweep, and the missing control is part of why the step-4 anomaly on this genre took a
+separate investigation to explain.
+
+**Step 3b — PHRASE the walk (2026-08-03).** Step 3 rebuilt the FABRIC and stopped there. Section
+4's target has two halves and only the second was built, so the body was ONE walk from the tonic
+with ONE close at the very end. Measured, that is exactly what it sounds like: the body's interior
+V -> I arrivals do exist (median 2 per 30-bar piece, with raised leading tones) but they sit at
+**median position 0.97 through the body, 72% in the final quarter** — the walk resolving home into
+the cadence, not a piece that departs and returns. `planner/phrase_plan.py` +
+`common/constants_phrase_grammar.py` cut the body into phrases each closing in a named key.
+
+**PARKED by operator ruling 2026-08-03, behind row A4's harmonic-rhythm refinement.** It is a
+measured TRADE and not a measured win (section 5.1): it buys arrival PLACEMENT and pays for it in
+the marginals step 3 had already landed on Bach. The ruling is not that phrasing is wrong — it is
+that phrasing should not be bought at that price when the mechanism that removes the price is
+already identified. **A4's "a second chord in the bar ~43% of the time" is the entry condition**:
+once a close can put its V and its I inside ONE bar, it stops spending a barline of fifth motion
+and the trade disappears. The work stays on `s/phrasegram`, unmerged, until then. It was NOT
+auditioned, deliberately — the ear is not asked to rule on something whose known cost has a known
+cure pending.
 
 **Step 4 — re-measure the register, change nothing else.** Section 4's falsification test.
 **DONE, and it PASSES — section 1.4's mechanism survives.** Measured over the same 36-piece sweep,
@@ -403,11 +427,102 @@ on the reworked genre, while the unchanged `wtc_prelude` control sits at 4.50. F
 motion moved the register for free, exactly as claimed, so the six failed register cures are
 explained rather than merely abandoned.
 
+**The `wtc_prelude` half of this test read 4.50 -> 5.83, the WRONG way, and was left undiagnosed.
+It is now diagnosed, and section 1.4 is VINDICATED rather than split** (2026-08-03). The wrong-way
+number was root motion PLUS an additive, root-INDEPENDENT parity term:
+`figuration_spun_bar.py:60-61` reverses the rotation-anchor list on even bars, which is a within-bar
+arch only when the bar fits at least as many cell statements as there are anchors. When fewer fit,
+the reversal selects a different anchor SUBSET — at one statement per bar the whole bar sits on the
+LOWEST anchor on odd bars and the HIGHEST on even ones. 18 of 18 sweep pieces are in that regime.
+The offset's sign flips at **0.881** of consecutive spun barlines, and comparing bars TWO apart
+(same parity) collapses the emitted move to median 2.00, which IS the root motion. The 2x2 that
+closes it, n=354 within-phase spun seams per cell:
+
+| spin roots | parity arch on? | root \|fold\| med | planned seat med | EMITTED med |
+|---|---|---|---|---|
+| tiled `STATIONS_SPIN` | ON (shipped) | 5.00 | 5.00 | 4.44 |
+| tiled `STATIONS_SPIN` | OFF | 5.00 | 5.00 | 4.47 |
+| grammar (current) | ON (shipped) | 2.00 | 2.00 | **7.83** |
+| grammar (current) | OFF | 2.00 | 2.00 | **2.00** |
+
+Rows 1-2: under the OLD roots the arch is FREE (+0.03). Rows 3-4: under the new roots it costs
++5.83. **Rows 2 and 4 ARE the falsification test run clean — fixing the roots takes the register
+4.47 -> 2.00 with no seat change.** Why this genre and not `prelude_fortspinnung`: step 3 inserted
+an RNG-consuming `plan_grammar_progression` call BEFORE `choose_head` in `prelude_arch.build_spans`
+(the tiled stations consumed none), so every seed now draws a different, 4-13x SLOWER head cell —
+1-2 statements per bar against `prelude_fortspinnung`'s 4-6, where the reversal is a no-op on the
+bar's register. The regression is an INTERACTION between step 3 and a pre-existing latent defect,
+not a main effect of either. The named candidate — the carrier swap moving the register home
+64 <-> 52 — is **REFUTED**: that seam's emitted move is median 6.00, *quieter* than the within-phase
+interior median of 7.83, and removing every cross-phase seam from the statistic moves the median by
+0.00. **This is the fourth unmeasured premise about our own code refuted by measuring it first.**
+
+**Also settled, and it was an open question rather than a bug hunt:** composing genre
+`fortspinnung` at SELF-SIZED length shows `parallel_perfect` and a terminal 4-bar `literal_repeat`,
+and it was never established whether those predate step 3. **They predate it entirely.** Measured
+6 keys x 3 seeds at `3f775799` (step 3's parent) and at `01f2e3b8`: parallel_perfect 22 vs 22,
+literal_repeat 17 vs 17, identical bars, identical emergent lengths, and the `.note` files are
+byte-identical. The literal_repeat is structural, not incidental — exactly one per piece, always
+voice 0, always "loops a 12-event cell 4x", always in the terminal wheel. The measurement is
+sensitive: the same harness caught a real step-3 regression on a different genre (below).
+
 **Step 5 — decide the fate of `s/figreg-trajectory`** on the re-measured evidence, not on the
 evidence that existed when it was written.
 
 **Step 6 — the ear, on every one of steps 3-5**, blind A/B against the previous reading, per the
 standing protocol: Bob receives the `.note` and nothing else.
+
+### 5.1 · Step 3b's result — a TRADE, stated so the operator can rule on it
+
+Both sides measured on the same 18-piece `prelude_fortspinnung` sweep (6 keys x 3 seeds, 30 bars),
+BEFORE = `01f2e3b8` in its own detached worktree, AFTER = the phrase plan, one predicate for both.
+No baseline was taken for step 3 and that cost a session; one was taken here first.
+
+| | BEFORE | AFTER | Bach |
+|---|---|---|---|
+| interior V -> I arrivals / piece | 2 (1-3) | **3 (1-3)** | — |
+| **arrival position through the body** | **0.97** | **0.82** | — |
+| **share of arrivals in the final quarter** | **0.72** | **0.57** | — |
+| bars between consecutive arrivals | 11 | **8** | — |
+| root motion: step | 0.373 | 0.332 | 0.381 |
+| root motion: third | **0.253** | **0.166** | 0.241 |
+| root motion: fifth | **0.166** | **0.295** | 0.178 |
+| root motion: same | 0.199 | 0.207 | 0.147 |
+| fifth AT a close vs away | — | **0.593 / 0.258** | 0.251 / 0.176 |
+| hard errors | 0 | 0 | — |
+
+**What it buys:** the arrivals move off the end and into the body, which is the whole of what step
+3b was for, and the punctuation/fabric SPLIT the campaign's section 1.2 describes now exists in our
+output for the first time (fifth 2.30x more likely at a close than away; Bach's ratio is 1.43x).
+
+**What it costs:** step 3's fabric was already sitting essentially ON Bach's marginals — step 0.373
+against 0.381, third 0.253 against 0.241, fifth 0.166 against 0.178 — and phrasing moves all three
+away, taking fifth outside section 4's own ~1.5x band and halving the thirds.
+
+**Why the cost is structural and not a weight to tune.** At ONE CHORD PER BAR an audible interior
+close costs a whole barline of fifth motion. Bach's fifth budget survives his own punctuation
+because most of his interior closes are prolongations (`1 -> 1`, 92 of 223 IACs) or a V and a I
+inside the SAME bar. This engine can do neither: `figuration_spun_gesture.render_spun_span` reads
+one grid slot per bar at the downbeat and tiles one invariant cell from it, so a chord change
+inside a bar is invisible to the figure that would have to sound it, and a repeated root renders as
+a literally repeated bar. The relationship is exact and was verified by prediction: a phrase spends
+TWO barlines on punctuation (the close and its approach), so
+`fifth ~= (2/L)*0.593 + (1 - 2/L)*0.17`, which predicted 0.339 at the first authored mean length of
+5.0 against 0.340 measured. Raising the mean to 8.1 was that model's answer, not a knob — and it
+moved the authored length TOWARD the corpus, whose 74 arrival-carrying preludes imply a median 9.9
+bars per phrase.
+
+**What would remove the cost is already identified and already closed: row A4's one supported
+refinement, "a second chord in the bar ~43% of the time".** That is precisely Bach's cadential
+mechanism. Building it means teaching the shared spun orchestrator to read the grid twice a bar,
+which is a change to the figure engine and is outside this campaign.
+
+**And one premise of step 3b's brief was refuted on the way:** "the pieces carry no interior
+arrivals" is false as stated — the grammar walk already produces a median of 2 interior V -> I
+resolutions per piece, with the leading tone raised for free by
+`harmonic_planner_resolve._should_force_dominant`. What it does not do is PLACE them: 0.97 of the
+way through the body is not an interior arrival, it is the ending. The correct statement of the
+defect is placement, not absence.
 
 ---
 
@@ -423,7 +538,10 @@ Each is falsifiable, fails today, and ships with the fixture it must reject (E00
 | 3 | bar-to-bar root-motion mix per genre within ~1.5x of Bach's marginals | fifth is 0.657 against 0.187 | today's sweep |
 | 3 | mean circle-chain length < 2 bars outside a declared circle device | it is 10.71 on `prelude_fortspinnung` | today's sweep |
 | 3 | the ear-approved circle pieces (minuet, fortspinnung) keep a declared circle device and are auditioned unchanged-or-better | — | a silent flattening of the minuet |
+| 3b | interior V -> I arrivals are not all at the END: median arrival position through the body < 0.90, and < 0.65 of them in the final quarter | position is 0.97 and 0.72 of arrivals sit in the final quarter — the walk resolving into the cadence, not a piece that departs and returns | today's sweep (BEFORE side) |
+| 3b | a phrase close never states a root the previous bar already stated, and never completes a third repeat across a phrase seam | an authored close appended verbatim after a free bar that legally restated its first degree gives three identical bars (seed 1007, bars 16-18) | that seam, in `phrase_plan_test` |
 | 4 | median per-bar figure register move falls from 4.06 toward 2.46 **with no seat change** | it is 4.06 | if it does NOT fall, section 1.4 is refuted — say so |
+| 4 | the register statistic is measured on a genre whose cells fit at least as many statements per bar as `rotation_anchors` returns, or the parity term is separated out first | `wtc_prelude` reads 7.83 where its own planned seat reads 2.00 | the 2x2 in step 4 |
 | 5 | the trajectory is re-measured against the reworked harmony before any merge decision | — | merging on the old evidence |
 | 6 | Bob, blind, `.note` only, A/B against the previous reading | — | presenting on metrics alone |
 
@@ -441,3 +559,93 @@ whether a mechanism did what it claimed — never to decide whether the music is
 * It does not propose learning structure from the corpus. Explicit authored grammar, informed by
   measurement (corpus-learning postmortem).
 * It does not assume the four unmeasured figuration genres behave like the two that were measured.
+
+---
+
+## 8. Defects found while measuring, NOT fixed here
+
+Turned up by the step-3b sweeps. Recorded so they are not re-discovered; **none is filed as a
+finding without the operator's ruling** (standing rule), and only the first was fixed, because it
+blocked this work's own gate.
+
+| # | defect | evidence | status |
+|---|---|---|---|
+| 1 | `figuration_spun_suspension._suspension_support` never gained the `max_leap` keyword that step 3 added to the `SecondVoice` dispatch at `figuration_spun_gesture.py:128`. Three of the four implementations were updated; this one was not, so any piece routing a spun_suspension span dies with a `TypeError` — deterministically, for the whole (genre, key, seed) cell. `spin_bar_suspension` has accepted the bound since the same commit, so it was also never reaching the ranking it was added for. | 15 of 240 swept pieces (prelude_figural 6/30, prelude_imitative 6/30, invention_schedule 3/30, all minor keys); reproduces through the real CLI | **FIXED** here — it blocked the gate, and it is a two-line completion of an incomplete edit from `47446dec` |
+| 2 | 7 of the 50 live mined head gestures carry a `1/32` duration, off what was then a `1/16` composition grid. `melody_head.choose_head` draws uniformly and `prelude_arch` tiles the drawn rhythm verbatim, so the whole piece inherited it and `score_source._validate` aborted the compose. Step 3 did not introduce it — it only re-rolled the RNG (0/30 before, 9/30 after, on identical combos). | `wtc_prelude` 9/30, or 3 of 10 independent draws; every other genre 0/30 | **RESOLVED by operator ruling 2026-08-03 — reinstate 1/32** (below) |
+| 3 | `figuration_spun_bar.py:60-61`, the even-bar anchor reversal — an arch only when statements-per-bar >= len(anchors), and a root-independent +-7-9 st oscillation otherwise. | emitted per-bar register move median 7.83 -> 2.00 with the two lines removed; sign flips on 0.881 of barlines | **DELETED by operator ruling 2026-08-03** (below) |
+
+**On #2 — the ruling was to widen the vocabulary, not to guard against it.** The obvious fix was
+a grid check at the vocabulary loader, mirroring the one the retired hand-authored vocabulary had
+(`gestures_vocab_load.py:83-87`) and which was never carried across to the mined pool. The
+operator ruled the other way, and the corpus supports it: two of the seven gestures are scalar
+RUNS (`1/32 x4`, `1/32 x5`), not decorations of a main note, and they were mined from real scores.
+The floor was not separating score from ornament — it was deleting a seventh of the vocabulary and
+crashing on the rest.
+
+`VALID_DURATIONS` gains the demisemiquaver. The subtlety that made this more than a one-line
+change: `score_source` asserted the grid as `1 / SLOTS_PER_WHOLE_NOTE`, which is the SUBJECT
+GENERATOR's lattice, so the naive fix doubles that lattice and silently perturbs every subject's
+rhythm — to admit a value **no subject may take**, since `CS_MIN_NOTE_DURATION` floors subject and
+counter-subject at the quaver. The two jobs are now separate constants: `COMPOSED_GRID` (derived
+from the vocabulary, 1/32) and `SLOTS_PER_WHOLE_NOTE` (the subject lattice, still 16).
+`rhythm_km_ratio`'s "every VALID_DURATION lands on the grid" assert was rewritten to the invariant
+that is actually required — every duration a SUBJECT may emit lands on the subject lattice.
+One coupling is flagged and NOT ruled on: `analysis.io.ornament_collapse._FLOOR` derives from
+`min(VALID_DURATIONS)`, so a corpus 1/32 stops being classed as an ornament. That follows from
+that module's own reasoning, but its headline evidence was measured at the old floor.
+
+**On #3 — deleted, and it was never Bach.** Provenance: `9beecbd7`, 2026-07-12, closing one
+audition blemish where the SPIN emitted bars 5-9 verbatim as bars 10-14, because `STATIONS_SPIN`'s
+seven stations re-tiled every 5 bars and a recurring station landed on the same parity. Step 3
+deleted those stations, so the rule outlived its cause. With it gone the emitted per-bar figure
+register falls to **1.83** on `wtc_prelude` and **2.44** on `prelude_fortspinnung`, against Bach's
+2.46 — the campaign's step-4 target, reached.
+
+**What the deletion EXPOSES is a real defect it was masking, and it is now visible rather than
+jittered away** (D008: fix at source, never hide). A non-elaborate spun span states one invariant
+cell per chord, so a repeated root is a repeated BAR;
+`check_prelude_arch_spin_does_not_repeat_bars_verbatim` now fails on a genuine verbatim repeat,
+and `wtc_prelude`'s hard `literal_repeat` count goes 1 -> 3 over the 30-cell sweep. The test is
+CORRECT to fail and has not been weakened. `prelude_fortspinnung` does not have the problem
+because it is `elaborate` and `bar_rhythm_cell` varies each bar's rhythm — variation that costs no
+register. The arch has no such variation, and supplying it (either by making the arch elaborate,
+or by making the anchor cursor continuous across barlines so consecutive bars differ by a third
+rather than by the anchor SET) is an open design question, not a patch.
+| 4 | `figuration_pedal._drone_bar` calls `_bar_base_positions` without `fig_target`, so the GATHER and PEDAL spans seat the figure at the constant `roles.fig_target` and ignore the planned trajectory; and `plan_figure_register` only visits spans carrying a `spun_cell`, so pedal bars receive a forward-fill. The planner is not authoritative on 5 of 28 body bars in `wtc_prelude`. **The architectural fact is real. The DEFECT it was thought to be is not** — see below. | found in passing during the step-4 diagnosis | open, and NOT to be fixed the obvious way |
+
+**On #4, because the obvious fix was built, measured and REVERTED the same day.** The evidence for
+it was the "SPIN-b -> GATHER seam emits a median 23.17-semitone figure move", and that statistic
+does not mean what it appears to. It measures "the figure voice" across a CARRIER SWAP: SPIN-b is
+bass-led, so its figure is voice 1, and the pedal span is soprano-led, so its figure is voice 0.
+The two-octave "leap" is the figure changing HANDS, which is the arch's design — voice 1 continues
+in voice 1's register and voice 0 in voice 0's, and no listener hears one line jump.
+
+Making the planner authoritative over pedal bars (`_span_seat` gaining a pedal vocabulary,
+`plan_figure_register` no longer filtering them out, `_drone_bar` reading `fig_register_target`)
+was implemented and measured over the same 18-piece sweep: the seam moved **24.50 -> 23.17**
+(noise), the within-span median did not move at all (6.50 -> 6.50), and it **spawned a new hard
+fault** (`prelude_solo` physical_leap 2 -> 3). A fix that buys nothing and costs a fault is the
+way-of-working's first hard stop, so it was reverted rather than tuned.
+
+**The operator's reading is sharper than either of the above and is the one to build on
+(2026-08-03): there is a DICHOTOMY between keeping the pedal in register and the lead switching
+hands.** They are two different continuities and this engine currently conflates them:
+
+* **Register continuity is a property of a VOICE** — the right hand should go on sounding where
+  the right hand was. It is what a listener actually tracks.
+* **The carrier swap is a property of a ROLE** — "the figure" is a job that moves between the
+  hands, and moving it is the whole point of the device.
+
+`figure_register_trajectory._seated_root` threads ONE `prev` chain through *the figure*, i.e.
+through the role. So at every carrier swap the chain asks the incoming hand to continue from
+where the OTHER hand left off, which is neither continuity: it perturbs the voice that should
+have been continuous, in the name of a line that is supposed to move. And measuring that same
+chain is what produced the "23.17-semitone lurch" — an artefact of following the role across a
+hand change, not a defect in the notes.
+
+So #4 is not "the pedal ignores the plan" (true but not the point) and not "the seam lurches"
+(measured, and it is the swap working). It is: **the register trajectory is indexed by role and
+should be indexed by voice.** Both hands then get a continuous register of their own, the swap
+stays audible as a swap, and the pedal's figure inherits the register of the hand it lands in
+rather than a constant. That is a design change to the trajectory's key, not a parameter, and it
+is the entry condition for repairing #4.

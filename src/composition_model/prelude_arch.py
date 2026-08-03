@@ -140,7 +140,27 @@ def _phase_spans(
     arch has somewhere to arrive) and closes nothing (it hands to the dominant PEDAL, not to a
     cadence). The HEAD keeps its authored cadential cell -- a tonic prolongation is a structural
     anchor, and prolongation is first-class in the corpus (0.147) rather than something the
-    fabric should be asked to rediscover."""
+    fabric should be asked to rediscover.
+
+    **The spin is deliberately NOT phrased** (campaign step 3b), and the reason is the arch's own
+    form rather than a limitation of the phrase plan. It was wired to `plan_phrased_body` and
+    measured, and it was wrong on all three counts:
+
+    * The spin WITHHOLDS the tonic, so the only legal closes are the two half closes and both end
+      on degree 5. Every phrase therefore lands on the same chord, which makes the dominant an
+      attractor: `same` rose to 0.195 of barlines and hard `literal_repeat` faults went 3 -> 21
+      over the 18-piece sweep (the spun families tile one invariant cell per chord, so a repeated
+      root is a repeated bar).
+    * It bought NO interior arrival. The measured V -> I count per piece was 2 before and 2 after
+      -- the HEAD's own cadential cell and the GATHER -> PEDAL resolution, both structural.
+    * And it works against the form. Four dominant arrivals before the GATHER devalue the GATHER,
+      which IS this piece's dominant arrival. The arch already departs and returns; its carrier is
+      the phase bank (HEAD establishes, SPIN withholds, GATHER arrives, PEDAL resolves), not a
+      phrase sequence. Phrasing a tonic-withheld span can only ever add dominants to a span whose
+      job is to postpone one.
+
+    Phrasing belongs where the tonic is free and the body is otherwise undifferentiated: the
+    device-schedule preludes and the fortspinnung wheel."""
     spin_total: int = body_end - _HEAD_BARS - _GATHER_BARS - _PEDAL_BARS
     assert spin_total >= _MIN_SPIN_BARS, (
         f"prelude arch: {body_end} body bars leave {spin_total} for the spin (need "
@@ -156,7 +176,7 @@ def _phase_spans(
         progression=_tiled(_HEAD_CELL, _HEAD_BARS), lead_role="soprano"))
     bar += _HEAD_BARS
     # ONE walk over the whole spin, sliced across the carrier swap, so the harmony runs straight
-    # through the hand-trade instead of restarting at it.
+    # through the hand-trade instead of restarting at it. Unphrased -- see the docstring.
     spin: tuple[int, ...] = plan_grammar_progression(
         bars=spin_a + spin_b, key=home_key, rng=content_rng,
         opening_degree=_SPIN_OPENING_DEGREE, close=OPEN_CLOSE,

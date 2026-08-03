@@ -35,7 +35,17 @@ authored station constants and never reaches this module.
 Determinism (A005): every draw comes from the injected planner `RngSource`; the executor never
 sees one. Only the four methods `RngSource` declares are used -- `random()` is deliberately absent
 from that Protocol, so probabilities are drawn as integer tickets.
+
+**The walk is PHRASED.** `plan_phrased_progression` walks a whole body as a sequence of
+`PhraseSpan`s, each ending on its own authored close, with the walk state -- the degree, the
+previous class, the previous signed motion and the whole degree history the loop guard reads --
+carried straight THROUGH every phrase boundary. That continuity is the point: a phrase boundary
+injects a GOAL, it does not reset the fabric. `plan_grammar_progression` is the one-phrase case of
+it, so there is one walker and not two (A002). Which phrases a body gets -- how long, in which
+key, closing how -- is `planner.phrase_plan`'s decision, not this module's.
 """
+
+from dataclasses import dataclass
 
 from common.constants_harmonic_grammar import (
     MOTION_CLASS_BY_ABS,
@@ -57,12 +67,35 @@ _DRAW_RESOLUTION: int = 10_000
 # identical so the cadence handoff is unchanged by this module.
 _HOME_DEGREE: int = 1
 _DOMINANT_DEGREE: int = 5
-_TONIC_CLOSE: tuple[int, ...] = (_DOMINANT_DEGREE, _HOME_DEGREE)
+# The default authored close, and the body-terminal contract of every caller that hands to the
+# shared cadence stamp. Public because `planner.phrase_plan` states it as the LAST phrase's close
+# and the three terminal contracts must be named in one place, not re-spelled per model.
+TONIC_CLOSE: tuple[int, ...] = (_DOMINANT_DEGREE, _HOME_DEGREE)
+_TONIC_CLOSE: tuple[int, ...] = TONIC_CLOSE
 # The fortspinnung wheel's close: it delivers V to the cadence stamp and never stands on the tonic
 # as the terminal body bar (design 4.1, no premature resolution / double cadence).
 DOMINANT_CLOSE: tuple[int, ...] = (_DOMINANT_DEGREE,)
 # A phase that closes nothing and hands to a pedal rather than a cadence (the WTC arch's SPIN).
 OPEN_CLOSE: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
+class PhraseSpan:
+    """One phrase as the WALKER sees it: how many bars, in which key, ending on which degrees.
+
+    Deliberately not `planner.phrase_plan.Phrase` -- that carries the phrase's musical identity
+    (its named close kind, its absolute bar) and is decided one layer up. This is the walker's
+    own input type, so the grammar stays a pure sampler with no dependency on the thing that
+    schedules it (A009: the planner layer does not import its own scheduler back).
+
+    *close* is appended VERBATIM after the free walk. `bars <= len(close)` is legal and means the
+    phrase is all close, truncated from the FRONT so the final bar -- the bar that matters -- is
+    kept.
+    """
+
+    bars: int
+    key: str
+    close: tuple[int, ...]
 
 
 def _fold(semitones: int) -> int:
@@ -152,6 +185,43 @@ def _next_degree(
     return nxt, cls, signed
 
 
+def _violates_tail(degrees: list[int]) -> bool:
+    """True when the LAST bars of *degrees* state one root three times running, or turn a
+    two-root alternation for the third time. The literal-repeat law expressed once, so the per-bar
+    filter and the close lookahead below cannot drift apart (A007)."""
+    if len(degrees) >= 3 and degrees[-1] == degrees[-2] == degrees[-3]:
+        return True
+    return (
+        len(degrees) >= 5
+        and degrees[-1] == degrees[-3] == degrees[-5]
+        and degrees[-2] == degrees[-4]
+        and degrees[-1] != degrees[-2]
+    )
+
+
+def _close_is_reachable(
+    *, degrees: list[int], candidate: int, close: tuple[int, ...],
+) -> bool:
+    """True when taking *candidate* as the phrase's last free bar still lets its authored *close*
+    be stated without breaking the literal-repeat law.
+
+    A close is appended VERBATIM -- it is the phrase's identity and the generator does not get to
+    edit it -- so the only place the collision can be avoided is the bar before it. Without this
+    lookahead a phrase closing on the dominant, followed by a free bar that legally restates the
+    dominant, followed by a `5 -> 1` close, states the dominant three times running: measured on
+    seed 1007, bars 16-18. The spun families tile one invariant cell per chord, so that is three
+    identical bars and a hard fault (D010: refuse to CONSTRUCT what the checker hard-rejects,
+    upstream where the constraint belongs, D002/D008)."""
+    trial: list[int] = degrees + [candidate]
+    if _violates_tail(trial):
+        return False
+    for degree in close:
+        trial = trial + [degree]
+        if _violates_tail(trial):
+            return False
+    return True
+
+
 def _closing_a_loop(degrees: list[int]) -> frozenset[int]:
     """The degree that would repeat a root pattern once too often, or nothing. Two shapes:
     A-A-A (a third bar on one root) and A-B-A-B-A (a third turn of an alternation).
@@ -185,18 +255,93 @@ def _closing_a_loop(degrees: list[int]) -> frozenset[int]:
     return frozenset()
 
 
+def plan_phrased_progression(
+    *, phrases: tuple[PhraseSpan, ...], rng: RngSource, opening_degree: int = _HOME_DEGREE,
+    avoid: frozenset[int] = frozenset(),
+) -> tuple[int, ...]:
+    """A whole body's root-degree progression, one degree per bar, as a sequence of PHRASES.
+
+    Each phrase walks freely for its own length and then states its authored *close*. The walk
+    STATE -- the current degree, the previous motion class, the previous signed motion, and the
+    degree history `_closing_a_loop` reads -- is carried straight through every phrase boundary.
+    A boundary therefore injects a goal and nothing else: the next phrase opens wherever the last
+    one closed and the fabric runs on, which is what keeps the seam from reading as a restart and
+    is why the loop guard can still see an alternation that straddles two phrases.
+
+    The one thing a boundary DOES reset is the key the class weights are read from: a phrase
+    sounds in ONE key (`planner.phrase_plan` splits at every key-journey boundary for exactly
+    this reason), so a step in the outgoing key is never scored as a third in the incoming one.
+
+    *avoid* withholds degrees from the FREE bars of every phrase (the arch's tonic-withheld
+    spin). It deliberately does not police the closes: a close is the phrase's authored identity,
+    and a caller that withholds the tonic must choose closes that do not state it --
+    `phrase_plan` is where that choice is made and asserted.
+
+    A phrase shorter than its own close is all close, truncated from the FRONT so the final bar
+    is kept. The returned tuple is exactly `sum(p.bars for p in phrases)` degrees long."""
+    assert phrases, "a phrased walk needs at least one phrase; an empty body has no harmony"
+    assert 1 <= opening_degree <= 7, (
+        f"opening degree {opening_degree} is not a diatonic degree; the grammar walks scale "
+        f"degrees 1-7 in the span's local key, not pitch classes")
+    assert opening_degree not in avoid, (
+        f"the walk is asked to open on degree {opening_degree} and to withhold it; a phase "
+        f"cannot both state and withhold its opening chord")
+    degrees: list[int] = []
+    degree: int = opening_degree
+    prev_class: str = MOTION_SAME
+    prev_signed: int | None = None
+    for phrase in phrases:
+        assert phrase.bars >= 1, (
+            f"a phrase must have >= 1 bar, got {phrase.bars} in {phrase.key}; a zero-bar phrase "
+            f"means the phrase fitting left a remainder it did not absorb")
+        free: int = phrase.bars - len(phrase.close)
+        # Advance THEN append, so the body's very first bar states `opening_degree` without a
+        # draw and every later bar -- including the first bar after a close -- is a real grammar
+        # step off what actually sounded. A one-phrase body therefore draws exactly as it did
+        # before phrasing existed, which is what keeps `plan_grammar_progression` unchanged.
+        for bar_in_phrase in range(free):
+            if degrees:
+                # The phrase's LAST free bar also looks ahead at the close it has to hand to; every
+                # earlier bar only looks back. Two different questions, one law (`_violates_tail`).
+                blocked: frozenset[int] = _closing_a_loop(degrees)
+                if bar_in_phrase == free - 1 and phrase.close:
+                    blocked = blocked | frozenset(
+                        d for d in range(1, 8)
+                        if not _close_is_reachable(
+                            degrees=degrees, candidate=d, close=phrase.close))
+                degree, prev_class, prev_signed = _next_degree(
+                    degree=degree, key=phrase.key, prev_class=prev_class,
+                    prev_signed=prev_signed, rng=rng, avoid=avoid | blocked)
+            degrees.append(degree)
+        close: tuple[int, ...] = phrase.close[max(0, -free):]
+        degrees.extend(close)
+        if close:
+            degree = degrees[-1]
+            prev_signed = (
+                _signed_between(a=degrees[-2], b=degree, key=phrase.key)
+                if len(degrees) >= 2 else None)
+            prev_class = (
+                motion_class(semitones=prev_signed) if prev_signed is not None else MOTION_SAME)
+    return tuple(degrees)
+
+
+def _signed_between(*, a: int, b: int, key: str) -> int:
+    """The folded signed motion from degree *a* to degree *b* in *key* -- the same reading
+    `_by_class` takes, so the state carried out of an authored close is the state the walk would
+    have had if it had drawn that move itself."""
+    pcs: tuple[int, ...] = natural_scale_pcs(key=key)
+    return _fold(pcs[b - 1] - pcs[a - 1])
+
+
 def plan_grammar_progression(
     *, bars: int, key: str, rng: RngSource, opening_degree: int = _HOME_DEGREE,
     close: tuple[int, ...] = _TONIC_CLOSE, avoid: frozenset[int] = frozenset(),
 ) -> tuple[int, ...]:
-    """One span's root-degree progression, one degree per bar, walked by the grammar.
+    """One span's root-degree progression -- the ONE-PHRASE case of `plan_phrased_progression`.
 
-    A drop-in for `progression_planner.plan_figuration_progression`, `plan_prelude_arc`,
-    `prelude_arch`'s tiled stations and `fortspinnung_layout`'s wheel: same shape, same endpoint
-    contracts, different interior. The interior is the whole point.
-
-    *close* is the phase's authored ENDING, appended verbatim after the walk, because the three
-    paths do not close alike and each contract is load-bearing:
+    Kept as the public shape for the callers whose span genuinely is a single phrase (a short
+    figuration span, a caller with no phrase plan to walk), and because its endpoint contracts are
+    what make the grammar a drop-in: the cadence handoff does not know the difference.
 
       ``(5, 1)`` -- the default and `plan_figuration_progression`'s existing contract: resolve
                     home, approached by its dominant, so the span hands to the cadence stamp with
@@ -206,25 +351,9 @@ def plan_grammar_progression(
       ``()``     -- a phase that closes nothing, e.g. the WTC arch's SPIN, which hands to a
                     dominant PEDAL rather than to a cadence.
 
-    *avoid* withholds degrees for the phase's whole length (the arch's tonic-withheld spin).
-
-    A span shorter than its own close is all close -- there is no room to walk, and truncating the
-    contract from the FRONT keeps the final bar, which is the bar that matters."""
+    *avoid* withholds degrees for the phase's whole length (the arch's tonic-withheld spin)."""
     assert bars >= 1, f"a figuration span must have >= 1 bar, got {bars}"
-    assert 1 <= opening_degree <= 7, (
-        f"opening degree {opening_degree} is not a diatonic degree; the grammar walks scale "
-        f"degrees 1-7 in the span's local key, not pitch classes")
-    assert opening_degree not in avoid, (
-        f"the walk is asked to open on degree {opening_degree} and to withhold it; a phase "
-        f"cannot both state and withhold its opening chord")
-    if bars <= len(close):
-        return close[len(close) - bars:]
-    degrees: list[int] = [opening_degree]
-    prev_class: str = MOTION_SAME
-    prev_signed: int | None = None
-    for _bar in range(bars - len(close) - 1):
-        nxt, prev_class, prev_signed = _next_degree(
-            degree=degrees[-1], key=key, prev_class=prev_class,
-            prev_signed=prev_signed, rng=rng, avoid=avoid | _closing_a_loop(degrees))
-        degrees.append(nxt)
-    return tuple(degrees) + close
+    return plan_phrased_progression(
+        phrases=(PhraseSpan(bars=bars, key=key, close=close),),
+        rng=rng, opening_degree=opening_degree, avoid=avoid,
+    )
