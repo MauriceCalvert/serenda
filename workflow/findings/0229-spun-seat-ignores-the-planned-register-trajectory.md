@@ -377,6 +377,23 @@ ruling from #0244. One rule gives both behaviours: within a phase the home holds
 keeps its octave; at a carrier swap the ROLE changes, the home jumps 64 <-> 52, and the leash
 forces a deliberate octave event exactly there.
 
+**Amended 2026-08-03 — the rule above holds only where the bar rotates IN PLACE.** It was derived
+against a `state` seat, where a bar's head and its close sit in the same register and "the previous
+bar's register" therefore has one value. A `develop` bar does not rotate, it MARCHES: its close is
+up to `2 * (down_reach + cushion)` semitones from its head, so a chain threaded through HEADS is
+threading a staircase, and it optimises a quantity neither the ear nor `physical_leap` reads.
+Measured on `invention_schedule` C/1003 bar 22, where seats 69 and 81 both sat inside the leash of
+a descend home of 76: prev-proximity took 69 by two semitones, the bar marched down its reserved
+window to 53, bar 23's root admitted the single seat 79, and voice 0 leapt 26 semitones against a
+physical ceiling of 24. 69 is the exact octave `_DEVELOP_HOME_LIFT` exists to keep a descend span
+out of, so the greedy tie-break was defeating the register statement made one line earlier. In a
+MARCHING bar the two ranking terms therefore reverse: the lift is the statement and continuity is
+its tie-break. Over Am+C seeds 1000-1005 that moves 3 planned bars of 356, all `descend`, closes
+the one hard error and adds no fault line anywhere; the whole prelude family is byte-identical
+because not one of its develop bars has two seats inside the leash. Comparing against the previous
+bar's CLOSE instead of its head was the other candidate and is refuted: bar 21 closes at 65, and
+|69-65| = 4 beats |81-65| = 16, so it takes the low octave harder.
+
 ### The measurement, which is the point
 
 874 spun bars over 36 pieces, on the SEAT's own chosen root, using the engine's own seat window:
