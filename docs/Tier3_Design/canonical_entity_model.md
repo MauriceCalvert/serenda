@@ -91,7 +91,28 @@ tNote              (ID, actuator → tActuator, midiNote, velocity,
 
 tInstrument        (ID, name)
 tActuatorInstrument(actuator PK → tActuator, instrument → tInstrument)
+
+tGenre             (genre PK, container)                   reference table, not on the chain
 ```
+
+`tGenre` is the genre VOCABULARY, seeded from `src/corpus/tools/canonical/genre_vocabulary.yaml`
+by `create_schema` before anything else is written. It sits on no arrow of the chain: it exists
+so `tWork.genre` and `tMovement.genre` can be gated against a declared vocabulary instead of
+holding whatever a writer happened to put there, which is what they did until 2026-08-03 —
+`certify_fields` declared both with no domain at all.
+
+`container = 1` names an ordered **assembly** of movements — `sonata`, `suite`, `cantata`,
+`concerto`, `variation` — and is legal on `tWork.genre` **only**. A genre is a correlated
+signature across the axes (`vocabulary.md` §3); a sonata's movements run slow-fast-slow-fast
+and span the space rather than occupying a point in it, so `sonata` is not one movement's form.
+That is why it sits on 38 works and 0 movements. `container = 0` is legal at either level: a
+single-movement work's genre is a real form.
+
+Neither column carries a FOREIGN KEY to it. Both are `NOT NULL DEFAULT ''` and `''` is the
+**withheld** marker — 294 movements of the BWV slice state no genre, and that is a real answer
+— while `tWork.genre` also legally holds compounds (`prelude-and-fugue`), which are matched
+structurally on `-and-` and gated part by part. Neither shape is an FK, so **certify invariant
+16** gates them, as every cross-table rule in this corpus is gated.
 
 What disappears, and why it was never an entity:
 

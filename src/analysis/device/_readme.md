@@ -53,8 +53,10 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
 
 ## Outputs
 
-- One decorated `.txt` per piece.
-- A discovery-schema JSON per slice (the DETECT pass writes `runs/<label>/detected_raw.json`).
+All of it into `data/mined/<slice>/` (see that directory's `_readme.md`).
+
+- One decorated `.txt` per piece, under `decorated/`.
+- A discovery-schema JSON per slice: the DETECT pass writes `detected_raw.json`.
 - `figure_recipes.yaml` + `figure_recipes.evidence.json`.
 - The relations grammar JSON, the slice's device-schedule grammar file, mined
   `span_beats` JSON, and detector acceptance scores.

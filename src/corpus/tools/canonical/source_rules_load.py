@@ -21,7 +21,8 @@ def load_movement_rules(path: str) -> MovementRules:
         raw = yaml.safe_load(handle)
     assert isinstance(raw, dict), f"{path}: expected a mapping at the top level"
     for key in ("letter_series", "word_ordinals", "multi_movement_titles",
-                "marker_junk", "confidence", "label_kinds", "max_label_windows"):
+                "marker_junk", "marker_terminator", "confidence", "label_kinds",
+                "max_label_windows"):
         assert key in raw, f"{path}: missing required key {key!r}"
     kinds = tuple(str(k) for k in raw["label_kinds"])
     assert kinds, f"{path}: label_kinds must name at least one tEvent kind"
@@ -39,4 +40,5 @@ def load_movement_rules(path: str) -> MovementRules:
         word_ordinals=words,
         multi_movement_titles=tuple(str(t) for t in raw["multi_movement_titles"]),
         marker_junk=tuple(re.compile(str(p)) for p in raw["marker_junk"]),
+        marker_terminator=tuple(re.compile(str(p)) for p in raw["marker_terminator"]),
         confidence=conf, label_kinds=kinds, max_label_windows=cap)

@@ -1,0 +1,62 @@
+# Sources whose FILENAME names the wrong catalogue work, re-pointed by hand (finding 0275).
+#
+# The descriptive family's convention is `<work title>_BWV<n> [(aside)] - <segment>...`, and
+# `source_names._work_key` reads the LAST BWV token outside parentheses. That is right for
+# the 57 files whose own tail segment carries a number ('BWV772-786 - 3.Invention BWV774'
+# resolves to 774, not to the range). It has one failure mode, and it is not fixable by any
+# rule over the filename: when a publisher files a DIFFERENT work under a collection's name
+# and the tail names it only in prose, the filename carries no token for it at all. There is
+# nothing to parse. The name is simply wrong, and the only honest repair is to say so.
+#
+# So this roster is AUTHORED, exactly as `source_exclusions.yaml` is authored: an operator
+# states what a file is, the statement is auditable against the catalogue, and a build fails
+# loudly if it stops being true. It is NOT an inference rule. Nothing here matches a title
+# against the catalogue, which is the move `analysis/io/selection.py` forbids and which
+# would re-point files nobody checked -- a movement legitimately titled 'Fugue' would go
+# looking for a work called Fugue.
+#
+# WHY IT IS NOT A CATALOGUE FIX: `tMovement.genre` and `tFile.work` are both DERIVED at
+# build time. The catalogue describes works, not files, and it has no column that could say
+# "this .mid is mis-named" -- writing one would be describing the corpus's accidents in the
+# reference document.
+#
+# Every entry must name a file present in the source directory and a work present in
+# `bach_catalogue.yaml`; `source_identity.load_identities` asserts both, so a renamed source
+# or a retired catalogue number fails the build rather than silently going back to the
+# filename's answer.
+#
+# The Goldberg filenames carry a mojibake u+0161 where the source meant an u-umlaut. It is
+# written as a YAML escape so this file stays ASCII (L019), exactly as
+# `source_exclusions.yaml` writes the same name; yaml.safe_load resolves it to the real
+# filename on disk.
+identities:
+  # Measured 2026-08-03. This file holds the *Vierzehn Kanons uber die ersten acht
+  # Fundamentalnoten der Aria*, BWV 1087 -- a separate catalogue work, filed by the
+  # publisher under the Goldberg's name because it is written on the Goldberg's ground.
+  #
+  # The damage was not merely a wrong label. Its 14 markers are the bare integers '1'..'14',
+  # so it planned windows at ordinals 1..14 -- head-on with the Goldberg's own movements 1..14
+  # -- and WON nine of them on the quality vector: BWV 988 ordinals 5, 6, 7, 8, 9, 10, 11, 12
+  # and 14 were canons of another work, served as the preferred reading of Goldberg
+  # variations 4, 5, 6, 7, 8, 9, 10, 11 and 13. The falsifier is cheap and was run over the
+  # whole corpus: exactly nine preferred movements carry a bare integer as their title, and
+  # all nine come from this one file.
+  #
+  # Re-pointed rather than excluded, because BWV 1087 is a catalogued work that the corpus
+  # otherwise holds NOT AT ALL (0 preferred movements). Excluding the file would trade one
+  # wrong attribution for a silent hole.
+  #
+  # The statement is CORROBORATED BY THE FILE, which is why this entry is auditable and not
+  # merely asserted: two of its track_name events read '14 Canons on the First Eight Notes
+  # of the Goldberg Ground' and, on the next chunk, 'BWV 1087'. The source knows what it is;
+  # only its filename does not. That evidence is deliberately NOT turned into a loader rule
+  # -- the same file's track names also include 'untitled', a URL, an email address and a
+  # row of dashes, so mining a catalogue number out of that namespace would be a guess
+  # dressed as a reading. It belongs here, where a person put it and a person can check it.
+  - file: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - 14 Canons on the Goldberg Ground.mid"
+    catalog: BWV
+    number: '1087'
+    reason: separate_work_under_collection_name
+    detail: >-
+      the 14 Canons on the Goldberg ground are BWV 1087, not movements of BWV 988; the
+      filename carries only the collection's BWV988 token, so nothing in it attests 1087

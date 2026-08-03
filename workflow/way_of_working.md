@@ -57,6 +57,41 @@ When a stop fires, the correct output is a written diagnosis and a question to t
 operator — **"I don't understand X yet"** or **"the analysis says this is hard
 because Y"** — not a fake win.
 
+## When you find an issue (operator ruling 2026-08-03)
+
+Discovering a defect mid-work is normal; it must neither derail the change in flight
+nor be laundered into a queue entry. The old default — file a finding — turned every
+workstream into a backlog of its own bugs, and at 265 open findings the operator ended
+it: *"don't file findings, we're drowning in them. when you get to a suitable state,
+solve your problems before continuing."* The replacement is three steps.
+
+1. **Write a summary analysis, at once.** What is wrong, the evidence (repro,
+   measurement, bar numbers), the suspected root, and what else it touches. A
+   paragraph of diagnosis, not a fix. It goes where the work lives — the campaign or
+   design doc under `docs/Tier3_Design/` — and onto the session's **outstanding list**.
+   Do not repair it on the spot: a mid-flight side-fix *is* whack-a-mole, and the hard
+   stops above still govern.
+2. **Triage on one question: is this a separate problem, worth firing up its own
+   session?** File a finding only when the answer is yes — the issue sits outside the
+   current change's scope, needs its own analysis or corpus measurement, waits on an
+   operator ruling, is blocked by other work, or is big enough that folding its fix
+   into the change in flight would make that change unreviewable. Otherwise the answer
+   is no: it is a bug in the work at hand, it gets **no finding**, and it stays on the
+   outstanding list.
+3. **At the next clean state, drain the list, then resume.** A clean state is a natural
+   seam — the change is complete, its targeted tests are green, the pipeline has been
+   run and read, nothing is half-done. At that seam every carried issue is fixed
+   *before* the next piece of work begins: solve your problems before continuing.
+
+An issue that **blocks** the change in flight is not an outstanding issue at all — it
+is the change. A hard stop has fired; re-analyse (step 1 of the loop).
+
+**The invariant:** the outstanding list is empty at the commit gate. Anything still on
+it must by then have become a fix or a finding; it may not merely persist.
+
+This supersedes "prefer a finding when there is a repro". The finding queue is for work
+that deserves a session of its own, not for the debris of the session you are in.
+
 ## What "understanding" must produce before code
 
 - The **corpus fact** the change is grounded in (real pieces, read from the DB), not

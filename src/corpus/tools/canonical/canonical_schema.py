@@ -40,6 +40,12 @@ canonical_views, not here.
 
 There is no tVoice table and no tNote.voice column. The corpus records ACTUATORS and
 the notes they produce; a voice is an inference the corpus does not make.
+
+tGenre is the one table on no arrow of the chain: a REFERENCE table, seeded from
+genre_vocabulary.yaml by create_schema before anything else is written. It exists so the
+genre columns can be gated against a declared vocabulary instead of holding whatever a
+writer happened to put there -- which is what they did until 2026-08-03, when
+certify_fields declared tMovement.genre with no domain at all.
 """
 from __future__ import annotations
 
@@ -48,6 +54,7 @@ import sqlite3
 from corpus.tools.canonical.canonical_constants import (
     FILE_REJECTS, FILE_SOURCES, KEY_AUTHORITIES, METRE_AUTHORITIES,
     ORDINAL_AUTHORITIES, PREFERENCE_REASONS, TITLE_AUTHORITIES)
+from corpus.tools.canonical.genre_vocabulary import VOCABULARY
 
 
 def _roster(values: tuple[str, ...]) -> str:
@@ -65,6 +72,30 @@ CREATE TABLE tComposer (
 CREATE TABLE tCatalog (
     catalog  TEXT    PRIMARY KEY,
     composer INTEGER NOT NULL REFERENCES tComposer(ID)
+) STRICT;
+
+-- The genre VOCABULARY, seeded from genre_vocabulary.yaml (the one home) before any work
+-- is written. A reference table rather than a CHECK roster like FILE_SOURCES, because it is
+-- read at ANALYSIS time too: `--genre` addresses `vMovement.genre`, and a consumer must be
+-- able to ask what the legal values are without importing the build package.
+--
+-- `container = 1` names an ordered ASSEMBLY of movements -- sonata, suite, variation -- and
+-- is legal on tWork.genre only. `vocabulary.md` 3 makes a genre a correlated signature
+-- across the axes; a sonata's movements run slow-fast-slow-fast and span the space rather
+-- than occupying a point in it, so 'sonata' is not one movement's form. This is why `sonata`
+-- sits on 38 works and 0 movements, and why writing it onto the Adagio BWV 968 would have
+-- claimed a movement's form is 'sonata'.
+--
+-- No FOREIGN KEY from tWork.genre or tMovement.genre. Both are NOT NULL DEFAULT '' and '' is
+-- the WITHHELD marker (318 movements of the BWV slice state no genre), and tWork.genre also
+-- legally holds compounds -- 'prelude-and-fugue' names two atomic genres and is gated
+-- part-by-part. Neither shape is expressible as an FK, so certify gates them, exactly as the
+-- schema docstring says every cross-table rule in this corpus is gated.
+CREATE TABLE tGenre (
+    genre     TEXT    PRIMARY KEY,
+    container INTEGER NOT NULL,
+    CHECK (genre <> ''),
+    CHECK (container IN (0, 1))
 ) STRICT;
 
 CREATE TABLE tWork (
@@ -223,7 +254,7 @@ CREATE INDEX iNote_actuator     ON tNote      (actuator, onset_tick);
 
 
 def create_schema(conn: sqlite3.Connection) -> None:
-    """Create every table in an EMPTY database; throws if any table already exists."""
+    """Create every table in an EMPTY database and seed tGenre; throws if a table exists."""
     existing = conn.execute(
         "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')").fetchall()
     assert not existing, (
@@ -232,3 +263,17 @@ def create_schema(conn: sqlite3.Connection) -> None:
         f"delete the target (and its -wal/-shm sidecars) and re-run the build."
     )
     conn.executescript(DDL)
+    seed_genres(conn)
+
+
+def seed_genres(conn: sqlite3.Connection) -> None:
+    """Write the genre vocabulary into tGenre.
+
+    Part of schema creation rather than its own build phase: tGenre is a REFERENCE table, so
+    an empty one is not a corpus at an earlier stage but a corpus whose genre gates cannot
+    fire. Seeding it here means no phase can forget to, and the load pass -- the first writer
+    of tWork.genre -- already finds the vocabulary in place.
+    """
+    conn.executemany(
+        "INSERT INTO tGenre (genre, container) VALUES (?, ?)",
+        [(genre, int(genre in VOCABULARY.containers)) for genre in VOCABULARY.genres])

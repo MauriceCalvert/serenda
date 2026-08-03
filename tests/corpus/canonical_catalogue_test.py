@@ -79,13 +79,17 @@ def check_real_catalogue_parses_to_the_measured_shape() -> None:
     records in silence. These three numbers GROW as movements are authored and must be
     updated deliberately in the same commit -- a failure here is either real loss or an
     un-recorded pass, and both need a person. Last moved 2026-08-02 by the movement-genre
-    pass (162/356 -> 290/730)."""
+    pass (162/356 -> 290/730), then 2026-08-03 by the straggler pass (290/730 -> 294/799):
+    BWV 838 +2 and BWV 563 +2 (both newly enumerated), BWV 988 +31 to a COMPLETE 1..32,
+    BWV 1080 +20 as a deliberately SPARSE 1..16 / 21..24 -- see #0274's resolution for why
+    the two big works take opposite decisions -- and BWV 1087 +14, newly enumerated because
+    #0275 gave that work its movements at all."""
     works = parse_catalogue(_CATALOGUE).works
     movements = sum(len(w.movements) for w in works)
     enumerated = sum(1 for w in works if w.movements)
     assert len(works) == 1497, len(works)
-    assert movements == 730, movements
-    assert enumerated == 290, enumerated
+    assert movements == 799, movements
+    assert enumerated == 294, enumerated
 
 
 def check_real_catalogue_holds_exactly_two_catalogues() -> None:

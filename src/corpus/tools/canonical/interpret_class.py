@@ -21,8 +21,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 _FUGUE = frozenset({"fugue", "fughetta", "ricercar", "canzona"})
-_IMIT2 = frozenset({"invention", "canon", "duetto"})
-# `minuet` is NOT listed: `interpret_occasion._FORMS` normalises it to `menuet`, so a member
+# `duet`, not `duetto`. The retired spelling table normalised `duet` -> `duetto` while
+# `tMovement.genre` stored `duet` on 7 movements and `duetto` on none, so this member could
+# only ever fire on the Tier-2 side of a disagreement. `genre_vocabulary.yaml` makes `duet`
+# canonical -- it is what the corpus actually holds -- and `duetto` its alternate spelling,
+# which MOVES the value this set must match. Same shape as #0223 below, caught at the move.
+_IMIT2 = frozenset({"invention", "canon", "duet"})
+# `minuet` is NOT listed: `genre_vocabulary.yaml` normalises it to `menuet`, so a member
 # spelled `minuet` could never fire. It WAS listed until 2026-07-31, and carrying it is exactly
 # what kept #0223 invisible -- Tier 2 matched both spellings, so nothing downstream broke while
 # `occasion` quietly held two names for one dance. A set member that cannot fire is not

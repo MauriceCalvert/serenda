@@ -43,15 +43,18 @@ checkout's own interpreter; the `python -m analysis.*` route is gone.
 
 ## Outputs
 
+Everything a run reads or writes for a slice lands in `data/mined/<slice>/`, COMMITTED —
+the pipeline's one data home (operator ruling 2026-08-02, `io/paths.py`). `data/mined/_readme.md`
+maps every file to the phase that wrote it. The gitignored `runs/` tree is gone.
+
 - **Into the corpus DB** — Tier-1 decoration and Tier-2 interpretation write dated-snapshot
   parallel tables and views (`tNoteDeco`, `tSlice`, `tVertical`, `tHarmony`, `tKeyArea`,
   `tCadence`, `tTheme`, `tPieceClass`, …), never touching the pristine note rows.
 - **Decorated pieces** — one `.txt` per piece from the DECORATE pass.
-- **Discovery** — a discovery-schema JSON per slice (the DETECT pass writes
-  `runs/<label>/detected_raw.json`), plus `detect` acceptance scores (precision/recall)
-  alongside it. These are run outputs under the gitignored `runs/`, never committed: a
-  discovery's piece ids belong to the corpus generation it was mined from, so it is
-  regenerated rather than kept.
+- **Discovery** — a discovery-schema JSON per slice, `detected_raw.json` from the DETECT
+  pass, plus `detect` acceptance scores (precision/recall) alongside it. A discovery's piece
+  ids belong to the corpus generation it was mined from, so it carries that corpus's stamp
+  and is REGENERATED against a rebuilt corpus rather than repointed.
 - **Grammar and vocabulary** — `figure_recipes.yaml` + `figure_recipes.evidence.json`, the
   per-type device-schedule grammars, the relations grammar JSON, mined `span_beats`, and the
   composer gesture-vocabulary YAML.

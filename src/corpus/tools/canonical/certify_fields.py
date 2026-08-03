@@ -168,6 +168,10 @@ RULES: tuple[FieldRule, ...] = (
     # section states any more; see the SPEC section 10 preamble.)
     _r("tWork", "title"),
     _r("tWork", "section"),
+    # No domain, and deliberately: genre VALUES are invariant 16's, whole. A compound
+    # ('prelude-and-fugue') is legal here and is gated part by part, which no single-column
+    # predicate can express, and duplicating the membership half as a domain would put the
+    # same rule in two places to drift apart. This declaration exists for COVERAGE.
     _r("tWork", "genre"),
     _r("tWork", "work_key", licence=_UNMEASURED),
     _r("tWork", "scoring", licence=_UNMEASURED),
@@ -210,7 +214,12 @@ RULES: tuple[FieldRule, ...] = (
     _r("tMovement", "title"),                       # '' is legal: 147 have no source
     _r("tMovement", "title_authority",
        domain=_TEXT_NONEMPTY.format(c="title_authority")),
+    # Invariant 16's, for the reason given at tWork.genre -- and here the substantive half is
+    # the CONTAINER check, which needs tGenre: 'sonata' passes any membership test and is
+    # still wrong on a movement.
     _r("tMovement", "genre"),
+    _r("tGenre", "genre", domain=_TEXT_NONEMPTY.format(c="genre")),
+    _r("tGenre", "container", domain="x.container IN (0, 1)"),
     # Metre is withheld, never defaulted: a movement whose metre no source states carries
     # NULL and `metre_authority = 'none'`, and the two halves go together.
     _r("tMovement", "time_num", licence="x.metre_authority = 'none'",

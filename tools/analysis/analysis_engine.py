@@ -502,9 +502,10 @@ def phase_10_grammar(ctx: Context) -> dict:
 def phase_11_figure(ctx: Context) -> dict:
     """MINE the figure realisation recipes from the discovery + the decorated set.
 
-    Same rule as phase 10: into the run directory. `mine_figure_recipes.run` already wrote to
-    `analysis/runs/<name>/` rather than to `data/`, so this leg's only real blocker was the
-    missing decorated set that phase 9 now produces. The library is called directly rather
+    Same rule as phase 10: into the slice's own `data/mined/<slice>/`, never into the live
+    `data/grammars/`. `mine_figure_recipes.run` already wrote its deliverable beside the rest of
+    the slice's data, so this leg's only real blocker was the missing decorated set that phase 9
+    now produces. The library is called directly rather
     than through that CLI: the engine is itself an entry point, and one tools/ script
     importing another would put an entry point on a library's import path (A009/A010).
     """
@@ -673,7 +674,7 @@ def _list_genres(db_path: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Run the whole analysis engine over a slice.")
-    ap.add_argument("--name", default="engine", help="label for the run dir")
+    ap.add_argument("--name", default="engine", help="slice name; names data/mined/<name>/")
     ap.add_argument("--db", default=DEFAULT_DB)
     ap.add_argument("--corpus", default=default_corpus())
     ap.add_argument("--out", default=None, help="the slice's data dir (default data/mined/<name>)")
