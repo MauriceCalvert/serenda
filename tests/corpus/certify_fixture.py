@@ -27,7 +27,7 @@ from corpus.tools.canonical import canonical_views
 from corpus.tools.canonical.canonical_decorate import decorate_all
 from corpus.tools.canonical.canonical_interpret import interpret_all
 from corpus.tools.canonical.canonical_quantise import quantise_all
-from corpus.tools.canonical.canonical_schema import DDL
+from corpus.tools.canonical.canonical_schema import DDL, seed_genres
 
 RUN_DATE = "2026-07-30"
 
@@ -35,6 +35,12 @@ RUN_DATE = "2026-07-30"
 def stripped_db(path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.executescript(stripped_ddl())
+    # Seeded even here. tGenre is a REFERENCE table, not corpus content: `create_schema`
+    # fills it before anything else is written, so an unseeded one is not a corpus at an
+    # earlier stage -- it is one whose genre gates all fire at once and bury whatever the
+    # fixture was testing. Stripping CONSTRAINTS is this helper's point; stripping the
+    # vocabulary is not.
+    seed_genres(conn)
     return conn
 
 
@@ -126,6 +132,7 @@ def build_decorated(tmp_path, *, work_key: str | None = "G major"
 def _plain_db(path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.executescript(DDL)
+    seed_genres(conn)
     return conn
 
 

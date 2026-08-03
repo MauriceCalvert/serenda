@@ -31,59 +31,17 @@ behaviour change, not an omission.
 """
 from __future__ import annotations
 
-import re
+from corpus.tools.canonical.genre_vocabulary import form_term, is_work_container
 
-from corpus.tools.canonical.canonical_constants import is_work_container
+__all__ = ["form_term", "is_work_container", "occasion"]
 
-# Form words, as they appear in a title or a catalogue genre, mapped to ONE spelling so the
-# classifier's sets are matched against a single vocabulary. Both spellings of the pairs the
-# corpus actually mixes are listed (menuet/minuet, duet/duetto, ciacona/chaconne): normalising
-# by guesswork is what a table exists to avoid.
-#
-# The RULE, stated rather than left to be read off the rows: both spellings appear as KEYS,
-# exactly ONE of them is the VALUE, and every value is its own fixed point. `minuet` mapped to
-# itself until 2026-07-31 (#0223) -- against this very comment -- so `occasion` carried two
-# spellings of the menuet, and a consumer that followed the comment and selected
-# `occasion = 'menuet'` silently lost a movement, the query succeeding all the while.
-# `check_every_canonical_spelling_is_its_own_fixed_point` makes that shape unreintroducible.
-_FORMS: dict[str, str] = {
-    # imitative
-    # `fuge` is the GERMAN spelling and was missing until #0261, which is why 16 movements
-    # titled exactly `Fuge` yielded no form word and fell through to their work's genre --
-    # where the compound bug then called every one of them a prelude. Withholding alone would
-    # have left them None, so the container rule and this row are one fix: the title states the
-    # form, and the module's contract is to MATCH a stated form rather than withhold from one.
-    "fugue": "fugue", "fuga": "fugue", "fuge": "fugue",
-    "fughetta": "fughetta", "ricercar": "ricercar",
-    "ricercare": "ricercar", "canzona": "canzona", "contrapunctus": "fugue",
-    "invention": "invention", "canon": "canon", "duet": "duetto", "duetto": "duetto",
-    # dances
-    "allemande": "allemande", "courante": "courante", "corrente": "courante",
-    "sarabande": "sarabande", "gigue": "gigue", "giga": "gigue", "gavotte": "gavotte",
-    "bourree": "bourree", "menuet": "menuet", "minuet": "menuet", "passepied": "passepied",
-    "loure": "loure", "rondeau": "rondeau", "entree": "entree", "polonaise": "polonaise",
-    "ciacona": "ciacona", "chaconne": "ciacona", "passacaglia": "passacaglia",
-    "partite": "partite", "variation": "variation", "air": "air",
-    # free / other
-    "prelude": "prelude", "praeludium": "prelude", "praembulum": "prelude",
-    "fantasia": "fantasia", "toccata": "toccata", "sinfonia": "sinfonia",
-    "concerto": "concerto", "aria": "aria", "chorale": "chorale", "capriccio": "capriccio",
-}
-_WORD = re.compile(r"[A-Za-z]{3,}")
-
-
-def form_term(text: str) -> str | None:
-    """The first known form word in ``text``, or None. Case-insensitive, whole words only.
-
-    First rather than last: a title reads outer-to-inner ('Prelude and Fugue No.1' names the
-    pair), and where a movement title names two forms the corpus has already split them into two
-    movements, each titled with its own ('1.Prelude', '2.Fugue').
-    """
-    for word in _WORD.findall(text):
-        form = _FORMS.get(word.lower())
-        if form is not None:
-            return form
-    return None
+# `form_term` and `is_work_container` are IMPORTED, not defined here. They read
+# `genre_vocabulary.yaml` -- the one vocabulary, which `tGenre` materialises and certify gates.
+# The spelling table lived in this module as `_FORMS` until 2026-08-03, beside a second copy of
+# the container set in `canonical_constants`, and the two disagreed: `_FORMS` normalised `duet`
+# to `duetto`, which `tMovement.genre` stores nowhere, so this module and the addressable column
+# named the same movement two different things. They are re-exported so every existing caller
+# keeps its import site.
 
 
 def occasion(movement_title: str, work_genre: str | None) -> str | None:

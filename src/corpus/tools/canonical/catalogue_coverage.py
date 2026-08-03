@@ -32,7 +32,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from corpus.tools.canonical.canonical_constants import is_work_container
+from corpus.tools.canonical.genre_vocabulary import is_work_container
 
 # The ordinal authority that attests nothing, and so may not reach a catalogue RECORD. Named
 # here rather than imported from canonical_constants because this module is the READER's

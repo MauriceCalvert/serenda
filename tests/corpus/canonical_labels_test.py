@@ -78,7 +78,8 @@ def check_one_marker_is_a_label_not_a_boundary() -> None:
                       ordinal=None, authority="", confidence=0.0, title="",
                       shift_group="")
     plan = plan_marker_windows(name=name, markers=(MarkerRow(at_tick=0, text="Aria"),),
-                               max_tick=960, confidence=0.7, expected=None, cap=96)
+                               max_tick=960, confidence=0.7, expected=None, cap=96,
+                               terminator=_rules().marker_terminator)
     assert not plan.claims
     assert "no usable labels" in plan.unsegmented_reason
 
@@ -90,7 +91,8 @@ def check_marker_count_must_match_an_attested_movement_count() -> None:
     markers = (MarkerRow(at_tick=0, text="Prelude"),
                MarkerRow(at_tick=480, text="Fugue"))
     plan = plan_marker_windows(name=name, markers=markers, max_tick=960,
-                               confidence=0.7, expected=4, cap=96)
+                               confidence=0.7, expected=4, cap=96,
+                               terminator=_rules().marker_terminator)
     assert not plan.claims
     assert "attested" in plan.unsegmented_reason
 
@@ -104,6 +106,67 @@ def check_a_per_syllable_lyric_channel_is_refused_as_boundaries() -> None:
                       shift_group="")
     syllables = tuple(MarkerRow(at_tick=i * 10, text=f"syl{i}") for i in range(120))
     plan = plan_marker_windows(name=name, markers=syllables, max_tick=9600,
-                               confidence=0.7, expected=None, cap=96)
+                               confidence=0.7, expected=None, cap=96,
+                               terminator=_rules().marker_terminator)
     assert not plan.claims
     assert "exceeds the 96" in plan.unsegmented_reason
+
+
+def _name() -> SourceName:
+    return SourceName(path="x.mid", catalog="BWV", number="988", letter="",
+                      ordinal=None, authority="", confidence=0.0, title="",
+                      shift_group="")
+
+
+def check_an_end_marker_ends_the_work_and_discards_what_follows() -> None:
+    """REJECT fixture for #0275, the shape verbatim from the corpus.
+
+    The Goldberg's whole-work file carries `End` after `Aria da Capo` and then fourteen
+    more markers -- BWV 1087, a separate work the publisher appended. Those fourteen were
+    admitted as Goldberg movements 34..47.
+
+    Both halves are asserted, because only one of them is what junk-filtering would give
+    you: the markers after `End` are GONE, and the last real window closes at the
+    terminator's tick instead of running to max_tick + 1 and swallowing their music.
+    """
+    markers = (MarkerRow(at_tick=0, text="Aria"),
+               MarkerRow(at_tick=480, text="Aria da Capo"),
+               MarkerRow(at_tick=960, text="End"),
+               MarkerRow(at_tick=1000, text="Canon 1"),
+               MarkerRow(at_tick=1400, text="Canon 2"))
+    plan = plan_marker_windows(name=_name(), markers=markers, max_tick=1800,
+                               confidence=0.7, expected=None, cap=96,
+                               terminator=_rules().marker_terminator)
+    assert [c.title for c in plan.claims] == ["Aria", "Aria da Capo"]
+    assert [(c.tick_lo, c.tick_hi) for c in plan.claims] == [(0, 480), (480, 960)]
+
+
+def check_fine_is_a_da_capo_mark_and_never_ends_the_work() -> None:
+    """REJECT fixture: the terminator pattern must NOT eat BWV 998's Fugue.
+
+    That file's markers are `$`, `fine`, `D.S. al Coda`, and 1,360 notes of the SAME
+    movement follow the `fine` -- it is a navigation mark in a da capo scheme, not an end.
+    A terminator matching it would truncate the fugue at its midpoint, so the pattern is
+    anchored to the bare word `end` and this is the fixture that says so.
+    """
+    markers = (MarkerRow(at_tick=0, text="$"), MarkerRow(at_tick=480, text="fine"),
+               MarkerRow(at_tick=960, text="D.S. al Coda"))
+    plan = plan_marker_windows(name=_name(), markers=markers, max_tick=1440,
+                               confidence=0.7, expected=None, cap=96,
+                               terminator=_rules().marker_terminator)
+    assert [c.title for c in plan.claims] == ["$", "fine", "D.S. al Coda"]
+    assert plan.claims[-1].tick_hi == 1441
+
+
+def check_the_end_marker_is_read_before_the_count_oracle() -> None:
+    """Order is load-bearing. BWV 988's file plans 47 windows and the catalogue enumerates
+    32; comparing before the truncation would refuse the Goldberg's own whole-work file for
+    a mismatch its terminator resolves."""
+    markers = (MarkerRow(at_tick=0, text="Aria"),
+               MarkerRow(at_tick=480, text="Variatio 1"),
+               MarkerRow(at_tick=960, text="End"),
+               MarkerRow(at_tick=1000, text="Canon 1"))
+    plan = plan_marker_windows(name=_name(), markers=markers, max_tick=1800,
+                               confidence=0.7, expected=2, cap=96,
+                               terminator=_rules().marker_terminator)
+    assert [c.title for c in plan.claims] == ["Aria", "Variatio 1"]

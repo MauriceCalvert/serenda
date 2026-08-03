@@ -23,8 +23,13 @@ they are different questions, so they are two filters:
 - `--work-genre` reads `vMovement.work_genre` -- the WORK's genre (`prelude-and-fugue`,
   `suite`, `concerto`), which is what a repertoire-family analysis wants.
 
-Both are CATALOGUE-authored (`docs/Tier6_Reference/bach_catalogue.yaml`), and nothing
-here infers either from a title. That is deliberate and it is the whole design decision:
+Both are CATALOGUE-authored (`docs/Tier6_Reference/bach_catalogue.yaml`) and drawn from a
+DECLARED vocabulary: `tGenre`, seeded from `genre_vocabulary.yaml` and gated by certify
+invariant 16 since 2026-08-03. `--genre`'s legal values are therefore queryable --
+`SELECT genre FROM tGenre WHERE container = 0` -- rather than being whatever a writer put
+in the column; `--work-genre` additionally admits the containers and the `-and-` compounds.
+
+Nothing here infers either from a title. That is deliberate and it is the whole design decision:
 `title_authority` is `filename` or `track_name` for 883 of the corpus's 1,322 movements,
 i.e. the title is whatever the source file happened to be called -- one is an email
 address, another carries C.P.E. Bach's Wq numbering. A title->genre map over that would

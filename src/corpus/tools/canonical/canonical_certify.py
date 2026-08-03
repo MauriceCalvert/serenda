@@ -33,6 +33,7 @@ when its layer has not been written -- a canonical DB before decoration is a rea
     inv 13 decoration coherence: the Tier-1 layer agrees with the notes beneath it
     inv 14 interpretation coherence: the Tier-2 layer agrees with Tier 1
     inv 15 ordinal identity: does a movement's ordinal index its work? (0253/0254)
+    inv 16 genre vocabulary: both genre columns gated against tGenre
 
 inv 15 is the newest and its own existence is the finding. Certify was GREEN with a
 foreign work admitted under BWV 988's number, a five-note "Prelude" preferred over a
@@ -61,6 +62,7 @@ from corpus.tools.canonical.canonical_constants import (DURATION_DOUBT_MAX, JUNK
 from corpus.tools.canonical.canonical_dbio import connect_ro
 from corpus.tools.canonical.certify_decoration import check_decoration
 from corpus.tools.canonical.certify_fields import check_fields
+from corpus.tools.canonical.certify_genre import check_genre
 from corpus.tools.canonical.certify_identity import check_identity
 from corpus.tools.canonical.certify_interpret import check_interpretation
 from corpus.tools.canonical.certify_register import displaced_readings
@@ -90,6 +92,12 @@ def certify(*, db_path: str, sources_dir: str, exclusions_path: str,
         found, said = layer(conn)
         violations += found
         reports += said
+    # Shares the layer signature but is NOT a layer gate: tGenre is seeded by create_schema,
+    # so a DB without it is not an earlier stage of the build -- it predates the vocabulary
+    # and cannot be gated. `check_genre` says so as a violation rather than an ABSENT report.
+    found, said = check_genre(conn)
+    violations += found
+    reports += said
     # Not in the loop above: it is not a LAYER gate (it needs no absent/present branch --
     # ordinals are written by the load pass, so they are always there) and it takes the
     # catalogue as a second input, so it does not share that signature.
