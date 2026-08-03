@@ -15,6 +15,13 @@ figures:
   F.trill:      {realize: oscillate}                           # a written-out trill/neighbour
 
 # span_bars = the device's characteristic length (data); R (not this) is the length knob (S1.2).
+# These eight are HAND-AUTHORED and shared by every device-schedule genre, and they are the
+# FALLBACK, not the authority: a slice that has been span-mined
+# (analysis/device/extract_span_bars.py) states its own measured lengths in its own grammar file
+# and those win, per device. On the fifteen inventions the measurement falsified five of the
+# eight -- D.solo 6 against a corpus solo exposure of 1-2 bars, which is the seven unaccompanied
+# opening bars the ear rejected on 2026-08-03. Every number below is still authored; each stays
+# only until the slice that uses it is mined.
 # develop: state = the cell rotates in place | descend/ascend = a rosalia (restate a step lower/
 # higher). expands is CONSULTED where a policy draws (pedal upper figure, close tells) and
 # descriptive for spin (the figure IS the invariant cell, honesty ledger S10).
@@ -51,7 +58,20 @@ figures:
 devices:
   D.sequence.down: {policy: spin,    harmony: {op: sequence, dir: down}, develop: descend, span_bars: 6, expands: {F.subject: 100}, figure_family: spun_parallel}
   D.sequence.up:   {policy: spin,    harmony: {op: sequence, dir: up},   develop: ascend,  span_bars: 6, expands: {F.subject: 100}, figure_family: spun_parallel}
-  D.trade:         {policy: spin,    harmony: {op: sequence, dir: down}, develop: state, swap_period_bars: 2, span_bars: 4, expands: {F.subject: 100}, figure_family: spun_dialogue}
+  # swap_period_bars 2 is the corpus MEDIAN, and it is a census not a guess: across the fifteen
+  # inventions the carrier-swap period is a half-bar in 3 (8, 16, 1362), one bar in 1 (1369), TWO
+  # bars in 6 (13, 1363, 1364, 1372, 1373, 1376) and four bars in 3 (18, 1367, 1366) --
+  # inventions_analysis/opening_dossier.md, the two_voice lens's fourth invariant.
+  #
+  # swap_halves_at is the ESCALATION, and the same dossier states it twice: "the exchange period
+  # is fixed per piece and is the piece's structural clock ... and HALVING that period is the
+  # standard, and often the only, structural escalation, applied exactly where the sequence needs
+  # driving", with 8 halving from a half-bar to one beat per hand at its intensification. It
+  # halves ONCE, and the fraction is where the form dossier's section grammar puts the climax
+  # PRESS: 55-75% of the span, so 0.65 is its midpoint. AUTHORED from that reading, not mined --
+  # no detector measures a swap period, so unlike span_bars this number has no slice to come from
+  # and says so. Omit the key for no escalation (a fixed period for the whole device).
+  D.trade:         {policy: spin,    harmony: {op: sequence, dir: down}, develop: state, swap_period_bars: 2, swap_halves_at: 0.65, span_bars: 4, expands: {F.subject: 100}, figure_family: spun_dialogue}
   D.modulate:      {policy: spin,    harmony: {op: modulate, step: fifth}, develop: descend, span_bars: 4, expands: {F.subject: 100}, figure_family: spun_gesture}
   D.solo:          {policy: spin,    harmony: {op: solo}, develop: state, span_bars: 6, expands: {F.subject: 100}}
   # D.imitate is realised as a plain SPIN this pass (the prior executor's fallback): REAL two-voice

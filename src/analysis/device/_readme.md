@@ -42,12 +42,21 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   relabelled a genre slice with another genre's names). The slice is the category now, and
   sub-families are discovered by the workflows with evidence. The module keeps its name for
   the moment; the name is stale and the docstring says so.
+- `extract_span_bars.py` — how long each device RUNS, mined per slice and emitted into the
+  slice's grammar as `span_bars`, where it overrides the shared authored `base_recipes.yaml`
+  per device. Reads runs, never the min–max envelope; separates the slice's GROUND texture
+  (detected across nearly the whole movement — `D.trade` at a median 95.5% over the fifteen
+  inventions) from the EPISODES cut into it, and gives the ground the residual the episodes
+  leave. Declines any device whose detector reports a point rather than a duration
+  (`D.imitate`, `D.close`) and says so in the emitted comments.
 - `device_recover.py` — round-trip: recover the device chain from a *generated* `.note`.
 
 ## Outputs
 
-- One decorated `.txt` per piece.
-- A discovery-schema JSON per slice (the DETECT pass writes `runs/<label>/detected_raw.json`).
+All of it into `data/mined/<slice>/` (see that directory's `_readme.md`).
+
+- One decorated `.txt` per piece, under `decorated/`.
+- A discovery-schema JSON per slice: the DETECT pass writes `detected_raw.json`.
 - `figure_recipes.yaml` + `figure_recipes.evidence.json`.
 - The relations grammar JSON, the slice's device-schedule grammar file, mined
   `span_beats` JSON, and detector acceptance scores.

@@ -1,0 +1,15 @@
+### Piece 1105  (piece_id 1105)
+key G minor | metre 4/4 | 19 bars | 735 notes | 4 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       0.0208  48.5   131:22 0.37  46-81      D      
+b5  -8       0.0208  40.2   58:73  0.41  41-84      A      
+b9  -12      0.0208  40.8   48:76  0.46  36-81      D#     
+b13 -16      32nd    31.8   26:49  0.44  38-84      F#     
+b17 -19      0.0208  22.5   27:9   0.18  38-72      D      
+
+TONAL PATH (bass-root per 4-bar window): D A D# F# D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

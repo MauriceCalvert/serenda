@@ -77,7 +77,7 @@ D.close:
   span_bars: [1, 3]
 D.pedal:  {harmony: {op: pedal, degree: {5: 60, 1: 40}}, expands: {...}, span_bars: [2,4]}
 D.imitate:{harmony: {op: imitate, interval: {octave: 75, fifth: 25}, lag_bars: [1,2]}, expands: {F.subject: 100}}
-D.trade:  {harmony: {op: trade}, expands: {...}, swap_period_bars: 3}
+D.trade:  {harmony: {op: trade}, expands: {...}, swap_period_bars: 3, swap_halves_at: 0.65}
 ```
 
 ### rule-binding
@@ -98,21 +98,32 @@ came back with no bars. That's an assumption, not a finding. A constraint has a 
 constraint isn't wrongly applied everywhere. (Re-running discovery with a scope question is a
 TODO — the current catalogue's rules are provisionally all `global`.)
 
-### schedule (the device chain — a length-controlled walk, ONE grammar PER TYPE)
+### schedule (the device chain — a length-controlled walk, ONE grammar PER SLICE)
 
-**One grammar.yaml per prelude TYPE**, not one per "prelude" (operator 2026-07-14). The
-54-piece pool is not a single form — it splits into ≥5 types with distinct device vocabularies
-(imitative [always `D.imitate`], solo/moto-perpetuo [always `D.solo`], fortspinnung [always
-`D.trade` + `D.sequence.down`], cadential-miniature [~1–2 devices], figural). A pooled schedule
-averages incompatible forms; mine one schedule per type. **Mode stays a weighting** inside each
-type (every type is ~evenly maj/min) — never a separate grammar.
+**One grammar.yaml per SLICE**, named for the slice it was mined from and stamped with that slice
+and the corpus (operator 2026-08-02, superseding the per-TYPE rule of 2026-07-14).
+
+The rule this replaces read: *"one grammar.yaml per prelude TYPE, not one per 'prelude' — the
+54-piece pool splits into ≥5 types with distinct device vocabularies (imitative [always
+`D.imitate`], solo/moto-perpetuo [always `D.solo`], fortspinnung [always `D.trade` +
+`D.sequence.down`], cadential-miniature [~1–2 devices], figural); a pooled schedule averages
+incompatible forms."* The five were not forms. Each was a predicate over the DETECTOR's own
+eight-token vocabulary, assigned by an if-chain that was closed, total (`figural` was the
+else-branch) and order-dependent; and the names collided across genres — a slice of inventions
+came out labelled with prelude names and would have overwritten the prelude files it shared them
+with. Sub-families are DISCOVERED by the analysis workflows, with members and adversarial
+verification, not asserted by four predicates.
+
+`meta.slice` and `meta.corpus` are therefore mandatory: `members[].piece_id` are movement ids, a
+canonical rebuild reassigns them, and a stale id RESOLVES to different music rather than failing
+(#0204). **Mode stays a weighting** inside each slice — never a separate grammar.
 
 ```yaml
 schedule:
   # start + transitions are the FULL-EMPIRICAL mined bigram COUNTS (integers = raw counts, NOT
   # percentages, NOT tidied to sum to 100). START = the first-device distribution; END is a
   # real successor. The walk normalizes each row at sample time. (Counts below = the pooled 54,
-  # shown for shape; each TYPE ships its own, mined from that type's slice.)
+  # shown for shape; each SLICE ships its own, mined from that slice.)
   start: {D.trade: 15, D.sequence.down: 12, D.pedal: 11, D.imitate: 8, D.solo: 4, D.modulate: 2, D.sequence.up: 1, D.close: 1}
   transitions:
     D.imitate:       {D.trade: 5, D.pedal: 2, D.solo: 1, D.sequence.up: 1, D.sequence.down: 1}
@@ -123,7 +134,15 @@ schedule:
     D.solo:          {D.close: 5, D.sequence.down: 3, D.pedal: 2, END: 1, D.modulate: 1}
     D.sequence.up:   {D.trade: 3, D.solo: 1}
     D.close:         {END: 47, D.sequence.down: 1, D.modulate: 1}
-  R: 0.90     # repeatability — the LENGTH knob (below); per-type default, mined-tuned
+  R: 0.90     # repeatability — the LENGTH knob (below); per-slice default, mined-tuned
+  # OPTIONAL, and the slice's own measurement: how many bars each device RUNS, overriding the
+  # shared authored base_recipes.yaml PER DEVICE (absent, or missing a device, the base stands).
+  # An EPISODE's span is the median of its consecutive RUNS, never the min–max envelope; the
+  # slice's GROUND device — the one detected across nearly the whole movement, `D.trade` at a
+  # median 95.5% over the fifteen inventions — takes the median RESIDUAL instead, because under
+  # a partition model the ground is what the episodes leave. A device whose detector reports a
+  # POINT rather than a duration (`D.imitate`, `D.close`) is declined and says so in the comments.
+  span_bars: {D.trade: 19, D.sequence.down: 3, D.sequence.up: 3, D.modulate: 2, D.solo: 1}
 ```
 `phases` and a `length_bars` band are GONE: phases were a mislabel of the opening texture, not a
 gate (the corpus opens on `D.trade` 28% because the decorator tags the running texture, not a

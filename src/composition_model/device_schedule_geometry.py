@@ -6,9 +6,15 @@ skeleton -- resolve_total_bars sizes the piece from it, plan_spine reads the key
 off it, build_spans expands each block, render_body asks which bars are solo, and the
 trace re-walks it to explain the run. That re-derivation has to be DETERMINISTIC and
 identical at every seam (A005), which is exactly why it is one module and not five copies:
-the walk is seeded from the brief, the tiling is proportional to each device's recipe
+the walk is seeded from the brief, the tiling is proportional to each device's
 ``span_bars``, and the journey steps a fifth at each ``D.modulate`` and nowhere else (the
 round-trip's key signature).
+
+Where ``span_bars`` COMES FROM is ``span_bars_of``, and every seam reads it through there. A
+slice that has been span-mined (``analysis.device.extract_span_bars``) carries its own measured
+device lengths in its grammar and they win; every other device falls back to the shared authored
+``base_recipes.yaml``. The walk's length target, the emergent total and the tiling weights must
+all read the SAME number, or the piece's bar count and its blocks disagree (L017).
 
 The opening head is reserved here too: bar 1 is model-authored framing, not a walked
 device, so it never enters a tiled block or a recovered span.
@@ -17,6 +23,7 @@ from __future__ import annotations
 
 import random
 from pathlib import Path
+from typing import Callable
 
 from common.domain import CadenceSpec, FormalPlan, ResolvedBrief
 from device_schedule.grammar_load import ScheduleGrammar, load_schedule_grammar
@@ -57,6 +64,31 @@ def grammar_for(*, schedule_type: str) -> ScheduleGrammar:
     return load_schedule_grammar(_GRAMMARS_DIR / f"{schedule_type}.yaml")
 
 
+def mine_inputs() -> dict:
+    """The keyword arguments a SPAN MINE needs from the composer, as one map to splat into
+    `analysis.device.extract_type_grammars.build_grammar`.
+
+    The mine measures each device's length on a slice, and to solve the ground device's residual
+    it must price the devices it declines to mine (the authored `base_recipes.yaml` spans) and
+    know what the model authors outside the walk (the opening head). Nothing under src/analysis
+    may import this package, so the ENTRY POINTS hand these down -- and there are two of them
+    (`tools/analysis/analysis_engine.py` phase 10 and `tools/analysis/extract_type_grammars_cli.py`).
+    Two call sites each spelling out what the mine needs is how the first version half-landed:
+    the CLI got them and the engine's phase 10 did not, which broke every full analysis run. One
+    map, splatted at both, so a new composer-side argument reaches both or neither."""
+    return {"base_spans": {n: d.span_bars for n, d in recipes().devices.items()},
+            "reserved_bars": INTRO_BARS}
+
+
+def span_bars_of(*, brief: ResolvedBrief) -> Callable[[str], int]:
+    """The device -> bars reader for this brief's slice: the slice grammar's own MINED span
+    where it has one, else the shared authored base recipe. THE single source of a device's
+    length -- the walk's length target, the emergent total and the tiling weights all read it,
+    so a slice's mined lengths cannot reach one seam and not another."""
+    grammar = grammar_for(schedule_type=brief.schedule_type)
+    return lambda dev: grammar.bars_of(dev, base=recipes().span_bars(dev))
+
+
 def plan_devices(*, brief: ResolvedBrief) -> list[str]:
     """Walk the schedule -> the device plan (incl the terminal D.close). Deterministic from
     the seed (A005), so plan_spine, resolve_total_bars and build_spans get the same plan.
@@ -70,7 +102,7 @@ def plan_devices(*, brief: ResolvedBrief) -> list[str]:
     return walk_schedule(
         grammar, rng=rng, r=brief.schedule_r,
         lam=brief.schedule_lambda, mold_piece=brief.schedule_mold,
-        target_bars=target, bars_of=recipes().span_bars,
+        target_bars=target, bars_of=span_bars_of(brief=brief),
     )
 
 
@@ -94,16 +126,19 @@ def tiled_blocks(
     body = _body(plan_devices(brief=brief))
     reserved = cadence_bars | _intro_bars()
     free = [b for b in range(1, total_bars + 1) if b not in reserved]
-    return tile(free_bars=free, devices=body)
+    return tile(free_bars=free, devices=body, bars_of=span_bars_of(brief=brief))
 
 
-def tile(*, free_bars: list[int], devices: list[str]) -> list[tuple[int, int, str]]:
-    """Tile the contiguous free bars across the devices, proportional to each device's recipe
+def tile(*, free_bars: list[int], devices: list[str],
+         bars_of: Callable[[str], int]) -> list[tuple[int, int, str]]:
+    """Tile the contiguous free bars across the devices, proportional to each device's
     span_bars (>=1 bar each; the single source of the span, not a hardcoded table -- S1.2).
+    ``bars_of`` is that source, injected rather than reached for, so the tiling cannot read a
+    different length from the walk that produced the devices (``span_bars_of``).
     Returns (start_bar, bars, device) blocks in order."""
     n = len(free_bars)
     devices = devices[:n]                                   # defensive: never more blocks than bars
-    weights = [recipes().span_bars(d) for d in devices]
+    weights = [bars_of(d) for d in devices]
     total_w = sum(weights)
     counts = [max(1, round(n * w / total_w)) for w in weights]
     while sum(counts) > n:

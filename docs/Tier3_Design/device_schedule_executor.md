@@ -41,15 +41,17 @@ reads.
 ## 1. Architecture — the VM and its seams
 
 The executor is a VM with three fixed instruction sets (the **ISA**, authored code) bound to
-**mined/authored parameters** (the grammar, data). One executor; the prelude TYPE is selected
-purely by which `schedule` grammar is loaded. The shared **vocabulary** (figures, device policies,
-rules) lives in ONE base recipes file — the shared-vocabulary conviction of the grammar-engine
-design — while the SCHEDULE (the form) is per type.
+**mined/authored parameters** (the grammar, data). One executor; the mined SLICE is selected
+purely by which `schedule` grammar is loaded (it selected one of five prelude TYPES until
+2026-08-03; those were the deleted classifier's buckets). The shared **vocabulary** (figures,
+device policies, rules) lives in ONE base recipes file — the shared-vocabulary conviction of the
+grammar-engine design — while the SCHEDULE (the form) is per slice, as is each device's
+`span_bars`, which the slice measures for itself and which overrides the base file per device.
 
 ```
                      data (grammar)                         code (ISA, authored once)
   ┌─────────────────────────────────────────┐   ┌────────────────────────────────────────┐
-  │ <type>.yaml : schedule + members         │   │ walk         : schedule -> device plan  │
+  │ <slice>.yaml: schedule + members + spans │   │ walk         : schedule -> device plan  │
   │ base_recipes.yaml : figures/devices/rules  │   │ figure ISA     : figure -> figure binding   │
   └─────────────────────────────────────────┘   │ device ISA   : device -> realise policy │
                                                  │ rule ISA     : scoped checkers + levers │
@@ -110,10 +112,12 @@ R → 0 yields a single station too short to cadence.
 ## 2. The data — `base_recipes.yaml` (shared vocabulary, A003)
 
 New file `data/grammars/device_schedule/base_recipes.yaml`, loaded **once** by the executor
-(not per type). Per-type files (`fortspinnung.yaml`, …) are **unchanged** — they keep
-`schedule` + `members`. The vocabulary is shared across types (one closed figure/device/rule set);
-only the SCHEDULE differs by type. Per-type `expands`/`figure_order` **overrides** are a future
-extension (§11, when the miner emits them per type).
+(not per slice). Per-slice files (`preludes.yaml`, `inventions.yaml`) keep `schedule` + `members`
+— plus, since 2026-08-03, that slice's own mined `span_bars`, the ONE part of the vocabulary a
+slice states for itself: the eight base spans are authored and shared, and re-sizing them from
+one slice's measurement would repeat the classifier's collision in a different column. The rest
+of the vocabulary is shared across slices (one closed figure/device/rule set). Per-slice
+`expands`/`figure_order` **overrides** are a future extension (§11, when the miner emits them).
 
 ```yaml
 # base_recipes.yaml — the shared device-schedule ISA bindings (authored-as-data).
@@ -130,7 +134,7 @@ devices:                                                  # span_bars = the devi
                                                           # length (data); R (not this) is the length knob.
   D.sequence.down: {policy: spin, harmony: {op: sequence, dir: down}, develop: descend, span_bars: 6, expands: {F.subject: 100}}
   D.sequence.up:   {policy: spin, harmony: {op: sequence, dir: up},   develop: ascend,  span_bars: 6, expands: {F.subject: 100}}
-  D.trade:         {policy: spin, harmony: {op: sequence, dir: down}, develop: state, swap_period_bars: 2, span_bars: 4, expands: {F.subject: 100}}
+  D.trade:         {policy: spin, harmony: {op: sequence, dir: down}, develop: state, swap_period_bars: 2, swap_halves_at: 0.65, span_bars: 4, expands: {F.subject: 100}}
   D.modulate:      {policy: spin, harmony: {op: modulate, step: fifth}, develop: descend, span_bars: 4, expands: {F.subject: 100}}
   D.solo:          {policy: spin, harmony: {op: solo},     develop: state, span_bars: 6, expands: {F.subject: 100}}
   D.pedal:         {policy: pedal, harmony: {op: pedal, degree: 5}, span_bars: 3, expands: {F.arpeggio: 60, F.scale: 40}, bass_figure: F.hold}
@@ -188,8 +192,12 @@ does*, not by swapping the figure:
   statement — it travels instead of rotating in place; renderer already supports `spun_develop="descend"`).
 - `sequence.up` → `develop: ascend` (the mirror rosalia — **new** renderer mode `spin_bar_ascend`,
   and `FigurationSpec.spun_develop` gains `"ascend"`). This is the fix for "seq.up folds onto seq.down".
-- `trade` → `develop: state`, `lead_role` alternates soprano/bass every `swap_period_bars` (the
-  carrier-swap; already realised, now data-driven).
+- `trade` → `develop: state`, `lead_role` alternates soprano/bass every `swap_period_bars`, and
+  that period HALVES once at `swap_halves_at` of the piece (the carrier-swap and its one
+  structural escalation; data-driven). The period is the corpus MEDIAN across the fifteen
+  inventions (half-bar x3, one bar x1, two bars x6, four bars x3) and the halving is the dossier's
+  "standard, and often the only, structural escalation", placed at the form dossier's climax PRESS
+  (55-75% of the span). Without it a mined 33-bar ground device is seventeen identical exchanges.
 - `modulate` → the key journey steps a fifth here (the harmony op), `develop: descend`.
 - `solo` → `render_body` drops the bass voice in its bars (already realised).
 
@@ -350,7 +358,7 @@ PIECE  fortspinnung  C major  4/4  tempo=96  bars=21  seed=1000
 │   └─ realise  spun_gesture  96 v0 / 12 v1
 ├─ b7-10  D.trade   carrier-swap: the figure hands between the voices
 │   ├─ rules    R.metricConsonance{global}  R.roleBraid{global}  R.noParallels{global}
-│   ├─ op       cell (2,-3)  develop=state  swap every 2 bars
+│   ├─ op       cell (2,-3)  develop=state  swap every 2 bars x12, then every 1 x9
 │   ├─ b7  F.subject  soprano-led  C:V  D   -> spun_gesture
 │   ├─ b8  F.subject  soprano-led  C:I  T   -> spun_gesture
 │   ├─ b9  F.subject  bass-led     C:IV PD  -> spun_gesture   (hands to bass)

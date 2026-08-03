@@ -30,6 +30,20 @@ schedule:
     D.sequence.up: {D.close: 5, D.modulate: 2, D.imitate: 1, D.pedal: 1, D.sequence.down: 1, D.trade: 1}
     D.solo: {D.trade: 4, D.imitate: 1}
     D.trade: {D.sequence.down: 6, D.sequence.up: 6, D.imitate: 3}
+# span_bars -- how long each device RUNS, measured on this slice (extract_span_bars).
+# It OVERRIDES base_recipes.yaml for this slice only: those eight numbers are authored,
+# shared with every other device-schedule genre, and re-sizing them from one slice's
+# measurement would repeat the classifier's collision in a different column. A device
+# absent below is one this pass declined to mine, and keeps its authored base recipe.
+#   D.modulate          2   median of  3 episode runs (2..4 bars)
+#   D.pedal             4   median of  1 episode runs (4..4 bars)
+#   D.sequence.down     3   median of 21 episode runs (3..5 bars)
+#   D.sequence.up       3   median of 12 episode runs (3..4 bars)
+#   D.solo              1   median of  9 episode runs (1..2 bars)
+#   D.trade            19   GROUND: median residual over 15/15 member paths (11..53 bars)
+#   D.close             -   NOT MINED: its detector reports a point, not a duration (all 15 runs are 1..2 bars by construction) -- base_recipes stands
+#   D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 10 runs are 1..1 bars by construction) -- base_recipes stands
+  span_bars: {D.trade: 19, D.pedal: 4, D.sequence.down: 3, D.sequence.up: 3, D.modulate: 2, D.solo: 1}
 # members[] -- each piece's device PATH, for the lambda fidelity dial
 # (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).
 members:

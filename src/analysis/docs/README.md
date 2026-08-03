@@ -80,15 +80,19 @@ struck through and must be re-derived against `canonical.db` before being quoted
 
 ## The schedule model (operator 2026-07-14 — locked)
 
-The device schedule is **per prelude TYPE** (imitative / solo-moto-perpetuo / fortspinnung /
-cadential-miniature / figural), one `grammar.yaml` each, ONE executor — a new
-`DeviceScheduleModel(CompositionModel)` (registry-dispatched like every Form; NOT the shelved
-`baroque_grammar`). `start` + `transitions` are the **full-empirical mined counts** (incl. END,
-not tidied). Length is a single knob **R ∈ [0,1)** (repeatability: running continue-chance ×R
-per transition; R→0 short, R→1 long, R=1 forbidden; auto-fixes device coverage — no close-gate).
-A **λ ∈ [0,1]** dial interpolates a single BWV's degenerate schedule ↔ the type aggregate: λ=0 =
-"in the mold of BWV X" (**form only** — subject/harmony stay generated), λ=1 = full type
-variety. See `docs/Tier3_Design/grammar_yaml_schema.md` §schedule.
+The device schedule is **per SLICE** (`preludes`, 125 movements; `inventions`, 15), one
+`<slice>.yaml` each, ONE executor — a new `DeviceScheduleModel(CompositionModel)`
+(registry-dispatched like every Form; NOT the shelved `baroque_grammar`). It was per prelude
+TYPE — imitative / solo-moto-perpetuo / fortspinnung / cadential-miniature / figural — until
+2026-08-03; those five were the deleted classifier's buckets rather than categories of music, and
+the five `prelude_*` genres that named them now share the `preludes` slice and differ by AFFECT.
+`start` + `transitions` are the **full-empirical mined counts** (incl. END, not tidied), and
+`span_bars` is that slice's own measured device LENGTHS, overriding the shared authored
+`base_recipes.yaml` per device. Length is a single knob **R ∈ [0,1)** (repeatability: running
+continue-chance ×R per transition; R→0 short, R→1 long, R=1 forbidden; auto-fixes device
+coverage — no close-gate). A **λ ∈ [0,1]** dial interpolates a single BWV's degenerate schedule ↔
+the slice aggregate: λ=0 = "in the mold of BWV X" (**form only** — subject/harmony stay
+generated), λ=1 = full slice variety. See `docs/Tier3_Design/grammar_yaml_schema.md` §schedule.
 
 ## Roadmap (in order)
 1. **Mine the figure realization recipes** — each figure's real pitch/rhythm params from its

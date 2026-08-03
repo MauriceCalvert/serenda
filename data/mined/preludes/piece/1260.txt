@@ -1,0 +1,35 @@
+### BWV 541 Prelude  (id 1260)
+metre 3/4 | 82 bars | 2413 notes | 6 streams | durationDoubt 81
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 972 slots | 954 filled | occupancy 0.9815 | longest gap 1 @ 0.3125
+
+STREAMS
+  5924       D2-C6    46st  663 notes
+  5925       D3-B5    33st  306 notes
+  5926       G2-D5    31st  526 notes
+  5929       D2-D4    24st  306 notes
+  5927       D1-D3    24st  306 notes
+  5928       D1-D3    24st  306 notes
+
+CURRENCY
+  16th x1703 | 8th x481 | quarter x187 | d-half x15 | 0.8125 x7 | 0.0208 x6 | d-quarter x4 | half x3 | d-8th x2 | 0.3125 x2 | 0.5625 x2 | 0.8750 x1
+
+TEXTURE
+  crossings 4 | dovetail 4175
+  doubling  none
+
+LANDMARKS
+  climax  C6 b20 (5924)
+  nadir   D1 b58 (5927)
+
+RECURRENCE (5 bar pairs)
+  transposed b7~b9[-12] b25~b75[+5] b26~b76[+5]
+  loose      b7~b8[+0] b8~b9[-12]
+
+HYGIENE
+  rare duration '0.3125' (2x)
+  rare duration '0.5625' (2x)
+  rare duration '0.8750' (1x)
+  rare duration 'd-8th' (2x)

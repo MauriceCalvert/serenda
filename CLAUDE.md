@@ -80,14 +80,20 @@ Full recipes and reasons: `workflow/git_sop.md`.
 
 Format and invariants: `workflow/README.md`.
 
-- **Findings** = defects with a concrete repro — `workflow/findings/NNNN-slug.md` with
-  front-matter (`id`, `slug`, `severity`, `disposition`, `scope`, `rules`, `blocked_by`). Use
-  the next free id (scan `workflow/findings/` **and** `.../archive/`). Cross-branch id
-  collisions are expected; the integrator renumbers. An `implemented` finding needs a
-  `## Resolution`.
+**When you find an issue** (ruling 2026-08-03, full procedure in `workflow/way_of_working.md`
+§ *When you find an issue*): write a **summary analysis** — never a fix on the spot. Then
+triage on one question: *is this a separate problem, worth firing up its own session?* If yes,
+file a finding. If no, it is a bug in the work at hand — no finding; carry it on the session's
+**outstanding list**, and at the **next clean state resolve every outstanding issue before
+resuming**. The list must be empty at the commit gate.
+
+- **Findings** = a defect with a concrete repro **that deserves its own session** —
+  `workflow/findings/NNNN-slug.md` with front-matter (`id`, `slug`, `severity`, `disposition`,
+  `scope`, `rules`, `blocked_by`). Use the next free id (scan `workflow/findings/` **and**
+  `.../archive/`). Cross-branch id collisions are expected; the integrator renumbers. An
+  `implemented` finding needs a `## Resolution`.
 - `todo.cmd` prints the queue. Run `workflow/tools/validate.py` before every commit.
-- Loose items without a repro go in `workflow/todo.md` — but prefer a finding when there is a
-  repro, so the queue stays complete.
+- Loose items without a repro go in `workflow/todo.md`.
 - Log with `log.cmd "Short title"` (body on stdin) — one file per entry, never hand-edited.
   Read with `completed.cmd`.
 
@@ -101,7 +107,8 @@ Format and invariants: `workflow/README.md`.
 ## Documentation
 
 Doc drift is a defect. Change behaviour → update every document stating the old behaviour **in
-the same commit**. If you cannot, file a finding rather than leaving the disagreement silent.
+the same commit**. If you cannot, put it on the outstanding list and clear it at the next clean
+state (Work Tracking above) — never leave the disagreement silent.
 
 ## Testing
 

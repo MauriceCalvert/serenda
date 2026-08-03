@@ -24,6 +24,7 @@ from figuration._skeleton import PosMidi
 from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from figuration.figuration_spun_cell import RawNote, _SUPPORT_OFFSETS
 from figuration.figuration_spun_gesture import render_spun_span
+from figuration.figuration_spun_request import SecondVoiceRequest
 from figuration.figuration_spun_support import _ranked_support_positions
 from figuration.figuration_spun_vertical import (
     _FIG_V,
@@ -99,8 +100,10 @@ def spin_bar_suspension(
     """One bar's support voice, leaning into a suspension at the downbeat: the threaded previous
     pitch is re-struck as an accented dissonance against the figure and resolves down by step, else a
     plain parallel-vetoed held chord tone (exactly spin_bar_support). ``raised_pcs`` keeps the plain
-    held support off the applied-dominant leading tone (see _ranked_support_positions). Returns notes
-    + last position.
+    held support off the applied-dominant leading tone, and ``max_leap`` bounds it to what the
+    actuator can physically reach from its previous note (both see _ranked_support_positions; the
+    suspension path itself needs neither -- it re-strikes a carried pitch and resolves one step, so
+    it neither leaps nor chooses a new chord tone). Returns notes + last position.
 
     ``prev_fig`` / ``prev_sup`` (the SpunCarry) seed the D013 detector with the previous bar's / span's
     closing pair, so the PLAIN-support path cannot plane into a parallel across the bar line -- where
@@ -129,7 +132,12 @@ def spin_bar_suspension(
             fig_midi=fig_midi, clear_midi=clear_midi, base_pos=sup_base_pos,
             fig_is_upper=fig_is_upper, prev_pos=prev, inst_low=inst_low,
             inst_high=inst_high, pos_midi=pos_midi, raised_pcs=raised_pcs,
-            max_leap=max_leap)
+            max_leap=max_leap,
+            # The same seam-surviving reference `spin_bar_support` uses: `prev` is None on a
+            # span's first bar, and without the carry's closing note the leap ceiling would be
+            # off on exactly the bar it exists for (`_playable_leaps`).
+            prev_midi=(pos_midi(prev) if prev is not None
+                       else (prev_sup[-1].pitch if prev_sup else None)))
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi, seed_objs=prev_sup)
@@ -139,26 +147,18 @@ def spin_bar_suspension(
     return notes, prev
 
 
-def _suspension_support(
-    *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
-    bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
-    prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
-    prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
-    max_leap: int | None = None,
-) -> tuple[list[RawNote], int]:
+def _suspension_support(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     """The spun_suspension second voice: the held support that leans into a downbeat suspension.
-
-    ``max_leap`` completes the `SecondVoice` protocol. `render_spun_span` passes the support
-    instrument's physical leap bound to every second voice (figuration_spun_gesture:128); three of
-    the four implementations took it and this one did not, so any piece routing a spun_suspension
-    span died with a TypeError at render -- deterministically, for the whole (genre, key, seed)
-    cell. `spin_bar_suspension` below has accepted and used the bound since the same commit; only
-    this adapter was missed, so the bound was also never reaching the ranking it was added for."""
+    ``max_leap`` bounds only the PLAIN-support path it shares with spun_gesture; the suspension
+    path itself re-strikes the carried pitch and resolves it one diatonic step, so it cannot
+    leap at all."""
     return spin_bar_suspension(
-        fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
-        strong_onsets=strong_beat_onsets_in_range(start=bar_start, end=bar_end, metre=metre),
-        bar_end=bar_end, inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos, pos_midi=pos_midi,
-        raised_pcs=raised_pcs, prev_fig=prev_fig, prev_sup=prev_sup, max_leap=max_leap)
+        fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
+        strong_onsets=strong_beat_onsets_in_range(
+            start=req.bar_start, end=req.bar_end, metre=req.metre),
+        bar_end=req.bar_end, inst_low=req.inst_low, inst_high=req.inst_high,
+        prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
+        prev_fig=req.prev_fig, prev_sup=req.prev_sup, max_leap=req.max_leap)
 
 
 def _render_spun_suspension_span(

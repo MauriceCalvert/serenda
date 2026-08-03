@@ -1,0 +1,11 @@
+### Tier-2 layers, movement 1266
+KEY AREAS (23): b1-6 B minor [detected 0.09] -> b7-10 B major [detected 0.12] -> b11-12 E minor [detected 0.02] -> b13-14 F# minor [detected 0.10] -> b15-17 F# major [detected 0.04] -> b18-20 B minor [detected 0.14] -> b21-23 D major [detected 0.03] -> b24-24 A major [detected 0.02] -> b25-32 F# minor [detected 0.15] -> b33-34 F# major [detected 0.11] -> b35-37 B major [detected 0.09] -> b38-38 E major [detected 0.05] -> b39-40 C# minor [detected 0.15] -> b41-43 C# major [detected 0.06] -> b44-48 F# minor [detected 0.14] -> b49-49 A major [detected 0.05] -> b50-57 D major [detected 0.11] -> b58-61 E minor [detected 0.11] -> b62-62 E major [detected 0.03] -> b63-69 E minor [detected 0.16] -> b70-79 B minor [detected 0.17] -> b80-80 F# minor [detected 0.03] -> b81-85 F# major [detected 0.07]
+CADENCES (1): b85 PAC str5 FINAL in B minor [degree-arrival 0.90]
+SECTIONS (3): exordium b1-6 (B minor) [degree-arrival 0.40] | body b7-80 (modulating) [degree-arrival 0.40] | conclusion b81-85 (F# major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES: none stated -- the corpus found no recurring head in this movement
+CLASS: form through_composed [0.50] | idiom cantabile_melodic [0.50] | texture fortspinnung [0.75] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 1090 row(s) behind the key-area path above, deliberately not printed -- 424 chord rows for one prelude is a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

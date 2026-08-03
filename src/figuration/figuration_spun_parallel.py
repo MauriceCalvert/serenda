@@ -25,6 +25,7 @@ from figuration._skeleton import PosMidi
 from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from figuration.figuration_spun_cell import RawNote
 from figuration.figuration_spun_gesture import render_spun_span
+from figuration.figuration_spun_request import SecondVoiceRequest
 from tracer import NULL_TRACER, Tracer
 
 # A diatonic 6th = 5 diatonic steps between the parallel voices. A diatonic 6th is always a minor or
@@ -121,29 +122,25 @@ def spin_bar_parallel(
     return notes, prev
 
 
-def _parallel_shadow(
-    *, fig_notes: list[RawNote], base_pos: int, fig_is_upper: bool, bar_start: Fraction,
-    bar_end: Fraction, metre: tuple[int, int], inst_low: int, inst_high: int,
-    prev_pos: "int | None", pos_midi: PosMidi, raised_pcs: frozenset[int] = frozenset(),
-    prev_fig: tuple[Note, ...] = (), prev_sup: tuple[Note, ...] = (),
-    max_leap: int | None = None,   # bounded by the seam shift below, not by a candidate filter
-) -> tuple[list[RawNote], int]:
-    """The spun_parallel second voice: a locked parallel-6ths shadow of the figure (metre and bar
-    bounds are not needed -- the shadow follows the figure's own rhythm, note for note). ``raised_pcs``
-    is accepted for the shared second-voice contract but not consumed -- the shadow tracks the figure a
-    6th away and inherits the figure's spelling, so it never independently drones a leading tone.
-    ``prev_fig`` is accepted for the same contract and not consumed: a diatonic 6th is always
-    IMPERFECT, so this family is parallel-clean by construction and has nothing for a seam veto to
-    decide.
+def _parallel_shadow(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
+    """The spun_parallel second voice: a locked parallel-6ths shadow of the figure. Most of the
+    request goes unread here, and each omission is a property of this texture rather than an
+    oversight. ``metre`` / ``bar_start`` / ``bar_end``: the shadow follows the figure's own rhythm,
+    note for note, so it needs no beat grid. ``raised_pcs``: the shadow tracks the figure a 6th
+    away and inherits the figure's spelling, so it never independently drones a leading tone.
+    ``prev_fig``: a diatonic 6th is always IMPERFECT, so this family is parallel-clean by
+    construction and has nothing for a seam veto to decide. ``max_leap``: the shadow's reach is
+    bounded by the per-bar seam shift below, not by a candidate filter.
 
     ``prev_sup`` IS consumed, and only for its closing pitch: the shadow has no voice-leading state
     of its own, so at a span seam it needs the previous span's close to know which octave it is
     joining (`_seam_shift`). Without it four of eighteen sweep pieces opened a `spun_parallel` span
     with an unplayable 25-26 semitone leap."""
     return spin_bar_parallel(
-        fig_notes=fig_notes, sup_base_pos=base_pos, fig_is_upper=fig_is_upper,
-        inst_low=inst_low, inst_high=inst_high, prev_pos=prev_pos, pos_midi=pos_midi,
-        prev_midi=prev_sup[-1].pitch if prev_sup else None)
+        fig_notes=req.fig_notes, sup_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
+        inst_low=req.inst_low, inst_high=req.inst_high, prev_pos=req.prev_pos,
+        pos_midi=req.pos_midi,
+        prev_midi=req.prev_sup[-1].pitch if req.prev_sup else None)
 
 
 def _render_spun_parallel_span(

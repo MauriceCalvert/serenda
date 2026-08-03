@@ -7,9 +7,19 @@ A grammar.yaml is a per-TYPE mined device schedule:
       R:          <float in [0,1)>          # length knob (repeatability)
       start:      {<device>: <count>, ...}  # first-device distribution (raw counts)
       transitions:{<device>: {<succ>: <count>, ...}, ...}   # succ may be END
+      span_bars:  {<device>: <bars>, ...}   # OPTIONAL: this slice's own mined device lengths
     members:     [{piece_id, mode, bars, path: [<device>, ...]}, ...]   # for the lambda dial
 
 All weights are integer COUNTS (never tidied to 100); the walk normalises rows at sample time.
+
+`span_bars` is how long each device RUNS, measured on this slice by
+`analysis.device.extract_span_bars`, and it OVERRIDES `base_recipes.yaml` PER DEVICE for this
+slice only. The eight base numbers are authored, shared by every device-schedule genre, and the
+first of them the ear ever tested was wrong by a factor of six (D.solo, 2026-08-03) -- but a
+length mined from fifteen inventions must not re-size five prelude genres, which is the
+classifier's collision moved into a different column. Absent, or missing a device, the base
+recipe stands, so a slice that has not been span-mined composes exactly as before.
+
 Defensive: external YAML is assumed faulty (fail loud with a message that makes the fix obvious).
 """
 from __future__ import annotations
@@ -44,6 +54,12 @@ class ScheduleGrammar:
     start: dict[str, int]                      # device -> count
     transitions: dict[str, dict[str, int]]     # predecessor -> {successor: count}
     members: tuple[Member, ...]
+    span_bars: dict[str, int]                  # device -> this slice's mined length (may be {})
+
+    def bars_of(self, name: str, *, base: int) -> int:
+        """This slice's mined span for *name*, else the shared authored *base* recipe. Per
+        DEVICE, not per file: a slice may have mined five of the eight and declined the rest."""
+        return self.span_bars.get(name, base)
 
     def member(self, piece_id: int) -> Member:
         for m in self.members:
@@ -95,9 +111,25 @@ def parse_schedule_grammar(data: object, *, source: str) -> ScheduleGrammar:
         assert not bad, f"{source}: transitions[{pred}] names unknown successor(s) {sorted(bad)}"
         transitions[str(pred)] = r
 
+    span_bars = _parse_span_bars(sched.get("span_bars", {}), source=source)
     members = _parse_members(data.get("members", []), source=source)
     return ScheduleGrammar(type_name=type_name, r_default=float(r_default),
-                           start=start, transitions=transitions, members=members)
+                           start=start, transitions=transitions, members=members,
+                           span_bars=span_bars)
+
+
+def _parse_span_bars(raw: object, *, source: str) -> dict[str, int]:
+    """The slice's mined device lengths, or {} when it has not been span-mined. A device named
+    here that the walk does not know is a typo the base recipe would silently absorb -- the
+    override would never fire and the grammar would look mined when it is not."""
+    if not raw:
+        return {}
+    out = _int_count_map(raw, where=f"{source}: schedule.span_bars")
+    bad = set(out) - DEVICES
+    assert not bad, (
+        f"{source}: schedule.span_bars names unknown device(s) {sorted(bad)}; "
+        f"known: {sorted(DEVICES)}")
+    return out
 
 
 def _parse_members(raw: object, *, source: str) -> tuple[Member, ...]:

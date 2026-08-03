@@ -1,0 +1,19 @@
+### Piece 1601  (piece_id 1601)
+key D# minor | metre 4/4 | 36 bars | 987 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       0.0208  24.8   55:44  0.4   39-80      D#     
+b5  -8       0.0208  24.2   63:34  0.46  44-78      B      
+b9  -12      0.0208  26.0   56:48  0.66  41-82      G#     
+b13 -16      0.0208  30.2   74:47  0.64  37-82      F      
+b17 -20      32nd    31.0   66:58  0.73  46-83      D      
+b21 -24      0.0208  26.0   56:48  0.54  44-80      B      
+b25 -28      32nd    25.0   60:40  0.58  39-80      F#     
+b29 -32      32nd    28.5   62:52  0.74  42-75      A#     
+b33 -36      32nd    31.0   72:52  0.56  39-83      F#     
+
+TONAL PATH (bass-root per 4-bar window): D# B G# F D B F# A# F#
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

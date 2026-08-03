@@ -45,6 +45,21 @@ def check_parses_valid_grammar():
     assert g.member(1).path == tuple(_MEMBER_PATH)
 
 
+def check_span_bars_is_optional_and_falls_back_per_device():
+    """A grammar with no `span_bars` block leaves every device on the shared authored base
+    recipe, so a slice that has not been span-mined composes exactly as before; a grammar that
+    states some devices overrides ONLY those. Falsifiable both ways below."""
+    assert _grammar().span_bars == {}, "an un-mined slice states no spans"
+    assert _grammar().bars_of("D.trade", base=4) == 4, "with no mine the base recipe stands"
+    raw = _raw()
+    raw["schedule"]["span_bars"] = {"D.trade": 19}
+    mined = parse_schedule_grammar(raw, source="toy")
+    assert mined.bars_of("D.trade", base=4) == 19, "a mined span must win over the base recipe"
+    assert mined.bars_of("D.pedal", base=3) == 3, (
+        "a device the slice did not mine must still read the base recipe -- the override is per "
+        "DEVICE, not per file")
+
+
 # --- loader: MUST-REJECT fixtures (falsifiable) -------------------------------------------
 
 @pytest.mark.parametrize("mutate, needle", [
@@ -58,6 +73,11 @@ def check_parses_valid_grammar():
     (lambda d: d.pop("schedule"), "missing top keys"),
     (lambda d: d["schedule"].pop("transitions"), "needs R+start+transitions"),
     (lambda d: d["members"][0]["path"].append("D.bogus"), "unknown device"),
+    # A span_bars block is only an override if it names a device the walk knows: a typo would
+    # silently fall back to the base recipe, leaving a grammar that looks mined and is not.
+    (lambda d: d["schedule"].__setitem__("span_bars", {"D.bogus": 4}), "unknown device"),
+    (lambda d: d["schedule"].__setitem__("span_bars", {"D.trade": 0}), "positive integer"),
+    (lambda d: d["schedule"].__setitem__("span_bars", {"D.trade": 2.5}), "positive integer"),
 ])
 def check_rejects_malformed(mutate, needle):
     data = copy.deepcopy(_raw())

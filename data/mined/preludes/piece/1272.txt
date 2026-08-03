@@ -1,0 +1,48 @@
+### BWV 547 Prelude  (id 1272)
+metre 9/8 | 88 bars | 2671 notes | 6 streams | durationDoubt 67
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1567 slots | 1179 filled | occupancy 0.7524 | longest gap 11 @ 85.9375
+
+STREAMS
+  6002       C4-C6    24st  675 notes
+  6003       C3-A5    33st  652 notes
+  6007       C2-D4    26st  265 notes
+  6005       C1-D3    26st  265 notes
+  6006       C1-D3    26st  265 notes
+  6004       F2-C5    31st  549 notes
+
+CURRENCY
+  8th x983 | 16th x909 | quarter x668 | 0.8750 x25 | half x18 | 32nd x12 | 1.1250 x9 | d-8th x8 | d-quarter x8 | 0.4375 x5 | whole x3 | 0.6250 x3 | 0.6667 x3 | 2.0000 x3 | 3.6250 x3 | 1.2500 x2 | 0.0833 x2 | 0.0417 x2 | 1.3750 x2 | d-half x2 | 0.8125 x1
+
+TEXTURE
+  crossings 26 | dovetail 7330
+  doubling  none
+
+LANDMARKS
+  climax  C6 b5 (6002)
+  nadir   C1 b22 (6005)
+
+RECURRENCE (6 bar pairs)
+  literal    b4~b84[+0,+0] b5~b85[+0,+0,+0,+0,+0]
+  transposed b1~b8[+12] b77~b78[-2]
+  loose      b7~b83[+0,-12,+0,+0,+0] b17~b55[+5,-19,+5,+5,+5]
+
+HYGIENE
+  rare duration '0.0417' (2x)
+  rare duration '0.0833' (2x)
+  rare duration '0.8125' (1x)
+  rare duration '1.2500' (2x)
+  rare duration '1.3750' (2x)
+  rare duration 'd-half' (2x)
+  stranded onset at 85.875 (6 grid units clear)
+  stranded onset at 86.625 (12 grid units clear)
+  stranded onset at 87 (6 grid units clear)
+  stranded onset at 87.75 (12 grid units clear)
+  stranded onset at 88.125 (6 grid units clear)
+  stranded onset at 88.5 (6 grid units clear)
+  stranded onset at 88.875 (6 grid units clear)
+  stranded onset at 97 (4 grid units clear)
+  stranded onset at 97.375 (4 grid units clear)
+  stranded onset at 97.75 (4 grid units clear)

@@ -25,6 +25,18 @@ from tests.analysis.provenance_fixture import make_canonical, make_legacy
 
 _PIECE: dict = {"piece_id": 1, "mode": "major",
                 "devices": [{"name": "D.imitate", "bars": "1-4"}]}
+# The COMPOSER's half of the mine, which the CLI reads from base_recipes.yaml and the model's
+# reserved opening head and hands down (nothing under src/analysis imports either). A literal
+# here keeps these gate fixtures off the composer's import graph, and the values cannot affect
+# them: every gate below fires before a span is mined.
+_BASE_SPANS: dict[str, int] = {
+    "D.imitate": 4, "D.trade": 4, "D.modulate": 4, "D.sequence.down": 6,
+    "D.sequence.up": 6, "D.pedal": 3, "D.solo": 6, "D.close": 2}
+
+
+def _build(**kw):
+    """`build_grammar` with the composer-supplied arguments filled in."""
+    return build_grammar(base_spans=_BASE_SPANS, reserved_bars=1, **kw)
 
 
 def check_gates_membership_before_mining(tmp_path: Path) -> None:
@@ -39,8 +51,8 @@ def check_gates_membership_before_mining(tmp_path: Path) -> None:
     discovery.write_text(json.dumps(
         [_PIECE, dict(_PIECE, piece_id=99, mode="minor")]), encoding="utf-8")
     with pytest.raises(AssertionError) as e:
-        build_grammar(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
-                       out_dir=tmp_path / "out", slice_name="gate")
+        _build(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
+               out_dir=tmp_path / "out", slice_name="gate")
     msg = str(e.value)
     assert "99" in msg and "MEMBERSHIP" in msg, f"gate did not fire first: {msg}"
     assert not (tmp_path / "out").exists(), "grammars were written despite the failed gate"
@@ -52,8 +64,8 @@ def check_empty_discovery_is_rejected(tmp_path: Path) -> None:
     discovery = tmp_path / "discovery_raw.json"
     discovery.write_text("[]", encoding="utf-8")
     with pytest.raises(AssertionError, match="no pieces"):
-        build_grammar(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
-                       out_dir=tmp_path / "out", slice_name="gate")
+        _build(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
+               out_dir=tmp_path / "out", slice_name="gate")
 
 
 def check_unstamped_discovery_on_canonical_is_rejected(tmp_path: Path) -> None:
@@ -70,8 +82,8 @@ def check_unstamped_discovery_on_canonical_is_rejected(tmp_path: Path) -> None:
     discovery = tmp_path / "discovery_raw.json"
     discovery.write_text(json.dumps([_PIECE]), encoding="utf-8")
     with pytest.raises(AssertionError) as e:
-        build_grammar(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
-                       out_dir=tmp_path / "out", slice_name="gate")
+        _build(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
+               out_dir=tmp_path / "out", slice_name="gate")
     msg = str(e.value)
     assert "no corpus stamp" in msg, f"identity gate did not fire: {msg}"
     assert not (tmp_path / "out").exists(), "grammars were written despite the failed gate"
@@ -95,8 +107,8 @@ def check_discovery_from_an_earlier_canonical_build_is_rejected(tmp_path: Path) 
     discovery = tmp_path / "detected_raw.json"
     write_discovery(discovery, stamp=stamp_of(open_ro(old), old), pieces=[_PIECE])
     with pytest.raises(AssertionError) as e:
-        build_grammar(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
-                       out_dir=tmp_path / "out", slice_name="gate")
+        _build(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
+               out_dir=tmp_path / "out", slice_name="gate")
     assert "corpus mismatch" in str(e.value), \
         f"the artefact stamp was not compared: {e.value}"
     assert not (tmp_path / "out").exists(), "grammars were written despite the failed gate"
@@ -110,8 +122,8 @@ def check_stamped_discovery_on_canonical_mines(tmp_path: Path) -> None:
                         notes={1: [(1, False), (12, False)]})
     discovery = tmp_path / "detected_raw.json"
     write_discovery(discovery, stamp=stamp_of(open_ro(db), db), pieces=[_PIECE])
-    build_grammar(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
-                   out_dir=tmp_path / "out", slice_name="gate")
+    _build(discovery=discovery, corpus_dir=str(tmp_path), db=Path(db).name,
+           out_dir=tmp_path / "out", slice_name="gate")
     written = (tmp_path / "out" / "gate.yaml").read_text(encoding="utf-8")
     assert "bars: 12" in written, f"member bars not read from the corpus: {written}"
 
@@ -126,7 +138,7 @@ def check_out_dir_outside_the_repo_is_reported_not_thrown(tmp_path: Path) -> Non
     db = make_canonical(tmp_path / "canonical.db", [1], notes={1: [(1, False)]})
     discovery = tmp_path / "detected_raw.json"
     write_discovery(discovery, stamp=stamp_of(open_ro(db), db), pieces=[_PIECE])
-    summary = build_grammar(discovery=discovery, corpus_dir=str(tmp_path),
-                            db=Path(db).name, out_dir=tmp_path / "out", slice_name="gate")
+    summary = _build(discovery=discovery, corpus_dir=str(tmp_path),
+                     db=Path(db).name, out_dir=tmp_path / "out", slice_name="gate")
     assert any(str(tmp_path) in line for line in summary), \
         f"an out-of-repo out-dir was not reported by its own path: {summary}"

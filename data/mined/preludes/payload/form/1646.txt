@@ -1,0 +1,15 @@
+### Piece 1646  (piece_id 1646)
+key E minor | metre 4/4 | 18 bars | 532 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    25.2   50:39  0.5   40-81      E      
+b5  -8       0.0208  31.0   78:46  0.5   40-82      G      
+b9  -12      32nd    30.5   35:66  0.52  42-83      A      
+b13 -16      32nd    31.0   58:59  0.64  43-84      B      
+b17 -18      32nd    15.2   1:27   0.61  40-76      G      
+
+TONAL PATH (bass-root per 4-bar window): E G A B G
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

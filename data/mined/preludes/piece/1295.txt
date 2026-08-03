@@ -1,0 +1,52 @@
+### BWV 559 Prelude  (id 1295)
+metre 4/4 | 18 bars | 615 notes | 6 streams | durationDoubt 23
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.03125 wn | 545 slots | 338 filled | occupancy 0.6202 | longest gap 11 @ 10.0312
+
+STREAMS
+  6147       E3-F5    25st  204 notes
+  6149       E2-A4    29st  104 notes
+  6152       F2-A3    16st  55 notes
+  6150       F1-A2    16st  55 notes
+  6151       F1-A2    16st  55 notes
+  6148       G3-C5    17st  142 notes
+
+CURRENCY
+  16th x186 | 32nd x172 | 8th x99 | quarter x81 | 0.0208 x40 | half x12 | whole x10 | d-quarter x3 | d-8th x3 | 2.0000 x3 | 0.3125 x2 | 0.4375 x1 | d-half x1 | 0.0417 x1 | 0.8750 x1
+
+TEXTURE
+  crossings 0 | dovetail 1988
+  doubling  none
+
+LANDMARKS
+  climax  F5 b14 (6147)
+  nadir   F1 b12 (6150)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.0417' (1x)
+  rare duration '0.3125' (2x)
+  rare duration '0.4375' (1x)
+  rare duration '0.8750' (1x)
+  rare duration 'd-half' (1x)
+  stranded onset at 0.3125 (10 grid units clear)
+  stranded onset at 3.625 (4 grid units clear)
+  stranded onset at 6.625 (4 grid units clear)
+  stranded onset at 6.75 (4 grid units clear)
+  stranded onset at 6.875 (4 grid units clear)
+  stranded onset at 10.375 (12 grid units clear)
+  stranded onset at 10.5 (4 grid units clear)
+  stranded onset at 11.375 (4 grid units clear)
+  stranded onset at 11.5 (4 grid units clear)
+  stranded onset at 12.375 (4 grid units clear)
+  stranded onset at 12.5 (4 grid units clear)
+  stranded onset at 13.375 (4 grid units clear)
+  stranded onset at 13.5 (4 grid units clear)
+  stranded onset at 16.25 (8 grid units clear)
+  stranded onset at 16.375 (4 grid units clear)
+  stranded onset at 16.75 (8 grid units clear)
+  stranded onset at 16.875 (4 grid units clear)
+  stranded onset at 17 (4 grid units clear)

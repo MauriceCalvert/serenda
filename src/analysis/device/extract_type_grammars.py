@@ -21,9 +21,15 @@ Sub-families are DISCOVERED by the analysis workflows -- with members, exemplars
 adversarial verification -- rather than asserted by four predicates. `meta.type` carries the
 slice name, which is what `device_schedule.grammar_load` reads.
 
-Emits meta + schedule{start, transitions} as FULL-EMPIRICAL mined bigram COUNTS (incl
-START/END, not tidied) + R (the length knob) + members[] (each member's device PATH, for the
-lambda fidelity dial). Real mined counts only; nothing invented.
+Emits meta + schedule{start, transitions, span_bars} as FULL-EMPIRICAL mined bigram COUNTS
+(incl START/END, not tidied) + R (the length knob) + members[] (each member's device PATH, for
+the lambda fidelity dial). Real mined counts only; nothing invented.
+
+`span_bars` is HOW LONG each device runs, measured by `extract_span_bars` on this slice, and it
+OVERRIDES the shared authored `base_recipes.yaml` for this slice only -- a length mined from
+fifteen inventions has no business re-sizing five prelude genres, which is the same collision
+the five-way classifier caused with names. A device the pass declines to mine is simply absent
+from the block and keeps its base recipe; the emitted comments say which and why.
 
   python tools/analysis/extract_type_grammars_cli.py --discovery <path> --name <slice>
       --out-dir <dir>                            # all three REQUIRED, no defaults
@@ -48,6 +54,7 @@ from pathlib import Path
 from analysis.device.device_bars import span, total_bars
 from analysis.device.device_relations import _CORE_DEV
 from analysis.device.discovery_io import read_discovery
+from analysis.device.extract_span_bars import SpanMine, mine
 from analysis.io.corpus_provenance import CorpusStamp
 from analysis.io.corpus_reader import open_ro
 from analysis.io.membership import assert_pieces_present
@@ -90,7 +97,8 @@ def _yaml_map(counts: dict[str, int]) -> str:
     return "{" + ", ".join(f"{k}: {v}" for k, v in items) + "}"
 
 
-def emit(slice_name: str, members: list[dict], *, stamp: CorpusStamp) -> str:
+def emit(slice_name: str, members: list[dict], *, stamp: CorpusStamp,
+         spans: SpanMine) -> str:
     """Serialise the SLICE's grammar.yaml (hand-rolled flow YAML: exact, no dependency)."""
     paths = [m["path"] for m in members]
     start, trans = _bigrams(paths)
@@ -124,6 +132,15 @@ def emit(slice_name: str, members: list[dict], *, stamp: CorpusStamp) -> str:
     for pred in sorted(trans, key=lambda p: (p != "START", p)):
         lines.append(f"    {pred}: {_yaml_map(trans[pred])}")
     lines += [
+        "# span_bars -- how long each device RUNS, measured on this slice (extract_span_bars).",
+        "# It OVERRIDES base_recipes.yaml for this slice only: those eight numbers are authored,",
+        "# shared with every other device-schedule genre, and re-sizing them from one slice's",
+        "# measurement would repeat the classifier's collision in a different column. A device",
+        "# absent below is one this pass declined to mine, and keeps its authored base recipe.",
+        *spans.report,
+        f"  span_bars: {_yaml_map(spans.spans)}",
+    ]
+    lines += [
         "# members[] -- each piece's device PATH, for the lambda fidelity dial",
         "# (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).",
         "members:",
@@ -135,7 +152,7 @@ def emit(slice_name: str, members: list[dict], *, stamp: CorpusStamp) -> str:
 
 
 def build_grammar(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path,
-                  slice_name: str) -> list[str]:
+                  slice_name: str, base_spans: dict[str, int], reserved_bars: int) -> list[str]:
     """Mine ONE device-schedule grammar for the slice; return the summary.
 
     It used to partition the discovery into five prelude types by an if-chain over device
@@ -147,6 +164,12 @@ def build_grammar(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path,
     A heterogeneous slice is therefore mined as ONE aggregate, honestly. Where a slice
     really does hold sub-families, they are DISCOVERED by the analysis workflows -- with
     members, exemplars and adversarial verification -- not asserted by four predicates.
+
+    `base_spans` and `reserved_bars` come from the COMPOSER (base_recipes.yaml and the model's
+    reserved opening head) and are handed in rather than imported: nothing under src/analysis
+    depends on src/device_schedule or src/composition_model, and the mine is not the place to
+    start. They price the devices this pass declines to mine while it solves the ground's
+    residual (extract_span_bars); neither is ever emitted.
     """
     assert slice_name, "a mined grammar is named for its slice; there is no default"
     stamp, pieces = read_discovery(discovery)
@@ -170,10 +193,13 @@ def build_grammar(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path,
     assert members, (
         f"slice {slice_name!r}: no piece in {discovery.name} carries a core device, so the "
         f"mine would write an empty schedule and report success")
+    spans: SpanMine = mine(pieces=pieces, members=members, base_spans=base_spans,
+                           reserved_bars=reserved_bars)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{slice_name}.yaml"
-    out.write_text(emit(slice_name, members, stamp=stamp), encoding="utf-8")
-    return [f"  {slice_name:22s} {len(members):2d} pieces -> {_shown(out)}"]
+    out.write_text(emit(slice_name, members, stamp=stamp, spans=spans), encoding="utf-8")
+    return [f"  {slice_name:22s} {len(members):2d} pieces -> {_shown(out)}",
+            *(line.lstrip("# ") for line in spans.report)]
 
 
 def _shown(path: Path) -> str:

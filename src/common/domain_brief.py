@@ -185,10 +185,13 @@ class ResolvedBrief:
     bass_drone:             bool = False
 
     # --- Device-schedule model (operator 2026-07-14) -------------------------------
-    # The prelude TYPE selecting the mined device grammar.yaml
-    # (data/grammars/device_schedule/<type>.yaml): fortspinnung / imitative /
-    # solo_moto_perpetuo / cadential_miniature / figural. "" = inert (every non-schedule
-    # model ignores it). Read from the genre YAML `schedule_type:`.
+    # The SLICE selecting the mined device grammar.yaml
+    # (data/grammars/device_schedule/<slice>.yaml): `preludes` (125 movements) or
+    # `inventions` (15). It named one of five prelude TYPES -- fortspinnung / imitative /
+    # solo_moto_perpetuo / cadential_miniature / figural -- until 2026-08-03; those were the
+    # deleted five-way classifier's buckets, carried no slice or corpus stamp, and their member
+    # ids addressed the retired bach.db. "" = inert (every non-schedule model ignores it).
+    # Read from the genre YAML `schedule_type:`.
     schedule_type:          str = ""
     # R override for the length knob (repeatability in [0,1)); None = the grammar's default R.
     # Read from `schedule_r:` (or --schedule-r).

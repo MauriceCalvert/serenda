@@ -1,0 +1,35 @@
+### BWV 531 Prelude  (id 1240)
+metre 4/4 | 40 bars | 1463 notes | 6 streams | durationDoubt 44
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 624 slots | 592 filled | occupancy 0.9487 | longest gap 5 @ 33.0625
+
+STREAMS
+  5806       C2-C4    24st  223 notes
+  5804       C1-C3    24st  223 notes
+  5805       C1-C3    24st  223 notes
+  5802       A2-G5    34st  289 notes
+  5801       D3-C6    34st  405 notes
+  5803       G2-F4    22st  100 notes
+
+CURRENCY
+  16th x979 | 8th x266 | 32nd x114 | quarter x54 | 0.0417 x21 | whole x15 | 0.0156 x6 | 0.1562 x3 | 0.2812 x2 | 0.3125 x1 | half x1 | 0.3333 x1
+
+TEXTURE
+  crossings 0 | dovetail 989
+  doubling  none
+
+LANDMARKS
+  climax  C6 b29 (5801)
+  nadir   C1 b10 (5804)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.2812' (2x)
+  rare duration '0.3125' (1x)
+  rare duration '0.3333' (1x)
+  rare duration 'half' (1x)
+  stranded onset at 33.375 (6 grid units clear)
+  stranded onset at 33.875 (6 grid units clear)
