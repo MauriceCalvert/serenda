@@ -1,0 +1,17 @@
+### Piece 1291  (piece_id 1291)
+key G major | metre 4/4 | 25 bars | 669 notes | 7 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       0.0208  20.0   15:6   0.53  30-76      G      
+b5  -8       0.0208  22.8   37:2   0.47  26-76      E      
+b9  -12      32nd    27.8   41:6   0.76  38-79      D      
+b13 -16      16th    22.8   34:8   0.21  31-76      B      
+b17 -20      0.0208  31.2   29:24  0.41  31-79      B      
+b21 -24      0.0208  41.0   20:44  1.0   30-74      A      
+b25 -25      whole   1.8    1:1    1.0   31-67      G      
+
+TONAL PATH (bass-root per 4-bar window): G E D B B A G
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

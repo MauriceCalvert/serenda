@@ -182,8 +182,9 @@ and the trail is half the point:
   templates, genre defaults, tunable weights. `index.md` maps every YAML
   file to its consumer and its status (live / selectable / unwired /
   legacy).
-- `workflow/findings/` -- the **defect log**, kept in the open. Every
-  bug with a repro lives here. `workflow/bob.md` and `workflow/chaz.md`
+- `workflow/findings/` -- the **defect log**, kept in the open. A bug big
+  enough to deserve a work session of its own lives here; smaller ones are
+  fixed in the session that found them. `workflow/bob.md` and `workflow/chaz.md`
   are the two personas I use to evaluate output: Bob is the ear (says
   what he hears, no code), Chaz is the diagnostician (traces what Bob
   heard to a line of source, no aesthetics). They are not allowed to use

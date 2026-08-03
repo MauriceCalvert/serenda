@@ -1,0 +1,34 @@
+### BWV 543 Prelude  (id 1264)
+metre 4/4 | 53 bars | 1746 notes | 6 streams | durationDoubt 43
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 840 slots | 836 filled | occupancy 0.9952 | longest gap 4 @ 46.5625
+
+STREAMS
+  5952       A2-B5    38st  568 notes
+  5955       D2-D4    24st  215 notes
+  5953       D1-D3    24st  215 notes
+  5954       D1-D3    24st  215 notes
+  5950       D3-B5    33st  301 notes
+  5951       G2-G5    36st  232 notes
+
+CURRENCY
+  16th x947 | 0.0417 x332 | 32nd x182 | 8th x167 | quarter x35 | half x20 | 0.3125 x14 | whole x6 | 1.5000 x6 | d-8th x6 | 0.5625 x5 | 1.0625 x4 | d-half x4 | 14.0625 x3 | 1.3125 x3 | 2.0000 x3 | 0.8125 x3 | d-quarter x3 | 0.9375 x1 | 0.6250 x1 | 0.2812 x1
+
+TEXTURE
+  crossings 2 | dovetail 5888
+  doubling  none
+
+LANDMARKS
+  climax  B5 b22 (5952)
+  nadir   D1 b43 (5953)
+
+RECURRENCE (2 bar pairs)
+  transposed b10~b16[+5] b11~b17[+5,+5]
+
+HYGIENE
+  rare duration '0.2812' (1x)
+  rare duration '0.6250' (1x)
+  rare duration '0.9375' (1x)
+  stranded onset at 46.8125 (5 grid units clear)

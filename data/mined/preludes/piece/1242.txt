@@ -1,0 +1,42 @@
+### BWV 532 Prelude  (id 1242)
+metre 4/4 | 107 bars | 2458 notes | 6 streams | durationDoubt 112
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.125 wn | 853 slots | 488 filled | occupancy 0.5721 | longest gap 7 @ 8.1875
+
+STREAMS
+  5818       C2-D4    26st  324 notes
+  5816       C1-D3    26st  324 notes
+  5817       C1-D3    26st  324 notes
+  5813       A2-A#5   37st  615 notes
+  5814       E3-B5    31st  416 notes
+  5815       D2-E5    38st  455 notes
+
+CURRENCY
+  8th x988 | quarter x774 | 16th x320 | half x188 | 32nd x99 | d-8th x26 | d-half x13 | d-quarter x11 | 2.0000 x7 | 0.6250 x7 | 0.0156 x6 | 0.0260 x5 | 1.8750 x3 | whole x2 | 0.0286 x2 | 1.1250 x2 | 0.6875 x1 | 1.5625 x1 | 1.6250 x1 | 1.7500 x1 | 0.3125 x1
+
+TEXTURE
+  crossings 7 | dovetail 5894
+  doubling  none
+
+LANDMARKS
+  climax  B5 b11 (5814)
+  nadir   C1 b101 (5816)
+
+RECURRENCE (16 bar pairs)
+  literal    b24~b28[+0,+0,+0,+0] b32~b60[+0] b62~b63[+0]
+  transposed b52~b54[+5,+5,+5] b52~b56[+7,+7,+7] b52~b58[+12,+12,+12] b53~b57[+7,+7,+7] b54~b56[+2,+2,+2] b54~b58[+7,+7,+7] b56~b58[+5,+5,+5] b71~b75[+7,+7] b71~b77[+12,+12] b72~b74[+2,+2] b72~b76[+7,+7] b74~b76[+5,+5]  (+1 more)
+
+HYGIENE
+  rare duration '0.0286' (2x)
+  rare duration '0.3125' (1x)
+  rare duration '0.6875' (1x)
+  rare duration '1.1250' (2x)
+  rare duration '1.5625' (1x)
+  rare duration '1.6250' (1x)
+  rare duration '1.7500' (1x)
+  rare duration 'whole' (2x)
+  stranded onset at 9 (7 grid units clear)
+  stranded onset at 14.5 (4 grid units clear)
+  stranded onset at 15.75 (6 grid units clear)

@@ -1,0 +1,17 @@
+### Piece 818  (piece_id 818)
+key D minor | metre 3/4 | 27 bars | 473 notes | 4 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    13.2   23:1   0.22  50-76      D      
+b5  -8       16th    17.2   16:1   0.65  56-81      B      
+b9  -12      0.0234  22.2   39:25  0.31  48-74      E      
+b13 -16      16th    18.5   20:8   0.64  50-79      F      
+b17 -20      16th    18.5   16:10  0.71  41-77      A      
+b21 -24      16th    19.5   26:2   0.58  43-74      A#     
+b25 -27      16th    9.0    9:6    0.5   38-65      D      
+
+TONAL PATH (bass-root per 4-bar window): D B E F A A# D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

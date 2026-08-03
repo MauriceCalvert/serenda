@@ -471,10 +471,18 @@ def phase_10_grammar(ctx: Context) -> dict:
     a default argument pointing at the five grammars composition runs on at runtime. Passing
     `out_dir` makes the mine a read, and promoting a mined grammar into `data/` stays a
     separate, deliberate operator act with a diff to look at.
+
+    The mine also measures each device's SPAN (`extract_span_bars`), which needs the composer's
+    authored fallback spans and its reserved opening head to solve the ground device's residual.
+    Nothing under src/analysis imports src/device_schedule or src/composition_model, so the
+    ENTRY POINTS hand them down -- from `mine_inputs()`, the one map both this phase and
+    `extract_type_grammars_cli` splat, so a new composer-side argument cannot reach one and miss
+    the other (L017; it half-landed here first time and broke every full run).
     """
     from analysis.device.device_relations import grammar
     from analysis.device.discovery_io import load_discovery
     from analysis.device.extract_type_grammars import build_grammar
+    from composition_model.device_schedule_geometry import mine_inputs
     discovery = Path(ctx.out_dir) / DETECTED
     pieces = load_discovery(discovery)
     assert pieces, (
@@ -483,7 +491,8 @@ def phase_10_grammar(ctx: Context) -> dict:
     relations = os.path.join(ctx.out_dir, "grammar.json")
     _write(relations, json.dumps(grammar(pieces, ctx.conn), indent=1, ensure_ascii=False))
     out_dir = Path(ctx.out_dir) / _GRAMMARS
-    summary = build_grammar(discovery=discovery, corpus_dir=os.path.dirname(ctx.db_path),
+    summary = build_grammar(**mine_inputs(), discovery=discovery,
+                            corpus_dir=os.path.dirname(ctx.db_path),
                             db=os.path.basename(ctx.db_path), out_dir=out_dir,
                             slice_name=ctx.slice.name)
     return {"pieces": len(pieces), "relations": relations,
@@ -493,9 +502,10 @@ def phase_10_grammar(ctx: Context) -> dict:
 def phase_11_figure(ctx: Context) -> dict:
     """MINE the figure realisation recipes from the discovery + the decorated set.
 
-    Same rule as phase 10: into the run directory. `mine_figure_recipes.run` already wrote to
-    `analysis/runs/<name>/` rather than to `data/`, so this leg's only real blocker was the
-    missing decorated set that phase 9 now produces. The library is called directly rather
+    Same rule as phase 10: into the slice's own `data/mined/<slice>/`, never into the live
+    `data/grammars/`. `mine_figure_recipes.run` already wrote its deliverable beside the rest of
+    the slice's data, so this leg's only real blocker was the missing decorated set that phase 9
+    now produces. The library is called directly rather
     than through that CLI: the engine is itself an entry point, and one tools/ script
     importing another would put an entry point on a library's import path (A009/A010).
     """
@@ -664,7 +674,7 @@ def _list_genres(db_path: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Run the whole analysis engine over a slice.")
-    ap.add_argument("--name", default="engine", help="label for the run dir")
+    ap.add_argument("--name", default="engine", help="slice name; names data/mined/<name>/")
     ap.add_argument("--db", default=DEFAULT_DB)
     ap.add_argument("--corpus", default=default_corpus())
     ap.add_argument("--out", default=None, help="the slice's data dir (default data/mined/<name>)")

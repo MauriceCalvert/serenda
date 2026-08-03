@@ -17,10 +17,31 @@ def _cell_sig(specs: tuple[FigurationSpec, ...]) -> str:
 
 def _op_sequence(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
     if recipe.swap_period_bars:
-        return f"{_cell_sig(specs)}  develop=state  swap every {recipe.swap_period_bars} bars"
+        return f"{_cell_sig(specs)}  develop=state  swap {_swap_runs(specs)}"
     runs: str = _develop_runs(specs) if specs else recipe.develop
     tag: str = " (rosalia)" if recipe.develop in ("descend", "ascend") else ""
     return f"{_cell_sig(specs)}  develop={runs}{tag}"
+
+
+def _swap_runs(specs) -> str:
+    """The exchange periods the block actually ran and how many exchanges each got, e.g.
+    ``every 2 bars x12, then every 1 x9``.
+
+    Read off the realised spans, not the recipe's nominal `swap_period_bars` (D003: the trace says
+    what the executor DID). The period HALVES once at the piece's intensification, and that halving
+    is the block's one structural event, so a line naming only the nominal period would hide it.
+    The COUNTS are what keep the line honest: a block whose last exchange is a short remainder
+    shows as `x1` rather than posing as a second escalation."""
+    if not specs:
+        return "-"
+    groups: list[list[int]] = []
+    for s in specs:
+        if groups and groups[-1][0] == s.bars:
+            groups[-1][1] += 1
+        else:
+            groups.append([s.bars, 1])
+    head: str = f"every {groups[0][0]} bars x{groups[0][1]}"
+    return ", ".join([head] + [f"then every {n} x{k}" for n, k in groups[1:]])
 
 
 def _develop_runs(specs) -> str:

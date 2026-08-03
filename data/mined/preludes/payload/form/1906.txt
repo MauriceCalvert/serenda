@@ -1,0 +1,20 @@
+### Piece 1906  (piece_id 1906)
+key A major | metre 12/8 | 37 bars | 802 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    20.5   28:54  0.11  45-83      A      
+b5  -8       0.0234  20.8   42:41  0.76  44-83      B      
+b9  -12      8th     22.8   49:42  0.73  40-76      G#     
+b13 -16      0.0234  21.2   44:41  0.61  37-78      E      
+b17 -20      8th     17.8   53:18  0.38  47-84      D      
+b21 -24      0.0234  24.5   56:42  0.84  40-83      G#     
+b25 -28      8th     20.5   48:34  0.69  45-83      B      
+b29 -32      32nd    26.2   47:58  0.57  38-76      D#     
+b33 -36      0.0234  22.2   68:21  0.31  40-81      G#     
+b37 -37      8th     4.0    15:1   0.27  45-81      A      
+
+TONAL PATH (bass-root per 4-bar window): A B G# E D G# B D# G# A
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

@@ -47,6 +47,11 @@ class DeviceRecipe:
     develop:          str = "state"                  # state | descend | ascend
     expands:          tuple[tuple[str, int], ...] = ()  # (figure, weight), sorted; sums to 100
     swap_period_bars: int | None = None
+    # The carrier-swap ESCALATION: the fraction of the PIECE at which the swap period halves, ONCE
+    # (opening_dossier two_voice lens -- "halving that period is the standard, and often the only,
+    # structural escalation"). None leaves a fixed period for the whole device. Meaningless without
+    # swap_period_bars, and the parser refuses that pairing rather than ignoring it.
+    swap_halves_at:   float | None = None
     bass_figure:        str | None = None
     # The spin TEXTURE (data-authored, A003): the device's second-voice family -- spun_dialogue
     # (free counterpoint) / spun_parallel (parallel 6ths) / spun_gesture (melody+accompaniment).

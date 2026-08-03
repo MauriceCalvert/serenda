@@ -190,6 +190,7 @@ class DeviceScheduleModel(CompositionModel):
             figurations.extend(realise_device(
                 recipe=recipes().device(dev), start_bar=start, bars=bars, key=key,
                 cell=probe, progression=body_roots[spent:spent + bars],
+                total_bars=total_bars,
             ))
             spent += bars
         validate_figuration_invariants(

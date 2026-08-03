@@ -34,6 +34,13 @@ def parse_device(
     swap: object = raw.get("swap_period_bars")
     assert swap is None or (isinstance(swap, int) and swap > 0), (
         f"{source}: device {name!r} swap_period_bars must be a positive int or absent, got {swap!r}")
+    halves: object = raw.get("swap_halves_at")
+    assert halves is None or (isinstance(halves, float) and 0.0 < halves < 1.0), (
+        f"{source}: device {name!r} swap_halves_at must be a fraction of the piece strictly inside "
+        f"(0, 1) or absent, got {halves!r}")
+    assert halves is None or swap is not None, (
+        f"{source}: device {name!r} sets swap_halves_at {halves!r} but no swap_period_bars, so "
+        f"there is no period for it to halve. Give it a swap period, or drop the escalation.")
     bass: object = raw.get("bass_figure")
     assert bass is None or bass in known_figures, (
         f"{source}: device {name!r} bass_figure {bass!r} is not a known figure; known: {sorted(known_figures)}")
@@ -46,7 +53,8 @@ def parse_device(
         name=name, policy=str(policy), harmony=_harmony(name, raw.get("harmony"), source=source),
         span_bars=int(span), develop=str(develop),
         expands=_expands(name, raw.get("expands", {}), known_figures=known_figures, source=source),
-        swap_period_bars=swap, bass_figure=None if bass is None else str(bass),
+        swap_period_bars=swap, swap_halves_at=halves,
+        bass_figure=None if bass is None else str(bass),
         figure_family=None if family is None else str(family))
 
 

@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 739
+KEY AREAS (19): b1-10 A# major [anchored 0.05] -> b11-11 A minor [detected 0.12] -> b12-22 G major [detected 0.18] -> b23-25 C major [detected 0.12] -> b26-28 F major [detected 0.11] -> b29-29 C major [detected 0.03] -> b30-31 E minor [detected 0.06] -> b32-38 E major [detected 0.12] -> b39-42 A minor [detected 0.17] -> b43-49 D major [detected 0.16] -> b50-54 G major [detected 0.10] -> b55-58 F major [detected 0.10] -> b59-60 C major [detected 0.06] -> b61-61 E minor [detected 0.08] -> b62-65 C major [detected 0.13] -> b66-66 G major [detected 0.06] -> b67-67 C major [detected 0.04] -> b68-69 G major [detected 0.05] -> b70-81 C major [detected 0.26]
+CADENCES (1): b81 unknown str0 FINAL in A# major [degree-arrival 0.00]
+SECTIONS (3): exordium b1-10 (A# major) [degree-arrival 0.40] | body b11-69 (modulating) [degree-arrival 0.40] | conclusion b70-81 (C major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (4): episode x2 spans 0.594-80.1 (head 0-0.594) [head-restatement 0.40-0.40] | head x1 spans 0-0.594 (head 0-0.594) [head-restatement 0.90-0.90] | subject x1 spans 71.9-72.5 (head 0-0.594) [head-restatement 0.50-0.50]
+  entry offsets (whole notes, subject/answer/head): 0, 71.9
+CLASS: form through_composed [0.50] | idiom low_data [0.20] | texture homophonic [0.50] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 312 row(s) behind the key-area path above, deliberately not printed -- 424 chord rows for one prelude is a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

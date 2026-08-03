@@ -3,10 +3,11 @@
 The argv parsing and reporting lifted out of src/analysis/device/extract_type_grammars.py; the callables it drives
 stay there and are imported below. Body unchanged by the move.
 
-It is also the SEAM between the two legs. The span mine (`extract_span_bars`) needs the
+It is also one of the two SEAMS between the legs. The span mine (`extract_span_bars`) needs the
 composer's authored fallback spans and its reserved opening head to solve the ground device's
 residual, and nothing under src/analysis imports src/device_schedule or src/composition_model.
-This tool sits above both, so it reads each from its own authority here and hands them down.
+This tool sits above both, so it splats `mine_inputs()` -- the same map the analysis engine's
+phase 10 splats, so the two seams cannot drift apart.
 """
 
 from __future__ import annotations
@@ -15,8 +16,7 @@ from pathlib import Path
 from analysis.io.selection import DEFAULT_DB, default_corpus
 
 from analysis.device.extract_type_grammars import _REPO, build_grammar
-from composition_model.device_schedule_geometry import INTRO_BARS
-from device_schedule.grammar_recipes import load_recipes
+from composition_model.device_schedule_geometry import mine_inputs
 
 
 def main() -> list[str]:
@@ -41,11 +41,8 @@ def main() -> list[str]:
     ap.add_argument("--name", required=True,
                     help="the SLICE this discovery came from -- the grammar is named for it")
     ns = ap.parse_args()
-    recipes = load_recipes()
-    return build_grammar(discovery=ns.discovery, corpus_dir=ns.corpus, db=ns.db,
-                         out_dir=ns.out_dir, slice_name=ns.name,
-                         base_spans={n: d.span_bars for n, d in recipes.devices.items()},
-                         reserved_bars=INTRO_BARS)
+    return build_grammar(**mine_inputs(), discovery=ns.discovery, corpus_dir=ns.corpus,
+                         db=ns.db, out_dir=ns.out_dir, slice_name=ns.name)
 
 
 if __name__ == "__main__":

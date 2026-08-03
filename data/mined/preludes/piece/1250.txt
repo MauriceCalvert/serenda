@@ -1,0 +1,34 @@
+### BWV 536 Prelude  (id 1250)
+metre 4/4 | 32 bars | 775 notes | 6 streams | durationDoubt 25
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 496 slots | 476 filled | occupancy 0.9597 | longest gap 8 @ 1.0625
+
+STREAMS
+  5864       A2-B5    38st  301 notes
+  5866       G#2-B4    27st  143 notes
+  5865       D3-F#5   28st  121 notes
+  5869       D2-E4    26st  70 notes
+  5867       D1-E3    26st  70 notes
+  5868       D1-E3    26st  70 notes
+
+CURRENCY
+  16th x481 | quarter x148 | 8th x47 | half x43 | 0.3125 x15 | 32nd x14 | whole x6 | d-half x6 | 2.0000 x3 | 2.5000 x3 | 3.0000 x3 | 1.5000 x3 | d-8th x2 | d-quarter x1
+
+TEXTURE
+  crossings 2 | dovetail 3676
+  doubling  none
+
+LANDMARKS
+  climax  B5 b4 (5864)
+  nadir   D1 b27 (5867)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration 'd-8th' (2x)
+  rare duration 'd-quarter' (1x)
+  stranded onset at 1.5625 (9 grid units clear)
+  stranded onset at 3.0625 (9 grid units clear)
+  stranded onset at 9.3125 (5 grid units clear)

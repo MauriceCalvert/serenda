@@ -1,0 +1,19 @@
+### Piece 1547  (piece_id 1547)
+key D major | metre 4/4 | 35 bars | 718 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    19.8   63:16  0.24  49-81      D      
+b5  -8       16th    20.0   64:16  0.25  42-76      A      
+b9  -12      16th    20.0   64:16  0.25  40-83      F#     
+b13 -16      16th    20.0   64:16  0.25  38-78      D      
+b17 -20      16th    20.0   64:16  0.25  43-76      B      
+b21 -24      16th    20.0   64:16  0.25  40-74      G      
+b25 -28      16th    20.0   64:16  0.25  38-81      D      
+b29 -32      16th    24.0   64:32  0.5   44-83      A      
+b33 -35      0.0052  15.8   54:9   0.0   45-83      A      
+
+TONAL PATH (bass-root per 4-bar window): D A F# D B G D A A
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

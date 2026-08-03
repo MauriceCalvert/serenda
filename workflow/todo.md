@@ -1,7 +1,10 @@
 # TODO
 
-Loose work items without a single repro. Concrete defects go to
-`workflow/findings/` (run `todo.cmd` at the repo root for the queue).
+Loose work items without a single repro. A concrete defect goes to
+`workflow/findings/` only when it is a separate problem worth its own session
+(`way_of_working.md` § *When you find an issue*); a bug in the work at hand is
+fixed at the next clean state instead. Run `todo.cmd` at the repo root for the
+queue.
 
 ## Harmonic grammar campaign — the fifths fabric (operator ruling 2026-08-02)
 
