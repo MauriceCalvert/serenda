@@ -34,6 +34,8 @@ only there). Re-running a slice overwrites its folder; there is no partial updat
 | `grammars/<slice>.yaml` | 10 | The mined **device-schedule grammar**: a length knob `R`, START/END bigram counts over the device alphabet, per-device `span_bars` (how many bars each device runs), and `members[]` — each movement's own device path, for the fidelity dial. Composition reads `data/grammars/device_schedule/`; promoting one there is a separate, deliberate act. |
 | `figure_recipes.yaml` | 11 | How each figure is **realised**: currency mix, contour, notes per run, axis interval. Only parameters free of the figure's own shape-predicate are mined. Not the live `base_recipes.yaml`. |
 | `figure_recipes.evidence.json` | 11 | The acceptance evidence behind those recipes — n, self-keep recall, the confusion matrix against every other figure, and global coverage. |
+| `<kind>_dossier.md` | workflows | The prose dossier from the `opening`/`form` workflow, rendered and contract-validated by `tools/analysis/dossier.py`. A dossier is analysis DATA and lives here (operator ruling 2026-08-04), never under `docs/`. |
+| `<kind>_result.json` | workflows | That workflow's structured return, validated against `src/analysis/contract/`. |
 
 ## Reading it
 
@@ -56,5 +58,6 @@ There is no classifier assigning types within a slice; sub-families are discover
 evidence, by the analysis workflows.
 
 A folder also reflects the pipeline **as it stood when that slice was mined** — read
-`meta.corpus.derivations` and `provenance.json` before comparing two slices. `inventions/`
-predates the `span_bars` leg and its grammar carries none; `preludes/` has it.
+`meta.corpus.derivations` and `provenance.json` before comparing two slices. Both current
+slices carry `span_bars`; `preludes/` is stamped against the pre-2026-08-03 corpus, so its
+ids resolve to different music now — re-mine before quoting any number from it.

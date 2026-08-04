@@ -153,22 +153,19 @@ Save the workflow's structured `result.json` beside the run, then render it:
 `src/analysis/contract/contract_schema.py` before rendering, so a malformed result fails there
 rather than producing a plausible-looking dossier.
 
-**The committed-dossier convention** (ruled 2026-08-02, `analysis_harness.md` §15a):
+**The committed-dossier convention** (ruled 2026-08-02, re-homed 2026-08-04,
+`analysis_harness.md` §15a):
 
-    docs/Tier3_Design/<slice>_analysis/
+    data/mined/<slice>/
         <kind>_dossier.md   the prose, one per workflow that ran
         <kind>_result.json  that workflow's structured return
 
 `<kind>` is `opening` or `form`. Only `structure` depth runs ONE workflow; `grammar` and
 `full` run both, and each returns its own result against its own contract, so each gets its
-own pair.
-
-**The dossier folder no longer copies `args.json` or `corpus_stamp.json`.** It did until
-2026-08-02, when the slice's data got a committed home: `data/mined/<slice>/` now carries the
-payload and `provenance.json` (the slice as a query, the corpus stamp, the ids it resolved
-to). Copying them here would be a second source of truth that can drift from the first (L017),
-and drift is precisely the failure the stamp exists to prevent. The dossier is the PROSE and
-its structured return; the data it describes is one directory away, under the same slice name.
+own pair. The pairs live FLAT in the slice's own data directory (operator ruling 2026-08-04:
+a dossier is DATA from the analysis and lives with the analysis's data — there is no
+`docs/Tier3_Design/<slice>_analysis/` folder any more), so the claim and the
+`provenance.json` that dates it sit side by side and nothing is copied (L017).
 
 The stamp is not a formality. A committed dossier is a claim about a corpus GENERATION, and
 movement ids do not survive a rebuild — a dossier whose slice directory is missing or whose

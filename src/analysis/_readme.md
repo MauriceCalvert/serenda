@@ -33,13 +33,19 @@ checkout's own interpreter; the `python -m analysis.*` route is gone.
 - `form/` — whole-piece form digests and their windowing.
 - `piece/` — the form-agnostic single-piece digest (surface profile, self-similarity, texture).
 
-**Mining and proof**
+**Mining and proof** — SOURCE packages; these names never appear under
+`data/mined/<slice>/`. What each writes there is a flat FILE, mapped phase-by-phase in
+`data/mined/_readme.md`:
 
 - `device/` — the device analyser proper: DECORATE → DETECT → RELATIONS, mining figures,
-  devices and harmonic sequences from a work-set and turning the found vocabulary into a grammar.
-- `gesture/` — composer-character gesture mining and the gesture ruler.
-- `proof/` — the round trip: execute a mined `grammar.yaml` back into notes, then recover the
-  grammar from them.
+  devices and harmonic sequences from a work-set and turning the found vocabulary into a
+  grammar. Writes `decorated/<id>.txt`, `detected_raw.json`, `grammar.json`,
+  `grammars/<slice>.yaml`, `figure_recipes.yaml` + `figure_recipes.evidence.json`.
+- `gesture/` — composer-character gesture mining and the gesture ruler. Writes
+  `gesture_grammar.yaml`.
+- `proof/` — the round trip: execute a mined `grammar.yaml` back into notes, then recover
+  the grammar from them. An acceptance gate for COMPOSED output; it writes nothing into
+  `data/mined/<slice>/`.
 
 ## Outputs
 
@@ -59,7 +65,9 @@ maps every file to the phase that wrote it. The gitignored `runs/` tree is gone.
   per-type device-schedule grammars, the relations grammar JSON, mined `span_beats`, and the
   composer gesture-vocabulary YAML.
 - **Reports** — per-piece JSON feature records, whole-piece form digests, the single-piece
-  structural digest, and the prose dossier rendered from a validated workflow result.
+  structural digest, and the workflow record: one `<kind>_dossier.md` + `<kind>_result.json`
+  pair per workflow run. Dossiers are analysis DATA and live in `data/mined/<slice>/` with
+  everything else (operator ruling 2026-08-04), never under `docs/`.
 - **Proof artefacts** — `out.note` from executing a grammar, plus the recovered grammar for
   round-trip comparison.
 

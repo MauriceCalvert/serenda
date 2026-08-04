@@ -59,14 +59,17 @@ devices:
   D.sequence.down: {policy: spin,    harmony: {op: sequence, dir: down}, develop: descend, span_bars: 6, expands: {F.subject: 100}, figure_family: spun_parallel}
   D.sequence.up:   {policy: spin,    harmony: {op: sequence, dir: up},   develop: ascend,  span_bars: 6, expands: {F.subject: 100}, figure_family: spun_parallel}
   # swap_period_bars 2 is the corpus MEDIAN, and it is a census not a guess: across the fifteen
-  # inventions the carrier-swap period is a half-bar in 3 (8, 16, 1362), one bar in 1 (1369), TWO
-  # bars in 6 (13, 1363, 1364, 1372, 1373, 1376) and four bars in 3 (18, 1367, 1366) --
-  # inventions_analysis/opening_dossier.md, the two_voice lens's fourth invariant.
+  # inventions the carrier-swap period is a half-bar in 3 (BWV 784, 778, 772), one bar in 1
+  # (BWV 779), TWO bars in 6 (BWV 775, 773, 774, 782, 783, 786) and four bars in 3
+  # (BWV 780, 777, 776) -- the 2026-08-02 opening dossier's two_voice lens, fourth invariant
+  # (catalogue numbers, not movement ids: ids died with that corpus generation). The live
+  # dossier is data/mined/inventions/opening_dossier.md (re-mined 2026-08-04); its carrier-swap
+  # class restates the fixed-period contract without re-tabulating the per-piece census.
   #
-  # swap_halves_at is the ESCALATION, and the same dossier states it twice: "the exchange period
-  # is fixed per piece and is the piece's structural clock ... and HALVING that period is the
-  # standard, and often the only, structural escalation, applied exactly where the sequence needs
-  # driving", with 8 halving from a half-bar to one beat per hand at its intensification. It
+  # swap_halves_at is the ESCALATION, and the 2026-08-02 dossier stated it twice: "the exchange
+  # period is fixed per piece and is the piece's structural clock ... and HALVING that period is
+  # the standard, and often the only, structural escalation, applied exactly where the sequence
+  # needs driving", with BWV 784 halving from a half-bar to one beat per hand at its intensification. It
   # halves ONCE, and the fraction is where the form dossier's section grammar puts the climax
   # PRESS: 55-75% of the span, so 0.65 is its midpoint. AUTHORED from that reading, not mined --
   # no detector measures a swap period, so unlike span_bars this number has no slice to come from

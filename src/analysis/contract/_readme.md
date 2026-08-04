@@ -16,6 +16,6 @@ plausible-looking dossier.
 ## Outputs
 
 A validated result object for downstream code. The committed record of a run is the dossier
-convention in `analysis_harness.md` §15a — `docs/Tier3_Design/<slice>_analysis/` holding the
-dossier, the result, the args AND the corpus stamp, without which a later reader cannot tell
-which corpus generation the claim describes.
+convention in `analysis_harness.md` §15a — `<kind>_dossier.md` + `<kind>_result.json` in
+`data/mined/<slice>/` (re-homed 2026-08-04), beside the `provenance.json` whose corpus stamp
+tells a later reader which corpus generation the claim describes.
