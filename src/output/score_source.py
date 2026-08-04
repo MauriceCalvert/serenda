@@ -20,12 +20,17 @@ from output.rest_fill import fill_rests
 from output.rhythm_split import split_span
 from output.score_types import KeyRegion, NotatedNote, ScoreHeader
 from output.spelling import spell_voice
-from theory.sg_constants import SLOTS_PER_WHOLE_NOTE
+from common.constants_duration import COMPOSED_GRID
 
-# The composed rhythmic grid: every onset and duration reaching the writers
-# is a whole multiple of this (VALID_DURATIONS' floor; suspension merges and
-# cadential broadenings stay on it). Off-grid values are an upstream fault.
-_GRID: Fraction = Fraction(1, SLOTS_PER_WHOLE_NOTE)
+# The composed rhythmic grid: every onset and duration reaching the writers is a whole multiple
+# of this (VALID_DURATIONS' own floor; suspension merges and cadential broadenings stay on it).
+# Off-grid values are an upstream fault.
+#
+# This read ``1 / SLOTS_PER_WHOLE_NOTE`` -- the SUBJECT GENERATOR's lattice -- which was the same
+# number until the demisemiquaver was reinstated (2026-08-03) and was never the same job. The
+# grid is now derived from the composition vocabulary itself, so widening that vocabulary can
+# never again leave this assert rejecting a duration the engine is entitled to compose.
+_GRID: Fraction = COMPOSED_GRID
 
 
 def _validate(notes: list[Note], geometry: BarGeometry) -> None:
@@ -33,7 +38,7 @@ def _validate(notes: list[Note], geometry: BarGeometry) -> None:
     for n in notes:
         assert n.duration > 0 and (n.duration / _GRID).denominator == 1, (
             f"note at onset {n.onset} (voice {n.voice}): duration "
-            f"{n.duration} is off the 1/{SLOTS_PER_WHOLE_NOTE} composition "
+            f"{n.duration} is off the {_GRID} composition "
             f"grid -- an upstream fault, never quantised here (D008)"
         )
         assert n.onset >= 0 and (n.onset / _GRID).denominator == 1, (

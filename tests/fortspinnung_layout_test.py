@@ -36,7 +36,8 @@ def check_wheel_progression_ends_on_the_dominant():
     resolution / double cadence, design 4.1). Falsifiable: plan_figuration_progression pins
     the last bar to the TONIC (degree 1), the very thing this variant must avoid."""
     for n in range(_MIN_N, 20):
-        prog = _wheel_progression(n, key="C", rng=_RNG())
+        prog = _wheel_progression(
+            wheel_start=5, bars=n, key_journey=[(1, "C")], rng=_RNG())
         assert len(prog) == n, (n, prog)
         assert prog[-1] == 5, (n, prog)          # delivers the dominant
         assert prog[-1] != 1                      # never a terminal tonic
@@ -54,7 +55,8 @@ def check_wheel_is_no_longer_one_unbroken_circle():
     dominant. What it must no longer do is run a single sequence to get there. Falsifiable both
     ways -- a regression to the tiled stations makes the run-length assert fail, and a walk that
     stopped delivering V fails the sibling check above."""
-    prog = _wheel_progression(24, key="C", rng=_RNG())
+    prog = _wheel_progression(
+        wheel_start=5, bars=24, key_journey=[(1, "C")], rng=_RNG())
     assert len(prog) == 24, prog
     longest = best = 0
     for a, b in zip(prog, prog[1:]):

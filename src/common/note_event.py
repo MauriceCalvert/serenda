@@ -37,7 +37,8 @@ def note_decimal(value: Fraction) -> str:
     (lab_core) parses it. A fixed `%.4f` truncated 1/32 = 0.03125 to '0.0312'
     (finding 0147); this is the writer, so it must never forbid a finer grid.
 
-    The engraving grid is dyadic (`SLOTS_PER_WHOLE_NOTE` = 16), so every value is
+    The engraving grid is dyadic (`constants_duration.COMPOSED_GRID`, 1/32 since the
+    demisemiquaver was reinstated on 2026-08-03; 1/16 before), so every value is
     n / 2**k and has the finite exact decimal (n * 5**k) / 10**k -- built here by
     integer arithmetic (never `float`, which would truncate or go scientific). A
     non-dyadic value has no finite decimal, so it is rejected rather than silently

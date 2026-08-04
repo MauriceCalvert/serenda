@@ -42,6 +42,19 @@ from theory.metre import is_compound_metre
 
 # The engine's composed floor. Below it a note is not composable material (L006), which is
 # what makes "ornament" a property of the corpus's own numbers rather than of a judgement.
+#
+# **This floor MOVED on 2026-08-03**, and it moved because the composition vocabulary did: the
+# demisemiquaver was reinstated, so `min(VALID_DURATIONS)` fell 1/16 -> 1/32 and a corpus 1/32 is
+# no longer categorically an ornament. That follows from this module's own reasoning rather than
+# contradicting it -- the engine can now compose the value, so by S001 it is score -- and it is
+# recorded rather than pinned precisely because the derivation is the point: pinning a second,
+# independent number here would put this pass back on the threshold-tuning path.
+#
+# What it costs is stated so it can be checked: of the 1,260 measured sub-floor notes in the 15
+# Inventions the `{1/48, 1/24, 1/64, 3/64, 1/96}` classes are unaffected, and only the 1/32 class
+# leaves the ornament population. The docstring's headline evidence -- no on-grid two-pitch
+# alternation of six notes or more anywhere in the slice -- was measured at the OLD floor and has
+# NOT been re-measured at the new one. Re-measure before relying on it.
 _FLOOR: Fraction = min(VALID_DURATIONS)
 # How far an ornamental note may sit from the note it decorates. An ornament circles its
 # main note by a step; the measured groups span at most a whole tone, and a wider leap is a

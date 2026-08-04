@@ -12,14 +12,18 @@ from fractions import Fraction
 from theory.sg_constants import SLOTS_PER_WHOLE_NOTE, VALID_DURATIONS
 
 # The tick lattice a scaled head duration must land on: VALID_DURATIONS in
-# 1/SLOTS_PER_WHOLE_NOTE units. For the default 16-slot grid this is {1,2,3,4,6,8} --
-# note the gaps (5 and 7 are unrepresentable), enforced as hard rejects (never rounds).
+# 1/SLOTS_PER_WHOLE_NOTE units. On the 16-slot grid this is {1,2,3,4,6,8} -- note the gaps
+# (5 and 7 are unrepresentable), enforced as hard rejects (never rounds).
 _VALID_SLOTS: frozenset[int] = frozenset(
     (d * SLOTS_PER_WHOLE_NOTE).numerator for d in VALID_DURATIONS
     if (d * SLOTS_PER_WHOLE_NOTE).denominator == 1
 )
+# This is the assert that CATCHES the two constants drifting apart, and it is why the generator
+# tree binds `VALID_DURATIONS` to `GENERATOR_DURATIONS` rather than to the wider composed set:
+# bind it to the composed set and the reinstated demisemiquaver fails here at import, because
+# 1/32 does not land on a 1/16 lattice. Keep them one decision.
 assert len(_VALID_SLOTS) == len(VALID_DURATIONS), (
-    f"every VALID_DURATION must land on the 1/{SLOTS_PER_WHOLE_NOTE} grid; "
+    f"every generator duration must land on the 1/{SLOTS_PER_WHOLE_NOTE} grid; "
     f"got slots {sorted(_VALID_SLOTS)} for {sorted(VALID_DURATIONS)}"
 )
 _MAX_SLOT: int = max(_VALID_SLOTS)

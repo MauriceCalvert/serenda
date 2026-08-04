@@ -34,12 +34,32 @@ def _bar_fig_notes(
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
 ) -> list[RawNote]:
     """One bar's figure notes. A DEVELOP span rides the cell as a rosalia (marches down/up per
-    statement -- travel/develop); otherwise the cell rotates the chord (root/3rd/5th, arched by
-    bar parity: odd bars sweep up, even bars down, so the figure arches bar to bar and a repeating
-    harmonic sequence de-correlates) -- a STATEMENT of the head, byte-identical for spun_gesture,
-    which never sets spun_develop. An ``elaborate`` span BREATHES: the cell is rhythmically varied
-    per bar (periodic augmented relief) so the running figure is not a uniform ribbon
-    (elaboration_rhetoric.md #4); a non-elaborate span is byte-identical (the base cell every bar)."""
+    statement -- travel/develop); otherwise the cell rotates the chord (root/3rd/5th) -- a
+    STATEMENT of the head. An ``elaborate`` span BREATHES: the cell is rhythmically varied per bar
+    (periodic augmented relief) so the running figure is not a uniform ribbon
+    (elaboration_rhetoric.md #4); a non-elaborate span states the base cell every bar.
+
+    **The even-bar anchor REVERSAL is deleted (operator ruling 2026-08-03), and it was never
+    Bach.** It was authored at `9beecbd7` (2026-07-12) to close one audition blemish: the SPIN
+    emitted bars 5-9 verbatim as bars 10-14, because `STATIONS_SPIN`'s seven descending-fifths
+    stations re-tiled every 5 bars and a recurring station landed on the same parity. Flipping the
+    anchor list on even bars de-correlated that. The stations it de-correlated were deleted by the
+    harmonic-grammar campaign's step 3, so the rule outlived its cause.
+
+    And it was never only a de-correlator. Reversing the list is a within-bar arch ONLY when the
+    bar fits at least as many cell statements as there are anchors -- then it re-orders one fixed
+    SET and the bar's register content is unchanged. When fewer fit, it selects a different SUBSET:
+    at one statement per bar the whole bar sits on the LOWEST anchor on odd bars and the HIGHEST on
+    even ones. 18 of 18 `wtc_prelude` sweep pieces were in that regime, so the figure took a
+    root-INDEPENDENT +-7-9 semitone jolt on every barline, flipping sign on 0.881 of them. That is
+    what made the campaign's step-4 register test read as refuted on this genre; with the reversal
+    gone the emitted per-bar move falls 7.83 -> 2.00, onto the planned seat and onto Bach's 2.46.
+
+    What the reversal was MASKING is now visible rather than jittered away, which is the point
+    (D008: fix at source, never hide): a non-elaborate span states one invariant cell per chord,
+    so a repeated root is a repeated BAR. `prelude_fortspinnung` does not have that problem because
+    it is `elaborate` and `bar_rhythm_cell` varies each bar's rhythm -- variation that costs no
+    register. The arch has no such variation, and that is the real defect the parity trick hid."""
     # The derivation-identity pin (anchor_bar): an echo/sequence/recall keys its
     # bar-dependent decisions (rhythm relief, rotation-arch parity) off its SOURCE bar,
     # so the derivation relationship renders audibly (operator 2026-07-21). None (every
@@ -57,8 +77,6 @@ def _bar_fig_notes(
         base_pos=fig_base, up_reach=up, down_reach=down,
         inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, pos_midi=pos_midi,
     )
-    if keyed_bar % 2 == 0:
-        anchors = list(reversed(anchors))
     return spin_bar_figure(
         cell=bar_cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
         bar_end=bar_end, metre=metre, pos_midi=pos_midi, snap_strong=spec.elaborate,
