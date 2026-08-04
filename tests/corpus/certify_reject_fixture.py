@@ -23,6 +23,7 @@ from certify_fixture import catalogue_path
 from schema_fixture import stripped_ddl
 from corpus.tools.canonical import canonical_views
 from corpus.tools.canonical.canonical_certify import certify
+from corpus.tools.canonical.canonical_schema import seed_genres
 
 
 def _corpus(tmp_path) -> tuple[str, str, str]:
@@ -36,6 +37,10 @@ def _corpus(tmp_path) -> tuple[str, str, str]:
     db_path = str(tmp_path / "c.db")
     conn = sqlite3.connect(db_path)
     conn.executescript(stripped_ddl())
+    # tGenre is a REFERENCE table seeded by `create_schema`, so a GREEN corpus has it: an
+    # unseeded one fails invariant 16 on every genre at once and buries the single reject
+    # each fixture below is actually testing.
+    seed_genres(conn)
     conn.execute("INSERT INTO tComposer (ID, name) VALUES (1, 'J. S. Bach')")
     conn.execute("INSERT INTO tCatalog (catalog, composer) VALUES ('BWV', 1)")
     conn.execute("INSERT INTO tWork (ID, catalog, catalog_number, title, section) "

@@ -173,7 +173,9 @@ An encoding's window is **half-open on ticks**: `tick_lo <= onset_tick < tick_hi
   `[0, max_tick + 1)` where `max_tick` = the source's largest stored tick
   (note release / meta / event). The whole file is the movement.
 - A marker-segmented combined file (2d): consecutive marker ticks,
-  `[marker_i, marker_{i+1})`, last window closes at `max_tick + 1`.
+  `[marker_i, marker_{i+1})`, last window closes at `max_tick + 1` — or at the source's
+  own **terminator** marker where it carries one, which also discards every marker after
+  it (§2d, finding 0275).
 - A window that would contain zero notes creates **no encoding** (SPEC §10.4: a movement
   exists because notes exist).
 
@@ -212,6 +214,15 @@ A combined candidate is windowed from its `tEvent` **label** rows iff ALL hold:
 - ≥ 2 labels whose text passes the junk filter (declared regex roster in the same
   file; measured pollution: MIDISCAN adverts ×38, form labels `A`/`B`/`A'`, bare `/`
   — movement labels like `Sinfonia`, `Vivace`, `Duetto…` pass);
+- the labels stop at the source's own **terminator** where it carries one (declared regex
+  roster, `movement_rules.yaml: marker_terminator`). A marker reading `End` says the
+  encoded work ends there, so the labels after it are another work's and the last real
+  window closes at its tick. This is NOT a junk pattern: junk is ignored, which would
+  merge the `End` window into its predecessor and leave what follows still numbered as
+  further movements — which is exactly how BWV 1087's fourteen canons became BWV 988's
+  movements 34–47 (finding 0275). Measured: 2 files carry a terminator and both mean it;
+  `fine` is deliberately excluded, because BWV 998's da capo Fugue carries one with 1,360
+  notes of the same movement after it;
 - **≤ `max_label_windows` (96) labels.** The lyric channel carries one event per
   SYLLABLE (2,147 across 8 files); without the cap a cantata would split into
   hundreds of "movements" and the corpus would look richer for it. No Bach work
@@ -472,6 +483,14 @@ REPORTS movements whose winner would change instead of swapping them (SPEC §6);
   loud-fail governs **unexpected** unreadables: a file not in the roster still fails
   the build. (The 8 were never in bach.db either — nothing is lost vs the old
   corpus; the roster makes the loss visible and reversible.)
+- **The identity roster is asserted.** `source_identity.yaml` names the sources whose
+  FILENAME states the wrong catalogue work, with a reason each. The load pass applies it to
+  the parsed `SourceName` before anything reads a work key, and `assert_roster_real` refuses
+  the build if an entry names a file absent from the source directory or a work absent from
+  the catalogue — a statement that has silently stopped applying would send the file back to
+  the filename's wrong answer with no line anywhere saying so. Every re-pointing is printed
+  on the identity channel. It is an AUTHORED roster and never an inference: nothing matches
+  a title against the catalogue. One entry today, the BWV 1087 canons (finding 0275).
 - **Reports** (legal states, all counts printed, gated non-zero by the SPEC §11 accept
   fixture): unidentified sources, unsegmented sources, unassigned notes (outside
   every window), catalogue ambiguities (versioned/colliding/letter-fold matches),

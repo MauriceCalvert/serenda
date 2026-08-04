@@ -54,6 +54,16 @@ of classifying axes. For the genre parameter model, **axes.md is authoritative**
 The terms below are defined here; whether each is an axis or a preset defers to
 axes.md §5:
 
+A **container** is not a genre by that definition, and the distinction is load-bearing
+in the corpus. `sonata`, `suite`, `partita`, `cantata`, `concerto`, `variation` name an
+ordered **assembly of movements**: a sonata's movements run slow-fast-slow-fast and span
+the axis space rather than occupying a point in it, and Goldberg 5 and Goldberg 25 share
+no signature. So a container names a WORK, never one movement's form — `corpus/canonical.db`
+declares which is which in `tGenre.container` (from `genre_vocabulary.yaml`), admits
+containers on `tWork.genre` only, and gates both columns at certify invariant 16. Where a
+movement's sources name no form, its genre is `''` — the honest answer, and 294 movements
+of the BWV slice give it (operator ruling, 2026-08-03).
+
 - **Occasion** — a title + constraint-bundle (rhetorical function: prelude, fugue,
   minuet…). A **preset** (a label / macro over the axes), not an axis (axes.md §5).
 - **Form** — a **preset**, not a classifying axis: it is **dissolved** into the

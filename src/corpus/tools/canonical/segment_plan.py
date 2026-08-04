@@ -7,6 +7,7 @@ is what lets the reject fixtures drive it without a database (A008).
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from corpus.tools.canonical.source_names import MovementRules, SourceName
@@ -76,10 +77,39 @@ def plan_single(*, name: SourceName, ordinal: int, authority: str, confidence: f
     return SourcePlan(claims=(claim,), unsegmented_reason="")
 
 
+def _terminated(markers: tuple[MarkerRow, ...], *,
+                terminator: tuple[re.Pattern[str], ...],
+                max_tick: int) -> tuple[tuple[MarkerRow, ...], int]:
+    """The markers up to the source's own END mark, and the tick the work stops at.
+
+    A terminator is NOT junk, and conflating the two is what let finding 0275 happen. Junk
+    is ignored, so junk-filtering `End` would merge its window into its predecessor and
+    leave every marker AFTER it still numbered as a further movement of the same work --
+    which is exactly how BWV 1087's fourteen canons became Goldberg movements 34..47.
+
+    A terminator says the encoded work ends here. So the markers after it are not this
+    work's movements, and the last real window closes at the terminator's tick instead of
+    running to `max_tick + 1` and swallowing the music that follows.
+
+    The FIRST match wins: a second `End` is inside the region already discarded.
+    """
+    stop = next((i for i, m in enumerate(markers)
+                 if any(p.search(m.text) for p in terminator)), None)
+    if stop is None:
+        return markers, max_tick + 1
+    return markers[:stop], markers[stop].at_tick
+
+
 def plan_marker_windows(*, name: SourceName, markers: tuple[MarkerRow, ...],
                         max_tick: int, confidence: float, expected: int | None,
-                        cap: int) -> SourcePlan:
-    """Consecutive label ticks become half-open windows (POP section 2d)."""
+                        cap: int, terminator: tuple[re.Pattern[str], ...]) -> SourcePlan:
+    """Consecutive label ticks become half-open windows (POP section 2d).
+
+    The work's END is read FIRST, so every rule below counts the markers this work
+    actually claims: the count oracle compares `expected` against the truncated list, and
+    the window cap is not spent on another work's labels.
+    """
+    markers, end_tick = _terminated(markers, terminator=terminator, max_tick=max_tick)
     if len(markers) < _MIN_MARKERS:
         return SourcePlan(claims=(), unsegmented_reason="combined: no usable labels")
     if len(markers) > cap:
@@ -89,7 +119,7 @@ def plan_marker_windows(*, name: SourceName, markers: tuple[MarkerRow, ...],
     if expected is not None and expected != len(markers):
         return SourcePlan(claims=(), unsegmented_reason=(
             f"combined: {len(markers)} markers but {expected} movements attested"))
-    bounds = [m.at_tick for m in markers] + [max_tick + 1]
+    bounds = [m.at_tick for m in markers] + [end_tick]
     claims = tuple(
         MovementClaim(ordinal=i + 1, title=markers[i].text, authority="midi_marker",
                       confidence=confidence, tick_lo=bounds[i], tick_hi=bounds[i + 1])

@@ -25,9 +25,9 @@ from dataclasses import dataclass
 from corpus.tools.canonical.canonical_constants import (FILE_MULTI_WORK,
                                                         FILE_UNIDENTIFIED,
                                                         FILE_UNPOSITIONED,
-                                                        UNATTESTED_ORDINAL,
-                                                        is_work_container)
+                                                        UNATTESTED_ORDINAL)
 from corpus.tools.canonical.catalogue_agreement import is_complete
+from corpus.tools.canonical.genre_vocabulary import is_work_container
 from corpus.tools.canonical.catalogue_parse import CatalogueMovement
 from corpus.tools.canonical.instrument_map import InstrumentMap
 from corpus.tools.canonical.midi_load.load_rows import SourceParse
@@ -120,7 +120,8 @@ def _windows(*, parse: SourceParse, name: SourceName, rules: MovementRules,
         for e in _flat(parse, "events") if e.kind in rules.label_kinds), rules=rules)
     split = plan_marker_windows(name=name, markers=markers, max_tick=max_tick,
                                 confidence=rules.confidence["midi_marker"],
-                                expected=expected, cap=rules.max_label_windows)
+                                expected=expected, cap=rules.max_label_windows,
+                                terminator=rules.marker_terminator)
     if split.claims:
         return tuple((c.ordinal, c.tick_lo, c.tick_hi, "midi_marker", c.title)
                      for c in split.claims)

@@ -29,6 +29,14 @@ cannot move (the ear's standing ruling: a running spun bass lives in the bass, #
 freedom it buys is the binary choice between the two octaves that both sit near the target --
 the choice the seat today makes blindly, once per bar, with no memory.
 
+**Except where the bar MARCHES.** That rule was derived against an in-place ``state`` seat, and
+it is wrong for a ``develop`` bar for a reason the derivation could not see: a rotating bar's
+head and its close sit in the same register, so "the previous bar's register" has one value,
+while a marching bar's close is up to ``2 * (down_reach + cushion)`` semitones from its head. A
+chain threaded through HEADS is threading a staircase. So in a marching bar the two terms
+reverse: ``_DEVELOP_HOME_LIFT`` is the register STATEMENT ("this descend span opens high and
+marches down") and continuity is its tie-break. ``_seated_root`` carries the measurement.
+
 One rule gives both behaviours the four findings want. Within a phase the home is constant, so
 the figure holds its octave and the harmony moves inside it. At a carrier swap the ROLE changes,
 so the home jumps (soprano 64 <-> bass 52) and the leash forces a deliberate octave EVENT
@@ -63,6 +71,31 @@ repair that inferred it from rendered pitches), because the line is continuous a
 boundaries by construction, and because #0207 phase 2's registral carrier needs a seam to drive.
 The register's real jaggedness is the figure's ANCHOR, not its octave, and that is a different
 finding.
+
+WHAT THIS CHAIN STILL GETS WRONG, MEASURED AND DELIBERATELY NOT CHANGED (2026-08-03). ``prev``
+is threaded through THE FIGURE -- a ROLE that changes HANDS at a carrier swap -- so at every
+swap the incoming hand is asked to continue from where the OTHER hand left off. Bach does not:
+over 50 two-actuator movements of ``canonical.db`` (15 inventions + 35 preludes, 2,560 barlines,
+618 hand changes), the incoming hand's displacement from ITS OWN previous bar is a median 3.50
+semitones against 17.00 from the outgoing hand's; paired, per-voice is smaller in 95.5% of hand
+changes and in 0 of 50 movements is it larger; and the octave-FOLD of the per-role gap sits at
+chance (mean 3.02, P(<=2) 38.2%, against a uniform reference of 3.00 / 41.7%), so he is not even
+octave-relating the incoming hand to the outgoing seat -- which is exactly what ``_seated_root``
+computes. ``figuration_spun_carry`` is keyed by VOICE INDEX for the same reason and says so.
+
+Keying ``prev`` per ``roles.fig_voice`` was written and measured over ``invention_schedule``
+Am+C seeds 1000-1005 and the six prelude genres: **zero fault movement anywhere**, and 19 of 356
+planned bars move -- every one of them ``fig_voice`` 1, every one exactly -12. It is a
+systematic octave-DOWN of the bass figure (``Am/1001``'s bass mean 50.9 -> 44.7;
+``prelude_imitative`` bars 25/26/28 to A2/B2), which is the direction the table above says we
+ALREADY over-drift (-1: .172 against Bach's .071). Correct in principle, no checker benefit, and
+a texture change in the one direction the ear has already ruled on twice. So it is the
+operator's, not this module's, and it is recorded here so it is not re-derived a third time.
+
+Any statistic about "the figure's register" that spans a carrier swap is measuring the wrong
+object: on our own sweep the two hands sit a median 21.00 semitones apart at EVERY barline
+(P(gap >= 12) = 0.994), so a per-role reading reports that gap once per exchange -- which is the
+whole of the "23-semitone lurch" and of the 44.1% per-role octave-event rate. Measure per voice.
 """
 
 from dataclasses import replace
@@ -129,16 +162,40 @@ def _span_seat(
     return roles, home, max_offset, seat_low, seat_high
 
 
-def _seated_root(*, seats: tuple[tuple[int, int], ...], home: int, prev: int | None) -> int:
+def _seated_root(
+    *, seats: tuple[tuple[int, int], ...], home: int, prev: int | None, marching: bool,
+) -> int:
     """This bar's chosen root MIDI: the seat within ``_REGISTER_LEASH`` of *home* that is
     nearest the PREVIOUS bar's root, ties toward home. The piece's first figure bar (*prev*
     None) opens at its home, and so does a bar whose leash admits nothing -- there the compass
     has already made the decision and the plan states what it is rather than pretending
-    otherwise (L021)."""
+    otherwise (L021).
+
+    *marching* (the span carries a ``spun_develop``) reverses the two ranking terms, for the
+    reason the module docstring gives. MEASURED, on ``invention_schedule`` C/1003 bar 22: both
+    69 and 81 sit inside the leash of a descend home of 76, and prev-proximity took 69 by two
+    semitones (|69-74| = 5 against |81-74| = 7) where home-proximity wanted 81 (5 against 7).
+    Bar 22 then marched down its reserved window to 53, and bar 23's root admitted a single seat
+    at 79 -- a 26-semitone leap on voice 0 against the harpsichord's physical ceiling of 24. 69
+    is the exact octave the +12 descend lift exists to keep the span out of, so the greedy
+    tie-break was defeating the register statement made one line earlier. Ranking home first
+    takes 81, and the hard fault is gone: the seam becomes +14.
+
+    Comparing against the previous bar's CLOSE instead of its head is the other candidate, and
+    it is REFUTED rather than merely unchosen: bar 21 closes at 65, and |69-65| = 4 beats
+    |81-65| = 16, so it takes the low octave HARDER. Head-versus-close is a true observation
+    about this chain and it does not yield a rule.
+
+    Scope, measured rather than argued: over ``invention_schedule`` Am+C seeds 1000-1005 this
+    moves 3 planned bars of 356, all of them ``descend``; every ``state`` bar is byte-identical,
+    and the whole prelude family (the five ``prelude_*`` genres and ``wtc_prelude``) is
+    byte-identical, because not one of their develop bars reaches this ranking line at all."""
     leashed: tuple[int, ...] = tuple(
         m for _o, m in seats if abs(m - home) <= _REGISTER_LEASH)
     if prev is None or not leashed:
         return min((m for _o, m in seats), key=lambda m: (abs(m - home), m))
+    if marching:
+        return min(leashed, key=lambda m: (abs(m - home), abs(m - prev), m))
     return min(leashed, key=lambda m: (abs(m - prev), abs(m - home), m))
 
 
@@ -200,7 +257,8 @@ def plan_figure_register(
             f"is too wide for this voice's compass and the DRAW should have rejected it "
             f"(figuration_spun_seat.cell_seats_spans, #0163) -- fix the draw, not this plan."
         )
-        prev = _seated_root(seats=seats, home=home, prev=prev)
+        prev = _seated_root(seats=seats, home=home, prev=prev,
+                            marching=spec.spun_develop is not None)
         rough.append(prev)
     return _filled(rough)
 

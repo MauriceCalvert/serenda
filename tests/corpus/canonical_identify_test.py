@@ -138,6 +138,7 @@ def check_malformed_rules_are_refused(tmp_path) -> None:
     with open(path, "w", encoding="ascii") as handle:
         handle.write("letter_series: [806]\nword_ordinals: []\n"
                      "multi_movement_titles: []\nmarker_junk: []\n"
+                     "marker_terminator: []\n"
                      "label_kinds: [marker]\nmax_label_windows: 96\n"
                      "confidence: {filename_suffix: 0.9}\n")
     with pytest.raises(AssertionError, match="confidence"):
@@ -151,6 +152,7 @@ def check_rules_without_label_kinds_are_refused(tmp_path) -> None:
     with open(path, "w", encoding="ascii") as handle:
         handle.write("letter_series: []\nword_ordinals: []\n"
                      "multi_movement_titles: []\nmarker_junk: []\n"
+                     "marker_terminator: []\n"
                      "label_kinds: []\nmax_label_windows: 96\n"
                      "confidence: {filename_suffix: 0.9, letter_series: 0.9, "
                      "word_ordinal: 0.85, single_movement: 0.8, midi_marker: 0.7}\n")

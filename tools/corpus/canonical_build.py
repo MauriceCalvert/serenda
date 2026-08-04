@@ -47,6 +47,7 @@ from corpus.tools.canonical.canonical_select import select_preferred
 from corpus.tools.canonical.instrument_map import load_instrument_map
 from corpus.tools.canonical.load_pass import load_paths
 from corpus.tools.canonical.movement_quality import measure_quality
+from corpus.tools.canonical.source_identity import load_identities
 from corpus.tools.canonical.source_rules_load import load_movement_rules
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -100,7 +101,8 @@ def build(*, sources_dir: str, db_path: str) -> None:
         conn, paths=paths, ran_at=ran_at,
         rules=load_movement_rules(os.path.join(_PKG, "movement_rules.yaml")),
         instruments=load_instrument_map(os.path.join(_PKG, "gm_instruments.yaml")),
-        catalogue_path=_CATALOGUE)
+        catalogue_path=_CATALOGUE,
+        identities=load_identities(os.path.join(_PKG, "source_identity.yaml")))
     _report_load(report)
     conn.commit()
     logger.info("quantise")

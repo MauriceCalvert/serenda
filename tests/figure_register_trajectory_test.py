@@ -1,13 +1,20 @@
 """Falsifiable tests for the planned per-bar figure register trajectory (#0229, #0244).
 
 The claim under test is narrow and measurable: the PLANNER, not a per-bar argmin, decides which
-octave each bar's figure sits in; the seat obeys it exactly; and doing so takes FEWER octave
-events than the argmin it replaces without moving the register's home.
+octave each bar's figure sits in; the seat obeys it exactly; and it does so by a stated rule
+that differs observably from the argmin it replaces, without moving the register's home.
 
-Each check names what would falsify it. The load-bearing one is
-``check_the_trajectory_takes_fewer_octave_events_than_the_argmin_it_replaces``: it re-runs the
-OLD rule (the octave nearest a constant target) over the very same grid, so if the mechanism
-did not actually reduce the octave-event count it fails rather than passing vacuously.
+Corrected 2026-08-03: this docstring previously said the claim was that the trajectory "takes
+FEWER octave events than the argmin it replaces", and named a load-bearing check
+``check_the_trajectory_takes_fewer_octave_events_than_the_argmin_it_replaces`` that does not
+exist in this file and never did. The module under test disclaims that claim in terms -- "this
+module is NOT justified by a metric win, and must not be defended as one" -- so the docstring
+was asserting the opposite of the thing it tests.
+
+Each check names what would falsify it, and the ranking checks carry anti-vacuity guards
+because their fixture HAS decayed under them once: on 2026-08-03 three of these checks were red
+on `master`, every one of them reporting a fixture that no longer exercised the rule rather than
+a rule that had broken. The guards are the reason that was visible instead of silent.
 """
 import dataclasses
 from fractions import Fraction
@@ -24,9 +31,31 @@ from common import voice_layout
 from planner.figure_register_trajectory import _REGISTER_LEASH, _DEVELOP_HOME_LIFT
 from theory.grid_harmony import slot_at
 
+# The one fixture that exercises the RANKING, and the reason it had to be added. Measured
+# 2026-08-03 over both shipped pieces: NEITHER contains a single develop span, and
+# prelude_fortspinnung 1001/C offers the leash no choice on any of its 26 spun bars (leash-size
+# histogram {0: 9, 1: 17}). So the three checks that read the ranking or the develop lift were
+# proving nothing and their own anti-vacuity guards had gone red on `master` -- the fixture had
+# decayed under it, which is exactly what those guards exist to report. Their instruction is
+# "widen the fixture rather than the leash", so the fixture is widened here.
+#
+# This invention was chosen by measurement, not by name: 22 spun bars, develop values
+# {None, ascend, descend}, and two-seat bars at 16 and 17 (in place) and 26 (marching), so both
+# branches of the rule are observable on one piece.
+_INVENTION: tuple[dict, int] = (
+    {"genre": "invention_schedule", "seed": 1010, "home_key": "D"}, 30)
+
 _PIECES = [
     ({"genre": "prelude_fortspinnung", "seed": 1001, "home_key": "C"}, 30),
     ({"genre": "wtc_prelude", "seed": 1000, "home_key": "G"}, 30),
+    _INVENTION,
+]
+
+# The ranking checks run only where the leash is measured to offer a choice at all. Running them
+# on a piece that offers none does not weaken them, it silences them.
+_CHOICE_PIECES = [
+    ({"genre": "wtc_prelude", "seed": 1000, "home_key": "G"}, 30),
+    _INVENTION,
 ]
 
 
@@ -140,13 +169,18 @@ def check_the_register_only_jumps_where_the_home_moves(brief, bars):
     assert held >= 5, f"only {held} same-home bar seams in this piece; the check proved little"
 
 
-@pytest.mark.parametrize("brief,bars", _PIECES)
-def check_the_plan_prefers_continuity_wherever_the_leash_offers_a_choice(brief, bars):
-    """THE rule, asserted where it can actually be observed. Wherever the leash admits TWO
-    seats -- 15.2% of spun bars, measured -- the plan must take the one nearer the previous
-    bar's register, not the one nearer the target. That is the entire behavioural difference
-    between this and the argmin it replaces, and it is what makes the octave planned rather
-    than an accident of the chord root's pitch class.
+@pytest.mark.parametrize("brief,bars", _CHOICE_PIECES)
+def check_an_in_place_bar_prefers_continuity_wherever_the_leash_offers_a_choice(brief, bars):
+    """THE rule, asserted where it can actually be observed, on the bars it governs. Wherever the
+    leash admits TWO seats -- 15.2% of spun bars, measured -- a bar whose span rotates IN PLACE
+    (no ``spun_develop``) must take the one nearer the previous bar's register, not the one
+    nearer the target. That is the entire behavioural difference between this and the argmin it
+    replaces, and it is what makes the octave planned rather than an accident of the chord root's
+    pitch class.
+
+    A MARCHING bar is excluded because the rule genuinely reverses there, not to make this check
+    pass: see ``check_a_marching_bar_prefers_its_home_over_continuity``, which asserts the other
+    branch on the same fixture and would fail if the reversal had merely been dropped.
 
     Deliberately NOT asserted as a statistic. The aggregate smoothing is small (the seat's
     octave-event rate goes 0.329 -> 0.314 over 36 pieces, and its median per-bar move does not
@@ -158,31 +192,71 @@ def check_the_plan_prefers_continuity_wherever_the_leash_offers_a_choice(brief, 
     Falsifiable: an argmin-to-a-constant fails at the first two-seat bar, and the closing
     assertion stops the check going vacuous if the leash ever narrows to no choice at all."""
     r = _composed(brief, bars)
-    rows = list(_spun_bars(r))
     choices = 0
     prev: int | None = None
-    for (spec, roles, _bar, seats, target), nxt in zip(rows, rows[1:] + [None]):
+    for spec, roles, bar, seats, target in _spun_bars(r):
         home = roles.fig_target + _DEVELOP_HOME_LIFT.get(spec.spun_develop, 0)
         leashed = [m for _o, m in seats if abs(m - home) <= _REGISTER_LEASH]
-        if prev is not None and len(leashed) >= 2:
+        if prev is not None and len(leashed) >= 2 and spec.spun_develop is None:
             choices += 1
             want = min(leashed, key=lambda m: (abs(m - prev), abs(m - home), m))
             assert target == want, (
-                f"two seats {leashed} inside the leash of {home}: the plan took {target} "
-                f"where continuity with {prev} wanted {want}")
+                f"bar {bar}: two seats {leashed} inside the leash of {home}: the plan took "
+                f"{target} where continuity with {prev} wanted {want}")
         prev = target
-        del nxt
     assert choices, (
-        "no bar in this piece offered the leash a choice, so the check proved nothing -- the "
-        "rule is untested here; widen the fixture rather than the leash")
+        "no in-place bar in this piece offered the leash a choice, so the check proved nothing "
+        "-- the rule is untested here; widen the fixture rather than the leash")
+
+
+@pytest.mark.parametrize("brief,bars", [_INVENTION])
+def check_a_marching_bar_prefers_its_home_over_continuity(brief, bars):
+    """The other branch. A ``develop`` span does not rotate in place, it MARCHES: its close sits
+    up to ``2 * (down_reach + cushion)`` semitones from its head, so threading continuity through
+    HEADS optimises a quantity neither the ear nor ``physical_leap`` reads, and it can drop a
+    descending span into the very octave ``_DEVELOP_HOME_LIFT`` exists to keep it out of. Where
+    the bar marches the lift is the register STATEMENT and continuity is its tie-break.
+
+    Falsifiable three ways, which is the point of the third assertion. (1) A plan that ranked
+    continuity first fails at the first marching two-seat bar. (2) ``assert marching`` stops the
+    check going vacuous if the fixture ever loses its develop spans -- which is exactly how the
+    three checks around this one went red on `master`. (3) ``assert disagreed`` requires that on
+    this fixture the two rankings actually DISAGREE somewhere, so the check cannot pass by the
+    two branches happening to want the same seat: it fails if the reversal is deleted."""
+    r = _composed(brief, bars)
+    marching = 0
+    disagreed = 0
+    prev: int | None = None
+    for spec, roles, bar, seats, target in _spun_bars(r):
+        home = roles.fig_target + _DEVELOP_HOME_LIFT.get(spec.spun_develop, 0)
+        leashed = [m for _o, m in seats if abs(m - home) <= _REGISTER_LEASH]
+        if prev is not None and len(leashed) >= 2 and spec.spun_develop is not None:
+            marching += 1
+            want = min(leashed, key=lambda m: (abs(m - home), abs(m - prev), m))
+            other = min(leashed, key=lambda m: (abs(m - prev), abs(m - home), m))
+            disagreed += want != other
+            assert target == want, (
+                f"bar {bar}: a {spec.spun_develop} span with two seats {leashed} inside the "
+                f"leash of its lifted home {home} took {target}; the home wanted {want}")
+        prev = target
+    assert marching, (
+        "no marching bar in this piece offered the leash a choice, so the check proved nothing "
+        "-- widen the fixture rather than the rule")
+    assert disagreed, (
+        f"the two rankings agreed on all {marching} marching two-seat bars, so this fixture "
+        f"cannot tell them apart and the check would pass with the reversal deleted -- widen "
+        f"the fixture")
 
 
 def check_a_develop_span_opens_an_octave_away_from_its_plain_home():
     """The develop opening lift moved from the seat to the plan (#0229 item 3): a descend span
     opens an octave HIGH and marches down, an ascend the mirror. Falsifiable: a lift left
     behind in ``_bar_bases`` would double-count it, and a lift dropped entirely would seat a
-    descend at the mid-register root, which the operator's ear rejected on 2026-07-15."""
-    r = _composed({"genre": "prelude_fortspinnung", "seed": 1001, "home_key": "C"}, 30)
+    descend at the mid-register root, which the operator's ear rejected on 2026-07-15.
+
+    Repointed 2026-08-03 from prelude_fortspinnung 1001/C, which no longer plans a develop span
+    at all -- its own ``assert moved`` had gone red, correctly reporting a decayed fixture."""
+    r = _composed(*_INVENTION)
     moved: list[int] = []
     for spec, roles, bar, seats, target in _spun_bars(r):
         if spec.spun_develop is None:
@@ -203,8 +277,11 @@ def check_a_develop_span_opens_an_octave_away_from_its_plain_home():
 def check_a_develop_span_without_a_trajectory_is_refused():
     """The reject fixture for the seat's own guard. With the lift now planned, a develop span
     that reaches the renderer carrying no trajectory would open at the plain target and march
-    from the wrong end -- silently. It must throw instead."""
-    r = _composed({"genre": "prelude_fortspinnung", "seed": 1001, "home_key": "C"}, 30)
+    from the wrong end -- silently. It must throw instead.
+
+    Repointed 2026-08-03 with its sibling above, for the same reason: there was no develop span
+    left to strip, so ``assert spec is not None`` was firing."""
+    r = _composed(*_INVENTION)
     layout = voice_layout.from_scoring(scoring=r.scoring)
     spec = next((s for s in r.plan.figurations if s.spun_develop is not None), None)
     assert spec is not None, "no develop span to strip -- the fixture proved nothing"

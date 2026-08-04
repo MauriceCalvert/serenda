@@ -24,6 +24,8 @@ from corpus.tools.canonical.file_plan import FilePlan, FileReject, plan_file
 from corpus.tools.canonical.file_writer import write_file, write_reject
 from corpus.tools.canonical.instrument_map import InstrumentMap
 from corpus.tools.canonical.midi_load.source_reader import read_source
+from corpus.tools.canonical.source_identity import (SourceIdentity, assert_roster_real,
+                                                    reidentify)
 from corpus.tools.canonical.source_names import (MovementRules, SourceName,
                                                  parse_source_name)
 from corpus.tools.canonical.work_identify import (catalogue_movements,
@@ -82,8 +84,8 @@ def _work_of(conn: sqlite3.Connection, name: SourceName):
 
 
 def load_paths(conn: sqlite3.Connection, *, paths: tuple[str, ...], ran_at: str,
-               rules: MovementRules, instruments: InstrumentMap,
-               catalogue_path: str) -> LoadReport:
+               rules: MovementRules, instruments: InstrumentMap, catalogue_path: str,
+               identities: dict[str, SourceIdentity]) -> LoadReport:
     assert paths, ("load_paths got an empty path list -- point the build at the source "
                    "directory's .mid files.")
     derivation = mint_derivation(conn, pass_name=LOAD_PASS, version=LOAD_VERSION,
@@ -95,7 +97,18 @@ def load_paths(conn: sqlite3.Connection, *, paths: tuple[str, ...], ran_at: str,
     rejects: list[str] = []
     disagreements: list[str] = []
     notes_reported: list[str] = []
-    names = {path: parse_source_name(path, rules=rules) for path in sorted(paths)}
+    # The declared re-pointings are applied BEFORE anything reads a work key, so every
+    # consumer below sees one answer (#0275). Checked against the roster and the catalogue
+    # first: a statement about a file that is gone, or a work that is gone, stops the build.
+    assert_roster_real(identities,
+                       source_names=frozenset(os.path.basename(p) for p in paths),
+                       catalogue_keys=frozenset(
+                           (str(c), str(n)) for c, n in conn.execute(
+                               "SELECT catalog, catalog_number FROM tWork")))
+    parsed = {path: reidentify(parse_source_name(path, rules=rules),
+                               identities=identities) for path in sorted(paths)}
+    names = {path: name for path, (name, _note) in parsed.items()}
+    notes_reported += [note for _name, note in parsed.values() if note]
     shifted = _shift_groups(names.values())
     for path, name in names.items():
         parse = read_source(path=path)

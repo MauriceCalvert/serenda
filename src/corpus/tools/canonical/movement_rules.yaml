@@ -76,6 +76,32 @@ marker_junk:
   # nothing that is a plausible movement label.
   - "\\S+@\\S+\\.\\S+"
 
+# Marker texts that END the encoded work: the source's own statement that what follows
+# is not this work's music. Everything from the first match is dropped, and the LAST real
+# window closes at the terminator's tick rather than at max_tick + 1.
+#
+# This is not a junk pattern, and the difference is the whole point. Junk is IGNORED, so
+# junk-filtering `End` would merge its window into its predecessor and leave whatever
+# follows still admitted as further movements. A terminator is a BOUNDARY OF THE WORK.
+#
+# Measured 2026-08-03 over all 1892 sources, matching `end|fine|the end|ende` anchored:
+# exactly three files carry such a marker, and only two of them mean it.
+#
+#   * 'Goldberg Variations_BWV988 (Clavier-šbung IV).mid' -- 47 windows, `End` at
+#     window 33, and the 14 markers after it are `Canon 1`..`Canon 14`: BWV 1087, a
+#     SEPARATE catalogue work appended to the file by the same publisher. Those 14 were
+#     admitted as Goldberg movements 34..47 (finding 0275).
+#   * 'Prelude and Fughetta in F_BWV901.mid' -- `End` is the last of 4 markers with no
+#     notes after it. Its window was already dropped for holding none, so this file is
+#     unchanged; it is the second attestation that `End` is this publisher's terminator.
+#
+# `fine` is DELIBERATELY NOT MATCHED. BWV 998's Fugue carries `fine` at window 2 of 3,
+# with `D.S. al Coda` after it and 1,360 notes of the SAME movement following -- it is a
+# da capo navigation mark, not an end. A pattern matching it would truncate a fugue in
+# half. Anchored to the bare word `end` so it matches those two files and nothing else.
+marker_terminator:
+  - "(?i)^\\s*end\\s*$"
+
 # tEvent kinds that may carry a movement LABEL (operator ruling 2026-07-28). The
 # merged source sweep found movement labels on FOUR meta channels, not one: reading
 # 'marker' alone left 232 combined sources unsegmented. Kind names are the loader's

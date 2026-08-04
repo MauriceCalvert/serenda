@@ -45,6 +45,10 @@ INTERPRETATION_INVARIANT: int = 14
 # beside the other two for the same reason -- `certify_identity` raises it from four
 # separate checks, and `Violation`, which takes it, is defined in this module.
 IDENTITY_INVARIANT: int = 15
+# The genre vocabulary. `certify_genre` raises it from three checks -- the seed against the
+# YAML, the movement column, the work column -- so it is declared here for the same reason
+# the three above are.
+GENRE_INVARIANT: int = 16
 
 
 def scalar(conn: sqlite3.Connection, sql: str) -> int:

@@ -1,0 +1,118 @@
+# The ONE genre vocabulary. Seeded into `tGenre` by the build; read by `file_plan`
+# (load), `interpret_occasion` (interpret) and certify's genre gates.
+#
+# Before this file the vocabulary lived in three places that nothing kept in agreement:
+# `interpret_occasion._FORMS` (the spelling map), `canonical_constants.WORK_CONTAINERS`
+# (the container set), and the de-facto set of strings sitting in `tMovement.genre`,
+# enforced by nothing at all -- `certify_fields` declared the column with no domain, so a
+# writer could invent a 39th value and certify stayed green. Two disagreements were live
+# when the file was written and are fixed here:
+#
+#   * `_FORMS` mapped `duet` -> `duetto` while the corpus stores `duet` (7 movements, 4
+#     works) and `duetto` nowhere. The map named a canonical spelling the corpus did not
+#     use, so `occasion` and `tMovement.genre` disagreed about the same movement.
+#   * `_FORMS` mapped `chaconne` -> `ciacona`, and the corpus holds BOTH -- `ciacona` on 4
+#     works, `chaconne` on 1 movement. One of them had to be the alternate; `ciacona` wins
+#     because it is what the works carry and what `interpret_class._GROUND` matches.
+#
+# CONTAINER is the distinction the corpus kept re-learning the hard way. A container names
+# an ORDERED ASSEMBLY of movements, not a signature across the axes (`vocabulary.md` 3): a
+# sonata's movements run slow-fast-slow-fast and span the space rather than occupying a
+# point in it. So a container is legal on `tWork.genre` and ILLEGAL on `tMovement.genre` --
+# which is why `sonata` sits on 38 works and 0 movements, and why writing it onto the
+# Adagio BWV 968 would have claimed a movement's form is 'sonata'.
+#
+# A genre that is NOT a container may appear at either level: a single-movement work's
+# genre is a real form, and `quodlibet` is both BWV 524 entire and Goldberg variation 30.
+#
+# `variation` is a container for exactly the reason `sonata` is (operator, 2026-08-03):
+# a variation set is an assembly, and Goldberg 5 and Goldberg 25 share no signature. The
+# work is a variation set; the movement is a canon, a fughetta, an overture, a quodlibet,
+# or -- for the 18 free variations -- nothing stated.
+#
+# Compounds ('prelude-and-fugue') are NOT listed. They are matched structurally on
+# `COMPOUND_CONNECTIVE` and gated part-by-part against this file, because enumerating them
+# is what #0261 refused: `tWork.genre` held nine and the finding that listed them named
+# seven.
+
+# Genres naming the WORK rather than any one movement's form. Legal on tWork.genre only.
+containers:
+  - cantata
+  - concerto
+  - magnificat
+  - mass
+  - motet
+  - oratorio
+  - partita
+  - passion
+  - sonata
+  - song
+  - suite
+  - trio
+  - variation
+
+# Genres naming a movement's FORM. Legal at either level.
+# `canzona`, `duetto`, `partite` and `ricercar` carry no row in the corpus today. They stay:
+# `interpret_class._FUGUE` matches ricercar and canzona, and a vocabulary is the set of
+# legal values, not a census of the ones that happen to occur.
+forms:
+  - air
+  - allemande
+  - anglaise
+  - aria
+  - badinerie
+  - bourree
+  - burlesca
+  - canon
+  - canzona
+  - capriccio
+  - chorale
+  - ciacona
+  - courante
+  - double
+  - duet
+  - echo
+  - entree
+  - fantasia
+  - forlane
+  - fughetta
+  - fugue
+  - gavotte
+  - gigue
+  - invention
+  - loure
+  - mass-movement
+  - menuet
+  - overture
+  - partite
+  - passacaglia
+  - passepied
+  - polonaise
+  - prelude
+  - quodlibet
+  - rejouissance
+  - rondeau
+  - ricercar
+  - sarabande
+  - scherzo
+  - siciliano
+  - sinfonia
+  - toccata
+
+# Alternate spellings, as they appear in a TITLE or a catalogue genre, each mapped to the
+# one canonical genre above. A spelling may never be its own target and never a canonical
+# genre: `minuet` mapped to itself until #0223 -- against the comment saying it must not --
+# so `occasion` carried two spellings of the menuet and a consumer selecting `menuet`
+# silently lost a movement while the query succeeded.
+spellings:
+  chaconne: ciacona
+  contrapunctus: fugue
+  corrente: courante
+  duetto: duet
+  fuga: fugue
+  fuge: fugue
+  giga: gigue
+  minuet: menuet
+  praeludium: prelude
+  praembulum: prelude
+  ricercare: ricercar

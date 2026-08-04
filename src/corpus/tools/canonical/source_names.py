@@ -53,6 +53,10 @@ class MovementRules:
     word_ordinals: tuple[tuple[re.Pattern[str], int], ...]
     multi_movement_titles: tuple[str, ...]
     marker_junk: tuple[re.Pattern[str], ...]
+    # Texts that END the encoded work rather than label a movement. Distinct from
+    # marker_junk because junk is ignored while a terminator closes the last window and
+    # discards everything after it -- see the YAML, and `segment_plan._terminated`.
+    marker_terminator: tuple[re.Pattern[str], ...]
     confidence: dict[str, float]
     label_kinds: tuple[str, ...]
     max_label_windows: int

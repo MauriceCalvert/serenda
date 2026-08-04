@@ -7995,6 +7995,23 @@
   key: C major
   scoring: Organ
   date: c.1704
+  # Which movement is which was VERIFIED against the texture, not read off the work title:
+  # position within 'Fantasia and Imitatio' is not attestation, and both corpus movements
+  # carry an empty title. Movement 2 opens with a four-voice fugal exposition -- entries at
+  # offsets 0.25 / 1.75 / 3.25 / 8.50 on pitches 71, 66, 59, 54, alternating a subject
+  # [+2,+1,-1,-2,+7] with its tonal answer [+2,+2,-2,-2,+5]. Movement 1's four voices all
+  # begin together at offset 0 and share no such entry pattern. That is an Imitatio second
+  # and a Fantasia first, independently of the title's word order.
+  #
+  # Ordinal 2 states NO genre on purpose. `imitatio` is not in `genre_vocabulary.yaml`, and
+  # adding a term is a deliberate decision for the operator; `fugue` would be a different
+  # claim than the source makes. So the movement is titled and left formless.
+  movements:
+  - ordinal: 1
+    title: Fantasia
+    genre: fantasia
+  - ordinal: 2
+    title: Imitatio
 - catalog: BWV
   number: '564'
   title: Toccata, Adagio and Fugue
@@ -10684,9 +10701,12 @@
   - ordinal: 4
     title: Gavotte
     genre: gavotte
+  # No genre: the source FUSES two dances into one window, and a compound names two forms,
+  # so it names the WORK -- there is no single form for this movement to have. The title
+  # keeps saying what the window holds. That the window holds two dances at all is a
+  # segmentation question, not a genre one, and it is finding 0273.
   - ordinal: 5
     title: Polonaise and Menuet
-    genre: polonaise-and-menuet
   - ordinal: 6
     title: Bourree
     genre: bourree
@@ -11202,6 +11222,13 @@
   genre: allemande-and-courante
   key: A major
   scoring: Keyboard
+  movements:
+  - ordinal: 1
+    title: Allemande
+    genre: allemande
+  - ordinal: 2
+    title: Courante
+    genre: courante
 - catalog: BWV
   number: '839'
   title: Sarabande [scores]
@@ -13460,6 +13487,95 @@
     key: G major
     scoring: Harpsichord
     date: c.1740? (AMB)
+  # The 30 variations sit at DB ordinals 2..31 -- the ordinal is the variation number PLUS
+  # ONE, because the Aria is movement 1 -- and the Aria da Capo closes the set at 32.
+  # Thirteen movements name a form; the other eighteen state none and are left formless.
+  # `variation` is a CONTAINER (operator ruling 2026-08-03): it names the work, never a
+  # movement, so a free variation gets no genre rather than its set's name. Var 22's
+  # 'Alla breve' is a metre mark and var 7's 'al tempo di Giga' a tempo direction; neither
+  # is a form claim.
+  #
+  # The enumeration is COMPLETE (1..32) on purpose, which turns the count oracle on for
+  # this work: `file_plan._expected_movements` now attests 32, and the Goldberg's own
+  # whole-work file plans exactly 32 marker windows once its `End` marker is honoured
+  # (#0275). Before that fix the same file planned 47 -- 32 movements, an `End`, and BWV
+  # 1087's fourteen canons -- so this enumeration would have REFUSED it and collapsed the
+  # whole work to one unsegmented movement. That is why #0274 was blocked on #0275.
+  - ordinal: 2
+    title: Variatio 1 a 1 Clav.
+  - ordinal: 3
+    title: Variatio 2 a 1 Clav.
+  - ordinal: 4
+    title: 'Variatio 3 a 1 Clav. Canone all''Unisono'
+    genre: canon
+  - ordinal: 5
+    title: Variatio 4 a 1 Clav.
+  - ordinal: 6
+    title: Variatio 5 a 1 ovvero 2 Clav.
+  - ordinal: 7
+    title: Variatio 6 a 1 Clav. Canone alla Seconda
+    genre: canon
+  - ordinal: 8
+    title: Variatio 7 a 1 ovvero 2 Clav. al tempo di Giga
+  - ordinal: 9
+    title: Variatio 8 a 2 Clav.
+  - ordinal: 10
+    title: Variatio 9 a 1 Clav. Canone alla Terza
+    genre: canon
+  - ordinal: 11
+    title: Variatio 10 a 1 Clav. Fughetta
+    genre: fughetta
+  - ordinal: 12
+    title: Variatio 11 a 2 Clav.
+  - ordinal: 13
+    title: Variatio 12 Canone alla Quarta
+    genre: canon
+  - ordinal: 14
+    title: Variatio 13 a 2 Clav.
+  - ordinal: 15
+    title: Variatio 14 a 2 Clav.
+  - ordinal: 16
+    title: Variatio 15 a 1 Clav. Canone alla Quinta. Andante
+    genre: canon
+  - ordinal: 17
+    title: Variatio 16 a 1 Clav. Ouverture
+    genre: overture
+  - ordinal: 18
+    title: Variatio 17 a 2 Clav.
+  - ordinal: 19
+    title: Variatio 18 a 1 Clav. Canone alla Sesta
+    genre: canon
+  - ordinal: 20
+    title: Variatio 19 a 1 Clav.
+  - ordinal: 21
+    title: Variatio 20 a 2 Clav.
+  - ordinal: 22
+    title: Variatio 21 Canone alla Settima
+    genre: canon
+  - ordinal: 23
+    title: Variatio 22 a 1 Clav. Alla breve
+  - ordinal: 24
+    title: Variatio 23 a 2 Clav.
+  - ordinal: 25
+    title: 'Variatio 24 a 1 Clav. Canone all''Ottava'
+    genre: canon
+  - ordinal: 26
+    title: Variatio 25 a 2 Clav. Adagio
+  - ordinal: 27
+    title: Variatio 26 a 2 Clav.
+  - ordinal: 28
+    title: Variatio 27 a 2 Clav. Canone alla Nona
+    genre: canon
+  - ordinal: 29
+    title: Variatio 28 a 2 Clav.
+  - ordinal: 30
+    title: Variatio 29 a 1 ovvero 2 Clav.
+  - ordinal: 31
+    title: Variatio 30 a 1 Clav. Quodlibet
+    genre: quodlibet
+  - ordinal: 32
+    title: Aria da Capo
+    genre: aria
 - catalog: BWV
   number: '989'
   title: Aria variata
@@ -13472,36 +13588,32 @@
   - ordinal: 1
     title: Aria
     genre: aria
+  # No genre on the variations (operator ruling 2026-08-03): `variation` names an ordered
+  # ASSEMBLY, so it is a container and illegal on a movement. Variatio 1 and Variatio 10
+  # share no signature across the axes -- being the third and the twelfth reading of one
+  # bass is a relation to the theme, not a form. These ten stated `variation` and were the
+  # only movements in the corpus that did; the work's own `aria` above is untouched, and
+  # the title still says which variation each is.
   - ordinal: 2
     title: Variatio 1
-    genre: variation
   - ordinal: 3
     title: Variatio 2
-    genre: variation
   - ordinal: 4
     title: Variatio 3
-    genre: variation
   - ordinal: 5
     title: Variatio 4
-    genre: variation
   - ordinal: 6
     title: Variatio 5
-    genre: variation
   - ordinal: 7
     title: Variatio 6
-    genre: variation
   - ordinal: 8
     title: Variatio 7
-    genre: variation
   - ordinal: 9
     title: Variatio 8
-    genre: variation
   - ordinal: 10
     title: Variatio 9
-    genre: variation
   - ordinal: 11
     title: Variatio 10
-    genre: variation
 - catalog: BWV
   number: '990'
   title: Sarabanda con Partitis
@@ -13757,7 +13869,11 @@
     genre: gigue
   - ordinal: 5
     title: Ciaccona
-    genre: chaconne
+    # `ciacona`, not `chaccone`: genre_vocabulary.yaml makes `ciacona` canonical because it
+    # is what the four works carrying this genre spell, and `chaconne` its alternate. This
+    # was the corpus's only movement spelling it the other way, so the two spellings named
+    # one form and `interpret_class._GROUND`, which matches `ciacona`, could not see it.
+    genre: ciacona
 - catalog: BWV
   number: '1005'
   title: 'Sonatas and partitas for solo violin No. 5: Sonata No. 3'
@@ -14620,6 +14736,70 @@
   meter_aggregate: alla breve (cut time); compound triple; simple duple; simple quadruple; simple triple
   score_keys_aggregate: D minor
   score_source: art-of-the-fugue
+  movements:
+  # Genres only, and the enumeration is DELIBERATELY SPARSE -- ordinals 17..20 carry no
+  # record, so `catalogue_agreement.is_complete` stays false and the count oracle stays off
+  # for this work. That is the opposite decision from BWV 988's, and it is forced by what
+  # the corpus's ordinals actually are.
+  #
+  # The whole-work source plans 25 marker windows, and two of them are HEADINGS holding no
+  # notes: window 17 'CONTRAPUNCTUS 14 Unvollendete Fuge a 3 Soggetti', whose music is the
+  # three Soggetto windows that follow it, and window 25 'ANHANG: CONTRAPUNCTUS 13 Rectus
+  # = Alio modo Fuga a 2 Clav.'. Both are dropped for holding no notes (E10), which is why
+  # the corpus has ordinals 1..16 and 18..24 and a gap at 17. Enumerating 1..24 would
+  # attest 24 against the file's 25 markers and REFUSE it outright; enumerating 1..25 would
+  # write a publisher's page layout into the reference catalogue as though the Art of Fugue
+  # had 25 movements. Neither is true, so this record claims only the forms it knows.
+  #
+  # Ordinals 1..16 are all contrapuncti -- `fugue`, which the vocabulary already spells
+  # `contrapunctus` as an alternate for. NB the two numbering schemes in this work disagree:
+  # the split files count Contrapunctus 11 as movement 11 while the whole-work file counts
+  # the mirror fugues separately and lands its Contrapunctus 11 at 12. Both are fugues, so
+  # the genre is right either way -- but that is exactly why no TITLE is written here, since
+  # a catalogue title would rank above both sources (E15) and pick a winner on no evidence.
+  #
+  # Ordinals 18..20 are `Soggetto 1..3` -- bare subjects of the unfinished fugue, not fugues
+  # -- and state no form. 21..24 are the four canons.
+  - ordinal: 1
+    genre: fugue
+  - ordinal: 2
+    genre: fugue
+  - ordinal: 3
+    genre: fugue
+  - ordinal: 4
+    genre: fugue
+  - ordinal: 5
+    genre: fugue
+  - ordinal: 6
+    genre: fugue
+  - ordinal: 7
+    genre: fugue
+  - ordinal: 8
+    genre: fugue
+  - ordinal: 9
+    genre: fugue
+  - ordinal: 10
+    genre: fugue
+  - ordinal: 11
+    genre: fugue
+  - ordinal: 12
+    genre: fugue
+  - ordinal: 13
+    genre: fugue
+  - ordinal: 14
+    genre: fugue
+  - ordinal: 15
+    genre: fugue
+  - ordinal: 16
+    genre: fugue
+  - ordinal: 21
+    genre: canon
+  - ordinal: 22
+    genre: canon
+  - ordinal: 23
+    genre: canon
+  - ordinal: 24
+    genre: canon
 - catalog: BWV
   number: '1081'
   title: Credo intonation for Mass No. 5 in F major of G. B. Bassani's Acroama Missale
@@ -14673,6 +14853,51 @@
   key: G major
   scoring: 6V
   date: 1747/1748 or earlier
+  movements:
+  # Fourteen canons, and every one of them is a canon -- which is what the work's own title
+  # says. These movements entered the corpus with #0275: the file holding them was loading
+  # under BWV 988, so this work held NOTHING until its identity was repaired, and the 14 it
+  # gained arrived formless.
+  #
+  # The genre does not depend on which canon is which, and that is why it can be authored
+  # without settling the numbering: the source titles its windows with the bare integers
+  # '1'..'14' and there are exactly fourteen of them, so whatever the mapping, movement N is
+  # a canon. The file corroborates it besides -- its text events describe all fourteen
+  # ('Canon Duplex a 4', 'Canon simplex uber besagtes Fundament a 3', 'Canon in unisono post
+  # semifusam a 3', 'Triplex Canon ( aka BWV 1076 )', and the four soggetto-and-its-inversion
+  # pairs that open the set).
+  #
+  # No titles: the descriptions sit in a block of text events all at tick 0, so nothing
+  # attests WHICH description belongs to which window, and a catalogue title ranks above the
+  # source (E15). Numbers are all the source orders, so numbers are all this record claims.
+  - ordinal: 1
+    genre: canon
+  - ordinal: 2
+    genre: canon
+  - ordinal: 3
+    genre: canon
+  - ordinal: 4
+    genre: canon
+  - ordinal: 5
+    genre: canon
+  - ordinal: 6
+    genre: canon
+  - ordinal: 7
+    genre: canon
+  - ordinal: 8
+    genre: canon
+  - ordinal: 9
+    genre: canon
+  - ordinal: 10
+    genre: canon
+  - ordinal: 11
+    genre: canon
+  - ordinal: 12
+    genre: canon
+  - ordinal: 13
+    genre: canon
+  - ordinal: 14
+    genre: canon
 - catalog: BWV
   number: '1088'
   title: Arioso So heb ich denn mein Auge sehnlich auf, No. 20 in Passion Oratorio Wer ist der, so von
