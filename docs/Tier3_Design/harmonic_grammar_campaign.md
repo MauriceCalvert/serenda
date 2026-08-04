@@ -294,6 +294,7 @@ deleted, not built** (section 0).
 | A5 | Where do the circle chains that DO exist sit, and how are they entered/left? | how to keep the fortspinnung/minuet circle as a DEVICE without it becoming fabric | `root_pc` only — **available today** | the run-length distribution per genre-slice, with the harmonic context of each run's first and last bar |
 | A6 | Does the same grammar hold outside the WTC preludes? | whether one grammar serves all figuration genres or each needs its own slice | A1-A3 on a second slice (suites, inventions, sinfonias) | the marginals from a second slice sit inside the first slice's spread, or they do not and the answer is per-slice |
 | A7 | What sets register on the IMITATIVE path? | invention's +1.338 st/bar drift | nothing new | out of campaign scope; filed, not fixed here |
+| A8 | In a TILING texture, what differs between two Bach bars on the same chord? | whether the architectural gap is closed by a richer bar-variation rule inside the existing tiling, or needs a different generative model for the bar | `root_pc` + the note surface — **attempted 2026-08-03** | each candidate relationship measured against the ALL-PAIRS base rate, so a share is only a result if it carries LIFT; and the answer holds under leave-one-out on the dominant movement |
 
 Rows A1-A4 and A6 need the **settled and rebuilt corpus** (Stage 0), not the finished pipeline —
 they measure against ids and genre slices the rebuild moves. The cadence detector (A1) and the
@@ -758,6 +759,88 @@ different bar... it is bigger than a knob"* — is now demonstrated rather than 
 alternative is closed with it.
 
 **Sixth premise refuted by measuring it first, and the second one that was mine.**
+
+### 5.5 · Row A8 attempted — the headline WITHDRAWN, and the gap is blocked on chord identification
+
+With the figure layer exhausted (§5.4) the operator ruled the architectural gap the next target,
+so row A8 was posed: **in a texture that actually tiles, what differs between two Bach bars on the
+same chord?** §5.2 had established what he does *not* do; nobody had asked what he *does*.
+
+**The headline this produced is WITHDRAWN. It was measured without a null, and it has no contrast.**
+
+The design: restrict to movements that tile (modal per-bar rhythm signature covering >= 0.70 of
+bars — 12 of 126 preludes, 8 of 49 WTC-49), take the figure actuator, and partition every same-root
+bar pair by a strict decision tree — identical / note count / rhythm / octave re-voicing /
+transposition / recomposed. Two readings were written independently, as §3.1 requires, and they
+agreed to within a point on every class (recomposed 72.3% against 71.9%, transposition 1.9% against
+2.0%, N 1687 against 1702). The reported result was *"given the rhythm is held, Bach recomposes the
+bar's pitches ~92% of the time and transposes it ~2%"*, with transposition — the one relationship
+our engine can express — at **0.0%** between adjacent bars.
+
+**An adversarial pass then took the null that neither reading had, and it kills the headline.**
+Comparing each class's root-matched share against its share over ALL bar pairs, any root:
+
+| class | root-matched | any pair | LIFT |
+|---|---|---|---|
+| identical | 0.0385 | 0.0098 | **3.92** |
+| octave re-voicing | 0.0030 | 0.0009 | **3.25** |
+| note count | 0.2122 | 0.2192 | 0.97 |
+| rhythm | 0.0041 | 0.0071 | 0.59 |
+| transposition | 0.0190 | 0.0172 | 1.10 |
+| **recomposed** | **0.7232** | **0.7458** | **0.97** |
+
+Re-derived here with a third implementation, and it holds at every threshold and on the WTC-49
+control (recomposed lift 0.99 / 0.97 / 0.97 / 0.98). **Conditioning on an equal downbeat root does
+not raise the recomposed share at all — it is simply the base rate for any two bars of these
+movements.** A partition whose dominant class has a lift of 0.97 measures the corpus's general
+variety, not its response to a repeated chord. The way of working says take a baseline before
+claiming a delta; I took one on the engine side (§5.4's shipped row) and not on the corpus side.
+
+**What survives, and it is thin but real.** Only two classes carry lift, and both hold under
+leave-one-out on the movement supplying 30.3% of the pairs (BWV 869): `identical` 3.92 pooled,
+**2.18** without 869 and 4.00–4.87 without any other, present in **9 of the 12** movements with
+per-movement lifts 1.33–7.14; and `octave re-voicing` 3.25 pooled, 2.86–4.22 under leave-one-out
+and **independent of 869**, which contributes none. So the one thing a repeated root predicts, that
+our engine does not do, is **re-registration by the octave** — and that is register, where §5.2's
+route B already measured badly. Everything else is chance.
+
+**Why the row cannot be pushed further on this corpus, which is the actual finding.**
+
+* **The pairing key has no contrast because the chord layer is too fine.** A kept bar carries a mean
+  of **3.88 distinct `tHarmony` roots** (range 0–10; only 27 of 451 bars carry exactly one), because
+  the template fitter names a chord per passing sonority. So "same downbeat root" barely constrains
+  the bar's harmony — verified concretely on BWV 846, whose bars 2, 5 and 9 all carry the label
+  root = C while sounding Dm7/C, an A-minor region and C. Tightening the key to
+  `(root_pc, quality, bass_pc)` leaves recomposed dominant at 0.61 and quadruples identical to 0.16;
+  tightening it to the full in-bar root sequence inverts the result but is circular, because
+  `tHarmony` is DERIVED from the notes, so pairing bars by their derived harmony preferentially
+  selects identical bars. **There is no clean key available.** This is the same confound that closed
+  row A2 and caps row A4 (§5.3: 57.1% of qualifying spans rest on a template fit <= 0.667), now
+  reached from a third direction.
+* **The "tiling subset" does not select the texture it names.** It selects a constant NOTE-VALUE
+  stream. BWV 869 — 30.3% of the pairs — is eight straight quavers of a freely composed continuo
+  line, not a running invariant figure; BWV 896 likewise. Meanwhile BWV 848, which genuinely tiles
+  (bars 2-5 are literally `[78,73,78,73,78,73]` transposed), is EXCLUDED at 0.53, because it tiles
+  for two-thirds of its length and a whole-movement filter cannot see that. A per-SECTION filter is
+  what the question needs.
+* **The threshold is a knife-edge, and the earlier "plateau" claim was an artefact of sampling it
+  only at 0.5/0.6/0.7/0.8/0.9.** A fine sweep moves the headline **-14.5 / +4.5 points** for a
+  +-0.03 move, with an 11.2-point jump at 0.68 caused by dropping ONE movement; at the largest
+  natural break in the distribution (~0.62) the answer is recomposed 0.569 against note count 0.365,
+  a materially different picture. The WTC-49 control genuinely is flat, and that flatness was
+  wrongly generalised onto the prelude slice.
+* **`rhythm` at 0.4% is near-tautological**: 77.1% of root-matched pairs are modal-vs-modal by
+  construction, because the subset is selected BY rhythm invariance.
+
+**Verdict: row A8 is BLOCKED, not answered, and what blocks it is the chord-identification layer.**
+The architectural gap is real — §5.4 closed the figure layer independently of any of this — but it
+cannot be *characterised* against a harmony column that names 3.88 chords per bar and whose
+downbeat sample carries a lift of 0.97. The two candidate targets are therefore not alternatives:
+**the chord layer is the prerequisite of the architectural one.** That is a scheduling fact this
+document did not have, and it was bought by a refuted measurement rather than by argument.
+
+**Seventh premise refuted by measuring it first, and the third that was mine — the first, though,
+that was refuted by a null I should have taken myself and did not.**
 
 ---
 
