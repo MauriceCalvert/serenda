@@ -1,0 +1,27 @@
+### BWV 773  (id 1349)
+metre 4/4 | 27 bars | 717 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 415 slots | 415 filled | occupancy 1.0 | longest gap 0 @ 0.125
+
+STREAMS
+  6472       C4-C6    24st  374 notes
+  6473       C2-C5    36st  343 notes
+
+CURRENCY
+  16th x541 | 0.0208 x64 | 8th x41 | 0.0417 x33 | d-8th x14 | 0.3125 x12 | 32nd x10 | whole x2
+
+TEXTURE
+  crossings 1 | dovetail 344
+  doubling  none
+
+LANDMARKS
+  climax  C6 b8 (6472)
+  nadir   C2 b25 (6473)
+
+RECURRENCE (6 bar pairs)
+  exchanged  b4~b14[-17,+7] b5~b15[-17,+7] b6~b16[-17,+7] b7~b17[-17,+7] b8~b18[-17,+7] b10~b20[-17,+7]
+
+HYGIENE
+  rare duration 'whole' (2x)

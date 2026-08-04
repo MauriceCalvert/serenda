@@ -813,34 +813,37 @@ gains a dance, and would then reject a genre the corpus holds.
 
 ---
 
-## 15a. The committed-dossier convention (2026-08-02, ruled)
+## 15a. The committed-dossier convention (2026-08-02, ruled; re-homed 2026-08-04)
 
 The old `docs/Tier3_Design/<name>_analysis/` folders were deleted with the corpus rebuild
 because every number in them addressed the retired `bach.db`, and nothing replaced them —
 so `dossier.py --out` pointed at a path the operator invented each time and a committed
 result had no convention at all. This is that convention.
 
-**Where.** `docs/Tier3_Design/<slice>_analysis/`, one folder per SLICE, named as the slice
-is addressed (`wtc_preludes_analysis/`, not `bwv846_869_analysis/`).
+**Where.** `data/mined/<slice>/`, flat beside the run's other artefacts (operator ruling
+2026-08-04: a dossier is DATA from the analysis and lives with the analysis's data). The
+first cut of this convention put the pairs in `docs/Tier3_Design/<slice>_analysis/`; that
+split one run's claim across two trees — the prose in `docs/`, the stamp that dates it in
+`data/` — and the operator ended it: `docs/` holds method, `data/mined/` holds everything
+a run produces.
 
 **What.** The PROSE and the structured return, and nothing else: `<kind>_dossier.md` +
-`<kind>_result.json`. The data those describe lives one directory away, in
-`data/mined/<slice>/`, under the same slice name.
+`<kind>_result.json`, in the same directory as the digests, grammars and
+`provenance.json` they describe.
 
 **One pair per WORKFLOW, `<kind>_` prefixed, where the depth ran more than one.** Only
 `structure` depth runs a single workflow; `grammar` and `full` run `opening.js` AND
 `form.js`, and each returns its own result against its own contract — so a single
 `dossier.md` cannot hold both without discarding one or fusing two schemas the contract
 validates separately. Those folders carry `opening_dossier.md` + `opening_result.json` and
-`form_dossier.md` + `form_result.json`. First applied by `inventions_analysis/` (2026-08-02).
+`form_dossier.md` + `form_result.json`. First applied to the inventions slice (2026-08-02;
+re-homed into `data/mined/inventions/` 2026-08-04).
 
-**The folder no longer copies `args.json` or `corpus_stamp.json`.** It did for one day. The
-2026-08-02 ruling — *all data in and out of the analysis pipeline lives together in
-`data/mined/[slice]`* — gave the slice's data a committed home carrying both the payload and
-`provenance.json` (the slice as a QUERY, the corpus stamp, the ids it resolved to). Copying
-them here would be a second source of truth able to drift from the first (L017), and drift is
-exactly what the stamp exists to prevent: two stamps that disagree are worse than one stamp
-somewhere else.
+**Nothing is copied.** The pair sits in the directory that already carries `args.json` and
+`provenance.json` (the slice as a QUERY, the corpus stamp, the ids it resolved to), so there
+is no second folder to keep in sync and no stamp to duplicate (L017). The 2026-08-04 re-home
+closed the last gap: the earlier `docs/`-side folder held the claim one tree away from the
+stamp that dates it.
 
 **The stamp requirement itself is unchanged and load-bearing.** *A committed dossier is a
 claim about a corpus GENERATION*, its movement ids do not survive a rebuild (#0226), and a
@@ -849,11 +852,11 @@ to be deleted rather than repointed. What changed is WHERE the date lives: a dos
 `data/mined/<slice>/provenance.json` is missing, or whose stamp does not match the corpus in
 front of you, is **stale by construction**; re-run rather than re-read it.
 
-A slice's data -- digests, payload, discovery, decorated set, mined grammars -- all lives
-in `data/mined/<slice>/`, committed. `run.json` is the run's own self-describing record and
-`provenance.json` dates the set: the slice as a QUERY, the corpus stamp, and the ids it
-resolved to. Because that directory carries the stamp, the dossier folder does NOT duplicate
-`args.json`/`corpus_stamp.json` -- it points at the slice's data directory instead (L017).
+A slice's data -- digests, payload, discovery, decorated set, mined grammars, dossier +
+result pairs -- all lives in `data/mined/<slice>/`, committed. `run.json` is the run's own
+self-describing record and `provenance.json` dates the set: the slice as a QUERY, the corpus
+stamp, and the ids it resolved to. The dossier pair is dated by the `provenance.json` beside
+it: one stamp, one directory (L017).
 
 ---
 

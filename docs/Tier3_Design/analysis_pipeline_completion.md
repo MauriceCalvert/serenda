@@ -188,7 +188,8 @@ are thinner than the spec claims.
 3. **There is no committed-dossier convention.** The `<name>_analysis/` folders were deleted
    with the corpus rebuild because every number in them addressed the retired `bach.db`. A
    committed result is a claim about a corpus generation and needs a corpus stamp to stay true.
-   *Small, but needs a decision on where dossiers live and what stamps them.*
+   *RESOLVED: §15a — ruled 2026-08-02, re-homed 2026-08-04 into `data/mined/<slice>/`,
+   stamped by the `provenance.json` beside it.*
 
 ---
 

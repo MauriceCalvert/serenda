@@ -1,7 +1,7 @@
 {
   "workset": "inventions",
   "label": "inventions",
-  "repo_root": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions",
+  "repo_root": "D:\\projects\\Barok\\barok\\source\\serenda",
   "db": "canonical.db",
   "nums": [
     8,
@@ -9,16 +9,16 @@
     13,
     16,
     18,
-    1362,
-    1363,
-    1364,
-    1366,
-    1367,
-    1369,
-    1371,
-    1372,
-    1373,
-    1376
+    1348,
+    1349,
+    1350,
+    1352,
+    1353,
+    1355,
+    1357,
+    1358,
+    1359,
+    1362
   ],
   "feats": [
     {
@@ -142,7 +142,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1362,
+      "n": 1348,
       "key": "C",
       "mode": "major",
       "key_auth": "catalogue",
@@ -166,7 +166,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1363,
+      "n": 1349,
       "key": "C",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -190,7 +190,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1364,
+      "n": 1350,
       "key": "D",
       "mode": "major",
       "key_auth": "catalogue",
@@ -214,7 +214,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1366,
+      "n": 1352,
       "key": "D#",
       "mode": "major",
       "key_auth": "catalogue",
@@ -238,7 +238,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1367,
+      "n": 1353,
       "key": "E",
       "mode": "major",
       "key_auth": "catalogue",
@@ -262,7 +262,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1369,
+      "n": 1355,
       "key": "F",
       "mode": "major",
       "key_auth": "catalogue",
@@ -286,7 +286,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1371,
+      "n": 1357,
       "key": "G",
       "mode": "major",
       "key_auth": "catalogue",
@@ -310,7 +310,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1372,
+      "n": 1358,
       "key": "G",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -334,7 +334,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1373,
+      "n": 1359,
       "key": "A",
       "mode": "major",
       "key_auth": "catalogue",
@@ -358,7 +358,7 @@
       "work_genre": "invention"
     },
     {
-      "n": 1376,
+      "n": 1362,
       "key": "B",
       "mode": "minor",
       "key_auth": "catalogue",
@@ -383,54 +383,54 @@
     }
   ],
   "opening_notes": {
-    "8": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\8.note",
-    "9": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\9.note",
-    "13": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\13.note",
-    "16": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\16.note",
-    "18": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\18.note",
-    "1362": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1362.note",
-    "1363": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1363.note",
-    "1364": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1364.note",
-    "1366": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1366.note",
-    "1367": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1367.note",
-    "1369": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1369.note",
-    "1371": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1371.note",
-    "1372": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1372.note",
-    "1373": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1373.note",
-    "1376": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\opening\\1376.note"
+    "8": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\8.note",
+    "9": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\9.note",
+    "13": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\13.note",
+    "16": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\16.note",
+    "18": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\18.note",
+    "1348": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1348.note",
+    "1349": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1349.note",
+    "1350": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1350.note",
+    "1352": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1352.note",
+    "1353": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1353.note",
+    "1355": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1355.note",
+    "1357": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1357.note",
+    "1358": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1358.note",
+    "1359": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1359.note",
+    "1362": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\opening\\1362.note"
   },
   "form_digests": {
-    "8": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\8.txt",
-    "9": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\9.txt",
-    "13": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\13.txt",
-    "16": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\16.txt",
-    "18": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\18.txt",
-    "1362": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1362.txt",
-    "1363": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1363.txt",
-    "1364": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1364.txt",
-    "1366": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1366.txt",
-    "1367": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1367.txt",
-    "1369": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1369.txt",
-    "1371": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1371.txt",
-    "1372": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1372.txt",
-    "1373": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1373.txt",
-    "1376": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\form\\1376.txt"
+    "8": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\8.txt",
+    "9": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\9.txt",
+    "13": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\13.txt",
+    "16": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\16.txt",
+    "18": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\18.txt",
+    "1348": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1348.txt",
+    "1349": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1349.txt",
+    "1350": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1350.txt",
+    "1352": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1352.txt",
+    "1353": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1353.txt",
+    "1355": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1355.txt",
+    "1357": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1357.txt",
+    "1358": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1358.txt",
+    "1359": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1359.txt",
+    "1362": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\form\\1362.txt"
   },
   "tier2_reports": {
-    "8": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\8.txt",
-    "9": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\9.txt",
-    "13": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\13.txt",
-    "16": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\16.txt",
-    "18": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\18.txt",
-    "1362": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1362.txt",
-    "1363": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1363.txt",
-    "1364": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1364.txt",
-    "1366": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1366.txt",
-    "1367": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1367.txt",
-    "1369": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1369.txt",
-    "1371": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1371.txt",
-    "1372": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1372.txt",
-    "1373": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1373.txt",
-    "1376": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\banalyse-inventions\\data\\mined\\inventions\\payload\\tier2\\1376.txt"
+    "8": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\8.txt",
+    "9": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\9.txt",
+    "13": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\13.txt",
+    "16": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\16.txt",
+    "18": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\18.txt",
+    "1348": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1348.txt",
+    "1349": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1349.txt",
+    "1350": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1350.txt",
+    "1352": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1352.txt",
+    "1353": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1353.txt",
+    "1355": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1355.txt",
+    "1357": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1357.txt",
+    "1358": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1358.txt",
+    "1359": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1359.txt",
+    "1362": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\payload\\tier2\\1362.txt"
   }
 }

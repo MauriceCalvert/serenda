@@ -1,0 +1,1195 @@
+{
+ "profiles": [
+  {
+   "num": 8,
+   "home_key": "Am",
+   "mode": "minor",
+   "metre_feel": "4/4 with a motoric, unbroken 16th surface, but the operative period is the HALF-BAR: harmony changes and the hands swap roles every two beats. Opens off the beat (16th-rest anacrusis); dotted-8th peaks give a written agogic accent at each half-bar seam; harmonic rhythm doubles to the quarter in bars 5-6.",
+   "head_gesture": "After a 16th rest the RH vaults up through the tonic triad in 16ths (fifth to root to third), dips a step, then oscillates the same wave over dominant harmony, landing on an 8th; beneath it the LH strikes a rising tonic octave in 8ths and sinks to the leading tone. At the half-bar the roles inverte: the LH seizes the 16th wave an octave below, the RH switches to leaping 8ths outlining a dominant-seventh arpeggio. Contour: leap-leap ascent, then narrow oscillation around chord tones; entirely triadic, no scale-run.",
+   "voice_relationship": "Strict imitation at a two-beat (half-bar) lag, RH leading: the bass answers the subject verbatim an octave-plus below from bar 1 beat 3, and thereafter the hands trade the 16th carrier every half bar in a continuous carrier-swap dialogue. The off-duty hand always counters in leaping 8th-note broken chords \u2014 complementary rhythm, the two voices never run 16ths simultaneously. (The guide's imit:null undersells this; the imitation is literal and immediate.)",
+   "rhythmic_currency": "Perpetual 16ths as a single shared carrier handed between the voices at every half-bar; the resting voice counters in leaping 8ths, so the composite surface is a gapless 16th lattice. No held pedal: the ped flag reflects within-figure axis-tone re-striking \u2014 each four-16th cell returns to its anchor chord tone at a quarter-note period (subject re-strikes its low tone at 16ths 1 and 5; sequence cells re-strike their top tone every other 16th). Dotted-8th peak notes punctuate the sequence rungs.",
+   "figuration_cells": [
+    "Arpeggio-wave subject head: 16th broken-triad ascent (two rising leaps) capped by a step down, then a narrow oscillation re-striking the starting chord tone -- chord-outlining carrier, closes onto an 8th one step below its last 16th, which is exactly where the hands swap",
+    "Return-note oscillation: four 16ths alternating a twice-struck upper axis tone with descending chord tones beneath it (high-a-high-b, b below a) -- prolongs one harmony and is the engine of the sequential bars",
+    "Chordal-leap counter in 8ths: octave strike then broken-chord leaps (including full seventh-chord outlines) in even 8ths -- the accompanying hand's counterpoint whenever the other carries the 16ths",
+    "Vault-to-peak sequence link: the 16th line leaps up a fourth-to-sixth onto a dotted-8th peak, then restarts the return-note cell a step lower; successive peaks descend by step across half-bars, audibly ruling the sequence's descent",
+    "Cadence-approach scalar turn: at the extract's edge the bass abandons leaps for a conjunct 16th ascent with neighbour turn -- the first stepwise run of the piece, signalling drive toward an arrival"
+   ],
+   "bass_character": "Arpeggiated/leaping throughout (79% leaps, corroborated): rising-octave strikes and broken-chord 8ths when countering, literal 16th subject statements when carrying; roots planted at each half-bar harmony change so the bass IS the harmonic rhythm. No walking motion, no sustained pedal; the only conjunct motion is the scalar turn entering in bar 6.",
+   "harmonic_opening": "Bars 1-2: strict i-V7-i oscillation at half-bar period in A minor (tonic arpeggio vs dominant-seventh arpeggio; bass rising octave A then leading-tone neighbour). Bars 3-4: descending-fifths Fortspinnung A(with added seventh)->Dm->G(7)->C at half-bar harmonic rhythm, turning toward the relative major. Bars 5-6: the circle re-runs compressed to quarter-note harmonic rhythm (Am-Dm-G-C then F-Dm-G-C). No cadence completes within the extract -- it breaks off mid-drive toward C.",
+   "distinctive_features": [
+    "Tightest imitation period in the set: subject and octave-lower answer overlap at a TWO-BEAT lag from bar 1, so the 16th carrier changes hands every half bar -- the swap is part of the subject's own design, not an episode device",
+    "Both voices are almost purely triadic: broken-chord figuration carries melody, counterpoint AND harmony; stepwise motion exists only at figure boundaries until a scalar bass turn appears at the extract's edge",
+    "Two-bar i/V7 pendulum then one long descending-fifths engine whose harmonic rhythm accelerates from half-bar to quarter (bars 3-4 vs 5-6), aimed at the relative major",
+    "Sequence rungs are flagged by dotted-8th peak notes that themselves descend by step across half-bars (F5-E5-D5-C5), a written-out accent tracing the sequence's staircase"
+   ],
+   "texture_label": "Half-bar carrier-swap arpeggio invention: strict two-beat imitation, perpetual 16th broken-chord subject against leaping 8th broken-chord counter, complementary rhythm throughout."
+  },
+  {
+   "num": 9,
+   "home_key": "A#",
+   "mode": "major",
+   "metre_feel": "4/4 with a firm half-bar (2+2) module: turn-limb on beats 1-2, leap-limb on beats 3-4, and from bar 7 the hands swap carrier at every half-bar. Harmonic rhythm is one chord per bar; no anacrusis -- the upper voice enters after an eighth-rest inside beat 1.",
+   "head_gesture": "After an eighth-rest the upper voice rises through a 16th pair into a five-note neighbour-turn on beat 2 (16th-16th closing on an 8th), then launches four detached 8ths zigzagging up through the tonic triad to the upper octave on beats 3-4. Beneath it the bass strikes detached quarters: downbeat tonic, octave drop, then rising triad outline. A two-limbed gesture -- stepwise 16th turn fused to a wide leaping arpeggio, one limb per half-bar.",
+   "voice_relationship": "Upper voice leads alone with the subject for six bars over a non-thematic punctuating quarter bass -- no imitation at the opening (imit correctly null). Bar 7 flips the roles: the bass makes its first thematic entry with the turn-cell at the lower octave (not a fifth-answer), and thereafter the hands trade the cell every half-bar -- one carrying 16ths while the other holds a quarter -- a strict carrier-swap dialogue using both prograde and mirrored forms, converging briefly in simultaneous contrary-motion 16ths at the bar-10 cadence.",
+   "rhythmic_currency": "16ths in bar-length cells: each of bars 1-6 is a half-bar of 16th turn-work plus a half-bar of detached 8th leaps; from bar 7 a strict half-bar antiphon of 16th turn against held quarter. Bass keeps detached quarters and half-note downbeats until it joins the 16th traffic at bar 7. Recurring A# bass anchor re-struck roughly once per bar through bars 1-5 (the ped=1) beneath the moving harmony.",
+   "figuration_cells": [
+    "Head limb A: a rising 16th pair feeding a five-note neighbour-turn (up a step, back, oscillate) that closes on an 8th -- states a stepwise third-span of the local chord",
+    "Head limb B: four detached 8ths zigzagging through the local triad in alternating leaps (up a 5th-6th, down a 3rd-4th), spanning an octave-plus -- compound-melody registral throw",
+    "Dialogue cell: the five-note 16th turn detached from the head and traded between hands each half-bar, in both prograde and mirror-inverted contour, against a held quarter in the other voice",
+    "Bass punctuation: detached quarters outlining the triad upward after an octave-drop downbeat anchor -- harmonic scaffolding, never thematic until bar 7",
+    "Cadence convergence: both voices simultaneously in 16th neighbour-runs in contrary motion, funnelling into the cadential bass fall"
+   ],
+   "bass_character": "Detached and leap-heavy (bassleap .52): octave drops and rising triad outlines in quarters, anchored by a quasi-pedal re-striking of the tonic A# through bars 1-5, with half-note downbeats on alternate bars. From bar 7 it turns fully figural -- alternating 16th turn-cells with held quarters as an equal partner -- and closes the extract with a falling F-triad arpeggio in 8ths under the cadence.",
+   "harmonic_opening": "Tonic triad arpeggiated (bar 1); the flattened 7th (spelt G#) enters already in bar 2, making a dominant-7th-of-the-subdominant over the re-struck tonic bass, resolving to the subdominant D# chord in bar 3 (relative-minor colour bar 4) -- subdominant before dominant. F7 (dominant 7th) occupies bars 5-6. Bars 7-9 run a three-bar step-descending exchange sequence (upper quarters D5-C5-A#4) that funnels into an authentic cadence tonicising the dominant F at bar 10; the extract ends as the turn-cell dialogue restarts in F.",
+   "distinctive_features": [
+    "Six consecutive one-bar statements of the same two-limbed cell open the piece (bars 1-6), re-harmonised rather than rote-transposed -- tonic, dominant-of-subdominant, subdominant, dominant-7th -- all over a bass that keeps re-striking the tonic",
+    "Texture flip at bar 7: the 16th turn migrates to the bass (first and only thematic bass entry in the extract, at the octave, no fifth-answer) and the hands trade it every half-bar against held quarters, prograde vs inverted -- a mirror dialogue",
+    "The dialogue rides a stepwise descending sequence (held upper quarters falling D-C-A# across bars 7-9) that collapses into simultaneous contrary-motion 16ths and an authentic cadence in the dominant at bar 10 -- the extract's one cadence",
+    "Subdominant feint before the dominant: the flat-7 appears within one bar of the opening, tonicising the subdominant over the tonic bass anchor before any dominant arrives"
+   ],
+   "texture_label": "Two-limbed figural monody over punctuating quarter bass, flipping at bar 7 into half-bar antiphonal turn-cell exchange"
+  },
+  {
+   "num": 13,
+   "home_key": "Dm",
+   "mode": "minor",
+   "metre_feel": "3/8 felt one-in-a-bar: six 16ths fill each bar as a single sweep, with clear two-bar phrase units (subject = 2 bars) and a light dance lilt.",
+   "head_gesture": "Bar 1 is a solo unaccompanied treble line: six conjunct 16ths ascending stepwise from the tonic through a minor-sixth span to the lowered 6th degree, one note per 16th, no upbeat, filling the whole bar. Bar 2 completes the head with a downward diminished-7th plunge onto the leading tone, an immediate rebound, and a conjunct 16th descent. Pure monophony until bar 3.",
+   "voice_relationship": "Strictly imitative, treble leads. Treble states the two-bar subject alone (bars 1-2); bass answers at the octave below (bars 3-4) under a new counter-voice of rising chordal 8ths; bars 5-6 the material inverts \u2014 treble restates the subject an octave higher while the bass takes the 8th-note arpeggio counter (invertible counterpoint at the octave, an immediate carrier swap). From bar 11 both hands run parallel 16ths in a sequential episode.",
+   "rhythmic_currency": "16ths are the sole currency of the subject voice (guide run 0.781); the counter-voice moves in chordal 8ths during statements; bars 11-14 both voices converge on continuous 16ths; the only longer value is a single held quarter (suspension) at bar 14.",
+   "figuration_cells": [
+    "Scale-run cell: six conjunct 16ths climbing stepwise through a sixth, one whole bar per sweep \u2014 the subject head, recycled verbatim as episode material.",
+    "Dive-and-rebound cell: a downward diminished-7th leap onto the leading tone, instant rebound to the note quitted, then conjunct 16th descent \u2014 the subject's second limb.",
+    "Triad-stack counter: three rising 8ths outlining one chord (tonic triad or diminished 7th), one chord tone per beat, set against the running 16th subject.",
+    "Turn-and-climb episode cell: a dip of a third to a lower neighbour then conjunct 16th re-ascent, six notes per bar, sequenced down by step in two-bar units with the hands exchanging roles.",
+    "Suspension sigh: a note held a full quarter across the barline, dissonant over the moving bass, resolving down by step \u2014 the extract's one rhythmic brake."
+   ],
+   "bass_character": "Dual-mode. During statements the bass IS the running-16th subject or the rising chordal 8ths (arpeggiated). In the episode (bars 7-10) it alternates octave-leap anchor 8ths (low note, its octave, back down \u2014 a leaping pedal on successive roots) with conjunct ascents; from bar 11 it runs full stepwise 16th scales up and down. Net predominance of step (guide bassstep 0.649) despite the structural octave leaps.",
+   "harmonic_opening": "Bars 1-2 outline i melodically (scale to the b6, dim-7th drop to the leading tone). Bars 3-6 alternate i and vii-dim-7 in whole-bar harmonic rhythm, the diminished 7th split between voices (leading tone in one hand, dim-triad 8ths in the other), stated twice via the invertible swap. Bars 7-10 are a sequential Fortspinnung episode, the two-bar model repeated a step lower (roots stepping down D to C), with C-naturals steering toward the relative major F. Bars 11-14 sequence a second two-bar model down a step, and the extract ends mid-phrase on a held b6 suspension resolving to 5 over a descending scalar bass \u2014 no cadence completes within the extract.",
+   "distinctive_features": [
+    "The subject is essentially a pure scale plus one dramatic interval: a whole-bar conjunct 16th ascent answered by a diminished-7th plunge \u2014 scale-and-dive is the entire melodic DNA; the running voice contains almost no arpeggio figuration.",
+    "The diminished 7th is structural, not decorative: bars 3-6 alternate i and vii-dim-7 in whole-bar harmonic rhythm, the chord assembled across both hands.",
+    "Invertible counterpoint arrives immediately \u2014 bars 5-6 are bars 3-4 with the hands exchanged (subject up an octave, triadic counter dropped to the bass), before any episode.",
+    "Episode bass rides octave-leap anchor notes (a leaping pedal on D, then C, stepping down with the sequence) under a treble built from the subject's own scale-run \u2014 the guide's ped=1 flag is this octave oscillation, not a sustained tone."
+   ],
+   "texture_label": "Octave-imitative two-part invention: scale-run subject with invertible triadic counter, driving into stepwise-sequenced Fortspinnung episodes."
+  },
+  {
+   "num": 16,
+   "home_key": "Em",
+   "mode": "minor",
+   "metre_feel": "4/4 with a firm half-bar harmonic pulse: continuous 16th motion, strong beats (1 and 3) stamped by 32nd mordent cells or dotted-8th arrivals, harmonies changing every half bar through the sequence.",
+   "head_gesture": "Bar 1 opens with a 32nd-note mordent cell (note-lower-neighbour-note) on the tonic stated LOW in the bass, punctuated by an octave drop; the treble immediately unfolds the subject's tail \u2014 six 16ths descending stepwise through a fifth with one returning neighbour (5-4-3-2-3-1 contour) \u2014 then ladders upward through successive mordent cells on 5th and octave, reaching the upper register by bar's end while the bass imitates the descending tail. Ornament-saturated, both hands in dialogue from the first half-bar.",
+   "voice_relationship": "Close-imitative, co-equal dialogue at HALF-BAR distance (mechanical imit=null misses it): the bass states the mordent head, the treble answers with the scalar tail, the bass echoes that tail a half-bar later; the exchange repeats transposed in every bar. Neither hand accompanies \u2014 both carry subject material \u2014 though the treble holds the ornamental high ground (mordent ladders, trill) while the bass adds octave-drop punctuation. In bars 5-6 the dialogue relaxes into both hands running parallel descending scales.",
+   "rhythmic_currency": "16th notes are the flow currency; 32nds appear only inside ornament cells (mordents, one written-out trill), so the mechanical '32nd' reading is ornamental, not a run currency. Punctuating 8ths (bass octave drops) and dotted-8th arrivals mark harmony changes. No sustained pedal: the recurrent tonic/root reiterations are the bass's stated-then-dropped octaves at each half-bar harmony change, not a held axis tone.",
+   "figuration_cells": [
+    "Mordent cell: 32nd note-lower-neighbour-note closing onto a longer note; accents structural tones, opens the piece, and stamps nearly every subject entry and register shift",
+    "Scalar tail: six 16ths descending stepwise through a fifth with one returning neighbour before the final drop (5-4-3-2-3-1 contour); the principal imitated cell, transposed down the fifths cycle each half-bar",
+    "Octave-drop punctuation: bass states the current root in 8ths then drops it an octave; registral punctuation articulating the half-bar harmonic rhythm",
+    "Written-out trill: 32nd main-upper-note alternation resolving down by step; cadential tension figure closing the dominant bar",
+    "Scale run: continuous stepwise 16th descent spanning an octave-plus, both hands descending in near-parallel; connective episode material dissolving the sequence"
+   ],
+   "bass_character": "A true contrapuntal voice, not continuo: it states the head mordent, imitates the scalar tail in strict half-bar answer, punctuates each harmony with root-plus-octave-drop 8ths, then walks down in stepwise 16ths (dotted-8th initiations) during the sequence. Mixed motion (step 0.64 / leap 0.36) \u2014 the leaps are almost all the structural octave drops; the melodic substance is stepwise.",
+   "harmonic_opening": "Tonic E minor planted by the mordent-on-tonic and octave drop (bar 1); bar 2 restates the entire complex on the dominant B, closed by a written-out trill \u2014 a half-close gesture on V. Bars 3-5 then launch a textbook diatonic descending-fifths Fortspinnung, Em - Am - D - G - C - (toward B/Em), one harmony per half-bar, the tail cell sequencing down the cycle in both hands. No full cadence inside the extract; the trill on V is the only articulation.",
+   "distinctive_features": [
+    "Mordent saturation: the 32nd mordent cell opens the piece IN THE BASS and stamps almost every entry and arrival; the '32nd currency' of the mechanical profile is entirely this ornament, never a run",
+    "Half-bar stretto-like exchange: the scalar tail is imitated between hands at only a half-bar delay from bar 1 \u2014 compressed dialogue, not the usual one-bar invention answer; the mechanical imit=null is contradicted by the notes",
+    "Long diatonic descending-fifths Fortspinnung (Em-Am-D-G-C...) at one harmony per half-bar, carried by the same sequenced tail cell \u2014 an unusually sustained circle run for an invention opening",
+    "Bass octave-drop punctuation: each new root is stated then dropped an octave in 8ths, giving the harmonic rhythm a registral stamp independent of the melodic lines"
+   ],
+   "texture_label": "Ornament-saturated close-imitative two-part dialogue: mordent-stamped subject exchanged at half-bar over a descending-fifths Fortspinnung"
+  },
+  {
+   "num": 18,
+   "home_key": "F",
+   "mode": "minor",
+   "metre_feel": "3/4 with unbroken 16th subdivision; no anacrusis. Each subject bar has a launch(beat 1)-flow(beat 2)-arrival(beat 3) shape, the long note landing on beat 3; bars pair into two-bar tonic-dominant units (statement bars 1-2, counter-statement bars 5-6) separated by one-bar scalar links.",
+   "head_gesture": "Bar 1 treble: a four-note conjunct 16th descent from the dominant degree (a falling 'sigh'), easing into two 8ths (neighbour-return then step down), then a wide expressive upward leap of a sixth onto a held quarter on the flat sixth degree at beat 3 -- a decelerating, lament-affect arch (16ths -> 8ths -> quarter). Simultaneously the bass answers with an upward octave leap in longer values and flowing 16ths: both voices are thematic from the first onset; there is no solo exposition.",
+   "voice_relationship": "Not delay-imitation: simultaneous double counterpoint. RH states the cantabile subject while LH states a running 16th countersubject in the same bar; bar 2 sequences the pair onto the dominant; bar 3 is a both-hands ascending 16th link. Bars 5-7 then invert the entire complex at the octave -- subject migrates to the bass (one octave below its bar-1 pitch level, 4-bar delay), countersubject to the treble, and the bar-3 link returns with hands exchanged in bar 7. The guide's imit=3 reflects these octave voice-exchanges, not a fugato answer. RH leads.",
+   "rhythmic_currency": "16th note, sustained by strict complementary rhythm: whenever one voice holds its longer values (paired 8ths, dotted 8th, the beat-3 quarter) the other runs 16ths, so the pulse never stops (~77% of onsets are 16ths). The subject itself is a written-out deceleration (four 16ths, two 8ths, one quarter); the countersubject is the reverse (two longer leaping notes, then continuous 16ths). Tonic F recurs as the bass anchor at roughly 3-4 bar period (bar 1 downbeat octave, bar 4 downbeat held quarter -- the longest bass note -- bar 8 region) rather than as a sustained pedal point.",
+   "figuration_cells": [
+    "Sigh-descent head: four conjunct descending 16ths from the fifth degree into paired 8ths (upper-neighbour return, then a falling step), decelerating onto a held long note reached by an upward sixth leap; thematic head with built-in ritardando rhythm.",
+    "Leap-and-turn countersubject: an upward octave leap in longer values (8th + dotted 8th), then a 16th turn about the upper neighbour (up-step, back, down) unwinding into a conjunct 16th descent through a fourth; keeps the pulse alive under the subject's held note.",
+    "Scalar link (tirata): an unbroken conjunct 16th ascent spanning a sixth-to-seventh across the whole bar, both hands in similar motion; connective ramp between statements (bars 3, 4, 7).",
+    "Turning descent chain: continuous 16ths oscillating about a tone with lower-neighbour returns, arching up a third then unwinding stepwise down through a fifth; elaborated descent that fills a bar over the held tonic bass (bar 4 RH).",
+    "Crest-and-fall continuation: after the held note, a 16th rebound to the upper neighbour cresting on the local high point, then a stepwise fall through a fourth into the next long note; the subject's tail as it sequences (bars 5-6 treble)."
+   ],
+   "bass_character": "Fully melodic, contrapuntally equal: overwhelmingly stepwise 16th motion (bassstep 0.82) carrying the countersubject and, from bar 5, the subject itself. Punctuation comes from the opening upward octave leap and rare held quarters (the bar-4 downbeat tonic anchor). No walking-harmonic bass, no arpeggiation, no sustained pedal -- the left hand is a second soprano-quality line an octave down, climbing as high as Bb4 in the bar-7 exchange.",
+   "harmonic_opening": "i (F minor, bass octave on the tonic) through bar 1 -> V7 in bar 2 (sequenced statement, raised 6th/7th degrees supplying leading-tone colour) -> the dominant resolves across bar 3's rising both-hands link into a tonic prolongation over the held bass tonic in bar 4 -> the same i-V pair restated with voices exchanged (bars 5-6) -> rising link (bar 7) -> tonic arrival at bar 8 where the next unit begins. Harmonic rhythm is essentially one harmony per bar; no tonicisation away from F minor and no cadence inside the extract -- just the paired i/V alternation of statement and counter-statement.",
+   "distinctive_features": [
+    "Both voices are thematic from the first 16th -- subject and countersubject sound together in bar 1 with no unaccompanied exposition, and the entire two-bar complex is then inverted at the octave (bars 5-7): invertible counterpoint is the opening's structural principle, not an incidental device.",
+    "Lament affect rare among the inventions: a decelerating sigh-subject (16ths -> 8ths -> held quarter) whose emotional peak is an upward sixth leap onto the flat sixth degree at beat 3 of the bar.",
+    "Strict rhythmic complementarity between two reciprocal rhythmic profiles -- one voice decelerates while the other accelerates -- so the 16th currency never lapses; the hands trade these profiles wholesale rather than trading fragments.",
+    "Chromatic inflection by melodic-minor mixture: dominant bars carry raised 6th/7th degrees against the flat forms of the tonic bars, colouring the strict one-bar i/V alternation; the bass is 82% stepwise and never accompanimental."
+   ],
+   "texture_label": "Paired-statement invertible two-part counterpoint: simultaneous sigh-subject plus running 16th countersubject, voice-exchanged at the octave."
+  },
+  {
+   "num": 1348,
+   "home_key": "C",
+   "mode": "major",
+   "metre_feel": "4/4 governed by a pervasive half-bar (2-beat) module: the imitation delay, the sequence step and the harmonic rhythm all move in minims while the surface runs in 16ths; every subject entry launches off the beat after a 16th rest.",
+   "head_gesture": "A single unaccompanied line: after a 16th rest, four conjunct rising 16ths (degrees 1-4), then a changing-note fold (down a third, up a step, down a third) back to the launch degree, then two rising 8th leaps (a fifth, then a fourth) vaulting to the upper octave, capped by a lower-neighbour shake. Step-swarm then arpeggial punctuation; monophonic until the bass imitates at beat 3.25.",
+   "voice_relationship": "Strictly imitative: the left hand answers the right at the lower octave at exactly a half-bar delay, through four statements in two bars (tonic pair, then dominant-level pair, the second treble entry elided with the first answer's tail). Thereafter dialogue by carrier-swap: treble spins 16ths over a walking 8th bass in the episode (bars 3-4), then the bass seizes the full subject in 16ths (bar 5) beneath a sustained treble trill. Right hand leads; the hands are co-equal, never melody-plus-accompaniment.",
+   "rhythmic_currency": "Continuous 16ths as the single carrier, complemented by 8ths in the opposite hand in near-perfect complementary rhythm; the sub-16th values (1/24, 1/48 whole) are written-out trill realisations at phrase joints, not an independent 32nd layer. No genuine pedal or axis tone: the mechanical ped=2 hits are ornament note-repetitions, and the only held tone is one dotted bass note at the bar-4 seam.",
+   "figuration_cells": [
+    "Scale-probe head: off-beat 16th launch, four conjunct rising 16ths, then a changing-note fold (down a third, up a step, down a third) returning to the start degree -- the subject head, establishing the step currency.",
+    "Octave-vault tail: two rising 8th leaps (fifth then fourth) spanning the octave, closed by a lower-neighbour shake -- punctuates the head, converts step energy into arpeggial lift and claims the upper register.",
+    "Woven-descent spinner: leap up a fourth then conjunct descent interlaced with upper changing notes (two steps down, one back up) in 16ths, sequenced down a third each half-bar -- the episodic Fortspinnung cell (bars 3-4, inverted-contour kin of the head).",
+    "Walking counter-line: conjunct 8ths in whichever hand lacks the 16th carrier, with occasional re-anchoring drops of a sixth or octave -- harmonic support in complementary rhythm.",
+    "Written-out shake: sub-16th alternation with the lower neighbour on a held tone at a phrase joint -- ornamental punctuation, recurring at beat 4 of bars 1 and 2 and over the dominant seventh in bar 5."
+   ],
+   "bass_character": "Dual-role. As imitative partner it states the subject verbatim in 16ths at the lower octave, and alone on the dominant's dominant in bar 5. In episodes it is a walking stepwise 8th line (steps outnumber leaps roughly 2:1, matching bassstep 0.644) whose leaps are mostly re-anchoring drops of a sixth or octave after a scalar ascent. One dotted held note at the bar-4 seam; otherwise no pedal, harmonic rhythm active at the half-bar.",
+   "harmonic_opening": "Tonic-dominant alternation at the half-bar under the double exposition (tonic harmony for the tonic pair of statements, dominant harmony for the dominant-level pair). Bars 3-4: descending sequential episode (Fortspinnung stepping down a third per half-bar) over a walking bass. From bar 4 beat 2 the dominant is tonicised (its leading note enters in the bass); bar 5 prolongs the dominant-of-the-dominant seventh, its trilled seventh in the treble over the bass subject; the extract ends mid-bar 6 inside a rising sequence in the new key -- no cadence is completed within the extract.",
+   "distinctive_features": [
+    "Double exposition in two bars: four subject statements, each answered at the lower octave at exactly a half-bar delay, the third entry elided with the second's tail.",
+    "Carrier-swap co-equality: the 16th current changes hands mid-extract -- the bass takes the complete subject (bar 5) under a sustained treble trill, so neither hand ever settles into accompaniment.",
+    "Written-out ornament realisations: the 1/24- and 1/48-whole values are performed trills embedded in the text (beat 4 of bars 1 and 2, and bar 5); the mechanical currency 0.0208 and ped=2 are these shakes, not a real 32nd layer or pedal.",
+    "Dominant tonicisation already under way by bar 4 (leading-note of the fifth in the bass) yet the extract cuts mid-bar 6 before any cadence -- the opening is all exposition and spin, zero punctuation."
+   ],
+   "texture_label": "Strict two-voice imitative invention: octave answer at half-bar delay, complementary 16th/8th counterpoint with hand-swapped carrier."
+  },
+  {
+   "num": 1349,
+   "home_key": "Cm",
+   "mode": "minor",
+   "metre_feel": "4/4 with an unbroken even-16th surface; every entry launches off an eighth rest onto the second half of beat 1, so the line runs offbeat-to-downbeat across the bar; written-out trills in 32nd values punctuate the two-bar phrase ends.",
+   "head_gesture": "Solo treble, monophonic for two full bars. Bar 1 is one unbroken 14-note 16th sweep in three waves: a conjunct rise from the tonic decorated by a lower-neighbour dip (up through a minor third), a drop of a sixth to a second conjunct wave that arches over the flattened seventh degree, then a leap up nearly an octave to the bar's peak followed by a stepwise fall back to the starting register. Contour: rise, drop-and-arch, peak-and-descend \u2014 an M-shaped double arch entirely in even 16ths.",
+   "voice_relationship": "Strict imitation: a canon at the octave at two bars' distance, treble as dux, bass as comes entering at bar 3 (same eighth-rest pickup) one octave below and replicating the treble literally \u2014 including the treble's bars 3-4 continuation, which the bass restates in bars 5-6. Right hand leads throughout the extract; the two voices are co-equal melodic lines, never melody-plus-accompaniment.",
+   "rhythmic_currency": "Even 16ths (0.0625) are the near-exclusive currency; eighth notes appear only as agogic anchors in the countersubject. The smallest values (0.0417/0.0208 triplet-32nds and paired 0.03125 duplet-32nds) occur solely inside written-out trills and their two-note suffix turns at phrase ends \u2014 ornament, not free figuration.",
+   "figuration_cells": [
+    "Lower-neighbour launch: dip one step below the opening tone then conjunct rise through a third, even 16ths \u2014 the subject head and principal motivic tag",
+    "Scalar cascade: six to eight conjunct 16ths pouring down from a registral peak back toward the tonic register \u2014 the energy-discharge continuation",
+    "Written-out cadential shake: rapid alternation of a tone with its upper neighbour in triplet-32nds, closed by a two-note 32nd suffix turn \u2014 punctuates the end of each two-bar unit",
+    "Neighbour oscillation: X-Y-X-Y treading on two adjacent degrees in even 16ths \u2014 a link that marks time just before the trill",
+    "Register-transfer leap: after sustained conjunct motion, a single sixth-to-octave leap relocates the line to a new register where conjunct motion resumes \u2014 occurs inside the subject and in the countersubject's leaping close"
+   ],
+   "bass_character": "Not a continuo bass at all: the left hand is a fully melodic co-equal voice (the canon's comes), overwhelmingly stepwise-scalar (guide bassstep 0.902 confirmed by the notes) with only the subject's own built-in sixth/octave register-transfer leaps. No sustained pedal, no arpeggiated harmonic filler anywhere in the extract.",
+   "harmonic_opening": "Two bars of unaccompanied tonic prolongation \u2014 the solo subject outlines i with raised-leading-tone neighbours and a flat-7 inflection in its middle wave. The comes enters at the octave in the tonic (bar 3), a canonic entry, not a dominant fugal answer; over it the countersubject unfolds i with dominant-leaning colourings at the half-bar. By bars 5-6 flat-7 emphasis begins tilting toward the relative-major/subdominant region, but there is no tonicisation completed and no cadence within the extract.",
+   "distinctive_features": [
+    "Strict perpetual canon at the octave at exactly two bars' distance: the bass is a literal octave transposition of everything the treble has just played, including the countersubject \u2014 imitation at the unison-octave in the tonic, not a fifth-answer",
+    "Unusually long solo exposition: the dux runs two full bars alone before the second voice enters",
+    "The trill is composed into the subject itself (triplet-32nd shake plus suffix turn ending each two-bar phrase), so the extract's smallest note values are ornamental, never figurational",
+    "The 0.90 stepwise-bass statistic is a canon artefact \u2014 there is no harmonic bass function in the opening, only two interleaved statements of the same scalar melody"
+   ],
+   "texture_label": "Two-voice strict canon at the octave in perpetual even 16ths"
+  },
+  {
+   "num": 1350,
+   "home_key": "D",
+   "mode": "major",
+   "metre_feel": "3/8 with a light one-in-the-bar lilt; continuous 16th subdivision over 8th-note beats, and the phrase cells are anacrustic \u2014 the piece itself launches from a two-16th upbeat on beat 3 after two 8th rests.",
+   "head_gesture": "Solo treble, monophonic for two full bars: a two-sixteenth upbeat (1^-2^) launches an even-16th conjunct sawtooth ascent \u2014 three step-couplet peaks, each local summit a step higher (3^, 4^, then 5^), each relieved by a stepwise fall back toward the tonic. Pure conjunct motion, no leaps, uniform 16ths; the whole head is a single rising wave with internal oscillation.",
+   "voice_relationship": "Strictly imitative, treble leads: the bass answers the complete subject at the lower octave two bars (six 8th-beats) later, while the treble continues with a countersubject of 8ths decorated by written-out turn ornaments. After the exposition the pair becomes melody-over-drummed-pedal (bars 6-9), then carrier-swaps: the running 16ths migrate to the bass (bars 11-13) under longer treble tones, and the bass keeps the carrier through the cadence into a rising scale relay.",
+   "rhythmic_currency": "Even 16ths (0.0625) are the running currency; 8ths carry the countersubject and the pedal drumming; the finest value is a triplet-32nd (0.0208) used only for written-out mordent/turn ornaments at line-ends and cadential approaches. One quarter-note arrival marks the cadence. Dominant pedal recurrence: A struck every 8th for four bars, the lower octave falling on beat 2 of each bar.",
+   "figuration_cells": [
+    "Sawtooth step-couplet ascent: chained two-16th cells, each stepping up then yielding back, successive peaks climbing by step -- the subject's engine, wholly conjunct, opening/expository function.",
+    "Descending couplet chain: paired 16ths each falling a third or step, the pairs sequenced downward across the bar -- prolongational figuration spun over the pedal.",
+    "Written-out turn/mordent: a three-note triplet-32nd oscillation around a tone that resolves onto a longer note -- cadential and line-ending ornament, always at a phrase joint.",
+    "Octave-oscillation pedal drum: one pitch alternated with its lower octave in even 8ths, one full bar per cycle -- static harmonic anchoring under active upper figuration.",
+    "Scalar relay run: a post-cadence conjunct 16th ascent through an octave that relaunches motion in the other hand -- transitional, hands it back to the opening cell."
+   ],
+   "bass_character": "A contrapuntal equal, not a continuo: it enters bearing the full subject in stepwise 16ths, then drums an octave-oscillating dominant pedal in 8ths for four bars, walks stepwise (8ths) into the cadential zone, and finally seizes the 16th carrier itself under the treble's held notes. Mixed profile \u2014 majority stepwise (0.57) with the leaping share (0.35) almost entirely the pedal's octave oscillation, plus two brief slow-note anchors.",
+   "harmonic_opening": "Tonic prolonged through the whole octave-imitation exposition (bars 1-5, D-anchored bass with D re-struck at bar-ends); then bars 6-9 sit on a drummed dominant pedal (A) with G# entering in the figuration to tonicise the dominant \u2014 the treble spins an exactly repeated two-bar sequence above it; a cadential build (bars 10-12, bass walking up then carrying the 16ths) lands a clear cadence in A major (the dominant) at bar 13, immediately relaunched by an ascending scale relay in the bass. No interior tonic cadence \u2014 the extract's one arrival is in V.",
+   "distinctive_features": [
+    "Fully solo two-bar subject answered by strict imitation at the lower octave, the countersubject adding triplet-32nd written-out mordents -- the ornament level (0.0208) is itself thematic.",
+    "Bars 6-9 are one exact two-bar block stated twice, BOTH voices verbatim, over an octave-oscillating drummed dominant pedal -- a literal block repeat used as dominant prolongation.",
+    "Carrier swap into the cadence: the running-16th line migrates treble-to-bass for bars 11-13 while the treble reduces to longer cadential tones, then a bass scale relay re-opens motion after the arrival.",
+    "Fast harmonic itinerary: a decisive cadence in the dominant already at bar 13 of a 3/8 opening, with the pedal episode doing most of the travelling."
+   ],
+   "texture_label": "Imitative two-part invention: octave-answer exposition, sequence over drummed dominant pedal, carrier-swap cadence in the dominant."
+  },
+  {
+   "num": 1352,
+   "home_key": "D#",
+   "mode": "major",
+   "metre_feel": "4/4 with a continuous 16th substrate from bar 1 beat 3 onward; the melody moves on an 8th/quarter grid above it, harmonic rhythm is half-bar, and the treble entry is displaced an 8th past the downbeat, giving an off-beat, floating onset over an on-beat bass strike.",
+   "head_gesture": "Bass strikes the tonic on the downbeat and drops an octave (two quarters); the treble enters off the beat with a 16th lower-neighbour turn on the tonic, then climbs by step in two 8ths to a quarter-note goal tone, and immediately restates the whole gesture sequentially one step higher in bar 2 (goal tones rising 4th degree then 5th degree) \u2014 an aspirational stepwise arch launched from a single turn cell.",
+   "voice_relationship": "Treble leads with a slower cantabile line while the bass, from the half-bar of bar 1, picks up the treble's opening turn cell AT PITCH (half-bar delay \u2014 a quasi-imitative onset, not a fugato) and spins it into a perpetual 16th under-voice. At bar 4 the treble rockets up a tonic arpeggio and, from bar 5, the roles swap wholesale: the treble seizes the 16th perpetuum in a high register while the bass converts to slow cadential quarters. Dialogue by carrier-swap, motivically unified from one cell.",
+   "rhythmic_currency": "16th notes (run 0.766 confirmed): one voice always carries an unbroken semiquaver stream; the other voice answers in 8ths and quarters. No 32nds, no triplets; the only dotted value is a dotted 8th at the treble's registral peak.",
+   "figuration_cells": [
+    "Lower-neighbour turn: note-neighbour-note in 16ths, the single germ cell that generates both the melodic head and the entire accompaniment figuration",
+    "Anacrustic step-climb: two rising 8ths landing on a longer (quarter) goal tone on a strong beat \u2014 the head's continuation, sequenced up by step",
+    "Compound-line murmur: bass 16ths alternating a struck on-beat low chord-tone with an inner-voice turn a 7th-10th above, so one hand projects a true bass line plus a pulsing middle stratum",
+    "Octave-launch arpeggio: even-8th rising tonic arpeggio spanning an octave-plus to a registral peak (dotted-8th apex), used to hand the 16th carriage to the other voice",
+    "Turn-and-fall chain: a 16th turn on a tone followed by a stepwise/third descent, sequenced downward \u2014 the Fortspinnung descent cell of bars 5-6"
+   ],
+   "bass_character": "Two-phase. Bars 1-4: perpetual 16th compound line whose on-beat low notes spell a predominantly stepwise descending true bass (bassstep 0.632) under the murmur \u2014 three perceived strata from two hands. Bars 5-6 (after the swap): slow quarters/8ths walking stepwise up through the dominant region (dominant, then step-climb back to the tonic note) as plain cadential support.",
+   "harmonic_opening": "Bar 1 tonic prolonged (root struck, octave drop); bar 2 ii7 for the first half then dominant 7th at the half-bar; bar 3 tonic return \u2014 a textbook I | ii7-V7 | I opening at half-bar harmonic rhythm. Bar 4 runs a stepwise-descending-bass sequence and introduces the raised 4th degree (A-natural internally, i.e. the leading tone of the dominant), tonicising the dominant; bars 5-6 sit in the dominant region with a descending treble Fortspinnung sequence. No cadence is completed within the extract.",
+   "distinctive_features": [
+    "One turn cell generates everything: the accompaniment is the melody's own opening 16th cell taken up at pitch a half-bar later and spun into perpetuum mobile \u2014 quasi-stretto onset without fugato",
+    "Compound-line bass: on-beat low chord tones (a stepwise descending line) interlocked with an inner-voice murmur, yielding three audible strata from two voices",
+    "Wholesale carrier swap at bars 4-5: a rising octave arpeggio catapults the treble three octaves above the bass floor (A#2-A#5 span) and the 16th stream changes hands exactly once in the extract",
+    "The one chromatic note (raised 4th, dominant tonicisation) arrives precisely at the carrier swap \u2014 harmony and texture pivot together"
+   ],
+   "texture_label": "Cantabile melody over compound-line 16th perpetuum from the same turn cell, with a single wholesale carrier swap to the treble at the dominant pivot."
+  },
+  {
+   "num": 1353,
+   "home_key": "E",
+   "mode": "major",
+   "metre_feel": "3/8 felt one-in-a-bar with a light dance lilt, but the notated beat is systematically shadowed: for whole phrases one hand strikes on the three 8th beats while the other enters a 16th later, so the metre is heard through a continuous written-out syncopation rather than plain beats.",
+   "head_gesture": "Bar 1 opens a two-voice contrary-motion wedge with no anacrusis: the bass states even on-beat 8ths climbing stepwise from the low tonic, while the treble answers each beat a 16th late, descending stepwise from the high tonic (its second step filled chromatically). No compact motto \u2014 the head is the wedge itself: two interlocked syncopated scale-rays opening outward-in-mirror over a prolonged tonic.",
+   "voice_relationship": "Co-equal duet in strict invertible counterpoint, not delayed imitation: both hands sound from beat 1, rhythmically complementary (one on-beat, the other displaced a 16th throughout). Bars 5-8 restate bars 1-4 with the voices exchanged wholesale \u2014 the treble takes the on-beat ascending ray, the bass takes the displaced descending ray and then the ornamental turn-chain \u2014 double counterpoint at the octave with the syncopation role swapping hands. The bass leads on the beat in the first statement; the exchange makes the hands exactly co-equal.",
+   "rhythmic_currency": "Base currency is the interlocked 8th pair (each 8th displaced a 16th against the partner voice); 16ths appear at line-turns and octave-drop seams; 32nd-note turn cells (note-neighbour-note) carry every phrase-close. Smallest value 32nd, but the felt pulse is the syncopated 8th.",
+   "figuration_cells": [
+    "Syncopated scale-ray: a full-octave stepwise line in even 8ths, every note entering a 16th off the partner voice's beat; the structural limb of the wedge, deployed ascending in one hand against descending in the other.",
+    "Turn-snap chain: a 16th anchored by a 32nd neighbour pair (note-neighbour-note), repeated sequentially down by step to close a phrase \u2014 a written-out ornament chain substituting for rhythmic repose at cadences.",
+    "Octave-drop seam: the arrival tone restruck an octave lower on the following beat, punctuating the joint between a phrase and its (exchanged) restatement.",
+    "Arpeggiated ray: triadic 8ths sweeping more than an octave in one direction, still in the 16th-displaced syncopation \u2014 replaces the scalar limb once the sequential/tonicising phase begins.",
+    "Chromatic passing dip: inside the descending scale limb the seventh degree passes through its lowered form, filling one diatonic step with a semitone slide \u2014 the sole chromatic colour of the wedge phrases."
+   ],
+   "bass_character": "Dual-mode and registrally wide (E2-E4): scalar octave ascents/descents in syncopated 8ths during the wedge phrases (bassstep 0.57 confirmed), switching to leaping triadic arpeggios during the sequence/tonicisation (leap 0.41). No sustained pedal \u2014 the ped flag reduces to the tonic-octave E restruck at phrase seams; the bass is a fully melodic partner, taking the treble's material verbatim under exchange.",
+   "harmonic_opening": "Tonic prolonged across a four-bar wedge (the mirror scale-rays compose out the E chord, with a chromatic lowered-7th passing nod toward the subdominant), closing on a light tonic phrase-cadence with turn-figures at bars 3-4; bars 5-8 repeat the progression exactly under voice exchange. From bar 9 an arpeggio-driven sequence introduces the raised 4th degree (applied dominant-of-the-dominant sonority) and tonicises the dominant; the extract ends at bar 17 landing on the dominant's tonic after a bar of trill-like turn cells in both hands \u2014 a section cadence onto B major in progress.",
+   "distinctive_features": [
+    "Total-surface syncopation: the hands are locked a 16th apart for entire phrases, so the texture is effectively a written-out chain of displaced 8ths \u2014 the displacement, not a motive, is the piece's identity.",
+    "Immediate wholesale voice exchange: bars 5-8 are bars 1-4 in double counterpoint at the octave, the on-beat/off-beat roles swapping hands with the material.",
+    "The subject is a wedge, not a motto: each hand's material is a complete octave scale-ray, the two in strict contrary motion opening from unison-octave tonics.",
+    "Cadence by ornament: every phrase-close is articulated by sequential 32nd turn-cells while the 8th motion never halts \u2014 no rhythmic repose anywhere in the extract."
+   ],
+   "texture_label": "Syncopated contrary-motion wedge duet in invertible counterpoint"
+  },
+  {
+   "num": 1355,
+   "home_key": "F",
+   "mode": "major",
+   "metre_feel": "3/4 launched off a silent downbeat: the subject springs from an eighth rest, and even quaver/semiquaver streams make each bar a single figural-harmonic unit \u2014 a driving one-impulse-per-bar feel rather than a felt three.",
+   "head_gesture": "Bar 1 is a single unaccompanied line: after an empty downbeat, a rising zig-zag broken chord in five even eighths \u2014 each ascent to a higher chord tone rebounds to the reiterated keynote \u2014 vaulting from the keynote up through the triad to land on the high octave tonic at bar 2's downbeat. Pure proclamation of the tonic triad, monophonic texture.",
+   "voice_relationship": "Strictly imitative, upper hand leading: the lower voice enters in bar 2 with the subject at the octave below at exactly one bar's distance and shadows the leader bar-for-bar through bar 4 (round-like octave canon). From bar 5 the imitation collapses into lockstep \u2014 both hands run the same semiquaver figure in parallel sixths (bars 5-6) \u2014 then bars 7-8 revert to complementary dialogue with the figures traded between hands (carrier swap).",
+   "rhythmic_currency": "Semiquaver currency against quaver broken chords, in strict complementary alternation: exactly one hand carries the 16th stream per bar (bars 2, 4, 8 upper; 3, 7 lower), swapping every bar, except bars 5-6 where both hands run 16ths in parallel. Axis-tone recurrence: in the pendulum bars (4-6 upper, 7 lower) a repeated top note sounds every other semiquaver (quaver period) for a full bar, and that axis steps DOWN A THIRD each successive bar (fifth-above-keynote octave, then third, then keynote).",
+   "figuration_cells": [
+    "Head cell: rising triadic zig-zag in even eighths, each higher chord tone rebounding to the reiterated keynote, spanning an octave-plus off a downbeat rest; function: subject head, tonic proclamation.",
+    "Turn-descent tail: a semiquaver scalar descent through a sixth in which every step is decorated by an upper-neighbour rebound (down-up-down couplets); function: linear discharge after the arpeggio ascent, the subject's second limb.",
+    "Broken-chord stride: even eighths leaping low-high through the prevailing triad (root-third-fifth-third-octave-fifth shape); function: harmonic carrier placed against the other hand's semiquaver stream.",
+    "Pendulum/bariolage cell: semiquaver oscillation between a repeated upper axis tone and a lower pair rocking between two adjacent steps a third below; function: one-bar harmonic prolongation, sequenced by descending thirds.",
+    "Parallel-sixth doubling: both hands lock the pendulum cell in parallel sixths for whole bars; function: textural intensification replacing the imitation."
+   ],
+   "bass_character": "A co-equal melodic voice, not accompaniment: silent in bar 1, it enters with the full subject in octave imitation and thereafter alternates leaping broken-chord quavers with running semiquaver figuration, taking the pendulum axis figure itself in bar 7. Near-even step/leap split (leaps from the arpeggios, steps from the 16th cells); no sustained pedal; harmonic rhythm of roughly one chord per bar.",
+   "harmonic_opening": "A six-bar tonic prolongation: the tonic triad arpeggiated (bars 1-3), then pendulum bars whose repeated axis descends by thirds through the triad with upper-neighbour decoration (bars 4-6) \u2014 no harmonic motion at all beyond neighbour inflection. The first accidental (raised fourth degree) arrives in bar 7 as a whole-bar dominant-seventh arpeggio built on the second degree \u2014 the applied dominant of C \u2014 beginning a modulation toward the dominant key; the extract ends mid-approach to C with no cadence completed.",
+   "distinctive_features": [
+    "Octave canon at exactly one bar's delay that dissolves into parallel-sixth lockstep by bar 5 \u2014 the dialogue literally becomes doubling, then re-separates into carrier-swap dialogue at bar 7.",
+    "Bar-wise swap of the semiquaver carrier: the running 16ths change hands every single bar, the free hand striding broken-chord quavers \u2014 complementary rhythm as a structural pulse.",
+    "Pendulum bariolage with a repeated axis tone every other semiquaver, the axis stepping down a third per bar over a completely static tonic \u2014 six bars of pure home-triad harmony before any accidental.",
+    "The first chromatic event is a whole-bar applied-dominant-seventh arpeggio (raised fourth degree), pivoting toward the dominant key in a single stroke rather than through stepwise bass preparation."
+   ],
+   "texture_label": "Canonic two-voice invention: octave imitation at one bar's delay with bar-wise semiquaver carrier-swap, parallel-sixth bariolage episode."
+  },
+  {
+   "num": 1357,
+   "home_key": "G",
+   "mode": "major",
+   "metre_feel": "9/8 compound triple with a clear gigue lilt: three dotted-quarter beats per bar, an unbroken surface of even eighths in both hands, one harmony per bar; downbeats are accented by written-out trill figures rather than by longer values, and bar-length is the unit of harmonic and sequential motion.",
+   "head_gesture": "One full 9/8 bar of solo upper voice in even eighths: a broken tonic-triad oscillation (root-third-fifth-third-root, then fifth-third-root \u2014 a small arch plus rebound entirely inside one chord), capped on the final eighth by an upward octave vault that lands on a trilled downbeat. Purely triadic and monophonic \u2014 no conjunct motion at all in the head.",
+   "voice_relationship": "Imitative opening, upper hand leads: after the one-bar solo subject the bass enters exactly one bar later (imitation lag = 1 bar) with the same broken-triad cell transposed to the dominant, while the upper voice adds a countersubject of a written-out downbeat trill plus high chord-tone oscillation. From bar 3 the texture locks into note-against-note eighths in both hands (hence the high homophony score), frequently in mirror/contrary motion, with the ornamental trill-mordent cell traded between hands (upper bar 2; bass bars 3, 7, 8) as a dialogue marker.",
+   "rhythmic_currency": "Continuous even eighths (0.125) in both voices, essentially without interruption; the only faster values (0.083/0.042) are written-out trill/mordent realisations on downbeats, and the only longer values are two ornament-prolonged bass tones (~dotted-quarter reach) at the bar 7-8 phrase joint \u2014 anchor tones, not true pedals. No sustained axis-tone; instead each oscillation bar makes its chord root recur with a period of three eighths (once per dotted-quarter beat).",
+   "figuration_cells": [
+    "Broken-triad oscillation: even eighths tracing root-third-fifth-third-root then fifth-third-root within a single chord \u2014 rise-fall arch plus rebound filling one bar; the subject and the per-bar chord carrier.",
+    "Downbeat trill/mordent: written-out main-upper-main-upper neighbour alternation in fast sub-eighth values on a bar's first beat, resolving into the eighth stream; an accentual marker traded between the hands.",
+    "Seventh-chord descend-turn-ascend: an eighth-note arpeggio falling through four chord tones to the bar's floor, re-ascending the same tones, and closing with a two-note conjunct link into the next bar; the model of the sequential Fortspinnung.",
+    "Three-tone oscillation: a high-mid-low chord-tone group cycled in even eighths (period one dotted-quarter beat), prolonging a single harmony against the partner hand's figuration.",
+    "Conjunct launch with wide rebound: a four-note stepwise ascent from the downbeat followed by oscillating leaps (sixth to octave) between the two upper chord tones and the start tone; drives the push toward the dominant key."
+   ],
+   "bass_character": "Arpeggiated/leaping broken-chord bass in even eighths \u2014 the same figuration vocabulary as the treble, one chord per bar, often in mirror contrary motion against the upper hand (bars 4-6). At bars 7-8 it changes character: mordent-prolonged held anchor tones followed by a conjunct descending approach line that introduces the chromatic tone steering toward the dominant. Not a walking bass and not a pedal bass.",
+   "harmonic_opening": "Tonic broken triad (bar 1) answered by the dominant chord under the bass entry (bar 2); bar 3 adds the flat seventh to the tonic (F-natural), tilting toward the subdominant, which arrives on the downbeat of bar 4. Bars 4-6 are a strict one-bar Fortspinnung: seventh-chord arpeggios sequenced down by step (the seventh built on the leading tone, then on the sixth degree, then the home dominant seventh), one chord per bar, resolving to the tonic at bar 7. Immediately the bass's chromatic raised-fourth (C#) appears (end of bar 7 into bar 8), beginning a tonicisation of the dominant key; the extract ends mid-bar 8, mid-drive, with no cadence inside the extract.",
+   "distinctive_features": [
+    "A written-out trill/mordent cell used structurally as a downbeat marker that migrates between hands (upper bar 2, bass bars 3, 7, 8) \u2014 ornament as dialogue token.",
+    "Bars 4-6: a strict one-bar descending-step sequence of seventh-chord arpeggios with the two hands in near mirror-image contrary motion, note-against-note eighths throughout.",
+    "Both harmonic wings visited within eight bars: an F-natural subdominant tilt at bar 3 before the chromatic raised-fourth pivots to the dominant key at bars 7-8.",
+    "An almost wholly triadic surface: conjunct motion exists only as ornament neighbours and the late bar 7-8 scalar launches; the eighth-note flow never breaks, so despite the imitative start the continuation reads as a locked note-against-note duet."
+   ],
+   "texture_label": "Imitative 9/8 gigue-invention: unbroken eighth-note broken-chord duet, one-bar imitation, mirrored hands, sequential Fortspinnung."
+  },
+  {
+   "num": 1358,
+   "home_key": "G",
+   "mode": "minor",
+   "metre_feel": "4/4 flowing common time in perpetual 16ths; the subject launches off a 16th-rest anacrusis; half-bar subphrase units, with 8th-note apexes marking the strong-beat arrivals.",
+   "head_gesture": "Arch-shaped subject in running 16ths: after a 16th rest the treble climbs a conjunct minor sixth from the fifth degree (through the RAISED 6th and 7th), turns with a neighbour oscillation back to its starting tone, then drops in from above with a stepwise third-fall. Under it, from beat 1, the bass plants a detached low tonic quarter and then shadows the subject's turn-figure at a half-bar delay -- two-voice counterpoint from the very first beat, no waiting rest-bar.",
+   "voice_relationship": "Imitative double counterpoint, treble leads. Bar 1: full subject in the right hand against a simultaneous bass counter-motif that echoes the subject's tail half a bar behind (quasi-stretto shadow). Bar 3: the bass answers with the complete subject at the lower octave while the treble takes the rising continuation line -- a clean voice exchange (invertible counterpoint), and from bar 4 the hands keep trading cells. Co-equal hands (64 notes each), striking together ~77% of the time.",
+   "rhythmic_currency": "Sixteenths (0.0625) near-constant in both hands; 8ths appear only as figure-ends and sequence apexes; ornamental triplet-32nds (0.0208) are confined to the bass trill closing bar 2. The tonic G3 recurs as a bass axis-tone through bars 1-2 at roughly half-beat spacing (culminating in the G/F# trill) before the bass line liberates itself into the subject.",
+   "figuration_cells": [
+    "Head ramp: a 16th rest then six conjunct 16ths climbing a sixth from the fifth degree, hooking back at the top -- thematic launch that fills the tonic space linearly.",
+    "Neighbour-turn: even 16ths stepping one degree up, back, then down through the starting tone -- kinetic prolongation of a single harmonic tone; also the bass's half-bar-late echo cell in bar 1.",
+    "Apex-fall: an 8th-note peak followed by paired 16ths descending by step, immediately restated and sequenced downward -- the hands dovetail on this cell in bars 2-5.",
+    "Written-out trill: sub-16th (triplet-32nd) alternation of a tone with its lower semitone neighbour -- a cadential leading-tone ornament realised in notes, placed in the BASS.",
+    "Chromatic ratchet: the turn cell restated a step higher each iteration, its 8th-note apex rising semitone-wise over a stepwise-falling bass -- the sequence engine of bars 4-5 re-approaching the tonic."
+   ],
+   "bass_character": "Co-equal running line, 81% stepwise, never an accompaniment: a detached low tonic anchor on the downbeat, then it joins the 16th traffic with turn figures. Bars 1-2 conceal a descending chromatic span from tonic down to the dominant (G-F#-F natural-E-Eb-D) inside diatonic turns, sealed by a written-out leading-tone trill; from bar 3 the bass carries the subject itself, and in bars 4-5 runs stepwise descents under the treble sequence.",
+   "harmonic_opening": "G minor prolonged across bar 1 over the low G anchor; bar 2 drifts through subdominant (C-minor) colour as the bass sinks chromatically to D, and a leading-tone trill in the bass closes the two-bar exposition with a D-major-to-G-minor cadence into bar 3. There the counter-statement begins with voices exchanged, and bars 4-5 run a rising sequence -- treble 8th-note apexes climbing Eb, E natural, F, F#, G over a stepwise-falling bass -- regaining G minor at the bar-5 peak (G5), then tipping toward the C-minor/Eb flat side as the extract ends mid-flow.",
+   "distinctive_features": [
+    "Real counterpoint from beat 1 (no rest-then-answer opening) with a bar-3 voice exchange: bass takes the whole subject at the lower octave while the treble takes the continuation -- invertible counterpoint as the premise, plus a quasi-stretto tail-echo already inside bar 1.",
+    "The bass of bars 1-2 traces a descending chromatic tetrachord-like span tonic-to-dominant hidden inside diatonic turn figures, and closes with a written-out triplet-32nd leading-tone trill -- a cadential trill given to the LEFT hand.",
+    "In the bar 4-5 sequence the treble's only 8th notes are the sequence apexes, and they rise chromatically (Eb, E natural, F, F#, G): the rhythmic layer itself flags the intensification.",
+    "Raised-6th/flat-6 exchange within four bars: E natural in the head ascent and bar-4 climb versus Eb in the turn cells -- melodic-minor in-and-out as a surface colour."
+   ],
+   "texture_label": "Invertible two-part counterpoint in perpetual sixteenths"
+  },
+  {
+   "num": 1359,
+   "home_key": "A",
+   "mode": "major",
+   "metre_feel": "12/8 compound quadruple \u2014 four dotted-quarter beats per bar, a flowing gigue-like lilt carried by an unbroken sixteenth stream with ornamental 32nd/32nd-triplet froth above it",
+   "head_gesture": "The subject is ornament-as-theme: a 32nd-note lower-neighbour mordent bite on the tonic, the main note then held (dotted-eighth reach), restated identically one compound beat-group later, then a leap up a step into a half-bar measured trill (main note + upper second in 32nd-triplets, six per eighth) that resolves down by step at the barline. Contour is essentially static \u2014 anchored on one degree, tension supplied entirely by ornamental oscillation \u2014 while the other hand runs continuous sixteenths beneath.",
+   "voice_relationship": "Strictly imitative with hand exchange: treble states the ornament-subject in bar 1 over a running-sixteenth countersubject in the bass; bar 2 is a link bar in which the hands swap streams (treble takes the sixteenths, bass drops to eighth-note punctuation, then rests half a bar); bar 3 the bass answers with the complete subject on the dominant (E) \u2014 mordents plus trill \u2014 under the treble's sixteenth countersubject. Two-bar lag, answer at the lower register on the 5th degree, right hand leads.",
+   "rhythmic_currency": "Two-tier: constant sixteenths (2 per eighth beat) as the motor in whichever hand holds the countersubject, against 32nd mordent bites and a measured trill in 32nd-triplets (6 per eighth beat) in the subject hand; eighth-note broken-chord gait in the bass only during the exchange bar. Axis-tone recurrence is the trill itself \u2014 a two-note oscillation sustained for six eighth-beats (half a bar) in bars 1 and 3 \u2014 plus bar 3's bass, which re-strikes the same dominant tone on every beat for seven eighth-beats, a quasi-pedal.",
+   "figuration_cells": [
+    "Mordent-bite cell: two 32nds snapping main note - lower neighbour - main note, the return note then held; an accentual stamp on a stable degree, always stated twice in succession at the head of a subject entry.",
+    "Measured-trill cell: half-bar oscillation between a degree and its upper second in 32nd-triplet values (six notes per eighth beat), closing down by step at the barline; the subject's sustained-tension engine.",
+    "Scalar-turn cell (sixteenths): a conjunct wave that rises two or three steps, turns at a neighbour, and descends past its origin, circling one chord tone per half-bar; the countersubject's conjunct half.",
+    "Broken-chord cell (sixteenths): a triad or seventh outlined low-high-low, or driven up through the octave to a registral apex; one harmony per half-bar; the countersubject's disjunct half and the vehicle of the tonicising seventh-chord.",
+    "Eighth-note punctuation cell: broken-chord eighths outlining the local harmony, then a three-note conjunct ascent onto a held root; the bass's resting gait during the exchange bar when it carries neither subject nor countersubject."
+   ],
+   "bass_character": "Role-dependent, changing every bar: bar 1 a running-sixteenth countersubject (stepwise turns, then chordal thirds \u2014 mechanically 0.57 step vs 0.35 leap); bar 2 slower eighth-note broken-chord walking rising to a held root, then a half-bar of silence; bar 3 a repeated-tone dominant anchor (the same pitch re-struck every beat, ornamented by mordents and closing in a trill) \u2014 the subject itself functioning as a quasi-pedal.",
+   "harmonic_opening": "Bar 1 prolongs the tonic by neighbour motion, then tilts pre-dominant in the second half (subdominant and supertonic broken chords under the trill on degree 2). Bar 2 moves to the dominant via its first inversion and, in the second half, tonicises it outright: a rocketing tonic arpeggio to the treble apex, then the dominant-of-the-dominant broken seventh (with raised 4th degree). Bar 3 sits wholly on the tonicised dominant \u2014 bass anchor tone plus chromatically inflected treble scales. Net motion across the extract: I - IV/ii - V-as-local-tonic; Fortspinnung by role exchange rather than sequence; no cadence within the extract.",
+   "distinctive_features": [
+    "Ornament IS the subject: the theme consists entirely of written-out ornaments (double mordent + half-bar measured trill) on a static pitch \u2014 melodic identity carried by decoration, not contour.",
+    "Two simultaneous rhythmic currencies: sixteenth countersubject (2/beat) against 32nd-triplet trill oscillation (6/beat), giving a 1:3 subdivision friction inside the compound beat.",
+    "Written false relation at the answer: the bass mordent keeps the diatonic whole-tone lower neighbour (natural 4th degree of home) within the same beat as the treble's raised 4th tonicising the dominant.",
+    "Complete hand-role rotation in three bars: subject/countersubject exchange with a free link bar between statements, the linking bass thinning to eighths and then half a bar of silence."
+   ],
+   "texture_label": "Imitative two-part invention: static trill-and-mordent subject exchanged between hands over a running-sixteenth countersubject, dominant answer in the bass."
+  },
+  {
+   "num": 1362,
+   "home_key": "B",
+   "mode": "minor",
+   "metre_feel": "4/4 with a steady quarter-beat tread in the accompanying voice; the melodic surface runs in 16ths with written-out trill cells compressing sub-16th (32nd-class) motion into single 8th-note slots; the subject launches off the beat after a 16th rest, so phrase starts feel sprung rather than downbeat-planted",
+   "head_gesture": "After a 16th rest, a semitone lower-neighbour oscillation on the tonic (short-short-long: 16th-16th-8th), a falling 4th onto the dominant note, then a written-out trill cell on the upper third dissolving stepwise back to the dominant, and a final anchor-return leap between tonic and dominant. Narrow compass, ornament-saturated, circling two anchor tones (degrees 1 and 5) over a detached stepwise 8th-note bass on the quarter beats; bar 2 spins the same trill-plus-anchor material sequentially a step lower",
+   "voice_relationship": "Strictly imitative invention exposition, treble leading: subject in the right hand bars 1-2 over a punctuating non-thematic bass; the bass gives a real answer in the dominant minor at bar 3 (exact transposition, same 16th-rest launch) beneath a new continuous-16th countersubject; by bar 5 beat 3 the roles have fully rotated - the treble restates the subject head an octave higher while the bass carries the running 16ths. Co-equal hands after bar 2, dialogue by role exchange rather than bar-by-bar carrier swap",
+   "rhythmic_currency": "16ths as the flowing currency, 8ths as the subject's stride, plus a signature written-out trill cell (2:1:1:2 subdivision of one 8th, i.e. 32nd-class values) recurring roughly every two beats in the thematic voice and migrating between hands; no pedal tone - the recurrence is motivic (the trill cell) and axial only locally (the bass reiterates the dominant-of-F# every other 8th under bars 3-4)",
+   "figuration_cells": [
+    "Neighbour-oscillation head tag: short-short-long semitone lower-neighbour return on an anchor tone, launched off the beat after a 16th rest - the subject's identity cell, present at every entry",
+    "Written-out trill cell: 4-5 rapid alternations of a main note with its lower neighbour packed into one 8th, terminating by falling a step - ornament promoted to motif, migrating into the bass in bars 3-4",
+    "Anchor-return leap cell: 8th-note leaps of a 4th away from and back to the anchor tone, outlining the key's fifth-frame as the subject's tail punctuation",
+    "Countersubject wave: unbroken 16ths in an arched neighbour-note contour - rise by step through a 3rd-4th, crest, fold back - the smooth foil running against the trill-studded subject",
+    "Scalar link: a stepwise 16th run through a 4th-5th joining phrase seams, adopted by the bass once it takes over the moving line in bars 5-6"
+   ],
+   "bass_character": "Three successive jobs inside six bars: first a detached punctuating scaffold - single 8th notes on each quarter beat, predominantly stepwise (bassstep 0.71 confirms), harmonic outline not melody; then a fully melodic subject bearer for the answer (bars 3-4, including the trill cells); finally the running-16th carrier under the treble's octave re-entry (bars 5-6). Never continuo-like for long - a co-equal contrapuntal voice",
+   "harmonic_opening": "Tonic B minor bar 1 (bass B-D-E-D neighbour motion under the subject), bar 2 dominant preparation through ii/vii-degree bass steps and a VI touch (bass C#-A#-B-G), arriving on the dominant at bar 3 where the real answer enters; bars 3-5 tonicise the dominant MINOR (F# minor, E# leading tones and G# degrees throughout), closing with an authentic cadence in F# minor at bar 5 beat 3 - cadential trill in the treble over a falling-octave dominant bass - immediately elided by the subject's octave-higher re-entry. No circle-of-fifths chain; the only sequence is the head material spinning down by step in bar 2",
+   "distinctive_features": [
+    "The written-out ornamental trill cell IS the subject's fingerprint: sub-16th values notated literally, restated ~11 times in six bars, and migrating into the bass - ornament as structural motif, not surface decoration",
+    "Every subject entry keeps the off-beat launch: a 16th rest then the semitone neighbour tag, so imitation is recognisable from rhythm before pitch",
+    "Unusually fast tonal plan: dominant-minor answer by bar 3 and a full authentic cadence in F# minor by bar 5 beat 3, elided with an octave-higher subject re-entry - exposition plus first structural cadence inside five bars",
+    "Complete rotation of textural jobs between hands within the extract: the bass moves from detached quarter-pulse punctuation to subject bearer to 16th-current carrier"
+   ],
+   "texture_label": "Two-part imitative invention exposition: trill-cell subject with 16th countersubject, dominant-minor answer, role-rotating hands"
+  }
+ ],
+ "taxonomy": {
+  "archetypes": [
+   {
+    "name": "Scale-run octave-answer invention",
+    "defining_traits": [
+     "Unaccompanied solo subject launch (half-bar to two full bars monophonic: 1348 until beat 3.25; 13 bar 1; 1349 and 1350 two whole bars solo)",
+     "Subject is conjunct 16th scale-work \u2014 six-note stepwise sweeps (13), scale-probe plus changing-note fold (1348), M-shaped conjunct waves (1349), sawtooth step-couplets with 'no leaps' (1350)",
+     "Answer is a LITERAL transposition at the OCTAVE at a fixed lag, never a fifth-answer (explicit in all four profiles; 1349 is a strict two-bar canon, 1355-style fifth answers absent)",
+     "The only group where the mechanical imitation metric fires consistently: imit 0.75 (13), 0.5 (1348), 2 (1349), 0.75 (1350)",
+     "Step-dominant melodic bass, never continuo: bassstep 0.649 / 0.644 / 0.902 / 0.569",
+     "Continuation by carrier-swap into stepwise-sequenced Fortspinnung episodes (13 bars 7-14; 1348 bars 3-5; 1350 bars 11-13)"
+    ],
+    "members": [
+     13,
+     1348,
+     1349,
+     1350
+    ],
+    "exemplars": [
+     1349,
+     13
+    ],
+    "contrast_axis": "Delayed literal imitation of a LINEAR subject: the manner is heard as one scalar melody chasing itself at the octave \u2014 versus the chord-spun antiphon of the broken-chord group, the zero-lag simultaneity of the invertible duets, and the melody/accompaniment hierarchy of the monodies."
+   },
+   {
+    "name": "Broken-chord carrier-swap antiphon",
+    "defining_traits": [
+     "The figuration IS the harmony: subjects are triadic/arpeggial with essentially no scale-run \u2014 8 'entirely triadic, no scale-run'; 1355 rising triad zig-zag plus pendulum bariolage; 1357 broken-triad oscillation with 'no conjunct motion at all in the head'",
+     "The only leap-dominant basses in the set: bassleap 0.794 (8), 0.517 (1355), 0.632 (1357) \u2014 octave strikes and broken-chord leaps, no walking motion",
+     "The moving carrier trades hands at a short FIXED period: every half-bar (8), every single bar (1355), or as a migrating ornament-token over locked mirrored eighths (1357)",
+     "Long static or pendular harmonic openings: two-bar i/V pendulum then a descending-fifths engine (8), six bars of pure tonic before any accidental (1355), one chord per bar I-V then a one-bar seventh-chord sequence (1357)",
+     "Complementary rhythm as a structural pulse \u2014 the off-duty hand counters in leaping 8ths (8, 1355) or the two hands lock note-against-note in mirror (1357, homo 0.743)"
+    ],
+    "members": [
+     8,
+     1355,
+     1357
+    ],
+    "exemplars": [
+     8,
+     1357
+    ],
+    "contrast_axis": "Harmonic figuration versus line: chord-outlining is melody, counterpoint AND harmony at once, with a leaping bass \u2014 every other archetype is built on stepwise melodic substance and a step-dominant bass."
+   },
+   {
+    "name": "Simultaneous invertible duet",
+    "defining_traits": [
+     "Both voices thematic from the FIRST onset \u2014 no solo exposition, no rest-then-answer: 18 subject plus countersubject sound together in bar 1; 1353 the contrary-motion wedge starts both hands at beat 1; 1358 'two-voice counterpoint from the very first beat'",
+     "Wholesale voice exchange (double counterpoint at the octave) is the structural premise, arriving within 2-4 bars: 18 bars 5-7, 1353 bars 5-8, 1358 bar 3",
+     "Reciprocal rhythmic profiles rather than a single carrier: one voice decelerates while the other accelerates (18), a strict 16th displacement locks the hands (1353), both run perpetual 16ths (1358)",
+     "Bass is a fully melodic co-equal, overwhelmingly stepwise: bassstep 0.823 (18), 0.569 (1353), 0.81 (1358); note counts near parity (65/63, 69/59, 64/64)",
+     "Expressive/chromatic surface colour: sigh-subject on the flat sixth (18), chromatic passing dip in the wedge (1353), hidden descending chromatic tetrachord in the bass (1358)"
+    ],
+    "members": [
+     18,
+     1353,
+     1358
+    ],
+    "exemplars": [
+     18,
+     1353
+    ],
+    "contrast_axis": "Zero-lag simultaneity: the counterpoint exists at once and is then EXCHANGED wholesale, versus the delayed-answer manners (scale-run, broken-chord) and the accompaniment hierarchy of the monodies."
+   },
+   {
+    "name": "Figural monody with deferred bass entry",
+    "defining_traits": [
+     "Upper voice leads alone with a cell-built melody over a NON-thematic bass: punctuating detached quarters for six bars (9), a compound-line 16th murmur spun from the melody's own cell (1352), detached 8ths on the quarter beats (1362)",
+     "No imitation at the opening \u2014 all three carry imit:null in the digest, corroborated by the profiles ('no imitation at the opening', 9; 'quasi-imitative onset, not a fugato', 1352)",
+     "One germ cell generates the whole surface: the two-limbed turn+leap cell restated six times re-harmonised (9), a single lower-neighbour turn cell generating melody AND accompaniment (1352), the semitone neighbour tag plus trill cell (1362)",
+     "Thematic bass entry is DEFERRED and arrives as a texture flip / wholesale role rotation: bar 7 (9), the bar 4-5 carrier swap (1352), the bar-3 dominant-minor answer completing full role rotation by bar 5 (1362)",
+     "Treble-heavy or role-asymmetric note budgets at the opening: 85/43 (9), 79/49 (1362); 1352's 59/69 is the murmuring accompaniment, not a melodic bass"
+    ],
+    "members": [
+     9,
+     1352,
+     1362
+    ],
+    "exemplars": [
+     9,
+     1352
+    ],
+    "contrast_axis": "Texture HIERARCHY: the only archetype with a genuine melody-plus-accompaniment opening \u2014 every other group is co-equal counterpoint from the start or within a half-bar."
+   },
+   {
+    "name": "Ornament-as-subject dialogue",
+    "defining_traits": [
+     "Written-out ornament is the thematic substance, not decoration: 16's mordent cell opens the piece IN THE BASS and stamps nearly every entry; 1359's subject 'consists entirely of written-out ornaments' (double mordent plus half-bar measured trill) on a static pitch",
+     "Sub-16th currency is entirely ornamental: curr '32nd' (16) and 0.0208 with 32nd-triplets (1359) \u2014 the digest's smallest values are shakes, never free figuration",
+     "The ornament cell migrates between hands as a dialogue token: half-bar tail-exchange with the mordent head traded (16); complete subject with mordents and trill answered in the bass on the dominant at two bars (1359)",
+     "Highest pedal/axis pressure in the set: ped 2-3, axis 0.296 (1359, the maximum) \u2014 quasi-pedal re-struck dominants and half-bar trill oscillations anchor the harmony",
+     "A running conjunct substrate flows beneath the ornament layer: continuous 16ths in 4/4 (16) or a 12/8 sixteenth stream against 32nd-triplet froth, a 1:3 subdivision friction (1359)"
+    ],
+    "members": [
+     16,
+     1359
+    ],
+    "exemplars": [
+     1359,
+     16
+    ],
+    "contrast_axis": "Decoration promoted to motif: melodic identity is carried by oscillation on anchored tones rather than by contour \u2014 versus scale subjects, chord subjects, and cantabile cell melodies elsewhere."
+   }
+  ],
+  "three_picks": [
+   {
+    "archetype": "Broken-chord carrier-swap antiphon",
+    "why_distinct": "The running-figuration manner: harmony spun as figuration. Triadic broken-chord cells in both hands, the only leap-dominant basses in the corpus slice (0.52-0.79), the moving carrier trading hands at a fixed short period over static/pendular harmony. No linear subject to imitate, no accompaniment hierarchy \u2014 it cannot be confused with either other pick.",
+    "home_key": "G",
+    "mode": "major",
+    "metre": "9/8",
+    "tempo": 66,
+    "exemplars": [
+     1357,
+     8
+    ],
+    "model_hint": "arpeggio-duet with fixed-period carrier swap: one harmony per bar, broken-triad oscillation cells, mirrored contrary-motion hands, downbeat ornament token traded between hands (gigue lilt; tempo = dotted-quarter bpm)"
+   },
+   {
+    "archetype": "Figural monody with deferred bass entry",
+    "why_distinct": "The melody-plus-accompaniment manner: the only archetype with a genuine texture hierarchy. A single germ cell builds a leading cantabile line over a non-thematic punctuating bass (imit:null across all members), the thematic bass entry deferred to a mid-opening texture flip. Against the antiphon it is linear and hierarchical; against the imitative pick it has no answer at all for six bars.",
+    "home_key": "A#",
+    "mode": "major",
+    "metre": "4/4",
+    "tempo": 80,
+    "exemplars": [
+     9,
+     1352
+    ],
+    "model_hint": "melody-over-accompaniment: one turn/leap germ cell restated and RE-HARMONISED (tonic, V7-of-IV, IV, V7) over punctuating detached quarters with a re-struck tonic anchor, then a wholesale role flip giving the bass its first thematic entry (tempo = quarter bpm)"
+   },
+   {
+    "archetype": "Scale-run octave-answer invention",
+    "why_distinct": "The imitative/contrapuntal manner in its clearest form: a solo conjunct 16th subject answered LITERALLY at the octave at a fixed lag (the only group where the mechanical imit metric fires, 0.5-2 bars), step-dominant co-equal bass (up to 0.90), stepwise Fortspinnung episodes. Scalar where the antiphon is chordal, co-equal and delayed where the monody is hierarchical and simultaneous.",
+    "home_key": "Dm",
+    "mode": "minor",
+    "metre": "3/8",
+    "tempo": 58,
+    "exemplars": [
+     13,
+     1349
+    ],
+    "model_hint": "solo scalar subject (whole-bar conjunct sweep plus one dramatic dive interval), literal octave answer at a fixed one-to-two-bar lag, invertible triadic counter, hands exchanging roles into stepwise-sequenced episodes (felt one-in-a-bar; tempo = dotted-quarter i.e. bar bpm)"
+   }
+  ],
+  "rationale": "Clustering is grounded in three orthogonal observables that recur across the 15 profiles: (1) subject MATERIAL \u2014 conjunct scale-work (13, 1348, 1349, 1350) vs chord-outlining arpeggiation (8, 1355, 1357) vs germ-cell cantabile (9, 1352, 1362) vs written-out ornament (16, 1359); (2) BASS FUNCTION \u2014 the leap-dominant harmonic carriers (bassleap 0.52-0.79, only in the broken-chord group) vs step-dominant co-equal lines (0.57-0.90 everywhere else) vs the non-thematic punctuating scaffolds unique to the monody group; (3) CONTRAPUNTAL RELATION at the opening \u2014 literal delayed octave answer (imit fires 0.5-2 only in the scale-run group), fixed-period carrier antiphony, zero-lag simultaneous invertible counterpoint (18, 1353, 1358: both hands thematic from beat 1, wholesale exchange within 2-4 bars), or no imitation at all (9, 1352, 1362: imit null, bass entry deferred). The three picks maximise pairwise distance on all three axes at once \u2014 chordal/leaping/antiphonal vs cellular/hierarchical/non-imitative vs scalar/co-equal/canonic \u2014 and are further separated in metre and mode drawn from actual members: a 9/8 major gigue-antiphon (1357), a 4/4 major figural monody (9, internal sharp spelling A# per the catalogue key), and a 3/8 minor one-in-a-bar octave-answer invention (13). The simultaneous-invertible and ornament-subject archetypes were deliberately NOT picked: the former shares co-equal stepwise counterpoint with the scale-run pick, the latter shares its dialogue-token trading with the antiphon, so either would reduce the spread. Tempi are AUTHORED proposals, not measurements (E13 drops tempo from the corpus entirely); each is the bpm of the notated beat \u2014 dotted-quarter 66 for the 9/8 gigue, quarter 80 for the 4/4 monody, dotted-quarter (= bar) 58 for the one-in-a-bar 3/8 \u2014 chosen so the three renders separate further in felt pulse: lilting compound swing, moderate duple stride, fast single-impulse triple."
+ },
+ "vocab": [
+  {
+   "lens": "head_gesture",
+   "classes": [
+    {
+     "name": "Solo scalar exordium",
+     "description": "An unaccompanied single line fills bar 1 (up to two full bars) with conjunct small-value motion: a rising or arched wave traversing a fifth-to-octave of scale space, launched off a short rest or two-note upbeat, sometimes closed by a changing-note fold or a written-out shake at the phrase edge. The head announces the KEY as scale territory and posts a promise of literal imitation at the octave \u2014 the answer at a fixed lag is the same line an octave away, so bar 1 is retrospectively the dux of a chase. The perpetual-16th currency and the step-dominant melodic bass are both implicit in the head's conjunct DNA.",
+     "evidence": [
+      13,
+      1348,
+      1349,
+      1350
+     ],
+     "plagiarism_note": "Generic baroque \u2014 the unaccompanied scalar exordium is common property; only an exact member contour plus its trill placement (especially 1349's double-arch) would be identifiable."
+    },
+    {
+     "name": "Tonic-triad proclamation",
+     "description": "Bar 1 is broken-chord figuration outlining the home triad in even values with essentially no conjunct motion: a vault up through chord tones with rebounds to a reiterated anchor, or an arch-oscillation inside one harmony, often capped by an octave leap onto an accented or ornamented downbeat. It announces the CHORD rather than the scale \u2014 figuration is melody, counterpoint and harmony at once \u2014 and forecasts a leap-dominant bass and a carrier-swap antiphon trading the same chordal cell between hands at a short fixed period. May be fully solo for a bar, or sprung off a 16th rest above an on-beat bass root strike.",
+     "evidence": [
+      8,
+      1355,
+      1357
+     ],
+     "plagiarism_note": "Generic baroque triad-opening as a class, but 1355's keynote-rebound zigzag is a famous Bach incipit \u2014 keep to the abstract vault, never that rebound shape verbatim."
+    },
+    {
+     "name": "Zero-lag duet contract",
+     "description": "Bar 1 already contains two simultaneous thematic voices \u2014 no solo exposition, nothing to wait for: a decelerating sigh-arch (fast values easing onto a held peak reached by an expressive upward leap) over a running countersubject; two mirror scale-rays opening as a contrary-motion wedge with one hand rhythmically displaced against the other; or a subject shadowed by its own tail-echo at a half-bar in the partner hand. The announcement is the CONTRACT of invertible counterpoint: what bar 1 states, a near-immediate wholesale voice exchange restates with hands swapped, so the head's function is to expose both strands of a double-counterpoint pair at once.",
+     "evidence": [
+      18,
+      1353,
+      1358
+     ],
+     "plagiarism_note": "Bach-dialect \u2014 simultaneous subject-plus-countersubject openings with prompt octave exchange are an inventions fingerprint; the abstract contract is usable, a literal displaced wedge or the sigh-onto-flat-six arch is not."
+    },
+    {
+     "name": "Germ-cell monody over punctuating bass",
+     "description": "Bar 1 states a compact ornamental germ \u2014 a neighbour-turn or semitone-oscillation cell fused to a short continuation limb (a step-climb to a goal tone, or a leaping tail) \u2014 in the upper voice, over a non-thematic bass of detached quarters or eighths, typically anchored by a downbeat root and octave drop. The only head class with a genuine melody-plus-accompaniment hierarchy at onset. The germ then generates the entire surface: accompaniment figuration, sequence cells, and the bass's own eventual material; the bass's thematic entry is deferred and staged as a texture flip or full role rotation.",
+     "evidence": [
+      9,
+      1352,
+      1362
+     ],
+     "plagiarism_note": "Generic baroque figural monody; safe at the class level \u2014 turn-cell germs and punctuating-quarter basses are common property."
+    },
+    {
+     "name": "Ornament-as-subject",
+     "description": "The theme of bar 1 IS a written-out ornament: a mordent bite (main-neighbour-main snap in sub-16th values) stamped on a stable degree, restated, then extended by a measured trill sustained for up to half a bar \u2014 contour essentially static, identity carried by oscillation-decoration rather than by line or chord. It may open in EITHER hand (including bass-first) and always sounds against a flowing conjunct substrate in the partner voice, setting up an ornament-token dialogue in which the shake migrates between hands as the structural marker of each entry and arrival.",
+     "evidence": [
+      16,
+      1359
+     ],
+     "plagiarism_note": "Off-limits verbatim \u2014 trill-as-theme on a static degree is effectively a one-piece fingerprint (1359); use the principle (ornament promoted to motif) only with fresh cell shapes."
+    }
+   ],
+   "summary": "Bar 1 in this slice is a full contract, not a motto: every head simultaneously announces the piece's melodic currency, its bass character, and its imitation scheme. The fifteen openings sort cleanly into five head classes by WHAT is proclaimed \u2014 scale-space (solo conjunct wave promising a literal octave answer: 13/1348/1349/1350), chord (broken-triad vault forecasting carrier-swap antiphon and a leaping bass: 8/1355/1357), a counterpoint contract (two thematic voices from the first onset with invertible exchange imminent: 18/1353/1358), a germ cell (ornamental turn-germ over a non-thematic punctuating bass \u2014 the set's only melody-over-accompaniment onsets: 9/1352/1362), or an ornament itself (mordent/measured-trill promoted to theme on a static degree: 16/1359). A cross-cutting announcing device is the sprung launch: six heads start off a rest (8, 1348, 1349, 1355, 1358, 1362), and where present the rest is part of the subject's identity, preserved at every later entry so imitation is recognisable from rhythm before pitch. Raw-note reads of five files (8, 18, 1349, 1353, 1359) confirmed each contract, including the on-beat bass root strike under 8's off-beat vault and the sixteenth displacement locking 1353's wedge. The head classes map one-to-one onto the texture archetypes \u2014 in this repertoire the opening bar is the piece's constitution, which is itself the strongest generative rule this lens yields: choose the head class and the texture, bass and dialogue scheme follow."
+  },
+  {
+   "lens": "two_voice",
+   "classes": [
+    {
+     "name": "Fixed-lag echo imitation",
+     "description": "Exposition state: the leader (RH in every sampled piece) states the subject alone in the fast currency; the follower replays it LITERALLY, almost always at the octave (a dominant-level answer is the marked exception: 1359 answers on the 5th degree, 1362 in the dominant minor), at a fixed lag drawn from a small menu \u2014 half-bar (8, 16, 1348), one bar (1355, 1357), or two bars (13, 1349, 1350, 1359). During the answer the leader either supplies a countersubject in the complementary currency or (1349) simply continues, making a strict canon. Contract: the follower's line is a transposition, never a free counter; lag and interval are the only free parameters, and the state releases into carrier-swap or episode the moment the answer completes.",
+     "evidence": [
+      8,
+      13,
+      16,
+      1348,
+      1349,
+      1350,
+      1355,
+      1357,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "Generic baroque \u2014 octave-answer imitation IS the invention convention; only the concrete subjects are protected, the contract is free."
+    },
+    {
+     "name": "Carrier-swap antiphon",
+     "description": "Steady-state dialogue: exactly one hand holds the single fast carrier (16ths) at any moment, and the carrier trades hands at a FIXED period \u2014 every half-bar (8, 9 from bar 7, 1348), every bar (1355), or exactly once per section as a wholesale pivot (1352 at the dominant tonicisation, 1350 into the cadence). The off-duty hand counters in slower values: leaping broken-chord 8ths, held quarters, or a sustained trill. Contract: complementary rhythm is structural \u2014 the composite surface is a gapless lattice, the voices never both run 16ths, and neither hand ever settles into accompaniment. Raw-note ground: in 8 the swap is audible inside bar 1 (RH 16ths beats 1-2, LH 16ths beats 3-4 under RH 8th leaps).",
+     "evidence": [
+      8,
+      9,
+      13,
+      1348,
+      1350,
+      1352,
+      1355
+     ],
+     "plagiarism_note": "Dialect \u2014 the strict-period trade is the Bach-invention manner specifically; safe as an abstract scheduling contract, unsafe only if a sampled swap grid plus its subject travel together."
+    },
+    {
+     "name": "Zero-lag invertible complex",
+     "description": "Both hands are thematic from the FIRST onset \u2014 no solo exposition \u2014 with reciprocal rhythmic profiles: one voice decelerates (16ths into 8ths into a held note) while the other accelerates, or the two are locked in a fixed-displacement interlock. The defining operator is wholesale voice exchange: the entire two-voice block is restated within 2-4 bars with hands swapped at the octave (18 bars 5-7, 1353 bars 5-8, 1358 bar 3, 13 bars 5-6). Contract: the material must survive inversion at the octave, so both lines are built stepwise and co-equal (bass step-fractions 0.57-0.82); the exchange, not a new theme, is the continuation.",
+     "evidence": [
+      18,
+      1353,
+      1358,
+      13
+     ],
+     "plagiarism_note": "Generic \u2014 invertible counterpoint at the octave is common property; the exchange operator carries no fingerprint."
+    },
+    {
+     "name": "Figural monody with non-thematic bass",
+     "description": "The one genuinely hierarchical state: RH leads a cell-built cantabile in 8ths/quarters while the LH is bound to a support contract in one of two shapes \u2014 (a) detached punctuating quarters/8ths outlining the harmony with octave drops (9, 1362), or (b) a perpetual 16th compound-line murmur spun from the melody's OWN opening cell, whose on-beat low notes spell a true stepwise bass beneath an inner-voice pulse a 7th-10th above, projecting three strata from two hands (1352, confirmed in the raw notes). Contract: the hierarchy is always temporary \u2014 a deferred thematic bass entry (bar 7 in 9, bar 3 in 1362) or a wholesale carrier swap (1352 bars 4-5) dissolves the state into co-equality.",
+     "evidence": [
+      9,
+      1352,
+      1362
+     ],
+     "plagiarism_note": "Generic frame; the murmur-derived-from-the-melody's-own-cell is a Bach dialect refinement worth emulating abstractly, not note-copying."
+    },
+    {
+     "name": "Bariolage pendulum",
+     "description": "One hand prolongs a single harmony for a whole bar by oscillating between a re-struck AXIS tone (period: every other fast note) and a moving neighbour pair on the other side of the figure; across successive bars the axis itself steps down \u2014 by a third per bar in the clearest case \u2014 so a static device produces slow structural descent. The partner hand strides broken-chord 8ths (1355), drums an octave-oscillating pedal (1350), or holds a quasi-pedal re-struck root (1359); in 8 the same axis-return principle powers the sequence cells at quarter-note period. Contract: the pendulum is harmonically inert and transferable \u2014 it migrates between hands (1355 bar 7) like any other carrier. Raw-note ground: 1355 bar 4, top tone re-struck every other 16th against a rocking lower pair.",
+     "evidence": [
+      1355,
+      1350,
+      8,
+      1359
+     ],
+     "plagiarism_note": "Generic period idiom \u2014 bariolage/pendulum figuration over a static chord is common property across baroque string and keyboard writing."
+    },
+    {
+     "name": "Parallel-lockstep doubling",
+     "description": "The dialogue deliberately collapses: both hands run the SAME figure simultaneously \u2014 identical rhythm, identical contour \u2014 locked in parallel 6ths (or 3rds/10ths) for whole bars, used as a textural intensification between an imitation phase and a re-separation into swap dialogue (1355 bars 5-6), as an episode-closing convergence (13 bars 11-14), or relaxed near-parallel descending scales (16 bars 5-6). Contract: it is a bounded state, never a resting texture \u2014 entered from imitation, exited into carrier-swap; the interval of doubling stays fixed for the duration. Raw-note ground: 1355 bars 5-6, both hands at the same offsets a sixth apart throughout.",
+     "evidence": [
+      1355,
+      13,
+      16
+     ],
+     "plagiarism_note": "Generic \u2014 parallel-third/sixth doubling is universal baroque currency."
+    },
+    {
+     "name": "Mirror wedge lockstep",
+     "description": "Note-against-note even currency in BOTH hands in contrary motion. Two variants: (a) plain mirror \u2014 broken-chord 8ths in near mirror-image through a sequential Fortspinnung, compound metre (1357 bars 4-6); (b) the syncopated wedge \u2014 each hand carries a complete scale-ray, one striking on the beat, the other entering a fixed 16th late for ENTIRE phrases, the two rays opening in strict contrary motion from unison octaves, with the on-beat/off-beat roles swapping at the voice exchange (1353). Contract: neither hand is carrier or counter \u2014 the relation itself (mirror interval-structure plus, in variant b, the displacement) is the material.",
+     "evidence": [
+      1357,
+      1353
+     ],
+     "plagiarism_note": "Plain mirror is generic; the total-surface 16th-displacement duet is a fingerprint of one specific model (1353) \u2014 the displacement device is free, a whole piece built on it will read as that invention."
+    },
+    {
+     "name": "Walking-scaffold bass",
+     "description": "Episode/cadence support state: the LH walks conjunct 8ths (or slow quarters) as pure harmonic scaffold beneath the treble's 16th spinning \u2014 steps outnumber leaps roughly 2:1, and the leaps are confined to re-anchoring drops of a sixth or octave after a scalar ascent (1348 episode bars 3-4), a stepwise climb into the cadential zone (1352 bars 5-6 after the swap, 1350 bars 10-12), or detached single 8ths on each quarter beat as an opening scaffold (1362 bars 1-2). Contract: non-thematic and temporary \u2014 in every sampled piece the walking hand later seizes the subject or the carrier, so walking is a state a voice passes through, not a role.",
+     "evidence": [
+      1348,
+      1352,
+      1362,
+      1350
+     ],
+     "plagiarism_note": "Generic \u2014 the walking stepwise support line is universal; no fingerprint at this abstraction."
+    },
+    {
+     "name": "Trill-anchor relay",
+     "description": "One hand freezes on a written-out trill or measured oscillation \u2014 an ornamental axis consuming a half-bar or more \u2014 while the other hand carries the moving line or even the complete subject beneath it (1348 bar 5: bass takes the full subject under a sustained treble trill). The ornament cell is a TOKEN that migrates between hands as a dialogue marker (16: mordent head opens in the bass and stamps every entry; 1357: downbeat trill traded upper/bass across bars; 1362: the trill cell restated ~11 times and migrating into the bass; 1359: the entire subject IS mordent-plus-measured-trill, answered in the bass). Contract: the trilling hand is harmonically static, the running hand owns the motion; possession of the token, not register, marks who is thematic.",
+     "evidence": [
+      1348,
+      16,
+      1357,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "The device is generic (written-out trills are period-standard); ornament-AS-subject on a static pitch (1359) is a distinctive single-piece conceit \u2014 avoid wholesale reuse."
+    }
+   ],
+   "summary": "The two-voice grammar of the slice resolves into nine texture states, each a hands-contract rather than a piece type: fixed-lag echo imitation (octave answer at a half-bar/1-bar/2-bar lag; dominant-level answers are the marked exception), carrier-swap antiphon (one 16th carrier traded at a strict period, complementary rhythm gapless), zero-lag invertible complex (both hands thematic from onset, continuation by wholesale octave voice-exchange), figural monody (the only hierarchy \u2014 punctuating quarters or a compound-line murmur spun from the melody's own cell, always dissolved by a deferred bass entry), bariolage pendulum (re-struck axis every other 16th, axis descending across bars), parallel-lockstep doubling in 3rds/6ths, mirror wedge lockstep (plain, or 16th-displaced for whole phrases), walking-scaffold bass (episode-only, temporary), and trill-anchor relay (ornament token migrating between hands over a running carrier). Grounding: raw notes of 8 confirm the half-bar swap and literal octave echo inside bar 1; 1355 confirms true pendulum (axis re-struck every other 16th), exact parallel sixths at identical offsets, and the pendulum migrating hands; 1352 confirms the three-strata compound-line murmur and the single wholesale carrier swap at the dominant pivot. A piece is a path through 2-4 states; co-equality is the norm, hierarchy only ever an opening condition, and the swap/exchange operators (carrier trade, voice exchange, token migration) are the engine that keeps two voices sounding fuller than two. Plagiarism exposure is low at this abstraction \u2014 everything is generic or Bach-dialect contract except two single-piece fingerprints: the total-surface syncopated wedge (1353) and ornament-as-subject on a static pitch (1359)."
+  },
+  {
+   "lens": "rhythm_figuration",
+   "classes": [
+    {
+     "name": "Half-bar module (metric operating unit)",
+     "description": "The operative rhythmic unit is smaller than the notated bar and governs everything at once: imitation lag, carrier-swap period, harmonic rhythm and sequence step all move on the same module. In common time it is the half-bar (two beats); in 3/8 and light 3/4 the whole bar is one impulse; in compound metres the dotted-beat group. Acceleration is expressed by halving the module (half-bar to quarter harmonic rhythm), never by changing the surface currency.",
+     "evidence": [
+      8,
+      9,
+      13,
+      16,
+      1348,
+      1350,
+      1352,
+      1355,
+      1357,
+      1358,
+      1359
+     ],
+     "plagiarism_note": "Generic baroque metric practice; the strict identity of lag = swap period = harmonic rhythm on one module is invention dialect worth adopting as a rule."
+    },
+    {
+     "name": "Single-carrier complementary lattice",
+     "description": "Exactly one voice carries the running currency (16ths, or 8ths in compound metre) at any instant while the other counters in the next value up (8ths/quarters), so the composite surface is a gapless lattice with no simultaneous double-running except at marked convergence points (cadential funnels, parallel-sixth episodes). The carrier trades hands at a fixed period \u2014 every half-bar, every bar, or once wholesale at a structural pivot \u2014 and the trade is a contract, not an accident of texture.",
+     "evidence": [
+      8,
+      9,
+      13,
+      18,
+      1348,
+      1350,
+      1352,
+      1355,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "The complementary-rhythm contract is generic two-part baroque writing; the period-locked swap schedule is dialect \u2014 adopt the mechanism, re-derive the period per piece."
+    },
+    {
+     "name": "Conjunct sweep (tirata)",
+     "description": "An unbroken stepwise run in the running currency filling a fixed metric span (half-bar to full bar), rising or falling through a fourth to an octave. Three functions: subject head (the sweep IS the theme), energy discharge after a peak, and connective ramp between statements or into a relaunch. Optionally decorated by a single returning neighbour without breaking the conjunct flow.",
+     "evidence": [
+      13,
+      16,
+      18,
+      1348,
+      1349,
+      1350,
+      1353,
+      1358,
+      1362
+     ],
+     "plagiarism_note": "Generic baroque common property; safe to use freely."
+    },
+    {
+     "name": "Axis-return turn cell",
+     "description": "A three-to-six-note cell in even currency values circling one anchor tone \u2014 lower/upper-neighbour return, changing-note fold, or note-neighbour-note \u2014 that re-strikes its anchor at roughly 8th-note period and prolongs a single harmony. It is the set's germ cell: capable of generating subject head, countersubject and full accompaniment strata from one shape, and of being sequenced by step to become the episode engine.",
+     "evidence": [
+      8,
+      9,
+      1348,
+      1349,
+      1352,
+      1355,
+      1358,
+      1362
+     ],
+     "plagiarism_note": "Generic vocabulary; the monothematic use (one turn cell generating an entire texture) is dialect \u2014 imitate the economy, not any specific cell instance."
+    },
+    {
+     "name": "Rebound broken-chord cell",
+     "description": "Leaps through chord tones in even values with systematic rebound to a reiterated anchor (keynote or current root), so the figuration is simultaneously melody, counterpoint and harmony. Variants: rising zig-zag proclamation (each higher chord tone rebounding to the anchor), leaping 8th counter-figure in the off-duty hand, whole-bar triad oscillation, and seventh-chord descend-turn-ascend as a sequence model. Always paired with a leap-dominant bass profile.",
+     "evidence": [
+      8,
+      9,
+      13,
+      1348,
+      1355,
+      1357,
+      1359
+     ],
+     "plagiarism_note": "Style-brise / batterie common property; generic baroque."
+    },
+    {
+     "name": "Bariolage pendulum with stepping axis",
+     "description": "A one-bar prolongation cell: a repeated axis tone struck every other note of the running currency against a rocking pair of adjacent tones below (or descending chord tones beneath), the whole bar sitting on one static harmony. The axis itself is then sequenced \u2014 stepping down a third per bar, or as dotted-length peak tones descending by step across half-bars \u2014 so the ostinato layer audibly traces the sequence's staircase.",
+     "evidence": [
+      8,
+      1355,
+      1357
+     ],
+     "plagiarism_note": "Dialect verging on identity: the descending-third axis schedule over static tonic is close to one piece's fingerprint \u2014 keep the pendulum mechanism, re-derive the axis schedule and harmony."
+    },
+    {
+     "name": "Re-struck pedal drum (the pedal/axis mechanism)",
+     "description": "The corpus contains NO sustained pedal anywhere: every pedal or axis function is articulated at the surface currency. Forms: octave-oscillating 8th drum on the dominant for whole phrases; the same tone re-struck on every beat under moving figuration; a tonic anchor re-struck at bar or half-beat period beneath changing harmony; octave-leap anchor 8ths whose root steps down with the sequence; and root-stated-then-dropped-an-octave punctuation stamping each harmony change. Pedal is a rhythm, not a duration.",
+     "evidence": [
+      9,
+      13,
+      16,
+      1350,
+      1358,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "Two-voice invention dialect worth adopting wholesale: a held pedal tone would be off-style; the articulated re-strike is the genre's own solution."
+    },
+    {
+     "name": "Written-out ornament stratum",
+     "description": "All sub-16th values are composed ornaments, never a free faster currency: mordent bite (two 32nd-class notes snapping to a neighbour then a held main note), measured trill (32nd or triplet-32nd alternation with an upper/lower second for a fixed span, closed by a step-fall or suffix turn), and turn-snap chains at phrase closes. Functions ascend in weight: downbeat accent stamp, cadential punctuation substituting for rhythmic repose, dialogue token migrating between hands, and \u2014 at the extreme \u2014 the subject itself, a static pitch whose identity is pure ornamental oscillation.",
+     "evidence": [
+      16,
+      1348,
+      1349,
+      1350,
+      1353,
+      1357,
+      1358,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "The realisation mechanism is generic; ornament-AS-subject on a static pitch is the identity of specific pieces (1359, 1362) \u2014 off-limits if copied as a theme, safe as punctuation."
+    },
+    {
+     "name": "Sprung launch and displacement lock",
+     "description": "Subject entries launch off a rest \u2014 a 16th or 8th of silence on the downbeat before the line springs in \u2014 so every entry is recognisable from rhythm before pitch and phrase starts feel airborne rather than planted. The extreme form locks both hands a fixed 16th apart for entire phrases, making the displacement itself, not any motive, the texture's identity, with the on-beat/off-beat roles exchanged wholesale between hands.",
+     "evidence": [
+      8,
+      9,
+      1348,
+      1349,
+      1350,
+      1352,
+      1353,
+      1355,
+      1358,
+      1362
+     ],
+     "plagiarism_note": "The rest-onset (suspirans) launch is generic baroque; the total-surface 16th displacement lock is one piece's whole identity (1353) \u2014 off-limits as a wholesale texture, usable as a local device."
+    },
+    {
+     "name": "Written agogic accent",
+     "description": "Inside the unbroken surface, structure is marked by notated duration instead of dynamics: dotted-length peak tones flag sequence rungs, a subject whose rhythm decelerates through the value ladder (running notes to paired mid-values to a held goal tone) creates a composed ritardando answered by the partner's acceleration, and short-short-long neighbour tags stamp entry heads. The longer value always falls on the structural tone \u2014 peak, arrival, or anchor.",
+     "evidence": [
+      8,
+      16,
+      18,
+      1352,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "Generic baroque agogics; the descending dotted-peak staircase bound to sequence rungs is dialect \u2014 adopt the principle, not a literal peak schedule."
+    }
+   ],
+   "summary": "Metric palette splits three ways: motoric 4/4 governed by a half-bar module (8, 9, 16, 1348, 1349, 1352, 1358, 1362), one-impulse-per-bar triple (13, 1350, 1353 in 3/8; 18, 1355 in 3/4), and compound gigue lilt (1357 in 9/8, 1359 in 12/8). The running currency is the 16th essentially everywhere (8ths only in compound metre), held as a single-carrier contract: one hand runs, the other counters a value up, and the carrier trades hands on a fixed period \u2014 the lattice never gaps and rarely doubles. Sub-16th values are NEVER free figuration: every 32nd-class note in the corpus is a written-out ornament (mordent bite, measured trill, turn-snap), verified in the raw notes of 1359 (0.0208 triplet-32nds confined to trill cells) and 1353 (0.03125 pairs only at phrase closes). The pedal/axis mechanism is categorical: no sustained pedal exists \u2014 pedal is a rhythm, realised as octave-drums, every-beat re-strikes, or bariolage axes re-struck at the currency (verified in 1355, where the axis tone sounds every other 16th and steps down a third per bar). Figuration vocabulary reduces to five cell families (tirata sweep, axis-return turn, rebound broken chord, bariolage pendulum, ornament cell) deployed under three rhythmic signatures: sprung rest-onset launches, written agogic accents on structural tones, and \u2014 in one extreme \u2014 a whole-texture 16th displacement lock. Plagiarism exposure is low for the cell vocabulary (generic baroque), moderate for the schedules (swap periods, axis staircases \u2014 dialect to re-derive), and concentrated in three piece identities that must not be copied wholesale: the static-pitch trill subject (1359), the trill-cell fingerprint subject (1362), and the total displacement lock (1353)."
+  },
+  {
+   "lens": "harmony_tonal",
+   "classes": [
+    {
+     "name": "Dominant-function pendulum exposition",
+     "description": "The imitative exposition is harmonised by strict alternation of tonic and one dominant-function sonority (V7, or vii-dim-7 in minor, the chord often assembled across both hands) at a single fixed period \u2014 half-bar or whole bar \u2014 so the answer clock and the harmonic-rhythm clock are the same clock. The bass plants each root at the swing point; no predominant harmony appears until the pendulum breaks into sequence. Verified in the raw notes of 8 (half-bar i/V7 with leading-tone bass neighbour) and 16 (one-bar tonic/dominant pair closed by a trill half-close).",
+     "evidence": [
+      8,
+      13,
+      16,
+      18,
+      1348,
+      1357
+     ],
+     "plagiarism_note": "Generic baroque exposition harmony \u2014 safe at any period, key or figuration."
+    },
+    {
+     "name": "Static tonic plateau launch",
+     "description": "Two to six bars of pure tonic prolongation with zero root motion: a solo subject, octave canon, contrary-motion wedge or bariolage pendulum composes out the home triad by neighbour inflection alone, and the first accidental is deliberately deferred so that when it lands it reads as an event. Harmony opens as texture, not progression.",
+     "evidence": [
+      1349,
+      1350,
+      1353,
+      1355
+     ],
+     "plagiarism_note": "Generic device; keep the plateau LENGTH and its figure pairing abstract \u2014 six bars of bariolage tonic before any accidental would fingerprint one specific piece (1355)."
+    },
+    {
+     "name": "Descending-fifths engine toward the relative major",
+     "description": "Minor-mode continuation contract: after the pendulum, a diatonic circle-of-fifths chain runs one harmony per half-bar, carried by a single sequenced cell in both hands and aimed at the relative major; chords pick up sevenths en route, sequence peak-notes descend by step so the staircase is audible, and the harmonic rhythm may compress (half-bar to quarter) to accelerate the final drive. Bass roots state the chain literally. Verified in the raw bass lines of both members.",
+     "evidence": [
+      8,
+      16
+     ],
+     "plagiarism_note": "The fifths cycle is baroque lingua franca, but the exact combination acceleration-plus-stepwise-peaks at the same bar count reproduces BWV 784's plan \u2014 vary period, chain length and goal."
+    },
+    {
+     "name": "Step-descent model sequence",
+     "description": "Fortspinnung by transposed block rather than by fifths: a one- or two-bar model is restated down a step (occasionally down a third) over a stepwise-falling bass, upper-voice goal tones falling by step across the rungs. The sequence either funnels into a cadence zone or terminates at a texture swap; it is the default episode grammar wherever the fifths engine is absent.",
+     "evidence": [
+      9,
+      13,
+      1348,
+      1352,
+      1357
+     ],
+     "plagiarism_note": "Generic sequencing practice, unproblematic."
+    },
+    {
+     "name": "Raised-fourth dominant pivot",
+     "description": "The first \u2014 often the only \u2014 chromatic event of the opening is the raised fourth degree acting as leading tone of the dominant, converting spin into modulation in one stroke. Characteristically it is synchronised with a textural pivot (carrier swap, pedal onset, or the answer entry), and the new dominant is then prolonged by a reiterated or drummed anchor tone rather than by progression. Minor-mode variant tonicises the dominant MINOR via its own leading tone. Verified in 1352: the raised fourth arrives on the exact sixteenth where the carrier changes hands.",
+     "evidence": [
+      1348,
+      1350,
+      1352,
+      1353,
+      1355,
+      1357,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "Common-practice generic; the harmony-and-texture co-pivot is the invention dialect worth emulating, not a piece fingerprint."
+    },
+    {
+     "name": "Early flat-seven subdominant tilt",
+     "description": "The lowered seventh degree enters within the first bars \u2014 often sounding over a still-anchored tonic bass \u2014 briefly tonicising or colouring the subdominant BEFORE any structural dominant move, so tonal space opens flatward first and sharpward later. In minor the same inflection doubles as the tilt toward the relative major.",
+     "evidence": [
+      9,
+      1349,
+      1353,
+      1357,
+      1358
+     ],
+     "plagiarism_note": "Dialect trait: subdominant-before-dominant ordering is characteristically Bachian but built from wholly generic material."
+    },
+    {
+     "name": "Elided dominant-key first cadence",
+     "description": "When any cadence completes inside an opening it is an authentic cadence in the dominant (or dominant minor), prepared by a sequence funnel and/or a cadential trill, and it is immediately elided: a subject re-entry or scale relay overlaps the resolution so surface motion never halts. No opening in the set contains an interior tonic cadence.",
+     "evidence": [
+      9,
+      1350,
+      1353,
+      1362
+     ],
+     "plagiarism_note": "Generic invention-form convention; matches the project's no-interior-cadence ruling for the home key."
+    },
+    {
+     "name": "Cadence-free spin horizon",
+     "description": "The majority contract: the opening completes no cadence at all. Articulation is limited at most to a trill half-close on V or a light phrase joint, and the extract ends mid-sequence, mid-drive toward its first tonal goal \u2014 exposition plus Fortspinnung with punctuation deferred beyond the opening's edge.",
+     "evidence": [
+      8,
+      13,
+      16,
+      18,
+      1348,
+      1349,
+      1352,
+      1355,
+      1357,
+      1358,
+      1359
+     ],
+     "plagiarism_note": "Generic; an absence cannot be plagiarised."
+    },
+    {
+     "name": "Linear chromatic veneer",
+     "description": "Chromaticism as line-colour inside diatonic harmony, never as harmonic driver: melodic-minor raised/lowered 6-7 exchange between dominant and tonic bars, a descending chromatic tetrachord concealed inside diatonic turn figures, chromatic passing dips within scale rays, rising-semitone apex ratchets in sequences, and written false relation at an answer seam. The only structurally chromatic tone in the whole set is the raised-fourth pivot of its own class.",
+     "evidence": [
+      18,
+      1353,
+      1358,
+      1359
+     ],
+     "plagiarism_note": "Mixture and the passus duriusculus are generic emblems, but the tetrachord-hidden-inside-turn-figures realisation is a fingerprint of one piece (1358) \u2014 reuse the idea, not the disguise."
+    }
+   ],
+   "summary": "The fifteen openings share one three-stage tonal contract. Stage 1 plants the tonic either as a dominant-function pendulum locked to the imitation period (8, 13, 16, 18, 1348, 1357) or as a multi-bar zero-motion tonic plateau (1349, 1350, 1353, 1355). Stage 2 spins by sequence: a diatonic descending-fifths engine at half-bar harmonic rhythm aimed at the relative major in the minor pieces (8, 16 \u2014 both verified root-by-root in the raw bass), or a step-descent model sequence elsewhere (9, 13, 1348, 1352, 1357). Stage 3 pivots chromatically: in major, the raised fourth as leading tone of V, almost always synchronised with a texture pivot (verified to the exact sixteenth in 1352) and prolonged by a reiterated dominant anchor; several pieces first feint flatward with an early lowered seventh toward IV (9, 1349, 1353, 1357, 1358). Cadentially the set splits cleanly: eleven openings complete no cadence at all (spin horizon), and the four that do cadence do so in the dominant key with the arrival elided by a re-entry \u2014 no opening cadences in the tonic. Chromaticism beyond the #4 pivot is purely linear veneer (mixture, hidden tetrachord, false relation). Harmonic rhythm is itself a rhetorical device: fixed at the pendulum/sequence period, then compressed (half-bar to quarter in 8) to signal drive. Nothing here is off-limits as vocabulary \u2014 the risk points are specific combinations (8's accelerating fifths staircase, 1358's turn-figure tetrachord, 1355's six-bar bariolage plateau), which should be abstracted to period-plus-goal parameters rather than copied whole."
+  },
+  {
+   "lens": "plagiarism_boundary",
+   "classes": [
+    {
+     "name": "Complementary-rhythm carrier contract",
+     "description": "Textural contract: exactly one voice carries the fast currency at any moment while the other punctuates in longer values, the carrier trading hands at a fixed period (half-bar, bar, or section). The composite surface is a gapless lattice; neither hand is accompaniment. This is a CONTRACT about who moves when, independent of any pitch content.",
+     "evidence": [
+      8,
+      9,
+      13,
+      18,
+      1348,
+      1350,
+      1352,
+      1355,
+      1362
+     ],
+     "plagiarism_note": "GENERIC baroque texture engineering \u2014 free to use as a class; no n-gram gate applies to a rhythm-role contract."
+    },
+    {
+     "name": "Octave-answer imitative exposition",
+     "description": "Formal contract: a solo subject statement answered by literal transposition at the octave (never the fifth) at a fixed lag, the leader continuing with a countersubject; entries then rotate through both hands. The contract (lag, transposition level, rotation) is a scheme, not material.",
+     "evidence": [
+      13,
+      1348,
+      1349,
+      1350,
+      1355,
+      1358
+     ],
+     "plagiarism_note": "GENERIC contrapuntal scheme \u2014 safe as a class; all plagiarism risk lives in the subject fed through it, not the scheme."
+    },
+    {
+     "name": "Descending-fifths Fortspinnung engine",
+     "description": "Harmonic engine: one figuration cell sequenced down a diatonic circle of fifths (or down by step) at fixed harmonic rhythm, often with the harmonic rhythm accelerating on a re-run; sequence rungs flagged by agogic peak notes. The engine is period grammar shared by every baroque composer.",
+     "evidence": [
+      8,
+      13,
+      16,
+      1357
+     ],
+     "plagiarism_note": "GENERIC \u2014 the sequence engine is common property; keep the sequenced CELL original and the engine is safe."
+    },
+    {
+     "name": "Invertible-counterpoint voice exchange",
+     "description": "Structural contract: a complete two-voice complex restated wholesale with the hands exchanged at the octave, arriving within 2-4 bars of the opening; double counterpoint as premise rather than device. Purely a contract about register assignment of already-sounding lines.",
+     "evidence": [
+      13,
+      18,
+      1353,
+      1358
+     ],
+     "plagiarism_note": "GENERIC \u2014 invertible counterpoint at the octave is textbook common practice; safe as a class."
+    },
+    {
+     "name": "Tonic-prolongation-to-dominant itinerary",
+     "description": "Tonal plan: open with prolonged tonic (pendulum, pedal, or static arpeggiation), introduce the raised-4th as the first chromatic event to tonicise the dominant, and either cadence in V or break off mid-drive with no interior cadence. Optionally a subdominant feint (flat-7) before the dominant. A key-plan, carrying zero surface material.",
+     "evidence": [
+      9,
+      1350,
+      1352,
+      1353,
+      1355,
+      1357,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "GENERIC \u2014 the I-to-V exposition itinerary is the common tonal grammar of the entire era; no gate needed."
+    },
+    {
+     "name": "Universal figuration micro-cells",
+     "description": "The 3-5 note vocabulary atoms every profile is built from: neighbour turn (note-neighbour-note), changing-note/cambiata fold, scalar tirata segment, broken-triad zigzag with rebound to an anchor tone, pendulum/bariolage on a repeated axis, octave-drop punctuation. Verified in the raw notes of all four files read; these cells appear in every composer of the period.",
+     "evidence": [
+      8,
+      9,
+      13,
+      16,
+      18,
+      1348,
+      1350,
+      1352,
+      1355,
+      1357
+     ],
+     "plagiarism_note": "GENERIC \u2014 an n-gram gate MUST whitelist cells of 4 intervals or fewer, plus uniform-rhythm scale runs and triad arpeggiations of ANY length, or it forbids the language itself."
+    },
+    {
+     "name": "Sprung rest-launch entry rhythm",
+     "description": "Entry idiom: every subject entry launches off the beat after a written 16th- or 8th-rest, so imitation is recognisable from rhythm before pitch and phrase starts feel sprung rather than downbeat-planted. Pervasive across this slice in a way it is not across the wider baroque.",
+     "evidence": [
+      8,
+      9,
+      1348,
+      1349,
+      1350,
+      1352,
+      1355,
+      1358,
+      1362
+     ],
+     "plagiarism_note": "DIALECT \u2014 evoke as a class (rest-launch, off-beat entry); pairing the rest-launch with a corpus head's exact interval string is where it becomes a quotation."
+    },
+    {
+     "name": "Ornament promoted to subject",
+     "description": "Thematic strategy: written-out mordent/trill cells ARE the melodic substance \u2014 sub-16th values confined to shakes on anchored tones, the ornament cell migrating between hands as a dialogue token over a running conjunct substrate. Identity carried by oscillation on static degrees rather than by contour.",
+     "evidence": [
+      16,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "DIALECT \u2014 ornament-as-motif is a recognisably Bachian move; use the strategy freely, but the specific double-mordent-plus-half-bar-measured-trill static subject (1359, verified in raw 32nd-triplet values) is a single piece's fingerprint \u2014 never that token."
+    },
+    {
+     "name": "Total-surface syncopation wedge",
+     "description": "Texture-as-subject: two complete octave scale-rays in strict contrary motion, the hands locked one 16th apart for entire phrases, with wholesale on-beat/off-beat role exchange \u2014 the displacement itself, not a motto, is the piece's identity. Attested by exactly one piece in the slice.",
+     "evidence": [
+      1353
+     ],
+     "plagiarism_note": "DIALECT, borderline off-limits \u2014 the abstract idea (systematic displacement, contrary-motion wedge) may be evoked separately; the full package (wedge + 16th lock + octave exchange) reconstructs one identifiable piece and must not be assembled whole."
+    },
+    {
+     "name": "Signature subject heads (incipit tokens)",
+     "description": "The fused contour+rhythm+interval identity of each opening: e.g. triadic double-vault with built-in half-bar swap (8), whole-bar conjunct sweep answered by a diminished-7th plunge and rebound (13), decelerating sigh-descent crowned by an upward-sixth leap onto a held flat-6 (18, verified in raw notes), scale-probe with changing-note fold and octave vault (1348), the 14-note M-shaped double arch (1349, verified). These heads are what names the piece to any listener.",
+     "evidence": [
+      8,
+      13,
+      18,
+      1348,
+      1349,
+      1359,
+      1362
+     ],
+     "plagiarism_note": "NEVER-REPRODUCE \u2014 any interval n-gram of ~6+ intervals with matching duration pattern taken from a corpus subject-head window is a quotation regardless of key or octave; this is the exact target of the mechanical gate."
+    },
+    {
+     "name": "Literal replication structures (canon comes, block repeat)",
+     "description": "Mechanisms whose realisation duplicates their own material: strict canon at the octave where the second voice is a literal transposition of everything already heard (1349), and an exact two-bar both-voices block repeat used as dominant prolongation (1350), parallel-lockstep doubling (1355). The mechanism carries no material of its own but doubles the audible exposure of whatever line it replicates.",
+     "evidence": [
+      1349,
+      1350,
+      1355
+     ],
+     "plagiarism_note": "GENERIC as mechanism, but an amplifier: gate the MODEL line once (dux, sequence model, repeated block) \u2014 any corpus-matching span inside a replication structure is heard twice and counts double."
+    }
+   ],
+   "summary": "The boundary falls cleanly between CONTRACTS and TOKENS. Everything that is a contract \u2014 who moves when (complementary-rhythm carrier trading), how imitation is scheduled (octave answer at fixed lag), how harmony travels (descending-fifths Fortspinnung, tonic-to-dominant itinerary with raised-4 pivot), and how material is redeployed (invertible counterpoint, voice exchange, canon-as-mechanism) \u2014 is generic baroque common practice and safe to use as a named class. The micro-cell vocabulary (turn, cambiata, tirata, broken-triad rebound, bariolage) is likewise the shared language: a mechanical gate must whitelist all cells of <=4 intervals AND uniform-rhythm scale runs / triad arpeggiations of any length, or it outlaws the dialect's grammar itself (piece 13's subject is literally a scale plus one interval \u2014 its identity is the placement of the diminished-7th plunge, not the run). DIALECT-tier items \u2014 the sprung rest-launch entry, ornament-promoted-to-subject, the syncopation wedge \u2014 are Bach-invention idioms: evoke each as a class in fresh material, never in conjunction with a corpus head's intervals. The NEVER-REPRODUCE tier is the incipit tokens: the fused contour+rhythm+interval identity of each subject head (verified at note level in 8, 18, 1349, 1359). The mechanical interval-ngram gate should therefore fire on: (a) any match of >=6 consecutive intervals WITH matching duration pattern against corpus subject-head windows (first ~2 bars of every movement), transposition- and octave-invariant; (b) any match of >=9-10 intervals anywhere in the corpus; (c) shorter matches (>=5) when the entry rhythm (rest-placement and launch pattern) also matches, since rhythm-before-pitch is how these subjects are recognised; and it must scan replication structures (canon dux, repeated blocks, parallel doubling) on the model line only, treating hits there as doubled-severity. It must NOT fire on contracts, key plans, sequence engines, or whitelisted uniform cells \u2014 those are the language, not the property."
+  }
+ ],
+ "reuse": {
+  "picks": [
+   {
+    "archetype": "Broken-chord carrier-swap antiphon",
+    "composition_model": "figuration",
+    "idioms": [
+     "broken_chord (family: arpeggio)",
+     "dialogue (the carrier-swap manner, realised by the registered line_engine variant of the figuration Form)"
+    ],
+    "reused_verbatim": [
+     "src/composition_model/figuration.py \u2014 spine, span-splitter (_figuration_spans), lead-role trading (#0072), draw_figuration_variety",
+     "src/composition_model/dialogue_model.py (LineEngineModel, form: line_engine) \u2014 ALREADY the texture: broken-chord runner + echo follower, carrier flipping every _SWAP_BARS=2 bars over the figuration spine, L017-clean by construction; legality.yaml already lists prelude x line_engine legal with legal_idioms [broken_chord]",
+     "src/figuration/figuration_arpeggio*.py \u2014 the broken-triad oscillation cell engine",
+     "src/realizer/ \u2014 the line-engine socket (chord windows, follower argmin)",
+     "planner/harmonic_planner.py, planner/cadence_planner.py, humanisation \u2014 untouched"
+    ],
+    "minimal_new_code": "A genre YAML only (e.g. data/genres/gigue_antiphon.yaml: occasion prelude, form line_engine, idiom broken_chord, metre [9,8], voice_count 2, tempo 99 crotchet-BPM = dotted-crotchet 66, harmonic_rhythm bar) \u2014 zero legality edit, zero model code. PLUS mandatory DATA work: data/cadences/templates.yaml has NO 9/8 rows for any template; author 9/8 entries (at minimum cadenza_finale, cadenza_composta, half_cadence, cadenza_semplice) following the #0136 compound-metre pattern already used for 6/8 (re-time the 3/4 clausula onto 3 dotted-crotchet beats). If the six-model constraint is hard, the fallback is plain figuration with figure_trading: true \u2014 but its swap happens only at key-journey SPAN boundaries, not at a fixed 1-2 bar period, so the antiphon period is wrong; line_engine is the verbatim machinery. FALLS SHORT even on line_engine: (a) mirrored CONTRARY-MOTION hands \u2014 the follower is an argmin echo, not a mirror inversion; (b) the traded downbeat ornament token \u2014 no ornament-token machinery exists; both declined rather than patched. (c) static/pendular one-harmony-per-bar: the spine walks a descending-fifths cycle; harmonic_shape wtc_arc (one home-key span, shaped one-chord-per-bar arc) is resolver-gated 'figuration model only' \u2014 widening that gate to line_engine is a ~5-line resolver/knob change if the pendular harmony proves essential by ear.",
+    "sloc_estimate": 90,
+    "risks": "9/8 templates are new data \u2014 every cadence draw path must find its (schema, 9/8) row or throw; the one-harmony-per-bar oscillation over static harmony is maximally exposed to the literal-repeat checker (identical note-set 3+ consecutive = ERROR) and to the UNCHECKED scattered-reprise gap; line_engine has no audition pedigree yet (the socket was proven by spike + E004 fixtures, not by ear); memory records a compound-metre checker bug fixed only on the dissonance rule \u2014 other 9/8 checker paths are untested."
+   },
+   {
+    "archetype": "Figural monody with deferred bass entry",
+    "composition_model": "periodic",
+    "idioms": [
+     "arioso (the cantabile singing-line-over-accompaniment surface)",
+     "surface algebra recipe: rhythm cantabile, deployment voice_led_cantabile, accompaniment (new small primitive), voicing voice_led_veto"
+    ],
+    "reused_verbatim": [
+     "src/composition_model/periodic.py \u2014 _is_arioso circle-of-fifths continuous spine with tonicised key seams (the first outbound seam IS the archetype's V7-of-IV -> IV move), draw_arioso_spans, one final PAC / no interior cadences",
+     "data/genres/arioso.yaml \u2014 the direct base: subject-generator germ cell (operator LAW: subjects come from the generator), archetype_bias, subject_length_bars, 2-voice surface block; clone and edit",
+     "src/surface/ \u2014 surface_render.py five-family pipeline, surface_deploy.py voice_led_cantabile (germ restated per bar, re-seated to each bar's harmony = the RE-HARMONISED restatement for free), surface_contract.py asserts",
+     "legality.yaml \u2014 aria x periodic and arioso-on-periodic already legal; NO edit",
+     "cadence templates 4/4 \u2014 shipped"
+    ],
+    "minimal_new_code": "(1) Genre YAML data/genres/monody.yaml: occasion aria, form periodic, idiom arioso, metre [4,4], tempo 80, home_key A# (valid: KEY_PC has A# = pc 10; engraves as B-flat per the enharmonic ruling), archetype_bias [triadic, scalar] for the turn/leap germ, surface block. (2) THE ONE small idiom render family: a `punctuating_quarters` accompaniment primitive in src/surface/surface_accompany.py's ACCOMPANY table \u2014 detached chord-root quarters with a re-struck tonic anchor; the table is designed for exactly this extension and its voicer-injection point is documented as 'becomes live when a second accompaniment uses a different voicer' (~50 SLOC + contract fixtures). (3) The deferred-bass texture FLIP is the one genuinely new behaviour: nothing in periodic flips the thematic role into the bass mid-piece (figuration's lead_role trading #0072 exists on FigurationSpec but the arioso/gait renderers ignore it). Minimal route: stamp lead_role='bass' on the post-flip span in build_spans (the field already exists on the spec) and honour it inside the new accompaniment/deployment pair \u2014 swap which voice gets the germ cell for that span (~30 SLOC). Precedent for per-span surface override: sectional's per-span figure_family.",
+    "sloc_estimate": 120,
+    "risks": "The role flip is planner+render coupled \u2014 the exact seam the register-trajectory memory warns about (role-keyed vs voice-keyed trajectories produced a fake 23-semitone seam once already); the V7-of-IV colour depends on tonicise_key_seams + PERIODIC_CIRCLE_OUT_STEPS, which is an env constant, not a genre knob (a per-genre out_steps knob is a small resolver addition if 1 outbound step must be pinned); the surface-algebra thread is marked NOT fully merged in memory (4-voice recipes wrong \u2014 irrelevant here at 2 voices, but verify the two_voice register path); chromaticism gates (mined defect) may mute the applied-dominant colour the archetype names."
+   },
+   {
+    "archetype": "Scale-run octave-answer invention",
+    "composition_model": "imitative",
+    "idioms": [
+     "dialogue (subject/answer \u2014 the imitative Form's shipped surface)"
+    ],
+    "reused_verbatim": [
+     "src/composition_model/imitative.py \u2014 WHOLE model untouched: generate_pair, standard_exposition exordium, entry planner, plan_episodes (the stepwise-sequenced Fortspinnung episodes exist), _reseat_entry_to_predecessor",
+     "data/genres/invention.yaml \u2014 answer_interval: 8 is ALREADY the literal octave answer, proven; anacrusis, continuous_flow (D017), development_journey_minor",
+     "data/genres/gigue.yaml \u2014 the compound/short-metre imitative precedent: #0136 closed metre-relative running km heads and the realised-pitch parallel authority; its tempo-conversion and subject_length_bars notes transfer",
+     "data/cadences/templates.yaml \u2014 3/8 rows ALREADY exist (cadenza_composta, half_cadence, phrygian, cadenza_finale) from #0136",
+     "legality.yaml \u2014 invention x imitative is the default; NO edit"
+    ],
+    "minimal_new_code": "A genre YAML ONLY: data/genres/scale_invention.yaml \u2014 occasion invention, form imitative, idiom dialogue, metre [3,8], home defaults minor (compose with --home-key Dm), voice_count 2, subject_length_bars 2 (the gigue lesson: a 1-bar subject in an eighth-denominator metre gives a km_dur_cap that rejects the running scalar head; L=2 also gives exactly the archetype's one-to-two-bar answer lag, since the lag IS the subject length under standard_exposition), answer_interval 8, archetype_bias [scalar], stretto expected, continuous_flow true, anacrusis 1/8, inversion_distances [7], tempo 87 (crotchet BPM; 3/8 bar = dotted crotchet, 58 x 1.5). Zero Python. FALLS SHORT: (a) 'one dramatic dive interval' \u2014 the subject generator's scalar archetype cannot be forced to include a specific dive; archetype_bias is the only lever (add 'compound' to the pool and let seeds find it); (b) step-dominant bass 0.90 with 2-4-link fifth chains \u2014 the engine's known harmonic-fabric defect runs the other way (root motion .657 fifths vs Bach .187, episode circles 10.71 bars vs 1.39): the episode HARMONY will not match the exemplars until the harmonic-grammar campaign lands; do not patch it per-genre.",
+    "sloc_estimate": 30,
+    "risks": "3/8 imitative is unproven by ear (3/8 shipped only on the periodic passepied; compound 6/8 imitative shipped) \u2014 the km_dur_cap arithmetic for 3/8 must be predicted before the first run, not discovered; the fifth answer was empirically WORSE than the octave for short-metre 2-voice imitative (literal_repeat + range faults), so keep 8 and never 'improve' it to 5; step-dominant episode fabric is out of reach pre-campaign \u2014 Bob will hear fifth-heavy episodes."
+   }
+  ],
+  "shared_notes": "THREE DIFFERENT MODELS: figuration (via its registered line_engine carrier-swap variant), periodic (arioso surface), imitative \u2014 the data allows it cleanly. REGISTRY REALITY: the six-model list in the task is stale \u2014 the registry (src/composition_model/__init__.py) holds 12 Forms; line_engine (carrier-swap dialogue over the figuration spine, _SWAP_BARS=2) is the verbatim machine for pick 1 and is already legal for the prelude occasion, so insisting on plain `figuration` would ADD code (a fixed-period swap) that already exists under another name. METRE: the resolver accepts denominators {2,4,8}, so 9/8 and 3/8 parse; cadence templates are keyed (schema, metre) \u2014 3/8 and 6/8 rows shipped with #0136, 9/8 rows exist NOWHERE and are pick 1's real prerequisite (data-only, follow the #0136 re-timing pattern); tempo is CROTCHET BPM everywhere (gigue.yaml's note), so the picks' dotted-crotchet/bar tempi convert: 9/8 66->99, 4/4 80->80, 3/8 58->87. KEYS: 'A#' is a valid KEY_PC root (pc 10); internal sharp-default spelling, engraved enharmonically as the flat key (definitions.md S9/L026) \u2014 no code needed. INSTRUMENT PROFILE: standing rule is STRICTLY 2-voice S+B on harpsichord (voice_count 2, consort harpsichord, arioso.yaml precedent); the imitative pick needs min_voice_overlap_semitones=7, trivially satisfied by a single-keyboard consort; audition condition is Werckmeister III, A4=415, harpsichord. PLAGIARISM GATE: exemplar movement ids (1357, 8, 9, 1352, 13, 1349) are ANALYSIS inputs only \u2014 subjects MUST come from the subject generator (operator ruling), never raw mined heads, so none of the three genres may quote an exemplar incipit; self-repetition is policed by _check_literal_repeats (identical note-set 3+ CONSECUTIVE = ERROR, pedals exempt) but the scattered-reprise gap is unchecked \u2014 pick 1's one-harmony-per-bar oscillation is the texture most likely to emit both consecutive and scattered verbatim bars, so evaluate its output against that known blind spot by hand. CROSS-CUTTING DEBT that caps fidelity regardless of genre wiring: the harmonic-fabric defect (fifth-heavy root motion, long circles) blocks pick 3's step-dominant episode profile and pick 2's step-led bass; the chromaticism gates mute applied-dominant colour; both are campaign-level, not per-genre fixes \u2014 do not whack-a-mole them inside these YAMLs. All work must happen in an external worktree (wt.cmd), no commit without operator approval."
+ },
+ "verds": [
+  {
+   "archetype": "Broken-chord carrier-swap antiphon",
+   "verdict": "PARTIAL",
+   "evidence": "Texture family confirmed in the raw rows: triadic broken-chord cells in both hands (1357 bar 1: G4-B4-D5-B4-G4-D5-B4-G4 pure G-triad oscillation in 8ths; bar 2 upper D5-A5-F#5 over bass D3-F#3-A3, one D7 harmony per bar; 8.note bar 1 upper E4-A4-C5-B4-E4-B4-D5-C5 in 16ths, bass answering the identical cell A3-E3-A3-C4-B3-E3-B3-D4). Bass leap fractions measured 0.63 (1357) and 0.79 (8) \u2014 inside the claimed 0.52-0.79 band; uppers 0.72/0.88. 8.note shows a strict fixed half-bar carrier swap (quarter-bar carrier sequence U U L L | U U L L | U U L L for bars 1-5) \u2014 genuine antiphon. 1357 trades the downbeat ornament token (mordent, 0.083/0.042 durs: upper bar 2; lower bars 3, 7, 8). No accompaniment hierarchy in either. REFUTED components: (1) exemplar 8 is BWV 784 in A MINOR, 4/4 (header timenum 4/timeden 4; G# over A/E bass throughout bars 1-2) \u2014 the claimed G major 9/8 gigue fits only 1357 (BWV 781); (2) 1357 has NO carrier swap \u2014 from bar 2 both hands run continuous simultaneous 8ths (9 notes/bar each, bars 2-7), a simultaneous duet, not an antiphon; the archetype's central mechanism is a weld of two different per-exemplar mechanisms; (3) \"mirrored contrary-motion hands\" overstated: 1357 8th-grid motion is 39% contrary, 39% parallel/similar, 22% oblique (bar 3 runs parallel broken tenths F5-D5-B4 over D4-B3-G3); (4) \"one harmony per bar\" fails in 8.note, which is half-bar pendular (bar 1: Am beats 1-2 then E7 beats 3-4; bar 3: Am then Dm); (5) 8.note DOES imitate its broken-chord cell between hands (bass bar 1 beats 3-4 = upper beats 1-2 cell), so only the word \"linear\" saves that clause; (6) tempo 66 unverifiable \u2014 both ## tempo headers empty; (7) 1357 bars 7-8 briefly break the texture: upper runs stepwise B4-C5-D5-E5 over a held G3 (dur 0.417).",
+   "correction": "The archetype conflates two mechanisms and stamps the anchor's identity on both exemplars. Either split it, or rewrite as: shared core = broken-triad figuration duet, both hands leap-dominant (bass 0.63-0.79), co-equal hands, pendular tonic-dominant harmony, no accompaniment hierarchy. Then two realisations: (a) 1357 / BWV 781 (anchor): G major, 9/8, gigue lilt, both hands co-moving in continuous 8ths (mixed contrary/parallel, not mirrored), one harmony per bar, downbeat mordent token traded between hands \u2014 no carrier swap; (b) 8 / BWV 784: A minor, 4/4, strict half-bar 16th-carrier swap (true antiphon), half-bar harmonic pendulum, broken-chord cell imitated between hands, no ornament trade. Drop \"mirrored contrary-motion\", scope metre/mode per exemplar, and either verify tempo elsewhere or drop it."
+  },
+  {
+   "archetype": "Figural monody with deferred bass entry",
+   "verdict": "PARTIAL",
+   "evidence": "Exemplar 9 (BWV 785, Bb) CONFIRMS every element. Bars 1-6: bass (track 16) is detached quarters only \u2014 bar 1: A#3, A#2, D3, F3 (all dur 0.25); the anchor is re-struck (A#3 half at bars 2 and 4, A#2 at bars 3 and 5). Treble germ = turn+leap cell A#4-C5-D5-C5-A#4 (0.0625s) + leaps F5/A#5, re-harmonised exactly as hinted: G#4 (=Ab, V7-of-IV) at bar 2 beat 4.5, D#/G (IV) bar 3, A-natural over C3/D#3 (V7) bar 5. First thematic bass at bar 7 beat 1.5 (offset 6.125: A#3-C4-D4-C4-A#3, the germ), then bars 7-9 alternate carrier per half-bar (treble holds D5 quarter while bass runs the germ, then bass holds D#4 quarter at offset 6.5 while treble runs G5-F5-D#5-F5-G5) \u2014 the role flip is real. 4/4, major, anchor A#: all match. Exemplar 1352 (bwv0776 = Invention in Eb) BREAKS the specifics on three counts. (1) Home key: the anchor is D#, not A# \u2014 bar 1: D#3 quarter beat 1, D#2 quarter beat 2. (2) The bass is not a non-thematic punctuating bass: after those two quarters it runs continuous 16ths (dur 0.0625) from offset 0.5625 through bar 4, and its first three pitches D#4-D4-D#4 (offsets 0.5625-0.6875) literally restate the treble's head cell (D#4-D4-D#4 at offsets 0.125-0.25, same octave) \u2014 a head echo inside bar 1, contradicting 'imit:null' / 'no answer at all for six bars'. (3) The deferral is four bars, not six: the bass states the full subject at bar 5 (offset 4.0: A#3 8th; A#2-A2-A#2 turn; C3; D3 quarter; D#3 quarter \u2014 the subject's rhythm and contour on the dominant) while the treble flips to running 16ths (D5-D#5-D5-C5-D5... offsets 4.0-4.5). No re-struck tonic anchor in 1352 either \u2014 D# struck twice in bar 1, then walking 16ths. What survives in BOTH: single germ cell, genuine two-role texture hierarchy, major mode, 4/4, and a mid-opening wholesale role flip that gives the bass its first full-value subject statement (bar 7 in 9, bar 5 in 1352). Tempo 80 is unverifiable \u2014 both headers carry a blank tempo field.",
+   "correction": "Keep the archetype but generalise it to what both exemplars share: germ-cell melody over a subordinate partner, with the bass's first full subject statement deferred to a mid-opening role flip (bars 5-7, not fixed at six bars). Make home_key per-exemplar (9 = A#, 1352 = D#), both major, 4/4. The signature features as claimed \u2014 non-thematic punctuating detached-quarter bass, re-struck tonic anchor, 'no answer at all for six bars' \u2014 are true of exemplar 9 ONLY; in 1352 the bass runs continuous germ-derived 16ths and echoes the head cell within bar 1. Either drop 1352 from the exemplar list or rewrite the defining texture as 'accompanimental bass ranging from detached punctuating quarters (9) to continuous head-derived 16th figuration (1352)', and delete the imit:null distinctness argument, which the 1352 rows refute."
+  },
+  {
+   "archetype": "Scale-run octave-answer invention",
+   "verdict": "PARTIAL",
+   "evidence": "Defining texture CONFIRMED in raw rows of both exemplars. 13.note (BWV 775, header 3/8): solo conjunct 16ths (dur 0.0625) bars 1-2, D4 E4 F4 G4 A4 A#4 whole-bar sweep then the A#4->C#4 dive (9 semitones); track 23 enters offset 0.75 = bar 3 beat 1, exactly 2 bars lag, with D3 E3 F3 G3 A3 A#3 | C#3 A#3 A3 G3 F3 E3 -- literal -12 copy; eighth-note triadic counter F4 A4 D5 / G4 A#4 E5 above it; roles swap bars 5-6 (subject at D5, bass counters); bars 7-10 stepwise descending sequence (F5 D5 E5 F5 G5 A5 | A#4 A5 G5 F5 E5 D5 ...); bass runs conjunct 16ths bars 12 and 14 (D4 C4 A#3 A3 G3; C4 A#3 A3 G3 F3 E3 C3) -- co-equal step-dominant bass; D minor confirmed (Bb + C# leading tone). 1349.note (BWV 773): strict octave canon -- track 6472 solo bars 1-2 (C5 B4 C5 D5 D#5 G4 G#4 A#4 G#4 F4 F5 D#5 D5 C5, written-out trill durs 0.0417/0.0208 at offsets 1.75-1.875); track 6473 enters offset 2.125 = bar 3 beat 1.5, exactly 2.0 whole notes = 2 bars lag, literal -12 (C4 B3 C4 D4 D#4 G3 G#3 A#3 ...) continuing through bar 4 including the mirrored trill at 3.75-3.875. Imitation is note-for-note at the octave in both files; distinctness from chordal-antiphon and simultaneous-monody groups is genuine. REFUTED details: 1349 header is timenum 4 / timeden 4 (4/4, not 3/8) and its pitch content (D#=Eb, G#=Ab, A#=Bb, leading tone B) is C minor, not Dm; its subject enters after an eighth rest (first note offset 0.125, beat 1.5), not on the downbeat; both observed lags are exactly 2 bars, not a 0.5-2-bar spread; 1349's dramatic interval is a rising octave F4->F5, not a dive.",
+   "correction": "Keep the archetype and its textural definition unchanged. Fix the frame fields: home_key Dm, metre 3/8, and the \"felt one-in-a-bar / dotted-quarter tempo\" hint describe exemplar 13 (BWV 775) only -- either declare 13 the representative frame explicitly or record per-exemplar frames (13: Dm 3/8, downbeat entry; 1349: Cm 4/4, subject enters after an eighth rest on beat 1.5). Tighten the lag claim to \"exactly 2 bars in both exemplars\" (2-bar lag of 3/8 = 0.75 whole notes; of 4/4 = 2.0 whole notes). Generalise \"one dramatic dive interval\" to \"one dramatic leap\" (13 dives A#4->C#4; 1349 leaps up an octave F4->F5)."
+  }
+ ],
+ "dossier": "# Inventions Opening Analysis \u2014 Dossier\n\n15 opening profiles (8, 9, 13, 16, 18, 1348, 1349, 1350, 1352, 1353, 1355, 1357, 1358, 1359, 1362), clustered on three orthogonal observables: subject material, bass function, contrapuntal relation at the opening.\n\n## 1. Archetypes\n\nFive archetypes, exhaustive over the slice:\n\n1. **Scale-run octave-answer invention** (13, 1348, 1349, 1350) \u2014 solo conjunct 16th subject (up to two full bars unaccompanied: 1349, 1350), answered *literally at the octave* at a fixed lag; the only group where the mechanical imitation metric fires (0.5\u20132 bars). Step-dominant melodic bass (0.57\u20130.90), carrier-swap into stepwise-sequenced Fortspinnung.\n2. **Broken-chord carrier-swap antiphon** (8, 1355, 1357) \u2014 figuration IS the harmony: triadic subjects with no scale-run, the set's only leap-dominant basses (0.52\u20130.79), the moving carrier trading hands at a short fixed period over static/pendular harmony.\n3. **Simultaneous invertible duet** (18, 1353, 1358) \u2014 both voices thematic from the *first onset*, no solo exposition; wholesale octave voice-exchange within 2\u20134 bars is the structural premise (18 bars 5\u20137, 1353 bars 5\u20138, 1358 bar 3).\n4. **Figural monody with deferred bass entry** (9, 1352, 1362) \u2014 the only genuine melody-plus-accompaniment hierarchy: one germ cell over a non-thematic bass, dissolved by a deferred thematic bass entry (bar 7 in 9, bar 3 in 1362, bar 5 in 1352).\n5. **Ornament-as-subject dialogue** (16, 1359) \u2014 written-out mordent/trill IS the theme, migrating between hands as a dialogue token; highest axis/pedal pressure in the set (1359 axis 0.296, the maximum).\n\n### The three maximally-distinct picks\n\n| Pick | Archetype | Key | Metre | Tempo | Model |\n|---|---|---|---|---|---|\n| 1 | Broken-chord antiphon (ex. 1357, 8) | G major | 9/8 | dotted-crotchet 66 (= 99 crotchet BPM) | **figuration** via registered `line_engine` variant |\n| 2 | Figural monody (ex. 9, 1352) | A# major (engraves B\u266d) | 4/4 | crotchet 80 | **periodic** (arioso surface) |\n| 3 | Scale-run octave-answer (ex. 13, 1349) | Dm | 3/8 | dotted-crotchet/bar 58 (= 87 crotchet BPM) | **imitative** |\n\nMaximal pairwise distance on all three clustering axes at once: chordal/leaping/antiphonal vs cellular/hierarchical/non-imitative vs scalar/co-equal/canonic; further separated in metre, mode and felt pulse. The invertible-duet and ornament-subject archetypes were deliberately *not* picked (the former shares co-equal stepwise counterpoint with pick 3, the latter shares dialogue-token trading with pick 1). Tempi are authored proposals, not measurements \u2014 E13 drops corpus tempo entirely, and verification confirmed both `## tempo` headers read are blank.\n\n## 2. Vocabulary by lens\n\n**Head gesture** \u2014 five head classes mapping one-to-one onto the archetypes; bar 1 is a constitution, not a motto. *Generic*: solo scalar exordium (13, 1348, 1349, 1350), germ-cell monody (9, 1352, 1362), triad-proclamation as a class. *Dialect*: zero-lag duet contract (18, 1353, 1358) \u2014 a Bach-inventions fingerprint at the level of the contract. *Off-limits*: 1355's keynote-rebound zigzag incipit; 1359's trill-as-theme (a one-piece fingerprint \u2014 use the *principle* only).\n\n**Two-voice grammar** \u2014 nine texture states, each a hands-contract; a piece is a path through 2\u20134 of them. *Generic*: fixed-lag echo imitation, invertible complex, parallel-lockstep, mirror wedge (plain), walking-scaffold, bariolage pendulum. *Dialect*: period-locked carrier-swap antiphon (8, 9, 1348, 1355); the murmur-derived-from-the-melody's-own-cell (1352). *Off-limits as a whole texture*: the total-surface 16th-displacement wedge (1353); ornament-as-subject on a static pitch (1359).\n\n**Rhythm/figuration** \u2014 half-bar operating module governing lag = swap period = harmonic rhythm at once (dialect rule worth adopting); single-carrier complementary lattice; five generic cell families (tirata, axis-return turn, rebound broken-chord, bariolage, ornament cell). Categorical finding: **no sustained pedal exists anywhere \u2014 pedal is a rhythm** (re-struck drums, verified in 1355: axis every other 16th, stepping down a third per bar). All sub-16th values are written-out ornaments, never free figuration (verified in 1359 and 1353). *Off-limits*: the trill-cell fingerprint subject (1362), the displacement lock (1353), 1355's descending-third axis schedule copied literally.\n\n**Harmony/tonal** \u2014 one three-stage contract: tonic planting (dominant-function pendulum locked to the imitation clock: 8, 13, 16, 18, 1348, 1357; or a zero-motion tonic plateau: 1349, 1350, 1353, 1355) \u2192 sequence spin (descending fifths toward the relative major in minor: 8, 16, verified root-by-root; step-descent model elsewhere) \u2192 the raised-fourth dominant pivot, synchronised with a texture pivot (verified to the exact sixteenth in 1352). Eleven of fifteen openings complete *no cadence*; the four that do (9, 1350, 1353, 1362) cadence in the dominant, elided \u2014 never in the tonic. All vocabulary generic; risk lives in specific combinations (8's accelerating fifths staircase, 1358's turn-figure-hidden chromatic tetrachord, 1355's six-bar plateau).\n\n**Plagiarism boundary** \u2014 the line falls between CONTRACTS (who moves when, imitation scheduling, key itineraries, voice exchange \u2014 all generic, no gate) and TOKENS (incipit identities). The mechanical n-gram gate must: fire on \u22656 intervals + matching durations against subject-head windows, \u22659\u201310 anywhere, \u22655 when the entry rhythm also matches; whitelist cells \u22644 intervals plus uniform scale runs/arpeggiations of any length (piece 13's subject *is* a scale plus one interval \u2014 its identity is the diminished-7th plunge's placement, not the run); and scan replication structures (1349's canon comes, 1350's block repeat, 1355's parallel sixths) on the model line at doubled severity.\n\n## 3. Reuse map\n\n**Pick 1 \u2014 figuration/`line_engine` (~90 SLOC).** `dialogue_model.py`'s LineEngineModel *already is* the texture (broken-chord runner + echo follower, carrier flipping every 2 bars, already legal for prelude \u00d7 broken_chord). New work is a genre YAML plus mandatory data: **9/8 cadence-template rows exist nowhere** \u2014 author them per the #0136 6/8 pattern. Declined, not patched: mirrored contrary-motion hands (follower is argmin echo, not inversion) and the traded ornament token (no machinery). Risks: one-harmony-per-bar oscillation is maximally exposed to the literal-repeat checker *and* the unchecked scattered-reprise gap; line_engine has no audition pedigree; 9/8 checker paths untested beyond the one fixed dissonance rule.\n\n**Pick 2 \u2014 periodic/arioso (~120 SLOC).** `_is_arioso` spine's first outbound seam is the archetype's V7-of-IV\u2192IV move for free; `voice_led_cantabile` gives the re-harmonised germ restatement for free. New: a `punctuating_quarters` accompaniment primitive in the ACCOMPANY table (~50 SLOC, the table's documented extension point), plus the deferred-bass role flip via per-span `lead_role` (~30 SLOC, precedent in sectional). Risks: the role flip sits exactly on the role-vs-voice register-trajectory seam that produced a fake 23-semitone artefact once; the chromaticism gates (mined defect) may mute the applied-dominant colour.\n\n**Pick 3 \u2014 imitative (~30 SLOC, YAML only).** `answer_interval: 8` in invention.yaml already is the literal octave answer; 3/8 cadence rows shipped with #0136; `subject_length_bars: 2` gives both a legal running head under km_dur_cap (the gigue lesson) and the observed 2-bar lag. Falls short by design: the \"dramatic dive\" can't be forced from archetype_bias, and the step-dominant episode fabric (Bach step .351 vs our .657 fifths) is out of reach until the harmonic-grammar campaign \u2014 do not patch per-genre.\n\n**Cross-cutting**: three *different* models, cleanly. The six-model list in the task is stale \u2014 the registry holds 12 Forms; insisting on plain figuration for pick 1 would *add* code that already exists as line_engine. Tempo is crotchet-BPM everywhere (convert: 66\u219299, 80\u219280, 58\u219287). A# is valid (pc 10, engraves B\u266d per L026). Subjects come from the generator only \u2014 exemplar ids 1357/8/9/1352/13/1349 are analysis inputs, never quotable incipits. Work in an external worktree; no commit without approval.\n\n## 4. Verification verdicts \u2014 all three PARTIAL\n\n**Pick 1 (antiphon): PARTIAL.** Confirmed: triadic cells both hands (1357 bar 1 pure G-triad oscillation; 8 bar 1 cell answered identically in the bass), bass leap 0.63/0.79 in band, strict half-bar swap grid in 8, ornament token traded in 1357. Refuted: exemplar 8 is **A minor 4/4** (the claimed G-major 9/8 fits 1357 only); **1357 has no carrier swap** \u2014 bars 2\u20137 are a simultaneous continuous-8th duet, so the archetype welds two different mechanisms; \"mirrored\" hands overstated (1357: 39% contrary, 39% parallel/similar); \"one harmony per bar\" fails in 8 (half-bar pendulum). Correction adopted: treat 1357 as the anchor realisation (co-moving duet, ornament token, one chord/bar) and 8 as the true antiphon (half-bar swap, half-bar pendulum); drop \"mirrored\".\n\n**Pick 2 (monody): PARTIAL.** Exemplar 9 confirms every element (detached-quarter bass bars 1\u20136, re-struck A# anchor, germ re-harmonised through V7-of-IV, first thematic bass bar 7). Exemplar 1352 breaks three specifics: home key is **D#** not A#; the bass is *not* non-thematic (continuous head-derived 16ths from bar 1, echoing the head cell inside bar 1 \u2014 refuting imit:null); deferral is 4 bars, not 6. Correction: generalise to \"germ-cell melody over a subordinate partner, bass's first full subject statement deferred to a mid-opening role flip (bars 5\u20137)\", key per-exemplar; the pick's authored frame (A#, 4/4, punctuating quarters) is exemplar 9's, legitimately.\n\n**Pick 3 (scale-run): PARTIAL.** Textural definition fully confirmed in raw rows: 13 answers at \u221212 after exactly 2 bars with invertible triadic counter and co-equal stepwise bass; 1349 is a strict \u221212 canon at exactly 2 bars including the mirrored written-out trill. Refuted details: 1349 is **C minor 4/4** (not Dm 3/8), enters after an eighth rest, and its dramatic interval is a *rising octave*, not a dive; both observed lags are exactly 2 bars, not 0.5\u20132. Correction: the pick's Dm/3/8/one-in-a-bar frame describes exemplar 13 (BWV 775) only \u2014 declare it the representative frame; tighten the lag to 2 bars; generalise \"dive\" to \"one dramatic leap\".\n\n**Net verdict**: the five-way taxonomy and the three-axis distinctness argument survive verification intact; every refutation is a frame field (key, metre, entry rhythm) or a per-exemplar mechanism wrongly promoted to archetype level, and each has a stated correction. Safe to proceed on the three picks with the corrected frames."
+}

@@ -1,0 +1,32 @@
+### BWV 772  (id 1348)
+metre 4/4 | 22 bars | 478 notes | 2 streams | durationDoubt 11
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 337 slots | 337 filled | occupancy 1.0 | longest gap 0 @ 0.0625
+
+STREAMS
+  6470       C4-C6    24st  259 notes
+  6471       C2-A#4   34st  219 notes
+
+CURRENCY
+  16th x337 | 8th x95 | 0.0208 x16 | 0.0417 x12 | 0.5625 x7 | 0.3125 x2 | 0.1458 x2 | 32nd x2 | 0.0104 x2 | d-8th x1 | d-half x1 | whole x1
+
+TEXTURE
+  crossings 0 | dovetail 370
+  doubling  none
+
+LANDMARKS
+  climax  C6 b20 (6470)
+  nadir   C2 b22 (6471)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.0104' (2x)
+  rare duration '0.1458' (2x)
+  rare duration '0.3125' (2x)
+  rare duration '32nd' (2x)
+  rare duration 'd-8th' (1x)
+  rare duration 'd-half' (1x)
+  rare duration 'whole' (1x)
