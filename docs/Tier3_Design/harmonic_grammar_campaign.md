@@ -922,6 +922,87 @@ sources. Downstream: every mined Bach artefact keyed on harmony is invalidated a
 re-mined, and rows A2, A4 and A8 are all re-run against the new column before anything is built on
 them.
 
+### 5.7 · The design, SIMULATED before it was proposed
+
+Operator ruling 2026-08-03: *design first, no code*. Every element below was modelled in a
+read-only scratchpad against the real corpus before it was written down, because a plausible,
+musically-sensible, unmeasured design premise is what has died seven times in this campaign.
+**Two of the six elements exist only because the simulation refuted the first draft.**
+
+| # | element | why, and what it bought |
+|---|---|---|
+| 1 | the window is the notated **BEAT**, not the vertical slice | row A4: 59.0% of second roots land on an integer beat, only 15.8% at the bar midpoint |
+| 2 | a pitch class weighs the **DURATION it sounds inside the window** | a sixteenth passing tone cannot outvote a half-note chord tone; the shipped scorer weights every note equally and every instant separately |
+| 3 | score = **weighted precision x unweighted recall** against each (root, quality) | precision = the share of window mass the template explains, recall = template members actually present, so a dyad cannot reach 1.0 against a triad |
+| 4 | **coalesce on ROOT, then decide the QUALITY once** over the merged span | **added after the simulation reproduced the very defect being repaired** (below) |
+| 5 | an **ambiguous window does not break a span** — absorbed when its neighbours share a root | harmony continues through an ambiguous instant; only a changed root is a boundary |
+| 6 | **withhold** below a score floor, or when the best rival at a DIFFERENT root is within a margin | a sparse set is genuinely under-determined; the Tier-2 contract already supports saying so |
+
+**Element 4 exists because the first draft committed the defect it was written to fix.** With
+elements 1-3 and 6 alone, BWV 846 fell from 8.37 spans/bar to 1.86 — but bar 2 read
+`D dom7 / D minor7 / D dom7 / D minor7` and bar 3 `G major / G dom7 / G major / G dom7`. On beats
+where the third is absent the two templates TIE — same present set, same precision, same recall —
+and the tie fell to **template iteration order**, which is exactly §5.6's diagnosis of the shipped
+scorer, re-committed one layer up. The margin test missed it because it compared only rivals at a
+different ROOT. The musical statement is *"the root is D, the quality is under-determined on this
+beat"*, so the quality is decided once over the whole run, where the third is present somewhere.
+
+**Measured on the calibration that removes all argument:**
+
+| variant | BWV 846/1, 35 bars | against ground truth ~1.0/bar |
+|---|---|---|
+| shipped | 293 spans = **8.37**/bar | 8.4x over |
+| elements 1-3, 6 only | 65 = 1.86/bar | 1.9x over |
+| + element 5 alone | 65 = 1.86/bar | does nothing on its own |
+| + element 4 (root-first) | 38 = 1.09/bar | 1.1x |
+| **+ both — the proposal** | **34 = 0.97/bar** | **on it** |
+
+It reads BWV 846 bars 1-12 as **C · Dm7 · G7 · C · Am · D7 · G · Cmaj7 · Am7 · D7 · G · Edim7**,
+each at confidence 1.0 — the piece's actual harmony, one chord per bar.
+
+**Across the 123 measurable preludes**, and this is where the honesty is owed:
+
+| | p10 | median | p90 | movements at <= 1.5/bar |
+|---|---|---|---|---|
+| shipped | 4.69 | **9.50** | 14.95 | 2 / 125 |
+| proposed, margin 0 | 1.57 | **2.53** | 3.89 | 10 / 123 |
+| proposed, margin 0.05 | 0.90 | **1.72** | 3.05 | 47 / 123 |
+| withheld windows, margin 0 | 1.2% | **6.9%** | 33.1% | — |
+| withheld windows, margin 0.05 | 14.6% | **34.6%** | 60.4% | — |
+
+**The margin is not a free improvement — it trades segmentation against COVERAGE.** Going 0 ->
+0.05 buys 2.53 -> 1.72 spans/bar and pays 6.9% -> 34.6% withheld; the floor barely matters beside
+it (2.78-3.26 across 0.45-0.65 at margin 0). A design leaning on the margin is buying its number
+with silence, and that is to be stated rather than presented as accuracy. What is NOT a trade is
+the rest: window + weighting + root-first coalescing gives **9.50 -> 2.53 at 6.9% withheld**.
+
+**One cross-validation worth recording:** at margin 0.05 the slice median is **1.72 roots/bar**
+against row A4's independently measured **1.76**. Two unrelated measurements, one number.
+
+**A knob measured and DROPPED:** a metric boost on the window's own downbeat changed BWV 846 by
+nothing at all (65 spans at boost 1.0 and at 2.0). It is not in the design — an unused knob is a
+future unmeasured premise.
+
+**The falsifiable checks, each with the fixture it must reject (E007).**
+
+| check | fails today because | reject fixture |
+|---|---|---|
+| BWV 846/1 yields <= 1.3 chord spans per bar | it yields 8.37 | today's build |
+| BWV 846/1 bars 1-12 read C, Dm7, G7, C, Am, D7, G, Cmaj7, Am7, D7, G, Edim7 | today's build gives 10 distinct roots over those bars and alternates within them | today's build |
+| no chord span is shorter than one notated beat | the median span is a SIXTEENTH; 93.2% are under a quarter | today's build |
+| the quality does not alternate inside a run of one root | the first simulation gave `D dom7 / D minor7 / D dom7 / D minor7` in bar 2 | that simulation, kept as the fixture |
+| corpus-wide, spans at fit exactly 0.667 fall below 0.10 | it is 43.6% corpus-wide and 51.2% on preludes | today's build |
+| the withheld share is REPORTED per movement and `canonical_certify` fails outside a declared band | nothing is withheld today, so nothing bounds it | a build that "improves" by naming almost nothing |
+
+That last check is what keeps this honest: the identifier may not buy its segmentation number with
+silence, so the silence is gated too.
+
+**Deliberately left open for the build.** The margin value — the trade above is the operator's to
+rule on, by ear on downstream output, not by metric; whether compound metres should window on the
+dotted beat rather than the notated one; and whether the catalogue home key (#0255, on 1,178 of
+1,230 movements) should break a residual root tie, which was **not** simulated and must not be
+assumed to help.
+
 ---
 
 ## 6. The checks at every step
