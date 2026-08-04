@@ -191,7 +191,7 @@
  },
  {
   "num": 6,
-  "piece_id": 1362,
+  "piece_id": 1348,
   "key": "C",
   "mode": "major",
   "key_auth": "catalogue",
@@ -231,7 +231,7 @@
  },
  {
   "num": 7,
-  "piece_id": 1363,
+  "piece_id": 1349,
   "key": "C",
   "mode": "minor",
   "key_auth": "catalogue",
@@ -271,7 +271,7 @@
  },
  {
   "num": 8,
-  "piece_id": 1364,
+  "piece_id": 1350,
   "key": "D",
   "mode": "major",
   "key_auth": "catalogue",
@@ -312,7 +312,7 @@
  },
  {
   "num": 9,
-  "piece_id": 1366,
+  "piece_id": 1352,
   "key": "D#",
   "mode": "major",
   "key_auth": "catalogue",
@@ -350,7 +350,7 @@
  },
  {
   "num": 10,
-  "piece_id": 1367,
+  "piece_id": 1353,
   "key": "E",
   "mode": "major",
   "key_auth": "catalogue",
@@ -387,7 +387,7 @@
  },
  {
   "num": 11,
-  "piece_id": 1369,
+  "piece_id": 1355,
   "key": "F",
   "mode": "major",
   "key_auth": "catalogue",
@@ -423,7 +423,7 @@
  },
  {
   "num": 12,
-  "piece_id": 1371,
+  "piece_id": 1357,
   "key": "G",
   "mode": "major",
   "key_auth": "catalogue",
@@ -461,7 +461,7 @@
  },
  {
   "num": 13,
-  "piece_id": 1372,
+  "piece_id": 1358,
   "key": "G",
   "mode": "minor",
   "key_auth": "catalogue",
@@ -501,7 +501,7 @@
  },
  {
   "num": 14,
-  "piece_id": 1373,
+  "piece_id": 1359,
   "key": "A",
   "mode": "major",
   "key_auth": "catalogue",
@@ -543,7 +543,7 @@
  },
  {
   "num": 15,
-  "piece_id": 1376,
+  "piece_id": 1362,
   "key": "B",
   "mode": "minor",
   "key_auth": "catalogue",
