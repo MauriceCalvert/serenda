@@ -842,6 +842,86 @@ document did not have, and it was bought by a refuted measurement rather than by
 **Seventh premise refuted by measuring it first, and the third that was mine — the first, though,
 that was refuted by a null I should have taken myself and did not.**
 
+### 5.6 · The chord-identification layer — root cause, measured on ground truth
+
+Ruled the next target 2026-08-03 on §5.5's evidence. This is the analysis; nothing is built yet.
+
+**The calibration is BWV 846/1, because it removes all argument.** Thirty-five bars whose harmony
+every edition and every analysis reads as ONE chord per bar. The corpus analyses it as
+**293 spans over 35 bars — 8.37 per bar, an 8.4x over-segmentation — across 10 distinct roots.**
+
+Corpus-wide the same defect, on three independent statistics:
+
+| statistic | prelude slice | whole corpus |
+|---|---|---|
+| `tHarmony` rows | 59,393 | 688,279 |
+| fit **exactly 0.667** — the bare-dyad signature | **51.2%** | **43.6%** |
+| fit <= 0.667 | 66.6% | 58.5% |
+| median span | **0.0625 whole notes = one SIXTEENTH** | — |
+| spans shorter than a quarter note | **93.2%** | — |
+| spans per bar, per movement | p10 4.69 · **median 9.50** · p90 14.95 | — |
+| movements at <= 1.5 spans/bar (a plausible harmonic rhythm) | **2 of 125** | — |
+
+Against row A4's own measurement of the true harmonic rhythm — ~1 chord per bar, ~1.76 with a
+second chord — the identifier over-segments by **6-9x**. The unit it calls a chord is a sixteenth.
+Note this is WORSE than §5.3 recorded: its 57.1% was a filtered subset, and the unfiltered
+prelude figure is 66.6%.
+
+**The root cause is a circular pipeline, and it is structural rather than a mis-tuned constant.**
+
+1. `decorate_slices` salami-slices the movement — a new `tSlice` at every vertical change.
+2. `interpret_harmony.segment` calls `interpret_chords.best_chord` on **every** slice's raw
+   pitch-class set, passing tones included.
+3. `best_chord` is **memoryless and context-free**: 12 roots x 9 templates, best Jaccard fit,
+   floor 0.34. It knows no key, no metre, no previous chord, no note duration.
+4. Consecutive slices coalesce only when they share `(root, quality)`, so any passing tone that
+   flips the argmax **breaks the span**.
+5. Only afterwards does T3 (`interpret_roles` -> `interpret_nct`) classify notes as chord tone or
+   passing — **against the chords the passing tones helped to name.**
+
+**And in the very texture this campaign is about, the full triad never sounds at once.** A broken-
+chord prelude states one or two notes at a time, so every slice is a dyad and every chord is
+inferred from one: `{C,E}`, `{C,G}` and `{E,G}` all score 0.667 against C major. Worse, `{E,G}` ties
+C major with E minor at 0.667 and is decided by the template ORDER and the `-root` tie-break — so
+on a two-note slice the answer is chosen by iteration order, not by music. That is §5.3's already-
+recorded "29.4% of `other` is `augmented`, from a transposition-DEPENDENT tie-break", generalised:
+it is not a quirk of one quality, it is what the scorer does whenever the sonority is sparse.
+BWV 846's own bar 1 illustrates it exactly — correctly named C major, at fit 0.667, because no
+instant of that bar contains more than two of its three notes.
+
+**Why this is the prerequisite, and not a fourth thing to do.** One cause explains three campaign
+rows that failed independently: **A2** (`function` unusable, `other` 23.7%, 68% of it a chord-
+identification artefact), **A4** (every second-chord figure an upper bound, 57.1% low fit), and
+**A8** (§5.5 — the downbeat root carries a lift of 0.97 because a bar holds 3.88 roots). Three
+rows, three directions, one layer.
+
+**What the goal requires that the present approach does not address** (CLAUDE.md, Designing):
+
+* Harmony is the pitch content of a SPAN, not of an instant. Any repair must aggregate pitch
+  classes over a candidate window with **duration and metric weight**, so a sixteenth passing tone
+  cannot outvote a half-note chord tone. The present scorer weights every note equally and every
+  instant separately.
+* The window has to come from somewhere. Row A4 says the corpus's own answer is ~1 chord per bar
+  with a second on a BEAT 43% of the time (§5.3 #4: 59.0% of second roots land on an integer beat,
+  only 15.8% at the bar midpoint) — so **the beat is the natural candidate grid**, and the bar the
+  natural default.
+* Context is needed and is only partly available. The local key would disambiguate a dyad, but
+  `tKeyArea` is unusable (§2.2: confidence max 0.4 corpus-wide, 78% at <= 0.1). What IS available
+  is the **catalogue home key**, carried by 1,178 of 1,230 movements
+  ([#0255](../../workflow/findings/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md)).
+  A repair that assumes a working key-area layer would be building on the same sand.
+* Ties must stop being resolved by iteration order. A sparse set is genuinely under-determined;
+  the honest answer is a **withheld or low-confidence** label, which the Tier-2 contract already
+  supports, not a confident arbitrary one.
+
+**Cost, stated before anything is written.** Only `src/corpus/tools/canonical/` may write
+`canonical.db`, so this is a full `build_canonical.cmd` from the MAIN checkout behind the mandatory
+`canonical_certify` gate — and the T2 pass is separately invocable (`interpret_all` rebuilds the
+Tier-2 tables from an existing corpus), so the cost is one interpret pass, not a re-import of 1,884
+sources. Downstream: every mined Bach artefact keyed on harmony is invalidated and must be
+re-mined, and rows A2, A4 and A8 are all re-run against the new column before anything is built on
+them.
+
 ---
 
 ## 6. The checks at every step
