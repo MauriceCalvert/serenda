@@ -5,7 +5,8 @@ three read the harmony the interpretation claims and ask whether it is possible 
 movement anchored in a key it never states, a dominant with no leading tone, a piece that ends
 on no cadence. What is left behind asks structural questions about the layer itself: are its
 themes distinct, do its classes come from the stated vocabularies, did each pass run after its
-input.
+input. The beat-windowed identifier's own battery (spans, dyad residue, BWV 846 calibration,
+the withholding band) lives in `certify_harmony_spans`, split out under the same rule.
 """
 from __future__ import annotations
 

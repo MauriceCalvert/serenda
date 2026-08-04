@@ -25,11 +25,19 @@ _EPS = 1e-9
 
 def chord_pcs_at(offset: float, onsets: list[float], ends: list[float],
                  pcs: list[frozenset[int]]) -> frozenset[int] | None:
-    """Pitch-classes of the chord span covering ``offset`` (None if no span covers it)."""
+    """Pitch-classes of the chord span covering ``offset`` (None if no span covers it).
+
+    Coverage is HALF-OPEN, [onset, end): a note attacking exactly at a span's end belongs to
+    whatever follows -- the next span via the bisect, or, since the beat-windowed identifier
+    made withheld GAPS real, to no span at all. Under the retired gap-free tiling the end
+    epsilon leaned the other way (`end + eps`) and it never mattered, because the next span's
+    onset always caught the boundary note first; against a gap it served the EXPIRED chord's
+    pitches, and span ends sit on exact dyadic beat boundaries, so on-beat attacks hit the
+    equality systematically."""
     if not onsets:
         return None
     i = bisect.bisect_right(onsets, offset + _EPS) - 1
-    if i < 0 or offset >= ends[i] + _EPS:
+    if i < 0 or offset >= ends[i] - _EPS:
         return None
     return pcs[i]
 

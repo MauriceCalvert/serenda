@@ -24,6 +24,7 @@ import mido
 from canonical_fixture import RAN_AT, load_into, make_file, off, on, prefer_all
 from schema_fixture import stripped_ddl
 from corpus.tools.canonical import canonical_views
+from corpus.tools.canonical.canonical_certify import certify
 from corpus.tools.canonical.canonical_decorate import decorate_all
 from corpus.tools.canonical.canonical_interpret import interpret_all
 from corpus.tools.canonical.canonical_quantise import quantise_all
@@ -158,3 +159,28 @@ def catalogue_path(tmp_path) -> str:
                      "  - ordinal: 1\n    title: Invention\n"
                      "  - ordinal: 2\n    title: Second\n")
     return path
+
+
+def run_certify(tmp_path, conn, db_path, sources):
+    """Commit, close and certify a fixture corpus (shared by the certify test batteries)."""
+    conn.commit()
+    conn.close()
+    return certify(db_path=db_path, sources_dir=sources,
+                   exclusions_path=empty_exclusions(tmp_path),
+                   catalogue_path=catalogue_path(tmp_path))
+
+
+def rejects(tmp_path, statements: tuple[str, ...], *, phrase: str,
+            invariant: int = 14) -> None:
+    """Build an interpreted corpus, tamper it, and assert certify names the invariant AND the
+    phrase -- the one reject harness for every certify battery (moved here from
+    `certify_interpret_test` when the span battery split out under M008)."""
+    conn, db_path, sources = build_interpreted(tmp_path)
+    for statement in statements:
+        conn.execute(statement)
+    result = run_certify(tmp_path, conn, db_path, sources)
+    named = [v for v in result.violations if v.invariant == invariant]
+    assert named, ("invariant %d stayed silent; violations were %s"
+                   % (invariant, [(v.invariant, v.message) for v in result.violations]))
+    assert any(phrase in v.message or phrase in v.subject for v in named), \
+        [(v.subject, v.message) for v in named]

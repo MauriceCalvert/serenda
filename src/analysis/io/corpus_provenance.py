@@ -61,16 +61,57 @@ def is_canonical_schema(conn: sqlite3.Connection) -> bool:
     return int(found[0]) > 0
 
 
+def require_current_interpret(conn: sqlite3.Connection, db_path: str) -> None:
+    """Refuse a canonical corpus whose Tier-2 layer predates the interpret code.
+
+    The layer's `tDerivation` stamp (pass 'interpret', replaced on every run) names the
+    code version that last wrote it; a mine over a mismatch would read yesterday's
+    calibration as today's -- the exact hole through which a re-interpreted-in-code but
+    never-re-run corpus served 8.37 salami spans per bar to whoever asked. Callers gate
+    canonical DBs only; a legacy DB has no Tier-2 layer to be stale."""
+    # Imported HERE, not at module top: this module is on every artefact-gate path, and
+    # only this one gate needs the interpret pass's constants -- a top-level import would
+    # drag the whole Tier-2 machinery into every legacy-DB provenance read.
+    from corpus.tools.canonical.canonical_interpret import INTERPRET_PASS, INTERPRET_VERSION
+    assert is_canonical_schema(conn), (
+        f"{db_path}: require_current_interpret on a non-canonical DB -- the caller's "
+        f"schema check must come first")
+    row = conn.execute(
+        "SELECT version FROM tDerivation WHERE pass = ? ORDER BY ID DESC LIMIT 1",
+        (INTERPRET_PASS,)).fetchone()
+    assert row is not None, (
+        f"{db_path}: no interpret stamp. Its Tier-2 layer either predates layer stamping "
+        f"or was never written; mining it would consume labels no current code stands "
+        f"behind. Run tools\\corpus\\build_canonical.cmd -- it redoes only what is stale "
+        f"and ends on the certify gate.")
+    assert str(row[0]) == INTERPRET_VERSION, (
+        f"{db_path}: Tier-2 layer stamped interpret/{row[0]} but the code is "
+        f"interpret/{INTERPRET_VERSION} -- the labels no longer mean what this code means "
+        f"by them. Run tools\\corpus\\build_canonical.cmd (one interpret pass, about 13 "
+        f"minutes, then certify), then re-run this mine.")
+
+
 def stamp_of(conn: sqlite3.Connection, db_path: str) -> CorpusStamp:
-    """The stamp a corpus computes for itself; `db_path` contributes its basename only."""
+    """The stamp a corpus computes for itself; `db_path` contributes its basename only.
+
+    THE INTERPRET PASS IS EXCLUDED FROM THE IDENTITY, deliberately. Identity answers one
+    question -- do this artefact's PIECE IDS address this corpus? -- and ids and the note
+    surface are moved only by the Tier-1 passes. The interpret pass rewrites Tier-2
+    LABELS and replaces its own `tDerivation` stamp on every run; including it would
+    invalidate every id-carrying artefact each time Tier 2 is re-run, when their ids are
+    untouched. Tier-2 CURRENCY is the other axis and has its own instrument:
+    `require_current_interpret` refuses a stale layer at mine time, and the engine
+    records the interpret stamp in the run record beside this identity."""
     label = os.path.basename(db_path)
     assert label, f"stamp_of: db_path {db_path!r} has no basename to identify the corpus"
     if not is_canonical_schema(conn):
         return CorpusStamp(schema="legacy", db_label=label, derivations=())
-    rows = conn.execute("SELECT pass, version, ran_at FROM tDerivation").fetchall()
+    rows = conn.execute(
+        "SELECT pass, version, ran_at FROM tDerivation WHERE pass != 'interpret'"
+        ).fetchall()
     assert rows, (
-        f"{label}: canonical schema but tDerivation is empty, so the corpus cannot "
-        f"identify its own build. A canonical DB is written only by the "
+        f"{label}: canonical schema but tDerivation carries no Tier-1 stamps, so the "
+        f"corpus cannot identify its own build. A canonical DB is written only by the "
         f"src/corpus/tools/canonical/ pipeline; this one was not, or its build did not "
         f"reach the end (canonical_certify is the mandatory final gate)."
     )

@@ -212,7 +212,7 @@ This is the reason the campaign waits for the pipeline. Measured on the current 
 
 | layer | rows | fitness | usable for this campaign? |
 |---|---|---|---|
-| `tHarmony.root_pc` | 682,613 | one method (`template+keyarea`), mean confidence 0.748 | **YES** — every root-motion figure above rests on it |
+| `tHarmony.root_pc` | 682,613 | one method (`template+keyarea`), mean confidence 0.748 | **YES** — every root-motion figure above rests on it. **SUPERSEDED by §5.8:** the §5.7 identifier replaces the method (`beatwindow+keyarea`) and the layer re-reads at ~162k beat-aligned spans once the main DB is re-interpreted |
 | `tHarmony.function` | same | `other` = 23.7% of all labels | **NO** — a grammar cannot be mined from a vocabulary that is a quarter "other" |
 | `tKeyArea` | 26,214 | **confidence max 0.4 corpus-wide; 78% at <= 0.1** | **NO** — could not answer the modulation question at all |
 | `tCadence` | 3,903 | mean confidence 0.695, max 0.9 | **PARTIAL** — 29 of 49 preludes yielded confident cadences; per-piece counts 1..45 |
@@ -976,6 +976,13 @@ it (2.78-3.26 across 0.45-0.65 at margin 0). A design leaning on the margin is b
 with silence, and that is to be stated rather than presented as accuracy. What is NOT a trade is
 the rest: window + weighting + root-first coalescing gives **9.50 -> 2.53 at 6.9% withheld**.
 
+~~**...at 6.9% withheld**~~ **CORRECTED IN §5.8, found when the identifier was BUILT:** the
+margin-0 rows above were measured with an exact root tie RESOLVED BY ARGMAX ORDER — the §5.6
+defect at the root level, the same slip element 4 caught at the quality level — and "withheld"
+counted nameless windows, not uncovered coverage. The design's own rule ("ties must stop being
+resolved by iteration order") withholds them, and the honest margin-0 price is **median 2.01
+spans/bar at 23.5% median uncovered** (§5.8). Every gate above survives the correction.
+
 **One cross-validation worth recording:** at margin 0.05 the slice median is **1.72 roots/bar**
 against row A4's independently measured **1.76**. Two unrelated measurements, one number.
 
@@ -1002,6 +1009,139 @@ rule on, by ear on downstream output, not by metric; whether compound metres sho
 dotted beat rather than the notated one; and whether the catalogue home key (#0255, on 1,178 of
 1,230 movements) should break a residual root tie, which was **not** simulated and must not be
 assumed to help.
+
+### 5.8 · The identifier BUILT — and the simulation's margin-0 row corrected (2026-08-04)
+
+Branch `s/chordid`. The six elements are production code: `interpret_chords` scores a
+duration-weighted pitch-class profile (weighted precision x unweighted recall, root and quality
+decided separately); `interpret_harmony` lays the beat grid off the movement's own `MetreMap` —
+the same authority that assigned `tNote.bar`/`beat`, so the two cannot drift — calls a root per
+window, coalesces on root, decides the quality once per run, absorbs ambiguous interiors and
+withholds the rest; `interpret_tonal` feeds it decorated notes instead of `tSlice` and reports
+the window arithmetic (`method` = `beatwindow+keyarea`, `INTERPRET_VERSION` 3.0.0). The substrate
+change is measured as neutral: slice-extended profiles read 2.00 spans/bar at 24.8% uncovered
+against the notes-IOI 2.01 at 23.5% on the same slice — and notes are the honest axis, since a
+slice paints its pitches over the rest that follows it.
+
+**The build refuted one number in §5.7, by the campaign's own method (two readings + an
+adversarial pass; eighth premise, second caught before shipping).** Production withholding read
+23.5% median where the table above said 6.9%. Not the substrate (measured, above). The withheld
+anatomy on the prelude slice at floor 0.55/margin 0: **6,878 of 9,176 withheld windows — 75% —
+are EXACT root ties** (a bare third fits two roots at exactly 2/3), 1,003 floor-fails, 1,256
+singletons, 39 silent. Re-running the sweep with ties resolved by argmax order reproduces the
+§5.7 row (floor 0.55-0.60 -> median 2.44-2.77 at 4.6-9.2% nameless; the recorded 2.53 at 6.9%
+sits inside it): **the simulation's margin-0 implementation let an exact tie through to the
+lowest root — iteration order, §5.6's own diagnosis — and its "withheld" counted nameless
+windows, not uncovered coverage.** For a campaign whose deliverable is root-motion statistics,
+naming every ambiguous third by pitch-class order would bias the marginals at the source, so the
+production identifier withholds the tie and pays the coverage honestly.
+
+**Production numbers (clone of the 2026-08-03 corpus, prelude slice = genre-resolved 127
+movements, 126 measurable).** BWV 846/1: **35 spans over 35 bars = 1.00/bar** (the simulation
+said 34 = 0.97 — one span of model-vs-production drift), **bars 1-12 read C, Dm7, G7, C, Am,
+D7, G, Cmaj7, Am7, D7, G, E-diminished, every span at confidence 1.0**, against the shipped
+293 = 8.37. The twelfth chord is the one amendment to §5.7's ruled progression, and its
+mechanism is worth the record: the bar's full-sonority beats hold {C#,E,G,A#}, and **a
+diminished seventh is SYMMETRIC — all four roots tie at exactly 1.0**, so those windows are
+withheld and absorbed, and the unambiguous E-triad beats (1.0 against a 0.75 rival) carry the
+span. The simulation's `Edim7` was the absorbed windows voting the seventh in — the same
+absorbed-evidence mechanism the adversarial pass refuted (below), producing a right-looking
+label by the wrong route. The slice, shipped -> built:
+
+| | p10 | median | p90 | movements at <= 1.5/bar | uncovered med | p90 |
+|---|---|---|---|---|---|---|
+| shipped | 4.69 | **9.50** | 14.95 | 2 / 125 | — | — |
+| built, floor 0.55, margin 0 | 1.12 | **2.01** | 3.19 | 39 / 126 | **23.5%** | 45.4% |
+| built, floor 0.55, margin 0.05 | 1.09 | 1.91 | 3.05 | 43 / 126 | 25.8% | 47.0% |
+
+The floor is flat across 0.34-0.50 (the window scores are quantised: 1/3, 1/2, 2/3, 3/4, 1) and
+steps only where it crosses 1/2; **0.55 is shipped** because a bare `{C,D}` scoring 1/2 must not
+name Dm7. **Margin 0 is shipped**; with ties already withheld the margin knob now moves little
+(2.01 -> 1.91 for +2.3 points of silence) and stays the operator's, by ear.
+
+**What the tie measurement buys the OPEN home-key question:** 75% of the withheld coverage is
+exact ties, so the un-simulated #0255 tie-break (catalogue home key chooses between two tied
+roots) now has a measured ceiling on what it could recover — most of the 23.5%. Still not built,
+still not assumed; it is now the obvious next lever if the operator wants the coverage back.
+
+**The checks landed** (E007): the pure arithmetic in `tests/corpus/interpret_harmony_test.py`
+(salami bar, per-window quality alternation, tie-as-evidence, dyad cap, absorb-vs-split,
+floor/margin withholding — each with its inline reject); the corpus clauses in
+`certify_harmony.py` wired into invariant 14 (span >= one notated beat, adjacent same-root rows
+forbidden, dyad-signature share < 0.10 armed at 1,000 rows, BWV 846/1 <= 1.3 spans/bar + the
+12-bar progression, and the withholding band — reported per movement, corpus-wide ceiling
+**0.35** against an honest 25.7% mass-weighted), with certify reject fixtures in
+`certify_interpret_test.py`.
+The pre-5.7 corpus is the standing reject fixture for four of the six: a DB interpreted by the
+old pass fails the new gate until `interpret_all` re-runs.
+
+**The full pass, run on a clone of the 2026-08-03 corpus (2026-08-04), and
+`canonical_certify` GREEN over it — 0 violations with all six clauses armed.** tHarmony
+688,279 -> **162,461 spans** (4.2x coarser); 325,264 beat windows, 66.3% named + 5.7% absorbed
+= **72.0% covered by window count, 74.3% by mass** (the certify band reads the mass);
+`unplaced` **0** (a beat-aligned span never opens before the first key area); 19,750 runs
+(12.2%) carry a template-order quality tie — root solid, third never stated by a named
+window — of which the pure-dyad residue at confidence exactly 0.667 is **3.61%** against the
+10% gate and the retired 43.6%. The dropped-coverage tail is honest music, not a defect: the
+per-movement band idea died on measurement (p99 84.1%, and the 100%-withheld movements are the
+four tiny BWV 1087 canons plus the monophonic BWV 1002 Double, whose beats genuinely name no
+chord — the retired scorer "named" one per lone pitch there), which is why the declared band is
+corpus-wide with the per-movement shares reported beside it, worst movements named. T3 roles
+rebuilt against the new column: 2,006,242 notes, 19,965 suspensions, 97 movements withheld
+(92 no-metre + the 5 above) — and the `chord_pcs_at` epsilon fix below dropped the R015
+flagged count **87,555 -> 57,906**: the notes at withheld-gap edges were being judged against
+a chord that had already ended.
+
+**The adversarial pass on the build itself found four defects, all fixed before the gate**
+(the two-readings-plus-adversary standard, applied to the code this time): (1) the merged-run
+quality vote included ABSORBED windows, so a withheld root-tied dyad could outvote the named
+windows' unanimous third and flip a C-major run to C minor — the quality and confidence are now
+decided over the run's NAMED windows only, absorbed windows contribute coverage and never
+evidence; (2) `interpret_nct_context.chord_pcs_at`'s end epsilon leaned outward (`end + eps`),
+harmless under gap-free tiling and wrong against a real withheld gap — a note attacking exactly
+at a span end bordering a gap read the EXPIRED chord; flipped to half-open `[onset, end)`;
+(3) the synthetic certify fixture registers as BWV 846 ordinal 1, so the calibration gate fired
+twelve spurious violations on every fixture corpus and made the reject battery's
+silence-assert vacuous — the gate now skips an 846/1 shorter than its twelve calibration bars;
+(4) the run-dates reject test's MIN(ID) tamper rewrote the fixture's now-single tHarmony row —
+retargeted at tNoteRole. One measured non-defect stands recorded: a span's stored confidence
+can sit below the WINDOW floor (the floor gates windows, not merged runs) and nothing
+downstream thresholds it; known, unbounded by design.
+
+**Infrastructure follow-on, ruled during review (2026-08-04, same branch): the corpus build
+is SMART and IDEMPOTENT, and staleness is now impossible to consume silently.** Reviewing this
+build's cost note ("one interpret pass, run it after the merge") exposed the hole it stood in:
+the interpret pass carried no version stamp, so neither certify nor the analysis engine could
+tell a current Tier-2 layer from one the code had moved past — a post-merge mine would have
+consumed the 8.37-spans/bar column without a word. Closed at all four layers: `interpret_all`
+stamps `tDerivation` (`interpret/<version>`, single row, replaced per run); certify's
+invariant 14 demands the stamp exist, be single, and match the certifying code
+(`certify_snapshot`); the analysis engine refuses a stale stamp at phase 1
+(`corpus_provenance.require_current_interpret`); and `build_canonical.cmd` became the one
+converging front door (`canonical_currency.build_plan` + `converge`) — run it any time, it
+redoes only the stale suffix, deletes only a provably stale corpus, refuses journal sidecars,
+and ends on certify every time. Validated on the clone: first run planned
+`INTERPRET -- stamped NEVER against code 3.0.0` and ran one pass; the second read
+`CURRENT -- nothing to run`. `src/analysis/_readme.md` was rewritten in the same commit — it
+still described decoration/interpret/certify as living INSIDE the analysis package, an
+architecture retired with the entity model.
+
+**And one fault the stamp itself would have spawned, caught in review before it shipped:**
+`assert_same_corpus` compares the FULL corpus stamp for exact equality, so an interpret stamp
+inside the identity would have invalidated every id-carrying artefact on every re-interpret —
+including the fresh 2026-08-04 inventions mine, whose ids are untouched by Tier-2. Identity
+and currency are two axes with two instruments now: `stamp_of` EXCLUDES the interpret pass
+(identity = the Tier-1 generations that move ids and notes), the phase-1 gate enforces
+interpret currency at mine time, and the run record carries the interpret stamp BESIDE the
+identity for forensics.
+
+**Unchanged opens:** compound metres window on the notated beat (the dotted-beat question
+stands); the home-key tie-break (above); the margin (the operator's, with the corrected trade
+table). **Downstream unchanged:** every harmony-keyed mined artefact is invalidated once the
+main DB is re-interpreted, and rows A2, A4 and A8 re-run against the new column before anything
+is built on them — A4's 1.76 roots/bar corroboration now reads against 2.01 at margin 0, closer
+than the shipped 9.50 by a factor of 30 but no longer the two-readings-one-number coincidence
+§5.7 recorded.
 
 ---
 

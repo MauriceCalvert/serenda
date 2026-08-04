@@ -170,14 +170,15 @@ TABLE_READS: tuple[tuple[str, str], ...] = (
     ("tCadence", ""),        # phase 5b
     ("tSection", ""),        # phase 5b
     ("tMovementClass", ""),  # phase 5b
-    ("tHarmony", ""),        # phase 5b -- counted, never dumped (424 rows for one prelude)
+    ("tHarmony", ""),        # phase 5b -- counted, never dumped
     ("tNoteDeco",
      "the per-note Tier-1 decoration. The device leg builds its OWN labels from the notes "
      "(device_labels), deliberately: detect_eval runs the same detector over the DB-free "
      "decorated .txt route with no connection, so a detector reading this table could not "
      "be evaluated on the route it is evaluated on."),
     ("tNoteRole", "see tNoteDeco -- the same leg, the same route constraint."),
-    ("tSlice", "the Tier-1 slice grid, an input to tHarmony rather than a digest surface."),
+    ("tSlice", "the Tier-1 slice grid, a decoration surface; no longer an input to tHarmony "
+               "(the section-5.7 identifier windows the notes + metre map directly)."),
     ("tCell", "the corpus-wide interval-cell aggregate. The gesture leg mines its own "
               "vocabulary from the slice's notes, which is what makes it a SLICE's "
               "vocabulary; this table is the whole corpus's."),
@@ -238,13 +239,19 @@ def phase_1_corpus(ctx: Context) -> dict:
     was not counted at all. Taking the set from the writer's own schema is what stops the two
     drifting again: a table added to phase 8 is gated the day it is added.
     """
-    from analysis.io.corpus_provenance import is_canonical_schema, stamp_of, to_json
+    from analysis.io.corpus_provenance import (is_canonical_schema,
+                                               require_current_interpret, stamp_of, to_json)
+    from corpus.tools.canonical.certify_snapshot import interpret_stamps
     from corpus.tools.canonical.decorate_schema import DECO_TABLES
     from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES
     assert is_canonical_schema(ctx.conn), (
         f"{ctx.db_path} is not the canonical schema. The engine reads the decoration and "
         f"Tier-2 layers, which exist only on canonical.db; a legacy composer DB has neither. "
         f"Point --db at canonical.db, or run the single-composer legs (gesture_ruler) directly.")
+    # The currency gate: a Tier-2 layer the interpret code has moved past reads as
+    # yesterday's calibration wearing today's labels; the mine refuses it rather than
+    # silently consuming it (operator ruling 2026-08-04).
+    require_current_interpret(ctx.conn, ctx.db_path)
     stamp = to_json(stamp_of(ctx.conn, ctx.db_path))
     layers = {name: _table_rows(ctx.conn, name)
               for name in tuple(DECO_TABLES) + tuple(INTERPRET_TABLES)}
@@ -254,7 +261,11 @@ def phase_1_corpus(ctx: Context) -> dict:
         f"is a build precondition, not a statement that the engine reads them (see "
         f"TABLE_READS for what it does read). Writing them is build_canonical.cmd's job; or "
         f"run canonical_decorate/canonical_interpret over this DB, then re-run this driver.")
+    # The interpret stamp sits BESIDE the identity, not in it: identity says whose ids
+    # these are (Tier-1 generations); this says which Tier-2 calibration the mine read.
+    # The gate above already guarantees it is the current one.
     return {"db": os.path.basename(ctx.db_path), "stamp": stamp,
+            "interpret": interpret_stamps(ctx.conn),
             "layers": {name: rows for name, rows in sorted(layers.items())}}
 
 

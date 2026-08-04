@@ -2,8 +2,17 @@
 REM Canonical-corpus build chain (canonical_entity_model.md + canonical_corpus_spec.md).
 REM Run from the MAIN CHECKOUT (corpus DBs are gitignored, main-checkout only):
 REM   tools\corpus\build_canonical.cmd [E:\Music\midi\Bach]
-REM The chain runs entire or not at all; certify is the MANDATORY final gate --
-REM never omit it, never trust a DB whose certify step did not run green.
+REM
+REM SMART AND IDEMPOTENT (operator ruling 2026-08-04): run it ANY time. The driver reads
+REM the DB's own derivation stamps and redoes only the stale suffix -- nothing when the
+REM corpus is current, interpret alone (about 13 min) for a Tier-2 code change, decorate +
+REM interpret for a Tier-1-decoration change, and a from-scratch rebuild (deleting the
+REM file first) only when Tier 1 itself is stale or the file is not a canonical corpus.
+REM A -journal/-wal sidecar refuses outright: another session mid-write, or a crashed
+REM writer -- you adjudicate, the driver never guesses. A source file changed IN PLACE is
+REM the one staleness stamps cannot see: delete %ROOT%\corpus\canonical.db yourself, then
+REM re-run. Certify is the MANDATORY final gate and runs after EVERY convergence, no-op
+REM included -- never omit it, never trust a DB whose certify step did not run green.
 REM
 REM The phase list changed with E17. Load, identify and segment were three passes over a
 REM growing database; the entity chain (tNote -> tActuator -> tMovement -> tFile ->
@@ -40,7 +49,7 @@ if not exist "%PY%" (
     exit /b 1
 )
 
-echo === build: load + quantise + quality + select + views + decorate + interpret ===
+echo === converge: redo only the stale suffix of load..quantise..select..decorate..interpret ===
 "%PY%" "%~dp0canonical_build.py" --sources "%SOURCES%" --db "%DB%"
 if errorlevel 1 goto :failed
 
@@ -52,5 +61,7 @@ echo BUILD GREEN: %DB%
 exit /b 0
 
 :failed
-echo *** BUILD FAILED -- the target must not be trusted; fix the fault and re-run the whole chain (delete %DB% first). ***
+echo *** BUILD FAILED -- the target must not be trusted. Fix the fault and re-run this
+echo *** command; if the fault is a half-written corpus, delete %DB% and its sidecars
+echo *** first and this command rebuilds it from scratch.
 exit /b 1

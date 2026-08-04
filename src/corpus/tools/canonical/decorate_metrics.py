@@ -5,9 +5,10 @@ elapsed span; `harmonic_density` = slices (sonority changes) per whole note, i.e
 rate of harmonic change. The per-stream durational histogram counts each note value.
 
 One change beyond the re-keying: `span_bars` must cope with a NULL bar. The corpus
-stores `bar` NULL for every note of a movement whose metre it cannot trust (24
-movements), so the old `max(n.bar for n in notes)` would raise on them. `span_bars` is
-None there -- withheld like the rest of the metric layer, never guessed from a note count.
+stores `bar` NULL for every note of a movement whose metre it cannot trust (92
+movements on the 2026-08-03 corpus), so the old `max(n.bar for n in notes)` would raise
+on them. `span_bars` is None there -- withheld like the rest of the metric layer, never
+guessed from a note count.
 """
 from __future__ import annotations
 

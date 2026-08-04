@@ -12,29 +12,36 @@ major/minor key -- 207 of 1,226 movements -- the opening area keeps its DETECTED
 `method` says `detected`, never `anchored`. That is the whole reason the anchoring is worth
 having: it is the one place the tonal spine touches an external fact.
 
-BOTH LAYERS ARE WITHHELD FOR A MOVEMENT WITH NO BARS. Key areas are bar-keyed, and 24 movements
-carry no bar because the corpus refused their metre rather than defaulting it to 4/4. Withholding
+BOTH LAYERS ARE WITHHELD FOR A MOVEMENT WITH NO BARS. Key areas are bar-keyed, and 92 movements
+(2026-08-03 corpus: 80 with no stated metre, 12 whose stated metre yields no usable map) carry
+no bar because the corpus refused their metre rather than defaulting it to 4/4. Withholding
 cascades: no key area means no local key, which means no harmonic grid, which means no roles and
 no cadences. The counts are reported at every step so the cascade is visible rather than looking
 like a corpus with no harmony.
+
+THE HARMONY LAYER ALSO WITHHOLDS PER WINDOW (harmonic_grammar_campaign.md section 5.7,
+element 6): a beat window whose
+pitch content names no root confidently gets no chord, and a stretch of them between two
+different-root spans stays uncovered. `build_harmony` reports the window arithmetic so the
+silence is countable, and certify gates its share per movement.
 """
 from __future__ import annotations
 
-import bisect
 import logging
 import sqlite3
 
-from corpus.tools.canonical import interpret_harmony, interpret_read
+from corpus.tools.canonical import interpret_chords, interpret_harmony, interpret_read
 from corpus.tools.canonical.decorate_key import home_key
 from corpus.tools.canonical.decorate_music import name_to_pc
 from corpus.tools.canonical.decorate_read import DecoNote
+from corpus.tools.canonical.decorate_rows import movement_metre
 from corpus.tools.canonical.interpret_keyarea import KeyArea, anchor_home, key_areas
 from corpus.tools.canonical.interpret_keyprofiles import key_name
 
 logger = logging.getLogger("interpret_tonal")
 
 KEYAREA_METHOD = "profile-window"
-HARMONY_METHOD = "template+keyarea"
+HARMONY_METHOD = "beatwindow+keyarea"
 
 _KEYAREA_INSERT = ("INSERT INTO tKeyArea (movement, bar_lo, bar_hi, key, mode, method, "
                    "confidence, run_date) VALUES (?,?,?,?,?,?,?,?)")
@@ -76,36 +83,46 @@ def _areas_for(rows: list[DecoNote], home: tuple[int, str] | None) -> list[KeyAr
 
 
 def build_harmony(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
-    """Populate `tHarmony` from Tier-1 `tSlice` + T1 `tKeyArea`; returns counts."""
-    report = {"movements": 0, "spans": 0, "no_keyarea": 0, "unplaced": 0}
+    """Populate `tHarmony` from the decorated notes + T1 `tKeyArea`; returns counts.
+
+    `windows`/`named`/`absorbed` are the beat-window arithmetic summed over the corpus
+    (`interpret_harmony.HarmonyReading`); `windows - named - absorbed` is the withheld
+    coverage the certify gate bands per movement. `quality_ties` counts runs whose quality
+    fell to declared template order because no window ever stated a third."""
+    report = {"movements": 0, "spans": 0, "no_keyarea": 0, "unplaced": 0,
+              "windows": 0, "named": 0, "absorbed": 0, "quality_ties": 0}
     for ref in interpret_read.movements(conn):
         areas = _stored_areas(conn, ref.movement)
         if not areas:
             report["no_keyarea"] += 1
             continue
-        rows = _harmonise(conn, ref.movement, areas, run_date)
-        report["spans"] += rows[0]
-        report["unplaced"] += rows[1]
-        report["movements"] += int(rows[0] > 0)
+        written, unplaced, reading = _harmonise(conn, ref.movement, areas, run_date)
+        report["spans"] += written
+        report["unplaced"] += unplaced
+        report["movements"] += int(written > 0)
+        report["windows"] += reading.windows
+        report["named"] += reading.named
+        report["absorbed"] += reading.absorbed
+        report["quality_ties"] += reading.quality_ties
     conn.commit()
     logger.info("T2 harmony: %s", report)
     return report
 
 
 def _harmonise(conn: sqlite3.Connection, movement: int, areas: list[tuple],
-               run_date: str) -> tuple[int, int]:
-    """Returns (spans written, spans dropped for sitting in no key area)."""
-    slices = [(float(o), frozenset(int(x) for x in ps.split(",") if x != ""), int(b))
-              for o, ps, b in conn.execute(
-                  "SELECT offset, pitchset, bass_pc FROM tSlice WHERE movement = ? "
-                  "ORDER BY offset", (movement,))]
-    if not slices:
-        return 0, 0
-    offsets, bars = _bar_map(interpret_read.notes(conn, movement))
+               run_date: str) -> tuple[int, int, interpret_harmony.HarmonyReading]:
+    """Returns (spans written, spans dropped for sitting in no key area, the reading).
+
+    A movement with key areas necessarily carried bars, and bars come from a usable metre
+    map, so `read_harmony`'s own assert on the map cannot fire here -- the withholding
+    cascade already excluded the movements it would fire on."""
+    rows = interpret_read.notes(conn, movement)
+    metre = movement_metre(conn, movement)
+    reading = interpret_harmony.read_harmony(rows, metre)
     written: list[tuple] = []
     unplaced = 0
-    for span in interpret_harmony.segment(slices):
-        area = _area_at(_bar_at(span.onset, offsets, bars), areas)
+    for span in reading.spans:
+        area = _area_at(span.bar, areas)
         if area is None:
             unplaced += 1
             continue
@@ -113,11 +130,11 @@ def _harmonise(conn: sqlite3.Connection, movement: int, areas: list[tuple],
         tonic = name_to_pc(key.split()[0])
         written.append((
             movement, span.onset, span.span, key, span.root_pc, span.quality,
-            interpret_harmony.inversion(span.root_pc, span.bass_pc), span.bass_pc,
-            interpret_harmony.function(span.root_pc, span.quality, tonic, mode),
+            interpret_chords.inversion(span.root_pc, span.bass_pc), span.bass_pc,
+            interpret_chords.function(span.root_pc, span.quality, tonic, mode),
             HARMONY_METHOD, span.confidence, run_date))
     conn.executemany(_HARMONY_INSERT, written)
-    return len(written), unplaced
+    return len(written), unplaced, reading
 
 
 def _stored_areas(conn: sqlite3.Connection, movement: int) -> list[tuple]:
@@ -126,33 +143,14 @@ def _stored_areas(conn: sqlite3.Connection, movement: int) -> list[tuple]:
         (movement,))]
 
 
-def _bar_map(rows: list[DecoNote]) -> tuple[list[float], list[int]]:
-    """(offsets, bars) as two sorted parallel lists, for the offset -> bar lookup.
-
-    A slice carries an offset; a key area is keyed by bar. Only notes that HAVE a bar go in --
-    a movement with none never reaches here, because it got no key areas.
-    """
-    pairs = sorted({(n.offset, n.bar) for n in rows if n.bar is not None})
-    return [p[0] for p in pairs], [p[1] for p in pairs]
-
-
-def _bar_at(onset: float, offsets: list[float], bars: list[int]) -> int | None:
-    if not offsets:
-        return None
-    i = bisect.bisect_right(offsets, onset + 1e-9) - 1
-    return bars[max(i, 0)]
-
-
-def _area_at(bar: int | None, areas: list[tuple]) -> tuple[str, str] | None:
+def _area_at(bar: int, areas: list[tuple]) -> tuple[str, str] | None:
     """The key area covering ``bar``.
 
     Falls through to the LAST area for a bar past the final one -- the windowed detector labels
-    only bars that carry notes, so a slice sounding in a trailing rest bar belongs to the area
-    that was in force. A bar BEFORE the first area, or no bar at all, gets nothing: there is no
-    key in force yet, and inventing one would put a chord in a key the detector never saw.
+    only bars that carry notes, so a span opening in a trailing rest bar belongs to the area
+    that was in force. A bar BEFORE the first area gets nothing: there is no key in force yet,
+    and inventing one would put a chord in a key the detector never saw.
     """
-    if bar is None:
-        return None
     for lo, hi, key, mode in areas:
         if lo <= bar <= hi:
             return key, mode

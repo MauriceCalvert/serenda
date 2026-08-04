@@ -19,7 +19,7 @@ and a consumer must be able to tell which one it is reading.
 THE LAYER ORDER IS A DEPENDENCY ORDER, and every step withholds rather than defaults:
 
     T1 key areas   <- Tier-1 notes + the CATALOGUE home key      (needs bars)
-    T2 harmony     <- Tier-1 tSlice + T1 key areas               (needs T1)
+    T2 harmony     <- Tier-1 notes + metre map + T1 key areas    (needs T1)
     T3 roles       <- Tier-1 notes/tVertical + T2 harmony        (needs T2)
     T4 cadences    <- Tier-1 degrees + T3 local degrees          (needs bars + a key)
     T5 cells       <- Tier-1 mel_interval                        (offset-based: ALL movements)
@@ -34,8 +34,9 @@ running AFTER the layer it consults.
 
 Running a later layer without an earlier one is not defended against by a table check here: the
 driver runs them in order, and each layer's own report names how many movements it skipped and
-why. That cascade is the point -- 24 movements have no trusted metre, so they have no bars, so they
-have no key areas, so they have no harmony and no roles. Reported at every step, invented at none.
+why. That cascade is the point -- 92 movements have no trusted metre (2026-08-03 corpus), so they
+have no bars, so they have no key areas, so they have no harmony and no roles. Reported at every
+step, invented at none.
 """
 from __future__ import annotations
 
@@ -45,6 +46,7 @@ import sqlite3
 from corpus.tools.canonical import (interpret_cadences, interpret_classes, interpret_read,
                                     interpret_roles, interpret_schema, interpret_theme_build,
                                     interpret_tonal, interpret_vocabulary)
+from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.decorate_schema import DECO_TABLES, present_tables
 
 logger = logging.getLogger("canonical_interpret")
@@ -63,12 +65,24 @@ INTERPRET_PASS = "interpret"
 # `minuet` member is dropped from `interpret_class._DANCE`. One movement's `occasion` moves
 # (menuet 28 -> 29, minuet 1 -> 0, measured on the 2026-07-31 corpus); no form, texture or
 # idiom label moves, because both spellings already took the same `_DANCE` branch.
-INTERPRET_VERSION = "2.2.0"
+# 3.0.0 -- T2 harmony is the beat-windowed chord identifier (harmonic_grammar_campaign.md
+# section 5.7): the window is the notated beat, pitch classes weigh their sounding duration,
+# spans coalesce on ROOT with one quality decision per run, ambiguous windows are absorbed,
+# and an under-determined window is WITHHELD. tHarmony moves wholesale (BWV 846/1: 8.37
+# spans/bar -> ~1/bar) and every T3 role judged against it moves with it -- the labels'
+# largest deliberate migration since the layer existed, which is what the major bump marks.
+INTERPRET_VERSION = "3.0.0"
 
 
 def interpret_all(conn: sqlite3.Connection, *,
                   run_date: str) -> dict[str, dict[str, int]]:
-    """Rebuild and repopulate every Tier-2 table; returns each layer's report."""
+    """Rebuild and repopulate every Tier-2 table; returns each layer's report.
+
+    STAMPS THE LAYER: one `tDerivation` row (pass 'interpret', version INTERPRET_VERSION),
+    REPLACED on every run so the DB always states which interpret code last wrote it. The
+    ROWS stay date-stamped rather than derivation-keyed (E008, module docstring above) -- the
+    stamp marks the SNAPSHOT, and it is what lets certify and the analysis engine refuse a
+    Tier-2 layer the code has moved past instead of silently consuming it."""
     missing = sorted(set(DECO_TABLES) - present_tables(conn))
     assert not missing, (
         f"this corpus has no complete decoration layer (missing {missing}), and Tier 2 is built "
@@ -76,6 +90,9 @@ def interpret_all(conn: sqlite3.Connection, *,
         f"reads comes from there. Run canonical_decorate first (phase 8).")
     movements = len(interpret_read.movements(conn))
     interpret_schema.rebuild(conn)
+    conn.execute("DELETE FROM tDerivation WHERE pass = ?", (INTERPRET_PASS,))
+    mint_derivation(conn, pass_name=INTERPRET_PASS, version=INTERPRET_VERSION,
+                    ran_at=run_date)
     reports = {
         "T1_keyareas": interpret_tonal.build_key_areas(conn, run_date=run_date),
         "T2_harmony": interpret_tonal.build_harmony(conn, run_date=run_date),

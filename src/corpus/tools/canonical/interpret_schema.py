@@ -14,6 +14,12 @@ exactly wrong for Tier 2, whose labels MAY move between runs because they are ca
 `run_date` is the marker that says which run a label came from; `confidence` is what a
 consumer thresholds; `method` is what it blames.
 
+THE LAYER ITSELF IS STAMPED ANYWAY -- one `tDerivation` row (pass 'interpret'), replaced on
+every run by `interpret_all`, that no Tier-2 ROW references. That does not contradict the
+paragraph above: the rows stay dated because their labels move; the stamp names which
+VERSION of the interpret code last wrote the snapshot, so certify and the analysis engine
+can refuse a layer the code has moved past instead of silently consuming it.
+
 `rebuild` DROPs then CREATEs, so the pass is idempotent and separately re-runnable against an
 existing corpus -- the same property decoration has, for the same reason.
 

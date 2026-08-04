@@ -470,3 +470,23 @@ REMAINING, in priority order:
 Audition reference: prelude_fortspinnung seed 1007 --bars 30 (C) is the running example; deliver the
 full bundle incl .brief per [[audition-presentation-rules-2026-07-15]]. Everything above is on the spun
 texture only -- wtc_prelude/prelude_arch is byte-unchanged (gated).
+
+## Register trajectory keyed by ROLE, should be VOICE (operator todo, 2026-08-04)
+
+Campaign §8 #4, the operator's own dichotomy: register continuity is a property of a
+VOICE (the right hand goes on sounding where the right hand was); the carrier swap is a
+property of a ROLE (the figure is a job that moves between hands). The engine threads one
+`prev` chain through the ROLE, so every swap asks the incoming hand to continue from where
+the other left off — neither continuity. The obvious pedal fix was built, measured, and
+REVERTED (seam 24.50 -> 23.17, noise; spawned a `prelude_solo` physical_leap fault). The
+per-voice register chain is corpus-decisive (95.5% paired), moves zero faults, drops the
+bass an octave on 19 bars — EAR-GATED, the operator's to judge. §5.5's one surviving
+signal (octave re-registration, lift 3.25) argues for it, and the figure voice's missing
+physical-leap bound (memory: the 26-semitone leap at C/1003 b22) lands in the same rework.
+Deserves its own session.
+
+## Render SOP: full bundles always include the expanded brief and PDF (operator todo, 2026-08-04)
+
+When rendering FULL bundles, always include the expanded brief and the PDF in the bundle.
+An SOP change to the publish/render path (`workflow/runbook.md` + the publisher), not a
+code defect. Update the runbook and the bundle assembly in the same change.

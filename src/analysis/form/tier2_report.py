@@ -20,10 +20,12 @@ warning rather than as findings:
 So this buys HARMONY and CADENCE; it does not buy form. Saying so in the output is the
 point of the exercise.
 
-**Reduction, ruled.** `tHarmony` holds 424 rows for one prelude and a digest is not a
-dump: the raw rows are NEVER printed. What is printed is the KEY-AREA PATH, the CADENCE
-LIST and the SECTION SPANS -- three summaries a reader can hold -- plus a per-movement
-count of the harmony rows behind them so nobody mistakes the summary for the whole.
+**Reduction, ruled.** `tHarmony` holds dozens of rows for one prelude (about one chord
+span per bar since the section-5.7 beat-windowed identifier; 424 for the same prelude
+under the retired salami scorer) and a digest is not a dump: the raw rows are NEVER
+printed. What is printed is the KEY-AREA PATH, the CADENCE LIST and the SECTION SPANS --
+three summaries a reader can hold -- plus a per-movement count of the harmony rows behind
+them so nobody mistakes the summary for the whole.
 
 Reads only; a legacy DB or an un-interpreted canonical one yields the ABSENT line rather
 than an exception, because "the corpus states nothing here" is a real answer and a
@@ -153,7 +155,7 @@ def report(conn: sqlite3.Connection, movement: int) -> str:
             + _section_spans(conn, movement) + _themes(conn, movement)
             + _classification(conn, movement))
     tail = [f"HARMONY: {harmony} row(s) behind the key-area path above, deliberately not "
-            f"printed -- 424 chord rows for one prelude is a dump, not a digest. Query "
+            f"printed -- a movement's chord rows are a dump, not a digest. Query "
             f"tHarmony directly if a specific bar needs its chord.",
             "",
             "EVERY value above carries its method and confidence because Tier 2 is a "

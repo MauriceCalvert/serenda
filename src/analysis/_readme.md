@@ -1,8 +1,8 @@
 # analysis
 
 The **banalyser harness** — the read-only half of the project. It extracts structure,
-grammar and vocabulary from the corpus DBs; it never composes. `run.py` prepares the
-argument payload the workflows consume.
+grammar and vocabulary from the corpus DBs; it never composes, and **it never writes the
+corpus**. `run.py` prepares the argument payload the workflows consume.
 
 **Nothing in this package is runnable.** Under A010 it is library code; every entry point
 lives in `tools/analysis/` and imports back into it — `run_cli.py`, `features_cli.py`,
@@ -10,56 +10,82 @@ lives in `tools/analysis/` and imports back into it — `run_cli.py`, `features_
 the `*_build*` builders, the miners, and the proof round trip. Run them by path with the
 checkout's own interpreter; the `python -m analysis.*` route is gone.
 
-**Inputs and plumbing**
+## The corpus contract (the precondition, not part of this package)
 
-- `io/` — the one analysis-grade corpus reader, the canonical-schema loader, and movement
-  selection. A slice is named on the command line and addressed by CATALOGUE (`io/selection.py`);
-  the six committed `worksets/*.yaml` descriptors are gone, because they pinned raw piece ids
-  and ids do not survive a corpus rebuild.
+Analysis READS `corpus/canonical.db`; building it is the corpus pipeline's job —
+`src/corpus/tools/canonical/`, driven by **`tools\corpus\build_canonical.cmd`**, which is
+smart and idempotent (operator ruling 2026-08-04): run it any time and it redoes only the
+stale suffix of load → quantise → select → decorate (Tier 1, phase 8) → interpret (Tier 2,
+phase 9), ending on the mandatory `canonical_certify` gate. The decoration and
+interpretation passes LIVED here once (`analysis/decoration/`, `analysis/interpret/`); they
+were retired into the corpus pipeline when the entity model landed, because they write the
+corpus and this package must not. What remains here only consumes their tables.
+
+**The engine refuses a stale corpus.** Every pass stamps `tDerivation` with its code
+version; `analysis_engine` phase 1 checks the interpret stamp against the running code
+(`corpus_provenance.require_current_interpret`) and refuses to mine a Tier-2 layer the
+code has moved past. The fix is always the same one command: `build_canonical.cmd`.
+
+## Inputs and plumbing
+
+- `io/` — the one analysis-grade corpus reader, the canonical-schema loader, movement
+  selection, and corpus provenance (the stamp gate above). A slice is named on the command
+  line and addressed by CATALOGUE (`io/selection.py`); the six committed `worksets/*.yaml`
+  descriptors are gone, because they pinned raw piece ids and ids do not survive a corpus
+  rebuild.
 - `workflows/` — the form and opening workflow definitions.
 - `contract/` — the frozen result schemas plus the prose-dossier renderer.
 
-**The tiered read**
+## What it reads from the corpus
 
-- `decoration/` — Tier 1: per-note melodic/metric labels, sonority slices, verticals, motion,
-  voice spans and figure shapes, written as parallel tables beside the pristine notes.
-- `interpret/` — Tier 2 on top of it: key areas, harmonic grid, non-chord-tone roles,
-  cadences and sections, thematic and interval-cell vocabulary, piece classification, and the
-  mandatory `certify` faithfulness gate.
+The Tier-1 decoration and Tier-2 interpretation tables (`tNoteDeco`, `tSlice`,
+`tVertical`, `tKeyArea`, `tHarmony`, `tCadence`, `tSection`, `tTheme`, `tMovementClass`,
+…) — written by phases 8–9 of the corpus build, gated by certify invariants 13/14, and
+consumed here read-only. `tools/analysis/analysis_engine.py` `TABLE_READS` declares
+exactly which tables the engine reads and why the others are deliberately not read.
 
-**Measurement**
+## Measurement
 
 - `features/` — per-voice and per-piece feature records.
-- `form/` — whole-piece form digests and their windowing.
-- `piece/` — the form-agnostic single-piece digest (surface profile, self-similarity, texture).
+- `form/` — whole-piece form digests and their windowing (`form/tier2_report.py` is the
+  corpus-stated digest: key-area path, cadence list, section spans, themes, class).
+- `piece/` — the form-agnostic single-piece digest (surface profile, self-similarity,
+  texture).
 
-**Mining and proof**
+## Mining and proof
+
+SOURCE packages; these names never appear under `data/mined/<slice>/`. What each writes
+there is a flat FILE, mapped phase-by-phase in `data/mined/_readme.md`:
 
 - `device/` — the device analyser proper: DECORATE → DETECT → RELATIONS, mining figures,
-  devices and harmonic sequences from a work-set and turning the found vocabulary into a grammar.
-- `gesture/` — composer-character gesture mining and the gesture ruler.
-- `proof/` — the round trip: execute a mined `grammar.yaml` back into notes, then recover the
-  grammar from them.
+  devices and harmonic sequences from a work-set and turning the found vocabulary into a
+  grammar. Writes `decorated/<id>.txt`, `detected_raw.json`, `grammar.json`,
+  `grammars/<slice>.yaml`, `figure_recipes.yaml` + `figure_recipes.evidence.json`.
+- `gesture/` — composer-character gesture mining and the gesture ruler. Writes
+  `gesture_grammar.yaml`.
+- `proof/` — the round trip: execute a mined `grammar.yaml` back into notes, then recover
+  the grammar from them. An acceptance gate for COMPOSED output; it writes nothing into
+  `data/mined/<slice>/`.
 
 ## Outputs
 
 Everything a run reads or writes for a slice lands in `data/mined/<slice>/`, COMMITTED —
-the pipeline's one data home (operator ruling 2026-08-02, `io/paths.py`). `data/mined/_readme.md`
-maps every file to the phase that wrote it. The gitignored `runs/` tree is gone.
+the pipeline's one data home (operator ruling 2026-08-02, `io/paths.py`).
+`data/mined/_readme.md` maps every file to the phase that wrote it. The gitignored `runs/`
+tree is gone.
 
-- **Into the corpus DB** — Tier-1 decoration and Tier-2 interpretation write dated-snapshot
-  parallel tables and views (`tNoteDeco`, `tSlice`, `tVertical`, `tHarmony`, `tKeyArea`,
-  `tCadence`, `tTheme`, `tPieceClass`, …), never touching the pristine note rows.
 - **Decorated pieces** — one `.txt` per piece from the DECORATE pass.
 - **Discovery** — a discovery-schema JSON per slice, `detected_raw.json` from the DETECT
-  pass, plus `detect` acceptance scores (precision/recall) alongside it. A discovery's piece
-  ids belong to the corpus generation it was mined from, so it carries that corpus's stamp
-  and is REGENERATED against a rebuilt corpus rather than repointed.
+  pass, plus `detect` acceptance scores (precision/recall) alongside it. A discovery's
+  piece ids belong to the corpus generation it was mined from, so it carries that corpus's
+  stamp and is REGENERATED against a rebuilt corpus rather than repointed.
 - **Grammar and vocabulary** — `figure_recipes.yaml` + `figure_recipes.evidence.json`, the
-  per-type device-schedule grammars, the relations grammar JSON, mined `span_beats`, and the
-  composer gesture-vocabulary YAML.
+  per-type device-schedule grammars, the relations grammar JSON, mined `span_beats`, and
+  the composer gesture-vocabulary YAML.
 - **Reports** — per-piece JSON feature records, whole-piece form digests, the single-piece
-  structural digest, and the prose dossier rendered from a validated workflow result.
+  structural digest, and the workflow record: one `<kind>_dossier.md` + `<kind>_result.json`
+  pair per workflow run. Dossiers are analysis DATA and live in `data/mined/<slice>/` with
+  everything else (operator ruling 2026-08-04), never under `docs/`.
 - **Proof artefacts** — `out.note` from executing a grammar, plus the recovered grammar for
   round-trip comparison.
 

@@ -36,7 +36,7 @@ from corpus.tools.canonical.interpret_cadence import TYPES as _CADENCE_TYPES
 from corpus.tools.canonical.interpret_chords import QUALITIES as _CHORD_QUALITIES
 from corpus.tools.canonical.interpret_class import (FORM_VOCABULARY, IDIOM_VOCABULARY,
                                                     TEXTURE_VOCABULARY)
-from corpus.tools.canonical.interpret_harmony import FUNCTIONS as _FUNCTIONS
+from corpus.tools.canonical.interpret_chords import FUNCTIONS as _FUNCTIONS
 from corpus.tools.canonical.interpret_nct import ROLES as _ROLES
 from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES
 from corpus.tools.canonical.interpret_schema import present_tables as interpret_present

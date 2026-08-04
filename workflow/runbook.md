@@ -34,13 +34,21 @@ is apples-to-apples.
 ## 0a. Rebuild the canonical corpus (Bach)
 
 From the **main checkout** — the corpus DBs are gitignored and main-checkout only.
-The chain runs entire or not at all, and certify is the mandatory final gate.
+Certify is the mandatory final gate and runs on every invocation.
 
 ```bash
-tools\corpusuild_canonical.cmd E:\Music\midi\Bach
+tools\corpus\build_canonical.cmd E:\Music\midi\Bach
 ```
 
-That is the whole thing. It deletes nothing, so remove the target first if one exists:
+That is the whole thing, and it is **smart and idempotent** (operator ruling 2026-08-04):
+run it any time. It reads the DB's own `tDerivation` stamps and redoes only the stale
+suffix of the chain — nothing when the corpus is current, interpret alone (~13 min) after
+a Tier-2 code change, decorate + interpret after a decoration change, and a from-scratch
+rebuild (deleting the file itself) only when Tier 1 is stale or the file is not a
+canonical corpus. A `-journal`/`-wal` sidecar refuses outright: another session is
+mid-write, or a crashed writer left a corpse — you adjudicate, the driver never guesses.
+The one staleness the stamps cannot see is a source file changed IN PLACE under an
+unchanged loader; force the full rebuild by deleting the target first:
 
 ```bash
 del corpus\canonical.db corpus\canonical.db-wal corpus\canonical.db-shm
@@ -53,7 +61,7 @@ The two steps it runs, if you need them separately (paths relative to the checko
 ```
 
 ```bash
-.venv\Scripts\python.exe tools\corpus\canonical_certify_cli.py --db corpus\canonical.db --sources E:\Music\midi\Bach --exclusions src\corpus	ools\canonical\source_exclusions.yaml
+.venv\Scripts\python.exe tools\corpus\canonical_certify_cli.py --db corpus\canonical.db --sources E:\Music\midi\Bach --exclusions src\corpus\tools\canonical\source_exclusions.yaml
 ```
 
 `canonical_build.py` runs the merged load pass (parse → identify → segment → elide →

@@ -42,12 +42,13 @@ import sqlite3
 from corpus.tools.canonical.certify_harmony import (_check_dominant_leading_tone,
                                                     _check_final_cadence,
                                                     _check_home_anchor)
+from corpus.tools.canonical.certify_harmony_spans import (check_chord_spans,
+                                                          check_withholding_band)
+from corpus.tools.canonical.certify_snapshot import (check_interpret_stamp,
+                                                     check_snapshot, interpret_stamps)
 from corpus.tools.canonical.certify_types import (INTERPRETATION_INVARIANT,
                                                   Violation)
-from corpus.tools.canonical.decorate_key import parse_key
-from corpus.tools.canonical.decorate_music import name_to_pc
 from corpus.tools.canonical.interpret_cells import label as cell_label
-from corpus.tools.canonical.interpret_chords import chord_pcs
 from corpus.tools.canonical.interpret_class import (FORM_VOCABULARY, IDIOM_VOCABULARY,
                                                     TEXTURE_VOCABULARY)
 from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES, present_tables
@@ -78,23 +79,32 @@ def check_interpretation(conn: sqlite3.Connection) -> tuple[list[Violation], lis
     """Invariant 14 over whatever Tier-2 layer this DB carries."""
     present = present_tables(conn)
     if not present:
-        return [], ["Tier-2 layer: ABSENT -- phase 9 has not run over this DB, so no "
-                    "interpretation is stored and invariant 14 checked nothing"]
+        found = [] if not interpret_stamps(conn) else [Violation(
+            invariant=INTERPRETATION_INVARIANT, subject="Tier-2 layer", message=(
+                f"is ABSENT yet the DB carries an interpret stamp {interpret_stamps(conn)}: "
+                f"the tables were dropped after the pass ran. A stamp is a claim about a "
+                f"layer; a claim about nothing is a lie -- re-run canonical_interpret over "
+                f"this DB"))]
+        return found, ["Tier-2 layer: ABSENT -- phase 9 has not run over this DB, so no "
+                       "interpretation is stored and invariant 14 checked nothing"]
     missing = sorted(set(INTERPRET_TABLES) - present)
     if missing:
         return [Violation(invariant=INTERPRETATION_INVARIANT, subject="Tier-2 layer", message=(
             f"is PARTIAL: {len(present)} of {len(INTERPRET_TABLES)} tables exist, missing "
             f"{missing}. Re-run canonical_interpret over this DB"))], [
             f"Tier-2 layer: PARTIAL, {sorted(present)} present"]
-    found = _check_home_anchor(conn)
+    found = check_interpret_stamp(conn)
+    found += _check_home_anchor(conn)
     found += _check_dominant_leading_tone(conn)
     found += _check_final_cadence(conn)
+    found += check_chord_spans(conn)
     found += _check_distinctiveness(conn)
     found += _check_themes(conn)
     found += _check_classes(conn)
     found += _check_cascade(conn)
-    found += _check_snapshot(conn)
-    return found, _reports(conn)
+    found += check_snapshot(conn)
+    withheld_found, withheld_said = check_withholding_band(conn)
+    return found + withheld_found, _reports(conn) + withheld_said
 
 
 
@@ -206,24 +216,12 @@ def _check_cascade(conn: sqlite3.Connection) -> list[Violation]:
     return found
 
 
-def _check_snapshot(conn: sqlite3.Connection) -> list[Violation]:
-    """One run_date per table: a layer must not mix two calibrations."""
-    found = []
-    for table in INTERPRET_TABLES:
-        dates = [str(d) for (d,) in conn.execute(f"SELECT DISTINCT run_date FROM {table}")]
-        if len(dates) > 1:
-            found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject=table, message=(
-                f"carries {len(dates)} run_dates {sorted(dates)}. The pass rebuilds the whole "
-                f"layer, so a second date means rows survived an earlier snapshot and the table "
-                f"now mixes two calibrations of labels that are compared with each other")))
-    return found
-
-
 def _reports(conn: sqlite3.Connection) -> list[str]:
     """The legal states of a present Tier-2 layer, made visible (SPEC section 11 gates the report too)."""
     counts = ", ".join(f"{t}={int(conn.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0])}"
                        for t in INTERPRET_TABLES)
     dates = sorted({str(d) for (d,) in conn.execute("SELECT DISTINCT run_date FROM tCell")})
+    stamp = ", ".join(interpret_stamps(conn)) or "UNSTAMPED"
     movements = int(conn.execute("SELECT COUNT(*) FROM vMovement").fetchone()[0])
     withheld = conn.execute(
         "SELECT (SELECT COUNT(DISTINCT movement) FROM tKeyArea), "
@@ -232,7 +230,8 @@ def _reports(conn: sqlite3.Connection) -> list[str]:
         "(SELECT COUNT(DISTINCT movement) FROM tCadence), "
         "(SELECT COUNT(*) FROM tMovementClass WHERE occasion IS NULL), "
         "(SELECT COUNT(*) FROM tMovementClass WHERE confidence < 0.6)").fetchone()
-    return [f"Tier-2 layer: PRESENT, run_date {dates or ['none (layer empty)']}",
+    return [f"Tier-2 layer: PRESENT, stamp interpret/{stamp}, "
+            f"run_date {dates or ['none (layer empty)']}",
             f"Tier-2 rows: {counts}",
             f"Tier-2 coverage of {movements} movements: key areas {int(withheld[0])}, harmony "
             f"{int(withheld[1])}, roles {int(withheld[2])}, cadences {int(withheld[3])}",
