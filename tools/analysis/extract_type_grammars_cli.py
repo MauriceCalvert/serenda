@@ -4,8 +4,8 @@ The argv parsing and reporting lifted out of src/analysis/device/extract_type_gr
 stay there and are imported below. Body unchanged by the move.
 
 It is also one of the two SEAMS between the legs. The span mine (`extract_span_bars`) needs the
-composer's authored fallback spans and its reserved opening head to solve the ground device's
-residual, and nothing under src/analysis imports src/device_schedule or src/composition_model.
+composer's authored fallback spans to solve the ground device's residual, and nothing under
+src/analysis imports src/device_schedule or src/composition_model.
 This tool sits above both, so it splats `mine_inputs()` -- the same map the analysis engine's
 phase 10 splats, so the two seams cannot drift apart.
 """

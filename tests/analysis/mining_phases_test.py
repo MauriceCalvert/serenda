@@ -1,4 +1,4 @@
-"""Phases 9-11 mine into `data/mined/<slice>/`, and never into `data/grammars/`.
+"""Phases 9-12 mine into `data/mined/<slice>/`, and never into `data/grammars/`.
 
 Two operator rulings shaped this file, and both replaced a MECHANISM with its absence.
 
@@ -44,9 +44,10 @@ _COMPOSED_GRAMMARS = Path(_MINE.__file__).resolve().parents[3] / "data" / "gramm
 
 _ENGINE_PATH = Path(_ENGINE.__file__).resolve()
 
-# The three phases the operator ruled belong in the pipeline, in the order they must run:
-# decorate writes phase 11's input, and both mines read phase 6's discovery.
-_EXPECTED_TAIL = ((9, "decorate"), (10, "grammar"), (11, "figure"))
+# The mining phases the operator ruled belong in the pipeline, in the order they must run:
+# decorate writes phase 11's input, both grammar mines read phase 6's discovery, and the cell
+# mine (12, added 2026-08-04 with the cell-law rescope) reads the corpus note surface directly.
+_EXPECTED_TAIL = ((9, "decorate"), (10, "grammar"), (11, "figure"), (12, "cells"))
 
 
 def _tree_digest(root: Path) -> dict[str, str]:
@@ -59,10 +60,10 @@ def _tree_digest(root: Path) -> dict[str, str]:
 class CheckMiningPhasesAreWired:
 
     def check_the_mining_phases_run_after_the_payload(self) -> None:
-        tail = tuple((p.number, p.name) for p in _ENGINE.PHASES[-3:])
+        tail = tuple((p.number, p.name) for p in _ENGINE.PHASES[-len(_EXPECTED_TAIL):])
         assert tail == _EXPECTED_TAIL, (
-            f"the mining legs must be the last three phases, in this order: "
-            f"{_EXPECTED_TAIL}; got {tail}")
+            f"the mining legs must be the last {len(_EXPECTED_TAIL)} phases, in this "
+            f"order: {_EXPECTED_TAIL}; got {tail}")
 
     def check_phase_numbers_never_decrease(self) -> None:
         numbers = [p.number for p in _ENGINE.PHASES]

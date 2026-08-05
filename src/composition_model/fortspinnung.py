@@ -22,8 +22,10 @@ self-sizing fortspinnung "tower" (a piece generator) with a normal N-bar Form.
 
 Unlike ``prelude_arch`` (an inert, subject-free figuration Form drawing its cell from
 the mined head pool), fortspinnung draws its cell from the imitative SUBJECT generator:
-a piece's subject/cell MUST come from ``subject_source.generate`` (operator LAW
-2026-07-13), reduced to the spun ``GestureCell`` by ``cell_from_subject_pair`` (the
+an imitative piece's SUBJECT/cell MUST come from ``subject_source.generate`` (operator
+LAW 2026-07-13, rescoped 2026-08-04 to subject material only -- a FIGURE cell is mined,
+see ``composition_model.device_schedule_cells``), reduced to the spun ``GestureCell``
+by ``cell_from_subject_pair`` (the
 kopfmotiv's pitch-level shape). So ``generate_pair`` yields a real pair and
 ``resolve_knobs`` is SUBJECT-SHAPED (a real subject length), not prelude_arch's inert
 ``subject_length_bars=1``.
@@ -134,8 +136,9 @@ class FortspinnungModel(CompositionModel):
         self, *, brief: ResolvedBrief, tracer: Tracer,
         subject_source: SubjectSource = DEFAULT_SUBJECT_SOURCE,
     ) -> GeneratedSubjectPair | None:
-        # The piece's cell MUST come from the subject generator (operator LAW
-        # 2026-07-13), deterministic on brief.seed. Only the subject's kopfmotiv is used
+        # This Form's cell is a SUBJECT, so it MUST come from the subject generator
+        # (operator LAW 2026-07-13, rescoped 2026-08-04 to subject material -- a figure
+        # cell is mined instead), deterministic on brief.seed. Only the kopfmotiv is used
         # (via cell_from_subject_pair); the answer/countersubject are generated but unused.
         # The HEAD seats the kopfmotiv as a spun_gesture whose seat reserves the cell's
         # reach; a subject whose kopfmotiv over-reaches would abort the Form, so draw the

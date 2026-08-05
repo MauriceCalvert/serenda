@@ -62,8 +62,11 @@ Single home key (one-key wheel): the travel is the wheel's harmonic-function jou
 modulation. Determinism (A005): the material is drawn once in the planner off `brief.seed`;
 the executor draws no RNG.
 
-**Cell source (LAW).** A piece's material MUST come from the subject generator
-(`subject_source.generate`), never a raw mined head. `FortspinnungModel.generate_pair` draws a
+**Cell source (LAW).** An imitative piece's SUBJECT material MUST come from the subject generator
+(`subject_source.generate`), never a raw mined head — the law as **rescoped 2026-08-04**, binding
+subject material only; a figuration FIGURE cell is drawn from its slice's mined cell vocabulary
+(`composition_model.device_schedule_cells`). This Form's cell is a subject, so it stays bound here
+and nothing below changes. `FortspinnungModel.generate_pair` draws a
 `GeneratedSubjectPair` deterministically on the seed; `resolve_knobs` is subject-shaped (a real
 subject length, not the inert length-1 of the figuration Forms).
 

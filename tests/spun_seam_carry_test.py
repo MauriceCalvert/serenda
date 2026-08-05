@@ -71,7 +71,7 @@ def _spec(*, spun: bool, elaborate: bool) -> FigurationSpec:
 
 
 def check_span_carry_is_empty_off_the_spun_elaborate_path():
-    """A span that spins no cell (the head intro, a pedal block), or is not an ``elaborate``
+    """A span that spins no cell (a pedal block), or is not an ``elaborate``
     device_schedule span, carries NOTHING: its lines are not the spun figure/support pair, and a
     non-elaborate genre must stay byte-identical. Falsifiable: the spun elaborate span carries."""
     notes = [_note(72, Fraction(0), voice=0), _note(48, Fraction(0), voice=1)]

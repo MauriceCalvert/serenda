@@ -52,6 +52,7 @@ was rebuilt.) The flags are shared by every analysis CLI (`analysis.io.selection
 | `--catalog` | one catalogue | `--catalog BWV` |
 | `--numbers` | catalogue numbers | `--numbers 846,847` |
 | `--ordinals` | movement position within the work | `--ordinals 1` |
+| `--max-actuators` | cap on the movement's actuator count (the engine is strictly 2-voice; organ works carry 5-7) | `--max-actuators 4` |
 | `--limit-movements` | a smoke-run cap (NOT a filter) | `--limit-movements 4` |
 
 All of them AND together. Start by reading the vocabulary the corpus actually carries —
@@ -91,7 +92,7 @@ its splitter built before it can be analysed, and will throw rather than fall ba
 tools\analyse.cmd --genre allemande --name allemande
 ```
 
-Phase-ordered and fail-fast, **eleven phases**, from the **main checkout** (the corpus DBs are
+Phase-ordered and fail-fast, **twelve phases**, from the **main checkout** (the corpus DBs are
 gitignored and live only there; from a worktree set `SERENDA_CORPUS`). It writes
 ONE place — `data/mined/<slice>/`, **committed** (operator ruling 2026-08-02: *"all data
 input and output by the analysis pipeline must live together in data/mined/[slice].
@@ -213,6 +214,7 @@ worktree prune deletes.
 | 9 `decorate` | `decorated/<id>.txt` — the device analyser's Part 1, and phase 11's input |
 | 10 `grammar` | `grammar.json` (relation graph) + `grammars/<slice>.yaml` — ONE schedule, named and stamped for the slice |
 | 11 `figure` | `figure_recipes.yaml` + `figure_recipes.evidence.json`, with a coverage report |
+| 12 `cells` | `cell_vocabulary.yaml` — each source movement's INVARIANT CELL (the bar figure it demonstrably tiles: rhythm + contour + seat evidence), with the exclusion ledger. The vocabulary a `cell_source: mined` genre draws its figure from |
 
 The folder is **self-contained** — inputs (`detected_raw.json`, `decorated/`) sit beside the
 outputs mined from them, so the mine can be re-run from the folder — and **dated**, by

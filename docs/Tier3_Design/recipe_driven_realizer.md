@@ -832,10 +832,11 @@ realized by both at once. `realize_subject`'s use of `render_spun_span` is share
   accumulator for figure-VARYING spans; the `bass_figure`/`_trade` path (§7.6); promote the private
   subject-seating helpers if a mixed body genre needs bar-level subject. Default `brief.realizer="vm"`
   per genre whose round-trip holds. Retire legacy family renderers as their VM equivalent passes
-  (arpeggio+pedal = one retirement unit; scalar/bariolage/chromatic/chordal/walk/head_descent share
-  chromatic helpers, retire together).
+  (arpeggio+pedal = one retirement unit; scalar/bariolage/chromatic/chordal/walk share
+  chromatic helpers, retire together; `head_descent` was excised 2026-08-04 with the intro
+  ruling's revocation and needs no VM equivalent).
 - **Phase 4 — retire the budget engine.** Once no genre routes to them, delete `rhythm_budget.py` and
-  the emergent-contour family note-makers. **Families with no primitive** (`head_descent`, `chordal`,
+  the emergent-contour family note-makers. **Families with no primitive** (`chordal`,
   `walking_bass`) are **scoped out of the VM** and keep their legacy renderers past Phase 4 for the
   genres that use them (or gain `state_subject`/`chord`/`walk` primitives if a VM genre needs them) —
   do not retire a renderer the VM does not replace. The reuse tail (`_emit`, `_skeleton`, `span_frame`,

@@ -32,6 +32,7 @@ _ROSALIA = {"descend": spin_bar_descend, "ascend": spin_bar_ascend}
 def _bar_fig_notes(
     *, spec: FigurationSpec, cell, fig_base: int, up: int, down: int, fig_inst,
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
+    figure_is_bass: bool,
 ) -> list[RawNote]:
     """One bar's figure notes. A DEVELOP span rides the cell as a rosalia (marches down/up per
     statement -- travel/develop); otherwise the cell rotates the chord (root/3rd/5th) -- a
@@ -76,6 +77,7 @@ def _bar_fig_notes(
     anchors = rotation_anchors(
         base_pos=fig_base, up_reach=up, down_reach=down,
         inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, pos_midi=pos_midi,
+        figure_is_bass=figure_is_bass,
     )
     return spin_bar_figure(
         cell=bar_cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,

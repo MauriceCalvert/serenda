@@ -78,6 +78,9 @@ class Slice:
     ordinals: tuple[int, ...] = ()
     genre: str = ""
     work_genre: str = ""
+    max_actuators: int = 0               # 0 = uncapped; keep movements with at most this
+                                         # many actuators (the engine is strictly 2-voice,
+                                         # and 5-7-actuator organ works defeat the split)
     limit: int = 0                       # 0 = unlimited; a smoke-run cap, not a filter
     voice_roles: str = "keyboard_2hand"  # how features.py splits streams (S10.3)
 
@@ -102,6 +105,8 @@ def add_slice_args(ap: argparse.ArgumentParser) -> None:
                     help="the MOVEMENT's catalogue genre, e.g. allemande; default all")
     ap.add_argument("--work-genre", default="",
                     help="the WORK's catalogue genre, e.g. prelude-and-fugue; default all")
+    ap.add_argument("--max-actuators", type=int, default=0,
+                    help="keep movements with at most this many actuators; 0 = no cap")
     ap.add_argument("--limit-movements", type=int, default=0,
                     help="cap the slice after ordering (a smoke run); 0 = no cap")
 
@@ -119,6 +124,7 @@ def slice_from_ns(ns: argparse.Namespace, *, name: str) -> Slice:
                  numbers=_ints(ns.numbers, flag="--numbers"),
                  ordinals=_ints(ns.ordinals, flag="--ordinals"),
                  genre=str(ns.genre), work_genre=str(ns.work_genre),
+                 max_actuators=int(ns.max_actuators),
                  limit=int(ns.limit_movements))
 
 
@@ -210,6 +216,9 @@ def _where(sl: Slice) -> tuple[str, dict[str, object]]:
             continue
         clauses.append(f"{column} = :{field}")
         params[field] = wanted
+    if sl.max_actuators:
+        clauses.append("actuators <= :max_actuators")
+        params["max_actuators"] = sl.max_actuators
     return (" WHERE " + " AND ".join(clauses) if clauses else ""), params
 
 
@@ -229,6 +238,13 @@ def select_movements(conn: sqlite3.Connection, sl: Slice) -> dict[int, int]:
         wanted = getattr(sl, field)
         if wanted:
             sl = replace(sl, **{field: _resolve_genre(conn, field, wanted)})
+    assert sl.max_actuators >= 0, (
+        f"slice {sl.name!r}: max_actuators must be >= 0 (0 = uncapped), got "
+        f"{sl.max_actuators}")
+    assert not sl.max_actuators or _has_column(conn, "actuators"), (
+        f"slice {sl.name!r}: vMovement has no 'actuators' column, so this corpus cannot "
+        f"be capped by actuator count. The column is a canonical-schema field; a legacy "
+        f"composer DB does not carry it.")
     bound = coverage_note(conn, sl)
     if bound:
         logger.warning("%s", bound)

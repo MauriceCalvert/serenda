@@ -1,11 +1,12 @@
 {
   "slice": {
     "name": "inventions",
-    "catalog": "BWV",
+    "catalog": "",
     "numbers": [],
     "ordinals": [],
     "genre": "invention",
     "work_genre": "",
+    "max_actuators": 0,
     "limit": 0,
     "voice_roles": "keyboard_2hand"
   },
@@ -13,7 +14,7 @@
     {
       "number": 1,
       "name": "corpus",
-      "seconds": 0.218,
+      "seconds": 0.275,
       "report": {
         "db": "canonical.db",
         "stamp": {
@@ -27,24 +28,27 @@
             "select@2.0.0@2026-08-03T17:58:17"
           ]
         },
+        "interpret": [
+          "3.0.0@2026-08-04"
+        ],
         "layers": {
-          "tCadence": 3914,
+          "tCadence": 3917,
           "tCell": 16121,
           "tCellOccurrence": 1496859,
           "tDurHist": 53722,
           "tFigureShape": 556253,
-          "tHarmony": 688279,
+          "tHarmony": 162461,
           "tKeyArea": 26307,
           "tMotion": 4482150,
           "tMovementClass": 1313,
           "tMovementMetric": 1313,
           "tNoteDeco": 2233054,
-          "tNoteRole": 1995793,
+          "tNoteRole": 2006242,
           "tSection": 3648,
           "tSequenceCand": 16730,
           "tSlice": 1167732,
           "tStreamSpan": 5562,
-          "tTheme": 59002,
+          "tTheme": 59000,
           "tVertical": 7379277
         }
       }
@@ -52,7 +56,7 @@
     {
       "number": 2,
       "name": "selection",
-      "seconds": 0.561,
+      "seconds": 0.558,
       "report": {
         "movements": 15,
         "selected": 15,
@@ -64,7 +68,7 @@
     {
       "number": 3,
       "name": "piece",
-      "seconds": 0.665,
+      "seconds": 0.661,
       "report": {
         "digests": 15
       }
@@ -72,16 +76,16 @@
     {
       "number": 4,
       "name": "features",
-      "seconds": 0.141,
+      "seconds": 0.14,
       "report": {
         "rows": 15,
-        "path": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\features.json"
+        "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\harmplan\\data\\mined\\inventions\\features.json"
       }
     },
     {
       "number": 5,
       "name": "form",
-      "seconds": 0.171,
+      "seconds": 0.17,
       "report": {
         "digests": 15
       }
@@ -97,52 +101,52 @@
     {
       "number": 6,
       "name": "device",
-      "seconds": 0.665,
+      "seconds": 0.67,
       "report": {
         "pieces": 15,
-        "path": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\detected_raw.json"
+        "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\harmplan\\data\\mined\\inventions\\detected_raw.json"
       }
     },
     {
       "number": 7,
       "name": "gesture",
-      "seconds": 0.179,
+      "seconds": 0.159,
       "report": {
         "vectors": 15,
         "dimensions": 29,
         "scaled": 15,
         "grammar_pieces": 15,
-        "grammar": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\gesture_grammar.yaml",
+        "grammar": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\harmplan\\data\\mined\\inventions\\gesture_grammar.yaml",
         "mined_from": 15
       }
     },
     {
       "number": 8,
       "name": "payload",
-      "seconds": 0.999,
+      "seconds": 1.013,
       "report": {
         "pieces": 15,
-        "path": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\args.json",
+        "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\harmplan\\data\\mined\\inventions\\args.json",
         "note_lines": 20
       }
     },
     {
       "number": 9,
       "name": "decorate",
-      "seconds": 0.501,
+      "seconds": 0.509,
       "report": {
         "pieces": 15,
-        "dir": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\decorated"
+        "dir": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\harmplan\\data\\mined\\inventions\\decorated"
       }
     },
     {
       "number": 10,
       "name": "grammar",
-      "seconds": 1.014,
+      "seconds": 0.898,
       "report": {
         "pieces": 15,
-        "relations": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\grammar.json",
-        "grammars": "D:\\projects\\Barok\\barok\\source\\serenda\\data\\mined\\inventions\\grammars",
+        "relations": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\harmplan\\data\\mined\\inventions\\grammar.json",
+        "grammars": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\harmplan\\data\\mined\\inventions\\grammars",
         "types": [
           "  inventions             15 pieces -> data\\mined\\inventions\\grammars\\inventions.yaml",
           "D.modulate          2   median of  3 episode runs (2..4 bars)",
@@ -150,7 +154,7 @@
           "D.sequence.down     3   median of 21 episode runs (3..5 bars)",
           "D.sequence.up       3   median of 12 episode runs (3..4 bars)",
           "D.solo              1   median of  9 episode runs (1..2 bars)",
-          "D.trade            19   GROUND: median residual over 15/15 member paths (11..53 bars)",
+          "D.trade            20   GROUND: median residual over 15/15 member paths (12..54 bars)",
           "D.close             -   NOT MINED: its detector reports a point, not a duration (all 15 runs are 1..2 bars by construction) -- base_recipes stands",
           "D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 10 runs are 1..1 bars by construction) -- base_recipes stands"
         ]
@@ -159,13 +163,26 @@
     {
       "number": 11,
       "name": "figure",
-      "seconds": 0.075,
+      "seconds": 0.088,
       "report": {
         "decorated": 15,
         "figures": 9,
         "coverage_pct": 100,
         "covered_cells": 1492,
         "residue_cells": 0
+      }
+    },
+    {
+      "number": 12,
+      "name": "cells",
+      "seconds": 0.158,
+      "report": {
+        "pieces": 15,
+        "cells": 8,
+        "excluded": {
+          "no invariant cell (through-composed)": 7
+        },
+        "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\harmplan\\data\\mined\\inventions\\cell_vocabulary.yaml"
       }
     }
   ]

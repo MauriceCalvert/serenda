@@ -26,20 +26,22 @@ from analysis.io.corpus_reader import open_ro
 from analysis.io.selection import (DEFAULT_DB, Slice, coverage_note, genre_coverage,
                                    genre_vocabulary, select_movements)
 
-# (ID, catalog, catalog_number, ordinal, genre, work_genre). Deliberately UNEVEN: two of
-# the four movements carry no genre, which is the corpus's real shape (189 of 1,322) and
-# the condition every lower-bound check below depends on.
-_ROWS = ((10, "BWV", 846, 1, "prelude", "prelude-and-fugue"),
-         (11, "BWV", 846, 2, "", "prelude-and-fugue"),
-         (12, "BWV", 847, 1, "allemande", "suite"),
-         (13, "TWV", 33, 1, "", ""))
+# (ID, catalog, catalog_number, ordinal, genre, work_genre, actuators). Deliberately
+# UNEVEN: two of the four movements carry no genre, which is the corpus's real shape
+# (189 of 1,322) and the condition every lower-bound check below depends on; and one
+# movement carries 6 actuators -- the organ-work shape the actuator cap exists for.
+_ROWS = ((10, "BWV", 846, 1, "prelude", "prelude-and-fugue", 2),
+         (11, "BWV", 846, 2, "", "prelude-and-fugue", 6),
+         (12, "BWV", 847, 1, "allemande", "suite", 3),
+         (13, "TWV", 33, 1, "", "", 4))
 
 
 def _corpus(path: Path, rows: tuple[tuple, ...] = _ROWS) -> str:
     conn = sqlite3.connect(str(path))
     conn.execute("CREATE TABLE tMovement (ID INTEGER PRIMARY KEY, catalog TEXT, "
-                 "catalog_number INT, ordinal INT, genre TEXT, work_genre TEXT)")
-    conn.executemany("INSERT INTO tMovement VALUES (?, ?, ?, ?, ?, ?)", rows)
+                 "catalog_number INT, ordinal INT, genre TEXT, work_genre TEXT, "
+                 "actuators INT)")
+    conn.executemany("INSERT INTO tMovement VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
     conn.execute("CREATE VIEW vMovement AS SELECT * FROM tMovement")
     conn.commit()
     conn.close()
@@ -121,6 +123,39 @@ def check_negative_limit_is_rejected(tmp_path: Path) -> None:
     conn = open_ro(_corpus(tmp_path / "canonical.db"))
     with pytest.raises(AssertionError, match="limit must be"):
         select_movements(conn, Slice(name="bad", limit=-1))
+
+
+def check_max_actuators_caps_the_slice(tmp_path: Path) -> None:
+    """The 2-voice engine's cap: an organ movement carrying 6 actuators is excluded, the
+    keyboard movements stay. 0 stays uncapped (every other check here relies on it)."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    got = select_movements(conn, Slice(name="kb", max_actuators=4))
+    assert list(got) == [10, 12, 13], got
+
+
+def check_max_actuators_ands_with_the_other_filters(tmp_path: Path) -> None:
+    """The cap narrows alongside genre rather than replacing it -- the preludes re-mine
+    is exactly `genre=prelude AND actuators <= 4`."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    got = select_movements(conn, Slice(name="pf4", work_genre="prelude-and-fugue",
+                                       max_actuators=4))
+    assert list(got) == [10], got
+
+
+def check_negative_max_actuators_is_rejected(tmp_path: Path) -> None:
+    """REJECT: a negative cap. It would silently select nothing and throw the generic
+    empty-slice error, which points at the catalogue instead of the typo."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    with pytest.raises(AssertionError, match="max_actuators must be"):
+        select_movements(conn, Slice(name="bad", max_actuators=-1))
+
+
+def check_max_actuators_on_a_legacy_corpus_is_rejected(tmp_path: Path) -> None:
+    """REJECT: a corpus whose vMovement has no actuators column. sqlite's `no such
+    column` names the symptom; the message must name the cause."""
+    conn = open_ro(_genreless_corpus(tmp_path / "legacy.db"))
+    with pytest.raises(AssertionError, match="cannot be capped by actuator count"):
+        select_movements(conn, Slice(name="legacy", max_actuators=4))
 
 
 def check_movement_genre_selects_the_family(tmp_path: Path) -> None:
@@ -216,7 +251,8 @@ def check_an_ungenred_slice_claims_no_bound(tmp_path: Path) -> None:
 def check_full_coverage_claims_no_bound(tmp_path: Path) -> None:
     """REJECT: the bound is a statement about MISSING data, so a corpus that labels every
     movement must not carry one."""
-    rows = ((10, "BWV", 846, 1, "prelude", "suite"), (11, "BWV", 846, 2, "gigue", "suite"))
+    rows = ((10, "BWV", 846, 1, "prelude", "suite", 2),
+            (11, "BWV", 846, 2, "gigue", "suite", 2))
     conn = open_ro(_corpus(tmp_path / "full.db", rows))
     assert coverage_note(conn, Slice(name="p", genre="prelude")) == ""
 

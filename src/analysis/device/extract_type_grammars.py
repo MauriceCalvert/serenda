@@ -152,7 +152,7 @@ def emit(slice_name: str, members: list[dict], *, stamp: CorpusStamp,
 
 
 def build_grammar(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path,
-                  slice_name: str, base_spans: dict[str, int], reserved_bars: int) -> list[str]:
+                  slice_name: str, base_spans: dict[str, int]) -> list[str]:
     """Mine ONE device-schedule grammar for the slice; return the summary.
 
     It used to partition the discovery into five prelude types by an if-chain over device
@@ -165,11 +165,11 @@ def build_grammar(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path,
     really does hold sub-families, they are DISCOVERED by the analysis workflows -- with
     members, exemplars and adversarial verification -- not asserted by four predicates.
 
-    `base_spans` and `reserved_bars` come from the COMPOSER (base_recipes.yaml and the model's
-    reserved opening head) and are handed in rather than imported: nothing under src/analysis
-    depends on src/device_schedule or src/composition_model, and the mine is not the place to
-    start. They price the devices this pass declines to mine while it solves the ground's
-    residual (extract_span_bars); neither is ever emitted.
+    `base_spans` comes from the COMPOSER (base_recipes.yaml) and is handed in rather than
+    imported: nothing under src/analysis depends on src/device_schedule or
+    src/composition_model, and the mine is not the place to start. It prices the devices this
+    pass declines to mine while it solves the ground's residual (extract_span_bars); it is
+    never emitted.
     """
     assert slice_name, "a mined grammar is named for its slice; there is no default"
     stamp, pieces = read_discovery(discovery)
@@ -193,8 +193,7 @@ def build_grammar(*, discovery: Path, corpus_dir: str, db: str, out_dir: Path,
     assert members, (
         f"slice {slice_name!r}: no piece in {discovery.name} carries a core device, so the "
         f"mine would write an empty schedule and report success")
-    spans: SpanMine = mine(pieces=pieces, members=members, base_spans=base_spans,
-                           reserved_bars=reserved_bars)
+    spans: SpanMine = mine(pieces=pieces, members=members, base_spans=base_spans)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{slice_name}.yaml"
     out.write_text(emit(slice_name, members, stamp=stamp, spans=spans), encoding="utf-8")

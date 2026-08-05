@@ -226,9 +226,6 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # distinct figuration surface; the figure idioms
 # are selectable via `--idiom`, and the sectional Form assigns a family PER SPAN
 # (FigurationSpec.figure_family).
-# head_descent (a bare descending-tetrachord crotchet HEAD -- the device-schedule prelude's
-# opening announcement before the spin engages, operator ear 2026-07-15) is a model-authored
-# framing family, like chordal for the plagal tag.
 # spun_thread (the fortspinnung WHEEL, design 4): the fort-zone spin model rides a
 # chord-tone ladder in uniform running semiquavers, THREADED across the barline (step_below
 # + refold) over an active descending-fifths bass -- the circle-of-fifths rosalia the poor
@@ -236,7 +233,7 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 VALID_FIGURE_FAMILIES: frozenset[str] = frozenset(
     {"arpeggio", "chromatic", "walk", "scalar", "chordal", "bariolage", "pedal",
      "suspension", "spun_gesture", "spun_dialogue", "spun_parallel", "spun_suspension",
-     "head_descent", "spun_thread"})
+     "spun_thread"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
 

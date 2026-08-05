@@ -50,6 +50,15 @@ _SUPPORT_OFFSETS: tuple[int, ...] = (0, 2, 4)
 _ROTATION_OFFSETS: tuple[int, ...] = _SUPPORT_OFFSETS
 _ROTATION_OCTAVES: tuple[int, ...] = (-1, 0, 1)
 _SNAP_CUSHION: int = 2
+# Where the bar's rotation OPENS, as a diatonic offset from the seated root, by which voice the
+# figure is. The ROOT belongs to the lower voice and to it alone: two voices both opening on the
+# root sound a bare octave, and `_consonance_rank` rightly ranks that under a third/sixth, so an
+# upper figure sitting on the root pushes the bass OFF it (measured 2026-08-05: 3.6% of
+# soprano-led bars put the root in the bass). An upper figure therefore opens on the THIRD, which
+# makes the root the uniquely best bass note -- an imperfect consonance against the figure, where
+# every rival is a perfect one.
+_BASS_FIGURE_OPENING: int = 0    # the root
+_UPPER_FIGURE_OPENING: int = 2   # the third
 # The most anchors a bar rotates through: enough to break the literal loop, few enough
 # that a short cell does not complete three identical cycles within one bar.
 _MAX_ROTATION_ANCHORS: int = 3
@@ -88,7 +97,7 @@ def _cell_positions(
 
 def rotation_anchors(
     *, base_pos: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
-    pos_midi: PosMidi,
+    pos_midi: PosMidi, figure_is_bass: bool,
 ) -> list[int]:
     """The chord-tone anchors the cell rotates through within a bar so consecutive
     statements open on DIFFERENT chord tones (a spinning broken chord, the 846 texture)
@@ -96,7 +105,24 @@ def rotation_anchors(
     literal loop. Every candidate keeps its WHOLE cell (reach + snap cushion) in compass,
     so the range guard is only a net; the nearest handful to the seated root are taken,
     ascending, preferring the root/third/fifth above but dipping below when the register
-    above is full (so there are always at least two distinct anchors while any two fit)."""
+    above is full (so there are always at least two distinct anchors while any two fit).
+
+    The list is returned in ROTATION order, because `spin_bar_figure` starts every bar at index 0
+    -- so index 0 is the bar's first sounding figure position and, where the figure is the lower
+    voice, the bar's BASS. A bass figure opens on the ROOT; an upper figure opens on the THIRD and
+    leaves the root to the voice below it (`_BASS_FIGURE_OPENING` / `_UPPER_FIGURE_OPENING`).
+
+    **This ordering was wrong until 2026-08-05 and it inverted every chord in the engine**
+    (campaign section 5.14, operator ruling: fix the bass position first). The function chose the three
+    candidates NEAREST the seated root and then returned `sorted(...)` -- discarding that order
+    for an ascending one, so index 0 was the LOWEST anchor, typically the chord's fifth BELOW the
+    root. Measured over 233 composed bars: the figure opened on the root 33% and on the fifth
+    48%, and the lowest sounding voice stated the planned chord root on **1.7% of bars**, while
+    `spin_bar_figure`'s docstring had asserted "root, third, fifth, rolling over" throughout.
+
+    The ascending sweep is KEPT -- it is what makes the rotation a rising broken chord -- and the
+    list is merely ROTATED to its opening, so the cyclic order, and therefore every
+    anchor-to-anchor register move, is unchanged; only the bar's starting point moves."""
     cands: list[int] = []
     for oc in _ROTATION_OCTAVES:
         for o in _ROTATION_OFFSETS:
@@ -107,7 +133,15 @@ def rotation_anchors(
                 continue
             cands.append(pos)
     nearest: list[int] = sorted(set(cands), key=lambda p: (abs(p - base_pos), p))
-    return sorted(nearest[:_MAX_ROTATION_ANCHORS]) or [base_pos]
+    if not nearest:
+        return [base_pos]
+    rising: list[int] = sorted(nearest[:_MAX_ROTATION_ANCHORS])
+    wanted: int = base_pos + (
+        _BASS_FIGURE_OPENING if figure_is_bass else _UPPER_FIGURE_OPENING)
+    # Rotate the rising sweep to its opening chord tone -- the exact one where the compass admits
+    # it, the nearest kept anchor to it where the compass does not.
+    opening: int = min(range(len(rising)), key=lambda i: (abs(rising[i] - wanted), rising[i]))
+    return rising[opening:] + rising[:opening]
 
 
 def _snap_to_chord_tone(*, pos: int, base_pos: int) -> int:
@@ -126,9 +160,11 @@ def spin_bar_figure(
     bar_end: Fraction, metre: tuple[int, int], pos_midi: PosMidi, snap_strong: bool = False,
 ) -> list[RawNote]:
     """Tile the drawn cell across [bar_start, bar_end): each statement opens on the NEXT
-    rotation anchor (root, third, fifth, rolling over), the last statement truncated at
-    the bar line. The invariant cell spins up this bar's chord and resets each bar as the
-    harmony travels -- one cell over travelling harmony, perpetual motion without a stutter.
+    rotation anchor, rolling over, the last statement truncated at the bar line. The bar's FIRST
+    statement therefore opens on whatever `rotation_anchors` put at index 0 -- the root when this
+    figure is the bass, the third when it is the upper voice and the bass owns the root. The
+    invariant cell spins up this bar's chord and resets each bar as the harmony travels -- one
+    cell over travelling harmony, perpetual motion without a stutter.
     The snap keys off *base_pos* (the chord root) so every statement stays on this chord.
 
     ``snap_strong`` (device_schedule elaboration only): a figure note that lands on a STRONG beat AND

@@ -36,7 +36,7 @@ _BASE: dict[str, int] = {"D.solo": 6, "D.trade": 4, "D.sequence.down": 6, "D.clo
 
 
 def _mined():
-    return mine(pieces=_PIECES, members=_MEMBERS, base_spans=_BASE, reserved_bars=1)
+    return mine(pieces=_PIECES, members=_MEMBERS, base_spans=_BASE)
 
 
 def check_a_device_length_is_its_runs_not_its_envelope():
@@ -55,12 +55,12 @@ def check_the_ground_device_takes_the_residual_not_its_own_runs():
     """The ground is detected across nearly the whole piece, so its own run length is the piece,
     not a section -- under a partition model its span is what the episodes leave. Falsifiable: the
     fixture's D.trade runs are 20 and 15 bars, and the mined span is neither. Piece 1 leaves
-    21 - 1 intro - (solo 1 + seq 3 + close 2) = 14; piece 2 leaves 17 - 1 - 6 = 10; median_low = 10."""
+    21 - (solo 1 + seq 3 + close 2) = 15; piece 2 leaves 17 - 6 = 11; median_low = 11."""
     out = _mined()
     assert out.ground == "D.trade", f"the ground must be the near-total device, got {out.ground}"
     assert run_lengths(_PIECES[0]["devices"][0]["bars"]) == [20], "the ground's own run is the piece"
-    assert out.spans["D.trade"] == 10, (
-        f"the ground's span is the median residual (10), got {out.spans['D.trade']}")
+    assert out.spans["D.trade"] == 11, (
+        f"the ground's span is the median residual (11), got {out.spans['D.trade']}")
 
 
 def check_a_point_marker_detector_is_never_published_as_a_duration():
@@ -76,19 +76,19 @@ def check_a_point_marker_detector_is_never_published_as_a_duration():
 
 
 def check_a_ground_with_no_room_left_is_declined_not_invented():
-    """Where no member leaves the ground a bar -- its episodes and the reserved head already fill
-    every path -- there is no residual to take a median of. The ground is DECLINED, exactly as a
+    """Where no member leaves the ground a bar -- its episodes already fill every path --
+    there is no residual to take a median of. The ground is DECLINED, exactly as a
     point-marker device is, and keeps its base recipe. Falsifiable: clamping the residual to 1
     would emit `D.trade: 1` here, publishing the clamp as a measurement."""
     packed = [{"piece_id": 3, "mode": "major", "devices": [
-        {"name": "D.trade", "bars": "1-11"},               # ground: the whole movement
-        {"name": "D.sequence.down", "bars": "2-4"},        # 3 + 3 + 2 + the base D.close 2 = 11,
-        {"name": "D.sequence.up", "bars": "6-8"},          # which with the reserved head fills
-        {"name": "D.modulate", "bars": "9-10"},            # all 11 bars and leaves the ground 0
-        {"name": "D.close", "bars": "11"}]}]
-    tight = [{"piece_id": 3, "mode": "major", "bars": 11, "path": [
+        {"name": "D.trade", "bars": "1-10"},               # ground: the whole movement
+        {"name": "D.sequence.down", "bars": "2-4"},        # 3 + 3 + 2 + the base D.close 2 = 10,
+        {"name": "D.sequence.up", "bars": "6-8"},          # which fills all 10 bars and leaves
+        {"name": "D.modulate", "bars": "9-10"},            # the ground 0
+        {"name": "D.close", "bars": "10"}]}]
+    tight = [{"piece_id": 3, "mode": "major", "bars": 10, "path": [
         "D.trade", "D.sequence.down", "D.sequence.up", "D.modulate", "D.close"]}]
-    out = mine(pieces=packed, members=tight, base_spans=_BASE, reserved_bars=1)
+    out = mine(pieces=packed, members=tight, base_spans=_BASE)
     assert out.ground == "D.trade"
     assert "D.trade" not in out.spans, "a ground with no residual must not be given a span"
     assert any("GROUND, NOT MINED" in line for line in out.report), (
@@ -102,4 +102,4 @@ def check_two_ground_devices_are_refused():
     doubled = [dict(p, devices=p["devices"] + [{"name": "D.imitate", "bars": "1-16"}])
                for p in _PIECES]
     with pytest.raises(AssertionError, match="D.imitate, D.trade"):
-        mine(pieces=doubled, members=_MEMBERS, base_spans=_BASE, reserved_bars=1)
+        mine(pieces=doubled, members=_MEMBERS, base_spans=_BASE)

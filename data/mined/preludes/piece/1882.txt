@@ -1,0 +1,31 @@
+### BWV 997 Prelude  (id 1882)
+metre 4/4 | 56 bars | 970 notes | 2 streams | durationDoubt 3
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 882 slots | 775 filled | occupancy 0.8787 | longest gap 6 @ 52.625
+
+STREAMS
+  8010       G#1-A#3   26st  230 notes
+  8009       C2-D#5   39st  740 notes
+
+CURRENCY
+  16th x646 | quarter x152 | 8th x142 | d-8th x19 | 0.0208 x6 | 0.0156 x4 | whole x1
+
+TEXTURE
+  crossings 0 | dovetail 936
+  doubling  none
+
+LANDMARKS
+  climax  D#5 b9 (8009)
+  nadir   G#1 b45 (8010)
+
+RECURRENCE (36 bar pairs)
+  literal    b1~b2[+0] b1~b3[+0] b2~b3[+0] b17~b18[+0] b17~b19[+0] b18~b19[+0]
+  transposed b1~b17[-5] b1~b18[-5] b1~b19[-5] b2~b17[-5] b2~b18[-5] b2~b19[-5] b3~b17[-5] b3~b18[-5] b3~b19[-5] b4~b20[-5] b13~b49[+5,-7] b21~b23[+5,+5]  (+4 more)
+  loose      b5~b21[-5,+7] b5~b23[+0,+12] b11~b47[-7,-7] b12~b48[-7,-7] b14~b50[+5,-7] b25~b36[-5,-17] b26~b37[-5,+7] b27~b38[-5,+7] b40~b41[+5] b40~b43[+3] b41~b42[-7] b41~b44[-9]  (+2 more)
+
+HYGIENE
+  rare duration 'whole' (1x)
+  stranded onset at 53 (7 grid units clear)
+  stranded onset at 53.3125 (4 grid units clear)

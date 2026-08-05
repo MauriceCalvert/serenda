@@ -7,6 +7,6 @@ THEMES (45): answer x1 spans 0.375-0.875 (head 0-0.625) [head-restatement 0.50-0
   entry offsets (whole notes, subject/answer/head): 0, 0.375, 2.12, 2.25, 2.62, 2.75, 3.12, 3.25, 3.62, 3.75, 4.25, 5.25, +25 more
 CLASS: form fugue [0.75] | idiom arpeggiated [0.59] | texture imitative [0.87] | method authored-heuristic
   (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
-HARMONY: 251 row(s) behind the key-area path above, deliberately not printed -- 424 chord rows for one prelude is a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+HARMONY: 69 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
 
 EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.
