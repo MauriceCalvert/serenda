@@ -1,12 +1,38 @@
 # lawcheck — falsifiable enforcement of the Tier-1 laws (E007)
 
-Cheap, fast, static checkers for the structural laws, run on the **staged diff**
-(changed-files mode) by the pre-commit hook. Pre-existing violations never block a
-commit; any file you touch must comply, and new files comply fully.
+Cheap, fast, static checkers for the structural laws, run on the **staged diff** by the
+pre-commit hook. Pre-existing violations never block a commit; any file you touch must
+comply, and new files comply fully.
 
 Each checker is a flat script module (no package `__init__`, sibling imports — the
 workflow/tools convention) and is itself **≤80 SLOC (M008)**: the suite obeys the
 laws it enforces.
+
+## New-violations mode (`--new-only`, `baseline.py`)
+
+That contract is about **violations**; until 2026-08-05 it was implemented by filtering
+**files**, taking "you staged it" to mean "you own its violations". The proxy is false
+twice, both measured:
+
+- **On a merge.** `git diff --cached` compares the index against the *first* parent, so
+  every file the other side changed reads as staged. One merge linted 27 incoming files
+  and was blocked by two of the other parent's own violations.
+- **On an ordinary commit into a non-compliant file.** A one-line docstring edit to a
+  102-statement module was blocked by the 102 it neither caused nor changed.
+
+`--new-only` lints the same paths at the commit's parents (`HEAD`, plus `MERGE_HEAD` while
+merging) and subtracts. A violation is **new** when its count for a given
+`(law, path, scope)` exceeds the baseline's — you added a second `try` — or its
+**magnitude** does: an over-cap module going 82 → 83 statements is new, and the same module
+going 82 → 81 is not, so "don't make it worse" holds without an improvement being blocked.
+Where the parents disagree, the baseline is the max: a violation in *either* parent is
+pre-existing, because the merger authored neither.
+
+Without the flag nothing is subtracted, so a direct run still answers "what does this file
+break, in total" — the question you ask when fixing a file rather than committing one.
+
+**Known gap, not fixed here:** the hook lints the working tree, not the index, so a staged
+fix left dirty in the working tree is judged on the wrong bytes. That is a second contract.
 
 ## Cheap tier (built)
 
@@ -27,8 +53,20 @@ Falsifiable fixtures: `lawcheck_test.py` (each checker ships a reject + a pass c
 
 ## Install the hook
 
-    cp workflow/tools/lawcheck/pre-commit.sample .git/hooks/pre-commit
-    chmod +x .git/hooks/pre-commit
+PowerShell, from anywhere in the repo — this is a Windows project and `cp` does not exist:
+
+    Copy-Item workflow\tools\lawcheck\pre-commit.sample (Join-Path (git rev-parse --git-common-dir) 'hooks\pre-commit')
+
+`--git-common-dir` rather than `.git\hooks` is load-bearing: inside a **worktree** `.git` is
+a file, not a directory, so `.git\hooks` does not exist there at all. Hooks live in the
+common git dir, which also means the installed hook is **shared** by the main checkout and
+every worktree — installing or editing it changes all of them at once, so do it when no
+other session is mid-commit.
+
+No `chmod`: git runs hooks through its bundled `sh` whatever the exec bit says, and NTFS has
+none to set. Under Git Bash the same install is
+
+    cp workflow/tools/lawcheck/pre-commit.sample "$(git rev-parse --git-common-dir)/hooks/pre-commit"
 
 ## Next tiers (designed, not yet built)
 

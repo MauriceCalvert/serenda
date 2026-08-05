@@ -11,6 +11,7 @@ import os
 import subprocess
 from pathlib import Path
 
+import baseline
 import check_a001
 import check_a009
 import check_a010
@@ -25,6 +26,7 @@ import check_no_try
 import gitdate
 import lawcheck_run
 import mainguard
+from violation import Violation
 
 
 # ---- L001: no try unless justified ------------------------------------------
@@ -633,6 +635,133 @@ def check_l025_is_live_against_the_real_module() -> None:
     assert bool(live) == ("def _thread_bar_octave(" in source), (
         "check_l025 and figuration_spun_bar disagree about whether the illegal "
         "octave-inference is still there")
+
+
+# ---------------------------------------------------------------------------
+# baseline: report only what the commit INTRODUCES (the 2026-08-05 hook fix).
+#
+# The defect these pin: the hook filtered FILES and called that "pre-existing violations
+# never block a commit". On a merge, `git diff --cached` lists every file the OTHER parent
+# changed, so 27 untouched files were linted and two of master's own violations blocked the
+# commit; and a one-line docstring edit to a 102-statement module was blocked by the 102.
+# ---------------------------------------------------------------------------
+
+def _module_of(*, statements: int) -> str:
+    """A module source with exactly *statements* counted logical statements."""
+    return "".join(f"X{i} = {i}\n" for i in range(statements))
+
+
+def _sized(*, path: str, count: int) -> Violation:
+    return Violation(law="M008", path=path, line=1,
+                     message=f"module has {count} statements (M008 cap 80)", magnitude=count)
+
+
+def check_baseline_suppresses_what_a_parent_already_carries() -> None:
+    """THE merge case: identical violation on both sides, so the commit introduced nothing."""
+    already = _sized(path="m.py", count=82)
+    assert baseline.introduced(staged=[already], baselines=[[already]]) == []
+
+
+def check_baseline_suppresses_a_violation_present_in_EITHER_parent() -> None:
+    """A merge has two parents. A violation the second parent carries is pre-existing even
+    though the first parent is clean -- the merger authored neither side."""
+    already = _sized(path="m.py", count=82)
+    assert baseline.introduced(staged=[already], baselines=[[], [already]]) == []
+
+
+def check_baseline_reports_a_worsened_size_violation() -> None:
+    """REJECT fixture. Growing an already-oversized module is a NEW violation, or the
+    suppression becomes a licence to inflate any file that is already over the cap."""
+    found = baseline.introduced(staged=[_sized(path="m.py", count=83)],
+                                baselines=[[_sized(path="m.py", count=82)]])
+    assert [v.magnitude for v in found] == [83], found
+
+
+def check_baseline_does_not_report_an_improved_size_violation() -> None:
+    """The falsifying partner of the test above: 82 -> 81 is still over the cap but is an
+    IMPROVEMENT. A plain set-difference on the message would report it and block the very
+    commit that reduces the module, which is why identity excludes the count."""
+    assert baseline.introduced(staged=[_sized(path="m.py", count=81)],
+                               baselines=[[_sized(path="m.py", count=82)]]) == []
+
+
+def check_baseline_reports_an_added_occurrence_of_a_categorical_law() -> None:
+    """REJECT fixture. Categorical laws carry no magnitude, so a second `try` in a file that
+    already had one is caught by COUNT. Without the count test one pre-existing violation
+    would exempt every later one in the same file."""
+    one = Violation(law="L001", path="m.py", line=3, message="unjustified try (L001)")
+    two = Violation(law="L001", path="m.py", line=9, message="unjustified try (L001)")
+    found = baseline.introduced(staged=[one, two], baselines=[[one]])
+    assert [v.line for v in found] == [9], found
+
+
+def check_baseline_keeps_two_functions_over_the_cap_distinct() -> None:
+    """Identity is (law, path, scope). Two oversized functions in one file are two
+    violations, so fixing one must not suppress the other, and adding a second must not be
+    hidden by the first."""
+    big = Violation(law="M008", path="m.py", line=1, message="f", scope="f", magnitude=31)
+    other = Violation(law="M008", path="m.py", line=40, message="g", scope="g", magnitude=31)
+    found = baseline.introduced(staged=[big, other], baselines=[[big]])
+    assert [v.scope for v in found] == ["g"], found
+
+
+def check_baseline_reports_everything_when_there_is_no_parent() -> None:
+    """A brand-new file has no baseline, so all of its violations are new."""
+    fresh = _sized(path="new.py", count=99)
+    assert baseline.introduced(staged=[fresh], baselines=[]) == [fresh]
+
+
+def _repo_with_oversized_module(*, root: Path) -> Path:
+    """A git repo whose committed `big.py` is already 82 statements -- over M008's cap."""
+    _git("init", "-q", cwd=root)
+    module = root / "big.py"
+    module.write_text(_module_of(statements=82), encoding="utf-8")
+    _git("add", "big.py", cwd=root)
+    _git("commit", "-q", "-m", "add", cwd=root, date=_POST_CUTOFF_DATE)
+    return module
+
+
+def check_lint_paths_new_only_suppresses_an_inherited_violation(tmp_path, monkeypatch) -> None:
+    """End-to-end, and the exact shape that blocked the A5/A6 integration: the file is over
+    the cap in the parent, this commit only adds a COMMENT, so the commit introduces nothing.
+    Without --new-only the same call reports it -- which is asserted here too, so the test
+    fails if the flag ever stops doing anything."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    module = _repo_with_oversized_module(root=tmp_path)
+    module.write_text("# a docstring correction\n" + _module_of(statements=82), encoding="utf-8")
+    assert lawcheck_run.lint_paths(paths=[str(module)]) != []
+    assert lawcheck_run.lint_paths(
+        paths=[str(module)], new_only=True, root=str(tmp_path)) == []
+
+
+def check_lint_paths_new_only_still_reports_a_worsened_module(tmp_path, monkeypatch) -> None:
+    """REJECT fixture end-to-end: the same inherited violation, but this commit ADDS a
+    statement. Suppression must not extend to making it worse."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    module = _repo_with_oversized_module(root=tmp_path)
+    module.write_text(_module_of(statements=84), encoding="utf-8")
+    found = lawcheck_run.lint_paths(
+        paths=[str(module)], new_only=True, root=str(tmp_path))
+    assert [v.law for v in found] == ["M008"], found
+    assert "84 statements" in found[0].message, found
+
+
+def check_baseline_revisions_include_merge_head_while_merging(tmp_path) -> None:
+    """`MERGE_HEAD` is what makes the merge case work, so its detection is pinned. The repo
+    is left mid-conflict on a .txt file, which is the state a real blocked merge is in."""
+    _git("init", "-q", cwd=tmp_path)
+    (tmp_path / "note.txt").write_text("base\n", encoding="utf-8")
+    _git("add", "note.txt", cwd=tmp_path)
+    _git("commit", "-q", "-m", "base", cwd=tmp_path, date=_POST_CUTOFF_DATE)
+    assert baseline.revisions(root=str(tmp_path)) == ["HEAD"]
+    _git("checkout", "-q", "-b", "other", cwd=tmp_path)
+    (tmp_path / "note.txt").write_text("theirs\n", encoding="utf-8")
+    _git("commit", "-q", "-a", "-m", "theirs", cwd=tmp_path, date=_POST_CUTOFF_DATE)
+    _git("checkout", "-q", "-", cwd=tmp_path)
+    (tmp_path / "note.txt").write_text("ours\n", encoding="utf-8")
+    _git("commit", "-q", "-a", "-m", "ours", cwd=tmp_path, date=_POST_CUTOFF_DATE)
+    subprocess.run(args=["git", "merge", "other"], cwd=str(tmp_path), capture_output=True)
+    assert baseline.revisions(root=str(tmp_path)) == ["HEAD", "MERGE_HEAD"]
 
 
 def check_every_per_file_checker_is_wired() -> None:

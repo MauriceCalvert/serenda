@@ -1,17 +1,37 @@
 #!/bin/sh
-# serenda pre-commit hook (changed-files mode).
+# serenda pre-commit hook (new-violations mode).
 #
-# Install once, from the repo root (Git Bash):
-#   cp workflow/tools/lawcheck/pre-commit.sample .git/hooks/pre-commit
-#   chmod +x .git/hooks/pre-commit
+# Install once, from anywhere in the repo (PowerShell -- this is a Windows project):
+#   Copy-Item workflow\tools\lawcheck\pre-commit.sample (Join-Path (git rev-parse --git-common-dir) 'hooks\pre-commit')
 #
-# It lints ONLY the staged .py files against the cheap-tier laws (so pre-existing
-# violations never block a commit, but any file you touch must comply), then runs
-# the findings validator.
+# `--git-common-dir`, not `.git\hooks`, is load-bearing: in a WORKTREE `.git` is a file,
+# not a directory, so `.git\hooks` does not exist there. Hooks live in the common git dir
+# and are therefore SHARED by the main checkout and every worktree at once -- installing
+# or changing this file changes them all, so do it when no other session is mid-commit.
+#
+# No `chmod` on Windows: git runs hooks through its bundled sh regardless of any exec bit,
+# and NTFS has none to set. (Under Git Bash the equivalent is
+# `cp workflow/tools/lawcheck/pre-commit.sample "$(git rev-parse --git-common-dir)/hooks/pre-commit"`.)
+#
+# It lints the staged .py files against the cheap-tier laws and reports only what this
+# commit INTRODUCES, measured against its own parents (HEAD, and MERGE_HEAD while a merge
+# is resolving). Then it runs the findings validator.
+#
+# `--new-only` is load-bearing, not a nicety. Without it the hook filtered by FILE and used
+# "you staged it" as a proxy for "you own its violations", which is false on a MERGE --
+# `git diff --cached` compares against the first parent, so every file the other side
+# changed reads as staged. Measured 2026-08-05: one merge linted 27 incoming files and was
+# blocked by two of the other parent's own pre-existing violations, and the same proxy
+# blocked a one-line docstring edit to a module that had been over the size cap for weeks.
+# The stated contract was always about violations; this passes the flag that implements it.
+#
+# The hook still lints the WORKING TREE rather than the index, which it has always done.
+# A staged fix left dirty in the working tree is therefore judged on the wrong bytes --
+# recorded rather than fixed here, since it is a second contract and not this one.
 set -e
 root="$(git rev-parse --show-toplevel)"
 py_files="$(git diff --cached --name-only --diff-filter=ACM -- '*.py')"
 if [ -n "$py_files" ]; then
-    python "$root/workflow/tools/lawcheck/lawcheck_run.py" $py_files || exit 1
+    python "$root/workflow/tools/lawcheck/lawcheck_run.py" --new-only $py_files || exit 1
 fi
 exec python "$root/workflow/tools/validate.py"

@@ -1,0 +1,987 @@
+{
+  "coverage": {
+    "roster": 92,
+    "profiled": 15
+  },
+  "taxonomy": {
+    "archetypes": [
+      {
+        "name": "Frozen-bass chord-mould ostinato",
+        "defining_traits": [
+          "ONE figural mould restated verbatim at a fixed period for the whole opening, never varied: 16 identical 8-note half-bars (95), a 4-note beat-cell x4 with the half-bar copied at beat 3 (1103), 11 identical lifted half-bar arches (1577), 11 byte-identical bar-templates (1890).",
+          "No melody exists in either hand \u2014 harmony advances ONLY by substituting which chord tones occupy the invariant slots, at one chord per bar (95, 1103, 1890) or per half-bar (1577).",
+          "The two hands are a single rhythmic body, by interlock or by lock, never partially independent: zero simultaneities in 128 notes in 95 and 1890 (homo 0.0 is literal, not 'independent'), 64/64 shared onsets in 1103 (homo 1.0), and in 1577 the named streams share NO onset at all (its row's homo 1.0 is refuted by the notes).",
+          "The bass has essentially zero linear travel: two pitches total with 12 of 15 intervals literal repeats (95, bassstep 0.2 / bassleap 0.0), an 8-semitone compass restruck on beats 1 and 3 of every bar (1103), seven consecutive tonic strikes (1577), a six-bar tonic pedal (1890). Where bassleap looks high (1890 0.967, 1103 0.492) it measures the mould's arpeggiation, not a line.",
+          "imit is null in all four and no cadence falls inside any window; the fabric is unbroken 16ths (run 0.75 / 1.0 / 0.758, and 1577's composite 0.492 over a 16th stratum that never breaks).",
+          "Continuity is carried by a repeated or re-seated axis pitch rather than a contour: axis 0.208 / 0.312 / 0.212 / 0.361, with 1890's ped 4 running a repeated tonic straight through the barline."
+        ],
+        "members": [
+          95,
+          1103,
+          1577,
+          1890
+        ],
+        "exemplars": [
+          1103,
+          1890
+        ],
+        "contrast_axis": "Harmony-as-texture: an invariant figure over an immobile bass with no line to follow \u2014 against every other archetype, where some voice carries an identity."
+      },
+      {
+        "name": "Implied-polyphony single-line moto perpetuo",
+        "defining_traits": [
+          "One line carries essentially the whole extract: 128 distinct offsets and not one simultaneity (736), 116 of 128 onsets solo with the second stratum's first note only at bar 11 (936), 121 of 128 in one track with the lower track silent from bar 5 (1479).",
+          "The second voice is VIRTUAL, manufactured inside the single line \u2014 bariolage against a fixed axis tone on every weak 16th (736), a fourth-pivot chain splitting the line into two strands a fourth apart (936), register alternation with a low anchor struck on beats 1 and 3 (1479).",
+          "There is no written bass; bass function is registral only \u2014 a once-per-bar low tonic downbeat across bars 3-7 (736), a struck tonic pedal that arrives only at bar 11 (936), a low anchor restated an octave down and falling by fifths (1479). The rows' bassstep/bassleap rest on 29 / 12 / 7 onsets and describe the melody or nothing (1479: 0.0 / 0.5 over 7 notes).",
+          "Fabric is unbroken 16ths: run 0.938 (736), 0.844 (1479), and in 936 roughly sixty straight 16ths \u2014 its curr 0.0156 / run 0.031 count four ornamental 64ths inside one flourish, not the pulse.",
+          "When a second stratum finally appears it is a homorhythmic BLOCK, never a counterpoint: 12 chord-tattoo notes perfectly locked at all 12 coincidences (936), eighth-note block chords in the four-bar exordium (1479).",
+          "imit is null in all three and no material is ever answered; repetition is by octave transposition of the line itself (936 bar 9 = bar 1 down an octave; 736 bars 3-4 recurring verbatim as 5-6 and restated an octave up at 9-12)."
+        ],
+        "members": [
+          736,
+          936,
+          1479
+        ],
+        "exemplars": [
+          736,
+          1479
+        ],
+        "contrast_axis": "Polyphony implied by one unaccompanied line \u2014 against polyphony realised between two sounding hands."
+      },
+      {
+        "name": "Pedal-anchored carrier-swap relay",
+        "defining_traits": [
+          "The running 16ths are held by exactly ONE voice at a time and the role migrates by register at a fixed period: every half bar for four bars (852), top-bottom-middle-top over five bars (1436), a wholesale inversion at 8 bars (1529), the handover to the bass at bar 5 (1636).",
+          "Whichever voice is not carrying collapses to held or pillar values \u2014 terminal sustains of ~2.25-2.67 beats (852), pillar quarters and halves (1436), a two-onset long-short broken octave (1529), whole notes plus displaced eighths (1636).",
+          "The head is anchored by a sustained or struck pedal: a bare tonic held two whole bars (852), a tonic third held through bar 1 under a beat-2 motto (1436), a held DOUBLE pedal of 2.125 / 2.0 whole notes (1636); 1529 discharges the same function by re-articulation (ped 1, axis 0.297).",
+          "The head material returns LITERALLY in another register \u2014 an octave answer at lag 1.0 (1436), bass bar 9 reproducing treble bar 1 down a twelfth (1529), bar 2 = bar 1 with the upper pair exchanged at the octave (1636). Where imit is non-null (1.0 / 3.0 / 4.88) it is measuring the swap period, not a fugal answer.",
+          "Fortspinnung is a step sequence locked to the swap clock: up one diatonic step at every half-bar swap for eight statements (852), down a third per bar (1436), a strict one-bar model restated a whole tone lower (1636).",
+          "The mechanical stream split fails on three of the four \u2014 77 of 128 onsets unnamed with bass=2, so 852's bassstep 0.0 / bassleap 1.0 is one interval between two pedal notes against an audibly ~85% stepwise bass; 1436's unnamed 49 exceeds either named stream."
+        ],
+        "members": [
+          852,
+          1436,
+          1529,
+          1636
+        ],
+        "exemplars": [
+          852,
+          1636
+        ],
+        "contrast_axis": "A relay of speakers over a static anchor \u2014 one running voice at a time \u2014 against both hands running (mould ostinato) or a subject genuinely answered (imitative)."
+      },
+      {
+        "name": "Melody-led writing over a real accompaniment, pivoting to hand exchange",
+        "defining_traits": [
+          "Both hands strike TOGETHER on the first downbeat \u2014 no solo entry and no pedal-first head (contrast 852, 1436, 936, 736, 1701, 1925, all of which enter with one voice or one held tone).",
+          "The lower hand is a genuine accompaniment that never carries the identity: one three-note broken chord per compound beat (1076), block chords re-struck on every half-note beat over a tonic pedal (1539).",
+          "Harmonic rhythm is fast and regular relative to the bar \u2014 four chord changes per bar (1076), one per half-note beat (1539) \u2014 against one chord per bar in the mould ostinato and one per half bar in the relay.",
+          "The bass surface is chord-spelling and leaping, never walking and never merely frozen: bassleap 0.51 (1076) and 1.0 (1539, verified on 9 streamed onsets and genuine in character \u2014 100% chord-tone leap after bar 3).",
+          "A single hard mid-extract pivot at which BOTH hands take up the same cell: the numerically exact ornament swap at the midpoint of bar 3 with 3-against-2 (1076, 18+12 against 12+18), and the bar-4-beat-3 collapse of chordal arioso into antiphonal arpeggio-flourish dialogue (1539).",
+          "imit is null in both \u2014 nothing is answered at any lag; the exchange is of ROLE, not of subject.",
+          "Internal contrast, stated honestly: 1076's surface is 100% continuous (its run 0.281 counts only the triplet share) while 1539's is the opposite (run 0.094, fast notes in 2-5 note bursts glued to long notes). They share the vertical arrangement, not the currency."
+        ],
+        "members": [
+          1076,
+          1539
+        ],
+        "exemplars": [
+          1539,
+          1076
+        ],
+        "contrast_axis": "A lower voice whose job is accompaniment \u2014 neither pedal, nor relay partner, nor answering voice."
+      },
+      {
+        "name": "Imitative subject exposition",
+        "defining_traits": [
+          "A subject with an identity restated at a MEASURED lag: five entries at an invariant 1.5 whole (2 bars), tonic-tonic(8ve)-dominant-dominant-tonic (1701, imit 1.5); subject plus tonal answer folded inside the upper hand at lag 1.5 and a late lower-voice entry at 4.5 (1925, imit 4.5).",
+          "Entries are anacrustic and permanently displaced against the barline \u2014 the offbeat eighth of beat 1 in every one of the five entries (1701), the second eighth of the 6/8 bar with the downbeat silent (1925).",
+          "A tonal answer to the dominant occurs in both: 1701's third entry leaves the fourth degree natural in the descent and sharpens it only in the cadential tail (its fourth entry sharpens both), 1925's answer is a fourth at the head then a fifth.",
+          "Voice count builds and the lines stay rhythmically independent: 1 to 2 to 3 at bars 3 and 9 (1701), 1 to 2 with a thickening into thirds at bar 8 (1925, homo 0.218). 1701's homo 0.632 is an artefact of two free lines sharing one eighth grid \u2014 there is no chordal homophony anywhere.",
+          "The bass is a contrapuntal WALKING line, never a pedal and never support: bassstep 0.736 with a continuous stepwise fall of over an octave across three bars (1701); an intermittent partner of 27 onsets against 101 that itself states the subject at the lower octave (1925).",
+          "No pedal and no axis anywhere: 1701's ped 2 / axis 0.175 is a structural leading tone, 1925's ped 2 is the subject's own repeated head tone and axis 0.119 is merely the commonest scale degree. Continuity comes from carrier-swap between lines, not from a held tone.",
+          "Currency is a continuum, not a figuration: 98 of 128 onsets are eighths with only four 16ths in the whole window (1701, hence its misleading run 0.031), against a literally unbroken 16th grid from bar 3 (1925, run 0.875)."
+        ],
+        "members": [
+          1701,
+          1925
+        ],
+        "exemplars": [
+          1701,
+          1925
+        ],
+        "contrast_axis": "A transposed restatement is a second SPEAKER answering \u2014 against the same hand relaying, or no restatement at all."
+      }
+    ],
+    "three_picks": [
+      {
+        "archetype": "Frozen-bass chord-mould ostinato",
+        "why_distinct": "The only pick with NO melody and NO answered material: both hands run one invariant figural mould as a single rhythmic body over a bass that does not travel (95: two pitches in eight bars; 1103: 8-semitone compass, anchor restruck beats 1 and 3 of every bar; 1890: six-bar tonic pedal then a stepwise chromatic descent). Harmony moves only by re-seating chord tones inside fixed slots, one chord per bar, so the ear is given texture and harmonic colour and nothing to follow \u2014 the exact opposite of pick 3 (two independent speakers) and of pick 2 (a singing line over accompaniment). Unbroken 16ths at run 0.758-1.0 versus pick 2's run 0.094 and pick 3's eighth-note continuum. Tempo is quarter = 76, an authoring choice.",
+        "home_key": "Cm",
+        "mode": "minor",
+        "metre": "4/4",
+        "tempo": 76,
+        "exemplars": [
+          1103,
+          1890,
+          95
+        ],
+        "model_hint": "figuration Form (FigurationModel) run on the pedal idiom: one mined bar-mould figure re-seated on a single chord per bar over a struck tonic anchor, half-bar verbatim restatement, no subject generator involvement and no imitation seam \u2014 the whole argument is the bass's downbeat and the substituted chord member."
+      },
+      {
+        "archetype": "Melody-led writing over a real accompaniment, pivoting to hand exchange",
+        "why_distinct": "The only pick where a slow singing line is supported by a subordinate accompaniment: the melody holds a beat-long tone and springs by leap into a dotted-quarter arrival while the lower hand re-strikes block chords on every half-note beat over a seven-attack tonic pedal (1539). Fast notes are ornamental bursts glued to long notes (run 0.094; curr 0.0208, a 32nd-triplet turn/trill grid), so the surface is the antithesis of pick 1's unbroken 16th mould and of pick 3's eighth-note continuum. It also carries the one structural event neither other pick has: a hard mid-piece pivot at which both hands take up the same arpeggio-flourish cell antiphonally at about a beat's lag. Metre is the corpus-stated 3/4, but note the profile's finding that harmony, figure and every anacrusis move on a 1.5-whole grid \u2014 the felt beat is the half note, so pace it as a sarabande. Tempo quarter = 50 is an authoring choice.",
+        "home_key": "D#m",
+        "mode": "minor",
+        "metre": "3/4",
+        "tempo": 50,
+        "exemplars": [
+          1539
+        ],
+        "model_hint": "periodic Form (PeriodicModel) on the arioso idiom (composition_model.periodic_arioso): subject-generator head cell, sustain-then-spring melodic mask (long tone, eighth anacrusis, dotted-quarter arrival), chordal accompaniment re-struck once per beat over a re-articulated tonic pedal, pivoting to antiphonal arpeggio exchange."
+      },
+      {
+        "archetype": "Imitative subject exposition",
+        "why_distinct": "The only pick in which material is ANSWERED by a second speaker: a subject stated alone, then restated literally at a fixed 2-bar lag (imit 1.5, five entries, tonic-tonic-dominant-dominant-tonic) with a real tonal answer, free stepwise counterpoint and a walking bass (bassstep 0.736) that itself states the subject and descends more than an octave stepwise. It carries no pedal and no axis at all, which excludes it from both other picks, and its currency is an unbroken EIGHTH-note continuum (98 of 128 onsets, only four 16ths in the window) rather than 16th figuration or ornamented long notes. Major mode against two minors. Tempo quarter = 100 is an authoring choice.",
+        "home_key": "C",
+        "mode": "major",
+        "metre": "3/4",
+        "tempo": 100,
+        "exemplars": [
+          1701,
+          1925
+        ],
+        "model_hint": "imitative Form (ImitativeModel): 2-voice exposition on a generated subject entering on the offbeat eighth of beat 1, real entry ladder at a rigid 1.5-whole lag with a tonal answer at the fifth, free neighbour-turn counterpoint keeping the eighth chain unbroken, walking scalar bass, no pedal and no interior cadence."
+      }
+    ],
+    "rationale": "Clustered on four discriminators that the profiles and the `feats` rows agree on: (a) how many voices move at once and whether the hands are one rhythmic body; (b) whether the running figure is INVARIANT (a mould) or RELAYED/answered; (c) what the bass actually does (frozen anchor / implied only / pedal-plus-relay / accompaniment / walking counterpoint); (d) whether any material is restated at a measured lag, and whether that lag is a swap period or a second speaker. Fifteen profiles fall 4/3/4/2/2 with no leftovers and no piece plausibly in two groups.\n\nAddress note: profile `852` is not `feats` index n=852 (that n does not exist in the slice). It is BWV 852, which is n=1133 in args.json (D# major, 4/4, homo 0.375, run 0.867, imit 1.0, treb/bass/unnamed 49/2/77) \u2014 every other profile's `num` does equal its `n`. I kept the parent's numbering in the member lists.\n\nFeature-row corrections that drove the clustering, all verified against the profiles: `homo` 0.0 means total dependence (one interlocked chain, zero simultaneities) in 95, 1890 and 736, not rhythmic independence \u2014 so 95/1890 cluster WITH the homorhythmic 1103 rather than against it. `run` is unusable raw: 936 (0.031) and 1636 (0.078) both have long unbroken 16th chains the metric misses, and 1701 (0.031) has a completely unbroken EIGHTH continuum; conversely 1076 (0.281) has a 100% continuous surface. `bassstep`/`bassleap` are stream-assignment artefacts wherever `unnamed` is large \u2014 852 (bass=2, unnamed=77) reports 0.0/1.0 for a bass that is ~85% stepwise, 1479 reports over 7 notes out of 128, and 1890's 0.967 measures bar-filler arpeggiation over a bass whose structural motion is a six-bar pedal then a stepwise chromatic descent. `imit` non-null never meant fugue here except in 1701/1925: in 852, 1529 and 1636 it is the carrier-swap period, and in 1436 (`imit` null) there IS a literal octave answer at lag 1.0 that the detector missed.\n\nThe three picks are the corners of the space: no melody + frozen bass + invariant mould (pick 1), a melody with a subordinate accompaniment and ornamental rather than running fast notes (pick 2), and two independent voices where a subject is answered (pick 3). Currency (16ths / ornamental 32nd-bursts / eighths), metre (4/4 / slow 3 / running 3), and mode (minor / minor / major) all separate as well. I deliberately did NOT pick the single-line moto perpetuo or the carrier-swap relay: both are running-figuration manners that would collide with pick 1, and the monophonic archetype conflicts with the standing strictly-2-voice rule.\n\nHazard on pick 2: D# minor is drawn from an actual member (1539, BWV 853, key_auth catalogue) as instructed, but under the audition condition (Werckmeister III, A4=415, harpsichord) six sharps will sound savage. If the operator wants the arioso manner without that, re-seat it \u2014 the archetype's identity is the melodic mask and the re-struck pedal accompaniment, not the key."
+  },
+  "vocab": [
+    {
+      "lens": "head_gesture",
+      "classes": [
+        {
+          "name": "Harmony-as-figure (mould head)",
+          "description": "Bar 1 contains no melodic profile at all. One short figural cell \u2014 a chord-tone sweep, a beat-cell of chord-tone/axis/neighbour/axis, or an alternation of a fixed interior tone against a slower outer strand \u2014 spells the bar's single harmony and is then restated verbatim at a fixed sub-bar period (per beat, per half-bar, or as one bar-template). Contour is invariant by contract: the only variable across the whole opening is which chord members occupy the fixed slots. The mould may sit in the upper hand over a slow lower stratum, be split complementarily between the hands so no two onsets ever coincide, or be inverted with the running cell in the lower hand under a slower upper line. Function: announce a texture engine and a harmonic rate, not a theme \u2014 what the ear must learn in bar 1 is the mould, and what it must then track is re-seating. Promise kept later by transplanting the same shape onto new harmony, never by transposing it as a melody.",
+          "evidence": [
+            95,
+            802,
+            1103,
+            1109,
+            1130,
+            1529,
+            1533,
+            1577,
+            1591,
+            1682,
+            1695,
+            1890
+          ],
+          "plagiarism_note": "Generic baroque at the level of the contract (figuration prelude is common property), but each individual cell shape plus its harmonic frame is a piece fingerprint \u2014 regenerate the cell (different slot count, different direction, different axis position), never lift a mined one."
+        },
+        {
+          "name": "Floor-first (bare anchor / pedal head)",
+          "description": "The opening event is a single low tone \u2014 alone, or as a bare octave or bare third \u2014 struck on the downbeat and then either sustained for one to two whole notes or re-struck once per beat while nothing else moves. Motion arrives only after the anchor is established, and typically one subdivision late, so the head's identity is the anchor plus the delay rather than any contour. The upper strand, when it enters, is decorative or figural and every harmonic event of the opening is a colouring from above a bass that does not move; where the anchor is a held double pedal, all first-bar activity is interior. Function: declare a key and a registral floor before declaring any material, and buy a stretch of harmonic stasis in which a figure can be introduced without competition. The anchor terminates not by cadence but by reinterpretation or by simply releasing into a moving line.",
+          "evidence": [
+            804,
+            833,
+            852,
+            1159,
+            1547,
+            1613,
+            1625,
+            1636,
+            1697,
+            1870,
+            1890
+          ],
+          "plagiarism_note": "Generic baroque \u2014 pedal-point openings are shared property across the whole keyboard/organ praeludium literature; safe to reuse the contract wholesale."
+        },
+        {
+          "name": "Struck sonority (toccata pillar)",
+          "description": "Every sounding voice attacks together on the very first onset, producing the widest vertical the piece will show for some time; the outer frame is then frozen on long values while the interior dissolves into figuration, a running inner line, or a free flourish. Variants: a full triad in three or four parts held as a pillar while one voice figurates beneath or above; a two-note pillar dyad under a motto that enters on a later beat; a rolled attack in which the chord members arrive in immediate succession rather than simultaneously and the top note is then sustained. Function: announce sonority and registral span first, so the line reads as a consequence of a chord rather than as its cause; it also fixes the number of real parts before any of them has an identity.",
+          "evidence": [
+            1073,
+            1094,
+            1167,
+            1196,
+            1242,
+            1420,
+            1436,
+            1636,
+            1739,
+            1870
+          ],
+          "plagiarism_note": "Generic baroque \u2014 the struck-and-held pillar is the standard toccata/praeludium exordium; safe, provided the dissolution figure that follows is generated rather than quoted."
+        },
+        {
+          "name": "Ornamental threshold (flourish or written-out ornament as first event)",
+          "description": "The first thing heard is not a note but an ornament: a written-out mordent, turn or trill, or a burst at the fastest values in the piece that has no metric weight of its own and lands on a long note. It may sit in the upper voice, in the bass under a plain upper note, or be interpolated between a struck chord and the measured texture. Contour is a tiny oscillation or a fast unidirectional roll, always subordinate to the tone it decorates and always resolving onto a value at least four times longer. Function: announce rhetorical freedom and performer presence before the pulse is established \u2014 the metre is stated only after the flourish has been paid for. Downstream it recurs as punctuation between paragraphs rather than as developed material.",
+          "evidence": [
+            804,
+            1420,
+            1436,
+            1447,
+            1479,
+            1506,
+            1684,
+            1691,
+            1739
+          ],
+          "plagiarism_note": "Dialect \u2014 the ornament vocabulary is common property, but a trill-motto pinned to a fixed metric offset is a specific-piece signature; keep the ornament, vary its metric seat and its resolution length."
+        },
+        {
+          "name": "Naked line (compass announcement)",
+          "description": "Bar 1 is a single unaccompanied voice with nothing beneath it, often for many bars. It announces range and gait, not harmony: the chord is implied by chord-tone leaps, by a compound two-strand contour whose upper and lower limbs sit a fourth or fifth apart, or by an interior tone re-struck on every weak subdivision against a slowly moving outer strand. The registral extreme is frequently touched in the first attack and not regained. When a second stratum finally arrives it comes as a homorhythmic block or as a once-per-bar low ictus, never as counterpoint. Function: make register the structural argument \u2014 the opening promises a traversal of the compass and a bass that is inferred, not written.",
+          "evidence": [
+            736,
+            936,
+            1479,
+            1892,
+            1902,
+            1918
+          ],
+          "plagiarism_note": "Dialect \u2014 solo-string idiom (implied polyphony, axis-alternation, compound melody) reused in keyboard preludes; the contract is safe, but the famous unaccompanied incipits are recognisable from three notes, so contour must be generated."
+        },
+        {
+          "name": "Subject (a shape stated to be answered)",
+          "description": "A single voice states a closed, identity-bearing contour whose contract is a measured restatement at another pitch or register within a small number of bars. The shape is anacrustic \u2014 it begins on a weak subdivision with the downbeat silent, so every later entry inherits the same displacement \u2014 and it carries one unmistakable interval event that survives transposition: a stepwise descent whose tail breaks into a leap-and-resolution outlining dominant function, or a repeated head tone that plunges by a fifth onto its goal. It is rhythmically distinct from whatever accompanies it, so the answer is audible as a second speaker rather than as a change of register. Function: promise an exposition \u2014 voice count is expected to build, and the surrounding counterpoint is free while the subject itself stays literal.",
+          "evidence": [
+            1701,
+            1925
+          ],
+          "plagiarism_note": "Generic baroque as a contract, but the subject contour IS the piece's identity \u2014 never reuse a mined head; subjects must come from the subject generator (standing ruling)."
+        },
+        {
+          "name": "Sung phrase over a real accompaniment",
+          "description": "Bar 1 states a top-voice phrase with genuine agogic shape \u2014 a long tone released into a rising leap, an anacrusis into a dotted arrival, or a broken-chord melody in even mid-rate values \u2014 while a subordinate lower hand supplies chords or a broken-chord bass at a distinctly slower rate. The two strata differ in currency, not in material, and the lower one never carries the identity. Both hands may attack together on the downbeat, or the melody may lean in from an upbeat over a bass that has already stated the root. Function: announce a phrase to be continued and varied rather than a mould to be re-seated; the opening therefore implies a harmonic rhythm faster than the bar and a mid-piece pivot where the accompaniment is allowed to seize the melodic cell.",
+          "evidence": [
+            442,
+            1076,
+            1447,
+            1506,
+            1539,
+            1625,
+            1684,
+            1691,
+            1692
+          ],
+          "plagiarism_note": "Generic baroque \u2014 melody-plus-accompaniment openings are common property; ornamented sarabande/arioso incipits are recognisable, so reuse the contract (long tone, anacrusis, leap into a dotted arrival) and generate the pitches."
+        }
+      ],
+      "summary": "Seven head classes, grouped by what bar 1 contracts to deliver rather than by texture. The slice is dominated by two non-melodic contracts: the mould head (harmony rendered as an invariant cell, no melody anywhere in bar 1) and the floor-first head (a bare struck or held anchor before any motion) \u2014 together roughly half of everything I grounded, and they frequently co-occur (a mould over a pedal). Three further classes announce something other than pitch material: a sonority (all voices attacking a full chord, then dissolving), freedom (an ornament or flourish as the literal first event), or a compass (one naked line, no support, implying its own polyphony). Only two classes announce an identity at all \u2014 a sung phrase over a real accompaniment, and a subject promised to be answered \u2014 and the subject head is the rarest thing in this slice (2 of ~35 grounded openings), which is the opposite of the fugue expectation. One protocol cuts across all seven and is worth encoding separately: the head almost never sounds on the downbeat. The bass takes the ictus alone and the figure lifts in one subdivision late (852, 1533, 1577, 1591, 1613, 1682, 1109, 1882), or the subject enters on a weak eighth with the downbeat silent (936, 1701, 1925, 1902), or a flourish occupies the beat and the measured texture starts after it (1420, 1739). Displacement is the dialect; a head generated flush on the beat will read as wrong before any pitch is judged. Plagiarism exposure is concentrated in exactly the two places where identity lives \u2014 the mould cell and the subject contour \u2014 and is negligible for the pedal, pillar and accompaniment contracts."
+    },
+    {
+      "lens": "two_voice",
+      "summary": "Across all 90 openings the RH/LH contract sorts on two orthogonal measurements: the SIMULTANEITY SHARE (fraction of onsets sharing an offset with another stream) and the CARRIER OWNERSHIP (which stream holds the fastest currency, and whether it changes). Simultaneity is emphatically bimodal, not continuous \u2014 it piles up at 0.00 (six openings have literally zero shared attacks) and at 1.00 (one has 64/64), with the middle occupied by states that are mixtures in TIME rather than blends in kind. That is the central finding: a Bach prelude opening does not hold a partially-independent texture; it holds ONE contract at a time and switches, usually once, at a structural joint. The engine's failure mode is the opposite \u2014 a permanent mid-range coupling that is no state at all. Ten contracts are named below. They are not mutually exclusive: the axis, the pedal and the bass-gait contracts are stackable modifiers on the four primary hand-relations (interlock, lock, relay, answer), and roughly a third of the corpus stacks two. The count that matters for the engine is that only ONE primary relation may be live at a given moment, and the relation must persist for at least a full harmonic period before it may change.",
+      "classes": [
+        {
+          "name": "Complementary interlock (hocket chain)",
+          "description": "The two hands are consecutive segments of a SINGLE line, never a vertical event. One hand is assigned a fixed subset of the subdivision grid \u2014 characteristically the on-beat and/or the longest slot \u2014 and the other hand owns the exact complement, so the aggregate surface is an unbroken chain of even attacks while neither hand alone is continuous. Zero attacks are ever shared. Harmony is not struck: it accumulates as resonance from the low hand's longer gate times ringing under the fast hand. Function: it manufactures a two- or three-stratum polyphony out of pure registral partition, with no counterpoint and no melody anywhere. The engine contract is a slot mask, not two voices: assign grid positions, forbid overlap, and let duration alone create the vertical.",
+          "evidence": [
+            95,
+            1109,
+            1525,
+            1682,
+            1890
+          ],
+          "plagiarism_note": "Generic baroque (hocket-arpeggio partition) and free to use as a contract, but two of the exemplar bar-moulds are among the most recognisable objects in the repertoire \u2014 reuse the slot mask, never the template."
+        },
+        {
+          "name": "Locked homorhythm (twin mould or chordal block)",
+          "description": "The inverse extreme: every attack is shared, so the hands are one rhythmic body and imitation is structurally impossible rather than merely absent. Two sub-cases with the same contract. In the twin-mould case each hand runs the identical abstract figural cell at the same instant in its own register, the upper taking the higher chord members and the lower the lower, so every vertical is a projection of one chord and neither hand has an identity. In the chordal case the shared attack is a full sonority of three or more pitches. Function: harmony-as-texture; the argument is made entirely by substituting which chord tones occupy the invariant slots, at one change per bar or half-bar. There is no leader, because leadership requires a difference in rhythm.",
+          "evidence": [
+            442,
+            802,
+            1103,
+            1112,
+            1167,
+            1621
+          ],
+          "plagiarism_note": "Generic baroque; free \u2014 the mould is a container, and the identity lives in the harmony poured into it."
+        },
+        {
+          "name": "Single-hand compound melody (implied polyphony)",
+          "description": "One unaccompanied line carries essentially the whole opening; the second voice is virtual, manufactured inside the line by one of three mechanisms \u2014 a fixed axis tone interleaved on the weak subdivisions, a chain of same-direction leaps that fissions the line into two strands a fourth or fifth apart, or register alternation in which a low anchor struck on strong beats reads as bass against fast motion two octaves above. There is no written bass; bass function is registral only, discharged by a once-per-bar low anchor. Function: maximum motion from minimum apparatus, and the only route to a genuinely soloistic opening. When a second stratum finally arrives it arrives as a homorhythmic BLOCK, never as counterpoint \u2014 the texture goes from one voice to locked chords with nothing in between.",
+          "evidence": [
+            736,
+            833,
+            936,
+            1479,
+            1870,
+            1882,
+            1892
+          ],
+          "plagiarism_note": "Generic baroque, though the idiom is strongly the solo-violin/lute dialect; the mechanism is free, the specific unaccompanied preludio openings are not."
+        },
+        {
+          "name": "Reiterated inner axis (bariolage)",
+          "description": "One invariant pitch is re-struck on every alternate subdivision while the remaining slots carry a slowly moving strand, so a single hand sounds as two. The axis is NEVER sustained and never struck twice consecutively \u2014 the harmony is held by re-articulation at a period of one subdivision-pair, which is why any consecutive-repeat metric reports no pedal at all and misses the device entirely. Two seats, both attested: axis above the moving strand in the upper hand, or axis as the upper note of a broken octave in the lower hand with the moving tone beneath it. The axis migrates between hands at structural joints and is re-seated with the harmony when the figure transposes. Function: continuity without a contour; it is what glues bar to bar, since the same pitch is still repeating when the next downbeat arrives.",
+          "evidence": [
+            1091,
+            1103,
+            1159,
+            1533,
+            1575,
+            1695,
+            1700,
+            1890
+          ],
+          "plagiarism_note": "Generic baroque \u2014 a string device ported wholesale to the keyboard; free, and under-used by the engine."
+        },
+        {
+          "name": "Held-pedal frame (one hand freezes, the other alone moves)",
+          "description": "The lower hand strikes one tone \u2014 often doubled at the octave \u2014 and holds it for one to four whole notes, sounding bare on the downbeat with nothing above it; all motion for the duration of the pedal belongs to the other hand alone. The harmonic argument is made ENTIRELY from above: the moving hand introduces a seventh, a neighbour chord or an applied dissonance while the bass does not move at all, so the first harmonic event of the piece is typically a single added tone rather than a root change. The pedal terminates in one of two ways, and the choice is compositional: by release at the arrival of a new function, or \u2014 the stronger option \u2014 by REINTERPRETATION, the held tone becoming the dissonant seventh of an applied chord and then resolving down by semitone. Function: it buys several bars of harmonic stasis without textural stasis, and it is the standard opening frame.",
+          "evidence": [
+            804,
+            1115,
+            1124,
+            1133,
+            1139,
+            1142,
+            1159,
+            1547,
+            1636,
+            1688,
+            1697
+          ],
+          "plagiarism_note": "Generic baroque; entirely free."
+        },
+        {
+          "name": "Fixed-role melody and accompaniment",
+          "description": "The only contract in which the lower hand is a genuine ACCOMPANIMENT: it has a supporting job it never relinquishes and never carries the identity. Both hands strike together on the first downbeat \u2014 no solo entry, no pedal-first head \u2014 and the roles are declared immediately by a currency difference, the upper hand at the fast value, the lower spelling one broken chord or one re-struck block per beat. Harmonic rhythm is fast and regular relative to the bar, several changes per bar rather than one, which is what distinguishes this from every static contract. The bass surface is chord-spelling and leaping, never walking and never frozen. Characteristically the contract does not survive the opening: a single hard mid-extract pivot hands the same cell to both hands and converts the texture to dialogue.",
+          "evidence": [
+            1076,
+            1539,
+            1595,
+            1684,
+            1696,
+            1932
+          ],
+          "plagiarism_note": "Generic baroque shading toward galant; free, but it is the one contract that can sound thin if the accompaniment figure is not itself re-seated."
+        },
+        {
+          "name": "Carrier-swap dialogue (running role relayed)",
+          "description": "The fast currency is held by exactly ONE hand at a time and the role migrates on a metronomic clock \u2014 every half bar, every bar, or wholesale at an eight-bar midpoint. Whichever hand is not carrying collapses to pillar values: a sustained terminal note, a long-short broken octave, or plain block chords. Two grades, and the difference matters. In the weak grade only the ROLE is traded and the incoming statement is a fresh sequential transposition. In the strong grade the head material returns LITERALLY in the new register \u2014 the same contour and rhythm displaced by an octave or a twelfth \u2014 so the swap doubles as the opening's own repetition device. Function: forward motion by a relay of speakers rather than by a line; note that any mechanical imitation-lag metric reports the swap period here and will be mistaken for a fugal answer.",
+          "evidence": [
+            804,
+            1094,
+            1174,
+            1242,
+            1436,
+            1529,
+            1589,
+            1636,
+            1698,
+            1902
+          ],
+          "plagiarism_note": "Generic baroque keyboard practice; free \u2014 the relay clock is the reusable object, not the cell relayed."
+        },
+        {
+          "name": "Imitative answer at a measured lag",
+          "description": "A subject with an identity is restated by a second speaker at a fixed lag, with an interval of transposition that alternates tonic and dominant. Three properties are invariant across the attested cases and are the real contract. First, entries are ANACRUSTIC \u2014 every entry begins off the beat, so the whole entry ladder is permanently displaced against the barline. Second, the lag is rigid within an opening (a constant one, two or six bars) even though the counterpoint around it is entirely free. Third, the dominant answer is TONAL, adjusting one degree at the head and restoring it in the cadential tail. Voice count builds one to two to three, the lines stay rhythmically independent, and there is no pedal and no axis anywhere \u2014 continuity comes from the entries themselves. A high shared-onset figure here is an artefact of two free lines sharing one subdivision grid, not homophony.",
+          "evidence": [
+            1094,
+            1106,
+            1139,
+            1169,
+            1587,
+            1683,
+            1693,
+            1701,
+            1902,
+            1918,
+            1925
+          ],
+          "plagiarism_note": "Generic baroque \u2014 the universal device; free, provided the subject is generated rather than mined."
+        },
+        {
+          "name": "Parallel imperfect-consonance companion",
+          "description": "A second line shadows the first at a constant third, sixth or tenth over a run of consecutive attacks, moving in exact lockstep with it. The companion has zero independence \u2014 it is a thickening of one voice, not a voice \u2014 which is why it must be counted as part of the leading line when the texture's real voice-count is assessed. Two deployments are attested and they behave differently: as a sustained doubling of a singing upper line for several bars, and as a companion to only the MOVING strand of an axis figure, so that the doubling is interrupted on every alternate subdivision by the axis and reads as a shadow rather than a chord. Function: warmth and registral weight at a fixed harmonic cost. It is a local colour in nearly every opening that uses it at all, arriving in runs of two to four dyads; continuous parallel writing over a whole phrase is rare and is a deliberate escalation, usually coinciding with the collapse of a dialogue into doubling.",
+          "evidence": [
+            1073,
+            1159,
+            1595,
+            1599,
+            1700
+          ],
+          "plagiarism_note": "Generic baroque; free but must be rationed \u2014 sustained thirds read as clich\u00e9 and drop the effective voice count to one."
+        },
+        {
+          "name": "Walking or running stepwise bass (inverted carrier)",
+          "description": "A bass-gait contract rather than a hand-relation, stackable on the relay and the answer states. The lower line is overwhelmingly conjunct and continuous, and in its strong form it becomes the FASTEST voice in the texture while the upper hand drops to held or slow values \u2014 the carrier polarity inverted, with the upper voice reduced to long tones over an unbroken running bass beneath. It is a full contrapuntal voice, never a support: it states the subject when there is one, and walks long scalar descents spanning more than an octave between statements. Its few leaps are functional, sited at cell seams, at a register reset, or at a root articulation, never decorative. Function: it is the only bass gait that supplies forward motion by itself, and it is the direct alternative to the pedal \u2014 the two never coexist, and the moment a pedal releases is characteristically the moment this line wakes.",
+          "evidence": [
+            1178,
+            1242,
+            1420,
+            1436,
+            1447,
+            1599,
+            1625,
+            1636,
+            1698,
+            1701,
+            1918
+          ],
+          "plagiarism_note": "Generic baroque; entirely free."
+        }
+      ]
+    },
+    {
+      "lens": "rhythm_figuration",
+      "summary": "METRIC PALETTE. Simple 4/4 (95, 1103, 1577, 1636, 1682, 1918, 1242) and 3/4 (736, 1701, 1890) dominate; 3/8 (936, 1529, 1447), 6/8 (1925) and 12/8 (1076) supply the compound wing. In almost every case the FELT unit is smaller or larger than the notated bar: the half-bar in 95/1103/1577, the beat in 1682/1076, the whole bar as one down-stroke in 1890 (its articulation is 8+2+2 sixteenths, never 4+4+4), and in 1539 the notated bar is demonstrably half the real one. Metre is carried by harmonic rhythm and by anchor placement, never by accent \u2014 I found no agogic or dynamic articulation anywhere in the read files.\n\nCURRENCIES. The 16th (0.0625) is the universal running currency (95, 1103, 1529, 1577, 1636, 1682, 1890, 1918, 1076, 1925, 736, 936, 1479). Two deviations matter. (a) An EIGHTH continuum: 1701 runs 98 of 128 onsets as plain eighths with only four 16ths in the whole window \u2014 a fugal fabric, not a figuration one; 1242 does the same with eighths in the bass under sustained upper chords. (b) A FINER ornamental grid superimposed on the 16th surface: triplet-16ths at 0.041667 (1076 bar 3), 32nds at 0.03125 (1447, 1918), 32nd-triplets at 0.020833 (1447 bars 2-3, 1539), 64ths inside one flourish (936). These finer grids never form the fabric \u2014 they are always glued to a long note, and where a feature row reports them as `curr` it is reporting the fastest event, not the pulse.\n\nDISPLACEMENT is systematic and is the single most under-recorded rhythmic fact. Figuration enters one fast unit AFTER the beat (1577, all eleven arches; 1918, whose first onset is 0.0625), or the head is anacrustic and enters on a weak sub-unit and stays there for every restatement (1701 offbeat eighth of beat 1, all five entries; 1925 second eighth of the 6/8 bar, downbeat silent; 936 second sixteenth; 1447 second eighth; 1701's grid never re-aligns).\n\nPEDAL/AXIS \u2014 three mechanically distinct devices, routinely conflated by the feature rows. (1) HELD pedal: one attack of 2.0-2.125 whole notes (1636's double pedal). (2) RE-STRUCK pedal: the same pitch re-attacked at a fixed period \u2014 bar downbeat for six bars (1890, C3), beats 1 and 3 of every bar (1103), seven consecutive quarter strikes (1577), one half-note beat apart seven times (1539), per half-bar (95). (3) AXIS ALTERNATION: an interior tone on every ALTERNATE fast unit, never twice consecutively, period exactly two 16ths (1529's C#5, 736, 1103, 1890's C4). Only (1) and (2) are pedals in the acoustic sense; (3) is bariolage. A consecutive-run metric sees only (2)/(3)-at-a-barline and reports ped=1 for the most saturated axis writing in the set (1529, axis share 0.297 with ped=1).\n\nRE-SEATING is the harmonic engine wherever a mould is invariant: the cell's contour, rhythm and hand-division are held byte-identical and only its pitch content is transplanted onto the next chord (1890 across eleven bars, 1103 across four, 95 across sixteen half-bars, 1682 across every beat). Where that happens there is no melody at all and the entire argument is delegated to the anchor pitch.",
+      "classes": [
+        {
+          "name": "Anchor-and-run beat cell (interlocked arpeggio)",
+          "description": "A long low anchor note struck alone on a metric ictus, followed by a fixed count of fast even notes spelling that ictus's chord above it. The anchor's duration is two to four times the running unit; the running group fills the remainder of the beat (three notes, 1682), the half-bar (six notes, 95), or the whole bar (eleven notes, 1890). The hands are COMPLEMENTARY rather than concurrent \u2014 the anchor voice sounds only where the running voice does not \u2014 so the aggregate fast grid is unbroken and simultaneous onsets are rare or literally absent. Harmony changes only at the anchor, so the anchor pitch carries the entire harmonic argument while the upper group carries all the motion and none of the information. Contract: contour, rhythm and hand-division are invariant across restatements; only pitch content is re-seated.",
+          "evidence": [
+            1890,
+            1682,
+            95,
+            1103
+          ],
+          "plagiarism_note": "Generic baroque \u2014 the anchor-plus-spray keyboard prelude cell is common property; but 1890's byte-identical 12-sixteenth bar-template and 1103's four-note mould are single-piece signatures, so the abstract slot contract is safe and any literal pitch template is off-limits."
+        },
+        {
+          "name": "Axis-alternation pair-cell (bariolage)",
+          "description": "One invariant interior tone occupies every alternate fast unit while a slower-moving outer tone occupies the on-units; the contour is a zigzag with one stationary limb, and the axis never sounds twice in immediate succession. Period is exactly two fast units (one eighth against a 16th surface), which makes it a DUPLE cell that cuts across a triple bar when one is present. Function: manufactures a continuous running surface and sustains a harmony by re-articulation rather than by a tie, so one physical line reads as two strata. Contract: the axis is re-seated with each new harmony, may sit above or below the moving strand, and migrates between hands at structural joints \u2014 it is a role, not a pitch.",
+          "evidence": [
+            1529,
+            736,
+            1103,
+            1890,
+            1577
+          ],
+          "plagiarism_note": "Generic baroque \u2014 bariolage is shared violin/keyboard property; the recognisable individual thing is 1529's eight-bar literal transposition of the cell down a twelfth into the other hand, which is dialect and should be abstracted to a period, not copied."
+        },
+        {
+          "name": "Turn-on-an-axis (neighbour rotation)",
+          "description": "A pivot tone circled by its upper and/or lower neighbour in the prevailing fast currency and returned to \u2014 three to five units long, span never exceeding a third. May stand alone as ornament, be chained so that each step of a scalar line is expanded into one rotation (making a climb that never sounds like a scale), or be used as the running counter-material under a slower voice. Function: keeps the grid unbroken where no new pitch information is due, and supplies the only melodic friction available inside a static harmony. It is the most portable cell in the set: the same abstract shape serves as decoration, as countersubject, and as the one-bar unit of a step sequence.",
+          "evidence": [
+            1636,
+            1925,
+            1103,
+            1577,
+            1436,
+            1701
+          ],
+          "plagiarism_note": "Generic baroque \u2014 the neighbour turn is the smallest common unit of the idiom and carries no ownership at any level of abstraction."
+        },
+        {
+          "name": "Lifted arch (off-beat-entry wave)",
+          "description": "The running stratum is silent ON the beat: the cell enters one fast unit late, rises through chord tones to an apex placed on a weak position and often agogically lengthened so it overhangs the next beat, then turns and falls by neighbour-zigzag back to the exact pitch it started from. Because it closes where it opened, consecutive statements lock end-to-end with no seam and the wave period, not the barline, becomes the felt unit. The beat itself is filled by a different stratum (an inner pulse or the anchor), so the aggregate grid stays complete while the whole upper line is permanently displaced against the metre. Function: continuous motion with a built-in metric friction that costs nothing harmonically.",
+          "evidence": [
+            1577,
+            1890,
+            1076,
+            1918
+          ],
+          "plagiarism_note": "Dialect \u2014 the systematic one-unit lift maintained without exception for an entire opening is a Bach fingerprint rather than common property; safe as a rule (\"figuration enters one unit after the beat\"), unsafe as a transcribed wave."
+        },
+        {
+          "name": "Bar-filling directional sweep",
+          "description": "An unbroken conjunct or mixed-step run in ONE direction with no change of direction inside the unit, filling exactly one beat, half-bar or bar, and spanning anything from a fourth to an eleventh. Deployed in three functions: as the head germ in compressed form (a filled fourth), as the spun-out full-bar form of that same germ, and as a one-unit sequence model restated a step or a third away. Descending it spends register, ascending it recovers it, and the two are used as a paired budget across a paragraph. Contract: the sweep is the only cell here that admits transposition as its variation mechanism \u2014 everything else varies by re-seating.",
+          "evidence": [
+            1479,
+            1918,
+            1636,
+            1701,
+            1436
+          ],
+          "plagiarism_note": "Generic baroque \u2014 a scale is a scale; only a specific sequence schedule (which step, how many legs) could become recognisable, and that lives in the harmony, not the figure."
+        },
+        {
+          "name": "Fourth/fifth pivot chain (compound-melody splitter)",
+          "description": "A two-note module \u2014 leap down a fourth or fifth, then step up (or its inversion) \u2014 chained so each successive leap departs a step or a third lower than the last. The ear resolves the chain into two strands a fourth apart even though one physical voice plays it, and the descent proceeds without a seam because every leap is paid back by a step. Function: implied polyphony with no second voice, and the engine that carries a solo line across two octaves of register; it is what lets an unaccompanied line reach and occupy the bass register without a bass.",
+          "evidence": [
+            936,
+            1479,
+            736
+          ],
+          "plagiarism_note": "Generic baroque \u2014 compound melody by fourth-pivot is the shared solo-string and unaccompanied-keyboard idiom, safe at any abstraction above literal pitch."
+        },
+        {
+          "name": "Written-out trill (finer-grid oscillation motto)",
+          "description": "A two-note neighbour oscillation sustained for one to two beats at a currency FINER than the prevailing surface \u2014 32nds, triplet-16ths or 32nd-triplets against a 16th fabric \u2014 resolving onto a longer note. It is the only place in these openings where a second rhythmic grid is admitted, and where it is triplet against duple the conflict is a deliberate compositional event rather than a notation artefact. Function: a held tone made mobile. Because the cell is defined by its grid and not by its pitch content it is freely transferable, which makes it the natural object of a hand-to-hand role exchange.",
+          "evidence": [
+            1447,
+            1539,
+            1436,
+            1076,
+            1918
+          ],
+          "plagiarism_note": "Generic baroque \u2014 a written-out trill is standard ornament realisation; 1076's numerically exact mid-bar exchange of the trill against 3-against-2 is dialect and should be reproduced as a mechanism, not as a passage."
+        },
+        {
+          "name": "Sustain-then-spring arrival figure",
+          "description": "A long static tone occupying a whole slow beat, then a short re-articulation of that SAME tone placed one small unit before the next strong beat, launching an upward leap onto a dotted-long note capped by a short step. The rhythmic mask (long / short anacrusis / dotted-long / short) is the identity: it survives transposition, inversion of contour and transfer to the other hand while every pitch changes. Function: the arrival-and-anacrusis signature of slow-beat writing, and the unit that turns a chordal texture into an antiphonal one when both hands adopt it.",
+          "evidence": [
+            1539,
+            1447,
+            1242
+          ],
+          "plagiarism_note": "Generic baroque \u2014 the sarabande/arioso dotted arrival is shared property; carry the mask, not the melodic interval it happens to leap."
+        },
+        {
+          "name": "Carrier-swap handover",
+          "description": "The running currency is cut off in one voice at a metric joint and resumed instantly in another register with no gap in the aggregate grid; the relinquishing voice collapses to pillar, held or two-onset values. Observed periods: every half-bar, every bar, every eight bars as a literal restatement of the head down a twelfth, and once as a single structural handover mid-extract. Function: rotates which voice speaks while the fabric stays constant \u2014 it is the non-fugal substitute for imitation, and the source of most non-null imitation-lag readings in this slice (those metrics are measuring the swap period, not an answer).",
+          "evidence": [
+            1529,
+            1636,
+            1925,
+            1436,
+            1076,
+            1577
+          ],
+          "plagiarism_note": "Dialect as a device, not a text \u2014 a swap period and a collapse rule are structural parameters and carry no plagiarism risk; only a literally transposed head restatement (1529 bar 9 = bar 1 down a twelfth) would."
+        },
+        {
+          "name": "Block tattoo (homorhythmic punctuation)",
+          "description": "A vertical chord struck in long-short pairs, or in plain even long values, repeated two to four times with a period that deliberately fails to divide the bar (four units against a six-unit bar), then released onto a longer consonance. All voices are perfectly locked \u2014 identical onsets and identical durations \u2014 so it reads as a change of speaker rather than a change of line. Function: the only vertical writing in an otherwise linear texture; it punctuates paragraphs, delivers cadential arrival, and is the mechanism by which a monophonic opening acquires harmony without acquiring counterpoint.",
+          "evidence": [
+            936,
+            1479,
+            1242
+          ],
+          "plagiarism_note": "Generic baroque \u2014 repeated-chord toccata punctuation is common property; the cross-period (4 against 6) is a parameter worth borrowing, the chord voicing is not distinctive enough to matter."
+        }
+      ]
+    },
+    {
+      "lens": "harmony_tonal",
+      "classes": [
+        {
+          "name": "Frozen-root prolongation by upper-voice substitution",
+          "description": "The opening states the home triad and then refuses to move the bass for two to eight bars. The whole harmonic argument is carried by exchanging which chord members occupy the invariant slots above a held or re-struck root, so every non-tonic sonority is heard as an inversion or a suspension against the retained root rather than as a root progression: subdominant in six-four, supertonic seventh with the tonic in the bass, submediant in first inversion, leading-tone diminished seventh with no dominant bass. Harmonic rhythm is exactly one chord per bar or per half-bar, and it is the slowest, most regular layer present. Contract: while the anchor holds, no cadence is possible and none occurs; function is supplied entirely from above.",
+          "evidence": [
+            95,
+            736,
+            852,
+            1103,
+            1539,
+            1577,
+            1636,
+            1890
+          ],
+          "plagiarism_note": "Generic baroque \u2014 thoroughbass pedal-point prolongation, safe to reuse as a schema; the literal two-pitch bass of 95 and the eleven-fold bar-template of 1890 are individual identities and must not be copied."
+        },
+        {
+          "name": "Pedal exit by reinterpretation, not by cadence",
+          "description": "The first genuine bass motion in the window is a re-hearing of the anchor tone rather than a progression away from it. Three exits recur: the anchor is inflected down a semitone to become the leading tone under a dominant-family chord and then flips back at will; an upper voice adds the dissonance that reinterprets the anchor as the seventh of an applied dominant, after which it resolves down by step; or the anchor simply breaks into a stepwise descent and the harmonic rhythm doubles. Function: static opening converted into directed motion with no arrival articulated anywhere \u2014 the prolongation is quit, never closed.",
+          "evidence": [
+            95,
+            852,
+            1577,
+            1636,
+            1890
+          ],
+          "plagiarism_note": "Generic baroque grammar (pedal reinterpreted as a seventh) \u2014 the mechanism is common property, but 95's semitone flip is that piece's whole identity and must be abstracted, not transcribed."
+        },
+        {
+          "name": "Subdominant-side first move",
+          "description": "Within the first bar or two the tonic triad acquires its lowered seventh, converting the home chord into an applied dominant that discharges onto the subdominant, usually in six-four position over the retained bass. The added seventh is supplied by a slow or sustaining voice, never by the running figuration, and it is often the earliest harmonic event of the piece. Function: the opening moves flatward before any dominant is heard, colouring the tonic rather than leaving it; the same move recurs later in the window to reopen a tonic that had begun to sound settled.",
+          "evidence": [
+            852,
+            1076,
+            1577,
+            1683,
+            1890
+          ],
+          "plagiarism_note": "Generic baroque \u2014 the tonic-as-V7-of-IV opening is a period commonplace and free to reuse."
+        },
+        {
+          "name": "Stepwise or chromatic descending bass as the motor",
+          "description": "Once the anchor releases, the structural bass falls one degree per bar (or per beat), diatonically or with semitone infill, and each step carries its own chord; the surface figure may remain literally invariant, so all harmonic progress is delegated to the descent. Two grades occur. The diatonic grade is episode filler \u2014 a walking scalar fall of an octave or more under continuing counterpoint. The chromatic grade is subject material in its own right: a semitone-filled descent through a fourth, which is then answered in the other voice and exchanged at the octave, so the descent is both the harmony and the theme. Harmonic rhythm characteristically doubles where the descent begins.",
+          "evidence": [
+            1082,
+            1174,
+            1436,
+            1683,
+            1701,
+            1890,
+            1918
+          ],
+          "plagiarism_note": "Generic baroque (passus duriusculus / walking bass), but the chromatic grade as a *subject* is a strong dialect marker \u2014 1174's exact chromatic line is that prelude's identity and must be re-derived, not lifted."
+        },
+        {
+          "name": "Falling-fifths chain with a chromatic pivot",
+          "description": "A chain of root motions by descending fifth, one root per bar, each link spelled by a bar-length broken-chord or scalar figure with a low anchor struck on the strong beats. The chain is allowed to run long enough that a raised fourth degree enters inside it, at which point the diatonic circulation becomes a modulation to the dominant and the following links belong to the new key. Function: the opening's departure mechanism, not its resolution \u2014 the extract is normally cut mid-chain with the new key established but unconfirmed.",
+          "evidence": [
+            936,
+            1479,
+            1701
+          ],
+          "plagiarism_note": "Generic baroque \u2014 the circle-of-fifths sequence is the period's common engine; only the figure that spells each link can carry an identity."
+        },
+        {
+          "name": "Transposed-model Fortspinnung locked to the texture clock",
+          "description": "A model of one bar or one half-bar is restated at a fixed diatonic interval \u2014 up a step, down a step, down a third \u2014 for three to eight consecutive legs. Melodic sequence, harmonic rhythm and any register or carrier alternation all run on the same period, so the sequence clock and the texture clock are one clock. Each leg carries the plain diatonic triad or seventh of its degree; the chain has no functional argument of its own and terminates only when a raised degree is introduced or the model is liquidated by a scalar fall.",
+          "evidence": [
+            852,
+            1082,
+            1436,
+            1479,
+            1539,
+            1636,
+            1918,
+            1925
+          ],
+          "plagiarism_note": "Generic baroque \u2014 sequential spinning-out is the default continuation device; safe provided the model itself is newly invented."
+        },
+        {
+          "name": "Harmonic sequence without melodic sequence",
+          "description": "The figure is literally invariant \u2014 same contour, same rhythm, same hand-division, restated verbatim at a fixed period \u2014 while the harmony advances beneath it. The sequence exists only in the bass and in which chord tones are transplanted into the fixed slots. In its strongest form a complete four-bar functional shape is restated a step brighter with no change to the surface at all, so a 'sequence' is audible with nothing transposed. Contract for any generator adopting it: all variety inside the span must be harmonic, the figure must not be transposed as a pattern, and the bass alone must be made to carry the argument.",
+          "evidence": [
+            95,
+            1103,
+            1577,
+            1890
+          ],
+          "plagiarism_note": "Dialect \u2014 this is the keyboard-prelude idiom specifically, so the schema is reusable but a mould-plus-bass pairing close to 95 or 1890 will read as the original."
+        },
+        {
+          "name": "Raised-fourth dominant tonicisation as the terminal event",
+          "description": "The tonal argument of almost every opening is a single move from home to dominant, and its marker is the raised fourth degree arriving in the last quarter of the window \u2014 as an applied dominant seventh in any inversion, as a leading-tone diminished seventh over the raised fourth, or as a raised lower neighbour decorating the dominant root. It is frequently the only chromatic pitch in the entire extract. The window is then cut before resolution, so the opening ends open on the dominant, and the chromaticism reads as a functional signpost rather than as colour.",
+          "evidence": [
+            95,
+            852,
+            936,
+            1076,
+            1174,
+            1436,
+            1479,
+            1529,
+            1636,
+            1701,
+            1890,
+            1925
+          ],
+          "plagiarism_note": "Generic baroque \u2014 applied dominant of the dominant; universal period practice with no ownership."
+        },
+        {
+          "name": "Minor-mode colouring by diminished seventh and flat-side mixture",
+          "description": "In minor openings the non-diatonic colour comes from sonorities seated over a stationary tonic rather than from tonicisations of other degrees: a leading-tone diminished seventh with no dominant bass, the subdominant minor in six-four, the flat submediant as a full triad, the lowered sixth as an added dissonance, and the tonic taken as a major chord so as to become an applied dominant of the subdominant. Function: dominant tension without dominant root motion \u2014 the harmony sounds highly coloured while the bass remains immobile, and the minor dominant is preferred to the raised one at inverted arrivals.",
+          "evidence": [
+            936,
+            1103,
+            1539,
+            1890,
+            1925
+          ],
+          "plagiarism_note": "Generic baroque with dialect weighting \u2014 mixture-first minor colouring is characteristic of the corpus and worth adopting as a proportion target, not as a progression to copy."
+        },
+        {
+          "name": "Cadence policy: withheld, elided, or spent early",
+          "description": "Only three shapes occur. Most windows contain no cadence at all: the surface never stops, the harmony is cut off mid-sequence or left open on the dominant, and any tonic reached is passing. Where a tonic is touched mid-window it is elided \u2014 the bass walks straight through it under an unbroken surface, or the arrival is timed to coincide with a new imitative entry so that no rhythmic stop occurs. The one closed shape is an early rhetorical close inside the first four bars: a dominant seventh resolving to a tonic whose bass is doubled at the octave, followed by a rest and a restart from silence. Contract: a closed cadence in an opening is punctuation of an exordium, never the goal of the span.",
+          "evidence": [
+            95,
+            936,
+            1479,
+            1577,
+            1701,
+            1890,
+            1925
+          ],
+          "plagiarism_note": "Generic baroque \u2014 a placement policy rather than material, and reusable outright."
+        }
+      ],
+      "summary": "Across the slice the opening's tonal argument is uniform and small: establish the home triad, prolong it over an immobile bass, then depart toward the dominant \u2014 and get cut before resolving. Ten harmonic classes fall out. Four govern the prolongation: a frozen root with all function supplied by substituting chord members above it (95, 1103, 1577, 1890, 852, 1636, 1539, 736); a first move that is flatward, the tonic taking its lowered seventh to become an applied dominant of the subdominant (852, 1076, 1577, 1890, 1683); minor-mode colour supplied by diminished sevenths and flat-side mixture seated over the tonic rather than by tonicisation (1890, 1103, 1539, 936, 1925); and an exit that is a reinterpretation of the anchor tone \u2014 inflected down a semitone, or re-heard as a dissonant seventh \u2014 never a cadence (95, 852, 1577, 1890, 1636). Three govern the departure: a stepwise or fully chromatic descending bass carrying one chord per step, diatonic as episode filler and chromatic as subject material exchanged between voices (1890, 1174, 1701, 1918, 1082, 1436, 1683); a falling-fifths chain whose fourth or fifth link admits the raised fourth degree and thereby modulates (1479, 936, 1701); and transposed-model Fortspinnung whose sequence clock is the same clock as the texture's carrier-swap (852, 1436, 1636, 1925, 1918, 1082, 1479, 1539). Two are cross-cutting contracts a generator must honour: harmonic sequence with NO melodic sequence \u2014 the figure literally invariant while the bass alone argues (95, 1103, 1577, 1890) \u2014 and the raised fourth as a late, often solitary chromatic signpost aiming at the dominant (twelve members). The tenth is cadence policy: withheld in most windows, elided under a moving bass or a new entry where a tonic is touched, and closed only as an early rhetorical exordium punctuation inside the first four bars (verified in the raw notes of 1479 bar 4: dominant seventh over the tonic bass resolving to a tonic with the bass doubled two octaves, followed by a rest and a restart from silence). Nothing in this slice ever cadences at the end of the opening span."
+    },
+    {
+      "lens": "plagiarism_boundary \u2014 dialect vs universal: which opening elements are common-property baroque koine (an engine may instantiate them freely), which are dialect signatures (evoke the device, never the package), and which are a named work's identity object that a mechanical gate must forbid. Grounded on all 92 opening .note files plus a measured interval-n-gram collision study across the 4,186 real-Bach opening pairs.",
+      "classes": [
+        {
+          "name": "Conjunct diatonic run (the koine floor)",
+          "description": "A chain of four or more notes moving by step in one direction, filling a beat or a whole bar, optionally turned at one end by a single reversal. Contract: it commits to nothing but direction and diatonic membership; it carries no identity, and its function is to consume metric space while the harmony is decided elsewhere. It is the single most-shared object in the corpus: a descending step-trigram occurs in 66 of the 92 openings, and all-step windows supply 128 of the 186 six-interval windows shared by three or more different pieces.",
+          "evidence": [
+            1479,
+            1701,
+            1636,
+            1436,
+            736,
+            1925,
+            1118,
+            1130,
+            1133,
+            1100,
+            1420,
+            1634
+          ],
+          "plagiarism_note": "GENERIC \u2014 common property at any length; two independent Bach preludes collide on nine consecutive identical scale intervals with no copying, so the gate must exempt all-step windows outright rather than lengthen its threshold."
+        },
+        {
+          "name": "Triadic rotation with compound register reset",
+          "description": "Ascend n members of the prevailing chord, drop back by a compound interval to a lower member, re-ascend the same way. Contract: the figure spells the harmony serially instead of striking it, and the reset is a register device, not a melodic event. It is the engine of the whole arpeggio-prelude family and it is the reason an interval gate cannot be trusted naively \u2014 the most instantly recognisable opening in the repertoire is built from nothing else, and its interval string is still shared with an unrelated lute prelude at a window of ten consecutive intervals.",
+          "evidence": [
+            95,
+            1525,
+            936,
+            1681,
+            1682,
+            1103,
+            1890,
+            1577,
+            1076,
+            1539
+          ],
+          "plagiarism_note": "GENERIC \u2014 must be gate-exempt (all-chord-tone windows, including one compound reset), or the gate fires on legitimate writing while still missing the actual theft."
+        },
+        {
+          "name": "Neighbour-turn / axis oscillation cell",
+          "description": "One pitch alternated against its upper or lower neighbour at a fixed sub-beat period, never struck twice consecutively, so the tone is sustained by re-articulation rather than by duration. Contract: it holds a harmony alive and manufactures an implied second strand out of one line; the neighbour is the only melodic friction and the axis carries the chord identity. Appears as bariolage against a fixed string tone, as a written-out trill, and as the inner limb of a beat-cell.",
+          "evidence": [
+            736,
+            1103,
+            1529,
+            1436,
+            1577,
+            1636,
+            1890,
+            1925,
+            1076,
+            1539
+          ],
+          "plagiarism_note": "GENERIC \u2014 the cell itself is period furniture; only its fusion with a specific slot partition and bass contract becomes an identity (see the bar-template class)."
+        },
+        {
+          "name": "Re-struck bass anchor (pedal discharged by re-articulation)",
+          "description": "A single low pitch restated on a fixed metric slot \u2014 every downbeat, or beats 1 and 3, or once per compound beat \u2014 while every harmonic change happens above it. Contract: the bass forfeits linear travel entirely and buys tonal anchorage; interval statistics computed on it are meaningless because most of its adjacencies are literal repeats or arpeggiation inside a bar. Measured travel is near zero: two pitches across eight bars, or an eight-semitone compass, or six consecutive identical downbeats.",
+          "evidence": [
+            95,
+            1103,
+            1577,
+            1890,
+            736,
+            1479,
+            1539,
+            1636
+          ],
+          "plagiarism_note": "GENERIC \u2014 pedal-anchoring is universal baroque practice; the engine may use it freely, but must not inherit a specific work's pedal LENGTH plus break-point plus the chromatic that colours it."
+        },
+        {
+          "name": "Sequential spinning of a one-bar model (Fortspinnung)",
+          "description": "A one-bar or half-bar unit restated at a fixed transposition interval \u2014 up or down a step, down a third, or around a circle of fifths \u2014 with the figure held invariant and the harmony doing all the moving. Contract: melodic sequence and harmonic rhythm are locked to the same clock; the unit's content is disposable, the period and direction are the argument. Includes the degenerate case where the figure does not transpose at all and only the bass descends.",
+          "evidence": [
+            1479,
+            1436,
+            1636,
+            1925,
+            1539,
+            1529,
+            1890,
+            1701
+          ],
+          "plagiarism_note": "GENERIC \u2014 sequence is the shared grammar of the era; nothing about a step-sequence or a falling-fifths chain can belong to anyone."
+        },
+        {
+          "name": "Cadential leading-tone inflection and suspension approach",
+          "description": "A semitone lower neighbour approached by leap or step and resolved upward onto a goal tone, or a held consonance turned dissonant by the bass moving beneath it and then resolved down by step. Contract: marks a functional joint \u2014 dominant-to-tonic link, or arrival preparation \u2014 without necessarily closing anything; in these openings it is usually elided by the texture running straight through it.",
+          "evidence": [
+            936,
+            1701,
+            1925,
+            1436,
+            1539,
+            1076,
+            1479
+          ],
+          "plagiarism_note": "GENERIC \u2014 the resolution rules are the style's definition, not any composer's property."
+        },
+        {
+          "name": "Systematic off-beat entry displacement",
+          "description": "Every statement of the figure or subject enters one sub-unit after the beat, without exception, for the whole opening; the beat itself is held only by an anchor stroke or an inner pulse, so the leading line is permanently syncopated against a metrically square surface. Contract: the displacement is invariant across all restatements \u2014 it is a property of the piece's clock, not an ornament \u2014 and it is what makes an otherwise mechanical figuration read as gesture. Verified in raw notes: figuration entering on the second sixteenth of every half-bar against a downbeat-only bass, and a subject whose bar-one downbeat is silence.",
+          "evidence": [
+            1577,
+            1436,
+            1701,
+            1925,
+            936,
+            95,
+            1890
+          ],
+          "plagiarism_note": "DIALECT \u2014 evoke as a class (the engine may adopt a lifted-attack contract), but never import a specific work's displacement together with its figure, its rate and its register."
+        },
+        {
+          "name": "Complementary hand interlock (zero-simultaneity hocket)",
+          "description": "Two hands partition one continuous fast chain by fixed metric slot so that no attack ever coincides: the polyphony is virtual, produced only by longer lower durations ringing under the running upper. Contract: the vertical interval is never sounded as an attack anywhere in the opening, so harmony exists as resonance, not as counterpoint. Measured literally \u2014 128 distinct offsets in 128 notes, and a slot partition held byte-identical for eleven consecutive bars.",
+          "evidence": [
+            95,
+            1890,
+            736,
+            936,
+            1577,
+            1479
+          ],
+          "plagiarism_note": "DIALECT \u2014 the interlock device is period idiom and safe as a class; the specific slot partition is half of a named work's fingerprint and must not be carried over with it."
+        },
+        {
+          "name": "Fixed-period carrier-swap relay",
+          "description": "The running currency is held by exactly one voice at a time and the role migrates by register on a metronomic clock \u2014 every half bar, every bar, or wholesale at an eight-bar hinge \u2014 while whichever voice is not carrying collapses to pillar or held values. Contract: forward motion is a relay of speakers, not a line; what is traded is the ROLE, not a subject, so an imitation metric reading a lag here is measuring the swap period and not an answer.",
+          "evidence": [
+            1436,
+            1529,
+            1636,
+            1076,
+            1577,
+            1925
+          ],
+          "plagiarism_note": "DIALECT \u2014 adopt the relay as a texture policy, but a swap period locked to a particular head-figure and a particular pedal length reconstructs the source piece."
+        },
+        {
+          "name": "Tonal answer at a measured entry ladder",
+          "description": "A subject restated at an invariant lag on a fixed degree ladder (tonic, tonic at the octave, dominant, dominant, tonic), with the dominant statement adjusted at the head \u2014 a fourth where the subject had a fifth \u2014 and the adjustment sometimes applied in the tail only. Contract: the ladder is rigid, the counterpoint around it free; voice count builds with each entry and the surrounding fabric never becomes homophonic.",
+          "evidence": [
+            1701,
+            1925
+          ],
+          "plagiarism_note": "DIALECT \u2014 the answer RULE is common property and the engine should implement it; a subject reproduced together with its answer and its ladder is the work itself, not the rule."
+        },
+        {
+          "name": "Ornament traded across hands at a cross-grid ratio",
+          "description": "A written-out oscillation is passed from one hand to the other at an exact structural point while the running figuration passes the other way, the two hands momentarily dividing the same beat by different numbers so both grids sound at once. Contract: the exchange is numerically exact and coincides with the passage's one harmonic departure \u2014 the grid conflict is a compositional event, not a rubato.",
+          "evidence": [
+            1076,
+            1539,
+            1436
+          ],
+          "plagiarism_note": "DIALECT \u2014 the device is idiomatic and reusable; siting it at the same bar with the same ratio and the same harmonic departure is reproducing the passage."
+        },
+        {
+          "name": "The invariant bar-template contract (a work's identity object)",
+          "description": "The tuple that IS the piece: figural mould \u00d7 hand/slot partition \u00d7 restatement period \u00d7 bass contract \u00d7 harmonic rhythm, held invariant for the entire opening, with harmony advancing solely by substituting which chord tones occupy the fixed slots. No melody exists in either hand; all variety is harmonic; the template is restated verbatim from eleven to sixteen times without a single exception. This is the object that must never be reproduced \u2014 and it is the object a note-string gate cannot see, because its constituent figure is generic triadic rotation at every window length.",
+          "evidence": [
+            95,
+            1103,
+            1890,
+            1577,
+            1525
+          ],
+          "plagiarism_note": "NEVER-REPRODUCE \u2014 and an interval-ngram gate is blind to it; a second checker must forbid matching the (mould, slot-partition, period, bass-contract) tuple of any corpus movement regardless of pitch content."
+        },
+        {
+          "name": "Subject identity: head interval string plus rhythmic mask plus entry slot",
+          "description": "A distinctive melodic contour bound to a fixed rhythmic mask and a fixed metric entry slot, restated by transposition without alteration. Contract: unlike a figuration cell, its identity survives transposition, register change and re-harmonisation \u2014 which is precisely what makes it both recognisable and appropriable. Empirically these become unique in the corpus within four to seven consecutive intervals, far shorter than any figuration cell.",
+          "evidence": [
+            1701,
+            1925,
+            1436,
+            1103,
+            736
+          ],
+          "plagiarism_note": "NEVER-REPRODUCE \u2014 this is the one class an interval-ngram gate genuinely catches, so the gate should be tuned to it and exempted from everything else."
+        },
+        {
+          "name": "Whole-opening harmonic frame keyed to a named work",
+          "description": "The complete functional trajectory of an opening as a shaped object: a symmetric four-plus-four over an immobile bass whose second limb raises tension by one step; or a tonic prolongation broken at a fixed bar by a single applied chromatic; or a pedal terminated by REINTERPRETATION rather than cadence, the anchor pitch becoming the seventh of an applied dominant and resolving down by semitone. Contract: chord identities plus their bar-by-bar placement plus the exact bar of the one chromatic event \u2014 the harmonic plot, not the notes.",
+          "evidence": [
+            95,
+            1577,
+            1890,
+            1103,
+            1076
+          ],
+          "plagiarism_note": "NEVER-REPRODUCE as a whole plot; its component progressions are GENERIC and freely reusable \u2014 the boundary is the bar-indexed sequence, not any chord in it."
+        },
+        {
+          "name": "Corpus version-pairs (gate calibration hazard)",
+          "description": "Two catalogue entries that are the same composition in two redactions. They share long literal interval strings \u2014 sixteen consecutive intervals and more \u2014 and will produce a permanent, meaningless alarm in any corpus-match gate. They also poison any 'shared by two or more pieces therefore generic' heuristic, because a signature shared only with its own variant looks corroborated when it is not.",
+          "evidence": [
+            95,
+            1525,
+            1681,
+            1682
+          ],
+          "plagiarism_note": "OFF-LIMITS TO THE GATE, NOT TO THE MUSIC \u2014 dedupe version-pairs before computing either the forbidden set or the generic exemption set, or the gate is calibrated on a lie."
+        }
+      ],
+      "summary": "Measured on all 92 opening files (interval sequences per actuator, transposition-invariant by construction).\n\nTHE CENTRAL RESULT \u2014 uniqueness is the default, so \"unique in the corpus\" is not evidence of anything. 76.1% of 4-interval windows, 87.0% of 5-interval windows and 97.4% of 8-interval windows occur in exactly one of the 92 openings. A gate that fires on \"this figure appears in only one Bach piece\" would reject almost any four-note figure the engine could write.\n\nTHE FALSE-POSITIVE FLOOR \u2014 of the 4,186 real-Bach opening pairs, the number colliding on a non-generic window of length N is: N=6 \u2192 275 pairs, N=7 \u2192 93, N=8 \u2192 33, N=9 \u2192 10, N=12 \u2192 4. Every single surviving long collision resolves to one of exactly two harmless causes: (a) a version-pair of the same work (95/1525 = BWV 846a/846; 1681/1682 = BWV 924/924a), or (b) a scale or triad-rotation window with one compound register reset \u2014 BWV 846 and the BWV 996 lute prelude share TEN consecutive identical melodic intervals with no relationship whatever. There is no case in the corpus of two independent works sharing a long non-generic string.\n\nGATE SPEC. Fire when the engine's output matches any corpus movement on N \u2265 8 consecutive melodic intervals within one actuator, AFTER (1) deduping corpus version-pairs, and (2) exempting four window classes: all |iv| \u2264 2 (conjunct run), all |iv| \u2208 {0,3,4,5,7,8,9,12} plus at most one compound reset of |iv| 10\u201315 (triad rotation), strict sign-alternating two-pitch windows (bariolage/axis), and all-zero windows (repeated anchor). With those exemptions the expected false-alarm rate against real Bach is under 1% of pairs at N=8 and effectively nil at N=9. Do not go below N=8: at N=6 the gate rejects ordinary scale writing, and at N=4 it rejects everything.\n\nTHE GATE'S BLIND SPOT \u2014 this is the load-bearing caveat. The most recognisable opening in the repertoire is entirely generic at the note-string level: its head is a pure triad rotation, still shared with an unrelated work at a ten-interval window, and it never becomes unique even at sixteen. Its identity is not in the intervals at all \u2014 it is the CONTRACT: invariant mould \u00d7 fixed hand/slot partition \u00d7 verbatim restatement period \u00d7 frozen two-pitch bass \u00d7 one chord per bar. An interval-ngram gate therefore catches subjects (which become unique within 4\u20137 intervals) and is structurally incapable of catching ostinato-prelude plagiarism. A second, non-ngram checker is required, keyed on the template tuple rather than on pitch.\n\nBOUNDARY IN ONE LINE \u2014 generic = anything whose collisions are explained by diatonic membership or chord membership (runs, rotations, oscillations, re-struck anchors, sequences, cadential inflections): instantiate freely. Dialect = the contracts that make the koine sound like this repertoire (systematic off-beat entry, zero-simultaneity interlock, fixed-period carrier relay, tonal-answer ladders, cross-grid ornament trades): implement the class, never import a package. Never-reproduce = the bar-template tuple, the subject's contour-plus-mask-plus-slot, and the bar-indexed harmonic plot."
+    }
+  ],
+  "reuse": {
+    "picks": [
+      {
+        "archetype": "Frozen-bass chord-mould ostinato",
+        "composition_model": "figuration (FigurationModel, src/composition_model/figuration.py) \u2014 the PEDAL idiom branch, `_build_pedal_spans`",
+        "idioms": [
+          "pedal (existing \u2014 Stage 0, zero code)",
+          "ostinato (NEW \u2014 the one render family this whole set spends)"
+        ],
+        "reused_verbatim": [
+          "src/composition_model/figuration.py::FigurationModel \u2014 every seam: resolve_knobs (inert subject defaults), prepare_exordium (no exposition), generate_pair (returns None \u2014 matches 'no subject generator involvement'), plan_spine (base allocate_key_bars + plan_cadences)",
+          "src/composition_model/figuration.py::_build_pedal_spans + _draw_pedal_walk_bars + _figuration_spans (figure_trading=False \u21d2 every span lead_role='soprano', which _render_pedal_span asserts)",
+          "src/composition_model/pedal_surface.py::draw_pedal_scale_bars \u2014 the mined ~40% cascade share of real pedal points (#0165)",
+          "src/figuration/figuration_pedal.py::_pedal_bass_notes with _PEDAL_STRIKE = Fraction(1,2). In 4/4 that is a strike on beats 1 and 3 held to the next \u2014 EXACTLY exemplar 1103's 'anchor restruck beats 1 and 3 of every bar'. Zero-change match.",
+          "src/figuration/figuration_arpeggio_voicing.py::_bar_voicing / _figure_tones + common.constants.FIGURATION_CHORD_TONE_LADDER \u2014 chord tones re-seated into FIXED ladder slots off the bar's grid chord. This IS the pick's 'harmony moves only by re-seating chord tones inside fixed slots, one chord per bar'.",
+          "src/figuration/figuration_pedal_scale.py::drone_figure_notes (arpeggio or stepwise cascade over the same tone stack; both open on the peak and close on the anchor, so the D013 endpoint invariant holds either way)",
+          "harmonic_shape: wtc_arc \u21d2 planner.progression_planner.plan_prelude_arc + FigurationModel.journey_labels returning [tonic] alone \u2014 ONE home key, no modulation, which is what 'the bass does not travel' requires",
+          "planner.plan_invariants.validate_figuration_invariants, planner.harmonic_planner.plan_harmonic_grid, figuration.rhythm_budget, the shared cadence stamps, humanisation, checker, writers",
+          "data/genres/pedal.yaml as the literal template (occasion prelude / form figuration / idiom pedal / harmonic_shape wtc_arc / continuous_flow true)"
+        ],
+        "minimal_new_code": "STAGE 0 \u2014 DATA ONLY, ZERO CODE (audition this first): `data/genres/chord_mould.yaml`, a copy of data/genres/pedal.yaml with tempo 76, metre [4,4], a MINOR affect (Klage or Seufzer \u2014 pedal.yaml's Freude is major), consort harpsichord, opening_octave 4, composed `--home-key Cm`. NO legality edit is needed: occasion `prelude` already lists `figuration` in its legal_forms and `pedal` is already in forms.figuration.legal_idioms. ~26 lines. STAGE 1 \u2014 the one idiom render family, only if Stage 0's ear-test confirms the two named shortfalls matter: (a) `src/figuration/figuration_ostinato.py` (~110 SLOC) = `_pedal_bass_notes` verbatim for the frozen anchor + `figuration_spun_cell`'s cell-tiling to lay ONE planner-drawn cell TWICE per bar (the half-bar verbatim restatement) with `_figure_tones` re-seating it on the bar's chord; NO walk branch at all; (b) wiring, 5 one-line data edits: common.constants_taxonomy.VALID_IDIOMS + 'ostinato', IDIOM_FIGURE_FAMILY['ostinato']='ostinato', common.constants_figuration.VALID_FIGURE_FAMILIES + 'ostinato', figuration_renderer._METRE_FAMILIES['ostinato'], data/taxonomy/legality.yaml forms.figuration.legal_idioms + ostinato; (c) ONE guard clause in FigurationModel.build_spans routing OSTINATO_IDIOM to _build_pedal_spans with walk_bars=frozenset() and the mould drawn off content_rng (~6 SLOC \u2014 idiom dispatch in the existing `if brief.idiom == PEDAL_IDIOM` shape, not new model code). ALTERNATIVE WORTH PRICING BEFORE BUILDING: `form: prelude_arch` already spins ONE INVARIANT drawn cell (spun_gesture, domain_plan.py:227 'the prelude-arch's INVARIANT spun cell') over one chord per bar above `figuration_spun_support`'s held strong-beat drone, and owns a PEDAL phase \u2014 i.e. it already has the two things the pedal idiom lacks, at zero new render code. It costs the arch's HEAD/SPIN/GATHER phase shape, which the pick does not ask for. This is a genre-YAML experiment, not a build.",
+        "sloc_estimate": 150,
+        "risks": "WHERE THE EXISTING IDIOM FALLS SHORT \u2014 three named gaps, all real: (1) THE BASS TRAVELS. `_draw_pedal_walk_bars` alternates 3/4/5-bar drone and WALK blocks (_PEDAL_SPAN_BAR_CHOICES), so roughly half the body gets a voice-led walking bass. There is no knob to bias or suppress the walk share, and the constant is module-private in figuration.py \u2014 unreachable from a genre YAML. Exemplar 1103 wants a restruck anchor for the whole piece. (2) NO INVARIANT MOULD. `_drone_peak_off` re-picks the figure peak every bar off the emergent-melody thread, and `rhythm_budget` COMPUTES each bar's rhythm from a musical budget (finding #0073) rather than restating a mould. The pedal family deliberately VARIES bar to bar; the pick's whole argument is that it must NOT. There is no half-bar restatement anywhere in the family. (3) NO CHROMATIC DESCENT. Exemplar 1890's stepwise chromatic descent after the six-bar pedal lives in `figuration_chromatic` \u2014 a different family, never combined with the drone; the walk bass is diatonic voice-led. OTHER RISKS: literal_repeat is a HARD fault (checker/piece_checker_repetition.py) and an invariant mould with a half-bar restatement is the single most exposed surface in the set \u2014 it survives only because the chord changes per bar (the docstring's explicit spare) and because the struck anchor is a single held pitch (pedal-exempt); the mod-4 lock-step repetition defect already on the campaign is the same failure mode, so this pick walks straight into it. Unbroken 16ths (run 0.758\u20131.0) is an OUTCOME of rhythm_budget, not a settable target. The plagiarism head-rule (interval_ngram) fails an opening regardless of witness-group count, so a mould mined from 1103/1890/95 is the highest exposure in the set. A005: the mould must be drawn in the PLANNER, never in the renderer."
+      },
+      {
+        "archetype": "Melody-led writing over a real accompaniment, pivoting to hand exchange",
+        "composition_model": "periodic (PeriodicModel, src/composition_model/periodic.py) \u2014 the `_is_arioso` branch on the circle-of-fifths spine",
+        "idioms": [
+          "arioso (existing, already legal on the periodic Form)",
+          "a `surface:` declaration: register two_voice / rhythm <new sarabande-order cell> / deployment voice_led_cantabile / accompaniment bass_line (or a new drone_chords) / voicing voice_led_veto"
+        ],
+        "reused_verbatim": [
+          "src/composition_model/periodic.py::PeriodicModel._plan_circle_of_fifths_spine \u2014 the continuous, modulating spine with ONE final PAC and tonicised key seams; exactly the pick's 'no interior cadence, slow harmonic colour'",
+          "src/composition_model/periodic.py::generate_pair \u2014 the arioso path's 2-voice sub-brief subject draw. This is what makes the 'subject-generator head cell' in the model_hint LAWFUL (subject material must come from the generator, ruling 2026-08-04).",
+          "src/composition_model/periodic_arioso.py::draw_arioso_spans \u2014 head cell via cell_from_subject_pair, melody + bass register trajectories (plan_register_trajectory), per-bar rhythm-class schedule, the AriosoPlan, and the `uniform_melisma` path that decouples pitch deployment from a NON-cantabile rhythm plane (set automatically because brief.surface.rhythm != 'cantabile')",
+          "src/surface/surface_render.py::render_surface + surface_recipe.py \u2014 the whole recipe dispatch; PeriodicModel.render_model_body already routes to it via a guard clause when `surface:` is present",
+          "src/surface/surface_frame.py::register_layout['two_voice'], surface_deploy.DEPLOY['voice_led_cantabile'], surface_accompany.ACCOMPANY['bass_line'], surface_voicing.VOICER['voice_led_veto']",
+          "src/surface/surface_dance.py::_dance_cells \u2014 the shared per-bar statement/cadence cell engine, explicitly built so 'a new sub-genre is cheap' (S7.2); the `sarabande` entry is already 3/4 and already carries the pick's exact three durations",
+          "data/genres/siciliano.yaml as the literal template \u2014 a periodic/arioso genre whose identity is carried by the RHYTHM plane alone via a `surface:` block; data/genres/arioso.yaml for the strict-2-voice bass_line form"
+        ],
+        "minimal_new_code": "(1) `data/genres/<name>.yaml` (~34 lines) modelled line-for-line on data/genres/siciliano.yaml: occasion aria, form periodic, idiom arioso, continuous_flow true, tempo 50, metre \u2014 SEE THE METRE DECISION BELOW, archetype_bias [scalar, triadic], subject_length_bars 2, voice_count 2, harmonic_rhythm bar, consort harpsichord, a minor affect (Klage or Seufzer), plus the `surface:` block. NO legality edit: `arioso` is already in forms.periodic.legal_idioms and occasion `aria` already defaults to periodic. (2) ONE new rhythm primitive in src/surface/surface_dance.py (~12 SLOC): the pick's cell is the SAME three durations as the existing `sarabande` entry in a DIFFERENT ORDER \u2014 sarabande is (1/4, 3/8, 1/8) 'crotchet, dotted-crotchet on beat 2, quaver'; the pick needs (1/4, 1/8, 3/8) 'beat-long tone, eighth spring, dotted-quarter arrival'. So: two tuples in _DANCE_STATEMENT/_DANCE_CADENCE, a 2-line function, one DANCE_RHYTHMS entry. Both sum to a 3/4 bar, which _dance_cells asserts. (3) OPTIONAL (~35 SLOC) if the operator rules the pedal in: a new ACCOMPANY['drone_chords'] entry reusing pulsing_triad's voicing with the bass pinned to spec.drone_pitch. THE METRE DECISION, and it is free: the profile says harmony, figure and every anacrusis move on a 1.5-WHOLE grid. `harmonic_rhythm` has no two-bar value (VALID_HARMONIC_RHYTHM = bar | half_bar | beat), so at metre [3,4] the 1.5-whole grid is INEXPRESSIBLE. Declaring metre [3, 2] makes bar_length exactly 3/2 whole \u2014 the profile's grid lands on `harmonic_rhythm: bar` with no code at all, and the felt beat becomes the half note as the profile asks. The cost is named under risks.",
+        "sloc_estimate": 80,
+        "risks": "WHERE THE EXISTING IDIOM FALLS SHORT \u2014 three gaps, one of them an operator question not a code question: (1) THE RE-ARTICULATED TONIC PEDAL IS DROPPED ON THIS PATH. `bass_drone: true` resolves (brief_resolver.py:66) and PeriodicModel.build_spans stamps `drone_pitch` on every span BEFORE the arioso overlay, and draw_arioso_spans' `replace` preserves it \u2014 but the ONLY consumer is src/figuration/gait_renderer_gait_span.py (the GAIT path). Neither render_arioso nor any ACCOMPANY producer reads spec.drone_pitch, so the drone silently vanishes. That is the (3) optional 35 SLOC above. (2) 'BLOCK CHORDS' vs THE STANDING 2-VOICE RULE. pulsing_triad needs register keyboard_4voice; the standing rule is STRICTLY soprano+bass with continuo the one sanctioned exception, and arioso.yaml records the operator EXPLICITLY replacing the harpsichord4 pulsing-triad with a single bass_line on 2026-07-17. So the pick's block chords must be either abandoned (bass_line + drone), or routed through register `continuo` + ACCOMPANY['continuo_realize']. ASK \u2014 do not guess. (3) THE MID-PIECE ANTIPHONAL PIVOT HAS NO ROUTE. `_mark_development_span` (composition_model/periodic_development.py) is the existing mid-piece texture pivot, but it is gated `PERIODIC_USE_FORTSPINNUNG and not PERIODIC_CIRCLE_OF_FIFTHS` \u2014 and the arioso RIDES the circle spine, so the marking is OFF on this path by construction; render_gait_development is a gait renderer, not a surface producer. The hand-exchange pivot is the pick's one structural event and it does not exist here. Recommend auditioning WITHOUT it and treating it as a second, separately-ear-gated step \u2014 figuration_spun_dialogue and LineEngineModel are the carrier-swap machinery to route to, not to rebuild. METRE RISK: at [3,2] the cadence policy menu SHRINKS \u2014 data/cadences/templates.yaml carries 3/2 for cadenza_composta, half_cadence, phrygian_cadence and cadenza_finale ONLY; cadenza_semplice, comma, cadenza_grande, cadenza_doppia, cadenza_trillata and cadenza_piana are 3/4 and 4/4 only. Under continuous_flow (one final PAC) that is survivable, but cadence_policy_select filters on metre, so variety narrows. Tempo 50 crotchet is very slow \u2014 check NOTATION_MIN_DWELL and the humanisation targets."
+      },
+      {
+        "archetype": "Imitative subject exposition",
+        "composition_model": "imitative (ImitativeModel, src/composition_model/imitative.py) \u2014 untouched",
+        "idioms": [
+          "dialogue (existing; imitative.legal_idioms = [dialogue, fortspinnung])"
+        ],
+        "reused_verbatim": [
+          "src/composition_model/imitative.py::ImitativeModel in its entirety \u2014 resolve_knobs, prepare_exordium (load_recipe), journey_labels, align_journey (snaps every key arrival onto a development-entry start so nothing straddles a key change), build_spans, render_model_body, _reseat_entry_to_predecessor (#0150 sibling: guards the interior-entry seam leap)",
+          "planner.entry_planner.plan_entries \u2014 the entry ladder itself; episode.episode_planner.plan_episodes \u2014 the free counterpoint between entries (the pick's 'free stepwise neighbour-turn counterpoint')",
+          "exordium/standard_exposition \u2014 subject stated alone, then answered",
+          "subject_source.DEFAULT_SUBJECT_SOURCE \u2014 the mandatory subject generator (never a raw mined head)",
+          "`anacrusis: 1/8` \u2014 verified semantics: entry_renderer passes it to _emit_treatment and exordium_span_events SHORTENS AND DELAYS the entrance's first note. That is precisely the pick's 'subject entering on the offbeat eighth of beat 1'. Zero-change match.",
+          "`continuous_flow: true` \u2014 the D017 contract already used by invention.yaml and gigue.yaml: every interior key arrival is a covered passing modulation, only the final PAC closes hard. Delivers the pick's 'no interior cadence' with no code.",
+          "data/cadences/templates.yaml \u2014 3/4 has the FULL schema menu (all ten schemas), unlike every compound metre. This pick is the only one with no metre risk at all.",
+          "data/genres/invention.yaml as the literal template"
+        ],
+        "minimal_new_code": "ONE FILE, ZERO CODE: `data/genres/<name>.yaml` (~34 lines), a copy of data/genres/invention.yaml with metre [3, 4]; tempo 100; a MAJOR affect (Freude, as invention.yaml already has \u2014 the pick is the only major one); subject_length_bars 2 (the pick's rigid 1.5-whole lag is exactly two 3/4 bars); answer_interval 8; opening_degree 1; stretto `none`; development_journey_major [V]; continuous_flow true; anacrusis 1/8; archetype_bias [scalar, sequence, triadic]; voice_count 2; consort harpsichord. NO legality edit: occasion `invention` (or `fughetta`) already has default_form imitative and default_idiom dialogue. THE ENTRY LADDER MAPS WITHOUT A KNOB: 'tonic-tonic-dominant-dominant-tonic' is exposition (2 entries, both tonic \u21d2 answer_interval 8, per ImitativeModel.journey_labels which returns [tonic, tonic] when answer_interval != 5) + two development entries inside a single V key area + the tonic return, i.e. development_journey_major: [V]. Entry COUNT is planned by entry_planner from the bar budget, not declared \u2014 five entries follows from total_bars, not from a knob.",
+        "sloc_estimate": 34,
+        "risks": "THE PICK'S OWN PROSE IS SELF-CONTRADICTORY on the one knob that matters: 'a real tonal answer' \u2014 real (octave, answer_interval 8) and tonal (fifth, answer_interval 5) are opposites, and the ladder it describes opens tonic-TONIC, which is answer_interval 8. Take 8. This matters because data/genres/gigue.yaml records the measured result of the alternative in the exact same 2-voice configuration: 'the tonal FIFTH answer (5) was tried and is WORSE for the 2-voice gigue \u2014 it produces literal_repeat and range faults on most seeds (the fifth answer tiles repetitive material at this length)'. Do not spend a session rediscovering that. THE WALKING BASS IS NOT COMMANDABLE. bassstep 0.736 with a stepwise descent of more than an octave is the pick's most distinctive measured feature, and there is no lever for it: `walking_bass` is a FIGURATION idiom and imitative.legal_idioms is [dialogue, fortspinnung] only, so the bass line is whatever the episode solver's melodic-cost paths emit. Either it emerges or it does not \u2014 and if it does not, the fix is the register-trajectory work already on the campaign, NOT new code in this genre. Note also that both episode-solver cost paths must be edited together if anyone ever does add a cost term. stretto `expected` (invention.yaml's value) would let entries overlap at less than the 2-bar lag; the pick specifies a RIGID lag, so `none` is truer \u2014 but that is an untested combination with this exordium. 3/4 at subject_length_bars 2 gives km_dur_cap comfortably above the running heads (the 6/8 squeeze recorded in gigue.yaml does not apply), so the subject should generate first try. Lowest-risk, lowest-cost pick in the set: build and audition this one FIRST \u2014 it is the control against which the other two are judged."
+      }
+    ],
+    "shared_notes": "THREE MODELS, NO MODEL CODE. The picks land on figuration / periodic / imitative \u2014 three different CompositionModel subclasses, so no orchestrator, no registry entry, and no base-class seam is touched by any of them. Total new code across all three, if every optional stage is built: one figuration render family (~110), one surface rhythm primitive (~12), one optional accompaniment producer (~35), three genre YAMLs, and ~11 one-line data-table edits. The data-only floor (three YAMLs, nothing else) is ~94 lines and reaches all three archetypes in degraded form \u2014 build that first and let Bob rule which degradations matter.\n\nLEGALITY \u2014 none of the three needs an edit, contrary to the brief's assumption. Pick 1: occasion `prelude` already lists `figuration` in legal_forms, `pedal` already in forms.figuration.legal_idioms. Pick 2: `arioso` already in forms.periodic.legal_idioms, occasion `aria` already default_form periodic. Pick 3: occasion `invention` already default_form imitative, default_idiom dialogue. A legality line is needed ONLY if pick 1's Stage-1 `ostinato` idiom is built (forms.figuration.legal_idioms + ostinato, plus VALID_IDIOMS and IDIOM_FIGURE_FAMILY in src/common/constants_taxonomy.py and VALID_FIGURE_FAMILIES in src/common/constants_figuration.py \u2014 a new idiom name costs four tables, not one). Remember a genre file's `name:` is not its `occasion:`; the genre YAML is addressed by filename, the occasion is what legality validates.\n\nMETRE is the sharpest cross-cutting constraint, and it is a DATA constraint. data/cadences/templates.yaml is keyed (schema, metre) and cadence_policy_select._template_metres filters the policy menu by the declared metre. Coverage measured: 3/4 and 4/4 carry ALL TEN schemas; 3/2, 3/8, 6/8 and 6/4 carry only cadenza_composta, half_cadence, phrygian_cadence and cadenza_finale. So picks 1 (4/4) and 3 (3/4) have the full menu and zero metre risk; pick 2 is the only one exposed, and only if it takes the [3,2] route. That route is worth its cost: `harmonic_rhythm` accepts bar | half_bar | beat and nothing coarser, so a 1.5-whole harmonic grid is unreachable at [3,4] but is exactly `bar` at [3,2] \u2014 the profile's own finding, satisfied by a two-character YAML change instead of a planner change. Separately: `is_strong_beat_onset` must stay DANCE-BLIND (standing ruling); pick 2's agogic lean belongs in the surface rhythm cell, as surface_dance already does it, never in the metric predicate. And note the accompaniment strike count follows from the declared metre with NO accompaniment change (surface_dance's docstring) \u2014 the same strangler-fig win the siciliano got at 6/8 applies to all three.\n\nINSTRUMENT PROFILE. All three are keyboard; consort `harpsichord` (2-voice) exists in data/consorts, as do harpsichord3/harpsichord4. The STANDING RULE is strictly 2 voices, soprano + bass, continuo the one sanctioned exception \u2014 this bites pick 2 alone (its block chords), and it is an OPERATOR question, not a design choice to be made in code. min_voice_overlap_semitones is 7 on ImitativeModel and 0 on the other two, so pick 3 is the only one whose consort must share register; a single harpsichord satisfies it trivially. The audition condition is fixed: Werckmeister III, A4 = 415, harpsichord. All three tempi (76 / 50 / 100 crotchet) are AUTHORING choices per the profiles, so they belong in the genre YAML as `tempo:`, not in the affect \u2014 pin them explicitly, as minuet.yaml and sicilienne.yaml do, and remember tempo is always CROTCHET bpm even when the felt beat is not the crotchet.\n\nPLAGIARISM GATE = src/checker/interval_ngram.py, witness-driven and computed at runtime. Two rules bite differently across the set. The HEAD rule (HEAD_NGRAM consecutive identical intervals between the generated opening and a witness opening) FAILS regardless of witness-group count \u2014 an opening is identity \u2014 so any pick whose opening cell is mined from its own exemplar is directly exposed; pick 1's mould (from 1103/1890/95) is the worst case, pick 3's generated subject the safest since the subject generator never copies a mined head. The WINDOW rule needs UNIFORM_NGRAM_WINDOW=12 for all-ratio-1 surfaces and NGRAM_WINDOW=8 for mixed rhythm: pick 1's unbroken 16ths (run 0.758\u20131.0) and pick 3's eighth-note continuum are both uniform, so they get the looser 12-interval window, while pick 2's mixed cantabile gets the tighter 8. checker/figuration_whitelist.py already spares low-cardinality windows, monotone runs and monotone triad arpeggios, which covers most generic figuration machinery. Decide the witness set BEFORE composing: if the six exemplar movements are witnesses, pick 1 must not mine its cell from them.\n\nREPETITION is the other shared gate and it is where this set is most likely to fail the ear rather than the checker. literal_repeat is a HARD fault (checker/piece_checker_repetition.py, 3+ identical (pitch,duration) cells in a row), with a single held pitch / pedal exempt and changing harmony sparing a broken-chord surface automatically \u2014 so pick 1 passes on a technicality while doing exactly what the live campaign identified as the real defect: mod-4 lock-step at Bach's own rate. Scattered (non-consecutive) verbatim bars have NO checker at all, so a mould-based pick can ship 40% duplicate bars with zero errors. Judge pick 1 by ear, not by a green checker run.\n\nDETERMINISM AND SEED. A005 is absolute: every per-piece choice (pick 1's mould and its anchor, pick 2's rhythm class schedule and voicing rank) is drawn in the PLANNER off content_rng and stamped on the FigurationSpec; the renderer stays a pure function of the spec. Both existing precedents to copy are in-tree \u2014 _build_pedal_spans for pick 1, draw_arioso_spans for pick 2. The seed must vary EVERYTHING, so a mould drawn once per piece is correct and a mould hardcoded in the render family is a defect.\n\nPROCESS. Every one of these ends the same way: run the pipeline yourself and read the output files, Bob first (perceptual, blind, .note only) then Chaz (architectural) \u2014 never mixed vocabularies, log.cmd, workflow/tools/validate.py, then ask the operator to commit. Doc drift is a defect: a new idiom name means data/taxonomy/legality.yaml, the two constants tables AND docs/Tier1_Normative/definitions.md plus genre_taxonomy.md move in the SAME commit. Work in an external worktree via wt.cmd before touching anything."
+  },
+  "verds": [
+    {
+      "archetype": "Frozen-bass chord-mould ostinato",
+      "verdict": "PARTIAL",
+      "evidence": "HOLDS (all three, measured on rows):\n- Unbroken 16th composite attack grid: every sixteenth slot of every bar is struck. 1103 = 64/64 slots, 1890 = 128/128, 95 = 128/128. Stronger than claimed.\n- No melody, no answered material, no imitation seam: every pitch in all three is a chord member or a fixed-slot neighbour. 1103's mould per half-bar is the slot pattern [a,b,c,b,d,b,c,b] in BOTH hands (bar 1 upper 84,75,74,75,72,75,74,75; bar 1 lower 48,55,53,55,51,55,53,55) with only the seated pitches changing bar to bar (bar 2 lower 48,56,55,56,53,56,55,56; bar 4 lower 48,51,50,51,55,51,50,51).\n- One chord per bar, re-seated: 95 is clean 8/8 \u2014 bar1 C-E-G, bar2 C-D-F-A, bar3 D-F-G-B, bar4 C-E-G, bar5 C-E-A, bar6 C-D-F#-A, bar7 D-G-B, bar8 C-E-G-B, all on the identical 16-slot mould.\n- 95's bass is exactly as claimed: track 217, two pitches only (MIDI 59, 60), 1-semitone compass across all 8 bars, duration 0.5, struck beats 1 and 3 (C4 bars 1,2,4,5,6; B3 bars 3,7,8).\n- 1103's bass compass is exactly 8 semitones (48..56) and the C3 anchor recurs on beats 1 and 3 of all 4 bars (offsets 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5).\n\nFAILS:\n1. METRE. 1890 is 3/4, not 4/4 \u2014 header `## timenum 3 / ## timeden 4`, and bar 2 begins at offset 0.75 (three quarters). 1 of 3 exemplars contradicts the stated metre.\n2. MODE/KEY. 95 is C MAJOR, not C minor. Pitch classes across all 8 bars: C D E F F# G A B \u2014 zero D#/Eb, zero G#/Ab. Bar 1 = C4/E4/G4/C5/E5; bar 6 = C4/D4/F#4/A4/D5. Source header names it BWV 846a. The metre and key failures land on DIFFERENT exemplars, so only 1103 satisfies both (Cm, 4/4).\n3. 1890's bass description is wrong twice. It is SEVEN bars of a C3 downbeat (bars 1-7), not six. And bars 8-11 read C3\u2192A#2\u2192G#2\u2192G2\u2192F#2 = intervals -2, -2, -1, -1 \u2014 a descending minor tetrachord (Bb, Ab, G) plus F#, NOT a chromatic descent. It is also not a pedal: track 8028 attacks three times a bar (beats 1, 3, 3.5) and covers 48..56 inside bars 1-7 (C3-G3-Eb3 bars 1-2; C3-Ab3-F3 bars 3-6), total compass 14 semitones.\n4. \"Both hands as a single rhythmic body\" is true ONLY for 1103, where notes-per-onset = 2 at all 64 onsets and all 128 notes are 0.0625. 1890 and 95 have notes-per-onset = 1 at 128/128 onsets \u2014 ZERO simultaneous attacks. Their lower strata hold longer values (1890 bass 0.25 + 0.125 + 0.125; 95 bass 0.5, tenor 0.375), so the 16th chain is a single line divided across strata, not two hands in one body. 95 also has THREE tracks (215/216/217), not two hands.\n5. \"Half-bar verbatim restatement\": 95 = 8/8 bars, 1103 = 4/4 bars, 1890 = 0/10. 1890's repetition unit is the WHOLE BAR \u2014 bars 2, 4 and 6 are byte-identical to their predecessors, and 1103 and 95 have zero whole-bar repeats.\n6. Run floor is 0.750, not 0.758: 95 = 96/128 = 0.750, 1890 = 97/128 = 0.758, 1103 = 128/128 = 1.000.\n7. Anchor register is not shared and is not \"bass\": 95's lowest track sits at MIDI 59-60 (middle C), 1103's at 48, 1890's descends to 42 \u2014 an 18-semitone spread between exemplars.\n8. Tempo 76 has no corpus support at all \u2014 `## tempo` is EMPTY in all three headers. The claim already flags it as authoring; noting only that nothing in the rows can corroborate it.\n\nSCOPE CAVEAT: all three payloads are truncated to exactly 128 rows, so the texture is verified over 4 bars for 1103 (of a declared 1090 notes), 11 bars for 1890, 8 bars for 95 \u2014 unequal spans. Distinctness from picks 2 and 3 could not be checked; their files were not supplied, so the quoted contrast figures (pick 2 run 0.094, pick 3 eighth-note continuum) are unverified here. Internally the archetype IS distinct in kind: zero melodic profile and zero imitation in all three.",
+      "correction": "Keep the texture core, drop or split the metadata.\n\n(a) Metre and mode cannot both be stated: 1103 = Cm 4/4, 1890 = Cm 3/4, 95 = C MAJOR 4/4. Either restate as \"metre-free, mode-free; the invariant is the anchored slot mould\", or drop 95 (only major exemplar) and carry metre as {4/4, 3/4}. As written, home_key Cm / metre 4/4 is satisfied by 1103 alone.\n\n(b) Restate the defining invariant as the COMPOSITE grid, which is what actually holds: \"the composite attack grid is an unbroken 16th chain (64/64, 128/128, 128/128 slots)\". Then name two sub-mechanisms rather than one \u2014 (i) two-hand rhythmic-unison lockstep, 2 attacks per slot, all 16ths (1103); (ii) one attack per slot, the 16th chain divided across strata that hold longer values (1890, 95). \"Single rhythmic body\" applies to (i) only.\n\n(c) Replace the frozen-bass wording with \"invariant DOWNBEAT anchor\": 95 = 2 pitches / 1 st over 8 bars (the genuine frozen case); 1103 = C3 anchor on beats 1 and 3, line compass 8 st; 1890 = C3 downbeat held 7 bars while the intra-bar bass ranges 8 st, then bars 8-11 walk down C-Bb-Ab-G-F# (-2,-2,-1,-1). Delete \"six-bar tonic pedal\" and delete \"chromatic\".\n\n(d) model_hint: \"half-bar verbatim restatement\" holds for 1103 and 95 only; 1890's device is bar-pair verbatim repetition (2=1, 4=3, 6=5). Emit the repetition unit as a per-exemplar parameter, not a constant.\n\n(e) run range 0.750-1.000. Add an explicit anchor register (the three exemplars disagree by 18 semitones \u2014 95's anchor at MIDI 59-60 is not a bass), otherwise the generator will inherit the ambiguity that the register-trajectory thread is already chasing."
+    },
+    {
+      "archetype": "Melody-led writing over a real accompaniment, pivoting to hand exchange",
+      "verdict": "PARTIAL",
+      "evidence": "File: D:/projects/Barok/barok/source/serenda-wt/dossier/data/mined/preludes/payload/opening/1539.note \u2014 128 rows, 3 tracks (6978, 6979, 6980), header `## notes 750` so this is an OPENING EXCERPT (17% of the source, bwv0853_01.mid = WTC I Prelude in E-flat minor). Bars below are on the 1.5-whole grid the rows actually use (see METRE).\n\nCONFIRMED \u2014 home key / mode. Opening simultaneity at 0.0 is D#4+F#4+A#4 = tonic triad. At 3.5 the lower track has D4+F4+G#4 = A#7 without its root (dominant), D4 being the raised leading tone. home_key D#m, mode minor: CORRECT.\n\nCONFIRMED \u2014 seven-attack tonic pedal, exactly. Track 6979 sounds D#4 (midi 63) at offsets 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0 \u2014 seven consecutive re-strikes, each dur 0.5 \u2014 then drops to D4 at 3.5. The claim's \"seven-attack tonic pedal\" is precisely right. At 3.0 the melody's D5 (74) sits a major 7th above the still-struck D#4 pedal: a genuine pedal-point dissonance.\n\nCONFIRMED \u2014 melody-led over re-struck accompaniment (bars 1\u20133 only). Track 6978 sustains dur-0.5 tones at 0.0 A#4, 1.5 B4, 3.0 D5 while track 6979 re-strikes on every 0.5: chords at 0.0/0.5/1.0 [D#4,F#4], 1.5 [D#4,G#4], 2.0/2.5 [G#4,B4,D#4], 3.0 [D#4,F4,G#4], 3.5 [D4,F4,G#4], 4.0 [D4,F4], 4.5 [D#4]. Ten attacks total.\n\nCONFIRMED (2 of 3) \u2014 sustain-then-spring mask. Bar 1: A#4 dur 0.5 \u2192 0.875 A#4 dur 0.125 (eighth anacrusis) \u2192 1.0 D#5 dur 0.375, leap +5 st. Bar 2: B4 dur 0.5 \u2192 2.375 D#5 dur 0.125 \u2192 2.5 G#5 dur 0.375, leap +5 st. Bar 3 BREAKS the mask: 3.875 F5 dur 0.125 \u2192 4.0 A#4 dur 0.0417 then a 32nd-triplet trill (G#4-A#4-G#4-A#4 at 0.020833) landing 4.125 G#4 dur 0.25 \u2014 no dotted-quarter arrival.\n\nCONFIRMED \u2014 the 1.5-whole grid, zero exceptions. All 12 dur-0.125 anacruses sit at exactly 0.875 or 1.375 mod 1.5 (0.875, 1.375, 2.375, 2.875, 3.875, 5.375, 5.875, 7.375, 8.375, 8.875, 10.375, 11.375). Harmony changes only at 0.0, 1.5, 3.0, 4.5. Melody long tones only at 0.0, 1.5, 3.0.\n\nCONFIRMED \u2014 32nd-triplet ornament grid. dur 0.0208333 (=1/48) appears 12 times, in three trill/turn bursts: 4.04167\u20134.10417 (G#4-A#4-G#4-A#4), 4.54167\u20134.60417 (F#4-G#4-F#4-G#4), 10.5417\u201310.6042 (B4-C#5-B4-C#5).\n\nCONFIRMED \u2014 not a 16th continuum. Duration histogram over 128 rows: 0.5 \u00d728, 0.375 \u00d720, 0.041667 \u00d739, 0.125 \u00d712, 0.020833 \u00d712, 0.0625 \u00d78, 0.03125 \u00d76, 0.25 \u00d73. Only 8 true 16ths, all in 2-note upbeats; only 12 eighth-duration rows, every one an anacrusis. No unbroken 16th stream, no eighth-note continuum.\n\nCONFIRMED \u2014 the pivot is real and hard. Last accompaniment chord at 4.5; track 6980 does not exist before 5.375; from 5.53125 the flourish cell takes over and NO dur-0.5 chord returns anywhere in the excerpt (the only dur-0.5 events after 5.0 are single melodic notes: 5.0 F#5 in 6978, 6.0 A#2 in 6980). So \"over a real accompaniment\" describes offsets 0.0\u20135.0 = bars 1\u20133.3, 42% of the excerpt; the other 58% has no accompaniment at all.\n\nREFUTED \u2014 metre 3/4. In the file's own units the bar is 1.5 whole, not 0.75. Under the header's 3/4 the ten accompaniment attacks land on beats 1,3,2,1,3,2,1,3,2,1 \u2014 no consistent metric position; harmony changes only on file-bars 1,3,5,7; and the dur-0.5 melody tone is 2 beats, not the \"beat-long tone\" the claim asserts. Under a 1.5-whole bar every one of those is regular: three half-note beats per bar, accompaniment on all three, one chord per bar, long tone on beat 1, dotted-quarter arrival on beat 3, anacrusis eighths into beats 3 and 1. The bar/beat columns in this file are half-length.\n\nREFUTED \u2014 \"antiphonally at about a beat's lag\". The four points where two tracks run the cell together: 6.875 (6978) vs 7.0 (6979) = lag 0.125; 7.5 vs 7.5 = lag 0.0; 9.875 vs 10.0 = lag 0.125; 10.5 vs 10.5 = lag 0.0. Maximum lag observed is 0.125 whole (an eighth) = one quarter of the half-note beat; half the pairings are exactly simultaneous. Never a beat.\n\nREFUTED \u2014 \"both hands take up the SAME arpeggio-flourish cell\". Track 6979's cells are ascending arpeggios (5.53125 F#4-A#4-D#5\u2192F#5; 6.5 A#2-C#3-F#3\u2192A#3; 9.0 G2-A#4-D#5\u2192A#5). Track 6978 answers with descending three-note TURNS (6.875 F#5-E5-D#5\u2192E5; 9.875 D#5-C#5-B4\u2192C#5). The only point where both tracks genuinely share the arpeggio is 7.5 \u2014 6978 D#4-F#4-B4\u2192D#5 against 6979 B2-D#3-F#3\u2192B3, the same B-major set two octaves apart, and exactly simultaneous, i.e. parallel motion, not antiphony.\n\nREFUTED \u2014 \"mid-piece pivot\". The pivot is at offset 5.375 = bar 4 beat 2, in a file that carries only the opening (128 of the source's 750 notes). Nothing in these rows supports a mid-piece location; what they show is an opening-paragraph texture change around bar 4.\n\nREFUTED \u2014 \"run 0.094\". No note in the file has duration \u22480.094. The value is almost certainly a SHARE, not a duration: the finest value 0.0208333 occurs 12 times = 12/128 = 0.09375. The characteristic fast value is 0.0416667 (triplet 16th, three per eighth), 39 rows = 30% of the file \u2014 unnamed by the claim.\n\nOVERSTATED \u2014 \"block chords\" and \"hands\". Four of the ten accompaniment attacks are dyads ([D#4,F#4] \u00d73, [D#4,G#4], [D4,F4]) and the last (4.5) is a single D#4; maximum size is 3. And this is a three-track file: 6980 enters only at the pivot and carries the section-A dotted mask down into the bass (5.375 A#3 0.125 \u2192 5.5 F#3 0.375; 5.875 D#3 0.125 \u2192 6.0 A#2 0.5; 8.375 F#3 \u2192 8.5 D#3; 11.375 B4 \u2192 11.5 G#4).\n\nDISTINCTNESS \u2014 cannot be adversarially tested against picks 1 and 3 without their files. Within this file the surface claim holds (no 16th and no eighth continuum, per the histogram above). But the post-pivot 58% IS a rigid mould: a three-note flourish on the first eighth of every half-note beat plus a dur-0.375 arrival filling the remaining three eighths, at 5.53125, 6.03125, 6.5, 6.875, 7.0, 7.5\u00d72, 8.0, 8.54167, 9.0, 9.5, 9.875, 10.5\u00d72, 11.0. So \"the antithesis of an unbroken mould\" is true only of bars 1\u20133.",
+      "correction": "Keep: home_key D#m, mode minor, exemplar 1539, the seven-attack tonic pedal (exact), the sustain-then-spring melodic mask (2 of 3 statements), the chordal accompaniment, the 32nd-triplet ornament grid, and the fact that a hard textural pivot exists.\n\nFix these five fields/phrases:\n\n1. METRE \u2014 set metre to 3/2, not 3/4. In the exemplar's own units the bar is 1.5 whole with three half-note beats; the file's bar/beat columns are half-length and produce an incoherent accent pattern (accompaniment on beats 1,3,2,1,3,2...). Every structural event \u2014 harmony change, long tone, anacrusis, arrival \u2014 is on the 1.5 grid. The claim's prose already spotted this (\"the felt beat is the half note\"); the field must follow, or a consumer will compose a 0.75 bar and double the harmonic rhythm.\n\n2. TEMPO \u2014 with the half note as the felt beat, \"quarter = 50\" makes the sarabande beat 25 bpm. State half = 50 (quarter = 100).\n\n3. Replace \"both hands take up the same arpeggio-flourish cell antiphonally at about a beat's lag\" with: \"the flourish cell saturates every half-note beat \u2014 three fast notes on the first eighth, a dotted-quarter arrival on the remaining three \u2014 passed between tracks either exactly simultaneously or an eighth apart. The lower track's cell is an ascending arpeggio; the upper answers with a descending three-note turn; they coincide on the same arpeggio only once (offset 7.5, in parallel two octaves apart).\"\n\n4. Drop \"mid-piece\". The pivot occurs at bar 4 beat 2 of an opening-only excerpt; its position in the whole movement is not evidenced by this file.\n\n5. Drop \"run 0.094\" as a duration \u2014 it is not a note value in the file (it matches 12/128 = the 0.0208333 share). Name the real fast value: 0.0416667 (triplet 16th), 30% of rows, always in 2\u20133 note bursts.\n\nAlso soften \"block chords\" to \"dyads and triads (2\u20133 notes, max 3)\" and note the texture is three tracks: a third voice enters at the pivot and carries the opening's dotted mask into the bass. Finally, scope the phrase \"over a real accompaniment\" to bars 1\u20133.3 \u2014 the accompaniment never returns after the pivot within this excerpt.\n\nmodel_hint stays workable, but change \"pivoting to antiphonal arpeggio exchange\" to \"pivoting to a per-beat flourish cell shared across voices at zero-to-an-eighth lag, with the dotted mask migrating to the bass\"."
+    },
+    {
+      "archetype": "Imitative subject exposition",
+      "verdict": "PARTIAL",
+      "evidence": "Both windows are exactly 128 rows. 1701 CONFIRMS the archetype almost verbatim; 1925 refutes six of its defining properties. The claim is a description of 1701 alone with 1925 attached to it.\n\n=== 1701 (bwv0943, 3/4, C major) \u2014 CONFIRMED ===\nHeader `timenum 3 / timeden 4`. PC histogram C:22 B:22 G:21 D:17 E:16 A:12 F:11 F#:7 \u2014 diatonic C major with the F# of a G tonicisation only. First note C5.\nFive entries at a RIGID 1.5-whole (2-bar) lag, every one on the offbeat eighth of beat 1 (b1.5):\n E1 @0.125 bar1 b1.5 trk7480: C5 B4 A4 G4 F4 E4 F4 G4 C4 B3 F4 E4 \u2014 TONIC\n E2 @1.625 bar3 b1.5 trk7482: C4 B3 A3 G3 F3 E3 F3 G3 C3 B2 F3 E3 \u2014 TONIC, octave below\n E3 @3.125 bar5 b1.5 trk7480: G5 F5 E5 D5 C5 B4 C5 D5 G4 F#4 C5 B4 \u2014 DOMINANT\n E4 @4.625 bar7 b1.5 trk7482: G4 F#4 E4 D4 C4 B3 C4 D4 G3 F#3 C4 B3 \u2014 DOMINANT, octave below\n E5 @6.125 bar9 b1.5 trk7481: C5 B4 A4 G4 F4 E4 \u2026 \u2014 TONIC\nLags 1.500 / 1.500 / 1.500 / 1.500. Order tonic-tonic-dominant-dominant-tonic: exact.\nCurrency: duration histogram 0.125\u00d798, 0.25\u00d716, 0.375\u00d74, 0.0625\u00d74, 0.875\u00d73, 0.5\u00d73. \"98 of 128, only four 16ths\" is exactly right (the four 16ths are G4/A4 @2.875-2.9375 bar4 b3.5-3.75 and D5/E5 @5.875-5.9375 bar8 b3.5-3.75).\nBass: trk7482 step share 39/53 = 0.736 \u2014 the claimed figure to three places. It states the subject at 6.75 (bar10 b1): C4 B3 A3 G3 F#3 E3 D3 E3 D3 C3 B2 A2 G2 @8.25 bar12 b1 \u2014 C4(60) to G2(43) = 17 semitones, stepwise but for one E3-D3 turn. \"Descends more than an octave stepwise\" confirmed.\nNo pedal/axis: longest quasi-axis run is 3 in every track.\n\n=== 1925 (bwv810a, 6/8, E MINOR) \u2014 REFUTES ===\n1. METRE WRONG. Header `timenum 6 / timeden 8`, beats run 1\u20266.5. Not 3/4.\n2. KEY/MODE WRONG. PC histogram F#:22 B:21 A:17 E:17 G:15 C:9 D:8 + D#:6 (E-minor leading tone, e.g. D#4 @0.75 bar2 b1) + A#:4 C#:7 G#:2 (B-minor tonicisation, bar4 A#3 G#3). E MINOR, not C major. \"Major mode against two minors\" fails \u2014 the pick is 50% minor.\n3. CURRENCY INVERTED. Durations: 0.0625\u00d7112, 0.125\u00d710, 0.166667\u00d76. 87.5% SIXTEENTHS and zero notes of the claimed eighth continuum. The claim's \"unbroken eighth-note continuum, only four 16ths\" is the opposite of this file.\n4. LAG WRONG. The only genuine second-speaker entry is trk8099 @4.625 bar7 b2: B3(d=0.166667) B3 E3 C4 B3 C4 A3 D#3 \u2014 a literal octave-below restatement of the opening trk8098 @0.125 bar1 b2: B4(d=0.166667) B4 E4 C5 B4 C5 A4 D#4. Lag = 4.500 whole = SIX bars, not 1.5.\n5. TWO ENTRIES, NOT FIVE, AND NO TONIC-TONIC-DOMINANT-DOMINANT-TONIC LADDER. The other head-rhythm statements (@0.875 bar2 b2 F#4(.1667) F#4 B3 B4 A4 B4 F#4; @2.375 bar4 b2 C#5(.1667) C#5 F#4 F#5 E5 F#5 C#5) are in the SAME voice (trk8098) \u2014 bar4 is bar2 transposed +7 exactly. That is intra-voice SEQUENCE, not answer by a second speaker. Head-onset lags are 0.75 / 1.5 / 2.25 \u2014 not fixed.\n   HAZARD: the 1.5 that the \"imit 1.5\" statistic reports for this file is the bar2\u2192bar4 SAME-VOICE sequence period. The measure conflates sequence with imitation.\n6. NO WALKING BASS. trk8099 has 27 notes total, step share 14/26 = 0.538 (not 0.736), enters only at bar4, is silent through bars 5-6, and ends on an oscillating A3/F#3 double stop over B2 (bar8 b4). It does not state the subject anywhere except the single bar-7 entry, and it descends nothing like an octave stepwise.\n7. Second track's FIRST appearance (@2.25 bar4 b1: C#4 B3 C#4 D4 C#4 B3 A#3 G#3 A#3 B3 G#3 A#3, all 16ths) is free figuration, not an entry \u2014 so the \"stated alone, then answered\" shape does not describe bars 1-6 at all.\n\n=== Claims false for BOTH ===\n\"Real tonal answer\" / model_hint \"tonal answer at the fifth\": 1701's dominant entries are REAL, not tonal \u2014 every note of E3 is E1+7 semitones (C\u2192G, B\u2192F#, A\u2192E, G\u2192D, F\u2192C, E\u2192B), with F#4 @4.25 bar6 b3 supplied rather than the C-natural a tonal answer would keep.\n\n=== What survives ===\n\"No pedal and no axis\" holds in both (longest quasi-axis run 3 in 1701, 4 in 1925 \u2014 A3 in the bar-8 oscillation). \"Material answered by a second speaker\" holds in both, but only as a bare fact; every quantitative property of that answering differs.",
+      "correction": "The archetype is real but is 1701-shaped, and 1925 does not belong to it as described. Two options.\n\n(a) Preferred \u2014 re-scope to 1701 and re-derive the header from it alone:\n home_key C, mode major, metre 3/4 (all correct for 1701)\n \"subject stated alone, then answered at a rigid 1.5-whole (2-bar) lag; five entries on the offbeat eighth of beat 1, tonic-tonic-dominant-dominant-tonic, the fifth-related entries REAL (exact +7 transposition, F# supplied), not tonal; eighth-note continuum (98/128, four 16ths); walking scalar bass, step share 0.736, which states the subject and descends C4\u2192G2 = 17 semitones; no pedal, no axis.\"\n Change \"real tonal answer\" \u2192 \"real answer at the fifth\" in both why_distinct and model_hint. Drop 1925 from exemplars.\n\n(b) If 1925 must stay, the header cannot be scalar. It would have to read metre {3/4, 6/8}, mode {major, minor}, home_key {C, Em}, currency {eighth, sixteenth}, entry-lag {1.5, 4.5}, entries {5, 2}, bassstep {0.736, 0.538} \u2014 at which point the only surviving discriminator against the other two picks is \"no pedal and no axis\" plus \"at least one literal restatement in a second voice\". That is a much weaker archetype and should be stated as such rather than dressed in 1701's numbers.\n\nTooling correction (worth carrying regardless): the `imit` statistic scored 1.5 on 1925 off an intra-voice sequence (bar2\u2192bar4, trk8098, exact +7 transposition), not off cross-voice imitation. Whatever computes `imit` is not requiring the restatement to be in a different track, so it will report spurious rigid lags on any sequential piece."
+    }
+  ]
+}

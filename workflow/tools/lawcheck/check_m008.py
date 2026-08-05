@@ -51,20 +51,28 @@ def _spans(*, source: str, lines: set[int]) -> list[Violation]:
             out.append(Violation(
                 law=_LAW, path="", line=node.lineno,
                 message=f"function '{node.name}' has {len(body)} statements (M008 cap {_FUNC_CAP})",
+                scope=node.name, magnitude=len(body),
             ))
     return out
 
 
 def check(*, path: str, source: str) -> list[Violation]:
-    """Return module/function size violations for a NEW file (exempt if grandfathered)."""
+    """Return module/function size violations for a NEW file (exempt if grandfathered).
+
+    `scope` and `magnitude` are carried so `baseline.introduced` can tell "this module grew
+    past the cap it was already past" from "this module is the same size it has always
+    been" -- the module's own scope is empty, a function's is its name.
+    """
     if not gitdate.is_new(path=path):
         return []
     lines = _statement_lines(source=source)
-    out = [Violation(law=v.law, path=path, line=v.line, message=v.message)
+    out = [Violation(law=v.law, path=path, line=v.line, message=v.message,
+                     scope=v.scope, magnitude=v.magnitude)
            for v in _spans(source=source, lines=lines)]
     if len(lines) > _MODULE_CAP:
         out.append(Violation(
             law=_LAW, path=path, line=1,
             message=f"module has {len(lines)} statements (M008 cap {_MODULE_CAP})",
+            magnitude=len(lines),
         ))
     return out
