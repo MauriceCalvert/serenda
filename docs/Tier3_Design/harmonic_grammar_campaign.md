@@ -1207,6 +1207,44 @@ each entry awaited a filing ruling is superseded: the ruling is standing and it 
 | 8 | **`_seam_shift` optimises one axis and is blind to the other.** The parallel shadow is placed at `fig_pos + sign*_SIXTH + shift` (`figuration_spun_parallel.py:111`); `shift` is a whole diatonic octave chosen to minimise the HORIZONTAL leap from the previous span's close, with no constraint on the VERTICAL interval it creates. A shift of -7 turns the module's advertised locked 6th into a locked COMPOUND sixth of 20-21 semitones. The octave candidates are already enumerated at lines 76-81, so the missing filter has a home. | inventions audition 2026-08-05: C-1000 b22-24 and Am-1001 b21-23, b28-30 hold 20-21 st at every coincident onset. Bob, blind: "one line in two coats" — and it is precisely the passage he named as the only one with direction | OPEN |
 | 9 | **The weak-beat passing-tone gate never checks that the note is LEFT by step.** `_ranked_peer_positions` ranks `melodic` first, `clear` second, `step` third and consonance only fourth on a weak onset, so a dissonance reached by step and abandoned by leap passes. The docstring at `figuration_spun_peer.py:92-94` claims a passing tone "between two consonances"; the key function constrains only the step INTO the note. | inventions audition 2026-08-05: C-1000 b18 beat 4, lower voice C4 under B4 — a major seventh with nothing beneath it | OPEN |
 
+**On #5 and #7 — the mechanism CORRECTED, and the obvious fix MEASURED and REFUTED (2026-08-05).**
+Both entries were written from the diagnosing agent's reading and #7's was wrong; decoding
+`invention_schedule_G_1002.note` bar by bar settles it. The cell is **3 notes** (intervals -3,-2),
+not the nine the entry claims, and `rotation_anchors` returned **three** anchors — G4/C5/E5, the
+seated root/third/fifth — rotating exactly as designed: `s=0` G4 D4 B3, `s=1` C5 G4 E4, `s=2` E5 B4
+G4, `s=3` G4 D4 B3, wrapping cleanly. So statement 2 does NOT reopen on the same anchor. The
+repeated pitch is that the cell's net descent (-5 diatonic steps) exactly equals the anchor span
+(4 -> 9), so wrapping the rotation from the TOP anchor lands on the pitch the cell has just
+reached. #5's mechanism stands as written, and the two share one root: the figure's PITCH carries
+no bar-position term, so its period is 1.
+
+The exact predicate, verified against every duplicate pair in that piece: **two bars render
+identically iff they share a chord seat, a lead role and a relief state, and their bar-delta is
+0 mod 4** — `bar_rhythm_cell` is binary on period 3 (`_RELIEF_PERIOD`), the peer's rhythm table is
+period 4, and the pitch layer contributes nothing.
+
+**The fix that follows from that reading was built, measured and REVERTED.** Giving
+`spin_bar_figure` a `rotation_phase` keyed on the bar index — rotating the START INDEX only, never
+the anchor list, and only where the bar exercises every anchor anyway, so the 2026-08-03 register
+ruling is respected — did exactly what it predicted on the slice it was aimed at: G-1002's verbatim
+duplicate bars fell 12/44 to 8/44, clearing precisely the two pairs whose delta is not a multiple
+of 3 (b7=b11, b4=b32) and leaving the four at delta 12. Bars, notes and fault count unchanged.
+**It also broke `prelude_arch`:** `check_prelude_arch_composes_fault_clean` passes at `06c67688`
+and fails with the phase applied — C/1234 raises a `literal_repeat` hard fault, voice 1 looping a
+12-event cell 3x across bars 18-21. Baseline confirmed by running that file at HEAD with the two
+source files restored, so this is a follow-on fault and not a pre-existing red.
+
+**Why, and it condemns the shape rather than the constant:** a bar-position term with a FIXED
+modulus de-correlates only against periods coprime to it and RESONATES with periods equal to it.
+The modulus here is `len(anchors)` = 3; where the arch's harmonic seat already repeats on 3 the new
+term aligned instead of dispersing and manufactured a three-bar literal loop. That is the deleted
+even-bar parity trick's disease (modulus 2) in a new modulus, not an escape from it — the earlier
+reading of that ruling as being only about REGISTER was too narrow. Widening or tuning the modulus
+is the same mistake again, so no modulus was tried second. What the layer needs is variation that
+is not periodic in the bar index at all, which is the `develop` vocabulary: three values
+(state/descend/ascend) against a written and unreachable `figuration.cell_transforms` (invert,
+retrograde, augment, diminish, fragment). Recorded here so the route is not re-attempted.
+
 **Items 4-9 were turned up by the 2026-08-05 inventions audition** (Bob blind on three pieces, all
 three rejected; Chaz's diagnosis against the traces). They are recorded, not fixed: the change in
 flight that occasion was the per-slice figure overlay, which Chaz verified is DARK on the legacy
