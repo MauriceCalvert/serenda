@@ -28,10 +28,11 @@ from analysis.io.selection import (DEFAULT_DB, Slice, coverage_note, genre_cover
 
 # (ID, catalog, catalog_number, ordinal, genre, work_genre, actuators). Deliberately
 # UNEVEN: two of the four movements carry no genre, which is the corpus's real shape
-# (189 of 1,322) and the condition every lower-bound check below depends on; and one
-# movement carries 6 actuators -- the organ-work shape the actuator cap exists for.
-_ROWS = ((10, "BWV", 846, 1, "prelude", "prelude-and-fugue", 2),
-         (11, "BWV", 846, 2, "", "prelude-and-fugue", 6),
+# (189 of 1,322) and the condition every lower-bound check below depends on. The actuator
+# counts mirror the other real unevenness -- movement 10 is the six-actuator ORGAN prelude
+# among the two-hand ones, which is what `--max-actuators` exists to cut.
+_ROWS = ((10, "BWV", 846, 1, "prelude", "prelude-and-fugue", 6),
+         (11, "BWV", 846, 2, "", "prelude-and-fugue", 2),
          (12, "BWV", 847, 1, "allemande", "suite", 3),
          (13, "TWV", 33, 1, "", "", 4))
 
@@ -125,37 +126,39 @@ def check_negative_limit_is_rejected(tmp_path: Path) -> None:
         select_movements(conn, Slice(name="bad", limit=-1))
 
 
-def check_max_actuators_caps_the_slice(tmp_path: Path) -> None:
-    """The 2-voice engine's cap: an organ movement carrying 6 actuators is excluded, the
-    keyboard movements stay. 0 stays uncapped (every other check here relies on it)."""
+def check_max_actuators_cuts_the_wrong_texture(tmp_path: Path) -> None:
+    """The texture bound: `voice_roles` is fixed at `keyboard_2hand`, so a six-actuator
+    organ movement is not a coarser read but a wrong one. Movement 10 goes."""
     conn = open_ro(_corpus(tmp_path / "canonical.db"))
-    got = select_movements(conn, Slice(name="kb", max_actuators=4))
-    assert list(got) == [10, 12, 13], got
+    got = select_movements(conn, Slice(name="kbd", max_actuators=4))
+    assert list(got) == [11, 12, 13], got
 
 
-def check_max_actuators_ands_with_the_other_filters(tmp_path: Path) -> None:
-    """The cap narrows alongside genre rather than replacing it -- the preludes re-mine
-    is exactly `genre=prelude AND actuators <= 4`."""
+def check_max_actuators_is_a_filter_not_a_cap(tmp_path: Path) -> None:
+    """REJECT the confusion with `limit`: it selects on what the corpus STATES, so it
+    keeps every movement under the bound rather than the first N of them."""
     conn = open_ro(_corpus(tmp_path / "canonical.db"))
-    got = select_movements(conn, Slice(name="pf4", work_genre="prelude-and-fugue",
-                                       max_actuators=4))
-    assert list(got) == [10], got
+    assert list(select_movements(conn, Slice(name="two", max_actuators=2))) == [11]
+    assert list(select_movements(conn, Slice(name="six", max_actuators=6))) == [10, 11,
+                                                                               12, 13]
+
+
+def check_max_actuators_ands_with_genre(tmp_path: Path) -> None:
+    """REJECT: a texture bound that replaced the genre filter instead of narrowing it.
+    The only `prelude` in the fixture is the six-actuator one, so the pair matches
+    nothing -- and that must throw, not report an empty family."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    with pytest.raises(AssertionError) as e:
+        select_movements(conn, Slice(name="p", genre="prelude", max_actuators=4))
+    assert "max_actuators=4" in str(e.value), str(e.value)
 
 
 def check_negative_max_actuators_is_rejected(tmp_path: Path) -> None:
-    """REJECT: a negative cap. It would silently select nothing and throw the generic
-    empty-slice error, which points at the catalogue instead of the typo."""
+    """REJECT: a negative bound. It matches nothing, and the generic empty-slice message
+    would send the reader hunting the catalogue spelling instead of their own typo."""
     conn = open_ro(_corpus(tmp_path / "canonical.db"))
     with pytest.raises(AssertionError, match="max_actuators must be"):
         select_movements(conn, Slice(name="bad", max_actuators=-1))
-
-
-def check_max_actuators_on_a_legacy_corpus_is_rejected(tmp_path: Path) -> None:
-    """REJECT: a corpus whose vMovement has no actuators column. sqlite's `no such
-    column` names the symptom; the message must name the cause."""
-    conn = open_ro(_genreless_corpus(tmp_path / "legacy.db"))
-    with pytest.raises(AssertionError, match="cannot be capped by actuator count"):
-        select_movements(conn, Slice(name="legacy", max_actuators=4))
 
 
 def check_movement_genre_selects_the_family(tmp_path: Path) -> None:

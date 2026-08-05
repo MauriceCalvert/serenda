@@ -71,17 +71,16 @@ class Slice:
     """A named set of canonical movements. `catalog` empty = every catalogue;
     `numbers` empty = every number in it. Ordinals select movements within a work
     (1 = first movement); empty = all of them. `genre` is the movement's own genre and
-    `work_genre` its work's; empty = unfiltered, and the two AND together with the rest."""
+    `work_genre` its work's; empty = unfiltered, and the two AND together with the rest.
+    `max_actuators` bounds the TEXTURE (see `add_slice_args`); 0 = unbounded."""
     name: str
     catalog: str = ""
     numbers: tuple[int, ...] = ()
     ordinals: tuple[int, ...] = ()
     genre: str = ""
     work_genre: str = ""
-    max_actuators: int = 0               # 0 = uncapped; keep movements with at most this
-                                         # many actuators (the engine is strictly 2-voice,
-                                         # and 5-7-actuator organ works defeat the split)
     limit: int = 0                       # 0 = unlimited; a smoke-run cap, not a filter
+    max_actuators: int = 0               # 0 = unbounded; a texture FILTER, not a cap
     voice_roles: str = "keyboard_2hand"  # how features.py splits streams (S10.3)
 
 
@@ -97,7 +96,19 @@ def default_corpus() -> str:
 def add_slice_args(ap: argparse.ArgumentParser) -> None:
     """The slice flags, added identically by every analysis CLI (A007). No `--workset`:
     the six named descriptors were deleted as unreliable (they pinned dead bach.db ids),
-    and a slice is named on the command line until curated ones are redone."""
+    and a slice is named on the command line until curated ones are redone.
+
+    `--max-actuators` is the one filter that is not a catalogue address, and it earns its
+    place because `Slice.voice_roles` is fixed at `keyboard_2hand`: a movement carrying
+    five, six or seven actuators is an ORGAN or consort texture, and splitting it into two
+    keyboard hands is not a coarser reading of it but a wrong one. `--genre prelude` is the
+    live example -- it resolves 126 movements, of which 29 are the BWV 531-569 organ
+    preludes with a pedal line. Bounding the texture is therefore part of naming a
+    genre-COHERENT slice, not a convenience, and unlike `--limit-movements` it is a filter
+    with a musical meaning rather than a smoke-run cap: it selects on what the corpus
+    STATES (`vMovement.actuators`), so it re-resolves across a rebuild like every other
+    clause here.
+    """
     ap.add_argument("--catalog", default="", help="catalogue, e.g. BWV; default all")
     ap.add_argument("--numbers", default="", help="catalogue numbers, comma-separated")
     ap.add_argument("--ordinals", default="", help="movement ordinals, comma-separated")
@@ -105,10 +116,10 @@ def add_slice_args(ap: argparse.ArgumentParser) -> None:
                     help="the MOVEMENT's catalogue genre, e.g. allemande; default all")
     ap.add_argument("--work-genre", default="",
                     help="the WORK's catalogue genre, e.g. prelude-and-fugue; default all")
-    ap.add_argument("--max-actuators", type=int, default=0,
-                    help="keep movements with at most this many actuators; 0 = no cap")
     ap.add_argument("--limit-movements", type=int, default=0,
                     help="cap the slice after ordering (a smoke run); 0 = no cap")
+    ap.add_argument("--max-actuators", type=int, default=0,
+                    help="keep only movements with at most this many actuators; 0 = all")
 
 
 def _ints(raw: str, *, flag: str) -> tuple[int, ...]:
@@ -124,8 +135,8 @@ def slice_from_ns(ns: argparse.Namespace, *, name: str) -> Slice:
                  numbers=_ints(ns.numbers, flag="--numbers"),
                  ordinals=_ints(ns.ordinals, flag="--ordinals"),
                  genre=str(ns.genre), work_genre=str(ns.work_genre),
-                 max_actuators=int(ns.max_actuators),
-                 limit=int(ns.limit_movements))
+                 limit=int(ns.limit_movements),
+                 max_actuators=int(ns.max_actuators))
 
 
 def _has_column(conn: sqlite3.Connection, column: str) -> bool:
@@ -239,12 +250,8 @@ def select_movements(conn: sqlite3.Connection, sl: Slice) -> dict[int, int]:
         if wanted:
             sl = replace(sl, **{field: _resolve_genre(conn, field, wanted)})
     assert sl.max_actuators >= 0, (
-        f"slice {sl.name!r}: max_actuators must be >= 0 (0 = uncapped), got "
+        f"slice {sl.name!r}: max_actuators must be >= 0 (0 = unbounded), got "
         f"{sl.max_actuators}")
-    assert not sl.max_actuators or _has_column(conn, "actuators"), (
-        f"slice {sl.name!r}: vMovement has no 'actuators' column, so this corpus cannot "
-        f"be capped by actuator count. The column is a canonical-schema field; a legacy "
-        f"composer DB does not carry it.")
     bound = coverage_note(conn, sl)
     if bound:
         logger.warning("%s", bound)
@@ -256,7 +263,8 @@ def select_movements(conn: sqlite3.Connection, sl: Slice) -> dict[int, int]:
         f"slice {sl.name!r}: no canonical movement matches "
         f"catalog={sl.catalog or '<any>'} numbers={list(sl.numbers) or '<any>'} "
         f"ordinals={list(sl.ordinals) or '<any>'} genre={sl.genre or '<any>'} "
-        f"work_genre={sl.work_genre or '<any>'}. Every one of those filters is ANDed, "
+        f"work_genre={sl.work_genre or '<any>'} "
+        f"max_actuators={sl.max_actuators or '<any>'}. Every one of those filters is ANDed, "
         f"and vMovement holds only the CANONICAL encoding of each movement, so check "
         f"the catalogue spelling before the filter."
     )

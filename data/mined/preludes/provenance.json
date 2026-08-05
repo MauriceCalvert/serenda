@@ -6,8 +6,8 @@
     "ordinals": [],
     "genre": "prelude",
     "work_genre": "",
-    "max_actuators": 4,
     "limit": 0,
+    "max_actuators": 4,
     "voice_roles": "keyboard_2hand"
   },
   "corpus": {
