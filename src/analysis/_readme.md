@@ -2,7 +2,12 @@
 
 The **banalyser harness** — the read-only half of the project. It extracts structure,
 grammar and vocabulary from the corpus DBs; it never composes, and **it never writes the
-corpus**. `run.py` prepares the argument payload the workflows consume.
+corpus**. `run.py` prepares the payload the workflows consume, and `workflow_args.py` is
+the CONTRACT between the two: the `data/mined/<slice>/payload/` layout, the `Feat`→short-key
+projection, and `load_args`, the loader that proves a slice folder still satisfies both. A
+workflow is launched with `{repo_root, slice}` alone and derives every path from it (#0276),
+so that loader is the only thing left that reads the payload whole — which is why it refuses
+a drifted folder rather than letting the agent step analyse the wrong movements.
 
 **Nothing in this package is runnable.** Under A010 it is library code; every entry point
 lives in `tools/analysis/` and imports back into it — `run_cli.py`, `features_cli.py`,
