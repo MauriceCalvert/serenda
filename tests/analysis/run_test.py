@@ -11,6 +11,7 @@ import os
 
 from analysis.io.selection import Slice
 from analysis.run import prepare
+from analysis.workflow_args import FORM, OPENING, TIER2, args_path, payload_path
 
 # The projected feat, pinned by `==` so a field added or dropped is loud rather than
 # additive-silent. `key_auth`/`mode` joined it at #0255 (the anchor in form.js/opening.js
@@ -34,8 +35,14 @@ def check_prepare_over_a_canonical_slice(canonical_db, tmp_path) -> None:
     assert len(payload["nums"]) == 2
     assert set(payload["feats"][0]) == _FEAT_KEYS          # projected to the workflow shape
     assert payload["db"] == "canonical.db"
-    assert len(payload["opening_notes"]) == 2 and len(payload["form_digests"]) == 2
-    assert len(payload["tier2_reports"]) == 2
+    # The three `{id -> absolute path}` maps and `repo_root` are GONE (#0276): a workflow
+    # is launched with the slice's ADDRESS and derives them. `prepare` writes args.json
+    # itself and reads it straight back, so reaching here means the folder validated.
+    assert set(payload) == {"workset", "label", "db", "nums", "feats"}
+    assert os.path.isfile(args_path(str(tmp_path)))
+    for num in payload["nums"]:
+        for kind in (OPENING, FORM, TIER2):
+            assert os.path.isfile(payload_path(str(tmp_path), kind, num)), (kind, num)
 
 
 def check_the_payload_carries_the_catalogue_address(canonical_db, tmp_path) -> None:
@@ -60,7 +67,8 @@ def check_the_tier2_report_states_its_method_and_confidence(canonical_db, tmp_pa
     confidence beside it -- a report that dropped them would launder a heuristic into a
     fact, which is #0257's defect one layer down."""
     payload = prepare(_SLICE, canonical_db, str(tmp_path))
-    text = open(sorted(payload["tier2_reports"].values())[0], encoding="utf-8").read()
+    text = open(payload_path(str(tmp_path), TIER2, payload["nums"][0]),
+                encoding="utf-8").read()
     for section in ("KEY AREAS", "CADENCES", "SECTIONS", "CLASS", "THEMES", "HARMONY"):
         assert section in text, section
     assert "authored-heuristic" in text, "the class layer must name its method"
@@ -69,13 +77,12 @@ def check_the_tier2_report_states_its_method_and_confidence(canonical_db, tmp_pa
 
 def check_prepare_writes_digests(canonical_db, tmp_path) -> None:
     payload = prepare(_SLICE, canonical_db, str(tmp_path))
-    key = sorted(payload["opening_notes"])[0]
-    opening = payload["opening_notes"][key]
+    num = payload["nums"][0]
+    opening = payload_path(str(tmp_path), OPENING, num)
     assert os.path.isfile(opening)
     text = open(opening, encoding="utf-8").read()
     assert text.startswith("## sourceFile") and "offset,midi,duration" in text
-    form = payload["form_digests"][key]
-    digest = open(form, encoding="utf-8").read()
+    digest = open(payload_path(str(tmp_path), FORM, num), encoding="utf-8").read()
     assert "TONAL PATH" in digest
     # REJECT fixtures for the two deleted markers (#0257, #0259). Grep-level, because the
     # defect was what the digest ASSERTED to the agent, which no numeric test can reach.

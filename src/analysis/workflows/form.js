@@ -1,7 +1,8 @@
 export const meta = {
   name: 'analysis-form',
-  description: 'Whole-piece FORM analysis of a work-set from full-depth digests: profile each form, cluster form taxonomy, mine section/development/cadence/reprise grammar, adversarially verify. Args-driven (analysis/run.py).',
+  description: 'Whole-piece FORM analysis of a work-set from full-depth digests: profile each form, cluster form taxonomy, mine section/development/cadence/reprise grammar, adversarially verify. Address-driven (args = {repo_root, slice}); no payload by value.',
   phases: [
+    { title: 'Roster', detail: 'read the slice roster off disk' },
     { title: 'FormProfile', detail: 'one agent per full piece' },
     { title: 'FormTaxonomy', detail: 'cluster whole-piece forms' },
     { title: 'FormVocab', detail: 'section-grammar / development / cadence-tonal / reprise' },
@@ -10,40 +11,47 @@ export const meta = {
   ],
 }
 
-// ---- args (from analysis/run.py); no hardcoded scratchpad path, no inline NUMS ----
-const A = (typeof args === 'string') ? JSON.parse(args) : (args || {})
-const digests = A.form_digests
-const LABEL = A.label || A.workset || 'the work-set'
-if (!digests || !Object.keys(digests).length) throw new Error('form.js: args needs {form_digests}; run analysis/run.py first')
-const NUMS = (A.nums && A.nums.length ? A.nums : Object.keys(digests).map(Number)).sort((a, b) => a - b)
-const digestPath = (n) => digests[String(n)]
-// The corpus's own tonal/formal layers, per movement (#0258). Absent from an older
-// args.json, so the phases below fall back to the digest alone rather than throwing.
-const tier2 = A.tier2_reports || {}
-const tier2Path = (n) => tier2[String(n)]
-const tier2Block = (n) => tier2Path(n) ? `Its TIER-2 REPORT: ${tier2Path(n)}
-
-${TIER2}
-
-` : ''
-// The home key the CORPUS states, with the authority that states it (#0255). Empty for a
-// movement the corpus states no key for -- 52 of 1,230 -- and there the digest says so and
-// the bass path is the evidence.
+// ---- args: the ADDRESS of a slice, never its bytes (#0276) ----
 //
-// It used to name key_sig / meter_class / catalogue_note, three fields that exist nowhere
-// in the tree: fed only key_auth it injected the literal string `undefined` into the
-// prompt. It carries (key, mode, authority) and nothing else, which is what the reader
-// actually produces.
-const anchorOf = (n) => {
-  const f = (A.feats || []).find((x) => x.n === n) || {}
-  if (!f.key_auth) return ''
-  return `HOME KEY, stated by the corpus on ${f.key_auth} authority: ${f.key} ${f.mode}. Read it as given -- do NOT re-derive the tonic from the bass path, and if the bass path disagrees, say so as a finding about the piece rather than correcting the key.\n\n`
-}
+// See the same block in opening.js for why. In short: `args` used to BE args.json, so the
+// whole payload had to be hand-transcribed into every launch, and no slice bigger than the
+// inventions' 15 could be handed over at all. The three `{id -> absolute path}` maps this
+// script consumed were pure addressing over the roster -- rebuilt below from the two keys
+// the launch now carries. `src/analysis/workflow_args.py` defines that layout once, and
+// its `load_args` is what proves a slice folder still satisfies it.
+const A = (typeof args === 'string') ? JSON.parse(args) : (args || {})
+const ROOT = A.repo_root
+const SLICE = A.slice || A.workset
+if (!ROOT || !SLICE) throw new Error('form.js: args is {repo_root, slice} -- the ADDRESS of a mined slice, not its payload. Check the folder first with `python tools/analysis/workflow_args_cli.py --slice-dir data/mined/<slice>`, which prints exactly this value.')
+const LABEL = A.label || SLICE
+const DIR = `${ROOT}/data/mined/${SLICE}`
+const ARGS_JSON = `${DIR}/args.json`
+const digestPath = (n) => `${DIR}/payload/form/${n}.txt`
+const tier2Path = (n) => `${DIR}/payload/tier2/${n}.txt`
+const featsPath = (n) => `${DIR}/payload/feats/${n}.json`
 
 const READ = 'A FORM DIGEST is a whole-piece structural summary read from the corpus DB (the FULL piece). It lists, per 4-bar window: the fastest currency, notes/bar, the treble:bass onset split (the HIGHEST-mean and LOWEST-mean stream of that window -- the corpus gives actuators, not hands), the homorhythm (0=independent voices, 1=locked), the register lo-hi (MIDI) and the bass pitch-class. Below the table: the TONAL PATH (bass root per window -> the modulation journey). The header states the home key ON THE AUTHORITY NAMED BESIDE IT, or says the corpus states none -- read what it says rather than assuming; the metre is only the INITIAL signature (changes are unrecorded, so infer a new section from a currency/feel/register shift + fresh texture). The digest carries NO cadence and NO thematic-return marker: those heuristics were measured uncalibrated and deleted, and the corpus states both -- read them from the TIER-2 REPORT beside it.'
 
 const TIER2 = 'A TIER-2 REPORT is what the CORPUS states about that movement: the KEY-AREA path, the CADENCE list (bar, type, strength, is_final, key), the SECTION spans, the THEMES block (head span, per-role counts, entry offsets) and the movement CLASS. EVERY value carries its `method` and `confidence` in brackets, and you must weigh them: Tier 2 is a calibrated snapshot whose labels may move between runs, not a derivation. Two warnings are printed in the file itself and are not decoration -- the SECTION spans are a fixed exordium/body/conclusion TEMPLATE carried by 1,210 of 1,230 movements at confidence 0.4, so they show the shape of the template and not the form of this movement; and the CLASS is method `authored-heuristic`, a hypothesis to test against the notes. WHERE THIS LAYER AND ANY DIGEST HEURISTIC DISAGREE, THIS LAYER WINS -- it is what the corpus states -- but say which you used.'
 
+// The home key the CORPUS states, with the authority that states it (#0255). It used to be
+// a script-side conditional over the feature table, which is why the script needed the
+// table at all; it is now a rule the agent applies to the row it reads. It used to name
+// key_sig / meter_class / catalogue_note, three fields that exist nowhere in the tree: fed
+// only key_auth it injected the literal string `undefined` into the prompt. It carries
+// (key, mode, authority) and nothing else, which is what the reader actually produces.
+const FEATS = 'Your movement\'s FEATURE ROW is a small JSON object at the path given above. The three fields that matter here are `key`, `mode` and `key_auth` -- the corpus authority that states them. (The rest describe the opening 128 notes only, so they do not bear on whole-piece form.)'
+
+const ANCHOR = 'ANCHOR -- THE HOME KEY IS THE CORPUS\'S, NOT YOURS. If the feature row carries a non-empty `key_auth`, `key` + `mode` are what the corpus STATES on that authority: read them as given, do NOT re-derive the tonic from the bass path, and if the bass path disagrees, say so as a finding about the piece rather than correcting the key. Only where `key_auth` is the empty string does the corpus state no key -- 52 of 1,230 movements -- and there the digest says so and the bass path is the evidence.'
+
+const ROSTER_SCHEMA = {
+  type: 'object', additionalProperties: false,
+  required: ['nums', 'form_files'],
+  properties: {
+    nums: { type: 'array', items: { type: 'integer' }, minItems: 1 },
+    form_files: { type: 'integer' },
+  },
+}
 const PROFILE_SCHEMA = {
   type: 'object', additionalProperties: false,
   required: ['num', 'form_scheme', 'sections', 'development', 'cadence_tonal_architecture', 'thematic_returns', 'distinctive', 'one_line'],
@@ -88,12 +96,35 @@ const VERDICT_SCHEMA = {
   properties: { claim: { type: 'string' }, verdict: { type: 'string', enum: ['CONFIRMED', 'PARTIAL', 'REFUTED'] }, evidence: { type: 'string' }, correction: { type: 'string' } },
 }
 
+// ---- Phase 0: the roster -- the ONE thing that crosses into the script ----
+//
+// A script cannot list a directory, so the movement ids must be read for it. They are the
+// only value here a model copies, and the copy is cross-checked against a source the same
+// agent did not read: the number of digest files actually present.
+phase('Roster')
+const roster = await agent(
+  `Read the JSON file ${ARGS_JSON} and return its \`nums\` array VERBATIM: every element, in the order the file holds them. Do not truncate it, do not summarise it, do not re-order it, do not add or remove an element. These are corpus movement ids and one wrong digit addresses different music.\n\n` +
+  `Separately, LIST the directory ${DIR}/payload/form/ and return how many \`.txt\` files it holds as \`form_files\`. Report what you actually counted -- do NOT adjust either answer to make the two agree. They are cross-checked, and a disagreement is the signal that something is wrong with the slice folder.\n\n` +
+  `Return nothing else. In particular do NOT read or return the \`feats\` array: the agents that need a feature row open it themselves.`,
+  { label: 'roster', phase: 'Roster', schema: ROSTER_SCHEMA },
+)
+if (!roster) throw new Error(`form.js: the roster agent returned nothing, so the slice roster in ${ARGS_JSON} was never read. Nothing downstream can proceed without it.`)
+const NUMS = roster.nums
+if (!NUMS.every((n, i) => Number.isInteger(n) && n > 0 && (i === 0 || n > NUMS[i - 1]))) {
+  throw new Error(`form.js: the roster read from ${ARGS_JSON} is not a strictly ascending list of positive movement ids, which is what the payload writes and what a faithful read returns: ${JSON.stringify(NUMS)}`)
+}
+if (NUMS.length !== roster.form_files) {
+  throw new Error(`form.js: ${NUMS.length} movement ids read from ${ARGS_JSON}, but ${roster.form_files} .txt files in ${DIR}/payload/form/. Either the read lost ids or the slice folder is incomplete -- run \`python tools/analysis/workflow_args_cli.py --slice-dir data/mined/${SLICE}\` to find out which.`)
+}
+log(`roster: ${NUMS.length} movements of ${LABEL}`)
+
 // ---- Phase 1: profile each full piece's FORM ----
 phase('FormProfile')
 const profiles = (await parallel(NUMS.map((n) => () =>
   agent(
     `Analyse the WHOLE-PIECE FORM of ${LABEL} piece ${n}. Read its form digest: ${digestPath(n)}\n\n${READ}\n\n` +
-    tier2Block(n) + anchorOf(n) +
+    `Its TIER-2 REPORT: ${tier2Path(n)}\n\n${TIER2}\n\n` +
+    `Its FEATURE ROW: ${featsPath(n)}\n\n${FEATS}\n\n${ANCHOR}\n\n` +
     `Determine: (1) the FORM SCHEME (binary / rounded-binary / da-capo-ternary / ritornello / through-composed / fast-slow(-fast) / fugato-then-dance / sectional-toccata / variation -- pick the best fit and say why); (2) the SECTIONS as bar ranges with a one-phrase character each (texture + currency + key), reading boundaries from currency/register/homorhythm shifts + the Tier-2 cadences + fresh material; (3) the DEVELOPMENT -- how material is spun/sequenced/varied across the span; (4) the CADENCE + TONAL architecture -- read the cadences and key areas from the Tier-2 report, cite their method and confidence, and reconcile them with the digest's tonal path; (5) the THEMATIC RETURNS -- read the Tier-2 THEMES block (head span, roles, entry offsets): does the head come back? a ritornello refrain? a da capo? Say \`no return stated\` where the corpus states none rather than inferring one from the window table; (6) 2-4 DISTINCTIVE form features. Cite window bar-numbers. Note if a section recurring verbatim early is a written-out ||: :|| repeat, not a development.`,
     { label: `form:${n}`, phase: 'FormProfile', schema: PROFILE_SCHEMA },
   ),
@@ -155,7 +186,7 @@ log(`lenses: ${Object.keys(lenses).join(' | ')}`)
 const vocab = (await parallel(Object.keys(lenses).map((L) => () =>
   agent(
     `Lens: ${L}. From the ${NUMS.length} whole-piece FORM profiles, mine ${lenses[L]}\n\n` +
-    `You may re-Read any form digest to check window-level evidence, and the TIER-2 report beside it for what the corpus states. Digests: ${NUMS.map(digestPath).join(' ')}\nTier-2: ${NUMS.map(tier2Path).filter(Boolean).join(' ')}\n\n${READ}\n\n${TIER2}\n\n` +
+    `You may re-Read any form digest to check window-level evidence, and the TIER-2 report beside it for what the corpus states. They are ${DIR}/payload/form/<n>.txt and ${DIR}/payload/tier2/<n>.txt, for n in: ${NUMS.join(' ')}\n\n${READ}\n\n${TIER2}\n\n` +
     `PROFILES:\n${JSON.stringify(profiles)}\n\nFORM TAXONOMY:\n${JSON.stringify(taxonomy)}\n\n` +
     `Return named CLASSES for this lens: each a name, an abstract description (a reusable structural verb/contract, never a literal pitch string), the piece numbers evidencing it, and a one-line note (generic baroque form, dialect, or a plagiarism-sensitive signature?). Ground each class in specific pieces + window bars.`,
     { label: `formvocab:${L}`, phase: 'FormVocab', schema: VOCAB_SCHEMA },
@@ -169,7 +200,7 @@ const claims = [{ claim: taxonomy.dominant_pattern, exemplars: (taxonomy.form_ty
 const verds = (await parallel(claims.map((c) => () =>
   agent(
     `Adversarially verify this whole-piece FORM claim against the digests. Try to REFUTE it.\n\nCLAIM: ${c.claim}\n\n${READ}\n\n` +
-    `Read these exemplar digests (and the Tier-2 report beside each) and check the claim window-by-window -- do the section boundaries, the Tier-2 themes and cadences, and the tonal path actually support it? Files:\n${(c.exemplars || []).map(digestPath).filter(Boolean).join('\n')}\n${(c.exemplars || []).map(tier2Path).filter(Boolean).join('\n')}\n\n${TIER2}\n\n` +
+    `Read these exemplar digests (and the Tier-2 report beside each) and check the claim window-by-window -- do the section boundaries, the Tier-2 themes and cadences, and the tonal path actually support it? Files:\n${(c.exemplars || []).map(digestPath).join('\n')}\n${(c.exemplars || []).map(tier2Path).join('\n')}\n\n${TIER2}\n\n` +
     `Return CONFIRMED / PARTIAL / REFUTED with specific window bar-number evidence and any correction.`,
     { label: `formverify`, phase: 'FormVerify', schema: VERDICT_SCHEMA },
   ),

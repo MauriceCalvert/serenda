@@ -437,19 +437,24 @@ def phase_7_gesture(ctx: Context) -> dict:
 
 
 def phase_8_payload(ctx: Context) -> dict:
-    """The hand-off to the model-interpretation leg: openings as .note text, form digests, and
-    the projected feature table, bundled as args.json. This is where the deterministic engine
-    stops and the agent step begins -- so the driver's job is to make that boundary explicit,
-    not to pretend it runs the whole way."""
+    """The hand-off to the model-interpretation leg: openings as .note text, form digests,
+    Tier-2 reports and the projected feature rows under `payload/`, plus the roster and the
+    feature table as args.json. This is where the deterministic engine stops and the agent
+    step begins -- so the driver's job is to make that boundary explicit, not to pretend it
+    runs the whole way.
+
+    `prepare` writes args.json itself and reads it straight back through
+    `workflow_args.load_args`, so the phase reports a payload that has already been proved
+    complete against its own folder. This used to serialise the returned dict here -- a
+    second writer for one artefact, and neither writer checked what it wrote.
+    """
     from analysis.io.corpus_reader import note_text
     from analysis.io.reader import load_any
     from analysis.run import prepare
-    payload = prepare(ctx.slice, ctx.db_path, os.path.join(ctx.out_dir, "payload"),
-                      limit=_OPENING)
-    path = os.path.join(ctx.out_dir, "args.json")
-    _write(path, json.dumps(payload, indent=2))
+    from analysis.workflow_args import args_path
+    payload = prepare(ctx.slice, ctx.db_path, ctx.out_dir, limit=_OPENING)
     sample = note_text(load_any(ctx.conn, ctx.movements[0], limit=8))
-    return {"pieces": len(payload["feats"]), "path": path,
+    return {"pieces": len(payload["feats"]), "path": args_path(ctx.out_dir),
             "note_lines": len(sample.splitlines())}
 
 
