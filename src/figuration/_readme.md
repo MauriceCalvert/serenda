@@ -16,8 +16,10 @@ where a harmonic frame becomes an arpeggio, a walking bass, a spun cell or a sin
 - `figuration_arpeggio*.py` (broken chord over a walking bass, with its voicing, walk and
   non-stalling line), `figuration_scalar.py`, `figuration_walk*.py`, `figuration_chordal.py`,
   `figuration_pedal.py`, `figuration_bariolage.py`, `figuration_chromatic.py`,
-  `figuration_suspension.py` (durezze e ligature), `figuration_head_descent.py` (the opening
-  announcement), `figuration_inner_fill.py` (the held inner voice of the 846 texture).
+  `figuration_suspension.py` (durezze e ligature), `figuration_inner_fill.py` (the held inner
+  voice of the 846 texture). `figuration_head_descent.py` (the authored opening announcement)
+  was EXCISED 2026-08-04: the intro ruling behind it was revoked, and a fixed opening bar made
+  every device-schedule seed open identically.
 
 **The spun families** — one mined head gesture spun through a harmony, shape and rhythm
 together:

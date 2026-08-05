@@ -566,14 +566,15 @@ minimally with the frozen interfaces preserved. Each is a *narrowing*, not a red
 Operator ear on `prelude_fortspinnung_C_1000` ("passable"): three surface asks, plus one root-cause
 fix the first ask surfaced. All within the frozen interfaces; the round-trip gate stays green.
 
-- **Opening head intro (S1/S2b).** "Diving in with the full descending sequence is too abrupt." A
-  MODEL-AUTHORED framing bar is prepended before the walk's devices -- the symmetric partner of the
-  plagal tag (`_head_intro_spec`, reserved by `_intro_bars()`, symmetric to `_tag_bars`): a bare
-  descending crotchet tetrachord (degrees 1-7-6-5 from the tonic octave -- `C5 B4 A4 G4` in C) over a
-  held tonic, then the spin engages. New figure family `head_descent` (`figuration_head_descent.py`,
-  a metre family; degrees natural so a minor key descends through its natural 6/7, L007). NOT a mined
-  device: bar 1 is reserved from the tiling and never enters a recovered section, so the round-trip is
-  untouched (exactly as the plagal tag). `resolve_total_bars` gains `+ _INTRO_BARS`.
+- ~~**Opening head intro (S1/S2b).**~~ **REVOKED and EXCISED 2026-08-04.** The 2026-07-15 ruling
+  ("diving in with the full descending sequence is too abrupt") prepended a model-authored
+  `head_descent` framing bar before the walk's devices. Its premise -- the old tiled-fifths body
+  that "dove in" -- was replaced by the harmonic-grammar campaign, and the fixed bar held every
+  seed's opening IDENTICAL (identical head, key-only transposition), the leading invariant behind
+  the operator's "every prelude sounds the same, despite rng" (2026-08-04). Excised entirely:
+  `_head_intro_spec`/`_INTRO_FAMILY`, `INTRO_BARS`/`_intro_bars()`, the `figuration_head_descent`
+  family and the span mine's `reserved_bars` are all gone; the piece opens on the walk's first
+  device and every non-cadence bar belongs to a walked device.
 
 - **Descent-break (S4 spin policy).** "6 bars descending in a row is too much; alternate material
   after 3 descending bars (continuing E,A,D)." The spin policy caps a monotonic develop rosalia at
@@ -601,3 +602,56 @@ fix the first ask surfaced. All within the frozen interfaces; the round-trip gat
   source, not patched per instance. The spun_GESTURE held support and the figure seam register-leap /
   narrow-compass seat crash remain **finding 0163** (a separate, pre-existing seating root cause,
   deferred by the operator 2026-07-15).
+
+---
+
+## 15. The cell source — MINED, per genre (operator ruling 2026-08-04)
+
+The operator's report was *"every prelude sounds the same, despite rng"*. The diagnosis, agreed
+before any code: a tune's perceived identity is its **rhythm, its contour and its seat pattern**,
+and across seeds this model held all three FIXED — the authored intro bar (§14, now excised), the
+figure family, and above all the cell RHYTHM. The cell came from
+`subject_generator.spun_cell.generate_subject_cell`, which at prelude speed (`_PRELUDE_SPEED`
+= 1/16) can enumerate only uniform `[1/16]*n` running patterns. **One rhythm identity for every
+seed of every prelude.** RNG varied contour and harmonic detail — precisely the properties a
+listener does not use to identify a tune.
+
+**The 2026-07-13 cell law is RESCOPED, not revoked.** It binds SUBJECT material: an imitative
+piece's subject must still come from the generator, never a raw mined head. A prelude cell is not
+a subject — it is a **FIGURE**, harmony-master and tiled — so its canonical source is its slice's
+own mined cell vocabulary. Every doc stating the old law was corrected in the same commit
+(`spun_cell.py`, `fortspinnung.py`, `periodic.py`, `periodic_arioso.py`,
+`head_from_subject.py`, `fortspinnung_circle_of_fifths.md`; `laws.md` never stated it).
+
+**The source is a per-genre property, deliberately.** `brief.cell_source` (genre YAML, default
+`subject_generator` so a silent genre is unchanged) selects; `composition_model.device_schedule_cells.draw_cell`
+dispatches. `device_schedule_model` is SHARED — `invention_schedule` runs it and its cell IS a
+subject — so repointing both paths would have implemented the ruling's *generalisation* rather
+than the ruling. An unknown value throws naming both legal ones; falling through to a default is
+how a path silently keeps a stale source through a rescope.
+
+**The vocabulary** is mined by engine **phase 12** (`analysis.device.extract_cell_vocab`) into
+`data/mined/<slice>/cell_vocabulary.yaml`, promoted beside the slice's schedule grammar as
+`<schedule_type>_cells.yaml`. One cell per source movement: the modal bar-figure it demonstrably
+TILES, so a drawn cell is spin-capable **by provenance** rather than by construction.
+
+**What the invariant actually is — measured, and not what the first draft assumed.** Keying the
+recurring bar-cell on its exact diatonic intervals admits **0 of 96 preludes**, because Bach holds
+the figure's rhythm and CONTOUR while its intervals follow the chord: BWV 846 bar 1 is G-C-E and
+bar 2 is A-D-F, one figure over two harmonies. Keyed on (rhythm, contour signs) the same movement
+reads **32 of its 35 bars**. So the bucket is rhythm + up/down pattern, and the emitted intervals
+are the MODAL real bar inside it — an actual Bach statement, never an average of several. A second
+measured correction: the admission floor is a bar COUNT (8, the engine's own `_MIN_TOTAL_BARS`),
+not a coverage ratio — a 30% ratio turned out to be a LENGTH filter, failing all five movements
+over 120 bars and 16 of 17 in the 60–120 band.
+
+**The gates the ruling kept, at draw time:** seatability (the `seats` callable, #0163) and
+interest — but `no_repeat` ONLY. The enumeration-tuned tonic-cap and characteristic-leap
+heuristics do not apply, because a mined cell is pre-judged by provenance exactly as #0027 ruled
+for curated gestures. A metre gate keeps out a cell whose statement does not divide the composing
+bar, which tiling would truncate every bar.
+
+**Result:** the re-mined prelude slice offers **15 drawable cells at 4/4 carrying TEN distinct
+rhythms**, against the generator's one. Five seeds compose fault-clean and differ in note count
+(326–859), stepwise share (0.24–0.76) and cell currency (crotchet to semiquaver). The ear is the
+gate, and it is the operator's.

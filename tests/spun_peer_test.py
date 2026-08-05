@@ -81,6 +81,93 @@ def check_peer_never_parallels_a_moving_figure_above():
     assert _no_parallel(fig, notes), "a sustained peer under a moving high figure must not parallel it"
 
 
+# --- The functional bass: the peer states the ROOT on the downbeat (2026-08-05) ---
+
+def check_peer_states_the_root_on_the_downbeat_when_it_is_the_bass():
+    """The fix for the inverted-harmony defect: the lowest voice must state the planned root at
+    the bar head. `base_pos` is the peer's ROOT seat, so a root position is any octave of it.
+
+    Falsifiable: the peer's previous note is left at None so it opens from the seat, and the
+    figure sits high and still. Before the root term the ranking chose on (consonance, clear,
+    step, contrary) alone and took whichever chord tone voice-led best; it is the root now."""
+    fig = _const_fig(Fraction(0), Fraction(1), 84)          # high, still -> peer is the bass
+    notes = _run_peer(fig, fig_is_upper=True, base_pos=-8, bar_start=Fraction(0),
+                      bar_end=Fraction(1))
+    downbeat_pos = notes[0][2] - 60                          # _pm is +60, so midi -> position
+    assert (downbeat_pos - (-8)) % 7 == 0, (
+        f"the bass must open the bar on a root position (any octave of base_pos=-8); "
+        f"got position {downbeat_pos}")
+
+
+def check_the_downbeat_bass_takes_the_root_NEAREST_ITS_SEAT():
+    """The register half, and the fault the root term alone spawned: among octaves of the root
+    the bass must take the one nearest `base_pos` -- its own seat for this bar -- not the one
+    nearest its previous note.
+
+    The fixture isolates the seat key and nothing else. `prev_pos=4` puts BOTH the seat root (0)
+    and the octave above it (7) inside the +-5 candidate window; the figure at midi 87 is a minor
+    third above position 0 and a minor sixth above position 7, so the two are EQUALLY consonant
+    and equally clear -- every key above `seat` ties. Distance to `prev` prefers 7 (3 against 4);
+    distance to the seat prefers 0.
+
+    Falsifiable: ranking roots by `step` returns 7, which is the measured regression (bars whose
+    lower voice sits at G3 or above went 4.1% -> 23.9%). Ranking by `seat` returns 0."""
+    from figuration.figuration_spun_peer import _ranked_peer_positions
+    from figuration.figuration_spun_vertical import _consonance_rank
+    assert _consonance_rank(87 - _pm(0)) == _consonance_rank(87 - _pm(7)) == 0, (
+        "the fixture must make the two roots equally consonant, or it tests consonance")
+    ranked = _ranked_peer_positions(
+        fig_midi=87, clear_midi=87, base_pos=0, fig_is_upper=True,
+        prev_pos=4, fig_dir=0, is_strong=True, is_downbeat=True,
+        inst_low=0, inst_high=127, pos_midi=_pm)
+    assert 0 in ranked and 7 in ranked, f"both roots must be candidates; got {ranked}"
+    assert ranked[0] == 0, (
+        f"the downbeat bass must take the root at its SEAT (0), not the octave nearest its "
+        f"previous note (7); got {ranked[0]} (ranked {ranked[:5]})")
+
+
+def check_the_root_preference_is_downbeat_only():
+    """It must not flatten the counter-line into a root drone -- the rest of the bar stays the
+    free moving peer. Falsifiable: applying the term to every onset would return one repeated
+    root position across the whole running bar."""
+    fig = _const_fig(Fraction(0), Fraction(1), 84)
+    notes = _run_peer(fig, fig_is_upper=True, base_pos=-8, bar_start=Fraction(0),
+                      bar_end=Fraction(1))
+    interior = {m for (_o, _d, m, _g) in notes[1:]}
+    assert len(interior) > 1, (
+        f"the peer after the downbeat must still move; got a single pitch {interior}")
+
+
+def check_the_root_preference_never_admits_a_strong_beat_clash():
+    """The root term sits UNDER consonance, so it can never buy a bass note by admitting a
+    dissonance the texture rule forbids. Falsifiable: ranking root ABOVE consonance would return
+    a root that is a 2nd/7th against this figure rather than the consonant alternative."""
+    from figuration.figuration_spun_peer import _ranked_peer_positions
+    from figuration.figuration_spun_vertical import _consonance_rank
+    fig_midi = _pm(0)                                        # figure on the root, one octave up
+    ranked = _ranked_peer_positions(
+        fig_midi=fig_midi, clear_midi=fig_midi, base_pos=-7, fig_is_upper=True,
+        prev_pos=None, fig_dir=0, is_strong=True, is_downbeat=True,
+        inst_low=0, inst_high=127, pos_midi=_pm)
+    best = ranked[0]
+    assert _consonance_rank(fig_midi - _pm(best)) == 0, (
+        f"the downbeat bass must still be consonant against the figure; position {best} is not")
+
+
+def check_the_peer_is_not_forced_to_the_root_when_it_is_the_upper_voice():
+    """The rule is about the BASS. When the figure is bass-led the peer is above it and keeps its
+    free counter-line ranking. Falsifiable: keying the term on the downbeat alone, without the
+    voice test, would pin the upper peer to a root too."""
+    from figuration.figuration_spun_peer import _ranked_peer_positions
+    lower = _ranked_peer_positions(
+        fig_midi=_pm(-14), clear_midi=_pm(-14), base_pos=0, fig_is_upper=False,
+        prev_pos=3, fig_dir=1, is_strong=True, is_downbeat=True,
+        inst_low=0, inst_high=127, pos_midi=_pm)
+    assert lower, "the upper peer must still rank candidates"
+    assert (lower[0] - 0) % 7 != 0 or lower[0] == 3, (
+        "an upper peer must be ranked by its own melodic keys, not pinned to a root")
+
+
 def check_first_parallel_free_rejects_a_paralleling_candidate():
     # negative / falsifier: the peer sustains D5 (74) over a figure whose last 16th before the attack
     # is G3 (55) -> F3 (53). Landing on C5 (72) is a parallel 12th (fifth); _first_parallel_free must

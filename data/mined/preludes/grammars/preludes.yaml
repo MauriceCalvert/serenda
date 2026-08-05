@@ -40,10 +40,10 @@ schedule:
 #   D.sequence.down     3   median of 169 episode runs (3..10 bars)
 #   D.sequence.up       3   median of 97 episode runs (3..9 bars)
 #   D.solo              1   median of 101 episode runs (1..28 bars)
-#   D.trade            31   GROUND: median residual over 96/96 member paths (2..202 bars)
+#   D.trade            32   GROUND: median residual over 96/96 member paths (3..203 bars)
 #   D.close             -   NOT MINED: its detector reports a point, not a duration (all 96 runs are 1..2 bars by construction) -- base_recipes stands
 #   D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 64 runs are 1..2 bars by construction) -- base_recipes stands
-  span_bars: {D.trade: 31, D.sequence.down: 3, D.sequence.up: 3, D.modulate: 2, D.pedal: 2, D.solo: 1}
+  span_bars: {D.trade: 32, D.sequence.down: 3, D.sequence.up: 3, D.modulate: 2, D.pedal: 2, D.solo: 1}
 # members[] -- each piece's device PATH, for the lambda fidelity dial
 # (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).
 members:

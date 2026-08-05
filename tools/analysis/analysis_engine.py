@@ -489,7 +489,7 @@ def phase_10_grammar(ctx: Context) -> dict:
     separate, deliberate operator act with a diff to look at.
 
     The mine also measures each device's SPAN (`extract_span_bars`), which needs the composer's
-    authored fallback spans and its reserved opening head to solve the ground device's residual.
+    authored fallback spans to solve the ground device's residual.
     Nothing under src/analysis imports src/device_schedule or src/composition_model, so the
     ENTRY POINTS hand them down -- from `mine_inputs()`, the one map both this phase and
     `extract_type_grammars_cli` splat, so a new composer-side argument cannot reach one and miss
@@ -513,6 +513,27 @@ def phase_10_grammar(ctx: Context) -> dict:
                             slice_name=ctx.slice.name)
     return {"pieces": len(pieces), "relations": relations,
             "grammars": str(out_dir), "types": summary}
+
+
+def phase_12_cells(ctx: Context) -> dict:
+    """MINE each source movement's INVARIANT CELL -- its identity-bearing rhythm + contour
+    (+ seat evidence) -- into the slice's `cell_vocabulary.yaml`.
+
+    The vocabulary the composer's cell draw consumes (operator ruling 2026-08-04: a
+    prelude cell is a FIGURE from the slice's mined vocabulary, not a generated subject).
+    Same rule as phases 10/11: into `data/mined/<slice>/` only; promoting a vocabulary
+    into `data/grammars/` stays a deliberate operator act.
+    """
+    import json as _json
+
+    from analysis.device.extract_cell_vocab import emit, mine_slice_cells
+    from analysis.io.corpus_provenance import stamp_of, to_json
+    vocab = mine_slice_cells(ctx.conn, list(ctx.movements))
+    stamp = _json.dumps(to_json(stamp_of(ctx.conn, os.path.basename(ctx.db_path))))
+    path = _write(os.path.join(ctx.out_dir, "cell_vocabulary.yaml"),
+                  emit(ctx.slice.name, vocab, stamp_json=stamp))
+    return {"pieces": len(ctx.movements), "cells": len(vocab.cells),
+            "excluded": dict(sorted(vocab.excluded.items())), "path": path}
 
 
 def phase_11_figure(ctx: Context) -> dict:
@@ -560,6 +581,7 @@ PHASES: tuple[Phase, ...] = (
     Phase(9, "decorate", phase_9_decorate),
     Phase(10, "grammar", phase_10_grammar),
     Phase(11, "figure", phase_11_figure),
+    Phase(12, "cells", phase_12_cells),
 )
 _OPENING = 128          # notes of a movement's opening the feature/payload legs read
 _DECORATED = "decorated"    # phase 9's .txt set, phase 11's input

@@ -1,12 +1,23 @@
 """Generate the invariant spun cell via the SUBJECT GENERATOR (build step 9 B2 fix).
 
-LAW (operator 2026-07-13): a piece's subject/cell MUST come from the subject
-generator with the appropriate filters -- never the raw mined head-gesture pool
-(choose_head), which is dull openings with no notion that a subject must SPIN. This
-uses the kopfmotiv search: the head-motif producer whose parameterised interest
-filters (NO-REPEAT + characteristic-leap) reject the repeated-pitch, broken-rhythm
-openings the raw pool served, over a RUNNING rhythm archetype (a spinning figure).
-The top-ranked filtered kopfmotiv becomes the GestureCell the arch spins.
+LAW (operator 2026-07-13, RESCOPED 2026-08-04): an imitative piece's SUBJECT/cell MUST
+come from the subject generator with the appropriate filters -- never the raw mined
+head-gesture pool (choose_head), which is dull openings with no notion that a subject
+must SPIN. This uses the kopfmotiv search: the head-motif producer whose parameterised
+interest filters (NO-REPEAT + characteristic-leap) reject the repeated-pitch,
+broken-rhythm openings the raw pool served, over a RUNNING rhythm archetype (a spinning
+figure). The top-ranked filtered kopfmotiv becomes the GestureCell the Form spins.
+
+**The 2026-08-04 rescope, and why this module is no longer the prelude's source.** The
+law now binds SUBJECT material only. A prelude cell is a FIGURE -- harmony-master, tiled
+-- and its canonical source is its slice's own mined cell vocabulary
+(`composition_model.device_schedule_cells`, drawn per genre via `brief.cell_source`).
+The measured reason this path lost that seat: at prelude speed `_PRELUDE_SPEED` admits
+only uniform `[1/16]*n` running patterns, so every seed of every prelude carried ONE
+rhythm identity -- the leading invariant behind the operator's "every prelude sounds the
+same, despite rng". The re-mined prelude slice states ten distinct rhythms at 4/4. This
+is a scope correction, not a demotion: for a subject, generated-and-filtered still beats
+mined, and the imitative genres are unchanged.
 """
 import random
 from fractions import Fraction

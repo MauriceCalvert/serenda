@@ -13,7 +13,7 @@ Produced whole, or not at all, by one fail-fast run:
 tools\analyse.cmd --genre invention --name inventions
 ```
 
-Eleven phases in order, from the **main checkout** (the corpus DBs are gitignored and live
+Twelve phases in order, from the **main checkout** (the corpus DBs are gitignored and live
 only there). Re-running a slice overwrites its folder; there is no partial update.
 
 ## What each phase leaves behind
@@ -34,6 +34,7 @@ only there). Re-running a slice overwrites its folder; there is no partial updat
 | `grammars/<slice>.yaml` | 10 | The mined **device-schedule grammar**: a length knob `R`, START/END bigram counts over the device alphabet, per-device `span_bars` (how many bars each device runs), and `members[]` — each movement's own device path, for the fidelity dial. Composition reads `data/grammars/device_schedule/`; promoting one there is a separate, deliberate act. |
 | `figure_recipes.yaml` | 11 | How each figure is **realised**: currency mix, contour, notes per run, axis interval. Only parameters free of the figure's own shape-predicate are mined. Not the live `base_recipes.yaml`. |
 | `figure_recipes.evidence.json` | 11 | The acceptance evidence behind those recipes — n, self-keep recall, the confusion matrix against every other figure, and global coverage. |
+| `cell_vocabulary.yaml` | 12 | Each source movement's **invariant cell** — the bar figure it demonstrably TILES, as its rhythm, its modal real contour, and the scale degrees the source anchored it on — plus the exclusion ledger (a through-composed movement contributes nothing, and says so). The vocabulary a `cell_source: mined` genre draws its figure from; promoting one to `data/grammars/device_schedule/<type>_cells.yaml` is a separate, deliberate act. |
 | `<kind>_dossier.md` | workflows | The prose dossier from the `opening`/`form` workflow, rendered and contract-validated by `tools/analysis/dossier.py`. A dossier is analysis DATA and lives here (operator ruling 2026-08-04), never under `docs/`. |
 | `<kind>_result.json` | workflows | That workflow's structured return, validated against `src/analysis/contract/`. |
 

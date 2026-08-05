@@ -105,20 +105,19 @@ def check_key_journey_steps_at_modulate():
 
 
 def check_total_bars_is_sum_of_span_bars():
-    # length is EMERGENT: total bars == sum of each walked device's span (S1.2) PLUS the one
-    # model-authored framing bar (the opening head), floored. The piece ends on the walk's final
-    # PAC -- there is no trailing tag. The span read here is `span_bars_of`, the SAME resolver the
-    # model uses -- the slice's own mined length where it has one, else the shared base recipe --
-    # so this falsifies any path where length ignores the spans, the intro bar, or a slice's mine.
-    from composition_model.device_schedule_geometry import (
-        INTRO_BARS, plan_devices, span_bars_of)
+    # length is EMERGENT: total bars == sum of each walked device's span (S1.2), floored. The
+    # piece ends on the walk's final PAC -- there is no trailing tag and no authored opening bar
+    # (the head-descent intro was excised, operator ruling 2026-08-04). The span read here is
+    # `span_bars_of`, the SAME resolver the model uses -- the slice's own mined length where it
+    # has one, else the shared base recipe -- so this falsifies any path where length ignores
+    # the spans or a slice's mine.
+    from composition_model.device_schedule_geometry import plan_devices, span_bars_of
     from composition_model.device_schedule_model import _MIN_TOTAL_BARS
     r = _compose()
     model = get_model("device_schedule")
     chain = plan_devices(brief=r.brief)
     bars_of = span_bars_of(brief=r.brief)
-    expected = max(_MIN_TOTAL_BARS + INTRO_BARS,
-                   sum(bars_of(d) for d in chain) + INTRO_BARS)
+    expected = max(_MIN_TOTAL_BARS, sum(bars_of(d) for d in chain))
     assert model.resolve_total_bars(brief=r.brief, requested=None) == expected
 
 

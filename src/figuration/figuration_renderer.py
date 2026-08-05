@@ -38,7 +38,6 @@ from figuration.figuration_arpeggio import _render_arpeggio_span
 from figuration.figuration_bariolage import _render_bariolage_span
 from figuration.figuration_chordal import _render_chordal_span
 from figuration.figuration_chromatic import _render_chromatic_span
-from figuration.figuration_head_descent import _render_head_descent_span
 from figuration.figuration_pedal import _render_pedal_span
 from figuration.figuration_scalar import _render_scalar_span
 from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
@@ -83,9 +82,6 @@ _FIGURE_FAMILIES = {
 _METRE_FAMILIES = {
     "arpeggio": _render_arpeggio_span,
     "pedal": _render_pedal_span,
-    # head_descent needs the metre to size its per-beat crotchets (the descending-tetrachord
-    # opening announcement, operator ear 2026-07-15).
-    "head_descent": _render_head_descent_span,
 }
 # The families that consume the cross-span SEAM CARRY: metre-aware like the above, plus the
 # previous span's close, so a span's opening bar is parallel-vetoed against it (finding 0177).

@@ -69,12 +69,12 @@ def check_compact_cell_seats_on_the_same_narrow_compass():
 
 
 def check_a_cell_less_span_is_skipped_by_the_gate():
-    """A spec with no ``spun_cell`` (the head-descent intro) does not use this seat and is
-    ignored: with only a cell-less span present, even an over-reaching cell passes vacuously.
+    """A spec with no ``spun_cell`` (a pedal block, a cadence frame) does not use this seat and
+    is ignored: with only a cell-less span present, even an over-reaching cell passes vacuously.
     Falsifiable: a gate that seat-checked cell-less specs would reject here."""
-    intro = a_figuration_spec(start_bar=1, bars=1)                 # spun_cell defaults to None
+    cell_less = a_figuration_spec(start_bar=1, bars=1)             # spun_cell defaults to None
     ok = cell_seats_spans(
-        cell=_OVER_REACH, figurations=[intro], harmonic_grid=a_grid(),
+        cell=_OVER_REACH, figurations=[cell_less], harmonic_grid=a_grid(),
         scoring=_narrow_fig_scoring(), bar_length=_BAR)
     assert ok is True, "with no spun span to seat, the gate has nothing to reject"
 

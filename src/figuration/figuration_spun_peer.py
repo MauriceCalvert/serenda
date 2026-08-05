@@ -78,7 +78,7 @@ def _fig_dir_at(*, fig_notes: list[RawNote], onset: Fraction, prev_onset: "Fract
 
 def _ranked_peer_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
-    prev_pos: int | None, fig_dir: int, is_strong: bool,
+    prev_pos: int | None, fig_dir: int, is_strong: bool, is_downbeat: bool,
     inst_low: int, inst_high: int, pos_midi: PosMidi,
 ) -> list[int]:
     """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
@@ -92,7 +92,23 @@ def _ranked_peer_positions(
     figure (a strong-beat clash is a real dissonance), so consonance dominates. On a WEAK 8th,
     voice-leading dominates and consonance is only a tiebreak -- a stepwise PASSING TONE between two
     consonances is admitted (idiomatic). Among equal moves the peer prefers CONTRARY motion to the
-    figure then actually moving. A005: pure function of the grid."""
+    figure then actually moving. A005: pure function of the grid.
+
+    **On the BAR'S DOWNBEAT, when the peer is the LOWER voice, it states the chord's ROOT IN ITS
+    OWN REGISTER** -- the functional bass, added 2026-08-05 (campaign section 5.15). This ranking had no
+    root term at all, so the bass took whichever chord tone voice-led most smoothly and the
+    engine's harmony was heard permanently inverted: the lowest sounding voice stated the planned
+    root on 1.7% of bars, which is Bob's blind "functional support is absent throughout, which is
+    why no interior arrival is audible".
+
+    Two keys, in this order, and the second exists because the first alone spawned a fault. `root`
+    sits UNDER the two safety keys (a consonant strong beat, clear of the figure) and over the
+    melodic tie-breaks, so it can never buy a bass note by admitting a strong-beat clash. `seat`
+    then picks WHICH octave of that root: the one nearest `base_pos`, the bass's own seat for this
+    bar. Ranking roots by distance to the PREVIOUS note instead let the line climb to whichever
+    octave voice-led most cheaply and stay there -- the right pitch class in the wrong register,
+    measured at 4.1% -> 23.9% of bars sitting at G3 or above. Both apply to the downbeat ONLY,
+    leaving the rest of the bar the free counter-line it was."""
     prev: int = prev_pos if prev_pos is not None else base_pos
     cands: list[tuple[int, int]] = []
     for pos in range(prev - _PEER_MAX_STEP, prev + _PEER_MAX_STEP + 1):
@@ -110,10 +126,15 @@ def _ranked_peer_positions(
     def peer_dir(pos: int) -> int:
         return (pos > prev) - (pos < prev)
 
+    # The peer is the BASS exactly when the figure is the upper voice. `base_pos` is the peer's
+    # ROOT seat (`figuration_spun_seat._bar_bases`), so a root position is any octave of it.
+    peer_is_bass: bool = fig_is_upper
+
     def key(ps: tuple[int, int]) -> tuple:
         pos, cons = ps
         step: int = abs(pos - prev)
         contrary: int = 0 if (fig_dir != 0 and peer_dir(pos) == -fig_dir) else 1
+        root: int = 0 if (pos - base_pos) % 7 == 0 else 1
         # Clear of the figure's bar EXTREME by the ruled gap, not merely above/below it (#0264).
         # Every peer note sustains to the next peer onset -- an 8th over a 16th figure -- so a
         # peer sitting just past the extreme is the sustained collision the ear rejected, not a
@@ -121,6 +142,15 @@ def _ranked_peer_positions(
         # texture's job (a consonant strong beat, a stepwise weak one) still comes first.
         clear: int = 0 if clears_the_figure(
             midi=pos_midi(pos), clear_midi=clear_midi, fig_is_upper=fig_is_upper) else 1
+        if is_downbeat and peer_is_bass:
+            # `seat` before `step`: state the root NEAREST THE REGISTER SEAT, not the one nearest
+            # the previous note. `base_pos` is the bass's own seat for this bar's chord, chosen in
+            # this voice's compass, so it IS the register authority; ranking roots by distance to
+            # `prev` instead let the bass climb to whichever octave of the root voice-led most
+            # cheaply and sit there (measured 2026-08-05: bars whose lower voice sits at G3 or
+            # above went 4.1% -> 23.9%, and Bob named it blind in four of five seeds).
+            seat: int = abs(pos - base_pos)
+            return (cons, clear, root, seat, step, contrary)   # the functional bass: ROOT, in register
         if is_strong:
             return (cons, clear, step, contrary)       # strong beat: a consonant chord tone, clear
         melodic: int = 0 if 1 <= step <= 2 else 1      # weak 8th: prefer a real 2nd/3rd step
@@ -142,8 +172,10 @@ def spin_bar_peer(
     (0..7) bar stays 8ths. Every candidate is parallel-vetoed by the checker's OWN D013 authority
     (find_pair_parallels, sustain-aware, _first_parallel_free) -- the SAME single source of truth
     every other generator uses (L017), so a sustained note over the moving figure cannot slide into
-    hidden octaves/fifths. Strong beats land on chord tones consonant with the figure; weak 8ths
-    admit stepwise passing tones; the line never crosses the figure. Returns the notes + last pos."""
+    hidden octaves/fifths. The DOWNBEAT states the chord's ROOT when the peer is the lower voice
+    (the functional bass, 2026-08-05); other strong beats land on chord tones consonant with the
+    figure; weak 8ths admit stepwise passing tones; the line never crosses the figure. Returns the
+    notes + last pos."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     clear_midi: int = figure_clear_midi(fig_notes=fig_notes, fig_is_upper=fig_is_upper)
@@ -156,7 +188,7 @@ def spin_bar_peer(
             fig_midi=_fig_sounding(fig_notes=fig_notes, onset=onset), clear_midi=clear_midi,
             base_pos=peer_base_pos, fig_is_upper=fig_is_upper, prev_pos=prev,
             fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
-            is_strong=is_strong_beat_onset(onset, metre),
+            is_strong=is_strong_beat_onset(onset, metre), is_downbeat=(j == 0),
             inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,

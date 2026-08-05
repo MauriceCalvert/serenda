@@ -18,7 +18,7 @@ walked devices end to end as a PARTITION. The two readings therefore need differ
     Not the min-max envelope: `D.sequence.down` in 1367 is detected from bar 3 to bar 47, and
     every one of its actual runs is 3 to 5 bars long.
   * the GROUND's span is the median RESIDUAL -- what is left of a member's own bar count once
-    its path's episodes and the reserved opening head are removed. Under a partition model the
+    its path's episodes are removed. Under a partition model the
     ground device is definitionally what the episodes do not take, and the calibration is
     falsifiable on its own terms: applied to each member's own device path it must reproduce
     that member's own bar count, and the residual spread is reported rather than smoothed.
@@ -97,17 +97,17 @@ def _ground(cover: dict[str, list[float]]) -> "str | None":
 
 def _residuals(
     *, members: list[dict], spans: dict[str, int], ground: str,
-    base_spans: dict[str, int], reserved_bars: int,
+    base_spans: dict[str, int],
 ) -> list[int]:
-    """Per member, the bars its path leaves for the ground once the episodes and the reserved
-    opening head are taken. Non-positive residuals are DROPPED, not clamped: a member whose
-    episodes already over-fill it says the episode spans are wrong for that piece, and averaging
-    a clamped 1 into the median would hide exactly that."""
+    """Per member, the bars its path leaves for the ground once the episodes are taken.
+    Non-positive residuals are DROPPED, not clamped: a member whose episodes already
+    over-fill it says the episode spans are wrong for that piece, and averaging a clamped 1
+    into the median would hide exactly that."""
     out: list[int] = []
     for m in members:
         taken: int = sum(
             spans.get(d, base_spans[d]) for d in m["path"] if d != ground)
-        left: int = int(m["bars"]) - reserved_bars - taken
+        left: int = int(m["bars"]) - taken
         if left > 0:
             out.append(left)
     return out
@@ -115,13 +115,11 @@ def _residuals(
 
 def mine(
     *, pieces: list[dict], members: list[dict], base_spans: dict[str, int],
-    reserved_bars: int,
 ) -> SpanMine:
     """Mine the slice's per-device spans from its discovery + its members' bar counts.
 
     `base_spans` is the authored fallback (`base_recipes.yaml`) -- read here only to price the
-    devices this pass declines to mine when solving the ground's residual, never emitted.
-    `reserved_bars` is what the model authors outside the walk (the opening head)."""
+    devices this pass declines to mine when solving the ground's residual, never emitted."""
     bars_of: dict[int, int] = {int(m["piece_id"]): int(m["bars"]) for m in members}
     runs: dict[str, list[int]] = _by_device(
         pieces, lambda d, p: run_lengths(d.get("bars", "")) if int(p["piece_id"]) in bars_of
@@ -137,7 +135,7 @@ def mine(
         f"({min(runs[name])}..{max(runs[name])} bars)" for name in sorted(spans)]
     if ground is not None:
         res: list[int] = _residuals(members=members, spans=spans, ground=ground,
-                                    base_spans=base_spans, reserved_bars=reserved_bars)
+                                    base_spans=base_spans)
         # No member with room left is not an error and not a length either: the ground is
         # DECLINED exactly as a point-marker device is, and keeps its base recipe. Inventing a
         # span from clamped residuals would publish the clamp as the measurement.
@@ -147,8 +145,7 @@ def mine(
             f"#   {ground:<17} {spans[ground]:>3}   GROUND: median residual over "
             f"{len(res)}/{len(members)} member paths ({min(res)}..{max(res)} bars)" if res else
             f"#   {ground:<17}   -   GROUND, NOT MINED: not one of the {len(members)} member "
-            f"paths leaves it a bar once its episodes and the reserved head are taken -- "
-            f"base_recipes stands")
+            f"paths leaves it a bar once its episodes are taken -- base_recipes stands")
     for name in sorted(POINT_MARKER_DEVICES & set(runs)):
         report.append(
             f"#   {name:<17}   -   NOT MINED: its detector reports a point, not a duration "
