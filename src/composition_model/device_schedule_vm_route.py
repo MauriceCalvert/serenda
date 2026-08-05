@@ -1,7 +1,8 @@
 """The recipe-driven-realizer routing seam for the device-schedule model (recipe_driven_realizer.md S9).
 
 `render_body` renders each figuration span through EITHER the legacy figure engine OR the mined-grammar
-realizer, chosen by `brief.realizer` (the one big knob, D016). This module owns that choice so the
+realizer, chosen by `brief.realizer` (the one big knob, D016). This module owns that choice, and with
+it WHICH slice's mined figure overlay conditions the realised figures (`_overlay_path`), so the
 model stays small (M008): it builds the VM `ResolvedPlan` from the frozen figurations (a deterministic
 re-derivation, no new FigurationSpec field -- P4) and routes each VM-eligible span through
 `realize_span`, threading the seam carry. Every other span stays on `render_figuration` -- which now
@@ -12,6 +13,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 from pathlib import Path
+
+import yaml
 
 from common.domain import FigurationSpec, FormalPlan, Note, ResolvedBrief, Scoring
 from figuration.figuration_renderer import render_figuration
@@ -26,15 +29,41 @@ from tracer import Tracer
 _GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
 _BASE_RECIPES_PATH: Path = _GRAMMARS_DIR / "base_recipes.yaml"
 _FIGURE_RECIPES_PATH: Path = _GRAMMARS_DIR / "figure_recipes.yaml"
-_MINED_RECIPES_CACHE: "dict[str, MinedFigureRecipe] | None" = None
+# Keyed by the RESOLVED overlay path, not by slice: two slices that both fall back to the shared
+# file share one entry, and the key names the file whose numbers are in the value.
+_MINED_RECIPES_CACHE: "dict[str, dict[str, MinedFigureRecipe]]" = {}
 
 
-def _mined_recipes() -> "dict[str, MinedFigureRecipe]":
-    """The mined figure recipes (base binding + mined overlay), loaded once per process."""
-    global _MINED_RECIPES_CACHE
-    if _MINED_RECIPES_CACHE is None:
-        _MINED_RECIPES_CACHE = load_recipes(base_path=_BASE_RECIPES_PATH, mined_path=_FIGURE_RECIPES_PATH)
-    return _MINED_RECIPES_CACHE
+def _overlay_path(*, schedule_type: str) -> Path:
+    """WHICH mined overlay conditions this slice's figures: its own, else the shared fallback.
+
+    The same per-slice contract as ``span_bars`` (device_schedule_geometry.span_bars_of): a slice
+    that has been figure-mined states the overlay in its own grammar and it wins; a slice that has
+    not keeps the shared ``figure_recipes.yaml`` and composes exactly as before. The shared file is
+    NOT authored -- it is the wtc_prelude workset's mine -- so this is not base-vs-override but
+    this-slice's-measurement vs another-slice's, which is why a slice's `figures:` replaces it
+    ENTIRE rather than per figure (mixing two slices inside one piece is the collision the
+    five-way classifier was deleted for). A slice with no grammar file at all (schedule_type "")
+    also takes the shared file: every non-device_schedule genre is inert here anyway.
+    """
+    if not schedule_type:
+        return _FIGURE_RECIPES_PATH
+    slice_path: Path = _GRAMMARS_DIR / f"{schedule_type}.yaml"
+    assert slice_path.is_file(), (
+        f"device-schedule grammar not found: {slice_path} (schedule_type={schedule_type!r}); "
+        f"known: {sorted(p.stem for p in _GRAMMARS_DIR.glob('*.yaml'))}")
+    data = yaml.safe_load(slice_path.read_text(encoding="utf-8"))
+    assert isinstance(data, dict), f"{slice_path}: top level must be a mapping"
+    return slice_path if "figures" in data else _FIGURE_RECIPES_PATH
+
+
+def _mined_recipes(*, schedule_type: str) -> "dict[str, MinedFigureRecipe]":
+    """The mined figure recipes (base binding + this slice's overlay), loaded once per file."""
+    path: Path = _overlay_path(schedule_type=schedule_type)
+    key: str = str(path)
+    if key not in _MINED_RECIPES_CACHE:
+        _MINED_RECIPES_CACHE[key] = load_recipes(base_path=_BASE_RECIPES_PATH, mined_path=path)
+    return _MINED_RECIPES_CACHE[key]
 
 
 def resolved_plan(*, brief: ResolvedBrief, plan: FormalPlan) -> "ResolvedPlan | None":
@@ -42,7 +71,8 @@ def resolved_plan(*, brief: ResolvedBrief, plan: FormalPlan) -> "ResolvedPlan | 
     if brief.realizer != "vm":
         return None
     return build_resolved_plan(
-        figurations=tuple(plan.figurations), recipes=_mined_recipes(),
+        figurations=tuple(plan.figurations),
+        recipes=_mined_recipes(schedule_type=brief.schedule_type),
         base_subdivision=brief.base_subdivision,
     )
 

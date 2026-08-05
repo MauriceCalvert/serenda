@@ -1,0 +1,126 @@
+"""WHERE the piece's textural climax and its terminal liquidation sit -- the mined placement laws
+of the invention slice's arc.
+
+The inventions state their intensity peak as a TEXTURE event inside the unbroken span, never as
+a cadence, and the dossier is explicit that the placement, not the device, is the reusable part:
+*"PLACE the intensity peak at or just after the tonal far point using one of three interchangeable
+devices -- a stretto pile-up of entries, a diminution wave (currency halves), or a raw density
+surge"*, and *"the devices themselves are generic; the placement contract is the reusable law"*
+(the 2026-08-04 inventions form dossier, textural-climax panel, grounded in 9 b25-32, 18 b13-16,
+13 b29-32, 1357 b21-24, 1358 b9-11, 1362 b13-16, 16 b13-16, 1353 b29-32).
+
+That dossier is NO LONGER IN THE TREE: #0277 bounded the analysis result and removed the prose
+and profiles from `data/mined/<slice>/`, so the quotations and bar ranges in this module are the
+surviving record of the measurements the placement law rests on, not a pointer to a live file.
+They are reproduced here verbatim rather than cited, so re-deriving the law does not require the
+deleted artefact -- and so a future re-mine can be checked against what this one actually said.
+
+This module answers only the WHERE. It names the walked device block that carries the far point;
+the caller decides what to do there. Pure and deterministic (A005): a function of the key journey
+and the block tiling, no RNG.
+
+Diminution is the one climax device of the three that this engine can currently state, and the
+only cell transform the slice's dossier grounds -- melodic INVERSION and retrograde appear nowhere
+in it (its "inversion" is always hand-role inversion or invertible counterpoint, both of which are
+D.trade), so binding those as develop modes would author a recipe the corpus does not carry.
+"""
+from __future__ import annotations
+
+from planner.key_planner import key_at_bar, tonic_midi_class
+
+# The climax panel's mined length. Every grounded instance runs 3-8 bars and 4 is the clear mode
+# (18 b13-16, 13 b29-32, 1357 b21-24, 1362 b13-16, 16 b13-16, 1353 b29-32; 9 b25-32 is the long
+# outlier and 1358 b9-11 the short one). A device block longer than this is not a climax PANEL --
+# it is the piece's ground, and halving its currency for nineteen bars would state a new prevailing
+# speed rather than a wave. Such a block is declined and the piece keeps its uniform currency,
+# which is what 7 of the 15 do.
+CLIMAX_MAX_BARS: int = 6
+
+# The climax must END by this fraction of the span. The mined instances put its end at 0.750
+# (1357 b24/32) at the very latest, then 0.727 (1362), 0.696 (16), 0.615 (13), 0.516 (1353),
+# 0.478 (1358), 0.471 (18) -- and the dossier states the bound in words as well: "maximum
+# imitative compression at the tonal far point, not at the exposition or the close". Past this
+# the piece is in its retransition and then its LIQUIDATION, whose earliest measured start is
+# 0.778 and whose median is ~0.91. A climax placed in that zone is not a climax at all -- it
+# arrives as a cadenza a bar before the close, which is what the ear reported on 2026-08-05.
+CLIMAX_LATEST_END: float = 0.75
+
+# The terminal liquidation is UNIVERSAL in the slice (15/15) and runs "the final 1-3 bars"; the
+# last walked block before the cadence is 2-4 bars in the corpus census of what precedes D.close
+# (D.sequence.up 5, D.sequence.down 4, D.imitate 3, D.modulate 3 of the fifteen). A longer block
+# is the piece's GROUND, not a liquidation panel: collapsing nineteen bars would restate the
+# prevailing density rather than close with it, so it is declined and the piece ends as before.
+LIQUIDATION_MAX_BARS: int = 4
+
+_SEMITONES_PER_FIFTH: int = 7
+_PITCH_CLASSES: int = 12
+
+
+def fifths_distance(*, key: str, home: str) -> int:
+    """How far *key* sits from *home* on the circle of fifths, 0..6 (the shorter way round).
+
+    The tonal distance the dossier's "far point" is measured in: a dominant is 1, a relative or
+    subdominant-side minor 1-3, the flat-side far point 4-6. Mode is deliberately NOT part of the
+    measure -- the slice's far points are a MINOR-REGION chain whose relative major sits at the
+    same remove, and counting the mode as extra distance would rank the relative minor above the
+    genuine flat-side arrival."""
+    steps: int = (tonic_midi_class(key) - tonic_midi_class(home)) % _PITCH_CLASSES
+    for k in range(_PITCH_CLASSES):
+        if (k * _SEMITONES_PER_FIFTH) % _PITCH_CLASSES == steps:
+            return min(k, _PITCH_CLASSES - k)
+    raise AssertionError(f"no circle-of-fifths position for {key!r} against home {home!r}")
+
+
+def liquidation_block(
+    *, blocks: list[tuple[int, int, str]], max_bars: int = LIQUIDATION_MAX_BARS,
+) -> "int | None":
+    """The index of the block that LIQUIDATES into the cadence -- the last walked block -- or None
+    when it is too long to be a closing panel.
+
+    The slice's one universal contract (15/15): *"CLOSE with a written-out ritard of 1-3 bars:
+    density collapses 2-5x to the piece minimum, register drops to the piece floor"*. The
+    deceleration the ear asks for at the close is a DENSITY ritard, not a slower prevailing note
+    value -- the dossier is emphatic that currency does not slow here, and that the mined signature
+    is *"the faster-but-THINNER pairing at the close ... a contract our terminal bars should honour
+    rather than the intuitive fast-and-dense"*. Augmenting the cell delivers exactly the thinner
+    half: the same figure at twice the note length, so half as many notes fill the bar.
+
+    No position test is needed -- the cadence bars are reserved out of the tiling upstream, so the
+    last block IS the bar or bars immediately before the close."""
+    assert blocks, "liquidation_block: the tiling has no blocks"
+    return len(blocks) - 1 if blocks[-1][1] <= max_bars else None
+
+
+def climax_block(
+    *, blocks: list[tuple[int, int, str]], key_journey: list[tuple[int, str]], home: str,
+    total_bars: int, max_bars: int = CLIMAX_MAX_BARS,
+    latest_end: float = CLIMAX_LATEST_END,
+) -> "int | None":
+    """The index into *blocks* of the climax panel -- the block sounding the tonal FAR POINT --
+    or None when no block qualifies.
+
+    Ties go to the LATEST qualifying block, because the law places the peak *at or just after* the
+    far point: when a key is held across several blocks the climax belongs to the last of them, not
+    the arrival. A block longer than *max_bars* is declined (see CLIMAX_MAX_BARS) rather than
+    trimmed -- trimming would split a walked device span, and the device chain must stay
+    recoverable from the notes (the round-trip gate). A block ENDING past *latest_end* of the span
+    is declined too (see CLIMAX_LATEST_END): that zone belongs to the retransition and the
+    liquidation, and a climax there lands as a cadenza rather than a peak.
+
+    None is a real answer, not a failure: a piece whose far point falls inside its ground device,
+    or only after the closing region has begun, keeps one uniform currency throughout -- exactly as
+    the majority of the slice does."""
+    assert blocks, "climax_block: the tiling has no blocks"
+    assert total_bars > 0, f"climax_block: total_bars must be positive, got {total_bars}"
+    best: "int | None" = None
+    best_distance: int = 0
+    for i, (start, bars, _dev) in enumerate(blocks):
+        if bars > max_bars:
+            continue
+        if (start + bars - 1) / total_bars > latest_end:
+            continue
+        distance: int = fifths_distance(
+            key=key_at_bar(key_journey=key_journey, bar=start), home=home)
+        if distance >= best_distance and distance > 0:
+            best, best_distance = i, distance
+    return best

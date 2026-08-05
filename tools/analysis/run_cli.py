@@ -12,6 +12,7 @@ from analysis.io.selection import (DEFAULT_DB, add_slice_args, default_corpus,
 
 from analysis.run import prepare
 from analysis.workflow_args import args_path
+from analysis.workflow_sample import SAMPLE_CAP
 
 
 def main() -> None:
@@ -22,6 +23,9 @@ def main() -> None:
     ap.add_argument("--out", default=None,
                     help="the slice's data dir (default data/mined/<name>)")
     ap.add_argument("--limit", type=int, default=128, help="opening window in notes")
+    ap.add_argument("--sample", type=int, default=None,
+                    help=f"movements the agent phase profiles (default {SAMPLE_CAP}); "
+                         f"0 = the whole roster")
     add_slice_args(ap)
     args = ap.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
@@ -31,8 +35,11 @@ def main() -> None:
     # serialise the payload a second time, one directory level away from where the engine
     # put it, so the standalone leg and the engine leg disagreed about the layout.
     payload = prepare(slice_from_ns(args, name=args.name),
-                      os.path.join(args.corpus, args.db), out_dir, limit=args.limit)
-    print(f"prepared {len(payload['feats'])} pieces -> {args_path(out_dir)}")
+                      os.path.join(args.corpus, args.db), out_dir, limit=args.limit,
+                      sample=args.sample)
+    print(f"prepared {len(payload['feats'])} pieces "
+          f"({len(payload['sample'])} sampled for the agent phase) "
+          f"-> {args_path(out_dir)}")
 
 
 if __name__ == "__main__":

@@ -15,7 +15,16 @@ Run = list[Tok]
 
 
 def pct(counter: collections.Counter, k: int = 4) -> dict:
-    """Top-k of a count map as integer weights summing to exactly 100 (largest-remainder)."""
+    """Top-k of a count map as integer weights summing to exactly 100 (largest-remainder).
+
+    A category whose share rounds BELOW one weight is DROPPED, never emitted as 0. These weights
+    are read as selection weights: the realizer spreads them over exactly 100 slots
+    (realizer.realize_dist.Dist, which asserts each weight is in 1..100), so a category under the
+    resolution of that spread cannot be represented at all -- and a 0 would claim a vocabulary
+    member the realizer can never pick while stating the observed category never happens. Both
+    are false; the honest form is absence. The sum is unaffected (a dropped 0 adds nothing), so
+    the exactly-100 contract above still holds.
+    """
     items = counter.most_common(k)
     total = sum(v for _key, v in items)
     if not total:
@@ -25,7 +34,7 @@ def pct(counter: collections.Counter, k: int = 4) -> dict:
     short = 100 - sum(out.values())
     for key, _x in sorted(raw, key=lambda kv: -(kv[1] - int(kv[1])))[:short]:
         out[key] += 1
-    return out
+    return {key: weight for key, weight in out.items() if weight}
 
 
 def currency(runs: list[Run]) -> collections.Counter:

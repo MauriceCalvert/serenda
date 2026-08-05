@@ -2869,6 +2869,116 @@ each entry awaited a filing ruling is superseded: the ruling is standing and it 
 | 1 | `figuration_spun_suspension._suspension_support` never gained the `max_leap` keyword that step 3 added to the `SecondVoice` dispatch at `figuration_spun_gesture.py:128`. Three of the four implementations were updated; this one was not, so any piece routing a spun_suspension span dies with a `TypeError` — deterministically, for the whole (genre, key, seed) cell. `spin_bar_suspension` has accepted the bound since the same commit, so it was also never reaching the ranking it was added for. | 15 of 240 swept pieces (prelude_figural 6/30, prelude_imitative 6/30, invention_schedule 3/30, all minor keys); reproduces through the real CLI | **FIXED** here — it blocked the gate, and it is a two-line completion of an incomplete edit from `47446dec` |
 | 2 | 7 of the 50 live mined head gestures carry a `1/32` duration, off what was then a `1/16` composition grid. `melody_head.choose_head` draws uniformly and `prelude_arch` tiles the drawn rhythm verbatim, so the whole piece inherited it and `score_source._validate` aborted the compose. Step 3 did not introduce it — it only re-rolled the RNG (0/30 before, 9/30 after, on identical combos). | `wtc_prelude` 9/30, or 3 of 10 independent draws; every other genre 0/30 | **RESOLVED by operator ruling 2026-08-03 — reinstate 1/32** (below) |
 | 3 | `figuration_spun_bar.py:60-61`, the even-bar anchor reversal — an arch only when statements-per-bar >= len(anchors), and a root-independent +-7-9 st oscillation otherwise. | emitted per-bar register move median 7.83 -> 2.00 with the two lines removed; sign flips on 0.881 of barlines | **DELETED by operator ruling 2026-08-03** (below) |
+| 4 | **The one body-level chromaticism producer is switched OFF for the texture this genre spends most of its bars in.** `_apply_sequence_applied_dominants` runs for the device-schedule route (`device_schedule_model.py:219` `applied_dominants=True`) but skips every bar whose family is in `_APPLIED_DOMINANT_SKIP_FAMILIES = {pedal, spun_dialogue}` (`harmonic_planner_dominant.py:31`). `spun_dialogue` is the D.trade family, and D.trade is the slice's GROUND device at 95.5%. The skip is a property of the SECOND VOICE, not of the span — dialogue is excluded because its moving peer cannot keep off the raised leading tone — and the veto it needs already exists and is deliberately unread: `SecondVoiceRequest.raised_pcs` is populated and passed, and `figuration_spun_dialogue.py:34` says so in as many words, while `figuration_spun_support.py:144` already performs exactly that read. **The mechanism is written and unwired; this is gate 2 of the two multiplicative chromaticism gates (§1.1), and the cheaper of the two.** | inventions audition 2026-08-05: spun_dialogue covers 20/28, 23/36 and 38/44 bars of the three pieces; zero V/V fired in any of them. Knock-on: `auto_texture_sequences` never sees `has_vv` (`device_schedule_texture.py:44-50`), so the parallel-sixth spans are never upgraded to the held support either | OPEN — the unwiring, not the skip list, is the root |
+| 5 | **A realised bar carries no bar-position term, so equal `(cell, lead_role, chord)` triples emit note-identical bars.** `spin_bar_figure` (`figuration_spun_cell.py:124-162`) takes `bar_start` as a time origin only, never as state, and resets the anchor rotation cursor `s = 0` at every bar (line 145) — so statement 1 always opens on `anchors[0]`. The figure voice duplicates whenever the triple repeats; BOTH voices duplicate when additionally `delta_bar % 4 == 0`, because the peer's only bar-dependence is `bar_index % 4` (`figuration_spun_peer.py:60-61`). This is the same identity §5.2 measured on the arch, now confirmed on a second slice through a different model. | inventions audition 2026-08-05, verified against the traces with no exceptions: G-1002 b2=b14 (soprano-led G:G T, delta 12), b7=b11 (delta 4), b8=b20, b4=b32 (delta 28), b26=b38, b30=b42 — every delta a multiple of 4; 12 of 44 bars are verbatim duplicates in both voices, and the checker reports 0 errors | OPEN — corroborates the standing "scattered reprise has no checker" |
+| 6 | **The peer has no line-level objective, so the non-running voice is a two-pitch alternation.** In `_ranked_peer_positions` (`figuration_spun_peer.py:113-127`) the `step` term (distance from the previous note, MINIMISED) outranks `contrary` in both metric branches; on a weak 8th `melodic` hard-prefers `1 <= step <= 2` and `step` breaks the tie toward 1, so every weak onset moves exactly one diatonic step and every strong onset takes the nearest consonance — which is the note it just left. `_PEER_MAX_STEP=5` and `_PEER_BAND=7` are never exercised because minimisation always picks the window's centre. Nothing in the module holds a contour target, a phrase shape or a direction across onsets. | inventions audition 2026-08-05, C-1000 bars 3-21: B-C-B-C, F-E-F-E, E-D-E-D, C-B-C-B. Bob, blind: "not a companion, a pitched metronome" — and with it goes all harmonic definition, since in two parts the counter-material carries it | OPEN |
+| 7 | **The mined cell's span does not divide the bar, and the misfit is emitted identically in every fast bar.** `spin_bar_figure` lays statements end-to-end from `bar_start` with `t = t + cell_span` and no metric alignment (`figuration_spun_cell.py:146-161`). A 9-sixteenth cell in a 16-sixteenth 4/4 bar puts statement 2 on the 2nd sixteenth of beat 3; the cell's ninth interval returns it to its opening pitch and statement 2 reopens on the same anchor, so a REPEATED PITCH lands on the beat. Deterministic, therefore identical in every such bar. | inventions audition 2026-08-05: 13 bars of C-1000 (b2,4,5,7,8,10,11,13,14,16,17,19,20) and 13 of Am-1001 carry it in the same metric slot. Bob, blind: "a generator artefact rather than a syncopation ... it limps on the same foot every time" | OPEN |
+| 8 | **`_seam_shift` optimises one axis and is blind to the other.** The parallel shadow is placed at `fig_pos + sign*_SIXTH + shift` (`figuration_spun_parallel.py:111`); `shift` is a whole diatonic octave chosen to minimise the HORIZONTAL leap from the previous span's close, with no constraint on the VERTICAL interval it creates. A shift of -7 turns the module's advertised locked 6th into a locked COMPOUND sixth of 20-21 semitones. The octave candidates are already enumerated at lines 76-81, so the missing filter has a home. | inventions audition 2026-08-05: C-1000 b22-24 and Am-1001 b21-23, b28-30 hold 20-21 st at every coincident onset. Bob, blind: "one line in two coats" — and it is precisely the passage he named as the only one with direction | OPEN |
+| 9 | **The weak-beat passing-tone gate never checks that the note is LEFT by step.** `_ranked_peer_positions` ranks `melodic` first, `clear` second, `step` third and consonance only fourth on a weak onset, so a dissonance reached by step and abandoned by leap passes. The docstring at `figuration_spun_peer.py:92-94` claims a passing tone "between two consonances"; the key function constrains only the step INTO the note. | inventions audition 2026-08-05: C-1000 b18 beat 4, lower voice C4 under B4 — a major seventh with nothing beneath it | OPEN |
+
+**R015 measured against real Bach — the compound-fourth hypothesis REFUTED (2026-08-05).** The
+terminal-liquidation change raised one `unprepared_dissonance` warning (a compound fourth on a
+strong beat), and a cheap read of the offset-free decorated `.txt` files suggested R015 was
+over-applying to compound fourths specifically — Bach appearing to use them at ~5% of strong
+beats, 20 of 24 compound. That measurement covered only 29% of strong beats and was biased against
+cadences, so it was redone properly: R015's OWN predicates (`_dissonance_justified`,
+`_is_pedal_at`, the consonance set, the 1/8 vertical gate) imported and run over all 15 Inventions
+from `canonical.db` with true onsets.
+
+| duration measure | strong-beat 2-voice verticals | R015 would FLAG | of which ic5 | compound ic5 |
+|---|---|---|---|---|
+| bare IOI (next onset − onset) | 1051 | 35 (3.33%) | 15 | 11 |
+| sounding length (IOI bounded by gate) | 940 | 17 (1.81%) | 5 | 4 |
+
+The bare IOI inflates any note followed by a rest past the 1/8 gate, so the truth is bounded
+between the rows. **Both readings say the same two things.** First, R015 *does* flag real Bach —
+1–2 times per piece, 1.8–3.3% of strong-beat verticals — so it is not a rule real counterpoint
+satisfies. Second, and decisively, **the fourth is not the cause**: excluding compound fourths
+moves 35→24 or 17→13, and excluding *all* fourths still leaves 20 or 12 flags standing. In the
+corrected row the largest single class is the TRITONE (ic6, 7 of 17), not the fourth.
+
+**So no carve-out.** A targeted compound-fourth exemption is not supported by the data that was
+supposed to support it, and cutting one to silence a warning this work itself produced would be
+whack-a-mole with a checker instead of a knob. The liquidation's single warning sits inside the
+rate at which R015 flags Bach himself, and is left standing and documented rather than legislated
+away. The generator-side gap (five sites deciding a strong-beat vertical differently, no floor
+anywhere, `_consonance_rank` not bass-aware, consonance judged at the attack instant while D013 is
+sustain-aware) is real and worth closing on its own merits — but it is NOT what this warning
+demands, and it should not be justified by it.
+
+**A stale RED test, found in passing (2026-08-05).** `tests/cell_transforms_test.py::
+check_diminish_refuses_sub_grid` asserts `not can_diminish` for a cell of 1/16 notes, on the
+reasoning that halving them "would compose illegal 32nds". `ef95fa76` (2026-08-03) reinstated the
+demisemiquaver into `VALID_DURATIONS`, which is what `can_diminish` delegates to, so the assert has
+been false since that commit and nobody saw it — the house rule is never to run the full suite, and
+nothing else in the tree exercises that path. `cell_transforms.py:126-134` carries the same stale
+sentence in prose. Two separate corrections: the test's premise and the docstring. Not fixed in
+flight (it is outside the change that found it), and NOT the deliberately-red prelude_arch test,
+which is a different thing entirely.
+
+**What gate 1 costs, measured concretely (2026-08-05).** The slice's mined climax law — *"PLACE
+the intensity peak at or just after the tonal far point"*, with a diminution wave as one of three
+interchangeable devices — is now implemented (`planner.climax_placement` + the cell diminution in
+`device_schedule_model.build_spans`). It works exactly where the harmony gives it something to
+work with and is INERT where it does not, in the same genre, one seed apart: `invention_schedule`
+C/1000 places the wave on its `D.modulate` block at b25-26, the one place the key departs, and the
+two bars go 14 -> 19 notes; G/1002 is byte-identical to its pre-change render — 778 notes, every
+score unchanged — because its key journey never leaves G, so there is no far point to place
+anything at. That is the diatonic-only root alphabet (§1.1/§4) charged directly to a development
+device: the placement law is correct and grounded, and the engine cannot supply its input. Any
+further form-level device keyed on tonal distance will be inert for the same reason until gate 1
+opens, which is a reason to open it before building more of them.
+
+**On #5 and #7 — the mechanism CORRECTED, and the obvious fix MEASURED and REFUTED (2026-08-05).**
+Both entries were written from the diagnosing agent's reading and #7's was wrong; decoding
+`invention_schedule_G_1002.note` bar by bar settles it. The cell is **3 notes** (intervals -3,-2),
+not the nine the entry claims, and `rotation_anchors` returned **three** anchors — G4/C5/E5, the
+seated root/third/fifth — rotating exactly as designed: `s=0` G4 D4 B3, `s=1` C5 G4 E4, `s=2` E5 B4
+G4, `s=3` G4 D4 B3, wrapping cleanly. So statement 2 does NOT reopen on the same anchor. The
+repeated pitch is that the cell's net descent (-5 diatonic steps) exactly equals the anchor span
+(4 -> 9), so wrapping the rotation from the TOP anchor lands on the pitch the cell has just
+reached. #5's mechanism stands as written, and the two share one root: the figure's PITCH carries
+no bar-position term, so its period is 1.
+
+The exact predicate, verified against every duplicate pair in that piece: **two bars render
+identically iff they share a chord seat, a lead role and a relief state, and their bar-delta is
+0 mod 4** — `bar_rhythm_cell` is binary on period 3 (`_RELIEF_PERIOD`), the peer's rhythm table is
+period 4, and the pitch layer contributes nothing.
+
+**The fix that follows from that reading was built, measured and REVERTED.** Giving
+`spin_bar_figure` a `rotation_phase` keyed on the bar index — rotating the START INDEX only, never
+the anchor list, and only where the bar exercises every anchor anyway, so the 2026-08-03 register
+ruling is respected — did exactly what it predicted on the slice it was aimed at: G-1002's verbatim
+duplicate bars fell 12/44 to 8/44, clearing precisely the two pairs whose delta is not a multiple
+of 3 (b7=b11, b4=b32) and leaving the four at delta 12. Bars, notes and fault count unchanged.
+**It also broke `prelude_arch`:** `check_prelude_arch_composes_fault_clean` passes at `06c67688`
+and fails with the phase applied — C/1234 raises a `literal_repeat` hard fault, voice 1 looping a
+12-event cell 3x across bars 18-21. Baseline confirmed by running that file at HEAD with the two
+source files restored, so this is a follow-on fault and not a pre-existing red.
+
+**Why, and it condemns the shape rather than the constant:** a bar-position term with a FIXED
+modulus de-correlates only against periods coprime to it and RESONATES with periods equal to it.
+The modulus here is `len(anchors)` = 3; where the arch's harmonic seat already repeats on 3 the new
+term aligned instead of dispersing and manufactured a three-bar literal loop. That is the deleted
+even-bar parity trick's disease (modulus 2) in a new modulus, not an escape from it — the earlier
+reading of that ruling as being only about REGISTER was too narrow. Widening or tuning the modulus
+is the same mistake again, so no modulus was tried second. What the layer needs is variation that
+is not periodic in the bar index at all, which is the `develop` vocabulary: three values
+(state/descend/ascend) against a written and unreachable `figuration.cell_transforms` (invert,
+retrograde, augment, diminish, fragment). Recorded here so the route is not re-attempted.
+
+**Items 4-9 were turned up by the 2026-08-05 inventions audition** (Bob blind on three pieces, all
+three rejected; Chaz's diagnosis against the traces). They are recorded, not fixed: the change in
+flight that occasion was the per-slice figure overlay, which Chaz verified is DARK on the legacy
+render path those pieces came from, so fixing any of these there would have been whack-a-mole on a
+surface the change never touched. Items 4 and 5 are the two with the widest reach — 4 because it is
+the cheap half of the chromaticism pair and the mechanism is already written, 5 because it is the
+verbatim-duplicate root and the checker cannot see it. Faults from the same audition that are
+already owned elsewhere are NOT duplicated here: the role-vs-voice seat and the 20-semitone bass
+fall are #0229, the third-less bare-octave finals are #0246 (whose scope should grow the related
+defect that `plan_tree._tells_line` prints declared tells the realised close does not contain), the
+unapproached registral peak is #0207, the diatonic-only root alphabet is §1.1/§4 above, and the
+figure voice's missing leap bound is the standing "FIGURE voice has no leap bound" diagnosis.
 | 10 | **The engine's circle-chain numbers are on the LOOSE predicate and have never been re-taken on the strict one.** §1.1's whole engine column (`prelude_fortspinnung` 10.71, `wtc_prelude` 3.26, `minuet` 3.38, `invention` 1.50) counts `5 or 6 semitones`, which A5 refuted and which inflates the corpus's own count by 2.6x. Every later comparison of an engine chain against a corpus chain — including the constants' "outside the entire corpus" — crosses the two predicates. | §5.22 attack 1: 3,124 loose chains against 1,209 strict, corpus max 12 loose against 6 strict, 54.3% of loose runs impure | **OPEN.** Costs one sweep on the strict predicate; belongs with whoever next sweeps fortspinnung. Nothing depends on it today because §6's chain check is unbuilt |
 | 11 | `fortspinnung_layout_test.check_wheel_is_no_longer_one_unbroken_circle` bounds the wheel's longest single chain at 4, justified by 4.17 — a per-piece MEAN, a different quantity from what it asserts. The bound was never derived from a matching corpus statistic in either column. | §5.22: corpus longest single chain 6, per-piece mean max 3.00 | **OPEN, citation corrected, bound untouched.** The bound is defensible (4 < 6) but undetermined; deciding it is a wheel-contract question, not a measurement one |
 | 12 | **`planner/harmonic_grammar.py`'s module docstring states A3's retired probabilities as live corpus fact** — *"P(step\|step) = 0.474 against P(fifth\|fifth) = 0.239: a step fabric is self-sustaining in Bach and a fifth fabric is not"*, and *"Bach's own mean run of 1.39"*. The first REVERSES on the clean column (§5.21) and the second is 1.22 (§5.22). The correction was written and then **reverted unapplied**: the file carries a pre-existing **M008** violation (102 statements against a cap of 80, added 2026-08-02 so post-cutoff), and the pre-commit hook lints every staged `.py`, so any commit touching that file is blocked until the module is split. | `lawcheck_run.py src/planner/harmonic_grammar.py` → `[M008] module has 102 statements`; the five other `.py` files this change touches pass | **OPEN, and it is task 1's to clear.** Splitting the live sampler inside a measurement commit is the unreviewable-fold the issue ruling forbids, and task 1 must touch this docstring anyway — it states the very numbers it will write. `constants_harmonic_grammar`'s per-row stamp carries the warning one import away in the meantime |

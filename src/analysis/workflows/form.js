@@ -2,12 +2,11 @@ export const meta = {
   name: 'analysis-form',
   description: 'Whole-piece FORM analysis of a work-set from full-depth digests: profile each form, cluster form taxonomy, mine section/development/cadence/reprise grammar, adversarially verify. Address-driven (args = {repo_root, slice}); no payload by value.',
   phases: [
-    { title: 'Roster', detail: 'read the slice roster off disk' },
-    { title: 'FormProfile', detail: 'one agent per full piece' },
+    { title: 'Roster', detail: 'read the slice roster and its sample off disk' },
+    { title: 'FormProfile', detail: 'one agent per SAMPLED full piece' },
     { title: 'FormTaxonomy', detail: 'cluster whole-piece forms' },
     { title: 'FormVocab', detail: 'section-grammar / development / cadence-tonal / reprise' },
     { title: 'FormVerify', detail: 'adversarial check against the digests' },
-    { title: 'Synthesis', detail: 'render the prose dossier' },
   ],
 }
 
@@ -46,9 +45,10 @@ const ANCHOR = 'ANCHOR -- THE HOME KEY IS THE CORPUS\'S, NOT YOURS. If the featu
 
 const ROSTER_SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['nums', 'form_files'],
+  required: ['nums', 'sample', 'form_files'],
   properties: {
     nums: { type: 'array', items: { type: 'integer' }, minItems: 1 },
+    sample: { type: 'array', items: { type: 'integer' }, minItems: 1 },
     form_files: { type: 'integer' },
   },
 }
@@ -96,31 +96,49 @@ const VERDICT_SCHEMA = {
   properties: { claim: { type: 'string' }, verdict: { type: 'string', enum: ['CONFIRMED', 'PARTIAL', 'REFUTED'] }, evidence: { type: 'string' }, correction: { type: 'string' } },
 }
 
-// ---- Phase 0: the roster -- the ONE thing that crosses into the script ----
+// ---- Phase 0: the roster and the sample -- the ONLY things that cross into the script ----
 //
 // A script cannot list a directory, so the movement ids must be read for it. They are the
-// only value here a model copies, and the copy is cross-checked against a source the same
-// agent did not read: the number of digest files actually present.
+// only values here a model copies, and each copy is cross-checked against a source the same
+// agent did not read: the roster against the number of digest files present, the sample
+// against the roster.
+//
+// `sample` is the movements the PER-MOVEMENT phase reads (#0277), chosen in Python and
+// deterministically -- `spanning_sample` in `src/analysis/workflow_args.py`. See opening.js
+// for why the script must not choose it itself.
 phase('Roster')
 const roster = await agent(
-  `Read the JSON file ${ARGS_JSON} and return its \`nums\` array VERBATIM: every element, in the order the file holds them. Do not truncate it, do not summarise it, do not re-order it, do not add or remove an element. These are corpus movement ids and one wrong digit addresses different music.\n\n` +
-  `Separately, LIST the directory ${DIR}/payload/form/ and return how many \`.txt\` files it holds as \`form_files\`. Report what you actually counted -- do NOT adjust either answer to make the two agree. They are cross-checked, and a disagreement is the signal that something is wrong with the slice folder.\n\n` +
+  `Read the JSON file ${ARGS_JSON} and return its \`nums\` and \`sample\` arrays VERBATIM: every element of each, in the order the file holds them. Do not truncate either, do not summarise, do not re-order, do not add or remove an element. These are corpus movement ids and one wrong digit addresses different music.\n\n` +
+  `Separately, LIST the directory ${DIR}/payload/form/ and return how many \`.txt\` files it holds as \`form_files\`. Report what you actually counted -- do NOT adjust any answer to make the others agree. They are cross-checked, and a disagreement is the signal that something is wrong with the slice folder.\n\n` +
   `Return nothing else. In particular do NOT read or return the \`feats\` array: the agents that need a feature row open it themselves.`,
   { label: 'roster', phase: 'Roster', schema: ROSTER_SCHEMA },
 )
 if (!roster) throw new Error(`form.js: the roster agent returned nothing, so the slice roster in ${ARGS_JSON} was never read. Nothing downstream can proceed without it.`)
 const NUMS = roster.nums
-if (!NUMS.every((n, i) => Number.isInteger(n) && n > 0 && (i === 0 || n > NUMS[i - 1]))) {
+const ascending = (a) => a.every((n, i) => Number.isInteger(n) && n > 0 && (i === 0 || n > a[i - 1]))
+if (!ascending(NUMS)) {
   throw new Error(`form.js: the roster read from ${ARGS_JSON} is not a strictly ascending list of positive movement ids, which is what the payload writes and what a faithful read returns: ${JSON.stringify(NUMS)}`)
 }
 if (NUMS.length !== roster.form_files) {
   throw new Error(`form.js: ${NUMS.length} movement ids read from ${ARGS_JSON}, but ${roster.form_files} .txt files in ${DIR}/payload/form/. Either the read lost ids or the slice folder is incomplete -- run \`python tools/analysis/workflow_args_cli.py --slice-dir data/mined/${SLICE}\` to find out which.`)
 }
-log(`roster: ${NUMS.length} movements of ${LABEL}`)
+const SAMPLE = roster.sample
+if (!ascending(SAMPLE)) {
+  throw new Error(`form.js: the sample read from ${ARGS_JSON} is not a strictly ascending list of positive movement ids: ${JSON.stringify(SAMPLE)}`)
+}
+const stray = SAMPLE.filter((n) => !NUMS.includes(n))
+if (stray.length) {
+  throw new Error(`form.js: the sample names movement(s) ${stray} the roster does not, so the two were read from different runs -- or the read mangled one. Check the folder with \`python tools/analysis/workflow_args_cli.py --slice-dir data/mined/${SLICE}\`.`)
+}
+const coverage = { roster: NUMS.length, profiled: SAMPLE.length }
+log(`roster: ${NUMS.length} movements of ${LABEL}; profiling ${SAMPLE.length}`)
 
-// ---- Phase 1: profile each full piece's FORM ----
+// ---- Phase 1: profile each SAMPLED piece's FORM ----
+//
+// The profiles are consumed by the taxonomy and lens phases below and by nothing else, so
+// they stay inside this runtime rather than crossing back through the caller (#0277).
 phase('FormProfile')
-const profiles = (await parallel(NUMS.map((n) => () =>
+const profiles = (await parallel(SAMPLE.map((n) => () =>
   agent(
     `Analyse the WHOLE-PIECE FORM of ${LABEL} piece ${n}. Read its form digest: ${digestPath(n)}\n\n${READ}\n\n` +
     `Its TIER-2 REPORT: ${tier2Path(n)}\n\n${TIER2}\n\n` +
@@ -129,12 +147,12 @@ const profiles = (await parallel(NUMS.map((n) => () =>
     { label: `form:${n}`, phase: 'FormProfile', schema: PROFILE_SCHEMA },
   ),
 ))).filter(Boolean)
-log(`profiled ${profiles.length}/${NUMS.length} full-piece forms`)
+log(`profiled ${profiles.length}/${SAMPLE.length} sampled forms (slice holds ${NUMS.length})`)
 
 // ---- Phase 2: cluster the forms ----
 phase('FormTaxonomy')
 const taxonomy = await agent(
-  `Whole-piece FORM profiles of all ${NUMS.length} pieces of ${LABEL} follow. Cluster them into the distinct FORM TYPES the set uses, and characterise the dominant architecture.\n\n` +
+  `Whole-piece FORM profiles of ${profiles.length} pieces of ${LABEL} follow -- a SAMPLE of ${NUMS.length}, chosen to span the slice. Cluster them into the distinct FORM TYPES the set uses, and characterise the dominant architecture. Do NOT extrapolate a member list beyond the pieces you were given.\n\n` +
   `PROFILES:\n${JSON.stringify(profiles)}\n\n` +
   `Give: form_types (each with name, 3-6 traits, member numbers, 1-2 exemplars); the dominant_pattern (the single most common whole-piece shape, described concretely); section_count_stats (how many sections these pieces typically have, and whether metre/tempo/currency contrast between them); and a rationale citing piece numbers. Distinguish a true da-capo/ritornello RETURN from a mere ||: :|| performance repeat.`,
   { label: 'form-taxonomy', phase: 'FormTaxonomy', schema: TAXONOMY_SCHEMA },
@@ -206,11 +224,8 @@ const verds = (await parallel(claims.map((c) => () =>
   ),
 ))).filter(Boolean)
 
-// ---- Phase 5: synthesise the prose dossier (analysis/dossier.py is the fallback) ----
-phase('Synthesis')
-const result = { profiles, taxonomy, vocab, verds }
-const dossier = await agent(
-  `Write a concise whole-piece FORM dossier (markdown) for ${LABEL} from this structured analysis. Cover: the form types + the dominant architecture; the section grammar; the development/travel grammar; the cadence + tonal architecture; the reprise grammar; and the verification verdicts. Ground claims in piece numbers + window bars; prose + short lists, no code.\n\nRESULT:\n${JSON.stringify(result)}`,
-  { label: 'synthesis', phase: 'Synthesis' },
-)
-return { ...result, dossier }
+// There is no Synthesis phase -- see the same note in opening.js. `tools/analysis/
+// dossier.py` renders the readable face deterministically from exactly these fields, so an
+// agent writing a second one cost a run and ~11KB of return for prose nothing consumed
+// (#0277, operator ruling 2026-08-05).
+return { coverage, taxonomy, vocab, verds }

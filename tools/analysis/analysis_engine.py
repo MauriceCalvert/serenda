@@ -219,6 +219,13 @@ class Context:
     # redirects `out_dir` like any other caller, because there is only one path to redirect.
     out_dir: str
     movements: tuple[int, ...] = ()
+    # Movements the AGENT phase profiles (#0277). It bounds phase 8's `sample` list and
+    # NOTHING else: every deterministic phase still reads the whole slice, because they are
+    # free and the mine's precision comes from the full set. `None` means the payload's own
+    # default -- the cap lives in `analysis.workflow_args` beside the loader that checks it,
+    # and naming it here would be a second copy of a constant (and a top-level analysis
+    # import, which the note above forbids).
+    sample: int | None = None
 
 
 def phase_1_corpus(ctx: Context) -> dict:
@@ -452,10 +459,11 @@ def phase_8_payload(ctx: Context) -> dict:
     from analysis.io.reader import load_any
     from analysis.run import prepare
     from analysis.workflow_args import args_path
-    payload = prepare(ctx.slice, ctx.db_path, ctx.out_dir, limit=_OPENING)
-    sample = note_text(load_any(ctx.conn, ctx.movements[0], limit=8))
+    payload = prepare(ctx.slice, ctx.db_path, ctx.out_dir, limit=_OPENING,
+                      sample=ctx.sample)
+    head = note_text(load_any(ctx.conn, ctx.movements[0], limit=8))
     return {"pieces": len(payload["feats"]), "path": args_path(ctx.out_dir),
-            "note_lines": len(sample.splitlines())}
+            "sampled": len(payload["sample"]), "note_lines": len(head.splitlines())}
 
 
 def phase_9_decorate(ctx: Context) -> dict:
@@ -592,7 +600,8 @@ DETECTED = "detected_raw.json"
 RUN_RECORD = "run.json"
 
 
-def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, dict, float]]:
+def run_engine(slice_: Slice, db_path: str, out_dir: str, *,
+               sample: int | None = None) -> list[tuple[Phase, dict, float]]:
     """Every phase in order, fail-fast. Returns (phase, report, seconds) per phase.
 
     It also PERSISTS the phase reports as `run.json` (#0260). A run directory carried no
@@ -604,7 +613,7 @@ def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, d
     os.makedirs(out_dir, exist_ok=True)
     from analysis.io.corpus_reader import open_ro
     conn = open_ro(db_path)
-    ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir)
+    ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir, sample=sample)
     results: list[tuple[Phase, dict, float]] = []
     for phase in PHASES:
         started = time.monotonic()
@@ -612,7 +621,7 @@ def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, d
         results.append((phase, report, time.monotonic() - started))
         if "_ids" in report:
             ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir,
-                          movements=report.pop("_ids"))
+                          movements=report.pop("_ids"), sample=sample)
     conn.close()
     _write(os.path.join(out_dir, RUN_RECORD), json.dumps(_run_record(slice_, results),
                                                          indent=2))
@@ -718,6 +727,8 @@ def main() -> int:
     ap.add_argument("--db", default=DEFAULT_DB)
     ap.add_argument("--corpus", default=default_corpus())
     ap.add_argument("--out", default=None, help="the slice's data dir (default data/mined/<name>)")
+    ap.add_argument("--sample", type=int, default=None,
+                    help="movements the agent phase profiles (#0277); 0 = the whole roster")
     ap.add_argument("--coverage", action="store_true",
                     help="measure src/analysis coverage and print the 0%% flag list")
     ap.add_argument("--list-genres", action="store_true",
@@ -732,7 +743,7 @@ def main() -> int:
     if ns.coverage:
         from analysis_coverage import run_measured
         return run_measured(slice_, db_path, out_dir, repo=_REPO, flags=FLAGS)
-    for phase, report, seconds in run_engine(slice_, db_path, out_dir):
+    for phase, report, seconds in run_engine(slice_, db_path, out_dir, sample=ns.sample):
         logger.info(f"phase {phase.number} {phase.name:10s} {seconds:7.1f}s  {report}")
     logger.info(f"ENGINE GREEN: {out_dir}")
     return 0

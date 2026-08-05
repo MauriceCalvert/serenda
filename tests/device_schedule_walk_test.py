@@ -45,6 +45,16 @@ def check_parses_valid_grammar():
     assert g.member(1).path == tuple(_MEMBER_PATH)
 
 
+def check_figures_span_is_accepted_and_optional():
+    """A slice may carry its own mined figure overlay in its grammar. This loader does not read
+    it (the realizer does) but must ACCEPT it, and must keep accepting a grammar without one."""
+    assert "figures" not in _raw(), "the toy grammar states no figure overlay"
+    parse_schedule_grammar(_raw(), source="toy")
+    raw = _raw()
+    raw["figures"] = {"F.scale": {"realize": "scale", "currency": {16: 100}}}
+    parse_schedule_grammar(raw, source="toy")
+
+
 def check_span_bars_is_optional_and_falls_back_per_device():
     """A grammar with no `span_bars` block leaves every device on the shared authored base
     recipe, so a slice that has not been span-mined composes exactly as before; a grammar that
@@ -78,6 +88,11 @@ def check_span_bars_is_optional_and_falls_back_per_device():
     (lambda d: d["schedule"].__setitem__("span_bars", {"D.bogus": 4}), "unknown device"),
     (lambda d: d["schedule"].__setitem__("span_bars", {"D.trade": 0}), "positive integer"),
     (lambda d: d["schedule"].__setitem__("span_bars", {"D.trade": 2.5}), "positive integer"),
+    # A misspelled top-level span is the same hazard one level up: `figure:`/`figurez:` would be
+    # silently absorbed, the realizer would read the shared other-slice overlay, and the grammar
+    # would look figure-mined when it is not.
+    (lambda d: d.__setitem__("figure", {"F.scale": {}}), "unknown top-level key"),
+    (lambda d: d.__setitem__("schedules", {}), "unknown top-level key"),
 ])
 def check_rejects_malformed(mutate, needle):
     data = copy.deepcopy(_raw())

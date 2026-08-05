@@ -281,12 +281,30 @@ scratch. Complete the job:
     schema-validated agent read of `feats` was the other candidate and is **refused**: a
     schema constrains shape, not values, so it would accept `axis: 0.28` where the file says
     `0.208`. Automating a transcription is not removing it;
-  - the **roster** (the movement ids) is the one thing that still crosses into the script,
-    because a script genuinely cannot list a directory. Its first phase reads it off
-    `args.json` and the script cross-checks the count against the files actually present.
+  - the **roster and the sample** (movement ids) are the only things that still cross into
+    the script, because a script genuinely cannot list a directory. Its first phase reads
+    both off `args.json`; the script cross-checks the roster against the files actually
+    present and the sample against the roster.
 
-  `args.json` keeps the roster and the projected feature table and nothing else — no
-  `repo_root`, no path maps. Those absolute paths pinned a **committed** slice folder to one
+- **The agent phase reads a SAMPLE; the mine reads the slice (#0277).** The deterministic
+  phases are free per movement, so they run on all of it. The per-movement agent phase is one
+  agent per movement and its profiles came back through the caller by value — 70KB of the
+  inventions' 154KB result, ~431KB projected at 92 — so it runs on `args.json`'s `sample`
+  instead: `SAMPLE_CAP` movements (15), chosen in Python by `spanning_sample`, a deterministic
+  farthest-point traversal over the five texture shares (`homo`, `run`, `axis`, `bassstep`,
+  `bassleap`). Not the head of the roster, which for a BWV slice is close to key order and
+  yields a taxonomy of one corner. `--sample N` raises it, `0` disables it. The choice is a
+  measurement over the feature table and stays in Python: a script-side pick would need the
+  table back by value, or would have a model choose the sample it is about to analyse.
+
+  15 is where the mine itself says the return flattens — 6.4× the movements from the
+  inventions to the preludes moved exactly one span median, and only the one estimated from a
+  single run. The result carries `{roster, profiled}` and `dossier.py` leads with it, because
+  a taxonomy over 15 of 96 read as a taxonomy over 96 is the error `genre_bound` exists to
+  prevent.
+
+  `args.json` keeps the roster, the sample and the projected feature table and nothing else —
+  no `repo_root`, no path maps. Those absolute paths pinned a **committed** slice folder to one
   checkout, and the preludes' were rooted in a *worktree*. `args.lenses` may still override
   the lens catalogue. The driver (`run.py`) reads `features.py --json` (which dumps
   `asdict(Feat)` — long field names) and **projects** it to the short keys the workflow
@@ -330,14 +348,27 @@ format, and the dossier is a *view*, not a hand-write.
   carries `form_scheme`/`sections`/…). So `analysis/contract/contract_schema.py` needs **paired variants** —
   `OpeningProfile`/`FormProfile`, `OpeningTaxonomy`/`FormTaxonomy`, … (plus `Reuse`/`Pick`) —
   with a run-kind discriminator on the `Result`; there is no single "one definition, two
-  surfaces". The opening run returns `{profiles, taxonomy, vocab, reuse, verds}`, the form run
-  `{profiles, taxonomy, vocab, verds}` (no `reuse`; the key is `verds`, not `verdicts`)
-  → `data/mined/<name>/result.json`.
-- **The synthesised dossier covers the survey run; the deep single-piece run is richer.**
-  For a many-piece *survey* (the Telemann mode), add a final **`Synthesis`** phase: one agent
-  reads `result.json` + the digests and returns the dossier markdown; `analysis/dossier.py`
-  writes it to `docs/Tier3_Design/<name>_analysis/`, the JSON being the falsifiable record.
-  But the BWV1054 **deep single-piece** mode has *no* `result.json`, and its `lens_*.md` carry
+  surfaces". The opening run returns `{coverage, taxonomy, vocab, reuse, verds}`, the form run
+  `{coverage, taxonomy, vocab, verds}` (no `reuse`; the key is `verds`, not `verdicts`)
+  → `data/mined/<name>/<kind>_result.json`.
+
+  **The `PROFILE` variants are gone from the contract** (#0277). They were written as a
+  returned field and were never read as one: `dossier.py` renders taxonomy, vocab, reuse and
+  verdicts and has never touched a profile. They are an intermediate the taxonomy and lens
+  phases consume inside the workflow runtime, and returning them cost 70KB of the inventions'
+  154KB result and ~4.7KB per movement after that. `Coverage{roster, profiled}` stands in
+  their place — not as a smaller substitute for the data, but as the bound on the claim.
+- **There is no `Synthesis` phase, and the dossier is rendered.** A final agent used to read
+  the result and write a prose dossier of it — a second readable face for the one
+  `dossier.py` produces deterministically from the same fields, at an agent and ~11KB of
+  return per run. Deleted at #0277: across the two slices that ever carried dossiers the
+  entire downstream consumption of that prose was five hand-authored citations
+  (`invention_schedule.yaml:34`, `wtc_prelude.yaml:8`, `domain_plan.py:213`,
+  `domain_subject.py:17`, `fortspinnung.py:122`), every one a CROSS-PIECE claim the
+  structured result already carries. Operator ruling 2026-08-05: *"the prose serves no useful
+  purpose"*. The deliverable is `<kind>_result.json`; the dossier is a view of it, regenerable.
+
+  The BWV1054 **deep single-piece** mode has *no* `result.json`, and its `lens_*.md` carry
   analysis the promoted schema cannot hold — per-track role tables with note-counts and MIDI
   ranges, whole-movement bar-by-bar form maps, ranked passages. So "the dossier is a view"
   holds only for the survey; the deep mode needs its **own richer per-piece evidence schema**
@@ -846,9 +877,12 @@ split one run's claim across two trees — the prose in `docs/`, the stamp that 
 `data/` — and the operator ended it: `docs/` holds method, `data/mined/` holds everything
 a run produces.
 
-**What.** The PROSE and the structured return, and nothing else: `<kind>_dossier.md` +
-`<kind>_result.json`, in the same directory as the digests, grammars and
-`provenance.json` they describe.
+**What.** The structured return and its rendering, and nothing else: `<kind>_result.json` +
+`<kind>_dossier.md`, in the same directory as the digests, grammars and `provenance.json`
+they describe. The **result** is the deliverable and the dossier is a view of it — since
+#0277 the prose is rendered by `dossier.py` rather than written by an agent, so a dossier
+can be regenerated from a committed result at any time, and a dossier without its result is
+the half that cannot be checked.
 
 **One pair per WORKFLOW, `<kind>_` prefixed, where the depth ran more than one.** Only
 `structure` depth runs a single workflow; `grammar` and `full` run `opening.js` AND

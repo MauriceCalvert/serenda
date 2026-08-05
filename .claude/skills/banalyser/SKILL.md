@@ -147,17 +147,22 @@ python tools/analysis/workflow_args_cli.py --slice-dir data/mined/preludes
     Workflow({ scriptPath: "src/analysis/workflows/opening.js", args: { repo_root: "...", slice: "preludes" } })
     Workflow({ scriptPath: "src/analysis/workflows/form.js",    args: { repo_root: "...", slice: "preludes" } })
 
-**Cost is one agent per movement, plus about eleven.** The 92-movement preludes run ~103
-agents per workflow and `grammar` depth runs two of them; the inventions' 15 run ~26. **Say
-the number and confirm before launching** rather than discovering it mid-run.
+**Cost is one agent per SAMPLED movement, plus about ten — so ~25 per workflow whatever the
+slice's size** (#0277). The per-movement phase reads `args.json`'s `sample`, not its roster:
+15 movements by default, chosen in Python and deterministically to SPAN the slice's texture
+space. Everything else — every mining phase, every lens's right to cite any movement — still
+sees all 92. Raise it with `--sample N` at engine time (`0` = the whole roster) when a family's
+variety genuinely exceeds the default, and **say the agent count before launching**.
 
-**The RETURN is still by value
-([#0277](../../../workflow/findings/0277-the-workflow-result-comes-back-by-value-so-the-return-path-caps-slice-size-harder-than-the-args-path-did.md),
-OPEN).** Each workflow returns its whole result to the caller, which must write it to
-`<kind>_result.json` — 154KB for the inventions' 15 movements, ~515KB projected at 92, and
-that cost falls AFTER every agent has run. So a big slice is not cheap yet: #0276 made the
-launch O(1), not the run. For a slice much past the inventions' size, expect to pay it, and
-do not launch one without the operator saying so.
+The default is 15 because that is where the mine itself flattens: against the inventions' 15,
+the preludes' 92 — 6.4× the movements, 8× the episode runs — moved exactly ONE span median,
+and only the one whose inventions estimate rested on a single run. Sampling the per-movement
+phase costs precision the measurement did not have; sampling the mine would cost real
+precision, which is why the mine is not sampled.
+
+**Coverage rides in the result and leads every dossier.** `{roster, profiled}` — 15 of 92
+is a taxonomy of a sample, and a reader who is not told cannot tell. Same duty as
+`genre_bound`.
 
 Those two paths launch as written on every platform, and that is load-bearing rather than
 incidental: the Workflow permission layer refuses a script containing control characters
@@ -179,13 +184,20 @@ reports and **feature rows are opened by the agents that use them**, so no paylo
 through a model and nothing can be silently mangled in transit. The launch is O(1) in slice
 size.
 
-What still crosses into the script is the **roster** — the movement ids — because a workflow
-script cannot list a directory. Its first phase reads them off `args.json` and the script
-cross-checks the count against the number of files actually present, so a lossy read stops
-the run instead of quietly analysing 91 of 92 movements.
+What still crosses into the script is the **roster and the sample** — movement ids only,
+because a workflow script cannot list a directory. Its first phase reads both off
+`args.json`; the script cross-checks the roster against the number of files actually present
+and the sample against the roster, so a lossy read stops the run instead of quietly analysing
+91 of 92 movements or profiling a movement this slice does not hold.
 
-Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the structured
-result `{profiles, taxonomy, vocab, [reuse,] verds}`.
+Each workflow returns `{coverage, taxonomy, vocab, [reuse,] verds}`. **There is no prose and
+no per-movement profile in it** (#0277). The profiles are an intermediate the taxonomy and
+lens phases consume inside the workflow runtime — they were 70KB of the inventions' 154KB
+result and ~4.7KB per movement thereafter, and nothing downstream ever read one. The
+agent-written dossier is gone with them: `dossier.py` renders the same fields
+deterministically, and across the two slices that ever carried dossiers the entire
+consumption of that prose was five hand-authored citations in genre YAML and source comments
+(operator ruling 2026-08-05: *"the prose serves no useful purpose"*).
 
 ## 4. Persist the outputs
 
@@ -201,8 +213,8 @@ rather than producing a plausible-looking dossier.
 `analysis_harness.md` §15a):
 
     data/mined/<slice>/
-        <kind>_dossier.md   the prose, one per workflow that ran
-        <kind>_result.json  that workflow's structured return
+        <kind>_result.json  that workflow's structured return -- the DELIVERABLE
+        <kind>_dossier.md   the rendered readable face of it, regenerable from the above
 
 `<kind>` is `opening` or `form`. Only `structure` depth runs ONE workflow; `grammar` and
 `full` run both, and each returns its own result against its own contract, so each gets its

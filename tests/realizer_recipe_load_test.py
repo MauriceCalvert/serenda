@@ -17,12 +17,17 @@ _MINED = _GRAMMARS / "figure_recipes.yaml"
 
 
 def check_shipped_recipes_load_and_carry_mined_params():
+    """Pinned to the SHIPPED fallback, which is the re-run 96-movement preludes mine promoted
+    2026-08-05. The previous pins were the retired wtc_prelude workset's; that promotion also
+    carried four `64: 0` currency bins, which `Dist` refuses outright (weights are 1..100), so
+    this file could not even load until `figure_measure.pct` stopped emitting a bin whose share
+    rounds below one weight."""
     recipes = load_recipes(base_path=_BASE, mined_path=_MINED)
     arp = recipes["F.arpeggio"]
     assert arp.realize == "broken_chord"
-    assert arp.notes_per_run == (3, 4)
-    assert dict(arp.currency.pairs) == {8: 23, 16: 59, 32: 18}
-    assert dict(arp.contour.pairs) == {"arch": 53, "down": 10, "up": 37}
+    assert arp.notes_per_run == (2, 4)
+    assert dict(arp.currency.pairs) == {8: 41, 16: 47, 32: 12}
+    assert dict(arp.contour.pairs) == {"arch": 50, "down": 23, "up": 27}
     assert arp.note_denoms() is arp.currency                # free currency preferred over censored
 
 
@@ -30,7 +35,7 @@ def check_hold_reads_censored_currency_from_evidence():
     recipes = load_recipes(base_path=_BASE, mined_path=_MINED)
     hold = recipes["F.hold"]
     assert hold.currency is None                            # hold has no FREE currency
-    assert dict(hold.currency_censored.pairs) == {1: 17, 2: 38, 4: 45}
+    assert dict(hold.currency_censored.pairs) == {1: 3, 2: 19, 4: 78}
     assert hold.note_denoms() is hold.currency_censored     # falls back to the restated durations
 
 

@@ -61,6 +61,8 @@ from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree, voice_counts
 from device_schedule.device_isa import realise_device
 from planner.cadence_planner import plan_cadences
+from planner.cell_transforms import augment_cell, can_augment, can_diminish, diminish_cell
+from planner.climax_placement import climax_block, liquidation_block
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_grammar import TONIC_CLOSE
 from planner.harmonic_planner import plan_harmonic_grid
@@ -204,11 +206,41 @@ class DeviceScheduleModel(CompositionModel):
             _trace_phrases(phrases=phrases, tracer=tracer)
         figurations: list[FigurationSpec] = []
         spent: int = 0
-        for start, bars, dev in blocks:
+        # The DIMINUTION WAVE at the tonal far point (the slice's mined climax law -- see
+        # planner.climax_placement). One block's cell spins at half its durations, so the surface
+        # currency halves for that panel and returns: the corpus's "diminution wave", which is one
+        # of the three interchangeable devices it places at or just after the far point, and the
+        # only one this engine can state today. The cell is transformed HERE, in the planner, and
+        # the renderer is untouched -- figuration sits below planner and must not reach up into the
+        # transform vocabulary. `can_diminish` is the vocabulary guard (a cell already at the grid
+        # unit cannot halve without composing off-grid values), and refusing it simply leaves the
+        # piece at one uniform currency, which is what most of the fifteen do.
+        climax: "int | None" = (
+            climax_block(blocks=blocks, key_journey=key_journey, home=brief.home_key,
+                         total_bars=total_bars)
+            if can_diminish(cell=probe) else None
+        )
+        # The TERMINAL LIQUIDATION, the slice's one universal contract (15/15): the final bars
+        # collapse in density -- 2-5x to the piece minimum -- so the sole cadence is audible as
+        # texture before it is audible as harmony. Augmenting the cell IS that collapse: the same
+        # figure at twice the note length, so half as many notes fill the bar. This is the only
+        # sanctioned deceleration in the piece, and it is a DENSITY ritard, not a slower prevailing
+        # currency (operator ear 2026-08-05: the close "needs to slow down into the cadence").
+        # It owns the last block outright -- a climax cannot also be the close (the mined climax
+        # ends by 0.75 of the span), so `liquidation` is tested first and `climax` cannot reach it.
+        liquidation: "int | None" = (
+            liquidation_block(blocks=blocks) if can_augment(cell=probe) else None
+        )
+        for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
+            block_cell: GestureCell = probe
+            if i == liquidation:
+                block_cell = augment_cell(cell=probe)
+            elif i == climax:
+                block_cell = diminish_cell(cell=probe)
             figurations.extend(realise_device(
                 recipe=recipes().device(dev), start_bar=start, bars=bars, key=key,
-                cell=probe, progression=body_roots[spent:spent + bars],
+                cell=block_cell, progression=body_roots[spent:spent + bars],
                 total_bars=total_bars,
             ))
             spent += bars

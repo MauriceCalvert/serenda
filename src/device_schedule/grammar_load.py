@@ -37,6 +37,13 @@ DEVICES: frozenset[str] = frozenset({
 })
 _SUCCESSORS: frozenset[str] = DEVICES | {"END"}
 
+# The top-level spans a slice grammar may carry. `figures` is the slice's own mined
+# figure-realisation overlay, read by the realizer (composition_model.device_schedule_vm_route),
+# not by this loader -- but it is whitelisted HERE because an unknown key is silently absorbed
+# otherwise, and a silently-absorbed `figures:` reads as "this slice has none" and serves another
+# slice's mine in its place.
+_TOP_KEYS: frozenset[str] = frozenset({"meta", "schedule", "members", "figures"})
+
 
 @dataclass(frozen=True)
 class Member:
@@ -84,6 +91,12 @@ def parse_schedule_grammar(data: object, *, source: str) -> ScheduleGrammar:
     """Pure parse+validate of a loaded YAML dict (testable without the filesystem)."""
     assert isinstance(data, dict), f"{source}: top level must be a mapping, got {type(data).__name__}"
     assert set(data) >= {"meta", "schedule"}, f"{source}: missing top keys; need meta+schedule, have {sorted(data)}"
+    unknown = set(data) - _TOP_KEYS
+    assert not unknown, (
+        f"{source}: unknown top-level key(s) {sorted(unknown)}; known: {sorted(_TOP_KEYS)}. A "
+        f"misspelled `figures:` is the one that bites silently -- the realizer would fall back to "
+        f"the shared (other-slice) figure_recipes.yaml and this grammar would look mined when it "
+        f"is not, exactly the span_bars typo hazard one span up.")
     meta = data["meta"]
     assert isinstance(meta, dict) and "type" in meta, f"{source}: meta must carry a 'type'"
     type_name = str(meta["type"])

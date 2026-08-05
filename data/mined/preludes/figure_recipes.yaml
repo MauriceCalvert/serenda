@@ -5,7 +5,7 @@ figures:
   F.arpeggio:
     realize: broken_chord
     n: {cells: 1985, pieces: 93, runs: 2850, notes: 8994, maj: 45, min: 48}
-    currency: {16: 47, 8: 41, 32: 12, 64: 0}
+    currency: {16: 47, 8: 41, 32: 12}
     contour: {arch: 50, up: 27, down: 23}
     notes_per_run: [2, 4]
     evidence: {chordtone_pct: 100}
@@ -18,13 +18,13 @@ figures:
     realize: oscillate
     n: {cells: 1990, pieces: 92, runs: 2354, notes: 11995, maj: 44, min: 48}
     axis_interval: {3: 43, 4: 23, 5: 21, 7: 13}
-    currency: {16: 64, 8: 26, 32: 10, 64: 0}
+    currency: {16: 64, 8: 26, 32: 10}
     notes_per_run: [3, 6]
     evidence: {chordtone_pct: 81}
   F.scale:
     realize: scale
     n: {cells: 3471, pieces: 95, runs: 4490, notes: 17464, maj: 45, min: 50}
-    currency: {16: 66, 8: 23, 32: 11, 64: 0}
+    currency: {16: 66, 8: 23, 32: 11}
     direction: {down: 55, up: 45}
     notes_per_run: [3, 5]
     evidence: {chordtone_pct: 49}
@@ -47,7 +47,7 @@ figures:
     n: {cells: 2531, pieces: 92, runs: 3029, notes: 8577, maj: 42, min: 50}
     axis_interval: {2: 55, 1: 45}
     notes_per_run: [3, 3]
-    evidence: {chordtone_pct: 53, currency_censored: {16: 67, 8: 23, 32: 10, 64: 0}}
+    evidence: {chordtone_pct: 53, currency_censored: {16: 67, 8: 23, 32: 10}}
   V.turn:
     realize: oscillate
     n: {cells: 237, pieces: 49, runs: 240, notes: 1154, maj: 26, min: 23}
