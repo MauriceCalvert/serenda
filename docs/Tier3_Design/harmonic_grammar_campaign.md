@@ -3165,3 +3165,96 @@ entry stays as a standing architecture note rather than as pending work: `elabor
 boolean doing four jobs, and the next caller that needs one of the four without the other three
 should split it then, on that caller's evidence. Building it now with no consumer would be
 speculative generality, which is the opposite of the minimal-scope rule it appeals to.
+
+**#10 — the mined `conversation` table is still unwired, and the session that tried to wire it
+STOPPED on a floor defect rather than landing (2026-08-05).** The whole attempt is recorded here
+because its measurements stand even though none of its code does: the working tree was discarded
+entire and nothing was committed.
+
+*The baseline it started from.* `invention_schedule` re-auditioned on the merged engine
+(`e98845fa`) at C/1000, G/1002, Am/1004, Dm/1006 — 28/45/39/28 bars, 0 errors, 3 warnings across
+the four. **Bob blind rejected all four.** He named two mechanisms without being told they exist:
+the peer's rhythm clock — *"an accompanist who changes seats every four bars … on a clock you
+could set your watch by"* (C/1000, and it is `_PEER_RHYTHMS[bar_index % 4]`) — and the figure's
+relief grid — *"bars 3, 6, 9 … every multiple of three and nothing else … fourteen for fourteen,
+zero exceptions"* (G/1002, and it is `_RELIEF_PERIOD = 3`). The other standing faults recur
+verbatim: photocopied bars (#5), the parallel-sixth collapse at the close (#8), and no key
+journey (§1.1/§4). On the second voice, all four reads agree and one puts it best: *"a part that
+only ever plays your tune, or a scale, or nothing, is a hand, not a voice."*
+
+*The engine against the mine, measured with `gesture_mine`'s own classifiers* (engine 138 bars
+over the four pieces; Bach 496 bars over the fifteen Inventions, read from `canonical.db`):
+
+| | Bach | engine |
+|---|---|---|
+| P(bass `run` \| melody `run`) — the imitation degree | .708 | .660 |
+| bass `plain` share | .014 | **.167** |
+| bass `syncope` share | .020 | **.000** |
+| bass `other` share | .127 | .080 |
+
+The `plain` bar at twelve times Bach's rate **is** the mod-4 cycle's `(0,2,4,6)` quarters entry
+firing every fourth bar, and the absent `syncope` is that cycle having no member that classifies
+as one — its "syncopated" `(0,3,4,7)` entry classifies `dotted`. So Bob's blind complaint and the
+table's largest deviation are one mechanism seen twice.
+
+*What the conversation table CANNOT see, and it is the bigger gap.* The alphabet classes a bar of
+8ths and a bar of 16ths both as `run`, so it is blind to currency. Measured on the same pieces:
+per-bar onset ratio busier:quieter **median 2.00 against Bach's 1.50** (mean 2.52 against 1.89),
+bars within 1.5× **.275 against .504**, median registral gap **24.2 st against 17.8**. With
+`_PEER_STEP` fixed at 1/8 against a 16th figure, no dialogue bar can ever reach 1.5×, so wiring
+the table alone could not have closed this. That is §5.17's density finding reached from a second
+direction and it belongs to the figure-bounded grid, not to the class selector.
+
+*`Dist.spread()` is exactly periodic at divisors of 100, which makes a bar-index draw unsafe.*
+Measured directly: weight 50 → gap 2 between firings every time; weight 25 → gap 4; weight 20 →
+gap 5. Maximal evenness IS periodicity. On the Inventions' real rows the dominant one is clean —
+given melody `run` (75% of bars), `other` w=14 fires at gaps 5/7/9 and `dotted` w=11 at 7/8/10/12
+— but **`other`→`syncope` w=31 fires at gap 3, which is `_RELIEF_PERIOD`, and
+`sustain`→`sustain` w=44 at gap 2, which is the role period after the 65% escalation.** So
+`Dist.pick(index=bar_index)` re-manufactures the lock-step on two minority rows, in a new modulus
+— the shape §8 condemns rather than the constant. The remedy is a PER-ROW CURSOR (each conditional
+advances its own counter, incremented only when that row is visited), which is also what
+`Dist`'s own contract asks for: *"walking `spread()` at CONSECUTIVE offsets reproduces the mined
+proportions finite-exact."* It needs piece-level state, because a `D.trade` span is a swap chunk
+of 2 bars and a per-span cursor never leaves the row's first slots.
+
+*A layering trap any composer-side consumer of a gesture-mine table will hit.* The conditioning
+variable must be classified with the mine's OWN `bar_rhythm`, and `figuration` may not import it:
+A009 rule 2 makes `analysis` upstream and the checker enforces it statically. Re-implementing the
+thresholds is A007 and worse than a violation — two spellings of "is this bar a run?" would let
+the engine satisfy a table it is not actually being measured against. The alphabet has to move to
+a home both may import (`theory`), which is what `gesture_grammar_figures`'s own docstring has
+promised since it was written (*"the alphabet CONSTANTS the composer consumes live in
+``gesture_stream.grammar_figures`` (src/)"*) — a module that was never built.
+
+*Why it stopped, and this is the load-bearing part.*
+`figuration_spun_vertical._first_parallel_free` returns `ranked[0]` when every candidate parallels
+— it emits a note it has just proved bad. It is documented and defended in place (*"rare; the
+checker then logs it and generation continues, D012/D015"*), but it is a draw-time feasibility
+problem, which is what L021 names and what the standing "fallback is a sin — fix feasibility at
+source" ruling forbids. Master carries 2 hard parallel-octave faults on a 12-seed `prelude_figural`
+sweep because of it. **Any change that raises the peer's density meets it**, and the mined `run`
+row raises the peer to a busy class in 71% of bars against the authored cycle's 50% — so the
+confirming compose would have run on a broken floor and any fault it produced would have been
+indistinguishable from the two already there. Composing on that cannot confirm anything, so the
+attempt ended at the way-of-working's hard stop instead of proceeding. The fix is its own session.
+
+*The division of labour, agreed with the concurrent §5.17/§5.18 session rather than merged by
+accident.* Both sessions had `figuration_spun_peer.peer_onsets_in_bar` open. The two changes are
+not variants of each other and both are needed: the **density** layer (the peer's grid bounded by
+the figure's own note count, plus a re-attack wherever the figure attacks on a strong beat) is
+§5.17's, and losing the strong-beat re-attack costs 13 R015 `unprepared_dissonance` warnings over a
+12-seed sweep at interval classes 1/2/5; the **class selector** (which rhythm figure the bar takes,
+drawn from the mined conditional on the figure's realised class) is this entry's, and it replaces
+the positional cycle that a mined grammar should never have been left to. The authored 7-entry
+cycle briefly proposed as an alternative to the latter is withdrawn by its own author as *"a floor
+around a defect, not a musical result"*. **The order is: `_first_parallel_free` first, then ONE
+combined pass over the peer — density bound plus mined class selector on a per-row cursor — not two
+passes over the same function.** A `_CLASS_SLOTS`-style fixed 8-slot map cannot survive the
+figure-bounded grid: its round-trip through `bar_rhythm` assumes a constant 1/8 grid, and on a
+halved grid `(0,2,4,6)` realises `sustain` rather than `plain`.
+
+*The check that decides whether a later attempt worked*, and it is the one that found the original
+defect: over the identical bar pairs, report the share sharing `(planned root, led role, bar index
+mod k)` for k = 2…8. Master reads 83 of 84 at k = 4. If any k concentrates after the change, the
+modulus moved rather than went away.
