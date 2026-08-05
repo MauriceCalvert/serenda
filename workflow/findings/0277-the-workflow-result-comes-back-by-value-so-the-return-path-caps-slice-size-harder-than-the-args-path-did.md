@@ -156,3 +156,29 @@ the value no longer grows with the slice, which is what made a big banalysis una
 Both scripts parse under `node` (`workflow_parse_test.py`), and the dossier round trip is
 proved on synthetic fixtures rather than by a live launch; producing the preludes' actual
 pair is a separate, cheap run and is not part of this change.
+
+### Measured on the first live run (2026-08-05), and one number above was wrong
+
+The preludes ran both workflows at `grammar` depth, 92 movements, 15 profiled. **26 agents for
+`opening.js` and 30 for `form.js`** against the ~25 predicted, 0 errors and 0 empty returns; the
+sample cross-checks passed on both sides. So the agent-count claim holds and the run is now
+exercised rather than argued.
+
+**The size claim does not.** This section predicted ~73KB. Measured, compact:
+
+| | inventions (15, old contract) | preludes (92, this contract) |
+|---|---|---|
+| `opening_result.json` | 154,572 | **122,381** |
+| `form_result.json` | 147,759 | **188,219** |
+
+The form result went UP, on a slice 6x larger, after 69KB of profiles were removed from it. The
+structural claim is intact and is the one that mattered — there is no per-movement term left, so
+neither number grows with the roster — but "bounded" was reported as if it also meant "small",
+and on the evidence it does not. `vocab` is 140KB of the form result's 188KB, across EIGHT lenses
+(the four general ones plus four prelude-typed ones the taxonomy phase selects), each class
+carrying several sentences of grounded prose.
+
+That is the deliverable, not padding: the lens phase is what the five downstream citations were
+ever drawn from. But it means the next slice to worry about is not a longer roster — it is a
+family whose taxonomy names more form types, because the lens count follows the taxonomy. Nobody
+should read this section as a promise that a `grammar`-depth result fits in a small context.
