@@ -6,8 +6,8 @@
     "ordinals": [],
     "genre": "invention",
     "work_genre": "",
-    "max_actuators": 0,
     "limit": 0,
+    "max_actuators": 0,
     "voice_roles": "keyboard_2hand"
   },
   "corpus": {

@@ -1,28 +1,23 @@
 """Form-workflow result contract (analysis_harness.md move D). Frozen dataclasses
 matching form.js's schemas; round-tripped losslessly against form_result.json. The
 form run carries no `reuse` block and its vocab class field is `note` (opening's is
-`plagiarism_note`) -- the two families share names but not fields."""
+`plagiarism_note`) -- the two families share names but not fields.
+
+The per-movement PROFILES are not here: they never crossed back and now do not (#0277).
+`Coverage` states how many movements were read instead."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class Section:
-    bars: str
-    character: str
-
-
-@dataclass(frozen=True)
-class FormProfile:
-    num: int
-    form_scheme: str
-    sections: list[Section]
-    development: str
-    cadence_tonal_architecture: str
-    thematic_returns: str
-    distinctive: list[str]
-    one_line: str
+class Coverage:
+    """Movements in the slice, and movements the per-movement phase read (#0277). The form
+    family carries its own copy rather than importing the opening one: the two contracts are
+    deliberately independent -- they already share names without sharing fields -- and one
+    shared type is how they would start drifting into each other."""
+    roster: int
+    profiled: int
 
 
 @dataclass(frozen=True)
@@ -66,7 +61,7 @@ class FormVerdict:
 
 @dataclass(frozen=True)
 class FormResult:
-    profiles: list[FormProfile]
+    coverage: Coverage
     taxonomy: FormTaxonomy
     vocab: list[FormVocab]
     verds: list[FormVerdict]

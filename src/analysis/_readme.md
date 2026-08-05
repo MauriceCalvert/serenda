@@ -8,6 +8,10 @@ projection, and `load_args`, the loader that proves a slice folder still satisfi
 workflow is launched with `{repo_root, slice}` alone and derives every path from it (#0276),
 so that loader is the only thing left that reads the payload whole — which is why it refuses
 a drifted folder rather than letting the agent step analyse the wrong movements.
+`workflow_sample.py` decides the other half of that contract: WHICH movements the
+per-movement agent phase reads (#0277). The mine reads the whole slice because movements are
+free there; the agent phase is one agent per movement, so it reads a deterministic sample
+chosen to SPAN the slice's texture space rather than to head its catalogue order.
 
 **Nothing in this package is runnable.** Under A010 it is library code; every entry point
 lives in `tools/analysis/` and imports back into it — `run_cli.py`, `features_cli.py`,

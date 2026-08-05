@@ -2,8 +2,8 @@
 
 Given a slice it (1) computes the feature table, (2) dumps each movement's opening
 (.note text, from the DB), whole-piece form digest, Tier-2 report and projected feature
-row under `data/mined/<name>/payload/`, and (3) writes `args.json` -- the roster and the
-feature table, and nothing else.
+row under `data/mined/<name>/payload/`, and (3) writes `args.json` -- the roster, the
+agent-phase sample, and the feature table, and nothing else.
 
 A workflow script has no filesystem access, but its AGENTS do, so the payload is addressed
 rather than handed over: each per-movement file is opened by the agent that needs it, and
@@ -44,6 +44,7 @@ from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args, default_co
 from analysis.workflow_args import (ADDRESS_KEYS, FORM, OPENING, PROJECT, TIER2,
                                     args_path, load_args, payload_dir, payload_path,
                                     write_feat_rows)
+from analysis.workflow_sample import SAMPLE_CAP, spanning_sample
 
 
 def _project(feat: Feat) -> dict:
@@ -91,7 +92,8 @@ def _write(path: str, text: str) -> str:
     return os.path.abspath(path)
 
 
-def prepare(sl: Slice, db_path: str, folder: str, *, limit: int = 128) -> dict:
+def prepare(sl: Slice, db_path: str, folder: str, *, limit: int = 128,
+            sample: int | None = None) -> dict:
     """The payload for one slice, over the movements this corpus can actually bar.
 
     `folder` is the slice's own data home -- `data/mined/<name>` -- and everything lands
@@ -151,8 +153,15 @@ def prepare(sl: Slice, db_path: str, folder: str, *, limit: int = 128) -> dict:
     # file, they are derivable from the address a workflow is launched with, and the
     # absolute paths pinned a COMMITTED slice folder to one checkout: the preludes' were
     # rooted in `serenda-wt\preludes`, a worktree, which is by construction temporary.
+    # The movements the AGENT phase reads, chosen to span the texture space (#0277). The
+    # payload still describes every movement -- the roster, the digests and the feature rows
+    # are all written for the whole slice -- so raising the cap and re-launching costs a
+    # workflow run and not a re-mine, and a lens phase can still cite a movement the sample
+    # does not profile.
+    cap = SAMPLE_CAP if sample is None else sample
     payload = {"workset": sl.name, "label": sl.name, "db": os.path.basename(db_path),
-               "nums": sorted(chosen), "feats": feats}
+               "nums": sorted(chosen), "sample": spanning_sample(feats, cap),
+               "feats": feats}
     _write(args_path(folder), json.dumps(payload, indent=2))
     load_args(folder)
     return payload

@@ -62,9 +62,11 @@ devices:
   # inventions the carrier-swap period is a half-bar in 3 (BWV 784, 778, 772), one bar in 1
   # (BWV 779), TWO bars in 6 (BWV 775, 773, 774, 782, 783, 786) and four bars in 3
   # (BWV 780, 777, 776) -- the 2026-08-02 opening dossier's two_voice lens, fourth invariant
-  # (catalogue numbers, not movement ids: ids died with that corpus generation). The live
-  # dossier is data/mined/inventions/opening_dossier.md (re-mined 2026-08-04); its carrier-swap
-  # class restates the fixed-period contract without re-tabulating the per-piece census.
+  # (catalogue numbers, not movement ids: ids died with that corpus generation). That census is
+  # the evidence and it is quoted in full HERE, which is why this number survives its source:
+  # the inventions dossier pair was deleted at #0277, when the result contract changed shape
+  # and the committed pair could no longer be validated or re-rendered. Regenerating it is a
+  # workflow re-run over data/mined/inventions/ (~25 agents), not a re-mine.
   #
   # swap_halves_at is the ESCALATION, and the 2026-08-02 dossier stated it twice: "the exchange
   # period is fixed per piece and is the piece's structural clock ... and HALVING that period is

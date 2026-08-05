@@ -25,6 +25,12 @@ What still crosses the boundary is the ROSTER -- the movement ids -- because a s
 cannot list a directory. That is 92 integers rather than 60KB, and the workflow
 cross-checks the count it was told against the number of files actually present.
 
+The SAMPLE rides in the same file and is the other half of the same problem, arriving from
+the other side (#0277): the per-movement agent phase is one agent per movement and its
+profiles come back BY VALUE, so it reads `sample` while the mine keeps reading the whole
+slice. `analysis.workflow_sample` decides it and says why; this module carries it and checks
+it on the way back.
+
 A schema-validated agent read of `feats` was the other candidate and is REFUSED: a schema
 constrains shape, not values, so it would accept `axis: 0.28` where the file says `0.208`.
 Automating the transcription is not removing it. Measured on the preludes: `imit` is null
@@ -99,7 +105,7 @@ ADDRESS_KEYS: tuple[str, ...] = ("cat", "num", "ord", "title", "genre", "work_ge
 # one machine's checkout -- the preludes' were rooted in a WORKTREE, which is by
 # construction temporary. Extra keys are rejected rather than ignored, so a stale writer is
 # loud.
-ARGS_KEYS: tuple[str, ...] = ("workset", "label", "db", "nums", "feats")
+ARGS_KEYS: tuple[str, ...] = ("workset", "label", "db", "nums", "sample", "feats")
 
 _PROJECTED = frozenset(PROJECT.values())
 _ADDRESSED = _PROJECTED | frozenset(ADDRESS_KEYS)
@@ -176,6 +182,7 @@ def load_args(folder: str) -> dict:
         assert isinstance(value, str) and value, (
             f"{path}: {field!r} must be a non-empty string, got {value!r}")
     _check_roster(path, payload["nums"])
+    _check_sample(path, payload["sample"], payload["nums"])
     _check_feats(path, payload["feats"], payload["nums"])
     _check_files(folder, payload["nums"])
     return payload
@@ -193,6 +200,27 @@ def _check_roster(path: str, nums: object) -> None:
     assert all(later > earlier for earlier, later in zip(nums, nums[1:])), (
         f"{path}: `nums` must be strictly ascending and unique -- the workflow asserts the "
         f"same, because a re-ordered or duplicated roster is what a lossy read looks like.")
+
+
+def _check_sample(path: str, sample: object, nums: list[int]) -> None:
+    """The sample is a SUBSET of the roster, and the workflow copies it the way it copies
+    the roster -- so it gets the same shape contract and the same subset check on the other
+    side. A sample naming a movement the slice does not hold is a payload built from two
+    different runs, and it would profile music the taxonomy then attributes to this slice."""
+    assert isinstance(sample, list) and sample, (
+        f"{path}: `sample` must be a non-empty list of movement ids -- the movements the "
+        f"per-movement agent phase reads (#0277). Whole-roster is expressed by listing "
+        f"every id, never by an empty list.")
+    assert all(isinstance(n, int) and not isinstance(n, bool) for n in sample), (
+        f"{path}: every entry of `sample` must be an integer movement id, got "
+        f"{[n for n in sample if not (isinstance(n, int) and not isinstance(n, bool))]}")
+    assert all(later > earlier for earlier, later in zip(sample, sample[1:])), (
+        f"{path}: `sample` must be strictly ascending and unique -- the workflow asserts "
+        f"the same, because that is what a lossy read of it breaks.")
+    stray = sorted(set(sample) - set(nums))
+    assert not stray, (
+        f"{path}: `sample` names movement(s) {stray} that `nums` does not, so the sample "
+        f"and the roster were written by different runs.")
 
 
 def _check_feats(path: str, feats: object, nums: list[int]) -> None:
