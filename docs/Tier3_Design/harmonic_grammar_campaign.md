@@ -1,5 +1,23 @@
 # Harmonic Grammar Campaign
 
+> ## SUPERSEDED FOR DIRECTION — 2026-08-05
+>
+> **This document is no longer read for what to build.** The design is now
+> [planner_authority.md](planner_authority.md), with
+> [planner_authority_measurements.md](planner_authority_measurements.md) for the numbers and
+> [planner_authority_rejected.md](planner_authority_rejected.md) for what died and why.
+>
+> **This file remains the MEASUREMENT LOG**, and it is kept whole on purpose. Sections 5.1–5.26
+> carry the corpus passes with their populations, their confidence intervals and — the part worth
+> most — the reasoning behind each refutation. Section 8 is the durable defect list. A number cited
+> in the new documents traces back to a section here.
+>
+> Two things to know before reading it. It is long (3,600+ lines) and **much of it is superseded by
+> its own later sections**: rows and premises are refuted in place rather than deleted, so an early
+> figure may have been overturned twenty sections later. And the build items it proposes were
+> written before the five rulings of 2026-08-05; where they conflict, the rulings govern. Check
+> `planner_authority_rejected.md` before acting on anything proposed here.
+
 **Status:** **LAUNCHED 2026-08-03** on `s/harmgram`. Written 2026-08-02, to be launched when the
 corpus is settled and rebuilt (operator ruling, same day) — **that gate is now OPEN**: Stage 0's
 four findings (#0252 ruled rule 2, #0253, #0254, #0261) are all `implemented`, the single rebuild

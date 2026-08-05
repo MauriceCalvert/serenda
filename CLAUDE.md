@@ -18,6 +18,7 @@ touches it**, not at startup.
 | Compose / render / engrave / publish | `workflow/runbook.md` — the command cheat-sheet |
 | Worktrees, integration, prune | `workflow/git_sop.md` |
 | Corpus schema in full | `docs/Tier3_Design/canonical_entity_model.md` |
+| What to build, and who decides what | `docs/Tier3_Design/planner_authority.md` — **the live design.** Its `_measurements` companion holds every number; its `_rejected` companion holds what must not be re-proposed. `harmonic_grammar_campaign.md` is superseded for direction and kept as the measurement log |
 
 If there is no instruction from the user, run `todo.cmd` and propose the top READY finding.
 
