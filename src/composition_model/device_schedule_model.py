@@ -180,7 +180,8 @@ class DeviceScheduleModel(CompositionModel):
         # The body's ROOTS, planned once for the whole walk and sliced per device
         # (harmonic_grammar_campaign.md step 3). This replaced a shared descending-fifths cursor
         # that every device advanced for itself, which is why this path took a fifth on 1.000 of
-        # its barlines and ran a mean circle chain of 10.71 bars against Bach's 1.39. The skeleton
+        # its barlines and ran a mean circle chain of 10.71 bars against Bach's 1.39 (re-measured
+        # on the beat-aligned column at 1.22, section 5.22 -- same verdict). The skeleton
         # comes first and the devices spend it -- the inverse of the cycle being the generator.
         # Planned here in the planner off the seeded content stream (A005).
         #

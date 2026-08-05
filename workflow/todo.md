@@ -20,6 +20,12 @@ anywhere is 5; our `prelude_fortspinnung` mean run is **10.71**, with 85% of its
 inside a chain of four or more. **Our average chain is twice Bach's longest.** Bach uses the
 circle as punctuation (1.43x more likely at a cadence); we use it as the fabric.
 
+> **Every Bach figure in that paragraph was measured on the retired chord column and all of them
+> have been re-derived since — steps 0.273 / thirds 0.195 / fifths 0.326 (campaign §5.11), mean
+> chain 1.22 barlines with the longest anywhere 6 (§5.22), and the cadence-punctuation clause
+> WITHDRAWN on confirmation. The engine's own numbers here are the loose `5 or 6 semitone`
+> predicate and have not been re-taken. The diagnosis survives all of it; the arithmetic does not.**
+
 **Why it matters beyond harmony.** The figure is seated at the chord root, so the per-bar
 register move IS the root motion folded into an octave. That is why three sessions of
 register work at the figuration layer went nowhere: the register is downstream. Fix the root

@@ -47,9 +47,15 @@ def check_wheel_is_no_longer_one_unbroken_circle():
 
     That check asserted every wheel bar was one of the descending-fifths stations I IV vii iii
     vi ii V -- i.e. that the ENTIRE wheel was one circle chain. Measured against the corpus that
-    is the defect, not the design: Bach's circle chains run a mean of 1.39 bars, 60.6% of his
-    movements contain none at all, and no movement in 651 has a mean chain above 4.17, so a
-    wheel-length chain sits outside the whole corpus (harmonic_grammar_campaign rows A5/A6).
+    is the defect, not the design: Bach's circle chains run a mean of 1.22 barlines, 60.9% of his
+    movements contain none at all, and the LONGEST single chain anywhere in 1,221 movements is 6,
+    so a wheel-length chain sits outside the whole corpus (harmonic_grammar_campaign rows A5/A6,
+    re-measured on the beat-aligned column in section 5.22).
+
+    The bound below is the longest SINGLE chain, so it is checked against the corpus's longest
+    single chain. The retired justification cited 4.17, which is a per-piece MEAN -- a different
+    quantity from what this asserts, and one that now reads 3.00. The bound itself is unchanged
+    and was never derived from either number; section 5.22 records that it is undetermined.
 
     What the wheel must still do is unchanged and is asserted here: fill its bars and deliver the
     dominant. What it must no longer do is run a single sequence to get there. Falsifiable both
@@ -63,8 +69,8 @@ def check_wheel_is_no_longer_one_unbroken_circle():
         best = best + 1 if (b - a) % 7 == 3 else 0     # a diatonic fourth up = the circle step
         longest = max(longest, best)
     assert longest <= 4, (
-        f"the wheel still runs a {longest}-barline circle chain: {prog}. Bach's longest per-piece "
-        f"mean anywhere in 651 movements is 4.17.")
+        f"the wheel still runs a {longest}-barline circle chain: {prog}. Bach's longest single "
+        f"chain anywhere in 1,221 movements is 6, and 99.4% of movements top out at 5.")
 def check_phase_budget_enforced():
     """A body too short for HEAD (4) + a real WHEEL (>= 4) is a hard error, not a silent
     squeeze of the wheel to nothing. Falsifiable: proves the budget assert bites (a 6-bar
