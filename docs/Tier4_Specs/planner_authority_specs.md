@@ -19,7 +19,8 @@ be re-proposed).
 **New modules in existing packages:** `src/planner/body_length.py`, `src/planner/rhythm_plan.py`,
 `src/planner/rhythm_plan_context.py`, `src/planner/rhythm_plan_counts.py`,
 `src/common/domain_rhythm_plan.py`, `src/common/constants_planner_axes.py`,
-`workflow/tools/lawcheck/r1_units.py`, `workflow/tools/lawcheck/check_l028.py`,
+`workflow/tools/lawcheck/r1_units.py`, `workflow/tools/lawcheck/r1_rules.py`,
+`workflow/tools/lawcheck/check_l028.py`,
 `workflow/tools/lawcheck/check_a005.py`, `tools/mine_planner_axes.py`, `tools/mine_close_shape.py`,
 `tools/distribution_check.py`. The full manifest, with every module's contents, is §12.
 
@@ -309,10 +310,60 @@ L028.
 
 ### 3.3 The classifier
 
-In `workflow/tools/lawcheck/r1_units.py`, a sibling of the checker rather than part of it: the
-registry, the classifier and the nine rules together exceed 80 SLOC, and M008 admits no exception.
-`check_l028.py` imports it by bare module name, the flat-script convention the suite already uses for
-`mainguard.py` and `pathroot.py`.
+### 3.3a Three modules, because M008 forces a seam — and the seam is a real one
+
+The registry, the classifier, `mod_positions` and the nine rule predicates come to roughly 110
+statements together. **M008's 80-SLOC module cap admits no exception**, so this is not one module, and
+the split is stated here rather than left for the implementer to invent under a size cap:
+
+```
+workflow/tools/lawcheck/
+    r1_units.py    # WHAT DOES THIS NAME MEAN -- UnitRegistry, lookup, is_dimensionless,
+                   #   load_unit_registry, classify, _callee_name.  ~50 SLOC
+    r1_rules.py    # IS THIS EXPRESSION ILLEGAL -- mod_positions, the nine rule
+                   #   predicates, first_matching_rule.  ~55 SLOC
+    check_l028.py  # the walk, the opt-out and the message.  ~25 SLOC
+```
+
+The cap is a forcing function for cohesion, and here it forces the right seam: **classification is a
+question about a name, judgement is a question about an expression.** They change for different
+reasons — the registry moves when the tree gains a naming convention, the rules move when R1 is
+re-read — so they were always two things. `r1_rules.py` imports `r1_units`; `check_l028.py` imports
+both, by bare module name, the flat-script convention the suite already uses for `mainguard.py` and
+`pathroot.py`. Neither new module exposes a `check`, so `check_every_per_file_checker_is_wired`
+(which globs `check_*.py`) ignores both correctly.
+
+**`first_matching_rule` is a table, not an if-chain** (A001: if-chains forbidden, use declarative
+rules). The nine predicates are module-level functions of one uniform signature, and the dispatch is
+an ordered tuple walked in §3.4's table order:
+
+```python
+_Predicate = Callable[..., bool]
+
+_RULES: tuple[tuple[str, _Predicate], ...] = (
+    ("L028a",  _mixed_units),
+    ("L028b1", _index_modulus),
+    ("L028b2", _index_modulus_in_subscript),
+    ("L028b3", _literal_period_in_test),
+    ("L028c1", _fraction_of_total),
+    ("L028c2", _total_over_count),
+    ("L028c3", _position_over_total),
+    ("L028c4", _position_over_total_via_call),
+    ("L028d",  _scaled_by_float_literal),
+)
+
+
+def first_matching_rule(*, node: ast.AST, registry: UnitRegistry, positions: ModPositions) -> str:
+    """The first rule id matching *node* in S3.4's table order, or "" for none."""
+    for rule_id, predicate in _RULES:
+        if predicate(node=node, registry=registry, positions=positions):
+            return rule_id
+    return ""
+```
+
+The tuple's ORDER is the precedence §3.4 specifies, and it is the only place that order exists — so
+changing precedence is a line move, not a re-read of nine nested branches. Each predicate is a single
+boolean expression over §3.4's stated condition, well inside M008's 30-statement function cap.
 
 ```python
 # workflow/tools/lawcheck/r1_units.py
@@ -467,20 +518,20 @@ Body, in order:
    unrecoverable, D015 — and no `try` here either, L001).
 2. `lines: list[str] = source.splitlines()`.
 3. `registry = r1_units.load_unit_registry()` — module-level cached by path.
-4. `positions = r1_units.mod_positions(tree=tree)` — one `ast.walk` returning the two `id()` sets
+4. `positions = r1_rules.mod_positions(tree=tree)` — one `ast.walk` returning the two `id()` sets
    §3.4 defines, by subtree containment. Computed once so the rule loop is a single pass, and returned
    as node identities because an `ast` node is not hashable by value.
 5. For each node in `ast.walk(tree)` that is an `ast.BinOp` **or** an `ast.Call` (c4 is the only
    `Call` rule): skip when `_justification(lines=lines, node=node)` is truthy; otherwise
-   `rule = r1_units.first_matching_rule(node=node, registry=registry, positions=positions)` and append
+   `rule = r1_rules.first_matching_rule(node=node, registry=registry, positions=positions)` and append
    one `Violation` when `rule` is not `""`.
 6. `return out`.
 
-`r1_units.first_matching_rule` evaluates the nine predicates in the §3.4 table order and returns the
+`r1_rules.first_matching_rule` walks the `_RULES` tuple (§3.3a) in §3.4's table order and returns the
 first matching rule id, or `""`. One rule id per node, so a violation count is a count of sites.
 
 **`ast.AugAssign` is normalised into the walk.** `arc_pos /= total_bars` carries an `op` and a
-`target`/`value` pair but no `BinOp` node, so `mod_positions` also yields, for each `ast.AugAssign`
+`target`/`value` pair but no `BinOp` node, so `r1_rules.mod_positions` also yields, for each `ast.AugAssign`
 whose `op` is in `_COMBINE_OPS`, a synthetic `ast.BinOp(left=node.target, op=node.op,
 right=node.value, lineno=node.lineno, end_lineno=node.end_lineno)` appended to the walk. Without it the
 augmented spelling of every rule is legal, which is a hole an author finds by accident.
@@ -539,6 +590,24 @@ Each reject fixture is a real site from the inventory (`planner_authority_measur
 The `rule` column is the rule the checker **reports** -- the first match in S3.4's table order -- and
 each was hand-executed against S3.2's declared span order. A test asserts the reported id, so a wrong
 attribution here is a failing test, not a comment.
+
+> ### STOP RULE — read this before making a failing fixture pass
+>
+> Three things were derived by hand and must agree: the **registry** (S3.2's span order), the **rules**
+> (S3.4's conditions and their precedence), and the **attribution** (this table's `reports` column).
+> **If the checker disagrees with a fixture, one of those three is wrong, and WHICH ONE IS A JUDGEMENT.**
+>
+> Do not edit the rule table to make the test pass. Do not edit the fixture's expected id to match what
+> the checker emitted. Do not reorder `_RULES`. Any of those silently rewrites the law to match a
+> transcription slip, and the law is the thing being built.
+>
+> **Stop and report**, naming the fixture, the id expected, the id emitted, and the classification each
+> operand received. This is `way_of_working.md`'s hard stop — *a surprising result is a full stop; a
+> surprise means you did not understand, and the cure is understanding, not another run* — and it
+> applies here with no supervision to invoke it, which is exactly why it is written down.
+>
+> The same applies to a must-PASS fixture that the checker rejects: that is a false positive on real,
+> legal code, and narrowing a rule to silence it is how a checker becomes decorative.
 
 | fixture | source string | reports | real site |
 |---|---|---|---|
@@ -3096,9 +3165,11 @@ src/common/
     constants_planner_axes.py  # the salts and every constant of S6.5 and S9
 
 workflow/tools/lawcheck/
-    r1_units.py            # UnitRegistry, load_unit_registry, classify, mod_positions,
-                           #   first_matching_rule (S3.2-S3.4). Split out under M008.
-    check_l028.py          # the walk and the message only (S3.5)
+    r1_units.py            # UnitRegistry, lookup, is_dimensionless, load_unit_registry,
+                           #   classify, _callee_name (S3.2, S3.3)
+    r1_rules.py            # mod_positions, the nine rule predicates, first_matching_rule
+                           #   (S3.4). Split from r1_units under M008 -- see S3.3a
+    check_l028.py          # the walk, the opt-out and the message only (S3.5)
     check_a005.py          # S8.1
     # edits: lawcheck_run.py (two import lines + two _CHECKERS entries),
     #        lawcheck_test.py (the two fixture blocks)
@@ -3556,7 +3627,7 @@ stop. Each step is independently verifiable and no step requires the next.
 
 | step | what confirms it |
 |---|---|
-| 1 · L028 | `runtests.cmd workflow` — the §14.5 fixtures. No compose. The tree must still commit clean under `--new-only`. |
+| 1 · L028 | `runtests.cmd workflow` — the §14.5 fixtures. No compose. The tree must still commit clean under `--new-only`. **A fixture that disagrees with the checker is a STOP, not a fix** (§3.7). |
 | 2 · length as an output | `python tools/compose.py --genre invention_schedule --home-key C --seed 1000 --out <dir>` after the BLAS cap. **The genre must be one whose model implements `body_bars`** — `invention_schedule` runs the `device_schedule` model, which already sums its walked chain; `prelude` runs `figuration`, which is in `_LENGTH_DEBT_MODELS` and would take the surviving draw branch and demonstrate nothing. Predicted before running: the total equals `sum(span_bars over the walked chain) + 3 + the drawn close`. Read the `.note` and the `.trace`; a total that does not equal that sum is a surprise and a full stop. |
 | 3 · the close engine | one compose at the same seed; the last `CLOSE_LEAD_IN_BARS + close.bars` bars are new and no earlier bar has moved. Then Bob on the `.note`, then Chaz on the `.trace`, never mixing the vocabularies. |
 | 4 · the draw machinery | `tests/axis_draw_test.py` plus `tools/distribution_check.py --axis lead_upper --seeds 60`. Converts nothing, so no audition. |
