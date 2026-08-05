@@ -37,6 +37,11 @@ _PEDAL_FAMILY: str = "pedal"
 # mean consecutive-circle run of 10.71 bars against his 1.39. Our AVERAGE chain was twice his
 # longest WTC chain. That seven-line function WAS the defect.
 #
+# Those Bach figures are the RETIRED chord column and both have since moved: the fifth share is
+# 0.326 (campaign section 5.11) and the mean chain 1.22 barlines (section 5.22). The diagnosis of
+# the deleted mechanism is unaffected -- 1.000 is outside every reading of the corpus -- and the
+# numbers are left as the record of what was measured when the cycle was cut.
+#
 # The body's roots are now planned ONCE for the whole piece by
 # `planner.harmonic_grammar.plan_grammar_progression` and SLICED per device -- the same
 # plan-once-slice-per-span shape `fortspinnung_layout._wheel_spans` already uses, which is what

@@ -79,7 +79,7 @@ def _fig_dir_at(*, fig_notes: list[RawNote], onset: Fraction, prev_onset: "Fract
 def _ranked_peer_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
     prev_pos: int | None, fig_dir: int, is_strong: bool, is_downbeat: bool,
-    inst_low: int, inst_high: int, pos_midi: PosMidi,
+    inst_low: int, inst_high: int, pos_midi: PosMidi, prev_dir: int = 0,
 ) -> list[int]:
     """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
     but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
@@ -108,7 +108,24 @@ def _ranked_peer_positions(
     bar. Ranking roots by distance to the PREVIOUS note instead let the line climb to whichever
     octave voice-led most cheaply and stay there -- the right pitch class in the wrong register,
     measured at 4.1% -> 23.9% of bars sitting at G3 or above. Both apply to the downbeat ONLY,
-    leaving the rest of the bar the free counter-line it was."""
+    leaving the rest of the bar the free counter-line it was.
+
+    ``prev_dir`` is the peer's OWN previous direction, and it is what makes that free counter-line
+    a LINE. Everywhere the root branch does not reach, every objective here was local to one onset
+    and ``step`` was MINIMISED, with ``prev`` itself a candidate: a strong beat whose previous note
+    is consonant and clear took step 0, the weak 8th stepped one away (``melodic`` prefers a real
+    2nd), and the next strong beat minimised straight back onto the note it just left. The result
+    was a forced two-pitch alternation -- B-C-B-C, F-E-F-E -- which a blind read of the 2026-08-05
+    inventions audition called "not a companion, a pitched metronome".
+
+    It is deliberately a TIE-BREAK, ranked under the metric primary and under ``clear``, so it can
+    never make a strong beat dissonant or push the peer onto the figure. And it is deliberately
+    ABSENT from the downbeat-bass branch above: stating the root is a harmonic obligation, not a
+    melodic preference, and a line that wants to keep travelling must not be able to pull the bass
+    off its root. The two terms therefore never compete -- the downbeat belongs to the harmony, the
+    rest of the bar to the line. Runaway is bounded by the existing ``_PEER_BAND`` window, and the
+    term is scoped WITHIN the bar (``spin_bar_peer`` restarts it), so no cross-bar state is
+    threaded and the first onset of each bar keeps its free choice."""
     prev: int = prev_pos if prev_pos is not None else base_pos
     cands: list[tuple[int, int]] = []
     for pos in range(prev - _PEER_MAX_STEP, prev + _PEER_MAX_STEP + 1):
@@ -149,12 +166,19 @@ def _ranked_peer_positions(
             # `prev` instead let the bass climb to whichever octave of the root voice-led most
             # cheaply and sit there (measured 2026-08-05: bars whose lower voice sits at G3 or
             # above went 4.1% -> 23.9%, and Bob named it blind in four of five seeds).
+            #
+            # NO `persist` here, deliberately: the downbeat root is a harmonic obligation, and a
+            # travelling line must not be able to pull the bass off it. The line term owns the
+            # rest of the bar instead.
             seat: int = abs(pos - base_pos)
             return (cons, clear, root, seat, step, contrary)   # the functional bass: ROOT, in register
+        # Continue the peer's OWN line before minimising the interval: a reversal back onto the
+        # note just left is what the old key preferred, and it is the two-pitch metronome.
+        persist: int = 0 if (prev_dir != 0 and peer_dir(pos) == prev_dir) else 1
         if is_strong:
-            return (cons, clear, step, contrary)       # strong beat: a consonant chord tone, clear
-        melodic: int = 0 if 1 <= step <= 2 else 1      # weak 8th: prefer a real 2nd/3rd step
-        return (melodic, clear, step, cons, contrary)  # then clear, smallest, passing consonance
+            return (cons, clear, persist, step, contrary)   # consonant + clear first, then the line
+        melodic: int = 0 if 1 <= step <= 2 else 1           # weak 8th: prefer a real 2nd/3rd step
+        return (melodic, clear, persist, step, cons, contrary)
 
     return [pos for pos, _c in sorted(cands, key=key)]
 
@@ -178,6 +202,9 @@ def spin_bar_peer(
     notes + last pos."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
+    # The peer's own direction, restarted each bar so no cross-bar state is threaded: the first
+    # onset of a bar chooses freely and the rest of the bar continues the line it starts.
+    prev_dir: int = 0
     clear_midi: int = figure_clear_midi(fig_notes=fig_notes, fig_is_upper=fig_is_upper)
     fig_objs: list[Note] = [
         Note(pitch=m, onset=o, duration=d, voice=_FIG_V, degree=0) for o, d, m, _g in fig_notes]
@@ -189,11 +216,12 @@ def spin_bar_peer(
             base_pos=peer_base_pos, fig_is_upper=fig_is_upper, prev_pos=prev,
             fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
             is_strong=is_strong_beat_onset(onset, metre), is_downbeat=(j == 0),
-            inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi)
+            inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir)
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi)
         notes.append((onset, end - onset, pos_midi(pos), (pos % 7) + 1))
+        prev_dir = 0 if prev is None else (pos > prev) - (pos < prev)
         prev = pos
     assert prev is not None, "a dialogue bar has no peer onset"
     return notes, prev

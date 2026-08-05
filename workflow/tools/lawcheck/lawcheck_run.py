@@ -5,13 +5,25 @@ Hard tier (mod): A009 import-direction, A010 no-CLI-under-src, M008 SLOC, L018
 init-registry, A001 if-chain dispatch -- per-file. M006 (duplicate basename) is
 CROSS-FILE, run over the whole path set after the per-file pass.
 
-CLI tool. Lints the .py files passed as arguments and prints any violations; the
-pre-commit hook passes only the staged .py files (changed-files mode), so existing
-violations never block a commit and any file you touch must comply.
+CLI tool. Lints the .py files passed as arguments and prints any violations.
 
     python workflow/tools/lawcheck/lawcheck_run.py <file.py> [<file.py> ...]
+    python workflow/tools/lawcheck/lawcheck_run.py --new-only <file.py> [...]
 
-Exit code 1 if any violation is found, else 0.
+`--new-only` reports only what the commit INTRODUCES, by linting the same paths at the
+commit's parents and subtracting (`baseline.py`). That is what the pre-commit hook passes,
+and it is the honest implementation of the hook's standing contract -- *"pre-existing
+violations never block a commit; any file you touch must comply"* -- which the previous
+changed-files filter only approximated. It approximated it wrongly in two cases, both
+measured 2026-08-05: a MERGE stages every file the other parent changed, so the hook linted
+27 files nobody had touched and blocked on two of them; and an ordinary one-line edit to an
+already-oversized module was blocked by the size it did not cause.
+
+WITHOUT the flag nothing is subtracted, so a direct run still answers "what does this file
+break, in total" -- the question a person asks when they are fixing a file rather than
+committing one.
+
+Exit code 1 if any violation is reported, else 0.
 
 Vendored opt-out: a file carrying a top-level `# lawcheck: vendored` comment is
 skipped by every checker (per-file and the M006 cross-file scan). It is reserved
@@ -22,6 +34,7 @@ code. Serenda-authored code may NOT use it: fix the code instead.
 import sys
 from pathlib import Path
 
+import baseline
 import check_a001
 import check_a009
 import check_a010
@@ -84,20 +97,36 @@ def lint_source(*, path: str, source: str) -> list[Violation]:
     return out
 
 
-def lint_paths(*, paths: list[str]) -> list[Violation]:
-    """Lint each governed .py path (per-file), then the cross-file M006 basename
-    scan over the governed set; non-.py and vendored files are skipped."""
-    py_paths: list[str] = [raw for raw in paths if raw.endswith(".py")]
+def _lint_governed(*, sources: list[tuple[str, str]]) -> list[Violation]:
+    """Per-file checks over non-vendored sources, then the cross-file M006 basename scan.
+
+    M006 goes through here too rather than being exempted from the baseline diff: a merge
+    that carries two files sharing a basename would otherwise be blocked by a collision
+    that already existed on the other parent, which is the same defect one law over.
+    """
+    governed = [(path, source) for path, source in sources
+                if not is_vendored(source=source)]
     out: list[Violation] = []
-    governed: list[str] = []
-    for raw in py_paths:
-        source = Path(raw).read_text(encoding="utf-8")
-        if is_vendored(source=source):
-            continue
-        governed.append(raw)
-        out.extend(lint_source(path=raw, source=source))
-    out.extend(check_m006.check_paths(paths=governed))
+    for path, source in governed:
+        out.extend(lint_source(path=path, source=source))
+    out.extend(check_m006.check_paths(paths=sorted({path for path, _s in governed})))
     return out
+
+
+def lint_paths(*, paths: list[str], new_only: bool = False,
+               root: str = ".") -> list[Violation]:
+    """Lint each governed .py path; with *new_only*, subtract what the parents already carry."""
+    py_paths: list[str] = [raw for raw in paths if raw.endswith(".py")]
+    staged = [(raw, Path(raw).read_text(encoding="utf-8")) for raw in py_paths]
+    out = _lint_governed(sources=staged)
+    if not new_only:
+        return out
+    baselines: list[list[Violation]] = []
+    for rev in baseline.revisions(root=root):
+        was = [(raw, baseline.source_at(root=root, rev=rev, path=raw)) for raw in py_paths]
+        baselines.append(_lint_governed(
+            sources=[(raw, src) for raw, src in was if src is not None]))
+    return baseline.introduced(staged=out, baselines=baselines)
 
 
 if __name__ == "__main__":
@@ -107,7 +136,9 @@ if __name__ == "__main__":
     # was then blocked by a crash rather than by a verdict, with the remaining files
     # never linted. Replace what the console cannot encode; never fail while reporting.
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    violations = lint_paths(paths=sys.argv[1:])
+    _FLAG = "--new-only"
+    args = [raw for raw in sys.argv[1:] if raw != _FLAG]
+    violations = lint_paths(paths=args, new_only=_FLAG in sys.argv[1:])
     for v in violations:
         print(v.format())
     sys.exit(1 if violations else 0)

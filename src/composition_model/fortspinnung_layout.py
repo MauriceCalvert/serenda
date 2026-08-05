@@ -57,9 +57,11 @@ def _wheel_progression(
     It was `_WHEEL_STATIONS` -- the full seven-station descending-fifths cycle -- phase-aligned so
     the last bar landed on V. That made the ENTIRE wheel one unbroken circle chain, which is the
     fabric the harmonic-grammar campaign measured and replaced: Bach's circle chains run a mean of
-    1.39 bars and 60.6% of his movements contain none at all, so a wheel-length chain is outside
-    the whole corpus. The wheel keeps its name and its job -- a long spinning developmental body
-    delivering V -- and stops being a single sequence to get there.
+    1.22 barlines and 60.9% of his movements contain none at all, so a wheel-length chain is
+    outside the whole corpus, whose longest single chain anywhere is 6 (re-measured on the
+    beat-aligned column, campaign section 5.22; the retired figures were 1.39 and 60.6%, and the
+    conclusion is unchanged). The wheel keeps its name and its job -- a long spinning developmental
+    body delivering V -- and stops being a single sequence to get there.
 
     It is PHRASED (campaign step 3b), and it is the one caller where the phrase plan reads a
     MODULATING journey: the wheel's spans are already cut at every key boundary, so its phrases

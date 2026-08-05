@@ -44,6 +44,68 @@ schedule:
 #   D.close             -   NOT MINED: its detector reports a point, not a duration (all 15 runs are 1..2 bars by construction) -- base_recipes stands
 #   D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 10 runs are 1..1 bars by construction) -- base_recipes stands
   span_bars: {D.trade: 20, D.pedal: 4, D.sequence.down: 3, D.sequence.up: 3, D.modulate: 2, D.solo: 1}
+# figures -- this slice's own MINED figure-realisation overlay (mine_figure_recipes, phase 11;
+# coverage 100%, 1492 cells). It is the same per-slice argument span_bars won: the shared
+# data/grammars/device_schedule/figure_recipes.yaml is not authored, it is a MINE OF ANOTHER
+# SLICE (the wtc_prelude workset), so letting it currency-condition an invention is the deleted
+# classifier's collision moved into a third column -- one slice's measurement dressed as
+# everyone's default. A slice that states `figures:` here supplies the mined overlay ENTIRE, not
+# per figure: mixing two slices' measurements inside one piece is that same collision at finer
+# grain. A slice that states none keeps the shared file, so every prelude genre is unchanged.
+# base_recipes.yaml still owns the figure -> primitive binding; only the DISTRIBUTIONS are here.
+figures:
+  F.arpeggio:
+    realize: broken_chord
+    n: {cells: 216, pieces: 15, runs: 269, notes: 801, maj: 8, min: 7}
+    currency: {8: 67, 16: 33}
+    contour: {arch: 48, up: 28, down: 24}
+    notes_per_run: [2, 3]
+    evidence: {chordtone_pct: 100}
+  F.hold:
+    realize: hold
+    n: {cells: 150, pieces: 15, runs: 153, notes: 212, maj: 8, min: 7}
+    notes_per_run: [1, 1]
+    evidence: {chordtone_pct: 90, currency_censored: {4: 84, 2: 12, 1: 4}}
+  F.osc_axis:
+    realize: oscillate
+    n: {cells: 203, pieces: 14, runs: 244, notes: 1220, maj: 8, min: 6}
+    axis_interval: {3: 42, 4: 26, 5: 22, 7: 10}
+    currency: {16: 67, 8: 26, 32: 7}
+    notes_per_run: [3, 6]
+    evidence: {chordtone_pct: 78}
+  F.scale:
+    realize: scale
+    n: {cells: 406, pieces: 13, runs: 470, notes: 2008, maj: 6, min: 7}
+    currency: {16: 84, 8: 16}
+    direction: {down: 55, up: 45}
+    notes_per_run: [3, 5]
+    evidence: {chordtone_pct: 51}
+  F.subject:
+    realize: state_subject
+    n: {cells: 0, pieces: 0, runs: 0, notes: 0, maj: 0, min: 0}
+    provenance: insufficient_n
+  F.suspension:
+    realize: suspend
+    n: {cells: 24, pieces: 8, runs: 25, notes: 26, maj: 5, min: 3}
+    evidence: {chordtone_pct: 50, currency_censored: {8: 96, 4: 4}}
+  F.trill:
+    realize: oscillate
+    n: {cells: 118, pieces: 13, runs: 130, notes: 720, maj: 7, min: 6}
+    axis_interval: {2: 52, 1: 48}
+    notes_per_run: [1, 8]
+    evidence: {chordtone_pct: 57, currency_censored: {16: 46, 32: 42, 8: 11, 64: 1}}
+  V.neighbour:
+    realize: oscillate
+    n: {cells: 342, pieces: 14, runs: 436, notes: 1294, maj: 8, min: 6}
+    axis_interval: {2: 56, 1: 44}
+    notes_per_run: [3, 3]
+    evidence: {chordtone_pct: 51, currency_censored: {16: 82, 8: 13, 32: 5}}
+  V.turn:
+    realize: oscillate
+    n: {cells: 33, pieces: 5, runs: 34, notes: 167, maj: 3, min: 2}
+    axis_interval: {2: 100}
+    notes_per_run: [5, 5]
+    evidence: {chordtone_pct: 49, currency_censored: {16: 86, 8: 14}}
 # members[] -- each piece's device PATH, for the lambda fidelity dial
 # (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).
 members:

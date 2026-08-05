@@ -20,6 +20,12 @@ anywhere is 5; our `prelude_fortspinnung` mean run is **10.71**, with 85% of its
 inside a chain of four or more. **Our average chain is twice Bach's longest.** Bach uses the
 circle as punctuation (1.43x more likely at a cadence); we use it as the fabric.
 
+> **Every Bach figure in that paragraph was measured on the retired chord column and all of them
+> have been re-derived since — steps 0.273 / thirds 0.195 / fifths 0.326 (campaign §5.11), mean
+> chain 1.22 barlines with the longest anywhere 6 (§5.22), and the cadence-punctuation clause
+> WITHDRAWN on confirmation. The engine's own numbers here are the loose `5 or 6 semitone`
+> predicate and have not been re-taken. The diagnosis survives all of it; the arithmetic does not.**
+
 **Why it matters beyond harmony.** The figure is seated at the chord root, so the per-bar
 register move IS the root motion folded into an octave. That is why three sessions of
 register work at the figuration layer went nowhere: the register is downstream. Fix the root
@@ -490,3 +496,28 @@ Deserves its own session.
 When rendering FULL bundles, always include the expanded brief and the PDF in the bundle.
 An SOP change to the publish/render path (`workflow/runbook.md` + the publisher), not a
 code defect. Update the runbook and the bundle assembly in the same change.
+
+## M006 is RED on master: two `roundtrip.py` (found 2026-08-05, not filed)
+
+`lawcheck_test.check_m006_holds_across_the_project` fails, and has since **27ee3a82**
+(2026-08-02, *"wip: stages 3-5 before the master merge"*), which added both files in one
+commit:
+
+    src/analysis/proof/roundtrip.py
+    tools/analysis/roundtrip.py
+
+Both are post-cutoff, so neither is grandfathered and M006 ("no two NEW .py files share a
+basename, across the entire project") is genuinely broken. Repro:
+
+    python -m pytest workflow/tools/lawcheck/lawcheck_test.py -q
+
+The fix is a rename plus its importers, in the analysis harness — someone else's subsystem
+and its call to make, which is why it is recorded rather than repaired in passing. NOT
+filed as a finding: the operator's standing ruling is that the queue (270) is not to grow
+without a reason. Ask before filing.
+
+**The 2026-08-05 `--new-only` hook change does NOT hide this.** That test calls
+`check_m006.check_paths` over the whole project directly, not through the hook, so the
+suite keeps failing until the rename lands. What the hook change does affect is a *merge*
+that carries both files: the collision is present on the parent, so it no longer blocks the
+merge commit — which is the intended behaviour, and this todo is why it stays visible.

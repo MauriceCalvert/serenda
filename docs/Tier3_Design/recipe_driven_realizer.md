@@ -312,6 +312,16 @@ figure the schedule uses but the mine omits gets a **param-less `MinedFigureReci
 silent drop. Keys are canonicalised sorted at load so YAML/dict insertion order never reaches the
 selector.
 
+**`mined_path` is per SLICE (2026-08-05).** The loader is unchanged — it still reads a `figures:`
+span from whatever file it is handed — but WHICH file that is now follows the composing slice:
+`device_schedule_vm_route._overlay_path` returns the slice's own grammar when it carries a
+`figures:` span, else the shared `figure_recipes.yaml`. The shared file is one slice's measurement
+(the WTC-prelude workset), not an authored default, so serving it to a different slice would be
+the deleted five-way classifier's collision in a third column; a slice's own overlay therefore
+replaces it entire rather than per figure. Recipes are cached per resolved path, so two slices
+that both fall back share one entry. `inventions` states its own; the prelude slices do not and
+are byte-identical.
+
 ### 4.4 The carry-alongside plan (`realize_plan.py`) — no `FigurationSpec` widening
 
 ```python
