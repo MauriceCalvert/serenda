@@ -2,7 +2,7 @@
 id: 0276
 slug: args-json-handoff-does-not-scale-past-a-small-slice
 severity: high
-disposition: open
+disposition: implemented
 scope: .claude/skills/banalyser, src/analysis/workflows, tools/analysis/analysis_engine.py
 rules: [E007]
 blocked_by: []
@@ -72,3 +72,66 @@ made when it stopped pinning ids and started re-resolving a query.
 figures, device schedule, gesture grammar) is real and dated. What is missing is
 `opening_dossier.md` / `form_dossier.md` and their `result.json`, because the workflows could
 not be launched. The slice must be re-run through §3 once this is repaired.
+
+## Resolution
+
+Implemented 2026-08-05. **Hand over the address, not the bytes** — the same correction
+`analysis.io.selection` made when it stopped pinning ids and started re-resolving a query.
+
+`args` is now `{repo_root, slice}` and nothing else. Both scripts rebuild every path from it,
+and the layout has one definition — `src/analysis/workflow_args.py` — spelt a second time in
+each `.js` only because no import can cross that boundary, with a test that holds the two
+spellings together.
+
+Three parts, because the finding's two candidates were each incomplete:
+
+- **The path maps are derived, not carried.** `opening_notes` / `form_digests` /
+  `tier2_reports` are gone. So is `repo_root` inside `args.json`: those absolute paths pinned
+  a COMMITTED slice folder to whichever checkout wrote it, and the preludes' were rooted at
+  `serenda-wt\preludes` — a *worktree*, which is by construction temporary.
+- **`feats` is read by the AGENTS that use it, not copied into the script.** The finding's
+  candidate 1 — a preamble agent returning `feats` against a schema — is REFUSED, and the
+  measurement is why: a schema constrains shape, not values, so it accepts `axis: 0.28` where
+  the file says `0.208`. Automating a transcription is not removing it. The preludes' 92 rows
+  carry the three shapes a model most reliably normalises away — `imit` null in 62 of 92,
+  `curr` a string that is `16th` in some rows and `0.0417` in others, `work_genre` empty in 5.
+  So `prepare` writes `payload/feats/<n>.json` beside each movement's other files and the
+  profile agent opens its own row. Nothing crosses through a model.
+- **The roster does cross, and is cross-checked.** A script genuinely cannot list a directory,
+  so a first phase reads `nums` off `args.json` — 92 integers, not 60KB — and the script
+  asserts it is strictly ascending AND that its length matches the number of files the same
+  agent counted in `payload/opening/`. A lossy read stops the run instead of quietly analysing
+  91 of 92 movements.
+
+`prepare` also writes `args.json` itself now and reads it straight back through `load_args`.
+Both callers used to serialise it separately — two writers for one artefact (L017), neither
+checking what it wrote — and they disagreed about the layout: the engine passed
+`<slice>/payload`, `run_cli` passed `<slice>`, so the standalone driver wrote the digests one
+level up from where the engine put them.
+
+**Evidence.**
+
+- The launch value for the preludes: **60,908 bytes → 92**. O(1) in slice size, forever.
+- `data/mined/preludes/` regenerated through the new payload leg against the same corpus
+  (identity stamp `load@2.0.0@2026-08-03T17:58:17`, unchanged): `payload/opening/`,
+  `payload/form/` and `payload/tier2/` came back **byte-identical**, 92 files each. Only
+  `args.json` changed and `payload/feats/` is new; `provenance.json` is untouched and still
+  dates the set, its 96 barrable movements a superset of the 92-movement roster (the four
+  single-stream openings 1627, 1677, 1678, 1679 that phase 4 drops).
+- `tests/analysis/workflow_args_test.py`: 31 checks, of which **13 are reject fixtures** —
+  truncated `args.json`, empty, missing, a feature row missing `key_auth`, a row with a
+  surprise field, the pre-#0276 by-value payload, an unordered roster, a duplicated movement,
+  a roster the feature table does not match, an empty roster, and a missing payload file for
+  each of the four kinds. Plus the cross-language check that each `.js` still derives the
+  paths `workflow_args.payload_path` writes, and that no script reads `A.feats` any more.
+
+**What was NOT exercised.** The dossier round trip was not run in this session: no workflow
+completed, and `data/mined/preludes/` still has no `opening_dossier.md` / `form_dossier.md` —
+the "Consequence for the preludes run" above is therefore still true as written. The
+acceptance gate for this finding is the launch value and the regeneration, both measured
+above; producing the dossiers is separate work that merely exercises the fix, and for the
+preludes it is the expensive half. The reason it stays expensive is
+[#0277](0277-the-workflow-result-comes-back-by-value-so-the-return-path-caps-slice-size-harder-than-the-args-path-did.md):
+the RESULT still comes back by value — ~515KB for a 92-movement run, measured against the
+inventions' committed pair — so the wall moved from the front of the run to the back rather
+than going away. That is filed, not fixed here.

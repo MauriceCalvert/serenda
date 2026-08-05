@@ -28,7 +28,7 @@ only there). Re-running a slice overwrites its folder; there is no partial updat
 | `tier2/<id>.txt` | 5b | What the **corpus states**: key areas, cadences, sections, themes, classification — each with its `method` and `confidence`. On disagreement with `form/`, this wins. |
 | `detected_raw.json` | 6 | DETECT output in the discovery schema: per movement, its `figures` and `devices` with the bars each occupies (`S:1,3-5;A:8-17`), and the whole-piece `rules` that fired. Corpus-stamped. The input to phases 10 and 11. |
 | `gesture_grammar.yaml` | 7 | Composer-character gesture vocabulary mined from the slice: `marginals` (melody and bass tonal/rhythmic counts), `succession` (what follows what), `conversation` (how the two voices trade), `imitation`. |
-| `payload/` + `args.json` | 8 | The hand-off to the agent step. `payload/opening/<id>.note` is the first 128 notes as `.note` text; `payload/form/` and `payload/tier2/` are copies of the two digests. `args.json` bundles the projected feature table and absolute paths to all three. **This is where the deterministic engine stops.** |
+| `payload/` + `args.json` | 8 | The hand-off to the agent step. `payload/opening/<id>.note` is the first 128 notes as `.note` text; `payload/form/` and `payload/tier2/` are the two digests; `payload/feats/<id>.json` is the projected feature row. One file per movement per kind, because the AGENT that needs it opens it — a workflow is launched with `{repo_root, slice}` and derives every path from that, so nothing is transcribed into the launch (#0276). `args.json` holds the roster and the feature table, and no absolute paths: those pinned this committed folder to whichever checkout wrote it. **This is where the deterministic engine stops.** |
 | `decorated/<id>.txt` | 9 | The slice decorated bar by bar, one line per voice, each note a `PITCH:DEG:RHY:FLAGS` token (degree against the tonic, note value, chord-tone/NCT and dissonance-vs-bass flags), with the bar's harmony in the header. The file states its own legend. Phase 11 mines it. |
 | `grammar.json` | 10 | The device **relation** graph: chronology (where in the piece each device sits, 0–1) and containment. |
 | `grammars/<slice>.yaml` | 10 | The mined **device-schedule grammar**: a length knob `R`, START/END bigram counts over the device alphabet, per-device `span_bars` (how many bars each device runs), and `members[]` — each movement's own device path, for the fidelity dial. Composition reads `data/grammars/device_schedule/`; promoting one there is a separate, deliberate act. |
@@ -60,5 +60,9 @@ evidence, by the analysis workflows.
 
 A folder also reflects the pipeline **as it stood when that slice was mined** — read
 `meta.corpus.derivations` and `provenance.json` before comparing two slices. Both current
-slices carry `span_bars`; `preludes/` is stamped against the pre-2026-08-03 corpus, so its
-ids resolve to different music now — re-mine before quoting any number from it.
+slices carry `span_bars`, and both are stamped against the 2026-08-03 corpus: `preludes/`
+was re-mined at `ac02613e` against it (96 movements at `--genre prelude --max-actuators 4`,
+92 of them reaching the payload — the other four expose one stream in their opening window).
+The sentence that stood here said the preludes were stamped against the PRE-2026-08-03
+corpus and had to be re-mined before any number was quoted; that was true when written and
+the re-mine is what made it false.

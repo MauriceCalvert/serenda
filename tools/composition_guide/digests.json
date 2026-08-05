@@ -4837,7 +4837,7 @@
    },
    {
     "name": "src/analysis/run.py",
-    "gloss": "Move C driver: for a slice, computes the feature table + dumps each movement's opening .note text and form digest, then writes args.json bundling projected feats + digest paths for the (filesystem-less) opening/form agent workflows. Driven by tools/analysis/run_cli.py."
+    "gloss": "Move C driver: for a slice, computes the feature table and writes the agent step's payload under data/mined/<slice>/payload/ -- one opening .note, form digest, Tier-2 report and feature row per movement -- plus args.json (the roster + the projected table). The opening/form workflows are launched with {repo_root, slice} and derive every path from it, so no payload is transcribed into the launch (#0276); the layout and its loader are src/analysis/workflow_args.py. Driven by tools/analysis/run_cli.py."
    },
    {
     "name": "src/corpus/tools/build_samples.py",

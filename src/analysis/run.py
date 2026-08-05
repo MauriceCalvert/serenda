@@ -1,13 +1,18 @@
 """Driver: prepare the args payload the analysis workflows consume (move C).
 
-Given a slice it (1) computes the feature table, (2) dumps each piece's opening
-(.note text, from the DB) and whole-piece form digest under data/mined/<name>/,
-and (3) writes args.json bundling the projected feats + digest paths. A workflow
-script has no filesystem access, so everything it needs arrives through this payload;
-the frozen DATA_CANONICAL/DATA_FEATS snapshots are gone (regenerated each run). Then:
+Given a slice it (1) computes the feature table, (2) dumps each movement's opening
+(.note text, from the DB), whole-piece form digest, Tier-2 report and projected feature
+row under `data/mined/<name>/payload/`, and (3) writes `args.json` -- the roster and the
+feature table, and nothing else.
+
+A workflow script has no filesystem access, but its AGENTS do, so the payload is addressed
+rather than handed over: each per-movement file is opened by the agent that needs it, and
+a workflow is launched with `{repo_root, slice}` alone (#0276). `analysis.workflow_args`
+holds that contract -- the layout, the projection, and the loader that proves a folder
+still satisfies both. The frozen DATA_CANONICAL/DATA_FEATS snapshots are long gone. Then:
 
     tools\\analyse.cmd --genre allemande --name allemande    (phase 8 calls prepare)
-    Workflow(src/analysis/workflows/opening.js, args=<runs/allemande/args.json>)
+    Workflow(src/analysis/workflows/opening.js, args={repo_root, slice: "allemande"})
     Workflow(src/analysis/workflows/form.js,    args=<same>)
 
 The slice is named on the command line -- catalogue, numbers, ordinals, genre,
@@ -36,37 +41,17 @@ from analysis.form.form_digest import digest
 from analysis.form.tier2_report import report
 from analysis.io.selection import (DEFAULT_DB, Slice, add_slice_args, default_corpus,
                                    select_movements, slice_from_ns)
-
-# Feat field -> the short key the workflow indexes by f.n (the old DATA_FEATS shape).
-#
-# `mode` and `key_auth` joined it at #0255. The anchor in `form.js`/`opening.js` has always
-# tested `f.key_auth` and this projection has never carried it, so the anchor returned ''
-# for every movement ever prepared -- a socket built in July 2026 and fed exactly once, by
-# a hand-enriched args.json. `key` alone is not enough for it: the agent is asked to
-# produce a home key AND a mode, and an anchor stating the tonic while the mode is left to
-# judgement is where #0232 measured the disagreements (17 of 77, "almost all of them the
-# MODE").
-_PROJECT = {
-    # `tempo` is NOT projected. The canonical corpus drops tempo entire (E13), so
-    # `Feat.tempo` is 0 for every movement it can read -- and 0 is not "no tempo", it is a
-    # number an agent would compare against. The PICK phase still asks for one and now says
-    # plainly that it is an authoring proposal rather than a reading.
-    "num": "n", "key": "key", "mode": "mode", "key_auth": "key_auth", "metre": "metre",
-    "homorhythm": "homo", "fastest_currency": "curr", "running_share": "run",
-    "treble_axis_share": "axis", "treble_max_pedal_run": "ped",
-    "bass_step": "bassstep", "bass_leap": "bassleap", "imitation_lag": "imit",
-    "treble_onsets": "treb", "bass_onsets": "bass",
-    # The onsets in NEITHER named stream (#0256). `args.json` used to carry the two counts
-    # without `total_notes`, so the shortfall was not computable from the payload the
-    # model-interpretation leg actually reads: a reader saw 68:39 with no way to learn that
-    # 21 further notes existed in the window (D003).
-    "unnamed_onsets": "unnamed",
-}
+from analysis.workflow_args import (ADDRESS_KEYS, FORM, OPENING, PROJECT, TIER2,
+                                    args_path, load_args, payload_dir, payload_path,
+                                    write_feat_rows)
 
 
 def _project(feat: Feat) -> dict:
+    """The workflow's short-key row. The map is the CONTRACT and lives with the loader that
+    validates against it (`analysis.workflow_args.PROJECT`), so a field cannot be added to
+    one side and go unnoticed on the other."""
     full = asdict(feat)
-    return {short: full[field] for field, short in _PROJECT.items()}
+    return {short: full[field] for field, short in PROJECT.items()}
 
 
 # The CATALOGUE address of a movement -- the one identity that survives a rebuild (#0226).
@@ -86,9 +71,13 @@ def _address(conn: sqlite3.Connection, pid: int) -> dict:
     assert row is not None, (
         f"movement {pid} has no vMovement row, so the slice that selected it and the "
         f"payload that describes it disagree about which corpus they are reading.")
-    return {"cat": str(row[0] or ""), "num": str(row[1] or ""), "ord": int(row[2] or 0),
-            "title": str(row[3] or ""), "genre": str(row[4] or ""),
-            "work_genre": str(row[5] or "")}
+    address = {"cat": str(row[0] or ""), "num": str(row[1] or ""), "ord": int(row[2] or 0),
+               "title": str(row[3] or ""), "genre": str(row[4] or ""),
+               "work_genre": str(row[5] or "")}
+    assert tuple(address) == ADDRESS_KEYS, (
+        f"the catalogue address written here is {tuple(address)} but the workflow "
+        f"contract states {ADDRESS_KEYS} -- one side was edited without the other.")
+    return address
 
 
 def _has_vmovement(conn: sqlite3.Connection) -> bool:
@@ -102,14 +91,26 @@ def _write(path: str, text: str) -> str:
     return os.path.abspath(path)
 
 
-def prepare(sl: Slice, db_path: str, out_dir: str, *, limit: int = 128) -> dict:
+def prepare(sl: Slice, db_path: str, folder: str, *, limit: int = 128) -> dict:
     """The payload for one slice, over the movements this corpus can actually bar.
+
+    `folder` is the slice's own data home -- `data/mined/<name>` -- and everything lands
+    under `<folder>/payload/` through `analysis.workflow_args`. It used to be whatever
+    directory the caller chose, and the two callers chose differently: the engine passed
+    `<slice>/payload` and `run_cli` passed `<slice>`, so the standalone driver wrote the
+    digests one level up from where the engine put them and where the workflow now looks.
+    One layout, one module that defines it.
 
     The barrable partition is applied HERE rather than being expected from a caller
     (#0227). Both callers -- the engine's phase 8 and the standalone `run_cli` -- reach
     this function, and the engine's phase 2 has already dropped the unbarred movements;
     re-applying it is idempotent and costs one query, whereas trusting the caller left
     `run_cli` reading whatever the slice named. The filter belongs where the read is.
+
+    `args.json` is written HERE too, and read straight back through `load_args`. Both
+    callers used to serialise the returned dict themselves -- two writers for one artefact
+    (L017) -- and neither checked what it had written. The round-trip is the gate that
+    makes the workflow's launch-time assumption true rather than hoped for.
     """
     conn = open_ro(db_path)
     chosen = select_movements(conn, sl)
@@ -131,25 +132,27 @@ def prepare(sl: Slice, db_path: str, out_dir: str, *, limit: int = 128) -> dict:
         f"slice {sl.name!r}: every selected movement exposes ONE stream in its first "
         f"{limit} notes, so no feature row has a treble/bass pair to measure -- see "
         f"analysis.io.stream_window.")
-    op_dir = os.path.join(out_dir, "opening")
-    fm_dir = os.path.join(out_dir, "form")
-    t2_dir = os.path.join(out_dir, "tier2")
-    for directory in (op_dir, fm_dir, t2_dir):
-        os.makedirs(directory, exist_ok=True)
+    for kind in (OPENING, FORM, TIER2):
+        os.makedirs(payload_dir(folder, kind), exist_ok=True)
     feats: list[dict] = []
-    openings: dict[str, str] = {}
-    forms: dict[str, str] = {}
-    tier2: dict[str, str] = {}
     for i, pid in sorted(chosen.items()):
         feats.append(dict(_project(features(conn, i, pid, limit=limit, roles=sl.voice_roles)),
                           **_address(conn, pid)))
-        openings[str(i)] = _write(os.path.join(op_dir, f"{i}.note"),
-                                  note_text(load_any(conn, pid, limit=limit)))
-        forms[str(i)] = _write(os.path.join(fm_dir, f"{i}.txt"), digest(conn, i, pid))
-        tier2[str(i)] = _write(os.path.join(t2_dir, f"{i}.txt"), report(conn, pid))
+        _write(payload_path(folder, OPENING, i), note_text(load_any(conn, pid, limit=limit)))
+        _write(payload_path(folder, FORM, i), digest(conn, i, pid))
+        _write(payload_path(folder, TIER2, i), report(conn, pid))
     assert feats, f"slice {sl.name}: no features; refusing to launch a workflow on nothing"
-    # src/analysis/run.py -> two hops to the repo root.
-    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-    return {"workset": sl.name, "label": sl.name, "repo_root": repo_root,
-            "db": os.path.basename(db_path), "nums": sorted(chosen), "feats": feats,
-            "opening_notes": openings, "form_digests": forms, "tier2_reports": tier2}
+    # The per-movement feature row, written beside the movement's other payload files so
+    # the PROFILE agent opens its own row instead of the script carrying 92 of them
+    # (#0276). The aggregate below is the same objects, for the one phase that wants the
+    # whole table.
+    write_feat_rows(folder, feats)
+    # No `repo_root`, and no `{id -> absolute path}` maps. They were two thirds of this
+    # file, they are derivable from the address a workflow is launched with, and the
+    # absolute paths pinned a COMMITTED slice folder to one checkout: the preludes' were
+    # rooted in `serenda-wt\preludes`, a worktree, which is by construction temporary.
+    payload = {"workset": sl.name, "label": sl.name, "db": os.path.basename(db_path),
+               "nums": sorted(chosen), "feats": feats}
+    _write(args_path(folder), json.dumps(payload, indent=2))
+    load_args(folder)
+    return payload

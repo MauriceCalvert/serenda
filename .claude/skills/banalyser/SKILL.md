@@ -105,9 +105,10 @@ ONE place — `data/mined/<slice>/`, **committed** (operator ruling 2026-08-02: 
 input and output by the analysis pipeline must live together in data/mined/[slice].
 src/analysis may not contain any data that changes at each mining run"*). It holds
 `piece/<id>.txt` (per-movement digest), `form/<id>.txt` (whole-piece digest), `tier2/<id>.txt`
-(what the corpus states), `features.json`, `args.json` — the payload the workflows consume —
-`run.json` (the run's own self-describing record), `provenance.json` (which dates the set),
-and everything MINED — see the mining section below.
+(what the corpus states), `features.json`, `payload/{opening,form,tier2,feats}/<id>.*` — what
+the workflows' AGENTS open, one file per movement per kind — `args.json` (the roster and the
+projected feature table), `run.json` (the run's own self-describing record),
+`provenance.json` (which dates the set), and everything MINED — see the mining section below.
 `--coverage` additionally measures which of `src/analysis/` the run
 exercised and prints every unexercised module — and flags any FLAGS entry whose reason has
 EXPIRED because the module now runs, so a stale declaration cannot outlive its subject.
@@ -127,8 +128,8 @@ no longer block a run. What still bounds a slice is the catalogue coverage above
 
 ## 3. Run the workflows
 
-By the requested **depth** (Workflow tool, `args` = the parsed `args.json`). `full` is
-heavyweight (~35 agents/workflow) — confirm before launching it.
+By the requested **depth**. `args` is the slice's **address**, never its payload — two keys,
+whatever the slice's size.
 
 | depth | workflows | yields |
 |---|---|---|
@@ -136,8 +137,27 @@ heavyweight (~35 agents/workflow) — confirm before launching it.
 | `grammar` (default) | `opening.js` + `form.js` | + opening archetypes, vocabulary lenses, reuse map |
 | `full` | `opening.js` + `form.js` | + emphasise vocabulary distinctiveness + assemble the grammar scaffold (below) |
 
-    Workflow({ scriptPath: "src/analysis/workflows/opening.js", args: <args.json> })
-    Workflow({ scriptPath: "src/analysis/workflows/form.js",    args: <args.json> })
+Check the folder first — it prints exactly the value to launch with, and it is the only
+thing that still reads the payload as a whole:
+
+```bash
+python tools/analysis/workflow_args_cli.py --slice-dir data/mined/preludes
+```
+
+    Workflow({ scriptPath: "src/analysis/workflows/opening.js", args: { repo_root: "...", slice: "preludes" } })
+    Workflow({ scriptPath: "src/analysis/workflows/form.js",    args: { repo_root: "...", slice: "preludes" } })
+
+**Cost is one agent per movement, plus about eleven.** The 92-movement preludes run ~103
+agents per workflow and `grammar` depth runs two of them; the inventions' 15 run ~26. **Say
+the number and confirm before launching** rather than discovering it mid-run.
+
+**The RETURN is still by value
+([#0277](../../../workflow/findings/0277-the-workflow-result-comes-back-by-value-so-the-return-path-caps-slice-size-harder-than-the-args-path-did.md),
+OPEN).** Each workflow returns its whole result to the caller, which must write it to
+`<kind>_result.json` — 154KB for the inventions' 15 movements, ~515KB projected at 92, and
+that cost falls AFTER every agent has run. So a big slice is not cheap yet: #0276 made the
+launch O(1), not the run. For a slice much past the inventions' size, expect to pay it, and
+do not launch one without the operator saying so.
 
 Those two paths launch as written on every platform, and that is load-bearing rather than
 incidental: the Workflow permission layer refuses a script containing control characters
@@ -148,15 +168,21 @@ remedy. `.gitattributes` now pins `src/analysis/workflows/*.js text eol=lf`
 If a script ever fails to launch with a complaint about the approval dialog, check for CR
 before looking anywhere else.
 
-**The hand-off is by VALUE, and it does not scale
+**The hand-off is the ADDRESS, not the bytes
 ([#0276](../../../workflow/findings/0276-args-json-handoff-does-not-scale-past-a-small-slice.md),
-OPEN).** `args` is the payload itself, so the whole of `args.json` must be materialised and
-re-emitted verbatim into each launch — twice at `grammar` depth. At the inventions' 15
-movements that is a few thousand tokens; at the preludes' 96 it is 60KB compact, which is
-hand-transcription of thousands of floats with no downstream check (`dossier.py` validates the
-RESULT, never the input). **Do not attempt it for a slice of this size** — run the engine, then
-say the dossiers are blocked on #0276, rather than transcribing and risking a silently
-corrupted analysis.
+implemented).** `args` used to BE `args.json`, so the whole payload had to be materialised
+and re-emitted verbatim into each launch — 60KB of floats for the preludes, twice at
+`grammar` depth, with no downstream check (`dossier.py` validates the RESULT, never the
+input). No slice bigger than the inventions' 15 could be handed over at all. The scripts now
+take `{repo_root, slice}` and rebuild every path from it; the per-movement digests, Tier-2
+reports and **feature rows are opened by the agents that use them**, so no payload passes
+through a model and nothing can be silently mangled in transit. The launch is O(1) in slice
+size.
+
+What still crosses into the script is the **roster** — the movement ids — because a workflow
+script cannot list a directory. Its first phase reads them off `args.json` and the script
+cross-checks the count against the number of files actually present, so a lossy read stops
+the run instead of quietly analysing 91 of 92 movements.
 
 Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the structured
 result `{profiles, taxonomy, vocab, [reuse,] verds}`.

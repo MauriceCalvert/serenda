@@ -258,21 +258,39 @@ a dead session-scratchpad path (a temp dir that no longer exists — the committ
 already non-reproducible). So `opening.js` is *completed* and `form.js` is *rebuilt* from
 scratch. Complete the job:
 
-- **`args` contract** (the driver runs the extractors first, then passes their output):
+- **`args` contract — the ADDRESS of a slice, not its bytes** (#0276, `analysis/workflow_args.py`):
   ```json
-  {
-    "workset":  "telemann_fantaisie",
-    "corpus":   "telemann",
-    "canonical": { "1": "…/1.txt", … },   // index → digest FILE path (scripts can't list a dir; pass the map)
-    "feats":     [ { "n": 1, … }, … ],     // features.py --json (asdict) PROJECTED to the short keys indexed by f.n
-    "lenses":    ["head_gesture","two_voice","rhythm","harmony","plagiarism"]  // optional override
-  }
+  { "repo_root": "D:/…/serenda", "slice": "preludes" }
   ```
-  Workflow scripts have **no filesystem access** (no `fs`, no directory listing), so the
-  feature table and the per-index **digest-file map** arrive *through `args`* — a bare
-  `digestDir` is useless to the script. The driver (`run.py`) reads `features.py --json`
-  (which dumps `asdict(Feat)` — long field names) and **projects** it to the short keys the
-  workflow indexes by `f.n`; it is *not* injected verbatim. This replaces the inline
+  Two keys, whatever the slice's size. This shipped as the payload ITSELF — `canonical`
+  (an `{index → path}` map), `feats`, `repo_root` and two more path maps — on the reasoning
+  that a workflow script has **no filesystem access** (no `fs`, no directory listing), so
+  everything must arrive *through* `args`. The premise was half right and the conclusion was
+  wrong: the SCRIPT has no filesystem, but its `agent()` calls do, and the script never
+  computed on the payload — it only interpolated it into prompts. So 60KB had to be
+  hand-transcribed into every launch, twice at `grammar` depth, and no slice bigger than the
+  inventions' 15 could be handed over at all.
+
+  What replaces each part:
+  - the three `{id → absolute path}` maps are **derived** — `<repo_root>/data/mined/<slice>/
+    payload/{opening,form,tier2,feats}/<n>.*`, the layout defined once in
+    `analysis/workflow_args.py` and spelt a second time in each `.js` (no import can cross
+    that boundary; `workflow_args_test.py` holds the two spellings together);
+  - the **feature rows are read by the agents that use them** — `payload/feats/<n>.json`
+    beside the movement's own digest — so nothing is copied through a model. A
+    schema-validated agent read of `feats` was the other candidate and is **refused**: a
+    schema constrains shape, not values, so it would accept `axis: 0.28` where the file says
+    `0.208`. Automating a transcription is not removing it;
+  - the **roster** (the movement ids) is the one thing that still crosses into the script,
+    because a script genuinely cannot list a directory. Its first phase reads it off
+    `args.json` and the script cross-checks the count against the files actually present.
+
+  `args.json` keeps the roster and the projected feature table and nothing else — no
+  `repo_root`, no path maps. Those absolute paths pinned a **committed** slice folder to one
+  checkout, and the preludes' were rooted in a *worktree*. `args.lenses` may still override
+  the lens catalogue. The driver (`run.py`) reads `features.py --json` (which dumps
+  `asdict(Feat)` — long field names) and **projects** it to the short keys the workflow
+  indexes by `f.n`; it is *not* injected verbatim. This replaces the inline
   `DATA_CANONICAL` / `DATA_FEATS`, a one-run snapshot that must never be committed again.
 - **The method stays inline, the data comes in.** The phase structure, the JSON schemas,
   the `READ` digest-preamble, and the **lens catalogue** (the reusable analytical figures —
@@ -290,8 +308,9 @@ scratch. Complete the job:
 - **Two scripts, both parameterised:** `analysis/workflows/opening.js` (opening grammar)
   and `analysis/workflows/form.js` (whole-piece form — rebuilt, since the committed
   `form_workflow.js` takes no `args`). A pass is:
-  `features.py --workset W --json f.json` → `form_digest.py --workset W --out d/` →
-  `Workflow(opening.js, args)` → `Workflow(form.js, args)`.
+  `tools\analyse.cmd --genre G --name W` (phase 8 writes the payload and validates it) →
+  `workflow_args_cli.py --slice-dir data/mined/W` (prints the launch value) →
+  `Workflow(opening.js, {repo_root, slice})` → `Workflow(form.js, <same>)`.
 
 **Falsifiable check.** Re-running `opening.js` against the Telemann `args` reproduces the
 five archetypes of `telemann_fantaisie_grammar.md` (the current committed grammar is the
