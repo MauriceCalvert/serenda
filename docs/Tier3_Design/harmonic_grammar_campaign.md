@@ -1207,6 +1207,46 @@ each entry awaited a filing ruling is superseded: the ruling is standing and it 
 | 8 | **`_seam_shift` optimises one axis and is blind to the other.** The parallel shadow is placed at `fig_pos + sign*_SIXTH + shift` (`figuration_spun_parallel.py:111`); `shift` is a whole diatonic octave chosen to minimise the HORIZONTAL leap from the previous span's close, with no constraint on the VERTICAL interval it creates. A shift of -7 turns the module's advertised locked 6th into a locked COMPOUND sixth of 20-21 semitones. The octave candidates are already enumerated at lines 76-81, so the missing filter has a home. | inventions audition 2026-08-05: C-1000 b22-24 and Am-1001 b21-23, b28-30 hold 20-21 st at every coincident onset. Bob, blind: "one line in two coats" — and it is precisely the passage he named as the only one with direction | OPEN |
 | 9 | **The weak-beat passing-tone gate never checks that the note is LEFT by step.** `_ranked_peer_positions` ranks `melodic` first, `clear` second, `step` third and consonance only fourth on a weak onset, so a dissonance reached by step and abandoned by leap passes. The docstring at `figuration_spun_peer.py:92-94` claims a passing tone "between two consonances"; the key function constrains only the step INTO the note. | inventions audition 2026-08-05: C-1000 b18 beat 4, lower voice C4 under B4 — a major seventh with nothing beneath it | OPEN |
 
+**R015 measured against real Bach — the compound-fourth hypothesis REFUTED (2026-08-05).** The
+terminal-liquidation change raised one `unprepared_dissonance` warning (a compound fourth on a
+strong beat), and a cheap read of the offset-free decorated `.txt` files suggested R015 was
+over-applying to compound fourths specifically — Bach appearing to use them at ~5% of strong
+beats, 20 of 24 compound. That measurement covered only 29% of strong beats and was biased against
+cadences, so it was redone properly: R015's OWN predicates (`_dissonance_justified`,
+`_is_pedal_at`, the consonance set, the 1/8 vertical gate) imported and run over all 15 Inventions
+from `canonical.db` with true onsets.
+
+| duration measure | strong-beat 2-voice verticals | R015 would FLAG | of which ic5 | compound ic5 |
+|---|---|---|---|---|
+| bare IOI (next onset − onset) | 1051 | 35 (3.33%) | 15 | 11 |
+| sounding length (IOI bounded by gate) | 940 | 17 (1.81%) | 5 | 4 |
+
+The bare IOI inflates any note followed by a rest past the 1/8 gate, so the truth is bounded
+between the rows. **Both readings say the same two things.** First, R015 *does* flag real Bach —
+1–2 times per piece, 1.8–3.3% of strong-beat verticals — so it is not a rule real counterpoint
+satisfies. Second, and decisively, **the fourth is not the cause**: excluding compound fourths
+moves 35→24 or 17→13, and excluding *all* fourths still leaves 20 or 12 flags standing. In the
+corrected row the largest single class is the TRITONE (ic6, 7 of 17), not the fourth.
+
+**So no carve-out.** A targeted compound-fourth exemption is not supported by the data that was
+supposed to support it, and cutting one to silence a warning this work itself produced would be
+whack-a-mole with a checker instead of a knob. The liquidation's single warning sits inside the
+rate at which R015 flags Bach himself, and is left standing and documented rather than legislated
+away. The generator-side gap (five sites deciding a strong-beat vertical differently, no floor
+anywhere, `_consonance_rank` not bass-aware, consonance judged at the attack instant while D013 is
+sustain-aware) is real and worth closing on its own merits — but it is NOT what this warning
+demands, and it should not be justified by it.
+
+**A stale RED test, found in passing (2026-08-05).** `tests/cell_transforms_test.py::
+check_diminish_refuses_sub_grid` asserts `not can_diminish` for a cell of 1/16 notes, on the
+reasoning that halving them "would compose illegal 32nds". `ef95fa76` (2026-08-03) reinstated the
+demisemiquaver into `VALID_DURATIONS`, which is what `can_diminish` delegates to, so the assert has
+been false since that commit and nobody saw it — the house rule is never to run the full suite, and
+nothing else in the tree exercises that path. `cell_transforms.py:126-134` carries the same stale
+sentence in prose. Two separate corrections: the test's premise and the docstring. Not fixed in
+flight (it is outside the change that found it), and NOT the deliberately-red prelude_arch test,
+which is a different thing entirely.
+
 **What gate 1 costs, measured concretely (2026-08-05).** The slice's mined climax law — *"PLACE
 the intensity peak at or just after the tonal far point"*, with a diminution wave as one of three
 interchangeable devices — is now implemented (`planner.climax_placement` + the cell diminution in
