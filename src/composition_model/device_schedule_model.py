@@ -46,7 +46,6 @@ from common.domain import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_geometry import (
-    INTRO_BARS,
     plan_devices,
     recipes,
     solo_bars,
@@ -56,10 +55,10 @@ from composition_model.device_schedule_geometry import (
 # Aliased: ``build_spans`` receives the resolved journey as a parameter of the same name,
 # so the DERIVATION keeps a distinct name and the two can never be confused at a call site.
 from composition_model.device_schedule_geometry import key_journey as derive_key_journey
+from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_seat import seat_spun_cell
 from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree, voice_counts
-from subject_generator.spun_cell import generate_subject_cell
 from device_schedule.device_isa import realise_device
 from planner.cadence_planner import plan_cadences
 from planner.cell_transforms import augment_cell, can_augment, can_diminish, diminish_cell
@@ -90,8 +89,12 @@ _CELL_RNG_SALT: int = 0xCE11        # the mined-cell stream (separate so the wal
 # plagal IV->I "amen" tag after the PAC did not work and was removed). The shared cadence is the
 # ending gesture; the cadential-trill tell is dropped (_drop_trill) so the arrival is clean rather
 # than a long trill.
-
-_INTRO_FAMILY: str = "head_descent"     # a minim-rest anacrusis + descending quaver tetrachord
+#
+# There is deliberately NO authored opening bar: the 2026-07-15 head_descent intro was excised
+# by operator ruling 2026-08-04. Its premise (the old tiled-fifths body "dove in" too abruptly)
+# died with that body, and a fixed opening bar held every seed's opening IDENTICAL -- the
+# identity-bearing invariant behind "every prelude sounds the same". The piece opens on the
+# walk's first device.
 
 
 class DeviceScheduleModel(CompositionModel):
@@ -132,13 +135,13 @@ class DeviceScheduleModel(CompositionModel):
         # length-targeted walk fills it and the tiling distributes the devices across exactly this many
         # bars, so the seed varies the content and the request fixes the length (any seed -> N bars).
         if brief.schedule_bars is not None:
-            return max(_MIN_TOTAL_BARS + INTRO_BARS, brief.schedule_bars)
-        # No request -> length is EMERGENT: Sigma span_bars over the R-walked chain (data) + the
-        # opening head (1 bar); the piece ends on the walk's final PAC. Floor guards R->0.
+            return max(_MIN_TOTAL_BARS, brief.schedule_bars)
+        # No request -> length is EMERGENT: Sigma span_bars over the R-walked chain (data); the
+        # piece ends on the walk's final PAC. Floor guards R->0.
         chain = plan_devices(brief=brief)
         bars_of = span_bars_of(brief=brief)
-        total = sum(bars_of(dev) for dev in chain) + INTRO_BARS
-        return max(_MIN_TOTAL_BARS + INTRO_BARS, total)
+        total = sum(bars_of(dev) for dev in chain)
+        return max(_MIN_TOTAL_BARS, total)
 
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
 
@@ -173,7 +176,7 @@ class DeviceScheduleModel(CompositionModel):
     ) -> PlanSpans:
         cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
         blocks = tiled_blocks(brief=brief, total_bars=total_bars, cadence_bars=cadence_bars)
-        probe: GestureCell = generate_subject_cell(
+        probe: GestureCell = draw_cell(
             brief=brief, rng=random.Random(brief.seed + _CELL_RNG_SALT),
         )
         # The body's ROOTS, planned once for the whole walk and sliced per device
@@ -189,8 +192,8 @@ class DeviceScheduleModel(CompositionModel):
         # closes are root degrees only; nothing is stamped on the surface (D017), and the walk
         # runs straight through every phrase seam. The terminal contract is unchanged: the last
         # phrase still resolves home so the handoff to the cadence stamp cannot retrogress
-        # (#0053). The body is contiguous by construction -- `tiled_blocks` reserves the opening
-        # head at the front and the cadence at the back -- so its first block's bar is its start.
+        # (#0053). The body is contiguous by construction -- `tiled_blocks` reserves the cadence
+        # at the back -- so its first block's bar is its start.
         body_bars: int = sum(bars for _s, bars, _d in blocks)
         body_roots: tuple[int, ...] = ()
         phrases: tuple[Phrase, ...] = ()
@@ -200,7 +203,7 @@ class DeviceScheduleModel(CompositionModel):
                 rng=content_rng, terminal_close=TONIC_CLOSE,
             )
             _trace_phrases(phrases=phrases, tracer=tracer)
-        figurations: list[FigurationSpec] = [_head_intro_spec(home=brief.home_key)]
+        figurations: list[FigurationSpec] = []
         spent: int = 0
         # The DIMINUTION WAVE at the tonal far point (the slice's mined climax law -- see
         # planner.climax_placement). One block's cell spins at half its durations, so the surface
@@ -313,16 +316,6 @@ def _trace_phrases(*, phrases: tuple[Phrase, ...], tracer: Tracer) -> None:
             f"L2h Phrase: bars {p.start_bar}-{p.start_bar + p.bars - 1} in {p.key} "
             f"close {p.close_name} {p.close}"
         )
-
-
-def _head_intro_spec(*, home: str) -> FigurationSpec:
-    """The opening head: a minim-rest anacrusis then a descending quaver tetrachord over the first
-    ``INTRO_BARS`` bars, in the home key (operator ear 2026-07-15). Announces the descending gesture
-    before the spin engages -- a model-authored curtain-up (block-authored, not a walked device)."""
-    return FigurationSpec(
-        start_bar=1, bars=INTRO_BARS, from_key=home, lead_voice=0,
-        progression=(1,) * INTRO_BARS, figure_family=_INTRO_FAMILY, lead_role="soprano",
-    )
 
 
 def _drop_trill(cadence: CadenceSpec) -> CadenceSpec:

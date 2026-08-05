@@ -16,8 +16,10 @@ device lengths in its grammar and they win; every other device falls back to the
 ``base_recipes.yaml``. The walk's length target, the emergent total and the tiling weights must
 all read the SAME number, or the piece's bar count and its blocks disagree (L017).
 
-The opening head is reserved here too: bar 1 is model-authored framing, not a walked
-device, so it never enters a tiled block or a recovered span.
+There is no model-authored framing outside the walk: the 2026-07-15 head-descent intro bar
+was excised by operator ruling 2026-08-04 (its premise died with the tiled-fifths body, and
+a fixed opening bar made every seed open identically), so every bar that is not a cadence
+belongs to a walked device.
 """
 from __future__ import annotations
 
@@ -32,17 +34,13 @@ from device_schedule.recipe_types import Recipes
 from device_schedule.walk import walk_schedule
 from planner.key_planner import dominant
 
-# The mined per-type grammars (data-generation: analysis/extract_type_grammars.py).
-_GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
+# The mined per-slice grammars (data-generation: analysis/extract_type_grammars.py), and
+# the per-slice cell vocabularies beside them (analysis/extract_cell_vocab.py). Public
+# because two modules in this package address the directory -- the schedule loader here
+# and the cell draw in device_schedule_cells (L002: one home, not a copy per reader).
+GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
 
 _SCHEDULE_RNG_SALT: int = 0x5C4ED   # the walk stream (A005: seed-derived, replicated by plan_spine)
-
-# The opening HEAD INTRO (operator ear 2026-07-15: "diving in with the full descending sequence is
-# too abrupt"). A model-authored bar prepended BEFORE the walk's devices -- a minim-rest anacrusis
-# then the descending gesture as four quavers (figuration_head_descent), then the spin engages. NOT
-# a mined device (kept out of the device vocabulary AND the round-trip), so bar 1 is reserved from
-# the tiling and never enters a recovered span.
-INTRO_BARS: int = 1
 
 # The shared device recipes, loaded once (S2: not per type). A module cache -- the file is read a
 # single time across every compose in the process.
@@ -59,9 +57,9 @@ def recipes() -> Recipes:
 def grammar_for(*, schedule_type: str) -> ScheduleGrammar:
     assert schedule_type, (
         "device_schedule model needs `schedule_type` on the brief (the prelude type: "
-        f"one of {sorted(p.stem for p in _GRAMMARS_DIR.glob('*.yaml'))}); set it in the genre YAML"
+        f"one of {sorted(p.stem for p in GRAMMARS_DIR.glob('*.yaml'))}); set it in the genre YAML"
     )
-    return load_schedule_grammar(_GRAMMARS_DIR / f"{schedule_type}.yaml")
+    return load_schedule_grammar(GRAMMARS_DIR / f"{schedule_type}.yaml")
 
 
 def mine_inputs() -> dict:
@@ -69,15 +67,14 @@ def mine_inputs() -> dict:
     `analysis.device.extract_type_grammars.build_grammar`.
 
     The mine measures each device's length on a slice, and to solve the ground device's residual
-    it must price the devices it declines to mine (the authored `base_recipes.yaml` spans) and
-    know what the model authors outside the walk (the opening head). Nothing under src/analysis
-    may import this package, so the ENTRY POINTS hand these down -- and there are two of them
-    (`tools/analysis/analysis_engine.py` phase 10 and `tools/analysis/extract_type_grammars_cli.py`).
+    it must price the devices it declines to mine (the authored `base_recipes.yaml` spans).
+    Nothing under src/analysis may import this package, so the ENTRY POINTS hand these down --
+    and there are two of them (`tools/analysis/analysis_engine.py` phase 10 and
+    `tools/analysis/extract_type_grammars_cli.py`).
     Two call sites each spelling out what the mine needs is how the first version half-landed:
     the CLI got them and the engine's phase 10 did not, which broke every full analysis run. One
     map, splatted at both, so a new composer-side argument reaches both or neither."""
-    return {"base_spans": {n: d.span_bars for n, d in recipes().devices.items()},
-            "reserved_bars": INTRO_BARS}
+    return {"base_spans": {n: d.span_bars for n, d in recipes().devices.items()}}
 
 
 def span_bars_of(*, brief: ResolvedBrief) -> Callable[[str], int]:
@@ -92,13 +89,12 @@ def span_bars_of(*, brief: ResolvedBrief) -> Callable[[str], int]:
 def plan_devices(*, brief: ResolvedBrief) -> list[str]:
     """Walk the schedule -> the device plan (incl the terminal D.close). Deterministic from
     the seed (A005), so plan_spine, resolve_total_bars and build_spans get the same plan.
-    When ``brief.schedule_bars`` is set the walk is LENGTH-TARGETED (draws mined devices to fill
-    that many bars minus the opening head), so the SEED varies content and the REQUEST fixes
-    length (any seed -> ~schedule_bars); otherwise length is EMERGENT from R."""
+    When ``brief.schedule_bars`` is set the walk is LENGTH-TARGETED (draws mined devices to
+    fill that many bars), so the SEED varies content and the REQUEST fixes length (any seed ->
+    ~schedule_bars); otherwise length is EMERGENT from R."""
     grammar = grammar_for(schedule_type=brief.schedule_type)
     rng = random.Random(brief.seed + _SCHEDULE_RNG_SALT)
-    target: int | None = (
-        None if brief.schedule_bars is None else brief.schedule_bars - INTRO_BARS)
+    target: int | None = brief.schedule_bars
     return walk_schedule(
         grammar, rng=rng, r=brief.schedule_r,
         lam=brief.schedule_lambda, mold_piece=brief.schedule_mold,
@@ -111,21 +107,14 @@ def _body(devices: list[str]) -> list[str]:
     return body or ["D.sequence.down"]
 
 
-def _intro_bars() -> set[int]:
-    """The first ``INTRO_BARS`` bars -- reserved for the opening head (not tiled to a device)."""
-    return set(range(1, INTRO_BARS + 1))
-
-
 def tiled_blocks(
     *, brief: ResolvedBrief, total_bars: int, cadence_bars: set[int],
 ) -> list[tuple[int, int, str]]:
-    """(start_bar, bars, device) blocks over the bars that are neither cadence nor opening-head.
+    """(start_bar, bars, device) blocks over the bars that are not cadence bars.
     Same call in plan_spine and build_spans so the key journey and the spans stay in lock-step
-    (A005). The first ``INTRO_BARS`` bars are reserved for the opening head -- model-authored
-    framing, not a tiled device, so it never enters a recovered span (round-trip stays green)."""
+    (A005)."""
     body = _body(plan_devices(brief=brief))
-    reserved = cadence_bars | _intro_bars()
-    free = [b for b in range(1, total_bars + 1) if b not in reserved]
+    free = [b for b in range(1, total_bars + 1) if b not in cadence_bars]
     return tile(free_bars=free, devices=body, bars_of=span_bars_of(brief=brief))
 
 

@@ -53,8 +53,16 @@ was rebuilt.) The flags are shared by every analysis CLI (`analysis.io.selection
 | `--numbers` | catalogue numbers | `--numbers 846,847` |
 | `--ordinals` | movement position within the work | `--ordinals 1` |
 | `--limit-movements` | a smoke-run cap (NOT a filter) | `--limit-movements 4` |
+| `--max-actuators` | the TEXTURE bound (a filter) | `--max-actuators 4` |
 
-All of them AND together. Start by reading the vocabulary the corpus actually carries —
+All of them AND together. `--max-actuators` is the one that is not a catalogue address, and
+it is part of naming a genre-COHERENT slice rather than a convenience: `voice_roles` is fixed
+at `keyboard_2hand`, so a five-to-seven-actuator movement is an organ or consort texture the
+splitter reads WRONGLY, not coarsely. `--genre prelude` is the live case — it resolves 126
+movements, of which 29 are the BWV 531-569 organ preludes with a pedal line; the keyboard
+family is `--genre prelude --max-actuators 4`, and it is 97.
+
+Start by reading the vocabulary the corpus actually carries —
 guessing produces a throw, not an analysis:
 
 ```bash
@@ -91,15 +99,16 @@ its splitter built before it can be analysed, and will throw rather than fall ba
 tools\analyse.cmd --genre allemande --name allemande
 ```
 
-Phase-ordered and fail-fast, **eleven phases**, from the **main checkout** (the corpus DBs are
+Phase-ordered and fail-fast, **twelve phases**, from the **main checkout** (the corpus DBs are
 gitignored and live only there; from a worktree set `SERENDA_CORPUS`). It writes
 ONE place — `data/mined/<slice>/`, **committed** (operator ruling 2026-08-02: *"all data
 input and output by the analysis pipeline must live together in data/mined/[slice].
 src/analysis may not contain any data that changes at each mining run"*). It holds
 `piece/<id>.txt` (per-movement digest), `form/<id>.txt` (whole-piece digest), `tier2/<id>.txt`
-(what the corpus states), `features.json`, `args.json` — the payload the workflows consume —
-`run.json` (the run's own self-describing record), `provenance.json` (which dates the set),
-and everything MINED — see the mining section below.
+(what the corpus states), `features.json`, `payload/{opening,form,tier2,feats}/<id>.*` — what
+the workflows' AGENTS open, one file per movement per kind — `args.json` (the roster and the
+projected feature table), `run.json` (the run's own self-describing record),
+`provenance.json` (which dates the set), and everything MINED — see the mining section below.
 `--coverage` additionally measures which of `src/analysis/` the run
 exercised and prints every unexercised module — and flags any FLAGS entry whose reason has
 EXPIRED because the module now runs, so a stale declaration cannot outlive its subject.
@@ -119,8 +128,8 @@ no longer block a run. What still bounds a slice is the catalogue coverage above
 
 ## 3. Run the workflows
 
-By the requested **depth** (Workflow tool, `args` = the parsed `args.json`). `full` is
-heavyweight (~35 agents/workflow) — confirm before launching it.
+By the requested **depth**. `args` is the slice's **address**, never its payload — two keys,
+whatever the slice's size.
 
 | depth | workflows | yields |
 |---|---|---|
@@ -128,8 +137,32 @@ heavyweight (~35 agents/workflow) — confirm before launching it.
 | `grammar` (default) | `opening.js` + `form.js` | + opening archetypes, vocabulary lenses, reuse map |
 | `full` | `opening.js` + `form.js` | + emphasise vocabulary distinctiveness + assemble the grammar scaffold (below) |
 
-    Workflow({ scriptPath: "src/analysis/workflows/opening.js", args: <args.json> })
-    Workflow({ scriptPath: "src/analysis/workflows/form.js",    args: <args.json> })
+Check the folder first — it prints exactly the value to launch with, and it is the only
+thing that still reads the payload as a whole:
+
+```bash
+python tools/analysis/workflow_args_cli.py --slice-dir data/mined/preludes
+```
+
+    Workflow({ scriptPath: "src/analysis/workflows/opening.js", args: { repo_root: "...", slice: "preludes" } })
+    Workflow({ scriptPath: "src/analysis/workflows/form.js",    args: { repo_root: "...", slice: "preludes" } })
+
+**Cost is one agent per SAMPLED movement, plus about ten — so ~25 per workflow whatever the
+slice's size** (#0277). The per-movement phase reads `args.json`'s `sample`, not its roster:
+15 movements by default, chosen in Python and deterministically to SPAN the slice's texture
+space. Everything else — every mining phase, every lens's right to cite any movement — still
+sees all 92. Raise it with `--sample N` at engine time (`0` = the whole roster) when a family's
+variety genuinely exceeds the default, and **say the agent count before launching**.
+
+The default is 15 because that is where the mine itself flattens: against the inventions' 15,
+the preludes' 92 — 6.4× the movements, 8× the episode runs — moved exactly ONE span median,
+and only the one whose inventions estimate rested on a single run. Sampling the per-movement
+phase costs precision the measurement did not have; sampling the mine would cost real
+precision, which is why the mine is not sampled.
+
+**Coverage rides in the result and leads every dossier.** `{roster, profiled}` — 15 of 92
+is a taxonomy of a sample, and a reader who is not told cannot tell. Same duty as
+`genre_bound`.
 
 Those two paths launch as written on every platform, and that is load-bearing rather than
 incidental: the Workflow permission layer refuses a script containing control characters
@@ -140,8 +173,31 @@ remedy. `.gitattributes` now pins `src/analysis/workflows/*.js text eol=lf`
 If a script ever fails to launch with a complaint about the approval dialog, check for CR
 before looking anywhere else.
 
-Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the structured
-result `{profiles, taxonomy, vocab, [reuse,] verds}`.
+**The hand-off is the ADDRESS, not the bytes
+([#0276](../../../workflow/findings/0276-args-json-handoff-does-not-scale-past-a-small-slice.md),
+implemented).** `args` used to BE `args.json`, so the whole payload had to be materialised
+and re-emitted verbatim into each launch — 60KB of floats for the preludes, twice at
+`grammar` depth, with no downstream check (`dossier.py` validates the RESULT, never the
+input). No slice bigger than the inventions' 15 could be handed over at all. The scripts now
+take `{repo_root, slice}` and rebuild every path from it; the per-movement digests, Tier-2
+reports and **feature rows are opened by the agents that use them**, so no payload passes
+through a model and nothing can be silently mangled in transit. The launch is O(1) in slice
+size.
+
+What still crosses into the script is the **roster and the sample** — movement ids only,
+because a workflow script cannot list a directory. Its first phase reads both off
+`args.json`; the script cross-checks the roster against the number of files actually present
+and the sample against the roster, so a lossy read stops the run instead of quietly analysing
+91 of 92 movements or profiling a movement this slice does not hold.
+
+Each workflow returns `{coverage, taxonomy, vocab, [reuse,] verds}`. **There is no prose and
+no per-movement profile in it** (#0277). The profiles are an intermediate the taxonomy and
+lens phases consume inside the workflow runtime — they were 70KB of the inventions' 154KB
+result and ~4.7KB per movement thereafter, and nothing downstream ever read one. The
+agent-written dossier is gone with them: `dossier.py` renders the same fields
+deterministically, and across the two slices that ever carried dossiers the entire
+consumption of that prose was five hand-authored citations in genre YAML and source comments
+(operator ruling 2026-08-05: *"the prose serves no useful purpose"*).
 
 ## 4. Persist the outputs
 
@@ -157,8 +213,8 @@ rather than producing a plausible-looking dossier.
 `analysis_harness.md` §15a):
 
     data/mined/<slice>/
-        <kind>_dossier.md   the prose, one per workflow that ran
-        <kind>_result.json  that workflow's structured return
+        <kind>_result.json  that workflow's structured return -- the DELIVERABLE
+        <kind>_dossier.md   the rendered readable face of it, regenerable from the above
 
 `<kind>` is `opening` or `form`. Only `structure` depth runs ONE workflow; `grammar` and
 `full` run both, and each returns its own result against its own contract, so each gets its
@@ -213,6 +269,7 @@ worktree prune deletes.
 | 9 `decorate` | `decorated/<id>.txt` — the device analyser's Part 1, and phase 11's input |
 | 10 `grammar` | `grammar.json` (relation graph) + `grammars/<slice>.yaml` — ONE schedule, named and stamped for the slice |
 | 11 `figure` | `figure_recipes.yaml` + `figure_recipes.evidence.json`, with a coverage report |
+| 12 `cells` | `cell_vocabulary.yaml` — each source movement's INVARIANT CELL (the bar figure it demonstrably tiles: rhythm + contour + seat evidence), with the exclusion ledger. The vocabulary a `cell_source: mined` genre draws its figure from |
 
 The folder is **self-contained** — inputs (`detected_raw.json`, `decorated/`) sit beside the
 outputs mined from them, so the mine can be re-run from the folder — and **dated**, by

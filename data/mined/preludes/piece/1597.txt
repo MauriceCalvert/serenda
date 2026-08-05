@@ -1,0 +1,41 @@
+### BWV 882 Prelude  (id 1597)
+metre 3/4 | 75 bars | 1412 notes | 2 streams | durationDoubt 205
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 889 slots | 817 filled | occupancy 0.919 | longest gap 5 @ 54.125
+
+STREAMS
+  7162       D2-C#5   35st  606 notes
+  7161       A#3-B5    25st  806 notes
+
+CURRENCY
+  16th x791 | 32nd x164 | d-8th x116 | 0.0521 x116 | 0.0208 x105 | 0.1771 x38 | d-quarter x11 | 0.4062 x10 | 0.0104 x10 | 0.1458 x9 | 0.1562 x7 | quarter x6 | 8th x5 | 0.0156 x4 | dd-8th x3 | 0.0417 x3 | 0.3021 x2 | 0.1354 x2 | 0.3333 x1 | 0.3125 x1 | 0.4010 x1 | 0.0260 x1 | 0.0052 x1 | 0.1823 x1 | 0.1667 x1 | 0.0885 x1 | 0.6667 x1 | d-half x1
+
+TEXTURE
+  crossings 0 | dovetail 1432
+  doubling  none
+
+LANDMARKS
+  climax  B5 b19 (7161)
+  nadir   D2 b37 (7162)
+
+RECURRENCE (7 bar pairs)
+  literal    b2~b58[+0,+0] b3~b59[+0,+0]
+  transposed b9~b62[+5,-7] b11~b64[+5,-7] b12~b65[+5,-7]
+  exchanged  b18~b21[-19,+17] b19~b22[-19,+17]
+
+HYGIENE
+  rare duration '0.0052' (1x)
+  rare duration '0.0260' (1x)
+  rare duration '0.0885' (1x)
+  rare duration '0.1354' (2x)
+  rare duration '0.1667' (1x)
+  rare duration '0.1823' (1x)
+  rare duration '0.3021' (2x)
+  rare duration '0.3125' (1x)
+  rare duration '0.3333' (1x)
+  rare duration '0.4010' (1x)
+  rare duration '0.6667' (1x)
+  rare duration 'd-half' (1x)
+  stranded onset at 54.4375 (6 grid units clear)

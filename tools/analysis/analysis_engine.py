@@ -219,6 +219,13 @@ class Context:
     # redirects `out_dir` like any other caller, because there is only one path to redirect.
     out_dir: str
     movements: tuple[int, ...] = ()
+    # Movements the AGENT phase profiles (#0277). It bounds phase 8's `sample` list and
+    # NOTHING else: every deterministic phase still reads the whole slice, because they are
+    # free and the mine's precision comes from the full set. `None` means the payload's own
+    # default -- the cap lives in `analysis.workflow_args` beside the loader that checks it,
+    # and naming it here would be a second copy of a constant (and a top-level analysis
+    # import, which the note above forbids).
+    sample: int | None = None
 
 
 def phase_1_corpus(ctx: Context) -> dict:
@@ -437,20 +444,26 @@ def phase_7_gesture(ctx: Context) -> dict:
 
 
 def phase_8_payload(ctx: Context) -> dict:
-    """The hand-off to the model-interpretation leg: openings as .note text, form digests, and
-    the projected feature table, bundled as args.json. This is where the deterministic engine
-    stops and the agent step begins -- so the driver's job is to make that boundary explicit,
-    not to pretend it runs the whole way."""
+    """The hand-off to the model-interpretation leg: openings as .note text, form digests,
+    Tier-2 reports and the projected feature rows under `payload/`, plus the roster and the
+    feature table as args.json. This is where the deterministic engine stops and the agent
+    step begins -- so the driver's job is to make that boundary explicit, not to pretend it
+    runs the whole way.
+
+    `prepare` writes args.json itself and reads it straight back through
+    `workflow_args.load_args`, so the phase reports a payload that has already been proved
+    complete against its own folder. This used to serialise the returned dict here -- a
+    second writer for one artefact, and neither writer checked what it wrote.
+    """
     from analysis.io.corpus_reader import note_text
     from analysis.io.reader import load_any
     from analysis.run import prepare
-    payload = prepare(ctx.slice, ctx.db_path, os.path.join(ctx.out_dir, "payload"),
-                      limit=_OPENING)
-    path = os.path.join(ctx.out_dir, "args.json")
-    _write(path, json.dumps(payload, indent=2))
-    sample = note_text(load_any(ctx.conn, ctx.movements[0], limit=8))
-    return {"pieces": len(payload["feats"]), "path": path,
-            "note_lines": len(sample.splitlines())}
+    from analysis.workflow_args import args_path
+    payload = prepare(ctx.slice, ctx.db_path, ctx.out_dir, limit=_OPENING,
+                      sample=ctx.sample)
+    head = note_text(load_any(ctx.conn, ctx.movements[0], limit=8))
+    return {"pieces": len(payload["feats"]), "path": args_path(ctx.out_dir),
+            "sampled": len(payload["sample"]), "note_lines": len(head.splitlines())}
 
 
 def phase_9_decorate(ctx: Context) -> dict:
@@ -484,7 +497,7 @@ def phase_10_grammar(ctx: Context) -> dict:
     separate, deliberate operator act with a diff to look at.
 
     The mine also measures each device's SPAN (`extract_span_bars`), which needs the composer's
-    authored fallback spans and its reserved opening head to solve the ground device's residual.
+    authored fallback spans to solve the ground device's residual.
     Nothing under src/analysis imports src/device_schedule or src/composition_model, so the
     ENTRY POINTS hand them down -- from `mine_inputs()`, the one map both this phase and
     `extract_type_grammars_cli` splat, so a new composer-side argument cannot reach one and miss
@@ -508,6 +521,27 @@ def phase_10_grammar(ctx: Context) -> dict:
                             slice_name=ctx.slice.name)
     return {"pieces": len(pieces), "relations": relations,
             "grammars": str(out_dir), "types": summary}
+
+
+def phase_12_cells(ctx: Context) -> dict:
+    """MINE each source movement's INVARIANT CELL -- its identity-bearing rhythm + contour
+    (+ seat evidence) -- into the slice's `cell_vocabulary.yaml`.
+
+    The vocabulary the composer's cell draw consumes (operator ruling 2026-08-04: a
+    prelude cell is a FIGURE from the slice's mined vocabulary, not a generated subject).
+    Same rule as phases 10/11: into `data/mined/<slice>/` only; promoting a vocabulary
+    into `data/grammars/` stays a deliberate operator act.
+    """
+    import json as _json
+
+    from analysis.device.extract_cell_vocab import emit, mine_slice_cells
+    from analysis.io.corpus_provenance import stamp_of, to_json
+    vocab = mine_slice_cells(ctx.conn, list(ctx.movements))
+    stamp = _json.dumps(to_json(stamp_of(ctx.conn, os.path.basename(ctx.db_path))))
+    path = _write(os.path.join(ctx.out_dir, "cell_vocabulary.yaml"),
+                  emit(ctx.slice.name, vocab, stamp_json=stamp))
+    return {"pieces": len(ctx.movements), "cells": len(vocab.cells),
+            "excluded": dict(sorted(vocab.excluded.items())), "path": path}
 
 
 def phase_11_figure(ctx: Context) -> dict:
@@ -555,6 +589,7 @@ PHASES: tuple[Phase, ...] = (
     Phase(9, "decorate", phase_9_decorate),
     Phase(10, "grammar", phase_10_grammar),
     Phase(11, "figure", phase_11_figure),
+    Phase(12, "cells", phase_12_cells),
 )
 _OPENING = 128          # notes of a movement's opening the feature/payload legs read
 _DECORATED = "decorated"    # phase 9's .txt set, phase 11's input
@@ -565,7 +600,8 @@ DETECTED = "detected_raw.json"
 RUN_RECORD = "run.json"
 
 
-def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, dict, float]]:
+def run_engine(slice_: Slice, db_path: str, out_dir: str, *,
+               sample: int | None = None) -> list[tuple[Phase, dict, float]]:
     """Every phase in order, fail-fast. Returns (phase, report, seconds) per phase.
 
     It also PERSISTS the phase reports as `run.json` (#0260). A run directory carried no
@@ -577,7 +613,7 @@ def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, d
     os.makedirs(out_dir, exist_ok=True)
     from analysis.io.corpus_reader import open_ro
     conn = open_ro(db_path)
-    ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir)
+    ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir, sample=sample)
     results: list[tuple[Phase, dict, float]] = []
     for phase in PHASES:
         started = time.monotonic()
@@ -585,7 +621,7 @@ def run_engine(slice_: Slice, db_path: str, out_dir: str) -> list[tuple[Phase, d
         results.append((phase, report, time.monotonic() - started))
         if "_ids" in report:
             ctx = Context(conn=conn, slice=slice_, db_path=db_path, out_dir=out_dir,
-                          movements=report.pop("_ids"))
+                          movements=report.pop("_ids"), sample=sample)
     conn.close()
     _write(os.path.join(out_dir, RUN_RECORD), json.dumps(_run_record(slice_, results),
                                                          indent=2))
@@ -603,7 +639,8 @@ def _run_record(slice_: Slice, results: list[tuple[Phase, dict, float]]) -> dict
         "slice": {"name": slice_.name, "catalog": slice_.catalog,
                   "numbers": list(slice_.numbers), "ordinals": list(slice_.ordinals),
                   "genre": slice_.genre, "work_genre": slice_.work_genre,
-                  "limit": slice_.limit, "voice_roles": slice_.voice_roles},
+                  "limit": slice_.limit, "max_actuators": slice_.max_actuators,
+                  "voice_roles": slice_.voice_roles},
         "phases": [{"number": phase.number, "name": phase.name,
                     "seconds": round(seconds, 3), "report": report}
                    for phase, report, seconds in results],
@@ -626,7 +663,8 @@ def _stamp_mined(ctx: Context) -> str:
         "slice": {"name": ctx.slice.name, "catalog": ctx.slice.catalog,
                   "numbers": list(ctx.slice.numbers), "ordinals": list(ctx.slice.ordinals),
                   "genre": ctx.slice.genre, "work_genre": ctx.slice.work_genre,
-                  "limit": ctx.slice.limit, "voice_roles": ctx.slice.voice_roles},
+                  "limit": ctx.slice.limit, "max_actuators": ctx.slice.max_actuators,
+                  "voice_roles": ctx.slice.voice_roles},
         "corpus": to_json(stamp_of(ctx.conn, os.path.basename(ctx.db_path))),
         "movements": list(ctx.movements),
     }, indent=2))
@@ -689,6 +727,8 @@ def main() -> int:
     ap.add_argument("--db", default=DEFAULT_DB)
     ap.add_argument("--corpus", default=default_corpus())
     ap.add_argument("--out", default=None, help="the slice's data dir (default data/mined/<name>)")
+    ap.add_argument("--sample", type=int, default=None,
+                    help="movements the agent phase profiles (#0277); 0 = the whole roster")
     ap.add_argument("--coverage", action="store_true",
                     help="measure src/analysis coverage and print the 0%% flag list")
     ap.add_argument("--list-genres", action="store_true",
@@ -703,7 +743,7 @@ def main() -> int:
     if ns.coverage:
         from analysis_coverage import run_measured
         return run_measured(slice_, db_path, out_dir, repo=_REPO, flags=FLAGS)
-    for phase, report, seconds in run_engine(slice_, db_path, out_dir):
+    for phase, report, seconds in run_engine(slice_, db_path, out_dir, sample=ns.sample):
         logger.info(f"phase {phase.number} {phase.name:10s} {seconds:7.1f}s  {report}")
     logger.info(f"ENGINE GREEN: {out_dir}")
     return 0

@@ -1,74 +1,71 @@
-# figure_recipes.yaml -- the MINED figure-realization recipes (recipe_driven_realizer.md S5).
+# Mined figure recipes (item 1). Regenerable: python -m analysis.device.mine_figure_recipes.
+# Only params FREE of each figure's shape-predicate are mined; restated values are under
+# 'evidence'. See analysis/docs/figure_recipe_mining.md. NOT the live base_recipes.yaml.
 #
-# This is the mined OVERLAY consumed by the recipe-driven realizer (src/realizer/):
-# base_recipes.yaml binds each figure to its realize primitive + the device/rule vocabulary;
-# THIS file adds the per-figure mined DISTRIBUTIONS (currency / contour / direction /
-# axis_interval / notes_per_run) the realizer resolves deterministically by position.
+# This file is the FALLBACK, not the authority (2026-08-05). It is one SLICE's measurement, not an
+# authored default, so a slice that has been figure-mined states its own `figures:` span in its own
+# grammar (data/grammars/device_schedule/<slice>.yaml) and that wins ENTIRE -- the same per-slice
+# contract span_bars won, and for the same reason: serving one slice's currency mix to another is
+# the deleted five-way classifier's collision in a third column. `inventions` states its own; every
+# prelude slice does not and reads this file. Which one a run gets is
+# device_schedule_vm_route._overlay_path.
 #
-# Provenance: mined from the wtc_prelude workset (2-voice slice) by
-#   python -m analysis.device.mine_figure_recipes --workset wtc_prelude
-# Regenerable; the numbers below are byte-identical to that run (coverage 95%).
-#
-# This file is the FALLBACK, not the authority. It is one SLICE's measurement, not an authored
-# default, so a slice that has been figure-mined states its own `figures:` span in its own grammar
-# (data/grammars/device_schedule/<slice>.yaml) and that wins ENTIRE -- the same per-slice contract
-# span_bars won. `inventions` does; every prelude slice does not and reads this file, unchanged.
-# Which one a run gets is device_schedule_vm_route._overlay_path. Its workset predates the corpus
-# rebuild and cannot be regenerated (those piece ids addressed the retired bach.db), so it stands
-# until each slice that uses it is re-mined.
-# Only params FREE of each figure's own shape-predicate are mined at top level; a value the
-# shape restates (a hold's short durations, a suspension's) is under `evidence.currency_censored`.
-# All weights are integers summing to 100 per distribution (grammar_yaml_schema.md notation).
+# RE-PROMOTED from the re-run preludes mine at the same merge. The previously promoted copy carried
+# four `64: 0` currency bins, and a zero weight is not loadable: `realizer.realize_dist.Dist`
+# asserts every weight in 1..100, so the shared overlay could not be read at all. It was latent
+# only because nothing loads it until a genre runs `realizer: vm`. `figure_measure.pct` now drops
+# a bin whose share rounds below one weight instead of emitting it as 0 -- fixed at the producer --
+# and this file is that fix's output over the same 96-movement slice, coverage 100%.
 figures:
   F.arpeggio:
     realize: broken_chord
-    n: {cells: 397, pieces: 41, runs: 376, notes: 1307, maj: 29, min: 12}
-    currency: {16: 59, 8: 23, 32: 18}
-    contour: {arch: 53, up: 37, down: 10}
-    notes_per_run: [3, 4]
+    n: {cells: 1985, pieces: 93, runs: 2850, notes: 8994, maj: 45, min: 48}
+    currency: {16: 47, 8: 41, 32: 12}
+    contour: {arch: 50, up: 27, down: 23}
+    notes_per_run: [2, 4]
     evidence: {chordtone_pct: 100}
   F.hold:
     realize: hold
-    n: {cells: 390, pieces: 47, runs: 683, notes: 1006, maj: 30, min: 17}
+    n: {cells: 3785, pieces: 94, runs: 4341, notes: 7086, maj: 45, min: 49}
     notes_per_run: [1, 2]
-    evidence: {chordtone_pct: 89, currency_censored: {4: 45, 2: 38, 1: 17}}
-  V.neighbour:
-    realize: oscillate
-    n: {cells: 214, pieces: 35, runs: 165, notes: 479, maj: 21, min: 14}
-    axis_interval: {1: 51, 2: 49}
-    notes_per_run: [3, 3]
-    evidence: {chordtone_pct: 53, currency_censored: {16: 76, 8: 16, 32: 8}}
+    evidence: {chordtone_pct: 87, currency_censored: {4: 78, 2: 19, 1: 3}}
   F.osc_axis:
     realize: oscillate
-    n: {cells: 91, pieces: 12, runs: 87, notes: 683, maj: 8, min: 4}
-    axis_interval: {5: 45, 9: 28, 3: 15, 7: 12}
-    currency: {16: 79, 32: 12, 8: 9}
-    notes_per_run: [5, 11]
-    evidence: {chordtone_pct: 77}
+    n: {cells: 1990, pieces: 92, runs: 2354, notes: 11995, maj: 44, min: 48}
+    axis_interval: {3: 43, 4: 23, 5: 21, 7: 13}
+    currency: {16: 64, 8: 26, 32: 10}
+    notes_per_run: [3, 6]
+    evidence: {chordtone_pct: 81}
   F.scale:
     realize: scale
-    n: {cells: 290, pieces: 46, runs: 430, notes: 2057, maj: 29, min: 17}
-    currency: {16: 73, 8: 17, 32: 10}
-    direction: {down: 58, up: 42}
-    notes_per_run: [3, 6]
-    evidence: {chordtone_pct: 47}
+    n: {cells: 3471, pieces: 95, runs: 4490, notes: 17464, maj: 45, min: 50}
+    currency: {16: 66, 8: 23, 32: 11}
+    direction: {down: 55, up: 45}
+    notes_per_run: [3, 5]
+    evidence: {chordtone_pct: 49}
   F.subject:
     realize: state_subject
-    n: {cells: 70, pieces: 13, runs: 0, notes: 0, maj: 7, min: 6}
-    evidence: {chordtone_pct: 0, currency_censored: {}}
+    n: {cells: 0, pieces: 0, runs: 0, notes: 0, maj: 0, min: 0}
+    provenance: insufficient_n
   F.suspension:
     realize: suspend
-    n: {cells: 265, pieces: 38, runs: 295, notes: 310, maj: 23, min: 15}
-    evidence: {chordtone_pct: 31, currency_censored: {8: 70, 4: 21, 2: 7, 1: 2}}
+    n: {cells: 489, pieces: 63, runs: 505, notes: 538, maj: 29, min: 34}
+    evidence: {chordtone_pct: 31, currency_censored: {8: 79, 4: 18, 2: 3}}
   F.trill:
     realize: oscillate
-    n: {cells: 161, pieces: 30, runs: 183, notes: 2056, maj: 21, min: 9}
+    n: {cells: 1616, pieces: 89, runs: 1922, notes: 7965, maj: 40, min: 49}
+    axis_interval: {2: 47, 1: 27, 0: 26}
+    notes_per_run: [1, 6]
+    evidence: {chordtone_pct: 59, currency_censored: {16: 62, 8: 20, 32: 14, 64: 4}}
+  V.neighbour:
+    realize: oscillate
+    n: {cells: 2531, pieces: 92, runs: 3029, notes: 8577, maj: 42, min: 50}
     axis_interval: {2: 55, 1: 45}
-    notes_per_run: [5, 15]
-    evidence: {chordtone_pct: 50, currency_censored: {32: 49, 64: 37, 16: 10, 8: 4}}
+    notes_per_run: [3, 3]
+    evidence: {chordtone_pct: 53, currency_censored: {16: 67, 8: 23, 32: 10}}
   V.turn:
     realize: oscillate
-    n: {cells: 62, pieces: 20, runs: 25, notes: 122, maj: 15, min: 5}
-    axis_interval: {2: 100}
+    n: {cells: 237, pieces: 49, runs: 240, notes: 1154, maj: 26, min: 23}
+    axis_interval: {2: 98, 1: 2}
     notes_per_run: [5, 5]
-    evidence: {chordtone_pct: 58, currency_censored: {16: 62, 32: 35, 8: 3}}
+    evidence: {chordtone_pct: 51, currency_censored: {16: 60, 8: 20, 32: 18, 64: 2}}

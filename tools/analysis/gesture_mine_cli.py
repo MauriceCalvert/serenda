@@ -40,7 +40,8 @@ def main() -> int:
     # A slice that names NOTHING is the whole corpus, and `movements=None` is how
     # `mine_composer` is told so -- which is not the same as an empty tuple, and the
     # difference decides whether an empty mine is a legal zero or a broken corpus.
-    named = any((sl.catalog, sl.numbers, sl.ordinals, sl.genre, sl.work_genre, sl.limit))
+    named = any((sl.catalog, sl.numbers, sl.ordinals, sl.genre, sl.work_genre, sl.limit,
+                 sl.max_actuators))
     movements = None
     if named:
         conn = open_ro(db_path)

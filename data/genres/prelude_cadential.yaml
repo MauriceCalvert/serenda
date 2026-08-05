@@ -1,12 +1,15 @@
-name:                prelude_cadential
+﻿name:                prelude_cadential
 # A prelude whose FORM is the mined device schedule (operator 2026-07-14). It named the
 # `cadential_miniature` TYPE until 2026-08-03 -- one of the deleted five-way classifier's
 # buckets, four pieces whose file carried no slice or corpus stamp. All five prelude genres now
-# share the `preludes` SLICE (125 movements of canonical.db, mined by `--genre prelude`).
+# share the `preludes` SLICE (97 movements of canonical.db, mined by `--genre prelude`).
 occasion:            prelude
 form:                device_schedule
 idiom:               broken_chord
 schedule_type:       preludes
+# The cell is a FIGURE, drawn from the slice's mined cell vocabulary (operator ruling
+# 2026-08-04 rescoping the 2026-07-13 cell law to imitative subjects only).
+cell_source:         mined
 # The MINIATURE is this genre's own claim, and it was the one thing the deleted type file said
 # that the shared slice cannot: its R was 0.30 against every other type's 0.90. R is the length
 # knob (how many devices the walk draws), so it moves here, to the genre that wants a short

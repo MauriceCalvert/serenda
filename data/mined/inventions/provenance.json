@@ -1,12 +1,13 @@
 {
   "slice": {
     "name": "inventions",
-    "catalog": "BWV",
+    "catalog": "",
     "numbers": [],
     "ordinals": [],
     "genre": "invention",
     "work_genre": "",
     "limit": 0,
+    "max_actuators": 0,
     "voice_roles": "keyboard_2hand"
   },
   "corpus": {

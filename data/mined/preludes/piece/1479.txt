@@ -1,0 +1,55 @@
+### BWV 829 Praeambulum  (id 1479)
+metre 3/4 | 95 bars | 1406 notes | 2 streams | durationDoubt 47
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1129 slots | 1001 filled | occupancy 0.8866 | longest gap 7 @ 1.0625
+
+STREAMS
+  6811       A1-D6    53st  898 notes
+  6812       G1-D5    43st  508 notes
+
+CURRENCY
+  16th x1044 | 8th x332 | quarter x8 | 0.3125 x6 | d-8th x6 | half x5 | 0.0208 x2 | d-half x2 | 0.5625 x1
+
+TEXTURE
+  crossings 2 | dovetail 580
+  doubling  none
+
+LANDMARKS
+  climax  D6 b52 (6811)
+  nadir   G1 b4 (6812)
+
+RECURRENCE (21 bar pairs)
+  literal    b5~b47[+0] b6~b46[+0] b7~b45[+0]
+  transposed b1~b17[+7] b1~b65[+5] b2~b18[+7] b2~b66[+5] b3~b19[+7] b3~b67[+5] b4~b20[+7,+7] b4~b68[+5,+5] b7~b48[+5] b8~b14[-5] b17~b65[-2] b18~b66[-2]  (+6 more)
+
+HYGIENE
+  rare duration '0.0208' (2x)
+  rare duration '0.5625' (1x)
+  rare duration 'd-half' (2x)
+  stranded onset at 0.5 (4 grid units clear)
+  stranded onset at 0.75 (4 grid units clear)
+  stranded onset at 1 (4 grid units clear)
+  stranded onset at 1.5 (8 grid units clear)
+  stranded onset at 2.5 (4 grid units clear)
+  stranded onset at 3 (8 grid units clear)
+  stranded onset at 12.5 (4 grid units clear)
+  stranded onset at 12.75 (4 grid units clear)
+  stranded onset at 13 (4 grid units clear)
+  stranded onset at 13.5 (8 grid units clear)
+  stranded onset at 14.5 (4 grid units clear)
+  stranded onset at 15 (8 grid units clear)
+  stranded onset at 30.5 (4 grid units clear)
+  stranded onset at 30.75 (4 grid units clear)
+  stranded onset at 31 (4 grid units clear)
+  stranded onset at 31.5 (8 grid units clear)
+  stranded onset at 32.5 (4 grid units clear)
+  stranded onset at 33 (8 grid units clear)
+  stranded onset at 48.5 (4 grid units clear)
+  stranded onset at 48.75 (4 grid units clear)
+  stranded onset at 49 (4 grid units clear)
+  stranded onset at 49.5 (8 grid units clear)
+  stranded onset at 50.5 (4 grid units clear)
+  stranded onset at 51 (8 grid units clear)
+  stranded onset at 64.0625 (4 grid units clear)

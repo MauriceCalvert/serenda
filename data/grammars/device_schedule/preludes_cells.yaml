@@ -1,0 +1,194 @@
+# Cell vocabulary for slice 'preludes' -- each source movement's invariant
+# cell (rhythm + contour + seat evidence), mined by analysis.device.extract_cell_vocab.
+# A movement below the tiling floors contributes nothing; the exclusions are counted
+# below rather than smoothed over. Seat evidence (anchor_degrees) is recorded, not
+# yet consumed: GestureCell carries intervals + durations only.
+meta:
+  slice: preludes
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-08-03T17:58:17", "load@2.0.0@2026-08-03T17:58:17", "pin@2.0.0@2026-08-03T17:58:17", "quantise@2.0.0@2026-08-03T17:58:17", "select@2.0.0@2026-08-03T17:58:17"]}
+  excluded: {'no invariant cell (through-composed)': 50}
+cells:
+  - source: {catalog_number: '1006', ordinal: 1, title: 'Preludio', mode: major, metre: '3/4'}
+    evidence: {bars: 11, coverage: 0.08, anchor_degrees: {1: 3, 2: 1, 3: 3, 4: 1, 6: 3}}
+    intervals: [1, -1, 1, 1, 2, -4, 1, 1, 2, -4, 1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '539', ordinal: 1, title: 'Prelude', mode: minor, metre: '4/4'}
+    evidence: {bars: 8, coverage: 0.186, anchor_degrees: {1: 2, 2: 3, 3: 1, 6: 2}}
+    intervals: [0, -1, 1]
+    durations: [5/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '807', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/4'}
+    evidence: {bars: 17, coverage: 0.104, anchor_degrees: {1: 2, 2: 3, 3: 3, 4: 2, 5: 2, 6: 1, 7: 6}}
+    intervals: [-1, 1, 2]
+    durations: [1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '808', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/8'}
+    evidence: {bars: 41, coverage: 0.192, anchor_degrees: {1: 5, 2: 8, 3: 9, 4: 8, 5: 7, 6: 5, 7: 7}}
+    intervals: [1, -1, -1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '810', ordinal: 1, title: 'Prelude', mode: minor, metre: '6/8'}
+    evidence: {bars: 27, coverage: 0.173, anchor_degrees: {1: 7, 2: 1, 3: 3, 4: 3, 5: 1, 6: 5, 7: 7}}
+    intervals: [-1, 1, 2, 2, -2, -2, 4, -2, -2, -3, 1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '811', ordinal: 1, title: 'Prelude', mode: minor, metre: '9/8'}
+    evidence: {bars: 14, coverage: 0.072, anchor_degrees: {2: 1, 3: 3, 5: 4, 6: 4, 7: 2}}
+    intervals: [-7, 1, 1, 1, 1, 1, -1, -1, 1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '818a', ordinal: 1, title: 'Prelude', mode: minor, metre: '2/2'}
+    evidence: {bars: 12, coverage: 0.207, anchor_degrees: {1: 3, 3: 2, 4: 1, 5: 2, 6: 2, 7: 2}}
+    intervals: [1, 1, 1, 1, 1, 1, 1, -7]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/4, 1/4]
+  - source: {catalog_number: '823', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/8'}
+    evidence: {bars: 18, coverage: 0.316, anchor_degrees: {1: 6, 5: 12}}
+    intervals: [7, -1]
+    durations: [1/8, 1/8, 1/8]
+  - source: {catalog_number: '829', ordinal: 1, title: 'Praeambulum', mode: major, metre: '3/4'}
+    evidence: {bars: 13, coverage: 0.137, anchor_degrees: {1: 3, 2: 3, 3: 3, 4: 2, 6: 2}}
+    intervals: [7, 2, -2, -2, -2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '846', ordinal: 1, title: 'Notebook A. M. Bach (1725) No. 29 Prelude (short version of WTC I No. 1/1)', mode: major, metre: '4/4'}
+    evidence: {bars: 32, coverage: 0.914, anchor_degrees: {1: 1, 2: 4, 3: 3, 4: 1, 5: 14, 6: 8, 7: 1}}
+    intervals: [2, 3, -5, 2, 3, -5, 2, 3, -5, 2, 3]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 3/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '846a', ordinal: 1, title: '28.Prelude in C, BWV846a (alt. version of Prelude from WTC, Book 1, No.1)', mode: major, metre: '4/4'}
+    evidence: {bars: 32, coverage: 0.914, anchor_degrees: {1: 1, 2: 4, 3: 3, 4: 1, 5: 14, 6: 8, 7: 1}}
+    intervals: [2, 3, -5, 2, 3, -5, 2, 3, -5, 2, 3]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 3/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '847', ordinal: 1, title: 'Prelude', mode: minor, metre: '4/4'}
+    evidence: {bars: 19, coverage: 0.487, anchor_degrees: {1: 4, 2: 2, 3: 3, 4: 4, 6: 3, 7: 3}}
+    intervals: [-3, -1, 1, -2, 2, -1, 1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '848', ordinal: 1, title: 'Prelude', mode: major, metre: '3/8'}
+    evidence: {bars: 28, coverage: 0.269, anchor_degrees: {1: 5, 2: 2, 3: 6, 4: 7, 5: 2, 6: 2, 7: 4}}
+    intervals: [-1, -1, 1, 1, -2]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '850', ordinal: 1, title: 'Prelude', mode: major, metre: '4/4'}
+    evidence: {bars: 24, coverage: 0.686, anchor_degrees: {1: 7, 2: 4, 3: 3, 4: 4, 5: 4, 6: 2}}
+    intervals: [7, -7, 7]
+    durations: [1/4, 1/4, 1/4, 1/4]
+  - source: {catalog_number: '852', ordinal: 1, title: 'Prelude', mode: major, metre: '4/4'}
+    evidence: {bars: 16, coverage: 0.229, anchor_degrees: {1: 5, 2: 2, 5: 4, 6: 2, 7: 3}}
+    intervals: [3, -1]
+    durations: [1/4, 1/2, 1/4]
+  - source: {catalog_number: '855', ordinal: 1, title: 'Prelude', mode: minor, metre: '4/4'}
+    evidence: {bars: 22, coverage: 0.537, anchor_degrees: {1: 4, 2: 2, 3: 3, 4: 1, 5: 4, 6: 4, 7: 4}}
+    intervals: [3, 1, 1, -1, 1, -1, -1, -4, 5, 1, 1, -1, 1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '862', ordinal: 1, title: 'Prelude', mode: major, metre: '3/4'}
+    evidence: {bars: 17, coverage: 0.386, anchor_degrees: {1: 3, 2: 2, 3: 2, 4: 3, 5: 3, 6: 2, 7: 2}}
+    intervals: [3, -1, 1, 2, -4, 2]
+    durations: [1/8, 1/16, 1/16, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '863', ordinal: 1, title: 'Prelude', mode: minor, metre: '6/8'}
+    evidence: {bars: 8, coverage: 0.276, anchor_degrees: {1: 4, 3: 2, 5: 2}}
+    intervals: [1, 1, -2, 1, 2, 2, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '865', ordinal: 1, title: 'Prelude', mode: minor, metre: '9/8'}
+    evidence: {bars: 14, coverage: 0.5, anchor_degrees: {1: 2, 2: 2, 3: 2, 4: 4, 5: 2, 6: 2}}
+    intervals: [1, 1, 2, -2, -2, -3, 3, 2, 2]
+    durations: [1/16, 1/16, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '869', ordinal: 1, title: 'Prelude', mode: minor, metre: '4/4'}
+    evidence: {bars: 16, coverage: 0.17, anchor_degrees: {1: 2, 2: 2, 4: 2, 5: 6, 6: 2, 7: 2}}
+    intervals: [3, -1]
+    durations: [1/4, 1/2, 1/4]
+  - source: {catalog_number: '872', ordinal: 1, title: 'Prelude', mode: major, metre: '4/4'}
+    evidence: {bars: 24, coverage: 0.706, anchor_degrees: {1: 3, 2: 4, 3: 5, 4: 4, 5: 2, 6: 5, 7: 1}}
+    intervals: [2, 2, -4, 3, 2]
+    durations: [1/16, 1/16, 3/8, 1/16, 1/16, 5/16]
+  - source: {catalog_number: '875', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/4'}
+    evidence: {bars: 15, coverage: 0.246, anchor_degrees: {1: 6, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 4}}
+    intervals: [4, -4, 4, -4, 4]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '876', ordinal: 1, title: 'Prelude', mode: major, metre: '9/8'}
+    evidence: {bars: 8, coverage: 0.113, anchor_degrees: {1: 3, 5: 5}}
+    intervals: [-1, 1, -3, -2, -2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 3/8]
+  - source: {catalog_number: '877', ordinal: 1, title: 'Prelude', mode: minor, metre: '4/4'}
+    evidence: {bars: 10, coverage: 0.278, anchor_degrees: {1: 4, 3: 2, 5: 3, 7: 1}}
+    intervals: [2, -1, 2, -1, 2, -1, 2, -1, 3, -1, -1, -1, -1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '879', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/8'}
+    evidence: {bars: 19, coverage: 0.176, anchor_degrees: {1: 3, 2: 1, 3: 2, 5: 5, 6: 1, 7: 7}}
+    intervals: [-4, 1, 1, 1, -4]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '881', ordinal: 1, title: 'Prelude', mode: minor, metre: '2/4'}
+    evidence: {bars: 10, coverage: 0.141, anchor_degrees: {1: 2, 2: 2, 3: 3, 4: 2, 5: 2, 6: 1, 7: 1}}
+    intervals: [-1, 2]
+    durations: [1/8, 1/4, 1/8]
+  - source: {catalog_number: '882', ordinal: 1, title: 'Prelude', mode: major, metre: '3/4'}
+    evidence: {bars: 13, coverage: 0.173, anchor_degrees: {1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 3, 7: 1}}
+    intervals: [4, -4, 1, 1, -2, 4, -2, -2, 2, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '884', ordinal: 1, title: 'Prelude', mode: major, metre: '3/4'}
+    evidence: {bars: 24, coverage: 0.25, anchor_degrees: {1: 6, 2: 4, 3: 4, 4: 2, 5: 6, 6: 4, 7: 4}}
+    intervals: [2, -3, 3, -2, 2, -4, 4, -3, 3, -2, 2]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '887', ordinal: 1, title: 'Prelude', mode: minor, metre: '4/4'}
+    evidence: {bars: 32, coverage: 0.32, anchor_degrees: {1: 12, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4}}
+    intervals: [2, -2, 2, -3, 5, -5, 5, -6, 5, -5, 5, -7, 6, -6, 6]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '889', ordinal: 1, title: 'Prelude', mode: minor, metre: '4/4'}
+    evidence: {bars: 10, coverage: 0.156, anchor_degrees: {1: 2, 2: 4, 5: 4}}
+    intervals: [3, -1, 0, -1, 0, -1, -1]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '891', ordinal: 1, title: 'Prelude', mode: minor, metre: '2/2'}
+    evidence: {bars: 15, coverage: 0.181, anchor_degrees: {1: 3, 2: 2, 3: 2, 4: 3, 5: 2, 6: 3}}
+    intervals: [-1, 1, 1, 0]
+    durations: [1/4, 1/8, 1/8, 1/4, 1/4]
+  - source: {catalog_number: '893', ordinal: 1, title: 'Prelude', mode: minor, metre: '2/2'}
+    evidence: {bars: 14, coverage: 0.212, anchor_degrees: {1: 2, 2: 2, 3: 1, 4: 3, 5: 1, 6: 2, 7: 3}}
+    intervals: [2, 2, 1]
+    durations: [1/4, 1/4, 1/4, 1/4]
+  - source: {catalog_number: '921', ordinal: 1, title: '', mode: minor, metre: '4/4'}
+    evidence: {bars: 14, coverage: 0.259, anchor_degrees: {2: 3, 4: 2, 6: 5, 7: 4}}
+    intervals: [7, 1, -7]
+    durations: [1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '922', ordinal: 1, title: '', mode: minor, metre: '4/4'}
+    evidence: {bars: 22, coverage: 0.208, anchor_degrees: {1: 2, 2: 1, 3: 2, 4: 7, 5: 4, 6: 4, 7: 2}}
+    intervals: [-7, 7, -7, 7, -7, 7, -7]
+    durations: [1/16, 3/16, 1/16, 3/16, 1/16, 3/16, 1/16, 1/8]
+  - source: {catalog_number: '923', ordinal: 1, title: '', mode: minor, metre: '4/4'}
+    evidence: {bars: 25, coverage: 0.51, anchor_degrees: {1: 5, 2: 2, 3: 3, 4: 1, 5: 4, 6: 3, 7: 7}}
+    intervals: [4, -2, 4, 3, 4, -2, 4, -15, 4, -2, 4, 3, 4, -2, 4, -15, 5, -3, 3, 4, 3, -3, 5, -14, 5, -3, 3, 4, 3, -3, 5]
+    durations: [1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32, 1/32]
+  - source: {catalog_number: '924a', ordinal: 1, title: '', mode: major, metre: '4/4'}
+    evidence: {bars: 9, coverage: 0.643, anchor_degrees: {1: 1, 2: 2, 3: 1, 4: 1, 5: 2, 6: 1, 7: 1}}
+    intervals: [4, 2, -6, 1, 4, -6, 2, 4, -6, 2, 3]
+    durations: [1/16, 1/16, 1/8, 1/16, 1/16, 1/8, 1/16, 1/16, 1/8, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '926', ordinal: 1, title: '', mode: minor, metre: '3/4'}
+    evidence: {bars: 15, coverage: 0.312, anchor_degrees: {1: 3, 2: 1, 4: 2, 5: 7, 6: 1, 7: 1}}
+    intervals: [7, -7]
+    durations: [1/4, 1/4, 1/4]
+  - source: {catalog_number: '930', ordinal: 1, title: '', mode: minor, metre: '3/4'}
+    evidence: {bars: 10, coverage: 0.238, anchor_degrees: {1: 3, 2: 1, 3: 1, 6: 2, 7: 3}}
+    intervals: [2, -2, -2, 4, -5]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '934', ordinal: 1, title: '', mode: minor, metre: '3/4'}
+    evidence: {bars: 10, coverage: 0.25, anchor_degrees: {1: 2, 3: 2, 4: 2, 5: 1, 6: 2, 7: 1}}
+    intervals: [7, -1]
+    durations: [1/4, 1/4, 1/4]
+  - source: {catalog_number: '935', ordinal: 1, title: '', mode: minor, metre: '3/8'}
+    evidence: {bars: 12, coverage: 0.25, anchor_degrees: {1: 3, 2: 3, 3: 2, 4: 1, 5: 1, 6: 2}}
+    intervals: [-1, 1, -3, 3, 2]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '936', ordinal: 1, title: '', mode: major, metre: '2/4'}
+    evidence: {bars: 10, coverage: 0.208, anchor_degrees: {1: 2, 2: 1, 3: 1, 4: 1, 5: 3, 6: 1, 7: 1}}
+    intervals: [-1, -1, -1]
+    durations: [1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '938', ordinal: 1, title: '', mode: minor, metre: '3/8'}
+    evidence: {bars: 13, coverage: 0.271, anchor_degrees: {1: 2, 2: 4, 3: 2, 5: 1, 6: 1, 7: 3}}
+    intervals: [4, -5, 5, -6, 6]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '939', ordinal: 1, title: '', mode: major, metre: '4/4'}
+    evidence: {bars: 9, coverage: 0.562, anchor_degrees: {3: 2, 4: 2, 5: 1, 6: 2, 7: 2}}
+    intervals: [-5, 3, 2, -2, -3, 7, -2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '943', ordinal: 1, title: '', mode: major, metre: '3/4'}
+    evidence: {bars: 9, coverage: 0.155, anchor_degrees: {1: 1, 2: 2, 3: 1, 4: 1, 5: 2, 6: 1, 7: 1}}
+    intervals: [1, -1, -1, -1, -1]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '996', ordinal: 1, title: 'Praeludio (Passaggio) - Presto', mode: minor, metre: '3/8'}
+    evidence: {bars: 26, coverage: 0.263, anchor_degrees: {2: 5, 3: 7, 4: 1, 5: 4, 6: 9}}
+    intervals: [0, -1, 1, -2]
+    durations: [1/8, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '999', ordinal: 1, title: '', mode: minor, metre: '3/4'}
+    evidence: {bars: 40, coverage: 0.93, anchor_degrees: {1: 7, 2: 16, 3: 1, 4: 2, 5: 12, 6: 1, 7: 1}}
+    intervals: [5, -2]
+    durations: [1/2, 1/8, 1/8]

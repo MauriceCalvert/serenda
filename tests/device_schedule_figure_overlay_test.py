@@ -54,7 +54,7 @@ def check_both_overlays_load_and_disagree():
     inventions = _mined_recipes(schedule_type="inventions")
     preludes = _mined_recipes(schedule_type="preludes")
     assert dict(inventions["F.scale"].currency.pairs) == {8: 16, 16: 84}
-    assert dict(preludes["F.scale"].currency.pairs) == {8: 17, 16: 73, 32: 10}
+    assert dict(preludes["F.scale"].currency.pairs) == {8: 23, 16: 66, 32: 11}
     assert inventions["F.scale"].realize == preludes["F.scale"].realize == "scale", (
         "the figure -> primitive binding is base_recipes', shared; only the mined "
         "DISTRIBUTIONS are per slice")

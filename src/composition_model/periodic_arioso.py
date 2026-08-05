@@ -5,10 +5,13 @@ owns the one thing that spine does not: the per-piece arioso SURFACE plan, drawn
 the planner (A005: RNG here, never in the executor) and stamped on every span so
 render_arioso reconstructs the surface from primitive fields.
 
-The head cell MUST come from the subject generator (operator LAW 2026-07-13):
-`generate_pair` draws the pair, `cell_from_subject_pair` reduces its kopfmotiv to a
-GestureCell, and its intervals/durations ride the span's GaitVariant -- NEVER
-choose_head (the mined pool the minuet melody-core uses, which violates the law).
+The arioso's head cell is SUBJECT material, so it MUST come from the subject generator
+(operator LAW 2026-07-13, rescoped 2026-08-04 to subject material only -- a figuration
+FIGURE cell is mined from its slice instead, `composition_model.device_schedule_cells`;
+this path is unaffected): `generate_pair` draws the pair, `cell_from_subject_pair`
+reduces its kopfmotiv to a GestureCell, and its intervals/durations ride the span's
+GaitVariant -- NEVER choose_head (the mined pool the minuet melody-core uses, which
+violates the law).
 See docs/Tier3_Design/arioso_prelude.md S3.
 """
 

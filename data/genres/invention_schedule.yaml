@@ -48,7 +48,9 @@ harmonic_rhythm:     bar
 # Median 32 bars across the fifteen (range 21-62).
 scope:               medium
 opening_octave:      4
-# The measured arc, from the form dossier's cadence_tonal lens: major-key movements run
+# The measured arc, from the inventions form dossier's cadence_tonal lens (the pair was
+# deleted at #0277 when the result contract changed; the reading is quoted here, and
+# regenerating its source is a workflow re-run over data/mined/inventions/): major-key run
 # tonic -> dominant -> supertonic/submediant/mediant minors -> subdominant -> home; minor-key
 # ones tonic -> dominant minor and/or relative major -> flat side -> home. Home is regained
 # late in both, between 62% and 88% of the span (median ~76%).

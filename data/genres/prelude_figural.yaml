@@ -1,13 +1,16 @@
-name:                prelude_figural
+﻿name:                prelude_figural
 # A prelude whose FORM is the mined device schedule (operator 2026-07-14). It named the
 # `figural` TYPE until 2026-08-03 -- and `figural` was the classifier's ELSE-BRANCH, the label a
 # piece got for matching none of the other four, so it was never a category at all. All five
-# prelude genres now share the `preludes` SLICE (125 movements of canonical.db, mined by
+# prelude genres now share the `preludes` SLICE (97 movements of canonical.db, mined by
 # `--genre prelude`); the AFFECT is what distinguishes this genre from its siblings.
 occasion:            prelude
 form:                device_schedule
 idiom:               broken_chord
 schedule_type:       preludes
+# The cell is a FIGURE, drawn from the slice's mined cell vocabulary (operator ruling
+# 2026-08-04 rescoping the 2026-07-13 cell law to imitative subjects only).
+cell_source:         mined
 schedule_lambda:     1.0
 continuous_flow:     true
 humanisation_intensity: 0.4

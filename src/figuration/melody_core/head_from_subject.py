@@ -2,10 +2,12 @@
 
 The fortspinnung Form (composition_model.fortspinnung) draws its material from the
 imitative subject generator (``subject_source.generate``) rather than the mined head
-pool (``choose_head``), because a piece's subject/cell MUST come from the subject
-generator, never a raw mined head (operator LAW 2026-07-13). This module carries the two
-adapters that reduce a generated pair to a ``GestureCell`` (a signed diatonic interval
-SHAPE plus coupled rhythm):
+pool (``choose_head``), because an imitative piece's SUBJECT/cell MUST come from the
+subject generator, never a raw mined head (operator LAW 2026-07-13, rescoped 2026-08-04
+to subject material only: a figuration FIGURE cell is drawn from its slice's mined cell
+vocabulary instead -- ``composition_model.device_schedule_cells`` -- which does not touch
+this module's callers). This module carries the two adapters that reduce a generated pair
+to a ``GestureCell`` (a signed diatonic interval SHAPE plus coupled rhythm):
 
 - ``cell_from_subject_pair`` -- the KOPFMOTIV as the HEAD's statement cell (the
   ``spun_gesture`` family). A tiny head fragment: the Vordersatz states it.

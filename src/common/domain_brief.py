@@ -193,6 +193,14 @@ class ResolvedBrief:
     # ids addressed the retired bach.db. "" = inert (every non-schedule model ignores it).
     # Read from the genre YAML `schedule_type:`.
     schedule_type:          str = ""
+    # WHERE the piece's invariant cell comes from -- `subject_generator` (the 2026-07-13 law's
+    # kopfmotiv search) or `mined` (the slice's own cell vocabulary,
+    # data/grammars/device_schedule/<schedule_type>_cells.yaml). The 2026-08-04 rescope made
+    # this a genre PROPERTY rather than one global answer: a prelude cell is a FIGURE and is
+    # drawn from the slice's mined vocabulary, but an imitative genre's cell is a SUBJECT and
+    # the law still binds it to the generator. Defaults to the generator, so a genre opts IN
+    # and one that says nothing is unchanged. Read from the genre YAML `cell_source:`.
+    cell_source:            str = "subject_generator"
     # R override for the length knob (repeatability in [0,1)); None = the grammar's default R.
     # Read from `schedule_r:` (or --schedule-r).
     schedule_r:             float | None = None

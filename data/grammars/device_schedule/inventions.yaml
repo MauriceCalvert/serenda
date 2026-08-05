@@ -40,10 +40,10 @@ schedule:
 #   D.sequence.down     3   median of 21 episode runs (3..5 bars)
 #   D.sequence.up       3   median of 12 episode runs (3..4 bars)
 #   D.solo              1   median of  9 episode runs (1..2 bars)
-#   D.trade            19   GROUND: median residual over 15/15 member paths (11..53 bars)
+#   D.trade            20   GROUND: median residual over 15/15 member paths (12..54 bars)
 #   D.close             -   NOT MINED: its detector reports a point, not a duration (all 15 runs are 1..2 bars by construction) -- base_recipes stands
 #   D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 10 runs are 1..1 bars by construction) -- base_recipes stands
-  span_bars: {D.trade: 19, D.pedal: 4, D.sequence.down: 3, D.sequence.up: 3, D.modulate: 2, D.solo: 1}
+  span_bars: {D.trade: 20, D.pedal: 4, D.sequence.down: 3, D.sequence.up: 3, D.modulate: 2, D.solo: 1}
 # figures -- this slice's own MINED figure-realisation overlay (mine_figure_recipes, phase 11;
 # coverage 100%, 1492 cells). It is the same per-slice argument span_bars won: the shared
 # data/grammars/device_schedule/figure_recipes.yaml is not authored, it is a MINE OF ANOTHER

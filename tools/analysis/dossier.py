@@ -1,8 +1,13 @@
 """Render a validated analysis result to a prose dossier (analysis_harness.md move D).
 
-A deterministic view of the structured findings -- the survey run's always-available
-readable face. The workflow's Synthesis phase can produce a richer narrative; this is
-the testable baseline that turns a result.json into dossier.md.
+A deterministic view of the structured findings -- the run's readable face. It is now the
+ONLY one: the workflows' Synthesis phase wrote a second, agent-authored narrative of the
+same result, and that prose was deleted with #0277. It cost an agent and ~11KB of return
+per run, it duplicated what this renders, and across the two slices that ever had dossiers
+the whole downstream consumption was five hand-authored citations in genre YAML and source
+comments -- all of them CROSS-PIECE claims that this file already carries.
+
+So the deliverable is `<kind>_result.json`; this is a view of it, rendered on demand.
 
     python tools/analysis/dossier.py --kind opening --result run/args... --out dossier.md
 """
@@ -15,8 +20,25 @@ import sys
 from analysis.contract.contract_schema import load
 
 
+def _coverage(r) -> list[str]:
+    """The first thing the reader sees, because it bounds everything after it.
+
+    A dossier states what the slice IS; the analysis behind it read a sample of that slice
+    (#0277), and a reader who is not told cannot tell. Same duty as the engine's
+    `genre_bound` line, and the same failure without it: `--genre prelude` -> 15 reads as
+    "Bach wrote 15 preludes", and a taxonomy over 15 of 96 reads as a taxonomy over 96.
+    """
+    c = r.coverage
+    if c.profiled >= c.roster:
+        return [f"Read: all {c.roster} movements of the slice.", ""]
+    return [f"**Read: {c.profiled} of {c.roster} movements.** The per-movement analysis "
+            f"below rests on a sample chosen to SPAN the slice's texture space, not on "
+            f"every movement in it -- so treat the classes as the shapes the family uses, "
+            f"and the member lists as the sample's, never the slice's.", ""]
+
+
 def _lines_opening(r) -> list[str]:
-    out = [f"## Archetypes ({len(r.taxonomy.archetypes)})"]
+    out = _coverage(r) + [f"## Archetypes ({len(r.taxonomy.archetypes)})"]
     out += [f"- **{a.name}** -- {a.contrast_axis} (members {a.members})" for a in r.taxonomy.archetypes]
     out.append("\n## Three picks")
     out += [f"- **{p.archetype}** ({p.home_key} {p.mode}, {p.metre}, tempo {p.tempo}) -> {p.model_hint}"
@@ -34,7 +56,7 @@ def _lines_opening(r) -> list[str]:
 
 
 def _lines_form(r) -> list[str]:
-    out = [f"## Form types ({len(r.taxonomy.form_types)})"]
+    out = _coverage(r) + [f"## Form types ({len(r.taxonomy.form_types)})"]
     out += [f"- **{t.name}** -- {'; '.join(t.traits[:3])} (members {t.members})"
             for t in r.taxonomy.form_types]
     out.append(f"\n**Dominant pattern:** {r.taxonomy.dominant_pattern}")

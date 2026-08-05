@@ -21,8 +21,8 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from composition_model.device_schedule_cells import draw_cell
 from figuration.figuration_spun_seat import cell_seats_spans
-from subject_generator.spun_cell import generate_subject_cell
 from theory.metre import bar_length
 
 
@@ -37,12 +37,12 @@ def seat_spun_cell(
 ) -> list[FigurationSpec]:
     """Choose the spun cell so its figure seats in compass on EVERY spun bar, then carry it on the
     spans (#0163). The grid, roles and voice compasses are cell-INDEPENDENT, so the *probe*-cell spans
-    already built them; here the top-ranked SEATABLE kopfmotiv is drawn against that real grid (the
+    already built them; here the first SEATABLE mined cell is drawn against that real grid (the
     same seed stream as the probe, so it returns the probe when the probe already seats) and, only when
-    it differs from the probe, swapped onto every spun spec. The head-descent intro carries no
-    ``spun_cell`` and is left alone. Byte-identical whenever the probe already seats."""
+    it differs from the probe, swapped onto every spun spec. A span carrying no ``spun_cell``
+    (a pedal block) is left alone."""
     bl = bar_length(metre=brief.metre)
-    cell: GestureCell = generate_subject_cell(
+    cell: GestureCell = draw_cell(
         brief=brief, rng=random.Random(brief.seed + cell_rng_salt),
         seats=lambda c: cell_seats_spans(
             cell=c, figurations=figurations, harmonic_grid=harmonic_grid,

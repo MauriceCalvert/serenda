@@ -28,10 +28,13 @@ def _pos_midi(pos: int) -> int:
 
 
 def _ranked(*, prev_pos: int, prev_dir: int, is_strong: bool) -> list[int]:
+    """Never the downbeat: that branch is the functional bass stating its ROOT (campaign 5.15),
+    where persistence is deliberately absent. These check the free counter-line that owns the
+    rest of the bar."""
     return _ranked_peer_positions(
         fig_midi=_FIG_MIDI, clear_midi=_FIG_MIDI - 9, base_pos=_SEAT, fig_is_upper=True,
-        prev_pos=prev_pos, fig_dir=0, is_strong=is_strong, inst_low=_LOW, inst_high=_HIGH,
-        pos_midi=_pos_midi, prev_dir=prev_dir)
+        prev_pos=prev_pos, fig_dir=0, is_strong=is_strong, is_downbeat=False,
+        inst_low=_LOW, inst_high=_HIGH, pos_midi=_pos_midi, prev_dir=prev_dir)
 
 
 def check_a_travelling_line_keeps_travelling_on_a_weak_onset():

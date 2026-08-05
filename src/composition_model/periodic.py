@@ -213,8 +213,10 @@ class PeriodicModel(CompositionModel):
     def generate_pair(
         self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
-        # The arioso idiom's singing head MUST come from the subject generator
-        # (operator LAW 2026-07-13): draw the pair here so build_spans can reduce
+        # The arioso idiom's singing head is SUBJECT material, so it MUST come from the
+        # subject generator (operator LAW 2026-07-13, rescoped 2026-08-04 to subject
+        # material only -- a figuration FIGURE cell is mined from its slice instead, which
+        # leaves this path unchanged): draw the pair here so build_spans can reduce
         # its kopfmotiv to the head cell (draw_arioso_spans). Every other periodic
         # genre states no subject and returns None (byte-identical).
         #

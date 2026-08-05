@@ -104,6 +104,7 @@ def render_spun_span(
         fig_notes = _bar_fig_notes(
             spec=spec, cell=cell, fig_base=fig_base, up=up, down=down, fig_inst=fig_inst,
             bar=bar, bar_start=bar_start, bar_end=bar_end, metre=metre, pos_midi=pos_midi,
+            figure_is_bass=not roles.fig_is_upper,
         )
         raw[roles.fig_voice].extend(fig_notes)
         # The support seats against the figure's PLANNED register, which is now the register

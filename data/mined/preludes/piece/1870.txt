@@ -1,0 +1,47 @@
+### BWV 995 Prelude  (id 1870)
+metre 2/2 | 100 bars | 1633 notes | 2 streams | durationDoubt 35
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1594 slots | 1335 filled | occupancy 0.8375 | longest gap 6 @ 3.0625
+
+STREAMS
+  7983       A2-A#4   25st  1291 notes
+  7984       G1-E4    33st  342 notes
+
+CURRENCY
+  16th x1137 | 8th x319 | quarter x55 | d-8th x33 | 0.0208 x26 | 32nd x22 | 0.0156 x12 | 0.4375 x8 | d-quarter x6 | half x6 | 0.3125 x5 | 0.1562 x2 | 0.3333 x2
+
+TEXTURE
+  crossings 1 | dovetail 598
+  doubling  none
+
+LANDMARKS
+  climax  A#4 b11 (7983)
+  nadir   G1 b3 (7984)
+
+RECURRENCE (1 bar pairs)
+  transposed b28~b31[+7]
+
+HYGIENE
+  rare duration '0.1562' (2x)
+  rare duration '0.3333' (2x)
+  stranded onset at 0.3125 (5 grid units clear)
+  stranded onset at 1.4375 (6 grid units clear)
+  stranded onset at 2.5 (4 grid units clear)
+  stranded onset at 2.8125 (5 grid units clear)
+  stranded onset at 3.4375 (7 grid units clear)
+  stranded onset at 3.8125 (5 grid units clear)
+  stranded onset at 4.5 (4 grid units clear)
+  stranded onset at 4.9375 (7 grid units clear)
+  stranded onset at 6.5 (4 grid units clear)
+  stranded onset at 7.4375 (7 grid units clear)
+  stranded onset at 8.9375 (7 grid units clear)
+  stranded onset at 10.4375 (6 grid units clear)
+  stranded onset at 14.25 (4 grid units clear)
+  stranded onset at 15.9375 (7 grid units clear)
+  stranded onset at 24.75 (4 grid units clear)
+  stranded onset at 25.75 (4 grid units clear)
+  stranded onset at 57 (4 grid units clear)
+  stranded onset at 97.625 (6 grid units clear)
+  stranded onset at 98.375 (6 grid units clear)

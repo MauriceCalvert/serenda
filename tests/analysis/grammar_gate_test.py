@@ -25,10 +25,10 @@ from tests.analysis.provenance_fixture import make_canonical, make_legacy
 
 _PIECE: dict = {"piece_id": 1, "mode": "major",
                 "devices": [{"name": "D.imitate", "bars": "1-4"}]}
-# The COMPOSER's half of the mine, which the CLI reads from base_recipes.yaml and the model's
-# reserved opening head and hands down (nothing under src/analysis imports either). A literal
-# here keeps these gate fixtures off the composer's import graph, and the values cannot affect
-# them: every gate below fires before a span is mined.
+# The COMPOSER's half of the mine, which the CLI reads from base_recipes.yaml and hands down
+# (nothing under src/analysis imports the composer). A literal here keeps these gate fixtures
+# off the composer's import graph, and the values cannot affect them: every gate below fires
+# before a span is mined.
 _BASE_SPANS: dict[str, int] = {
     "D.imitate": 4, "D.trade": 4, "D.modulate": 4, "D.sequence.down": 6,
     "D.sequence.up": 6, "D.pedal": 3, "D.solo": 6, "D.close": 2}
@@ -36,7 +36,7 @@ _BASE_SPANS: dict[str, int] = {
 
 def _build(**kw):
     """`build_grammar` with the composer-supplied arguments filled in."""
-    return build_grammar(base_spans=_BASE_SPANS, reserved_bars=1, **kw)
+    return build_grammar(base_spans=_BASE_SPANS, **kw)
 
 
 def check_gates_membership_before_mining(tmp_path: Path) -> None:

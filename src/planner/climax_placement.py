@@ -6,8 +6,14 @@ a cadence, and the dossier is explicit that the placement, not the device, is th
 *"PLACE the intensity peak at or just after the tonal far point using one of three interchangeable
 devices -- a stretto pile-up of entries, a diminution wave (currency halves), or a raw density
 surge"*, and *"the devices themselves are generic; the placement contract is the reusable law"*
-(data/mined/inventions/form_dossier.md, textural-climax panel, grounded in 9 b25-32, 18 b13-16,
+(the 2026-08-04 inventions form dossier, textural-climax panel, grounded in 9 b25-32, 18 b13-16,
 13 b29-32, 1357 b21-24, 1358 b9-11, 1362 b13-16, 16 b13-16, 1353 b29-32).
+
+That dossier is NO LONGER IN THE TREE: #0277 bounded the analysis result and removed the prose
+and profiles from `data/mined/<slice>/`, so the quotations and bar ranges in this module are the
+surviving record of the measurements the placement law rests on, not a pointer to a live file.
+They are reproduced here verbatim rather than cited, so re-deriving the law does not require the
+deleted artefact -- and so a future re-mine can be checked against what this one actually said.
 
 This module answers only the WHERE. It names the walked device block that carries the far point;
 the caller decides what to do there. Pure and deterministic (A005): a function of the key journey

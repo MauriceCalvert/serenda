@@ -11,11 +11,11 @@ from driver import compose
 
 from composition_model import get_model
 from composition_model.device_schedule_geometry import (
-    INTRO_BARS, plan_devices, recipes, span_bars_of, tile,
+    plan_devices, recipes, span_bars_of, tile,
 )
 
 # The mined inventions slice, and the two devices whose measurement most contradicts the authored
-# recipe: D.trade 19 against 4 (the ground the episodes are cut into) and D.solo 1 against 6 (the
+# recipe: D.trade 20 against 4 (the ground the episodes are cut into) and D.solo 1 against 6 (the
 # six that gave seven unaccompanied opening bars).
 _GENRE: str = "invention_schedule"
 
@@ -44,8 +44,8 @@ def check_the_emergent_length_reads_the_mine_not_the_base_recipe():
     brief = _brief()
     chain = plan_devices(brief=brief)
     bars_of = span_bars_of(brief=brief)
-    mined = sum(bars_of(d) for d in chain) + INTRO_BARS
-    authored = sum(recipes().span_bars(d) for d in chain) + INTRO_BARS
+    mined = sum(bars_of(d) for d in chain)
+    authored = sum(recipes().span_bars(d) for d in chain)
     assert mined != authored, (
         f"chain {chain} prices the same under both files, so this fixture proves nothing")
     assert get_model("device_schedule").resolve_total_bars(brief=brief, requested=None) == mined

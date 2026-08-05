@@ -1,0 +1,29 @@
+### BWV 863 Prelude  (id 1097)
+metre 6/8 | 29 bars | 561 notes | 4 streams | durationDoubt 3
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 337 slots | 329 filled | occupancy 0.9763 | longest gap 1 @ 0.4375
+
+STREAMS
+  5201       C#4-B5    22st  198 notes
+  5202       F#3-D#5   21st  138 notes
+  5204       C2-E4    28st  221 notes
+  5203       G3-C4     5st  4 notes
+
+CURRENCY
+  16th x380 | 8th x112 | quarter x20 | d-quarter x17 | half x8 | d-8th x6 | 0.4375 x5 | 0.3125 x4 | d-half x4 | 32nd x3 | 0.2812 x1 | 2.0000 x1
+
+TEXTURE
+  crossings 0 | dovetail 1032
+  doubling  none
+
+LANDMARKS
+  climax  B5 b3 (5201)
+  nadir   C2 b17 (5204)
+
+RECURRENCE (0 bar pairs)
+
+HYGIENE
+  rare duration '0.2812' (1x)
+  rare duration '2.0000' (1x)

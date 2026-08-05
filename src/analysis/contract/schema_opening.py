@@ -1,25 +1,31 @@
 """Opening-workflow result contract (analysis_harness.md move D). Frozen dataclasses
 matching opening.js's schemas; round-tripped losslessly against workflow_result.json.
-Distinct from the form family (schema_form.py) though the section names coincide."""
+Distinct from the form family (schema_form.py) though the section names coincide.
+
+The per-movement PROFILES are not here: they never crossed back and now do not (#0277).
+`Coverage` states how many movements were read instead."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class OpeningProfile:
-    num: int
-    home_key: str
-    mode: str
-    metre_feel: str
-    head_gesture: str
-    voice_relationship: str
-    rhythmic_currency: str
-    figuration_cells: list[str]
-    bass_character: str
-    harmonic_opening: str
-    distinctive_features: list[str]
-    texture_label: str
+class Coverage:
+    """What the analysis actually read, in movements: `roster` is the slice, `profiled` is
+    the sample the per-movement phase saw (#0277). Equal means every movement was profiled.
+
+    It stands where the `profiles` list stood, and the trade is deliberate. The profiles
+    were 70KB of the inventions' 154KB result and ~4.7KB per movement thereafter, they came
+    back through the caller BY VALUE, and nothing downstream ever read them -- `dossier.py`
+    renders taxonomy, vocab, reuse and verdicts and has never touched a profile. They are an
+    INTERMEDIATE that the taxonomy and lens phases consume inside the workflow runtime,
+    which is where they now stay.
+
+    What is not optional is the COUNT. A taxonomy over 15 of 96 movements read as a taxonomy
+    over 96 is the same class of error `genre_bound` exists to prevent, so the two integers
+    ride in the result and every dossier prints them."""
+    roster: int
+    profiled: int
 
 
 @dataclass(frozen=True)
@@ -92,7 +98,7 @@ class OpeningVerdict:
 
 @dataclass(frozen=True)
 class OpeningResult:
-    profiles: list[OpeningProfile]
+    coverage: Coverage
     taxonomy: OpeningTaxonomy
     vocab: list[OpeningVocab]
     reuse: Reuse
