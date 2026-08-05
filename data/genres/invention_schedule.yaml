@@ -1,8 +1,10 @@
 name:                invention_schedule
 # The two-part Invention on the DEVICE-SCHEDULE form, driven by the schedule mined from all
-# fifteen (BWV 772-786) -- data/grammars/device_schedule/inventions.yaml, mined 2026-08-02
-# from canonical.db and carrying its own slice + corpus stamp. The first genre whose grammar
-# is named for the SLICE it came from rather than for one of five prelude types.
+# fifteen (BWV 772-786) -- data/grammars/device_schedule/inventions.yaml, re-mined at full depth
+# 2026-08-04 against the REBUILT canonical.db and carrying its own slice + corpus stamp. The
+# first genre whose grammar is named for the SLICE it came from rather than for one of five
+# prelude types, and the first to state its own mined FIGURE overlay (`figures:`) beside its
+# device schedule -- so nothing about how this genre realises a figure comes from another slice.
 #
 # It does NOT replace data/genres/invention.yaml, which is the shipped, ear-tested route on
 # the imitative Form and stays the occasion's default. This is a second reading of the same
@@ -15,9 +17,24 @@ form:                device_schedule
 idiom:               scalar
 schedule_type:       inventions
 schedule_lambda:     1.0
-# ONE cadence in 12 of the 15 movements, always the last bar, and no piece punctuated before
-# 81% of its span. Continuous flow here is what the corpus states, not a preference.
+# ONE cadence in 12 of the 15 movements, always the last bar. The full-depth re-mine sharpens
+# this rather than softening it: 18 cadences over 15 pieces / 447 bars, 15 of them the finals,
+# and each of the three deviants adds exactly ONE auxiliary. Two of those three sit inside the
+# terminal close-group (BWV 781 deceptive at 94% of its span, BWV 774 plagal at 93%), which
+# leaves BWV 772's half-close at 82% -- a retransition directly before the home return -- as the
+# only genuinely interior cadence in the entire slice. Continuous flow here is what the corpus
+# states, not a preference. (The cadence COUNT and POSITION rest on degree-arrival, the dossier's
+# most reliable measure; the TYPE census -- 14 PAC to 1 IAC -- is a chord-classification read off
+# the pre-rebuild harmony column and is NOT built on here. See the note under `close` below.)
 continuous_flow:     true
+# The final cadence stays whatever the shared cadence policy draws for the FINAL slot, today a
+# PAC. The standing ruling (2026-07-21) is that any distinctly audible cadence may close a piece,
+# and BWV 777 does close on its only cadence with an IAC -- but that 14:1 ratio comes from the
+# tainted harmony column, so encoding it waits on the campaign's interpret/3.0.0 re-run. The
+# realisation side is ready when it is (cadence_render_pipeline substitutes the soprano to the
+# mediant for an IAC); what is missing is a final-landing IAC gesture -- IAC's menu carries no
+# `requires_final` candidate, so an IAC final would wear an interior one and lose the full-bar
+# downbeat arrival that makes a close sound final.
 humanisation_intensity: 0.4
 default_affect:      Freude
 # 8 of 15 are in 4/4 (3/8 x3, 3/4 x2, 9/8, 12/8). The schedule encodes device ORDER and is

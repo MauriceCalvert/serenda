@@ -8,6 +8,14 @@
 # Provenance: mined from the wtc_prelude workset (2-voice slice) by
 #   python -m analysis.device.mine_figure_recipes --workset wtc_prelude
 # Regenerable; the numbers below are byte-identical to that run (coverage 95%).
+#
+# This file is the FALLBACK, not the authority. It is one SLICE's measurement, not an authored
+# default, so a slice that has been figure-mined states its own `figures:` span in its own grammar
+# (data/grammars/device_schedule/<slice>.yaml) and that wins ENTIRE -- the same per-slice contract
+# span_bars won. `inventions` does; every prelude slice does not and reads this file, unchanged.
+# Which one a run gets is device_schedule_vm_route._overlay_path. Its workset predates the corpus
+# rebuild and cannot be regenerated (those piece ids addressed the retired bach.db), so it stands
+# until each slice that uses it is re-mined.
 # Only params FREE of each figure's own shape-predicate are mined at top level; a value the
 # shape restates (a hold's short durations, a suspension's) is under `evidence.currency_censored`.
 # All weights are integers summing to 100 per distribution (grammar_yaml_schema.md notation).
