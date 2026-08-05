@@ -37,3 +37,12 @@ workflow/findings/*.md  text eol=lf
 # it is "this consumer refuses CR", and a future .js elsewhere carries no such
 # constraint. Every workflow script must live here, so nothing falls through.
 src/analysis/workflows/*.js  text eol=lf
+
+# The pre-commit hook sample: the same constraint one line up, a different
+# consumer. It is a POSIX sh script copied VERBATIM into .git/hooks/, and a
+# shebang ending in CR is not a valid interpreter path. `text=auto` stores it LF
+# but checks it out NATIVE -- core.autocrlf is false here and core.eol defaults
+# to native -- so on Windows the checkout is CRLF, which git announces on every
+# `git add` of the file. The script that installs the law checkers must not be
+# the one that arrives broken.
+workflow/tools/lawcheck/pre-commit.sample  text eol=lf

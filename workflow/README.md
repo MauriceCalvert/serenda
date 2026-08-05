@@ -97,11 +97,21 @@ open --> implemented                     (closed by the fixing commit)
   nothing else notices — two links stayed dead across two sweeps before this
   check existed.
 
-The hook is not installed automatically. From the repo root (Git Bash):
+The hook is not installed automatically. There is **one** pre-commit hook and it is
+`workflow/tools/lawcheck/pre-commit.sample`, which lints the staged `.py` files and then
+runs this validator as its last step. Install it from anywhere in the repo (PowerShell):
 
 ```
-printf '#!/bin/sh\nexec python "$(git rev-parse --show-toplevel)/workflow/tools/validate.py"\n' > .git/hooks/pre-commit
+Copy-Item workflow\tools\lawcheck\pre-commit.sample (Join-Path (git rev-parse --git-common-dir) 'hooks\pre-commit')
 ```
+
+This used to give a `printf` one-liner writing a validator-only hook straight to
+`.git/hooks/pre-commit`. It was wrong three ways and is replaced rather than kept: `printf`
+and the path are POSIX on a Windows project; `.git/hooks` does not exist inside a worktree,
+where `.git` is a file; and, worst, it OVERWRITES the lawcheck hook with a validator-only
+one, so whoever followed it last silently disabled every law checker. See
+`workflow/tools/lawcheck/README.md` for what the hook does and why it reports only the
+violations a commit introduces.
 
 ## What stayed from the old workflow
 
