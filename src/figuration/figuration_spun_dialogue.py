@@ -31,6 +31,11 @@ def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     """The spun_dialogue second voice: a moving 8th-note peer counter-line; the metre marks
     which peer onsets are strong beats (chord-tone-consonant) vs weak (passing tones).
 
+    The peer's density is BOUNDED BY THE FIGURE'S (campaign section 5.17, 2026-08-05): the bar's
+    figure-note count sets the counter-line's grid, so the accompaniment can never out-move the
+    melody it accompanies. ``req.fig_notes`` is this bar's figure, already seated -- the count is
+    read from it rather than passed separately, because the two must be the same bar's.
+
     ``raised_pcs`` (the applied-dominant leading tone) is left unread -- a moving peer may pass
     through the leading tone (the speller raises it in step), unlike the sustained drone which must
     not hold it. ``prev_fig`` / ``prev_sup`` (the seam carry) are likewise unread: every live
@@ -41,7 +46,9 @@ def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     the way the held support can."""
     return spin_bar_peer(
         fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
-        peer_onsets=peer_onsets_in_bar(bar_start=req.bar_start, bar_end=req.bar_end),
+        peer_onsets=peer_onsets_in_bar(
+            bar_start=req.bar_start, bar_end=req.bar_end, metre=req.metre,
+            fig_notes=req.fig_notes),
         bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
         prev_pos=req.prev_pos, pos_midi=req.pos_midi)
 

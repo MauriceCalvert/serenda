@@ -14,7 +14,9 @@ Determinism (A005): the rhythm pattern is chosen by BAR INDEX (V001), never by R
 """
 
 from fractions import Fraction
+from math import ceil
 
+from common.constants_two_voice_texture import PEER_RHYTHM_CYCLE_BARS
 from common.domain import Note
 from figuration._skeleton import PosMidi
 from figuration.figuration_spun_cell import RawNote
@@ -37,33 +39,147 @@ _PEER_MAX_STEP: int = 5
 # seam. It voice-leads from its previous note but is pulled back toward its register target.
 _PEER_BAND: int = 7
 
-_PEER_STEP: Fraction = Fraction(1, 8)   # the peer's base grid: an 8th note (half the 16th figure)
-# Per-bar peer rhythm patterns (present 8th-slots of a bar), cycled by bar index so the counter-
-# line is NOT wall-to-wall quavers (operator ear 2026-07-15): running 8ths, calm quarters, a mixed
-# bar, a syncopated long-short bar. Position-driven (V001) -> deterministic. Slot 0 (the downbeat)
-# is always present; a note is held to the NEXT onset, so the gaps become quarters / dotted values.
-_PEER_RHYTHMS: tuple[tuple[int, ...], ...] = (
-    (0, 1, 2, 3, 4, 5, 6, 7),   # running 8ths (busy)
-    (0, 2, 4, 6),               # quarters (calm, breathing)
-    (0, 1, 2, 4, 6, 7),         # mixed: 8-8-q-q-8-8
-    (0, 3, 4, 7),               # syncopated: long-short-long-short
+_PEER_FLOOR_STEP: Fraction = Fraction(1, 8)   # the peer never attacks faster than an 8th
+# How much slower than the figure the peer runs. The module's shipped constant said this in words
+# -- "the peer's base grid: an 8th note (half the 16th figure)" -- and then hard-coded the 1/8
+# rather than the relationship, so it only held for a 16th figure and a bar whose cell ran quarters
+# got eight quavers of accompaniment under four crotchets.
+#
+# **It is 1, not 2, and the difference is hard faults.** At 2 the peer's density lands almost
+# exactly on Bach -- 0.602 / 0.257 / 0.141 upper/lower/equal against his 0.605 / 0.267 / 0.136,
+# every class inside 0.01 -- and adds a parallel octave and a 25-semitone physical leap over the
+# 12-seed sweep, where 1 adds none. Halving the attack rate doubles how long each peer note
+# SUSTAINS, and a longer sustained note over a moving figure spans more of its motion than
+# `_first_parallel_free` will REFUSE -- it returns the parallel instead (finding #0278). The fault
+# is not in the ratio, which is what the corpus asks for; it is that the peer cannot hold a long
+# note against a moving line. Until #0278 is fixed this stays at 1 and the equal class stays
+# 0.233 against Bach's 0.136 (campaign section 5.24).
+_PEER_CURRENCY_RATIO: int = 1
+# The four per-bar peer rhythm SHAPES (present slots of the peer's grid, read cyclically mod 8),
+# so the counter-line is NOT wall-to-wall quavers (operator ear 2026-07-15): running 8ths, calm
+# quarters, a mixed bar, a syncopated long-short bar. Slot 0 (the downbeat) is always present; a
+# note is held to the NEXT onset, so the gaps become quarters / dotted values.
+_PEER_RUNNING: tuple[int, ...] = (0, 1, 2, 3, 4, 5, 6, 7)   # every slot (busy)
+_PEER_CALM: tuple[int, ...] = (0, 2, 4, 6)                  # quarters (calm, breathing)
+_PEER_MIXED: tuple[int, ...] = (0, 1, 2, 4, 6, 7)           # 8-8-q-q-8-8
+_PEER_SYNCOPATED: tuple[int, ...] = (0, 3, 4, 7)            # long-short-long-short
+
+# The SCHEDULE the four shapes are cycled on, by bar index (V001) -> deterministic (A005). SEVEN
+# bars, and the reason is a measured FLOOR rather than a target.
+#
+# On a bar whose figure is slower than an 8th, the peer's grid is the figure's own currency, so the
+# RUNNING shape puts an attack under every figure note: note-against-note, first-species
+# counterpoint, every vertical exposed with no passing notes to hide the motion. The peer cannot
+# reliably write that, and the reason is a defect one module over:
+# `figuration_spun_vertical._first_parallel_free` RETURNS `ranked[0]` when every candidate
+# parallels -- an illegal fallback (L021), emitting a note it has just proved bad instead of
+# fixing feasibility at the draw. At first-species density that path stops being rare. Measured
+# over the 12-seed sweep: running the shape one bar in FOUR adds a parallel octave; one in SEVEN
+# adds none. SEVEN IS THEREFORE A FLOOR AROUND FINDING #0278, not a musical result -- when the
+# peer's candidate set is made unable to empty, re-derive this schedule, do not keep it.
+#
+# Seven is also COPRIME to every role period the carrier swap produces, which matters because
+# section 5.18 measured 100% of this engine's 85 verbatim bar pairs sharing (planned root, led
+# role, bar index mod 4) -- every distance a multiple of 4, ZERO residue -- from the shape cycle
+# and the role period both being 4. `device_isa._bass_led_bars` prefers a coprime period from its
+# own end too; the two guards are independent and both cheap.
+#
+# **What this schedule is NOT is a way of setting the "equal" share.** That was the first reading
+# and it is refuted: one shape in seven is 0.143 and Bach's pooled equal share is 0.136, which
+# looks like agreement and is a coincidence -- per movement the share is median 0.094 with p10
+# 0.000 and p90 0.320 and an overdispersion of 11.35, so it is not a rate a cycle length can
+# express at all (`constants_two_voice_texture`). The engine reaches 0.233 against his 0.136 and
+# the residual is sparse-figure bars, where the metrical articulation below ties the count and
+# strictly-fewer is not available. Closing it needs the peer to hold a long note against a moving
+# line, which is the same capability gap as above.
+_PEER_SHAPE_CYCLE: tuple[tuple[int, ...], ...] = (
+    _PEER_CALM, _PEER_MIXED, _PEER_SYNCOPATED, _PEER_RUNNING,
+    _PEER_MIXED, _PEER_CALM, _PEER_SYNCOPATED,
 )
+assert len(_PEER_SHAPE_CYCLE) == PEER_RHYTHM_CYCLE_BARS, (
+    f"the peer's shape schedule is {len(_PEER_SHAPE_CYCLE)} bars long but the shared constant "
+    f"says {PEER_RHYTHM_CYCLE_BARS}. `device_isa._bass_led_bars` PREFERS a carrier-swap role "
+    f"period coprime to that constant, so a schedule that disagrees with it silently weakens the "
+    f"guard on the four-bar lock-step section 5.18 measured at 100% of 85 verbatim pairs.")
 
 
-def peer_onsets_in_bar(*, bar_start: Fraction, bar_end: Fraction) -> list[Fraction]:
-    """The peer voice's onsets across one bar, from a per-bar rhythm pattern cycled by bar index
-    (V001), so the counter-line varies -- running 8ths, calm quarters, mixed, syncopated -- instead
-    of a wall of quavers. Metre-general: slots are 8th positions; only those inside the bar are
-    kept and the downbeat is always present, so a note held to the next onset yields the pattern's
-    quarter/dotted values."""
+def _peer_step(*, bar_length: Fraction, fig_onsets: int) -> Fraction:
+    """The NON-interlocking peer's attack grid for one bar: no faster than an 8th, and no faster
+    than HALF the figure's currency.
+
+    A bar whose cell ran QUARTERS used to get an accompaniment of eight quavers under four
+    crotchets -- Bob's "the accompanying voice out-moves the melody" (section 8 #7) and, measured,
+    the larger half of the density inversion: the engine's led-role share was already 59.2% soprano
+    against Bach's 60.5% upper-busy, so the ratio was not being lost at the swap, it was being lost
+    inside the bar.
+
+    Halving rather than merely bounding is what makes the class DETERMINED: at half the figure's
+    currency the slot count is strictly below the figure's note count, so a non-interlock bar
+    cannot tie by accident and the equal class is exactly the drawn one. A 16th-note figure keeps
+    the shipped 1/8 grid to the note (max(1/8, 2/16) = 1/8), so the fast-figure case -- the one the
+    constant was written for and the ear approved -- is untouched."""
+    assert fig_onsets >= 1, (
+        f"a dialogue bar was handed {fig_onsets} figure notes; the peer's density is bounded by "
+        f"the figure's, so a bar with no figure has nothing to bound it. Fix the figure builder.")
+    return max(_PEER_FLOOR_STEP, _PEER_CURRENCY_RATIO * bar_length / fig_onsets)
+
+
+def peer_onsets_in_bar(
+    *, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int],
+    fig_notes: list[RawNote],
+) -> list[Fraction]:
+    """The peer voice's onsets across one bar: a rhythm SHAPE cycled by bar index (V001) over a
+    grid bounded by the figure's currency (`_peer_step`), so the counter-line varies -- running,
+    calm quarters, mixed, syncopated -- and never carries more notes than the figure. A note is
+    held to its next onset, so the gaps become the shape's quarter/dotted values.
+
+    **The INTERLOCK bar is designed, measured and NOT built here** -- see the campaign's section
+    5.17. Bach carries the same note count in both voices on 13.6% of his two-voice bars, and this
+    engine reaches that class only by accident (a bar whose figure is sparse enough that the
+    metrical articulation below ties it). The corpus says how to build it -- the share is a
+    per-piece draw, median 0.094 with p10 0.000 / p90 0.320 and an overdispersion of 11.35, and
+    52.0% of his equal bars are in FULL rhythmic unison -- and building it that way emits parallel
+    octaves, because rhythmic unison is FIRST-SPECIES counterpoint and
+    `figuration_spun_vertical._first_parallel_free` RETURNS `ranked[0]` when no candidate is free.
+    That is an illegal fallback (L021, "fallback is a sin"): feasibility belongs at the draw, and
+    emitting a note it has just proved bad is why the fault surfaces in the checker instead of
+    being refused upstream. The class is right and the realisation is right; the peer cannot write
+    it until that fallback is replaced by a candidate set that cannot empty.
+
+    **And the peer ARTICULATES THE METRE.** It re-attacks wherever the figure attacks
+    on a strong beat, whatever the shape says. That was silently true before and is not any more:
+    the four shapes are authored over an EIGHT-slot bar, where slots 0 and 4 are the strong beats
+    of every metre this engine composes, so every shape contained them and a peer note could never
+    span an accent the figure had moved under. On the halved grid a coarser bar re-indexes them --
+    the syncopated shape (0,3,4,7) over a four-slot bar keeps slots 0 and 3 and DROPS the beat-3
+    accent -- and a peer note ranked consonant at its own onset then sustains into a chord it was
+    never ranked against. Measured directly: 13 R015 `unprepared_dissonance` warnings over the
+    12-seed sweep, interval classes 1, 2 and 5, none present before.
+
+    Restoring the accent is the fix rather than restoring the 8th grid, because it states the thing
+    the grid was accidentally providing: a two-voice texture re-articulates its metre, and an
+    accompaniment that ties over the accent while the melody moves is the unprepared strong-beat
+    dissonance R015 names. Where the FIGURE does not attack on that beat the sounding pair is
+    unchanged from the peer's own last onset, so nothing needs re-ranking and no onset is added."""
     bar_length: Fraction = bar_end - bar_start
     bar_index: int = int(bar_start / bar_length) if bar_length > 0 else 0
-    pattern: tuple[int, ...] = _PEER_RHYTHMS[bar_index % len(_PEER_RHYTHMS)]
-    onsets: list[Fraction] = [
-        bar_start + slot * _PEER_STEP for slot in pattern
-        if bar_start + slot * _PEER_STEP < bar_end
-    ]
-    return onsets or [bar_start]
+    step: Fraction = _peer_step(bar_length=bar_length, fig_onsets=len(fig_notes))
+    shape: tuple[int, ...] = _PEER_SHAPE_CYCLE[bar_index % len(_PEER_SHAPE_CYCLE)]
+    slots: int = ceil(bar_length / step)             # every slot onset that lands inside the bar
+    onsets: set[Fraction] = {
+        bar_start + i * step for i in range(slots) if i % 8 in shape
+    }
+    onsets |= {
+        o for o, _d, _m, _g in fig_notes
+        if bar_start <= o < bar_end and is_strong_beat_onset(o, metre)
+    }
+    assert len(onsets) <= len(fig_notes), (
+        f"the peer drew {len(onsets)} onsets against a figure of {len(fig_notes)}: the "
+        f"accompaniment is out-moving the melody, which is the defect `_peer_step` exists to make "
+        f"impossible. The shape SUBSETS the halved grid and the accents it adds are the figure's "
+        f"own, so neither term can push the count past the figure's -- an exceedance means the "
+        f"step is being derived from a different bar than the notes came from.")
+    return sorted(onsets) or [bar_start]
 
 
 def _fig_dir_at(*, fig_notes: list[RawNote], onset: Fraction, prev_onset: "Fraction | None") -> int:

@@ -15,11 +15,40 @@ chord identifier landed 2026-08-04 and rebuilt the column entire (688k vertical-
 substrate. A single file-wide date hid that, and hiding it is what this split exists to stop.
 
   * `ROOT_MOTION_TARGET`, `ROOT_MOTION_TRANSITION`, `MOTION_REVERSAL_P` -- **the RETIRED
-    2026-08-02 salami column. Known stale, NOT yet replaced.** Campaign section 5.21 re-measured
-    all three, twice, agreeing bit-for-bit, and they move materially (P(fifth|fifth) 0.239 ->
-    0.422; the marginal's fifth 0.178 -> 0.326). They are not written here because the adversarial
-    pass has not run, and section 5.21's rule is that the marginal, the transition and the
-    reversal are ONE reading that moves together or not at all.
+    2026-08-02 salami column, and STILL NOT REPLACED -- but as of 2026-08-05 that is a RULING
+    rather than a gap.** Section 5.21 re-measured all three, twice, agreeing bit-for-bit; section
+    5.23 ran the adversarial pass they were waiting on and **REFUSED the row as proposed**. Seven
+    independent implementations reproduce all thirteen figures bit-for-bit on 100.0000% bar
+    calibrations, which settles only that they share one definition.
+
+    What the adversary found, in the order it bites:
+      - the transition table carries NO sequential information for three of four classes against a
+        composition-preserving null (fifth lift 1.07 p=0.180, same 1.23 p=0.090, step 1.18 p=0.015
+        dead after correction; only `third` clears, at 1.47 p=0.0004), and out of sample the
+        previous class does not beat the marginal at all (+0.024 bits, CI [-0.063, +0.011]). So
+        `ROOT_MOTION_TRANSITION` should be `ROOT_MOTION_TARGET` plus ONE third-stickiness term of
+        about +0.10, not twenty-five free cells;
+      - the CURRENT ROOT's scale degree is the better conditioner (+0.076 bits, CI excluding zero;
+        MI 0.158 bits against prev-class's 0.054), and the process is not first-order anyway;
+      - the reversals measure the DIATONIC SCALE, not Bach. The step availability baseline is
+        exactly 0.5 in every diatonic scale, and 22 of the 144 fifth-repeats are FORCED to reverse
+        at degrees 4 and 7 -- an availability baseline of 0.5694 against the observed 0.5764, a
+        lift of 1.012. The SHIPPED `[step] = 0.569` is refuted with them (corpus 0.4658
+        [0.4404, 0.4929], on the wrong side of chance), as is `[fifth] = 0.557` (corpus 0.5052
+        [0.4803, 0.5299]); `[third] = 0.500` and its comment are CONFIRMED and stay.
+
+    `ROOT_MOTION_TARGET` is the one row to adopt, and NOT at section 5.21's values: the direction
+    is unanimous -- every value below sits outside all eight population intervals -- but the
+    magnitude is ~.185/.285/.205/.289/.036, not .176/.273/.195/.326/.030. It is not written yet
+    because three caveats must be built WITH it rather than after it: every class is overdispersed
+    per piece (a population mean, not a per-piece target), the tritone is zero-inflated AND
+    undeliverable by the renormalising sampler (.030 realises as .0070, since a tritone root move
+    is reachable from only 23.4% of diatonic states), and `same` is a harmonic-rhythm statistic
+    rather than a root motion (chord-to-chord sampling gives 0.000 on all eight populations).
+
+    **The one measurement that would end the row** is the DEGREE-conditioned emission table tested
+    against a composition-preserving null at corpus power. If it survives, this table is DELETED
+    rather than re-tuned; if it does not, the mechanism collapses to the marginal plus one term.
   * The `CIRCLE_` block below -- **the 2026-08-04 beat-aligned column**, re-measured 2026-08-05
     (section 5.22) by three implementations sharing no code path, agreeing on all 1,221
     movements, bar tables calibrated at 100.0000% against `vNoteStrict.bar`, and an adversarial

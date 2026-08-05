@@ -68,6 +68,11 @@ and a 36-piece engine sweep (`prelude_fortspinnung` + `wtc_prelude`, 6 keys x 3 
 Bar-to-bar root motion — the chord at one downbeat against the chord at the next, folded into an
 octave. The most basic description of what a piece's harmony does.
 
+> **CORRECTED AGAIN 2026-08-05 (§5.23): the clean-column figures quoted in this banner are the
+> STRICT reading, which drops a bar whose downbeat carries no chord — a drop biased toward
+> motion. Two gap-repairing lenses converge on ≈.185/.285/.205/.289/.036, and that is the
+> adopted marginal.**
+>
 > **CORRECTED 2026-08-05 — the Bach column below was measured against the retired salami chord
 > column and its fifth share is 1.7x too low. Re-derived on the clean column (§5.11): same 0.197 /
 > step 0.275 / third 0.189 / fifth 0.312 / tritone 0.027.** The diagnosis survives — ours at 0.657
@@ -326,10 +331,10 @@ recorded as such.
 |---|---|
 | **A1** | **The gate as written is a TAUTOLOGY and must be rewritten.** `is_final = 1` is emitted UNCONDITIONALLY — 1,221 of 1,221 movements carry exactly one, and it is a *certified invariant* (D017) enforced by `certify_harmony.py`, not a detection. So "fires on >= 90% of preludes" reads 98.4% and measures nothing. Strip the free final and **interior coverage is 58.7%** (74/126), with 52 preludes at zero. Worse, firing is governed by TEXTURE not phrase: the interior test wants a bass note >= 5x the movement's median duration, which in a figuration prelude is constant for the whole piece — 26 of the 27 preludes whose bass never reaches 5x have ZERO interior cadences, while BWV 846 sits at 16x and gets 44 in 35 bars. Same defect class as [#0257](../../workflow/findings/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md), one layer down. **Restate the gate as an interior-close rate band.** |
 | **A2** | **DECIDED WITHOUT BUILDING THE LABELLER — express the filler as raw root intervals, not functions.** The gate fails 4.7x over (`other` = 23.685%, and there is *no* subsetting that reaches 0.05), and the column is not repairable by re-labelling: 68% of `other` is a chord-IDENTIFICATION artefact — 51.21% of harmony rows rest on a bare two-pitch-class dyad, and 29.4% of `other` is `augmented`, a chord Bach does not write, from a transposition-DEPENDENT tie-break. Only 33.5% of PACs read D->T. And the transition matrix reproduces the marginal (D->T 55.6% against a 55.7% marginal), so **the column carries no sequential information at all** — a grammar mined from it would encode the labeller's failure modes. Root motion needs nothing that does not already exist. This closes the row per section 0's rule: an analysis item whose decision can be made without building it does not get built. **RE-RUN 2026-08-05 against the beat-aligned column (§5.9): the DECISION stands, its RATIONALE does not.** `augmented` is extinct (0 rows), the artefact premise is dead (tie fingerprints *anti*-enriched, 27.2% of `other` at confidence 1.0), and the column carries real sequential information (D->T lift 1.675, MI 0.102 bits). `other` = 12.24% — still 2.4x the gate, but now an enumerable rule-coverage gap. The column is PROMOTED to conditioning/validation. |
-| **A3** | **Answered on its robust half, which is actionable; one clause held.** The campaign's own tables reproduce (max bucket delta 0.002). What replaces the cycle: **P(step\|step) = 0.474 against P(fifth\|fifth) = 0.239** — a step fabric is self-sustaining in Bach and a fifth fabric is not; **0.569 of step->step REVERSES direction** (a neighbour, not a walk) and 0.557 of fifth->fifth likewise, which IS the mechanism behind his 1.39-bar mean chain; and **prolongation is first-class** (`same` 0.147, `0,0` the commonest bigram). HELD: "reserve the fifth for cadences" rests on a 1.43x that falls to **1.11x** once the cadence-flooded movements are dropped — on the clean subset the cadence marker is THIRD (1.51x) and SAME (1.45x). So A1 is load-bearing for the fifth rule, and the skeleton is built on step-fabric + prolongation, which survive every sensitivity run. |
+| **A3** | **Answered on its robust half, which is actionable; one clause held.** The campaign's own tables reproduce (max bucket delta 0.002). What replaces the cycle: **P(step\|step) = 0.474 against P(fifth\|fifth) = 0.239** — a step fabric is self-sustaining in Bach and a fifth fabric is not; **0.569 of step->step REVERSES direction** (a neighbour, not a walk) and 0.557 of fifth->fifth likewise, which IS the mechanism behind his 1.39-bar mean chain; and **prolongation is first-class** (`same` 0.147, `0,0` the commonest bigram). HELD: "reserve the fifth for cadences" rests on a 1.43x that falls to **1.11x** once the cadence-flooded movements are dropped — on the clean subset the cadence marker is THIRD (1.51x) and SAME (1.45x). So A1 is load-bearing for the fifth rule, and the skeleton is built on step-fabric + prolongation, which survive every sensitivity run. **REFUSED 2026-08-05 (§5.23):** the transition table carries no sequential information for three of four classes against a composition-preserving null (only `third` clears, lift 1.47, p = 0.0004); the shipped step reversal 0.569 is on the WRONG side of chance (corpus 0.4658 [0.4404, 0.4929]) and 0.557 is excluded by 0.5052 [0.4803, 0.5299]; the shipped third 0.500 is CORRECT and confirmed; `same` 0.147 moves to ≈.185 and is not a root motion at all. Only `ROOT_MOTION_TARGET` is adopted, at ≈.185/.285/.205/.289/.036. |
 | **A4** | **ANSWERED: NO. Harmonic rhythm stays fixed — do not build the axis.** Once the labelling artefact is removed it is ~1 chord per bar in EVERY genre (WTC 1.61 roots/bar at a 1/4 threshold, calibrating to ~1.1 against BWV 846's known 1.00); the genre spread collapses from 3.2x to 1.35x **and inverts**, which proves the raw spread was note density; and there is no end-of-piece acceleration anywhere (ratio 0.986). The engine's existing one-chord-per-bar is CORRECT. The one cheap refinement the data supports is a second chord in the bar ~43% of the time — a two-state choice, not an axis. ~~**Row closes.**~~ **RE-OPENED and corrected 2026-08-03, when it was mined in order to BUILD it — see §5.3.** The "1.61 roots/bar" and the "~43%" are two different readings of the column (1.61 needs raw spans and gives 33.4% two-or-more; 43% needs root-coalescing and gives 1.76). The 43% is a knife-edge on one predicate, is governed by METRE (2/2 0.105 .. 9/8 0.890) rather than texture, and is POOLED — per-movement p10 0.107 to p90 0.868 — so "a two-state choice" does not survive as an authoring model. The chord lands on the next BEAT, not the midpoint. And it is LESS likely over a repeated root (0.388 vs 0.423), which kills the use §5.2 proposed for it. |
 | **A5** | **ANSWERED, and it is the circle-device rule.** A chain is RARE (1.05–1.07 per 100 bars; 60.6% of 439 movements contain none at all, 35 of 49 WTC preludes contain none), SHORT (89.7% are 2–3 barlines; median span 3 bars), MID-piece (median position 0.45), ENTERED from a step (0.355) or a third (0.305) and LEFT to a step (0.365) or a third (0.273) — essentially never from or to another same-direction fifth — and functionally shaped: it DEPARTS a dominant (2.17x), LANDS on a predominant (1.94x), is FOLLOWED by a dominant (1.76x), and does NOT land on the tonic (0.72x). **Withdrawn on confirmation:** the chain-end cadence-adjacency ratio, which rests on 4–5 events in the WTC and is indistinguishable from baseline. **Measurement artefact to carry forward:** the predicate must be `folded == +5` exactly — 17.8% of runs under `abs(folded) in {5,6}` are alternating TRITONE oscillations, which section 1.1 inherited. **RE-RUN 2026-08-05 against the beat-aligned column (§5.22): the row STANDS.** Three implementations agree on all 1,221 movements; the rate moves 1.27 → 1.405 per 100 bars (2.37 once the withheld bars are accounted for), the shape — rare, short, 2–3 barlines, mid-piece, most movements have none — is unchanged, and the artefact guard is *three times* more load-bearing (54.3% impure under the loose reading). Two clauses struck: **"FOLLOWED by a dominant (1.76x)" is REFUTED** (1.27x corpus, 0.65–0.83x on the prelude populations), and "essentially never from or to another fifth" is 0.179 / 0.168 — a direction reversal, which is §5.21's oscillation. |
-| **A6** | **ANSWERED: ONE grammar, not per-slice.** Across the 11 slices with >= 15 measurable movements (525 movements, 27,730 barlines) the between-slice sd of every bucket is roughly a QUARTER of the within-slice per-piece sd, and all ten non-prelude slices' marginals fall inside the prelude slice's own p10..p90 band — **50 containments out of 50**. Mine the 124-movement prelude slice, keep the WTC-49 as the calibration control. ~~**Corrects section 1.1:** "Bach's longest run anywhere is 5" is true of the WTC-49 and false of the corpus (prelude reaches 12, toccata 21).~~ **THAT CORRECTION IS ITSELF REFUTED (§5.22)** — 12 and 21 are the *loose* predicate reading the row's own hazard forbids. Strictly, BWV 534/1 tops out at 4 and BWV 540/1 at 1; the corpus maximum is **6** and section 1.1's original "5" was very nearly right. The defensible check is still the DISTRIBUTION, re-measured: 99.4% of movements top out at <= 5, no movement has a mean chain above **3.00** (p90 **1.571**), so Step 3's check is written against mean < 1.57 with a hard ceiling of 3.0. **The 10.71 does NOT belong in this comparison** — it is a loose-predicate number and no strict engine reading of `prelude_fortspinnung` has been taken. **The row's HEADLINE re-runs clean (§5.22): 65 containments out of 65 on the beat-aligned column, between/within sd ratio 0.22–0.37. One grammar, not per-slice grammars, on both columns.** |
+| **A6** | **ANSWERED: ONE grammar, not per-slice.** Across the 11 slices with >= 15 measurable movements (525 movements, 27,730 barlines) the between-slice sd of every bucket is roughly a QUARTER of the within-slice per-piece sd, and all ten non-prelude slices' marginals fall inside the prelude slice's own p10..p90 band — **50 containments out of 50**. Mine the 124-movement prelude slice, keep the WTC-49 as the calibration control. ~~**Corrects section 1.1:** "Bach's longest run anywhere is 5" is true of the WTC-49 and false of the corpus (prelude reaches 12, toccata 21).~~ **THAT CORRECTION IS ITSELF REFUTED (§5.22)** — 12 and 21 are the *loose* predicate reading the row's own hazard forbids. Strictly, BWV 534/1 tops out at 4 and BWV 540/1 at 1; the corpus maximum is **6** and section 1.1's original "5" was very nearly right. The defensible check is still the DISTRIBUTION, re-measured: 99.4% of movements top out at <= 5, no movement has a mean chain above **3.00** (p90 **1.571**), so Step 3's check is written against mean < 1.57 with a hard ceiling of 3.0. **The 10.71 does NOT belong in this comparison** — it is a loose-predicate number and no strict engine reading of `prelude_fortspinnung` has been taken. **The row's HEADLINE re-runs clean (§5.22): 65 containments out of 65 on the beat-aligned column, between/within sd ratio 0.22–0.37. One grammar, not per-slice grammars, on both columns.** **The CONTAINMENT survives; the INVARIANCE does NOT (§5.23).** A genre-label permutation test finds real genre signal in every marginal cell (p ≤ 0.009) and every diagonal cell (p ≤ 0.025), obs/null 1.37–1.81, and `diagonal[fifth]` is genuinely genre-dependent (prelude ≈ 0.42 against corpus 0.3692 [0.3547, 0.3834]). Genre is not a nuisance parameter. |
 | **A7** | Out of scope, unchanged. |
 | **A8** | **ANSWERED 2026-08-05 on the clean key (§5.9), and it CONFIRMS the architectural verdict rather than inheriting it.** A repeated chord licenses exact repetition (lift 4.1–5.5, concentrated at adjacency: 17–24% of adjacent same-chord bars against a 4–6% null) and, in five pieces, octave block-shift (lift 5.6–6.3 on 15 pairs); transposition is *anti*-predicted (0.39–0.48). Everything else — 88–90% of pairs at lift 0.95 — is a genuinely new bar in the same rhythm mould, and decomposing that mass finds no responsive class above ~2%. **A richer bar-variation rule cannot close the gap**; the bar needs a generative model of its pitch path given the chord, plus three cheap add-ons (adjacent-repeat allowance, occasional octave shift, bass-hold bias ~50% vs ~18%). |
 
@@ -1522,7 +1527,7 @@ sixteenth-long span happened to cover it** — a column that named 8.37 chords p
 bare-dyad artefacts. Rows A2, A4 and A8 were all re-run for exactly this reason (§5.9). §1.1 itself
 was not. It is re-derived here, on §1.1's own definition, and **the target moves materially.**
 
-| bar-to-bar root motion | §1.1 (retired column) | **clean column, WTC-49** | prelude slice | actuators ≤ 4 | whole corpus |
+| bar-to-bar root motion | §1.1 (retired column) | **clean column, WTC-49** *(strict; superseded by §5.23's ≈.185/.285/.205/.289/.036)* | prelude slice | actuators ≤ 4 | whole corpus |
 |---|---|---|---|---|---|
 | same (prolongation) | 0.156 | **0.176** | 0.197 | 0.203 | 0.213 |
 | step | **0.351** | **0.273** | 0.275 | 0.264 | 0.265 |
@@ -1548,6 +1553,9 @@ decimals**, which is two implementations agreeing on a number neither took from 
 
 **What this changes, stated plainly.**
 
+* **[§5.23: the DIRECTION survives, the MAGNITUDE does not — the adopted fifth is ≈.289, not
+  .312 or .326; fifth reads .326 strict / .292 nearest-in-bar / .286 next-chord / .260
+  carry-forward / .3014 corpus.]**
 * **Bach's bar-to-bar fifth share is 0.312 on the prelude slice, not 0.187 — 1.7x what the campaign
   has been steering to.** The engine's grammar was built to hit ~0.17–0.18 and does; it was aiming
   at the wrong number. §5.1 recorded the phrasing trade as taking "fifth outside section 4's own
@@ -1555,6 +1563,9 @@ decimals**, which is two implementations agreeing on a number neither took from 
   all.** That trade looks different now and §5.10's element 3 removes its cause regardless.
 * **Prolongation is commoner than recorded** (0.197 vs 0.156) — which strengthens A3's
   "prolongation is first-class" clause rather than weakening it.
+* **[§5.23: A3's conditionals ARE now re-derived, and REFUSED. `step→step` does not clear a
+  composition-preserving null after correction, and the 0.569 reversal is BELOW chance on the
+  two best-powered estimates. The sentence below saying they are untouched is superseded.]**
 * **Step and third are both LOWER than recorded** (0.275 vs 0.351; 0.189 vs 0.256). The step fabric
   is still the largest non-fifth class and A3's mechanism (P(step|step) self-sustaining, 0.569 of
   step→step reversing) is untouched — those are *conditional* statistics and are not re-derived
@@ -2812,6 +2823,378 @@ and the file's stamp is split per row — A5/A6 on the 2026-08-04 beat-aligned c
 transition and reversal still on the retired 2026-08-02 one, pending the task-1 adversary. §5.21's
 rule stands: A3's three tables are ONE reading and move together or not at all.
 
+### 5.23 · Row A3's adversarial pass RUN — the row is REFUSED, and the object is wrong, not the values
+
+The prompt's task 1, and the standard the campaign has applied ten times: two independent readings
+plus an adversary. §5.21 had the two readings and its adversary died on the session limit. It ran
+here — four lenses, plus a third full re-derivation, plus a synthesis pass. **`constants_harmonic_
+grammar.py`'s A3 block is still unchanged, and now it is unchanged on evidence rather than for want
+of it.**
+
+**Seven independent implementations reproduce all thirteen figures BIT-FOR-BIT** — three full
+re-derivations and four adversarial lenses, on bar calibrations of 100.0000% (47,011 / 47,011 notes
+on WTC-49; 2,007,005 / 2,007,005 corpus-wide). That is the third, fourth and fifth agreement in a
+row, and it settles only that they share one definition. **The definition is where the row fails.**
+
+#### The three findings that override every per-cell ruling
+
+**W1 — the transition table carries NO sequential information for three of four classes.** The
+correct null is a *composition-preserving* one: permute the class labels among a movement's own
+slots, holding each movement's own mix and gap structure fixed, destroying order alone. Against it:
+
+| cell | observed | null | lift | p |
+|---|---|---|---|---|
+| fifth → fifth | 0.4223 | 0.3946 | 1.07 | **0.180** |
+| same → same | 0.2500 | 0.2030 | 1.23 | **0.090** |
+| step → step | 0.3824 | 0.3240 | 1.18 | 0.015 → **dead after correction** |
+| **third → third** | **0.3350** | **0.2279** | **1.47** | **0.0004** |
+
+Only `third` clears Bonferroni-25, and it clears in all three bar-root readings. An out-of-sample
+test agrees from a second direction: leave-one-movement-out predictive log-loss over 46 folds,
+movement-clustered, gives conditioning on the previous class **+0.0238 bits with a 95% CI of
+[−0.0631, +0.0112] straddling zero** and only 24 of 46 movements improving — a coin flip. Mutual
+information is 0.054 bits, 2.6% of the marginal entropy.
+
+> **`ROOT_MOTION_TRANSITION` should be `ROOT_MOTION_TARGET` plus ONE third-stickiness term of
+> about +0.10 — not twenty-five free cells.** The campaign has re-measured those cells three times;
+> this is the finding that says it should stop.
+
+One trap recorded so it is not re-fallen-into: a *diagonal-minus-pooled-marginal* comparison shows
+all four diagonals exceeding the marginal, and that is **not** a counter-argument. It baselines on
+the pooled marginal and therefore absorbs between-movement composition — a fifth-heavy prelude
+contributes disproportionately many fifth→fifth pairs. It measures a Simpson effect. The
+composition-preserving null is the correct baseline.
+
+**W2 — the conditioner is the wrong variable, and the process is not first-order anyway.** The
+CURRENT ROOT's scale degree (relative to `tHarmony.local_key` / `tKeyArea`, never `vMovement.key`)
+gains **+0.0759 bits/motion out of sample with a movement-clustered CI excluding zero**, 32 of 46
+movements improving; MI 0.158 bits (7.6%) against prev-class's 0.054 (2.6%), a factor of 2.9. The
+degree table's swings dwarf the transition table's — degree ♭6 → third .508 / fifth .017; ♭7 → step
+.565; 5 → fifth .503 — and combining the two conditioners is **worse** out of sample than degree
+alone (2.0595 against 2.0326 bits), so at n = 1,009 only one is estimable and it is not the one
+that ships. Second order departs significantly from the first-order prediction (G² = 120.754,
+df 80, n = 807 trigrams, permutation p = 0.0047) while first order captures 2.6% of the entropy:
+**the parametrisation is misspecified in both directions at once.**
+
+**W3 — a scalar is the wrong SHAPE for `fifth` and for `tritone`.** P(fifth|fifth) has a
+per-movement dispersion ratio of 2.858 (df 26), parametric-bootstrap **p = 0.00005**; per movement
+it runs p10 0.067 to p90 0.661 with three preludes at exactly 0.0 and one at 0.903, and it **decays
+−0.146 from opening to closing within each piece** (permutation p = 0.0164). P(step|step) is not
+materially overdispersed (ratio 1.260, p = 0.120) — a scalar is defensible there and not here. This
+is the A4 kill pattern for the fourth time in this campaign.
+
+#### The per-constant ruling
+
+| constant | shipped | proposed | **ruling** |
+|---|---|---|---|
+| `ROOT_MOTION_TARGET` | .147/.381/.241/.178/.053 | .176/.273/.195/.326/.030 | **ADOPT, but at ≈ .185/.285/.205/.289/.036** |
+| diagonal `same` | 0.184 | 0.2500 | **REFUSE** |
+| diagonal `step` | 0.474 | 0.3824 | **REFUSE the cell; the marginal carries it** |
+| diagonal `third` | 0.289 | 0.3350 | **REFUSE the change — the shipped value is right** |
+| diagonal `fifth` | 0.239 | 0.4223 | **REFUSE** |
+| reversal `step` | 0.569 | 0.5288 | **REFUSE BOTH** |
+| reversal `third` | 0.500 | 0.3582 | **REFUSE the change — the shipped value is right** |
+| reversal `fifth` | 0.557 | 0.5764 | **REFUSE BOTH** |
+
+**`ROOT_MOTION_TARGET` is the one thing to adopt, and not at the proposed values.** The DIRECTION is
+unanimous and decisive — every shipped value falls outside all eight population intervals, so the
+founding marginal was genuinely wrong and wrong in the direction A3 claims. The MAGNITUDE is not:
+`fifth` reads .326 (strict) / .292 (nearest-in-bar) / .286 (next-chord) / .260 (carry-forward) /
+.3014 (corpus). The strict reading is the one that DROPS a bar when its downbeat has no chord, and
+that drop is biased toward motion; two lenses instead *repaired* the 29.5% gap and tested which
+repair is right (a gap downbeat fits the NEXT chord 38.0% of the time against 12.8% for
+carry-forward), and they converge on ≈ .185/.285/.205/.289/.036.
+
+Three caveats ride with it, and each is load-bearing:
+
+1. **Every class is overdispersed piece to piece** (fifth sd .149, step .125, third .091, same .072;
+   overall multinomial ratio 2.627 on df 148). This is a POPULATION mean, not a per-piece target.
+2. **The tritone entry is wrong in shape AND undeliverable.** Median prelude exactly 0.000, 20 of 38
+   preludes contain none; and the engine's draw-class-then-renormalise-over-available-degrees
+   realises .030 as **0.0070** — a 4.3× under-emission, because a tritone root move is reachable
+   from only 23.4% of diatonic states. Shipping a flat per-bar .030 puts a tritone in every piece.
+3. **`same` is not a root motion at all.** Chord-to-chord sampling gives `marginal[same] = 0.000` on
+   every one of eight populations: the cell measures only how often a chord outlives a bar, i.e.
+   harmonic rhythm. It is also the least slice-stable cell measured (.2500 → .3007 → .3783 → .3311)
+   and its input coverage varies from 25.7% of downbeats (BWV 850) to 100% (BWV 846).
+
+**Two SHIPPED constants are refuted in passing, which no previous pass had established.**
+`MOTION_REVERSAL_P[step] = 0.569` is not merely imprecise, it is on the wrong side of chance: the
+two best-powered estimates put step BELOW 0.5 (prelude pooled 0.4118 [0.3460, 0.4898] p = 0.022;
+corpus 0.4658 [0.4404, 0.4929] p = 0.013) while WTC-49 puts it above. `[fifth] = 0.557` is excluded
+by the corpus interval 0.5052 [0.4803, 0.5299]. And the WTC figure for `fifth` is carried by ONE
+movement — BWV 893 supplies 28 of the 144 pairs at 0.714, and removing it drops the headline to
+0.5431.
+
+**`MOTION_REVERSAL_P[third] = 0.500` and its comment "3rds reverse at chance; no directional
+preference measured" are CORRECT and confirmed** — indistinguishable from 0.500 on all four
+populations (p = 0.071 / 0.177 / 0.514 / 0.649), corpus 0.4927 [0.4607, 0.5252]. §5.21 flagged this
+cell as "not ready to ship on any evidence now in hand"; it is now settled, in favour of leaving it
+alone.
+
+#### Why the reversals fail: they measure the diatonic scale, not Bach
+
+The sharpest single result of the pass. A "reversal" requires both directions to be available, and
+in a diatonic scale they usually are not:
+
+* **the step availability baseline is exactly 0.5 in every diatonic scale** — so a measured step
+  reversal near 0.5 is the scale, not a preference;
+* **22 of the 144 fifth→fifth pairs were FORCED to reverse** at scale degrees 4 and 7, giving an
+  availability baseline of **0.5694** against the observed **0.5764** — a lift of **1.012**.
+
+The measured reversal preference is, to two decimal places, the shape of the seven-note scale.
+
+#### The chain reconciliation is VOID as evidence — do not cite it again
+
+§5.21 adopts A3 partly on `P(fifth|fifth) × (1 − reversal_fifth) = 0.1789 → mean run 2.22`,
+"*exactly* Bach's measured mean chain". §5.22 then confirmed the 2.22 is unmoved. Both are true and
+the inference is still worthless:
+
+| model | predicted mean run (bars) |
+|---|---|
+| A3 as proposed | 2.2179 |
+| **the marginal alone**, no transition table, no reversal parameter | 2.2476 |
+| a random reordering of Bach's own moves | 2.2612 |
+| the constants recommended here (fifth = marginal, reversal = 0.500) | 2.1689 |
+| observed | **2.2201**, movement-clustered CI **[2.1356, 2.3028]** |
+
+**Four mutually contradictory models sit inside the observed interval**, and their entire spread
+(0.092) is barely one half-width. A test that four contradictory models all pass is not a test. It
+discriminates exactly one thing — that the *shipped* constants are too weak (2.1184, outside).
+
+Worse: **Bach's `+5` moves chain LESS than a random reordering of the very same moves.** The
+within-movement permutation null gives p(null ≥ observed) = 0.9065 on the mean and 0.9135 on the
+count. The chaining is fully explained by the marginal share of `+5` plus the gap structure; there
+is no sequential circle-of-fifths surplus to reconcile with.
+
+And the reversal term is the wrong quantity for the question anyway: a `+5` chain is
+DIRECTION-specific, but 0.5764 is class-pooled, and the sign split — (+,+) 46, (+,−) 47, (−,+) 36,
+(−,−) 15 — gives a continuation rate for `+5` departures of 46/93 = 0.4946, not 0.4236. **70.6% of
+`−5` departures turn round against 50.5% of `+5` departures**, so the apparent precision of the
+match is an artefact of averaging over the very asymmetry the chain question is about.
+
+**A units note that belongs beside §5.22's table.** "209 runs of 2+, mean 2.22, max 6" reproduces
+exactly, but only under the BARS convention, in which **209 counts ALL maximal `+5` runs including
+singletons**, re-expressed as bar-spans (255 `+5` moves in 209 maximal runs). Under the MOVES
+convention it is 35 runs, mean 2.31, max 5. A reader taking "209 runs of length ≥ 2" to mean 209
+chains of two or more moves is wrong by a factor of six.
+
+#### Two more claims killed in passing
+
+* **A6's genre-invariance.** "Between-slice sd about a quarter of within-slice per-piece sd" reads
+  0.27–0.35 (marginal), 0.34–0.49 (diagonal), 0.42–0.51 (reversal), and a genre-label permutation
+  test finds REAL genre signal in every marginal cell (p ≤ 0.009) and every diagonal cell
+  (p ≤ 0.025), obs/null 1.37–1.81. **Genre is not a nuisance parameter here**, and `diagonal[fifth]`
+  in particular is genuinely genre-dependent (prelude ≈ 0.42, corpus 0.3692 [0.3547, 0.3834]).
+* **§5.21's own sign-null RECIPE** (though not its numbers). "Shuffle the signs of the moves within
+  each movement, preserving the class sequence" migrates the zero-signs of `same` moves and the
+  fixed `+6` of tritones into step/third/fifth slots and returns a null reversal rate of ~0.60 —
+  above the 0.5 ceiling any i.i.d. sign process can produce. **The shuffle must be within CLASS as
+  well as within movement.** §5.21's reported excesses (+0.029 step, +0.100 fifth) are nonetheless
+  reproduced to the digit against the analytic null.
+
+#### The ONE measurement that would end row A3
+
+**The degree-conditioned emission table** — P(motion class | scale degree of the current root
+relative to the local key) — tested against a **composition-preserving** shuffle null, at CORPUS
+power (the two-actuator keyboard slice at 198 movements, or all 1,216, giving 8,000–25,000 bigrams
+instead of 1,009), movement-clustered, run under all three bar-root fillings.
+
+W1 and W2 together say the OBJECT is wrong, not the values — and every per-cell ruling above is a
+ruling about values inside an object two independent lenses have condemned. If the degree table
+survives, `ROOT_MOTION_TRANSITION` is **deleted** rather than re-tuned and all eight rulings become
+moot. If it does not, the mechanism collapses cleanly to `ROOT_MOTION_TARGET` plus a single
+third-stickiness term of ≈ +0.10. **Either outcome ends the row; no other measurement can.**
+
+It was not run because each lens crossed exactly one of the three necessary axes and none crossed
+all three: lens 1 built the composition-preserving null but applied it only to the prev-class
+conditioner on WTC-49; lens 2 built the degree conditioner but scored it against the marginal, never
+against a composition-preserving null; lens 3 attacked shape and definition and never touched the
+conditioner; lens 4 widened the population to eight nested slices but carried only the prev-class
+cells across them.
+
+---
+
+### 5.24 · The two-voice texture BUILT — and the density inversion has one root cause left
+
+The prompt's task 3, and §8 #7's density inversion, which had never had a corpus target before
+§5.17 gave it one. **Built, measured on 12 seeds, and it is the only thing this session shipped.**
+
+**The baseline moved under the session and this is recorded so it is not mis-attributed.** Master
+advanced mid-work (the A5/A6 re-measurement and the invention grammar), and the merged master
+composes differently: on the 12-seed `prelude_figural` C sweep it carries **2 hard faults of its
+own** (2 `parallel_perfect`), where the pre-merge master carried none. Every before/after below is
+against the MERGED master, re-measured, not against §5.16's numbers.
+
+| | merged master | **built here** | Bach |
+|---|---|---|---|
+| hard faults | **2** | **1** | — |
+| upper-busy / lower / equal | .402 / .336 / .262 | **.543 / .224 / .233** | .605 / .267 / .136 |
+| led-role soprano share | .598 | **.699** | ~.694 |
+| exact pairs sharing (root, led role, bar mod 4) | **83 of 84** | **13 of 65** | — |
+| exact repeats, share of same-chord pairs | .062 | .048 | .059–.082 |
+| the bar's lowest note states the root (metric B) | .464 | .449 | .341–.476 |
+
+Three changes, each with its measurement:
+
+1. **The peer's density is bounded by the FIGURE's.** `peer_onsets_in_bar` drew from a fixed 1/8
+   grid with no reference to the figure's rate, so a bar whose cell ran quarters got eight quavers
+   of accompaniment under four crotchets. The module's own constant *said* the relationship — "the
+   peer's base grid: an 8th note (half the 16th figure)" — and then hard-coded the 1/8, so it held
+   only for a 16th figure. It is now `max(1/8, bar_length / figure_notes)`; a 16th figure keeps the
+   shipped grid to the note.
+2. **The carrier swap is ASYMMETRIC**, at §5.17's measured 2.27 : 1. A swap that hands the figure
+   over in equal turns cannot produce an unequal texture whatever else changes. The soprano turn
+   takes the mined period, the bass turn `period / 2.27` floored at one bar.
+3. **The mod-4 lock-step is broken as a MECHANISM.** §5.18 measured 100% of 85 verbatim pairs
+   sharing (root, led role, bar index mod 4) with ZERO residue, because the peer's shape cycle was
+   4 long and the swap's role period was also 4. The role period is now odd and the shape schedule
+   seven; the survivors are coincidences rather than a mechanism. As §5.18 predicted, this is
+   roughly neutral on the duplication RATE, which was already inside Bach's band.
+
+#### A metrical invariant the shipped shapes were supplying by accident
+
+Found by building the change and measuring: bounding the grid cost **13 R015
+`unprepared_dissonance` warnings** over the sweep, interval classes 1, 2 and 5, none present before.
+
+The four peer shapes are authored over an EIGHT-slot bar, in which slots 0 and 4 *are* the strong
+beats of every metre this engine composes — so every shape contained them, and a peer note could
+never sustain across an accent the figure had moved under. On a coarser grid the shapes re-index
+and the syncopated one (0,3,4,7) drops the beat-3 accent; a peer note ranked consonant at its own
+onset then sustains into a chord it was never ranked against.
+
+**The peer now re-attacks wherever the figure attacks on a strong beat**, whatever the shape says.
+That states what the grid was accidentally providing — a two-voice texture articulates its metre —
+and it returns the sweep to zero new warnings. **Any future re-derivation of the peer's onsets
+inherits this exposure**, including the mined `conversation`-table scheduling being built on
+`s/invgram2`.
+
+#### The residual, its cause, and the defect underneath all of it
+
+The `equal` class reads **0.233 against Bach's 0.136** and did not close. Two measurements say why,
+and they point at the same place.
+
+**The equal share is not a rate.** Measured per movement over the 242 two-actuator movements with
+≥ 16 two-voice bars (14,095 bars; dedup'd 136 movements / 7,676 bars, every figure holding): pooled
+0.1327, but **per-piece median 0.0938, p10 0.0000, p25 0.0334, p75 0.1505, p90 0.3199, sd 0.1548**,
+with an **overdispersion of X²/df = 2735.1 / 241 = 11.35** against the ~1 a single shared rate would
+give. A tenth of Bach's two-voice movements never interlock at all; a tenth do it on a third of
+their bars. It is a per-piece DRAW, and the pooled 0.1327 is a mean no movement takes.
+
+**And Bach's equal bar is note-against-note.** Of 1,966 equal bars, **52.0% share every onset**
+(pooled coincidence 0.7377; per-bar median 1.0000; only 9.9% share none). So the class is real, its
+realisation is rhythmic unison, and both are buildable — the draw was implemented and measured.
+
+**It costs two parallel octaves and a 25-semitone physical leap**, because rhythmic unison is
+FIRST-SPECIES counterpoint — every vertical exposed, no passing notes to hide the motion — and
+`figuration_spun_vertical._first_parallel_free` **returns `ranked[0]` when no candidate is free**.
+That is an illegal fallback (L021, "fallback is a sin"): it emits a note it has just proved bad
+instead of fixing feasibility at the draw, which is why the fault surfaces in the checker rather
+than being refused upstream. Its own docstring calls the case "rare"; at first-species density it
+is not rare.
+
+> **That one line is the root cause of this section's residual AND of the merged master's own two
+> hard faults**, and the per-piece draw is written and measured and waiting on it. It is filed
+> separately because it is a contrapuntal-capability fix, not a texture-scheduling one.
+
+The peer's seven-bar shape schedule is therefore **a floor around that defect, not a musical
+result** — running the busy shape one bar in four costs a parallel octave, one bar in seven costs
+none. It is stated as such in the code and **must be re-derived, not kept, once the fallback is
+fixed.**
+
+#### What this section does NOT address, stated plainly
+
+Adjacent verbatim repetition is still 1 of 47 against Bach's 17–24%. §5.18's act-1 item 2 — the
+adjacent-repeat allowance — was not built; it needs the supply of adjacent same-root pairs that
+A3's prolongation correction was supposed to provide, and A3 is refused above. That chain is now
+broken at both ends and §5.18's dependency argument needs restating before anything is built on it.
+
+---
+
+### 5.25 · Tasks 2 and 4 MEASURED, not built — the falsifier and the register constants
+
+Neither was built; both had their corpus pass taken, so the next session builds against numbers
+rather than deriving them.
+
+#### Task 2's pre-registered falsifier — Bach's figure-over-chord non-chord-tone rate
+
+Taken BEFORE any code, as the prompt required. Two-actuator keyboard movements, chord tone = pitch
+class in the sounding triad derived from `root_pc` + `quality`.
+
+| | rate | n |
+|---|---|---|
+| pooled | **29.26%** CI [27.99, 30.61] | 127,228 |
+| upper voice / lower voice | 31.39% / 26.30% | 73,888 / 53,340 |
+| **notes under the FIRST chord of a two-slot bar** | **27.80%** | 33,730 |
+| **notes under a LATER chord of the same bar** | **29.73%** | 46,799 |
+| worst cell (short + upper + tail of a chord) | 36.36% (WTC preludes 40.69%) | 20,850 |
+
+**THE FALSIFIER, pre-registered:** the share of figure notes in the bar's SECOND slot that are
+non-chord-tones of the new chord must not exceed **29.73%**, judged against a matched first-slot
+control of **27.80%** — a delta of **+1.93 pp**. Judging the second slot against a first-slot
+baseline is the discriminating test; a raw 29.26% ceiling is looser than Bach's own second-slot
+behaviour by 0.5 pp.
+
+Three things that change how element 1 should be built:
+
+* **58.2% of Bach's bars already carry ≥ 2 distinct chord labels** (5,760 of 9,891). The two-slot
+  bar is normal Bach, not an innovation.
+* **The rise is not progressive through a chord's span — it is a step at the chord's own onset.**
+  At the chord's attack the rate is 13.46%; strictly after it, 35.61%, flat thereafter. So the
+  "tail of the figure" framing is wrong; it is an on-change vs after-change effect.
+* **Metrical weight is a far stronger discriminant than span position**: downbeat 15.36%, other
+  notated beat 19.66%, off the beat 37.29% — a 21.9 pp gap against the bar-half's 3.4 pp. If the
+  build wants one guard rail, guarding the ACCENTED note is worth more than guarding the second
+  slot.
+
+And the per-piece rate band element 1 draws from, which §5.19 gave only as a metre median
+(events per notated beat, per movement, ≥ 32 beats):
+
+| metre | n movts | median | p10 | p25 | p75 | p90 | sd |
+|---|---|---|---|---|---|---|---|
+| 4/4 | 539 | 0.5833 | 0.3889 | 0.4949 | 0.6630 | 0.7222 | 0.1333 |
+| 3/4 | 248 | 0.5216 | 0.3280 | 0.4360 | 0.5911 | 0.6485 | 0.1329 |
+| 2/2 | 70 | 0.6188 | 0.4799 | 0.5672 | 0.6816 | 0.7576 | 0.1015 |
+| 3/8 | 68 | 0.4691 | 0.2938 | 0.3846 | 0.5467 | 0.6106 | 0.2415 |
+| 2/4 | 59 | 0.5948 | 0.4595 | 0.5377 | 0.6723 | 1.0410 | 0.2621 |
+
+The medians reproduce §5.19's raw column to within 0.011 on every metre, which is the calibration.
+
+#### Task 4's register constants — DERIVED, and the prompt's own falsifier is corrected
+
+216 two-actuator keyboard movements, movement-clustered bootstraps, 2,000 resamples. §5.17's centres
+are confirmed; three things it did not have are now measured, and one of its numbers moves.
+
+| parameter | value | note |
+|---|---|---|
+| bass seat centre | **54.0** | per-movement draw mean 54.255 [53.811, 54.729]; pooled per-bar median 54.000 [53.5, 54.5] |
+| treble seat centre | **71.5** | draw mean 71.441 [71.080, 71.796]; pooled median 71.500 [71.0, 72.0] |
+| **gap** | **17.5, not 18.0** | per-bar gap median 17.000 [17.0, 18.0]; §5.17's 18.00 is a mild downward correction |
+| bass per-piece sd | **3.4** | [2.905, 3.860] |
+| treble per-piece sd | **2.7** | [2.345, 3.062] |
+| **the two draws are INDEPENDENT** | **r = 0.081** | n = 216 |
+
+**Do not encode the gap.** Drawing the treble as bass + a constant is refuted outright: it predicts
+a gap sd of 0 against a measured **4.165** [3.452, 4.848], while two independent draws predict
+√(3.39² + 2.71²) = 4.34, which matches. The gap falls out; it is not a parameter.
+
+**The within-piece motion is an AR(1) about a per-piece centre** — neither an i.i.d. per-bar draw
+nor a random walk, and both nulls are killed. Lag-1 autocorrelation median **+0.439** [0.418, 0.459]
+with lag-2 at +0.154 (≈ ρ², as AR(1) predicts), and Var(Δ)/Var(seat) median 1.083. The stationary-
+white null gives lag-1 −0.018 and a ratio of 2.033; the random-walk null gives +0.862 and 0.182.
+The observed pair lands on an AR(1) at ρ ≈ 0.45.
+
+**And the prompt's falsifier must be SPLIT BY VOICE before anything is built against it.**
+
+| falsifier requirement | lower voice | upper voice |
+|---|---|---|
+| within-movement sd 4.3–6.1 st | **CONFIRMED** — median 4.87, CI [4.70, 5.04] wholly inside | **REFUTED** — median 4.31, CI [4.18, 4.44] |
+| bar-to-bar median \|Δ\| = 3 | **CONFIRMED exactly** — 3.000, CI [3.000, 3.000] | holds (3.000) |
+| 2.4–4.2% of barlines ≥ an octave | **CONFIRMED** — 3.560% [2.939, 4.194] | **REFUTED** — 1.914% [1.457, 2.436], below the floor |
+
+**The octave-jump allowance is a BASS property.** Applying 2.4–4.2% to the treble would roughly
+double its true rate. §5.17's falsifier was stated for "the seat" without naming a voice, and it is
+right for one of them.
 ---
 
 ## 6. The checks at every step
@@ -3065,7 +3448,38 @@ individual for forty bars and generic for its last two.
 (§5.13); in one seed the lower voice carries twice the upper's notes in 26 of 69 bars. **Mechanism
 found (§5.14 #4):** it is not the inversion itself but its PERIODICITY — `_PEER_RHYTHMS` has period
 4 and the mined swap period is 2, so the (peer rhythm, lead role) pair repeats exceptionlessly for
-32 bars and the device reads as a clock rather than as a swap. Not addressed by any current design.
+32 bars and the device reads as a clock rather than as a swap. ~~Not addressed by any current
+design.~~ **BUILT 2026-08-05 (§5.24), and it was two faults rather than one.** The periodicity is
+gone as a mechanism — the exceptionless 83-of-84 is now 13 of 65 — and the density inversion itself
+is separately fixed by bounding the peer's grid by the figure's, which the shipped constant already
+described in words and did not implement. Upper/lower/equal moves .402/.336/.262 → .543/.224/.233
+against Bach's .605/.267/.136. **The residual `equal` class is blocked on #0278**, not on this
+entry.
+
+**#10 — `_first_parallel_free` EMITS a parallel it has just detected.** `figuration_spun_vertical.
+_first_parallel_free` ends `return ranked[0]` — when no candidate clears the D013 check it returns
+the best-ranked one anyway, which its docstring calls a fallback "if every candidate parallels
+(rare)". That is illegal under L021 and inverts D010 (refuse to CONSTRUCT what the checker
+hard-rejects). It is not rare: every increase in coincident-attack density adds a parallel octave,
+and it is why the merged master carries **2 hard `parallel_perfect` faults of its own** on the
+12-seed `prelude_figural` sweep. It blocks Bach's "equal" bar entirely (§5.24), and it will be met
+head-on by the mined `conversation`-table peer scheduling on `s/invgram2`. **FILED as #0278** —
+the one entry in this section that is a finding rather than a carried note, because it is a
+contrapuntal-capability change to the authority all four spun second voices share, and its gate is
+an audition rather than a metric.
+
+**#11 — this document still states A3's refuted numbers in about a dozen PROSE sites.** A sweep of
+the whole tree (2026-08-05) found the load-bearing ones — §3.1's A3 and A6 verdicts, §1.1's
+corrected banner, §5.11's headline table and its two conditional claims — and those now carry a
+§5.23 forward-reference. The REMAINDER are narrative: §4's restated target, §5.1's trade table and
+its costing prose, §5.10's "the fabric is already on Bach" justification for the slot, and the
+module docstrings in `planner/harmonic_grammar.py`. Two consequences are worth stating rather than
+leaving to be re-derived: **§5.10's argument for the slot rests on a marginal now known to be wrong
+in every class** and must be re-made on the corrected one, and **§5.1's parked trade re-prices** —
+against ≈.285/.205/.289 the AFTER side is NEARER than the BEFORE side on fifth, so the costing
+inverts on two of three classes. `planner/harmonic_grammar.py` stays blocked by #12's M008 (102
+statements against a cap of 80), and the A3 ruling makes its docstring more wrong, not less.
+**Open, and it is a doc pass, not a measurement.**
 
 **#9 — the chromaticism defect ALREADY HAS two falsifiable red tests, and nobody had connected
 them.** `tests/spun_applied_dominant_test.py` fails two checks —

@@ -16,6 +16,12 @@ function of the recipe, the drawn cell and the shared fifths cursor.
 """
 from __future__ import annotations
 
+from math import gcd
+
+from common.constants_two_voice_texture import (
+    PEER_RHYTHM_CYCLE_BARS,
+    TWO_VOICE_UPPER_LOWER_RATIO,
+)
 from common.domain import FigurationSpec, GestureCell
 from device_schedule.recipe_types import DeviceRecipe
 
@@ -147,13 +153,30 @@ def _trade_specs(
     A chunk that STRADDLES the boundary keeps the old period: the new one begins at the first
     exchange that starts at or after *halve_from*. Clamping the chunk to land exactly on the bar
     would emit a short chunk at the old period first, which sounds like an early swap -- an
-    artefact of the arithmetic rather than the escalation."""
+    artefact of the arithmetic rather than the escalation.
+
+    **The exchange is ASYMMETRIC, and that is a corpus fact** (campaign section 5.17, 2026-08-05).
+    In 60.6% of Bach's two-voice clavier bars the UPPER voice is the busier and in only 26.7% the
+    lower -- a ratio of 2.27 : 1 -- while this engine ran 1.45 : 1, because a swap that hands the
+    figure over in EQUAL turns cannot produce an unequal texture whatever else is changed. The
+    soprano-led turn therefore takes the mined period and the bass-led turn takes
+    ``_bass_led_bars`` of it. Nothing else about the exchange moves: the period is still the mined
+    one, the escalation still halves it once, and the harmony still walks straight through.
+
+    It also breaks the four-bar LOCK-STEP (section 5.18). The role period was ``2 * swap`` -- 4 for
+    the mined swap of 2 -- and the peer's rhythm cycle was also 4, so the (peer rhythm, led role)
+    pair recurred exceptionlessly and 100% of this engine's 85 verbatim bar pairs shared
+    (root, led role, bar index mod 4) with every distance a multiple of 4 and ZERO residue.
+    Measured after the change: 13 of 65, so the coincidence survives only as a coincidence
+    (section 5.24). The asymmetric period is ``swap + _bass_led_bars(swap)``, and the peer's cycle
+    is seven; coprime, so the pair recurs every 21 bars instead of every 4."""
     out: list[FigurationSpec] = []
     bar, remaining, role = start_bar, bars, "soprano"
     while remaining > 0:
         period: int = (swap if halve_from is None or bar < halve_from
                        else max(1, swap // 2))
-        chunk: int = min(period, remaining)
+        turn: int = period if role == "soprano" else _bass_led_bars(period=period)
+        chunk: int = min(turn, remaining)
         spent: int = bar - start_bar
         out.append(_spun_spec(start_bar=bar, bars=chunk, key=key, cell=cell,
                               progression=progression[spent:spent + chunk],
@@ -162,6 +185,38 @@ def _trade_specs(
         remaining -= chunk
         role = "bass" if role == "soprano" else "soprano"
     return out
+
+
+def _bass_led_bars(*, period: int) -> int:
+    """How many bars the BASS-led turn of a carrier swap runs, against a soprano-led turn of
+    *period*: the turn nearest the corpus's own upper : lower busy ratio whose ROLE PERIOD stays
+    coprime to the peer's rhythm schedule.
+
+    Two preferences, in this order, and the second is why this is a RANKED choice rather than one
+    division. Section 5.18 measured that 100% of this engine's 85 verbatim bar pairs SHARED (planned
+    root, led role, bar index mod 4), every distance a multiple of 4, with ZERO residue -- because
+    the role period was ``2 * swap`` = 4 and the peer's rhythm cycle was also 4. With this
+    asymmetry in place it is 13 of 65 (section 5.24). Periods sharing a
+    factor LOCK. So a role period ``period + bass`` coprime to ``PEER_RHYTHM_CYCLE_BARS`` is
+    preferred over one that is not, and the corpus ratio then picks among the survivors: a mined
+    swap of 2 gives a bass turn of 1 and a role period of 3, a swap of 4 gives 1 and 5.
+
+    It RANKS rather than gates, because a gate here can empty. At the carrier-swap escalation the
+    period halves to 1, and a one-bar soprano turn admits only a one-bar bass turn -- role period
+    2, which shares a factor with 4 and cannot be avoided at any bass turn. A hard filter would
+    have to abort a compose over it. The lock is broken there by the interlock draw instead: the
+    peer's rhythm is no longer a pure function of the bar index once a per-piece drawn set of bars
+    takes the figure's own onsets, so two bars four apart differ whenever exactly one is drawn.
+
+    Never zero, and never longer than the soprano turn: a swap that never hands the figure over is
+    not a swap -- the trade device's whole signature, recoverable from the notes by the round-trip
+    gate, is that both voices take turns -- and a bass turn that outran the soprano's would invert
+    the very ratio this exists to state."""
+    wanted: float = period / TWO_VOICE_UPPER_LOWER_RATIO
+    return min(
+        range(1, period + 1),
+        key=lambda b: (gcd(period + b, PEER_RHYTHM_CYCLE_BARS) != 1, abs(b - wanted), b),
+    )
 
 
 def _develop_specs(
