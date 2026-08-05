@@ -62,6 +62,8 @@ from composition_model.device_schedule_tree import emit_plan_tree, voice_counts
 from subject_generator.spun_cell import generate_subject_cell
 from device_schedule.device_isa import realise_device
 from planner.cadence_planner import plan_cadences
+from planner.cell_transforms import can_diminish, diminish_cell
+from planner.climax_placement import climax_block
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_grammar import TONIC_CLOSE
 from planner.harmonic_planner import plan_harmonic_grid
@@ -200,11 +202,25 @@ class DeviceScheduleModel(CompositionModel):
             _trace_phrases(phrases=phrases, tracer=tracer)
         figurations: list[FigurationSpec] = [_head_intro_spec(home=brief.home_key)]
         spent: int = 0
-        for start, bars, dev in blocks:
+        # The DIMINUTION WAVE at the tonal far point (the slice's mined climax law -- see
+        # planner.climax_placement). One block's cell spins at half its durations, so the surface
+        # currency halves for that panel and returns: the corpus's "diminution wave", which is one
+        # of the three interchangeable devices it places at or just after the far point, and the
+        # only one this engine can state today. The cell is transformed HERE, in the planner, and
+        # the renderer is untouched -- figuration sits below planner and must not reach up into the
+        # transform vocabulary. `can_diminish` is the vocabulary guard (a cell already at the grid
+        # unit cannot halve without composing off-grid values), and refusing it simply leaves the
+        # piece at one uniform currency, which is what most of the fifteen do.
+        climax: "int | None" = (
+            climax_block(blocks=blocks, key_journey=key_journey, home=brief.home_key)
+            if can_diminish(cell=probe) else None
+        )
+        for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
+            block_cell: GestureCell = diminish_cell(cell=probe) if i == climax else probe
             figurations.extend(realise_device(
                 recipe=recipes().device(dev), start_bar=start, bars=bars, key=key,
-                cell=probe, progression=body_roots[spent:spent + bars],
+                cell=block_cell, progression=body_roots[spent:spent + bars],
                 total_bars=total_bars,
             ))
             spent += bars

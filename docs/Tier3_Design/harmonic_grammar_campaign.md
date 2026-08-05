@@ -1207,6 +1207,19 @@ each entry awaited a filing ruling is superseded: the ruling is standing and it 
 | 8 | **`_seam_shift` optimises one axis and is blind to the other.** The parallel shadow is placed at `fig_pos + sign*_SIXTH + shift` (`figuration_spun_parallel.py:111`); `shift` is a whole diatonic octave chosen to minimise the HORIZONTAL leap from the previous span's close, with no constraint on the VERTICAL interval it creates. A shift of -7 turns the module's advertised locked 6th into a locked COMPOUND sixth of 20-21 semitones. The octave candidates are already enumerated at lines 76-81, so the missing filter has a home. | inventions audition 2026-08-05: C-1000 b22-24 and Am-1001 b21-23, b28-30 hold 20-21 st at every coincident onset. Bob, blind: "one line in two coats" — and it is precisely the passage he named as the only one with direction | OPEN |
 | 9 | **The weak-beat passing-tone gate never checks that the note is LEFT by step.** `_ranked_peer_positions` ranks `melodic` first, `clear` second, `step` third and consonance only fourth on a weak onset, so a dissonance reached by step and abandoned by leap passes. The docstring at `figuration_spun_peer.py:92-94` claims a passing tone "between two consonances"; the key function constrains only the step INTO the note. | inventions audition 2026-08-05: C-1000 b18 beat 4, lower voice C4 under B4 — a major seventh with nothing beneath it | OPEN |
 
+**What gate 1 costs, measured concretely (2026-08-05).** The slice's mined climax law — *"PLACE
+the intensity peak at or just after the tonal far point"*, with a diminution wave as one of three
+interchangeable devices — is now implemented (`planner.climax_placement` + the cell diminution in
+`device_schedule_model.build_spans`). It works exactly where the harmony gives it something to
+work with and is INERT where it does not, in the same genre, one seed apart: `invention_schedule`
+C/1000 places the wave on its `D.modulate` block at b25-26, the one place the key departs, and the
+two bars go 14 -> 19 notes; G/1002 is byte-identical to its pre-change render — 778 notes, every
+score unchanged — because its key journey never leaves G, so there is no far point to place
+anything at. That is the diatonic-only root alphabet (§1.1/§4) charged directly to a development
+device: the placement law is correct and grounded, and the engine cannot supply its input. Any
+further form-level device keyed on tonal distance will be inert for the same reason until gate 1
+opens, which is a reason to open it before building more of them.
+
 **On #5 and #7 — the mechanism CORRECTED, and the obvious fix MEASURED and REFUTED (2026-08-05).**
 Both entries were written from the diagnosing agent's reading and #7's was wrong; decoding
 `invention_schedule_G_1002.note` bar by bar settles it. The cell is **3 notes** (intervals -3,-2),
