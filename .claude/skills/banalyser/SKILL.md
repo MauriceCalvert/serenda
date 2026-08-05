@@ -53,8 +53,14 @@ was rebuilt.) The flags are shared by every analysis CLI (`analysis.io.selection
 | `--numbers` | catalogue numbers | `--numbers 846,847` |
 | `--ordinals` | movement position within the work | `--ordinals 1` |
 | `--limit-movements` | a smoke-run cap (NOT a filter) | `--limit-movements 4` |
+| `--max-actuators` | the TEXTURE bound (a filter) | `--max-actuators 4` |
 
-All of them AND together. Start by reading the vocabulary the corpus actually carries —
+All of them AND together. `--max-actuators` is the one that is not a catalogue address, and
+it is part of naming a genre-COHERENT slice rather than a convenience: `voice_roles` is fixed
+at `keyboard_2hand`, so a five-to-seven-actuator movement is an organ or consort texture the
+splitter reads WRONGLY, not coarsely. `--genre prelude` is the live case — it resolves 126
+movements, of which 29 are the BWV 531-569 organ preludes with a pedal line; the keyboard
+family is `--genre prelude --max-actuators 4`, and it is 97. Start by reading the vocabulary the corpus actually carries —
 guessing produces a throw, not an analysis:
 
 ```bash
@@ -139,6 +145,16 @@ remedy. `.gitattributes` now pins `src/analysis/workflows/*.js text eol=lf`
 ([#0271](../../../workflow/findings/0271-banalyser-cannot-launch-a-workflow-by-its-committed-path-on-windows.md)).
 If a script ever fails to launch with a complaint about the approval dialog, check for CR
 before looking anywhere else.
+
+**The hand-off is by VALUE, and it does not scale
+([#0276](../../../workflow/findings/0276-args-json-handoff-does-not-scale-past-a-small-slice.md),
+OPEN).** `args` is the payload itself, so the whole of `args.json` must be materialised and
+re-emitted verbatim into each launch — twice at `grammar` depth. At the inventions' 15
+movements that is a few thousand tokens; at the preludes' 96 it is 60KB compact, which is
+hand-transcription of thousands of floats with no downstream check (`dossier.py` validates the
+RESULT, never the input). **Do not attempt it for a slice of this size** — run the engine, then
+say the dossiers are blocked on #0276, rather than transcribing and risking a silently
+corrupted analysis.
 
 Each workflow's `Synthesis` phase returns a `dossier` (markdown) alongside the structured
 result `{profiles, taxonomy, vocab, [reuse,] verds}`.

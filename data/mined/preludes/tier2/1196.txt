@@ -1,0 +1,11 @@
+### Tier-2 layers, movement 1196
+KEY AREAS (22): b1-2 D# major [anchored 0.05] -> b3-9 D# major [detected 0.16] -> b10-18 A# major [detected 0.21] -> b19-19 D# major [detected 0.03] -> b20-21 G# major [detected 0.02] -> b22-25 C minor [detected 0.28] -> b26-27 D# major [detected 0.04] -> b28-30 G# major [detected 0.07] -> b31-35 A# major [detected 0.12] -> b36-37 D# major [detected 0.14] -> b38-38 A# major [detected 0.02] -> b39-44 C minor [detected 0.20] -> b45-52 G minor [detected 0.25] -> b53-57 D# major [detected 0.09] -> b58-58 A# major [detected 0.04] -> b59-59 D# major [detected 0.07] -> b60-61 A# major [detected 0.09] -> b62-62 D# major [detected 0.03] -> b63-64 A# major [detected 0.07] -> b65-66 D# major [detected 0.05] -> b67-67 A# major [detected 0.02] -> b68-71 D# major [detected 0.20]
+CADENCES (1): b71 IAC str4 FINAL in D# major [degree-arrival 0.75]
+SECTIONS (3): exordium b1-9 (D# major) [degree-arrival 0.40] | body b10-67 (modulating) [degree-arrival 0.40] | conclusion b68-71 (D# major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES: none stated -- the corpus found no recurring head in this movement
+CLASS: form through_composed [0.50] | idiom cantabile_melodic [0.74] | texture homophonic [0.50] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 70 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

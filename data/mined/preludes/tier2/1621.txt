@@ -1,0 +1,11 @@
+### Tier-2 layers, movement 1621
+KEY AREAS (29): b1-4 A minor [detected 0.11] -> b5-8 E minor [detected 0.14] -> b9-9 G major [detected 0.07] -> b10-10 C major [detected 0.00] -> b11-17 A minor [detected 0.11] -> b18-19 E major [detected 0.07] -> b20-22 E minor [detected 0.16] -> b23-25 G major [detected 0.07] -> b26-29 C major [detected 0.10] -> b30-33 A minor [detected 0.05] -> b34-36 E minor [detected 0.18] -> b37-37 B major [detected 0.02] -> b38-41 E minor [detected 0.10] -> b42-42 A minor [detected 0.12] -> b43-48 D minor [detected 0.12] -> b49-49 A major [detected 0.04] -> b50-52 D minor [detected 0.12] -> b53-57 A minor [detected 0.14] -> b58-60 E minor [detected 0.08] -> b61-61 D major [detected 0.09] -> b62-68 G major [detected 0.18] -> b69-72 A minor [detected 0.19] -> b73-73 A major [detected 0.02] -> b74-76 D major [detected 0.06] -> b77-88 A minor [detected 0.09] -> b89-93 E major [detected 0.10] -> b94-94 A major [detected 0.01] -> b95-95 A minor [detected 0.03] -> b96-98 A major [detected 0.01]
+CADENCES (1): b98 PAC str5 FINAL in A minor [degree-arrival 0.90]
+SECTIONS (3): exordium b1-4 (A minor) [degree-arrival 0.40] | body b5-95 (modulating) [degree-arrival 0.40] | conclusion b96-98 (A major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES: none stated -- the corpus found no recurring head in this movement
+CLASS: form through_composed [0.50] | idiom cantabile_melodic [0.46] | texture fortspinnung [0.55] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 194 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

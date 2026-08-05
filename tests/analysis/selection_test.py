@@ -26,20 +26,23 @@ from analysis.io.corpus_reader import open_ro
 from analysis.io.selection import (DEFAULT_DB, Slice, coverage_note, genre_coverage,
                                    genre_vocabulary, select_movements)
 
-# (ID, catalog, catalog_number, ordinal, genre, work_genre). Deliberately UNEVEN: two of
-# the four movements carry no genre, which is the corpus's real shape (189 of 1,322) and
-# the condition every lower-bound check below depends on.
-_ROWS = ((10, "BWV", 846, 1, "prelude", "prelude-and-fugue"),
-         (11, "BWV", 846, 2, "", "prelude-and-fugue"),
-         (12, "BWV", 847, 1, "allemande", "suite"),
-         (13, "TWV", 33, 1, "", ""))
+# (ID, catalog, catalog_number, ordinal, genre, work_genre, actuators). Deliberately
+# UNEVEN: two of the four movements carry no genre, which is the corpus's real shape
+# (189 of 1,322) and the condition every lower-bound check below depends on. The actuator
+# counts mirror the other real unevenness -- movement 10 is the six-actuator ORGAN prelude
+# among the two-hand ones, which is what `--max-actuators` exists to cut.
+_ROWS = ((10, "BWV", 846, 1, "prelude", "prelude-and-fugue", 6),
+         (11, "BWV", 846, 2, "", "prelude-and-fugue", 2),
+         (12, "BWV", 847, 1, "allemande", "suite", 3),
+         (13, "TWV", 33, 1, "", "", 4))
 
 
 def _corpus(path: Path, rows: tuple[tuple, ...] = _ROWS) -> str:
     conn = sqlite3.connect(str(path))
     conn.execute("CREATE TABLE tMovement (ID INTEGER PRIMARY KEY, catalog TEXT, "
-                 "catalog_number INT, ordinal INT, genre TEXT, work_genre TEXT)")
-    conn.executemany("INSERT INTO tMovement VALUES (?, ?, ?, ?, ?, ?)", rows)
+                 "catalog_number INT, ordinal INT, genre TEXT, work_genre TEXT, "
+                 "actuators INT)")
+    conn.executemany("INSERT INTO tMovement VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
     conn.execute("CREATE VIEW vMovement AS SELECT * FROM tMovement")
     conn.commit()
     conn.close()
@@ -121,6 +124,41 @@ def check_negative_limit_is_rejected(tmp_path: Path) -> None:
     conn = open_ro(_corpus(tmp_path / "canonical.db"))
     with pytest.raises(AssertionError, match="limit must be"):
         select_movements(conn, Slice(name="bad", limit=-1))
+
+
+def check_max_actuators_cuts_the_wrong_texture(tmp_path: Path) -> None:
+    """The texture bound: `voice_roles` is fixed at `keyboard_2hand`, so a six-actuator
+    organ movement is not a coarser read but a wrong one. Movement 10 goes."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    got = select_movements(conn, Slice(name="kbd", max_actuators=4))
+    assert list(got) == [11, 12, 13], got
+
+
+def check_max_actuators_is_a_filter_not_a_cap(tmp_path: Path) -> None:
+    """REJECT the confusion with `limit`: it selects on what the corpus STATES, so it
+    keeps every movement under the bound rather than the first N of them."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    assert list(select_movements(conn, Slice(name="two", max_actuators=2))) == [11]
+    assert list(select_movements(conn, Slice(name="six", max_actuators=6))) == [10, 11,
+                                                                               12, 13]
+
+
+def check_max_actuators_ands_with_genre(tmp_path: Path) -> None:
+    """REJECT: a texture bound that replaced the genre filter instead of narrowing it.
+    The only `prelude` in the fixture is the six-actuator one, so the pair matches
+    nothing -- and that must throw, not report an empty family."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    with pytest.raises(AssertionError) as e:
+        select_movements(conn, Slice(name="p", genre="prelude", max_actuators=4))
+    assert "max_actuators=4" in str(e.value), str(e.value)
+
+
+def check_negative_max_actuators_is_rejected(tmp_path: Path) -> None:
+    """REJECT: a negative bound. It matches nothing, and the generic empty-slice message
+    would send the reader hunting the catalogue spelling instead of their own typo."""
+    conn = open_ro(_corpus(tmp_path / "canonical.db"))
+    with pytest.raises(AssertionError, match="max_actuators must be"):
+        select_movements(conn, Slice(name="bad", max_actuators=-1))
 
 
 def check_movement_genre_selects_the_family(tmp_path: Path) -> None:
@@ -216,7 +254,8 @@ def check_an_ungenred_slice_claims_no_bound(tmp_path: Path) -> None:
 def check_full_coverage_claims_no_bound(tmp_path: Path) -> None:
     """REJECT: the bound is a statement about MISSING data, so a corpus that labels every
     movement must not carry one."""
-    rows = ((10, "BWV", 846, 1, "prelude", "suite"), (11, "BWV", 846, 2, "gigue", "suite"))
+    rows = ((10, "BWV", 846, 1, "prelude", "suite", 2),
+            (11, "BWV", 846, 2, "gigue", "suite", 2))
     conn = open_ro(_corpus(tmp_path / "full.db", rows))
     assert coverage_note(conn, Slice(name="p", genre="prelude")) == ""
 

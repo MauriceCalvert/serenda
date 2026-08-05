@@ -1,0 +1,29 @@
+### BWV 871 Prelude  (id 1575)
+metre 4/4 | 28 bars | 703 notes | 2 streams | durationDoubt 18
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 445 slots | 442 filled | occupancy 0.9933 | longest gap 3 @ 11.8125
+
+STREAMS
+  7094       C2-G#4   32st  305 notes
+  7093       G3-G#5   25st  398 notes
+
+CURRENCY
+  16th x513 | 8th x164 | 0.0208 x16 | half x3 | d-quarter x3 | 0.0833 x2 | quarter x2
+
+TEXTURE
+  crossings 0 | dovetail 372
+  doubling  none
+
+LANDMARKS
+  climax  G#5 b13 (7093)
+  nadir   C2 b22 (7094)
+
+RECURRENCE (1 bar pairs)
+  transposed b14~b16[-7,+5]
+
+HYGIENE
+  rare duration '0.0833' (2x)
+  rare duration 'quarter' (2x)
+  stranded onset at 12 (4 grid units clear)

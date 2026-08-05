@@ -1,0 +1,30 @@
+### BWV 889 Prelude  (id 1174)
+metre 4/4 | 64 bars | 1564 notes | 2 streams | durationDoubt 0
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1023 slots | 1016 filled | occupancy 0.9932 | longest gap 1 @ 15.8125
+
+STREAMS
+  5495       D2-A4    31st  770 notes
+  5494       E3-C6    32st  794 notes
+
+CURRENCY
+  16th x578 | 8th x546 | 32nd x344 | d-8th x26 | dd-8th x24 | 0.0208 x24 | 0.1562 x16 | half x4 | quarter x2
+
+TEXTURE
+  crossings 0 | dovetail 1748
+  doubling  none
+
+LANDMARKS
+  climax  C6 b8 (5494)
+  nadir   D2 b15 (5495)
+
+RECURRENCE (52 bar pairs)
+  literal    b1~b17[+0,+0] b2~b18[+0,+0] b3~b19[+0,+0] b4~b20[+0,+0] b5~b21[+0,+0] b6~b22[+0,+0] b7~b23[+0,+0] b8~b24[+0,+0] b9~b25[+0,+0] b10~b26[+0,+0] b11~b27[+0,+0] b12~b28[+0,+0]  (+20 more)
+  transposed b1~b4[-5,+7] b1~b20[-5,+7] b3~b12[-7,+5] b3~b28[-7,+5] b4~b17[+5,-7] b12~b19[+7,-5] b17~b20[-5,+7] b19~b28[-7,+5]
+  exchanged  b7~b15[-24,+12] b7~b31[-24,+12] b8~b9[-29,+19] b8~b25[-29,+19] b9~b24[-19,+29] b15~b23[-12,+24] b23~b31[-24,+12] b24~b25[-29,+19]
+  loose      b2~b5[-5,+7] b2~b21[-5,+7] b5~b18[+5,-7] b18~b21[-5,+7]
+
+HYGIENE
+  rare duration 'quarter' (2x)

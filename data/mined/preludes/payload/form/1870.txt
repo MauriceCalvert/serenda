@@ -1,0 +1,35 @@
+### Piece 1870  (piece_id 1870)
+key G minor | metre 2/2 | 100 bars | 1633 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       0.0156  10.8   33:10  0.12  31-63      G      
+b5  -8       0.0208  10.2   34:7   0.03  31-67      G      
+b9  -12      0.0208  11.8   40:7   0.0   31-70      G      
+b13 -16      0.0156  10.8   37:6   0.0   31-68      G      
+b17 -20      0.0208  11.2   39:6   0.0   31-70      G      
+b21 -24      0.0156  16.2   61:4   0.0   31-67      G      
+b25 -28      0.0208  12.0   42:6   0.02  38-69      F      
+b29 -32      16th    17.0   56:12  0.25  45-70      A      
+b33 -36      16th    17.0   43:25  0.28  41-69      G      
+b37 -40      16th    22.0   68:20  0.32  38-70      D      
+b41 -44      16th    18.5   61:13  0.21  36-69      D#     
+b45 -48      16th    17.2   58:11  0.17  34-70      C      
+b49 -52      16th    16.2   52:13  0.02  43-70      A#     
+b53 -56      16th    14.8   50:9   0.06  43-70      G      
+b57 -60      16th    19.5   60:18  0.25  36-69      D      
+b61 -64      16th    16.5   40:26  0.05  36-65      D      
+b65 -68      16th    21.8   65:22  0.42  36-68      D#     
+b69 -72      16th    20.5   64:18  0.3   34-69      D      
+b73 -76      16th    18.5   51:23  0.24  43-70      A#     
+b77 -80      16th    20.5   64:18  0.28  38-70      F      
+b81 -84      16th    18.8   60:15  0.35  36-69      D      
+b85 -88      16th    18.8   61:14  0.2   34-69      D      
+b89 -92      16th    15.0   41:19  0.07  33-70      A      
+b93 -96      16th    17.5   59:11  0.14  31-68      G      
+b97 -100     0.0156  15.2   52:9   0.23  38-70      D      
+
+TONAL PATH (bass-root per 4-bar window): G G G G G G F A G D D# C A# G D D D# D A# F D D A G D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

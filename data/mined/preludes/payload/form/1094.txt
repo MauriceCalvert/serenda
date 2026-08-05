@@ -1,0 +1,21 @@
+### Piece 1094  (piece_id 1094)
+key G# major | metre 3/4 | 44 bars | 673 notes | 3 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    10.5   6:18   0.22  51-80      G      
+b5  -8       16th    11.2   21:16  0.57  51-82      F      
+b9  -12      16th    17.0   40:27  0.55  46-80      D      
+b13 -16      16th    18.8   48:27  0.56  44-77      A#     
+b17 -20      16th    14.2   23:24  0.54  41-75      G      
+b21 -24      16th    15.5   27:35  0.57  39-78      D#     
+b25 -28      16th    17.0   33:35  0.63  48-77      D#     
+b29 -32      16th    19.0   28:48  0.58  46-77      C#     
+b33 -36      32nd    14.5   28:27  0.5   39-75      D#     
+b37 -40      32nd    18.0   39:32  0.74  44-73      A#     
+b41 -44      32nd    12.5   21:23  0.65  39-73      D#     
+
+TONAL PATH (bass-root per 4-bar window): G F D A# G D# D# C# D# A# D#
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

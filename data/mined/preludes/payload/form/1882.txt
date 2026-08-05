@@ -1,0 +1,24 @@
+### Piece 1882  (piece_id 1882)
+key C minor | metre 4/4 | 56 bars | 970 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       16th    10.5   34:8   0.03  39-72      G      
+b5  -8       16th    19.0   60:16  0.23  36-70      C      
+b9  -12      16th    17.2   53:16  0.21  38-75      D      
+b13 -16      16th    18.5   48:26  0.46  38-75      D      
+b17 -20      16th    10.5   34:8   0.03  34-67      D      
+b21 -24      16th    19.0   60:16  0.23  43-73      G      
+b25 -28      16th    22.0   64:24  0.38  39-72      F      
+b29 -32      16th    19.5   60:18  0.28  36-70      C      
+b33 -36      16th    16.0   48:16  0.21  36-73      D#     
+b37 -40      16th    21.8   64:23  0.36  34-74      C      
+b41 -44      16th    19.0   64:12  0.19  34-72      C      
+b45 -48      16th    17.2   53:16  0.21  32-68      G#     
+b49 -52      16th    18.5   54:20  0.3   36-75      D#     
+b53 -56      0.0156  13.8   44:11  0.16  36-72      D      
+
+TONAL PATH (bass-root per 4-bar window): G C D D D G F C D# C C G# D# D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

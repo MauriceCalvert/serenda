@@ -1,0 +1,178 @@
+{
+  "slice": {
+    "name": "preludes",
+    "catalog": "",
+    "numbers": [],
+    "ordinals": [],
+    "genre": "prelude",
+    "work_genre": "",
+    "limit": 0,
+    "max_actuators": 4,
+    "voice_roles": "keyboard_2hand"
+  },
+  "phases": [
+    {
+      "number": 1,
+      "name": "corpus",
+      "seconds": 7.522,
+      "report": {
+        "db": "canonical.db",
+        "stamp": {
+          "schema": "canonical",
+          "db_label": "canonical.db",
+          "derivations": [
+            "decorate@2.0.0@2026-08-03T17:58:17",
+            "load@2.0.0@2026-08-03T17:58:17",
+            "pin@2.0.0@2026-08-03T17:58:17",
+            "quantise@2.0.0@2026-08-03T17:58:17",
+            "select@2.0.0@2026-08-03T17:58:17"
+          ]
+        },
+        "interpret": [
+          "3.0.0@2026-08-04"
+        ],
+        "layers": {
+          "tCadence": 3917,
+          "tCell": 16121,
+          "tCellOccurrence": 1496859,
+          "tDurHist": 53722,
+          "tFigureShape": 556253,
+          "tHarmony": 162461,
+          "tKeyArea": 26307,
+          "tMotion": 4482150,
+          "tMovementClass": 1313,
+          "tMovementMetric": 1313,
+          "tNoteDeco": 2233054,
+          "tNoteRole": 2006242,
+          "tSection": 3648,
+          "tSequenceCand": 16730,
+          "tSlice": 1167732,
+          "tStreamSpan": 5562,
+          "tTheme": 59000,
+          "tVertical": 7379277
+        }
+      }
+    },
+    {
+      "number": 2,
+      "name": "selection",
+      "seconds": 6.888,
+      "report": {
+        "movements": 96,
+        "selected": 97,
+        "first": 95,
+        "last": 1932,
+        "unbarred": "slice 'preludes' analyses 96 of 97 movements: 1 carry no bar numbers because the corpus could not determine their metre, and every bar-anchored phase excludes them (368)",
+        "genre_bound": "genre: 538 of 1313 movements carry no genre in the catalogue, so slice 'preludes' is a LOWER BOUND on that family"
+      }
+    },
+    {
+      "number": 3,
+      "name": "piece",
+      "seconds": 12.442,
+      "report": {
+        "digests": 96
+      }
+    },
+    {
+      "number": 4,
+      "name": "features",
+      "seconds": 1.24,
+      "report": {
+        "rows": 92,
+        "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\preludes\\data\\mined\\preludes\\features.json",
+        "single_stream": "slice 'preludes' measures features on 92 of 96 movements: 4 expose ONE stream in their first 128 notes, so they have no treble/bass pair and the feature leg refuses them rather than emitting a 0.0/0.0/0.0 bass profile (1627, 1677, 1678, 1679)"
+      }
+    },
+    {
+      "number": 5,
+      "name": "form",
+      "seconds": 1.741,
+      "report": {
+        "digests": 96
+      }
+    },
+    {
+      "number": 5,
+      "name": "tier2",
+      "seconds": 0.111,
+      "report": {
+        "reports": 96
+      }
+    },
+    {
+      "number": 6,
+      "name": "device",
+      "seconds": 9.062,
+      "report": {
+        "pieces": 96,
+        "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\preludes\\data\\mined\\preludes\\detected_raw.json"
+      }
+    },
+    {
+      "number": 7,
+      "name": "gesture",
+      "seconds": 0.57,
+      "report": {
+        "vectors": 34,
+        "dimensions": 29,
+        "scaled": 34,
+        "grammar_pieces": 34,
+        "grammar": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\preludes\\data\\mined\\preludes\\gesture_grammar.yaml",
+        "mined_from": 96
+      }
+    },
+    {
+      "number": 8,
+      "name": "payload",
+      "seconds": 4.639,
+      "report": {
+        "pieces": 92,
+        "path": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\preludes\\data\\mined\\preludes\\args.json",
+        "note_lines": 20
+      }
+    },
+    {
+      "number": 9,
+      "name": "decorate",
+      "seconds": 8.317,
+      "report": {
+        "pieces": 96,
+        "dir": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\preludes\\data\\mined\\preludes\\decorated"
+      }
+    },
+    {
+      "number": 10,
+      "name": "grammar",
+      "seconds": 1.949,
+      "report": {
+        "pieces": 96,
+        "relations": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\preludes\\data\\mined\\preludes\\grammar.json",
+        "grammars": "D:\\projects\\Barok\\barok\\source\\serenda-wt\\preludes\\data\\mined\\preludes\\grammars",
+        "types": [
+          "  preludes               96 pieces -> data\\mined\\preludes\\grammars\\preludes.yaml",
+          "D.modulate          2   median of 60 episode runs (2..4 bars)",
+          "D.pedal             2   median of 82 episode runs (2..12 bars)",
+          "D.sequence.down     3   median of 169 episode runs (3..10 bars)",
+          "D.sequence.up       3   median of 97 episode runs (3..9 bars)",
+          "D.solo              1   median of 101 episode runs (1..28 bars)",
+          "D.trade            31   GROUND: median residual over 96/96 member paths (2..202 bars)",
+          "D.close             -   NOT MINED: its detector reports a point, not a duration (all 96 runs are 1..2 bars by construction) -- base_recipes stands",
+          "D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 64 runs are 1..2 bars by construction) -- base_recipes stands"
+        ]
+      }
+    },
+    {
+      "number": 11,
+      "name": "figure",
+      "seconds": 0.759,
+      "report": {
+        "decorated": 96,
+        "figures": 9,
+        "coverage_pct": 100,
+        "covered_cells": 16104,
+        "residue_cells": 0
+      }
+    }
+  ]
+}

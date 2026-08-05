@@ -603,7 +603,8 @@ def _run_record(slice_: Slice, results: list[tuple[Phase, dict, float]]) -> dict
         "slice": {"name": slice_.name, "catalog": slice_.catalog,
                   "numbers": list(slice_.numbers), "ordinals": list(slice_.ordinals),
                   "genre": slice_.genre, "work_genre": slice_.work_genre,
-                  "limit": slice_.limit, "voice_roles": slice_.voice_roles},
+                  "limit": slice_.limit, "max_actuators": slice_.max_actuators,
+                  "voice_roles": slice_.voice_roles},
         "phases": [{"number": phase.number, "name": phase.name,
                     "seconds": round(seconds, 3), "report": report}
                    for phase, report, seconds in results],
@@ -626,7 +627,8 @@ def _stamp_mined(ctx: Context) -> str:
         "slice": {"name": ctx.slice.name, "catalog": ctx.slice.catalog,
                   "numbers": list(ctx.slice.numbers), "ordinals": list(ctx.slice.ordinals),
                   "genre": ctx.slice.genre, "work_genre": ctx.slice.work_genre,
-                  "limit": ctx.slice.limit, "voice_roles": ctx.slice.voice_roles},
+                  "limit": ctx.slice.limit, "max_actuators": ctx.slice.max_actuators,
+                  "voice_roles": ctx.slice.voice_roles},
         "corpus": to_json(stamp_of(ctx.conn, os.path.basename(ctx.db_path))),
         "movements": list(ctx.movements),
     }, indent=2))

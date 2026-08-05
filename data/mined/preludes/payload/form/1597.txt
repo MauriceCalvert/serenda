@@ -1,0 +1,29 @@
+### Piece 1597  (piece_id 1597)
+key F# major | metre 3/4 | 75 bars | 1412 notes | 2 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       32nd    13.5   30:24  0.33  49-80      C#     
+b5  -8       32nd    17.5   48:22  0.21  42-73      F#     
+b9  -12      32nd    16.2   42:23  0.19  44-78      G#     
+b13 -16      32nd    16.2   31:34  0.26  42-82      F#     
+b17 -20      32nd    18.5   42:32  0.26  49-83      C#     
+b21 -24      32nd    18.5   38:36  0.34  49-80      C#     
+b25 -28      0.0208  27.2   67:42  0.33  51-82      F#     
+b29 -32      0.0208  26.0   52:52  0.31  44-78      B      
+b33 -36      32nd    18.2   43:30  0.3   39-83      F#     
+b37 -40      0.0208  22.5   48:42  0.44  38-82      D      
+b41 -44      0.0208  19.0   38:38  0.37  42-82      A#     
+b45 -48      0.0521  18.0   48:24  0.25  47-76      D#     
+b49 -52      0.0208  21.5   38:48  0.29  44-80      C      
+b53 -56      0.0208  24.0   48:48  0.52  49-75      F      
+b57 -60      32nd    14.2   32:25  0.31  42-80      A#     
+b61 -64      32nd    17.0   48:20  0.17  44-80      C      
+b65 -68      0.0052  16.2   38:27  0.18  49-83      F      
+b69 -72      0.0521  18.0   48:24  0.25  48-81      E      
+b73 -75      0.0104  10.5   27:15  0.11  42-80      F#     
+
+TONAL PATH (bass-root per 4-bar window): C# F# G# F# C# C# F# B F# D A# D# C F A# C F E F#
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

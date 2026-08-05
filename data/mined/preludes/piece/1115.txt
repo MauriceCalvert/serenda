@@ -1,0 +1,34 @@
+### BWV 868 Prelude  (id 1115)
+metre 4/4 | 19 bars | 417 notes | 4 streams | durationDoubt 1
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 297 slots | 297 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  5263       G3-D5    19st  114 notes
+  5265       E2-E4    24st  143 notes
+  5262       F4-A#5   17st  149 notes
+  5264       C#3-B3    10st  11 notes
+
+CURRENCY
+  16th x286 | quarter x52 | 8th x39 | half x21 | 0.5625 x6 | 0.3125 x3 | whole x3 | d-half x2 | 0.6250 x2 | 2.0625 x1 | d-8th x1 | 1.0625 x1
+
+TEXTURE
+  crossings 3 | dovetail 1143
+  doubling  none
+
+LANDMARKS
+  climax  A#5 b8 (5262)
+  nadir   E2 b7 (5265)
+
+RECURRENCE (2 bar pairs)
+  transposed b5~b14[+5,+5]
+  loose      b4~b13[+5,+5]
+
+HYGIENE
+  rare duration '0.6250' (2x)
+  rare duration '1.0625' (1x)
+  rare duration '2.0625' (1x)
+  rare duration 'd-8th' (1x)
+  rare duration 'd-half' (2x)
