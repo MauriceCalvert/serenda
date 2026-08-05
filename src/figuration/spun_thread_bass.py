@@ -33,6 +33,18 @@ from theory.metre import strong_beat_onsets_in_range
 # Interval class of a fourth (mod 12): a chord-tone-over-chord-tone fourth is admissible in
 # figuration but preferred against on the strong-beat skeleton, so downbeats favour
 # thirds/sixths/fifths/octaves.
+#
+# Both this term and `_seam_imperfect` measure the interval with abs() before folding, and that
+# is load-bearing rather than cosmetic. The walk line is BELOW the figure on a soprano-led span
+# and ABOVE it on a bass-led one (the carrier swap -- see the `fig_is_upper` branch in the
+# candidate loop), so a signed `(fig_here - m) % 12` reads the two cases differently: a bass-led
+# fourth folds to 7 and escapes the term entirely, while a bass-led FIFTH folds to 5 and is
+# penalised as though it were the fourth. The term was exactly inverted for half of this
+# family's spans, and `_seam_imperfect` likewise failed to see a fifth at a bass-led seam --
+# which is the one interval it exists to keep off a phase boundary. An interval class has no
+# direction; every other consonance test in the tree folds `abs(...) % 12` (the checker's
+# `piece_checker_dissonance`, `figuration_spun_vertical._consonance_rank`), and these now agree
+# with them.
 _FOURTH_IC: int = 5
 
 
@@ -108,13 +120,13 @@ def _bass_pos(
     def _seam_imperfect(m: int) -> int:
         if seam_fig is None:
             return 0
-        return 0 if (seam_fig - m) % 12 not in PIECE_PERFECT_SEMITONE_CLASSES else 1
+        return 0 if abs(seam_fig - m) % 12 not in PIECE_PERFECT_SEMITONE_CLASSES else 1
 
     return min(legal, key=lambda m: (
         _seam_imperfect(m),                                 # imperfect at a span boundary
         0 if (is_downbeat and m % 12 == root_pc) else 1,    # roots on the downbeat
         _contrary(m),                                       # contrary-motion bias
-        1 if (fig_here - m) % 12 == _FOURTH_IC else 0,      # avoid a bare fourth
+        1 if abs(fig_here - m) % 12 == _FOURTH_IC else 0,   # avoid a bare fourth
         abs(m - target),                                    # stepwise / centred
     ))
 
