@@ -63,7 +63,7 @@ Bar length is the total duration of one bar in whole-note units,
 derived from the time signature:
 
 ```
-bar_length = Fraction(numerator, denominator) * 4
+bar_length = Fraction(numerator, denominator)
 ```
 
 | Time signature | Bar length |
@@ -87,8 +87,14 @@ Stored as `[numerator, denominator]` integers. `bar_length` is
 Python conversion:
 
 ```python
-bar_length = Fraction(metre[0], metre[1]) * 4
+bar_length = Fraction(metre[0], metre[1])
 ```
+
+This is exactly what `theory.metre.bar_length(metre=...)` returns; call it rather than
+re-deriving. **Corrected 2026-08-05** (operator ruling): both this formula and §2's
+carried a spurious `* 4`, a leftover of a crotchet-is-1 convention §1.2 disowns. The
+factor contradicted §2's own table — 4/4 is `Fraction(1)`, not `Fraction(4)` — and the
+code was always right. Nothing else in the tree copied the wrong form.
 
 ---
 

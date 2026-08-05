@@ -19,7 +19,7 @@ mode (row A4's flagship).
 
 | axis | class | value | population |
 |---|---|---|---|
-| **lead** — which voice is busier | **probability**, per piece | pooled upper **0.5979** · lower **0.2603** · equal **0.1418** | 239 two-actuator movements / 13,965 bars |
+| **lead** — which voice is busier | **probability**, per piece | pooled upper **0.6056** · lower **0.2673** · equal **0.1360** — see the note below | `TWO_VOICE_BUSY_TARGET`, population unrecorded |
 | ↳ the per-piece draw | | **upper**: median 0.6094, p10 0.2909, p90 0.9145, sd 0.2448 · **equal**: median 0.0938, p10 **0.0000**, p90 0.3167, sd 0.1850 | as above; overdispersion X²/df = **11.35** |
 | ↳ its realisation | **scalar** | **52.0%** of equal bars are in FULL rhythmic unison (pooled onset coincidence 0.7377, per-bar median 1.0000) | 1,966 equal bars |
 | ↳ per slice | **scalar** per slice | prelude upper-busy **0.650** (p10 0.469, p90 0.961, sd 0.208) · invention **0.468** (sd 0.078) | preludes n=31, inventions n=15; **p = 0.0001**, survives Bonferroni across 66 pairs |
@@ -39,6 +39,29 @@ mode (row A4's flagship).
 | **close: interval over the dominant bass** | **distribution** | dissonant 4th **35.7%** · 5th 16.2% · maj6/maj3 9.7% each · min6 8.6% · unison/octave **6.5%** | 185 two-voice closes; the engine is 5 of 5 on unison/octave |
 | ↳ the missing shape | **scalar** | **1-7-1**, the cantizans with its 4-3 suspension, **20.8%** — Bach's commonest two-voice close | the engine possesses it in no metre |
 | ↳ who carries degree 7 | **probability** | the UPPER voice, **85.7–91.6%** of movements where it sounds | mode makes no difference (48.9% major vs 49.5% minor) |
+
+### The lead marginal — two figures, and what the ruling settles (2026-08-05)
+
+Two pooled marginals for the same quantity existed side by side:
+
+| source | upper | lower | equal | population |
+|---|---|---|---|---|
+| `common/constants_two_voice_texture.py:54` `TWO_VOICE_BUSY_TARGET` | 0.6056 | 0.2673 | 0.1360 | **not recorded anywhere** |
+| this table, as first written | 0.5979 | 0.2603 | 0.1418 | 239 two-actuator movements / 13,965 bars |
+
+**Operator ruling: 0.6056 / 0.2673 / 0.1360 is the truth**, and the table above now carries it. The
+0.5979 row is retired. Its population is the one thing neither source records — the code constant
+carries no provenance comment — so the population column says so rather than inheriting the 239-movement
+figure the retired row claimed. Whoever next re-measures the lead marginal should stamp it.
+
+**And the same ruling says it must not be set in stone.** It is *not* a per-piece target: a piece that
+hits 0.6056 exactly is a piece with no identity, which is the pooled-mean failure R4a and R5 both name.
+The planner draws each piece's own three rates from the **per-movement distribution** in the row below
+(upper median 0.6094, p10 0.2909, p90 0.9145) and never reads the pooled marginal at all. The marginal's
+only legitimate use is as the population figure a **distribution** test compares an N-seed sample
+against — spread as well as centre (`planner_authority.md` §7). `TWO_VOICE_BUSY_TARGET`'s name is
+therefore wrong: it is a reference, not a target, and a checker that scores a single piece against it is
+measuring the wrong thing.
 
 ---
 

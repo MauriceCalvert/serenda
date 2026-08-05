@@ -14,7 +14,7 @@ from planner import key_journey_resolver
 from composition_model.base import CompositionModel, ModelKnobs
 from common.constants import (
     _ROOT,
-    SEED_FORM_TIER2_SALT,
+    SEED_FORM_EXORDIUM_SALT,
     SEED_FORM_VARIES_EXORDIUM,
     VALID_ANSWER_INTERVALS,
     VALID_ARCHETYPES,
@@ -71,7 +71,7 @@ def _resolve_exordium(
             p.stem for p in EXORDIA_DIR.glob("*.yaml")
         )
         exordium_name = random.Random(
-            seed + SEED_FORM_TIER2_SALT,
+            seed + SEED_FORM_EXORDIUM_SALT,
         ).choice(available)
     # The exordium recipe is the imitative exposition realiser; a prelude
     # opens cold on figuration (no exposition), so its recipe is never

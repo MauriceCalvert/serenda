@@ -145,10 +145,11 @@ texture-function schedule (voice roles per phrase via a constrained DP).
 
 **RNG:** all remaining form RNG is consumed here, via salted draws —
 form bars (`SEED_FORM_BARS_SALT`), key-arrival jitter
-(`SEED_FORM_JITTER_SALT`), cadence variant (`SEED_CADENCE_VARIANT_SALT`),
-content variant (`SEED_CONTENT_VARIANT_SALT`), and the function schedule
-(`seed XOR SEED_FORM_FUNCTION_SALT`). After this stage the plan is fully
-decided. **Pre-`.note`.**
+(`SEED_FORM_JITTER_SALT`), cadence variant (`SEED_CADENCE_VARIANT_SALT`)
+and content variant (`SEED_CONTENT_VARIANT_SALT`). Every stream is
+`random.Random(brief.seed + <SALT>)` — plain integer addition, a fresh
+throwaway `Random` per draw; nothing in the tree derives a stream by XOR.
+After this stage the plan is fully decided. **Pre-`.note`.**
 
 ### Stage 5 — Render the lines  ·  `src/exordium`, `src/entry`, `src/cadence`, `src/episode`
 

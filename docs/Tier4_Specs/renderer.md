@@ -36,7 +36,15 @@ Steps:
 4. For each section:
    - `EntrySpec` → `self._entry_renderer.render_entry(spec, pair, scoring, is_answer)`
    - `EpisodeSpec` → `self._episode_renderer.render_episode(spec, pair, scoring, plan.bar_length)`
-   - `CadenceSpec` → `self._cadence_renderer.render_cadence(spec, scoring, onset, plan.bar_length)`
+   - `CadenceSpec` → `render_cadence(spec, brief.metre, templates_path, plan.harmonic_grid,
+     scoring)` — the live signature, `cadence.cadence_render_pipeline.render_cadence`
+     (`src/cadence/cadence_render_pipeline.py:268`), where `harmonic_grid` and `scoring`
+     both default to `None`. `src/cadence/cadence_renderer.py` is a definition-free M008
+     facade that re-exports it, so `cadence.cadence_renderer.render_cadence` resolves to
+     the same function. There is no `onset` argument and no `bar_length` argument: the
+     cadence's window is `[spec.bar - spec.bars + 1 .. spec.bar]`, derived inside the
+     renderer from `metre`. (Corrected 2026-08-05 — the previous line named a signature
+     that matched no live function.)
    - `PedalSpec` → `self._pedal_renderer.render_pedal(...)` — raises
      `NotImplementedError` until `PedalSpec` is added to FormalPlan.
    Append the section's note list to `span_notes`.

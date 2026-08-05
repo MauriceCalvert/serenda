@@ -139,8 +139,24 @@ MELODY_HEAD_VOCAB_DIR: Path = _ROOT / "src" / "corpus" / "vocab"
 
 # Salts keeping the planner's independent draws decorrelated from the
 # brief resolver's (which uses seed and seed+1) and from each other.
+#
+# ONE STREAM PER AXIS, and the rule bites WITHIN a piece: two axes sharing a salt draw
+# from the identical sequence, so a single piece's two decisions move together. That is
+# audible. SEED_FORM_TIER2_SALT used to be shared by the exordium choice and the entry
+# voice order -- inert only because both sit behind frozen-False flags -- and the
+# exordium now has its own (operator ruling 2026-08-05).
+#
+# ACROSS pieces the salts alias and that is fine, so do not re-derive the alarm: a
+# collision needs seed1 + salt1 == seed2 + salt2, so if the salts are equal the seeds
+# are too (the same piece), and every possible collision is therefore between two
+# DIFFERENT axes in two DIFFERENT pieces. Two consumers read one sequence completely
+# differently -- one draws a bar count, the other picks a key -- so nothing is audible
+# in either piece. Salt magnitude and primality are irrelevant to this: aliasing is
+# equality of sums, not a shared factor. (Primality is the right tool for MODULUS
+# resonance -- see PEER_RHYTHM_CYCLE_BARS -- and does nothing here.)
 SEED_FORM_BARS_SALT: int = 101
 SEED_FORM_JITTER_SALT: int = 211
-SEED_FORM_TIER2_SALT: int = 307
+SEED_FORM_TIER2_SALT: int = 307      # now the ENTRY VOICE ORDER draw alone
+SEED_FORM_EXORDIUM_SALT: int = 313   # split out of TIER2 so the two axes cannot correlate
 SEED_FORM_JOURNEY_SALT: int = 2
 SEED_FORM_LEAD_SALT: int = 409  # the woven lead-rotation draw (Phase 4)

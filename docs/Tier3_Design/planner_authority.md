@@ -56,9 +56,17 @@ vector of a dozen parameters taken from one movement is that movement's fingerpr
 ```
 
 **The planner** writes the body until the harmonic journey is complete. From its point of view the
-piece is finished and the last bar it emits is the final bar. It plans no cadence at all — neither
-interior (the standing no-interior-cadence ruling) nor final (that is the close engine's). It
-reserves no bars for anything.
+piece is finished and the last bar it emits is the final bar. It plans no **final** cadence — that is
+the close engine's — and it reserves no bars for anything.
+
+**Interior cadences: laws.md D017 governs, and it PERMITS them** (operator ruling 2026-08-05, settling
+this text against the law). An earlier draft of this paragraph cited "the standing
+no-interior-cadence ruling"; D017 superseded that. Interior cadences are inserted only where idiomatic
+— chiefly to mark a modulation to a new key area — and every one stays **light: barely audible, not
+breaking the flow**, never a heavy mid-piece halt and never drawing a strength-5 tell. Only the FINAL
+cadence closes hard. A continuous genre gets none, which is what `continuous=True` already means. So
+the planner's interior-arrival cadence plan and its `CADENCE_BUDGET_BARS_PER` budget stay exactly as
+they are; it is only the final that moves out.
 
 **The completion contract is stronger than "the journey is complete": the body ends ON the tonic
 chord of the home key.** Ending *in* the tonic key is a key statement; the close engine needs a
@@ -243,7 +251,13 @@ audition — and no step requires the next.
    (measurements §5). This is the largest step and it is currently **blocked on evidence**, not on
    design.
 
-Steps 1–3 can begin now. Step 5 cannot.
+**Step 1 can begin today** and needs nothing but its fixtures. **Steps 2, 3 and 4 each wait on a
+mining run** (amended 2026-08-05, when the Tier4 spec priced them): step 2 on the per-genre bar-count
+distribution that replaces the authored `GENRE_BARS_RANGE`
+(`docs/Tier4_Specs/planner_authority_specs.md` §4.3b), step 3 on the corpus-wide close distribution
+(§5.3), step 4 on a slice mined into `planner_axes.yaml` (§10.1). None of the three is blocked on
+*evidence* — the corpus already holds all of it — only on the run. **Step 5 cannot begin**: its
+evidence does not exist.
 
 ---
 
