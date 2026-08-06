@@ -52,10 +52,11 @@ from subject_source import DEFAULT_SUBJECT_SOURCE
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
-# Corpus default (189 Bach preludes, 2026-07-21): the little-prelude class runs 16-48
-# bars; the operator wants the generational tree to flesh out to ~40 bars with no
-# unintended repetition. 40 gives the pool room to reach gen 3-4. --bars still wins.
-_DERIVATION_DEFAULT_BARS: int = 40
+# The 40-bar authored default is GONE (S4.2, 2026-08-06). It was one constant for
+# every seed -- a fixed length for all seeds is exactly what the seed-variance ruling
+# forbids -- so this model is length DEBT and draws per seed from the mined genre
+# distribution instead. That changes the length of every piece it composes, and the
+# change is an improvement rather than a regression.
 # Subject-SHAPED knob defaults (this model's own choice, mirroring the fortspinnung
 # Form's rationale): a 2-bar subject widens the kopfmotiv duration cap so curated km
 # rhythm templates fit (a length-1 subject leaves the cap too small and the generator
@@ -99,11 +100,6 @@ class PreludeDerivationModel(FigurationModel):
         # the thematic reprise), and keeps the single final cadence (D017: one close). This
         # label list also fills brief.subject_key_path for any incidental consumer.
         return [tonic, dominant_label, tonic]
-
-    def resolve_total_bars(
-        self, *, brief: ResolvedBrief, requested: int | None,
-    ) -> int | None:
-        return requested if requested is not None else _DERIVATION_DEFAULT_BARS
 
     def generate_pair(
         self, *, brief: ResolvedBrief, tracer: Tracer,

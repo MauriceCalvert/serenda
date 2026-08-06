@@ -1,15 +1,36 @@
 """The corpus-wide close: how long it is, and what sounds over the dominant bass (S5.3).
 
 **NOT a slice measurement, and that is what keeps steps 2 and 3 independent of step 4.**
-The close-length measurement is over 752 movements across 22 genres, genre barely moves it
-(medians 1.0 to 3.0), and nothing predicts it -- total bars rho +0.047, key areas +0.007,
-density +0.019, note count +0.043. It is not a proportion either: close-as-share against
-total bars is rho = -0.658, p = 2.2e-94, so longer pieces close proportionally SHORTER.
-That figure is the measured kill on reserving a percentage.
+The close-length measurement is corpus-wide, over **433 movements** selected by the extent
+rule authored in `planner_authority_measurements.md` S2 (#0283, 2026-08-06).
 
-`parse_close_shape` asserts the mined CDF reproduces every published statistic of that
-752-movement population -- the file's own falsifiability gate. This is what stops a re-mine
-against a different population from silently changing the close.
+**The 752-movement population this module was first written against is RETIRED**: no
+selection criterion was ever recorded for it, so it was not reproducible, and every figure
+derived from it is dead. Chiefly: the median is **1**, not 2, and the single-bar close is
+the COMMON case at 62% rather than a 42% minority -- so a one-bar departure is the ordinary
+path through S5.2's template invariant, not its edge.
+
+**Nothing predicts the length -- but by less than the retired figures claimed.** Re-based on
+433: total bars rho -0.044 (p 0.365), key areas +0.008 (p 0.86), density -0.100 (p 0.039),
+note count -0.107 (p 0.026). Density and note count are nominally significant at 0.05 and
+both exceed |rho| 0.10; four tests were run, so the threshold is Bonferroni's 0.0125 and
+neither survives it. That is what keeps the claim standing, and it is the honest way to
+state it -- never as a flat "nothing predicts it".
+
+**Reserving a percentage of the piece for the close is wrong because the length is
+INDEPENDENT of the piece's length** (rho -0.044, p 0.365): a proportional reserve would
+scale something that does not scale. It is NOT wrong because close-as-share correlates
+negatively with total bars. That figure -- -0.658 on the retired population, -0.859
+re-based -- is an ARTEFACT and must never be cited: `share = close / bars` regressed on
+`bars` carries the divisor on both sides, so it is forced negative whether or not any
+relationship exists. A 200-resample i.i.d. shuffle null puts the observed -0.859 INSIDE its
+own null (median -0.846, 2.5/97.5 = -0.864/-0.826). It is the independence above restated
+in a form that merely looks like separate evidence.
+
+`parse_close_shape` asserts the mined CDF reproduces every published statistic of the 433
+population -- the file's own falsifiability gate, held in `close_statistics`. This is what
+stops a re-mine against a different population from silently changing the close, and it is
+what caught the retired population's own irreproducibility.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,7 +54,7 @@ _CACHE: dict[str, "CloseShape"] = {}
 class CloseShape:
     """The corpus-wide close: how long it is, and what sounds over the dominant bass."""
 
-    population:     int                              # 752
+    population:     int                              # 433; asserted by close_statistics
     corpus:         CorpusStampFields
     length_cdf:     tuple[tuple[int, float], ...]    # (bars, cumulative), ascending, last 1
     dominant_upper: tuple[tuple[str, float], ...]    # (interval name, mass), sums to 1

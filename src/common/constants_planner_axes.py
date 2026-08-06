@@ -38,7 +38,9 @@ HULL_MAX_WORK_SHARE: float = 0.90   # read by the loader AND the mine (S6.7)
 # --- The close (steps 2 and 3 read these; declared here as S6.5 specifies) -----------
 CLOSE_LEAD_IN_BARS:  int = 3        # read by close_length, close_harmony, formal_planner
 CLOSE_TAIL_BARS:     int = 4        # read by close_handover and the driver
-CLOSE_LENGTH_MAX:    int = 22       # read by close_length and close_shape
+# 15 rests on ONE movement: the mined CDF runs 0.9977 at 6 bars then jumps to 1.0 at 15,
+# with nothing between. A guard against absurdity, never a length the draw should reach.
+CLOSE_LENGTH_MAX:    int = 15       # read by close_length and close_shape
 OPENING_BARS:        int = 4        # read by close_context
 MIN_BODY_BARS:       int = 8        # read by formal_planner; device_schedule's own floor
 MIN_SLOT_ATTACKS:    int = 4        # read by rhythm_plan and rhythm_plan_counts

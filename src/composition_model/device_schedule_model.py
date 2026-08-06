@@ -130,18 +130,21 @@ class DeviceScheduleModel(CompositionModel):
     # --- Seam 2 (pre): length is a REQUEST (--bars -> brief.schedule_bars, length-targeted walk)
     #     or, with no request, EMERGENT from the walk (S1.2: R the length knob) ---
 
-    def resolve_total_bars(self, *, brief: ResolvedBrief, requested: int | None) -> int | None:
-        # A requested length (--bars, stamped onto brief.schedule_bars) is HONORED exactly: the
-        # length-targeted walk fills it and the tiling distributes the devices across exactly this many
-        # bars, so the seed varies the content and the request fixes the length (any seed -> N bars).
+    def body_bars(self, *, brief: ResolvedBrief) -> int:
+        """Sigma span_bars over the R-walked chain -- the slice's MINED span_bars where
+        mined, else the authored base recipe (S4.2 case (a): a move, the derivation
+        was already here).
+
+        A requested length (--bars, narrowed to the BODY's share and stamped onto
+        brief.schedule_bars, S4.4) is HONORED exactly: the length-targeted walk fills
+        it and the tiling distributes the devices across exactly that many bars, so
+        the seed varies the CONTENT and the request fixes the LENGTH. With no
+        request the length is emergent and the piece ends on the walk's final PAC.
+        The floor guards R->0 on both routes."""
         if brief.schedule_bars is not None:
             return max(_MIN_TOTAL_BARS, brief.schedule_bars)
-        # No request -> length is EMERGENT: Sigma span_bars over the R-walked chain (data); the
-        # piece ends on the walk's final PAC. Floor guards R->0.
-        chain = plan_devices(brief=brief)
         bars_of = span_bars_of(brief=brief)
-        total = sum(bars_of(dev) for dev in chain)
-        return max(_MIN_TOTAL_BARS, total)
+        return max(_MIN_TOTAL_BARS, sum(bars_of(dev) for dev in plan_devices(brief=brief)))
 
     # --- Seam 2a: spine (schedule-driven key journey) ------------------------------------
 

@@ -285,15 +285,18 @@ class FigurationModel(CompositionModel):
 
     # --- Seam 2 (pre): length ------------------------------------------------
 
-    def resolve_total_bars(
-        self, *, brief: ResolvedBrief, requested: int | None,
-    ) -> int | None:
-        # The fortspinnung idiom self-sizes to its spun tour (delegate); every
-        # figure idiom honours the requested length (the base identity).
+    def length_authority(self, *, brief: ResolvedBrief) -> CompositionModel:
+        """The fortspinnung idiom self-sizes to its spun tour; every figure idiom
+        is length DEBT and keeps the draw (S4.2a).
+
+        One model, two length ontologies keyed on idiom -- which is why
+        classification happens on the authority rather than on the model name.
+        `figuration` stays in `_LENGTH_DEBT_MODELS` and that is correct rather
+        than convenient: for `broken_chord` it genuinely is debt. For
+        `fortspinnung` the authority is `FortspinnungModel`, which is case (a),
+        so operator ruling 2026-07-06 survives by construction."""
         delegate = self._idiom_delegate(brief.idiom)
-        if delegate is not None:
-            return delegate.resolve_total_bars(brief=brief, requested=requested)
-        return super().resolve_total_bars(brief=brief, requested=requested)
+        return delegate if delegate is not None else self
 
     # --- Seam 2a: spine ------------------------------------------------------
 

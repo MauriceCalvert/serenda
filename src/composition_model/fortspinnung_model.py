@@ -86,15 +86,18 @@ class FortspinnungModel(CompositionModel):
 
     # --- Seam 2 (pre): length (self-size, ignore total_bars) -----------------
 
-    def resolve_total_bars(
-        self, *, brief: ResolvedBrief, requested: int | None,
-    ) -> int:
-        """Fortspinnung self-sizes: its length is the spun tour's, not the
-        caller's. IGNORING ``requested`` makes every entry point -- the generic
-        compose.py, the publisher, compose_fortspinnung -- frame the tour's true
-        length, never a seed-drawn or passed value that would pad an empty tail
-        (operator ruling 2026-07-06: fortspinnung has a natural N bars and
-        ignores total_bars)."""
+    def body_bars(self, *, brief: ResolvedBrief) -> int:
+        """Fortspinnung self-sizes: its length is the spun tour's, and nothing
+        else's. Every entry point -- the generic compose.py, the publisher,
+        compose_fortspinnung -- frames the tour's TRUE length, never a drawn or
+        passed value that would pad an empty tail (operator ruling 2026-07-06:
+        fortspinnung has a natural N bars and ignores total_bars).
+
+        S4.2 case (a): a move, not an authoring. `emergent_total_bars` is a pure
+        derivation off the plan, already the single source every fortspinnung
+        seam reads. This model is reached for `--genre fortspinnung` through
+        `FigurationModel.length_authority` (S4.2a), which is what keeps the
+        2026-07-06 ruling true by construction rather than by exception."""
         return emergent_total_bars(brief)
 
     # --- Seam 3a: content ----------------------------------------------------

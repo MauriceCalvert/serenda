@@ -49,7 +49,12 @@ _MULTIPLIERS: dict[str, dict[str, float]] = {
     "pre_close":            {"upper": 1.06, "lower": 0.76, "equal": 1.00},
     "in_cadence":           {"upper": 1.00, "lower": 1.00, "equal": 1.00},
     "penultimate":          {"upper": 1.20, "lower": 0.57, "equal": 1.00},
-    "final":                {"upper": 0.81, "lower": 0.83, "equal": 2.17},
+    # `lower` is 1.00, NOT the raw measured 0.83: S5.6's one rule sets every cell the
+    # measurement reports at p >= 0.05 to 1.00, and names 0.83 as one of them. Nothing
+    # here asserts this cell, which is exactly why it is worth keeping true -- the row
+    # reads as a copy of the measured table and is the shape a future mine would be
+    # validated against.
+    "final":                {"upper": 0.81, "lower": 1.00, "equal": 2.17},
 }
 
 

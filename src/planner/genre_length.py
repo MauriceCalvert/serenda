@@ -1,7 +1,7 @@
 """The debt draw: a MINED genre length, not an authored range (S4.3b).
 
-`GENRE_BARS_RANGE`'s tuples -- invention (30, 40), prelude (30, 40), fugue (44, 52) -- are
-AUTHORED NUMBERS NOBODY MEASURED. The same canonical population that gave the close its
+`GENRE_BARS_RANGE`'s tuples -- invention (30, 40), prelude (30, 40), minuet (16, 16) --
+are AUTHORED NUMBERS NOBODY MEASURED. The same canonical population that gave the close its
 length carries a bar count per movement per genre, so replacing the range with a mined
 distribution makes every piece's length a corpus fact for the first time.
 
@@ -99,9 +99,8 @@ def load_genre_lengths(*, path: Path = GENRE_LENGTH_PATH) -> GenreLengths:
     return _CACHE[key]
 
 
-def draw_debt_body_bars(*, genre: str, seed: int, close: ClosePlan, lengths: GenreLengths,
-                        bars_range: tuple[int, int],
-                        authored: dict[str, tuple[int, int]]) -> int:
+def draw_debt_body_bars(*, genre: str, seed: int, close: "ClosePlan | None",
+                        lengths: GenreLengths, bars_range: tuple[int, int]) -> int:
     """The body length for a model that has not yet converted (S4.2 case (c)).
 
     Two routes, no third state, and neither is a fallback: a mined CDF where one exists,
@@ -109,26 +108,38 @@ def draw_debt_body_bars(*, genre: str, seed: int, close: ClosePlan, lengths: Gen
     transitional states; neither repairs the other's failure, and the authored table
     shrinks entry by entry as genres are mined.
 
-    *authored* is `formal_planner.GENRE_BARS_RANGE`, passed rather than imported: S4.3b's
-    body names that table directly, but `formal_planner` imports THIS module, so reading
-    it back would be a cycle. It is a required argument, never defaulted, so route two's
-    assertion can never be skipped by omission.
+    *bars_range* arrives already resolved: the authored route has TWO tables --
+    `GENRE_BARS_RANGE` and `_FORM_DEFAULT_BARS_RANGE` -- and `_genre_length_bounds`
+    resolves through both before calling here. The "no third state" gate lives there,
+    where it asserts `form in _FORM_DEFAULT_MIN_BARS`; re-asking it here would answer the
+    same question differently, and wrongly, for every form-defaulted genre.
     """
     rng = random.Random(seed + SEED_FORM_BARS_SALT)
+    # THE TWO ROUTES YIELD DIFFERENT QUANTITIES, and that is the whole point.
     if genre in lengths.cdfs:
+        # The mined CDF is measured over whole Bach movements, which contain their own
+        # closes, so the drawn number is a PIECE total and the close comes off it -- the
+        # same meaning `--bars` carries (S4.4). The assert keeps the coupling loud: this
+        # is the ONLY route that needs a close at plan time.
+        assert close is not None, (
+            f"{genre} is mined, so its drawn total is a PIECE total and the close must "
+            f"be drawn before the body can be derived from it")
         total: int = inverse_cdf(cdf=lengths.cdfs[genre], u=rng.random())
-    else:
-        assert genre in authored, (
-            f"{genre} has neither a mined length distribution nor an authored "
-            f"GENRE_BARS_RANGE entry. Mine it with `python tools/mine_genre_length.py` "
-            f"(already mined: {sorted(lengths.cdfs)}), or add an authored range. There "
-            f"is no third route and no default length")
-        total = rng.randint(*bars_range)
-    # The mined CDF is over whole Bach movements, which include their own closes, so the
-    # drawn number is a PIECE total and the close's bars come off it. Same meaning --bars
-    # carries (S4.4).
-    body: int = total - close.span_bars
+        body: int = total - close.span_bars
+        assert body >= MIN_BODY_BARS, (
+            f"{genre}: a drawn total of {total} bars less the close's "
+            f"{close.span_bars} leaves a body of {body}, below MIN_BODY_BARS "
+            f"({MIN_BODY_BARS})")
+        return body
+    # GENRE_BARS_RANGE is a BODY range. Declaring it so is free -- its tuples are
+    # authored numbers nobody measured, so there is no measurement to contradict -- and
+    # it is length-NEUTRAL: read as a piece range, step 2 would make every authored-route
+    # genre 5-26 bars shorter than today and step 3 would hand it back, so a step-2-only
+    # tree would compose pieces nobody wants and the confirming compose would judge an
+    # artefact of the half-migration. As a body range these lengths do not move, and the
+    # close APPENDS as new music -- which is what every other section already says.
+    body = rng.randint(*bars_range)
     assert body >= MIN_BODY_BARS, (
-        f"{genre}: a drawn total of {total} bars less the close's {close.span_bars} "
-        f"leaves a body of {body}, below MIN_BODY_BARS ({MIN_BODY_BARS})")
+        f"{genre}: the authored body range gave {body} bars, below MIN_BODY_BARS "
+        f"({MIN_BODY_BARS})")
     return body

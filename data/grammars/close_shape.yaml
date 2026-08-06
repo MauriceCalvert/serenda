@@ -1,0 +1,43 @@
+# data/grammars/close_shape.yaml -- PROMOTED from data/mined/_corpus/ on 2026-08-06.
+# Regenerable: python tools/mine_close_shape.py, then promote by copying. Promotion is
+# a separate, deliberate act; re-mining this file moves the close of EVERY piece.
+#
+# The three-cell mass table, the seven quantiles, the mean/sd and the 1..15 span are all
+# re-asserted at load by close_statistics.assert_close_statistics -- this file's own
+# falsifiability gate. A re-mine against a different population is REJECTED rather than
+# silently adopted, which is what caught the retired 752-movement population (#0283).
+#
+# `length_cdf` is over 433 movements. `dominant_upper` is a SEPARATE
+# measurement over the 68 TWO-VOICE closes that yielded a nameable
+# interval -- a narrower population, and its masses are shares of THAT, not of
+# `population`. Do not read the two as one number.
+#
+# The authored rules behind both are recorded in
+# planner_authority_measurements.md S2, written BEFORE this ran (#0283).
+# Census: candidates=1021, duplicate=0, no_metre=0, no_harmony=5, zero_run=583, kept=433, two_voice=78, no_dominant=2, voice_silent=2, unnamed_interval=6, interval_kept=68
+# mean 1.6744  sd 1.2015  min 1  max 15
+# p10 1 p25 1 median 1 p75 2 p90 3 p95 4 p99 5
+# mass@1 0.6236  mass@2 0.1986  mass@3 0.1178
+population: 433
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-08-03T17:58:17, load@2.0.0@2026-08-03T17:58:17, pin@2.0.0@2026-08-03T17:58:17, quantise@2.0.0@2026-08-03T17:58:17, select@2.0.0@2026-08-03T17:58:17]
+length_cdf:
+  - [1, 0.6236]
+  - [2, 0.8222]
+  - [3, 0.9400]
+  - [4, 0.9700]
+  - [5, 0.9908]
+  - [6, 0.9977]
+  - [15, 1.0000]
+dominant_upper:
+  - [fifth,               0.3090]   # 21 of 68
+  - [minor_seventh,       0.1618]   # 11 of 68
+  - [major_third,         0.1176]   # 8 of 68
+  - [minor_sixth,         0.1029]   # 7 of 68
+  - [unison_octave,       0.0882]   # 6 of 68
+  - [major_sixth,         0.0735]   # 5 of 68
+  - [minor_third,         0.0588]   # 4 of 68
+  - [dissonant_fourth,    0.0588]   # 4 of 68
+  - [major_seventh,       0.0294]   # 2 of 68

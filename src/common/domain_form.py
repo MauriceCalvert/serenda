@@ -49,3 +49,10 @@ class FormalPlan:
     # key-area timeline sees only the home key (the tour is real in the grid but
     # unnamed). Empty for genres whose spans already carry their keys.
     key_areas:          tuple[tuple[int, str], ...] = ()
+    # The drawn close length, when something at plan time needed it (S4.3 step 2).
+    # None means nothing consumed it -- a model that derives its own body length and
+    # got no `--bars` -- and S5.10 step 3 draws it then instead. One function, two
+    # possible call sites, seeded off the piece seed, so the close is the same either
+    # way. Typed loosely to keep `common.domain` free of a dependency on `close/`,
+    # which sits above it (A009).
+    close_plan:         object | None = None

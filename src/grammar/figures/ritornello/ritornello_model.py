@@ -85,11 +85,15 @@ class RitornelloModel(CompositionModel):
     ) -> GeneratedSubjectPair | None:
         return None
 
-    def resolve_total_bars(
-        self, *, brief: ResolvedBrief, requested: int | None,
-    ) -> int | None:
+    def body_bars(self, *, brief: ResolvedBrief) -> int:
+        """The composed program's own total: `2 * a + b`, each part a sum of
+        `spec_bars` over composed segment skeletons. Derived from the seed alone,
+        so the sum exists before any span is laid out (S4.2 case (a): a move).
+
+        `requested` is the length-targeted walk request, now carried on the brief
+        as `schedule_bars` and narrowed to the BODY's share (S4.4)."""
         return plan_movement(seed=brief.seed, home_key=brief.home_key,
-                             requested=requested).total_bars
+                             requested=brief.schedule_bars).total_bars
 
     def plan_spine(
         self, *, brief: ResolvedBrief, total_bars: int,

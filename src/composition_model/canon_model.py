@@ -95,13 +95,11 @@ class CanonModel(ImitativeModel):
     ) -> list[tuple[int, str]]:
         return key_journey               # one key, nothing to snap
 
-    def resolve_total_bars(
-        self, *, brief: ResolvedBrief, requested: int | None,
-    ) -> int:
+    def body_bars(self, *, brief: ResolvedBrief) -> int:
         """Self-sizing: a canon is a whole number of ground cycles, because the
-        ground's period is the canon distance. An arbitrary --bars would leave a
-        part-cycle whose harmony no longer matches its own echo, so it is ignored
-        exactly as fortspinnung ignores it for its spun tour."""
+        ground's period is the canon distance. An arbitrary length would leave a
+        part-cycle whose harmony no longer matches its own echo, so the cycle
+        count derived from the seed IS the length (S4.2 case (a): a move)."""
         return canon_length(brief=brief)
 
     def generate_pair(

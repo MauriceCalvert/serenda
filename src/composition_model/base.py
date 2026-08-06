@@ -129,22 +129,35 @@ class CompositionModel(ABC):
     ) -> GeneratedSubjectPair | None:
         """Generate the subject pair (imitative) or None (no subject)."""
 
-    # --- Seam 2 (pre): length ------------------------------------------------
+    # --- Seam 2 (pre): length is an OUTPUT (S4.2) ----------------------------
 
-    def resolve_total_bars(
-        self, *, brief: ResolvedBrief, requested: int | None,
-    ) -> int | None:
-        """The effective plan length for this model, decided BEFORE the planner.
+    def length_authority(self, *, brief: ResolvedBrief) -> "CompositionModel":
+        """The model whose length derivation governs. Itself, unless it delegates.
 
-        Default is IDENTITY: honour the caller's ``total_bars`` -- an explicit
-        brief/CLI value, or ``None`` so ``formal_planner`` seed-draws the genre's
-        breathing room. A model whose length is EMERGENT (fortspinnung's spun
-        tour) overrides this to SELF-SIZE and ignore ``requested`` (operator
-        ruling 2026-07-06: fortspinnung naturally has N bars and ignores
-        total_bars; other genres use it). The driver calls this once, so every
-        entry point (compose_fortspinnung, the generic compose.py, the
-        publisher) gets the same length."""
-        return requested
+        A model may delegate its length, and one does: `figuration` + idiom
+        `fortspinnung` is a self-sizing tour, `figuration` + `broken_chord` is
+        not. One model, two length ontologies keyed on IDIOM -- which an
+        enumeration of model names cannot express, so classification happens on
+        the AUTHORITY and the authority is resolved first (S4.2a)."""
+        return self
+
+    def body_bars(self, *, brief: ResolvedBrief) -> int:
+        """The bars this model's own harmonic journey takes, by summing its spans.
+
+        ABSTRACT by intent -- a default would silently re-introduce a magic
+        length. The derivation must not depend on the total, or it is circular:
+        `build_spans` takes `total_bars` as an input and always will (S4.1).
+
+        A model that has not yet authored its derivation does NOT override this;
+        it appears in `formal_planner._LENGTH_DEBT_MODELS` instead and keeps the
+        seed draw until the derivation is written. There is no third state."""
+        raise NotImplementedError(
+            f"{type(self).__name__} does not derive its own length. Either author "
+            f"body_bars from this model's own grammar -- never from the total, "
+            f"which would be circular -- or list it in "
+            f"formal_planner._LENGTH_DEBT_MODELS to keep the seed draw until it is "
+            f"written"
+        )
 
     # --- Seam 2a: spine ------------------------------------------------------
 

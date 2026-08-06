@@ -21,7 +21,9 @@ from fractions import Fraction
 from pathlib import Path
 
 from brief.brief_resolver import resolve
-from common.constants import HUMANISATION_DEFAULT_PROFILE
+from close.close_length import ClosePlan, plan_close_length
+from close.close_shape import load_close_shape
+from common.constants import HUMANISATION_DEFAULT_PROFILE, MIN_BODY_BARS
 from common.domain import (
     FormalPlan,
     GeneratedSubjectPair,
@@ -203,24 +205,34 @@ def compose(
         brief=brief, tracer=tracer,
     )
 
-    # The requested length (--bars) is a brief-level property so every planning seam of a
-    # device_schedule model (resolve_total_bars, plan_spine, build_spans) reads the SAME target
-    # and the length-targeted device walk is deterministic (A005); None -> the model self-sizes.
-    brief = dataclasses.replace(brief, schedule_bars=total_bars)
-
-    # The model decides its own plan length (registry dispatch, not a branch):
-    # the default honours the requested total_bars (explicit, or None -> the
-    # planner seed-draws), but a model whose length is EMERGENT (fortspinnung's
-    # spun tour) self-sizes and ignores the request. Resolved here, once, so the
-    # frame matches the body from every entry point (operator ruling 2026-07-06).
-    total_bars = model.resolve_total_bars(brief=brief, requested=total_bars)
+    # `--bars N` is a REQUEST, not a pin, and it means the PIECE TOTAL: N bars end to
+    # end, which is what a user typing it expects (S4.4). The walk therefore aims at the
+    # BODY's share and the close appends its own bars on top, so the piece comes out at
+    # exactly N. Aiming the walk at N instead would produce N + close.span_bars --
+    # between N + 5 and N + 26 bars -- so `--bars 32` would silently mean something
+    # between 37 and 58.
+    #
+    # It is a brief-level property so every planning seam of a device_schedule model
+    # (body_bars, plan_spine, build_spans) reads the SAME target and the
+    # length-targeted walk is deterministic (A005); None -> the length is the model's
+    # own, derived or drawn.
+    if total_bars is not None:
+        close: ClosePlan = plan_close_length(seed=brief.seed, shape=load_close_shape())
+        body_request: int = total_bars - close.span_bars
+        assert body_request >= MIN_BODY_BARS, (
+            f"--bars {total_bars} leaves a body of {body_request} once the "
+            f"{close.span_bars}-bar close is taken off, below MIN_BODY_BARS "
+            f"({MIN_BODY_BARS})"
+        )
+        brief = dataclasses.replace(brief, schedule_bars=body_request)
+    else:
+        brief = dataclasses.replace(brief, schedule_bars=None)
 
     plan: FormalPlan = formal_planner.plan(
         brief=brief,
         pair=pair,
         scoring=scoring,
         tension_curve=curve,
-        total_bars=total_bars,
         tracer=tracer,
         model=model,
     )

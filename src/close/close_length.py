@@ -1,7 +1,9 @@
 """How long the close is: a free per-piece draw, conditioned on nothing (S5.3).
 
-Empirical quantiles, not a fitted curve (R4b): p10 = 1 and 42% of the mass sitting at 1
-mean a Beta or a copula is wrong at the low end.
+Empirical quantiles, not a fitted curve (R4b): p10 = 1 and **62.4%** of the mass sitting at
+1 mean a Beta or a copula is wrong at the low end. The retired 752-movement population put
+that at 42% (`close_statistics`); re-based on 433 it is stronger, and the one-bar departure
+is the ORDINARY case rather than the low tail.
 """
 from dataclasses import dataclass
 

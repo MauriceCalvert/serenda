@@ -1,5 +1,12 @@
 """Tests for the FormalPlan assembler: key/arc/cadence/entry planners,
-the runtime invariant mirror of formal_plan.als, and the tracer."""
+the runtime invariant mirror of formal_plan.als, and the tracer.
+
+`_make_brief` constructs a `ResolvedBrief` directly and never resolves
+`data/genres/`, so the genre is an opaque LABEL here and `_GENRE` is a placeholder
+(M010: no code hard-codes a genre). Where a test needs the length geometry it asks
+`_genre_length_bounds` for it rather than indexing a genre-keyed table by hand --
+roster-independent, and a better assertion besides.
+"""
 
 from fractions import Fraction
 from pathlib import Path
@@ -31,6 +38,10 @@ from planner.key_planner import (
     tonic_midi_class,
 )
 from tracer import Fault, get_tracer, reset_tracer, set_trace_enabled
+
+# An opaque label. `_make_brief` never resolves `data/genres/`, so any string serves and
+# naming a real genre would pin this file to a roster it does not consult (M010).
+_GENRE: str = "placeholder_genre"
 
 
 TEMPLATES: Path = _ROOT / "data" / "cadences" / "templates.yaml"
@@ -83,7 +94,7 @@ def _make_pair() -> GeneratedSubjectPair:
 
 def _make_brief(**overrides) -> ResolvedBrief:
     defaults: dict = dict(
-        genre="invention",
+        genre=_GENRE,
         affect="Freude",
         mode="major",
         home_key="C",
@@ -546,14 +557,38 @@ def _plan() -> FormalPlan:
     )
 
 
+def check_a_form_with_no_geometry_is_rejected() -> None:
+    """The "no third state" gate, at the granularity the 2026-08-06 ruling moved it to.
+
+    It replaces `genre_length_test`'s `check_a_genre_in_neither_route_is_rejected`, which
+    went with the assert it covered: the authored route resolves through TWO tables, so
+    the question is whether the FORM declares a geometry, never whether the GENRE tunes
+    one. An unknown genre is legal -- it takes the form's default -- and an unknown form
+    is not, because nothing is left to default to.
+    """
+    with pytest.raises(AssertionError, match="no default bar geometry"):
+        formal_planner._genre_length_bounds(genre=_GENRE, form="not_a_form")
+
+
+def check_an_untuned_genre_takes_its_forms_default() -> None:
+    """The other half: the gate is on the form, so a genre absent from both tuned tables
+    resolves rather than throwing."""
+    form: str = _make_brief().composition_model
+    assert _GENRE not in formal_planner.GENRE_BARS_RANGE
+    got = formal_planner._genre_length_bounds(genre=_GENRE, form=form)
+    assert got == (formal_planner._FORM_DEFAULT_MIN_BARS[form],
+                   formal_planner._FORM_DEFAULT_BARS_RANGE[form])
+
+
 def check_plan_returns_validated_formal_plan() -> None:
     plan = _plan()
     assert plan.coverage_validated is True
-    assert plan.genre == "invention"
+    assert plan.genre == _GENRE
     assert plan.voice_count == 2
     # Seed-aware form (v1.3 item 1): bars drawn from the genre range,
     # deterministic per seed.
-    lo, hi = formal_planner.GENRE_BARS_RANGE["invention"]
+    _min, (lo, hi) = formal_planner._genre_length_bounds(
+        genre=_GENRE, form=_make_brief().composition_model)
     assert lo <= plan.total_bars <= hi
     assert _plan().total_bars == plan.total_bars  # same seed, same form
     assert len(plan.entries) >= 2
@@ -604,8 +639,16 @@ def check_validate_invariants_rejects_gap() -> None:
         )
 
 
-def check_validate_invariants_rejects_short_total() -> None:
-    with pytest.raises(ValueError, match="below the invention minimum"):
+def check_plan_no_longer_takes_a_pinned_total() -> None:
+    """Length is an OUTPUT: `plan` derives or draws the BODY and takes no total (S4.3).
+
+    This replaces `check_validate_invariants_rejects_short_total`, whose contract moved
+    in two directions at once: `--bars` became a driver-level REQUEST guarded there
+    against MIN_BODY_BARS (S4.4), and the per-genre minimum became a statement about the
+    length the PIECE will have, so it moved to the post-close gate (S4.3 step 6). The
+    close-independent body floor is witnessed in `genre_length_test` on both draw routes.
+    """
+    with pytest.raises(TypeError, match="total_bars"):
         formal_planner.plan(
             brief=_make_brief(),
             pair=_make_pair(),
@@ -624,7 +667,7 @@ def check_tracer_disabled_by_default(tmp_path: Path) -> None:
     reset_tracer()
     set_trace_enabled(False)
     t = get_tracer()
-    t.start(genre="invention", affect="Freude", key="C", output_dir=tmp_path)
+    t.start(genre=_GENRE, affect="Freude", key="C", output_dir=tmp_path)
     assert t.write(tmp_path) is None
     assert list(tmp_path.iterdir()) == []
 
@@ -632,7 +675,7 @@ def check_tracer_disabled_by_default(tmp_path: Path) -> None:
 def check_tracer_plan_and_write(tmp_path: Path) -> None:
     set_trace_enabled(True)
     t = reset_tracer()
-    t.start(genre="invention", affect="Freude", key="C", output_dir=tmp_path)
+    t.start(genre=_GENRE, affect="Freude", key="C", output_dir=tmp_path)
     plan = _plan()
     t.trace_plan(plan=plan, affect="Freude", tempo=96)
     out = t.get_output()
