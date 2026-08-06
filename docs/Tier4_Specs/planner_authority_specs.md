@@ -835,14 +835,72 @@ _LENGTH_DEBT_MODELS: frozenset[str] = frozenset({
 })
 ```
 
-`formal_planner.plan` asserts `brief.composition_model in _LENGTH_DEBT_MODELS or
-hasattr(type(model), "body_bars")`, with a message naming the model and both routes. This is an
+### 4.2a The length authority is the (model, IDIOM) pair, not the model
+
+**A model may delegate its length, and one does.** `data/genres/fortspinnung.yaml` is
+`form: figuration` + `idiom: fortspinnung`, so `--genre fortspinnung` resolves to the **figuration**
+model — which case (c) above puts in the debt set. But `FigurationModel.resolve_total_bars`
+(`figuration.py:293`) delegates through `_idiom_delegate`, and
+`FortspinnungModel.resolve_total_bars` returns `emergent_total_bars(brief)`, ignoring `requested`
+entirely, under **operator ruling 2026-07-06: fortspinnung has a natural N bars and ignores
+total_bars.** Deleting `resolve_total_bars` without carrying that delegation forward drops
+`--genre fortspinnung` onto `draw_debt_body_bars` — a seed-drawn length over a tour whose length is
+emergent, which is precisely the padded empty tail the 2026-07-06 ruling exists to prevent.
+
+One model, two length ontologies keyed on idiom: `figuration` + `fortspinnung` is case (a),
+`figuration` + `broken_chord` (the prelude) is case (c). An enumeration of MODEL names cannot say
+that. So classification happens on the **length authority**, resolved first:
+
+```python
+# src/composition_model/base.py, on CompositionModel
+def length_authority(self, *, brief: ResolvedBrief) -> "CompositionModel":
+    """The model whose length derivation governs. Itself, unless it delegates."""
+    return self
+
+# src/composition_model/figuration.py, on FigurationModel
+def length_authority(self, *, brief: ResolvedBrief) -> CompositionModel:
+    delegate = self._idiom_delegate(brief.idiom)
+    return delegate if delegate is not None else self
+```
+
+`figuration` **stays in `_LENGTH_DEBT_MODELS`** and that is now correct rather than merely
+convenient: for `broken_chord` it genuinely is debt. For `fortspinnung` the authority is
+`FortspinnungModel`, which is case (a), and its `body_bars` is the move §4.2 already promised —
+`emergent_total_bars` is the derivation, already written, already ruled, already the single source
+every fortspinnung seam reads.
+
+**The assertion, and why the obvious form of it can never fail.**
+`hasattr(type(model), "body_bars")` is **vacuously true for every model**, because §4.2 declares
+`body_bars` abstract ON `CompositionModel` — so the attribute exists on every subclass whether or not
+it is implemented, and `A or True` is `True`. It is the same tautology shape as §4.7's second
+assertion, and it would have made this whole check decorative. The discriminator is whether the class
+OVERRIDES it:
+
+```python
+authority = model.length_authority(brief=brief)
+derives: bool = type(authority).body_bars is not CompositionModel.body_bars
+assert derives or authority_name in _LENGTH_DEBT_MODELS, <both routes, and the idiom>
+```
+
+with a message naming the model, the idiom, the resolved authority and both routes. This is an
 explicit, shrinking, enumerated debt with the conversion step named — not a silent degradation
 (L021) and not a parked limitation (D014).
 
 `resolve_total_bars` is **deleted** from the `CompositionModel` protocol and from every override.
-`driver.py:216` (`total_bars = model.resolve_total_bars(...)`) is deleted with it: a model in (a)
-answers through `body_bars`, and a model in (c) reaches the surviving draw branch of §4.3.
+`driver.py:216` (`total_bars = model.resolve_total_bars(...)`) is deleted with it: an authority in (a)
+answers through `body_bars`, and one in (c) reaches the surviving draw branch of §4.3.
+
+**Two overrides carry behaviour that the deletion would otherwise drop silently, and both are named
+here so neither is discovered in a compose.** The first is fortspinnung's, which §4.2a resolves. The
+second is `prelude_derivation.resolve_total_bars` (`prelude_derivation.py:106`), which returns
+`_DERIVATION_DEFAULT_BARS = 40` whenever nothing is requested. That is not a derivation — it is one
+authored constant, so every `prelude_derivation` piece is 40 bars at every seed. Deleting it moves the
+model onto the debt draw, which **changes the length of every piece that model composes**, and the
+change is an improvement rather than a regression: a fixed length for all seeds is exactly what the
+seed-variance ruling forbids, and the drawn length is per-seed and, once the genre is mined, corpus-
+backed (§4.3b). It is called out because it is a real output change with no ruling attached, it
+lands with step 2's confirming compose, and `_DERIVATION_DEFAULT_BARS` is deleted with the method —
+leaving it behind would be a magic length with no reader (L002).
 
 ### 4.3 The planner's new order
 
@@ -867,11 +925,13 @@ follows.
    drawn-once-and-stamped pattern `AriosoPlan` follows. `CloseShape` is the corpus-wide file, **not**
    the step-4 slice artefact, so step 2 needs nothing from step 4 and the build order stays as the
    design has it.
-3. The body length, by exactly one of the two routes of §4.2, with no third state:
-   * `body: int = model.body_bars(brief=brief)` when the model implements it;
+3. The body length, by exactly one of the two routes of §4.2, with no third state, decided on the
+   **length authority** (§4.2a) and never on `brief.composition_model` alone:
+   * `authority = model.length_authority(brief=brief)`;
+   * `body: int = authority.body_bars(brief=brief)` when `type(authority)` OVERRIDES `body_bars`;
    * `body: int = draw_debt_body_bars(genre=genre, seed=brief.seed, close=close,
-     lengths=load_genre_lengths(), bars_range=bars_range)` (§4.3b) when
-     `brief.composition_model in _LENGTH_DEBT_MODELS`.
+     lengths=load_genre_lengths(), bars_range=bars_range, authored=GENRE_BARS_RANGE)` (§4.3b)
+     otherwise, the authority then being in `_LENGTH_DEBT_MODELS`.
 4. `assert body >= MIN_BODY_BARS`, naming the model and the floor.
 5. `bars: int = body` — **the plan's `total_bars` is the BODY's length.** The close's bars do not exist
    yet and reserving them here would be the very carve-out step 2 removes. `close.span_bars` enters the
