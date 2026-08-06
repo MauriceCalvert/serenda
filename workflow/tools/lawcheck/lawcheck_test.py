@@ -354,6 +354,20 @@ def check_a009_answers_the_same_for_both_path_spellings() -> None:
         assert [v.law for v in check_a009.check(path=spelling, source=illegal)] == ["A009"]
 
 
+def check_a009_reads_the_layer_from_the_package_not_from_any_segment() -> None:
+    """`publisher.planner.x` is the publisher's own module, not serenda's planner LAYER.
+
+    The falsifier for front-anchoring `_layer_of`: when it scanned every segment it found
+    `planner` at depth 2, made the edge (executor, planner), and reported a violation on
+    a legal import. `publisher` is deliberately neither a LAYER_MAP key nor an upstream
+    package, so rule 2 stays out of it and rule 1 is the only thing under test.
+    """
+    assert check_a009.check(path="src/entry/x.py", source="import publisher.planner.x\n") == []
+    # ...and the edge it must still catch, where `planner` IS the package.
+    vs = check_a009.check(path="src/entry/x.py", source="import planner.formal_planner\n")
+    assert [v.law for v in vs] == ["A009"], vs
+
+
 def check_a010_and_l016_agree_across_path_spellings() -> None:
     """The consequence fixture: the laws, not just the helper.
 

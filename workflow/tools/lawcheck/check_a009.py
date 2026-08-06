@@ -18,15 +18,27 @@ engine's sys.path, which is what finding #0196 decided to keep true. That guaran
 exactly what one shared import root dissolves, so the layout's promise is restated
 here as a rule that can actually fail.
 
-Package identity is read from a path PREFIX, never from "does this segment appear
-anywhere in the path": `vendor/barok/diatonic/analysis/` is vendored third-party code,
-not the analysis harness. The pre-collapse aliases (gestures -> corpus, source ->
-vendor, ...) were carried while the move was in flight and dropped once it landed.
+Identity -- package AND layer -- is read from a PREFIX, never from "does this segment
+appear anywhere": `vendor/barok/diatonic/analysis/` is vendored third-party code, not the
+analysis harness, and by the same argument `publisher.planner.x` is the publisher's own
+planner module, not serenda's planner LAYER. Both `_package_of` and `_layer_of` anchor at
+the front, and `_layer_of` goes THROUGH `_package_of` so there is one rule rather than
+two. The pre-collapse aliases (gestures -> corpus, source -> vendor, ...) were carried
+while the move was in flight and dropped once it landed.
 
 A prefix rule needs the path to START where it thinks it does, so the path goes through
 `pathroot.relative_segments` first -- the same helper A010, L016 and M008 read, so all
 four agree on where the boundaries are (A007). Only the PATH is relativised; imported
 module names keep `_segments`, which also splits dotted names.
+
+Two things measured 2026-08-06 when `_layer_of` was front-anchored, recorded because the
+commit that preceded it claimed something FALSE and a commit message cannot be corrected
+in place. (1) There is no "checkout under a directory named theory/planner" hazard: the
+relativisation above strips the repo root, so an ancestor directory never reaches either
+function. (2) Front-anchoring `_layer_of` changed NO verdict on this tree -- A009 totalled
+0 both ways, and the only three files whose layer label moved (`tools/exordium/*.py`,
+infra -> None) are not rejected importers under either label. It was a
+principle-consistency fix and a trap removed, not a live defect repaired.
 
 A malformed source raises SyntaxError from ast.parse; that unrecoverable input
 error propagates (L001/D015), no try-catch here.
@@ -73,11 +85,16 @@ def _segments(text: str) -> list[str]:
 
 
 def _layer_of(*, segments: list[str]) -> str | None:
-    """First path/module segment that names a known layer, else None."""
-    for part in segments:
-        if part in LAYER_MAP:
-            return LAYER_MAP[part]
-    return None
+    """The layer of the package *segments* names, or None when it names no layer.
+
+    Front-anchored THROUGH `_package_of`, so layers and packages share ONE anchoring
+    rule. It used to scan every segment for a LAYER_MAP name, which is the "does this
+    appear anywhere" read the module docstring disavows for packages -- and the argument
+    is the same for layers: `publisher.planner.x` is the publisher's own planner module,
+    not serenda's planner LAYER, and `vendor.barok.theory.x` is third-party code, not
+    infra.
+    """
+    return LAYER_MAP.get(_package_of(segments=segments))
 
 
 def _package_of(*, segments: list[str]) -> str | None:
