@@ -27,6 +27,7 @@ import check_no_try
 import gitdate
 import lawcheck_run
 import mainguard
+import pathroot
 from violation import Violation
 
 
@@ -313,6 +314,44 @@ def check_a010_and_l016_agree_on_what_a_main_guard_is() -> None:
     assert mainguard.main_guard_span(ast.parse(src)) is not None
     assert check_no_print.check(path="src/x.py", source=src) == []
     assert [v.law for v in check_a010.check(path="src/x.py", source=src)] == ["A010"]
+
+
+# ---- pathroot: the boundary A010, L016 and M008 all read ---------------------
+# Untested until 2026-08-06, which is how it came to answer an absolute path with
+# its DRIVE letter. A010 asks `!= "src"` and so exempted everything; L016 asks
+# `== "tools"` and so called every entry-point script library code. Same tree,
+# same laws, two verdicts, decided by how the caller spelled the path.
+
+def check_pathroot_answers_the_same_for_both_spellings_of_one_path() -> None:
+    root = _repo_root()
+    for top in ("src", "tools", "tests", "workflow"):
+        absolute = str(root / top / "sub" / "x.py")
+        assert pathroot.first_segment(path=absolute) == top, absolute
+        assert pathroot.first_segment(path=f"{top}/sub/x.py") == top
+        assert pathroot.first_segment(path=f"{top}\\sub\\x.py") == top
+
+
+def check_pathroot_is_front_anchored_and_leaves_outside_paths_alone() -> None:
+    """The module's own stated property, and the one case it must NOT relativise."""
+    assert pathroot.first_segment(path="tools/vendorsrc/src/x.py") == "tools"
+    assert pathroot.first_segment(path="src/vendor/barok/tools/x.py") == "src"
+    assert pathroot.first_segment(path="C:/elsewhere/tools/x.py") == "C:"
+    assert pathroot.first_segment(path="") == ""
+
+
+def check_a010_and_l016_agree_across_path_spellings() -> None:
+    """The consequence fixture: the laws, not just the helper.
+
+    Before the fix the absolute spelling returned [] from A010 -- a real violation
+    silently exempt -- while the repo-relative spelling reported it.
+    """
+    src = 'if __name__ == "__main__":\n    print("hi")\n'
+    absolute = str(_repo_root() / "src" / "x.py")
+    assert [v.law for v in check_a010.check(path=absolute, source=src)] == ["A010"]
+    assert [v.law for v in check_a010.check(path="src/x.py", source=src)] == ["A010"]
+    entry = str(_repo_root() / "tools" / "x.py")
+    assert check_no_print.check(path=entry, source=src) == []
+    assert check_no_print.check(path="tools/x.py", source=src) == []
 
 
 # ---- M008: SLOC (new files only) --------------------------------------------
