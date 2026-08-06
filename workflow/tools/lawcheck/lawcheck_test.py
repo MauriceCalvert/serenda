@@ -339,6 +339,21 @@ def check_pathroot_is_front_anchored_and_leaves_outside_paths_alone() -> None:
     assert pathroot.first_segment(path="") == ""
 
 
+def check_a009_answers_the_same_for_both_path_spellings() -> None:
+    """A009 reads package identity from a path PREFIX, so the prefix must be real.
+
+    `_package_of` strips a leading `src`; an absolute path has none, so every file's
+    package resolved to its DRIVE letter, matched no _UPSTREAM_IMPORTERS entry, and
+    every import of analysis/corpus/vendor was reported. 787 against 0 on one tree.
+    """
+    legal = "import analysis.io.paths\n"
+    for spelling in (str(_repo_root() / "src" / "analysis" / "x.py"), "src/analysis/x.py"):
+        assert check_a009.check(path=spelling, source=legal) == [], spelling
+    illegal = "import analysis.io.paths\n"
+    for spelling in (str(_repo_root() / "src" / "planner" / "x.py"), "src/planner/x.py"):
+        assert [v.law for v in check_a009.check(path=spelling, source=illegal)] == ["A009"]
+
+
 def check_a010_and_l016_agree_across_path_spellings() -> None:
     """The consequence fixture: the laws, not just the helper.
 

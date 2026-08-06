@@ -23,11 +23,17 @@ anywhere in the path": `vendor/barok/diatonic/analysis/` is vendored third-party
 not the analysis harness. The pre-collapse aliases (gestures -> corpus, source ->
 vendor, ...) were carried while the move was in flight and dropped once it landed.
 
+A prefix rule needs the path to START where it thinks it does, so the path goes through
+`pathroot.relative_segments` first -- the same helper A010, L016 and M008 read, so all
+four agree on where the boundaries are (A007). Only the PATH is relativised; imported
+module names keep `_segments`, which also splits dotted names.
+
 A malformed source raises SyntaxError from ast.parse; that unrecoverable input
 error propagates (L001/D015), no try-catch here.
 """
 import ast
 
+import pathroot
 from violation import Violation
 
 _LAW = "A009"
@@ -119,7 +125,12 @@ def _upstream_violation(*, path: str, line: int, name: str, package: str | None)
 
 def check(*, path: str, source: str) -> list[Violation]:
     """One violation per import crossing a rejected layer edge or an upstream boundary."""
-    segs = _segments(path)
+    # The PATH is relativised (pathroot), the imported MODULE NAMES are not: `_package_of`
+    # anchors on a leading `src`, and an absolute path never has one -- so every file's
+    # package resolved to its drive letter, matching no _UPSTREAM_IMPORTERS entry, and
+    # every import of analysis/corpus/vendor became a violation. Measured 2026-08-06:
+    # 787 by absolute path against 0 by repo-relative, on the same tree.
+    segs = pathroot.relative_segments(path=path)
     importer = _layer_of(segments=segs)
     package = _package_of(segments=segs)
     out: list[Violation] = []

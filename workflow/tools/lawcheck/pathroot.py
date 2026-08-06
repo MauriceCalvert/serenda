@@ -39,11 +39,11 @@ from pathlib import Path
 _ROOT: Path = Path(__file__).resolve().parents[3]
 
 
-def first_segment(*, path: str) -> str:
-    """The leading REPO-RELATIVE path component, both separators accepted, '' if empty.
+def relative_segments(*, path: str) -> list[str]:
+    """*path*'s components, repo-relative, both separators accepted, [] if empty.
 
     Absolute and repo-relative spellings of the same file answer identically; an
-    absolute path outside the repo keeps its own leading component.
+    absolute path outside the repo keeps its own components.
     """
     slashed: str = path.replace("\\", "/")
     candidate: Path = Path(slashed)
@@ -52,5 +52,10 @@ def first_segment(*, path: str) -> str:
     # string, because Path("") is Path("."), and as_posix() would turn the empty path into
     # a "." segment -- a quiet change of answer for a caller that passed nothing.
     text: str = candidate.relative_to(_ROOT).as_posix() if inside else slashed
-    segments: list[str] = [part for part in text.split("/") if part]
+    return [part for part in text.split("/") if part]
+
+
+def first_segment(*, path: str) -> str:
+    """The leading REPO-RELATIVE path component, or '' for an empty path."""
+    segments: list[str] = relative_segments(path=path)
     return segments[0] if segments else ""
