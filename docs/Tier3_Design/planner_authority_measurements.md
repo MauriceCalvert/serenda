@@ -67,9 +67,167 @@ measuring the wrong thing.
 
 ## 2 · The close — length and shape
 
-Measured 2026-08-05 on **752 movements** with a resolvable final cadence. The close's extent is
-defined off the harmony, not assumed: the terminal run of non-tonic-function bars before the final
-cadence bar — the last time the piece leaves home and does not come back.
+The close's extent is defined off the harmony, not assumed: the terminal run of non-tonic-function
+bars before the final cadence bar — the last time the piece leaves home and does not come back.
+
+> ### The selection criterion — AUTHORED 2026-08-06, operator-approved (#0283)
+>
+> **A movement is in the close population when all three hold:**
+>
+> 1. it has a **`tHarmony` reading**;
+> 2. its **final cadence type is not `unknown`**;
+> 3. it **has bar numbers**.
+>
+> **Each conjunct is forced by the measurement itself**, and that is the whole of the argument for
+> it: without harmony there are no non-tonic-function bars to find, without a known cadence type
+> there is no cadence bar to measure back from, and without bar numbers there is no run to count.
+> **No conjunct was chosen to reach a population size.** This is a decision recorded before the
+> mine, not a filter recovered after it.
+>
+> Deliberately **kept**: plagal, half and Phrygian closes. Restricting to PAC+IAC gives 974 and would
+> contradict the operator's 2026-07-21 ruling that the final close may be **any distinctly audible
+> cadence**, so a population that excluded them would be measuring a narrower thing than the engine
+> is allowed to produce.
+>
+> **Why this section needed a criterion at all.** It previously read "measured on **752 movements**
+> with a resolvable final cadence" and never defined *resolvable*. The word appeared twice in the
+> tree, both times as the claim itself; no filter over `canonical.db` reproduces 752 (`is_final`
+> gives 1221; with a `tHarmony` reading and a known type, 1016; PAC+IAC, 974). A population without
+> its selection rule is a number, not a measurement — and this section's own preamble promises "its
+> population and its confidence".
+>
+> ### The extent rule — a SECOND authored decision, found 2026-08-06 while writing the mine
+>
+> The population criterion above is not sufficient to run the mine, and discovering that is the
+> reason this box exists. `tHarmony` is `(movement, onset REAL, span REAL, …, function TEXT)` —
+> **it is beat-aligned and has no `bar` column.** So "the terminal run of non-tonic-function *bars*"
+> rests on two rules that were never recorded, and each of them moves every measured close length:
+>
+> **(i) Onset → bar.** `tHarmony.onset` is an offset from the movement's own start; bars come from
+> `tNote.bar`. The mapping is by the movement's own bar length, and a numerator-1 signature is an
+> anacrusis marker, never a metre.
+>
+> **(ii) A bar's function, when it holds several harmonies. FIRST AUTHORED as: a bar is
+> non-tonic-function when NO `tHarmony` row in it has `function` = tonic** — any tonic contact makes
+> the bar tonic. The reasoning was this section's own sentence, that the close is *"the last time the
+> piece leaves home and does not come back"*, under which any tonic contact is coming back.
+>
+> **MEASURED AND REFUTED, 2026-08-06, on the first run of `tools/mine_close_shape.py`.** It is not a
+> different-but-valid population; it is degenerate:
+>
+> | | this rule | published (752) |
+> |---|---|---|
+> | population | **306** of 1021 candidates | 752 |
+> | median / mean | **1** / 1.43 | 2 / 2.44 |
+> | max | **6** | 22 |
+> | mass at 1 bar | **0.712** | 0.423 |
+> | movements with NO close at all | **710 (70%)** | — |
+>
+> **The mechanism, measured rather than supposed** (200-movement sample): harmony is segmented at
+> **2.22 spans per bar**, and `function = tonic` is **41.5%** of all spans, so **67.5% of bars
+> contain at least one tonic**. A bar being non-tonic is then near a coin flip and a *run* of them is
+> geometrically short by construction — `(1 − 0.415) ** 2.22 ≈ 0.32` predicts the observed 32.5%
+> non-tonic bars almost exactly. **The statistic measures chord-segmentation granularity, not
+> harmonic departure.** The prose argument was sound in isolation and wrong as a measurement rule: it
+> never asked how many chords a bar holds.
+>
+> Recorded rather than quietly replaced, because the next reader will otherwise re-propose it from
+> the same sentence. **Do not re-derive the strict rule from §2's prose.**
+>
+> **The replacement must be chosen on musical grounds, never by which one reproduces 752.** Fitting a
+> rule to a target population is the exact defect #0283 exists to prevent, and it would be worse here
+> than the original sin, because it would be committed knowingly.
+>
+> ### (ii, second authoring) THE PREVAILING HARMONY — operator-approved 2026-08-06
+>
+> **A bar's function is whichever function holds the most total span within that bar; the bar is
+> non-tonic-function when that winner is not `tonic`.** This is what a musician means by "this bar is
+> dominant" — the bar's centre of gravity — and, unlike the refuted rule, it is insensitive to how
+> finely the chord tracker segmented, which is precisely the sensitivity that broke the first attempt.
+>
+> Two sub-decisions, stated here because leaving them in the code is how the first rule failed:
+>
+> * **A span is attributed wholly to the bar it STARTS in**, matching how the corpus itself bars
+>   harmony — `interpret_harmony.py:111` sets the span's bar from its start offset. Clipping spans at
+>   bar lines would invent a second convention alongside the builder's.
+> * **On an exact tie, the bar is TONIC.** A bar holding as much home as away has not left, so the tie
+>   resolves toward home. This keeps the conservative spirit of the refuted rule at the one place it
+>   costs nothing, and it makes the rule deterministic — a tie broken arbitrarily would make the mine
+>   non-reproducible, which is this finding's whole subject.
+>
+> Rules (1) and (3) are unchanged: the population criterion stands, and a zero-length run still means
+> the movement has no close and leaves the population. **Written before the re-run. Whatever the
+> numbers are, they are the numbers.**
+>
+> ### THE MEASUREMENT — 2026-08-06, reproducible, and it does not resemble the 752 figures
+>
+> `python tools/mine_close_shape.py` over `canonical.db`, 1021 candidates, 0 duplicates, 5 dropped
+> for carrying no harmony, 583 dropped for having no close:
+>
+> | | measured | old, unreproducible |
+> |---|---|---|
+> | population | **433** | 752 |
+> | median | **1** | 2 |
+> | mean (sd) | **1.67 (1.20)** | 2.44 (2.03) |
+> | p10 / p25 / p50 / p75 | 1 / 1 / 1 / 2 | 1 / 1 / 2 / 3 |
+> | p90 / p95 / p99 | 3 / 4 / 5 | 5 / 6 / 10 |
+> | min / max | **1 / 15** | 1 / 22 |
+> | mass at 1 | **0.624** | 0.423 |
+>
+> Moving from the refuted rule to this one shifted every figure toward the published shape — max 6 to
+> 15, population 306 to 433, mean 1.43 to 1.67 — **and did not arrive at it.** The predicted median of
+> 2 and mass-at-1 near 0.5 were both wrong; it is 1 and 0.624.
+>
+> **These are the figures the design must use.** `CLOSE_LENGTH_MAX` is **15**, not 22, and the single-
+> bar close is the common case at 62%, not the 42% minority the design was written against — so
+> §5.2's template invariant at `close.bars = 1` is the ordinary path, not an edge.
+>
+> **The open question this leaves is a DEFINITION question, not a mining one.** 57% of qualifying
+> movements have no close under "the terminal run of non-tonic-function bars". Either that is a true
+> fact about Bach's final bars — the tonic is regained early and the cadence is approached from home
+> — or close-as-non-tonic-run is the wrong instrument for what §2 wants to measure. Deciding that is
+> a change to §2's definition of the close, which is out of scope for a mine that was asked to make
+> the existing definition reproducible. It is now reproducible.
+>
+> ### `dominant_upper` — the second measurement, and its five authored rules
+>
+> **What it is for**: the engine writes unison/octave over the cadential dominant 5 times out of 5,
+> against a corpus share the old measurement put at 0.065. This distribution is what diversifies it.
+> It is a *separate* measurement from the length, over a *narrower* population, and it was absent
+> from the first staged artefact rather than invented — `parse_close_shape` correctly refuses a file
+> without it.
+>
+> **All five written before the mine ran.**
+>
+> **(a) Population.** Movements already in the close population that have **exactly two actuators**.
+> A two-voice reading is what the interval means; a three-voice texture has no single "upper".
+>
+> **(b) The moment: the LAST dominant-function harmony beginning before the final cadence bar** —
+> the cadential dominant the close resolves from. One interval per movement, not one per dominant:
+> §5.3 says "the interval sounding over the dominant bass at the close", singular. A movement whose
+> close contains no dominant-function harmony is excluded and counted.
+>
+> **(c) Which notes sound there — by LAST ONSET, not by duration.** For each actuator, the sounding
+> pitch is that of its last note with `Offset <= t`. This is deliberate: `tNote.Duration` is an
+> inter-onset interval, and a held note in a polyphonic stream carries a *truncated* IOI, so a
+> `[Offset, Offset+Duration)` containment test would silently under-report exactly the sustained
+> voices a cadence is made of. The last-onset reading is immune to it. A voice whose last onset is
+> more than one bar before `t` is treated as silent, and the movement is excluded and counted.
+>
+> **(d) Bass is the LOWER SOUNDING PITCH, never the lower actuator ordinal.** `tActuator.ordinal` is
+> MIDI order and not register — a rule the corpus states in as many words — so the interval is taken
+> between the two pitches found, low to high.
+>
+> **(e) An interval with no name is EXCLUDED and REPORTED, never coerced.** `CLOSE_INTERVALS` has
+> nine names and no entry for 1, 2 or 6 semitones, so a second or a tritone over the bass cannot be
+> emitted. Mapping it to a neighbour would be an L021 fallback and would corrupt the very
+> distribution the draw reads. The mine counts them separately; **if the count is material, extending
+> `CLOSE_INTERVALS` is a ruling to be made explicitly, not a mine's decision.**
+>
+> **Everything below this box is the OLD, unreproducible 752 population and is superseded on
+> re-mine.** It is left in place only so the re-derived figures can be compared against what the
+> design was built on. `tools/mine_close_shape.py` regenerates it from the two rules above; the
+> expected population is ~1016, and **the statistics will move.**
 
 **Length is a free per-piece draw. Nothing predicts it.**
 
@@ -84,16 +242,46 @@ cadence bar — the last time the piece leaves home and does not come back.
 **42% of movements close in a single bar** (318 of 752), 24% in two, 14% in three. Genre barely
 moves it — medians run 1.0 to 3.0 across 22 genres.
 
-| predictor | Spearman ρ | p |
-|---|---|---|
-| total bars | +0.047 | 0.20 |
-| key areas | +0.007 | 0.86 |
-| density | +0.019 | 0.61 |
-| note count | +0.043 | 0.24 |
+**RE-BASED 2026-08-06 onto the 433-movement population.** Spearman ρ over average ranks, p by normal
+approximation (n = 433), from `tools/mine_close_shape.py`.
 
-**And it is not a proportion.** Close-as-share-of-piece against total bars: **ρ = −0.658,
-p = 2.2e-94**. Longer pieces have proportionally *shorter* closes. This is the measured kill on
-reserving a percentage.
+| predictor | Spearman ρ | p | was (752) |
+|---|---|---|---|
+| total bars | **−0.044** | 0.365 | +0.047 |
+| key areas | **+0.008** | 0.86 | +0.007 |
+| density | **−0.100** | 0.039 | +0.019 |
+| note count | **−0.107** | 0.026 | +0.043 |
+
+**"Nothing predicts it" survives, but by less than it did, and the honest reading needs stating.**
+Note count and density are now nominally significant at α = 0.05 and both exceed |ρ| = 0.10 — where
+the old figures had all four inside ±0.05. **Four tests were run, so the Bonferroni threshold is
+0.0125 and neither survives it**; that is what keeps the claim standing. Every sign also flipped from
+positive to negative, which is what one expects when the population and the extent rule both changed
+— the two sets of figures are not measuring the same thing and should not be read as a drift.
+
+### "Not a proportion" — the ρ = −0.658 evidence is an ARTEFACT, and the claim survives without it
+
+Re-based, close-as-share against total bars is **ρ = −0.859**, apparently far stronger than the old
+−0.658. **It is worth nothing.** `share = close / bars` is being correlated against `bars`, so the
+divisor appears on both sides and forces a negative result whether or not any relationship exists.
+
+Tested rather than argued, by an i.i.d. shuffle null (200 resamples, close lengths shuffled against
+bar counts so any real dependence is destroyed while the arithmetic coupling is not):
+
+| | ρ |
+|---|---|
+| observed | **−0.859** |
+| shuffled null, median | −0.846 |
+| shuffled null, 2.5 / 97.5 pct | −0.864 / −0.826 |
+
+**The observed value sits inside its own null.** It carries no information about Bach, and the same
+was almost certainly true of the −0.658.
+
+**The design conclusion is unchanged and the reasoning must be restated, not the number re-quoted.**
+Reserving a percentage of the piece for the close is wrong *because close length is independent of
+total bars* (ρ = −0.044, p = 0.365) — a length-proportional reserve would scale something that does
+not scale. The share correlation is a restatement of that independence in a form that looks like
+extra evidence and is not. **Do not cite it as the kill.**
 
 ---
 
@@ -261,3 +449,214 @@ Full site list: the workflow dumps at `D:\downloads\wf_inventory_dump.txt` (sess
   to a single movement and deletes three dance movements in four;
 * `tHarmony.onset`/`span` and `vNoteStrict.Offset` share one movement-relative whole-note
   coordinate (verified); `vNoteStrict.onset_tick` is file-absolute.
+
+---
+
+## 8 · Chord QUALITY — the measurement the campaign never took (#0290)
+
+Measured 2026-08-06 over the **prelude slice: 126 movements, 13,779 `tHarmony` chords**.
+
+**Why it did not exist before.** Every harmonic measurement the tree owns is quality-blind by
+construction: **A2** asked for *function* (T/PD/D), **A3** and `ROOT_MOTION_TARGET` for *root-motion
+class* (step/third/fifth/same). A function histogram cannot separate a diatonic `ii` from an applied
+`V/V`; root motion cannot separate `C -> Dm` from `C -> D`. We measured how the roots move, twice, at
+length, and never what sits on them. `quality` is a closed set of eight values naming the chord's
+interval structure — corpus-wide: `dom7` 23.2%, `major` 18.5%, `minor7` 16.6%, `minor` 14.6%,
+`major7` 13.8%, `halfdim7` 6.7%, `diminished` 6.6%, `dim7` 0.002%.
+
+**60.3% of Bach's harmony is seventh chords. Plain triads are 33.1%.** Our figuration prelude emits
+`I IV V ii vi` — five plain triads, one quality per degree.
+
+### 8.1 Quality by degree — MAJOR keys (7,357 chords)
+
+| degree | n | dom7 | major | minor7 | major7 | minor | dim | halfdim7 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1822 | .264 | **.440** | .017 | .224 | .049 | .005 | .001 |
+| 2 | 970 | .202 | .048 | **.508** | .007 | .147 | .028 | .059 |
+| 3 | 565 | .131 | .042 | **.418** | .005 | .122 | .186 | .096 |
+| 4 | 1161 | .047 | .345 | .025 | **.433** | .134 | .016 | .001 |
+| 5 | 1241 | **.579** | .210 | .088 | .041 | .058 | .007 | .016 |
+| 6 | 698 | .126 | .034 | **.511** | .004 | .229 | .043 | .052 |
+| 7 | 432 | .030 | .002 | .130 | .007 | .021 | **.519** | .292 |
+| +b7 | 196 | .061 | .209 | .066 | **.541** | .056 | .061 | .005 |
+| +#4 | 94 | .011 | .000 | .064 | .032 | .011 | **.521** | .362 |
+
+### 8.2 Quality by degree — MINOR keys (6,422 chords)
+
+| degree | n | dom7 | minor | minor7 | major7 | major | dim | halfdim7 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1474 | .140 | **.573** | .161 | .031 | .063 | .023 | .009 |
+| 2 | 722 | .155 | .022 | .260 | .003 | .018 | .184 | **.357** |
+| 3 | 428 | .194 | .009 | .012 | **.488** | .248 | .049 | .000 |
+| 4 | 941 | .255 | **.306** | .301 | .012 | .061 | .047 | .019 |
+| 5 | 1181 | **.611** | .065 | .074 | .019 | .169 | .031 | .030 |
+| 6 | 579 | .026 | .019 | .002 | **.623** | .273 | .054 | .000 |
+| 7 | 352 | **.511** | .108 | .094 | .108 | .153 | .014 | .011 |
+| +7 | 240 | .054 | .004 | .050 | .008 | .000 | **.721** | .163 |
+| +6 | 262 | .015 | .000 | .172 | .000 | .000 | .298 | **.515** |
+
+**No degree in either mode takes one quality.** The most concentrated cell in the tables is
+`+7 diminished` at .721; every scale degree is a *distribution*. Degree 1 in major is a seventh chord
+**49%** of the time (`dom7` .264 as V/IV, `major7` .224).
+
+### 8.3 Quality by function, and by inversion
+
+| function | n | dom7 | major | minor7 | minor | major7 | dim | halfdim7 |
+|---|---|---|---|---|---|---|---|---|
+| tonic | 5566 | .170 | .217 | .156 | .211 | .185 | .041 | .019 |
+| predominant | 3794 | .159 | .136 | .262 | .159 | .138 | .059 | .088 |
+| dominant | 2490 | **.589** | .185 | **.000** | **.000** | **.000** | .159 | .066 |
+| tonicisation | 137 | .212 | **.788** | .000 | .000 | .000 | .000 | .000 |
+
+`dominant` admits **no minor-flavoured quality at all** — three exact zeros. That is a hard constraint
+a generator can enforce, and it is invisible in a function histogram. Third inversion (n=1897) is
+`dom7` .310 / `minor7` .251 / `major7` .161 / `halfdim7` .141 — as it must be, since only a seventh
+has one; the residual `.043` on plain triads is an identifier artefact worth a look, not a finding.
+
+### 8.4 Sequence — and unlike A3, it SURVIVES the null
+
+200 composition-preserving shuffles (row order shuffled within each movement, so every movement keeps
+its own quality composition). **A3's root-motion transitions were refused for carrying no information
+against this null. Quality transitions carry plenty: 32 cells fall outside it.**
+
+| from → to | observed | null | lift |
+|---|---|---|---|
+| dom7 → minor | .218 | .146 | **1.50** |
+| major7 → minor7 | .264 | .181 | **1.46** |
+| halfdim7 → dom7 | .350 | .247 | **1.41** |
+| diminished → dom7 | .307 | .228 | **1.35** |
+| major7 → halfdim7 | .083 | .062 | 1.34 |
+| minor → dom7 | .303 | .237 | 1.28 |
+| **dom7 → dom7** | .155 | .246 | **0.63** |
+| **minor → minor** | .087 | .170 | **0.51** |
+| **minor7 → minor7** | .145 | .179 | 0.81 |
+| **major7 → major7** | .141 | .169 | 0.83 |
+
+**The strongest single pattern is a NEGATIVE one: every same-quality repetition is below the null.**
+Bach does not repeat a chord quality — dominants resolve rather than chain (`dom7 → dom7` at 0.63),
+and `minor → minor` at 0.51 is the most suppressed cell in the table. The positive cells are
+resolutions and cadential approaches: `halfdim7 → dom7` is ii∅7-V7, `diminished → dom7` and
+`minor → dom7` the same shape.
+
+**Our engine does the opposite of the strongest measured pattern**: a degree cycle of plain triads
+emits long runs of `major` and `minor`, which is precisely the transition Bach suppresses.
+
+### 8.5 What actually predicts quality — the entropy ladder
+
+`H(quality) = 2.706` bits of a possible 3.000, so quality is near-maximally uncertain before you
+condition on anything. **Every conditional entropy below is also computed on shuffled data**, because
+conditioning on a sparse variable buys bits by finite-sample luck alone; the null column is the floor
+to beat and the last column is what is real.
+
+| conditioned on | H(q&#124;X) | bits cut | null cut | **REAL** |
+|---|---|---|---|---|
+| **degree** | 2.135 | 0.571 | 0.005 | **0.566** |
+| function | 2.410 | 0.296 | 0.002 | 0.294 |
+| mode | 2.670 | 0.036 | 0.008 | 0.028 |
+| metrical weight | 2.698 | 0.008 | 0.001 | **0.007** |
+| previous quality | 2.640 | 0.066 | 0.013 | **0.053** |
+| **degree + mode** | 1.888 | 0.818 | 0.016 | **0.802** |
+| degree + function | 1.913 | 0.792 | 0.011 | 0.782 |
+| degree + previous quality | 2.037 | 0.669 | 0.042 | 0.627 |
+| degree + mode + prev quality | 1.775 | 0.931 | 0.079 | 0.853 |
+
+**Quality is a function of DEGREE and MODE. The sequence barely matters.** Degree alone removes
+0.566 bits; the predecessor removes **0.053**. Adding the predecessor on top of degree+mode moves
+0.802 → 0.853, a gain of **0.051 bits**.
+
+**This corrects the reading in §8.4.** That section is right that quality transitions clear a
+composition-preserving null where A3's root-motion transitions did not — 32 cells outside it — but
+"clears a null" and "carries information" are different claims. In absolute terms the sequential
+signal is **one fifteenth** of the positional one. **A lookup table `P(quality | degree, mode)`
+captures almost all of the available structure; a Markov chain over qualities captures almost none.**
+That is a much cheaper mechanism than §8.4 implied, and it should be built first.
+
+**Metrical weight is dead** (0.007 bits), and `offbeat` has n=0 — `tHarmony` is beat-aligned by
+construction, so metre cannot be measured from this layer at all. Do not condition quality on it.
+
+### 8.6 Memory depth
+
+| conditioned on | REAL bits cut |
+|---|---|
+| prev | 0.053 |
+| prev2 (skipping one) | 0.042 |
+| prev3 | 0.019 |
+| prev + prev2 | **0.100** |
+
+Memory decays but is not exhausted at one step: two predecessors together nearly double one. Still
+small against degree's 0.566.
+
+### 8.7 The patterns are ALTERNATIONS, and run length is bimodal
+
+Most over-represented quality 3-grams against 200 shuffles:
+
+| lift | pattern | n |
+|---|---|---|
+| **2.73x** | minor → dom7 → **minor** | 210 |
+| 2.65x | diminished → major → **diminished** | 53 |
+| 2.46x | diminished → dom7 → minor | 96 |
+| 2.38x | major7 → minor7 → halfdim7 | 50 |
+| 2.32x | minor7 → halfdim7 → dom7 | 79 |
+| **2.18x** | dom7 → minor → **dom7** | 249 |
+| 1.99x | minor7 → major7 → **minor7** | 133 |
+
+**Five of the top seven are ABA alternations** — the quality leaves and returns. Taken with §8.4's
+suppressed same-quality repetition, the rule is *alternate, do not repeat*.
+
+Run length of a repeated quality, against the null:
+
+| run | observed | null | ratio |
+|---|---|---|---|
+| 1 | 0.8744 | 0.8253 | 1.06 |
+| 2 | 0.0999 | 0.1372 | **0.73** |
+| 3 | 0.0175 | 0.0282 | **0.62** |
+| 4 | 0.0035 | 0.0064 | **0.54** |
+| 5 | 0.0020 | 0.0013 | **1.46** |
+| 6+ | 0.0027 | 0.0015 | **1.80** |
+
+**Bimodal, and this is the subtlest result here.** Runs of 2-4 are suppressed to roughly half of
+chance; runs of 5+ are nearly **twice** chance. Bach either alternates every chord or sustains one
+quality for a long stretch — a prolongation or pedal — and almost never sits in between. A generator
+tuned only to "avoid repeats" would reproduce the suppression and destroy the long spans.
+
+### 8.8 Position
+
+| where | n | top qualities |
+|---|---|---|
+| final chord | 126 | major .595 · minor .190 · major7 .143 |
+| last 4 chords | 504 | major .288 · dom7 .224 · minor .149 |
+| last 12 | 1512 | dom7 .247 · major .204 · minor .144 |
+| rest of piece | 12267 | dom7 .232 · major .166 · minor7 .166 |
+
+The close shifts toward the plain triad — the final chord is major or minor **78.5%** of the time,
+against 31.1% over the body. Sevenths thin out as the piece ends, which is the one positional effect
+in the data and belongs to the close engine rather than the progression planner.
+
+### 8.9 Quality is OVERDISPERSED — the piece needs its own profile, not the pooled table
+
+125 prelude movements with >= 20 chords, 13,761 chords. Per-movement share of each quality, against
+the pooled marginal. `X2/df` is 1.0 if a single shared rate generated every movement.
+
+| quality | pooled | median | p10 | p90 | sd | **X2/df** |
+|---|---|---|---|---|---|---|
+| dom7 | .234 | .245 | .130 | .321 | .075 | 2.76 |
+| **major** | .170 | .150 | **.049** | **.320** | .152 | **11.94** |
+| minor7 | .162 | .160 | .063 | .254 | .071 | 3.15 |
+| minor | .145 | .143 | .051 | .253 | .081 | 4.14 |
+| major7 | .143 | .135 | .052 | .222 | .075 | 4.36 |
+| diminished | .083 | .065 | .014 | .154 | .058 | 4.34 |
+| halfdim7 | .063 | .052 | .020 | .120 | .041 | 2.55 |
+| dim7 | .000 | .000 | .000 | .000 | .001 | 0.95 |
+
+**Every quality is overdispersed** (`dim7` excepted, which is absent everywhere). `major` runs from
+`.049` to `.320` across real preludes — a **6.5x range** — at X2/df **11.94**, essentially the lead
+axis's 11.35, which is the figure R4a was written for.
+
+**So §8.1/§8.2 must not be applied as a fixed table.** Handing every piece `major` at `.170` is the
+pooled-mean failure R4a and R5 both name. The piece draws its own profile (hull blend, R4e) and the
+pooled conditional rows are tilted by it — `planner_authority_specs.md` §18.1 Q1a/Q1b. The
+**conditional shape is the grammar and is shared**; the **overall colour is the piece's own**.
+
+`dim7` at X2/df 0.95 and sd .001 is the one row consistent with a single shared rate, because that
+rate is zero: 3 chords in 162,461 corpus-wide. It is attested but not usable.
+

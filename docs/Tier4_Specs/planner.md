@@ -138,10 +138,26 @@ Assert `plan()` raises `ValueError` for an invalid subject pair.
 ### `test_estimate_total_bars_invention`
 Assert `_estimate_total_bars("invention", 120, "Freudigkeit") == 22`.
 
-### `test_estimate_total_bars_too_short`
-Assert `_estimate_total_bars` (or `plan()` with a custom total_bars)
-raises `ValueError` when `total_bars < GENRE_MIN_BARS[genre]`, naming
-the genre and minimum in the message.
+### `check_total_bars_below_the_genre_floor`
+Assert the genre floor raises `ValueError`, naming the genre and the minimum.
+
+**Rewritten 2026-08-06 — every noun in the previous version was wrong.** It read
+"`_estimate_total_bars` (or `plan()` with a custom total_bars) raises `ValueError` when
+`total_bars < GENRE_MIN_BARS[genre]`", and four things have moved under it:
+
+* `plan()` no longer takes `total_bars` — step 2 deleted the parameter (`planner_authority_specs.md`
+  §4.3). `--bars` is a request carried on the brief, not a pin.
+* The floor check **moved to the post-close gate** (§4.3 step 6). It is a statement about the length
+  the piece will actually have, and that length does not exist until the close has appended.
+* `GENRE_MIN_BARS[genre]` is a **bare subscript on a table read through `.get()`** with a Form
+  default. The floor is `_genre_length_bounds(genre=..., form=...)`, which answers for every genre;
+  the old text describes a `KeyError` that cannot happen. Since the M010 cull the table holds three
+  entries, so for most genres the subscript would simply have been wrong.
+* `test_` is not the naming convention — `pytest.ini` collects `check_`.
+
+The close-independent floor, `assert body >= MIN_BODY_BARS`, is a separate check and stays in the
+planner. This entry is one instance of the `planner.md` drift §17 item 14 carries; that sweep is not
+finished.
 
 ### `test_validate_coverage_gap_raises`
 Construct sections with a 2-bar gap; assert `_validate_coverage` raises

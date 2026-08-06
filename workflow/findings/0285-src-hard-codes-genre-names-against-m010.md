@@ -33,6 +33,25 @@ constants**:
   function keyed by genre name, returning a per-genre constant, is the violation M010 names.
 - `src/surface/surface_dance.py:29,35` defines the surface-rhythm table `RHYTHM` with keys
   `"gavotte"`, `"bourree"`, `"sarabande"` and other dance names.
+- `src/planner/formal_planner.py:70-93` — **`GENRE_BARS_RANGE` and `GENRE_MIN_BARS` are keyed by
+  genre name**, and four of the keys name genres culled on the day M010 landed: `fugue`, `chaconne`,
+  `fortspinnung`, `fantaisie_canon`. Added 2026-08-06.
+
+  **Ruled: the authored tables are NOT exempt.** M010's three exemptions are technique names, corpus
+  labels and rejection fixtures; these are none of the three. `fugue`, `chaconne` and
+  `fantaisie_canon` are genres, and while `fortspinnung` *is* a technique under M009, here it is used
+  as a **genre key**, which is the reading that governs. Being sanctioned by
+  `planner_authority_specs.md` §4.3b does not exempt them either — that spec already calls the table
+  transitional and shrinking to empty as genres are mined, so the law and the spec agree on the
+  destination.
+
+  **The four culled entries are dead and should simply go**: both tables are read through `.get()`
+  with a form default, and a culled genre cannot be composed at all, so removing them changes no
+  behaviour. **The three survivors — `invention`, `prelude`, `minuet` — stay**, and are the
+  enumerated M010 debt here: each is load-bearing until its genre is mined into `genre_length.yaml`
+  or its model authors a `body_bars`, at which point §4.3b's own shrink-to-empty rule deletes the
+  entry rather than this finding. `_FORM_DEFAULT_MIN_BARS` and `_FORM_DEFAULT_BARS_RANGE` are keyed
+  by **form**, not genre, and M010 does not reach them.
 
 **Deleting those five tests would have removed the only observation of the src violation while
 leaving the violation in place**, which is the opposite of what M010 is for. They are kept

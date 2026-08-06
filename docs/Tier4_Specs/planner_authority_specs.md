@@ -805,9 +805,19 @@ depend on the total, or it is circular: `build_spans` takes `total_bars` as an i
 | `ritornello` | `grammar.program_fit.total_bars_of(fit)` = `2 * a + b`, each part a sum of `spec_bars` over composed segment skeletons | `grammar/program_fit.py:27-32` |
 
 Both are already length-as-output: the walk and the program are derived from the seed alone, so the
-sum exists before any span is laid out. `canon` and `fortspinnung` are the same shape — their length
-is a consequence of a cycle count and a wheel, both seed-derived — and their `body_bars` is a move,
-not an authoring.
+sum exists before any span is laid out. `canon` is the same shape — its length is a consequence of a
+cycle count — and its `body_bars` is a move, not an authoring.
+
+**`fortspinnung` is case (a) only through the TOWER, and that is a distinction this section got
+wrong.** Two classes in `src/composition_model/` are both named `FortspinnungModel` (#0280): the
+delegate `fortspinnung_model.py`, whose length is the spun tour's and IS a derivation to move; and the
+registry Form `fortspinnung.py`, which design v2 makes a length CONSUMER — *"it uses the base
+`resolve_total_bars` (honours N)"* — and which therefore belongs in case (c), not here. The delegate
+reaches case (a) through §4.2a's authority; the registry Form takes a drawn length like any other debt
+model, which is why `"fortspinnung"` appears in `_LENGTH_DEBT_MODELS` below. **When #0280 excises the
+tower, `fortspinnung` is case (c) outright and this paragraph goes with the delegate.** The symptom
+that exposed it: `--genre fortspinnung_form` hard-errored on §4.2a's assertion, which is the assertion
+doing exactly its job rather than quietly drawing a length.
 
 **(b) The remaining models need a derivation authored, one at a time.** The registry holds twelve
 models (`composition_model/__init__.py:32-41`); case (a) covers four, so **eight** remain:
@@ -831,11 +841,49 @@ constant, not a fallback:
 # no third state and no default length.
 _LENGTH_DEBT_MODELS: frozenset[str] = frozenset({
     "imitative", "periodic", "figuration", "variation", "sectional", "prelude_arch",
-    "prelude_derivation", "line_engine",
+    "prelude_derivation", "line_engine", "fortspinnung",
 })
+# "fortspinnung" is here for the REGISTRY model (`composition_model/fortspinnung.py`, the
+# approved N-bar Form), which design v2 makes a length CONSUMER -- "it uses the base
+# resolve_total_bars (honours N)" -- so it takes a drawn length like any other debt model.
+# It does NOT affect `--genre fortspinnung`: that resolves to the tower DELEGATE
+# (`fortspinnung_model.py`), whose `derives` is True and short-circuits before this set is
+# consulted. The two classes share the name `FortspinnungModel`, which is why one string
+# serves both; #0280's excise deletes the delegate and leaves this entry unambiguous.
+# `prelude_arch` and `prelude_derivation` are PROVISIONAL names: both are Forms named
+# after a GENRE, which laws.md M009 forbids (ruled 2026-08-06). They rename to their
+# techniques -- a phase-bank arch and a derivation ledger -- under finding #0282, and
+# these two entries move with them. S17 item 18.
 ```
 
-### 4.2a The length authority is the (model, IDIOM) pair, not the model
+### 4.2a The length authority is the (model, IDIOM) pair — MIGRATION SCAFFOLDING, not a seam
+
+> **This section describes a temporary structure and names the event that deletes it.** It was first
+> written as a permanent protocol seam, which was wrong: the thing it preserves is a **retired**
+> engine that the tree is mid-way through removing. `composition_model/__init__.py` says so in as many
+> words — *"During migration the retired self-sizing TOWER still runs as the `idiom: fortspinnung`
+> surface on the figuration Form (FigurationModel delegates to it) … The tower is deleted once the new
+> Form is ear-approved."* `fortspinnung_rework.md` §6 gates the excise on an ear gate ("No excise
+> before approval"), and the 2026-07-20 work log records "the tower is NOT yet excised (task
+> deferred)". Step 2 must not entrench it, and must not be blocked by it either.
+>
+> **The exit condition, stated once, and it is finding #0280.** Operator decision 2026-08-06: the
+> tower is to be excised. #0280 carries the ear gate and the execution order; step 5 of it is this
+> deletion. When the tower is excised and `data/genres/fortspinnung.yaml` is repointed from
+> `form: figuration` + `idiom: fortspinnung` to `form: fortspinnung`, `length_authority` is
+> **deleted** — base override and `FigurationModel` override together — and `figuration` returns to
+> being an ordinary debt model. Nothing else in §4 changes when that happens, which is the property
+> that makes this scaffolding rather than design; if something else does change, the scaffolding was
+> load-bearing and that is a surprise worth stopping on.
+>
+> **And the ruling it protects may not survive that excise.** `fortspinnung_circle_of_fifths.md` §2
+> describes the approved Form as *"a planner-scheduled N-bar Form and a sibling of `prelude_arch` —
+> **not** the retired self-sizing 'tower' … It uses the base `resolve_total_bars` (**honours N**)"*.
+> A Form that honours N is a length CONSUMER, so under the target design fortspinnung is case (c) or
+> an ordinary case (a) — and operator ruling 2026-07-06 ("fortspinnung has a natural N bars and
+> ignores total_bars") is superseded rather than carried. **Whether that ruling survives the rework is
+> an operator question this spec does not answer**; §17 carries it. Until it is answered the tower is
+> live, `--genre fortspinnung` reaches it, and the paragraphs below are what stops step 2 breaking it.
 
 **A model may delegate its length, and one does.** `data/genres/fortspinnung.yaml` is
 `form: figuration` + `idiom: fortspinnung`, so `--genre fortspinnung` resolves to the **figuration**
@@ -879,8 +927,19 @@ OVERRIDES it:
 ```python
 authority = model.length_authority(brief=brief)
 derives: bool = type(authority).body_bars is not CompositionModel.body_bars
-assert derives or authority_name in _LENGTH_DEBT_MODELS, <both routes, and the idiom>
+assert derives or authority.name in _LENGTH_DEBT_MODELS, <both routes, and the idiom>
 ```
+
+**`authority.name`, and nothing else.** Every `CompositionModel` carries its registry name as a class
+attribute — `MODELS` is built `{m.name: m for m in (...)}` — so the authority can always answer for
+itself. The obvious alternative, a `dict[type, str]` inverted from `MODELS`, is **wrong and fails
+silently**: two distinct classes in `src/composition_model/` are both named `FortspinnungModel`
+(#0280), so a type-keyed lookup misses on the delegate, falls back to `brief.composition_model` —
+`figuration`, which IS in the debt set — and quietly restores the exact regression §4.2a exists to
+prevent. It was written that way once and caught only because the piece came out 21 bars instead of a
+drawn length. **The spec names the mechanism because a plausible implementation of the same sentence
+is a silent regression**, which is the same reason `derives` is spelled as an override test rather
+than `hasattr`.
 
 with a message naming the model, the idiom, the resolved authority and both routes. This is an
 explicit, shrinking, enumerated debt with the conversion step named — not a silent degradation
@@ -895,12 +954,20 @@ here so neither is discovered in a compose.** The first is fortspinnung's, which
 second is `prelude_derivation.resolve_total_bars` (`prelude_derivation.py:106`), which returns
 `_DERIVATION_DEFAULT_BARS = 40` whenever nothing is requested. That is not a derivation — it is one
 authored constant, so every `prelude_derivation` piece is 40 bars at every seed. Deleting it moves the
-model onto the debt draw, which **changes the length of every piece that model composes**, and the
-change is an improvement rather than a regression: a fixed length for all seeds is exactly what the
-seed-variance ruling forbids, and the drawn length is per-seed and, once the genre is mined, corpus-
-backed (§4.3b). It is called out because it is a real output change with no ruling attached, it
-lands with step 2's confirming compose, and `_DERIVATION_DEFAULT_BARS` is deleted with the method —
-leaving it behind would be a magic length with no reader (L002).
+model onto the debt draw, and the change is an improvement rather than a regression: a fixed length
+for all seeds is exactly what the seed-variance ruling forbids, and the drawn length is per-seed and,
+once the genre is mined, corpus-backed (§4.3b). `_DERIVATION_DEFAULT_BARS` is deleted with the method
+— leaving it behind would be a magic length with no reader (L002).
+
+**Its reach is smaller than it looks, and the reason is a defect in its own right.** No
+`data/genres/*.yaml` carries `form: prelude_derivation`, so the model is reachable only by an explicit
+`--form prelude_derivation`; nothing composed by genre touches it, and no test constructs the model
+class (`tests/prelude_derivation_test.py` exercises `planner.derivation_scheduler` and
+`planner.material_ledger`, not the model). It is nevertheless registered
+(`composition_model/__init__.py:36`) and carries three planner constants — `_FORM_DEFAULT_MIN_BARS`
+16, `_FORM_DEFAULT_BARS_RANGE` (36, 44), and its debt-set entry — plus a comment recording that the
+operator wants ~40 bars. A model implementing the 2026-07-21 derivation-ledger ruling with no route
+in is either an unfinished genre or a retirement, and neither is step 2's business: §17 carries it.
 
 ### 4.3 The planner's new order
 
@@ -917,21 +984,88 @@ follows.
 1. `min_bars, bars_range = _genre_length_bounds(genre=genre, form=brief.composition_model)`. The
    function keeps both elements while `_LENGTH_DEBT_MODELS` is non-empty; its call becomes keyword
    (L020), which the live positional call is not.
-2. `close: ClosePlan = plan_close_length(seed=brief.seed, shape=load_close_shape())` (§5.3). Drawn
-   **here**, not in the close engine, for two reasons: `--bars` targets the piece total and the body
-   walk therefore needs `close.span_bars` before it walks (§4.4); and the length is conditioned on
-   nothing, so it needs neither the body nor the tail. It is carried on the plan as
-   `FormalPlan.close_plan: "ClosePlan | None" = None` for the close engine to read later — the same
-   drawn-once-and-stamped pattern `AriosoPlan` follows. `CloseShape` is the corpus-wide file, **not**
-   the step-4 slice artefact, so step 2 needs nothing from step 4 and the build order stays as the
-   design has it.
+2. **The close length is drawn here ONLY IF the body's length depends on it**, and otherwise not at
+   all:
+
+   ```python
+   lengths = load_genre_lengths()
+   needs_close = brief.schedule_bars is not None or (
+       authority.name in _LENGTH_DEBT_MODELS and genre in lengths.cdfs
+   )
+   close: ClosePlan | None = (
+       plan_close_length(seed=brief.seed, shape=load_close_shape()) if needs_close else None
+   )
+   ```
+
+   Those are exactly the two consumers: `--bars` targets the piece total, so the body walk must
+   subtract `close.span_bars` before it walks (§4.4); and §4.3b step 3 subtracts it from the **mined**
+   PIECE total. **A model that declares its own body length and was given no `--bars` needs nothing
+   from the close**, and drawing one for it is eager evaluation of a step-3 artefact.
+
+   `brief.schedule_bars`, not `total_bars`: `plan` loses that parameter at the head of this section,
+   and §4.4 stamps `--bars` onto the brief, which is the surviving carrier.
+
+   **`and genre in lengths.cdfs` is load-bearing, and the measurement is 32 of 50 genres**
+   (2026-08-06, over `data/genres/*.yaml` against `data/grammars/genre_length.yaml`). Nine genres
+   resolve to an authority that derives and never reach the debt draw at all. Of the 41 that do, **9
+   are mined** — `allemande`, `aria`, `courante`, `fantasia`, `fugue`, `gigue`, `prelude`,
+   `sarabande`, `toccata` — and are blocked on #0283 until `close_shape.yaml` exists; the remaining
+   **32 take the authored route and compose with no close artefact at all.** Without the conjunct
+   every debt genre would need the close, and the tree would compose 9 genres out of 50.
+
+   **That census is against a 50-genre roster, and the roster was culled to 7 later the same day**
+   (`laws.md` M010, on branch `s/genres`; it had not reached `master` when this section was
+   written). Against the survivors — `bourree`, `canon`, `hornpipe`, `invention`, `minuet`,
+   `prelude`, `sarabande` — the same arithmetic gives **5 clearing the length gate** (`canon`
+   derives; `invention` and `minuet` from `GENRE_BARS_RANGE`; `bourree` and `hornpipe` from
+   `_FORM_DEFAULT_BARS_RANGE`) and **2 blocked on #0283** (`prelude` and `sarabande`, both mined).
+   The conjunct is worth 4 genres of 7 rather than 32 of 50 — a smaller number for the same
+   structural reason, and the two `_FORM_DEFAULT_BARS_RANGE` genres are exactly the ones the
+   deleted assert would have killed. Both figures are kept: the first is what the mechanism does,
+   the second is what today's roster exercises.
+
+   The debt draw has two routes (§4.3b step 2) and only the mined one yields a piece total: the CDF
+   is measured over whole Bach movements, which contain their own closes, so it must subtract.
+   **The authored ranges — `GENRE_BARS_RANGE` and `_FORM_DEFAULT_BARS_RANGE` alike — are BODY
+   ranges**, declared here, and free to declare because §4.3b already records that their tuples are
+   "authored numbers nobody measured", so there is no measurement to contradict. A debt model on the
+   authored route therefore needs no close either.
+
+   That reading is also the one that keeps step 2 length-NEUTRAL. Under the alternative — treating
+   `GENRE_BARS_RANGE` as a piece range — step 2 would make every authored-route genre 5 to 26 bars
+   *shorter* than today and step 3 would give the bars back, so a step-2-only tree would compose
+   pieces nobody wants to hear and the confirming compose would be judging an artefact of the
+   half-migration. As a body range, step 2 changes those genres' lengths not at all and step 3 appends
+   the close as new music, which is what "the close APPENDS, it never rewrites a bar the body
+   committed" says everywhere else.
+
+   **This was an unconditional draw, and that was wrong** — not merely inconvenient. It put
+   `load_close_shape()` on the critical path of *every plan in the tree*, so a corpus artefact
+   belonging to step 3 became a hard prerequisite of step 2, and every existing test that plans
+   anything failed on a missing file. The coupling was invisible in the spec because §4.3 justified
+   the *timing* (before the walk) and never asked whether the walk always needed it.
+
+   When drawn, it is carried on the plan as `FormalPlan.close_plan: object | None = None` — the
+   drawn-once-and-stamped pattern `AriosoPlan` follows. **`object`, not `"ClosePlan | None"`, and
+   the annotation this section first gave was an A009 violation** (corrected 2026-08-06): `common/`
+   sits below `close/`, so naming the type — even as a string annotation under `TYPE_CHECKING` —
+   points an import the wrong way. The loose type is the layering law being obeyed, not laziness,
+   and the field carries a comment saying so. **When not drawn, `close_plan` stays `None`
+   and §5.10 step 3 draws it instead.** That is one function with two possible call sites, never two
+   implementations, and `plan_close_length(seed=brief.seed, ...)` is seeded, so both sites yield the
+   same close for the same piece. §5.10's `assert plan.close_plan is not None` becomes *draw it if
+   absent*.
+
+   `CloseShape` is the corpus-wide file, **not** the step-4 slice artefact, so step 2 needs nothing
+   from step 4. It does need the file whenever `needs_close` — see #0283, which blocks the mine that
+   produces it.
 3. The body length, by exactly one of the two routes of §4.2, with no third state, decided on the
    **length authority** (§4.2a) and never on `brief.composition_model` alone:
    * `authority = model.length_authority(brief=brief)`;
    * `body: int = authority.body_bars(brief=brief)` when `type(authority)` OVERRIDES `body_bars`;
    * `body: int = draw_debt_body_bars(genre=genre, seed=brief.seed, close=close,
-     lengths=load_genre_lengths(), bars_range=bars_range, authored=GENRE_BARS_RANGE)` (§4.3b)
-     otherwise, the authority then being in `_LENGTH_DEBT_MODELS`.
+     lengths=load_genre_lengths(), bars_range=bars_range)` (§4.3b) otherwise, the authority then
+     being in `_LENGTH_DEBT_MODELS`.
 4. `assert body >= MIN_BODY_BARS`, naming the model and the floor.
 5. `bars: int = body` — **the plan's `total_bars` is the BODY's length.** The close's bars do not exist
    yet and reserving them here would be the very carve-out step 2 removes. `close.span_bars` enters the
@@ -940,16 +1074,35 @@ follows.
    which extends `total_bars` and leaves `body_bars` untouched. `body_bars` is the model's DECLARATION,
    kept so the post-close gate has a term that is not derived from `total_bars` — without it §4.7's
    second assertion is a tautology.
-6. `if bars + close.span_bars < min_bars: raise ValueError(...)` — the existing floor check survives, on
-   the length the piece will actually have, with the two terms named in the message.
+6. **The genre floor check moves to the post-close gate** (§5.10 step 5), because it is a statement
+   about the length the piece will actually have and that length does not exist until the close has
+   appended: `if plan.total_bars < min_bars: raise ValueError(...)`, naming `body_bars`,
+   `len(close_bars)` and the floor. It cannot stay here — under step 2's conditional draw
+   `close.span_bars` is unknown at plan time for exactly the models that need no close draw, and a
+   floor check that silently skips the close's contribution is worse than one that runs later.
+   `assert body >= MIN_BODY_BARS` (step 4) is close-independent and stays put, so a body too short to
+   be a body still fails at source.
 7. `jitter_rng = random.Random(brief.seed + SEED_FORM_JITTER_SALT)`, now unconditional: there is no
    pinned-geometry branch left to suppress it, so a pinned length no longer silently disables the
    key-arrival jitter.
 
-`GENRE_BARS_RANGE` and `_FORM_DEFAULT_BARS_RANGE` survive **only** for `_LENGTH_DEBT_MODELS` and are
-deleted entry by entry as each debt converts; `_genre_length_bounds` asserts that a model outside the
-debt set has no `bars_range` entry left, so a converted model cannot quietly regrow one.
-`GENRE_MIN_BARS` and `_FORM_DEFAULT_MIN_BARS` **survive permanently** as the floor.
+`GENRE_BARS_RANGE`'s tuned entries survive **only** for `_LENGTH_DEBT_MODELS` and are deleted entry by
+entry as each debt converts. `GENRE_MIN_BARS` and `_FORM_DEFAULT_MIN_BARS` **survive permanently** as
+the floor.
+
+**`_FORM_DEFAULT_BARS_RANGE` also survives permanently, and the claim that it does not was wrong**
+(corrected 2026-08-06). It is a **required per-form registry**, not a debt table: `_genre_length_bounds`
+is called unconditionally, before the authority is resolved, and asserts `form in
+_FORM_DEFAULT_MIN_BARS` for every form — so `device_schedule`, `ritornello` and `canon` all carry
+entries today *while deriving their own lengths*, each with a comment saying so in as many words
+("this range is the required registry entry, not the sizer"). This section also promised that
+`_genre_length_bounds` "asserts that a model outside the debt set has no `bars_range` entry left".
+**That assert is unimplemented and cannot be implemented there**: it would fire immediately on
+`bwv1054`, `canon` and `invention_schedule`, and the function is handed a `(genre, form)` pair and
+never the length authority, so it cannot tell `--genre fortspinnung` (derives, via the tower) from
+`--genre prelude` (debt) — both are `form: figuration`. The anti-regrowth guard belongs to the
+conversion step that removes a model from `_LENGTH_DEBT_MODELS`, which is where the authority is
+known; it is not a property `_genre_length_bounds` can check.
 
 `SEED_FORM_BARS_SALT` **survives** with two consumers: the debt branch above, and
 `composition_model/canon_model.py:70` (the canon's ground-cycle count, a structure draw whose length
@@ -998,25 +1151,66 @@ def draw_debt_body_bars(
     *,
     genre: str,
     seed: int,
-    close: ClosePlan,
+    close: ClosePlan | None,      # None on the authored route; asserted present on the mined one
     lengths: GenreLengths,
-    bars_range: tuple[int, int],
+    bars_range: tuple[int, int],  # already resolved through BOTH authored tables (step 2)
 ) -> int:
 ```
 
 `draw_debt_body_bars`, in order:
 
 1. `rng = random.Random(seed + SEED_FORM_BARS_SALT)` — the existing length salt; §4.3b adds no new one.
-2. **Two routes, no third state, and neither is a fallback:**
-   * `if genre in lengths.cdfs:` → `total = inverse_cdf(cdf=lengths.cdfs[genre], u=rng.random())`;
-   * `else:` → `assert genre in GENRE_BARS_RANGE, <message naming both routes, the mining command
-     `python tools/mine_genre_length.py`, and the genres already mined>`; then
-     `total = rng.randint(*bars_range)`.
-3. `body = total - close.span_bars` — the mined CDF is over whole Bach movements, which include their
-   own closes, so the drawn number is a PIECE total and the close's bars come off it. That is the same
-   meaning `--bars` carries (§4.4).
-4. `assert body >= MIN_BODY_BARS`, naming `genre`, `total`, `close.span_bars` and the floor.
-5. `return body`.
+2. **Two routes, no third state, neither a fallback — and they yield DIFFERENT quantities:**
+   * `if genre in lengths.cdfs:` → `total = inverse_cdf(cdf=lengths.cdfs[genre], u=rng.random())`,
+     a **PIECE** total, then `assert close is not None` (§4.3's `needs_close` guarantees it on this
+     route, and the assert is what makes that coupling loud if it ever stops being true) and
+     `body = total - close.span_bars`. The mined CDF is over whole Bach movements, which contain their
+     own closes, so the close's bars come off it — the same meaning `--bars` carries (§4.4).
+   * `else:` → `body = rng.randint(*bars_range)` **directly — no subtraction.** The authored range
+     is a BODY range (§4.3 step 2), so there is nothing to take off it, and `close` is `None` on
+     this route.
+
+     **This route asserted `genre in GENRE_BARS_RANGE`, and that was wrong — corrected 2026-08-06
+     after measuring it.** The authored route has **two** tables, not one:
+     `GENRE_BARS_RANGE` (**3** tuned genre entries — `invention`, `prelude`, `minuet`; it held 7
+     when this correction was written, and the four naming culled genres were deleted under #0285's
+     M010 ruling) and `_FORM_DEFAULT_BARS_RANGE` (12 per-form defaults, untouched — it is keyed by
+     form, which M010 does not reach), and `_genre_length_bounds` already resolves `bars_range`
+     through both —
+     `GENRE_BARS_RANGE.get(genre, _FORM_DEFAULT_BARS_RANGE[form])`. §4.3's own closing paragraph
+     says both survive for the debt set. An assert naming only the first re-asks a question that
+     function has already answered, and answers it differently: **28 of the 50 genres in
+     `data/genres/` composed through the form default and would have hard-errored** (measured
+     2026-08-06, against the 50-genre roster this argument was made on), among them `wtc_prelude`,
+     `ricercar`, `pedal`, `dialogue`, `overture`, `folia` and `fortspinnung_form`. Every one of the
+     28 had a valid form-default range sitting unread. **The roster was culled to 7 hours later and
+     the argument survives it intact** — `bourree` and `hornpipe` reach their length through
+     `_FORM_DEFAULT_BARS_RANGE` and nothing else, so the deleted assert would today kill 2 genres of
+     7 rather than 28 of 50. A smaller number for exactly the same defect.
+
+     It also breaks a stated design property. `_FORM_DEFAULT_BARS_RANGE` is what makes *"adding an
+     occasion is a YAML"* true (`genre_taxonomy.md` §8 economics): a new occasion over a built Form
+     composes at a form-appropriate length **without a `formal_planner` edit**. The assert makes
+     every new occasion a `formal_planner` edit.
+
+     **The "no third state" gate already exists, one level up and at the right granularity.**
+     `_genre_length_bounds` asserts `form in _FORM_DEFAULT_MIN_BARS` — fatal, with the fix named,
+     before any draw. The question is *does this FORM declare a geometry*, not *does this GENRE
+     tune one*, because a genre declining to tune is the normal case and the whole point of the
+     form default. So route two carries **no genre-level assert**, and `authored` is **deleted from
+     the signature**: it was a parameter threaded solely to feed that assert, and an unused
+     argument passed to dodge an import cycle is pure cost.
+
+     What this does *not* weaken: a length is still never defaulted silently. The two enumerated
+     tables are declarations with a reason beside each entry, the planner separately asserts
+     `derives or authority_name in _LENGTH_DEBT_MODELS`, and `MIN_BODY_BARS` still floors the
+     result. The forbidden shape is a model in *neither* state, and that is asserted where it lives.
+
+   **The asymmetry is the whole point** and it is why the close draw can be conditional: the mined
+   number is a measurement of finished pieces, the authored number is a declaration about bodies.
+   Subtracting from both would be treating an authored guess as though it had a close inside it.
+3. `assert body >= MIN_BODY_BARS`, naming `genre`, the drawn number, the route taken, and the floor.
+4. `return body`.
 
 **Why step 2 is not the degrading fallback L021 forbids.** A forbidden fallback silently produces worse
 output *to avoid failing*. Here both routes are declared, enumerated and equally valid transitional
@@ -1203,11 +1397,16 @@ harmonic departure only:
   still harmonically at home, where the texture gathers. "5-8 bars from the close" measures nothing
   (all three classes non-significant), which is the band's outer edge.
 
-So the appended span is `CLOSE_LEAD_IN_BARS + ClosePlan.bars + 1` — **3 + 2 + 1 = 6 bars at the
-median, 5 at the modal one-bar departure**. The design says "about four bars, in two parts (lead-in
-roughly 2-3, cadence proper 1-2)"; read as lead-in plus departure that is 4-5, and the resolution bar
-is the third term the design's phrasing folds into "the cadence". The arithmetic is stated once, in
-`ClosePlan.span_bars`, and every other section reads it from there.
+So the appended span is `CLOSE_LEAD_IN_BARS + ClosePlan.bars + 1` — **3 + 1 + 1 = 5 bars at the
+median, which is ALSO the modal case**, and 6 at a two-bar departure. **This read "6 at the median, 5
+at the modal one-bar departure" until the 2026-08-06 re-mine, and the two are now the other way
+round**: the median departure is 1 bar, not 2, and 62.4% of closes take it (#0283, §5.3). The 5-bar
+append is no longer the edge the arithmetic bends to accommodate — it is the ordinary piece.
+
+The design says "about four bars, in two parts (lead-in roughly 2-3, cadence proper 1-2)"; read as
+lead-in plus departure that is 4-5, and the resolution bar is the third term the design's phrasing
+folds into "the cadence". The arithmetic is stated once, in `ClosePlan.span_bars`, and every other
+section reads it from there.
 
 **This is a judgement about what "the close" means, and §17 carries it for the operator**: the spec
 takes the measurement's own definition literally (departure excludes the resolution bar) because that is
@@ -1217,8 +1416,16 @@ measurement did not measure.
 
 ### 5.1b The final cadence moves out of the planner
 
-`planner_authority.md` §2 is explicit: the planner "plans no cadence at all — neither interior (the
-standing no-interior-cadence ruling) nor final (that is the close engine's). It reserves no bars for
+**This section quoted `planner_authority.md` §2 as saying the planner "plans no cadence at all —
+neither interior (the standing no-interior-cadence ruling) nor final". That quotation is RETIRED and
+was corrected 2026-08-06**: §2 now reads *"Interior cadences: laws.md D017 governs, and it PERMITS
+them"* (operator ruling 2026-08-05, §17 item 2), and the no-interior-cadence parenthetical was struck
+from it. Quoting a document for a sentence it no longer contains is worse than paraphrasing it — the
+quotation marks assert that someone can go and read it there.
+
+**Only the FINAL cadence moves. Interior cadences stay in the planner**, and this section's own edit
+(1) below says so: `plan_cadences` "keeps its interior-arrival loop, its `continuous` flag and its
+budget". What §2 requires is that the planner reserves no bars for the final and does not emit it:
 anything." Three edits carry that, and without them the piece gets two final cadences:
 
 1. **`cadence_planner.plan_cadences` stops emitting the final.** Two constructs are deleted, named
@@ -1276,9 +1483,11 @@ loudly if either constant moves.
 ### 5.3 The drawn length
 
 **Free per-piece draw, conditioned on nothing.** Measured over 752 movements with a resolvable final
-cadence: nothing predicts it — total bars Spearman +0.047, key areas +0.007, density +0.019, note
+cadence: nothing predicts it — total bars Spearman -0.044, key areas +0.008, density -0.100, note
 count +0.043 — and it is not a proportion: close-as-share-of-piece against total bars is
-rho = -0.658, p = 2.2e-94, so longer pieces have proportionally *shorter* closes.
+rho = -0.859 -- but that figure is an ARTEFACT (`share = close / bars` correlated against `bars`)
+and sits inside its own shuffle null; the kill on a percentage reserve is the INDEPENDENCE above,
+not this. See `planner_authority_measurements.md` S2.
 
 Empirical quantiles, not a fitted curve (R4b): p10 = 1 and 42% of the mass at 1 mean a Beta or a
 copula is wrong at the low end.
@@ -1355,31 +1564,59 @@ The pure/impure split is the house idiom, and both functions are keyword-only (L
 population — the file's own falsifiability gate, checked against its own `population`, never against a
 slice's:
 
-| assertion | value |
-|---|---|
-| `cdf` is ascending in value and in cumulative mass, last cumulative == 1 | structural |
-| mass at 1 | 0.4229 +/- 0.005 (318 of 752) |
-| mass at 2 | 0.24 +/- 0.005 |
-| mass at 3 | 0.14 +/- 0.005 |
-| median (first value with cumulative >= 0.50) | 2 |
-| p10 / p25 / p75 | 1 / 1 / 3 |
-| p90 / p95 / p99 | 5 / 6 / 10 |
-| min / max | 1 / 22 |
-| mean, sd | 2.44 +/- 0.02, 2.03 +/- 0.02 |
+**RE-BASED 2026-08-06 onto the mined population (#0283 resolved).** The 752-movement figures this
+table used to carry could not be reproduced by any filter, and `assert population == 752` made that
+permanent. `tools/mine_close_shape.py` now derives the population from an authored, recorded criterion
+(`planner_authority_measurements.md` §2), so these values are regenerable rather than remembered.
 
-Plus `assert population == 752` and the structural corpus-stamp check. `CLOSE_LENGTH_MAX = 22`. A file
-that fails any of these is rejected at load with a message naming the statistic, the expected value and
-the value found. This is what stops a re-mine against a different population from silently changing the
-close.
+| assertion | value | was (unreproducible) |
+|---|---|---|
+| `cdf` is ascending in value and in cumulative mass, last cumulative == 1 | structural | structural |
+| mass at 1 | 0.6236 +/- 0.005 (270 of 433) | 0.4229 |
+| mass at 2 | 0.1986 +/- 0.005 | 0.24 |
+| mass at 3 | 0.1178 +/- 0.005 | 0.14 |
+| median (first value with cumulative >= 0.50) | **1** | 2 |
+| p10 / p25 / p75 | 1 / 1 / 2 | 1 / 1 / 3 |
+| p90 / p95 / p99 | 3 / 4 / 5 | 5 / 6 / 10 |
+| min / max | 1 / **15** | 1 / 22 |
+| mean, sd | **1.6741** +/- 0.02, **1.2006** +/- 0.02 | 2.44, 2.03 |
+
+Plus `assert population == 433` and the structural corpus-stamp check. **`CLOSE_LENGTH_MAX = 15.`** A
+file that fails any of these is rejected at load with a message naming the statistic, the expected
+value and the value found. That gate now does its real job — stopping drift from a recorded baseline —
+instead of gatekeeping a number nobody could re-derive.
+
+**The mean and sd are computed from the ROUNDED cdf**, because `_moments` reads the file's own 4-dp
+masses. The mine's raw figures are 1.6744 / 1.2015; the values above are what
+`close_statistics._moments` returns and therefore what the gate compares against. Copying the raw
+numbers here would fail the assertion on the first load.
+
+**Two consequences the design must absorb, not just the constants.**
+
+* **The single-bar close is the COMMON case at 62%, not the 42% minority this spec was written
+  against.** §5.2's template invariant at `close.bars = 1` is the ordinary path now, and
+  `CLOSE_LEAD_IN_BARS = 3` was chosen partly so that invariant would hold at that edge — it is not an
+  edge any more.
+* **`CLOSE_LENGTH_MAX = 15` rests on a single movement, and it is LIVE, not a guard.** The cdf runs
+  0.9977 at 6 bars then jumps straight to 1.0 at 15: one close in 433 sets the ceiling and **bars 7
+  to 14 carry zero mass**. An earlier revision of this bullet called 15 "a guard against absurdity,
+  never a length the draw is expected to reach" — **that is false and was corrected 2026-08-06 by
+  measurement**: `inverse_cdf` maps every `u` in (0.9977, 1.0] to 15, so the draw returns it about 1
+  time in 430, and 3 of 1000 test draws did. At `span_bars = 3 + 15 + 1 = 19` that is a **19-bar
+  append onto a body of about 29 bars** — a close nearly two-thirds the length of the piece it
+  closes, and reachable at every seed, not a dormant bound. It is faithful to the corpus and it is
+  the shape of the empirical CDF that makes it strange: a lone outlier becomes a mass point while its
+  entire neighbourhood is impossible. Filed as **#0288**; §5.9's append is where it is judged.
 
 ```yaml
 # data/grammars/close_shape.yaml
 # The corpus-wide close. Regenerable: python tools/mine_close_shape.py
 # NOT a slice measurement: 752 movements across 22 genres, and genre barely moves it
-# (medians 1.0 to 3.0). Nothing predicts the length -- total bars rho +0.047, key areas
+# (medians 1.0 to 3.0). Nothing predicts the length -- total bars rho -0.044, key areas
 # +0.007, density +0.019, note count +0.043 -- and it is NOT a proportion: close-as-share
-# against total bars is rho = -0.658, p = 2.2e-94, so longer pieces close proportionally
-# SHORTER. That figure is the measured kill on reserving a percentage.
+# against total bars is rho = -0.859 -- an ARTEFACT that sits inside its own shuffle null,
+# NOT the kill. The kill is the independence above: a proportional reserve would scale
+# something that does not scale.
 population: 752
 corpus:
   schema:      canonical
@@ -1407,11 +1644,38 @@ dominant_upper:             # the interval sounding over the dominant bass at th
                                 # the loader asserts the masses sum to 1.
 ```
 
-The `minor_third` / `minor_seventh` split shown is **illustrative of the shape only** — the real values
-are whatever the 185 closes contain, and `parse_close_shape` asserts only that every name is in
-`CLOSE_INTERVALS` (a closed set in `constants_planner_axes.py`, spelled per `definitions.md`'s interval
-table) and that the masses sum to 1 within `RATE_SUM_TOLERANCE`. The six named above are the measured
-figures and are asserted individually to +/-0.005.
+**MEASURED 2026-08-06 — the block above is the retired 185-close reading. These are the figures**,
+under rules recorded in `planner_authority_measurements.md` §2 and written before the mine ran.
+
+| interval | mass | n | | interval | mass | n |
+|---|---|---|---|---|---|---|
+| `fifth` | 0.3090 | 21 | | `major_sixth` | 0.0735 | 5 |
+| `minor_seventh` | 0.1618 | 11 | | `minor_third` | 0.0588 | 4 |
+| `major_third` | 0.1176 | 8 | | `dissonant_fourth` | 0.0588 | 4 |
+| `minor_sixth` | 0.1029 | 7 | | `major_seventh` | 0.0294 | 2 |
+| `unison_octave` | 0.0882 | 6 | | | | |
+
+**Over 68 two-voice closes, not 185** — of 78 two-actuator movements in the 433-movement close
+population, 2 had no dominant in the close, 2 a silent voice, and 6 landed on an interval
+`CLOSE_INTERVALS` cannot name (1, 2 or 6 semitones); all excluded and counted, never coerced.
+
+* **`unison_octave` at 0.0882 is the figure this span exists for**, and it is the one that survives
+  the re-mine nearly intact (0.065 before). The engine writes unison/octave 5 times out of 5; the
+  corpus says about 1 in 11.
+* **`dissonant_fourth` collapsed from 0.357 — the old reading's largest — to 0.0588.** Too large a
+  swing for sampling noise. The likely cause is the *moment*: this mine reads the last
+  dominant-function harmony's **onset**, whereas the old figure behaves like a reading at the cadence
+  itself, where a 4-3 suspension is idiomatic and would dominate. A hypothesis, not a finding — the
+  old measurement's moment was never recorded either, which is why #0283 exists.
+* **68 observations across 9 categories is thin** and four cells hold 4 or fewer. Treat
+  `minor_third`, `dissonant_fourth` and `major_seventh` as attested but imprecise.
+
+`parse_close_shape` asserts only that every name is in `CLOSE_INTERVALS` (a closed set in
+`constants_planner_axes.py`, spelled per `definitions.md`'s interval table) and that the masses sum to
+1 within `RATE_SUM_TOLERANCE`. **An earlier revision of this paragraph also claimed the individual
+masses are "asserted individually to +/-0.005". They are not — `_intervals` has no such check, and the
+sentence contradicted its own preceding clause.** Only the *length* statistics are individually gated,
+in `close_statistics.py`.
 
 ### 5.4 The handover object
 
@@ -1575,6 +1839,16 @@ ones, so setting a cell to 1.00 is not the same as removing it.
 The three cells that survive at the final bar are `equal` 2.17 (z = +8.26 by the Poisson-binomial
 across 227 movements — Wilcoxon reports p = 0.17 on a one-bar cell because its tie structure destroys
 the power, so the test had to be matched to the cell) and `upper` 0.81 at p = 4e-05.
+
+**A committed fixture disagrees with this table by one cell, and this table is the right one.**
+`tests/axis_draw_test.py:52` (committed at `b91caefa`, not mid-edit) carries
+`final: {upper: 0.81, lower: 0.83, equal: 2.17}` — `lower` **0.83**, where the table above says
+**1.00**. 0.83 is the raw measured value, and it is named three paragraphs up as one of the
+non-significant results that the one rule sets to 1.00, so the fixture is carrying a pre-rule number.
+It does not fail: `_MULTIPLIERS` is used at one site as well-formed artefact input and nothing asserts
+that cell. **That is what makes it worth fixing rather than shrugging at** — it reads as a copy of the
+measured table, disagrees with it silently, and is exactly the shape a future mine would be checked
+against. Fix the fixture to `1.00`; do not touch this table.
 
 ### 5.7 Applying a multiplier
 
@@ -3582,11 +3856,23 @@ A fixture file whose `prelude` CDF puts all its mass on 40 bars; assert `draw_de
 The same fixture with `prelude` absent; assert the result lies inside `bars_range` minus the close, and
 that the draw is reproducible for a given seed.
 
-#### `check_a_genre_in_neither_route_is_rejected`
+#### ~~`check_a_genre_in_neither_route_is_rejected`~~ — DELETED, and its property moved
 
-A genre absent from both the file and `GENRE_BARS_RANGE`; assert `AssertionError` naming the genre, both
-routes, the mining command and the genres already mined. **This is the fixture that proves route two is
-a declared state and not a silent fallback** — with no third state, "neither" must be fatal.
+This named the `assert genre in authored` that §4.3b step 2 ruled out on 2026-08-06, so the fixture
+went with the assert. **The property it protected is still required** and must not be lost with it:
+"neither route" has to stay fatal, because a law with no reject fixture is not falsifiable.
+
+It moves, because the surviving gate is in a different module. The check is now
+`_genre_length_bounds`'s `assert form in _FORM_DEFAULT_MIN_BARS`, so the fixture belongs in
+**`tests/formal_planner_test.py`**, not here:
+
+> **`check_a_form_with_no_geometry_is_rejected`** — call `_genre_length_bounds` with a form absent
+> from `_FORM_DEFAULT_MIN_BARS`; assert `AssertionError` naming the form and both tables. This is the
+> fixture that proves the length routes have no third state and no default length.
+
+Note the granularity moved with it, and that is the point of the ruling: the question is *does this
+FORM declare a geometry*, never *does this GENRE tune one*. A genre declining to tune is the normal
+case — 32 of the 50 genres did before the cull, and 4 of the 7 do after it.
 
 #### `check_a_thin_genre_is_rejected_at_load`
 
@@ -3605,22 +3891,57 @@ off the drawn number, because the mined counts are whole Bach movements includin
 
 ### 14.2 `tests/close_engine_test.py`
 
+> **Which of these exist, as of 2026-08-06 — the split is #0283's, and it is declared here rather
+> than left to look like an oversight (D014).**
+>
+> **BUILT and green (10 fixtures):** everything covering §5.5 `resolve_bar_context` and §5.7's
+> multiplier arithmetic, including `check_the_contexts_are_anchored_to_the_end_not_to_the_close`
+> below. These are arithmetic over `(bar, total_bars, ClosePlan, interior_cadence_bars)` and over
+> three dimensionless probabilities. Neither module reads or imports `close_shape`, and neither has
+> a call site yet, so nothing composed has changed.
+>
+> **HELD by #0283 — the three LENGTH fixtures** (`check_close_length_reproduces_the_corpus_median`,
+> `check_close_length_is_not_a_proportion`,
+> `check_close_length_cdf_missing_the_mass_at_one_is_rejected`), plus `close_handover.py`,
+> `close_engine.py` and §5.1b's three planner edits. **Every one of the three needs a CDF, and there
+> is no criterion behind the population that would produce it.** Writing them against an invented CDF
+> asserts the fixture rather than the corpus — confirmation-by-construction, which is precisely what
+> #0283 exists to prevent. They are not written until the criterion is authored.
+>
+> **And #0283 blocks more than step 3, which was not understood when it was filed.**
+> `load_close_shape()` is survivable today only because §4.3's conditional draw reaches it solely
+> when `needs_close`. **The moment §5.1b lands and the close engine runs for every piece, the missing
+> artefact kills every compose — including step 2's own confirming run.** So the mine is not a
+> step-3 tail item to be picked up later: it is step 3's *first* item, and it gates re-confirming
+> work that is already finished.
+
 #### `check_close_length_reproduces_the_corpus_median`
 
-Draw over seeds `1000..1999` from a fixture artefact carrying the §5.3 CDF; assert the sample median
-is 2, the share at 1 is within 0.05 of 0.4229, and the maximum drawn never exceeds 22.
+Draw over seeds `1000..1999` from the promoted artefact carrying the §5.3 CDF; assert the sample
+median is **1**, the share at 1 is within 0.05 of **0.6236**, and the maximum drawn never exceeds
+**15**. *(Re-based 2026-08-06 with the rest of §5.3; this read median 2 / 0.4229 / 22 against the
+retired population.)*
 
 #### `check_close_length_is_not_a_proportion`
 
 Draw for two fixture pieces whose body lengths differ by a factor of 4 at the same seed; assert the
 drawn close length is **identical**. Close length is conditioned on nothing, and the measured
-rho = -0.658 against total bars is the kill on reserving a percentage.
+rho = -0.859 against total bars is an ARTEFACT (the divisor is on both sides) and is NOT the
+kill; the kill is that close length is independent of total bars.
 
 #### `check_close_length_cdf_missing_the_mass_at_one_is_rejected`
 
 A `close_shape.yaml` fixture whose mass at 1 is 0.10; assert **`parse_close_shape`** raises naming the
-statistic, the expected 0.4229 and the 0.10 found. Not `load_planner_axes`: the CDF is not in the
-per-slice artefact and that loader never sees it (§10.2).
+statistic, the expected **0.6236** and the 0.10 found *(re-based 2026-08-06; was 0.4229)*. Not
+`load_planner_axes`: the CDF is not in the per-slice artefact and that loader never sees it (§10.2).
+
+#### `check_a_cdf_over_the_wrong_span_is_rejected`
+
+A CDF ending at 22 instead of 15; assert the raise names the span. **The span gate fires before the
+mass gate**, so without this a re-mine that moved the ceiling would be reported as whichever mass
+check happened to trip first — a true rejection with a misleading reason. Same reject-plus-accept
+standard as §14.1b's two-route gate: a rejection fixture proves the gate fires, and only a second
+fixture proves it fires *for the stated reason*.
 
 #### `check_the_contexts_are_anchored_to_the_end_not_to_the_close`
 
@@ -3915,13 +4236,32 @@ already covers registration and needs no edit; none of `r1_units.py`, `r1_positi
 
 ## 15. Verification, in order
 
+> **BUILD ORDER AMENDED 2026-08-06.** Steps 1-4 are provenance machinery — where a number comes
+> from — and **not one of them changes which chord sits in a bar**. The first audition of `prelude`
+> and `sarabande` returned *"terribly scholarly"*, root-caused to #0290: the planner emits root motion
+> with no quality, 8 chord types where Bach uses 18 on the same roots. **§18 (chord quality) now
+> precedes steps 3 and 5.** Step 3's close engine polishes the punctuation of a piece whose chords are
+> the defect; step 5 refines rhythm over the same. Step 2 is committed and stands.
+
+
 Per `way_of_working.md`: predict, implement once, one confirming compose, and a surprise is a full
-stop. Each step is independently verifiable and no step requires the next.
+stop.
+
+**Each step is independently verifiable. Steps are NOT independent of each other, and the claim that
+they were is withdrawn** (2026-08-06). It bent four times before it broke: §5.3's three modules had to
+be pulled forward into step 2; §15's step-2 prediction carried a close term step 2 cannot produce;
+§4.3's close draw put a step-3 artefact on every plan's critical path; and §4.3 step 6's floor check
+needed a total that only exists after step 3. Each was repaired individually while the claim stood,
+which is three repairs too many. **The true relation:** the close's LENGTH participates in the body's
+length whenever a piece total is targeted, so step 2 and step 3 share one number and always did. What
+survives, and is what actually matters, is that **each step has its own confirming run that does not
+require the next step to be built** — §4.3 step 2's conditional draw is what buys that back for
+step 2, and the table below states each step's run separately for that reason.
 
 | step | what confirms it |
 |---|---|
 | 1 · L028 | `runtests.cmd workflow` — the §14.5 fixtures. No compose. The tree must still commit clean under `--new-only`. **A fixture that disagrees with the checker is a STOP, not a fix** (§3.7). Then two measurements M008 cannot make for itself (§17 item 15): `check_m008._statement_lines` over each of the four new modules, every count at or under 80; and a sweep of the checker over `src/`, whose per-rule tally must match §3.7's stated 273 with `b2` at 0 and `c3`/`c4` at 1 and 2. A rule family at zero that §3.7 does not declare as guarding a future shape is a broken rule, not a clean tree. |
-| 2 · length as an output | `python tools/compose.py --genre invention_schedule --home-key C --seed 1000 --out <dir>` after the BLAS cap. **The genre must be one whose model implements `body_bars`** — `invention_schedule` runs the `device_schedule` model, which already sums its walked chain; `prelude` runs `figuration`, which is in `_LENGTH_DEBT_MODELS` and would take the surviving draw branch and demonstrate nothing. Predicted before running: the piece is **body-only**, so the total equals `sum(span_bars over the walked chain)` and `plan.body_bars == plan.total_bars`. **No close term appears in this prediction** — an earlier revision predicted `+ 3 + the drawn close`, which step 2 cannot produce: `plan_close` is not called from `formal_planner.plan` (§4.3) and the close engine does not exist until step 3. The close's contribution is step 3's prediction, and keeping it out of step 2's is what preserves this table's own claim that no step requires the next. Read the `.note` and the `.trace`; a total that does not equal that sum is a surprise and a full stop. |
+| 2 · length as an output | `python tools/compose.py --genre canon --home-key C --seed 1000 --out <dir>` after the BLAS cap. **The genre must be one whose length authority implements `body_bars`** — `canon` runs the `canon` model, whose length is a whole number of ground cycles derived from the seed; `prelude` runs `figuration`, which is in `_LENGTH_DEBT_MODELS` and would take the surviving draw branch and demonstrate nothing. **This named `invention_schedule` until 2026-08-06, when the genre roster was culled from 50 files to 7** (`laws.md` M010) and that genre was deleted. Of the seven survivors — `bourree`, `canon`, `hornpipe`, `invention`, `minuet`, `prelude`, `sarabande` — `canon` is the only one whose authority derives its own length, so it is not a preference but the only remaining choice. Predicted before running: the piece is **body-only**, so the total equals `sum(span_bars over the walked chain)` and `plan.body_bars == plan.total_bars`. **No close term appears in this prediction** — an earlier revision predicted `+ 3 + the drawn close`, which step 2 cannot produce: `plan_close` is not called from `formal_planner.plan` (§4.3) and the close engine does not exist until step 3. The close's contribution is step 3's prediction, and keeping it out of step 2's is what preserves this table's own claim that no step requires the next. Read the `.note` and the `.trace`; a total that does not equal that sum is a surprise and a full stop. |
 | 3 · the close engine | one compose at the same seed; the last `CLOSE_LEAD_IN_BARS + close.bars` bars are new and no earlier bar has moved. Then Bob on the `.note`, then Chaz on the `.trace`, never mixing the vocabularies. |
 | 4 · the draw machinery | `tests/axis_draw_test.py`, and that alone. Converts nothing, so no audition — and **no `tools/distribution_check.py` run**, which an earlier revision named here and which cannot mean anything yet: §9 composes pieces and measures their REALISED rates, but with nothing converted no composed piece's rate is downstream of a drawn axis, so the comparison would score today's engine against the corpus and say nothing about the machinery. §9's pure half (`ks_two_sample_exceeds` in `axis_draw/axis_distribution.py`) IS built here and carries its E007 reject fixture — a scalar-model sample it must flag — because it is arithmetic over two lists and needs no compose. The composing half in `tools/` is built with the first step that converts an axis, which is step 5. |
 | 5 · the rhythm plan | cannot run. `tests/rhythm_refusal_test.py` is green; `tests/rhythm_plan_test.py` skips at module level with the missing measurement named (§14.4). |
@@ -3940,8 +4280,8 @@ Every number this spec introduces. A number not in the mined column is a decisio
 |---|---|---|
 | `TWO_VOICE_UPPER_LOWER_RATIO` (exists) | 2.27 | 10,984 two-voice clavier bars |
 | `EQUAL_UNISON_SHARE` | 0.520 | 1,966 equal bars |
-| `CLOSE_LENGTH_MAX` | 22 | 752 movements with a resolvable final cadence |
-| the close-length CDF and its nine assertions | §5.3 | as above |
+| `CLOSE_LENGTH_MAX` | 15 | 433 movements, the #0283 criterion (was 22 over an unreproducible 752) |
+| the close-length CDF and its nine assertions | §5.3 | as above; re-based 2026-08-06 |
 | per-genre piece bar counts | §4.3b | canonical.db, per genre, at least `HULL_MIN_POPULATION` movements each |
 | the seven MEASURED context-multiplier rows | §5.6 | 239 two-actuator movements / 13,965 bars, paired within movement. The eighth, `in_cadence`, is authored — see §16.2 |
 | `density` rho, within-sd | 0.18, 4.76 | 690 movements / 41,545 bars |
@@ -3950,6 +4290,12 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | `OPENING_BARS` | 4 | the measured opening band (equal x 0.83, p=0.0012, 49 movements up against 132 down) |
 
 ### 16.2 Authored
+
+> **D018 (2026-08-06) makes this table an audit list, not just a record.** No musical decision may be
+> taken from a fixed number; it is drawn from a distribution. A row here is lawful only if it is a
+> feasibility bound, a structural invariant, a measured zero, or a mechanism parameter. Two rows are
+> neither and are marked **D018 DEBT** below. The rest are bounds or mechanism and stand.
+
 
 | constant | value | reasoning |
 |---|---|---|
@@ -3967,12 +4313,12 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | the `r1_units.yaml` patterns | §3.2 | the review-gate half of L028, per E007 |
 | `_CLAMP_CALLS` | `{"min", "max"}` | the one wrapper the tree puts around a c3/c4 denominator (§3.3). Deliberately a named pair, not "any unclassified call": the general form cascades through rules a and d |
 | the `"in_cadence"` multiplier row | all 1.00 | UNMEASURED; baseline by declaration, with its measurement named (§7.9 item 5) |
-| `CLOSE_LEAD_IN_BARS` | 3 | the top of the design's stated 2-3 lead-in range, and the width of the measured "2-4 bars from the close" band. AUTHORED: the design gives a range, not a number, and 3 is chosen so §5.2's template invariant holds at `close.bars = 1` |
+| `CLOSE_LEAD_IN_BARS` | 3 | **D018 DEBT** — a musical decision from a fixed number; must become a draw. | the top of the design's stated 2-3 lead-in range, and the width of the measured "2-4 bars from the close" band. AUTHORED: the design gives a range, not a number, and 3 is chosen so §5.2's template invariant holds at `close.bars = 1` |
 | `CLOSE_TAIL_BARS` | 4 | the 3-bar measured effect band plus the final bar — what the handover must carry for the close to seat against real notes |
 | `RATE_SUM_TOLERANCE` | 1e-9 | floating-point slack on three renormalised floats; not a measurement tolerance |
-| `CONTINUO_SHARE` | 0.25 | **no corpus behind it at all.** The two-actuator population the ratios come from excludes continuo by construction. Ear-gate before trusting (§17) |
-| `_LENGTH_DEBT_MODELS` | six models | the enumerated step-2 debt (§4.2 case (c)); shrinks to empty, never grows |
-| `GENRE_BARS_RANGE`'s surviving entries | authored | the transitional table for a genre not yet mined (§4.3b); shrinks entry by entry as the mine covers each genre, and is empty when the debt clears |
+| `CONTINUO_SHARE` | 0.25 | **D018 DEBT** — as above, and it has no corpus behind it either. | **no corpus behind it at all.** The two-actuator population the ratios come from excludes continuo by construction. Ear-gate before trusting (§17) |
+| `_LENGTH_DEBT_MODELS` | nine models | the enumerated step-2 debt (§4.2 case (c)). **"Six, and it never grows" was wrong twice** (corrected 2026-08-06): the eight of §4.2 case (b), plus `fortspinnung` for the registry Form once it was told apart from the tower — so it *did* grow, once, by a distinction rather than by a new debt. The direction of travel is still shrink-to-empty |
+| `GENRE_BARS_RANGE`'s surviving entries | authored | the transitional table for a genre not yet mined (§4.3b); shrinks entry by entry as the mine covers each genre, and is empty when the debt clears. `_FORM_DEFAULT_BARS_RANGE` is **not** part of it — that is a required per-form registry and permanent (§4.3) |
 | `NULL_SHUFFLES` | 200 | the R4d i.i.d.-null resample count (§10.1); 200 puts the 2.5/97.5 percentiles on real order statistics |
 | `SERIAL_KINDS` | probability, curve | which axes need a temporal figure (§6.2 rule 10); a scalar does not vary within a piece and a distribution's per-slot sampling is out of scope |
 
@@ -4100,6 +4446,87 @@ where.
     future new module, and repairing it means deciding how `is_new` should read the index, which is
     nothing to do with L028.* Step 1 works around it by stating MEASURED statement counts (§3.3a) and
     by §15 running the counter explicitly.
+16. **`prelude_derivation` is a registered model with no genre and no test of its own class** — found
+    2026-08-06 while ruling §4.2's `resolve_total_bars` deletion, and NOT a step-2 defect. No
+    `data/genres/*.yaml` carries `form: prelude_derivation`, so it is reachable only by an explicit
+    `--form prelude_derivation`, yet it is in the registry, in `_LENGTH_DEBT_MODELS`, and holds
+    `_FORM_DEFAULT_MIN_BARS` 16 and `_FORM_DEFAULT_BARS_RANGE` (36, 44) with a comment recording that
+    the operator wants ~40 bars. It implements the 2026-07-21 derivation-ledger ruling — *borrow and
+    transform previous ideas, a per-bar ledger with memory* — so it is not dead by intent, only
+    unrouted. *Triage: a finding, and its own session. Authoring a genre for it means an audition
+    (Bob, then Chaz) and retiring it means deciding a ruled design is not wanted; step 2 may do
+    neither.* Step 2 only stops overstating its reach (§4.2).
+17. **Does operator ruling 2026-07-06 survive the fortspinnung rework?** It says *fortspinnung has a
+    natural N bars and ignores total_bars*, and it is what §4.2a's scaffolding protects. But
+    `fortspinnung_circle_of_fifths.md` §2 — merged and ear-approved — describes the built Form as a
+    planner-scheduled **N-bar** Form, sibling of `prelude_arch`, *"not the retired self-sizing
+    'tower'"*, which *"uses the base `resolve_total_bars` (honours N)"*. A Form that honours N does
+    not self-size, so the two statements cannot both govern the same engine. Today the tree runs the
+    **tower** (`data/genres/fortspinnung.yaml` is still `form: figuration` + `idiom: fortspinnung`,
+    and `FortspinnungModel.resolve_total_bars` still returns `emergent_total_bars`), so the older
+    ruling is the one in force and step 2 respects it. **RULED 2026-08-06: the tower is to be
+    excised — filed as finding #0280**, which carries the ear gate (`fortspinnung_rework.md` §6:
+    one full-length piece, A minor, seed >= 1000, Bob then Chaz, no excise before approval) and the
+    execution order. The question answers itself once #0280 lands: the approved Form honours N, so
+    2026-07-06 does not survive it. Step 2 neither entrenches the ruling nor breaks it — §4.2a names
+    #0280 as its deletion trigger instead.
+18. **RULED 2026-08-06 — no module is named for a GENRE (`laws.md` M009).** A genre is data, one file
+    in `data/genres/`, and composes by selecting techniques; code names techniques. The criterion is
+    the ruling's own — *a technique is a technique precisely because it is usable in more than one
+    genre* — and it is **usable**, not *used*, so a count is evidence for the review-gate and never a
+    substitute for it (E007). **Two of this spec's own names fail it**: `prelude_arch` and
+    `prelude_derivation` are Forms named after a genre (`prelude` is never an `idiom:` or a `form:`
+    anywhere; the technique those genres declare is `broken_chord`). They are a *phase-bank arch* and
+    a *derivation ledger*. Filed as **#0282**, with **#0281** for M009's checker and technique
+    registry. **Consequence for step 2, and the only one:** those two strings appear in
+    `_LENGTH_DEBT_MODELS` (§4.2 case (c)), in §4.2 case (b)'s list of the eight models still owing a
+    `body_bars`, and in §12's ownership map — **they are PROVISIONAL and will move.** Whoever authors
+    either model's `body_bars` derivation should expect to rename it in the same breath. Nothing else
+    in this spec is affected: no module it introduces carries a genre name (`genre_length.py` names
+    the concept, not a genre). *Triage: two findings, both their own sessions; step 2 neither waits
+    for them nor pretends the names are stable.*
+19. **The 752-movement close population has no recorded selection criterion — finding #0283.** §2 of
+    `planner_authority_measurements.md` reports the close-length distribution over "752 movements with
+    a **resolvable** final cadence" and never defines *resolvable*; the word appears twice in the tree
+    and both are the claim itself. No filter over `canonical.db` reaches 752 (`is_final` gives 1221;
+    with a `tHarmony` reading and a known cadence type, 1016; PAC+IAC, 974). **And §5.3's own guard is
+    what makes this permanent**: `assert population == 752` plus nine statistics to ±0.005 can be
+    satisfied only by a mine already tuned to hit 752, so the guard is passable only by
+    confirmation-by-construction — the single thing it exists to prevent. *Triage: a finding, its own
+    session, and it blocks `tools/mine_close_shape.py` and therefore all of step 3.* Step 2 is
+    unblocked separately by §4.3 step 2's conditional draw; the criterion must be **authored and
+    recorded**, never recovered by searching for a filter that happens to fit.
+20. **"Prelude" names four unrelated things**, and the collision is what makes the above hard to see.
+    `--genre prelude` is `figuration` + `broken_chord`; `--genre wtc_prelude` is the `prelude_arch`
+    model; `--genre prelude_cadential|figural|fortspinnung|imitative|solo` are five `device_schedule`
+    sub-families over the `preludes` slice; `--form prelude_derivation` is a fourth model; and
+    `src/figuration/fortspinnung/prelude.py` is fortspinnung's own per-step renderer, reached by none
+    of them. Nothing here is duplicated code — each is live and distinct, and the five genres differ
+    in real knobs (`schedule_r`, `default_affect`). But a reader cannot infer from a `prelude_*` name
+    which model runs, which is a `vocabulary.md` question and outranks any of them. *Triage: a
+    vocabulary ruling, not a refactor; no code is wrong.*
+
+---
+
+### 17.1 Filed 2026-08-06 — the audition session
+
+21. **#0286** `hornpipe` cannot compose a bar: metre 3/2 is in no metre table, and the guard that
+    would have said so (`rhythm_split.py:84`) is in a different function from the raising subscript.
+    One of the seven surviving genres.
+22. **#0287** `compose.py`'s exit code is the FAULT COUNT, not a status — `main()` returns
+    `total_faults`. A piece that fails entirely exits 0; a good piece with two parallel fifths exits
+    2. Every unattended reading of this tool has been wrong in both directions.
+23. **#0288** the close-length CDF ends in a lone outlier: 0.9977 at 6 bars then 1.0 at 15, so bars
+    7-14 carry zero mass and roughly 1 piece in 430 gets a 19-bar append. Four candidates, two of
+    them traps.
+24. **#0289** two interior PACs in a 29-bar prelude, ruled against by the ear. Not a rule violation —
+    the decoration taper passes — but they close the key they are about to LEAVE, one bar before the
+    modulation, which is the phrase-stamp D017 forbids. Root cause: `broken_chord` is absent from
+    `CONTINUOUS_FLOW_IDIOMS`.
+25. **#0290** the quality defect, specified in §18. **The largest of the five.**
+26. **D018's audit** — §16.2 above. `CLOSE_LEAD_IN_BARS` and `CONTINUO_SHARE` are musical decisions
+    taken from fixed numbers and must become draws. `CLOSE_LEAD_IN_BARS` is the awkward one: it sits
+    inside the close engine this spec has been specifying, so step 3 cannot land as written.
 
 ---
 
@@ -4162,3 +4589,96 @@ in them yet. I have therefore read "fix retroactively" as *fix the drift that al
 treating it as someone else's*, and left item 14 standing as the same-commit obligation it was. Item #3
 (`grammar.md`'s five missing mined-YAML entries) was **not** ruled and stays a finding; say the word and
 it goes in the same sweep.
+
+---
+
+## 18. Spec: chord quality (#0290)
+
+The planner emits root motion and no quality: every degree takes its one diatonic triad, so the
+engine plays 8 chord types where Bach plays 18 on the same roots. This is the whole fix.
+
+### 18.1 The rule
+
+**Q1a — the PIECE draws its own quality profile.** A vector over the eight qualities, drawn as a
+hull blend of k >= 3 movements' own profiles with the maximum weight bounded (R4e, the §6 draw
+machinery). Not the pooled marginal.
+
+**Q1b — each chord draws from the pooled `(degree, mode)` row, TILTED by the piece's profile.**
+Take the row from `planner_authority_measurements.md` §8.1 (major) or §8.2 (minor), multiply each
+entry by `piece_profile[q] / pooled_marginal[q]`, renormalise, draw. One draw per chord, from the
+piece's own RNG stream (R4).
+
+**Why two steps, and not one pooled table** (corrected 2026-08-06 — the first version of this spec
+was a single fixed table and that was wrong). **Every quality is overdispersed across movements**
+(§8.9): `major` runs p10 `.049` to p90 `.320` — a 6.5x range — at X2/df **11.94**, the same
+magnitude as the lead axis's 11.35 that R4a was written for. A single table hands every piece
+`major` at `.170`, which is the pooled-mean failure R4a and R5 both name: a piece that reproduces
+the corpus average exactly is a piece with no identity.
+
+The split is what keeps both facts: the **conditional shape** is the grammar and is shared (degree 5
+is dominant-flavoured in every prelude), while the **overall colour** is the piece's own (one prelude
+is full of diminished chords, another has almost none).
+
+**Q2 — `dominant`-function chords take no minor-flavoured quality.**
+`minor7`, `minor` and `major7` are exactly `.000` over 2,490 dominant chords (§8.3). A veto applied
+before the draw, not a weight inside it.
+
+**Q3 — consecutive chords never share a quality.**
+
+**Q4 — the final chord is a plain triad** (`major` or `minor`), 78.5% measured (§8.8). The close
+engine's, not the progression planner's.
+
+### 18.2 Why Q3 is one sentence and not three
+
+The measurement (§8.7) is bimodal: runs of 2-4 are suppressed to about half of chance, runs of 5+ are
+nearly twice chance. **Only the suppression is specified.** Operator ruling 2026-08-06: *"in practice
+we have no idea when 5+ is acceptable so the rule is 2-4 running, period."* A long sustain is a
+prolongation or a pedal — it has a musical reason we have not measured, and emitting one without that
+reason is noise wearing the shape of a pattern.
+
+**Forbidding 2-4 forbids 5+ by construction**, because a run of five is reached only by passing
+through a run of two. So Q3 needs no upper clause and no run-length counter: a rule about the
+*previous chord alone* delivers the whole of the measured suppression. If a sustain is ever wanted it
+must be entered deliberately, as a decision with its own reason, and Q3 amended then.
+
+### 18.3 Mechanism
+
+Draw from the table with the previous chord's quality **zeroed and the remainder renormalised** —
+not draw-and-retry. One draw, no attempt bound (L011), deterministic per seed.
+
+```python
+def draw_quality(*, degree: int, mode: str, previous: str | None, function: str,
+                 profile: dict[str, float], rng: random.Random) -> str:
+```
+
+Order: take the pooled row for `(degree, mode)`; tilt it by the piece profile (Q1b); zero every
+quality vetoed by Q2 when `function` is `dominant`; zero `previous`; renormalise; draw.
+
+`profile` is the piece's own vector from Q1a, drawn once and stamped on the plan — the
+drawn-once-and-stamped pattern, so every chord in a piece is tilted the same way and the piece has
+one harmonic colour rather than a fresh one per bar.
+
+**If renormalising leaves no mass, throw**, naming degree, mode, function and the previous quality.
+That is a genuine dead end — a degree whose whole distribution is one vetoed quality — and it is a
+fault in the table or the veto, never something to paper over with a default (L021). No measured row
+in §8.1 or §8.2 is concentrated enough to reach it: the most extreme cell is `.721`.
+
+### 18.4 The checks
+
+* **Q3 is falsifiable and cheap**: no two adjacent slots in `HarmonicGrid` share a quality. Ships
+  with a reject fixture — a hand-built grid with `dom7 → dom7` — which it must refuse.
+* **Q2 likewise**: no `dominant`-function slot carries `minor7`, `minor` or `major7`.
+* **Q1 is a distribution test, not a value test** (`planner_authority.md` §7): compose N seeds and
+  compare the realised quality histogram against §8.1/§8.2 — spread as well as centre. A generator
+  that emits the modal quality every time passes a mean test and fails this one.
+
+### 18.5 What this does NOT do
+
+`HarmonicSlot` already carries `chord_pcs: frozenset[int]` and a `numeral` field documenting
+`"V/V" = secondary dominant`, so **no data-model change is required** — the plan can already express
+every quality in the table. Only `plan_figuration_progression` changes: it walks degrees today and
+must draw a quality alongside each one.
+
+Nothing here touches root motion, span structure, cadence placement or length. Those are #0289,
+#0290's span half, and steps 2-3, and they stay separate.
+

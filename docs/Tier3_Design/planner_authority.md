@@ -185,8 +185,11 @@ textural taper begins 2–4 bars out, in music that is still harmonically at hom
 close engine.
 
 **Its length is a free per-piece draw.** Measured over 752 movements: nothing predicts it. Not
-total bars (ρ +0.047), not key areas (ρ +0.007), not density, not note count. **And it is not a
-proportion** — close-as-share-of-piece against total bars is ρ = −0.658, so longer pieces have
+total bars (ρ −0.044), not key areas (ρ +0.008), not density, not note count. **And it is not a
+proportion** — though NOT because of the share correlation, which is an artefact of dividing by
+the variable it is then correlated against (ρ = −0.859, inside its own shuffle null). The reason is
+the independence above: a proportional reserve would scale something that does not scale. Longer
+pieces have
 proportionally shorter closes. Draw it from the distribution; condition it on nothing.
 
 **The handover object** carries the body's closing notes per voice, each voice's register, the key,

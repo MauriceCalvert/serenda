@@ -114,7 +114,10 @@ The plan in §3–§7 below is the original design; the audition changed three t
    request). The genre still declares Cm/98 for the default gait surface.
 4. **The canon uses a tonal (dominant) answer (`answer_interval: 5`, was 8) and a short
    length (`GENRE_BARS_RANGE["fantaisie_canon"] = (18, 22)`, ~19 bars, was the imitative
-   30–40 default), at tempo 100** (round 2). The octave answer (8, No.26's strict canon)
+   30–40 default), at tempo 100** (round 2). *(Both code facts died 2026-08-06: the
+   `fantaisie_canon` genre was culled in the 50-to-7 roster cut, and its `GENRE_BARS_RANGE`
+   entry was deleted under M010 — #0285. The audition record stands as history; what it
+   cites is no longer live.)* The octave answer (8, No.26's strict canon)
    jammed the two voices together — clashy in 2 parts (operator: "too many dissonances,
    bars 14–16"); the 30–40-bar default left 7–9-bar episodes that sequenced one cell into
    a rut ("bars 17–20 stuck in a rut"). Dominant spacing + ~20 bars cut it to **1 warning**

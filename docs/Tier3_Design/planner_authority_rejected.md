@@ -131,3 +131,52 @@ are fixed.
 **And one methodological lesson worth more than the list:** with a one-bar cell, Wilcoxon's tie
 structure destroys the power. It reported p = 0.17 for the final-bar `equal` effect; the correct
 Poisson-binomial across 227 movements gives **z = +8.26**. Match the test to the cell.
+
+---
+
+## 7 · A PREDICTIVE harmonic model — REFUSED, and the analysis cycle with it
+
+**Operator ruling 2026-08-06**, after the quality analysis (`planner_authority_measurements.md` §8):
+
+> *"every time we do a new analysis, we refute the previous one and assert a new one, ad nauseum.
+> bach is not predictable and we're wasting our time. our problem is cranking out root motion with no
+> quality. we can't predict either, at best we can say that when we see A,B, it is more probable that
+> B is followed by C rather than D. so there are broad rules, the rest we leave to the rng"*
+
+**The measurement agrees with the ruling.** `H(quality) = 2.706` bits; the best conditioning found —
+degree + mode + predecessor — leaves **1.775**. **66% of the choice is irreducible.** Any further
+search for a harmonic model is a search for structure the corpus says is not there.
+
+### What is refused
+
+* **A learned or predictive harmonic model** of any kind — Markov chain over qualities, higher-order
+  chain, or anything fitted to reduce that residual. The residual is the music.
+* **Further measurement before implementation.** The tables in §8 are sufficient. This section exists
+  because the cycle — measure, over-claim, re-measure, refute — consumed a full session and produced
+  four corrections to a conclusion that was available from §8.1 alone.
+
+### The refutation cycle, and whose fault it was
+
+Worth recording honestly so the next session does not read "Bach is unpredictable" as the lesson.
+**One of the four refutations was a measurement failing** (A3's root-motion transitions, killed by a
+composition-preserving null). **Three were interpretation errors** made by comparing mismatched
+quantities: root counts against root-and-quality counts; repeat rates in relative numerals against an
+absolute corpus; a table that clears a null promoted to "the headline" without asking how many bits it
+carried. **The data did not move.** The habit to stop is declaring a headline from a partial view.
+
+### What survives, and it is all that gets built
+
+R4 already said it — *where the corpus measures that Bach does X at frequency Y, the planner draws X
+at Y*. The quality axis is four broad rules and an RNG:
+
+1. **`P(quality | degree, mode)`** — §8.1/§8.2, drawn against per chord. A table, not a chain: it
+   carries 0.802 of the 0.853 available bits, where the predecessor adds 0.051.
+2. **A veto:** `dominant` function admits no minor-flavoured quality — `.000` for `minor7`, `minor`
+   and `major7` across 2,490 chords. Hard constraint, not a weight.
+3. **A shape rule:** never repeat a quality 2-4 times running; alternate, or sustain 5+ (§8.7's
+   bimodal run length). The suppressed middle is what sounds mechanical.
+4. **A close rule:** the final chord is a plain triad 78.5% of the time (§8.8). The close engine's.
+
+Everything else in §8 — the 3-gram alternations, the (degree, quality) bigrams, memory depth — is
+worth about 6% and is **recorded but not to be built**. Reopening it is this section's subject.
+
