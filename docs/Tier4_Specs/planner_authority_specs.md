@@ -43,7 +43,7 @@ new third-party dependency. `analysis.io.paths` and `analysis.io.corpus_provenan
 | 1 · the R1 lawcheck | §3 | now |
 | 2 · length as an output | §4, §4.3b | after the genre-length mining run |
 | 3 · the close engine | §5 | after §4 |
-| 4 · the draw machinery | §6 | now (converts nothing on its own) |
+| 4 · the draw machinery | §6, and §9's pure half | now (converts nothing on its own) |
 | 5 · the rhythm plan | §7 | **BLOCKED on evidence** — §7.9 |
 
 ---
@@ -1904,6 +1904,38 @@ keyword-only (L020), where the house exemplars `parse_recipes` / `load_recipes` 
 house idiom (`grammar_recipes.load_recipes` / `parse_recipes`), and the split is what makes the
 validation testable without a filesystem.
 
+### 6.2a Where `parse_planner_axes` lives, and why NOT beside the dataclasses
+
+`parse_planner_axes` lives in **`axis_artefact_parse.py`**, one layer above the two rule modules.
+`axis_artefact.py` holds the five dataclasses and **imports nothing else from this package.**
+
+This is a repair, and the defect it repairs is worth stating because the shape recurs. An earlier
+revision of §12 gave `axis_artefact.py` both the dataclasses and the dispatcher. That is a cycle, and
+not a subtle one: the dispatcher must import the rule modules to call them, and the rule modules must
+import the dataclasses to construct them, so the module ends up above and below itself. Confirmed by
+execution, not inference — `ImportError: cannot import name 'AxisDecl' from partially initialized
+module`.
+
+**The fix is not a fifth module for the types; it is recognising that the module had two jobs.** Types
+are vocabulary and belong at the bottom of a package; a dispatcher is orchestration and belongs at the
+top. Splitting them is forced. The only remaining question is which half keeps the plain name
+`axis_artefact.py`, and that is decided by what the rest of the tree imports: `axis_hull`, `axis_quote`,
+`axis_resolve`, `planner` and `close` all import `PlannerAxes` and `MovementRow`, while exactly one
+module imports `parse_planner_axes`. **The types keep the name.** So the layering is
+
+```
+axis_artefact.py         dataclasses          imports nothing local -- the floor
+axis_artefact_axes.py    rules 4-7, 11-13     imports axis_artefact
+axis_artefact_stats.py   rules 8-10           imports axis_artefact, axis_artefact_axes
+axis_artefact_parse.py   rules 1-3, dispatch  imports all three
+axis_artefact_load.py    the filesystem half  imports axis_artefact_parse
+```
+
+A bottom-of-file import or a function-level import would also break the cycle and both are **refused**:
+they leave the layering error in place and encode it as a convention nobody can check. A module that
+imports nothing from its own package cannot participate in a cycle at all, and that is the property
+being bought.
+
 ### 6.2b How compose-time code gets the artefact
 
 ```python
@@ -1964,6 +1996,19 @@ Validation, in `parse_planner_axes`, every failure naming `source` and the legal
 6. every `lo <= v <= hi` for the matching axis; a value outside its own mined bounds means the file
    was hand-edited.
 7. `population == len(movements)` and `population >= HULL_MIN_POPULATION`.
+8. **Every serial statistic is in range**: each `autocorrelation` value satisfies `0.0 <= rho < 1.0`
+   and each `within_sd` value satisfies `sd > 0.0`, the axis name and the offending value in the
+   message. **This rule was MISSING from an earlier revision of this list** — the numbering ran 1-7
+   then 9, while §12 assigned "the serial/curve rules 8-10" to `axis_artefact_stats.py`. The original
+   is unrecoverable, so this one is authored now rather than the list renumbered: §6.2 rule 3 is cited
+   by name in this document's header, and stable rule numbers are worth more than a tidy sequence.
+
+   It is not redundant against `walk_curve`'s own step-1 asserts (§6.8), and the reason is the half
+   nobody walks. `SERIAL_KINDS` is `{probability, curve}`, so `autocorrelation` carries a rho for every
+   **probability** axis too — and those rhos never reach `walk_curve`; they feed the density-class
+   serial structure of §7. A rho of 1.0 on a probability axis therefore has no consumer-side guard at
+   all, and a rho outside `[0, 1)` turns the AR(1) into a random walk or an oscillator. Catching it at
+   load names the FILE and the axis; catching it at draw names neither.
 9. `set(context_multipliers) == BAR_CONTEXTS`.
 10. **The R4d span.** `Y` says how many; it says nothing about arrangement, so every axis whose value
     is realised bar by bar needs a temporal figure alongside its rate — not only the curves. Define
@@ -1995,6 +2040,13 @@ Validation, in `parse_planner_axes`, every failure naming `source` and the legal
     where the artefact is read, not there, where the draw runs.
 12. Every axis name appears exactly once, and `DENSITY_AXIS` is among them when any axis is
     `kind: curve`.
+13. **Every `movement_id` appears exactly once**, naming the slice and the repeated id. Found while
+    ruling rule 8, and a real gap rather than a tidiness rule: rule 7 checks `population ==
+    len(movements)` and rule 5 checks each row's width, so a file carrying one movement twice passes
+    both — and a duplicated row silently double-weights that movement in the hull blend (§6.4), in the
+    empirical quantile draw (§6.6) and in `HULL_MAX_WORK_SHARE` (§6.7), which is exactly the
+    single-point identity R5 forbids, arrived at by arithmetic instead of by declaration. A row rule,
+    so it lives with 4-7 in `axis_artefact_axes.py`.
 
 ### 6.3 The RNG streams
 
@@ -2013,7 +2065,7 @@ def axis_rng(*, seed: int, salt: int) -> random.Random:
 # src/common/constants_planner_axes.py
 # Per-axis salts (A005). Distinct primes, all >= 601 so no stream collides with the
 # brief resolver's unsalted Random(seed) / Random(seed + 1) base streams or with the
-# seven existing salts (101, 211, 307, 2, 409, 419, 523).
+# eight existing salts (2, 101, 211, 307, 313, 409, 419, 523).
 SEED_AXIS_LEAD_SALT:            int = 601
 SEED_AXIS_DENSITY_SALT:         int = 607
 SEED_AXIS_SURFACE_RHYTHM_SALT:  int = 613
@@ -2033,7 +2085,14 @@ AXIS_SALTS: tuple[int, ...] = (
 ```
 
 Nothing in the tree currently guarantees salt distinctness — no registry, no enum, no fixture. §14
-adds one (`check_every_axis_salt_is_distinct`), and it covers the seven existing public salts too.
+adds one (`check_every_axis_salt_is_distinct`), and it covers the **eight** existing public salts too:
+`SEED_FORM_JOURNEY_SALT` 2, `SEED_FORM_BARS_SALT` 101, `SEED_FORM_JITTER_SALT` 211,
+`SEED_FORM_TIER2_SALT` 307, `SEED_FORM_EXORDIUM_SALT` 313, `SEED_FORM_LEAD_SALT` 409,
+`SEED_CADENCE_VARIANT_SALT` 419, `SEED_CONTENT_VARIANT_SALT` 523. An earlier revision of this section
+enumerated seven and omitted 313, which was split out of `TIER2` so the two axes cannot correlate
+(`constants_form.py:160`) — no material gap, since every axis salt is `>= 601` and the fixture's range
+assertion covers the whole span, but an enumeration that is wrong about the tree is a defect whatever
+it fails to catch. **The fixture asserts against the tree, never against this list.**
 
 ### 6.4 The hull blend (R5, R4e)
 
@@ -2848,6 +2907,18 @@ Compose N seeds, measure each piece's own rate, and compare the **distribution**
 spread as well as centre. A scalar model passes a mean test and fails this one, which is exactly why
 it is the check to write first.
 
+**It splits along the pure/IO seam, and the two halves land at different steps.**
+`ks_two_sample_exceeds` is arithmetic over two lists: it is built with step 4 and carries its own E007
+reject fixture, a scalar-model sample it must flag. `tools/distribution_check.py` composes, and until
+some step converts an axis there is nothing downstream of the draw to measure — it lands with step 5
+(§15).
+
+**Run on today's tree it is a BASELINE, and its expected result is a FAIL.** That is worth saying
+because it inverts the usual reading of a red test: the current engine is effectively the scalar model
+this section is built to detect, so a *pass* before any conversion would be the surprise — it would
+say the corpus and the unconverted engine already agree in spread, and the whole draw machinery is
+unmotivated. Whoever first runs it should record the number as the "before", not treat it as a gate.
+
 ```python
 # tools/distribution_check.py
 def main(argv: list[str]) -> int:
@@ -3229,13 +3300,17 @@ src/close/
 src/axis_draw/
     __init__.py            # empty (L018)
     axis_artefact.py       # AxisDecl, MovementRow, ClassMultiplier, CorpusStampFields,
-                           #   PlannerAxes, parse_planner_axes -- the top-level shape and
-                           #   the span dispatch only (S6.2 rules 1-3)
-    axis_artefact_axes.py  # the axis/row parsers: rules 4-7, 11, 12
-    axis_artefact_stats.py # the serial/curve rules 8-10 and the close-length gate
-                           #   -- split out because parse_planner_axes with all twelve
+                           #   PlannerAxes -- THE DATACLASSES ONLY. Imports nothing from
+                           #   this package: it is the bottom of the stack, which is what
+                           #   makes the cycle below impossible by construction (S6.2a)
+    axis_artefact_axes.py  # the axis/row parsers: rules 4-7, 11, 12, 13
+    axis_artefact_stats.py # the serial/curve rules 8-10
+                           #   -- split out because parse_planner_axes with all thirteen
                            #   rules inline exceeds the 30-statement function cap (M008)
-    axis_artefact_load.py  # load_planner_axes -- the filesystem half only
+    axis_artefact_parse.py # parse_planner_axes -- the top-level shape, rules 1-3 and the
+                           #   span dispatch. ABOVE the two rule modules, never beside
+                           #   the dataclasses (S6.2a)
+    axis_artefact_load.py  # load_planner_axes, axes_for -- the filesystem half only
     axis_streams.py        # axis_rng (S6.3)
     axis_hull.py           # simplex_weights, blend_vectors, blend_conditioned (S6.4, S6.4b)
     axis_quote.py          # quote_free_sample (S6.7)
@@ -3257,7 +3332,11 @@ src/common/
                            #   -- re-exported from common.domain. ClosePlan lives in
                            #   close/close_length.py and ClosePlanned in close/close_engine.py,
                            #   beside the functions that construct them.
-    constants_planner_axes.py  # the salts and every constant of S6.5 and S9
+    constants_planner_axes.py  # the six axis salts, AXIS_SALTS, and the CROSS-MODULE half
+                           #   of S6.5's table only. NOT the S9 statistics and NOT the
+                           #   other module-private entries: L002 puts a constant with one
+                           #   reader beside its reader, and S6.5's second table says where
+                           #   each of those lives. S6.5 is the specific statement and wins
 
 workflow/tools/lawcheck/
     r1_units.py            # UnitRegistry, lookup, is_dimensionless, load_unit_registry,
@@ -3550,6 +3629,21 @@ triple spans at least two works.
 `population = 15`; assert `parse_planner_axes` raises naming `HULL_MIN_POPULATION`. Fifteen is exactly
 the census size R5 calls unsafe, and it is the inventions slice's real size.
 
+#### `check_a_serial_statistic_out_of_range_is_rejected`
+
+Rule 8's falsifier, and it needs **two** cases because the rule has two clauses and a checker that only
+ever fires on one of them is half a checker: an artefact whose `autocorrelation` carries `1.0` for a
+**probability** axis, and one whose `within_sd` carries `0.0` for a curve axis. Assert
+`parse_planner_axes` raises in both, naming the axis and the value. The probability case is the one
+that matters — it is the half `walk_curve`'s own asserts never see (§6.2 rule 8).
+
+#### `check_a_repeated_movement_id_is_rejected`
+
+Rule 13's falsifier. An artefact of 16 rows in which one `movement_id` appears twice — `population` is
+16 and every vector is the right width, so rules 5 and 7 both pass. Assert `parse_planner_axes` raises
+naming the repeated id. Without this the file loads and the hull blend quietly weights one movement
+double.
+
 #### `check_a_metre_conditioned_axis_blends_only_its_own_metre`
 
 An artefact whose 4/4 rows all carry `surface_rhythm = 0.58` and whose 3/8 rows all carry `0.47`, with
@@ -3730,7 +3824,7 @@ stop. Each step is independently verifiable and no step requires the next.
 | 1 · L028 | `runtests.cmd workflow` — the §14.5 fixtures. No compose. The tree must still commit clean under `--new-only`. **A fixture that disagrees with the checker is a STOP, not a fix** (§3.7). Then two measurements M008 cannot make for itself (§17 item 15): `check_m008._statement_lines` over each of the four new modules, every count at or under 80; and a sweep of the checker over `src/`, whose per-rule tally must match §3.7's stated 273 with `b2` at 0 and `c3`/`c4` at 1 and 2. A rule family at zero that §3.7 does not declare as guarding a future shape is a broken rule, not a clean tree. |
 | 2 · length as an output | `python tools/compose.py --genre invention_schedule --home-key C --seed 1000 --out <dir>` after the BLAS cap. **The genre must be one whose model implements `body_bars`** — `invention_schedule` runs the `device_schedule` model, which already sums its walked chain; `prelude` runs `figuration`, which is in `_LENGTH_DEBT_MODELS` and would take the surviving draw branch and demonstrate nothing. Predicted before running: the total equals `sum(span_bars over the walked chain) + 3 + the drawn close`. Read the `.note` and the `.trace`; a total that does not equal that sum is a surprise and a full stop. |
 | 3 · the close engine | one compose at the same seed; the last `CLOSE_LEAD_IN_BARS + close.bars` bars are new and no earlier bar has moved. Then Bob on the `.note`, then Chaz on the `.trace`, never mixing the vocabularies. |
-| 4 · the draw machinery | `tests/axis_draw_test.py` plus `tools/distribution_check.py --axis lead_upper --seeds 60`. Converts nothing, so no audition. |
+| 4 · the draw machinery | `tests/axis_draw_test.py`, and that alone. Converts nothing, so no audition — and **no `tools/distribution_check.py` run**, which an earlier revision named here and which cannot mean anything yet: §9 composes pieces and measures their REALISED rates, but with nothing converted no composed piece's rate is downstream of a drawn axis, so the comparison would score today's engine against the corpus and say nothing about the machinery. §9's pure half (`ks_two_sample_exceeds` in `axis_draw/axis_distribution.py`) IS built here and carries its E007 reject fixture — a scalar-model sample it must flag — because it is arithmetic over two lists and needs no compose. The composing half in `tools/` is built with the first step that converts an axis, which is step 5. |
 | 5 · the rhythm plan | cannot run. `tests/rhythm_refusal_test.py` is green; `tests/rhythm_plan_test.py` skips at module level with the missing measurement named (§14.4). |
 
 Then `workflow/tools/validate.py`, then `log.cmd`, then ask the operator for approval to commit.
