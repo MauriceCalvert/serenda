@@ -4,7 +4,7 @@ One layer above the two rule modules and importing all three (S6.2a). Every fail
 names *source* and the legal shape: external YAML is assumed faulty, and a message that
 does not make the fix obvious is a defect in itself.
 """
-from axis_draw.axis_artefact import CorpusStampFields, PlannerAxes
+from axis_draw.axis_artefact import PlannerAxes, parse_corpus_stamp
 from axis_draw.axis_artefact_axes import parse_axes, parse_movements, parse_multipliers
 from axis_draw.axis_artefact_stats import parse_stats
 from common.constants import BAR_CONTEXTS
@@ -12,28 +12,7 @@ from common.constants import BAR_CONTEXTS
 _TOP_KEYS: frozenset[str] = frozenset({
     "meta", "axes", "movements", "context_multipliers", "autocorrelation", "within_sd",
 })
-_CORPUS_KEYS: frozenset[str] = frozenset({"schema", "db_label", "derivations"})
 _META_KEYS: frozenset[str] = frozenset({"slice", "population", "corpus"})
-
-
-def _corpus(*, raw: object, source: str) -> CorpusStampFields:
-    """Rule 3: the stamp validated STRUCTURALLY, here, not via analysis.io (A006/A009).
-
-    No existing mined-YAML loader validates a corpus stamp at all, so a promoted grammar
-    stamped against a dead corpus generation loads silently today. The full `from_json`
-    validation belongs to the mine, which sits outside src/ and may import the harness:
-    the mine validates deeply on write, the loader validates shape on read.
-    """
-    assert isinstance(raw, dict), f"{source}: meta.corpus must be a mapping"
-    assert set(raw) == _CORPUS_KEYS, (
-        f"{source}: meta.corpus needs exactly {sorted(_CORPUS_KEYS)}, have {sorted(raw)}")
-    derivations = raw["derivations"]
-    assert isinstance(derivations, list) and derivations, (
-        f"{source}: meta.corpus.derivations must be a non-empty list")
-    assert all(isinstance(d, str) and d for d in derivations), (
-        f"{source}: meta.corpus.derivations entries must be non-empty strings")
-    return CorpusStampFields(schema=str(raw["schema"]), db_label=str(raw["db_label"]),
-                             derivations=tuple(str(d) for d in derivations))
 
 
 def parse_planner_axes(*, data: object, source: str) -> PlannerAxes:
@@ -64,7 +43,8 @@ def parse_planner_axes(*, data: object, source: str) -> PlannerAxes:
         slice_name=slice_name, source=source)
     return PlannerAxes(
         slice_name=slice_name, population=population,
-        corpus=_corpus(raw=meta["corpus"], source=source), axes=axes, movements=movements,
+        corpus=parse_corpus_stamp(raw=meta["corpus"], source=source), axes=axes,
+        movements=movements,
         context_multipliers=parse_multipliers(raw=data["context_multipliers"],
                                               contexts=BAR_CONTEXTS, source=source),
         autocorrelation=autocorrelation, within_sd=within_sd)

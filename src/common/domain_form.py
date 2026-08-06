@@ -18,7 +18,15 @@ from common.domain_plan import (
 class FormalPlan:
     genre:              str
     voice_count:        int
+    # `total_bars` is the BODY's length at plan time and the PIECE's after the close engine
+    # has appended (S4.3 step 5, S5.10 step 4). `body_bars` is what the model DECLARED and
+    # is never extended, which is what keeps the two comparable afterwards: without it, the
+    # body's length at the post-close gate would be derived as `total_bars - len(close_bars)`
+    # and `assert_declared_total_matches_spans` would read `total_bars == total_bars`, a
+    # check that passes on every input including a wrong one. REQUIRED: a plan with no
+    # declared body length is not a plan under R1.
     total_bars:         int
+    body_bars:          int
     bar_length:         Fraction
     entries:            list[EntrySpec]
     episodes:           list[EpisodeSpec]

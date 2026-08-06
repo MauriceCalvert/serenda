@@ -275,7 +275,11 @@ def plan(
     formal_plan: FormalPlan = FormalPlan(
         genre=genre,
         voice_count=brief.voice_count,
+        # Equal at plan time: the plan is the BODY's. The close engine extends `total_bars`
+        # and leaves `body_bars` alone (S5.10 step 4), which is what makes the two
+        # comparable at the post-close gate.
         total_bars=bars,
+        body_bars=bars,
         bar_length=bl,
         entries=spans.entries,
         episodes=spans.episodes,

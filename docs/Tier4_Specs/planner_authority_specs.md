@@ -42,7 +42,7 @@ new third-party dependency. `analysis.io.paths` and `analysis.io.corpus_provenan
 |---|---|---|
 | 1 · the R1 lawcheck | §3 | now |
 | 2 · length as an output | §4, §4.3b | after the genre-length mining run |
-| 3 · the close engine | §5 | after §4 |
+| 3 · the close engine | §5 | after §4 — **except §5.3, which step 2 needs**: §4.3 step 2 calls `plan_close_length(shape=load_close_shape())`, so `close_shape.py`, `close_statistics.py` and `close_length.py` are pulled forward into step 2 and the dependency runs both ways over exactly those three modules. Nothing else in §5 moves |
 | 4 · the draw machinery | §6, and §9's pure half | now (converts nothing on its own) |
 | 5 · the rhythm plan | §7 | **BLOCKED on evidence** — §7.9 |
 
@@ -875,7 +875,11 @@ follows.
 4. `assert body >= MIN_BODY_BARS`, naming the model and the floor.
 5. `bars: int = body` — **the plan's `total_bars` is the BODY's length.** The close's bars do not exist
    yet and reserving them here would be the very carve-out step 2 removes. `close.span_bars` enters the
-   total in §5.10 step 4, once the close engine has actually appended.
+   total in §5.10 step 4, once the close engine has actually appended. The plan is built with
+   **`total_bars=bars` AND `body_bars=bars`** (§4.7): they are equal here and diverge at §5.10 step 4,
+   which extends `total_bars` and leaves `body_bars` untouched. `body_bars` is the model's DECLARATION,
+   kept so the post-close gate has a term that is not derived from `total_bars` — without it §4.7's
+   second assertion is a tautology.
 6. `if bars + close.span_bars < min_bars: raise ValueError(...)` — the existing floor check survives, on
    the length the piece will actually have, with the two terms named in the message.
 7. `jitter_rng = random.Random(brief.seed + SEED_FORM_JITTER_SALT)`, now unconditional: there is no
@@ -1073,25 +1077,44 @@ from `plan.figurations` plus the cadence bars and is what `solo_bars` and the ti
 Nothing today checks that it equals `plan.total_bars`. Step 2 adds that check, because with length as
 an output the two derivations must agree or one of them is wrong:
 
+**`FormalPlan` therefore carries BOTH totals, and this section's title is meant literally.**
+`body_bars: int` is added as a REQUIRED field — there are exactly two construction sites,
+`planner/formal_planner.py:275` and `common/testing/dto_builders.py:344`, so requiring it costs two
+edits and a plan with no declared body length is not a plan under R1. It is stamped once, at §4.3
+step 3, from the model's own declaration, and **`dataclasses.replace` never touches it**: §5.10 step 4
+extends `total_bars` and leaves `body_bars` alone, which is exactly what makes the two numbers
+comparable afterwards.
+
 ```python
 # src/planner/plan_invariants.py
 def assert_declared_total_matches_spans(*, plan: FormalPlan, close_bars: range) -> None:
 ```
 
-Asserts two things, and neither term is pinned to `total_bars` elsewhere — which is what the earlier
-form got wrong:
+Asserts two things. **Neither term may be derived from `total_bars`**, and that is a sharper
+constraint than it looks — deriving the body's length as `plan.total_bars - len(close_bars)` would
+make assertion 2 read `plan.total_bars == plan.total_bars`, a check that passes on every input
+including a wrong one. The independent source is the model's declaration, which is why it is stamped:
 
-1. `body_reach == body_bars`, where
+1. `body_reach == plan.body_bars`, where
    `body_reach = max([f.start_bar + f.bars - 1 for f in plan.figurations]
    + [e.start_bar + e.bars - 1 for e in plan.episodes]
-   + [c.bar for c in plan.cadences if c.bar <= body_bars] or [0])` — the body's own spans must reach
-   exactly the length its model declared. An undershoot here is the failure `output/rest_fill.py:81`
-   otherwise engraves as silence.
-2. `plan.total_bars == body_bars + close.span_bars`, reading the §5.3 property so the piece's length
-   is stated in exactly one place.
+   + [c.bar for c in plan.cadences if c.bar <= plan.body_bars] or [0])` — the body's own spans must
+   reach exactly the length its model declared. An undershoot here is the failure
+   `output/rest_fill.py:81` otherwise engraves as silence.
+2. `plan.total_bars == plan.body_bars + len(close_bars)`. `len(close_bars)` and not
+   `close.span_bars`: no `close` is in scope, and reading the length off the range the close engine
+   actually returned (§5.10 step 4 passes `close_bars=closed.bars`) is what stops the check agreeing
+   with a draw the engine did not honour.
 
-Both messages name the two numbers. Called from `formal_planner.plan` after
-`validate_plan_invariants`.
+Both messages name the two numbers.
+
+**Called from the post-close gate (§5.10 step 5), never from `formal_planner.plan`.** At plan time
+`plan.total_bars` IS the body's length (§4.3 step 5) and `close.span_bars` is at least
+`3 + 1 + 1 = 5`, so assertion 2 cannot hold there — it is a statement about the extended plan, and
+§5.10 has always listed it in that gate. An earlier revision of this section closed with "called from
+`formal_planner.plan` after `validate_plan_invariants`", which contradicted §4.3 step 5, §5.10 step 1
+and §5.10 step 5, and contradicted itself besides: §5.10 moves `validate_cadence_invariants` out of
+`formal_planner.plan`, so the sentence named a call site relative to a check that is no longer there.
 
 This closes the silent failure at `output/rest_fill.py:81`, which fills bars 1..`total_bars` with
 rests, so a total that overshoots the produced music engraves as silence rather than failing.
@@ -3143,11 +3166,24 @@ number carries its evidence in a comment, or says it is AUTHORED and not mined.
 
 ### 10.3 The two-directory rule
 
-The mine writes `data/mined/<slice>/`. Composition reads `data/grammars/planner_axes/`. Promotion
-between them is a deliberate manual act, and a mining run must never write into the compose-time
-directory — `tests/analysis/mining_phases_test.py:167` already tests exactly that, and it needs no
-edit: `_COMPOSED_GRAMMARS` is `data/grammars` and `_tree_digest` walks it with `rglob`, so a new
-subdirectory is covered the moment it exists.
+A per-slice mine writes `data/mined/<slice>/`. Composition reads `data/grammars/planner_axes/`.
+Promotion between them is a deliberate manual act, and a mining run must never write into the
+compose-time directory — `tests/analysis/mining_phases_test.py:167` already tests exactly that, and it
+needs no edit: `_COMPOSED_GRAMMARS` is `data/grammars` and `_tree_digest` walks it with `rglob`, so a
+new subdirectory is covered the moment it exists.
+
+**A CORPUS-WIDE mine stages too, into `data/mined/_corpus/`.** `tools/mine_genre_length.py` (§4.3b)
+and `tools/mine_close_shape.py` (§5.3) have no slice to key on, and the rule above named only
+`<slice>` — read absolutely it forbade them, read loosely it exempted them, and the loose reading is
+the dangerous one. **The staging step's value has nothing to do with slices.** It exists so a human
+decides when a re-mine becomes what composes, and that decision matters MORE for a corpus-wide file,
+not less: re-mining one slice's axes moves the genres built on it, while re-mining `genre_length.yaml`
+moves the length of every piece the engine produces. The compose-time homes stay exactly where §4.3b
+and §5.3 put them — `data/grammars/genre_length.yaml`, `data/grammars/close_shape.yaml` — and
+promotion into them is the same manual copy.
+
+The leading underscore keeps `_corpus` out of the slice namespace, so a slice can never be named into
+a collision with it and `data/mined/*/` globs that expect slices can exclude it by prefix.
 
 ---
 
@@ -3825,7 +3861,7 @@ stop. Each step is independently verifiable and no step requires the next.
 | step | what confirms it |
 |---|---|
 | 1 · L028 | `runtests.cmd workflow` — the §14.5 fixtures. No compose. The tree must still commit clean under `--new-only`. **A fixture that disagrees with the checker is a STOP, not a fix** (§3.7). Then two measurements M008 cannot make for itself (§17 item 15): `check_m008._statement_lines` over each of the four new modules, every count at or under 80; and a sweep of the checker over `src/`, whose per-rule tally must match §3.7's stated 273 with `b2` at 0 and `c3`/`c4` at 1 and 2. A rule family at zero that §3.7 does not declare as guarding a future shape is a broken rule, not a clean tree. |
-| 2 · length as an output | `python tools/compose.py --genre invention_schedule --home-key C --seed 1000 --out <dir>` after the BLAS cap. **The genre must be one whose model implements `body_bars`** — `invention_schedule` runs the `device_schedule` model, which already sums its walked chain; `prelude` runs `figuration`, which is in `_LENGTH_DEBT_MODELS` and would take the surviving draw branch and demonstrate nothing. Predicted before running: the total equals `sum(span_bars over the walked chain) + 3 + the drawn close`. Read the `.note` and the `.trace`; a total that does not equal that sum is a surprise and a full stop. |
+| 2 · length as an output | `python tools/compose.py --genre invention_schedule --home-key C --seed 1000 --out <dir>` after the BLAS cap. **The genre must be one whose model implements `body_bars`** — `invention_schedule` runs the `device_schedule` model, which already sums its walked chain; `prelude` runs `figuration`, which is in `_LENGTH_DEBT_MODELS` and would take the surviving draw branch and demonstrate nothing. Predicted before running: the piece is **body-only**, so the total equals `sum(span_bars over the walked chain)` and `plan.body_bars == plan.total_bars`. **No close term appears in this prediction** — an earlier revision predicted `+ 3 + the drawn close`, which step 2 cannot produce: `plan_close` is not called from `formal_planner.plan` (§4.3) and the close engine does not exist until step 3. The close's contribution is step 3's prediction, and keeping it out of step 2's is what preserves this table's own claim that no step requires the next. Read the `.note` and the `.trace`; a total that does not equal that sum is a surprise and a full stop. |
 | 3 · the close engine | one compose at the same seed; the last `CLOSE_LEAD_IN_BARS + close.bars` bars are new and no earlier bar has moved. Then Bob on the `.note`, then Chaz on the `.trace`, never mixing the vocabularies. |
 | 4 · the draw machinery | `tests/axis_draw_test.py`, and that alone. Converts nothing, so no audition — and **no `tools/distribution_check.py` run**, which an earlier revision named here and which cannot mean anything yet: §9 composes pieces and measures their REALISED rates, but with nothing converted no composed piece's rate is downstream of a drawn axis, so the comparison would score today's engine against the corpus and say nothing about the machinery. §9's pure half (`ks_two_sample_exceeds` in `axis_draw/axis_distribution.py`) IS built here and carries its E007 reject fixture — a scalar-model sample it must flag — because it is arithmetic over two lists and needs no compose. The composing half in `tools/` is built with the first step that converts an axis, which is step 5. |
 | 5 · the rhythm plan | cannot run. `tests/rhythm_refusal_test.py` is green; `tests/rhythm_plan_test.py` skips at module level with the missing measurement named (§14.4). |

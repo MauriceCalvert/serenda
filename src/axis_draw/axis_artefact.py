@@ -13,6 +13,7 @@ nothing from its own package cannot participate in a cycle at all.
 from dataclasses import dataclass
 
 _SCHEMAS: frozenset[str] = frozenset({"legacy", "canonical"})
+_CORPUS_KEYS: frozenset[str] = frozenset({"schema", "db_label", "derivations"})
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,29 @@ class CorpusStampFields:
         assert self.schema != "canonical" or self.derivations, (
             "a canonical stamp with no derivations records nothing; the artefact cannot be "
             "dated against a corpus generation")
+
+
+def parse_corpus_stamp(*, raw: object, source: str) -> CorpusStampFields:
+    """The stamp validated STRUCTURALLY: exactly three keys, checked here (A006/A009).
+
+    Public and living beside its dataclass because two readers need the identical check --
+    `axis_artefact_parse` for the slice artefact and `close/close_shape` for the
+    corpus-wide close (A007). No existing mined-YAML loader validates a stamp at all, so a
+    grammar stamped against a dead corpus generation loads silently today. The full
+    `analysis.io.corpus_provenance.from_json` validation belongs to the mines in tools/,
+    which sit outside src/ and may import the harness: the mine validates deeply on write,
+    the loader validates shape on read.
+    """
+    assert isinstance(raw, dict), f"{source}: corpus stamp must be a mapping"
+    assert set(raw) == _CORPUS_KEYS, (
+        f"{source}: corpus stamp needs exactly {sorted(_CORPUS_KEYS)}, have {sorted(raw)}")
+    derivations = raw["derivations"]
+    assert isinstance(derivations, list) and derivations, (
+        f"{source}: corpus.derivations must be a non-empty list")
+    assert all(isinstance(d, str) and d for d in derivations), (
+        f"{source}: corpus.derivations entries must be non-empty strings")
+    return CorpusStampFields(schema=str(raw["schema"]), db_label=str(raw["db_label"]),
+                             derivations=tuple(str(d) for d in derivations))
 
 
 @dataclass(frozen=True)

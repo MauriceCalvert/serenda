@@ -14,7 +14,13 @@ figuration_test fixtures keep importing them from formal_planner.
 """
 
 from common.constants_cadence import CADENCE_TYPES
-from common.domain import CadenceSpec, EntrySpec, EpisodeSpec, FigurationSpec
+from common.domain import (
+    CadenceSpec,
+    EntrySpec,
+    EpisodeSpec,
+    FigurationSpec,
+    FormalPlan,
+)
 from planner.plan_invariants_checks import (
     assert_coverage,
     assert_voice_coverage,
@@ -262,4 +268,41 @@ def validate_variation_invariants(
         raise ValueError(
             f"variation final ground cycle at bar {last.start_bar} spans "
             f"{last.bars} bars, longer than the ground length {ground_len}"
+        )
+
+
+def assert_declared_total_matches_spans(*, plan: FormalPlan, close_bars: range) -> None:
+    """The body's spans reach exactly the length its model declared, and the piece's
+    total is that body plus the close the engine actually appended (S4.7).
+
+    Called ONLY from the post-close gate (S5.10 step 5). At plan time `total_bars` and
+    `body_bars` are equal and `close_bars` is empty, so running it there would prove
+    nothing; after the close engine has extended `total_bars` and left `body_bars` alone,
+    the two are genuinely different numbers and the comparison bites.
+
+    `len(close_bars)`, never `ClosePlan.span_bars` -- reading the length off the range the
+    engine actually returned is what stops the check agreeing with a draw the engine did
+    not honour. There is no `close` in scope at this gate in any case.
+
+    Assertion 1 closes the silent failure at `output/rest_fill.py:81`, which fills bars
+    1..`total_bars` with rests: a total that overshoots the produced music engraves as
+    silence rather than failing.
+    """
+    reach: list[int] = (
+        [f.start_bar + f.bars - 1 for f in plan.figurations]
+        + [e.start_bar + e.bars - 1 for e in plan.episodes]
+        + [c.bar for c in plan.cadences if c.bar <= plan.body_bars]
+    )
+    body_reach: int = max(reach) if reach else 0
+    if body_reach != plan.body_bars:
+        raise ValueError(
+            f"the body's spans reach bar {body_reach} but the model declared "
+            f"{plan.body_bars} bars; an undershoot engraves as silence (rest_fill), an "
+            f"overshoot means a span runs past the length its own model derived"
+        )
+    if plan.total_bars != plan.body_bars + len(close_bars):
+        raise ValueError(
+            f"the plan declares {plan.total_bars} total bars but its body is "
+            f"{plan.body_bars} and the close engine appended {len(close_bars)}; the "
+            f"piece's length must be stated in exactly one place"
         )

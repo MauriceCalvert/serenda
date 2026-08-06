@@ -334,15 +334,21 @@ def a_brief(
 
 def a_plan(
     *, genre: str = "invention", voice_count: int = 2, total_bars: int = 8,
+    body_bars: int | None = None,
     bar_length: Fraction = Fraction(1), entries: list[EntrySpec] | None = None,
     episodes: list[EpisodeSpec] | None = None,
     cadences: list[CadenceSpec] | None = None, arc: DramaturgicArc | None = None,
     harmonic_grid: HarmonicGrid | None = None, coverage_validated: bool = True,
     figurations: list[FigurationSpec] | None = None,
 ) -> FormalPlan:
-    """A short imitative formal plan with one entry and a closing cadence."""
+    """A short imitative formal plan with one entry and a closing cadence.
+
+    `body_bars` defaults to `total_bars`, the plan-time equality (S4.3 step 5); a fixture
+    exercising the POST-close state passes them apart.
+    """
     return FormalPlan(
         genre=genre, voice_count=voice_count, total_bars=total_bars,
+        body_bars=total_bars if body_bars is None else body_bars,
         bar_length=bar_length,
         entries=entries if entries is not None else [a_entry_spec()],
         episodes=episodes if episodes is not None else [],
