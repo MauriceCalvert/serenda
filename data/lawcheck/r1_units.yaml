@@ -1,0 +1,103 @@
+# data/lawcheck/r1_units.yaml
+# The L028 name classifier. Two independent lookups per identifier: a UNIT and a ROLE.
+# Patterns are matched against the identifier's LAST dotted segment, lowercased, in
+# declaration order; the first match wins; no match means `none` / `plain`.
+# A pattern is a shell-style glob (fnmatch), never a regex.
+schema_version: 1
+
+# --- UNIT: one of notes | time | metre | tempo | density. Unmatched -> none. -----------
+# ORDER IS LOAD-BEARING: most specific span first, `time` LAST as the catch-all. A
+# density identifier is almost always ALSO a bar identifier (notes_per_bar), so `density`
+# must be consulted before `time` or its patterns are dead entries.
+dimensionless:            # conversion factors and declared ratios, not quantities
+  - ticks_per_quarter
+  - numerator
+  - denominator
+  - "*_ratio"
+  - "*_fraction"
+  - "*_frac"
+  - "*_share"
+  - "*_pct"
+  - "*_weight"
+  - "*_scale"
+  - "*_pos"               # arc_pos and its family: a normalised position IS a ratio
+  - "*_position"
+  - "*_at"                # swap_halves_at: a declared fraction of a span
+  - "*_point"
+density:
+  - density
+  - "*_density"
+  - notes_per_bar
+  - "*notes_per_bar"      # reference_notes_per_bar, notes_per_bar_mid
+  - "notes_per_bar*"
+tempo:
+  - bpm
+  - "*_bpm"
+  - "*_bpm_per_*"         # _DENSITY_BPM_PER_NOTE: a bpm-per-note gradient IS a tempo
+  - tempo
+  - "*_tempo"
+notes:
+  - "*note_count"
+  - "*_notes"
+  - "*_attacks"
+  - "*_onsets"
+  - note_count
+  - attack_count
+  - onset_count
+  - count
+  - slots
+  - period               # R1 outlaws `period / 2.27` by name; the bare name must classify
+  - "*_period"
+  - cycle
+  - "*_cycle"
+metre:
+  - metre
+  - time_num
+  - time_den
+  - metre_authority
+time:                     # LAST: the broadest span, so nothing above it is shadowed
+  - bar_length
+  - "*_bar_length"
+  - bar
+  - bars
+  - "*_bars"
+  - "*_bar"
+  - abs_bar
+  - onset
+  - "*_onset"
+  - offset
+  - "*_offset"
+  - duration
+  - "*_duration"
+  - span
+  - "*_span"
+  - beat
+  - beats
+  - "*_beat"
+  - start
+  - "*_start"
+  - end
+  - "*_end"
+
+# --- ROLE: one of index | total. Unmatched -> plain. -----------------------------------
+# NOTE the bare loop names i / j / k are DELIBERATELY ABSENT: `if i % 2 == 0` over a list
+# position is ordinary code (src/theory/rhythm_order.py:23), and making it a violation
+# would drown the rule. A genuine slot clock spelled with a bare `i` is caught by L028b3
+# instead, which does not consult the role span at all.
+index:
+  - bar
+  - abs_bar
+  - keyed_bar
+  - bar_idx
+  - bar_index
+  - "*_index"
+  - "*_idx"
+  - variant
+  - seed
+total:
+  - total_bars
+  - "*_total"
+  - total_*
+  - body_end
+  - piece_end
+  - n_bars

@@ -19,8 +19,8 @@ be re-proposed).
 **New modules in existing packages:** `src/planner/body_length.py`, `src/planner/rhythm_plan.py`,
 `src/planner/rhythm_plan_context.py`, `src/planner/rhythm_plan_counts.py`,
 `src/common/domain_rhythm_plan.py`, `src/common/constants_planner_axes.py`,
-`workflow/tools/lawcheck/r1_units.py`, `workflow/tools/lawcheck/r1_rules.py`,
-`workflow/tools/lawcheck/check_l028.py`,
+`workflow/tools/lawcheck/r1_units.py`, `workflow/tools/lawcheck/r1_positions.py`,
+`workflow/tools/lawcheck/r1_rules.py`, `workflow/tools/lawcheck/check_l028.py`,
 `workflow/tools/lawcheck/check_a005.py`, `tools/mine_planner_axes.py`, `tools/mine_close_shape.py`,
 `tools/distribution_check.py`. The full manifest, with every module's contents, is §12.
 
@@ -310,28 +310,40 @@ L028.
 
 ### 3.3 The classifier
 
-### 3.3a Three modules, because M008 forces a seam — and the seam is a real one
+### 3.3a Four modules, because M008 forces two seams — and both are real
 
-The registry, the classifier, `mod_positions` and the nine rule predicates come to roughly 110
-statements together. **M008's 80-SLOC module cap admits no exception**, so this is not one module, and
-the split is stated here rather than left for the implementer to invent under a size cap:
+The registry, the classifier, the position sets and the nine rule predicates come to 208 counted
+statements together. **M008's 80-statement module cap admits no exception**, so this is not one module,
+and the split is stated here rather than left for the implementer to invent under a size cap:
 
 ```
 workflow/tools/lawcheck/
-    r1_units.py    # WHAT DOES THIS NAME MEAN -- UnitRegistry, lookup, is_dimensionless,
-                   #   load_unit_registry, classify, _callee_name.  ~50 SLOC
-    r1_rules.py    # IS THIS EXPRESSION ILLEGAL -- mod_positions, the nine rule
-                   #   predicates, first_matching_rule.  ~55 SLOC
-    check_l028.py  # the walk, the opt-out and the message.  ~25 SLOC
+    r1_units.py      # WHAT DOES THIS NAME MEAN -- UnitRegistry, lookup, is_dimensionless,
+                     #   load_unit_registry, classify, _callee_name.  72 statements
+    r1_positions.py  # WHERE DOES IT SIT -- _MOD_OPS, _SCALE_OPS, _COMBINE_OPS, ModPositions,
+                     #   _binop_ids, _test_roots, mod_positions.  30
+    r1_rules.py      # IS THIS EXPRESSION ILLEGAL -- _RATIO_CALLS, the nine rule
+                     #   predicates, _RULES, first_matching_rule.  68
+    check_l028.py    # the walk, the opt-out and the message.  38
 ```
 
-The cap is a forcing function for cohesion, and here it forces the right seam: **classification is a
-question about a name, judgement is a question about an expression.** They change for different
-reasons — the registry moves when the tree gains a naming convention, the rules move when R1 is
-re-read — so they were always two things. `r1_rules.py` imports `r1_units`; `check_l028.py` imports
-both, by bare module name, the flat-script convention the suite already uses for `mainguard.py` and
-`pathroot.py`. Neither new module exposes a `check`, so `check_every_per_file_checker_is_wired`
-(which globs `check_*.py`) ignores both correctly.
+**These counts are MEASURED, not estimated, and the distinction is load-bearing.** This spec's first
+revision put `mod_positions` in `r1_rules.py` under a "~55 SLOC" estimate; the transcription came out
+at **98 statements, 18 over the cap** — and M008 said nothing, because `gitdate.is_new` FAILS OPEN on a
+file git does not yet track (`gitdate.py`'s own docstring: "the path is untracked … treated as EXEMPT").
+The size gate is therefore structurally blind to a new module until the commit that introduces it has
+already landed, so a SLOC estimate in a spec is a number nobody can check at the moment it matters.
+Anyone re-splitting these modules re-measures with `check_m008._statement_lines`; nobody re-estimates.
+
+The cap is a forcing function for cohesion, and here it forces two right seams: **classification is a
+question about a NAME, position is a question about WHERE an expression sits, judgement is a question
+about WHAT it does.** The three change for different reasons — the registry moves when the tree gains a
+naming convention, the position sets move when Python gains a test context, the rules move when R1 is
+re-read — so they were always three things. The local import chain is one-way and acyclic:
+`r1_positions.py` imports nothing local; `r1_rules.py` imports `r1_units` and `r1_positions`;
+`check_l028.py` imports all three, by bare module name, the flat-script convention the suite already
+uses for `mainguard.py` and `pathroot.py`. None of the three exposes a `check`, so
+`check_every_per_file_checker_is_wired` (which globs `check_*.py`) ignores all three correctly.
 
 **`first_matching_rule` is a table, not an if-chain** (A001: if-chains forbidden, use declarative
 rules). The nine predicates are module-level functions of one uniform signature, and the dispatch is
@@ -364,6 +376,8 @@ def first_matching_rule(*, node: ast.AST, registry: UnitRegistry, positions: Mod
 The tuple's ORDER is the precedence §3.4 specifies, and it is the only place that order exists — so
 changing precedence is a line move, not a re-read of nine nested branches. Each predicate is a single
 boolean expression over §3.4's stated condition, well inside M008's 30-statement function cap.
+`UnitRegistry` and `classify` come from `r1_units`; `ModPositions` and the operator sets come from
+`r1_positions`.
 
 ```python
 # workflow/tools/lawcheck/r1_units.py
@@ -376,12 +390,35 @@ Returns `(unit, role)` for one expression node. Pure, total, no recursion beyond
 |---|---|
 | `ast.Name` | `registry.lookup(name=node.id)` |
 | `ast.Attribute` | `registry.lookup(name=node.attr)` |
-| `ast.Call` | `registry.lookup(name=_callee_name(node=node))`; `_callee_name` is the callee's `id` for a `Name` and its `attr` for an `Attribute`, else `""` |
+| `ast.Call`, callee in `_CLAMP_CALLS` | see THROUGH the clamp: the first non-`"none"` unit over `node.args` and the first non-`"plain"` role over `node.args`, taken independently; `("none", "plain")` for a call with no arguments |
+| `ast.Call`, any other callee | `registry.lookup(name=_callee_name(node=node))`; `_callee_name` is the callee's `id` for a `Name` and its `attr` for an `Attribute`, else `""` |
 | `ast.Constant` | `("none", "plain")` |
 | `ast.Subscript` | `classify(node=node.value, registry=registry)` |
 | `ast.UnaryOp` | `classify(node=node.operand, registry=registry)` |
-| `ast.BinOp` | the LEFT operand's result if its unit is not `"none"`, else the RIGHT operand's result; role is taken from the same side the unit came from |
+| `ast.BinOp` | unit and role propagate **INDEPENDENTLY**: the unit is the LEFT operand's when it is not `"none"`, else the RIGHT operand's; the role is the LEFT operand's when it is not `"plain"`, else the RIGHT operand's |
 | anything else | `("none", "plain")` |
+
+**Unit and role propagate independently, and the coupling this replaces was a real defect.** §3.2's own
+header states the registry performs "two independent lookups per identifier: a UNIT and a ROLE", and a
+`BinOp` must honour that. Coupling them — taking the role from whichever side supplied the unit —
+silently discards the index role from every offset bar clock whose index name carries no unit of its
+own: `(bar_index - span_start)` classifies `(time, plain)` under the coupled rule and `(time, index)`
+under this one. That is the commonest spelling of a bar clock in the tree, and under the coupled rule
+neither `c3`, `c4` nor the `b` family could see it. Measured on the transcription, decoupling moves no
+fixture except the two it was written to fix, and takes `src/` from 264 to 270 flagged sites
+(`b1` +5, `c2` +2, `b3` −1 by re-attribution to `b1`).
+
+**`_CLAMP_CALLS = frozenset({"min", "max"})`, module-private in `r1_units.py`** beside `classify`, its
+only consumer. Without it `c4` cannot see either of the two real sites it exists for: both spell the
+denominator `max(1, spec.bars - 1)` (`figuration/figuration_arpeggio_voicing.py:267`,
+`figuration/figuration_pedal_scale.py:68`), `classify` reads a `Call` by its CALLEE NAME, `max`
+classifies `("none", "plain")`, and c4's second-argument test dies there. Seeing through the clamp is
+the same look-through-the-wrapper rule already applied to `Subscript` and `UnaryOp`, applied to the one
+wrapper the tree actually puts in that position. It is deliberately a NAMED two-element set and not a
+general "an unclassified call propagates from its arguments": that generality would make
+`round(density * beats)` classify as `density` and cascade through rules a and d, which is a different
+change with a different blast radius and is not made here. With the clamp, `src/` goes 270 → 273:
+`c4` 0 → 2 and `c3` 0 → 1, the first real sites either rule has ever caught.
 
 ```python
 @dataclass(frozen=True)
@@ -433,15 +470,21 @@ resolves to unit `"none"` while still consuming the name, which is what makes ru
 
 ### 3.4 The nine rules, over R1's three families
 
-Every rule is purely syntactic. `_MOD_OPS = (ast.Mod,)`,
-`_SCALE_OPS = (ast.Mult, ast.Div, ast.FloorDiv)`, `_COMBINE_OPS = _SCALE_OPS + _MOD_OPS`,
-`_RATIO_CALLS = frozenset({"Fraction", "float", "Decimal"})`.
+Every rule is purely syntactic. The three operator sets live in `r1_positions.py`, because
+`mod_positions` needs `_COMBINE_OPS` for the `AugAssign` normalisation and the local import chain runs
+one way (§3.3a): `_MOD_OPS = (ast.Mod,)`, `_SCALE_OPS = (ast.Mult, ast.Div, ast.FloorDiv)`,
+`_COMBINE_OPS = _SCALE_OPS + _MOD_OPS`. `_RATIO_CALLS = frozenset({"Fraction", "float", "Decimal"})`
+is c4's alone and lives in `r1_rules.py`.
 
-`positions` (§3.5 step 4) carries two `id()` sets computed in one walk: `subscript_mods` — every
-`ast.BinOp` in the subtree of an `ast.Subscript.slice` — and `test_mods` — every `ast.BinOp` in the
-subtree of an `ast.If.test`, an `ast.IfExp.test`, a `comprehension.ifs` entry, an `ast.Assert.test`,
-or an `ast.Return.value`. **Subtree containment, not identity**, so a modulus inside a `BoolOp` test
-qualifies; this is stated once here and §3.5 does not restate it differently.
+`positions` (§3.5 step 4) is the frozen `ModPositions` that `r1_positions.mod_positions` returns from
+ONE walk, and it carries **three** fields, not two: `subscript_mods` — every `ast.BinOp` in the subtree
+of an `ast.Subscript.slice` — `test_mods` — every `ast.BinOp` in the subtree of an `ast.If.test`, an
+`ast.IfExp.test`, a `comprehension.ifs` entry, an `ast.Assert.test`, or an `ast.Return.value` — and
+`synthetic: tuple[ast.BinOp, ...]`, the `AugAssign` normalisation §3.5 describes. The first two are
+`frozenset[int]` of `id()`s because an `ast` node is not hashable by value; the third is the nodes
+themselves, because they do not exist in the tree and the walk has to be handed them. **Subtree
+containment, not identity**, so a modulus inside a `BoolOp` test qualifies; this is stated once here and
+§3.5 does not restate it differently.
 
 | ID | Name | Condition (on one `ast.BinOp` unless stated) |
 |---|---|---|
@@ -463,9 +506,25 @@ is what the law says. b3 needs no role at all: it is the net for a clock spelled
 registry does not know (a bare `i`), and its guard is instead that the divisor is a **literal period** —
 which is exactly what distinguishes `i % 8 in shape` from `onset % bar_length == 0`.
 
-**c4 exists because the tree spells the same ratio as a call.**
-`Fraction(bar - spec.start_bar, spec.bars)` is `bar_index / total_bars` written so that no `ast.BinOp`
-division exists to catch. Without c4 the whole interpolation family is invisible to a BinOp-only walk.
+**b1 SUBSUMES b2 whenever the divisor is unitless or a count, and that is the precedence working, not a
+defect.** b1 is `left role index` and `right unit in {none, notes}`; b2 is `left role index` and `in a
+subscript`. Any `xs[bar_index % len(xs)]` satisfies both, b1 precedes, and b1 is therefore what gets
+reported — which is what §3.7's `shape_cycle_subscript`, `form_by_seed_modulus` and `variant_modulus`
+rows already say. **b2's own territory is a subscripted modulus whose DIVISOR CARRIES A MUSICAL UNIT**:
+`cells[bar_index % phrase_bars]` or `cells[abs_bar % phrase_bars]`, where b1's right-operand test
+declines and rule a does not fire because the left operand's unit is `none` or equals the right's. A
+fixture claiming to witness b2 must sit in that territory; one written with a `len(...)` divisor
+witnesses b1, whatever its `reports` column says.
+
+**c4 exists because the tree spells the same ratio as a call.** Its two real sites, quoted verbatim,
+are `Fraction(bar - spec.start_bar, max(1, spec.bars - 1))` —
+`figuration/figuration_arpeggio_voicing.py:267` and `figuration/figuration_pedal_scale.py:68` — which is
+`bar_index / total_bars` written so that no `ast.BinOp` division exists to catch. Without c4 the whole
+interpolation family is invisible to a BinOp-only walk, and without `_CLAMP_CALLS` (§3.3) c4 is
+invisible to the family: an earlier revision of this spec quoted the site as
+`Fraction(bar - spec.start_bar, spec.bars)`, dropping the `max(1, ...)` that is actually there, and that
+misquotation is the entire reason the rule was first written in a form that caught nothing. **Quote a
+real site verbatim or do not cite it.**
 
 A node may violate more than one rule; the checker emits **one** `Violation` per node, reporting the
 first rule in the table order above that matched, so the count is a count of sites. `L028d` is last on
@@ -504,8 +563,9 @@ def check(*, path: str, source: str) -> list[Violation]:
 
 The required per-file checker signature. Flat script module in
 `workflow/tools/lawcheck/`, no package `__init__`, sibling imports by bare module name, itself at
-most 80 SLOC (the suite obeys the laws it enforces) — which is why `r1_units.py` carries the registry,
-the classifier and the rule predicates and this module carries only the walk and the message.
+most 80 statements (the suite obeys the laws it enforces) — which is why `r1_units.py` carries the
+registry and the classifier, `r1_positions.py` the operator sets and the position walk, `r1_rules.py`
+the nine predicates, and this module only the walk, the opt-out and the message (§3.3a).
 
 ```python
 _LAW = "L028"
@@ -518,11 +578,13 @@ Body, in order:
    unrecoverable, D015 — and no `try` here either, L001).
 2. `lines: list[str] = source.splitlines()`.
 3. `registry = r1_units.load_unit_registry()` — module-level cached by path.
-4. `positions = r1_rules.mod_positions(tree=tree)` — one `ast.walk` returning the two `id()` sets
-   §3.4 defines, by subtree containment. Computed once so the rule loop is a single pass, and returned
-   as node identities because an `ast` node is not hashable by value.
+4. `positions = r1_positions.mod_positions(tree=tree)` — one `ast.walk` returning the `ModPositions`
+   §3.4 defines: the two containment sets, by subtree containment, plus `synthetic`. Computed once so
+   the rule loop is a single pass, and the containment sets are node identities because an `ast` node
+   is not hashable by value.
 5. For each node in `ast.walk(tree)` that is an `ast.BinOp` **or** an `ast.Call` (c4 is the only
-   `Call` rule): skip when `_justification(lines=lines, node=node)` is truthy; otherwise
+   `Call` rule), **followed by every node in `positions.synthetic`**: skip when
+   `_justification(lines=lines, node=node)` is truthy; otherwise
    `rule = r1_rules.first_matching_rule(node=node, registry=registry, positions=positions)` and append
    one `Violation` when `rule` is not `""`.
 6. `return out`.
@@ -531,10 +593,15 @@ Body, in order:
 first matching rule id, or `""`. One rule id per node, so a violation count is a count of sites.
 
 **`ast.AugAssign` is normalised into the walk.** `arc_pos /= total_bars` carries an `op` and a
-`target`/`value` pair but no `BinOp` node, so `r1_rules.mod_positions` also yields, for each `ast.AugAssign`
-whose `op` is in `_COMBINE_OPS`, a synthetic `ast.BinOp(left=node.target, op=node.op,
-right=node.value, lineno=node.lineno, end_lineno=node.end_lineno)` appended to the walk. Without it the
-augmented spelling of every rule is legal, which is a hole an author finds by accident.
+`target`/`value` pair but no `BinOp` node, so `r1_positions.mod_positions` also builds, for each
+`ast.AugAssign` whose `op` is in `_COMBINE_OPS`, a synthetic `ast.BinOp(left=node.target, op=node.op,
+right=node.value, lineno=node.lineno, end_lineno=node.end_lineno)`. Without it the augmented spelling
+of every rule is legal, which is a hole an author finds by accident.
+
+**Those synthetic nodes are CARRIED, not appended by `mod_positions` itself.** `mod_positions` returns a
+value; it has no access to the caller's walk. They ride home on `ModPositions.synthetic` (§3.4) and step
+5 above appends them — one walk, one return value, and the opt-out still applies because the synthetic
+node inherits the `AugAssign`'s own line span.
 
 `_justification` is copied verbatim from `check_no_try.py` with `_MARKER` swapped:
 
@@ -585,7 +652,13 @@ Every fixture is an inline Python source string in `workflow/tools/lawcheck/lawc
 a `# ---- L028: no arithmetic across disjoint units ----` banner, following the house naming
 `check_l028_rejects_<what>` / `check_l028_passes_<what>`. There is no fixture directory.
 
-Each reject fixture is a real site from the inventory (`planner_authority_measurements.md` §6):
+Every reject fixture is a real site from the inventory (`planner_authority_measurements.md` §6),
+**QUOTED VERBATIM**, with exactly one declared exception (the b2 row, marked CONSTRUCTED and justified
+below the table). A paraphrase is not a fixture: the first revision of this table paraphrased two real
+sites, and both paraphrases silently substituted a name of a different unit — `bar_index` for
+`(bar - 1)`, `total_span` for `max(1, spec.bars - 1)` — which changed the classification, changed the
+rule that fires, and made both rows unwitnessable. **If a real site cannot be quoted verbatim into a
+fixture, it is not yet understood.**
 
 The `rule` column is the rule the checker **reports** -- the first match in S3.4's table order -- and
 each was hand-executed against S3.2's declared span order. A test asserts the reported id, so a wrong
@@ -619,7 +692,8 @@ attribution here is a failing test, not a comment.
 | `check_l028_rejects_shape_cycle_subscript` | `shape = peer_shape_cycle[bar_index % len(peer_shape_cycle)]` | b1 (`bar_index` role index, `len(...)` unit none; b1 precedes b2 and both hold) | `figuration/figuration_spun_peer.py:167` |
 | `check_l028_rejects_form_by_seed_modulus` | `form = prelude_forms[seed % len(prelude_forms)]` | b1 (`seed` role index) | the form-by-seed pick |
 | `check_l028_rejects_variant_modulus` | `ctype = allowed[variant % len(allowed)]` | b1 (`variant` role index) | `cadence/cadence_policy_select.py:78`, `:169`, `:174` |
-| `check_l028_rejects_a_table_lookup_on_a_bar_clock` | `cell = cells[(bar_index + cycle) % len(cells)]` | b2 -- **the fixture that reaches b2**: the outer Mod's left operand is a BinOp whose propagated unit is `notes` (from `cycle`) and role is `index` (from `bar_index`), so a's two units are notes vs none and b1's role test needs the position to disambiguate | `canon/canon_cells.py:55` |
+| `check_l028_rejects_a_table_lookup_on_a_bar_clock` | `cell = cells[((bar - 1) + cycle) % len(cells)]` | b1 (`(bar - 1)` carries unit `time` and role `index` and propagates both; `len(...)` is unit `none`, so b1 fires and b2 is never asked) | `canon/canon_cells.py:55`, **quoted verbatim** |
+| `check_l028_rejects_a_bar_clock_indexing_a_cell_table` | `cell = cells[bar_index % phrase_bars]` | b2 -- **the fixture that reaches b2**: `phrase_bars` is unit `time`, so b1's right-operand test declines; a does not fire because `bar_index` is unit `none`; the subscript position is all that is left | CONSTRUCTED, not a real site -- see below |
 | `check_l028_rejects_slot_modulus_in_a_test` | `xs = [i for i in range(slots) if i % 8 in shape]` | b3 -- **the fixture that reaches b3**: `i` is deliberately absent from the `index` role span, so only the literal-period-in-a-test rule fires | `figuration/figuration_spun_peer.py:170` |
 | `check_l028_rejects_an_unclassified_parity_clock` | `if repeat % 2 == 0:
     pass` | b3 | the class of site the review-gate would otherwise miss |
@@ -629,12 +703,32 @@ attribution here is a failing test, not a comment.
 | `check_l028_rejects_named_fraction_of_total` | `first = total_span * first_area_fraction` | c1 | the key journey's two fractions |
 | `check_l028_rejects_coda_fraction` | `coda = round(body_end * 0.18)` | c1 (`body_end` is role total and unit `time` via `*_end`; `0.18` is unit none, so a does not fire) | the coda |
 | `check_l028_rejects_budget_division` | `budget = total_bars // cadence_budget_bars_per` | c2 | the cadence budget |
-| `check_l028_rejects_arc_position` | `arc_pos = bar_index / total_bars` | c3 | `arc_planner` and 6 siblings |
-| `check_l028_rejects_arc_position_via_a_fraction_call` | `arc_pos = Fraction(bar_index - span_start, total_span)` | c4 -- **the fixture that reaches c4** | `figuration/figuration_arpeggio_voicing.py:267` and its siblings |
+| `check_l028_rejects_arc_position` | `arc_pos = bar_index / total_bars` | c3 | R1's named construction (§3.4), in its minimal form |
+| `check_l028_rejects_arc_position_past_the_climax` | `frac = (bar - climax_bar) / max(1, total_bars - climax_bar)` | c3 -- the left operand propagates role `index` from `bar`; `_CLAMP_CALLS` lets the right reach `total_bars` through the `max`; a declines because both sides are unit `time` | `planner/arc_planner.py:146`, **quoted verbatim** -- the ONLY c3 site in `src/`, and it needs both §3.3 repairs to be seen at all |
+| `check_l028_rejects_arc_position_via_a_fraction_call` | `arc_pos = Fraction(bar - spec.start_bar, max(1, spec.bars - 1))` | c4 -- **the fixture that reaches c4**: the first argument propagates role `index` from `bar`, and `_CLAMP_CALLS` (§3.3) lets the second reach `spec.bars` through the `max` | `figuration/figuration_arpeggio_voicing.py:267` and `figuration/figuration_pedal_scale.py:68`, **quoted verbatim** |
 | `check_l028_rejects_an_augmented_scaling` | `bar_length *= 0.65` | d, via the `AugAssign` normalisation -- **the fixture that proves AugAssign is walked** | the augmented spelling of any rule |
 | `check_l028_rejects_a_period_over_a_ratio` | `swap = period / 2.27` | d | R1 names this construction outright |
 | `check_l028_rejects_a_duration_over_a_ratio` | `step = bar_length * 0.65` | d | the same shape on a duration |
 | `check_l028_rejects_a_bare_marker_with_no_reason` | `x = bar_length / figure_note_count  # lawcheck: L028` | a | the opt-out's own guard |
+
+**The b2 fixture is CONSTRUCTED, and b2 currently guards a shape the tree does not contain.** Swept
+over `src/` with both §3.3 repairs in place, b2 fires **zero** times: every subscripted bar-clock modulus
+in the tree divides by `len(...)` or by a count, which is b1's territory (see §3.4 on the subsumption).
+That is stated rather than hidden, because it is the honest argument for and against the rule. b2 stays
+for two reasons: L028's own law text names "a modulus on a bar **or slot index** used to select a
+musical value" as one of the three forbidden families, and b2 is the only rule that reaches that shape
+when the divisor is itself a musical quantity — the spelling `cells[bar_index % phrase_bars]`, which a
+future genre grammar reaches for the moment a cell table is keyed by a phrase length rather than by its
+own length. A rule with no current site is a rule that stops the 140th, which is what step 1 is for
+(§3). If b2 is ever deleted, this row is the measurement that says what is being given up.
+
+**The audit that produced this table's corrections is reproducible.** Sweep `src/` with the checker and
+compare per-rule counts: as first transcribed 264 sites (`a` 8, `b1` 25, `b3` 205, `c1` 10, `c2` 12,
+`d` 4, and **zero** for `b2`, `c3`, `c4`); with independent role propagation 270; with `_CLAMP_CALLS`
+as well 273, `c3` reaching its one real site and `c4` its two. A rule family at zero across the whole
+tree is either guarding a future shape — say so, as b2 does above — or is broken. `c3` and `c4` were
+broken, and nothing in the fixture table said so, because both fixtures were paraphrases that agreed
+with the broken rule.
 
 ### 3.8 Fixtures — what the checker must pass
 
@@ -2085,7 +2179,8 @@ Module-private, because each has exactly one reader:
 | `_QUOTE_MAX_ATTEMPTS` | 64 | `axis_draw/axis_quote.py` — the L011 guard on that one loop |
 | `_NULL_SHUFFLES` | 200 | `axis_draw/axis_mine.py` — the R4d null resample count |
 | `_KS_C` / `_SD_RATIO_LO` / `_SD_RATIO_HI` / `_SEEDS_DEFAULT` | 1.36 / 0.71 / 1.41 / 60 | `axis_draw/axis_distribution.py` — read only by the S9 comparison, which is its only caller |
-| `_R1_UNITS_PATH` | derived | `workflow/tools/lawcheck/r1_units.py` |
+| `R1_UNITS_PATH` | derived | `workflow/tools/lawcheck/r1_units.py` — public, not `_`-prefixed: §3.3's `load_unit_registry` takes it as a keyword default, so it is part of that module's surface |
+| `_CLAMP_CALLS` | `{"min", "max"}` | `workflow/tools/lawcheck/r1_units.py` — read only by `classify` (§3.3) |
 | `_CLOSE_SHAPE_PATH` | derived | `close/close_shape.py` |
 | `_PLANNER_AXES_DIR` | derived | `axis_draw/axis_artefact_load.py` |
 
@@ -3166,10 +3261,14 @@ src/common/
 
 workflow/tools/lawcheck/
     r1_units.py            # UnitRegistry, lookup, is_dimensionless, load_unit_registry,
-                           #   classify, _callee_name (S3.2, S3.3)
-    r1_rules.py            # mod_positions, the nine rule predicates, first_matching_rule
-                           #   (S3.4). Split from r1_units under M008 -- see S3.3a
-    check_l028.py          # the walk, the opt-out and the message only (S3.5)
+                           #   classify, _callee_name, _CLAMP_CALLS (S3.2, S3.3).  72 stmts
+    r1_positions.py        # _MOD_OPS, _SCALE_OPS, _COMBINE_OPS, ModPositions, _binop_ids,
+                           #   _test_roots, mod_positions (S3.4, S3.5).  30 stmts
+    r1_rules.py            # _RATIO_CALLS, the nine rule predicates, _RULES,
+                           #   first_matching_rule (S3.4).  68 stmts
+                           #   Three r1_* modules, not one: M008 -- see S3.3a for the
+                           #   measured counts and why an ESTIMATE is not admissible here
+    check_l028.py          # the walk, the opt-out and the message only (S3.5).  38 stmts
     check_a005.py          # S8.1
     # edits: lawcheck_run.py (two import lines + two _CHECKERS entries),
     #        lawcheck_test.py (the two fixture blocks)
@@ -3612,11 +3711,12 @@ aspirational.
 
 ### 14.5 `workflow/tools/lawcheck/lawcheck_test.py`
 
-The 21 reject fixtures of §3.7 and the 14 pass fixtures of §3.8, plus the three A005 fixtures of §8.1
-— **38 in total, and this is the one place the count is stated** —
+The 23 reject fixtures of §3.7 and the 14 pass fixtures of §3.8, plus the three A005 fixtures of §8.1
+— **40 in total, and this is the one place the count is stated** —
 inline as source strings under their per-law banner comments. `check_every_per_file_checker_is_wired`
-already covers registration and needs no edit; `r1_units.py` exposes no `check`, so the wiring guard
-ignores it correctly (it globs `check_*.py`).
+already covers registration and needs no edit; none of `r1_units.py`, `r1_positions.py` and
+`r1_rules.py` exposes a `check`, so the wiring guard ignores all three correctly (it globs
+`check_*.py`).
 
 ---
 
@@ -3627,7 +3727,7 @@ stop. Each step is independently verifiable and no step requires the next.
 
 | step | what confirms it |
 |---|---|
-| 1 · L028 | `runtests.cmd workflow` — the §14.5 fixtures. No compose. The tree must still commit clean under `--new-only`. **A fixture that disagrees with the checker is a STOP, not a fix** (§3.7). |
+| 1 · L028 | `runtests.cmd workflow` — the §14.5 fixtures. No compose. The tree must still commit clean under `--new-only`. **A fixture that disagrees with the checker is a STOP, not a fix** (§3.7). Then two measurements M008 cannot make for itself (§17 item 15): `check_m008._statement_lines` over each of the four new modules, every count at or under 80; and a sweep of the checker over `src/`, whose per-rule tally must match §3.7's stated 273 with `b2` at 0 and `c3`/`c4` at 1 and 2. A rule family at zero that §3.7 does not declare as guarding a future shape is a broken rule, not a clean tree. |
 | 2 · length as an output | `python tools/compose.py --genre invention_schedule --home-key C --seed 1000 --out <dir>` after the BLAS cap. **The genre must be one whose model implements `body_bars`** — `invention_schedule` runs the `device_schedule` model, which already sums its walked chain; `prelude` runs `figuration`, which is in `_LENGTH_DEBT_MODELS` and would take the surviving draw branch and demonstrate nothing. Predicted before running: the total equals `sum(span_bars over the walked chain) + 3 + the drawn close`. Read the `.note` and the `.trace`; a total that does not equal that sum is a surprise and a full stop. |
 | 3 · the close engine | one compose at the same seed; the last `CLOSE_LEAD_IN_BARS + close.bars` bars are new and no earlier bar has moved. Then Bob on the `.note`, then Chaz on the `.trace`, never mixing the vocabularies. |
 | 4 · the draw machinery | `tests/axis_draw_test.py` plus `tools/distribution_check.py --axis lead_upper --seeds 60`. Converts nothing, so no audition. |
@@ -3672,6 +3772,7 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | the six axis salts | 601-631 | distinct primes above every existing salt (§6.3) |
 | `_EXECUTOR_PACKAGES` | §8.1 | the packages that are unambiguously executor today; `composition_model` deliberately excluded |
 | the `r1_units.yaml` patterns | §3.2 | the review-gate half of L028, per E007 |
+| `_CLAMP_CALLS` | `{"min", "max"}` | the one wrapper the tree puts around a c3/c4 denominator (§3.3). Deliberately a named pair, not "any unclassified call": the general form cascades through rules a and d |
 | the `"in_cadence"` multiplier row | all 1.00 | UNMEASURED; baseline by declaration, with its measurement named (§7.9 item 5) |
 | `CLOSE_LEAD_IN_BARS` | 3 | the top of the design's stated 2-3 lead-in range, and the width of the measured "2-4 bars from the close" band. AUTHORED: the design gives a range, not a number, and 3 is chosen so §5.2's template invariant holds at `close.bars = 1` |
 | `CLOSE_TAIL_BARS` | 4 | the 3-bar measured effect band plus the final bar — what the handover must carry for the close to seat against real notes |
@@ -3792,6 +3893,20 @@ where.
     table and its `total_bars` prose wrong, and `arc_planner.md` interpolates over position at three
     of the sites L028 rejects. Step 3 makes `cadence_planner.md`'s bar-reservation rules wrong. Each
     must be updated with the step that breaks it, not after.
+15. **M008 is structurally blind to a new module until after the commit that introduces it lands** —
+    found while transcribing step 1, 2026-08-06, and NOT a step-1 defect. `check_m008.check` gates on
+    `gitdate.is_new(path=path)`, and `gitdate.add_date` reads `git log --diff-filter=A`, which sees only
+    COMMITS. An untracked or merely staged file has no add-date, `is_new` fails open by documented
+    design ("the path is untracked … treated as EXEMPT — we never fail closed on a file whose
+    provenance we cannot establish"), and the size cap is therefore not enforced at the one moment it
+    would help: while the module is being written. Step 1's `r1_rules.py` reached **98 statements
+    against a cap of 80** with `lawcheck_run.py` exiting 0 on it. The same hole applies to M006. The
+    fail-open is right for a file whose provenance is genuinely unknown and wrong for a file that is new
+    *because it does not exist at `HEAD`* — a state `git status` can tell apart and `add_date` cannot.
+    *Triage: a finding, and its own session — it is a defect in the lawcheck suite, reachable by every
+    future new module, and repairing it means deciding how `is_new` should read the index, which is
+    nothing to do with L028.* Step 1 works around it by stating MEASURED statement counts (§3.3a) and
+    by §15 running the counter explicitly.
 
 ---
 

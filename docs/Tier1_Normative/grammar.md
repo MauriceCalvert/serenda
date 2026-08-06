@@ -347,6 +347,26 @@ reward          ::= name: STRING
                     weight: FLOAT
 ```
 
+### data/lawcheck/r1_units.yaml
+
+The L028 name classifier (laws.md L028). Two independent lookups per identifier — a UNIT and a ROLE — matched against the identifier's LAST dotted segment, lowercased, in **declaration order**; the first match wins; no match means `none` / `plain`. A pattern is a shell-style glob (`fnmatch`), never a regex.
+
+```
+registry        ::= schema_version: 1
+                    dimensionless: [pattern+]
+                    density: [pattern+]
+                    tempo: [pattern+]
+                    notes: [pattern+]
+                    metre: [pattern+]
+                    time: [pattern+]
+                    index: [pattern+]
+                    total: [pattern+]
+
+pattern         ::= STRING          (fnmatch glob, lower-case only)
+```
+
+**Span order is load-bearing and is part of the grammar.** The six unit spans are consulted in the order above: `dimensionless` first, so `*_ratio` beats `*_bar`; `density` and `tempo` before `time`, so `notes_per_bar` is not shadowed by `time`'s `*_bar`; `time` LAST because it is the broadest. `dimensionless` resolves to unit `none` while still *consuming* the name, which is what lets L028c1 tell a declared ratio from an unclassified identifier. The two role spans (`index`, `total`) are consulted independently of the unit spans, and a `BinOp` propagates unit and role independently too. All eight spans must be present and non-empty, and no pattern may appear in two unit spans — a name classified twice is the review-gate failing silently. Parsed by `workflow/tools/lawcheck/r1_units.load_unit_registry`.
+
 ---
 
 ## Structural Constraints

@@ -19,6 +19,7 @@ import check_ascii_only
 import check_frozen_dataclass
 import check_l018
 import check_l025
+import check_l028
 import check_m006
 import check_m008
 import check_no_print
@@ -791,3 +792,214 @@ def check_every_per_file_checker_is_wired() -> None:
     assert on_disk == wired, (
         f"per-file checkers on disk but not wired into lawcheck_run._CHECKERS: "
         f"{sorted(on_disk - wired)}; wired but absent: {sorted(wired - on_disk)}")
+
+
+# ---- L028: no arithmetic across disjoint units ------------------------------
+# The 23 reject fixtures of spec S3.7 and the 14 pass fixtures of S3.8. Each reject
+# fixture asserts the rule id the checker REPORTS -- the first match in S3.4's table
+# order -- so a wrong attribution is a failing test, not a comment. Per S3.7's STOP
+# RULE, a disagreement between checker and fixture is a stop, never a rewrite.
+#
+# Every reject fixture is a real site QUOTED VERBATIM, with one declared exception
+# (the b2 row, CONSTRUCTED). A paraphrase is not a fixture: the first revision of this
+# block paraphrased two real sites, substituted names of a different unit, and made
+# both rows unwitnessable while agreeing with a broken rule.
+
+def _l028_ids(src: str) -> list[str]:
+    """The reported rule ids, in order, for one source string."""
+    return [v.message.split(":")[0] for v in check_l028.check(path="x.py", source=src)]
+
+
+def check_l028_rejects_time_over_count() -> None:
+    assert _l028_ids("x = bar_length / figure_note_count\n") == ["L028a"]
+
+
+def check_l028_rejects_density_times_beats() -> None:
+    assert _l028_ids("count = round(density * beats)\n") == ["L028a"]
+
+
+def check_l028_rejects_density_driving_tempo() -> None:
+    src = "raw = (reference_notes_per_bar - notes_per_bar_mid) * density_bpm_per_note\n"
+    assert _l028_ids(src) == ["L028a"]
+
+
+def check_l028_rejects_relief_modulus() -> None:
+    assert _l028_ids("if bar % relief_period != 0:\n    pass\n") == ["L028a"]
+
+
+def check_l028_rejects_shape_cycle_subscript() -> None:
+    src = "shape = peer_shape_cycle[bar_index % len(peer_shape_cycle)]\n"
+    assert _l028_ids(src) == ["L028b1"]
+
+
+def check_l028_rejects_form_by_seed_modulus() -> None:
+    assert _l028_ids("form = prelude_forms[seed % len(prelude_forms)]\n") == ["L028b1"]
+
+
+def check_l028_rejects_variant_modulus() -> None:
+    assert _l028_ids("ctype = allowed[variant % len(allowed)]\n") == ["L028b1"]
+
+
+def check_l028_rejects_a_table_lookup_on_a_bar_clock() -> None:
+    """`canon/canon_cells.py:55`, quoted verbatim. `(bar - 1)` carries unit `time` AND
+    role `index` and propagates both; `len(...)` is unit `none`, so b1 fires and b2 is
+    never asked (S3.4 on the subsumption)."""
+    assert _l028_ids("cell = cells[((bar - 1) + cycle) % len(cells)]\n") == ["L028b1"]
+
+
+def check_l028_rejects_a_bar_clock_indexing_a_cell_table() -> None:
+    """The fixture that reaches b2, and CONSTRUCTED -- b2 fires zero times across `src/`
+    and S3.7 declares it. `phrase_bars` is unit `time`, so b1's right-operand test
+    declines; a does not fire because `bar_index` is unit `none`; the subscript position
+    is all that is left."""
+    assert _l028_ids("cell = cells[bar_index % phrase_bars]\n") == ["L028b2"]
+
+
+def check_l028_rejects_slot_modulus_in_a_test() -> None:
+    """The fixture that reaches b3: `i` is deliberately absent from the index span."""
+    assert _l028_ids("xs = [i for i in range(slots) if i % 8 in shape]\n") == ["L028b3"]
+
+
+def check_l028_rejects_an_unclassified_parity_clock() -> None:
+    assert _l028_ids("if repeat % 2 == 0:\n    pass\n") == ["L028b3"]
+
+
+def check_l028_rejects_siciliano_clock() -> None:
+    assert _l028_ids("if (abs_bar + 1) % 4 == 0:\n    pass\n") == ["L028b1"]
+
+
+def check_l028_rejects_press_bar_fraction() -> None:
+    assert _l028_ids("press_bar = round(total_bars * 0.65)\n") == ["L028c1"]
+
+
+def check_l028_rejects_named_fraction_of_total() -> None:
+    assert _l028_ids("first = total_span * first_area_fraction\n") == ["L028c1"]
+
+
+def check_l028_rejects_coda_fraction() -> None:
+    assert _l028_ids("coda = round(body_end * 0.18)\n") == ["L028c1"]
+
+
+def check_l028_rejects_budget_division() -> None:
+    assert _l028_ids("budget = total_bars // cadence_budget_bars_per\n") == ["L028c2"]
+
+
+def check_l028_rejects_arc_position() -> None:
+    """R1's named construction (S3.4), in its minimal form."""
+    assert _l028_ids("arc_pos = bar_index / total_bars\n") == ["L028c3"]
+
+
+def check_l028_rejects_arc_position_past_the_climax() -> None:
+    """`planner/arc_planner.py:146`, quoted verbatim -- the ONLY c3 site in `src/`, and
+    it needs both S3.3 repairs to be seen at all: the left operand propagates role
+    `index` from `bar` (independent propagation), and `_CLAMP_CALLS` lets the right
+    reach `total_bars` through the `max`. a declines because both sides are unit `time`."""
+    src = "frac = (bar - climax_bar) / max(1, total_bars - climax_bar)\n"
+    assert _l028_ids(src) == ["L028c3"]
+
+
+def check_l028_rejects_arc_position_via_a_fraction_call() -> None:
+    """The fixture that reaches c4: `figuration/figuration_arpeggio_voicing.py:267` and
+    `figuration/figuration_pedal_scale.py:68`, quoted verbatim. The first argument
+    propagates role `index` from `bar`, and `_CLAMP_CALLS` lets the second reach
+    `spec.bars` through the `max`."""
+    src = "arc_pos = Fraction(bar - spec.start_bar, max(1, spec.bars - 1))\n"
+    assert _l028_ids(src) == ["L028c4"]
+
+
+def check_l028_rejects_an_augmented_scaling() -> None:
+    """The fixture that proves AugAssign is walked."""
+    assert _l028_ids("bar_length *= 0.65\n") == ["L028d"]
+
+
+def check_l028_rejects_a_period_over_a_ratio() -> None:
+    assert _l028_ids("swap = period / 2.27\n") == ["L028d"]
+
+
+def check_l028_rejects_a_duration_over_a_ratio() -> None:
+    assert _l028_ids("step = bar_length * 0.65\n") == ["L028d"]
+
+
+def check_l028_rejects_a_bare_marker_with_no_reason() -> None:
+    """A marker with no reason is a silent bypass."""
+    src = "x = bar_length / figure_note_count  # lawcheck: L028\n"
+    assert _l028_ids(src) == ["L028a"]
+
+
+def check_l028_passes_bar_from_onset() -> None:
+    assert _l028_ids("bar_number = int(onset // bar_length) + 1\n") == []
+
+
+def check_l028_passes_tick_conversion() -> None:
+    assert _l028_ids("ticks = duration * 4 * ticks_per_quarter\n") == []
+
+
+def check_l028_passes_bar_length_from_metre() -> None:
+    assert _l028_ids("bl = Fraction(metre[0], metre[1]) * 4\n") == []
+
+
+def check_l028_passes_template_duration() -> None:
+    assert _l028_ids("duration_beats = Fraction(template_string) * bar_length\n") == []
+
+
+def check_l028_passes_onset_from_bar() -> None:
+    assert _l028_ids("onset = (bar - 1) * bar_length + beat_offset\n") == []
+
+
+def check_l028_passes_max_attacks() -> None:
+    """`rhythm_budget.py:90`, the body of `_max_attacks` -- a feasibility bound."""
+    assert _l028_ids("n = bar_length / min_duration\n") == []
+
+
+def check_l028_passes_fraction_parts() -> None:
+    assert _l028_ids("floor_n = n.numerator // n.denominator\n") == []
+
+
+def check_l028_passes_metrical_position_test() -> None:
+    assert _l028_ids("if onset % bar_length == 0:\n    pass\n") == []
+
+
+def check_l028_passes_a_pitch_class_wrap() -> None:
+    """The fixture that keeps L028 off the theory layer."""
+    assert _l028_ids("pc = pcs[(root + interval) % 12]\n") == []
+
+
+def check_l028_passes_a_degree_wrap_in_a_test() -> None:
+    """b3 fires on the literal 7, so a legitimate wrap declares itself."""
+    src = ("if (degree - 1) % 7 == 0:  # lawcheck: L028 diatonic degrees wrap at 7; "
+           "this is a pitch-class identity, not a bar clock\n    pass\n")
+    assert _l028_ids(src) == []
+
+
+def check_l028_passes_a_list_position_parity() -> None:
+    """The honest statement of b3's breadth: a net, and legitimate catches declare
+    themselves (`src/theory/rhythm_order.py:23`)."""
+    src = "if i % 2 == 0:  # lawcheck: L028 a list position, not a bar clock\n    pass\n"
+    assert _l028_ids(src) == []
+
+
+def check_l028_passes_a_justified_site() -> None:
+    src = ("x = bar_length / figure_note_count"
+           "  # lawcheck: L028 the corpus reads the IOI this way\n")
+    assert _l028_ids(src) == []
+
+
+def check_l028_passes_a_justified_multiline_expression() -> None:
+    """The S3.5 anchor spans [node.lineno, node.end_lineno]; this fixture fails under
+    a `node.lineno`-only read, because the marker sits on the OPERATOR's line."""
+    src = (
+        "x = (\n"
+        "    bar_length\n"
+        "    / figure_note_count  # lawcheck: L028 the corpus reads the IOI this way\n"
+        ")\n"
+    )
+    assert _l028_ids(src) == []
+
+
+def check_l028_justification_does_not_leak_to_the_next_statement() -> None:
+    """The marker is scoped to its own expression's line span."""
+    src = (
+        "a = bar_length / figure_note_count  # lawcheck: L028 the corpus reads it so\n"
+        "b = bar_length / figure_note_count\n"
+    )
+    assert _l028_ids(src) == ["L028a"]
