@@ -333,6 +333,24 @@ def check_m008_passes_under_cap_and_grandfathered(monkeypatch) -> None:
     assert check_m008.check(path="oldmod.py", source=src) == []  # grandfathered
 
 
+def check_m008_exempts_test_code(monkeypatch) -> None:
+    """Test code is not size-checked (operator ruling 2026-08-06); other code still is.
+
+    The same oversized source is asserted BOTH ways, which is what makes the exemption
+    falsifiable: drop the `_is_test` gate and the two test paths start reporting; drop
+    the cap and `src/big.py` stops. Both clauses are covered -- the `tests/` directory
+    (including a support module carrying no `_test` in its name) and a `*_test.py` file
+    living beside the code it checks.
+    """
+    body = "".join(f"    x{i} = {i}\n" for i in range(33))
+    src = "def big():\n" + body + "    return x0\n"  # 34 statements > the 30 cap
+    monkeypatch.setenv("SERENDA_LAWCHECK_NEW", ".py")   # force all three post-cutoff,
+    # so the two clean results are the EXEMPTION and not grandfathering
+    assert check_m008.check(path="tests/fixtures.py", source=src) == []
+    assert check_m008.check(path="workflow/tools/lawcheck/big_test.py", source=src) == []
+    assert [v.law for v in check_m008.check(path="src/big.py", source=src)] == ["M008"]
+
+
 # ---- M006: duplicate basename (cross-file, new files only) -------------------
 
 def check_m006_rejects_duplicate_basename(monkeypatch) -> None:

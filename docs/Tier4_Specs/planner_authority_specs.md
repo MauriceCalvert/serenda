@@ -156,7 +156,10 @@ is keyword-only.
 
 New modules are
 at most 80 SLOC and new functions at most 30 SLOC (M008); the manifest in §12 is decomposed to
-respect that.
+respect that. **`tests/` is exempt from M008 entirely** (operator ruling 2026-08-06, now in
+`laws.md` M008 and enforced by `check_m008._is_test`), so §14's test modules are laid out by what
+they test and never by a statement count — §14.3 is one file because the machinery it exercises is
+one package, not because it fits under a cap.
 
 ---
 
