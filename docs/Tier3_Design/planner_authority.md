@@ -440,6 +440,60 @@ into the channel would have made the channel unreviewable.
 correctly identified, and the fix I first specified for it would have shipped a *second* checker
 that could not fail — this time believing itself repaired.
 
+### 10.3c The QUALITY route — checked, and it is the cheap chromaticism, but not the free one
+
+Three questions asked of the tree after the channel landed, because §10.1's framing (*"quality is
+already drawn per piece; only the root is diatonic-only"*) turned out to describe a path no genre
+takes.
+
+**Q1 · Is the quality draw reachable on the live path? NO.** `quality=` is passed into
+`plan_harmonic_grid` from exactly two sites, `composition_model/figuration.py:250,294` —
+`FigurationModel`. **`device_schedule_model.py` contains the string `quality` zero times**, and
+`data/genres/` declares four forms: `canon`, `device_schedule`, `imitative`, `periodic`. **No genre
+declares `form: figuration`.** So on the live prelude path *neither* axis is available: the root is
+diatonic-only **and** no quality is drawn at all.
+
+That is the campaign's recurring shape once more — `expands` descriptive, `src/chromatic/` orphaned,
+the VM's primitives dark, `src/surface/` unreachable, `melody_core` env-gated off. **#0290 mined 95
+movements into `chord_quality.yaml`, promoted it, and the genre that composes today cannot reach
+it.**
+
+**Q2 · What happens with no context?** `_resolve` skips `_drawn_chord` entirely and the slot keeps
+the authored table's plain diatonic triad. Every chord in a live piece is a diatonic triad.
+
+**Q3 · Is routing it cheaper than the root ceiling? YES in representation, NO in cost — and it is
+precisely what fires the misfiling.** A drawn quality on a *diatonic* root is already non-diatonic
+content, needing no new degree encoding and no numeral. Measured in C major, with today's undeclared
+filing beside it:
+
+| drawn | pcs | non-diatonic | files today as | correct? |
+|---|---|---|---|---|
+| `minor` on I | 0,3,7 | E-flat | "D raised" | **NO** — a lowered 3rd |
+| `dom7` on I | 0,4,7,10 | B-flat | "A raised" | **NO** — a lowered 7th |
+| `minor` on IV (`iv`) | 0,5,8 | A-flat | "G raised" | **NO** — a lowered 6th |
+| `dom7` on II (`V/V`) | 0,2,6,9 | F-sharp | "F raised" | **yes** — a genuine raised 4th |
+| `major` on VI (`V/ii`) | 1,4,9 | C-sharp | "C raised" | **yes** — a genuine raised 1st |
+
+**The sharp-side qualities file correctly by accident and the flat-side ones misfile** — which is the
+75.9% / 24.1% split arriving at the code, and the sharpest possible confirmation that the channel had
+to come first.
+
+**What routing therefore costs.** It needs a PRODUCER of declared lowerings, and the discriminator is
+already in hand: **the quality names the direction.** A `minor` triad's third is a lowered third, a
+`dom7`'s seventh a lowered seventh, a secondary dominant's third a raised leading tone. Comparing
+each chord tone against the diatonic pitch at its own position in the chord stack gives raised or
+lowered without a guess.
+
+**That producer IS §10.3b's deferred "declare both sides" work.** The convergence is the useful part:
+the follow-on this document deferred as a tidy-up turns out to be the prerequisite for the cheapest
+chromaticism available. It is not extra scope — **it is the same work, arriving from the direction
+that pays for it.**
+
+**Revised order:** channel *(done)* → **declare both sides + route the quality draw** → `iv` in major
+falls out of that routing rather than being its own step → representation `(degree, alteration)` →
+vocabulary and draw → placement. The root ceiling's expensive half moves later, and the first audible
+chromaticism arrives off an already-mined, already-promoted table.
+
 ### 10.4 The six questions, answered
 
 **Q1 · Representation.** `degree: int` in 1..7 admits no alteration. **Checked, and the numeral

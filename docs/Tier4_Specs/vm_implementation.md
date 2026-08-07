@@ -1253,6 +1253,15 @@ span as a device's span is a category error**, and it is #0293's hazard landing 
 #0293 established that only `currency` carries corpus signal and the shape fields are artefacts of
 the segmenter that also produced the discovery labels.
 
+**LIKELY REQUIRED AT THE RAISED BAR (2026-08-07).** The operator has since said he would rather wait
+for something decent than hear something early, so the target is no longer *auditionable* but
+*good*. That changes P3's status without changing its parking: of Chaz's four causes, P1a fixed
+complaint 2, the ceiling addresses 3 and part of 1, and **complaint 4 -- "one structural event,
+stated twice and dropped" -- is P3's alone.** At the old bar it could plausibly have been left
+standing; at this one it probably cannot. **Still parked and still not to be started** -- it needs a
+ruling and an analysis-side measurement -- but it should be re-put to the operator when the ceiling
+lands and we can see whether complaint 4 survives.
+
 **Do NOT pick a fix.** Excluding the residual from `span_bars`, capping it, or re-deriving it are
 three different claims about what the mine measured. **The question, for a ruling and a
 measurement:** is `D.trade` in `preludes.yaml` a measured device or the segmenter's residual -- and
