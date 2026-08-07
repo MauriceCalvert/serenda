@@ -2,7 +2,7 @@
 id: 0288
 slug: close-length-cdf-has-a-lone-outlier-tail-at-15-bars
 severity: medium
-disposition: open
+disposition: wontfix
 scope: data/grammars/close_shape.yaml, tools/mine_close_shape.py, docs/Tier4_Specs/planner_authority_specs.md
 rules: [D014, E007]
 blocked_by: []
@@ -117,4 +117,26 @@ the question is what the engine should do with it.
 
 ## Resolution
 
-<!-- Fill on completion: which of the four, and the ear evidence if any. -->
+**`wontfix`, operator 2026-08-07.** Not refuted — declined. The 2026-08-07 ruling above (candidate
+4, the feasibility bound) is superseded by it and was never built.
+
+The reason is direction, not merit: the close engine is step 3 of a build order the VM ruling of the
+same day retires. Bounding a close draw inside `src/planner/genre_length.py` is work in an engine
+the project is migrating off, and the operator declined to spend it there.
+
+**What this leaves behind, deliberately and on the record.** The four failures in
+`tests/figuration_test.py` measured above are REAL, they are at HEAD, and I re-confirmed them on
+2026-08-07 before any of this session's work began:
+
+```
+4 failed, 27 passed
+prelude: a drawn total of 12 bars less the close's 5 leaves a body of 7, below MIN_BODY_BARS (8)
+```
+
+They are **not a regression** and a future session must not read them as one. They are the drawn
+prelude CDF (which starts at 10 bars) meeting a close length drawn independently of it (rho = −0.044),
+on the ~2.4% of seeds where the arithmetic cannot leave a legal body.
+
+Per the 2026-08-03 triage ruling those four reds are a bug in the work at hand, not a finding: they
+go on the session outstanding list and are drained there. Closing this finding does **not** close
+them, and re-filing them as a new finding would be the laundering that ruling forbids.

@@ -2,7 +2,7 @@
 id: 0290
 slug: one-chord-quality-per-degree-8-types-where-bach-uses-18
 severity: high
-disposition: open
+disposition: implemented
 scope: src/planner/formal_planner.py, src/planner/arc_planner.py, src/composition_model/figuration.py
 rules: [D005, D016, E007]
 blocked_by: []
@@ -179,4 +179,26 @@ second audition will be read as vindicating a change that did not touch the caus
 
 ## Resolution
 
-<!-- Fill on completion: the corpus measurement, the plan model chosen, and the ear verdict. -->
+Closed 2026-08-07 on its own scope, which is the PLANNER.
+
+`harmonic_planner_resolve._resolve` now DRAWS a quality per diatonic slot from the mined table
+instead of taking the one triad its degree implies — `_drawn_chord`, gated on a `QualityContext`
+whose mere presence is the adoption switch, so a model that has not adopted a profile is unchanged
+down to the pitch class. The vocabulary has one home (`theory/chord_spelling.py`,
+`QUALITY_TEMPLATES`) shared with the corpus identifier, so a mined table cannot be read back against
+a different spelling than it measured. Seven qualities and 48.1% sevenths reach the grid, and the
+profile differs per seed. The two dominant branches deliberately do not draw: `dominant_triad_pcs`
+is the B2 leading-tone contract and a drawn `diminished` there would delete the leading tone.
+
+**The finding's headline symptom is NOT fixed, and this closure does not claim it is.** The
+sounding prelude is still plain triads, because the renderer discards the drawn quality — measured
+by byte-identity, not argued. That is a defect one layer down, it was split out as **#0291**, and
+#0291 is `wontfix` under the same 2026-08-07 VM ruling. So:
+
+- the plan now says what Bach's grid says;
+- the surface still does not;
+- the route to the surface is the mined realizer, not a patch to the legacy figure engine.
+
+**Premise correction, kept visible.** This finding said "the planner emits root motion with no
+quality." That was true when filed and is now false. It is corrected here rather than deleted so
+the claim is not re-raised from the same prose.

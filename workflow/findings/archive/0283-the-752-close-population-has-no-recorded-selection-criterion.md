@@ -2,7 +2,7 @@
 id: 0283
 slug: the-752-close-population-has-no-recorded-selection-criterion
 severity: high
-disposition: open
+disposition: implemented
 scope: docs/Tier3_Design/planner_authority_measurements.md, docs/Tier4_Specs/planner_authority_specs.md, tools/mine_close_shape.py, data/grammars/close_shape.yaml
 rules: [E007, D014]
 blocked_by: []
@@ -195,4 +195,26 @@ more of the tree, not less. The set shrinks on exactly one event: the criterion 
 
 ## Resolution
 
-<!-- Fill on completion: the criterion chosen, the new population, the re-based statistics. -->
+Closed 2026-08-07. All five steps of the resolution shape are done.
+
+1. **Criterion authored** — population and extent rule, after one refutation, recorded above.
+2. **Recorded beside the number** — `planner_authority_measurements.md` §2, including the refuted
+   first attempt so it is not re-proposed from the same prose.
+3. **Distribution re-derived** — `tools/mine_close_shape.py`. Population **433** of 1021
+   candidates; median 1, mean 1.6744, sd 1.2015, max 15, mass at 1 = 0.6236.
+4. **Re-based and PROMOTED** — `data/grammars/close_shape.yaml` carries the mined figures, and
+   `close_statistics.assert_close_statistics` re-asserts every one at load, so a re-mine against a
+   different population is rejected rather than silently adopted.
+5. **`dominant_upper` authored** — the second measurement this finding was held open for, over the
+   **68** two-voice closes that yielded a nameable interval. A narrower population than
+   `length_cdf`'s 433, and the artefact's own header says so. `load_close_shape()` succeeds.
+
+**This finding's own text was stale when the closure was written**, and is left standing above as
+the record: the "Still open" paragraph names `dominant_upper` as absent from the staged artefact,
+and it is present. Verified by loading the artefact, not by reading the prose.
+
+**Step 5's remaining citations were swept in this commit**: `planner_authority.md:187` and the `752`
+references in `planner_authority_specs.md` now read the 433 population.
+
+**Not closed by this**: #0288, the 15-bar outlier tail the re-mine exposed — ruled `wontfix`
+separately on 2026-08-07.

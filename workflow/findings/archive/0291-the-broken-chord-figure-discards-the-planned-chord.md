@@ -2,7 +2,7 @@
 id: 0291
 slug: the-broken-chord-figure-discards-the-planned-chord
 severity: high
-disposition: open
+disposition: wontfix
 scope: src/common/constants_figuration.py, src/figuration/figuration_arpeggio.py, src/planner/harmonic_planner_resolve.py
 rules: [D008, A002]
 blocked_by: []
@@ -147,4 +147,61 @@ The ear gate, and "it will move every existing prelude", stand unchanged.
 
 ## Resolution
 
-<!-- Fill on completion: the three rulings, the shape change, and the ear verdict. -->
+**`wontfix`, operator 2026-08-07.** The defect is real and confirmed. It is not being fixed
+*here*, because "here" is the engine being retired.
+
+### What was ruled, and then overtaken
+
+Question 1 was ruled **A** — convert all four figure shapes rather than add a fifth. The design was
+worked to the point of prediction and then abandoned unbuilt, on the operator's ruling **"build vm
+and excise figuration"** later the same day. The design is recorded below so it is not re-derived.
+
+### Why the engine, not the ladder, is the root
+
+The repo has TWO broken-chord implementations:
+
+| | legacy `src/figuration/` | VM `src/realizer/` |
+|---|---|---|
+| ladder | scale steps `(0,2,4,7,9)`, hardcoded | derived from `slot.chord_pcs` |
+| respects the planned chord | **no — this finding** | **yes, by assertion** |
+| modules / statements | 100 / 3,820 | 29 / 634 |
+| genres rendered | all 7 | none |
+
+`realize_contract.py:45` is this finding, already solved, in the other engine:
+
+```python
+assert all(_is_chord_tone(m, slot) for m in midis), "broken_chord laid a non-chord tone"
+```
+
+Fixing the ladder in `src/figuration/` would have hand-authored three things the VM gets from data:
+a chord-derived ladder, the fifth-drop rule, and a shape table that already contradicts a mined
+`contour: {arch: 50, up: 27, down: 23}` (1,985 arpeggio cells, `data/mined/preludes/figure_recipes.yaml`)
+that nobody consulted. That is more of exactly what is broken.
+
+### The design, recorded so it is not re-derived
+
+Should the VM route ever need the legacy shape semantics, or should this be revisited:
+
+* **The coordinate systems are the root.** Legacy works in diatonic positions with spelling deferred
+  to `spell_lines`; the VM works in MIDI with a chord-tone contract. That is *why* one can read
+  `chord_pcs` and the other structurally cannot.
+* **The ladder is derivable in position space** via the existing `chord_degrees_in_frame` — the
+  frame-aware sibling of `theory.chord_ladder.chord_tone_ladder`. For a plain diatonic triad it
+  derives `(0,2,4,7,9)`, byte-identical to the constant, so **only four-tone chords would have
+  moved**; secondary dominants are triads and would not.
+* **The four shapes are all "top K / bottom K" rungs** — V0 K=3 reach 10th, V1 K=3 reach 10th,
+  V2 K=2 reach 10th, V3 K=2 reach octave — so `peak_indices` could have become `extreme_rungs: int`
+  exactly, not approximately. V0 and V3 share a wave; there are only three distinct waves.
+* **Q2's fifth-drop needed a second change.** `_figure_tones` picks mid as the highest tone below
+  the peak, which on a seventh chord drops the THIRD. §8.10 measured that Bach drops the FIFTH
+  (absent 20.8% vs the third's 13.8%). The fix would have contradicted its own measurement without it.
+
+### What stands
+
+Questions 2 and 3 are **measured and keep their value** — they are corpus facts about Bach, not
+about this engine, and `planner_authority_measurements.md` §8.10 holds them. The seventh is sounded;
+the dropped tone is the fifth. Q1's narrowing stands too: a chord-derived ladder buys the 32.6% of
+sevenths reached by leap and none of the 49.6% walked into.
+
+**#0290 is closed `implemented` on its planner scope.** The plan says what Bach's grid says; the
+surface does not; the route to the surface is the mined realizer.

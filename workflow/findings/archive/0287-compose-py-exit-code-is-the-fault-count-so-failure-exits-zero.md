@@ -2,7 +2,7 @@
 id: 0287
 slug: compose-py-exit-code-is-the-fault-count-so-failure-exits-zero
 severity: high
-disposition: open
+disposition: implemented
 scope: tools/compose.py, workflow/runbook.md
 rules: [D010, E003]
 blocked_by: []
@@ -66,4 +66,19 @@ echo $?     # 0
 
 ## Resolution
 
-<!-- Fill on completion: the status contract, the sites changed, and the runbook line. -->
+Closed 2026-08-07. The exit code is a STATUS.
+
+`tools/compose.py:248` still reads `sys.exit(main())`, but `main()` now returns
+`batch_exit_code(results)` — `tools/compose_run.py:69` — which is `EXIT_OK` when every seed
+produced a piece and `EXIT_INCOMPLETE` otherwise. Resolution shape items 1 and 2 both hold, and
+the second is the load-bearing one: a seed carrying counterpoint errors DID produce a piece and
+exits 0, because D015 logs the fault and generation continues. A musical fault was not promoted to
+an abort.
+
+The rule is named and separated precisely so it is testable without composing a piece that happens
+to fault, which is what the finding asked for.
+
+**Verified by reading the code, not by re-running the table.** The 2026-08-06 measurement table
+above is now partly stale for a second reason: `prelude` and `sarabande` no longer fail with
+"close shape not found" — that was #0283's missing artefact, promoted since. The table is left
+standing as the record of how the defect was found.

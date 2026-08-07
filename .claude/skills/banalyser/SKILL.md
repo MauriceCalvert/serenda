@@ -169,12 +169,12 @@ incidental: the Workflow permission layer refuses a script containing control ch
 *before* it parses it, so on Windows — where `core.eol` defaults to `native` — a CRLF working
 tree used to make the documented launch impossible with a message naming neither cause nor
 remedy. `.gitattributes` now pins `src/analysis/workflows/*.js text eol=lf`
-([#0271](../../../workflow/findings/0271-banalyser-cannot-launch-a-workflow-by-its-committed-path-on-windows.md)).
+([#0271](../../../workflow/findings/archive/0271-banalyser-cannot-launch-a-workflow-by-its-committed-path-on-windows.md)).
 If a script ever fails to launch with a complaint about the approval dialog, check for CR
 before looking anywhere else.
 
 **The hand-off is the ADDRESS, not the bytes
-([#0276](../../../workflow/findings/0276-args-json-handoff-does-not-scale-past-a-small-slice.md),
+([#0276](../../../workflow/findings/archive/0276-args-json-handoff-does-not-scale-past-a-small-slice.md),
 implemented).** `args` used to BE `args.json`, so the whole payload had to be materialised
 and re-emitted verbatim into each launch — 60KB of floats for the preludes, twice at
 `grammar` depth, with no downstream check (`dossier.py` validates the RESULT, never the

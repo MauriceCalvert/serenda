@@ -167,7 +167,9 @@ not address.
 
 ## Musical Notation
 
-- Never use roman numerals.
+- Roman numerals are permitted (ruling 2026-08-07, retiring "never use roman numerals"). They are a
+  first-class encoding: `definitions.md` § *Roman Numerals* defines them, `grammar.md` gives them
+  grammar tokens, and `HarmonicSlot.numeral` carries one per slot.
 - Major keys `ABCDEFG`; minor keys `AmBmCmDmEmFmGm`.
 - Accidentals (ruling 2026-07-08): **internal** default is sharp (`D#`, never `Eb`). **Engraved**
   output is enharmonic and context-decided (`D♯` raised, `E♭` lowered; flat keys spell flat).

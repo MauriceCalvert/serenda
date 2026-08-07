@@ -40,17 +40,17 @@ drops, `tests/analysis/` 248 passed:
 **What it reads.** Over the 77-movement run the engine executes 5,119 SQL statements. Ten touch
 a decoration or interpretation layer; nine of those are phase 1's own `COUNT(*)` gate. The
 corpus holds **359,829 rows** of Tier-1/Tier-2 fact about those 77 movements. The engine reads
-**one** ([#0258](../../workflow/findings/0258-tier2-layers-are-gated-then-never-read.md)).
+**one** ([#0258](../../workflow/findings/archive/0258-tier2-layers-are-gated-then-never-read.md)).
 
 **What it says instead.** 1,178 of 1,230 prepared movements carry a key the corpus states with
 catalogue authority, and every one reaches the agent as `?` beneath the sentence *"the inferred
-key is NOISE"* ([#0255](../../workflow/findings/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md)).
+key is NOISE"* ([#0255](../../workflow/findings/archive/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md)).
 The bass fields are measured on the wrong stream in 33 of 77 preludes
-([#0256](../../workflow/findings/0256-rh-lh-split-ranks-by-busyness-so-the-bass-is-discarded.md)).
+([#0256](../../workflow/findings/archive/0256-rh-lh-split-ranks-by-busyness-so-the-bass-is-discarded.md)).
 The cadence flag fires on 56% of windows and 25× more often in 3/2 than in 3/8
-([#0257](../../workflow/findings/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md)).
+([#0257](../../workflow/findings/archive/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md)).
 The return marker reports a da-capo in 21 of 77 preludes
-([#0259](../../workflow/findings/0259-return-marker-invents-da-capo-returns-in-preludes.md)).
+([#0259](../../workflow/findings/archive/0259-return-marker-invents-da-capo-returns-in-preludes.md)).
 
 **The shape of the problem is one thing, not eight.** The harness re-derives, by heuristic, facts
 the corpus already states — and then presents the derivation to the interpreting agent as
@@ -68,10 +68,10 @@ findings land bakes them in.
 
 | finding | what it is | needs |
 |---|---|---|
-| [#0261](../../workflow/findings/0261-interpret-occasion-splits-compound-work-genres.md) | `_CONTAINERS` omits the compound genres, so 88 movements take the first half of `x-and-y`; 16 fugues are labelled `prelude` | code |
-| [#0252](../../workflow/findings/0252-single-ordinal-movements-can-never-carry-a-catalogue-genre.md) | 230 `single`-ordinal movements can never carry a catalogue genre — the whole invention/sinfonia/fugue/prelude tier | **operator ruling** |
-| [#0253](../../workflow/findings/0253-corpus-ordinals-do-not-index-the-work.md) | ordinals do not index the work for eight works: a foreign work under BWV 988, two numbering schemes in BWV 1080, a 5-note "Prelude" in BWV 995 | code + certify invariants |
-| [#0254](../../workflow/findings/0254-vocal-ordinals-and-four-misjoined-chorale-genres.md) | vocal ordinals; 4 of 25 `chorale` genres on the wrong music. The vocabulary half is already ruled (leave vocal families empty); the **ordinal half stands** | code |
+| [#0261](../../workflow/findings/archive/0261-interpret-occasion-splits-compound-work-genres.md) | `_CONTAINERS` omits the compound genres, so 88 movements take the first half of `x-and-y`; 16 fugues are labelled `prelude` | code |
+| [#0252](../../workflow/findings/archive/0252-single-ordinal-movements-can-never-carry-a-catalogue-genre.md) | 230 `single`-ordinal movements can never carry a catalogue genre — the whole invention/sinfonia/fugue/prelude tier | **operator ruling** |
+| [#0253](../../workflow/findings/archive/0253-corpus-ordinals-do-not-index-the-work.md) | ordinals do not index the work for eight works: a foreign work under BWV 988, two numbering schemes in BWV 1080, a 5-note "Prelude" in BWV 995 | code + certify invariants |
+| [#0254](../../workflow/findings/archive/0254-vocal-ordinals-and-four-misjoined-chorale-genres.md) | vocal ordinals; 4 of 25 `chorale` genres on the wrong music. The vocabulary half is already ruled (leave vocal families empty); the **ordinal half stands** | code |
 
 **Ordering constraint, and it is real:** #0261 must land **before** #0252's rule 2. Rule 2 moves
 `_CONTAINERS` onto `tMovement.genre`, the addressable column — if it lands against today's
@@ -90,7 +90,7 @@ the #0253 reject fixtures added as certify invariants — the current certify is
 
 The single highest-value stage, and the cheapest per unit of value.
 
-1. **[#0255](../../workflow/findings/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md) — carry #0232's fix to phases 4, 5 and 8.** `corpus_key.stated_key` already
+1. **[#0255](../../workflow/findings/archive/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md) — carry #0232's fix to phases 4, 5 and 8.** `corpus_key.stated_key` already
    implements the ruled precedence; `features()` and `form_digest.digest()` already hold the
    connection and the movement id. Delete the three "the key is noise" sentences in the same
    commit, and rewrite the dead `anchorOf` template to carry `(key, key_authority)` and nothing
@@ -129,7 +129,7 @@ A reporting phase that drops `method`/`confidence` launders a heuristic into a f
 The governing rule, and it should be written into the harness spec: **every heuristic the digest
 presents to the agent ships a measured fire rate, or it is not presented as a fact.**
 
-1. **[#0256](../../workflow/findings/0256-rh-lh-split-ranks-by-busyness-so-the-bass-is-discarded.md) — the hand split.** *Small–medium after the decision.*
+1. **[#0256](../../workflow/findings/archive/0256-rh-lh-split-ranks-by-busyness-so-the-bass-is-discarded.md) — the hand split.** *Small–medium after the decision.*
 2. **#0257 — the cadence/arrest flag.** Calibrate against bar length, or delete and let the
    Tier-2 `tCadence` layer answer once stage 1 wires it in. *Small.*
 3. **#0259 — the return marker.** Same fork; deleting in favour of `tTheme` (58,294 rows,
@@ -153,7 +153,7 @@ gives the actuators and the defect is in choosing and labelling among them.
 Vocabulary is the one tier the honesty gradient calls genuinely extractable, and today it is
 discarded at the write.
 
-1. **[#0260](../../workflow/findings/0260-phase-7-writes-two-numbers-of-the-grammar-it-mined.md)** — write the whole mapping through `save_grammar`; give
+1. **[#0260](../../workflow/findings/archive/0260-phase-7-writes-two-numbers-of-the-grammar-it-mined.md)** — write the whole mapping through `save_grammar`; give
    `gesture_mine_cli` the slice flags #0228 missed; persist a `run.json` so a run directory is
    self-describing (it currently carries no run record at all, so `genre_bound`, `unbarred`, the
    corpus stamp and `grammar_pieces: 0` survive only in terminal scrollback). *Small.*
