@@ -183,7 +183,13 @@ look when its step 2 lands. Not a defect on this plan's evidence.
 
 ### T0b · The surface dashboard — the instrument for boring music
 
-**Preconditions: none.** Independent; reads committed artefacts and any render.
+**Preconditions: `canonical.db`.** *(Corrected at T0b -- the original "none, reads committed
+artefacts" is false for part (a).)* Under `data/mined/<slice>/`, `piece/*.txt` and
+`decorated/*.txt` are digest REPORTS and `payload/feats/*.json` are derived FEATURES; Bach's
+raw note rows exist only in `canonical.db`, which is gitignored and main-checkout only. The
+sanctioned route is `analysis/io/selection.default_corpus` reading `$SERENDA_CORPUS` -- its
+docstring names this exact case. Open READ-ONLY, and REFUSE on a `-wal`/`-shm`/`-journal`
+sidecar (#0200). Part (b) genuinely has no preconditions.
 
 **The problem it solves.** E004's negative-musical fixtures are **per-run and local** — they reject a
 bad *run*. Boredom is a whole-piece property: repetition, flat density, flat register, a small
