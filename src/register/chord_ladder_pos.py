@@ -127,3 +127,15 @@ def chord_tone_pos(*, base_pos: int, rung: int, slot: HarmonicSlot) -> int:
     offsets = ladder_offsets(slot)
     n = len(offsets)
     return base_pos + offsets[rung % n] + _DEGREES_PER_OCTAVE * (rung // n)
+
+
+def rungs_per_octave(slot: HarmonicSlot) -> int:
+    """How many rungs this chord's ladder has before it tiles to the next octave.
+
+    The ladder's UNIT, and D4 made it vary: a triad has 2 rungs above the root, a seventh 3.
+    Any caller expressing a run's extent in rungs must convert through this, or a constant
+    tuned for one chord shape silently means a different musical distance on another -- which
+    is exactly how `_ARPEGGIO_SPAN_RUNGS = 6` came to overshoot the compass by an octave on
+    triads at T6.
+    """
+    return len(ladder_offsets(slot))

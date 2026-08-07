@@ -144,7 +144,7 @@ def _span_seat(
 ) -> tuple[SpanRoles, int, int, int, int]:
     """One spun span's ``(roles, home target, max_offset, seat floor, seat ceiling)``.
 
-    The window is ``_fig_seat_window``'s -- the renderer's OWN budget, not a re-derivation --
+    The window is ``fig_seat_window``'s -- the renderer's OWN budget, not a re-derivation --
     so the plan can only ever name an octave the seat would actually accept. #0229 measured
     this as the difference between a plan and a suggestion: a band computed anywhere else was
     silently overruled in 35 of 60 pieces without moving a single fault."""
@@ -155,8 +155,8 @@ def _span_seat(
     )
     roles: SpanRoles = span_roles(
         spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
-    up, down = _cell_reach(spec.spun_cell.intervals)
-    max_offset, seat_low, seat_high = _fig_seat_window(
+    up, down = cell_reach(spec.spun_cell.intervals)
+    max_offset, seat_low, seat_high = fig_seat_window(
         fig_inst=scoring.assignments[roles.fig_voice], up=up, down=down)
     home: int = roles.fig_target + _DEVELOP_HOME_LIFT.get(spec.spun_develop, 0)
     return roles, home, max_offset, seat_low, seat_high

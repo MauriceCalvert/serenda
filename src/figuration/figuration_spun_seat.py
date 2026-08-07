@@ -42,13 +42,6 @@ from theory.grid_harmony import slot_at
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-# Diatonic-step headroom beyond the cell's bare reach: the strong/skip snap can round
-# a note up to the next triad member (~a third) past its literal position, so the seat
-# reserves this cushion or the snapped note would overshoot the compass. The seat only
-# has to fit the ROOT anchor's cell (rotation_anchors keeps every rotated anchor's cell
-# in compass itself), so this stays small and the seating window stays wide.
-_REACH_CUSHION: int = 2
-
 # Semitones the BASS-LED support (the slow upper voice, over the figure migrated to the
 # bass) is lifted above its register target: an octave, so it sings in a genuine upper
 # register clear of the low figure -- not hugging just above it -- which also keeps voice 0

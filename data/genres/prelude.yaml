@@ -6,7 +6,13 @@ name:                prelude
 # recomposes the harmony cycle, figure-shape variant and register contour
 # (seed_must_vary_everything, operator 2026-07-20) -- NOT byte-identical.
 occasion:            prelude
-form:                figuration
+# T6: the prelude moves onto the device_schedule Form and the mined realizer. The VM claims
+# only spans whose figure_family is `pedal`, so the BODY still renders on the spun engine --
+# this switches the Form, not the surface, and T9 is what claims the body.
+form:                device_schedule
+schedule_type:       preludes
+cell_source:         mined
+realizer:            vm
 idiom:               broken_chord
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Mirrors `full` for a fair A/B.

@@ -75,7 +75,7 @@ forms:
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
-  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, device_schedule]}
+  prelude:   {group: free, default_form: device_schedule, legal_forms: [figuration, device_schedule]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French
   # `fantaisie` is a free rhetorical function realised across several Forms, one per
   # archetype -- periodic (galant cantabile, fantaisie_cantabile) and imitative

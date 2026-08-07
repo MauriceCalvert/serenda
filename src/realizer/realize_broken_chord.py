@@ -17,14 +17,21 @@ from __future__ import annotations
 from fractions import Fraction
 
 from realizer.realize_context import RawNote, RealizeCtx
-from realizer.realize_ladder import chord_tone_pos, degree_of_pos
+from realizer.realize_ladder import chord_tone_pos, degree_of_pos, rungs_per_octave
 from realizer.realize_resolve import FINEST_DENOM, resolve_contour, resolve_currency, resolve_run_len
 
-# The rising arpeggio spans this many chord-tone rungs (~2 octaves) before octave-resetting (S5.1).
-# It is a bar-CONTINUOUS climb indexed by the bar-global note counter, so consecutive notes differ
-# by one rung and two-apart notes differ by two (mod the span, never 0) -- osc-clean by construction,
-# across run and grain boundaries. >3 (more than one triad) so the bar CLIMBS, not restates a figure.
-_ARPEGGIO_SPAN_RUNGS: int = 6
+# The rising arpeggio spans this many OCTAVES before resetting (S5.1). It is a bar-CONTINUOUS
+# climb indexed by the bar-global note counter, so consecutive notes differ by one rung and
+# two-apart notes differ by two (mod the span, never 0) -- osc-clean by construction, across
+# run and grain boundaries. > 1 octave so the bar CLIMBS rather than restating a figure.
+#
+# EXPRESSED IN OCTAVES, not rungs, since T6. It was `_ARPEGGIO_SPAN_RUNGS = 6`, which meant
+# two octaves in the OLD ladder's units (6 rungs / 3 rungs-per-octave) -- its own comment said
+# "~2 octaves". D4 made the ladder's rungs-per-octave VARY (2 on a triad, 3 on a seventh) and
+# left the 6, so on a triad the same count climbed 3 octaves and overshot the compass by a
+# full octave. The extent is the musical fact; the rung count is derived from the live
+# ladder's unit.
+_ARPEGGIO_SPAN_OCTAVES: int = 2
 
 
 def _note(ctx: RealizeCtx, onset: Fraction, duration: Fraction, rung: int) -> RawNote:
@@ -35,6 +42,7 @@ def _note(ctx: RealizeCtx, onset: Fraction, duration: Fraction, rung: int) -> Ra
 def realize_broken_chord(ctx: RealizeCtx) -> list[RawNote]:
     """Realize one F.arpeggio run at `ctx.bar_start`, truncated at `ctx.bar_end`."""
     n = resolve_run_len(ctx=ctx)
+    span_rungs = _ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=ctx.slot)
     denom = resolve_currency(ctx=ctx)
     descending = resolve_contour(ctx=ctx) == "down"
     grain = Fraction(1, denom)
@@ -43,8 +51,8 @@ def realize_broken_chord(ctx: RealizeCtx) -> list[RawNote]:
     for k in range(n):
         if onset >= ctx.bar_end:
             break
-        step = (ctx.notes_before + k) % _ARPEGGIO_SPAN_RUNGS       # bar-continuous climbing sweep
-        rung = (_ARPEGGIO_SPAN_RUNGS - 1 - step) if descending else step
+        step = (ctx.notes_before + k) % span_rungs       # bar-continuous climbing sweep
+        rung = (span_rungs - 1 - step) if descending else step
         out.append(_note(ctx, onset, min(grain, ctx.bar_end - onset), rung))
         onset += grain
     return out
@@ -56,12 +64,36 @@ def cadence_arch(ctx: RealizeCtx) -> list[RawNote]:
     seam fix). Finest grain throughout (the drive into the close). osc-clean by construction (the
     descent rungs never repeat a climb rung two positions back at this metre)."""
     grain = Fraction(1, FINEST_DENOM)
+    span_rungs = _ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=ctx.slot)
     n_total = int((ctx.bar_end - ctx.bar_start) / grain)
-    descent = max(1, n_total // ctx.metre[0])                       # the final beat descends to base
+    assert span_rungs >= 3, (
+        f"cadence_arch needs a ladder of >= 3 rungs to turn over (summit, a skipped rung, "
+        f"and somewhere to land); this chord's ladder has {span_rungs}")
+    # THE FUNNEL ALWAYS REACHES THE BOTTOM (operator ruling, T6). The descent takes as many
+    # notes as it needs and the climb takes the rest of the bar; the LANDING is the invariant,
+    # the moment the run turns over may move and may differ by chord. The old code read
+    # `descent = n_total // metre[0]` -- the last BEAT -- which was how long the funnel
+    # happened to take on the root-anchored ladder, not what it was for.
+    #
+    # The descent walks `span_rungs - 3 ... 0`, i.e. it starts TWO rungs below the summit.
+    # One below would repeat the climb's second-to-last pitch two positions back and trip
+    # osc_mask -- the old ladder skipped a rung at the turn (summit 5 -> 3) and nothing said
+    # so. The turn MAY leap; only osc-cleanliness and the leap floor bind there.
+    descent = span_rungs - 2
+    climb_len = n_total - descent
+    assert climb_len >= 1, (
+        f"a {n_total}-note bar cannot hold a {descent}-note descent and still climb")
+    # The climb must END on the summit, which the old code got by arithmetic accident: with
+    # 6 rungs and a 12-note climb, `11 % 6` happened to be 5. Nothing enforced it, and on a
+    # 4-rung ladder the same expression lands on rung 3 -- the descent's first rung -- and the
+    # arch collapses. Choosing the PHASE enforces it for every ladder and bar size. (Safe
+    # here and nowhere else: cadence_arch's climb is bar-local, not threaded off
+    # `notes_before`, so its phase is free.)
+    phase = (span_rungs - climb_len) % span_rungs
     out: list[RawNote] = []
     onset = ctx.bar_start
     for k in range(n_total):
-        rung = k % _ARPEGGIO_SPAN_RUNGS if k < n_total - descent else (n_total - 1 - k)
+        rung = (phase + k) % span_rungs if k < climb_len else (n_total - 1 - k)
         out.append(_note(ctx, onset, grain, rung))
         onset += grain
     return out

@@ -706,6 +706,61 @@ in `legality.yaml` — T1 left it at `figuration`, and T10 deletes that form, so
 `figure_family == "pedal"`, so **the 2-bar gather renders through the realizer and everything else
 renders on the spun engine**. Write the prediction down and compose.
 
+#### T6 · RUN 2026-08-07 -- two defects, an operator ruling, and the new baselines
+
+**Nine of nine compose.** Prediction 4 never fired: `realize_contract`'s `chord_pcs` check
+passed on every seed, so #0294's second half remains **untested**, not disproved. It stays
+live for T9.
+
+**Two defects, both introduced by T3's ladder, both invisible to byte identity** because no
+live genre reached the VM's primitives before this task:
+
+1. **The compass overshoot.** D4 changed rungs-per-octave from 3 to 2 on a TRIAD, so
+   `_ARPEGGIO_SPAN_RUNGS = 6` -- which meant "two octaves" in the old ladder's units, as its
+   own comment said -- climbed three octaves and left the instrument range. Fixed by
+   expressing the extent in OCTAVES and deriving the rung count from the live ladder. On a
+   triad this restores the old reach exactly (top at position 11); on a seventh it lifts by a
+   third, which is D4's intended effect.
+2. **The `cadence_arch` turn collapsed.** With `span_rungs == descent == 4` the climb's last
+   rung and the descent's first were the SAME rung: a repeated pitch, delta 0, failing the
+   leap assert. **The old code worked by arithmetic accident** -- with 6 rungs and a 12-note
+   climb, `11 % 6` happened to be 5 -- and nothing enforced it.
+
+**OPERATOR RULING (2026-08-07): the funnel always reaches the bottom.** *"The descent takes
+as many notes as it needs; the climb takes the rest of the bar. The landing point is the
+invariant; the moment the run turns over may move, and may differ by chord."* So `descent`'s
+purpose -- descend chord tones to the chord base -- governs, and "over the last beat" is
+demoted to how long that took on the root-anchored ladder.
+
+Implemented as: `descent = span_rungs - 2` (two below the summit, because ONE below repeats
+the climb's second-to-last pitch two positions back and trips `osc_mask` -- the old ladder
+skipped a rung at the turn and nothing said so), and the climb's PHASE chosen so it ends on
+the summit for every ladder and bar size. On a seventh at 16 notes this reproduces the old
+allocation exactly (phase 0, descent 4), so the generalisation changes nothing where the old
+arithmetic was right.
+
+**THE TWO BASELINES.** T6 changes the FORM; T9 changes VM COVERAGE. Recording both keeps
+those variables separable, which is the whole reason T0 exists.
+
+| measure | LEGACY `figuration` (T0b, seed 1000) | `device_schedule` + VM-on-pedal, seed 1004 (REACHES the VM) | seed 1000 (does NOT) |
+|---|---|---|---|
+| bars / notes | 29 / 374 | 47 / 829 | 40 / 229 |
+| `notes_per_bar` | 12.9 | 17.64 | **5.725** |
+| `notes_per_bar_var` | 7.334 | 29 | 2.749 |
+| `shape_ratio` | 0.8148 | 0.8444 | **0.4167** |
+| `recurrent_bars` | 0.3448 | 0.3404 | 0.5 |
+| `ambitus_spread` | 5.568 | **6.664** | 4.173 |
+| verdict | OUT: `notes_per_bar` | OUT: `ambitus_spread` | OUT: `notes_per_bar`, `var`, `shape_ratio` |
+
+Bach's band, 43 4/4 preludes: `notes_per_bar` 15.69-31.7, `var` 3.358-55.17, `shape_ratio`
+0.4706-1, `recurrent_bars` 0-0.6857, `ambitus_spread` 3.215-6.498.
+
+**Read with care, because almost none of this is the VM's doing** -- it renders ~2 bars in 40.
+The Form switch moved the surface far more than the realizer did, which is exactly what the
+two-baseline discipline is for. The seed that does NOT reach the VM is the sparser and more
+repetitive of the two on every measure, so the device schedule's own variance across seeds
+dwarfs the VM's contribution at this coverage.
+
 **Gate:** the whole nine-seed scan composes (T0's regression set — it caught a 100%-crash defect the
 targeted tests could not see); the round-trip built at T5a, which **refuses rather than scores** if
 harmony agreement is below its floors (§3.1); T0b's dashboard recorded as a datum.
@@ -800,7 +855,9 @@ T0 observed, where `D.pedal` was on two in nine. Until here, the VM's contributi
 prelude is zero bars and no ear is worth spending.
 
 Invariants 1–6; the nine-seed scan composes; T0b's dashboard beside `chord_not_stated` and
-notes-per-bar; the T5a round-trip; **then** Bob (blind), Chaz, and the operator's ear.
+notes-per-bar; **the T5a round-trip at LAYER 1 ONLY** -- LAYER 2 reports `unchecked`, having
+no feed (S6); a gate that names an instrument it does not run is S3.1's failure one level up
+-- **then** Bob (blind), Chaz, and the operator's ear.
 
 **The LEGACY baseline, measured at T0b and recorded here so this gate can attribute what it
 sees.** On `prelude/C/1000` at `form: figuration`, `realizer: legacy` (i.e. with the VM
@@ -938,6 +995,16 @@ Named so their absence is deliberate and no gate is read as covering them.
   So "the renderer does what the plan says" is not yet true of rhythm.
 - **Round-trip under modulation.** `recipe_driven_realizer.md` §10.4's harmony-agreement pre-gate
   depends on `decorate`'s global `guess_key`; the first gate is deliberately single-key.
+- **LAYER 2 of the round-trip has no FEED.** T5a built the prescription boundary, the scorer
+  and the harmony pre-gate; **ingest half (b) is deferred** (T5a). It needs a render written
+  into a corpus-schema DB before `device_probe.decorate(conn, piece_id, tonic, mode)` can run,
+  and no such writer exists: `canonical_build.py` ingests MIDI sources, not composed output,
+  and corpus writes are guarded to `src/corpus/tools/canonical/` (`corpus_writer_guard_test`).
+  That is a corpus-side design decision, not a round-trip detail. **The cost, plainly: figure
+  precision/recall is never run against a real render, and T0b's `figure_mix` stays
+  permanently `UNCHECKED` -- one of the five profile measures.** Off the critical path: the
+  ear and T0b's dashboard judge the music; LAYER 2 is a precision instrument for the
+  mine-to-realize contract.
 - **What the mine is worth.** #0293 measures that only `currency` carries corpus signal. The honest
   claim for this plan is *one engine, and the surface becomes data* — **not** *the surface becomes
   measured*. That second claim is #0293's to earn.

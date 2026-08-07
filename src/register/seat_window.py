@@ -13,6 +13,13 @@ from __future__ import annotations
 
 from common.domain import Instrument
 
+# Diatonic-step headroom beyond the cell's bare reach: the strong/skip snap can round
+# a note up to the next triad member (~a third) past its literal position, so the seat
+# reserves this cushion or the snapped note would overshoot the compass. The seat only
+# has to fit the ROOT anchor's cell (rotation_anchors keeps every rotated anchor's cell
+# in compass itself), so this stays small and the seating window stays wide.
+_REACH_CUSHION: int = 2
+
 
 def cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:
     """The cell's (up, down) diatonic reach from its anchor -- the running sum's range.

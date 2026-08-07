@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from common.domain import HarmonicSlot
 from register.chord_ladder_pos import chord_tone_pos as _chord_tone_pos
+from register.chord_ladder_pos import rungs_per_octave as _rungs_per_octave
 
 _DEGREES_PER_OCTAVE: int = 7
 
@@ -21,6 +22,11 @@ _DEGREES_PER_OCTAVE: int = 7
 def chord_tone_pos(*, base_pos: int, rung: int, slot: HarmonicSlot) -> int:
     """The `rung`-th chord tone above (rung >= 0) or below (rung < 0) `base_pos`."""
     return _chord_tone_pos(base_pos=base_pos, rung=rung, slot=slot)
+
+
+def rungs_per_octave(*, slot: HarmonicSlot) -> int:
+    """Rungs before this chord's ladder tiles an octave -- the unit D4 made variable."""
+    return _rungs_per_octave(slot)
 
 
 def degree_of_pos(*, pos: int) -> int:

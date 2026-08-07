@@ -12,7 +12,9 @@ from fractions import Fraction
 import pytest
 
 from common.domain import HarmonicSlot
-from register.chord_ladder_pos import assert_gaps, chord_tone_pos, ladder_offsets
+from register.chord_ladder_pos import (
+    assert_gaps, chord_tone_pos, ladder_offsets, rungs_per_octave,
+)
 
 _ROOT = 0                     # C, as a pitch class
 _DEGREES_PER_OCTAVE = 7
@@ -134,3 +136,66 @@ class CheckMusical:
         offsets = ladder_offsets(_slot(0, 4, 10))
         assert offsets == (2, 6)
         assert_gaps(offsets)
+
+
+class CheckLadderREACH:
+    """The property T3's fixtures did NOT assert, and T6 crashed on.
+
+    The eleven original fixtures test the ladder's SHAPE -- gaps, monotonicity, offsets --
+    all of which were correct. None tested how far a fixed rung COUNT travels, which is the
+    property every caller expressing an extent in rungs depends on. D4 changed
+    rungs-per-octave from 3 to 2 on a triad, so `_ARPEGGIO_SPAN_RUNGS = 6` silently climbed
+    three octaves instead of two and overshot the instrument compass.
+    """
+
+    def check_rungs_per_octave_is_the_ladder_UNIT_and_varies_by_chord(self) -> None:
+        assert rungs_per_octave(_slot(0, 4, 7)) == 2, "a triad has 2 rungs above the root"
+        assert rungs_per_octave(_slot(0, 4, 7, 10)) == 3, "a seventh has 3"
+
+    def check_a_fixed_OCTAVE_extent_travels_the_same_distance_on_every_chord(self) -> None:
+        """The invariant that makes an extent-in-octaves correct where a count was not: two
+        octaves is two octaves whatever the chord shape."""
+        octaves = 2
+        for pcs in ((0, 4, 7), (0, 4, 7, 10), (0, 4, 10), (0, 7, 10)):
+            slot = _slot(*pcs)
+            n = rungs_per_octave(slot)
+            top = chord_tone_pos(base_pos=0, rung=octaves * n - 1, slot=slot)
+            assert top < _DEGREES_PER_OCTAVE * octaves + max(ladder_offsets(slot)), (
+                f"{pcs}: {octaves} octaves must not exceed {octaves} octaves plus the "
+                f"ladder's own top rung; got {top}")
+            # and the climb spans at least the octaves asked for
+            base = chord_tone_pos(base_pos=0, rung=0, slot=slot)
+            assert top - base >= _DEGREES_PER_OCTAVE * (octaves - 1), (pcs, base, top)
+
+    def check_a_fixed_RUNG_count_does_NOT_travel_the_same_distance(self) -> None:
+        """The defect, pinned with the numbers measured rather than assumed.
+
+        Six rungs (the retired `_ARPEGGIO_SPAN_RUNGS`) lands at position 18 on a triad and 13
+        on a seventh -- FIVE apart, because n is 2 and 3. Against the OLD root-anchored
+        ladder, whose rung 5 was 11, the triad climbs a full OCTAVE higher, and that is the
+        overshoot that broke the compass at T6.
+        """
+        triad_top = chord_tone_pos(base_pos=0, rung=5, slot=_slot(0, 4, 7))
+        seventh_top = chord_tone_pos(base_pos=0, rung=5, slot=_slot(0, 4, 7, 10))
+        assert (triad_top, seventh_top) == (18, 13), (triad_top, seventh_top)
+        old_triad_top = 4 + _DEGREES_PER_OCTAVE          # (0,2,4)[5 % 3] + 7 * (5 // 3)
+        assert triad_top - old_triad_top == _DEGREES_PER_OCTAVE, (
+            f"the triad overshoots the old ladder by {triad_top - old_triad_top} positions "
+            f"-- an octave, which is what left the compass")
+
+    def check_the_derived_extent_restores_the_OLD_reach_on_a_triad(self) -> None:
+        """The ruling's own prediction, executed: 2 octaves x 2 rungs = 4 rungs, top at rung
+        3 = position 11 -- IDENTICAL to the old ladder's top. The overshoot disappears
+        because the old extent never overshot."""
+        triad = _slot(0, 4, 7)
+        rungs = 2 * rungs_per_octave(triad)
+        assert rungs == 4
+        assert chord_tone_pos(base_pos=0, rung=rungs - 1, slot=triad) == 11
+
+    def check_the_derived_extent_lifts_a_seventh_by_a_third(self) -> None:
+        """D4's intended effect, and the whole reason the root was dropped: on a seventh the
+        extent is unchanged at 6 rungs and the top sits a third above the old ladder."""
+        seventh = _slot(0, 4, 7, 10)
+        rungs = 2 * rungs_per_octave(seventh)
+        assert rungs == 6
+        assert chord_tone_pos(base_pos=0, rung=rungs - 1, slot=seventh) == 13
