@@ -24,7 +24,7 @@ from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Note, Scor
 from figuration.figuration_renderer import render_figuration
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
-from theory.grid_harmony import natural_scale_pcs, raised_from_chord
+from theory.grid_harmony import alterations_from_chord, natural_scale_pcs
 from theory.harmony import parse_key
 from subject_generator.subject_writer import VOICE_VELOCITIES
 from exordium.exordium_writer import _Event, _write_mid, _write_note
@@ -59,7 +59,8 @@ def build_grid(regions: tuple[ChordRegion, ...], bar_length: Fraction) -> Harmon
             numeral=region.numeral,
             root_pc=_region_root_pc(region=region),
             chord_pcs=chord,
-            raised_natural_pcs=raised_from_chord(chord_pcs=chord, local_key=region.key),
+            raised_natural_pcs=alterations_from_chord(
+                chord_pcs=chord, local_key=region.key)[0],
             is_dominant_prep=False,
         ))
     assert slots and slots[0].start == Fraction(0), "grid must start at bar 1"

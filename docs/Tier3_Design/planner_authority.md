@@ -407,10 +407,38 @@ this assert to fire, and can that state actually arise?** Where the answer is "i
 checker is decoration.
 
 It is also why E007 is written as it is. Each of the three would have been caught by shipping **one
-fixture it must reject** — which is what Q5 specifies for the repaired version, and why the
-`>= 9 distinct pcs in EVERY 8-bar window` gate is refused in §10.6 rather than built: that one is
-the same defect caught *before* construction, since its only acceptably-rejecting threshold (7) does
-not reject a 7-pitch-class piece either.
+fixture it must reject** — and why the `>= 9 distinct pcs in EVERY 8-bar window` gate is refused in
+§10.6 rather than built: that one is the same defect caught *before* construction, since its only
+acceptably-rejecting threshold (7) does not reject a 7-pitch-class piece either.
+
+#### 10.3b The repair is SMALLER than this section first claimed — a measured negative result
+
+**Written after building it.** §10.3a and Q5 both implied the repaired function would *reject* an
+undeclared `iv` in C. **It does not, it must not, and no version of it can.** The reject fixture was
+written first, failed, and the failure was correct:
+
+> **In every key, every chromatic pitch class sits one semitone above some diatonic pitch class.**
+> Measured over all twelve pcs in C, Am, G, Fm, F-sharp and E-flat minor: the set of pcs the
+> `natural in scale` assert *could* reject is **empty in all six**. The assert is unfalsifiable by
+> construction, and always was.
+
+And that is not a defect to fix, because **the ambiguity is irreducible**: pc 8 in C is "G raised"
+and "A lowered" equally, while pc 8 in A minor is the leading tone of a perfectly ordinary dominant
+that declares nothing. **A chord cannot be asked what its author meant.**
+
+So the honest account of what landed: **the inference is gone, not the assert.** Raised is now a
+documented DEFAULT for an undeclared non-diatonic pc, where the old code presented the same guess as
+a validated fact — and the flat side has a way to say otherwise. The checks that *do* fail are real
+but narrower: a `lowers` set declared in the wrong frame, and a pc declared both ways at once.
+
+**The full repair is follow-on work and is named here so it is not lost:** every caller declares
+BOTH sides, the function validates instead of inferring, and an undeclared alteration becomes
+rejectable. It touches the forced-dominant and secondary-dominant branches, which is why folding it
+into the channel would have made the channel unreviewable.
+
+**Recorded at this length because the pattern is the campaign's most expensive one:** the class was
+correctly identified, and the fix I first specified for it would have shipped a *second* checker
+that could not fail — this time believing itself repaired.
 
 ### 10.4 The six questions, answered
 
@@ -475,10 +503,10 @@ drawing one should draw the other. Who reads it: `plan_phrased_progression`, alr
 **Q5 · Spelling.** See §10.3 — this is the load-bearing half, not a detail.
 
 - **A lowered channel is required.** `HarmonicSlot` needs a `lowered_natural_pcs` counterpart, and
-  `raised_from_chord` must stop reading a flat-side pc as a raised one. Its assert currently
-  *passes* on the wrong reading, so it is a checker that cannot fail (E007's concern) and it ships
-  with a reject fixture: **a `bVI` chord in C must be REJECTED as "G raised" and accepted as
-  "A lowered".**
+  `raised_from_chord` must stop *inferring* which way a flat-side pc reads. **BUILT 2026-08-07 as
+  `alterations_from_chord`; see §10.3b for what that did and did not achieve** -- the fixture
+  originally specified here ("a `bVI` chord in C must be REJECTED as G raised") is impossible and
+  the reason is measured.
 - **The spellers take a symmetric -1 pass**, and `spell_line`'s descending exception must **not**
   apply to it: that exception's rationale (*"a falling leading tone is no leading tone"*) is about
   leading tones, and a lowered submediant falling to the fifth is the gesture, not the failure of

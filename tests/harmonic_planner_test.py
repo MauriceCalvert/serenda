@@ -20,7 +20,7 @@ from theory.grid_harmony import (
     chord_degrees_in_frame,
     dominant_triad_pcs,
     natural_scale_pcs,
-    raised_from_chord,
+    alterations_from_chord,
     slot_at,
     spell_line,
     spell_lines,
@@ -470,9 +470,9 @@ def check_pc_helpers() -> None:
     assert triad_pcs(key="C", root_degree=5) == frozenset({7, 11, 2})
     # True dominant of A minor: E major = E, G#, B.
     assert dominant_triad_pcs(key="Am") == frozenset({4, 8, 11})
-    assert raised_from_chord(
+    assert alterations_from_chord(
         chord_pcs=frozenset({4, 8, 11}), local_key="Am",
-    ) == frozenset({7})
+    ) == (frozenset({7}), frozenset())
 
 
 

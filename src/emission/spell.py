@@ -22,4 +22,9 @@ def spell_chord_tone(natural_midi: int, slot: HarmonicSlot) -> int:
     chromatic neighbours bypass spell_lines."""
     if natural_midi % _PC in slot.raised_natural_pcs:
         return natural_midi + 1
+    # The mirror pass (planner_authority.md S10.3): a declared LOWERING drops the tone.
+    # Symmetric here, unlike in `spell_line`: a leaping figure has no stepwise-descent
+    # exception to inherit, so there is no asymmetry to preserve at this site.
+    if natural_midi % _PC in slot.lowered_natural_pcs:
+        return natural_midi - 1
     return natural_midi

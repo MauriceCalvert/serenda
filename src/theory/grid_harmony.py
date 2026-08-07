@@ -45,27 +45,69 @@ def dominant_triad_pcs(key: str) -> frozenset[int]:
     })
 
 
-def raised_from_chord(
+def alterations_from_chord(
     chord_pcs: frozenset[int],
     local_key: str,
-) -> frozenset[int]:
-    """Natural pcs of *local_key* that the chord requires raised.
+    lowers: frozenset[int] = frozenset(),
+) -> tuple[frozenset[int], frozenset[int]]:
+    """The natural pcs of *local_key* this chord raises and lowers, as `(raised, lowered)`.
 
-    Every chord pc must be diatonic to local_key or one semitone above
-    a diatonic pc (the B2 warrant); anything else is a construction
-    error."""
+    **This replaced `raised_from_chord`, a checker that could not fail** (planner_authority.md
+    S10.3a). That function read every non-diatonic pc as `(pc - 1) % 12` raised and asserted
+    the result was diatonic -- but a FLAT-side pc is always a semitone above some diatonic pc,
+    so the assert passed on the entire flat side and filed it under the wrong name. In C,
+    A-flat became "G raised", engraved G-sharp, and reverted to a plain G wherever a line
+    descended into it. It could not reject what it existed to reject.
+
+    **The alteration is DECLARED, never inferred, and that is the repair.** A chord alone cannot
+    say which reading is meant: pc 8 in C is "G raised" and "A lowered" equally, and no amount
+    of looking at `chord_pcs` separates them. So *lowers* carries the caller's intent -- the
+    natural pcs this chord means to lower -- and **a declared lowering wins over the raised
+    reading**. Inferring it here would be a function that "fixes" what its caller failed to say
+    (D010: the guard detects what construction prevents).
+
+    **What this does NOT do, stated because the obvious reading is wrong.** It does not make the
+    undeclared case detectable, and the surviving assert below is **unfalsifiable in every key**:
+    measured over all twelve pcs in C, Am, G and Fm, *every* chromatic pc is a semitone above
+    some diatonic pc, so `natural in scale` always holds. That is not an oversight to fix here --
+    the ambiguity is irreducible. Pc 8 in C is "G raised" and "A lowered" equally, and pc 8 in Am
+    is the leading tone of a genuine dominant, which must keep working with nothing declared.
+    **A chord cannot be asked which it meant; only its author can.**
+
+    So the repair is not "the checker now fails". It is that **the inference the checker was
+    pretending to validate is gone**: raised is now a documented DEFAULT for an undeclared
+    non-diatonic pc, not a deduction, and the flat side has a way to say so. The full repair --
+    every caller declaring BOTH sides, so this validates rather than infers and an undeclared
+    alteration is rejectable -- is real and is follow-on work (planner_authority.md S10.3a); it
+    touches the forced-dominant and secondary-dominant branches, which is why it is not folded in
+    here.
+    """
     scale: frozenset[int] = frozenset(natural_scale_pcs(key=local_key))
+    assert lowers <= scale, (
+        f"lowers {sorted(lowers - scale)} are not diatonic to {local_key!r}. A lowering is "
+        f"declared against the NATURAL degree it alters, so the caller has passed pitch "
+        f"classes in the wrong frame -- probably the altered pcs rather than their naturals."
+    )
     raised: set[int] = set()
+    lowered: set[int] = set()
     for pc in chord_pcs:
         if pc in scale:
             continue
+        # The declared lowering is tested FIRST. Both readings are arithmetically available for
+        # most flat-side pcs, and preferring the raised one is precisely the old defect.
+        above: int = (pc + 1) % 12
+        if above in lowers:
+            lowered.add(above)
+            continue
         natural: int = (pc - 1) % 12
         assert natural in scale, (
-            f"chord pc {pc} is neither diatonic nor a raised diatonic "
-            f"in {local_key!r} (chord {sorted(chord_pcs)})"
+            f"chord pc {pc} in {local_key!r} is neither diatonic, nor a declared lowering "
+            f"(lowers={sorted(lowers)}), nor a semitone above a diatonic pc "
+            f"(chord {sorted(chord_pcs)}). Declare the lowering at the planner, or the chord "
+            f"is wrong."
         )
         raised.add(natural)
-    return frozenset(raised)
+    return frozenset(raised), frozenset(lowered)
 
 
 def slot_at(grid: HarmonicGrid, onset: Fraction) -> HarmonicSlot:

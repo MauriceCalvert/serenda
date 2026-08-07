@@ -27,7 +27,7 @@ from theory.chord_spelling import quality_pcs
 from theory.grid_harmony import (
     dominant_triad_pcs,
     natural_scale_pcs,
-    raised_from_chord,
+    alterations_from_chord,
     triad_pcs,
 )
 from theory.harmony import parse_key
@@ -134,7 +134,7 @@ def _drawn_chord(
     Only the DIATONIC branch draws. The forced and secondary dominants are the B2
     leading-tone contract -- a deliberate major triad on a chromatic root -- and a drawn
     `diminished` or `halfdim7` there would delete the leading tone the cadence and
-    `raised_from_chord` both depend on. Their qualities are not mined against their roots
+    `alterations_from_chord` both depend on. Their qualities are not mined against their roots
     either: the mined rows are keyed by scale degree in the LOCAL key, and a secondary
     dominant's root is not a degree of it.
     """
@@ -218,6 +218,9 @@ def _resolve(
             )
         if quality is not None and not is_diatonic:
             previous = _DOMINANT_BRANCH_QUALITY
+        raised, lowered = alterations_from_chord(
+            chord_pcs=chord, local_key=p.local_key,
+        )
         slots.append(HarmonicSlot(
             start=p.start,
             end=p.end,
@@ -226,9 +229,14 @@ def _resolve(
             numeral=numeral,
             root_pc=root_pc,
             chord_pcs=chord,
-            raised_natural_pcs=raised_from_chord(
-                chord_pcs=chord, local_key=p.local_key,
-            ),
+            # Both alteration sets, from the one authority (S10.3). `lowers` is not supplied
+            # here YET: no planner path declares a lowering until the representation step
+            # gives a root its `alteration`, so `lowered` is empty and every slot is
+            # unchanged. The channel is wired now, deliberately -- a step that moves no notes
+            # today is what lets the next one move any, and building the producer first would
+            # have engraved the flat side sharp and deleted it on every descent.
+            raised_natural_pcs=raised,
+            lowered_natural_pcs=lowered,
             is_dominant_prep=p.is_dominant_prep,
         ))
     return slots

@@ -2,7 +2,7 @@
 
 Free-form slots straight from the segment skeletons: half-bar falling-fifths
 chains, dense cadence-walk bars, bar-long dim7 plateaus. Chord quality is
-absolute (interval stack on the root pc); raised_from_chord derives the
+absolute (interval stack on the root pc); alterations_from_chord derives the
 checker's warrant set, so every sharp-side chromatic the grammar needs (applied
 leading tones, the lift, dim7 members, the flat-7 tilt's pc) is licensed. The
 A-prime window replays the A slots shifted, truncated where the shared cadence
@@ -17,7 +17,7 @@ from fractions import Fraction
 from common.domain import CadenceSpec, HarmonicGrid, HarmonicSlot
 from grammar.plan_types import Chord, Segment
 from grammar.figures.ritornello.ritornello_plan import RitornelloPlan
-from theory.grid_harmony import natural_scale_pcs, raised_from_chord
+from theory.grid_harmony import alterations_from_chord, natural_scale_pcs
 
 _BAR: Fraction = Fraction(1)  # 4/4, the Form's fixed metre (one whole note)
 _H: Fraction = Fraction(1, 2)
@@ -42,7 +42,8 @@ def _slot(chord: Chord, start: Fraction, local_key: str) -> HarmonicSlot:
         start=start, end=start + chord.span, local_key=local_key,
         function=_function_of(chord), numeral=f"d{chord.degree}.{chord.quality}",
         root_pc=root_pc, chord_pcs=pcs,
-        raised_natural_pcs=raised_from_chord(chord_pcs=pcs, local_key=local_key),
+        raised_natural_pcs=alterations_from_chord(
+            chord_pcs=pcs, local_key=local_key)[0],
         is_dominant_prep=chord.quality == "dom7" and chord.span >= _BAR,
     )
 

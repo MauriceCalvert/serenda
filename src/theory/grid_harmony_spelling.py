@@ -32,6 +32,20 @@ def spell_line(
     - Pass 2, ascending submediant: a natural 6th stepping up into a
       raised leading tone is raised too, removing the augmented
       second pass 1 would otherwise create.
+    - Pass 3, chord LOWERS: a natural pc listed in the slot's
+      lowered_natural_pcs drops one semitone, with **no descent
+      exception** -- see below.
+
+    **Why pass 3 has no descent exception, and why it runs last.**
+    Pass 1's exception exists for the leading tone: a falling leading
+    tone is no leading tone. Modal mixture is the opposite case --
+    lowered-7 and lowered-6 are 61% of Bach's major-mode chromatic
+    content and are DESCENDING gestures by nature, so inheriting that
+    exception would delete them exactly where the corpus puts them
+    (planner_authority.md S10.3). And it runs after passes 1 and 2 so
+    those two see only raises: pass 2 detects "the next note was
+    raised" by comparing against the input, and a note lowered before
+    it ran would read as raised to it.
     """
     assert len(midis) == len(onsets), (
         f"spell_line: {len(midis)} midis vs {len(onsets)} onsets"
@@ -66,6 +80,17 @@ def spell_line(
             and out[i + 1] % 12 == (scale[6] + 1) % 12
         ):
             out[i] = midis[i] + 1
+    for i, (midi, slot) in enumerate(zip(midis, slots)):
+        low_pc: int = midi % 12
+        if low_pc not in slot.lowered_natural_pcs:
+            continue
+        assert out[i] == midi, (
+            f"note {i} (midi {midi}) was raised by pass 1 or 2 and is also declared lowered "
+            f"in the slot at {slot.start} -- HarmonicSlot's own guard should have rejected a "
+            f"pc in both sets, so this means the two passes disagree about which pc they "
+            f"touched. Do not resolve it here; fix the slot."
+        )
+        out[i] = midi - 1  # lawcheck: L028 a semitone off a MIDI number is a MIDI number -- the same unit pass 1's `+ 1` works in
     return out
 
 
