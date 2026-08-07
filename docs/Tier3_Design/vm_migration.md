@@ -693,13 +693,34 @@ middle a reason to exist."* Eight distinct bars carry twenty-four bars of runnin
 
 ### 6a.3 Three findings that outrank the table
 
-**1 · `expands: {F.subject: 100}` -- the VM's runner table is unreachable BY DATA.** Every spin
-device in `base_recipes.yaml` declares a degenerate distribution. So `F.arpeggio`, `F.scale`,
-`F.trill` and `oscillate` -- the four primitives `_REALIZERS` binds, everything T3's chord-derived
-ladder feeds -- **cannot be selected anywhere except `D.pedal` and `D.close`**. T9 widened coverage
-to a device whose grammar says "always delegate", which is why T9a came out byte-identical at the
-DATA level as well as the D2 level. **The migration has moved the dispatch; the note-making the VM
-was built for is still dark, and a grammar edit reaches it where an engine change does not.**
+**1 · The VM's runner table is unreachable on the BODY -- and it is BY DESIGN, not by a bad
+constant. (CORRECTED 2026-08-07; the first reading of this finding was wrong.)**
+
+The fact stands: `F.arpeggio`, `F.scale`, `F.trill` and `oscillate` -- the four primitives
+`_REALIZERS` binds, everything T3's chord-derived ladder feeds -- **cannot be selected anywhere
+except `D.pedal` and `D.close`**, because every `policy: spin` device declares
+`expands: {F.subject: 100}`.
+
+**It was first written up as a degenerate distribution suppressing them. It is not.**
+`base_recipes.yaml:28` states the design: *"`expands` is CONSULTED where a policy draws (pedal upper
+figure, close tells) and **DESCRIPTIVE for spin (the figure IS the invariant cell)**."* A spin
+device's surface IS the tiled cell -- that is D2 / fork (a), operator-ruled -- and `{F.subject: 100}`
+is a true statement about the device, not a suppressor. Changing it would misdescribe the device, not
+unlock the table.
+
+**The error class: a mechanism inferred from a data value without reading the comment above it** --
+the same shape as T3's *"does not import X is not does not use X"*. Recorded so nobody acts on the
+original framing.
+
+**What is genuinely reachable:** `D.pedal.expands` is `{F.arpeggio: 100}` and is deliberately NOT the
+mined `{arpeggio ~60, scale ~40}`, because the VM realises `F.arpeggio` only and drawing `F.scale`
+would label a bar with a figure the renderer did not realise (D003). The legacy pedal renderer
+realises both (#0165). **One renderer ahead, one behind** -- and that gap, not the spin devices, is
+the real work (`vm_implementation.md` S4a, P2).
+
+**So T9a's byte identity was D2 holding at BOTH levels**, architectural and data, and the migration
+has moved the dispatch exactly as designed. The note-making the VM was built for is dark on the body
+because a spin device has no figure to draw -- not because a constant is wrong.
 
 **2 · The phase lock was checked -- against the wrong constant.** `_bass_led_bars` was engineered to
 keep the role period **coprime to `PEER_RHYTHM_CYCLE_BARS = 7`**. Nobody checked it against

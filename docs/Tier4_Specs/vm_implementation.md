@@ -983,6 +983,106 @@ Report to #0293's session what T9 changed on the consumer side.
 
 ---
 
+## 4a · P1-P3 — the prelude's inertness (operator ruling 2026-08-07)
+
+**Fix the cheap causes, then re-audition. T10-T13 wait.** Bob called the surface NOT FIT and Chaz
+attributed the causes (`vm_migration.md` S6a). **None is the spun engine's note-making**, so the
+S5.1 fork is not the answer; these three are. Written by the session that found them, so a fresh
+session executes without re-deriving. **None is started.**
+
+### P1 · The phase lock -- the smallest, clearest, and canonical
+
+**Site:** `realizer/spun_elaboration.py:14,28` -- `_RELIEF_PERIOD: int = 3`, `if bar % _RELIEF_PERIOD != 0`.
+
+**Defect class: L028 family 2 -- a modulus on a bar index selecting a musical value, undeclared.**
+Identical to `dialogue_model.py:95`'s `((bar - 1) // _SWAP_BARS) % 2`, which this campaign retired at
+T1. The augmentation is a pure function of the ABSOLUTE bar ordinal: no phrase, harmony, device seam
+or cadence approach reaches it.
+
+**The lock is a SYMPTOM; the modulus is the defect.** `device_isa._bass_led_bars` gives the trade a
+role period of 3 (swap 2 : bass 1), and 3 == `_RELIEF_PERIOD`, so every bass-led turn lands on the
+thinned bar and **the bass never receives the running figure** -- 18 carrier swaps rendered
+structurally invisible. Fixing the modulus dissolves the lock for free, because **a drawn schedule
+cannot be in lockstep with the role period.**
+
+**Canonical fix:** draw it. `realize_companion_draw` (T7) is the precedent already in the tree -- a
+`Dist` walked by `Locus.stream_index` under its own KIND salt, deterministic, no RNG in the executor
+(A005), the mined proportion reproducing finite-exact over the span.
+
+**DO NOT choose a coprime constant.** It is knob-reaching, D018 forbids taking the decision from a
+fixed number, and it is fragile: the role period follows the swap ratio, so a future ratio change
+re-locks it silently. **The near-miss to remember: `_bass_led_bars` WAS engineered coprime to
+`PEER_RHYTHM_CYCLE_BARS = 7`; nobody checked it against `_RELIEF_PERIOD = 3`.** A third constant
+would need checking against both, and the next one against three.
+
+**Blocked on:** nothing. It needs a distribution to draw from, and unlike P2 an authored one is
+defensible here only if measured -- so the honest sequence is measure the relief rate in the slice,
+then draw it.
+
+### P2 · `expands: {F.subject: 100}` -- NOT A DEFECT. My finding was right and my reading was wrong.
+
+**The finding stands:** the VM's four runner primitives (`broken_chord`, `scale`, `hold`,
+`oscillate` -- everything T3's chord-derived ladder feeds) are **unreachable on the body**.
+
+**The attributed cause was wrong.** `base_recipes.yaml:28` states the design in its own words:
+
+> *"`expands` is CONSULTED where a policy draws (pedal upper figure, close tells) and **DESCRIPTIVE
+> for spin (the figure IS the invariant cell, honesty ledger S10)**."*
+
+So `{F.subject: 100}` on a `policy: spin` device is **not a degenerate distribution suppressing the
+primitives -- it is a true statement about what a spin device is.** A spin device's surface IS the
+tiled cell; that is D2/fork (a), operator-ruled. Replacing the value would not unlock the runner
+table, it would misdescribe the device.
+
+**I inferred a mechanism from a data value without reading the comment above it** -- the same class
+as T3's *"does not import X is not does not use X"*. Recorded so nobody acts on the original framing.
+
+**What IS real, and already known:** `D.pedal.expands` is `{F.arpeggio: 100}` and is **deliberately
+NOT the mined `{arpeggio ~60, scale ~40}`**, because the VM realises `F.arpeggio` only -- drawing
+`F.scale` would label a bar with a figure the renderer did not realise (D003). The legacy pedal
+renderer realises both (#0165). **One renderer ahead, one behind**, and restoring the mined
+distribution waits on the VM growing an `F.scale` branch (`device_schedule_executor.md` S13, #0165).
+
+**So the real P2 is: give the VM's pedal an `F.scale` branch, then restore the mined distribution.**
+That is a narrower, already-identified piece of work, and it reaches `D.pedal` spans only -- two bars
+in forty-seven on the seeds observed. **It will not fix Bob's "one figure".**
+
+**Checked, so nobody repeats it:** nothing under `data/mined/` and nothing in `src/analysis/`
+produces a per-device figure distribution. `span_bars` IS mined (`analysis/device/extract_span_bars.py`);
+`expands` is authored throughout.
+
+### P3 · `span_bars: {D.trade: 32}` -- a category error, and the fix needs a ruling
+
+**Site:** `data/grammars/device_schedule/preludes.yaml:47`, against `base_recipes.yaml:79`'s authored 4.
+
+**Effect:** `D.trade` occupies **32 of 43 bars (74%)**. The walk drew five devices; one constant
+squashed four of them into 11 bars. **The data, not the walk and not `R`.**
+
+**The category error, stated plainly:** if `D.trade` is the mine's **residual** bucket -- everything
+`figure_shapes.classify` did not classify, lumped together -- then 32 is not *"Bach's trades last 32
+bars"*. It is *"the unclassified remainder, measured as if it were a device"*. **Using a residual's
+span as a device's span is a category error**, and it is #0293's hazard landing on real output:
+#0293 established that only `currency` carries corpus signal and the shape fields are artefacts of
+the segmenter that also produced the discovery labels.
+
+**Do NOT pick a fix.** Excluding the residual from `span_bars`, capping it, or re-deriving it are
+three different claims about what the mine measured. **The question, for a ruling and a
+measurement:** is `D.trade` in `preludes.yaml` a measured device or the segmenter's residual -- and
+if it is the residual, should `span_bars` exclude residual buckets entirely rather than cap them?
+That belongs to the analysis side.
+
+### Two lines the next session must not re-derive
+
+1. **The VM's four runner primitives are unreachable on the BODY by DESIGN, not by coverage or by a
+   bad constant** -- a spin device's figure IS the cell (D2 / fork (a)). Everything T3's ladder feeds
+   is dark on the body until a device with a drawing policy renders it. **On `D.pedal` it is one
+   renderer ahead of the other (#0165); that is the reachable part.**
+2. **Inside Bach's band is NECESSARY AND NOT SUFFICIENT** -- measured on real output (prelude/C/1003
+   sat inside on every measure and Bob called it inert), not inferred from the `random_walk` mutant
+   that predicted it.
+
+---
+
 ## 5 · Acceptance for the whole plan
 
 - All seven genres compose; the four dances are **byte-identical** to baseline, proved by the
