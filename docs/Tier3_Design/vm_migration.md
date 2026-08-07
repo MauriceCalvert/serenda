@@ -1,0 +1,684 @@
+# VM migration — one engine, one genre at a time
+
+**Status: ANALYSIS.** Operator ruling 2026-08-07: *"build vm and excise figuration"* — `src/realizer/`
+is the destination, `src/figuration/` is retired, and **excision follows coverage**. Scoped by a
+second ruling the same day: **the dances are deferred until later** (§5.2/§5.3, step 8). This document
+is the architecture and the build order for both. No code.
+
+It does not restate the VM's own design. `recipe_driven_realizer.md` owns the runner side and
+`line_engine_socket.md` owns the holder side; both are read here as given. What this adds is the part
+neither has: **what happens to the seven genres and to the 11,615 lines of `src/figuration/`, in what
+order, and against what measurement.**
+
+Measured against the working tree at `master` 72b64e1d. Every claim carries the file it is
+falsifiable against.
+
+---
+
+## 0 · Verdict
+
+The ruling is right, and "excise follows coverage" is the load-bearing half of it. Three terms need
+correcting against the tree, and correcting them changes the order.
+
+1. **"Build the VM" — the VM exists twice, and neither half is reachable by any genre.** The runner
+   side (`realize_span.py` + `_REALIZERS`) and the holder side (`realize_dialogue.py` +
+   `_COMPANIONS`) do not call each other: `realize_span._realize_bar` hardcodes `drone_bar` instead
+   of dispatching a companion, and `run_dialogue` takes its runner as an injected callable instead of
+   dispatching a figure. **Building the VM is joining those two tables and lifting the route off the
+   one subclass that owns it.** Not a third engine, and the smallest load-bearing step here.
+
+2. **The VM covers one device, so coverage — not genre count — paces everything.** `vm_figure_bars`
+   (`realize_plan.py:41`) claims a span iff `figure_family == "pedal"`. Every body surface in the
+   tree — spun, gait, arpeggio, entry, canon — is legacy. **The migration unit is a device; the genre
+   is the audition unit.** Read the other way round you move a genre onto the VM and delete nothing,
+   twice.
+
+3. **"Excise figuration" cannot mean deleting the package.** The VM imports `_emit`, `_skeleton`,
+   `figuration_span_frame` and `figuration_checker` from it (`realize_span.py:17-20`,
+   `realize_emit.py:17-18`, `realize_context.py:16`, `realize_dialogue.py:22`). The substrate is
+   promoted out first — pure import motion — and what excises is the budget-computed family
+   note-maker.
+
+4. **Excising figuration does not fix the discarded seventh — it carries the defect across (§4).**
+   Verified from source: three of the VM's four runner primitives build every pitch from
+   `realize_ladder.chord_tone_pos`, a diatonic triad on the slot root, and `slot.chord_pcs` appears
+   nowhere in the production path. `#0291` was closed `wontfix` partly on the premise that the VM
+   already solves this. It does not. The ladder is upstream of the whole migration, independent of
+   the mine, and the shortest path to an audible change.
+
+5. **The largest reduction available needs no VM at all.** 50 of 97 modules — 5,371 lines, 46% — are
+   unreachable from every genre in the roster. They belong to the eight genre-less composition models
+   whose genres were culled under M010. Deleting or restoring them is an operator ruling, independent
+   of everything else.
+
+6. **With the dances deferred, `src/figuration/` does not go to zero, and the campaign gets a
+   definite end.** The four dance genres stay on `render_gait`, so a dance surface survives —
+   measured at **10 modules / 1,483 lines**, of which `_emit` and `_skeleton` leave as substrate.
+   Two consequences. **The deferral removes the one unpriced item** (§5.2's melody primitive) from
+   the critical path, so everything still on it is priced except the §5.1 fork. And **it turns one
+   tidy-up into a hard prerequisite**: `gait_renderer_bass.py:15` is the gait cluster's only edge
+   into the budget stack, so retiring `figuration_renderer.py` at step 6 before that line is
+   repointed **breaks all four dances**.
+
+---
+
+## 1 · What is actually in the tree
+
+### 1.1 The roster and where its notes come from
+
+| genre | `form:` | body renderer | figuration entry point |
+|---|---|---|---|
+| prelude | `figuration` | `FigurationModel.render_model_body` | `render_figuration`, family `arpeggio` |
+| minuet, bourree, sarabande, hornpipe | `periodic` | `PeriodicModel.render_model_body` | `render_gait` |
+| invention | `imitative` | `ImitativeModel.render_model_body` | **none** — `render_exordium` + `render_entry` |
+| canon | `canon` | `CanonModel.render_model_body` | **none** — `build_canon` |
+
+The prelude reaches exactly **one** figure family. `IDIOM_FIGURE_FAMILY`
+(`constants_taxonomy.py:84`) maps its `idiom: broken_chord` to `arpeggio`; no genre declares a
+`figure_family:` override; and `FigurationModel._figuration_spans` never sets a per-span family —
+only `prelude_arch`, `sectional` and `device_schedule` do, and none of those has a genre. **The
+thirteen-entry family table in `figuration_renderer.py:70-103` is reached, live, at one key.** The
+whole spun family — seventeen modules, 1,863 lines, including the ear-tuned `render_spun_span` — is
+selectable by no surviving genre.
+
+### 1.2 The VM is dark, and no genre can reach it
+
+- `ResolvedBrief.realizer` defaults `"legacy"` (`domain_brief.py:227`). **No genre declares
+  `realizer:`.**
+- The only route into the realizer is `device_schedule_vm_route.render_one_span`, called from
+  `DeviceScheduleModel` alone. **No genre declares `form: device_schedule`.**
+- The three that did — `prelude_fortspinnung`, `invention_schedule`, `wtc_prelude` — were deleted in
+  the M010 roster cull at `ca21c0b0`, along with 40 others.
+- `LineEngineModel` (the holder half's only wiring) likewise has no genre.
+
+So the VM's reference genre was culled out from under it, and every acceptance claim in
+`recipe_driven_realizer.md` §10 — the seed-1000 smoke render, the `condition_currency` ear-check, the
+round-trip ledger — **has never run on a genre that exists**.
+
+**The good news is decisive.** `data/taxonomy/legality.yaml` already permits
+`prelude × device_schedule` (line 104) *and* `invention × device_schedule` (line 122), and the mined
+grammars for both survive the cull: `preludes.yaml` + `preludes_cells.yaml`, and `inventions.yaml` —
+which carries its own `figures:` overlay. **Reaching the VM with a real genre is a few lines of YAML,
+not a build.**
+
+### 1.3 The VM is two disjoint halves, and it claims one device
+
+| | runner side | holder side |
+|---|---|---|
+| design | `recipe_driven_realizer.md` | `line_engine_socket.md` |
+| driver | `realize_span.realize_span` | `realize_dialogue.run_dialogue` |
+| dispatch table | `_REALIZERS` (`realize_table.py:16`) — broken_chord, scale, hold, oscillate | `_COMPANIONS` (`realize_companion_table.py:43`) — drone, follower, walk, tacet |
+| its partner voice | **hardcoded** `drone_bar` (`realize_span.py:113`) | **injected** `lead_of` callable (`realize_dialogue.py:34`) |
+| seam object | `SpanCarry` (per span, keyed by role) | `CarrierToken` (per window, swapped) |
+| harmonic unit | the bar | `ChordWindow` (sub-bar) |
+| live user | `DeviceScheduleModel`, gather spans only | `LineEngineModel`, with a hand-written 8th-note runner (`dialogue_model.py:42-64`) |
+
+`realize_companion_table.py:10` states the gap in its own docstring: *"No companion dispatch exists in
+the substrate today: the holder is a hardcoded `drone_bar` call."* The two halves already agree on
+`RawNote`, on `spell_and_emit`, and on `find_pair_parallels` as the single parallel authority. They
+disagree on nothing except who calls whom.
+
+### 1.4 The excision surface
+
+**65 import statements in 33 modules outside `src/figuration/` reach into it**, in four kinds; only
+the third is what the ruling means by figuration:
+
+| kind | sites | example | disposition |
+|---|---|---|---|
+| **substrate** — emit, register skeleton, span roles, stall checker | 14 | `realize_span.py:17-20` | **promote out**; the VM needs it |
+| **planner reaching into the renderer** | 5 | `planner/figure_register_trajectory.py:106-108`, `planner/figuration_variety.py:33-34` | relocate; register trajectory is planner-owned (#0229) |
+| **note-making** — `render_figuration`, `render_gait`, `render_arioso`, `render_variation`, `render_continuous_span` | 8 | `composition_model/figuration.py:34` | **the excision target** |
+| **orphan-model plumbing** — the `fortspinnung/` subpackage | 38 | `composition_model/fortspinnung_plan.py:19-25` | dies with its models (§6 step 7) |
+
+`composition_model` enters `figuration` through only 7 of its modules, and `render_figuration` /
+`realize_span` already take nearly the same arguments — **the swap is narrower than the line counts
+suggest; the real cost is mined data per genre, not engine code.**
+
+Two couplings are self-inflicted and cheap to remove:
+
+- `figuration/gait_renderer_bass.py:15` imports `_walk_parallel` **from the `figuration_renderer`
+  facade** rather than from its home `figuration_walk_line`. That one line is why the dance path's
+  import closure is 45 figuration modules instead of about 13. `ground_bass_walk.py:19` does the same.
+- `composition_model/figuration.py:143` defines `_figuration_spans` — a pure **span tiler**, planning
+  work — inside a Form model, imported cross-model by `periodic.py:55`. It belongs in `planner/`.
+
+### 1.5 The size ledger
+
+97 modules, 11,615 lines (non-blank, non-comment; the buckets total 11,607, the difference being the
+package `__init__.py` files).
+
+| bucket | modules | lines | reached by |
+|---|---|---|---|
+| **unreachable from any live genre** | 50 | 5,371 | the eight orphan models only — `fortspinnung/` (35), `arioso_*` (5), `ground_*` (3), `melody_core` note-makers (5), `idiom_fingerprint` |
+| **substrate** — `_emit`, `_skeleton`, `figuration_span_frame`, `figuration_checker` | 4 | 448 | the VM, and every renderer |
+| **planner dependencies** — `figuration_spun_seat`, `melody_core.melody_skeleton{,_contour}` | 3 | 394 | `planner/` |
+| **the budget-family stack** — arpeggio ×3, walk, walk_line, inner_fill ×2, scalar, chromatic, bariolage, chordal, pedal ×2, suspension, the facade, `rhythm_budget` | 16 | 2,514 | genre: prelude (at one key) |
+| **the spun families** — 17 modules incl. `spun_gesture`, `spun_thread`, `spun_peer` | 17 | 1,863 | **nothing** — selectable only via `device_schedule`/`prelude_arch`/`sectional`, all genre-less |
+| **the dance surface** — `gait_renderer*` ×7 | 7 | 1,017 | genres: minuet, bourree, sarabande, hornpipe |
+
+`rhythm_budget.py` — 310 lines, the largest module and the one `recipe_driven_realizer.md` §1 names as
+the root defect — is reached by exactly one live genre.
+
+### 1.6 The instrument: `chord_not_stated`
+
+`c1802e99` gave the checker two fault kinds that read `slot.chord_pcs` for the first time
+(`checker/piece_checker_harmony.py:64,106`): **`chord_not_stated`** — every pitch class of the slot
+must sound in it — and **`unrooted_arrival`** — the lowest note at the piece start, each key arrival
+and each cadence must be the root. On prelude/C/1000 they report **21 errors where there were 0**, and
+the missing tone is nearly always the seventh.
+
+**This is the falsifiable gate for every step below.** If a VM change is supposed to make the figure
+honour the planned chord and `chord_not_stated` does not fall, the change did not reach the notes.
+
+**Do not drive it to zero.** `planner_authority_measurements.md` §8.10 measured that Bach drops the
+fifth in 20.8% of seventh spans and the third in 13.8%, while a triad's fifth is never absent — so
+the checker is stricter than Bach on four-note chords and some of those 21 are Bach-legal voicings.
+The target is *the count falls and the residual is inside the measured drop set*, not zero. Relaxing
+the checker needs its own ruling.
+
+---
+
+## 2 · Root cause
+
+**`figure_family` is a string that selects a note-maker, and each note-maker computes its own
+surface.** `recipe_driven_realizer.md` §1 diagnosed this for the mined grammar (the recipe dies at
+load, at dispatch, and at note-making). Two further consequences, visible only from the roster:
+
+- **It made the Form axis grow one engine per genre.** Twelve `composition_model` subclasses exist;
+  four have a genre. The other eight — `prelude_arch`, `prelude_derivation`, `sectional`, `variation`,
+  `fortspinnung`, `ritornello`, `device_schedule`, `line_engine` — are each the sole remaining caller
+  of a figuration subtree. A genre that wanted a different surface got a different **engine**, because
+  the only way to reach a new surface was a new family string and the only place to set one was a new
+  model. That is A002 stated as a graph.
+
+- **`form: figuration` is the same failure inside the Form axis.** `axes.md` §1: *"An invention can
+  figurate because figuration is a value its surface distribution may carry, not a rival engine."*
+  A Form named `figuration` is an axis value promoted to an engine, and `axes.md` §5 has already
+  dissolved `form` into `opening-gambit + development-strategy + cadence-architecture + length`.
+  **Retiring `form: figuration` is a deliverable of this migration, not collateral damage.**
+
+The periodic model shows the failure one level down: `PeriodicModel.render_model_body` is a
+four-branch if-ladder over `_is_arioso(brief)`, `PERIODIC_USE_FORTSPINNUNG`, `PERIODIC_USE_MELODY_CORE`
+and `PERIODIC_CIRCLE_OF_FIFTHS` — three of them environment variables defaulting off
+(`constants_form.py:66,80,101`). Four surfaces behind one model, selected by a lab switch: A001 and
+D016 both.
+
+---
+
+## 3 · What the VM has to be
+
+One engine, over one substrate:
+
+```
+   per WINDOW (a ChordWindow: sub-bar, harmonically grained)
+     roles      : which voice RUNS, which HOLDS            (LineRoles / SpanRoles)
+     runner     : _REALIZERS[recipe.realize](ctx)          -> RawNote list
+     holder     : _COMPANIONS[schedule.companion](ctx)     -> RawNote list, vetoed vs the runner
+     seam       : CarrierToken threaded by return; SpanCarry across spans
+   per SPAN
+     spell_and_emit ONCE over both voices; assert_in_range; seam veto
+```
+
+Everything a genre differs by becomes a **schedule over windows**, drawn in the planner (A005) and
+executed deterministically. Nothing about a genre reaches the executor as a branch. Three structural
+moves make that true, none of them large:
+
+1. **Join the tables.** `realize_span._realize_bar` calls `companion_of(...)` rather than `drone_bar`;
+   `run_dialogue` accepts `realize_figure` as its `lead_of`. Both tables exist, both return `RawNote`,
+   both share the emit tail and the parallel authority.
+
+2. **Lift the route to the base model.** `CompositionModel.render_body` (`base.py:249`) is already
+   declared *"THE ONE DISPATCH POINT"* for the `data/grammars/` bridge; the VM branch belongs beside
+   it. Then **any model whose body is figuration spans is VM-eligible without changing its `form:`** —
+   which is what lets a genre migrate one device at a time instead of all at once.
+
+3. **Widen `vm_figure_bars` one device at a time.** Its `figure_family == "pedal"` test is the VM's
+   coverage frontier. Each device claimed is a step; each is independently auditionable; and only when
+   a genre's *body* device is claimed does that genre's legacy renderer lose its caller. This is
+   "excision follows coverage" in one line of code.
+
+| genre | schedule | runner | companion |
+|---|---|---|---|
+| prelude | `preludes.yaml`: spin → gather → close | `state_subject` on the spin, `broken_chord` at the gather | `walk` under the spin, `drone` under the gather |
+| invention | `inventions.yaml`, `D.trade` blocks | `state_subject` / `scale` | `follower`, swapping on the trade period |
+| dances | binary spine, phrase-arched | **a melody primitive that does not exist** (§5.2) | `walk` |
+| canon | not a schedule — a derivation (§5.4) | — | — |
+
+---
+
+## 4 · The ladder — the defect the excision would carry across (finding #0294)
+
+### 4.1 The VM has two ladders, and the figure uses the one that is not chord-derived
+
+This was contested by two sibling sessions in opposite directions, so it is settled here by reading
+the production path end to end rather than by preferring a report.
+
+| ladder | space | chord-derived | callers |
+|---|---|---|---|
+| `theory.chord_ladder.chord_tone_ladder` | MIDI | **yes** — `m % 12 in pcs` | `realize_parallel_filter.py:75` (the **companion's** candidate filter), `dialogue_model.py:47`, `spun_thread_figure.py:103`, re-exported to the `fortspinnung/` tower |
+| `theory.grid_harmony.chord_degrees_in_frame` | diatonic degree | **yes** | six `episode/` modules, `gait_renderer_dev_span.py:127` |
+| `realizer.realize_ladder.chord_tone_pos` | diatonic position | **no** — `_TRIAD_POS_OFFSETS = (0, 2, 4)` tiled by 7 | `realize_broken_chord.py:31`, `realize_hold.py:27`, `realize_osc_axis.py:24` — **three of the VM's four runner primitives** |
+| `FIGURATION_CHORD_TONE_LADDER = (0, 2, 4, 7, 9)` | diatonic position | **no** | legacy `figuration_arpeggio` |
+
+**The production chain, read end to end:**
+
+1. `figuration_span_frame._bar_base_positions` returns `fig_base_pos` = `voice_base_pos(slot, frame_key)`
+   — its own docstring: *"octave * 7 + root degree - 1"*, the slot's **root degree** in the frame key.
+2. `realize_ladder.chord_tone_pos` adds `(0, 2, 4)[rung % 3] + 7 * (rung // 3)` — a diatonic triad,
+   tiled octave by octave.
+3. `RealizeRoles.pos_midi` is `_skeleton.key_pos_midi(key=spec.from_key)`, which returns
+   `lambda pos: diatonic_pos_to_midi(pos, root_pc, scale)` — a **pure diatonic scale map of the frame
+   key**, capturing only the parsed root pitch-class and the major/minor scale. It never sees the
+   slot.
+
+**`slot.chord_pcs` appears nowhere in that chain.** It appears once in the VM's figure path, at
+`realize_contract.py:45` — inside an `assert` over the *already-emitted* midis. That is a detector
+(D010), and a detector cannot add a tone. On a `dom7` slot the ladder emits root/3rd/5th, all of
+which are in `chord_pcs`, so the assertion passes and the seventh is never a candidate.
+
+So **`#0291`'s Resolution table is half true**: the row *"ladder: derived from `slot.chord_pcs` —
+respects the planned chord: yes, by assertion"* describes `theory.chord_ladder`, which is genuinely
+in `src/realizer/` but filters the **companion**; it does not describe the ladder that makes the
+figure's notes. The same split explains the "coordinate systems" claim — the chord-derived ladder is
+MIDI-space, the figure's is position-space, and they coexist in one package.
+
+**The consequence for the ruling.** #0291 is closed `wontfix` on the reasoning that *"here is the
+engine being retired"*. Retiring `src/figuration/` does not retire this defect: the VM discards the
+planned seventh at `realize_ladder.py:12`, and every genre migrated onto the VM inherits it. **The
+excision and the ladder are independent pieces of work, and doing the excision alone leaves the
+surface exactly as harmonically thin as it is today** — which `chord_not_stated` (§1.6) will report,
+at 21 errors on prelude/C/1000, before and after.
+
+A **falsifiable prediction** that would settle the remaining doubt in one compose: because
+`pos_midi` applies no chromatic alteration, a slot whose chord is *not* the diatonic triad on its
+root — a secondary dominant, a borrowed quality — should make `realize_contract.py:45` **fire**, not
+merely emit a subset. It has not fired because the VM has only ever run over gather spans. Route a
+modulating span through the VM and either it throws (confirming the ladder is key-derived, not
+chord-derived) or it does not (falsifying this whole section).
+
+What #0291 **measured** stands, and is not in dispute: the seventh is sounded, the dropped tone is
+the fifth (20.8% against the third's 13.8%), and a chord-derived ladder buys the 32.6% of sevenths
+reached by leap and none of the 49.6% walked into by step. So does its Q2 trap — `_figure_tones`
+picking mid as the highest tone below the peak **drops the third where the corpus drops the fifth**.
+That trap is in the legacy shape table (`figuration_arpeggio`); the octave seam below is in the VM
+ladder. They are different traps in different engines and both stand.
+
+### 4.2 The invariant that must be replaced before any code is written
+
+`realize_ladder.py`'s docstring states the property the fix breaks: the triad *"keeps every adjacent
+rung a third or wider apart, so a monotonic run is a chord-tone LEAP run (the F.arpeggio predicate)
+AND osc-clean by construction."* `realize_contract._assert_broken_chord` enforces it at
+`PIECE_LEAP_MIN_SEMITONES = 3`.
+
+In diatonic positions (root 0, 3rd 2, 5th 4, 7th 6, next root 7):
+
+```
+triad      (0, 2, 4) -> 7    adjacent gaps 2, 2, 3    every gap a third or wider   OK
+drop-fifth (0, 2, 6) -> 7    adjacent gaps 2, 4, 1    the seam is a SECOND         BREAKS
+```
+
+**The seam is a property of the chord, not of the coordinate system.** A MIDI-space
+`chord_tone_ladder` over a dom7 gives root, 3rd, 5th, 7th, root — the 7th-to-root gap is still a
+second. Switching ladder implementations does not dodge it. So the question is not "does the spacing
+cap hold" but **"what replaces the octave-wrap invariant"**, and it must be settled first: a monotonic
+run that steps at the octave is no longer a chord-tone leap run, and the figure mine's own keep-gates
+are stated over that predicate.
+
+Two candidates, both needing a ruling. Neither is proposed here as decided.
+
+- **(a) Skip the seam rung.** The run steps 7th → 3rd of the next octave (a fourth), never restating
+  the octave root. Predicate-safe and osc-clean (a monotonic chain never repeats). *Cost:* the ladder
+  stops being a modular tile, so `chord_tone_pos` stops being a pure `rung % n` function and the
+  25-line module grows a chord-shape argument.
+- **(b) Give the root to the bass.** Upper-voice offsets become `(2, 4, 6)` — 3rd, 5th, 7th — tiling
+  to 9: gaps 2, 2, 3, every one a third or wider, **periodic and predicate-safe with no structural
+  change to the module**. Grounded in a measured corpus fact — the root belongs to the lower voice
+  (the bass-root fix that went 1.7% → 83.3%) — and it composes with `chord_not_stated`, which asks
+  only that every slot pitch class sound *somewhere* in the span. *Cost:* the upper voice never
+  states the root, which changes every existing prelude; and on a triad the rung set differs from the
+  seventh case, so the two are not one table.
+
+### 4.3 One ladder or two
+
+Fixing only `realize_ladder` leaves every legacy figuration genre with the defect. Fixing both
+duplicates a musical fact across two modules (A007). **The argument for one shared ladder should be
+made explicitly rather than assumed**, and the shared ladder is *substrate* — so it lands where the
+substrate lands (§6 step 2), not in either engine.
+
+Note the ladder does **not** depend on the mine: it gates which *tones* are available; the mine gates
+*rhythm and shape*. If the seventh should be audible sooner, this is the shorter path.
+
+---
+
+## 5 · What the goal requires that this approach does not address
+
+Analysis, not deferral (D014, and CLAUDE.md *Designing*). Six items; three are blockers.
+
+### 5.1 The VM's own design keeps the spun engine, so claiming the prelude's body deletes nothing — DECISION NEEDED
+
+`recipe_driven_realizer.md` §5.6 is deliberate: a uniform `F.subject` span **delegates whole** to
+`render_spun_span`, because the ear tuning that makes it work — born-in-compass bar seating, the
+bar-parity rotation arch, the bass-led support lift, the rosalia agogic lean — is module-private in
+`figuration_spun_gesture` and `figuration_spun_seat`. §2.2 lists `render_spun_span` and
+`figuration_spun_thread` in the **reuse tail that stays**. So there is a fork, and it is the
+difference between a tidy engine and 1,863 deleted lines:
+
+- **(a) Keep delegating.** The VM owns *dispatch*; the spun stack survives as a called primitive. A002
+  satisfied at the seam. Deletes nothing. Honest about what is ear-tuned.
+- **(b) Re-realise the cell in the VM.** `state_subject` becomes a real per-bar primitive; the private
+  seating helpers are promoted to a public seating module first (byte-neutral), then reused — never
+  re-derived. Deletes the spun stack. **Risks the one surface the operator has approved by ear**, and
+  under E008 it is judged fresh, not against what it replaced.
+
+**Recommendation: (a) now, (b) only if the ear asks.** Under (a) the payload is the budget-family
+stack (2,514) plus the orphans (5,371) — 68% of the package — without touching auditioned music.
+
+### 5.2 The dance melody is not a figure, and no primitive makes one — DEFERRED (the reason for the ruling)
+
+`_REALIZERS` holds `broken_chord`, `scale`, `hold`, `oscillate`. All four realise a **harmonic slot**
+— `figure(slot, window, seat)` in `vocabulary.md` §7 terms. `render_gait` builds something else: a
+recurring rhythmic cell placed bar by bar, its pitch a stepwise line taking chord tones on strong
+beats, climbing to a peak near the phrase middle and settling toward the cadence
+(`gait_renderer.py:1-30`). That is a **tune** — a phrase-scale shape with a goal — and no run-scale
+primitive can produce it, because the arch is not a property of any run.
+
+The tree holds one candidate, `figuration/melody_core/` (five note-making modules, ~1,000 lines),
+env-gated off and never auditioned. Whether a melody becomes a fifth `_REALIZERS` entry, a
+phrase-scale socket above the run loop, or a planner-side contour the runner follows, is
+**undesigned**.
+
+**This is why the dances are deferred, and the deferral is the right call**: it was the one unpriced
+item in the campaign, and it is a design problem whose input (§5.3) has not been gathered. Deferring
+it costs nothing that the other steps need — no step below step 8 touches `render_gait` — and it
+removes an undesigned dependency from a build order that is otherwise fully priced.
+
+### 5.3 The dances are unmined, and the VM must refuse to compose them — DEFERRED; the refusal gate is what enforces it
+
+Grammars exist for two slices: `preludes` and `inventions`. There is none for any dance, and
+`_overlay_path` (`device_schedule_vm_route.py:37`) falls back to the shared `figure_recipes.yaml` —
+**which is not a neutral default; it is the wtc_prelude workset's mine.** So an unmined genre composes
+on prelude numbers and, in the docstring's own phrase, *"looks mined when it is not"*. Five of seven
+genres are unmined, so this is the majority case. Finding **#0292** carries it, with the operator
+ruling: **the VM must refuse to compose an unmined genre.** Three things it leaves open — what counts
+as "mined" when the overlay itself is stale, where the refusal fires (brief resolution vs
+`_overlay_path`), and what the development escape hatch is, *noting a silent escape hatch is the
+current defect wearing a flag*. (#0292 is uncommitted on `s/figmine`.)
+
+Nor may the dance surface be authored from constants: **D018** forbids taking a musical decision from
+a fixed number, and the four dances currently differ from one another by `metre`, `tempo` and nothing
+else. Same shape as `planner_authority.md` §8 step 5 — the corpus holds the movements, the mine has
+not been run. `banalyse <slice>` is the instrument, and **its output is the input to §5.2's design**,
+not the other way round.
+
+### 5.3b · What the mine is actually worth (#0293)
+
+The overlay's provenance is now settled beyond doubt — `db_label: canonical.db`, derivations stamped
+2026-08-03, and re-running the miner over the committed inputs reproduces both artefacts
+byte-identically. **Nothing in this plan should carry a "re-mine first" prerequisite.**
+
+But #0293 measures that **only `currency` carries corpus signal**; `contour`, `direction`,
+`axis_interval` and `notes_per_run` are artefacts of `figure_shapes.classify`, the segmenter that
+also produced the discovery labels. The tell is that the shape fields do not separate two repertoires
+10x apart in size — `F.scale direction` is `{down: 55, up: 45}` in *both* slices, `notes_per_run`
+identical for scale/osc_axis/neighbour/turn — while `currency`, the one field `classify` does not
+constrain beyond `denom >= 8`, differs sharply (`{16:47, 8:41, 32:12}` against `{8:67, 16:33}`).
+
+**This must be stated in the plan rather than inherited silently, because it is the migration's own
+argument turned on itself.** The case for excising `src/figuration/` is that an authored constant
+becomes a mined distribution. Today that trade is good for `currency` and, for the other four fields,
+swaps an honest constant for a measured-*looking* one that is really the segmenter's statistics —
+#0292's hazard one level down.
+
+It nonetheless **strengthens "excise anyway"**, for two reasons the plan can rely on. The legacy
+engine's equivalents are not better-founded — they are authored constants and a stamped rhythm
+template, with no provenance at all — so the trade is never worse. And the VM makes the defect
+*addressable*: a mined field is a data artefact with a stamp, so fixing the segmenter re-conditions
+every genre at once, whereas `FIGURATION_CHORD_TONE_LADDER` and `rhythm_budget.py` would each need
+re-authoring by hand. **The honest claim for the campaign is "one engine, and the surface becomes
+data" — not "the surface becomes measured".** The second is #0293's to earn.
+
+**The deferral and #0292 are the same decision from two directions.** The dances are deferred
+*because* they are unmined; the refusal gate is what stops them being composed anyway. Without it a
+deferral is a note in a document — a dance genre routed at `realizer: vm` would compose on prelude
+numbers and look finished. **So step 4 is not weakened by the deferral; it is what makes the deferral
+enforceable**, and it should land whether or not the dances are ever mined.
+
+**The shared overlay is not stale — it is misattributed.** `data/grammars/device_schedule/figure_recipes.yaml`
+is byte-identical, modulo comments, to `data/mined/preludes/figure_recipes.yaml` (diffed at
+`7e38f1ba`); its own header records it was re-promoted from the re-run preludes mine after a
+zero-weight bug. So #0292 question 1's worry — *"a grammar naming an overlay that is itself stale
+(the live `figure_recipes.yaml` predates the corpus rebuild)"* — does not hold at HEAD, and #0291's
+*"nobody consulted it"* is true of **consumption** (nothing loads it until a genre runs
+`realizer: vm`) but must not be read as "a better file sits unused". It is the same file, correctly
+mined, serving as the default for five genres it does not describe.
+
+**That simplifies the criterion: the gate is attribution, not age.**
+
+### 5.3a · #0292 — the three open questions, answered
+
+The finding leaves three to this work. There is a precedent for all of them already in the tree —
+`axis_draw/axis_artefact_load.axes_for`, which solves the identical problem for the planner axes.
+
+**Q1 · What counts as "mined"?** *Whose numbers are these*, not how old they are.
+`data/mined/<slice>/provenance.json` already carries `slice.name`, `slice.genre`, and
+`corpus.{schema, db_label, derivations[]}` (versioned and timestamped). An overlay is mined **for this
+genre** iff its provenance names `slice.name == brief.schedule_type` **and** `slice.genre ==
+brief.genre` — and it is the second conjunct that the shared fallback cannot satisfy for the other
+five genres, which is the whole defect. Staleness then rides free as a *second*, later gate: the same
+stamp compared against the live corpus's, which `analysis/io/corpus_provenance.is_canonical_schema`
+and `discovery_io`'s provenance gate already do for discovery artefacts. Two constraints on the
+build: the promoted overlay must **carry** its stamp, because composition reads `data/grammars/` and
+never `data/mined/` (`axis_artefact_load`'s stated boundary — *"promotion is a separate, deliberate
+act and a mining run never writes there"*); and the realizer may not import `analysis/` (A009), so
+the stamp crosses as **data**, exactly as the four inverse-contract constants crossed via `common/`.
+*The producer half — making promotion copy the stamp — belongs to the mining side, not here.*
+
+**Q2 · Where does the refusal fire?** **Both sites, because they are two different refusals** — the
+shape `axes_for` already uses:
+
+- **At brief resolution — a configuration error.** "This genre asks for a mined figure grammar and
+  declares no slice / names a slice with no promoted overlay." The operator learns before a compose
+  runs; the message names the genre file to edit and the available slices. This is the L021
+  throw-at-source, and it is the one that fires in practice.
+- **In `_overlay_path` — a data error.** "This overlay's provenance says slice X / genre Y; the brief
+  asks for genre Z." It sits where the knowledge lives and should be **unreachable** if the brief
+  gate holds — which is precisely what makes it the right kind of assert (D010: the guard detects
+  what construction prevents).
+
+One site would force a single message to serve both, and the finding's own warning applies —
+*do not widen the `grammar_load` typo guard*: a missing genre must not read as a syntax error.
+
+**Q3 · The escape hatch.** The finding's warning is the whole specification: a silent hatch is the
+defect wearing a flag. Three properties follow.
+
+- **It names the lender, not the permission.** Not `--allow-unmined` but `--borrow-mine <slice>`, so
+  the operator must state *whose* numbers. That turns a default into an assertion.
+- **It propagates into the artefacts.** The borrow is recorded in the `.trace` at the line where the
+  recipe resolves, and in the piece's header. A piece composed on borrowed numbers must be
+  identifiable **from its own output**, or the next session re-derives #0292 from a piece that looks
+  mined.
+- **It is not settable from a genre YAML.** A borrow is a development act, not a genre property;
+  `borrow_mine:` in `data/genres/` would make it permanent by accident, which is today's behaviour
+  with extra steps.
+
+**Reject fixtures it ships with (E007):** a genre with `realizer: vm` and no promoted overlay is
+**rejected** at brief resolution; an overlay whose provenance names another genre is **rejected** at
+`_overlay_path`; and a `--borrow-mine preludes` run composes **and** emits the borrow in its trace —
+a fixture that fails if the hatch goes quiet.
+
+### 5.4 The imitative body is `transform(material)`, not `figure(slot)` — SCOPE
+
+Invention and canon do not render spans. The invention renders **entries** — subject placements,
+reseated against their realised predecessor. The canon renders a **derivation**: one voice built, the
+other minted from it by a fixed lock, with a falsifiable breach check. Both are the `transform` half
+of `vocabulary.md` §7; the VM realises the `figure` half. **Migrating the canon buys zero figuration
+deletion** and would put a derivation behind a schedule that cannot express it. The invention is
+different — it has a mined device schedule and its texture is carrier-swap dialogue, exactly the joint
+of §3 — but it too deletes nothing directly. Both are engine gates, not excision steps.
+
+### 5.5 There is no green baseline to migrate from
+
+The VM has never composed a genre. Its acceptance gate (`recipe_driven_realizer.md` §10) is specified
+and unrun, and `condition_currency` (§6.4), the one ear-gated knob it names, has never been
+auditioned. **The first step is not a migration**; it is reaching the VM with a real genre and running
+the gate once. Until then every claim about what the VM sounds like is unfalsifiable, and
+`way_of_working.md`'s one rule forbids finding out by composing repeatedly.
+
+### 5.6 Deleting the orphan models is an operator decision, not a consequence
+
+Step 7 would delete eight subclasses and 5,371 lines. Several were built, auditioned and ear-approved
+— the fortspinnung circle-of-fifths and the phase-bank arch among them. They are unreachable **because
+their genres were culled under M010**, a roster ruling, not a verdict on the music. Restoring any is
+one genre file. **This document does not propose deleting them; it proposes asking**, one at a time.
+
+---
+
+## 6 · Build order
+
+Each step is independently verifiable under `way_of_working.md` (predict, one confirming compose,
+Bob → Chaz, ear) and **no step requires the next**. `chord_not_stated` (§1.6) is the objective
+instrument at every gate; the ear is the quality oracle.
+
+**0 · Reach the VM and audition what it already does.** Point `data/genres/prelude.yaml` at
+`form: device_schedule`, `schedule_type: preludes`, `cell_source: mined`, `realizer: vm` — the
+legality matrix already permits the pair and both grammar files exist. This routes the **gather**
+through the VM and leaves the body on the spun engine, which is what the VM covers today; predict that
+before composing. One compose; `recipe_driven_realizer.md` §10; Bob, then Chaz; ear. A surprise here
+is a full stop — the cure is understanding, not a second compose.
+
+**1 · The ladder (§4, finding #0294).** Read the archived #0291 Resolution first — it records a design worked to the
+point of prediction and deliberately kept so it is not re-derived, including the Q2 mid-rule trap.
+Then settle the octave-wrap invariant and the one-or-two question *in writing*, and only then build
+one shared chord-derived ladder. *Gate: `chord_not_stated` falls on prelude/C/1000 and the residual
+sits inside the measured drop set; ear.* Independent of the mine and of every step below — it can run
+before step 0, and **the excision does not substitute for it** (§4.1).
+
+**2 · Make it one engine.** Join the runner and companion tables (§3.1); lift the VM route from
+`device_schedule_vm_route` to `CompositionModel.render_body` (§3.2), so eligibility is a property of a
+span, not of a subclass. No genre changes. *Gate: step 0's render re-auditions fresh (E008 — judged on
+its own merits, never diffed).*
+
+**3 · Split `figuration/` on its real seam.** Promote the substrate — `_emit`, `_skeleton`,
+`figuration_span_frame`, `figuration_checker` (448 lines) — and the shared ladder into a package named
+for what it is; move the planner's dependencies and `_figuration_spans` to `planner/`; **repoint
+`gait_renderer_bass.py:15` and `ground_bass_walk.py:19` at `figuration_walk_line`, which is
+`_walk_parallel`'s home and imports nothing from `figuration/`.** Pure import motion; M006 governs the
+new filenames; documentation updated in the same commit. **This turns "excise figuration" from
+impossible into a deletion — and with the dances deferred, the repoint is a hard prerequisite of
+step 6, not a tidy-up** (§0.6).
+
+**4 · The refusal gate (#0292).** Build it to §5.3a: attribution as the criterion, two refusal sites
+with two messages, a lender-naming hatch that propagates into the trace and the header, and the three
+reject fixtures. Model it on `axis_draw/axis_artefact_load.axes_for`, which already solves this for
+the planner axes. No re-mining is needed — the shared overlay is current, just misattributed.
+
+**5 · Claim a body device.** Widen `vm_figure_bars` past `pedal` to the spin device, on the §5.1 fork
+the operator picks. **This is the first step that makes any deletion possible** — nothing before it
+deletes a line of note-making code. *Gate: the prelude body re-auditions.*
+
+**6 · Genre 1 — the prelude.** With its body claimed, `FigurationModel` has no genre and
+`figuration_renderer.py` no live caller: retire the budget-family stack and `rhythm_budget.py`
+(**2,514 lines**), and retire `form: figuration` from `legality.yaml` in the same commit (`axes.md`
+§5). **Blocked on step 3's repoint** — the facade is the dances' only route to `_walk_parallel`, and
+deleting it first breaks all four. Keep `figuration_walk_line` (216 lines): it is a shared
+voice-leading helper, not a figure family, and the deferred dances need it.
+
+**7 · Genre 2 — the invention.** `form: device_schedule`, `schedule_type: inventions`,
+`realizer: vm`; its `figures:` overlay is its own slice's mine. Where step 2's joint earns its keep —
+an invention is a carrier-swap dialogue, so `D.trade` drives runner and companion against each other
+for the first time. **It deletes nothing** (§5.4); it is the engine's real audition. Keep
+`form: imitative` reachable until the ear rules.
+
+**8 · Genres 3-6 — the dances. DEFERRED (operator ruling 2026-08-07).** They stay on `render_gait`,
+which after step 3 is a self-contained cluster: the 7 gait modules plus `figuration_walk_line`, over
+the promoted substrate — **10 modules / 1,483 lines, with no edge into the budget stack**. Nothing in
+steps 0-7 touches them, and step 4's refusal gate is what keeps the deferral honest. When they are
+picked up, the order is: a mined dance grammar (§5.3) **first**, then a melody primitive (§5.2)
+designed against it. All four move together.
+
+**9 · The orphans — ask, then delete or restore.** Eight genre-less models hold **5,371 lines**. The
+largest single reduction here, and **independent of the VM** — it can run at any point. One operator
+question per model: *does this genre come back, or does its engine go?*
+
+**10 · Genre 7 — the canon.** Out of scope (§5.4).
+
+**Terminal state if steps 0-7 and 9 land, with the dances deferred:** the budget-computed family
+note-maker is gone, and what was `src/figuration/` is **the dance surface and nothing else** —
+7 gait modules plus `figuration_walk_line`, 1,233 lines once `_emit` and `_skeleton` leave as
+substrate. Beside it: the substrate and shared ladder (relocated), the planner's seating helpers
+(relocated), the spun engine if the §5.1 fork goes to (a), and whichever orphan engines get their
+genres back.
+
+That end state has a naming consequence worth taking at step 6 rather than later. A package holding
+only the dance surface is not "figuration" — and `gait` is a technique, not a genre (`axes.md` §3a
+already distinguishes `gait_renderer*.py` as *the dance realisation*, which "merely shares the name"
+of the excised axis). **Under M009 it should be renamed for what it then is**, in the commit that
+empties it of everything else.
+
+---
+
+## 7 · Out of scope
+
+- **The VM's own internals.** `recipe_driven_realizer.md` §4-§8 and `line_engine_socket.md` own the
+  interfaces, primitives, distribution kernel and acceptance gate. Nothing here supersedes them.
+- **The close engine.** `planner_authority.md` R3 puts the final cadence in a separate engine
+  (`src/close/`, partly built). It appends after the body, orthogonal to which engine wrote the body.
+- **Relaxing `chord_not_stated`** for Bach's legal four-note drops (§1.6). Its own ruling.
+- **Whether the culled genres come back.** A roster question (§5.6), the operator's.
+- **`src/grammar/` (ritornello) and `src/surface/` (surface algebra).** Two further genre-less engines
+  — `surface/` is reached only by `brief_resolver.py:22` — both step-9 questions, not VM questions.
+
+---
+
+## 8 · Outstanding issues found while writing this
+
+Carried on the session's outstanding list per `way_of_working.md` § *When you find an issue*; none is
+a separate problem deserving its own session, so none is filed as a finding. Each is resolved at the
+clean state of the step that touches it.
+
+*Drained from this list:* the VM ladder / #0291's table row → **filed as #0294** (it has a repro, its
+own unsolved invariant and its own ear gate, and it sits outside this document's scope). #0291 stays
+`wontfix` — correct for its own scope, do not fix a retiring engine — and its Resolution table's VM
+row is corrected in #0294 rather than edited here, since a paired session owns it.
+
+1. **`assert_run_realizes` is a BAR aggregate where the design says maximal RUN — so it cannot
+   enforce the `RUN_MIN` it names.** `_realize_bar` calls it on `runner_bar`, the whole bar returned
+   by `pack_runs`, so `len(midis) >= FIGURE_RUN_MIN_NOTES` counts the bar, not a run. Since
+   `_assert_figuration_band` already requires `denom >= 8`, a bar holds at least 8 notes at the
+   coarsest legal grain, and **the run-min branch can essentially never fire for `broken_chord`**.
+   Two consequences: the mine may ship `notes_per_run: [2, 4]` below `RUN_MIN = 3` (it does, in both
+   overlays) with nothing to catch it; and the run-structure half of the round-trip inverse contract
+   (`recipe_driven_realizer.md` §4.8, §10) is unenforced, because `figure_shapes.classify` claims
+   *maximal runs* and the contract checks a bar. **This is the consumer half of #0293** — the mine and
+   the contract are stated over the same constant and disagree about its unit. Reported to that
+   finding's session rather than filed separately.
+
+   A related non-defect, checked and recorded so it is not re-raised: a short `notes_per_run` does
+   **not** change `broken_chord`'s emitted line. `realize_broken_chord` indexes its rungs by
+   `ctx.notes_before + k`, a bar-global counter that `pack_runs` threads across runs, so the pitch
+   sequence is identical however the runs are cut. On this primitive `notes_per_run` sets only where
+   currency and contour are re-resolved — which makes the field nearly inert here, its own argument
+   for #0293.
+
+2. **`tests/figuration_test.py` has four red tests at HEAD** under #0288. Pre-existing, recorded as
+   such — not a regression from any step here, and not to be "fixed" in passing.
+3. **`gait_renderer_bass.py:15` and `ground_bass_walk.py:19` import `_walk_parallel` from the
+   `figuration_renderer` facade.** Its home is `figuration_walk_line`, which imports nothing from
+   `figuration/`. Effect: the dance path's import closure is 45 figuration modules instead of 10, and
+   **with the dances deferred this is no longer a tidy-up** — it is the gait cluster's only edge into
+   the budget stack, so step 6 cannot delete the facade until it is repointed. Fixed at step 3, and
+   step 6 depends on it.
+4. **`composition_model/figuration.py:143` `_figuration_spans` is planning code inside a Form model**,
+   imported cross-model by `periodic.py:55`. Belongs in `planner/`. Fixed at step 3.
+5. **`planner/figure_register_trajectory.py:106-108` and `planner/figuration_variety.py:33-34` import
+   the renderer package.** Register trajectory is planner-owned (#0229); reaching into a renderer for
+   its seat window inverts the intended direction. Fixed at step 3.
+6. **`composition_model/dialogue_model.py:95` — `((bar - 1) // _SWAP_BARS) % 2` selects which voice
+   leads.** A modulus on a bar index selecting a musical value is L028 family 2, and the line carries
+   no `# lawcheck: L028` declaration. Under `planner_authority.md` R4 a swap schedule is a drawn
+   parameter, not a clock. Fixed at step 2, when the schedule moves to the planner.
+7. **`PeriodicModel.render_model_body` is a four-branch if-ladder on three environment variables**
+   (A001, D016). Resolved by step 8, or earlier by deleting the dead branches.
+8. **`constants_form.py:62,76,97` cite "the `minuet_C_42` byte-identity guard" as the thing pinning
+   the off path.** That guard was permanently removed under E008. Stale prose asserting a check that
+   does not exist; corrected wherever those constants are next touched.
