@@ -50,6 +50,10 @@ _NOTE_SPANS: dict[tuple[int, int], frozenset[tuple[Fraction, Fraction]]] = {
         (Fraction(1, 2), Fraction(1, 2)),
     }),
     (3, 4): frozenset({(Fraction(0), Fraction(1, 2))}),
+    # 3/2 is 3/4's metric type with the beat doubled (half-note beat), so its
+    # rows are 3/4's scaled by two: a whole note on beats 1-2, and the attacked
+    # syncopation from beat 2 to the barline.
+    (3, 2): frozenset({(Fraction(0), Fraction(1))}),
     (2, 2): frozenset({(Fraction(0), Fraction(3, 4))}),
     (2, 4): frozenset(),
     (6, 8): frozenset(),
@@ -59,6 +63,7 @@ _NOTE_SPANS: dict[tuple[int, int], frozenset[tuple[Fraction, Fraction]]] = {
 _NOTE_SPANS_ATTACKED: dict[tuple[int, int], frozenset[tuple[Fraction, Fraction]]] = {
     (4, 4): frozenset({(Fraction(1, 4), Fraction(1, 2))}),
     (3, 4): frozenset({(Fraction(1, 4), Fraction(1, 2))}),
+    (3, 2): frozenset({(Fraction(1, 2), Fraction(1))}),
     (2, 2): frozenset({(Fraction(1, 4), Fraction(1, 2))}),
 }
 
@@ -138,6 +143,10 @@ def split_span(
         f"{metre[0]}/{metre[1]} bar -- split at barlines first"
     )
     dotted_ok: bool = not is_rest or is_compound(metre)
+    # Resolved BEFORE the span tables are read: beat_length carries the named
+    # refusal for a metre with no table, and indexing _NOTE_SPANS first would
+    # raise a bare KeyError past it (A003).
+    beat: Fraction = beat_length(metre)
     spans: frozenset[tuple[Fraction, Fraction]]
     if is_rest:
         spans = _REST_SPANS.get(metre, frozenset())
@@ -149,7 +158,6 @@ def split_span(
         return [duration]  # the whole-bar value is always a single symbol
     if (offset_in_bar, duration) in spans:
         return [duration]
-    beat: Fraction = beat_length(metre)
     cell_end: Fraction = (offset_in_bar // beat + 1) * beat
     if offset_in_bar + duration <= cell_end:
         return split_symbols(duration, dotted_ok=dotted_ok)

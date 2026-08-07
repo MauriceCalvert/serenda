@@ -9,6 +9,7 @@ from output.rhythm_split import split_span, split_symbols, symbol_for
 
 _44 = (4, 4)
 _34 = (3, 4)
+_32 = (3, 2)
 
 
 def _f(*pair) -> Fraction:
@@ -77,6 +78,41 @@ class CheckNoteSplits34:
     def check_whole_bar_dotted_half(self) -> None:
         assert split_span(offset_in_bar=_f(0), duration=_f(3, 4), metre=_34,
                           attacked=False, is_rest=False) == [_f(3, 4)]
+
+
+class CheckNoteSplits32:
+    """3/2 -- the hornpipe's metre, whose absent table crashed every engrave."""
+
+    def check_whole_from_beat_one_kept(self) -> None:
+        assert split_span(offset_in_bar=_f(0), duration=_f(1), metre=_32,
+                          attacked=False, is_rest=False) == [_f(1)]
+
+    def check_attacked_syncopated_whole_kept_continuation_split(self) -> None:
+        kept = split_span(offset_in_bar=_f(1, 2), duration=_f(1),
+                          metre=_32, attacked=True, is_rest=False)
+        assert kept == [_f(1)], "an ATTACK may syncopate to the barline"
+        tied = split_span(offset_in_bar=_f(1, 2), duration=_f(1),
+                          metre=_32, attacked=False, is_rest=False)
+        assert tied == [_f(1, 2), _f(1, 2)], (
+            "a tied continuation must never hide beat 3 (REJECT fixture)"
+        )
+
+    def check_span_ending_mid_beat_two_splits(self) -> None:
+        pieces = split_span(offset_in_bar=_f(0), duration=_f(3, 4),
+                            metre=_32, attacked=True, is_rest=False)
+        assert pieces == [_f(1, 2), _f(1, 4)], "beat 2 may not be hidden"
+
+    def check_whole_bar_dotted_whole(self) -> None:
+        assert split_span(offset_in_bar=_f(0), duration=_f(3, 2), metre=_32,
+                          attacked=False, is_rest=False) == [_f(3, 2)]
+
+
+class CheckUnknownMetreRefuses:
+    def check_unknown_metre_names_its_fix(self) -> None:
+        """REJECT fixture: a metre with no table refuses BY NAME, never KeyError."""
+        with pytest.raises(AssertionError, match="has no beat-split table"):
+            split_span(offset_in_bar=_f(0), duration=_f(1, 4), metre=(5, 4),
+                       attacked=False, is_rest=False)
 
 
 class CheckRestSplits:
