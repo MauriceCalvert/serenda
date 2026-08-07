@@ -20,7 +20,7 @@ Determinism (A005): every pitch is a function of the drawn cell and the grid; no
 from fractions import Fraction
 
 from common.domain import Note
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from figuration.figuration_spun_cell import _SUPPORT_OFFSETS, RawNote
 from figuration.figuration_spun_vertical import (
     _FIG_V,

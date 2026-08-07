@@ -28,7 +28,7 @@ are a walk down the diatonic ladder; no RNG here (the planner draws WHICH bars c
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicSlot
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from figuration.figuration_arpeggio_voicing import RawNote, _bar_figure_notes
 from figuration.rhythm_budget import choose_soprano_rhythm, soprano_note_count
 

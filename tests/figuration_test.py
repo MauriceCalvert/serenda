@@ -309,7 +309,7 @@ def check_prelude_bass_no_stall_on_minor_sweep(dirs):
     rhythm (the #0073 per-bar rotation, operator-approved 2026-07-06) rather than
     freeze into a stall. Composes a minor prelude and asserts zero bass-rhythm
     faults across every figuration span. Falsifiable two ways: the guard's own
-    reject fixtures below prove figuration_bass_rhythm_faults FIRES on a stalled
+    reject fixtures below prove bass_rhythm_faults FIRES on a stalled
     bass, and without the rotation this minor sweep trips the #0073 assert in
     _render_arpeggio_span and compose raises (a hard failure on master).
 
@@ -318,13 +318,13 @@ def check_prelude_bass_no_stall_on_minor_sweep(dirs):
     -- verified 0 out-attack bars across 6 keys x 5 seeds) to break the stall;
     restoring the out-attack via a smarter, coalescing-aware fix is tracked
     separately."""
-    from figuration.figuration_checker import figuration_bass_rhythm_faults
+    from emission.bass_rhythm import bass_rhythm_faults
     r = compose(
         brief_dict={"genre": "prelude", "seed": 42, "home_key": "Am"},
         output_dir=None, total_bars=None, trace=False, humanise_profile=None,
     )
     for fg in r.plan.figurations:
-        faults = figuration_bass_rhythm_faults(
+        faults = bass_rhythm_faults(
             notes=r.notes, spec=fg, bar_length=r.plan.bar_length,
         )
         assert not faults, f"minor-sweep bass stalled: {faults}"
@@ -334,13 +334,13 @@ def check_prelude_bass_has_no_stall(dirs):
     """End-to-end: the live prelude bass trips NO stall in the #0073 guard -- no
     uniform bar, no unvaried multi-bar stretch. Falsifiable via the guard's own
     reject fixtures below; this asserts the renderer itself stays clean."""
-    from figuration.figuration_checker import figuration_bass_rhythm_faults
+    from emission.bass_rhythm import bass_rhythm_faults
     r = compose(
         brief_dict={"genre": "prelude", "seed": 42, "home_key": "C"},
         output_dir=None, total_bars=None, trace=False, humanise_profile=None,
     )
     for fg in r.plan.figurations:
-        faults = figuration_bass_rhythm_faults(
+        faults = bass_rhythm_faults(
             notes=r.notes, spec=fg, bar_length=r.plan.bar_length,
         )
         assert not faults, f"bass stalled: {faults}"
@@ -362,9 +362,9 @@ def check_bass_guard_rejects_uniform_bar():
     """The #0073 guard's reject fixture: a bar of nothing but crotchets is
     flagged uniform. Falsifiable -- a varied bar in its place (the next test)
     passes, so the guard is not vacuously rejecting."""
-    from figuration.figuration_checker import figuration_bass_rhythm_faults
+    from emission.bass_rhythm import bass_rhythm_faults
     notes = [_sop(0)] + [_bass(Fraction(i, 4), Fraction(1, 4)) for i in range(4)]
-    faults = figuration_bass_rhythm_faults(
+    faults = bass_rhythm_faults(
         notes=notes, spec=_checker_spec(1), bar_length=Fraction(1),
     )
     assert any("uniform" in f for f in faults), faults
@@ -374,7 +374,7 @@ def check_bass_guard_rejects_unvaried_stretch():
     """The #0073 guard's other reject fixture: the SAME (varied-within-bar)
     rhythm held for three bars is an unvaried stretch. Falsifiable: two bars of
     it pass (a brief repeat is allowed) -- the third trips the guard."""
-    from figuration.figuration_checker import figuration_bass_rhythm_faults
+    from emission.bass_rhythm import bass_rhythm_faults
     notes: list[Note] = []
     for b in range(3):
         notes.append(_sop(b))
@@ -382,13 +382,13 @@ def check_bass_guard_rejects_unvaried_stretch():
         notes += [_bass(base, Fraction(1, 2)),
                   _bass(base + Fraction(1, 2), Fraction(1, 4)),
                   _bass(base + Fraction(3, 4), Fraction(1, 4))]
-    faults = figuration_bass_rhythm_faults(
+    faults = bass_rhythm_faults(
         notes=notes, spec=_checker_spec(3), bar_length=Fraction(1),
     )
     assert any("unvaried stretch" in f for f in faults), faults
     # Two bars of the same rhythm is NOT a stretch -- the threshold bites at 3.
     two = [n for n in notes if n.onset < Fraction(2)]
-    assert not figuration_bass_rhythm_faults(
+    assert not bass_rhythm_faults(
         notes=two, spec=_checker_spec(2), bar_length=Fraction(1),
     )
 
@@ -396,7 +396,7 @@ def check_bass_guard_rejects_unvaried_stretch():
 def check_bass_guard_accepts_varied_bass():
     """A genuinely varied bass (a different rhythm each bar) trips nothing --
     proving the guard accepts the clean case it is meant to pass."""
-    from figuration.figuration_checker import figuration_bass_rhythm_faults
+    from emission.bass_rhythm import bass_rhythm_faults
     rhythms = [
         [Fraction(1, 2), Fraction(1, 4), Fraction(1, 4)],
         [Fraction(1, 4), Fraction(1, 4), Fraction(1, 2)],
@@ -409,7 +409,7 @@ def check_bass_guard_accepts_varied_bass():
         for d in rh:
             notes.append(_bass(t, d))
             t += d
-    assert not figuration_bass_rhythm_faults(
+    assert not bass_rhythm_faults(
         notes=notes, spec=_checker_spec(3), bar_length=Fraction(1),
     )
 

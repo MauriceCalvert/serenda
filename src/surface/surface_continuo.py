@@ -11,7 +11,7 @@ ACCOMPANY interface. Pure/deterministic (A005): a function of the lead, the grid
 from __future__ import annotations
 
 from common.domain import HarmonicGrid, Note
-from figuration._skeleton import PosMidi, _root_degree_in_frame, key_pos_midi
+from register.skeleton import PosMidi, _root_degree_in_frame, key_pos_midi
 from figuration.arioso_voicing import _ARIOSO_BASS_TARGET_MIDI, _seat_degree
 from figuration.gait_renderer import _strong_beat_offsets
 from theory.grid_harmony import slot_at

@@ -16,7 +16,7 @@ Determinism (A005): integer arithmetic over the drawn cell; no RNG.
 from fractions import Fraction
 
 from common.domain import GestureCell
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from figuration.figuration_spun_cell import RawNote, _cell_positions, _statement_notes
 
 # Each rosalia restatement steps one diatonic degree in the develop direction (a 2nd).

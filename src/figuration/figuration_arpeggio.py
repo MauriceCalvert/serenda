@@ -25,12 +25,12 @@ from common.domain import (
     Note,
     Scoring,
 )
-from figuration.figuration_checker import figuration_bass_rhythm_faults
-from figuration._emit import spell_and_emit
-from figuration._skeleton import PosMidi, key_pos_midi
+from emission.bass_rhythm import bass_rhythm_faults
+from emission.emit import spell_and_emit
+from register.skeleton import PosMidi, key_pos_midi
 from common import voice_layout
 from common.voice_layout import VoiceLayout
-from figuration.figuration_span_frame import (
+from register.span_frame import (
     SpanRoles,
     span_roles,
     fig_register_target,
@@ -160,7 +160,7 @@ def _render_arpeggio_span(
         f"voice-led walk (v{walk_voice})"
     )
     notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
-    stalls: list[str] = figuration_bass_rhythm_faults(
+    stalls: list[str] = bass_rhythm_faults(
         notes=notes, spec=spec, bar_length=bar_length,
     )
     assert not stalls, (

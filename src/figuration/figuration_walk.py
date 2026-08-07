@@ -23,10 +23,10 @@ from common.domain import (
     Note,
     Scoring,
 )
-from figuration.figuration_chromatic import _spell_chord_tone
+from emission.spell import spell_chord_tone
 from common import voice_layout
-from figuration.figuration_span_frame import SpanRoles, _bar_base_positions, span_roles
-from figuration._skeleton import PosMidi, key_pos_midi
+from register.span_frame import SpanRoles, _bar_base_positions, span_roles
+from register.skeleton import PosMidi, key_pos_midi
 from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
 
@@ -93,7 +93,7 @@ def _render_walk_span(
         # Held upper: the chord third above the bass root, struck at the downbeat
         # and sustained for the whole bar.
         upper_pos: int = lower_base_pos + _UPPER_HELD_OFFSET
-        upper_midi: int = _spell_chord_tone(natural_midi=pos_midi(upper_pos), slot=slot)
+        upper_midi: int = spell_chord_tone(natural_midi=pos_midi(upper_pos), slot=slot)
         notes.append(Note(
             pitch=upper_midi, onset=bar_start, duration=bar_end - bar_start,
             voice=upper_voice, degree=(upper_pos % 7) + 1,
@@ -105,7 +105,7 @@ def _render_walk_span(
             onset: Fraction = bar_start + i * _WALK_BEAT
             dur: Fraction = min(_WALK_BEAT, bar_end - onset)
             bar_slot: HarmonicSlot = slot if i == 0 else next_slot
-            midi: int = _spell_chord_tone(natural_midi=pos_midi(pos), slot=bar_slot)
+            midi: int = spell_chord_tone(natural_midi=pos_midi(pos), slot=bar_slot)
             notes.append(Note(
                 pitch=midi, onset=onset, duration=dur, voice=lower_voice,
                 degree=(pos % 7) + 1,

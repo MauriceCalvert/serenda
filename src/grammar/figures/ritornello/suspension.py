@@ -23,7 +23,7 @@ from common.constants import (
     PIECE_STEP_MAX_SEMITONES,
 )
 from common.domain import HarmonicSlot, Note
-from figuration.figuration_chromatic import _spell_chord_tone
+from emission.spell import spell_chord_tone
 from grammar.emit import (
     Frame, LH_SOLO_TARGET, RH, S16, chord_steps, emit, root_pos, slot_of,
 )
@@ -37,7 +37,7 @@ def _spelled(*, frame: Frame, onset: Fraction, pos: int) -> int:
     """The MIDI `emit` would sound for a natural position at `onset` -- the
     natural position spelled against that onset's slot (matches emit.emit)."""
     slot: HarmonicSlot = slot_of(frame=frame, onset=onset)
-    return _spell_chord_tone(frame.pos_midi(pos), slot)
+    return spell_chord_tone(frame.pos_midi(pos), slot)
 
 
 def _is_dissonant(*, upper: int, lower: int) -> bool:

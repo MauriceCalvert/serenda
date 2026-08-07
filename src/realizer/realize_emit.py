@@ -15,8 +15,8 @@ from fractions import Fraction
 from checker.piece_checker_parallels import find_pair_parallels
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from common.range_guard import assert_in_range
-from figuration._emit import RawVoices, spell_and_emit
-from figuration.figuration_checker import figuration_bass_rhythm_faults
+from emission.emit import RawVoices, spell_and_emit
+from emission.bass_rhythm import bass_rhythm_faults
 
 _LOG = logging.getLogger(__name__)
 
@@ -51,6 +51,6 @@ def emit_span(
     for fault in find_pair_parallels(runner, holder, runner_voice, holder_voice):
         _LOG.warning("realizer within-span parallel at onset %s: %s", fault.onset, fault.detail)
     if not drone_holder:
-        for message in figuration_bass_rhythm_faults(notes, spec, bar_length):
+        for message in bass_rhythm_faults(notes, spec, bar_length):
             _LOG.warning("realizer span stall (bars %s-%s): %s", spec.start_bar, last_bar, message)
     return notes

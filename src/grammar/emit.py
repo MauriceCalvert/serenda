@@ -3,7 +3,7 @@
 The texture-state machine's plumbing (bwv1054_grammar.md S7): voice 0 = RH,
 voice 1 = LH; positions are diatonic (octave*7 + degree-1) in the SEGMENT's
 local key; every emitted pitch is the natural position spelled against the
-grid slot AT ITS OWN ONSET (_spell_chord_tone -- the sub-bar grid is why the
+grid slot AT ITS OWN ONSET (spell_chord_tone -- the sub-bar grid is why the
 existing barline-sampling renderers are not reused). Explicit chromatics
 (dim7 cascades, chromatic neighbours) go through emit_midi. Durations stay in
 VALID_DURATIONS: nothing longer than a half; sustained bars are re-struck or
@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import HarmonicGrid, HarmonicSlot, Note
-from figuration._skeleton import PosMidi, _root_degree_in_frame, key_pos_midi
-from figuration.figuration_chromatic import _spell_chord_tone
+from register.skeleton import PosMidi, _root_degree_in_frame, key_pos_midi
+from emission.spell import spell_chord_tone
 from grammar.plan_types import Segment
 from theory.grid_harmony import slot_at
 
@@ -116,7 +116,7 @@ def emit(notes: list[Note], *, frame: Frame, voice: int, onset: Fraction,
     """One natural-position note, chord-spelled against the slot at onset and
     re-seated inside the compass if the key transposition pushed it out."""
     slot: HarmonicSlot = slot_of(frame=frame, onset=onset)
-    midi: int = _spell_chord_tone(natural_midi=frame.pos_midi(pos), slot=slot)
+    midi: int = spell_chord_tone(natural_midi=frame.pos_midi(pos), slot=slot)
     midi = _seat_in_compass(midi=midi, slot=slot, voice=voice)
     emit_midi(notes, voice=voice, onset=onset, dur=dur, midi=midi,
               degree=pos % 7 + 1)

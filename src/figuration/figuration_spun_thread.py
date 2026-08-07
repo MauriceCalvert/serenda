@@ -22,7 +22,7 @@ from common.constants import BASS_IDIOM_PEDAL_LEAP
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Note, Scoring
 from common.range_guard import assert_in_range
 from common import voice_layout
-from figuration.figuration_span_frame import SpanRoles, span_roles
+from register.span_frame import SpanRoles, span_roles
 from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from figuration.spun_thread_bass import render_thread_bass
 from figuration.spun_thread_figure import RawMidi, leap_arch, thread_bar_figure

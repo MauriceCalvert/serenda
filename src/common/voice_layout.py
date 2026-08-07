@@ -10,7 +10,7 @@ slot). Design + migration plan: docs/Tier3_Design/voice_layout_unify.md.
 This module owns ONE layer -- REGISTER. It deliberately does NOT know about roles
 (figure/walk, lead/follower): conflating register with role IS the defect, so the
 ROLE layer is built FROM a layout by the subsystem that owns it
-(``figuration_span_frame.SpanRoles``), and "the non-lead outer voice" is
+(``register.span_frame.SpanRoles``), and "the non-lead outer voice" is
 ``other_outer``, never "the bass".
 
 A layout is a SEAT, not the sounding truth: index 0 is the highest-seated voice and

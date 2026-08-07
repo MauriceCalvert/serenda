@@ -16,7 +16,7 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from common.range_guard import assert_in_range
-from figuration._emit import spell_and_emit
+from emission.emit import spell_and_emit
 from theory.gestures import GestureSeed
 from tracer import NULL_TRACER, Tracer
 

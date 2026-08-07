@@ -11,7 +11,7 @@ any residual parallel.
 """
 
 from common.domain import HarmonicSlot
-from figuration._skeleton import PosMidi, _root_degree_in_frame, _voice_octave
+from register.skeleton import PosMidi, _root_degree_in_frame, _voice_octave
 from theory.grid_harmony import natural_scale_pcs
 
 # The arioso bass sits LOW (a keyboard left-hand bass) so the melody (a high singing

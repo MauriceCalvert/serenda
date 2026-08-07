@@ -22,8 +22,8 @@ from figuration.rhythm_budget import (
     choose_bass_rhythm,
     harmonic_tension,
 )
-from figuration._skeleton import PosMidi
-from figuration.figuration_span_frame import SpanRoles, _bar_base_positions
+from register.skeleton import PosMidi
+from register.span_frame import SpanRoles, _bar_base_positions
 from figuration.figuration_walk_line import (
     _bass_line_pos,
     _walk_bass_pitches,

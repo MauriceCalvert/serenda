@@ -20,7 +20,7 @@ spun families via ``render_spun_span`` (A007); only the second voice differs. De
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from figuration.figuration_spun_cell import RawNote, _SUPPORT_OFFSETS
 from figuration.figuration_spun_gesture import render_spun_span

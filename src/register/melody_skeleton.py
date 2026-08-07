@@ -26,8 +26,8 @@ from common.domain import (
     Scoring,
 )
 from common import voice_layout
-from figuration._skeleton import key_pos_midi, voice_base_pos
-from figuration.melody_core.melody_skeleton_contour import plan_register_trajectory
+from register.skeleton import key_pos_midi, voice_base_pos
+from register.melody_contour import plan_register_trajectory
 from theory.grid_harmony import slot_at
 
 # Diatonic-step headroom beyond the head's bare reach for the chord-tone snap,

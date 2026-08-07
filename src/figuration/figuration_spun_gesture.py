@@ -30,10 +30,10 @@ from common.domain import (
     Scoring,
 )
 from common.range_guard import assert_in_range
-from figuration._emit import spell_and_emit
-from figuration._skeleton import key_pos_midi
+from emission.emit import spell_and_emit
+from register.skeleton import key_pos_midi
 from common import voice_layout
-from figuration.figuration_span_frame import SpanRoles, span_roles
+from register.span_frame import SpanRoles, span_roles
 from figuration.figuration_spun_bar import _bar_fig_notes
 from figuration.figuration_spun_carry import (
     EMPTY_SPUN_CARRY,
@@ -42,7 +42,8 @@ from figuration.figuration_spun_carry import (
 )
 from figuration.figuration_spun_cell import RawNote
 from figuration.figuration_spun_request import SecondVoice, SecondVoiceRequest
-from figuration.figuration_spun_seat import _bar_bases, _cell_reach
+from figuration.figuration_spun_seat import _bar_bases
+from register.seat_window import cell_reach
 from figuration.figuration_spun_support import spin_bar_support
 from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range
@@ -85,7 +86,7 @@ def render_spun_span(
         spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
     frame_key: str = spec.from_key
     pos_midi = key_pos_midi(frame_key)
-    up, down = _cell_reach(cell.intervals)
+    up, down = cell_reach(cell.intervals)
     fig_inst = scoring.assignments[roles.fig_voice]
     sup_inst = scoring.assignments[roles.walk_voice]
     raw: dict[int, list[RawNote]] = {roles.fig_voice: [], roles.walk_voice: []}

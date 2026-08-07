@@ -3,7 +3,7 @@
 A companion works in absolute MIDI (the chord-tone ladder is MIDI), but a `RawNote` carries a
 1-based diatonic degree the emit tail hands to `Note.degree`. `degree_in_key` recovers that degree
 from a realised pitch, mapping a raised chromatic tone to the degree one below (as
-`figuration._skeleton._root_degree_in_frame` does). The degree is inert past `spell_and_emit` (the
+`register.skeleton._root_degree_in_frame` does). The degree is inert past `spell_and_emit` (the
 grid drives chromatic spelling), so a plausible diatonic degree is sufficient. One definition (A007).
 """
 from __future__ import annotations

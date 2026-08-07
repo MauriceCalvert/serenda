@@ -19,7 +19,7 @@ from common.constants import (
 from common.domain import FigurationSpec, Note
 
 
-def figuration_bass_rhythm_faults(
+def bass_rhythm_faults(
     notes: list[Note],
     spec: FigurationSpec,
     bar_length: Fraction,

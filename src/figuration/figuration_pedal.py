@@ -32,10 +32,10 @@ from common.domain import (
     Note,
     Scoring,
 )
-from figuration._emit import spell_and_emit
-from figuration._skeleton import PosMidi, key_pos_midi, pedal_midi
+from emission.emit import spell_and_emit
+from register.skeleton import PosMidi, key_pos_midi, pedal_midi
 from common import voice_layout
-from figuration.figuration_span_frame import (
+from register.span_frame import (
     SpanRoles, _bar_base_positions, _imperfect_above, span_roles,
 )
 from figuration.figuration_arpeggio_voicing import (

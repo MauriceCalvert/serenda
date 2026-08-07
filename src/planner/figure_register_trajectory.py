@@ -103,9 +103,9 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, GaitVariant, HarmonicGrid, Scoring
 from common import voice_layout
-from figuration._skeleton import _root_degree_in_frame, octave_seats
-from figuration.figuration_span_frame import SpanRoles, span_roles
-from figuration.figuration_spun_seat import _cell_reach, _fig_seat_window
+from register.skeleton import _root_degree_in_frame, octave_seats
+from register.span_frame import SpanRoles, span_roles
+from register.seat_window import cell_reach, fig_seat_window
 from theory.grid_harmony import slot_at
 from theory.metre import bar_length
 
@@ -130,7 +130,7 @@ _DEVELOP_HOME_LIFT: dict[str, int] = {"descend": 12, "ascend": -12}
 
 def register_carrier(*, targets: tuple[int, ...]) -> GaitVariant:
     """Carry *targets* on a GaitVariant's ``register_targets`` -- the seam
-    ``figuration_span_frame.fig_register_target`` already reads (A007: reuse the field rather
+    ``register.span_frame.fig_register_target`` already reads (A007: reuse the field rather
     than grow FigurationSpec). Every other rank is inert; the figure families read only the
     register targets."""
     return GaitVariant(

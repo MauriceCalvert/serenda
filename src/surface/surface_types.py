@@ -14,7 +14,7 @@ from fractions import Fraction
 from typing import Callable
 
 from common.domain_surface import SurfaceRecipe    # re-export: the DOMAIN recipe (A009-clean)
-from figuration.melody_core.melody_skeleton import MelodyFrame
+from register.melody_skeleton import MelodyFrame
 
 __all__ = [
     "RawNote", "RawVoices", "SurfaceFrame", "SurfaceRecipe",

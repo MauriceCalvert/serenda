@@ -46,7 +46,7 @@ from common.constants import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.figuration import _figuration_spans
-from figuration._skeleton import tonic_pedal_midi
+from register.skeleton import tonic_pedal_midi
 from figuration.gait_renderer import render_gait
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid

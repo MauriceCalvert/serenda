@@ -21,7 +21,7 @@ the figure and the grid; no render-time RNG.
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from figuration.figuration_spun_cell import RawNote
 from figuration.figuration_spun_gesture import render_spun_span

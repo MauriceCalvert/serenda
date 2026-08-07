@@ -12,7 +12,7 @@ from checker.piece_checker import find_pair_parallels
 from common.constants_piece import PIECE_CONSONANT_SEMITONE_CLASSES
 from common.domain import Note
 
-from figuration.melody_core.melody_skeleton import MelodyFrame
+from register.melody_skeleton import MelodyFrame
 from surface.surface_companion import (
     _ARP_QUAVER, _consonant, _lead_midi_at, _no_parallel, companion_line,
 )

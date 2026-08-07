@@ -40,9 +40,9 @@ from fractions import Fraction
 
 from common.constants import FIGURATION_FIGURE_NOTE_VALUE
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
-from figuration._skeleton import PosMidi, key_pos_midi
+from register.skeleton import PosMidi, key_pos_midi
 from common import voice_layout
-from figuration.figuration_span_frame import SpanRoles, span_roles
+from register.span_frame import SpanRoles, span_roles
 from tracer import NULL_TRACER, Tracer
 
 # The bass sits a diatonic SIXTH (5 steps) below the 7-6 upper; the 2-3 upper sits

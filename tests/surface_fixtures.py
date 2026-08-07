@@ -13,7 +13,7 @@ from common.domain import (
     FigurationSpec, GaitVariant, HarmonicGrid, HarmonicSlot, Instrument, Scoring,
 )
 from common.domain_arioso import AriosoPlan
-from figuration.melody_core.melody_skeleton import MelodyFrame
+from register.melody_skeleton import MelodyFrame
 from surface.surface_types import SurfaceFrame, SurfaceRecipe
 
 _HARP_LOW: int = 29         # F1 -- a wide keyboard compass covering the melody + the low bass

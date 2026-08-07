@@ -31,7 +31,7 @@ from common.constants import (
     PIECE_PERFECT_SEMITONE_CLASSES,
 )
 from common.domain import Note
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from figuration.figuration_spun_cell import RawNote
 
 # The two-voice pair the peer's parallel veto checks: the figure and the peer. Any distinct pair of

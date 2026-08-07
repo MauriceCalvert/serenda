@@ -30,8 +30,8 @@ from episode.solver_types import (
     load_solver_config,
 )
 from common import voice_layout
-from figuration._emit import spell_and_emit
-from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
+from emission.emit import spell_and_emit
+from register.skeleton import PosMidi, key_pos_midi, voice_base_pos
 from figuration.gait_renderer_bass import _seam_bass_position
 from figuration.gait_renderer_dev_frame import _dev_anchors, _dev_harmonic_frame
 from figuration.gait_renderer_melody_walk import _walk_melody_pitches

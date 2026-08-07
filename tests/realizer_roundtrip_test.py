@@ -10,7 +10,7 @@ from fractions import Fraction
 from analysis.device.decorated_read import Tok
 from analysis.device.figure_shapes import classify
 from common.domain import HarmonicSlot
-from figuration._skeleton import key_pos_midi
+from register.skeleton import key_pos_midi
 from realizer.realize_broken_chord import realize_broken_chord
 from realizer.realize_context import Locus, RealizeCtx, RealizeRoles
 from realizer.realize_contract import assert_run_realizes

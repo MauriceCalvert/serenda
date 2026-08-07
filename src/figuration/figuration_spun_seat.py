@@ -6,7 +6,7 @@ faces that must never drift apart (A007): ``_bar_bases`` is the THROWING seat th
 renderer takes each bar, and ``cell_seats_spans`` is the NON-throwing prediction the
 planner's draw asks first (#0163) -- so a cell whose reach cannot fit the figure voice's
 compass in some key/degree is rejected at the DRAW (L021) rather than aborting at render.
-They share one budget function (``_fig_seat_window``), which is what makes the prediction
+They share one budget function (``fig_seat_window``), which is what makes the prediction
 exact rather than approximate.
 
 The two lines are seated as a PAIR, not one after the other (#0264). They used to be two
@@ -28,7 +28,7 @@ from fractions import Fraction
 
 from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Instrument, Scoring
-from figuration._skeleton import (
+from register.skeleton import (
     _root_degree_in_frame,
     key_pos_midi,
     octave_seats,
@@ -36,7 +36,8 @@ from figuration._skeleton import (
     voice_base_pos,
 )
 from common import voice_layout
-from figuration.figuration_span_frame import SpanRoles, fig_register_target, span_roles
+from register.seat_window import cell_reach, fig_seat_window
+from register.span_frame import SpanRoles, fig_register_target, span_roles
 from theory.grid_harmony import slot_at
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -59,48 +60,6 @@ _BASS_LED_SUPPORT_LIFT: int = 12
 # ``planner.figure_register_trajectory._DEVELOP_HOME_LIFT`` (#0229 fix-direction item 3): with
 # the planner naming an EXACT octave, a second lift inside the seat would double-count it, and
 # "this descend span opens high" is a plan decision, so it is planned (A005).
-
-
-def _cell_reach(intervals: tuple[int, ...]) -> tuple[int, int]:
-    """The cell's (up, down) diatonic reach from its anchor -- the running sum's range.
-    The seat reserves both so the whole tiled cell is born in the instrument compass."""
-    prefix: int = 0
-    up: int = 0
-    down: int = 0
-    for iv in intervals:
-        prefix += iv
-        up = max(up, prefix)
-        down = min(down, prefix)
-    return up, -down
-
-
-def _fig_seat_window(*, fig_inst: Instrument, up: int, down: int) -> tuple[int, int, int]:
-    """The born-in-compass budget the spun figure seat reserves for a cell of reach
-    (*up*, *down*) on *fig_inst*: (max_offset above the root, a raised floor reserving the
-    down-reach in semitones, inst_high). Shared by the THROWING seat (``_bar_bases``) and the
-    draw-time seatability gate (``cell_seats_spans``) so the gate predicts the render seat
-    exactly and the two can never drift (A007).
-
-    THE FLOOR IS THE BOTTOM KEY, deliberately (#0244). Reserving from
-    ``Instrument.planning_low()`` instead -- the tessitura floor that `periodic`,
-    `periodic_arioso`, `episode_planner_register`, `render_knots_build`,
-    `render_repetition_lines` and `exordium_span_register` all budget against -- was BUILT and
-    MEASURED twice, and refused both times. On the harpsichord's left hand ([29, 65],
-    ``tessitura_low`` 41) it lifts the seat floor to 59 against a bass figure whose target is
-    52 and spawns an unprepared strong-beat dissonance on the first run; reaching the same
-    height through the register TARGET instead (the span-centred seat) composes cleanly but
-    turns the bass-led carrier swap into a TENOR, which the blind ear rejected -- "the section
-    has no foundation" (Bob, 2026-08-01, #0244).
-
-    This budget exists so the cell cannot fall off the KEYBOARD, which is a physical bound.
-    Where the line LIVES is the register target's business, and the ear's answer for a
-    bass-led spun figure is that it lives IN THE BASS.
-    """
-    return (
-        up + _REACH_CUSHION,
-        fig_inst.sounding_low + 2 * (down + _REACH_CUSHION),
-        fig_inst.sounding_high,
-    )
 
 
 def _support_octave(
@@ -178,7 +137,7 @@ def _bar_bases(
     )
     root_degree: int = _root_degree_in_frame(slot=slot, frame_key=frame_key)
     fig_target: int = fig_register_target(spec=spec, roles=roles, bar=bar)
-    max_offset, seat_low, seat_high = _fig_seat_window(fig_inst=fig_inst, up=up, down=down)
+    max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
     fig_base: int = voice_base_pos(
         slot=slot, frame_key=frame_key, target_midi=fig_target,
         max_offset=max_offset, inst_low=seat_low, inst_high=seat_high,
@@ -219,14 +178,14 @@ def cell_seats_spans(
     the figure voice's narrow compass in some key/degree is never chosen -- fixing feasibility at
     the DRAW (L021), not aborting render. Non-spun specs (the head-descent intro carries no
     ``spun_cell``) do not use this seat and are skipped."""
-    up, down = _cell_reach(cell.intervals)
+    up, down = cell_reach(cell.intervals)
     for spec in figurations:
         if spec.spun_cell is None:
             continue
         roles: SpanRoles = span_roles(
             spec=spec, layout=voice_layout.from_scoring(scoring=scoring))
         fig_inst: Instrument = scoring.assignments[roles.fig_voice]
-        max_offset, seat_low, seat_high = _fig_seat_window(fig_inst=fig_inst, up=up, down=down)
+        max_offset, seat_low, seat_high = fig_seat_window(fig_inst=fig_inst, up=up, down=down)
         for bar in range(spec.start_bar, spec.start_bar + spec.bars):
             slot = slot_at(grid=harmonic_grid, onset=(bar - 1) * bar_length)
             if not voice_base_fits(

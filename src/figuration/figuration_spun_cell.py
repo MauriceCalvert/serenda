@@ -29,7 +29,7 @@ from fractions import Fraction
 
 from common.constants import PIECE_VERTICAL_MIN_DURATION
 from common.domain import GestureCell
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from theory.metre import is_strong_beat_onset
 
 # The pre-spelling tuple shape shared with the figuration family: (onset, duration,

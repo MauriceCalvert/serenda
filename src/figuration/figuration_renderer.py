@@ -18,7 +18,7 @@ tones and secondary dominants colour the figure for free.
 This module is a FACADE (M008 split): the arpeggio family lives in
 figuration_arpeggio, the chromatic family in figuration_chromatic, the
 walking-bass subsystem in figuration_walk_line, and the shared register-role
-frame in figuration_span_frame. The public entry ``render_figuration`` stays
+frame in register.span_frame. The public entry ``render_figuration`` stays
 here and dispatches; the family-cross imports (``_walk_parallel``,
 ``_first_legal_bass``) are re-exported so external callers resolve unchanged.
 """

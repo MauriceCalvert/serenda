@@ -7,7 +7,7 @@ rhythm -> deployment -> accompaniment -> voicing), asserting each stage's own co
 """
 from fractions import Fraction
 
-from figuration._skeleton import key_pos_midi
+from register.skeleton import key_pos_midi
 from figuration.arioso_voicing import candidate_voicings
 from theory.gestures import GestureSeed
 

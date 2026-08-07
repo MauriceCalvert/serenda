@@ -14,10 +14,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
-from figuration._emit import RawVoices
-from figuration._skeleton import key_pos_midi, pedal_midi
+from emission.emit import RawVoices
+from register.skeleton import key_pos_midi, pedal_midi
 from common import voice_layout
-from figuration.figuration_span_frame import SpanRoles, _bar_base_positions, span_roles
+from register.span_frame import SpanRoles, _bar_base_positions, span_roles
 from tracer import NULL_TRACER, Tracer
 
 from realizer.realize_broken_chord import cadence_arch

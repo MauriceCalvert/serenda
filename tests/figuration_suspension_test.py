@@ -26,7 +26,7 @@ from common.constants import (
 )
 from common.domain import Note
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring
-from figuration._skeleton import key_pos_midi
+from register.skeleton import key_pos_midi
 from figuration.figuration_renderer import render_figuration
 from figuration.figuration_suspension import _MAX_SEGMENT_BARS, _chain_plan, _top_pos
 from theory.metre import is_strong_beat_onset

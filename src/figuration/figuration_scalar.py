@@ -20,15 +20,16 @@ from common.domain import (
     Note,
     Scoring,
 )
-from figuration.figuration_chromatic import _bar_figure_positions, _spell_chord_tone
+from emission.spell import spell_chord_tone
+from figuration.figuration_chromatic import _bar_figure_positions
 from common import voice_layout
-from figuration.figuration_span_frame import (
+from register.span_frame import (
     SpanRoles,
     _bar_base_positions,
     span_roles,
     fig_register_target,
 )
-from figuration._skeleton import PosMidi, key_pos_midi
+from register.skeleton import PosMidi, key_pos_midi
 from tracer import NULL_TRACER, Tracer
 
 # The scale-run figure as diatonic-position offsets above the bar's chord root
@@ -113,12 +114,12 @@ def _render_scalar_span(
             dur: Fraction = min(FIGURATION_FIGURE_NOTE_VALUE, bar_end - onset)
             offset: int = pattern[i % len(pattern)]
             pos: int = upper_base_pos + offset
-            midi: int = _spell_chord_tone(natural_midi=pos_midi(pos), slot=slot)
+            midi: int = spell_chord_tone(natural_midi=pos_midi(pos), slot=slot)
             notes.append(Note(
                 pitch=midi, onset=onset, duration=dur, voice=upper_voice,
                 degree=(pos % 7) + 1,
             ))
-        bass_midi: int = _spell_chord_tone(
+        bass_midi: int = spell_chord_tone(
             natural_midi=pos_midi(lower_base_pos), slot=slot,
         )
         notes.append(Note(

@@ -28,8 +28,8 @@ from figuration.rhythm_budget import (
     choose_soprano_rhythm,
     soprano_note_count,
 )
-from figuration._skeleton import PosMidi
-from figuration.figuration_span_frame import (
+from register.skeleton import PosMidi
+from register.span_frame import (
     SpanRoles,
     _bar_base_positions,
     _imperfect_above,

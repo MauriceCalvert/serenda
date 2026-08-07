@@ -11,7 +11,7 @@ from dataclasses import MISSING, fields
 from fractions import Fraction
 
 from common.domain import Note
-from figuration._skeleton import key_pos_midi
+from register.skeleton import key_pos_midi
 from figuration.figuration_spun_dialogue import _moving_peer
 from figuration.figuration_spun_gesture import _strong_beat_support
 from figuration.figuration_spun_parallel import _parallel_shadow

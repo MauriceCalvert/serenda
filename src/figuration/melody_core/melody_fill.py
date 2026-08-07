@@ -25,9 +25,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid
-from figuration._skeleton import key_pos_midi
+from register.skeleton import key_pos_midi
 from figuration.gait_renderer import _nearest_chord_tone, _walk_melody_pitches
-from figuration.melody_core.melody_skeleton import GoalNote, MelodyFrame
+from register.melody_skeleton import GoalNote, MelodyFrame
 from theory.gestures import GestureSeed
 from theory.metre import is_strong_beat_onset
 

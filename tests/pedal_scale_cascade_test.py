@@ -21,7 +21,7 @@ from checker.piece_checker_parallels import find_pair_parallels
 from common.domain import Note
 from common.testing.dto_builders import a_figuration_spec, a_slot
 from composition_model.pedal_surface import draw_pedal_scale_bars
-from figuration._skeleton import key_pos_midi
+from register.skeleton import key_pos_midi
 from figuration.figuration_pedal_scale import bar_scale_notes
 
 _POS_MIDI = key_pos_midi("C")

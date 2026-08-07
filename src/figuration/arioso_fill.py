@@ -18,7 +18,7 @@ symmetry, so the reused assert_asymmetric earns its keep here.
 """
 
 from common.domain import AriosoPlan, FigurationSpec
-from figuration._skeleton import PosMidi, key_pos_midi
+from register.skeleton import PosMidi, key_pos_midi
 from figuration.gait_renderer import _nearest_chord_tone
 from figuration.melody_core.melody_fill import (
     RawNote,
@@ -26,7 +26,7 @@ from figuration.melody_core.melody_fill import (
     _head_positions,
     assert_asymmetric,
 )
-from figuration.melody_core.melody_skeleton import MelodyFrame
+from register.melody_skeleton import MelodyFrame
 from theory.gestures import GestureSeed
 
 

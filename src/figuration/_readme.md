@@ -6,9 +6,9 @@ where a harmonic frame becomes an arpeggio, a walking bass, a spun cell or a sin
 **The dispatcher and the frame**
 
 - `figuration_renderer.py` — the prelude body: figure over bass.
-- `figuration_span_frame.py` — the per-span, per-bar register-role frame the families share.
+- the per-span register-role frame the families share moved to `register/span_frame.py` at T2.
 - `rhythm_budget.py` — the computed figuration rhythm, derived from budget rather than picked
-  from a list of variants; `figuration_checker.py` is its falsifiable validator.
+  from a list of variants; its falsifiable bass-rhythm validator moved to `emission/bass_rhythm.py` at T2.
 - `idiom_fingerprint.py` — per-idiom fingerprint checks.
 
 **Figure families**

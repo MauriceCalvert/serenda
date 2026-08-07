@@ -26,7 +26,7 @@ from common.domain import (
     Scoring,
 )
 from common.voice_layout import VoiceLayout
-from figuration._skeleton import voice_base_pos
+from register.skeleton import voice_base_pos
 from theory.grid_harmony import slot_at
 
 

@@ -10,7 +10,7 @@ subdivisions against a moving line on the strong ones, so one hand projects an
 implied inner voice (the "2.5 voices" the single-carrier toccata gets its body
 from; grammar S4 bariolage inner-axis).
 
-Held-bass frame, shared with the scalar/chromatic families (figuration_span_frame),
+Held-bass frame, shared with the scalar/chromatic families (register.span_frame),
 so it is consonant by construction and parallel-clean (see the two import-time
 asserts). Deterministic (A005): the per-bar figure is a pure function of the bar
 index and the bass degree -- no RNG in the executor.
@@ -25,15 +25,16 @@ from common.domain import (
     Note,
     Scoring,
 )
-from figuration.figuration_chromatic import _bar_figure_positions, _spell_chord_tone
+from emission.spell import spell_chord_tone
+from figuration.figuration_chromatic import _bar_figure_positions
 from common import voice_layout
-from figuration.figuration_span_frame import (
+from register.span_frame import (
     SpanRoles,
     _bar_base_positions,
     span_roles,
     fig_register_target,
 )
-from figuration._skeleton import PosMidi, key_pos_midi
+from register.skeleton import PosMidi, key_pos_midi
 from tracer import NULL_TRACER, Tracer
 
 # Diatonic-position offsets above the bar's chord root (0 = root, 1 = 2nd, ...),
@@ -113,12 +114,12 @@ def _render_bariolage_span(
             dur: Fraction = min(FIGURATION_FIGURE_NOTE_VALUE, bar_end - onset)
             offset: int = pattern[i % len(pattern)]
             pos: int = upper_base_pos + offset
-            midi: int = _spell_chord_tone(natural_midi=pos_midi(pos), slot=slot)
+            midi: int = spell_chord_tone(natural_midi=pos_midi(pos), slot=slot)
             notes.append(Note(
                 pitch=midi, onset=onset, duration=dur, voice=upper_voice,
                 degree=(pos % 7) + 1,
             ))
-        bass_midi: int = _spell_chord_tone(
+        bass_midi: int = spell_chord_tone(
             natural_midi=pos_midi(lower_base_pos), slot=slot,
         )
         notes.append(Note(

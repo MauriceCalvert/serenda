@@ -13,7 +13,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
-from figuration.melody_core.melody_skeleton import build_frame
+from register.melody_skeleton import build_frame
 
 from surface.surface_types import RegisterLayout, SurfaceFrame
 

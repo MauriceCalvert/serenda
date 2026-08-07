@@ -30,8 +30,8 @@ from common.constants import (
     GAIT_VARIANT_RANK_SPACE,
 )
 from common.domain import GaitVariant, Scoring
-from figuration.melody_core.melody_skeleton import head_reach, melody_register_band
-from figuration.melody_core.melody_skeleton_contour import plan_register_trajectory
+from register.melody_skeleton import head_reach, melody_register_band
+from register.melody_contour import plan_register_trajectory
 from planner.figure_register_trajectory import register_carrier
 from rng import RngSource
 
@@ -47,7 +47,7 @@ class FigurationVariety:
     load-bearing field is ``register_targets`` (the per-bar figure register
     trajectory) -- reused (A007) rather than a new FigurationSpec field, so the
     figure families read the contour through the existing
-    figuration_span_frame.fig_register_target seam. A model stamps it on a span to
+    register.span_frame.fig_register_target seam. A model stamps it on a span to
     turn the register contour ON; a model that leaves it off (e.g. the sectional
     model, whose mixed textures would leap at a seam) keeps the family's fixed
     register."""

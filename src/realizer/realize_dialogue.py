@@ -19,7 +19,7 @@ from typing import Callable
 from checker.piece_checker_parallels import find_pair_parallels
 from common.domain import HarmonicGrid, Note, Scoring
 from common.range_guard import assert_in_range
-from figuration._emit import RawVoices, spell_and_emit
+from emission.emit import RawVoices, spell_and_emit
 
 from realizer.realize_carrier import CarrierToken, advance_carrier, fresh_token
 from realizer.realize_companion_ctx import CompanionCtx

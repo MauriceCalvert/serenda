@@ -23,7 +23,7 @@ from fractions import Fraction
 from checker.piece_checker import is_parallel_perfect_pair
 from common.constants_piece import PIECE_CONSONANT_SEMITONE_CLASSES
 from common.domain import HarmonicGrid
-from figuration._skeleton import PosMidi, key_pos_midi
+from register.skeleton import PosMidi, key_pos_midi
 from figuration.arioso_voicing import _seats_in_range
 from theory.grid_harmony import natural_scale_pcs, slot_at
 from theory.metre import is_strong_beat_onset

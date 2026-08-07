@@ -18,7 +18,7 @@ from math import ceil
 
 from common.constants_two_voice_texture import PEER_RHYTHM_CYCLE_BARS
 from common.domain import Note
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from figuration.figuration_spun_cell import RawNote
 from figuration.figuration_spun_vertical import (
     _FIG_V,

@@ -25,10 +25,10 @@ from common.domain import (
     Note,
     Scoring,
 )
-from figuration.figuration_chromatic import _spell_chord_tone
+from emission.spell import spell_chord_tone
 from common import voice_layout
-from figuration.figuration_span_frame import SpanRoles, _bar_base_positions, span_roles
-from figuration._skeleton import PosMidi, key_pos_midi
+from register.span_frame import SpanRoles, _bar_base_positions, span_roles
+from register.skeleton import PosMidi, key_pos_midi
 from tracer import NULL_TRACER, Tracer
 
 # The upper voice sits a chord THIRD above the HIGH (figure-register) root (diatonic
@@ -74,8 +74,8 @@ def _render_chordal_span(
         # third above the HIGH (figure) root, so voice 0 stays in the running families'
         # register and no span seam leaps (the tenth+ over the bass is still imperfect).
         upper_pos: int = fig_base_pos + _UPPER_CHORD_OFFSET
-        root_midi: int = _spell_chord_tone(natural_midi=pos_midi(lower_base_pos), slot=slot)
-        third_midi: int = _spell_chord_tone(natural_midi=pos_midi(upper_pos), slot=slot)
+        root_midi: int = spell_chord_tone(natural_midi=pos_midi(lower_base_pos), slot=slot)
+        third_midi: int = spell_chord_tone(natural_midi=pos_midi(upper_pos), slot=slot)
         for b in range(beats):
             onset: Fraction = bar_start + b * _CHORD_BEAT
             dur: Fraction = min(_CHORD_BEAT, bar_end - onset)

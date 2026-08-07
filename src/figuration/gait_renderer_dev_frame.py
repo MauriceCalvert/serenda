@@ -14,7 +14,7 @@ from common.constants import (
     GAIT_MELODY_TARGET_MIDI,
 )
 from common.domain import GaitVariant, HarmonicGrid, HarmonicSlot
-from figuration._skeleton import PosMidi, voice_base_pos
+from register.skeleton import PosMidi, voice_base_pos
 from figuration.gait_renderer_gait_span import _MELODY_MAX_OFFSET
 from figuration.gait_renderer_melody_walk import _nearest_chord_tone
 from theory.grid_harmony import slot_at

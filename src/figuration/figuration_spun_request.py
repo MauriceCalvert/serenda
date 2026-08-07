@@ -25,7 +25,7 @@ from fractions import Fraction
 from typing import Callable
 
 from common.domain import Note
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from figuration.figuration_spun_cell import RawNote
 
 

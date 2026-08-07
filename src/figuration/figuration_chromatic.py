@@ -2,7 +2,7 @@
 
 Split out of figuration_renderer for M008 (module <=80 / function <=30). The
 span renderer (``_render_chromatic_span``) and its two private helpers
-(``_bar_figure_positions``, ``_spell_chord_tone``) moved here verbatim; the
+(``_bar_figure_positions``, ``spell_chord_tone``) moved here verbatim; the
 original module re-imports ``_render_chromatic_span`` so ``render_figuration``
 dispatches to it unchanged.
 """
@@ -21,13 +21,14 @@ from common.domain import (
     Scoring,
 )
 from common import voice_layout
-from figuration.figuration_span_frame import (
+from emission.spell import spell_chord_tone
+from register.span_frame import (
     SpanRoles,
     _bar_base_positions,
     span_roles,
     fig_register_target,
 )
-from figuration._skeleton import PosMidi, key_pos_midi
+from register.skeleton import PosMidi, key_pos_midi
 from tracer import NULL_TRACER, Tracer
 
 # The seed-selectable chromatic figures (seed_must_vary_everything); index 0 is the
@@ -99,18 +100,6 @@ def _bar_figure_positions(
     return onsets
 
 
-def _spell_chord_tone(natural_midi: int, slot: HarmonicSlot) -> int:
-    """Raise a natural chord-tone MIDI by a semitone where the slot warrants
-    it (a leading tone under a functioning dominant -- the OD-1/B2 chord
-    raise). Inline equivalent of spell_lines' chord-raise pass for a leaping
-    figure (no stepwise-descent exception applies to an arpeggio); used by
-    the chromatic path, which computes final MIDI directly so its explicit
-    chromatic neighbours bypass spell_lines."""
-    if natural_midi % 12 in slot.raised_natural_pcs:
-        return natural_midi + 1
-    return natural_midi
-
-
 def _render_chromatic_span(
     spec: FigurationSpec,
     scoring: Scoring,
@@ -122,7 +111,7 @@ def _render_chromatic_span(
     chromatic LOWER NEIGHBOUR of the next chord tone (a semitone below it,
     resolving up by step). Final MIDI is computed directly -- the explicit
     chromatic neighbours bypass spell_lines (whose chord-raise pass is
-    applied inline to chord tones via _spell_chord_tone). Every chromatic
+    applied inline to chord tones via spell_chord_tone). Every chromatic
     neighbour resolves by a semitone to a licit chord tone, so the figural
     chromatic warrant (amended L010) licenses it; the neighbours fall on
     weak beats, so no strong-beat dissonance arises."""
@@ -165,7 +154,7 @@ def _render_chromatic_span(
             dur: Fraction = min(FIGURATION_FIGURE_NOTE_VALUE, bar_end - onset)
             offset, is_neighbour = pattern[i % len(pattern)]
             pos: int = upper_base_pos + offset
-            chord_tone: int = _spell_chord_tone(
+            chord_tone: int = spell_chord_tone(
                 natural_midi=pos_midi(pos),
                 slot=slot,
             )
@@ -175,7 +164,7 @@ def _render_chromatic_span(
                 degree=(pos % 7) + 1,
             ))
 
-        bass_midi: int = _spell_chord_tone(
+        bass_midi: int = spell_chord_tone(
             natural_midi=pos_midi(lower_base_pos),
             slot=slot,
         )

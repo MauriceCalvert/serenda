@@ -13,7 +13,7 @@ from fractions import Fraction
 from typing import Callable
 
 from common.domain import HarmonicSlot
-from figuration._skeleton import PosMidi
+from register.skeleton import PosMidi
 from realizer.realize_recipe import MinedFigureRecipe
 
 RawNote = tuple[Fraction, Fraction, int, int]     # (onset, duration, natural_midi, degree_1based)
@@ -52,19 +52,19 @@ class Locus:
 @dataclass(frozen=True)
 class RealizeRoles:
     """Static per-span role info (D011: a line is its ROLE, not a register name)."""
-    pos_midi: PosMidi                   # figuration._skeleton.key_pos_midi(frame_key): pos -> midi
+    pos_midi: PosMidi                   # register.skeleton.key_pos_midi(frame_key): pos -> midi
     inst_low: int                       # runner voice compass (concert MIDI)
     inst_high: int
     runner_voice: int                   # the voice index carrying the run (fig_voice)
     holder_voice: int                   # the companion voice index (walk_voice)
-    lead_is_upper: bool                 # from figuration_span_frame.span_roles (L004)
+    lead_is_upper: bool                 # from register.span_frame.span_roles (L004)
 
 
 @dataclass(frozen=True)
 class RealizeCtx:
     """One run's (or one bar's) resolution context. `bar_start` is the RUN's onset (pack_runs sets
     it to the running cursor); `bar_end` is the bar boundary (R016 truncation); `fig_base_pos` is
-    the bar's chord-root diatonic position (figuration_span_frame._bar_base_positions)."""
+    the bar's chord-root diatonic position (register.span_frame._bar_base_positions)."""
     recipe: MinedFigureRecipe
     slot: HarmonicSlot
     bar_start: Fraction

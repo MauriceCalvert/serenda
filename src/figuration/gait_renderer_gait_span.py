@@ -27,8 +27,8 @@ from common.domain import (
     Scoring,
 )
 from common import voice_layout
-from figuration._emit import spell_and_emit
-from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
+from emission.emit import spell_and_emit
+from register.skeleton import PosMidi, key_pos_midi, voice_base_pos
 from figuration.gait_renderer_bass import _gait_bass_pos
 from figuration.gait_renderer_melody_walk import (
     _arch_offset,
