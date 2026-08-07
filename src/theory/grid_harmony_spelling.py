@@ -13,6 +13,10 @@ from common.domain import HarmonicGrid, HarmonicSlot
 from theory.grid_harmony import natural_scale_pcs, slot_at
 
 _AUGMENTED_SECOND_ST: int = 3
+# The widest a SECOND is in natural form: C-D is two semitones, E-F is one. Three semitones
+# between two naturals is already a minor third, which is why the altered gap alone cannot
+# identify an augmented second -- see `_revert_augmented_seconds`.
+_DIATONIC_SECOND_MAX_ST: int = 2
 
 
 def spell_line(
@@ -118,21 +122,48 @@ def _revert_augmented_seconds(
     midis: list[int],
 ) -> None:
     """Cascade: suppression must not leave augmented seconds behind --
-    wherever an adjacent pair now spans 3 semitones and exactly one side
-    is raised, that raise reverts too (the ascent falls back to the
-    natural form as a whole). Reverts only, so the loop terminates.
-    Mutates *out_line* in place."""
+    wherever an adjacent pair now spans an augmented second and exactly
+    one side is RAISED, that raise reverts too (the ascent falls back to
+    the natural form as a whole). Reverts only, so the loop terminates.
+    Mutates *out_line* in place.
+
+    **Both of its tests were PROXIES, safe on the raise channel and false
+    once the flat side went live** (planner_authority.md S11.7b):
+
+    - ``out != midis`` proxied "was RAISED"; a LOWERED note satisfies it
+      too. The direction is now read from the SIGN of the difference,
+      which is exact: pass 1 and 2 only ever add a semitone and pass 3
+      only ever subtracts one, so ``out > midis`` IS "raised". Read from
+      the line itself rather than from the slot, because this function is
+      handed no slot and needs none -- the alteration it must judge is
+      already in front of it.
+    - ``gap == 3 semitones`` proxied "is an augmented second"; a MINOR
+      THIRD is also three semitones. An augmented second is a SECOND
+      stretched to three semitones, so the interval is tested in its
+      NATURAL form, where a second is one or two semitones.
+
+    Proxy 2 was safe only because proxy 1 constrained it: a raised note
+    three semitones from a natural one, inside a diatonic line, genuinely
+    is the raised-7th-against-natural-6th case. Admit lowerings and three
+    semitones is usually just a minor third -- measured on prelude/C/1000,
+    G -> Bb and C -> Eb, both ordinary minor thirds, both reverted, which
+    silently deleted the seventh the planner had asked for.
+
+    Lowerings are never reverted here, matching pass 3's own rule: modal
+    mixture is 61% of Bach's major-mode chromatic content and a revert
+    would delete it exactly where the corpus puts it."""
     changed: bool = True
     while changed:
         changed = False
         for i in range(len(out_line) - 1):
-            gap: int = abs(out_line[i + 1] - out_line[i])
-            if gap != _AUGMENTED_SECOND_ST:
+            if abs(midis[i + 1] - midis[i]) > _DIATONIC_SECOND_MAX_ST:
+                continue        # a third or wider in natural form: never an augmented second
+            if abs(out_line[i + 1] - out_line[i]) != _AUGMENTED_SECOND_ST:
                 continue
-            if out_line[i] != midis[i] and out_line[i + 1] == midis[i + 1]:
+            if out_line[i] > midis[i] and out_line[i + 1] == midis[i + 1]:
                 out_line[i] = midis[i]
                 changed = True
-            elif out_line[i + 1] != midis[i + 1] and out_line[i] == midis[i]:
+            elif out_line[i + 1] > midis[i + 1] and out_line[i] == midis[i]:
                 out_line[i + 1] = midis[i + 1]
                 changed = True
 

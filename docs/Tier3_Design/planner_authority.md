@@ -564,6 +564,51 @@ Worth carrying beyond this document: the campaign has three deferred tidy-ups on
 (items 1, 2 and 12), and the question to ask of each is not *"is it worth doing"* but *"what would
 have to be built for it to become the cheap path"*.
 
+### 10.3e The raise-only proxy had FOUR consumers, not one — measured 2026-08-07
+
+§10.3 identified `raised_from_chord`'s `(pc - 1) % 12` reading as the flat side's misfiling. The
+same inference, and the same always-true test, turned out to be written into three more places.
+Each was safe while raises were the only channel, and each went wrong the moment a lowering
+reached the notes.
+
+| # | site | what it did | status |
+|---|---|---|---|
+| 1 | `theory/grid_harmony.raised_from_chord` | files every flat borrowing as a raise | §10.3, known |
+| 2 | `grid_harmony_spelling._revert_augmented_seconds` | **reverted lowerings**, via two proxies | FIXED |
+| 3 | `checker/piece_checker_chromatic._pitch_is_licit` | no lowered warrant: every mixture note a fault | FIXED |
+| 4 | `checker/piece_checker_chromatic._check_cross_relations` | compared a lowering against the wrong natural | FIXED |
+
+**Site 2 carried TWO proxies, and the second is the one that hid it.** `out != midis` proxied "was
+RAISED" and catches lowerings; **`gap == 3 semitones` proxied "is an augmented second", and a MINOR
+THIRD is also three semitones.** Proxy 2 was safe only because proxy 1 constrained it — a raised
+note three semitones from a natural one, in a diatonic line, genuinely is the raised-7th case.
+Measured on prelude/C/1000: G-B♭ and C-E♭, both ordinary minor thirds, both reverted.
+
+**Site 4 emitted a WRONG fault, not a missing one** — B♭ against A was reported as a false relation
+(*"raised pitch 70 against its natural 69"*) while the real clash with B natural went unreported.
+
+**THE MEASUREMENT THAT MATTERS, and it corrects a claim in §11.7.** The flat side was NOT confined
+to the support voice awaiting the seventh's arrival. Repairing site 2 alone moved **7 notes of
+prelude/C/1000, 4 of them in the FIGURE**, and cleared five `chord_not_stated` faults. So declared
+lowerings have been silently discarded in the main voice ever since the channel went live —
+a live defect that predates the rotation unit entirely.
+
+> **`distinct_pcs` is unmoved at 11 — the same pitch-class set before and after — so §11.7's "first
+> real chromaticism, inside Bach's band" stands as a COUNT, while the CONTENT behind it was thinner
+> than recorded.**
+
+That is §11.3's oracle table working as designed rather than failing: entry 2 is documented to see
+*whether the piece leaves its key*, and not *whether the chromaticism it counts is the one that was
+planned*. **Read the caveat before the number.** A measure can sit inside Bach's band while the
+notes underneath it are not the notes the planner asked for, and no count in that table can tell.
+
+**The deleted branch.** `_check_chromatic_warrant` carried a second message for a pitch *"neither
+diatonic nor a raised diatonic"*, and `_check_cross_relations` skipped the same case. **That set is
+empty** — the diatonic step pattern 2,2,1,2,2,2,1 puts every chromatic pc a semitone above a
+diatonic one, in every key and mode; the identical proof §10.3b records for `raised_from_chord`'s
+rejection set. No fixture can reject a branch nothing reaches, so
+`checker_mixture_is_a_warrant_test.check_NO_chromatic_pc_is_unreachable_from_a_natural` **pins the
+emptiness** instead, and the branch is gone rather than left looking like a guard.
 ### 10.4 The six questions, answered
 
 **Q1 · Representation.** `degree: int` in 1..7 admits no alteration. **Checked, and the numeral
