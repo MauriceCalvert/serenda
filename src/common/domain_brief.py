@@ -225,6 +225,13 @@ class ResolvedBrief:
     # the --realizer CLI override. Defaults "legacy" so every existing genre is unchanged; inert
     # for every non-device_schedule model (only its render_body branches on it).
     realizer:               str = "legacy"
+    # The declared LOAN of another slice's mined figures (#0292, T5). Set ONLY by
+    # `--borrow-mine <slice>`; the genre loader never reads it, because a borrow is a
+    # development act, not a genre property -- `borrow_mine:` in data/genres/ would make it
+    # permanent by accident, which is the defect it exists to expose, with extra steps.
+    # Empty means no loan. When set, it is recorded in the .trace and the piece header so a
+    # borrowed piece is identifiable FROM ITS OWN OUTPUT.
+    borrow_mine:            str = ""
     # The genre's figuration GRAIN (the subdivision the mined currency is conditioned onto,
     # condition_currency S6.4): 16 = the corpus dominant (a 16th-note prelude). A brief/genre knob
     # (D016), NOT a corpus read. Read from the genre YAML `base_subdivision:`. Inert unless

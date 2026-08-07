@@ -10,6 +10,16 @@
 # prelude slice does not and reads this file. Which one a run gets is
 # device_schedule_vm_route._overlay_path.
 #
+# ATTRIBUTION (T5, #0292). These are the PRELUDES slice's numbers, copied from
+# data/mined/preludes/provenance.json -- not an authored default and not a neutral one.
+# Until this stamp existed the file served five genres it does not describe, silently, and a
+# piece composed on it "looked mined when it was not". The refusal gate reads the stamp below,
+# so an unmined genre asking the VM for figures is now told whose numbers it would borrow
+# instead of quietly getting them.
+meta:
+  slice: preludes
+  genre: prelude
+#
 # RE-PROMOTED from the re-run preludes mine at the same merge. The previously promoted copy carried
 # four `64: 0` currency bins, and a zero weight is not loadable: `realizer.realize_dist.Dist`
 # asserts every weight in 1..100, so the shared overlay could not be read at all. It was latent

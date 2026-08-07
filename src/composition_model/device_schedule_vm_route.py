@@ -21,6 +21,9 @@ from figuration.figuration_renderer import render_figuration
 from figuration.figuration_spun_carry import SpunCarry as SpunSeamCarry
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
 from realizer.realize_recipe import MinedFigureRecipe
+from device_schedule.grammar_attribution import (
+    describes, overlay_path, read_attribution,
+)
 from realizer.realize_recipe_load import load_recipes
 from realizer.realize_seam import SpanCarry, empty_carry
 from realizer.realize_span import realize_span
@@ -35,31 +38,31 @@ _MINED_RECIPES_CACHE: "dict[str, dict[str, MinedFigureRecipe]]" = {}
 
 
 def _overlay_path(*, schedule_type: str) -> Path:
-    """WHICH mined overlay conditions this slice's figures: its own, else the shared fallback.
+    """Delegates to `device_schedule.grammar_attribution.overlay_path` -- ONE resolver shared
+    with the refusal gate (A007), so the gate can never refuse one file while another renders."""
+    return overlay_path(schedule_type=schedule_type)
 
-    The same per-slice contract as ``span_bars`` (device_schedule_geometry.span_bars_of): a slice
-    that has been figure-mined states the overlay in its own grammar and it wins; a slice that has
-    not keeps the shared ``figure_recipes.yaml`` and composes exactly as before. The shared file is
-    NOT authored -- it is the wtc_prelude workset's mine -- so this is not base-vs-override but
-    this-slice's-measurement vs another-slice's, which is why a slice's `figures:` replaces it
-    ENTIRE rather than per figure (mixing two slices inside one piece is the collision the
-    five-way classifier was deleted for). A slice with no grammar file at all (schedule_type "")
-    also takes the shared file: every non-device_schedule genre is inert here anyway.
+
+def _mined_recipes(*, schedule_type: str, genre: str,
+                   borrowed: bool) -> "dict[str, MinedFigureRecipe]":
+    """The mined figure recipes (base binding + this slice's overlay), loaded once per file.
+
+    Asserts the overlay is ATTRIBUTED to this genre (#0292). This is a DATA error and it is
+    UNREACHABLE if the brief-resolution gate holds -- which is exactly what makes it the right
+    assert rather than a redundant one (D010: the guard detects what construction prevents).
+    A borrow deliberately bypasses it; the borrow is recorded, not silent.
     """
-    if not schedule_type:
-        return _FIGURE_RECIPES_PATH
-    slice_path: Path = _GRAMMARS_DIR / f"{schedule_type}.yaml"
-    assert slice_path.is_file(), (
-        f"device-schedule grammar not found: {slice_path} (schedule_type={schedule_type!r}); "
-        f"known: {sorted(p.stem for p in _GRAMMARS_DIR.glob('*.yaml'))}")
-    data = yaml.safe_load(slice_path.read_text(encoding="utf-8"))
-    assert isinstance(data, dict), f"{slice_path}: top level must be a mapping"
-    return slice_path if "figures" in data else _FIGURE_RECIPES_PATH
-
-
-def _mined_recipes(*, schedule_type: str) -> "dict[str, MinedFigureRecipe]":
-    """The mined figure recipes (base binding + this slice's overlay), loaded once per file."""
     path: Path = _overlay_path(schedule_type=schedule_type)
+    if not borrowed:
+        attribution = read_attribution(path)
+        assert describes(attribution, slice_name=schedule_type or "preludes", genre=genre), (
+            f"the figure overlay {path.name} is attributed to "
+            f"{'slice ' + attribution.slice_name + ' / genre ' + attribution.genre if attribution else 'NOTHING (no meta: stamp)'}, "
+            f"but the brief asks for genre {genre!r} (slice {schedule_type!r}). Composing on "
+            f"another slice's numbers makes a piece LOOK mined when it is not (#0292). This "
+            f"should have been refused at brief resolution -- reaching here means that gate "
+            f"was bypassed."
+        )
     key: str = str(path)
     if key not in _MINED_RECIPES_CACHE:
         _MINED_RECIPES_CACHE[key] = load_recipes(base_path=_BASE_RECIPES_PATH, mined_path=path)
@@ -72,7 +75,8 @@ def resolved_plan(*, brief: ResolvedBrief, plan: FormalPlan) -> "ResolvedPlan | 
         return None
     return build_resolved_plan(
         figurations=tuple(plan.figurations),
-        recipes=_mined_recipes(schedule_type=brief.schedule_type),
+        recipes=_mined_recipes(schedule_type=brief.schedule_type, genre=brief.genre,
+                               borrowed=bool(brief.borrow_mine)),
         base_subdivision=brief.base_subdivision,
     )
 

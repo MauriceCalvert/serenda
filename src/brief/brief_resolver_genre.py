@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from brief.brief_mined_gate import assert_not_declared_in_genre_file
+
 from composition_model import VALID_COMPOSITION_MODELS, get_model
 from grammar.grammar_registry import get_grammar
 from composition_model.base import CompositionModel, ModelKnobs
@@ -120,6 +122,8 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
 
     with genre_path.open(encoding="utf-8") as fh:
         merged: dict = yaml.safe_load(fh)
+
+    assert_not_declared_in_genre_file(genre_file=merged, genre_path_name=genre_path.name)
 
     for key, value in brief.items():
         merged[key] = value

@@ -117,6 +117,13 @@ def _start_tracer(
         output_dir=output_dir,
         trace_name=trace_name,
     )
+    if brief.borrow_mine:
+        # A borrowed piece must be identifiable FROM ITS OWN OUTPUT (#0292 Q3), or the next
+        # session re-derives the finding from a piece that looks mined. Named at the top of
+        # the trace, beside the header, rather than buried at the resolve line.
+        tracer.trace_decision(
+            f"BORROWED MINE: this piece composed on the {brief.borrow_mine!r} slice's mined "
+            f"figures, which do NOT describe genre {brief.genre!r} (--borrow-mine)")
     return tracer, trace_name
 
 

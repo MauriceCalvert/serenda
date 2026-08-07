@@ -115,6 +115,11 @@ def _brief_dict_from_args(args: argparse.Namespace) -> dict:
         brief["home_key"] = args.home_key
     if getattr(args, "realizer", None) is not None:
         brief["realizer"] = args.realizer      # the figuration engine knob (legacy|vm), D016
+    if getattr(args, "borrow_mine", None):
+        # A DECLARED loan of another slice's mined figures (#0292). CLI-only, never a genre
+        # property: the flag names the LENDER, so the operator states whose numbers rather
+        # than merely permitting the default.
+        brief["borrow_mine"] = args.borrow_mine
     return brief
 
 
@@ -161,6 +166,13 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--seed", type=int, action="append", default=None)
     parser.add_argument("--out", type=Path, default=Path("output") / "v1")
+    parser.add_argument(
+        "--borrow-mine", dest="borrow_mine", default=None, metavar="SLICE",
+        help="compose an UNMINED genre on SLICE's mined figures, declaring the loan. Names "
+             "the lender, not a permission: the borrow is recorded in the .trace and the "
+             "piece header, so a borrowed piece is identifiable from its own output (#0292). "
+             "Not settable from a genre YAML -- a borrow is a development act.",
+    )
     parser.add_argument(
         "--realizer", choices=("legacy", "vm"), default=None,
         help="figuration engine (device_schedule genres): 'vm' = the mined-grammar realizer "

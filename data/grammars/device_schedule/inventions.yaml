@@ -12,6 +12,7 @@
 meta:
   type: inventions
   slice: inventions
+  genre: invention
   n_pieces: 15
   modes: {major: 8, minor: 7}
   corpus:

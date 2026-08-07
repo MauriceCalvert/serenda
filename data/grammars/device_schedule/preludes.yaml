@@ -12,6 +12,7 @@
 meta:
   type: preludes
   slice: preludes
+  genre: prelude
   n_pieces: 96
   modes: {major: 45, minor: 51}
   corpus:

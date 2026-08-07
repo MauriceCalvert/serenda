@@ -5,6 +5,7 @@
 # yet consumed: GestureCell carries intervals + durations only.
 meta:
   slice: preludes
+  genre: prelude
   corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-08-03T17:58:17", "load@2.0.0@2026-08-03T17:58:17", "pin@2.0.0@2026-08-03T17:58:17", "quantise@2.0.0@2026-08-03T17:58:17", "select@2.0.0@2026-08-03T17:58:17"]}
   excluded: {'no invariant cell (through-composed)': 50}
 cells:

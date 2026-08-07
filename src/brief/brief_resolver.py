@@ -13,6 +13,7 @@ from common.constants import (
     VALID_BASS_IDIOMS,
     VALID_TEMPO_TERMS,
 )
+from brief.brief_mined_gate import assert_mined_or_borrowed
 from brief.brief_resolver_genre import resolve_genre
 from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
@@ -107,6 +108,17 @@ def resolve(
 
     ground_degrees: tuple[int, ...] = _resolve_ground_degrees(merged)
 
+    # The declared loan, from --borrow-mine only. `brief_resolver_genre._load_and_overlay`
+    # refuses it in a genre FILE, which is where it must not appear (#0292 Q3).
+    borrow_mine: str = str(brief.get("borrow_mine", "") or "")
+
+    # The unmined-genre refusal (#0292), scoped to realizer == "vm": a genre that never
+    # reaches the VM is not in its scope, and an unscoped check would refuse all four dances.
+    assert_mined_or_borrowed(
+        genre=str(brief["genre"]), schedule_type=str(merged.get("schedule_type", "")),
+        realizer=str(merged.get("realizer", "legacy")), borrow_mine=borrow_mine,
+    )
+
     return ResolvedBrief(
         genre=brief["genre"],
         occasion=genre.occasion,
@@ -120,6 +132,7 @@ def resolve(
         schedule_lambda=float(merged.get("schedule_lambda", 1.0)),
         schedule_mold=(None if merged.get("schedule_mold") is None else int(merged["schedule_mold"])),
         realizer=str(merged.get("realizer", "legacy")),
+        borrow_mine=borrow_mine,
         base_subdivision=int(merged.get("base_subdivision", 16)),
         surface=surface_recipe_from_block(merged.get("surface")),
         figure_family=genre.figure_family,
