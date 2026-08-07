@@ -10,7 +10,7 @@ and makes ONLY the middle: which notes, at which values, in which shape.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
@@ -21,7 +21,15 @@ from register.span_frame import SpanRoles, _bar_base_positions, span_roles
 from tracer import NULL_TRACER, Tracer
 
 from realizer.realize_broken_chord import cadence_arch
-from realizer.realize_companion import drone_bar
+from realizer.realize_carrier import CarrierToken, fresh_token
+from realizer.realize_companion_ctx import CompanionCtx
+from realizer.realize_companion_draw import draw_companion
+from realizer.realize_companion_table import companion_of
+from realizer.realize_roles import LineRoles
+
+# Each companion's declared intensity (the closed set in realize_companion_ctx): the walk
+# TILES its window with a moving chord tone, the drone re-strikes a fixed pitch.
+_COMPANION_INTENSITY: dict[str, str] = {"walk": "moving", "drone": "drone"}
 from realizer.realize_context import Locus, RealizeCtx, RealizeRoles
 from realizer.realize_contract import assert_run_realizes
 from realizer.realize_emit import emit_span
@@ -89,8 +97,9 @@ def _build_span_ctx(
     )
 
 
-def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int) -> tuple[list, list, int]:
-    """One bar: the runner's tiled figuration (contract-checked) + the drone holder bar."""
+def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
+                 token: CarrierToken) -> tuple[list, list, int]:
+    """One bar: the runner's tiled figuration (contract-checked) + the DISPATCHED holder bar."""
     bar_start = (bar - 1) * sc.bar_length
     bar_end = bar * sc.bar_length
     slot, fig_base_pos, _walk = _bar_base_positions(
@@ -110,11 +119,37 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int) -> t
     else:
         runner_bar, n_runs = pack_runs(ctx=ctx, make_run=realize_figure)
     assert_run_realizes(figure=recipe.realize, bar_notes=runner_bar, slot=slot, metre=sc.metre)
-    holder_bar = drone_bar(
-        bar_start=bar_start, bar_end=bar_end, pedal_pitch=sc.pedal_pitch,
-        pedal_degree=sc.spec.pedal_degree,
-    )
+    # THE TWO TABLES, JOINED (T7). The holder was `drone_bar` called directly -- a drone 100%
+    # of the time, decided by the call site. It is now DISPATCHED from `_COMPANIONS`, and
+    # WHICH companion is drawn from the mined 93/7 split (realize_companion_draw, cited to
+    # planner_authority_measurements.md S9). Deterministic: a Dist walked by stream_index,
+    # never RNG (A005).
+    name = draw_companion(locus=sc.locus, ordinal=bar_idx)
+    holder_bar = companion_of(name)(_companion_ctx(
+        sc=sc, slot=slot, bar_start=bar_start, bar_end=bar_end, runner_bar=runner_bar,
+        token=token, intensity=_COMPANION_INTENSITY[name],
+    ))
     return runner_bar, holder_bar, n_runs
+
+
+def _companion_ctx(
+    *, sc: _SpanCtx, slot: HarmonicSlot, bar_start: Fraction, bar_end: Fraction,
+    runner_bar: list[RawNote], token: CarrierToken, intensity: str,
+) -> CompanionCtx:
+    """One bar's companion context. The runner is committed FIRST, in `placed`, because the
+    walk vetoes its own side against it (`clean_own_side`) -- a companion that could not see
+    the lead would be choosing blind."""
+    holder = sc.roles.walk_voice
+    return CompanionCtx(
+        slot=slot, win_start=bar_start, win_end=bar_end,
+        roles=LineRoles(
+            voice=holder, is_upper=holder < sc.roles.fig_voice,
+            partner_voices=(sc.roles.fig_voice,), tradeable=False, yields_on_parallel=True,
+        ),
+        placed={sc.roles.fig_voice: tuple(runner_bar)},
+        carry=token, intensity=intensity,
+        seat_hint=sc.pedal_pitch, band=None,
+    )
 
 
 def realize_span(
@@ -129,12 +164,19 @@ def realize_span(
     )
     raw: RawVoices = {sc.roles.fig_voice: [], sc.roles.walk_voice: []}
     run_ordinal = 0
+    # The holder's memory, threaded bar to bar so a WALKING companion actually walks: each
+    # bar's chord tone is chosen nearest the previous one. Seeded with the planned pedal
+    # pitch, which is the low seat a pedal span starts from.
+    token: CarrierToken = replace(fresh_token(), low_seat=sc.pedal_pitch)
     for bar_idx in range(spec.bars):
         runner_bar, holder_bar, n_runs = _realize_bar(
             sc=sc, bar=spec.start_bar + bar_idx, bar_idx=bar_idx, run_ordinal=run_ordinal,
+            token=token,
         )
         raw[sc.roles.fig_voice].extend(runner_bar)
         raw[sc.roles.walk_voice].extend(holder_bar)
+        if holder_bar:
+            token = replace(token, low_seat=holder_bar[-1][2])
         run_ordinal += n_runs
     notes = emit_span(
         raw=raw, harmonic_grid=harmonic_grid, scoring=scoring, spec=spec, bar_length=bar_length,

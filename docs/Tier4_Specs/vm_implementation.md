@@ -787,13 +787,28 @@ harmony agreement is below its floors (§3.1); T0b's dashboard recorded as a dat
   roughly 93% moving / 7% held**, with the held case at **one** note per bar, not two. Do **not**
   re-tune `_DRONE_STRIKE`: that fixes the 6.7% and leaves the 93.3%, which is the fourth hard stop.
 - `realize_dialogue.run_dialogue` accepts `realize_figure` as its `lead_of`, replacing
-  `dialogue_model._make_runner` (deleted with `dialogue_model.py` at T1).
-- The carrier-swap schedule moves to the planner as a drawn parameter. `dialogue_model.py:95`'s
-  `((bar - 1) // _SWAP_BARS) % 2` is an undeclared L028 family-2 site and dies with the file; the
-  planner draws the period per `planner_authority.md` R4. Closes §8 item 6.
+  `dialogue_model._make_runner` (deleted with `dialogue_model.py` at T1). **NOT DONE at T7,
+  and the reason is that T1 hollowed it out:** `run_dialogue` already takes `lead_of` as an
+  injected callable, and its only remaining callers are `tests/companion_socket_test.py`,
+  `socket_coverage_test.py` and `socket_fixtures.py` -- its production caller WAS
+  `dialogue_model.py`. Wiring `realize_figure` into a socket nothing reaches would be
+  untestable preparation; it belongs with **T11**, where an invention's `D.trade` gives it a
+  first real driver and the wiring can be exercised rather than asserted.
+- The carrier-swap schedule moves to the planner as a drawn parameter. **CLOSED BY T1, and
+  nothing was built here.** `dialogue_model.py:95`'s `((bar - 1) // _SWAP_BARS) % 2` died with
+  the file. Verified at T7: no swap schedule survives anywhere -- `run_dialogue` reads
+  `dw.lead_high` off the `DialogueWindow`s its **caller supplies**, so the schedule is already
+  DATA passed in rather than a modulus computed in the executor, which is what R4 asks for.
+  Inventing a planner draw for a schedule nothing reads would be building to a spec line
+  rather than to a need. **§8 item 6 is closed-by-T1**, not closed-by-T7.
 
-**Gate:** invariants 1–6; T6's render re-auditioned **fresh** (E008 — judged on its own merits, never
-diffed against the previous render).
+**Gate — NO EAR (supervisor override, T7, same arithmetic that demoted T6).** The stated gate
+was "T6's render re-auditioned fresh". The VM renders ~2 bars of 47, on 2 seeds in 9, so a
+companion change there is two bars of music and an ear spent on it would read as evidence
+about the VM. **The first ear remains T9.**
+
+Invariants 1–6; six-genre byte identity; the nine-seed scan; T0b's dashboard against the T6
+baseline, reported on the seed that reaches the VM.
 
 ---
 

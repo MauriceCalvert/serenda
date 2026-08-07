@@ -20,13 +20,15 @@ RawNote = tuple[Fraction, Fraction, int, int]     # (onset, duration, natural_mi
 Realizer = Callable[["RealizeCtx"], list[RawNote]]  # each PURE, per-run
 
 # Per-field phase salts (S4.5): distinct offsets so the fields decorrelate.
-_KIND_CURRENCY, _KIND_CONTOUR, _KIND_DIRECTION, _KIND_RUNLEN, _KIND_AXIS = range(5)
+(_KIND_CURRENCY, _KIND_CONTOUR, _KIND_DIRECTION, _KIND_RUNLEN, _KIND_AXIS,
+ _KIND_COMPANION) = range(6)
 KIND_CURRENCY: int = _KIND_CURRENCY
 KIND_CONTOUR: int = _KIND_CONTOUR
 KIND_DIRECTION: int = _KIND_DIRECTION
 KIND_RUNLEN: int = _KIND_RUNLEN
 KIND_AXIS: int = _KIND_AXIS
-_KIND_SALT: tuple[int, ...] = (0, 17, 29, 43, 57)      # distinct per-field phase offsets
+KIND_COMPANION: int = _KIND_COMPANION   # T7: which holder sounds under the runner
+_KIND_SALT: tuple[int, ...] = (0, 17, 29, 43, 57, 71)  # distinct per-field phase offsets
 _MIX_PHRASE, _MIX_SEGMENT, _MIX_SPANBAR = 131, 89, 71   # coprime span-base multipliers
 
 
