@@ -722,6 +722,19 @@ the real work (`vm_implementation.md` S4a, P2).
 has moved the dispatch exactly as designed. The note-making the VM was built for is dark on the body
 because a spin device has no figure to draw -- not because a constant is wrong.
 
+**T9a IS THE PREREQUISITE THAT MAKES P2 EFFECTIVE, NOT WORK INVALIDATED BY IT.** Read forward:
+`vm_figure_bars` claiming the span is what routes it into `realize_span` **at all**; the recipe's
+`realize` field then selects the primitive. Under `F.subject` it delegates to the spun engine --
+which is what T9a measured. **Under a real `expands` distribution the same route reaches
+`realize_broken_chord`, `realize_scale` and `oscillate` -- the primitives T3's ladder feeds.**
+Without T9a, fixing `expands` would change nothing: the span would still render down the legacy
+path and the VM's primitives would stay dark.
+
+**The general form, worth keeping: a change that moves no notes today can still be the thing that
+lets tomorrow's change move any.** Byte identity measured T9a's correctness; it never measured its
+worth, and a future reader finding a byte-identical commit should ask what it makes reachable before
+concluding it was a no-op.
+
 **2 · The phase lock was checked -- against the wrong constant.** `_bass_led_bars` was engineered to
 keep the role period **coprime to `PEER_RHYTHM_CYCLE_BARS = 7`**. Nobody checked it against
 `_RELIEF_PERIOD = 3`, and the trade's 2:1 swap ratio gives role period exactly 3. Two
