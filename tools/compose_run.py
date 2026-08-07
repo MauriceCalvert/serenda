@@ -77,7 +77,16 @@ def batch_exit_code(results: list[_SeedResult]) -> int:
 def _failed_row(task: _SeedTask, exc: BaseException) -> _SeedResult:
     """The dashboard row for a seed whose compose raised. The parent builds this
     from the worker's future exception (L001: the resilience lives here, not in a
-    try/except), so one infeasible seed is reported, never fatal to the batch."""
+    try/except), so one infeasible seed is reported, never fatal to the batch.
+
+    The row is one truncated line because it is a DASHBOARD cell; the full
+    exception and its traceback are logged beside it, or a failed seed is
+    undebuggable without re-running it under a debugger (D003: the trace must
+    debug without the source). The 60-char row is the summary, never the record."""
+    _logger.error(
+        "seed %d raised during compose -- full exception follows", task.seed,
+        exc_info=(type(exc), exc, exc.__traceback__),
+    )
     text: str = str(exc)
     reason: str = text.splitlines()[0][:60] if text else type(exc).__name__
     return _SeedResult(

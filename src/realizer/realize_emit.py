@@ -9,6 +9,7 @@ holder is exempt from the walking-bass stall guard (a held pedal is a pedal by d
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from fractions import Fraction
 
 from checker.piece_checker_parallels import find_pair_parallels
@@ -20,12 +21,29 @@ from figuration.figuration_checker import figuration_bass_rhythm_faults
 _LOG = logging.getLogger(__name__)
 
 
+def _keyed(notes: list[Note], spec: FigurationSpec) -> list[Note]:
+    """Stamp each note with the KEY its degree is expressed in -- this span's `from_key`.
+
+    Finding 0179: the emitter that MINTS a note sets `Note.local_key`; the speller reads it and
+    never re-derives the key. Every other renderer in the tree does this at its own tail
+    (`render_figuration`, the gait span, arioso, melody_core, the surface renderer, the cadence
+    pipeline). The realizer did not, so a VM-rendered span carried `local_key=None` all the way to
+    `output.spelling.spell_voice`, whose assert fired at ENGRAVE time -- after the notes were
+    composed and range-guarded, so the failure looked like an output bug rather than a missing
+    stamp. It is here, at the one shared emit tail, so every VM span is covered by construction and
+    a new primitive cannot forget it.
+
+    A note a primitive already keyed (a per-note tonicisation) is left as it set it, matching
+    `render_figuration`'s contract exactly."""
+    return [n if n.local_key is not None else replace(n, local_key=spec.from_key) for n in notes]
+
+
 def emit_span(
     *, raw: RawVoices, harmonic_grid: HarmonicGrid, scoring: Scoring, spec: FigurationSpec,
     bar_length: Fraction, runner_voice: int, holder_voice: int, drone_holder: bool,
 ) -> list[Note]:
     """Spell + range-guard + detect (log) the accumulated span; return the spelled Notes."""
-    notes = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
+    notes = _keyed(spell_and_emit(raw=raw, harmonic_grid=harmonic_grid), spec)
     last_bar = spec.start_bar + spec.bars - 1
     assert_in_range(notes=notes, scoring=scoring, where=f"realizer span bars {spec.start_bar}-{last_bar}")
     runner = [n for n in notes if n.voice == runner_voice]

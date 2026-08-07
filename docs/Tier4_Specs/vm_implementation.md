@@ -143,6 +143,42 @@ in place. Record the verdict in this file beside T6.
 
 **A surprising result is a full stop** and re-plans the whole file, which is exactly what T0 is for.
 
+#### T0 · RUN 2026-08-07 — the result, and what it re-planned
+
+**RAN. Two surprises, both acted on. T0 paid for itself before T1 deleted a line.**
+
+*Prediction accuracy, recorded because the predictions were written before the compose.* Exact: the
+walk opened `D.trade` and ran its mined 32-bar ground, and the piece came out 40 bars against a
+predicted 35-45. **Refuted: P(walk draws `D.pedal`) was predicted at 25-35% and is ~2 in 9.**
+
+**Surprise 1 — the VM's only device is nearly unreachable, so T6 was vacuous.** `D.pedal` is the sole
+device with `policy: pedal`, and `vm_figure_bars` claims a span iff `figure_family == "pedal"`, so
+`D.pedal` is the *entire* VM surface. Over nine seeds it appeared **twice**, and where it appeared it
+was **2 bars of 40-47**. Seven seeds rendered zero VM bars, and `realizer: vm` was proved
+**byte-identical** to `realizer: legacy` on seed 1000 — an inert knob.
+
+The cause is structural, not luck: `D.trade`'s mined span is **32 bars** — the GROUND — so one trade
+block spends the length budget at `R: 0.90` and a walk is only 2-6 devices long. A device with a
+12.5% start weight and thin transition mass is then rarely drawn at all.
+
+**Consequence, applied below: T6 is demoted from an audition to a smoke test, and the first ear gate
+moves to T9**, the first task at which the VM renders a device that actually occurs.
+
+**Surprise 2 — the VM had never once produced an engraved piece, and 100% of its renders crashed.**
+Two of nine seeds died with `output.spelling.spell_voice`'s finding-0179 assert. They were **exactly
+the two seeds whose walk drew `D.pedal`** — i.e. every seed that reached the realizer, and only
+those. `src/realizer/` never stamped `Note.local_key`, which every other renderer does at its own
+tail. The notes composed and range-guarded cleanly and died at ENGRAVE, so the failure read as an
+output bug rather than a missing stamp.
+
+**FIXED, not filed** (`realize_emit._keyed`, with `tests/realizer_local_key_test.py`). Nine of nine
+seeds now compose, and the VM produced its first engraved output: seed 1004, bars 38-39,
+`realise pedal 24 v0 / 4 v1`. **Every VM gate in this file was unreachable until this landed.**
+
+**Also observed, not acted on:** piece length varies 8-69 bars at a fixed `R: 0.90` (seed 1008 gives
+an 8-bar prelude). Length-as-an-output is `planner_authority.md`'s intent, but that spread is worth a
+look when its step 2 lands. Not a defect on this plan's evidence.
+
 ---
 
 ### T0b · The surface dashboard — the instrument for boring music
@@ -534,9 +570,19 @@ those floors the gate reports **unchecked**; it does not report a low score that
 
 ---
 
-### T6 · Reach the VM, and audition what it already does
+### T6 · Make the VM route permanent — a SMOKE TEST, not an audition
 
 **Preconditions:** T3, T5, T5a. T0's verdict is recorded and understood.
+
+**Demoted by T0's result (2026-08-07).** This task was written as the first audition. It cannot be
+one: the VM's whole surface is `D.pedal`, which appears in roughly **2 seeds in 9** and spans **2
+bars of ~40** where it does. Seven seeds in nine would audition a piece the VM never touched, and on
+seed 1000 `realizer: vm` was proved byte-identical to `legacy`. **An ear spent here buys nothing**,
+and worse, it would read as evidence about the VM. **The first ear gate is T9.**
+
+What T6 is for: making the genre edit permanent, and proving the route survives a seed that actually
+reaches it. **Compose seeds 1004 and 1006 specifically** — T0 established those are the two in nine
+whose walk draws `D.pedal`. A seed that renders no VM span proves nothing here.
 
 **Single-key render, and this is a precondition, not advice.** #0294 predicts `realize_contract.py:45`
 **fires** on a chord that is not the diatonic triad on its root — a secondary dominant, a borrowed
@@ -551,13 +597,13 @@ in `legality.yaml` — T1 left it at `figuration`, and T10 deletes that form, so
 `default_form in legal_forms` assert must be satisfied before then, not after.
 
 **Predict before composing** (way_of_working's one rule). The VM claims only spans with
-`figure_family == "pedal"`, so **the gather renders through the realizer and the body renders on the
-spun engine**. Write the prediction down — bar counts, which spans go where — and compose **once**.
+`figure_family == "pedal"`, so **the 2-bar gather renders through the realizer and everything else
+renders on the spun engine**. Write the prediction down and compose.
 
-**Gate:** the round-trip built at T5a — which **refuses rather than scores** if harmony agreement is
-below its floors (§3.1); **T0b's dashboard beside it**, since a green round-trip on a dead piece is
-the failure mode §10 cannot see; Bob (blind, `.note` only), then Chaz; operator ear.
-**A surprising result is a full stop** — the cure is understanding, not a second compose.
+**Gate:** the whole nine-seed scan composes (T0's regression set — it caught a 100%-crash defect the
+targeted tests could not see); the round-trip built at T5a, which **refuses rather than scores** if
+harmony agreement is below its floors (§3.1); T0b's dashboard recorded as a datum.
+**No ear.** Bob and the operator are spent at T9, where there is something of the VM's to hear.
 
 ---
 
@@ -609,7 +655,13 @@ vacuous — a bar always holds ≥ 8 notes at `denom >= 8`. Restate it per run, 
 `figure_shapes.classify` claims at. This is the consumer half of **#0293** and closes §8 item 1.
 Expect it to reject `notes_per_run: [2, 4]` runs — that is the point, and the producer half is #0293's.
 
-**Gate:** invariants 1–6; the prelude body re-auditions; Bob → Chaz; ear.
+**Gate — THE FIRST EAR GATE OF THE WHOLE PLAN** (moved here from T6 by T0's result). This is the
+first task at which the VM renders a device that actually occurs: the spin family is on every walk
+T0 observed, where `D.pedal` was on two in nine. Until here, the VM's contribution to a typical
+prelude is zero bars and no ear is worth spending.
+
+Invariants 1–6; the nine-seed scan composes; T0b's dashboard beside `chord_not_stated` and
+notes-per-bar; the T5a round-trip; **then** Bob (blind), Chaz, and the operator's ear.
 
 ---
 
