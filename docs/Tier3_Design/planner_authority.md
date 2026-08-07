@@ -965,3 +965,39 @@ drive `chord_not_stated` down, drive `distinct_pcs` back to 8, and read as two m
 already declares it in `slot.chord_pcs`, and `theory.chord_ladder.chord_tone_ladder` is the
 chord-derived ladder that already exists and is already used by the companion filter. It is a
 `rotation_anchors` question, not a new engine.
+
+#### 11.7a The next unit, shortened — two verified facts and the D2 licence
+
+**1 · `rotation_anchors` has no chord to add a rung from.** Verified at
+`realizer/spun_cell.py:98` — its parameters are `base_pos`, `up_reach`, `down_reach`, `inst_low`,
+`inst_high`, `pos_midi`, `figure_is_bass`. **It never receives the slot or `chord_pcs` at all**, and
+its docstring states the preference in its own words: *"preferring the root/third/fifth above"*.
+**So the first move is a signature addition — pass the chord down — not a ladder change.** Anyone
+going straight to the ladder will look for a rung to add to a function that has nothing to add it
+from.
+
+**2 · The precedent is already inside the spun package.** `realizer/spun_thread_figure.py:21`
+imports `theory.chord_ladder.chord_tone_ladder` and line 103 builds `chord_tone_ladder(pcs, anchor,
+LADDER_HALF)` over the slot's own pcs. **A spun module already consumes the chord-derived ladder**,
+so teaching `rotation_anchors` the seventh follows an existing pattern in its own family rather than
+importing a foreign one.
+
+**3 · The D2 licence, ruled by the supervisor 2026-08-07 so it is not re-derived.** `rotation_anchors`
+belongs to the stack D2 ruled *"relocates unchanged — no re-derivation, no ear risk"*, so a fresh
+session will reasonably ask whether it may be touched. **It may, and the change is forced:** we now
+**plan chords we cannot play**, so the trace claims a seventh the notes never state — a D003 honesty
+failure, and strictly worse than not planning them. The only alternative is reverting the quality
+route, which would take `distinct_pcs` back to 8 and lose the first chromaticism this campaign has
+produced.
+
+**And it is much narrower than the §5.1 fork's option (b).** The seating, the bar-parity arch, the
+bass-led support lift and the rosalia lean are all untouched. The triad preference was tuned in a
+world where every chord *was* a triad; extending it to a chord tone that did not previously exist is
+**covering a new case, not overturning a tuned decision.**
+
+**What must NOT be disturbed while doing it.** The same docstring records a measured, ear-relevant
+decision: *"A bass figure opens on the ROOT; an upper figure opens on the THIRD and leaves the root
+to the voice below it"* (`_BASS_FIGURE_OPENING` / `_UPPER_FIGURE_OPENING`). That is the bass-root
+result — 1.7% to 83.3% — and a seventh rung must be added **around** it, not by re-ranking the
+opening. A rotation that opens an upper figure on the seventh would undo a measured fix while
+appearing to fix a different one.
