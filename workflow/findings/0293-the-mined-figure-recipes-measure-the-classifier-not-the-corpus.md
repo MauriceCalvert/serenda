@@ -1,0 +1,168 @@
+---
+id: 0293
+slug: the-mined-figure-recipes-measure-the-classifier-not-the-corpus
+severity: high
+disposition: open
+scope: src/analysis/device/figure_shapes.py, src/analysis/device/figure_shapes_osc.py, src/analysis/device/figure_mine.py, src/analysis/device/figure_gates.py
+rules: [E007, D010, L021]
+blocked_by: []
+---
+
+# The mined figure recipes measure the classifier, not the corpus
+
+Three independent measurements, taken while verifying the `preludes` and `inventions` mines
+(2026-08-07), say the same thing: the quantities in `figure_recipes.yaml` are dominated by
+artefacts of `figure_shapes.classify` rather than by the music. The mine is reproducible and
+its inputs are current — this is not staleness. It is that the numbers do not mean what the
+schema says they mean.
+
+## Evidence 1 — 28-31% of `F.arpeggio` "runs" are fragments below `RUN_MIN`
+
+`figure_shapes._run_claim` builds a group from `resid`, the list of **figuration-band unclaimed
+indices**, which is *not* contiguous in `toks`. `_commit` requires `len(group) >= RUN_MIN` (3).
+But `classify`'s output loop regroups by **token contiguity**:
+
+```python
+while j < n and (claimed[j] or "unclaimed") == figure:
+    j += 1
+out[figure].append(list(toks[i:j]))
+```
+
+So a legitimate 3-note arpeggio claimed at indices 0, 2, 5 is emitted as three runs of length 1.
+`figure_measure.band` then measures the fragments. Measured over both slices:
+
+| slice | figure | runs | `len < RUN_MIN` | length histogram (<=8) |
+|---|---|---:|---:|---|
+| preludes | F.arpeggio | 2850 | 813 (28%) | 1:494, 2:319, 3:1308, 4:402, 5:133, 6:83, 7:39, 8:7 |
+| preludes | F.scale | 4490 | 783 (17%) | 1:486, 2:297, 3:1817, 4:714, 5:379, 6:338, 7:220, 8:90 |
+| inventions | F.arpeggio | 269 | 86 (31%) | 1:48, 2:38, 3:118, 4:29, 5:20, 6:7, 7:7, 8:2 |
+| inventions | F.scale | 470 | 48 (10%) | 1:31, 2:17, 3:140, 4:103, 5:78, 6:59, 7:23, 8:9 |
+
+494 single-note "arpeggio runs" in the preludes. A one-note arpeggio is not a thing.
+
+This reaches the notes. `notes_per_run` ships as `[2, 4]` (preludes) / `[2, 3]` (inventions) —
+a `p25` of **2**, below `RUN_MIN`. `realize_resolve`'s `resolve_run_len` sweeps that inclusive
+range, so the VM will lay 2-note broken chords, which `realize_contract.assert_run_realizes`
+must then reject on its own `RUN_MIN` branch. The mine and the construction contract are stated
+over the same constant and disagree about it.
+
+It also biases `contour`: `figure_measure.contours` skips `len < 2` but forces every 2-note
+fragment to `up`/`down`, never `arch`, so 319 + 38 fragments are counted as directional evidence.
+
+## Evidence 2 — 26% of the preludes' `F.trill` is repeated notes with a 0-semitone reach
+
+`figure_shapes_osc.osc_mask` fires on `toks[i].midi == toks[i+2].midi`, which a repeated note
+satisfies trivially. `osc_subtype` then routes a run with **no partner at all** to `F.trill`:
+
+```python
+partners = [t.midi for t in run if t.midi != axis]
+if not partners:
+    return "F.trill"
+```
+
+and `axis_interval` returns `0` for it. The shipped preludes recipe is
+`axis_interval: {2: 47, 1: 27, 0: 26}` — better than a quarter of the mass is a repeated note
+called a trill. `inventions` carries no `0` bin (`{2: 52, 1: 48}`), which is consistent with
+repeated-note textures being a prelude idiom, not with the bin being real ornamentation.
+
+`realizer.realize_dist.Dist` accepts `0` (an int key, weight in 1..100), so the overlay loads and
+the narrow-oscillate realizer is handed a 0-semitone neighbour reach — an ornament that is a
+repeated note.
+
+## Evidence 3 — the `self_keep` gate is vacuous on a DETECTED discovery
+
+`figure_gates.self_keep` asks what fraction of a figure's labelled cells the partition claims for
+it. That is a real measurement when the labels are independent. But `detect_figures.detect_figures`
+*is* `figure_shapes.classify` over every voice-bar, and `detected_raw.json` is its output. The
+miner then re-runs `classify` on the same cells. Agreement is therefore analytic, and the numbers
+are exactly what that predicts:
+
+```
+preludes    F.arpeggio recall=1.0  F.scale recall=1.0  ... all eight figures recall=1.0, passes=True
+inventions  identical
+coverage 100%  (16104 covered / 0 residue cells)  |  (1492 covered / 0 residue cells)
+```
+
+Coverage is 100% with **zero** residue for the same reason: every label came out of `CORE`, so
+nothing can be residue. A gate that cannot fail is not a gate (E007), and reporting `passes: true`
+against it states evidence that was not gathered.
+
+The note-level `confusion` table is the one honest number in the evidence file, and it is much
+less flattering: `F.arpeggio`'s own share of the notes in its own cells is **41%**, with 26%
+unclaimed; `F.suspension`'s is **15%**.
+
+## Evidence 4 — the shape fields do not distinguish two different repertoires
+
+The prompt's own cheapest falsification (`figure_recipes_mine.md` step 4). Preludes (96 movements)
+vs inventions (15):
+
+| field | preludes | inventions | verdict |
+|---|---|---|---|
+| `F.scale direction` | `{down: 55, up: 45}` | `{down: 55, up: 45}` | **identical** |
+| `F.scale notes_per_run` | `[3, 5]` | `[3, 5]` | identical |
+| `F.osc_axis notes_per_run` | `[3, 6]` | `[3, 6]` | identical |
+| `V.neighbour notes_per_run` | `[3, 3]` | `[3, 3]` | identical |
+| `V.turn notes_per_run` | `[5, 5]` | `[5, 5]` | identical |
+| `F.arpeggio contour` | `{arch: 50, up: 27, down: 23}` | `{arch: 48, up: 28, down: 24}` | within 2 |
+| `F.osc_axis axis_interval` | `{3: 43, 4: 23, 5: 21, 7: 13}` | `{3: 42, 4: 26, 5: 22, 7: 10}` | within 3 |
+| `V.neighbour axis_interval` | `{2: 55, 1: 45}` | `{2: 56, 1: 44}` | within 1 |
+| `F.arpeggio currency` | `{16: 47, 8: 41, 32: 12}` | `{8: 67, 16: 33}` | **differs** |
+| `F.scale currency` | `{16: 66, 8: 23, 32: 11}` | `{16: 84, 8: 16}` | **differs** |
+
+Every field except `currency` comes back the same across two repertoires measured 10x apart in
+size. That is the predicted signature of measuring the segmenter: `notes_per_run` is a percentile
+of run lengths the classifier itself gated at `RUN_MIN`; `direction` is up-vs-down over monotonic
+runs, ~50/50 in any tonal music; `axis_interval` is bounded by `LEAP_SEMITONES` and dominated by
+the third in any triadic music; `V.turn`/`V.neighbour` lengths are pinned by `_TURN_MAX` /
+`_NEIGHBOUR_MAX`.
+
+`currency` is the one field genuinely free of the shape predicate (`classify` only gates
+`denom >= 8` via `in_figuration`), and it is the one field that separates the slices. That is
+consistent, and it is the finding's one positive result.
+
+## Repro
+
+```bash
+python tools/analysis/mine_figure_recipes.py --discovery data/mined/preludes/detected_raw.json --decorated data/mined/preludes/decorated --name preludes
+```
+
+Reproduces the committed artefact byte-identically. Read `figure_recipes.evidence.json`: every
+`self_keep_recall` is `1.0`, coverage is 100%, residue is 0. Then read
+`figure_shapes.classify`'s output loop against `_run_claim`'s use of `resid`.
+
+## Resolution shape
+
+Four things, and the order matters because each invalidates the numbers below it.
+
+1. **Group runs once.** `_run_claim` and `classify`'s emit loop must agree on what a run is. The
+   likely canonical form: `classify` returns the claimed groups it built, rather than re-deriving
+   groups by token contiguity. Fixing at source (not filtering fragments in `figure_measure`) —
+   a function that drops short runs would be the illegal "fixes things" kind.
+2. **A run with no partner is not a trill.** Decide what a repeated-note run is (it is plausibly
+   `F.hold` at figuration speed, or genuinely unclaimed) and route it there. `axis_interval` must
+   not be able to return 0 into a shipped distribution.
+3. **Make the gate falsifiable, or delete it.** `self_keep` against a detected discovery is
+   circular by construction; either the gate runs against an independently-labelled discovery, or
+   `passes` must stop being emitted for detected inputs rather than reporting a tautology as
+   evidence. The note-level `confusion` table already does honest work and should be the gate.
+4. **Re-mine and re-promote both slices, then audition.** The live shared overlay
+   (`data/grammars/device_schedule/figure_recipes.yaml`) and `inventions.yaml`'s `figures:` span
+   both carry these numbers today.
+
+## Related
+
+- **#0268** — the mine carries no distinctiveness measure. Evidence 4 is what that absence looks
+  like from the other side: not just "frequency is not characteristicness", but that the shape
+  fields carry no slice signal at all to be characteristic *with*.
+- **#0292** — the unmined-genre fallback. Orthogonal: that is about serving the wrong slice's
+  numbers, this is about the numbers being wrong for every slice.
+- **#0291** — `wontfix`, archived under the "build vm and excise figuration" ruling. This finding is
+  **not** ladder-shaped and does not reopen it: nothing here proposes touching `realize_ladder.py`
+  or `FIGURATION_CHORD_TONE_LADDER`. The overlap is only that both concern whether the figure's
+  shape is mined or authored.
+- The mining prompt that surfaced this (steps 2-4) was written and then **binned unbuilt** by the
+  operator on 2026-08-07, on two grounds: its ladder sibling-task was overtaken by the VM ruling,
+  and its founding claim — a stale pre-rebuild overlay — was wrong. That claim is separately
+  disproved above: both slices were mined against `canonical.db` and promoted at `e98845fa`, and
+  the miner reproduces both artefacts byte-identically from the committed inputs. **The mine still
+  has a job; this finding is what that job is.**
