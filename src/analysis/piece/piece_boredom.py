@@ -38,7 +38,8 @@ from dataclasses import dataclass
 
 from analysis.io.corpus_reader import Row
 from analysis.piece.piece_boredom_types import Unchecked
-from analysis.piece.piece_harmony_stasis import bass_change, harmonic_change, harmonic_vocabulary
+from analysis.piece.piece_harmony_stasis import (
+    bass_change, distinct_pcs, harmonic_change, harmonic_vocabulary)
 from analysis.piece.piece_recurrence import MIN_NOTES, Recall, bar_streams, recalls, signature
 
 # A profile needs enough bars for "how often does a bar come back" to mean anything. Below
@@ -64,6 +65,7 @@ class Profile:
     recurrence: "dict[int, int] | Unchecked"  # distance in bars -> matching pair count
     recurrent_bars: "float | Unchecked"       # share of bars in at least one recall
     ambitus_spread: "float | Unchecked"       # semitone stdev of per-phrase ambitus
+    distinct_pcs: int                         # pitch classes used at all (KEY-FREE, S5.12)
     harmonic_vocabulary: "float | Unchecked"  # distinct bar pc-sets / bars
     harmonic_change: "float | Unchecked"      # share of bar transitions that move
     bass_change: "float | Unchecked"          # share of transitions the BASS pc moves on
@@ -192,6 +194,7 @@ def profile(rows: list[Row], *, bar_len: float, grid: float) -> "Profile | Unche
         recurrence=recurrence_histogram(found),
         recurrent_bars=recurrent_share(found, n_bars),
         ambitus_spread=ambitus_spread(rows, bar_len=bar_len),
+        distinct_pcs=distinct_pcs(rows),
         harmonic_vocabulary=harmonic_vocabulary(rows, bar_len=bar_len),
         harmonic_change=harmonic_change(rows, bar_len=bar_len),
         bass_change=bass_change(rows, bar_len=bar_len),

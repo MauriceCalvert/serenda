@@ -418,9 +418,16 @@ undeclared `iv` in C. **It does not, it must not, and no version of it can.** Th
 written first, failed, and the failure was correct:
 
 > **In every key, every chromatic pitch class sits one semitone above some diatonic pitch class.**
-> Measured over all twelve pcs in C, Am, G, Fm, F-sharp and E-flat minor: the set of pcs the
-> `natural in scale` assert *could* reject is **empty in all six**. The assert is unfalsifiable by
-> construction, and always was.
+
+It was found by measurement over C, Am, G, Fm, F-sharp and E-flat minor — the rejection set is empty
+in all six — but **it is provable, and the proof is what should be recorded**, because a measurement
+invites re-measuring and a proof closes the question:
+
+> The diatonic step pattern is **2,2,1,2,2,2,1** — five whole steps and two half steps over the
+> octave. The five non-diatonic pcs are *precisely* the five whole-step gaps, and a gap sitting at
+> `a + 1` is by definition one semitone above the diatonic `a`. **So no chromatic pc, in any
+> diatonic key, in any mode, is ever not a semitone above a diatonic pc.** The rejection set is
+> empty always, not merely usually.
 
 And that is not a defect to fix, because **the ambiguity is irreducible**: pc 8 in C is "G raised"
 and "A lowered" equally, while pc 8 in A minor is the leading tone of a perfectly ordinary dominant
@@ -437,8 +444,20 @@ rejectable. It touches the forced-dominant and secondary-dominant branches, whic
 into the channel would have made the channel unreviewable.
 
 **Recorded at this length because the pattern is the campaign's most expensive one:** the class was
-correctly identified, and the fix I first specified for it would have shipped a *second* checker
-that could not fail — this time believing itself repaired.
+correctly identified, the repair was specified against it, **reviewed and endorsed** — and it would
+have shipped a *second* checker that could not fail, this time wearing a claim of repair. That is
+worse than the original, which at least made no such claim.
+
+#### The practice this yields, cheap enough to be unconditional
+
+> **A checker's rejection set must be shown NON-EMPTY before the checker is trusted. Write the
+> fixture that must fail FIRST. If it will not fail, the guard is decorative.**
+
+That is E007 doing exactly the job it exists for — here catching a defect that had already passed
+review. **Three of this campaign's four checker-cannot-fail findings would have been caught at
+construction by that one rule**, and the fourth (`>= 9 distinct pcs in EVERY 8-bar window`) was
+caught by applying it before building. It costs one test, written in the order that makes it
+diagnostic rather than confirmatory.
 
 ### 10.3c The QUALITY route — checked, and it is the cheap chromaticism, but not the free one
 

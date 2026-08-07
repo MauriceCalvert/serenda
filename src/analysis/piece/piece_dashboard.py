@@ -26,7 +26,7 @@ from analysis.piece.piece_boredom_types import Unchecked
 # (always refused, see piece_boredom.figure_mix_refusal) are reported but not scored.
 SCORED: tuple[str, ...] = (
     "notes_per_bar", "notes_per_bar_var", "shape_ratio", "recurrent_bars", "ambitus_spread",
-    "harmonic_vocabulary", "harmonic_change", "bass_change",
+    "harmonic_vocabulary", "harmonic_change", "bass_change", "distinct_pcs",
 )
 
 # The band's edges. p10-p90 rather than min-max: one anomalous Bach movement should not
