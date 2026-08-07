@@ -35,17 +35,39 @@ def _assert_figuration_band(bar_notes: list[RawNote], figure: str) -> None:
     )
 
 
+def _where(midis: list[int], slot: HarmonicSlot, i: int) -> str:
+    """The evidence a failing run needs to be diagnosed FROM ITS OWN MESSAGE (L021).
+
+    Every other assert in this engine names the fix; these named only the rule, so a failure
+    had to be traced back through the source to find out which pair broke it. Index, the two
+    midis, their interval, the whole run and the slot the run was laid on.
+    """
+    around = midis[max(0, i - 2):i + 4]
+    return (f"at index {i}: {midis[i]} -> {midis[i + 1]} "
+            f"(interval {midis[i + 1] - midis[i]:+d} semitones); around {around}; "
+            f"run of {len(midis)} = {midis}; slot {slot.numeral!r} in {slot.local_key} "
+            f"root_pc {slot.root_pc} chord_pcs {sorted(slot.chord_pcs)}")
+
+
 def _assert_broken_chord(bar_notes: list[RawNote], midis: list[int], slot: HarmonicSlot) -> None:
     _assert_figuration_band(bar_notes, "broken_chord")
-    assert len(midis) >= FIGURE_RUN_MIN_NOTES, f"broken_chord run too short ({len(midis)} < {FIGURE_RUN_MIN_NOTES})"
-    assert all(midis[i] != midis[i + 2] for i in range(len(midis) - 2)), (
-        "broken_chord run repeats a pitch two positions back (osc_mask hot) -- it re-DETECTs as "
-        "F.osc_axis, not F.arpeggio. Lay a MONOTONIC sweep with an octave reset, never a turnaround."
-    )
-    assert all(_is_chord_tone(m, slot) for m in midis), "broken_chord laid a non-chord tone"
-    assert all(abs(midis[i + 1] - midis[i]) >= PIECE_LEAP_MIN_SEMITONES for i in range(len(midis) - 1)), (
-        "broken_chord has an adjacent step -- a chord-tone LEAP run is required, else it re-DETECTs F.scale"
-    )
+    assert len(midis) >= FIGURE_RUN_MIN_NOTES, (
+        f"broken_chord run too short ({len(midis)} < {FIGURE_RUN_MIN_NOTES}): {midis}")
+    two_back = next((i for i in range(len(midis) - 2) if midis[i] == midis[i + 2]), None)
+    assert two_back is None, (
+        f"broken_chord run repeats a pitch two positions back (osc_mask hot) -- it re-DETECTs as "
+        f"F.osc_axis, not F.arpeggio. Lay a MONOTONIC sweep with an octave reset, never a "
+        f"turnaround. {_where(midis, slot, two_back) if two_back is not None else ''}")
+    off = next((m for m in midis if not _is_chord_tone(m, slot)), None)
+    assert off is None, (
+        f"broken_chord laid a non-chord tone {off} (pc {off % 12 if off is not None else '?'}) "
+        f"-- run {midis}; slot {slot.numeral!r} in {slot.local_key} "
+        f"chord_pcs {sorted(slot.chord_pcs)}")
+    step = next((i for i in range(len(midis) - 1)
+                 if abs(midis[i + 1] - midis[i]) < PIECE_LEAP_MIN_SEMITONES), None)
+    assert step is None, (
+        f"broken_chord has an adjacent step -- a chord-tone LEAP run is required, else it "
+        f"re-DETECTs F.scale. {_where(midis, slot, step) if step is not None else ''}")
 
 
 def _assert_scale(bar_notes: list[RawNote], midis: list[int], slot: HarmonicSlot) -> None:
