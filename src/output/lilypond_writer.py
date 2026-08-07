@@ -67,10 +67,10 @@ def write_lilypond(
     annotation: Annotation | None = None,
 ) -> None:
     """Emit the ``.ly``. When *annotation* is given (opt-in, annotation.md S2.1)
-    the plan header markup, the boundary rehearsal marks AND the per-voice
-    Thematic/Textural span analysis lyrics are written in (the span sink re-homed
-    to LilyPond 2026-07-10); the ``.mxl`` stays the clean urtext the operator
-    auditions (S5)."""
+    three running channels are written in: the boundary rehearsal marks, the
+    per-voice Thematic/Textural span analysis lyrics (the span sink re-homed to
+    LilyPond 2026-07-10), and the piece-anchored key/chord bands (S5a). The
+    ``.mxl`` stays the clean urtext the operator auditions (S5)."""
     assert len(notes) == len(tags) and notes, "empty or mismatched stream"
     assert path.parent.exists(), f"output directory {path.parent} does not exist"
     geometry = BarGeometry(
@@ -125,9 +125,17 @@ def _grand_body(
 ) -> list[str]:
     """The braced two-staff body: each staff's native voices plus the whole-bar
     filler for bars both voices migrated away from, and -- when annotating -- the
-    per-staff analysis Lyrics contexts (S5) as siblings of the staves."""
+    per-staff analysis Lyrics contexts as siblings of the staves: the voice-anchored
+    role spans (S5) and the piece-anchored key/chord bands (S5a)."""
     span_lines: dict[int, list[str]] = (
         annotation_ly.span_lyric_lines(annotation, homes, geometry)
+        if annotation is not None else {1: [], 2: []}
+    )
+    # The journey rides above the treble and the chord grid below the bass, each
+    # OUTSIDE its staff's role spans, so the reading order down the system is
+    # journey -> music -> chords.
+    band_lines: dict[int, list[str]] = (
+        annotation_ly.band_lyric_lines(annotation)
         if annotation is not None else {1: [], 2: []}
     )
     vacancies: dict[int, set[int]] = vacant_bars(notes, tags, geometry)
@@ -140,6 +148,11 @@ def _grand_body(
         )
         if blocks or filler is not None:
             lines.extend(staff_block(name, blocks, clef, filler))
-        lines.extend(f"    {line}" for line in span_lines.get(staff, []))
+        ordered: list[str] = (
+            band_lines.get(staff, []) + span_lines.get(staff, [])
+            if staff == 1 else
+            span_lines.get(staff, []) + band_lines.get(staff, [])
+        )
+        lines.extend(f"    {line}" for line in ordered)
     lines.append("  >>")
     return lines

@@ -9,6 +9,7 @@ ASCII-canonical (definitions.md S6); the sink upgrades accidentals to glyphs.
 """
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 # The six ontology layers (ontology.md). A channel per layer, never a merged
 # alphabet: a boundary event and a span may co-incide at one bar.
@@ -84,8 +85,33 @@ class Span:
 
 
 @dataclass(frozen=True)
+class Band:
+    """A PIECE-anchored labelled range -- the THIRD annotation shape (S5a).
+
+    A `Mark` is a point at a barline and a `Span` is voice-anchored; the tonal
+    journey and the harmonic grid are neither. A key area has EXTENT (a `Mod`
+    mark states only where it changes, never how long it holds), and a chord
+    slot may be shorter than a bar and belongs to no single voice. So a band
+    carries the grid's own window in whole-note units rather than a bar index --
+    the same coordinates `HarmonicSlot` uses, never re-derived from bars."""
+    start: Fraction   # absolute onset, whole-note units (HarmonicSlot.start)
+    end:   Fraction   # exclusive
+    text:  str        # ASCII-canonical; the sink upgrades accidentals to glyphs
+
+    def __post_init__(self) -> None:
+        assert self.start >= 0, f"Band starts at {self.start}, before the piece"
+        assert self.start < self.end, f"Band [{self.start}, {self.end}) is empty"
+        assert self.text, "Band carries empty text"
+
+
+@dataclass(frozen=True)
 class Annotation:
-    """The whole annotation: the header plus the two running views."""
+    """The whole annotation: the header plus the running views."""
     header:   PlanHeader
     marks:    tuple[Mark, ...]        # sorted by (bar, layer)
     spans:    tuple[Span, ...]        # sorted by (voice, start_bar, layer)
+    # The two piece-anchored band lines (S5a), ascending and gap-free. Defaulted
+    # so an annotation built without a grid (a fixture) stays constructible; the
+    # real builder always fills both.
+    keys:     tuple[Band, ...] = ()   # the tonal journey, one band per key area
+    chords:   tuple[Band, ...] = ()   # the harmonic grid, one band per slot
