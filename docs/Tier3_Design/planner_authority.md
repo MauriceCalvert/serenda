@@ -513,6 +513,57 @@ falls out of that routing rather than being its own step → representation `(de
 vocabulary and draw → placement. The root ceiling's expensive half moves later, and the first audible
 chromaticism arrives off an already-mined, already-promoted table.
 
+#### 10.3d The discriminator, and `dim7` — worked BEFORE the producer was written
+
+The producer of declared alterations needs a rule. The candidate: *compare each chord tone against
+the diatonic pitch at its own position in the tertian stack*. Worked over all eight qualities on all
+seven diatonic roots in C major — 56 combinations — **`dim7` is the only quality that breaks it**:
+
+```
+dim7 on I in C   stack [0, 3, 6, 9]   offsets [0, -1, -1, -2]
+dim7 on IV in C  stack [5, 8, 11, 2]  offsets [0, -1, -1, -2]
+```
+
+Its seventh is **doubly** flattened, and `alteration` in `{-1, 0}` cannot express that. Every other
+quality-and-degree pair stays inside a single semitone (54 of 56).
+
+**But the channel is keyed on NATURALS, not on stack positions, and under that reading the problem
+disappears.** In both breaking cases the doubly-flattened seventh lands on a pitch class that is
+already **diatonic** — A in C for `dim7` on I, D for `dim7` on IV — so `alterations_from_chord` skips
+it at `if pc in scale: continue` and it needs no declaration at all. The chord files cleanly as two
+single lowerings.
+
+**So the producer is keyed on naturals, and the `{-1, 0}` model survives.** Recorded because the two
+readings genuinely disagree here and only one fits what was built; a producer written against stack
+positions would have hit an unpredicted assertion on the first `dim7` the draw produced.
+
+**The known limitation, stated rather than discovered later:** that seventh is spelled as its
+diatonic natural (A in C) where the notationally correct form is B-double-flat. Enharmonically right,
+notationally wrong, and beyond a model whose alteration alphabet is one semitone. It is not a blocker
+— `dim7` is 0.0002 of the mined marginal, the rarest quality in the table by three orders of
+magnitude — and it is the kind of thing that should be found in a spec rather than in an engraving.
+
+#### 10.3e Two scope corrections to the sections above
+
+**"Irreducible" is scoped, and a reader will over-read it.** §10.3b says the raised/lowered ambiguity
+is irreducible and *"a chord cannot be asked what its author meant"*. That is true **of `chord_pcs`
+alone** — and it is precisely why the declaration must flow from the planner. It is **not** true given
+`quality` and `root_degree`, which is exactly what §10.3d's discriminator exploits. **Irreducible from
+the sounding pitch classes; resolvable from the drawn quality — which is why the producer belongs at
+the draw and nowhere downstream.** The two statements are not in tension, but "irreducible" reads as
+"impossible" and would stop the next reader building the thing that resolves it.
+
+**The pattern worth naming, from §10.3c's result.** The "declare both sides" work was deferred here as
+follow-on hygiene, and it turned out to be the **prerequisite for the cheapest feature available**.
+That inverts the usual instinct:
+
+> **Deferred hygiene is not low-value; it is unvalued until something needs to consume it.** The
+> repair nobody would fund on its own arrives as a by-product of the feature that needs it.
+
+Worth carrying beyond this document: the campaign has three deferred tidy-ups on its outstanding list
+(items 1, 2 and 12), and the question to ask of each is not *"is it worth doing"* but *"what would
+have to be built for it to become the cheap path"*.
+
 ### 10.4 The six questions, answered
 
 **Q1 · Representation.** `degree: int` in 1..7 admits no alteration. **Checked, and the numeral
@@ -727,3 +778,76 @@ same commit.
 therefore a step-9 question alongside `src/surface/` and `src/grammar/`, **not a wiring target for
 this work**. Recorded here so nobody spends a day discovering it independently. Read it for
 vocabulary if useful; do not plan to call it.
+
+---
+
+## 11 · HANDOFF — what the next session needs, and what it must not re-derive
+
+Written at the clean seam after the channel, the quality-route analysis and the oracle
+(`b3b1f2f4`, `432f2e63`, `6ab78bb0`). Everything above is analysis; this is the working brief.
+
+### 11.1 The state, in one paragraph
+
+The lowered alteration channel exists and is **inert** — wired end to end, byte-identical on all
+seven genres, because nothing declares a lowering yet. The chromaticism oracle exists and **already
+reports the defect**: Bach's band is `distinct_pcs 9 .. 12 .. 12`, the post-P1a prelude scores **8**.
+Nothing else in the ceiling is built.
+
+### 11.2 The next unit of work, and it is ONE unit
+
+**The both-sides producer plus the quality route. Do not split them** — the producer with no consumer
+is untestable beyond fixtures, and the route without the producer misfiles 75.9% of what it adds
+(§10.3c's table). Together they are provable, and they deliver the first audible chromaticism this
+engine has had.
+
+1. **The producer.** For a drawn chord, declare which naturals it raises and which it lowers, from
+   `quality` and `root_degree` (§10.3d: keyed on NATURALS, never on stack positions — that is what
+   makes `dim7` fit). Feed both sets to `alterations_from_chord`, which today receives neither.
+2. **The route.** `device_schedule_model` passes no `quality=` into `plan_harmonic_grid`, and the two
+   sites that do are unreachable (§10.3c). Route it — and `iv` in major falls out, because it is a
+   quality on a diatonic root and not a separate step.
+3. **The by-product.** With every caller declaring both sides, `alterations_from_chord` can *validate*
+   instead of inferring, and an undeclared alteration becomes rejectable — §10.3b's "full repair",
+   arriving free rather than as hygiene nobody would fund.
+
+### 11.3 The gates, and the one that stops being available
+
+- **Byte identity holds for the four dances, the invention and the canon** — none of them draws a
+  quality. **It stops being available for the prelude the moment the route lands**, and that
+  threshold is exactly where this session stopped.
+- **`distinct_pcs` is what replaces it.** The prelude is at 8; Bach is 9..12..12. It should move.
+  *Necessary and not sufficient* — measured, not cautionary: prelude/C/1003 sat inside Bach on every
+  measure and Bob called it inert.
+- **`chord_not_stated` should move too**, and its residual must sit inside the measured drop set
+  (`vm_migration.md` §1.6). Do not drive it to zero — the checker is stricter than Bach on four-note
+  chords.
+- **Bob is available and is the right gate here.** The standing no-ear rule is about the OPERATOR's
+  ear, not Bob's. The operator has ruled he would rather wait for something decent than hear
+  something early, so **do not run Bob when it first works — run him when you believe it is good.**
+
+### 11.4 What must NOT be re-derived
+
+1. **`raised_from_chord`'s rejection set was provably empty.** The diatonic step pattern 2,2,1,2,2,2,1
+   makes every chromatic pc a semitone above a diatonic one, in every key and every mode. Do not
+   write a reject fixture for that assert; §10.3b carries the proof and a check that pins it.
+2. **A chromatic RATE is not computable on a render.** `local_key` does not survive to the `.note`
+   file. `distinct_pcs` is the measure; 7.45% stays the corpus target for the planner's draw and is
+   not something any render can be scored against.
+3. **`src/chromatic/` is not a wiring target** (§10.9) — orphaned, PROPOSAL status, its genre culled.
+4. **The quality draw is unreachable, not merely unused**: no genre declares `form: figuration`.
+5. **`dim7`'s doubly-flattened seventh is handled, and its spelling limitation is known** (§10.3d).
+6. **`iv` in major is not an independent step** — claimed, refuted and withdrawn (§10.8).
+
+### 11.5 The two open judgements the next session inherits
+
+**Placement (§10.5) is the first step whose correctness no mechanical gate can see.** Byte identity is
+gone by then, `distinct_pcs` counts pitch classes and cannot tell shaped chromaticism from scattered
+chromaticism, and the boredom dashboard is necessary-not-sufficient. **Bob is the gate, and his brief
+should name what to listen for**: chromaticism arriving at departures and cadences rather than
+sprinkled evenly, and an opening that stays diatonic — decile-1 lift 0.52, the strongest effect in
+the placement data.
+
+**P3 is likely required at the operator's raised bar** and is still parked with no route
+(`vm_implementation.md` §4a). Of Chaz's four causes, P1a fixed complaint 2, the ceiling addresses 3
+and part of 1, and **complaint 4 is P3's alone.** It needs an operator ruling and an analysis-side
+measurement; re-put it when the ceiling lands and complaint 4 can be re-heard.
