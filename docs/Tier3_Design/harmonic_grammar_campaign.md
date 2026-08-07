@@ -42,7 +42,7 @@ behind it.
 
 **What blocks the gate is one operator ruling, not a build.** Stage 0 is *"blocked on one operator
 ruling (#0252 rule 1 vs rule 2)"*, under the hard ordering that
-[#0261](../../workflow/findings/0261-interpret-occasion-splits-compound-work-genres.md) lands
+[#0261](../../workflow/findings/archive/0261-interpret-occasion-splits-compound-work-genres.md) lands
 **before** #0252's rule 2. Until that ruling exists no amount of pipeline work opens this
 campaign; once it exists, Stage 0 plus the single rebuild is the entire wait.
 
@@ -278,14 +278,14 @@ measures against, and one operator ruling gates both.
 because two independent routes to one conclusion is the strongest evidence either produces. The
 2026-08-02 harness stock-take found the harness *re-derives by heuristic what the corpus already
 states, then presents the derivation as ground truth*
-([#0258](../../workflow/findings/0258-tier2-layers-are-gated-then-never-read.md): 359,829 rows of
+([#0258](../../workflow/findings/archive/0258-tier2-layers-are-gated-then-never-read.md): 359,829 rows of
 Tier-1/Tier-2 fact about 77 movements, of which the engine reads ONE). Specifically:
 
-* [#0255](../../workflow/findings/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md)
+* [#0255](../../workflow/findings/archive/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md)
   — 1,178 of 1,230 movements carry a catalogue-authority key and every one reaches the agent as
   `?` under "the inferred key is NOISE". That is the same wound as `tKeyArea`'s 0.4 ceiling, seen
   at the reader rather than at the store.
-* [#0257](../../workflow/findings/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md)
+* [#0257](../../workflow/findings/archive/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md)
   — the cadence flag fires on 56% of windows and 25x more often in 3/2 than 3/8. Row A1 below is
   the same requirement stated as a gate.
 
@@ -347,7 +347,7 @@ recorded as such.
 
 | # | verdict |
 |---|---|
-| **A1** | **The gate as written is a TAUTOLOGY and must be rewritten.** `is_final = 1` is emitted UNCONDITIONALLY — 1,221 of 1,221 movements carry exactly one, and it is a *certified invariant* (D017) enforced by `certify_harmony.py`, not a detection. So "fires on >= 90% of preludes" reads 98.4% and measures nothing. Strip the free final and **interior coverage is 58.7%** (74/126), with 52 preludes at zero. Worse, firing is governed by TEXTURE not phrase: the interior test wants a bass note >= 5x the movement's median duration, which in a figuration prelude is constant for the whole piece — 26 of the 27 preludes whose bass never reaches 5x have ZERO interior cadences, while BWV 846 sits at 16x and gets 44 in 35 bars. Same defect class as [#0257](../../workflow/findings/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md), one layer down. **Restate the gate as an interior-close rate band.** |
+| **A1** | **The gate as written is a TAUTOLOGY and must be rewritten.** `is_final = 1` is emitted UNCONDITIONALLY — 1,221 of 1,221 movements carry exactly one, and it is a *certified invariant* (D017) enforced by `certify_harmony.py`, not a detection. So "fires on >= 90% of preludes" reads 98.4% and measures nothing. Strip the free final and **interior coverage is 58.7%** (74/126), with 52 preludes at zero. Worse, firing is governed by TEXTURE not phrase: the interior test wants a bass note >= 5x the movement's median duration, which in a figuration prelude is constant for the whole piece — 26 of the 27 preludes whose bass never reaches 5x have ZERO interior cadences, while BWV 846 sits at 16x and gets 44 in 35 bars. Same defect class as [#0257](../../workflow/findings/archive/0257-cadence-arrest-flag-is-metre-blind-and-fires-on-56-percent.md), one layer down. **Restate the gate as an interior-close rate band.** |
 | **A2** | **DECIDED WITHOUT BUILDING THE LABELLER — express the filler as raw root intervals, not functions.** The gate fails 4.7x over (`other` = 23.685%, and there is *no* subsetting that reaches 0.05), and the column is not repairable by re-labelling: 68% of `other` is a chord-IDENTIFICATION artefact — 51.21% of harmony rows rest on a bare two-pitch-class dyad, and 29.4% of `other` is `augmented`, a chord Bach does not write, from a transposition-DEPENDENT tie-break. Only 33.5% of PACs read D->T. And the transition matrix reproduces the marginal (D->T 55.6% against a 55.7% marginal), so **the column carries no sequential information at all** — a grammar mined from it would encode the labeller's failure modes. Root motion needs nothing that does not already exist. This closes the row per section 0's rule: an analysis item whose decision can be made without building it does not get built. **RE-RUN 2026-08-05 against the beat-aligned column (§5.9): the DECISION stands, its RATIONALE does not.** `augmented` is extinct (0 rows), the artefact premise is dead (tie fingerprints *anti*-enriched, 27.2% of `other` at confidence 1.0), and the column carries real sequential information (D->T lift 1.675, MI 0.102 bits). `other` = 12.24% — still 2.4x the gate, but now an enumerable rule-coverage gap. The column is PROMOTED to conditioning/validation. |
 | **A3** | **Answered on its robust half, which is actionable; one clause held.** The campaign's own tables reproduce (max bucket delta 0.002). What replaces the cycle: **P(step\|step) = 0.474 against P(fifth\|fifth) = 0.239** — a step fabric is self-sustaining in Bach and a fifth fabric is not; **0.569 of step->step REVERSES direction** (a neighbour, not a walk) and 0.557 of fifth->fifth likewise, which IS the mechanism behind his 1.39-bar mean chain; and **prolongation is first-class** (`same` 0.147, `0,0` the commonest bigram). HELD: "reserve the fifth for cadences" rests on a 1.43x that falls to **1.11x** once the cadence-flooded movements are dropped — on the clean subset the cadence marker is THIRD (1.51x) and SAME (1.45x). So A1 is load-bearing for the fifth rule, and the skeleton is built on step-fabric + prolongation, which survive every sensitivity run. **REFUSED 2026-08-05 (§5.23):** the transition table carries no sequential information for three of four classes against a composition-preserving null (only `third` clears, lift 1.47, p = 0.0004); the shipped step reversal 0.569 is on the WRONG side of chance (corpus 0.4658 [0.4404, 0.4929]) and 0.557 is excluded by 0.5052 [0.4803, 0.5299]; the shipped third 0.500 is CORRECT and confirmed; `same` 0.147 moves to ≈.185 and is not a root motion at all. Only `ROOT_MOTION_TARGET` is adopted, at ≈.185/.285/.205/.289/.036. |
 | **A4** | **ANSWERED: NO. Harmonic rhythm stays fixed — do not build the axis.** Once the labelling artefact is removed it is ~1 chord per bar in EVERY genre (WTC 1.61 roots/bar at a 1/4 threshold, calibrating to ~1.1 against BWV 846's known 1.00); the genre spread collapses from 3.2x to 1.35x **and inverts**, which proves the raw spread was note density; and there is no end-of-piece acceleration anywhere (ratio 0.986). The engine's existing one-chord-per-bar is CORRECT. The one cheap refinement the data supports is a second chord in the bar ~43% of the time — a two-state choice, not an axis. ~~**Row closes.**~~ **RE-OPENED and corrected 2026-08-03, when it was mined in order to BUILD it — see §5.3.** The "1.61 roots/bar" and the "~43%" are two different readings of the column (1.61 needs raw spans and gives 33.4% two-or-more; 43% needs root-coalescing and gives 1.76). The 43% is a knife-edge on one predicate, is governed by METRE (2/2 0.105 .. 9/8 0.890) rather than texture, and is POOLED — per-movement p10 0.107 to p90 0.868 — so "a two-state choice" does not survive as an authoring model. The chord lands on the next BEAT, not the midpoint. And it is LESS likely over a repeated root (0.388 vs 0.423), which kills the use §5.2 proposed for it. |
@@ -955,7 +955,7 @@ rows, three directions, one layer.
 * Context is needed and is only partly available. The local key would disambiguate a dyad, but
   `tKeyArea` is unusable (§2.2: confidence max 0.4 corpus-wide, 78% at <= 0.1). What IS available
   is the **catalogue home key**, carried by 1,178 of 1,230 movements
-  ([#0255](../../workflow/findings/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md)).
+  ([#0255](../../workflow/findings/archive/0255-harness-never-selects-the-movement-key-then-calls-it-noise.md)).
   A repair that assumes a working key-area layer would be building on the same sand.
 * Ties must stop being resolved by iteration order. A sparse set is genuinely under-determined;
   the honest answer is a **withheld or low-confidence** label, which the Tier-2 contract already

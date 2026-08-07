@@ -564,7 +564,7 @@ as the record.
    features are scoped to keyboard work-sets. Keep one superset table, but the *voice model*
    is the real decision. *Recommend: one superset, work-set-declared voice roles.*
 
-   > **CORRECTED 2026-08-02 ([#0256](../../workflow/findings/0256-rh-lh-split-ranks-by-busyness-so-the-bass-is-discarded.md)).**
+   > **CORRECTED 2026-08-02 ([#0256](../../workflow/findings/archive/0256-rh-lh-split-ranks-by-busyness-so-the-bass-is-discarded.md)).**
    > The paragraph above declares the CONSORT the failing case and treats 2-hand keyboard as
    > the case that works. **It asserts the opposite of what is measured.** The split ranked
    > by BUSYNESS and only ordered the resulting pair by pitch; on a keyboard texture the bass

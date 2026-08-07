@@ -1410,7 +1410,7 @@ section reads it from there.
 
 **This is a judgement about what "the close" means, and §17 carries it for the operator**: the spec
 takes the measurement's own definition literally (departure excludes the resolution bar) because that is
-what the 752-movement figures were computed against. Folding the resolution into `ClosePlan.bars`
+what the 433-movement figures were computed against. Folding the resolution into `ClosePlan.bars`
 instead would shorten every piece by one bar and make the drawn distribution mean something the
 measurement did not measure.
 
@@ -1482,14 +1482,14 @@ loudly if either constant moves.
 
 ### 5.3 The drawn length
 
-**Free per-piece draw, conditioned on nothing.** Measured over 752 movements with a resolvable final
-cadence: nothing predicts it — total bars Spearman -0.044, key areas +0.008, density -0.100, note
-count +0.043 — and it is not a proportion: close-as-share-of-piece against total bars is
+**Free per-piece draw, conditioned on nothing.** Measured over 433 movements selected by the #0283
+criterion: nothing predicts it — total bars Spearman -0.044, key areas +0.008, density -0.100, note
+count -0.107 — and it is not a proportion: close-as-share-of-piece against total bars is
 rho = -0.859 -- but that figure is an ARTEFACT (`share = close / bars` correlated against `bars`)
 and sits inside its own shuffle null; the kill on a percentage reserve is the INDEPENDENCE above,
 not this. See `planner_authority_measurements.md` S2.
 
-Empirical quantiles, not a fitted curve (R4b): p10 = 1 and 42% of the mass at 1 mean a Beta or a
+Empirical quantiles, not a fitted curve (R4b): p10 = 1 and 62% of the mass at 1 mean a Beta or a
 copula is wrong at the low end.
 
 ```python
@@ -1538,9 +1538,9 @@ def plan_close_length(*, seed: int, shape: CloseShape) -> ClosePlan:
    own `__post_init__`, so it cannot be bypassed by another construction site.
 
 **`CloseShape` is a CORPUS-WIDE file, not a slice artefact, and that is what keeps steps 2 and 3
-independent of step 4.** The close-length measurement is over 752 movements across 22 genres, genre
+independent of step 4.** The close-length measurement is over 433 movements across 22 genres, genre
 "barely moves it" (medians 1.0 to 3.0), and nothing predicts it — so there is nothing per-slice to
-mine, and asserting a 752-movement mass against a 31-movement slice file would be arithmetically
+mine, and asserting a 433-movement mass against a 31-movement slice file would be arithmetically
 unsatisfiable. It lives in its own file with its own population stamp:
 
 ```python
@@ -1548,7 +1548,7 @@ unsatisfiable. It lives in its own file with its own population stamp:
 @dataclass(frozen=True)
 class CloseShape:
     """The corpus-wide close: how long it is, and what sounds over the dominant bass."""
-    population:      int                              # 752
+    population:      int                              # 433
     corpus:          CorpusStampFields                # the same three-key structural check as S6.2
     length_cdf:      tuple[tuple[int, float], ...]    # (bars, cumulative), ascending, last == 1
     dominant_upper:  tuple[tuple[str, float], ...]    # (interval name, mass), sums to 1
@@ -1560,7 +1560,7 @@ def parse_close_shape(*, data: object, source: str) -> CloseShape:
 `CLOSE_SHAPE_PATH = Path(__file__).resolve().parents[2] / "data" / "grammars" / "close_shape.yaml"`.
 The pure/impure split is the house idiom, and both functions are keyword-only (L020).
 
-`parse_close_shape` asserts the mined CDF reproduces every published statistic of the 752-movement
+`parse_close_shape` asserts the mined CDF reproduces every published statistic of the 433-movement
 population — the file's own falsifiability gate, checked against its own `population`, never against a
 slice's:
 
@@ -1611,30 +1611,31 @@ numbers here would fail the assertion on the first load.
 ```yaml
 # data/grammars/close_shape.yaml
 # The corpus-wide close. Regenerable: python tools/mine_close_shape.py
-# NOT a slice measurement: 752 movements across 22 genres, and genre barely moves it
+# NOT a slice measurement: 433 movements across 22 genres, and genre barely moves it
 # (medians 1.0 to 3.0). Nothing predicts the length -- total bars rho -0.044, key areas
-# +0.007, density +0.019, note count +0.043 -- and it is NOT a proportion: close-as-share
+# +0.008, density -0.100, note count -0.107 -- and it is NOT a proportion: close-as-share
 # against total bars is rho = -0.859 -- an ARTEFACT that sits inside its own shuffle null,
 # NOT the kill. The kill is the independence above: a proportional reserve would scale
 # something that does not scale.
-population: 752
+population: 433
 corpus:
   schema:      canonical
   db_label:    canonical.db
   derivations: [decorate@2.0.0@2026-08-03T17:58:17, load@2.0.0@2026-08-03T17:58:17, pin@2.0.0@2026-08-03T17:58:17, quantise@2.0.0@2026-08-03T17:58:17, select@2.0.0@2026-08-03T17:58:17]
-length_cdf:                 # (bars, cumulative); the mine emits every value 1..22
-  - [1, 0.4229]             # 318 of 752
-  - [2, 0.6629]
-  - [3, 0.8029]
-  # ... through [22, 1.0000]
-dominant_upper:             # the interval sounding over the dominant bass at the close;
-                            # 185 two-voice closes. The engine is 5 of 5 on unison/octave
-                            # against a measured 0.065, which is what this distribution fixes.
-  - [dissonant_fourth, 0.357]
-  - [fifth,            0.162]
-  - [major_sixth,      0.097]
-  - [major_third,      0.097]
-  - [minor_sixth,      0.086]
+length_cdf:                 # (bars, cumulative); the mine emits every observed value 1..15
+  - [1, 0.6236]             # 270 of 433
+  - [2, 0.8222]
+  - [3, 0.9400]
+  # ... [4, 0.9700], [5, 0.9908], [6, 0.9977], then the lone outlier [15, 1.0000] -- #0288
+dominant_upper:             # the interval sounding over the dominant bass at the close.
+                            # A SEPARATE, NARROWER population: 68 of the 78 two-voice closes
+                            # yielded a nameable interval; these masses are shares of THAT 68,
+                            # not of `population`. Do not read the two as one number.
+  - [fifth,               0.3090]   # 21 of 68
+  - [minor_seventh,       0.1618]   # 11 of 68
+  - [major_third,         0.1176]   # 8 of 68
+  - [minor_sixth,         0.1029]   # 7 of 68
+  - [unison_octave,       0.0882]   # 6 of 68
   - [unison_octave,    0.065]
   - [minor_third,      0.068]   # the residual 0.136, split by the mine across the
   - [minor_seventh,    0.068]   # remaining attested intervals rather than left unnamed:
@@ -3465,7 +3466,7 @@ movements:
 
 # NOTE there is no `close_length` span here. The close-length CDF is corpus-wide and lives
 # in data/grammars/close_shape.yaml (S5.3): its statistics are asserted against a
-# population of 752, and with 31 movements every achievable mass is a multiple of 1/31, so
+# population of 433, and with 31 movements every achievable mass is a multiple of 1/31, so
 # a per-slice file could never satisfy them. Rule 1's exact key set rejects the span so a
 # stale copy cannot creep back.
 
@@ -3596,7 +3597,7 @@ Structural constraints for this file, which moved off `planner_axes` with the sp
 - `length_cdf` must be ascending in both elements and its last cumulative must be `1`
 - `dominant_upper`'s masses must sum to `1` within `RATE_SUM_TOLERANCE`, and every name must be a
   `CLOSE_INTERVAL`
-- `population` must be `752`, and the §5.3 statistics are asserted against it — never against a
+- `population` must be `433`, and the §5.3 statistics are asserted against it — never against a
   slice's `meta.population`
 
 ### data/grammars/genre_length.yaml
@@ -4485,7 +4486,12 @@ where.
     in this spec is affected: no module it introduces carries a genre name (`genre_length.py` names
     the concept, not a genre). *Triage: two findings, both their own sessions; step 2 neither waits
     for them nor pretends the names are stable.*
-19. **The 752-movement close population has no recorded selection criterion — finding #0283.** §2 of
+19. **RESOLVED 2026-08-07 — #0283 closed `implemented`.** The criterion was authored and recorded
+    ahead of the mine, the distribution was re-derived to a population of **433**, `dominant_upper`
+    was authored over its own 68 two-voice closes, and the artefact is promoted with a load-time
+    gate that rejects a re-mine against a different population. The item is kept below as the
+    record of what was wrong, and its numbers are historical — read §5.3 for the live ones.
+    ~~**The 752-movement close population has no recorded selection criterion.**~~ §2 of
     `planner_authority_measurements.md` reports the close-length distribution over "752 movements with
     a **resolvable** final cadence" and never defines *resolvable*; the word appears twice in the tree
     and both are the claim itself. No filter over `canonical.db` reaches 752 (`is_final` gives 1221;

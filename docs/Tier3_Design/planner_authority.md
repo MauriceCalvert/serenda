@@ -184,8 +184,8 @@ departure from home — has a median of **2 bars** and 42% of movements close in
 textural taper begins 2–4 bars out, in music that is still harmonically at home. Both belong to the
 close engine.
 
-**Its length is a free per-piece draw.** Measured over 752 movements: nothing predicts it. Not
-total bars (ρ −0.044), not key areas (ρ +0.008), not density, not note count. **And it is not a
+**Its length is a free per-piece draw.** Measured over 433 movements (the #0283 criterion): nothing
+predicts it. Not total bars (ρ −0.044), not key areas (ρ +0.008), not density, not note count. **And it is not a
 proportion** — though NOT because of the share correlation, which is an artefact of dividing by
 the variable it is then correlated against (ρ = −0.859, inside its own shuffle null). The reason is
 the independence above: a proportional reserve would scale something that does not scale. Longer
