@@ -101,7 +101,16 @@ def recurrence_histogram(found: list[Recall]) -> dict[int, int]:
 
 def recurrent_share(found: list[Recall], bars: int) -> float:
     """Share of bars taking part in at least one recall, literal or transposed. A piece
-    that is largely itself repeated scores high however its repeats are spaced."""
+    that is largely itself repeated scores high however its repeats are spaced.
+
+    **DO NOT READ A LOW NUMBER AS HEALTH.** Measured 2026-08-07 (vm_migration.md S6a):
+    prelude/C/1003 scored 0.209 -- comfortably inside Bach's 0 .. 0.686 band -- and a blind
+    ear called it *"one figure, ninety-six times ... not a phrase, a wheel"*. **Bach repeats
+    bars MORE than we do.** What differs is that his repeats are material and ours are a
+    wheel, and this measure counts recurrence without weighing it. Inside the band is
+    necessary and not sufficient; that is now measured on real output, not inferred from the
+    `random_walk` mutant that predicted it.
+    """
     assert bars > 0, f"recurrent_share: a piece has no bars ({bars!r})"
     touched = {b for r in found for b in (r.bar_a, r.bar_b)}
     return round(len(touched) / bars, 4)

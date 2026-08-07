@@ -373,6 +373,22 @@ difference between a tidy engine and 1,863 deleted lines:
 **Recommendation: (a) now, (b) only if the ear asks.** Under (a) the payload is the budget-family
 stack (2,514) plus the orphans (5,371) — 68% of the package — without touching auditioned music.
 
+**THE EAR HAS NOW ASKED, AND THE ANSWER IS NOT (b) — 2026-08-07, S6a.** Bob called the surface NOT
+FIT, so the trigger this recommendation named has fired. But Chaz attributed the four complaints and
+**none is the spun engine's note-making**:
+
+| complaint | owner | does (b) touch it? |
+|---|---|---|
+| one figure, 96x | the cell DRAW, `device_schedule_model.py:182` — one per piece | **partly**: (b) could vary currency/contour per run, but not the CELL, which it does not touch |
+| rigid 2+1 grid | `spun_elaboration._RELIEF_PERIOD = 3`, keyed on absolute bar index | **no** |
+| one event, dropped | the period-3 phase lock between `device_isa` and `spun_elaboration` | **no** |
+| no modulation | `D.modulate`-only key motion + a degree-only root vocabulary | **no** |
+
+**Taking (b) would delete 1,863 lines of ear-approved engine and leave three of four complaints
+standing.** So the ear asking is not sufficient to trigger (b): the ear's complaint has to be
+attributable TO the thing (b) replaces, and it is not. **(a) stands**, and the work Bob's verdict
+actually calls for is upstream of the realizer entirely.
+
 ### 5.2 The dance melody is not a figure, and no primitive makes one — DEFERRED (the reason for the ruling)
 
 `_REALIZERS` holds `broken_chord`, `scale`, `hold`, `oscillate`. All four realise a **harmonic slot**
@@ -648,6 +664,85 @@ empties it of everything else.
 
 ---
 
+## 6a · THE AUDITION, 2026-08-07 — Bob's verdict and Chaz's attribution
+
+**The state of the art after T9a, and the campaign's most important measurement.** Recorded here
+rather than in the task file because it outlives the task: it says what the surface actually is,
+what causes it, and what the S5.1 fork can and cannot fix.
+
+### 6a.1 What was heard
+
+`prelude/C/1003`, `form: device_schedule`, `realizer: vm`, VM-dispatched body. **Chosen because it
+was the ONLY one of nine seeds fully inside Bach's band** -- `notes_per_bar` is out on 6 of 9 (too
+sparse), `ambitus_spread` on 5 of 9 (too wide). That is selection, not quality, and the other eight
+are worse by the instrument.
+
+**Bob, blind, on the best available seed: NOT FIT.** *"One figure, ninety-six times, in a key it
+never leaves ... It is not a phrase, it is a wheel ... a good ending cannot retroactively give a
+middle a reason to exist."* Eight distinct bars carry twenty-four bars of running material; the
+2+1 grid never breaks from bar 1 to 27; two accidentals in 755 notes.
+
+### 6a.2 Chaz's attribution -- NONE of it is the spun engine's note-making
+
+| Bob's complaint | owner | site | mechanism |
+|---|---|---|---|
+| "one figure, ninety-six times" | the cell **DRAW** | `device_schedule_model.py:182`, reused 239-246 | ONE `draw_cell` per piece, handed to every device block. The tiling varied (rotation anchors, re-seating); the family varied (`spun_dialogue` -> `spun_parallel` -> `spun_gesture`). The cell never did. |
+| "a rigid 2+1 grid, no elision" | the **realizer's elaboration** | `spun_elaboration.py:14,28` `_RELIEF_PERIOD = 3` | Augments the cell on every bar whose ABSOLUTE index is a multiple of 3. A pure function of position: no phrase, harmony, device seam or RNG reaches it. |
+| "one structural event, dropped" | a **PHASE LOCK** between two packages | `device_isa.py:190` x `spun_elaboration.py:14` | The trade swaps **18 times** in bars 1-32, and every bass-led turn lands on a bar = 0 mod 3 -- always the thinned bar. **The bass never receives the running figure.** The lock breaks only at `press_bar` 28, which is why bars 29/31 are the only two bars where the lower voice runs 16 semiquavers. |
+| "two accidentals in 755 notes" | **geometry + planner vocabulary** | `device_schedule_geometry.py:162-177`; `harmonic_grammar.py:147,309` | Keys move ONLY at a `D.modulate` block, sized 2 bars by the mined `span_bars`. And the body's root vocabulary is `range(1, 8)` -- scale degrees only, so **no chromatic degree is representable at all**: no mixture, no applied chord, no tonicisation. |
+
+### 6a.3 Three findings that outrank the table
+
+**1 · `expands: {F.subject: 100}` -- the VM's runner table is unreachable BY DATA.** Every spin
+device in `base_recipes.yaml` declares a degenerate distribution. So `F.arpeggio`, `F.scale`,
+`F.trill` and `oscillate` -- the four primitives `_REALIZERS` binds, everything T3's chord-derived
+ladder feeds -- **cannot be selected anywhere except `D.pedal` and `D.close`**. T9 widened coverage
+to a device whose grammar says "always delegate", which is why T9a came out byte-identical at the
+DATA level as well as the D2 level. **The migration has moved the dispatch; the note-making the VM
+was built for is still dark, and a grammar edit reaches it where an engine change does not.**
+
+**2 · The phase lock was checked -- against the wrong constant.** `_bass_led_bars` was engineered to
+keep the role period **coprime to `PEER_RHYTHM_CYCLE_BARS = 7`**. Nobody checked it against
+`_RELIEF_PERIOD = 3`, and the trade's 2:1 swap ratio gives role period exactly 3. Two
+independently-authored period-3 constants, in different packages, silently in phase. **A near-miss
+that WAS checked, against the wrong neighbour**, is the class named review gates exist for.
+
+**3 · `span_bars: {D.trade: 32}` takes 74% of a 43-bar piece**, against `base_recipes`' authored 4.
+The walk drew five devices and one constant squashed four of them into 11 bars -- **the data, not
+the walk and not R** (Chaz explicit). **Connect this to #0293:** the mine measured `D.trade` as the
+GROUND, the residual, and #0293 established that only `currency` carries corpus signal. So the
+constant flattening this piece is very likely measuring `figure_shapes.classify`, not Bach. **This
+is #0293's hazard landing on real output.**
+
+### 6a.4 What this does to the S5.1 fork
+
+**Fork (b) -- re-realising the cell in the VM -- touches complaint 1 only, and only partly.** It
+could resolve currency and contour per run from the mined distributions, but the CELL is drawn once
+per piece by `device_schedule_model`, which fork (b) does not touch. The 2+1 grid, the phase lock
+and the diatonic ceiling all survive it.
+
+**So deleting 1,863 lines of ear-approved spun engine would leave three of Bob's four complaints
+standing.** That is CLAUDE.md's *Designing* rule answered with evidence rather than argument: state
+what the goal requires that the proposed approach does not address.
+
+### 6a.5 The instrument's own limit, measured
+
+**T0b's dashboard passed this piece on every measure and Bob called it inert.** `shape_ratio` 0.902,
+`recurrent_bars` 0.209, harmonic vocabulary and change all inside Bach's band.
+
+That is not a contradiction to explain away -- it is **inside Bach's band is NECESSARY AND NOT
+SUFFICIENT, measured on real output** rather than inferred from a synthetic mutant. T0b's own
+`check_random_walk_is_structurally_indistinguishable` fixture predicted exactly this.
+
+**And the sharpest reading is of `recurrent_bars`: Bach repeats bars MORE than we do** (his p90 is
+0.686 against our 0.209). What differs is that his repeats are material and ours are a wheel. **The
+measure counts recurrence and cannot weigh it.** Nobody should read 0.209 as health.
+
+**What the dashboard did earn:** it made the ear's verdict ATTRIBUTABLE rather than a matter of
+taste. Without it the question would be whether Bob is too harsh.
+
+---
+
 ## 7 · Out of scope
 
 - **The VM's own internals.** `recipe_driven_realizer.md` §4-§8 and `line_engine_socket.md` own the
@@ -662,6 +757,28 @@ empties it of everything else.
 ---
 
 ## 8 · Outstanding issues found while writing this
+
+**The campaign's live outstanding list, as of 2026-08-07 (T9a).** Twelve items, each a recorded
+decision with a stated exit rather than debris. Items 1-8 below are this document's own; the
+campaign's are numbered separately in the task file's run blocks and summarised here:
+
+| # | item | exit |
+|---|---|---|
+| 1 | `FigurationSpec.continuous` — writer deleted at T1, two assert-readers alive | dies with its readers |
+| 2 | `validate_variation_invariants` — live re-export at `formal_planner.py:40` | dies with the re-export |
+| 3 | `src/surface/`'s arioso half is unreachable (its `arioso_plan` writer went at T1) | step 9 |
+| 4 | ~~`gesture_cell` has no writer~~ — **STRUCK at T9a**: the field is `spun_cell` and `device_isa.py:264` writes it on the live device_schedule path | closed |
+| 5 | Tier-3/4 design docs describe the pre-T2 module layout | T13 |
+| 6 | `brief_resolver_genre.py` is 8 statements over the M008 cap (pre-existing; T5 added 2) | its own tidy |
+| 7 | ingest half (b) unbuilt — LAYER 2 has no feed, `figure_mix` permanently `UNCHECKED` | corpus-side design |
+| 8 | the VM's `broken_chord` has no born-in-compass seat (S5.1 fork's (b) sibling) | after the extent fix is trusted |
+| 9 | several `analysis/` modules execute work at import (gesture proofs ran, wrote to `D:\Downloads`) | makes any import-based check unsafe |
+| 10 | `_OFF_RUNGS = (1, 2, 3)` — a literal rung count plus prose asserting intervals it no longer selects (D4) | the last unfixed instance of the D4 units class |
+| 11 | the `drone` companion emits two notes per bar (`drone_bar`'s `_DRONE_STRIKE`) against S9's one-note held case | needs a held companion distinct from the re-striking drone; unreachable today |
+| 12 | **`local_key` is stamped at each renderer's own TAIL**, so a new dispatch path silently forgets it | A007: one fact, as many stamps as tails. **Two occurrences** — T0's `realize_emit`, T9a's spun delegate. A third would justify the work |
+| 13 | **`device_schedule_texture.py:45`** upgrades a span to `spun_suspension` when a grid slot's numeral is `"V/V"` — but under a degree-only progression Chaz found **no producer of that numeral**. Medium confidence dead code; **not asserted** | its own check |
+
+
 
 Carried on the session's outstanding list per `way_of_working.md` § *When you find an issue*; none is
 a separate problem deserving its own session, so none is filed as a finding. Each is resolved at the

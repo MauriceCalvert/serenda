@@ -991,6 +991,10 @@ Report to #0293's session what T9 changed on the consumer side.
   measuring music and no other item on this list means anything.
 - The prelude's surface profile sits inside Bach's on the dashboard's measures — distinct bar-shapes,
   notes-per-bar variance, bar-recurrence — or the divergence is recorded and ruled on.
+  **NECESSARY AND NOT SUFFICIENT, measured 2026-08-07** (`vm_migration.md` S6a): prelude/C/1003 sat
+  inside Bach on *every* measure and Bob called it NOT FIT. Passing this line is not a musical
+  verdict and must never be reported as one; the ear remains the oracle and this makes its verdict
+  attributable, nothing more.
 - The prelude and the invention render entirely through `src/realizer/`, ear-approved.
 - `src/figuration/` does not exist.
 - `chord_not_stated` on the prelude has fallen and its residual is inside the measured drop set.
