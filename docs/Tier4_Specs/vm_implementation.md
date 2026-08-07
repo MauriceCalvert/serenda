@@ -613,6 +613,18 @@ harmony agreement is below its floors (§3.1); T0b's dashboard recorded as a dat
 
 - `realize_span._realize_bar` calls `companion_of(...)` from `realize_companion_table` instead of
   `drone_bar` directly. The companion name comes from the device recipe.
+
+  **Measured, and this is now the task's main musical payload** — `planner_authority_measurements.md`
+  §9, taken after T0's render when the operator's ear reported the pedal bass as *"2 D3 minims per
+  bar"*. In Bach's two-voice `D.pedal` spans the lower voice **MOVES 93.3%** of the time and holds
+  6.7%; its note values are quaver 39.6% / crotchet 31.1% / semiquaver 27.9%, and **minim 0.7%**.
+  Across all textures, **84.4% of pedal spans have no voice sustaining anything at all** — `D.pedal`
+  is a harmonic *prolongation*, not a held note, and realising it as a drone is a category error.
+
+  So the drone is not the wrong *rate*, it is the wrong *companion*, chosen 100% of the time because
+  the call site is hardcoded. `walk` is already in `_COMPANIONS`. **Draw the companion (D018) at
+  roughly 93% moving / 7% held**, with the held case at **one** note per bar, not two. Do **not**
+  re-tune `_DRONE_STRIKE`: that fixes the 6.7% and leaves the 93.3%, which is the fourth hard stop.
 - `realize_dialogue.run_dialogue` accepts `realize_figure` as its `lead_of`, replacing
   `dialogue_model._make_runner` (deleted with `dialogue_model.py` at T1).
 - The carrier-swap schedule moves to the planner as a drawn parameter. `dialogue_model.py:95`'s

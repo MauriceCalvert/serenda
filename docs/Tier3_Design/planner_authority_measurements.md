@@ -749,3 +749,65 @@ a note released early reads as sounding to the next onset, which is the same con
 the chord; and `inversion` is the bass at the span's first instant, so a seventh reaching the bass
 later is outside the 19.3%.
 
+
+---
+
+## 9 · What the bass does under a `D.pedal` span — the VM's drone, measured (2026-08-07)
+
+**Occasion.** T0's first render put the VM's only device on the page and the operator's ear
+reported it in one line: *"bass is indeed 2 D3 minims per bar."* `realize_companion._DRONE_STRIKE`
+is a hardcoded `Fraction(1, 2)`, so that is what it emits, in every bar, in every piece. Its
+docstring claims the re-strike makes the span *"sound as ONE continuous pedal on a plucked
+keyboard"*. The ear heard a rhythm, not a sustain, so the mechanism was measured against the corpus
+rather than re-tuned.
+
+**Population.** The 96-movement `preludes` slice, read from the committed `detected_raw.json`
+device labels and the `decorated/` note surface — no mining run, no DB read. 32 movements carry a
+detected `D.pedal`; 251 pedal bars; 711 lower-voice notes.
+
+### 9.1 In 84% of pedal spans, NOTHING is held
+
+| voice holding ONE pitch for the whole span | spans | share |
+|---|---|---|
+| **none — no voice sustains** | **27** | **84.4%** |
+| the bass (B) | 2 | 6.2% |
+| a tenor / alto | 3 | 9.4% |
+
+**`D.pedal` is a harmonic PROLONGATION, not a sustained note.** The detector labels a span whose
+harmony stays on one degree; it does not claim any voice holds a pitch. The VM realises that label
+as a literal drone, which is a category error, not a rate error.
+
+Where a voice *does* hold, it is the **lowest** voice in **5 of 5** cases — so the VM's PLACEMENT is
+right — and it holds at **1 note per bar in 100%** of those bars, never 2.
+
+### 9.2 The two-voice subset — our own texture — is emphatic
+
+Only 15 of the 32 spans are two-voice (the standing texture rule); 85 bars, 283 notes.
+
+| | share |
+|---|---|
+| lower voice **MOVES** across the span | **93.3%** (14 of 15) |
+| lower voice holds one pitch | 6.7% (1 of 15) |
+
+Note values in that lower voice: **quaver 39.6%, crotchet 31.1%, semiquaver 27.9% — minim 0.7%**
+(2 notes of 283). Notes per bar: 1 → 28.2%, 2 → 17.6%, 3 → 17.6%, 6 → 17.6%.
+
+**The engine emits a fixed pitch at two minims per bar, always. In this population that is the least
+Bach-like option available**: it picks the 6.7% texture and the 0.7% note value simultaneously.
+
+### 9.3 What this licenses, and what it does not
+
+**It does not license re-tuning `_DRONE_STRIKE` from 1/2 to 1.** That would fix the minority case —
+the 6.7% where something genuinely holds — and leave the 93.3% wrong, which is knob-reaching at the
+wrong defect (way_of_working's fourth hard stop).
+
+**It licenses a drawn companion.** `realize_companion_table._COMPANIONS` already holds `walk`,
+`follower`, `drone` and `tacet`; `realize_span._realize_bar` calls `drone_bar` directly, which is
+why the drone is used 100% of the time. **`vm_implementation.md` T7 — replace that call with
+`companion_of(...)` — is the fix**, and this section is its distribution: moving ≈ 93%, held ≈ 7%,
+drawn per D018 rather than fixed, with the held case at one note per bar.
+
+**Limits, stated so the number is not over-read.** n = 15 two-voice spans is small. The whole result
+hinges on what `D.pedal`'s detector means: it is read here as a harmonic label, and §9.1 is the
+evidence for that reading, but a looser detector would inflate the "moving" share. And the slice is
+preludes; no other slice was measured.
