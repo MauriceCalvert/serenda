@@ -21,7 +21,7 @@ _OFF_RUNGS: tuple[int, ...] = (1, 2, 3)     # candidate off-axis chord tones (3r
 def _off_axis_pos(*, ctx: RealizeCtx, axis_midi: int, reach: int) -> int:
     """The chord tone whose interval from the axis best matches the mined reach (semitones)."""
     return min(
-        (chord_tone_pos(base_pos=ctx.fig_base_pos, rung=r) for r in _OFF_RUNGS),
+        (chord_tone_pos(base_pos=ctx.fig_base_pos, rung=r, slot=ctx.slot) for r in _OFF_RUNGS),
         key=lambda pos: abs(ctx.roles.pos_midi(pos) - axis_midi - reach),
     )
 

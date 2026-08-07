@@ -24,7 +24,7 @@ def realize_hold(ctx: RealizeCtx) -> list[RawNote]:
     for k in range(n):
         if onset >= ctx.bar_end:
             break
-        pos = chord_tone_pos(base_pos=ctx.fig_base_pos, rung=k)   # root, then the third
+        pos = chord_tone_pos(base_pos=ctx.fig_base_pos, rung=k, slot=ctx.slot)   # the third, then the fifth (the root is the bass's, D4)
         duration = min(grain, ctx.bar_end - onset)
         out.append((onset, duration, ctx.roles.pos_midi(pos), degree_of_pos(pos=pos)))
         onset += grain

@@ -28,7 +28,7 @@ _ARPEGGIO_SPAN_RUNGS: int = 6
 
 
 def _note(ctx: RealizeCtx, onset: Fraction, duration: Fraction, rung: int) -> RawNote:
-    pos = chord_tone_pos(base_pos=ctx.fig_base_pos, rung=rung)
+    pos = chord_tone_pos(base_pos=ctx.fig_base_pos, rung=rung, slot=ctx.slot)
     return (onset, duration, ctx.roles.pos_midi(pos), degree_of_pos(pos=pos))
 
 

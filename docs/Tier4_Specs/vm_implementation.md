@@ -338,6 +338,23 @@ what is lost, and that is what the line preserves.
 **Verify:** `grep -rE "prelude_arch|prelude_derivation|sectional|variation|fortspinnung|line_engine|
 arioso" src/ tests/ data/` returns only `dance_readme.md` prose and `axes.md` §3a.
 
+**Three sweep lessons, learned one per task, recorded here because they generalise to T10 and
+T12 — and each cost a spec error found only by checking the tree:**
+
+1. **An engine can be reached by a NAME as well as by an import.** `fortspinnung_compose.py` and
+   `tools/fortspinnung_audition.py` import `driver`/`compose` and name the dead engine only
+   through a **genre string**, so no dotted-path sweep could find them (deleted at T2). A
+   genre-string sweep is a separate check.
+2. **On a partial move, the symbol's importers are not the module's importers.** T2 moved two
+   symbols out of `figuration_spun_seat`; the spec named one importer, and a second
+   (`figuration_spun_gesture.py:45`) surfaced only when the code was RUN.
+3. **"Does not import X" is not "does not use X".** `figuration_arpeggio` reaches
+   `FIGURATION_CHORD_TONE_LADDER` through `FIGURATION_FIGURE_SHAPES`, whose first entry IS that
+   constant (T3). A name-based sweep answers a name-based question, and **reachability is not a
+   name-based question.**
+
+**The rule under all three: the spec's lists are illustrative; the tree is authoritative.**
+
 **Gate:** invariants 1–6. No audition — no live genre's notes change. Prove that: compose all seven
 genres at one seed before and after, and assert the note counts are unchanged. *(This is a
 within-change reproducibility check, not an E008 comparison-with-past: no quality judgement is made.)*
@@ -420,8 +437,31 @@ construction for all four shapes**, which is what the retained-root ladder could
 **Edit:**
 - `src/realizer/realize_ladder.py` — `chord_tone_pos` takes the slot and delegates here. Delete
   `_TRIAD_POS_OFFSETS`.
-- `src/common/constants_figuration.py` — delete `FIGURATION_CHORD_TONE_LADDER` (A007: one ladder).
-- Legacy `figuration_arpeggio` uses the shared ladder for as long as it lives (until T10).
+- `src/common/constants_figuration.py` — **`FIGURATION_CHORD_TONE_LADDER` STAYS until T10.**
+  *(Corrected at T3; the original said delete it, and said the legacy arpeggio would use the
+  shared ladder until T10. Neither is implementable.)*
+
+**Why the two ladders cannot be merged, with the mechanical proof.** `constants_figuration.py:184`
+asserts, at import, that every legacy figure shape's ladder **opens on the root**
+(`_shape.ladder[0] == 0`). D4 **excludes** the root. They are structurally disjoint, and the
+assert refuses the merge at load. On top of that the legacy consumers index a FIXED-length
+ladder by position — `shape.peak_indices` / `trough_indices`, validated at `:193` as real rungs
+— while the shared ladder is per-slot and 2 or 3 rungs long depending on the chord. Merging is
+a peak-selection redesign, in `figuration_arpeggio`, which is **live prelude code**: an audible
+change with no ear budgeted, in a module T10 deletes.
+
+**Both legacy consumers reach the constant, and one does so transitively.** `figuration_pedal`
+imports it directly; `figuration_arpeggio` imports `FIGURATION_FIGURE_SHAPES`, whose first
+entry's `.ladder` **is** that constant (`constants_figuration.py:167`). *"Does not import X" is
+not "does not use X"* — recorded as a sweep lesson below.
+
+**The A007 breach is accepted, nominal, and expires at T10.** Two ladders exist from here to
+T10. They serve **disjoint engines** — the shared one only the VM's primitives, the legacy one
+only families no VM span renders — so they cannot disagree in any rendered piece. A007 exists
+to stop one musical fact having two homes that DRIFT; two homes that never meet is bookkeeping,
+and T10 deletes the legacy one with the family it serves.
+- `figuration_pedal`, `FIGURATION_FIGURE_SHAPES` and `tests/seed_variance_test.py` are
+  untouched at T3 for the same reason.
 
 **Tests** (`tests/chord_ladder_pos_test.py`, `check_*` per `pytest.ini`), four per E004:
 - POS technical: all four shapes above give gaps ≥ 3 semitones; rung *k* is a pure function of *k*.
@@ -430,7 +470,27 @@ construction for all four shapes**, which is what the retained-root ladder could
 - NEG musical: a run laid on the old `(0,2,4,7,9)` ladder over a seventh chord **omits** the seventh
   — the fixture that fails before this task and passes after.
 
-**Gate:** invariants 1–6, **plus the two measurements that make this falsifiable:**
+**Gate — RE-PLANNED at T3. `chord_not_stated` and the ear both move to T9.**
+
+The original gate asked for `chord_not_stated` to fall from 21 on prelude/C/1000, with an ear.
+**It is vacuous, in exactly the way T0 found T6 to be**, and for a reason that has to be traced
+rather than assumed:
+
+- The prelude's 21 errors come from the arpeggio **VOICING** (`_figure_tones`' mid-rule, the Q2
+  trap `vm_migration.md` §4.1 places in the legacy shape table), not from either ladder. T3
+  cannot touch them.
+- The shared ladder is reached only by `realize_broken_chord` / `hold` / `osc_axis` — the VM's
+  primitives — and the VM claims only `figure_family == "pedal"` spans on a genre routed
+  `realizer: vm`, which none is until T6.
+
+**So T3 changes nothing any live genre renders, and its falsifier is byte identity, not a fault
+count: all seven genres identical. A moved note means a ladder is reachable by a path nobody has
+found — a full stop, not a result.** *(Measured at T3: all seven identical.)*
+
+**Gate:** invariants 1–6, seven-genre byte identity, and the fixtures. **No `chord_not_stated`
+measurement, no ear** — both are T9's, where the prelude body first renders through this ladder.
+
+**The retired gate text, kept because its warning still governs T9:**
 - `chord_not_stated` on `prelude/C/1000` **falls from 21**, and the residual sits inside the measured
   drop set (fifth absent ≤ 20.8%, third ≤ 13.8%). **Not zero** — zero overshoots the corpus.
   **Never report it alone.** It counts slots where a chord tone is missing, so **the cheapest way to
@@ -704,6 +764,27 @@ vacuous — a bar always holds ≥ 8 notes at `denom >= 8`. Restate it per run, 
 `figure_shapes.classify` claims at. This is the consumer half of **#0293** and closes §8 item 1.
 Expect it to reject `notes_per_run: [2, 4]` runs — that is the point, and the producer half is #0293's.
 
+**Three predictions, written before this gate runs (T3), so nothing here is diagnosed fresh
+or mis-attributed to the VM.**
+
+1. **`chord_not_stated`'s residual will contain missing-ROOT slots, and the gate's own criterion
+   would fail on them.** D4 gives the root to the bass, which states it 83.3% of the time; in the
+   other 16.7% the root may sound nowhere in the span. A missing root is **not** in Bach's
+   measured drop set (fifth 20.8%, third 13.8% — the root is never dropped), so *"the residual
+   sits inside the measured drop set"* is not satisfiable by construction. **Do not deviate from
+   D4 to pre-empt this** — it is an operator ruling; measure what it costs, and that measurement
+   is the evidence any revision would need.
+2. **The ladder fixes DEGREES, not PITCHES under alteration.** All eight drawable chord qualities
+   (`data/mined/_corpus/chord_quality.yaml`: dom7, major, minor7, minor, major7, halfdim7,
+   diminished, dim7) collapse to `(2, 4)` or `(2, 4, 6)` in position space, so the ladder cannot
+   distinguish `dom7` from `major7` from `dim7`. The quality difference is entirely `pos_midi`'s,
+   and `pos_midi` is a pure diatonic map of the frame key applying no accidental. **On a
+   secondary dominant or a borrowed quality the emitted pitch is the diatonic approximation and
+   `chord_not_stated` flags the altered tone as missing.** That is #0294's second half (§6, T3b),
+   NOT a T3 regression.
+3. **`realize_contract.py:45` may fire, and a throw is the prediction CONFIRMING** rather than a
+   build failure (#0294). Same cause as (2).
+
 **Gate — THE FIRST EAR GATE OF THE WHOLE PLAN** (moved here from T6 by T0's result). This is the
 first task at which the VM renders a device that actually occurs: the spin family is on every walk
 T0 observed, where `D.pedal` was on two in nine. Until here, the VM's contribution to a typical
@@ -751,7 +832,11 @@ helper the deferred dances need.
 - `data/taxonomy/legality.yaml` — remove `figuration` from `forms:` and every `legal_forms`
   (`axes.md` §5: form is a preset, dissolved).
 - `common/constants_taxonomy.py` — delete `IDIOM_FIGURE_FAMILY`; `common/constants_figuration.py` —
-  delete `VALID_FIGURE_FAMILIES`, `FIGURE_FAMILY_DEFAULT`.
+  delete `VALID_FIGURE_FAMILIES`, `FIGURE_FAMILY_DEFAULT`, **and `FIGURATION_CHORD_TONE_LADDER`
+  with `FIGURATION_FIGURE_SHAPES` and its import-time guard** (deferred here from T3: the legacy
+  ladder must open on the root and the shared one excludes it, so they could not be merged while
+  both engines lived). **Delete `tests/seed_variance_test.py`'s ladder assertion with them.**
+  This is where T3's accepted A007 breach expires.
 
 **Gate:** invariants 1–6; the prelude re-auditions clean.
 
