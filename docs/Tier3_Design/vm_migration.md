@@ -380,7 +380,7 @@ FIT, so the trigger this recommendation named has fired. But Chaz attributed the
 | complaint | owner | does (b) touch it? |
 |---|---|---|
 | one figure, 96x | the cell DRAW, `device_schedule_model.py:182` — one per piece | **partly**: (b) could vary currency/contour per run, but not the CELL, which it does not touch |
-| rigid 2+1 grid | `spun_elaboration._RELIEF_PERIOD = 3`, keyed on absolute bar index | **no** |
+| rigid 2+1 grid | `spun_elaboration._RELIEF_PERIOD = 3`, keyed on absolute bar index (**fixed at P1a** -- drawn per piece, S10) | **no** |
 | one event, dropped | the period-3 phase lock between `device_isa` and `spun_elaboration` | **no** |
 | no modulation | `D.modulate`-only key motion + a degree-only root vocabulary | **no** |
 
@@ -687,7 +687,7 @@ middle a reason to exist."* Eight distinct bars carry twenty-four bars of runnin
 | Bob's complaint | owner | site | mechanism |
 |---|---|---|---|
 | "one figure, ninety-six times" | the cell **DRAW** | `device_schedule_model.py:182`, reused 239-246 | ONE `draw_cell` per piece, handed to every device block. The tiling varied (rotation anchors, re-seating); the family varied (`spun_dialogue` -> `spun_parallel` -> `spun_gesture`). The cell never did. |
-| "a rigid 2+1 grid, no elision" | the **realizer's elaboration** | `spun_elaboration.py:14,28` `_RELIEF_PERIOD = 3` | Augments the cell on every bar whose ABSOLUTE index is a multiple of 3. A pure function of position: no phrase, harmony, device seam or RNG reaches it. |
+| "a rigid 2+1 grid, no elision" | the **realizer's elaboration** | `spun_elaboration.py:14,28` `_RELIEF_PERIOD = 3` | Augments the cell on every bar whose ABSOLUTE index is a multiple of 3. A pure function of position: no phrase, harmony, device seam or RNG reaches it. **FIXED (P1a): the constant is deleted, the schedule is drawn per piece in the planner off the measured slice population -- 5.14% pooled against this 33% (`planner_authority_measurements.md` S10).** |
 | "one structural event, dropped" | a **PHASE LOCK** between two packages | `device_isa.py:190` x `spun_elaboration.py:14` | The trade swaps **18 times** in bars 1-32, and every bass-led turn lands on a bar = 0 mod 3 -- always the thinned bar. **The bass never receives the running figure.** The lock breaks only at `press_bar` 28, which is why bars 29/31 are the only two bars where the lower voice runs 16 semiquavers. |
 | "two accidentals in 755 notes" | **geometry + planner vocabulary** | `device_schedule_geometry.py:162-177`; `harmonic_grammar.py:147,309` | Keys move ONLY at a `D.modulate` block, sized 2 bars by the mined `span_bars`. And the body's root vocabulary is `range(1, 8)` -- scale degrees only, so **no chromatic degree is representable at all**: no mixture, no applied chord, no tonicisation. |
 
@@ -864,3 +864,21 @@ row is corrected in #0294 rather than edited here, since a paired session owns i
 8. **`constants_form.py:62,76,97` cite "the `minuet_C_42` byte-identity guard" as the thing pinning
    the off path.** That guard was permanently removed under E008. Stale prose asserting a check that
    does not exist; corrected wherever those constants are next touched.
+
+**Added at P1a (2026-08-07):**
+
+14. **`planner/material_ledger.ledger_to_specs` builds `elaborate=True` specs and cannot draw a
+    relief schedule** (it takes no rng), so every spec it makes would be refused by
+    `spun_elaboration`. Harmless today: its model (`prelude_derivation`) was deleted at T1 and its
+    only remaining callers are two tests that never render. It is orphan plumbing of the same class
+    as items 1 and 2 -- *dies with its readers*, and the refusal is a correct detector meeting a
+    dead producer, not a new defect.
+15. **`src/common/domain_plan.py` is 8 statements OVER the M008 cap before anything is added**
+    (88 at `694f5d1b`, cap 80), so **any new `FigurationSpec` field is blocked by the pre-commit
+    hook's magnitude rule** -- it grows an existing violation. P1a's `relief_bars` is the first
+    field to hit it. Not fixable inside a change that needs the field: the module is a dataclass
+    registry where a field IS a statement, and the two obviously dead fields (`melody_develops`,
+    `continuous`) both have live readers -- `melody_develops` in `tests/periodic_fortspinnung_test.py`,
+    `continuous` in a `__post_init__` assert and `harmonic_planner_lines.py:173`. **The exit is
+    M006/M008's own remedy -- split the module -- and it is the operator's call, not a mid-change
+    tidy.** Recorded here because the next field-adding task hits the same wall.

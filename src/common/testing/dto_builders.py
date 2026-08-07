@@ -185,14 +185,14 @@ def a_episode_spec(
 def a_figuration_spec(
     *, start_bar: int = 1, bars: int = 2, from_key: str = "C", lead_voice: int = 0,
     progression: tuple[int, ...] | None = None,
-    gait_variant: GaitVariant | None = None, melody_develops: bool = False,
+    gait_variant: GaitVariant | None = None,
     lead_role: str = "soprano",
 ) -> FigurationSpec:
     """A two-bar prelude figuration span over a tonic-only progression."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=lead_voice,
         progression=progression if progression is not None else tuple([1] * bars),
-        gait_variant=gait_variant, melody_develops=melody_develops,
+        gait_variant=gait_variant,
         lead_role=lead_role,
     )
 

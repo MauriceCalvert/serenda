@@ -66,7 +66,11 @@ def _bar_fig_notes(
     # so the derivation relationship renders audibly (operator 2026-07-21). None (every
     # other genre) keys off the actual bar -- byte-identical.
     keyed_bar: int = spec.anchor_bar if spec.anchor_bar is not None else bar
-    bar_cell = bar_rhythm_cell(cell=cell, bar=keyed_bar) if spec.elaborate else cell
+    # The relief schedule is the PLANNER's, carried on the spec and read here (A005). It is keyed on
+    # `keyed_bar` like every other bar-dependent decision, so a derived span still breathes with its
+    # SOURCE bar and the derivation stays audible.
+    bar_cell = (bar_rhythm_cell(cell=cell, bar=keyed_bar, relief_bars=spec.relief_bars)
+                if spec.elaborate else cell)
     rosalia = _ROSALIA.get(spec.spun_develop)
     if rosalia is not None:
         return rosalia(

@@ -811,3 +811,78 @@ drawn per D018 rather than fixed, with the held case at one note per bar.
 hinges on what `D.pedal`'s detector means: it is read here as a harmonic label, and §9.1 is the
 evidence for that reading, but a looser detector would inflate the "moving" share. And the slice is
 preludes; no other slice was measured.
+
+---
+
+## 10 · How often does the running figure BREATHE? — the relief rate, measured (2026-08-07)
+
+The gate on `vm_implementation.md` S4a's **P1a**. `realizer/spun_elaboration.py` augmented the tiled
+cell every third bar from an authored `_RELIEF_PERIOD = 3`; nothing had ever measured the rate, and
+D018 forbids taking a musical decision from a fixed number. This section is what replaced it.
+
+### 10.1 What a relief bar IS, stated so the number is falsifiable
+
+The engine's relief bar augments the cell by `_AUGMENT = 2` -- same intervals, durations twice as
+long -- so it carries about HALF a running bar's notes. The corpus analogue is defined to match:
+
+> **within a movement holding one prevailing grain, a bar is RELIEF when its BUSIEST stream carries
+> at most half the movement's prevailing busiest-stream note count.**
+
+*Busiest stream per bar*, because the running figure is by construction the busy line and the holder
+is not; `Row.track` is the ACTUATOR, never a voice (CLAUDE.md: there is no `tVoice`). *Prevailing* =
+the modal busiest-count over the movement's bars, required to hold at least 25% of them, or the
+movement has no running figure and "relief" is measuring nothing. Single-metre movements only: a
+metre change makes bar note-counts incomparable inside one movement, and that is a fact the corpus
+states rather than one to average over.
+
+Instrument: `analysis.io.canonical_reader.load_movement` + `analysis.piece.piece_recurrence.bar_streams`
+-- reused, not rebuilt (A007) -- over the 96 movements of `data/mined/preludes/provenance.json`.
+
+### 10.2 The result
+
+| | |
+|---|---|
+| movements measured | **78** |
+| refused | 18 (unusable or changing metre, under 8 bars, or no prevailing grain) |
+| bars | 4,245 |
+| **pooled relief share** | **218 / 4,245 = 5.14%** |
+| per-movement mean | 4.05% |
+| per-movement median | **2.4%** |
+| quartiles (Q1, Q2, Q3) | 0.0%, 2.4%, 5.1% |
+| movements that NEVER relieve | **26 of 78** |
+| maximum | 44.2% (one movement, 138 bars) |
+
+The per-movement population, as integer percentages, ascending -- **this is the distribution the
+planner draws from**, and it is stated in full because a mean alone would reintroduce the very defect
+it was measured to fix:
+
+```
+0 x26, 1 x5, 2 x9, 3 x7, 4 x8, 5 x6, 6 x5, 7 x3, 9, 10, 11 x2, 12, 14, 23, 25, 44
+```
+
+### 10.3 What it licenses
+
+**The authored constant was 33%. Bach's running preludes are at 5%.** `_RELIEF_PERIOD = 3` asked the
+figure to breathe roughly six and a half times as often as the corpus does. That is a defect in its
+own right, independent of the phase lock P1a was raised to fix.
+
+**It licenses a PER-PIECE draw over this population, not a pooled rate.** 26 movements of 78 relieve
+NEVER, the median is 2.4%, and one movement carries 44.2%. A single pooled 5/95 would assert *"every
+piece breathes 5%"* where the corpus says *"most barely breathe and a few breathe a lot"* -- the
+`notes_per_run` shape of #0293's hazard, a mean standing in for a distribution nobody looked at. The
+precedent is `data/mined/_corpus/chord_quality.yaml`, whose header states the same reason for
+carrying `profiles` beside its pooled `marginal`: the pooled row alone hands every piece the corpus
+mean. A piece that never relieves is a legal outcome here, and it is the commonest one.
+
+**It does NOT license reading the drawn schedule as a lock-breaker in general.** P1a's draw
+decorrelates from `device_isa._bass_led_bars`' role period of 3 *because the measured rate is 5% and
+its spread period is therefore about 20* -- not because drawing dissolves locks. `Dist.spread()` is
+maximally-even by construction, so a draw at a rate near 1/3 would have re-phased that lock and left
+it standing. The contingency is the measurement, and it is recorded in `vm_implementation.md` S4a in
+those terms so the next constant sitting near 1/3 does not inherit an argument that was never valid.
+
+**Limits, stated so the number is not over-read.** The definition keys on note COUNT, so a bar that
+breathes by resting rather than by lengthening reads as relief too, and a bar whose busiest stream
+changes hands reads by whichever line is busier. 18 movements refused and are not in the population.
+The slice is preludes; no other slice was measured, and the dances are exactly the population this
+would need before it could speak for them.

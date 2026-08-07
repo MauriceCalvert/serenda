@@ -69,6 +69,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.phrase_plan import Phrase, plan_phrased_body
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
+from planner.relief_schedule import stamp_relief_bars
 from composition_model.device_schedule_vm_route import render_one_span, resolved_plan
 from realizer.spun_carry import (
     EMPTY_SPUN_CARRY,
@@ -270,10 +271,17 @@ class DeviceScheduleModel(CompositionModel):
         # sits in, decided here against the FINAL cell and the real grid. Last, because the seat
         # window is a function of the cell's reach and the chord roots are the grid's. It also
         # carries the develop opening lift, which used to be a +-12 inside the seat.
-        figurations = stamp_figure_register(
+        # WHICH bars the figure BREATHES on (P1a): drawn off the measured slice population and
+        # stamped on every span, replacing `spun_elaboration`'s authored `bar % 3` -- which ran
+        # six and a half times the corpus rate and sat in exact phase with the carrier swap's
+        # role period. It wraps the register stamp rather than following it as its own statement
+        # because this module sits exactly ON the M008 cap; both are one-job passes over the
+        # final span set, and the relief draw must see that set (the texture pass and the seat
+        # rewrite spans above, and the candidate bars are theirs).
+        figurations = stamp_relief_bars(spans=stamp_figure_register(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars,
-        )
+        ), rng=content_rng)
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid)
 
     # --- Seam 3b: render (shared figure engine; solo drops the bass voice; emit the trace tree) ---

@@ -150,12 +150,12 @@ class FigurationSpec:
     gait_variant: "GaitVariant | None" = None  # periodic model only: the per-piece
                                      # melodic variety draw (None for the prelude,
                                      # which renders a figure, not a gait)
-    # True marks a DEVELOPMENT span -- the binary's second half / a return -- to be
-    # rendered differently from the opening statement rather than restated verbatim
-    # (the operator's "same tune repeated" / "key transposition"). Planner-set
-    # (A005). The melody core that set and read it was deleted under D3, so it is
-    # False on every span today and no renderer consults it.
-    melody_develops: bool = False
+    # `melody_develops` stood here: a DEVELOPMENT-span marker for the binary's second half,
+    # read by the melody core that D3 deleted. It had no production writer or reader left --
+    # only the test builder and `tests/periodic_fortspinnung_test.py`, which had not COLLECTED
+    # since T1 took `_mark_development_span` out from under it. Deleted at P1a, whose
+    # `relief_bars` takes its statement (this module is 8 over the M008 cap, so a field can only
+    # be added against one that leaves).
     # Which REGISTER carries the running figure this span (finding #0072, the
     # BWV 856 trade). "soprano" (the default) runs the fast figure in the HIGH
     # register over a slow melodic walking line below; "bass" runs the figure
@@ -270,10 +270,20 @@ class FigurationSpec:
     # must have drawn and carried it).
     arioso_plan:  "AriosoPlan | None" = None
     # Developing-variation ON for this spun span (elaboration_rhetoric.md #1/#4): the figure
-    # BREATHES -- periodic augmented relief bars break the uniform running-note ribbon so the
-    # surface develops instead of tiling one rhythm. False (the default) for every genre that has
-    # not opted in, so they are byte-identical; the device_schedule Form sets it True.
+    # BREATHES -- augmented relief bars break the uniform running-note ribbon so the surface
+    # develops instead of tiling one rhythm. False (the default) for every genre that has not
+    # opted in, so they are byte-identical; the device_schedule Form sets it True.
     elaborate:    bool = False
+    # WHICH bars breathe (elaborate spans only, P1a): the ABSOLUTE bars whose figure states an
+    # AUGMENTED cell instead of the running one, drawn per piece in the planner
+    # (`planner.relief_schedule`) off the measured slice population -- pooled 5.14%, median
+    # 2.4%, 26 of 78 movements never (planner_authority_measurements.md S10). It replaced an
+    # authored `bar % 3`, which was L028 family 2, ran six and a half times the corpus rate,
+    # and sat in exact phase with the carrier swap's role period so the bass never received
+    # the running figure. None (the default) means no schedule was drawn; an `elaborate` span
+    # must carry one and `spun_elaboration` refuses without it, because an absent draw is a
+    # planner fault and must never read as "no relief" (A005).
+    relief_bars:  "frozenset[int] | None" = None
 
     def __post_init__(self) -> None:
         assert self.spun_develop in (None, "descend", "ascend"), (

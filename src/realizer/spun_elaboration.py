@@ -11,21 +11,40 @@ grows in its own home (rhythm now; the texture/harmony levers of the same redesi
 """
 from common.domain import GestureCell
 
-# The figure BREATHES: most bars spin at the cell's base speed, but every _RELIEF_PERIOD-th bar
-# AUGMENTS the cell (its notes _AUGMENT x longer) for a rhythmic relief bar -- the periodic breath a
-# real fortspinnung takes (BWV 888's busy-busy-calm `s e s s e s`, BWV 860's 32nd/8th alternation),
-# not a uniform ribbon. Position-driven (V001) so it stays deterministic (A005).
-_RELIEF_PERIOD: int = 3
+# The figure BREATHES: most bars spin at the cell's base speed, and a drawn few AUGMENT the cell
+# (its notes _AUGMENT x longer) for a rhythmic relief bar -- the breath a real fortspinnung takes
+# (BWV 888's busy-busy-calm `s e s s e s`, BWV 860's 32nd/8th alternation), not a uniform ribbon.
+#
+# WHICH bars is no longer this module's decision, and is no longer a period. It was `bar %
+# _RELIEF_PERIOD` with `_RELIEF_PERIOD = 3`: L028 family 2 (a modulus on a bar index selecting a
+# musical value), D018 (a musical decision taken from a fixed number), 33% against the slice's
+# measured 5.14% pooled / 2.4% median, and in exact phase with `device_isa._bass_led_bars`' role
+# period of 3 -- so every bass-led turn of the carrier swap landed on the thinned bar and the bass
+# never received the running figure. The schedule is DRAWN per piece in the planner and carried on
+# the spec (`planner.relief_schedule`, `planner_authority_measurements.md` S10,
+# `vm_implementation.md` S4a P1a). DELETED, not re-valued: a coprime constant is the same defect at
+# a luckier number, and the role period follows the swap ratio, so it would re-lock silently.
 _AUGMENT: int = 2   # a relief bar's notes are this many times longer (a 16th figure breathes in 8ths)
 
 
-def bar_rhythm_cell(*, cell: GestureCell, bar: int) -> GestureCell:
+def bar_rhythm_cell(*, cell: GestureCell, bar: int,
+                    relief_bars: "frozenset[int] | None") -> GestureCell:
     """The cell as it spins in THIS (1-based) bar: the base rhythm on a running bar, or an AUGMENTED
-    variant (notes _AUGMENT x longer, so the bar breathes with fewer, slower notes) on a periodic
-    relief bar. Developing variation of the FIGURE'S rhythm (elaboration_rhetoric.md #1/#4) -- the
-    intervals are untouched, only the durations scale, so the figure's shape stays recognisable but
-    its surface is no longer a uniform running ribbon. Pure and deterministic."""
-    if bar % _RELIEF_PERIOD != 0:
+    variant (notes _AUGMENT x longer, so the bar breathes with fewer, slower notes) on one of the
+    planner's drawn relief bars. Developing variation of the FIGURE'S rhythm
+    (elaboration_rhetoric.md #1/#4) -- the intervals are untouched, only the durations scale, so the
+    figure's shape stays recognisable but its surface is no longer a uniform running ribbon. Pure
+    and deterministic: the executor READS the schedule and never draws one (A005).
+
+    An EMPTY schedule is a legal piece -- 26 of the 78 measured movements never relieve (S10) -- but
+    an ABSENT one is a planner fault, so this refuses rather than reading None as "no relief"."""
+    assert relief_bars is not None, (
+        f"bar {bar} spins an `elaborate` span carrying no relief schedule. The planner must draw it "
+        f"(`planner.relief_schedule.draw_relief_bars`) and carry it on `FigurationSpec.relief_bars`; "
+        f"None means no draw happened, which is not the same fact as an empty schedule (a piece that "
+        f"never breathes). Fix the planner."
+    )
+    if bar not in relief_bars:
         return cell
     return GestureCell(
         intervals=cell.intervals, durations=tuple(d * _AUGMENT for d in cell.durations))

@@ -87,8 +87,34 @@ A task is not complete until all six hold. They are the definition of "green" be
 4. **Every genre in `data/genres/` composes.** `tools/compose.cmd --genre <g> --seed 1` exits 0 for
    all seven. This is the regression net for the deferred dances, which no task below auditions.
 5. **A005 holds**: the same seed renders byte-identically twice within the run.
-6. **The EIGHT pre-existing reds are the only reds** -- four in `tests/figuration_test.py` and
-   four in `tests/figuration_trading_test.py`, all one root cause: `genre_length.py:129`'s
+6. **The test suite is green in THREE parts, and the invariant names all three** -- because P1a
+   found a whole category the old wording could not see.
+
+   a. **FAILING: exactly seven, all pre-existing** -- **five** in `tests/figuration_test.py`,
+      **one** in `tests/figuration_trading_test.py` (`check_trading_prelude_is_parallel_clean`)
+      and **one** in `tests/device_schedule_recipes_test.py` (`check_trade_swaps_lead_role`).
+
+   b. **UNCOLLECTABLE: zero.** `pytest tests/ --collect-only -q` reports **2,966 collected, no
+      errors**. It takes seconds and it is now part of every gate. At P1a it found **two** modules
+      that had not collected since T1 -- `periodic_fortspinnung_test.py` (importing
+      `_mark_development_span`, deleted with the periodic fortspinnung branch) and
+      `hoisted_duration_constants_test.py` (importing `figuration.fortspinnung`, deleted with the
+      tower). Both were T1 residue whose SUBJECT no longer exists, both deleted at P1a. **A test
+      that does not collect is not a passing test; it is an invisible one**, and no run in eight
+      tasks had reported them.
+
+   c. **THE SELECTION ACTUALLY RUN is stated with the result.** E009 forbids the full suite
+      mid-flight, so "green" always means green over a named selection; a selection that never
+      included a file cannot vouch for it. This is how the spec came to say *four and four* --
+      `figuration_trading_test.py` was not in a targeted run before T4, and
+      `device_schedule_recipes_test.py` not before P1a.
+
+   *(Re-counted at P1a. The spec said eight, four and four; running all three files whole gives
+   5 + 1 + 1, and the identical seven fail from a `git archive` of the pre-P1a tree with
+   `PYTHONPATH` pinned at it -- the S3.2 technique, so this is measured, not inferred from a
+   shared symptom. The third file was never in a targeted run before, exactly as
+   `figuration_trading_test.py` had not been before T4.)* Most share one root cause:
+   `genre_length.py:129`'s
    `MIN_BODY_BARS` assert on a drawn prelude total (*"a drawn total of 12 bars less the close's 5
    leaves a body of 7"*). They are pre-existing and are not to be "fixed" in passing.
 
@@ -347,7 +373,7 @@ what is lost, and that is what the line preserves.
 **Verify:** `grep -rE "prelude_arch|prelude_derivation|sectional|variation|fortspinnung|line_engine|
 arioso" src/ tests/ data/` returns only `dance_readme.md` prose and `axes.md` §3a.
 
-**Three sweep lessons, learned one per task, recorded here because they generalise to T10 and
+**Four sweep lessons, learned one per task, recorded here because they generalise to T10 and
 T12 — and each cost a spec error found only by checking the tree:**
 
 1. **An engine can be reached by a NAME as well as by an import.** `fortspinnung_compose.py` and
@@ -362,7 +388,19 @@ T12 — and each cost a spec error found only by checking the tree:**
    constant (T3). A name-based sweep answers a name-based question, and **reachability is not a
    name-based question.**
 
-**The rule under all three: the spec's lists are illustrative; the tree is authoritative.**
+4. **A surviving module can lose a SYMBOL, and no module-level sweep sees it.** Invariant 3 asks
+   which modules import a DELETED module. At P1a two test modules were found broken since T1 by
+   the other shape: `composition_model.periodic` and `figuration.fortspinnung` still resolve as
+   import targets, but `_mark_development_span` and `answer` had gone out from under them. The
+   importer fails at COLLECTION, which is neither a red test nor a sweep hit — **it is silence.**
+   *(Added at P1a, 2026-08-07.)*
+
+   **The check is `pytest tests/ --collect-only -q`, it costs seconds, and it is now in every
+   gate** (invariant 6b). It would have caught both at T1.
+
+**The rule under all four: the spec's lists are illustrative; the tree is authoritative** — and
+the corollary P1a adds is that **a check which reports nothing is not evidence of nothing**. Ask
+what shape of absence each sweep is blind to.
 
 **Gate:** invariants 1–6. No audition — no live genre's notes change. Prove that: compose all seven
 genres at one seed before and after, and assert the note counts are unchanged. *(This is a
@@ -1017,7 +1055,47 @@ specced there before it is built. **Re-read S4a's own claims against the tree be
 of them** -- this campaign corrected its spec eight times by doing exactly that, and P2 below is
 the ninth, found after it had been reported twice and accepted upstream.
 
-### P1 · The phase lock -- the smallest, clearest, and canonical
+### P1 · The phase lock -- SPLIT INTO P1a AND P1b (2026-08-07, after measurement)
+
+**This section fused two defects with different fixes and different evidence, and asserted two things
+that are false.** Both were caught by reading the tree and then measuring, per this section's own
+closing instruction. What was struck, and why, is recorded before the corrected text so the reasoning
+is not re-derived:
+
+- ~~*"the canonical fix dissolves the lock for free, because a drawn schedule cannot be in lockstep
+  with the role period"*~~ -- **FALSE AS REASONING.** `realize_dist.Dist.spread()` is largest-deficit
+  apportionment: **maximally even, and therefore quasi-periodic by construction**. The per-KIND salt
+  and `span_base` shift the **phase, not the period**. Inside one 32-bar `D.trade` span the span base
+  is constant, so a draw at a rate near 1/3 re-phases the lock rather than dissolving it -- plausibly
+  into the inverse pathology, the bass-led bar always taking the FULL figure. **A draw dissolves a
+  lock only when the drawn RATE puts its period out of phase, which is a measurement, never a
+  property of drawing.** It happens to hold here (S10: 5%, spread period ~20, coprime to both 3 and
+  `PEER_RHYTHM_CYCLE_BARS = 7`) and that is why P1b falls out of P1a -- contingently, by number.
+- ~~*"Blocked on: nothing"*~~ -- **the mechanism named was wrong.** `realize_companion_draw` was cited
+  as the precedent; it draws inside `realize_span`, where a `Locus` exists. `Locus(` is constructed at
+  exactly ONE site, `realize_span.py:91`, and a spin span returns from `realize_span:169` **before**
+  `_build_span_ctx` runs -- so no `Locus` exists on this path at all, and reaching `bar_rhythm_cell`
+  from one would mean threading it through the ear-approved spun stack and through
+  `figuration_renderer._SPUN_FAMILIES`, whose other caller has no `ResolvedPlan`. That crosses the D2
+  boundary the campaign ruled moves intact.
+- **The correct mechanism needs no `Locus` and crosses nothing.** A005's actual shape is *the planner
+  draws and the executor reads*; the executor drawing deterministically is a special case, not the
+  rule. So the schedule is **drawn in the planner and carried on `FigurationSpec`**, exactly as
+  `pedal_walk_bars` and `pedal_scale_bars` already are -- *"the ABSOLUTE bars that ..., seed-drawn in
+  the planner (A005)"*, `domain_plan.py`, produced by `composition_model/pedal_surface.py`.
+  `spun_bar._bar_fig_notes:32-36` **already takes `spec: FigurationSpec`**, one layer above
+  `bar_rhythm_cell`; it passes the field down and nothing else moves.
+
+**What P1a buys, precisely -- it is NOT Bob's complaint 1.** At a drawn ~5% there is no regular
+every-third-bar event left, so **complaint 2 ("a rigid 2+1 grid, bar 1 to 27, no elision") is fixed
+outright**, and **complaint 4 (the 18 structurally invisible carrier swaps) dissolves** with the
+lock. **Complaint 1 gets rhythmically WORSE** -- 5% relief is a more uniform surface than 33% -- and
+complaint 3 is untouched. Both of those are the chromatic ceiling's. In Bach what relieves a running
+figure's uniformity is harmonic, not rhythmic, which is the operator's ruling arriving from a second
+direction. **So P1a must not be auditioned alone**: a worse ear verdict on P1a by itself would be a
+misreading, not a regression. Build P1a, spend no ear, then the ceiling, then one audition.
+
+#### P1a · The authored modulus -- illegal whatever the rate
 
 **Site:** `realizer/spun_elaboration.py:14,28` -- `_RELIEF_PERIOD: int = 3`, `if bar % _RELIEF_PERIOD != 0`.
 
@@ -1026,25 +1104,87 @@ Identical to `dialogue_model.py:95`'s `((bar - 1) // _SWAP_BARS) % 2`, which thi
 T1. The augmentation is a pure function of the ABSOLUTE bar ordinal: no phrase, harmony, device seam
 or cadence approach reaches it.
 
-**The lock is a SYMPTOM; the modulus is the defect.** `device_isa._bass_led_bars` gives the trade a
-role period of 3 (swap 2 : bass 1), and 3 == `_RELIEF_PERIOD`, so every bass-led turn lands on the
-thinned bar and **the bass never receives the running figure** -- 18 carrier swaps rendered
-structurally invisible. Fixing the modulus dissolves the lock for free, because **a drawn schedule
-cannot be in lockstep with the role period.**
+**Defect class: L028 family 2 -- a modulus on a bar index selecting a musical value, undeclared**, and
+D018 -- a musical decision taken from a fixed number. Illegal **whatever the rate turns out to be**,
+and illegal independently of the lock. The augmentation is a pure function of the ABSOLUTE bar
+ordinal: no phrase, harmony, device seam or cadence approach reaches it.
 
-**Canonical fix:** draw it. `realize_companion_draw` (T7) is the precedent already in the tree -- a
-`Dist` walked by `Locus.stream_index` under its own KIND salt, deterministic, no RNG in the executor
-(A005), the mined proportion reproducing finite-exact over the span.
+**And the number was wrong, not merely undeclared.** `_RELIEF_PERIOD = 3` is 33%; the preludes slice
+measures **5.14% pooled, median 2.4%, with 26 of 78 movements never relieving at all**
+(`planner_authority_measurements.md` S10, which carries the definition, the full per-movement
+population and the limits). The constant asked the figure to breathe about six and a half times as
+often as the corpus does.
 
-**DO NOT choose a coprime constant.** It is knob-reaching, D018 forbids taking the decision from a
-fixed number, and it is fragile: the role period follows the swap ratio, so a future ratio change
-re-locks it silently. **The near-miss to remember: `_bass_led_bars` WAS engineered coprime to
-`PEER_RHYTHM_CYCLE_BARS = 7`; nobody checked it against `_RELIEF_PERIOD = 3`.** A third constant
-would need checking against both, and the next one against three.
+**Canonical fix: the planner draws, the executor reads.** Two stages, the second being the
+`pedal_scale_bars` shape verbatim:
 
-**Blocked on:** nothing. It needs a distribution to draw from, and unlike P2 an authored one is
-defensible here only if measured -- so the honest sequence is measure the relief rate in the slice,
-then draw it.
+1. **Per PIECE**, draw a relief RATE from S10's per-movement population -- not the pooled mean. The
+   precedent and its reason are `data/mined/_corpus/chord_quality.yaml`'s `profiles` beside its
+   `marginal`: *"the pooled row alone would hand every piece the corpus mean"*. A piece that never
+   relieves is then a legal outcome, and the corpus says it is the commonest one.
+2. **Per BAR**, each candidate bar of each elaborate span is an independent weighted draw at that
+   rate, yielding the ABSOLUTE relief bars, carried on `FigurationSpec.relief_bars`.
+
+`_RELIEF_PERIOD` is **deleted**, not re-valued.
+
+**DO NOT choose a coprime constant.** It is knob-reaching, D018 forbids it, and it is fragile: the
+role period follows the swap ratio, so a future ratio change re-locks it silently. **The near-miss to
+remember: `_bass_led_bars` WAS engineered coprime to `PEER_RHYTHM_CYCLE_BARS = 7`; nobody checked it
+against `_RELIEF_PERIOD = 3`.** A third constant would need checking against both, and the next one
+against three.
+
+**Blocked on:** nothing, now that S10 exists. It was blocked on that measurement, and the measurement
+was load-bearing rather than decorative -- see P1b.
+
+#### P1a's RESULT · the old constant was a FAKE RECURRENCE-BREAKER (measured 2026-08-07)
+
+**The most valuable thing P1a produced is not the fix; it is what the fix exposed.** Dashboard
+delta on `prelude/C/1000`, against a `git archive` of the pre-P1a tree (S3.2 -- `t1_base` predates
+the prelude's move onto `device_schedule` and is the wrong baseline):
+
+| measure | before | after | Bach band |
+|---|---|---|---|
+| notes_per_bar | 5.725 | **6.600** | 15.69 – 31.7 |
+| notes_per_bar_var | 2.749 | **1.640** | 3.358 – 55.17 |
+| shape_ratio | 0.4167 | **0.3611** | 0.4706 – 1 |
+| **recurrent_bars** | 0.500 | **0.775** | 0 – 0.6857 |
+| ambitus_spread / harmonic_vocabulary / harmonic_change / bass_change | | all in band, ~unmoved | |
+| `chord_not_stated` and the rest | 9 errors | **9 errors** | unchanged, as predicted |
+
+Three measures out of band became four; `recurrent_bars` is newly out. **This was predicted in
+writing before the build, so it is a confirming compose and not a surprise** -- at 5% the surface
+is more rhythmically uniform than at 33%.
+
+**The reading: `_RELIEF_PERIOD = 3` was jittering the surface into looking less repetitive than it
+is.** Thinning every third bar broke up bar-shape recurrence that the piece really has; remove the
+disturbance and the recurrence becomes visible at 0.775. **The recurrence was always there.**
+
+**This is the same shape as the even-bar anchor reversal**, and `spun_bar._bar_fig_notes`' own
+docstring already tells that story: *"What the reversal was MASKING is now visible rather than
+jittered away, which is the point (D008: fix at source, never hide)."* Two position-driven
+constants, in one subsystem, both papering over something rather than fixing it. **When a
+position-driven constant is deleted, expect a measure to get WORSE, and read that as the mask
+coming off.**
+
+**So the number moving away from Bach is evidence FOR P1a, not against it** -- and it is the
+concrete answer to *"inside Bach's band is necessary and not sufficient"* run the other way:
+`recurrent_bars` out of band is a REAL signal here, because recurrence is precisely Bob's
+complaint 1. **P1a did not cause that complaint and does not fix it; it made it MEASURABLE for the
+first time**, and it now sits on the instrument where the chromatic ceiling's work can be judged
+against it. That is worth as much as the fix.
+
+#### P1b · The phase lock -- dissolved BY P1a, at the measured rate, and not by drawing as such
+
+`device_isa._bass_led_bars` gives the trade a role period of 3 (swap 2 : bass 1), and 3 ==
+`_RELIEF_PERIOD`, so every bass-led turn landed on the thinned bar and **the bass never received the
+running figure** -- 18 carrier swaps rendered structurally invisible.
+
+**P1a dissolves this, and the reason is the RATE, not the mechanism.** At the measured ~5% the relief
+schedule's period is about 20 bars, coprime to the role period 3 and to `PEER_RHYTHM_CYCLE_BARS = 7`.
+Had the measurement come back near 1/3, an evenly-spread draw would have re-phased the lock and left
+it standing, and P1b would have been its own design problem: a decorrelator that is not a period at
+all. **Recorded this way deliberately** -- written as *"the drawn fix dissolved the lock"* it hands
+the next constant sitting near 1/3 a free pass on an argument that was never valid.
 
 ### P2 · `expands: {F.subject: 100}` -- NOT A DEFECT. My finding was right and my reading was wrong.
 
