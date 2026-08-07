@@ -93,9 +93,107 @@ A task is not complete until all six hold. They are the definition of "green" be
 **Testing discipline (E009):** tests are written with each task and **run only at that task's gate**,
 targeted — never the full suite mid-task.
 
+### 3.1 A gate that cannot check must REFUSE, never pass
+
+`analysis/proof/roundtrip.py` states the principle in its own scope note: the executor realises one
+key, 4/4, two voices, so *"a grammar outside that shape cannot be executed and therefore cannot be
+round-tripped — the gate REFUSES it rather than passing it vacuously, which is the distinction
+between 'this grammar holds' and 'this grammar was not checked'."*
+
+**That rule governs every gate in this file.** Three sites inherit it directly, and each says so:
+T5's unmined-genre refusal (#0292), T5a's harmony-agreement pre-gate under modulation, and T6's
+single-key precondition. A gate outside its competence reports *unchecked*, never *green*.
+
+### 3.2 Pure-motion tasks are proved by BYTE identity, not by note counts
+
+T2, T4 and T8 are file motion. **A note count is a weak invariant — every pitch can move and the
+count hold.** Prove those tasks with the sanctioned before/after technique: render the reference
+seed from a `git archive` of the pre-task tree with `PYTHONPATH` pointed at it, render again after,
+and assert the `.note` files are **byte-identical**.
+
+This is not E008 comparison-with-past: no quality judgement is made, and E008 explicitly preserves
+A005 reproducibility. It is the difference between "the refactor moved nothing" and "the refactor
+produced a note count I expected".
+
 ---
 
 ## 4 · Tasks
+
+### T0 · Hear the VM before anything changes underneath it
+
+**Preconditions: none. This runs FIRST, before T1's deletions and before T3 touches the ladder.**
+
+**Why it exists.** T3 rewrites the ladder and T6 is the first audition. Without T0 the first time the
+VM is ever heard, **two variables have moved at once** — a genre onto a never-run engine, and the
+ladder beneath it — and a bad result cannot be attributed to either. That is the confound
+`way_of_working.md` exists to forbid, at the largest scale in this plan. T0 is the only opportunity
+to hear the VM as a separate variable, and it costs one YAML edit and one compose.
+
+It also de-risks T1: that task deletes six engines and ~7,900 lines before anything is auditioned.
+Git holds the code, but the knowledge that an engine existed is what evaporates.
+
+**Do:** the T6 genre edit (`form: device_schedule`, `schedule_type: preludes`, `cell_source: mined`,
+`realizer: vm`) plus `prelude.default_form: device_schedule` in `legality.yaml`, against **today's**
+ladder. **Single-key render** (§3.1). Predict what the gather will do — the VM claims only
+`figure_family == "pedal"`, so the body stays on the spun engine — then compose **once**.
+
+**Gate:** Bob (blind, `.note` only), then Chaz; operator ear. **Revert the genre edit afterwards** —
+T0 is a listening exercise, not a migration; T6 makes it permanent once the ladder and the gates are
+in place. Record the verdict in this file beside T6.
+
+**A surprising result is a full stop** and re-plans the whole file, which is exactly what T0 is for.
+
+---
+
+### T0b · The surface dashboard — the instrument for boring music
+
+**Preconditions: none.** Independent; reads committed artefacts and any render.
+
+**The problem it solves.** E004's negative-musical fixtures are **per-run and local** — they reject a
+bad *run*. Boredom is a whole-piece property: repetition, flat density, flat register, a small
+vocabulary. **No per-run contract can see any of it**, and the round-trip cannot either (T5a). Today
+nothing in the pipeline would catch a piece that is a loop wearing a grammar.
+
+**Build two things.**
+
+**(a) A whole-piece profile, computed by the SAME detector for Bach and for us.** Per piece: distinct
+bar-shape count (interval sequence + onset set), notes-per-bar variance, realised ambitus per phrase,
+figure-type mix, and a **bar-recurrence histogram** — for every pair of bars, are the interval
+sequence and onset set identical, and at what distance?
+
+Compare our render against the mined slice, measured identically. **A classifier bias that afflicts
+both sides cancels in the difference** — which is exactly why `F.scale direction {down: 55, up: 45}`
+being identical across two corpora 10x apart in size was diagnostic in #0293. Turn that around: where
+Bach and we differ *under the same instrument*, the difference is signal. Four distinct bar-shapes
+against Bach's twenty-two is boredom, measured, with no new oracle and no ear spent.
+
+**The bar-recurrence histogram is not optional.** The literal-repeat law sees only **consecutive**
+loops; a 40%-verbatim piece with its repeats scattered scores zero errors today. **The VM makes that
+more likely than the budget engine did**: `Dist.pick` is `spread()[index % 100]` and `stream_index`
+is linear in the run ordinal, so currency, contour and run-length all recur with period 100 runs —
+about 25 bars at four runs a bar. A 30-bar prelude can see a full parameter recurrence, and where the
+harmonic plan revisits the same root there, the bar is identical. **This is a boredom mode the VM
+introduces by construction and nothing else in this plan looks for it.**
+
+**(b) Musical mutants — mutation-test the acceptance suite itself (E005).** A green suite that
+survives deliberate breakage proves nothing; apply that to *pieces*, not code. Build five dead pieces
+and require the suite to **reject** each:
+
+| mutant | what it proves if it passes |
+|---|---|
+| a one-bar loop repeated sixteen times | the suite cannot see repetition |
+| a drone under a moving part, no harmonic motion | it cannot see harmonic stasis |
+| every bar transposed by the same interval | it cannot see a sequence with no escape |
+| a palindrome | it cannot see shape |
+| a random walk with clean voice-leading | it cannot tell counterpoint from music |
+
+**Expect failures.** A perfect loop round-trips perfectly and would pass §10's precision/recall
+outright. That result is worth having **before** any gate in this file is trusted.
+
+**Gate:** invariants 1–3. Nothing composes for acceptance; this builds the instrument the later gates
+report through.
+
+---
 
 ### T1 · Delete the six genre-less model families
 
@@ -268,6 +366,11 @@ construction for all four shapes**, which is what the retained-root ladder could
 **Gate:** invariants 1–6, **plus the two measurements that make this falsifiable:**
 - `chord_not_stated` on `prelude/C/1000` **falls from 21**, and the residual sits inside the measured
   drop set (fifth absent ≤ 20.8%, third ≤ 13.8%). **Not zero** — zero overshoots the corpus.
+  **Never report it alone.** It counts slots where a chord tone is missing, so **the cheapest way to
+  make it fall is to play more notes** — a busier, less shaped surface scores better. That is the
+  checker-optimising failure `way_of_working.md` was written about, aimed squarely at this plan's
+  headline gate. Report it beside **notes-per-bar and the piece's note total** (T0b's dashboard), so
+  a fall bought by density is visible instead of reading as progress.
 - **Operator ear.** This moves every prelude: the upper voice becomes airier and less anchored.
   `chord_not_stated` proves the note is *present*; it says nothing about whether it is *reached*
   idiomatically — that is T3b's, and this gate must not be read as closing it.
@@ -375,6 +478,12 @@ axes.
 - **The hatch names the lender:** `--borrow-mine <slice>`, recorded in the `.trace` at the resolve
   line and in the piece header, and **not settable from a genre YAML**.
 
+**Scope the brief-resolution check to `realizer == "vm"`, or this task breaks all four dances.**
+The dances are unmined by definition (D1) and compose on the legacy route. An unscoped check fires
+for them too, and **invariant 4 fails at T5's own gate.** The refusal is about *the VM composing on
+another slice's numbers*; a genre that never reaches the VM is not in its scope. Ship the fixture:
+a dance genre at `realizer: legacy` **composes**, and the same genre at `realizer: vm` is **refused**.
+
 **Do not widen `grammar_load`'s typo guard** — that is about a malformed grammar; this is an absent
 one, and folding them makes a missing genre read as a syntax error.
 
@@ -387,9 +496,53 @@ if the hatch goes quiet.
 
 ---
 
+### T5a · Build the round-trip gate — it does not exist
+
+**Preconditions:** T5.
+
+**T6's gate cites `recipe_driven_realizer.md` §10 as if it were runnable. It is not.** All three
+analysis-side modules §10 depends on are **missing**, specced in its §8 and never built because the
+genre that would have exercised them was culled:
+
+| module | responsibility |
+|---|---|
+| `analysis/proof/roundtrip_vm.py` | the LAYER-1 structural ledger, **forked** — three of stock `roundtrip.py`'s predicates false-fail on the real device-schedule surface (§10.3: strict `==7` fifths, `F.scale`-in-the-close, fixed track1=bass) |
+| `analysis/device/prescribe.py` | `ResolvedPlan` → per-(voice,bar) ground-truth labels, the LAYER-2 target |
+| `analysis/device/ingest.py` | realised notes → `.note` + DB row → `DecoratedPiece` for `detect_piece` |
+
+Build all three to §10, with each fork shipping a fixture the **old** predicate fails and the new one
+passes (E007).
+
+**Two things this gate is not, stated so it is never read as either.**
+
+**It does not judge musical value.** `analysis/proof/roundtrip.py` says so in its own opening:
+*"Mining that cannot be executed back into notes, and recovered again, has proved nothing. This is
+the only automated falsifier the pipeline can have. It does not judge musical value — the ear is the
+only oracle for that — it judges whether a mined grammar says what the notes say."* It answers *does
+the renderer do what the plan says*, and nothing else.
+
+**A perfect loop round-trips perfectly.** Sixteen identical bars recover every label at precision and
+recall 1.0. §10's tables look like a quality score and are not one. **Boredom is T0b's instrument,
+never this one**, and a green round-trip beside a dead dashboard means the piece is dead.
+
+**Under modulation it must refuse, not score** (§3.1). §10.4's harmony-agreement pre-gate — re-inferred
+root ≥ 90%, chord-tone flags ≥ 85% — precedes figure precision/recall, because `decorate` re-infers
+harmony under a *global* `guess_key` that is lossier than the grid the realizer built against. Below
+those floors the gate reports **unchecked**; it does not report a low score that reads as a bad surface.
+
+**Gate:** invariants 1–3, plus the forks' reject fixtures passing. Nothing composes for acceptance.
+
+---
+
 ### T6 · Reach the VM, and audition what it already does
 
-**Preconditions:** T3, T5.
+**Preconditions:** T3, T5, T5a. T0's verdict is recorded and understood.
+
+**Single-key render, and this is a precondition, not advice.** #0294 predicts `realize_contract.py:45`
+**fires** on a chord that is not the diatonic triad on its root — a secondary dominant, a borrowed
+quality — because `pos_midi` applies no chromatic alteration. A modulating prelude is the normal case,
+so the first VM compose may simply throw. §10.4 already constrains the first gate to a single key;
+honour it here, and treat a throw as **the #0294 prediction confirming**, not as a build failure.
 
 **Edit `data/genres/prelude.yaml`:** `form: device_schedule`, `schedule_type: preludes`,
 `cell_source: mined`, `realizer: vm`. The legality matrix already permits the pair
@@ -401,7 +554,9 @@ in `legality.yaml` — T1 left it at `figuration`, and T10 deletes that form, so
 `figure_family == "pedal"`, so **the gather renders through the realizer and the body renders on the
 spun engine**. Write the prediction down — bar counts, which spans go where — and compose **once**.
 
-**Gate:** `recipe_driven_realizer.md` §10 in full; Bob (blind, `.note` only), then Chaz; operator ear.
+**Gate:** the round-trip built at T5a — which **refuses rather than scores** if harmony agreement is
+below its floors (§3.1); **T0b's dashboard beside it**, since a green round-trip on a dead piece is
+the failure mode §10 cannot see; Bob (blind, `.note` only), then Chaz; operator ear.
 **A surprising result is a full stop** — the cure is understanding, not a second compose.
 
 ---
@@ -531,8 +686,12 @@ Report to #0293's session what T9 changed on the consumer side.
 
 ## 5 · Acceptance for the whole plan
 
-- All seven genres compose; the four dances are byte-unchanged from baseline *(a within-plan
-  reproducibility check — the dances are never re-auditioned because nothing touches their notes)*.
+- All seven genres compose; the four dances are **byte-identical** to baseline, proved by the
+  `git archive` before/after render (§3.2) rather than by note counts.
+- **T0b's musical mutants are all rejected.** If the suite passes a sixteen-bar loop, the suite is not
+  measuring music and no other item on this list means anything.
+- The prelude's surface profile sits inside Bach's on the dashboard's measures — distinct bar-shapes,
+  notes-per-bar variance, bar-recurrence — or the divergence is recorded and ruled on.
 - The prelude and the invention render entirely through `src/realizer/`, ear-approved.
 - `src/figuration/` does not exist.
 - `chord_not_stated` on the prelude has fallen and its residual is inside the measured drop set.
