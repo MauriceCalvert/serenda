@@ -609,6 +609,39 @@ Harmonic target. Uppercase = major quality, lowercase = minor.
 `I II III IV V VI VII` — major quality
 `i ii iii iv v vi vii` — minor quality
 
+### Flat-side prefix and applied (slash) numerals
+
+Admitted by operator ruling **2026-08-07** (the second numeral ruling; the first, the same
+day, retired *"never use roman numerals"* and made them a first-class encoding).
+
+| form | grammar | means | example |
+|---|---|---|---|
+| **flat prefix** | `b` + numeral | the degree lowered one semitone — a **borrowed** root | `bVI` `bVII` `bIII` `bII` |
+| **applied** | numeral `/` numeral | the first, read in the key of the second | `V/V` `V/vi` `vii/V` |
+
+Both combine with the case rule above: `bVI` is a major triad on the lowered sixth, `bii`
+a minor one on the lowered second.
+
+**Why the flat side, and only the flat side.** `bVI`/`bVII`/`bIII`/`bII` are the standard
+notation for **modal mixture**, which is **75.9% of Bach's major-mode chromatic content**
+in the measured prelude slice (`harmonic_grammar_campaign.md`; the design needing this
+encoding is `planner_authority.md` §10). **A sharp prefix is deliberately NOT admitted**:
+a raised root is tonicisation, and tonicisation is written with the slash form, which says
+what a raised root actually means. One musical fact, one encoding (A007).
+
+**Why the slash form is listed here at all.** It was already in use and undefined — the
+`HarmonicSlot.numeral` field documents `"V/V" = secondary dominant` and
+`device_schedule_texture.py` tests for that exact string — while this section admitted only
+the seven plain numerals. The ruling closes an existing drift rather than opening new
+ground: Tier 1 may not disagree with the code it governs.
+
+**Spelling — the prefix is ASCII in code, a glyph only when engraved.** Write `bVI` in
+source and in YAML; engrave it with the flat glyph built from its code point at the output
+edge, never as a literal character in a Python file (**L026**, and §9 above: the internal
+default is sharp, engraved output is enharmonic and context-decided, and a *lowered*
+borrowing therefore engraves flat). A numeral is a **target**, not a spelling instruction:
+the accidental a note finally carries is decided against its `local_key`.
+
 ## Cadences
 
 | Value | Description |

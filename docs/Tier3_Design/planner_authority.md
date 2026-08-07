@@ -514,7 +514,7 @@ constants this subsystem has already had to delete for masking rather than fixin
 - **It says nothing about the mine.** These are authored constants with measured provenance, exactly
   as §4 describes. No artefact and no mining run is involved, and none should be invented for it.
 
-### 10.7 The one ruling needed
+### 10.7 The ruling — TAKEN 2026-08-07: BOTH ADMITTED
 
 **May the roman-numeral vocabulary carry a flat-side accidental — `bIII`, `bVI`, `bVII`, `bII`?**
 
@@ -528,6 +528,21 @@ And **Tier 1 is already behind the code**: `HarmonicSlot.numeral`'s own docstrin
 slash numeral § *Roman Numerals* does not admit either. **The vocabulary has already outgrown its
 definition once, silently.** The ruling should settle both, and the honest framing is that this work
 forces into the open a drift that already exists.
+
+**RULED 2026-08-07 — both admitted.** `definitions.md` § *Roman Numerals* now carries the flat
+prefix (`bII`, `bIII`, `bVI`, `bVII`) and the applied slash form (`V/V`, `V/vi`, `vii/V`). A
+**sharp prefix is deliberately NOT admitted**: a raised root is tonicisation and is written with
+the slash, so one musical fact keeps one encoding (A007). `grammar.md` needed no production edit —
+its own overview binds it, *"terminal symbols must match definitions.md exactly"*, and `ROMAN` has
+no separate production. `vocabulary.md` was checked and defines no numeral term, so there was no
+terminology disagreement to reconcile.
+
+**What the ruling does NOT do: legalising `V/V` does not give it a producer.** Outstanding item 13
+stands unchanged — Chaz found no producer for that numeral under a degree-only progression
+(`device_schedule_texture.py:45` upgrades a span when a grid slot's numeral is `"V/V"`; medium
+confidence dead code, deliberately not asserted). **The numeral is now legal AND still unproduced,
+and those are two different facts.** A reader who takes the ruling as evidence the string is
+reachable will re-derive item 13 from scratch.
 
 ### 10.8 Where it sits in §8's build order
 
