@@ -98,6 +98,48 @@ rather than a voicing instruction. Questions 1 and 2 are only answerable once it
 **Do not begin on a reading of any of these.** Getting question 3 wrong makes the prelude worse in a
 way §18's distribution test cannot see.
 
+### Question 3, ANSWERED 2026-08-07 — voice it; the seventh is a chord member, not an implication
+
+Measured by `tools/mine_seventh_realisation.py` over the same 96 preludes §18's draw table was mined
+from — 5,755 seventh spans, 4,036 triad spans as the control, and a 35-movement two-actuator subset.
+Full tables and every caveat: `planner_authority_measurements.md` **§8.10**.
+
+| | seventh | third | fifth |
+|---|---|---|---|
+| present anywhere in the span | 100.0% (forced) | 86.2% | **79.2%** |
+| sounding against another tone of its own chord | **91.8%** | 82.8% | 75.8% |
+| share of the span's sounding time | .217 | .218 | .187 |
+| reached by leap | **32.6%** | 44.6% | 53.2% |
+| walked into (passing or neighbour) | **49.6%** | 23.7% | 22.0% |
+
+**The premise of question 3 as written is refuted.** In two voices the seventh is not implied: it
+sounds simultaneously against another tone of its own chord in 88.7% of two-actuator seventh spans,
+it is in the BASS in 18.1% of them, and it holds as much of the span as the third does. Whether Bach
+also *implies* sevenths the identifier read as triads is untested and untestable from this grid —
+§8.10 says so explicitly — but the half this question rested on is dead.
+
+**One number is not evidence, and is flagged as such**: "the seventh always sounds" is FORCED by the
+identifier (`score` = weighted precision x unweighted recall, so a template whose seventh is silent
+loses to its own triad). It is worth stating anyway, because it fixes what the plan MEANS — §18's
+table was mined off these labels, so **a drawn `dom7` names a corpus event in which the seventh was
+sounded**, and a renderer that discards it is unfaithful to the table it draws from.
+
+**What this hands questions 1 and 2, and what it does not.**
+
+* **Question 2 is answered too, and for free.** The tone Bach drops from a four-note chord is the
+  **fifth** — absent in 20.8% of seventh spans against the third's 13.8%, while a triad's fifth is
+  never absent. Neither absence is forced by the identifier, so the comparison is a measurement. A
+  three-rung figure choosing three of four tones drops the FIFTH; the spacing cap does not have to
+  grow a rung to carry a seventh.
+* **Question 1 is NOT answered — the measurement narrows it rather than settling it.** Converting the
+  ladder to `slot.chord_pcs` buys the **32.6%** of sevenths reached by leap, the ones an arpeggio can
+  state. It buys none of the **49.6%** walked into by step, which a fixed scale-step ladder cannot
+  express at any rung count. A chord-derived ladder is a real fix to a real defect and is *not* "the
+  renderer now voices Bach's sevenths"; claiming the second would be the over-claim this finding was
+  written to stop.
+
+The ear gate, and "it will move every existing prelude", stand unchanged.
+
 ## Related
 
 - **#0290** — the planner half, done and awaiting commit. Its premise is corrected there.
