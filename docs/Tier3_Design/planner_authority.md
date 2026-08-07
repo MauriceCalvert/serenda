@@ -801,8 +801,27 @@ is untestable beyond fixtures, and the route without the producer misfiles 75.9%
 engine has had.
 
 1. **The producer.** For a drawn chord, declare which naturals it raises and which it lowers, from
-   `quality` and `root_degree` (§10.3d: keyed on NATURALS, never on stack positions — that is what
-   makes `dim7` fit). Feed both sets to `alterations_from_chord`, which today receives neither.
+   `quality` and `root_degree`. Feed both sets to `alterations_from_chord`, which today receives
+   neither.
+
+   **THE FIRST CONSTRAINT ON IT, SETTLED IN ADVANCE — read this before writing a line of the
+   discriminator.** There are two candidate readings and they disagree; only one fits what is built.
+
+   | reading | `dim7` on I in C | verdict |
+   |---|---|---|
+   | **stack position** — compare each tone to the diatonic pitch at its own place in the tertian stack | seventh is 9 against a diatonic 11: **two semitones down**, which `alteration ∈ {-1, 0}` cannot hold | **BREAKS** |
+   | **natural pc** — which natural does each non-diatonic pc alter, and in which direction | 9 is A, already diatonic in C, so it needs no declaration; the chord files as two single lowerings | **FITS** |
+
+   Worked over all eight qualities on all seven diatonic roots in C — **56 combinations; `dim7` is
+   the only breaker, at 2 of 56** (on I and on IV). In both, the doubly-flattened seventh lands on an
+   already-diatonic pc and `alterations_from_chord` skips it at `if pc in scale: continue`.
+   `halfdim7` fits both readings.
+
+   **So: key the producer on NATURALS, and `{-1, 0}` survives.** Written against stack positions it
+   hits an unpredicted assertion on the first `dim7` the draw produces. Known limitation, not a
+   blocker: that seventh spells as its diatonic natural where the notationally correct form is a
+   double flat — enharmonically right, notationally wrong, and `dim7` is 0.0002 of the mined
+   marginal, the rarest quality in the table by three orders of magnitude. (§10.3d.)
 2. **The route.** `device_schedule_model` passes no `quality=` into `plan_harmonic_grid`, and the two
    sites that do are unreachable (§10.3c). Route it — and `iv` in major falls out, because it is a
    quality on a diatonic root and not a separate step.
@@ -825,6 +844,30 @@ engine has had.
   ear, not Bob's. The operator has ruled he would rather wait for something decent than hear
   something early, so **do not run Bob when it first works — run him when you believe it is good.**
 
+#### The oracle stack in full, and what each entry cannot see
+
+In order. **No entry is sufficient alone, and the failure mode of each is named because reading a
+green measure as a verdict is how this campaign reached an audition it failed.**
+
+| # | oracle | sees | CANNOT see |
+|---|---|---|---|
+| 1 | `chord_not_stated` / `unrooted_arrival` | whether the planned chord is the chord heard | anything about interest; and it is **stricter than Bach** on four-note chords, so **never read it alone and never drive it to zero** |
+| 2 | **`distinct_pcs` against Bach's 9..12..12** | whether the piece leaves its key at all — **what the ceiling is FOR** | *where* the chromaticism falls; a scattered piece and a shaped one score identically |
+| 3 | the boredom dashboard (8 other measures) | surface stasis, recurrence, register, harmonic vocabulary | **necessary and NOT sufficient — measured**: prelude/C/1003 sat inside Bach on every measure and Bob called it NOT FIT |
+| 4 | **Bob**, blind | whether it is music | nothing about cause — that is Chaz's job, and the two vocabularies are never mixed |
+| 5 | the operator's ear | the only verdict that closes anything | — |
+
+**Byte identity is absent from this list on purpose**: it is available up to the quality route and
+gone after it, which is why entries 2-4 have to be trusted from that point on.
+
+#### The bar is DECENT, not auditionable
+
+Operator ruling: he would rather wait for something decent than hear something early. **A task list
+read literally will stop at the first thing that composes with accidentals in it — do not.** Steps
+through placement are in scope unless Bob passes it first, not unless it merely works. A refusal from
+Bob costs a diagnostic cycle; a premature pass costs the operator's ear and his confidence in the
+gate.
+
 ### 11.4 What must NOT be re-derived
 
 1. **`raised_from_chord`'s rejection set was provably empty.** The diatonic step pattern 2,2,1,2,2,2,1
@@ -835,7 +878,8 @@ engine has had.
    not something any render can be scored against.
 3. **`src/chromatic/` is not a wiring target** (§10.9) — orphaned, PROPOSAL status, its genre culled.
 4. **The quality draw is unreachable, not merely unused**: no genre declares `form: figuration`.
-5. **`dim7`'s doubly-flattened seventh is handled, and its spelling limitation is known** (§10.3d).
+5. **The `dim7` discriminator question is SETTLED, not open** — §11.2 carries the table and the
+   56-combination result. Do not re-derive it; the natural-pc reading is the one that fits.
 6. **`iv` in major is not an independent step** — claimed, refuted and withdrawn (§10.8).
 
 ### 11.5 The two open judgements the next session inherits
