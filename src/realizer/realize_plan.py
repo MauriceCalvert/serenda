@@ -21,6 +21,13 @@ from realizer.realize_recipe import MinedFigureRecipe
 
 _VM_PEDAL_FAMILY: str = "pedal"        # the gather span device_isa stamps (figure_family)
 _PEDAL_RUNNER_FIGURE: str = "F.arpeggio"  # the pedal's single expands figure (base_recipes D.pedal)
+# The spin families device_isa stamps on a BODY span. T9 claims them for the VM: the figure is
+# `state_subject`, which delegates the WHOLE span to the relocated spun engine rather than
+# realising per run (recipe_driven_realizer.md S5.6, D2). The VM owns the DISPATCH; the
+# ear-tuned spun stack survives as a called primitive and is not re-derived.
+_VM_SPUN_FAMILIES: frozenset[str] = frozenset(
+    {"spun_gesture", "spun_dialogue", "spun_parallel", "spun_suspension", "spun_thread"})
+STATE_SUBJECT: str = "state_subject"
 
 
 @dataclass(frozen=True)
@@ -41,10 +48,15 @@ class ResolvedPlan:
 
 def vm_figure_bars(*, spec: FigurationSpec) -> "tuple[str, ...] | None":
     """The per-bar figure assignment for a VM-eligible span, or None when the span stays legacy.
-    Phase 1: only the pedal-GATHER (its upper voice runs F.arpeggio/broken_chord over the held
-    pedal). Body spins (spun_dialogue) and the close (cadence) return None."""
+
+    The pedal-GATHER runs F.arpeggio over the held companion. **T9 widens this to the BODY**:
+    a spin span is claimed as `state_subject`, whole-span delegation (S5.6). The close
+    (cadence) is the close engine's and still returns None.
+    """
     if spec.figure_family == _VM_PEDAL_FAMILY:
         return (_PEDAL_RUNNER_FIGURE,) * spec.bars
+    if spec.figure_family in _VM_SPUN_FAMILIES:
+        return (STATE_SUBJECT,) * spec.bars
     return None
 
 

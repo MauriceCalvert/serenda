@@ -34,9 +34,11 @@ from realizer.realize_context import Locus, RealizeCtx, RealizeRoles
 from realizer.realize_contract import assert_run_realizes
 from realizer.realize_emit import emit_span
 from realizer.realize_pack import pack_runs
-from realizer.realize_plan import ResolvedPlan, SpanRecipe
+from realizer.realize_plan import STATE_SUBJECT, ResolvedPlan, SpanRecipe
 from realizer.realize_recipe import MinedFigureRecipe
-from realizer.realize_seam import SpanCarry, next_carry, seam_faults
+from realizer.realize_seam import SpanCarry, empty_carry, next_carry, seam_faults
+from realizer.realize_spun_delegate import spun_span_notes
+from realizer.spun_carry import SpunCarry
 from realizer.realize_table import realize_figure
 
 _LOG = logging.getLogger(__name__)
@@ -155,9 +157,22 @@ def _companion_ctx(
 def realize_span(
     *, spec: FigurationSpec, resolved: ResolvedPlan, scoring: Scoring, bar_length: Fraction,
     metre: tuple[int, int], harmonic_grid: HarmonicGrid, carry: SpanCarry,
-    tracer: Tracer = NULL_TRACER,
+    spun_carry: "SpunCarry | None" = None, tracer: Tracer = NULL_TRACER,
 ) -> tuple[list[Note], SpanCarry]:
     """Realize one VM span; return its spelled Notes + the updated seam carry."""
+    # WHOLE-SPAN DELEGATION (T9, S5.6, D2). A spin span's figure is `state_subject`, and the
+    # VM owns the DISPATCH rather than the note-making: the ear-tuned spun engine renders it
+    # unchanged. Re-deriving that surface would risk the one thing the operator has approved
+    # by ear, and D2 rules it moves intact.
+    #
+    # It returns SPELLED Notes, not RawNotes, so it bypasses this module's emit tail -- which
+    # is what "whole-span" means here and why it sits before the bar loop.
+    figure_bars = resolved.span_recipes[spec.start_bar].figure_bars
+    if figure_bars and figure_bars[0] == STATE_SUBJECT:
+        return spun_span_notes(
+            spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
+            harmonic_grid=harmonic_grid, spun_carry=spun_carry, tracer=tracer,
+        ), empty_carry()
     sc = _build_span_ctx(
         spec=spec, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid,

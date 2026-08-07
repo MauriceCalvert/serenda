@@ -1,0 +1,68 @@
+"""`state_subject`: the VM's whole-span delegation to the spun engine (T9, S5.6, D2).
+
+The VM claims the BODY at T9, and `recipe_driven_realizer.md` S5.6 is deliberate about what
+that means: a uniform `F.subject` span **delegates whole** to `render_spun_span`, because the
+ear tuning that makes it work -- born-in-compass bar seating, the bar-parity rotation arch,
+the bass-led support lift, the rosalia agogic lean -- is module-private to the spun stack.
+**D2 rules that stack MOVES INTACT and is never re-derived**, so the VM owns the DISPATCH and
+the spun engine keeps the note-making.
+
+Re-realising the cell inside the VM is the S5.1 fork's option (b), and it risks the one
+surface the operator has approved by ear. It is not taken here.
+
+**Why this module exists rather than an import in `realize_span`:** the family dispatch lives
+in `figuration_renderer._SPUN_FAMILIES`, and `realize_span` importing it would make the
+realizer depend on the package T10 deletes. Here the edge is named, isolated to one function,
+and has exactly one line to change when the facade goes.
+
+The delegate returns SPELLED `Note`s, not `RawNote`s -- the spun engine runs its own emit tail
+-- which is what "whole-span" means and why the caller bypasses `emit_span`.
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+from fractions import Fraction
+
+from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
+from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from tracer import NULL_TRACER, Tracer
+
+
+def spun_span_notes(
+    *, spec: FigurationSpec, scoring: Scoring, bar_length: Fraction,
+    metre: tuple[int, int], harmonic_grid: HarmonicGrid,
+    spun_carry: "SpunCarry | None", tracer: Tracer = NULL_TRACER,
+) -> list[Note]:
+    """Render one spin span through the spun engine, unchanged.
+
+    The family comes from the span itself (`device_isa` stamps it), so the VM dispatches the
+    same surface the legacy route would have produced -- this is a change of OWNER, not of
+    notes, which is what makes it auditable against the T8 render.
+    """
+    # Imported here, not at module scope: this is the realizer's one edge into the package
+    # T10 deletes, and a local import keeps it visible as the transient it is.
+    from figuration.figuration_renderer import _SPUN_FAMILIES
+
+    family = spec.figure_family
+    assert family in _SPUN_FAMILIES, (
+        f"span at bar {spec.start_bar} was claimed as state_subject but its figure_family is "
+        f"{family!r}, which is not a spun family (bound: {sorted(_SPUN_FAMILIES)}). "
+        f"realize_plan.vm_figure_bars and figuration_renderer._SPUN_FAMILIES have drifted -- "
+        f"they must name the same set, or the VM claims a span it cannot render."
+    )
+    notes = _SPUN_FAMILIES[family](
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
+        harmonic_grid=harmonic_grid, tracer=tracer,
+        spun_carry=spun_carry if spun_carry is not None else EMPTY_SPUN_CARRY,
+    )
+    # Stamp the KEY each degree is expressed in -- this span's from_key -- exactly as
+    # `render_figuration` does after the same dispatch. The spun families do NOT stamp it
+    # themselves, so a delegate that skipped this tail would hand the speller unkeyed notes
+    # and every seed would die at engrave (finding 0179; the identical shape as T0's surprise
+    # 2, where the VM's own emit tail did not stamp it either).
+    #
+    # A note a family already keyed (a per-note tonicisation) is left as it set it.
+    return [
+        n if n.local_key is not None else replace(n, local_key=spec.from_key)
+        for n in notes
+    ]

@@ -96,7 +96,7 @@ def render_one_span(
     if span_recipe is not None:
         return realize_span(
             spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=brief.metre,
-            harmonic_grid=plan.harmonic_grid, carry=carry, tracer=tracer,
+            harmonic_grid=plan.harmonic_grid, carry=carry, spun_carry=spun_carry, tracer=tracer,
         )
     family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
     span_notes = render_figuration(
