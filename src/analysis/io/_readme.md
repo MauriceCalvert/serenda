@@ -44,6 +44,13 @@ above this folder works on the harness's own `Piece` / `Row` types and never wri
   module rather than another function in `selection.py`, which is already past the M008
   statement cap; it replaces four callers that each computed this path, three of them
   inside the installed package as `analysis.__file__ / "runs"`.
+- `mined_slice.py` — the other way to name a population: `slice_movements` reads back the
+  movement ids a mining run STAGED in `data/mined/<slice>/provenance.json`, with the slice's
+  corpus stamp checked against the DB's before a single id is used. Where `selection.py`
+  resolves a slice from the catalogue against the corpus in front of it, this reads a record
+  of something that already happened — and a record whose ids were assigned by an earlier
+  build addresses different music through ids that are all still present, which is why the
+  stamp gate is not optional.
 - `reader.py` — `load_any`: the one place that chooses between the two readers, from the
   DB's schema rather than a caller's flag.
 - `corpus_key.py` — `stated_key`: the movement's home key as the CORPUS states it, catalogue

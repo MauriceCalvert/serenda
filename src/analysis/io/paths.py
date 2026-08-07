@@ -25,14 +25,23 @@ from __future__ import annotations
 import os
 
 _MINED = ("data", "mined")
+# BOTH separators, always. The guard used to read `os.sep not in slice_name`, which on
+# Windows is `\\` alone -- so `../other` passed it and `normpath` then resolved the join to a
+# directory OUTSIDE data/mined/, which is the one thing the guard exists to prevent. A
+# platform-dependent guard against a platform-independent string is a hole by construction.
+_SEPARATORS = ("/", "\\")
 
 
 def mined_dir(slice_name: str) -> str:
     """`<repo>/data/mined/<slice>/`, absolute. The caller creates it; this only names it."""
     assert slice_name, "a slice needs a name before it can have a data directory"
-    assert not os.path.isabs(slice_name) and os.sep not in slice_name, (
+    assert not os.path.isabs(slice_name) and not any(
+            sep in slice_name for sep in _SEPARATORS), (
         f"slice name {slice_name!r} is a path, not a name -- `mined_dir` joins it under "
         f"data/mined/ and a separator would escape that directory")
+    assert slice_name not in (os.curdir, os.pardir), (
+        f"slice name {slice_name!r} names data/mined/ itself or its parent, not a slice "
+        f"inside it")
     here = os.path.dirname(os.path.abspath(__file__))
     # src/analysis/io/ -> three hops to the repo root, as `selection.default_corpus` does.
     return os.path.normpath(os.path.join(here, "..", "..", "..", *_MINED, slice_name))

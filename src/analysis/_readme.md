@@ -56,6 +56,9 @@ exactly which tables the engine reads and why the others are deliberately not re
 ## Measurement
 
 - `features/` — per-voice and per-piece feature records.
+- `harmony/` — measurement over the Tier-2 chord grid: what a named chord's TONES do in the
+  notes underneath it, as opposed to what the chord is called (#0291 question 3, driven by
+  `tools/mine_seventh_realisation.py`).
 - `form/` — whole-piece form digests and their windowing (`form/tier2_report.py` is the
   corpus-stated digest: key-area path, cadence list, section spans, themes, class).
 - `piece/` — the form-agnostic single-piece digest (surface profile, self-similarity,

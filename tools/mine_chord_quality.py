@@ -53,13 +53,14 @@ The corpus traps this honours, all of which silently corrupt the table:
     floor. It still contributes to `rows` and `marginal`, where every chord counts.
   * a slice's movement ids are **corpus-generation-scoped**: the build assigns them, so a
     stale slice read against a later corpus resolves silently to different music. The
-    slice's own corpus stamp is checked against the DB's before a single id is used.
+    slice's own corpus stamp is checked against the DB's before a single id is used --
+    by `analysis.io.mined_slice`, shared with `mine_seventh_realisation.py` so that two
+    mines of the same 96 preludes cannot come to hold two ideas of which movements those are.
   * quality is a closed set of eight; an unknown value is refused rather than pooled.
   * `dim7` is attested but NOT usable: 3 chords in 162,461 corpus-wide (S8.9). It is
     carried at its measured zero rather than dropped, so the vector is the full eight and
     a reader never has to guess which column is missing.
 """
-import json
 import sqlite3
 import sys
 from collections import Counter, defaultdict
@@ -67,9 +68,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from analysis.io.corpus_provenance import (                          # noqa: E402
-    from_json, stamp_of, to_json,
-)
+from analysis.io.corpus_provenance import stamp_of, to_json          # noqa: E402
+from analysis.io.mined_slice import slice_movements                  # noqa: E402
 from common.constants import HULL_MIN_POPULATION                     # noqa: E402
 from corpus.tools.canonical.decorate_music import (                  # noqa: E402
     degree, name_to_pc,
@@ -80,7 +80,6 @@ _DEFAULT_DB: str = "corpus/canonical.db"
 # (S10.3). The leading underscore keeps `_corpus` out of the slice namespace.
 _DEFAULT_OUT: str = "data/mined/_corpus/chord_quality.yaml"
 _DEFAULT_SLICE: str = "preludes"
-_MINED_DIR: str = "data/mined"
 
 # The closed quality set, in the corpus's own descending-frequency order so a written row
 # reads like the measurement it came from. `dim7` is last and is measured zero.
@@ -100,9 +99,6 @@ _GENRE_QUERY: str = """
     SELECT ID, catalog, catalog_number
     FROM vMovement
     WHERE COALESCE(NULLIF(genre, ''), work_genre) = ?
-"""
-_WORK_QUERY_TEMPLATE: str = """
-    SELECT ID, catalog, catalog_number FROM vMovement WHERE ID IN ({placeholders})
 """
 _CHORD_QUERY_TEMPLATE: str = """
     SELECT movement, local_key, root_pc, quality
@@ -140,41 +136,6 @@ def _split_local_key(*, local_key: str) -> tuple[int, str]:
     return (name_to_pc(root), mode)
 
 
-def _slice_movements(*, conn: sqlite3.Connection, db: Path,
-                     slice_name: str) -> dict[int, str]:
-    """The slice's movements as {id: work}, its corpus stamp checked against the DB first.
-
-    Movement ids are assigned by the corpus build, so a slice staged against an earlier
-    generation addresses DIFFERENT music through the same ids -- present, not absent, so
-    membership cannot catch it. The stamp is the only thing that can, and it is checked
-    before a single id is used.
-    """
-    path = Path(_MINED_DIR) / slice_name / "provenance.json"
-    assert path.is_file(), (
-        f"slice {slice_name!r} has no {path}; a slice is addressed through its staged "
-        f"directory, and one that was never mined cannot be a population")
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    staged = from_json(raw.get("corpus"), source=str(path))
-    live = stamp_of(conn, str(db))
-    assert staged == live, (
-        f"{path} was staged against a DIFFERENT corpus generation than {db}:\n"
-        f"  slice: {staged.derivations}\n  db:    {live.derivations}\n"
-        f"Movement ids do not survive a rebuild, so these ids address different music. "
-        f"Re-mine the slice; artefacts are regenerated, never repointed")
-    ids = raw.get("movements")
-    assert isinstance(ids, list) and ids, (
-        f"{path}: `movements` must be a non-empty list, got {type(ids).__name__}")
-    query: str = _WORK_QUERY_TEMPLATE.format(placeholders=",".join("?" * len(ids)))
-    works: dict[int, str] = {
-        int(mid): f"{catalog} {number}"
-        for mid, catalog, number in conn.execute(query, ids)
-    }
-    assert len(works) == len(ids), (
-        f"{path}: {len(ids) - len(works)} of {len(ids)} movement ids are absent from "
-        f"{db} despite a matching corpus stamp -- the slice or the DB is corrupt")
-    return works
-
-
 def _genre_movements(*, conn: sqlite3.Connection, genre: str) -> dict[int, str]:
     """Every movement whose RESOLVED genre is `genre` -- the wider, texture-blind
     population. Kept only so the slice choice can be measured against it (the 126-vs-96
@@ -202,7 +163,7 @@ def read_chords(*, db: Path, slice_name: str | None = None,
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     works: dict[int, str] = (
         _genre_movements(conn=conn, genre=genre) if slice_name is None
-        else _slice_movements(conn=conn, db=db, slice_name=slice_name)
+        else slice_movements(conn=conn, db=str(db), slice_name=slice_name)
     )
     placeholders: str = ",".join("?" * len(works))
     out: list[tuple] = []

@@ -660,3 +660,92 @@ pooled conditional rows are tilted by it — `planner_authority_specs.md` §18.1
 `dim7` at X2/df 0.95 and sd .001 is the one row consistent with a single shared rate, because that
 rate is zero: 3 chords in 162,461 corpus-wide. It is attested but not usable.
 
+### 8.10 Is a planned seventh a tone Bach SOUNDS? — #0291 question 3
+
+Measured 2026-08-07 over the **`preludes` slice: 96 movements, 5,755 seventh spans and 4,036 triad
+spans**, and over its **35-movement two-actuator subset** (2,128 / 1,673). Regenerable:
+
+```
+python tools/mine_seventh_realisation.py
+```
+
+#0291 ruled that this is measured *before* its questions 1 and 2 are answered at all, because the
+renderer question — voice a planned seventh literally, sometimes, or treat the quality as a
+spelling instruction — is a measurement wearing a design question's clothes.
+
+**The instrument.** Per (chord span, chord tone): is the tone present anywhere in the span, is it
+sounding at the span's first instant, does it ever sound *simultaneously* with another tone of its
+own chord, what share of the span's sounding time it holds, and how its own line reaches it. Mass
+comes from `interpret_windows.window_profiles` — the same function on the same duration axis the
+identifier weighed when it named the chord — and the approach from the Tier-1 `leap_or_step` /
+`contour` / `mel_doubt` decoration. **`tNoteRole` is deliberately unread**: `interpret_nct.classify`
+returns `chord` for any note belonging to the identified chord, so asking the role layer whether a
+`dom7`'s seventh is a chord tone asks the identifier to confirm its own reading.
+
+**The control is the root, third and fifth of the same spans, plus the triad spans.** A bare rate
+for the seventh decides nothing.
+
+The two populations sum to 9,791 chords, which is `mine_chord_quality.py`'s own count for the same
+slice to the chord — the two mines enumerate identically. **Sevenths are 58.8% of the slice against
+§8's 60.3% over the 126-movement genre**, so the texture filter that took 126 movements down to 96
+moved the seventh rate by 1.5 pp. Whatever the `diminished`/`halfdim7` difference between the two
+populations is, it is not a thinner texture reading fewer sevenths.
+
+| seventh spans (n=5,755) | present | at onset | vertical | mass share | leapt to | passing | neighb. | stepped |
+|---|---|---|---|---|---|---|---|---|
+| root | 100.0% | 66.0% | 93.4% | .281 | 39.8% | 27.0% | 10.9% | 19.8% |
+| third | **86.2%** | 58.9% | 82.8% | .218 | 44.6% | 13.5% | 10.2% | 29.0% |
+| fifth | **79.2%** | 45.8% | 75.8% | .187 | 53.2% | 13.1% | 8.9% | 22.5% |
+| **seventh** | **100.0%** | 42.5% | **91.8%** | **.217** | **32.6%** | **31.4%** | **18.2%** | 12.4% |
+
+| triad spans, the control (n=4,036) | present | at onset | vertical | mass share | leapt to | passing | neighb. |
+|---|---|---|---|---|---|---|---|
+| root | 100.0% | 75.3% | 93.3% | .334 | 51.2% | 10.6% | 9.6% |
+| third | 92.1% | 65.2% | 86.4% | .274 | 42.1% | 15.0% | 10.7% |
+| fifth | 100.0% | 63.5% | 92.1% | .290 | 54.8% | 13.6% | 9.5% |
+
+Shape rates divide by the DECIDED readings (4,952 of 5,755 for the seventh); `edge` and `doubtful`
+are abstentions and are excluded rather than folded into the denominator.
+
+**1 · "The seventh always sounds" is FORCED, not discovered — 0 of 5,755 exceptions.** `score =`
+weighted precision `x` unweighted recall, so a template whose seventh does not sound loses to its
+own triad (recall 3/3 against 3/4 at no better precision). Recorded because of what it fixes: §18's
+draw table was mined off these labels, so **a drawn `dom7` names a corpus event in which the seventh
+was sounded**. Nothing else in this section is forced.
+
+**2 · The tone Bach drops from a four-note chord is the FIFTH.** Within seventh spans the fifth is
+absent 20.8% of the time and the third 13.8%; in triad spans the fifth is present 100%. Neither
+absence is forced — the identifier names a chord at recall 3/4 — so this is a measurement, and it is
+the direct answer to #0291's question 2: **a three-rung figure that must choose three of four tones
+drops the fifth, not the seventh.**
+
+**3 · The seventh holds a chord member's share of the sounding time**: .217 against the third's .218
+and the fifth's .187. The ~10% residual (rungs sum to .903 here and .898 in the triad control) is
+non-chord tones, and the two populations agreeing on it is the internal check on the mass axis.
+
+**4 · It is a STATED dissonance, not an implication: 91.8% vertical, and 88.7% in two voices.**
+Within one stream, IOI-adjacent notes never overlap, so a vertical reading requires a second voice
+(or a chord under one hand) sounding a different tone of the same chord while the seventh sounds.
+Per movement this is near-universal rather than a house style: median 97.7%, p10 82.1%.
+
+**5 · One seventh in five is in the BASS** — 19.3% at `tHarmony.inversion == 3`, 18.1% in two
+voices. A pitch put under the chord is not an implication.
+
+**6 · Where the seventh differs is its APPROACH, and only there.** Leapt to 32.6%, against the
+third's 44.6% and the fifth's 53.2%; passing-or-neighbour **49.6%**, against 23.7% and 22.0%. The
+two-actuator subset widens the gap: the seventh is leapt to 34.5% where the fifth is 57.7%, and
+stepped into 50.4% where the fifth is 15.5%. **Half of Bach's sevenths are walked into.**
+
+**What this does NOT measure, stated so it is not read in.** An *implied* seventh is by definition a
+span the identifier labelled a TRIAD, and there is no second oracle to say which of those should
+have been a seventh — so "Bach implies sevenths as often as he states them" is untested and remains
+so. What is refuted is its load-bearing half, that in a two-voice keyboard texture a labelled
+seventh is a paper chord: 88.7% vertical and 18.1% in the bass says otherwise.
+
+Three further limits: `prepared` (5.3%) counts only a literal repeat of the pitch in its own stream,
+so a seventh tied over from the previous chord is one note and is counted by its own earlier
+approach — true preparation is under-counted and surfaces in `at onset` instead; mass is the IOI, so
+a note released early reads as sounding to the next onset, which is the same convention that named
+the chord; and `inversion` is the bass at the span's first instant, so a seventh reaching the bass
+later is outside the 19.3%.
+
