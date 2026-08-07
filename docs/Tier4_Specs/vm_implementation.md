@@ -272,10 +272,67 @@ construction for all four shapes**, which is what the retained-root ladder could
   `chord_not_stated` proves the note is *present*; it says nothing about whether it is *reached*
   idiomatically — that is T3b's, and this gate must not be read as closing it.
 
-**T3b · Approach — named here, specified nowhere yet.** Bach walks onto the seventh 49.6% of the time
-and leaps onto it 32.6%; a ladder is a leaping device and can only ever produce the second.
-D004 puts melodic approach in a different layer by law. **This task is out of this plan's scope** and
-is recorded in §8 so "fix the ladder" is never read as "the seventh is right".
+**T3b · Approach — blocked on T3a's measurement, not on scope.** Bach walks onto the seventh 49.6% of
+the time and leaps onto it 32.6%; a ladder is a leaping device and can only ever produce the second.
+D004 keeps approach out of the *ladder*; it does not make approach someone else's problem. T3b is
+unspecified because **the shape of the fix is unknown until T3a runs**, and it must never be read as
+closed by T3's gate.
+
+---
+
+### T3a · Measure how Bach reaches the seventh, and which figure claims the approach
+
+**Preconditions: none.** Reads only committed artefacts; independent of every other task and of the
+corpus rebuild. May run before T1.
+
+**The question.** The corpus says half of Bach's sevenths are walked into. The figure taxonomy says
+an arpeggio's every adjacent interval is a leap (`figure_shapes._arp_ok` requires
+`a.chordtone and b.chordtone and is_leap`). **Both cannot describe the same run.** Either the
+step-approach lives inside a figure our vocabulary cannot express, at a seam between figures, or in
+no figure at all. Each answer makes T3b a different task, so the measurement precedes the design.
+
+**Why the fragment distribution is NOT the evidence** (recorded so the wrong link is not re-made).
+`_run_claim` walks `resid` — a **gapped** index list — and evaluates `ok` across the gaps, so a claim
+may span an excluded token; `classify`'s output loop then regroups in **token** order and chops it
+there. The excluded tokens are therefore ones already claimed by a higher-precedence figure
+(frame / hold / osc) or below the figuration band — **not** step-approaches. A step-approach at
+figuration speed sits *in* `resid` and fails `_arp_ok`, which breaks the group by a different path
+and leaves its notes unclaimed. So #0293's 494 single-note `F.arpeggio` runs are a grouping defect
+and carry no approach signal.
+
+**Inputs, all committed:** `data/mined/{preludes,inventions}/detected_raw.json` and `decorated/`;
+`tHarmony` for the planned chord per span. No mining run, no corpus rebuild.
+
+**Method.** For every span whose chord carries a seventh, locate the token that first sounds the
+seventh and record:
+
+1. the melodic interval, in semitones, from the preceding token in the same stream;
+2. whether the preceding token's pitch class is in the slot's `chord_pcs`;
+3. which figure claims the **seventh** token — `F.arpeggio`, `F.scale`, an osc family, or `unclaimed`;
+4. which figure claims the **preceding** token, and whether an `F.arpeggio` run terminates on it;
+5. the slice, and the seventh's chord function.
+
+Instrumentation lives in a **new module under `analysis/`** (A009 — it may import analysis) and
+**must not modify `figure_shapes.py`.** This is a measurement, not a fix.
+
+**Branches, declared in advance so the result is falsifiable** (way_of_working: predict, then run).
+Let *S* be the share of sevenths reached by step from a non-chord-tone.
+
+| branch | reading | T3b becomes |
+|---|---|---|
+| **A** | *S* ≥ 0.40, approach token mostly `unclaimed` or `F.scale`, immediately after an `F.arpeggio` run ends | approach is a **seam between figures**: a mixed-figure span, or a planner-scheduled scale cell where the chord carries a seventh |
+| **B** | *S* ≥ 0.40 and the seventh sits **inside** an `F.scale` run | approach is the **scale primitive's**: schedule `F.scale` against seventh-bearing slots |
+| **C** | *S* ≥ 0.40 and both the seventh and its approach are **unclaimed** | the taxonomy has **no figure** for it: T3b is a new primitive, and the mine has been blind to it |
+| **D** | *S* < 0.40, or no reading above holds a majority | **report and do not design.** Escalate for a ruling; a mixed result is not a licence to guess |
+
+**Fixture (E007).** The instrumentation ships a synthetic voice-bar with a known step-approached
+seventh, which it must classify as step-approached, and one with a leapt-to seventh, which it must
+not.
+
+**Deliverable.** A numbered section appended to `planner_authority_measurements.md` (where
+measurements live), and the branch recorded in §6 of this file. **T3a changes no engine code.**
+
+**Gate:** invariants 1–3 only. Nothing composes; nothing is auditioned.
 
 ---
 
@@ -487,9 +544,11 @@ Report to #0293's session what T9 changed on the consumer side.
 
 Named so their absence is deliberate and no gate is read as covering them.
 
-- **T3b — idiomatic approach to the seventh.** The ladder makes it present; Bach walks onto it 49.6%
-  of the time and a ladder can only leap. Belongs to the `scale` primitive and the melodic-approach
-  layer (D004). **The single largest remaining correctness gap.**
+- **T3b — idiomatic approach to the seventh. One measurement away from planned.** The ladder makes it
+  present; Bach walks onto it 49.6% of the time and a ladder can only leap. **T3a is in this plan and
+  decides T3b's shape** — seam, scale primitive, or a new primitive. Record T3a's branch here when it
+  runs. **The single largest remaining correctness gap**, and the reason T3's gate is worded to prove
+  presence only.
 - **The dances (D1).** Blocked on a mined dance grammar, then a melody primitive designed against it.
   Nothing in `_REALIZERS` makes a phrase-arched tune.
 - **The rhythm plan.** `planner_authority.md` step 5 cannot begin — its evidence does not exist. Until
