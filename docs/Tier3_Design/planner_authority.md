@@ -784,7 +784,16 @@ vocabulary if useful; do not plan to call it.
 ## 11 · HANDOFF — what the next session needs, and what it must not re-derive
 
 Written at the clean seam after the channel, the quality-route analysis and the oracle
-(`b3b1f2f4`, `432f2e63`, `6ab78bb0`). Everything above is analysis; this is the working brief.
+(`b3b1f2f4`, `432f2e63`, `6ab78bb0`), and extended through the quality route (`420af09c`).
+Everything above is analysis; this is the working brief.
+
+**How to orient, and why there is no commit count anywhere in this section.** The branch is `s/vm`,
+based on **`c3e39c90`**; its tip is whatever `git log -1` reports. **A count is deliberately not
+recorded** — it is stale the moment anyone commits, it is the volatile ordinal this project's own
+rule forbids citing, and it was miscounted three times in the session that wrote this brief, always
+by estimating instead of measuring. A base and a SHA stay true; a count is right only on the day it
+is written, which is the day nobody needs it. **If a number and the tree disagree, the tree is
+right** — and a brief wrong about something checkable is trusted less on everything that is not.
 
 ### 11.1 The state, in one paragraph
 
