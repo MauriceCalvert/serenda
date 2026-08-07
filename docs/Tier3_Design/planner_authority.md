@@ -276,3 +276,296 @@ Named so their absence is deliberate and their pointers are not lost.
   specified by it.
 * Anything about voice separation, phase 3, or learning structure from a corpus — see
   `planner_authority_rejected.md`.
+
+---
+
+## 10 · The CHROMATIC CEILING — the planner cannot name a note outside the key (SPEC, 2026-08-07)
+
+**Status: SPEC. No code written.** Operator ruling 2026-08-07, after Bob found `prelude/C/1003`
+NOT FIT with *"two accidentals in 755 notes ... a key it never leaves"*: *do P1 and go after the
+chromatic ceiling.* P1a landed (`vm_implementation.md` §4a); this is the other half, and it belongs
+here rather than in the VM task list because it is planner authority end to end.
+
+The measurement is **done and must not be reopened** (standing ruling: *Bach is not predictable —
+broad rules plus RNG; stop the measure / over-claim / re-measure cycle*). Everything numeric below
+is cited from `harmonic_grammar_campaign.md` §5.12 and its chromaticism section.
+
+### 10.1 The asymmetry, and the one line the ceiling really is
+
+**Chord QUALITY is already drawn per piece from a mined table; chord ROOT is diatonic-only.** The
+engine can put a diminished seventh on a diatonic root (`chord_quality.yaml` ships eight qualities
+including `dom7`, `halfdim7`, `dim7`, drawn through `quality_source.quality_context`) and it cannot
+put any chord at all on a flat sixth. **Bach's dominant chromatic gesture is precisely what the
+representation forbids.**
+
+The two `range(1, 8)` sites named in the ruling — `harmonic_grammar.py:147` and `:309` — are the
+**generator**. They are not the ceiling. The ceiling is one line, and widening the ranges without
+it changes nothing:
+
+```
+harmonic_planner_resolve.py:181
+    root_pc = natural_scale_pcs(key=p.local_key)[p.root_degree - 1]
+```
+
+`_Proto.root_degree` is an `int` in 1..7 indexing the natural scale, so **the terminal expression of
+a root is a lookup into seven pitch classes**. Beside it, `table[mode][p.root_degree]` reads the
+numeral and function from a table with seven rows per mode. Those two lines are where a borrowed
+root has to become expressible; the grammar's ranges are downstream consumers of that decision.
+
+### 10.2 What the measurement says (cited, not re-measured)
+
+| | value |
+|---|---|
+| chromatic notes, Bach preludes (actuators <= 4) | **7.45%** of notes, 6.99% duration-weighted |
+| per-piece band | **3.5-11%**, centre ~7.4%; one band serves both modes |
+| bars carrying >= 1 | **39%** (p10 22 / median 39 / p90 59) |
+| **this engine, measured** | **1.53%** pooled; one seed had **0 of 828 notes over 69 bars** |
+| **flat-side share of major-mode chromatic content** | **75.9%** |
+| kinds, major local keys | lowered-7 **42.3%** / lowered-6 18.8% / raised-4 16.2% / lowered-3 14.8% / raised-1 8.0% |
+| kinds, minor local keys | lowered-2 (Neapolitan) 36.8% / raised-3 32.3% / raised-4 30.9% |
+| confirmed tonicisations | **~15%** of chromatic events (`tHarmony.function` files 4.9% under `tonicisation`) |
+
+**The dominant gesture is MODAL MIXTURE, not the applied dominant.** The applied-dominant lifts were
+measured against the wrong null; under a conditional null holding the current root fixed **three of
+seven vanish**, and the four that survive are lowered-7 -> IV (1.88), minor raised-3 -> iv (2.02),
+raised-4 -> V (1.57), raised-1 -> ii (1.43). Lowered-6, lowered-3 and minor lowered-2 carry **no**
+applied lift and belong to the colour layer.
+
+The per-piece band 3.5-11% is **the third instance of the house pattern** — with the relief rate
+(`planner_authority_measurements.md` §10) and `chord_quality.yaml`'s `profiles` beside its
+`marginal`. Per-piece draw over a measured range is settled practice here, not a choice to argue:
+p90/p10 = 2.86, CV 0.45, and only 56% of real movements sit within +-33% of their own slice median,
+so a checker testing a mean would be wrong about nearly half of all pieces.
+
+### 10.3 THE FINDING THAT REFRAMES THE WORK — the flat side is not merely absent, it MISSPELLS
+
+Read end to end, the alteration channel below the planner is **raise-only**, and a flat-side
+borrowing does not fail loudly. It is silently filed as its sharp enharmonic and then, on exactly
+the line where Bach puts it, cancelled.
+
+1. **`HarmonicSlot` is already chromatic-capable and needs no change.** `root_pc: int` and
+   `chord_pcs: frozenset[int]` are pitch classes, and the docstring says why: *"Chord content is
+   chromatic pitch classes, not degrees, so consumers in any degree frame read the same harmony."*
+   **The seam below the planner is not the problem** — a genuine scoping win.
+2. **But the only alteration channel is `raised_natural_pcs`, and `raised_from_chord`
+   (`theory/grid_harmony.py:48`) reads every non-diatonic pc as `(pc - 1) % 12` raised.** In C
+   major: `bVI` = A-flat = pc 8 -> natural 7 = G, which IS diatonic, so **the assert passes and the
+   A-flat is filed as "G raised"**. Likewise `bIII` -> "D raised", `bVII` -> "A raised". The guard
+   that looks like a chromatic gate admits the whole flat side under the wrong name.
+3. **The spellers then realise it as the sharp.** `emission/spell.py:23` and
+   `grid_harmony_spelling.py`'s pass 1 add **+1** to any natural pc in that set, so the A-flat
+   sounds and engraves as **G-sharp**.
+4. **And on a descending line it disappears entirely.** `spell_line`'s pass-1 exception keeps the
+   natural form when the line falls away by step — *"a falling leading tone is no leading tone"*.
+   Correct for a leading tone; fatal here, because **lowered-7 (42.3%, the largest kind) and
+   lowered-6 (18.8%) are descending gestures by nature.** The borrowed note is cancelled precisely
+   where the corpus puts it.
+
+**So "widen the root vocabulary" is not the change. Without a lowered channel, 75.9% of the content
+this work exists to add would be misspelled, and the majority of that silently deleted on descent.**
+That is the shape of the whole spec below, and it is why Q5 is not a footnote.
+
+#### 10.3a A CHECKER THAT CANNOT FAIL — the third instance, so it is now a class
+
+`raised_from_chord`'s assert reads as a chromatic gate and **admits the entire flat side under a
+passing assert**, because a flat-side pc is always one semitone above *some* diatonic pc. It cannot
+reject what it exists to reject. That is the third of its kind in this campaign:
+
+| | the checker | what it actually checked |
+|---|---|---|
+| T5a, fork 4 | metric consonance | the soprano **against itself** — a bar consonant with itself |
+| #0293's consumer half | `assert_run_realizes`, naming `RUN_MIN` | a **bar**, where it claimed a maximal **run** |
+| here | `raised_from_chord`'s "diatonic or raised" assert | passes on every flat-side pc, filing it as its sharp enharmonic |
+
+**All three reported green while checking nothing.** This is the active form of the rule recorded in
+`vm_implementation.md` beside the sweep lessons — *a check that reports nothing is not evidence of
+nothing* — and the diagnostic question is that one turned around: **what would have to be wrong for
+this assert to fire, and can that state actually arise?** Where the answer is "it cannot", the
+checker is decoration.
+
+It is also why E007 is written as it is. Each of the three would have been caught by shipping **one
+fixture it must reject** — which is what Q5 specifies for the repaired version, and why the
+`>= 9 distinct pcs in EVERY 8-bar window` gate is refused in §10.6 rather than built: that one is
+the same defect caught *before* construction, since its only acceptably-rejecting threshold (7) does
+not reject a 7-pitch-class piece either.
+
+### 10.4 The six questions, answered
+
+**Q1 · Representation.** `degree: int` in 1..7 admits no alteration. **Checked, and the numeral
+vocabulary does NOT already express `bVI`:** `definitions.md` § *Roman Numerals* lists exactly
+`I..VII` / `i..vii` — uppercase for major quality, lowercase for minor — and no accidental prefix.
+So the hopeful reading fails and this **needs a Tier-1 ruling** (§10.7).
+
+Recommended shape, and it is the smallest: **carry the root as `(degree, alteration)` with
+`alteration` in `{-1, 0}`** — not a bare pitch class, and not a numeral string.
+
+- A pitch class discards the *degree identity* that the grammar's motion classes and the function
+  table are both stated over; both would have to be re-derived.
+- A numeral string makes the planner's internal state a *label*, and `numeral` is an output field
+  (D017: nothing is stamped on the surface that the plan did not decide). The numeral stays
+  **derived**, at `_resolve`, where it already is.
+- `alteration` is deliberately not `{-1, 0, +1}`: raised roots reach the grid today through
+  `secondary_target` and the forced-dominant branch, which is a different mechanism with its own
+  warrant. **Adding the flat side is this work; unifying the two is not** (§10.6).
+
+Then `root_pc = (natural_scale_pcs(key)[degree - 1] + alteration) % 12` — one line, at the site that
+is the ceiling.
+
+**Q2 · Vocabulary.** In major local keys the flat-side roots are **`bVII`, `bVI`, `bIII`**. Note the
+mapping from the measured *kinds* is not one-to-one: a lowered-7 *pitch* most often arrives as the
+third of `bIII` or the root of `bVII`, and lowered-6 as the root of `bVI` or the third of `iv`.
+**`iv` in major (the minor subdominant) is the cheapest of all — a QUALITY change on a diatonic
+root, needing no representation work whatever.** In minor local keys the vocabulary is `bII`, the
+Neapolitan (36.8%).
+
+**The 24.1% remainder is the sharp side** — raised-4 (16.2%) and raised-1 (8.0%) — which is
+tonicisation and is already reachable through `secondary_target`. **Explicitly out of scope**
+(§10.6). Scoping the first build to `{bVII, bVI, bIII}` plus `iv`-in-major reaches 75.9% of the
+measured content off one representational change.
+
+**Q3 · Motion classes — cheaper than expected, with one honest caveat.**
+`motion_class(semitones=)` is computed on a **folded semitone interval**
+(`_by_class`: `_fold(pcs[nxt-1] - pcs[degree-1])`), and the transition table is keyed by **class**
+(`same`/`step`/`third`/`fifth`/`tritone`), never by degree. **So a borrowed root needs no new table
+row and no new class**: I -> bVI is 8 semitones, folded -4, a `third`; I -> bVII is a `step`;
+I -> bIII a `third`.
+
+The caveat, stated rather than buried: **those transition probabilities were measured over diatonic
+motion.** Using them unchanged for borrowed roots asserts that root-motion fabric is
+alteration-independent. That is a defensible default and it is *not* measured — it goes into the
+build as a recorded assumption, not as a finding. It is also the one place where reopening a
+measurement could later be justified, which is why it is named here rather than left silent.
+
+`_by_class`'s `avoid` parameter is the natural insertion point: the candidate set is already
+filtered per bar, so a borrowed candidate is an *addition* to that set rather than a new mechanism.
+
+**Q4 · The draw.** Per piece, from **3.5-11%**, following `quality_source.quality_context`'s shape
+exactly — drawn once, at one site, so a piece acquires its colour in one place, off the seeded
+planner stream (A005), never in the executor. In §3's type-class table it is a **probability** (a
+piece rate, then per-bar coins), **not a curve** — but its *placement* is shaped (§10.5), and the
+two must not be collapsed into one mechanism.
+
+Where it lives: beside the quality draw, since both are "this piece's harmonic colour" and a genre
+drawing one should draw the other. Who reads it: `plan_phrased_progression`, already the one walker
+(A002) and already carrying the phrase position §10.5 needs.
+
+**Q5 · Spelling.** See §10.3 — this is the load-bearing half, not a detail.
+
+- **A lowered channel is required.** `HarmonicSlot` needs a `lowered_natural_pcs` counterpart, and
+  `raised_from_chord` must stop reading a flat-side pc as a raised one. Its assert currently
+  *passes* on the wrong reading, so it is a checker that cannot fail (E007's concern) and it ships
+  with a reject fixture: **a `bVI` chord in C must be REJECTED as "G raised" and accepted as
+  "A lowered".**
+- **The spellers take a symmetric -1 pass**, and `spell_line`'s descending exception must **not**
+  apply to it: that exception's rationale (*"a falling leading tone is no leading tone"*) is about
+  leading tones, and a lowered submediant falling to the fifth is the gesture, not the failure of
+  one.
+- **Code stays ASCII** (L026, `definitions.md` §9). The planner and the slot carry `alteration = -1`
+  and pitch classes; the flat glyph is an *engraving* decision built from its code point at the
+  output edge. The internal sharp default is not violated, because nothing internal spells anything
+  — and this is exactly the case §9 exists for: the borrowing is *lowered*, so it engraves flat.
+- `local_key` is the frame every alteration is read against (#0179, *"guess is illegal"*), and
+  **outstanding item 12 bites here**: `local_key` is stamped at each renderer's own TAIL, so a
+  lowered pc crossing a path that forgot the stamp is spelled against the wrong key. Two occurrences
+  are already recorded; this work would be the third consumer, which is the trigger item 12 itself
+  names for fixing it properly. **Do NOT fix it inside this work** — a mid-flight side-fix is
+  whack-a-mole and item 12 spans renderers this spec does not touch. What this spec records is that
+  **the ceiling promotes item 12 from carried to DUE**, so whoever schedules the two knows the
+  order: item 12 lands first, or the lowered channel inherits a stamp that is already unreliable.
+
+**Q6 · What this does NOT address** — §10.6.
+
+### 10.5 Placement — measured, and it is not a flat rate
+
+The rate says how much; these say where, and shipping the rate alone would scatter it:
+
+- **Keep the OPENING diatonic** — decile-1 lift **0.52**, per-movement median 0.16, 85% of movements
+  below 1.0. **The strongest effect in the data.**
+- **Suppress on the downbeat** (0.85 against 1.02 offbeat).
+- **Raise 2-5 bars before the close** (1.33-1.41), then **collapse in the final bar** (0.45).
+- **Flat through the piece otherwise.**
+- **Resolve chromatic notes by step** (stepwise-out lift 1.13; 1.18 on the trustworthy 2-actuator
+  movements).
+
+`plan_phrased_progression` already knows `bar_in_phrase`, `free` and `phrase.close`, so every one of
+these is expressible where the walk already stands — no new position plumbing.
+
+**And per P1a's lesson, the placement must be a drawn schedule shaped by these lifts, never a
+modulus on the bar index.** `_RELIEF_PERIOD` and the even-bar anchor reversal are two position-driven
+constants this subsystem has already had to delete for masking rather than fixing.
+
+### 10.6 What the goal requires that this does not address (CLAUDE.md § *Designing*)
+
+- **It does not fix Bob's complaint 1.** *"One figure, ninety-six times"* is the CELL, drawn once per
+  piece at `device_schedule_model.py:182`. Harmonic colour may reduce the *perceived* monotony — BWV
+  846 is one figure for 35 bars and is not inert, which is the whole argument for this work — but
+  the cell is untouched. **Complaint 3 is what this addresses.**
+- **It does not touch P3**, `span_bars: {D.trade: 32}` taking 74% of a 43-bar piece. Parked; needs
+  its own ruling and measurement.
+- **It does not unify the sharp side.** Raised roots keep reaching the grid through
+  `secondary_target` and the forced-dominant branch. Two mechanisms for one musical fact is an A007
+  smell and should be recorded as one — but unifying them while adding the flat side would make both
+  changes unreviewable.
+- **It does not ship the gate.** The measured piece-level gate is **>= 10 distinct pitch classes for
+  a movement of >= 32 bars** (rejects 3.0% of corpus movements in band; the length conditioning is
+  not optional). **Do NOT ship the recorded `>= 9 distinct pcs in EVERY 8-bar window`: it rejects
+  60.9% of real Bach**, and the minimum-over-windows shape cannot be rescued at any threshold. The
+  gate is cheap and should follow immediately, but it measures the result and is not part of it.
+- **It says nothing about the mine.** These are authored constants with measured provenance, exactly
+  as §4 describes. No artefact and no mining run is involved, and none should be invented for it.
+
+### 10.7 The one ruling needed
+
+**May the roman-numeral vocabulary carry a flat-side accidental — `bIII`, `bVI`, `bVII`, `bII`?**
+
+`definitions.md` § *Roman Numerals* admits only `I..VII` / `i..vii`. Extending it is a Tier-1 change
+(`definitions.md` and `grammar.md`'s ROMAN token in the same commit, per the doc-drift rule).
+
+Two things make this narrower than it looks. The 2026-08-07 ruling already made roman numerals a
+first-class encoding, so this extends a live vocabulary rather than reopening a settled question.
+And **Tier 1 is already behind the code**: `HarmonicSlot.numeral`'s own docstring documents
+`"V/V" = secondary dominant`, and `device_schedule_texture.py:45` tests for that exact string — a
+slash numeral § *Roman Numerals* does not admit either. **The vocabulary has already outgrown its
+definition once, silently.** The ruling should settle both, and the honest framing is that this work
+forces into the open a drift that already exists.
+
+### 10.8 Where it sits in §8's build order
+
+Independent of steps 1-5 and blocked by none of them: it needs no mining run, no artefact schema and
+no rhythm plan. It depends only on the Tier-1 ruling in §10.7.
+
+**Ordered by cost against audible benefit, which is NOT the order the narrative suggests:**
+
+| # | step | cost | buys |
+|---|---|---|---|
+| 0 | **`iv` in major** — the minor subdominant | **none**: a QUALITY change on a diatonic root. No representation work, no ruling, no lowered channel (its flat sixth arrives as a chord tone, not a root) | real modal mixture, audible, today |
+| 1 | **outstanding item 12** — one `local_key` stamp, not one per renderer tail | its own tidy | stops step 3 inheriting an unreliable frame |
+| 2 | **the Tier-1 ruling** (§10.7) | operator's | unblocks 4 |
+| 3 | **the lowered channel + its reject fixture** (§10.3 / Q5) | the largest and least obvious piece | without it every later step is misspelled and most of it deleted on descent |
+| 4 | **the representation** (Q1) — `(degree, alteration)`, and the one line at `:181` | small once 3 exists | `bVII` / `bVI` / `bIII` / `bII` become nameable |
+| 5 | **vocabulary + draw** (Q2 / Q4) | small | the 3.5-11% per-piece rate |
+| 6 | **placement** (§10.5) | small; every position is already in scope | the shape, without which the rate scatters |
+| 7 | **the gate** — `>= 10 distinct pcs at >= 32 bars` | cheap | measures the result; not part of it |
+
+**Step 0 is the headline and it was not in the ruling's framing.** `iv` in major is the cheapest
+real chromaticism in the whole design — it needs none of steps 1-4 — and lowered-6 is 18.8% of the
+measured content. **It is independently auditionable and should not wait behind a Tier-1 ruling.**
+
+Steps 3 and 4 are in that order because the lowered channel is what makes the representation
+*audible*: a representation change landing first would look correct, pass its tests, and produce
+nothing a listener could hear — which is the T9a lesson (*a change that moves no notes today can
+still be the thing that lets tomorrow's change move any*) run in reverse, and worth stating because
+the reverse case is the one that wastes an audition.
+
+### 10.9 Checked and REJECTED as a route: `src/chromatic/`
+
+A full package — `arc`, `grammar`, `geometry`, `selector`, `compose`, `panel_render`, with its own
+data and tests. **Nothing in production imports it; only its own tests do.** Its design doc
+`chromatic_planner.md` is status **PROPOSAL, not normative**, and it was written for the M4
+sectional/fantasia model — `sectional` was deleted at T1 and `fantasia` left `legality.yaml` in the
+same commit.
+
+**Its target genre was culled out from under it, exactly as the VM's was before T0.** It is
+therefore a step-9 question alongside `src/surface/` and `src/grammar/`, **not a wiring target for
+this work**. Recorded here so nobody spends a day discovering it independently. Read it for
+vocabulary if useful; do not plan to call it.

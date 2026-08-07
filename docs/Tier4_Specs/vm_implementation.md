@@ -373,6 +373,11 @@ what is lost, and that is what the line preserves.
 **Verify:** `grep -rE "prelude_arch|prelude_derivation|sectional|variation|fortspinnung|line_engine|
 arioso" src/ tests/ data/` returns only `dance_readme.md` prose and `axes.md` §3a.
 
+**THE RULE ALL FOUR ARE INSTANCES OF, stated first because it is the transferable part:**
+
+> **A check that reports nothing is not evidence of nothing — ask what shape of absence each sweep
+> is blind to.**
+
 **Four sweep lessons, learned one per task, recorded here because they generalise to T10 and
 T12 — and each cost a spec error found only by checking the tree:**
 
@@ -398,9 +403,8 @@ T12 — and each cost a spec error found only by checking the tree:**
    **The check is `pytest tests/ --collect-only -q`, it costs seconds, and it is now in every
    gate** (invariant 6b). It would have caught both at T1.
 
-**The rule under all four: the spec's lists are illustrative; the tree is authoritative** — and
-the corollary P1a adds is that **a check which reports nothing is not evidence of nothing**. Ask
-what shape of absence each sweep is blind to.
+**And the older rule they also share: the spec's lists are illustrative; the tree is
+authoritative.**
 
 **Gate:** invariants 1–6. No audition — no live genre's notes change. Prove that: compose all seven
 genres at one seed before and after, and assert the note counts are unchanged. *(This is a
@@ -1041,7 +1045,11 @@ cause, and **P3 needs a ruling and a measurement**, not a value. The operator wa
 755 notes**. *The chords move every bar; the key never does.* BWV 846 is one broken-chord figure
 for 35 bars and is not inert, because applied dominants and mixture move underneath it. So Bob's
 **"one figure"** and **"a key it never leaves"** are probably ONE complaint, and the load-bearing
-half is the diatonic ceiling -- `harmonic_grammar.py:147,309` `range(1, 8)`, under which **no
+half is the diatonic ceiling -- ~~`harmonic_grammar.py:147,309` `range(1, 8)`~~ **(SITE CORRECTED
+2026-08-07: those two are the GENERATOR, and widening them alone changes nothing. The ceiling is
+`harmonic_planner_resolve.py:181`, `root_pc = natural_scale_pcs(key=p.local_key)[p.root_degree - 1]`
+-- the one line where a degree becomes one of seven pitch classes. `planner_authority.md` §10.1.)**
+Under it **no
 chromatic degree is representable at all**: no mixture, no applied chord, no tonicisation. The
 project's own prior measurement agrees -- our chromaticism 7.45%, Bach's 75.9% modal mixture.
 
@@ -1051,7 +1059,13 @@ designed. The ceiling is complaint 3, and probably most of complaint 1 as it is 
 
 **Scope warning for whoever picks this up.** The ceiling is harmonic-grammar work, not a constant.
 It belongs to `planner_authority.md`'s territory, not to this file's task list, and it should be
-specced there before it is built. **Re-read S4a's own claims against the tree before executing any
+specced there before it is built. **SPECCED, 2026-08-07: `planner_authority.md` §10.** Three things
+from it that a reader of this file needs and would not guess: the ceiling is **not** the two
+`range(1, 8)` sites but `harmonic_planner_resolve.py:181`, where a degree becomes one of seven
+pitch classes; `HarmonicSlot` is **already** chromatic-capable, so nothing below the planner needs
+widening; and the alteration channel is **raise-only**, so a flat-side borrowing — 75.9% of the
+content — is today filed as its sharp enharmonic and then cancelled on the descending line where
+the corpus puts it. It waits on one Tier-1 ruling (§10.7: may a roman numeral carry a flat). **Re-read S4a's own claims against the tree before executing any
 of them** -- this campaign corrected its spec eight times by doing exactly that, and P2 below is
 the ninth, found after it had been reported twice and accepted upstream.
 
