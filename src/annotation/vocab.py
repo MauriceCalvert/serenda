@@ -9,6 +9,8 @@ glyphs are produced from their code points, never written literally.
 
 import re
 
+from theory.chord_spelling import QUALITIES, identify_quality
+
 # The engraved accidental glyphs (definitions.md S9): produced from code points,
 # never the literal glyph in source (L019). U+266F/266D/266E.
 _SHARP:   str = "\u266f"   # MUSIC SHARP SIGN
@@ -26,6 +28,26 @@ _PC_NAMES: tuple[str, ...] = (
 
 # The two engraved voices (definitions.md S10): voice 0 upper, voice 1 lower.
 _VOICE_FULL:  dict[int, str] = {0: "soprano", 1: "bass"}
+
+# How each chord quality is SPELT on the page. `theory.chord_spelling` owns what a
+# quality IS (its pitch classes); this is only its surface form, so the two cannot
+# drift -- every key here is a QUALITY_TEMPLATES name and the assert below says so.
+# A major triad is the unmarked case and takes no suffix.
+_QUALITY_SUFFIX: dict[str, str] = {
+    "major":      "",
+    "minor":      "m",
+    "diminished": "dim",
+    "augmented":  "aug",
+    "dom7":       "7",
+    "minor7":     "m7",
+    "major7":     "maj7",
+    "halfdim7":   "m7b5",
+    "dim7":       "dim7",
+}
+# What a chord matching NO template prints. The cadence and dominant-prep paths build
+# chords that are not plain templates (`identify_quality` returns None and says so is a
+# real answer), and a wrong name on the page is worse than an admitted gap.
+_UNNAMED_SUFFIX: str = "?"
 
 # The scores dashboard glosses, verbatim from the design (S4) / the PieceScores
 # field docstrings. smoothness_v* is derived per voice below. U+2264 = "less than
@@ -71,11 +93,39 @@ def key_words(key: str) -> str:
     return f"{root} {'minor' if is_minor(key) else 'major'}"
 
 
+def pc_name(pc: int) -> str:
+    """A chromatic pitch class as a note name, sharp default (definitions.md S9)."""
+    assert 0 <= pc <= 11, f"pc {pc} is not a pitch class"
+    return _PC_NAMES[pc]
+
+
+def chord_name(*, root_pc: int, pcs: frozenset[int]) -> str:
+    """A chord as an ASCII name -- `C`, `Am`, `G7`, `F#m7b5` (S5a).
+
+    The quality is RECOVERED from the pitch classes rather than restated: the
+    `HarmonicSlot` stores pcs and no quality name, so this is the same read the
+    S18 quality checkers make. Never a Roman numeral -- the band is read against
+    what is sounding, and only an absolute name can be checked by ear."""
+    quality: str | None = identify_quality(root_pc=root_pc, pcs=pcs)
+    suffix: str = _UNNAMED_SUFFIX if quality is None else _QUALITY_SUFFIX[quality]
+    return pc_name(root_pc) + suffix
+
+
 def pitch_name(midi: int) -> str:
     """Concert MIDI -> scientific pitch name, sharp default (L025: C4 = 60)."""
-    return f"{_PC_NAMES[midi % 12]}{midi // 12 - 1}"
+    return f"{pc_name(midi % 12)}{midi // 12 - 1}"
 
 
 def voice_full(voice: int) -> str:
     """The full voice name for the smoothness_v* gloss ('soprano' / 'bass')."""
     return _VOICE_FULL.get(voice, f"voice {voice}")
+
+
+# The spelling table must cover the quality vocabulary exactly: a quality added to
+# `theory.chord_spelling` with no surface form here would raise a KeyError deep in the
+# engraver, at write time, on one unlucky chord.
+assert set(_QUALITY_SUFFIX) == QUALITIES, (
+    f"chord-quality spelling table is out of sync with theory.chord_spelling: "
+    f"missing {sorted(QUALITIES - set(_QUALITY_SUFFIX))}, "
+    f"extra {sorted(set(_QUALITY_SUFFIX) - QUALITIES)}"
+)

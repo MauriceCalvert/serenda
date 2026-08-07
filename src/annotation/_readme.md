@@ -9,6 +9,8 @@ the composition it describes.
 - `build.py` — the builder; `build_header.py` the plan header block, field by field;
   `build_running.py` the running marks (boundaries) and spans (roles).
 - `tonal.py` — the tonal-plan derivations the header, marks and validator share.
+- `tonal_bands.py` — the two piece-anchored band lines (S5a): the key journey with its
+  extent, and one chord label per `HarmonicGrid` slot. Both folded from the grid.
 - `provenance.py` — run provenance stamped into the header.
 - `vocab.py` — the canonical surface forms, and the ASCII → glyph upgrade.
 - `annotation_render.py` — the ASCII text sink.

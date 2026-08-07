@@ -6,7 +6,7 @@ It never feeds back into composition; it only reports the plan. Deterministic
 build the same annotation, so an annotated score is reproducible run-to-run.
 """
 
-from annotation import build_header, build_running, tonal
+from annotation import build_header, build_running, tonal, tonal_bands
 from annotation.model import Annotation
 from annotation.provenance import Provenance
 from common.domain import FormalPlan, Note, ResolvedBrief
@@ -36,4 +36,8 @@ def build_annotation(
         plan=plan, brief=brief, notes=notes, span_marks=span_marks,
         key_areas=key_areas,
     )
-    return Annotation(header=header, marks=marks, spans=spans)
+    return Annotation(
+        header=header, marks=marks, spans=spans,
+        keys=tonal_bands.key_bands(grid=plan.harmonic_grid),
+        chords=tonal_bands.chord_bands(grid=plan.harmonic_grid),
+    )

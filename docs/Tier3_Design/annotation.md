@@ -60,6 +60,12 @@ the annotations engrave into the PDF instead.)
 
 ## 2. Two mechanisms, not one
 
+> **Amended 2026-08-07 (§5a): there are now THREE shapes, not two.** The two
+> mechanisms below are point **marks** and voice-anchored **spans**. Neither can
+> carry the harmonic grid — a chord belongs to no single voice and may be shorter
+> than a bar — nor show a key area's *extent*. The third shape is the
+> piece-anchored **band**; §5a specifies it.
+
 "Use the lyrics field" conflates two engraving devices that do different jobs.
 The design keeps them separate:
 
@@ -216,6 +222,51 @@ was written to keep apart. It is split into two channels:
 
 ---
 
+## 5a. The bands — the journey and the grid (added 2026-08-07)
+
+**The gap this closes.** The engraved score carried the *modulation* (a `Mod G`
+mark at each change point) and the per-voice roles, and carried **nothing at all**
+of the `HarmonicGrid`. The grid reached the annotation builder on the
+`FormalPlan` and was read by no emitter. So the piece's harmony — the layer
+findings #0290/#0291 are entirely about — was invisible on the page, and the
+journey was visible only as isolated points with no extent.
+
+**The shape.** A `Band` (`annotation/model.py`) is a **piece-anchored labelled
+range**: `start` / `end` in whole-note units, and a text. It is neither a `Mark`
+(a point at a barline) nor a `Span` (voice-anchored). It carries the grid's own
+coordinates rather than a bar index, so nothing is re-derived from bars.
+
+| Line | Carries | Grain | Placement |
+|---|---|---|---|
+| **keys** | the tonal journey, key in words (`G major`) | one band per run of slots sharing a `local_key` | above the treble staff |
+| **chords** | the planned chord, absolute name (`C`, `G7`, `F#m7b5`) | **one band per grid slot**, never merged | below the bass staff |
+
+**Both are folded from the GRID, not from the key-area timeline.**
+`harmonic_planner` deliberately harmonises a straddling entry in the entry's own
+key rather than the journey's key, so a band read off the timeline would claim a
+key the harmony does not hold there.
+
+**Chord names, never Roman numerals** (CLAUDE.md *Musical Notation*). The band is
+checked against what is sounding; only an absolute name can be checked by ear. The
+quality is **recovered** from `HarmonicSlot.chord_pcs` via
+`theory.chord_spelling.identify_quality` — the same read the S18 quality checkers
+make — and spelt by `annotation/vocab.chord_name`. A chord matching no template
+prints its root and `?` rather than a wrong name; the cadence and dominant-prep
+paths build such chords legitimately.
+
+**Adjacent identical chords are not merged.** A repeated chord is a real thing to
+see: #0290 measured our doubled-run rate at the top of Bach's range, and merging
+would hide precisely that.
+
+**The chord line reports the PLAN.** Where the renderer does not realise a planned
+quality — #0291: the broken-chord figure rebuilds a triad from scale position and
+never reads `slot.chord_pcs` — the band and the notes disagree, and the band is
+the honest witness to it. This is deliberate and must not be "fixed" by having the
+annotator read the notes instead: an annotation that re-derives its claim from the
+surface can never report a planning defect.
+
+---
+
 ## 6. Vocabulary and surface forms
 
 All tokens are the canonical keys from definitions.md. The annotator stores the
@@ -312,6 +363,16 @@ own checker asserts **the label matches the music**:
 Ship fixtures where a *mislabelled* annotation (a `PAC` on a half cadence, a
 `Mod` with no supporting harmony) is **rejected**. An annotator whose checker has
 never failed proves nothing.
+
+**The band lines (§5a) are checked for TILING, not for truth.** They are folded
+from the grid, so a check that they agree with the grid would be a tautology, and
+a checker that cannot fail proves nothing (E007). The falsifiable property is that
+each line starts at 0, ends at the piece end, and has no gap or overlap between
+neighbours — plus one band per grid slot on the chord line. A dropped or
+mis-merged slot is otherwise **invisible**: the labels simply slide, and every
+chord after the fault prints under the wrong bar while the page still looks right.
+Reject fixtures: a gapped line, an overlapping line, a line short of the piece
+end, and a merged chord line.
 
 ---
 

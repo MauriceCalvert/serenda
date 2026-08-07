@@ -8,8 +8,10 @@ checker returns the list of violations (empty == valid); `assert_annotation_vali
 raises on the first, with a message that names the offending label.
 """
 
+from fractions import Fraction
+
 from annotation import tonal
-from annotation.model import Annotation, LAYER_TONAL, Mark
+from annotation.model import Annotation, Band, LAYER_TONAL, Mark
 from common.domain import FormalPlan, ResolvedBrief
 
 _MOD_PREFIX: str = "Mod "
@@ -53,6 +55,41 @@ def _check_mark(mark: Mark, plan: FormalPlan) -> str | None:
     )
 
 
+def _check_band_line(name: str, bands: tuple[Band, ...], piece_end: Fraction) -> list[str]:
+    """One band line must TILE the piece: start at 0, end at the piece end, no gap
+    and no overlap between neighbours (S5a).
+
+    The bands are folded from the grid, which `harmonic_planner._validate` already
+    proves contiguous -- so a gap here is the FOLD dropping or mis-merging a slot,
+    and that is precisely the error a reader would never catch on the page: the
+    labels would simply slide, every chord printed under the wrong bar."""
+    out: list[str] = []
+    if bands[0].start != 0:
+        out.append(f"{name} bands start at {bands[0].start}, not 0")
+    if bands[-1].end != piece_end:
+        out.append(f"{name} bands end at {bands[-1].end}, expected the piece end {piece_end}")
+    for a, b in zip(bands, bands[1:]):
+        if a.end != b.start:
+            out.append(f"{name} band gap/overlap: one ends {a.end}, the next starts {b.start}")
+    return out
+
+
+def _check_bands(annotation: Annotation, plan: FormalPlan) -> list[str]:
+    """Both band lines against the plan (S5a)."""
+    piece_end: Fraction = plan.total_bars * plan.bar_length
+    out: list[str] = []
+    for name, bands in (("key", annotation.keys), ("chord", annotation.chords)):
+        if bands:
+            out.extend(_check_band_line(name, bands, piece_end))
+    slot_count: int = len(plan.harmonic_grid.slots)
+    if annotation.chords and len(annotation.chords) != slot_count:
+        out.append(
+            f"{len(annotation.chords)} chord bands for {slot_count} grid slots -- "
+            f"the chord line is one band per slot, never merged (S5a)"
+        )
+    return out
+
+
 def check_annotation(
     *,
     annotation: Annotation,
@@ -89,6 +126,7 @@ def check_annotation(
             violations.append(f"span {span.text!r} on voice {span.voice}: the piece has {plan.voice_count} voices")
         if span.end_bar > plan.total_bars:
             violations.append(f"span {span.text!r} runs to bar {span.end_bar} past total_bars {plan.total_bars}")
+    violations.extend(_check_bands(annotation, plan))
     return violations
 
 
