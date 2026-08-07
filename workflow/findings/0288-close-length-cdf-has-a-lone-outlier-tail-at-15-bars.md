@@ -34,6 +34,25 @@ This is faithful to the corpus and may still be musically absurd. Those are not 
 corpus's own 15-bar close presumably sat on a long movement, and drawing length independently is what
 allows it to land on a short one.
 
+## It ALREADY breaks composes — measured 2026-08-07, and this is no longer hypothetical
+
+`tests/figuration_test.py` carries **4 failures at HEAD**, all the same message:
+
+```
+prelude: a drawn total of 12 bars less the close's 5 leaves a body of 7,
+below MIN_BODY_BARS (8)
+```
+
+The mined prelude CDF starts at **10 bars**, with 2.4% of its mass at or below 13. Close length is drawn
+**independently of piece length** — that independence is the measured fact this design rests on
+(rho = -0.044) — so nothing stops a 5-bar close being drawn for a 12-bar piece. The body goes
+negative-ish, the assert fires, and **those seeds cannot compose at all.**
+
+So the tail is not only a 19-bar-append problem at the top. **The same independence breaks the
+bottom**, and it breaks it today, not at some future audition. Candidate 4 below — bounding the close
+against the body — stops looking like a proportional reserve in disguise and starts looking like a
+**feasibility bound**, which D018 explicitly exempts. That is the reading to test first.
+
 ## Where the strangeness actually is
 
 Not in the maximum. **In the hole beneath it.** A distribution that can produce 6 or 15 but nothing
@@ -51,7 +70,28 @@ from close.close_shape import load_close_shape; print(load_close_shape().length_
 
 Then draw over seeds 1000..1999 through `plan_close_length` and count the 15s.
 
-## Resolution shape — a ruling, not a fix
+## RULED 2026-08-07 — bound the close against the body, as a FEASIBILITY bound
+
+Operator ruling. Candidate 4 below, and the reasoning that makes it legal is the one the live
+failures exposed: **a bound that prevents an infeasible body is a feasibility bound, which D018
+explicitly exempts, not a musical proportion.** It was previously refused as a proportional reserve
+in disguise; the 4 red tests changed that reading, because the independence now breaks composes at
+both ends rather than merely risking an odd one.
+
+**It must be written as a feasibility bound and not as a proportion**, or it becomes exactly the
+thing §5.3's independence finding refuses:
+
+* the bound's only job is to keep `body >= MIN_BODY_BARS`; it may not scale the close to the piece;
+* it fires on the FEW seeds that would otherwise fail, and is inert on the rest — so the drawn close
+  length is unchanged for the overwhelming majority and the measured distribution is preserved;
+* it is recorded in `planner_authority_specs.md` §16.2 as a bound, not as a musical constant, and is
+  therefore lawful under D018's first exemption.
+
+The top end falls out of the same rule: a 19-bar close on a 29-bar body is not infeasible, so a pure
+feasibility bound does **not** fix it. Whether the 15-bar tail should also be capped is left open
+below and is an ear question, not a correctness one.
+
+## Resolution shape — the candidates as filed
 
 Four candidates, and the choice is a review-gate (E007), not a computation:
 

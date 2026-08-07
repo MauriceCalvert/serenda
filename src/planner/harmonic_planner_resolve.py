@@ -6,11 +6,24 @@ down a fifth into a T slot (B2: the leading tone exists where the dominant
 functions). Hoisted out of harmonic_planner (M008); the force-detection and
 the chord selection are split into keyword-only helpers so the loop stays
 under the M008 function cap.
+
+**This is where chord QUALITY is decided** (S18, #0290). The diatonic branch
+used to take `triad_pcs` unconditionally -- one quality per degree, which is
+the whole of the 8-types-against-Bach's-18 defect. It now DRAWS a quality
+when the caller supplies a `QualityContext`, and takes the plain triad exactly
+as before when it does not. The gate is the context's presence and nothing
+else, so a model that has not adopted a profile is bit-for-bit unchanged.
 """
+
+from dataclasses import dataclass
+import random
 
 from common.domain import HarmonicSlot
 from planner.harmonic_planner_functions import _load_function_table
 from planner.harmonic_planner_proto import _Proto
+from planner.quality_draw import draw_quality
+from planner.quality_table import QualityTable
+from theory.chord_spelling import quality_pcs
 from theory.grid_harmony import (
     dominant_triad_pcs,
     natural_scale_pcs,
@@ -18,6 +31,33 @@ from theory.grid_harmony import (
     triad_pcs,
 )
 from theory.harmony import parse_key
+
+# The grid speaks T / PD / D; the mined table speaks the corpus's own function names, and
+# S18's Q2 veto is stated over the latter. One mapping, here, rather than either vocabulary
+# leaking into the other.
+_FUNCTION_NAMES: dict[str, str] = {
+    "T": "tonic", "PD": "predominant", "D": "dominant",
+}
+# A forced or secondary dominant is built by `dominant_triad_pcs`, which is a MAJOR triad
+# by construction (B2: the leading tone exists where the dominant functions). Those two
+# branches do not draw -- see `_resolve_chord` -- but Q3 still has to know what they
+# played, or the chord after one could repeat it.
+_DOMINANT_BRANCH_QUALITY: str = "major"
+
+
+@dataclass(frozen=True)
+class QualityContext:
+    """What a piece needs to draw qualities: the mined table, its own drawn profile
+    (S18 Q1a, stamped once per piece) and its RNG stream.
+
+    Its PRESENCE is the adoption gate. A model that passes none takes the plain diatonic
+    triad on every slot, exactly as before S18 -- which is what keeps this change confined
+    to the figuration path while the mechanism stays single and central.
+    """
+
+    table: QualityTable
+    profile: dict[str, float]
+    rng: random.Random
 
 
 def _should_force_dominant(
@@ -53,6 +93,64 @@ def _should_force_dominant(
     return nxt_function == "T" and nxt_root_pc == (root_pc + 5) % 12
 
 
+def _next_authored_quality(
+    *,
+    protos: list[_Proto],
+    i: int,
+    table: dict[str, dict[int, tuple[str, str]]],
+) -> frozenset[str]:
+    """What the NEXT slot will play if it is authored rather than drawn.
+
+    The forced and secondary dominants take `dominant_triad_pcs` -- a major triad by the
+    B2 contract -- and never draw, so a drawn `major` immediately before one is a Q3
+    repeat the draw could not see coming. Returning it as a forward veto is what makes Q3
+    true of the whole emitted grid instead of only of the drawn subsequence. Empty when
+    the next slot draws (it will honour Q3 itself) or when there is no next slot.
+    """
+    if i + 1 >= len(protos):
+        return frozenset()
+    nxt: _Proto = protos[i + 1]
+    if nxt.secondary_target is not None:
+        return frozenset({_DOMINANT_BRANCH_QUALITY})
+    nxt_mode: str = parse_key(key=nxt.local_key)[1]
+    nxt_function: str = table[nxt_mode][nxt.root_degree][1]
+    forced: bool = _should_force_dominant(
+        proto=nxt, protos=protos, i=i + 1, table=table, function=nxt_function,
+    )
+    return frozenset({_DOMINANT_BRANCH_QUALITY}) if forced else frozenset()
+
+
+def _drawn_chord(
+    *,
+    proto: _Proto,
+    root_pc: int,
+    function: str,
+    previous: str | None,
+    forbid: frozenset[str],
+    quality: QualityContext,
+) -> tuple[frozenset[int], str]:
+    """The diatonic slot's chord pcs and the quality drawn for it (S18 Q1b/Q2/Q3).
+
+    Only the DIATONIC branch draws. The forced and secondary dominants are the B2
+    leading-tone contract -- a deliberate major triad on a chromatic root -- and a drawn
+    `diminished` or `halfdim7` there would delete the leading tone the cadence and
+    `raised_from_chord` both depend on. Their qualities are not mined against their roots
+    either: the mined rows are keyed by scale degree in the LOCAL key, and a secondary
+    dominant's root is not a degree of it.
+    """
+    drawn: str = draw_quality(
+        degree=str(proto.root_degree),
+        mode=parse_key(key=proto.local_key)[1],
+        previous=previous,
+        function=_FUNCTION_NAMES[function],
+        profile=quality.profile,
+        table=quality.table,
+        rng=quality.rng,
+        forbid=forbid,
+    )
+    return (quality_pcs(root_pc=root_pc, quality=drawn), drawn)
+
+
 def _resolve_chord(
     *,
     proto: _Proto,
@@ -84,14 +182,22 @@ def _resolve_chord(
     return chord, out_numeral, function, root_pc
 
 
-def _resolve(protos: list[_Proto]) -> list[HarmonicSlot]:
+def _resolve(
+    protos: list[_Proto], quality: QualityContext | None = None,
+) -> list[HarmonicSlot]:
     """Proto slots -> HarmonicSlots with chord pcs, raised pcs, numerals.
 
     A diatonic degree-5 D slot is upgraded to the true dominant when it
     resolves down a fifth into a T slot (B2: the leading tone exists
-    where the dominant functions)."""
+    where the dominant functions).
+
+    With `quality` (S18) each diatonic slot DRAWS its quality from the mined
+    table instead of taking the one diatonic triad its degree implies; without
+    it -- the default, and every model that has not adopted a profile -- the
+    behaviour is unchanged down to the pitch class."""
     table: dict[str, dict[int, tuple[str, str]]] = _load_function_table()
     slots: list[HarmonicSlot] = []
+    previous: str | None = None
     for i, p in enumerate(protos):
         mode: str = parse_key(key=p.local_key)[1]
         numeral, function = table[mode][p.root_degree]
@@ -101,6 +207,17 @@ def _resolve(protos: list[_Proto]) -> list[HarmonicSlot]:
         chord, numeral, function, root_pc = _resolve_chord(
             proto=p, force=force, numeral=numeral, function=function,
         )
+        # The two dominant branches keep their B2 major triad and do not draw; they still
+        # set `previous`, so Q3 alternates ACROSS them rather than resetting at each one.
+        is_diatonic: bool = p.secondary_target is None and not force
+        if quality is not None and is_diatonic:
+            chord, previous = _drawn_chord(
+                proto=p, root_pc=root_pc, function=function, previous=previous,
+                forbid=_next_authored_quality(protos=protos, i=i, table=table),
+                quality=quality,
+            )
+        if quality is not None and not is_diatonic:
+            previous = _DOMINANT_BRANCH_QUALITY
         slots.append(HarmonicSlot(
             start=p.start,
             end=p.end,

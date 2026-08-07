@@ -196,3 +196,23 @@ CIRCLE_RUN_LENGTHS: tuple[int, ...] = (2, 3)   # 84.3% of chains that occur at a
 # and a different engine state. Whoever next sweeps fortspinnung should take the strict number.
 CIRCLE_MEAN_RUN_TARGET: float = 1.571   # the corpus's own p90 over 1,052 movements with a run
 CIRCLE_MEAN_RUN_CEILING: float = 3.0    # the corpus maximum; p99 is 2.400
+
+# --- Chord QUALITY vetoes (S18 Q2, #0290) -------------------------------------------
+# Measured on the beat-aligned `interpret/3.0.0` column over the prelude SLICE. These are
+# POLICY read off a measurement: the mined artefact records what is THERE, and these
+# decide what may be EMITTED. Keeping the two apart is deliberate -- a table quietly
+# pruned to what we are willing to play is no longer a measurement of anything.
+
+# A `dominant`-function chord takes NO minor-flavoured quality. Not "rarely": exactly
+# .000 for all three over 2,490 dominant chords (measurements S8.3) -- three exact zeros
+# in a table where nothing else is zero. So it is a VETO applied before the draw and never
+# a small weight inside it: a rule the corpus states this cleanly should be UNABLE to
+# fire, not merely unlikely to.
+DOMINANT_VETOED_QUALITIES: frozenset[str] = frozenset({"minor7", "minor", "major7"})
+
+# `dim7` is ATTESTED BUT NOT USABLE: 3 chords in 162,461 corpus-wide, X2/df 0.95, sd .001
+# -- the one quality consistent with a single shared rate, because that rate is zero. It
+# stays in the artefact at its measured value (dropping the column would make a reader
+# guess which of eight is missing) and is vetoed HERE instead, so a 0.00002 probability
+# cannot sit in a table where someone later reads it as a live option.
+UNEMITTABLE_QUALITIES: frozenset[str] = frozenset({"dim7"})

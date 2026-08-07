@@ -1,0 +1,108 @@
+---
+id: 0291
+slug: the-broken-chord-figure-discards-the-planned-chord
+severity: high
+disposition: open
+scope: src/common/constants_figuration.py, src/figuration/figuration_arpeggio.py, src/planner/harmonic_planner_resolve.py
+rules: [D008, A002]
+blocked_by: []
+---
+
+# The broken-chord figure re-derives a triad from the scale and never reads `slot.chord_pcs`
+
+The prelude's figuration renderer takes the **root** from the harmonic grid and rebuilds a chord from
+scale position. It never reads the chord the planner planned. So a planned `dom7`, `halfdim7` or
+`diminished` is voiced as a diatonic triad, and **the only part of a drawn quality that reaches the
+page is its chromatic spelling**.
+
+## The proof is byte-identity, not argument
+
+Measured 2026-08-07, after §18's quality draw was built and proven correct:
+
+* **Seed 1003 draws a seventh on 11 of its 24 chords. Its `.note` is BYTE-IDENTICAL to the run
+  before the change.** Not similar — identical.
+* Seed 1000 (35 slots, 18 sevenths) differs in **four lines of 343 notes**, and every one is the
+  same edit:
+
+  ```
+  <  4.5,65,0.25,0,5,3.00,F4        >  4.5,66,0.25,0,5,3.00,F#4
+  ```
+
+  An F→F♯ in bar 5 — `raised_natural_pcs` re-deriving an accidental. Nothing else moves.
+
+## The line
+
+`common/constants_figuration.py:118`:
+
+```python
+FIGURATION_CHORD_TONE_LADDER: tuple[int, ...] = (0, 2, 4, 7, 9)
+```
+
+Those are **diatonic scale-step offsets from the root — 1-3-5-8-10** (root, 3rd, 5th, octave, 10th;
+the constant's own comment names indices 2..4 as "5th, octave, 10th"). The arpeggio voices a
+three-tone stack by scale position in the local key. **A seventh is offset 6 and is a rung on no
+figure shape.**
+
+`grep chord_pcs src/figuration/*.py` returns four hits — two in `arioso_voicing.py`, one in
+`figuration_spun_thread.py`, one in `spun_thread_bass.py`. **None is the broken-chord path.**
+
+## What this does and does not overturn
+
+**#0290 said "the planner emits root motion with no quality." That is now false** — the planner
+emits 7 qualities and 48.1% sevenths, its profiles differ per seed, and the draw is proven correct.
+**#0290's symptom survives anyway**, because the surface is unchanged: the sounding prelude is still
+plain triads.
+
+So the defect moved one layer down rather than being fixed, and `planner_authority_specs.md` §18.5's
+"no data-model change is required — the plan can already express every quality" is **true and beside
+the point**. The plan expresses it; the renderer discards it. This finding is that discard.
+
+It is also a D008 violation read strictly: the renderer is re-deciding harmony the planner already
+decided, which is the renderer's own prohibition in `planner_authority.md` §6 — *"the renderer may
+not decide … which chord tone is taken"*.
+
+## Repro
+
+```
+python tools/compose.py --genre prelude --home-key C --seed 1003 --out <dir>
+```
+
+Compare the `.note` against a run with the §18 quality draw disabled. Byte-identical, while the
+`.trace` grid shows 11 sevenths.
+
+## Resolution shape — three rulings needed BEFORE any code
+
+The fix is that the broken-chord figure takes its rungs from `slot.chord_pcs` rather than from a
+fixed diatonic ladder. It is a **renderer** change, it is **ear-gated**, and **it will move every
+existing prelude**. Three questions must be ruled first:
+
+1. **Does the ladder become chord-derived for all four figure shapes, or is a fifth shape added?**
+   Converting all four changes every figuration genre at once; adding a shape confines it but leaves
+   the same defect in the other four.
+2. **What happens to the 1-3-5-8-10 spacing cap when a seventh is a rung?** The cap exists to keep
+   the figure top within `PIECE_MAX_SPACING_SEMITONES` of the bass. A seventh changes which tones
+   are available at each rung and the cap was authored against triads.
+3. **Is a seventh always voiced when planned?** Bach's two-voice textures imply sevenths as often as
+   they state them, which is exactly why the slice reads `diminished` where the thick-texture set
+   reads `halfdim7` (§8's 96-vs-30 delta). A renderer that voices every planned seventh literally may
+   overshoot the corpus it was drawn from.
+
+**RULED 2026-08-07: question 3 is measured FIRST, before questions 1 and 2 are answered at all.**
+It is a measurement wearing a design question's clothes, and it is cheap to take and expensive to get
+wrong. The measurement: in the 96-movement two-voice slice, when `tHarmony` reads a seventh, **how
+often are all four chord tones actually sounding** against how often the seventh is implied by
+context or a passing tone? That number decides whether the renderer voices a planned seventh
+literally, voices it sometimes, or treats the planned quality as a spelling-and-context instruction
+rather than a voicing instruction. Questions 1 and 2 are only answerable once it is known.
+
+**Do not begin on a reading of any of these.** Getting question 3 wrong makes the prelude worse in a
+way §18's distribution test cannot see.
+
+## Related
+
+- **#0290** — the planner half, done and awaiting commit. Its premise is corrected there.
+- `planner_authority_specs.md` §18 — the quality draw, which is necessary and insufficient.
+
+## Resolution
+
+<!-- Fill on completion: the three rulings, the shape change, and the ear verdict. -->

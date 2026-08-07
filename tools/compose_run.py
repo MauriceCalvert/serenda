@@ -22,6 +22,15 @@ from humanisation.target import load_target
 
 _logger: logging.Logger = logging.getLogger("compose")
 
+# The driver's exit code is a STATUS, not a measurement (finding #0287). It
+# answers one question -- was every requested piece produced? -- so a shell can
+# branch on it. A counterpoint fault is NOT a failure: D015 logs it and
+# generation continues, so a piece carrying a parallel fifth still exits OK and
+# reports the fault on the dashboard. Shared by every entry point here and in
+# compose.py, so the three paths cannot drift apart again.
+EXIT_OK: int = 0
+EXIT_INCOMPLETE: int = 1
+
 
 def _resolve_annotate(*, annotate: bool | None, publish: bool) -> bool:
     """The mode-dependent --annotate default (operator 2026-07-21), single source
@@ -55,6 +64,14 @@ class _SeedResult(NamedTuple):
     warnings: int
     row: str
     note_path: Path | None
+
+
+def batch_exit_code(results: list[_SeedResult]) -> int:
+    """The batch's exit STATUS (#0287). A seed that raised produced no piece and
+    is a failure; a seed carrying counterpoint errors DID produce one and is not
+    (D015 logs the fault and generation continues). Named and separate so the
+    rule is testable without composing a piece that happens to fault."""
+    return EXIT_OK if all(r.ok for r in results) else EXIT_INCOMPLETE
 
 
 def _failed_row(task: _SeedTask, exc: BaseException) -> _SeedResult:
@@ -135,7 +152,7 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
             reverb=args.reverb, pdf=args.pdf, index=args.index, annotate=args.annotate,
         )
         _logger.info("published seed %d -> %s", seed, published.folder)
-    return 0
+    return EXIT_OK
 
 
 def _run_batch(
@@ -188,12 +205,14 @@ def _run_assembly(
 ) -> int:
     """Compose an assembly occasion (suite / partita) per seed: each seed is a
     whole suite of movements in a shared home key (genre_taxonomy.md Phase 5). The
-    movements sequence through the assembly's data-driven list; the total
-    hard-fault count across every movement is the exit code."""
+    movements sequence through the assembly's data-driven list. The exit code is
+    the same STATUS as every other path (#0287): a movement that cannot be
+    composed raises out of compose_suite, so reaching the end means every
+    requested suite was produced. Per-movement hard-fault counts are LOGGED, not
+    returned -- a fault is not a failure (D015)."""
     from assembly.suite_composer import compose_suite
 
     home_key: str = str(brief_dict.get("home_key", "C"))
-    total_faults: int = 0
     for seed in seeds:
         suite = compose_suite(
             occasion=occasion, home_key=home_key, seed=seed,
@@ -201,10 +220,9 @@ def _run_assembly(
         )
         for mvt in suite.movements:
             errors: int = sum(1 for f in mvt.result.faults if f.severity == "error")
-            total_faults += errors
             _logger.info(
                 "suite seed %d movement %d/%s: %d bars, %d notes, %d error(s) -> %s",
                 seed, mvt.index, mvt.occasion, mvt.result.plan.total_bars,
                 len(mvt.result.notes), errors, mvt.result.note_path,
             )
-    return total_faults
+    return EXIT_OK

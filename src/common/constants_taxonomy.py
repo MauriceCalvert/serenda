@@ -56,7 +56,17 @@ FORTSPINNUNG_IDIOM: str = "fortspinnung"
 # `continuous_flow:` in the YAML still overrides -- a present value wins over the
 # default). Scoped to the idioms that are inherently continuous; other idioms keep the
 # D017 default (False).
-CONTINUOUS_FLOW_IDIOMS: frozenset[str] = frozenset({"suspension_chain", "dialogue"})
+#
+# `broken_chord` joined them for finding #0289. A running-figuration prelude is continuous
+# in exactly the sense `dialogue` is -- BWV 846 spins one unbroken sixteenth-note fabric to
+# a single final cadence -- and without this it defaulted False and the interior-cadence
+# loop stamped two PACs into a 29-bar prelude, which the operator ruled against by ear (no
+# interior cadences; only the FINAL one). Note the removal is of the cadence RENDERER: the
+# grid still closes each span `IV V | V I`, so an arrival may remain audible in the harmony
+# (#0290). MEASURED, NOT JUDGED -- the ear has not ruled on the result.
+CONTINUOUS_FLOW_IDIOMS: frozenset[str] = frozenset({
+    "suspension_chain", "dialogue", "broken_chord",
+})
 
 # The pedal idiom name. On the figuration Form the pedal idiom renders "as a
 # span" (operator 2026-07-12): the figuration model splits the body into

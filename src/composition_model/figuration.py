@@ -35,6 +35,7 @@ from figuration.figuration_renderer import render_figuration
 from planner import key_journey_resolver
 from planner.figuration_variety import FigurationVariety, draw_figuration_variety
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.quality_source import quality_context
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from planner.progression_planner import plan_figuration_progression, plan_prelude_arc
@@ -394,6 +395,10 @@ class FigurationModel(CompositionModel):
             metre=brief.metre,
             figurations=figurations,
             tracer=tracer,
+            # S18 (#0290): the figuration path is the ONE adopter of the drawn quality
+            # in this commit. Every other model passes no context and keeps the plain
+            # diatonic triad, bit-for-bit as before.
+            quality=quality_context(seed=brief.seed),
         )
         return PlanSpans(
             entries=[],
@@ -437,6 +442,7 @@ class FigurationModel(CompositionModel):
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
+            quality=quality_context(seed=brief.seed),   # S18, as above
         )
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,

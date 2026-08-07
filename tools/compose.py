@@ -25,7 +25,11 @@ letter (C, Eb, F#) and a MINOR key with a trailing 'm' (Am, Ebm, F#m); sharp or
 flat spellings both resolve. --total-bars sizes the bar-planned genres;
 a genre whose length is emergent (fortspinnung's spun tour) self-sizes and IGNORES
 it. One piece per seed; with no --seed the brief's own seed is used (42 inline).
-Exit code is the total hard-fault count across the batch (0 for --publish).
+
+Exit code is a STATUS, never a count (finding #0287): 0 = every requested piece
+was produced, 1 = at least one was not. A counterpoint fault is NOT a failure --
+D015 logs it and generation continues -- so fault counts stay on the summary line
+and the dashboard, where a reader can see which seed carries them.
 
 This module is the thin CLI facade: argument parsing + the brief-source builder.
 The per-seed compose orchestration (batch / publish / assembly) lives in the
@@ -46,6 +50,7 @@ from theory.harmony_scale import KEY_PC  # the accepted key roots
 from compose_render_args import add_render_publish_args
 from compose_run import (
     _SeedResult, _resolve_annotate, _run_assembly, _run_batch, _run_publish,
+    batch_exit_code,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -227,7 +232,6 @@ def main() -> int:
             )
         else:
             _logger.warning("seed %d: %s", r.seed, r.row)
-    total_faults: int = sum(r.errors for r in results)
     summary: str = "\n".join(dashboard) + "\n"
     print(summary, file=sys.stdout)   # deliberate CLI stdout (L016-exempt)
     if args.out is not None:
@@ -237,7 +241,7 @@ def main() -> int:
         # dir raises FileNotFoundError here and MASKS the real per-seed message.
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "batch_summary.txt").write_text(summary, encoding="ascii")
-    return total_faults
+    return batch_exit_code(results)
 
 
 if __name__ == "__main__":

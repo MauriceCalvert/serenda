@@ -1,0 +1,165 @@
+"""Drawing a chord's QUALITY (S18, #0290).
+
+The planner used to emit root motion and no quality: every degree took its one diatonic
+triad, so the engine played 8 chord types where Bach plays 18 on the same roots. Two
+draws replace that.
+
+**Q1a, once per piece** -- `draw_piece_profile`. A vector over the qualities, blended from
+k >= 3 movements' own profiles with the maximum weight bounded (R4e). NOT the pooled
+marginal: every quality is overdispersed across movements (measurements S8.9 -- `major`
+runs .049 to .320, a 6.5x range, at X2/df 11.94), so a single shared table hands every
+piece the corpus average, which is the pooled-mean failure R4a and R5 both name.
+
+**Q1b, once per chord** -- `draw_quality`. The pooled `(degree, mode)` row TILTED by the
+piece profile. The split is what keeps both facts: the conditional SHAPE is the grammar
+and is shared (degree 5 is dominant-flavoured in every prelude), while the overall COLOUR
+is the piece's own (one prelude is full of diminished chords, another has almost none).
+
+Q2 and Q3 are vetoes applied to that row before the draw, not weights inside it, and the
+draw is ONE draw from the renormalised remainder -- never draw-and-retry, so there is no
+attempt bound to exhaust (L011) and the result is deterministic per seed.
+"""
+from __future__ import annotations
+
+import random
+
+from axis_draw.axis_hull import simplex_weights
+from common.constants_harmonic_grammar import (
+    DOMINANT_VETOED_QUALITIES, UNEMITTABLE_QUALITIES,
+)
+from common.constants_planner_axes import (
+    HULL_BLEND_K, SEED_AXIS_QUALITY_PROFILE_SALT,
+)
+from axis_draw.axis_streams import axis_rng
+from planner.quality_table import MovementProfile, QualityTable
+
+# The R4e bound, matching axis_hull's: uniform simplex weights over k = 3 give an expected
+# maximum weight of about 0.61, which is a point on a face NEAR A VERTEX -- i.e. very
+# nearly one movement's own fingerprint. Bounding the maximum is what makes "inside the
+# hull" mean away from the vertices.
+_PROFILE_MAX_WEIGHT: float = 0.50
+# The L011 guard on the quote-free sample. Exhaustion needs every one of 64 draws of k
+# movements to land inside a single work; the loader refuses an artefact with fewer than
+# two works, so this guards a corrupt population rather than a path a legal compose takes.
+_QUOTE_MAX_ATTEMPTS: int = 64
+# Below this the tilted, vetoed row has no mass worth drawing from and the caller is told
+# so rather than handed a distribution built from floating-point residue.
+_MIN_TOTAL_MASS: float = 1e-12
+
+
+def _quote_free_profiles(*, rng: random.Random, profiles: tuple[MovementProfile, ...],
+                         k: int) -> tuple[MovementProfile, ...]:
+    """`k` DISTINCT movements spanning at least two WORKS (S6.7).
+
+    Grouped by work, not by movement: a parameter vector traceable to one movement is a
+    quote, while a value shared across the slice is lingua franca. Two movements of one
+    work are one witness, exactly as the surface gate collapses a piece and its own
+    transcription.
+    """
+    for _attempt in range(_QUOTE_MAX_ATTEMPTS):
+        rows = tuple(rng.sample(profiles, k))
+        if len({r.work for r in rows}) >= 2:
+            return rows
+    counts: dict[str, int] = {}
+    for row in profiles:
+        counts[row.work] = counts.get(row.work, 0) + 1
+    assert False, (
+        f"no quote-free sample of k={k} profiles in {_QUOTE_MAX_ATTEMPTS} attempts; work "
+        f"histogram {sorted(counts.items(), key=lambda kv: -kv[1])}. The loader refuses a "
+        f"single-work artefact, so this population is corrupt")
+
+
+def draw_piece_profile(*, seed: int, table: QualityTable,
+                       k: int = HULL_BLEND_K) -> dict[str, float]:
+    """Q1a: THE piece's own quality profile, drawn once and stamped on the plan.
+
+    Drawn once so every chord in a piece is tilted the same way and the piece has ONE
+    harmonic colour rather than a fresh one per bar. Its own RNG stream, so the number of
+    chords a piece happens to contain cannot re-roll its colour.
+    """
+    assert k >= HULL_BLEND_K, f"k must be at least {HULL_BLEND_K} (R4e), got {k}"
+    rng: random.Random = axis_rng(seed=seed, salt=SEED_AXIS_QUALITY_PROFILE_SALT)
+    rows = _quote_free_profiles(rng=rng, profiles=table.profiles, k=k)
+    weights = simplex_weights(rng=rng, k=k, max_weight=_PROFILE_MAX_WEIGHT)
+    blended: dict[str, float] = {
+        quality: sum(weights[j] * rows[j].shares[i] for j in range(k))
+        for i, quality in enumerate(table.qualities)
+    }
+    total: float = sum(blended.values())
+    assert total > _MIN_TOTAL_MASS, (
+        f"the blended profile has no mass ({total}); a convex blend of distributions is a "
+        f"distribution, so the artefact is corrupt")
+    return {quality: value / total for quality, value in blended.items()}
+
+
+def _tilted_weights(*, row: dict[str, float], profile: dict[str, float],
+                    table: QualityTable) -> dict[str, float]:
+    """Q1b's tilt: the pooled conditional row scaled by `profile[q] / marginal[q]`.
+
+    A piece whose profile matches the corpus marginal is tilted by 1.0 everywhere and
+    draws the pooled row unchanged; a piece full of diminished chords scales that column
+    up wherever the conditional row admits one at all. The conditional shape survives the
+    tilt because it multiplies rather than replaces -- a degree the corpus never colours
+    diminished still cannot be, however dark the piece.
+    """
+    return {
+        quality: row[quality] * (profile[quality] / table.marginal[quality])
+        for quality in table.qualities
+        if table.marginal[quality] > 0.0
+    }
+
+
+def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
+                 profile: dict[str, float], table: QualityTable,
+                 rng: random.Random, forbid: frozenset[str] = frozenset()) -> str:
+    """The quality for one chord (S18.3). One draw, no retry, no attempt bound.
+
+    Order: take the pooled row for `(degree, mode)`; tilt it by the piece profile (Q1b);
+    zero every quality vetoed by Q2 when `function` is dominant; zero the unemittable;
+    zero `previous` (Q3); renormalise; draw.
+
+    Q3 is about the PREVIOUS CHORD ALONE and needs no run-length counter: forbidding a run
+    of two forbids a run of five by construction, since a run of five is reached only by
+    passing through a run of two. The measurement (S8.7) is bimodal -- runs of 2-4
+    suppressed to about half of chance, runs of 5+ nearly twice chance -- and only the
+    suppression is specified. A long sustain is a prolongation or a pedal, which has a
+    musical reason we have not measured; emitting one without that reason is noise wearing
+    the shape of a pattern (operator ruling 2026-08-06).
+
+    `forbid` is Q3 looking FORWARD as well as back. Some slots are authored rather than
+    drawn -- the forced and secondary dominants are a major triad by the B2 contract --
+    and a drawn `major` immediately before one produces a repeat this draw could not
+    otherwise see coming. The caller passes what the NEXT slot will play, so Q3 holds
+    across the whole emitted grid rather than only across the slots that drew. Measured:
+    without it, prelude seed 1000 emits four `major -> major` pairs, every one of them a
+    drawn major followed by the authored dominant.
+    """
+    assert function, "a chord's function must be named for the Q2 veto to be decidable"
+    weights: dict[str, float] = _tilted_weights(
+        row=table.row(mode=mode, degree=degree), profile=profile, table=table)
+    vetoed: set[str] = set(UNEMITTABLE_QUALITIES) | set(forbid)
+    if function == "dominant":
+        vetoed |= DOMINANT_VETOED_QUALITIES
+    if previous is not None:
+        vetoed.add(previous)              # Q3: never twice in a row
+    live: dict[str, float] = {
+        quality: weight for quality, weight in weights.items()
+        if quality not in vetoed and weight > 0.0
+    }
+    total: float = sum(live.values())
+    assert total > _MIN_TOTAL_MASS, (
+        f"no quality survives the vetoes for degree {degree} in {mode} "
+        f"(function {function}, previous {previous!r}): the row is "
+        f"{ {q: round(w, 4) for q, w in weights.items()} } and the vetoes are "
+        f"{sorted(vetoed)}. That is a genuine dead end -- a degree whose whole "
+        f"distribution is vetoed -- and it is a fault in the table or the veto, never "
+        f"something to paper over with a default")
+    # One draw from the renormalised remainder. Iteration order is the artefact's
+    # `qualities` order via _tilted_weights, so the walk is deterministic per seed.
+    target: float = rng.random() * total
+    cumulative: float = 0.0
+    for quality, weight in live.items():
+        cumulative += weight
+        if target < cumulative:
+            return quality
+    return next(reversed(live))           # the float-residue tail; the last live quality

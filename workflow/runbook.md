@@ -114,6 +114,11 @@ python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --out <dir>
 - **Multiple seeds / batch:** repeat `--seed` (it appends); `--workers K` parallelises.
 - **Brief file instead of flags:** pass the YAML path positionally (mutually
   exclusive with `--genre`).
+- **Exit code is a STATUS, never a count** (finding #0287): `0` = every requested
+  piece was produced, `1` = at least one was not. A counterpoint fault does **not**
+  make it non-zero — D015 logs the fault and generation continues — so read fault
+  counts off the dashboard's `errors` column and `batch_summary.txt`, never off
+  `$?`. Same contract for `--publish` and for the suite/partita assembly path.
 
 ### What a plain compose writes to `<dir>` (stem = `<genre>_<home_key>_<seed>`)
 

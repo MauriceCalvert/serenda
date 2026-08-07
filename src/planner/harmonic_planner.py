@@ -65,7 +65,8 @@ from planner.harmonic_planner_lines import (
     _figuration_bar_proto,
 )
 from planner.harmonic_planner_proto import _Proto, _bar_window
-from planner.harmonic_planner_resolve import _resolve
+from planner.harmonic_planner_resolve import QualityContext, _resolve
+from planner.quality_invariants import validate_quality_invariants
 from planner.key_planner import key_at_bar
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
@@ -153,6 +154,7 @@ def plan_harmonic_grid(
     tracer: Tracer = NULL_TRACER,
     tonicise_key_seams: bool = False,
     applied_dominants: bool = False,
+    quality: QualityContext | None = None,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -172,7 +174,14 @@ def plan_harmonic_grid(
     secondary dominant V/V, so the spun figure spins the raised leading tone -- the
     corpus-sparse enrichment of a 2-voice fifths chain (one V/V per cycle, NOT a full
     chromatic chain). Root_pc is unchanged (the seat is untouched), unlike
-    tonicise_key_seams which re-keys local_key. See `_apply_sequence_applied_dominants`."""
+    tonicise_key_seams which re-keys local_key. See `_apply_sequence_applied_dominants`.
+
+    `quality` (opt-in, default None so every existing genre is unchanged; S18, #0290): the
+    mined chord-quality table, the piece's own drawn profile and its RNG stream. With it,
+    each diatonic slot DRAWS its quality instead of taking the single triad its degree
+    implies -- the fix for a planner emitting 8 chord types where Bach plays 18 on the same
+    roots. Without it the grid is bit-for-bit what it was. Root motion, span structure,
+    cadence placement and length are untouched either way."""
     bl: Fraction = bar_length(metre=metre)
     figurations = figurations or []
 
@@ -216,7 +225,13 @@ def plan_harmonic_grid(
             protos=protos, owner=owner, total_bars=total_bars, bl=bl, tracer=tracer,
         )
 
-    slots: list[HarmonicSlot] = _resolve(protos=protos)
+    slots: list[HarmonicSlot] = _resolve(protos=protos, quality=quality)
     _validate(slots=slots, total_bars=total_bars, bl=bl)
+    grid = HarmonicGrid(slots=tuple(slots))
+    if quality is not None:
+        # Only a DRAWN grid: an undrawn one takes each degree's single diatonic triad, so
+        # consecutive tonic slots legitimately repeat `major` and Q3 would fail on every
+        # genre that has not adopted S18 (quality_invariants' own docstring).
+        validate_quality_invariants(grid=grid)
     _logger.debug("harmonic grid: %d slots over %d bars", len(slots), total_bars)
-    return HarmonicGrid(slots=tuple(slots))
+    return grid

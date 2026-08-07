@@ -20,12 +20,18 @@ SEED_AXIS_SURFACE_RHYTHM_SALT:  int = 613
 SEED_AXIS_REGISTER_SALT:        int = 617
 SEED_AXIS_CLOSE_LENGTH_SALT:    int = 619
 SEED_AXIS_HULL_SALT:            int = 631
+# Chord quality (S18, #0290) takes TWO streams, for the reason above: the piece's profile
+# is drawn ONCE per piece and the per-chord qualities many times, so one shared stream
+# would let the number of chords in a piece re-roll the piece's own colour.
+SEED_AXIS_QUALITY_PROFILE_SALT: int = 641
+SEED_AXIS_QUALITY_SALT:         int = 643
 
 # The tuple exists for the distinctness test: nothing else in the tree guarantees salt
 # distinctness -- no registry, no enum, no fixture (S6.3).
 AXIS_SALTS: tuple[int, ...] = (
     SEED_AXIS_LEAD_SALT, SEED_AXIS_DENSITY_SALT, SEED_AXIS_SURFACE_RHYTHM_SALT,
     SEED_AXIS_REGISTER_SALT, SEED_AXIS_CLOSE_LENGTH_SALT, SEED_AXIS_HULL_SALT,
+    SEED_AXIS_QUALITY_PROFILE_SALT, SEED_AXIS_QUALITY_SALT,
 )
 
 # --- The hull blend (R5, R4e) -------------------------------------------------------

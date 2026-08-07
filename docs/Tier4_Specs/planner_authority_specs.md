@@ -4623,7 +4623,7 @@ is full of diminished chords, another has almost none).
 `minor7`, `minor` and `major7` are exactly `.000` over 2,490 dominant chords (§8.3). A veto applied
 before the draw, not a weight inside it.
 
-**Q3 — consecutive chords never share a quality.**
+**Q3 — consecutive CHORDS never share a quality. Not consecutive SLOTS.**
 
 **Q4 — the final chord is a plain triad** (`major` or `minor`), 78.5% measured (§8.8). The close
 engine's, not the progression planner's.
@@ -4635,6 +4635,43 @@ nearly twice chance. **Only the suppression is specified.** Operator ruling 2026
 we have no idea when 5+ is acceptable so the rule is 2-4 running, period."* A long sustain is a
 prolongation or a pedal — it has a musical reason we have not measured, and emitting one without that
 reason is noise wearing the shape of a pattern.
+
+**"Consecutive chords" and "consecutive slots" are not the same thing, and reading Q3 as slots is
+false of this grid** (corrected 2026-08-07, found when the checker first met real output). A chord
+spans two slots wherever a bar splits — the authored cadence V occupies `PD | D` — so a slot-wise
+reading reports one sustained dominant as three `major -> major` violations. Q3 compares **across a
+chord change only**, and §18.2's own words are the justification: a chord that never changed has not
+*repeated* anything, and the sustain case is the prolongation the operator ruled out of scope. The
+exclusion is not a loophole: the same quality on a **different root** is still refused, and the
+checker ships that fixture.
+
+**Q3 also needs one slot of LOOKAHEAD, because two branches do not draw.** The forced and secondary
+dominants are authored major triads (the B2 leading-tone contract) and are not mineable against their
+roots — a secondary dominant's root is not a degree of the local key. A drawn `major` landing
+immediately before one is a repeat the draw had no way to see. `draw_quality` therefore takes a
+`forbid` set and `_resolve` passes the next authored quality where it knows it. Fixed at source, not
+by relaxing the checker.
+
+> **KNOWN CONSEQUENCE, and it is a live question rather than a defect (2026-08-07).** Q3 is a hard
+> veto, and §8.7 measured a soft suppression — same-quality runs of 2-4 occur at 0.54-0.73x chance,
+> not at zero. A veto is therefore *stronger* than the measurement, and it **systematically demotes
+> whatever the preceding degree favours**: degree 1 follows degree 5, degree 5 is `dom7` .579, so
+> `dom7` at degree 1 falls from the tilted row's rank 1 to realised rank 3. **The realised marginal of
+> a Q3-constrained walk is not the tilted row**, so §18.4's Q1 test asserts support and top-three, not
+> top-one — an exact-rank assertion would encode this as the expectation.
+>
+> **RULED 2026-08-07: Q3 is a WEIGHT, not a veto.** Down-tilt the previous quality to the measured
+> suppression (§8.7 gives 0.54-0.73x across run lengths 2-4; use ~0.6x) rather than zeroing it.
+>
+> Two reasons, and the second is the binding one. It matches §8.7, which measured suppression and not
+> absence. And **a hard veto is a fixed rule where the corpus gave a distribution, which is what D018
+> forbids** — the law would have been violated by its own spec three sections later. The operator's
+> "the rule is 2-4 running, period" ruled the *5+ clause* out of scope; it never ruled the 2-4 half a
+> prohibition, and transcribing it as one was mine.
+>
+> The marginal distortion goes with it: the realised histogram returns toward the tilted rows, so
+> §18.4's Q1 test may tighten from top-three once the weight lands. Do not tighten it before
+> measuring what the weight actually yields.
 
 **Forbidding 2-4 forbids 5+ by construction**, because a run of five is reached only by passing
 through a run of two. So Q3 needs no upper clause and no run-length counter: a rule about the

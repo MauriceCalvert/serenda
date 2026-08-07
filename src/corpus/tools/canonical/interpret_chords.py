@@ -28,25 +28,17 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from corpus.tools.canonical.decorate_music import degree
-
-# quality -> pitch-class offsets from the root. Triads before sevenths so a bare triad
-# is not over-explained as a seventh; deterministic iteration order.
-_TEMPLATES: tuple[tuple[str, frozenset[int]], ...] = (
-    ("major", frozenset({0, 4, 7})),
-    ("minor", frozenset({0, 3, 7})),
-    ("diminished", frozenset({0, 3, 6})),
-    ("augmented", frozenset({0, 4, 8})),
-    ("dom7", frozenset({0, 4, 7, 10})),
-    ("minor7", frozenset({0, 3, 7, 10})),
-    ("halfdim7", frozenset({0, 3, 6, 10})),
-    ("dim7", frozenset({0, 3, 6, 9})),
-    ("major7", frozenset({0, 4, 7, 11})),
+# The quality vocabulary moved to theory/ when the PLANNER began emitting qualities as well
+# as this pass identifying them (S18, #0290): both must spell `dom7` identically, or a table
+# mined from this pass is read back against a different chord than it measured. Re-exported
+# under the names this module has always used, so its readers -- and the certify field rule
+# built on QUALITIES -- are unchanged.
+from theory.chord_spelling import (  # noqa: F401  (_TEMPLATES is the ordered form)
+    QUALITIES,
+    QUALITY_OFFSETS as _BY_QUALITY,
+    QUALITY_TEMPLATES as _TEMPLATES,
+    quality_pcs,
 )
-_BY_QUALITY: dict[str, frozenset[int]] = dict(_TEMPLATES)
-# The quality vocabulary, taken FROM the template table rather than restated: the certify field
-# rule for tHarmony.quality is built from this, so adding a template extends the gate instead of
-# quietly falling outside it.
-QUALITIES: frozenset[str] = frozenset(_BY_QUALITY)
 _TONIC_DEG = frozenset({1, 3, 6})
 _PREDOM_DEG = frozenset({2, 4})
 _DOM_QUAL = frozenset({"major", "dom7"})
@@ -73,9 +65,11 @@ class RootCall:
 
 
 def chord_pcs(root_pc: int, quality: str) -> frozenset[int]:
-    """The pitch classes of a chord rooted at ``root_pc`` (for function/LT checks)."""
-    assert quality in _BY_QUALITY, f"unknown chord quality {quality!r}"
-    return frozenset((p + root_pc) % 12 for p in _BY_QUALITY[quality])
+    """The pitch classes of a chord rooted at ``root_pc`` (for function/LT checks).
+
+    The positional-argument face of `theory.chord_spelling.quality_pcs`, kept because this
+    pass calls it per window per quality and its callers are positional throughout."""
+    return quality_pcs(root_pc=root_pc, quality=quality)
 
 
 def inversion(root_pc: int, bass_pc: int) -> int:

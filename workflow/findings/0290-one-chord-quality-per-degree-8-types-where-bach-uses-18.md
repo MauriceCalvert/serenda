@@ -49,6 +49,20 @@ So deleting the interior cadence renderer — #0289's leading candidate, adding 
 an arrival.** The piece is authored as three closed blocks; the cadence only puts a hat on what the
 harmony already did.
 
+## PREMISE HALF-CORRECTED 2026-08-07 — the planner half is done, and it was not enough
+
+§18 was built and proven: the planner now emits **7 qualities and 48.1% sevenths**, per-piece
+profiles differ by seed, the byte-identity gate holds for every unadopted genre. **"The planner emits
+root motion with no quality" is now false.**
+
+**The symptom below survives anyway.** Seed 1003 draws a seventh on 11 of 24 chords and its `.note`
+is BYTE-IDENTICAL to the pre-change run. The broken-chord figure re-derives a triad from scale
+position and never reads `slot.chord_pcs` — `FIGURATION_CHORD_TONE_LADDER = (0, 2, 4, 7, 9)` is
+1-3-5-8-10 by scale step, and a seventh is a rung on no shape. Filed as **#0291**.
+
+So this finding's diagnosis was half right and one layer too high. It stays **open** because its
+symptom — the sounding prelude is plain triads — is unchanged. What closes it is #0291, not §18.
+
 ## The grid IS the form, which is why this reaches the ear
 
 `L1 Plan: 29 bars | 0 entries | 0 episodes | 3 cadences`. The figuration prelude has **no thematic
