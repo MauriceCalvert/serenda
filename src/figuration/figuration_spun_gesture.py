@@ -1,8 +1,8 @@
 """The spun_gesture figuration family: the prelude-arch's invariant cell spun through
 travelling harmony (the WTC 846-family SPIN / HEAD, wtc_prelude_analysis form_dossier S3).
 
-A mined head gesture, drawn once per seed in the planner (A005, choose_head) and carried
-on the FigurationSpec as a ``GestureCell``, is TILED -- shape AND coupled rhythm -- to fill
+A mined head gesture, drawn once per seed in the planner (A005) and carried on the
+FigurationSpec as a ``GestureCell``, is TILED -- shape AND coupled rhythm -- to fill
 each bar from that bar's chord anchor, and the descending-fifths grid transposes it bar to
 bar: one invariant cell over travelling harmony. A supporting chord-tone voice sounds one
 imperfect consonance per strong beat below (or above) the figure. The carrier-swap is owned

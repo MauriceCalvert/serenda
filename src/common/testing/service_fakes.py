@@ -1,9 +1,9 @@
 """Test fakes for the service ports (Phase 3, interfaces-doc Kind 3).
 
 The injectable-Protocol impls the isolation tests pass in place of the real
-behavioural service boundaries: `FakeFigureSource` (a `FigureSource`),
-`FakeGestureVocab` (a `GestureVocab`), and `FakeSubjectSource` /
-`RaisingSubjectSource` (a `SubjectSource` and its rejecting counterpart). The
+behavioural service boundaries: `FakeFigureSource` (a `FigureSource`), and
+`FakeSubjectSource` / `RaisingSubjectSource` (a `SubjectSource` and its rejecting
+counterpart). The
 process-edge / shell-adapter fakes (Kind 4: `ScriptedRng`, `BufferNoteWriter`,
 `BufferMidiWriter`) live next door in `fakes.py`; the split keeps each module
 within the M008 statement cap and mirrors the Kind 3 / Kind 4 boundary.
@@ -18,7 +18,6 @@ from common.testing.dto_builders import a_pair
 from common.testing.service_builders import a_solver_result
 from episode.figure_select import Figure
 from episode.solver_types import SolverConfig, SolverResult
-from theory.gestures import GestureSeed
 
 
 class FakeFigureSource:
@@ -55,29 +54,6 @@ class FakeFigureSource:
     def bass_figures(self) -> dict[int, tuple[Figure, ...]]:
         self.bass_calls += 1
         return self._bass
-
-
-class FakeGestureVocab:
-    """An in-memory `GestureVocab` fake: returns a hand-built seed pool instead
-    of reading the mined `src/corpus/vocab/*.yaml` and populating the module-global
-    `_pool_cache`, so a `choose_head` test runs with a known small table and no
-    disk I/O. `head_seeds` ignores *composers* (the fake is the whole vocabulary)
-    and records each requested key in `requested` so a test can assert the port
-    was actually consulted. An empty pool is a test bug, not a silent default:
-    constructing with no seeds asserts (L021 -- the real `choose_head` asserts on
-    an empty pool, and the fake must not mask it)."""
-
-    def __init__(self, *, seeds: typing.Sequence[GestureSeed]) -> None:
-        assert seeds, (
-            "FakeGestureVocab needs a non-empty seed pool -- an empty pool is a "
-            "bug, not a fallback (L021)"
-        )
-        self._seeds: list[GestureSeed] = list(seeds)
-        self.requested: list[tuple[str, ...]] = []
-
-    def head_seeds(self, composers: tuple[str, ...]) -> list[GestureSeed]:
-        self.requested.append(composers)
-        return list(self._seeds)
 
 
 class FakeSubjectSource:

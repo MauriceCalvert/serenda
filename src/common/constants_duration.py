@@ -29,10 +29,11 @@ from fractions import Fraction
 #   * Bach composes them. 7 of the 50 mined head gestures in the live vocabulary carry a 1/32 --
 #     including `shared_scalar_4n_001` (1/32 x4) and `shared_scalar_5n_014` (1/32 x5), which are
 #     scalar RUNS, not decorations of a main note. They were mined from real scores.
-#   * The floor made them unreachable rather than unwritten. `melody_head.choose_head` draws
-#     uniformly and `prelude_arch` tiles the drawn rhythm verbatim, so drawing one of the seven
-#     aborted the whole compose at `score_source._validate` -- `wtc_prelude` failed on 3 of every
-#     10 independent draws, with no diagnostic pointing at the vocabulary.
+#   * The floor made them unreachable rather than unwritten. The head draw was uniform and
+#     `prelude_arch` tiled the drawn rhythm verbatim, so drawing one of the seven aborted the
+#     whole compose at `score_source._validate` -- `wtc_prelude` failed on 3 of every 10
+#     independent draws, with no diagnostic pointing at the vocabulary. (Both that drawer and
+#     `prelude_arch` were deleted at T1; the measurement stands and is why the floor is gone.)
 #
 # So the floor was not separating score from ornament; it was silently deleting a seventh of the
 # mined vocabulary and crashing on the rest. What genuinely separates the two populations is

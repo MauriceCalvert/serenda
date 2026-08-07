@@ -49,7 +49,7 @@ NOTATION_TEXT_FONT: str = "Optima nova LT Pro Light"
 # engraves .mxl (compressed MusicXML) + .ly beside the .note/.mid. Default off so the corpus
 # paths and the byte-identity guard are untouched; the env override flips it
 # ON for a run WITHOUT editing the committed default, matching the SERENDA_*
-# knob convention (cf. PERIODIC_USE_MELODY_CORE above).
+# knob convention.
 NOTATION_OUTPUT: bool = os.environ.get("SERENDA_NOTATION") == "1"
 
 # Durations permitted in a cadence stamp on top of VALID_DURATIONS: the

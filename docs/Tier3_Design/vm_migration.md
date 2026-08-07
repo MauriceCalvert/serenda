@@ -531,6 +531,37 @@ Step 7 would delete eight subclasses and 5,371 lines. Several were built, auditi
 their genres were culled under M010**, a roster ruling, not a verdict on the music. Restoring any is
 one genre file. **This document does not propose deleting them; it proposes asking**, one at a time.
 
+#### 5.6a · The restore lines — what each deleted Form was reachable by
+
+Written at T1, **before** the deletion, per `vm_implementation.md` T1 *"Record before deleting"*: the
+code is in git, but the knowledge that an engine existed is what evaporates. Each line is the
+`data/genres/<name>.yaml` body that would make the Form reachable again. Restoring also needs its
+`forms:` entry and the occasion's `legal_forms` back in `data/taxonomy/legality.yaml` (T1 removed
+both), and the model's row in `composition_model/__init__.py`'s `MODELS`.
+
+| Form | restore with | notes |
+|---|---|---|
+| `prelude_arch` | `occasion: prelude`, `form: prelude_arch`, `idiom: broken_chord` | the WTC 846 phase-bank (HEAD→SPIN→GATHER→PEDAL→cadence); ear-approved |
+| `prelude_derivation` | `occasion: prelude`, `form: prelude_derivation`, `idiom: broken_chord` | the BWV 926 per-bar derivation ledger |
+| `fortspinnung` | `occasion: prelude`, `form: fortspinnung`, `idiom: broken_chord` | the circle-of-fifths spun-cell Form; ear-approved |
+| `sectional` | `occasion: toccata`, `form: sectional` — **the occasion needs restoring too** | the only Form toccata/fantasia/overture/rondeau had |
+| `variation` | `occasion: chaconne`, `form: variation` — **ditto** | the ground Form; chaconne/passacaglia/folia/partite had no other |
+| `line_engine` | `occasion: prelude`, `form: line_engine`, `idiom: broken_chord` | the carrier-swap dialogue holder half |
+
+Two surfaces died as **idioms** rather than Forms, so they have no `form:` line. Restoring either also
+needs its idiom put back in the relevant `legal_idioms` roster — T1 removed those, because an idiom
+whose engine is gone silently renders as something else:
+
+| idiom | was reachable by | was rendered by |
+|---|---|---|
+| `arioso` | any `periodic` genre declaring `idiom: arioso` | `periodic_arioso.draw_arioso_spans` + `figuration/arioso_renderer` |
+| `fortspinnung` (the idiom, distinct from the Form above) | any `figuration` genre declaring `idiom: fortspinnung` | `FigurationModel`'s delegation to the tower model |
+
+**`src/surface/` is now a step-9 question in its own right.** T1 kept `arioso_accompaniment`,
+`arioso_fill`, `arioso_rhythm`, `arioso_voicing` and `melody_core/melody_fill.py` because
+`src/surface/`'s render half imports them, and `surface/` is out of scope here (§7). Those five are
+the arioso engine's surviving remnant, and `surface/` is their only remaining consumer.
+
 ---
 
 ## 6 · Build order

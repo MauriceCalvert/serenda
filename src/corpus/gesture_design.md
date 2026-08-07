@@ -25,9 +25,10 @@ re-statement of the spec — read the spec for full rationale.
 > `shared_gestures.yaml`. Scarlatti was tried and **rejected** as a rhythm source
 > (performance MIDI: ~1% on a clean grid vs Bach's ~26%); it is shapes-only.
 > The hand-authored `head_gestures.yaml` / `tail_cells.yaml` / `kadenz_formulas.yaml`
-> are RETIRED. The melody core opens phrases from this pool via
-> `common.constants.MELODY_HEAD_COMPOSERS` -> `melody_core.melody_head.choose_head`
-> (diatonic reduction; chromatic heads skipped pending chromatic-head support).
+> are RETIRED. The melody core opened phrases from this pool, selecting composers via
+> `common.constants.MELODY_HEAD_COMPOSERS` (diatonic reduction; chromatic heads skipped).
+> **That core was deleted at T1** (vm_implementation.md D3), so the pool currently has no
+> consumer in the composing path; `MELODY_HEAD_COMPOSERS` survives and the mined files stand.
 > Cadence/tail mining is deferred (it needs phrase-end extraction, not openings).
 
 ---

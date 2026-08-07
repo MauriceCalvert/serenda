@@ -243,8 +243,17 @@ later task operates on a smaller tree.
 prelude_arch.py  prelude_derivation.py  sectional.py  variation.py  dialogue_model.py
 fortspinnung.py  fortspinnung_grid.py  fortspinnung_layout.py  fortspinnung_model.py
 fortspinnung_plan.py  fortspinnung_render.py  fortspinnung_reseat.py  fortspinnung_spans.py
-fortspinnung_subject_draw.py  pedal_surface.py  periodic_arioso.py
+fortspinnung_subject_draw.py  periodic_arioso.py  periodic_development.py
 ```
+**`pedal_surface.py` is NOT deleted here — corrected at T1, moved to T10.** It is not a model: one
+function, `draw_pedal_scale_bars`, no `CompositionModel` subclass, no registry entry, no `form:`. It
+is planner code misfiled under `composition_model/` (the same misfiling `_figuration_spans` gets at
+T4). Its importers were `prelude_arch.py` (deleted here) and `figuration.py`, which lives until T10 --
+and it is imported at **module scope**, so deleting it at T1 breaks every compose. It dies with
+`figuration.py` at T10.
+
+`periodic_development.py` joins the list: `periodic.py`'s fortspinnung-treatment branch was its only
+importer, so it has zero references once that branch goes.
 `periodic_arioso.py` goes because no genre declares `idiom: arioso`; `periodic.py`'s `_is_arioso`
 branch and its import go with it (T1 edit below).
 
@@ -279,9 +288,25 @@ The edit, exactly:
 | `fantaisie` | `[figuration, periodic, imitative, sectional]`, default `figuration` | keep; strip to `[periodic, imitative]`; **`default_form` → `periodic`** |
 | `canzona` | `[imitative, sectional]` | keep; strip to `[imitative]` |
 | `prelude` | `[figuration, prelude_derivation, sectional, prelude_arch, baroque_grammar, device_schedule, fortspinnung, line_engine]`, default `figuration` | strip to `[figuration, device_schedule]` now; **`default_form` → `device_schedule`** at T6, and `figuration` leaves at T10 |
+| `chaconne`, `passacaglia`, `folia`, `partite` | `[variation]` | **remove all four occasions** — `variation` was their only Form |
+| `aria` | `[periodic, sectional]` | keep; strip to `[periodic]` |
 | `concerto` | `[ritornello]` | untouched (§1.1) |
 
+The last two rows were **missing from this table** and added at T1: deleting `variation` empties the
+whole `ground` group (its header comment goes with them), and `aria` carries `sectional`. The rule
+above is what governs, not the enumeration — an occasion whose `legal_forms` would empty is removed,
+one that keeps at least one Form is stripped.
+
 Then delete the six from the `forms:` block.
+
+**Two idiom phantoms go in the same edit, for the same reason as `baroque_grammar`.** `arioso` leaves
+`periodic.legal_idioms`, and `fortspinnung` leaves `figuration.legal_idioms` and
+`imitative.legal_idioms`. Their engines die at T1, and `vector_resolver` validates an explicit
+`--idiom` against the **form's** `legal_idioms` (line 232), so leaving them advertises a choice that
+now falls through to a different renderer without erroring. A dangling *form* name is rot; a dangling
+*idiom* name is silently different music. The constant `FORTSPINNUNG_IDIOM` **stays** —
+`brief_resolver_genre.py:73` reads it, and an idiom is a taxonomy axis value that outlives its
+engine.
 
 **`baroque_grammar` is already a phantom** — it sits in `forms:` and in `prelude.legal_forms`, but
 `BaroqueGrammarModel` was excised and is not in the registry. The loader does **not** check that a
@@ -681,7 +706,8 @@ notes-per-bar; the T5a round-trip; **then** Bob (blind), Chaz, and the operator'
 
 **Preconditions:** T4, T9 green.
 
-**Delete — `src/composition_model/`:** `figuration.py`.
+**Delete — `src/composition_model/`:** `figuration.py` and `pedal_surface.py` (moved here from T1:
+`figuration.py` was its last importer). **Delete — `tests/`:** `pedal_scale_cascade_test.py`.
 **Delete — `src/figuration/`:** `figuration_renderer.py` (the facade), `figuration_arpeggio*.py` (3),
 `figuration_bariolage.py`, `figuration_chordal.py`, `figuration_chromatic.py` (T2 took
 `spell_chord_tone`), `figuration_inner_fill.py`, `inner_fill_core.py`, `figuration_pedal.py`,
@@ -728,6 +754,16 @@ nothing else depends on it.
 Rename the package to **`src/gait/`** and drop the `gait_renderer_` prefixes. A package holding only
 the dance surface is not "figuration", and `gait` names a **technique**, not a genre — `axes.md` §3a
 already draws that line, and M009 requires it.
+
+**Preconditions:** T10 — **and a step-9 ruling on `src/surface/`, which T12 cannot pass without.**
+
+T1 kept `arioso_accompaniment`, `arioso_fill`, `arioso_rhythm`, `arioso_voicing` and
+`melody_core/melody_fill.py` because `src/surface/`'s render half imports them at module scope. Those
+five **fail this task's gate** while they sit under `figuration/`. The likely exit is **relocation,
+not deletion**: `surface/` is their only remaining consumer, so moving them into it is pure import
+motion with one home rather than two — A007-clean, and it resolves T12 without prejudging whether
+`surface/` itself survives. Not taken at T1, because a relocation must not ride inside a deletion
+commit.
 
 **Gate:** invariants 1–6 + note-count identity. `grep -rn "figuration" src/` returns nothing.
 

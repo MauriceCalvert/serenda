@@ -29,7 +29,8 @@ def keyboard_4voice(
     harmonic_grid: HarmonicGrid,
 ) -> SurfaceFrame:
     """The harpsichord4 layout: voice 0 sings over a three-voice triad (voices 1-3), each accompaniment
-    voice seated inside its own sounding range (the arioso hand split, arioso_renderer.py:66)."""
+    voice seated inside its own sounding range -- the arioso hand split, whose renderer was deleted
+    with the arioso idiom (T1); the split itself survives here and in surface_voicing."""
     melody_frame = build_frame(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
     )

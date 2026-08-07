@@ -2,8 +2,9 @@
 
 LAW (operator 2026-07-13, RESCOPED 2026-08-04): an imitative piece's SUBJECT/cell MUST
 come from the subject generator with the appropriate filters -- never the raw mined
-head-gesture pool (choose_head), which is dull openings with no notion that a subject
-must SPIN. This uses the kopfmotiv search: the head-motif producer whose parameterised
+head-gesture pool, which is dull openings with no notion that a subject must SPIN. (The
+drawer that served that pool was deleted with the melody core at T1; the law is unchanged
+and is what makes this module the source.) This uses the kopfmotiv search: the head-motif producer whose parameterised
 interest filters (NO-REPEAT + characteristic-leap) reject the repeated-pitch,
 broken-rhythm openings the raw pool served, over a RUNNING rhythm archetype (a spinning
 figure). The top-ranked filtered kopfmotiv becomes the GestureCell the Form spins.

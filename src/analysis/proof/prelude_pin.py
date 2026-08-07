@@ -43,18 +43,18 @@ _NO_DEGREE: int = 1
 class PinnedVocab:
     """A `GestureVocab` serving exactly ONE seed: the pinned Bach figure.
 
-    The same port `choose_head` already takes and `FakeGestureVocab` already implements
-    (melody_head.py) -- a parameter with a production default, never a global. A
-    vocabulary of one leaves `choose_head`'s mode-congruence filter nothing to choose
-    between, so the draw is deterministic whatever seed the brief carries. That is the
-    point: the cell is PINNED, not drawn.
+    The `GestureVocab` port is a parameter with a production default, never a global. A
+    vocabulary of one leaves any mode-congruence filter nothing to choose between, so the
+    draw is deterministic whatever seed the brief carries. That is the point: the cell is
+    PINNED, not drawn. (The head drawer this port was built for was deleted with the melody
+    core at T1; the port and this pin outlive it.)
     """
 
     seed: GestureSeed
 
     def head_seeds(self, composers: tuple[str, ...]) -> list[GestureSeed]:
         """The pinned seed, whatever composers are asked for -- the pin is the whole
-        vocabulary, exactly as `FakeGestureVocab` ignores the argument."""
+        vocabulary."""
         return [self.seed]
 
 
@@ -80,9 +80,9 @@ def pin_cell(*, pitches: list[int], durations: list[Fraction], key: str,
     """The opening figure as a `GestureSeed`: signed diatonic intervals + its rhythm.
 
     `minor_affinity` is left None deliberately. The seed is pinned rather than chosen,
-    so it must survive `choose_head`'s mode-congruence filter whatever mode the brief
-    resolves to -- a habitat preference on a vocabulary of one could only ever reject
-    the very thing the caller asked to pin.
+    so it must survive any mode-congruence filter whatever mode the brief resolves to --
+    a habitat preference on a vocabulary of one could only ever reject the very thing the
+    caller asked to pin.
     """
     root_pc, mode = parse_key(key)
     scale: tuple[int, ...] = MINOR_SCALE_ST if mode == "minor" else MAJOR_SCALE_ST

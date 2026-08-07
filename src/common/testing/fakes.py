@@ -4,7 +4,7 @@ The injectable-Protocol impls the isolation tests pass in place of the real
 process-edge effects: `ScriptedRng` (an `RngSource` returning a fixed draw
 sequence), `BufferNoteWriter` / `BufferMidiWriter` (in-memory `.note` / `.mid`
 sinks). The behavioural service-port fakes (Kind 3: `FakeFigureSource`,
-`FakeGestureVocab`, `FakeSubjectSource`) live in the sibling `service_fakes.py`;
+`FakeSubjectSource`) live in the sibling `service_fakes.py`;
 the split keeps each module within the M008 statement cap. `common` is
 infrastructure (A009-exempt), so a fake may reach into a higher layer for the
 value types it constructs, exactly as `common.testing.service_builders` does.

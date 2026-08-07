@@ -56,65 +56,10 @@ EPISODE_DRIFT_CAP_DIATONIC: int = 4
 SEED_FORM_VARIES_VOICE_ORDER: bool = False
 SEED_FORM_VARIES_EXORDIUM: bool = False
 
-# Melody-core gate (melody_design.md section 5): when True the periodic model
-# renders its soprano with the new goal-directed, head-seeded melody core; when
-# False (the default) it runs the legacy gait_renderer, so every genre stays
-# byte-identical (the minuet_C_42 byte-identity guard pins the OFF path). The
-# env override flips it ON for a lab audition WITHOUT editing the committed
-# default -- the design's "flip to True to audition in the lab" -- matching the
-# SERENDA_* knob convention; absent the env var the default is False.
-PERIODIC_USE_MELODY_CORE: bool = os.environ.get("SERENDA_PERIODIC_MELODY_CORE") == "1"
-
-# Fortspinnung-treatment gate (component_refactor_plan.md Part B, I1): when True
-# the periodic model develops its material by REUSING the freed soft-cost
-# CounterpointSolver + episode machinery -- it replaces the binary second-half
-# body span with a spun-out development episode (a motivic cell sequenced through
-# the harmonic grid), rather than restating a fresh gait tune. Fortspinnung is a
-# SURFACE relation, not a composition_model (genre_pluralism.md S6): the binary
-# spine and its I->V || V->I time-governor are untouched; only the second half's
-# surface changes. When False (the default) the periodic path is byte-identical
-# (the minuet_C_42 byte-identity guard pins the OFF path -- no extra content_rng
-# draw, no episode). Part B is ear-gated, not guard-gated: the env override flips
-# it ON for a lab audition WITHOUT editing the committed default, matching the
-# SERENDA_* knob convention; absent the env var the default is False.
-PERIODIC_USE_FORTSPINNUNG: bool = (
-    os.environ.get("SERENDA_PERIODIC_FORTSPINNUNG") == "1"
-)
-
-# Circle-of-fifths key-journey gate (operator 2026-07-08: "a minuet that
-# modulates through the circle of fifths, not broken chords, just the minuet
-# tune"). When True the periodic model swaps its binary I->V || V->I spine for a
-# CONTINUOUS, modulating one: the gait tune spins out of the home key DOWN the
-# circle of fifths (each area a fifth below the last -- subdominant()), reaches
-# the furthest flat area, then returns home for the single final PAC. There is NO
-# medial cadence (the operator's 2026-07-06 no-interior-cadences flow, applied to
-# the dance): the piece modulates continuously and cadences only home. The tune
-# itself is unchanged -- render_gait keys every bar to the harmonic grid's local
-# key, so a multi-key journey transposes the melody automatically; only the SPINE
-# (key journey + single cadence + continuous invariant) differs. Descending
-# fifths is the smoothest possible route because each area's tonic is the next
-# area's dominant, so every key seam is an automatic V -> I with no extra
-# machinery. When False (the default) the periodic path is the untouched binary
-# dance. Ear-gated, not guard-gated: the env override flips it ON for a lab
-# audition WITHOUT editing the committed default, matching the SERENDA_* knob
-# convention; absent the env var the default is False.
-PERIODIC_CIRCLE_OF_FIFTHS: bool = (
-    os.environ.get("SERENDA_PERIODIC_CIRCLE_OF_FIFTHS") == "1"
-)
-
-# How many descending-fifth steps the excursion travels OUT before turning home
-# (the operator's "short excursion & back"): 3 gives home -> IV -> bVII -> bIII
-# then home (C -> F -> Bb -> Eb -> C), a clear circle sensation at a normal minuet
-# length; 2 is a shorter trip. Lab-overridable (SERENDA_PERIODIC_CIRCLE_STEPS)
-# without editing the default, matching the SERENDA_* knob convention. Read only
-# when PERIODIC_CIRCLE_OF_FIFTHS is on.
-PERIODIC_CIRCLE_OUT_STEPS: int = int(
-    os.environ.get("SERENDA_PERIODIC_CIRCLE_STEPS", "3")
-)
-assert PERIODIC_CIRCLE_OUT_STEPS >= 1, (
-    f"SERENDA_PERIODIC_CIRCLE_STEPS must be >= 1 (at least one modulation), got "
-    f"{PERIODIC_CIRCLE_OUT_STEPS}"
-)
+# The melody-core, fortspinnung-treatment and circle-of-fifths gates stood here:
+# three env-gated periodic surfaces, all defaulting OFF. Their engines were deleted
+# under vm_implementation.md D3 -- no genre selected any of them -- so PeriodicModel
+# now has one body path, render_gait (A001, D016).
 
 # Melody-core head vocabulary: the MINED per-composer gesture pools the melody
 # core opens phrases from (src/corpus/vocab/<composer>_gestures.yaml), replacing

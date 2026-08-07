@@ -23,14 +23,11 @@ from common.domain import (
 )
 from common.constants import (
     DESCENDING_FIFTHS_DEGREE_CYCLE,
-    FORTSPINNUNG_IDIOM,
     PEDAL_IDIOM,
 )
 from composition_model.pedal_surface import draw_pedal_scale_bars
 from figuration.figuration_pedal import PEDAL_FIGURE_VARIANT_COUNT
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
-from composition_model.fortspinnung_model import FortspinnungModel
-from composition_model.fortspinnung_render import render_continuous_span
 from figuration.figuration_renderer import render_figuration
 from planner import key_journey_resolver
 from planner.figuration_variety import FigurationVariety, draw_figuration_variety
@@ -193,26 +190,13 @@ def _figuration_spans(
 class FigurationModel(CompositionModel):
     name = "figuration"
 
-    # --- Idiom dispatch (genre_taxonomy.md S3, Phase 1) ----------------------
-    # The figuration Form hosts several surface idioms. Every "figure" idiom
-    # (broken_chord, chromatic, walking_bass, scalar) renders through the shared
-    # figure engine below, parametrised by figure_family -- the historical
-    # figuration behaviour, byte-identical. The `fortspinnung` idiom re-homes the
-    # self-contained tower (genre_pluralism.md S6): it owns a whole content
-    # generator (its own emergent length, modulating spine and event stream), so
-    # its PLANNING seams delegate to the tower strategy (kept as an object but
-    # REMOVED from the MODELS registry -- no `form: fortspinnung`). #0152
-    # convergence: the RENDER no longer diverges -- the tower's through-composed
-    # body is ONE first-class CONTINUOUS FigurationSpec that the shared render_body
-    # below renders (render_continuous_span), so the two figuration idioms share
-    # one render path. The chord-grained tour / engine / head-rider planner stays
-    # the idiom's native content behind that boundary (the remaining debt, S7).
-    _fortspinnung: FortspinnungModel = FortspinnungModel()
-
-    def _idiom_delegate(self, idiom: str | None) -> CompositionModel | None:
-        """The idiom's own content-generation strategy, or None for the shared
-        figure path. Only fortspinnung diverges from the figure engine."""
-        return self._fortspinnung if idiom == FORTSPINNUNG_IDIOM else None
+    # --- Idiom (genre_taxonomy.md S3) ----------------------------------------
+    # The figuration Form hosts several surface idioms. Every one of them
+    # (broken_chord, chromatic, walking_bass, scalar, pedal) renders through the
+    # shared figure engine below, parametrised by figure_family. The `fortspinnung`
+    # idiom used to delegate its planning seams to the self-contained tower model
+    # instead; that engine was deleted under vm_implementation.md D3, so there is
+    # no idiom delegation left and every seam takes the shared path.
 
     # --- Seam 1: resolve -----------------------------------------------------
 
@@ -245,13 +229,6 @@ class FigurationModel(CompositionModel):
         seed: int,
         scope: str,
     ) -> list[str]:
-        delegate = self._idiom_delegate(merged.get("idiom"))
-        if delegate is not None:
-            return delegate.journey_labels(
-                merged=merged, mode_key=mode_key, tonic=tonic,
-                dominant_label=dominant_label, answer_interval=answer_interval,
-                seed=seed, scope=scope,
-            )
         # The WTC arc keeps the WHOLE body in the home key (846): the dominant is a
         # harmonic GOAL (a V pedal in plan_prelude_arc's grid), never a key area, so the
         # body is ONE span the arc spans. No I -> V -> I key modulation.
@@ -287,17 +264,14 @@ class FigurationModel(CompositionModel):
     # --- Seam 2 (pre): length ------------------------------------------------
 
     def length_authority(self, *, brief: ResolvedBrief) -> CompositionModel:
-        """The fortspinnung idiom self-sizes to its spun tour; every figure idiom
-        is length DEBT and keeps the draw (S4.2a).
+        """Every figuration idiom is length DEBT and keeps the draw (S4.2a), so
+        this model is its own length authority.
 
-        One model, two length ontologies keyed on idiom -- which is why
-        classification happens on the authority rather than on the model name.
-        `figuration` stays in `_LENGTH_DEBT_MODELS` and that is correct rather
-        than convenient: for `broken_chord` it genuinely is debt. For
-        `fortspinnung` the authority is `FortspinnungModel`, which is case (a),
-        so operator ruling 2026-07-06 survives by construction."""
-        delegate = self._idiom_delegate(brief.idiom)
-        return delegate if delegate is not None else self
+        The seam stays a method rather than a flag because length is a property
+        of the authority, not of the model name: the fortspinnung idiom
+        self-sized to its spun tour and returned the tower here instead. That
+        engine was deleted under D3, leaving one ontology -- debt."""
+        return self
 
     # --- Seam 2a: spine ------------------------------------------------------
 
@@ -315,17 +289,9 @@ class FigurationModel(CompositionModel):
         cadence_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
-        # The fortspinnung idiom owns a modulating tour spine with no shared
-        # cadence (delegate); every figure idiom uses the shared allocate+
-        # plan_cadences spine (the base default) -- byte-identical.
-        delegate = self._idiom_delegate(brief.idiom)
-        if delegate is not None:
-            return delegate.plan_spine(
-                brief=brief, total_bars=total_bars, jitter_rng=jitter_rng,
-                arc=arc, scoring=scoring, metre=metre,
-                templates_path=templates_path, inversion_interval=inversion_interval,
-                cadence_rng=cadence_rng, tracer=tracer,
-            )
+        # Every figuration idiom uses the shared allocate + plan_cadences spine
+        # (the base default). The fortspinnung idiom owned a modulating tour spine
+        # with no shared cadence; its engine was deleted under D3.
         return super().plan_spine(
             brief=brief, total_bars=total_bars, jitter_rng=jitter_rng, arc=arc,
             scoring=scoring, metre=metre, templates_path=templates_path,
@@ -350,13 +316,6 @@ class FigurationModel(CompositionModel):
                                        # register contour here (seed_must_vary_everything)
         tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
-        delegate = self._idiom_delegate(brief.idiom)
-        if delegate is not None:
-            return delegate.build_spans(
-                brief=brief, pair=pair, scoring=scoring, arc=arc,
-                cadences=cadences, key_journey=key_journey, total_bars=total_bars,
-                content_rng=content_rng, tracer=tracer,
-            )
         if brief.idiom == PEDAL_IDIOM:
             return self._build_pedal_spans(
                 brief=brief, cadences=cadences, key_journey=key_journey,
@@ -462,31 +421,26 @@ class FigurationModel(CompositionModel):
     ) -> list[Note]:
         # The figuration body (prelude_probe.md S4.5, prelude_full.md): figure over a
         # voice-led bass, realised from the progression grid. Idiom-AGNOSTIC (#0152):
-        # the render seam no longer delegates. A CONTINUOUS span -- the fortspinnung
-        # tower's through-composed body, whose harmony lives in the modulating grid --
-        # renders via render_continuous_span (the tower events over that grid); a
-        # bar-tiled span renders via the shared figure engine, parametrised by
-        # figure_family. Both share this one loop and its tracing. Each figure span's
-        # rhythm is COMPUTED per bar from a musical budget (finding #0073), so no
-        # cross-span cursor is needed -- variety emerges from the arc and harmony.
-        # A pedal block carries its OWN figure_family (drone or walk) and figure_variant,
-        # planned in build_spans; other idioms render the single resolved
-        # brief.figure_family with figure_variant 0.
+        # the render seam does not delegate. Every span is bar-tiled and renders
+        # through the shared figure engine, parametrised by figure_family. (A
+        # CONTINUOUS span rendered the fortspinnung tower's through-composed body
+        # instead; that engine was deleted under D3, and with it the only writer of
+        # FigurationSpec.continuous.) Each figure span's rhythm is COMPUTED per bar
+        # from a musical budget (finding #0073), so no cross-span cursor is needed --
+        # variety emerges from the arc and harmony. A pedal block carries its OWN
+        # figure_family (drone or walk) and figure_variant, planned in build_spans;
+        # other idioms render the single resolved brief.figure_family with
+        # figure_variant 0.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            if fg.continuous:
-                span_notes: list[Note] = render_continuous_span(
-                    brief=brief, grid=plan.harmonic_grid,
-                )
-            else:
-                # Per-SPAN figure family (sectional Form): a span may carry its own
-                # idiom, else the brief's whole-piece family (#0152 keeps this override).
-                family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
-                span_notes = render_figuration(
-                    spec=fg, scoring=scoring, bar_length=bar_length,
-                    metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-                    figure_family=family, tracer=tracer,
-                )
+            # Per-SPAN figure family: a span may carry its own idiom, else the
+            # brief's whole-piece family (#0152 keeps this override).
+            family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
+            span_notes: list[Note] = render_figuration(
+                spec=fg, scoring=scoring, bar_length=bar_length,
+                metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                figure_family=family, tracer=tracer,
+            )
             notes.extend(span_notes)
             tracer.trace_render_span(spec=fg, notes=span_notes, plan=plan)
         return notes

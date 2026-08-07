@@ -411,7 +411,6 @@ GAIT_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)   # a tune is not faster tha
 # legacy gait (which keeps GAIT_MOTIF_COUNT_RANGE so the OFF corpus is unchanged);
 # the drawn density picks cells with that note count.
 GAIT_MELODY_CORE_COUNT_RANGE: tuple[int, int] = (2, 6)
-GAIT_DENSITY_CHOICES: tuple[int, ...] = (2, 3, 4, 6)
 # The motif: the recurring rhythmic cell that makes the melody a tune (one cell
 # per piece, restated every statement bar; a cadence bar lengthens its close).
 # A count window, not a fixed pattern -- the cell is chosen from the engine.

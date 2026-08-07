@@ -12,10 +12,13 @@
 # data/genres/<preset>.yaml that carries its performance defaults (tempo,
 # humanisation, affect, metre, voices); it defaults to the occasion name.
 #
-# Status of a cell is tracked in the design doc (S5.3), not here: an occasion
-# whose only legal Form is `sectional` is placed but not reachable until the
-# sectional Form is built (Phase 4). The matrix places everything; reachability
-# is a separate, code-level fact.
+# Status of a cell is tracked in the design doc (S5.3), not here: an occasion may
+# be placed in the matrix before its Form is reachable in code. The matrix places
+# everything; reachability is a separate, code-level fact. Six Forms and the
+# `baroque_grammar` phantom left this file under vm_implementation.md T1 -- with
+# them went every occasion whose legal_forms they exhausted (toccata, fantasia,
+# overture, rondeau, and the four ground occasions), since the resolver requires a
+# non-empty list. vm_migration.md S5.6 records what restores each.
 
 # ---------------------------------------------------------------------------
 # Form -> the surface manners (idioms) that Form legally admits (S5.2 inverted).
@@ -23,69 +26,40 @@
 # widened only by audition. Every name must be in VALID_IDIOMS.
 # ---------------------------------------------------------------------------
 forms:
+  # `fortspinnung` left this roster with its engine (T1): the tower it named was
+  # deleted, and an idiom whose engine is gone renders as the shared figure path --
+  # silently different music, the `baroque_grammar` rot one axis over.
   figuration:
-    legal_idioms: [broken_chord, chromatic, walking_bass, fortspinnung, scalar,
+    legal_idioms: [broken_chord, chromatic, walking_bass, scalar,
                    dialogue, pedal, suspension_chain, batterie, bariolage, chordal]
-  # The derivation-prelude Form (BWV 926 verified reading, 2026-07-21): a subject-generator
-  # subject stated then TRANSFORMED bar by bar (lift-tail, drop-head, trade, step-descent,
-  # trill imitation, sequence, recall) -- a per-bar derivation ledger with memory, every
-  # figure a spun-cell over the shared spun render engine. The Form owns the per-bar families,
-  # so the idiom is a brief default only (broken_chord, mirroring prelude_arch).
-  prelude_derivation:
-    legal_idioms: [broken_chord]
-  # The carrier-swap dialogue Form (line_engine_socket.md): a broken-chord runner + the echo
-  # follower trading lead over the figuration spine. Reuses the figuration idioms (the runner figure).
-  line_engine:
-    legal_idioms: [broken_chord]
   imitative:
-    legal_idioms: [dialogue, fortspinnung]
+    legal_idioms: [dialogue]
   # The canon Form (finding #0136): strict imitation at a FIXED distance and interval
   # -- the dux is composed over a ground whose period is that distance, and the comes
   # is mechanically derived from it, never composed. Its surface is the subject's own
   # cells, so the idiom is a brief default only (dialogue, the imitative surface).
   canon:
     legal_idioms: [dialogue]
+  # `arioso` left with its engine (T1), for the same reason as `fortspinnung` above:
+  # a periodic genre declaring it would fall through to the plain gait unannounced.
   periodic:
-    legal_idioms: [chordal, broken_chord, walking_bass, batterie, arioso]
-  variation:
-    legal_idioms: [broken_chord, chromatic, walking_bass, chordal, pedal,
-                   suspension_chain, scalar]
-  sectional:
-    legal_idioms: [fortspinnung, scalar, chordal, pedal, bariolage]
+    legal_idioms: [chordal, broken_chord, walking_bass, batterie]
   # The ritornello Form (bwv1054_genre.md): the idiom biases the episode-travel
   # vocabulary only (broken_chord -> chord-spin/leap-cascade family; scalar ->
   # turn-descent/fifths-scale-chain family). Ritornello limb cells are the
   # Form's own and are not idiom-switched.
   ritornello:
     legal_idioms: [broken_chord, scalar]
-  # The prelude-arch Form (wtc_prelude_analysis): the WTC 846-family phase-bank
-  # (HEAD -> SPIN -> GATHER -> PEDAL -> cadence). The idiom names the SPIN/HEAD figure
-  # family (broken_chord -> arpeggio); the GATHER/PEDAL pedal texture is the Form's own
-  # phase, not an idiom the resolver switches.
-  prelude_arch:
-    legal_idioms: [broken_chord]
-  # The baroque_grammar Form (baroque_grammar_engine.md): the unified grammar-
-  # inheritance tree. Its figure bodies own the surface (spun_gesture / pedal), so
-  # the idiom is a brief default only -- broken_chord mirrors prelude_arch.
-  baroque_grammar:
-    legal_idioms: [broken_chord]
   # The device_schedule Form (grammar_yaml_schema.md, operator 2026-07-14): the mined
   # per-type device Markov schedule walked with the R length knob + lambda fidelity dial.
   # The device ISA owns the surface (figure families per device), so the idiom is a brief
-  # default only -- broken_chord, mirroring baroque_grammar.
+  # default only -- broken_chord.
   device_schedule:
     # `scalar` joined broken_chord on 2026-08-02, on mined evidence rather than taste: over
     # BWV 772-786 the figure mine counted F.scale in 13 of 15 movements across 406 voice-bar
     # cells, against F.arpeggio's 216. A form whose only legal idiom is broken_chord cannot
     # describe a repertoire whose commonest figure is a run.
     legal_idioms: [broken_chord, scalar]
-  # The fortspinnung Form (fortspinnung_circle_of_fifths.md, design v2): a
-  # circle-of-fifths spun-cell Form (HEAD Vordersatz -> descending-fifths WHEEL ->
-  # cadence). Its cell comes from the SUBJECT generator, not an idiom figure engine, so
-  # the idiom is vestigial (the Form always spins the spun_gesture family); broken_chord
-  # is the placeholder, as for prelude_arch.
-  fortspinnung:
-    legal_idioms: [broken_chord]
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.
@@ -101,17 +75,14 @@ forms:
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
-  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, prelude_derivation, sectional, prelude_arch, baroque_grammar, device_schedule, fortspinnung, line_engine]}
-  toccata:   {group: free, default_form: sectional,  legal_forms: [sectional, figuration]}
-  fantasia:  {group: free, default_form: sectional,  legal_forms: [sectional]}
+  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, device_schedule]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French
-  # `fantaisie` is a free rhetorical function realised across three Forms, one per
-  # archetype -- figuration (single-carrier moto, preset fantaisie_moto), periodic
-  # (galant cantabile, fantaisie_cantabile), imitative (canonic onset, fantaisie_canon).
-  # Kept separate from the English sectional `fantasia` above (zero regression).
-  fantaisie: {group: free, default_form: figuration, legal_forms: [figuration, periodic, imitative, sectional], preset: fantaisie_moto}
-  overture:  {group: free, default_form: sectional,  legal_forms: [sectional]}
-  rondeau:   {group: free, default_form: sectional,  legal_forms: [sectional]}
+  # `fantaisie` is a free rhetorical function realised across several Forms, one per
+  # archetype -- periodic (galant cantabile, fantaisie_cantabile) and imitative
+  # (canonic onset, fantaisie_canon). Its third archetype was figuration/moto, whose
+  # `fantaisie_moto` preset it still names; the occasion now defaults to periodic.
+  # (The English sectional `fantasia` was removed with the sectional Form.)
+  fantaisie: {group: free, default_form: periodic, legal_forms: [periodic, imitative], preset: fantaisie_moto}
   concerto:  {group: free, default_form: ritornello, legal_forms: [ritornello], preset: bwv1054}
 
   # --- imitative ------------------------------------------------------------
@@ -124,7 +95,7 @@ occasions:
   fughetta:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   ricercar:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   capriccio: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
-  canzona:   {group: imitative, default_form: imitative, legal_forms: [imitative, sectional], default_idiom: dialogue}
+  canzona:   {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   # `canon` now defaults to its OWN Form (finding #0136): the imitative Form develops a
   # free answer, which a strict canon must not. `imitative` stays legal so
   # `--occasion canon --form imitative` still reaches the free-imitation reading.
@@ -145,14 +116,8 @@ occasions:
   rigaudon:  {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
   hornpipe:  {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
 
-  # --- ground ---------------------------------------------------------------
-  chaconne:     {group: ground, default_form: variation, legal_forms: [variation]}
-  passacaglia:  {group: ground, default_form: variation, legal_forms: [variation]}
-  folia:        {group: ground, default_form: variation, legal_forms: [variation]}
-  partite:      {group: ground, default_form: variation, legal_forms: [variation], default_idiom: scalar}
-
   # --- song -----------------------------------------------------------------
-  aria:      {group: song, default_form: periodic, legal_forms: [periodic, sectional], default_idiom: chordal}
+  aria:      {group: song, default_form: periodic, legal_forms: [periodic], default_idiom: chordal}
 
   # --- assembly (a container above the Form axis, Phase 5) ------------------
   suite:     {group: assembly, default_form: assembly, legal_forms: [assembly]}

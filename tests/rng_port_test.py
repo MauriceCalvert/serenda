@@ -26,12 +26,10 @@ from episode.episode_renderer import render_episode
 from exordium.exordium_span import render_exordium
 from figuration.figuration_renderer import render_figuration
 from figuration.gait_renderer import render_gait
-from figuration.ground_renderer import render_variation
-from figuration.melody_core.melody_core import render_melody_core
 
 _EXECUTOR_ENTRY_POINTS: tuple[object, ...] = (
     render_cadence, render_entry, render_episode, render_exordium,
-    render_figuration, render_gait, render_variation, render_melody_core,
+    render_figuration, render_gait,
 )
 
 
