@@ -199,3 +199,72 @@ a fault (it should have been dropped by its renderer); a note whose
 have been truncated to the boundary). The check verifies the
 renderers honoured the time-window contract; it never truncates
 anything itself.
+
+---
+
+## The notes against the PLANNED chord (operator ruling 2026-08-07)
+
+**Why these exist.** Every rule above polices the two voices against **each
+other** — parallels, crossing, dissonance, exposed seconds, leaps — or against
+the **key** (`unwarranted_chromatic` reads `slot.local_key` and
+`slot.raised_natural_pcs`). Before this ruling **`slot.chord_pcs` was read by no
+rule anywhere**: the checker asked *is this note in the key* and never *is this
+note in the chord*.
+
+The consequence, measured on the seed-1000 `prelude`: a piece whose upper voice
+rocks between two tones of the wrong chord, whose every tonic bar puts the third
+in the bass, and four of whose first ten bars are byte-identical, scored **0
+errors**. It was contrapuntally spotless and harmonically empty. Both rules
+below are `error` severity (they gate); both **log and continue** (D015).
+
+These are `piece_checker_harmony`, and they **detect**. The cure is in the
+figure generator — D010, guards detect and generators prevent; D008, nothing
+downstream repairs.
+
+### `chord_not_stated`
+
+Every pitch class of `slot.chord_pcs` must **sound** somewhere in
+`[slot.start, slot.end)`. Sounding means overlapping the window — attacked
+inside it *or* sustained across it — because that is what the ear has.
+
+Read over the **whole slot, never the downbeat**: two voices cannot sound four
+tones at once, so a seventh spread across the bar is stated. Any stricter read
+is unsatisfiable in a two-voice texture.
+
+**This is what makes #0291 falsifiable.** A drawn quality that the broken-chord
+figure discards was previously detectable only by hand-diffing `.note` bytes
+against a run with the draw disabled; it is now an error reported on every run,
+naming the missing pitch class.
+
+**Known tension, not deferred (D014):** a four-note chord planned for a slot in
+which only two notes sound — the final chord of a two-voice piece — cannot be
+stated. That is a **planning** fault, not a checker one: per L021 the fix is at
+source (do not draw a seventh for a two-note close), never a relaxation here.
+Tracked with #0291's question 3, which measures how often Bach's two-voice
+writing states a seventh literally against implying it.
+
+### `unrooted_arrival`
+
+At a **structural** onset the lowest note sounding **at that instant** must
+carry `slot.root_pc`. The three structural kinds:
+
+| kind | source |
+|---|---|
+| the piece's first sonority | `grid.slots[0]` |
+| each key arrival | the first slot of each run sharing a `local_key` |
+| each cadence | `cadence_onsets`, passed by the driver — **not derivable from the grid** |
+
+Omitting `cadence_onsets` leaves the first two checked and cadences unchecked.
+
+**Structural points ONLY** (operator ruling 2026-08-07). An interior inversion
+stays legal: campaign §5.15 measured that 100% root position is worse than
+allowing some, and its residual first- and second-inversion chords are real
+music. What is not real music is a piece in C whose opening sonority is E in the
+bass under G — which is the case that produced this rule.
+
+**Known limitation, not deferred (D014):** a **cadential six-four** — the tonic
+in the bass under a dominant slot, a standard baroque approach gesture — is
+flagged by this rule, because the plan carries no inversion field to declare it
+(the third option of the 2026-08-07 ruling, deferred with it). Until the plan can
+say "this arrival is deliberately inverted", the fault at a final cadence should
+be read as *check this one*, not *this is wrong*.

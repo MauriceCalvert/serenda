@@ -214,6 +214,9 @@ def _gate_and_score(
         harmonic_grid=plan.harmonic_grid,
         voice_bodies=scoring.voice_bodies(),
         voice_max_leap=voice_max_leap,
+        # A cadence is not derivable from the grid, so the rooting check is told
+        # where they are (bar -> absolute onset, a same-unit conversion).
+        cadence_onsets=tuple((c.bar - 1) * bl for c in plan.cadences),
     )
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, bl=bl, metre=brief.metre,

@@ -74,6 +74,11 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "voice_crossing",         # L004, persistent, outside exemptions
     "exposed_second",         # #0062: weak-beat vertical 2nd, a voice leap-isolated
     "physical_leap",          # melodic leap beyond the instrument's actuator max_leap
+    # The notes against the PLANNED chord (operator ruling 2026-08-07). Every kind
+    # above polices the voices against EACH OTHER; these two are the only ones that
+    # read slot.chord_pcs, which no rule read before.
+    "chord_not_stated",       # a planned chord tone never sounds in its slot
+    "unrooted_arrival",       # a structural arrival is inverted (bar 1, key arrival, cadence)
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -89,6 +94,10 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "span_boundary",
     "unwarranted_chromatic",
     "physical_leap",    # a leap the carrying actuator cannot make is unplayable
+    # Errors, not warnings (operator ruling 2026-08-07): a piece whose notes do not
+    # realise its own harmonic plan is wrong, not merely unlovely. They gate.
+    "chord_not_stated",
+    "unrooted_arrival",
 })
 PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "cross_relation",   # R014 class 4 (v1_3_plan item 6)

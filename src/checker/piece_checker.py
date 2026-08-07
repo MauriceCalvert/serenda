@@ -55,6 +55,7 @@ from checker.piece_checker_exposed_seconds import (
     _voice_leap_isolated,
 )
 from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
+from checker.piece_checker_harmony import check_chord_stated, check_rooted_arrivals
 from checker.piece_checker_geometry import (
     _check_physical_leaps,
     _check_ranges,
@@ -88,6 +89,7 @@ def check_piece(
     harmonic_grid: HarmonicGrid | None = None,
     voice_bodies: dict[int, str] | None = None,
     voice_max_leap: dict[int, int | None] | None = None,
+    cadence_onsets: tuple[Fraction, ...] | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every hard fault found.
 
@@ -109,6 +111,11 @@ def check_piece(
     beyond a voice's ceiling is an unplayable-leap fault; None (or a per-voice
     None) skips the check, so partial fixtures and instruments that declare no
     ceiling are unchanged.
+    cadence_onsets: the cadence bars as absolute onsets. Structural arrivals
+    must be ROOTED (piece_checker_harmony); the piece start and the key arrivals
+    are read off the grid, but a cadence is not derivable from it, so the driver
+    passes them. None means cadences are not checked for rooting -- the piece
+    start and key arrivals still are.
     """
     assert len(notes) > 0, "check_piece: empty note list"
     assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
@@ -158,6 +165,14 @@ def check_piece(
         faults.extend(_check_cross_relations(
             by_voice=by_voice,
             harmonic_grid=harmonic_grid,
+        ))
+        # The notes against the PLANNED chord. Every check above this reads the
+        # voices against each other or against the KEY; these two are the only
+        # ones that read the CHORD (operator ruling 2026-08-07).
+        faults.extend(check_chord_stated(notes=notes, grid=harmonic_grid))
+        faults.extend(check_rooted_arrivals(
+            notes=notes, grid=harmonic_grid,
+            cadences=cadence_onsets if cadence_onsets is not None else (),
         ))
     faults.extend(_check_voice_crossing(
         by_voice=by_voice,

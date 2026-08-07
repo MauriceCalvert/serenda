@@ -1,0 +1,113 @@
+"""Harmonic-realisation checks -- the notes against the PLANNED chord.
+
+Every other rule in this checker polices the two voices against EACH OTHER:
+parallels, crossing, dissonance, exposed seconds, leaps. The only rule that
+reads the grid at all (`piece_checker_chromatic`) asks *is this note in the
+KEY* and never *is this note in the CHORD* -- `slot.chord_pcs` was read by no
+rule anywhere. So a piece that rocks between two tones of the wrong chord
+scores zero faults: contrapuntally spotless and harmonically empty (operator
+ruling, 2026-08-07, on the seed-1000 prelude).
+
+Two rules close it.
+
+  * **The chord is STATED** -- every pitch class the planner put in the slot
+    must actually sound in it. This is what makes #0291 falsifiable: a drawn
+    seventh that never reaches the page is an error on every run, not a defect
+    found by hand-diffing bytes.
+  * **The arrival is ROOTED** -- at a structural moment (the piece's first
+    sonority, each key arrival, each cadence) the lowest sounding note carries
+    the slot's root. Operator ruling 2026-08-07: hard at structural points
+    ONLY, so an interior inversion stays legal -- 100% root position measured
+    worse (campaign S5.15).
+
+Both are errors that LOG AND CONTINUE (D015). The cure is in the generator,
+never here (D010: guards detect, generators prevent).
+"""
+
+from fractions import Fraction
+
+from checker.piece_checker_faults import PieceFault
+from common.domain import HarmonicGrid, HarmonicSlot, Note
+
+
+def _pc(note: Note) -> int:
+    """A note's pitch class -- the fold `slot.chord_pcs` and `slot.root_pc` are stated in."""
+    return note.pitch % 12  # lawcheck: L028 pitch-class wrap -- an identity, not a clock
+
+
+def _end(note: Note) -> Fraction:
+    """When the note stops sounding."""
+    return note.onset + note.duration  # lawcheck: L028 onset + duration, both TIME, one unit
+
+
+def _sounding(notes: list[Note], start: Fraction, end: Fraction) -> list[Note]:
+    """Every note sounding anywhere in [start, end) -- attacked inside it or
+    sustained across it. What the EAR has in the window, not what attacks."""
+    return [n for n in notes if n.onset < end and _end(n) > start]
+
+
+def _missing(slot: HarmonicSlot, notes: list[Note]) -> frozenset[int]:
+    """The slot's chord tones that never sound in it."""
+    heard: frozenset[int] = frozenset(
+        _pc(n) for n in _sounding(notes, slot.start, slot.end))
+    return slot.chord_pcs - heard
+
+
+def check_chord_stated(*, notes: list[Note], grid: HarmonicGrid) -> list[PieceFault]:
+    """Every pitch class of `slot.chord_pcs` must sound within the slot."""
+    faults: list[PieceFault] = []
+    for slot in grid.slots:
+        gap: frozenset[int] = _missing(slot, notes)
+        if not gap:
+            continue
+        faults.append(PieceFault(
+            kind="chord_not_stated", onset=slot.start, voices=(),
+            detail=(
+                f"the {slot.numeral} slot in {slot.local_key} plans pitch classes "
+                f"{sorted(slot.chord_pcs)} but {sorted(gap)} never sound in "
+                f"[{slot.start}, {slot.end}) -- the planned chord is not the chord heard"
+            ),
+        ))
+    return faults
+
+
+def _arrival_onsets(grid: HarmonicGrid, cadences: tuple[Fraction, ...]) -> frozenset[Fraction]:
+    """The structural moments: the piece's start, each key arrival (the first
+    slot of a run sharing a `local_key`), and each cadence the caller names."""
+    onsets: set[Fraction] = {grid.slots[0].start}
+    previous: str = grid.slots[0].local_key
+    for slot in grid.slots[1:]:
+        if slot.local_key != previous:
+            onsets.add(slot.start)
+            previous = slot.local_key
+    return frozenset(onsets | set(cadences))
+
+
+def check_rooted_arrivals(
+    *, notes: list[Note], grid: HarmonicGrid, cadences: tuple[Fraction, ...] = (),
+) -> list[PieceFault]:
+    """At each structural onset the lowest sounding note must be the root."""
+    arrivals: frozenset[Fraction] = _arrival_onsets(grid, cadences)
+    faults: list[PieceFault] = []
+    for slot in grid.slots:
+        if slot.start not in arrivals:
+            continue
+        # What is sounding AT the arrival instant -- the sonority the ear meets.
+        # A note attacked later in the slot does not plant the arrival.
+        at_onset: list[Note] = [
+            n for n in notes if n.onset <= slot.start < _end(n)
+        ]
+        if not at_onset:
+            continue
+        low: Note = min(at_onset, key=lambda n: n.pitch)
+        if _pc(low) == slot.root_pc:
+            continue
+        faults.append(PieceFault(
+            kind="unrooted_arrival", onset=slot.start, voices=(low.voice,),
+            detail=(
+                f"structural arrival on the {slot.numeral} of {slot.local_key}: the lowest "
+                f"sounding note is pitch class {_pc(low)}, not the root "
+                f"{slot.root_pc} -- the arrival is inverted and does not plant its chord"
+            ),
+        ))
+    return faults
