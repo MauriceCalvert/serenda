@@ -990,6 +990,33 @@ attributed the causes (`vm_migration.md` S6a). **None is the spun engine's note-
 S5.1 fork is not the answer; these three are. Written by the session that found them, so a fresh
 session executes without re-deriving. **None is started.**
 
+### RULING 2026-08-07 (second, after P2 was corrected) -- do P1 and the CHROMATIC CEILING
+
+The first ruling said "the three cheap causes", taken on a framing that turned out to be wrong:
+**P2 is not a defect** (see below), so it was never a fix. That leaves **P1** as the only cheap
+cause, and **P3 needs a ruling and a measurement**, not a value. The operator was told, and ruled:
+
+> **Do P1, and go after the chromatic ceiling. Park P3.**
+
+**Why the ceiling, which the first ruling deprioritised.** T0b measured this piece's
+`harmonic_change` at **1.0** -- the TOP of Bach's band -- while Bob counted **two accidentals in
+755 notes**. *The chords move every bar; the key never does.* BWV 846 is one broken-chord figure
+for 35 bars and is not inert, because applied dominants and mixture move underneath it. So Bob's
+**"one figure"** and **"a key it never leaves"** are probably ONE complaint, and the load-bearing
+half is the diatonic ceiling -- `harmonic_grammar.py:147,309` `range(1, 8)`, under which **no
+chromatic degree is representable at all**: no mixture, no applied chord, no tonicisation. The
+project's own prior measurement agrees -- our chromaticism 7.45%, Bach's 75.9% modal mixture.
+
+**Do not read this as "P1 is optional".** P1 is one drawn schedule and buys 18 currently-inaudible
+carrier swaps (Bob's complaint 4) -- cheap, and the only one of the four with a fix already
+designed. The ceiling is complaint 3, and probably most of complaint 1 as it is *perceived*.
+
+**Scope warning for whoever picks this up.** The ceiling is harmonic-grammar work, not a constant.
+It belongs to `planner_authority.md`'s territory, not to this file's task list, and it should be
+specced there before it is built. **Re-read S4a's own claims against the tree before executing any
+of them** -- this campaign corrected its spec eight times by doing exactly that, and P2 below is
+the ninth, found after it had been reported twice and accepted upstream.
+
 ### P1 · The phase lock -- the smallest, clearest, and canonical
 
 **Site:** `realizer/spun_elaboration.py:14,28` -- `_RELIEF_PERIOD: int = 3`, `if bar % _RELIEF_PERIOD != 0`.
