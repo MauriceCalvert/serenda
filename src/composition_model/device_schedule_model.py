@@ -69,6 +69,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.phrase_plan import Phrase, plan_phrased_body
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
+from planner.quality_source import quality_context
 from planner.relief_schedule import stamp_relief_bars
 from composition_model.device_schedule_vm_route import render_one_span, resolved_plan
 from realizer.spun_carry import (
@@ -257,6 +258,16 @@ class DeviceScheduleModel(CompositionModel):
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=figurations, tracer=tracer,
             applied_dominants=True,
+            # THE QUALITY ROUTE (planner_authority.md S10.3c). `chord_quality.yaml` mined 95
+            # movements and was promoted, and until now NO GENRE COULD REACH IT: the two callers
+            # passing `quality=` are both in `composition_model/figuration.py`, and no genre
+            # declares `form: figuration`. Every chord in a live piece was a plain diatonic triad.
+            # A drawn quality on a DIATONIC root is already non-diatonic content -- a minor tonic
+            # gives a flat third, a dom7 a flat seventh -- so this is the cheapest chromaticism
+            # available and it needs no new root representation. It is routed only now because
+            # the flat side was MISFILED as its sharp enharmonic until the lowered channel and
+            # the stack-reading producer existed (S10.3).
+            quality=quality_context(seed=brief.seed),
         )
         # Auto-texture: a parallel-sixth sequence span that carries a V/V upgrades to a held support
         # (the locked shadow cannot spin the raised leading tone); a V/V-free span keeps parallel 6ths.

@@ -28,6 +28,7 @@ from theory.grid_harmony import (
     dominant_triad_pcs,
     natural_scale_pcs,
     alterations_from_chord,
+    declared_alterations,
     triad_pcs,
 )
 from theory.harmony import parse_key
@@ -218,8 +219,16 @@ def _resolve(
             )
         if quality is not None and not is_diatonic:
             previous = _DOMINANT_BRANCH_QUALITY
-        raised, lowered = alterations_from_chord(
-            chord_pcs=chord, local_key=p.local_key,
+        # WHICH alterations this chord declares. On the DIATONIC branch the producer reads them
+        # off the chord's own tertian stack (S10.3d) -- the only thing that can say whether a
+        # non-diatonic pc is a raised or a lowered natural, since the pcs alone cannot. The two
+        # dominant branches keep the inferring reader: a secondary dominant's root is not a degree
+        # of the local key, so it has no stack to read, and their alterations are raised-side
+        # leading tones, which the default reading files correctly.
+        raised, lowered = (
+            declared_alterations(chord_pcs=chord, root_pc=root_pc, local_key=p.local_key)
+            if is_diatonic else
+            alterations_from_chord(chord_pcs=chord, local_key=p.local_key)
         )
         slots.append(HarmonicSlot(
             start=p.start,

@@ -45,6 +45,10 @@ def dominant_triad_pcs(key: str) -> frozenset[int]:
     })
 
 
+_OCTAVE: int = 12
+_HALF_OCTAVE: int = 6      # folds a pc difference into -5..6, so direction is signed
+
+
 def alterations_from_chord(
     chord_pcs: frozenset[int],
     local_key: str,
@@ -194,3 +198,59 @@ def leading_tone_context_at_onsets(
 # theory.grid_harmony unchanged. The back-import is last so grid_harmony's own
 # natural_scale_pcs / slot_at are bound before the spelling module reads them.
 from theory.grid_harmony_spelling import spell_line, spell_lines  # noqa: E402
+
+
+def declared_alterations(
+    chord_pcs: frozenset[int],
+    root_pc: int,
+    local_key: str,
+) -> tuple[frozenset[int], frozenset[int]]:
+    """Which naturals of *local_key* this chord raises and lowers, as `(raised, lowered)`.
+
+    **The PRODUCER of the declaration `alterations_from_chord` cannot infer.** A chord's sounding
+    pitch classes cannot say which way a non-diatonic pc reads -- pc 8 in C is "G raised" and "A
+    lowered" equally -- but the chord's own TERTIAN STACK can, because each member has a position
+    (root, third, fifth, seventh) and each position has a diatonic reference in the key. Comparing
+    a member against the reference at ITS OWN position gives the direction with no guess. So the
+    ambiguity is irreducible from `chord_pcs` and resolvable from the chord's structure, which is
+    why this belongs at the draw and nowhere downstream (planner_authority.md S10.3d/S10.3e).
+
+    **Keyed on NATURALS, not on stack positions, and the difference is load-bearing.** A `dim7`'s
+    seventh is DOUBLY flattened -- two semitones below its stack reference -- which a one-semitone
+    alteration alphabet cannot express. It never arises here because that seventh always lands on a
+    pitch class that is already diatonic (A in C for `dim7` on I), so the loop skips it before the
+    direction is ever asked for. Measured over **1,176 combinations** -- 21 keys x 8 qualities x 7
+    degrees -- **no non-diatonic member ever sits further than one semitone from its own stack
+    reference.**
+
+    That measurement is also why the guard below is stated as a construction contract rather than
+    sold as a safety net: **under the current quality vocabulary it cannot fire.** It exists for the
+    vocabulary being EXTENDED -- an augmented sixth, a chord with a doubly-altered member that does
+    not land diatonic -- and its fixture passes such a chord directly, which is why this function
+    takes `chord_pcs` rather than a quality name (planner_authority.md S10.3a: a checker's rejection
+    set must be shown non-empty before the checker is trusted).
+    """
+    scale: tuple[int, ...] = natural_scale_pcs(key=local_key)
+    assert root_pc in scale, (
+        f"root pc {root_pc} is not diatonic to {local_key!r} (scale {sorted(scale)}). This producer "
+        f"reads a chord's stack against the degrees of its own key; a BORROWED root has no degree "
+        f"there and is the representation step's work, not this one."
+    )
+    degree0: int = scale.index(root_pc)
+    stack: list[int] = sorted(chord_pcs, key=lambda pc: (pc - root_pc) % _OCTAVE)
+    raised: set[int] = set()
+    lowered: set[int] = set()
+    for position, pc in enumerate(stack):
+        if pc in scale:
+            continue
+        reference: int = scale[(degree0 + 2 * position) % len(scale)]
+        step: int = (pc - reference + _HALF_OCTAVE) % _OCTAVE - _HALF_OCTAVE
+        assert abs(step) == 1, (
+            f"chord member {pc} sits {step} semitones from {reference}, the diatonic pitch at its "
+            f"own stack position ({position}) in {local_key!r} -- and it is not diatonic itself, so "
+            f"it needs a declaration this alphabet cannot make. Alterations are one semitone; a "
+            f"doubly-altered member must land on a diatonic pc (as dim7's seventh does) or the "
+            f"alteration model has to widen. Chord {sorted(chord_pcs)} on root {root_pc}."
+        )
+        (raised if step > 0 else lowered).add(reference)
+    return frozenset(raised), frozenset(lowered)

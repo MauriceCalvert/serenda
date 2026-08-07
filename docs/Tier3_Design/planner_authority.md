@@ -895,3 +895,73 @@ the placement data.
 (`vm_implementation.md` §4a). Of Chaz's four causes, P1a fixed complaint 2, the ceiling addresses 3
 and part of 1, and **complaint 4 is P3's alone.** It needs an operator ruling and an analysis-side
 measurement; re-put it when the ceiling lands and complaint 4 can be re-heard.
+
+### 11.6 PREDICTIONS for the producer + quality route, written BEFORE the compose
+
+`way_of_working.md`'s one rule: the compose CONFIRMS a prediction, it does not discover one. Recorded
+here rather than in a session log because misreading this step's signature is its live risk — three of
+the four numbers below move in directions that read as regressions.
+
+| # | prediction | if it is wrong |
+|---|---|---|
+| 1 | **Six genres byte-identical** — four dances, invention, canon. None reaches `plan_harmonic_grid` with a quality; the premise is verified, not assumed. | **the route leaked** into a path that should not have it |
+| 2 | **`distinct_pcs` rises from 8 toward Bach's 9..12..12.** The measure built for exactly this, and the headline. | **the route did not reach the notes** — the same shape as T9a's dark primitives |
+| 3 | **`chord_not_stated` RISES, and that is CORRECT.** Routing quality introduces sevenths; a four-note chord has more pitch classes to state, and the checker is stricter than Bach on four-note chords (he drops the fifth in 20.8% of seventh spans, the third in 13.8%; a triad's fifth is never absent). **Do not drive it down.** The right outcome is a rise whose residual sits inside that measured drop set. | a rise *outside* the drop set means the chord is not being voiced, not that the checker is strict |
+| 4 | **notes-per-bar roughly unchanged.** Quality changes which pitch a rung selects, not how many notes are emitted. | **something other than quality changed** — investigate before reading anything else |
+
+**The trap this table exists to disarm:** #3 rising and #2 rising are the *same event seen twice*, and a
+reader who treats `chord_not_stated` as a regression will "fix" it by suppressing the sevenths that
+#2 is measuring. That is the whack-a-mole this campaign's method exists to forbid, and it would undo
+the ceiling while every number looked like it was improving.
+
+### 11.7 RESULT of the producer + quality route — three predictions confirmed, one PARTIALLY
+
+One compose, prelude/C/1000, against §11.6's written predictions.
+
+| # | predicted | measured | |
+|---|---|---|---|
+| 1 | six genres byte-identical | **all six** — four dances, invention, canon | **CONFIRMED** |
+| 2 | `distinct_pcs` rises from 8 toward 9..12..12 | **8 -> 11, INSIDE Bach's band** | **CONFIRMED** |
+| 3 | `chord_not_stated` rises, residual inside the measured drop set | rose 9 -> 29; residual **partly outside** | **PARTIAL** |
+| 4 | notes-per-bar unchanged | 6.6 -> 6.6, note total 264 -> 264 exactly | **CONFIRMED** |
+
+**The ceiling's first real chromaticism is in, and the measure built for it says so.** `distinct_pcs`
+was the fifth measure out of band; it is now in. Nothing else about the surface moved — same note
+count, same density — which is what confirms the change reached the *pitches* and only the pitches.
+
+#### Prediction 3's residual, classified by role in the chord
+
+| missing tone | count | Bach's measured drop set |
+|---|---|---|
+| **5th** | 11 | **inside** — he drops it in 20.8% of seventh spans |
+| **3rd** | 4 | **inside** — 13.8% |
+| **7th** | **8** | **OUTSIDE** — #0291 measured that the seventh is SOUNDED and the fifth is the dropped tone |
+| root | 1 | outside |
+| whole chord absent | 1 | outside |
+
+**15 of 25 sit inside the drop set and 10 do not, so by §11.6's own criterion this is a stop, not a
+pass.** The written test was *"a rise outside the drop set means the chord is not being voiced"*, and
+eight seventh-drops is that case.
+
+#### The diagnosis, on paper — and it is NOT a defect in this change
+
+**The planner now plans four-note chords and the body's renderer can only state three.** A spin
+device's figure IS the tiled cell (D2, operator-ruled), so the body is rendered by the spun engine,
+whose bar rotates through chord tones by `rotation_anchors` — a rotation built on the triad. The VM's
+own runner primitives, which T3's chord-derived ladder feeds, are dark on the body **by design**
+(`vm_implementation.md` §4a). So the seventh is planned, and nothing in the body's note-making has a
+rung for it.
+
+**This is the exact shape already named for `D.pedal` — one renderer ahead, one behind (#0165)** —
+arriving now on the body because the planner moved first. It is a pre-existing limit of the spun
+engine that this change EXPOSED, not one it introduced: before the route there were no sevenths to
+drop. Same shape as P1a exposing the recurrence that `_RELIEF_PERIOD` was masking, and the third time
+this campaign has found that moving one layer forward makes the next layer's ceiling measurable.
+
+**Do NOT respond by suppressing sevenths.** That is the trap §11.6 was written to disarm: it would
+drive `chord_not_stated` down, drive `distinct_pcs` back to 8, and read as two measures improving.
+
+**The next unit, bounded:** give the spun engine's rotation a rung for the seventh — the planner
+already declares it in `slot.chord_pcs`, and `theory.chord_ladder.chord_tone_ladder` is the
+chord-derived ladder that already exists and is already used by the companion filter. It is a
+`rotation_anchors` question, not a new engine.
