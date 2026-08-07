@@ -10,6 +10,7 @@ running them rather than a failure of the task.
 |---|---|
 | `loop`       | the suite cannot see repetition |
 | `drone`      | it cannot see harmonic stasis |
+| `drone_moving`| the same, with no repetition to catch it by accident (the E007 near-miss) |
 | `sequence`   | it cannot see a sequence with no escape |
 | `palindrome` | it cannot see shape |
 | `random_walk`| it cannot tell counterpoint from music |
@@ -94,6 +95,32 @@ def drone() -> list[Row]:
     return _lay(upper, bass)
 
 
+def drone_moving() -> list[Row]:
+    """The drone's NEAR MISS, and the reject fixture for the harmonic measures.
+
+    `drone` above is caught by `recurrent_bars` -- but only because its upper cell cycles,
+    so its bars recall each other. That is an accident of construction: it is rejected for
+    REPEATING, not for its dead harmony, and a fixture that passes for the wrong reason
+    checks nothing. Here the upper part never repeats a bar (a non-cycling walk through the
+    scale) over the same immobile bass, so every repetition measure sits inside Bach and
+    only a HARMONIC measure can catch it.
+
+    Before `harmonic_vocabulary`/`harmonic_change` existed this mutant SURVIVED the whole
+    dashboard. That is what makes it E007 evidence rather than decoration.
+    """
+    scale = (60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79)
+    upper: list[list[int]] = []
+    cursor = 0
+    for b in range(_BARS):
+        count = _DENSITY_CYCLE[b % len(_DENSITY_CYCLE)]
+        # A cursor that never returns to a previous bar's start: no bar repeats another.
+        upper.append([scale[(cursor + i) % len(scale)] + 12 * ((cursor + i) // len(scale) % 2)
+                      for i in range(count)])
+        cursor += count + 1
+    bass = [[36] * _DENSITY_CYCLE[b % len(_DENSITY_CYCLE)] for b in range(_BARS)]
+    return _lay(upper, bass)
+
+
 def sequence() -> list[Row]:
     """Every bar the previous bar transposed by the same interval -- a sequence that never
     escapes. Shape recurrence at distance 1 with a constant shift, which is exactly what a
@@ -145,6 +172,7 @@ def random_walk() -> list[Row]:
 MUTANTS: dict[str, object] = {
     "loop": loop,
     "drone": drone,
+    "drone_moving": drone_moving,
     "sequence": sequence,
     "palindrome": palindrome,
     "random_walk": random_walk,

@@ -26,14 +26,16 @@ import os
 import sys
 from fractions import Fraction
 
-from analysis.io.corpus_reader import Piece, Row, open_ro
+from analysis.io.corpus_reader import Piece, open_ro
+from analysis.piece.piece_boredom import Profile
 from analysis.io.canonical_reader import load_movement
 from analysis.io.note_reader import load_note
 from analysis.io.selection import default_corpus
-from analysis.piece.piece_boredom import Profile, Unchecked, profile
-from analysis.piece.piece_dashboard import SCORED, Band, bands, verdict
-from analysis.piece.piece_mutants import BAR_LEN as MUTANT_BAR_LEN, MUTANTS
-from analysis.piece.piece_profile import grid_unit
+from analysis.piece.piece_boredom_types import Unchecked
+from analysis.piece.piece_dashboard import Band, bands, verdict
+from analysis.piece.piece_boredom_report import (
+    band_lines, mutant_lines, profile_lines, profile_rows,
+)
 
 _SIDECARS: tuple[str, ...] = ("-wal", "-shm", "-journal")
 _DEFAULT_METRE: str = "4/4"
@@ -66,13 +68,6 @@ def _feats(slice_name: str, metre: str) -> list[dict]:
     return [r for r in records if r.get("metre") == metre]
 
 
-def _profile_rows(rows: list[Row], bar_len: float) -> "Profile | Unchecked":
-    """Profile one piece, deriving its onset lattice from itself."""
-    if len(rows) < 2:
-        return Unchecked("profile", f"{len(rows)} note(s) -- no lattice to derive")
-    return profile(rows, bar_len=bar_len, grid=grid_unit(rows))
-
-
 def _bach_profiles(corpus: str, db: str, slice_name: str,
                    metre: str) -> "tuple[list[Profile], list[str]]":
     """Profiles for every movement of the slice in `metre`, plus the refusals."""
@@ -84,52 +79,12 @@ def _bach_profiles(corpus: str, db: str, slice_name: str,
     bar_len = _bar_len(metre)
     for record in _feats(slice_name, metre):
         piece: Piece = load_movement(conn, int(record["n"]))
-        got = _profile_rows(piece.rows, bar_len)
+        got = profile_rows(piece.rows, bar_len)
         if isinstance(got, Unchecked):
             refused.append(f"{record['n']}: {got.reason}")
         else:
             kept.append(got)
     return kept, refused
-
-
-def _fmt(value: object) -> str:
-    return f"{value:.4g}" if isinstance(value, float) else str(value)
-
-
-def _profile_lines(name: str, got: "Profile | Unchecked") -> list[str]:
-    if isinstance(got, Unchecked):
-        return [f"{name}: UNCHECKED -- {got.reason}"]
-    out = [f"{name}: {got.bars} bars, {got.notes} notes"]
-    out += [f"    {m:<18} {_fmt(getattr(got, m))}" for m in SCORED]
-    out.append(f"    {'recurrence':<18} {got.recurrence}")
-    out.append(f"    {'figure_mix':<18} UNCHECKED -- {got.figure_mix.reason}")
-    return out
-
-
-def _band_lines(reference: dict[str, "Band | Unchecked"]) -> list[str]:
-    out = ["Bach band (p10 .. median .. p90):"]
-    for measure, ref in reference.items():
-        out.append(f"    {measure:<18} UNCHECKED -- {ref.reason}" if isinstance(ref, Unchecked)
-                   else f"    {measure:<18} {ref.lo:.4g} .. {ref.median:.4g} .. {ref.hi:.4g}"
-                        f"   (n={ref.n})")
-    return out
-
-
-def _mutant_lines(reference: dict[str, "Band | Unchecked"]) -> list[str]:
-    out = ["", "Mutants -- a SURVIVOR is a hole in the instrument, and is the finding:"]
-    for name, build in MUTANTS.items():
-        got = _profile_rows(build(), MUTANT_BAR_LEN)
-        if isinstance(got, Unchecked):
-            out.append(f"    {name:<12} UNCHECKED -- {got.reason}")
-            continue
-        call = verdict(got, reference)
-        if isinstance(call, Unchecked):
-            out.append(f"    {name:<12} UNCHECKED -- {call.reason}")
-            continue
-        label = "REJECTED" if call.rejected else "SURVIVED"
-        out.append(f"    {name:<12} {label:<9} out-of-band: "
-                   f"{', '.join(call.out) if call.out else '(none)'}")
-    return out
 
 
 def main() -> None:
@@ -147,17 +102,17 @@ def main() -> None:
     lines = [f"slice {args.slice!r}, metre {args.metre} only ({len(profiles)} movements "
              f"profiled, {len(refused)} refused)"]
     lines += [f"    refused {r}" for r in refused]
-    lines += _band_lines(reference)
+    lines += band_lines(reference)
     if args.note:
-        got = _profile_rows(load_note(args.note).rows, _bar_len(args.metre))
-        lines += ["", *_profile_lines(os.path.basename(args.note), got)]
+        got = profile_rows(load_note(args.note).rows, _bar_len(args.metre))
+        lines += ["", *profile_lines(os.path.basename(args.note), got)]
         if not isinstance(got, Unchecked):
             call = verdict(got, reference)
             lines.append(f"    verdict: {call.reason if isinstance(call, Unchecked) else
                                         ('OUT OF BAND: ' + ', '.join(call.out) if call.out
                                          else 'inside Bach on every comparable measure')}")
     if args.mutants:
-        lines += _mutant_lines(reference)
+        lines += mutant_lines(reference)
     sys.stdout.write("\n".join(lines) + "\n")
 
 

@@ -19,12 +19,14 @@ from __future__ import annotations
 import statistics
 from dataclasses import dataclass
 
-from analysis.piece.piece_boredom import Profile, Unchecked
+from analysis.piece.piece_boredom import Profile
+from analysis.piece.piece_boredom_types import Unchecked
 
 # The measures the verdict is taken over. `recurrence` (a histogram) and `figure_mix`
 # (always refused, see piece_boredom.figure_mix_refusal) are reported but not scored.
 SCORED: tuple[str, ...] = (
     "notes_per_bar", "notes_per_bar_var", "shape_ratio", "recurrent_bars", "ambitus_spread",
+    "harmonic_vocabulary", "harmonic_change", "bass_change",
 )
 
 # The band's edges. p10-p90 rather than min-max: one anomalous Bach movement should not

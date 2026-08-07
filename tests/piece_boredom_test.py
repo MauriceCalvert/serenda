@@ -14,7 +14,9 @@ from analysis.piece.piece_boredom import (
     Profile,
     Unchecked,
     ambitus_spread,
+    bass_change,
     figure_mix_refusal,
+    harmonic_change,
     profile,
     recurrence_histogram,
 )
@@ -119,6 +121,48 @@ class CheckRecurrence:
         distance 8 is exactly what it misses and this histogram must not."""
         got = recurrence_histogram([Recall(kind="literal", bar_a=1, bar_b=9, shifts=(0,))])
         assert set(got) == {8}, got
+
+
+class CheckHarmonicStasis:
+    """T0b part (b) names harmonic stasis as a thing the suite must catch. It did not:
+    `drone` was rejected only because its cell cycles, so `recurrent_bars` caught it for
+    REPEATING. These fixtures pin the measures that catch it for its HARMONY."""
+
+    def check_drone_moving_is_caught_and_only_harmonically(self) -> None:
+        """THE reject fixture (E007). This mutant never repeats a bar, so every repetition
+        measure sits inside Bach; it SURVIVED the whole dashboard before the harmonic
+        measures existed. It must now be caught, and caught by them."""
+        rows = MUTANTS["drone_moving"]()
+        got = profile(rows, bar_len=BAR_LEN, grid=grid_unit(rows))
+        assert isinstance(got, Profile)
+        assert got.recurrent_bars == 0.0, (
+            f"the near-miss must NOT be catchable by repetition, or it is not a near "
+            f"miss: {got}")
+        assert got.bass_change == 0.0, f"its bass never moves: {got}"
+
+    def check_drone_is_caught_on_its_harmony_not_only_its_repetition(self) -> None:
+        """The original drone must now fail a HARMONIC measure too -- otherwise the
+        harmonic hole is still open and `drone` still passes for the wrong reason."""
+        rows = MUTANTS["drone"]()
+        got = profile(rows, bar_len=BAR_LEN, grid=grid_unit(rows))
+        assert isinstance(got, Profile)
+        assert got.bass_change == 0.0, f"a drone's bass pitch class never changes: {got}"
+
+    def check_bass_change_is_not_masked_by_a_moving_upper_part(self) -> None:
+        """Why `bass_change` exists separately: over a held bass, a moving upper part keeps
+        the all-voices pc-set changing every bar, so the whole-texture measures read
+        healthy while the harmony is dead."""
+        rows = MUTANTS["drone"]()
+        got = profile(rows, bar_len=BAR_LEN, grid=grid_unit(rows))
+        assert isinstance(got, Profile)
+        assert got.harmonic_change > 0.5, (
+            f"the all-voices measure is fooled here -- that is the point of measuring the "
+            f"bass apart from it: {got}")
+
+    def check_harmonic_measures_refuse_on_a_single_bar(self) -> None:
+        single = _rows(1)
+        assert isinstance(harmonic_change(single, bar_len=BAR_LEN), Unchecked)
+        assert isinstance(bass_change(single, bar_len=BAR_LEN), Unchecked)
 
 
 class CheckMutants:

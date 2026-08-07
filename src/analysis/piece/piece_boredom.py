@@ -37,6 +37,8 @@ import statistics
 from dataclasses import dataclass
 
 from analysis.io.corpus_reader import Row
+from analysis.piece.piece_boredom_types import Unchecked
+from analysis.piece.piece_harmony_stasis import bass_change, harmonic_change, harmonic_vocabulary
 from analysis.piece.piece_recurrence import MIN_NOTES, Recall, bar_streams, recalls, signature
 
 # A profile needs enough bars for "how often does a bar come back" to mean anything. Below
@@ -47,13 +49,6 @@ MIN_BARS: int = 8
 # structure is not recoverable from notes alone -- an authored window is honest where an
 # inferred boundary would be a guess (D018 does not bite: this measures, it never composes).
 PHRASE_BARS: int = 4
-
-
-@dataclass(frozen=True)
-class Unchecked:
-    """A measure outside its own competence. NOT a score, and never a pass."""
-    measure: str
-    reason: str
 
 
 @dataclass(frozen=True)
@@ -69,6 +64,9 @@ class Profile:
     recurrence: "dict[int, int] | Unchecked"  # distance in bars -> matching pair count
     recurrent_bars: "float | Unchecked"       # share of bars in at least one recall
     ambitus_spread: "float | Unchecked"       # semitone stdev of per-phrase ambitus
+    harmonic_vocabulary: "float | Unchecked"  # distinct bar pc-sets / bars
+    harmonic_change: "float | Unchecked"      # share of bar transitions that move
+    bass_change: "float | Unchecked"          # share of transitions the BASS pc moves on
     figure_mix: Unchecked                     # always: see `figure_mix_refusal`
 
 
@@ -185,5 +183,8 @@ def profile(rows: list[Row], *, bar_len: float, grid: float) -> "Profile | Unche
         recurrence=recurrence_histogram(found),
         recurrent_bars=recurrent_share(found, n_bars),
         ambitus_spread=ambitus_spread(rows, bar_len=bar_len),
+        harmonic_vocabulary=harmonic_vocabulary(rows, bar_len=bar_len),
+        harmonic_change=harmonic_change(rows, bar_len=bar_len),
+        bass_change=bass_change(rows, bar_len=bar_len),
         figure_mix=figure_mix_refusal(),
     )

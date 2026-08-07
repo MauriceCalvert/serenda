@@ -597,6 +597,12 @@ root ≥ 90%, chord-tone flags ≥ 85% — precedes figure precision/recall, bec
 harmony under a *global* `guess_key` that is lossier than the grid the realizer built against. Below
 those floors the gate reports **unchecked**; it does not report a low score that reads as a bad surface.
 
+**T0b's `figure_mix` unblocks here.** That measure refuses permanently until `ingest.py`
+exists: `figure_shapes.classify` partitions `Tok`s, and a `Tok` carries `deg`/`chordtone`/
+`susp` -- decoration facts produced against a harmonic reading, not recoverable from a
+`.note`. When `ingest.py` lands, wire `piece_boredom.figure_mix_refusal` to the real mix and
+T0b's profile completes; otherwise it stays `UNCHECKED` for ever and nobody remembers why.
+
 **Gate:** invariants 1–3, plus the forks' reject fixtures passing. Nothing composes for acceptance.
 
 ---
@@ -705,6 +711,23 @@ prelude is zero bars and no ear is worth spending.
 
 Invariants 1–6; the nine-seed scan composes; T0b's dashboard beside `chord_not_stated` and
 notes-per-bar; the T5a round-trip; **then** Bob (blind), Chaz, and the operator's ear.
+
+**The LEGACY baseline, measured at T0b and recorded here so this gate can attribute what it
+sees.** On `prelude/C/1000` at `form: figuration`, `realizer: legacy` (i.e. with the VM
+touching nothing):
+
+| measure | legacy | Bach band (43 4/4 preludes) |
+|---|---|---|
+| `recurrent_bars` | **0.3448** | 0 .. 0.6857 |
+| recurrence histogram | `{10:2, 12:1, 14:1, 20:1}` — **no consecutive pair** | — |
+| `notes_per_bar` | **12.9** | 15.69 .. 31.7 (OUT, too sparse) |
+
+Two things follow. **The scattered-repeat defect is the legacy engine's, present today** —
+five verbatim bar recalls, none consecutive, so the literal-repeat law scores zero on all
+five. And `Dist.pick`'s period-100 recurrence remains **untested**: nothing in that render
+went through the VM's kernel. At this gate the VM finally does, so a `recurrent_bars` reading
+above 0.3448 is the prediction confirming and one at or below it is the VM leaving recurrence
+alone — a distinction impossible to draw without the number above.
 
 ---
 
