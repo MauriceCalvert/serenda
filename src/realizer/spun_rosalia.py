@@ -1,6 +1,6 @@
 """The drawn cell MARCHED as a diatonic sequence -- a rosalia (the develop path).
 
-Split out of figuration_spun_cell (M008). The cell module tiles the cell IN PLACE, each
+Split out of spun_cell (M008). The cell module tiles the cell IN PLACE, each
 statement re-opening on a rotation anchor of the bar's chord: a STATEMENT of the head.
 This module is the other half of the develop/state pair: each successive statement opens
 one diatonic step from the last, so the mined motif TRAVELS -- the fortspinnung ``follow``
@@ -17,7 +17,7 @@ from fractions import Fraction
 
 from common.domain import GestureCell
 from register.skeleton import PosMidi
-from figuration.figuration_spun_cell import RawNote, _cell_positions, _statement_notes
+from realizer.spun_cell import RawNote, _cell_positions, _statement_notes
 
 # Each rosalia restatement steps one diatonic degree in the develop direction (a 2nd).
 _ROSALIA_STEP: dict[str, int] = {"descend": -1, "ascend": 1}

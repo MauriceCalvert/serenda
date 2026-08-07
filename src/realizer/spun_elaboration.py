@@ -6,7 +6,7 @@ texture varies. This module owns the figure's developing-variation transforms, a
 spun renderer when a span opts in (``FigurationSpec.elaborate``); a non-elaborate span is byte-
 identical (the base cell every bar), so genres that have not opted in are untouched.
 
-Kept out of ``figuration_spun_cell`` (already a large realizer module) so the elaboration vocabulary
+Kept out of ``spun_cell`` (already a large realizer module) so the elaboration vocabulary
 grows in its own home (rhythm now; the texture/harmony levers of the same redesign land alongside).
 """
 from common.domain import GestureCell

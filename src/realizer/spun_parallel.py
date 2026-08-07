@@ -22,10 +22,10 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from register.skeleton import PosMidi
-from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
-from figuration.figuration_spun_cell import RawNote
-from figuration.figuration_spun_gesture import render_spun_span
-from figuration.figuration_spun_request import SecondVoiceRequest
+from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.spun_cell import RawNote
+from realizer.spun_gesture import render_spun_span
+from realizer.spun_request import SecondVoiceRequest
 from tracer import NULL_TRACER, Tracer
 
 # A diatonic 6th = 5 diatonic steps between the parallel voices. A diatonic 6th is always a minor or

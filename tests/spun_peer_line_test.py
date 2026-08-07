@@ -11,7 +11,7 @@ consonance still dominates outright -- persistence must never buy a line at the 
 strong-beat dissonance -- so the checks below assert exactly that asymmetry rather than a
 uniform "it always continues", which would be the wrong contract.
 """
-from figuration.figuration_spun_peer import _PEER_BAND, _ranked_peer_positions
+from realizer.spun_peer import _PEER_BAND, _ranked_peer_positions
 
 _LOW, _HIGH = 21, 108
 # The seat sits WELL below the figure on purpose: the #0264 clearance (`clear`) outranks the

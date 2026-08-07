@@ -1,6 +1,6 @@
 """Seat GEOMETRY: how much compass a tiled cell needs, and where it may sit.
 
-Moved out of `figuration_spun_seat` at T2. The rest of that module is note-making and
+Moved out of `spun_seat` at T2. The rest of that module is note-making and
 relocates to `src/realizer/` at T8 (D2); these two are geometry, and `planner/
 figure_register_trajectory.py` reads them -- so leaving them behind would have made the
 PLANNER import the executor, which is the coupling T2 exists to dissolve (#0229).

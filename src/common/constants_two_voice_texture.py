@@ -21,7 +21,7 @@ levers, which is why both numbers live here; both are now built (section 5.24):
 
 * the **equal** class was nearly twice Bach's, because the peer drew from a fixed 8th grid with
   no reference to the figure's rate, so a bar whose cell ran quarters got an accompaniment of
-  equal or greater density (`figuration_spun_peer.peer_onsets_in_bar`). Bounding the grid by the
+  equal or greater density (`realizer.spun_peer.peer_onsets_in_bar`). Bounding the grid by the
   figure's leaves it at 0.233 -- the residual is blocked on finding #0278, not on this file;
 * the **upper : lower** ratio was 1.45 : 1 against his 2.27 : 1, because the carrier swap handed
   the figure between the hands in EQUAL turns (`device_isa._trade_specs`), and a symmetric
@@ -36,7 +36,7 @@ is a mean no individual movement takes: a tenth of Bach's two-voice movements ne
 all and a tenth do it on a third of their bars. Writing it as a scalar would reproduce the corpus
 mean and no individual prelude -- the failure that killed row A4's flagship, and the same shape
 section 5.12 found for chromaticism and section 5.17's adversary for the register seat. It is a
-PER-PIECE DRAW, and it is not built: see `figuration_spun_peer.peer_onsets_in_bar` for the
+PER-PIECE DRAW, and it is not built: see `realizer.spun_peer.peer_onsets_in_bar` for the
 capability gap that blocks it.
 
 These carry NORMATIVE force -- they are the target the two-voice figuration texture is authored
@@ -58,7 +58,7 @@ TWO_VOICE_BUSY_TARGET: dict[str, float] = {
 }
 
 # How many bars the peer's rhythm-shape schedule runs before it repeats
-# (`figuration_spun_peer._PEER_SHAPE_CYCLE`). It lives HERE, beside the swap ratio, because the
+# (`realizer.spun_peer._PEER_SHAPE_CYCLE`). It lives HERE, beside the swap ratio, because the
 # two numbers are only meaningful against each other: section 5.18 measured that 100% of this
 # engine's 85 verbatim bar pairs shared (planned root, led role, bar index mod 4) -- every
 # distance a multiple of 4, ZERO residue -- because the shape cycle was 4 long and the carrier

@@ -21,12 +21,12 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from register.skeleton import PosMidi
-from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
-from figuration.figuration_spun_cell import RawNote, _SUPPORT_OFFSETS
-from figuration.figuration_spun_gesture import render_spun_span
-from figuration.figuration_spun_request import SecondVoiceRequest
-from figuration.figuration_spun_support import _ranked_support_positions
-from figuration.figuration_spun_vertical import (
+from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.spun_cell import RawNote, _SUPPORT_OFFSETS
+from realizer.spun_gesture import render_spun_span
+from realizer.spun_request import SecondVoiceRequest
+from realizer.spun_support import _ranked_support_positions
+from realizer.spun_vertical import (
     _FIG_V,
     _consonance_rank,
     _fig_sounding,

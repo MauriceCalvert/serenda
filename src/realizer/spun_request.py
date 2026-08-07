@@ -26,7 +26,7 @@ from typing import Callable
 
 from common.domain import Note
 from register.skeleton import PosMidi
-from figuration.figuration_spun_cell import RawNote
+from realizer.spun_cell import RawNote
 
 
 @dataclass(frozen=True)

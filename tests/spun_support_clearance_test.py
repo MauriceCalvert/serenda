@@ -11,12 +11,12 @@ same evidence -- it lifts lines that were already clear and breaks their descent
 
 It applied in ONE direction until #0264, which measured the direction scoping and reversed it:
 see ``check_a_soprano_led_support_clears_too``. The predicate itself now lives in
-``figuration_spun_vertical`` as the single authority all four spun textures consult (L017).
+``spun_vertical`` as the single authority all four spun textures consult (L017).
 """
 from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from register.skeleton import key_pos_midi
-from figuration.figuration_spun_support import _ranked_support_positions
-from figuration.figuration_spun_vertical import clears_the_figure
+from realizer.spun_support import _ranked_support_positions
+from realizer.spun_vertical import clears_the_figure
 
 _POS_MIDI = key_pos_midi("C")
 _RH_LOW, _RH_HIGH = 53, 89

@@ -69,7 +69,7 @@ It has a price, and the price is paid in phrase LENGTH -- see section 3.
 At ONE CHORD PER BAR an audible interior close costs a whole barline of fifth motion. Bach's
 0.187 fifth budget survives his own punctuation because most of his interior closes are either
 prolongations (`1 -> 1`) or a V and a I inside the SAME bar -- his harmonic rhythm accelerates
-into a cadence. This engine can do neither: `figuration_spun_gesture.render_spun_span` reads one
+into a cadence. This engine can do neither: `realizer.spun_gesture.render_spun_span` reads one
 grid slot per bar at the downbeat and tiles one invariant cell from it, so a chord change inside
 a bar is invisible to the figure that would have to sound it.
 

@@ -19,11 +19,11 @@ every pitch is a pure function of the drawn cell and the grid; no render-time RN
 from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
-from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
-from figuration.figuration_spun_cell import RawNote
-from figuration.figuration_spun_gesture import render_spun_span
-from figuration.figuration_spun_peer import peer_onsets_in_bar, spin_bar_peer
-from figuration.figuration_spun_request import SecondVoiceRequest
+from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.spun_cell import RawNote
+from realizer.spun_gesture import render_spun_span
+from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
+from realizer.spun_request import SecondVoiceRequest
 from tracer import NULL_TRACER, Tracer
 
 

@@ -17,7 +17,7 @@ Determinism (A005): every pitch is a function of the model, the grid and the sea
 from fractions import Fraction
 
 from common.domain import GestureCell
-from figuration.spun_thread_seat import LADDER_HALF, refold_anchor
+from realizer.spun_thread_seat import LADDER_HALF, refold_anchor
 from theory.chord_ladder import chord_tone_ladder, nearest_index
 from theory.harmony_scale import snap_to_scale, step_below
 

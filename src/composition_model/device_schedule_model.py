@@ -70,7 +70,7 @@ from planner.phrase_plan import Phrase, plan_phrased_body
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from composition_model.device_schedule_vm_route import render_one_span, resolved_plan
-from figuration.figuration_spun_carry import (
+from realizer.spun_carry import (
     EMPTY_SPUN_CARRY,
     SpunCarry as SpunSeamCarry,
     next_spun_carry,

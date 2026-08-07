@@ -1,7 +1,7 @@
 """Seatable spun-cell selection for the device_schedule Form (finding 0163).
 
 The Form's SPIN seats the drawn cell per bar with a seat that RESERVES the cell's reach both ways
-(``figuration_spun_gesture._bar_bases``); a cell whose downward reach is too wide for the figure
+(``realizer.spun_gesture._bar_bases``); a cell whose downward reach is too wide for the figure
 voice's compass in some key/degree cannot be octave-placed and the seat aborts (~9% of seeds x keys).
 This module chooses, against the REAL grid, the top-ranked kopfmotiv whose cell seats -- fixing
 feasibility at the DRAW (L021), the same shape as #0164's kopfmotiv re-draw for the fortspinnung Form.
@@ -22,7 +22,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model.device_schedule_cells import draw_cell
-from figuration.figuration_spun_seat import cell_seats_spans
+from realizer.spun_seat import cell_seats_spans
 from theory.metre import bar_length
 
 

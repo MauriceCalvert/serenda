@@ -26,7 +26,7 @@ from fractions import Fraction
 from common.constants import PIECE_PERFECT_SEMITONE_CLASSES
 from common.domain import HarmonicGrid, Instrument
 from figuration.figuration_walk_line import _walk_parallel
-from figuration.spun_thread_figure import RawMidi
+from realizer.spun_thread_figure import RawMidi
 from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range
 
@@ -43,7 +43,7 @@ from theory.metre import strong_beat_onsets_in_range
 # family's spans, and `_seam_imperfect` likewise failed to see a fifth at a bass-led seam --
 # which is the one interval it exists to keep off a phase boundary. An interval class has no
 # direction; every other consonance test in the tree folds `abs(...) % 12` (the checker's
-# `piece_checker_dissonance`, `figuration_spun_vertical._consonance_rank`), and these now agree
+# `piece_checker_dissonance`, `spun_vertical._consonance_rank`), and these now agree
 # with them.
 _FOURTH_IC: int = 5
 

@@ -1,6 +1,6 @@
 """The PLANNER's per-bar figure register trajectory: which OCTAVE each bar's figure sits in.
 
-The seat (``figuration_spun_seat._bar_bases`` -> ``voice_base_pos``) chooses the octave whose
+The seat (``spun_seat._bar_bases`` -> ``voice_base_pos``) chooses the octave whose
 chord root lands nearest a register target. With a CONSTANT target that is a per-bar argmin to
 a constant: every bar quantises to the octave grid independently, so the DIFFERENCE between two
 bars can be twice the quantisation error, and every step is undone by the next. Measured over
@@ -81,7 +81,7 @@ semitones against 17.00 from the outgoing hand's; paired, per-voice is smaller i
 changes and in 0 of 50 movements is it larger; and the octave-FOLD of the per-role gap sits at
 chance (mean 3.02, P(<=2) 38.2%, against a uniform reference of 3.00 / 41.7%), so he is not even
 octave-relating the incoming hand to the outgoing seat -- which is exactly what ``_seated_root``
-computes. ``figuration_spun_carry`` is keyed by VOICE INDEX for the same reason and says so.
+computes. ``spun_carry`` is keyed by VOICE INDEX for the same reason and says so.
 
 Keying ``prev`` per ``roles.fig_voice`` was written and measured over ``invention_schedule``
 Am+C seeds 1000-1005 and the six prelude genres: **zero fault movement anywhere**, and 19 of 356
@@ -121,7 +121,7 @@ _REGISTER_LEASH: int = 7
 
 # Semitones a DEVELOP span's home opens away from its role target so its within-bar march has
 # room in the right direction (operator ear 2026-07-15: a descend opening at the mid-register
-# chord root "immediately goes far too low"). This was ``figuration_spun_seat.
+# chord root "immediately goes far too low"). This was ``spun_seat.
 # _DEVELOP_SEAT_LIFT``, added to the target inside the seat; with an EXACT planned target that
 # would double-count, and #0229's fix-direction item 3 says an authored trajectory expresses
 # "this descend span opens high" directly. It is a plan decision, so it is planned (A005).
@@ -255,7 +255,7 @@ def plan_figure_register(
             f"bar {bar}: no octave seats the figure voice {roles.fig_voice} in "
             f"[{seat_low}, {seat_high}] with a reach of {max_offset} diatonic steps. The cell "
             f"is too wide for this voice's compass and the DRAW should have rejected it "
-            f"(figuration_spun_seat.cell_seats_spans, #0163) -- fix the draw, not this plan."
+            f"(spun_seat.cell_seats_spans, #0163) -- fix the draw, not this plan."
         )
         prev = _seated_root(seats=seats, home=home, prev=prev,
                             marching=spec.spun_develop is not None)

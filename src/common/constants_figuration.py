@@ -305,8 +305,8 @@ FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 
 # Semitones of vertical clearance the spun span's two lines keep from each other -- ONE
 # number read at BOTH layers that decide the pitch (#0264): the SEAT chooses the pair of
-# octaves so the two are born this far apart (figuration_spun_seat._support_octave), and the
-# support's chord-tone ranking keeps them so (figuration_spun_support._clears_the_figure).
+# octaves so the two are born this far apart (realizer.spun_seat._support_octave), and the
+# support's chord-tone ranking keeps them so (realizer.spun_support._clears_the_figure).
 # It was _BASS_LED_SUPPORT_CLEARANCE, private to the note ranking, which is why the seat
 # could hand that ranking a bar with nothing left to rank.
 #

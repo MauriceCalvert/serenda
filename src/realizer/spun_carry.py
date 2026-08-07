@@ -90,7 +90,7 @@ def next_spun_carry(*, notes: list[Note], spec: FigurationSpec) -> SpunCarry:
 
     A ``spin_model`` span always carries. It is the WHEEL (spun_thread), whose ``elaborate`` flag
     is not set and which therefore carried nothing at all -- so it opened each span blind to the
-    previous one's close and could leave an unplayable seam (`figuration_spun_thread`). The
+    previous one's close and could leave an unplayable seam (`spun_thread`). The
     threaded family reads this carry for its opening pitch, not for a parallel veto."""
     if spec.spin_model is None and (spec.spun_cell is None or not spec.elaborate):
         return EMPTY_SPUN_CARRY

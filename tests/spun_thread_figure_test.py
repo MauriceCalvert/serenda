@@ -8,7 +8,7 @@ plateauing, drifting, or looping figure would fail.
 from fractions import Fraction
 
 from common.domain import GestureCell
-from figuration.spun_thread_figure import THREAD_GRAIN, thread_bar_figure
+from realizer.spun_thread_figure import THREAD_GRAIN, thread_bar_figure
 
 # A minor triad (A C E) as chord-tone pitch classes; A minor key.
 _PCS: frozenset[int] = frozenset({9, 0, 4})

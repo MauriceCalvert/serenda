@@ -1,7 +1,7 @@
 """Where a spun span's two lines SIT: the born-in-compass seat for the figure and its
 second voice, and the draw-time gate that predicts it without throwing.
 
-Split out of figuration_spun_gesture (M008). Seating is one responsibility with two
+Split out of spun_gesture (M008). Seating is one responsibility with two
 faces that must never drift apart (A007): ``_bar_bases`` is the THROWING seat the
 renderer takes each bar, and ``cell_seats_spans`` is the NON-throwing prediction the
 planner's draw asks first (#0163) -- so a cell whose reach cannot fit the figure voice's

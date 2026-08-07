@@ -1,8 +1,8 @@
 """The spun families' HELD support voice: one chord tone per strong beat, held between.
 
-Split out of figuration_spun_cell (M008). This is the melody-and-accompaniment second
+Split out of spun_cell (M008). This is the melody-and-accompaniment second
 voice -- the slow line under (or over) the running figure -- as opposed to the moving
-counter-line of figuration_spun_peer and the locked shadow of figuration_spun_parallel.
+counter-line of spun_peer and the locked shadow of spun_parallel.
 
 The support is IMPERFECT (a third or sixth) against the figure note sounding with it and
 stays on its own side of the figure (below when the figure leads high, above when it
@@ -10,7 +10,7 @@ leads low), so the two lines never cross (L004). The all-imperfect preference is
 RANKING, not an invariant: when the clear/compass constraints leave no imperfect chord
 tone the support takes a perfect one, and two such bars in a row plane. Every candidate
 is therefore vetoed against the shared D013 authority
-(figuration_spun_vertical._first_parallel_free) over the running figure -- and, given the
+(spun_vertical._first_parallel_free) over the running figure -- and, given the
 previous bar's closing notes (the SpunCarry, finding 0177), over the pair that STRADDLES
 the bar line or the span seam as well.
 
@@ -21,8 +21,8 @@ from fractions import Fraction
 
 from common.domain import Note
 from register.skeleton import PosMidi
-from figuration.figuration_spun_cell import _SUPPORT_OFFSETS, RawNote
-from figuration.figuration_spun_vertical import (
+from realizer.spun_cell import _SUPPORT_OFFSETS, RawNote
+from realizer.spun_vertical import (
     _FIG_V,
     _consonance_rank,
     _fig_sounding,
@@ -150,7 +150,7 @@ def _ranked_support_positions(
         f"no support chord tone fits {'below' if fig_is_upper else 'above'} the figure "
         f"range (clear {clear_midi}) in [{inst_low}, {inst_high}] on base {base_pos} -- "
         f"the drawn cell's rotation leaves the support no room; narrow the rotation or "
-        f"widen the seat in figuration_spun_gesture"
+        f"widen the seat in spun_gesture"
     )
     target: int = prev_pos if prev_pos is not None else base_pos
     ranked: list[tuple[int, int]] = sorted(cands, key=lambda ps: (

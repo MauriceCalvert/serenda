@@ -816,9 +816,13 @@ baseline, reported on the seed that reaches the VM.
 
 **Preconditions:** T2, T7.
 
-Move all 17 spun modules — `figuration_spun_*` (13), `spun_elaboration`, `spun_thread_*` (3) — into
-`src/realizer/`, **bodies unchanged**. Drop the `figuration_` prefix. `figuration_spun_seat` moves
-minus the two geometry helpers T2 took.
+Move all **18** spun modules -- `figuration_spun_*` (**14**), `spun_elaboration`,
+`spun_thread_*` (3) -- into `src/realizer/`, **bodies unchanged**. Drop the `figuration_`
+prefix. `figuration_spun_seat` moves minus the two geometry helpers T2 took.
+
+*(Corrected at T8: this said 17 and 13, as does `vm_migration.md` S1.5's ledger. The tree has
+14 `figuration_spun_*`. Counted from the tree, which is authoritative -- moving 17 and leaving
+one behind is exactly the partial-move defect class this task exists to stress.)*
 
 **This is file motion, not a rewrite.** The private ear tuning — `_bar_bases`, `_cell_reach` seating,
 the bar-parity rotation arch, `_BASS_LED_SUPPORT_LIFT`, the rosalia agogic lean — moves intact and is

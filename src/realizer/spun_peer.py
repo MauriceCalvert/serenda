@@ -1,13 +1,13 @@
 """The spun dialogue's MOVING peer counter-line: a second voice that runs near the
 figure's own density and interlocks with it, instead of holding under it.
 
-Split out of figuration_spun_cell (M008). Where figuration_spun_support holds one chord
+Split out of spun_cell (M008). Where spun_support holds one chord
 tone per strong beat (melody + accompaniment), the peer attacks on its own per-bar rhythm
 pattern, steps by 2nds and 3rds within a register band, prefers CONTRARY motion to the
 figure, and admits stepwise passing tones on weak 8ths -- free two-part counterpoint.
 
 It stays on its own side of the figure (L004) and every candidate is vetoed by the shared
-D013 authority (figuration_spun_vertical._first_parallel_free), so a sustained peer note
+D013 authority (spun_vertical._first_parallel_free), so a sustained peer note
 over the moving figure cannot slide into hidden octaves/fifths.
 
 Determinism (A005): the rhythm pattern is chosen by BAR INDEX (V001), never by RNG.
@@ -19,8 +19,8 @@ from math import ceil
 from common.constants_two_voice_texture import PEER_RHYTHM_CYCLE_BARS
 from common.domain import Note
 from register.skeleton import PosMidi
-from figuration.figuration_spun_cell import RawNote
-from figuration.figuration_spun_vertical import (
+from realizer.spun_cell import RawNote
+from realizer.spun_vertical import (
     _FIG_V,
     _consonance_rank,
     _fig_sounding,
@@ -71,7 +71,7 @@ _PEER_SYNCOPATED: tuple[int, ...] = (0, 3, 4, 7)            # long-short-long-sh
 # RUNNING shape puts an attack under every figure note: note-against-note, first-species
 # counterpoint, every vertical exposed with no passing notes to hide the motion. The peer cannot
 # reliably write that, and the reason is a defect one module over:
-# `figuration_spun_vertical._first_parallel_free` RETURNS `ranked[0]` when every candidate
+# `spun_vertical._first_parallel_free` RETURNS `ranked[0]` when every candidate
 # parallels -- an illegal fallback (L021), emitting a note it has just proved bad instead of
 # fixing feasibility at the draw. At first-species density that path stops being rare. Measured
 # over the 12-seed sweep: running the shape one bar in FOUR adds a parallel octave; one in SEVEN
@@ -140,7 +140,7 @@ def peer_onsets_in_bar(
     per-piece draw, median 0.094 with p10 0.000 / p90 0.320 and an overdispersion of 11.35, and
     52.0% of his equal bars are in FULL rhythmic unison -- and building it that way emits parallel
     octaves, because rhythmic unison is FIRST-SPECIES counterpoint and
-    `figuration_spun_vertical._first_parallel_free` RETURNS `ranked[0]` when no candidate is free.
+    `spun_vertical._first_parallel_free` RETURNS `ranked[0]` when no candidate is free.
     That is an illegal fallback (L021, "fallback is a sin"): feasibility belongs at the draw, and
     emitting a note it has just proved bad is why the fault surfaces in the checker instead of
     being refused upstream. The class is right and the realisation is right; the peer cannot write
@@ -260,7 +260,7 @@ def _ranked_peer_positions(
         return (pos > prev) - (pos < prev)
 
     # The peer is the BASS exactly when the figure is the upper voice. `base_pos` is the peer's
-    # ROOT seat (`figuration_spun_seat._bar_bases`), so a root position is any octave of it.
+    # ROOT seat (`spun_seat._bar_bases`), so a root position is any octave of it.
     peer_is_bass: bool = fig_is_upper
 
     def key(ps: tuple[int, int]) -> tuple:

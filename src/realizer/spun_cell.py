@@ -12,9 +12,9 @@ invariant cell over travelling harmony (wtc_prelude_analysis form_dossier S3).
 This module is the FIGURE voice's per-bar note-making and the LEAF of the spun family:
 nothing here imports another spun module, so the rest of the family can build on it.
 Its three neighbours are the other halves of one texture --
-``figuration_spun_rosalia`` marches the same cell as a diatonic sequence (the develop
+``spun_rosalia`` marches the same cell as a diatonic sequence (the develop
 path this module's rotation is the state counterpart of), while
-``figuration_spun_vertical``, ``figuration_spun_support`` and ``figuration_spun_peer``
+``spun_vertical``, ``spun_support`` and ``spun_peer``
 own the SECOND voice sounding against these notes.
 
 The per-statement position walk mirrors melody_fill._head_positions but is kept LOCAL:

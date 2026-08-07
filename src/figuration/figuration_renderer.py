@@ -40,12 +40,12 @@ from figuration.figuration_chordal import _render_chordal_span
 from figuration.figuration_chromatic import _render_chromatic_span
 from figuration.figuration_pedal import _render_pedal_span
 from figuration.figuration_scalar import _render_scalar_span
-from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
-from figuration.figuration_spun_dialogue import _render_spun_dialogue_span
-from figuration.figuration_spun_gesture import _render_spun_gesture_span
-from figuration.figuration_spun_parallel import _render_spun_parallel_span
-from figuration.figuration_spun_suspension import _render_spun_suspension_span
-from figuration.figuration_spun_thread import _render_spun_thread_span
+from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.spun_dialogue import _render_spun_dialogue_span
+from realizer.spun_gesture import _render_spun_gesture_span
+from realizer.spun_parallel import _render_spun_parallel_span
+from realizer.spun_suspension import _render_spun_suspension_span
+from realizer.spun_thread import _render_spun_thread_span
 from figuration.figuration_suspension import _render_suspension_span
 from figuration.figuration_walk import _render_walk_span
 from figuration.figuration_walk_line import _first_legal_bass, _walk_parallel

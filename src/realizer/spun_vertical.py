@@ -1,9 +1,9 @@
 """What the spun figure and its second voice make VERTICALLY: which figure note is
 sounding, how consonant the interval is, and the D013 veto both second voices consult.
 
-Split out of figuration_spun_cell (M008). The held support (figuration_spun_support),
-the moving peer (figuration_spun_peer) and the suspension support
-(figuration_spun_suspension) each choose their next pitch differently -- that is the
+Split out of spun_cell (M008). The held support (spun_support),
+the moving peer (spun_peer) and the suspension support
+(spun_suspension) each choose their next pitch differently -- that is the
 one axis the textures differ on -- but they all judge a candidate the SAME way: find the
 figure's bar extreme, keep to their own side of it and a ruled gap clear of it, read the
 figure note sounding under it, rank the interval, then refuse anything that adds a
@@ -32,7 +32,7 @@ from common.constants import (
 )
 from common.domain import Note
 from register.skeleton import PosMidi
-from figuration.figuration_spun_cell import RawNote
+from realizer.spun_cell import RawNote
 
 # The two-voice pair the peer's parallel veto checks: the figure and the peer. Any distinct pair of
 # indices works (find_pair_parallels reads pitches from the two lists, not the Note.voice field);
@@ -93,7 +93,7 @@ def clears_the_figure(*, midi: int, clear_midi: int, fig_is_upper: bool) -> bool
     figure's own bar maximum and held there. Measured after the fact on that exact bar
     (``prelude_fortspinnung`` Dm/1000 bar 13): peer 65 against a figure reaching 62.
 
-    The locked parallel shadow (``figuration_spun_parallel``) is deliberately NOT a caller: it
+    The locked parallel shadow (``spun_parallel``) is deliberately NOT a caller: it
     partners the figure at a fixed diatonic SIXTH, which already meets this gap by construction,
     and widening it would destroy the idiom rather than protect it.
 

@@ -13,8 +13,8 @@ from fractions import Fraction
 from checker.piece_checker import find_pair_parallels
 from common.constants_two_voice_texture import PEER_RHYTHM_CYCLE_BARS
 from common.domain import Note
-from figuration.figuration_spun_peer import peer_onsets_in_bar, spin_bar_peer
-from figuration.figuration_spun_vertical import _first_parallel_free
+from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
+from realizer.spun_vertical import _first_parallel_free
 
 
 def _pm(p: int) -> int:
@@ -200,8 +200,8 @@ def check_the_downbeat_bass_takes_the_root_NEAREST_ITS_SEAT():
 
     Falsifiable: ranking roots by `step` returns 7, which is the measured regression (bars whose
     lower voice sits at G3 or above went 4.1% -> 23.9%). Ranking by `seat` returns 0."""
-    from figuration.figuration_spun_peer import _ranked_peer_positions
-    from figuration.figuration_spun_vertical import _consonance_rank
+    from realizer.spun_peer import _ranked_peer_positions
+    from realizer.spun_vertical import _consonance_rank
     assert _consonance_rank(87 - _pm(0)) == _consonance_rank(87 - _pm(7)) == 0, (
         "the fixture must make the two roots equally consonant, or it tests consonance")
     ranked = _ranked_peer_positions(
@@ -230,8 +230,8 @@ def check_the_root_preference_never_admits_a_strong_beat_clash():
     """The root term sits UNDER consonance, so it can never buy a bass note by admitting a
     dissonance the texture rule forbids. Falsifiable: ranking root ABOVE consonance would return
     a root that is a 2nd/7th against this figure rather than the consonant alternative."""
-    from figuration.figuration_spun_peer import _ranked_peer_positions
-    from figuration.figuration_spun_vertical import _consonance_rank
+    from realizer.spun_peer import _ranked_peer_positions
+    from realizer.spun_vertical import _consonance_rank
     fig_midi = _pm(0)                                        # figure on the root, one octave up
     ranked = _ranked_peer_positions(
         fig_midi=fig_midi, clear_midi=fig_midi, base_pos=-7, fig_is_upper=True,
@@ -246,7 +246,7 @@ def check_the_peer_is_not_forced_to_the_root_when_it_is_the_upper_voice():
     """The rule is about the BASS. When the figure is bass-led the peer is above it and keeps its
     free counter-line ranking. Falsifiable: keying the term on the downbeat alone, without the
     voice test, would pin the upper peer to a root too."""
-    from figuration.figuration_spun_peer import _ranked_peer_positions
+    from realizer.spun_peer import _ranked_peer_positions
     lower = _ranked_peer_positions(
         fig_midi=_pm(-14), clear_midi=_pm(-14), base_pos=0, fig_is_upper=False,
         prev_pos=3, fig_dir=1, is_strong=True, is_downbeat=True,

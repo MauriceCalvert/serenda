@@ -14,7 +14,7 @@ signed fold every one of these fails.
 """
 from common.constants import PIECE_PERFECT_SEMITONE_CLASSES
 from common.domain_instrument import Instrument
-from figuration.spun_thread_bass import _FOURTH_IC, _bass_pos
+from realizer.spun_thread_bass import _FOURTH_IC, _bass_pos
 
 _FIG: int = 72                      # C5, the figure note the walk line sounds against
 

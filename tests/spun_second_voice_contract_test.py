@@ -12,11 +12,11 @@ from fractions import Fraction
 
 from common.domain import Note
 from register.skeleton import key_pos_midi
-from figuration.figuration_spun_dialogue import _moving_peer
-from figuration.figuration_spun_gesture import _strong_beat_support
-from figuration.figuration_spun_parallel import _parallel_shadow
-from figuration.figuration_spun_request import SecondVoiceRequest
-from figuration.figuration_spun_suspension import _suspension_support, spin_bar_suspension
+from realizer.spun_dialogue import _moving_peer
+from realizer.spun_gesture import _strong_beat_support
+from realizer.spun_parallel import _parallel_shadow
+from realizer.spun_request import SecondVoiceRequest
+from realizer.spun_suspension import _suspension_support, spin_bar_suspension
 
 _S: Fraction = Fraction(1, 16)
 # Every second voice the span orchestrator drives, keyed by the family that supplies it.

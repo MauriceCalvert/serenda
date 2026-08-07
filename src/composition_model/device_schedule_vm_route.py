@@ -6,7 +6,7 @@ it WHICH slice's mined figure overlay conditions the realised figures (`_overlay
 model stays small (M008): it builds the VM `ResolvedPlan` from the frozen figurations (a deterministic
 re-derivation, no new FigurationSpec field -- P4) and routes each VM-eligible span through
 `realize_span`, threading the seam carry. Every other span stays on `render_figuration` -- which now
-takes a seam carry of its own (`figuration.figuration_spun_carry.SpunCarry`), so BOTH routes veto a
+takes a seam carry of its own (`realizer.spun_carry.SpunCarry`), so BOTH routes veto a
 span's opening against its predecessor's close through the one parallel authority (L017).
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ import yaml
 
 from common.domain import FigurationSpec, FormalPlan, Note, ResolvedBrief, Scoring
 from figuration.figuration_renderer import render_figuration
-from figuration.figuration_spun_carry import SpunCarry as SpunSeamCarry
+from realizer.spun_carry import SpunCarry as SpunSeamCarry
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
 from realizer.realize_recipe import MinedFigureRecipe
 from device_schedule.grammar_attribution import (

@@ -23,9 +23,9 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid, Note, Scori
 from common.range_guard import assert_in_range
 from common import voice_layout
 from register.span_frame import SpanRoles, span_roles
-from figuration.figuration_spun_carry import EMPTY_SPUN_CARRY, SpunCarry
-from figuration.spun_thread_bass import render_thread_bass
-from figuration.spun_thread_figure import RawMidi, leap_arch, thread_bar_figure
+from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.spun_thread_bass import render_thread_bass
+from realizer.spun_thread_figure import RawMidi, leap_arch, thread_bar_figure
 from theory.grid_harmony import slot_at
 from theory.harmony_scale import local_degree, parse_key
 from tracer import NULL_TRACER, Tracer

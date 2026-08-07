@@ -8,7 +8,7 @@ seam vetoes), never a detect-only validator. Each check ships a fixture where th
 from checker.piece_checker_parallels import is_parallel_perfect_pair
 from common.constants import PIECE_PERFECT_SEMITONE_CLASSES
 from common.testing.dto_builders import a_instrument
-from figuration.spun_thread_bass import _bass_pos
+from realizer.spun_thread_bass import _bass_pos
 
 _LH = a_instrument(name="lh", sounding_low=29, sounding_high=65)
 _C_MAJOR: frozenset[int] = frozenset({0, 4, 7})

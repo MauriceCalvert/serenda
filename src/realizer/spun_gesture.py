@@ -12,11 +12,11 @@ voice 1 (L004) whichever leads.
 
 This module is the SPAN ORCHESTRATOR every spun family shares (A007) -- it walks the bars,
 and each family hands it only its own second voice, called once per bar with the shared
-``SecondVoiceRequest`` (figuration_spun_request, which owns that contract). The other pieces
-it drives live next door: the seat (figuration_spun_seat), one bar's figure
-(figuration_spun_bar), the per-bar figure note-making (figuration_spun_cell /
-figuration_spun_rosalia) and the held support
-(figuration_spun_support). Determinism (A005): every pitch is a function of the drawn cell
+``SecondVoiceRequest`` (spun_request, which owns that contract). The other pieces
+it drives live next door: the seat (spun_seat), one bar's figure
+(spun_bar), the per-bar figure note-making (spun_cell /
+spun_rosalia) and the held support
+(spun_support). Determinism (A005): every pitch is a function of the drawn cell
 and the grid -- no RNG; the born-in-compass seat reserves the cell's reach both ways and the
 single-exit range guard is the net.
 """
@@ -34,17 +34,17 @@ from emission.emit import spell_and_emit
 from register.skeleton import key_pos_midi
 from common import voice_layout
 from register.span_frame import SpanRoles, span_roles
-from figuration.figuration_spun_bar import _bar_fig_notes
-from figuration.figuration_spun_carry import (
+from realizer.spun_bar import _bar_fig_notes
+from realizer.spun_carry import (
     EMPTY_SPUN_CARRY,
     SpunCarry,
     bar_spun_carry,
 )
-from figuration.figuration_spun_cell import RawNote
-from figuration.figuration_spun_request import SecondVoice, SecondVoiceRequest
-from figuration.figuration_spun_seat import _bar_bases
+from realizer.spun_cell import RawNote
+from realizer.spun_request import SecondVoice, SecondVoiceRequest
+from realizer.spun_seat import _bar_bases
 from register.seat_window import cell_reach
-from figuration.figuration_spun_support import spin_bar_support
+from realizer.spun_support import spin_bar_support
 from theory.grid_harmony import slot_at
 from theory.metre import strong_beat_onsets_in_range
 from tracer import NULL_TRACER, Tracer

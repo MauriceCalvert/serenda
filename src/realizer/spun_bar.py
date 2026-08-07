@@ -1,7 +1,7 @@
 """One BAR of a spun span's figure voice: which builder draws it, and the octave it
 finally sits in.
 
-Split out of figuration_spun_gesture (M008). The span orchestrator seats the bar and
+Split out of spun_gesture (M008). The span orchestrator seats the bar and
 threads the second voice; the two decisions that are purely about the figure's own bar
 live here:
 
@@ -20,9 +20,9 @@ Determinism (A005): integer arithmetic keyed on the bar index (V001); no RNG.
 from fractions import Fraction
 
 from common.domain import FigurationSpec
-from figuration.figuration_spun_cell import RawNote, rotation_anchors, spin_bar_figure
-from figuration.figuration_spun_rosalia import spin_bar_ascend, spin_bar_descend
-from figuration.spun_elaboration import bar_rhythm_cell
+from realizer.spun_cell import RawNote, rotation_anchors, spin_bar_figure
+from realizer.spun_rosalia import spin_bar_ascend, spin_bar_descend
+from realizer.spun_elaboration import bar_rhythm_cell
 
 # The develop-rosalia dispatch (A001: declarative, no if-chain): a spun_develop mode -> its
 # per-bar figure builder. STATE (None) takes the rotation path below, not this table.

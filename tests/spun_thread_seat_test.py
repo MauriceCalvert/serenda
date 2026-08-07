@@ -10,7 +10,7 @@ step exempt from the "test only at the ear gate" ruling.
 """
 import pytest
 
-from figuration.spun_thread_seat import LADDER_HALF, refold_anchor
+from realizer.spun_thread_seat import LADDER_HALF, refold_anchor
 from theory.harmony_scale import step_below
 
 # The narrowest keyboard compass: a single hand (harpsichord LH 29-65, RH 53-89 -- both

@@ -1,7 +1,7 @@
 """Reject fixtures for the L025 checker (E007: a validator that has never failed proves nothing).
 
 The first fixture IS the code that landed and survived seven weeks of review -- the body of
-`figuration_spun_bar._thread_bar_octave` as it stood before #0229 removed it.
+`spun_bar._thread_bar_octave` as it stood before #0229 removed it.
 """
 import sys
 from pathlib import Path
@@ -70,7 +70,7 @@ def check_a_pitch_class_fold_is_accepted():
 # reading -- referred in #0229, not decided by this checker. Listed here so the test stays
 # honest and green while the question is open; removing a name from this list must make the
 # test fail, so nothing new can hide behind it.
-# figuration_spun_bar.py WAS the second entry, for `_thread_bar_octave` -- the open #0229
+# spun_bar.py WAS the second entry, for `_thread_bar_octave` -- the open #0229
 # violation this checker was written against. That function is DELETED and its replacement is a
 # per-bar octave stated by the planner (planner.figure_register_trajectory), so the exemption is
 # gone and the file is scanned like any other. This list only ever shrinks: putting a name back

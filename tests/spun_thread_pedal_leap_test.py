@@ -10,8 +10,8 @@ from fractions import Fraction
 
 from common.domain import GestureCell
 from common.testing.dto_builders import a_grid, a_instrument, a_slot
-from figuration.spun_thread_bass import _bass_pos, render_thread_bass
-from figuration.spun_thread_figure import THREAD_GRAIN, leap_arch, thread_bar_figure
+from realizer.spun_thread_bass import _bass_pos, render_thread_bass
+from realizer.spun_thread_figure import THREAD_GRAIN, leap_arch, thread_bar_figure
 
 # A minor triad (A C E) in A minor, a wide RH window (from spun_thread_figure_test).
 _PCS: frozenset[int] = frozenset({9, 0, 4})

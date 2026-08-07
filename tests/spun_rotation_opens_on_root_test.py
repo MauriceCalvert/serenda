@@ -16,7 +16,7 @@ on the root; an upper figure opens on the THIRD, which makes the root the unique
 The rejecting fixture for every check here is the ascending return: each fails if
 `rotation_anchors` is reverted to `sorted(nearest[:_MAX_ROTATION_ANCHORS])`.
 """
-from figuration.figuration_spun_cell import (
+from realizer.spun_cell import (
     _MAX_ROTATION_ANCHORS,
     rotation_anchors,
     spin_bar_figure,
