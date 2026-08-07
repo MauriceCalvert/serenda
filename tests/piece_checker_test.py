@@ -593,8 +593,16 @@ def check_chromatic_rejected_without_dominant_warrant() -> None:
 
 
 def check_chromatic_rejected_for_nondiatonic_pitch() -> None:
-    """A pitch that is not even a raised diatonic (Bb in Am) is
-    rejected in any slot (mutation)."""
+    """A pitch the slot declares no alteration for (Bb over the V of Am) is
+    rejected (mutation).
+
+    The old wording -- "not even a raised diatonic" -- repeated the always-true
+    inference this checker used to make. Bb's lower neighbour is A, which IS
+    diatonic to Am, so Bb reads AS a raised diatonic under that reading, and so
+    does every chromatic pc in every key (planner_authority.md S10.3b). It is
+    rejected because the slot declares neither a raise of A nor a lowering of B
+    -- the actual rule, and the one that still holds now that lowerings are
+    warranted."""
     notes: list[Note] = [
         _n(70, Fraction(1), H, 0),            # Bb4 over V: pc 10
         _n(69, Fraction(3, 2), H, 0),

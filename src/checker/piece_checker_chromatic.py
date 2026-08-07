@@ -32,9 +32,15 @@ def _check_cross_relations(
                 pc: int = na.pitch % 12
                 if pc in scale:
                     continue
-                natural: int = (pc - 1) % 12
-                if natural not in scale:
-                    continue  # not a raised diatonic; unwarranted_chromatic's case
+                # Which natural this pitch alters comes from the slot, not from `pc - 1`
+                # (see `_natural_form`). Reading it the old way pointed the search at the
+                # wrong pitch class on the flat side: Bb was compared against A, so the real
+                # clash with B natural went unreported while an ordinary major second was
+                # reported as a false relation.
+                altered: int | None = _natural_form(pc=pc, slot=slot)
+                if altered is None:
+                    continue  # the slot declares no alteration here; unwarranted_chromatic's case
+                natural: int = altered
                 for nb in by_voice[vb]:
                     if not (slot.start <= nb.onset < slot.end):
                         continue
@@ -44,7 +50,8 @@ def _check_cross_relations(
                             onset=max(na.onset, nb.onset),
                             voices=(va, vb),
                             detail=(
-                                f"raised pitch {na.pitch} (voice {va}) against "
+                                f"{'raised' if natural in slot.raised_natural_pcs else 'lowered'}"
+                                f" pitch {na.pitch} (voice {va}) against "
                                 f"its natural {nb.pitch} (voice {vb}) inside "
                                 f"the {slot.numeral} slot at {slot.start} "
                                 f"(R014 class 4 false relation)"
@@ -54,20 +61,52 @@ def _check_cross_relations(
     return faults
 
 
+def _natural_form(pc: int, slot: HarmonicSlot) -> int | None:
+    """The natural pitch class *pc* is the ALTERATION OF, according to the slot's
+    own declaration -- or None when the slot declares no alteration that reaches it.
+
+    **Which natural a chromatic pc alters cannot be inferred from the pc.** The old
+    code took `(pc - 1) % 12` and called the answer "the raised diatonic"; that
+    inference is never false and never informative, because the diatonic step pattern
+    2,2,1,2,2,2,1 puts EVERY chromatic pc a semitone above a diatonic one, in every
+    key and every mode (the proof S10.3b records for `raised_from_chord`). So Bb in C
+    read as a raised A, and the flat side was described -- and checked -- as if it
+    were the sharp side.
+
+    The slot declares both directions, so it is asked rather than guessed."""
+    raised_from: int = (pc - 1) % 12
+    if raised_from in slot.raised_natural_pcs:
+        return raised_from
+    lowered_from: int = (pc + 1) % 12
+    if lowered_from in slot.lowered_natural_pcs:
+        return lowered_from
+    return None
+
+
 def _pitch_is_licit(pitch: int, slot: HarmonicSlot) -> bool:
     """A pitch licensed by its slot's HARMONIC warrant (amended L007/L010):
-    diatonic to the slot's natural scale, a raised diatonic the slot
-    requires (raised_natural_pcs), or the melodic-minor 6th in a slot that
-    raises the 7th."""
+    diatonic to the slot's natural scale, an altered diatonic the slot requires
+    (raised_natural_pcs or lowered_natural_pcs), or the melodic-minor 6th in a
+    slot that raises the 7th.
+
+    **MODAL MIXTURE IS A WARRANT, not an exemption** (planner_authority.md S10.3).
+    This knew only the raised warrant, because raises were the only chromatic
+    channel that existed when it was written; every declared lowering therefore
+    read as unwarranted. Lowered-6 and lowered-7 are 61% of Bach's major-mode
+    chromatic content and mixture is 75.9% of it, so the omission blinded the
+    check exactly where the corpus is busiest. A lowering the slot did NOT
+    declare is still a fault -- the warrant licenses what the planner asked for,
+    never chromaticism at large."""
     scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
     pc: int = pitch % 12
     if pc in scale:
         return True
-    natural: int = (pc - 1) % 12
-    return (
-        natural in slot.raised_natural_pcs
-        or (natural == scale[5] and scale[6] in slot.raised_natural_pcs)
-    )
+    if _natural_form(pc=pc, slot=slot) is not None:
+        return True
+    # The melodic-minor 6th: licensed by the slot RAISING the 7th, not by any
+    # declaration reaching the 6th itself, so it sits outside `_natural_form`.
+    lower_neighbour: int = (pc - 1) % 12
+    return lower_neighbour == scale[5] and scale[6] in slot.raised_natural_pcs
 
 
 def _check_chromatic_warrant(
@@ -100,21 +139,20 @@ def _check_chromatic_warrant(
                 or _steps_to_licit(vnotes, i - 1, n, harmonic_grid)
             ):
                 continue
-            scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
             pc: int = n.pitch % 12
-            natural: int = (pc - 1) % 12
-            if natural in scale:
-                detail: str = (
-                    f"raised pitch {n.pitch} (pc {pc}) lacks dominant-function "
-                    f"warrant in slot {slot.numeral} {slot.function} "
-                    f"of {slot.local_key}"
-                )
-            else:
-                detail = (
-                    f"pitch {n.pitch} (pc {pc}) is neither diatonic to "
-                    f"{slot.local_key} nor a raised diatonic, and is not a "
-                    f"figural chromatic (no semitone resolution to a licit tone)"
-                )
+            # ONE message, because the branch that used to sit beside it could not fire.
+            # It read "neither diatonic nor a raised diatonic", and that set is EMPTY: every
+            # chromatic pc is a semitone above a diatonic one in every key and mode (S10.3b's
+            # proof; `checker_mixture_is_a_warrant_test` pins the emptiness, since no fixture
+            # can reject a branch nothing reaches). Its removal loses no report -- and the
+            # message that survives no longer asserts a DIRECTION the pitch may not have.
+            detail: str = (
+                f"chromatic pitch {n.pitch} (pc {pc}) is unwarranted in slot "
+                f"{slot.numeral} {slot.function} of {slot.local_key}: it is not diatonic, "
+                f"the slot declares neither a raise of pc {(pc - 1) % 12} nor a lowering of "
+                f"pc {(pc + 1) % 12}, and it is not a figural chromatic (no semitone "
+                f"resolution to a licit tone)"
+            )
             faults.append(PieceFault(
                 kind="unwarranted_chromatic",
                 onset=n.onset,
