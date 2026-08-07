@@ -378,6 +378,13 @@ arioso" src/ tests/ data/` returns only `dance_readme.md` prose and `axes.md` §
 > **A check that reports nothing is not evidence of nothing — ask what shape of absence each sweep
 > is blind to.**
 
+**Its sibling, learned twice on the ceiling spec** (`planner_authority.md` §10.8) — once when
+`expands` being *descriptive* was read as a mechanism it could not reach, and again when a flat
+sixth *"arriving as a chord tone, not a root"* was read as exempting it from a function that
+operates on every chord pc:
+
+> **A value's provenance does not determine which code paths touch it. The consumer does.**
+
 **Four sweep lessons, learned one per task, recorded here because they generalise to T10 and
 T12 — and each cost a spec error found only by checking the tree:**
 

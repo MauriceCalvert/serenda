@@ -792,9 +792,25 @@ taste. Without it the question would be whether Bob is too harsh.
 
 ## 8 · Outstanding issues found while writing this
 
-**The campaign's live outstanding list, as of 2026-08-07 (T9a).** Twelve items, each a recorded
-decision with a stated exit rather than debris. Items 1-8 below are this document's own; the
-campaign's are numbered separately in the task file's run blocks and summarised here:
+### THE ITEM AT THE TOP OF THIS LIST — P3, and it has no route
+
+**`span_bars: {D.trade: 32}` takes 74% of a 43-bar piece** (`preludes.yaml:47`, against
+`base_recipes`' authored 4). Of Chaz's four attributions for Bob's NOT FIT verdict, complaints 2
+and 4 were fixed by P1a, complaints 1 and 3 belong to the chromatic ceiling — and **P3 is the only
+one with no route at all.** It is #0293's hazard landing on live output: if `D.trade` is the mine's
+residual bucket, then 32 is *"the unclassified remainder measured as if it were a device"*, and
+using a residual's span as a device's span is a category error.
+
+**It stays PARKED — deliberately, not by neglect.** The operator ruled P1 plus the ceiling, and P3
+needs a ruling and a measurement on the analysis side that neither this session nor its supervisor
+has licence to start (`vm_implementation.md` §4a P3 states the question). **It is named first here
+so that the next direction ruling sees it before anything else on the list.**
+
+---
+
+**The campaign's live outstanding list, as of 2026-08-07 (the ceiling spec).** Each item is a
+recorded decision with a stated exit rather than debris. Items 1-8 below are this document's own;
+the campaign's are numbered separately in the task file's run blocks and summarised here:
 
 | # | item | exit |
 |---|---|---|

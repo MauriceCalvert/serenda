@@ -355,11 +355,34 @@ the line where Bach puts it, cancelled.
 3. **The spellers then realise it as the sharp.** `emission/spell.py:23` and
    `grid_harmony_spelling.py`'s pass 1 add **+1** to any natural pc in that set, so the A-flat
    sounds and engraves as **G-sharp**.
-4. **And on a descending line it disappears entirely.** `spell_line`'s pass-1 exception keeps the
-   natural form when the line falls away by step — *"a falling leading tone is no leading tone"*.
-   Correct for a leading tone; fatal here, because **lowered-7 (42.3%, the largest kind) and
-   lowered-6 (18.8%) are descending gestures by nature.** The borrowed note is cancelled precisely
-   where the corpus puts it.
+4. **And a note that falls away by step loses the alteration altogether — a WRONG NOTE, not a
+   wrong spelling.** `spell_line`'s pass-1 exception keeps the natural form when the line descends
+   by a step or less. Its docstring gives the rationale *"a falling leading tone is no leading
+   tone"*, but **the code tests no such thing**: it suppresses the raise for *any* pc in
+   `raised_natural_pcs`. Correct for a leading tone; fatal here, because **lowered-7 (42.3%, the
+   largest kind) and lowered-6 (18.8%) are descending gestures by nature.**
+
+   Measured on the real function, in a slot intending B-flat and A-flat (so pcs 9 and 7 are what
+   today's misfiling puts in `raised_natural_pcs`):
+
+   | line in | out | |
+   |---|---|---|
+   | A, G (descending) | **A**, A-flat | the first note reverts — B-flat never happens |
+   | G, F (descending) | **G**, F | the A-flat never happens |
+   | G, A (ascending) | A-flat, B-flat | right pitch, wrong spelling |
+   | A, C (leap up) | B-flat, C | right pitch, wrong spelling |
+
+   So a descending chromatic line is **partly** deleted — every note that falls away by step
+   reverts, while a note followed by a leap, an ascent or nothing keeps its alteration. *(Stated
+   from measurement: "the descending line loses everything" is the natural reading and it is too
+   strong.)*
+5. **And the damage is COLLATERAL, because `raised_natural_pcs` is per-slot and per-PITCH-CLASS,
+   not per-chord-tone.** Filing A-flat as "G raised" says *raise every G in this slot*. A passing G
+   elsewhere in the bar — no part of the chord — becomes A-flat too.
+
+**Four failures from one misfiling, and only one of them is enharmonic**: filed under a passing
+assert, spelled as the sharp, reverted to the natural on descent, and applied to unrelated notes in
+the slot.
 
 **So "widen the root vocabulary" is not the change. Without a lowered channel, 75.9% of the content
 this work exists to add would be misspelled, and the majority of that silently deleted on descent.**
@@ -553,18 +576,37 @@ no rhythm plan. It depends only on the Tier-1 ruling in §10.7.
 
 | # | step | cost | buys |
 |---|---|---|---|
-| 0 | **`iv` in major** — the minor subdominant | **none**: a QUALITY change on a diatonic root. No representation work, no ruling, no lowered channel (its flat sixth arrives as a chord tone, not a root) | real modal mixture, audible, today |
+| 0 | ~~**`iv` in major** first~~ **— WITHDRAWN, see below** | | |
 | 1 | **outstanding item 12** — one `local_key` stamp, not one per renderer tail | its own tidy | stops step 3 inheriting an unreliable frame |
-| 2 | **the Tier-1 ruling** (§10.7) | operator's | unblocks 4 |
-| 3 | **the lowered channel + its reject fixture** (§10.3 / Q5) | the largest and least obvious piece | without it every later step is misspelled and most of it deleted on descent |
+| 2 | **the Tier-1 ruling** (§10.7) — **TAKEN 2026-08-07, both admitted** | operator's | unblocks 4 |
+| 3 | **the lowered channel + its reject fixture** (§10.3 / Q5) | the largest and least obvious piece | **gates every route to chromatic content, including the ones needing no representation at all** |
+| **3a** | **`iv` in major** — the minor subdominant, a QUALITY change on a diatonic root | none, once 3 exists | real modal mixture, audible; lowered-6 is 18.8% of the measured content |
 | 4 | **the representation** (Q1) — `(degree, alteration)`, and the one line at `:181` | small once 3 exists | `bVII` / `bVI` / `bIII` / `bII` become nameable |
 | 5 | **vocabulary + draw** (Q2 / Q4) | small | the 3.5-11% per-piece rate |
 | 6 | **placement** (§10.5) | small; every position is already in scope | the shape, without which the rate scatters |
 | 7 | **the gate** — `>= 10 distinct pcs at >= 32 bars` | cheap | measures the result; not part of it |
 
-**Step 0 is the headline and it was not in the ruling's framing.** `iv` in major is the cheapest
-real chromaticism in the whole design — it needs none of steps 1-4 — and lowered-6 is 18.8% of the
-measured content. **It is independently auditionable and should not wait behind a Tier-1 ruling.**
+**The withdrawn step 0, kept because the error is more useful than the claim was.** This table first
+put `iv` in major *before* the lowered channel, reasoning that its flat sixth *"arrives as a chord
+tone, not a root"*, so no channel was needed. **The premise is true and the conclusion does not
+follow**: `raised_from_chord` operates on **every chord pc**, root or not. Measured — `iv` in C is
+`[0, 5, 8]`, and the A-flat is filed as "G raised", so it engraves G-sharp and reverts to a plain G
+wherever a line descends into it. Building it first would have produced a surface that is right
+except on descending approaches — **intermittently wrong, the hardest kind to hear and the hardest
+to attribute** — at the first audition of chromaticism this engine has ever had.
+
+**What survives, and it is still a real scoping win:** `iv` in major needs **no representation
+work** (its root is diatonic) and **no Tier-1 numeral** (`iv` was always admitted). It is the
+cheapest chromaticism available — *after* the channel, not instead of it, and it is step **3a**
+below.
+
+**The general form, this being its second instance in two reports** — the first was §4a's `expands`
+framing, where a value being *descriptive* was read as a mechanism it could not reach:
+
+> **A value's provenance does not determine which code paths touch it. The consumer does.**
+
+It belongs beside `vm_implementation.md`'s sweep rule: both say check the consumer rather than
+reason from where a value came from.
 
 Steps 3 and 4 are in that order because the lowered channel is what makes the representation
 *audible*: a representation change landing first would look correct, pass its tests, and produce
