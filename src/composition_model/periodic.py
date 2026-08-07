@@ -45,7 +45,7 @@ from common.constants import (
     GAIT_VARIANT_RANK_SPACE,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
-from composition_model.figuration import _figuration_spans
+from planner.figuration_span_plan import figuration_spans
 from register.skeleton import tonic_pedal_midi
 from figuration.gait_renderer import render_gait
 from planner import arc_planner, cadence_planner
@@ -58,7 +58,7 @@ from tracer import NULL_TRACER, Tracer
 
 # A binary dance's medial DOUBLE-BAR close is a 2-bar full cadence; the FINAL
 # close may be 2 bars (finale/piana) or the 3-bar grande (template-driven span,
-# cadence_notes.md P3). The span-aware span layout (_figuration_spans) fills
+# cadence_notes.md P3). The span-aware span layout (planner.figuration_span_plan) fills
 # the body around whatever the cadences consume, so a 3-bar final just shortens
 # the second-half body run.
 _CADENCE_BARS: int = 2
@@ -228,7 +228,7 @@ class PeriodicModel(CompositionModel):
         #   - MELODY: one GaitVariant (motif/cadence-cell rank, arch peak), so
         #     the tune's rhythm and contour vary. The renderer maps each rank
         #     onto whatever legal candidates exist -- there is no illegal draw.
-        figurations: list[FigurationSpec] = _figuration_spans(
+        figurations: list[FigurationSpec] = figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
         )
         cycle: tuple[int, ...] = content_rng.choice(GAIT_PROGRESSION_CYCLES)

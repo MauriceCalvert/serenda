@@ -12,7 +12,7 @@ from common.constants import (
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_PERFECT_SEMITONE_CLASSES,
 )
-from figuration.figuration_renderer import _walk_parallel
+from figuration.figuration_walk_line import _walk_parallel
 
 # The bass takes only the triad members (no octave-doubling search needed).
 _BASS_CHORD_OFFSETS: tuple[int, ...] = (0, 2, 4)

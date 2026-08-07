@@ -87,8 +87,17 @@ A task is not complete until all six hold. They are the definition of "green" be
 4. **Every genre in `data/genres/` composes.** `tools/compose.cmd --genre <g> --seed 1` exits 0 for
    all seven. This is the regression net for the deferred dances, which no task below auditions.
 5. **A005 holds**: the same seed renders byte-identically twice within the run.
-6. **The four `tests/figuration_test.py` reds under #0288 are the only reds.** They are pre-existing
-   at baseline and are not to be "fixed" in passing; T1 may delete the file, which resolves them.
+6. **The EIGHT pre-existing reds are the only reds** -- four in `tests/figuration_test.py` and
+   four in `tests/figuration_trading_test.py`, all one root cause: `genre_length.py:129`'s
+   `MIN_BODY_BARS` assert on a drawn prelude total (*"a drawn total of 12 bars less the close's 5
+   leaves a body of 7"*). They are pre-existing and are not to be "fixed" in passing.
+
+   *(Corrected at T4. The spec said four, and four is what every targeted run had selected;
+   `figuration_trading_test.py` was simply never in one. Proved pre-existing by the sanctioned
+   `git archive` + `PYTHONPATH` baseline (S3.2), not by inference from the shared symptom -- the
+   first archive run silently imported the WORKTREE's `src` through the editable install and had
+   to be re-run with `PYTHONPATH` pinned at the archive, which is the trap that technique exists
+   to avoid.)*
 
 **Testing discipline (E009):** tests are written with each task and **run only at that task's gate**,
 targeted — never the full suite mid-task.
