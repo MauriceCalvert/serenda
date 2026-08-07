@@ -609,6 +609,7 @@ diatonic one, in every key and mode; the identical proof §10.3b records for `ra
 rejection set. No fixture can reject a branch nothing reaches, so
 `checker_mixture_is_a_warrant_test.check_NO_chromatic_pc_is_unreachable_from_a_natural` **pins the
 emptiness** instead, and the branch is gone rather than left looking like a guard.
+
 ### 10.4 The six questions, answered
 
 **Q1 · Representation.** `degree: int` in 1..7 admits no alteration. **Checked, and the numeral
@@ -914,6 +915,30 @@ green measure as a verdict is how this campaign reached an audition it failed.**
 **Byte identity is absent from this list on purpose**: it is available up to the quality route and
 gone after it, which is why entries 2-4 have to be trusted from that point on.
 
+**The PLANNED chord per bar is already readable — no reader needs building** (verified 2026-08-07).
+S5a engraves it and `--annotate` is on by default, so the `.ly` carries a per-bar chord-name lyric
+line: `\markup { \sans ... "Cmaj7" } 1*1 ... "Dm7" 1*1 ...`, one entry per bar in order, halved
+entries where the harmonic rhythm splits a bar. Extract with
+
+    grep -o '"[A-G][^"]*" } 1\*[0-9/]*' <piece>.ly
+
+#### FAULT TEXT IS EVIDENCE ABOUT FAULTS, NEVER ABOUT COVERAGE
+
+The checker's fault text also names a slot's `chord_pcs`, and it is the obvious place to read the
+planned harmony from. **Do not.** It reports only the bars that FAULT, so a scope claim built on it
+silently omits every bar that behaved — and "behaved" is usually the very property under test.
+
+This is worse than a sweep that misses something. It is an **evidence source whose population is
+selected by the property being measured**, so the claim it supports cannot come out false: ask *"did
+only four-note chords move?"* of the fault list, and every bar that moved WITHOUT faulting is
+invisible to the question. That is the campaign's own rule — *a check that reports nothing is not
+evidence of nothing* — in its most dangerous form, because here the check reports something, and the
+something is a biased sample.
+
+Measured instance (2026-08-07): scoping off the fault list left 2 of 14 changed bars unclassifiable
+and stranded prediction 2 at *"confirmed as far as checkable"*. The `.ly` line closed it in one
+command.
+
 #### The bar is DECENT, not auditionable
 
 Operator ruling: he would rather wait for something decent than hear something early. **A task list
@@ -1020,7 +1045,17 @@ already declares it in `slot.chord_pcs`, and `theory.chord_ladder.chord_tone_lad
 chord-derived ladder that already exists and is already used by the companion filter. It is a
 `rotation_anchors` question, not a new engine.
 
+**CORRECTED (§11.7b):** "not a new engine" holds; "`rotation_anchors`" does not. The rotation is
+inert while a cell spans the bar — the live triad assumption is `_snap_to_chord_tone`. The
+seventh-drop count in the table above (8) is also superseded by a by-role re-classification of the
+body (12).
+
 #### 11.7a The next unit, shortened — two verified facts and the D2 licence
+
+> **READ §11.7b FIRST — this section names the right change on the WRONG FUNCTION, and it is not
+> actionable until unit 2 of §11.7c has landed.** `rotation_anchors` is unreachable past index 0
+> while a drawn cell spans the whole bar, so the seventh belongs in `_snap_to_chord_tone` today and
+> here only later. Everything below stays true and stays scheduled — do not delete it.
 
 **1 · `rotation_anchors` has no chord to add a rung from.** Verified at
 `realizer/spun_cell.py:98` — its parameters are `base_pos`, `up_reach`, `down_reach`, `inst_low`,
@@ -1055,3 +1090,114 @@ to the voice below it"* (`_BASS_FIGURE_OPENING` / `_UPPER_FIGURE_OPENING`). That
 result — 1.7% to 83.3% — and a seventh rung must be added **around** it, not by re-ranking the
 opening. A rotation that opens an upper figure on the seventh would undo a measured fix while
 appearing to fix a different one.
+
+#### 11.7b The target moves — `_snap_to_chord_tone`, not `rotation_anchors` (session 3, 2026-08-07)
+
+**§11.7a's points 1 and 2 aimed at a function that cannot sound.** Point 1's *content* is true and
+was re-verified: `rotation_anchors` (`realizer/spun_cell.py:98`) takes `base_pos, up_reach,
+down_reach, inst_low, inst_high, pos_midi, figure_is_bass` and never receives the slot. **The
+inference laid on top of it is what was wrong** — that because it lacks the chord, it is *the* place
+the seventh dies. It is one of two triad assumptions in that file, and at the time it was the dead
+one.
+
+**Why it is dead.** The prelude's drawn cell spans a whole 4/4 bar (`cell (2, 2, 1)`, measured on
+prelude/C/1000), so `spin_bar_figure`'s tiling loop runs ONCE per bar, `s` never leaves 0, and only
+`anchors[0]` is ever read — which is the rotation's *opening*, the measured bass-root fix §11.7a
+itself forbids re-ranking. `composition_model/device_schedule_cells.py:80-95` already recorded this
+on 2026-08-05 (5.33 -> 1.00 statements/bar, *"inert in every bar of every piece"*), two days before
+this unit existed.
+
+**The live triad assumption is `_snap_to_chord_tone` (`spun_cell.py:147`)**, which snapped every
+strong-beat note to `_SUPPORT_OFFSETS` {0, 2, 4}. An upper figure opens on the third and walks
+(2, 2, 1), so every bar's positions are offsets **[2, 4, 6, 7]** from the seated root — third, fifth,
+**seventh**, root. Offset 6 lands on beat 3, a strong beat, at a quarter note (>=
+`PIECE_VERTICAL_MIN_DURATION`), so the snap fired and pushed it to the root. The cell reached the
+seventh in every bar and the snap deleted it in every bar.
+
+**The residual, re-classified.** §11.7's table reported 8 seventh-drops in a 25-tone residual.
+Classifying the body's faults (offsets 0-35, excluding the cadence tail) by role against each
+numeral's own root gives **12**, and one cause explains all twelve. The numbers differ because
+§11.7 counted missing tones across the whole piece including the tail, where the residual is
+whole-chord absences rather than sevenths. **The 12 supersedes the 8.**
+
+**Correct target, WRONG TIME — and this is the load-bearing distinction.** §11.7a is not deleted and
+its analysis is not wasted: `rotation_anchors` stops being dead as soon as the cell-span gate is
+repaired (below), and its triad assumption goes live with it. Anyone reading this as "§11.7a was
+wrong" and deleting the analysis will have to re-derive it three steps from now.
+
+#### 11.7c The ORDER, operator-ruled 2026-08-07 — three units, and they must not merge
+
+The operator ruled the cell-span gate's repair: **a ranked preference at the draw — rotating cells
+drawn first, non-rotating still reachable — AFTER the seventh fix lands and is measured.** `seats`
+in the idiom path already uses that shape, so there is a precedent to follow rather than a mechanism
+to invent; 7 of the 15 cells admitted at 4/4 rotate.
+
+| # | unit | why it is separate |
+|---|---|---|
+| 1 | **`_snap_to_chord_tone` takes the chord's own rungs** — the seventh on strong beats | changes seventh-chord bars only |
+| 2 | **ranked preference at the draw** — rotation becomes live | changes EVERY prelude's identity |
+| 3 | **`rotation_anchors` chord-aware** — §11.7a, now reachable | unverifiable until 2 lands |
+
+**The sequencing is part of the ruling, not commentary.** Units 1 and 2 are two musical changes with
+different blast radii; folded together, a failed audition could not be attributed to either — the
+confound T0 exists to forbid. The operator was offered the combined option and declined it.
+
+**Closed by measurement — do not re-propose either:**
+
+- **A hard ">= 2 statements" rule.** It **empties the pool at 3/8**. A gate that can empty a legal
+  metre is a bug, not a tuning.
+- **Admitting BWV 846's figure** (span 7/8, the canonical C-major prelude figure). That is the
+  campaign's C2 variant, measured at **38.9% of figure notes sounding over a chord they were not
+  seated for**. *"A repeated bar is dull, an unmoored 39% is wrong."* Its exclusion is a real cost
+  and it is not payable at this layer.
+
+**What unit 2 will NOT deliver, stated so a green result is not over-read:** neither candidate repair
+reduces verbatim-bar duplication — that is a harmonic fact, not a cell one
+(`device_schedule_cells._fits_metre`). Unit 2 buys figural variation *within* a bar. It does **not**
+address the recurrence half of Bob's *"one figure, ninety-six times"*.
+
+#### 11.7d The snap's RESULT, and a correction to the PREDICTION's form
+
+Gated at the tip of the three-repair unit (spelling, checker, snap) against the HEAD baseline,
+prelude/C/1000 and the six other genres at C/1000.
+
+| # | predicted | measured | |
+|---|---|---|---|
+| 1 | six genres byte-identical | bourree, canon, hornpipe, invention, minuet, sarabande | **CONFIRMED** |
+| 2 | only four-note-chord bars move | 13 of 14; the 14th is a triad whose FIGURE is unchanged | **CONFIRMED, criterion corrected below** |
+| 3 | seventh-drops fall toward zero | **all 12 body drops cleared**; the 6 residual faults are all offset 36+, the cadence tail | **CONFIRMED** |
+| 4 | `distinct_pcs` holds at 11 or rises | 11 -> 11, identical pc set | **CONFIRMED** |
+| 5 | note total and density unchanged | 264 -> 264, 40 bars | **CONFIRMED** |
+
+Faults 29 -> 9. `chord_not_stated` 21 -> 6, `unwarranted_chromatic` 5 -> 0, `unrooted_arrival` 3 -> 3.
+
+**`unwarranted_chromatic` reaching ZERO is not the checker going blind**, and the distinction is
+the point of the repair: the 5 it used to report were pcs 3, 10 and 1 (E♭, B♭, D♭) in tonic and
+dominant slots — flat-side mixture all along, mislabelled as unwarranted raises. They were **never
+faults**. `checker_mixture_is_a_warrant_test.check_an_UNDECLARED_chromatic_is_still_a_fault` pins
+that an undeclared C# in the same slot still faults, which is what makes this a warrant added
+rather than a rule removed.
+
+##### The criterion was over-broad, and a wrong FALSIFIER is worse than a wrong fact
+
+§11.6-style prediction 2 was written as *"if a triad bar moves, the derivation is wrong."*
+**Bar 18 is a plain C triad, it moved, and the derivation is right.** Its figure is byte-identical
+(E4 G4 C5 C5 in both); only its support shifted, because bar 17's support moved first and
+`prev_pos` threads the support's voice-leading bar to bar.
+
+**As written, that falsifier would have condemned a correct change.** A wrong *fact* gets caught by
+the next measurement; a wrong *falsifier* gets CONFIRMED by it, and the change is reverted with the
+evidence apparently agreeing. The correct form names the layer the change actually governs:
+
+> **"If a triad bar's FIGURE moves, the derivation is wrong."**
+
+The snap governs the figure. The support is downstream of it and may move anywhere the figure moved
+in the preceding bar. **Any future prediction over this engine must name figure or support, never
+"the bar".**
+
+##### The worked example, kept because it is the mechanism in the clear
+
+Bar 17, `Dm7` (D F A C). The upper figure opens on the third — F — and walks the drawn cell
+(2, 2, 1) to offsets 2, 4, 6, 7 from the seated root. **Beat 3 lands on offset 6: C, the chord's
+seventh.** The old triad snap pushed it to D, the root, and `chord_not_stated` then reported the
+seventh missing. With the chord's own rungs it stays. One bar, the whole defect and the whole fix.

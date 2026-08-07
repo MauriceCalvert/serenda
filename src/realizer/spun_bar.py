@@ -19,8 +19,13 @@ Determinism (A005): integer arithmetic keyed on the bar index (V001); no RNG.
 
 from fractions import Fraction
 
-from common.domain import FigurationSpec
-from realizer.spun_cell import RawNote, rotation_anchors, spin_bar_figure
+from common.domain import FigurationSpec, HarmonicSlot
+from realizer.spun_cell import (
+    RawNote,
+    chord_snap_offsets,
+    rotation_anchors,
+    spin_bar_figure,
+)
 from realizer.spun_rosalia import spin_bar_ascend, spin_bar_descend
 from realizer.spun_elaboration import bar_rhythm_cell
 
@@ -32,7 +37,7 @@ _ROSALIA = {"descend": spin_bar_descend, "ascend": spin_bar_ascend}
 def _bar_fig_notes(
     *, spec: FigurationSpec, cell, fig_base: int, up: int, down: int, fig_inst,
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
-    figure_is_bass: bool,
+    figure_is_bass: bool, slot: HarmonicSlot,
 ) -> list[RawNote]:
     """One bar's figure notes. A DEVELOP span rides the cell as a rosalia (marches down/up per
     statement -- travel/develop); otherwise the cell rotates the chord (root/3rd/5th) -- a
@@ -83,9 +88,16 @@ def _bar_fig_notes(
         inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, pos_midi=pos_midi,
         figure_is_bass=figure_is_bass,
     )
+    # The strong-beat snap's rungs are the BAR CHORD's own degrees, not a triad (spun_cell
+    # .chord_snap_offsets): the planner plans four-note chords, and the triad set deleted every
+    # seventh they planned. Derived only on the elaborate path, which is the only one that snaps
+    # -- so a non-elaborate span never even asks the slot, and cannot be failed by its answer.
     return spin_bar_figure(
         cell=bar_cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
-        bar_end=bar_end, metre=metre, pos_midi=pos_midi, snap_strong=spec.elaborate,
+        bar_end=bar_end, metre=metre, pos_midi=pos_midi,
+        snap_offsets=(
+            chord_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=pos_midi)
+            if spec.elaborate else None),
     )
 
 
