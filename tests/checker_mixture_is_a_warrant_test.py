@@ -73,7 +73,7 @@ def check_a_declared_LOWERING_is_warranted() -> None:
 def check_an_UNDECLARED_chromatic_is_still_a_fault() -> None:
     """The rule must keep working. C# is declared by nothing in this slot, so it is exactly the
     unwarranted chromaticism the check exists to catch. Without this the repair would be a
-    checker that cannot fail -- the failure mode this campaign has now met five times."""
+    checker that cannot fail -- the failure mode this campaign has now met four times."""
     faults = _check_chromatic_warrant(
         by_voice={0: [_n(_C_SHARP4)]},
         harmonic_grid=_grid(lowered=frozenset({_B_NATURAL_PC})))

@@ -103,6 +103,23 @@ assert len(_PEER_SHAPE_CYCLE) == PEER_RHYTHM_CYCLE_BARS, (
     f"guard on the four-bar lock-step section 5.18 measured at 100% of 85 verbatim pairs.")
 
 
+def _note_value_at_or_above(value: Fraction) -> Fraction:
+    """The smallest NOTE VALUE (a power-of-two fraction of a whole note) no SMALLER than *value*.
+
+    **The direction is up, and it is not arbitrary.** Resolving down also yields a legal note
+    value, but a smaller step is a FASTER grid: it hands a 6-note figure an 8-onset accompaniment
+    and restores the density inversion `_peer_step` exists to prevent. Up means fewer, slower peer
+    attacks, so the guarantee "the peer moves slower than the figure" survives the resolution.
+
+    Exact Fraction arithmetic, never `float` -- a rounding error on a musical grid would be silent
+    and wrong. Halving from the whole note terminates because *value* is positive."""
+    assert value > 0, f"a note value must be positive, got {value}"
+    note_value: Fraction = Fraction(1)
+    while note_value / 2 >= value:
+        note_value = note_value / 2
+    return note_value
+
+
 def _peer_step(*, bar_length: Fraction, fig_onsets: int) -> Fraction:
     """The NON-interlocking peer's attack grid for one bar: no faster than an 8th, and no faster
     than HALF the figure's currency.
@@ -117,11 +134,32 @@ def _peer_step(*, bar_length: Fraction, fig_onsets: int) -> Fraction:
     currency the slot count is strictly below the figure's note count, so a non-interlock bar
     cannot tie by accident and the equal class is exactly the drawn one. A 16th-note figure keeps
     the shipped 1/8 grid to the note (max(1/8, 2/16) = 1/8), so the fast-figure case -- the one the
-    constant was written for and the ear approved -- is untouched."""
+    constant was written for and the ear approved -- is untouched.
+
+    **The result is a NOTE VALUE, and that is a DEFINITION rather than a clamp** (ruling
+    2026-08-08). `bar_length / fig_onsets` is the figure's AVERAGE currency, and an average is
+    not a note value: a 6-note bar averages 1/6, which no notation can express and the dyadic
+    `.note` writer rightly refuses. The peer attacks on a grid of real note values, so its step is
+    the smallest note value at or ABOVE that average. Read as a rounding it looks deletable; read
+    as a definition it is the only thing this line ever meant.
+
+    **UP, not down** -- and the failed first attempt is why that is stated rather than implied.
+    Resolving downward is equally legal and inverts the guarantee: a smaller step is a faster grid,
+    so a 6-note figure drew EIGHT peer onsets and the accompaniment out-moved the melody. Only the
+    upward resolution keeps the slot count strictly below the figure's note count.
+
+    Measured, it changes NOTHING that composes today. The average is always a unit fraction, and
+    across the fifteen cells drawable at 4/4 it takes {1/3, 1/4, 1/6, 1/8, 1/16, 1/32} -- eleven
+    are already note values and are returned unchanged, so the ear-approved upper/lower/equal
+    split (0.602/0.257/0.141 against Bach's 0.605/0.267/0.136) covers no case this touches. The
+    two unwritable values become 1/3 -> 1/2 and 1/6 -> 1/4. Four of the fifteen could not compose
+    at all before this, and THREE of the four are whole-bar cells the rotating-first ranking
+    DEMOTES -- which is how we know this was reachable long before that ranking existed."""
     assert fig_onsets >= 1, (
         f"a dialogue bar was handed {fig_onsets} figure notes; the peer's density is bounded by "
         f"the figure's, so a bar with no figure has nothing to bound it. Fix the figure builder.")
-    return max(_PEER_FLOOR_STEP, _PEER_CURRENCY_RATIO * bar_length / fig_onsets)
+    average: Fraction = _PEER_CURRENCY_RATIO * bar_length / fig_onsets
+    return max(_PEER_FLOOR_STEP, _note_value_at_or_above(average))
 
 
 def peer_onsets_in_bar(

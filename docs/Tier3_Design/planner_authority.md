@@ -841,6 +841,22 @@ by estimating instead of measuring. A base and a SHA stay true; a count is right
 is written, which is the day nobody needs it. **If a number and the tree disagree, the tree is
 right** — and a brief wrong about something checkable is trusted less on everything that is not.
 
+**THE RULE COVERS ANY RUNNING COUNT IN THIS SPEC, not just commit counts** (extended 2026-08-08,
+after it caught the supervisor and the implementor in turn). §11.8's generator table was written
+1, 2, 3, **5** — no generator 4 — and two test docstrings had already copied the wrong ordinal out
+of this document and into the code, which is how far an ordinal travels once written down.
+
+**The mechanism, which is what to recognise rather than a general caution about numbers: TWO
+PARALLEL SERIES IN ONE DOCUMENT, COUNTED ACROSS.** §10.3e enumerates four *cannot-fail checkers*;
+§11.8 enumerates four *false-green generators*. They are different sets that happen to share a
+size, they are discussed in the same breath, and the ordinal was read from the wrong one — by the
+supervisor first, then propagated by the implementor who took it.
+
+**And a GAP is worse than a wrong count.** A wrong number is corrected on contact; a gap at 4 reads
+as a DELETED entry, so the next reader hunts for what was removed, finds nothing, and stops trusting
+the entries that are there. **Where two enumerations share a document, an ordinal must name its
+series** — "generator 4", never "the fourth".
+
 ### 11.1 The state, in one paragraph
 
 The lowered alteration channel exists and is **inert** — wired end to end, byte-identical on all
@@ -1128,9 +1144,14 @@ wrong" and deleting the analysis will have to re-derive it three steps from now.
 #### 11.7c The ORDER, operator-ruled 2026-08-07 — three units, and they must not merge
 
 The operator ruled the cell-span gate's repair: **a ranked preference at the draw — rotating cells
-drawn first, non-rotating still reachable — AFTER the seventh fix lands and is measured.** `seats`
-in the idiom path already uses that shape, so there is a precedent to follow rather than a mechanism
-to invent; 7 of the 15 cells admitted at 4/4 rotate.
+drawn first, non-rotating still reachable — AFTER the seventh fix lands and is measured.**
+
+**CORRECTED 2026-08-08, both claims that followed this ruling were wrong** — see the two subsections
+at the end of §11.7d. `seats` is a **hard FILTER, not a ranking**, so there is NO precedent in
+`draw_cell` to follow and the ordering must be introduced (minimally: stable-sort the already-shuffled
+pool rotating-first). And **5 of the 15 cells admitted at 4/4 rotate, not 7**; 10 span the whole bar,
+not 8. Both sub-counts went stale at a re-mine that left their total of 15 correct — **a sub-count
+that survives a re-mine while its parent does not is the shape that looks verified and is not.**
 
 | # | unit | why it is separate |
 |---|---|---|
@@ -1201,3 +1222,193 @@ Bar 17, `Dm7` (D F A C). The upper figure opens on the third — F — and walks
 (2, 2, 1) to offsets 2, 4, 6, 7 from the seated root. **Beat 3 lands on offset 6: C, the chord's
 seventh.** The old triad snap pushed it to D, the root, and `chord_not_stated` then reported the
 seventh missing. With the chord's own rungs it stays. One bar, the whole defect and the whole fix.
+
+##### `ambitus_spread` — CLOSED, and not by the hypothesis (2026-08-08)
+
+The recorded hypothesis was that beat 3 keeping the seventh (offset 6) instead of snapping up to
+the root octave (offset 7) lowers the top of each changed bar. **Refuted by measurement.** Max and
+min pitch per bar, HEAD vs the committed tip, over all **19** bars that differ — not the 14 the
+snap alone moved, since the spelling fix moves bars the snap did not:
+
+**The maxima are unchanged in 18 of 19 bars** (the exception is bar 33, at -1). **Every movement is
+in the MINIMA**, up to +-6, and in BOTH directions — 9 spans widen, 8 narrow.
+
+So it is **not the seventh; it is the SUPPORT's re-seating under a changed figure.** The support
+re-ranks against whatever figure note now sounds at each strong beat (`_ranked_support_positions`),
+so a changed figure moves the bar's floor, not its ceiling. `ambitus_spread` falling is a
+phrase-level aggregate over a support that moved both ways, not a per-bar compression.
+
+**Recorded as an open question narrowed, NOT a cost explained.** Whether the support's new seating
+is worse is unmeasured; only its authorship is now known. The hypothesis cost one command because
+it was filed as a hypothesis with a test rather than as an explanation -- had it gone in as
+"intrinsic to stating the seventh", the next session would have inherited a plausible false fact.
+
+##### Two counts in S11.7c corrected, measured 2026-08-08
+
+The drawable pool at 4/4 is **15** cells (46 mined, 18 fit the metre, 15 also pass `no_repeat`) --
+that total is right. Its split is not: **5 ROTATE and 10 span the whole bar**, against S11.7c's
+"7 of the 15" and `_fits_metre`'s "8 of the 15 span a WHOLE BAR". One rotating cell states four
+times a bar, the other four state twice.
+
+##### `seats` is a FILTER, not a ranking — so unit 2 has no precedent to copy
+
+S11.7c said a ranked preference is "the idiom `seats` already uses". **It is not.**
+`_draw_mined_cell` applies `seats` as a hard gate (`if seats is not None and not seats(cell):
+continue`) with a non-silent empty-pool assert. There is no ordering mechanism anywhere in
+`draw_cell` to follow, and a hard "rotating only" gate is exactly the forbidden shape -- it can
+empty a legal metre, as the ">= 2 statements" rule does at 3/8.
+
+**So the ordering must be introduced, minimally:** stable-sort the already-shuffled pool
+rotating-first and leave every existing gate untouched. The seeded shuffle still decides the order
+*within* each rank, so the draw stays deterministic, non-rotating cells stay reachable, and no gate
+can empty the pool.
+
+### 11.8 FALSE GREENS — four distinct generators, and they are a pattern
+
+A check that reports nothing is not evidence of nothing. This campaign has now found **four
+separate ways to obtain a clean report from a check that looked at the wrong thing**, none of
+which announces itself, and all four read as *the change is safe*. They are listed together
+because the third was found by someone who already knew the first two and was caught anyway.
+
+| # | generator | the clean report it produces | the guard |
+|---|---|---|---|
+| 1 | the editable `.pth` | a copied/archived tree composes with the WORKTREE's `src`, so a before/after sweep is new-vs-new and reports byte identity everywhere | keep cwd in the worktree, `PYTHONPATH=<archive>/src`, and **probe `__file__` before trusting the sweep** |
+| 2 | fault text read as coverage | a scope claim sampled from the bars that FAULT, a population selected by the property under test, so the claim cannot come out false | read the planned harmony from the annotated `.ly`; fault text is evidence about faults only |
+| 3 | `lawcheck_run.py` standalone | **exit 0 while the commit hook refuses the same code** -- the standalone runner sees a different file set from the hook | the hook is the check; a clean standalone run is **not evidence**, and never a substitute |
+
+| 4 | a fixture built from a spec's expected VALUES | **green against an implementation that breaks the piece** -- it can reject a wrong implementation of the spec, never a wrong spec | test the PROPERTY the code exists for, not the numbers a ruling predicted |
+
+**Generator 4, measured 2026-08-08 and the most transferable of the four.** `_peer_step` was ruled
+to resolve its grid to a note value; the fixture asserted the ruled results (1/3 -> 1/4, 1/6 -> 1/8)
+and passed. Both were wrong -- resolving DOWN makes the grid FASTER, so a 6-note figure drew an
+8-onset accompaniment, the density inversion the function exists to prevent. **The fixture encoded
+the ruler's question ("is it a note value?") and never the code's ("does the peer still move slower
+than the figure?"), so it could only ever confirm the ruling.** E007 asks for a fixture the change
+must reject; a value-derived fixture cannot reject the spec it was derived from.
+
+**And the first replacement was wrong the same way.** A property fixture that RE-DERIVED the slot
+count inside the test also passed -- it used one shape of four and omitted the figure's own accents.
+**A test that reimplements its subject checks the reimplementation.** Only calling
+`peer_onsets_in_bar` itself failed, and that is the fixture that stands.
+
+**Generator 3 in the general form**, because it is the second checker to show this asymmetry:
+M008 is already recorded as blind to uncommitted modules, and L028 refuses staged files the
+standalone pass reports clean. **Do not conclude "lawcheck is clean" from running it by hand.**
+Measured 2026-08-07: two sites would have shipped believed-clean on exactly that reasoning.
+
+**A SECOND INSTANCE OF GENERATOR 3, recorded here rather than as a sixth slot.** The console
+prints piece faults of severity ERROR at INFO and WARNING at DEBUG, under an operator ruling
+(2026-07-06): *"a fault we act on, or we don't show."* That is right for the question it answers --
+**what should I act on?** -- and a commit gate asks a different one: **what is the state?** So a
+summary line reading `22 errors, 1 warning` names an item the console cannot show, and every gate
+in this campaign has been read off an instrument that was never built to answer it. Nothing is
+broken and nothing is hidden; the ruling is sound and the output is complete for its own purpose.
+
+**The general form, which is also generator 3's:** *an instrument built for one purpose is not
+evidence for another, even when its output is complete and correct for the purpose it was built
+for.* `lawcheck_run.py` is complete over the set it scans and silent about the set the hook scans.
+The console is complete over the faults we act on and silent about the rest. Neither is a bug in the
+instrument; both are a bug in the reading.
+
+**What makes them one pattern rather than four anecdotes:** in each, the instrument answered a
+*different question* from the one asked, and the answer was well-formed. Nothing was broken, no
+error was raised, and the number looked right. **The only defence that worked in all four cases
+was checking what the instrument had actually looked at** -- which file loaded, which bars were
+sampled, which set was scanned -- rather than reading its output.
+
+### 11.9 UNIT 2 — the ranked draw, RESULT (2026-08-08)
+
+Rotating cells are drawn first: `_rotating_first` stable-sorts the already-shuffled pool, so the
+seeded shuffle still decides order within each rank, every gate is untouched, and nothing can be
+emptied. **A preference, never a filter** — as a hard gate the same rule empties the pool at 3/8.
+
+**The drawn cell is `(-1, 2)` — 3 notes, span 1/2, two statements a bar, six figure notes a bar.
+That is the LOWEST-yield rotating cell in the pool**, so every number below is the floor of the
+range and not its ceiling; the 16-notes/bar cells would give more. Report the cell with the
+density or a bare "8.6" reads as a weak result rather than a worst case.
+
+| measure | Bach p10 .. med .. p90 | unit 1 | unit 2 | |
+|---|---|---|---|---|
+| `notes_per_bar` | 15.69 .. 24.39 .. 31.7 | 6.6 | 8.6 | OUT (still) |
+| `notes_per_bar_var` | 3.358 .. 16.92 .. 55.17 | 1.64 | 3.49 | OUT -> IN |
+| `shape_ratio` | 0.4706 .. 1 .. 1 | 0.5000 | 0.6111 | IN, rising |
+| `recurrent_bars` | 0 .. 0 .. 0.6857 | 0.725 | 0.675 | OUT -> **marginally** in |
+| `ambitus_spread` | 3.215 .. 4.775 .. 6.498 | 2.691 | 5.495 | OUT -> IN |
+| `distinct_pcs` | 9 .. 12 .. 12 | 11 | 11 | IN |
+
+**Verdict: four measures out of band become ONE.** Notes 264 -> 344, faults 9 -> 22.
+
+**Three readings that must not be over-claimed:**
+
+1. **`recurrent_bars` is 0.675 against a p90 of 0.6857 — inside by 0.011.** Read it as *"no longer
+   out of band"*, never as *"in band"*: one bar changing its recall status puts it back out. And
+   the RAW recalls rose, 34 -> 36. Both numbers together say fewer bars participate in any recall
+   while the pairs among those that do are slightly more numerous. **The ranked draw did NOT reduce
+   verbatim duplication** — the campaign measured that it cannot, §11.7c predicted it would not, and
+   a band crossing does not rewrite either.
+2. **`ambitus_spread` closing is NOT a repair of unit 1's regression.** Unit 1 narrowed it through
+   the support's re-seating; unit 2 widened it through the rotation sweeping anchors. Two
+   mechanisms, the second more than covering the first. **Unit 1's open question — whether the new
+   seating is itself worse — is untouched and still open.**
+3. **`notes_per_bar_var` was predicted to stay flat and did not.** Predicting it separately from
+   `notes_per_bar` is what made that visible; read together, one result would have been claimed for
+   both.
+
+#### 11.9a `chord_not_stated` 6 -> 19, classified — and it splits THREE ways
+
+Unit 2 is **not independently gated on this measure**. The classification is what makes the residual
+actionable rather than a single number handed on.
+
+    by bar type   15 body + 4 tail. The TAIL improved (6 -> 4); every new fault is a body bar.
+    by role       SEVENTH 10 | ROOT 7 | THIRD 1 | FIFTH 1     (19 tones across 15 faults)
+    by chord      four-note slots 11 faults | THREE-note slots 4 faults
+
+**The bar-type test is DEGENERATE on this seed and must not be read as strong.** Every body bar's
+figure states twice, so no non-rotating body bar exists to contrast against: "all 15 in rotating
+bars" confirms the attribution, it does not discriminate between hypotheses.
+
+**The three ways it splits:**
+
+- **10 SEVENTH-drops — unit 3's, and unit 3's alone.** `rotation_anchors` is triad-built and cannot
+  open on a seventh. §11.7a's analysis applies unchanged and is now reachable.
+- **7 ROOT-drops — D4's MEASURED COST. RULED BY THE OPERATOR 2026-08-08: D4 STANDS UNCHANGED,
+  and this is an accepted cost, NOT a defect.** No bass unit and no conditional relaxation;
+  `chord_not_stated` will keep flagging these bars and that is expected.
+
+  The four numbers, which belong together or the ruling cannot be re-read:
+
+  | | |
+  |---|---|
+  | **predicted** | **16.7%** — T3, written before the ladder was built, as `100% - 83.3%` |
+  | **measured** | **19.4%** — 7 of 36 body bars carry no root in EITHER voice |
+  | **the tree** | prelude/C/1000 at unit 2, where the upper figure **provably never sounds the root** |
+  | **ruled** | accepted; D4 unchanged |
+
+  T3 recorded the prediction before the ladder existed: the upper voice never states the root
+  (deliberate — `_UPPER_FIGURE_OPENING`, the 1.7% -> 83.3% bass-root fix), the bass states it 83.3%
+  of the time, and **in the other 16.7% the root may sound nowhere**. A root-drop means NEITHER
+  voice stated it, and the voice whose job it was is the BASS. T3 also ruled: do not deviate from D4
+  to pre-empt this; implement it and let the measurement be the evidence any revision would need.
+  **This is that evidence, and the operator has ruled on it.**
+
+  **The strength of the number, stated so it is not over-read:** 7 of 36 is one seed and carries wide
+  error bars; 16.7% is a structural prediction, not a sample. **The gap between 19.4 and 16.7 is not
+  defensible as meaningful** — what the measurement shows is that the effect is present at roughly
+  the predicted size, which is exactly what T3 asked to see.
+
+  **WHY IT WAS TAKEN NOW rather than after unit 3.** Unit 3's option (a) makes the upper figure's
+  walk reach offset 0, so it will clear some of these seven for reasons unrelated to D4 — the
+  post-unit-3 residual would UNDERSTATE the cost by an unknown amount. The clean measurement is the
+  one taken on a tree where the upper voice cannot sound the root, and unit 3 was about to destroy
+  it. **A measurement taken before the thing that would spoil it turns a blocker into a free
+  improvement:** with the number banked, (a) incidentally covering some of the seven is now a bonus
+  and costs nothing. Same shape as building T0b's instrument before the work it measures, and as
+  unit 1's baseline before unit 2.
+
+  **Do not re-open this as a fault.** A cost that is predicted, measured and accepted is a different
+  object from a defect, however the checker reports it.
+- **1 third and 1 fifth — inside Bach's measured drop set** (13.8% / 20.8%) and not faults in any
+  useful sense.
+
+**So unit 3 completes TEN of the nineteen.** Scoping it on the whole residual would set it up to
+miss its own target.

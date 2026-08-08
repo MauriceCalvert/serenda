@@ -272,6 +272,34 @@ class _RealMidiWriter:
 REAL_MID_WRITER: _RealMidiWriter = _RealMidiWriter()
 
 
+def _assert_dyadic(*, ev: _Event, bar_num: int, beat_in_bar: float) -> None:
+    """Refuse a non-dyadic onset or duration HERE, where the event is still in hand.
+
+    `note_decimal` enforces the same rule and is right to, but its signature is
+    `(value: Fraction) -> str`: it never sees an event, so it can only name the rule it
+    broke -- "1/6 has non-power-of-two denominator 6" -- and not the note that broke it.
+    Which voice, which bar, and even whether the offending value was an ONSET or a
+    DURATION all have to be guessed from a traceback. Measured 2026-08-08: that message
+    cost a session's diagnosis and told it nothing it could act on (L021 -- an assert
+    names the fix, not the rule).
+
+    So the check moves to the caller, which has the whole event, and `note_decimal` stays
+    a pure value function. Two siblings pass a bare Fraction the same way
+    (`common/testing/fakes.py`, `subject_generator/subject_writer_midi.py`); they are NOT
+    touched here -- this is the failing path, and widening the change would bury it."""
+    for field, value in (("onset", ev.onset), ("duration", ev.duration)):
+        if (value.denominator & (value.denominator - 1)) == 0:
+            continue
+        assert False, (
+            f".note {field} {value} is not on the dyadic grid (denominator "
+            f"{value.denominator}): voice {ev.channel}, pitch {ev.pitch} "
+            f"({_midi_name(ev.pitch)}), bar {bar_num} beat {beat_in_bar:.2f}, "
+            f"onset {ev.onset}, duration {ev.duration}. The engraving grid is n/2**k, so "
+            f"this value has no finite decimal and cannot be written. Fix whatever produced "
+            f"it -- a duration divided by 3 is the usual cause -- never round it here."
+        )
+
+
 def _write_note(
     events: list[_Event],
     metre: tuple[int, int],
@@ -285,6 +313,7 @@ def _write_note(
     for ev in rows:
         bar_num: int = int(ev.onset / bar) + 1
         beat_in_bar: float = float((ev.onset % bar) / beat_dur) + 1.0
+        _assert_dyadic(ev=ev, bar_num=bar_num, beat_in_bar=beat_in_bar)
         lines.append(
             f"{note_decimal(ev.onset)},{ev.pitch},{note_decimal(ev.duration)},"
             f"{ev.channel},{bar_num},{beat_in_bar:.2f},{_midi_name(ev.pitch)}"
