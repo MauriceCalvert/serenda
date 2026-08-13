@@ -6,37 +6,17 @@ Loose work items without a single repro. A concrete defect goes to
 fixed at the next clean state instead. Run `todo.cmd` at the repo root for the
 queue.
 
-## Harmonic grammar campaign — the fifths fabric (operator ruling 2026-08-02)
+## Harmonic grammar campaign — SUPERSEDED for direction (VM ruling 2026-08-07)
 
-**Plan:** `docs/Tier3_Design/harmonic_grammar_campaign.md`. Launched when the analysis
-pipeline and a fresh `canonical.db` are ready — the operator's ruling is that we do not have
-enough information to fix this yet, and the three corpus layers it needs are the three
-weakest ones.
-
-**The measurement that produced it.** Bar-to-bar root motion, 49 WTC preludes against a
-36-piece engine sweep: Bach steps 0.351 / thirds 0.256 / fifths 0.187; ours 0.059 / 0.065 /
-0.657. Consecutive circle-of-fifths chains: Bach's mean run 1.39 bars and his longest
-anywhere is 5; our `prelude_fortspinnung` mean run is **10.71**, with 85% of its barlines
-inside a chain of four or more. **Our average chain is twice Bach's longest.** Bach uses the
-circle as punctuation (1.43x more likely at a cadence); we use it as the fabric.
-
-> **Every Bach figure in that paragraph was measured on the retired chord column and all of them
-> have been re-derived since — steps 0.273 / thirds 0.195 / fifths 0.326 (campaign §5.11), mean
-> chain 1.22 barlines with the longest anywhere 6 (§5.22), and the cadence-punctuation clause
-> WITHDRAWN on confirmation. The engine's own numbers here are the loose `5 or 6 semitone`
-> predicate and have not been re-taken. The diagnosis survives all of it; the arithmetic does not.**
-
-**Why it matters beyond harmony.** The figure is seated at the chord root, so the per-bar
-register move IS the root motion folded into an octave. That is why three sessions of
-register work at the figuration layer went nowhere: the register is downstream. Fix the root
-motion and the register follows for free — which is the campaign's own falsification test.
-
-**Not blocked for everything.** #0264 (the two hands' octaves chosen independently) needs no
-corpus, and the circle-chain-context analysis (A5) runs on `root_pc` today.
-
-**Ear-approved and not to be broken without a ruling:** the circle-of-fifths minuet
-(@9b97c8c) and the fortspinnung circle (@828de47). The circle is a legitimate device; its
-being the DEFAULT everywhere is the defect.
+The campaign's build DIRECTION is retired: the VM/realizer is the destination
+(CLAUDE.md → `planner_authority.md`). `docs/Tier3_Design/harmonic_grammar_campaign.md`
+is kept as the measurement LOG, not a live plan. The diagnosis stands — the engine uses
+the circle of fifths as the harmonic FABRIC where Bach uses it as punctuation (root-motion
+fifths 0.326 vs engine 0.657; mean circle-chain 1.22 barlines / longest 6 vs engine 10.71,
+campaign §5.11/§5.22). Its corollary stands too: the figure is seated at the chord root, so
+register is downstream of root motion — which is why three sessions of figuration-layer
+register work went nowhere. The ear-approved circle devices (minuet @9b97c8c, fortspinnung
+circle @828de47) stay; the circle being the DEFAULT everywhere is the defect.
 
 
 ## Kern-derived key + metre lookup for the corpus (operator ruling 2026-07-31)
@@ -73,129 +53,40 @@ and organ works, under what licence, and whether its movement segmentation agree
 The interim stands until this lands, so nothing waits on it.
 
 
-## Canonical corpus — the two-design collision is RESOLVED (2026-07-28)
+## Canonical corpus + analysis engine — BUILT; consumer repoint + artefact regen remain
 
-Two sessions designed phases 1–6 in parallel and neither saw the other. Resolved the
-same day, in this order: the implementation landed (@fe16311), the operator's D1–D11
-rulings were executed on top of it (@3f2e7b2), and the design-only
-`canonical_population_design.md` was **superseded and archived** to `docs/archive/`.
+`canonical.db` is built and certifies GREEN (spec `docs/Tier3_Design/canonical_corpus_spec.md`,
+population phases 1–2/4–6 `docs/Tier3_Design/canonical_corpus_population.md`). The analysis
+engine runs against it as canonical pipeline phases (`tools/analyse.cmd`, 8 phases + `--coverage`;
+Tier-2 interpret is phase 9), and the mined device-schedule artefacts now carry canonical
+provenance. Phase 3 voice separation is EXCISED, not queued (spec §4a: entry condition is a
+measurement showing lines beat streams for a named axis).
 
-The live pair is `docs/Tier3_Design/canonical_corpus_spec.md` (schema, loader,
-invariants, execution order) and `docs/Tier3_Design/canonical_corpus_population.md`
-(phases 1–6). Each carries an ownership table naming the single owner of every shared
-topic; a topic with two homes is doc drift. **D1–D11 live in the population design's
-§7a**, each with what it binds in the built pipeline — including the one deviation the
-operator accepted (D10: durations are written and flagged, not withheld) and the one
-question §8a leaves open for the operator (whether a pin may name a junk encoding).
+Open, in order:
 
-## Canonical corpus — BUILT 2026-07-28; the artefact regeneration remains (phase 3 EXCISED 2026-07-29)
-
-Spec: **`docs/Tier3_Design/canonical_corpus_spec.md`**. Population design for phases
-1–2 and 4–6: **`docs/Tier3_Design/canonical_corpus_population.md`**. The predecessor projects
-are CLOSED, not pending: the requantisation project completed 2026-07-27 (all six
-steps, @7e49f8e) and was retired the next day together with the cleaning fork's derived
-corpus and its whole pipeline (d8fe888); `requantisation_spec.md` is deleted — do not
-look for it.
-Its two survivals live on: the duration-from-IOI method (now the quantise pass) and
-the WAL/backup-API lesson.
-
-**State: phases 0–2 and 4–7 are BUILT and the corpus exists.** Code in
-`src/corpus/tools/canonical/` (+ `midi_load/`), driver `tools\corpus\build_canonical.cmd`,
-119 tests in `tests/corpus/canonical_*`. `corpus/canonical.db` holds 1,884
-sources / 34,098 tracks / 3,873,493 notes / 247,189 events / 1,342 works / 1,204
-movements / 1,597 encodings / 1,197 canonical, and **certify is GREEN (0
-violations)** — including invariant 1, the per-message no-silent-loss gate the old
-loader failed on every count. 8 sources are declared unreadable in
-`source_exclusions.yaml` (5 data-byte-out-of-range, 3 malformed key_signature); they
-were absent from `bach.db` too, so nothing regressed.
-
-Remaining, in order:
-
-1. ~~**Phase 3 voice separation**~~ — **EXCISED 2026-07-29, not queued.** It was
-   de-prioritised on 2026-07-28 after being built, run corpus-wide and written off
-   (finding 0209: `most_voices` decided 0 of 1,226 selections; gait, contour,
-   archetype-bias, surface-rhythm and imitation all measure BETTER on unseparated
-   `(track, channel)` streams than on separated lines). The operator then removed the
-   whole surface — `tVoice`, `tNote.voice`, `tEncoding.voices`, `voice_stamp`, phase 3
-   — because a defined-but-empty table still invites filtering on "proper lines", the
-   move that made every measurement worse. Spec §4a carries the reasoning and the
-   entry condition: **a measurement showing lines beat streams for a named axis**. Not
-   a queue slot, not "the spec lists it as open" — that sentence is gone too. Kept
-   here, struck, so its absence reads as a decision rather than an oversight.
-2. **The 229 unsegmented combined sources** — loaded and reported, never windowed on
-   a guess: markers segment only 48 movements, and 13 of the 94 combined files (9
-   WTC-II P&F) carry neither marker nor silence gap. All 94 have split siblings, so no
-   movement is missing; revisit only when a movement exists ONLY inside such a file.
-3. **The 108 unidentified sources** — 50 BWV-Anh, 42 unnumbered, 7 Wq/H, 8 whose BWV
-   has no catalogue *work* row (541/545/706/897), 1 range-only. Fixable by operator
-   alias rows, not by inference.
-4. Regenerate the frozen artefacts (#0201 steps 1+4, #0204) with corpus-provenance
-   stamps; `.note`/gesture regeneration last. **This is now the ONLY thing between the engine
-   and a fully live analysis chain** — the decoration and interpretation stacks landed
-   2026-07-30 as canonical phases 8 and 9 (next section), and `tools/analyse.cmd --coverage`
-   measures exactly which modules still wait on it: the grammar-mining and figure-mining legs,
-   deterministic and ready but blocked because mining would OVERWRITE a frozen artefact the
-   composer currently runs on. That overwrite is an operator-gated step, not a wiring one.
-
-## Analysis engine — RESUSCITATED end to end (2026-07-30)
-
-The whole Tier-1/Tier-2 stack now runs against `canonical.db`, as canonical pipeline PHASES rather
-than a sidecar (A009: `analysis -> corpus`, never the reverse), and there is at last one command
-that runs the engine:
-
-- **Phase 8 decorate** + **invariant 13** (9 tables, 27 reject fixtures), and **phase 9 interpret**
-  — `src/corpus/tools/canonical/interpret_*.py`, 9 Tier-2 tables (`tMovementClass`, not
-  `tPieceClass`: `piece` is a poisoned name) + **invariant 14** with its own reject battery. Both
-  wired into `build_canonical.cmd` BEFORE certify, both separately invocable and idempotent.
-  `src/analysis/{decoration,interpret}/` are DELETED — 31 modules became 24, and nothing else
-  imported them.
-- **Certified GREEN on the real corpus** over a backup-API clone: 259 columns declared (98 core,
-  70 decoration, 91 Tier-2), 0 violations, across 2.1M decorated notes and 4.2M Tier-2 rows.
-- **`tools/analyse.cmd`** — 8 phases, fail-fast: corpus identity, catalogue selection, piece
-  digests, features, form, DETECT devices, gesture region + grammar, model-leg payload.
-  `--coverage` measures `src/analysis/` and prints every file at 0% with a stated reason; the
-  UNDECLARED list is empty, and a non-empty one exits non-zero. It earned its keep on the first
-  run: `analysis/device/deco_context.py` called the LEGACY reader directly, so the entire device
-  leg crashed on canonical.
-- Gesture repointed: `vPiece.Tracks` -> `tEncoding.channels` (the actuator count; `tracks` is
-  posterity only) and `InferPitch` -> the catalogue key, falling back to the Tier-2 detected area.
-
-Remaining, small: `build_samples.py` / `build_mini.py` still carry legacy SQL. They are the `.note`
-sample generators, and their regeneration IS item 4 above, so they repoint as part of it rather
-than before it.
-
-The transitional freeze is **not yet lifted, and the reason is now a concrete task
-rather than a missing corpus.** `canonical.db` exists and certifies, but no consumer
-can read it: the analysis harness (`analysis/io/corpus_reader.py`, `worksets.py`,
-`device_bars.py`, `tools/corpus/build_samples_cli.py`) joins the LEGACY schema and the
-`vPiece` name, which `canonical.db` deliberately does not expose (§12: the name is
-poisoned so a stale reader fails loudly rather than misjoining ids). Spec §13 lists
-the rewrite: header/membership readers repoint to `vMovement`, note readers join
-`tNote`/`tTrack` inside the canonical encoding's tick window, and the membership gate
-is re-founded on a corpus-provenance stamp because piece-id portability dies with the
-fork model. **That repoint is the next consumer-facing step (item 4 below).** Until
-it lands, `bach.db` stays retired read-only (tool guards + the filesystem attribute)
-and the mined artefacts stay frozen. The other composers' DBs are untouched and live.
-
-**Progress 2026-07-30 — the §13 PREREQUISITE has landed.** The provenance stamp and the
-re-founded gate are built (`analysis/io/provenance.py`, `analysis/io/membership.py`):
-identity is checked before membership, an unstamped artefact is refused against canonical
-and allowed against legacy, and `assert_pieces_present` moved out of the legacy reader.
-Nothing else may repoint before this, because a stale id is *present* in the new corpus
-rather than absent. Still open, in order: (a) reader dispatch in `run.py`, `features.py`,
-`form_digest.py`, `gesture_regions.py`, `build_samples.py`, `build_mini.py` — two lines
-each, since `canonical_reader` already returns the harness's own `Piece`/`Row` types
-(§13 corrected: this is a dispatch, not N rewrites); (b) the canonical path in
-`worksets.py`, where the dedup **tiebreak becomes obsolete** rather than repointing —
-`tEncoding.is_canonical = 1` already picks one encoding per movement by the §6 quality
-vector; (c) re-derive the two explicit-id Bach worksets (`bach_prelude`, `bach_concerto`)
-as BWV lists off `catalog`/`catalog_number` — their raw ids are dead, whereas the two
-regex worksets (`bach_invention`, `wtc_prelude`) re-resolve unchanged because they match
-on `sourceFile`; (d) stamp the regenerated artefacts. **Two operator decisions block
-parts of this** — whether *"decoration comes later"* was meant to cover `features.py` +
-`form_digest` (§13 listed them under the decoration stack in error), and whether the
-inert `analysis/decoration/` + `analysis/interpret/` stack (~2,800 lines, reads the
-retired cleaning fork's deleted corpus) is revived over canonical or deleted.
+1. **The 229 unsegmented combined sources** — loaded and reported, never windowed on a guess:
+   markers segment only 48 movements, and 13 of the 94 combined files (9 WTC-II P&F) carry
+   neither marker nor silence gap. All 94 have split siblings, so no movement is missing;
+   revisit only when a movement exists ONLY inside such a file.
+2. **The 108 unidentified sources** — 50 BWV-Anh, 42 unnumbered, 7 Wq/H, 8 whose BWV has no
+   catalogue *work* row (541/545/706/897), 1 range-only. Fixable by operator alias rows, not
+   by inference.
+3. **Regenerate the remaining frozen artefacts** (#0201 steps 1+4, #0204) with corpus-provenance
+   stamps; `.note`/gesture regeneration last (`build_samples.py` / `build_mini.py` still carry
+   legacy SQL and repoint as part of this).
+4. **The §13 consumer repoint.** The provenance stamp + re-founded membership gate are built
+   (`analysis/io/provenance.py`, `analysis/io/membership.py`); `analysis/io/corpus_reader.py` +
+   `worksets.py` still join the legacy `vPiece`, which `canonical.db` does not expose (§12). Still
+   open, in order: (a) reader dispatch in `run.py`, `features.py`, `form_digest.py`,
+   `gesture_regions.py`, `build_samples.py`, `build_mini.py` — two lines each, since
+   `canonical_reader` already returns the harness's own `Piece`/`Row` types; (b) the canonical path
+   in `worksets.py`, where the dedup tiebreak becomes obsolete (`tEncoding.is_canonical = 1` already
+   picks one encoding per movement by the §6 quality vector); (c) re-derive the two explicit-id Bach
+   worksets (`bach_prelude`, `bach_concerto`) as BWV lists off `catalog`/`catalog_number` — their raw
+   ids are dead, whereas the two regex worksets (`bach_invention`, `wtc_prelude`) re-resolve unchanged;
+   (d) stamp the regenerated artefacts. **Two operator decisions block parts** — whether *"decoration
+   comes later"* was meant to cover `features.py` + `form_digest`, and whether the inert
+   `analysis/decoration/` + `analysis/interpret/` stack is revived over canonical or deleted.
 
 ## Shelved (tried hard, failed)
 
@@ -342,19 +233,12 @@ place in the spec; per-note fields + planner rules are the missing half).
 
 ## Notation output — MusicXML / LilyPond (BUILT 2026-07-03)
 
-Built to rung 4 of `docs/Tier4_Specs/notation_output.md` (which supersedes
-the old `musicxml_writer.md` and reactivates #0064's resolver design,
-consuming #0065's tempo helpers): `src/output/` — spelling letter layer over
-`spell_line`, beat-revealing tie/rest splitting, the A0–A5 staff-layout
-resolver with `check_layout` REJECT battery, MusicXML 4.0 backend (one
-braced part / two staves / divisions 96 / exact backup arithmetic) and the
-direct LilyPond backend (manual beams + stem beam counts, `!`/`?` glyphs,
-`\change Staff` cross-staff). Wired into `driver.compose` behind the opt-in
-`notation` flag (`compose.py --notation`); corpus paths byte-untouched by
-default. Both external oracles pass on all four in-scope genres (LilyPond
-2.24.4 compile, MuseScore 3 PDF export). Remaining named deferrals live in
-the spec's sections 12/14: reference-image diff battery, contracted-engraver
-sign-off, constant calibration by eye, phrase/cadence lyric lines.
+Built to rung 4 of `docs/Tier4_Specs/notation_output.md`: `src/output/` (spelling letter
+layer, beat-revealing tie/rest splitting, the A0–A5 staff-layout resolver with `check_layout`
+REJECT battery, MusicXML 4.0 + direct LilyPond backends), opt-in `compose.py --notation`, corpus
+paths byte-untouched by default; LilyPond 2.24.4 compile + MuseScore 3 PDF export both pass on the
+four in-scope genres. Remaining named deferrals live in the spec's §§12/14: reference-image diff
+battery, contracted-engraver sign-off, constant calibration by eye, phrase/cadence lyric lines.
 
 ## YAML editor commit-path defects (parked 2026-07-05, was finding #0109)
 
@@ -424,58 +308,6 @@ remainder is the voice-layout refactor:
   byte-identical. Operator chose FULL scope (all modules: figuration/periodic/episode/
   cadence/fortspinnung/scoring). Step 6 (the checker fix) is the one behavioural change.
   Still valid as voice-role-convention hygiene independent of the (dropped) held-inner.
-
-## Continue the elaboration-rhetoric redesign (2026-07-20) — applied dominants + tail
-
-The perpetual-motion fortspinnung was "terribly predictable" (operator). Three elaboration levers
-(docs/Tier5_Guides/elaboration_rhetoric.md) LANDED this session on the device_schedule spun texture,
-all cell-preserving, 2-voice, deterministic, over the shared render_spun_span second_voice hook:
-  L1 rhythmic developing-variation (figuration/spun_elaboration.bar_rhythm_cell: every 3rd bar the
-     figure AUGMENTS to an 8th-note relief bar; gated by FigurationSpec.elaborate);
-  L2 textural contrast (data-authored DeviceRecipe.figure_family in base_recipes.yaml: trade->
-     spun_dialogue, sequence->spun_parallel [parallel 6ths on the 8th grid], modulate->spun_suspension);
-  L3 harmonic enrichment via spun_suspension (held support leans prev pitch into a downbeat dissonance,
-     resolves down a step -- a re-struck 4-3/7-6 the dissonance checker credits).
-Two parallel investigations are cached in the session's workflow transcripts (textural-contrast +
-harmonic-enrichment); their corpus findings are summarised in the workflow/completed/ lever entries.
-
-REMAINING, in priority order:
-
-1. APPLIED DOMINANTS (corpus #1, the biggest missing colour). The corpus is decisive: a perpetual-
-   motion 2-voice fortspinnung enriches primarily by APPLIED (secondary) DOMINANTS -- sharpen the
-   approach into each descending-fifths target (raised 4th -> leading tone of the next chord, esp. the
-   dominant; plus a flat-7 V7-of-IV). The existing plan_harmonic_grid `tonicise_key_seams` /
-   _apply_seam_tonicisation machinery does NOT fit: it was built for the GAIT renderer (keys every
-   BAR to its slot's local_key) whereas the spun figure keys per-SPAN (spec.from_key); enabling it
-   threw a spelling clash ("note sits 5 semitones off"). NEEDED: a spun-texture-aware chromaticisation
-   of the descending-fifths SEQUENCE slots -- make each sequence chord an applied dominant of the next
-   (raise its third to a major/dominant quality via HarmonicSlot.raised_natural_pcs), threaded so the
-   spun figure spins the raised leading tone, the seat (_root_degree_in_frame uses root_pc, unchanged)
-   is unaffected, and spell_and_emit + the checker accept the chromatic chord tone. Read: planner/
-   harmonic_planner.py (plan_harmonic_grid), planner/harmonic_planner_dominant.py, theory/grid_harmony.py
-   (raised_natural_pcs consumption), common/domain_harmony.py (HarmonicSlot). Ground the exact
-   chromaticisation in bach.db BWV925/928/860 (the #4 and b7 accidentals). Ear-gated; blast radius =
-   figure spinning + speller + checker, so predict-then-one-compose per way_of_working.
-
-2. HELD-SUPPORT DISSONANT-FALLBACK WARNINGS (pre-existing quality item; candidate finding). The held
-   support (_ranked_support_positions in figuration_spun_cell) falls back to a DISSONANT chord tone
-   (rank 2) when no consonant one fits on its side of the figure -> the checker emits
-   unprepared_dissonance WARNINGS (wtc_prelude/spun_gesture has ~2/10 seeds; more via the spun_gesture/
-   spun_suspension modulate spans). "Fallback is a sin": widen the support seat or the figure rotation
-   so a consonant support always exists, or let the support move off the strong beat -- don't ship the
-   dissonant fallback. File a finding with a repro seed.
-
-3. SUSPENSIONS are currently MODEST -- they only fire in the sparse modulate (spun_suspension) spans and
-   only when the held tone happens to be dissonant + resolvable. Options: extend spun_suspension to the
-   descending-fifths SEQUENCE (the corpus's home for 4-3/7-6 chains) with a genuinely sustaining lower
-   voice; or make a real PREPARED chain (each resolution prepares the next). Ear-gated.
-
-4. Finding 0175 (spun figure seam register-leap, class 3) is still OPEN + operator-deferred; it is more
-   audible now that --bars makes long pieces routine.
-
-Audition reference: prelude_fortspinnung seed 1007 --bars 30 (C) is the running example; deliver the
-full bundle incl .brief per [[audition-presentation-rules-2026-07-15]]. Everything above is on the spun
-texture only -- wtc_prelude/prelude_arch is byte-unchanged (gated).
 
 ## Register trajectory keyed by ROLE, should be VOICE (operator todo, 2026-08-04)
 
