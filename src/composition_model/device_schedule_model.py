@@ -63,6 +63,7 @@ from device_schedule.device_isa import realise_device
 from planner.cadence_planner import plan_cadences
 from planner.cell_transforms import augment_cell, can_augment, can_diminish, diminish_cell
 from planner.climax_placement import climax_block, liquidation_block
+from planner.develop_schedule import plan_develop_runs
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_grammar import TONIC_CLOSE
 from planner.harmonic_planner import plan_harmonic_grid
@@ -86,6 +87,7 @@ from tracer import NULL_TRACER, Tracer
 # the sole length source above this floor (S1.2).
 _MIN_TOTAL_BARS: int = 8
 _CELL_RNG_SALT: int = 0xCE11        # the mined-cell stream (separate so the walk and cell don't collide)
+_DEVELOP_RNG_SALT: int = 0xDE7E     # the ground's develop-schedule stream (separate from cell/walk/relief)
 
 # The piece ends on the final V->I PERFECT AUTHENTIC CADENCE (operator ear 2026-07-15: the earlier
 # plagal IV->I "amen" tag after the PAC did not work and was removed). The shared cadence is the
@@ -243,10 +245,22 @@ class DeviceScheduleModel(CompositionModel):
                 block_cell = augment_cell(cell=probe)
             elif i == climax:
                 block_cell = diminish_cell(cell=probe)
+            recipe = recipes().device(dev)
+            # A carrier-swap GROUND draws a per-bar develop schedule so its figure VARIES across the
+            # span (arpeggiates / climbs / descends) instead of pinning to one mode -- the 32-bar
+            # ground was `state` for its whole length and read as "wriggles in place rather than
+            # sings" (Bob 2026-08-13). On its OWN salted stream, so it varies per seed without
+            # perturbing the cell, phrase or relief draws (A005). Directional devices keep the
+            # develop that is their identity; only the swap ground varies.
+            develop_plan: "tuple[str, ...] | None" = (
+                plan_develop_runs(bars=bars,
+                                  rng=random.Random(brief.seed + _DEVELOP_RNG_SALT + start))
+                if recipe.swap_period_bars is not None else None
+            )
             figurations.extend(realise_device(
-                recipe=recipes().device(dev), start_bar=start, bars=bars, key=key,
+                recipe=recipe, start_bar=start, bars=bars, key=key,
                 cell=block_cell, progression=body_roots[spent:spent + bars],
-                total_bars=total_bars,
+                total_bars=total_bars, develop_plan=develop_plan,
             ))
             spent += bars
         validate_figuration_invariants(

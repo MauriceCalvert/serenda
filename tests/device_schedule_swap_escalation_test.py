@@ -39,11 +39,14 @@ def check_the_swap_period_halves_once_at_the_piece_intensification():
     r = load_recipes()
     specs = realise_device(recipe=r.device("D.trade"), start_bar=2, bars=32, key="C",
                            cell=_cell(), progression=_progression(32), total_bars=_TOTAL)
-    periods = [(s.start_bar, s.bars) for s in specs]
-    assert all(n == 2 for b, n in periods if b < 26), f"before the press the period is 2: {periods}"
-    assert all(n == 1 for b, n in periods if b > 26), f"after the press the period is 1: {periods}"
-    changes = sum(1 for a, b in zip(specs, specs[1:]) if a.bars != b.bars)
-    assert changes == 1, f"the period must change exactly once, got {changes}: {periods}"
+    # The SOPRANO turn is the exchange period (the bass turn is its asymmetric `_bass_led_bars`,
+    # a fixed 1 here, section 5.17); the escalation HALVES the soprano turn 2 -> 1 at the press.
+    soprano = [(s.start_bar, s.bars) for s in specs if s.lead_role == "soprano"]
+    assert all(n == 2 for b, n in soprano if b < 26), f"before the press the soprano turn is 2: {soprano}"
+    assert all(n == 1 for b, n in soprano if b > 26), f"after the press the soprano turn is 1: {soprano}"
+    sop_bars = [n for _b, n in soprano]
+    changes = sum(1 for a, b in zip(sop_bars, sop_bars[1:]) if a != b)
+    assert changes == 1, f"the soprano period must change exactly once, got {changes}: {soprano}"
     roles = [s.lead_role for s in specs]
     assert all(a != b for a, b in zip(roles, roles[1:])), (
         f"the carrier must still alternate across the escalation, got {roles}")
@@ -58,5 +61,9 @@ def check_a_device_with_no_escalation_keeps_one_period():
     flat = replace(r.device("D.trade"), swap_halves_at=None)
     specs = realise_device(recipe=flat, start_bar=2, bars=32, key="C",
                            cell=_cell(), progression=_progression(32), total_bars=_TOTAL)
-    assert {s.bars for s in specs} == {2}, (
-        f"with no escalation every exchange is the nominal 2 bars, got {[s.bars for s in specs]}")
+    # No escalation: the period is fixed for the whole block -- a soprano turn of the nominal 2, a
+    # bass turn of its asymmetric 1 (section 5.17), and never any other value.
+    assert {s.bars for s in specs if s.lead_role == "soprano"} == {2}, (
+        f"with no escalation every soprano turn is the nominal 2, got {[s.bars for s in specs]}")
+    assert {s.bars for s in specs if s.lead_role == "bass"} == {1}, (
+        f"the bass turn is a fixed asymmetric 1, got {[s.bars for s in specs]}")

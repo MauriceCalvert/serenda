@@ -59,11 +59,13 @@ _PEDAL_FAMILY: str = "pedal"
 # whole body gives that by construction rather than by phase arithmetic.
 # develop mode -> the FigurationSpec.spun_develop value ("state" rotates in place -> None).
 _SPUN_DEVELOP: dict[str, "str | None"] = {"state": None, "descend": "descend", "ascend": "ascend"}
-# operator ear 2026-07-15: a monotonic develop rosalia running past this many bars reads as
-# monotony ("6 bars descending is too much; alternate material after 3 descending bars"). A develop
-# span breaks into <= this-long runs, alternating the develop direction with an in-place rotation
-# (state) while the descending-fifths harmony CONTINUES via the shared cursor.
-_MAX_DEVELOP_RUN: int = 3
+# The `_MAX_DEVELOP_RUN = 3` cap is RETIRED (operator ruling 2026-08-13). It chopped a develop
+# rosalia into <=3-bar runs, forcing an in-place `state` bar after every three of travel, on the
+# reading that "6 bars descending is too much". The real rule is narrower: Bach never writes three
+# consecutive IDENTICAL bars, and a marching rosalia never repeats a bar -- so travel has no length
+# at which it is wrong, and the cap forbade the very fortspinnung it was meant to serve. The
+# no-3-identical guard now lives where it belongs, in the DEVELOP SCHEDULE draw
+# (planner.develop_schedule, state runs capped at two), and a develop span here runs uncapped.
 
 
 def press_bar(*, recipe: DeviceRecipe, total_bars: int) -> "int | None":
@@ -82,6 +84,7 @@ def press_bar(*, recipe: DeviceRecipe, total_bars: int) -> "int | None":
 def realise_device(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
+    develop_plan: "tuple[str, ...] | None" = None,
 ) -> list[FigurationSpec]:
     """One device -> its complete, distinct realisation (1+ figuration spans).
 
@@ -92,7 +95,13 @@ def realise_device(
     *total_bars* is the PIECE's length, and it is here for one reason: the carrier-swap escalation
     is a property of the piece's shape, not of a block's, so the device must be able to place the
     piece's intensification (`press_bar`). It is handed in rather than derived -- a device knows
-    only its own span."""
+    only its own span.
+
+    *develop_plan* is a per-bar develop schedule (`state`/`descend`/`ascend`, one per bar) the
+    planner draws for a CARRIER-SWAP ground so its figure varies across the span instead of pinning
+    to one mode (planner.develop_schedule; operator ruling 2026-08-13). None -> the device's own
+    recipe develop for every bar (the directional devices keep their defining mode; a flat plan is
+    byte-identical to the un-planned ground)."""
     assert len(progression) == bars, (
         f"device {recipe.name!r} at bar {start_bar} was handed {len(progression)} root degrees for "
         f"{bars} bars. The piece-level plan (planner.harmonic_grammar) must be sliced exactly to "
@@ -109,25 +118,30 @@ def realise_device(
         f"cadence planner's job, not the figuration body). Fix the recipe or the tiling."
     )
     return policy(recipe=recipe, start_bar=start_bar, bars=bars, key=key, cell=cell,
-                  progression=progression, total_bars=total_bars)
+                  progression=progression, total_bars=total_bars, develop_plan=develop_plan)
 
 
 def _spin(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
+    develop_plan: "tuple[str, ...] | None",
 ) -> list[FigurationSpec]:
     """Spin the invariant cell. A trade (swap_period_bars set) hands the figure between the voices
-    every swap period, halving that period once at the piece's intensification if the recipe asks;
-    a develop rosalia (descend/ascend) breaks its monotonic run at _MAX_DEVELOP_RUN bars, then
-    rotates in place while the harmony walks on; a plain state spin runs one carrier for the whole
-    span."""
-    develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
+    every swap period, halving that period once at the piece's intensification if the recipe asks,
+    AND develops per the ground's per-bar develop schedule (develop_plan); a develop rosalia
+    (descend/ascend) marches the whole span (the cap is retired, 2026-08-13); a plain state spin
+    runs one carrier for the whole span."""
     family: str = recipe.figure_family or _SPUN   # the device's spin texture (A003), default dialogue
     if recipe.swap_period_bars is not None:
+        modes: tuple[str, ...] = develop_plan if develop_plan is not None else (recipe.develop,) * bars
+        assert len(modes) == bars, (
+            f"trade develop schedule is {len(modes)} modes for {bars} bars at {start_bar}")
+        develops: tuple["str | None", ...] = tuple(_SPUN_DEVELOP[m] for m in modes)
         return _trade_specs(start_bar=start_bar, bars=bars, key=key, cell=cell,
-                            progression=progression, develop=develop,
+                            progression=progression, develops=develops,
                             swap=recipe.swap_period_bars, family=family,
                             halve_from=press_bar(recipe=recipe, total_bars=total_bars))
+    develop: "str | None" = _SPUN_DEVELOP[recipe.develop]
     if develop is None:
         return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
                            progression=progression, role="soprano", develop=None, family=family)]
@@ -135,12 +149,38 @@ def _spin(
                           progression=progression, develop=develop, family=family)
 
 
+def _swap_roles(
+    *, bars: int, swap: int, start_bar: int, halve_from: "int | None",
+) -> list[str]:
+    """The per-bar LEAD ROLE across a carrier swap -- 'soprano'/'bass', alternating every turn, the
+    period halving once from *halve_from*, the bass turn asymmetric (`_bass_led_bars`). This is the
+    swap schedule ALONE; the develop schedule is orthogonal (which voice carries vs how the figure
+    moves) and coalesced against it in `_trade_specs`."""
+    roles: list[str] = []
+    bar, remaining, role = start_bar, bars, "soprano"
+    while remaining > 0:
+        period: int = (swap if halve_from is None or bar < halve_from
+                       else max(1, swap // 2))
+        turn: int = period if role == "soprano" else _bass_led_bars(period=period)
+        chunk: int = min(turn, remaining)
+        roles.extend([role] * chunk)
+        bar += chunk
+        remaining -= chunk
+        role = "bass" if role == "soprano" else "soprano"
+    return roles
+
+
 def _trade_specs(
     *, start_bar: int, bars: int, key: str, cell: GestureCell, progression: tuple[int, ...],
-    develop: "str | None", swap: int, family: str, halve_from: "int | None" = None,
+    develops: tuple["str | None", ...], swap: int, family: str, halve_from: "int | None" = None,
 ) -> list[FigurationSpec]:
     """The carrier-swap: hand the figure between the voices every *swap* bars (lead_role
-    alternates soprano/bass), so both voices take turns running the cell -- the invention dialogue.
+    alternates soprano/bass), so both voices take turns running the cell -- the invention dialogue,
+    AND develop per the ground's per-bar schedule *develops* (state/descend/ascend). A spec is
+    emitted per maximal run of constant (role, develop): the swap says WHICH voice, the develop
+    schedule says HOW it moves, and they change on their own boundaries. With a FLAT develop
+    schedule (every bar the same mode -- e.g. the un-planned ground, or any caller not passing a
+    plan) the (role, develop) runs are exactly the per-role swap chunks, byte for byte.
     Each sub-span takes its own slice of the device's progression, so the harmony walks straight
     through the swap instead of restarting at it.
 
@@ -170,20 +210,20 @@ def _trade_specs(
     Measured after the change: 13 of 65, so the coincidence survives only as a coincidence
     (section 5.24). The asymmetric period is ``swap + _bass_led_bars(swap)``, and the peer's cycle
     is seven; coprime, so the pair recurs every 21 bars instead of every 4."""
+    assert len(develops) == bars, (
+        f"trade develop schedule is {len(develops)} for {bars} bars at {start_bar}")
+    roles: list[str] = _swap_roles(bars=bars, swap=swap, start_bar=start_bar, halve_from=halve_from)
     out: list[FigurationSpec] = []
-    bar, remaining, role = start_bar, bars, "soprano"
-    while remaining > 0:
-        period: int = (swap if halve_from is None or bar < halve_from
-                       else max(1, swap // 2))
-        turn: int = period if role == "soprano" else _bass_led_bars(period=period)
-        chunk: int = min(turn, remaining)
-        spent: int = bar - start_bar
-        out.append(_spun_spec(start_bar=bar, bars=chunk, key=key, cell=cell,
-                              progression=progression[spent:spent + chunk],
-                              role=role, develop=develop, family=family))
-        bar += chunk
-        remaining -= chunk
-        role = "bass" if role == "soprano" else "soprano"
+    b: int = 0
+    while b < bars:
+        role, dev = roles[b], develops[b]
+        run: int = 1
+        while b + run < bars and roles[b + run] == role and develops[b + run] == dev:
+            run += 1
+        out.append(_spun_spec(start_bar=start_bar + b, bars=run, key=key, cell=cell,
+                              progression=progression[b:b + run],
+                              role=role, develop=dev, family=family))
+        b += run
     return out
 
 
@@ -223,33 +263,13 @@ def _develop_specs(
     *, start_bar: int, bars: int, key: str, cell: GestureCell, progression: tuple[int, ...],
     develop: str, family: str,
 ) -> list[FigurationSpec]:
-    """A develop rosalia with its monotonic run capped (operator ear 2026-07-15). The first
-    <=_MAX_DEVELOP_RUN-bar chunk develops (descend/ascend); the next rotates in place (state) while
-    the harmony WALKS ON through its own slice; and so on -- so no single direction runs past
-    _MAX_DEVELOP_RUN bars. The harmony is continuous across every chunk (the slices abut), so the
-    develop chunking never restarts the progression."""
-    out: list[FigurationSpec] = []
-    bar: int = start_bar
-    for i, n in enumerate(_chunk_sizes(bars)):
-        mode: "str | None" = develop if i % 2 == 0 else None
-        spent: int = bar - start_bar
-        out.append(_spun_spec(start_bar=bar, bars=n, key=key, cell=cell,
-                              progression=progression[spent:spent + n],
-                              role="soprano", develop=mode, family=family))
-        bar += n
-    return out
-
-
-def _chunk_sizes(bars: int) -> list[int]:
-    """Greedy chunk sizes, each at most _MAX_DEVELOP_RUN, tiling *bars* (6 -> [3, 3], 4 -> [3, 1],
-    3 -> [3]) -- so a develop span alternates develop/state in <=3-bar runs."""
-    sizes: list[int] = []
-    remaining: int = bars
-    while remaining > 0:
-        n: int = min(_MAX_DEVELOP_RUN, remaining)
-        sizes.append(n)
-        remaining -= n
-    return sizes
+    """A develop rosalia over the WHOLE span -- one spec, the figure marching (descend/ascend)
+    every bar. The retired `_MAX_DEVELOP_RUN` cap chopped this into <=3-bar develop/state runs
+    (operator ruling 2026-08-13: travel is unrestricted, a marching line has no length at which it
+    is wrong). The harmony walks through it via the progression slice, one degree per bar, and the
+    rosalia re-seats to the chord every barline (spun_rosalia), so nothing runs off the frame."""
+    return [_spun_spec(start_bar=start_bar, bars=bars, key=key, cell=cell,
+                       progression=progression, role="soprano", develop=develop, family=family)]
 
 
 def _spun_spec(
@@ -267,12 +287,15 @@ def _spun_spec(
 def _pedal(
     *, recipe: DeviceRecipe, start_bar: int, bars: int, key: str,
     cell: GestureCell, progression: tuple[int, ...], total_bars: int,
+    develop_plan: "tuple[str, ...] | None" = None,
 ) -> list[FigurationSpec]:
     """A held pedal: the bass sustains ``harmony.degree`` while the arpeggio figure moves above
     it over the planned progression -- a dominant prolongation, the gather into the close.
 
     ``total_bars`` is taken for the shared policy contract and not consumed: only the carrier swap
-    escalates, and a pedal has no exchange period to halve."""
+    escalates, and a pedal has no exchange period to halve. ``develop_plan`` is likewise for the
+    shared policy contract -- a pedal's figure is the arpeggio, not the spun cell, so it has no
+    develop mode to schedule."""
     degree: int = recipe.harmony.degree if recipe.harmony.degree is not None else 1
     return [FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,

@@ -134,7 +134,11 @@ def check_trade_swaps_lead_role():
     specs = realise_device(recipe=r.device("D.trade"), start_bar=1, bars=4, key="C",
                            cell=_cell(), progression=_progression(4), total_bars=_TOTAL)
     roles = [s.lead_role for s in specs]
-    assert roles == ["soprano", "bass"], f"trade must alternate the carrier every 2 bars, got {roles}"
+    # The carrier ALTERNATES, soprano first. The turns are asymmetric -- a soprano turn is the
+    # mined period (2), a bass turn `_bass_led_bars` of it (1), section 5.17 -- so a 4-bar block is
+    # S(2) B(1) S(1), not two equal turns; the invariant under test is the alternation.
+    assert roles[0] == "soprano" and all(a != b for a, b in zip(roles, roles[1:])), (
+        f"the trade must hand the carrier between the voices, soprano first, got {roles}")
 
 
 def check_pedal_realises_pedal_family_on_the_degree():

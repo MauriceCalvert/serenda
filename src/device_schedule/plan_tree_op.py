@@ -17,38 +17,42 @@ def _cell_sig(specs: tuple[FigurationSpec, ...]) -> str:
 
 def _op_sequence(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:
     if recipe.swap_period_bars:
-        return f"{_cell_sig(specs)}  develop=state  swap {_swap_runs(specs)}"
+        return (f"{_cell_sig(specs)}  swap {_role_runs(specs)}  "
+                f"develop {_develop_runs(specs)}")
     runs: str = _develop_runs(specs) if specs else recipe.develop
     tag: str = " (rosalia)" if recipe.develop in ("descend", "ascend") else ""
     return f"{_cell_sig(specs)}  develop={runs}{tag}"
 
 
-def _swap_runs(specs) -> str:
-    """The exchange periods the block actually ran and how many exchanges each got, e.g.
-    ``every 2 bars x12, then every 1 x9``.
-
-    Read off the realised spans, not the recipe's nominal `swap_period_bars` (D003: the trace says
-    what the executor DID). The period HALVES once at the piece's intensification, and that halving
-    is the block's one structural event, so a line naming only the nominal period would hide it.
-    The COUNTS are what keep the line honest: a block whose last exchange is a short remainder
-    shows as `x1` rather than posing as a second escalation."""
+def _bar_runs(specs, *, label) -> str:
+    """Consecutive bars sharing a *label*, e.g. ``S x2, B x1, S x2``: coalesce the realised spans
+    by whatever *label* reads off each, summing bars (D003: the trace says what the executor DID,
+    read off the spans, not the recipe's nominal knob)."""
     if not specs:
         return "-"
-    groups: list[list[int]] = []
+    groups: list[list] = []
     for s in specs:
-        if groups and groups[-1][0] == s.bars:
-            groups[-1][1] += 1
+        lab = label(s)
+        if groups and groups[-1][0] == lab:
+            groups[-1][1] += s.bars
         else:
-            groups.append([s.bars, 1])
-    head: str = f"every {groups[0][0]} bars x{groups[0][1]}"
-    return ", ".join([head] + [f"then every {n} x{k}" for n, k in groups[1:]])
+            groups.append([lab, s.bars])
+    return ", ".join(f"{lab} x{n}" for lab, n in groups)
+
+
+def _role_runs(specs) -> str:
+    """The CARRIER exchange: consecutive bars per lead role (``S`` soprano, ``B`` bass), e.g.
+    ``S x2, B x1, S x2``. The role turns ARE the swap -- and a turn shrinking (``S x2`` -> ``S x1``)
+    is the piece's one structural escalation, the period halving, shown by what ran rather than by
+    a nominal period, now that a turn may be split across develop runs."""
+    return _bar_runs(specs, label=lambda s: "S" if s.lead_role == "soprano" else "B")
 
 
 def _develop_runs(specs) -> str:
-    """The per-chunk develop summary, e.g. ``descend x3 then state x3`` -- honest about the
-    monotonic-run cap (device_isa._develop_specs breaks a long rosalia), not the recipe's nominal
-    single mode (D003: the trace reflects what the executor did, per chunk)."""
-    return " then ".join(f"{s.spun_develop or 'state'} x{s.bars}" for s in specs)
+    """The DEVELOP profile: consecutive bars per mode, e.g. ``descend x3, state x2, ascend x4`` --
+    how the figure MOVED across the span (the ground's per-bar develop schedule,
+    planner.develop_schedule), read off the realised spans (D003)."""
+    return _bar_runs(specs, label=lambda s: s.spun_develop or "state")
 
 
 def _op_modulate(*, recipe: DeviceRecipe, specs, from_key: str, to_key: str) -> str:

@@ -576,14 +576,18 @@ fix the first ask surfaced. All within the frozen interfaces; the round-trip gat
   family and the span mine's `reserved_bars` are all gone; the piece opens on the walk's first
   device and every non-cadence bar belongs to a walked device.
 
-- **Descent-break (S4 spin policy).** "6 bars descending in a row is too much; alternate material
-  after 3 descending bars (continuing E,A,D)." The spin policy caps a monotonic develop rosalia at
-  `_MAX_DEVELOP_RUN` (=3) bars: `device_isa._develop_specs` breaks a >3-bar descend/ascend span into
-  <=3-bar chunks alternating the develop direction with an in-place rotation (`state`), the
-  descending-fifths **cursor continuing across every chunk** (so a 6-bar `sequence.down` renders
-  `descend x3` on C-F-B then `state x3` on E-A-D). The bass fifths are unchanged, so the round-trip
-  still recovers `sequence.down`. The trace op line reflects the per-chunk develop honestly
-  (`develop=descend x3 then state x3`, D003).
+- **Develop travel (S4 spin policy).** The `_MAX_DEVELOP_RUN` (=3) cap is **RETIRED** (operator
+  ruling 2026-08-13; planner_authority.md §12). It read "6 bars descending is too much" as a length
+  cap and chopped a develop rosalia into ≤3-bar develop/state runs — but the real rule is narrower
+  (Bach never writes three IDENTICAL bars, and a marching bar never repeats), so the cap forbade the
+  very fortspinnung it meant to serve. `device_isa._develop_specs` now emits ONE unbroken spec that
+  marches the whole span. The no-three-identical guard moved to where it belongs — the DEVELOP
+  SCHEDULE draw (`planner.develop_schedule`), which caps `state` runs at two. A carrier-swap GROUND
+  (`D.trade`) now draws a per-bar develop schedule (`realise_device(develop_plan=…)`) so its figure
+  arpeggiates, climbs and descends across its span instead of pinning to `state`; `_trade_specs`
+  emits a spec per maximal `(lead role, develop)` run, and a flat schedule is byte-identical to the
+  un-planned per-role swap turns. The trace op line reports the swap turns and the develop profile
+  honestly (`swap S x2, B x1, … develop descend x5, state x1, ascend x2, …`, D003).
 
 - **Peer sustain (spun_dialogue, `figuration_spun_peer.spin_bar_peer`).** "Bar-2 bass crotchets too
   short, too much breath -- make them dotted?" The peer note formerly capped at an 8th, leaving the

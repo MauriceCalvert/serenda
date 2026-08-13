@@ -23,6 +23,7 @@ from common.domain import FigurationSpec, HarmonicSlot
 from realizer.spun_cell import (
     RawNote,
     chord_snap_offsets,
+    figure_opening_offset,
     rotation_anchors,
     spin_bar_figure,
 )
@@ -78,8 +79,16 @@ def _bar_fig_notes(
                 if spec.elaborate else cell)
     rosalia = _ROSALIA.get(spec.spun_develop)
     if rosalia is not None:
+        # The rosalia OPENS on the same chord tone the state rotation does -- the third for an upper
+        # figure, the root for the bass (`figure_opening_offset`) -- not the bare seated root. Opening
+        # on the root made every develop bar's upper figure state the root (the bare octave
+        # `_UPPER_FIGURE_OPENING` forbids), and on a diminished chord the cell then marched into the
+        # b5 (the 'turkish' bar 6, planner_authority.md S12.6). The register lift already sits
+        # `fig_base` where the march wants it; this only fixes which chord tone the first note is.
         return rosalia(
-            cell=bar_cell, start_anchor=fig_base, bar_start=bar_start, bar_end=bar_end,
+            cell=bar_cell,
+            start_anchor=fig_base + figure_opening_offset(figure_is_bass=figure_is_bass),
+            bar_start=bar_start, bar_end=bar_end,
             pos_midi=pos_midi, up_reach=up, down_reach=down,
             inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
         )

@@ -1,70 +1,96 @@
-"""Descent-break unit tests (operator ear 2026-07-15; device_schedule_executor.md S14).
+"""device_isa: the develop rosalia is UNCAPPED, and a carrier-swap ground develops per a per-bar
+schedule (operator ruling 2026-08-13; planner_authority.md S12). The `_MAX_DEVELOP_RUN = 3` cap is
+RETIRED -- it chopped a rosalia into <=3-bar develop/state runs, forbidding the very fortspinnung
+it was meant to serve. A marching line has no length at which it is wrong; the one real rule (no
+three IDENTICAL bars) now lives in the develop-schedule draw, not here.
 
-A develop rosalia must not run monotonic past _MAX_DEVELOP_RUN bars ("6 bars descending in a row
-is too much; alternate material after 3"). It breaks into <=3-bar chunks alternating develop/state,
-the harmony CONTINUING across every chunk ("continuing E,A,D"). Positive: the break shape + the
-harmonic continuity. Negative: no develop chunk spans the whole long run.
-
-The continuity used to come from a shared descending-fifths CURSOR that each chunk advanced. That
-cursor is gone (harmonic_grammar_campaign step 3 -- it was measured at a fifth on 1.000 of this
-path's barlines): the body's roots are planned once and each device is handed its slice, so a
-chunk SPENDS its share of that slice. The property under test is unchanged -- the chunks must not
-share harmony and must abut without restarting -- only its mechanism moved.
+A carrier-swap ground develops per the planner's per-bar schedule: a spec is emitted per maximal
+run of constant (lead role, develop mode) -- the swap says WHICH voice carries, the develop says
+HOW the figure moves, and they are orthogonal. A FLAT schedule (every bar one mode) reproduces the
+per-role swap turns byte for byte, which is what keeps the un-planned ground and every non-develop
+caller unchanged.
 """
 from fractions import Fraction
+from itertools import groupby
 
 from common.domain import GestureCell
-from device_schedule.device_isa import (_MAX_DEVELOP_RUN, _SPUN, _chunk_sizes,
-                                        _develop_specs)
+from device_schedule.device_isa import (
+    _SPUN,
+    _develop_specs,
+    _swap_roles,
+    _trade_specs,
+)
 
 _CELL = GestureCell(intervals=(2, -3), durations=(Fraction(1, 16),) * 3)
-# A six-bar slice of a planned walk, standing in for whatever the piece-level grammar produced.
-# Deliberately NOT a fifths cycle: the chunking must be indifferent to what the harmony says.
+# A planned slice standing in for whatever the piece-level grammar produced. Deliberately NOT a
+# fifths cycle: the ISA is indifferent to what the harmony says, it only SPENDS its slice.
 _WALK: tuple[int, ...] = (1, 2, 6, 4, 5, 1)
 
 
-def check_chunk_sizes_cap_at_max_run():
-    assert _chunk_sizes(6) == [3, 3]
-    assert _chunk_sizes(4) == [3, 1]
-    assert _chunk_sizes(3) == [3]
-    assert _chunk_sizes(7) == [3, 3, 1]
-    assert all(n <= _MAX_DEVELOP_RUN for b in range(1, 10) for n in _chunk_sizes(b)), \
-        "no chunk may exceed the monotonic-run cap"
-
-
-def check_long_descend_alternates_develop_and_state():
+def check_a_develop_span_is_ONE_unbroken_run() -> None:
+    """THE REJECT FIXTURE for the retired cap. A 6-bar descend is one spec marching all 6 bars --
+    the capped code split it into descend(3) then state(3); this must not, and travel is free to
+    run the whole span."""
     specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, progression=_WALK,
                            develop="descend", family=_SPUN)
-    assert [s.spun_develop for s in specs] == ["descend", None], \
-        "a 6-bar descend must break into descend(3) then state(3)"
-    assert [s.bars for s in specs] == [3, 3]
-    assert all(s.lead_role == "soprano" for s in specs)
+    assert len(specs) == 1, f"a develop span must be one unbroken run, got {len(specs)} specs"
+    assert specs[0].spun_develop == "descend" and specs[0].bars == 6
+    assert specs[0].progression == _WALK, "the whole planned slice runs through the one span"
+    assert specs[0].lead_role == "soprano"
 
 
-def check_break_is_not_one_monotonic_run():
-    # the falsifier for '6 bars descending in a row': no develop chunk spans the whole span.
-    specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, progression=_WALK,
-                           develop="descend", family=_SPUN)
-    develop_runs = [s.bars for s in specs if s.spun_develop is not None]
-    assert develop_runs and max(develop_runs) <= _MAX_DEVELOP_RUN, \
-        f"a develop run must not exceed {_MAX_DEVELOP_RUN} bars, got {develop_runs}"
+def check_a_FLAT_trade_is_exactly_the_per_role_swap_turns() -> None:
+    """A trade with a flat develop schedule (every bar state -> develop None) coalesces to exactly
+    the per-role swap turns: the byte-identity that keeps the un-planned ground and every caller not
+    passing a plan unchanged."""
+    bars = 8
+    develops: tuple[None, ...] = (None,) * bars
+    roles = _swap_roles(bars=bars, swap=2, start_bar=1, halve_from=None)
+    specs = _trade_specs(start_bar=1, bars=bars, key="C", cell=_CELL,
+                         progression=tuple(range(bars)), develops=develops, swap=2,
+                         family=_SPUN, halve_from=None)
+    role_runs = [(k, len(list(g))) for k, g in groupby(roles)]
+    assert [(s.lead_role, s.bars) for s in specs] == role_runs, (
+        f"a flat trade must emit exactly the per-role turns {role_runs}, got "
+        f"{[(s.lead_role, s.bars) for s in specs]}")
+    assert all(s.spun_develop is None for s in specs), "a flat state trade develops nowhere"
 
 
-def check_harmony_continues_across_the_break():
-    """The harmony CONTINUES through the state chunk ('continuing E,A,D'): the two chunks take
-    consecutive, abutting slices of the planned walk, so the break never restarts the progression.
+def check_a_VARIED_trade_splits_a_role_turn_at_a_develop_change() -> None:
+    """A varied develop schedule cuts a spec at every (role, develop) boundary -- within one
+    soprano turn the figure may change mode -- while still tiling the span once and honouring the
+    schedule bar by bar."""
+    bars = 6
+    develops = ("descend", "descend", None, None, "ascend", "ascend")   # varies inside each turn
+    specs = _trade_specs(start_bar=1, bars=bars, key="C", cell=_CELL,
+                         progression=tuple(range(bars)), develops=develops, swap=3,
+                         family=_SPUN, halve_from=None)
+    covered = [b for s in specs for b in range(s.start_bar, s.start_bar + s.bars)]
+    assert covered == list(range(1, bars + 1)), f"specs must tile the span once, got {covered}"
+    per_bar = [s.spun_develop for s in specs for _ in range(s.bars)]
+    assert per_bar == list(develops), (
+        f"the develop schedule must be honoured bar by bar; got {per_bar}")
 
-    Falsifiable three ways -- sharing harmony between the chunks, dropping a bar at the seam, or
-    re-deriving a fresh progression per chunk all fail the concatenation assert."""
-    specs = _develop_specs(start_bar=1, bars=6, key="C", cell=_CELL, progression=_WALK,
-                           develop="descend", family=_SPUN)
-    assert specs[0].progression != specs[1].progression, "the chunks must not share harmony"
-    assert specs[0].progression + specs[1].progression == _WALK, \
-        "the planned slice must run continuously across the break, losing no bar"
+
+def check_the_trade_progression_runs_continuously_across_the_splits() -> None:
+    """However the (role, develop) splits fall, the specs take consecutive abutting slices of the
+    device's progression -- the harmony walks straight through, losing no bar and restarting
+    nowhere. Falsifiable against a split that drops a bar or re-slices from zero."""
+    bars = 6
+    develops = ("descend", None, "ascend", "ascend", None, "descend")
+    prog = (1, 4, 5, 6, 2, 3)
+    specs = _trade_specs(start_bar=1, bars=bars, key="C", cell=_CELL,
+                         progression=prog, develops=develops, swap=2,
+                         family=_SPUN, halve_from=None)
+    stitched: tuple[int, ...] = tuple(d for s in specs for d in s.progression)
+    assert stitched == prog, f"the slices must stitch back to the whole progression, got {stitched}"
 
 
-def check_short_develop_is_a_single_unbroken_chunk():
-    # <= _MAX_DEVELOP_RUN bars: no split, one develop spec (short spans unchanged).
-    specs = _develop_specs(start_bar=1, bars=3, key="C", cell=_CELL, progression=_WALK[:3],
-                           develop="descend", family=_SPUN)
-    assert len(specs) == 1 and specs[0].spun_develop == "descend" and specs[0].bars == 3
+def check_the_swap_period_halves_at_the_escalation() -> None:
+    """`_swap_roles` still escalates: from `halve_from` on, the soprano turn halves (the piece's
+    one structural press). Before the boundary the turn is the mined period; after, half of it."""
+    roles = _swap_roles(bars=12, swap=2, start_bar=1, halve_from=7)
+    runs_before = [len(list(g)) for k, g in groupby(roles[:6]) if k == "soprano"]
+    runs_after = [len(list(g)) for k, g in groupby(roles[6:]) if k == "soprano"]
+    assert max(runs_before) == 2, f"before the escalation the soprano turn is the period 2, got {runs_before}"
+    assert max(runs_after) == 1, f"after it the turn has halved to 1, got {runs_after}"

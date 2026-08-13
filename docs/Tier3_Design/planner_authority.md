@@ -1689,3 +1689,114 @@ was option (a)'s or the lowest-yield cell's. With a dense cell drawn, seed 1000'
 is *"inside Bach on every comparable measure"* — `harmonic_change` and `harmonic_vocabulary` did NOT
 leave the band. So the stasis §11.10c saw does not compound under the denser draw at the measurement
 level; the perceptual call remains Bob's.
+
+## 12 · THE DEVELOP-SCHEDULE UNIT — giving the carrier-swap ground travel (2026-08-13)
+
+The density unit put `notes_per_bar` in band, so the prelude went to Bob for the first time since
+the three §11.7c units. **Bob failed it: NO, not fit to hear** — *"a wall of sixteenths that
+wriggles in place rather than sings… motion without travel."* Chaz traced it: the walk assigns
+`D.trade develop=state` across **b2–33 — 32 of 40 bars** (the mined 32-bar carrier-swap GROUND,
+`preludes.yaml span_bars`), and `state` rotates the cell in place, so the figure's structural
+skeleton pivots on a static register for 80% of the piece; the only spans that travel (`D.sequence`
+rosalias) run three bars near the close.
+
+### 12.1 The recon — three modes, and `state` is not the villain
+
+`develop` (device_isa.DEVELOP_MODES) has three values, and they are three KINDS of development, not
+development-vs-none: **`state`** rotates the cell in place on the bar's own chord (arpeggiation —
+right over a *moving* harmony, identical only over a *static* one); **`descend`/`ascend`** march the
+figure a diatonic step per statement (a rosalia, spun_rosalia.py), which also ARTICULATES (an agogic
+lean off the solid-16th ribbon). The fault at seed 1000 was not `state` itself but the ground being
+**pinned** to one mode for 32 bars. The fix is to let the ground draw from all three so the figure
+arpeggiates, climbs and descends across its span.
+
+### 12.2 The two operator rulings that shape the draw, and nothing else does
+
+- **Travel is UNRESTRICTED (2026-08-13).** A marching run has no length at which it is wrong — a
+  travelling line is the whole of fortspinnung, and the rosalia re-seats to the chord every barline
+  so it never runs off the instrument. The retired `_MAX_DEVELOP_RUN = 3` cap — which chopped a
+  rosalia into ≤3-bar develop/state runs — was a misread of the real rule and **forbade the very
+  fortspinnung it meant to serve.** It is removed; a develop span now marches its whole length.
+- **NO three identical consecutive bars** — the one thing Bach never does, and the real content of
+  the 2026-07-15 complaint the cap mis-implemented. Only `state` over a static harmony can go
+  identical, so **`state` runs cap at two** (a marching bar never repeats). That guarantees the rule
+  by construction, in the DRAW (`planner.develop_schedule`), without reading the harmony.
+
+One register fact, not a musical restriction: a `descend` bar opens its figure +12 and an `ascend`
+bar −12 (`figure_register_trajectory._DEVELOP_HOME_LIFT`), so opposite travels seamed together would
+leap the register two octaves. A **state pivot separates opposite travels** — which is also how a
+sequence reverses direction — capping the register seam at one octave.
+
+### 12.3 The mechanism — a drawn contour, and the arch is UNLOCKED not built
+
+`plan_develop_runs(bars, rng)` (planner, A005, its own salt so it perturbs no other draw) draws a
+per-bar develop schedule as runs — travel (2–5 bars) alternating with a state pivot (1–2). It is a
+seeded draw, **not locked to the harmony's own up/down**: the figure is harmonically correct
+regardless because it always seats to the chord, so the develop only adds directional life, and
+contrary motion against the bass is Bachian. `realise_device` takes an optional per-bar
+`develop_plan`; the trade path (`_trade_specs`) emits a spec per maximal run of constant
+**(lead role, develop)** — swap and develop are orthogonal (which voice carries × how it moves) — and
+a FLAT plan reproduces the per-role swap turns byte for byte, so every non-trade caller is unchanged.
+Only the prelude's `D.trade` draws a plan; directional devices keep the develop that is their
+identity.
+
+**The arch is not built here; it is unlocked.** The register trajectory already opens `descend` high
+and `ascend` low, so the moment the ground's develop varies, the figure's register rises and falls on
+its own.
+
+### 12.4 THE RESULT — Bob flips NO → YES, and names the fix
+
+One compose, prelude/C/1000, against the density-unit tip. Composes clean (faults 30 → 27, notes
+344 → 795 unchanged from the density unit). The trace shows the ground develop as
+`state×2, descend×5, state×1, ascend×2, state×1, ascend×2, state×1, descend×3, state×2, descend×4,
+state×1, ascend×4, state×2, descend×2` — varied, travel-dominant, no state run over two, no opposite
+travels abutting.
+
+| measure | Bach p10 .. med .. p90 | density unit | develop unit | |
+|---|---|---|---|---|
+| `notes_per_bar` | 15.69 .. 24.39 .. 31.7 | 19.88 | 19.88 | IN (unchanged) |
+| `shape_ratio` | 0.4706 .. 1 .. 1 | 0.6111 | **0.8684** | in, risen toward the median |
+| `recurrent_bars` | 0 .. 0 .. 0.6857 | 0.675 | **0.45** | in, further in — less recurrence |
+| `ambitus_spread` | 3.215 .. 4.775 .. 6.498 | 5.495 | **6.481** | IN — the register arch, near p90 |
+
+Dashboard verdict: *"inside Bach on every comparable measure."* And **Bob, blind, on the new score:
+"Fit to hear — marginally, yes… it climbs in waves and tops out high and bright near two-thirds
+through, then unwinds."** The register arch he could not hear before is now audible as travel. The
+unit did what it was for.
+
+### 12.5 The residual Bob still names, and it is the KNOWN next unit
+
+Bob's remaining fault: *"the head-gesture returns too often nearly intact, merely transposed… one
+cell short of variety… more étude than song."* That is the **single invariant cell** — the "one
+figure, ninety-six times" recurrence §11.7c named explicitly as untouched by the draw, the density
+floor, or this unit. It is a CELL-variety unit (thematic transformation / a second cell), not a
+develop one, and it is out of this unit's scope by construction. `ambitus_spread` at 6.481 sits near
+p90 — the ±12 lift is doing real work; if a future ear finds the octave sweep too wide, the lift size
+is the tuning lever, Bob-gated.
+
+### 12.6 THE OPERATOR AUDITION — "best prelude yet", one follow-on fault fixed at source
+
+The operator heard the render: **"best prelude yet."** Two ear faults; one is the develop unit's
+follow-on and is fixed here, one is pre-existing and deferred.
+
+**Bar 6 sounded "turkish" — the develop unit's follow-on, root-caused and fixed.** The chord is a
+`Gm7♭5` (half-diminished, from the quality route). The `develop=descend` rosalia opened the figure
+on the **root** (`spun_bar` passed `start_anchor=fig_base`) and marched the cell straight into the
+chord's **♭5** (D♭), hammered as the melodic pivot — the augmented-second colour. The **root cause
+is an inconsistency the develop unit exposed:** the state path opens on the THIRD
+(`rotation_anchors` rotates to `base_pos + _UPPER_FIGURE_OPENING`, the §11.9a upper-figure-off-the-root
+fix), but the rosalia opened on the bare root — so every develop bar's upper figure stated the root
+(the bare octave `_UPPER_FIGURE_OPENING` forbids), and on a diminished chord it marched into the ♭5.
+
+**The fix is at source, not a cap.** A shared `figure_opening_offset(figure_is_bass=…)` is now the
+ONE source both ladders read — root for the bass, third for an upper figure — and `spun_bar` opens
+the rosalia on `fig_base + figure_opening_offset(…)`. Bar 6 renders `A#4 E5 F5 G5…` (the mild ♭3
+figure) with no ♭5 hammer; faults 27→25. **Blast radius, stated honestly:** this touches EVERY
+develop rosalia bar in every genre that has one (not just the prelude), because it corrects a
+general §11.9a violation — an intended, correct change, re-auditioned via the operator's ear.
+
+**Bar 10's "too-high C#6" is PRE-EXISTING and deferred.** The raw second-voice note is a natural
+**C6**; the bar-10 chord is a `vi` with its C **raised to C#**, so spelling turns that C6 into the
+exposed C#6. It is **byte-identical before the develop unit** and unmoved by the bar-6 fix — an
+independent second-voice-register defect. Operator ruling 2026-08-13: **capping is illegal — the C#6
+must not be generated at source, never clamped after the fact.** It is the next focused unit.

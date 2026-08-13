@@ -75,6 +75,16 @@ _UPPER_FIGURE_OPENING: int = 2   # the third
 _MAX_ROTATION_ANCHORS: int = 3
 
 
+def figure_opening_offset(*, figure_is_bass: bool) -> int:
+    """The diatonic offset from the seated root the figure OPENS on -- the root for the bass, the
+    third for an upper figure (the ONE source both ladders read). The rotation (`rotation_anchors`)
+    and the develop rosalia (`spun_rosalia`, via `spun_bar`) must open on the SAME tone, or the
+    upper figure opens on the root on every develop bar -- a bare octave against the bass and the
+    root-doubling `_UPPER_FIGURE_OPENING` exists to forbid, and on a diminished chord the cell then
+    marches straight into the b5 (the 'turkish' bar 6, planner_authority.md S12.6)."""
+    return _BASS_FIGURE_OPENING if figure_is_bass else _UPPER_FIGURE_OPENING
+
+
 def _statement_notes(
     *, start: Fraction, durations: tuple[Fraction, ...], limit: Fraction,
 ) -> list[tuple[Fraction, Fraction]]:
@@ -163,8 +173,7 @@ def rotation_anchors(
     if not nearest:
         return [base_pos]
     rising: list[int] = sorted(nearest[:_MAX_ROTATION_ANCHORS])
-    wanted: int = base_pos + (
-        _BASS_FIGURE_OPENING if figure_is_bass else _UPPER_FIGURE_OPENING)
+    wanted: int = base_pos + figure_opening_offset(figure_is_bass=figure_is_bass)
     # Rotate the rising sweep to its opening chord tone -- the exact one where the compass admits
     # it, the nearest kept anchor to it where the compass does not.
     opening: int = min(range(len(rising)), key=lambda i: (abs(rising[i] - wanted), rising[i]))
