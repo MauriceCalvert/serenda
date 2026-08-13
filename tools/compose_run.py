@@ -19,6 +19,7 @@ from typing import NamedTuple
 
 from driver import compose
 from humanisation.target import load_target
+from publisher.brief_dump import dump_brief
 
 _logger: logging.Logger = logging.getLogger("compose")
 
@@ -113,6 +114,10 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
         pdf=task.pdf,
         target=load_target(task.target) if task.target else None,
     )
+    # The resolved/expanded brief beside the .note, so a batch bundle reproduces its run
+    # (SOP: full bundles carry the .brief -- runbook S2). dump_brief asserts it is a dataclass.
+    assert result.brief is not None, "compose did not surface the resolved brief"
+    dump_brief(result.brief, result.note_path.with_suffix(".brief"))
     s = result.scores
     errors: int = sum(1 for f in result.faults if f.severity == "error")
     warnings: int = len(result.faults) - errors

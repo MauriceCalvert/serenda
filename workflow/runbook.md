@@ -131,9 +131,16 @@ python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --out <dir>
 | `<stem>.ly` | LilyPond source (self-describing/annotated for a plain compose) |
 | `<stem>.pdf` | engraved PDF (compiled from the `.ly`; needs LilyPond) |
 | `<stem>.trace` | the run's own explanation (Chaz reads this) |
+| `<stem>.brief` | the resolved/expanded brief (every field, YAML) — reproduces the run |
 | `batch_summary.txt` | the per-seed dashboard |
 
-- **NOT written by a plain compose:** `.flac` (§3) and `.brief` (§6).
+- **NOT written by a plain compose:** `.flac` (§3). The `.brief` **is** written by every
+  compose, beside the `.note`.
+- **Full bundle** (once a `.flac` is rendered — publish, the `allgenres_survey` HQ audition,
+  or any device-schedule HQ render): the `.flac` supersedes the `.human.mid` (its only render
+  source), so the `.human.mid` is **dropped**. The delivered folder is then
+  `.note` · `.mid` · `.flac` · `.pdf` · `.brief` · `.trace`. A score-only batch (no `.flac`)
+  keeps the `.human.mid`.
 - `--mechanical` disables the humanisation pass → **no `.human.mid`**.
 - `--humanise INSTRUMENT/STYLE` sets the profile (default `harpsichord/baroque`).
 - Exit code = total hard-fault count across the batch (0 for `--publish`).
