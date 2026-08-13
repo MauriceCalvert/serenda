@@ -234,6 +234,7 @@ def _ranked_peer_positions(
     *, fig_midi: int, clear_midi: int, base_pos: int, fig_is_upper: bool,
     prev_pos: int | None, fig_dir: int, is_strong: bool, is_downbeat: bool,
     inst_low: int, inst_high: int, pos_midi: PosMidi, prev_dir: int = 0,
+    raised_pcs: frozenset[int] = frozenset(),
 ) -> list[int]:
     """The moving PEER voice's candidate positions, ranked by MUSICAL preference (best first) --
     but WITHOUT parallel avoidance, which spin_bar_peer delegates to the shared D013 authority
@@ -290,6 +291,9 @@ def _ranked_peer_positions(
             continue
         if not on_own_side(midi=m, clear_midi=clear_midi, fig_is_upper=fig_is_upper):
             continue
+        # Never sound a to-be-raised chromatic tone (the exclusion spin_bar_peer documents).
+        if m % 12 in raised_pcs:  # lawcheck: L028 m % 12 reduces a MIDI note to its pitch class
+            continue
         cands.append((pos, _consonance_rank(fig_midi - m)))
     if not cands:                       # window fully blocked -- fall back to the seat
         cands = [(base_pos, _consonance_rank(fig_midi - pos_midi(base_pos)))]
@@ -341,6 +345,7 @@ def spin_bar_peer(
     *, fig_notes: list[RawNote], peer_base_pos: int, fig_is_upper: bool,
     peer_onsets: list[Fraction], bar_end: Fraction, metre: tuple[int, int],
     inst_low: int, inst_high: int, prev_pos: int | None, pos_midi: PosMidi,
+    raised_pcs: frozenset[int] = frozenset(),
 ) -> tuple[list[RawNote], int]:
     """One bar's PEER voice for the dialogue texture: a moving melodic line, one note per peer
     onset -- so the second voice runs near the figure's density and interlocks with it, instead of
@@ -353,7 +358,17 @@ def spin_bar_peer(
     hidden octaves/fifths. The DOWNBEAT states the chord's ROOT when the peer is the lower voice
     (the functional bass, 2026-08-05); other strong beats land on chord tones consonant with the
     figure; weak 8ths admit stepwise passing tones; the line never crosses the figure. Returns the
-    notes + last pos."""
+    notes + last pos.
+
+    ``raised_pcs`` (the slot's raised natural pcs -- a chromaticised chord's leading tone) are
+    EXCLUDED from every peer candidate. The peer used to leave them unread, on the reasoning that a
+    moving line may pass THROUGH a leading tone (the speller raises it in step); operator ear
+    2026-08-13 REFUTED that -- prelude/C/1000 bar 10 sustained the peer's contrary-motion PEAK on a
+    natural C the chord raised to C#6 (planner_authority.md S12.7), which is an ARRIVAL on the
+    tendency tone, not a pass-through. A sustained peer note is exposed exactly as the held drone is,
+    so the peer now shares the drone's exclusion (spun_support): it never sounds the raised tone,
+    and the line takes the diatonic chord tone instead. Empty (a diatonic slot) leaves the peer
+    byte-identical."""
     notes: list[RawNote] = []
     prev: int | None = prev_pos
     # The peer's own direction, restarted each bar so no cross-bar state is threaded: the first
@@ -370,7 +385,8 @@ def spin_bar_peer(
             base_pos=peer_base_pos, fig_is_upper=fig_is_upper, prev_pos=prev,
             fig_dir=_fig_dir_at(fig_notes=fig_notes, onset=onset, prev_onset=prev_onset),
             is_strong=is_strong_beat_onset(onset, metre), is_downbeat=(j == 0),
-            inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir)
+            inst_low=inst_low, inst_high=inst_high, pos_midi=pos_midi, prev_dir=prev_dir,
+            raised_pcs=raised_pcs)
         pos: int = _first_parallel_free(
             ranked=ranked, onset=onset, dur=end - onset, prev_notes=notes,
             fig_objs=fig_objs, pos_midi=pos_midi)

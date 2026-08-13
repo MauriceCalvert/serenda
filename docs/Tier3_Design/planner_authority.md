@@ -1800,3 +1800,36 @@ general §11.9a violation — an intended, correct change, re-auditioned via the
 exposed C#6. It is **byte-identical before the develop unit** and unmoved by the bar-6 fix — an
 independent second-voice-register defect. Operator ruling 2026-08-13: **capping is illegal — the C#6
 must not be generated at source, never clamped after the fact.** It is the next focused unit.
+
+### 12.7 BAR 10 — the too-high C#6, fixed at source in TWO places (2026-08-13)
+
+Root-caused by measurement: the second voice at bar 10 is the **moving peer** (`SpunDialogue`,
+`spun_peer`), and it is bass-led, so it is the UPPER voice — lifted an octave
+(`spun_seat._BASS_LED_SUPPORT_LIFT`, walk_target E4 → target E5). It is a contrary-motion line, so
+against the descending bass figure it **ascends F5→G5→B5→C6**, peaking on a natural C6 at the bar's
+last (weak) onset, and the chord (`vi`, C raised to C#) **spells that peak C#6**. Operator, blind:
+*"it's chromatic and in the wrong octave."* Both, and each is a separate generator defect — **no
+cap** (operator ruling; [[capping-is-illegal-fix-at-source]]).
+
+**CHROMATIC — the peer now excludes the raised tone, like the drone.** `_moving_peer` used to leave
+`raised_pcs` unread, on the reasoning that a moving line may pass THROUGH a leading tone (the speller
+raises it in step). Refuted: the peer's contrary-motion PEAK is an **arrival**, sustained to the
+barline, exposed exactly as a held drone is. The peer now shares the held support's exclusion
+(`_ranked_peer_positions` skips `m % 12 in raised_pcs`), so it never sounds the raised tone and takes
+the diatonic chord tone instead. Bar 10's peak goes C#6 → **D6** — the chromatic is gone.
+
+**OCTAVE — the bass-led upper support seats at-or-below its target, not above it.** `_support_octave`
+picked the clearing root NEAREST the (lifted) target, which at bar 10 is the A a fifth ABOVE E5 (A5),
+so the peer sat in octave 5 and climbed to octave 6. For a **bass-led** support (the upper voice) it
+now prefers the nearest clearing seat **at or below** the target, so the voice sings AROUND its
+register rising from below rather than seated above it and climbing higher. Bar 10's peak drops an
+octave, D6 → **D5**; the whole bar is `F4 G4 B4 D5`. The lower-voice (soprano-led) support is
+unchanged — its risk is the opposite (riding up into the figure), already held by the clearance gap.
+
+**Result, measured.** Bar 10 `F4 G4 B4 D5` — not chromatic, not octave-6. The SAME fix cleared bar
+**25** (a held F6 peer, the other bass-led over-high bar) with no new work. **The figure's ARCH is
+untouched** — the high points Bob praised (bars 8, 17, 18, 23, 32, 37, the soprano-led figure
+peaks) are byte-identical; the octave fix is scoped to the bass-led *support*, never the figure.
+Faults 26. **Blast radius:** the octave fix touches every bass-led spun-support bar in every genre
+(a targeted lowering of an upper support seated above its target); the chromatic fix touches every
+dialogue bar on a chromaticised chord. Both re-auditioned by ear.

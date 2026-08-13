@@ -82,7 +82,17 @@ def _support_octave(
     clear: list[tuple[int, int]] = [
         s for s in seats if gap(s) >= FIGURATION_SUPPORT_CLEARANCE]
     if clear:
-        return min(clear, key=lambda s: (abs(s[1] - target_midi), s[0]))[0]
+        # A BASS-LED support is the UPPER voice: seat it AT-OR-BELOW its register target rather than
+        # at the nearest root, so it sings AROUND its target (rising from below) instead of seated an
+        # octave above it and climbing higher still -- the too-high bar-10 peer (D6 / the raised C#6,
+        # planner_authority.md S12.7). The lower-voice (soprano-led) support keeps the nearest root:
+        # its risk is the opposite (riding UP into the figure), already held by the clearance gap.
+        # Fall back to the nearest clearing seat when nothing at-or-below clears (L021: no degrade).
+        pool: list[tuple[int, int]] = clear
+        if not fig_is_upper:
+            at_or_below: list[tuple[int, int]] = [s for s in clear if s[1] <= target_midi]
+            pool = at_or_below or clear
+        return min(pool, key=lambda s: (abs(s[1] - target_midi), s[0]))[0]
     widest: tuple[int, int] = max(seats, key=lambda s: (gap(s), -abs(s[1] - target_midi)))
     _logger.debug(
         "bar %d: no support seat clears the figure's root %d by %d semitones "

@@ -36,9 +36,11 @@ def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
     melody it accompanies. ``req.fig_notes`` is this bar's figure, already seated -- the count is
     read from it rather than passed separately, because the two must be the same bar's.
 
-    ``raised_pcs`` (the applied-dominant leading tone) is left unread -- a moving peer may pass
-    through the leading tone (the speller raises it in step), unlike the sustained drone which must
-    not hold it. ``prev_fig`` / ``prev_sup`` (the seam carry) are likewise unread: every live
+    ``raised_pcs`` (a chromaticised chord's leading tone) IS now read and EXCLUDED, like the
+    sustained drone's (operator ear 2026-08-13, planner_authority.md S12.7): the earlier "a moving
+    peer may pass through the leading tone" was refuted when the peer sustained its contrary-motion
+    PEAK on one (bar 10's C#6) -- an arrival, not a pass-through, and a sustained peer note is
+    exposed exactly as the drone is. ``prev_fig`` / ``prev_sup`` (the seam carry) are unread: every live
     parallel_perfect of finding 0177 sits in a HELD-support span, and seeding the peer's veto would
     change the dialogue texture with no measured fault to answer for (an ear-gated change,
     unauditioned). ``max_leap`` is unread because the peer's candidate window is already bounded to
@@ -50,7 +52,7 @@ def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
             bar_start=req.bar_start, bar_end=req.bar_end, metre=req.metre,
             fig_notes=req.fig_notes),
         bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
-        prev_pos=req.prev_pos, pos_midi=req.pos_midi)
+        prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs)
 
 
 def _render_spun_dialogue_span(
