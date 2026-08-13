@@ -4,7 +4,9 @@
 entities rather than from the tables that exist, and it reverses one load-bearing ruling
 of `canonical_corpus_spec.md` §2. Every rule below cites the measurement that grounds it;
 measurements are live queries against `corpus/canonical.db` on the date above, not
-estimates. Nothing here is implemented — `canonical.db` is under an operator rebuild hold.*
+estimates. This rework has since been IMPLEMENTED — `canonical.db` was rebuilt against it
+and promoted, and the mined artefacts carry its provenance; the measurements below were
+taken at design time.*
 
 ---
 

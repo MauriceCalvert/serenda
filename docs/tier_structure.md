@@ -83,7 +83,7 @@ for that family.
 |---|---|
 | `pair_design.md` | Pair structure, CS derivation, invertibility |
 | `pair_rules.md` | Consolidated pair constraints (hard/soft/preference) |
-| `exordium_design.md` | Opening section design, answer intervals, recipes |
+| ~~`exordium_design.md`~~ | Opening section design — **archived** to `docs/archive/`; the live contract is Tier4 `exordium_recipe.md` |
 | `pitch_realization.md` | Pitch pipeline: tessitura, voice separation, octave placement |
 | `harmonic_grammar_campaign.md` | The fifths-fabric rework: measurements, analysis gates, build order, checks |
 

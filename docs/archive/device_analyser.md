@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Method note, folded into the analysis harness / banalyser pipeline (analysis_harness.md). Kept for history; not current direction.
+
 # The Device Analyser — figures, devices, rules (method + naming scheme)
 
 Operator 2026-07-13. The composer must SCHEDULE devices, so first the analyser must

@@ -6,6 +6,31 @@ Loose work items without a single repro. A concrete defect goes to
 fixed at the next clean state instead. Run `todo.cmd` at the repo root for the
 queue.
 
+## VM-adjacent design work kept from the Tier3 cull (2026-08-13)
+
+Three `docs/Tier3_Design/` docs kept as LIVE work when the folder was culled (the rest
+archived). Each is valid and bears on the VM/realizer direction.
+
+- **Cadence redesign — UNBUILT, corpus-grounded** (`docs/Tier3_Design/cadence_redesign.md`).
+  The live engine closes every piece on a class PAC: **0 % Picardy** (corpus: 55 % of
+  thirded-minor finals that sound a third raise it), one 2-voice final shape (corpus:
+  octave 60 % / tenth 30 %), the commonest `1‑7‑1` soprano close absent, and D017-violating
+  heavy interior cadences. The cadence engine is a **shared owner engine of the VM**, so this
+  fixes every VM close. Verified unbuilt (no `final_family.yaml` / `cadence_grammar.py`; the
+  `policy.yaml` + `cadence_policy*.py` engine is still in place). Provenance is `bach.db` —
+  re-verify the numbers on `canonical.db` before building.
+- **Surface algebra — generalise the realizer to all genres** (`docs/Tier3_Design/surface_algebra.md`).
+  `src/surface/` exists; the design makes `render_body` ONE recipe-driven dispatch over shared
+  primitives (rhythm / deployment / accompaniment / voicing / register) — the same strangler-fig
+  the VM migration runs, and the home for the primitive-authoring discipline (construction
+  contract + isolation harness) that answers the tractability lesson. Fold genres onto
+  `render_surface` one at a time, ear-gated.
+- **Arioso prelude — a melody-led capability the VM lacks** (`docs/Tier3_Design/arioso_prelude.md`).
+  Built (`figuration/arioso_*.py`, `periodic_arioso.py`) but a **melody-led** cantabile texture
+  (singing top + pulsing triad) the figuration/broken-chord VM does not cover. Its primitives
+  (`cantabile`, `voice_led_cantabile`, `pulsing_triad`, `voice_led_veto`) are surface_algebra's
+  first extraction targets — the reference for what the VM must absorb when arioso migrates.
+
 ## Harmonic grammar campaign — SUPERSEDED for direction (VM ruling 2026-08-07)
 
 The campaign's build DIRECTION is retired: the VM/realizer is the destination

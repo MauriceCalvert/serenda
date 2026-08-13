@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Ideas-to-lift: §2 was delivered (now in src/checker/), the rest is marked do-not-lift. Design value spent. Kept for history; not current direction.
+
 # Strasheela: Ideas to Lift
 
 **Status:** §2 **delivered** (v1.6 Phase A1, 2026-06-20). The

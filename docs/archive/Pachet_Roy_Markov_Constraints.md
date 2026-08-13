@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Deferred idea-note; its premise cites the retired bach.db and sits beside the rejected learn-structure-from-corpus direction. Never actioned. Kept for history; not current direction.
+
 # Markov Constraints (Pachet & Roy): Ideas to Lift
 
 **Status: FEASIBLE — reinstated (operator, 2026-06-20).** An earlier

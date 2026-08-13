@@ -73,5 +73,6 @@ the pooled baseline is wanted later, copy `all.db` from
 | `../src/vendor/barok/diatonic` | `D:\projects\Barok\BarokV4\source\diatonic` (minus `cache/`; same divergence) |
 | `corpus/*.db`, `corpus/barok.sql` | `D:\projects\Barok\barok\db` |
 | `vocab/{bach,handel,telemann,shared}_gestures.yaml` | mined here 2026-06-29 (build_baroque.py + the head miner) |
-| `reference/gesture_extraction.md`, `subject_gestures.md` | `serenda/docs/Tier3_Design` |
+| `reference/gesture_extraction.md` | `serenda/docs/archive` (archived 2026-08-13) |
+| `reference/subject_gestures.md` | `serenda/docs/Tier3_Design` |
 | `reference/diatonic_design.md`, `whyGPTFailsAtMusic.md` | `D:\projects\Barok\Design` |

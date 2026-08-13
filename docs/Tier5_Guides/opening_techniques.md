@@ -58,7 +58,7 @@ For your system, the practical question is which of these are tractable to gener
 ## Implementation
 
 The imitative opening techniques above are implemented as YAML
-recipe files in `data/exordia/`. See exordium_design.md §11 for
+recipe files in `data/exordia/`. See `docs/archive/exordium_design.md` §11 for
 the recipe schema, symbolic onset vocabulary, material vocabulary,
 and the genre reference mechanism. Non-imitative openings
 (homophonic, pattern-based, free) require a different

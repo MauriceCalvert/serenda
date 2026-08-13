@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Self-marked REMOVED 2026-07-12 (the GestureStreamModel composer was ear-rejected and deleted). The surviving measuring half lives in src/analysis/gesture/. Kept for history; not current direction.
+
 # Gesture-Stream Method — 2-Voice Composer Design (finding #118)
 
 > **REMOVED (2026-07-12).** The note-making layer this document designs — the

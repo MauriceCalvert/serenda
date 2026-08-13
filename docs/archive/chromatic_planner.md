@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Proposal for the SHELVED chromatic idiom ('tried hard but failed'); depends on the removed genre_pluralism.md. Kept for history; not current direction.
+
 # Chromatic Harmonic Planner — Design Note
 
 *Exploratory design note for the chromatic harmonic planner, the
