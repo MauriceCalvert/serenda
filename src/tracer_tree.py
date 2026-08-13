@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from tracer_faults import Fault, format_fault
+
 
 @dataclass(frozen=True)
 class TraceNode:
@@ -50,19 +52,26 @@ class TraceTreeSink:
 
     def __init__(self, root: TraceNode) -> None:
         self._root: TraceNode = root
-        self._errors: int = 0
-        self._warnings: int = 0
+        self._faults: tuple[Fault, ...] = ()
         self._scores: dict[str, float] = {}
 
-    def set_faults(self, *, errors: int, warnings: int) -> None:
-        self._errors, self._warnings = errors, warnings
+    def set_faults(self, *, faults: list[Fault]) -> None:
+        self._faults = tuple(faults)
 
     def set_scores(self, scores: dict[str, float]) -> None:
         self._scores = dict(scores)
 
     def render(self) -> str:
-        line: str = "  ".join(f"{name}={value:.3f}" for name, value in self._scores.items())
-        footer: str = f"FAULTS  {self._errors} error {_DOT} {self._warnings} warning\nSCORES  {line}\n"
+        errors: int = sum(1 for f in self._faults if f.severity == "error")
+        warnings: int = len(self._faults) - errors
+        # The count line, then ONE line per fault (D003: the .trace explains the gate verdict
+        # without the source). A clean piece lists none, so the footer is unchanged for it.
+        fault_lines: str = "".join(f"  {format_fault(f)}\n" for f in self._faults)
+        scores: str = "  ".join(f"{name}={value:.3f}" for name, value in self._scores.items())
+        footer: str = (
+            f"FAULTS  {errors} error {_DOT} {warnings} warning\n"
+            f"{fault_lines}SCORES  {scores}\n"
+        )
         return LEGEND + render_tree(self._root) + footer
 
 

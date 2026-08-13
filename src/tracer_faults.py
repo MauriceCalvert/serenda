@@ -20,3 +20,10 @@ class Fault:
     @property
     def bar_beat(self) -> str:
         return f"{self.bar}.{self.beat:.0f}"
+
+
+def format_fault(fault: Fault) -> str:
+    """One-line human rendering of a fault, shared by the flat trace lines and the tree .trace
+    FAULTS list so the two cannot drift: ``<bar.beat>: [<severity>] <category> -- <message>``.
+    Callers add their own leading indent."""
+    return f"{fault.bar_beat}: [{fault.severity}] {fault.category} -- {fault.message}"
