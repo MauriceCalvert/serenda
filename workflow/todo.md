@@ -348,12 +348,6 @@ signal (octave re-registration, lift 3.25) argues for it, and the figure voice's
 physical-leap bound (memory: the 26-semitone leap at C/1003 b22) lands in the same rework.
 Deserves its own session.
 
-## Render SOP: full bundles always include the expanded brief and PDF (operator todo, 2026-08-04)
-
-When rendering FULL bundles, always include the expanded brief and the PDF in the bundle.
-An SOP change to the publish/render path (`workflow/runbook.md` + the publisher), not a
-code defect. Update the runbook and the bundle assembly in the same change.
-
 ## M006 is RED on master: two `roundtrip.py` (found 2026-08-05, not filed)
 
 `lawcheck_test.check_m006_holds_across_the_project` fails, and has since **27ee3a82**
