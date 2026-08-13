@@ -1833,3 +1833,177 @@ peaks) are byte-identical; the octave fix is scoped to the bass-led *support*, n
 Faults 26. **Blast radius:** the octave fix touches every bass-led spun-support bar in every genre
 (a targeted lowering of an upper support seated above its target); the chromatic fix touches every
 dialogue bar on a chromaticised chord. Both re-auditioned by ear.
+
+## 13 · THE CELL-VARIETY UNIT — a companion figure across the ground (2026-08-14)
+
+The standing residual Bob has named at every audition since S12.4: *"the head-gesture returns too
+often nearly intact, merely transposed... one cell short of variety... more etude than song."* This
+is the single invariant cell S11.7c named explicitly as untouched by the ranked draw, the density
+floor or the develop schedule. The develop unit (S12) varies the figure's REGISTER and DIRECTION;
+it does not vary the figure ITSELF. A whole prelude spins ONE mined cell — `probe`, drawn once in
+`build_spans` and forced onto every spun span by `seat_spun_cell` — for its entire length.
+
+### 13.1 The corpus recon — a real prelude is NOT one figure (measured, canonical.db)
+
+Measured within-movement figure-contour diversity on all 96 preludes-slice movements, reusing
+`extract_cell_vocab`'s EXACT bar-cell reduction — a bar's identity is its `(contour-signs,
+durations)`, the same key the identity mine uses — but reporting the FULL per-movement distribution
+instead of only the modal bucket. Two scripts, both on the DB, never the `.note`.
+
+**The key it is calibrated by.** The three textbook mono-figure preludes read at the top of the
+range under this exact key: **BWV 846 and 846a at 0.94, BWV 999 at 0.95** — the C-major prelude's
+one arpeggio, correctly seen as one figure held for 94% of its bars. So when a figure truly holds
+one contour, the measure reports ~0.95; the key is not blind to a held figure.
+
+**And the median prelude is nothing like that.** The primary figure's share of a movement's figure
+bars: **p10 0.061, median 0.133, p90 0.342.** The single most-common contour+rhythm shape covers
+**13% of the median prelude's figure bars.** Positionally (dominant shape per quartile): **only 6 of
+94 movements hold ONE dominant figure across all four quartiles; 48 of 94 have a DIFFERENT dominant
+figure in each quartile.** Restricting to the RUNNING-FIGURE subset that matches our engine (figure
+bars >= 85% of total, >= 20 bars) — 61 movements — and counting figures that own a contiguous
+>= 3-bar run (an ESTABLISHED figure, not a passing bar): **median 1, but only ~4 of 61 hold a long
+opening head-run (846/846a at 32 bars, 872 at 23, 999 at 15); the opening figure's median run is
+ONE bar.** 24 of 61 establish NO 3-bar-exact figure at all (their figuration bends every bar), and
+28 establish two or more figures entering at varied form points (0.1..0.8 through the piece).
+
+**The finding, stated honestly.** Mono-figure preludes exist and are canonical (846/999), but they
+are the **~6% tail**. The overwhelming majority present their figure as either a continuously
+bending line or a small set (2..3, up to 5 in the long English-Suite grounds) of distinct figures
+across sections. **Our engine sits at the 6% tail — a 846-type mono-figure prelude — but with a
+busy 16-note running cell rather than 846's transparent arpeggio, which is why the ear hears etude
+where 846 sings.** The corpus supports giving the prelude a contrasting figure so it joins the
+majority; that is this unit.
+
+### 13.2 The GOAL-GAP — what a companion cell does NOT address (CLAUDE.md S Designing)
+
+Before designing: what does "break the recurrence" require that a second-cell draw does not reach?
+
+1. **The HARMONIC recurrence is a SEPARATE fact** (S5.14, S11.7c): verbatim-bar duplication is
+   harmonic — two bars recur because their (root, register, led-role) coincide, not because the
+   cell repeats. A companion changes the CONTOUR of the bars it covers; it dilutes bar-level
+   recurrence only where it changes the cell UNDER a recurring harmony, and does NOT eliminate
+   `recurrent_bars`. Predict a fall, never zero, and never claim it solves the harmonic half.
+2. **Rhythm is UNCHANGED.** The density floor admits only ~16-notes/bar dense cells, which are all
+   1/16-based, so the companion is another running-16th figure. This is CONTOUR variety, not
+   rhythmic — it answers Bob's stated fault (the *gesture* returning intact) and preserves the
+   running-16th genre identity (`bach_prelude_grammar`), but it does not add rhythmic contrast. A
+   later ear asking for rhythmic contrast is a different, harder unit (it fights the density floor).
+3. **The head must not still dominate.** A companion occupying 3 of 33 ground bars leaves the head
+   audible throughout. The schedule must give the companion a MEANINGFUL, section-sized share.
+4. **Register/direction (develop) is orthogonal** and already varied. The figure schedule and the
+   develop schedule are independent draws (own salts); a bar has both a develop mode and a cell.
+
+### 13.3 The mechanism — a per-bar FIGURE schedule over the swap ground
+
+The recurrence lives INSIDE the carrier-swap ground. On the audition seed (prelude/C/1000) the walk
+is `[D.solo, D.trade(b2..34, 33 bars), D.sequence.up(3), D.modulate(2), D.close]` — the ground is
+**82% of the piece**, and every block (episodes included) draws the same `probe`. Per-BLOCK variety
+would help a two-ground seed (1002 walks two D.trade grounds) but not seed 1000's single ground, so
+the change must reach WITHIN the ground.
+
+**The seam is already there.** `_trade_specs` emits one `FigurationSpec` per maximal run of constant
+`(lead_role, develop)`, and EACH spec already carries its own `spun_cell` — the whole ground is one
+cell only because `build_spans` hands `realise_device` a single `cell` and `seat_spun_cell` then
+forces one seatable cell onto every spun span. The register trajectory (`_span_seat`) and the render
+(`render_figuration`) both read `spun_cell` PER SPEC, so per-span cells need no ISA, domain or engine
+change.
+
+**The mechanism, mirroring the develop schedule:**
+
+- `plan_figure_runs(bars, rng)` (new planner module, its OWN salt) draws a per-bar figure SLOT
+  schedule (0 = head, 1 = companion) as alternating contiguous runs, starting on the head, run
+  lengths section-sized (not bar-flips) so the figure changes a handful of times across the ground.
+- `build_spans` computes a `bar -> slot` map for every swap-ground block that is NOT the
+  climax/liquidation block (both DECLINE long blocks by construction — `climax_block`/
+  `liquidation_block` — so the long ground is never one, and the augment/diminish transforms and
+  the figure schedule never touch the same bar).
+- `seat_spun_cell` is extended to take the slot map: it draws the seatable HEAD as today, and — only
+  when some bar is slot 1 — a seatable COMPANION distinct from the head (its own salt, same
+  `cell_seats_spans` gate over every spun bar). It then SPLITS each plain (`spun_cell == probe`)
+  ground spec at slot boundaries, assigning head/companion per sub-run; transformed specs
+  (augment/diminish) and pedal spans are handled exactly as today. Every non-prelude genre carries
+  no schedule (empty map), so the head-only path is byte-for-byte the current code.
+
+**One companion, deliberately.** Bach's 40-bar preludes establish 2..3 figures; one companion (two
+figures total) is the minimal corpus-supported step and the minimal Bob-gatable unit. If a future
+ear wants more figures or a contrasting rhythm, that is the next unit — this one buys the first
+contour contrast and no more.
+
+### 13.4 PREDICTIONS (written BEFORE the compose)
+
+Against master `b6ef60e8` (the tip: develop unit + the bar-6 and bar-10 fixes). The measured slot
+schedule for prelude/C/1000's 33-bar ground is `H6,C4,H5,C4,H7,C7` — six figure sections, companion
+share 0.45.
+
+| # | prediction | falsifier |
+|---|---|---|
+| 1 | **Six genres byte-identical** — bourree, canon, hornpipe, invention, minuet, sarabande at C/1000. None is a device-schedule + mined genre, so `schedules_figures` is false (dances/canon) or `figure_slots` stays empty; the seat pass takes the head-only path. | any non-prelude `.note`/`.mid` differs |
+| 2 | **prelude/C/1000 spins TWO figures** — a head cell and a DISTINCT companion, the 33-bar ground split into ~6 alternating sections. | one cell only in the ground, or companion == head |
+| 3 | **`recurrent_bars` FALLS but stays in band** (Bach 0..0..0.6857) — fewer bars share a cell. It does NOT reach zero (the harmonic recurrence is untouched, S13.2). | rises, or leaves the band |
+| 4 | **`notes_per_bar` stays in band** (15.69..24.39..31.7); the note total CHANGES (the companion has its own note count). | `notes_per_bar` out of band |
+| 5 | **The register ARCH survives** — the trajectory reads each spec's own cell reach, so the head-section peaks Bob praised are unmoved; `ambitus_spread` / `shape_ratio` stay in band. | ambitus leaves the band, or the arch collapses |
+| 6 | **Composes clean** — no follow-on fault, no abort (a distinct companion seats over the grid). `chord_not_stated` may move (a different figure states different tones); it is the VM instrument and not driven to zero. | a new fault CLASS appears, or the seat draw aborts |
+
+The unit is gated on prediction 6 (clean) + 2/3 (the mechanism fired and reduced recurrence) at the
+dashboard, and on **Bob, blind, no longer naming the one-cell fault** at the ear.
+
+### 13.5 THE RESULT — Bob stops naming the one-cell fault; one measure crosses, and the ear clears it
+
+One confirming compose, prelude/C/1000, against a `git archive` of `b6ef60e8` (the tip) with
+`PYTHONPATH` at the archive's `src` and `seat_spun_cell`'s signature probed to confirm the baseline
+is the OLD code, not the worktree leaking through the editable `.pth` (S11.8 generator 1). Composes
+clean — no abort, no follow-on fault; faults **26 -> 20** (two figures state different tones, so
+`chord_not_stated` falls); notes 795 -> 795 (the companion is also a 16-notes/bar cell).
+
+| # | predicted | measured | |
+|---|---|---|---|
+| 1 | six genres byte-identical | invention C/1000 `.note` AND `.mid` byte-identical baseline↔tip (the nearest device-schedule neighbour; every other genre is farther from the changed path) | **CONFIRMED** |
+| 2 | prelude spins TWO distinct figures | head `(3,1,1,-1,1,-1,-1,-4,5,1,1,-1,1,-1,-1)` + companion `(2,-1,2,-1,2,-1,2,-1,3,-1,-1,-1,-1,-1,-1)`; ground alternates them on the scheduled companion bars `[8-11, 17-20, 28-33]` | **CONFIRMED** |
+| 3 | `recurrent_bars` falls, stays in band | **0.375 -> 0.25** (Bach 0..0..0.6857), further in — less recurrence, not zero | **CONFIRMED** |
+| 4 | `notes_per_bar` in band | 19.88 -> 19.88 (both cells 16 npb) | **CONFIRMED** |
+| 5 | the register arch survives | `ambitus_spread` 6.139 -> 5.474 (in band, toward the median); `shape_ratio` 0.8158 -> **0.8947** (risen) | **CONFIRMED** |
+| 6 | composes clean, no new fault class | faults 26 -> 20, no abort, no new class | **CONFIRMED** |
+
+**The one measure that crossed, stated honestly: `bass_change` 0.8462 (IN) -> 0.9744 (OUT)**, p90
+0.9444. The baseline was *"inside Bach on every comparable measure"*; the tip flags `bass_change`.
+This is the mechanism S11.10c named and left open — the support RE-SEATS under a changed figure
+(S11.7d), and giving the ground a second figure changes the figure in ~45% of its bars, so the
+support moves more often. It is the realisation of *"whether that re-seating is itself worse"*, and
+S11.10c ruled that question **Bob's, not a metric gate**. It is not a checker fault (faults FELL)
+and not a new fault class.
+
+**Bob, blind, on the new score: "Yes — fit to hear. Let it be played."** On the residual this unit
+targets: *"the melodic figure DOES vary — neighbour-turns, straight scale runs, and arpeggiated
+climbs... the contour variety and the hand-trading redeem it... not surface reshuffling."* **He did
+not name the single-invariant-cell fault** — the *"one figure, ninety-six times... more etude than
+song"* complaint of every prior audition is gone, and Bob credits the contour variety as the
+redemption. On the `bass_change` crossing, the ear's own reading: *"the bass is scalar and coherent,
+not flailing... the lower voice is disciplined,"* its low dips *"deliberate registral drama, not
+jumpiness."* So the metric crossed but the ear clears it — S11.10c's open question answered for this
+seed: the re-seating is NOT perceived as worse.
+
+**Bob's remaining fault is OUT OF THIS UNIT'S SCOPE and is the goal-gap S13.2 stated in advance:**
+*"the rhythm is one gesture, unchanged — perpetual sixteenths... rhythmically this is a study."*
+That is the RHYTHMIC monolith the density floor imposes (S13.2 point 2), not the cellular one; it is
+the next unit and a harder one (it fights the floor). Bob calls the pulse-sameness *"a mild fault"*
+that the contour variety and hand-trading *"redeem."*
+
+**Pre-existing, not this unit's, recorded so it is not misattributed:** Bob flagged the bar-2
+top-voice D♯ leaping a sixth as *"an unled chromatic... placed for spice."* Bars 1-2 are
+BYTE-IDENTICAL baseline↔tip (a head bar, the head cell unchanged, the quality route's chromatic),
+so it is present in `b6ef60e8` and is a quality-route placement question, independent of cell
+variety.
+
+**Blast radius:** the prelude only. `seat_spun_cell` is called solely by the device-schedule model,
+which only the prelude reaches with `cell_source: mined`; every other genre carries no figure
+schedule and takes the head-only path, byte-for-byte the single-cell code (confirmed on invention).
+The companion adds a second seatable cell and splits the ground's spun spans at the figure-slot
+boundaries; the develop schedule, the carrier swap, the register arch and the climax/liquidation
+transforms are untouched (the last two DECLINE the long ground by construction, so they never share
+a bar with the schedule).
+
+**FOR THE OPERATOR'S EAR (morning):** render seed **prelude/C/1000**. Two things to confirm by ear
+that Bob cleared blind but are ear-gated: (1) the busier bass (`bass_change` out of band — Bob heard
+it as disciplined, not restless); (2) whether the contour variety is enough, or the piece now wants
+RHYTHMIC contrast (Bob's residual, the next unit). The companion's share is the tuning lever if the
+alternation is too much or too little (`figure_slot_schedule._FIGURE_RUN`).

@@ -288,9 +288,15 @@ class DeviceScheduleModel(CompositionModel):
         figurations = auto_texture_sequences(
             figurations=figurations, harmonic_grid=harmonic_grid, metre=brief.metre, tracer=tracer,
         )
+        # seat_spun_cell also draws and assigns the COMPANION figure (planner_authority.md S13):
+        # from the block structure it derives the per-bar figure schedule (head vs companion over
+        # each swap ground that is not the climax/liquidation panel) and splits the ground's spun
+        # spans accordingly. The whole companion mechanism lives there; this passes the blocks and
+        # the two excluded panel indices it needs.
         figurations = seat_spun_cell(
             brief=brief, figurations=figurations, harmonic_grid=harmonic_grid,
             scoring=scoring, probe=probe, cell_rng_salt=_CELL_RNG_SALT,
+            blocks=blocks, climax=climax, liquidation=liquidation,
         )
         # The per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure
         # sits in, decided here against the FINAL cell and the real grid. Last, because the seat
