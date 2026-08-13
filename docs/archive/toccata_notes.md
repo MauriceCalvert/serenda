@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Exploratory, non-normative sectional-baseline notes. The sectional/toccata direction is stalled. Kept for history; not current direction.
+
 # Toccata — Design Notes
 
 *Exploratory notes for the sectional template family. Not normative.

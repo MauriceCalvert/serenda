@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Design for the melody-core code (built, gated OFF, never enabled). The code is the source of truth; this is historical intent. Kept for history; not current direction.
+
 # Melody Core — back-to-basics, periodic-hosted
 
 **Status:** stages 0–2 are **BUILT** (committed 9c51b28), gated OFF by default

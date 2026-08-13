@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — The knob diet was IMPLEMENTED (live in src/subject_generator/, src/theory/sg_constants.py). Historical design. Kept for history; not current direction.
+
 # Subject-generator knob diet — implementation
 
 Status: designed 2026-07-21, awaiting implementation approval.

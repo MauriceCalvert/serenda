@@ -19,7 +19,7 @@ from common.domain import (
     FormalPlan,
     Note,
 )
-from tracer_faults import Fault
+from tracer_faults import Fault, format_fault
 from tracer_plan_lines import plan_lines
 from tracer_tree import TraceNode, TraceTreeSink
 
@@ -116,15 +116,13 @@ class PipelineTracer:
             return
         errors: int = sum(1 for f in faults if f.severity == "error")
         warnings: int = len(faults) - errors
-        if self._tree is not None: self._tree.set_faults(errors=errors, warnings=warnings)  # noqa: E701
+        if self._tree is not None: self._tree.set_faults(faults=faults)  # noqa: E701
         self._lines.append(
             f"Faults: {errors} error(s), {warnings} warning(s) "
             f"(criterion 2 counts errors; D012 tiers)"
         )
         for f in faults:
-            self._lines.append(
-                f"  {f.bar_beat}: [{f.severity}] {f.category} -- {f.message}"
-            )
+            self._lines.append(f"  {format_fault(f)}")
 
     def trace_scores(self, scores: dict[str, float]) -> None:
         """Evaluation scorer dashboard block (v1_plan ruling 7)."""

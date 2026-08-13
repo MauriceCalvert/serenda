@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Historical design (last touched 2026-03-24); the live contract is the Tier4 exordium_recipe.md. Kept for history; not current direction.
+
 # Exordium Design
 
 *Design document. Scope: 2-voice imitative genres (invention, fugue).

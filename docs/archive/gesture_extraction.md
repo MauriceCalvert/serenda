@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Deferred design note; the gesture-vocabulary mining direction stalled under the VM/realizer move. Kept for history; not current direction.
+
 # Gesture Extraction — mining Bach's distinctive figures into the gesture vocabulary
 
 **Status:** design note, deferred (behind the findings queue). This is a

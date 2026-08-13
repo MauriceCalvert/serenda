@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — The probe SUCCEEDED and shipped (chaconne ear-accepted 2026-06-23); genre chaconne runs on composition_model variation. Historical. Kept for history; not current direction.
+
 # Variation/ground probe — the chaconne (M3)
 
 Status: BUILT 2026-06-23; the ground + variations ACCEPTED by ear (operator,

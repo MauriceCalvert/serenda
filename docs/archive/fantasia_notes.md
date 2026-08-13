@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-08-13** — Exploratory, non-normative sectional notes; depends on the removed genre_pluralism.md. The sectional/fantasia keyboard direction is stalled. Kept for history; not current direction.
+
 # Fantasia — Design Notes
 
 *Exploratory notes for the sectional template family. Not normative.

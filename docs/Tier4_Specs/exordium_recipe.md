@@ -8,7 +8,7 @@ onsets and material references against a `GeneratedSubjectPair` and
 **File:** `src/exordium_recipe.py`
 **Data:** `data/exordia/*.yaml`
 
-**Design:** exordium_design.md §11.
+**Design:** `docs/archive/exordium_design.md` §11 (archived).
 **Vocabulary:** definitions.md (Exordium Recipes, Materials, Symbolic Onsets).
 
 ---

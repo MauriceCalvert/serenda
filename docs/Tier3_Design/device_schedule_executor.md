@@ -300,6 +300,7 @@ PIECE  <type>  <key> <mode>  <metre>  tempo=<t>  bars=<n>  seed=<s>          (ro
     ├─ tells    <suspension-4-3 · cadential-trill>
     └─ realise  cadence  <c0> v0 / <c1> v1
 FAULTS  <e> error · <w> warning                                            (footer, flush-left)
+  <bar.beat>: [<severity>] <category> -- <message>                         (one line per fault; none when e+w == 0)
 SCORES  <k=v …>                                                            (footer, flush-left)
 ```
 
@@ -309,6 +310,10 @@ SCORES  <k=v …>                                                            (fo
   **counts** are a render fact, shown once per `FigurationSpec` on its `realise` leaf (§8.4). A
   multi-span device (e.g. `trade`) shows one `realise` leaf per span; the per-bar lead-role already
   makes the carrier-swap visible bar-by-bar.
+- The **FAULTS** footer names its error/warning **count**, then lists **one indented line per fault**
+  (`<bar.beat>: [<severity>] <category> -- <message>`, the same rendering as the flat trace via the
+  shared `tracer_faults.format_fault`) so the `.trace` explains the gate verdict without the source
+  (D003). A clean piece has no fault lines, so its footer is the bare count line as before.
 
 ### 8.3 Legend (top of file, `# ` comment lines)
 
