@@ -1,12 +1,17 @@
 """The spun figure's strong-beat snap is CHORD-derived, not triad-derived
 (planner_authority.md S11.7a, corrected 2026-08-07).
 
-The planner plans four-note chords; the body's renderer could state three. The cause is
-NOT `rotation_anchors` -- a prelude cell spans a whole bar, so `spin_bar_figure`'s tiling
-loop runs once, its rotation index never advances and only `anchors[0]` is ever read
-(`device_schedule_cells._fits_metre`, measured 2026-08-05: 1.00 statements/bar). The live
-triad assumption is `_snap_to_chord_tone`, which snapped every strong-beat note to
-`_SUPPORT_OFFSETS` {0, 2, 4}.
+The planner plans four-note chords; the body's renderer could state three. This file pins
+`_snap_to_chord_tone`'s half of that -- the STRONG-BEAT snap, which pushed every accented
+long note onto `_SUPPORT_OFFSETS` {0, 2, 4}.
+
+At the time it was written the other triad assumption, `rotation_anchors`, was DEAD: the
+drawn cell spanned a whole bar, so `spin_bar_figure`'s tiling loop ran once, its rotation
+index never advanced and only `anchors[0]` was ever read (`device_schedule_cells
+._fits_metre`, measured 2026-08-05: 1.00 statements/bar). Unit 2's ranked draw made the
+rotation live and unit 3 gave it the chord's own rungs; that half is pinned by
+`spun_rotation_ladder_is_chord_derived_test`. The two ladders are separate subjects and
+neither file's fixtures cover the other.
 
 Measured on prelude/C/1000: an upper figure opens on the third and walks the drawn cell
 (2, 2, 1), so every bar's positions are offsets [2, 4, 6, 7] from the seated root -- third,

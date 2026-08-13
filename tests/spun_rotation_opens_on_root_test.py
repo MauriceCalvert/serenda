@@ -22,6 +22,7 @@ from realizer.spun_cell import (
     spin_bar_figure,
 )
 from common.domain import GestureCell
+from common.testing.dto_builders import a_slot
 from fractions import Fraction
 
 
@@ -30,11 +31,25 @@ def _pm(p: int) -> int:
     return 60 + p
 
 
+# The offsets of a plain triad. The bar chord every check here rotates IS one, so the ladder
+# `rotation_anchors` derives is the triad ladder and WHERE the rotation opens -- this file's whole
+# subject -- is measured against an unchanged set of anchors.
+_TRIAD_OFFSETS: tuple[int, ...] = (0, 2, 4)
+
+
+def _triad_at(base_pos: int):
+    """A triad slot seated at *base_pos*, its pitch classes spelled in `_pm`'s OWN units. That map
+    is linear -- one semitone per diatonic position -- so which pcs a triad's degrees sound depends
+    on the seat, and a slot fixed across the sweep of bases below would name a chord no degree of
+    most of them reaches. The intervals are not a real triad's; nothing here reads them as pitch."""
+    return a_slot(chord_pcs=frozenset(_pm(base_pos + d) % 12 for d in _TRIAD_OFFSETS))
+
+
 def _anchors(base_pos: int = 0, *, low: int = 0, high: int = 127,
              figure_is_bass: bool = True) -> list[int]:
     return rotation_anchors(base_pos=base_pos, up_reach=1, down_reach=1,
                             inst_low=low, inst_high=high, pos_midi=_pm,
-                            figure_is_bass=figure_is_bass)
+                            figure_is_bass=figure_is_bass, slot=_triad_at(base_pos))
 
 
 def check_a_bass_figure_opens_on_the_root() -> None:
@@ -97,7 +112,7 @@ def check_an_opening_squeezed_out_of_compass_falls_to_the_nearest_chord_tone() -
     opens on the chord tone closest to it rather than on the lowest available."""
     got = rotation_anchors(base_pos=0, up_reach=1, down_reach=1,
                            inst_low=_pm(-2), inst_high=127, pos_midi=_pm,
-                           figure_is_bass=True)
+                           figure_is_bass=True, slot=_triad_at(0))
     assert got, "the anchors must never be empty"
     assert got[0] == min(got, key=lambda p: (abs(p - 0), p)), (
         f"with the root excluded the opening anchor must be the nearest chord tone, got {got}")

@@ -83,15 +83,17 @@ def _bar_fig_notes(
             pos_midi=pos_midi, up_reach=up, down_reach=down,
             inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high,
         )
+    # BOTH of the figure's ladders now read the BAR CHORD's own degrees rather than a triad
+    # (spun_cell.chord_snap_offsets): the planner plans four-note chords, the triad set deleted
+    # every seventh they planned at the strong-beat snap, and a triad-swept ROTATION could not open
+    # on one at all. The rotation asks unconditionally -- a state span rotates whether or not it
+    # elaborates, so there is no path on which the anchors may be triadic; on a triad the
+    # derivation returns exactly {0, 2, 4} and every such span is unmoved.
     anchors = rotation_anchors(
         base_pos=fig_base, up_reach=up, down_reach=down,
         inst_low=fig_inst.sounding_low, inst_high=fig_inst.sounding_high, pos_midi=pos_midi,
-        figure_is_bass=figure_is_bass,
+        figure_is_bass=figure_is_bass, slot=slot,
     )
-    # The strong-beat snap's rungs are the BAR CHORD's own degrees, not a triad (spun_cell
-    # .chord_snap_offsets): the planner plans four-note chords, and the triad set deleted every
-    # seventh they planned. Derived only on the elaborate path, which is the only one that snaps
-    # -- so a non-elaborate span never even asks the slot, and cannot be failed by its answer.
     return spin_bar_figure(
         cell=bar_cell, anchors=anchors, base_pos=fig_base, bar_start=bar_start,
         bar_end=bar_end, metre=metre, pos_midi=pos_midi,

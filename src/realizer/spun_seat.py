@@ -101,8 +101,10 @@ def _bar_bases(
     the figure near its register role's target (finding #0072), the support near its own
     among the octaves that CLEAR the figure. The figure seat only reserves the ROOT
     anchor's own cell -- its up-reach above and, via a raised floor, its down-reach below,
-    each plus the snap cushion -- so the seating window stays wide; the higher rotation
-    anchors (third, fifth) are kept in compass by rotation_anchors itself, not the seat.
+    each plus the snap cushion -- so the seating window stays wide; the OTHER rotation
+    anchors are kept in compass by rotation_anchors itself, not the seat. WHICH chord tones
+    those are is the bar chord's own business and no longer a fixed third and fifth
+    (`spun_cell.chord_snap_offsets`), which is why the seat may not name them.
 
     The target is the PER-BAR one (#0229). This read `roles.fig_target` directly -- a module
     constant, so every bar of every piece was seated at one fixed height and the seat had no

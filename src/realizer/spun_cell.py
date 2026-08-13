@@ -37,15 +37,15 @@ from theory.metre import is_strong_beat_onset
 RawNote = tuple[Fraction, Fraction, int, int]
 
 # The chord tones the SECOND voice draws from, as diatonic offsets above its root base
-# (root, third, fifth). Owned here -- the leaf of the spun family -- because the rotation's
-# candidate sweep means exactly the same set, and a constant shared by two sites is named
-# once, never re-spelled per module (L002).
+# (root, third, fifth).
 #
-# The FIGURE's strong-beat snap no longer reads it: that set is now derived from the bar's
-# chord (``chord_snap_offsets``), because the planner plans four-note chords and a triadic
-# snap deleted every seventh they planned. The SUPPORT keeps the triad deliberately -- it is
-# the held drone, and leaving the seventh to the single moving voice is what keeps it a
-# seventh rather than a doubled dissonance.
+# NEITHER of the FIGURE's two ladders reads it any more: the strong-beat snap took the bar
+# chord's own degrees at unit 1 and the rotation's candidate sweep took them at unit 3
+# (``chord_snap_offsets``; planner_authority.md S11.7d, S11.10). The planner plans four-note
+# chords, a triadic snap deleted every seventh they planned, and a triadic ROTATION could not
+# open on one at all. The SUPPORT keeps the triad deliberately -- it is the held drone, and
+# leaving the seventh to the single moving voice is what keeps it a seventh rather than a
+# doubled dissonance.
 _SUPPORT_OFFSETS: tuple[int, ...] = (0, 2, 4)
 # Degrees in a diatonic octave -- the modulus every position/offset wraps on.
 _DIATONIC_DEGREES: int = 7
@@ -54,12 +54,11 @@ _DIATONIC_DEGREES: int = 7
 # that says so.
 _CHROMATIC_PCS: int = 12
 
-# The chord-tone offsets a statement rotates through within a bar: root, third, fifth --
-# a rising broken chord (so consecutive statements differ), searched an octave either side
-# so the rotation can dip below the seated root when the register above is full. The cell's
-# snap can round a note ~a third past its raw reach; this cushion keeps a rotated anchor's
-# whole cell born in compass.
-_ROTATION_OFFSETS: tuple[int, ...] = _SUPPORT_OFFSETS
+# The octaves the rotation's candidate sweep searches: an octave either side of the seat, so the
+# rotation can dip below the seated root when the register above is full. WHICH offsets it sweeps
+# is the bar chord's own (``chord_snap_offsets``), not a constant -- a rising broken chord of
+# whatever the planner planned. The cell's snap can round a note ~a third past its raw reach;
+# this cushion keeps a rotated anchor's whole cell born in compass.
 _ROTATION_OCTAVES: tuple[int, ...] = (-1, 0, 1)
 _SNAP_CUSHION: int = 2
 # Where the bar's rotation OPENS, as a diatonic offset from the seated root, by which voice the
@@ -109,7 +108,7 @@ def _cell_positions(
 
 def rotation_anchors(
     *, base_pos: int, up_reach: int, down_reach: int, inst_low: int, inst_high: int,
-    pos_midi: PosMidi, figure_is_bass: bool,
+    pos_midi: PosMidi, figure_is_bass: bool, slot: HarmonicSlot,
 ) -> list[int]:
     """The chord-tone anchors the cell rotates through within a bar so consecutive
     statements open on DIFFERENT chord tones (a spinning broken chord, the 846 texture)
@@ -134,11 +133,27 @@ def rotation_anchors(
 
     The ascending sweep is KEPT -- it is what makes the rotation a rising broken chord -- and the
     list is merely ROTATED to its opening, so the cyclic order, and therefore every
-    anchor-to-anchor register move, is unchanged; only the bar's starting point moves."""
+    anchor-to-anchor register move, is unchanged; only the bar's starting point moves.
+
+    **The rungs are the BAR CHORD's own degrees** (``chord_snap_offsets``; unit 3 of
+    planner_authority.md S11.7c, S11.10), not the fixed triad this swept until 2026-08-13. The
+    planner plans four-note chords and a triad-swept rotation could not OPEN on a seventh -- and on
+    the drawn cell that is the only way a seventh can arrive, because both strong beats fall on
+    statement openings, an opening is an anchor, and an anchor is already a chord tone, so unit 1's
+    strong-beat snap has nothing to pull. Ten of the nineteen `chord_not_stated` faults at unit 2
+    were seventh-drops in soprano-led bars, one cause (S11.9a).
+
+    What this reaches is the seventh a diatonic second BELOW the seated root: the seventh ABOVE is
+    at distance 6 and `_MAX_ROTATION_ANCHORS` keeps distances 0/1/2, so it can never be kept. On a
+    TRIAD the derivation returns exactly {0, 2, 4} and the ladder is byte-identical; only a
+    four-note chord gains a rung. The opening is unaffected by construction -- it targets a VALUE
+    (`base_pos + _UPPER_FIGURE_OPENING`), not an index, so a new candidate cannot displace it."""
+    rungs: frozenset[int] = chord_snap_offsets(
+        slot=slot, base_pos=base_pos, pos_midi=pos_midi)
     cands: list[int] = []
     for oc in _ROTATION_OCTAVES:
-        for o in _ROTATION_OFFSETS:
-            pos: int = base_pos + o + 7 * oc
+        for o in sorted(rungs):
+            pos: int = base_pos + o + _DIATONIC_DEGREES * oc
             if pos_midi(pos - down_reach - _SNAP_CUSHION) < inst_low:
                 continue
             if pos_midi(pos + up_reach + _SNAP_CUSHION) > inst_high:

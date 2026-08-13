@@ -910,7 +910,11 @@ engine has had.
   measure and Bob called it inert.
 - **`chord_not_stated` should move too**, and its residual must sit inside the measured drop set
   (`vm_migration.md` §1.6). Do not drive it to zero — the checker is stricter than Bach on four-note
-  chords.
+  chords. **And there is a second, sharper reason to leave it above zero, independent of that
+  strictness:** the checker rewards a degree's PRESENCE, but a chord's harmonic IDENTITY lives in its
+  ABSENCES — which tones it omits against its neighbours. The two pull opposite ways. A bar driven to
+  state every chord tone scores clean AND loses the contrast that set it apart from the next bar
+  (measured, §11.10c). Presence is the floor; identity is carried by what is left out.
 - **Bob is available and is the right gate here.** The standing no-ear rule is about the OPERATOR's
   ear, not Bob's. The operator has ruled he would rather wait for something decent than hear
   something early, so **do not run Bob when it first works — run him when you believe it is good.**
@@ -1310,6 +1314,16 @@ for.* `lawcheck_run.py` is complete over the set it scans and silent about the s
 The console is complete over the faults we act on and silent about the rest. Neither is a bug in the
 instrument; both are a bug in the reading.
 
+**A QUIETER FALSE GREEN, and it is not a fifth generator — it is generator 4 in the reporting.**
+A structural prediction and a small-sample measurement can agree in effect and still not be
+comparable as values; **reporting them as a matched pair is a false green of a quieter kind.**
+Nothing is measured wrongly and nothing is claimed that is false — 19.4% and 16.7% are both
+right, and set side by side in a two-row table they read as a confirmation to the decimal. The
+confirmation available is *the effect is present at roughly the predicted size*; the confirmation
+the table appears to offer is *the predicted value was measured*. §11.9a carries the corrected
+form. **The guard: when a predicted number and a measured one are printed together, state which
+comparison the pair licenses, or print only one.**
+
 **What makes them one pattern rather than four anecdotes:** in each, the instrument answered a
 *different question* from the one asked, and the answer was well-formed. Nothing was broken, no
 error was raised, and the number looked right. **The only defence that worked in all four cases
@@ -1393,8 +1407,11 @@ bars" confirms the attribution, it does not discriminate between hypotheses.
 
   **The strength of the number, stated so it is not over-read:** 7 of 36 is one seed and carries wide
   error bars; 16.7% is a structural prediction, not a sample. **The gap between 19.4 and 16.7 is not
-  defensible as meaningful** — what the measurement shows is that the effect is present at roughly
-  the predicted size, which is exactly what T3 asked to see.
+  defensible as meaningful** — and the caveat is narrower than "the gap": **what was confirmed is
+  the presence and rough magnitude of D4's cost, not its value.** The two numbers agree in effect
+  and are not comparable as values, so neither licenses the other and the pair must never be
+  reported as a matched result. That the effect is present at roughly the predicted size is exactly
+  what T3 asked to see, and it is all that was seen.
 
   **WHY IT WAS TAKEN NOW rather than after unit 3.** Unit 3's option (a) makes the upper figure's
   walk reach offset 0, so it will clear some of these seven for reasons unrelated to D4 — the
@@ -1412,3 +1429,167 @@ bars" confirms the attribution, it does not discriminate between hypotheses.
 
 **So unit 3 completes TEN of the nineteen.** Scoping it on the whole residual would set it up to
 miss its own target.
+
+### 11.10 UNIT 3 — the chord-derived rotation ladder (2026-08-13)
+
+The third and last unit of §11.7c. **`rotation_anchors` takes the slot and calls
+`chord_snap_offsets`** — the function unit 1 built — instead of the fixed
+`_ROTATION_OFFSETS = _SUPPORT_OFFSETS`. `_MAX_ROTATION_ANCHORS` stays 3, the ascending sweep
+stays, the rotation-to-opening stays. Option (a) of three; (b) and (c) are refuted below.
+
+**Its scope is TEN of §11.9a's nineteen `chord_not_stated` faults — the seventh-drops, and those
+alone.** The 7 root-drops are D4's ruled and accepted cost, and the 1 third and 1 fifth sit inside
+Bach's measured drop set. Scoping this unit on the residual as a whole would set it up to miss its
+own target.
+
+#### 11.10a The recon, verified by computation before a line was written
+
+1. **The opening rank is safe BY CONSTRUCTION.** The rotation targets a VALUE (`base_pos +
+   _UPPER_FIGURE_OPENING`), not an index, so adding an offset to the candidate set cannot displace
+   it. Session 2's *"add around the opening, never through it"* is satisfied by the mechanism
+   already there — no guard is needed and none is added.
+2. **Only TWO anchors are used per bar.** The drawn cell `(-1, 2)` states twice, so
+   `spin_bar_figure` reads `anchors[0..1]` and nothing else. A third anchor is computed and never
+   sounds on this seed.
+3. **The seventh ABOVE the root can NEVER be kept.** Position +6 is at distance 6; truncation at
+   `_MAX_ROTATION_ANCHORS` keeps distances 0/1/2. What (a) adds is position **−1** — the seventh a
+   diatonic second BELOW the seated root.
+4. **The kept set moves {−3, 0, 2} -> {−1, 0, 2}**: the fifth-below is displaced by the
+   seventh-below. Cyclic moves `[−5, 2, 3] -> [−3, 1, 2]`; the widest falling move narrows 5 -> 3.
+5. **What each option SOUNDS** (upper-led, offsets mod 7):
+
+   | option | anchors used | sounds | missing chord tones |
+   |---|---|---|---|
+   | current triad ladder | `[2, −3]` | 1,2,3,4,5 | **0, 6** |
+   | **(a) keep 3 anchors** | `[2, −1]` | 0,1,2,3,5,6 | 4 |
+   | (b) raise the cap to 4 | `[2, −3]` | 1,2,3,4,5 | 0, 6 — **fails** |
+   | (c) ascending-only sweep | `[2, 4]` | 1,2,3,4,5 | 0, 6 — **fails** |
+
+   **Only (a) reaches the seventh.** (b) and (c) were considered and refuted: both leave the two
+   sounding anchors unchanged, because the cell states only twice and the extra anchor is never
+   read (recon 2). Do not re-propose either.
+6. **BASS-LED BARS ARE IDENTICAL UNDER ALL THREE OPTIONS** and already sound the seventh — the
+   walk's `a−1` from the root anchor reaches it. **Unit 3 cannot change a bass-led bar**, and the
+   ten drops are entirely soprano-led.
+7. **Unit 1's strong-beat snap is INERT on this cell for a STRUCTURAL reason, not a threshold
+   one.** Both strong beats fall on statement openings; an opening is an anchor; an anchor is
+   already a chord tone, so the snap has nothing to pull. The seventh can therefore only arrive
+   from an ANCHOR — which is why `rotation_anchors` is the right target this time and was the
+   wrong one at §11.7b.
+
+#### 11.10b PREDICTIONS, written BEFORE the compose
+
+| # | prediction | if it is wrong |
+|---|---|---|
+| 1 | **Six genres byte-identical.** Only the prelude has `form: device_schedule`. | the derivation leaked into a path that draws no quality |
+| 2 | **Triad bars' FIGURES byte-identical.** On a triad the derived offsets are exactly `{0, 2, 4}` — the constant. **If a triad bar's FIGURE moves, the derivation is wrong.** | the derivation is not "which degree sounds a chord tone" |
+| 3 | **Seventh-drops fall** — the ten of §11.9a. Root-drops are D4's and stay. | the anchor never reaches the notes |
+| 4 | **The register NARROWS.** Cyclic moves `[−5, 2, 3] -> [−3, 1, 2]`. `ambitus_spread` is the measure at risk: **5.495 now against a Bach median of 4.775**, and it has been out of band once already. | — |
+
+**Prediction 2 names the FIGURE, never "the bar"** (§11.7d): a triad bar's SUPPORT may move
+downstream through `prev_pos` threading, and that is not a refutation.
+
+**The trade this unit makes, stated so the residual is read correctly:** fifth-for-seventh-and-root.
+The fifth is inside Bach's measured drop set at **20.8%**; the seventh is not. Losing the fifth to
+gain the seventh and the root is the exchange the corpus says is the right way round.
+
+#### 11.10c THE RESULT — three predictions confirmed, one partial, and a FOLLOW-ON FAULT
+
+Gated against a `git archive` of `756e2288` with `PYTHONPATH` at the archive's `src` and
+`__file__` probed before the sweep (S11.8 generator 1), prelude/C/1000 and the six other genres
+at C/1000. **The baseline reproduces S11.9's dashboard row for row and S11.9a's role
+classification tone for tone** — 5.495 / 0.675 / 0.6111 / 8.6 / 3.49 / 11, and SEVENTH 10, ROOT 7,
+THIRD 1, FIFTH 1 — so the instrument is measuring what those sections measured.
+
+| # | predicted | measured | |
+|---|---|---|---|
+| 1 | six genres byte-identical | bourree, canon, hornpipe, invention, minuet, sarabande | **CONFIRMED** |
+| 2 | triad bars' FIGURES byte-identical | **12 of 12** moved figures are four-note-chord bars; **no triad bar's figure moved** | **CONFIRMED** |
+| 3 | the ten seventh-drops fall | **10 -> 1. NINE cleared, not ten** | **PARTIAL** |
+| 4 | the register narrows | `ambitus_spread` **5.495 -> 4.985**, still in band and nearer the median 4.775 | **CONFIRMED** |
+
+Faults 22 -> 15; `chord_not_stated` 19 -> 12; `unrooted_arrival` 3 -> 3. Notes 344 -> 344 over 40
+bars, so nothing changed how many notes are emitted.
+
+**The residual, classified by role against each numeral's own root** (body = offsets 0-35):
+
+    body   SEVENTH 10 -> 1 | ROOT 7 -> 3 | FIFTH 1 -> 3 | THIRD 1 -> 1
+    tail   UNCHANGED ENTIRELY, 4 faults, identical roles
+
+The trade the corpus predicted is visible in the residual: **the fifth is what the seventh
+displaced** (1 -> 3, inside Bach's 20.8% drop set), and the root-drops fell 7 -> 3 — the free
+improvement S11.9a banked its D4 measurement ahead of. **D4's ruling is untouched by this**: the
+measurement that supports it was deliberately taken before this unit, which is why the drop from
+7 to 3 costs nothing and re-opens nothing.
+
+##### The tenth seventh — bar 15, and it is out of option (a)'s reach by construction
+
+Bar 15 (`Bm7b5`, soprano-led, so recon 6 does not excuse it) is **byte-identical** in both
+voices. The only mechanism in `rotation_anchors` that can equalise the two ladders on a four-note
+chord is the compass guard: with the candidates below the seat excluded, the sweep is entirely
+ascending, the nearest three become offsets **{2, 4, 6}** — the added seventh rung is THERE, at
+rotation index **2** — and **the drawn cell states only twice, so indices 0 and 1 are all
+`spin_bar_figure` ever reads** (recon 2). The old ladder gives {2, 4, 7} and the same first two
+anchors, hence the identical bytes.
+
+So recon 2 and recon 3 together bound the unit: **where the compass forces the ladder above the
+seat, option (a) cannot reach the seventh at all**, because the only rung it adds is the one below
+and the one above is never sounded. This is a limit of (a), not a defect in it — and it is the
+same limit that refuted (b) and (c). Inferred from the emitted notes, not instrumented.
+
+##### THE STATIC-HARMONY SHIFT — real in direction, normal in magnitude, and Bob's to judge
+
+**Unpredicted, and it is why this unit paused for a ruling rather than proceeding to Bob.** The
+piece became more static, by a large delta, to a value that is still inside Bach's range.
+
+| measure | Bach p10 .. med .. p90 | unit 2 | unit 3 | |
+|---|---|---|---|---|
+| `harmonic_change` | 0.6449 .. 0.8824 .. 1 | 0.9744 | **0.8205** | IN — moved toward the median |
+| `harmonic_vocabulary` | 0.2766 .. 0.6111 .. 0.8125 | 0.525 | **0.425** | IN, falling |
+| `bass_change` | 0.5789 .. 0.8387 .. 0.9444 | 0.8718 | **0.9487** | IN -> marginally OUT |
+| `shape_ratio` | 0.4706 .. 1 .. 1 | 0.6111 | 0.6667 | in, rising |
+| `recurrent_bars` | 0 .. 0 .. 0.6857 | 0.675 | 0.625 | in, further in |
+| `notes_per_bar` | 15.69 .. 24.39 .. 31.7 | 8.6 | 8.6 | OUT (still) |
+
+**`harmonic_change` 0.8205 sits inside the band** (p10 0.6449, median 0.8824): the DIRECTION of the
+move is real and the delta is large, but its MAGNITUDE lands at a normal value — nearer the median
+than either tail. `harmonic_vocabulary` 0.425 is likewise well inside. So the shift is not a band
+violation and is **not established as a fault. The instrument that judges whether a normal-magnitude
+increase in stasis is actually a fault is Bob, and Bob is not run yet.**
+
+The move itself is not in doubt and is attributed. Bar-to-bar transitions on which the sounding
+pitch-class set does NOT change go **1 -> 7**; distinct bar pc-sets **21 -> 17** of 40; all six
+newly-static transitions touch a bar whose figure moved (bars 9, 12, 20-21, 27, 30-31).
+
+**The mechanism is COVERAGE, not a trade.** Option (a) raises the bar's sounding degree union from
+FIVE of seven to SIX — `{0,1,2,3,5,6}`, recon 5's table — and the support supplies the seventh, so
+between the two voices the bar sounds almost the whole scale. A bar that sounds almost the whole
+scale has almost no identity left to distinguish it from its neighbour, so adjacent bars of a
+descending-fifths chain converge on the same pitch-class set even though their chords differ on
+paper. `chord_not_stated` cannot see it: every one of those bars states its own chord correctly.
+They state the chord and stop stating the CHANGE.
+
+`bass_change` is marginal and must not be read as strong: 37 of 39 transitions against a p90 of
+36.8, out by a single transition, and on the restless side. Its cause is the support re-seating
+under a changed figure (S11.7d's mechanism), and it is the second measure to land on unit 1's
+still-open question of whether that re-seating is itself worse.
+
+**Held for the supervisor rather than pushed past** (way_of_working.md's follow-on-fault stop): no
+second compose, no knob. The open question the ruling inherits — and hands to the DENSITY unit — is
+whether the added stasis is a property of option (a) itself or of the *lowest-yield* rotating cell
+this seed draws (`(-1, 2)`, two statements a bar, exactly two anchors read). A cell reading three or
+four anchors sounds more of the chord within one bar, and the coverage effect might land
+differently. That is a draw-side question, and the density unit tests it for free.
+
+##### A removed guarantee, recorded: the assert now fires on the non-elaborate path
+
+`chord_snap_offsets`' reachability assert (§11.10a; `spun_cell.py`) throws when a slot plans a pitch
+class no diatonic degree of the frame reaches. Before this unit, `_bar_fig_notes` asked the slot
+ONLY on the elaborate path (`snap_offsets=chord_snap_offsets(...) if spec.elaborate else None`), and
+its comment named the guarantee that bought: a non-elaborate span *"never even asks the slot, and
+cannot be failed by its answer."* Unit 3 passes `slot=` into `rotation_anchors` unconditionally, and
+`rotation_anchors` calls `chord_snap_offsets` for EVERY state span. **So that guarantee is gone, on
+purpose:** a non-elaborate state span whose slot disagrees with the frame now throws where the
+disagreement is, instead of dropping a tone in silence. It is a protection gained — a planner/slot
+bug is surfaced on a path that previously hid it — and it is recorded because the old comment
+promised the opposite, and a reader trusting that comment would now be wrong.
