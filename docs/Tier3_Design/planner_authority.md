@@ -1593,3 +1593,99 @@ purpose:** a non-elaborate state span whose slot disagrees with the frame now th
 disagreement is, instead of dropping a tone in silence. It is a protection gained — a planner/slot
 bug is surfaced on a path that previously hid it — and it is recorded because the old comment
 promised the opposite, and a reader trusting that comment would now be wrong.
+
+### 11.11 THE DENSITY UNIT — a density floor at the draw (2026-08-13)
+
+The out-of-band measure §11.10c handed on: `notes_per_bar` is **8.6** against Bach's floor
+(boredom-dashboard p10) **15.69**, median 24.39. It is the last measure still OUT and it did not
+move under any of the three §11.7c units, because it is not a realisation fact — it is a **draw**
+fact. A cell's notes/bar is `note-count × statements-per-bar`, and the mined pool at 4/4 runs
+**3 → 32** notes/bar (a gentle arpeggio to a wall-to-wall toccata). A plain draw lands anywhere on
+that spread; below ~16 the piece is thinner than any Bach prelude, which is exactly seed 1000's
+`(-1, 2)` cell — 3 notes, two statements, 6 notes/bar — coming out at 8.6.
+
+**THE FIX: a density FLOOR at the draw — prefer cells whose notes/bar clears the floor, vary among
+those. A PREFERENCE, never a hard gate** (a hard gate empties a legal metre — the recurring lesson
+of §11.7c, the `>= 2 statements` rule at 3/8). It **supersedes unit 2's `_rotating_first`**, which
+is deleted, not stacked with.
+
+#### 11.11a The recon — the floor verified against the pool before a line was written
+
+`notes_per_bar = len(durations) × (bar_length / span)` computed for every one of the 15 cells the
+4/4 metre + `no_repeat` gates admit (`bar_length(4/4) = 1`):
+
+    clears 16   807·16  847·16  855·16  877·16  887·16  923·32          SIX
+    below       850·4  852·3  869·3  876·6  881·6  893·4  921·8  936·8  939·8
+
+**Six cells clear** — the same six the ruling names. The below-floor cells cluster in {3,4,6,8}
+against {16,32} above, so **any line in (8,16] selects the same six and 16 is the natural one**
+(and it is Bach's p10 15.69 rounded to the integer the mined pool is valued in). So `notes_per_bar
+< 16` ranks {16,32} ahead of {3,4,6,8}; the piece still ranges from a moderate 16-npb figure to the
+923 toccata, so **variety is preserved and this is a floor, not a single-cell pin**.
+
+**Why it SUPERSEDES `_rotating_first` rather than stacking.** The six clearing cells are the
+whole-bar dense figures (855/877/887, and the 923 toccata) that `_rotating_first` *demoted* behind
+the rotating 807/847 — so rotating-first put the dense range out of reach per seed, which is the
+opposite of what the density goal needs. And the short whole-bar cells `_rotating_first` existed to
+demote (852·3, 869·3) are exactly what the floor already demotes. The floor subsumes it: every cell
+rotating-first ranked down, the floor ranks down or higher, and none it ranked up does the floor
+rank down. `_rotates` / `_rotating_first` / `_MIN_ROTATING_STATEMENTS` are used ONLY in this module
+and the test replaced, so all three are removed dead.
+
+**FLOOR not band, deliberately.** If 923's 32 npb sounds too busy at audition, the floor becomes a
+band (add a top). That is an AUDITION lever and is HELD — not built now, because a band is a second
+number to justify and nothing yet says the top is wrong.
+
+#### 11.11b PREDICTIONS, written BEFORE the compose
+
+| # | predicted | falsifier |
+|---|---|---|
+| 1 | **six genres byte-identical** — only the prelude has `form: device_schedule` + `cell_source: mined`; nothing else enters `_draw_mined_cell` | any non-prelude byte differs |
+| 2 | **prelude/C/1000 `notes_per_bar` 8.6 → ≈15.69**, into band, drawn cell one of the six (855 expected) | npb < 15.69, or a below-floor cell drawn |
+| 3 | **across seeds 1000/1001/1002 the drawn cell VARIES** (≥2 distinct of the six), every seed in band | one cell all three, or any npb out of band low |
+
+**What the density unit will NOT deliver, so a green is not over-read:** it does not touch
+verbatim-bar duplication (a harmonic fact, §11.7c), and it does not settle the static-harmony
+question §11.10c handed on — that is Bob's, and Bob is not run for a density unit. Prediction 2's
+value is AT the floor (15.69), so read it as *"no longer thinner than any Bach prelude"*, not as
+*"dense"*.
+
+#### 11.11c THE RESULT — three predictions confirmed, and a fault rise that is the density itself
+
+Gated against a `git archive` of `29f5ad92` (the parent — unit 3's tip) with `PYTHONPATH` at the
+archive's `src` and `__file__` probed before the sweep (`has_floor False`, so the baseline is the
+old code, not the worktree leaking through the editable `.pth`; S11.8 generator 1). The baseline
+reproduces §11.10c's row: **344 notes, 15 faults, `notes_per_bar` 8.6, OUT OF BAND** — so the
+instrument measures what §11.10c measured.
+
+| # | predicted | measured | |
+|---|---|---|---|
+| 1 | six genres byte-identical | minuet `.note` AND `.mid` byte-identical baseline↔tip; and only the prelude carries `cell_source: mined`, so nothing else reaches `_draw_mined_cell` | **CONFIRMED** |
+| 2 | prelude/C/1000 `notes_per_bar` into band, cell 855 | **8.6 → 19.88**, *"inside Bach on every comparable measure"*; drawn cell is BWV855 `(3,1,1,-1,1,-1,-1,-4,5,1,1,-1,1,-1,-1)` exactly | **CONFIRMED** |
+| 3 | drawn cell varies across seeds, each in band | seed 1000 → **855**, 1001 → **887**, 1002 → **807** — three distinct of the six; `notes_per_bar` 19.88 / 19.62 / 20.3, all IN band | **CONFIRMED** |
+
+**Prediction 2's value beat the estimate and that is recorded, not smoothed.** I anchored ≈15.69
+on the handoff's temp-sort measurement; the clean draw gives **19.88** — still in band, but nearer
+the median (24.39) than the floor. The temp sort and the committed sort drew the same cell (855)
+yet reported different densities, so **the 15.69 was a property of that temp measurement, not of
+855**; the committed number is 19.88 and supersedes it.
+
+**The fault rise is the density, not a regression.** prelude/C/1000 faults **15 → 30**, and notes
+**344 → 795**. A 16-notes/bar figure sounds far more strong-beat onsets than the 6-notes/bar `(-1,
+2)`, and each is a `chord_not_stated` opportunity — the same density→faults coupling §11.9 saw at
+unit 2 (9 → 22 on a smaller density rise). `chord_not_stated` is the VM instrument and is not to be
+driven to zero; the density unit is gated on `notes_per_bar` into band, which it is. Not a
+follow-on fault, and not this unit's to close.
+
+**Other measures out of band on the varied seeds, recorded so the green is bounded:** 1001 flags
+`ambitus_spread`, 1002 flags `ambitus_spread` + `harmonic_vocabulary` — register and harmonic-variety
+measures, not density, and they are the wide-leaping figures (887's ±7, 807 up the fifths) doing
+what those cells do. `notes_per_bar` — this unit's target — is in band on all three. Whether the
+denser, wider figures are perceptually right is **Bob's**, at the next audition, not a density-unit
+gate.
+
+**§11.10c's handed question, answered at the measurement level.** It asked whether the added stasis
+was option (a)'s or the lowest-yield cell's. With a dense cell drawn, seed 1000's dashboard verdict
+is *"inside Bach on every comparable measure"* — `harmonic_change` and `harmonic_vocabulary` did NOT
+leave the band. So the stasis §11.10c saw does not compound under the denser draw at the measurement
+level; the perceptual call remains Bob's.

@@ -45,11 +45,15 @@ CELL_SOURCE_GENERATOR: str = "subject_generator"
 
 # One parsed vocabulary per file per process (the same shape as the recipes cache).
 _VOCAB_CACHE: dict[Path, tuple[GestureCell, ...]] = {}
-# Statements per bar at which the rotation actually turns. `spin_bar_figure` advances its anchor
-# index once per statement, so ONE statement pins the bar to `anchors[0]` and two is the least
-# that moves it. Ranks the draw (`_rotates`); it is never a filter -- as a hard gate this same
-# number empties the pool at 3/8.
-_MIN_ROTATING_STATEMENTS: int = 2
+# The density floor at the draw, in figure notes per composing bar. A cell's notes/bar is
+# note-count x statements-per-bar, and the mined pool at 4/4 runs 3 -> 32 (a gentle arpeggio to a
+# wall-to-wall toccata); a plain draw below ~16 is thinner than any Bach prelude. Bach's floor is
+# the boredom-dashboard p10, 15.69 notes/bar, rounded to the integer 16 -- the pool is integer-
+# valued at 4/4 and clusters {3,4,6,8} below against {16,32} above, so any line in (8,16] selects
+# the same six cells and 16 is the natural one. Ranks the draw (`_dense_first`); NEVER a filter --
+# as a hard gate a floor empties a legal metre exactly as the retired ">= 2 statements" rule did
+# at 3/8 (planner_authority.md S11.11).
+_DENSITY_FLOOR_NPB: int = 16
 
 
 def _load_vocab(path: Path) -> tuple[GestureCell, ...]:
@@ -76,35 +80,36 @@ def _load_vocab(path: Path) -> tuple[GestureCell, ...]:
     return got
 
 
-def _rotates(cell: GestureCell, bl: Fraction) -> bool:
-    """Does this cell STATE more than once per bar, so the rotation actually turns?
+def _notes_per_bar(cell: GestureCell, bl: Fraction) -> Fraction:
+    """How many figure notes this cell sounds per composing bar: its note count times its
+    statements per bar (`bl / span`). Ranks the draw (`_dense_first`); never a filter.
 
-    `spin_bar_figure` advances its anchor index once per statement, so a cell spanning the whole
-    bar pins every bar to `anchors[0]` and the rotation is inert. Only cells that state at least
-    twice make `rotation_anchors` reachable at all.
-
-    Read alongside `_fits_metre`, which guarantees the span divides the bar exactly -- so the
-    statement count is exact and this is a comparison, not a rounding. A cell that does NOT fit the
-    metre never reaches the draw, so the ratio here is always an integer."""
+    Read alongside `_fits_metre`, which guarantees the span divides the bar exactly for any cell
+    that REACHES the draw -- so for a drawable cell the statement count is an integer and this is a
+    note count times a whole number. It ranks the WHOLE vocabulary, before the metre gate, so a cell
+    that cannot tile this bar is ranked harmlessly among the rest and `_fits_metre` rejects it
+    either way -- ranking a rejected cell costs nothing."""
     span: Fraction = sum(cell.durations, Fraction(0))
     assert span > 0, f"cell {cell.intervals} has non-positive span {span}"
-    return bl / span >= _MIN_ROTATING_STATEMENTS
+    return len(cell.durations) * (bl / span)
 
 
-def _rotating_first(pool: list[GestureCell], bl: Fraction) -> list[GestureCell]:
-    """*pool* reordered so cells that ROTATE come first -- a preference, never a filter.
+def _dense_first(pool: list[GestureCell], bl: Fraction) -> list[GestureCell]:
+    """*pool* reordered so cells that CLEAR the density floor come first -- a preference, never a
+    filter, and it SUPERSEDES the rotating-first ranking it replaces (planner_authority.md S11.11).
 
     A STABLE sort over an already-shuffled pool, which is the whole design: the seeded shuffle
     still decides the order WITHIN each rank, so the draw stays deterministic (A005) and two
     pieces on one seed still differ only where the seed differs. Every cell is still present and
     still reachable, so none of the three gates below can be emptied by this -- which is why it
-    is a sort and not a fourth gate. A hard ">= 2 statements" filter empties the pool at 3/8,
-    and a gate that can empty a legal metre is a bug, not a tuning.
+    is a sort and not a fourth gate. A hard floor empties the pool wherever no cell clears it (as
+    the retired ">= 2 statements" rule does at 3/8), and a gate that can empty a legal metre is a
+    bug, not a tuning.
 
     It ranks the WHOLE vocabulary, before the metre gate, so a cell that cannot tile this bar
-    sorts harmlessly among the non-rotating -- `_fits_metre` rejects it either way, and ranking
-    a rejected cell costs nothing."""
-    return sorted(pool, key=lambda c: not _rotates(c, bl))
+    sorts harmlessly among the below-floor cells -- `_fits_metre` rejects it either way, and
+    ranking a rejected cell costs nothing."""
+    return sorted(pool, key=lambda c: _notes_per_bar(c, bl) < _DENSITY_FLOOR_NPB)
 
 
 def _interesting(cell: GestureCell) -> bool:
@@ -115,27 +120,28 @@ def _interesting(cell: GestureCell) -> bool:
 def _fits_metre(cell: GestureCell, bl: Fraction) -> bool:
     """The statement must divide the composing bar, so tiling states it whole.
 
-    **MEASURED CONSEQUENCE, recorded 2026-08-05, REPAIRED 2026-08-08** by the rotating-first
-    ranking in `_draw_mined_cell` (operator ruling; planner_authority.md S11.7c unit 2). This gate
-    was added on reasoning, not measurement, and is not one of the two the 2026-08-04 ruling named.
-    At 4/4 it admits 15 of 46 mined cells; **10 of the 15 span a WHOLE BAR and 5 rotate**
-    (re-measured 2026-08-08 -- this docstring said 8 whole-bar, a sub-count that went stale at a
-    re-mine which left its total of 15 correct). Every audition seed drew a span-1 cell, so
-    `spin_bar_figure`'s tiling loop ran ONCE per bar, its rotation index never advanced, and
-    `rotation_anchors`' stated purpose ("consecutive statements open on DIFFERENT chord tones ...
-    whose frequent recurrence the checker reads as a literal loop") was inert in every bar of every
-    piece. Before/after on the same briefs and the same rng stream: the retired generator gave
-    **5.33 statements/bar**, this gate gave **1.00**.
+    **MEASURED CONSEQUENCE, recorded 2026-08-05.** This gate was added on reasoning, not
+    measurement, and is not one of the two the 2026-08-04 ruling named. At 4/4 it admits **15 of
+    46** mined cells; of those 15, **10 span a WHOLE BAR and 5 rotate**, and their notes/bar runs
+    3 -> 32 (planner_authority.md S11.11a). A plain draw lands anywhere on that spread, and below
+    ~16 the piece is thinner than any Bach prelude -- seed 1000's span-1/2 `(-1, 2)` cell came out
+    at 8.6 notes/bar against Bach's p10 of 15.69.
+
+    **REPAIRED 2026-08-13 by the density floor in `_draw_mined_cell`** (operator ruling;
+    planner_authority.md S11.11): cells clearing 16 notes/bar are drawn first, the rest still
+    reachable. It SUPERSEDES the 2026-08-08 rotating-first ranking, which demoted exactly the
+    whole-bar dense figures the density goal needs (855/877/887 and the 923 toccata).
 
     **The gate itself STAYS** -- a statement that does not divide the bar cannot tile it -- and the
-    repair is a PREFERENCE at the draw, never a second filter here. A hard ">= 2 statements" rule
-    EMPTIES the pool at 3/8, and a gate that can empty a legal metre is a bug, not a tuning. The
-    exclusion of BWV 846 and 846a (span 7/8, the canonical C-major prelude figure) is deliberate and
-    costed: that C2 variant sounded 38.9% of its figure notes over a chord they were not seated for.
+    repair is a PREFERENCE at the draw, never a second filter here. A hard floor EMPTIES the pool
+    wherever nothing clears it (as the retired ">= 2 statements" rule does at 3/8), and a gate that
+    can empty a legal metre is a bug, not a tuning. The exclusion of BWV 846 and 846a (span 7/8, the
+    canonical C-major prelude figure) is deliberate and costed: that C2 variant sounded 38.9% of its
+    figure notes over a chord they were not seated for.
 
-    **Neither repair reduces verbatim-bar duplication**, which is a harmonic fact rather than a cell
-    one (campaign section 5.14). This buys figural variation WITHIN a bar and does not touch the
-    recurrence half of "one figure, ninety-six times".
+    **The floor does not reduce verbatim-bar duplication**, which is a harmonic fact rather than a
+    cell one (campaign section 5.14). It buys density at the draw and does not touch the recurrence
+    half of "one figure, ninety-six times".
     """
     span: Fraction = sum(cell.durations, Fraction(0))
     return 0 < span <= bl and (bl / span).denominator == 1
@@ -171,11 +177,12 @@ def _draw_mined_cell(
     pool = list(_load_vocab(path))
     rng.shuffle(pool)
     bl: Fraction = bar_length(metre=brief.metre)
-    # ROTATING CELLS FIRST -- a PREFERENCE, never a filter (operator ruling 2026-08-08;
-    # planner_authority.md S11.7c unit 2). A whole-bar cell makes `spin_bar_figure` tile ONCE, so
-    # its rotation index never advances and `rotation_anchors`' whole purpose was inert in every
-    # bar of every piece (`_fits_metre`, measured: 5.33 statements/bar -> 1.00).
-    pool = _rotating_first(pool, bl)
+    # DENSE CELLS FIRST -- a PREFERENCE, never a filter (operator ruling 2026-08-13;
+    # planner_authority.md S11.11). Cells clearing the density floor (16 notes/bar) sort ahead of
+    # the sparse ones, so seed 1000 no longer draws a 6-notes/bar figure at 8.6 against Bach's p10
+    # of 15.69. Supersedes the 2026-08-08 rotating-first ranking, which demoted the whole-bar dense
+    # figures the density goal needs.
+    pool = _dense_first(pool, bl)
     unfit = dull = unseated = 0
     for cell in pool:
         if not _fits_metre(cell, bl):
