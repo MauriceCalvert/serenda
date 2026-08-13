@@ -25,8 +25,6 @@ from violation import Violation
 _LAW = "M008"
 _MODULE_CAP = 80
 _FUNC_CAP = 30
-_TEST_DIR = "tests"
-_TEST_SUFFIX = "_test.py"
 _SKIP = (tokenize.NEWLINE, tokenize.NL, tokenize.INDENT, tokenize.DEDENT,
          tokenize.COMMENT, tokenize.ENCODING, tokenize.ENDMARKER)
 
@@ -66,19 +64,6 @@ def _spans(*, source: str, lines: set[int]) -> list[Violation]:
     return out
 
 
-def _is_test(*, path: str) -> bool:
-    """True for test code, which M008 does not govern at all.
-
-    TWO clauses because the tree has test code in two places: everything under `tests/`,
-    INCLUDING support modules like `tests/annotation_fixtures.py` that carry no `_test`
-    in the name; and the suite's own in-place tests, `workflow/tools/lawcheck/
-    lawcheck_test.py` and its siblings, which live beside the code they check. Either
-    clause alone leaves half the tree's tests capped.
-    """
-    name: str = path.replace("\\", "/").rsplit("/", 1)[-1]
-    return pathroot.first_segment(path=path) == _TEST_DIR or name.endswith(_TEST_SUFFIX)
-
-
 def check(*, path: str, source: str) -> list[Violation]:
     """Return module/function size violations for a NEW file (exempt if grandfathered).
 
@@ -86,7 +71,7 @@ def check(*, path: str, source: str) -> list[Violation]:
     past the cap it was already past" from "this module is the same size it has always
     been" -- the module's own scope is empty, a function's is its name.
     """
-    if _is_test(path=path) or not gitdate.is_new(path=path):
+    if pathroot.is_test(path=path) or not gitdate.is_new(path=path):
         return []
     lines = _statement_lines(source=source)
     out = [Violation(law=v.law, path=path, line=v.line, message=v.message,

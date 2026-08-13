@@ -14,6 +14,7 @@ error, so it propagates (no try block here either, per L001/D015).
 """
 import ast
 
+import pathroot
 import r1_positions
 import r1_rules
 import r1_units
@@ -66,7 +67,16 @@ def _scope(*, tree: ast.AST) -> dict[int, str]:
 
 
 def check(*, path: str, source: str) -> list[Violation]:
-    """Return one violation per UNJUSTIFIED cross-unit expression (one per site)."""
+    """Return one violation per UNJUSTIFIED cross-unit expression (one per site).
+
+    Test code is exempt (operator ruling 2026-08-13), the exemption M008 already carries and
+    for the same reason: a test routinely constructs an expected value by the subject's own
+    arithmetic, so the unit registry -- built for `src/` -- misreads a test helper's
+    scaffolding as a cross-unit clock. `pathroot.is_test` decides the boundary the two laws
+    share.
+    """
+    if pathroot.is_test(path=path):
+        return []
     tree = ast.parse(source, filename=path)
     lines: list[str] = source.splitlines()
     registry = r1_units.load_unit_registry()

@@ -59,3 +59,21 @@ def first_segment(*, path: str) -> str:
     """The leading REPO-RELATIVE path component, or '' for an empty path."""
     segments: list[str] = relative_segments(path=path)
     return segments[0] if segments else ""
+
+
+# The two places test code lives in this tree, named once for every law that exempts it.
+_TEST_DIR = "tests"
+_TEST_SUFFIX = "_test.py"
+
+
+def is_test(*, path: str) -> bool:
+    """True for test code, exempt from the laws that do not govern it (M008; L028).
+
+    TWO clauses because the tree has test code in two places: everything under `tests/`,
+    INCLUDING support modules like `tests/annotation_fixtures.py` that carry no `_test`
+    in the name; and the suite's own in-place tests, `workflow/tools/lawcheck/
+    lawcheck_test.py` and its siblings, which live beside the code they check. Either
+    clause alone leaves half the tree's tests governed.
+    """
+    name: str = path.replace("\\", "/").rsplit("/", 1)[-1]
+    return first_segment(path=path) == _TEST_DIR or name.endswith(_TEST_SUFFIX)

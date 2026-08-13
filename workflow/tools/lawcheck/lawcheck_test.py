@@ -1082,6 +1082,18 @@ def check_l028_passes_a_justified_multiline_expression() -> None:
     assert _l028_ids(src) == []
 
 
+def check_l028_exempts_test_code() -> None:
+    """L028 does not govern test code (operator ruling 2026-08-13), the exemption M008 already
+    carries. Falsifiable: the SAME cross-unit site fires on a `src/` path and is silent on the
+    two test paths -- the `tests/` directory (incl. a support module carrying no `_test` in its
+    name) and a `*_test.py` file living beside the code it checks. Drop the `pathroot.is_test`
+    gate and the two test paths start reporting."""
+    src = "x = bar_length / figure_note_count\n"
+    assert [v.law for v in check_l028.check(path="src/foo.py", source=src)] == ["L028"]
+    assert check_l028.check(path="tests/fixtures.py", source=src) == []
+    assert check_l028.check(path="workflow/tools/lawcheck/foo_test.py", source=src) == []
+
+
 def check_l028_justification_does_not_leak_to_the_next_statement() -> None:
     """The marker is scoped to its own expression's line span."""
     src = (
