@@ -2,7 +2,7 @@
 id: 0279
 slug: m008-and-m006-are-blind-to-a-new-module-until-after-its-commit-lands
 severity: high
-disposition: open
+disposition: implemented
 scope: workflow/tools/lawcheck/gitdate.py, workflow/tools/lawcheck/check_m008.py, workflow/tools/lawcheck/check_m006.py
 rules: [M008, M006, E007]
 blocked_by: []
@@ -65,3 +65,46 @@ gate. That is a procedure, not a fix: it works only where someone wrote the numb
 `git ls-tree HEAD -- <path>` returning empty, and keep the current fail-open only for the case
 where `HEAD` itself cannot be resolved. That distinction is testable and would close both M008
 and M006 without weakening the vendored/shallow-checkout behaviour the docstring defends.
+
+## Resolution
+
+Implemented the suggested direction, entirely in `gitdate.py` — no change to `check_m008.py`
+or `check_m006.py`, which already delegate the not-retroactive gate to `gitdate.is_new` (A007).
+
+`gitdate.is_new` now splits the no-add-date case instead of blanket-grandfathering it. The
+`SERENDA_LAWCHECK_NEW` test seam still wins first, and a committed add-date still grandfathers
+strictly by date; only when `add_date` returns None does the ambiguity resolve, via a new
+`_absent_from_head(*, path)` probe:
+
+- `git -C <dir> rev-parse --verify -q HEAD` resolves, the path exists on disk, and
+  `git -C <dir> ls-tree HEAD -- <path>` is empty → the file is a brand-new module absent at
+  HEAD → **NEW**.
+- HEAD unresolvable (git absent / no commit yet), path not on disk, or path present in HEAD's
+  tree with no add-date (shallow/vendored) → the fail-open survives → **not new**.
+
+The probe anchors git at the file's own directory and passes the resolved absolute path,
+matching `add_date`'s idiom, so the verdict is independent of cwd or path spelling. The module
+docstring and `add_date`'s contract note were rewritten in the same edit: the fail-open is now
+scoped to genuinely-unknown provenance only, and a None from `add_date` is documented as a raw
+"no committed add-date" fact that `is_new` — not `add_date` — disambiguates.
+
+Falsifiable fixtures added to `workflow/tools/lawcheck/lawcheck_test.py`:
+
+- `check_is_new_true_for_uncommitted_new_file` — a written-but-unadded oversize module: asserts
+  `is_new` True AND `check_m008.check` returns `["M008"]` (both were silent before the fix).
+- `check_is_new_true_for_staged_but_uncommitted_file` — the staged-not-committed variant; still
+  NEW, because `ls-tree` reads HEAD, not the index.
+- `check_m006_flags_uncommitted_duplicate_basenames` — two untracked files sharing a basename;
+  `check_paths` flags both (invisible before the fix).
+- `check_is_new_false_when_head_unresolvable` — an initialised repo with no commit; asserts
+  `is_new` False. This is the falsifier that stops the fix becoming fail-CLOSED: remove the
+  HEAD-resolves guard and it turns red.
+
+`laws.md` needs **no change**: M008 and M006 already state they are "grandfathered by date", and
+the untracked/uncommitted fail-open was never a documented guarantee — it was an implementation
+accident of reading `git log` alone. Only `gitdate.py`'s own docstring asserted the old
+behaviour, and it is corrected here.
+
+Interplay: this unblocks **#0281** (M009), which was waiting on `is_new` seeing uncommitted
+modules. It does **not** touch **#0250** (an oversize `domain_plan` module), which is a separate,
+already-committed breach and must be fixed at its own source.

@@ -671,6 +671,80 @@ def check_is_new_true_for_genuinely_new_file(tmp_path, monkeypatch) -> None:
     assert gitdate.is_new(path=str(tmp_path / "fresh.py")) is True
 
 
+# ---- gitdate: a new module is NEW before its commit lands (finding #0279) -----
+# is_new used to read `add_date` alone, and an uncommitted file has none -- so a module
+# absent at HEAD was grandfathered at the one moment M008/M006 would help: while it is being
+# written. The fix splits the no-add-date case -- absent from HEAD but on disk is NEW, only
+# genuinely-unknown provenance (no HEAD to resolve) still fails open.
+
+def _oversized_function_source() -> str:
+    """A function of 34 counted statements -- over M008's 30-statement function cap."""
+    body = "".join(f"    x{i} = {i}\n" for i in range(33))
+    return "def big():\n" + body + "    return x0\n"
+
+
+def _repo_with_one_commit(*, root: Path) -> None:
+    """Init *root* and land a single post-cutoff commit, so HEAD resolves for the probe."""
+    _git("init", "-q", cwd=root)
+    (root / "seed.py").write_text("X = 1\n", encoding="utf-8")
+    _git("add", "seed.py", cwd=root)
+    _git("commit", "-q", "-m", "seed", cwd=root, date=_POST_CUTOFF_DATE)
+
+
+def check_is_new_true_for_uncommitted_new_file(tmp_path, monkeypatch) -> None:
+    """A module written but never added is NEW: HEAD resolves, it exists on disk, and it is
+    absent from HEAD's tree. Against the pre-fix is_new (no add-date -> False) it is
+    grandfathered and BOTH asserts fail -- the size cap is silent exactly while the module is
+    being written."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    _repo_with_one_commit(root=tmp_path)
+    fresh = tmp_path / "oversize.py"
+    src = _oversized_function_source()
+    fresh.write_text(src, encoding="utf-8")
+    assert gitdate.is_new(path=str(fresh)) is True
+    assert [v.law for v in check_m008.check(path=str(fresh), source=src)] == ["M008"]
+
+
+def check_is_new_true_for_staged_but_uncommitted_file(tmp_path, monkeypatch) -> None:
+    """The staged variant: `git add` puts a file in the index, but ls-tree reads HEAD, not
+    the index, so a staged-not-committed module is still absent at HEAD and still NEW. The
+    pre-fix is_new grandfathers it (no add-date until it commits)."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    _repo_with_one_commit(root=tmp_path)
+    staged = tmp_path / "staged.py"
+    staged.write_text("Z = 3\n", encoding="utf-8")
+    _git("add", "staged.py", cwd=tmp_path)
+    assert gitdate.is_new(path=str(staged)) is True
+
+
+def check_is_new_false_when_head_unresolvable(tmp_path, monkeypatch) -> None:
+    """THE falsifier that stops the fix becoming fail-CLOSED. An initialised repo with no
+    commit has no HEAD to resolve, so provenance is genuinely unknown and is_new must fail
+    OPEN (False) -- never flag a file whose age cannot be established. Drop the HEAD-resolves
+    guard in `_absent_from_head` and this file is wrongly called NEW."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    _git("init", "-q", cwd=tmp_path)
+    (tmp_path / "orphan.py").write_text("W = 4\n", encoding="utf-8")
+    assert gitdate.is_new(path=str(tmp_path / "orphan.py")) is False
+
+
+def check_m006_flags_uncommitted_duplicate_basenames(tmp_path, monkeypatch) -> None:
+    """M006's half of #0279: two NEW files sharing a basename collide the moment they are
+    written, not only once they commit. check_paths gates on gitdate.is_new, so against the
+    pre-fix (untracked -> not new) neither is flagged and this fails."""
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    _repo_with_one_commit(root=tmp_path)
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    first = tmp_path / "a" / "helper.py"
+    second = tmp_path / "b" / "helper.py"
+    first.write_text("Y = 2\n", encoding="utf-8")
+    second.write_text("Z = 3\n", encoding="utf-8")
+    vs = check_m006.check_paths(paths=[str(first), str(second)])
+    assert {v.path for v in vs} == {str(first), str(second)}, vs
+    assert all(v.law == "M006" for v in vs), vs
+
+
 # ---------------------------------------------------------------------------
 # L025: no function may DERIVE an octave count and shift a pitch by it (#0229).
 # ---------------------------------------------------------------------------
