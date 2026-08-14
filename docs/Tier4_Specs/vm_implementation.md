@@ -974,11 +974,22 @@ helper the deferred dances need.
 
 **Gate:** invariants 1–6; the prelude re-auditions clean.
 
+#### T10 · BLOCKED 2026-08-14 (#0295) — the edit list misses `src/chromatic/panel_render.py`
+
+The seven-genre note-making stack is ready for the excision (coverage complete through T9), but the
+edit list's deletions break a consumer it does not name: `src/chromatic/panel_render.py` (driven by
+`tools/chromatic/generate.py`, tested by `tests/chromatic/`) calls `render_figuration` at
+`figure_family` in `{arpeggio, chromatic}`, so it needs both the arpeggio subset and
+`figuration_chromatic`'s render half — both in T10's deletion set. There is no mechanical repoint; the
+exit (relocate the subset into `src/chromatic/` per the T12 principle / migrate the probe to the VM /
+retire it) is an operator ruling. **HELD; T12 depends on T10 so it is held too.** Full analysis in
+finding #0295 and `vm_migration.md` §0a.1.
+
 ---
 
 ### T11 · The invention onto the VM
 
-**Preconditions:** T10.
+**Preconditions:** T10 (see T11's run below — functionally independent of T10's deletions).
 
 `data/genres/invention.yaml`: `form: device_schedule`, `schedule_type: inventions`, `realizer: vm`.
 Its `figures:` overlay is its own slice's mine, so T5's gate passes on attribution.
@@ -991,6 +1002,35 @@ companion tables against each other for the first time.
 nothing else depends on it.
 
 **Gate:** invariants 1–6; A/B against the imitative render; operator ear.
+
+#### T11 · RUN 2026-08-14 — Bob FIT, but HELD on invariant 4 (pre-existing #0296)
+
+Three edits the spec line did not name were required, all found from the tree, not guessed:
+1. **`device_schedule.legal_idioms` gains `dialogue`** (`legality.yaml`). The invention declares
+   `idiom: dialogue` and the occasion default is `dialogue`; `vector_resolver` validates the genre idiom
+   against the FORM's legal set, and `device_schedule` listed only `[broken_chord, scalar]`. The
+   invention's `D.trade` ground IS a dialogue, so this is the honest fix — the device ISA owns the
+   surface, so the idiom is a taxonomy label (inert for the VM route).
+2. **`cell_source: subject_generator`, NOT `mined`.** `device_schedule_cells.py` rules the invention
+   keeps the subject generator (its cell is a SUBJECT, not a figure) — the 2026-08-04 ruling named the
+   prelude path only. So no `inventions_cells.yaml` is needed; mirroring the prelude's `mined` throws
+   for a missing vocabulary.
+3. Prediction 3 (#0294's `realize_contract` throw) did NOT fire on the audition seed; the invention
+   composes on ~11/12 seeds.
+
+**Result:** invention seed 1000 → 28 bars, 476 notes, 6 errors (low `chord_not_stated` residual).
+**Bob returned FIT** (blind, `.note` only, isolated): a genuine two-part invention, the carrier-swap
+invertible counterpoint (T7) working ("behaves, not decoration"), a subject that develops, an authentic
+circle-of-fifths cadence, a real registral arc. Faults noted, non-sinking: parallel twelfths bar 4, a
+chromatic patch he'd want to hear, tessitura extremes, narrow rhythmic vocabulary.
+
+**LANDED** after fixing its blocker. Invariant 4 (compose at seed 1) first failed — invention seed 1
+hard-threw on the pre-existing shared **#0296** Q3 bug (`V/V -> V`). Per way-of-working ("the blocker IS
+the change"), #0296 was fixed note-neutrally (a validator false-positive on a compelled applied-dominant
+pair — see its Resolution): prelude/invention seed 1000 byte-identical, so **Bob's FIT verdict stands
+unchanged**, and all seven genres now compose at seed 1. #0294 remains (mixture seeds still hard-throw,
+prelude 3/7/1006, invention 1001 — a separate deferred ladder-spelling defect). T11 + #0296 integrated;
+seed 1000 named for the operator's morning ear.
 
 ---
 

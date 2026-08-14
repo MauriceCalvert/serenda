@@ -59,7 +59,11 @@ forms:
     # BWV 772-786 the figure mine counted F.scale in 13 of 15 movements across 406 voice-bar
     # cells, against F.arpeggio's 216. A form whose only legal idiom is broken_chord cannot
     # describe a repertoire whose commonest figure is a run.
-    legal_idioms: [broken_chord, scalar]
+    # `dialogue` joined at T11 (2026-08-14): the invention moves onto device_schedule, and its
+    # ground is D.trade -- a CARRIER-SWAP, which IS a dialogue (subject/answer handing between
+    # the voices). The device ISA still owns the surface, so this is a taxonomy-axis default,
+    # not a renderer switch; it lets the invention keep its honest idiom on the new Form.
+    legal_idioms: [broken_chord, scalar, dialogue]
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.

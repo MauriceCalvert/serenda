@@ -1,9 +1,21 @@
 name:                invention
-# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): the imitative occasion
-# over the imitative Form, dialogue (subject/answer) surface. Idiom is inert on
-# the imitative Form for now (only figuration is idiom-wired) -- byte-identical.
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): the imitative occasion.
 occasion:            invention
-form:                imitative
+# T11 (2026-08-14): the invention moves onto the device_schedule Form and the mined
+# realizer (the VM). The mined `inventions` grammar opens on D.trade -- a carrier-swap
+# dialogue -- so this is the engine's first real audition of the joined runner+companion
+# tables (T7). `form: imitative` stays REACHABLE (legality.yaml invention.legal_forms), and
+# reverting these four lines to `form: imitative` restores the shipped ear-tested route.
+# The idiom stays `dialogue` (now legal on device_schedule, legality.yaml): the D.trade
+# ground IS a dialogue, and the device ISA owns the surface so the idiom is a taxonomy label.
+# cell_source: the invention keeps the SUBJECT GENERATOR (kopfmotiv search), NOT the prelude's
+# mined figure vocabulary -- an invention's invariant cell is a SUBJECT, not a figure
+# (device_schedule_cells.py: the 2026-08-04 ruling named the prelude path only, and this shared
+# model keeps the generator for subject material). So no `inventions_cells.yaml` is needed.
+form:                device_schedule
+schedule_type:       inventions
+cell_source:         subject_generator
+realizer:            vm
 idiom:               dialogue
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Twiddle to taste per genre.

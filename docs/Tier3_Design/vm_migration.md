@@ -61,6 +61,45 @@ keep `form: imitative` reachable until the ear rules), **T12** (rename `figurati
 is — the dance surface; M009, byte-identical), **T13** (documentation sweep, including retiring this
 doc's build order in favour of the terminal state).
 
+### 0a.1 · SESSION 2026-08-14 (`s/vmfinish`) — T11 LANDED (Bob FIT), #0296 fixed, T10 BLOCKED on chromatic
+
+An autonomous overnight run confirmed the T0–T9 baseline composes and then **landed T11 (the invention
+onto the VM) and the #0296 fix that unblocked it**, while finding **T10 blocked** for a reason the
+executable spec's edit list did not anticipate. T11 + #0296 are integrated to master; T10/T12/T13 remain.
+
+- **T10 is BLOCKED (#0295).** The excision's edit list misses a live consumer of the budget engine:
+  `src/chromatic/panel_render.py` (driven by `tools/chromatic/generate.py`, tested by
+  `tests/chromatic/`) calls `render_figuration` at `figure_family` in `{arpeggio, chromatic}`. Deleting
+  the budget family breaks the chromatic-panel probe, and there is no mechanical repoint — the resolution
+  (relocate the arpeggio+chromatic subset into `src/chromatic/` per the T12 principle / migrate the probe
+  to the VM / retire it) is a materially different design choice that needs an operator ruling. **T12
+  depends on T10, so it is blocked too.**
+
+- **T11 (invention onto the VM) LANDED — Bob FIT.** Its edit list needed three additions found by the
+  tree: `device_schedule.legal_idioms` had to gain `dialogue` (the invention's `D.trade` IS a dialogue,
+  and the resolver validates the genre idiom against the form's set); the invention keeps
+  `cell_source: subject_generator`, NOT the prelude's `mined` (its cell is a subject —
+  `device_schedule_cells.py`, so no `inventions_cells.yaml` is needed); with those, seed 1000 composes
+  (28 bars, 476 notes) and **Bob returned FIT** — a genuine two-part invention with the carrier-swap
+  invertible counterpoint (T7's joined runner+companion) working, a subject that develops, and an
+  authentic circle-of-fifths cadence. It integrated only after **#0296 was fixed** (below): before that,
+  invariant 4 failed because invention seed 1 hard-threw on the Q3 bug. Seed 1000 is byte-identical
+  across the #0296 fix, so Bob's verdict stands; render `invention_C_1000` for the operator's ear.
+
+- **#0296 FIXED (note-neutral) — this is what unblocked T11.** The chord-quality Q3 validator was
+  hard-throwing on a `V/V -> V` adjacency, where both slots are forced-major by the B2 leading-tone
+  contract and never drawn. The fix adds a third Q3 exclusion (`_is_applied_dominant_pair`) beside the
+  two it already carried (unnameable, prolongation); it moves zero notes (prelude/invention seed 1000
+  byte-identical) and un-crashes the `V/V -> V` seeds. It also improves the landed prelude's robustness.
+
+- **#0294 REMAINS — the last pre-existing hard-throw.** The broken_chord ladder still cannot spell a
+  mixture chord the quality route draws, so `realize_contract` throws (a compose failure, not just a
+  `chord_not_stated` fault) on prelude seeds 3/7/1006 and invention 1001. Both `device_schedule` genres
+  inherit it, and it is the one remaining reason they are not robust across all seeds. It is
+  harmonic-grammar / `planner_authority.md` territory (the coupling of the mixture/quality route with
+  #0294's ladder), filed for its own session — the operator should rule on it before more genres route
+  onto the VM.
+
 ---
 
 ## 0 · Verdict
