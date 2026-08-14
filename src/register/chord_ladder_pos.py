@@ -71,16 +71,18 @@ _OFFSET_BY_INTERVAL: dict[int, int] = {
 _MIN_GAP_STEPS: int = 2
 
 
-def ladder_offsets(slot: HarmonicSlot) -> tuple[int, ...]:
-    """The slot's chord tones above the root, as ascending diatonic-position offsets.
+def _ladder_rungs(slot: HarmonicSlot) -> tuple[tuple[int, int], ...]:
+    """(diatonic-position offset, ACTUAL pitch class) per chord tone above the root, ascending.
 
-    Root excluded (D4). Raises on a chord tone this ladder cannot place, rather than
-    guessing a degree -- an unplaceable interval means the slot carries something the tertian
-    reading does not cover, and silently picking a rung would put a wrong note in the music.
+    The offset is the tertian POSITION (which degree sounds); the pc is the chord's REAL tone, so a
+    caller can spell an altered chord tone -- a raised leading tone, a borrowed third -- at its true
+    pitch instead of the frame key's diatonic approximation (#0294). Root excluded (D4). Raises on a
+    chord tone this ladder cannot place, rather than guessing a degree. Deterministic: intervals are
+    read in sorted order, so a rare two-tones-one-offset chord resolves the same way every call.
     """
-    intervals = sorted((pc - slot.root_pc) % 12 for pc in slot.chord_pcs)
-    offsets: list[int] = []
-    for interval in intervals:
+    root: int = slot.root_pc
+    by_offset: dict[int, int] = {}
+    for interval in sorted((pc - root) % 12 for pc in slot.chord_pcs):
         if interval == 0:
             continue                      # the root: the bass states it (D4)
         assert interval in _OFFSET_BY_INTERVAL, (
@@ -89,14 +91,19 @@ def ladder_offsets(slot: HarmonicSlot) -> tuple[int, ...]:
             f"offset -- extend register.chord_ladder_pos._OFFSET_BY_INTERVAL, and say what "
             f"degree the tone IS rather than rounding it to a neighbour"
         )
-        offsets.append(_OFFSET_BY_INTERVAL[interval])
-    unique = tuple(sorted(set(offsets)))
-    assert unique, (
+        by_offset[_OFFSET_BY_INTERVAL[interval]] = (root + interval) % 12
+    rungs = tuple(sorted(by_offset.items()))
+    assert rungs, (
         f"slot {slot.numeral!r} (pcs {sorted(slot.chord_pcs)}, root {slot.root_pc}) has no "
         f"chord tone above its root -- a ladder of the root alone cannot make a figure"
     )
-    assert_gaps(unique)
-    return unique
+    assert_gaps(tuple(off for off, _ in rungs))
+    return rungs
+
+
+def ladder_offsets(slot: HarmonicSlot) -> tuple[int, ...]:
+    """The slot's chord tones above the root, as ascending diatonic-position offsets (D4)."""
+    return tuple(off for off, _ in _ladder_rungs(slot))
 
 
 def assert_gaps(offsets: tuple[int, ...]) -> None:
@@ -124,9 +131,20 @@ def chord_tone_pos(*, base_pos: int, rung: int, slot: HarmonicSlot) -> int:
     Ascending monotonically through the slot's tones above its root, then the next octave's.
     `rung` may be negative: a descending run reaches below the base, and Python's floor
     division makes the tiling continue correctly downward."""
-    offsets = ladder_offsets(slot)
-    n = len(offsets)
-    return base_pos + offsets[rung % n] + _DEGREES_PER_OCTAVE * (rung // n)
+    rungs = _ladder_rungs(slot)
+    n = len(rungs)
+    return base_pos + rungs[rung % n][0] + _DEGREES_PER_OCTAVE * (rung // n)
+
+
+def chord_tone_pos_and_pc(*, base_pos: int, rung: int, slot: HarmonicSlot) -> tuple[int, int]:
+    """The `rung`-th chord tone's (diatonic position, ACTUAL pitch class).
+
+    The position is `chord_tone_pos`'s; the pc is the chord's real tone, so an emitter can SPELL
+    an altered chord tone at its true pitch rather than the frame key's diatonic one (#0294)."""
+    rungs = _ladder_rungs(slot)
+    n = len(rungs)
+    off, pc = rungs[rung % n]
+    return base_pos + off + _DEGREES_PER_OCTAVE * (rung // n), pc
 
 
 def rungs_per_octave(slot: HarmonicSlot) -> int:

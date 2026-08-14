@@ -2,8 +2,8 @@
 id: 0294
 slug: the-vm-figure-discards-the-planned-seventh-too
 severity: high
-disposition: open
-scope: src/realizer/realize_ladder.py, src/realizer/realize_broken_chord.py, src/realizer/realize_hold.py, src/realizer/realize_osc_axis.py, src/realizer/realize_contract.py
+disposition: implemented
+scope: src/register/chord_ladder_pos.py, src/realizer/realize_ladder.py, src/realizer/realize_broken_chord.py
 rules: [D008, A007, D010]
 blocked_by: []
 ---
@@ -189,7 +189,35 @@ This does not change the fix's shape — the ladder must spell chord PITCHES, no
 it raises the severity: under the quality route the defect is no longer "the seventh is silently
 absent", it is "the piece does not compose".
 
-## Resolution
+## Resolution — 2026-08-14 (`s/vmfinish`)
 
-<!-- Fill on completion: the invariant that replaced the octave wrap, one ladder or two, where the
-     shared ladder landed, the modulating-span repro's outcome, and the chord_not_stated delta. -->
+**Fixed by SNAPPING the emitted MIDI to the chord's actual pitch class, not by rebuilding the ladder.**
+Post-T3 the ladder was already chord-DERIVED: `register.chord_ladder_pos` reads `slot.chord_pcs` and
+picks the right DEGREE (position). Its own docstring named the remaining half exactly -- "the ladder
+chooses which chord DEGREE sounds, and `RealizeRoles.pos_midi` then maps that position through a pure
+diatonic map of the frame key, applying no accidental." So the only error was the spelling, and the fix
+is at the spelling:
+
+- `register.chord_ladder_pos.chord_tone_pos_and_pc` returns the rung's position AND its **actual pitch
+  class** (from `chord_pcs`), alongside the unchanged `chord_tone_pos` / `ladder_offsets`.
+- `realizer.realize_ladder.chord_tone_midi` maps the position through `pos_midi` (the diatonic map) and
+  then **snaps to the nearest MIDI carrying the chord tone's real pitch class** (`_snap_to_pc`). The
+  ladder keeps its tones a third or wider apart and the alteration is at most a couple of semitones, so
+  the snap lands on the intended tone's real pitch without changing WHICH chord tone sounds.
+- `realize_broken_chord._note` (used by both the run and `cadence_arch`) now emits through it.
+
+**BYTE-NEUTRAL, proven.** On a diatonic triad the diatonic pitch already carries the chord's pitch
+class, so the snap is a no-op. Prelude/C/1000, prelude/C/1004 and invention/C/1000 are byte-identical
+before/after. It **un-crashes the mixture/secondary-dominant seeds** that `realize_contract` was throwing
+on: prelude 3/7 and invention 1001 now compose (they were the finding's own "hard compose failure"
+evidence). The chromatic-skeleton probe (`chromatic.panel_render`, migrated to the VM the same day) now
+renders its minor-key dominants (V/Em `chord_pcs [3,6,11]`, the raised D#) at their true pitch.
+
+**Scope note.** The reached primitive is `broken_chord` (the VM's only runner claimed by
+`vm_figure_bars`, via the pedal device + the probe). `realize_hold` and `realize_osc_axis` still map
+positions through `pos_midi` directly, but they are DARK (no `vm_figure_bars` family claims them) --
+`hold` would carry the same latent miss and should adopt `chord_tone_midi` when a device first claims it;
+`osc_axis`'s off-axis notes are INTENTIONALLY non-chord neighbours and must NOT snap. The `assert_gaps`
+octave-wrap invariant is untouched -- it was never the bug; the accidental was. E007 fixtures ship in
+`chord_ladder_pos_test.py` (the pc is the altered tone, no-op on a triad) and `realize_ladder_test.py`
+(the snap moves to the nearest pc, no-op when it matches).

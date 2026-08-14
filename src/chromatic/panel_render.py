@@ -1,13 +1,13 @@
 """Render a selected chromatic skeleton to a listenable .mid (the surface).
 
 D004: the planner produced the harmonic FORMULA (the ChordRegion sequence);
-this binds it to the existing figure-over-bass renderer, which spins the
-melodic surface. Nothing in the renderer changes (s7) - the skeleton becomes a
-HarmonicGrid + FigurationSpec spans, exactly the inputs the shipped figuration
-renderer consumes. Recursive tonicization is carried as local_key per region;
-within each constant-key span the chords are diatonic, so one render_figuration
-call per span realises it and the grid-driven chromatic spelling colours the
-dominants for free.
+this binds it to the VM's broken-chord runner, which spins the melodic surface
+(operator ruling 2026-08-14: migrate the probe to the VM). The skeleton becomes a
+HarmonicGrid + FigurationSpec spans, exactly the inputs the realizer consumes.
+Recursive tonicization is carried as local_key per region; within each
+constant-key span the chords are diatonic to that key, so one VM span per region
+realises it and the grid-driven chromatic spelling colours the dominants for free
+(the #0294 pitch snap spells a minor key's raised leading tone at its true pitch).
 
 The MIDI write and the humanisation pass are the shipped ones (A007): the
 planner's notes stay mechanical (the composition), only the rendered .mid is
@@ -21,7 +21,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Note, Scoring
-from figuration.figuration_renderer import render_figuration
+from realizer.realize_authored import render_authored_arpeggio_span
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
 from theory.grid_harmony import alterations_from_chord, natural_scale_pcs
@@ -120,16 +120,25 @@ def render_notes(
     metre: tuple[int, int],
     figure_family: str,
 ) -> tuple[list[Note], HarmonicGrid, list[FigurationSpec]]:
-    """Realise the selected skeleton to mechanical Notes via the shipped
-    figure-over-bass renderer, one span per constant-key region."""
+    """Realise the selected skeleton to mechanical Notes via the VM's broken-chord runner,
+    one span per constant-key region (operator ruling 2026-08-14: migrate the probe to the VM).
+
+    `figure_family` is now a PROVENANCE LABEL only. The budget engine offered an 'arpeggio' and a
+    'chromatic' figure family; the VM has one arpeggiation primitive, and the panel's chromaticism
+    lives in the GRID (applied dominants, remote keys per region), not in the figure surface -- so
+    every job renders through the same VM broken-chord and the label survives only in the filename
+    and the `.json` record. It is still validated so a typo is a hard error, not a silent relabel."""
+    assert figure_family in {"arpeggio", "chromatic"}, (
+        f"chromatic panel figure_family {figure_family!r} is not a known label; the VM renders "
+        f"both through broken_chord, but the label must be one the tool records.")
     regions: tuple[ChordRegion, ...] = result.skeleton.regions
     grid: HarmonicGrid = build_grid(regions=regions, bar_length=bar_length)
     specs: list[FigurationSpec] = build_figuration_specs(regions=regions)
     notes: list[Note] = []
     for fg in specs:
-        notes.extend(render_figuration(
+        notes.extend(render_authored_arpeggio_span(
             spec=fg, scoring=scoring, bar_length=bar_length, metre=metre,
-            harmonic_grid=grid, figure_family=figure_family,
+            harmonic_grid=grid,
         ))
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes, grid, specs

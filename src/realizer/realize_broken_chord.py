@@ -17,7 +17,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from realizer.realize_context import RawNote, RealizeCtx
-from realizer.realize_ladder import chord_tone_pos, degree_of_pos, rungs_per_octave
+from realizer.realize_ladder import chord_tone_midi, degree_of_pos, rungs_per_octave
 from realizer.realize_resolve import FINEST_DENOM, resolve_contour, resolve_currency, resolve_run_len
 
 # The rising arpeggio spans this many OCTAVES before resetting (S5.1). It is a bar-CONTINUOUS
@@ -35,8 +35,11 @@ _ARPEGGIO_SPAN_OCTAVES: int = 2
 
 
 def _note(ctx: RealizeCtx, onset: Fraction, duration: Fraction, rung: int) -> RawNote:
-    pos = chord_tone_pos(base_pos=ctx.fig_base_pos, rung=rung, slot=ctx.slot)
-    return (onset, duration, ctx.roles.pos_midi(pos), degree_of_pos(pos=pos))
+    # The MIDI is snapped to the chord's actual pitch class (#0294): an altered chord tone sounds
+    # its real pitch, not the frame key's diatonic one. A no-op on a diatonic triad (byte-neutral).
+    midi, pos = chord_tone_midi(
+        base_pos=ctx.fig_base_pos, rung=rung, slot=ctx.slot, pos_midi=ctx.roles.pos_midi)
+    return (onset, duration, midi, degree_of_pos(pos=pos))
 
 
 def realize_broken_chord(ctx: RealizeCtx) -> list[RawNote]:

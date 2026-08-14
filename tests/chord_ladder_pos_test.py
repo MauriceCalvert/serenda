@@ -13,7 +13,7 @@ import pytest
 
 from common.domain import HarmonicSlot
 from register.chord_ladder_pos import (
-    assert_gaps, chord_tone_pos, ladder_offsets, rungs_per_octave,
+    assert_gaps, chord_tone_pos, chord_tone_pos_and_pc, ladder_offsets, rungs_per_octave,
 )
 
 _ROOT = 0                     # C, as a pitch class
@@ -199,3 +199,35 @@ class CheckLadderREACH:
         rungs = 2 * rungs_per_octave(seventh)
         assert rungs == 6
         assert chord_tone_pos(base_pos=0, rung=rungs - 1, slot=seventh) == 13
+
+
+# --- #0294: the ladder carries the ACTUAL chord pitch class, not the diatonic degree -----------
+
+def check_pos_and_pc_agrees_with_chord_tone_pos() -> None:
+    """`chord_tone_pos_and_pc` returns the SAME position as `chord_tone_pos` -- it only adds the
+    pitch class, so the run's SHAPE is unchanged and the spelling is the only thing it fixes."""
+    slot = _slot(0, 4, 7, 10, numeral="V7")
+    for rung in range(-4, 8):
+        pos, _pc = chord_tone_pos_and_pc(base_pos=10, rung=rung, slot=slot)
+        assert pos == chord_tone_pos(base_pos=10, rung=rung, slot=slot)
+
+
+def check_a_diatonic_triads_tone_is_its_own_pitch_class() -> None:
+    """THE BYTE-NEUTRAL CASE: on a plain triad the rung's pc is the chord tone itself, so a MIDI
+    map that later snaps to it is a no-op and every existing render is unchanged."""
+    triad = _slot(0, 4, 7)                 # C E G
+    assert chord_tone_pos_and_pc(base_pos=0, rung=0, slot=triad)[1] == 4    # the third, E
+    assert chord_tone_pos_and_pc(base_pos=0, rung=1, slot=triad)[1] == 7    # the fifth, G
+
+
+def check_an_altered_chord_tone_reports_its_REAL_pitch_class() -> None:
+    """THE #0294 FIXTURE: a chord whose fifth is chromatically raised (an augmented triad here,
+    the same shape as a minor key's raised-leading-tone dominant relative to the frame) reports pc
+    8 for the fifth -- NOT 7, the diatonic degree the position alone would have spelled. Before the
+    fix the ladder gave the position and `pos_midi` spelled the diatonic 7, laying a non-chord tone
+    the broken_chord contract rejected."""
+    aug = _slot(0, 4, 8, numeral="V")      # root C, major third E, AUGMENTED fifth G#
+    assert chord_tone_pos_and_pc(base_pos=0, rung=1, slot=aug)[1] == 8      # G#, not G(7)
+    # and the position is still the fifth's diatonic slot, so the arpeggio shape is unchanged
+    assert chord_tone_pos_and_pc(base_pos=0, rung=1, slot=aug)[0] == chord_tone_pos(
+        base_pos=0, rung=1, slot=_slot(0, 4, 7))
