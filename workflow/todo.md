@@ -265,6 +265,36 @@ paths byte-untouched by default; LilyPond 2.24.4 compile + MuseScore 3 PDF expor
 four in-scope genres. Remaining named deferrals live in the spec's §§12/14: reference-image diff
 battery, contracted-engraver sign-off, constant calibration by eye, phrase/cadence lyric lines.
 
+## Spun peer floor constants — re-derive now that #0278 is fixed (ear-gated, 2026-08-14)
+
+`#0278` replaced the illegal `_first_parallel_free` fallback with a hard-stop and widened the peer
+candidate band, so the emptying-set the two floor constants worked around can no longer happen.
+Their own comments mandate re-derivation once that precondition holds: `spun_peer._PEER_CURRENCY_RATIO`
+(currently `1`, → likely `2`) and the seven-bar `_PEER_SHAPE_CYCLE` (→ a busier schedule). This is an
+**ear-gated texture change** — it doubles peer sustain and moves the `equal`-bar share, so it needs its
+own audition (compose a before/after on a spun genre and rule by ear). Only after this does #0278's fix
+become audible; the fix itself is byte-identical.
+
+## Harmonic phrasing trade — the step-3b proportion the ear owns (from #0265, 2026-08-14)
+
+Campaign §5.1 step-3b: adding phrasing to the root-motion grammar pushed emitted **fifth motion
+back up to 0.295** (from 0.166) and **halved thirds** (0.253 → 0.166) — a documented TRADE
+"stated so the operator can rule on it". Not a defect (both #0265's fabric cure and the trade
+compose cleanly); it is a proportion the ear must judge. Audition a with/without-phrasing pair and
+rule on the fifth-vs-third balance before any default moves. Distinct from #0297 (the refused
+transition MODEL) — this is a proportion question, that is a model-correctness one.
+
+## 3/2 beam-unit rows — deferred from #0286 (2026-08-14)
+
+`#0286` fixed the live bare-`KeyError` (rhythm_split via `2bdf6e66`; `beam_units.level_step`
+now guards with a named A003 assert like its sibling `primary_span`). What is DEFERRED is
+making 3/2 a fully-supported **beamed** metre: add `(3, 2)` to `beam_units._PRIMARY_STARTS`
+(`(0, 1/2, 1)` — three minim beats) and `_SECONDARY_STEP` (`1/2`), plus the `notation_output.md`
+S3.6 beam-units table row. Not done now because no live 3/2 genre emits beamed eighths (the
+`hornpipe` idiom is `chordal`/`harmonic_rhythm: bar`, so the beam path is never reached — 7 seeds
+engrave with zero beams), making the rows speculative and unverifiable end-to-end. **Trigger:** a
+3/2 genre that produces adjacent beamable eighths; then add the rows + doc and confirm-compose.
+
 ## YAML editor commit-path defects (parked 2026-07-05, was finding #0109)
 
 Parked from the findings queue by operator ruling 2026-07-05. The
@@ -348,17 +378,21 @@ signal (octave re-registration, lift 3.25) argues for it, and the figure voice's
 physical-leap bound (memory: the 26-semitone leap at C/1003 b22) lands in the same rework.
 Deserves its own session.
 
-## M006 is RED on master: two `roundtrip.py` (found 2026-08-05, not filed)
+## M006 is RED on master: THREE new-file basename collisions (found 2026-08-05, widened 2026-08-14)
 
 `lawcheck_test.check_m006_holds_across_the_project` fails, and has since **27ee3a82**
-(2026-08-02, *"wip: stages 3-5 before the master merge"*), which added both files in one
-commit:
+(2026-08-02, *"wip: stages 3-5 before the master merge"*), which added the first pair in one
+commit. As of the VM migration (`2bf281de`/master `41cc35cb`, 2026-08-14) the whole-project scan
+now reports **three** collisions, all post-cutoff (none grandfathered):
 
-    src/analysis/proof/roundtrip.py
-    tools/analysis/roundtrip.py
+    src/analysis/proof/roundtrip.py     <-> tools/analysis/roundtrip.py     (since 27ee3a82)
+    src/analysis/device/detect_eval.py  <-> tools/analysis/detect_eval.py   (analysis harness)
+    src/realizer/spun_cell.py           <-> src/subject_generator/spun_cell.py (VM rename, T12)
 
-Both are post-cutoff, so neither is grandfathered and M006 ("no two NEW .py files share a
-basename, across the entire project") is genuinely broken. Repro:
+Each is post-cutoff, so none is grandfathered and M006 ("no two NEW .py files share a basename,
+across the entire project") is genuinely broken. Confirmed pre-existing on master and untouched by
+the 2026-08-14 findings-drain branch (`git diff --name-only master` lists none of the six files).
+Repro:
 
     python -m pytest workflow/tools/lawcheck/lawcheck_test.py -q
 
