@@ -522,3 +522,93 @@ Bm_1003, F_1006, Dm_1006): `assert_in_range` aborts the compose with e.g. "reali
 this change patched OUT (baseline), so it is not this cut's -- a diminished far-point cell whose upper
 reach clears the right-hand C6 ceiling, the same #0018 family the register-octave note hit. Left as a loose
 item; not fixed here (out of scope, and it touches the seat/diminution path this task may not edit).
+
+## 2026-08-14 Phase-2 SUSTAINED climax panel (widen + suspension) -- MEASURED, REVERTED (panel pads into a literal repeat)
+
+The synthesis the four prior 2026-08-14 dead-ends pointed to: the far-point carriers are all inert
+because the shipped preludes grammar tiles the far point as a lone 1-2 bar `D.modulate` arrival -- too
+short to host a prepared suspension. So WIDEN the panel to ~4 bars (a held-voice span exists) and let the
+existing suspension mechanism fire on it, dropping `tension_dtw`. Root-cause fix of the panel, not the
+carriers.
+
+**The change (now reverted), both files in scope.**
+* `planner.climax_placement.widen_climax_panel(blocks, climax, liquidation, target_bars=CLIMAX_PANEL_BARS=4)`
+  -- grows the climax block FORWARD into its follower, absorbing trailing bars while the climax START stays
+  fixed (so no `D.modulate` start moves and the key journey is byte-identical), the donor keeps >=1 bar (block
+  indices stable), and the donor is refused when it is a `D.modulate` (a key step), a `D.solo` (`solo_bars`
+  re-derives it independently) or the terminal liquidation. 4 bars is the TOP of the mined `D.modulate` span
+  (2..4) and inside `CLIMAX_MAX_BARS`, so it is a longer modulate, not a new device length.
+* `device_schedule_model.build_spans`: widen `blocks` right after `climax`/`liquidation` are computed, then
+  a note-neutral pass `_lean_climax_into_suspension` (after `auto_texture_sequences`) flips the panel's
+  held-voice family (`spun_gesture` / `spun_parallel`) to `spun_suspension` so a prepared 4-3/7-6 chain leans
+  across the widened panel. Deterministic (A005). The panel keeps its diminished cell (the existing density
+  crest), so density AND dissonance were meant to crest together.
+
+**Consistency verified by construction and by test.** The widen was proved local: `plan_spine`'s key journey
+is unmoved (no modulate start shifts), `solo_bars` is unaffected (donors are never solo), and the round-trip /
+recoverability gate stayed GREEN (`roundtrip_vm_test` + `climax_placement_test`, 20/20, on the modified code).
+The panel fired on EVERY swept piece: the widen took the 1-bar seed-1000 modulate to `(33,4)` and the 2-bar
+seed-1001 modulate to `(36-37,4)`, and the flip produced a live `spun_suspension` span there each time.
+
+**`tension_dtw`: the MEAN DROPPED -- 9 of 12 improved.** In-process BEFORE (widen+flip patched to identity)
+vs AFTER, `prelude` C/G/D/Am/Em/Bm x seeds 1000/1001, `--bars 60 --mechanical` (the 6 known baseline compass
+crashers avoided). Lower = closer to plan:
+
+| piece | before | after | delta | notes b/a |
+|---|---|---|---|---|
+| C_1000  | 3.198 | 3.181 | -0.017 | better |
+| C_1001  | 3.623 | 3.794 | **+0.171** | WORSE |
+| G_1000  | 3.444 | 3.132 | -0.312 | better |
+| G_1001  | 3.407 | 3.505 | **+0.098** | WORSE |
+| D_1000  | 3.144 | 3.002 | -0.141 | better |
+| D_1001  | 3.646 | 3.751 | **+0.105** | WORSE |
+| Am_1000 | 3.722 | 3.215 | -0.507 | better |
+| Am_1001 | 3.690 | 2.801 | -0.890 | better |
+| Em_1000 | 3.846 | 3.040 | -0.806 | better |
+| Em_1001 | 3.771 | 3.171 | -0.600 | better |
+| Bm_1000 | 3.734 | 3.047 | -0.687 | better |
+| Bm_1001 | 3.489 | 3.052 | -0.437 | better |
+
+Mean `tension_dtw` **3.560 -> 3.224 (BETTER by -0.336)**. The suspension chain FIRED correctly:
+`unprepared_dissonance` stayed **0 -> 0 on every piece** (the prepared mechanism declines rather than
+manufacture a bad dissonance, L021), and `chord_not_stated` DROPPED on the seed-1000 pieces (e.g. Em_1000
+34->29) with `parallel_perfect` 1->0. The 3 worseners are the seed-1001 MAJOR keys; the 3 minor-key seed-1001
+pieces improved strongly. So the dtw criterion (mean drop) and the unprepared-dissonance criterion were both
+MET -- the carrier finally moved the arc.
+
+**But it introduces a NEW hard-fault CLASS -- `literal_repeat` -- and Bob hears a REPEATED BAR (REVERT
+triggers (b) and (d)).** On the three minor-key seed-1000 pieces (Am/Em/Bm_1000) a `literal_repeat` hard-fault
+appears where the baseline had none (0->1): "voice 1 loops a 2-event cell 3x across bars 31-34". (C_1001's and
+Am_1001's `literal_repeat=1` are PRE-EXISTING -- identical before and after -- not this cut's.) Dumping the
+Am_1000 panel confirms it at the note level: **bars 33 and 34 are BYTE-IDENTICAL in both voices** -- the lead's
+29-note run `[73,78,79,81,...]` and the support's `[(0,57),(1/2,52)]` are photocopied -- before bars 35-36
+finally move. Root cause: widening the far-point block gave the diminished DESCENDING-rosalia modulate cell
+more bars than its root progression varies over, so at the panel head the rosalia re-seats to the SAME pitches
+(the root does not move bar to bar) and the re-struck suspension support restates its 2-event prep/resolve
+identically -- the panel PADS with a verbatim repeated bar instead of intensifying. This is exactly the
+"padded / stalled" far-point the register-relief note (2026-08-14) also produced from a different lever, and
+it is a stalled line a blind ear reads as a stutter at the climax entry, not an arrival.
+
+**Bob read (Am_1000, blind, the widened panel).** The far-point panel OPENS with bar 33 and bar 34 identical
+-- same semiquaver lead, same held support -- a bar photocopied, then bars 35-36 move up. Perceptually a
+STUTTER dropped at the moment of arrival: the climax stalls on a repeated bar before it lifts, so it reads as
+padding to fill the widened panel, not a dwelt intensifying peak. It does NOT read as an arriving climax.
+
+**Verdict: REVERTED. All code back to baseline.** Every swept piece recomposes to its exact baseline
+`tension_dtw` (C/Am/Em/Bm_1000 to 3.1982/3.7221/3.8458/3.7338, `literal_repeat` back to 0; the two files carry
+no residue), and `roundtrip_vm_test` + `climax_placement_test` are green. KEEP required ALL of {mean dtw drops,
+round-trip green, no new fault class, unprepared_dissonance no rise, Bob hears an arriving climax}: mean-drop
+(MET, -0.336), round-trip (MET), unprepared (MET, 0->0) all passed, but **no-new-fault-class FAILED
+(`literal_repeat` on 3 pieces) and Bob FAILED (a verbatim repeated bar at the panel head)**.
+
+The measured result, and the strongest phase-2 signal yet: a WIDER held-voice far-point panel with a prepared
+suspension IS the lever that moves `tension_dtw` (mean -0.336, chain fires clean, no unprepared dissonance) --
+the four prior dead-ends were right that the panel, not the carriers, was the blocker. But widening the
+*diminished descending-rosalia modulate* cell over 4 bars pads the panel head into a literal repeat: the cell's
+harmony does not move fast enough to fill the extra bars, and the re-struck suspension support restates
+identically. What this leaves for phase 2: the sustained-panel direction is validated on the number, but it
+needs a far-point cell that VARIES across a 4-bar span (a walk/diminution redesign so the widened panel's
+harmony moves every bar), or a suspension support that is not allowed to restate a bar -- both beyond this
+minimal, in-scope cut (they reach the diminution/seat/realizer path this task may not edit). This is a grammar
+change the operator's EAR must gate regardless; the note-level win is real but the surface is not yet clean.
+Disposition stays **open**.
