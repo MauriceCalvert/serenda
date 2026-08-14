@@ -1,17 +1,65 @@
 # VM migration — one engine, one genre at a time
 
-**Status: ANALYSIS.** Operator ruling 2026-08-07: *"build vm and excise figuration"* — `src/realizer/`
-is the destination, `src/figuration/` is retired, and **excision follows coverage**. Scoped by a
-second ruling the same day: **the dances are deferred until later** (§5.2/§5.3, step 8). This document
-is the architecture and the build order for both. No code.
+**Status: BUILT THROUGH T9 — the excision (T10) has not started.** Operator ruling 2026-08-07:
+*"build vm and excise figuration"* — `src/realizer/` is the destination, `src/figuration/` is retired,
+and **excision follows coverage**. Scoped by a second ruling the same day: **the dances are deferred
+until later** (§5.2/§5.3, step 8). This document is the architecture and the build order; **the
+executable task spec is `docs/Tier4_Specs/vm_implementation.md` (tasks T0–T13), which is where the
+work has actually been done** and which the next session must follow. The reconciliation §0a below
+is the bridge between this doc's step 0–10 and that spec's T-tasks, measured against the tree.
 
 It does not restate the VM's own design. `recipe_driven_realizer.md` owns the runner side and
 `line_engine_socket.md` owns the holder side; both are read here as given. What this adds is the part
 neither has: **what happens to the seven genres and to the 11,615 lines of `src/figuration/`, in what
 order, and against what measurement.**
 
-Measured against the working tree at `master` 72b64e1d. Every claim carries the file it is
-falsifiable against.
+The analysis below was measured against `master` 72b64e1d. Every claim carries the file it is
+falsifiable against; where the tree has since moved, §0a records it.
+
+---
+
+## 0a · STATUS — reconciled against the tree at `f79c3524` (2026-08-14)
+
+The build order (§6) and its executable form (`vm_implementation.md` T0–T13) have **landed through
+T9**: the VM is built, reachable, and renders the prelude body. **The excision itself — T10 — has not
+started; nothing has been deleted from the note-making stack.** The dances stay deferred (D1).
+
+| §6 step | executable task | state at `f79c3524` | evidence |
+|---|---|---|---|
+| 0 reach the VM | T6 | ✅ **landed** | `prelude.yaml`: `device_schedule`/`preludes`/`mined`/`vm` |
+| 1 chord-derived ladder (#0294) | T3 | ✅ **landed** | `realize_ladder.chord_tone_pos` delegates to the shared `register.chord_ladder_pos(slot=…)`; the triad-only offsets are gone |
+| 2 make it one engine (§3.1 join tables) | T7 | ✅ **landed** | `realize_span._realize_bar` dispatches the holder from `_COMPANIONS` via `draw_companion` — no longer a hardcoded `drone_bar` |
+| 2 (§3.2 lift route to `render_body`) | — | ⚠️ **not adopted** | the VM route still lives in `device_schedule_vm_route` (called by the device-schedule model). Not required by `vm_implementation.md`; noted so it is not re-proposed as pending |
+| 3 promote the substrate | T2, T4 | ✅ **landed** | `src/register/` (7) and `src/emission/` (4) exist; the substrate moved out of `figuration/` |
+| 4 refusal gate (#0292) | T5 | ✅ **landed** | `device_schedule_vm_route._mined_recipes` asserts genre attribution + records a borrow. *(This is why `device_schedule_figure_overlay_test` is red — it calls the pre-#0292 signature.)* |
+| 5 claim a body device | T9 (+ T8) | ✅ **landed (delegation, fork (a))** | `vm_figure_bars` claims `_VM_SPUN_FAMILIES`; **all 31 prelude body spans are VM-eligible → `state_subject` → `spun_span_notes`.** The spun engine is relocated into `src/realizer/` (T8). **Deletes nothing** — the §5.1 fork is (a). |
+| 6 prelude excision | **T10** | ❌ **REMAINING** | `figuration.py`, `rhythm_budget.py`, `figuration_renderer.py` still present; 12 modules still import `figuration.*` |
+| 7 invention onto the VM | **T11** | ❌ **REMAINING** | `invention.yaml` still `form: imitative` |
+| 8 dances | deferred (D1) | ⏸ deferred, intact | `periodic` + `gait_renderer*` untouched |
+| 9 orphans | T1 | ✅ **landed** | the 8 genre-less models (`dialogue_model`, `sectional`, `fortspinnung_model`, `prelude_arch`, `prelude_derivation`) and the `figuration/fortspinnung/` tower are deleted |
+| — rename the remnant | **T12** | ❌ **REMAINING** | `src/figuration/` still named `figuration` |
+| — documentation sweep | **T13** | ❌ **REMAINING** | this reconciliation is part of it |
+
+**§5.1 is RULED, not open (header there is stale).** The "DECISION NEEDED" in §5.1's heading was
+resolved in its own body and at §6a: **fork (a) stands** — the VM owns the dispatch and the ear-tuned
+spun stack survives as a called primitive (`state_subject` delegation). The ear DID ask (Bob NOT FIT,
+2026-08-07), but Chaz attributed every complaint upstream of the realizer, so (b) is not triggered.
+**Consequence for the remaining excision: T10 deletes the budget-family stack (2,514 lines) and
+`FigurationModel` only — NOT the spun engine.**
+
+**One of §6a's four upstream complaints is now closed.** *"One figure, ninety-six times"* — attributed
+at §6a to the cell DRAW (`device_schedule_model`), not the realizer — was fixed 2026-08-14 by the
+cell-variety unit (`planner_authority.md` S13): the prelude now draws a head plus a companion figure
+and alternates them, and Bob no longer names it. The other three (rigid 2+1 grid, dropped event, no
+modulation) are unaddressed and remain upstream of the realizer.
+
+**What the next session does, in order (per `vm_implementation.md`):** confirm the T0–T9 gates still
+hold, then **T10** (excise the budget family — coverage is complete, so the deletion is unblocked; the
+gate is `chord_not_stated` non-regression + a byte/near-byte-neutral prelude, then Bob), **T11** (the
+invention onto the VM — the engine's real audition, `D.trade` driving the joined runner+companion;
+keep `form: imitative` reachable until the ear rules), **T12** (rename `figuration/` for what it then
+is — the dance surface; M009, byte-identical), **T13** (documentation sweep, including retiring this
+doc's build order in favour of the terminal state).
 
 ---
 
