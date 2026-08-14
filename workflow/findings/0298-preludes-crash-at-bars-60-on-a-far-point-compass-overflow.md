@@ -2,8 +2,8 @@
 id: 0298
 slug: preludes-crash-at-bars-60-on-a-far-point-compass-overflow
 severity: medium
-disposition: open
-scope: src/realizer/spun_parallel.py, src/planner/figure_register_trajectory.py, src/composition_model/device_schedule_model.py
+disposition: implemented
+scope: src/realizer/realize_span.py, src/realizer/realize_broken_chord.py
 rules: [L003]
 blocked_by: []
 ---
@@ -54,3 +54,36 @@ is upstream, in the draw/seat that hands it an unseatable cell.
 Recorded 2026-08-14 from the #0207 dissonance-carrier b60 sweep; confirmed to reproduce identically
 on baseline `master` (both before/after the reverted experiment), so it is pre-existing and not that
 work's. Filed on operator instruction.
+
+## Resolution 2026-08-14 -- the crash is the PEDAL ARPEGGIO, not the diminished far-point cell
+
+The original diagnosis above was WRONG about the culprit, and instrumenting the born-in-compass
+assert settled it: on every crashing piece (my regression on `prelude Bm 1001` and all six baseline
+repros) the overflowing span is a **`family=pedal`** span with `cell=None` -- the dominant-pedal
+GATHER's arpeggio, NOT the spun diminished cell at the far point. The far-point cell was a red
+herring; the crash sits in the closing gather, which a long b60 prelude reaches and a short one does
+not (hence "only at --bars 60").
+
+**Exact root cause (measured, not argued).** The pedal figure seat reserves a fixed
+`_MAX_OFFSET = 12` diatonic steps of headroom (`realize_span`), and `voice_base_pos` then seats the
+arpeggio so its top sits at or below the right-hand ceiling under THAT reservation. But the
+`broken_chord` cascade -- and the `cadence_arch` funnel, which deliberately climbs to the summit
+every gather-close -- reaches rung `span_rungs - 1`, and `span_rungs = _ARPEGGIO_SPAN_OCTAVES(2) *
+rungs_per_octave(slot)`. `rungs_per_octave` is **3 on a seventh** (D4), so the dominant-pedal V7's
+cascade tops out at rung 5 = diatonic offset **13**, one MORE than the reserved 12. The summit
+therefore sat one diatonic step above the ceiling and the L003 assert fired. Confirmed at the note
+level: `top_diatonic_midi` 90/91 against a ceiling of 89, no chromatic snap involved -- a pure
+off-by-one in the reservation. (A triad tiles the octave in 2 rungs, summit offset 11 <= 12, so
+triad pedals never overflowed and no short prelude crashed.)
+
+**Fix (at source, no clamp).** `realize_broken_chord.arpeggio_summit_offset(slot)` computes the true
+top-rung offset from the live ladder, and `realize_span._realize_bar` reserves THAT per bar instead
+of the fixed 12. The seat then re-octaves the arpeggio DOWN where the seventh cascade needs the room
+(L003/L025/D008: born in compass, never folded). Measured byte-identical on every non-crashing piece
+(the register target keeps the seat stable; the reservation only bites at the ceiling), so it is a
+pure crash-fix, not a register change. All six baseline repros above plus the full 8-key x 8-seed b60
+sweep (64/64) now compose with zero crashes.
+
+Falsifiable fixtures: `tests/arpeggio_summit_offset_test.py` (the seventh ladder reserves 13 > the
+retired 12; the triad reserves its own 11; the reservation equals the actual top-rung offset for
+every ladder).

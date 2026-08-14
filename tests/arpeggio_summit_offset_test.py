@@ -1,0 +1,60 @@
+"""The born-in-compass reservation for the pedal arpeggio (#0298 / #0018).
+
+The cascade and its `cadence_arch` funnel climb to the top rung of a two-octave chord ladder. The
+seat must reserve exactly that rung's diatonic offset, or the summit sits above the reserved ceiling
+and the born-in-compass guard fires. The reservation is NOT a constant: a triad and a seventh tile
+the octave in a different number of rungs (D4), so the top rung lands at a different offset. The
+retired fixed reservation was 12, which under-reserved the SEVENTH ladder by one -- exactly the
+crash these fixtures pin.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+
+from common.domain import HarmonicSlot
+from realizer.realize_broken_chord import _ARPEGGIO_SPAN_OCTAVES, arpeggio_summit_offset
+from realizer.realize_ladder import chord_tone_pos, rungs_per_octave
+
+# The reservation the crash-prone code used before this fix -- kept here only as the value the
+# SEVENTH fixture must exceed, so the fixture states the bug rather than merely the current numbers.
+_RETIRED_FIXED_RESERVATION: int = 12
+
+
+def _slot(*pcs: int, root_pc: int = 0) -> HarmonicSlot:
+    return HarmonicSlot(
+        start=Fraction(0), end=Fraction(1), local_key="C", function="D",
+        numeral="V", root_pc=root_pc, chord_pcs=frozenset(pcs),
+        raised_natural_pcs=frozenset(), is_dominant_prep=False,
+    )
+
+
+def check_the_seventh_ladder_reserves_more_than_the_retired_fixed_offset() -> None:
+    """THE #0298 FIXTURE. A dominant seventh tiles the octave in three rungs, so a two-octave
+    cascade tops out at rung 5 -- diatonic offset 13, one MORE than the retired fixed reservation of
+    12. Seating the arpeggio with only 12 of headroom put its summit one diatonic step above the
+    right-hand ceiling; reserving the true 13 re-octaves it down at source."""
+    seventh = _slot(7, 11, 2, 5, root_pc=7)             # G B D F, a dominant seventh
+    assert rungs_per_octave(slot=seventh) == 3
+    assert arpeggio_summit_offset(slot=seventh) == 13
+    assert arpeggio_summit_offset(slot=seventh) > _RETIRED_FIXED_RESERVATION, (
+        "the seventh ladder's summit must exceed the retired fixed reservation -- that gap is the "
+        "crash this reservation exists to close")
+
+
+def check_the_triad_ladder_reserves_its_own_smaller_reach() -> None:
+    """A triad tiles the octave in two rungs, so the same two-octave cascade tops out lower (offset
+    11). The reservation is the ladder's, not a constant: over-reserving here is harmless but
+    stating the real reach keeps the seat honest."""
+    triad = _slot(0, 4, 7)                              # C E G
+    assert rungs_per_octave(slot=triad) == 2
+    assert arpeggio_summit_offset(slot=triad) == 11
+
+
+def check_the_reservation_equals_the_actual_top_rung_offset() -> None:
+    """Falsifiable against the cascade itself: the reserved offset must be the diatonic offset of
+    the exact rung the render climbs to (``span_rungs - 1``), for every ladder. If the span constant
+    or the ladder changes, this catches the reservation drifting off what is actually emitted."""
+    for slot in (_slot(0, 4, 7), _slot(7, 11, 2, 5, root_pc=7), _slot(0, 3, 7)):
+        span_rungs = _ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=slot)
+        assert arpeggio_summit_offset(slot=slot) == chord_tone_pos(
+            base_pos=0, rung=span_rungs - 1, slot=slot)

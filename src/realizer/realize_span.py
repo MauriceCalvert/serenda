@@ -18,9 +18,10 @@ from emission.emit import RawVoices
 from register.skeleton import key_pos_midi, pedal_midi
 from common import voice_layout
 from register.span_frame import SpanRoles, _bar_base_positions, span_roles
+from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
 
-from realizer.realize_broken_chord import cadence_arch
+from realizer.realize_broken_chord import arpeggio_summit_offset, cadence_arch
 from realizer.realize_carrier import CarrierToken, fresh_token
 from realizer.realize_companion_ctx import CompanionCtx
 from realizer.realize_companion_draw import draw_companion
@@ -42,10 +43,6 @@ from realizer.spun_carry import SpunCarry
 from realizer.realize_table import realize_figure
 
 _LOG = logging.getLogger(__name__)
-# The figure's register reservation. Must cover the broken_chord CASCADE's top rung (cascade window
-# 3 + max arpeggio run 4 -> rung 5 -> offset 11); 12 keeps a margin. Above the legacy family std (9)
-# so the climbing gather does not overflow the instrument (assert_in_range is the net).
-_MAX_OFFSET: int = 12
 
 
 def _is_minor(key: str) -> bool:
@@ -104,9 +101,14 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
     """One bar: the runner's tiled figuration (contract-checked) + the DISPATCHED holder bar."""
     bar_start = (bar - 1) * sc.bar_length
     bar_end = bar * sc.bar_length
+    # Reserve the arpeggio's TRUE summit reach for THIS bar's chord ladder, not a fixed offset: the
+    # cadence_arch funnel climbs to the top rung of a span that tiles a triad and a seventh in a
+    # different number of rungs, so a constant seat headroom overshoots the compass on the wider
+    # ladder (#0298). Sized off the bar's slot so the seat re-octaves down at source (never a clamp).
+    max_offset = arpeggio_summit_offset(slot=slot_at(grid=sc.harmonic_grid, onset=bar_start))
     slot, fig_base_pos, _walk = _bar_base_positions(
         bar=bar, roles=sc.roles, scoring=sc.scoring, bar_length=sc.bar_length,
-        harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=_MAX_OFFSET,
+        harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=max_offset,
     )
     recipe = sc.recipes[sc.recipe_bars.figure_bars[bar_idx]]
     drive = bar_idx == sc.spec.bars - 1        # the gather's final bar drives into the close (16ths)

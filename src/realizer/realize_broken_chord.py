@@ -16,8 +16,9 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from common.domain import HarmonicSlot
 from realizer.realize_context import RawNote, RealizeCtx
-from realizer.realize_ladder import chord_tone_midi, degree_of_pos, rungs_per_octave
+from realizer.realize_ladder import chord_tone_midi, chord_tone_pos, degree_of_pos, rungs_per_octave
 from realizer.realize_resolve import FINEST_DENOM, resolve_contour, resolve_currency, resolve_run_len
 
 # The rising arpeggio spans this many OCTAVES before resetting (S5.1). It is a bar-CONTINUOUS
@@ -32,6 +33,22 @@ from realizer.realize_resolve import FINEST_DENOM, resolve_contour, resolve_curr
 # full octave. The extent is the musical fact; the rung count is derived from the live
 # ladder's unit.
 _ARPEGGIO_SPAN_OCTAVES: int = 2
+
+
+def arpeggio_summit_offset(*, slot: HarmonicSlot) -> int:
+    """The diatonic-position REACH of the arpeggio's top rung above its base -- the born-in-compass
+    headroom the figure seat must reserve so the whole cascade (and the ``cadence_arch`` funnel,
+    which deliberately climbs to that summit every gather-close) is born in the instrument compass.
+
+    It is NOT a constant: the cascade climbs ``_ARPEGGIO_SPAN_OCTAVES`` octaves of the CHORD's ladder,
+    and a triad and a seventh tile the octave in a different number of rungs (D4). On a 6-rung ladder
+    the summit is rung 5, whose diatonic offset is 13 -- one MORE than the fixed ``_MAX_OFFSET = 12``
+    the seat used to reserve, so the seat sat the arch one diatonic step below where its summit needed
+    room and the summit overshot the right-hand ceiling (#0298 / #0018 born-in-compass crash). Deriving
+    the reservation from the live ladder makes the seat reserve exactly what the render will reach, so
+    the summit re-octaves DOWN at source rather than the pitch being clamped (L003/L025/D008)."""
+    span_rungs: int = _ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=slot)
+    return chord_tone_pos(base_pos=0, rung=span_rungs - 1, slot=slot)
 
 
 def _note(ctx: RealizeCtx, onset: Fraction, duration: Fraction, rung: int) -> RawNote:
