@@ -974,16 +974,18 @@ helper the deferred dances need.
 
 **Gate:** invariants 1–6; the prelude re-auditions clean.
 
-#### T10 · BLOCKED 2026-08-14 (#0295) — the edit list misses `src/chromatic/panel_render.py`
+#### T10 · LANDED 2026-08-14 — after the chromatic probe was migrated to the VM (#0295 ruling)
 
-The seven-genre note-making stack is ready for the excision (coverage complete through T9), but the
-edit list's deletions break a consumer it does not name: `src/chromatic/panel_render.py` (driven by
-`tools/chromatic/generate.py`, tested by `tests/chromatic/`) calls `render_figuration` at
-`figure_family` in `{arpeggio, chromatic}`, so it needs both the arpeggio subset and
-`figuration_chromatic`'s render half — both in T10's deletion set. There is no mechanical repoint; the
-exit (relocate the subset into `src/chromatic/` per the T12 principle / migrate the probe to the VM /
-retire it) is an operator ruling. **HELD; T12 depends on T10 so it is held too.** Full analysis in
-finding #0295 and `vm_migration.md` §0a.1.
+The edit list missed a consumer: `src/chromatic/panel_render.py` (driven by `tools/chromatic/generate.py`,
+tested) called `render_figuration` at `figure_family` in `{arpeggio, chromatic}`. Operator ruled
+(2026-08-14): **migrate the probe to the VM**. Done — `panel_render` renders each constant-key region
+span through the VM `broken_chord` via `realizer.realize_authored.render_authored_arpeggio_span` (an
+authored figure recipe, since the probe has no slice to mine). That surfaced #0294 (the probe's minor-key
+dominants crashed the diatonic ladder); fixed note-neutrally (the ladder now snaps to the chord's real
+pitch class). With the probe migrated, nothing consumes the budget engine, and T10 deleted it:
+`FigurationModel` + the budget family (18 modules), the VM route made VM-only, the constants and the
+`figuration` Form removed. Byte-identical for every composing genre; all seven compose; chromatic renders
+all 8 through the VM. **T12 (rename) then followed.** #0295 records the ruling and the three options.
 
 ---
 

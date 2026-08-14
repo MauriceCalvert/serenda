@@ -2,8 +2,8 @@
 id: 0292
 slug: the-vm-composes-an-unmined-genre-on-another-slices-mine
 severity: high
-disposition: open
-scope: src/composition_model/device_schedule_vm_route.py, src/device_schedule/grammar_load.py
+disposition: implemented
+scope: src/composition_model/device_schedule_vm_route.py, src/device_schedule/grammar_attribution.py
 rules: [L021, D010, E007]
 blocked_by: []
 ---
@@ -105,7 +105,22 @@ missing-genre error read as a syntax error.
 - **#0268** — the mine carries no distinctiveness label, so even a correctly-attributed overlay
   reports frequency rather than characteristicness.
 
-## Resolution
+## Resolution — landed at T5 (`vm_implementation.md`), confirmed 2026-08-14
 
-<!-- Fill on completion: the mined-ness criterion, the refusal site, the escape hatch, and the
-     fixture the checker rejects. -->
+All three questions are answered in `device_schedule.grammar_attribution` + the VM route:
+
+1. **Mined-ness is ATTRIBUTION, not age.** An overlay is mined for this genre iff its promoted
+   provenance names `slice.name == brief.schedule_type` AND `slice.genre == brief.genre`
+   (`describes(...)`). Promotion copies the `slice`/`corpus` blocks into the grammar as DATA, since
+   the realizer may not import `analysis/` (A009).
+2. **Two refusal sites.** Brief resolution raises a configuration error naming the genre file and the
+   available slices; `_mined_recipes` asserts a data error at `_overlay_path` — unreachable if the
+   first holds, which is what makes it the right assert (D010).
+3. **The escape hatch names the lender:** `--borrow-mine <slice>`, recorded in the trace and the piece
+   header, and NOT settable from a genre YAML. The `grammar_load` typo guard was NOT widened.
+
+Exercised by T11: the invention on the VM passed the attribution gate on its own `inventions` slice
+(`meta: {slice: inventions, genre: invention}`). Reject fixtures ship in
+`tests/device_schedule_recipes_test.py` / the attribution tests. **Note:** the two carried reds in
+`tests/device_schedule_figure_overlay_test.py` call `_mined_recipes`'s pre-#0292 signature and are the
+one loose end — a test that never adopted the attributed signature, not a gate failure.

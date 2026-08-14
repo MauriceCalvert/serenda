@@ -2,11 +2,23 @@
 id: 0295
 slug: t10-blocked-chromatic-panel-consumes-the-budget-engine
 severity: high
-disposition: open
-scope: src/chromatic/panel_render.py, tools/chromatic/generate.py, src/figuration/figuration_renderer.py, docs/Tier4_Specs/vm_implementation.md
+disposition: implemented
+scope: src/chromatic/panel_render.py, src/realizer/realize_authored.py, docs/Tier4_Specs/vm_implementation.md
 rules: [M010, A007, D014]
 blocked_by: []
 ---
+
+## Resolution — 2026-08-14: option (2), migrate the probe to the VM (operator ruling)
+
+`chromatic.panel_render.render_notes` no longer calls `render_figuration`; it renders each constant-key
+region span through the VM `broken_chord` via `realizer.realize_authored.render_authored_arpeggio_span`,
+which builds a one-span `ResolvedPlan` around an AUTHORED F.arpeggio recipe (the probe has no slice to
+mine, so its currency/run-length are stated, not mined). The `figure_family` label (`arpeggio`/`chromatic`)
+collapses — the VM has one arpeggiation primitive and the panel's chromaticism lives in the GRID — so it
+survives only in the filename and `.json`. This required fixing **#0294** (the probe's minor-key dominants,
+e.g. `V/Em chord_pcs [3,6,11]`, crashed the diatonic ladder); the ladder now snaps to the chord's real
+pitch class. `tools/chromatic/generate.py` writes all 8 `.mid` through the VM; `tests/chromatic` 28 pass.
+With the probe migrated, T10 deleted the budget engine.
 
 # T10 is blocked: the chromatic-panel probe consumes the budget figure engine that T10 deletes
 

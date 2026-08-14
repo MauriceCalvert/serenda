@@ -179,8 +179,8 @@ that the sarabande's weight sits on **beat 2** and the minuet's is an even tread
 
 The accent tell stays an **authored per-dance property**, not a measured axis:
 hand-written in `src/common/dance_readme.md`, ear-gated, and realised by
-`src/figuration/gait_renderer*.py` (untouched by this excision — those modules are
-the dance *realisation* and merely share the name). Where a dance needs its accent
+`src/gait/*.py` (the dance surface, renamed from `figuration/gait_renderer*.py` at T12 when the
+budget figure engine that shared its package was excised). Where a dance needs its accent
 built rather than described, that is the dance-overlay debt already tracked on
 `data/genres/sarabande.yaml` and finding #0134 — a preset, per §5's
 presets-not-axes rule, not a parameter.

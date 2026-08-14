@@ -1,8 +1,12 @@
 # VM migration — one engine, one genre at a time
 
-**Status: BUILT THROUGH T9 — the excision (T10) has not started.** Operator ruling 2026-08-07:
-*"build vm and excise figuration"* — `src/realizer/` is the destination, `src/figuration/` is retired,
-and **excision follows coverage**. Scoped by a second ruling the same day: **the dances are deferred
+**Status: COMPLETE (2026-08-14) — the VM is the one engine; `src/figuration/` is gone.** Operator ruling
+2026-08-07: *"build vm and excise figuration"*, finished 2026-08-14 under the ruling *"migrate the
+[chromatic] probe to the VM and finish the migration completely"*. The prelude and the invention render
+through `src/realizer/`; the budget figure family is deleted (T10); the chromatic probe was migrated to
+the VM; the remnant was renamed (`src/gait/` + the arioso surface into `src/surface/`, T12); #0294 (the
+ladder now spells altered chord tones) and #0296 (the applied-dominant Q3 false positive) were fixed en
+route. Scoped by a second ruling the same day: **the dances are deferred
 until later** (§5.2/§5.3, step 8). This document is the architecture and the build order; **the
 executable task spec is `docs/Tier4_Specs/vm_implementation.md` (tasks T0–T13), which is where the
 work has actually been done** and which the next session must follow. The reconciliation §0a below
@@ -33,12 +37,13 @@ started; nothing has been deleted from the note-making stack.** The dances stay 
 | 3 promote the substrate | T2, T4 | ✅ **landed** | `src/register/` (7) and `src/emission/` (4) exist; the substrate moved out of `figuration/` |
 | 4 refusal gate (#0292) | T5 | ✅ **landed** | `device_schedule_vm_route._mined_recipes` asserts genre attribution + records a borrow. *(This is why `device_schedule_figure_overlay_test` is red — it calls the pre-#0292 signature.)* |
 | 5 claim a body device | T9 (+ T8) | ✅ **landed (delegation, fork (a))** | `vm_figure_bars` claims `_VM_SPUN_FAMILIES`; **all 31 prelude body spans are VM-eligible → `state_subject` → `spun_span_notes`.** The spun engine is relocated into `src/realizer/` (T8). **Deletes nothing** — the §5.1 fork is (a). |
-| 6 prelude excision | **T10** | ❌ **REMAINING** | `figuration.py`, `rhythm_budget.py`, `figuration_renderer.py` still present; 12 modules still import `figuration.*` |
-| 7 invention onto the VM | **T11** | ❌ **REMAINING** | `invention.yaml` still `form: imitative` |
-| 8 dances | deferred (D1) | ⏸ deferred, intact | `periodic` + `gait_renderer*` untouched |
-| 9 orphans | T1 | ✅ **landed** | the 8 genre-less models (`dialogue_model`, `sectional`, `fortspinnung_model`, `prelude_arch`, `prelude_derivation`) and the `figuration/fortspinnung/` tower are deleted |
-| — rename the remnant | **T12** | ❌ **REMAINING** | `src/figuration/` still named `figuration` |
-| — documentation sweep | **T13** | ❌ **REMAINING** | this reconciliation is part of it |
+| 6 prelude excision | **T10** | ✅ **landed** | `FigurationModel` + the budget family (18 modules) deleted; the VM route is VM-only; no `src/` module imports a budget module |
+| 7 invention onto the VM | **T11** | ✅ **landed** | `invention.yaml`: `device_schedule`/`inventions`/`vm`; Bob FIT |
+| 8 dances | deferred (D1) | ⏸ deferred, intact | `periodic` + the gait cluster untouched (renamed to `src/gait/` at T12) |
+| 9 orphans | T1 | ✅ **landed** | the 8 genre-less models and the `figuration/fortspinnung/` tower are deleted |
+| — the chromatic probe | (2026-08-14 ruling) | ✅ **landed** | `chromatic.panel_render` renders through the VM broken_chord (`realize_authored`); `#0294` fixed so it spells altered chords |
+| — rename the remnant | **T12** | ✅ **landed** | `src/figuration/` renamed to `src/gait/` (dance surface) + arioso relocated into `src/surface/` |
+| — documentation sweep | **T13** | ✅ **landed** | this reconciliation + the normative/design docs; `#0292`/`#0294` closed |
 
 **§5.1 is RULED, not open (header there is stale).** The "DECISION NEEDED" in §5.1's heading was
 resolved in its own body and at §6a: **fork (a) stands** — the VM owns the dispatch and the ear-tuned
