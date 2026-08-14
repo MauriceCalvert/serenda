@@ -59,15 +59,14 @@ def check_each_theory_constant_has_exactly_one_definition() -> None:
         )
 
 
-def check_no_inline_perfect_class_literal_in_figuration_family() -> None:
-    """The figuration family must not re-type the MIDI perfect-class literal
-    inline -- it sources PIECE_PERFECT_SEMITONE_CLASSES (#0088) and delegates
-    parallel detection to the checker (#0087). A reintroduced ``(0, 7)`` is the
-    drift this rejects."""
+def check_no_inline_perfect_class_literal_in_figure_renderers() -> None:
+    """A figure renderer must not re-type the MIDI perfect-class literal inline -- it sources
+    PIECE_PERFECT_SEMITONE_CLASSES (#0088) and delegates parallel detection to the checker
+    (#0087). A reintroduced ``(0, 7)`` is the drift this rejects. The budget figuration family
+    (`figuration_renderer`, `ground_renderer`) was EXCISED at T10; the surviving figure surface
+    is the gait/dance renderer."""
     family: tuple[str, ...] = (
-        "figuration/figuration_renderer.py",
-        "figuration/gait_renderer.py",
-        "figuration/ground_renderer.py",
+        "gait/renderer.py",
     )
     literal: re.Pattern[str] = re.compile(r"\(\s*0\s*,\s*7\s*\)")
     for rel in family:

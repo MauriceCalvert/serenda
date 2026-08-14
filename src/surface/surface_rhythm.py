@@ -16,7 +16,7 @@ from common.domain import FigurationSpec
 
 from surface.surface_dance import DANCE_RHYTHMS
 from surface.surface_types import Rhythm, SurfaceFrame
-from figuration.arioso_rhythm import arioso_rhythm
+from surface.arioso_rhythm import arioso_rhythm
 
 _DOTTED_BEATS: int = 2                                   # a 6/8 siciliano bar = two dotted-crotchet beats
 # Per-beat proportions of ONE dotted beat (they sum to 1; scaled by the beat length):

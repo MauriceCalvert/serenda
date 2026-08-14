@@ -29,15 +29,15 @@ from common.domain import (
 from common import voice_layout
 from emission.emit import spell_and_emit
 from register.skeleton import PosMidi, key_pos_midi, voice_base_pos
-from figuration.gait_renderer_bass import _gait_bass_pos
-from figuration.gait_renderer_melody_walk import (
+from gait.bass import _gait_bass_pos
+from gait.melody_walk import (
     _arch_offset,
     _mel_pitch_at,
     _mel_pitch_just_before,
     _nearest_chord_tone,
     _walk_melody_pitches,
 )
-from figuration.gait_renderer_rhythm import _phrase_rhythm, _strong_beat_offsets
+from gait.rhythm import _phrase_rhythm, _strong_beat_offsets
 from theory.grid_harmony import slot_at
 from theory.metre import is_strong_beat_onset
 from tracer import NULL_TRACER, Tracer

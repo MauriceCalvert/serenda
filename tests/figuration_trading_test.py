@@ -25,7 +25,7 @@ from fractions import Fraction
 
 from checker.piece_checker import is_parallel_perfect_pair
 from driver import compose
-from figuration.figuration_walk_line import _first_legal_bass
+from gait.walk_line import _first_legal_bass
 
 
 # ---------------------------------------------------------------------------

@@ -9,7 +9,7 @@ a second accompaniment uses it (S7.4); only the exercised entry ships (E007).
 """
 from __future__ import annotations
 
-from figuration.arioso_voicing import candidate_voicings
+from surface.arioso_voicing import candidate_voicings
 
 from surface.surface_types import Voicer
 

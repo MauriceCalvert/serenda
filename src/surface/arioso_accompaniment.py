@@ -17,9 +17,9 @@ Pure/deterministic (A005): a function of the realised melody, the grid and the f
 from common.domain import Note
 from checker.piece_checker_parallels import find_pair_parallels
 from register.skeleton import PosMidi, key_pos_midi
-from figuration.arioso_voicing import candidate_voicings, chord_tone_degrees
-from figuration.gait_renderer import _strong_beat_offsets
-from figuration.melody_core.melody_fill import RawNote
+from surface.arioso_voicing import candidate_voicings, chord_tone_degrees
+from gait.renderer import _strong_beat_offsets
+from surface.melody_fill import RawNote
 from register.melody_skeleton import MelodyFrame
 from theory.grid_harmony import slot_at
 

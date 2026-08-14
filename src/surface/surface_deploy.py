@@ -12,7 +12,7 @@ mechanism first.
 from __future__ import annotations
 
 from common.domain import FigurationSpec, HarmonicGrid
-from figuration.arioso_fill import arioso_fill
+from surface.arioso_fill import arioso_fill
 from theory.gestures import GestureSeed
 
 from surface.surface_types import Deploy, RawNote, SurfaceFrame

@@ -1,11 +1,11 @@
 """Tests for the periodic gait surface (the minuet's tune + accompaniment,
-M2 Probe 2b). See src/figuration/gait_renderer.py and
+M2 Probe 2b). See src/gait/renderer.py and
 docs/Tier3_Design/periodic_probe.md."""
 
 from fractions import Fraction
 
 from driver import compose
-from figuration.gait_renderer import (
+from gait.renderer import (
     _attacks_all_strong_beats,
     _gait_motif,
     _strong_beat_offsets,
@@ -139,7 +139,7 @@ def check_minuet_phrase_rhythm_has_internal_contrast() -> None:
     rhythm. Falsifiable: the all-primary plan (rank 0) yields one bar rhythm
     (plus the cadence cell); a contrasting plan yields more."""
     from common.domain import GaitVariant
-    from figuration.gait_renderer import _phrase_rhythm, _statement_candidates
+    from gait.renderer import _phrase_rhythm, _statement_candidates
 
     bl = Fraction(3, 4)
     metre = (3, 4)
