@@ -2,7 +2,7 @@
 id: 0286
 slug: hornpipe-cannot-compose-3-2-is-in-no-metre-table
 severity: high
-disposition: open
+disposition: implemented
 scope: src/output/rhythm_split.py, src/output/beam_units.py, data/genres/hornpipe.yaml
 rules: [A003, D008, L021]
 blocked_by: []
@@ -74,4 +74,30 @@ move, so they need a confirming compose and an ear check of their own.
 
 ## Resolution
 
-<!-- Fill on completion: the metre decision, the four table entries, and the guard. -->
+The reported defect — a bare `KeyError: (3, 2)` at the notation edge — is fixed at **both**
+raising sites; `hornpipe` composes and engraves clean (verified across seeds 1, 2, 7, 42, 100,
+1000, 2000, exit 0).
+
+1. **The `rhythm_split.py` crash (decision 2, first site) — already resolved by `2bdf6e66`
+   (2026-08-07).** That commit added `(3, 2)` to `_NOTE_SPANS` / `_NOTE_SPANS_ATTACKED` and
+   hoisted `beat_length()`'s named A003 assert above the `_NOTE_SPANS[metre]` subscript, so the
+   split path is both populated and guarded. `_REST_SPANS` already used `.get`. (This commit
+   post-dated the finding by ~17h, which is why the finding still reads as a live crash.)
+
+2. **The `beam_units.py` bare subscript (the finding's "sharper half") — fixed here.**
+   `level_step` indexed `_SECONDARY_STEP[metre]` hard while its sibling `primary_span` already
+   guarded with a named A003 assert. `level_step` now guards identically (`.get` + named assert
+   listing the fix — never a `.get`-with-default, per L021). Falsifiable fixtures in
+   `tests/beam_units_guard_test.py` reject an unlisted metre from BOTH accessors and confirm the
+   happy path is unmoved.
+
+**Deferred, deliberately (decision 1 — "does 3/2 become a fully-supported *beamed* metre?").**
+Adding `(3, 2)` beam-unit rows to `_PRIMARY_STARTS` / `_SECONDARY_STEP` (three minim beats:
+starts `(0, 1/2, 1)`, secondary step `1/2`) plus the `notation_output.md` S3.6 row is NOT done,
+because no live 3/2 genre currently emits beamed eighths — the `hornpipe` idiom is `chordal`
+with `harmonic_rhythm: bar`, so `build_groups` never reaches `primary_span`/`level_step` with
+`(3, 2)` (confirmed: 7 seeds engrave with zero beams). Shipping beam data that no path exercises
+is speculative and unverifiable end-to-end today. The guard now makes that gap fail LOUD and
+actionable if a 3/2 genre ever does beam. **Trigger to complete:** a 3/2 genre that produces
+adjacent beamable eighths — at which point add the four data rows and the S3.6 doc row and
+confirm-compose. Logged to `workflow/todo.md`.

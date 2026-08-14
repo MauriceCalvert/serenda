@@ -39,7 +39,11 @@ _SECONDARY_STEP: dict[tuple[int, int], Fraction] = {
 def level_step(metre: tuple[int, int], level: int) -> Fraction:
     """Break step for beam level 2 (sixteenth) and 3 (thirty-second)."""
     assert level in (2, 3), f"beam level {level} has no break step"
-    step: Fraction = _SECONDARY_STEP[metre]
+    step: Fraction | None = _SECONDARY_STEP.get(metre)
+    assert step is not None, (
+        f"metre {metre} has no beam-unit row -- add it to "
+        f"beam_units._SECONDARY_STEP (A003)"
+    )
     return step if level == 2 else min(step, Fraction(1, 8))
 
 
