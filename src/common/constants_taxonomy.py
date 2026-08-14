@@ -75,22 +75,9 @@ CONTINUOUS_FLOW_IDIOMS: frozenset[str] = frozenset({
 # spelling (like FORTSPINNUNG_IDIOM).
 PEDAL_IDIOM: str = "pedal"
 
-# Idioms the figuration Form renders through the existing figure engine, mapped
-# to the `figure_family` the figuration renderer already realises (Phase 2). An
-# idiom NOT in this map is either the tower (fortspinnung, dispatched separately)
-# or not yet built on the figuration Form (a hard, named error when selected).
-# broken_chord is the historical default (arpeggio), so a genre that pins
-# `idiom: broken_chord` renders byte-identically to the pre-taxonomy prelude.
-IDIOM_FIGURE_FAMILY: dict[str, str] = {
-    "broken_chord": "arpeggio",
-    "chromatic":    "chromatic",
-    "walking_bass": "walk",
-    "scalar":       "scalar",
-    "bariolage":    "bariolage",
-    "chordal":      "chordal",
-    "pedal":        "pedal",
-    "suspension_chain": "suspension",
-}
+# IDIOM_FIGURE_FAMILY was EXCISED at T10: the figuration Form is dissolved (axes.md S5), so an
+# idiom no longer maps to a whole-piece figure family. Idiom survives as a taxonomy-axis value; the
+# device_schedule model owns the surface (device_isa stamps the per-span family).
 
 # The occasion groups (genre_taxonomy.md S5.3): a display/organisation heading,
 # validated against the legality YAML so a typo'd group is caught. Dances are

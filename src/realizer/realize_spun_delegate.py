@@ -25,7 +25,23 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
+from realizer.spun_dialogue import _render_spun_dialogue_span
+from realizer.spun_gesture import _render_spun_gesture_span
+from realizer.spun_parallel import _render_spun_parallel_span
+from realizer.spun_suspension import _render_spun_suspension_span
+from realizer.spun_thread import _render_spun_thread_span
 from tracer import NULL_TRACER, Tracer
+
+# The spin-family dispatch (relocated from the deleted `figuration_renderer` facade at T10). Each
+# spun renderer already lives in `src/realizer/` (T8), so the table is the realizer's own now and
+# `realize_plan._VM_SPUN_FAMILIES` must name exactly this key set (asserted below).
+_SPUN_FAMILIES = {
+    "spun_gesture": _render_spun_gesture_span,
+    "spun_dialogue": _render_spun_dialogue_span,
+    "spun_parallel": _render_spun_parallel_span,
+    "spun_suspension": _render_spun_suspension_span,
+    "spun_thread": _render_spun_thread_span,
+}
 
 
 def spun_span_notes(
@@ -39,15 +55,11 @@ def spun_span_notes(
     same surface the legacy route would have produced -- this is a change of OWNER, not of
     notes, which is what makes it auditable against the T8 render.
     """
-    # Imported here, not at module scope: this is the realizer's one edge into the package
-    # T10 deletes, and a local import keeps it visible as the transient it is.
-    from figuration.figuration_renderer import _SPUN_FAMILIES
-
     family = spec.figure_family
     assert family in _SPUN_FAMILIES, (
         f"span at bar {spec.start_bar} was claimed as state_subject but its figure_family is "
         f"{family!r}, which is not a spun family (bound: {sorted(_SPUN_FAMILIES)}). "
-        f"realize_plan.vm_figure_bars and figuration_renderer._SPUN_FAMILIES have drifted -- "
+        f"realize_plan.vm_figure_bars and realize_spun_delegate._SPUN_FAMILIES have drifted -- "
         f"they must name the same set, or the VM claims a span it cannot render."
     )
     notes = _SPUN_FAMILIES[family](

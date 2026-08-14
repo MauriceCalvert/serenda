@@ -7,7 +7,6 @@ gait surface (M2), the variation/ground surface (M3), the imitative-model knob
 vocabularies, and the three-voice middle-voice anchor.
 """
 from fractions import Fraction
-from typing import NamedTuple
 
 # ---------------------------------------------------------------------------
 # Figuration model -- the prelude (docs/Tier3_Design/prelude_probe.md)
@@ -107,96 +106,12 @@ FIGURATION_BASS_MIN_DURATION: Fraction = Fraction(1, 16)
 FIGURATION_BASS_UNIFORM_MIN_ATTACKS: int = 3     # a bar this dense, all-equal, is uniform
 FIGURATION_BASS_MAX_UNVARIED_BARS: int = 2       # > this many identical bars is a stall
 
-# The bar's voiced chord tones, as diatonic offsets above the upper base
-# (root, 3rd, 5th, octave, 10th). The emergent-melody PEAK is chosen from the
-# upper members (indices 2..4: 5th, octave, 10th) nearest the previous bar's
-# peak. The figure's closing/low anchor is the lowest of these tones that is
-# IMPERFECT above the bar's bass (computed at render time, since the S2 bass is
-# inverted), and the mid is the highest chord tone between the anchor and the
-# peak. Capped at the 10th so the figure top stays within
-# PIECE_MAX_SPACING_SEMITONES of the bass.
-FIGURATION_CHORD_TONE_LADDER: tuple[int, ...] = (0, 2, 4, 7, 9)
-FIGURATION_MELODY_PEAK_INDICES: tuple[int, ...] = (2, 3, 4)
-# When the BASS leads (finding #0072) the figure runs in the LOW register and
-# its emergent melody reaches DOWNWARD: the "peak" (the outward, salient extreme
-# of the broken chord) is the LOW end of the ladder (root / 3rd / 5th, indices
-# 0..2), while the bar-boundary anchor reaches UP toward the slow line above. The
-# soprano-leads peak (above) uses FIGURATION_MELODY_PEAK_INDICES.
-FIGURATION_MELODY_TROUGH_INDICES: tuple[int, ...] = (0, 1, 2)
-
-# The broken-chord shape the soprano figure traces over the bar's voiced stack
-# [anchor(0), mid(1), peak(2)]: a rocking peak-mid-anchor-mid wave cycled across
-# however many attacks the computed rhythm gives (finding #0073). The figure is
-# forced to OPEN on the peak (a bright downbeat, the emergent melody note threaded
-# stepwise across bars) and CLOSE on the anchor (role 0, the chord tone IMPERFECT
-# above the bass), so the bar boundary and span->cadence seam can never be a
-# parallel PERFECT -- the role assignment, not a hand-authored bar pattern.
-FIGURATION_FIGURE_ROLE_WAVE: tuple[int, ...] = (2, 1, 0, 1)
-
-
-class _FigureShape(NamedTuple):
-    """One seed-selectable broken-chord SHAPE for the arpeggio family
-    (seed_must_vary_everything, operator 2026-07-20). Generalises the three
-    scalar figure constants above into a per-variant record so two seeds trace a
-    genuinely different arpeggio, not only a different harmony/register. All four
-    fields are DETERMINISTIC given the variant index (A005: the planner draws the
-    index, the renderer reads the table). *ladder* = the diatonic chord-tone
-    offsets voiced above the base (root/3rd/5th/... , capped at the 10th so the
-    top stays within PIECE_MAX_SPACING_SEMITONES); *peak_indices* / *trough_indices*
-    = which ladder rungs are candidate emergent-melody extremes for a soprano-led
-    (peak, above) vs bass-led (trough, below) figure; *wave* = the interior
-    arpeggiation role order over the resolved 3-tone [anchor=0, mid=1, peak=2]
-    stack. The bar ALWAYS opens on the peak and closes on the anchor
-    (_bar_figure_notes forces wave_roles[0]=2, wave_roles[-1]=0), so every shape
-    keeps the imperfect-endpoint seam invariant (D013) whatever its interior."""
-    ladder:         tuple[int, ...]
-    peak_indices:   tuple[int, ...]
-    trough_indices: tuple[int, ...]
-    wave:           tuple[int, ...]
-
-
-# The seed-selectable arpeggio shapes. Index 0 reuses the historical constants
-# VERBATIM, so figure_variant 0 (the default / no-opt-in) is byte-identical to
-# the pre-variety engine. Each entry is validated at import (a wave role must
-# index the 3-tone stack; the ladder must open on the root and stay <= the 10th;
-# the peak/trough indices must be real ladder rungs). Read by figuration_arpeggio.
-FIGURATION_FIGURE_SHAPES: tuple[_FigureShape, ...] = (
-    _FigureShape(
-        FIGURATION_CHORD_TONE_LADDER, FIGURATION_MELODY_PEAK_INDICES,
-        FIGURATION_MELODY_TROUGH_INDICES, FIGURATION_FIGURE_ROLE_WAVE,
-    ),  # V0 -- the rocking peak-mid-anchor-mid wave over the 1-3-5-8-10 stack (today)
-    _FigureShape(
-        (0, 2, 4, 7, 9), (2, 3, 4), (0, 1, 2), (2, 0, 1, 0),
-    ),  # V1 -- wider interior leaps (peak, anchor, mid, anchor): a springier broken chord
-    _FigureShape(
-        (0, 2, 4, 7, 9), (3, 4), (0, 1), (2, 1, 0, 2),
-    ),  # V2 -- brighter ceiling (peak from the octave/10th), interior climbs back toward it
-    _FigureShape(
-        (0, 2, 4, 7), (2, 3), (0, 1), (2, 1, 0, 1),
-    ),  # V3 -- compact triad-plus-octave (drops the 10th): a tighter, closer register
-)
-FIGURATION_FIGURE_VARIANT_COUNT: int = len(FIGURATION_FIGURE_SHAPES)
-
-# Falsifiable import-time guard (E007): a malformed shape must be caught at load,
-# not produce a bad note at render. Each is asserted so a future hand-authored
-# entry cannot silently break the stack contract or the spacing cap.
-for _shape in FIGURATION_FIGURE_SHAPES:
-    assert _shape.ladder and _shape.ladder[0] == 0 and max(_shape.ladder) <= 9, (
-        f"a figure shape's ladder must open on the root (offset 0) and reach no "
-        f"further than the 10th (offset 9) to stay within the spacing cap; got "
-        f"{_shape.ladder}"
-    )
-    assert all(role in (0, 1, 2) for role in _shape.wave) and _shape.wave, (
-        f"a figure shape's wave roles must index the 3-tone [anchor,mid,peak] "
-        f"stack (0/1/2); got {_shape.wave}"
-    )
-    assert all(0 <= i < len(_shape.ladder) for i in _shape.peak_indices) and (
-        all(0 <= i < len(_shape.ladder) for i in _shape.trough_indices)
-    ), (
-        f"a figure shape's peak/trough indices must be real ladder rungs of "
-        f"{_shape.ladder}; got peaks={_shape.peak_indices}, "
-        f"troughs={_shape.trough_indices}"
-    )
+# The arpeggio-family SHAPE machinery -- FIGURATION_CHORD_TONE_LADDER, the melody peak/trough
+# indices, the role wave, the `_FigureShape` record, FIGURATION_FIGURE_SHAPES + its variant count
+# and import-time guard -- was EXCISED at T10 with the budget figure engine it fed
+# (figuration_arpeggio*). The VM's chord-derived ladder (register.chord_ladder_pos, #0294) replaced
+# it. The bass-voicing constants below survive: figuration_walk_line (the deferred dances' shared
+# voice-leading helper) still reads them.
 
 # prelude_full.md S2: the bass is a voice-led LINE, not a re-rooted root. Per
 # bar the bass takes the chord ROOT or its 3RD (these diatonic offsets above
@@ -211,30 +126,10 @@ for _shape in FIGURATION_FIGURE_SHAPES:
 FIGURATION_BASS_INVERSION_OFFSETS: tuple[int, ...] = (0, 2)
 FIGURATION_BASS_ROOT_BIAS: int = 3
 
-# Probe-2 figure families (prelude_probe.md S5, the #0070 idiom test). The
-# deterministic lock knob `figure_family` (brief/genre field, A005: a static
-# per-piece choice replayed in the executor, never RNG in realisation) selects
-# which family the figuration renderer realises.
-# arpeggio (broken_chord) and chromatic are the original two; walk (walking_bass)
-# and scalar (passaggi) are the genre_taxonomy.md Phase 2 additions; chordal
-# (homophonic block chords) is the Phase 4 sectional-contrast surface; pedal (a
-# broken-chord figure over a held tonic drone) is the pedal-point idiom; suspension
-# (a descending 7-6 chain of prepared suspensions, durezze e ligature) is the
-# suspension_chain idiom; spun_gesture (a mined head gesture -- shape AND coupled
-# rhythm -- tiled to fill each chord and sequenced through travelling harmony) is the
-# prelude-arch's invariant SPIN cell (composition_model.prelude_arch). Each is a
-# distinct figuration surface; the figure idioms
-# are selectable via `--idiom`, and the sectional Form assigns a family PER SPAN
-# (FigurationSpec.figure_family).
-# spun_thread (the fortspinnung WHEEL, design 4): the fort-zone spin model rides a
-# chord-tone ladder in uniform running semiquavers, THREADED across the barline (step_below
-# + refold) over an active descending-fifths bass -- the circle-of-fifths rosalia the poor
-# per-bar-re-anchored spun_gesture could not spin.
-VALID_FIGURE_FAMILIES: frozenset[str] = frozenset(
-    {"arpeggio", "chromatic", "walk", "scalar", "chordal", "bariolage", "pedal",
-     "suspension", "spun_gesture", "spun_dialogue", "spun_parallel", "spun_suspension",
-     "spun_thread"})
-FIGURE_FAMILY_DEFAULT: str = "arpeggio"
+# VALID_FIGURE_FAMILIES and FIGURE_FAMILY_DEFAULT were EXCISED at T10: the figuration Form is
+# dissolved (axes.md S5), so a genre no longer selects a whole-piece figure family. The
+# device_schedule model stamps the real family on each FigurationSpec itself (device_isa), and the
+# spun families the VM claims are named by realize_plan._VM_SPUN_FAMILIES.
 
 
 # Form-axis lead-rotation strategy (voice_instrument_model.md S2, Phase 4):

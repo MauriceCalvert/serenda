@@ -24,12 +24,14 @@ from cadence.cadence_renderer import render_cadence
 from entry.entry_renderer import render_entry
 from episode.episode_renderer import render_episode
 from exordium.exordium_span import render_exordium
-from figuration.figuration_renderer import render_figuration
 from figuration.gait_renderer import render_gait
+from realizer.realize_span import realize_span
 
+# `render_figuration` (the budget engine) was excised at T10; the VM's `realize_span` is the
+# realisation entry that replaced it, and it too must take no RNG (A005).
 _EXECUTOR_ENTRY_POINTS: tuple[object, ...] = (
     render_cadence, render_entry, render_episode, render_exordium,
-    render_figuration, render_gait,
+    realize_span, render_gait,
 )
 
 

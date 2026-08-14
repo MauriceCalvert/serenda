@@ -26,12 +26,9 @@
 # widened only by audition. Every name must be in VALID_IDIOMS.
 # ---------------------------------------------------------------------------
 forms:
-  # `fortspinnung` left this roster with its engine (T1): the tower it named was
-  # deleted, and an idiom whose engine is gone renders as the shared figure path --
-  # silently different music, the `baroque_grammar` rot one axis over.
-  figuration:
-    legal_idioms: [broken_chord, chromatic, walking_bass, scalar,
-                   dialogue, pedal, suspension_chain, batterie, bariolage, chordal]
+  # `fortspinnung` left this roster with its engine (T1); `figuration` left with the budget figure
+  # engine (T10), its Form dissolved (axes.md S5). The prelude and the invention are on
+  # `device_schedule` + the VM; no genre selects a whole-piece figure family any more.
   imitative:
     legal_idioms: [dialogue]
   # The canon Form (finding #0136): strict imitation at a FIXED distance and interval
@@ -79,7 +76,7 @@ forms:
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
-  prelude:   {group: free, default_form: device_schedule, legal_forms: [figuration, device_schedule]}
+  prelude:   {group: free, default_form: device_schedule, legal_forms: [device_schedule]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French
   # `fantaisie` is a free rhetorical function realised across several Forms, one per
   # archetype -- periodic (galant cantabile, fantaisie_cantabile) and imitative

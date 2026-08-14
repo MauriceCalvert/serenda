@@ -17,77 +17,33 @@ from grammar.grammar_registry import get_grammar
 from composition_model.base import CompositionModel, ModelKnobs
 from common.constants import (
     FIGURATION_FIGURE_TRADING_DEFAULT,
-    FIGURE_FAMILY_DEFAULT,
     HARMONIC_SHAPE_DEFAULT,
     VALID_HARMONIC_SHAPES,
-    FORTSPINNUNG_IDIOM,
-    IDIOM_FIGURE_FAMILY,
     LEAD_STRATEGY_DEFAULT,
-    VALID_FIGURE_FAMILIES,
     VALID_LEAD_STRATEGIES,
 )
+
+# The figuration Form is EXCISED (T10), and with it the figure-family vocabulary
+# (IDIOM_FIGURE_FAMILY / VALID_FIGURE_FAMILIES / FIGURE_FAMILY_DEFAULT). `brief.figure_family`
+# survives only as a now-inert brief label: nothing reads it after the excision (device_schedule
+# stamps the REAL per-span family on each FigurationSpec via device_isa). Kept as a field rather
+# than removed to avoid rippling the domain/brief-dump; a lab pin still passes through unchanged.
+_FIGURE_FAMILY_VESTIGIAL: str = "arpeggio"
 
 VALID_HARMONIC_RHYTHM: frozenset = frozenset({"bar", "half_bar", "beat"})
 VALID_SCOPE: frozenset = frozenset({"short", "medium", "extended"})
 
 
-def _resolve_figure_family(*, merged: dict, model: CompositionModel) -> str:
-    """The figure realisation for the figuration Form (genre_taxonomy.md Phase 2).
+def _resolve_figure_family(*, merged: dict) -> str:
+    """The brief's now-INERT figure-family label (the figuration Form is excised, T10).
 
-    On the figuration Form the Idiom selects the figure family
-    (IDIOM_FIGURE_FAMILY: broken_chord -> arpeggio, chromatic -> chromatic); an
-    explicit ``figure_family:`` in the YAML/brief still overrides (the legacy
-    control). broken_chord is the historical default, so a genre that pins
-    ``idiom: broken_chord`` is byte-identical. The built figure idioms
-    (broken_chord, chromatic, walking_bass, scalar, bariolage, chordal, pedal) map
-    to a family (IDIOM_FIGURE_FAMILY); the fortspinnung idiom renders through the
-    TOWER (not a figure family), so it is inert here (FigurationModel dispatches it
-    before the figure engine). Any other figuration idiom (dialogue,
-    suspension_chain, batterie) is legal in the matrix but has no figure
-    realisation yet -- a hard, named error, NOT a silent fall-through to arpeggio
-    (obvious-default-or-throw).
-
-    Off the figuration Form the field is inert (periodic/variation/imitative
-    ignore it), so it keeps the historical arpeggio default unvalidated against
-    the idiom -- a variation genre that seed-draws walking_bass must NOT trip the
-    figuration-only figure-family gate."""
-    # An explicit `figure_family:` (the legacy control / a lab pin) always wins
-    # and is validated against the closed set (a typo is a hard error, no silent
-    # fallback) -- unchanged from the pre-taxonomy behaviour, for any Form.
+    Before T10 the figuration Form's Idiom selected a figure family and the figure engine
+    dispatched on it. That Form and its family vocabulary are gone; the device_schedule model stamps
+    the real family on each FigurationSpec itself (device_isa), and nothing reads `brief.figure_family`.
+    So this passes an explicit ``figure_family:`` (a lab pin) straight through and otherwise returns a
+    fixed vestigial label -- no closed-set validation, because there is no longer a closed set."""
     explicit: object = merged.get("figure_family")
-    if explicit is not None:
-        figure_family: str = str(explicit)
-        if figure_family not in VALID_FIGURE_FAMILIES:
-            raise ValueError(
-                f"figure_family must be in {sorted(VALID_FIGURE_FAMILIES)}, "
-                f"got {figure_family!r}"
-            )
-        return figure_family
-
-    # Off the figuration Form the field is inert (periodic/variation/imitative
-    # ignore it) -- keep the historical arpeggio default, do NOT gate it on the
-    # idiom (a variation genre that seed-draws walking_bass must not trip here).
-    if model.name != "figuration":
-        return FIGURE_FAMILY_DEFAULT
-
-    # On the figuration Form the Idiom selects the figure family (Phase 2).
-    idiom: object = merged.get("idiom")
-    if idiom == FORTSPINNUNG_IDIOM:
-        return FIGURE_FAMILY_DEFAULT  # inert: the tower renders, not a figure family
-    derived: str | None = IDIOM_FIGURE_FAMILY.get(idiom) if isinstance(idiom, str) else None
-    if derived is None:
-        raise ValueError(
-            f"idiom {idiom!r} has no figure realisation on the figuration Form. "
-            f"Built figure idioms: {sorted(IDIOM_FIGURE_FAMILY)} (plus fortspinnung "
-            f"via the tower). suspension_chain / dialogue / batterie are "
-            f"legal on figuration but not yet built (genre_taxonomy.md debt)."
-        )
-    assert derived in VALID_FIGURE_FAMILIES, (
-        f"idiom {idiom!r} maps to figure family {derived!r}, absent from "
-        f"VALID_FIGURE_FAMILIES {sorted(VALID_FIGURE_FAMILIES)} -- add the family or "
-        f"fix IDIOM_FIGURE_FAMILY."
-    )
-    return derived
+    return str(explicit) if explicit is not None else _FIGURE_FAMILY_VESTIGIAL
 
 
 @dataclass(frozen=True)
@@ -176,7 +132,7 @@ def _resolve_form_knobs(
     *, merged: dict, model: CompositionModel, voice_count: int,
 ) -> tuple[str, bool, str, str, ModelKnobs, str, str]:
     """Resolve figure/lead knobs, the model's subject knobs, and rhythm/scope."""
-    figure_family = _resolve_figure_family(merged=merged, model=model)
+    figure_family = _resolve_figure_family(merged=merged)
 
     # Harmonic-shape opt-in (figuration model only): "cycle" (default, the per-span
     # descending-fifths walk) or "wtc_arc" (the whole-body 846 arc). Validated against

@@ -17,7 +17,6 @@ from pathlib import Path
 import yaml
 
 from common.domain import FigurationSpec, FormalPlan, Note, ResolvedBrief, Scoring
-from figuration.figuration_renderer import render_figuration
 from realizer.spun_carry import SpunCarry as SpunSeamCarry
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
 from realizer.realize_recipe import MinedFigureRecipe
@@ -25,7 +24,7 @@ from device_schedule.grammar_attribution import (
     describes, overlay_path, read_attribution,
 )
 from realizer.realize_recipe_load import load_recipes
-from realizer.realize_seam import SpanCarry, empty_carry
+from realizer.realize_seam import SpanCarry
 from realizer.realize_span import realize_span
 from tracer import Tracer
 
@@ -86,22 +85,26 @@ def render_one_span(
     bar_length: Fraction, resolved: "ResolvedPlan | None", carry: SpanCarry,
     spun_carry: SpunSeamCarry, tracer: Tracer,
 ) -> tuple[list[Note], SpanCarry]:
-    """Render one span: the realizer when a SpanRecipe covers it (realizer=='vm'), else the legacy
-    engine. A legacy span resets the VM carry (the next VM span vetoes only against a VM predecessor).
+    """Render one span through the VM. The budget figure engine is excised (T10), so the route is
+    VM-ONLY: every figuration span is a pedal or spun family that `vm_figure_bars` claims, and a
+    span with no `SpanRecipe` is a REFUSAL, not a silent fall-through (S3.1) -- a device_schedule
+    genre composes only under `realizer: vm`.
 
-    ``spun_carry`` is the legacy route's own seam context -- the previous span's closing notes per
-    voice -- so a spun span's opening bar is parallel-vetoed against its predecessor (finding 0177),
-    the same seam contract the VM route gets from ``SpanCarry`` (L017)."""
-    span_recipe = None if resolved is None else resolved.span_recipes.get(fg.start_bar)
-    if span_recipe is not None:
-        return realize_span(
-            spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=brief.metre,
-            harmonic_grid=plan.harmonic_grid, carry=carry, spun_carry=spun_carry, tracer=tracer,
-        )
-    family: str = fg.figure_family if fg.figure_family is not None else brief.figure_family
-    span_notes = render_figuration(
-        spec=fg, scoring=scoring, bar_length=bar_length, metre=brief.metre,
-        harmonic_grid=plan.harmonic_grid, figure_family=family, tracer=tracer,
-        spun_carry=spun_carry,
+    ``spun_carry`` threads the previous span's closing notes per voice into `realize_span`, so a
+    spun span's opening bar is parallel-vetoed against its predecessor (finding 0177, L017)."""
+    assert resolved is not None, (
+        f"device_schedule span at bar {fg.start_bar} reached the render route with no resolved VM "
+        f"plan: the budget figure engine is excised (T10), so device_schedule composes only under "
+        f"realizer: vm (brief.realizer is {brief.realizer!r})."
     )
-    return span_notes, empty_carry()
+    span_recipe = resolved.span_recipes.get(fg.start_bar)
+    assert span_recipe is not None, (
+        f"device_schedule span at bar {fg.start_bar} (figure_family {fg.figure_family!r}) has no VM "
+        f"SpanRecipe: after the excision every figuration span must be VM-eligible. "
+        f"vm_figure_bars claims the pedal family and the spun families; a span outside them cannot "
+        f"render (the cadence close is a CadenceSpec, not a FigurationSpec, so it never reaches here)."
+    )
+    return realize_span(
+        spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length, metre=brief.metre,
+        harmonic_grid=plan.harmonic_grid, carry=carry, spun_carry=spun_carry, tracer=tracer,
+    )
