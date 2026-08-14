@@ -1,5 +1,12 @@
 # Fortspinnung operator — design spec (draft, 2026-07-01)
 
+> **SUPERSEDED / EXCISED 2026-08-14 (VM migration, #0280).** This draft designs the fortspinnung
+> prelude/period generator that became the tower. That engine — the `src/figuration/fortspinnung/`
+> package (including `fill.py`) and both `FortspinnungModel` classes — was deleted in the VM migration
+> (commit 2bf281de); the prelude now composes on `device_schedule` + the VM. File references below into
+> `figuration/fortspinnung/` are to deleted code. Kept as design record; `fortspinnung` survives only as
+> an idiom vocabulary value and corpus texture/subject-zone term.
+
 Status: SCOPE RATIFIED 2026-07-01 — operator ruled **(a)**: this is a
 **period / prelude generator**, not a subject generator. Engine set + the
 ≥3-duration gate still to confirm; no code until the S1 go.

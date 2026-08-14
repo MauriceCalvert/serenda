@@ -2,7 +2,7 @@
 id: 0280
 slug: excise-the-retired-fortspinnung-self-sizing-tower
 severity: high
-disposition: open
+disposition: implemented
 scope: src/figuration/fortspinnung/, src/composition_model/fortspinnung_model.py, src/composition_model/figuration.py, data/genres/fortspinnung.yaml, docs/Tier3_Design/fortspinnung_rework.md
 rules: [A007, D014, L021]
 blocked_by: []
@@ -220,4 +220,44 @@ fortspinnung module.
 
 ## Resolution
 
-<!-- Fill on completion: what was deleted, the ear-gate verdict, the confirming compose. -->
+**Implemented 2026-08-14. The tower excision landed with the VM migration; this session cleaned the
+residual scaffolding.**
+
+The ear-gated A/B this finding designed (tower vs `fortspinnung_form`) was **overtaken and made moot**
+by the VM migration (commit 2bf281de). Rather than proving tower-parity for a replacement Form and then
+deleting the tower behind it, the migration deleted the entire fortspinnung engine family outright under
+the "build the VM and excise figuration" ruling: `FortspinnungModel` (both the registry Form
+`fortspinnung.py` and the self-sizing tower `fortspinnung_model.py`), the `src/figuration/fortspinnung/`
+package, `data/genres/fortspinnung.yaml` / `fortspinnung_form.yaml`, the figuration-model idiom
+delegation, and all 16+ tower tests. `src/figuration/` does not exist in the tree. So no separate
+audition was owed — the audible engines were gone before this session began, superseding execution-order
+steps 1-3, 5, 7 and the ear gate.
+
+**What this session removed (the residual dead scaffolding, execution-order step 4 + step 6 docs):**
+
+- `CompositionModel.length_authority` (base.py) — **deleted**. Every model returned `self`; only
+  `formal_planner` called it. The `(model, idiom)` authority concept collapsed: `formal_planner.plan`
+  now classifies on `model` / `model.name` directly (`derives` test + `_LENGTH_DEBT_MODELS`).
+- `formal_planner._LENGTH_DEBT_MODELS` pruned to the two live debt Forms `{imitative, periodic}`; the
+  seven deleted genre-less Forms (`figuration, variation, sectional, prelude_arch, prelude_derivation,
+  line_engine, fortspinnung`) removed. `_FORM_DEFAULT_MIN_BARS` / `_FORM_DEFAULT_BARS_RANGE` pruned to
+  the five live registry Forms (`imitative, periodic, ritornello, device_schedule, canon`).
+- Docs (same change): `planner_authority_specs.md` §4.2a deleted (excised note in its place), its §4.2
+  case (a)/(b)/(c) references and §16 `_LENGTH_DEBT_MODELS` ledger corrected, and §17 item 17
+  ("Does operator ruling 2026-07-06 survive") marked RESOLVED. `fortspinnung_rework.md`,
+  `fortspinnung_circle_of_fifths.md`, `fortspinnung_operator.md`, `genre_taxonomy.md`,
+  `bach_prelude_grammar.md`, `line_engine_socket.md`, `surface_algebra.md`, `prelude_planner.md`,
+  `notation_output.md` swept for now-false tower/`FortspinnungModel`/`src/figuration/fortspinnung/`
+  claims (banners on the wholly-superseded design docs; targeted fixes on the live specs).
+
+**`FORTSPINNUNG_IDIOM` — KEPT, not deleted.** Execution-order step 2 said the constant "goes with them
+if it has no other reader." It has no *code* reader (grep proof: only its def in `constants_taxonomy.py`,
+the re-export in `constants.py`, and comments), but it is retained deliberately: `vm_implementation.md`
+rules it stays as a taxonomy-axis value that outlives its engine, and `"fortspinnung"` remains a live
+member of `VALID_IDIOMS`. Its stale rationale comment (which cited the deleted figuration-model idiom
+dispatch) was rewritten to state it survives as vocabulary. The `bass_idiom`/`BASS_IDIOM_*` sites that
+mention "fortspinnung" in prose are a separate subsystem (the live `spun_thread` renderer) and out of
+this finding's scope — left untouched.
+
+No confirming compose / audition was run: this is pure deletion of provably-dead scaffolding with no
+audible path (the audible excise already landed and was auditioned as part of the VM migration).

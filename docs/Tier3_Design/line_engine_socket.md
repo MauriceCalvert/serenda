@@ -1,5 +1,12 @@
 # Tier3_Design — The Line-Engine Socket (one pluggable contract for bass and soprano)
 
+> **SUPERSEDED 2026-08-14 (VM migration, #0280).** This socket design was never completed, and the
+> lineages it proposed to unify are gone: the `line_engine` Form and the "Fortspinnung tower"
+> (`src/figuration/fortspinnung/`) it folds in were both deleted in the VM migration (commit 2bf281de),
+> and the bar-tiled figuration family with them. The `device_schedule` VM is now the single note-making
+> spine. Read the "Fortspinnung tower" / `figuration/fortspinnung/` references below as deleted code;
+> kept as design record.
+
 Status: DESIGN (E001 — full end-to-end design before code; E002 — interfaces frozen here).
 No code in this document.
 

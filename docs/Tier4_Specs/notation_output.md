@@ -104,8 +104,8 @@ the composition core. It reads only the frozen `NotatedNote`/`ScoreHeader`
 records handed to it, PLUS three read-only theory helpers it is permitted to
 import DOWN the tree (theory is below output): `theory.grid_harmony.slot_at`,
 `theory.grid_harmony.spell_line`, `theory.harmony.degrees_to_midi_with_octave`.
-It MUST NOT import anything under `src/figuration/fortspinnung/` (that is
-generation code, sideways/up -- an A009 violation) nor anything under
+It MUST NOT import anything under the generation packages (`src/device_schedule/`,
+`src/realizer/`, `src/grammar/` — sideways/up, an A009 violation) nor anything under
 `src/planner/` or `src/composition_model/`. `build_score_source` receives
 already-frozen `Note` objects + grid; it does not reach into the generators
 that produced them.
@@ -175,19 +175,14 @@ Rich `Note` objects (`pitch, onset, duration, voice, degree`) plus the
 `degree` + the slot's `local_key` + `function` + `raised_natural_pcs` (section
 4); the NOTATED (pre-humanisation, composed) `duration` is used directly.
 
-**The fortspinnung PRELUDE engraves through this SAME path once its own
-`compose()` wiring lands -- it is NOT a second input.** The
-`src/figuration/fortspinnung/` `PeriodEvent`/`PlanStep` scaffold is INTERIM:
-`src/figuration/fortspinnung/audition.py` states verbatim, "Step-5 wiring
-routes preludes through the real compose() writer and this scaffold retires."
-Building a permanent adapter around `PlanStep`/`PeriodEvent` would (a) cement
-the scaffold the code intends to delete, (b) duplicate the already-working
-`composition_model/figuration.py` path that emits real `Note`s through the
-grid, and (c) reach `output/` -> `figuration/fortspinnung/` (an A009
-import-direction violation). The notation subsystem therefore builds NO
-prelude-specific source path. The prelude simply arrives as `Note`s + grid
-like every other genre once Step-5 lands (deferred, separate work; section 12
-deferral).
+**The PRELUDE engraves through this SAME path -- it is NOT a second input.** This is now simply the
+case: the `src/figuration/fortspinnung/` `PeriodEvent`/`PlanStep` scaffold and its interim
+`compose()`-wiring debt are GONE — the VM migration (commit 2bf281de) deleted the whole fortspinnung
+tower package, and the prelude composes on `device_schedule` + the VM. It arrives as `Note`s + grid
+like every other genre, so the notation subsystem builds NO prelude-specific source path and never had
+to grow an adapter around `PlanStep`/`PeriodEvent`. (Had that scaffold survived, an adapter would have
+cemented deletable code and reached `output/` -> a generator package, an A009 import-direction
+violation — which is why none was built.)
 
 **Interim shim (explicitly interim, one paragraph -- NOT the architecture).**
 If, before Step-5 wiring exists, a prelude must be engraved from the interim

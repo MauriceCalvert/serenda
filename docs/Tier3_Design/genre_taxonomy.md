@@ -9,6 +9,16 @@ existing charter (Forces + Text stay out of scope).*
 
 ## Implementation status (2026-07-06)
 
+> **Later overtaken by the VM migration (2026-08-14, commit 2bf281de + #0280).** The `figuration`
+> Form and `FortspinnungModel` that the Phase-1/2 notes below re-home and dispatch are GONE: the
+> migration dissolved the figuration Form (axes.md S5), deleted the `src/figuration/fortspinnung/`
+> tower package and both classes named `FortspinnungModel`, removed `data/genres/fortspinnung.yaml`,
+> and #0280 removed the `length_authority` scaffolding. The Occasion × Form × Idiom vector model this
+> doc establishes STANDS; the prelude and invention now compose on `device_schedule` + the VM, and no
+> whole-piece figure family is selected by idiom any more. Read every "figuration Form" / "tower" /
+> `FortspinnungModel` reference below as a historical migration step, not a live class. `fortspinnung`
+> survives as an idiom vocabulary value and as the corpus texture/subject-zone term.
+
 **All five phases built & verified** — the vector architecture, every Form
 (including the sectional Form), the assembly container, all figure idioms, and
 occasion breadth across every built Form. Residual items are bounded refinements

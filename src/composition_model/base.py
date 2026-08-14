@@ -131,16 +131,6 @@ class CompositionModel(ABC):
 
     # --- Seam 2 (pre): length is an OUTPUT (S4.2) ----------------------------
 
-    def length_authority(self, *, brief: ResolvedBrief) -> "CompositionModel":
-        """The model whose length derivation governs. Itself, unless it delegates.
-
-        A model may delegate its length, and one does: `figuration` + idiom
-        `fortspinnung` is a self-sizing tour, `figuration` + `broken_chord` is
-        not. One model, two length ontologies keyed on IDIOM -- which an
-        enumeration of model names cannot express, so classification happens on
-        the AUTHORITY and the authority is resolved first (S4.2a)."""
-        return self
-
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         """The bars this model's own harmonic journey takes, by summing its spans.
 

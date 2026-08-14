@@ -1,5 +1,15 @@
 # Fortspinnung — a Planner-Scheduled Circle-of-Fifths Form (Design)
 
+> **SUPERSEDED / EXCISED 2026-08-14 (VM migration, #0280).** The Form this doc designs never reached
+> ear-approval and is gone. The VM migration (commit 2bf281de) deleted the fortspinnung engines
+> outright — `FortspinnungModel` (both the registry Form `fortspinnung.py` and the self-sizing tower
+> `fortspinnung_model.py`), the `src/figuration/fortspinnung/` package, `data/genres/fortspinnung.yaml`,
+> and the figuration-model idiom delegation — and #0280's residual sweep removed the `length_authority`
+> scaffolding. §8's "teardown post-approval" was overtaken: the teardown happened via the migration, not
+> behind an approved Form. The prelude and invention now run on `device_schedule` + the VM. What survives
+> is `fortspinnung` as an idiom vocabulary value and as the corpus texture/subject-zone term (the
+> "landmine" survivor sense §8 warns about); the model/tower described below does not. Kept as design record.
+
 **Status (2026-07-13, threaded spin BUILT — awaiting operator audition):** the §4 threaded
 spin is implemented on `s/fortspinnung-circle` and composes fault-clean. Build order §7 steps
 1–8 all landed: the theory re-home (step 1, closes finding 0162), the fort-zone adapter

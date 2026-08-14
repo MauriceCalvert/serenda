@@ -40,10 +40,11 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "arioso",             # cantabile singing melody over a pulsing chordal accompaniment
 })
 
-# The fortspinnung idiom name -- the load-bearing migration target (Phase 1):
-# `form: figuration, idiom: fortspinnung` re-homes the tower that used to be its
-# own composition_model (genre_pluralism.md S6). Named so the figuration model's
-# idiom dispatch and the resolver reference one spelling.
+# The fortspinnung idiom name. Its engine (the self-sizing tower) and the figuration
+# Form that once dispatched on it are GONE (VM migration, #0280), and the idiom left
+# every form's legal_idioms with its engine (T1), so no live path selects it. The
+# constant is retained deliberately (vm_implementation.md): an idiom is a taxonomy-axis
+# value that outlives its engine, and "fortspinnung" stays in VALID_IDIOMS as vocabulary.
 FORTSPINNUNG_IDIOM: str = "fortspinnung"
 
 # Idioms that FLOW continuously (D017): a durezze e ligature suspension chain is a

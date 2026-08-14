@@ -808,26 +808,22 @@ Both are already length-as-output: the walk and the program are derived from the
 sum exists before any span is laid out. `canon` is the same shape — its length is a consequence of a
 cycle count — and its `body_bars` is a move, not an authoring.
 
-**`fortspinnung` is case (a) only through the TOWER, and that is a distinction this section got
-wrong.** Two classes in `src/composition_model/` are both named `FortspinnungModel` (#0280): the
-delegate `fortspinnung_model.py`, whose length is the spun tour's and IS a derivation to move; and the
-registry Form `fortspinnung.py`, which design v2 makes a length CONSUMER — *"it uses the base
-`resolve_total_bars` (honours N)"* — and which therefore belongs in case (c), not here. The delegate
-reaches case (a) through §4.2a's authority; the registry Form takes a drawn length like any other debt
-model, which is why `"fortspinnung"` appears in `_LENGTH_DEBT_MODELS` below. **When #0280 excises the
-tower, `fortspinnung` is case (c) outright and this paragraph goes with the delegate.** The symptom
-that exposed it: `--genre fortspinnung_form` hard-errored on §4.2a's assertion, which is the assertion
-doing exactly its job rather than quietly drawing a length.
+**`fortspinnung` is EXCISED (#0280, VM migration).** Both classes once named `FortspinnungModel` — the
+self-sizing tour delegate and the registry N-bar Form — are gone, and `data/genres/fortspinnung.yaml`
+with them. The distinction this section once agonised over (which of the two a `fortspinnung` string
+named) no longer exists, and neither does §4.2a's authority machinery that resolved it.
 
-**(b) The remaining models need a derivation authored, one at a time.** The registry holds twelve
-models (`composition_model/__init__.py:32-41`); case (a) covers four, so **eight** remain:
-`imitative`, `periodic`, `figuration`, `variation`, `sectional`, `prelude_arch`,
-`prelude_derivation` and `line_engine`. All eight lay their spans over a known total today. For each, `body_bars` must come from its own grammar and not from the total — for the
-imitative model, for instance, the exordium's own bar count plus one development entry per
-development key area plus the peroration's, each from the entry grammar rather than from a share of
-the piece. **Authoring those six derivations is per-model work and is not specified here**: each is
-its own analysis with its own confirming compose, and folding six of them into step 2 would make step
-2 unreviewable. This is the largest single omission in this spec and §17 carries it.
+**(b) The remaining models need a derivation authored, one at a time.** The registry now holds five
+models (`composition_model/__init__.py`); case (a) covers three (`device_schedule`, `ritornello`,
+`canon`), so **two** remain: `imitative` and `periodic` — the two live entries of
+`_LENGTH_DEBT_MODELS`. Both lay their spans over a known total today. For each, `body_bars` must come
+from its own grammar and not from the total — for the imitative model, for instance, the exordium's
+own bar count plus one development entry per development key area plus the peroration's, each from the
+entry grammar rather than from a share of the piece. **Authoring those derivations is per-model work
+and is not specified here**: each is its own analysis with its own confirming compose. (The seven
+genre-less Forms this list once named — `figuration`, `variation`, `sectional`, `prelude_arch`,
+`prelude_derivation`, `line_engine`, `fortspinnung` — were deleted in the VM migration; §17 no longer
+carries their derivations.)
 
 **(c) Until a model is in (a), it keeps its seed draw, explicitly.** The transitional set is a named
 constant, not a fallback:
@@ -839,111 +835,26 @@ constant, not a fallback:
 # body_bars derivation is authored. Removing an entry is the step that converts it.
 # A model in NEITHER this set nor the body_bars implementers is a hard error -- there is
 # no third state and no default length.
-_LENGTH_DEBT_MODELS: frozenset[str] = frozenset({
-    "imitative", "periodic", "figuration", "variation", "sectional", "prelude_arch",
-    "prelude_derivation", "line_engine", "fortspinnung",
-})
-# "fortspinnung" is here for the REGISTRY model (`composition_model/fortspinnung.py`, the
-# approved N-bar Form), which design v2 makes a length CONSUMER -- "it uses the base
-# resolve_total_bars (honours N)" -- so it takes a drawn length like any other debt model.
-# It does NOT affect `--genre fortspinnung`: that resolves to the tower DELEGATE
-# (`fortspinnung_model.py`), whose `derives` is True and short-circuits before this set is
-# consulted. The two classes share the name `FortspinnungModel`, which is why one string
-# serves both; #0280's excise deletes the delegate and leaves this entry unambiguous.
-# `prelude_arch` and `prelude_derivation` are PROVISIONAL names: both are Forms named
-# after a GENRE, which laws.md M009 forbids (ruled 2026-08-06). They rename to their
-# techniques -- a phase-bank arch and a derivation ledger -- under finding #0282, and
-# these two entries move with them. S17 item 18.
+_LENGTH_DEBT_MODELS: frozenset[str] = frozenset({"imitative", "periodic"})
 ```
 
-### 4.2a The length authority is the (model, IDIOM) pair — MIGRATION SCAFFOLDING, not a seam
+The seven genre-less Form families of the VM migration — `figuration`, `variation`, `sectional`,
+`prelude_arch`, `prelude_derivation`, `line_engine`, `fortspinnung` — left this set with their models
+(#0280 residual sweep); only the two live debt Forms remain. The `fortspinnung` tower/delegate
+distinction that once justified a ninth entry is gone with both classes.
 
-> **This section describes a temporary structure and names the event that deletes it.** It was first
-> written as a permanent protocol seam, which was wrong: the thing it preserves is a **retired**
-> engine that the tree is mid-way through removing. `composition_model/__init__.py` says so in as many
-> words — *"During migration the retired self-sizing TOWER still runs as the `idiom: fortspinnung`
-> surface on the figuration Form (FigurationModel delegates to it) … The tower is deleted once the new
-> Form is ear-approved."* `fortspinnung_rework.md` §6 gates the excise on an ear gate ("No excise
-> before approval"), and the 2026-07-20 work log records "the tower is NOT yet excised (task
-> deferred)". Step 2 must not entrench it, and must not be blocked by it either.
->
-> **The exit condition, stated once, and it is finding #0280.** Operator decision 2026-08-06: the
-> tower is to be excised. #0280 carries the ear gate and the execution order; step 5 of it is this
-> deletion. When the tower is excised and `data/genres/fortspinnung.yaml` is repointed from
-> `form: figuration` + `idiom: fortspinnung` to `form: fortspinnung`, `length_authority` is
-> **deleted** — base override and `FigurationModel` override together — and `figuration` returns to
-> being an ordinary debt model. Nothing else in §4 changes when that happens, which is the property
-> that makes this scaffolding rather than design; if something else does change, the scaffolding was
-> load-bearing and that is a surprise worth stopping on.
->
-> **And the ruling it protects may not survive that excise.** `fortspinnung_circle_of_fifths.md` §2
-> describes the approved Form as *"a planner-scheduled N-bar Form and a sibling of `prelude_arch` —
-> **not** the retired self-sizing 'tower' … It uses the base `resolve_total_bars` (**honours N**)"*.
-> A Form that honours N is a length CONSUMER, so under the target design fortspinnung is case (c) or
-> an ordinary case (a) — and operator ruling 2026-07-06 ("fortspinnung has a natural N bars and
-> ignores total_bars") is superseded rather than carried. **Whether that ruling survives the rework is
-> an operator question this spec does not answer**; §17 carries it. Until it is answered the tower is
-> live, `--genre fortspinnung` reaches it, and the paragraphs below are what stops step 2 breaking it.
+### 4.2a The length authority is the (model, IDIOM) pair — EXCISED (#0280, VM migration)
 
-**A model may delegate its length, and one does.** `data/genres/fortspinnung.yaml` is
-`form: figuration` + `idiom: fortspinnung`, so `--genre fortspinnung` resolves to the **figuration**
-model — which case (c) above puts in the debt set. But `FigurationModel.resolve_total_bars`
-(`figuration.py:293`) delegates through `_idiom_delegate`, and
-`FortspinnungModel.resolve_total_bars` returns `emergent_total_bars(brief)`, ignoring `requested`
-entirely, under **operator ruling 2026-07-06: fortspinnung has a natural N bars and ignores
-total_bars.** Deleting `resolve_total_bars` without carrying that delegation forward drops
-`--genre fortspinnung` onto `draw_debt_body_bars` — a seed-drawn length over a tour whose length is
-emergent, which is precisely the padded empty tail the 2026-07-06 ruling exists to prevent.
-
-One model, two length ontologies keyed on idiom: `figuration` + `fortspinnung` is case (a),
-`figuration` + `broken_chord` (the prelude) is case (c). An enumeration of MODEL names cannot say
-that. So classification happens on the **length authority**, resolved first:
-
-```python
-# src/composition_model/base.py, on CompositionModel
-def length_authority(self, *, brief: ResolvedBrief) -> "CompositionModel":
-    """The model whose length derivation governs. Itself, unless it delegates."""
-    return self
-
-# src/composition_model/figuration.py, on FigurationModel
-def length_authority(self, *, brief: ResolvedBrief) -> CompositionModel:
-    delegate = self._idiom_delegate(brief.idiom)
-    return delegate if delegate is not None else self
-```
-
-`figuration` **stays in `_LENGTH_DEBT_MODELS`** and that is now correct rather than merely
-convenient: for `broken_chord` it genuinely is debt. For `fortspinnung` the authority is
-`FortspinnungModel`, which is case (a), and its `body_bars` is the move §4.2 already promised —
-`emergent_total_bars` is the derivation, already written, already ruled, already the single source
-every fortspinnung seam reads.
-
-**The assertion, and why the obvious form of it can never fail.**
-`hasattr(type(model), "body_bars")` is **vacuously true for every model**, because §4.2 declares
-`body_bars` abstract ON `CompositionModel` — so the attribute exists on every subclass whether or not
-it is implemented, and `A or True` is `True`. It is the same tautology shape as §4.7's second
-assertion, and it would have made this whole check decorative. The discriminator is whether the class
-OVERRIDES it:
-
-```python
-authority = model.length_authority(brief=brief)
-derives: bool = type(authority).body_bars is not CompositionModel.body_bars
-assert derives or authority.name in _LENGTH_DEBT_MODELS, <both routes, and the idiom>
-```
-
-**`authority.name`, and nothing else.** Every `CompositionModel` carries its registry name as a class
-attribute — `MODELS` is built `{m.name: m for m in (...)}` — so the authority can always answer for
-itself. The obvious alternative, a `dict[type, str]` inverted from `MODELS`, is **wrong and fails
-silently**: two distinct classes in `src/composition_model/` are both named `FortspinnungModel`
-(#0280), so a type-keyed lookup misses on the delegate, falls back to `brief.composition_model` —
-`figuration`, which IS in the debt set — and quietly restores the exact regression §4.2a exists to
-prevent. It was written that way once and caught only because the piece came out 21 bars instead of a
-drawn length. **The spec names the mechanism because a plausible implementation of the same sentence
-is a silent regression**, which is the same reason `derives` is spelled as an override test rather
-than `hasattr`.
-
-with a message naming the model, the idiom, the resolved authority and both routes. This is an
-explicit, shrinking, enumerated debt with the conversion step named — not a silent degradation
-(L021) and not a parked limitation (D014).
+> **This subsection described migration scaffolding and named its own deletion trigger; the trigger
+> fired.** The retired self-sizing TOWER, the figuration Form it rode as `idiom: fortspinnung`, and the
+> `FortspinnungModel`/`FigurationModel` delegation are all GONE — the VM migration (commit 2bf281de)
+> deleted the audible engines and #0280's residual sweep removed the scaffolding. `length_authority`
+> is **deleted** from `CompositionModel` (base override and every override together): there is no
+> longer a model that delegates its length, so every model IS its own authority and the classification
+> collapses to `model` directly. §4.2's two routes — a `body_bars` deriver, or an enumerated
+> `_LENGTH_DEBT_MODELS` entry — are unchanged, which is the property that made this scaffolding rather
+> than design. Operator ruling 2026-07-06 ("fortspinnung has a natural N bars") is moot: no fortspinnung
+> engine survives to honour or ignore N. §17 item 17 records the resolution.
 
 `resolve_total_bars` is **deleted** from the `CompositionModel` protocol and from every override.
 `driver.py:216` (`total_bars = model.resolve_total_bars(...)`) is deleted with it: an authority in (a)
@@ -1060,11 +971,11 @@ follows.
    from step 4. It does need the file whenever `needs_close` — see #0283, which blocks the mine that
    produces it.
 3. The body length, by exactly one of the two routes of §4.2, with no third state, decided on the
-   **length authority** (§4.2a) and never on `brief.composition_model` alone:
-   * `authority = model.length_authority(brief=brief)`;
-   * `body: int = authority.body_bars(brief=brief)` when `type(authority)` OVERRIDES `body_bars`;
+   **model** (the `length_authority` (model, idiom) indirection of §4.2a is EXCISED — no model delegates
+   its length; see the §4.2a note):
+   * `body: int = model.body_bars(brief=brief)` when `type(model)` OVERRIDES `body_bars`;
    * `body: int = draw_debt_body_bars(genre=genre, seed=brief.seed, close=close,
-     lengths=load_genre_lengths(), bars_range=bars_range)` (§4.3b) otherwise, the authority then
+     lengths=load_genre_lengths(), bars_range=bars_range)` (§4.3b) otherwise, the model then
      being in `_LENGTH_DEBT_MODELS`.
 4. `assert body >= MIN_BODY_BARS`, naming the model and the floor.
 5. `bars: int = body` — **the plan's `total_bars` is the BODY's length.** The close's bars do not exist
@@ -1099,10 +1010,11 @@ entries today *while deriving their own lengths*, each with a comment saying so 
 `_genre_length_bounds` "asserts that a model outside the debt set has no `bars_range` entry left".
 **That assert is unimplemented and cannot be implemented there**: it would fire immediately on
 `bwv1054`, `canon` and `invention_schedule`, and the function is handed a `(genre, form)` pair and
-never the length authority, so it cannot tell `--genre fortspinnung` (derives, via the tower) from
-`--genre prelude` (debt) — both are `form: figuration`. The anti-regrowth guard belongs to the
-conversion step that removes a model from `_LENGTH_DEBT_MODELS`, which is where the authority is
-known; it is not a property `_genre_length_bounds` can check.
+cannot tell a deriving form from a debt form when two genres share a form — the standing shape even
+though the `fortspinnung`/`figuration` example that once illustrated it is gone (both models deleted in
+the VM migration). The anti-regrowth guard belongs to the conversion step that removes a model from
+`_LENGTH_DEBT_MODELS`, which is where the model's derivation status is known; it is not a property
+`_genre_length_bounds` can check.
 
 `SEED_FORM_BARS_SALT` **survives** with two consumers: the debt branch above, and
 `composition_model/canon_model.py:70` (the canon's ground-cycle count, a structure draw whose length
@@ -4262,7 +4174,7 @@ step 2, and the table below states each step's run separately for that reason.
 | step | what confirms it |
 |---|---|
 | 1 · L028 | `runtests.cmd workflow` — the §14.5 fixtures. No compose. The tree must still commit clean under `--new-only`. **A fixture that disagrees with the checker is a STOP, not a fix** (§3.7). Then two measurements M008 cannot make for itself (§17 item 15): `check_m008._statement_lines` over each of the four new modules, every count at or under 80; and a sweep of the checker over `src/`, whose per-rule tally must match §3.7's stated 273 with `b2` at 0 and `c3`/`c4` at 1 and 2. A rule family at zero that §3.7 does not declare as guarding a future shape is a broken rule, not a clean tree. |
-| 2 · length as an output | `python tools/compose.py --genre canon --home-key C --seed 1000 --out <dir>` after the BLAS cap. **The genre must be one whose length authority implements `body_bars`** — `canon` runs the `canon` model, whose length is a whole number of ground cycles derived from the seed; `prelude` runs `figuration`, which is in `_LENGTH_DEBT_MODELS` and would take the surviving draw branch and demonstrate nothing. **This named `invention_schedule` until 2026-08-06, when the genre roster was culled from 50 files to 7** (`laws.md` M010) and that genre was deleted. Of the seven survivors — `bourree`, `canon`, `hornpipe`, `invention`, `minuet`, `prelude`, `sarabande` — `canon` is the only one whose authority derives its own length, so it is not a preference but the only remaining choice. Predicted before running: the piece is **body-only**, so the total equals `sum(span_bars over the walked chain)` and `plan.body_bars == plan.total_bars`. **No close term appears in this prediction** — an earlier revision predicted `+ 3 + the drawn close`, which step 2 cannot produce: `plan_close` is not called from `formal_planner.plan` (§4.3) and the close engine does not exist until step 3. The close's contribution is step 3's prediction, and keeping it out of step 2's is what preserves this table's own claim that no step requires the next. Read the `.note` and the `.trace`; a total that does not equal that sum is a surprise and a full stop. |
+| 2 · length as an output | `python tools/compose.py --genre canon --home-key C --seed 1000 --out <dir>` after the BLAS cap. **The genre must be one whose model implements `body_bars`** — `canon` runs the `canon` model, whose length is a whole number of ground cycles derived from the seed; a `periodic` genre such as `minuet` is in `_LENGTH_DEBT_MODELS` and would take the surviving draw branch and demonstrate nothing. **This named `invention_schedule` until 2026-08-06, when the genre roster was culled from 50 files to 7** (`laws.md` M010) and that genre was deleted. Of the seven survivors — `bourree`, `canon`, `hornpipe`, `invention`, `minuet`, `prelude`, `sarabande` — three derive their own length (`canon` by ground cycles, and `invention`/`prelude` on `device_schedule`, which self-sizes over its walked chain); the four `periodic` genres take the draw. `canon` is used here. Predicted before running: the piece is **body-only**, so the total equals `sum(span_bars over the walked chain)` and `plan.body_bars == plan.total_bars`. **No close term appears in this prediction** — an earlier revision predicted `+ 3 + the drawn close`, which step 2 cannot produce: `plan_close` is not called from `formal_planner.plan` (§4.3) and the close engine does not exist until step 3. The close's contribution is step 3's prediction, and keeping it out of step 2's is what preserves this table's own claim that no step requires the next. Read the `.note` and the `.trace`; a total that does not equal that sum is a surprise and a full stop. |
 | 3 · the close engine | one compose at the same seed; the last `CLOSE_LEAD_IN_BARS + close.bars` bars are new and no earlier bar has moved. Then Bob on the `.note`, then Chaz on the `.trace`, never mixing the vocabularies. |
 | 4 · the draw machinery | `tests/axis_draw_test.py`, and that alone. Converts nothing, so no audition — and **no `tools/distribution_check.py` run**, which an earlier revision named here and which cannot mean anything yet: §9 composes pieces and measures their REALISED rates, but with nothing converted no composed piece's rate is downstream of a drawn axis, so the comparison would score today's engine against the corpus and say nothing about the machinery. §9's pure half (`ks_two_sample_exceeds` in `axis_draw/axis_distribution.py`) IS built here and carries its E007 reject fixture — a scalar-model sample it must flag — because it is arithmetic over two lists and needs no compose. The composing half in `tools/` is built with the first step that converts an axis, which is step 5. |
 | 5 · the rhythm plan | cannot run. `tests/rhythm_refusal_test.py` is green; `tests/rhythm_plan_test.py` skips at module level with the missing measurement named (§14.4). |
@@ -4318,7 +4230,7 @@ Every number this spec introduces. A number not in the mined column is a decisio
 | `CLOSE_TAIL_BARS` | 4 | the 3-bar measured effect band plus the final bar — what the handover must carry for the close to seat against real notes |
 | `RATE_SUM_TOLERANCE` | 1e-9 | floating-point slack on three renormalised floats; not a measurement tolerance |
 | `CONTINUO_SHARE` | 0.25 | **D018 DEBT** — as above, and it has no corpus behind it either. | **no corpus behind it at all.** The two-actuator population the ratios come from excludes continuo by construction. Ear-gate before trusting (§17) |
-| `_LENGTH_DEBT_MODELS` | nine models | the enumerated step-2 debt (§4.2 case (c)). **"Six, and it never grows" was wrong twice** (corrected 2026-08-06): the eight of §4.2 case (b), plus `fortspinnung` for the registry Form once it was told apart from the tower — so it *did* grow, once, by a distinction rather than by a new debt. The direction of travel is still shrink-to-empty |
+| `_LENGTH_DEBT_MODELS` | two models | the enumerated step-2 debt (§4.2 case (c)), now `imitative` + `periodic`. It once held nine; the seven genre-less Forms of the VM migration (`figuration`, `variation`, `sectional`, `prelude_arch`, `prelude_derivation`, `line_engine`, `fortspinnung`) left with their models (#0280 residual sweep). The direction of travel is still shrink-to-empty |
 | `GENRE_BARS_RANGE`'s surviving entries | authored | the transitional table for a genre not yet mined (§4.3b); shrinks entry by entry as the mine covers each genre, and is empty when the debt clears. `_FORM_DEFAULT_BARS_RANGE` is **not** part of it — that is a required per-form registry and permanent (§4.3) |
 | `NULL_SHUFFLES` | 200 | the R4d i.i.d.-null resample count (§10.1); 200 puts the 2.5/97.5 percentiles on real order statistics |
 | `SERIAL_KINDS` | probability, curve | which axes need a temporal figure (§6.2 rule 10); a scalar does not vary within a piece and a distribution's per-slot sampling is out of scope |
@@ -4470,7 +4382,11 @@ where.
     one full-length piece, A minor, seed >= 1000, Bob then Chaz, no excise before approval) and the
     execution order. The question answers itself once #0280 lands: the approved Form honours N, so
     2026-07-06 does not survive it. Step 2 neither entrenches the ruling nor breaks it — §4.2a names
-    #0280 as its deletion trigger instead.
+    #0280 as its deletion trigger instead. **RESOLVED 2026-08-14 — #0280 landed.** The VM migration
+    (commit 2bf281de) deleted BOTH fortspinnung engines — the self-sizing tower and the registry N-bar
+    Form — along with `data/genres/fortspinnung.yaml`, and #0280's residual sweep removed
+    `length_authority` and the §4.2a scaffolding. There is no fortspinnung engine left to honour or
+    ignore N, so operator ruling 2026-07-06 is moot rather than superseded. The question is closed.
 18. **RULED 2026-08-06 — no module is named for a GENRE (`laws.md` M009).** A genre is data, one file
     in `data/genres/`, and composes by selecting techniques; code names techniques. The criterion is
     the ruling's own — *a technique is a technique precisely because it is usable in more than one

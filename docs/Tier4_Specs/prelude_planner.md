@@ -1,5 +1,11 @@
 # prelude_planner — frozen interfaces (E001/E002)
 
+> **SUPERSEDED / EXCISED 2026-08-14 (VM migration, #0280).** This planner layer sat above the built
+> Fortspinnung engine (`src/figuration/fortspinnung/`), which the VM migration (commit 2bf281de) deleted
+> outright — package, both `FortspinnungModel` classes, and `render_period`/the S1 repro. The prelude
+> now composes on `device_schedule` + the VM, not this parallel path. Kept as design record; all
+> `src/figuration/fortspinnung/` references below are to deleted code.
+
 Status: interfaces frozen 2026-07-03. Implements
 [`../Tier3_Design/prelude_planner_design.md`](../Tier3_Design/prelude_planner_design.md)
 (§4 recipe, §8 build order, §10 head gate) as a planner layer above the built

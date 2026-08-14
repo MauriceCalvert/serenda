@@ -1,5 +1,11 @@
 # Bach's prelude language — a grammar (not a vocabulary)
 
+> **Note (2026-08-14, VM migration / #0280):** the corpus analysis below stands, but the generator it
+> was written to redesign — the Fortspinnung generator (`src/figuration/fortspinnung/`) and the
+> `figuration.fortspinnung` genre — was deleted in the VM migration (commit 2bf281de). The prelude now
+> composes on `device_schedule` + the VM; read the `src/figuration/fortspinnung/` and
+> `figuration.fortspinnung` references below as the (now-deleted) engine this grammar targeted.
+
 Status: analysis complete 2026-07-02. Grounded in nine real pieces dissected from
 `bach.db` (per the operator ruling: the only way to design composition logic is to
 analyse real Bach). This is the *grammar* — the generative rules and the axes they

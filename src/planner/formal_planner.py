@@ -88,47 +88,20 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
 # distribution (or GENRE_BARS_RANGE where a genre is unmined) until its body_bars
 # derivation is authored. Removing an entry is the step that converts it.
 #
-# Keyed by the LENGTH AUTHORITY, not by the composition_model: `figuration` +
-# idiom `fortspinnung` resolves its authority to FortspinnungModel, which derives,
-# while `figuration` + `broken_chord` is genuinely debt (S4.2a). An authority in
-# NEITHER this set nor the body_bars implementers is a hard error -- there is no
-# third state and no default length.
-_LENGTH_DEBT_MODELS: frozenset[str] = frozenset({
-    "imitative", "periodic", "figuration", "variation", "sectional", "prelude_arch",
-    "prelude_derivation", "line_engine",
-    # The REGISTRY Form (composition_model/fortspinnung.py), which design v2 says
-    # "uses the base resolve_total_bars (honours N)" -- a Form that honours N takes a
-    # length, which is what this set is for. `--genre fortspinnung` is UNAFFECTED: it
-    # routes through FigurationModel.length_authority to the tower in
-    # fortspinnung_model.py, whose body_bars makes `derives` short-circuit before this
-    # set is consulted. Two distinct classes share the name `fortspinnung` (#0280).
-    "fortspinnung",
-})
+# Keyed by the composition_model name. A model in NEITHER this set nor the body_bars
+# implementers is a hard error -- there is no third state and no default length.
+_LENGTH_DEBT_MODELS: frozenset[str] = frozenset({"imitative", "periodic"})
 
 # Form-default length when a genre declares no tuned override above. This is what
 # makes "adding an occasion is a YAML" true (genre_taxonomy.md S8 economics): a new
 # occasion over a built Form composes at a form-appropriate length WITHOUT a
 # formal_planner edit. The tuned per-genre entries above still override. Periodic
-# ranges stay EVEN (the binary midpoint splits two symmetric halves); variation
-# ranges are a multiple of the ground length (4) so whole cycles tile the body.
+# ranges stay EVEN (the binary midpoint splits two symmetric halves).
 _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
-    "imitative": 12, "figuration": 12, "periodic": 8, "variation": 8,
-    "sectional": 12, "ritornello": 128,
-    # prelude_derivation (BWV 926): the fixed derivation skeleton is 14 body bars +
-    # a 2-bar final cadence; 16 is the floor, the default ~32 leaves room to sequence.
-    "prelude_derivation": 16,
-    # prelude_arch needs room for the phase-bank: HEAD 4 + SPIN (>=4) + GATHER 4 +
-    # PEDAL 4 + a 2-bar cadence = 18 minimum; 20 leaves a real spin.
-    "prelude_arch": 20,
+    "imitative": 12, "periodic": 8, "ritornello": 128,
     # device_schedule self-sizes via resolve_total_bars (sum of the walked devices'
     # spans + the final cadence); this floor is the required registry entry, not the sizer.
     "device_schedule": 8,
-    # fortspinnung (design v2): HEAD 4 + WHEEL (>=4) + a ~2-bar cadence = 10 minimum;
-    # 16 leaves a real wheel to spin the descending fifths and carrier-swap.
-    "fortspinnung": 16,
-    # line_engine (line_engine_socket.md): a carrier-swap dialogue over the figuration spine; a
-    # prelude-length two-part texture (reuses the figuration geometry).
-    "line_engine": 12,
     # canon (finding #0136) self-sizes via resolve_total_bars to a whole number of
     # ground cycles (the ground's period IS the canon distance), so this floor is the
     # required registry entry, not the sizer. Two cycles is the least that is a canon
@@ -136,25 +109,13 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     "canon": 8,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
-    "imitative": (30, 40), "figuration": (30, 40),
-    "periodic": (16, 16), "variation": (32, 32), "sectional": (30, 40),
-    # prelude_derivation: a ~36-44-bar derivation chain (operator wants ~40 bars for the
-    # generational tree); the model's resolve_total_bars defaults 40 when --bars is absent.
-    "prelude_derivation": (36, 44),
+    "imitative": (30, 40), "periodic": (16, 16),
     # Ritornello self-sizes via resolve_total_bars (total = 2A + B within the
     # program band); this range is the required registry entry, not the sizer.
     "ritornello": (128, 162),
-    # A WTC prelude is a ~30-40-bar arch (form_dossier); the fixed head/pedals frame
-    # a spin proportional to the length.
-    "prelude_arch": (30, 40),
     # device_schedule self-sizes (resolve_total_bars); this range is the required
     # registry entry, not the sizer -- the walk's emergent length overrides it.
     "device_schedule": (16, 30),
-    # fortspinnung is a ~30-40-bar spun arch like its prelude_arch sibling; the fixed
-    # head frames a wheel proportional to the length.
-    "fortspinnung": (30, 40),
-    # line_engine: a ~20-32-bar two-part dialogue (like the figuration prelude it rides).
-    "line_engine": (20, 32),
     # canon self-sizes (resolve_total_bars draws 5-7 ground cycles); this range is
     # the required registry entry, not the sizer.
     "canon": (20, 32),
@@ -212,26 +173,17 @@ def plan(
     # model, so it has to exist before them. Same instance either way -- `None` keeps
     # the registry lookup, which is what the docstring above is about.
     model = model if model is not None else get_model(brief.composition_model)
-    # Exactly one of two routes, no third state (S4.2a): the length AUTHORITY, which
-    # is the (model, idiom) pair rather than the model, either derives its own length
-    # or is enumerated debt.
-    authority = model.length_authority(brief=brief)
-    # The model's OWN name, never a type-keyed registry lookup: `fortspinnung_model.py`
-    # and `fortspinnung.py` define DIFFERENT classes of the same name, so a
-    # `dict[type, str]` misses on the delegate and silently falls back to the
-    # composition_model -- which is in the debt set, quietly restoring the very
-    # regression S4.2a exists to prevent.
-    authority_name: str = authority.name
-    # `type(authority).body_bars is not CompositionModel.body_bars` -- NOT hasattr,
-    # which is vacuously true for every model because body_bars is abstract ON the
-    # base, so `A or True` would make this check decorative (S4.2a).
-    derives: bool = type(authority).body_bars is not CompositionModel.body_bars
-    assert derives or authority_name in _LENGTH_DEBT_MODELS, (
-        f"{genre}: composition_model {brief.composition_model!r} with idiom "
-        f"{brief.idiom!r} resolves its length authority to {authority_name!r}, which "
-        f"neither overrides body_bars nor appears in _LENGTH_DEBT_MODELS. Author its "
-        f"derivation from its own grammar, or enumerate the debt -- there is no third "
-        f"state and no default length"
+    # Exactly one of two routes, no third state (S4.2a): a model either derives its own
+    # length from its spans (`body_bars`) or is enumerated debt.
+    # `type(model).body_bars is not CompositionModel.body_bars` -- NOT hasattr, which is
+    # vacuously true for every model because body_bars is abstract ON the base, so
+    # `A or True` would make this check decorative (S4.2a).
+    derives: bool = type(model).body_bars is not CompositionModel.body_bars
+    assert derives or model.name in _LENGTH_DEBT_MODELS, (
+        f"{genre}: composition_model {brief.composition_model!r} neither overrides "
+        f"body_bars nor appears in _LENGTH_DEBT_MODELS. Author its derivation from its "
+        f"own grammar, or enumerate the debt -- there is no third state and no default "
+        f"length"
     )
     # The close length is drawn here ONLY when something at plan time consumes it, and
     # there are exactly two such consumers: `--bars` subtracts it (S4.4, in the driver)
@@ -248,12 +200,12 @@ def plan(
     # which is what keeps `invention`, `minuet` and `chaconne` composing while
     # `close_shape.yaml` is unmineable (S4.3 step 2, finding #0283).
     needs_close: bool = brief.schedule_bars is not None or (
-        authority_name in _LENGTH_DEBT_MODELS and genre in lengths.cdfs)
+        model.name in _LENGTH_DEBT_MODELS and genre in lengths.cdfs)
     close: ClosePlan | None = (
         plan_close_length(seed=brief.seed, shape=load_close_shape())
         if needs_close else None)
     if derives:
-        bars: int = authority.body_bars(brief=brief)
+        bars: int = model.body_bars(brief=brief)
     else:
         bars = draw_debt_body_bars(
             genre=genre, seed=brief.seed, close=close, lengths=lengths,
@@ -263,7 +215,7 @@ def plan(
     # step 6): under a conditional draw `close.span_bars` is unknown at plan time for
     # exactly the models that skip it.
     assert bars >= MIN_BODY_BARS, (
-        f"{genre}: {authority_name} derived a body of {bars} bars, below "
+        f"{genre}: {model.name} derived a body of {bars} bars, below "
         f"MIN_BODY_BARS ({MIN_BODY_BARS})"
     )
     # No pinned-geometry branch survives, so the key-arrival jitter is unconditional:

@@ -1,5 +1,12 @@
 # Tier3_Design — The Surface Algebra (a new sub-genre in minutes, not hours)
 
+> **DORMANT / partly OVERTAKEN 2026-08-14 (VM migration, #0280).** The "nine models" inventory below is
+> stale: the VM migration (commit 2bf281de) deleted the `figuration`, `fortspinnung`, `variation`,
+> `sectional`, and `prelude_arch` models (and #0280 the `length_authority` scaffolding), leaving five —
+> `imitative`, `periodic`, `ritornello`, `device_schedule`, `canon`. The `device_schedule` VM now owns
+> per-span note-making, which realises much of this doc's thesis. Read the deleted-model path list below
+> as historical.
+
 Status: DESIGN (E001 — full design before code). No code here.
 Thesis: **a new sub-genre must be a DECLARATION over reusable note-making primitives,
 not a new set of renderers.** Today it is the latter, and that is the entire "hours" tax.

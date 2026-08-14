@@ -1,5 +1,15 @@
 # Fortspinnung Form rework — modulation, texture variety, active follower
 
+> **SUPERSEDED / EXCISED 2026-08-14 (VM migration, #0280).** This rework is history. Rather
+> than the reworked N-bar Form landing and the tower being excised behind it (§6), the VM
+> migration (commit 2bf281de) deleted the fortspinnung engines outright — both the
+> self-sizing tower and the registry Form, `fortspinnung_model.py`/`fortspinnung.py`,
+> `data/genres/fortspinnung.yaml`, and the `length_authority` scaffolding that kept them
+> apart (#0280 residual sweep). No `form: fortspinnung` model remains; the prelude and
+> invention run on `device_schedule` + the VM. `fortspinnung` survives only as an idiom
+> vocabulary value (`VALID_IDIOMS`) and as the corpus texture/subject-zone term. The build
+> order below never completed and will not; kept as the design record of the abandoned rework.
+
 **Status:** design (predict-before-run), 2026-07-19. Supersedes design decision 3
 (one-key wheel) of `fortspinnung_circle_of_fifths.md`.
 
