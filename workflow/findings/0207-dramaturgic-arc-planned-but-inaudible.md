@@ -359,3 +359,72 @@ retransition/liquidation, not a build. Direction (B) as an arc-only, note-neutra
 lever for `tension_dtw`. What this leaves for phase 2: the arc will only track the realised curve if
 a carrier that `measure_tension` actually weighs (register or dissonance) is driven to crest at the
 chosen bar -- the plan-honesty move alone cannot close the loop. Disposition stays **open**.
+
+## 2026-08-14 Phase-2 register octave-event -- MEASURED, REVERTED (compass forbids it)
+
+The register half of the phase-2 ruling, driven as the operator asked: register should crest as a
+single deliberate OCTAVE EVENT at the climax phase, coincident with the density crest the engine
+already places (the diminution wave, `climax_placement.climax_block`). This is the currency the
+2026-08-02 ceiling note named as the ONLY one register can carry -- an octave event at a form point,
+not a per-bar ramp -- so it was the honest next cut. Cheapest shape: a change to what
+`planner.figure_register_trajectory`'s per-bar HOME says, not a new mechanism.
+
+**The change (now reverted).** At the climax panel's bars (`build_spans` already computes the block
+index `climax`, gated on `can_diminish`), state the UPPER-voice figure home a clean octave above its
+role target (64 -> 76) so register crests with density. UPPER voice only -- a bass-led climax bar keeps
+its foundation (#0244). Threaded `climax_bars` from `device_schedule_model.build_spans` into
+`stamp_figure_register`/`plan_figure_register`; empty set (no wave, or the far point is bass-led /
+`can_diminish` false) -> no event, byte-identical. Deterministic (A005: the octave is a function of the
+tiled climax block, no RNG). Compass guarded by ASSERT, never a cap (the task's own instruction).
+
+**It never composes.** The clean +12 octave event breaches the harpsichord right hand's compass on
+EVERY piece that triggers it. Sweep at `--bars 60 --mechanical --no-pdf`, 8 keys x up to 4 seeds (~28
+preludes). Only 5 place a soprano-led far-point diminution panel that fires the event; ALL 5 crash on
+the compass assert:
+
+| piece | before dtw | after | outcome |
+|---|---|---|---|
+| prelude_C_1000 | 3.198 | 3.198 | no soprano-led climax panel -> byte-identical |
+| prelude_C_1001 | 3.623 | 3.623 | byte-identical |
+| prelude_D_1000 | 3.144 | 3.144 | byte-identical |
+| prelude_D_1001 | 3.646 | 3.646 | byte-identical |
+| prelude_G_1001 | 3.407 | 3.407 | byte-identical |
+| prelude_Am_1000 | 3.722 | 3.722 | byte-identical |
+| prelude_G_1000 | 3.444 | **CRASH** | event bar 33: home 76, nearest seat 68 (8 st < leash) |
+| prelude_Am_1001 | 3.690 | **CRASH** | event bar 38: home 76, nearest seat 67 |
+| prelude_Em_1000 | -- | **CRASH** | bar 33 |
+| prelude_Em_1001 | -- | **CRASH** | bar 37 |
+| prelude_Gm_1000 | -- | **CRASH** | bar 33, seat window [59,89], nearest seat 67 |
+
+Every other piece places no diminishable soprano-led climax (either `can_diminish` is false, or the
+far-point block is disqualified/bass-led) and is byte-identical -- hard_fault_count unchanged (e.g.
+C_1000 27->27), no new fault or warning class. `invention_Am_1000` (b40): no event, dtw 2.959, guard
+holds (inventions never place a wave -- the 2026-08-14 direction-(B) note already established the walk
+grammar puts their far point past 0.75).
+
+**Root cause (measured, not argued).** The far-point figure is a WIDE ARPEGGIO cell -- up-reach ~10-21
+diatonic semitones (G_1000 bar 33: only ONE octave seats it under the ceiling, root 68, so its top
+already sits at ~89). Seating that same cell an octave higher (root 76) pushes its top to ~97, far past
+the right hand's 89 / C6 planning ceiling (#0018). So the +12 octave event physically cannot seat the
+far-point cell; the nearest fitting octave is root 68, which is only +4 above the baseline home 64 --
+not an octave event, and 8 st short of the target (past the `_REGISTER_LEASH` of 7). The one bar where
+the crest is wanted is exactly the bar whose cell the compass forbids from rising an octave.
+
+This EXTENDS the 2026-08-02 register-ceiling note. That note said register is available in ONE currency,
+a deliberate octave event; this measures that the octave event is itself UNREALIZABLE at the far-point
+diminution panel, because the far-point figure is a wide arpeggio whose up-reach cannot clear the C6
+ceiling an octave up. Register-as-tension-carrier at the climax has no headroom to spend.
+
+**Bob read: N/A.** There is nothing new to hear -- the pieces that trigger the event do not compose
+(the assert aborts them), and the pieces that compose are byte-identical to baseline. A blind before/
+after is vacuous by construction.
+
+**Verdict: REVERTED. Code back to baseline.** `prelude_G_1000` and `prelude_Am_1001` recompose
+byte-identical to baseline; no `.trace` carries the event line. REVERT triggers met: (a) mean
+`tension_dtw` does not drop on wave pieces -- the only pieces that would change do not compose, and the
+rest are byte-identical (no improvement); and the compass breach, an anticipated hard constraint, crashes
+the compose (worse than a new fault class). The register carrier as a clean +12 octave event is a dead
+lever for this finding: the compass forbids it at the one bar it is wanted. What this leaves for phase 2:
+register has no octave of headroom above the far-point cell, so a registral climax there would need either
+a NARROWER climax cell (a design change to what diminution draws) or the crest expressed in a carrier
+`measure_tension` also weighs -- dissonance -- which remains untried. Disposition stays **open**.
