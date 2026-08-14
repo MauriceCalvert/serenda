@@ -59,12 +59,19 @@ def osc_subtype(run: list[Tok]) -> str:
     """Name the oscillation by its axis-partner INTERVAL first (a written-out trill is long AND
     narrow, so length must NOT override): F.osc_axis (wide = bariolage/broken-3rd), then among the
     narrow ones V.turn (short two-sided circle), V.neighbour (short one-sided return), else F.trill
-    (sustained narrow alternation)."""
+    (sustained narrow alternation).
+
+    A no-partner run (a repeated note: osc_mask fires on midi[i]==midi[i+2]) has a 0 reach and is
+    routed to F.trill, whose axis_interval is a classifier-DIAGNOSTIC only (never a shipped recipe
+    field -- #0293), so the 0 no longer reaches a distribution the realizer picks from. F.osc_axis
+    IS defined by its axis reach, so a 0 there would be a real leak -- asserted below."""
     axis = axis_of(run)
     partners = [t.midi for t in run if t.midi != axis]
     if not partners:
         return "F.trill"
-    if axis_interval(run) >= LEAP_SEMITONES:
+    reach = axis_interval(run)
+    if reach >= LEAP_SEMITONES:
+        assert reach != 0, "F.osc_axis claimed a 0-semitone reach -- a repeated-note run leaked past the partner guard (#0293)"
         return "F.osc_axis"
     two_sided = any(p > axis for p in partners) and any(p < axis for p in partners)
     if two_sided and len(run) <= _TURN_MAX:

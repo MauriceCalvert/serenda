@@ -166,3 +166,50 @@ Four things, and the order matters because each invalidates the numbers below it
   disproved above: both slices were mined against `canonical.db` and promoted at `e98845fa`, and
   the miner reproduces both artefacts byte-identically from the committed inputs. **The mine still
   has a job; this finding is what that job is.**
+
+## Resolution
+
+The mine's CODE was corrected under the operator's "reduce to honest signal" decision. Left
+`open`: the code is complete, but the finding is not fully resolved until the operator re-mines +
+re-promotes both slices AND the shared-overlay CONSUMERS (`realizer` / `composition_model`, another
+agent's domain) are adapted to the reduced overlay shape — neither is done, and neither is mine to
+do. What landed:
+
+1. **Run-grouping fixed at source (Evidence 1).** `figure_shapes.classify` no longer re-derives
+   runs by token contiguity. Each claim pass now RECORDS the group it built and `classify` returns
+   exactly those; the figuration passes emit their RUN_MIN-gated non-contiguous residue groups
+   intact. A 3-note arpeggio claimed at token indices 0,2,5 is one run of 3, not three of 1. Not a
+   downstream filter (that would be the illegal "fixes things" kind) — the segmenter itself is
+   corrected. Fixture: `tests/analysis/figure_shapes_test.py::check_noncontiguous_arpeggio_is_one_run`
+   (rejects the old emit-by-contiguity behaviour).
+
+2. **Vacuous gate removed (Evidence 3).** `figure_gates.self_keep` and `MIN_SELF_KEEP` are deleted;
+   `figure_mine` no longer emits `self_keep_recall`/`self_keep_cells`/`passes`. Scoring `classify`
+   against a `classify`-derived discovery is analytic (recall 1.0, coverage 100%, zero residue by
+   construction — an E007 gate that cannot fail). The note-level `confusion` table is kept as the
+   one honest, reported gate.
+
+3. **Reduced to honest signal (Evidence 2 + 4).** `figure_recipes.build` now emits `currency` as
+   the sole mined distribution (only for the figuration figures whose classifier gates only
+   `denom >= 8`: arpeggio/scale/osc_axis — currency is the one field that separates the slices).
+   The shape fields (`contour`, `direction`, `axis_interval`, `notes_per_run`, the turn/neighbour
+   lengths) are relabelled `evidence.classifier_diagnostics` — reported for diagnosis, never a
+   distribution the realizer picks from — because they are pinned by classify's own constants and
+   carry no slice signal. Because `axis_interval` is now diagnostic-only, the repeated-note
+   0-semitone "trill" (Evidence 2) no longer reaches a shipped recipe; an added assert in
+   `figure_shapes_osc.osc_subtype` makes a 0-reach axis-figure claim throw rather than ship (a
+   tripwire against a future regression that weakens the LEAP/partner guard).
+
+Docs updated in the same change: `src/analysis/docs/figure_recipe_mining.md` (§2 mined-vs-diagnostic
+split, §3 gate removal, §6 deliverable, §8 ledger) and `src/analysis/docs/detect_pass.md` (the
+discovery==classify circularity). No `grammar_yaml_schema.md` exists under `src/analysis/docs`
+(the schema lives in `docs/Tier3_Design/`, out of this session's domain — its figure-recipe field
+meanings still need the same currency-only correction).
+
+**Pending (NOT done here):** (a) operator-approved re-mine + re-promote of `preludes` and
+`inventions` (regenerates `data/grammars/device_schedule/figure_recipes.yaml` + `inventions.yaml`
+`figures:` span with the reduced shape) then audition; (b) adapting the overlay consumers
+(`device_schedule_vm_route._mined_recipes`, `realize_recipe_load`, and the `Recipe`/`Dist` model)
+to a currency-only overlay, plus `tests/device_schedule_figure_overlay_test.py` which today asserts
+the old top-level `contour`/`direction`/`axis_interval` fields. The committed yaml overlays are
+UNCHANGED by this session, so those consumers stay green until the re-mine lands.

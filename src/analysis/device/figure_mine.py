@@ -2,9 +2,10 @@
 
 Each figure LABEL scopes the bars/voice; `figure_shapes.classify` PARTITIONS the notes and returns
 what it agrees is that figure (the isolation). Aggregated over the workset -> the mined recipes and
-the falsifiability evidence (self-keep, confusion, coverage, subdivision). Pure; the IO shell is
-`mine_figure_recipes`. `V.x.bariolage` & kin bind to `F.osc_axis` (schema 1a); other `.x` figures are
-residue, counted for coverage but not recipe'd.
+the falsifiability evidence (the note-level confusion table, coverage, subdivision). The `self_keep`
+recall gate was REMOVED (#0293): scoring classify against a classify-derived discovery is analytic.
+Pure; the IO shell is `mine_figure_recipes`. `V.x.bariolage` & kin bind to `F.osc_axis` (schema 1a);
+other `.x` figures are residue, counted for coverage but not recipe'd.
 """
 from __future__ import annotations
 
@@ -29,17 +30,13 @@ def _cell_toks(deco: DecoratedPiece, voice: "str | None", bar: int) -> list:
     return list(bardata.items())
 
 
-def _attribute(deco: DecoratedPiece, voice: "str | None", bar: int) -> tuple:
-    """Classify every voice-line of a cell -> [(predicted_figure, run)] + the voice-specified note
-    total (0 when voiceless -- gate 1 counts voice-specified cells only)."""
+def _attribute(deco: DecoratedPiece, voice: "str | None", bar: int) -> list:
+    """Classify every voice-line of a cell -> [(predicted_figure, run)]."""
     attributed: list = []
-    total = 0
     for _vc, toks in _cell_toks(deco, voice, bar):
         for pv, runs in classify(tuple(toks)).items():
             attributed += [(pv, r) for r in runs]
-        if voice:
-            total += len(toks)
-    return attributed, total
+    return attributed
 
 
 def _collect(pieces: list, decos: dict) -> dict:
@@ -47,7 +44,6 @@ def _collect(pieces: list, decos: dict) -> dict:
     runs = collections.defaultdict(list)
     pcs = collections.defaultdict(set)
     cells: collections.Counter = collections.Counter()
-    keep = collections.defaultdict(lambda: [0, 0])
     conf = collections.defaultdict(collections.Counter)
     residue: collections.Counter = collections.Counter()
     for p in pieces:
@@ -60,21 +56,18 @@ def _collect(pieces: list, decos: dict) -> dict:
                 if resolved not in CORE:
                     residue[resolved] += 1
                     continue
-                attributed, total = _attribute(deco, voice, bar)
-                got = [r for pv, r in attributed if pv == resolved]
-                runs[resolved] += got
+                attributed = _attribute(deco, voice, bar)
+                runs[resolved] += [r for pv, r in attributed if pv == resolved]
                 pcs[resolved].add(p["piece_id"])
                 cells[resolved] += 1
-                if voice:                                    # gate 1 counts voice-specified cells
-                    keep[resolved][1] += 1                    # a labelled cell
-                    keep[resolved][0] += 1 if got else 0      # the classifier found the figure in it
+                if voice:                                    # confusion counts voice-specified cells
                     for pv, r in attributed:
                         conf[resolved][pv] += len(r)          # note-level confusion (selectivity)
-    return {"runs": runs, "pcs": pcs, "cells": cells, "keep": keep, "conf": conf, "residue": residue}
+    return {"runs": runs, "pcs": pcs, "cells": cells, "conf": conf, "residue": residue}
 
 
 def _assemble(acc: dict, piece_mode: dict) -> tuple:
-    """Per-figure recipe + evidence from the accumulator (read-only over acc)."""
+    """Per-figure recipe + the honest note-level confusion evidence (read-only over acc)."""
     recipes, evidence = {}, {}
     for figure in CORE:
         r, pcs = acc["runs"][figure], acc["pcs"][figure]
@@ -83,12 +76,7 @@ def _assemble(acc: dict, piece_mode: dict) -> tuple:
                   "maj": sum(piece_mode.get(pid) == "major" for pid in pcs),
                   "min": sum(piece_mode.get(pid) == "minor" for pid in pcs)}
         recipes[figure] = figure_recipes.build(figure, r, n_info, figure_gates.MIN_CELLS)
-        found, cells = acc["keep"][figure]
-        has_filter = figure != "F.subject"                      # subject has no shape-predicate (S3)
-        recall = round(figure_gates.self_keep(found, cells), 2) if has_filter else None
-        evidence[figure] = {"self_keep_recall": recall, "self_keep_cells": cells,
-                          "passes": None if recall is None else recall >= figure_gates.MIN_SELF_KEEP,
-                          "confusion": figure_gates.confusion(acc["conf"][figure])}
+        evidence[figure] = {"confusion": figure_gates.confusion(acc["conf"][figure])}
     return recipes, evidence
 
 

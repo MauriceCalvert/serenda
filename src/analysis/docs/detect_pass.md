@@ -31,6 +31,14 @@ string (`format_voice_bars`, the inverse of `parse_voice_bars`). Coverage and th
 profile are the item-1 numbers (~~95% on wtc_prelude~~ — withdrawn, see the banner). No new
 figure logic — item 1 built it detect-ready on purpose.
 
+**Consequence for the figure mine (#0293):** because DETECT *is* `classify`, a `detected_raw.json`
+is `classify`'s own output. Any figure-mine gate that scores `classify` against that discovery is
+therefore **circular** — the miner re-runs `classify` on the same cells and agreement is analytic
+(recall 1.0, coverage 100%, zero residue by construction). The mine's `self_keep` recall/`passes`
+gate was removed for exactly this reason; the note-level **confusion** table is the honest number,
+and `currency` is the one mined distribution (the shape fields are classifier-diagnostics). See
+`figure_recipe_mining.md` §2–§3.
+
 ## 3. Devices — structural detectors, ranked by feasibility (item-1 critique)
 
 Over the decorated piece (which now carries the per-half-bar `harm N:M` labels —

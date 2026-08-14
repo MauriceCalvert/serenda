@@ -74,25 +74,34 @@ axis-66 vs 70..77). `F.osc_axis` fires on axis-recurrence regardless of interval
 `axis_interval` distribution; `V.x.bariolage` (9 pieces), `V.x.osc-brokenint`, `V.x.brokenthird`
 bind to it. Schema §1a already says `oscillate` covers bariolage — v2 makes that true.
 
-## 2. Mined params — ONLY the dimensions free of each figure's own predicate
+## 2. Mined params — `currency` ONLY; the shape fields are classifier-diagnostics (#0293)
 
-The v1 "filter fixes class, params are free" claim is false for most param×figure pairs
+> **REDUCED TO HONEST SIGNAL (#0293).** v2 mined per figure "the free param(s)" — but a later
+> measurement showed the SHAPE fields (`contour`, `direction`, `axis_interval`, `notes_per_run`,
+> and the `V.turn`/`V.neighbour` lengths) carry **no slice signal**: they are pinned by
+> `classify`'s own constants (`RUN_MIN`, `LEAP_SEMITONES`, `_TURN_MAX`, `_NEIGHBOUR_MAX`), so two
+> repertoires measured 10× apart in size return the same numbers. Only `currency` (the rhy_denom
+> mix) is genuinely free of the shape predicate and separates the slices. So the mine now emits
+> **`currency` as its one mined distribution**, plus the note-level **`confusion`** table (§3); the
+> shape fields are relabelled **`evidence.classifier_diagnostics`** — reported for diagnosis, never
+> a distribution the realizer picks from. `figure_recipes.build` implements this.
+
+The v1 "filter fixes class, params are free" claim was already false for most param×figure pairs
 (`pitch_source` is tautological once a filter keys on `=`; `currency` is censored to {16,32} for
-trill and {≤4} for hold; `arch` is impossible for a one-direction scale). **v2 emits per figure
-only the free param(s); a predicate-restated value ships as evidence, explicitly flagged, never
-as a mined sum-100 distribution.**
+trill and {≤4} for hold; `arch` is impossible for a one-direction scale). #0293 goes further: the
+shape params that survived that cut still only restate the segmenter.
 
-| figure | MINED (free) | evidence-only (restated / definitional) |
-|---|---|---|
-| `F.arpeggio` | `currency`, `contour{up,down,arch}`, `notes_per_run` | pitch_source=chord_tones |
-| `F.scale` | `currency`, `direction{up,down}` (arch≡0 omitted), `notes_per_run` | motion=step |
-| `F.trill` | `axis_interval`, `notes_per_run` | currency censored {16,32} |
-| `F.osc_axis` | `axis_interval`, `currency`, `notes_per_run` | — |
-| `V.turn` | turn-interval pattern, `notes_per_run` | — |
-| `V.neighbour` | neighbour-interval {1,2}, `notes_per_run` | — |
-| `F.hold` | `notes_per_run` | currency censored {≤4}; frame degree (root/3rd/5th) |
-| `F.suspension` | `currency` of the dissonance, prep-interval | resolution=down_step |
-| `F.subject` | **none** (schema: `state_subject` takes no params) | maj/min cell counts only |
+| figure | MINED distribution | `evidence.classifier_diagnostics` (pinned by classify — NOT mined) | other evidence |
+|---|---|---|---|
+| `F.arpeggio` | `currency` | `contour{up,down,arch}`, `notes_per_run` | pitch_source=chord_tones |
+| `F.scale` | `currency` | `direction{up,down}`, `notes_per_run` | motion=step |
+| `F.trill` | — | `axis_interval`, `notes_per_run` | `currency_censored` {16,32} |
+| `F.osc_axis` | `currency` | `axis_interval`, `notes_per_run` | — |
+| `V.turn` | — | `axis_interval`, `notes_per_run` | `currency_censored` |
+| `V.neighbour` | — | `axis_interval`, `notes_per_run` | `currency_censored` |
+| `F.hold` | — | `notes_per_run` | `currency_censored` {≤4}; frame degree |
+| `F.suspension` | — | — | `currency_censored`; s-flag provenance |
+| `F.subject` | — | **none** (schema: `state_subject` takes no params) | maj/min cell counts only |
 
 - **currency** `{denom: weight}` — rhy-denom histogram over the figure's claimed notes, top-k,
   integer, **sum 100** — but **subdivision-relative** (§2a).
@@ -122,7 +131,18 @@ The beat-valued `span_beats` therefore needs the offset-bearing source (the corp
 the executor combines with the mined `currency` to get a beat span at generation time. D014
 escalation: a finding is filed for beat-valued `span_beats` from `rawOffset` (item-3 refinement).
 
-## 3. Falsifiability — three gates, constants fixed a priori (E007/E004)
+## 3. Falsifiability — the confusion + partition gates (E007/E004)
+
+> **#0293 — the `self_keep` recall gate was REMOVED.** It asked what fraction of a figure's
+> labelled cells the partition claims for it. But the discovery a mine is scored against is
+> produced by `figure_shapes.classify` (the DETECT pass IS `classify` over every voice-bar), and
+> the miner then re-runs `classify` on the same cells — so agreement is **analytic**: recall came
+> back 1.0 for every figure, `passes` always `True`, coverage 100% with zero residue. A gate that
+> cannot fail is not a gate, and emitting `passes: true` against it stated evidence that was never
+> gathered. `MIN_SELF_KEEP` and `figure_gates.self_keep` are gone; the note-level **confusion**
+> table (gate 2 below) does the honest work and is what the mine reports.
+
+
 
 Constants are fixed **before** seeing results and live at minimal reach (L002). A "melodic step
 = ≤2 semitones" constant already exists three times in `common/` (`PIECE_STEP_MAX_SEMITONES`,
@@ -131,17 +151,14 @@ Constants are fixed **before** seeing results and live at minimal reach (L002). 
 fourth duplicate. (`device_labels.py:123`'s grandfathered inline `2` is pre-existing debt in a
 pre-M008 file; hoisting it into all three domain owners is a cadence/humanisation-touching
 refactor out of scope here — noted as a candidate finding, not fixed, to keep the decorator
-byte-identical.) `FRAME_DENOM`=4, `RUN_MIN`=3, `LEAP_SEMITONES`=3, `MIN_SELF_KEEP`=0.60,
-`MIN_CELLS`=8 are module-private where used.
+byte-identical.) `FRAME_DENOM`=4, `RUN_MIN`=3, `LEAP_SEMITONES`=3, `MIN_CELLS`=8 are
+module-private where used (`MIN_SELF_KEEP` was retired with its gate, #0293).
 
-1. **Self-keep (voice-specified cells).** Each figure's partition must claim ≥ `MIN_SELF_KEEP` of
-   its own voice-specified cells' notes (the model and the classifier agree on the figure).
-   **Reject fixture per filter, NEAR the boundary**: a predicate mismatched to a *structurally
-   similar* figure (scale-predicate on `F.arpeggio` cells; neighbour on turn) must drop just below
-   the fixed floor — not one far-from-boundary global fixture.
-2. **Cross-selectivity confusion table.** Each predicate claims more of its own figure's cells than
-   of a contrasting figure's; the **turn/neighbour** pair is a required-to-separate entry.
-3. **Partition consistency (voiceless multi-figure cells).** The union of claims covers the cell
+1. **Cross-selectivity confusion table.** Each figure's own share of the notes in its own cells,
+   and where the rest go — the honest, and much less flattering, number (`F.arpeggio` claims 41%
+   of the notes in its own cells, 26% unclaimed). This is the reported gate; the **turn/neighbour**
+   pair is a required-to-separate entry.
+2. **Partition consistency (voiceless multi-figure cells).** The union of claims covers the cell
    with **no note double-claimed** — the direct check that v1's double-attribution is gone.
 
 Unit tests (E004 positive+negative × technical+musical): synthetic stepwise-16th run ⇒ `scale`
@@ -169,7 +186,8 @@ Under `analysis/device/`, pure (no RNG, no IO in the core; frozen dataclasses L0
   unclaimed:[...]}` with the §1 precedence. **This is the item-3 figure-DETECT contract** (§5).
 - `figure_shapes_osc.py` — the oscillate family (osc_axis/trill/turn/neighbour) if `figure_shapes`
   would exceed 80 SLOC.
-- `figure_recipes.py` — aggregate the free params (§2) → `emit()` the yaml + evidence sidecar.
+- `figure_recipes.py` — aggregate the one mined field `currency` + the classifier-diagnostics (§2)
+  → `emit()` the yaml + evidence sidecar.
 - `mine_figure_recipes.py` — driver: IO, run the gates, compute coverage, write outputs.
 
 ## 5. Coverage contract + the Item-3 (DETECT) bridge
@@ -203,9 +221,9 @@ precedence being the arbitration rule.
   → one `GROUP BY` batch, never per-piece.
 
 ## 6. Deliverables (item 1)
-`runs/<label>/figure_recipes.yaml` (the enriched recipes) + `figure_recipes.evidence.json`
-(per-figure n, keep-rates, confusion table, partition-consistency, coverage %, subdivision split,
-single-voice blind-spot note). Regenerable via `python tools/analysis/mine_figure_recipes.py
+`runs/<label>/figure_recipes.yaml` (the reduced recipes: `currency` + `evidence`) +
+`figure_recipes.evidence.json` (per-figure n, the note-level confusion table, coverage %,
+subdivision split; the `self_keep` recall/`passes` fields were removed, #0293). Regenerable via `python tools/analysis/mine_figure_recipes.py
 --discovery <discovery.json> --decorated <dir>` — both are required arguments, because the
 committed `analysis/discovery/<workset>/` tree a `--workset` name used to resolve against is gone.
 
@@ -254,8 +272,9 @@ arch-shaped 16ths; bariolage spans 4th–6th; suspension is dissonant, chordtone
   assumed offsets were recoverable [refines musical-honesty M4, laws L6, item3 M5].
 - `parse_bars` unified via `parse_voice_bars` = **bug fix**, ripple measured zero, regression
   fixtures [laws H1, item3 M4].
-- Gates: `MIN_SELF_KEEP`=0.60 a priori, near-boundary reject fixture per filter, `MIN_CELLS`
-  withholding, partition-consistency gate [statistical M4, laws H2].
+- Gates: near-boundary reject fixture per filter, `MIN_CELLS` withholding, partition-consistency
+  gate [statistical M4, laws H2]. (The `self_keep`/`MIN_SELF_KEEP` recall gate was later removed as
+  circular — #0293; the note-level confusion table is the reported gate.)
 - `STEP_SEMITONES` **reuses** the existing `PIECE_STEP_MAX_SEMITONES` (no 4th duplicate) [laws
   M4]; `decorated_read` pure, IO in the driver [laws M3]; `figure_shapes` pre-split [laws M3].
 - currency **subdivision-relative**, multimodality emitted not averaged [statistical H3].

@@ -2,8 +2,8 @@
 
 Reads a discovery JSON + its decorated `.txt` set, runs the pure `figure_mine.mine`, and writes
 the regenerable deliverable under `data/mined/<name>/`: `figure_recipes.yaml` (the recipes) +
-`figure_recipes.evidence.json` (n, self-keep, confusion, coverage, subdivision). This is an
-ANALYSIS deliverable -- it does NOT touch the live `data/grammars/.../base_recipes.yaml`.
+`figure_recipes.evidence.json` (n, the note-level confusion table, coverage, subdivision). This is
+an ANALYSIS deliverable -- it does NOT touch the live `data/grammars/.../base_recipes.yaml`.
 
 Both inputs are REQUIRED. They used to be resolved from a `--workset` name against the committed
 `analysis/discovery/<workset>/` tree, which was deleted with the corpus rebuild (bach.db piece
@@ -51,5 +51,6 @@ if __name__ == "__main__":                                   # CLI entry (L016: 
           f"{_cov['residue_cells']} residue cells)")
     for _figure in figure_mine.CORE:
         _n, _ev = _recipes[_figure]["n"], _evidence[_figure]
+        _self = _ev["confusion"].get(_figure, 0)             # the figure's own share of its cells' notes
         print(f"  {_figure:14s} cells={_n['cells']:3d} pieces={_n['pieces']:2d} runs={_n['runs']:4d} "
-              f"recall={_ev['self_keep_recall']} passes={_ev['passes']}")
+              f"self%={_self}")

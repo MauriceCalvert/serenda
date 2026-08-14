@@ -50,3 +50,15 @@ def check_partition_ok_rejects_a_double_claim() -> None:         # the gate's re
     a, b = _t(60), _t(62)
     bad = {"F.scale": [[a, b]], "F.arpeggio": [[b]]}             # b claimed twice
     assert not partition_ok(bad, 2), "partition_ok must reject an overlapping classify output"
+
+
+def check_noncontiguous_arpeggio_is_one_run() -> None:          # #0293 run-grouping source-fix
+    """A 3-note arpeggio claimed over NON-contiguous token indices (0,2,4 -- two held frame tones
+    fall between the chord tones) must emit as ONE run of 3. The emit-by-contiguity bug (fixed at
+    source in `classify`, which now returns the groups the claim passes built) split it into three
+    length-1 fragments -- this fixture REJECTS that behaviour."""
+    h1, h2 = _t(48, rhy=4), _t(50, rhy=4)                        # two distinct quarter-note frame tones
+    out = classify((_t(60), h1, _t(64), h2, _t(67)))            # C _ E _ G, the C/E/G are 16ths
+    assert len(out.get("F.arpeggio", [])) == 1, "the arpeggio must be a single run, not fragments"
+    assert len(out["F.arpeggio"][0]) == 3, "one run of THREE notes (#0293), not three of one"
+    assert partition_ok(out, 5), "still a clean partition -- every note claimed exactly once"
