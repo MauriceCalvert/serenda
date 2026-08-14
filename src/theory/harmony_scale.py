@@ -14,6 +14,10 @@ MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)
 # (scale_pcs/degree_pc/chord_pcs/step_below below) uses THIS tuple -- reusing
 # MINOR_SCALE_ST would silently drop every minor leading tone (finding 0162 trap).
 MINOR_HARMONIC_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 11)
+# MELODIC minor ASCENDING (raised 6th AND 7th, 9 and 11). Minor genuinely uses all three
+# forms -- the locally-complete palette (theory.locally_complete) unions over them, and the
+# raised 6 is what makes the Dorian ii, the melodic IV and the melodic vi degree tractable.
+MINOR_MELODIC_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 9, 11)
 
 
 def parse_key(key: str) -> tuple[int, str]:

@@ -25,6 +25,22 @@ from common.constants_harmonic_grammar import (
 )
 from common.domain import HarmonicGrid, HarmonicSlot
 from theory.chord_spelling import identify_quality
+from theory.harmony_scale import (
+    MAJOR_SCALE_ST, MINOR_HARMONIC_ST, MINOR_MELODIC_ST, MINOR_SCALE_ST, parse_key,
+)
+from theory.locally_complete import locally_complete_qualities
+
+# The minor scale forms whose union places a diatonic degree, in the same order the LC
+# derivation unions them (harmony_scale) -- so a root sitting on the raised 6 or 7 is still
+# recognised as its degree rather than read as chromatic.
+_SCALE_FORMS: dict[str, tuple[tuple[int, ...], ...]] = {
+    "major": (MAJOR_SCALE_ST,),
+    "minor": (MINOR_SCALE_ST, MINOR_HARMONIC_ST, MINOR_MELODIC_ST),
+}
+# `augmented` is locally complete on the harmonic-minor III but the mine never carries it,
+# so the draw can never emit it; the drawable palette below drops it to mirror what the
+# draw could actually have chosen (quality_layering.md section 4).
+_UNDRAWABLE: frozenset[str] = frozenset({"augmented"})
 
 # The grid's own function label for the dominant. The mined table speaks the corpus's
 # names and the grid speaks T/PD/D; S18's Q2 is stated over the former, so the one place
@@ -68,6 +84,65 @@ def _is_prolongation(before: HarmonicSlot, after: HarmonicSlot) -> bool:
     return before.root_pc == after.root_pc and before.chord_pcs == after.chord_pcs
 
 
+def _diatonic_degree(slot: HarmonicSlot) -> int | None:
+    """The 1-based diatonic degree of `slot`'s root in its local key, or None if the root
+    is chromatic (a secondary dominant on a raised root sits on no diatonic degree).
+
+    Matched against the SAME scale forms the LC palette unions, so a root on the natural or
+    raised 6/7 of a minor key resolves to its degree rather than reading as chromatic."""
+    key_pc, mode = parse_key(slot.local_key)
+    relative: int = (slot.root_pc - key_pc) % 12
+    for scale in _SCALE_FORMS[mode]:
+        for index, offset in enumerate(scale):
+            if offset == relative:
+                return index + 1
+    return None
+
+
+def _drawable_palette(slot: HarmonicSlot) -> frozenset[str]:
+    """The qualities the draw could have chosen for `slot`: its locally-complete palette,
+    less what the draw can never emit (unemittable, undrawable, and -- under dominant
+    function -- the Q2-vetoed minor flavours). Empty for a chromatic (non-drawn) root."""
+    degree: int | None = _diatonic_degree(slot)
+    if degree is None:
+        return frozenset()
+    _, mode = parse_key(slot.local_key)
+    palette: frozenset[str] = (
+        locally_complete_qualities(mode=mode, degree=degree)
+        - UNEMITTABLE_QUALITIES - _UNDRAWABLE)
+    if slot.function == _GRID_DOMINANT:
+        palette -= DOMINANT_VETOED_QUALITIES
+    return palette
+
+
+def _is_lc_cornered(slots: tuple[HarmonicSlot, ...], index: int) -> bool:
+    """True when `slots[index]` had NO non-repeating quality to draw: every quality in its
+    drawable locally-complete palette collides with an immediate neighbour.
+
+    This is the LC-forced case the draw yields Q3 on (quality_layering.md Phase A): a
+    two-member palette -- most often IV or I, `{major, major7}` -- squeezed between a
+    neighbour on each side that takes those very qualities. It is the exact mirror of the
+    applied-dominant exemption: a repeat the machinery could not have avoided is not a Q3
+    violation. The palette can never exceed two members here, so a slot with any third
+    option is never cornered -- the check does not excuse a genuine draw collision."""
+    palette: frozenset[str] = _drawable_palette(slots[index])
+    if not palette:
+        return False
+    neighbours: set[str] = set()
+    for adjacent in (index - 1, index + 1):
+        if 0 <= adjacent < len(slots):
+            quality: str | None = _named(slots[adjacent])
+            if quality is not None:
+                neighbours.add(quality)
+    return palette <= neighbours
+
+
+def _is_lc_forced(slots: tuple[HarmonicSlot, ...], index: int) -> bool:
+    """True when the repeat between `slots[index]` and `slots[index + 1]` was forced by the
+    locally-complete palette of EITHER slot leaving no alternative."""
+    return _is_lc_cornered(slots, index) or _is_lc_cornered(slots, index + 1)
+
+
 def _is_applied_dominant_pair(before: HarmonicSlot, after: HarmonicSlot) -> bool:
     """True when the shared quality is COMPELLED by the applied-dominant contract, not drawn.
 
@@ -100,18 +175,23 @@ def check_no_repeated_quality(*, grid: HarmonicGrid) -> list[str]:
         that contains a single dominant each time.
       * an APPLIED-DOMINANT pair (`_is_applied_dominant_pair`) -- 'V/V -> V' and its kin, whose
         two majors are forced by the B2 leading-tone contract, not drawn (finding #0296).
+      * an LC-FORCED repeat (`_is_lc_forced`) -- a slot whose locally-complete palette leaves
+        no non-repeating quality, so Q3 yields rather than dead-ends (quality_layering.md
+        Phase A). The mirror of the applied-dominant case: a repeat the draw could not avoid.
     """
+    slots: tuple[HarmonicSlot, ...] = grid.slots
     return [
-        f"slots at {before.start} and {after.start} both carry {quality!r} across a "
-        f"chord change ({before.numeral} -> {after.numeral}); Q3 forbids a quality twice "
-        f"running (measurements S8.7: runs of 2-4 are suppressed to about half of "
-        f"chance, and forbidding a run of two forbids a longer one by construction)"
-        for before, after in zip(grid.slots, grid.slots[1:])
-        for quality in [_named(before)]
+        f"slots at {slots[i].start} and {slots[i + 1].start} both carry {quality!r} across "
+        f"a chord change ({slots[i].numeral} -> {slots[i + 1].numeral}); Q3 forbids a "
+        f"quality twice running (measurements S8.7: runs of 2-4 are suppressed to about "
+        f"half of chance, and forbidding a run of two forbids a longer one by construction)"
+        for i in range(len(slots) - 1)
+        for quality in [_named(slots[i])]
         if quality is not None
-        and quality == _named(after)
-        and not _is_prolongation(before, after)
-        and not _is_applied_dominant_pair(before, after)
+        and quality == _named(slots[i + 1])
+        and not _is_prolongation(slots[i], slots[i + 1])
+        and not _is_applied_dominant_pair(slots[i], slots[i + 1])
+        and not _is_lc_forced(slots, i)
     ]
 
 

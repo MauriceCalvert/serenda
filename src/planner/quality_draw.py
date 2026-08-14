@@ -32,6 +32,7 @@ from common.constants_planner_axes import (
 )
 from axis_draw.axis_streams import axis_rng
 from planner.quality_table import MovementProfile, QualityTable
+from theory.locally_complete import locally_complete_qualities
 
 # The R4e bound, matching axis_hull's: uniform simplex weights over k = 3 give an expected
 # maximum weight of about 0.61, which is a point on a face NEAR A VERTEX -- i.e. very
@@ -115,8 +116,17 @@ def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
     """The quality for one chord (S18.3). One draw, no retry, no attempt bound.
 
     Order: take the pooled row for `(degree, mode)`; tilt it by the piece profile (Q1b);
-    zero every quality vetoed by Q2 when `function` is dominant; zero the unemittable;
-    zero `previous` (Q3); renormalise; draw.
+    zero every quality OUTSIDE the locally-complete palette for `(mode, degree)`; zero
+    every quality vetoed by Q2 when `function` is dominant; zero the unemittable; zero
+    `previous` (Q3); renormalise; draw.
+
+    The locally-complete veto is the sibling of Q2 (quality_layering.md Phase A). The draw
+    is neighbour-blind, so it may only choose qualities that impose no dependency on a slot
+    it cannot reach: the diatonic triad and its diatonic seventh. Everything it removes --
+    modal mixture (a minor tonic in a major key) and the secondary dominants -- is a
+    dependency chord the planner owns and places up front, where the neighbours can be
+    arranged. It is lossless for correctness: every quality it deletes is one the draw was
+    never entitled to decide.
 
     Q3 is about the PREVIOUS CHORD ALONE and needs no run-length counter: forbidding a run
     of two forbids a run of five by construction, since a run of five is reached only by
@@ -135,25 +145,47 @@ def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
     drawn major followed by the authored dominant.
     """
     assert function, "a chord's function must be named for the Q2 veto to be decidable"
+    assert degree.isdigit() and 1 <= int(degree) <= 7, (
+        f"draw_quality expects a DIATONIC degree 1-7, got {degree!r}. Only the diatonic "
+        f"branch of _resolve_chord draws (the applied and forced dominants are authored), "
+        f"so a chromatic-degree row is never a draw target -- fix the caller")
     weights: dict[str, float] = _tilted_weights(
         row=table.row(mode=mode, degree=degree), profile=profile, table=table)
-    vetoed: set[str] = set(UNEMITTABLE_QUALITIES) | set(forbid)
+    # The HARD vetoes -- correctness, never yielded. The locally-complete restriction is
+    # one of them: veto every emittable quality NOT in the palette for this slot (the
+    # draw is neighbour-blind and may only choose a quality that imposes no dependency).
+    # Subtracting the complement keeps it in the same `hard_vetoed` set the dead-end assert
+    # reports on. Unemittability and Q2 (no minor-flavoured dominant) are the others.
+    hard_vetoed: set[str] = set(UNEMITTABLE_QUALITIES) | (
+        set(table.qualities) - locally_complete_qualities(mode=mode, degree=int(degree)))
     if function == "dominant":
-        vetoed |= DOMINANT_VETOED_QUALITIES
-    if previous is not None:
-        vetoed.add(previous)              # Q3: never twice in a row
-    live: dict[str, float] = {
+        hard_vetoed |= DOMINANT_VETOED_QUALITIES
+    hard_live: dict[str, float] = {
         quality: weight for quality, weight in weights.items()
-        if quality not in vetoed and weight > 0.0
+        if quality not in hard_vetoed and weight > 0.0
     }
+    assert sum(hard_live.values()) > _MIN_TOTAL_MASS, (
+        f"no quality survives the HARD vetoes for degree {degree} in {mode} "
+        f"(function {function}): the row is "
+        f"{ {q: round(w, 4) for q, w in weights.items()} } and the hard vetoes are "
+        f"{sorted(hard_vetoed)}. That is a genuine dead end -- a degree whose whole "
+        f"locally-complete palette is unemittable or Q2-vetoed -- and it is a fault in "
+        f"the table or the veto, never something to paper over with a default")
+    # Q3 is the SOFT no-repeat preference and YIELDS when the hard palette leaves nothing
+    # else (quality_layering.md Phase A ruling): forbidding `previous` (back) and `forbid`
+    # (the next authored slot, forward) can consume a two-member locally-complete palette
+    # whole -- most often IV or I squeezed between a major7 and the authored major dominant.
+    # Rather than dead-end, drop the Q3 vetoes when they would empty the row; the surviving
+    # repeat is LC-FORCED, exactly as the applied-dominant pair is forced by the B2 contract,
+    # and `quality_invariants._is_lc_forced` exempts it from the Q3 checker.
+    q3_vetoed: set[str] = set(forbid)
+    if previous is not None:
+        q3_vetoed.add(previous)
+    live: dict[str, float] = {
+        quality: weight for quality, weight in hard_live.items()
+        if quality not in q3_vetoed
+    } or hard_live
     total: float = sum(live.values())
-    assert total > _MIN_TOTAL_MASS, (
-        f"no quality survives the vetoes for degree {degree} in {mode} "
-        f"(function {function}, previous {previous!r}): the row is "
-        f"{ {q: round(w, 4) for q, w in weights.items()} } and the vetoes are "
-        f"{sorted(vetoed)}. That is a genuine dead end -- a degree whose whole "
-        f"distribution is vetoed -- and it is a fault in the table or the veto, never "
-        f"something to paper over with a default")
     # One draw from the renormalised remainder. Iteration order is the artefact's
     # `qualities` order via _tilted_weights, so the walk is deterministic per seed.
     target: float = rng.random() * total

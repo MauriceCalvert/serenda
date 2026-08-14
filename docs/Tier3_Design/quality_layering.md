@@ -1,6 +1,12 @@
 # Chord-quality layering — the draw is locally-complete, the planner owns dependencies
 
-**Status: DESIGN, ready to implement. Not started.** Extends S18 (chord quality, #0290) in
+**Status: Phase A IMPLEMENTED (2026-08-14). Phases B, C not started.** The draw is now
+restricted to the locally-complete palette (`quality_draw.draw_quality` +
+`theory.harmony_scale.locally_complete_qualities`); prelude seed 1000's bar-2 tonic went
+from `[0,3,7]` (C minor, the reported fault) to `[0,4,7]` (C major), and `chord_not_stated`
+did not regress (18→17 on that seed — the residual is the #0291/#0294 surface gap, not the
+plan). See §5.1 for the one thing the design under-specified: the **LC×Q3 dead-end** and its
+ruling. Extends S18 (chord quality, #0290) in
 `planner_authority.md`. Ruled by the operator 2026-08-14 across the trace in §A:
 **(1) secondary dominants belong to the planner, not the draw; (2) the `major 3` and `minor 7`
 table anomalies are mislabels, confirmed.** This document is the architecture and the build
@@ -149,6 +155,21 @@ is 51–92% everywhere), and confirm the draw is only ever called with **diatoni
 (`_drawn_chord` passes `proto.root_degree`, an int 1–7; the chromatic-degree rows in the table
 are never drawn). Compose must not throw.
 
+**The LC×Q3 dead-end (found in implementation; ruled 2026-08-14).** The guard above was
+necessary but not sufficient: LC ∩ row non-empty does not survive Q3. On a two-member
+palette — IV or I is `{major, major7}` — Q3 forbids `previous` (back) *and* `forbid` (the next
+authored slot, forward). The shape `…maj7 → IV → V(major)` consumes both members, and the draw
+dead-ended on **~23 of 30** prelude seeds. Q3 is a *hard* plan-checker
+(`quality_invariants.validate_quality_invariants`), so relaxing it only in the draw would move
+the throw, not remove it. **Ruling: LC and Q2 are hard (correctness); Q3 is the soft
+no-repeat preference and YIELDS when the locally-complete palette leaves no non-repeating
+quality.** The surviving repeat is *LC-forced* — the exact mirror of the applied-dominant
+pair Q3 already exempts — so it is legitimate (`IV(major)→V(major)` is ubiquitous Bach), not a
+violation. Two edits carry it: the draw drops the Q3 vetoes when they would empty the row (a
+hard/soft split, never a default), and `quality_invariants._is_lc_forced` exempts a repeat
+whose slot palette was cornered by its neighbours (a slot with any third option is never
+cornered, so no genuine draw collision is excused).
+
 **Expected consequence — flagged, not a regression:** the palette becomes **more diatonic**
 until §5.2 lands, because the off-V `dom7` secondary dominants (5–26%/degree, §A.6) leave the
 draw. This is the ruling, not a loss. Gate on Bob→Chaz + operator ear; re-audition the approved
@@ -200,7 +221,7 @@ do it last.
 
 | phase | change | effort | gate |
 |---|---|---|---|
-| **A** | §5.1 draw → LC | low | LC-rejection fixtures green · `chord_not_stated` non-regression · Bob→Chaz · re-audition approved pieces |
+| **A** | §5.1 draw → LC (+ LC×Q3 yield) | low | ✅ LC-rejection fixtures green · ✅ `chord_not_stated` 18→17 seed 1000 (non-regression) · ✅ no dead-ends over 30-seed sweep · **Bob→Chaz + operator ear PENDING** |
 | **B** | §5.2 planner owns secondary dominants (+ prepared mixture channel) | medium | applied-dominant colour returns · Bob→Chaz · operator ear on the tonicisation rate |
 | **C** | §5.3 interpret-pass label fix + rebuild + re-mine | high | rebuilt `major."1"` row has ~0 `minor` mass · certify green · re-mine promoted |
 

@@ -31,6 +31,7 @@ from planner.quality_draw import draw_piece_profile, draw_quality
 from planner import quality_invariants
 from planner.quality_table import load_quality_table
 from theory.chord_spelling import quality_pcs
+from theory.locally_complete import locally_complete_qualities
 
 _ARTEFACT: Path = (
     Path(__file__).resolve().parents[1]
@@ -213,6 +214,13 @@ def check_q1_tracks_the_mined_row_rather_than_its_mode() -> None:
         vetoed: set[str] = set(UNEMITTABLE_QUALITIES)
         if functions[degree] == "dominant":
             vetoed |= DOMINANT_VETOED_QUALITIES
+        # The locally-complete restriction (quality_layering.md Phase A) is a function of
+        # the degree alone, exactly like Q2 -- so it belongs in the expectation. Without
+        # it, the tilted row still offers e.g. dom7 on the tonic (V7/IV, a secondary
+        # dominant the draw no longer reaches), and this support check asserts against a
+        # distribution nothing was drawn from.
+        vetoed |= set(table.qualities) - locally_complete_qualities(
+            mode="major", degree=int(degree))
         tilted = {
             q: row[q] * (profile[q] / table.marginal[q])
             for q in table.qualities
@@ -286,6 +294,67 @@ def check_the_draw_throws_when_every_quality_is_vetoed() -> None:
             f"the dead-end throw must name degree/mode/function; {expected!r} missing "
             f"from: {message}")
     assert profile          # the real profile is untouched by the starved one
+
+
+# --- The locally-complete restriction (quality_layering.md Phase A) ------------------
+
+def check_draw_never_returns_a_mixture_quality_on_the_major_tonic() -> None:
+    """THE REJECT FIXTURE for the reported fault: over a full seed sweep, a draw on the
+    major tonic returns ONLY `major`/`major7`. The mined row carries 5.19% `minor` mass
+    (contamination, quality_layering.md section 2), so a draw that could reach it would
+    play a bare C-minor tonic in C major -- the `chord_not_stated` fault at bar 2."""
+    table = _table()
+    forbidden: set[str] = {"minor", "minor7", "diminished", "halfdim7", "dom7"}
+    for seed in range(_DISTRIBUTION_SEEDS):
+        profile = draw_piece_profile(seed=seed, table=table)
+        rng = random.Random(seed)
+        for _ in range(8):
+            drawn = draw_quality(
+                degree="1", mode="major", previous=None, function="tonic",
+                profile=profile, table=table, rng=rng)
+            assert drawn in ("major", "major7"), (
+                f"seed {seed} drew {drawn!r} on the major tonic; only the locally-complete "
+                f"major triad and major seventh are admissible there")
+            assert drawn not in forbidden
+
+
+def check_draw_may_still_take_the_diatonic_dom7_on_the_dominant() -> None:
+    """The restriction is not a ban on sevenths: `dom7` is locally complete on V, so a
+    seed sweep on the major dominant must still reach it -- otherwise section 5.1 would
+    have flattened the dominant to a plain triad."""
+    table = _table()
+    seen: set[str] = set()
+    for seed in range(_DISTRIBUTION_SEEDS):
+        profile = draw_piece_profile(seed=seed, table=table)
+        rng = random.Random(seed)
+        for _ in range(8):
+            seen.add(draw_quality(
+                degree="5", mode="major", previous=None, function="dominant",
+                profile=profile, table=table, rng=rng))
+    assert "dom7" in seen, f"the major dominant never drew dom7 over the sweep; saw {seen}"
+    assert seen <= {"major", "dom7"}, (
+        f"the major dominant drew outside its locally-complete palette: {seen}")
+
+
+def check_draw_takes_both_modes_of_the_minor_fifth_degree() -> None:
+    """The minor v (natural) AND the minor V (harmonic) are both locally complete on minor
+    5, so the LC palette is a union over the scale forms, not one form. Drawn under a
+    NON-dominant function (Q2 would otherwise veto the minor-flavoured `minor`), a sweep
+    must reach both `minor` and `major` there."""
+    table = _table()
+    seen: set[str] = set()
+    for seed in range(_DISTRIBUTION_SEEDS):
+        profile = draw_piece_profile(seed=seed, table=table)
+        rng = random.Random(seed)
+        for _ in range(8):
+            seen.add(draw_quality(
+                degree="5", mode="minor", previous=None, function="tonic",
+                profile=profile, table=table, rng=rng))
+    assert {"major", "minor"} <= seen, (
+        f"the minor fifth degree did not reach both major and minor over the sweep; "
+        f"saw {seen} -- the LC palette is not unioning the scale forms")
+    assert seen <= {"major", "minor", "minor7", "dom7"}, (
+        f"the minor fifth degree drew outside its locally-complete palette: {seen}")
 
 
 def check_q3_ignores_a_prolongation() -> None:
