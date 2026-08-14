@@ -283,3 +283,79 @@ from `arc.climax_bar`, and it ADDS notes (fault-surface, needs its own analysis 
 Aligning that wave with the planned tension peak is the next density hypothesis; it was not
 attempted here because it re-places a mined, operator-blessed climax law and exceeds a minimal,
 reversible cut. Disposition stays **open**.
+
+## 2026-08-14 direction (B): arc climax to the tonal far point -- MEASURED, REVERTED
+
+Direction (B) as ruled: do NOT move the wave, move the PLAN. Make the arc's tension curve PEAK at
+the tonal far point so the planned climax coincides with the density crest the device_schedule path
+already places there (`diminish_cell`, `climax_placement.climax_block`), dropping `tension_dtw`.
+On the device_schedule path this changes NO notes -- nothing there consumes `climax_bar`/
+`tension_curve` -- so it needed no ear, only the dtw number.
+
+**What was built (now reverted).**
+* `arc_planner.plan_arc(..., climax_bar: int | None = None)`. `None` = today's exact behaviour
+  (argmax of the sampled template), byte-identical. Given a bar, the template's position axis is
+  time-warped piecewise-linearly -- positions `[0, peak_pos] -> bars [1, climax_bar]`,
+  `[peak_pos, 1] -> [climax_bar, total_bars]` -- so the peak tension VALUE lands on `climax_bar`
+  with the template's endpoints and shape preserved.
+* `climax_placement.key_journey_far_point(key_journey, home)` -- the bar of the max-fifths-distance
+  key, latest tie, `None` when the journey never leaves home. The task's named PROXY.
+* `formal_planner`: after `plan_spine`, for the device_schedule FORM only, rebuild the arc to peak
+  at that far bar. Gated so every other form keeps the provisional (argmax) arc.
+
+**The ordering blocker is REAL.** `plan_arc` is called at `formal_planner` line ~230, BEFORE
+`model.plan_spine`. The modulating key journey is a device_schedule artefact derived INSIDE
+`plan_spine` (`device_schedule_geometry.key_journey`); at `plan_arc`'s call site the brief carries
+only the home key (`journey_labels -> [tonic]`), distance 0, no far point. The wave's exact bar is
+computed even later, in `build_spans` (`climax_block`). So the arc cannot see the far point at its
+own call site. The build reshaped the arc AFTER `plan_spine` (where the journey exists) and only for
+device_schedule, whose cadences are seated off the provisional arc and whose `build_spans` ignores
+the arc -- which is why it moves no notes. But it is a genuine downstream reach, not an upstream read.
+
+**Byte-identity: HELD everywhere (KEEP condition (a)/(c) satisfied).** `.note` is a pure note CSV
+(no arc/score bytes), so identical notes = identical `.note`. In EVERY composed piece across every
+set the emitted notes were identical before/after (`ComposeResult.notes` equality). The periodic
+`minuet` and every non-modulating piece were untouched (`reshaped=False`), proving the device_schedule
+gate held.
+
+**tension_dtw: does NOT improve on wave pieces (REVERT trigger (b) MET).** Lower = closer to plan.
+Reshaped pieces only (a modulation exists); `--mechanical`, in-process, far-point patched off (BEFORE)
+vs on (AFTER):
+
+| set | n reshaped | mean d(dtw) | improved | worsened | notes |
+|---|---|---|---|---|---|
+| prelude b60 (wave mid-piece, best case) | 19 | **+0.084** | 7 | 12 | all SAME |
+| prelude b30 (wave early, bars 4/9) | 7 | **+0.356** | 0 | 7 | all SAME |
+| invention b40 (modulates, NO wave) | 6 | **+0.733** | 0 | 6 | all SAME |
+| prelude/invention b30 (no modulation) | 0 | 0.000 | -- | -- | untouched |
+| minuet (periodic) | 0 | 0.000 | -- | -- | untouched |
+
+The decisive rows are the EXACT-alignment cases in prelude b60, where the proxy bar equals the actual
+wave bar: `prelude_C_1000` wave=33 climax 28->33 gave dtw 3.198->3.206 (**+0.008**); `prelude_C_1002`
+wave=29 climax 28->29 gave 5.232->5.257 (**+0.026**). Peaking the plan EXACTLY on the density wave
+still moves it slightly AWAY from the realised curve. Root cause: the diminution wave is a DENSITY
+event, but `measure_tension` blends density as only 1/3 with register + dissonance, then leaky-
+integrates and peak-normalises; the realised tension crest is dominated by register/dissonance and
+does not sit at the wave. So "the plan honest about the wave" is not "the plan matching the realised
+tension" -- the far point / wave bar is not the perceptual tension peak.
+
+**No-wave subset finding (guard #3).** A broad scan (360 device_schedule pieces, C/G/D/Am x
+b30/40/60 x 15 seeds): 112 modulate, but only **40 place a wave** -- and ALL 40 are preludes.
+INVENTIONS never place a wave at any tested length: the `inventions` walk grammar always emits its
+one `D.modulate` PENULTIMATE (`...D.modulate . D.close`), so the tonal far point lands at 0.86-0.91
+of the span -- past `climax_block`'s 0.75 latest-end bound -- and no block qualifies. So the mined
+diminution-wave law effectively never fires on the shipped invention grammar, and for those pieces
+the key-journey proxy peaks the arc deep in the LIQUIDATION zone (+0.73 dtw, the worst set). Even on
+preludes the proxy is an imperfect wave locator: on multi-excursion pieces it overshoots to the
+latest far area (e.g. `prelude_C_1001_b60` far_point 48 vs actual wave 36).
+
+**Verdict: REVERTED. All code back to baseline** (bars-30 sweep + minuet recompose byte-identical to
+baseline; `climax_placement_test` + `tension_measure_test` green). The measured negative: aligning
+the arc's tension peak with the tonal far point / diminution-wave bar does NOT reduce `tension_dtw`
+and on most pieces raises it, because (1) the wave is a density blip, not the realised tension crest
+(`measure_tension` weights register + dissonance 2/3), and (2) the shipped walk grammars place the
+far point late -- always past 0.75 for inventions -- so the proxy frequently points into the
+retransition/liquidation, not a build. Direction (B) as an arc-only, note-neutral reshape is a dead
+lever for `tension_dtw`. What this leaves for phase 2: the arc will only track the realised curve if
+a carrier that `measure_tension` actually weighs (register or dissonance) is driven to crest at the
+chosen bar -- the plan-honesty move alone cannot close the loop. Disposition stays **open**.
