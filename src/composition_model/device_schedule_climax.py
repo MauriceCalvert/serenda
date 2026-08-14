@@ -1,0 +1,103 @@
+"""The far-point CLIMAX panel of a device-schedule body: which block carries it, how wide it is,
+and what its harmony does.
+
+Split out of ``device_schedule_model`` (M008): the model orchestrates the whole body, and the
+climax panel is one cohesive concern -- the mined diminution-wave law (`planner.climax_placement`
+answers WHERE), the sustain that gives a lone far-point arrival room to crest (#0207 phase 2), and
+the descending-fifths motion that keeps the widened panel from padding into a literal repeat. All of
+it is a pure function of the tiling, the drawn cell and the planned roots (A005): no RNG.
+"""
+from __future__ import annotations
+
+from common.domain import GestureCell
+from planner.cell_transforms import augment_cell, can_augment, can_diminish, diminish_cell
+from planner.climax_placement import climax_block, liquidation_block, widen_climax_panel
+
+# Degree step of ONE descending fifth on the 7-note diatonic circle, in 1-based degree space:
+# next = ((degree - 1 + 3) % 7) + 1, so I->IV->vii->iii->vi->ii->V->I. It is the falling-fifths
+# root motion `D.sequence.down` states as its identity, applied here to the widened climax panel's
+# progression so the far-point harmony genuinely MOVES rather than holding the arrival key.
+_DESCENDING_FIFTH_STEP: int = 3
+_DIATONIC_DEGREES: int = 7
+
+
+def transform_block_cell(
+    *, index: int, climax: "int | None", liquidation: "int | None", probe: GestureCell,
+) -> GestureCell:
+    """The cell a block spins: the DIMINISHED probe at the climax panel (the density wave), the
+    AUGMENTED probe at the terminal liquidation (the closing density ritard), and the plain probe
+    everywhere else. The transform is applied HERE, in the planner, so the renderer never reaches up
+    into the transform vocabulary; `liquidation` cannot equal `climax` (a climax ends by 0.75 of the
+    span), so the order of the tests is immaterial."""
+    if index == liquidation:
+        return augment_cell(cell=probe)
+    if index == climax:
+        return diminish_cell(cell=probe)
+    return probe
+
+
+def _descending_fifth(*, degree: int) -> int:
+    """The diatonic degree one fifth below *degree* (1-based), the falling-fifths circle step."""
+    return ((degree - 1 + _DESCENDING_FIFTH_STEP) % _DIATONIC_DEGREES) + 1
+
+
+def _sequence_climax_panel(
+    *, body_roots: tuple[int, ...], panel: tuple[int, int, str], body_start: int,
+) -> tuple[int, ...]:
+    """Make the climax panel's harmony MOVE every bar: wherever a panel bar repeats its predecessor's
+    root degree, step it one fifth down (a real falling-fifths motion). Every other root is left
+    exactly as the phrase plan drew it.
+
+    A WIDENED far point pads into a literal repeat only where its roots do NOT move -- the phrase plan
+    holds the far key, so the panel's arrival bar recurs (the far region reads e.g. `7 7 2 5`), and a
+    repeated root re-seats the diminished cell AND its suspension support to identical pitches (#0207
+    phase 2's sustained-panel cut). Breaking exactly the repeat, rather than overwriting the whole
+    panel with a synthetic circle, is what the fix needs and no more: it guarantees the chord moves
+    every bar (both voices vary by construction) while perturbing the piece's register trajectory the
+    least -- a full rewrite swings the downstream running-figure register enough to tip a piece that
+    already sits at the compass ceiling over it (#0298 / #0018). The step down a fifth is the idiomatic
+    far-point fortspinnung motion."""
+    start, bars, _dev = panel
+    roots: list[int] = list(body_roots)
+    anchor_idx: int = start - body_start
+    for k in range(1, bars):
+        if roots[anchor_idx + k] == roots[anchor_idx + k - 1]:
+            roots[anchor_idx + k] = _descending_fifth(degree=roots[anchor_idx + k - 1])
+    return tuple(roots)
+
+
+def plan_and_sustain_climax(
+    *, blocks: list[tuple[int, int, str]], probe, key_journey: list[tuple[int, str]],
+    home: str, total_bars: int, body_roots: tuple[int, ...],
+) -> tuple[list[tuple[int, int, str]], tuple[int, ...], "int | None", "int | None"]:
+    """Place, sustain and harmonise the far-point climax and the terminal liquidation, returning the
+    (re-tiled blocks, panel-sequenced roots, climax index, liquidation index).
+
+    THE DIMINUTION WAVE at the tonal far point (the slice's mined climax law). One block's cell spins
+    at half its durations, so the surface currency halves for that panel and returns -- one of the
+    three interchangeable devices the corpus places at or just after the far point, and the only one
+    this engine can state. `can_diminish` is the vocabulary guard (a cell already at the grid unit
+    cannot halve without off-grid values); refusing it leaves the piece at one uniform currency, which
+    is what most of the fifteen inventions do.
+
+    THE TERMINAL LIQUIDATION, the slice's one universal contract (15/15): the final bars collapse in
+    density (2-5x to the minimum) so the sole cadence is audible as texture before harmony -- a DENSITY
+    ritard, the augmented cell. `liquidation` is tested first: a climax cannot also be the close (the
+    mined climax ends by 0.75 of the span), so it can never reach the last block.
+
+    SUSTAIN + MOVE (#0207 phase 2): the shipped preludes walk tiles the far point as a lone 1-2 bar
+    `D.modulate` arrival, too short for any tension carrier to crest. Widen it to a held panel, then
+    step any repeated panel root a fifth down so the harmony moves every bar -- the root-cause fix for
+    the literal repeat a widened static-root panel produces (see `_sequence_climax_panel`)."""
+    climax: "int | None" = (
+        climax_block(blocks=blocks, key_journey=key_journey, home=home, total_bars=total_bars)
+        if can_diminish(cell=probe) else None
+    )
+    liquidation: "int | None" = (
+        liquidation_block(blocks=blocks) if can_augment(cell=probe) else None
+    )
+    blocks = widen_climax_panel(blocks=blocks, climax=climax, liquidation=liquidation)
+    if climax is not None:
+        body_roots = _sequence_climax_panel(
+            body_roots=body_roots, panel=blocks[climax], body_start=blocks[0][0])
+    return blocks, body_roots, climax, liquidation

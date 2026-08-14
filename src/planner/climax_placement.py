@@ -36,6 +36,15 @@ from planner.key_planner import key_at_bar, tonic_midi_class
 # which is what 7 of the 15 do.
 CLIMAX_MAX_BARS: int = 6
 
+# The mined mode of the climax panel is 4 bars (see CLIMAX_MAX_BARS's grounding). A 1-2 bar
+# far-point `D.modulate` arrival -- what the shipped preludes walk tiles there -- is too short to
+# state a climax as anything but a transient (#0207 phase 2: every far-point tension carrier
+# measured inert on a 1-2 bar panel). `widen_climax_panel` grows the arrival to this SUSTAINED
+# length so the diminution wave, the descending-fifths sequence and the prepared suspension chain
+# have a held span to crest into. 4 is the mode and the top of the mined `D.modulate` span (2..4),
+# so a widened panel is a longer modulate, not a new device length.
+CLIMAX_PANEL_BARS: int = 4
+
 # The climax must END by this fraction of the span. The mined instances put its end at 0.750
 # (1357 b24/32) at the very latest, then 0.727 (1362), 0.696 (16), 0.615 (13), 0.516 (1353),
 # 0.478 (1358), 0.471 (18) -- and the dossier states the bound in words as well: "maximum
@@ -124,3 +133,51 @@ def climax_block(
         if distance >= best_distance and distance > 0:
             best, best_distance = i, distance
     return best
+
+
+# A donor block the climax may NOT absorb, because absorbing it would move something the widen is
+# not allowed to move. A `D.modulate` carries a KEY STEP (its start bar is where the journey steps
+# a fifth), so eating one would silently re-key the panel; a `D.solo` is re-derived independently
+# downstream (``device_schedule_geometry.solo_bars`` walks the ORIGINAL tiling to drop the bass),
+# so a widened panel that ate solo bars would disagree with that re-derivation.
+_UNABSORBABLE: frozenset[str] = frozenset({"D.modulate", "D.solo"})
+
+
+def widen_climax_panel(
+    *, blocks: list[tuple[int, int, str]], climax: "int | None",
+    liquidation: "int | None", target_bars: int = CLIMAX_PANEL_BARS,
+) -> list[tuple[int, int, str]]:
+    """Grow the climax block FORWARD into its follower to a sustained *target_bars* panel, returning
+    the re-tiled blocks (the input is not mutated). A no-op that returns *blocks* unchanged when
+    there is no climax, it is already long enough, or its follower cannot donate.
+
+    The climax START is held fixed, so no `D.modulate` start moves and the key journey -- derived
+    from the modulate positions upstream (`device_schedule_geometry.key_journey`) -- is byte-
+    identical. Only the boundary between the climax and its immediate follower moves later; the
+    follower shrinks from its front and every later block is untouched, so the body stays contiguous
+    and the total bar count is unchanged. The block INDICES are stable (no block is added or removed),
+    which is why the caller's `climax`/`liquidation` indices remain valid after the call.
+
+    The follower is REFUSED as a donor when it is a key step or a solo (`_UNABSORBABLE`) or the
+    terminal liquidation panel, and it must keep at least one bar of its own -- a donor eaten whole
+    would delete a block and shift every index. When the follower can donate only part of what the
+    panel wants, the panel takes what it can: a 3-bar sustained panel still states the far point far
+    better than a 1-bar arrival, and the descending-sequence/suspension crest degrades gracefully."""
+    if climax is None:
+        return blocks
+    start, bars, dev = blocks[climax]
+    if bars >= target_bars:
+        return blocks
+    follower: int = climax + 1
+    if follower >= len(blocks) or follower == liquidation:
+        return blocks
+    f_start, f_bars, f_dev = blocks[follower]
+    if f_dev in _UNABSORBABLE:
+        return blocks
+    take: int = min(target_bars - bars, f_bars - 1)     # the follower keeps >= 1 bar
+    if take <= 0:
+        return blocks
+    out: list[tuple[int, int, str]] = list(blocks)
+    out[climax] = (start, bars + take, dev)
+    out[follower] = (f_start + take, f_bars - take, f_dev)
+    return out

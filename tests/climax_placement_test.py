@@ -9,10 +9,12 @@ import pytest
 
 from planner.climax_placement import (
     CLIMAX_MAX_BARS,
+    CLIMAX_PANEL_BARS,
     LIQUIDATION_MAX_BARS,
     climax_block,
     fifths_distance,
     liquidation_block,
+    widen_climax_panel,
 )
 
 _JOURNEY: list[tuple[int, str]] = [(1, "C"), (5, "G"), (9, "Am"), (13, "Eb"), (17, "C")]
@@ -94,3 +96,50 @@ def check_a_ground_length_last_block_is_declined():
     nineteen bars would restate the prevailing density rather than close with it."""
     blocks = [(1, 3, "D.sequence.up"), (4, LIQUIDATION_MAX_BARS + 1, "D.trade")]
     assert liquidation_block(blocks=blocks) is None
+
+
+# --- widening the far-point panel (#0207 phase 2) --------------------------------------------
+
+def check_widen_grows_the_climax_forward_into_its_follower():
+    """A 1-bar `D.modulate` far point grows to the sustained panel length, eating bars from the
+    front of the following trade. The climax START is fixed (the key journey is unmoved), the
+    follower shrinks, every later block is untouched, and the total bar count is conserved."""
+    blocks = [(1, 20, "D.trade"), (21, 1, "D.modulate"), (22, 20, "D.trade"), (42, 2, "D.close")]
+    out = widen_climax_panel(blocks=blocks, climax=1, liquidation=3, target_bars=4)
+    assert out[1] == (21, 4, "D.modulate"), "climax grows forward to 4 bars, start fixed"
+    assert out[2] == (25, 17, "D.trade"), "the follower loses its first 3 bars"
+    assert out[0] == blocks[0] and out[3] == blocks[3], "other blocks untouched"
+    assert sum(b for _s, b, _d in out) == sum(b for _s, b, _d in blocks), "bar count conserved"
+
+
+def check_widen_refuses_a_key_step_or_solo_donor():
+    """A `D.modulate` follower carries a key step and a `D.solo` is re-derived from the ORIGINAL
+    tiling downstream (`solo_bars`); eating either would desynchronise the journey or the bass
+    drop, so the widen declines and returns the tiling unchanged (reject fixture)."""
+    mod = [(1, 10, "D.trade"), (11, 1, "D.modulate"), (12, 6, "D.modulate"), (18, 2, "D.close")]
+    assert widen_climax_panel(blocks=mod, climax=1, liquidation=3, target_bars=4) == mod
+    solo = [(1, 10, "D.trade"), (11, 1, "D.modulate"), (12, 6, "D.solo"), (18, 2, "D.close")]
+    assert widen_climax_panel(blocks=solo, climax=1, liquidation=3, target_bars=4) == solo
+
+
+def check_widen_refuses_the_terminal_liquidation_as_donor():
+    """The follower that IS the liquidation panel must keep every bar -- collapsing it into the
+    climax would delete the closing ritard. Declines to the unchanged tiling."""
+    blocks = [(1, 20, "D.trade"), (21, 1, "D.modulate"), (22, 3, "D.sequence.down")]
+    assert widen_climax_panel(blocks=blocks, climax=1, liquidation=2, target_bars=4) == blocks
+
+
+def check_widen_leaves_the_donor_at_least_one_bar():
+    """A follower too short to donate all the panel wants gives what it can and keeps one bar of
+    its own, so no block vanishes and the indices stay stable: a 2-bar donor yields a 3-bar panel."""
+    blocks = [(1, 20, "D.trade"), (21, 1, "D.modulate"), (22, 2, "D.trade"), (24, 2, "D.close")]
+    out = widen_climax_panel(blocks=blocks, climax=1, liquidation=3, target_bars=4)
+    assert out[1] == (21, 2, "D.modulate"), "took only the one bar the donor could spare"
+    assert out[2] == (23, 1, "D.trade"), "the donor keeps its last bar"
+
+
+def check_widen_is_a_noop_with_no_climax_or_an_already_wide_panel():
+    blocks = [(1, 20, "D.trade"), (21, 4, "D.modulate"), (25, 4, "D.trade")]
+    assert widen_climax_panel(blocks=blocks, climax=None, liquidation=2) == blocks
+    assert widen_climax_panel(
+        blocks=blocks, climax=1, liquidation=2, target_bars=CLIMAX_PANEL_BARS) == blocks

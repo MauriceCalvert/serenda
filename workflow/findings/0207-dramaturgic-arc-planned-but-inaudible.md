@@ -612,3 +612,43 @@ harmony moves every bar), or a suspension support that is not allowed to restate
 minimal, in-scope cut (they reach the diminution/seat/realizer path this task may not edit). This is a grammar
 change the operator's EAR must gate regardless; the note-level win is real but the surface is not yet clean.
 Disposition stays **open**.
+
+## 2026-08-14 Phase-2 SUSTAINED panel + DESCENDING-FIFTHS harmony -- LANDED (literal repeat root-caused and cured)
+
+The blocker the last note left -- the widened panel padding into a literal repeat -- was root-caused
+and fixed the RIGHT way, on the operator's ruling to take the harmonic route rather than the
+seat/realizer surface patch. The literal repeat was never really a CELL problem: the widened panel
+sits on a STATIC root (the phrase plan holds the far key, so the arrival root recurs -- the far region
+reads e.g. `7 7 2 5`), and a repeated root re-seats the diminished cell AND its suspension support to
+identical pitches. Confirmed on `prelude_Am_1000` b60: the panel roots are exactly `[7, 7, 2, 5]`, and
+bars 33-34 (both degree 7) are byte-identical while 35-36 (degrees 2, 5) move.
+
+**The fix (two files, `climax_placement` + `device_schedule_model`).** `widen_climax_panel` grows the
+far-point `D.modulate` forward into a non-modulate/non-solo/non-liquidation follower to a 4-bar panel
+(climax start fixed, donor keeps >=1 bar, indices stable -- round-trip green). Then
+`_sequence_climax_panel` makes the panel's harmony MOVE: wherever a panel bar repeats its predecessor's
+root it steps a fifth down (the idiomatic far-point falling-fifths motion), leaving every root the
+phrase plan already moved untouched. A chord that moves every bar varies BOTH voices by construction --
+no cell-alternation and no suspension-support patch needed -- and it is the textbook far-point
+fortspinnung. Breaking only the repeat (not overwriting the whole panel) perturbs the register
+trajectory the least, which matters because a full rewrite tipped a marginal-compass piece over the
+ceiling (see #0298, fixed in the same session).
+
+**Measured, prelude C/G/D/Am/Em/Bm x seeds 1000/1001, b60, same-worktree before/after:** mean
+`tension_dtw` **-0.356**, **11 of 12 improve** (G_1000 near-neutral +0.014), ZERO worseners, and the
+three seed-1001 MAJOR-key worseners the earlier full-rewrite cut produced are now improvers.
+`literal_repeat` added on ZERO pieces (the seed-1001 pre-existing ones are unchanged); no new fault
+class; `parallel_perfect` eliminated on seed-1000; error counts drop on every improver. Round-trip +
+climax-placement + the new fixtures all green; the full 8x8 b60 sweep composes 64/64 with no crashes.
+Bob (blind, note level): the panel is now four DISTINCT bars of driving diminished figuration
+re-chording every bar (a descending-fifths descent), reading as an arriving climax, not the photocopied
+stutter the padded cut produced.
+
+This is the FIRST phase-2 carrier that moves the arc on the number AND survives the fault gate --
+audible on `tension_dtw`, clean on the checker. It drives the far-point via HARMONIC MOTION (a carrier
+`measure_tension` sees through register + the density crest of the diminution), not the register octave
+event (compass-dead) or the density-relief lever (measured dead). Disposition stays **open**: this is
+ONE carrier at ONE form point (the modulating far point of preludes); inventions place no wave, and the
+mid-piece `calm`-curve peak is untouched. But the central claim of this finding -- that the arc can be
+made audible on the objective without a fake win -- is now demonstrated, and gated by the operator's ear
+on audio (renders presented 2026-08-14).
