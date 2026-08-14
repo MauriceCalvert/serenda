@@ -428,3 +428,97 @@ lever for this finding: the compass forbids it at the one bar it is wanted. What
 register has no octave of headroom above the far-point cell, so a registral climax there would need either
 a NARROWER climax cell (a design change to what diminution draws) or the crest expressed in a carrier
 `measure_tension` also weighs -- dissonance -- which remains untried. Disposition stays **open**.
+
+## 2026-08-14 Phase-2 dissonance carrier (suspension chain) -- MEASURED, REVERTED (panel too short)
+
+The DISSONANCE carrier the two prior 2026-08-14 notes both pointed to as "the one untried carrier
+`measure_tension` weighs". Driven the correct contrapuntal way, as the operator ruled: PREPARED
+suspension chains at the climax, never raw dissonance. A held-support suspension accumulates exactly
+the dissonant interval class the reader counts (semitones mod 12 in {1,2,6,10,11}), and does so
+WITHOUT an `unprepared_dissonance` fault because it re-strikes a carried consonant tone and resolves
+it down by step (`realizer.spun_suspension`; the same held-support upgrade `auto_texture_sequences`
+already performs for a V/V sequence span).
+
+**The change (now reverted).** `device_schedule_model.build_spans` -> a new note-neutral pass
+`_lean_climax_into_suspension`, run right after `auto_texture_sequences`, on the SAME `climax` block
+index the diminution wave uses (`climax_placement.climax_block`; no ordering blocker -- it is local to
+`build_spans`). For the climax panel's spans whose family can host a suspension (a held second voice:
+`spun_gesture` / `spun_parallel`), it flips `figure_family` to `spun_suspension`; a running-peer
+`spun_dialogue`, a `pedal` or a `solo` panel has no held voice, so it is left as is and the coverage
+limit is traced. A None climax (uniform-currency piece) is byte-identical. Deterministic (A005: a
+function of the climax index and the frozen spans, no RNG).
+
+**Byte-identity of inventions: HELD.** `invention` C/G/Am/D x seeds 1000-1003 x b40/b60: every piece
+byte-identical (`ComposeResult.notes` equality). Inventions never place a wave (their walk grammar puts
+the far point past 0.75 -- the 2026-08-14 direction-(B) note established this), so `climax` is None and
+the guard leaves them untouched.
+
+**tension_dtw: NO piece changes (KEEP condition (a) FAILS).** In-process BEFORE (pass patched to
+identity) vs AFTER, `prelude` C/G/D/Am/Em/Bm/F/Dm x seeds 1000-1007 (`--bars 60`, `--mechanical`;
+b30/b40 place NO climax block at all -- no modulation, uniform D.trade -- so are byte-identical by the
+None-guard and were not swept). Of 64 pieces, 6 hit a PRE-EXISTING born-in-compass crash in BOTH modes
+(a right-hand MIDI-91 overflow at a diminished far-point cell, unrelated to this change -- an outstanding
+defect, see below); the other 58 ALL measured `changed=false`, delta 0.0000, identical emitted notes:
+
+| subset | n | changed | mean d(dtw) | new fault class | new crash |
+|---|---|---|---|---|---|
+| prelude b60, 8 keys x 8 seeds | 58 composed | **0** | **0.0000** | 0 | 0 |
+| invention b40/b60 | 32 | 0 | -- (byte-identical) | 0 | 0 |
+
+`unprepared_dissonance` before vs after: **0 -> 0 on every piece** (it never appears at all). No new
+fault or warning CLASS anywhere.
+
+**Why nothing changed (measured, not argued).** The far-point climax panel in the shipped `preludes`
+grammar is ALWAYS a **1-2 bar `D.modulate` (spun_gesture)** span -- because the far point is by
+construction the bar the key journey steps to, and the key steps at a `D.modulate` block. (The
+`D.sequence` = spun_parallel blocks exist in the walk but never land AS the climax block, so the
+spun_parallel arm of the carrier set is dead in practice.) Flipping that panel to `spun_suspension`
+changes no note because the suspension never FIRES -- it declines to the plain held support, which is
+byte-identical to spun_gesture's second voice. Instrumenting the decline over the panels:
+
+* a **1-bar panel** (e.g. G_1000 b33, D_1002 b29): the suspension is never even ATTEMPTED (0 attempts).
+  A prepared suspension needs a preparation carried from the PREVIOUS bar of the SAME span; a one-bar
+  span has no in-span predecessor, and `prev_pos` is None on a span's first bar, so the downbeat branch
+  `(j == 0 and prev is not None)` is never entered.
+* the rare **2-bar panel** offers exactly ONE eligible downbeat, and it declines on the arrival geometry:
+  G_1001 b37 -> `resolution_not_chord_tone` (the carried tone's downward step is off the new chord);
+  Am_1001 b38 -> `prev_not_dissonant` (the carried tone is an octave+fifth above the figure -- interval
+  19, a consonance, no ache to lean on). These are the natural geometry of a descending-rosalia modulate
+  cell arriving on a fresh key, not a tuning miss.
+
+The mechanism is behaving correctly -- it declines rather than manufacture an unprepared dissonance
+(L021) -- which is *why* `unprepared_dissonance` stays 0. The carrier is simply INERT at this site: a
+prepared-suspension CHAIN needs a multi-bar contiguous held-voice span at the far point, and the grammar
+puts a 1-2 bar modulate arrival there instead, flanked by non-convertible solo/trade/pedal. Extending to
+"1-2 blocks leading in" cannot rescue it: `prev_pos` resets to None across span boundaries, so a suspension
+never threads its preparation from one span into the next, and the immediate predecessors are non-convertible
+anyway. A multi-bar convertible far-point panel would require re-tiling the walk -- out of this cut's scope.
+
+**Bob read: N/A (vacuous by construction).** Every composed piece is byte-identical before/after, so a
+blind before/after has nothing to compare -- exactly the shape of the 2026-08-14 register-octave note.
+
+**Verdict: REVERTED. All code back to baseline** (`prelude_C_1000`/`G_1002`/`Am_1001` recompose to the
+exact baseline dtw 3.1982 / 5.2412 / 3.6903; `device_schedule_model.py` carries no residue). REVERT
+trigger (a) met: mean `tension_dtw` does not drop on chain pieces -- there ARE no chain pieces, because the
+suspension does not fire at the 1-2 bar far-point modulate panel. The measured negative: the prepared-
+suspension dissonance carrier is a DEAD lever at the climax block **not** because it forces bad dissonance
+(it never raises an unprepared fault -- the prepared mechanism is exactly right) but because the shipped
+far-point panel is structurally too short to host a suspension chain. Combined with the three prior
+2026-08-14 notes, ALL FOUR carriers reachable at the far-point climax block are now measured dead there:
+density-relief (perturbs register/dissonance the wrong way), plan-honesty/far-point (wave is a density
+blip, not the tension crest), register octave-event (compass-forbidden), and now dissonance/suspension
+(panel too short to prepare a chain). What this leaves for phase 2: the far-point climax panel as the
+engine tiles it -- a lone 1-2 bar modulate arrival -- cannot carry ANY of the four carriers; a materially
+audible arc would need a WIDER, held-voice climax panel (a walk/tiling change so the far point lands on a
+multi-bar convertible span), or the arc driven at a site other than the far point (e.g. the plan peak the
+`calm` curve puts mid-piece, which currently sits inside the long non-convertible D.trade ground).
+Disposition stays **open**.
+
+### Outstanding (separate defect, NOT this change): pre-existing far-point compass crash
+
+The b60 sweep surfaced a PRE-EXISTING born-in-compass crash on 6/64 preludes (C_1003, Am_1004, Em_1006,
+Bm_1003, F_1006, Dm_1006): `assert_in_range` aborts the compose with e.g. "realizer span bars 31-32: voice
+0 (harpsichord_rh) note ... is MIDI 91, OUT OF its instrument range [53, 89]". It fires identically with
+this change patched OUT (baseline), so it is not this cut's -- a diminished far-point cell whose upper
+reach clears the right-hand C6 ceiling, the same #0018 family the register-octave note hit. Left as a loose
+item; not fixed here (out of scope, and it touches the seat/diminution path this task may not edit).
