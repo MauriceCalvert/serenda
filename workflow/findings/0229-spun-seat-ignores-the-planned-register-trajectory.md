@@ -2,8 +2,8 @@
 id: 0229
 slug: spun-seat-ignores-the-planned-register-trajectory
 severity: high
-disposition: open
-scope: src/figuration/figuration_spun_bar.py, src/figuration/figuration_spun_seat.py, src/composition_model/device_schedule_model.py, workflow/tools/lawcheck
+disposition: implemented
+scope: src/realizer/spun_bar.py, src/realizer/spun_seat.py, src/composition_model/device_schedule_model.py, workflow/tools/lawcheck
 rules: [L025, L003, A007, A005]
 blocked_by: []
 ---
@@ -506,3 +506,28 @@ His third observation -- an apex placed in the first two thirds leaves the endin
 **Where that leaves the branch:** 2 of 3 to the ear, a crash and a hard error removed, the
 register statistic unmoved, and one new warning class whose cause is #0264 rather than this
 mechanism. Keeping it is the operator's call and it is not a landslide either way.
+
+## Resolution
+
+Implemented and merged to master 2026-08-02 (integration log
+`workflow/archive/completed/20260802-173602857017_integration-figreg-trajectory-merged-to-master-a.md`;
+blind ear 2/3 to the branch). Fix-direction items 1–3 all landed:
+
+* `_thread_bar_octave` **deleted** (L025); only a tombstone comment remains at
+  `src/realizer/spun_bar.py:115-125`, and `check_l025` scans that module clean.
+* The per-bar register trajectory is `src/planner/figure_register_trajectory.py`
+  (`plan_figure_register`/`stamp_figure_register`); the seat reads it through
+  `src/register/span_frame.py:77 fig_register_target` and seats via
+  `src/realizer/spun_seat.py:144 _bar_bases`. The A007 fork with the four sibling
+  families is closed.
+* `_DEVELOP_SEAT_LIFT` moved to the planner as `_DEVELOP_HOME_LIFT`.
+
+The VM migration since (`2bf281de`) relocated the code (`figuration/figuration_spun_*.py`
+→ `realizer/spun_*.py`) and consolidated stampers: `src/composition_model/device_schedule_model.py`
+is now the SOLE stamper (the former `prelude_arch` site is deleted), which strengthens the
+A007 "one stamp" invariant this finding demanded.
+
+The residual jaggedness (seat median 5.00 vs Bach 2.46) is NOT this finding — it is the
+harmonic plan's root motion, filed and itself resolved as
+[#0265](0265-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md). No
+code work remains here.

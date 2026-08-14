@@ -2,8 +2,8 @@
 id: 0244
 slug: figuration-emits-pitches-below-any-keyboard-compass
 severity: high
-disposition: open
-scope: src/figuration/figuration_spun_gesture.py, src/figuration/figuration_spun_seat.py, src/common/range_guard.py
+disposition: superseded
+scope: src/realizer/spun_gesture.py, src/realizer/spun_seat.py, src/common/range_guard.py
 rules: [L003, E007]
 blocked_by: []
 ---
@@ -361,3 +361,28 @@ the foundation the raised reading threw away, and Bach's WTC preludes put 165 ru
 MIDI 41 with a lowest of 35. A running baroque bass genuinely visits this register. The complaint
 is that these four notes CAMP there at speed, which is a question about the line's shape, not
 about a floor.
+
+## Resolution — SUPERSEDED by #0265 (2026-08-14)
+
+Closed `superseded`. This finding proved its own premise false in stages: there is no L003
+compass defect (MIDI 32 = G♯1 is a real key on the declared `[29, 65]` harpsichord left hand,
+so `assert_in_range` at `src/realizer/spun_gesture.py` correctly does not fire), and every
+register cure — the planning floor, the span-centred target, the per-bar trajectory — was
+BUILT, MEASURED, and REFUSED (by the ear or as byte-identical). The finding's own final trace
+lands the residual cause squarely on the **harmonic plan's fifth-heavy root motion** (roots
+move by a fifth on 66% of bars vs Bach's 19%): the four low semiquavers are a within-octave
+DRIFT down the falling-fifths circle, not a height a register target can answer.
+
+That cause is [#0265](0265-register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor.md),
+which is itself now **implemented** — the descending-fifths cursor was excised by the
+harmonic-grammar campaign and emitted fifth motion fell from 0.657 to 0.166 (on Bach's
+marginals). The register drift this finding chased is resolved at its source there.
+
+**Fixture carried forward to #0265:** movement 1564, Cm, seed 42, 32 bars, `spun_dialogue`,
+bars 17/19 at MIDI 32/34 — the reject case for the root-motion rate. Note the repro command
+in this finding (`tools/analysis/pin_prelude_cli.py`) no longer exists; any re-check runs
+through the VM `device_schedule` route.
+
+Scope paths corrected to their post-migration homes (`figuration/figuration_spun_*.py` →
+`realizer/spun_*.py`); `range_guard.py` unchanged. No code work remains — the compass framing
+was refused and the residual is closed elsewhere.

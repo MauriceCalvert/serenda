@@ -2,8 +2,8 @@
 id: 0265
 slug: register-gap-is-the-harmonic-plans-root-motion-not-the-figures-anchor
 severity: high
-disposition: open
-scope: src/device_schedule/device_isa.py, src/common/constants_prelude.py, src/planner/harmonic_planner.py
+disposition: implemented
+scope: src/device_schedule/device_isa.py, src/planner/harmonic_grammar.py, src/common/constants_harmonic_grammar.py
 rules: [E003, E007]
 blocked_by: []
 ---
@@ -101,3 +101,33 @@ What was wrong was the causal attribution, and it was an inference presented wit
 of a measurement -- "Bach re-voices by step" was never measured, only assumed, and the corpus says
 his figure is root-anchored like ours. The lesson is the cheap one: the register was measured on
 both sides and the HARMONY was measured on neither.
+
+## Resolution — implemented by the harmonic-grammar campaign (2026-08-14)
+
+The cure this finding demanded landed in the harmonic-grammar campaign (step 3): the
+descending-fifths cycle and its shared cursor were **excised entirely**. `device_isa._FIFTHS_CYCLE`
+is gone (only a tombstone comment survives at `src/device_schedule/device_isa.py:39-59`); the
+prelude body's roots are now planned ONCE for the whole piece by
+`src/planner/harmonic_grammar.py plan_grammar_progression` / `plan_phrased_progression` (fed by
+`src/common/constants_harmonic_grammar.py ROOT_MOTION_TARGET`) and SLICED per device —
+`realise_device` receives a `progression` slice and spends it, deriving no harmony of its own
+(wired at `src/composition_model/device_schedule_model.py:209/260`).
+
+**The E007 reject fixture now passes.** Measured over the 18-piece sweep
+(`docs/Tier3_Design/harmonic_grammar_campaign.md §5.1`): step motion up from 0.059 to 0.373
+(Bach 0.381), fifth motion **down from 0.657 to 0.166** (Bach 0.178) — a complete inversion of
+the pathological fabric, essentially on Bach's marginals. The register-follows-root-motion
+prediction is confirmed on the same sweep.
+
+Also carries #0244's reject fixture (movement 1564, Cm, seed 42, `spun_dialogue`, bars 17/19 at
+MIDI 32/34), which #0244 forwarded here on close.
+
+Residual is ear-acceptance (E003), which belongs to the campaign's step 6, not to a code change
+— the engineering is done. **Two adjacent issues are deliberately NOT folded in and are tracked
+separately:** (a) the shipped root-motion TRANSITION table (`ROOT_MOTION_TRANSITION` +
+`MOTION_REVERSAL_P`) was refused by the campaign's own adversarial pass (§5.23) yet is still used
+live in `harmonic_grammar._next_degree`/`_pick_direction` — only `ROOT_MOTION_TARGET` was to be
+adopted — filed as [#0297](0297-live-root-motion-sampler-uses-the-refused-transition-table.md);
+(b) the step-3b phrasing TRADE (§5.1: emitted fifth back up to 0.295, thirds halved) is a
+documented operator-ruling-pending PROPORTION question the ear owns — logged to `workflow/todo.md`,
+not a repro-defect.
