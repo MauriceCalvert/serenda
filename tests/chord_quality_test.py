@@ -59,11 +59,15 @@ def _table():
     return load_quality_table(path=_ARTEFACT)
 
 
-def _slot(*, start: int, root_pc: int, quality: str, function: str) -> HarmonicSlot:
-    """A grid slot carrying a known quality, for the checkers to read back."""
+def _slot(*, start: int, root_pc: int, quality: str, function: str,
+          numeral: str = "?") -> HarmonicSlot:
+    """A grid slot carrying a known quality, for the checkers to read back.
+
+    `numeral` defaults to a placeholder; pass a slashed numeral ('V/V') to build the
+    applied-dominant case Q3 must exempt."""
     return HarmonicSlot(
         start=Fraction(start), end=Fraction(start + 1), local_key="C",
-        function=function, numeral="?", root_pc=root_pc,
+        function=function, numeral=numeral, root_pc=root_pc,
         chord_pcs=quality_pcs(root_pc=root_pc, quality=quality),
         raised_natural_pcs=frozenset(), is_dominant_prep=False,
     )
@@ -307,5 +311,29 @@ def check_q3_still_rejects_a_repeat_on_a_CHANGED_chord() -> None:
     grid = HarmonicGrid(slots=(
         _slot(start=0, root_pc=7, quality="major", function="D"),
         _slot(start=1, root_pc=0, quality="major", function="T"),
+    ))
+    assert len(quality_invariants.check_no_repeated_quality(grid=grid)) == 1
+
+
+def check_q3_ignores_an_applied_dominant_resolution() -> None:
+    """'V/V -> V' is two forced majors by the B2 leading-tone contract, not a drawn repeat.
+
+    The applied dominant (D major, V/V of C) resolves to the dominant (G major, V), a real
+    chord CHANGE the draw could not have made non-major. Reading it as a Q3 violation
+    hard-throws a valid applied-dominant progression (finding #0296)."""
+    grid = HarmonicGrid(slots=(
+        _slot(start=0, root_pc=2, quality="major", function="D", numeral="V/V"),
+        _slot(start=1, root_pc=7, quality="major", function="D", numeral="V"),
+    ))
+    assert quality_invariants.check_no_repeated_quality(grid=grid) == []
+
+
+def check_q3_applied_exemption_is_not_a_loophole() -> None:
+    """THE REJECT FIXTURE for #0296's exemption: two DRAWN majors on different roots, with
+    plain diatonic numerals (no slash), are STILL a violation. Without this, the applied-
+    dominant exemption could be widened to silence Q3 and no test would notice."""
+    grid = HarmonicGrid(slots=(
+        _slot(start=0, root_pc=7, quality="major", function="D", numeral="V"),
+        _slot(start=1, root_pc=0, quality="major", function="T", numeral="I"),
     ))
     assert len(quality_invariants.check_no_repeated_quality(grid=grid)) == 1

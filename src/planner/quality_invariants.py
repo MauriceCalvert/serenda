@@ -68,10 +68,27 @@ def _is_prolongation(before: HarmonicSlot, after: HarmonicSlot) -> bool:
     return before.root_pc == after.root_pc and before.chord_pcs == after.chord_pcs
 
 
+def _is_applied_dominant_pair(before: HarmonicSlot, after: HarmonicSlot) -> bool:
+    """True when the shared quality is COMPELLED by the applied-dominant contract, not drawn.
+
+    An applied / secondary dominant carries a slashed numeral ('V/V', 'V/IV'), and it is a
+    MAJOR triad by the B2 leading-tone contract (`harmonic_planner_resolve._DOMINANT_BRANCH_QUALITY`)
+    that is NEVER drawn. The canonical 'V/V -> V' resolution therefore places two forced majors side
+    by side, and the draw machinery could not have chosen otherwise: a DRAWN neighbour of a secondary
+    dominant is forbidden 'major' -- the forward veto `_next_authored_quality` when the secondary is
+    AFTER, and `previous == 'major'` in `_resolve` when it is BEFORE -- so a both-major adjacency
+    touching a secondary dominant is always compelled, never a draw collision. Q3 governs the DRAW,
+    so it does not govern this pair. This is the rule stated precisely, the same as `_is_prolongation`,
+    not a loophole: without it a 'V/V' before its own 'V' hard-throws a valid applied-dominant
+    progression (finding #0296). A '/' cannot appear in a plain diatonic numeral.
+    """
+    return "/" in before.numeral or "/" in after.numeral
+
+
 def check_no_repeated_quality(*, grid: HarmonicGrid) -> list[str]:
     """Q3: no two adjacent slots share a quality ACROSS A CHORD CHANGE.
 
-    Two exclusions, both of which are the rule being stated precisely rather than
+    Three exclusions, all of which are the rule being stated precisely rather than
     loopholes in it:
 
       * a slot whose chord matches no template -- an unnameable chord has no quality to
@@ -81,6 +98,8 @@ def check_no_repeated_quality(*, grid: HarmonicGrid) -> list[str]:
         prelude seed 1000 holds its authored V across the PD | D split at bars 9, 22 and
         28, and reading those as `major -> major` reports three violations against music
         that contains a single dominant each time.
+      * an APPLIED-DOMINANT pair (`_is_applied_dominant_pair`) -- 'V/V -> V' and its kin, whose
+        two majors are forced by the B2 leading-tone contract, not drawn (finding #0296).
     """
     return [
         f"slots at {before.start} and {after.start} both carry {quality!r} across a "
@@ -92,6 +111,7 @@ def check_no_repeated_quality(*, grid: HarmonicGrid) -> list[str]:
         if quality is not None
         and quality == _named(after)
         and not _is_prolongation(before, after)
+        and not _is_applied_dominant_pair(before, after)
     ]
 
 

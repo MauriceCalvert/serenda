@@ -164,6 +164,31 @@ approach, which is the `scale` primitive's and the planner's, not the ladder's.
 - **`docs/Tier3_Design/vm_migration.md`** §4 — the migration architecture this sits at step 1 of, and
   which records that the excision does not substitute for this fix.
 
+## Evidence 2026-08-14 — it is now a HARD COMPOSE FAILURE, not only a fault, and it is coupled to the quality route
+
+The prediction here (and `vm_implementation.md` T9's predictions 2/3) that `realize_contract` fires
+under alteration is CONFIRMED, and it fires as a **hard throw that kills the compose**, not a logged
+`chord_not_stated` fault. Measured on the landed-through-T9 prelude (worktree off master @6e393fec, no
+edits to the prelude path):
+
+```
+compose --genre prelude --home-key C --seed 3    -> FAILED
+  AssertionError: broken_chord laid a non-chord tone 76 (pc 4) --
+  run [76, 79, 64, 67, ...]; slot 'I' in C chord_pcs [0, 3, 7]
+```
+
+`chord_pcs [0, 3, 7]` is a **minor** tonic — the quality route (`planner.quality_source`, the chromatic
+ceiling, `planner_authority.md` S10.3) drew modal mixture on the I slot, so the chord wants Eb (pc 3).
+The position-space ladder + `pos_midi` apply no alteration, so the broken_chord lays E natural (pc 4),
+absent from `chord_pcs`, and `realize_contract` throws. **So #0294 and the mixture/quality route are
+coupled: every mixture quality the ceiling draws produces an altered chord the VM ladder cannot spell,
+and the compose dies.** Prelude seeds 3, 7, 1006 all hard-fail this way; with #0296's Q3 throw it is one
+of two pre-existing defects that make the device_schedule prelude non-robust across seeds (~1/3 fail).
+
+This does not change the fix's shape — the ladder must spell chord PITCHES, not diatonic degrees — but
+it raises the severity: under the quality route the defect is no longer "the seventh is silently
+absent", it is "the piece does not compose".
+
 ## Resolution
 
 <!-- Fill on completion: the invariant that replaced the octave wrap, one ladder or two, where the
