@@ -193,3 +193,93 @@ nothing to do with the arc. `scorer.tension_measure` (phase 1) reads registral a
 emitted notes and will report exactly that, which is what phase 1 was built for.
 
 Unchanged otherwise; steps 2-3 remain, and the density carrier is untouched.
+
+## 2026-08-14 -- the falsifiability LOOP is now CLOSED (phase-1 reader wired into the pipeline)
+
+Phase 1 built `measure_tension` (2026-08-01) but left it with **zero pipeline callers** -- only
+its own tests referenced it, so the reader existed while nothing ran it on a composed piece. The
+loop was open: a number could be computed, but never was. Now closed:
+
+* `src/scorer/evaluation_scorer.py` -- `score_piece` takes the planned arc curve and computes
+  `tension_dtw`: `measure_tension` on the emitted notes, resampled-and-normalised against
+  `arc.tension_curve`, distance via `common.curve.dtw_distance` (same-length, peak-normalised, as
+  that comparator requires). None when the plan states no arc.
+* `src/driver_pipeline.py` -- `_gate_and_score` passes `plan.arc.tension_curve`; the score is
+  emitted into the `.trace` and the annotation header like every other dashboard number.
+* Falsifiable fixture `tests/evaluation_scorer_test.py::check_tension_conformance_distinguishes_hit_from_missed_arc`:
+  a rising-register piece must score a SMALLER distance against a rising plan than a falling one,
+  or the reader is inert. Plus `check_no_arc_planned_leaves_tension_unmeasured` (None, not a
+  spurious zero).
+
+Confirmed end-to-end: prelude/minuet/invention all emit `tension_dtw` into the trace and header
+(3.55 / 3.06 / 2.75 on a spot compose). **This is the number phase 2 will be judged by** -- every
+carrier drive can now be measured as "did the realised curve move toward the plan" rather than
+argued. Changes no note (measurement only).
+
+Disposition stays **open**: steps 2-3 (driving the carriers) remain. But the acceptance gate this
+finding names for itself -- "measure the realised curve off the notes and compare against the
+plan" -- is now not just built but RUNNING on every compose.
+
+## 2026-08-14 -- Phase-2 density-carrier attempt (arc-biased relief) -- MEASURED, REVERTED
+
+First honest cut at the DENSITY half of the operator's phase-2 ruling (register left alone,
+#0265-hostage). The one legal per-bar density lever the figure grammar already carries is the
+RELIEF schedule (`planner.relief_schedule`): an elaborate span's drawn "breathing" bars augment
+the cell (16ths -> 8ths), so relief is a density-DOWN knob that only ever THINS -- it can never
+manufacture notes, so no densification-driven parallels/off-grid are possible. Baseline places it
+uniformly at random over the elaborate (carrier-swap) bars, arc-agnostic.
+
+**The change (now reverted):** `draw_relief_bars` reweighted each candidate bar's local relief
+rate by its SLACK below the arc's peak tension -- crest bar -> rate 0 (never breathes, stays the
+fullest running texture), troughs -> most breath -- budget-preserving (mean reweight 1, so the
+drawn corpus rate is unchanged; only WHERE the breath falls bends to the plan). A flat curve
+reweighted to the uniform draw, byte-identical. Threaded `arc.tension_curve` from
+`device_schedule_model.build_spans`. Deterministic (A005: arc is a plan function; the draw is the
+sanctioned planner RNG). Unit-checked in isolation: crest spared, troughs breathe, flat==uniform.
+
+**Sweep: prelude, C/G/Am x seeds 1000/1001, `--bars 30 --mechanical --no-pdf`.** tension_dtw
+(lower = closer to plan), from the trace SCORES line:
+
+| piece | before | after | delta | faults b->a | warns |
+|---|---|---|---|---|---|
+| Am_1000 | 1.155 | 1.155 | 0.000 | 19->19 | 0->0 |
+| Am_1001 | 1.348 | 1.579 | **+0.231** | 7->7 | 0->0 |
+| C_1000  | 1.218 | 1.218 | 0.000 | 11->11 | 0->0 |
+| C_1001  | 1.874 | 1.875 | +0.001 | 6->6 | 0->0 |
+| G_1000  | 1.203 | 1.203 | 0.000 | 13->13 | 0->0 |
+| G_1001  | 1.584 | 1.626 | +0.042 | 6->6 | 0->0 |
+
+Mean dtw **1.397 -> 1.443 (WORSE by +0.046)**. No new fault class, no new warning class (identical
+`chord_not_stated`/`unrooted_arrival` counts, 0 warnings throughout). The three seed-1000 pieces
+were UNCHANGED -- they drew relief rate 0 (a third of the corpus population never breathes, exactly
+as predicted); the three seed-1001 pieces that DO breathe all moved FURTHER from the plan. **None
+improved.** Fails the dtw criterion -> reverted all code; the `.note` recomposes byte-identical to
+baseline (Am_1001 dtw back to 1.348).
+
+**Why it failed (root, not symptom).** Relief is NOT a clean density-only knob. Diffing Am_1001
+before/after: the drive correctly turned bar 4 (an early trough) into a relief bar, but augmenting
+the cell RESEATS it -- the bass under bar 4 lurched from a stepwise B2-C3-D3-E3 to a low, leaping
+G2-E2-D2-E2. So thinning one bar dragged the REGISTER and DISSONANCE carriers with it, and since
+`measure_tension` blends density as only 1/3 of the curve (with register + dissonance, then
+leaky-integrates and peak-normalises), those side-perturbations dominated the small density
+reshape and pushed the realised curve away from the plan. Two structural ceilings compound it:
+relief's corpus rate is tiny (pooled 5.14%, median 2.4%, ~1-2 bars on a 25-bar piece) and a third
+of pieces relieve 0% outright, so the lever has almost no arm to begin with.
+
+**Bob read (Am_1001, before vs after; the only changed region is bar 4, at the OPENING, ~bar 4 of
+25, far below the climax).** Before: bar 4 runs an unbroken semiquaver ribbon up top over a
+stepwise rising bass -- continuous forward drive. After: bar 4 thins to quavers and the bass
+lurches to a low leaping G2-E2-D2-E2. Perceptually a gear-change / lump dropped into the opening,
+not a shaped rise -- because the breath lands in a trough far from the peak it reads as an early
+hiccup with an unsettled bass, not a build. It does NOT audibly shape a rise toward the climax.
+
+**Verdict: REVERTED. Code is back to baseline.** Recorded result: arc-biased relief -- the only
+legal per-bar density lever -- does NOT move the arc, and on the pieces that breathe it moves it
+the wrong way, because augmenting the cell perturbs register/dissonance more than it reshapes
+density. Density-via-relief alone is a dead lever for this finding. The density carrier with real
+arm is the CURRENCY event already in the engine -- the climax DIMINUTION wave (`diminish_cell`,
+2x, placed by `climax_placement.climax_block`) -- but it is placed at the TONAL far point, decoupled
+from `arc.climax_bar`, and it ADDS notes (fault-surface, needs its own analysis + operator ruling).
+Aligning that wave with the planned tension peak is the next density hypothesis; it was not
+attempted here because it re-places a mined, operator-blessed climax law and exceeds a minimal,
+reversible cut. Disposition stays **open**.

@@ -234,6 +234,9 @@ def _gate_and_score(
         metre=brief.metre,
         home_key=brief.home_key,
         hard_fault_count=error_count,
+        # The realised-vs-planned tension distance (#0207): closes the arc's
+        # falsifiability loop -- the plan is now measured back off the notes.
+        tension_plan=tuple(plan.arc.tension_curve),
     )
     tracer.trace_scores(scores=scores.as_dict())
     return faults, scores

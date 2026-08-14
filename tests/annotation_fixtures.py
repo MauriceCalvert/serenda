@@ -59,6 +59,7 @@ def sample_scores() -> PieceScores:
     return PieceScores(
         hard_fault_count=1, smoothness=0.2195, smoothness_by_voice=(0.1049, 0.3943),
         mean_interval_st=5.2285, harmonic_quality=0.6904, key_correlation=0.7173,
+        tension_dtw=1.2345,
     )
 
 

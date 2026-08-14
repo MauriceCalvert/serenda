@@ -58,6 +58,7 @@ SCORE_GLOSS: dict[str, str] = {
     "mean_interval_st": "mean absolute melodic interval, semitones",
     "harmonic_quality": "consonance quality weighted by metric position",
     "key_correlation":  "Krumhansl profile correlation vs the home key",
+    "tension_dtw":      "tension shape distance, realised vs the planned arc (lower = closer)",
 }
 
 # Textural treatment (Layer 6): which Voice-Expansion treatments earn a surface
