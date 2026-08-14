@@ -1,9 +1,10 @@
 """Recipe load + merge tests (recipe_driven_realizer.md S4.3, E007).
 
-The loader merges base_recipes.yaml (figure->primitive binding) with the mined figure_recipes.yaml
-overlay. Positive: the shipped files load and F.arpeggio carries its mined distributions. Must-reject
-(E007): a base/mine `realize` disagreement fails loud. And a figure the base declares but the mine
-omits gets a param-less recipe (never a silent drop).
+The loader merges base_recipes.yaml (figure->primitive binding + authored SHAPE, #0293) with the
+mined figure_recipes.yaml overlay (currency only). Positive: the shipped files load, F.arpeggio's
+shape comes from base and its currency from the mine. Must-reject (E007): a base/mine `realize`
+disagreement fails loud. And a figure the base declares but the mine omits keeps its authored shape
+with no currency (never a silent drop).
 """
 from pathlib import Path
 
@@ -16,18 +17,17 @@ _BASE = _GRAMMARS / "base_recipes.yaml"
 _MINED = _GRAMMARS / "figure_recipes.yaml"
 
 
-def check_shipped_recipes_load_and_carry_mined_params():
-    """Pinned to the SHIPPED fallback, which is the re-run 96-movement preludes mine promoted
-    2026-08-05. The previous pins were the retired wtc_prelude workset's; that promotion also
-    carried four `64: 0` currency bins, which `Dist` refuses outright (weights are 1..100), so
-    this file could not even load until `figure_measure.pct` stopped emitting a bin whose share
-    rounds below one weight."""
+def check_shipped_recipes_load_shape_from_base_currency_from_mine():
+    """The #0293 split, pinned to the SHIPPED files: F.arpeggio's SHAPE (notes_per_run, contour) is
+    authored in base_recipes.yaml and its CURRENCY is the preludes mine's. The shape values are the
+    run-grouping-corrected classifier characteristics (notes_per_run [3, 4], not the old fragment-
+    biased [2, 4]); the currency is the one field the overlay still ships."""
     recipes = load_recipes(base_path=_BASE, mined_path=_MINED)
     arp = recipes["F.arpeggio"]
     assert arp.realize == "broken_chord"
-    assert arp.notes_per_run == (2, 4)
-    assert dict(arp.currency.pairs) == {8: 41, 16: 47, 32: 12}
-    assert dict(arp.contour.pairs) == {"arch": 50, "down": 23, "up": 27}
+    assert arp.notes_per_run == (3, 4)                      # AUTHORED (base), corrected run-grouping
+    assert dict(arp.contour.pairs) == {"arch": 62, "down": 16, "up": 22}   # AUTHORED (base)
+    assert dict(arp.currency.pairs) == {8: 41, 16: 47, 32: 12}             # MINED (overlay)
     assert arp.note_denoms() is arp.currency                # free currency preferred over censored
 
 
@@ -54,7 +54,21 @@ def check_realize_disagreement_is_rejected():
         _realize_of("F.arpeggio", base, mine)
 
 
-def check_param_less_fallback_for_a_mine_omitted_figure():
-    recipe = _build("F.arpeggio", "broken_chord", None)     # base declares it, mine omits it
+def check_mine_omitted_figure_keeps_authored_shape():
+    """Base declares the figure (with shape); the mine omits it -> the recipe keeps its AUTHORED
+    shape and carries no currency. Never a silent drop, and never a (0, 0) shape a note-maker would
+    trip on."""
+    base_raw = {"realize": "broken_chord", "notes_per_run": [3, 4],
+                "contour": {"arch": 62, "up": 22, "down": 16}}
+    recipe = _build("F.arpeggio", "broken_chord", base_raw, None)
+    assert recipe.notes_per_run == (3, 4)
+    assert dict(recipe.contour.pairs) == {"arch": 62, "down": 16, "up": 22}
+    assert recipe.currency is None and recipe.currency_censored is None
+
+
+def check_figure_absent_from_base_gets_empty_shape():
+    """A figure neither base nor mine shapes (base_raw None) gets (0, 0) / None -- legitimate only
+    for a primitive that never reaches a run-length/axis resolver (state_subject/suspend)."""
+    recipe = _build("F.subject", "state_subject", None, None)
     assert recipe.notes_per_run == (0, 0)
-    assert recipe.currency is None and recipe.contour is None
+    assert recipe.currency is None and recipe.contour is None and recipe.axis_interval is None

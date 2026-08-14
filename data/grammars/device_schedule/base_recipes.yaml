@@ -6,13 +6,22 @@
 # realisation primitive; a device binds to ONE policy + its harmony op + span_bars; a rule binds
 # to ONE checker + a scope. Unknown primitive/policy/checker or a bad scope -> fail loud
 # (grammar_recipes.py).
+# The figure SHAPE params (notes_per_run, contour, direction, axis_interval) are AUTHORED here,
+# NOT mined (#0293). Measured 10x apart in slice size, two repertoires return the same numbers:
+# they are pinned by the classifier's own constants (RUN_MIN, LEAP_SEMITONES, _TURN_MAX,
+# _NEIGHBOUR_MAX), not by the music, so they carry no slice signal and are a CHARACTERISTIC of the
+# realise primitive, not a measurement. The mine ships `currency` ALONE (the one field that
+# separates slices); the realizer reads currency from the per-slice overlay and shape from HERE
+# (realizer.realize_recipe_load). Values track the run-grouping-corrected classifier diagnostics
+# (data/mined/*/figure_recipes.evidence.json, evidence.classifier_diagnostics); F.trill's reach
+# excludes the 0-semitone repeated-note bin the old mine shipped as a "trill" (#0293 Evidence 2).
 figures:
-  F.subject:    {realize: state_subject}                       # the drawn invariant cell
-  F.arpeggio:   {realize: broken_chord}                        # chord-tone arpeggiation
-  F.scale:      {realize: scale}                               # stepwise run
-  F.hold:       {realize: hold}                                # a sustained pedal tone
-  F.suspension: {realize: suspend}                             # a prepared 4-3 suspension
-  F.trill:      {realize: oscillate}                           # a written-out trill/neighbour
+  F.subject:    {realize: state_subject}                       # the drawn invariant cell (rhythm delegated)
+  F.arpeggio:   {realize: broken_chord, notes_per_run: [3, 4], contour: {arch: 62, up: 22, down: 16}}
+  F.scale:      {realize: scale, notes_per_run: [3, 5], direction: {down: 56, up: 44}}
+  F.hold:       {realize: hold, notes_per_run: [1, 2]}         # a sustained pedal tone
+  F.suspension: {realize: suspend}                             # a prepared 4-3 suspension (cadence engine)
+  F.trill:      {realize: oscillate, notes_per_run: [1, 6], axis_interval: {2: 52, 1: 48}}
 
 # span_bars = the device's characteristic length (data); R (not this) is the length knob (S1.2).
 # These eight are HAND-AUTHORED and shared by every device-schedule genre, and they are the

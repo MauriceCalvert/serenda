@@ -1,8 +1,5 @@
 {
  "F.arpeggio": {
-  "self_keep_recall": 1.0,
-  "self_keep_cells": 216,
-  "passes": true,
   "confusion": {
    "F.arpeggio": 39,
    "unclaimed": 21,
@@ -16,9 +13,6 @@
   }
  },
  "F.scale": {
-  "self_keep_recall": 1.0,
-  "self_keep_cells": 406,
-  "passes": true,
   "confusion": {
    "F.scale": 51,
    "unclaimed": 22,
@@ -32,9 +26,6 @@
   }
  },
  "F.trill": {
-  "self_keep_recall": 1.0,
-  "self_keep_cells": 118,
-  "passes": true,
   "confusion": {
    "F.trill": 39,
    "unclaimed": 38,
@@ -48,9 +39,6 @@
   }
  },
  "F.osc_axis": {
-  "self_keep_recall": 1.0,
-  "self_keep_cells": 203,
-  "passes": true,
   "confusion": {
    "F.osc_axis": 52,
    "unclaimed": 23,
@@ -64,9 +52,6 @@
   }
  },
  "V.turn": {
-  "self_keep_recall": 1.0,
-  "self_keep_cells": 33,
-  "passes": true,
   "confusion": {
    "V.turn": 35,
    "unclaimed": 29,
@@ -80,9 +65,6 @@
   }
  },
  "V.neighbour": {
-  "self_keep_recall": 1.0,
-  "self_keep_cells": 342,
-  "passes": true,
   "confusion": {
    "V.neighbour": 33,
    "unclaimed": 32,
@@ -96,9 +78,6 @@
   }
  },
  "F.hold": {
-  "self_keep_recall": 1.0,
-  "self_keep_cells": 150,
-  "passes": true,
   "confusion": {
    "unclaimed": 29,
    "F.hold": 24,
@@ -112,9 +91,6 @@
   }
  },
  "F.suspension": {
-  "self_keep_recall": 1.0,
-  "self_keep_cells": 24,
-  "passes": true,
   "confusion": {
    "unclaimed": 28,
    "V.neighbour": 19,
@@ -128,9 +104,6 @@
   }
  },
  "F.subject": {
-  "self_keep_recall": null,
-  "self_keep_cells": 0,
-  "passes": null,
   "confusion": {}
  },
  "_global": {

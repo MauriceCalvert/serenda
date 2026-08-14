@@ -49,19 +49,30 @@ grammar:
 
 ### figure-recipe (binds a figure to a Figure-ISA primitive + mined params)
 
-**Where the implementation puts these (2026-08-05).** The unified `grammar:` above is split across
-three files: `base_recipes.yaml` (shared, authored — the figure→primitive binding, the devices and
-the rules), `figure_recipes.yaml` (the mined DISTRIBUTIONS), and the per-slice
-`<slice>.yaml` (`meta` + `schedule` + `members`). The mined distributions are **per slice**, on the
-same argument `span_bars` won: a slice that has been figure-mined states a top-level `figures:`
-span in its own grammar file and that overlay wins **entire**; a slice that states none reads the
-shared `figure_recipes.yaml`, which is not an authored default but *another slice's* mine (the
-wtc_prelude workset). Mixing two slices' measurements inside one piece — whether per file or per
+**Honest-signal reduction (#0293, 2026-08-14).** As IMPLEMENTED, the overlay ships **`currency`
+alone** (plus the restated `evidence.currency_censored`) — the one field free of the classifier's
+shape predicate and the one that separates repertoires. The SHAPE fields (`contour`, `direction`,
+`axis_interval`, `notes_per_run`) are **authored in `base_recipes.yaml`**, shared, NOT mined:
+measured 10× apart in slice size two repertoires return the same numbers, so they are pinned by the
+classifier's constants (`RUN_MIN`/`LEAP_SEMITONES`/`_TURN_MAX`/`_NEIGHBOUR_MAX`) — a characteristic
+of the realise primitive, not a measurement. The classifier's shape diagnostics are reported under
+`evidence.classifier_diagnostics` for inspection, never as a distribution the realizer picks from.
+The schema example below keeps the shape keys to show their grammar; read them as authored-in-base,
+currency-in-overlay.
+
+**Where the implementation puts these (2026-08-05; #0293).** The unified `grammar:` above is split
+across three files: `base_recipes.yaml` (shared, authored — the figure→primitive binding AND the
+shape params, the devices and the rules), `figure_recipes.yaml` (the mined CURRENCY distribution),
+and the per-slice `<slice>.yaml` (`meta` + `schedule` + `members`). The mined currency is **per
+slice**, on the same argument `span_bars` won: a slice that has been figure-mined states a top-level
+`figures:` span in its own grammar file and that overlay wins **entire**; a slice that states none
+reads the shared `figure_recipes.yaml`, which is not an authored default but *another slice's* mine
+(the preludes workset). Mixing two slices' currency inside one piece — whether per file or per
 figure — is the deleted classifier's collision at a different grain, so the override is
 all-or-nothing rather than per-figure the way `span_bars` is per-device. `inventions` carries one;
-every prelude slice does not. Resolution: `device_schedule_vm_route._overlay_path`. Only the
-DISTRIBUTIONS move — `realize` stays single-sourced in `base_recipes.yaml`, and the loader asserts
-the two agree wherever both state it.
+every prelude slice does not. Resolution: `device_schedule_vm_route._overlay_path`. Only the mined
+CURRENCY moves — `realize` and the authored shape stay single-sourced in `base_recipes.yaml`, and the
+loader asserts the two agree wherever both state `realize`.
 ```yaml
 F.arpeggio:
   realize: broken_chord           # the primitive

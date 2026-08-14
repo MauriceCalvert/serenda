@@ -1,11 +1,14 @@
 """The enriched mined figure recipe (recipe_driven_realizer.md S4.2).
 
-`MinedFigureRecipe` carries the mined distributions ALONGSIDE the untouched
+`MinedFigureRecipe` carries the figure's realise params ALONGSIDE the untouched
 `device_schedule.recipe_types.FigureRecipe` (name, realize) -- one source of truth per path
-(P4). Every mined key the legacy `_figure` loader silently dropped -- currency, contour,
-direction, axis_interval, notes_per_run, evidence -- lives here, consumed by the realizer.
-All frozen (L022); the primitive-binding check is `realize_figure`'s job (A009: this module
-knows no dispatch table), so `__post_init__` validates only structure.
+(P4). The realizer-loader (`realize_recipe_load`) fills it from TWO sources after #0293: the
+mined `currency` (+ restated `currency_censored`) and provenance `evidence` come from the per-slice
+overlay; the SHAPE (notes_per_run, contour, direction, axis_interval) is AUTHORED in
+base_recipes.yaml -- pinned by the classifier's constants, it carries no slice signal, so it is a
+characteristic of the primitive, not a measurement. All frozen (L022); the primitive-binding check
+is `realize_figure`'s job (A009: this module knows no dispatch table), so `__post_init__` validates
+only structure.
 """
 from __future__ import annotations
 

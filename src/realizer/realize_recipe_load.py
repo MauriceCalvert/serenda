@@ -1,12 +1,15 @@
 """Load + merge the figure recipes (recipe_driven_realizer.md S4.3).
 
-`base_recipes.yaml` owns the figure->primitive binding (and the device/rule vocabulary the
-realizer does not read); `figure_recipes.yaml` is the mined OVERLAY (currency / contour /
-direction / axis_interval / notes_per_run). This loader merges them into
-`dict[str, MinedFigureRecipe]`: for each figure the mine overlays the base by name, and `realize`
-MUST agree between base and mine (assert). A figure the base declares but the mine omits gets a
-param-less recipe (never a silent drop). Defensive throughout: faulty YAML fails loud (L021).
-Keys are canonicalised sorted at load (make_dist), so YAML order never reaches the selector.
+`base_recipes.yaml` owns the figure->primitive binding AND the authored SHAPE params (notes_per_run,
+contour, direction, axis_interval) -- pinned by the classifier's constants, they carry no slice
+signal, so they are authored once and shared, not mined (#0293). `figure_recipes.yaml` (per slice)
+is the mined OVERLAY, and after #0293 it ships `currency` ALONE (the one field that separates
+slices) plus the restated `evidence.currency_censored`. This loader merges them into
+`dict[str, MinedFigureRecipe]`: SHAPE + realize come from base, the currency distributions and the
+provenance counts come from the mine, and `realize` MUST agree wherever both declare it (assert). A
+figure the base declares but the mine omits gets its authored shape with no currency (never a silent
+drop). Defensive throughout: faulty YAML fails loud (L021). Keys are canonicalised sorted at load
+(make_dist), so YAML order never reaches the selector.
 """
 from __future__ import annotations
 
@@ -53,22 +56,38 @@ def _evidence(raw: dict) -> RecipeEvidence:
     )
 
 
-def _build(name: str, realize: str, raw: "dict | None") -> MinedFigureRecipe:
-    """One MinedFigureRecipe: a param-less carrier when the mine omits the figure, else the full
-    overlay (censored durations read from the nested `evidence.currency_censored`, S4.2)."""
-    if raw is None:
+def _shape(base_raw: "dict | None") -> "tuple[tuple[int, int], Dist | None, Dist | None, Dist | None]":
+    """The AUTHORED shape from base_recipes: (notes_per_run, contour, direction, axis_interval).
+
+    A figure with no authored shape (state_subject / suspend, or a figure base does not declare)
+    gets (0, 0) / None -- legitimate: those primitives never reach a run-length or axis resolver
+    (resolve_run_len / resolve_axis assert loud if one ever does)."""
+    if base_raw is None:
+        return (0, 0), None, None, None
+    npr = base_raw.get("notes_per_run", [0, 0])
+    return ((int(npr[0]), int(npr[1])), _dist(base_raw.get("contour")),
+            _dist(base_raw.get("direction")), _dist(base_raw.get("axis_interval")))
+
+
+def _build(name: str, realize: str, base_raw: "dict | None",
+           mined_raw: "dict | None") -> MinedFigureRecipe:
+    """One MinedFigureRecipe: authored SHAPE from base, mined CURRENCY + provenance from the mine.
+
+    A figure the mine omits keeps its authored shape with no currency (never a silent drop); the
+    censored durations read from the nested `evidence.currency_censored` (S4.2, #0293)."""
+    notes_per_run, contour, direction, axis_interval = _shape(base_raw)
+    if mined_raw is None:
         return MinedFigureRecipe(
-            name=name, realize=realize, notes_per_run=(0, 0), currency=None,
-            currency_censored=None, contour=None, direction=None, axis_interval=None,
-            evidence=_ZERO_EVIDENCE,
+            name=name, realize=realize, notes_per_run=notes_per_run, currency=None,
+            currency_censored=None, contour=contour, direction=direction,
+            axis_interval=axis_interval, evidence=_ZERO_EVIDENCE,
         )
-    npr = raw.get("notes_per_run", [0, 0])
-    censored = raw.get("evidence", {}).get("currency_censored")
+    censored = mined_raw.get("evidence", {}).get("currency_censored")
     return MinedFigureRecipe(
-        name=name, realize=realize, notes_per_run=(int(npr[0]), int(npr[1])),
-        currency=_dist(raw.get("currency")), currency_censored=_dist(censored),
-        contour=_dist(raw.get("contour")), direction=_dist(raw.get("direction")),
-        axis_interval=_dist(raw.get("axis_interval")), evidence=_evidence(raw),
+        name=name, realize=realize, notes_per_run=notes_per_run,
+        currency=_dist(mined_raw.get("currency")), currency_censored=_dist(censored),
+        contour=contour, direction=direction, axis_interval=axis_interval,
+        evidence=_evidence(mined_raw),
     )
 
 
@@ -91,4 +110,4 @@ def load_recipes(*, base_path: Path, mined_path: Path) -> dict[str, MinedFigureR
     base = _load_figures(base_path)
     mined = _load_figures(mined_path)
     names = sorted(set(base) | set(mined))
-    return {n: _build(n, _realize_of(n, base, mined), mined.get(n)) for n in names}
+    return {n: _build(n, _realize_of(n, base, mined), base.get(n), mined.get(n)) for n in names}

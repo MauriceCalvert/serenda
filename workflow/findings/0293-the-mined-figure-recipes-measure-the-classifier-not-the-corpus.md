@@ -2,7 +2,7 @@
 id: 0293
 slug: the-mined-figure-recipes-measure-the-classifier-not-the-corpus
 severity: high
-disposition: open
+disposition: implemented
 scope: src/analysis/device/figure_shapes.py, src/analysis/device/figure_shapes_osc.py, src/analysis/device/figure_mine.py, src/analysis/device/figure_gates.py
 rules: [E007, D010, L021]
 blocked_by: []
@@ -213,3 +213,86 @@ meanings still need the same currency-only correction).
 to a currency-only overlay, plus `tests/device_schedule_figure_overlay_test.py` which today asserts
 the old top-level `contour`/`direction`/`axis_interval` fields. The committed yaml overlays are
 UNCHANGED by this session, so those consumers stay green until the re-mine lands.
+
+## 2026-08-14 re-mine + consumer adaptation
+
+Both pending items done; audition clean; `disposition: implemented`.
+
+**Re-mine.** `tools/analysis/analyse.py` is NOT the re-mine tool: it runs DETECT over the raw slice
+with no barrable filter and dies on the first unbarred movement (`preludes` carries movement 368,
+metre-less). The full engine (`tools/analysis/analysis_engine.py`) is correct -- phase 2 drops the
+unbarred, phase 9 writes the decorated `.txt` set, phase 11 mines the recipe. Run from the worktree
+so the #0293 code is used, BLAS-capped:
+
+```
+analysis_engine.py --name preludes   --genre prelude --max-actuators 4 --db <main>/corpus/canonical.db
+analysis_engine.py --name inventions --genre invention                --db <main>/corpus/canonical.db
+```
+
+-> `data/mined/{preludes,inventions}/figure_recipes.yaml` (+ `.evidence.json`), both ENGINE GREEN,
+coverage 100%. The other phases are deterministic re-derivations from unchanged code, so the churn
+outside the figure files is the re-run's timings (`run.json`) and the classify-affected
+`detected_raw.json`; the live `data/grammars/` are untouched by the engine (phase 10 writes only
+into `data/mined/<slice>/grammars/`).
+
+**New overlay structure (currency-only).** Each figure now carries `realize`, `n`, `currency` (only
+the three figuration figures classify gates on `denom>=8`: arpeggio/scale/osc_axis), and
+`evidence: {chordtone_pct, classifier_diagnostics, currency_censored?}`. No top-level
+`contour`/`direction`/`axis_interval`/`notes_per_run`; no `self_keep`/`passes`. The
+run-grouping fix shows in the DIAGNOSTICS (preludes `F.arpeggio` runs 2850->2310, `notes_per_run`
+diagnostic `[2,4]->[3,4]` -- the sub-`RUN_MIN` p25 is gone; contour arch 50->63). `currency` is
+UNCHANGED by the fix (a run's `rhy_denom` survives fragment-merging), which is the finding's positive
+result standing up. The promoted `F.arpeggio` block, preludes:
+`{realize: broken_chord, n: {cells: 1985, pieces: 93, runs: 2310, notes: 8994, maj: 45, min: 48}, currency: {16: 47, 8: 41, 32: 12}, evidence: {chordtone_pct: 100}}`.
+
+**Consumer adaptation (fix at source, NOT re-adding shape to the overlay).** The shape fields
+genuinely reach two resolvers (`resolve_run_len` reads `notes_per_run`; `resolve_axis` asserts
+`axis_interval`), so they are the "consumer genuinely needs a shape field" case. Resolved by the
+sanctioned route -- authored/base default, never invented, never re-shipped in the overlay:
+
+- `data/grammars/device_schedule/base_recipes.yaml`: the figure `figures:` entries gain AUTHORED
+  shape -- `notes_per_run` + `contour` (arpeggio) / `direction` (scale) / `axis_interval` (trill).
+  Justified by Evidence 4: measured 10x apart in size two slices return the same shape, so it is a
+  characteristic of the realise primitive, not a slice measurement. Values track the run-grouping-
+  corrected diagnostics; `F.trill.axis_interval` is `{2: 52, 1: 48}` -- the 0-semitone repeated-note
+  bin (Evidence 2) is excluded. `grammar_recipes.parse_figure` reads only `realize` and ignores the
+  extra keys, so the device-schedule parser is unaffected; only `realize_recipe_load` reads them.
+- `src/realizer/realize_recipe_load.py` (`_build`, `_shape`, `load_recipes`): SHAPE + `realize` now
+  come from base, `currency`/`currency_censored`/`evidence` from the per-slice mine. The
+  `MinedFigureRecipe` model is UNCHANGED (it still carries every field; only the source moved), so
+  the resolvers (`realize_resolve`, `realize_osc_axis`) need no edit -- they read recipe fields
+  agnostic to origin. `realize_recipe.py` docstring updated (doc drift).
+- `src/realizer/realize_resolve.py` (`resolve_run_len`): added a defensive assert that a note-maker
+  never reaches it with `notes_per_run == (0,0)` -- converts a silent empty run into a loud
+  "author a `notes_per_run` in base_recipes" throw (state_subject/suspend delegate and never reach).
+- `data/grammars/device_schedule/figure_recipes.yaml` (shared/preludes) + `inventions.yaml`
+  `figures:` span promoted currency-only; the `meta: {slice, genre}` attribution stamp (#0292 gate)
+  preserved.
+- `tests/device_schedule_figure_overlay_test.py` + `tests/realizer_recipe_load_test.py` updated to
+  the base-shape/mine-currency split; a new `check_promoted_overlays_ship_currency_only` guards the
+  #0293 invariant (an overlay re-shipping a top-level shape key fails loud). 27 passed.
+
+**Compose before/after (prelude+invention x {C,G,D} x {1000,2000}, `--mechanical --no-pdf`).** All 12
+composes GREEN both sides. Per-piece bar/note/error counts IDENTICAL; fault classes IDENTICAL
+(`chord_not_stated` 109, `unrooted_arrival` 12 -- both pre-existing, the VM instrument and the
+harmonic-plan fault, neither introduced here); zero warnings; NO new fault class. The `.note` files
+are BYTE-IDENTICAL before/after. Root cause of byte-identity, verified in the realizer: the
+device-schedule surface is spun-dominated (`spun_dialogue`/`parallel`/`gesture` via `state_subject`,
+which delegates rhythm and touches no shape field); the lone per-run realizer reached is
+`broken_chord` on the ~1 pedal span, and it sweeps a BAR-CONTINUOUS climb indexed by
+`notes_before + k`, so `notes_per_run` only SEGMENTS a continuous pitch sequence and is inert on the
+total bar; `contour` arch/up both resolve to ascending; `F.trill` at D.close is rendered by the
+CADENCE engine, not `realize_osc_axis`, so its `axis_interval` never reached the surface. The removed
+fields were carrying no signal to the engine -- exactly the finding's thesis -- so the honest-signal
+reduction is byte-neutral on the composed music while the currency (the real signal) is preserved.
+
+**Bob (isolated, `prelude_C_2000`).** Competent, purposeful figuration: a perpetual-motion semiquaver
+bariolage treble over a stepwise-descending quarter-note bass, a fortspinnung ascent, and a clean
+note-value-decelerated 6-5-4-3-2-1 close to the tonic. No inertness, chatter, or audible parallels in
+the sampled span. Not a masterpiece (square harmonic rhythm) but idiomatic and cadentially coherent.
+Byte-identical to the previously-approved surface -> undegraded.
+
+**Latent (documented, not a regression):** `F.osc_axis`/`V.turn`/`V.neighbour` remain mine-only
+figures (no device expands them, so no resolver reaches them). A future bariolage genre scheduling
+`osc_axis` would need its shape authored in `base_recipes.yaml`; until then `resolve_run_len`'s new
+assert makes the absence loud rather than a silent empty run.

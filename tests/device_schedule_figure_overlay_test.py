@@ -49,8 +49,9 @@ def check_unknown_slice_is_rejected():
 def check_both_overlays_load_and_disagree():
     """Both ends merge with base_recipes into real recipes, and the inventions mine differs from
     the shared prelude mine -- if these ever agreed, the per-slice split would be measuring
-    nothing. F.scale currency is the cleanest divergence: 16ths dominate an invention's running
-    line far harder (84) than the prelude workset's (73), and the inventions mine saw no 32nds."""
+    nothing. After #0293 `currency` is the ONLY per-slice field, so it is the ONLY place a
+    disagreement can live: 16ths dominate an invention's running line far harder (84) than the
+    prelude workset's (66), and the inventions mine saw no 32nds."""
     inventions = _mined_recipes(schedule_type="inventions", genre="invention", borrowed=False)
     preludes = _mined_recipes(schedule_type="preludes", genre="prelude", borrowed=False)
     assert dict(inventions["F.scale"].currency.pairs) == {8: 16, 16: 84}
@@ -58,13 +59,35 @@ def check_both_overlays_load_and_disagree():
     assert inventions["F.scale"].realize == preludes["F.scale"].realize == "scale", (
         "the figure -> primitive binding is base_recipes', shared; only the mined "
         "DISTRIBUTIONS are per slice")
+    # The SHAPE is authored in base_recipes (#0293), so it must be IDENTICAL across slices --
+    # the inverse guard: if it ever diverged, an overlay would have re-shipped a shape field.
+    assert inventions["F.scale"].notes_per_run == preludes["F.scale"].notes_per_run == (3, 5)
+    assert (dict(inventions["F.arpeggio"].contour.pairs)
+            == dict(preludes["F.arpeggio"].contour.pairs))
+
+
+def check_promoted_overlays_ship_currency_only():
+    """The #0293 honest-signal invariant on the PROMOTED data: an overlay ships `currency` (and its
+    restated `currency_censored`) but NEVER a top-level shape field. Shape is authored in
+    base_recipes.yaml, shared; a shape key re-appearing in an overlay is the classifier artefact
+    creeping back in dressed as a mined distribution. Must-reject fixtures inline below."""
+    shape_keys: frozenset[str] = frozenset(
+        {"notes_per_run", "contour", "direction", "axis_interval"})
+    for path in (_FIGURE_RECIPES_PATH, _INVENTIONS):
+        figures = yaml.safe_load(path.read_text(encoding="utf-8"))["figures"]
+        for name, raw in figures.items():
+            leaked = shape_keys & set(raw)
+            assert not leaked, f"{path.name}: figure {name} re-ships shape {sorted(leaked)} (#0293)"
+    # Falsification: a figure carrying a top-level shape key MUST trip the guard.
+    assert shape_keys & set({"realize": "scale", "notes_per_run": [3, 5]})
 
 
 def check_every_mined_weight_is_selectable():
-    """Every weight the mine emits must be a weight the realizer can pick. A zero-weight bin
-    (a category observed but under the 100-slot spread's resolution) is dropped at source in
-    `analysis.device.figure_measure.pct`; Dist asserts 1..100, so a stale zero would fail the
-    load above rather than sit dead in the vocabulary. Guards the promoted data, not the code."""
+    """Every weight a recipe carries must be a weight the realizer can pick. A zero-weight currency
+    bin is dropped at source in `analysis.device.figure_measure.pct`; Dist asserts 1..100, so a
+    stale zero would fail the load rather than sit dead in the vocabulary. Currency comes from the
+    overlay, the shape dists (contour/direction/axis_interval) from base_recipes -- both are
+    guarded here. Guards the promoted data, not the code."""
     for slice_name, genre in (("inventions", "invention"), ("preludes", "prelude")):
         recipes = _mined_recipes(schedule_type=slice_name, genre=genre, borrowed=False)
         for name, recipe in recipes.items():

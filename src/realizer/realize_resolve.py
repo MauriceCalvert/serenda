@@ -58,6 +58,12 @@ def resolve_currency(*, ctx: RealizeCtx) -> int:
 def resolve_run_len(*, ctx: RealizeCtx) -> int:
     """The run's note count -- a deterministic sweep across the inclusive [lo, hi] band (S6.3)."""
     lo, hi = ctx.recipe.notes_per_run
+    assert (lo, hi) != (0, 0), (
+        f"figure {ctx.recipe.name!r} ({ctx.recipe.realize}) reached a note-maker with no authored "
+        f"run length: notes_per_run is (0, 0). Shape is authored in base_recipes.yaml (#0293) -- add "
+        f"a notes_per_run to figure {ctx.recipe.name!r} there (state_subject/suspend delegate and "
+        f"never reach here, so a (0, 0) here is a missing authored band, not a legal empty run)."
+    )
     span = hi - lo + 1
     return lo + ctx.locus.stream_index(kind=KIND_RUNLEN, ordinal=ctx.run_ordinal0) % span
 

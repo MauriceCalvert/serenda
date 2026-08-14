@@ -66,9 +66,11 @@ position. This is a design defect against **A003** (rules-are-data), **A002** (o
 ### 2.1 Goal
 
 A from-scratch, deterministic **figuration realizer** that makes the note surface a function of the
-mined grammar. A `FigurationSpec` span + the mined `MinedFigureRecipe` for its figure(s) + the
+mined grammar. A `FigurationSpec` span + the `MinedFigureRecipe` for its figure(s) + the
 `HarmonicGrid` + the span's **position** deterministically produce the `list[Note]` for that span —
-every note value, contour, run length, and oscillation reach drawn from the mined distributions,
+every note value drawn from the mined **`currency`**, and contour / run length / oscillation reach
+from the **authored** shape (`base_recipes.yaml`; #0293 reduced the overlay to currency alone,
+because the shape fields are pinned by the classifier's constants and carry no slice signal — §4.3),
 every pitch computed by explicit octave (L025). Same seed produces byte-identical output; the
 aggregate statistics of the surface re-mine to the grammar it was told to emit (the round-trip).
 
@@ -105,8 +107,8 @@ Each parked item carries an escalation reference.
   oscillate family, so a within-run arch arpeggio (which revisits a chord tone two positions later
   at its turn) re-DETECTs as `F.osc_axis`. This is the exact source of `F.arpeggio`'s 0.58 corpus
   recall (the "Alberti/murmur split"). The realizer therefore lays **monotonic** broken-chord runs
-  (osc-clean by construction) and reproduces the mined `contour {arch:53,...}` as a **phrase-level
-  envelope** (the run register rises then falls across bars), a deliberate divergence from literal
+  (osc-clean by construction) and reproduces the authored `contour {arch:62,...}` (base_recipes.yaml,
+  #0293) as a **phrase-level envelope** (the run register rises then falls across bars), a deliberate divergence from literal
   per-run arch. Escalation: §5.1; the ear judges the envelope (E003).
 
 - **`F.suspension` and cadence-`oscillate` mined params have no v1 consumer.** `suspend`/`oscillate`
@@ -304,13 +306,15 @@ class MinedFigureRecipe:
 def load_recipes(*, base_path: Path, mined_path: Path) -> dict[str, MinedFigureRecipe]: ...
 ```
 
-Merge policy (defensive; assume faulty YAML): **devices and rules stay from `base_recipes.yaml`**
-(the mine ships only a `figures:` section). For each figure: the `MinedFigureRecipe` **overlays** the
-base figure by name; `realize` **must agree** between base and mine (assert, with a fix message). A
-figure the schedule uses but the mine omits gets a **param-less `MinedFigureRecipe`** (`currency=None`,
-`note_denoms` falls to `currency_censored`, else the primitive's legacy-family default) — never a
-silent drop. Keys are canonicalised sorted at load so YAML/dict insertion order never reaches the
-selector.
+Merge policy (defensive; assume faulty YAML; #0293): **devices and rules stay from
+`base_recipes.yaml`** (the mine ships only a `figures:` section), and so does the AUTHORED SHAPE —
+`notes_per_run`, `contour`, `direction`, `axis_interval` come from the base figure, the mined
+**`currency`** (+ `currency_censored`, `evidence`) from the overlay. For each figure: `realize`
+**must agree** between base and mine (assert, with a fix message). A figure the base declares but the
+mine omits keeps its authored shape with **no currency** (`currency=None`, `note_denoms` falls to
+`currency_censored`) — never a silent drop; a figure neither shapes gets `(0,0)`/`None`, which
+`resolve_run_len`/`resolve_axis` reject loud if a note-maker ever reaches them. Keys are
+canonicalised sorted at load so YAML/dict insertion order never reaches the selector.
 
 **`mined_path` is per SLICE (2026-08-05).** The loader is unchanged — it still reads a `figures:`
 span from whatever file it is handed — but WHICH file that is now follows the composing slice:
@@ -508,8 +512,8 @@ span's runs of this figure — finite-exact (§6.1).
 
 ### 5.1 `broken_chord`  (F.arpeggio)
 
-- **Mined params:** `currency {16:59, 8:23, 32:18}` (FREE), `contour {arch:53, up:37, down:10}`
-  (FREE), `notes_per_run [3,4]`; `chordtone_pct 100` (evidence).
+- **Params:** `currency {16:47, 8:41, 32:12}` MINED (overlay); `contour {arch:62, up:22, down:16}`
+  and `notes_per_run [3,4]` AUTHORED (`base_recipes.yaml`, #0293); `chordtone_pct 100` (evidence).
 - **Emission rule (osc-clean, monotonic — §2.3):** per run resolve `N` (run len), `denom` (grain),
   and the run's **register level**. Build the slot's chord-tone diatonic **ladder** (`realize_ladder`
   from `slot.chord_pcs` around `base_pos`, spanning >=2 octaves). Lay `N` chord tones as a
@@ -517,7 +521,7 @@ span's runs of this figure — finite-exact (§6.1).
   ladder top/bottom, reset by a **full octave** to the same chord degree (the octave reset is what
   keeps `toks[i] != toks[i+2]`, so the whole bar stays osc-clean and re-DETECTs as one long
   `F.arpeggio`). Adjacent chord tones are a third/fifth/octave apart (`|delta| >= LEAP_SEMITONES`).
-  The mined **`contour`** sets the run's **register direction and the phrase envelope**: `up` =
+  The authored **`contour`** (base_recipes.yaml, #0293) sets the run's **register direction and the phrase envelope**: `up` =
   ascending sweeps, `down` = descending, `arch` = the run register rises to a phrase peak (peak bar
   index `= floor(span_bars/2)`) then falls — each run individually monotonic. `assert_run_realizes`
   enforces `osc_mask(bar_notes)` all-False (no arch-turnaround leak).
@@ -529,8 +533,8 @@ span's runs of this figure — finite-exact (§6.1).
 
 ### 5.2 `scale`  (F.scale)
 
-- **Mined params:** `currency {16:73, 8:17, 32:10}` (FREE), `direction {down:58, up:42}` (FREE),
-  `notes_per_run [3,6]`; `chordtone_pct 47` (evidence).
+- **Params:** `currency {16:66, 8:23, 32:11}` MINED (overlay); `direction {down:56, up:44}` and
+  `notes_per_run [3,5]` AUTHORED (`base_recipes.yaml`, #0293); `chordtone_pct 49` (evidence).
 - **Emission rule:** per run resolve `N`, `denom`, `sign = direction.pick`. Lay `N` consecutive
   diatonic positions stepping by `sign` (`|delta| <= STEP_SEMITONES`), pitches via `pos_midi`
   (L025). The run's **first note is a chord tone** (or step-approached from the prior run's last
@@ -539,9 +543,10 @@ span's runs of this figure — finite-exact (§6.1).
 
 ### 5.3 `oscillate`  (F.osc_axis, V.neighbour, V.turn, F.trill) — split into two modules
 
-- **Mined params:** `axis_interval` (FREE, keys = **SEMITONES**): `osc_axis {5:45,9:28,3:15,7:12}`,
-  `trill {2:55,1:45}`, `neighbour {1:51,2:49}`, `turn {2:100}`. `currency` FREE for `osc_axis
-  {16:79,32:12,8:9}`; **censored** for the narrow subfamily.
+- **Params:** `axis_interval` AUTHORED (`base_recipes.yaml`, #0293; keys = **SEMITONES**):
+  `osc_axis {3:43,4:23,5:21,7:13}`, `trill {2:52,1:48}` (the 0-semitone repeated-note bin excluded),
+  `neighbour {2:55,1:45}`, `turn {2:100}`. `currency` MINED for `osc_axis`; **censored** for the
+  narrow subfamily (trill/turn/neighbour).
 - **`realize_osc_axis.py` (reach 3..9 st = broken third / bariolage — diatonic, v1-eligible):** a
   fixed axis chord tone alternates with an **off-axis chord tone** a third/fifth away (`axis_interval`
   resolves the reach); the axis recurs on alternate onsets (so `osc_mask` claims it -> DETECT
@@ -557,8 +562,8 @@ span's runs of this figure — finite-exact (§6.1).
 
 ### 5.4 `hold`  (F.hold) — the holder/frame line
 
-- **Mined params:** `notes_per_run [1,2]`, `currency_censored {4:45, 2:38, 1:17}` (denom <=
-  `FRAME_DENOM`); `chordtone_pct 89` (evidence).
+- **Params:** `notes_per_run [1,2]` AUTHORED (`base_recipes.yaml`, #0293); `currency_censored
+  {4:78, 2:19, 1:3}` MINED (denom <= `FRAME_DENOM`); `chordtone_pct 87` (evidence).
 - **Emission rule:** 1-2 chord tones per bar at value `1/denom` (`denom in {4,2,1}`), sustained —
   the **frame** `R.roleBraid` reads (runner runs, this holds). Voice-agnostic (D011): register is
   set by `RealizeRoles`, not by the primitive. This is the default `build_companion(kind='support')`.
