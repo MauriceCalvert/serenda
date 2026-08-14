@@ -120,8 +120,16 @@ def _first_parallel_free(
     the figure. The check is the checker's OWN authority (find_pair_parallels), which walks EVERY
     common offset -- including the intervening 16ths where the peer sustains over the moving figure
     -- so no parallel the checker would flag can slip through (the leak the hand-rolled attack-
-    sampled veto could not see). Falls back to the best-ranked position if every candidate parallels
-    (rare; the checker then logs it and generation continues, D012/D015).
+    sampled veto could not see).
+
+    There is no fallback (#0278). Returning the best-ranked position when every candidate parallels
+    was an illegal degrade (L021 "fallback is a sin", D008/D010): it emitted a note this function had
+    just PROVED makes a parallel perfect and deferred the fault to the checker. The candidate
+    generators (``spun_peer._ranked_peer_positions`` widened to the whole register band,
+    ``spun_support._ranked_support_positions`` searching every chord-tone octave) now offer a set the
+    D013 veto cannot exhaust in any real bar, so the first parallel-free choice is always a real one.
+    If none exists the bar is genuinely infeasible and this HARD-STOPS (assert) with an actionable
+    message rather than emitting a known parallel.
 
     ``seed_objs`` is the PREVIOUS bar's (or span's) closing second-voice notes, and *fig_objs* is
     seeded with the matching figure tail by the caller, so the detector is shown the vertical pair
@@ -133,4 +141,9 @@ def _first_parallel_free(
         cand = Note(pitch=pos_midi(pos), onset=onset, duration=dur, voice=_PEER_V, degree=0)
         if len(find_pair_parallels(fig_objs, prev_objs + [cand], _FIG_V, _PEER_V)) <= base:
             return pos
-    return ranked[0]
+    assert False, (
+        f"every one of the {len(ranked)} ranked second-voice candidates adds a D013 parallel "
+        f"perfect against the figure at onset {onset}: the bar has no parallel-free choice on the "
+        f"voice's own side, so it is genuinely infeasible. Widen the candidate generator "
+        f"(spun_peer._ranked_peer_positions band / spun_support._ranked_support_positions octaves) "
+        f"or re-seat the bar -- never emit a note already proved to parallel (L021, #0278).")

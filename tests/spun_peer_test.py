@@ -267,3 +267,57 @@ def check_first_parallel_free_rejects_a_paralleling_candidate():
     pos = _first_parallel_free(ranked=[72, 69], onset=Fraction(1, 8), dur=Fraction(1, 16),
                                prev_notes=prev, fig_objs=fig, pos_midi=lambda p: p)
     assert pos == 69, "must reject the paralleling C5 (72) for the safe A4 (69)"
+
+
+# --- #0278: no illegal fallback -- the candidate set is widened, and an empty one HARD-STOPS ---
+
+def check_first_parallel_free_hard_stops_instead_of_emitting_a_known_parallel():
+    """The #0278 root cause, refused at the draw. When EVERY ranked candidate adds a D013 parallel,
+    `_first_parallel_free` used to `return ranked[0]` -- emitting a note it had just PROVED makes a
+    parallel perfect and deferring the fault to the checker (L021 "fallback is a sin", D008/D010).
+
+    Falsifiable: the figure rises 60 -> 62 while the peer sustains its octave-below 48, and the ONLY
+    ranked candidate is 50 -- the parallel octave. The illegal fallback returned 50; the fix raises,
+    because a bar with no parallel-free choice is genuinely infeasible and must never emit one."""
+    fig = [Note(pitch=60, onset=Fraction(0), duration=Fraction(1), voice=0, degree=0),
+           Note(pitch=62, onset=Fraction(1), duration=Fraction(1), voice=0, degree=0)]
+    prev = [(Fraction(0), Fraction(1), 48, 1)]                     # peer an octave below the figure
+    import pytest
+    with pytest.raises(AssertionError):
+        _first_parallel_free(ranked=[50], onset=Fraction(1), dur=Fraction(1),
+                             prev_notes=prev, fig_objs=fig, pos_midi=lambda p: p)
+
+
+def check_first_parallel_free_reaches_a_free_candidate_beyond_the_near_window():
+    """The other half of the #0278 fix: because the candidate set is widened, a parallel-free choice
+    outside the old near window is FOUND rather than the set emptying. Here 50 is the parallel octave
+    (rejected) and 51 is free -- `_first_parallel_free` returns 51, never the parallel."""
+    fig = [Note(pitch=60, onset=Fraction(0), duration=Fraction(1), voice=0, degree=0),
+           Note(pitch=62, onset=Fraction(1), duration=Fraction(1), voice=0, degree=0)]
+    prev = [(Fraction(0), Fraction(1), 48, 1)]
+    pos = _first_parallel_free(ranked=[50, 51], onset=Fraction(1), dur=Fraction(1),
+                               prev_notes=prev, fig_objs=fig, pos_midi=lambda p: p)
+    assert pos == 51, "must skip the parallel octave (50) and take the free 51"
+
+
+def check_peer_candidates_span_the_whole_band_not_just_a_sixth_of_prev():
+    """The #0278 widening at its source: `_ranked_peer_positions` no longer HARD-caps candidates to a
+    6th (`_PEER_MAX_STEP`) of the previous note -- it generates the whole register band (`_PEER_BAND`,
+    an octave either side of the seat) so `_first_parallel_free`'s set cannot empty, with the near-a-
+    6th window kept as a ranked TIER (near candidates first).
+
+    Falsifiable: the old hard window capped every candidate at `_PEER_MAX_STEP` from prev; with the
+    figure high and still and a wide compass, the returned set must now reach a full `_PEER_BAND` from
+    the seat, and its leading candidates must all be within the near tier."""
+    from realizer.spun_peer import _ranked_peer_positions, _PEER_MAX_STEP, _PEER_BAND
+    ranked = _ranked_peer_positions(
+        fig_midi=_pm(20), clear_midi=_pm(20), base_pos=0, fig_is_upper=True,
+        prev_pos=0, fig_dir=0, is_strong=True, is_downbeat=False,
+        inst_low=0, inst_high=127, pos_midi=_pm)
+    steps = [abs(p - 0) for p in ranked]
+    assert max(steps) > _PEER_MAX_STEP, (
+        f"the band must reach beyond the old {_PEER_MAX_STEP}-step window; got max step {max(steps)}")
+    assert max(steps) <= _PEER_BAND, (
+        f"but never past the register band {_PEER_BAND}; got max step {max(steps)}")
+    assert steps[0] <= _PEER_MAX_STEP, (
+        f"the near tier must rank first (leading candidate within a 6th of prev); got step {steps[0]}")

@@ -31,8 +31,13 @@ from realizer.spun_vertical import (
 )
 from theory.metre import is_strong_beat_onset
 
-# The peer counter-line moves at most a 6th (5 diatonic steps) per onset, so it steps/
-# arpeggiates within a register band instead of leaping octaves between chord tones.
+# The peer counter-line PREFERS to move at most a 6th (5 diatonic steps) per onset, so it steps/
+# arpeggiates instead of leaping octaves between chord tones. Since #0278 it is a RANKED near-tier,
+# not a hard window: candidates within a 6th of the previous note sort FIRST and are chosen exactly
+# as before whenever one is parallel-free, but when EVERY near candidate would add a D013 parallel
+# the ranking falls through to the wider register band (`_PEER_BAND`) instead of emitting the
+# parallel -- a wider leap is a lesser fault than a parallel perfect, and it is what keeps
+# `spun_vertical._first_parallel_free`'s candidate set from emptying (the illegal fallback #0278).
 _PEER_MAX_STEP: int = 5
 # The peer stays within an octave of its register SEAT (base_pos), so it cannot drift into
 # the deep bass following a long descending sequence -- which would leap at the next phase
@@ -282,10 +287,14 @@ def _ranked_peer_positions(
     term is scoped WITHIN the bar (``spin_bar_peer`` restarts it), so no cross-bar state is
     threaded and the first onset of each bar keeps its free choice."""
     prev: int = prev_pos if prev_pos is not None else base_pos
+    # Generate the WHOLE register band (`_PEER_BAND`, an octave either side of the seat), not just a
+    # 6th of the previous note (#0278). The near-a-6th preference is a ranked tier below (`step`/
+    # `tier`), so the near candidates are still chosen first; the wider band positions are the tail
+    # `_first_parallel_free` walks onto only when every near candidate would add a D013 parallel,
+    # which is what stops its candidate set from emptying. `_PEER_BAND` stays the hard register
+    # bound -- the deep-bass drift it prevents is a register fault, not a lesser one.
     cands: list[tuple[int, int]] = []
-    for pos in range(prev - _PEER_MAX_STEP, prev + _PEER_MAX_STEP + 1):
-        if abs(pos - base_pos) > _PEER_BAND:      # stay near the register seat, no deep drift
-            continue
+    for pos in range(base_pos - _PEER_BAND, base_pos + _PEER_BAND + 1):
         m: int = pos_midi(pos)
         if m < inst_low or m > inst_high:
             continue
@@ -295,7 +304,7 @@ def _ranked_peer_positions(
         if m % 12 in raised_pcs:  # lawcheck: L028 m % 12 reduces a MIDI note to its pitch class
             continue
         cands.append((pos, _consonance_rank(fig_midi - m)))
-    if not cands:                       # window fully blocked -- fall back to the seat
+    if not cands:                       # band fully off-side/out-of-compass -- fall back to the seat
         cands = [(base_pos, _consonance_rank(fig_midi - pos_midi(base_pos)))]
 
     def peer_dir(pos: int) -> int:
@@ -308,6 +317,12 @@ def _ranked_peer_positions(
     def key(ps: tuple[int, int]) -> tuple:
         pos, cons = ps
         step: int = abs(pos - prev)
+        # The near-a-6th window is a TIER, ranked ahead of everything, so the candidates the old
+        # hard window admitted sort first and are chosen byte-for-byte as before whenever one is
+        # parallel-free; the wider band (`_PEER_MAX_STEP < step <= _PEER_BAND`) is reached only when
+        # every near candidate parallels (#0278). It is the OUTERMOST key precisely so widening the
+        # band never changes a near choice -- it only appends a fallback tail.
+        tier: int = 0 if step <= _PEER_MAX_STEP else 1
         contrary: int = 0 if (fig_dir != 0 and peer_dir(pos) == -fig_dir) else 1
         root: int = 0 if (pos - base_pos) % 7 == 0 else 1
         # Clear of the figure's bar EXTREME by the ruled gap, not merely above/below it (#0264).
@@ -329,14 +344,14 @@ def _ranked_peer_positions(
             # travelling line must not be able to pull the bass off it. The line term owns the
             # rest of the bar instead.
             seat: int = abs(pos - base_pos)
-            return (cons, clear, root, seat, step, contrary)   # the functional bass: ROOT, in register
+            return (tier, cons, clear, root, seat, step, contrary)  # functional bass: ROOT, in register
         # Continue the peer's OWN line before minimising the interval: a reversal back onto the
         # note just left is what the old key preferred, and it is the two-pitch metronome.
         persist: int = 0 if (prev_dir != 0 and peer_dir(pos) == prev_dir) else 1
         if is_strong:
-            return (cons, clear, persist, step, contrary)   # consonant + clear first, then the line
+            return (tier, cons, clear, persist, step, contrary)  # consonant + clear first, then line
         melodic: int = 0 if 1 <= step <= 2 else 1           # weak 8th: prefer a real 2nd/3rd step
-        return (melodic, clear, persist, step, cons, contrary)
+        return (tier, melodic, clear, persist, step, cons, contrary)
 
     return [pos for pos, _c in sorted(cands, key=key)]
 
