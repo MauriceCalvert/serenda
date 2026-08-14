@@ -103,7 +103,6 @@ def resolve(
         merged=merged,
         metre=genre.metre,
         tempo_term=tempo_term,
-        notes_per_bar_raw=affect.notes_per_bar_raw,
     )
 
     ground_degrees: tuple[int, ...] = _resolve_ground_degrees(merged)

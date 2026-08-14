@@ -19,6 +19,8 @@ output medium needs:
 bpm (the historical default), but no word is fabricated for the page.
 """
 
+import math
+
 from common.constants import DEFAULT_TEMPO_BPM, VALID_TEMPO_TERMS
 from theory.tempo_notation import metronome_per_minute, metronome_unit
 
@@ -42,32 +44,24 @@ _TERM_BASE_BPM: dict[str, int] = {
     "Presto":    184,
 }
 
-# The reference context the base bpm is quoted against. A piece whose metre /
-# density matches this rides its term's base bpm exactly; departures from it
-# scale the bpm (see derive_tempo_bpm). The reference denominator is the
-# quarter (4); the reference density is the mid of a typical running figure.
-_REFERENCE_METRE_DENOMINATOR: int = 4
-_REFERENCE_NOTES_PER_BAR: int = 6
+# The term's base bpm is quoted at a REFERENCE surface density: a bar of ~6 prevailing notes
+# (an eighth-ish running line in a simple metre). The realised bpm scales off that base with the
+# piece's ACTUAL prevailing note value -- its `base_subdivision` grain, scaled by the bar's
+# whole-note fraction -- NOT the affect's generic character density. That generic density was the
+# #0065 bug this corrects: it read the affect's [4,7] for every genre, so a running-sixteenth
+# Allegro invention (~16 notes/bar) inherited a quarter-motion Allegro's bpm (134) and sounded
+# frantic. Now a DENSER surface reads faster at the same notated beat, so the beat is taken slower
+# to keep the surface articulable, and a sparser one faster.
+_REFERENCE_NPB: float = 6.0
 
-# Density pull: a denser bar (more notes per bar) reads faster at the same
-# notated beat, so the engraved beat is taken a touch slower to keep the
-# surface playable -- and a sparse bar a touch faster. A gentle linear pull
-# around the reference density, clamped so it never inverts the term ladder.
-_DENSITY_BPM_PER_NOTE: float = 2.5
-_DENSITY_MAX_ABS_SHIFT: int = 16
+# The density pull is MULTIPLICATIVE off the term's base and GENTLE -- sqrt(reference / npb) -- so
+# a term keeps its identity through the scaling (a dense bar shades a bpm, it does not cross into
+# the next word). sqrt, not linear, and unclamped, because the honest range is wide: the same
+# Allegro is quarter=132 over a quarter-motion bar and ~81 over a sixteenth-motion one, which the
+# old +/-16 clamp could not span. The metre lives in `npb` (base_subdivision x num/den), so a
+# separate compound-metre shift would double-count and is gone.
 
-# Compound-metre pull: an /8 metre notates the beat as a dotted value with a
-# faster subdivision; at the same musical pace the quarter-note bpm reference
-# rises. A /2 metre (alla breve) notates a slower-moving beat, lowering it.
-# Keyed by metre denominator; absent denominators get no shift.
-_METRE_DENOMINATOR_BPM_SHIFT: dict[int, int] = {
-    2: -8,
-    4:  0,
-    8: +10,
-}
-
-# Floor/ceiling so a derived bpm is always a playable, MIDI-valid quarter-note
-# pulse regardless of how the context adjustments stack.
+# Floor/ceiling so a derived bpm is always a playable, MIDI-valid quarter-note pulse.
 _MIN_DERIVED_BPM: int = 20
 _MAX_DERIVED_BPM: int = 240
 
@@ -94,38 +88,33 @@ def _beat_unit_name(metre: tuple[int, int] | None) -> str:
     return _UNIT_NAMES[metronome_unit(metre)]
 
 
-def _density_shift(notes_per_bar_mid: int) -> int:
-    """Signed bpm shift from note density, clamped to +/- the max abs shift.
+def _prevailing_notes_per_bar(base_subdivision: int, metre: tuple[int, int]) -> float:
+    """The piece's PREVAILING notes per bar: its grain (`base_subdivision`, notes per whole note)
+    times the bar's whole-note fraction. Sixteenths in 4/4 -> 16, in 3/4 -> 12, in 6/8 -> 12.
 
-    Denser than the reference -> negative (slower notated beat); sparser ->
-    positive. Linear and deterministic."""
-    raw: float = (
-        _REFERENCE_NOTES_PER_BAR - notes_per_bar_mid
-    ) * _DENSITY_BPM_PER_NOTE
-    if raw > _DENSITY_MAX_ABS_SHIFT:
-        return _DENSITY_MAX_ABS_SHIFT
-    if raw < -_DENSITY_MAX_ABS_SHIFT:
-        return -_DENSITY_MAX_ABS_SHIFT
-    return int(round(raw))
+    This is the surface's fastest running value -- what limits how fast the beat can be taken and
+    stay articulable -- read from the GENRE grain, not the affect's generic character density."""
+    num, den = metre
+    return base_subdivision * num / den
 
 
 def derive_tempo_bpm(
     tempo_term: str | None,
     metre: tuple[int, int],
-    notes_per_bar: tuple[int, int],
+    base_subdivision: int,
 ) -> int:
-    """Realised quarter-note bpm for a tempo term in its metre/density context.
+    """Realised quarter-note bpm for a tempo term in its metre/surface-density context.
 
-    Pure and deterministic (A005): no RNG, no I/O. ``tempo_term is None`` (an
-    unmarked piece) yields the historical default bpm so the piece still
-    plays; a present term rides its base bpm shifted by the metre denominator
-    and the note density, so the SAME term lands on a different bpm under a
-    different context (the finding's anti-flat-table requirement)."""
+    Pure and deterministic (A005): no RNG, no I/O. ``tempo_term is None`` (an unmarked piece)
+    yields the historical default bpm so the piece still plays. A present term rides its base bpm
+    scaled by the piece's PREVAILING note value (`base_subdivision`): sqrt(reference / npb), so the
+    SAME term lands slower over a denser surface (the finding's anti-flat-table requirement) --
+    Allegro is quarter=132 over a quarter-motion bar and ~81 over a running-sixteenth invention."""
     assert isinstance(metre, tuple) and len(metre) == 2, (
         f"metre must be a (numerator, denominator) tuple, got {metre!r}"
     )
-    assert isinstance(notes_per_bar, tuple) and len(notes_per_bar) == 2, (
-        f"notes_per_bar must be a (min, max) tuple, got {notes_per_bar!r}"
+    assert isinstance(base_subdivision, int) and base_subdivision > 0, (
+        f"base_subdivision must be a positive int (the genre grain), got {base_subdivision!r}"
     )
     if tempo_term is None:
         return DEFAULT_TEMPO_BPM
@@ -135,9 +124,9 @@ def derive_tempo_bpm(
         f"affect's tempo_term"
     )
     base: int = _TERM_BASE_BPM[tempo_term]
-    denom_shift: int = _METRE_DENOMINATOR_BPM_SHIFT.get(int(metre[1]), 0)
-    density_mid: int = (int(notes_per_bar[0]) + int(notes_per_bar[1])) // 2
-    bpm: int = base + denom_shift + _density_shift(density_mid)
+    npb: float = _prevailing_notes_per_bar(base_subdivision, metre)
+    assert npb > 0, f"prevailing notes-per-bar must be positive, got {npb} for metre {metre!r}"
+    bpm: int = round(base * math.sqrt(_REFERENCE_NPB / npb))
     if bpm < _MIN_DERIVED_BPM:
         return _MIN_DERIVED_BPM
     if bpm > _MAX_DERIVED_BPM:

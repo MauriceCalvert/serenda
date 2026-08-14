@@ -72,7 +72,7 @@ def check_none_term_prints_no_marking_and_still_plays():
     not even a metronome mark -- yet still derives a playable bpm. Falsifiable:
     make the marking builder bucket the bpm into a word, or the derivation
     return 0 for a None term, and this fails."""
-    bpm = derive_tempo_bpm(None, metre=(4, 4), notes_per_bar=(4, 6))
+    bpm = derive_tempo_bpm(None, metre=(4, 4), base_subdivision=16)
     assert bpm > 0, "an unmarked piece still needs a playable bpm"
     marking = engraved_tempo_marking(
         tempo_term=None, tempo_bpm=bpm, metronome=True,
@@ -90,44 +90,43 @@ def check_none_term_prints_no_marking_and_still_plays():
 
 
 def check_same_term_different_metre_gives_different_bpm():
-    """Andante in 4/4 vs Andante in 6/8 (same density) -> different bpm: the
-    compound metre lifts the quarter-note reference. Pure planner function,
-    no resolve. Falsifiable: drop the metre-denominator term and both equal
-    the base, failing the inequality."""
-    npb = (4, 6)
-    simple = derive_tempo_bpm("Andante", metre=(4, 4), notes_per_bar=npb)
-    compound = derive_tempo_bpm("Andante", metre=(6, 8), notes_per_bar=npb)
+    """Andante in 4/4 vs Andante in 6/8 (same grain) -> different bpm: the
+    compound metre's smaller whole-note fraction means fewer prevailing notes
+    per bar, so the density factor lifts the beat. Pure planner function, no
+    resolve. Falsifiable: drop the metre from `npb` and both equal the base."""
+    simple = derive_tempo_bpm("Andante", metre=(4, 4), base_subdivision=16)
+    compound = derive_tempo_bpm("Andante", metre=(6, 8), base_subdivision=16)
     assert simple != compound, (
-        "the same term at a different metre denominator must derive a "
-        "different bpm -- not a flat term->bpm table"
+        "the same term at a different metre must derive a different bpm -- "
+        "not a flat term->bpm table"
     )
 
 
 def check_same_term_different_density_gives_different_bpm():
-    """Andante over a sparse bar vs a dense bar (same metre) -> different bpm:
-    density pulls the notated beat. Falsifiable: drop the density term and both
-    equal the base."""
-    sparse = derive_tempo_bpm("Andante", metre=(4, 4), notes_per_bar=(2, 3))
-    dense = derive_tempo_bpm("Andante", metre=(4, 4), notes_per_bar=(7, 9))
-    assert sparse != dense, (
-        "the same term over a different note density must derive a different "
-        "bpm -- not a flat term->bpm table"
+    """Andante over a coarse grain (eighths) vs a fine grain (sixteenths), same
+    metre -> different bpm: the denser prevailing surface takes the beat slower.
+    Falsifiable: drop the density factor and both equal the base."""
+    coarse = derive_tempo_bpm("Andante", metre=(4, 4), base_subdivision=8)
+    fine = derive_tempo_bpm("Andante", metre=(4, 4), base_subdivision=16)
+    assert fine < coarse, (
+        "a finer prevailing grain (denser surface) must derive a SLOWER bpm -- "
+        "the density factor, not a flat term->bpm table"
     )
 
 
 def check_none_term_derives_default_playable_bpm():
     """No term -> the historical default bpm (an unmarked piece still plays),
-    independent of metre/density."""
+    independent of metre/grain."""
     from common.constants import DEFAULT_TEMPO_BPM
-    bpm = derive_tempo_bpm(None, metre=(4, 4), notes_per_bar=(4, 6))
+    bpm = derive_tempo_bpm(None, metre=(4, 4), base_subdivision=16)
     assert bpm == DEFAULT_TEMPO_BPM
 
 
 def check_derive_is_deterministic():
     """A005: the derivation is pure -- identical inputs give identical bpm
     every call, no RNG."""
-    a = derive_tempo_bpm("Allegro", metre=(4, 4), notes_per_bar=(4, 7))
-    b = derive_tempo_bpm("Allegro", metre=(4, 4), notes_per_bar=(4, 7))
+    a = derive_tempo_bpm("Allegro", metre=(4, 4), base_subdivision=16)
+    b = derive_tempo_bpm("Allegro", metre=(4, 4), base_subdivision=16)
     assert a == b
 
 
@@ -233,7 +232,7 @@ def check_derive_rejects_unknown_term():
     """A term outside the base-bpm ladder is a programming error, caught at
     the planner boundary. Falsifiable: a silent .get fallback would not raise."""
     with pytest.raises(AssertionError):
-        derive_tempo_bpm("Sprightly", metre=(4, 4), notes_per_bar=(4, 6))
+        derive_tempo_bpm("Sprightly", metre=(4, 4), base_subdivision=16)
 
 
 def check_marking_rejects_unknown_term():
