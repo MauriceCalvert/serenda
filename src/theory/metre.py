@@ -7,6 +7,7 @@ from theory.sg_constants import (
 )
 
 __all__ = [
+    "bar_and_beat",
     "bar_length",
     "build_onset_list",
     "degree_sounding_at",
@@ -33,6 +34,26 @@ def slots_per_bar(harmonic_rhythm: str, metre: tuple[int, int]) -> int:
 def bar_length(metre: tuple[int, int]) -> Fraction:
     """Return bar duration in whole-note units."""
     return Fraction(metre[0], metre[1])
+
+
+def bar_and_beat(onset: Fraction, metre: tuple[int, int]) -> tuple[int, Fraction]:
+    """The 1-BASED (bar, beat) of an absolute whole-note onset: onset 0 is bar 1
+    beat 1 (CLAUDE.md numbers bars from 1, and so does every report an operator
+    reads).
+
+    The beat counts the metre's own denominator units and stays a Fraction, so an
+    onset off the beat grid reports beat 4 3/4 and can be rendered as such -- a
+    float rounds it to 5, naming a beat the bar does not have.
+
+    The corpus has its own `bar_and_beat` (corpus.tools.canonical.quantise_rebar):
+    it reads a MetreMap, because a corpus movement changes metre mid-piece, which a
+    single `metre` tuple cannot express. The two compute the same idea over
+    different inputs and cannot share an implementation.
+    """
+    assert onset >= 0, f"bar_and_beat: negative onset {onset}"
+    bl: Fraction = bar_length(metre=metre)
+    beat_unit: Fraction = Fraction(1, metre[1])
+    return int(onset // bl) + 1, (onset % bl) / beat_unit + 1
 
 
 def is_compound_metre(metre: tuple[int, int]) -> bool:

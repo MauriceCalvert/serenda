@@ -16,6 +16,9 @@ from common.testing.dto_builders import a_grid, a_note, a_slot
 
 _f = Fraction
 
+# The fixtures are one whole-note bar each, so the report reads in 4/4 bars.
+_METRE: tuple[int, int] = (4, 4)
+
 # C major and its seventh, as pitch classes.
 _C_MAJ: frozenset[int] = frozenset({0, 4, 7})
 _C_MAJ7: frozenset[int] = frozenset({0, 4, 7, 11})
@@ -36,7 +39,7 @@ def check_a_fully_stated_triad_passes() -> None:
     """POSITIVE TECHNICAL: every planned tone sounds, so nothing is reported."""
     grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ, root_pc=0),))
     notes = _bar(60, 64, 67, 64)                      # C E G E
-    assert harmony.check_chord_stated(notes=notes, grid=grid) == []
+    assert harmony.check_chord_stated(notes=notes, grid=grid, metre=_METRE) == []
 
 
 def check_a_missing_seventh_is_reported_by_name() -> None:
@@ -44,10 +47,12 @@ def check_a_missing_seventh_is_reported_by_name() -> None:
     This is #0291 made falsifiable -- a drawn seventh that never reaches the
     page was previously found only by hand-diffing bytes."""
     grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ7, root_pc=0),))
-    faults = harmony.check_chord_stated(notes=_bar(60, 64, 67, 64), grid=grid)
+    faults = harmony.check_chord_stated(
+        notes=_bar(60, 64, 67, 64), grid=grid, metre=_METRE)
     assert len(faults) == 1
     assert faults[0].kind == "chord_not_stated"
-    assert "[11]" in faults[0].detail, faults[0].detail
+    # By NAME, not by pitch class: the operator reads B, never 11.
+    assert "but B never sounds" in faults[0].detail, faults[0].detail
 
 
 def check_an_arpeggiated_seventh_counts_as_stated() -> None:
@@ -56,7 +61,7 @@ def check_an_arpeggiated_seventh_counts_as_stated() -> None:
     stated -- otherwise the rule would be unsatisfiable in a two-voice texture."""
     grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_C_MAJ7, root_pc=0),))
     notes = _bar(60, 64, 67, 71)                      # C E G B, one at a time
-    assert harmony.check_chord_stated(notes=notes, grid=grid) == []
+    assert harmony.check_chord_stated(notes=notes, grid=grid, metre=_METRE) == []
 
 
 def check_a_two_note_oscillation_is_rejected() -> None:
@@ -66,9 +71,10 @@ def check_a_two_note_oscillation_is_rejected() -> None:
     chromatic note, so every other rule in the checker passes it."""
     grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1), chord_pcs=_A_HALFDIM, root_pc=9),))
     notes = _bar(72, 76, 72, 76)                      # C5 E5 C5 E5
-    faults = harmony.check_chord_stated(notes=notes, grid=grid)
+    faults = harmony.check_chord_stated(notes=notes, grid=grid, metre=_METRE)
     assert len(faults) == 1
-    assert "3" in faults[0].detail and "9" in faults[0].detail, faults[0].detail
+    # Every missing tone named, in pitch-class order -- the root A among them.
+    assert "but D# G A never sound" in faults[0].detail, faults[0].detail
 
 
 # --- a structural arrival must be ROOTED ----------------------------------
@@ -91,7 +97,8 @@ def check_the_third_in_the_bass_at_bar_one_is_rejected() -> None:
     faults = harmony.check_rooted_arrivals(notes=notes, grid=grid)
     assert len(faults) == 1
     assert faults[0].kind == "unrooted_arrival"
-    assert "pitch class 4" in faults[0].detail, faults[0].detail
+    assert "the lowest sounding note is E, not the root C" in faults[0].detail, (
+        faults[0].detail)
 
 
 def check_an_interior_inversion_is_left_alone() -> None:

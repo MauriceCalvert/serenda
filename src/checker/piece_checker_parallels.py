@@ -14,6 +14,7 @@ from checker.piece_checker_applicator import (
     for_simultaneous_pairs,
 )
 from checker.piece_checker_faults import PieceFault, VerticalPair
+from checker.piece_checker_render import midi
 
 
 def is_parallel_perfect_pair(
@@ -55,17 +56,20 @@ def _pair_parallels_from_verticals(
         ):
             continue
         name: str = (
-            "octave/unison" if abs(prev.na.pitch - prev.nb.pitch) % 12 == 0
-            else "fifth"
+            "octaves/unisons" if abs(prev.na.pitch - prev.nb.pitch) % 12 == 0
+            else "fifths"
         )
+        # No onsets: the fault stamps its own (cur.t), and the vertical it moved FROM
+        # is by definition the preceding common offset -- naming it in raw whole-note
+        # units said nothing the pitches do not (piece_checker_render).
         faults.append(PieceFault(
             kind="parallel_perfect",
             onset=cur.t,
             voices=(cur.va, cur.vb),
             detail=(
-                f"parallel {name}s {prev.t}->{cur.t}: "
-                f"{prev.na.pitch}/{prev.nb.pitch} -> "
-                f"{cur.na.pitch}/{cur.nb.pitch}"
+                f"parallel {name}: "
+                f"{midi(prev.na.pitch, prev.nb.pitch)} -> "
+                f"{midi(cur.na.pitch, cur.nb.pitch)}"
             ),
         ))
     return faults

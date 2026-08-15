@@ -6,16 +6,20 @@ diatonic must not sound against its natural form in another voice. Split
 out of piece_checker (M008); re-exported from checker.piece_checker.
 """
 
+from annotation.vocab import key_words, pc_name
+
 from common.constants import FIGURAL_CHROMATIC_MAX_DURATION
 from common.domain import HarmonicGrid, HarmonicSlot, Note
 from theory.grid_harmony import natural_scale_pcs, slot_at
 
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_render import at, midi
 
 
 def _check_cross_relations(
     by_voice: dict[int, list[Note]],
     harmonic_grid: HarmonicGrid,
+    metre: tuple[int, int],
 ) -> list[PieceFault]:
     """R014 class 4 (v1_3_plan item 6): a raised diatonic in one voice
     against its natural form in another voice inside the same slot
@@ -51,9 +55,9 @@ def _check_cross_relations(
                             voices=(va, vb),
                             detail=(
                                 f"{'raised' if natural in slot.raised_natural_pcs else 'lowered'}"
-                                f" pitch {na.pitch} (voice {va}) against "
-                                f"its natural {nb.pitch} (voice {vb}) inside "
-                                f"the {slot.numeral} slot at {slot.start} "
+                                f" {midi(na.pitch)} against its natural "
+                                f"{midi(nb.pitch)} inside the {slot.numeral} slot at "
+                                f"{at(onset=slot.start, metre=metre)} "
                                 f"(R014 class 4 false relation)"
                             ),
                         ))
@@ -147,11 +151,12 @@ def _check_chromatic_warrant(
             # can reject a branch nothing reaches). Its removal loses no report -- and the
             # message that survives no longer asserts a DIRECTION the pitch may not have.
             detail: str = (
-                f"chromatic pitch {n.pitch} (pc {pc}) is unwarranted in slot "
-                f"{slot.numeral} {slot.function} of {slot.local_key}: it is not diatonic, "
-                f"the slot declares neither a raise of pc {(pc - 1) % 12} nor a lowering of "
-                f"pc {(pc + 1) % 12}, and it is not a figural chromatic (no semitone "
-                f"resolution to a licit tone)"
+                f"the chromatic {midi(n.pitch)} is unwarranted in the "
+                f"{slot.numeral} ({slot.function}) slot of {key_words(slot.local_key)}: "
+                f"it is not diatonic, the slot declares neither a raise of "
+                f"{pc_name((pc - 1) % 12)} nor a lowering of {pc_name((pc + 1) % 12)}, "
+                f"and it is not a figural chromatic (no semitone resolution to a "
+                f"licit tone)"
             )
             faults.append(PieceFault(
                 kind="unwarranted_chromatic",

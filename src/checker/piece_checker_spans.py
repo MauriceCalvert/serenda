@@ -11,11 +11,13 @@ from common.constants import PIECE_ERROR_KINDS, PIECE_WARNING_KINDS
 from common.domain import Note
 
 from checker.piece_checker_faults import PieceFault, PieceSpan
+from checker.piece_checker_render import at, window
 
 
 def _check_span_boundaries(
     notes: list[Note],
     spans: list[PieceSpan],
+    metre: tuple[int, int],
 ) -> list[PieceFault]:
     assert len(spans) > 0, "check_piece: empty span list"
     ordered: list[PieceSpan] = sorted(spans, key=lambda s: s.start)
@@ -41,8 +43,8 @@ def _check_span_boundaries(
                 onset=n.onset,
                 voices=(n.voice,),
                 detail=(
-                    f"onset {n.onset} falls outside every span "
-                    f"(R016: a note on or after its span's end is dropped)"
+                    f"a note at {at(onset=n.onset, metre=metre)} falls outside every "
+                    f"span (R016: a note on or after its span's end is dropped)"
                 ),
             ))
             continue
@@ -52,8 +54,10 @@ def _check_span_boundaries(
                 onset=n.onset,
                 voices=(n.voice,),
                 detail=(
-                    f"note {n.onset}+{n.duration} crosses end {span.end} of "
-                    f"span {span.name!r} (R016: truncate to the boundary)"
+                    f"a note sounding "
+                    f"{window(start=n.onset, end=n.onset + n.duration, metre=metre)} "
+                    f"crosses the end of span {span.name!r} at "
+                    f"{at(onset=span.end, metre=metre)} (R016: truncate to the boundary)"
                 ),
             ))
     return faults

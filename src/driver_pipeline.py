@@ -226,7 +226,7 @@ def _gate_and_score(
         cadence_onsets=tuple((c.bar - 1) * bl for c in plan.cadences),
     )
     tracer.trace_faults(faults=_faults_to_trace(
-        faults=faults, bl=bl, metre=brief.metre,
+        faults=faults, metre=brief.metre,
     ))
     error_count: int = sum(1 for f in faults if f.severity == "error")
     scores: PieceScores = score_piece(

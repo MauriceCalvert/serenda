@@ -71,6 +71,7 @@ from checker.piece_checker_parallels import (
     find_pair_parallels,
     is_parallel_perfect_pair,
 )
+from checker.piece_checker_render import at, line, midi, pcs, voices, window
 from checker.piece_checker_spans import _assign_severities, _check_span_boundaries
 from checker.piece_checker_timeline import (
     _is_pedal_at,
@@ -163,6 +164,7 @@ def check_piece(
         faults.extend(_check_span_boundaries(
             notes=notes,
             spans=spans,
+            metre=metre,
         ))
     if harmonic_grid is not None:
         faults.extend(_check_chromatic_warrant(
@@ -172,11 +174,14 @@ def check_piece(
         faults.extend(_check_cross_relations(
             by_voice=by_voice,
             harmonic_grid=harmonic_grid,
+            metre=metre,
         ))
         # The notes against the PLANNED chord. Every check above this reads the
         # voices against each other or against the KEY; these two are the only
         # ones that read the CHORD (operator ruling 2026-08-07).
-        faults.extend(check_chord_stated(notes=notes, grid=harmonic_grid))
+        faults.extend(check_chord_stated(
+            notes=notes, grid=harmonic_grid, metre=metre,
+        ))
         faults.extend(check_rooted_arrivals(
             notes=notes, grid=harmonic_grid,
             cadences=cadence_onsets if cadence_onsets is not None else (),
@@ -197,9 +202,11 @@ def check_piece(
         # the console is display-but-ignore noise. Warnings drop to DEBUG: still
         # emitted for a developer who asks, still traced, but off the default
         # console (operator ruling 2026-07-06: a fault we act on, or we don't show).
+        # Rendered as music, never in the checker's own units: the operator judges
+        # by ear and reads bars and note names, so `at 12 voices=() ... [11] never
+        # sound in [12, 13)` reported nothing he could act on (piece_checker_render).
         _logger.log(
             logging.INFO if f.severity == "error" else logging.DEBUG,
-            "piece fault %s at %s voices=%s: %s",
-            f.kind, f.onset, f.voices, f.detail,
+            "%s", line(fault=f, metre=metre),
         )
     return faults
