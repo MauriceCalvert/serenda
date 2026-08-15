@@ -27,7 +27,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from composition_model.device_schedule_cells import CELL_SOURCE_MINED, draw_cell
+from composition_model.device_schedule_cells import CELL_KIND_FIGURE, draw_cell
 from composition_model.device_schedule_geometry import recipes
 from planner.figure_slot_schedule import (
     FIGURE_COMPANION,
@@ -49,14 +49,22 @@ def _figure_slots(
     climax: "int | None", liquidation: "int | None",
 ) -> dict[int, int]:
     """The per-bar figure schedule (head vs companion, planner_authority.md S13) over this piece's
-    swap grounds. It is a MINED-cell property -- it draws a companion from the slice vocabulary --
-    so it is EMPTY unless the genre's cell is a mined figure (the prelude), never where the cell is
-    a generated subject (an invention develops ONE subject; a companion "second subject" would be a
-    different, wrong claim). The device-schedule model is shared, so this genre gate keeps the
-    change scoped. The climax (diminish) and liquidation (augment) panels are excluded so those two
-    transforms never touch a scheduled bar -- and both DECLINE long blocks by construction, so the
-    long ground is never one of them (S13.3)."""
-    if brief.cell_source != CELL_SOURCE_MINED:
+    swap grounds. It is a FIGURE property -- a prelude alternates two figures over its ground -- so
+    it is EMPTY unless the genre's cell is a figure, never where the cell is a SUBJECT (an invention
+    develops ONE subject; a companion "second subject" would be a different, wrong claim). The
+    device-schedule model is shared, so this genre gate keeps the change scoped. The climax
+    (diminish) and liquidation (augment) panels are excluded so those two transforms never touch a
+    scheduled bar -- and both DECLINE long blocks by construction, so the long ground is never one
+    of them (S13.3).
+
+    **Keyed on `cell_kind`, not `cell_source` (2026-08-15).** It gated on `cell_source == mined`
+    while that happened to separate the prelude from the invention; when the prelude moved back onto
+    the generator as a FIGURE, this silently switched the whole companion mechanism off. The
+    distinction it always meant is figure-vs-subject, which is now a field of its own. The companion
+    is therefore drawn from whatever source the genre declares -- a second MINED cell where the
+    vocabulary is the source, a second GENERATED figure where the generator is -- because "alternate
+    two figures" is a claim about the ground, not about where a figure came from."""
+    if brief.cell_kind != CELL_KIND_FIGURE:
         return {}
     ground_blocks: list[tuple[int, int]] = [
         (start, bars) for i, (start, bars, dev) in enumerate(blocks)

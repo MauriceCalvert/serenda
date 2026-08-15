@@ -585,9 +585,10 @@ span's runs of this figure — finite-exact (§6.1).
 - **Emission rule (corrected — reuse critique):** `realize_subject` does **not** re-tile the cell
   per bar (that would strand the module-private ear tuning in `figuration_spun_gesture`:
   `_bar_bases`/`_cell_reach` born-in-compass seating, the bar-parity rotation arch,
-  `_BASS_LED_SUPPORT_LIFT`, the rosalia agogic lean — plus, since #0229, the planner-stamped
+  `_BASS_LED_SUPPORT_LIFT` — plus, since #0229, the planner-stamped
   per-bar register the seat reads, which now carries the develop opening lift that used to be
-  `_DEVELOP_SEAT_LIFT` in the seat). Because a v1 span is
+  `_DEVELOP_SEAT_LIFT` in the seat; the rosalia agogic lean was in this list until it was deleted
+  2026-08-15, see `prelude_subject_spine.md`). Because a v1 span is
   **uniform-figure**, `realize_span` detects an all-`F.subject` span and **delegates the whole span**
   to `render_spun_span(spec, ..., second_voice=_moving_peer, label="body")`, which returns spelled
   Notes merged directly in `render_body` — byte-unchanged from today. The realizer unifies the

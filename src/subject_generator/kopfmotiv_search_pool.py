@@ -32,8 +32,12 @@ def _enumerate_candidates(
     valid_intervals: list[int],
     note_counts: set[int],
     span_limit: int,
+    min_characteristic_leaps: int,
 ) -> list[KopfmotivCandidate]:
-    """Enumerate signed-interval heads; return the legal, scored candidates."""
+    """Enumerate signed-interval heads; return the legal, scored candidates.
+
+    ``min_characteristic_leaps`` is the caller's stated leap requirement for the
+    interest gate (see `_passes_interest_filters`); it reaches no other stage."""
     all_candidates: list[KopfmotivCandidate] = []
 
     for n_notes in sorted(note_counts):
@@ -61,6 +65,7 @@ def _enumerate_candidates(
             if not _passes_interest_filters(
                 degrees=deg_tuple,
                 pitch_levels=pl_tuple,
+                min_characteristic_leaps=min_characteristic_leaps,
             ):
                 continue
             for pat in patterns_for_n:

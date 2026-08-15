@@ -201,6 +201,19 @@ class ResolvedBrief:
     # the law still binds it to the generator. Defaults to the generator, so a genre opts IN
     # and one that says nothing is unchanged. Read from the genre YAML `cell_source:`.
     cell_source:            str = "subject_generator"
+    # WHAT KIND of cell the generator is asked for -- the invocation contract selector
+    # (prelude_subject_spine.md). `subject` is the fugal HEAD contract: the kopfmotiv-zone
+    # rhythm geometry and the enumeration's memorability heuristics, including the mandatory
+    # characteristic leap. `figure` is the motion-prelude contract: the statement must divide
+    # the composing bar (so tiling states it whole, exactly as `_fits_metre` requires of a
+    # mined cell) and no leap is REQUIRED -- BWV 863's mined motion-prelude figure spans no
+    # interval wider than a third, so a required leap is contradicted by the slice.
+    #
+    # It is a separate field from `cell_source` because the two device_schedule genres BOTH
+    # draw from the generator and need different contracts: the invention's cell is a subject,
+    # the prelude's is a figure. Defaults to `subject`, so every existing genre -- the
+    # invention included -- is byte-identical. Read from the genre YAML `cell_kind:`.
+    cell_kind:              str = "subject"
     # R override for the length knob (repeatability in [0,1)); None = the grammar's default R.
     # Read from `schedule_r:` (or --schedule-r).
     schedule_r:             float | None = None

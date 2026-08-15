@@ -35,13 +35,30 @@ import yaml
 
 from common.domain import GestureCell, ResolvedBrief
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
-from subject_generator.spun_cell import generate_subject_cell
+from subject_generator.spun_cell import (
+    SubjectCellRequest,
+    figure_cell_request,
+    generate_subject_cell,
+    subject_cell_request,
+)
 from theory.metre import bar_length
 
 # The two legal `cell_source` values; anything else is a genre-YAML typo, and a typo that
 # silently fell through to a default would be the identity defect all over again.
 CELL_SOURCE_MINED: str = "mined"
 CELL_SOURCE_GENERATOR: str = "subject_generator"
+
+# The two legal `cell_kind` values -- WHICH invocation contract the generator is called
+# under. Separate from `cell_source` because both device-schedule genres draw from the
+# generator and need different contracts: the invention's cell is a SUBJECT (the fugal head
+# geometry), the prelude's is a FIGURE (sized by tiling, no leap required). The genre names
+# one; the contract builder states every parameter.
+CELL_KIND_SUBJECT: str = "subject"
+CELL_KIND_FIGURE: str = "figure"
+_CELL_REQUEST_BUILDERS: dict[str, "Callable[[ResolvedBrief], SubjectCellRequest]"] = {
+    CELL_KIND_SUBJECT: subject_cell_request,
+    CELL_KIND_FIGURE: figure_cell_request,
+}
 
 # One parsed vocabulary per file per process (the same shape as the recipes cache).
 _VOCAB_CACHE: dict[Path, tuple[GestureCell, ...]] = {}
@@ -153,14 +170,21 @@ def draw_cell(
 ) -> GestureCell:
     """The piece's invariant cell, from the source its GENRE declares.
 
-    An unknown `cell_source` throws naming both legal values: falling through to a default
-    is how one path silently kept a stale source through a rescope."""
+    An unknown `cell_source` or `cell_kind` throws naming the legal values: falling through
+    to a default is how one path silently kept a stale source through a rescope."""
     assert brief.cell_source in (CELL_SOURCE_MINED, CELL_SOURCE_GENERATOR), (
         f"genre {brief.genre!r}: cell_source={brief.cell_source!r} is not one of "
         f"{CELL_SOURCE_MINED!r} (the slice's mined cell vocabulary) or "
         f"{CELL_SOURCE_GENERATOR!r} (the kopfmotiv search). Fix the genre YAML.")
     if brief.cell_source == CELL_SOURCE_GENERATOR:
-        return generate_subject_cell(brief=brief, rng=rng, seats=seats)
+        assert brief.cell_kind in _CELL_REQUEST_BUILDERS, (
+            f"genre {brief.genre!r}: cell_kind={brief.cell_kind!r} is not one of "
+            f"{sorted(_CELL_REQUEST_BUILDERS)} -- {CELL_KIND_SUBJECT!r} is the fugal head "
+            f"contract, {CELL_KIND_FIGURE!r} the tiled motion-prelude figure. Fix the "
+            f"genre YAML.")
+        request: SubjectCellRequest = _CELL_REQUEST_BUILDERS[brief.cell_kind](brief)
+        return generate_subject_cell(
+            brief=brief, rng=rng, request=request, seats=seats)
     return _draw_mined_cell(brief=brief, rng=rng, seats=seats)
 
 

@@ -28,6 +28,7 @@ from subject_generator.kopfmotiv_sequence import _has_transposed_cell_repeat
 from subject_generator.objective import rank_candidates
 from theory.sg_constants import (
     KM_LEAP_FLOOR_DIATONIC,
+    KM_MIN_CHARACTERISTIC_LEAPS,
     KOPFMOTIV_SPAN_FUGUE,
     KOPFMOTIV_SPAN_INV,
 )
@@ -51,6 +52,8 @@ def search_kopfmotiv(
     gesture_seeds: list | None = None,
     gesture_bias: float = 0.0,
     keep_all: bool = False,
+    min_characteristic_leaps: int | None = None,
+    span_limit_override: int | None = None,
 ) -> list[KopfmotivCandidate]:
     """Return top-K Kopfmotiv candidates ranked by transform utility.
 
@@ -93,14 +96,26 @@ def search_kopfmotiv(
     not discard heads. Default False keeps every existing caller
     byte-identical (no rng draw is skipped before the selection stage, so
     the burned-seed sequence up to here is unchanged either way).
+
+    min_characteristic_leaps / span_limit_override: the two admission knobs the
+    CALLER may state instead of inheriting them from the tunables and the brief's
+    stretto (the subject-cell invocation contract, prelude_subject_spine.md). Both
+    default to None, meaning "derive as before" -- every existing caller unchanged.
+    The leap requirement is a fugal-subject premise a FIGURE does not share; the
+    span limit is the melodic-quality normaliser, not a filter, and is exposed here
+    only so one contract states every admission parameter in one place.
     """
     assert len(rhythm_patterns) > 0, "No rhythm patterns for Kopfmotiv zone"
 
     note_counts: set[int] = {len(p) for p in rhythm_patterns}
     span_limit: int = (
-        KOPFMOTIV_SPAN_FUGUE
-        if brief.stretto == "required"
+        span_limit_override if span_limit_override is not None
+        else KOPFMOTIV_SPAN_FUGUE if brief.stretto == "required"
         else KOPFMOTIV_SPAN_INV
+    )
+    required_leaps: int = (
+        min_characteristic_leaps if min_characteristic_leaps is not None
+        else KM_MIN_CHARACTERISTIC_LEAPS
     )
 
     # Build valid interval set: [-max_leap, -1] U [+1, +max_leap]
@@ -117,6 +132,7 @@ def search_kopfmotiv(
         valid_intervals=valid_intervals,
         note_counts=note_counts,
         span_limit=span_limit,
+        min_characteristic_leaps=required_leaps,
     )
 
     # Stage 2: curated gestures join the pool unconditionally (#0027).

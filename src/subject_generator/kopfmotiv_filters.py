@@ -10,7 +10,6 @@ from common.domain import ResolvedBrief
 from theory.harmony import semitones
 from theory.sg_constants import (
     KM_LEAP_FLOOR_DIATONIC,
-    KM_MIN_CHARACTERISTIC_LEAPS,
     KM_TONIC_MAX_COUNT,
 )
 
@@ -41,6 +40,7 @@ def _passes_legality_filters(
 def _passes_interest_filters(
     degrees: tuple[int, ...],
     pitch_levels: tuple[int, ...],
+    min_characteristic_leaps: int,
 ) -> bool:
     """Interest group: memorability heuristics for the ENUMERATED pool.
 
@@ -52,6 +52,13 @@ def _passes_interest_filters(
     enumerated candidates only (#0027): a curated gesture is pre-judged
     interesting by curation, so the affect allow-list -- not these
     heuristics -- decides whether it is admitted.
+
+    ``min_characteristic_leaps`` is STATED by the caller rather than read from
+    the tunable, because "a head must leap" is a fugal-SUBJECT premise, not a
+    universal one: BWV 863's mined motion-prelude figure spans no interval wider
+    than a third, so this gate refuses a real Bach figure outright. The subject
+    contract passes the tunable (byte-identical); the figure contract passes 0,
+    which makes the predicate vacuous and admits a stepwise cell.
     """
     for i in range(len(degrees) - 1):
         if degrees[i] == degrees[i + 1]:
@@ -59,7 +66,9 @@ def _passes_interest_filters(
     tonic_count: int = sum(1 for d in degrees if d == 1)
     if tonic_count > KM_TONIC_MAX_COUNT:
         return False
-    if not _has_characteristic_leap(pitch_levels=pitch_levels):
+    if not _has_characteristic_leap(
+        pitch_levels=pitch_levels, minimum=min_characteristic_leaps,
+    ):
         return False
     return True
 
@@ -86,10 +95,12 @@ def _check_max_leap(
 
 def _has_characteristic_leap(
     pitch_levels: tuple[int, ...],
+    minimum: int,
 ) -> bool:
-    """Return True if at least one realised interval is a leap.
+    """Return True if at least *minimum* realised intervals are leaps.
 
-    Pitch levels are the canonical representation -- no wrapping.
+    Pitch levels are the canonical representation -- no wrapping. A *minimum* of
+    0 is vacuously true: the caller requires no leap (the figure contract).
     """
     count: int = 0
 
@@ -97,4 +108,4 @@ def _has_characteristic_leap(
         if abs(pitch_levels[i + 1] - pitch_levels[i]) >= KM_LEAP_FLOOR_DIATONIC:
             count += 1
 
-    return count >= KM_MIN_CHARACTERISTIC_LEAPS
+    return count >= minimum

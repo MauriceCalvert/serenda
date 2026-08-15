@@ -17,7 +17,15 @@ occasion:            prelude
 # motion ground is D.trade=15, so pieces land ~20-35 bars, the operator's ~30 target.
 form:                device_schedule
 schedule_type:       motion_preludes
-cell_source:         mined
+# A motion prelude states a SUBJECT and develops it (built like an invention), not a tiled
+# figure (prelude_subject_spine.md). Its cell is the subject generator's kopfmotiv -- subject
+# only, no CS or fugal constraints -- with the affect's rhythmic character, not a mined figure.
+cell_source:         subject_generator
+# ...and it is asked for a FIGURE, not a fugal head: the statement must divide the bar (so
+# tiling states it whole, as `_fits_metre` requires of a mined cell) and it is NOT required
+# to leap -- BWV 863's mined figure of this very slice spans no interval wider than a third.
+# `subject` (the default) is the invention's contract; the two genres share the generator.
+cell_kind:           figure
 realizer:            vm
 # Continuous flow (law D017), stated EXPLICITLY. It used to be inferred: the
 # resolver defaults it from `idiom in CONTINUOUS_FLOW_IDIOMS`, and this file's
@@ -26,7 +34,18 @@ realizer:            vm
 # against the interior PACs the cadence loop otherwise stamps into a running
 # surface (#0289, no_interior_cadences 2026-07-12). So it is declared where it is
 # meant, and no longer rides on a taxonomy label that has been retired.
+#
+# This branch had briefly re-pointed the axis to `idiom: dialogue` -- the label that
+# matches what the ISA actually stamps -- rather than deleting it. #0306 route A
+# settled it the other way: the Form admits NO idiom, so the declaration is gone.
+# Behaviour is unchanged either way; `dialogue` and `broken_chord` are both members
+# of CONTINUOUS_FLOW_IDIOMS, so the flow this now states explicitly is the flow the
+# piece already had.
 continuous_flow:     true
+# NOTE: inert today -- DeviceScheduleModel.resolve_knobs hardcodes subject_length_bars=1 and
+# ignores the genre YAML, so the note ceiling is 4 either way. Kept as the declared intent;
+# converting those ModelKnobs is L029 work on device_schedule_model.py.
+subject_length_bars: 2
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Mirrors `full` for a fair A/B.
 humanisation_intensity: 0.4
@@ -35,6 +54,11 @@ humanisation_intensity: 0.4
 default_affect:      Zaertlichkeit
 metre:               [4, 4]
 voice_count:         2
+# Two voices, one instrument, two hands -- the keyboard binding data/consorts/harpsichord.yaml
+# already names the prelude among its genres. Required to publish (there is no default-instrument
+# render since FluidSynth retired 2026-07-08); both voices bind the same harpsichord the keyboard
+# default already scored, so the composed notes are unchanged and only the render mix is added.
+consort:             harpsichord
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4

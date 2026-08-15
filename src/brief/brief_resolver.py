@@ -127,6 +127,7 @@ def resolve(
         composition_model=genre.composition_model,
         schedule_type=str(merged.get("schedule_type", "")),
         cell_source=str(merged.get("cell_source", "subject_generator")),
+        cell_kind=str(merged.get("cell_kind", "subject")),
         schedule_r=(None if merged.get("schedule_r") is None else float(merged["schedule_r"])),
         schedule_lambda=float(merged.get("schedule_lambda", 1.0)),
         schedule_mold=(None if merged.get("schedule_mold") is None else int(merged["schedule_mold"])),
