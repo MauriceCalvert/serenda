@@ -5,10 +5,15 @@ two-actuator movement of canonical.db, and read from that STAGED location until 
 promotes it into `data/grammars/device_schedule/` (the `quality_source` precedent). Two
 products, because the drawn peer needs two different things:
 
-  * `density_population` -- one median peer:figure onset ratio per movement. The planner draws
-    a piece's peer density from this POPULATION on its own salt, never the pooled mean: a
-    scalar hands every piece the corpus average and no individual prelude, the failure the
-    `relief_schedule` and `chord_quality` artefacts both carry a population to avoid (#0293).
+  * `density_population` -- one median peer:figure onset ratio per movement, plus that ratio's
+    per-position CURVE. The planner draws a piece's peer density from this POPULATION on its own
+    salt, never the pooled mean: a scalar hands every piece the corpus average and no individual
+    prelude, the failure the `relief_schedule` and `chord_quality` artefacts both carry a
+    population to avoid (#0293). The curve is the same measurement's SHAPE, which the median
+    discards -- and a shape is what a late density lift is made of. Measured across the 262
+    movements: 37% flat, 29% rising, 17% falling, 16% arch, mean shape essentially flat. So the
+    population has NO common trajectory and a consumer must NOT draw one from it blind; the
+    classes are the drawable thing, not their average.
   * `metre_profiles` -- per metre, the pooled peer attack RATE of each bar-relative 16th slot.
     The planner shapes the per-bar peer onset schedule from these metrical weights.
 
@@ -46,6 +51,10 @@ class PeerDensityRow:
     bars: int
     density: float       # median peer:figure onset ratio over the movement's two-voice bars
     equal_rate: float    # share of those bars carrying equal onset counts
+    # The same ratio per equal position bin, in bar order and in the same units -- `density`'s
+    # shape rather than its midpoint. A bin may legitimately be 0.0 (the peer rests through it),
+    # which is why this is checked on [0, 1] where `density`, a median that must exist, is (0, 1].
+    curve: tuple[float, ...]
 
 
 @dataclass(frozen=True)
@@ -98,6 +107,22 @@ def _checked_float(*, raw: object, source: str, where: str,
     return value
 
 
+def _checked_curve(*, raw: object, source: str, where: str) -> tuple[float, ...]:
+    """One movement's position curve: a non-empty list of ratios in [0, 1].
+
+    Checked here and never again, like every other field. A MISSING curve is a hard throw and
+    not an optional field: the artefact and this loader are re-mined together, so `curve: null`
+    means the file predates the mine that writes it, and reading such a file as "no shape" would
+    hand the planner a stationary population while claiming it measured trajectories."""
+    assert isinstance(raw, list) and raw, (
+        f"{source}: {where} curve must be a non-empty list, got {raw!r}. A row without one was "
+        f"written by a mine older than the curve -- re-run tools/mine_peer_rhythm.py")
+    return tuple(
+        _checked_float(raw=v, source=source, where=f"{where} curve[{i}]",
+                       lo=0.0, hi=1.0, inclusive_lo=True)
+        for i, v in enumerate(raw))
+
+
 def _checked_densities(*, raw: object, source: str) -> tuple[PeerDensityRow, ...]:
     """The density population: one row per movement, each a valid onset ratio in (0, 1]."""
     assert isinstance(raw, list) and raw, (
@@ -120,7 +145,13 @@ def _checked_densities(*, raw: object, source: str) -> tuple[PeerDensityRow, ...
                 lo=0.0, hi=1.0, inclusive_lo=False),
             equal_rate=_checked_float(
                 raw=row.get("equal_rate"), source=source, where=f"{where} equal_rate",
-                lo=0.0, hi=1.0, inclusive_lo=True)))
+                lo=0.0, hi=1.0, inclusive_lo=True),
+            curve=_checked_curve(raw=row.get("curve"), source=source, where=where)))
+    widths: set[int] = {len(r.curve) for r in out}
+    assert len(widths) == 1, (
+        f"{source}: density rows disagree on curve width {sorted(widths)}; every movement's "
+        f"curve is binned to the same resolution, so a mixture means the artefact was written "
+        f"by two different mines -- re-mine, never reconcile by truncating")
     assert len(out) >= HULL_MIN_POPULATION, (
         f"{source}: {len(out)} density row(s), below HULL_MIN_POPULATION "
         f"({HULL_MIN_POPULATION}); a piece draws its peer density from this population, and a "

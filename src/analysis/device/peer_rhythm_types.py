@@ -30,6 +30,12 @@ class MovementDensity:
     two_voice_bars: int
     density: float             # median over the movement's bars of peer:figure onset ratio
     equal_rate: float          # share of those bars carrying equal onset counts
+    # The same ratio as a POSITION TRAJECTORY: its median within each of
+    # `peer_density_curve.CURVE_BINS` equal position bins, in bar order, same units as `density`.
+    # `density` is this curve's midpoint with the shape thrown away, and the shape is what a
+    # density lift is made of -- a consumer drawing from the scalar alone can only build a
+    # stationary peer.
+    curve: tuple[float, ...]
 
 
 @dataclass(frozen=True)

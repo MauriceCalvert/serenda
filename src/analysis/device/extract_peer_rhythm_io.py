@@ -55,7 +55,9 @@ def emit(vocab: PeerRhythm, *, stamp_json: str) -> str:
     lines: list[str] = [
         "# Two-voice PEER RHYTHM grammar, mined by analysis.device.extract_peer_rhythm over the",
         "# two-actuator clavier corpus. `density_population` is one median peer:figure onset",
-        "# ratio per movement (the planner draws a piece's density from it); `metre_profiles`",
+        "# ratio per movement (the planner draws a piece's density from it) plus that ratio's",
+        "# POSITION CURVE -- its median in each of 8 equal position bins, same units, so the",
+        "# movement's density SHAPE survives the median a swell needs; `metre_profiles`",
         "# is each metre's pooled per-16th-slot peer attack rate. Density is metre-blind, so a",
         "# metre-changing movement contributes a density but no profile; a metre below the",
         "# profiling floor is dropped and counted, never authored. See peer_rhythm_grammar.md.",
@@ -72,7 +74,8 @@ def emit(vocab: PeerRhythm, *, stamp_json: str) -> str:
         lines.append(
             f"  - {{catalog_number: {_yq(d.catalog_number)}, ordinal: {d.ordinal}, "
             f"title: {_yq(d.title)}, metre: {_yq(d.metre)}, bars: {d.two_voice_bars}, "
-            f"density: {d.density}, equal_rate: {d.equal_rate}}}")
+            f"density: {d.density}, equal_rate: {d.equal_rate}, "
+            f"curve: [{', '.join(str(c) for c in d.curve)}]}}")
     lines.append("metre_profiles:")
     for p in vocab.profiles:
         lines.append(
