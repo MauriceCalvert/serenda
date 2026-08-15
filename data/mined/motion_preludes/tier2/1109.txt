@@ -1,0 +1,12 @@
+### Tier-2 layers, movement 1109
+KEY AREAS (8): b1-2 A# major [detected 0.11] -> b3-3 D minor [detected 0.04] -> b4-8 F major [detected 0.09] -> b9-10 D minor [detected 0.14] -> b11-12 F major [detected 0.18] -> b13-14 A# major [detected 0.04] -> b15-15 F major [detected 0.07] -> b16-20 A# major [detected 0.19]
+CADENCES (5): b13 HC str2 in A# major [degree-arrival 0.60] | b16 HC str2 in A# major [degree-arrival 0.60] | b18 plagal str3 in A# major [degree-arrival 0.60] | b18 HC str2 in A# major [degree-arrival 0.60] | b20 PAC str5 FINAL in A# major [degree-arrival 0.90]
+SECTIONS (3): exordium b1-2 (A# major) [degree-arrival 0.40] | body b3-15 (modulating) [degree-arrival 0.40] | conclusion b16-20 (A# major) [degree-arrival 0.40]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES (9): answer x1 spans 16.2-16.5 (head 0-0.625) [head-restatement 0.50-0.50] | episode x1 spans 1.62-4.5 (head 0-0.625) [head-restatement 0.40-0.40] | head x1 spans 0-0.625 (head 0-0.625) [head-restatement 0.90-0.90] | subject x6 spans 0.25-5.38 (head 0-0.625) [head-restatement 0.50-0.85]
+  entry offsets (whole notes, subject/answer/head): 0, 0.25, 0.5, 0.75, 1, 4.5, 4.75, 16.2
+CLASS: form through_composed [0.50] | idiom arpeggiated [0.53] | texture homophonic [0.70] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 37 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

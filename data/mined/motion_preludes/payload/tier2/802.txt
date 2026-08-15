@@ -1,0 +1,11 @@
+### Tier-2 layers, movement 802
+KEY AREAS (1): b1-15 F major [detected 0.18]
+CADENCES (1): b15 PAC str5 FINAL in F major [degree-arrival 0.90]
+SECTIONS (3): exordium b1-5 (F major) [degree-arrival 0.20] | body b6-10 (F major) [degree-arrival 0.20] | conclusion b11-15 (F major) [degree-arrival 0.20]
+  (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
+THEMES: none stated -- the corpus found no recurring head in this movement
+CLASS: form through_composed [0.50] | idiom arpeggiated [0.77] | texture fortspinnung [0.75] | method authored-heuristic
+  (method 'authored-heuristic' means a rule in this repository decided it, not a source. Weigh it as a hypothesis to test against the notes.)
+HARMONY: 37 row(s) behind the key-area path above, deliberately not printed -- a movement's chord rows are a dump, not a digest. Query tHarmony directly if a specific bar needs its chord.
+
+EVERY value above carries its method and confidence because Tier 2 is a CALIBRATED snapshot, not a derivation: its labels may move between runs. Where a Tier-2 value and a heuristic in another digest disagree, THIS LAYER WINS -- it is what the corpus states -- but say which you used.

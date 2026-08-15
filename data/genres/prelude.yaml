@@ -10,8 +10,13 @@ occasion:            prelude
 # T6: the prelude moves onto the device_schedule Form and the mined realizer. The VM claims
 # only spans whose figure_family is `pedal`, so the BODY still renders on the spun engine --
 # this switches the Form, not the surface, and T9 is what claims the body.
+# schedule_type grounds the prelude on the MOTION subfamily of the WTC preludes (the
+# operator's ideals BWV 850/856/860/865 + their 16 short moto-perpetuo kin, 20 movements),
+# NOT the all-92 `preludes` pool whose long English-suite/organ members dragged the D.trade
+# ground to 32 bars and every piece to ~69 (#0299). Mined as slice `motion_preludes`; the
+# motion ground is D.trade=15, so pieces land ~20-35 bars, the operator's ~30 target.
 form:                device_schedule
-schedule_type:       preludes
+schedule_type:       motion_preludes
 cell_source:         mined
 realizer:            vm
 # Continuous flow (law D017), stated EXPLICITLY. It used to be inferred: the
