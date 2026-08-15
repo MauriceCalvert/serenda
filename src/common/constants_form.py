@@ -98,7 +98,7 @@ MELODY_HEAD_VOCAB_DIR: Path = _ROOT / "src" / "corpus" / "vocab"
 # differently -- one draws a bar count, the other picks a key -- so nothing is audible
 # in either piece. Salt magnitude and primality are irrelevant to this: aliasing is
 # equality of sums, not a shared factor. (Primality is the right tool for MODULUS
-# resonance -- see PEER_RHYTHM_CYCLE_BARS -- and does nothing here.)
+# resonance -- see CARRIER_SWAP_COPRIME_BARS -- and does nothing here.)
 SEED_FORM_BARS_SALT: int = 101
 SEED_FORM_JITTER_SALT: int = 211
 SEED_FORM_TIER2_SALT: int = 307      # now the ENTRY VOICE ORDER draw alone

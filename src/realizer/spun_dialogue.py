@@ -4,9 +4,10 @@ peer counter-line -- genuine two-voice dialogue, not a soloist over a held drone
 The two-voice dialogue texture used by the device-schedule spin policy (operator 2026-07-13),
 grounded in the real Bach 2-part inventions (docs/Tier3_Design/dialogue_texture_grounding.md):
 the LEAD voice tiles the drawn cell per chord exactly as spun_gesture does, but the second
-voice is no longer one held chord tone per strong beat -- it MOVES at 8th-note currency as
-a consonant, non-crossing, contrary-motion counter-line, so the two voices run at near-equal
-density and interlock (~50%) instead of a 16-vs-2 figure-over-drone. The carrier-swap
+voice is no longer one held chord tone per strong beat -- it MOVES at a DRAWN density (the
+per-piece peer:figure onset ratio mined from Bach's two-voice bars, peer_rhythm_grammar.md) as
+a consonant, non-crossing, contrary-motion counter-line, so the two voices run near the
+corpus's own density relationship instead of a 16-vs-2 figure-over-drone. The carrier-swap
 (``spec.lead_role``) still trades which voice leads, so across the piece BOTH voices take
 turns running the figure -- the invention's dialogue of peers.
 
@@ -23,36 +24,51 @@ from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry
 from realizer.spun_cell import RawNote
 from realizer.spun_gesture import render_spun_span
 from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
-from realizer.spun_request import SecondVoiceRequest
+from realizer.spun_request import SecondVoice, SecondVoiceRequest
 from tracer import NULL_TRACER, Tracer
 
 
-def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
-    """The spun_dialogue second voice: a moving 8th-note peer counter-line; the metre marks
-    which peer onsets are strong beats (chord-tone-consonant) vs weak (passing tones).
+def _make_moving_peer(
+    *, patterns: tuple[tuple[int, ...], ...], rates: tuple[float, ...],
+) -> SecondVoice:
+    """Bind this piece's DRAWN peer grammar into the moving-peer callback: the per-bar stochastic
+    slot draw and the metre's slot rates, both resolved in the planner and read off the
+    FigurationSpec (A009). The grammar is the same for every bar of the piece, so it is captured
+    once here rather than threaded through the per-bar `SecondVoiceRequest` (which stays
+    byte-unchanged, shared with the three held-support families); the bar arrives per-call in the
+    request and indexes `patterns`."""
 
-    The peer's density is BOUNDED BY THE FIGURE'S (campaign section 5.17, 2026-08-05): the bar's
-    figure-note count sets the counter-line's grid, so the accompaniment can never out-move the
-    melody it accompanies. ``req.fig_notes`` is this bar's figure, already seated -- the count is
-    read from it rather than passed separately, because the two must be the same bar's.
+    def _moving_peer(req: SecondVoiceRequest) -> tuple[list[RawNote], int]:
+        """One bar's moving peer. ``req.fig_notes`` is this bar's figure, already seated; the
+        peer's onset count is bounded by it (`peer_onsets_in_bar`), so the accompaniment can
+        never out-move the melody, and the metre marks which peer onsets are strong beats
+        (chord-tone-consonant) vs weak (passing tones).
 
-    ``raised_pcs`` (a chromaticised chord's leading tone) IS now read and EXCLUDED, like the
-    sustained drone's (operator ear 2026-08-13, planner_authority.md S12.7): the earlier "a moving
-    peer may pass through the leading tone" was refuted when the peer sustained its contrary-motion
-    PEAK on one (bar 10's C#6) -- an arrival, not a pass-through, and a sustained peer note is
-    exposed exactly as the drone is. ``prev_fig`` / ``prev_sup`` (the seam carry) are unread: every live
-    parallel_perfect of finding 0177 sits in a HELD-support span, and seeding the peer's veto would
-    change the dialogue texture with no measured fault to answer for (an ear-gated change,
-    unauditioned). ``max_leap`` is unread because the peer's candidate window is already bounded to
-    a 6th from its previous note (``_PEER_MAX_STEP``), so it cannot reach an unplayable interval
-    the way the held support can."""
-    return spin_bar_peer(
-        fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
-        peer_onsets=peer_onsets_in_bar(
-            bar_start=req.bar_start, bar_end=req.bar_end, metre=req.metre,
-            fig_notes=req.fig_notes),
-        bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
-        prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs)
+        ``raised_pcs`` (a chromaticised chord's leading tone) IS read and EXCLUDED, like the
+        sustained drone's (operator ear 2026-08-13, planner_authority.md S12.7): "a moving peer
+        may pass through the leading tone" was refuted when the peer sustained its
+        contrary-motion PEAK on one (bar 10's C#6) -- an arrival, not a pass-through. ``max_leap``
+        IS read (born in compass): once #0278 widened the peer's candidate band to the whole
+        register seat, a parallel dodge could land a 25-semitone leap, so the ceiling filters
+        candidates like the held support's, with ``prev_sup`` (the seam carry) standing in for the
+        previous note across the SPAN SEAM where ``prev_pos`` is None. ``prev_fig`` is unread:
+        every live parallel_perfect of finding 0177 sits in a HELD-support span."""
+        seam_prev_midi = req.prev_sup[-1].pitch if req.prev_sup else None
+        # The bar is 1-based; bar_start = (bar-1)*bar_length, so bar-1 indexes the draw. A bar
+        # past the drawn schedule (never in a well-formed piece) falls back to an empty pattern
+        # -- the peer then sounds only the mandatory strong-beat accents.
+        bar_index: int = int(req.bar_start / (req.bar_end - req.bar_start))
+        pattern: tuple[int, ...] = patterns[bar_index] if bar_index < len(patterns) else ()
+        return spin_bar_peer(
+            fig_notes=req.fig_notes, peer_base_pos=req.base_pos, fig_is_upper=req.fig_is_upper,
+            peer_onsets=peer_onsets_in_bar(
+                bar_start=req.bar_start, bar_end=req.bar_end, metre=req.metre,
+                fig_notes=req.fig_notes, pattern=pattern, rates=rates),
+            bar_end=req.bar_end, metre=req.metre, inst_low=req.inst_low, inst_high=req.inst_high,
+            prev_pos=req.prev_pos, pos_midi=req.pos_midi, raised_pcs=req.raised_pcs,
+            max_leap=req.max_leap, seam_prev_midi=seam_prev_midi)
+
+    return _moving_peer
 
 
 def _render_spun_dialogue_span(
@@ -64,8 +80,14 @@ def _render_spun_dialogue_span(
     tracer: Tracer = NULL_TRACER,
     spun_carry: SpunCarry = EMPTY_SPUN_CARRY,
 ) -> list[Note]:
-    """Render one dialogue span: the cell-tiled lead over a moving peer counter-line."""
+    """Render one dialogue span: the cell-tiled lead over a moving peer counter-line whose
+    rhythm is the piece's DRAWN peer grammar (stamped by the planner, A005)."""
+    assert spec.peer_grammar is not None, (
+        f"a spun_dialogue span at bar {spec.start_bar} carries no peer grammar; the planner must "
+        f"draw and stamp it (peer_rhythm_source.stamp_peer_grammar). An unstamped dialogue span "
+        f"means the executor ran without its planner draw -- fix the planner, never default here.")
     return render_spun_span(
         spec, scoring, bar_length, metre, harmonic_grid,
-        second_voice=_moving_peer, label="SpunDialogue", tracer=tracer,
-        carry=spun_carry)
+        second_voice=_make_moving_peer(
+            patterns=spec.peer_grammar.patterns, rates=spec.peer_grammar.rates),
+        label="SpunDialogue", tracer=tracer, carry=spun_carry)

@@ -1,29 +1,40 @@
-"""The dialogue peer counter-line: sustain + the parallel veto (operator ear 2026-07-15).
+"""The dialogue peer counter-line: the DRAWN rhythm + the parallel veto.
 
-The peer note SUSTAINS to its next onset (was capped at an 8th), so the calm/syncopated rhythm
-patterns breathe as crotchets / dotted crotchets instead of gappy 8ths-with-rests. Sustaining
-creates intervening common offsets the checker sees, so every peer candidate is parallel-vetoed by
-the checker's OWN D013 authority (find_pair_parallels) -- the single source of truth every other
-generator uses (L017), NOT a hand-rolled attack-sampled copy (the root cause of the earlier leak,
-finding 0163). Positive: sustained durations + the no-parallel invariant. Negative: the veto
-rejects a paralleling candidate (falsifier -- without the authority check it returns the parallel).
+The peer's rhythm is drawn per piece from the mined density population and realised on the
+metre's slot-weight profile (peer_rhythm_grammar.md), replacing the four authored shapes on a
+7-bar clock. Its onset COUNT is `round(density * figure onsets)`, bounded by the figure (the
+peer never out-moves the melody) and floored by the strong-beat figure onsets it must
+re-articulate (R015). Each note SUSTAINS to its next onset; sustaining creates the intervening
+common offsets the checker sees, so every peer candidate is parallel-vetoed by the checker's OWN
+D013 authority (find_pair_parallels) -- the single source of truth every generator uses (L017),
+NOT a hand-rolled attack-sampled copy (finding 0163).
 """
 from fractions import Fraction
 
 from checker.piece_checker import find_pair_parallels
-from common.constants_two_voice_texture import PEER_RHYTHM_CYCLE_BARS
+from common.constants_two_voice_texture import CARRIER_SWAP_COPRIME_BARS
 from common.domain import Note
 from realizer.spun_peer import peer_onsets_in_bar, spin_bar_peer
 from realizer.spun_vertical import _first_parallel_free
+
+# A representative 4/4 slot-weight profile (the mined shape: downbeat highest, strong beats next,
+# 8th-offbeats, then 16th-offbeats) -- kept only for the executor's cap priority.
+_RATES_44: tuple[float, ...] = (
+    0.87, 0.13, 0.43, 0.19, 0.71, 0.13, 0.47, 0.16,
+    0.75, 0.13, 0.42, 0.17, 0.71, 0.14, 0.45, 0.17)
+# A full 4/4 pattern (every slot), so the pitch tests below drive the peer at the figure's own
+# onsets (capped at the figure). The rhythm tests pass their own drawn pattern.
+_FULL_44: tuple[int, ...] = tuple(range(16))
 
 
 def _pm(p: int) -> int:
     return 60 + p
 
 
-def _run_peer(fig_raw, fig_is_upper, base_pos, bar_start, bar_end):
+def _run_peer(fig_raw, fig_is_upper, base_pos, bar_start, bar_end, pattern=_FULL_44):
     onsets = peer_onsets_in_bar(
-        bar_start=bar_start, bar_end=bar_end, metre=(4, 4), fig_notes=fig_raw)
+        bar_start=bar_start, bar_end=bar_end, metre=(4, 4), fig_notes=fig_raw,
+        pattern=pattern, rates=_RATES_44)
     notes, _ = spin_bar_peer(
         fig_notes=fig_raw, peer_base_pos=base_pos, fig_is_upper=fig_is_upper, peer_onsets=onsets,
         bar_end=bar_end, metre=(4, 4), inst_low=0, inst_high=127, prev_pos=None, pos_midi=_pm)
@@ -35,99 +46,69 @@ def _const_fig(bar_start, bar_end, midi):
     return [(bar_start + i * Fraction(1, 16), Fraction(1, 16), midi, 1) for i in range(n)]
 
 
-# --- Change C: the sustain gives the calm/syncopated patterns their natural note values ---
-#
-# Under a 16th-note figure the peer's grid is the shipped 1/8 exactly (max(1/8, 2 x 1/16)), so
-# these three assert the same bar indices and the same ear-approved note values they always did.
+# --- The DRAWN rhythm: the planner's per-bar pattern, bounded by the figure ---
 
-def check_calm_bar_sustains_as_crotchets():
-    # bar index 0 -> the calm (0,2,4,6) pattern: four quarter-spaced onsets must SUSTAIN as crotchets
-    # (0.25), not the former gappy 8th-then-rest (operator ear: "crotchets too short, too much breath").
-    durs = [d for (_o, d, _m, _g) in _run_peer(_const_fig(Fraction(0), Fraction(1), 80),
-                                               True, -5, Fraction(0), Fraction(1))]
-    assert durs == [Fraction(1, 4)] * 4, f"the calm bar must flow as crotchets, got {durs}"
+def check_the_peer_never_out_moves_the_figure():
+    """The density inversion Bob named ("the accompanying voice out-moves the melody", section 8
+    #7), now impossible by construction: however busy the drawn pattern, the peer's onset count is
+    capped at the figure's. Asserted at the extreme -- a full 16-slot pattern over a slow four-note
+    figure -- where the old fixed 8th grid drew EIGHT quavers under four crotchets.
 
-
-def check_syncopated_bar_breathes_as_dotted_crotchets():
-    # bar index 2 -> the syncopated (0,3,4,7) pattern breathes as dotted-crotchet / 8th values.
-    durs = [d for (_o, d, _m, _g) in _run_peer(_const_fig(Fraction(2), Fraction(3), 80),
-                                               True, -5, Fraction(2), Fraction(3))]
-    assert durs == [Fraction(3, 8), Fraction(1, 8), Fraction(3, 8), Fraction(1, 8)], \
-        f"the syncopated bar must breathe as dotted crotchets, got {durs}"
-
-
-def check_running_bar_stays_eighths():
-    # bar index 3 -> the running (0..7) pattern is unchanged: each note holds only to the next 8th.
-    durs = [d for (_o, d, _m, _g) in _run_peer(_const_fig(Fraction(3), Fraction(4), 80),
-                                               True, -5, Fraction(3), Fraction(4))]
-    assert durs == [Fraction(1, 8)] * 8, f"the running bar must stay 8ths, got {durs}"
-
-
-# --- The density inversion: the peer's currency is BOUNDED BY THE FIGURE'S (section 5.17) ---
-
-def check_the_peer_never_out_moves_a_slow_figure():
-    """Bob's "the accompanying voice out-moves the melody" (section 8 #7), fixed at its source.
-    A bar whose cell runs CROTCHETS gets four figure notes; the peer must not answer with eight
-    quavers.
-
-    Bar index 0 is the CALM shape. The RUNNING shape at slot index 3 deliberately matches the
-    figure -- it is the interlocking bar, one in seven -- so the invariant is "never MORE", and it
-    is asserted here on a shape that must be strictly fewer.
-
-    Falsifiable, and this is the exact shipped behaviour it rejects: the shipped grid was a fixed
-    1/8 with no reference to the figure, so a four-note bar got four calm quavers and, three bars
-    later, eight running ones -- an accompaniment at up to twice the melody's density."""
+    Falsifiable: removing the `len(onsets) >= len(fig_onsets)` trim returns all 16 drawn slots
+    under a four-note figure."""
     slow = [(Fraction(i, 4), Fraction(1, 4), 60, 1) for i in range(4)]
     onsets = peer_onsets_in_bar(
-        bar_start=Fraction(0), bar_end=Fraction(1), metre=(4, 4), fig_notes=slow)
-    assert len(onsets) < len(slow), (
-        f"a calm bar's peer must carry strictly fewer notes than the four-note figure; got "
-        f"{len(onsets)}, where the fixed 1/8 grid this replaces drew 4 here and 8 on running")
+        bar_start=Fraction(0), bar_end=Fraction(1), metre=(4, 4), fig_notes=slow,
+        pattern=_FULL_44, rates=_RATES_44)
+    assert len(onsets) <= len(slow), (
+        f"the peer must never carry more onsets than the figure; got {len(onsets)} against 4")
 
 
-def check_a_sixteenth_figure_keeps_the_shipped_eighth_grid():
-    """The bound only bites where the figure is SLOW. Under a 16th-note figure the peer's grid is
-    the shipped 1/8 exactly (max(1/8, 1/16)) -- the case the constant was written for and the ear
-    approved -- so the fast-figure texture is untouched.
+def check_the_drawn_pattern_places_the_peer_onsets():
+    """The peer sounds the planner's drawn slots (plus the mandatory strong beats), so its rhythm
+    is the draw, not a fixed grid. Falsifiable: the old grid ignored any per-bar draw and always
+    laid the same slots; here two different patterns place different onsets."""
+    fig = _const_fig(Fraction(0), Fraction(1), 80)              # 16 onsets, room for any pattern
+    a = peer_onsets_in_bar(
+        bar_start=Fraction(0), bar_end=Fraction(1), metre=(4, 4), fig_notes=fig,
+        pattern=(0, 4, 8, 12), rates=_RATES_44)
+    b = peer_onsets_in_bar(
+        bar_start=Fraction(0), bar_end=Fraction(1), metre=(4, 4), fig_notes=fig,
+        pattern=(2, 6, 10, 14), rates=_RATES_44)
+    assert a == [Fraction(i, 4) for i in range(4)], f"pattern (0,4,8,12) must place the beats; {a}"
+    # b's drawn slots are the off-beats; the mandatory strong beats 0 and 8 are added on top.
+    assert set(b) == {Fraction(1, 8), Fraction(3, 8), Fraction(5, 8), Fraction(7, 8),
+                      Fraction(0), Fraction(1, 2)}, f"pattern (2,6,10,14)+strong beats; got {b}"
+    assert a != b, "different drawn patterns must give different peer rhythms"
 
-    Falsifiable: dropping the 1/8 floor would put the peer on sixteenths too, sixteen onsets of
-    accompaniment under a sixteen-note figure."""
-    onsets = peer_onsets_in_bar(
-        bar_start=Fraction(3), bar_end=Fraction(4), metre=(4, 4),
-        fig_notes=_const_fig(Fraction(3), Fraction(4), 80))
-    assert onsets == [Fraction(3) + Fraction(i, 8) for i in range(8)], (
-        f"a 16th figure must keep the shipped 8th grid, got {onsets}")
 
+def check_an_empty_pattern_still_articulates_the_strong_beats():
+    """The metrical invariant (R015): a peer note may never SUSTAIN across a strong beat at which
+    the figure has moved. Every figure onset on a strong beat is a MANDATORY peer attack even when
+    the stochastic draw came up empty -- so a bar the draw skipped entirely still re-articulates
+    the figure's accents rather than tying over them.
 
-def check_the_peer_re_attacks_on_every_strong_beat_the_figure_moves_on():
-    """The metrical invariant the eight-slot shapes silently supplied and the bounded grid does
-    not: a peer note may never SUSTAIN across a strong beat at which the figure has moved, because
-    it was ranked consonant only against the chord sounding at its own onset.
-
-    The fixture is the exact case that produced the regression -- bar index 2 is the syncopated
-    shape (0,3,4,7), which over a four-slot bar keeps slots 0 and 3 and DROPS the beat-3 accent at
-    slot 2. Falsifiable: without the accent term this returns [2, 2+3/4] and the downbeat note
-    sustains through beat 3, which measured 13 R015 warnings across the 12-seed sweep."""
+    Falsifiable: the fixture is a four-crotchet figure with an EMPTY drawn pattern; without the
+    strong-beat floor the peer would sound nothing across beat 3 and sustain the downbeat through
+    it (the 13 R015 warnings the old halved grid measured over the 12-seed sweep)."""
     slow = [(Fraction(2) + Fraction(i, 4), Fraction(1, 4), 60, 1) for i in range(4)]
     onsets = peer_onsets_in_bar(
-        bar_start=Fraction(2), bar_end=Fraction(3), metre=(4, 4), fig_notes=slow)
-    assert Fraction(5, 2) in onsets, (
-        f"the peer must re-attack on beat 3, where the figure attacks; got {onsets}")
-    assert len(onsets) < len(slow), f"and still not tie the figure; got {onsets}"
-
-
+        bar_start=Fraction(2), bar_end=Fraction(3), metre=(4, 4), fig_notes=slow,
+        pattern=(), rates=_RATES_44)
+    assert onsets == [Fraction(2), Fraction(5, 2)], (
+        f"an empty draw must still re-attack the figure's strong beats 1 and 3; got {onsets}")
 
 
 def check_the_carrier_swap_prefers_a_role_period_that_cannot_lock():
     """Section 5.18's mechanism, refused at the draw. 100% of this engine's 85 verbatim bar pairs
     shared (root, led role, bar index mod 4) with ZERO residue, because the shape cycle was 4 long
-    and the swap's role period was also 4. The bass turn now PREFERS a role period coprime to the
-    schedule, and the corpus ratio picks among the survivors.
+    and the swap's role period was also 4. The bass turn PREFERS a role period coprime to the
+    carrier-swap coprimality seed, and the corpus ratio picks among the survivors.
 
     It ranks rather than gates, so it can never abort a compose: it must return a real turn for
     every period, including the escalated one. Falsifiable: a hard filter over "coprime only"
     raises on the period where none exists, and a plain round(period / ratio) returns 2 for a mined
-    swap of 5, whose role period of 7 locks with the schedule exactly."""
+    swap of 5, whose role period of 7 locks with the seed exactly."""
     from math import gcd
     from device_schedule.device_isa import _bass_led_bars
     for period in range(1, 33):
@@ -135,9 +116,9 @@ def check_the_carrier_swap_prefers_a_role_period_that_cannot_lock():
         assert 1 <= bass <= period, (
             f"swap {period}: a bass turn of {bass} is either no swap at all or outruns the "
             f"soprano turn, which would invert the ratio it exists to state")
-        assert gcd(period + bass, PEER_RHYTHM_CYCLE_BARS) == 1, (
-            f"swap {period}: role period {period + bass} locks with the peer's "
-            f"{PEER_RHYTHM_CYCLE_BARS}-bar schedule")
+        assert gcd(period + bass, CARRIER_SWAP_COPRIME_BARS) == 1, (
+            f"swap {period}: role period {period + bass} locks with the "
+            f"{CARRIER_SWAP_COPRIME_BARS}-bar coprimality seed")
     assert _bass_led_bars(period=1) == 1, "the escalated period must still hand the figure over"
     assert _bass_led_bars(period=2) == 1, (
         "the mined swap of 2 must give the corpus's 2:1 soprano:bass turn, role period 3")

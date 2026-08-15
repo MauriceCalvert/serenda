@@ -19,7 +19,7 @@ from __future__ import annotations
 from math import gcd
 
 from common.constants_two_voice_texture import (
-    PEER_RHYTHM_CYCLE_BARS,
+    CARRIER_SWAP_COPRIME_BARS,
     TWO_VOICE_UPPER_LOWER_RATIO,
 )
 from common.domain import FigurationSpec, GestureCell
@@ -208,8 +208,10 @@ def _trade_specs(
     pair recurred exceptionlessly and 100% of this engine's 85 verbatim bar pairs shared
     (root, led role, bar index mod 4) with every distance a multiple of 4 and ZERO residue.
     Measured after the change: 13 of 65, so the coincidence survives only as a coincidence
-    (section 5.24). The asymmetric period is ``swap + _bass_led_bars(swap)``, and the peer's cycle
-    is seven; coprime, so the pair recurs every 21 bars instead of every 4."""
+    (section 5.24). The asymmetric period is ``swap + _bass_led_bars(swap)``, chosen coprime to
+    the ``CARRIER_SWAP_COPRIME_BARS`` seed (7), so the pair no longer recurs in phase. (The seed
+    was the peer's shape-cycle length until the peer rhythm became a per-bar draw with no cycle,
+    peer_rhythm_grammar.md; it survives as the coprimality seed alone.)"""
     assert len(develops) == bars, (
         f"trade develop schedule is {len(develops)} for {bars} bars at {start_bar}")
     roles: list[str] = _swap_roles(bars=bars, swap=swap, start_bar=start_bar, halve_from=halve_from)
@@ -230,14 +232,14 @@ def _trade_specs(
 def _bass_led_bars(*, period: int) -> int:
     """How many bars the BASS-led turn of a carrier swap runs, against a soprano-led turn of
     *period*: the turn nearest the corpus's own upper : lower busy ratio whose ROLE PERIOD stays
-    coprime to the peer's rhythm schedule.
+    coprime to the carrier-swap coprimality seed (``CARRIER_SWAP_COPRIME_BARS``).
 
     Two preferences, in this order, and the second is why this is a RANKED choice rather than one
     division. Section 5.18 measured that 100% of this engine's 85 verbatim bar pairs SHARED (planned
     root, led role, bar index mod 4), every distance a multiple of 4, with ZERO residue -- because
     the role period was ``2 * swap`` = 4 and the peer's rhythm cycle was also 4. With this
     asymmetry in place it is 13 of 65 (section 5.24). Periods sharing a
-    factor LOCK. So a role period ``period + bass`` coprime to ``PEER_RHYTHM_CYCLE_BARS`` is
+    factor LOCK. So a role period ``period + bass`` coprime to ``CARRIER_SWAP_COPRIME_BARS`` is
     preferred over one that is not, and the corpus ratio then picks among the survivors: a mined
     swap of 2 gives a bass turn of 1 and a role period of 3, a swap of 4 gives 1 and 5.
 
@@ -255,7 +257,7 @@ def _bass_led_bars(*, period: int) -> int:
     wanted: float = period / TWO_VOICE_UPPER_LOWER_RATIO
     return min(
         range(1, period + 1),
-        key=lambda b: (gcd(period + b, PEER_RHYTHM_CYCLE_BARS) != 1, abs(b - wanted), b),
+        key=lambda b: (gcd(period + b, CARRIER_SWAP_COPRIME_BARS) != 1, abs(b - wanted), b),
     )
 
 

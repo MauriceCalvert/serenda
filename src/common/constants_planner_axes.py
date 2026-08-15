@@ -25,13 +25,17 @@ SEED_AXIS_HULL_SALT:            int = 631
 # would let the number of chords in a piece re-roll the piece's own colour.
 SEED_AXIS_QUALITY_PROFILE_SALT: int = 641
 SEED_AXIS_QUALITY_SALT:         int = 643
+# The spun_dialogue peer density (peer_rhythm_grammar.md): drawn ONCE per piece from the mined
+# population, so its own stream -- a shared one would re-roll the peer density whenever an
+# unrelated axis was added (S6.3), exactly as the quality profile takes its own.
+SEED_AXIS_PEER_SALT:            int = 647
 
 # The tuple exists for the distinctness test: nothing else in the tree guarantees salt
 # distinctness -- no registry, no enum, no fixture (S6.3).
 AXIS_SALTS: tuple[int, ...] = (
     SEED_AXIS_LEAD_SALT, SEED_AXIS_DENSITY_SALT, SEED_AXIS_SURFACE_RHYTHM_SALT,
     SEED_AXIS_REGISTER_SALT, SEED_AXIS_CLOSE_LENGTH_SALT, SEED_AXIS_HULL_SALT,
-    SEED_AXIS_QUALITY_PROFILE_SALT, SEED_AXIS_QUALITY_SALT,
+    SEED_AXIS_QUALITY_PROFILE_SALT, SEED_AXIS_QUALITY_SALT, SEED_AXIS_PEER_SALT,
 )
 
 # --- The hull blend (R5, R4e) -------------------------------------------------------

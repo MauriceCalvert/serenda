@@ -12,19 +12,25 @@ from fractions import Fraction
 
 from common.domain import Note
 from register.skeleton import key_pos_midi
-from realizer.spun_dialogue import _moving_peer
+from realizer.spun_dialogue import _make_moving_peer
 from realizer.spun_gesture import _strong_beat_support
 from realizer.spun_parallel import _parallel_shadow
 from realizer.spun_request import SecondVoiceRequest
 from realizer.spun_suspension import _suspension_support, spin_bar_suspension
 
 _S: Fraction = Fraction(1, 16)
-# Every second voice the span orchestrator drives, keyed by the family that supplies it.
+# A 4/4 slot-weight profile and full density, so the dialogue peer bound below sounds onsets for
+# the fully-figured bar the contract check drives.
+_RATES_44: tuple[float, ...] = (
+    0.87, 0.13, 0.43, 0.19, 0.71, 0.13, 0.47, 0.16,
+    0.75, 0.13, 0.42, 0.17, 0.71, 0.14, 0.45, 0.17)
+# Every second voice the span orchestrator drives, keyed by the family that supplies it. The
+# dialogue peer is a grammar-bound closure; the other three are module functions.
 _SECOND_VOICES = {
     "spun_gesture": _strong_beat_support,
     "spun_suspension": _suspension_support,
     "spun_parallel": _parallel_shadow,
-    "spun_dialogue": _moving_peer,
+    "spun_dialogue": _make_moving_peer(patterns=(tuple(range(16)),), rates=_RATES_44),
 }
 # A harpsichord actuator's compass and physical leap ceiling (data/instruments/harpsichord.yaml).
 _LOW: int = 29

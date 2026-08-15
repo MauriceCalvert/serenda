@@ -7,6 +7,7 @@
 from dataclasses import dataclass
 from fractions import Fraction
 from common.constants import BASS_IDIOM_DEFAULT, FIGURATION_LEAD_ROLES, VALID_BASS_IDIOMS
+from common.peer_grammar import PeerBarGrammar
 
 TREATMENT_VOCABULARY: frozenset[str] = frozenset({
     "statement",
@@ -188,12 +189,12 @@ class FigurationSpec:
     # bare 3-tone arpeggio lacks). False (the default) leaves every span byte-identical;
     # only the wtc_arc prelude sets it.
     held_inner:   bool = False
-    # The pedal idiom's per-piece opening figure peak (pedal render only): an index
-    # into the figure peak menu, seed-drawn in the planner (A005). The emergent melody
-    # threads from the opening peak, so the drawn peak steers the whole top line and
-    # different seeds open differently. 0 (the default) leaves every non-pedal span
-    # byte-identical (only the pedal render reads it).
-    figure_variant: int = 0
+    # The spun_dialogue peer's per-piece rhythm grammar (dialogue spans only): the drawn
+    # peer:figure density and this metre's slot-weight profile, resolved in the planner
+    # (peer_rhythm_source.stamp_peer_grammar) and read by realizer.spun_peer -- plain domain
+    # data so the executor never imports the planner (A009). None (the default) leaves every
+    # non-dialogue span byte-identical; only the moving peer reads it.
+    peer_grammar: "PeerBarGrammar | None" = None
     # The pedal idiom's per-bar bass mode (pedal render only): the ABSOLUTE bars that
     # WALK (a voice-led walking bass) rather than DRONE (a held tonic pedal) -- the
     # seed-drawn drone/walk span layout. None (the default) means not a spanned

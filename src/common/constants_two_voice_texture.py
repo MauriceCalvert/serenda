@@ -21,8 +21,9 @@ levers, which is why both numbers live here; both are now built (section 5.24):
 
 * the **equal** class was nearly twice Bach's, because the peer drew from a fixed 8th grid with
   no reference to the figure's rate, so a bar whose cell ran quarters got an accompaniment of
-  equal or greater density (`realizer.spun_peer.peer_onsets_in_bar`). Bounding the grid by the
-  figure's leaves it at 0.233 -- the residual is blocked on finding #0278, not on this file;
+  equal or greater density. Bounding the grid by the figure's left it at 0.233 (blocked then on
+  finding #0278); the peer rhythm is now a per-piece DRAW off the mined density population
+  (`realizer.spun_peer.peer_onsets_in_bar`, peer_rhythm_grammar.md), retiring the fixed grid;
 * the **upper : lower** ratio was 1.45 : 1 against his 2.27 : 1, because the carrier swap handed
   the figure between the hands in EQUAL turns (`device_isa._trade_specs`), and a symmetric
   exchange cannot produce an asymmetric texture. It now runs 2.42 : 1.
@@ -36,8 +37,10 @@ is a mean no individual movement takes: a tenth of Bach's two-voice movements ne
 all and a tenth do it on a third of their bars. Writing it as a scalar would reproduce the corpus
 mean and no individual prelude -- the failure that killed row A4's flagship, and the same shape
 section 5.12 found for chromaticism and section 5.17's adversary for the register seat. It is a
-PER-PIECE DRAW, and it is not built: see `realizer.spun_peer.peer_onsets_in_bar` for the
-capability gap that blocks it.
+PER-PIECE DRAW, and it is now BUILT that way: the peer's density is drawn per piece from the
+mined population and its onsets fall on the metre's own weight profile
+(`realizer.spun_peer.peer_onsets_in_bar`, `docs/Tier3_Design/peer_rhythm_grammar.md`), so the
+equal class emerges on sparse-figure bars at the drawn rate rather than a fixed 8th grid.
 
 These carry NORMATIVE force -- they are the target the two-voice figuration texture is authored
 against -- so they live here rather than module-private (L002). They are a CORPUS FACT informing
@@ -57,12 +60,12 @@ TWO_VOICE_BUSY_TARGET: dict[str, float] = {
     "equal": 0.1360,
 }
 
-# How many bars the peer's rhythm-shape schedule runs before it repeats
-# (`realizer.spun_peer._PEER_SHAPE_CYCLE`). It lives HERE, beside the swap ratio, because the
-# two numbers are only meaningful against each other: section 5.18 measured that 100% of this
-# engine's 85 verbatim bar pairs shared (planned root, led role, bar index mod 4) -- every
-# distance a multiple of 4, ZERO residue -- because the shape cycle was 4 long and the carrier
-# swap's role period was ALSO 4. With the swap asymmetric it is 13 of 65 (section 5.24). Two periods that share a factor lock; two that are coprime do
-# not. Naming them in one file is what lets `device_isa._bass_led_bars` PREFER a role period
-# coprime to the schedule rather than leave the coincidence to be re-discovered in the notes.
-PEER_RHYTHM_CYCLE_BARS: int = 7
+# The carrier-swap coprimality seed. `device_isa._bass_led_bars` PREFERS a role period coprime
+# to this, so the (planned root, led role, bar index) triple does not recur in phase: section
+# 5.18 measured 100% of 85 verbatim bar pairs sharing (root, role, bar mod 4) when the swap's
+# role period and the peer's shape cycle were BOTH 4. The asymmetric swap period broke that lock
+# and coprimality keeps it broken (13 of 65, section 5.24). It was ALSO the peer's shape-cycle
+# length, until the peer rhythm became a per-bar draw with no cycle (peer_rhythm_grammar.md);
+# the value survives ONLY as this coprimality seed, and 7 -- prime, coprime to every role period
+# the swap produces -- still serves. It lives beside the swap ratio, its one reader's neighbour.
+CARRIER_SWAP_COPRIME_BARS: int = 7

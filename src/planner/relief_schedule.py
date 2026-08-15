@@ -11,7 +11,7 @@ half times as often as Bach's running preludes do.
 It also sat, undetected, in exact phase with `device_isa._bass_led_bars`' role period of 3, so
 every bass-led turn of the carrier swap landed on the thinned bar and the bass never received
 the running figure. **That lock dissolves here because the drawn RATE is 5% and its spread
-period is therefore about 20 -- coprime to 3 and to `PEER_RHYTHM_CYCLE_BARS = 7` -- and NOT
+period is therefore about 20 -- coprime to 3 and to `CARRIER_SWAP_COPRIME_BARS = 7` -- and NOT
 because drawing dissolves locks.** A draw at a rate near 1/3 would have re-phased the lock and
 left it standing. The contingency is the measurement; see `vm_implementation.md` S4a P1b.
 

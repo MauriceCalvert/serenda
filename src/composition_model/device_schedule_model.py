@@ -73,6 +73,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.phrase_plan import Phrase, plan_phrased_body
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
+from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.quality_source import quality_context
 from planner.relief_schedule import stamp_relief_bars
 from composition_model.device_schedule_vm_route import render_one_span, resolved_plan
@@ -313,10 +314,15 @@ class DeviceScheduleModel(CompositionModel):
         # because this module sits exactly ON the M008 cap; both are one-job passes over the
         # final span set, and the relief draw must see that set (the texture pass and the seat
         # rewrite spans above, and the candidate bars are theirs).
-        figurations = stamp_relief_bars(spans=stamp_figure_register(
+        # The moving peer's per-bar rhythm is drawn and stamped in the SAME wrapped pass (this
+        # module is on the M008 cap): a per-piece density off the mined population tilts the
+        # metre's slot rates, then each bar's peer slots are drawn stochastically (A005) and
+        # carried on every dialogue span, read by realizer.spun_peer -- replacing spun_peer's
+        # authored `_PEER_*` constants (peer_rhythm_grammar.md). No dialogue span -> untouched.
+        figurations = stamp_peer_grammar(spans=stamp_relief_bars(spans=stamp_figure_register(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars,
-        ), rng=content_rng)
+        ), rng=content_rng), seed=brief.seed, metre=brief.metre, total_bars=total_bars)
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid)
 
     # --- Seam 3b: render (shared figure engine; solo drops the bass voice; emit the trace tree) ---
