@@ -20,6 +20,7 @@ import check_frozen_dataclass
 import check_l018
 import check_l025
 import check_l028
+import check_l029
 import check_m006
 import check_m008
 import check_no_print
@@ -29,6 +30,53 @@ import lawcheck_run
 import mainguard
 import pathroot
 from violation import Violation
+
+
+# ---- L029: no hardcoded musical-decision parameters -------------------------
+# The falsifiable half (a LITERAL on a governed field is rejected); whether a
+# field is a musical decision, and whether a justification holds, are review-gates.
+
+def check_l029_rejects_hardcoded_knob() -> None:
+    """The exact shape that bit us: a literal subject_length_bars in a knob bundle."""
+    src = "k = ModelKnobs(subject_length_bars=1, stretto='none')\n"
+    vs = check_l029.check(path="src/m.py", source=src)
+    assert sorted(v.scope for v in vs) == ["stretto", "subject_length_bars"], vs
+    assert all(v.law == "L029" for v in vs), vs
+
+
+def check_l029_rejects_a_constant_collection() -> None:
+    src = "k = ModelKnobs(archetype_bias=['scalar'], inversion_distances=[7])\n"
+    vs = check_l029.check(path="src/m.py", source=src)
+    assert sorted(v.scope for v in vs) == ["archetype_bias", "inversion_distances"], vs
+
+
+def check_l029_passes_a_drawn_value() -> None:
+    """A draw (a Call) or a mined lookup (a Subscript) is exactly what the law wants."""
+    src = (
+        "def f(brief, rng, mined):\n"
+        "    subject_length_bars = draw_subject_bars(brief, rng)\n"
+        "    density = mined['density']\n"
+        "    return subject_length_bars, density\n"
+    )
+    assert check_l029.check(path="src/m.py", source=src) == []
+
+
+def check_l029_accepts_a_justified_constant() -> None:
+    """The sanctioned case: an authored constant whose reason names why no draw exists."""
+    src = "CONTINUO_SHARE = 0.25\ndensity = 0.25  # lawcheck: L029 authored, no corpus; ear-gated\n"
+    assert check_l029.check(path="src/m.py", source=src) == []
+
+
+def check_l029_rejects_a_bare_marker_with_no_reason() -> None:
+    src = "subject_length_bars = 1  # lawcheck: L029\n"
+    vs = check_l029.check(path="src/m.py", source=src)
+    assert [v.law for v in vs] == ["L029"], vs
+
+
+def check_l029_exempts_test_code() -> None:
+    """A test builder constructs fixtures with literal fields -- not the law's target."""
+    src = "k = ModelKnobs(subject_length_bars=1)\n"
+    assert check_l029.check(path="tests/dto_builders_test.py", source=src) == []
 
 
 # ---- L001: no try unless justified ------------------------------------------

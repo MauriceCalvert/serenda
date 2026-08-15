@@ -1,0 +1,28 @@
+# L029 field registry -- the musical-DECISION fields that may not be a hardcoded literal.
+#
+# A value assigned to one of these (by assignment or keyword argument) encodes a musical
+# choice the planner should DRAW per piece from the corpus (planner_authority R2/R4). A literal
+# there is the "constant hidden away instead of drawing" bug the operator ruled out 2026-08-15.
+# check_l029 flags a literal on any of these unless the value comes from a draw or the line
+# carries a `# lawcheck: L029 <reason>` justification (an authored constant with no corpus behind
+# it, ear-gated -- e.g. CONTINUO_SHARE).
+#
+# WHETHER a field belongs here is a review-gate, not a query (E007), exactly as for L028's unit
+# registry. Start narrow; widen as the checker catches real sites. Adding a field is a deliberate
+# act -- it says "this is a musical decision and must be drawn".
+fields:
+  # ModelKnobs -- subject/answer geometry (composition_model/base.py). The six that recurred as
+  # hardcoded literals in the non-imitative models' resolve_knobs (device_schedule_model.py).
+  - subject_length_bars
+  - inversion_distances
+  - stretto
+  - opening_degree
+  - codetta
+  - archetype_bias
+  # axes.md per-piece musical axes (the planner/executor seam, S2/S3). gait is EXCISED (axes.md S3a)
+  # and deliberately absent. surface_rhythm and register are declared in zero genre files today
+  # (planner_authority S3) -- listed so the first site to set one is forced to draw it, not tune it.
+  - density
+  - contour
+  - surface_rhythm
+  - register
