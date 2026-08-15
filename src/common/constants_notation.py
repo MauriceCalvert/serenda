@@ -36,9 +36,9 @@ PITCH_CLASS_NAMES: tuple[str, ...] = (
 
 # The composer credit printed under the title of every engraved page
 # (operator ruling 2026-07-03): the monogram plus the composition date,
-# "AMC yy/mm/dd". The date is injected at the IO edge (engrave_score), so
+# "S\u00e9renda yy/mm/dd". The date is injected at the IO edge (engrave_score), so
 # the functional core stays pure (A008).
-NOTATION_COMPOSER: str = "AMC"
+NOTATION_COMPOSER: str = "S\u00e9renda"
 
 # The page text face, BOTH backends (operator ruling 2026-07-03: no bold
 # Times-ish titling -- Optima at normal weight). The exact installed family

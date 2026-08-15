@@ -33,10 +33,10 @@ class CheckFurniture:
 
     def check_front_matter_credits(self, tmp_path) -> None:
         _, root = _emit(tmp_path, _bar_of_16ths())
-        assert root.find("identification/creator[@type='composer']").text == "AMC"
+        assert root.find("identification/creator[@type='composer']").text == "S\u00e9renda"
         types = {c.find("credit-type").text: c.find("credit-words").text
                  for c in root.findall("credit")}
-        assert types["composer"] == "AMC"
+        assert types["composer"] == "S\u00e9renda"
         assert types["subtitle"] == "Harpsichord", "the instrument line"
         for credit in root.findall("credit/credit-words"):
             assert credit.get("font-weight") == "normal", "no bold titling"
