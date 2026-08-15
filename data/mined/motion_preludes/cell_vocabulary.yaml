@@ -1,0 +1,18 @@
+# Cell vocabulary for slice 'motion_preludes' -- each source movement's invariant
+# cell (rhythm + contour + seat evidence), mined by analysis.device.extract_cell_vocab.
+# A movement below the tiling floors contributes nothing; the exclusions are counted
+# below rather than smoothed over. Seat evidence (anchor_degrees) is recorded, not
+# yet consumed: GestureCell carries intervals + durations only.
+meta:
+  slice: motion_preludes
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-08-03T17:58:17", "load@2.0.0@2026-08-03T17:58:17", "pin@2.0.0@2026-08-03T17:58:17", "quantise@2.0.0@2026-08-03T17:58:17", "select@2.0.0@2026-08-03T17:58:17"]}
+  excluded: {'no invariant cell (through-composed)': 2}
+cells:
+  - source: {catalog_number: '850', ordinal: 1, title: 'Prelude', mode: major, metre: '4/4'}
+    evidence: {bars: 24, coverage: 0.686, anchor_degrees: {1: 7, 2: 4, 3: 3, 4: 4, 5: 4, 6: 2}}
+    intervals: [7, -7, 7]
+    durations: [1/4, 1/4, 1/4, 1/4]
+  - source: {catalog_number: '865', ordinal: 1, title: 'Prelude', mode: minor, metre: '9/8'}
+    evidence: {bars: 14, coverage: 0.5, anchor_degrees: {1: 2, 2: 2, 3: 2, 4: 4, 5: 2, 6: 2}}
+    intervals: [1, 1, 2, -2, -2, -3, 3, 2, 2]
+    durations: [1/16, 1/16, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]

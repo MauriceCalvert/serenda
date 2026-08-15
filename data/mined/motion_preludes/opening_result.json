@@ -1,0 +1,524 @@
+{
+ "coverage": {
+  "roster": 4,
+  "profiled": 4
+ },
+ "taxonomy": {
+  "archetypes": [
+   {
+    "name": "Carrier-swap Fortspinnung",
+    "defining_traits": [
+     "The running motor is MOBILE: it migrates hand-to-hand mid-opening (1076 treble\u00e2\u2020\u2019bass at bar 3; 1088 RH\u00e2\u2020\u2019LH at bar 3 b3 and back)",
+     "Both hands are figuration-capable \u00e2\u20ac\u201d the bass is a co-figurative partner that can seize the fast currency, not a fixed skeleton",
+     "Bass leaps to state harmony (1076 broken-chord eighths, bassleap 0.51/bassstep 0.469; 1088 octave-pedal punctuation, bassleap 0.718)",
+     "Moderate hand-lock (homo 0.41 / 0.295) \u00e2\u20ac\u201d hands lock on the shared slow pulse between swaps",
+     "A textural gear-change accompanies the swap (1076 duple 16ths\u00e2\u2020\u2019triplet-16ths; 1088 launch-arpeggio\u00e2\u2020\u2019undulating bariolage axis)"
+    ],
+    "members": [
+     1076,
+     1088
+    ],
+    "exemplars": [
+     1076,
+     1088
+    ],
+    "contrast_axis": "Role mobility \u00e2\u20ac\u201d WHO carries the motor changes during the opening; labor division is fluid, not fixed"
+   },
+   {
+    "name": "Fixed-division leaping-bass toccata",
+    "defining_traits": [
+     "A single line owns the motor for the entire opening \u00e2\u20ac\u201d NO carrier-swap (1533 run 0.797, treble unbroken 16ths)",
+     "The bass is a purely harmonic skeleton: one leaping note per beat, never figurative (bassleap 1.0, bassstep 0.0, bass just 26 onsets)",
+     "Maximally independent hands \u00e2\u20ac\u201d lowest homorhythm in the set (homo 0.245)",
+     "Rigid ~4:1 treble-to-bass onset ratio (102 vs 26): the fabric is one fast voice plus a per-beat harmonic kick",
+     "Straight-16th common-time toccata drive with a consistent downbeat-bass / spin-just-after offset"
+    ],
+    "members": [
+     1533
+    ],
+    "exemplars": [
+     1533
+    ],
+    "contrast_axis": "Labor division is FIXED and lopsided \u00e2\u20ac\u201d one voice spins, the other only articulates chords, hands maximally decoupled"
+   },
+   {
+    "name": "Interlocked pedal-oscillation moto perpetuo",
+    "defining_traits": [
+     "Both hands run continuously and INTERLOCK \u00e2\u20ac\u201d highest hand-lock in the set (homo 0.6), rarely resting together",
+     "The bass is a co-equal rhythmic engine, not subordinate: it OUT-populates the treble (bass 60 > treb 53) via a downbeat-pedal-plus-16th-semitone-oscillation axis cell",
+     "No carrier-swap and no dialogue in the head \u00e2\u20ac\u201d the treble spins a broken-triad Fortspinnung while the bass runs its own recurring one-bar axis",
+     "Minor mode, compound 9/8 felt as even eighths (curr 16th only in the oscillation and scalar liquidations)",
+     "Thickens toward a chordal arrival with a DELAYED third-voice entry (imit 4.5 refers to the bar-5 entry, not the head)"
+    ],
+    "members": [
+     1106
+    ],
+    "exemplars": [
+     1106
+    ],
+    "contrast_axis": "The bass is a co-equal engine carrying more onsets than the treble; texture is interlocked and thickening, not treble-led"
+   }
+  ],
+  "three_picks": [
+   {
+    "archetype": "Carrier-swap Fortspinnung",
+    "why_distinct": "The only manner where the motor migrates between the hands mid-opening (both members swap the running figuration treble\u00e2\u2021\u201ebass) with a gear-change of currency \u00e2\u20ac\u201d unlike the toccata (fixed single spinner) and the interlocked type (both hands run their own fixed part). Role is fluid, not assigned.",
+    "home_key": "F",
+    "mode": "major",
+    "metre": "12/8",
+    "tempo": 58,
+    "exemplars": [
+     1076,
+     1088
+    ],
+    "model_hint": "Right-hand-led compound moto perpetuo that hands the running figuration to the bass mid-phrase, with a duple-to-triplet currency acceleration at the swap"
+   },
+   {
+    "archetype": "Fixed-division leaping-bass toccata",
+    "why_distinct": "Maximally decoupled hands (homo 0.245) with a rigid division of labor: one unbroken 16th line plus a purely leaping harmonic bass (bassleap 1.0), no swap ever. The opposite pole from the carrier-swap type on role mobility and from the interlocked type on hand-lock.",
+    "home_key": "D",
+    "mode": "major",
+    "metre": "4/4",
+    "tempo": 84,
+    "exemplars": [
+     1533
+    ],
+    "model_hint": "Single running-16th toccata line over a leaping one-note-per-beat harmonic bass \u00e2\u20ac\u201d fixed figuration-over-articulation, no counterpoint or hand-exchange"
+   },
+   {
+    "archetype": "Interlocked pedal-oscillation moto perpetuo",
+    "why_distinct": "The only opening where the bass is a co-equal engine that out-populates the treble (60 vs 53 onsets) and the hands interlock at the highest lock in the set (homo 0.6); minor mode and compound 9/8 further separate it. Not treble-led (vs both others) and not decoupled (vs toccata).",
+    "home_key": "Am",
+    "mode": "minor",
+    "metre": "9/8",
+    "tempo": 52,
+    "exemplars": [
+     1106
+    ],
+    "model_hint": "Compound-metre two-hand moto perpetuo: treble broken-triad Fortspinnung spun over a recurring bass pedal-plus-semitone-oscillation axis cell, thickening toward a chordal arrival"
+   }
+  ],
+  "rationale": "All four openings are running-figuration Fortspinnung with no interior cadence, so clustering is on how the fast motor is distributed between the hands, verified against the feature rows. Three archetypes emerge and are mutually maximally distinct, so all three become the picks. (1) Carrier-swap Fortspinnung (1076, 1088): the motor migrates hand-to-hand mid-opening with a currency gear-change; bass leaps and can itself seize the figuration; moderate lock (homo 0.41/0.295). (2) Fixed-division toccata (1533): one line owns the motor throughout, the bass is a purely harmonic leaping skeleton (bassleap 1.0, bass 26 vs treb 102), hands maximally independent (homo 0.245), no swap. (3) Interlocked pedal-oscillation (1106): both hands run and interlock (homo 0.6, highest), the bass is a co-equal engine that out-populates the treble (bass 60 > treb 53) via a downbeat-pedal + semitone-oscillation axis, minor and compound 9/8, thickening to a delayed third-voice arrival (imit 4.5 = the bar-5 entry, not the head). The three span duple-vs-compound metre, major-vs-minor mode, and three genuinely different labor divisions (mobile / fixed-lopsided / interlocked-co-equal). The task's suggested melody+accompaniment and fugal-answer manners are NOT present in this sample \u00e2\u20ac\u201d every opening is figuration-over-support \u00e2\u20ac\u201d so I did not manufacture them; the three picks instead span three distinct running-figuration manners. Feature-vs-profile disagreements noted: 1076 treble run is only 0.281 (bass carries much of the onset budget), and 1533/1106 bass onset facts confirm the fixed-skeleton vs co-equal-engine split."
+ },
+ "vocab": [
+  {
+   "lens": "head_gesture",
+   "summary": "Grouping bar 1 by its LAUNCH SIGNATURE \u00e2\u20ac\u201d the attack event that declares the key plus the contour of the first figure \u00e2\u20ac\u201d rather than by whole-opening texture. Raw notes at offset 0 split the set cleanly: three pieces co-strike the tonic in two octaves on the downbeat (1076, 1088, 1106), one stages a lone bass kick with a delayed treble entry (1533). Within the co-struck group the first-figure contour splits again: one launches at the ceiling and falls-then-recovers (1076), two launch from the floor and sweep up the triad to an apex before folding back (1088, 1106). All four are moto-perpetuo/toccata prelude heads where motion itself is the announced subject; none opens with a stated tune. Three head classes result.",
+   "classes": [
+    {
+     "name": "Struck-tonic apex-launch, falling weave",
+     "description": "The downbeat is a simultaneous two-register tonic stroke (treble and bass attack the tonic together as a declarative hammer). The treble figuration then begins at or near its ceiling and immediately weaves DOWNWARD to a nadir before recovering upward, arpeggiating the tonic triad and threading a chromatic passing/neighbour inflection \u00e2\u20ac\u201d a 'high launch, dip and climb back' contour. The bass, having struck the low tonic, breaks into supporting broken-chord motion. Contract: announce the key by co-attack, then dissolve top-down into perpetual motion with no cadence. The gesture reads as declaration-then-descent.",
+     "evidence": [
+      1076
+     ],
+     "plagiarism_note": "Generic baroque prelude idiom \u00e2\u20ac\u201d co-struck-tonic-then-spin is dialect-level and safe as an abstract contour; the concrete BWV-856 figure is off-limits to copy literally."
+    },
+    {
+     "name": "Struck-tonic floor-launch, ascending triad sweep to apex",
+     "description": "The downbeat again co-strikes the tonic in two registers, but the treble figuration launches from the FLOOR and sweeps upward through the triad to a high goal (an octave or fifth above the start), reaching an apex and then folding back into undulating broken-chord oscillation among the chord tones. The bass sits as a light pedal/punctuation under the rising reach. Contract: announce the key by co-attack, then soar up the triad to a ceiling and fold \u00e2\u20ac\u201d a rising, goal-reaching head rather than a falling one. The two members differ only in sweep width (full-octave vs fifth/sixth) and mode (major vs minor), sharing the ascend-to-apex-and-fold contour and the pedal-anchored bass.",
+     "evidence": [
+      1088,
+      1106
+     ],
+     "plagiarism_note": "Generic baroque toccata/prelude idiom \u00e2\u20ac\u201d the ascending-triad-sweep head is a stock Kopfmotiv, reusable as abstract contour; the specific BWV-860 and BWV-865 figures are off-limits verbatim."
+    },
+    {
+     "name": "Bass-first kick, delayed scalar-wave nucleus",
+     "description": "No co-attack: a single tonic bass note sounds ALONE on the downbeat, and the treble enters a fraction later (one 16th) with a CONJUNCT rising nucleus \u00e2\u20ac\u201d a stepwise three-note ascent landing on a chord tone, then mirrored back down \u00e2\u20ac\u201d that spins a wave around the triad. The launch is staggered and stepwise, not simultaneous and triadic. The bass thereafter articulates one leaping harmony note per beat. Contract: announce with a solo bass kick, then birth a scalar (not arpeggiac) perpetual-motion wave that folds on itself; maximally decoupled hands. The gesture reads as per-beat bass ignition of a treble motor.",
+     "evidence": [
+      1533
+     ],
+     "plagiarism_note": "Generic baroque toccata idiom \u00e2\u20ac\u201d bass-kick-then-scalar-wave is dialect-level and safe as an abstract contract; the specific BWV-850 figure is off-limits to reproduce literally."
+    }
+   ]
+  },
+  {
+   "lens": "two_voice",
+   "summary": "Across four moto-perpetuo prelude openings the two hands relate through a small set of texture-state contracts, none of them true imitation, walking-bass, or sustained parallel-3rds in the opening window. The organising variable is WHERE the running motor lives and whether it is mobile: a mobile motor that migrates hand-to-hand (carrier-swap), a fixed division where one hand spins forever over a purely articulating bass, or a fully interlocked state where both hands run and the bass is a co-equal engine. Two sub-textures ride inside these states: a bariolage inner-axis (a moving edge alternating against a reiterated pivot embedded in one hand) and a delayed chordal thickening where a third stream enters at a structural arrival, breaking the two-voice fabric. Every contract here is generic baroque keyboard-prelude dialect and freely reusable in the abstract; the literal figures are real WTC/Bach and must not be transcribed.",
+   "classes": [
+    {
+     "name": "Carrier-swap Fortspinnung (mobile motor)",
+     "description": "A running perpetual-motion currency is owned by one hand (RH-led) over a leaping harmonic partner, but the motor is MOBILE: mid-opening the fast currency migrates into the other hand and may return, so both hands are figuration-capable rather than one being a fixed skeleton. Hand-lock is moderate \u00e2\u20ac\u201d the hands coincide on the shared slower pulse between swaps \u00e2\u20ac\u201d and the swap is marked by a textural gear-change (a shift of subdivision, or a change of figure-type from launch-arpeggio to undulating axis-work). Contract: RH carries the motor and states the head; LH is a co-figurative companion that leaps to spell harmony but can seize the running currency; labour division is fluid, not assigned.",
+     "evidence": [
+      1076,
+      1088
+     ],
+     "plagiarism_note": "Generic baroque Fortspinnung dialect \u00e2\u20ac\u201d the mobile-motor contract is freely reusable; the literal running figures are real WTC preludes and off-limits as transcription."
+    },
+    {
+     "name": "Melody-over-articulating-bass toccata (fixed division)",
+     "description": "One hand owns the running currency for the entire opening with NO swap; the other hand is a pure harmonic skeleton \u00e2\u20ac\u201d one leaping note per beat, never figurative, entirely by leap with no stepwise motion. This is the most decoupled two-voice state: lowest hand-lock, a rigid roughly four-to-one onset ratio, and a consistent phase offset in which the bass strikes the downbeat alone and the spin enters just after. Contract: RH = the whole melodic-harmonic fabric as an unbroken line; LH = a per-beat harmonic kick stating roots and inversions; roles are fixed and maximally lopsided.",
+     "evidence": [
+      1533
+     ],
+     "plagiarism_note": "Generic baroque toccata idiom \u00e2\u20ac\u201d the fixed melody-over-articulating-bass contract is reusable; the source is a literal Bach prelude and off-limits verbatim."
+    },
+    {
+     "name": "Interlocked spin over pedal-oscillation bass",
+     "description": "Both hands run continuously and INTERLOCK, rarely resting together, so neither is subordinate. The treble spins a broken-triad Fortspinnung while the bass runs its own recurring one-bar axis cell \u00e2\u20ac\u201d a sustained downbeat pedal fused to a fast semitone lower-neighbour oscillation \u00e2\u20ac\u201d which makes the bass a co-equal rhythmic engine that can out-populate the treble in onset count. No carrier-swap and no dialogue: the two lines are independent continuous motors, not caller-and-answerer. Contract: RH = broken-chord spin; LH = pedal-plus-oscillation axis (an interior pedal that is simultaneously the busiest line); the real recurring axis lives in the bass.",
+     "evidence": [
+      1106
+     ],
+     "plagiarism_note": "Generic minor-key compound-metre prelude dialect \u00e2\u20ac\u201d the interlocked spin-over-pedal-oscillation contract is reusable; the literal figure is real Bach and off-limits."
+    },
+    {
+     "name": "Bariolage inner-axis alternation",
+     "description": "A sub-texture riding inside a running line: one hand alternates a moving melodic edge against a fixed, reiterated pivot tone embedded in the same stream, so a pedal is voiced WITHIN the figuration rather than beneath it. The surface stays maximally busy while the harmony holds nearly static \u00e2\u20ac\u201d intensification without harmonic advance. It appears as a treble variant (the moving upper line ticking against a repeated inner pivot) and as a bass variant (a downbeat pedal tone reasserted against a fast neighbour oscillation). Contract: a single hand carries both the moving contour and the axis; the reiterated pitch is an interior pedal, not a separate voice.",
+     "evidence": [
+      1088,
+      1106
+     ],
+     "plagiarism_note": "Generic baroque bariolage/axis-tone device \u00e2\u20ac\u201d the inner-pedal-within-the-figure contract is reusable dialect; the literal pitch alternations are real Bach and off-limits."
+    },
+    {
+     "name": "Delayed chordal thickening at arrival",
+     "description": "A texture-state SHIFT rather than a steady relationship: the two-hand linear moto perpetuo coalesces at a structural arrival into a struck block sonority with an added inner stream, moving the fabric from two-voice spinning toward homophonic/chordal density. It is the one place a third voice appears, and it is delayed to the phrase goal rather than present in the head \u00e2\u20ac\u201d so any imitation/thickening metric that fires here describes the arrival, not the opening contract. Contract: the continuous two-voice figuration briefly gathers into vertical chords over a stepwise bass approach, then (typically) resumes spinning.",
+     "evidence": [
+      1106
+     ],
+     "plagiarism_note": "Generic baroque arrival-thickening idiom \u00e2\u20ac\u201d the gather-to-chord texture shift is reusable; the literal arrival sonority is real Bach and off-limits verbatim."
+    }
+   ]
+  },
+  {
+   "lens": "rhythm_figuration",
+   "summary": "Metric palette spans compound (12/8, 9/8) and common time, but every movement is heard as one unbroken running current, not a danced pulse. Two running currencies dominate: even duple 16ths (1076, 1533) and triplet/sextuplet 16ths (1088; 1076 after its bar-3 gear-change), with a compound-eighth spin as the slower variant (1106). The figuration vocabulary is a small set of abstract cells: a single-line moto-perpetuo carrier that arpeggiates the prevailing chord; a wave cell (stepwise rise to a chord tone, mirror-fold back) that keeps the line spinning without advancing harmony; a written-out oscillation/bariolage axis-tone that intensifies on one held pitch; a leaping broken-chord bass that only states harmony; and, beneath it, the signature pedal/axis mechanism \u00e2\u20ac\u201d a sustained downbeat pedal paired with a rapid semitone neighbour-oscillation. Harmony moves by sequential Fortspinnung: the carrier cell is transposed and chromatically inflected (applied leading-tones) toward the dominant, with no interior cadence. A currency gear-change (duple to triplet) is a distinct momentum device.",
+   "classes": [
+    {
+     "name": "Moto-perpetuo arpeggiation carrier",
+     "description": "The generative motor: a single fast line running in the fastest currency that continuously outlines the prevailing chord, curling up to an apex and folding back to re-ascend, essentially without rest. Contract: it owns the running currency and establishes key plus forward momentum; it is the subject of the piece (motion-as-theme), not a tune. Rhythm is a near-unbroken stream of the movement's ruling subdivision.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque keyboard-prelude idiom (moto perpetuo Fortspinnung); safe."
+    },
+    {
+     "name": "Wave step-nucleus with fold-back",
+     "description": "A short conjunct cell inside the carrier: a two-or-three-note stepwise ascent landing on a chord tone, mirrored by a stepwise descent that folds the line back on itself, so the contour zig-zags around the triad. Function: sustains the spin without harmonic advance, generating the wave shape of the running line. Often paired with a single leaping note out to an outer triad member as a latent second voice (chord-tone bounce).",
+     "evidence": [
+      1533,
+      1088,
+      1076
+     ],
+     "plagiarism_note": "Generic figuration dialect (neighbour/passing wave); safe."
+    },
+    {
+     "name": "Written-out oscillation / bariolage axis-tone",
+     "description": "A rapid two-note alternation that dwells: either a fixed pitch held as a pivot against a moving line (bariolage) or a trill-like oscillation between adjacent notes on one scale degree. Contract: intensification and dwelling on a harmonic point without progression \u00e2\u20ac\u201d a rhetorical hold inside the running current. Rhythm keeps the ruling currency; harmony is static across the cell.",
+     "evidence": [
+      1088,
+      1076,
+      1106
+     ],
+     "plagiarism_note": "Generic baroque idiom (bariolage / written-out trill); safe."
+    },
+    {
+     "name": "Downbeat-pedal plus semitone-oscillation bass axis",
+     "description": "The signature accompaniment axis and the lens's pedal mechanism: a sustained pedal on the metric downbeat (a long dotted value) paired mid-bar with a fast lower-semitone neighbour-oscillation (tonic against leading-tone), recurring as a one-bar cell. Function: anchors the tonic while supplying dominant-colour friction and its own rhythmic engine beneath the treble spin \u00e2\u20ac\u201d a pedal that is also active, not a dead drone.",
+     "evidence": [
+      1106,
+      1088,
+      1076
+     ],
+     "plagiarism_note": "Generic baroque pedal-plus-neighbour figure; safe."
+    },
+    {
+     "name": "Leaping broken-chord harmonic bass",
+     "description": "A bass reduced to a harmonic skeleton: one note (or broken-chord pair) per beat, stated almost entirely by leap, spelling chord roots and inversions with no stepwise walking and no melody. Contract: articulate the harmony beneath the carrier at a slower currency, marking the beat; purely functional, never figurative unless a carrier-swap hands it the motor.",
+     "evidence": [
+      1533,
+      1076,
+      1088
+     ],
+     "plagiarism_note": "Generic baroque continuo-style figured bass; safe."
+    },
+    {
+     "name": "Sequential Fortspinnung re-spin with applied inflection",
+     "description": "The harmonic-motion cell: the carrier figure is transposed a step or third and re-coloured over shifting harmony, sequencing the same shape through a chain, with a chromatic applied leading-tone (raised degree) near a bar's tail that swings the sequence into the next tonicised area \u00e2\u20ac\u201d driving toward the dominant with no interior cadence. Rhythm is preserved under transposition; only pitch-level and chromatic inflection change.",
+     "evidence": [
+      1088,
+      1533,
+      1106,
+      1076
+     ],
+     "plagiarism_note": "Generic baroque Fortspinnung/sequence procedure; safe."
+    },
+    {
+     "name": "Currency gear-change accelerator",
+     "description": "A rhythmic-currency event rather than a pitch shape: the ruling subdivision shifts (duple 16ths to triplet-16ths, in both hands at once) as a textural intensifier, gearing up momentum without changing the harmonic rate. Function: escalate drive toward a goal; a momentum lever internal to the moto perpetuo.",
+     "evidence": [
+      1076
+     ],
+     "plagiarism_note": "Generic baroque device (subdivision acceleration); safe, thinly evidenced in this slice."
+    }
+   ]
+  },
+  {
+   "lens": "harmony_tonal",
+   "summary": "Across all four preludes the opening grammar is the same tonal skeleton dressed in different figuration: a static tonic prolongation establishes the home key by dwelling rather than progressing, chromatic tones colour an otherwise diatonic frame, and a sequential Fortspinnung engine (transposed cell over descending/circle-leaning harmony) carries the music sharpward to tonicise the dominant \u00e2\u20ac\u201d all with the cadence deliberately deferred so the window stays harmonically open. Seventh- and diminished-seventh sonorities are the recurring tension agent. This is textbook Bach keyboard-prelude Fortspinnung harmony; nothing here is idiosyncratic or off-limits.",
+   "classes": [
+    {
+     "name": "Static tonic-prolongation head",
+     "description": "The opening bar(s) assert the home key not by a functional progression but by prolonging the tonic triad \u00e2\u20ac\u201d arpeggiated, pedal-anchored, or oscillated \u00e2\u20ac\u201d so the first harmonic event is duration on I rather than motion away from it. A tonic (or tonic/dominant) pedal or downbeat anchor underpins the figuration while the surface merely circulates the triad tones.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque prelude grammar \u00e2\u20ac\u201d the standard key-establishing opening; freely usable."
+    },
+    {
+     "name": "Diatonic-frame chromatic inflection",
+     "description": "Chromatic pitches enter as passing/neighbour or applied-leading-tone colour against an essentially diatonic home-key frame, adding tension without yet leaving the key. The raised degree functions as local voice-leading spice \u00e2\u20ac\u201d a lower/upper neighbour or an applied tone glinting through the run \u00e2\u20ac\u201d not as a structural modulation.",
+     "evidence": [
+      1076,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic common-practice colouring; not a distinctive fingerprint."
+    },
+    {
+     "name": "Sharpward tonicisation of the dominant",
+     "description": "The opening's tonal goal is the dominant region: an applied leading-tone to V is introduced and the harmony leans to tonicise V (or V/V then V), pushing to the sharp side of the home key. The move is the structural point of the window \u00e2\u20ac\u201d the figuration exists to carry the ear from I to the dominant area.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque tonal plan (open half of a prelude); universal idiom."
+    },
+    {
+     "name": "Sequential Fortspinnung harmonic engine",
+     "description": "A single short cell is transposed step- or third-wise over a harmonic substrate that descends or leans on a circle-of-fifths/stepwise chain, so the modulation is achieved by sequence rather than by cadence. The same shape re-coloured under shifting harmony is the mechanism that spins the key change out.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque Fortspinnung dialect; the house style itself."
+    },
+    {
+     "name": "Seventh-chord tension agent",
+     "description": "Functional dissonance is supplied by a sounded dominant-seventh or diminished-seventh sonority woven into the running line \u00e2\u20ac\u201d the seventh is voiced rather than implied, and the diminished-seventh carries the dominant charge that drives the tonicisation. The chord's instability is the propulsive force under the perpetual motion.",
+     "evidence": [
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic tonal harmony; standard tension device."
+    },
+    {
+     "name": "Deferred cadence / open harmonic window",
+     "description": "No interior cadence closes within the extract: prolongation gives way directly to sequential transit and dissolves into the next tonal area without a punctuating close. The harmony is continuously in-progress, structured as sustained forward motion toward an as-yet-unreached goal.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic prelude structural grammar \u00e2\u20ac\u201d the open, cadence-suppressed opening; freely usable."
+    }
+   ]
+  },
+  {
+   "lens": "plagiarism_boundary",
+   "summary": "These four openings (BWV 856/860/865/850) share a common GENERIC substrate \u00e2\u20ac\u201d moto-perpetuo running currency, triad-outlining figuration, a leaping harmonic bass, and cadence-free Fortspinnung to the dominant \u00e2\u20ac\u201d none of which any composer can own; these are safe to name and generate as abstract classes. A middle band of DIALECT markers (carrier-swap, bariolage axis-pivot, pedal-plus-semitone-oscillation bass, the per-beat toccata bass-kick) are Bach's keyboard-prelude signature: safe to EVOKE as an abstract contract but not to realise in the source's specific voicing, or the output reads as pastiche of one identifiable piece. The OFF-LIMITS layer is literal: each opening carries a distinctive head-motif interval sequence (the launch sweep + turn, the fixed-pivot bariolage pitch-pair, the D-major wave contour), and reproducing that sequence IS quoting the piece. A mechanical gate should compare generated melodic interval n-grams (order-preserving, register-collapsed, length >= 6) against the corpus of head motifs and reject any match; it should additionally forbid a verbatim fixed-pivot oscillation pitch-pair and a verbatim per-beat toccata contour even under transposition, since interval identity survives transposition.",
+   "classes": [
+    {
+     "name": "Continuous running-currency motor",
+     "description": "A single subdivision (16ths, sextuplets, or even 8ths) fills nearly every pulse with no rest, so perpetual motion itself is stated as the subject. A texture-density contract, not any pitch content.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque: moto perpetuo is a whole-genre commonplace; safe as a class and safe to generate freely."
+    },
+    {
+     "name": "Fast-over-slow currency stratification",
+     "description": "The carrying voice runs at a fine subdivision while the bass articulates at a coarser pulse, yielding a lopsided onset ratio (up to ~4:1). An abstract two-stratum density relationship.",
+     "evidence": [
+      1076,
+      1088,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque: register/currency stratification is universal texture arithmetic; safe as a class."
+    },
+    {
+     "name": "Triad-outlining broken-chord figuration",
+     "description": "The running line traces the members of the prevailing chord \u00e2\u20ac\u201d arpeggiated ascent/descent that curls back and re-ascends \u00e2\u20ac\u201d so the figure spells harmony rather than singing a tune. Contour/function only.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque: arpeggiating the current triad is the default figuration primitive; safe as a class."
+    },
+    {
+     "name": "Leaping harmonic-skeleton bass",
+     "description": "The bass states roots and inversions by leap, roughly one harmony note per beat, never walking and never (mostly) figurative \u00e2\u20ac\u201d a chord scaffold under the spin.",
+     "evidence": [
+      1076,
+      1088,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque: a leaping figured-bass skeleton is idiomatic to the whole keyboard repertory; safe as a class."
+    },
+    {
+     "name": "Cadence-free Fortspinnung to the dominant",
+     "description": "Tonic is prolonged, then a sequence spins sharpward/toward V with no interior cadence closing inside the opening window \u00e2\u20ac\u201d an open, goal-directed harmonic trajectory.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque: uninterrupted spinning-out to the dominant is the standard prelude opening arc; safe as a class."
+    },
+    {
+     "name": "Applied-tone chromatic inflection",
+     "description": "A single accidental (raised passing/leading tone) is threaded into the running figure near a phrase seam to tonicise the next area \u00e2\u20ac\u201d secondary-dominant colour delivered inside the figuration.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Generic baroque: the secondary-dominant/applied-tone device is universal harmonic grammar; safe as a class."
+    },
+    {
+     "name": "Carrier-swap motor migration",
+     "description": "The running motor is mobile: mid-opening it migrates hand-to-hand (treble->bass or RH->LH and back), often with a textural gear-change, so labour division is fluid rather than fixed.",
+     "evidence": [
+      1076,
+      1088
+     ],
+     "plagiarism_note": "Dialect: hand-to-hand carrier migration is a Bach keyboard-prelude signature texture \u00e2\u20ac\u201d evoke as an abstract contract only, do not clone the source's swap point and voicing."
+    },
+    {
+     "name": "Bariolage axis-tone pivot",
+     "description": "A running line alternates against a fixed inner pitch held constant across the figure, giving the spin a repeated pivot edge without harmonic advance. The contract is 'oscillate around one held axis'.",
+     "evidence": [
+      1088,
+      1106
+     ],
+     "plagiarism_note": "Dialect: the fixed-pivot bariolage is an idiomatic Bach figure \u00e2\u20ac\u201d the abstract 'held-axis oscillation' is evocable, but the literal pivot pitch-pair is off-limits (see the n-gram gate class)."
+    },
+    {
+     "name": "Pedal-plus-semitone-oscillation bass axis cell",
+     "description": "A one-bar bass cell pairing a sustained downbeat pedal with a rapid tonic/leading-tone semitone lower-neighbour oscillation, recurring as the accompaniment axis under a treble spin.",
+     "evidence": [
+      1106
+     ],
+     "plagiarism_note": "Dialect: this pedal+semitone-oscillation bass is the signature of a specific minor-prelude idiom \u00e2\u20ac\u201d evoke the abstract axis cell only; a verbatim realisation reproduces the identifiable piece."
+    },
+    {
+     "name": "Per-beat toccata bass-kick and spin",
+     "description": "A lone bass note lands on each downbeat 16th and the running flourish enters just after it, giving a consistent kick-then-spin offset every beat \u00e2\u20ac\u201d a toccata launch contract.",
+     "evidence": [
+      1533
+     ],
+     "plagiarism_note": "Dialect: the per-beat bass-kick/spin offset is a recognisable toccata-prelude signature \u00e2\u20ac\u201d safe as an abstract launch pattern, not as the source's exact per-beat contour."
+    },
+    {
+     "name": "Verbatim head-motif interval n-gram",
+     "description": "The identity layer: each opening carries a distinctive melodic interval sequence \u00e2\u20ac\u201d the launching triad sweep with its turn (1076), the arpeggio+fixed-pivot bariolage (1088), the broken-triad spin (1106), the rising-3/fold-back wave (1533). This is the exact ordered succession of signed intervals, register-collapsed, that names the piece.",
+     "evidence": [
+      1076,
+      1088,
+      1106,
+      1533
+     ],
+     "plagiarism_note": "Off-limits: a mechanical interval-ngram gate must reject any generated melodic n-gram (order-preserving, register-collapsed, length >= 6) matching a corpus head motif, plus verbatim fixed-pivot oscillation pitch-pairs and per-beat toccata contours even under transposition."
+    }
+   ]
+  }
+ ],
+ "reuse": {
+  "picks": [
+   {
+    "archetype": "Carrier-swap Fortspinnung (F major, 12/8, treble\u00e2\u2021\u201ebass moto perpetuo with duple\u00e2\u2020\u2019triplet currency acceleration at the swap; exemplars 1076/1088)",
+    "composition_model": "device_schedule",
+    "idioms": [
+     "dialogue"
+    ],
+    "reused_verbatim": [
+     "src/composition_model/device_schedule_model.py (whole executor: plan_spine/build_spans/render_model_body)",
+     "data/grammars/device_schedule/base_recipes.yaml D.trade device \u00e2\u20ac\u201d carrier-swap IS this device (spin policy, swap_period_bars=2, swap_halves_at=0.65, figure_family: spun_dialogue)",
+     "the invention's mined schedule data/grammars/device_schedule/inventions.yaml (its ground opens on D.trade \u00e2\u20ac\u201d the exact treble\u00e2\u2021\u201ebass hand-exchange texture)",
+     "src/device_schedule/device_isa.py spin policy + the trade branch (recipe.swap_period_bars handoff of lead_role between voices)",
+     "src/composition_model/device_schedule_vm_route.py + the whole VM render (realize_span, SpunCarry parallel veto L017)",
+     "src/composition_model/device_schedule_seat.py companion/seat draw and plan_develop_runs per-bar develop schedule (the swap ground already varies its figure per bar)",
+     "planner.cadence_planner final PAC + plan_and_sustain_climax"
+    ],
+    "minimal_new_code": "A genre YAML data/genres/<archetype>.yaml (form: device_schedule; schedule_type: inventions with borrow_mine set, OR a freshly banalysed compound-prelude slice; cell_source: subject_generator or mined; realizer: vm; idiom: dialogue; metre: [12,8]; voice_count: 2; continuous_flow: true; opening_octave: 4) + one occasion line in data/taxonomy/legality.yaml (group: free, default_form: device_schedule, legal_forms: [device_schedule], default_idiom: dialogue). ZERO model code for the swap itself \u00e2\u20ac\u201d D.trade already produces the treble\u00e2\u2021\u201ebass carrier-swap. The ONE genuine gap is the distinctive duple\u00e2\u2020\u2019triplet currency ACCELERATION: today swap_halves_at halves the swap PERIOD, and note currency (8 vs 16) is drawn per-figure from the mined `currency:` histogram \u00e2\u20ac\u201d neither switches the running figure's subdivision at the structural swap point. If the operator wants that gear-change audible it is a new per-device field (e.g. currency_shift_at) + a small branch in the figure realiser; defer it and audition the plain swap first.",
+    "sloc_estimate": 35,
+    "risks": "The identity feature (duple\u00e2\u2020\u2019triplet acceleration) is NOT modelled \u00e2\u20ac\u201d swap_halves_at \u00e2\u2030\u00a0 a currency switch \u00e2\u20ac\u201d so a first audition risks sounding like a plain invention transposed into 12/8. Compound 12/8 is supported at the theory layer (theory/metre.py is_compound_metre) but NO genre exercises it through VM render\u00e2\u2020\u2019beam_units\u00e2\u2020\u2019engraving, so it is untested end-to-end. Pointing schedule_type at the inventions overlay without borrow_mine or a matching meta.slice/genre stamp trips the #0292 attribution refusal in device_schedule_vm_route._mined_recipes."
+   },
+   {
+    "archetype": "Fixed-division leaping-bass toccata (D major, 4/4, single running-16th line over a leaping one-note-per-beat harmonic bass; homo 0.245, bassleap 1.0, no swap; exemplar 1533)",
+    "composition_model": "device_schedule",
+    "idioms": [
+     "scalar"
+    ],
+    "reused_verbatim": [
+     "src/composition_model/device_schedule_model.py executor (the prelude's home Form)",
+     "base_recipes.yaml D.sequence.down/up spin devices + F.scale figure (the running-16th upper line)",
+     "the VM render route (device_schedule_vm_route.py, realize_span) and the scalar idiom already legal on device_schedule (legality.yaml forms.device_schedule.legal_idioms includes scalar)",
+     "data/genres/prelude.yaml as the genre scaffold (voice_count 2, continuous_flow, opening_octave 4)",
+     "planner.cadence_planner final PAC"
+    ],
+    "minimal_new_code": "Genre YAML (form: device_schedule; idiom: scalar; metre: [4,4]; realizer: vm; continuous_flow: true) + a legality occasion line + THE one sanctioned new idiom render family: a leaping harmonic-bass texture. This is the sharpest gap of the three \u00e2\u20ac\u201d every existing device_schedule second-voice family is busy-contrapuntal (spun_dialogue/spun_parallel), a thin melody+accompaniment (spun_gesture), or a HELD pedal (F.hold). None strikes the chord root (\u00c2\u00b1 3rd/5th) once per beat with register leaps under an unbroken running line. Add ONE new figure_family (e.g. spun_leapbass) in the src/figuration/figuration_spun_* family, modelled on the pedal bass leg but root-per-beat with leaps, and a base_recipes device (e.g. D.toccata_run: spin, figure_family: spun_leapbass, upper F.scale).",
+    "sloc_estimate": 130,
+    "risks": "The maximally-decoupled bass (homo 0.245, bassleap 1.0, 'no counterpoint') fights R.roleBraid and the parallel authority \u00e2\u20ac\u201d root-per-beat leaps under a running 16th line are prone to exposed octaves/fifths on the leap, so the new family must route through the SpunCarry L017 veto or it fails the checker. Wide leaping bass stresses the compass (the #0298-class summit-overflow bug). This is the only pick needing a real new render module; the ~130 SLOC is that family + its device line + genre/legality data."
+   },
+   {
+    "archetype": "Interlocked pedal-oscillation moto perpetuo (A minor, 9/8, treble broken-triad Fortspinnung over a recurring bass pedal+semitone-oscillation axis cell, thickening to a chordal arrival; homo 0.6, bass out-populates treble 60 vs 53; exemplar 1106)",
+    "composition_model": "device_schedule",
+    "idioms": [
+     "broken_chord"
+    ],
+    "reused_verbatim": [
+     "src/composition_model/device_schedule_model.py executor",
+     "base_recipes.yaml D.pedal device (policy: pedal, harmony {op: pedal, degree: 5}, upper F.arpeggio, bass_figure: F.hold) \u00e2\u20ac\u201d the held-pedal-under-arpeggiating-treble interlock IS this device",
+     "the mined oscillate figures already in the corpus overlay: inventions.yaml F.osc_axis and V.neighbour (a bass semitone-oscillation figure already exists as data)",
+     "src/figuration/figuration_pedal.py pedal renderer + the pedal policy in device_isa.py",
+     "plan_and_sustain_climax terminal liquidation (the 'thickening toward a chordal arrival') + D.close",
+     "the broken_chord idiom + prelude.yaml genre scaffold, VM route"
+    ],
+    "minimal_new_code": "Genre YAML (form: device_schedule; idiom: broken_chord; metre: [9,8]; minor default_affect e.g. Wehmut; realizer: vm; continuous_flow: true) + a legality occasion line. First audition can reuse D.pedal AS-IS (held pedal) at zero code cost. The distinctive 'pedal+semitone-oscillation axis cell' is a base_recipes DATA change \u00e2\u20ac\u201d a device variant D.pedal_osc with bass_figure: F.osc_axis instead of F.hold \u00e2\u20ac\u201d BUT the pedal policy's bass leg currently renders only the held tone, so teaching it to render an oscillate primitive is a small render extension (~40-60 SLOC). Prefer the plain-pedal audition first; add the oscillating axis only if the ear demands it.",
+    "sloc_estimate": 50,
+    "risks": "The bass out-populating the treble (60 vs 53 onsets) INVERTS the model's treble-lead assumption \u00e2\u20ac\u201d stamp_figure_register and stamp_relief_bars are treble-keyed, so a busier bass may be mis-registered/mis-relieved. 9/8 compound is theory-supported but VM-untested (same shared risk as pick 1). D.pedal runs only 3-4 bars; a sustained oscillation panel likely needs a longer per-slice span_bars. Pedal summit reach on a 9/8 arpeggio risks the #0298 compass-overflow class. Without the oscillation the first audition sounds like the existing prelude pedal panel in triple time."
+   }
+  ],
+  "shared_notes": "DECISIVE STRUCTURAL FACT: the old `figuration` and `fortspinnung` Forms were DELETED (legality.yaml header; composition_model/__init__.py MODELS comment cites vm_implementation.md D3/T10). Every free keyboard moto-perpetuo/toccata texture \u00e2\u20ac\u201d prelude AND invention \u00e2\u20ac\u201d now runs on ONE model, `device_schedule` + realizer: vm, differentiated by DEVICE (D.trade carrier-swap / D.pedal held-pedal / D.sequence spin) + idiom + figure_family, NOT by Form. All three archetypes ARE free keyboard toccata/prelude textures, so honestly they share this one model. Three DIFFERENT composition_models is NOT supported by the data: periodic = binary dance (I\u00e2\u2020\u2019V||V\u00e2\u2020\u2019I + gait, none of these is a dance); imitative = fugal subject/answer exposition with interior entries (pick 1's carrier-swap is a moto-perpetuo trade, not an exposition \u00e2\u20ac\u201d forcing imitative imposes an exordium+entry scaffold the texture lacks; it is the nearest alternative and this is exactly why it falls short); ritornello = concerto tutti/solo (dishonest for single-affect preludes); canon = strict derived comes (none is a canon). Forcing three models would be dishonest; the honest differentiation axis is the device, and the taxonomy was built for exactly that (genre_pluralism economics: a new genre = a YAML + a legality line). CROSS-CUTTING: (1) METRE \u00e2\u20ac\u201d picks 1 and 3 are compound (12/8, 9/8); the theory layer handles compound (theory/metre.py is_compound_metre + strong-beat grouping in threes) but NO genre drives compound through VM render \u00e2\u2020\u2019 src/output/beam_units.py \u00e2\u2020\u2019 engraving, so this is the single biggest shared risk \u00e2\u20ac\u201d de-risk with a throwaway 6/8 compose BEFORE any archetype. Use harmonic_rhythm: bar or half_bar (beat would give 12 or 9 slots). (2) INSTRUMENT PROFILE \u00e2\u20ac\u201d all three are two-hand keyboard, voice_count 2, opening_octave 4, min_voice_overlap_semitones 0 (hands may separate); reuse prelude scoring. Picks 2 and 3 both stress the compass (leaping bass / pedal summit) \u00e2\u20ac\u201d watch the #0298 summit-overflow class. (3) PLAGIARISM/ATTRIBUTION GATE \u00e2\u20ac\u201d device_schedule_vm_route._mined_recipes asserts the loaded overlay's meta.slice/genre matches the brief (#0292); a new occasion pointed at preludes.yaml or inventions.yaml WITHOUT a matching stamp or an explicit brief.borrow_mine trips the refusal. The clean path per archetype is to banalyse its own slice (BWV 1076/1088 \u00e2\u2020\u2019 pick 1; 1533 \u00e2\u2020\u2019 pick 2; 1106 \u00e2\u2020\u2019 pick 3) producing data/grammars/device_schedule/<slice>.yaml with its own meta stamp \u00e2\u20ac\u201d data (~150-200 lines of mined YAML each), not code. (4) cell_source: mined needs a *_cells.yaml companion (preludes_cells.yaml is the model); subject_generator (the invention's route) avoids a cell mine but yields a STATED subject, wrong for a cold-opening prelude. Recommended order: audition the CHEAP version of each (plain D.trade in 12/8; plain D.pedal in 9/8; the one unavoidable new leaping-bass family for the toccata) before building the identity features (currency-acceleration, oscillating axis) that each cost one small field or render branch."
+ },
+ "verds": [
+  {
+   "archetype": "Carrier-swap Fortspinnung",
+   "verdict": "PARTIAL",
+   "evidence": "Core texture (running figuration migrates treble\u00e2\u2021\u201ebass mid-opening) CONFIRMED in both, and distinct from a fixed spinner or two fixed parts. 1076 (BWV856, F, 12/8): bars 1-2 treble track 5132 spins 16ths (0.0625, F5,C5,A4,G4) over bass 8ths (5133, 0.125); bar 3 (offset 3.0) treble accelerates to sextuplets (0.0416667, A4,B4,C5,B4), then at offset 3.75 the fast currency hands to the bass (5133 runs 0.0416667 D3,E3,F3,E3) while treble drops back to 0.0625 \u00e2\u20ac\u201d genuine swap WITH duple->triplet gear-change. Fully supports the archetype. 1088 (BWV860): header says timenum 4/timeden 4 = 4/4 (NOT 12/8) and key G major (NOT F). Swap IS present at bar 3 beat 3 (offset 2.5): bass 5171 takes the figuration (F#3,A3,C#4,D4) while treble holds 0.125 \u00e2\u20ac\u201d but at the SAME 0.0416667 sextuplet currency the treble already ran; NO acceleration at the swap. Bar 4 (offset 3) treble resumes.",
+   "correction": "The two exemplars do NOT share a home key or metre: 1076 is F major 12/8, 1088 is G major 4/4. State the archetype key/metre-neutral. The \"duple-to-triplet currency acceleration at the swap\" is specific to 1076 only; in 1088 the carrier swap occurs at a constant sextuplet currency with no gear-change. The genuinely shared, defining trait is the mid-opening treble\u00e2\u2021\u201ebass migration of the running figuration itself \u00e2\u20ac\u201d the gear-change is one instance's ornament of it, not a class invariant."
+  },
+  {
+   "archetype": "Fixed-division leaping-bass toccata",
+   "verdict": "CONFIRMED",
+   "evidence": "Source bwv0850_01.mid = WTC I Prelude in D major; header timenum4/timeden4 = 4/4 (metre correct, key D, mode major correct). Rigid two-track division holds across all available rows (bars 1 through mid-bar 7): track 6959 is an unbroken 16th line (every note duration 0.0625, all 16 sixteenth-slots filled per bar, e.g. bar1 rows 14-31, bar2 rows 34-51), track 6960 is a one-note-per-beat bass (duration 0.125, onsets on beats 1-4 only). No swap ever: 6959 is always the runner, 6960 always the beat-bass. Bass motion is all leaps (bassleap 1.0): bar1 D3->D4->F#3->D4 (+12,-8,+8); bar2 E3->D4->A3->C#4 (+10,-5,+4); bar4 D3->G#3->C#3->A3 (+6,-7,+8) -- every interval >=3 semitones, no step. Hands coincide only on the 4 beats (4/16=0.25), matching homo 0.245. Genuinely distinct from a carrier-swap type: zero role mobility.",
+   "correction": "Two caveats, neither refuting: (1) header tempo is blank -- the claimed 84 bpm is an unverifiable authored guess, note-neutral. (2) This .note is the OPENING excerpt only (141 lines, ~bars 1-7), not the full 718-note movement the header counts; the texture holds perfectly across every available row but full-movement invariance (bassleap 1.0, no-swap) is asserted beyond the rows given."
+  },
+  {
+   "archetype": "Interlocked pedal-oscillation moto perpetuo",
+   "verdict": "CONFIRMED",
+   "evidence": "Opening payload = 128 note rows (bars 1-7), 3 tracks (5228 treble, 5229 inner enters bar 5, 5230 bass). METRE: header timenum 9/timeden 8; bar span 1.125wn = nine 0.125 eighths, beats 1-9 -> 9/8 confirmed. KEY/MODE: BWV865 A-minor prelude; A2 tonic pedal (midi45), C-natural third (C5=72/C4=60), G# leading tone (56/68/80) -> A minor confirmed. BASS AXIS CELL: track 5230 bar1 rows19-26 = A2(0.375) then A3-G#3-A3-G#3-A3-G#3 (each 0.0625) then A3,E3,C3; bars 2 (rows39-46) and 3 (rows59-66) repeat the same A2-pedal+A3/G#3 semitone-oscillation cell verbatim. ONSET COUNT: counted every row by track -> 5230 bass = 60 onsets, 5228 treble = 53, 5229 inner = 15; bass out-populates treble exactly 60 vs 53 as claimed, and the bass carries the fast 16th oscillation so it is a co-equal engine, not accompaniment -> non-treble-led confirmed on the count itself. INTERLOCK: dense shared onsets bass A3 vs treble at 0.5/0.625/0.75/0.875/1.0 etc., consistent with a high homo lock. THICKENING: bar5 rows85-87 G5+E5+B4 triad, bar7 rows133-136 D#5+C5+A4+F#4 four-note chord -> chordal arrival confirmed. Minor caveat: bars 4 rows80-84 show a track/hand crossing (5230 plays mid-register A4/E4/C4 as tail of a descending Fortspinnung scale) and tempo 52 is not falsifiable (header tempo blank) -- neither refutes.",
+   "correction": "None required. All defining features hold in the raw rows and the signature 60-vs-53 onset count reproduces exactly. Optional footnote: a brief hand-crossing at bar 4 (track 5230 momentarily in treble register during a descending scale run) qualifies but does not contradict the interlocked-engine reading."
+  }
+ ]
+}

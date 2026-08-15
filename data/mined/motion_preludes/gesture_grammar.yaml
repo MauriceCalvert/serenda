@@ -1,0 +1,81 @@
+composer: motion_preludes
+pieces: 3
+marginals:
+  melody:
+    tonal:
+      leap: 56
+      skip_down: 9
+      skip_up: 4
+      repeat: 2
+      scale_down: 1
+    rhythm:
+      run: 65
+      dotted: 5
+      sustain: 2
+  bass:
+    tonal:
+      leap: 62
+      skip_down: 4
+      scale_down: 1
+      skip_up: 1
+    rhythm:
+      run: 61
+      dotted: 7
+succession:
+  melody:
+    tonal:
+      leap:
+        leap: 49
+        skip_down: 3
+        skip_up: 1
+        scale_down: 1
+        repeat: 1
+      skip_down:
+        leap: 2
+        skip_up: 2
+        skip_down: 4
+        repeat: 1
+      skip_up:
+        skip_down: 2
+        leap: 1
+        skip_up: 1
+      scale_down:
+        leap: 1
+    rhythm:
+      run:
+        run: 61
+        dotted: 1
+        sustain: 2
+      dotted:
+        dotted: 4
+        run: 1
+  bass:
+    tonal:
+      leap:
+        leap: 54
+        skip_down: 3
+        scale_down: 1
+        skip_up: 1
+      skip_down:
+        leap: 4
+      scale_down:
+        skip_down: 1
+      skip_up:
+        leap: 1
+    rhythm:
+      run:
+        run: 56
+        dotted: 4
+      dotted:
+        run: 2
+        dotted: 3
+conversation:
+  run:
+    run: 58
+    dotted: 5
+  dotted:
+    dotted: 2
+    run: 3
+imitation:
+  degree: 0.9206349206349206
+  bass_sustain: 0.0

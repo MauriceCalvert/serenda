@@ -1,0 +1,44 @@
+# Mined figure recipes (item 1). Regenerable: python tools/analysis/mine_figure_recipes.py.
+# Only `currency` is a mined distribution (#0293); the shape fields (contour/direction/
+# axis_interval/notes_per_run) are classifier-DIAGNOSTICS under evidence, never picked from.
+# See analysis/docs/figure_recipe_mining.md. NOT the live base_recipes.yaml.
+figures:
+  F.arpeggio:
+    realize: broken_chord
+    n: {cells: 60, pieces: 4, runs: 71, notes: 256, maj: 3, min: 1}
+    currency: {16: 68, 8: 32}
+    evidence: {chordtone_pct: 100, classifier_diagnostics: {'contour': {'arch': 72, 'up': 22, 'down': 6}, 'notes_per_run': [3, 4]}}
+  F.hold:
+    realize: hold
+    n: {cells: 37, pieces: 4, runs: 38, notes: 64, maj: 3, min: 1}
+    evidence: {chordtone_pct: 92, classifier_diagnostics: {'notes_per_run': [1, 2]}, currency_censored: {4: 66, 1: 17, 2: 17}}
+  F.osc_axis:
+    realize: oscillate
+    n: {cells: 74, pieces: 4, runs: 82, notes: 367, maj: 3, min: 1}
+    currency: {8: 63, 16: 37}
+    evidence: {chordtone_pct: 84, classifier_diagnostics: {'axis_interval': {3: 34, 12: 26, 4: 22, 10: 18}, 'notes_per_run': [3, 6]}}
+  F.scale:
+    realize: scale
+    n: {cells: 86, pieces: 4, runs: 134, notes: 490, maj: 3, min: 1}
+    currency: {16: 88, 8: 9, 32: 3}
+    evidence: {chordtone_pct: 49, classifier_diagnostics: {'direction': {'down': 52, 'up': 48}, 'notes_per_run': [3, 4]}}
+  F.subject:
+    realize: state_subject
+    n: {cells: 0, pieces: 0, runs: 0, notes: 0, maj: 0, min: 0}
+    provenance: insufficient_n
+  F.suspension:
+    realize: suspend
+    n: {cells: 2, pieces: 1, runs: 2, notes: 2, maj: 1, min: 0}
+    provenance: insufficient_n
+  F.trill:
+    realize: oscillate
+    n: {cells: 22, pieces: 3, runs: 22, notes: 117, maj: 2, min: 1}
+    evidence: {chordtone_pct: 60, classifier_diagnostics: {'axis_interval': {1: 53, 2: 26, 0: 21}, 'notes_per_run': [4, 7]}, currency_censored: {16: 68, 8: 29, 32: 3}}
+  V.neighbour:
+    realize: oscillate
+    n: {cells: 57, pieces: 4, runs: 77, notes: 230, maj: 3, min: 1}
+    evidence: {chordtone_pct: 59, classifier_diagnostics: {'axis_interval': {2: 66, 1: 34}, 'notes_per_run': [3, 3]}, currency_censored: {16: 92, 8: 5, 32: 3}}
+  V.turn:
+    realize: oscillate
+    n: {cells: 1, pieces: 1, runs: 1, notes: 4, maj: 1, min: 0}
+    provenance: insufficient_n
