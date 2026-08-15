@@ -40,7 +40,8 @@ the errors are the known `chord_not_stated` instrument, not a regression).
 ## Issue found and filed
 
 The published bundle ships the generated REAPER `.rpp` -- a build intermediate carrying
-absolute machine paths. Finding **#0301**; out of scope here, and it needs a decision on
+absolute machine paths. Finding **#0303** (filed as #0301, renumbered at integration --
+master had already taken 0301 and 0302); out of scope here, and it needs a decision on
 what the bundle IS (the runbook and the publisher also disagree about `.human.mid` /
 `.mxl`) rather than a patch.
 
