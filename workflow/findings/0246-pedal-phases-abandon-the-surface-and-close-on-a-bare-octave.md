@@ -3,7 +3,7 @@ id: 0246
 slug: pedal-phases-abandon-the-surface-and-close-on-a-bare-octave
 severity: medium
 disposition: open
-scope: src/figuration/figuration_pedal.py, src/composition_model/prelude_arch.py, src/cadence/cadence_render_pipeline.py
+scope: src/device_schedule/device_isa.py, src/composition_model/device_schedule_model.py, src/realizer/realize_plan.py, src/cadence/cadence_render_pipeline.py
 rules: [D017, E003]
 blocked_by: []
 ---
@@ -213,3 +213,38 @@ a climb expressible. That is a seat change, not a planner change, and it is unbu
 
 Stays **open** on the climb and the cell, with the climb's blocker now named and quantified
 rather than attributed to an absent planner output.
+
+## 2026-08-15 -- SCOPE REPOINTED: both named modules were excised by the VM migration
+
+The `scope:` line named two modules that no longer exist, so this finding could not be actioned as
+written. Repointed. The prose above is left verbatim -- it is the record of what was measured in the
+modules of the day, and rewriting it would falsify that record -- but a reader must know it no longer
+names live code:
+
+| the prose says | state today |
+|---|---|
+| `figuration/figuration_pedal.py` (`_drone_bar`, `_figure_tones`, `_bar_base_positions`) | **gone.** `src/figuration/` contains no `.py` at all; none of those three symbols appears anywhere in `src/` |
+| `composition_model/prelude_arch.py` (`build_spans`) | **deleted, not renamed** -- `composition_model/__init__.py` records it among seven Form families excised under `vm_implementation.md` D3 |
+| `_seam_safe_open_peak` (the D013 seam guard the 2026-08-01 note measured the climb against) | **gone** from `src/` |
+| `pedal_scale_bars` (the #0165 cascade) | survives, but only as a `common/domain_plan.py` plan field |
+
+**The pedal path today**, and the new scope: `device_schedule/device_isa.py` expands `D.pedal` via
+`_pedal(...)`, stamping `figure_family="pedal"` (`_PEDAL_FAMILY`) with a `pedal_degree`;
+`composition_model/device_schedule_model.py::build_spans` is the span planner that succeeds
+`prelude_arch.build_spans`; `realizer/realize_plan.py` routes that family to `F.arpeggio`
+(`_VM_PEDAL_FAMILY` / `_PEDAL_RUNNER_FIGURE`) -- so the drone surface is now the VM's arpeggio
+figure, not a private pedal vocabulary. `cadence/cadence_render_pipeline.py` is unchanged and stays
+in scope for the bare-octave final.
+
+**What this does to the finding's live items.** The two open items are unchanged as *questions* --
+the pedal phase still carries no reference to the piece's material, and the bare-octave final is
+still the operator's call. But the 2026-08-02 note's blocker analysis is now **unverified against the
+live engine**: it quantified the climb as blocked by `_drone_bar`'s `max_offset` reservation of the
+full `FIGURATION_CHORD_TONE_LADDER` against the right-hand ceiling, and that reservation lived in a
+module that no longer exists. Whether the VM's `F.arpeggio` seat reserves the same headroom is a
+question for whoever takes this up -- **do not inherit the 4-keys-of-12 table as current.** It was
+true of the module it was measured in. Note also #0298's finding in the same area: the seat reserved
+a fixed 12 where a seventh ladder's true summit is 13, which is exactly this class of reservation
+arithmetic and was wrong.
+
+Disposition unchanged (**open**); no item resolved here, only the scope made actionable.

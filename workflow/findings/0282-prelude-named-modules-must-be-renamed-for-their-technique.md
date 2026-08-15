@@ -3,7 +3,7 @@ id: 0282
 slug: prelude-named-modules-must-be-renamed-for-their-technique
 severity: medium
 disposition: open
-scope: src/composition_model/prelude_arch.py, src/composition_model/prelude_derivation.py, src/common/constants_prelude.py, src/analysis/proof/prelude_pin.py, data/genres/wtc_prelude.yaml
+scope: src/common/constants_prelude.py, src/analysis/proof/prelude_pin.py
 rules: [M009, A007]
 blocked_by: []
 ---
@@ -76,6 +76,41 @@ ownership map. Those references move with the rename, in the same commit (doc dr
 - #0281 — M009's checker and technique registry; land it first if all three are done in sequence, so
   this conversion has something that can prove it worked.
 - #0280 — deletes two of the six modules outright.
+
+## 2026-08-15 -- SCOPE REPOINTED: four of the six are gone, and the Form rename already landed
+
+The `scope:` line named two modules that no longer exist and a genre file that has been renamed, so
+the finding overstated its remaining work by a wide margin. The table above is left verbatim as the
+record of the six modules as they stood; here is the state today, checked file by file:
+
+| module (as filed) | state today |
+|---|---|
+| `composition_model/prelude_arch.py` | **deleted, not renamed** -- `composition_model/__init__.py` records it among seven Form families excised under `vm_implementation.md` D3 |
+| `composition_model/prelude_derivation.py` | **deleted**, same excision |
+| `figuration/fortspinnung/prelude.py` | **deleted by #0280**, as this finding predicted |
+| `figuration/fortspinnung/full_prelude.py` | **deleted by #0280**, same |
+| `common/constants_prelude.py` | **LIVE.** One importer: `planner/harmonic_grammar.py` |
+| `analysis/proof/prelude_pin.py` | **LIVE.** One importer: `tools/analysis/analysis_engine.py` |
+
+**The identifier half of the rename is also already done.** This finding's §*M009 governs the
+identifiers too* asks for `form: prelude_arch` and the `MODELS` key to change with the module. They
+did: the `MODELS` registry carries no prelude key, and the genre now declares
+`form: device_schedule`. `PreludeArchModel` / `PreludeDerivationModel` no longer exist. The genre
+file `wtc_prelude.yaml` is now `data/genres/prelude.yaml` -- which is fine and needs no further
+action, because this finding's own ruling is that **a genre may keep its musical name**; it is
+dropped from scope for that reason, not because it was renamed.
+
+**So the remaining work is two modules**, both still genre-named against M009, and neither is a Form:
+`constants_prelude.py` (the arch geometry it was named for is deleted -- what `harmonic_grammar.py`
+still imports from it should be established before naming it) and `prelude_pin.py` (the pinned-cell
+divergence study). Each has exactly one importer, so the blast radius is now small.
+
+The §*Naming is the judgement* rule stands unchanged: propose the names and have them ruled; do not
+inherit a guess from this finding. The §*Blast radius* warning about `prelude_arch_test.py` is now
+moot -- the model it warned you not to confuse is gone -- but check for orphaned tests of the four
+deleted modules while you are here.
+
+Disposition unchanged (**open**), on those two modules.
 
 ## Resolution
 
