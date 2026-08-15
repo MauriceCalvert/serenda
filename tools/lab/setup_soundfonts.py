@@ -1,4 +1,4 @@
-"""Fetch a free, redistributable soundfont for the Sérenda lab's HQ render.
+"""Fetch a free, redistributable soundfont for the Serenda lab's HQ render.
 
 The lab's optional FluidSynth render (``lab_core.render_wav``) needs at
 least one ``*.sf2`` in the FluidSynth folder. That folder is gitignored
@@ -258,7 +258,7 @@ def install(source: SoundfontSource, target_dir: Path, force: bool) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
-        description="Install a free soundfont for the Sérenda lab's HQ render.",
+        description="Install a free soundfont for the S\u00e9renda lab's HQ render.",
     )
     parser.add_argument(
         "--source", default=DEFAULT_SOURCE, choices=sorted(SOURCES),

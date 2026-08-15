@@ -1,4 +1,4 @@
-"""Sérenda lab YAML editor — structure-inferred editing of any config *.yaml.
+"""Serenda lab YAML editor — structure-inferred editing of any config *.yaml.
 
 The lab's knob panel exposes a CURATED set of numeric leaves; this module
 backs the editor tab, which builds a typed widget model from ANY editable

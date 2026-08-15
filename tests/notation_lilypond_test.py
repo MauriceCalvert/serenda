@@ -76,7 +76,7 @@ class CheckSkeleton:
 
     def check_header_credits_and_title_air(self, tmp_path) -> None:
         _, text, _ = _emit(tmp_path, _bar_of_16ths())
-        assert 'composer = "AMC"' in text
+        assert 'composer = "S\u00e9renda"' in text
         assert 'instrument = "Harpsichord"' in text
         assert "markup-system-spacing.basic-distance" in text, (
             "the title needs air below it (operator, 2026-07-03)"

@@ -26,7 +26,10 @@ never here (D010: guards detect, generators prevent).
 
 from fractions import Fraction
 
+from annotation.vocab import key_words, pc_name
+
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_render import pcs, window
 from common.domain import HarmonicGrid, HarmonicSlot, Note
 
 
@@ -53,8 +56,13 @@ def _missing(slot: HarmonicSlot, notes: list[Note]) -> frozenset[int]:
     return slot.chord_pcs - heard
 
 
-def check_chord_stated(*, notes: list[Note], grid: HarmonicGrid) -> list[PieceFault]:
-    """Every pitch class of `slot.chord_pcs` must sound within the slot."""
+def check_chord_stated(
+    *, notes: list[Note], grid: HarmonicGrid, metre: tuple[int, int],
+) -> list[PieceFault]:
+    """Every pitch class of `slot.chord_pcs` must sound within the slot.
+
+    *metre* is the piece's, and buys the REPORT only: it turns the slot window into
+    the bars the operator reads (piece_checker_render), and reaches no decision."""
     faults: list[PieceFault] = []
     for slot in grid.slots:
         gap: frozenset[int] = _missing(slot, notes)
@@ -63,9 +71,11 @@ def check_chord_stated(*, notes: list[Note], grid: HarmonicGrid) -> list[PieceFa
         faults.append(PieceFault(
             kind="chord_not_stated", onset=slot.start, voices=(),
             detail=(
-                f"the {slot.numeral} slot in {slot.local_key} plans pitch classes "
-                f"{sorted(slot.chord_pcs)} but {sorted(gap)} never sound in "
-                f"[{slot.start}, {slot.end}) -- the planned chord is not the chord heard"
+                f"the {slot.numeral} of {key_words(slot.local_key)} plans "
+                f"{pcs(slot.chord_pcs)}, but {pcs(gap)} "
+                f"{'never sounds' if len(gap) == 1 else 'never sound'} in "
+                f"{window(start=slot.start, end=slot.end, metre=metre)} -- "
+                f"the planned chord is not the chord heard"
             ),
         ))
     return faults
@@ -105,9 +115,10 @@ def check_rooted_arrivals(
         faults.append(PieceFault(
             kind="unrooted_arrival", onset=slot.start, voices=(low.voice,),
             detail=(
-                f"structural arrival on the {slot.numeral} of {slot.local_key}: the lowest "
-                f"sounding note is pitch class {_pc(low)}, not the root "
-                f"{slot.root_pc} -- the arrival is inverted and does not plant its chord"
+                f"structural arrival on the {slot.numeral} of {key_words(slot.local_key)}: "
+                f"the lowest sounding note is {pc_name(_pc(low))}, not the root "
+                f"{pc_name(slot.root_pc)} -- the arrival is inverted and does not "
+                f"plant its chord"
             ),
         ))
     return faults

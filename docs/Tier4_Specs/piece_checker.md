@@ -115,6 +115,41 @@ Faults come back sorted by (onset, kind, voices) and are logged at
 INFO (L016). The caller decides what zero-hard-faults means for its
 gate; the checker only reports.
 
+### The report is in MUSIC, not in the checker's units (operator complaint 2026-08-15)
+
+**File:** `src/checker/piece_checker_render.py`
+**Tests:** `tests/piece_checker_render_test.py`
+
+The checker detects in whole-note `Fraction` onsets, MIDI integers and pitch
+classes, and it reported in them too — `chord_not_stated at 12 voices=(): the V
+slot in C plans pitch classes [2, 7, 11] but [11] never sound in [12, 13)`. The
+operator judges by ear; that line names nothing he can act on. Every unit a
+fault carries is now rendered as music in ONE module, which each rule asks for
+rather than formatting its own (A007):
+
+| unit | rendered |
+|---|---|
+| onset `Fraction(12)` | `bar 13` (1-based), `bar 23 beat 4.75` off the downbeat |
+| slot window `[23, 47/2)` | `bar 24 beats 1-2` — the beats it REACHES, the end being exclusive |
+| pitch classes `[2, 7, 11]` | `D G B` (`annotation.vocab`, sharp default) |
+| MIDI `83/59` | `B5/B3` |
+| `voices=()` / `(0, 1)` | `both voices` / `soprano and bass` |
+
+Bar/beat is `theory.metre.bar_and_beat`; spelling is `annotation.vocab`. Neither
+is re-implemented here, and the `.trace` adapter (`driver_reprise._faults_to_trace`)
+reads both from the same place, so console and trace cannot drift into two
+vocabularies.
+
+A fault names its LOCATION once, in the line stamp, so a rule's detail carries a
+time only where that time is not the fault's own onset — the far end of a slot
+window, the end of a crossing run. The vertical a parallel moved FROM is not one
+of those (it is by definition the preceding common offset) and is named by its
+pitches alone.
+
+This is REPORT only: `metre` reaches `check_chord_stated`, `_check_cross_relations`
+and `_check_span_boundaries` for the rendering and reaches no decision. Detection
+is unchanged.
+
 Input invariants (asserted — these are renderer bugs, not musical
 faults): non-empty note list, positive durations, monophonic voices
 (no overlapping notes within a voice), valid metre denominator,
@@ -234,7 +269,7 @@ is unsatisfiable in a two-voice texture.
 **This is what makes #0291 falsifiable.** A drawn quality that the broken-chord
 figure discards was previously detectable only by hand-diffing `.note` bytes
 against a run with the draw disabled; it is now an error reported on every run,
-naming the missing pitch class.
+naming the missing note (`but B never sounds in bar 13`).
 
 **Known tension, not deferred (D014):** a four-note chord planned for a slot in
 which only two notes sound — the final chord of a two-voice piece — cannot be
@@ -261,6 +296,9 @@ stays legal: campaign §5.15 measured that 100% root position is worse than
 allowing some, and its residual first- and second-inversion chords are real
 music. What is not real music is a piece in C whose opening sonority is E in the
 bass under G — which is the case that produced this rule.
+
+The report names the notes, never the pitch classes: *the lowest sounding note is
+E, not the root C*.
 
 **Known limitation, not deferred (D014):** a **cadential six-four** — the tonic
 in the bass under a dominant slot, a standard baroque approach gesture — is

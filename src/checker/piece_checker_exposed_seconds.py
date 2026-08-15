@@ -16,6 +16,7 @@ from common.domain import Note
 from theory.metre import bar_length, is_strong_beat_onset
 
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import (
     _is_pedal_at,
     _note_index_at,
@@ -122,7 +123,7 @@ def _check_exposed_pair(
             onset=t,
             voices=(va, vb),
             detail=(
-                f"exposed vertical 2nd ({na.pitch} vs {nb.pitch}) on a weak "
+                f"exposed vertical 2nd ({midi(na.pitch)} against {midi(nb.pitch)}) on a weak "
                 f"beat: a voice is leap-isolated (leapt in and out), so the "
                 f"clash is unprepared and unresolved (#0062)"
             ),

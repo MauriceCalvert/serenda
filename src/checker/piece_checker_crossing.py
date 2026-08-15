@@ -9,6 +9,7 @@ checker.piece_checker.
 from collections.abc import Callable
 from fractions import Fraction
 
+from annotation.vocab import voice_full
 from common.domain import Note
 from theory.metre import bar_length
 
@@ -17,6 +18,7 @@ from checker.piece_checker_applicator import (
     for_simultaneous_pairs,
 )
 from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
+from checker.piece_checker_render import at
 
 
 def _check_voice_crossing(
@@ -60,7 +62,7 @@ def _check_voice_crossing(
             ):
                 faults.append(_crossing_fault(
                     va=verticals[-1].va, vb=verticals[-1].vb,
-                    start=run_start, end=run_end,
+                    start=run_start, end=run_end, metre=metre,
                 ))
 
         for vp in verticals:
@@ -116,13 +118,15 @@ def _crossing_fault(
     vb: int,
     start: Fraction,
     end: Fraction,
+    metre: tuple[int, int],
 ) -> PieceFault:
     return PieceFault(
         kind="voice_crossing",
         onset=start,
         voices=(va, vb),
         detail=(
-            f"voice {va} sounds below voice {vb} from {start} to {end} "
+            f"the {voice_full(va)} sounds below the {voice_full(vb)} from "
+            f"{at(onset=start, metre=metre)} to {at(onset=end, metre=metre)} "
             f"(persistent crossing, L004; hand identity lost, #0015)"
         ),
     )

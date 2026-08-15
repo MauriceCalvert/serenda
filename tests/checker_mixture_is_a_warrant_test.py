@@ -38,6 +38,8 @@ _A4: int = 69
 _C_SHARP4: int = 61
 _G_SHARP4: int = 68
 _G_NATURAL_PC: int = 7
+# The cross-relation report names the slot's bar; these fixtures sit in bar 1 of 4/4.
+_METRE: tuple[int, int] = (4, 4)
 
 # C7 in C major -- the tonic seventh the ceiling's modal-mixture channel produces, with the
 # lowering the slot must declare for it.
@@ -97,7 +99,7 @@ def check_a_lowering_clashes_with_its_OWN_natural() -> None:
     looks straight past the clash it was built to find."""
     faults = _check_cross_relations(
         by_voice={0: [_n(_B_FLAT4, voice=0)], 1: [_n(_B4, voice=1)]},
-        harmonic_grid=_grid(lowered=frozenset({_B_NATURAL_PC})))
+        harmonic_grid=_grid(lowered=frozenset({_B_NATURAL_PC})), metre=_METRE)
     assert "cross_relation" in _kinds(faults), (
         "a lowered pitch sounding against its own natural form in another voice is a false "
         "relation, whichever direction the alteration went")
@@ -110,7 +112,7 @@ def check_a_lowering_does_NOT_clash_with_the_natural_BELOW_it() -> None:
     music that was correct."""
     faults = _check_cross_relations(
         by_voice={0: [_n(_B_FLAT4, voice=0)], 1: [_n(_A4, voice=1)]},
-        harmonic_grid=_grid(lowered=frozenset({_B_NATURAL_PC})))
+        harmonic_grid=_grid(lowered=frozenset({_B_NATURAL_PC})), metre=_METRE)
     assert "cross_relation" not in _kinds(faults), (
         f"Bb against A is a major second, not a false relation; got "
         f"{[f.detail for f in faults]}")

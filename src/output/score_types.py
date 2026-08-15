@@ -87,7 +87,7 @@ class ScoreHeader:
     genre:         str
     tempo_term:    str | None            # None = no tempo WORD (#0065)
     tempo_bpm:     int
-    composer:      str                   # page credit, "AMC yy/mm/dd" (operator ruling 2026-07-03)
+    composer:      str                   # page credit, "Serenda yy/mm/dd" (operator ruling 2026-07-03)
     key_regions:   tuple[KeyRegion, ...] # printed signature spans, contiguous
     span_marks: tuple[int, ...]       # bars whose CLOSING barline is the
                                          # light-light double (span ends)

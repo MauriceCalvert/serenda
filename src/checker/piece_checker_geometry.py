@@ -14,6 +14,7 @@ from common.constants import PIECE_DEFAULT_RANGE
 from common.domain import Note
 
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_render import midi
 
 
 def _check_ranges(
@@ -35,7 +36,10 @@ def _check_ranges(
                 kind="range",
                 onset=n.onset,
                 voices=(voice,),
-                detail=f"pitch {n.pitch} outside [{low}, {high}]",
+                detail=(
+                    f"{midi(n.pitch)} is outside this voice's range "
+                    f"{midi(low)}-{midi(high)}"
+                ),
             ))
     return faults
 
@@ -72,8 +76,8 @@ def _check_physical_leaps(
                 onset=cur.onset,
                 voices=(voice,),
                 detail=(
-                    f"leap {prev.pitch}->{cur.pitch} = {leap} semitones exceeds "
-                    f"the instrument's physical ceiling {ceiling} on voice {voice}"
+                    f"leap {midi(prev.pitch)} -> {midi(cur.pitch)} = {leap} semitones "
+                    f"exceeds the instrument's physical ceiling of {ceiling}"
                 ),
             ))
     return faults

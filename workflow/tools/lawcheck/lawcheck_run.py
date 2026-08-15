@@ -43,6 +43,7 @@ import check_frozen_dataclass
 import check_l018
 import check_l025
 import check_l028
+import check_l029
 import check_m006
 import check_m008
 import check_no_print
@@ -69,6 +70,7 @@ _CHECKERS = (
     check_l025.check,
     check_a001.check,
     check_l028.check,
+    check_l029.check,
 )
 
 # A file bearing this as a top-level comment opts out of every checker. Reserved

@@ -16,6 +16,7 @@ from common.domain import Note
 from theory.metre import bar_length, is_strong_beat_onset
 
 from checker.piece_checker_faults import PieceFault
+from checker.piece_checker_render import midi
 from checker.piece_checker_timeline import (
     _is_pedal_at,
     _note_index_at,
@@ -101,9 +102,9 @@ def _check_pair_dissonance(
             onset=t,
             voices=(va, vb),
             detail=(
-                f"interval class {iv} ({na.pitch} vs {nb.pitch}) on a strong "
-                f"beat with neither voice prepared (R015: step-approach and "
-                f"step-leave, or suspension resolving down by step)"
+                f"{midi(na.pitch)} against {midi(nb.pitch)} ({iv} semitones apart) "
+                f"on a strong beat with neither voice prepared (R015: step-approach "
+                f"and step-leave, or suspension resolving down by step)"
             ),
         ))
     return faults
