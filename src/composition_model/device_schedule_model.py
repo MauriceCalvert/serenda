@@ -94,6 +94,10 @@ from tracer import NULL_TRACER, Tracer
 _MIN_TOTAL_BARS: int = 8
 _CELL_RNG_SALT: int = 0xCE11        # the mined-cell stream (separate so the walk and cell don't collide)
 _DEVELOP_RNG_SALT: int = 0xDE7E     # the ground's develop-schedule stream (separate from cell/walk/relief)
+# The moving-peer spin family (device_isa._SPUN), and the recipe default when a device names
+# none. A block of this family carries the piece's drawn rising peer-density trajectory, so
+# its far point is already intensified and the climax diminution is declined there.
+_MOVING_PEER_FAMILY: str = "spun_dialogue"
 
 # The piece ends on the final V->I PERFECT AUTHENTIC CADENCE (operator ear 2026-07-15: the earlier
 # plagal IV->I "amen" tag after the PAC did not work and was removed). The shared cadence is the
@@ -245,11 +249,16 @@ class DeviceScheduleModel(CompositionModel):
         )
         for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
+            recipe = recipes().device(dev)
             # The climax panel diminishes the cell (the density wave), the liquidation augments it
             # (the closing ritard); every other block keeps the probe -- device_schedule_climax.
+            # The diminution is DECLINED where this block's own texture hands the lift to the PEER
+            # (a moving-peer family carries the piece's drawn rising density trajectory): the corpus
+            # states the far-point break devices as alternatives, so a piece takes one, not both.
             block_cell: GestureCell = transform_block_cell(
-                index=i, climax=climax, liquidation=liquidation, probe=probe)
-            recipe = recipes().device(dev)
+                index=i, climax=climax, liquidation=liquidation, probe=probe,
+                peer_carries_lift=(recipe.figure_family or _MOVING_PEER_FAMILY)
+                == _MOVING_PEER_FAMILY)
             # A carrier-swap GROUND draws a per-bar develop schedule so its figure VARIES across the
             # span (arpeggiates / climbs / descends) instead of pinning to one mode -- the 32-bar
             # ground was `state` for its whole length and read as "wriggles in place rather than

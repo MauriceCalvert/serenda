@@ -26,6 +26,7 @@ authored articulation into the piece under the appearance of a measurement.
 """
 from __future__ import annotations
 
+import statistics
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -34,11 +35,9 @@ import yaml
 
 from axis_draw.axis_artefact import parse_corpus_stamp
 from common.constants import HULL_MIN_POPULATION
-
-# The articulation grid the profiles are read on (must match extract_peer_rhythm._SLOT): a
-# metre's slot count is its bar length in 16ths, so the loader can recompute it and refuse a
-# profile whose declared length disagrees with the metre it is filed under.
-_SLOT: Fraction = Fraction(1, 16)
+from planner.peer_rhythm_profiles import (
+    MetreWeightProfile, _checked_float, _checked_profiles,
+)
 
 
 @dataclass(frozen=True)
@@ -58,16 +57,6 @@ class PeerDensityRow:
 
 
 @dataclass(frozen=True)
-class MetreWeightProfile:
-    """One metre's pooled peer articulation: the attack rate of each bar-relative 16th slot."""
-
-    metre: str
-    slots: int
-    bars: int
-    rates: tuple[float, ...]   # len == slots, each in [0, 1]
-
-
-@dataclass(frozen=True)
 class PeerRhythmTable:
     """The whole artefact: the drawable density population + the shared metre profiles."""
 
@@ -78,6 +67,48 @@ class PeerRhythmTable:
         """The population a piece draws its peer density from, ascending -- the `rng.choice`
         target, the `relief_schedule._MEASURED_RELIEF_PERCENT` role."""
         return tuple(sorted(row.density for row in self.densities))
+
+    def rising_shapes(self) -> tuple[tuple[float, ...], ...]:
+        """The RISING sub-population's curves as normalised shapes -- each divided by its own
+        median, so it is a pure multiplier averaging ~1 and carries trajectory without level.
+
+        Rising means BOTH that the second half's mean exceeds the first half's AND that the last
+        bin exceeds the first: the movement lifts late and is still lifted when it ends. Two
+        DIRECTION comparisons, deliberately not tuned cutoffs -- any threshold ("ends 15%
+        busier") would be an authored musical number deciding which of Bach's pieces the engine
+        imitates, the defect class the whole peer grammar exists to remove.
+
+        The second clause is not redundant, and its absence was a measured fault (2026-08-15).
+        The half-mean test alone admits a mid-piece BUMP that ends where it started: seed 1000
+        drew `[1.0, 1.0, 1.0, 0.8, 0.73, 0.8, 1.67, 1.0]`, whose halves rise but whose
+        first-to-last ratio is exactly 1.00 -- no lift at all where the piece needs one. What
+        848 and 850 actually state is a lift that SUSTAINS to the close (848 holds 2.25x across
+        its last three bins), which is what the two clauses together say.
+
+        Pinning this class rather than drawing across the whole population is an operator ruling
+        (2026-08-15) on the measured mixture: 37% of the corpus is flat, 17% falls, and a motion
+        prelude that comes out falling is not the genre. The class is the drawable thing; its
+        average is not (averaging the four classes yields an essentially flat mean shape).
+
+        A movement whose curve has a zero median is dropped: it rests through more than half its
+        bins, so it states no trajectory to normalise, and scaling by it would divide by zero."""
+        out: list[tuple[float, ...]] = []
+        for row in self.densities:
+            half: int = len(row.curve) // 2
+            if statistics.mean(row.curve[half:]) <= statistics.mean(row.curve[:half]):
+                continue
+            if row.curve[-1] <= row.curve[0]:
+                continue
+            mid: float = statistics.median(row.curve)
+            if mid <= 0:
+                continue
+            out.append(tuple(c / mid for c in row.curve))
+        assert len(out) >= HULL_MIN_POPULATION, (
+            f"only {len(out)} rising peer-density shape(s) in the population, below "
+            f"HULL_MIN_POPULATION ({HULL_MIN_POPULATION}); a piece draws its density trajectory "
+            f"from these, and a handful is not a population -- re-mine, never widen the class to "
+            f"fill it")
+        return tuple(out)
 
     def profile(self, *, metre: str) -> MetreWeightProfile:
         """The pooled weight profile for one metre.
@@ -92,19 +123,6 @@ class PeerRhythmTable:
             f"in two voices often enough to measure -- fix the caller or re-mine, never "
             f"substitute a default")
         return self.profiles[metre]
-
-
-def _checked_float(*, raw: object, source: str, where: str,
-                   lo: float, hi: float, inclusive_lo: bool) -> float:
-    """One numeric field, in [lo, hi] (or (lo, hi] when `inclusive_lo` is False)."""
-    assert isinstance(raw, (int, float)) and not isinstance(raw, bool), (
-        f"{source}: {where} must be numeric, got {raw!r}")
-    value = float(raw)
-    low_ok = value >= lo if inclusive_lo else value > lo
-    assert low_ok and value <= hi, (
-        f"{source}: {where} is {value}, outside "
-        f"{'[' if inclusive_lo else '('}{lo}, {hi}]")
-    return value
 
 
 def _checked_curve(*, raw: object, source: str, where: str) -> tuple[float, ...]:
@@ -160,50 +178,6 @@ def _checked_densities(*, raw: object, source: str) -> tuple[PeerDensityRow, ...
         f"{source}: every density row is from catalogue {out[0].catalog_number!r}; a peer "
         f"grammar drawn from one work's movements is not the shared two-voice texture")
     return tuple(out)
-
-
-def _slots_of(*, metre: str, source: str) -> int:
-    """A metre's bar length in 16th slots, recomputed from the signature so a declared slot
-    count can be checked against it. `'num/den'` -> `16 * num / den`, which must be integral."""
-    parts = metre.split("/")
-    assert len(parts) == 2 and all(p.isdigit() for p in parts), (
-        f"{source}: metre key {metre!r} is not 'num/den'")
-    num, den = int(parts[0]), int(parts[1])
-    span = Fraction(num, den) / _SLOT
-    assert span.denominator == 1, (
-        f"{source}: metre {metre!r} is not expressible on the 16th grid (bar spans {span} "
-        f"sixteenths); it should never have been profiled")
-    return int(span)
-
-
-def _checked_profiles(*, raw: object, source: str) -> dict[str, MetreWeightProfile]:
-    """The metre profiles: per metre, a rate vector whose length is the metre's slot count."""
-    assert isinstance(raw, dict) and raw, (
-        f"{source}: `metre_profiles` must be a non-empty mapping")
-    out: dict[str, MetreWeightProfile] = {}
-    for metre, body in raw.items():
-        metre = str(metre)
-        assert isinstance(body, dict), (
-            f"{source}: profile {metre!r} must be a mapping, got {type(body).__name__}")
-        expected_slots = _slots_of(metre=metre, source=source)
-        slots = body.get("slots")
-        assert slots == expected_slots, (
-            f"{source}: profile {metre!r} declares {slots} slots but the metre spans "
-            f"{expected_slots} sixteenths")
-        bars = body.get("bars")
-        assert isinstance(bars, int) and not isinstance(bars, bool) and bars >= 1, (
-            f"{source}: profile {metre!r} bars must be a positive integer, got {bars!r}")
-        rates_raw = body.get("rates")
-        assert isinstance(rates_raw, list) and len(rates_raw) == expected_slots, (
-            f"{source}: profile {metre!r} rates must be a list of {expected_slots} values, "
-            f"got {rates_raw!r}")
-        rates = tuple(
-            _checked_float(raw=r, source=source, where=f"profile {metre!r} slot {i}",
-                           lo=0.0, hi=1.0, inclusive_lo=True)
-            for i, r in enumerate(rates_raw))
-        out[metre] = MetreWeightProfile(
-            metre=metre, slots=expected_slots, bars=bars, rates=rates)
-    return out
 
 
 def load_peer_rhythm_table(*, path: Path) -> PeerRhythmTable:

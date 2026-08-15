@@ -136,3 +136,41 @@ def check_loader_refuses_mixed_curve_widths(tmp_path) -> None:
     rows[3] = _row("2000", 1, "[0.5, 0.5]")
     with pytest.raises(AssertionError, match="disagree on curve width"):
         _load(_table_text(*rows), tmp_path)
+
+
+# ---------------------------------------------------------------------------
+# The RISING sub-population the planner draws its trajectory from
+# ---------------------------------------------------------------------------
+
+
+def check_rising_shapes_keeps_risers_and_drops_the_rest(tmp_path) -> None:
+    """The class test is a DIRECTION comparison of the curve's two halves -- no tuned cutoff.
+    A faller and a flat movement are both out; only the riser is drawn from."""
+    rows = _population("[0.2, 0.2, 0.2, 0.2, 0.8, 0.8, 0.8, 0.8]")      # rising
+    rows.append(_row("3001", 1, "[0.8, 0.8, 0.8, 0.8, 0.2, 0.2, 0.2, 0.2]"))  # falling
+    rows.append(_row("3002", 1, "[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]"))  # flat
+    table = _load(_table_text(*rows), tmp_path)
+    shapes = table.rising_shapes()
+    assert len(shapes) == 40, "a faller or a flat movement leaked into the rising class"
+    assert all(statistics.mean(s[4:]) > statistics.mean(s[:4]) for s in shapes)
+
+
+def check_a_shape_is_normalised_to_a_pure_multiplier(tmp_path) -> None:
+    """A shape carries TRAJECTORY without LEVEL: dividing by its own median makes it average
+    ~1, so it composes with the separately-drawn density tilt instead of fighting it. Two
+    movements with the same shape at different levels must yield the identical multiplier."""
+    quiet = _load(_table_text(*_population("[0.1, 0.1, 0.1, 0.1, 0.4, 0.4, 0.4, 0.4]")),
+                  tmp_path).rising_shapes()[0]
+    loud = _load(_table_text(*_population("[0.2, 0.2, 0.2, 0.2, 0.8, 0.8, 0.8, 0.8]")),
+                 tmp_path).rising_shapes()[0]
+    assert quiet == loud, "the shape still carries the source movement's level"
+    assert round(statistics.median(quiet), 6) == 1.0
+
+
+def check_a_flat_only_population_is_refused(tmp_path) -> None:
+    """REJECTION FIXTURE. If nothing rises there is no trajectory to draw, and the fix is to
+    re-mine -- never to widen the class until it fills, which would quietly reintroduce the
+    falling and flat movements the pin exists to exclude."""
+    table = _load(_table_text(*_population("[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]")), tmp_path)
+    with pytest.raises(AssertionError, match="rising peer-density shape"):
+        table.rising_shapes()
