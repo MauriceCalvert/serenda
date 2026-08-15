@@ -406,3 +406,68 @@ without a reason. Ask before filing.
 suite keeps failing until the rename lands. What the hook change does affect is a *merge*
 that carries both files: the collision is present on the parent, so it no longer blocks the
 merge commit — which is the intended behaviour, and this todo is why it stays visible.
+
+## Vocabulary: generate a lookup surface, and make the generator the checker
+
+**Operator suggestion 2026-08-07**, after asking what `currency` means and finding it defined
+nowhere: *"vocabulary is a wall of prose. if someone wants to know what we mean by currency, hard
+to find."*
+
+**The measurement that produced it.** Audited 26 terms in live use against all six Tier-1 docs and
+the composer's guide. **Five are defined**: `occasion`, `form`, `idiom`, `axis`, `imitation`.
+**Fourteen are mentioned but never pinned**: `device`, `rule`, `quality`, `ISA`, `broken_chord`,
+`passing tone`, `follower`, `window`, `role`, `periodic`, `canon`, `imitative`, `spun`, `seam`.
+**Seven have no normative existence at all**: `currency`, `VM`, `ladder`, `runner`, `leader`,
+`holder`, `substrate` — which is precisely the vocabulary the VM is written in. `vm_implementation`
+T7 is titled "join the two halves" and its entire content is *runner* and *holder*; neither word
+exists in the canonical dictionary.
+
+The words have also multiplied. For the voice carrying the figure: `carrier` (54 modules),
+`lead_voice` (44), `leader` (42), `lead_role` (26), `runner` (18), `fig_voice` (17), `dux` (14).
+For the other voice: `follower` (69), `comes` (64), `drone` (41), `support` (34), `companion` (20),
+`peer` (16), `walk_voice` (14). Some are genuinely distinct — `dux`/`comes` are strict-canon terms,
+and `drone`/`support`/`peer`/`walk` are *kinds* of companion — **but with nothing defined there is
+no way to tell a distinction from drift**, which is the whole defect.
+
+### What NOT to do, and why
+
+- **Do not convert `vocabulary.md` to HTML.** It is Tier-1 normative and wins terminology disputes,
+  so "what changed about this definition, and when" needs clean git diffs. All six Tier-1 docs are
+  markdown, and it is read on nearly every session — 158 lines of markdown is cheap.
+- **Do not hand-write a second `vocabulary_index.html`.** Two sources for the same words is L017,
+  and every term edit would need two edits with the second forgotten. That is a doc-drift generator.
+- **Do not split into one file per term.** Every section of `vocabulary.md` is a *contrast set*, not
+  a list of entries — *compass · ambitus · tessitura · register* is defined by its own distinctions,
+  and *material · figure · transform* by "two and only two". Splitting cuts along the axis where the
+  meaning lives, and each file would restate its siblings (L017 again). Per-term **anchors** give
+  the addressability the split was wanted for, without the loss.
+
+### The build
+
+1. **Keep `vocabulary.md` as the single normative source.** Add per-term explicit anchors
+   (`<a id="term-currency"></a>` — heading slugs are unusable here: terms are not headings, and the
+   current headings slugify to `#6--pitch-span-...`, embedding a section number that breaks on
+   renumbering).
+2. **Add the missing terms**, chiefly a new section for the realisation vocabulary — the VM's own
+   nouns are a coherent set and fit the file's existing shape.
+3. **Generate `vocabulary.html`** — an A-Z index over per-term anchors. Model on
+   `tools/composition_guide/build.py`, which is the house precedent: it assembles the guide, links
+   glossary terms to `music4dummies/*.html`, and already reports missing slugs. Stamp the output
+   GENERATED or gitignore it, so nobody edits the artefact.
+4. **Make the generator the CHECKER (E007).** Have it scan `src/` and the design docs for terms in
+   use and report those with no definition — the automated form of the audit above, which found 21
+   gaps by hand. It ships already rejecting something, which is the point of a falsifiable checker.
+
+### Three rulings needed before the definitions can be written
+
+Each implies renames across 50+ modules, so they are the operator's, not a drafting choice:
+
+- Are `runner` / `leader` / `carrier` / `lead_role` one concept or several?
+- Are `holder` / `companion` / `follower` one concept, with `drone`/`support`/`peer`/`walk` as its
+  values?
+- Does `spun` name a technique, a figure family, or an engine? It is currently all three.
+
+**Sequencing.** Not filed as a finding — no repro, and it is an improvement rather than a defect.
+Cheap to defer, and it gets *easier* after `vm_implementation` T7 joins the runner and companion
+tables, because the roles become one thing in the code instead of two. Best taken immediately after
+T1, while the terminology is fresh and before the VM work coins more undefined words.
