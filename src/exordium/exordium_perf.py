@@ -23,6 +23,20 @@ _BLOCK_CHORD_MIN_NOTES: int = 3
 _TOP_OF_CHORD_VELOCITY_LIFT: int = 6
 _MS_PER_MINUTE: int = 60_000
 
+# The played-length ceiling on a REPEATED PITCH. A `fill` above 1 (the sustained
+# consorts' duck sits at 1.02, florence at 1.15) overlaps the next onset on
+# purpose: that is how a sustained library is told to glide from one note into
+# the next instead of re-attacking. Across a re-attack of the SAME pitch there
+# is nothing to glide to -- one key, one string, one finger -- and the overlap is
+# actively destructive: the writer emits that key's note_on BEFORE the previous
+# note_off, so the release silences the note that just started. Measured
+# 2026-08-15 on `output/canon/*.human.mid`: 94 overlaps per piece, 16 of them on
+# a repeated pitch, each leaving 4-12 ticks (8-25 ms) of sound -- the click the
+# operator hears and cannot place. A repeated pitch therefore releases the key
+# exactly at the re-attack (the writer orders note_off before note_on at one
+# tick, so touching re-articulates cleanly).
+_REPEAT_MAX_FILL: Fraction = Fraction(1)
+
 
 def _apply_chord_roll(
     events: list[_Event],
@@ -89,6 +103,15 @@ def _ks_velocity(
     return min(MIDI_DATA_MAX, velocity + instrument.boost_for(label))
 
 
+def _connection_fill(fill: Fraction, ev: _Event, nxt: _Event) -> Fraction:
+    """The played-length fill with the ceiling a repeated pitch imposes. A
+    connection fill (> 1) is a slur into the NEXT note; a pitch cannot be slurred
+    into itself, so the key is released at the re-attack (`_REPEAT_MAX_FILL`)."""
+    if nxt.pitch != ev.pitch:
+        return fill
+    return min(fill, _REPEAT_MAX_FILL)
+
+
 def _phrased_note(
     ev: _Event,
     nxt: _Event,
@@ -104,7 +127,9 @@ def _phrased_note(
     instrument's rest_threshold fraction of the inter-onset gap). Otherwise the
     played length is a `fill` fraction of the gap to the next onset -- the
     instrument's per-label fill when this voice leads, the duck's cushioning
-    override when it ducks -- and the velocity follows the same lead/duck role."""
+    override when it ducks, capped at the gap itself when the next note repeats
+    this pitch (`_connection_fill`) -- and the velocity follows the same
+    lead/duck role."""
     inter: Fraction = nxt.onset - ev.onset
     if inter <= 0:
         return None   # simultaneous onset (a chord member): leave it
@@ -113,9 +138,9 @@ def _phrased_note(
         return None   # a real rest follows; keep the natural re-attack
     label: str | None = labels.get(_to_ticks(ev.onset))
     is_lead: bool = mix.is_lead(ch, ev.onset)
-    fill: Fraction = (
+    fill: Fraction = _connection_fill(
         instrument.fill_for(label) if is_lead
-        else mix.duck.fill_for(label, instrument))
+        else mix.duck.fill_for(label, instrument), ev, nxt)
     return _Event(
         onset=ev.onset, duration=inter * fill, pitch=ev.pitch,
         channel=ev.channel,

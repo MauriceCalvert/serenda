@@ -7,6 +7,11 @@ sustained library's Mono legato glide. This is the portable articulation
 character -- every number the BFO consort tuned by hand on 2026-06-26 lives here
 as data (A003), not as a constant in the writer.
 
+A ``fill > 1`` connects into the NEXT note, so the writer applies it only across a
+pitch CHANGE: a repeated pitch releases at its re-attack instead
+(``exordium_perf._connection_fill``). Overlapping a key with itself is not a
+glide, it is a stolen note -- the release of the first silences the second.
+
 The loader is defensive against faulty external YAML (CLAUDE.md Coding): a
 missing label simply takes ``default_fill``; a bad value throws with a message
 that makes the fix obvious. The validation invariants live on the dataclasses'

@@ -17,8 +17,12 @@ renders of it may differ, exactly as two performances would.
 - `timing.py`, `timing_offsets.py`, `timing_inegales.py` — onset micro-shifts and the durations
   that follow, including notes inégales in whole-note units.
 - `dynamics.py` — per-note performance velocity.
-- `articulation.py` — shorten (or, for sustained notes, lengthen) each note.
+- `articulation.py` — shorten (or, for sustained notes, lengthen) each note, gating the
+  time it actually has before the next attack in its own voice.
 - `curve.py` — the within-note expressive dimension.
+- `performable.py` — the playability guard: refuse a shaped note-set no instrument could
+  sound. Run by this layer on its own input and output, and by the `.mid` writer on the
+  final event list.
 
 **Configuration and target**
 

@@ -24,6 +24,7 @@ from common.constants import (
 from humanisation.analysis import NoteContext, PerfNote, PhraseSpan, build_contexts
 from humanisation.articulation import apply_articulation, articulation_label
 from humanisation.dynamics import apply_dynamics
+from humanisation.performable import assert_performable
 from humanisation.profile import HumanisationProfile
 from humanisation.timing import apply_timing
 
@@ -139,6 +140,11 @@ def humanise_with_labels(
         f"intensity must lie in [0, 1], got {intensity}"
     )
 
+    # The articulation model gates the gap to the next attack in the voice, so
+    # it relies on the composed voices being monophonic. Refuse an overlapping
+    # input here rather than silently shortening a note the composer wrote long.
+    assert_performable(notes, bar_length, metre, stage="input")
+
     base_perf: list[PerfNote] = []
     for i, note in enumerate(notes):
         assert note.voice in base_velocity, (
@@ -179,6 +185,7 @@ def humanise_with_labels(
         for n in perf
     ]
     performed.sort(key=lambda n: (n.onset, n.voice))
+    assert_performable(performed, bar_length, metre, stage="output")
     labels: dict[int, dict[int, str]] = _articulation_labels(
         base_perf=base_perf, shaped=perf, contexts=contexts)
     return performed, labels

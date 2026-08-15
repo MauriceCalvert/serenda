@@ -4,8 +4,11 @@ note's sounding duration for expressive detachment.
 Every note starts from the profile's default gate, then context nudges
 it: phrase endings breathe, fast notes crisp up, leaps detach slightly,
 and peaks / resolutions are allowed to sing a little longer. The result
-multiplies the note's duration. Durations are quantised to the tick grid.
+multiplies the time the note has AVAILABLE -- the gap to the next attack in its
+own voice, in realised (post-timing) time. Durations are quantised to the tick
+grid.
 """
+import math
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
@@ -117,6 +120,37 @@ def articulation_label(note: PerfNote, ctx: NoteContext) -> str:
     return _DEFAULT_LABEL
 
 
+def _available_time(notes: list[PerfNote]) -> list[float]:
+    """Per note, the time until the next attack in its OWN voice, in realised
+    (post-timing) time -- the room the note actually has to sound. Infinite for
+    the voice's last note and for a note sharing its onset with a successor, so
+    the caller's `min` leaves the written duration alone there (a rest after the
+    note is room the note must NOT fill).
+
+    The gate must multiply THIS, not the written duration. `apply_timing` has
+    already displaced every onset independently (rubato, agogic lean, melodic
+    lead, motor, notes inegales), so the written duration is no longer the gap to
+    the successor: a gate of 0.98 on a note whose successor moved 10 ms earlier
+    still overruns the next attack, by up to 16 ticks at the shipped intensity.
+    On a repeated pitch that overrun is destructive -- the writer emits note_on
+    before note_off on one key and the sampler's release silences the new note.
+    `performable.assert_performable` refuses the result if this ever fails."""
+    room: list[float] = [math.inf] * len(notes)
+    by_voice: dict[int, list[int]] = {}
+    for i, note in enumerate(notes):
+        by_voice.setdefault(note.voice, []).append(i)
+    for indices in by_voice.values():
+        indices.sort(key=lambda i: notes[i].onset)
+        successor: float = math.inf
+        later: float = math.inf
+        for i in reversed(indices):
+            onset: float = notes[i].onset
+            successor = later if later > onset else successor
+            room[i] = successor - onset
+            later = onset
+    return room
+
+
 def apply_articulation(notes: list[PerfNote], contexts: list[NoteContext],
                        profile: HumanisationProfile,
                        intensity: float) -> list[PerfNote]:
@@ -124,11 +158,12 @@ def apply_articulation(notes: list[PerfNote], contexts: list[NoteContext],
     (no change), so at low intensity the detachment is gentle and at 0 the
     durations are untouched."""
     articulation: ArticulationProfile = profile.articulation
+    room: list[float] = _available_time(notes)
     result: list[PerfNote] = []
-    for note, ctx in zip(notes, contexts):
+    for i, (note, ctx) in enumerate(zip(notes, contexts)):
         factor: float = _duration_factor(note, ctx, articulation)
         eased: float = 1.0 + intensity * (factor - 1.0)
-        scaled: float = note.duration * eased
+        scaled: float = min(note.duration, room[i]) * eased
         ticks: int = max(1, round(scaled * HUMANISATION_TICKS_PER_WHOLE))
         duration: float = max(
             HUMANISATION_MIN_DURATION_WHOLE, ticks / HUMANISATION_TICKS_PER_WHOLE)

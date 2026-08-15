@@ -279,7 +279,30 @@ velocity/duration audition path included, not only keyswitch targets (operator
 - LEAD: a `staccato` note adds `velocity_boost`; DUCK: every note trims
   `velocity_trim` (§4.4);
 - `rest_threshold` and the "leave a note already followed by a real rest" rule are
-  unchanged (now read from the instrument, not `_KS_REST_THRESHOLD`).
+  unchanged (now read from the instrument, not `_KS_REST_THRESHOLD`);
+- **a repeated pitch releases at its re-attack** (2026-08-15). A `fill > 1` is a
+  CONNECTION into the next note — it overlaps so a sustained library glides
+  instead of re-attacking. A pitch cannot be glided into itself: one key, one
+  string. So when the next note in the voice repeats this pitch the fill is
+  ceilinged at 1 (`exordium_perf._connection_fill` / `_REPEAT_MAX_FILL`) and the
+  key is released exactly at the re-attack, which the writer's
+  note_off-before-note_on ordering re-articulates cleanly. Without it the writer
+  emitted that key's `note_on` BEFORE the previous `note_off`, so the sampler's
+  release silenced the note that had just started — measured on
+  `output/canon/*.human.mid`: 94 overlaps per piece, 16 of them on a repeated
+  pitch, each left sounding 4–12 ticks (8–25 ms). That is the "clipped note" the
+  ear reports and cannot place. Enforced by
+  `humanisation.performable.assert_no_stolen_note`, which the writer runs on the
+  final event list.
+- **a connection fill belongs only to a SUSTAINED consort** (operator ear
+  2026-08-15). The ceiling above stops the stolen note, but on a plucked or struck
+  instrument a `fill > 1` buys nothing even across a pitch change: there is no
+  glide to trigger, only a blurred note-join (74 per canon render). The three
+  harpsichord consorts' duck therefore sits at `default_fill: 1.0` — the ducked
+  note releases exactly as the next plucks, matching the instrument mix's own
+  `legato: {fill: 1.0}`. The sustained consorts keep 1.02 (florence 1.15), where
+  the overlap is the point. `piano` / `clavichord` / `organ` still carry 1.02 and
+  have NOT been re-auditioned.
 
 The static `_LEAD_VOICE_CHANNEL` pin is **deleted**; the role comes from §4.
 
@@ -373,6 +396,11 @@ past the engraving boundary like the rest of the performance layer (design §7).
 11. **Per-voice base**: a mixed consort (flute + oboe + bassoon) instantiates a
     distinct base track per voice; a missing `fx_sources` entry throws naming the
     instrument.
+12. **Repeated pitch** (§5.1): a ducked pair on the SAME pitch releases by the
+    re-attack under a `default_fill` of 1.02; the same pair on DIFFERENT pitches
+    still overlaps (the glide survives). The writer's guard
+    (`assert_no_stolen_note`) rejects a same-voice same-pitch overlap and accepts
+    an overlap across a pitch change.
 
 ---
 

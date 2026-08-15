@@ -88,3 +88,45 @@ def check_no_mix_leaves_lengths_untouched() -> None:
         curves={0: VoiceCurves(articulation={_tick(Fraction(0)): "non_legato"})},
         mix=None)
     assert out == events, "no mix -> no fill phrasing (byte-identity)"
+
+
+# --- The connection fill stops at a repeated pitch ---------------------------
+#
+# The duck's default_fill is 1.02 on the SUSTAINED consorts (the recorder duo
+# below is one; the harpsichord sits at 1.0 -- a plucked string has no glide to
+# trigger, operator ear 2026-08-15): the accompaniment
+# overlaps the next onset so a sustained library glides into it instead of
+# re-attacking. A repeated pitch cannot be glided into -- one key, one string --
+# and the overlap makes the writer emit that key's note_on BEFORE the previous
+# note_off, so the sampler's release silences the note that just started.
+
+
+def _pitched(onset: Fraction, pitch: int, channel: int) -> _Event:
+    return _Event(onset=onset, duration=Fraction(1, 4), pitch=pitch,
+                  channel=channel, velocity=80)
+
+
+def _ducked(first_pitch: int, second_pitch: int) -> list[_Event]:
+    return [_pitched(Fraction(0), first_pitch, 1),
+            _pitched(Fraction(1, 4), second_pitch, 1)]
+
+
+_LABELLED = {1: VoiceCurves(articulation={_tick(Fraction(0)): "non_legato",
+                                          _tick(Fraction(1, 4)): "non_legato"})}
+
+
+def check_a_ducked_repeated_pitch_releases_by_its_re_attack() -> None:
+    out = _apply_played_length(events=_ducked(72, 72), curves=_LABELLED, mix=_MIX)
+    first = next(e for e in out if e.onset == Fraction(0))
+    assert first.onset + first.duration <= Fraction(1, 4), (
+        "a repeated pitch must release by the re-attack, else the note_off "
+        "silences the new note"
+    )
+
+
+def check_a_ducked_pitch_change_still_overlaps_for_the_glide() -> None:
+    out = _apply_played_length(events=_ducked(72, 74), curves=_LABELLED, mix=_MIX)
+    first = next(e for e in out if e.onset == Fraction(0))
+    assert first.onset + first.duration > Fraction(1, 4), (
+        "the duck's connection fill (>1) still overlaps across a pitch change"
+    )

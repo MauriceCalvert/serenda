@@ -21,6 +21,29 @@ Scope of the port versus this plan:
   extended past §4.1 with metric-weighted articulation, a melody-legato warmth
   boost, leap detachment and peak/resolution sustain). Profiles load from
   `data/humanisation/` and merge instrument ⊕ style (§5.1).
+- **Implemented — the playability guard** (`src/humanisation/performable.py`,
+  2026-08-15). Two clauses, because the shaping can produce a note no instrument
+  can sound. `assert_performable` refuses ANY same-voice overlap, a sub-audible
+  duration, a negative onset, or two notes of one voice on one tick; the
+  humanisation pass runs it on its own input (the composed voices are
+  monophonic — the model relies on it) and on its output.
+  `assert_no_stolen_note` refuses only the universal case — a voice re-attacking
+  a pitch it is still sounding — and the `.mid` writer runs it on the FINAL event
+  list, after the chord-roll and consort played-length passes, which are the last
+  things to move a note. Nothing is repaired: a violation names the model to fix
+  (L021). The guard is what caught the reported "clipped note", a click the ear
+  could not place: a `fill > 1` overlapped a repeated pitch, so the writer emitted
+  that key's `note_on` before the previous `note_off` and the sampler's release
+  silenced the new note (`render_mix.md` §5.1).
+- **Changed — the articulation gate multiplies the AVAILABLE time**, not the
+  written duration (2026-08-15). §4.1 below computes `base * factor` from the
+  note's own length; but the timing models have already displaced every onset
+  independently by then, so the written duration is no longer the gap to the
+  successor and a gate of 0.98 could still overrun the next attack (measured: up
+  to 16 ticks at the shipped intensity). `articulation._available_time` supplies
+  the realised gap to the next attack in the voice, and the gate multiplies
+  `min(written duration, that gap)` — so a rest after the note is still never
+  filled, and the result satisfies `assert_performable` by construction.
 - **Implemented — sustained-instrument continuous control** (the 2026-06-21
   Addendum's "open problem", built since this status was first written).
   `src/humanisation/curve.py` emits a per-voice continuous **dynamic curve**:

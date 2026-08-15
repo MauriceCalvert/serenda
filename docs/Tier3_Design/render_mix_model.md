@@ -105,6 +105,14 @@ gap to the next note in the same voice: `< 1` leaves a re-attack gap, `> 1`
 overlaps and triggers a sustained library's Mono legato glide. This is where
 every number tuned by hand lives.
 
+A `fill > 1` is a CONNECTION into the *next* note, so it applies only across a
+pitch CHANGE. A pitch cannot be glided into itself — one key, one string — and
+the overlap on a repeat is destructive: the writer emits that key's `note_on`
+before the previous `note_off`, and the sampler's release silences the note that
+just started. On a repeated pitch the fill is therefore ceilinged at 1 and the
+key releases exactly at the re-attack (spec §5.1, 2026-08-15; guarded by
+`humanisation.performable.assert_no_stolen_note`).
+
 ```yaml
 # data/humanisation/mix/bfo_solo_flute.yaml
 articulation:
@@ -149,7 +157,9 @@ balance:
     level_db: -5.0            # OWNS the balance: this is the whole loudness drop
     velocity_trim: 14         # attack BITE only, kept small (§8.5) — not a 2nd fader
     articulation_override:    # and more legato, so it cushions instead of clashing
-      default_fill: 1.02      # overlap -> glide
+      default_fill: 1.02      # overlap -> glide (SUSTAINED libraries only; a
+                              # plucked/struck consort sits at 1.0 — no glide to
+                              # trigger, and the overlap only blurs, §3)
       staccato: {fill: 0.55}
 # instrument -> data/instruments/*.yaml           (compass/reach — COMPOSE, A005)
 # profile    -> data/humanisation/instruments/*.yaml (timing/dynamics — RENDER)

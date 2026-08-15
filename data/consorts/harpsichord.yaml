@@ -31,6 +31,14 @@ balance:
   duck:
     level_db: -5.0
     velocity_trim: 6
-    default_fill: 1.02
+    # 1.0 = the ducked note releases exactly as the next plucks: maximum
+    # connection with no overlap, matching the instrument mix's own
+    # `legato: {fill: 1.0}`. A fill ABOVE 1 overlaps on purpose, to make a
+    # SUSTAINED library glide from one note into the next -- a harpsichord has
+    # no glide to trigger, so the former 1.02 bought nothing and blurred every
+    # note-join (74 per canon render; operator ear 2026-08-15). On a repeated
+    # pitch it was worse than blur: the release of the first note silenced the
+    # second (render_mix.md section 5.1).
+    default_fill: 1.0
     articulation:
       staccato: {fill: 0.55}

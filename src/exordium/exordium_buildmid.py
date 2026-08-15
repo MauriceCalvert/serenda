@@ -19,7 +19,7 @@ from humanisation.target import RenderTarget, VoiceCurves
 from mix.resolve import MixPlan
 from theory.metre import bar_length as _bar_length
 from subject_generator.subject_writer import _to_ticks, TICKS_PER_QUARTER
-from exordium.exordium_perf import _apply_chord_roll, _apply_played_length
+from exordium.exordium_shape import shape_for_render
 from exordium.exordium_ccrender import (
     _append_dynamic_cc,
     _append_keyswitch,
@@ -165,8 +165,8 @@ def _build_mid(
     when a target asks for it). Chord roll (perf-render P4) likewise only fires
     for a target whose chord_roll_ms is positive and only on block chords, so the
     corpus and every contrapuntal genre keep their onsets."""
-    events = _apply_chord_roll(events=events, target=target, tempo_bpm=tempo_bpm)
-    events = _apply_played_length(events=events, curves=curves, mix=mix)
+    events = shape_for_render(events=events, target=target, curves=curves,
+                              mix=mix, tempo_bpm=tempo_bpm, metre=metre)
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(
