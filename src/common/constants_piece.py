@@ -81,6 +81,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     # read slot.chord_pcs, which no rule read before.
     "chord_not_stated",       # a planned chord tone never sounds in its slot
     "unrooted_arrival",       # a structural arrival is inverted (bar 1, key arrival, cadence)
+    "bar_shape_repeat",       # a voice's contour OR rhythm constant > 2 bars (ruling 2026-08-14)
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -105,6 +106,8 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "cross_relation",   # R014 class 4 (v1_3_plan item 6)
     "voice_crossing",   # L004 outside intentional contexts (item 7)
     "exposed_second",   # #0062: never a gate -- informs and steers the generators
+    "bar_shape_repeat", # a single voice's shape unvaried past a transposed repeat -- monotony,
+                        # never a gate (the spine's max-2 invariant, ruling 2026-08-14)
 })
 
 # Voice crossing is a fault only when PERSISTENT: voice 0 sounding

@@ -163,6 +163,13 @@ class ResolvedBrief:
     # plan_cadences path (base + figuration/imitative). Defaults False so every
     # existing genre keeps its budgeted interior cadences (byte-identical).
     continuous_flow:        bool = False
+    # Planned harmonic-journey SPINE (harmonic_journey_spine.md): when True the device-
+    # schedule's interior key sequence is drawn from a planned journey over the MINED
+    # key-area alphabet (visiting iv/vi/III per Bach's measured excursions) instead of
+    # always stepping to the dominant. Keys still change only at D.modulate block seams, so
+    # the round-trip signature and figuration seating hold; only WHICH keys is planned. An
+    # experiment behind a flag -- defaults False so every existing genre is byte-identical.
+    use_journey_spine:      bool = False
     # Da-capo ternary (ABA', grammar S9.7): when True the sectional model hand-builds a
     # home | excursion | home key journey at ~0.4/0.6, so two toccata frames flank a
     # shorter contrasting middle and the running texture RETURNS home for the reprise

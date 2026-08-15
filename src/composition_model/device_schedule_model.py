@@ -55,6 +55,7 @@ from composition_model.device_schedule_geometry import (
 # Aliased: ``build_spans`` receives the resolved journey as a parameter of the same name,
 # so the DERIVATION keeps a distinct name and the two can never be confused at a call site.
 from composition_model.device_schedule_geometry import key_journey as derive_key_journey
+from composition_model.device_schedule_spine import spine_key_journey, spine_required_boundaries
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_seat import seat_spun_cell
 from composition_model.device_schedule_texture import auto_texture_sequences
@@ -101,7 +102,6 @@ _DEVELOP_RNG_SALT: int = 0xDE7E     # the ground's develop-schedule stream (sepa
 # died with that body, and a fixed opening bar held every seed's opening IDENTICAL -- the
 # identity-bearing invariant behind "every prelude sounds the same". The piece opens on the
 # walk's first device.
-
 
 class DeviceScheduleModel(CompositionModel):
     name = "device_schedule"
@@ -172,8 +172,16 @@ class DeviceScheduleModel(CompositionModel):
         )
         cadences = [_drop_trill(c) for c in cadences]
         cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
-        blocks = tiled_blocks(brief=brief, total_bars=total_bars, cadence_bars=cadence_bars)
-        journey = derive_key_journey(blocks=blocks, home=home, cadences=cadences)
+        # Spine on: a planned journey over the mined key-area alphabet (device_schedule_spine),
+        # its phase boundaries forced as block seams. Off: the always-dominant walk journey.
+        journey = (
+            spine_key_journey(brief=brief, home=home, cadences=cadences,
+                              total_bars=total_bars, cadence_bars=cadence_bars)
+            if brief.use_journey_spine
+            else derive_key_journey(
+                blocks=tiled_blocks(brief=brief, total_bars=total_bars, cadence_bars=cadence_bars),
+                home=home, cadences=cadences)
+        )
         return journey, cadences
 
     # --- Seam 2b: spans (walk -> per-device figuration spans, expanded by the device ISA) ---
@@ -184,7 +192,14 @@ class DeviceScheduleModel(CompositionModel):
         total_bars: int, content_rng: RngSource, tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
         cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
-        blocks = tiled_blocks(brief=brief, total_bars=total_bars, cadence_bars=cadence_bars)
+        # Spine: force the same phase-boundary block seams plan_spine used (lock-step tilings);
+        # empty off the spine -> byte-identical.
+        blocks = tiled_blocks(
+            brief=brief, total_bars=total_bars, cadence_bars=cadence_bars,
+            required_boundaries=(
+                spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=total_bars)
+                if brief.use_journey_spine else frozenset()),
+        )
         probe: GestureCell = draw_cell(
             brief=brief, rng=random.Random(brief.seed + _CELL_RNG_SALT),
         )
@@ -256,6 +271,11 @@ class DeviceScheduleModel(CompositionModel):
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=figurations, tracer=tracer,
             applied_dominants=True,
+            # pivot_seams: voice each interior key change as an ELIDED pivot -- the last outgoing
+            # bar becomes V/incoming, carried by the running figure with no cadence and no rhythm
+            # change (operator 2026-08-14: a subtle harmonic pivot, not a stated interior cadence;
+            # Bach never wrote one). Clash-free secondary_target route, NOT the shelved re-keying.
+            pivot_seams=True,
             # THE QUALITY ROUTE (planner_authority.md S10.3c). `chord_quality.yaml` mined 95
             # movements and was promoted, and until now NO GENRE COULD REACH IT: the two callers
             # passing `quality=` are both in `composition_model/figuration.py`, and no genre

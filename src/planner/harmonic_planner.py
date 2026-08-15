@@ -59,6 +59,7 @@ from planner.harmonic_planner_dominant import (
     _apply_seam_tonicisation,
     _apply_sequence_applied_dominants,
 )
+from planner.harmonic_planner_seam import _apply_seam_applied_dominant
 from planner.harmonic_planner_lines import (
     _entry_bar_proto,
     _episode_bar_proto,
@@ -142,6 +143,36 @@ def _bar_protos(
     return [_episode_bar_proto(bar=bar, episode=spec, key=key, bl=bl, metre=metre)]
 
 
+def _apply_harmony_passes(
+    *, protos: list[_Proto], cadences: list[CadenceSpec],
+    key_journey: list[tuple[int, str]], owner: dict[int, tuple[str, object]],
+    total_bars: int, bl: Fraction, tonicise_key_seams: bool, applied_dominants: bool,
+    pivot_seams: bool, tracer: Tracer,
+) -> list[_Proto]:
+    """The chromatic/dominant proto overrides in order: the cadence dominant-prep, then the opt-in
+    seam-tonicisation, sequence applied-dominant, and elided-pivot passes. Split from
+    plan_harmonic_grid (M008); each pass is a no-op unless its flag/cadence calls for it."""
+    protos = _apply_dominant_prep(
+        protos=protos, cadences=cadences, owner=owner,
+        total_bars=total_bars, bl=bl, tracer=tracer,
+    )
+    if tonicise_key_seams:
+        protos = _apply_seam_tonicisation(
+            protos=protos, key_journey=key_journey, owner=owner,
+            total_bars=total_bars, bl=bl, tracer=tracer,
+        )
+    if applied_dominants:
+        protos = _apply_sequence_applied_dominants(
+            protos=protos, owner=owner, total_bars=total_bars, bl=bl, tracer=tracer,
+        )
+    if pivot_seams:
+        protos = _apply_seam_applied_dominant(
+            protos=protos, key_journey=key_journey, owner=owner,
+            total_bars=total_bars, bl=bl, tracer=tracer,
+        )
+    return protos
+
+
 def plan_harmonic_grid(
     key_journey: list[tuple[int, str]],
     cadences: list[CadenceSpec],
@@ -154,6 +185,7 @@ def plan_harmonic_grid(
     tracer: Tracer = NULL_TRACER,
     tonicise_key_seams: bool = False,
     applied_dominants: bool = False,
+    pivot_seams: bool = False,
     quality: QualityContext | None = None,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
@@ -175,6 +207,14 @@ def plan_harmonic_grid(
     corpus-sparse enrichment of a 2-voice fifths chain (one V/V per cycle, NOT a full
     chromatic chain). Root_pc is unchanged (the seat is untouched), unlike
     tonicise_key_seams which re-keys local_key. See `_apply_sequence_applied_dominants`.
+
+    `pivot_seams` (opt-in, default off; device_schedule sets it): voice each interior
+    key seam as an ELIDED harmonic pivot -- the last outgoing bar becomes a secondary
+    dominant of the incoming key (V/incoming), carried by the running figure with no
+    cadence and no rhythm change, so a modulation is a subtle joint a trained ear hears
+    rather than a stated interior cadence (Bach never wrote one). Uses the SAME clash-free
+    secondary_target representation as applied_dominants (local_key stays the outgoing key),
+    NOT the re-keying tonicise_key_seams. See `_apply_seam_applied_dominant`.
 
     `quality` (opt-in, default None so every existing genre is unchanged; S18, #0290): the
     mined chord-quality table, the piece's own drawn profile and its RNG stream. With it,
@@ -211,19 +251,11 @@ def plan_harmonic_grid(
             kind=kind, spec=spec, bar=bar, key=key, bl=bl, metre=metre, pair=pair,
         ))
 
-    protos = _apply_dominant_prep(
-        protos=protos, cadences=cadences, owner=owner,
-        total_bars=total_bars, bl=bl, tracer=tracer,
+    protos = _apply_harmony_passes(
+        protos=protos, cadences=cadences, key_journey=key_journey, owner=owner,
+        total_bars=total_bars, bl=bl, tonicise_key_seams=tonicise_key_seams,
+        applied_dominants=applied_dominants, pivot_seams=pivot_seams, tracer=tracer,
     )
-    if tonicise_key_seams:
-        protos = _apply_seam_tonicisation(
-            protos=protos, key_journey=key_journey, owner=owner,
-            total_bars=total_bars, bl=bl, tracer=tracer,
-        )
-    if applied_dominants:
-        protos = _apply_sequence_applied_dominants(
-            protos=protos, owner=owner, total_bars=total_bars, bl=bl, tracer=tracer,
-        )
 
     slots: list[HarmonicSlot] = _resolve(protos=protos, quality=quality)
     _validate(slots=slots, total_bars=total_bars, bl=bl)

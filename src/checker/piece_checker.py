@@ -60,7 +60,10 @@ from checker.piece_checker_geometry import (
     _check_physical_leaps,
     _check_ranges,
 )
-from checker.piece_checker_repetition import _check_literal_repeats
+from checker.piece_checker_repetition import (
+    _check_literal_repeats,
+    _check_repetition_invariant,
+)
 from checker.piece_checker_parallels import (
     _check_pair_parallels,
     _check_parallel_perfects,
@@ -140,6 +143,10 @@ def check_piece(
         voice_max_leap=voice_max_leap,
     ))
     faults.extend(_check_literal_repeats(
+        by_voice=by_voice,
+        metre=metre,
+    ))
+    faults.extend(_check_repetition_invariant(
         by_voice=by_voice,
         metre=metre,
     ))

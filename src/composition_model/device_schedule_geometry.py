@@ -109,22 +109,31 @@ def _body(devices: list[str]) -> list[str]:
 
 def tiled_blocks(
     *, brief: ResolvedBrief, total_bars: int, cadence_bars: set[int],
+    required_boundaries: frozenset[int] = frozenset(),
 ) -> list[tuple[int, int, str]]:
     """(start_bar, bars, device) blocks over the bars that are not cadence bars.
     Same call in plan_spine and build_spans so the key journey and the spans stay in lock-step
-    (A005)."""
+    (A005). ``required_boundaries`` (spine only) forces a block seam at each given bar so the
+    planned journey's phase boundaries are always realisable as key changes -- callers must derive
+    them identically (deterministically from the seed) to keep the two tilings in lock-step."""
     body = _body(plan_devices(brief=brief))
     free = [b for b in range(1, total_bars + 1) if b not in cadence_bars]
-    return tile(free_bars=free, devices=body, bars_of=span_bars_of(brief=brief))
+    return tile(free_bars=free, devices=body, bars_of=span_bars_of(brief=brief),
+                required_boundaries=required_boundaries)
 
 
 def tile(*, free_bars: list[int], devices: list[str],
-         bars_of: Callable[[str], int]) -> list[tuple[int, int, str]]:
+         bars_of: Callable[[str], int],
+         required_boundaries: frozenset[int] = frozenset()) -> list[tuple[int, int, str]]:
     """Tile the contiguous free bars across the devices, proportional to each device's
     span_bars (>=1 bar each; the single source of the span, not a hardcoded table -- S1.2).
     ``bars_of`` is that source, injected rather than reached for, so the tiling cannot read a
     different length from the walk that produced the devices (``span_bars_of``).
-    Returns (start_bar, bars, device) blocks in order."""
+    Returns (start_bar, bars, device) blocks in order.
+
+    ``required_boundaries`` splits a device's bar-chunk into same-device sub-blocks wherever one
+    of those bars begins, so a planned phase boundary is always a block seam (spine wiring S4).
+    Empty (the default) leaves the tiling byte-identical."""
     n = len(free_bars)
     devices = devices[:n]                                   # defensive: never more blocks than bars
     weights = [bars_of(d) for d in devices]
@@ -137,8 +146,13 @@ def tile(*, free_bars: list[int], devices: list[str],
     out: list[tuple[int, int, str]] = []
     i = 0
     for dev, c in zip(devices, counts):
-        block = free_bars[i:i + c]
-        out.append((block[0], len(block), dev))
+        chunk = free_bars[i:i + c]
+        sub: int = 0                                        # split the chunk at required boundaries
+        for j in range(1, len(chunk)):
+            if chunk[j] in required_boundaries:
+                out.append((chunk[sub], j - sub, dev))
+                sub = j
+        out.append((chunk[sub], len(chunk) - sub, dev))
         i += c
     return out
 
