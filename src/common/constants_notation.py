@@ -36,7 +36,7 @@ PITCH_CLASS_NAMES: tuple[str, ...] = (
 
 # The composer credit printed under the title of every engraved page
 # (operator ruling 2026-07-03): the monogram plus the composition date,
-# "S\u00e9renda yy/mm/dd". The date is injected at the IO edge (engrave_score), so
+# "Serenda yy/mm/dd". The date is injected at the IO edge (engrave_score), so
 # the functional core stays pure (A008).
 NOTATION_COMPOSER: str = "S\u00e9renda"
 

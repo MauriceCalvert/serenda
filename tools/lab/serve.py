@@ -1,4 +1,4 @@
-"""Sérenda lab server — knob UI + YAML editor over the composition pipeline.
+"""Serenda lab server — knob UI + YAML editor over the composition pipeline.
 
 Usage:
     python tools/lab/serve.py [--port 8765]
@@ -433,11 +433,11 @@ class LabServer(ThreadingHTTPServer):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sérenda lab server")
+    parser = argparse.ArgumentParser(description="S\u00e9renda lab server")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     server = LabServer(("127.0.0.1", args.port), LabHandler)
-    print(f"Sérenda lab: http://127.0.0.1:{args.port}/  (Ctrl+C to stop)")
+    print(f"S\u00e9renda lab: http://127.0.0.1:{args.port}/  (Ctrl+C to stop)")
     server.serve_forever()
     return 0
 
