@@ -2,7 +2,7 @@
 id: 134
 slug: dance-overlay-not-wired
 severity: medium
-scope: data/genres/{allemande,courante,sarabande,gavotte,bourree,rigaudon}.yaml, src/brief, data/dances
+scope: data/genres/{sarabande,bourree,hornpipe}.yaml, src/brief, src/gait, data/dances
 rules: []
 blocked_by: []
 disposition: open
@@ -152,3 +152,79 @@ construction and is what makes the rest testable.
 **Disposition stays open**: the re-scope is decided and the lever is chosen, but nothing is
 built. What has changed is that the build no longer starts from a missing document, and the
 one lever that would have caused a whack-a-mole is ruled out with its blast radius named.
+
+## 2026-08-15 — RE-SCOPED to the 7-genre roster: four of the six dances no longer exist
+
+M010 (`ca21c0b0`, "the roster culls to 7") deleted most of the dances this finding was
+written for. `data/genres/` is now exactly: **bourree, canon, hornpipe, invention, minuet,
+prelude, sarabande**. Of the six occasions in the opening paragraph, `allemande`,
+`courante`, `gavotte` and `rigaudon` are gone, and so are the `loure` / `sicilienne` /
+`passepied` "more to come" list. Everything below is unchanged in its mechanics; what
+changes is which cases motivate it.
+
+**The live dance occasions are three**: `sarabande` (3/4, weighted beat 2), `bourree`
+(4/4 felt in two, quarter upbeat), `hornpipe` (3/2 stately). All three still name this
+finding in their own header comments, so the genre files and the queue agree. `minuet` is
+periodic and carries its own tempo but was never in this finding's list; decide whether it
+joins before building, since it is the one dance genre with an ear-approved reference
+(memory: the circle minuet is the 2-voice gait reference).
+
+### What the cull does to the build order
+
+Steps 1, 2 and 4 are untouched — they were always per-dance data plus a ranking bias, and
+three dances need them exactly as six did.
+
+**Step 3 loses its motivating case and should be re-justified before it is built.** The
+finding leads with the gavotte's half-bar upbeat as "the very discriminator between gavotte
+and bourrée", and F0083's blocker is that
+`brief_resolver_journey._resolve_anacrusis` asserts `anacrusis <= beat_unit` (still live,
+`brief_resolver_journey.py:158`) which rejects a half-bar upbeat. **The gavotte is gone**,
+so nothing in the roster now needs an anacrusis longer than one beat: the bourrée's is a
+quarter, which the existing assert already permits. Relaxing that assert is therefore no
+longer justified by a live case — it becomes speculative work against a genre that does not
+exist, which is what M010 exists to stop. Wire `upbeat_beats` to the anacrusis the resolver
+ALREADY accepts (the bourrée's quarter reaches nothing downstream today, which is a real
+defect), and leave the assert alone until a genre needing a longer upbeat returns.
+
+### The chosen lever moved — `rhythm_budget._metric_fit` no longer exists
+
+The 2026-08-01 note names `rhythm_budget._metric_fit` as the correct lever, scoring "total
+duration landing on strong beats". **There is no `rhythm_budget` in `src/` any more** and no
+`_metric_fit` anywhere; the gait rename (`src/gait/`) took it. Do not go looking for it.
+
+The mechanism survives in `src/gait/rhythm.py`, under different names and — read its
+docstrings — a different ranking:
+
+- `_strong_beat_offsets(bar_length, metre)` — the in-bar strong-beat offsets, from
+  `is_strong_beat_onset`.
+- `_attacks_all_strong_beats(pattern, strong_offsets)` — a hard FILTER: every candidate must
+  freshly strike a chord tone on each strong beat.
+- `_statement_candidates(...)` — the surviving ranking, "by rhythmic variety (most asymmetric
+  first, D006)", over patterns from the partition engine (`enumerate_rhythm_patterns`, still
+  the #0073 compute-don't-predefine route, now in `theory/rhythm_enumerate.py`).
+- `_cadence_candidates(...)` — ranked by how long they rest on the final note.
+
+So the ARGUMENT stands and the ADDRESS does not. Two things follow for whoever builds this:
+
+1. The 2026-08-01 note assumed the ranking already preferred long notes on strong beats, and
+   proposed adding the dance's accented beats to that same preference. Today's ranking sorts
+   by asymmetry instead, so the accent bias is a NEW term in `_statement_candidates`, not an
+   extra argument to an existing one. Re-derive it before writing; do not transcribe the old
+   sketch.
+2. `_attacks_all_strong_beats` is a filter, not the lever, and is not the obstacle: a
+   sarabande's beat-2 weight is AGOGIC (a long note landing on beat 2), and the filter only
+   requires beat 2 be attacked, which a long note there does. The ruling below still holds
+   with full force — `is_strong_beat_onset` (`src/theory/metre.py`) must NOT become
+   dance-dependent, and both `gait/dev_span.py` and `gait/gait_span.py` read it, on top of
+   the checker paths the 2026-08-01 note lists.
+
+### What is unaffected
+
+The re-scope decided in the 2026-08-01 note — the overlay is voice-count-neutral except in
+`rhythm_profile.accent`, and the correct lever is the rhythm RANKING, never
+`is_strong_beat_onset` — stands entirely. It is an argument about mechanics, not about which
+dances exist, and the reason it matters (making the dissonance rule dance-dependent would
+shift every guard downstream) is unchanged. So is the operator's 2026-08-01 greenlight, and
+so is the note that steps 2–3 are ear-gated after landing.
+
+`data/dances/` still does not exist, so step 1 remains the first thing to build.

@@ -2,7 +2,7 @@
 id: 0249
 slug: passacaglia-ground-degrees-test-red-on-master
 severity: medium
-disposition: open
+disposition: superseded
 scope: tests/variation_ground_test.py, data/genres/passacaglia.yaml, src/brief
 rules: [E008]
 blocked_by: []
@@ -65,3 +65,25 @@ Found 2026-08-01 during the findings drain, by a targeted run over the
 figuration/prelude/ground subset. Filed rather than fixed in-session because the correct
 ground is a data question the drain had no ruling on, and CLAUDE.md forbids leaving a
 code/test disagreement silent.
+
+## Resolution — SUPERSEDED by M010 (2026-08-15)
+
+Every object this finding names is gone. `tests/variation_ground_test.py` was **deleted**
+at `ca21c0b0` ("law(M010): no code hard-codes a genre — the roster culls to 7, tests
+follow"), which is M010 working as written: *"a test that cannot be written without naming
+a particular genre is testing the genre, not the engine, and is deleted rather than
+repointed."* `data/genres/passacaglia.yaml` went with the cull — the roster is now
+bourree, canon, hornpipe, invention, minuet, prelude, sarabande. The repro cannot be run
+and the red test no longer exists.
+
+The surviving `GROUND_DEGREES` is `(1, 4, 5, 1)` in `constants_figuration.py` — neither
+sequence this finding argues between — reachable only as the default for a brief's
+`ground` override (`brief_resolver.py:199`). `passacaglia` now survives solely as a
+**corpus genre label** (`genre_vocabulary.yaml`, `interpret_class.py`, `genre_length.yaml`),
+which M010 names as a different namespace entirely.
+
+**The one thing worth keeping**, if a ground genre ever returns to the roster: the strong
+prior is that a passacaglia carries the **descending tetrachord** `(1, 7, 6, 5)` — the
+lament bass — and that it must differ from the chaconne's ground. That is a corpus
+question to settle at the time, not a test to retype. Closed as superseded rather than
+wontfix: the defect was real, the ground under it moved.

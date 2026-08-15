@@ -1,14 +1,14 @@
 ---
 id: 0250
 slug: domain-plan-breaches-m008-and-lawcheck-is-red-on-master
-severity: low
+severity: medium
 disposition: open
 scope: src/common/domain_plan.py, workflow/tools/lawcheck
-rules: [M008, E007]
+rules: [M008, L028, L029, E007]
 blocked_by: []
 ---
 
-# `domain_plan.py` is 88 statements against M008's cap of 80, and lawcheck has been red on it
+# `domain_plan.py` is red on three laws (M008, L028, L029), and has been silently
 
 ## Repro
 
@@ -17,12 +17,43 @@ python workflow/tools/lawcheck/lawcheck_run.py src/common/domain_plan.py
 ```
 
 ```
-src/common/domain_plan.py:1: [M008] module has 88 statements (M008 cap 80)
+src/common/domain_plan.py:1:   [M008] module has 88 statements (M008 cap 80)
+src/common/domain_plan.py:56:  [L028] L028b3: arithmetic across disjoint musical units
+src/common/domain_plan.py:119: [L029] hardcoded musical parameter 'contour'
+src/common/domain_plan.py:132: [L029] hardcoded musical parameter 'density'
 ```
 
 Pre-existing: the same run against the file as of `01bc6843` (before the 2026-08-01 drain
-session) reports **87**. The session's single added field made it 88; the breach is not the
-session's.
+session) reports **87** for M008. The session's single added field made it 88; the breach is
+not the session's.
+
+## Widened 2026-08-15 — two more laws now land on the same file
+
+The finding was filed against M008 alone. `check_l028` and `check_l029` have since shipped
+and both report on this file, so it is now red on three laws. Severity raised low → medium:
+one over-cap module is housekeeping, three laws on the file every planner extends is a
+compliance hole with traffic through it.
+
+The two new reds are probably **justification** sites, not code changes — but that is a
+judgement no checker can make (E007), so it is the reviewer's call, and the finding must not
+prejudge it:
+
+- **line 56, L028** — `self.order[index % len(self.order)]`, the rotating-entry lead lookup.
+  A modulus on an index used to select a musical value is L028's second forbidden family.
+  The counter-argument is that this is a ROTATION over a voice-order list — an identity, like
+  the pitch-class and diatonic-degree wraps L028 exempts — not a clock derived from a bar
+  index. If that holds it wants `# lawcheck: L028 <reason>`.
+- **lines 119 / 132, L029** — `contour: str = "arch"` and `density: int = 0`, both dataclass
+  field DEFAULTS whose own comments say the value is seed-drawn ("the contour must depend on
+  the RNG", operator 2026-06-29; "0 = legacy (no density bias)"). If the planner draws them
+  per piece then the default is not the musical decision and L029 is reading the declaration
+  rather than the choice — again a justification, or else drop the defaults so the field
+  cannot be constructed unset. If some path DOES construct them unset and ship the literal,
+  it is a real L029 breach and the draw is what is missing.
+
+Establish which of the two readings holds for each site before writing anything. A blanket
+`# lawcheck:` comment sprayed over three sites to turn the run green is exactly the laundering
+L029 exists to catch.
 
 ## Why it is filed rather than left
 
