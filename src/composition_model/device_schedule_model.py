@@ -55,7 +55,9 @@ from composition_model.device_schedule_geometry import (
 # Aliased: ``build_spans`` receives the resolved journey as a parameter of the same name,
 # so the DERIVATION keeps a distinct name and the two can never be confused at a call site.
 from composition_model.device_schedule_geometry import key_journey as derive_key_journey
-from composition_model.device_schedule_spine import spine_key_journey, spine_required_boundaries
+from composition_model.device_schedule_spine import (
+    has_journey_spine, spine_key_journey, spine_required_boundaries,
+)
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_seat import seat_spun_cell
 from composition_model.device_schedule_texture import auto_texture_sequences
@@ -175,10 +177,12 @@ class DeviceScheduleModel(CompositionModel):
         cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
         # Spine on: a planned journey over the mined key-area alphabet (device_schedule_spine),
         # its phase boundaries forced as block seams. Off: the always-dominant walk journey.
+        # The gate is data-driven -- the spine fires wherever the schedule_type ships a mined
+        # journey (the prelude does; the invention does not) -- never a per-brief flag.
         journey = (
             spine_key_journey(brief=brief, home=home, cadences=cadences,
                               total_bars=total_bars, cadence_bars=cadence_bars)
-            if brief.use_journey_spine
+            if has_journey_spine(brief=brief)
             else derive_key_journey(
                 blocks=tiled_blocks(brief=brief, total_bars=total_bars, cadence_bars=cadence_bars),
                 home=home, cadences=cadences)
@@ -199,7 +203,7 @@ class DeviceScheduleModel(CompositionModel):
             brief=brief, total_bars=total_bars, cadence_bars=cadence_bars,
             required_boundaries=(
                 spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=total_bars)
-                if brief.use_journey_spine else frozenset()),
+                if has_journey_spine(brief=brief) else frozenset()),
         )
         probe: GestureCell = draw_cell(
             brief=brief, rng=random.Random(brief.seed + _CELL_RNG_SALT),

@@ -55,9 +55,6 @@ def resolve(
         merged.get("continuous_flow", merged.get("idiom") in CONTINUOUS_FLOW_IDIOMS)
     )
     da_capo = bool(merged.get("da_capo", False))
-    # Planned harmonic-journey spine (experiment, harmonic_journey_spine.md): opt-in via the
-    # genre YAML / brief `use_journey_spine:`. Default False -> every existing genre unchanged.
-    use_journey_spine = bool(merged.get("use_journey_spine", False))
     # The bass idiom (fortspinnung only): "none" (default, byte-identical) or the
     # Rameau "pedal_leap" carrier-swap-tied pedal+leap bass. Defensive: external data.
     bass_idiom = str(merged.get("bass_idiom", BASS_IDIOM_DEFAULT))
@@ -160,7 +157,6 @@ def resolve(
         codetta=genre.knobs.codetta,
         subject_modulates=subject_modulates,
         continuous_flow=continuous_flow,
-        use_journey_spine=use_journey_spine,
         da_capo=da_capo,
         bass_idiom=bass_idiom,
         bass_drone=bass_drone,

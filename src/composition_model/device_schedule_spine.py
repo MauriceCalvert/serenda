@@ -1,9 +1,10 @@
-"""The planned harmonic-journey SPINE for the device-schedule prelude (opt-in,
-`brief.use_journey_spine`; design docs/Tier3_Design/harmonic_journey_spine.md S4).
+"""The planned harmonic-journey SPINE for the device-schedule prelude (design
+docs/Tier3_Design/harmonic_journey_spine.md S4).
 
 Held apart from device_schedule_model / _geometry so the spine additions do not grow those
-modules (M008): the model's `plan_spine` and `build_spans` each call ONE function here. When
-the flag is off nothing imports through to the journey planner and the composer is byte-identical.
+modules (M008): the model's `plan_spine` and `build_spans` each call ONE function here. A
+schedule_type that ships no mined journey artifact never imports through to the journey planner
+and the composer is byte-identical to the always-dominant walk (`has_journey_spine` below).
 
 The spine draws a planned journey over the MINED key-area alphabet, scales its phase boundaries to
 the piece, forces a block seam at each (so every planned area is realisable as a key change), and
@@ -20,19 +21,43 @@ from planner.journey_plan import as_key_journey
 from planner.journey_planner import plan_journey
 from planner.journey_vocabulary import load_journey_vocabulary
 
-# The mined prelude-journey vocabulary (the planned-spine alphabet). Path built from this file's
-# location -- composition_model must not import analysis (A009), which owns data/ generation.
-_JOURNEY_VOCAB: Path = (
-    Path(__file__).resolve().parents[2] / "data" / "mined" / "preludes" / "prelude_journey.yaml"
-)
+# The mined journey-vocabulary root (the planned-spine alphabet), keyed by schedule_type. Path
+# built from this file's location -- composition_model must not import analysis (A009), which owns
+# data/ generation. A schedule_type ships its journey at data/mined/<schedule_type>/*_journey.yaml.
+_MINED_ROOT: Path = Path(__file__).resolve().parents[2] / "data" / "mined"
+
+
+def journey_vocab_path(*, schedule_type: str) -> "Path | None":
+    """The mined journey artifact for a schedule_type, or None if the slice ships none. The spine
+    fires exactly when this exists -- there is no per-brief flag (operator ruling 2026-08-15,
+    retiring `use_journey_spine`): the prelude ships data/mined/preludes/prelude_journey.yaml and
+    always plans a journey; the invention ships none and keeps the always-dominant walk."""
+    candidates: list[Path] = sorted((_MINED_ROOT / schedule_type).glob("*_journey.yaml"))
+    assert len(candidates) <= 1, (
+        f"schedule_type {schedule_type!r} carries {len(candidates)} *_journey.yaml artifacts under "
+        f"{_MINED_ROOT / schedule_type}; expected at most one -- remove the duplicate."
+    )
+    return candidates[0] if candidates else None
+
+
+def has_journey_spine(*, brief: ResolvedBrief) -> bool:
+    """The spine gate: True iff this brief's schedule_type ships a mined journey artifact. Replaces
+    the retired `use_journey_spine` flag -- the spine is on wherever a journey is mined, off (the
+    byte-identical dominant walk) wherever it is not."""
+    return journey_vocab_path(schedule_type=brief.schedule_type) is not None
 
 
 def spine_phase_keys(*, brief: ResolvedBrief, home: str, total_bars: int) -> list[tuple[int, str]]:
     """The planned journey's `(bar, key)` arrivals, scaled to this piece's length. Pure and
     DETERMINISTIC in the seed (A005). `alphabet` mode (the mine's recommendation, S6): compose from
     the dwell alphabet so iv/vi/III visit at their measured rate, not the I->V->I backbones."""
+    vocab_path: "Path | None" = journey_vocab_path(schedule_type=brief.schedule_type)
+    assert vocab_path is not None, (
+        f"spine_phase_keys reached for schedule_type {brief.schedule_type!r} with no mined journey "
+        f"artifact; `has_journey_spine` must gate every call into the spine."
+    )
     planned = plan_journey(
-        vocabulary=load_journey_vocabulary(_JOURNEY_VOCAB),
+        vocabulary=load_journey_vocabulary(vocab_path),
         seed=brief.seed, home_key=home, mode="alphabet",
     )
     jt: int = planned.total_bars

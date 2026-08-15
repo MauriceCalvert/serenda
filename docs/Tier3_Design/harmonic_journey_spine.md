@@ -206,8 +206,11 @@ The device schedule is not deleted — it is demoted from *driver* to *realizer*
   harmonic direction. A device becomes a *texture choice within a phase*, drawn to serve the
   phase, not a step in a chain that decides the form.
 
-**Concrete wiring recipe (behind a default-off `brief.use_journey_spine` flag, the codebase's
-opt-in pattern — `pivot_seams`, `applied_dominants` — so it changes NO output until adopted):**
+**Concrete wiring recipe.** *(Historical framing — written while the spine sat behind a default-off
+`use_journey_spine` flag. That flag was RETIRED 2026-08-15 by operator ruling: the spine is now
+always-on for the prelude, gated data-driven on the presence of the mined journey artifact
+(`device_schedule_spine.has_journey_spine`), off for any schedule_type shipping none. The recipe
+below still records the intended full wiring; not all of it is landed — see §status.)*
 
 1. `plan_journey(vocabulary, seed, home_key)` → a validated `HarmonicJourney`. *(built,
    `journey_planner.py`)*
@@ -233,7 +236,8 @@ devices per phase, which textures) — the right place to work *with* the operat
 of it (journey, keys, length, progression, pivot) is built and adapter-complete.
 
 So: journey → keys + length + progression + pivot sites are all mechanical and DONE; the device
-tiling must be re-pointed to fill phases (the architectural step). All behind the default-off flag.
+tiling must be re-pointed to fill phases (the architectural step). (The flag that once gated all of
+this is retired — the spine is always-on wherever a journey is mined; §status.)
 
 ---
 
@@ -350,15 +354,17 @@ ear-gated texture change merged.
 - **Both pipeline bridges are built (§4).** `as_key_journey(journey)` (`journey_plan.py`) → the
   `list[(bar, key)]` and `journey_to_progression(journey, rng)` (`journey_progression.py`) → the
   per-bar `body_roots`; the bar apportionment is a correct largest-remainder split.
-- **The spine is WIRED end-to-end behind a default-off `use_journey_spine` flag (opt-in via the genre
-  YAML).** `device_schedule_model.plan_spine`: when on, it draws a planned journey and, via
-  `key_journey_spine`, places the journey's phase keys across the piece by bar (scaled to the actual
-  length), changing key at the covering block seam. `plan_phrased_body` then derives the progression
-  from that key journey automatically, and the pivot fires at the fifth-up seams. **Flag OFF = byte-
-  identical (seed 1000: 777 notes / 20 errors, every metric unchanged); all tests green.** Flag ON
-  **works — seed 1002 visits A minor** (its planned `C→Am→Em→C`), a non-dominant excursion the always-
-  dominant walk never makes. **To audition: set `use_journey_spine: true` in `data/genres/prelude.yaml`
-  and compose.**
+- **The spine is WIRED end-to-end and ALWAYS-ON for the prelude (flag retired 2026-08-15).** The gate
+  is `device_schedule_spine.has_journey_spine` — true iff the schedule_type ships a mined journey
+  artifact (`data/mined/<schedule_type>/*_journey.yaml`); the prelude does, the invention does not.
+  `device_schedule_model.plan_spine`: it draws a planned journey and, via `key_journey_spine`, places
+  the journey's phase keys across the piece by bar (scaled to the actual length), changing key at the
+  covering block seam. `plan_phrased_body` then derives the progression from that key journey
+  automatically, and the pivot fires at the fifth-up seams. **A schedule_type with no mined journey is
+  byte-identical to the old walk** (historically measured flag-OFF, seed 1000: 777 notes / 20 errors,
+  every metric unchanged; all tests green). The prelude, spine-on, **visits e.g. A minor at seed 1002**
+  (its planned `C→Am→Em→C`), a non-dominant excursion the always-dominant walk never makes. **To hear
+  it: compose any prelude — the spine is unconditional now.**
 - **The journey now drives the block TILING too — every seed realizes its journey.** `tile` /
   `tiled_blocks` take `required_boundaries`; when the spine is on, the journey's scaled phase-boundary
   bars force a same-device block seam there (derived identically in `plan_spine` and `build_spans`,
@@ -373,10 +379,11 @@ ear-gated texture change merged.
   → alphabet 3.0**, the alphabet run visiting C/Am/Dm/F/Em/G (submediant, supertonic, subdominant,
   mediant, dominant) — the varied harmony the corpus shows, versus the default's stuck-in-C. So the
   spine is quantified as effective at reducing the harmonic monotony *before* any ear.
-- **What is still the operator's (ear-gated):** whether it SOUNDS better; the texture taste inside a
-  phase (how many devices, which); the per-phase progression *fill* quality (§1.3 quality-to-goal);
-  the `backbone`-vs-`alphabet` T1 choice; the pivot rate (§1.3, ~5× too aggressive); and whether to
-  promote the flag to default. All held for audition.
+- **The flag is PROMOTED — RULED always-on 2026-08-15** (retired; the data-driven `has_journey_spine`
+  gate replaces it). **What is still the operator's (ear-gated):** whether it SOUNDS better; the
+  texture taste inside a phase (how many devices, which); the per-phase progression *fill* quality
+  (§1.3 quality-to-goal); the `backbone`-vs-`alphabet` T1 choice; and the pivot rate (§1.3, ~5× too
+  aggressive). Held for audition.
 - **Quality-to-goal mined (§6.4, §1.3):** applied dominants are rare and IV-weighted; ~87% of
   tonicizations are oblique — so the elided pivot (every seam) is ~5× too aggressive and should be
   gated to the mined ~1-in-5 rate (ear-gated, flagged).

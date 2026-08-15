@@ -8,7 +8,8 @@ local tonic and resolving `(5, 1)`. So a tonicising phase establishes its key ar
 functional home phase walks in home. This reuses existing machinery (A007, no new note-maker)
 and gives real intra-phase harmonic motion; the corpus-grounded quality-to-goal shaping
 (applied dominants concentrated on IV, oblique tonicisation -- S1.3) replaces it once auditioned.
-Nothing calls this yet, so it changes no output until the `use_journey_spine` flag adopts it.
+Nothing calls this yet (S4 wiring item 4 is unbuilt), so it changes no output; the spine plans
+only the KEY journey today, and this per-bar progression fill is adopted separately.
 """
 from __future__ import annotations
 
