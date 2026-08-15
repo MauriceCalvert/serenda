@@ -7,9 +7,26 @@
 > per-span note-making, which realises much of this doc's thesis. Read the deleted-model path list below
 > as historical.
 
-Status: DESIGN (E001 — full design before code). No code here.
+Status: **BUILT & WIRED, currently DORMANT** (reconciled 2026-08-14). Originally DESIGN
+(E001 — full design before code); it has since been implemented.
 Thesis: **a new sub-genre must be a DECLARATION over reusable note-making primitives,
 not a new set of renderers.** Today it is the latter, and that is the entire "hours" tax.
+
+> **Reconciliation (2026-08-14).** The design below was built. `src/surface/` carries the five
+> family tables and `render_surface` (built and auditioned `6b51e93d`; the full melody-led
+> family reached 5 Bob-FIT — build ledger `full-melody-led-family-line-engine-wired`), plus the
+> continuo and dance specialisations. It is wired into `periodic.render_body` as a strangler-fig
+> OPT-IN: `if brief.surface is not None → render_surface`, else the bespoke `render_gait`
+> ([`src/composition_model/periodic.py`](../../src/composition_model/periodic.py)). **It has no
+> live caller today.** The melody-led / arioso genres that exercised it were excised under D3
+> (`eef62753`; `periodic.py` records *"no genre having declared idiom: arioso"*), and the
+> figuration genres this doc's §5 once claimed (prelude, fortspinnung) went instead to the **VM**
+> — the `device_schedule` Form + the `src/realizer/` recipe executor (VM migration COMPLETE
+> `2bf281de`). The two note-making engines now split cleanly: **VM = figuration + contrapuntal;
+> surface algebra = homophonic / melody-led / dance / continuo.** The surface algebra's
+> acceptance test (§8) is therefore unproven on a *shipping* genre. Its natural next user is the
+> dance family — **currently SHELVED (operator 2026-08-14)**. Sections below are the original
+> design; inline **[2026-08-14]** notes reconcile the load-bearing stale parts.
 
 Lineage: this is not greenfield. `src/realizer/` (the recipe-driven figuration realizer,
 `docs/Tier3_Design/recipe_driven_realizer.md`) is **already** a declarative primitive
@@ -36,6 +53,14 @@ is NOT shared is **note-making**: each of the nine models has its own `render_bo
 ritornello,prelude_arch,device_schedule}.py`), each hand-wiring a bespoke pile of renderers
 (`render_figuration`, `render_spun_span`, `render_gait`, `render_melody_core`, `render_arioso`,
 `render_gait_development`, …).
+
+> **[2026-08-14]** This inventory is the problem as it stood at design time. Since then the six
+> genre-less Form families were excised (D3, `eef62753`) and figuration collapsed onto the VM, so
+> only four Forms survive: `device_schedule` (the VM), `periodic`, `imitative`, `canon`.
+> `render_body` is now defined once on `composition_model/base.py`; `RawNote`/`RawVoices` and
+> `spell_and_emit` moved to `src/emission/emit.py`. The root-cause argument is unchanged — the
+> surface remained the last unshared layer among the survivors, which is why the algebra was
+> built for the homophonic/melody-led half.
 
 **Root cause (one sentence):** the note surface is produced by **per-genre renderers**, not by
 **per-genre CONFIGURATIONS of shared primitives**, so every new sub-genre re-implements —
@@ -114,7 +139,8 @@ already work.
 
 All keyword-only (L020); all consume/produce the family's existing pre-spelling tuple
 `RawNote = (onset, duration, natural_midi, degree)` and `RawVoices = dict[int, list[RawNote]]`
-(`figuration/_emit.py`), so the shared `spell_and_emit` tail is untouched.
+(`src/emission/emit.py` — **[2026-08-14]** was `figuration/_emit.py`; moved when figuration was
+excised), so the shared `spell_and_emit` tail is untouched.
 
 **(1) Spine** — *already exists, not new.* `CompositionModel.plan_spine` + `build_spans`
 (registry-dispatched by composition_model name). Produces the key-journey, cadence plan,
@@ -162,19 +188,29 @@ Existing instances: the gait `_gait_bass_pos` consonance walk, the arioso `voice
 
 ## 5. Coverage — every existing genre as a recipe (validation)
 
-| Genre | rhythm | deployment | accompaniment | voicing |
-|---|---|---|---|---|
-| prelude / 846 arpeggio | uniform_currency | broken_chord | figure_complement (held_inner) | consonant_line |
-| fortspinnung | uniform_currency | spin | companion (thread) | consonant_line |
-| minuet (periodic gait) | gait_cell | sequence_head | consonant_line | consonant_line |
-| **arioso** | cantabile | voice_led_cantabile | pulsing_triad | voice_led_veto |
-| chaconne / ground | (per-variation) | (per-variation) | ground_bass | consonant_line |
+> **[2026-08-14] This table was written before the split, and half of it is now wrong.** The
+> figuration rows (prelude, fortspinnung / 846 arpeggio) did NOT become surface recipes — they
+> went to the **VM** (`device_schedule` Form + `src/realizer/`), where the `broken_chord` / `spin`
+> deployments live as mined figure primitives (VM migration COMPLETE `2bf281de`). The surface
+> algebra's real, live scope is the **homophonic / melody-led / dance / continuo** half. The
+> table below is kept as the original design record; the **Engine** column marks where each genre
+> actually renders today.
 
-The five lead+accompaniment / figuration genres map cleanly — proof the algebra covers the
-built surface. **Boundary (honest):** `imitative` / `fugue` are solver-voiced N-part
-counterpoint, NOT a lead over an accompaniment; they keep their own `render_body` until (if
-ever) a `contrapuntal` accompaniment primitive earns its place. The recipe schema simply does
-not apply a `surface:` block to a contrapuntal Form.
+| Genre | rhythm | deployment | accompaniment | voicing | Engine (2026-08-14) |
+|---|---|---|---|---|---|
+| prelude / 846 arpeggio | uniform_currency | broken_chord | figure_complement (held_inner) | consonant_line | **VM** (device_schedule) |
+| fortspinnung | uniform_currency | spin | companion (thread) | consonant_line | **VM** (device_schedule) |
+| minuet (periodic gait) | gait_cell | sequence_head | consonant_line | consonant_line | periodic — bespoke `render_gait` (surface-eligible, SHELVED) |
+| **arioso** | cantabile | voice_led_cantabile | pulsing_triad | voice_led_veto | surface — genre excised D3; primitives live in `src/surface/` |
+| chaconne / ground | (per-variation) | (per-variation) | ground_bass | consonant_line | not yet built |
+
+The melody-led / homophonic genres are the algebra's home; the figuration genres are the VM's.
+**Boundary (honest):** `imitative` / `fugue` / `canon` are solver-voiced N-part counterpoint, NOT
+a lead over an accompaniment; they keep their own `render_body`, and never carry a `surface:`
+block. **[2026-08-14]** The figuration/contrapuntal boundary is now a hard engine seam, not a
+future merge: the VM owns figuration and contrapuntal figures, the surface algebra owns the
+homophonic surface. A `contrapuntal` accompaniment primitive remains a possible future
+escalation, not v1.
 
 ---
 
@@ -203,6 +239,15 @@ every future genre inherits them.
 ---
 
 ## 7. Extraction plan — strangler-fig, seeded from the arioso
+
+> **[2026-08-14] Status.** Step 1 (seed) is DONE — `src/surface/` exists with all five family
+> tables, `render_surface`, contracts, and the arioso + continuo + dance primitives. Step 3 is
+> partially done — `periodic.render_body` dispatches to `render_surface` on a `surface:` block,
+> the bespoke `render_gait` otherwise. Steps 2 & 4 were exercised by the melody-led family (5
+> Bob-FIT) but those genres were later excised (D3), so **no shipping genre declares a `surface:`
+> block today** and the "minutes" acceptance test (§8) is unproven on a live genre. Resuming means
+> re-proving §8 on ONE dance (declare a `surface:` block, compose, audition) before migrating the
+> family — **currently SHELVED (operator 2026-08-14)**.
 
 The algebra is built INCREMENTALLY; nothing is rewritten big-bang.
 
