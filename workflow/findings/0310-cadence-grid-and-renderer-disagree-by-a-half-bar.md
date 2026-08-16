@@ -1,5 +1,5 @@
 ---
-id: 0308
+id: 0310
 slug: cadence-grid-and-renderer-disagree-by-a-half-bar
 severity: medium
 disposition: open

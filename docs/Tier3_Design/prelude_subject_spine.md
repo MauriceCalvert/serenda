@@ -43,7 +43,12 @@ invention calls the same function, so **it has been forced into uniform sixteent
 **Genre change (`data/genres/prelude.yaml`):**
 
 - `cell_source: mined → subject_generator` — a subject, not a tiled figure.
-- `idiom: broken_chord → dialogue` — the `D.trade` carrier-swap IS the dialogue (the invention's idiom).
+- ~~`idiom: broken_chord → dialogue`~~ — SUPERSEDED 2026-08-16. The `D.trade` carrier-swap is
+  indeed the dialogue, but #0306 route A retired the axis rather than re-pointing it: the
+  `device_schedule` Form admits **no** idiom, because its ISA stamps the figure family on every
+  span itself. `prelude.yaml` now declares `continuous_flow: true` outright instead of inheriting
+  it from an idiom label. No behavioural difference — `dialogue` and `broken_chord` are both
+  members of `CONTINUOUS_FLOW_IDIOMS`.
 - add `subject_length_bars` — a short spinning subject.
 - keep `schedule_type: motion_preludes` — the motion slice still grounds schedule / length / journey.
 - **add none of the fugal knobs** — no `inversion_distances`, `answer_interval`, `stretto`,
