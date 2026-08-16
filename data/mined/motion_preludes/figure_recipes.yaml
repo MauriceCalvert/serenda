@@ -5,40 +5,40 @@
 figures:
   F.arpeggio:
     realize: broken_chord
-    n: {cells: 60, pieces: 4, runs: 71, notes: 256, maj: 3, min: 1}
-    currency: {16: 68, 8: 32}
-    evidence: {chordtone_pct: 100, classifier_diagnostics: {'contour': {'arch': 72, 'up': 22, 'down': 6}, 'notes_per_run': [3, 4]}}
+    n: {cells: 197, pieces: 19, runs: 218, notes: 921, maj: 13, min: 6}
+    currency: {16: 63, 8: 34, 32: 3}
+    evidence: {chordtone_pct: 100, classifier_diagnostics: {'contour': {'arch': 55, 'up': 34, 'down': 11}, 'notes_per_run': [3, 4]}}
   F.hold:
     realize: hold
-    n: {cells: 37, pieces: 4, runs: 38, notes: 64, maj: 3, min: 1}
-    evidence: {chordtone_pct: 92, classifier_diagnostics: {'notes_per_run': [1, 2]}, currency_censored: {4: 66, 1: 17, 2: 17}}
+    n: {cells: 497, pieces: 20, runs: 578, notes: 880, maj: 13, min: 7}
+    evidence: {chordtone_pct: 85, classifier_diagnostics: {'notes_per_run': [1, 2]}, currency_censored: {4: 72, 2: 24, 1: 4}}
   F.osc_axis:
     realize: oscillate
-    n: {cells: 74, pieces: 4, runs: 82, notes: 367, maj: 3, min: 1}
-    currency: {8: 63, 16: 37}
-    evidence: {chordtone_pct: 84, classifier_diagnostics: {'axis_interval': {3: 34, 12: 26, 4: 22, 10: 18}, 'notes_per_run': [3, 6]}}
+    n: {cells: 215, pieces: 20, runs: 258, notes: 1479, maj: 13, min: 7}
+    currency: {16: 54, 8: 31, 32: 15}
+    evidence: {chordtone_pct: 77, classifier_diagnostics: {'axis_interval': {3: 45, 4: 27, 5: 18, 9: 10}, 'notes_per_run': [3, 7]}}
   F.scale:
     realize: scale
-    n: {cells: 86, pieces: 4, runs: 134, notes: 490, maj: 3, min: 1}
-    currency: {16: 88, 8: 9, 32: 3}
-    evidence: {chordtone_pct: 49, classifier_diagnostics: {'direction': {'down': 52, 'up': 48}, 'notes_per_run': [3, 4]}}
+    n: {cells: 342, pieces: 20, runs: 465, notes: 1713, maj: 13, min: 7}
+    currency: {16: 71, 8: 20, 32: 9}
+    evidence: {chordtone_pct: 48, classifier_diagnostics: {'direction': {'down': 52, 'up': 48}, 'notes_per_run': [3, 4]}}
   F.subject:
     realize: state_subject
     n: {cells: 0, pieces: 0, runs: 0, notes: 0, maj: 0, min: 0}
     provenance: insufficient_n
   F.suspension:
     realize: suspend
-    n: {cells: 2, pieces: 1, runs: 2, notes: 2, maj: 1, min: 0}
-    provenance: insufficient_n
+    n: {cells: 27, pieces: 8, runs: 29, notes: 29, maj: 5, min: 3}
+    evidence: {chordtone_pct: 31, classifier_diagnostics: {}, currency_censored: {8: 83, 4: 17}}
   F.trill:
     realize: oscillate
-    n: {cells: 22, pieces: 3, runs: 22, notes: 117, maj: 2, min: 1}
-    evidence: {chordtone_pct: 60, classifier_diagnostics: {'axis_interval': {1: 53, 2: 26, 0: 21}, 'notes_per_run': [4, 7]}, currency_censored: {16: 68, 8: 29, 32: 3}}
+    n: {cells: 252, pieces: 17, runs: 278, notes: 1785, maj: 10, min: 7}
+    evidence: {chordtone_pct: 62, classifier_diagnostics: {'axis_interval': {2: 48, 1: 41, 0: 11}, 'notes_per_run': [1, 8]}, currency_censored: {16: 77, 8: 18, 32: 3, 64: 2}}
   V.neighbour:
     realize: oscillate
-    n: {cells: 57, pieces: 4, runs: 77, notes: 230, maj: 3, min: 1}
-    evidence: {chordtone_pct: 59, classifier_diagnostics: {'axis_interval': {2: 66, 1: 34}, 'notes_per_run': [3, 3]}, currency_censored: {16: 92, 8: 5, 32: 3}}
+    n: {cells: 320, pieces: 18, runs: 430, notes: 1224, maj: 11, min: 7}
+    evidence: {chordtone_pct: 52, classifier_diagnostics: {'axis_interval': {2: 60, 1: 40}, 'notes_per_run': [3, 3]}, currency_censored: {16: 76, 8: 15, 32: 9}}
   V.turn:
     realize: oscillate
-    n: {cells: 1, pieces: 1, runs: 1, notes: 4, maj: 1, min: 0}
-    provenance: insufficient_n
+    n: {cells: 44, pieces: 10, runs: 46, notes: 223, maj: 7, min: 3}
+    evidence: {chordtone_pct: 52, classifier_diagnostics: {'axis_interval': {2: 100}, 'notes_per_run': [5, 5]}, currency_censored: {8: 42, 16: 40, 32: 18}}

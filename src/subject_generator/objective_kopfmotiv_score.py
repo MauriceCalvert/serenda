@@ -67,11 +67,14 @@ def score_kopfmotiv(
         metre=brief.metre,
     )
 
+    # `min_characteristic_leap_semitones` was passed here and never read in the body --
+    # a dead argument, dropped rather than left to imply the affect's leap floor reaches
+    # this score. The floor that DOES bite is the interest gate's, in kopfmotiv_filters.
     melodic: float = _score_melodic_quality(
         degrees=degrees,
+        pitch_levels=pitch_levels,
         span_limit=span_limit,
         mode=brief.mode,
-        min_characteristic_leap_semitones=brief.interval_vocabulary.min_characteristic_leap_semitones,
         contour=brief.contour,
     )
 
@@ -110,38 +113,42 @@ def score_kopfmotiv(
 
 
 def _contour_alignment(
-    contour: str, degrees: tuple[int, ...], n: int,
+    contour: str, levels: tuple[int, ...], n: int,
 ) -> float:
     """Soft-match score of the realised line against the intended *contour*
     (A001: early-return dispatch, not a registry-shaped if/elif chain)."""
     if contour == "arch":
         has_internal_peak: bool = any(
-            degrees[i] > degrees[0] and degrees[i] > degrees[-1]
+            levels[i] > levels[0] and levels[i] > levels[-1]
             for i in range(1, n - 1)
         ) if n >= 3 else False
         return 1.0 if has_internal_peak else 0.3
     if contour == "ascending":
-        return 1.0 if degrees[-1] > degrees[0] else 0.3
+        return 1.0 if levels[-1] > levels[0] else 0.3
     if contour == "descending":
-        return 1.0 if degrees[-1] < degrees[0] else 0.3
+        return 1.0 if levels[-1] < levels[0] else 0.3
     return 0.5
 
 
-def _interval_variety(degrees: tuple[int, ...], n: int) -> float:
-    """Distinct absolute (mod-7 folded) intervals / (n - 1)."""
+def _interval_variety(levels: tuple[int, ...], n: int) -> float:
+    """Distinct absolute interval SIZES / (n - 1).
+
+    The mod-7 fold this used to apply (`min(raw, 7 - raw)`) existed only to undo the
+    octave wrap of the degree representation; on pitch levels there is no wrap to undo
+    and folding would actively lie -- it maps an octave onto a unison and a seventh onto
+    a second, which for a figure are the opposite of the same interval."""
     intervals: set[int] = set()
     for i in range(n - 1):
-        raw: int = abs(degrees[i + 1] - degrees[i])
-        intervals.add(min(raw, 7 - raw))
+        intervals.add(abs(levels[i + 1] - levels[i]))
     return len(intervals) / (n - 1)
 
 
-def _contour_change_ratio(degrees: tuple[int, ...], n: int) -> float:
+def _contour_change_ratio(levels: tuple[int, ...], n: int) -> float:
     """Direction reversals / max possible reversals (also absorbs the old
     direction-change requirement)."""
     signs: list[int] = []
     for i in range(1, n):
-        diff: int = degrees[i] - degrees[i - 1]
+        diff: int = levels[i] - levels[i - 1]
         if diff > 0:
             signs.append(1)
         elif diff < 0:
@@ -156,22 +163,22 @@ def _contour_change_ratio(degrees: tuple[int, ...], n: int) -> float:
     return changes / max_changes
 
 
-def _max_leap_norm(degrees: tuple[int, ...], n: int) -> float:
-    """Largest raw (unwrapped) degree leap normalised so a fourth (3 steps) = 1.0."""
+def _max_leap_norm(levels: tuple[int, ...], n: int) -> float:
+    """Largest raw (unwrapped) leap normalised so a fourth (3 steps) = 1.0."""
     max_leap: int = 0
     for i in range(n - 1):
-        max_leap = max(max_leap, abs(degrees[i + 1] - degrees[i]))
+        max_leap = max(max_leap, abs(levels[i + 1] - levels[i]))
     return min(1.0, max_leap / 3)
 
 
 def _score_melodic_quality(
     degrees: tuple[int, ...],
+    pitch_levels: tuple[int, ...],
     span_limit: int,
     mode: str,
-    min_characteristic_leap_semitones: int,
     contour: str,
 ) -> float:
-    """Score melodic interest of a degree sequence in [0, 1].
+    """Score melodic interest of a head in [0, 1].
 
     Seven components equally weighted -- absorbs the taste preferences
     that were previously hard gates in _passes_degree_filters:
@@ -186,27 +193,49 @@ def _score_melodic_quality(
     Migrated from hard filters:
     6. Tonic economy: penalises tonic saturation (was KM_TONIC_MAX_COUNT).
     7. Closing strength: rewards closing on I/V chord tones (was closing_set gate).
+
+    **The two representations are not interchangeable, and 1-5 read PITCH LEVELS.**
+    ``degrees`` are wrapped (``((d - 1 + iv) % 7) + 1``); ``pitch_levels`` are the
+    cumulative, unwrapped line -- and the CELL the caller finally builds is made of
+    pitch-level differences (`spun_cell._cell_of`). Components 1-5 are pitch-SHAPE
+    questions (how wide, which intervals, which direction, how far it leaps, what
+    contour) and were measuring the wrapped representation, which cannot answer any of
+    them: it capped every span at 6 against a span_limit of 9, folded a seventh onto a
+    second, and read a DESCENDING fifth from the tonic as ASCENDING. Worse, it scored a
+    rising fourth and a falling fifth IDENTICALLY -- they wrap to the same degrees -- so
+    the choice between them fell through to enumeration order, and every generated
+    prelude figure opened by dropping a fifth for no musical reason.
+
+    The formulas and their constants are unchanged: `span_limit` was always documented
+    as a diatonic-STEP span and `_max_leap_norm` as a "raw (unwrapped)" leap, so this
+    passes them the representation they were written for.
+
+    Components 6 and 7 stay on ``degrees``: tonic economy and closing strength are
+    harmonic-FUNCTION questions, and a scale degree is exactly the right frame for both.
     """
     n: int = len(degrees)
     if n < 2:
         return 0.0
+    assert len(pitch_levels) == n, (
+        f"degrees and pitch_levels describe the same head and must agree in length; "
+        f"got {n} degrees against {len(pitch_levels)} levels")
 
     # 1. Span
-    span: int = max(degrees) - min(degrees)
+    span: int = max(pitch_levels) - min(pitch_levels)
     norm_span: float = min(1.0, span / max(1, span_limit))
 
     # 2. Interval variety
-    norm_variety: float = _interval_variety(degrees=degrees, n=n)
+    norm_variety: float = _interval_variety(levels=pitch_levels, n=n)
 
     # 3. Contour changes (also absorbs the old direction-change requirement)
-    norm_contour: float = _contour_change_ratio(degrees=degrees, n=n)
+    norm_contour: float = _contour_change_ratio(levels=pitch_levels, n=n)
 
-    # 4. Characteristic leap bonus (raw degree difference, no wrapping)
-    norm_leap: float = _max_leap_norm(degrees=degrees, n=n)
+    # 4. Characteristic leap bonus (raw interval, no wrapping)
+    norm_leap: float = _max_leap_norm(levels=pitch_levels, n=n)
 
     # 5. Contour alignment
     norm_contour_align: float = _contour_alignment(
-        contour=contour, degrees=degrees, n=n,
+        contour=contour, levels=pitch_levels, n=n,
     )
 
     # 6. Tonic economy (migrated from hard KM_TONIC_MAX_COUNT gate)

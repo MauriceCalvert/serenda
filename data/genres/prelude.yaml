@@ -1,19 +1,51 @@
 name:                prelude
-# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S4). `genre: prelude` is
-# shorthand for this point. The idiom is pinned to broken_chord (the historical
-# arpeggio figuration surface); the other figuration idioms (chromatic,
-# walking_bass, fortspinnung) are reachable via --idiom (Phase 2). Every seed
-# recomposes the harmony cycle, figure-shape variant and register contour
+# Occasion/Form triple (genre_taxonomy.md S3/S4). `genre: prelude` is shorthand
+# for this point. There is no Idiom: the device_schedule Form takes none (#0306,
+# legality.yaml) because its ISA stamps the figure family on every span itself.
+# This file declared `idiom: broken_chord` until 2026-08-16, which printed in the
+# header and the running text over a piece containing no arpeggio at all. Every
+# seed recomposes the harmony cycle, figure-shape variant and register contour
 # (seed_must_vary_everything, operator 2026-07-20) -- NOT byte-identical.
 occasion:            prelude
 # T6: the prelude moves onto the device_schedule Form and the mined realizer. The VM claims
 # only spans whose figure_family is `pedal`, so the BODY still renders on the spun engine --
 # this switches the Form, not the surface, and T9 is what claims the body.
+# schedule_type grounds the prelude on the MOTION subfamily of the WTC preludes (the
+# operator's ideals BWV 850/856/860/865 + their 16 short moto-perpetuo kin, 20 movements),
+# NOT the all-92 `preludes` pool whose long English-suite/organ members dragged the D.trade
+# ground to 32 bars and every piece to ~69 (#0299). Mined as slice `motion_preludes`; the
+# motion ground is D.trade=15, so pieces land ~20-35 bars, the operator's ~30 target.
 form:                device_schedule
-schedule_type:       preludes
-cell_source:         mined
+schedule_type:       motion_preludes
+# A motion prelude states a SUBJECT and develops it (built like an invention), not a tiled
+# figure (prelude_subject_spine.md). Its cell is the subject generator's kopfmotiv -- subject
+# only, no CS or fugal constraints -- with the affect's rhythmic character, not a mined figure.
+cell_source:         subject_generator
+# ...and it is asked for a FIGURE, not a fugal head: the statement must divide the bar (so
+# tiling states it whole, as `_fits_metre` requires of a mined cell) and it is NOT required
+# to leap -- BWV 863's mined figure of this very slice spans no interval wider than a third.
+# `subject` (the default) is the invention's contract; the two genres share the generator.
+cell_kind:           figure
 realizer:            vm
-idiom:               broken_chord
+# Continuous flow (law D017), stated EXPLICITLY. It used to be inferred: the
+# resolver defaults it from `idiom in CONTINUOUS_FLOW_IDIOMS`, and this file's
+# now-removed `idiom: broken_chord` was a member. The prelude's flow was never a
+# consequence of the arpeggio label, though -- it is the operator's ear ruling
+# against the interior PACs the cadence loop otherwise stamps into a running
+# surface (#0289, no_interior_cadences 2026-07-12). So it is declared where it is
+# meant, and no longer rides on a taxonomy label that has been retired.
+#
+# This branch had briefly re-pointed the axis to `idiom: dialogue` -- the label that
+# matches what the ISA actually stamps -- rather than deleting it. #0306 route A
+# settled it the other way: the Form admits NO idiom, so the declaration is gone.
+# Behaviour is unchanged either way; `dialogue` and `broken_chord` are both members
+# of CONTINUOUS_FLOW_IDIOMS, so the flow this now states explicitly is the flow the
+# piece already had.
+continuous_flow:     true
+# NOTE: inert today -- DeviceScheduleModel.resolve_knobs hardcodes subject_length_bars=1 and
+# ignores the genre YAML, so the note ceiling is 4 either way. Kept as the declared intent;
+# converting those ModelKnobs is L029 work on device_schedule_model.py.
+subject_length_bars: 2
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Mirrors `full` for a fair A/B.
 humanisation_intensity: 0.4
@@ -22,6 +54,11 @@ humanisation_intensity: 0.4
 default_affect:      Zaertlichkeit
 metre:               [4, 4]
 voice_count:         2
+# Two voices, one instrument, two hands -- the keyboard binding data/consorts/harpsichord.yaml
+# already names the prelude among its genres. Required to publish (there is no default-instrument
+# render since FluidSynth retired 2026-07-08); both voices bind the same harpsichord the keyboard
+# default already scored, so the composed notes are unchanged and only the render mix is added.
+consort:             harpsichord
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4

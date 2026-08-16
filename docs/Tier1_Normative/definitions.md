@@ -467,6 +467,17 @@ The surface manner — the Idiom axis. Closed vocabulary `VALID_IDIOMS`
 (genre_taxonomy.md §9.2). Which idioms a Form legally admits is data
 (`data/taxonomy/legality.yaml`, `forms:`).
 
+**A Form may admit no idiom at all, and then a piece on it has none.** Its
+`legal_idioms` list is empty, the resolver leaves `brief.idiom` unset, and the
+header states `-`. Two Forms are in that state and for two different reasons:
+`assembly` is a container, so the idiom belongs to each movement it holds; and
+`device_schedule` owns the surface *below* the axis — its device ISA stamps a
+figure family on every span — so no single manner describes the piece (#0306).
+Requesting an idiom on such a Form is an error, not a coercion; an occasion's
+`default_idiom` is inherited and Form-blind, so it drops there instead of
+throwing. An idiom stays in `VALID_IDIOMS` regardless: the vocabulary outlives
+any one Form's use of it.
+
 | Value | Description | Status |
 |---|---|---|
 | `fortspinnung` | Woven odd-note run (the tower; wandering mined head) | [live] |
@@ -480,11 +491,14 @@ The surface manner — the Idiom axis. Closed vocabulary `VALID_IDIOMS`
 | `suspension_chain` | Durezze e ligature (suspension chain) | [planned] |
 | `batterie` | Broken-octave hammering | [planned] |
 
-The `[live]` idioms are the tower idiom (`fortspinnung`), the
-figure-engine idioms in `IDIOM_FIGURE_FAMILY` (`broken_chord`, `chromatic`,
-`walking_bass`, `scalar`), and the imitative / periodic defaults (`dialogue`,
-`chordal`); the rest are legal vocabulary whose figure realisation is partial
-(genre_taxonomy.md §7 debt).
+**What makes an idiom live is a Form that dispatches on it**, and the roster in
+`legality.yaml` is the only authority on that — `IDIOM_FIGURE_FAMILY`, which this
+paragraph used to name, was excised with the figuration Form at T10. The status
+column above is the 2026-07 tally and has not been re-taken since; read it as
+vocabulary, and the rosters as reachability. An idiom in no roster (`fortspinnung`,
+retired with its engine at T1) is legal vocabulary that no piece can currently
+select — deliberately, so a genre declaring it fails loudly instead of falling
+through to the shared figure path as silently different music.
 
 ## Instrumentation & Consort
 

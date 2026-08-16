@@ -1,6 +1,8 @@
 # Two-voice PEER RHYTHM grammar, mined by analysis.device.extract_peer_rhythm over the
 # two-actuator clavier corpus. `density_population` is one median peer:figure onset
-# ratio per movement (the planner draws a piece's density from it); `metre_profiles`
+# ratio per movement (the planner draws a piece's density from it) plus that ratio's
+# POSITION CURVE -- its median in each of 8 equal position bins, same units, so the
+# movement's density SHAPE survives the median a swell needs; `metre_profiles`
 # is each metre's pooled per-16th-slot peer attack rate. Density is metre-blind, so a
 # metre-changing movement contributes a density but no profile; a metre below the
 # profiling floor is dropped and counted, never authored. See peer_rhythm_grammar.md.
@@ -12,268 +14,268 @@ meta:
   excluded: {'fewer than 8 two-voice bars': 32}
   profile_excluded: {'4/2': 26, '8/4': 35, '9/4': 24}
 density_population:
-  - {catalog_number: '1002', ordinal: 7, title: 'Tempo di Borea', metre: '4/4', bars: 130, density: 0.6667, equal_rate: 0.3077}
-  - {catalog_number: '1003', ordinal: 4, title: 'Allegro', metre: '4/4', bars: 10, density: 1.0, equal_rate: 0.8}
-  - {catalog_number: '1004', ordinal: 1, title: 'Allemanda', metre: '4/4', bars: 64, density: 0.559, equal_rate: 0.0}
-  - {catalog_number: '1004', ordinal: 2, title: 'Corrente', metre: '3/4', bars: 104, density: 0.625, equal_rate: 0.0192}
-  - {catalog_number: '1004', ordinal: 4, title: 'Giga', metre: '12/8', bars: 80, density: 0.5, equal_rate: 0.0}
-  - {catalog_number: '1006', ordinal: 5, title: 'Bourree', metre: '2/2', bars: 16, density: 0.1667, equal_rate: 0.1875}
-  - {catalog_number: '1007', ordinal: 2, title: 'Allemande', metre: '4/4', bars: 65, density: 0.95, equal_rate: 0.4462}
-  - {catalog_number: '1007', ordinal: 3, title: 'Courante', metre: '3/4', bars: 85, density: 1.0, equal_rate: 0.6588}
-  - {catalog_number: '1007', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 32, density: 1.0, equal_rate: 0.7812}
-  - {catalog_number: '1007', ordinal: 5, title: 'Menuet I', metre: '3/4', bars: 48, density: 0.9583, equal_rate: 0.5}
-  - {catalog_number: '1007', ordinal: 6, title: 'Menuet II', metre: '3/4', bars: 48, density: 1.0, equal_rate: 0.5417}
-  - {catalog_number: '1007', ordinal: 7, title: 'Gigue', metre: '6/8', bars: 69, density: 1.0, equal_rate: 1.0}
-  - {catalog_number: '1032', ordinal: 1, title: '1.Vivace', metre: '4/4', bars: 53, density: 0.625, equal_rate: 0.0189}
-  - {catalog_number: '1075', ordinal: 1, title: 'Canon a2 perpetuus_BWV1075', metre: '3/2', bars: 10, density: 0.8333, equal_rate: 0.1}
-  - {catalog_number: '1079', ordinal: 9, title: '9.Canon a2 quaerendo invenietis', metre: '4/4', bars: 78, density: 0.5774, equal_rate: 0.0769}
-  - {catalog_number: '1080', ordinal: 1, title: 'CONTRAPUNCTUS 1', metre: '8/4', bars: 35, density: 0.6364, equal_rate: 0.0286}
-  - {catalog_number: '1080', ordinal: 12, title: 'CONTRAPUNCTUS 11 a 4', metre: '4/4', bars: 173, density: 0.625, equal_rate: 0.1214}
-  - {catalog_number: '1080', ordinal: 13, title: 'CONTRAPUNCUS 12  a 4 Rectus', metre: '3/2', bars: 47, density: 0.6667, equal_rate: 0.1064}
-  - {catalog_number: '1080', ordinal: 14, title: 'CONTRAPUNCTUS 12  a 4 Inversus', metre: '3/2', bars: 47, density: 0.75, equal_rate: 0.0851}
-  - {catalog_number: '1080', ordinal: 15, title: 'CONTRAPUNCTUS 13 a 3 Rectus', metre: '12/16', bars: 63, density: 0.625, equal_rate: 0.0794}
-  - {catalog_number: '1080', ordinal: 16, title: 'CONTRAPUNCTUS 13 a 4 Inversus', metre: '12/16', bars: 67, density: 0.6667, equal_rate: 0.0597}
-  - {catalog_number: '1080', ordinal: 18, title: 'Soggetto 1', metre: '4/4', bars: 104, density: 0.6667, equal_rate: 0.1923}
-  - {catalog_number: '1080', ordinal: 19, title: 'Soggetto 2', metre: '4/4', bars: 68, density: 0.625, equal_rate: 0.0882}
-  - {catalog_number: '1080', ordinal: 20, title: 'Soggetto 3', metre: 'mixed', bars: 46, density: 0.5714, equal_rate: 0.087}
-  - {catalog_number: '1080', ordinal: 21, title: 'CANON in Hypodiapason alla Ottava', metre: '9/16', bars: 171, density: 0.6667, equal_rate: 0.1228}
-  - {catalog_number: '1080', ordinal: 22, title: 'CANON alla Decima in Contraponto alla Terza', metre: '12/8', bars: 77, density: 0.3571, equal_rate: 0.013}
-  - {catalog_number: '1080', ordinal: 23, title: 'CANON alla Duodecima in Contrapunto alla Quinta', metre: '4/4', bars: 137, density: 0.7, equal_rate: 0.1095}
-  - {catalog_number: '1080', ordinal: 24, title: 'CANON in Hypodiatessaron per Augmentationem in Contrario Motu, Continuus', metre: '4/4', bars: 102, density: 0.4444, equal_rate: 0.0196}
-  - {catalog_number: '1086', ordinal: 1, title: 'Canon concordia discors a2_in contrary motion, BWV1086', metre: '4/4', bars: 17, density: 0.8333, equal_rate: 0.3529}
-  - {catalog_number: '1087', ordinal: 1, title: '1', metre: '2/4', bars: 9, density: 1.0, equal_rate: 1.0}
-  - {catalog_number: '1087', ordinal: 2, title: '2', metre: '2/4', bars: 9, density: 1.0, equal_rate: 1.0}
-  - {catalog_number: '1087', ordinal: 3, title: '3', metre: '2/4', bars: 11, density: 1.0, equal_rate: 0.9091}
-  - {catalog_number: '1087', ordinal: 4, title: '4', metre: '2/4', bars: 9, density: 1.0, equal_rate: 0.8889}
-  - {catalog_number: '1094', ordinal: 1, title: 'O Jesu_wie ist dein Gestalt, BWV1094', metre: '4/4', bars: 45, density: 0.6667, equal_rate: 0.1778}
-  - {catalog_number: '1101', ordinal: 1, title: 'Durch Adams Fall ist ganz verderbt_BWV1101', metre: '4/4', bars: 47, density: 0.7778, equal_rate: 0.234}
-  - {catalog_number: '1108', ordinal: 1, title: 'Als Jesus Christus in der Nacht_BWV1108', metre: '4/4', bars: 45, density: 0.75, equal_rate: 0.2222}
-  - {catalog_number: '113', ordinal: 1, title: '1.Menuet in F, BWV Anh.113', metre: '3/4', bars: 64, density: 0.5, equal_rate: 0.0625}
-  - {catalog_number: '114', ordinal: 1, title: '2.Menuet in G, BWV Anh.114 (attrib. Christian Petzold)', metre: '3/4', bars: 64, density: 0.4, equal_rate: 0.125}
-  - {catalog_number: '115', ordinal: 1, title: 'Anna Magdalena Notebook_BWV Anh.113-32, etc- 3.Menuet in G, BWV Anh.115', metre: '3/4', bars: 64, density: 0.4643, equal_rate: 0.0938}
-  - {catalog_number: '116', ordinal: 1, title: '5.Menuet in G, BWV Anh.116', metre: '3/4', bars: 80, density: 0.5, equal_rate: 0.05}
-  - {catalog_number: '117', ordinal: 1, title: '6a.Polonaise in F, BWV Anh.117a (alternate version)', metre: '3/4', bars: 32, density: 0.6667, equal_rate: 0.125}
-  - {catalog_number: '117', ordinal: 2, title: '2.Fantasia in D, Wq.117, No.12', metre: '4/4', bars: 13, density: 0.3333, equal_rate: 0.0769}
-  - {catalog_number: '117', ordinal: 3, title: '3.La Caroline, Wq.117, No.39', metre: '3/4', bars: 81, density: 0.6667, equal_rate: 0.1358}
-  - {catalog_number: '118', ordinal: 1, title: '7.Menuet in Bb, BWV Anh.118', metre: '3/4', bars: 48, density: 0.6, equal_rate: 0.0625}
-  - {catalog_number: '119', ordinal: 1, title: '8.Polonaise in G, BWV Anh.119', metre: '3/4', bars: 32, density: 0.4643, equal_rate: 0.3125}
-  - {catalog_number: '12 No.10', ordinal: 1, title: 'Polonaise No.10 in F-', metre: '3/4', bars: 60, density: 0.5455, equal_rate: 0.1}
-  - {catalog_number: '12 No.2', ordinal: 1, title: 'Polonaise No.2 in G', metre: '3/4', bars: 56, density: 0.4226, equal_rate: 0.0357}
-  - {catalog_number: '12 No.6', ordinal: 1, title: 'Polonaise No.6 in Eb-', metre: '3/4', bars: 76, density: 0.5278, equal_rate: 0.0}
-  - {catalog_number: '120', ordinal: 1, title: '12.Menuet in A, BWV Anh.120', metre: '3/4', bars: 56, density: 0.6667, equal_rate: 0.2679}
-  - {catalog_number: '121', ordinal: 13, title: '13.Menuet in C, BWV App.121', metre: '3/4', bars: 48, density: 0.75, equal_rate: 0.4583}
-  - {catalog_number: '123', ordinal: 1, title: '15.Polonaise in G, BWV Anh. 123 (probably by C.P.E.Bach)', metre: '3/4', bars: 44, density: 0.75, equal_rate: 0.2045}
-  - {catalog_number: '124', ordinal: 1, title: '17.Marche in G, BWV Anh.124 (probably by C.P.E.Bach)', metre: '4/4', bars: 44, density: 0.5, equal_rate: 0.1818}
-  - {catalog_number: '125', ordinal: 1, title: '18.Polonaise in G, BWV Anh.125 (probably by C.P.E.Bach)', metre: '3/4', bars: 48, density: 0.6905, equal_rate: 0.375}
-  - {catalog_number: '126', ordinal: 1, title: '21.Musette in D, BWV Anh.126', metre: '2/4', bars: 56, density: 0.8, equal_rate: 0.4643}
-  - {catalog_number: '129', ordinal: 1, title: '26.Solo per il cembalo in Eb, BWV Anh.129 (by C.P.E.Bach)', metre: '2/4', bars: 124, density: 0.5, equal_rate: 0.0645}
-  - {catalog_number: '132', ordinal: 1, title: '35.Menuet in D, BWV Anh.132 (doubtful)', metre: '3/4', bars: 32, density: 0.6, equal_rate: 0.0625}
-  - {catalog_number: '152', ordinal: 1, title: 'Chorus Wie soll Ich', metre: '6/4', bars: 17, density: 0.8571, equal_rate: 0.4118}
-  - {catalog_number: '183', ordinal: 1, title: '4.Rondeau in Bb, BWV Anh.183 (''Les Bergeries'', by F.Couperin)', metre: '6/8', bars: 66, density: 0.5855, equal_rate: 0.0606}
-  - {catalog_number: '31 No.8', ordinal: 1, title: 'No.8 in F-', metre: '2/4', bars: 174, density: 0.6667, equal_rate: 0.2529}
-  - {catalog_number: '51', ordinal: 3, title: '3.Aria (Soprano) Hochster, mache deine Güte', metre: '12/8', bars: 46, density: 0.8091, equal_rate: 0.1522}
-  - {catalog_number: '517', ordinal: 1, title: '37.Wie wohl is mir, O Freund der Seelen (song), BWV517', metre: '3/4', bars: 40, density: 1.0, equal_rate: 0.525}
-  - {catalog_number: '659', ordinal: 1, title: 'Nun kommt_der Heiden Heiland, BWV659', metre: '4/4', bars: 34, density: 0.5227, equal_rate: 0.0294}
-  - {catalog_number: '686', ordinal: 1, title: 'Aus tiefer Not schrei ich zu Dir_BWV686', metre: '4/2', bars: 26, density: 0.1667, equal_rate: 0.0}
-  - {catalog_number: '75', ordinal: 1, title: '1.Allegro di molto', metre: '4/4', bars: 64, density: 0.1875, equal_rate: 0.0625}
-  - {catalog_number: '772', ordinal: 1, title: '', metre: '4/4', bars: 22, density: 0.6667, equal_rate: 0.2273}
-  - {catalog_number: '773', ordinal: 1, title: '', metre: '4/4', bars: 25, density: 0.7895, equal_rate: 0.12}
-  - {catalog_number: '774', ordinal: 1, title: '', metre: '3/8', bars: 54, density: 0.5, equal_rate: 0.1481}
-  - {catalog_number: '775', ordinal: 1, title: 'No.4 in D, BWV775', metre: '3/8', bars: 50, density: 0.5, equal_rate: 0.18}
-  - {catalog_number: '776', ordinal: 1, title: '', metre: '4/4', bars: 32, density: 0.4375, equal_rate: 0.0}
-  - {catalog_number: '777', ordinal: 1, title: '', metre: '3/8', bars: 62, density: 0.75, equal_rate: 0.3387}
-  - {catalog_number: '778', ordinal: 1, title: 'No.7 in E, BWV778', metre: '4/4', bars: 23, density: 0.6154, equal_rate: 0.0435}
-  - {catalog_number: '779', ordinal: 1, title: '', metre: '3/4', bars: 33, density: 0.5, equal_rate: 0.1515}
-  - {catalog_number: '78', ordinal: 1, title: '1.Allegro moderato', metre: 'mixed', bars: 87, density: 0.7222, equal_rate: 0.023}
-  - {catalog_number: '780', ordinal: 1, title: 'No.9 in F, BWV780', metre: '3/4', bars: 34, density: 0.6667, equal_rate: 0.0294}
-  - {catalog_number: '781', ordinal: 1, title: '', metre: '9/8', bars: 31, density: 0.8889, equal_rate: 0.2258}
-  - {catalog_number: '782', ordinal: 1, title: '', metre: '4/4', bars: 23, density: 0.75, equal_rate: 0.087}
-  - {catalog_number: '783', ordinal: 1, title: '', metre: '12/8', bars: 21, density: 0.6957, equal_rate: 0.1429}
-  - {catalog_number: '784', ordinal: 1, title: 'No.13 in A, BWV784', metre: '4/4', bars: 25, density: 0.75, equal_rate: 0.24}
-  - {catalog_number: '785', ordinal: 1, title: 'No.14 in Bb, BWV785', metre: '4/4', bars: 39, density: 0.6, equal_rate: 0.359}
-  - {catalog_number: '786', ordinal: 1, title: '', metre: '4/4', bars: 22, density: 0.7417, equal_rate: 0.1364}
-  - {catalog_number: '80', ordinal: 4, title: '4.Aria (Soprano) Komm in mein Herzenshaus', metre: '12/8', bars: 29, density: 0.5714, equal_rate: 0.0345}
-  - {catalog_number: '802', ordinal: 1, title: '', metre: '3/4', bars: 72, density: 0.375, equal_rate: 0.2083}
-  - {catalog_number: '803', ordinal: 1, title: '', metre: '2/4', bars: 145, density: 0.75, equal_rate: 0.3103}
-  - {catalog_number: '804', ordinal: 1, title: 'No.3 in G, BWV804', metre: '12/8', bars: 39, density: 0.75, equal_rate: 0.1282}
-  - {catalog_number: '805', ordinal: 1, title: '', metre: '2/2', bars: 100, density: 0.6333, equal_rate: 0.13}
-  - {catalog_number: '806', ordinal: 1, title: 'Prelude', metre: '12/8', bars: 34, density: 0.8, equal_rate: 0.2059}
-  - {catalog_number: '806', ordinal: 7, title: 'Sarabande', metre: '3/4', bars: 64, density: 0.3333, equal_rate: 0.0}
-  - {catalog_number: '807', ordinal: 1, title: 'Prelude', metre: '3/4', bars: 155, density: 0.5833, equal_rate: 0.0968}
-  - {catalog_number: '807', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 56, density: 0.5, equal_rate: 0.0714}
-  - {catalog_number: '807', ordinal: 5, title: 'Les agrements de la meme Sarabande', metre: '3/4', bars: 56, density: 0.375, equal_rate: 0.0357}
-  - {catalog_number: '808', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.2917, equal_rate: 0.125}
-  - {catalog_number: '809', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 107, density: 0.625, equal_rate: 0.0841}
-  - {catalog_number: '809', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.5, equal_rate: 0.125}
-  - {catalog_number: '809', ordinal: 5, title: 'Menuet I', metre: '3/4', bars: 64, density: 0.6667, equal_rate: 0.1094}
-  - {catalog_number: '809', ordinal: 6, title: 'Menuet II', metre: '3/4', bars: 64, density: 0.8167, equal_rate: 0.2188}
-  - {catalog_number: '810', ordinal: 1, title: 'Prelude', metre: '6/8', bars: 141, density: 0.6667, equal_rate: 0.2553}
-  - {catalog_number: '810', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.625, equal_rate: 0.0833}
-  - {catalog_number: '810', ordinal: 6, title: 'Passepied II', metre: '3/8', bars: 171, density: 0.5, equal_rate: 0.0175}
-  - {catalog_number: '810', ordinal: 7, title: 'Gigue', metre: '3/8', bars: 158, density: 0.5, equal_rate: 0.038}
-  - {catalog_number: '811', ordinal: 1, title: 'Prelude', metre: '9/8', bars: 188, density: 0.5, equal_rate: 0.1223}
-  - {catalog_number: '811', ordinal: 4, title: 'Sarabande', metre: '3/2', bars: 48, density: 0.6, equal_rate: 0.25}
-  - {catalog_number: '811', ordinal: 5, title: 'Double', metre: '3/2', bars: 48, density: 0.5694, equal_rate: 0.0417}
-  - {catalog_number: '811', ordinal: 8, title: 'Gigue', metre: '12/16', bars: 100, density: 0.5, equal_rate: 0.14}
-  - {catalog_number: '813', ordinal: 3, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.596, equal_rate: 0.1667}
-  - {catalog_number: '813', ordinal: 4, title: 'Air', metre: '2/2', bars: 32, density: 0.8286, equal_rate: 0.125}
-  - {catalog_number: '813', ordinal: 5, title: 'Menuet I and II', metre: '3/4', bars: 88, density: 0.5, equal_rate: 0.0341}
-  - {catalog_number: '813', ordinal: 6, title: 'Gigue', metre: '3/8', bars: 167, density: 0.6667, equal_rate: 0.2515}
-  - {catalog_number: '814', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 24, density: 0.55, equal_rate: 0.0417}
-  - {catalog_number: '814', ordinal: 6, title: 'Gigue', metre: '3/8', bars: 136, density: 0.5, equal_rate: 0.3603}
-  - {catalog_number: '815', ordinal: 2, title: 'Courante', metre: '3/4', bars: 36, density: 0.6667, equal_rate: 0.0556}
-  - {catalog_number: '815', ordinal: 4, title: 'Gavotte', metre: '2/2', bars: 30, density: 0.75, equal_rate: 0.1667}
-  - {catalog_number: '815', ordinal: 5, title: 'Air', metre: '2/2', bars: 29, density: 0.5625, equal_rate: 0.0345}
-  - {catalog_number: '815', ordinal: 6, title: 'Menuet', metre: '3/4', bars: 32, density: 0.6667, equal_rate: 0.0938}
-  - {catalog_number: '816', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 48, density: 0.7321, equal_rate: 0.0625}
-  - {catalog_number: '816', ordinal: 2, title: 'Courante', metre: '3/4', bars: 64, density: 0.5455, equal_rate: 0.0}
-  - {catalog_number: '816', ordinal: 5, title: 'Bourree', metre: '2/2', bars: 60, density: 0.75, equal_rate: 0.1}
-  - {catalog_number: '817', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 28, density: 0.5, equal_rate: 0.0}
-  - {catalog_number: '817', ordinal: 2, title: 'Courante', metre: '3/4', bars: 32, density: 0.5, equal_rate: 0.0}
-  - {catalog_number: '817', ordinal: 5, title: 'Polonaise and Menuet', metre: '3/4', bars: 63, density: 0.75, equal_rate: 0.1111}
-  - {catalog_number: '817', ordinal: 6, title: 'Bourree', metre: '2/2', bars: 42, density: 0.725, equal_rate: 0.1905}
-  - {catalog_number: '817', ordinal: 7, title: 'Gigue', metre: '6/8', bars: 48, density: 0.5, equal_rate: 0.0417}
-  - {catalog_number: '818', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 44, density: 0.75, equal_rate: 0.0}
-  - {catalog_number: '818', ordinal: 2, title: 'Courante', metre: '3/2', bars: 32, density: 0.7846, equal_rate: 0.0625}
-  - {catalog_number: '818', ordinal: 3, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.75, equal_rate: 0.2083}
-  - {catalog_number: '818', ordinal: 4, title: 'Double', metre: '3/4', bars: 56, density: 0.5455, equal_rate: 0.0357}
-  - {catalog_number: '818', ordinal: 5, title: 'Gigue', metre: '6/8', bars: 96, density: 0.75, equal_rate: 0.25}
-  - {catalog_number: '818a', ordinal: 1, title: 'Prelude', metre: '2/2', bars: 51, density: 0.5, equal_rate: 0.1765}
-  - {catalog_number: '818a', ordinal: 5, title: 'Menuet', metre: '3/8', bars: 32, density: 0.5, equal_rate: 0.0312}
-  - {catalog_number: '819', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 52, density: 0.5, equal_rate: 0.0}
-  - {catalog_number: '819', ordinal: 2, title: 'Courante', metre: '6/4', bars: 56, density: 0.6833, equal_rate: 0.2857}
-  - {catalog_number: '819', ordinal: 3, title: 'Sarabande', metre: '3/4', bars: 64, density: 0.7083, equal_rate: 0.0312}
-  - {catalog_number: '819', ordinal: 4, title: 'Bourree', metre: '4/4', bars: 74, density: 0.5357, equal_rate: 0.0811}
-  - {catalog_number: '819a', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 52, density: 0.6875, equal_rate: 0.0385}
-  - {catalog_number: '819a', ordinal: 2, title: 'Courante', metre: '6/4', bars: 40, density: 0.6667, equal_rate: 0.0}
-  - {catalog_number: '819a', ordinal: 4, title: 'Bourree', metre: '2/2', bars: 38, density: 0.5357, equal_rate: 0.0789}
-  - {catalog_number: '820', ordinal: 2, title: 'Entree', metre: '4/4', bars: 28, density: 0.6333, equal_rate: 0.1429}
-  - {catalog_number: '820', ordinal: 4, title: 'Bourree', metre: '4/4', bars: 33, density: 0.7143, equal_rate: 0.2121}
-  - {catalog_number: '820', ordinal: 5, title: 'Gigue', metre: '6/8', bars: 37, density: 0.6667, equal_rate: 0.1351}
-  - {catalog_number: '822', ordinal: 2, title: 'Aria', metre: '4/4', bars: 17, density: 0.5455, equal_rate: 0.0}
-  - {catalog_number: '822', ordinal: 5, title: 'Menuet I, II and III', metre: '2/4', bars: 170, density: 1.0, equal_rate: 0.5294}
-  - {catalog_number: '823', ordinal: 3, title: 'Gigue', metre: '3/8', bars: 71, density: 0.3333, equal_rate: 0.0282}
-  - {catalog_number: '824', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 33, density: 0.5, equal_rate: 0.1212}
-  - {catalog_number: '824', ordinal: 2, title: 'Courante', metre: '3/4', bars: 56, density: 0.5, equal_rate: 0.0179}
-  - {catalog_number: '824', ordinal: 3, title: 'Gigue', metre: '6/8', bars: 82, density: 0.3333, equal_rate: 0.0122}
-  - {catalog_number: '825', ordinal: 2, title: 'Allemande', metre: '4/4', bars: 38, density: 0.5, equal_rate: 0.1316}
-  - {catalog_number: '825', ordinal: 3, title: 'Corrente', metre: '9/8', bars: 120, density: 0.6667, equal_rate: 0.1417}
-  - {catalog_number: '825', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 28, density: 0.3333, equal_rate: 0.0}
-  - {catalog_number: '825', ordinal: 6, title: 'Giga', metre: '4/4', bars: 48, density: 0.5, equal_rate: 0.0}
-  - {catalog_number: '826', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 24, density: 0.7, equal_rate: 0.1667}
-  - {catalog_number: '827', ordinal: 1, title: 'Fantasia', metre: '3/8', bars: 120, density: 0.5, equal_rate: 0.075}
-  - {catalog_number: '827', ordinal: 3, title: 'Corrente', metre: '3/4', bars: 56, density: 0.5, equal_rate: 0.0714}
-  - {catalog_number: '827', ordinal: 6, title: 'Scherzo', metre: '2/4', bars: 45, density: 0.5, equal_rate: 0.0444}
-  - {catalog_number: '828', ordinal: 5, title: 'Sarabande', metre: '3/4', bars: 38, density: 0.3688, equal_rate: 0.0}
-  - {catalog_number: '829', ordinal: 1, title: 'Praeambulum', metre: '3/4', bars: 75, density: 0.5, equal_rate: 0.1867}
-  - {catalog_number: '829', ordinal: 3, title: 'Corrente', metre: '3/8', bars: 64, density: 0.5, equal_rate: 0.0781}
-  - {catalog_number: '829', ordinal: 5, title: 'Tempo di Minuetta', metre: '3/4', bars: 52, density: 0.5, equal_rate: 0.0577}
-  - {catalog_number: '830', ordinal: 2, title: 'Allemanda', metre: '4/4', bars: 20, density: 0.6491, equal_rate: 0.0}
-  - {catalog_number: '830', ordinal: 3, title: 'Corrente', metre: '3/8', bars: 115, density: 0.4286, equal_rate: 0.113}
-  - {catalog_number: '830', ordinal: 4, title: 'Air', metre: '2/2', bars: 33, density: 0.625, equal_rate: 0.1818}
-  - {catalog_number: '830', ordinal: 6, title: 'Tempo di Gavotta', metre: '2/2', bars: 33, density: 0.6667, equal_rate: 0.0909}
-  - {catalog_number: '831', ordinal: 3, title: 'Gavotte I and II', metre: '2/2', bars: 73, density: 0.5714, equal_rate: 0.0959}
-  - {catalog_number: '831', ordinal: 5, title: 'Sarabande', metre: '3/4', bars: 56, density: 0.7143, equal_rate: 0.125}
-  - {catalog_number: '831', ordinal: 6, title: 'Bourree I and II', metre: '2/2', bars: 77, density: 0.6667, equal_rate: 0.1429}
-  - {catalog_number: '831', ordinal: 7, title: 'Gigue', metre: '6/8', bars: 48, density: 0.5635, equal_rate: 0.0625}
-  - {catalog_number: '832', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 18, density: 0.7, equal_rate: 0.0556}
-  - {catalog_number: '832', ordinal: 4, title: 'Bourree', metre: '4/4', bars: 23, density: 1.0, equal_rate: 0.6522}
-  - {catalog_number: '832', ordinal: 5, title: 'Gigue', metre: '4/4', bars: 30, density: 0.75, equal_rate: 0.1}
-  - {catalog_number: '834', ordinal: 1, title: '', metre: '4/4', bars: 66, density: 0.625, equal_rate: 0.0152}
-  - {catalog_number: '836', ordinal: 1, title: '', metre: '4/4', bars: 26, density: 0.6125, equal_rate: 0.0385}
-  - {catalog_number: '838', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 18, density: 0.55, equal_rate: 0.0}
-  - {catalog_number: '838', ordinal: 2, title: 'Courante', metre: '4/4', bars: 21, density: 0.5714, equal_rate: 0.1429}
-  - {catalog_number: '841', ordinal: 1, title: '', metre: '3/4', bars: 32, density: 0.6, equal_rate: 0.0625}
-  - {catalog_number: '845', ordinal: 1, title: '', metre: '12/8', bars: 49, density: 0.7, equal_rate: 0.1837}
-  - {catalog_number: '847', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 30, density: 1.0, equal_rate: 0.9333}
-  - {catalog_number: '848', ordinal: 1, title: 'Prelude', metre: '3/8', bars: 100, density: 0.3333, equal_rate: 0.06}
-  - {catalog_number: '850', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 32, density: 0.25, equal_rate: 0.0}
-  - {catalog_number: '855', ordinal: 2, title: 'Fugue', metre: '3/4', bars: 40, density: 0.75, equal_rate: 0.125}
-  - {catalog_number: '856', ordinal: 1, title: 'Prelude', metre: '12/8', bars: 18, density: 0.7083, equal_rate: 0.3333}
-  - {catalog_number: '858', ordinal: 1, title: 'Prelude', metre: '12/16', bars: 30, density: 0.4444, equal_rate: 0.0}
-  - {catalog_number: '860', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 18, density: 0.4583, equal_rate: 0.0556}
-  - {catalog_number: '871', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 28, density: 0.6899, equal_rate: 0.0357}
-  - {catalog_number: '875', ordinal: 1, title: 'Prelude', metre: '3/4', bars: 61, density: 0.5, equal_rate: 0.0492}
-  - {catalog_number: '877', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 36, density: 0.6771, equal_rate: 0.1667}
-  - {catalog_number: '879', ordinal: 1, title: 'Prelude', metre: '3/8', bars: 107, density: 0.5, equal_rate: 0.1963}
-  - {catalog_number: '882', ordinal: 1, title: 'Prelude', metre: '3/4', bars: 75, density: 0.5833, equal_rate: 0.12}
-  - {catalog_number: '889', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 64, density: 0.5333, equal_rate: 0.0625}
-  - {catalog_number: '893', ordinal: 1, title: 'Prelude', metre: '2/2', bars: 66, density: 0.6, equal_rate: 0.1515}
-  - {catalog_number: '909', ordinal: 1, title: '1.', metre: '4/4', bars: 85, density: 0.4706, equal_rate: 0.2235}
-  - {catalog_number: '917', ordinal: 1, title: 'Fantasia in G_BWV917 (doubtful)', metre: '4/4', bars: 60, density: 0.3095, equal_rate: 0.0667}
-  - {catalog_number: '918', ordinal: 1, title: '', metre: '3/4', bars: 145, density: 0.5833, equal_rate: 0.0621}
-  - {catalog_number: '919', ordinal: 1, title: '', metre: '4/4', bars: 24, density: 0.7417, equal_rate: 0.0833}
-  - {catalog_number: '923a', ordinal: 1, title: '', metre: '4/4', bars: 16, density: 0.4015, equal_rate: 0.1875}
-  - {catalog_number: '924', ordinal: 1, title: '', metre: '4/4', bars: 11, density: 0.6667, equal_rate: 0.0}
-  - {catalog_number: '924a', ordinal: 1, title: '', metre: '4/4', bars: 13, density: 0.3333, equal_rate: 0.0769}
-  - {catalog_number: '926', ordinal: 1, title: '', metre: '3/4', bars: 45, density: 0.5, equal_rate: 0.0889}
-  - {catalog_number: '927', ordinal: 1, title: 'Praeambulum in F_BWV927', metre: '4/4', bars: 15, density: 0.5, equal_rate: 0.0}
-  - {catalog_number: '934', ordinal: 1, title: '', metre: '3/4', bars: 40, density: 0.5, equal_rate: 0.05}
-  - {catalog_number: '935', ordinal: 1, title: '', metre: '3/8', bars: 46, density: 0.5, equal_rate: 0.1304}
-  - {catalog_number: '937', ordinal: 1, title: '', metre: '4/4', bars: 20, density: 0.5, equal_rate: 0.0}
-  - {catalog_number: '938', ordinal: 1, title: '', metre: '3/8', bars: 48, density: 0.6, equal_rate: 0.0625}
-  - {catalog_number: '939', ordinal: 1, title: '', metre: '4/4', bars: 14, density: 0.3095, equal_rate: 0.2143}
-  - {catalog_number: '942', ordinal: 1, title: '', metre: '9/8', bars: 17, density: 0.5, equal_rate: 0.1765}
-  - {catalog_number: '961', ordinal: 1, title: '', metre: '12/8', bars: 24, density: 0.5833, equal_rate: 0.0417}
-  - {catalog_number: '964', ordinal: 4, title: 'Allegro', metre: '4/4', bars: 78, density: 0.1429, equal_rate: 0.0}
-  - {catalog_number: '970', ordinal: 1, title: '', metre: '3/4', bars: 23, density: 0.4, equal_rate: 0.087}
-  - {catalog_number: '972', ordinal: 2, title: 'Larghetto', metre: '3/4', bars: 35, density: 0.375, equal_rate: 0.3143}
-  - {catalog_number: '972', ordinal: 3, title: '3.Allegro', metre: '3/8', bars: 97, density: 0.5, equal_rate: 0.2062}
-  - {catalog_number: '973', ordinal: 1, title: '1.Allegro', metre: '2/4', bars: 131, density: 0.5, equal_rate: 0.1679}
-  - {catalog_number: '973', ordinal: 3, title: '3.Allegro', metre: '4/4', bars: 64, density: 0.5, equal_rate: 0.0781}
-  - {catalog_number: '974', ordinal: 3, title: '3.Presto', metre: '3/8', bars: 127, density: 0.5, equal_rate: 0.1496}
-  - {catalog_number: '975', ordinal: 2, title: '2.Largo', metre: '3/4', bars: 43, density: 0.6, equal_rate: 0.2093}
-  - {catalog_number: '978', ordinal: 2, title: '2.Largo', metre: '3/4', bars: 32, density: 0.75, equal_rate: 0.4375}
-  - {catalog_number: '979', ordinal: 1, title: 'Allegro', metre: '3/4', bars: 48, density: 1.0, equal_rate: 0.6042}
-  - {catalog_number: '979', ordinal: 4, title: 'Andante', metre: '3/2', bars: 28, density: 0.5, equal_rate: 0.0357}
-  - {catalog_number: '980', ordinal: 2, title: '2.Largo', metre: '3/4', bars: 56, density: 0.25, equal_rate: 0.1964}
-  - {catalog_number: '980', ordinal: 3, title: '3.Allegro', metre: '12/8', bars: 54, density: 1.0, equal_rate: 0.5185}
-  - {catalog_number: '982', ordinal: 1, title: '1.Allegro', metre: '3/4', bars: 79, density: 0.5714, equal_rate: 0.0633}
-  - {catalog_number: '983', ordinal: 3, title: '3.Allegro', metre: '12/8', bars: 52, density: 0.8397, equal_rate: 0.2308}
-  - {catalog_number: '985', ordinal: 2, title: '2.Adagio', metre: '4/4', bars: 18, density: 0.8, equal_rate: 0.2222}
-  - {catalog_number: '986', ordinal: 3, title: 'Allegro', metre: '12/8', bars: 22, density: 0.7639, equal_rate: 0.1364}
-  - {catalog_number: '988', ordinal: 2, title: 'Variatio 1 a 1 Clav.', metre: '3/4', bars: 64, density: 0.5917, equal_rate: 0.125}
-  - {catalog_number: '988', ordinal: 6, title: 'Variatio 5 a 1 ovvero 2 Clav.', metre: '3/4', bars: 32, density: 0.5, equal_rate: 0.0}
-  - {catalog_number: '988', ordinal: 8, title: 'Variatio 7 a 1 ovvero 2 Clav. al tempo di Giga', metre: '6/8', bars: 64, density: 0.7889, equal_rate: 0.125}
-  - {catalog_number: '988', ordinal: 9, title: 'Variatio 8 a 2 Clav.', metre: '3/4', bars: 64, density: 0.6364, equal_rate: 0.2188}
-  - {catalog_number: '988', ordinal: 12, title: 'Variatio 11 a 2 Clav.', metre: '12/16', bars: 64, density: 0.8258, equal_rate: 0.375}
-  - {catalog_number: '988', ordinal: 15, title: 'Variatio 14 a 2 Clav.', metre: '3/4', bars: 64, density: 0.6075, equal_rate: 0.2812}
-  - {catalog_number: '988', ordinal: 18, title: 'Variatio 17 a 2 Clav.', metre: '3/4', bars: 64, density: 0.9028, equal_rate: 0.3125}
-  - {catalog_number: '988', ordinal: 21, title: 'Variatio 20 a 2 Clav.', metre: '3/4', bars: 64, density: 0.7273, equal_rate: 0.125}
-  - {catalog_number: '988', ordinal: 24, title: 'Variatio 23 a 2 Clav.', metre: '3/4', bars: 32, density: 0.9045, equal_rate: 0.4375}
-  - {catalog_number: '988', ordinal: 28, title: 'Variatio 27 a 2 Clav. Canone alla Nona', metre: '6/8', bars: 60, density: 0.6182, equal_rate: 0.1}
-  - {catalog_number: '988', ordinal: 29, title: 'Variatio 28 a 2 Clav.', metre: '3/4', bars: 32, density: 0.5, equal_rate: 0.4062}
-  - {catalog_number: '988', ordinal: 30, title: 'Variatio 29 a 1 ovvero 2 Clav.', metre: '3/4', bars: 64, density: 0.9083, equal_rate: 0.4375}
-  - {catalog_number: '989', ordinal: 2, title: 'Variatio 1', metre: '4/4', bars: 12, density: 0.5192, equal_rate: 0.0}
-  - {catalog_number: '989', ordinal: 3, title: 'Variatio 2', metre: '4/4', bars: 12, density: 0.4375, equal_rate: 0.0}
-  - {catalog_number: '989', ordinal: 4, title: 'Variatio 3', metre: '4/4', bars: 12, density: 0.6548, equal_rate: 0.25}
-  - {catalog_number: '989', ordinal: 6, title: 'Variatio 5', metre: '4/4', bars: 12, density: 0.5817, equal_rate: 0.0}
-  - {catalog_number: '989', ordinal: 7, title: 'Variatio 6', metre: '4/4', bars: 12, density: 0.4853, equal_rate: 0.25}
-  - {catalog_number: '989', ordinal: 8, title: 'Variatio 7', metre: '12/8', bars: 12, density: 0.7591, equal_rate: 0.3333}
-  - {catalog_number: '989', ordinal: 9, title: 'Variatio 8', metre: '4/4', bars: 12, density: 0.6795, equal_rate: 0.25}
-  - {catalog_number: '989', ordinal: 10, title: 'Variatio 9', metre: '4/4', bars: 13, density: 0.9333, equal_rate: 0.1538}
-  - {catalog_number: '990', ordinal: 8, title: 'Partita 8', metre: '9/4', bars: 24, density: 0.6905, equal_rate: 0.0833}
-  - {catalog_number: '990', ordinal: 10, title: '10.', metre: '3/2', bars: 24, density: 0.1667, equal_rate: 0.0}
-  - {catalog_number: '990', ordinal: 16, title: '16.', metre: '6/8', bars: 24, density: 0.75, equal_rate: 0.25}
-  - {catalog_number: '991', ordinal: 1, title: '', metre: '2/4', bars: 9, density: 0.4444, equal_rate: 0.1111}
-  - {catalog_number: '992', ordinal: 3, title: 'Ist ein allgemeines Lamento der Freunde', metre: '3/4', bars: 38, density: 0.5, equal_rate: 0.0}
-  - {catalog_number: '995', ordinal: 1, title: 'Prelude', metre: '2/2', bars: 88, density: 0.25, equal_rate: 0.0}
-  - {catalog_number: '995', ordinal: 2, title: 'Allemande', metre: '2/2', bars: 33, density: 0.1538, equal_rate: 0.0}
-  - {catalog_number: '995', ordinal: 3, title: 'Courante', metre: '3/2', bars: 48, density: 0.4444, equal_rate: 0.0}
-  - {catalog_number: '995', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 19, density: 0.25, equal_rate: 0.0}
-  - {catalog_number: '995', ordinal: 5, title: 'Gavotte I and II', metre: '2/2', bars: 95, density: 0.3333, equal_rate: 0.0316}
-  - {catalog_number: '995', ordinal: 6, title: 'Gigue', metre: '3/8', bars: 137, density: 0.3333, equal_rate: 0.0657}
-  - {catalog_number: '996', ordinal: 1, title: 'Praeludio (Passaggio) - Presto', metre: '3/8', bars: 80, density: 0.6, equal_rate: 0.1375}
-  - {catalog_number: '996', ordinal: 2, title: 'Allemande', metre: '4/4', bars: 18, density: 0.6259, equal_rate: 0.0556}
-  - {catalog_number: '996', ordinal: 3, title: 'Courante', metre: '3/2', bars: 44, density: 0.8056, equal_rate: 0.2273}
-  - {catalog_number: '996', ordinal: 5, title: 'Bourree', metre: '4/4', bars: 49, density: 0.6667, equal_rate: 0.102}
-  - {catalog_number: '996', ordinal: 6, title: 'Gigue', metre: '12/8', bars: 40, density: 0.8708, equal_rate: 0.05}
-  - {catalog_number: '997', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 55, density: 0.2857, equal_rate: 0.0}
-  - {catalog_number: '997', ordinal: 3, title: 'Sarabande', metre: '3/4', bars: 32, density: 0.3333, equal_rate: 0.0312}
-  - {catalog_number: '997', ordinal: 4, title: 'Gigue', metre: '6/8', bars: 64, density: 0.5, equal_rate: 0.25}
-  - {catalog_number: '997', ordinal: 5, title: 'Double', metre: '6/8', bars: 62, density: 0.1667, equal_rate: 0.0}
-  - {catalog_number: '998', ordinal: 3, title: 'Allegro', metre: '3/8', bars: 128, density: 0.3333, equal_rate: 0.0312}
-  - {catalog_number: '999', ordinal: 1, title: '', metre: '3/4', bars: 43, density: 0.3333, equal_rate: 0.0}
+  - {catalog_number: '1002', ordinal: 7, title: 'Tempo di Borea', metre: '4/4', bars: 130, density: 0.6667, equal_rate: 0.3077, curve: [0.6667, 0.619, 0.5, 0.75, 0.45, 0.8, 0.619, 0.75]}
+  - {catalog_number: '1003', ordinal: 4, title: 'Allegro', metre: '4/4', bars: 10, density: 1.0, equal_rate: 0.8, curve: [1.0, 1.0, 0.0714, 1.0, 0.0714, 1.0, 1.0, 1.0]}
+  - {catalog_number: '1004', ordinal: 1, title: 'Allemanda', metre: '4/4', bars: 64, density: 0.559, equal_rate: 0.0, curve: [0.5, 0.75, 0.5, 0.7101, 0.5936, 0.5, 0.5936, 0.5]}
+  - {catalog_number: '1004', ordinal: 2, title: 'Corrente', metre: '3/4', bars: 104, density: 0.625, equal_rate: 0.0192, curve: [0.5, 0.5556, 0.6, 0.5556, 0.6667, 0.6667, 0.6667, 0.6667]}
+  - {catalog_number: '1004', ordinal: 4, title: 'Giga', metre: '12/8', bars: 80, density: 0.5, equal_rate: 0.0, curve: [0.5, 0.4564, 0.5, 0.4564, 0.5, 0.4375, 0.5, 0.4375]}
+  - {catalog_number: '1006', ordinal: 5, title: 'Bourree', metre: '2/2', bars: 16, density: 0.1667, equal_rate: 0.1875, curve: [0.5833, 0.1548, 0.1548, 0.1667, 0.1548, 0.5833, 0.1667, 0.5714]}
+  - {catalog_number: '1007', ordinal: 2, title: 'Allemande', metre: '4/4', bars: 65, density: 0.95, equal_rate: 0.4462, curve: [1.0, 0.9487, 1.0, 0.9487, 0.9459, 0.975, 0.9459, 1.0]}
+  - {catalog_number: '1007', ordinal: 3, title: 'Courante', metre: '3/4', bars: 85, density: 1.0, equal_rate: 0.6588, curve: [0.95, 0.9286, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+  - {catalog_number: '1007', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 32, density: 1.0, equal_rate: 0.7812, curve: [0.9354, 1.0, 0.9375, 1.0, 1.0, 1.0, 1.0, 1.0]}
+  - {catalog_number: '1007', ordinal: 5, title: 'Menuet I', metre: '3/4', bars: 48, density: 0.9583, equal_rate: 0.5, curve: [0.9286, 0.8869, 1.0, 0.8452, 1.0, 0.9286, 0.9286, 0.9286]}
+  - {catalog_number: '1007', ordinal: 6, title: 'Menuet II', metre: '3/4', bars: 48, density: 1.0, equal_rate: 0.5417, curve: [0.9286, 0.8571, 1.0, 0.9286, 0.9286, 1.0, 0.8452, 1.0]}
+  - {catalog_number: '1007', ordinal: 7, title: 'Gigue', metre: '6/8', bars: 69, density: 1.0, equal_rate: 1.0, curve: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+  - {catalog_number: '1032', ordinal: 1, title: '1.Vivace', metre: '4/4', bars: 53, density: 0.625, equal_rate: 0.0189, curve: [0.8512, 0.8571, 0.5146, 0.4737, 0.4667, 0.5625, 0.6667, 0.625]}
+  - {catalog_number: '1075', ordinal: 1, title: 'Canon a2 perpetuus_BWV1075', metre: '3/2', bars: 10, density: 0.8333, equal_rate: 0.1, curve: [0.8333, 0.8333, 0.8333, 0.8333, 0.8333, 0.8333, 0.8333, 0.9167]}
+  - {catalog_number: '1079', ordinal: 9, title: '9.Canon a2 quaerendo invenietis', metre: '4/4', bars: 78, density: 0.5774, equal_rate: 0.0769, curve: [0.5833, 0.619, 0.5357, 0.4917, 0.6667, 0.5357, 0.625, 0.5357]}
+  - {catalog_number: '1080', ordinal: 1, title: 'CONTRAPUNCTUS 1', metre: '8/4', bars: 35, density: 0.6364, equal_rate: 0.0286, curve: [0.5357, 0.5682, 0.6154, 0.5, 0.7262, 0.7143, 0.7083, 0.5833]}
+  - {catalog_number: '1080', ordinal: 12, title: 'CONTRAPUNCTUS 11 a 4', metre: '4/4', bars: 173, density: 0.625, equal_rate: 0.1214, curve: [0.6667, 0.6458, 0.6667, 0.7143, 0.6696, 0.5, 0.6429, 0.625]}
+  - {catalog_number: '1080', ordinal: 13, title: 'CONTRAPUNCUS 12  a 4 Rectus', metre: '3/2', bars: 47, density: 0.6667, equal_rate: 0.1064, curve: [0.5, 0.5982, 0.6515, 0.9286, 0.697, 0.775, 0.75, 0.5]}
+  - {catalog_number: '1080', ordinal: 14, title: 'CONTRAPUNCTUS 12  a 4 Inversus', metre: '3/2', bars: 47, density: 0.75, equal_rate: 0.0851, curve: [0.2778, 0.5982, 0.7083, 0.8869, 0.7333, 0.775, 0.775, 0.4583]}
+  - {catalog_number: '1080', ordinal: 15, title: 'CONTRAPUNCTUS 13 a 3 Rectus', metre: '12/16', bars: 63, density: 0.625, equal_rate: 0.0794, curve: [0.625, 0.7321, 0.5625, 0.75, 0.6761, 0.5, 0.5, 0.7846]}
+  - {catalog_number: '1080', ordinal: 16, title: 'CONTRAPUNCTUS 13 a 4 Inversus', metre: '12/16', bars: 67, density: 0.6667, equal_rate: 0.0597, curve: [0.6146, 0.5982, 0.8333, 0.8375, 0.775, 0.6667, 0.5, 0.75]}
+  - {catalog_number: '1080', ordinal: 18, title: 'Soggetto 1', metre: '4/4', bars: 104, density: 0.6667, equal_rate: 0.1923, curve: [0.4, 0.6667, 0.5, 0.75, 0.6, 0.6, 0.6667, 0.8]}
+  - {catalog_number: '1080', ordinal: 19, title: 'Soggetto 2', metre: '4/4', bars: 68, density: 0.625, equal_rate: 0.0882, curve: [0.625, 0.5, 0.75, 0.625, 0.5357, 0.625, 0.6875, 0.75]}
+  - {catalog_number: '1080', ordinal: 20, title: 'Soggetto 3', metre: 'mixed', bars: 46, density: 0.5714, equal_rate: 0.087, curve: [0.6667, 0.5357, 0.5357, 0.625, 0.8, 0.6458, 0.5556, 0.2917]}
+  - {catalog_number: '1080', ordinal: 21, title: 'CANON in Hypodiapason alla Ottava', metre: '9/16', bars: 171, density: 0.6667, equal_rate: 0.1228, curve: [0.6667, 0.6364, 0.6, 0.6667, 0.75, 0.4556, 0.5556, 0.6667]}
+  - {catalog_number: '1080', ordinal: 22, title: 'CANON alla Decima in Contraponto alla Terza', metre: '12/8', bars: 77, density: 0.3571, equal_rate: 0.013, curve: [0.25, 0.3318, 0.6364, 0.2788, 0.2426, 0.3636, 0.5308, 0.3722]}
+  - {catalog_number: '1080', ordinal: 23, title: 'CANON alla Duodecima in Contrapunto alla Quinta', metre: '4/4', bars: 137, density: 0.7, equal_rate: 0.1095, curve: [0.75, 0.7, 0.75, 0.7, 0.75, 0.6667, 0.75, 0.725]}
+  - {catalog_number: '1080', ordinal: 24, title: 'CANON in Hypodiatessaron per Augmentationem in Contrario Motu, Continuus', metre: '4/4', bars: 102, density: 0.4444, equal_rate: 0.0196, curve: [0.3875, 0.5, 0.4444, 0.3636, 0.4222, 0.5, 0.4545, 0.375]}
+  - {catalog_number: '1086', ordinal: 1, title: 'Canon concordia discors a2_in contrary motion, BWV1086', metre: '4/4', bars: 17, density: 0.8333, equal_rate: 0.3529, curve: [0.55, 0.8333, 0.75, 1.0, 0.5, 0.8333, 0.75, 1.0]}
+  - {catalog_number: '1087', ordinal: 1, title: '1', metre: '2/4', bars: 9, density: 1.0, equal_rate: 1.0, curve: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+  - {catalog_number: '1087', ordinal: 2, title: '2', metre: '2/4', bars: 9, density: 1.0, equal_rate: 1.0, curve: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+  - {catalog_number: '1087', ordinal: 3, title: '3', metre: '2/4', bars: 11, density: 1.0, equal_rate: 0.9091, curve: [0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+  - {catalog_number: '1087', ordinal: 4, title: '4', metre: '2/4', bars: 9, density: 1.0, equal_rate: 0.8889, curve: [0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+  - {catalog_number: '1094', ordinal: 1, title: 'O Jesu_wie ist dein Gestalt, BWV1094', metre: '4/4', bars: 45, density: 0.6667, equal_rate: 0.1778, curve: [0.5, 0.7143, 0.5, 0.7571, 0.7321, 0.8333, 0.4722, 0.6429]}
+  - {catalog_number: '1101', ordinal: 1, title: 'Durch Adams Fall ist ganz verderbt_BWV1101', metre: '4/4', bars: 47, density: 0.7778, equal_rate: 0.234, curve: [0.6, 0.7708, 0.8264, 0.8264, 0.8143, 0.6607, 0.9028, 0.7045]}
+  - {catalog_number: '1108', ordinal: 1, title: 'Als Jesus Christus in der Nacht_BWV1108', metre: '4/4', bars: 45, density: 0.75, equal_rate: 0.2222, curve: [0.5, 0.8167, 0.75, 0.75, 0.875, 1.0, 0.5105, 0.7083]}
+  - {catalog_number: '113', ordinal: 1, title: '1.Menuet in F, BWV Anh.113', metre: '3/4', bars: 64, density: 0.5, equal_rate: 0.0625, curve: [0.5, 0.45, 0.5, 0.55, 0.5, 0.55, 0.5, 0.4167]}
+  - {catalog_number: '114', ordinal: 1, title: '2.Menuet in G, BWV Anh.114 (attrib. Christian Petzold)', metre: '3/4', bars: 64, density: 0.4, equal_rate: 0.125, curve: [0.3333, 0.45, 0.3333, 0.45, 0.4167, 0.675, 0.4167, 0.675]}
+  - {catalog_number: '115', ordinal: 1, title: 'Anna Magdalena Notebook_BWV Anh.113-32, etc- 3.Menuet in G, BWV Anh.115', metre: '3/4', bars: 64, density: 0.4643, equal_rate: 0.0938, curve: [0.5, 0.45, 0.5, 0.45, 0.55, 0.3393, 0.55, 0.3393]}
+  - {catalog_number: '116', ordinal: 1, title: '5.Menuet in G, BWV Anh.116', metre: '3/4', bars: 80, density: 0.5, equal_rate: 0.05, curve: [0.5, 0.5, 0.55, 0.5, 0.55, 0.5, 0.6, 0.5]}
+  - {catalog_number: '117', ordinal: 1, title: '6a.Polonaise in F, BWV Anh.117a (alternate version)', metre: '3/4', bars: 32, density: 0.6667, equal_rate: 0.125, curve: [0.5385, 0.7786, 0.5385, 0.7786, 0.6474, 0.7619, 0.6474, 0.7619]}
+  - {catalog_number: '117', ordinal: 2, title: '2.Fantasia in D, Wq.117, No.12', metre: '4/4', bars: 13, density: 0.3333, equal_rate: 0.0769, curve: [0.1875, 0.316, 0.125, 0.3937, 0.5, 0.6364, 0.2222, 0.5476]}
+  - {catalog_number: '117', ordinal: 3, title: '3.La Caroline, Wq.117, No.39', metre: '3/4', bars: 81, density: 0.6667, equal_rate: 0.1358, curve: [0.6, 0.6, 0.6667, 0.6667, 0.6, 0.6905, 0.6333, 0.5]}
+  - {catalog_number: '118', ordinal: 1, title: '7.Menuet in Bb, BWV Anh.118', metre: '3/4', bars: 48, density: 0.6, equal_rate: 0.0625, curve: [0.6333, 0.5833, 0.55, 0.55, 0.6667, 0.6, 0.7167, 0.6667]}
+  - {catalog_number: '119', ordinal: 1, title: '8.Polonaise in G, BWV Anh.119', metre: '3/4', bars: 32, density: 0.4643, equal_rate: 0.3125, curve: [0.7333, 0.7333, 0.4375, 0.7143, 0.3875, 0.4375, 0.7143, 0.3875]}
+  - {catalog_number: '12 No.10', ordinal: 1, title: 'Polonaise No.10 in F-', metre: '3/4', bars: 60, density: 0.5455, equal_rate: 0.1, curve: [0.5556, 0.5556, 0.5556, 0.5227, 0.3571, 0.5505, 0.5, 0.3214]}
+  - {catalog_number: '12 No.2', ordinal: 1, title: 'Polonaise No.2 in G', metre: '3/4', bars: 56, density: 0.4226, equal_rate: 0.0357, curve: [0.6, 0.6, 0.3636, 0.3333, 0.4286, 0.3636, 0.3333, 0.4286]}
+  - {catalog_number: '12 No.6', ordinal: 1, title: 'Polonaise No.6 in Eb-', metre: '3/4', bars: 76, density: 0.5278, equal_rate: 0.0, curve: [0.4286, 0.5, 0.5, 0.7917, 0.5, 0.6607, 0.6, 0.5278]}
+  - {catalog_number: '120', ordinal: 1, title: '12.Menuet in A, BWV Anh.120', metre: '3/4', bars: 56, density: 0.6667, equal_rate: 0.2679, curve: [0.75, 0.75, 0.75, 0.75, 0.3333, 0.5, 0.75, 0.3333]}
+  - {catalog_number: '121', ordinal: 13, title: '13.Menuet in C, BWV App.121', metre: '3/4', bars: 48, density: 0.75, equal_rate: 0.4583, curve: [0.5, 0.4167, 0.5, 0.675, 1.0, 0.675, 0.875, 1.0]}
+  - {catalog_number: '123', ordinal: 1, title: '15.Polonaise in G, BWV Anh. 123 (probably by C.P.E.Bach)', metre: '3/4', bars: 44, density: 0.75, equal_rate: 0.2045, curve: [0.75, 0.75, 0.75, 0.75, 0.75, 0.6875, 0.8333, 0.5972]}
+  - {catalog_number: '124', ordinal: 1, title: '17.Marche in G, BWV Anh.124 (probably by C.P.E.Bach)', metre: '4/4', bars: 44, density: 0.5, equal_rate: 0.1818, curve: [0.5, 0.5, 0.375, 0.625, 0.5, 0.625, 0.5, 0.375]}
+  - {catalog_number: '125', ordinal: 1, title: '18.Polonaise in G, BWV Anh.125 (probably by C.P.E.Bach)', metre: '3/4', bars: 48, density: 0.6905, equal_rate: 0.375, curve: [1.0, 0.6458, 1.0, 0.6125, 0.9286, 0.6458, 0.7738, 0.6111]}
+  - {catalog_number: '126', ordinal: 1, title: '21.Musette in D, BWV Anh.126', metre: '2/4', bars: 56, density: 0.8, equal_rate: 0.4643, curve: [0.8, 0.8, 1.0, 0.75, 0.75, 0.8, 1.0, 1.0]}
+  - {catalog_number: '129', ordinal: 1, title: '26.Solo per il cembalo in Eb, BWV Anh.129 (by C.P.E.Bach)', metre: '2/4', bars: 124, density: 0.5, equal_rate: 0.0645, curve: [0.5, 0.5, 0.5, 0.6458, 0.5, 0.5, 0.6667, 0.5]}
+  - {catalog_number: '132', ordinal: 1, title: '35.Menuet in D, BWV Anh.132 (doubtful)', metre: '3/4', bars: 32, density: 0.6, equal_rate: 0.0625, curve: [0.5333, 0.4, 0.5333, 0.4667, 0.6333, 0.5, 0.6333, 0.5]}
+  - {catalog_number: '152', ordinal: 1, title: 'Chorus Wie soll Ich', metre: '6/4', bars: 17, density: 0.8571, equal_rate: 0.4118, curve: [0.5714, 0.9286, 0.9286, 0.8125, 0.4451, 0.9286, 0.8333, 0.75]}
+  - {catalog_number: '183', ordinal: 1, title: '4.Rondeau in Bb, BWV Anh.183 (''Les Bergeries'', by F.Couperin)', metre: '6/8', bars: 66, density: 0.5855, equal_rate: 0.0606, curve: [0.8182, 0.9045, 0.6667, 0.4167, 0.4167, 0.4226, 0.4167, 0.7273]}
+  - {catalog_number: '31 No.8', ordinal: 1, title: 'No.8 in F-', metre: '2/4', bars: 174, density: 0.6667, equal_rate: 0.2529, curve: [0.6667, 0.6667, 0.8333, 0.5, 0.3333, 0.6667, 0.6667, 0.875]}
+  - {catalog_number: '51', ordinal: 3, title: '3.Aria (Soprano) Hochster, mache deine Güte', metre: '12/8', bars: 46, density: 0.8091, equal_rate: 0.1522, curve: [0.75, 0.8091, 0.9083, 0.6731, 1.0, 0.4167, 0.775, 0.8377]}
+  - {catalog_number: '517', ordinal: 1, title: '37.Wie wohl is mir, O Freund der Seelen (song), BWV517', metre: '3/4', bars: 40, density: 1.0, equal_rate: 0.525, curve: [1.0, 1.0, 1.0, 0.6667, 0.6667, 1.0, 0.6667, 1.0]}
+  - {catalog_number: '659', ordinal: 1, title: 'Nun kommt_der Heiden Heiland, BWV659', metre: '4/4', bars: 34, density: 0.5227, equal_rate: 0.0294, curve: [0.4028, 0.7, 0.6274, 0.4211, 0.4722, 0.5227, 0.597, 0.381]}
+  - {catalog_number: '686', ordinal: 1, title: 'Aus tiefer Not schrei ich zu Dir_BWV686', metre: '4/2', bars: 26, density: 0.1667, equal_rate: 0.0, curve: [0.2222, 0.1111, 0.25, 0.1325, 0.2, 0.25, 0.0909, 0.1667]}
+  - {catalog_number: '75', ordinal: 1, title: '1.Allegro di molto', metre: '4/4', bars: 64, density: 0.1875, equal_rate: 0.0625, curve: [0.125, 0.125, 0.1562, 0.25, 0.2604, 0.25, 0.25, 0.3854]}
+  - {catalog_number: '772', ordinal: 1, title: '', metre: '4/4', bars: 22, density: 0.6667, equal_rate: 0.2273, curve: [0.55, 0.5, 0.7273, 0.6667, 0.7188, 1.0, 1.0, 0.625]}
+  - {catalog_number: '773', ordinal: 1, title: '', metre: '4/4', bars: 25, density: 0.7895, equal_rate: 0.12, curve: [0.9286, 0.6923, 0.7333, 0.55, 0.6923, 0.7895, 0.8667, 0.8333]}
+  - {catalog_number: '774', ordinal: 1, title: '', metre: '3/8', bars: 54, density: 0.5, equal_rate: 0.1481, curve: [0.5, 0.4, 0.6, 0.2, 0.7333, 0.8333, 0.5, 0.5]}
+  - {catalog_number: '775', ordinal: 1, title: 'No.4 in D, BWV775', metre: '3/8', bars: 50, density: 0.5, equal_rate: 0.18, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.55, 0.5, 0.8333]}
+  - {catalog_number: '776', ordinal: 1, title: '', metre: '4/4', bars: 32, density: 0.4375, equal_rate: 0.0, curve: [0.5938, 0.5, 0.4062, 0.5, 0.5, 0.375, 0.4062, 0.5938]}
+  - {catalog_number: '777', ordinal: 1, title: '', metre: '3/8', bars: 62, density: 0.75, equal_rate: 0.3387, curve: [1.0, 1.0, 0.5833, 0.3333, 0.4286, 0.7333, 0.75, 0.6333]}
+  - {catalog_number: '778', ordinal: 1, title: 'No.7 in E, BWV778', metre: '4/4', bars: 23, density: 0.6154, equal_rate: 0.0435, curve: [0.5677, 0.6154, 0.5, 0.6154, 0.7143, 0.5, 0.7333, 0.6667]}
+  - {catalog_number: '779', ordinal: 1, title: '', metre: '3/4', bars: 33, density: 0.5, equal_rate: 0.1515, curve: [0.55, 0.7083, 0.5273, 0.5455, 0.5, 0.5, 0.75, 0.8182]}
+  - {catalog_number: '78', ordinal: 1, title: '1.Allegro moderato', metre: 'mixed', bars: 87, density: 0.7222, equal_rate: 0.023, curve: [0.5692, 0.7647, 0.7368, 0.6429, 0.75, 0.7333, 0.6667, 0.7647]}
+  - {catalog_number: '780', ordinal: 1, title: 'No.9 in F, BWV780', metre: '3/4', bars: 34, density: 0.6667, equal_rate: 0.0294, curve: [0.6667, 0.7083, 0.6667, 0.6667, 0.6667, 0.5606, 0.7525, 0.6667]}
+  - {catalog_number: '781', ordinal: 1, title: '', metre: '9/8', bars: 31, density: 0.8889, equal_rate: 0.2258, curve: [0.8182, 0.9444, 0.8889, 0.5556, 0.7222, 0.3462, 0.8077, 0.9091]}
+  - {catalog_number: '782', ordinal: 1, title: '', metre: '4/4', bars: 23, density: 0.75, equal_rate: 0.087, curve: [0.7042, 0.75, 0.875, 0.8, 0.75, 0.875, 0.75, 0.6154]}
+  - {catalog_number: '783', ordinal: 1, title: '', metre: '12/8', bars: 21, density: 0.6957, equal_rate: 0.1429, curve: [0.4379, 0.6957, 0.9, 0.6, 0.7826, 0.8417, 0.5714, 0.5217]}
+  - {catalog_number: '784', ordinal: 1, title: 'No.13 in A, BWV784', metre: '4/4', bars: 25, density: 0.75, equal_rate: 0.24, curve: [0.9167, 0.8333, 0.9167, 0.8462, 0.6667, 0.6667, 0.5, 0.5]}
+  - {catalog_number: '785', ordinal: 1, title: 'No.14 in Bb, BWV785', metre: '4/4', bars: 39, density: 0.6, equal_rate: 0.359, curve: [0.2, 0.5455, 0.3, 0.4, 0.4, 1.0, 1.0, 0.8]}
+  - {catalog_number: '786', ordinal: 1, title: '', metre: '4/4', bars: 22, density: 0.7417, equal_rate: 0.1364, curve: [0.2995, 0.8571, 0.8, 0.5, 0.9118, 0.7059, 0.75, 0.875]}
+  - {catalog_number: '80', ordinal: 4, title: '4.Aria (Soprano) Komm in mein Herzenshaus', metre: '12/8', bars: 29, density: 0.5714, equal_rate: 0.0345, curve: [0.6923, 0.567, 0.7692, 0.7212, 0.4431, 0.55, 0.3982, 0.4327]}
+  - {catalog_number: '802', ordinal: 1, title: '', metre: '3/4', bars: 72, density: 0.375, equal_rate: 0.2083, curve: [0.3333, 0.1818, 0.375, 0.5, 0.1818, 0.5, 0.5, 0.5]}
+  - {catalog_number: '803', ordinal: 1, title: '', metre: '2/4', bars: 145, density: 0.75, equal_rate: 0.3103, curve: [0.8, 0.9375, 0.75, 0.75, 0.7917, 0.75, 0.6, 0.8]}
+  - {catalog_number: '804', ordinal: 1, title: 'No.3 in G, BWV804', metre: '12/8', bars: 39, density: 0.75, equal_rate: 0.1282, curve: [0.7288, 0.5217, 0.8261, 0.8261, 0.625, 0.8261, 0.75, 0.75]}
+  - {catalog_number: '805', ordinal: 1, title: '', metre: '2/2', bars: 100, density: 0.6333, equal_rate: 0.13, curve: [0.675, 0.75, 0.55, 0.8571, 0.4732, 0.75, 0.375, 0.75]}
+  - {catalog_number: '806', ordinal: 1, title: 'Prelude', metre: '12/8', bars: 34, density: 0.8, equal_rate: 0.2059, curve: [0.4432, 0.9, 1.0, 0.5625, 0.7917, 0.9167, 0.7778, 0.4167]}
+  - {catalog_number: '806', ordinal: 7, title: 'Sarabande', metre: '3/4', bars: 64, density: 0.3333, equal_rate: 0.0, curve: [0.5, 0.5, 0.4018, 0.3333, 0.3333, 0.4018, 0.3333, 0.3333]}
+  - {catalog_number: '807', ordinal: 1, title: 'Prelude', metre: '3/4', bars: 155, density: 0.5833, equal_rate: 0.0968, curve: [0.5, 0.5, 0.6667, 0.5833, 0.5833, 0.5, 0.5, 0.5357]}
+  - {catalog_number: '807', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 56, density: 0.5, equal_rate: 0.0714, curve: [0.5, 0.3333, 0.3333, 0.4286, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '807', ordinal: 5, title: 'Les agrements de la meme Sarabande', metre: '3/4', bars: 56, density: 0.375, equal_rate: 0.0357, curve: [0.4167, 0.4286, 0.375, 0.6667, 0.25, 0.5, 0.25, 0.375]}
+  - {catalog_number: '808', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.2917, equal_rate: 0.125, curve: [0.2667, 0.2667, 0.225, 0.5, 0.25, 0.4107, 0.2917, 0.2667]}
+  - {catalog_number: '809', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 107, density: 0.625, equal_rate: 0.0841, curve: [0.6875, 0.5714, 0.567, 0.5, 0.5714, 0.625, 0.625, 0.6771]}
+  - {catalog_number: '809', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.5, equal_rate: 0.125, curve: [0.5, 0.5833, 0.5833, 0.4018, 0.45, 0.4143, 0.4, 0.7083]}
+  - {catalog_number: '809', ordinal: 5, title: 'Menuet I', metre: '3/4', bars: 64, density: 0.6667, equal_rate: 0.1094, curve: [0.6667, 0.6, 0.6667, 0.6, 0.5833, 0.7917, 0.5833, 0.9167]}
+  - {catalog_number: '809', ordinal: 6, title: 'Menuet II', metre: '3/4', bars: 64, density: 0.8167, equal_rate: 0.2188, curve: [0.7333, 0.7333, 0.8333, 0.8333, 0.7083, 0.8333, 0.8333, 0.7083]}
+  - {catalog_number: '810', ordinal: 1, title: 'Prelude', metre: '6/8', bars: 141, density: 0.6667, equal_rate: 0.2553, curve: [0.75, 0.6667, 0.25, 0.6667, 0.6667, 0.5625, 0.8194, 0.6905]}
+  - {catalog_number: '810', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.625, equal_rate: 0.0833, curve: [0.55, 0.4643, 0.6125, 0.75, 0.725, 0.625, 0.7222, 0.725]}
+  - {catalog_number: '810', ordinal: 6, title: 'Passepied II', metre: '3/8', bars: 171, density: 0.5, equal_rate: 0.0175, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.4286, 0.4286, 0.4286]}
+  - {catalog_number: '810', ordinal: 7, title: 'Gigue', metre: '3/8', bars: 158, density: 0.5, equal_rate: 0.038, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '811', ordinal: 1, title: 'Prelude', metre: '9/8', bars: 188, density: 0.5, equal_rate: 0.1223, curve: [0.4286, 0.4318, 0.5, 0.5, 0.8, 0.5, 0.6, 0.5]}
+  - {catalog_number: '811', ordinal: 4, title: 'Sarabande', metre: '3/2', bars: 48, density: 0.6, equal_rate: 0.25, curve: [0.6333, 0.6333, 0.5, 1.0, 0.55, 0.6923, 0.55, 0.3923]}
+  - {catalog_number: '811', ordinal: 5, title: 'Double', metre: '3/2', bars: 48, density: 0.5694, equal_rate: 0.0417, curve: [0.3977, 0.5, 0.6528, 0.5833, 0.5, 0.7083, 0.6417, 0.5278]}
+  - {catalog_number: '811', ordinal: 8, title: 'Gigue', metre: '12/16', bars: 100, density: 0.5, equal_rate: 0.14, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.9167, 0.5, 0.8333]}
+  - {catalog_number: '813', ordinal: 3, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.596, equal_rate: 0.1667, curve: [0.6558, 0.4416, 0.7013, 0.5909, 0.75, 0.5455, 0.8036, 0.6111]}
+  - {catalog_number: '813', ordinal: 4, title: 'Air', metre: '2/2', bars: 32, density: 0.8286, equal_rate: 0.125, curve: [0.875, 0.8889, 0.7468, 0.7115, 0.8286, 0.7468, 0.7115, 0.8286]}
+  - {catalog_number: '813', ordinal: 5, title: 'Menuet I and II', metre: '3/4', bars: 88, density: 0.5, equal_rate: 0.0341, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '813', ordinal: 6, title: 'Gigue', metre: '3/8', bars: 167, density: 0.6667, equal_rate: 0.2515, curve: [1.0, 0.6667, 0.6667, 0.5, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '814', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 24, density: 0.55, equal_rate: 0.0417, curve: [0.7143, 0.6667, 0.6429, 0.4444, 0.5, 0.55, 0.55, 0.4444]}
+  - {catalog_number: '814', ordinal: 6, title: 'Gigue', metre: '3/8', bars: 136, density: 0.5, equal_rate: 0.3603, curve: [0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 1.0, 0.5]}
+  - {catalog_number: '815', ordinal: 2, title: 'Courante', metre: '3/4', bars: 36, density: 0.6667, equal_rate: 0.0556, curve: [0.7083, 0.7778, 0.7222, 0.6667, 0.7222, 0.6667, 0.6667, 0.6667]}
+  - {catalog_number: '815', ordinal: 4, title: 'Gavotte', metre: '2/2', bars: 30, density: 0.75, equal_rate: 0.1667, curve: [0.9, 0.7216, 0.7625, 0.7216, 0.75, 0.6136, 0.7639, 0.7917]}
+  - {catalog_number: '815', ordinal: 5, title: 'Air', metre: '2/2', bars: 29, density: 0.5625, equal_rate: 0.0345, curve: [0.5, 0.4062, 0.5, 0.4479, 0.7262, 0.75, 0.5192, 0.4062]}
+  - {catalog_number: '815', ordinal: 6, title: 'Menuet', metre: '3/4', bars: 32, density: 0.6667, equal_rate: 0.0938, curve: [0.6667, 0.5833, 0.6667, 0.6667, 0.6607, 0.5, 0.6607, 0.5227]}
+  - {catalog_number: '816', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 48, density: 0.7321, equal_rate: 0.0625, curve: [0.6703, 0.75, 0.6703, 0.75, 0.6786, 0.7083, 0.6786, 0.7083]}
+  - {catalog_number: '816', ordinal: 2, title: 'Courante', metre: '3/4', bars: 64, density: 0.5455, equal_rate: 0.0, curve: [0.5227, 0.5, 0.5227, 0.5, 0.6515, 0.5833, 0.6515, 0.5625]}
+  - {catalog_number: '816', ordinal: 5, title: 'Bourree', metre: '2/2', bars: 60, density: 0.75, equal_rate: 0.1, curve: [0.75, 0.7321, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75]}
+  - {catalog_number: '817', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 28, density: 0.5, equal_rate: 0.0, curve: [0.5, 0.5, 0.5625, 0.4688, 0.5, 0.75, 0.5625, 0.5]}
+  - {catalog_number: '817', ordinal: 2, title: 'Courante', metre: '3/4', bars: 32, density: 0.5, equal_rate: 0.0, curve: [0.5, 0.5727, 0.4394, 0.5, 0.6696, 0.5, 0.5455, 0.5357]}
+  - {catalog_number: '817', ordinal: 5, title: 'Polonaise and Menuet', metre: '3/4', bars: 63, density: 0.75, equal_rate: 0.1111, curve: [0.75, 0.7321, 0.75, 0.6905, 0.75, 0.75, 0.7083, 0.75]}
+  - {catalog_number: '817', ordinal: 6, title: 'Bourree', metre: '2/2', bars: 42, density: 0.725, equal_rate: 0.1905, curve: [0.5, 0.75, 0.625, 0.7875, 0.75, 0.5, 0.75, 0.625]}
+  - {catalog_number: '817', ordinal: 7, title: 'Gigue', metre: '6/8', bars: 48, density: 0.5, equal_rate: 0.0417, curve: [0.5227, 0.5, 0.2992, 0.7333, 0.4811, 0.3523, 0.6389, 0.3409]}
+  - {catalog_number: '818', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 44, density: 0.75, equal_rate: 0.0, curve: [0.8333, 0.5874, 0.8333, 0.5609, 0.8333, 0.6077, 0.8125, 0.6905]}
+  - {catalog_number: '818', ordinal: 2, title: 'Courante', metre: '3/2', bars: 32, density: 0.7846, equal_rate: 0.0625, curve: [0.7846, 0.65, 0.7846, 0.65, 0.775, 0.775, 0.775, 0.7]}
+  - {catalog_number: '818', ordinal: 3, title: 'Sarabande', metre: '3/4', bars: 48, density: 0.75, equal_rate: 0.2083, curve: [0.8, 0.75, 0.775, 0.6571, 0.8, 0.7321, 0.7571, 0.8036]}
+  - {catalog_number: '818', ordinal: 4, title: 'Double', metre: '3/4', bars: 56, density: 0.5455, equal_rate: 0.0357, curve: [0.6, 0.5455, 0.5, 0.5455, 0.5455, 0.5, 0.5455, 0.5455]}
+  - {catalog_number: '818', ordinal: 5, title: 'Gigue', metre: '6/8', bars: 96, density: 0.75, equal_rate: 0.25, curve: [0.8571, 0.775, 0.8571, 0.775, 0.6333, 0.7083, 0.6333, 0.5833]}
+  - {catalog_number: '818a', ordinal: 1, title: 'Prelude', metre: '2/2', bars: 51, density: 0.5, equal_rate: 0.1765, curve: [0.3611, 0.8182, 0.5, 0.5, 0.375, 1.0, 0.7662, 0.75]}
+  - {catalog_number: '818a', ordinal: 5, title: 'Menuet', metre: '3/8', bars: 32, density: 0.5, equal_rate: 0.0312, curve: [0.4722, 0.5972, 0.4722, 0.4722, 0.4167, 0.3333, 0.6667, 0.8091]}
+  - {catalog_number: '819', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 52, density: 0.5, equal_rate: 0.0, curve: [0.6875, 0.5, 0.6875, 0.5, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '819', ordinal: 2, title: 'Courante', metre: '6/4', bars: 56, density: 0.6833, equal_rate: 0.2857, curve: [1.0, 0.5, 1.0, 0.5, 0.6667, 0.7, 0.6667, 0.6]}
+  - {catalog_number: '819', ordinal: 3, title: 'Sarabande', metre: '3/4', bars: 64, density: 0.7083, equal_rate: 0.0312, curve: [0.6458, 0.75, 0.6458, 0.75, 0.6667, 0.75, 0.6667, 0.75]}
+  - {catalog_number: '819', ordinal: 4, title: 'Bourree', metre: '4/4', bars: 74, density: 0.5357, equal_rate: 0.0811, curve: [0.625, 0.625, 0.625, 0.5, 0.5, 0.5714, 0.5, 0.5]}
+  - {catalog_number: '819a', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 52, density: 0.6875, equal_rate: 0.0385, curve: [0.75, 0.6875, 0.75, 0.6875, 0.5938, 0.75, 0.5938, 0.75]}
+  - {catalog_number: '819a', ordinal: 2, title: 'Courante', metre: '6/4', bars: 40, density: 0.6667, equal_rate: 0.0, curve: [0.75, 0.6667, 0.5, 0.8571, 0.5, 0.6667, 0.6667, 0.6]}
+  - {catalog_number: '819a', ordinal: 4, title: 'Bourree', metre: '2/2', bars: 38, density: 0.5357, equal_rate: 0.0789, curve: [0.9, 0.625, 0.5, 0.5, 0.5, 0.75, 0.5, 0.5]}
+  - {catalog_number: '820', ordinal: 2, title: 'Entree', metre: '4/4', bars: 28, density: 0.6333, equal_rate: 0.1429, curve: [0.125, 0.6667, 0.6, 0.0938, 0.8, 0.5152, 0.6667, 0.8]}
+  - {catalog_number: '820', ordinal: 4, title: 'Bourree', metre: '4/4', bars: 33, density: 0.7143, equal_rate: 0.2121, curve: [0.9167, 0.6905, 0.75, 0.6905, 0.9167, 0.75, 0.75, 0.6667]}
+  - {catalog_number: '820', ordinal: 5, title: 'Gigue', metre: '6/8', bars: 37, density: 0.6667, equal_rate: 0.1351, curve: [0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667]}
+  - {catalog_number: '822', ordinal: 2, title: 'Aria', metre: '4/4', bars: 17, density: 0.5455, equal_rate: 0.0, curve: [0.6591, 0.822, 0.4602, 0.7333, 0.5238, 0.2583, 0.5471, 0.4706]}
+  - {catalog_number: '822', ordinal: 5, title: 'Menuet I, II and III', metre: '2/4', bars: 170, density: 1.0, equal_rate: 0.5294, curve: [1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 1.0, 1.0]}
+  - {catalog_number: '823', ordinal: 3, title: 'Gigue', metre: '3/8', bars: 71, density: 0.3333, equal_rate: 0.0282, curve: [0.4167, 0.3333, 0.3333, 0.3333, 0.5, 0.3333, 0.3333, 0.5]}
+  - {catalog_number: '824', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 33, density: 0.5, equal_rate: 0.1212, curve: [0.6154, 0.4375, 0.6, 0.7386, 0.5, 0.5, 0.4375, 0.5333]}
+  - {catalog_number: '824', ordinal: 2, title: 'Courante', metre: '3/4', bars: 56, density: 0.5, equal_rate: 0.0179, curve: [0.5, 0.5, 0.5, 0.1667, 0.3333, 0.5, 0.3333, 0.5]}
+  - {catalog_number: '824', ordinal: 3, title: 'Gigue', metre: '6/8', bars: 82, density: 0.3333, equal_rate: 0.0122, curve: [0.3333, 0.3333, 0.2917, 0.5, 0.45, 0.4, 0.25, 0.5]}
+  - {catalog_number: '825', ordinal: 2, title: 'Allemande', metre: '4/4', bars: 38, density: 0.5, equal_rate: 0.1316, curve: [0.0625, 0.375, 0.8667, 0.75, 0.25, 0.5, 0.5333, 0.5333]}
+  - {catalog_number: '825', ordinal: 3, title: 'Corrente', metre: '9/8', bars: 120, density: 0.6667, equal_rate: 0.1417, curve: [0.6667, 0.6667, 0.6667, 0.6667, 0.75, 0.6667, 0.75, 0.7778]}
+  - {catalog_number: '825', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 28, density: 0.3333, equal_rate: 0.0, curve: [0.4167, 0.3193, 0.2, 0.2843, 0.1765, 0.211, 0.5, 0.5513]}
+  - {catalog_number: '825', ordinal: 6, title: 'Giga', metre: '4/4', bars: 48, density: 0.5, equal_rate: 0.0, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '826', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 24, density: 0.7, equal_rate: 0.1667, curve: [0.7, 0.8, 1.0, 0.9, 0.5, 0.5455, 0.5, 0.5455]}
+  - {catalog_number: '827', ordinal: 1, title: 'Fantasia', metre: '3/8', bars: 120, density: 0.5, equal_rate: 0.075, curve: [0.5, 0.5, 0.5, 0.5, 0.4, 0.5, 0.5, 0.5]}
+  - {catalog_number: '827', ordinal: 3, title: 'Corrente', metre: '3/4', bars: 56, density: 0.5, equal_rate: 0.0714, curve: [0.5455, 0.5, 0.6364, 0.5455, 0.5, 0.5, 0.8, 0.6667]}
+  - {catalog_number: '827', ordinal: 6, title: 'Scherzo', metre: '2/4', bars: 45, density: 0.5, equal_rate: 0.0444, curve: [0.3333, 0.5357, 0.3333, 0.5, 0.3333, 0.5, 0.5833, 0.4643]}
+  - {catalog_number: '828', ordinal: 5, title: 'Sarabande', metre: '3/4', bars: 38, density: 0.3688, equal_rate: 0.0, curve: [0.4091, 0.4667, 0.3846, 0.4, 0.4143, 0.3529, 0.2727, 0.3333]}
+  - {catalog_number: '829', ordinal: 1, title: 'Praeambulum', metre: '3/4', bars: 75, density: 0.5, equal_rate: 0.1867, curve: [0.5455, 0.5, 0.4167, 0.5, 0.5455, 0.4643, 0.5, 0.8333]}
+  - {catalog_number: '829', ordinal: 3, title: 'Corrente', metre: '3/8', bars: 64, density: 0.5, equal_rate: 0.0781, curve: [0.5, 0.5, 0.55, 0.5, 0.5, 0.6, 0.5, 0.75]}
+  - {catalog_number: '829', ordinal: 5, title: 'Tempo di Minuetta', metre: '3/4', bars: 52, density: 0.5, equal_rate: 0.0577, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '830', ordinal: 2, title: 'Allemanda', metre: '4/4', bars: 20, density: 0.6491, equal_rate: 0.0, curve: [0.6415, 0.7368, 0.6114, 0.4211, 0.5, 0.7826, 0.6812, 0.56]}
+  - {catalog_number: '830', ordinal: 3, title: 'Corrente', metre: '3/8', bars: 115, density: 0.4286, equal_rate: 0.113, curve: [0.6, 0.6, 0.25, 0.3542, 0.4286, 0.6, 0.2083, 0.4]}
+  - {catalog_number: '830', ordinal: 4, title: 'Air', metre: '2/2', bars: 33, density: 0.625, equal_rate: 0.1818, curve: [0.525, 0.5625, 1.0, 0.5, 0.5982, 0.625, 0.5833, 0.6667]}
+  - {catalog_number: '830', ordinal: 6, title: 'Tempo di Gavotta', metre: '2/2', bars: 33, density: 0.6667, equal_rate: 0.0909, curve: [0.6458, 0.6667, 0.7833, 0.775, 0.625, 0.825, 0.7083, 0.6667]}
+  - {catalog_number: '831', ordinal: 3, title: 'Gavotte I and II', metre: '2/2', bars: 73, density: 0.5714, equal_rate: 0.0959, curve: [0.5, 0.6667, 0.75, 0.5714, 0.5, 0.5, 0.6667, 0.7571]}
+  - {catalog_number: '831', ordinal: 5, title: 'Sarabande', metre: '3/4', bars: 56, density: 0.7143, equal_rate: 0.125, curve: [0.7143, 0.8, 0.7143, 0.6, 0.7143, 0.5, 0.6, 0.75]}
+  - {catalog_number: '831', ordinal: 6, title: 'Bourree I and II', metre: '2/2', bars: 77, density: 0.6667, equal_rate: 0.1429, curve: [0.5714, 0.8, 0.625, 0.5357, 0.5357, 0.8, 0.6857, 0.7571]}
+  - {catalog_number: '831', ordinal: 7, title: 'Gigue', metre: '6/8', bars: 48, density: 0.5635, equal_rate: 0.0625, curve: [0.5833, 0.4643, 0.8333, 0.5, 0.7889, 0.775, 0.6458, 0.5227]}
+  - {catalog_number: '832', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 18, density: 0.7, equal_rate: 0.0556, curve: [0.776, 0.7569, 0.7833, 0.6429, 0.6667, 0.7708, 0.8333, 0.52]}
+  - {catalog_number: '832', ordinal: 4, title: 'Bourree', metre: '4/4', bars: 23, density: 1.0, equal_rate: 0.6522, curve: [0.9, 1.0, 1.0, 1.0, 1.0, 0.8, 1.0, 1.0]}
+  - {catalog_number: '832', ordinal: 5, title: 'Gigue', metre: '4/4', bars: 30, density: 0.75, equal_rate: 0.1, curve: [0.75, 0.5893, 0.8036, 0.7083, 0.75, 0.6806, 0.75, 0.7946]}
+  - {catalog_number: '834', ordinal: 1, title: '', metre: '4/4', bars: 66, density: 0.625, equal_rate: 0.0152, curve: [0.4062, 0.7917, 0.7418, 0.3333, 0.625, 0.8258, 0.521, 0.6667]}
+  - {catalog_number: '836', ordinal: 1, title: '', metre: '4/4', bars: 26, density: 0.6125, equal_rate: 0.0385, curve: [0.6667, 0.7857, 0.6667, 0.5682, 0.625, 0.5455, 0.6, 0.3137]}
+  - {catalog_number: '838', ordinal: 1, title: 'Allemande', metre: '4/4', bars: 18, density: 0.55, equal_rate: 0.0, curve: [0.625, 0.5951, 0.4605, 0.5, 0.675, 0.7846, 0.8333, 0.4545]}
+  - {catalog_number: '838', ordinal: 2, title: 'Courante', metre: '4/4', bars: 21, density: 0.5714, equal_rate: 0.1429, curve: [0.65, 0.5, 0.3864, 0.5, 0.5714, 1.0, 0.7143, 0.6]}
+  - {catalog_number: '841', ordinal: 1, title: '', metre: '3/4', bars: 32, density: 0.6, equal_rate: 0.0625, curve: [0.631, 0.5143, 0.631, 0.5143, 0.75, 0.55, 0.4333, 0.5476]}
+  - {catalog_number: '845', ordinal: 1, title: '', metre: '12/8', bars: 49, density: 0.7, equal_rate: 0.1837, curve: [0.6364, 0.8, 0.85, 0.725, 0.7, 0.775, 0.4167, 0.7]}
+  - {catalog_number: '847', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 30, density: 1.0, equal_rate: 0.9333, curve: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9688, 1.0]}
+  - {catalog_number: '848', ordinal: 1, title: 'Prelude', metre: '3/8', bars: 100, density: 0.3333, equal_rate: 0.06, curve: [0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.75, 0.75, 0.75]}
+  - {catalog_number: '850', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 32, density: 0.25, equal_rate: 0.0, curve: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.5312]}
+  - {catalog_number: '855', ordinal: 2, title: 'Fugue', metre: '3/4', bars: 40, density: 0.75, equal_rate: 0.125, curve: [0.75, 0.8182, 0.5, 0.75, 0.8182, 0.75, 0.5, 0.9167]}
+  - {catalog_number: '856', ordinal: 1, title: 'Prelude', metre: '12/8', bars: 18, density: 0.7083, equal_rate: 0.3333, curve: [0.4167, 1.0, 0.75, 0.5, 0.75, 0.6243, 0.8333, 0.8333]}
+  - {catalog_number: '858', ordinal: 1, title: 'Prelude', metre: '12/16', bars: 30, density: 0.4444, equal_rate: 0.0, curve: [0.5, 0.3636, 0.4722, 0.4067, 0.3333, 0.4722, 0.5625, 0.3542]}
+  - {catalog_number: '860', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 18, density: 0.4583, equal_rate: 0.0556, curve: [0.25, 0.6125, 0.2917, 0.3333, 0.6354, 0.8125, 0.7792, 0.6667]}
+  - {catalog_number: '871', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 28, density: 0.6899, equal_rate: 0.0357, curve: [0.5, 0.9231, 0.6875, 0.8819, 0.5, 0.625, 0.6923, 0.6903]}
+  - {catalog_number: '875', ordinal: 1, title: 'Prelude', metre: '3/4', bars: 61, density: 0.5, equal_rate: 0.0492, curve: [0.3333, 0.6667, 0.5, 0.4643, 0.5, 0.5, 0.7639, 0.5]}
+  - {catalog_number: '877', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 36, density: 0.6771, equal_rate: 0.1667, curve: [0.899, 0.5, 0.5938, 0.6, 0.9444, 0.5, 0.7812, 0.8824]}
+  - {catalog_number: '879', ordinal: 1, title: 'Prelude', metre: '3/8', bars: 107, density: 0.5, equal_rate: 0.1963, curve: [0.5, 1.0, 0.3667, 0.5, 0.6, 0.6667, 0.5, 0.5]}
+  - {catalog_number: '882', ordinal: 1, title: 'Prelude', metre: '3/4', bars: 75, density: 0.5833, equal_rate: 0.12, curve: [0.5833, 0.6667, 0.5455, 0.5833, 0.6667, 0.6667, 0.5833, 0.5]}
+  - {catalog_number: '889', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 64, density: 0.5333, equal_rate: 0.0625, curve: [0.5333, 0.5714, 0.5333, 0.5714, 0.5, 0.5524, 0.5, 0.5524]}
+  - {catalog_number: '893', ordinal: 1, title: 'Prelude', metre: '2/2', bars: 66, density: 0.6, equal_rate: 0.1515, curve: [0.75, 0.4722, 0.75, 0.8571, 0.775, 0.5, 0.5556, 0.6]}
+  - {catalog_number: '909', ordinal: 1, title: '1.', metre: '4/4', bars: 85, density: 0.4706, equal_rate: 0.2235, curve: [0.5938, 0.4211, 0.5982, 0.4, 0.4, 0.75, 0.1429, 0.6667]}
+  - {catalog_number: '917', ordinal: 1, title: 'Fantasia in G_BWV917 (doubtful)', metre: '4/4', bars: 60, density: 0.3095, equal_rate: 0.0667, curve: [0.25, 0.25, 0.5, 0.6143, 0.25, 0.4375, 0.25, 0.6889]}
+  - {catalog_number: '918', ordinal: 1, title: '', metre: '3/4', bars: 145, density: 0.5833, equal_rate: 0.0621, curve: [0.6667, 0.5227, 0.6042, 0.5694, 0.5, 0.7386, 0.5, 0.6667]}
+  - {catalog_number: '919', ordinal: 1, title: '', metre: '4/4', bars: 24, density: 0.7417, equal_rate: 0.0833, curve: [0.625, 0.9231, 0.8125, 0.5, 0.8421, 0.8571, 0.625, 0.6364]}
+  - {catalog_number: '923a', ordinal: 1, title: '', metre: '4/4', bars: 16, density: 0.4015, equal_rate: 0.1875, curve: [0.525, 0.4492, 1.0, 0.6667, 0.3333, 0.4464, 0.425, 0.2333]}
+  - {catalog_number: '924', ordinal: 1, title: '', metre: '4/4', bars: 11, density: 0.6667, equal_rate: 0.0, curve: [0.5, 0.6667, 0.8615, 0.9231, 0.75, 0.6667, 0.3333, 0.2812]}
+  - {catalog_number: '924a', ordinal: 1, title: '', metre: '4/4', bars: 13, density: 0.3333, equal_rate: 0.0769, curve: [0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.2262, 0.5667]}
+  - {catalog_number: '926', ordinal: 1, title: '', metre: '3/4', bars: 45, density: 0.5, equal_rate: 0.0889, curve: [0.5, 0.5, 0.5, 0.65, 0.5, 0.1667, 0.3333, 0.5]}
+  - {catalog_number: '927', ordinal: 1, title: 'Praeambulum in F_BWV927', metre: '4/4', bars: 15, density: 0.5, equal_rate: 0.0, curve: [0.4667, 0.4567, 0.3917, 0.5, 0.7188, 0.5045, 0.442, 0.3889]}
+  - {catalog_number: '934', ordinal: 1, title: '', metre: '3/4', bars: 40, density: 0.5, equal_rate: 0.05, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '935', ordinal: 1, title: '', metre: '3/8', bars: 46, density: 0.5, equal_rate: 0.1304, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.4667, 0.55]}
+  - {catalog_number: '937', ordinal: 1, title: '', metre: '4/4', bars: 20, density: 0.5, equal_rate: 0.0, curve: [0.5, 0.5, 0.5, 0.5625, 0.5479, 0.4375, 0.5312, 0.5]}
+  - {catalog_number: '938', ordinal: 1, title: '', metre: '3/8', bars: 48, density: 0.6, equal_rate: 0.0625, curve: [0.6, 0.5, 0.8333, 0.9, 0.6667, 0.5, 0.5, 0.7167]}
+  - {catalog_number: '939', ordinal: 1, title: '', metre: '4/4', bars: 14, density: 0.3095, equal_rate: 0.2143, curve: [0.1429, 0.2679, 0.2917, 0.6429, 0.5, 0.375, 0.5312, 0.8]}
+  - {catalog_number: '942', ordinal: 1, title: '', metre: '9/8', bars: 17, density: 0.5, equal_rate: 0.1765, curve: [0.3167, 0.9545, 0.9545, 0.5, 0.1944, 0.3556, 0.95, 0.0833]}
+  - {catalog_number: '961', ordinal: 1, title: '', metre: '12/8', bars: 24, density: 0.5833, equal_rate: 0.0417, curve: [0.5, 0.8182, 0.5833, 0.5833, 0.5, 0.4375, 0.75, 0.8125]}
+  - {catalog_number: '964', ordinal: 4, title: 'Allegro', metre: '4/4', bars: 78, density: 0.1429, equal_rate: 0.0, curve: [0.1429, 0.1339, 0.1339, 0.1429, 0.1176, 0.1115, 0.1339, 0.1144]}
+  - {catalog_number: '970', ordinal: 1, title: '', metre: '3/4', bars: 23, density: 0.4, equal_rate: 0.087, curve: [0.6286, 0.5, 0.0909, 0.2857, 0.0909, 0.4, 0.5714, 0.5]}
+  - {catalog_number: '972', ordinal: 2, title: 'Larghetto', metre: '3/4', bars: 35, density: 0.375, equal_rate: 0.3143, curve: [1.0, 0.6875, 0.4, 0.3875, 0.2971, 0.3, 0.25, 1.0]}
+  - {catalog_number: '972', ordinal: 3, title: '3.Allegro', metre: '3/8', bars: 97, density: 0.5, equal_rate: 0.2062, curve: [0.2857, 0.75, 0.2857, 0.75, 0.3333, 0.5833, 0.4167, 0.75]}
+  - {catalog_number: '973', ordinal: 1, title: '1.Allegro', metre: '2/4', bars: 131, density: 0.5, equal_rate: 0.1679, curve: [0.5, 0.45, 0.5, 0.5, 0.5, 0.5, 0.75, 0.5]}
+  - {catalog_number: '973', ordinal: 3, title: '3.Allegro', metre: '4/4', bars: 64, density: 0.5, equal_rate: 0.0781, curve: [0.4062, 0.375, 0.5, 0.5, 0.4062, 0.3125, 0.55, 0.6813]}
+  - {catalog_number: '974', ordinal: 3, title: '3.Presto', metre: '3/8', bars: 127, density: 0.5, equal_rate: 0.1496, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '975', ordinal: 2, title: '2.Largo', metre: '3/4', bars: 43, density: 0.6, equal_rate: 0.2093, curve: [0.6667, 0.5, 0.55, 0.6, 0.75, 0.7411, 0.5, 1.0]}
+  - {catalog_number: '978', ordinal: 2, title: '2.Largo', metre: '3/4', bars: 32, density: 0.75, equal_rate: 0.4375, curve: [0.5417, 0.5417, 0.5417, 0.5417, 0.625, 0.3125, 0.65, 1.0]}
+  - {catalog_number: '979', ordinal: 1, title: 'Allegro', metre: '3/4', bars: 48, density: 1.0, equal_rate: 0.6042, curve: [1.0, 1.0, 1.0, 0.5, 0.75, 1.0, 1.0, 0.5]}
+  - {catalog_number: '979', ordinal: 4, title: 'Andante', metre: '3/2', bars: 28, density: 0.5, equal_rate: 0.0357, curve: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]}
+  - {catalog_number: '980', ordinal: 2, title: '2.Largo', metre: '3/4', bars: 56, density: 0.25, equal_rate: 0.1964, curve: [1.0, 0.25, 0.125, 0.25, 0.25, 0.25, 0.125, 1.0]}
+  - {catalog_number: '980', ordinal: 3, title: '3.Allegro', metre: '12/8', bars: 54, density: 1.0, equal_rate: 0.5185, curve: [1.0, 0.5833, 1.0, 1.0, 0.6917, 0.9091, 0.8571, 1.0]}
+  - {catalog_number: '982', ordinal: 1, title: '1.Allegro', metre: '3/4', bars: 79, density: 0.5714, equal_rate: 0.0633, curve: [0.5714, 0.5, 0.3333, 0.1429, 0.5833, 0.5833, 0.4583, 0.6429]}
+  - {catalog_number: '983', ordinal: 3, title: '3.Allegro', metre: '12/8', bars: 52, density: 0.8397, equal_rate: 0.2308, curve: [0.9091, 0.9, 0.9615, 0.8333, 0.8, 0.75, 0.8258, 1.0]}
+  - {catalog_number: '985', ordinal: 2, title: '2.Adagio', metre: '4/4', bars: 18, density: 0.8, equal_rate: 0.2222, curve: [0.75, 0.7636, 0.7333, 0.875, 0.7077, 0.6857, 0.9, 1.0]}
+  - {catalog_number: '986', ordinal: 3, title: 'Allegro', metre: '12/8', bars: 22, density: 0.7639, equal_rate: 0.1364, curve: [0.7639, 0.5, 0.7778, 0.8571, 0.9333, 0.5833, 0.7, 0.9286]}
+  - {catalog_number: '988', ordinal: 2, title: 'Variatio 1 a 1 Clav.', metre: '3/4', bars: 64, density: 0.5917, equal_rate: 0.125, curve: [0.6515, 0.5, 0.6515, 0.5, 0.6682, 0.5, 0.6682, 0.5]}
+  - {catalog_number: '988', ordinal: 6, title: 'Variatio 5 a 1 ovvero 2 Clav.', metre: '3/4', bars: 32, density: 0.5, equal_rate: 0.0, curve: [0.2614, 0.25, 0.5, 0.5, 0.6667, 0.5694, 0.375, 0.4861]}
+  - {catalog_number: '988', ordinal: 8, title: 'Variatio 7 a 1 ovvero 2 Clav. al tempo di Giga', metre: '6/8', bars: 64, density: 0.7889, equal_rate: 0.125, curve: [0.8333, 0.7889, 0.8333, 0.7889, 0.6458, 0.873, 0.6458, 0.873]}
+  - {catalog_number: '988', ordinal: 9, title: 'Variatio 8 a 2 Clav.', metre: '3/4', bars: 64, density: 0.6364, equal_rate: 0.2188, curve: [0.6364, 0.8333, 0.6364, 0.8333, 0.7765, 0.8295, 0.7765, 0.8295]}
+  - {catalog_number: '988', ordinal: 12, title: 'Variatio 11 a 2 Clav.', metre: '12/16', bars: 64, density: 0.8258, equal_rate: 0.375, curve: [0.95, 0.85, 0.95, 0.85, 0.7841, 0.875, 0.7841, 0.875]}
+  - {catalog_number: '988', ordinal: 15, title: 'Variatio 14 a 2 Clav.', metre: '3/4', bars: 64, density: 0.6075, equal_rate: 0.2812, curve: [0.5, 0.9722, 0.5, 0.9722, 0.5417, 1.0, 0.5417, 1.0]}
+  - {catalog_number: '988', ordinal: 18, title: 'Variatio 17 a 2 Clav.', metre: '3/4', bars: 64, density: 0.9028, equal_rate: 0.3125, curve: [0.8611, 0.8452, 0.8611, 0.8452, 0.875, 0.9583, 0.875, 0.9583]}
+  - {catalog_number: '988', ordinal: 21, title: 'Variatio 20 a 2 Clav.', metre: '3/4', bars: 64, density: 0.7273, equal_rate: 0.125, curve: [0.8571, 0.3056, 0.8571, 0.3056, 0.6235, 0.7273, 0.6235, 0.7273]}
+  - {catalog_number: '988', ordinal: 24, title: 'Variatio 23 a 2 Clav.', metre: '3/4', bars: 32, density: 0.9045, equal_rate: 0.4375, curve: [0.95, 0.95, 0.6, 1.0, 0.6, 0.697, 1.0, 1.0]}
+  - {catalog_number: '988', ordinal: 28, title: 'Variatio 27 a 2 Clav. Canone alla Nona', metre: '6/8', bars: 60, density: 0.6182, equal_rate: 0.1, curve: [0.2, 0.3717, 0.2, 0.3717, 0.6, 0.7071, 0.6, 0.7071]}
+  - {catalog_number: '988', ordinal: 29, title: 'Variatio 28 a 2 Clav.', metre: '3/4', bars: 32, density: 0.5, equal_rate: 0.4062, curve: [0.25, 0.25, 1.0, 1.0, 0.5, 1.0, 0.25, 0.625]}
+  - {catalog_number: '988', ordinal: 30, title: 'Variatio 29 a 1 ovvero 2 Clav.', metre: '3/4', bars: 64, density: 0.9083, equal_rate: 0.4375, curve: [0.8333, 1.0, 0.8333, 1.0, 0.9286, 0.95, 0.9286, 0.95]}
+  - {catalog_number: '989', ordinal: 2, title: 'Variatio 1', metre: '4/4', bars: 12, density: 0.5192, equal_rate: 0.0, curve: [0.2, 0.6786, 0.6667, 0.375, 0.2857, 0.5192, 0.5714, 0.4178]}
+  - {catalog_number: '989', ordinal: 3, title: 'Variatio 2', metre: '4/4', bars: 12, density: 0.4375, equal_rate: 0.0, curve: [0.4, 0.4444, 0.4118, 0.4222, 0.25, 0.5264, 0.5385, 0.3097]}
+  - {catalog_number: '989', ordinal: 4, title: 'Variatio 3', metre: '4/4', bars: 12, density: 0.6548, equal_rate: 0.25, curve: [1.0, 0.5833, 0.8333, 0.8214, 0.3333, 0.7316, 0.6429, 0.75]}
+  - {catalog_number: '989', ordinal: 6, title: 'Variatio 5', metre: '4/4', bars: 12, density: 0.5817, equal_rate: 0.0, curve: [0.4211, 0.5625, 0.5385, 0.523, 0.5, 0.8013, 0.6667, 0.6136]}
+  - {catalog_number: '989', ordinal: 7, title: 'Variatio 6', metre: '4/4', bars: 12, density: 0.4853, equal_rate: 0.25, curve: [1.0, 0.75, 0.5, 0.4706, 1.0, 0.6444, 0.4706, 0.275]}
+  - {catalog_number: '989', ordinal: 8, title: 'Variatio 7', metre: '12/8', bars: 12, density: 0.7591, equal_rate: 0.3333, curve: [0.6923, 0.7879, 0.8182, 1.0, 0.3333, 0.85, 1.0, 0.5167]}
+  - {catalog_number: '989', ordinal: 9, title: 'Variatio 8', metre: '4/4', bars: 12, density: 0.6795, equal_rate: 0.25, curve: [1.0, 0.6667, 0.6923, 1.0, 0.5, 0.6583, 0.5833, 0.4924]}
+  - {catalog_number: '989', ordinal: 10, title: 'Variatio 9', metre: '4/4', bars: 13, density: 0.9333, equal_rate: 0.1538, curve: [1.0, 0.9375, 0.9333, 0.9021, 0.9303, 0.8, 0.7792, 0.625]}
+  - {catalog_number: '990', ordinal: 8, title: 'Partita 8', metre: '9/4', bars: 24, density: 0.6905, equal_rate: 0.0833, curve: [0.4444, 0.7778, 0.375, 0.4444, 0.4286, 0.75, 0.7778, 0.7143]}
+  - {catalog_number: '990', ordinal: 10, title: '10.', metre: '3/2', bars: 24, density: 0.1667, equal_rate: 0.0, curve: [0.1667, 0.1667, 0.1818, 0.1667, 0.1667, 0.1667, 0.1667, 0.1667]}
+  - {catalog_number: '990', ordinal: 16, title: '16.', metre: '6/8', bars: 24, density: 0.75, equal_rate: 0.25, curve: [0.1667, 0.75, 0.8889, 0.8889, 0.5, 0.1667, 1.0, 0.8889]}
+  - {catalog_number: '991', ordinal: 1, title: '', metre: '2/4', bars: 9, density: 0.4444, equal_rate: 0.1111, curve: [0.3636, 0.4444, 0.3333, 0.5714, 0.5, 0.5, 0.2857, 0.6364]}
+  - {catalog_number: '992', ordinal: 3, title: 'Ist ein allgemeines Lamento der Freunde', metre: '3/4', bars: 38, density: 0.5, equal_rate: 0.0, curve: [0.5, 0.5, 0.5, 0.4, 0.3667, 0.4, 0.8333, 0.5]}
+  - {catalog_number: '995', ordinal: 1, title: 'Prelude', metre: '2/2', bars: 88, density: 0.25, equal_rate: 0.0, curve: [0.2, 0.2, 0.25, 0.375, 0.3125, 0.375, 0.1875, 0.2]}
+  - {catalog_number: '995', ordinal: 2, title: 'Allemande', metre: '2/2', bars: 33, density: 0.1538, equal_rate: 0.0, curve: [0.1742, 0.0833, 0.1056, 0.25, 0.1964, 0.1056, 0.25, 0.2]}
+  - {catalog_number: '995', ordinal: 3, title: 'Courante', metre: '3/2', bars: 48, density: 0.4444, equal_rate: 0.0, curve: [0.1875, 0.4722, 0.1875, 0.4722, 0.4444, 0.4444, 0.4444, 0.4444]}
+  - {catalog_number: '995', ordinal: 4, title: 'Sarabande', metre: '3/4', bars: 19, density: 0.25, equal_rate: 0.0, curve: [0.25, 0.225, 0.2, 0.25, 0.225, 0.2, 0.2, 0.25]}
+  - {catalog_number: '995', ordinal: 5, title: 'Gavotte I and II', metre: '2/2', bars: 95, density: 0.3333, equal_rate: 0.0316, curve: [0.3333, 0.3333, 0.2857, 0.4444, 0.25, 0.3333, 0.3333, 0.2857]}
+  - {catalog_number: '995', ordinal: 6, title: 'Gigue', metre: '3/8', bars: 137, density: 0.3333, equal_rate: 0.0657, curve: [0.3333, 0.3333, 0.3333, 0.6667, 0.3333, 0.3333, 0.6667, 0.5]}
+  - {catalog_number: '996', ordinal: 1, title: 'Praeludio (Passaggio) - Presto', metre: '3/8', bars: 80, density: 0.6, equal_rate: 0.1375, curve: [0.5, 0.3667, 0.5, 0.6, 0.6, 0.6, 0.5, 0.4]}
+  - {catalog_number: '996', ordinal: 2, title: 'Allemande', metre: '4/4', bars: 18, density: 0.6259, equal_rate: 0.0556, curve: [0.535, 0.6607, 0.5424, 0.7, 0.5833, 0.5357, 0.6364, 0.8]}
+  - {catalog_number: '996', ordinal: 3, title: 'Courante', metre: '3/2', bars: 44, density: 0.8056, equal_rate: 0.2273, curve: [0.8571, 0.75, 0.8571, 0.7321, 0.8571, 0.619, 1.0, 0.6667]}
+  - {catalog_number: '996', ordinal: 5, title: 'Bourree', metre: '4/4', bars: 49, density: 0.6667, equal_rate: 0.102, curve: [0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.8]}
+  - {catalog_number: '996', ordinal: 6, title: 'Gigue', metre: '12/8', bars: 40, density: 0.8708, equal_rate: 0.05, curve: [0.8667, 0.8889, 0.8667, 0.8889, 0.875, 0.6667, 0.875, 0.6667]}
+  - {catalog_number: '997', ordinal: 1, title: 'Prelude', metre: '4/4', bars: 55, density: 0.2857, equal_rate: 0.0, curve: [0.2857, 0.2857, 0.2857, 0.2857, 0.4286, 0.25, 0.25, 0.3333]}
+  - {catalog_number: '997', ordinal: 3, title: 'Sarabande', metre: '3/4', bars: 32, density: 0.3333, equal_rate: 0.0312, curve: [0.3125, 0.275, 0.2917, 0.3333, 0.4018, 0.6167, 0.4773, 0.4167]}
+  - {catalog_number: '997', ordinal: 4, title: 'Gigue', metre: '6/8', bars: 64, density: 0.5, equal_rate: 0.25, curve: [0.5, 0.875, 0.5, 0.875, 0.5, 0.5, 0.5, 0.75]}
+  - {catalog_number: '997', ordinal: 5, title: 'Double', metre: '6/8', bars: 62, density: 0.1667, equal_rate: 0.0, curve: [0.1667, 0.1667, 0.1667, 0.1667, 0.3333, 0.1818, 0.2333, 0.1667]}
+  - {catalog_number: '998', ordinal: 3, title: 'Allegro', metre: '3/8', bars: 128, density: 0.3333, equal_rate: 0.0312, curve: [0.5, 0.3333, 0.5, 0.3333, 0.3667, 0.3333, 0.3333, 0.5]}
+  - {catalog_number: '999', ordinal: 1, title: '', metre: '3/4', bars: 43, density: 0.3333, equal_rate: 0.0, curve: [0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333, 0.3333]}
 metre_profiles:
   '3/4': {slots: 12, bars: 4266, rates: [0.8586, 0.1414, 0.4447, 0.181, 0.7321, 0.1219, 0.4198, 0.1294, 0.7187, 0.1362, 0.4196, 0.1601]}
   '4/4': {slots: 16, bars: 3185, rates: [0.8684, 0.1303, 0.4301, 0.1874, 0.7083, 0.129, 0.4744, 0.1595, 0.7532, 0.1328, 0.417, 0.1721, 0.7055, 0.141, 0.454, 0.1714]}

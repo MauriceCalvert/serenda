@@ -276,8 +276,11 @@ are clean.
 
 ## 6. Producing the `.brief` outside `--publish`
 
-Only `--publish` writes a `.brief`. For an audition, resolve the brief exactly as
-the driver does and dump it with `publisher.brief_dump.dump_brief`. Copy-paste
+A plain compose **does** write a `.brief` beside the `.note` -- §1's table is
+correct and this section's old "only `--publish` writes a `.brief`" was wrong
+(verified 2026-08-15: a plain `--out` compose emitted one). Use the recipe below
+only to resolve a brief WITHOUT composing -- to inspect what a genre/seed would
+produce, or to rebuild a `.brief` missing from a delivery folder. Copy-paste
 recipe (run from the worktree root; adjust genre/key/seed/bars):
 
 ```bash

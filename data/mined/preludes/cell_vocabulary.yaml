@@ -35,7 +35,7 @@ cells:
   - source: {catalog_number: '818a', ordinal: 1, title: 'Prelude', mode: minor, metre: '2/2'}
     evidence: {bars: 12, coverage: 0.207, anchor_degrees: {1: 3, 3: 2, 4: 1, 5: 2, 6: 2, 7: 2}}
     intervals: [1, 1, 1, 1, 1, 1, 1, -7]
-    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/4, 1/4]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/4, 5/16]
   - source: {catalog_number: '823', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/8'}
     evidence: {bars: 18, coverage: 0.316, anchor_degrees: {1: 6, 5: 12}}
     intervals: [7, -1]
@@ -46,12 +46,12 @@ cells:
     durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
   - source: {catalog_number: '846', ordinal: 1, title: 'Notebook A. M. Bach (1725) No. 29 Prelude (short version of WTC I No. 1/1)', mode: major, metre: '4/4'}
     evidence: {bars: 32, coverage: 0.914, anchor_degrees: {1: 1, 2: 4, 3: 3, 4: 1, 5: 14, 6: 8, 7: 1}}
-    intervals: [2, 3, -5, 2, 3, -5, 2, 3, -5, 2, 3]
-    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 3/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+    intervals: [2, 3, -5, 2, 3]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 3/16]
   - source: {catalog_number: '846a', ordinal: 1, title: '28.Prelude in C, BWV846a (alt. version of Prelude from WTC, Book 1, No.1)', mode: major, metre: '4/4'}
     evidence: {bars: 32, coverage: 0.914, anchor_degrees: {1: 1, 2: 4, 3: 3, 4: 1, 5: 14, 6: 8, 7: 1}}
-    intervals: [2, 3, -5, 2, 3, -5, 2, 3, -5, 2, 3]
-    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 3/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+    intervals: [2, 3, -5, 2, 3]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 3/16]
   - source: {catalog_number: '847', ordinal: 1, title: 'Prelude', mode: minor, metre: '4/4'}
     evidence: {bars: 19, coverage: 0.487, anchor_degrees: {1: 4, 2: 2, 3: 3, 4: 4, 6: 3, 7: 3}}
     intervals: [-3, -1, 1, -2, 2, -1, 1]
@@ -89,9 +89,9 @@ cells:
     intervals: [3, -1]
     durations: [1/4, 1/2, 1/4]
   - source: {catalog_number: '872', ordinal: 1, title: 'Prelude', mode: major, metre: '4/4'}
-    evidence: {bars: 24, coverage: 0.706, anchor_degrees: {1: 3, 2: 4, 3: 5, 4: 4, 5: 2, 6: 5, 7: 1}}
+    evidence: {bars: 22, coverage: 0.647, anchor_degrees: {1: 3, 2: 4, 3: 4, 4: 4, 5: 2, 6: 5}}
     intervals: [2, 2, -4, 3, 2]
-    durations: [1/16, 1/16, 3/8, 1/16, 1/16, 5/16]
+    durations: [1/16, 1/16, 3/8, 1/16, 1/16, 3/8]
   - source: {catalog_number: '875', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/4'}
     evidence: {bars: 15, coverage: 0.246, anchor_degrees: {1: 6, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 4}}
     intervals: [4, -4, 4, -4, 4]
@@ -99,7 +99,7 @@ cells:
   - source: {catalog_number: '876', ordinal: 1, title: 'Prelude', mode: major, metre: '9/8'}
     evidence: {bars: 8, coverage: 0.113, anchor_degrees: {1: 3, 5: 5}}
     intervals: [-1, 1, -3, -2, -2]
-    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 3/8]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/2]
   - source: {catalog_number: '877', ordinal: 1, title: 'Prelude', mode: minor, metre: '4/4'}
     evidence: {bars: 10, coverage: 0.278, anchor_degrees: {1: 4, 3: 2, 5: 3, 7: 1}}
     intervals: [2, -1, 2, -1, 2, -1, 2, -1, 3, -1, -1, -1, -1, -1, -1]
@@ -141,9 +141,9 @@ cells:
     intervals: [7, 1, -7]
     durations: [1/8, 1/8, 1/8, 1/8]
   - source: {catalog_number: '922', ordinal: 1, title: '', mode: minor, metre: '4/4'}
-    evidence: {bars: 22, coverage: 0.208, anchor_degrees: {1: 2, 2: 1, 3: 2, 4: 7, 5: 4, 6: 4, 7: 2}}
-    intervals: [-7, 7, -7, 7, -7, 7, -7]
-    durations: [1/16, 3/16, 1/16, 3/16, 1/16, 3/16, 1/16, 1/8]
+    evidence: {bars: 19, coverage: 0.179, anchor_degrees: {1: 2, 2: 1, 3: 2, 4: 6, 5: 2, 6: 4, 7: 2}}
+    intervals: [-7, 7, -7]
+    durations: [1/16, 3/16, 1/16, 3/16]
   - source: {catalog_number: '923', ordinal: 1, title: '', mode: minor, metre: '4/4'}
     evidence: {bars: 25, coverage: 0.51, anchor_degrees: {1: 5, 2: 2, 3: 3, 4: 1, 5: 4, 6: 3, 7: 7}}
     intervals: [4, -2, 4, 3, 4, -2, 4, -15, 4, -2, 4, 3, 4, -2, 4, -15, 5, -3, 3, 4, 3, -3, 5, -14, 5, -3, 3, 4, 3, -3, 5]
@@ -151,7 +151,7 @@ cells:
   - source: {catalog_number: '924a', ordinal: 1, title: '', mode: major, metre: '4/4'}
     evidence: {bars: 9, coverage: 0.643, anchor_degrees: {1: 1, 2: 2, 3: 1, 4: 1, 5: 2, 6: 1, 7: 1}}
     intervals: [4, 2, -6, 1, 4, -6, 2, 4, -6, 2, 3]
-    durations: [1/16, 1/16, 1/8, 1/16, 1/16, 1/8, 1/16, 1/16, 1/8, 1/16, 1/16, 1/16]
+    durations: [1/16, 1/16, 1/8, 1/16, 1/16, 1/8, 1/16, 1/16, 1/8, 1/16, 1/16, 1/8]
   - source: {catalog_number: '926', ordinal: 1, title: '', mode: minor, metre: '3/4'}
     evidence: {bars: 15, coverage: 0.312, anchor_degrees: {1: 3, 2: 1, 4: 2, 5: 7, 6: 1, 7: 1}}
     intervals: [7, -7]

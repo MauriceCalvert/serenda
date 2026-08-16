@@ -1,81 +1,114 @@
 composer: motion_preludes
-pieces: 3
+pieces: 7
 marginals:
   melody:
     tonal:
-      leap: 56
-      skip_down: 9
-      skip_up: 4
-      repeat: 2
+      leap: 132
+      repeat: 3
+      skip_up: 7
+      skip_down: 20
+      neighbour: 2
       scale_down: 1
     rhythm:
-      run: 65
-      dotted: 5
+      run: 155
+      dotted: 8
       sustain: 2
   bass:
     tonal:
-      leap: 62
-      skip_down: 4
+      repeat: 3
+      leap: 145
+      skip_up: 9
+      skip_down: 9
+      neighbour: 2
       scale_down: 1
-      skip_up: 1
+      scale_up: 1
     rhythm:
-      run: 61
+      run: 161
+      other: 1
       dotted: 7
+      sustain: 1
 succession:
   melody:
     tonal:
       leap:
-        leap: 49
-        skip_down: 3
-        skip_up: 1
+        leap: 111
+        repeat: 2
+        skip_up: 3
+        skip_down: 9
+        neighbour: 1
         scale_down: 1
-        repeat: 1
-      skip_down:
-        leap: 2
-        skip_up: 2
-        skip_down: 4
-        repeat: 1
-      skip_up:
-        skip_down: 2
-        leap: 1
+      repeat:
         skip_up: 1
+      skip_up:
+        leap: 4
+        skip_down: 2
+        skip_up: 1
+      skip_down:
+        leap: 8
+        skip_up: 2
+        skip_down: 8
+        repeat: 1
+        neighbour: 1
+      neighbour:
+        leap: 2
       scale_down:
         leap: 1
     rhythm:
       run:
-        run: 61
-        dotted: 1
+        run: 145
+        dotted: 3
         sustain: 2
       dotted:
-        dotted: 4
-        run: 1
+        dotted: 5
+        run: 3
   bass:
     tonal:
+      repeat:
+        repeat: 1
+        leap: 1
+        skip_down: 1
       leap:
-        leap: 54
-        skip_down: 3
+        leap: 120
+        skip_up: 7
+        skip_down: 7
+        neighbour: 1
         scale_down: 1
-        skip_up: 1
+        repeat: 1
+        scale_up: 1
+      skip_up:
+        skip_up: 2
+        leap: 7
       skip_down:
-        leap: 4
+        leap: 8
+        neighbour: 1
+      neighbour:
+        leap: 2
       scale_down:
         skip_down: 1
-      skip_up:
+      scale_up:
         leap: 1
     rhythm:
       run:
-        run: 56
+        run: 150
+        other: 1
         dotted: 4
+        sustain: 1
+      other:
+        run: 1
       dotted:
         run: 2
         dotted: 3
+      sustain:
+        run: 1
 conversation:
   run:
-    run: 58
+    run: 146
+    other: 1
     dotted: 5
+    sustain: 1
   dotted:
     dotted: 2
-    run: 3
+    run: 6
 imitation:
-  degree: 0.9206349206349206
-  bass_sustain: 0.0
+  degree: 0.954248366013072
+  bass_sustain: 0.0058823529411764705

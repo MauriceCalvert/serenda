@@ -639,6 +639,16 @@ subject — so repointing both paths would have implemented the ruling's *genera
 than the ruling. An unknown value throws naming both legal ones; falling through to a default is
 how a path silently keeps a stale source through a rescope.
 
+**`cell_kind` is the second, separate axis (2026-08-15).** `cell_source` says WHERE the cell comes
+from; `cell_kind` says WHICH CONTRACT the generator is called under — `subject` (the fugal head:
+kopfmotiv-zone rhythm geometry, the tunable's mandatory characteristic leap) or `figure` (a
+motion-prelude cell: sized by TILING so its statement divides the bar, and requiring no leap). Two
+fields rather than one because the prelude moved back onto the generator, so BOTH device_schedule
+genres now generate and `cell_source` no longer discriminates them. The contract itself is
+`subject_generator.spun_cell.SubjectCellRequest`, whose two preset builders are the only place a
+kopfmotiv admission parameter is chosen; see `prelude_subject_spine.md`, "What landed". Default
+`subject`, so a genre that says nothing — the invention included — is byte-identical.
+
 **The vocabulary** is mined by engine **phase 12** (`analysis.device.extract_cell_vocab`) into
 `data/mined/<slice>/cell_vocabulary.yaml`, promoted beside the slice's schedule grammar as
 `<schedule_type>_cells.yaml`. One cell per source movement: the modal bar-figure it demonstrably

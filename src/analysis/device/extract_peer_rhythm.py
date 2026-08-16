@@ -7,7 +7,8 @@ drawn grammar needs (peer_rhythm_grammar.md section 3):
 
   * a **density population** -- one value per movement, the median over its two-voice bars of the
     PEER-to-FIGURE onset-count ratio. Bach's two voices do not run at equal density: per-piece
-    median ~0.60, p10..p90 0.35..0.83 -- drawn per piece, never the authored 1.0.
+    median ~0.60, p10..p90 0.35..0.83 -- drawn per piece, never the authored 1.0. Each row also
+    carries that ratio's position CURVE (`peer_density_curve`), the shape the median discards.
   * a **per-metre weight profile** -- for each metre stated in enough bars, the rate at which the
     peer ATTACKS each bar-relative 16th slot (4/4: downbeat ~0.86, other beats ~0.72, 8th
     off-beats ~0.47, 16th off-beats ~0.19). The peer reinforces the metre's pulse.
@@ -17,7 +18,8 @@ with the FEWER distinct onsets (ties by actuator id). DENSITY is metre-blind (a 
 movement still contributes one), but the PROFILE is pooled only over metre-stable movements.
 
 Pure core over plain rows (`mine_peer_rhythm`); the thin DB reader and the YAML emitter live in
-`extract_peer_rhythm_io`, the records in `peer_rhythm_types` (three modules for the M008 cap).
+`extract_peer_rhythm_io`, the records in `peer_rhythm_types`, and the density floor + position
+curve in `peer_density_curve` (four modules for the M008 cap).
 Movements are excluded loud-and-counted, never silently.
 """
 from __future__ import annotations
@@ -26,6 +28,7 @@ import statistics
 from collections import Counter
 from fractions import Fraction
 
+from analysis.device.peer_density_curve import MIN_TWO_VOICE_BARS, density_curve
 from analysis.device.peer_rhythm_types import (
     MetreProfile, MovementDensity, NoteRow, PeerRhythm,
 )
@@ -34,11 +37,6 @@ from analysis.device.peer_rhythm_types import (
 # bar-relative SIXTEENTH it attacks. A 4/4 bar is 16 slots; the peer's corpus onsets do not
 # subdivide below the 16th, so a finer grid would only lengthen the profile with empty slots.
 _SLOT: Fraction = Fraction(1, 16)
-
-# Admission floor for the DENSITY population: a movement must sound BOTH voices together in at
-# least this many bars for its per-piece onset ratio to be a rate rather than an accident. It
-# is the engine's own minimum piece length (`extract_cell_vocab._MIN_CELL_BARS`).
-_MIN_TWO_VOICE_BARS: int = 8
 
 # Admission floor for a METRE PROFILE: a per-slot attack rate is a binomial proportion whose
 # standard error stays under ~0.05 once the metre has ~100 bars, an order below the 0.2-wide
@@ -120,13 +118,13 @@ def _mine_movement(
             if stable else None
         if got is not None:
             slot_sets.append(got)
-    if len(ratios) < _MIN_TWO_VOICE_BARS:
-        return None, f"fewer than {_MIN_TWO_VOICE_BARS} two-voice bars", None, []
+    if len(ratios) < MIN_TWO_VOICE_BARS:
+        return None, f"fewer than {MIN_TWO_VOICE_BARS} two-voice bars", None, []
     row = MovementDensity(
         catalog_number=str(meta["catalog_number"]), ordinal=int(meta["ordinal"]),
         title=str(meta["title"]), metre="mixed" if not stable else f"{int(num)}/{int(den)}",
         two_voice_bars=len(ratios), density=round(statistics.median(ratios), 4),
-        equal_rate=round(equal_bars / len(ratios), 4))
+        equal_rate=round(equal_bars / len(ratios), 4), curve=density_curve(ratios))
     return row, None, ((int(num), int(den)) if stable else None), slot_sets
 
 

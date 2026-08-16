@@ -15,7 +15,7 @@ import argparse
 from pathlib import Path
 from typing import NamedTuple
 
-from brief.vector_resolver import Legality
+from brief.legality_matrix import Legality
 from driver_scoring import GENRES_DIR
 
 # The one Form that is a container of movements rather than a surface: it has no

@@ -1,0 +1,115 @@
+# Device-schedule grammar mined from the slice 'motion_preludes'.
+# FULL-EMPIRICAL mined bigram counts (incl START/END). ONE executor consumes this.
+# start/transitions = raw counts; the walk normalises each row at sample time.
+#
+# The SLICE is the category. This file used to be one of five prelude TYPES assigned by
+# an if-chain over device presence -- `imitative` meant 'contains D.imitate' and nothing
+# more, `figural` was the else-branch, and a piece carrying both D.imitate and D.solo
+# took the first label the cascade tested. Five buckets over Bach is nonsense, and the
+# names collided across genres: a slice of inventions overwrote a slice of preludes,
+# same filename, different music, no record of which. The operator ruled it away
+# (2026-08-02). Sub-families are DISCOVERED, with evidence, by the analysis workflows.
+meta:
+  type: motion_preludes
+  slice: motion_preludes
+  genre: prelude
+  n_pieces: 20
+  modes: {major: 13, minor: 7}
+  corpus:
+    schema: canonical
+    db_label: canonical.db
+    derivations: [decorate@2.0.0@2026-08-03T17:58:17, load@2.0.0@2026-08-03T17:58:17, pin@2.0.0@2026-08-03T17:58:17, quantise@2.0.0@2026-08-03T17:58:17, select@2.0.0@2026-08-03T17:58:17]
+schedule:
+  R: 0.90          # length knob (repeatability), operator-tuneable
+  start: {D.trade: 16, D.pedal: 4}
+  transitions:
+    D.close: {END: 19, D.solo: 1}
+    D.imitate: {D.sequence.down: 3, D.close: 1, D.modulate: 1, D.sequence.up: 1}
+    D.modulate: {D.sequence.up: 3, D.sequence.down: 2, D.close: 1}
+    D.pedal: {D.trade: 3, D.sequence.down: 2, D.close: 1}
+    D.sequence.down: {D.close: 6, D.sequence.up: 4, D.modulate: 3, D.solo: 1}
+    D.sequence.up: {D.close: 6, D.pedal: 2, D.imitate: 1, D.modulate: 1, D.solo: 1}
+    D.solo: {D.close: 2, END: 1}
+    D.trade: {D.sequence.down: 7, D.imitate: 5, D.close: 3, D.sequence.up: 3, D.modulate: 1}
+# span_bars -- how long each device RUNS, measured on this slice (extract_span_bars).
+# It OVERRIDES base_recipes.yaml for this slice only: those eight numbers are authored,
+# shared with every other device-schedule genre, and re-sizing them from one slice's
+# measurement would repeat the classifier's collision in a different column. A device
+# absent below is one this pass declined to mine, and keeps its authored base recipe.
+#   D.modulate          2   median of  7 episode runs (2..2 bars)
+#   D.pedal             2   median of 13 episode runs (2..12 bars)
+#   D.sequence.down     3   median of 17 episode runs (3..7 bars)
+#   D.sequence.up       3   median of 11 episode runs (3..4 bars)
+#   D.solo              2   median of  5 episode runs (1..6 bars)
+#   D.trade            15   GROUND: median residual over 20/20 member paths (3..29 bars)
+#   D.close             -   NOT MINED: its detector reports a point, not a duration (all 20 runs are 1..2 bars by construction) -- base_recipes stands
+#   D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 10 runs are 1..1 bars by construction) -- base_recipes stands
+  span_bars: {D.trade: 15, D.sequence.down: 3, D.sequence.up: 3, D.modulate: 2, D.pedal: 2, D.solo: 2}
+# members[] -- each piece's device PATH, for the lambda fidelity dial
+# (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).
+members:
+  - {piece_id: 802, mode: major, bars: 15, path: [D.trade, D.close]}
+  - {piece_id: 804, mode: minor, bars: 27, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1076, mode: major, bars: 18, path: [D.trade, D.sequence.up, D.modulate, D.sequence.down, D.close]}
+  - {piece_id: 1088, mode: major, bars: 19, path: [D.pedal, D.trade, D.sequence.down, D.close, D.solo]}
+  - {piece_id: 1091, mode: minor, bars: 19, path: [D.pedal, D.trade, D.imitate, D.sequence.down, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 1097, mode: minor, bars: 29, path: [D.trade, D.imitate, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 1103, mode: minor, bars: 39, path: [D.trade, D.sequence.down, D.sequence.up, D.solo, D.close]}
+  - {piece_id: 1106, mode: minor, bars: 28, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.pedal, D.close]}
+  - {piece_id: 1109, mode: major, bars: 20, path: [D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1115, mode: major, bars: 19, path: [D.trade, D.close]}
+  - {piece_id: 1130, mode: minor, bars: 26, path: [D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1169, mode: major, bars: 33, path: [D.trade, D.sequence.down, D.sequence.up, D.imitate, D.close]}
+  - {piece_id: 1436, mode: major, bars: 18, path: [D.trade, D.imitate, D.sequence.up, D.close]}
+  - {piece_id: 1525, mode: major, bars: 35, path: [D.pedal, D.sequence.down, D.close]}
+  - {piece_id: 1533, mode: major, bars: 35, path: [D.trade, D.sequence.up, D.pedal, D.sequence.down, D.solo, D.close]}
+  - {piece_id: 1575, mode: minor, bars: 28, path: [D.trade, D.sequence.down, D.modulate, D.close]}
+  - {piece_id: 1577, mode: major, bars: 34, path: [D.pedal, D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1634, mode: major, bars: 16, path: [D.trade, D.sequence.down, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 1683, mode: major, bars: 18, path: [D.trade, D.close]}
+  - {piece_id: 1695, mode: major, bars: 20, path: [D.trade, D.modulate, D.sequence.down, D.close]}
+
+# Figure overlay (mined phase 11, data/mined/motion_preludes/figure_recipes.yaml). Embedded so
+# overlay_path() returns THIS grammar's own figures rather than falling back to the shared
+# preludes figure_recipes.yaml, which is attributed to slice 'preludes' and the #0292 gate
+# rightly refuses for schedule_type 'motion_preludes'. Same convention as inventions.yaml.
+figures:
+  F.arpeggio:
+    realize: broken_chord
+    n: {cells: 197, pieces: 19, runs: 218, notes: 921, maj: 13, min: 6}
+    currency: {16: 63, 8: 34, 32: 3}
+    evidence: {chordtone_pct: 100, classifier_diagnostics: {'contour': {'arch': 55, 'up': 34, 'down': 11}, 'notes_per_run': [3, 4]}}
+  F.hold:
+    realize: hold
+    n: {cells: 497, pieces: 20, runs: 578, notes: 880, maj: 13, min: 7}
+    evidence: {chordtone_pct: 85, classifier_diagnostics: {'notes_per_run': [1, 2]}, currency_censored: {4: 72, 2: 24, 1: 4}}
+  F.osc_axis:
+    realize: oscillate
+    n: {cells: 215, pieces: 20, runs: 258, notes: 1479, maj: 13, min: 7}
+    currency: {16: 54, 8: 31, 32: 15}
+    evidence: {chordtone_pct: 77, classifier_diagnostics: {'axis_interval': {3: 45, 4: 27, 5: 18, 9: 10}, 'notes_per_run': [3, 7]}}
+  F.scale:
+    realize: scale
+    n: {cells: 342, pieces: 20, runs: 465, notes: 1713, maj: 13, min: 7}
+    currency: {16: 71, 8: 20, 32: 9}
+    evidence: {chordtone_pct: 48, classifier_diagnostics: {'direction': {'down': 52, 'up': 48}, 'notes_per_run': [3, 4]}}
+  F.subject:
+    realize: state_subject
+    n: {cells: 0, pieces: 0, runs: 0, notes: 0, maj: 0, min: 0}
+    provenance: insufficient_n
+  F.suspension:
+    realize: suspend
+    n: {cells: 27, pieces: 8, runs: 29, notes: 29, maj: 5, min: 3}
+    evidence: {chordtone_pct: 31, classifier_diagnostics: {}, currency_censored: {8: 83, 4: 17}}
+  F.trill:
+    realize: oscillate
+    n: {cells: 252, pieces: 17, runs: 278, notes: 1785, maj: 10, min: 7}
+    evidence: {chordtone_pct: 62, classifier_diagnostics: {'axis_interval': {2: 48, 1: 41, 0: 11}, 'notes_per_run': [1, 8]}, currency_censored: {16: 77, 8: 18, 32: 3, 64: 2}}
+  V.neighbour:
+    realize: oscillate
+    n: {cells: 320, pieces: 18, runs: 430, notes: 1224, maj: 11, min: 7}
+    evidence: {chordtone_pct: 52, classifier_diagnostics: {'axis_interval': {2: 60, 1: 40}, 'notes_per_run': [3, 3]}, currency_censored: {16: 76, 8: 15, 32: 9}}
+  V.turn:
+    realize: oscillate
+    n: {cells: 44, pieces: 10, runs: 46, notes: 223, maj: 7, min: 3}
+    evidence: {chordtone_pct: 52, classifier_diagnostics: {'axis_interval': {2: 100}, 'notes_per_run': [5, 5]}, currency_censored: {8: 42, 16: 40, 32: 18}}

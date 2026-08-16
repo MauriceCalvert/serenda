@@ -6,9 +6,10 @@ This module is the other half of the develop/state pair: each successive stateme
 one diatonic step from the last, so the mined motif TRAVELS -- the fortspinnung ``follow``
 device (the BWV 779 sequence) in diatonic-position space.
 
-Two further things belong to marching and to nothing else: the agogic LEAN on each
-statement's last note (so a develop span carries a rhythmic profile instead of a solid-16th
-ribbon), and the whole-octave wrap that keeps a travelling anchor born in compass (L003).
+One further thing belongs to marching and to nothing else: the whole-octave wrap that keeps a
+travelling anchor born in compass (L003). The agogic LEAN that used to sit beside it is gone
+(see the note below); a develop statement now runs at the drawn cell's own rhythm, and the
+figure breathes on the planner's DRAWN relief schedule instead.
 
 Determinism (A005): integer arithmetic over the drawn cell; no RNG.
 """
@@ -21,18 +22,32 @@ from realizer.spun_cell import RawNote, _cell_positions, _statement_notes
 
 # Each rosalia restatement steps one diatonic degree in the develop direction (a 2nd).
 _ROSALIA_STEP: dict[str, int] = {"descend": -1, "ascend": 1}
-_ARTIC_LAST: Fraction = Fraction(1, 8)   # the develop motif LEANS on its last note (an 8th)
 # Whole-octave wraps the marching anchor may take to stay born-in-compass -- a small bound; a
 # compass too narrow for the cell at all is a config error the exit guard then names (L003).
 _MAX_OCTAVE_WRAPS: int = 4
 
-
-def _articulated(durations: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
-    """The motif's rhythm with an agogic LEAN on its final note (at least an 8th), so a develop
-    rosalia ARTICULATES each restatement instead of running solid 16ths -- a developed rhythm
-    (a treatment), not the mined contour changed. A no-op if the last note is already long."""
-    assert durations, "cannot articulate an empty rhythm"
-    return durations[:-1] + (max(durations[-1], _ARTIC_LAST),)
+# `_articulated` lived here: it lengthened each statement's LAST note to at least
+# `_ARTIC_LAST = 1/8` -- "the develop motif LEANS on its last note" -- so a develop span would
+# carry a rhythmic profile instead of a solid-16th ribbon. DELETED, not re-valued, for three
+# reasons that all point the same way.
+#
+# 1. It is a HARDCODED MUSICAL PARAMETER (operator ruling: a literal encoding a rhythm decision
+#    is a template, not grammar). No corpus stands behind 1/8; it is not in the L029 registry,
+#    so the lawcheck never saw it.
+# 2. It is a SECOND, UNDRAWN relief mechanism running beside the drawn one. `bar_rhythm_cell`
+#    (spun_elaboration) already breathes the figure on the planner's DRAWN relief schedule --
+#    corpus-measured at 5.14% pooled / 2.4% median of bars. This fired on every statement of
+#    every develop bar: the same idea at a 100% rate with no measurement.
+# 3. It BROKE the tiling. A 4x1/16 statement became 5/16, which does not divide a 4/4 bar, so a
+#    develop bar laid statements at 0, 5/16, 10/16, 15/16 plus a one-note stub before the
+#    barline -- an accent pattern contradicting the metre in every bar, and on the majority of
+#    bars (seed 1000's D.trade block develops 12 bars of 15). The figure now tiles at the drawn
+#    cell's own rhythm, and `subject_generator.spun_cell.figure_cell_request` guarantees that
+#    rhythm divides the bar.
+#
+# What the lean was reaching for -- a develop span that is not a uniform ribbon -- is the drawn
+# relief schedule's job, and rhythmic variety across the piece is development's, not a
+# per-statement treatment's.
 
 
 def _in_compass_anchor(
@@ -62,12 +77,12 @@ def _spin_bar_rosalia(
     """Tile the cell across [bar_start, bar_end) as a diatonic SEQUENCE -- a rosalia. Each
     successive statement opens one diatonic *step* from the last (-1 = down, +1 = up), so the
     mined motif MARCHES instead of rotating root/third/fifth in place: the fortspinnung ``follow``
-    device (the BWV 779 sequence) in diatonic-position space. Each statement is ARTICULATED (an
-    agogic lean on its last note) so the develop spans carry a rhythmic profile, not a
-    solid-16th ribbon. The anchor re-seats to *start_anchor* at each bar (this bar's chord seat)
-    and octave-wraps to stay in compass, so the directed gesture stays within the bar's harmony
-    and its instrument."""
-    durs: tuple[Fraction, ...] = _articulated(cell.durations)
+    device (the BWV 779 sequence) in diatonic-position space. Each statement keeps the drawn
+    cell's OWN rhythm (the agogic lean is deleted -- see the note above the step table), so a
+    statement that divides the bar still divides it here. The anchor re-seats to *start_anchor*
+    at each bar (this bar's chord seat) and octave-wraps to stay in compass, so the directed
+    gesture stays within the bar's harmony and its instrument."""
+    durs: tuple[Fraction, ...] = cell.durations
     cell_span: Fraction = sum(durs, Fraction(0))
     assert cell_span > 0, f"spun cell has non-positive total duration {cell_span}"
     notes: list[RawNote] = []

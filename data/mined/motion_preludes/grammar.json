@@ -1,46 +1,139 @@
 {
  "chronology": {
-  "F.arpeggio": 0.1702798663324979,
-  "F.hold": 0.4656746031746032,
-  "F.osc_axis": 0.04311821219715956,
-  "F.scale": 0.08973475355054301,
-  "V.neighbour": 0.14753550543024227,
-  "D.close": 0.9868421052631579,
-  "D.trade": 0.04311821219715956,
-  "D.sequence.down": 0.5992794486215539
+  "F.arpeggio": 0.21370238300790967,
+  "F.hold": 0.24573164952562038,
+  "F.osc_axis": 0.23772809777240225,
+  "F.scale": 0.1986852221541156,
+  "D.close": 0.9926065162907267,
+  "D.trade": 0.05285041144932814,
+  "F.suspension": 0.5379279068894207,
+  "F.trill": 0.19371023256841116,
+  "V.neighbour": 0.18240937680474234,
+  "V.turn": 0.43623946973792177,
+  "D.imitate": 0.25698065406171877,
+  "D.sequence.down": 0.37731669406813145,
+  "D.sequence.up": 0.5016736113770431,
+  "D.modulate": 0.5111666258558273,
+  "D.pedal": 0.22006486805248415
  },
  "hierarchy": {
-  "contain_pct": 100,
+  "contain_pct": 99,
   "payload": {
-   "D.trade": [
+   "D.close": [
+    [
+     "F.hold",
+     19
+    ],
+    [
+     "V.neighbour",
+     9
+    ],
     [
      "F.arpeggio",
-     4
+     7
+    ],
+    [
+     "F.scale",
+     6
     ],
     [
      "F.osc_axis",
      4
-    ],
-    [
-     "F.scale",
-     4
-    ],
-    [
-     "V.neighbour",
-     4
-    ],
-    [
-     "F.hold",
-     3
     ],
     [
      "F.trill",
      3
     ]
    ],
+   "D.trade": [
+    [
+     "F.scale",
+     19
+    ],
+    [
+     "V.neighbour",
+     18
+    ],
+    [
+     "F.arpeggio",
+     17
+    ],
+    [
+     "F.hold",
+     17
+    ],
+    [
+     "F.osc_axis",
+     17
+    ],
+    [
+     "F.trill",
+     17
+    ]
+   ],
    "D.sequence.down": [
     [
      "F.arpeggio",
+     11
+    ],
+    [
+     "F.scale",
+     10
+    ],
+    [
+     "F.hold",
+     9
+    ],
+    [
+     "V.neighbour",
+     9
+    ],
+    [
+     "F.trill",
+     8
+    ],
+    [
+     "F.osc_axis",
+     8
+    ]
+   ],
+   "D.sequence.up": [
+    [
+     "V.neighbour",
+     10
+    ],
+    [
+     "F.scale",
+     9
+    ],
+    [
+     "F.hold",
+     8
+    ],
+    [
+     "F.osc_axis",
+     8
+    ],
+    [
+     "F.arpeggio",
+     6
+    ],
+    [
+     "F.trill",
+     5
+    ]
+   ],
+   "D.modulate": [
+    [
+     "V.neighbour",
+     6
+    ],
+    [
+     "F.arpeggio",
+     5
+    ],
+    [
+     "F.osc_axis",
      4
     ],
     [
@@ -48,147 +141,89 @@
      4
     ],
     [
+     "F.hold",
+     4
+    ],
+    [
+     "F.trill",
+     4
+    ]
+   ],
+   "D.pedal": [
+    [
+     "F.osc_axis",
+     6
+    ],
+    [
+     "F.hold",
+     4
+    ],
+    [
+     "F.scale",
+     4
+    ],
+    [
+     "V.neighbour",
+     4
+    ],
+    [
+     "F.trill",
+     3
+    ],
+    [
+     "F.arpeggio",
+     3
+    ]
+   ],
+   "D.imitate": [
+    [
+     "F.hold",
+     5
+    ],
+    [
+     "F.trill",
+     5
+    ],
+    [
+     "V.neighbour",
+     4
+    ],
+    [
      "F.osc_axis",
      3
     ],
     [
-     "V.neighbour",
+     "F.scale",
      3
-    ],
-    [
-     "F.hold",
-     2
     ],
     [
      "V.turn",
      1
     ]
    ],
-   "D.close": [
-    [
-     "F.hold",
-     4
-    ],
-    [
-     "F.arpeggio",
-     2
-    ],
-    [
-     "F.osc_axis",
-     1
-    ],
-    [
-     "F.scale",
-     1
-    ],
-    [
-     "F.trill",
-     1
-    ],
-    [
-     "V.neighbour",
-     1
-    ]
-   ],
-   "D.sequence.up": [
-    [
-     "F.osc_axis",
-     3
-    ],
-    [
-     "F.scale",
-     3
-    ],
-    [
-     "V.neighbour",
-     3
-    ],
-    [
-     "F.arpeggio",
-     2
-    ],
-    [
-     "F.hold",
-     2
-    ],
-    [
-     "F.trill",
-     1
-    ]
-   ],
-   "D.pedal": [
-    [
-     "F.osc_axis",
-     3
-    ],
-    [
-     "F.scale",
-     2
-    ],
-    [
-     "V.neighbour",
-     2
-    ],
-    [
-     "F.hold",
-     1
-    ],
-    [
-     "F.trill",
-     1
-    ],
-    [
-     "F.arpeggio",
-     1
-    ]
-   ],
    "D.solo": [
     [
      "F.hold",
+     3
+    ],
+    [
+     "F.arpeggio",
      2
     ],
     [
-     "F.arpeggio",
-     1
-    ],
-    [
      "F.scale",
-     1
-    ]
-   ],
-   "D.modulate": [
-    [
-     "F.arpeggio",
-     1
+     2
     ],
     [
      "F.osc_axis",
-     1
-    ],
-    [
-     "F.scale",
-     1
-    ],
-    [
-     "V.neighbour",
-     1
-    ]
-   ],
-   "D.imitate": [
-    [
-     "F.hold",
-     1
-    ],
-    [
-     "F.osc_axis",
-     1
-    ],
-    [
-     "F.scale",
      1
     ],
     [
      "F.trill",
+     1
+    ],
+    [
+     "V.neighbour",
      1
     ]
    ]
@@ -198,193 +233,389 @@
   "START": [
    [
     "D.trade",
-    0.75,
-    3
+    0.8,
+    16
    ],
    [
     "D.pedal",
-    0.25,
-    1
+    0.2,
+    4
    ]
   ],
   "D.trade": [
    [
-    "D.sequence.up",
-    0.5,
-    2
-   ],
-   [
     "D.sequence.down",
-    0.25,
-    1
+    0.37,
+    7
    ],
    [
     "D.imitate",
-    0.25,
-    1
-   ]
-  ],
-  "D.sequence.up": [
-   [
-    "D.pedal",
-    0.67,
-    2
+    0.26,
+    5
    ],
    [
-    "D.modulate",
-    0.33,
-    1
-   ]
-  ],
-  "D.modulate": [
-   [
-    "D.sequence.down",
-    1.0,
-    1
-   ]
-  ],
-  "D.sequence.down": [
-   [
     "D.close",
-    0.5,
-    2
+    0.16,
+    3
    ],
    [
     "D.sequence.up",
-    0.25,
-    1
+    0.16,
+    3
    ],
    [
-    "D.solo",
-    0.25,
+    "D.modulate",
+    0.05,
     1
    ]
   ],
   "D.close": [
    [
     "END",
-    0.75,
-    3
+    0.95,
+    19
    ],
    [
     "D.solo",
-    0.25,
-    1
-   ]
-  ],
-  "D.pedal": [
-   [
-    "D.trade",
-    0.33,
-    1
-   ],
-   [
-    "D.close",
-    0.33,
-    1
-   ],
-   [
-    "D.sequence.down",
-    0.33,
-    1
-   ]
-  ],
-  "D.solo": [
-   [
-    "END",
-    0.5,
-    1
-   ],
-   [
-    "D.close",
-    0.5,
+    0.05,
     1
    ]
   ],
   "D.imitate": [
    [
     "D.sequence.down",
-    1.0,
+    0.5,
+    3
+   ],
+   [
+    "D.modulate",
+    0.17,
+    1
+   ],
+   [
+    "D.close",
+    0.17,
+    1
+   ],
+   [
+    "D.sequence.up",
+    0.17,
+    1
+   ]
+  ],
+  "D.sequence.down": [
+   [
+    "D.close",
+    0.43,
+    6
+   ],
+   [
+    "D.sequence.up",
+    0.29,
+    4
+   ],
+   [
+    "D.modulate",
+    0.21,
+    3
+   ],
+   [
+    "D.solo",
+    0.07,
+    1
+   ]
+  ],
+  "D.sequence.up": [
+   [
+    "D.close",
+    0.55,
+    6
+   ],
+   [
+    "D.pedal",
+    0.18,
+    2
+   ],
+   [
+    "D.modulate",
+    0.09,
+    1
+   ],
+   [
+    "D.solo",
+    0.09,
+    1
+   ],
+   [
+    "D.imitate",
+    0.09,
+    1
+   ]
+  ],
+  "D.modulate": [
+   [
+    "D.sequence.up",
+    0.5,
+    3
+   ],
+   [
+    "D.sequence.down",
+    0.33,
+    2
+   ],
+   [
+    "D.close",
+    0.17,
+    1
+   ]
+  ],
+  "D.pedal": [
+   [
+    "D.trade",
+    0.5,
+    3
+   ],
+   [
+    "D.sequence.down",
+    0.33,
+    2
+   ],
+   [
+    "D.close",
+    0.17,
+    1
+   ]
+  ],
+  "D.solo": [
+   [
+    "D.close",
+    0.67,
+    2
+   ],
+   [
+    "END",
+    0.33,
     1
    ]
   ]
  },
  "figure_order": {
-  "D.trade": [
-   [
-    "F.osc_axis",
-    0.0,
-    4
-   ],
-   [
-    "F.scale",
-    0.05,
-    4
-   ],
-   [
-    "V.neighbour",
-    0.11,
-    4
-   ],
+  "D.close": [
    [
     "F.arpeggio",
-    0.14,
-    4
+    0.0,
+    3
    ],
    [
     "F.hold",
-    0.27,
+    0.33,
     3
+   ]
+  ],
+  "D.trade": [
+   [
+    "F.scale",
+    0.14,
+    19
+   ],
+   [
+    "V.neighbour",
+    0.15,
+    18
    ],
    [
     "F.trill",
-    0.53,
-    3
+    0.16,
+    17
+   ],
+   [
+    "F.osc_axis",
+    0.18,
+    19
+   ],
+   [
+    "F.hold",
+    0.19,
+    18
+   ],
+   [
+    "F.arpeggio",
+    0.2,
+    18
+   ],
+   [
+    "V.turn",
+    0.42,
+    10
+   ],
+   [
+    "F.suspension",
+    0.55,
+    8
    ]
   ],
   "D.sequence.down": [
    [
-    "F.osc_axis",
-    0.0,
-    3
+    "F.scale",
+    0.11,
+    11
    ],
    [
-    "F.scale",
-    0.0,
-    4
+    "F.osc_axis",
+    0.15,
+    9
+   ],
+   [
+    "F.trill",
+    0.17,
+    8
    ],
    [
     "V.neighbour",
-    0.22,
-    3
+    0.2,
+    9
+   ],
+   [
+    "F.hold",
+    0.32,
+    10
    ],
    [
     "F.arpeggio",
-    0.29,
+    0.32,
+    11
+   ],
+   [
+    "V.turn",
+    0.43,
     4
    ]
   ],
   "D.sequence.up": [
    [
-    "F.osc_axis",
-    0.0,
-    3
+    "F.hold",
+    0.06,
+    8
+   ],
+   [
+    "F.arpeggio",
+    0.17,
+    6
    ],
    [
     "V.neighbour",
-    0.0,
-    3
+    0.2,
+    10
    ],
    [
     "F.scale",
-    0.33,
-    3
+    0.22,
+    9
+   ],
+   [
+    "F.osc_axis",
+    0.25,
+    8
+   ],
+   [
+    "F.trill",
+    0.6,
+    5
+   ]
+  ],
+  "D.modulate": [
+   [
+    "V.neighbour",
+    0.0,
+    6
+   ],
+   [
+    "F.hold",
+    0.03,
+    4
+   ],
+   [
+    "F.scale",
+    0.25,
+    4
+   ],
+   [
+    "F.trill",
+    0.28,
+    4
+   ],
+   [
+    "F.osc_axis",
+    0.3,
+    4
+   ],
+   [
+    "F.arpeggio",
+    0.42,
+    5
    ]
   ],
   "D.pedal": [
    [
+    "F.hold",
+    0.01,
+    4
+   ],
+   [
+    "F.arpeggio",
+    0.1,
+    4
+   ],
+   [
+    "V.neighbour",
+    0.13,
+    4
+   ],
+   [
+    "F.trill",
+    0.17,
+    3
+   ],
+   [
+    "F.scale",
+    0.18,
+    4
+   ],
+   [
     "F.osc_axis",
-    0.0,
+    0.19,
+    6
+   ]
+  ],
+  "D.imitate": [
+   [
+    "F.osc_axis",
+    0.06,
+    3
+   ],
+   [
+    "F.hold",
+    0.08,
+    3
+   ],
+   [
+    "F.scale",
+    0.08,
+    3
+   ],
+   [
+    "F.trill",
+    0.09,
+    3
+   ],
+   [
+    "V.neighbour",
+    0.14,
+    3
+   ],
+   [
+    "F.arpeggio",
+    0.5,
     3
    ]
   ]
@@ -392,10 +623,14 @@
  "rules_global": [
   [
    "R.motoPerpetuo",
-   4
+   19
   ],
   [
    "R.metricConsonance",
+   12
+  ],
+  [
+   "R.roleBraid",
    3
   ]
  ]

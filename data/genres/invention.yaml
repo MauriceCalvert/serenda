@@ -6,8 +6,10 @@ occasion:            invention
 # dialogue -- so this is the engine's first real audition of the joined runner+companion
 # tables (T7). `form: imitative` stays REACHABLE (legality.yaml invention.legal_forms), and
 # reverting these four lines to `form: imitative` restores the shipped ear-tested route.
-# The idiom stays `dialogue` (now legal on device_schedule, legality.yaml): the D.trade
-# ground IS a dialogue, and the device ISA owns the surface so the idiom is a taxonomy label.
+# There is no `idiom:` here: device_schedule takes none (#0306, legality.yaml), since the
+# device ISA stamps the figure family per span and nothing reads the brief's idiom on this
+# Form. The occasion's `default_idiom: dialogue` is untouched and still applies on the
+# imitative Form -- the resolver drops an inherited default where the Form admits no idiom.
 # cell_source: the invention keeps the SUBJECT GENERATOR (kopfmotiv search), NOT the prelude's
 # mined figure vocabulary -- an invention's invariant cell is a SUBJECT, not a figure
 # (device_schedule_cells.py: the 2026-08-04 ruling named the prelude path only, and this shared
@@ -16,7 +18,6 @@ form:                device_schedule
 schedule_type:       inventions
 cell_source:         subject_generator
 realizer:            vm
-idiom:               dialogue
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Twiddle to taste per genre.
 humanisation_intensity: 0.4

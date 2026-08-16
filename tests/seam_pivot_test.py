@@ -14,7 +14,7 @@ from dataclasses import replace
 from fractions import Fraction
 from types import SimpleNamespace
 
-from planner.harmonic_planner_dominant import _apply_seam_applied_dominant
+from planner.harmonic_planner_seam import _apply_seam_applied_dominant
 from planner.harmonic_planner_proto import _Proto
 from planner.key_planner import dominant
 

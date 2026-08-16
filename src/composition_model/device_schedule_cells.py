@@ -9,8 +9,8 @@ movement's invariant cell, rhythm + contour, spin-capable by PROVENANCE (the sou
 demonstrably tiled it). The generator lost that seat because at prelude speed it could
 emit only uniform [1/16]*n runs (`_running_patterns_at_speed`) -- ONE rhythm identity for
 every seed, which is what "every prelude sounds the same, despite rng" was. Measured on
-the re-mined slice: 15 drawable cells at 4/4 carrying TEN distinct rhythms, against the
-generator's one.
+the re-mined slice (after the #0311 leading-rest fix): 20 drawable cells at 4/4 carrying
+FOURTEEN distinct rhythms, against the generator's one.
 
 The source is a per-genre property (`brief.cell_source`), not one global answer, because
 the ruling named the PRELUDE path and `device_schedule_model` is shared: `invention_schedule`
@@ -35,13 +35,30 @@ import yaml
 
 from common.domain import GestureCell, ResolvedBrief
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
-from subject_generator.spun_cell import generate_subject_cell
+from subject_generator.spun_cell import (
+    SubjectCellRequest,
+    figure_cell_request,
+    generate_subject_cell,
+    subject_cell_request,
+)
 from theory.metre import bar_length
 
 # The two legal `cell_source` values; anything else is a genre-YAML typo, and a typo that
 # silently fell through to a default would be the identity defect all over again.
 CELL_SOURCE_MINED: str = "mined"
 CELL_SOURCE_GENERATOR: str = "subject_generator"
+
+# The two legal `cell_kind` values -- WHICH invocation contract the generator is called
+# under. Separate from `cell_source` because both device-schedule genres draw from the
+# generator and need different contracts: the invention's cell is a SUBJECT (the fugal head
+# geometry), the prelude's is a FIGURE (sized by tiling, no leap required). The genre names
+# one; the contract builder states every parameter.
+CELL_KIND_SUBJECT: str = "subject"
+CELL_KIND_FIGURE: str = "figure"
+_CELL_REQUEST_BUILDERS: dict[str, "Callable[[ResolvedBrief], SubjectCellRequest]"] = {
+    CELL_KIND_SUBJECT: subject_cell_request,
+    CELL_KIND_FIGURE: figure_cell_request,
+}
 
 # One parsed vocabulary per file per process (the same shape as the recipes cache).
 _VOCAB_CACHE: dict[Path, tuple[GestureCell, ...]] = {}
@@ -120,12 +137,12 @@ def _interesting(cell: GestureCell) -> bool:
 def _fits_metre(cell: GestureCell, bl: Fraction) -> bool:
     """The statement must divide the composing bar, so tiling states it whole.
 
-    **MEASURED CONSEQUENCE, recorded 2026-08-05.** This gate was added on reasoning, not
-    measurement, and is not one of the two the 2026-08-04 ruling named. At 4/4 it admits **15 of
-    46** mined cells; of those 15, **10 span a WHOLE BAR and 5 rotate**, and their notes/bar runs
-    3 -> 32 (planner_authority.md S11.11a). A plain draw lands anywhere on that spread, and below
-    ~16 the piece is thinner than any Bach prelude -- seed 1000's span-1/2 `(-1, 2)` cell came out
-    at 8.6 notes/bar against Bach's p10 of 15.69.
+    **MEASURED CONSEQUENCE, recorded 2026-08-05, re-measured after #0311.** This gate was added on
+    reasoning, not measurement, and is not one of the two the 2026-08-04 ruling named. At 4/4 it
+    admits **23 of 46** mined cells; of those 23, **15 span a WHOLE BAR and 8 rotate**, and their
+    notes/bar runs 3 -> 32 (planner_authority.md S11.11a). A plain draw lands anywhere on that
+    spread, and below ~16 the piece is thinner than any Bach prelude -- seed 1000's span-1/2
+    `(-1, 2)` cell came out at 8.6 notes/bar against Bach's p10 of 15.69.
 
     **REPAIRED 2026-08-13 by the density floor in `_draw_mined_cell`** (operator ruling;
     planner_authority.md S11.11): cells clearing 16 notes/bar are drawn first, the rest still
@@ -135,9 +152,12 @@ def _fits_metre(cell: GestureCell, bl: Fraction) -> bool:
     **The gate itself STAYS** -- a statement that does not divide the bar cannot tile it -- and the
     repair is a PREFERENCE at the draw, never a second filter here. A hard floor EMPTIES the pool
     wherever nothing clears it (as the retired ">= 2 statements" rule does at 3/8), and a gate that
-    can empty a legal metre is a bug, not a tuning. The exclusion of BWV 846 and 846a (span 7/8, the
-    canonical C-major prelude figure) is deliberate and costed: that C2 variant sounded 38.9% of its
-    figure notes over a chord they were not seated for.
+    can empty a legal metre is a bug, not a tuning. BWV 846 and 846a were once excluded here (mined
+    span 7/8), and that exclusion was blamed on the gate as "deliberate and costed" -- but the gate
+    is right and its INPUT was wrong: the cell mine measured the statement from the first NOTE, not
+    the bar line, so it dropped the soprano's leading rest and emitted a 7/8 blob no metre can tile
+    (#0311). With the mine measuring from the bar line the figure reduces to its true six-note
+    half-bar statement (span 1/2, `(2, 3, -5, 2, 3)`), which tiles 4/4 twice and is now admitted.
 
     **The floor does not reduce verbatim-bar duplication**, which is a harmonic fact rather than a
     cell one (campaign section 5.14). It buys density at the draw and does not touch the recurrence
@@ -153,14 +173,21 @@ def draw_cell(
 ) -> GestureCell:
     """The piece's invariant cell, from the source its GENRE declares.
 
-    An unknown `cell_source` throws naming both legal values: falling through to a default
-    is how one path silently kept a stale source through a rescope."""
+    An unknown `cell_source` or `cell_kind` throws naming the legal values: falling through
+    to a default is how one path silently kept a stale source through a rescope."""
     assert brief.cell_source in (CELL_SOURCE_MINED, CELL_SOURCE_GENERATOR), (
         f"genre {brief.genre!r}: cell_source={brief.cell_source!r} is not one of "
         f"{CELL_SOURCE_MINED!r} (the slice's mined cell vocabulary) or "
         f"{CELL_SOURCE_GENERATOR!r} (the kopfmotiv search). Fix the genre YAML.")
     if brief.cell_source == CELL_SOURCE_GENERATOR:
-        return generate_subject_cell(brief=brief, rng=rng, seats=seats)
+        assert brief.cell_kind in _CELL_REQUEST_BUILDERS, (
+            f"genre {brief.genre!r}: cell_kind={brief.cell_kind!r} is not one of "
+            f"{sorted(_CELL_REQUEST_BUILDERS)} -- {CELL_KIND_SUBJECT!r} is the fugal head "
+            f"contract, {CELL_KIND_FIGURE!r} the tiled motion-prelude figure. Fix the "
+            f"genre YAML.")
+        request: SubjectCellRequest = _CELL_REQUEST_BUILDERS[brief.cell_kind](brief)
+        return generate_subject_cell(
+            brief=brief, rng=rng, request=request, seats=seats)
     return _draw_mined_cell(brief=brief, rng=rng, seats=seats)
 
 

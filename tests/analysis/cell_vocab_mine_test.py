@@ -50,6 +50,21 @@ def _bar(bar: int, midis: list[int], durs: list[Fraction], *, actuator: int = 1,
     return out
 
 
+def _bar_at_slots(bar: int, slots: list[int], midis: list[int], *,
+                  actuator: int = 1, den: int = 4) -> list[NoteRow]:
+    """One bar's notes placed at explicit sixteenth SLOTS (1-based) from the bar line, so a
+    fixture can leave a leading rest -- the shape `_bar` cannot express because it lays notes
+    contiguously from beat one."""
+    start = Fraction(bar - 1)                      # 4/4: one whole note per bar
+    beat_len = Fraction(1, den)
+    out: list[NoteRow] = []
+    for slot, midi in zip(slots, midis):
+        offset = start + Fraction(slot - 1, 16)
+        beat = float((offset - start) / beat_len) + 1.0
+        out.append(NoteRow(actuator=actuator, bar=bar, beat=beat, offset=offset, midi=midi))
+    return out
+
+
 def _rows(bars: list[list[NoteRow]]) -> dict[int, list[NoteRow]]:
     return {1: [n for b in bars for n in b]}
 
@@ -111,6 +126,37 @@ def check_a_sub_bar_statement_is_reduced_to_itself() -> None:
     assert cell.intervals == (2, 2, 3), (
         f"the statement is C-E-G-C (+2, +2, +3); the seam interval joining the two "
         f"statements (-7) is NOT part of the cell. Got {cell.intervals}")
+
+
+def check_a_voice_that_rests_at_the_bar_line_yields_a_bar_dividing_statement() -> None:
+    """The leading rest is part of the cell's PERIOD, measured from the bar line -- not from
+    the voice's first NOTE (#0311). BWV 846's soprano rests for the first two semiquavers of
+    each half-bar and its figure enters on slot 3; the bass minim and inner dotted-crotchet
+    hold beneath that rest. REJECT (the pre-fix mine): measured from the first onset the
+    leading rest is dropped and the last statement comes up short by it, so the two half-bar
+    groups differ in their final duration, no period is found, and a 12-note blob of span 7/8
+    is emitted -- a statement that CANNOT divide the 4/4 bar and so is unreachable at any seed.
+
+    Two half-bar statements per bar, each a C-E-G-C-E-G arpeggio entering on slot 3 (slots
+    3-8 and 11-16), the two lowest slots of every half-bar left silent for the accompaniment.
+    """
+    slots = [3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16]
+    midis = [60, 64, 67, 60, 64, 67, 60, 64, 67, 60, 64, 67]      # C E G, twice per half-bar
+    bars = [_bar_at_slots(bar, slots, midis) for bar in range(1, 11)]
+    cell = _mine(bars).cells[0]
+    span = sum(cell.durations, Fraction(0))
+    assert span == Fraction(1, 2), (
+        f"the reduced statement is the half-bar figure (span 1/2), the leading rest counted "
+        f"into its last IOI; got span {span} from durations {cell.durations}")
+    assert (Fraction(1) / span).denominator == 1, (
+        f"the statement must DIVIDE the 4/4 bar so tiling states it whole; span {span} does "
+        f"not -- this is exactly the 7/8 blob the pre-fix mine emitted for BWV 846")
+    assert cell.durations == (_S, _S, _S, _S, _S, Fraction(3, 16)), (
+        f"the six-note statement's last IOI is 3/16 -- one sounding sixteenth plus the next "
+        f"statement's two-sixteenth leading rest; got {cell.durations}")
+    assert cell.intervals == (2, 2, -4, 2, 2), (
+        f"the emitted contour is C-E-G-C-E-G (+2,+2,-4,+2,+2); the -4 seam to the next "
+        f"statement is NOT in the cell. Got {cell.intervals}")
 
 
 # --- admission -------------------------------------------------------------------------

@@ -12,6 +12,8 @@ and external YAML is treated as faulty until validated.
 - `brief_resolver_instrument.py` — the instrumentation / consort bindings.
 - `brief_resolver_tempo.py` — humanisation intensity and playback tempo.
 - `vector_resolver.py` — the Occasion / Form / Idiom vector triple from the genre taxonomy.
+- `legality_matrix.py` — `data/taxonomy/legality.yaml` loaded, validated and queried. What the
+  matrix *says*; `vector_resolver.py` decides what a given brief *resolves to* against it.
 
 ## Outputs
 

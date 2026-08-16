@@ -23,15 +23,33 @@ _DIATONIC_DEGREES: int = 7
 
 def transform_block_cell(
     *, index: int, climax: "int | None", liquidation: "int | None", probe: GestureCell,
+    peer_carries_lift: bool,
 ) -> GestureCell:
     """The cell a block spins: the DIMINISHED probe at the climax panel (the density wave), the
     AUGMENTED probe at the terminal liquidation (the closing density ritard), and the plain probe
     everywhere else. The transform is applied HERE, in the planner, so the renderer never reaches up
     into the transform vocabulary; `liquidation` cannot equal `climax` (a climax ends by 0.75 of the
-    span), so the order of the tests is immaterial."""
+    span), so the order of the tests is immaterial.
+
+    **The diminution is DECLINED where the peer already carries the lift** (2026-08-15). The
+    motion_preludes dossier states the far-point break devices as ALTERNATIVES, not a stack: of the
+    two density-arch members, 1076 breaks by SUBDIVISION (triplet -> 16th -> 32nd) and 1088 by
+    DENSITY + register migration at a constant 16th currency -- "1076 shares the density-arch shell
+    but breaks by subdivision, not migration". Three of the slice's four analysed movements hold ONE
+    fastest currency end to end and have no rhythmic seam at all. A piece states one break device;
+    firing both puts two intensifications on the same bar and spends 32nds the slice mostly does not
+    ask for (the standing "32nds sparingly" complaint).
+
+    `peer_carries_lift` is the block's OWN texture, not its genre: a `spun_dialogue` block has a
+    moving peer carrying the piece's drawn rising density trajectory (`peer_rhythm_source`), so its
+    far point is already intensified and the subdivision wave would double it. A block whose second
+    voice is a HELD support has no such carrier -- the diminution is then the only intensifier the
+    engine can state there, and it stands. The panel itself is untouched either way: its mined
+    4-bar width, its sustain and its descending-fifths motion (#0207 phase 2) are the climax; only
+    the currency halving is conditional."""
     if index == liquidation:
         return augment_cell(cell=probe)
-    if index == climax:
+    if index == climax and not peer_carries_lift:
         return diminish_cell(cell=probe)
     return probe
 

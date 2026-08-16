@@ -1156,6 +1156,9 @@ at the end of §11.7d. `seats` is a **hard FILTER, not a ranking**, so there is 
 pool rotating-first). And **5 of the 15 cells admitted at 4/4 rotate, not 7**; 10 span the whole bar,
 not 8. Both sub-counts went stale at a re-mine that left their total of 15 correct — **a sub-count
 that survives a re-mine while its parent does not is the shape that looks verified and is not.**
+(**#0311 re-mine, 2026-08-16:** the leading-rest fix moved every count — the pool is now **20** at
+4/4, 23 fit the metre and 20 also pass `no_repeat`, split **12 whole-bar and 8 rotate**. The
+2026-08-08 figures above are kept as the record of the sub-count lesson, not as live totals.)
 
 | # | unit | why it is separate |
 |---|---|---|
@@ -1175,6 +1178,17 @@ confound T0 exists to forbid. The operator was offered the combined option and d
   campaign's C2 variant, measured at **38.9% of figure notes sounding over a chord they were not
   seated for**. *"A repeated bar is dull, an unmoored 39% is wrong."* Its exclusion is a real cost
   and it is not payable at this layer.
+  **SUPERSEDED 2026-08-16 (#0311) — the 38.9% was measured on a MIS-MINED cell, not 846's figure.**
+  The mine measured each statement from the voice's first NOTE, not the bar line, so it dropped
+  846's soprano leading rest (two semiquavers per half-bar) and emitted a **span-7/8 twelve-note
+  blob** — an artefact that begins on the wrong slot and is a whole rest short of its period. THAT
+  is what sounded 38.9% unmoored; it was never Bach's figure. With the mine measuring from the bar
+  line, 846 reduces to its true **six-note half-bar statement — span 1/2, `(2, 3, -5, 2, 3)`,
+  durations `[1/16 ×5, 3/16]`** — which tiles 4/4 exactly twice and is seated correctly. The gate
+  (`_fits_metre`) was always right; only its input was wrong. Admitting the CORRECTED figure is not
+  re-proposing the rejected 7/8 blob, and it now sits in the drawable pool at 12 notes/bar (below
+  the density floor, so reachable but not preferred — the arpeggio is genuinely sparser than a
+  wall-to-wall toccata, which is a true property of 846, not a defect).
 
 **What unit 2 will NOT deliver, stated so a green result is not over-read:** neither candidate repair
 reduces verbatim-bar duplication — that is a harmonic fact, not a cell one
@@ -1253,6 +1267,13 @@ The drawable pool at 4/4 is **15** cells (46 mined, 18 fit the metre, 15 also pa
 that total is right. Its split is not: **5 ROTATE and 10 span the whole bar**, against S11.7c's
 "7 of the 15" and `_fits_metre`'s "8 of the 15 span a WHOLE BAR". One rotating cell states four
 times a bar, the other four state twice.
+
+**#0311 re-mine, 2026-08-16.** The leading-rest fix (`extract_cell_vocab`, statement measured from
+the bar line) raised the pool to **20** — 23 fit the metre, 20 also pass `no_repeat`, split **12
+whole-bar and 8 rotate**. Five cells that rested at the bar line were mined a whole rest short and
+so failed `_fits_metre` (846, 846a at span 7/8; 872, 922, 924a at 15/16), and 876's 9/8 cell was
+mined at a spurious span 1 that happened to divide a 4/4 bar; all six now carry their true span.
+The 15/10/5 figures above are the pre-fix record.
 
 ##### `seats` is a FILTER, not a ranking — so unit 2 has no precedent to copy
 

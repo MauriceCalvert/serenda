@@ -874,8 +874,10 @@ prefix. `figuration_spun_seat` moves minus the two geometry helpers T2 took.
 one behind is exactly the partial-move defect class this task exists to stress.)*
 
 **This is file motion, not a rewrite.** The private ear tuning — `_bar_bases`, `_cell_reach` seating,
-the bar-parity rotation arch, `_BASS_LED_SUPPORT_LIFT`, the rosalia agogic lean — moves intact and is
-not re-derived. That is exactly what D2 rules.
+the bar-parity rotation arch, `_BASS_LED_SUPPORT_LIFT` — moves intact and is
+not re-derived. That is exactly what D2 rules. (The rosalia agogic lean stood in this list until
+2026-08-15, when it was DELETED rather than moved: a hardcoded 1/8 duplicating the planner's drawn
+relief schedule, which also broke the figure's bar tiling — `prelude_subject_spine.md`, "What landed".)
 
 **Gate:** invariants 1–6 + the note-count identity check. **A relocation that moves a note is not a
 relocation.**

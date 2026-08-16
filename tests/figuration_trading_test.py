@@ -5,16 +5,16 @@ voice runs the fast figure while the other plays a slow MELODIC walking line, an
 the roles trade between spans. These tests pin the three properties the finding
 demands and ship the fixtures the generalised guards must reject:
 
-  (a) THE TRADE HAPPENED both directions — the running figure (the denser voice)
+  (a) THE TRADE HAPPENED both directions -- the running figure (the denser voice)
       is voice 1 (the bass register) in at least one span and voice 0 (the
       soprano register) in another;
-  (b) NO VOICE-CROSSING — voice 0 stays strictly above voice 1 at every shared
+  (b) NO VOICE-CROSSING -- voice 0 stays strictly above voice 1 at every shared
       figuration offset, whichever register holds the figure (L004);
-  (c) PARALLEL-CLEAN SEAMS — the engraved prelude logs zero parallel-perfect
+  (c) PARALLEL-CLEAN SEAMS -- the engraved prelude logs zero parallel-perfect
       faults regardless of which voice leads (D013);
 
 plus a unit fixture that would FAIL if the generalised walking-line guard missed
-a lead-SWAPPED parallel — the walk sitting ABOVE the figure (the bass-led case),
+a lead-SWAPPED parallel -- the walk sitting ABOVE the figure (the bass-led case),
 where the pre-#0072 guard only ever reasoned about a walk below the figure.
 
 The default (trading OFF) keeps the corpus unchanged; these tests exercise
@@ -24,6 +24,7 @@ trading ON.
 from fractions import Fraction
 
 from checker.piece_checker import is_parallel_perfect_pair
+from composition_model.device_schedule_geometry import solo_bars
 from driver import compose
 from gait.walk_line import _first_legal_bass
 
@@ -68,13 +69,13 @@ def _voice_attack_counts(result, fg) -> tuple[int, int]:
 
 
 # ---------------------------------------------------------------------------
-# (a) The trade happened — both directions
+# (a) The trade happened -- both directions
 # ---------------------------------------------------------------------------
 
 
 def check_trading_runs_the_figure_in_both_registers() -> None:
     """With trading ON the denser (running-figure) voice is the BASS (voice 1)
-    in at least one span and the SOPRANO (voice 0) in another — the figure
+    in at least one span and the SOPRANO (voice 0) in another -- the figure
     genuinely passes between the hands (finding #0072). Falsifiable: the
     pre-trade engine always ran the figure in voice 0, so voice 1 was never the
     denser voice in any span and this assertion would fail."""
@@ -88,11 +89,11 @@ def check_trading_runs_the_figure_in_both_registers() -> None:
         elif v1 > v0:
             bass_led.append((fg.start_bar, fg.bars))
     assert soprano_led, (
-        "no span runs the figure in the soprano (voice 0) — the trade is "
+        "no span runs the figure in the soprano (voice 0) -- the trade is "
         "one-sided"
     )
     assert bass_led, (
-        "no span runs the figure in the BASS (voice 1) — the figure never "
+        "no span runs the figure in the BASS (voice 1) -- the figure never "
         "passed to the lower hand, so no trade happened (#0072)"
     )
 
@@ -121,21 +122,48 @@ def check_lead_role_alternates_across_spans() -> None:
 
 
 def check_no_voice_crossing_in_any_trading_bar() -> None:
-    """Voice 0 stays strictly above voice 1 at every figuration bar, including
-    the BASS-led spans where the figure runs LOW under a slow soprano line
-    (L004). Falsifiable: routing the low figure to voice 0 (a naive lead-voice
-    swap) would put the figure's top above the slow line and cross."""
+    """Voice 0 stays strictly above voice 1 at every ACCOMPANIED figuration bar,
+    including the BASS-led spans where the figure runs LOW under a slow soprano
+    line (L004). Falsifiable: routing the low figure to voice 0 (a naive
+    lead-voice swap) would put the figure's top above the slow line and cross.
+
+    A `D.solo` block is exempt BY DEFINITION, not by tolerance: the device is "a
+    single unaccompanied line (bass tacet)" and `render_model_body` drops voice 1
+    across it, so there is no vertical pair to compare. The exemption is drawn
+    from the plan's own re-derivation (`solo_bars`) and is itself asserted --
+    a solo bar MUST be bass-tacet and MUST still sound its upper line -- so a
+    renderer that silently lost a voice cannot hide behind it, and a non-solo
+    bar keeps the original both-voices-sound precondition unweakened.
+
+    Until 2026-08-16 this asserted `up and dn` on EVERY figuration bar. Both
+    prelude schedules have always carried `D.solo` in their transition tables,
+    so the assertion was wrong from the start; it only ever passed because the
+    seed-3331 walk had not landed on a solo block."""
     r = _trading_prelude()
+    assert r.brief is not None, "compose must surface the resolved brief"
+    solo: set[int] = solo_bars(brief=r.brief, plan=r.plan)
     bl: Fraction = r.plan.bar_length
+    accompanied: int = 0
     for bar in _figuration_bars(r):
         lo, hi = (bar - 1) * bl, bar * bl
         up = [n.pitch for n in r.notes if n.voice == 0 and lo <= n.onset < hi]
         dn = [n.pitch for n in r.notes if n.voice == 1 and lo <= n.onset < hi]
+        if bar in solo:
+            assert up and not dn, (
+                f"bar {bar} is a D.solo bar, so voice 1 must be tacet and voice 0 "
+                f"must sound; got {len(up)} v0 / {len(dn)} v1"
+            )
+            continue
         assert up and dn, f"bar {bar}: a voice is empty under trading"
         assert min(up) > max(dn), (
             f"bar {bar}: voice 0 ({min(up)}) crosses below voice 1 ({max(dn)}) "
-            f"under figure-trading — L004 violated"
+            f"under figure-trading -- L004 violated"
         )
+        accompanied += 1
+    assert accompanied, (
+        "every figuration bar was a solo bar, so no vertical pair was compared -- "
+        "this fixture no longer exercises the crossing guard at all"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -144,7 +172,7 @@ def check_no_voice_crossing_in_any_trading_bar() -> None:
 
 
 def check_trading_prelude_is_parallel_clean() -> None:
-    """The trading prelude logs NO hard faults — in particular no
+    """The trading prelude logs NO hard faults -- in particular no
     parallel-perfect at the bar seams and beat verticals, regardless of which
     voice holds the figure (D013, the imperfect-endpoint invariant generalised).
     Falsifiable: a guard that only reasoned about 'figure on top' would let a
@@ -155,7 +183,7 @@ def check_trading_prelude_is_parallel_clean() -> None:
         errors = [f for f in r.faults if f.severity == "error"]
         parallels = [f for f in errors if f.kind == "parallel_perfect"]
         assert not parallels, (
-            f"seed {seed}: trading prelude logged parallel-perfect faults — the "
+            f"seed {seed}: trading prelude logged parallel-perfect faults -- the "
             f"generalised seam/walk guard missed a lead-swapped parallel: "
             f"{[f.detail for f in parallels]}"
         )
@@ -167,7 +195,7 @@ def check_trading_prelude_is_parallel_clean() -> None:
 
 # ---------------------------------------------------------------------------
 # Falsifiable unit fixture: the generalised walk guard refuses a lead-SWAPPED
-# parallel (the walk ABOVE the figure — the bass-led case the pre-#0072 guard
+# parallel (the walk ABOVE the figure -- the bass-led case the pre-#0072 guard
 # never reasoned about). A guard that still assumed 'walk below figure' would
 # accept this candidate; the generalised one must reject it.
 # ---------------------------------------------------------------------------
@@ -180,26 +208,26 @@ def check_first_legal_bass_refuses_a_walk_above_figure_parallel() -> None:
 
     Setup: the figure (lower voice) rises G3(55) -> A3(57); the walk's previous
     note is D4(62), a fifth above G3. A walk candidate E4(64) is a fifth above
-    A3 and rises the same step — a PARALLEL fifth. A second candidate F4(65) is a
+    A3 and rises the same step -- a PARALLEL fifth. A second candidate F4(65) is a
     sixth above A3 (imperfect) and forms no parallel. The identity-mapped
     pos_midi makes positions = MIDI.
 
     Falsifiable control: the parallel candidate IS a genuine parallel by the
     authority (so the test is not vacuous), and the function returns the CLEAN
-    alternative instead — proving the generalised guard fires for a walk above
+    alternative instead -- proving the generalised guard fires for a walk above
     the figure, not only below it."""
     def pos_midi(p: int) -> int:
         return p
 
     prev_fig: int = 55   # figure G3
     this_fig: int = 57   # figure A3 (the figure rose a step)
-    prev_walk: int = 62  # the walk's previous note, D4 — a fifth above G3
+    prev_walk: int = 62  # the walk's previous note, D4 -- a fifth above G3
 
     parallel_cand: int = 64   # E4: a fifth above A3, same-direction step -> parallel
     clean_cand: int = 65      # F4: a sixth above A3 -> imperfect, no parallel
 
     # Sanity: the rejected candidate really is a parallel perfect by the
-    # authority, and the clean one is not — so the guard has something to catch.
+    # authority, and the clean one is not -- so the guard has something to catch.
     assert is_parallel_perfect_pair(
         a1=prev_fig, b1=prev_walk, a2=this_fig, b2=parallel_cand,
     ), "the fixture's 'parallel' candidate is not actually a parallel perfect"
@@ -221,6 +249,6 @@ def check_first_legal_bass_refuses_a_walk_above_figure_parallel() -> None:
     assert chosen == clean_cand, (
         f"_first_legal_bass returned {chosen}, but the parallel candidate "
         f"{parallel_cand} (a fifth above the figure) must be refused even when "
-        f"the walk is ABOVE the figure — the generalised guard missed a "
+        f"the walk is ABOVE the figure -- the generalised guard missed a "
         f"lead-swapped parallel (#0072)"
     )

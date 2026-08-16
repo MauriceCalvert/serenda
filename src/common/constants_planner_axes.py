@@ -29,6 +29,13 @@ SEED_AXIS_QUALITY_SALT:         int = 643
 # population, so its own stream -- a shared one would re-roll the peer density whenever an
 # unrelated axis was added (S6.3), exactly as the quality profile takes its own.
 SEED_AXIS_PEER_SALT:            int = 647
+# The peer's density TRAJECTORY (its position curve), drawn once per piece. Its own stream and
+# not the peer density's, for the reason above turned into a measurement problem: drawing the
+# shape off `SEED_AXIS_PEER_SALT` consumes one value between the density draw and the per-bar
+# coins, so every bar's rhythm re-rolls and a with/without comparison shows reseeding noise
+# rather than the trajectory. A separate salt keeps the existing draw byte-identical, which is
+# what makes the shape's effect measurable at all.
+SEED_AXIS_PEER_SHAPE_SALT:      int = 653
 
 # The tuple exists for the distinctness test: nothing else in the tree guarantees salt
 # distinctness -- no registry, no enum, no fixture (S6.3).
@@ -36,6 +43,7 @@ AXIS_SALTS: tuple[int, ...] = (
     SEED_AXIS_LEAD_SALT, SEED_AXIS_DENSITY_SALT, SEED_AXIS_SURFACE_RHYTHM_SALT,
     SEED_AXIS_REGISTER_SALT, SEED_AXIS_CLOSE_LENGTH_SALT, SEED_AXIS_HULL_SALT,
     SEED_AXIS_QUALITY_PROFILE_SALT, SEED_AXIS_QUALITY_SALT, SEED_AXIS_PEER_SALT,
+    SEED_AXIS_PEER_SHAPE_SALT,
 )
 
 # --- The hull blend (R5, R4e) -------------------------------------------------------
