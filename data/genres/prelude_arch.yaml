@@ -1,0 +1,69 @@
+name:                prelude_arch
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S4). The RESTORE line from
+# vm_migration.md S5.6a, taken up at S5.6b: the WTC 846 phase bank, deleted at
+# eef62753 when the M010 roster cull took its genre -- a roster ruling, never a
+# verdict on the music, which was ear-approved.
+#
+# The SECOND Form of the `prelude` occasion. `prelude.yaml` is the mined device
+# walk and stays the occasion's default; this is the phase bank:
+#
+#     HEAD -> SPIN (carrier-swapped) -> GATHER -> PEDAL -> [terminal cadence]
+#
+# It exists because the device walk cannot reach two things. DESCENDING FIFTHS
+# across the whole body: the walk plans its roots through a mined bigram grammar
+# that takes a fifth at the corpus's marginal rate, never as a declared circle;
+# the arch's SPIN is `STATIONS_SPIN` (4-7-3-6-2), a diatonic circle with the tonic
+# withheld for its whole length. REAL ARPEGGIOS: on the walk only `D.pedal` draws
+# `F.arpeggio` and its mined span is 3 bars against `D.trade`'s 4 tiled over the
+# body, so an arpeggio FABRIC is unreachable there by construction -- here both
+# pedal phases are `F.arpeggio` over a held bass, which is 846's own texture.
+occasion:            prelude
+form:                prelude_arch
+# No `idiom:` -- the axis was retired for the schedule Forms (#0306) and legality admits
+# none for prelude_arch. The broken-chord surface is intrinsic and requested at the cell
+# draw (the model asks draw_cell for an "arpeggio" contour), not declared here.
+
+# The VM is the one figure engine (A002) and the arch renders every phase through
+# it -- the spun phases delegate whole to the spun engine (`state_subject`), the
+# pedal phases run `F.arpeggio` over the held companion. Since T10 excised the
+# budget engine this field selects between no alternatives: it is the genre's
+# DECLARATION of which engine composes its body, and that declaration is what arms
+# the unmined-genre refusal at brief resolution (#0292, vm_migration.md S5.6b D2).
+# The model asserts it rather than defaulting.
+realizer:            vm
+# The corpus slice this Form's mined vocabulary comes from -- the same slice the
+# `prelude` genre reads, because this is the same occasion and the same repertoire.
+# It resolves both the figure overlay (figure_recipes.yaml, stamped slice preludes /
+# genre prelude) and the cell vocabulary (preludes_cells.yaml).
+schedule_type:       preludes
+# The invariant cell is DRAWN per seed from that slice's mined cell vocabulary, not
+# generated: a real Bach prelude's cell, rhythm and contour, spin-capable by
+# provenance. It replaces the deleted `choose_head` head-gesture pool. "Gestures,
+# not templates" (operator 2026-07-12).
+cell_source:         mined
+
+# Humanisation expressive intensity in [0, 1] (the one performance knob; 0 =
+# mechanical, ~1 = blatant). Mirrors `prelude` so the two Forms can be auditioned
+# on the same brief and seed with the FORM as the only variable.
+humanisation_intensity: 0.4
+# Zaertlichkeit (tenderness): the serene, gentle broken-chord arpeggio prelude
+# (the WTC I manner) -- a calm, tender MAJOR flow at a walking Andante.
+default_affect:      Zaertlichkeit
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+# A figure genre carries NONE of the imitative subject/answer knobs
+# (subject_length_bars, inversion_distances, stretto, opening_degree, codetta,
+# archetype_bias, answer_interval): the arch opens cold on its cell and never
+# states a subject. brief_resolver gates those knobs on the Form.
+
+# Single home key (v1): the arch's travel is its harmonic-function and textural
+# journey -- the tonic-withheld spin, then the dominant and tonic pedals -- not key
+# modulation. The dominant is a GOAL inside the grid (the GATHER phase), never a
+# key area, so `journey_labels` returns the tonic alone and these are inert. They
+# are stated because `resolve_journey` reads them for every genre.
+development_journey_major: [V]
+development_journey_minor: [v]

@@ -12,6 +12,7 @@ from composition_model.canon_model import CanonModel
 from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
+from composition_model.prelude_arch import PreludeArchModel
 from grammar.figures.ritornello.ritornello_model import RitornelloModel
 
 # The closed Form set (genre_taxonomy.md S5.1). Keys MUST match each strategy's `name`
@@ -26,6 +27,10 @@ MODELS: dict[str, CompositionModel] = {
         # The canon Form (finding #0136): the ONE model whose second voice is not
         # composed but DERIVED from the first by a fixed distance and interval.
         CanonModel(),
+        # The WTC 846 phase bank (vm_migration.md S5.6): HEAD -> SPIN (carrier-swapped,
+        # descending fifths, tonic withheld) -> GATHER (dominant pedal) -> PEDAL (tonic
+        # pedal) -> terminal cadence. Renders through the VM; draws an arpeggio-contour cell.
+        PreludeArchModel(),
     )
 }
 

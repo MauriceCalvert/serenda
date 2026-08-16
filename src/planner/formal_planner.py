@@ -19,6 +19,7 @@ from common.constants import (
     SEED_CONTENT_VARIANT_SALT,
     SEED_FORM_JITTER_SALT,
 )
+from common.constants_prelude import ARCH_MIN_BODY_BARS
 from close.close_length import ClosePlan, plan_close_length
 from close.close_shape import load_close_shape
 from common.domain import (
@@ -90,7 +91,11 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
 #
 # Keyed by the composition_model name. A model in NEITHER this set nor the body_bars
 # implementers is a hard error -- there is no third state and no default length.
-_LENGTH_DEBT_MODELS: frozenset[str] = frozenset({"imitative", "periodic"})
+# `prelude_arch` is debt by CONSTRUCTION (vm_migration.md S5.6): the phase bank fixes HEAD,
+# GATHER and PEDAL and lets SPIN take the remainder, so a body_bars derivation would have to
+# author a spin-circuit count -- a hard-coded musical parameter. Converting it means measuring
+# the WTC preludes' own lengths, not picking a number.
+_LENGTH_DEBT_MODELS: frozenset[str] = frozenset({"imitative", "periodic", "prelude_arch"})
 
 # Form-default length when a genre declares no tuned override above. This is what
 # makes "adding an occasion is a YAML" true (genre_taxonomy.md S8 economics): a new
@@ -107,6 +112,8 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # required registry entry, not the sizer. Two cycles is the least that is a canon
     # at all: one for the dux alone before the comes enters, one for the comes alone.
     "canon": 8,
+    # The arch's floor is DERIVED from its own phase budgets, never authored here.
+    "prelude_arch": ARCH_MIN_BODY_BARS,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "periodic": (16, 16),
@@ -119,6 +126,8 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # canon self-sizes (resolve_total_bars draws 5-7 ground cycles); this range is
     # the required registry entry, not the sizer.
     "canon": (20, 32),
+    # The arch mirrors the prelude occasion's body range; BWV 846 itself is 35 bars.
+    "prelude_arch": (30, 40),
 }
 
 

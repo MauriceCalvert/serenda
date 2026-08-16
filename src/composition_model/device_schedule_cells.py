@@ -134,6 +134,35 @@ def _interesting(cell: GestureCell) -> bool:
     return all(step != 0 for step in cell.intervals)
 
 
+# CONTOUR ranking (vm_migration.md S5.6). A caller that wants a SHAPE -- an arpeggio (leaps) or a
+# scale (steps) -- ranks the pool by how strongly each cell matches it, instead of by density. The
+# `prelude_arch` Form uses this: it is the WTC 846 broken-chord arch, so it asks for `"arpeggio"`
+# and the draw returns 846's own figure rather than the densest cell (which the density floor,
+# calibrated on the two-voice p10, wrongly prefers over a calm one-voice broken chord). It is NOT
+# wired to `brief.idiom` -- that axis was retired from device_schedule (#0306) -- but passed
+# explicitly by the model that wants it, so the shipped `prelude` genre's density draw is unchanged.
+_CONTOUR_ARPEGGIO: str = "arpeggio"
+_CONTOUR_SCALAR: str = "scalar"
+
+
+def _contour_score(cell: GestureCell, target: str) -> float:
+    """The fraction of *cell*'s intervals matching *target*: leaps (>= a third) for an arpeggio,
+    steps (a second) for a scale. Ranks the draw; never a filter."""
+    n = len(cell.intervals)
+    if n == 0:
+        return 0.0
+    if target == _CONTOUR_ARPEGGIO:
+        return sum(1 for i in cell.intervals if abs(i) >= 2) / n
+    return sum(1 for i in cell.intervals if abs(i) == 1) / n     # scalar
+
+
+def _contour_first(pool: list[GestureCell], target: str) -> list[GestureCell]:
+    """*pool* reordered so cells whose contour matches *target* sort first -- a preference over
+    the seeded shuffle, STABLE (shuffle order kept within an equal score), so the draw stays
+    deterministic (A005)."""
+    return sorted(pool, key=lambda c: -_contour_score(c, target))
+
+
 def _fits_metre(cell: GestureCell, bl: Fraction) -> bool:
     """The statement must divide the composing bar, so tiling states it whole.
 
@@ -170,8 +199,14 @@ def _fits_metre(cell: GestureCell, bl: Fraction) -> bool:
 def draw_cell(
     *, brief: ResolvedBrief, rng: random.Random,
     seats: "Callable[[GestureCell], bool] | None" = None,
+    prefer_contour: "str | None" = None,
 ) -> GestureCell:
     """The piece's invariant cell, from the source its GENRE declares.
+
+    `prefer_contour` ("arpeggio"/"scalar") ranks a MINED draw by shape instead of density -- the
+    Form that wants a shape passes it (prelude_arch asks for "arpeggio"). None keeps the density
+    ranking, so the shipped device_schedule genres are unchanged. Ignored on the generator path,
+    whose contract is the request builder's.
 
     An unknown `cell_source` or `cell_kind` throws naming the legal values: falling through
     to a default is how one path silently kept a stale source through a rescope."""
@@ -188,12 +223,13 @@ def draw_cell(
         request: SubjectCellRequest = _CELL_REQUEST_BUILDERS[brief.cell_kind](brief)
         return generate_subject_cell(
             brief=brief, rng=rng, request=request, seats=seats)
-    return _draw_mined_cell(brief=brief, rng=rng, seats=seats)
+    return _draw_mined_cell(brief=brief, rng=rng, seats=seats, prefer_contour=prefer_contour)
 
 
 def _draw_mined_cell(
     *, brief: ResolvedBrief, rng: random.Random,
     seats: "Callable[[GestureCell], bool] | None",
+    prefer_contour: "str | None" = None,
 ) -> GestureCell:
     """The seed's figure cell: a seeded shuffle of the slice vocabulary, first candidate
     past the metre + interest (+ *seats*, when given) gates. The same rng stream drawn
@@ -204,12 +240,11 @@ def _draw_mined_cell(
     pool = list(_load_vocab(path))
     rng.shuffle(pool)
     bl: Fraction = bar_length(metre=brief.metre)
-    # DENSE CELLS FIRST -- a PREFERENCE, never a filter (operator ruling 2026-08-13;
-    # planner_authority.md S11.11). Cells clearing the density floor (16 notes/bar) sort ahead of
-    # the sparse ones, so seed 1000 no longer draws a 6-notes/bar figure at 8.6 against Bach's p10
-    # of 15.69. Supersedes the 2026-08-08 rotating-first ranking, which demoted the whole-bar dense
-    # figures the density goal needs.
-    pool = _dense_first(pool, bl)
+    # RANK the shuffled pool: by CONTOUR when the caller asks for a shape (prelude_arch wants an
+    # arpeggio, and the density floor would otherwise bury 846's calm broken chord under the dense
+    # cells), else DENSE FIRST -- the shipped device_schedule default (operator ruling 2026-08-13;
+    # planner_authority.md S11.11), a preference never a filter, byte-unchanged here.
+    pool = _contour_first(pool, prefer_contour) if prefer_contour is not None else _dense_first(pool, bl)
     unfit = dull = unseated = 0
     for cell in pool:
         if not _fits_metre(cell, bl):

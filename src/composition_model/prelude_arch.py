@@ -1,0 +1,372 @@
+"""The prelude-arch composition_model -- the WTC prelude's phase-bank grammar, on the VM.
+
+The verified WTC-prelude catalogue (docs/Tier3_Design/wtc_prelude_analysis) shows the
+846-family prelude is NOT one figure spun over a loop: it is one invariant cell
+*deployed through contrasting phases* over a single tonic-anchored arch -- the phases
+are the grammar (form_dossier S3/S4). This Form realises that phase-bank:
+
+    HEAD -> SPIN (carrier-swapped) -> GATHER -> PEDAL -> [terminal cadence]
+
+- **HEAD**   -- states the invariant cell over a short tonic prolongation (I-ii-V-I),
+  establishing both the home key and the figure the whole piece spins.
+- **SPIN**   -- the body's developmental heart: the invariant cell over a DIATONIC
+  descending-fifths sequence with the tonic WITHHELD (no interior cadence), split into
+  two spans that CARRIER-SWAP the figure hand-to-hand (form_dossier S3.2).
+- **GATHER** -- the bass gathers onto a held DOMINANT pedal, the figure arpeggiating above:
+  the tension arrival that gives the arch a goal (S3.5, register-descent pedal-gathering).
+- **PEDAL**  -- a held TONIC pedal, the resolution, before the one terminal cadence (S4:
+  846's V-pedal -> I-pedal close).
+- **RUPTURE** -- the single terminal cadence (D017: one load-bearing close), owned by the
+  shared cadence stamp.
+
+RESTORED 2026-08-16 (vm_migration.md S5.6b) after deletion at `eef62753` -- a ROSTER cull
+under M010, never a verdict on the music, which was ear-approved. **The phase-bank PLAN
+returns intact; the RENDER seam moves onto the VM.** The budget figure engine is excised
+(T10) and the VM is the one figure engine (A002), so `render_model_body` builds a
+`ResolvedPlan` over its own frozen spans and drives `realizer.realize_span` per span. That
+is what "T9 claims the body" was always meant to be, arriving on a Form already shaped for
+it: the spun phases are `spun_gesture`, which `vm_figure_bars` claims as `state_subject` and
+`realize_spun_delegate` renders through the untouched spun stack (D2); the pedal phases are
+the `pedal` family, which the VM claims as `F.arpeggio` over the held companion. **The pedal
+phases carry arpeggios because that is `D.pedal`'s policy** -- nothing here authors a
+surface.
+
+The invariant cell is drawn per seed from the slice's own MINED cell vocabulary
+(`device_schedule_cells.draw_cell`, `cell_source: mined` ->
+`data/grammars/device_schedule/preludes_cells.yaml`): a signed interval SHAPE plus its
+coupled RHYTHM, spun -- tiled to fill each chord -- through the HEAD and the two SPIN spans.
+Different seeds draw different real Bach openings, so the whole piece differs, not just its
+final cadence. "Gestures, not templates" (operator 2026-07-12): the cell is a drawn gesture,
+never a hand-authored degree/harmony template. It replaces the deleted `choose_head`, which
+was the per-composer head-gesture pool; the mined slice vocabulary is the same idea keyed to
+the repertoire this Form composes. Determinism (A005): drawn ONCE in the planner
+(`build_spans`, off a salted stream) and carried on the spans; the executor draws no RNG.
+
+Single home key (v1): the travel is the arch's harmonic-function + textural journey, not key
+modulation. The dominant is a GOAL inside the grid (the GATHER pedal), never a key area.
+
+**The spun phases are deliberately NOT `elaborate`**, which is the contract `spun_gesture`
+still names them under. That flag is `device_schedule`'s and gates three things at once (the
+mined relief-bar draw, the applied-dominant leading-tone exclusion, and the finding-0177
+cross-span seam veto). The arch therefore composes with the seam veto off, as the
+ear-approved version did; turning it on is a texture change to an ear-approved Form and wants
+the operator's ear, not a flag flip. The leading-tone half is inert here either way -- this
+model does not pass `applied_dominants` to the grid.
+"""
+from __future__ import annotations
+
+import random
+from dataclasses import replace
+from fractions import Fraction
+from pathlib import Path
+
+from common.constants_prelude import (
+    DOMINANT_PEDAL_BARS as _GATHER_BARS,
+    HEAD_BARS as _HEAD_BARS,
+    MIN_SPIN_BARS as _MIN_SPIN_BARS,
+    STATIONS_HEAD as _HEAD_CELL,
+    STATIONS_SPIN as _SPIN_STATIONS,
+    TONIC_PEDAL_BARS as _PEDAL_BARS,
+)
+from common.domain import (
+    CadenceSpec,
+    DramaturgicArc,
+    FigurationSpec,
+    FormalPlan,
+    GeneratedSubjectPair,
+    GestureCell,
+    HarmonicGrid,
+    Note,
+    ResolvedBrief,
+    Scoring,
+)
+from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
+from composition_model.device_schedule_cells import draw_cell
+from composition_model.device_schedule_vm_route import _mined_recipes as mined_recipes
+from planner.figure_register_trajectory import stamp_figure_register
+from planner.harmonic_planner import plan_harmonic_grid
+from planner.plan_invariants import validate_figuration_invariants
+from realizer.realize_plan import ResolvedPlan, build_resolved_plan
+from realizer.realize_seam import SpanCarry, empty_carry
+from realizer.realize_span import realize_span
+from realizer.spun_carry import EMPTY_SPUN_CARRY, SpunCarry, next_spun_carry
+from rng import RngSource
+from tracer import NULL_TRACER, Tracer
+
+# Phase bar budgets (form_dossier S1/S4: a SHORT head and short pedals frame a long
+# spinning body). The SPIN takes the remainder; the pedals are the arrival + resolution.
+# The two pedals are ASYMMETRIC -- 3 bars of dominant tension resolving to a shorter 2-bar
+# tonic (operator 2026-07-12: "3 and then 2 is nicer" -- equal 4+4 drones over-repeat).
+# The budgets + station patterns are NORMATIVE, so they live in common.constants_prelude
+# (L002); imported at the top under this module's historical private names
+# (_HEAD_BARS/_GATHER_BARS/_PEDAL_BARS/_MIN_SPIN_BARS/_HEAD_CELL/_SPIN_STATIONS).
+_SPUN_FAMILY: str = "spun_gesture"   # HEAD + the two SPIN spans spin the drawn gesture
+_PEDAL_FAMILY: str = "pedal"
+_DOMINANT_DEGREE: int = 5        # the GATHER pedal degree (the dominant pedal)
+_TONIC_DEGREE: int = 1           # the PEDAL degree (the tonic pedal) and head close
+_VM: str = "vm"
+# The cell draw's RNG stream salt (same value device_schedule uses, so the draw aligns).
+CELL_RNG_SALT: int = 0xCE11
+
+
+def _tiled(cell: tuple[int, ...], bars: int) -> tuple[int, ...]:
+    """*cell* repeated to *bars* entries -- the station cycle laid over a span."""
+    return tuple(cell[i % len(cell)] for i in range(bars))  # lawcheck: L028 index arithmetic, not a quantity -- both sides are positions in the cycle
+
+
+def _spun_span(
+    *, start_bar: int, bars: int, key: str, progression: tuple[int, ...],
+    lead_role: str,
+) -> FigurationSpec:
+    """A HEAD/SPIN span in the spun_gesture family. ``spun_cell`` is left None here --
+    the phase layout is a fixed function of the length (no RNG, so the budget assert is
+    testable standalone); the planner draws the mined cell in build_spans (A005) and
+    fills it onto every spun span before rendering."""
+    return FigurationSpec(
+        start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
+        progression=progression, figure_family=_SPUN_FAMILY, lead_role=lead_role,
+    )
+
+
+def _pedal_span(
+    *, start_bar: int, bars: int, key: str, degree: int,
+) -> FigurationSpec:
+    """A pedal-arrival span: the figure arpeggiates over a HELD pedal on *degree* (5 = the
+    GATHER dominant pedal, 1 = the PEDAL tonic close). The bass stops walking -- the
+    textural contrast that makes the arch arrive -- and the VM gives the upper voice
+    `F.arpeggio` for every bar of it (`realize_plan.vm_figure_bars`)."""
+    return FigurationSpec(
+        start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
+        progression=(degree,) * bars, figure_family=_PEDAL_FAMILY,
+        lead_role="soprano", pedal_degree=degree,
+    )
+
+
+def _phase_spans(*, home_key: str, body_end: int) -> list[tuple[str, FigurationSpec]]:
+    """The phase-bank arch over body bars [1, body_end], each span labelled with its PHASE:
+    HEAD, two carrier-swapped SPIN spans, GATHER (dominant pedal), PEDAL (tonic pedal). The
+    terminal cadence owns [body_end + 1, total].
+
+    **The SPIN's roots are `STATIONS_SPIN` tiled** -- `(4, 7, 3, 6, 2)`, a diatonic
+    descending-fifths circle that withholds the tonic AND the dominant for its whole length,
+    so the arch has somewhere to arrive and closes nothing (it hands to the dominant PEDAL,
+    not to a cadence). This is the model's own declared circle device, restored at S5.6b D4
+    over the `plan_grammar_progression` walk that replaced it under
+    `harmonic_grammar_campaign` step 3 -- a campaign whose direction vm_migration.md S5
+    supersedes, and whose substitution is precisely what removes the descending fifths this
+    Form exists to state.
+
+    That does not re-open the campaign's measurement. What it killed was an UNDECLARED shared
+    cursor that took a fifth on 1.000 of every prelude's barlines; a DECLARED circle device is
+    explicitly permitted (the circle-of-fifths minuet is on the ear-approved list). **The
+    fifths do not leak outside SPIN**: the HEAD tiles `STATIONS_HEAD` (I-ii-V-I -- a tonic
+    prolongation is a structural anchor, and prolongation is first-class in the corpus at
+    0.147), and GATHER and PEDAL are single held degrees.
+
+    **The spin is deliberately NOT phrased** (campaign step 3b), and the reason is the arch's
+    own form rather than a limitation of the phrase plan. It was wired to `plan_phrased_body`
+    and measured, and it was wrong on all three counts: the spin withholds the tonic, so every
+    legal close lands on degree 5 and the dominant becomes an attractor (hard `literal_repeat`
+    faults went 3 -> 21 over an 18-piece sweep); it bought NO interior arrival (2 V->I per
+    piece before and after); and four dominant arrivals before the GATHER devalue the GATHER,
+    which IS this piece's dominant arrival. Phrasing a tonic-withheld span can only add
+    dominants to a span whose job is to postpone one."""
+    spin_total: int = body_end - _HEAD_BARS - _GATHER_BARS - _PEDAL_BARS
+    assert spin_total >= _MIN_SPIN_BARS, (
+        f"prelude arch: {body_end} body bars leave {spin_total} for the spin (need "
+        f">= {_MIN_SPIN_BARS}); ask for more total bars (a WTC prelude wants room to "
+        f"travel before it gathers onto the pedals)"
+    )
+    # The carrier swap: the figure trades hands at the spin's midpoint.
+    spin_a: int = spin_total // 2  # lawcheck: L028 bars into bars -- halving one span's BAR count
+    spin_b: int = spin_total - spin_a
+    # ONE circle over the whole spin, SLICED across the carrier swap, so the harmony runs
+    # straight through the hand-trade instead of restarting at it.
+    spin: tuple[int, ...] = _tiled(_SPIN_STATIONS, spin_total)
+    spans: list[tuple[str, FigurationSpec]] = []
+    bar: int = 1
+    spans.append(("HEAD", _spun_span(
+        start_bar=bar, bars=_HEAD_BARS, key=home_key,
+        progression=_tiled(_HEAD_CELL, _HEAD_BARS), lead_role="soprano")))
+    bar += _HEAD_BARS
+    spans.append(("SPIN", _spun_span(
+        start_bar=bar, bars=spin_a, key=home_key,
+        progression=spin[:spin_a], lead_role="soprano")))
+    bar += spin_a
+    spans.append(("SPIN", _spun_span(
+        start_bar=bar, bars=spin_b, key=home_key,
+        progression=spin[spin_a:], lead_role="bass")))
+    bar += spin_b
+    spans.append(("GATHER", _pedal_span(
+        start_bar=bar, bars=_GATHER_BARS, key=home_key, degree=_DOMINANT_DEGREE)))
+    bar += _GATHER_BARS
+    spans.append(("PEDAL", _pedal_span(
+        start_bar=bar, bars=_PEDAL_BARS, key=home_key, degree=_TONIC_DEGREE)))
+    bar += _PEDAL_BARS
+    assert bar == body_end + 1, (
+        f"prelude arch: phases covered to bar {bar - 1}, expected {body_end}"
+    )
+    return spans
+
+
+def _trace_phases(
+    *, phases: list[tuple[str, FigurationSpec]], cell: GestureCell, tracer: Tracer,
+) -> None:
+    """State the PHASE BANK in the run's own explanation (D003: a decision the listener is
+    meant to hear is one the trace must state). The phase is the grammar here, and it is
+    otherwise invisible -- a span carries its family and its roots, never its phase name."""
+    for phase, fg in phases:
+        tracer.trace_decision(
+            f"L2p Phase {phase}: bars {fg.start_bar}-{fg.start_bar + fg.bars - 1} in "
+            f"{fg.from_key} roots {list(fg.progression)} "
+            f"({fg.figure_family}, {fg.lead_role}-led)"
+        )
+    tracer.trace_decision(
+        f"L2p Prelude arch: invariant cell {list(cell.intervals)} spun through HEAD + SPIN; "
+        f"GATHER on degree {_DOMINANT_DEGREE} and PEDAL on degree {_TONIC_DEGREE} arpeggiate "
+        f"over a held pedal"
+    )
+
+
+class PreludeArchModel(CompositionModel):
+    name = "prelude_arch"
+
+    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+        # No subject: the same inert, schema-valid defaults the other non-imitative Forms
+        # supply. NOT musical decisions -- this Form states no subject and reads no knob on
+        # its path; they exist so the shared ResolvedBrief stays fully typed (base.ModelKnobs).
+        # lawcheck: L029 inert subject geometry -- no knob here is read on a Form with no subject
+        return ModelKnobs(
+            subject_length_bars=1,  # lawcheck: L029 inert -- this Form states no subject, nothing reads it
+            inversion_distances=[7] * (voice_count - 1),  # lawcheck: L029 inert -- no subject to invert
+            stretto="none", opening_degree=1, codetta="none",  # lawcheck: L029 inert -- no exposition to place
+            archetype_bias=["scalar"],  # lawcheck: L029 inert -- the cell is drawn from the mine, not biased
+        )
+
+    def prepare_exordium(self, *, exordium_name: str, exordia_dir: Path) -> None:
+        return None
+
+    def journey_labels(
+        self, *, merged: dict, mode_key: str, tonic: str, dominant_label: str,
+        answer_interval: int, seed: int, scope: str,
+    ) -> list[str]:
+        # Single home key (v1): the arch's travel is harmonic-function + textural (the
+        # descending-fifths spin, the dominant/tonic pedals), not key modulation. The
+        # dominant is a GOAL inside the grid (the GATHER pedal), never a key area.
+        return [tonic]
+
+    def emit_warnings(self, *, merged: dict, stretto: str, archetype: str) -> None:
+        return None
+
+    def generate_pair(
+        self, *, brief: ResolvedBrief, tracer: Tracer,
+    ) -> GeneratedSubjectPair | None:
+        return None
+
+    # --- Seam 2b: spans (the phase bank; the cell drawn once, here) ----------------------
+
+    def build_spans(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
+        scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
+        key_journey: list[tuple[int, str]], total_bars: int,
+        content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
+    ) -> PlanSpans:
+        final: CadenceSpec = cadences[-1]
+        phases: list[tuple[str, FigurationSpec]] = _phase_spans(
+            home_key=brief.home_key, body_end=total_bars - final.bars,
+        )
+        # The piece's INVARIANT cell, drawn here in the planner (A005) from the slice's own
+        # soprano-mined vocabulary and spun -- shape AND coupled rhythm -- through every
+        # HEAD/SPIN chord. `prefer_contour="arpeggio"` because the WTC 846 arch is a
+        # broken-chord Form by definition: it asks the draw for an arpeggio-shaped figure
+        # (846's own), where the density ranking would bury that calm figure under a denser
+        # cell. Its own salted stream so a different cell does not re-order the other draws.
+        # Filled onto the spun spans; the pedal phases are untouched -- their figure is
+        # `F.arpeggio` (the VM pedal policy), not the cell.
+        cell: GestureCell = draw_cell(
+            brief=brief, rng=random.Random(brief.seed + CELL_RNG_SALT),
+            prefer_contour="arpeggio",
+        )
+        _trace_phases(phases=phases, cell=cell, tracer=tracer)
+        spans: list[FigurationSpec] = [
+            replace(fg, spun_cell=cell) if fg.figure_family == _SPUN_FAMILY else fg
+            for _phase, fg in phases
+        ]
+        validate_figuration_invariants(
+            figurations=spans, cadences=cadences, total_bars=total_bars,
+        )
+        harmonic_grid: HarmonicGrid = plan_harmonic_grid(
+            key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
+            total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
+        )
+        # The per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure
+        # sits in. The arch's own carrier swap is where it earns its keep -- SPIN-b hands the
+        # figure to the bass, so the register HOME moves and the trajectory makes that one
+        # deliberate octave event instead of a per-bar argmin's accident.
+        spans = stamp_figure_register(
+            figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring,
+            metre=brief.metre, total_bars=total_bars,
+        )
+        return PlanSpans(
+            entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,
+        )
+
+    # --- Seam 3b: render (the VM, one span at a time) ------------------------------------
+
+    def render_model_body(
+        self, *, brief: ResolvedBrief, plan: FormalPlan,
+        pair: GeneratedSubjectPair | None, scoring: Scoring,
+        bar_length: Fraction, tracer: Tracer,
+    ) -> list[Note]:
+        """Realize every phase through the VM. The phase CONTRAST is the variety: the spun
+        phases delegate whole to the spun engine (`state_subject`), the pedal phases run
+        `F.arpeggio` over the held companion -- one engine, two claims, decided by the family
+        the plan stamped."""
+        resolved: ResolvedPlan = self._resolved_plan(brief=brief, plan=plan)
+        notes: list[Note] = []
+        carry: SpanCarry = empty_carry()
+        spun: SpunCarry = EMPTY_SPUN_CARRY
+        for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
+            assert fg.start_bar in resolved.span_recipes, (
+                f"prelude arch span at bar {fg.start_bar} (figure_family "
+                f"{fg.figure_family!r}) has no VM SpanRecipe: every phase must be "
+                f"VM-eligible. vm_figure_bars claims the pedal family and the spun "
+                f"families; a span outside them cannot render (the terminal cadence is a "
+                f"CadenceSpec, not a FigurationSpec, so it never reaches here)."
+            )
+            span_notes, carry = realize_span(
+                spec=fg, resolved=resolved, scoring=scoring, bar_length=bar_length,
+                metre=brief.metre, harmonic_grid=plan.harmonic_grid, carry=carry,
+                spun_carry=spun, tracer=tracer,
+            )
+            spun = next_spun_carry(notes=span_notes, spec=fg)
+            notes.extend(span_notes)
+            tracer.trace_render_span(spec=fg, notes=span_notes, plan=plan)
+        return notes
+
+    def _resolved_plan(self, *, brief: ResolvedBrief, plan: FormalPlan) -> ResolvedPlan:
+        """The VM plan over this piece's frozen phases.
+
+        Built here rather than through `device_schedule_vm_route.resolved_plan`, whose asserts
+        speak for the device-schedule Form and whose `None` branch is a legacy route this Form
+        never had. The recipe SOURCE is shared, so both Forms answer #0292 with one assert.
+
+        `realizer: vm` is REQUIRED, and the requirement is not decorative (vm_migration.md
+        S5.6b D2): the declaration is what arms the unmined-genre refusal at brief resolution,
+        and a Form that reached `realize_span` without it would compose on whatever overlay
+        resolved, unasked."""
+        assert brief.realizer == _VM, (
+            f"prelude_arch composes only under `realizer: vm` (brief.realizer is "
+            f"{brief.realizer!r}). The budget figure engine is excised (T10), so the VM is "
+            f"the only figure engine this Form can render through -- and the declaration is "
+            f"what arms the #0292 refusal at brief resolution. Set `realizer: vm` in "
+            f"data/genres/{brief.genre}.yaml."
+        )
+        return build_resolved_plan(
+            figurations=tuple(plan.figurations),
+            recipes=mined_recipes(
+                schedule_type=brief.schedule_type, occasion=brief.occasion,
+                borrowed=bool(brief.borrow_mine),
+            ),
+            base_subdivision=brief.base_subdivision,
+        )

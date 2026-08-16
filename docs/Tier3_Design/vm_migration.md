@@ -672,14 +672,14 @@ the arioso engine's surviving remnant, and `surface/` is their only remaining co
 
 #### 5.6b · `prelude_arch` rebuilt on the VM as an EXPERIMENT (2026-08-16) — the four decisions
 
-> **STATUS — the apparatus was NOT landed, deliberately.** This was run to compose against BWV 846
-> and measure the difference (§ 5.6e), not to ship a Form. It worked, it was measured, and what it
-> measured is recorded here and in **#0305** and **#0306**. The model, its genre file, its registry
-> row, its `legality.yaml` entries and its `formal_planner` bar geometry are **not in the tree**:
-> landing them would put a Form in the roster that composes something not fit to play, for no
-> present consumer. What DID land from this session is the #0292 comparator fix (D3 below) and the
-> two findings. Rebuilding the apparatus is `git show eef62753^:src/composition_model/prelude_arch.py`
-> plus D1–D4 below, which is why they are written out in full rather than summarised.
+> **STATUS — LANDED 2026-08-16 (operator ruling), after the ear vindicated it.** It began as an
+> experiment to compose against BWV 846 and measure the difference (§ 5.6e). The operator then
+> heard it, drove the cell-draw to its 846 figure, and ruled it in. The Form, its genre file,
+> registry row, `legality.yaml` entries and `formal_planner` geometry are now in the tree, together
+> with the two draw/mine changes that made it work (§ 5.6g). D1–D4 below record the decisions AS
+> TAKEN; where the merge with `master` moved the ground under them, § 5.6g is the correction and
+> wins. #0305 (the pedal two-tone) remains OPEN — the arch composes a lovely figure and a flawed
+> pedal close; the operator accepted that for the landing.
 
 The four decisions, settled in writing before any code:
 
@@ -965,6 +965,43 @@ signature, including both readings of the canonical figure. Filed as **#0306**.
 This supersedes § 5.6d's ranking a second time. The lever is not `spun_develop`, and not the
 idiom-aware draw either — **it is the mine**. Fix it and the Form can draw 846's own figure, which
 is the only version of this experiment worth re-running.
+
+#### 5.6g · LANDED — what changed on the merged `master` base (2026-08-16)
+
+The operator ruled the experiment in and the branch was merged with `master`, which had moved
+under it. Everything here is `prelude_arch`-scoped by consequence of that merge; the shipped
+`prelude` genre is untouched. Where this section and D1–D4 disagree, this wins.
+
+- **The mine reads the SOPRANO only.** `extract_cell_vocab.mine_cells` now groups just the
+  figure voice (highest-mean-pitch actuator per movement), because mining every actuator
+  harvested accompaniment — BWV 922's left-hand broken octave `[-7,7,-7]` won its movement's
+  modal vote (§ 5.6f's deeper cause). Re-mined + re-promoted `preludes_cells.yaml`: 46 all-voice
+  cells → **21 soprano cells**, the bass octaves gone, 846 kept at 0.91. The operator heard all
+  the soprano cells and kept them, so **no coverage floor was applied** — his earlier "excise
+  tiny coverage" ruling yielded to the ear (the soprano restriction alone cleaned the pool).
+  Falsifiable fixture: `tests/cell_vocab_soprano_test.py`.
+
+- **The arpeggio preference is a draw parameter, NOT the idiom axis.** D4's `STATIONS_SPIN` is
+  the SPIN's harmony; getting 846's *figure* is the CELL draw, and `master`'s #0306 had just
+  retired the `idiom` axis from the schedule Forms (`form_scoped_idiom.md` is the open question
+  on its replacement). So the arch does not read `brief.idiom`: it passes
+  `prefer_contour="arpeggio"` into `draw_cell`, which ranks the mined pool by leap-fraction
+  instead of density. The density floor stays the shipped `prelude`'s ranker (which now uses the
+  subject *generator*, not this vocabulary, so it is doubly untouched). Whether the density floor
+  is the right lever for that genre is deferred to the `form_scoped_idiom` ruling — this landing
+  does not pre-empt it.
+
+- **The octave gate was dropped.** The prototype extended `_interesting` to reject octave-only
+  cells; the soprano mine removes them at source, so the workaround is unnecessary and not landed.
+
+- **Confirmed on the merged base:** `--genre prelude_arch --home-key C --seed 1000` composes 35
+  bars / 468 notes / 7 errors, cell `[2,3,-5]` — 846's own arpeggio, byte-for-byte the result the
+  operator approved. Seeds 1001→BWV 887, 1002→939: real arpeggios, robust across seeds.
+
+- **Still open, landed anyway (operator's call):** #0305 (the pedal phases sound a two-tone
+  oscillation), the 5-bar `STATIONS_SPIN` periodicity (§ 5.6d), and the flat diatonic harmony
+  (§ 5.6e). The Form's *figure* is the vindicated part; its pedal close and harmonic journey are
+  not.
 
 ---
 

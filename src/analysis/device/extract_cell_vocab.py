@@ -281,6 +281,14 @@ def mine_slice_cells(conn: sqlite3.Connection, movements: list[int]) -> CellVoca
             "time_num": meta[3], "time_den": meta[4],
             "metre_changes": bool(changes), "total_bars": int(total_bars),
         }
+        # SOPRANO ONLY (operator ruling 2026-08-16, vm_migration.md S5.6g): a figure-cell
+        # vocabulary is the FIGURE voice's cell, and on a keyboard slice the figure is the top
+        # hand. Reading every actuator harvested accompaniment as if it were the figure -- BWV
+        # 922's left-hand broken octave `[-7, 7, -7]` won its movement's modal vote because a
+        # real toccata's right hand varies bar to bar while the bass oscillation is dead-regular.
+        # The row read is restricted to the highest-mean-pitch actuator (tActuator.ordinal is
+        # MIDI order, NOT register -- CLAUDE.md -- so the pitch mean is the register signal). Done
+        # in SQL so `mine_cells` stays a PURE reducer over the rows it is given.
         rows_by_movement[mid] = [
             NoteRow(actuator=int(r[0]), bar=int(r[1]), beat=float(r[2]),
                     offset=Fraction(str(r[3])).limit_denominator(_GRID_DENOMINATOR),
@@ -288,7 +296,10 @@ def mine_slice_cells(conn: sqlite3.Connection, movements: list[int]) -> CellVoca
             for r in conn.execute(
                 "SELECT actuator, bar, beat, Offset, midiNote FROM vNoteStrict "
                 "WHERE movement = ? AND junk_reason IS NULL AND bar IS NOT NULL "
-                "ORDER BY actuator, bar, Offset", (mid,))
+                "AND actuator = (SELECT actuator FROM vNoteStrict "
+                "                WHERE movement = ? AND junk_reason IS NULL AND bar IS NOT NULL "
+                "                GROUP BY actuator ORDER BY AVG(midiNote) DESC, actuator LIMIT 1) "
+                "ORDER BY actuator, bar, Offset", (mid, mid))
         ]
     return mine_cells(rows_by_movement=rows_by_movement, meta_by_movement=meta_by_movement)
 

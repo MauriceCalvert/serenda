@@ -1,0 +1,156 @@
+"""The prelude-arch phase bank -- the invariants the restored Form is FOR (S5.6b).
+
+The Form was restored because the device walk cannot reach two things: descending fifths
+across the whole body, and an arpeggio fabric. Both are checked here against the built spans
+rather than against composed notes, because both are PLAN facts -- the phase bank decides
+them, and a fixture that read notes would be measuring the realizer instead.
+
+Every check ships with the falsification that makes it non-vacuous: the fifths check names
+the step that is NOT a descending fifth, the arpeggio check names the families the VM does
+NOT claim as `F.arpeggio`, and the budget check exercises the assert with a body too short.
+
+E008: nothing here compares against past engine output, and there is no golden file.
+"""
+from __future__ import annotations
+
+import pytest
+
+from common.constants_prelude import (
+    ARCH_MIN_BODY_BARS,
+    DOMINANT_PEDAL_BARS,
+    HEAD_BARS,
+    MIN_SPIN_BARS,
+    STATIONS_SPIN,
+    TONIC_PEDAL_BARS,
+)
+from common.domain import FigurationSpec
+from composition_model import MODELS
+from composition_model.prelude_arch import _phase_spans
+from realizer.realize_plan import STATE_SUBJECT, vm_figure_bars
+
+_KEY = "C"
+# A body long enough that the spin runs more than one circuit of STATIONS_SPIN, so the
+# tiling's wrap is exercised rather than only its first pass.
+_BODY = 32
+_PEDAL_FIGURE = "F.arpeggio"
+# Degrees are 1-based scale steps, so a descending fifth is four steps down, mod 7.
+_SCALE_DEGREES = 7
+_FIFTH_STEPS_DOWN = 4
+
+
+def _phases(body_end: int = _BODY) -> list[tuple[str, FigurationSpec]]:
+    return _phase_spans(home_key=_KEY, body_end=body_end)
+
+
+def _is_descending_fifth(frm: int, to: int) -> bool:
+    return (frm - _FIFTH_STEPS_DOWN - 1) % _SCALE_DEGREES + 1 == to
+
+
+class CheckTheModelIsReachable:
+    def check_prelude_arch_is_in_the_registry(self) -> None:
+        """The Form is selected by registry dispatch, never an if-chain, so a restored model
+        that is not in MODELS is unreachable however complete it is."""
+        assert "prelude_arch" in MODELS
+        assert MODELS["prelude_arch"].name == "prelude_arch"
+
+
+class CheckThePhaseBank:
+    def check_the_five_phases_appear_in_order_and_cover_the_body(self) -> None:
+        """HEAD -> SPIN -> SPIN -> GATHER -> PEDAL, contiguous, ending exactly where the
+        terminal cadence begins. The phase bank IS the grammar (form_dossier S3/S4)."""
+        phases = _phases()
+        assert [name for name, _ in phases] == [
+            "HEAD", "SPIN", "SPIN", "GATHER", "PEDAL"]
+        bar = 1
+        for _name, fg in phases:
+            assert fg.start_bar == bar, f"phase gap or overlap at bar {bar}"
+            bar += fg.bars
+        assert bar == _BODY + 1
+
+    def check_the_two_SPIN_spans_CARRIER_SWAP(self) -> None:
+        """S3.2: the body's two halves trade the figure hand-to-hand. Same family, opposite
+        lead_role -- the swap is what stops the spin being one 20-bar soprano run."""
+        spins = [fg for name, fg in _phases() if name == "SPIN"]
+        assert [fg.lead_role for fg in spins] == ["soprano", "bass"]
+        assert {fg.figure_family for fg in spins} == {"spun_gesture"}
+
+    def check_the_budget_assert_REJECTS_a_body_with_no_room_to_spin(self) -> None:
+        """FALSIFIABLE: one bar below the derived floor leaves the spin short, and the model
+        must refuse rather than emit a degenerate arch. Proves the budget guard is not
+        vacuously true."""
+        assert ARCH_MIN_BODY_BARS == (
+            HEAD_BARS + MIN_SPIN_BARS + DOMINANT_PEDAL_BARS + TONIC_PEDAL_BARS)
+        _phases(ARCH_MIN_BODY_BARS)                       # exactly at the floor: legal
+        with pytest.raises(AssertionError, match="for the spin"):
+            _phases(ARCH_MIN_BODY_BARS - 1)
+
+
+class CheckTheSpinWalksDescendingFifths:
+    def check_every_step_inside_a_SPIN_span_is_a_descending_fifth(self) -> None:
+        """The reason the Form was restored. Within a span the roots march the circle; the
+        one seam that is not a fifth is the circle's own wrap, where the tonic is withheld."""
+        wrap = (STATIONS_SPIN[-1], STATIONS_SPIN[0])
+        for _name, fg in [p for p in _phases() if p[0] == "SPIN"]:
+            for frm, to in zip(fg.progression, fg.progression[1:]):
+                assert _is_descending_fifth(frm, to) or (frm, to) == wrap, (
+                    f"{frm} -> {to} inside a SPIN span is neither a descending fifth nor "
+                    f"the circle's wrap")
+
+    def check_the_spin_WITHHOLDS_the_tonic_and_the_dominant(self) -> None:
+        """The arch has to have somewhere to arrive: the spin states neither I nor V, so the
+        GATHER's dominant and the PEDAL's tonic are the piece's first hearing of both."""
+        for _name, fg in [p for p in _phases() if p[0] == "SPIN"]:
+            assert 1 not in fg.progression, "the spin must withhold the tonic"
+            assert 5 not in fg.progression, "the spin must withhold the dominant"
+
+    def check_the_harmony_runs_STRAIGHT_THROUGH_the_carrier_swap(self) -> None:
+        """One circle sliced across the two spans, not one circle restarted per span -- else
+        the hand-trade would also be a harmonic reset and the body would say the same thing
+        twice."""
+        spins = [fg for name, fg in _phases() if name == "SPIN"]
+        joined = spins[0].progression + spins[1].progression
+        assert joined == tuple(
+            STATIONS_SPIN[i % len(STATIONS_SPIN)] for i in range(len(joined)))
+
+    def check_the_fifths_do_NOT_leak_outside_SPIN(self) -> None:
+        """The campaign killed an UNDECLARED circle that took a fifth on every barline. This
+        one is a DECLARED device confined to one phase: the HEAD is a prolongation and both
+        pedals are a single held degree."""
+        head = next(fg for name, fg in _phases() if name == "HEAD")
+        assert 1 in head.progression, "the HEAD prolongs the tonic, it does not spin fifths"
+        for name in ("GATHER", "PEDAL"):
+            fg = next(f for n, f in _phases() if n == name)
+            assert len(set(fg.progression)) == 1, (
+                f"{name} is a HELD pedal -- one degree for its whole span")
+
+
+class CheckThePedalPhasesArpeggiate:
+    def check_the_VM_claims_both_pedal_phases_as_F_arpeggio(self) -> None:
+        """The second reason the Form was restored. `vm_figure_bars` gives every bar of a
+        `pedal`-family span `F.arpeggio` -- so the arch's arrival and resolution are an
+        arpeggio FABRIC, which the device walk cannot reach (only `D.pedal` draws the figure
+        at all, and its mined span is a fraction of the body)."""
+        for name in ("GATHER", "PEDAL"):
+            fg = next(f for n, f in _phases() if n == name)
+            assert fg.figure_family == "pedal"
+            assert vm_figure_bars(spec=fg) == (_PEDAL_FIGURE,) * fg.bars
+
+    def check_the_pedals_hold_the_DOMINANT_then_the_TONIC(self) -> None:
+        """S4: 846's V-pedal -> I-pedal close. The asymmetry is the operator's ear (3 then 2)
+        and lives in the normative budgets, not here."""
+        gather = next(f for n, f in _phases() if n == "GATHER")
+        pedal = next(f for n, f in _phases() if n == "PEDAL")
+        assert (gather.pedal_degree, gather.bars) == (5, DOMINANT_PEDAL_BARS)
+        assert (pedal.pedal_degree, pedal.bars) == (1, TONIC_PEDAL_BARS)
+
+    def check_the_spun_phases_are_NOT_claimed_as_arpeggio(self) -> None:
+        """FALSIFIABLE: the arpeggio claim would be vacuous if the VM gave every span
+        `F.arpeggio`. The spun phases delegate whole to the spun engine instead."""
+        for _name, fg in [p for p in _phases() if p[0] in ("HEAD", "SPIN")]:
+            assert vm_figure_bars(spec=fg) == (STATE_SUBJECT,) * fg.bars
+
+    def check_every_phase_is_VM_ELIGIBLE(self) -> None:
+        """A span the VM does not claim cannot render at all -- the budget figure engine is
+        excised (T10), so a `None` here is a refusal, not a fall-through to a legacy route."""
+        for _name, fg in _phases():
+            assert vm_figure_bars(spec=fg) is not None

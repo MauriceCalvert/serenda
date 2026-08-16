@@ -64,6 +64,12 @@ forms:
   # Restoring one means giving it a consumer FIRST; the routes are in finding #0306.
   device_schedule:
     legal_idioms: []
+  # The WTC 846 phase-bank Form (vm_migration.md S5.6). Like device_schedule it admits no idiom
+  # axis: its surface is intrinsic -- the invariant cell spun through HEAD/SPIN and F.arpeggio over
+  # the pedals -- and the broken-chord CONTOUR is requested at the cell draw, not declared as a
+  # choice. So its legal-idiom set is empty, consistent with #0306's treatment of device_schedule.
+  prelude_arch:
+    legal_idioms: []
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.
@@ -79,7 +85,9 @@ forms:
 # ---------------------------------------------------------------------------
 occasions:
   # --- free -----------------------------------------------------------------
-  prelude:   {group: free, default_form: device_schedule, legal_forms: [device_schedule]}
+  # `prelude_arch` (vm_migration.md S5.6) is the occasion's SECOND Form -- the WTC 846 phase
+  # bank -- alongside the default mined device walk. `device_schedule` stays the default.
+  prelude:   {group: free, default_form: device_schedule, legal_forms: [device_schedule, prelude_arch]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French
   # `fantaisie` is a free rhetorical function realised across several Forms, one per
   # archetype -- periodic (galant cantabile, fantaisie_cantabile) and imitative
