@@ -17,25 +17,49 @@ from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from common.range_guard import assert_in_range
 from emission.emit import RawVoices, spell_and_emit
 from emission.bass_rhythm import bass_rhythm_faults
+from theory.grid_harmony import slot_at
 
 _LOG = logging.getLogger(__name__)
 
 
-def _keyed(notes: list[Note], spec: FigurationSpec) -> list[Note]:
-    """Stamp each note with the KEY its degree is expressed in -- this span's `from_key`.
+def _keyed(
+    notes: list[Note], spec: FigurationSpec, *,
+    harmonic_grid: HarmonicGrid, bar_length: Fraction, holder_voice: int,
+) -> list[Note]:
+    """Stamp each note with the KEY its degree is expressed in -- finding 0179, whose crash is a
+    degree read in one key while the key is stamped from another.
 
-    Finding 0179: the emitter that MINTS a note sets `Note.local_key`; the speller reads it and
-    never re-derives the key. Every other renderer in the tree does this at its own tail
-    (`render_figuration`, the gait span, arioso, melody_core, the surface renderer, the cadence
-    pipeline). The realizer did not, so a VM-rendered span carried `local_key=None` all the way to
-    `output.spelling.spell_voice`, whose assert fired at ENGRAVE time -- after the notes were
-    composed and range-guarded, so the failure looked like an output bug rather than a missing
-    stamp. It is here, at the one shared emit tail, so every VM span is covered by construction and
-    a new primitive cannot forget it.
+    The two voices of a VM span mint their degree in DIFFERENT keys, so one stamp does not fit both:
 
-    A note a primitive already keyed (a per-note tonicisation) is left as it set it, matching
-    `render_figuration`'s contract exactly."""
-    return [n if n.local_key is not None else replace(n, local_key=spec.from_key) for n in notes]
+      * The RUNNER's degree is a diatonic POSITION in the span's frame
+        (`realize_ladder.degree_of_pos` over `key_pos_midi(spec.from_key)`), so its key is
+        `spec.from_key`.
+      * The HOLDER voices (walk / follower / companion) mint their degree with
+        `degree_in_key(pitch, ctx.slot.local_key)` -- the GRID SLOT's key at the bar, because a
+        chord tone is diatonic in its chord's LOCAL key, not necessarily in the frame.
+
+    While the two keys agree (no key-area seam inside the span) a single `from_key` stamp was
+    correct, which is why this only surfaced once the journey moved the harmony through more keys.
+    Where a seam falls inside a span (`slot.local_key != spec.from_key`) the old blanket `from_key`
+    stamp put the holder's degree in the wrong key and the speller's consistency assert fired at
+    ENGRAVE (0179, exactly). The holder is now stamped off the SAME slot its degree was read from --
+    `slot_at(grid, bar_start)` -- so the degree and its key are one fact that cannot drift, exactly
+    as the ritornello grammar and fortspinnung tower already stamp the per-onset slot key (0179
+    resolution, "the same slot the emitter read, not a downstream re-derivation").
+
+    A note a primitive already keyed (a per-note tonicisation) is left as it set it."""
+    out: list[Note] = []
+    for n in notes:
+        if n.local_key is not None:
+            out.append(n)
+            continue
+        if n.voice == holder_voice:
+            bar_start: Fraction = (n.onset // bar_length) * bar_length
+            key: str = slot_at(grid=harmonic_grid, onset=bar_start).local_key
+        else:
+            key = spec.from_key
+        out.append(replace(n, local_key=key))
+    return out
 
 
 def emit_span(
@@ -43,7 +67,9 @@ def emit_span(
     bar_length: Fraction, runner_voice: int, holder_voice: int, drone_holder: bool,
 ) -> list[Note]:
     """Spell + range-guard + detect (log) the accumulated span; return the spelled Notes."""
-    notes = _keyed(spell_and_emit(raw=raw, harmonic_grid=harmonic_grid), spec)
+    notes = _keyed(
+        spell_and_emit(raw=raw, harmonic_grid=harmonic_grid), spec,
+        harmonic_grid=harmonic_grid, bar_length=bar_length, holder_voice=holder_voice)
     last_bar = spec.start_bar + spec.bars - 1
     assert_in_range(notes=notes, scoring=scoring, where=f"realizer span bars {spec.start_bar}-{last_bar}")
     runner = [n for n in notes if n.voice == runner_voice]
