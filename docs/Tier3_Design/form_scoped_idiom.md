@@ -1,9 +1,18 @@
 # Tier3_Design — Idiom as a Form-scoped schedule (a proposal against axes.md)
 
-Status: **PROPOSAL / analysis only.** No code, no test, no genre change. It targets
+Status: **REFUSED (operator ruling 2026-08-16).** The §4 gate was decided the way that closes
+this proposal: **`idiom` stays one global closed vocabulary (`VALID_IDIOMS`)** — retiring that
+ratified list for per-Form rosters is too much effort for the return. Per §6 step 3, the
+proposal does not stand and **#0306 Route A is the settled end state**: `device_schedule`
+admits no idiom, the header prints `Idiom: -`, and a `--idiom` request is refused. Recorded here
+so the same idea is not re-raised without the §4 vocabulary question being answered first (the
+discipline `axes.md` §3a applied to `gait`). The analysis below is retained as the rationale for
+the ruling, not as live direction.
+
+Historical framing (what the note proposed): No code, no test, no genre change. It targeted
 `docs/Tier1_Normative/axes.md` §3 (surface) and §6, and `docs/Tier1_Normative/definitions.md`
-§ *Idiom*, and it reopens the framing (not the fix) of finding **#0306**. Adopting it is a
-Tier-1 normative ruling; `axes.md` is the authority on any overlap, and this note does not
+§ *Idiom*, and reopened the framing (not the fix) of finding **#0306**. Adopting it would have
+been a Tier-1 normative ruling; `axes.md` is the authority on any overlap, and this note did not
 pre-empt it.
 
 Thesis: **the `device_schedule` Form does not "admit no idiom" — it carries a *schedule* of
@@ -140,15 +149,17 @@ surface axis). But it rests entirely on the §4 ruling, and that ruling has a re
 
 1. **Rule on §4 first** — global vs Form-scoped idiom vocabulary. Nothing else is worth
    detailing until that is decided; it is a normative call for the operator against `axes.md`.
-2. If Form-scoped: this note becomes the basis for an `axes.md` §3/§6 amendment (idiom's value
-   set is Form-relative; a per-span Form carries a schedule) and a `definitions.md` § *Idiom*
-   rewrite (from "a Form may admit no idiom" to "a Form may take an idiom *schedule*"), and
-   #0306's resolution is amended from "admits none" to "admits a schedule," with the
-   header/annotation format its own follow-on.
-3. If global: record here that the proposal is refused and #0306 Route A stands, so the same
-   idea is not re-raised without the vocabulary question being answered first — the same
-   discipline `axes.md` §3a applied to `gait`.
+   **RULED 2026-08-16: global.** The value set stays one closed `VALID_IDIOMS`; the effort of
+   retiring a ratified list across the resolver, legality matrix, annotation layer and every
+   genre preset is not warranted by the return.
+2. If Form-scoped (not chosen): this note would have become the basis for an `axes.md` §3/§6
+   amendment (idiom's value set is Form-relative; a per-span Form carries a schedule) and a
+   `definitions.md` § *Idiom* rewrite, with #0306's resolution amended from "admits none" to
+   "admits a schedule." **Not adopted.**
+3. Global was chosen, so **the proposal is refused and #0306 Route A stands** — the same idea is
+   not to be re-raised without the vocabulary question being answered first, the same discipline
+   `axes.md` §3a applied to `gait`.
 
-Until (1), the operative guidance is unchanged and already correct for building on this Form:
-the per-span surface lever is `figure_family`, stamped by the device ISA. Whether it is *also*
-called `idiom` is exactly what §4 decides.
+The operative guidance is unchanged and correct for building on this Form: the per-span surface
+lever is `figure_family`, stamped by the device ISA. It is **not** also called `idiom` — §4
+ruled the vocabulary global, so `device_schedule` simply admits no idiom.
