@@ -130,6 +130,7 @@ def resolve(
         canon=_resolve_canon_lock(merged=merged, ground_degrees=ground_degrees),
         composition_model=genre.composition_model,
         schedule_type=str(merged.get("schedule_type", "")),
+        body_max_root_run=int(merged.get("body_max_root_run", 2)),
         cell_source=str(merged.get("cell_source", "subject_generator")),
         cell_kind=str(merged.get("cell_kind", "subject")),
         schedule_r=(None if merged.get("schedule_r") is None else float(merged["schedule_r"])),

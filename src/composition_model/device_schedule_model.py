@@ -235,6 +235,7 @@ class DeviceScheduleModel(CompositionModel):
             body_roots, phrases = plan_phrased_body(
                 start_bar=blocks[0][0], bars=body_bars, key_journey=key_journey,
                 rng=content_rng, terminal_close=TONIC_CLOSE,
+                max_root_run=brief.body_max_root_run,
             )
             _trace_phrases(phrases=phrases, tracer=tracer)
         figurations: list[FigurationSpec] = []

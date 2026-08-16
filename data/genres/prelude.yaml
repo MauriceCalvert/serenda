@@ -17,6 +17,14 @@ occasion:            prelude
 # motion ground is D.trade=15, so pieces land ~20-35 bars, the operator's ~30 target.
 form:                device_schedule
 schedule_type:       motion_preludes
+# The body's harmonic walk takes NO identical adjacent chord (operator 2026-08-16): the longest
+# run of one root is 1, so the harmony moves every bar. The spun figure re-seats to the chord root
+# and resets its rotation each bar, so a repeated root renders as a literally identical bar that no
+# develop mode can vary (Bob heard G/1004 bars 1-2 and 10-11 as "the same sixteen notes"). Forbidding
+# the repeat makes the harmony move and the surface move with it. This overrides Bach's first-class
+# prolongation (same->same 0.184) on this genre deliberately -- the alternative, re-voicing a held
+# chord in the figure, was set aside. Every genre that omits this keeps the mined default of 2.
+body_max_root_run:   1
 # A motion prelude states a SUBJECT and develops it (built like an invention), not a tiled
 # figure (prelude_subject_spine.md). Its cell is the subject generator's kopfmotiv -- subject
 # only, no CS or fugal constraints -- with the affect's rhythmic character, not a mined figure.

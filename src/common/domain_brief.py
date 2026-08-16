@@ -193,6 +193,13 @@ class ResolvedBrief:
     # ids addressed the retired bach.db. "" = inert (every non-schedule model ignores it).
     # Read from the genre YAML `schedule_type:`.
     schedule_type:          str = ""
+    # The longest run of ONE root the body's harmonic walk admits (harmonic_grammar._forbidden_next).
+    # Defaults 2 -- Bach's own tail, keeping first-class prolongation -- so every genre that does not
+    # set it is byte-identical. The prelude sets 1 (operator 2026-08-16): its spun figure re-seats to
+    # the chord root and resets its rotation each bar, so a repeated root renders as a literally
+    # identical bar that no develop mode can vary; forbidding two identical adjacent roots makes the
+    # harmony move every bar and the surface move with it. Read from the genre YAML `body_max_root_run:`.
+    body_max_root_run:      int = 2
     # WHERE the piece's invariant cell comes from -- `subject_generator` (the 2026-07-13 law's
     # kopfmotiv search) or `mined` (the slice's own cell vocabulary,
     # data/grammars/device_schedule/<schedule_type>_cells.yaml). The 2026-08-04 rescope made

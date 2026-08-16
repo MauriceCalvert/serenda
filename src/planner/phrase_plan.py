@@ -215,13 +215,18 @@ def plan_phrases(
 def plan_phrased_body(
     *, start_bar: int, bars: int, key_journey: list[tuple[int, str]], rng: RngSource,
     terminal_close: tuple[int, ...], opening_degree: int = 1,
-    avoid: frozenset[int] = frozenset(),
+    avoid: frozenset[int] = frozenset(), max_root_run: int = 2,
 ) -> tuple[tuple[int, ...], tuple[Phrase, ...]]:
     """The whole job in one call: plan the phrases, then walk them.
 
     Returns `(one root degree per bar, the phrases that produced them)`. Both are wanted at every
     call site -- the degrees go to the spans, the phrases to the trace -- and returning them
-    together is what stops a caller from walking a different plan than it reports."""
+    together is what stops a caller from walking a different plan than it reports.
+
+    *max_root_run* is the longest run of one root the walk admits (`harmonic_grammar._forbidden_next`):
+    the shared default 2 keeps Bach's first-class prolongation; the device-schedule body passes 1 so
+    the harmony moves every bar and the spun surface cannot restate an identical bar (operator
+    2026-08-16)."""
     phrases: tuple[Phrase, ...] = plan_phrases(
         start_bar=start_bar, bars=bars, key_journey=key_journey, rng=rng,
         terminal_close=terminal_close, avoid=avoid,
@@ -229,7 +234,7 @@ def plan_phrased_body(
     degrees: tuple[int, ...] = plan_phrased_progression(
         phrases=tuple(
             PhraseSpan(bars=p.bars, key=p.key, close=p.close) for p in phrases),
-        rng=rng, opening_degree=opening_degree, avoid=avoid,
+        rng=rng, opening_degree=opening_degree, avoid=avoid, max_root_run=max_root_run,
     )
     assert len(degrees) == bars, (
         f"the phrase plan produced {len(degrees)} root degrees for {bars} bars. The phrases must "

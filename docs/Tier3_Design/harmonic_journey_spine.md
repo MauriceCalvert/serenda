@@ -162,6 +162,39 @@ idiomatic uniform rhythm, correctly now silent.
   transposition-equivalence of *both* pitch-contour and rhythm-profile. Ships with must-reject
   fixtures (a 3-bar transposed-identical run must fail).
 
+### 2.1 · The HARMONIC no-repeat rule — `body_max_root_run` (LANDED 2026-08-16)
+
+The checker above is a *guardrail*; this is the *mechanism* that made the calibrated finding
+("the monotony is harmonic") actionable. Bob, blind, heard a fixed seed's bars 1–2 and 10–11 as
+"the same sixteen notes." Root cause: the spun figure re-seats to the **chord root** each bar and
+resets its rotation per bar, so two adjacent bars on the **same chord** render as a literally
+identical bar — and no develop mode can vary it (the develop shapes only *within* a bar; cross-bar
+motion is the moving harmony's alone). The offending bars were `state`-develop **and** rosalia
+(`ascend`/`descend`) alike, because a rosalia over a *static* chord with a flat register seat also
+repeats — the develop schedule's premise "a marching bar never repeats" (`develop_schedule.py`) is
+false when the harmony does not move.
+
+**Ruling (operator 2026-08-16): the body progression takes no identical adjacent chord.** The fix
+is in the harmony, not the figure — the alternative (re-voicing a held chord in the figure, the WTC
+C-major technique) was set aside. Mechanism: `harmonic_grammar._forbidden_next` / `_violates_tail`
+take a `max_root_run` cap on the longest run of one root; the shared default is **2** (Bach's own
+tail — `same→same` 0.184, prolongation first-class at 0.147 — so every other genre is
+byte-identical), and the device-schedule **body** passes **1** (`brief.body_max_root_run`, set in
+`prelude.yaml`, threaded through `plan_phrased_body`). The invention keeps the default 2 and is
+byte-identical. This **deliberately overrides** Bach's prolongation on the prelude path, accepted
+because the engine cannot render a held chord without a literal repeat.
+
+**Required a companion fix (#0179 seam drift).** Forcing harmonic motion moves more spans across
+key-area seams, which exposed a latent bug: the VM holder voice mints its degree in the grid
+**slot's** key (`degree_in_key(pitch, slot.local_key)`) but `emit_span` stamped the span **frame**
+key, so at a seam the two drifted and the engraver's consistency assert fired. `realize_emit._keyed`
+now stamps the holder off the same slot its degree was read from; byte-identical off a seam.
+
+**Known remaining (pre-existing, separate):** `chord_snap_offsets` still asserts on a spun span
+whose **frame ≠ slot key** at a seam, where the figure (which snaps in the frame) cannot reach a
+chord tone diatonic only in the slot key. Present at *both* caps (not caused by this rule); its fix
+is the spine's block/key alignment (a span should not straddle a seam), tracked separately.
+
 ---
 
 ## 3 · The development vocabulary — the surface that rides the spine
