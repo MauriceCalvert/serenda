@@ -1,23 +1,15 @@
 name:                invention
 # Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): the imitative occasion.
 occasion:            invention
-# T11 (2026-08-14): the invention moves onto the device_schedule Form and the mined
-# realizer (the VM). The mined `inventions` grammar opens on D.trade -- a carrier-swap
-# dialogue -- so this is the engine's first real audition of the joined runner+companion
-# tables (T7). `form: imitative` stays REACHABLE (legality.yaml invention.legal_forms), and
-# reverting these four lines to `form: imitative` restores the shipped ear-tested route.
-# There is no `idiom:` here: device_schedule takes none (#0306, legality.yaml), since the
-# device ISA stamps the figure family per span and nothing reads the brief's idiom on this
-# Form. The occasion's `default_idiom: dialogue` is untouched and still applies on the
-# imitative Form -- the resolver drops an inherited default where the Form admits no idiom.
-# cell_source: the invention keeps the SUBJECT GENERATOR (kopfmotiv search), NOT the prelude's
-# mined figure vocabulary -- an invention's invariant cell is a SUBJECT, not a figure
-# (device_schedule_cells.py: the 2026-08-04 ruling named the prelude path only, and this shared
-# model keeps the generator for subject material). So no `inventions_cells.yaml` is needed.
-form:                device_schedule
-schedule_type:       inventions
-cell_source:         subject_generator
-realizer:            vm
+# Form: the IMITATIVE Form (subject/answer geometry, exposition, episodes, inversions).
+# Reverted from device_schedule (T11) on 2026-08-16: device_schedule spins ONE WITHIN-BAR
+# cell (realizer.spun_cell.spin_bar_figure tiles inside a single bar and resets the harmony
+# each bar), which collapsed the invention's 2-4 bar SUBJECT into a 1-bar spun figure -- an
+# invention reduced to a prelude, every seed a near-clone of one arch. subject_length_bars: 3
+# (below) is the invention's real subject length, and only the imitative Form consumes it
+# (device_schedule.resolve_knobs pins it to 1 for the spin geometry). The occasion's
+# default_idiom: dialogue is inherited here (imitative admits it), so no explicit idiom key.
+form:                imitative
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Twiddle to taste per genre.
 humanisation_intensity: 0.4
@@ -26,7 +18,10 @@ metre:               [4, 4]
 voice_count:         2
 subject_length_bars: 3
 inversion_distances: [7]
-stretto:             expected
+# stretto: OPTIONAL, not expected (2026-08-16) -- inventions are not stretto pieces; stretto
+# is fugal. So the subject-generator's stretto-viability gate does NOT bind the invention
+# (it binds only stretto in {required, expected}); reserve it for the fugue.
+stretto:             optional
 opening_degree:      1
 harmonic_rhythm:     bar
 scope:               medium

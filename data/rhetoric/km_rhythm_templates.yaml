@@ -8,14 +8,26 @@
 # the grid -- so these lists are 4/4's instantiation, not the only one.
 
 running:
-  # 3-note patterns
-  - ["1/2", "1/8", "1/8"]               # held attack then run
-  - ["1/8", "1/8", "1/2"]               # upbeat into arrival
-  - ["3/8", "1/4", "1/8"]               # broad-narrow-crisp
-  # 4-note patterns
-  - ["3/8", "1/8", "1/8", "1/8"]        # dotted start, flowing
-  - ["1/8", "1/8", "1/4", "1/4"]        # upbeat into weight
-  - ["1/4", "1/4", "1/8", "1/8"]        # broad then quicken
+  # MINED from the canonical corpus (tTheme head+subject role rhythms, whole-DB, 2026-08-16),
+  # frequency-ranked, MINIM-FREE. Replaces the former 6 hand-authored patterns -- half of which
+  # opened on a minim ("held attack then run") that Bach never uses for a running subject: the
+  # corpus top heads are 1/8x3, then 16th/8th mixes, ZERO minim in the top 15. mined-grammar-only.
+  # (Counts are the whole-DB frequency of each pattern as a subject/head opening.)
+  # 3-note
+  - ["1/8", "1/8", "1/8"]                     # 9040 -- the dominant running head
+  - ["1/4", "1/8", "1/8"]                     # 589
+  - ["1/8", "1/8", "1/4"]                     # 558
+  - ["1/8", "1/4", "1/8"]                     # 477
+  - ["1/4", "1/4", "1/4"]                     # 1546
+  - ["1/8", "1/8", "3/8"]                     # 251 (dotted-crotchet close, not a minim)
+  # 4-note
+  - ["1/16", "1/16", "1/8", "1/8"]           # 645
+  - ["1/8", "1/8", "1/16", "1/16"]           # 551
+  - ["1/8", "1/16", "1/16", "1/8"]           # 341
+  - ["1/16", "1/8", "1/8", "1/8"]            # 381
+  # 5-note
+  - ["1/16", "1/16", "1/16", "1/16", "1/8"]  # 537
+  - ["1/8", "1/16", "1/16", "1/16", "1/16"]  # 520
 
 dotted:
   # 3-note patterns

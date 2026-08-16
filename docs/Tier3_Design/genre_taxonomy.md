@@ -14,7 +14,9 @@ existing charter (Forces + Text stay out of scope).*
 > migration dissolved the figuration Form (axes.md S5), deleted the `src/figuration/fortspinnung/`
 > tower package and both classes named `FortspinnungModel`, removed `data/genres/fortspinnung.yaml`,
 > and #0280 removed the `length_authority` scaffolding. The Occasion × Form × Idiom vector model this
-> doc establishes STANDS; the prelude and invention now compose on `device_schedule` + the VM, and no
+> doc establishes STANDS; the prelude now composes on `device_schedule` + the VM (the INVENTION was
+reverted to `form: imitative` on 2026-08-16 -- device_schedule's within-bar spin collapsed its 2-4
+bar subject; see `subject_gate_and_pick.md`), and no
 > whole-piece figure family is selected by idiom any more. Read every "figuration Form" / "tower" /
 > `FortspinnungModel` reference below as a historical migration step, not a live class. `fortspinnung`
 > survives as an idiom vocabulary value and as the corpus texture/subject-zone term.

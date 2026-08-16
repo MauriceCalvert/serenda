@@ -15,7 +15,21 @@ from subject_generator.objective import score_kopfmotiv
 from subject_generator.zones import chord_at_onset
 from theory.harmony import combined_safe_intervals
 from theory.rhythm_enumerate import classify_beats
-from theory.sg_constants import CHORD_TONES
+from theory.sg_constants import (
+    CHORD_TONES,
+    LONG_NOTE_MIN_DURATION,
+    SUBJECT_LONG_NOTE_FRACTION_MAX,
+)
+
+
+def _long_note_fraction(durations: list[Fraction]) -> float:
+    """Fraction of notes that are a quarter (LONG_NOTE_MIN_DURATION) or longer.
+
+    The rhythm gate's measure (subject_gate_and_pick.md). A sustained opening note keeps
+    this low (one long note among many short); a minim/quarter-DOMINATED, plodding subject
+    pushes it high."""
+    assert durations, "a candidate rhythm has no notes"
+    return sum(1 for d in durations if d >= LONG_NOTE_MIN_DURATION) / len(durations)
 
 
 def _evaluate_candidate(
@@ -32,7 +46,17 @@ def _evaluate_candidate(
     tonic cap, characteristic leap) must already be checked by
     _passes_legality_filters / _passes_interest_filters. The (e)/(f)/(g)
     gates below are legality and apply to every candidate.
+
+    The RHYTHM gate (subject_gate_and_pick.md) runs first: a subject whose quarter+ fraction
+    exceeds SUBJECT_LONG_NOTE_FRACTION_MAX is minim/quarter-dominated -- plodding -- and
+    rejected. It is the single choke point every candidate (enumerated, gesture, sequence)
+    reaches with its rhythm, so a gesture seed carrying its own long-note rhythm is judged
+    here too (the minim leak the running archetype never plugged).
     """
+    # Rhythm gate: reject plodding (minim/quarter-dominated) subjects.
+    if _long_note_fraction(pattern) > SUBJECT_LONG_NOTE_FRACTION_MAX:
+        return None
+
     # (e) Strong-beat chord membership
     strong_indices, _ = classify_beats(
         durations=pattern,

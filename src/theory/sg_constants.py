@@ -96,6 +96,16 @@ KM_MIN_CHARACTERISTIC_LEAPS: int = tunable_int("km_min_characteristic_leaps")
 KM_LEAP_FLOOR_DIATONIC:      int = tunable_int("km_leap_floor_diatonic")
 
 # ---------------------------------------------------------------------------
+# Rhythm gate (subject_gate_and_pick.md): a subject is minim/quarter-DOMINATED --
+# plodding -- when more than SUBJECT_LONG_NOTE_FRACTION_MAX of its notes are a quarter
+# or longer. A "long note" is a quarter (1/4 whole-note) or more; the fraction bound is
+# the corpus p90. One sustained OPENING note keeps the fraction low and stays admitted.
+# ---------------------------------------------------------------------------
+
+LONG_NOTE_MIN_DURATION: Fraction = Fraction(1, 4)
+SUBJECT_LONG_NOTE_FRACTION_MAX: float = tunable_float("subject_long_note_fraction_max")
+
+# ---------------------------------------------------------------------------
 # Static music-theory reference tables (see theory.sg_constants_tables).
 # Re-imported here so `from theory.sg_constants import X` keeps resolving for
 # every table below; the single definition lives in the sibling module.

@@ -1,11 +1,11 @@
-"""Post-rank stages of search_kopfmotiv: diagnostics, selection and steers (M008).
+"""Post-search stages of search_kopfmotiv: the score-distribution diagnostic and the
+GATE-and-PICK selection (subject_gate_and_pick.md).
 
-_log_score_distribution is the pure post-rank diagnostic; _select_rhythm_pool picks
-one representative per distinct rhythm, backfills to MIN_POOL, shuffles (the sole
-RNG draw of the search), then applies the gesture-bias and pinned-archetype
-positional steers. The steers are pure reorderings. (The affect/mode congruence
-steer was removed by the knob diet 2026-07-21: its weight was 0.0 and the gesture
-vocabulary carries no mined habitat, so it never moved the order.)
+_log_score_distribution is a pure diagnostic. _select_rhythm_pool is the selection: it dedupes the
+admissible candidates, ranks them by pair-viability, caps the pool, and shuffles -- a uniform draw
+among the feasible. The former positional steers (gesture-bias, pinned-archetype) were RETIRED with
+the argmax they rode: gate-and-pick does not steer, and the +0.5 gesture steer was a prime
+clustering cause.
 """
 
 import logging
@@ -16,7 +16,6 @@ from common.domain import ResolvedBrief
 from subject_generator.km_types import KopfmotivCandidate
 from subject_generator.kopfmotiv_archetype import _archetype_match_ratio
 from theory.sg_constants import (
-    KM_ARCHETYPE_STEER_WEIGHT,
     KOPFMOTIV_MIN_POOL,
 )
 
@@ -58,64 +57,6 @@ def _log_score_distribution(
     )
 
 
-def _apply_gesture_steer(
-    *,
-    rhythm_pool: list[KopfmotivCandidate],
-    gesture_seeds: list | None,
-    gesture_bias: float,
-) -> list[KopfmotivCandidate]:
-    """Positionally pull gesture-born candidates forward (the gesture-bias steer).
-
-    Rides the shuffled index, not the score (the shuffle erased it). Returns
-    the pool unchanged unless seeds are present at positive bias."""
-    if not (gesture_seeds and gesture_bias > 0):
-        return rhythm_pool
-    fraction: float = min(gesture_bias, 1.0)
-    keyed: list[tuple[float, int, int, KopfmotivCandidate]] = [
-        (
-            i * (1.0 - fraction) if c.gesture is not None else float(i),
-            0 if c.gesture is not None else 1,  # gestures win ties
-            i,
-            c,
-        )
-        for i, c in enumerate(rhythm_pool)
-    ]
-    rhythm_pool = [
-        c for _pos, _g, _i, c in sorted(
-            keyed, key=lambda t: (t[0], t[1], t[2]),
-        )
-    ]
-    return rhythm_pool
-
-
-def _apply_archetype_steer(
-    *,
-    rhythm_pool: list[KopfmotivCandidate],
-    brief: ResolvedBrief,
-) -> list[KopfmotivCandidate]:
-    """Positionally pull pinned-archetype matches to the front of the pool.
-
-    Returns the pool unchanged when no archetype is pinned."""
-    if not brief.archetype_pinned:
-        return rhythm_pool
-    archetype_keyed: list[tuple[float, int, KopfmotivCandidate]] = [
-        (
-            float(i) - _archetype_match_ratio(
-                candidate=c, archetype=brief.archetype,
-            ) * KM_ARCHETYPE_STEER_WEIGHT,
-            i,
-            c,
-        )
-        for i, c in enumerate(rhythm_pool)
-    ]
-    rhythm_pool = [
-        c for _pull, _i, c in sorted(
-            archetype_keyed, key=lambda t: (t[0], t[1]),
-        )
-    ]
-    return rhythm_pool
-
-
 def _select_rhythm_pool(
     *,
     ranked: list[KopfmotivCandidate],
@@ -124,45 +65,54 @@ def _select_rhythm_pool(
     gesture_seeds: list | None,
     gesture_bias: float,
 ) -> list[KopfmotivCandidate]:
-    """One representative per rhythm, shuffled, then the two positional steers.
+    """GATE-and-PICK (subject_gate_and_pick.md): select for FEASIBILITY, cap, THEN uniform-shuffle
+    -- replacing the old best-per-rhythm + score-backfill + gesture/archetype steers.
 
-    Returns [] for an empty ranked pool (the original else-branch)."""
+    Every candidate reaching here already passed the admissibility gates in _evaluate_candidate
+    (rejected ones are None-filtered upstream). Selection is no longer a ranking to a single
+    favourite -- but it is not a blind uniform draw either. The subject search is EXPENSIVE and the
+    continuation is tried lazily until the first head yields a valid subject+CS, so WHICH heads sit
+    in the bounded pool decides both speed and success. Two failure modes bracket it (measured
+    2026-08-16, and days of prior tuning): a uniform sample of 20 misses every feasible subject for
+    a hard seed (the tail rhythm gate removed the minim-bearing ones the old ranking happened to
+    surface first), so it fails; the FULL admissible set makes a hard seed exhaust hundreds of heads
+    and time out.
+
+    So: rank the admissible by head PAIR-VIABILITY (clean invertibility, then clean stretto), keep
+    the top KOPFMOTIV_MIN_POOL, and shuffle THAT. The cap keeps the search bounded; the feasibility
+    sort makes the kept pool the heads most likely to yield a valid subject; the shuffle makes the
+    winner a uniform draw among those feasible heads -- variety without the argmax's single
+    favourite (operator 2026-08-16: "choose 20 selecting for feasible, then try").
+
+    A PINNED archetype narrows the admissible set to that family (a gate, not a steer). `gesture_seeds`
+    / `gesture_bias` are RETIRED -- the +0.5 gesture steer was a prime clustering cause -- and kept
+    only for signature compatibility until the knob diet removes them.
+
+    Returns [] for an empty pool (the caller asserts, naming the emptying gate)."""
+    del gesture_seeds, gesture_bias  # retired: gate-and-pick does not steer
     if not ranked:
         return []
-    best_per_rhythm: dict[tuple[Fraction, ...], KopfmotivCandidate] = {}
+    pool: list[KopfmotivCandidate] = ranked
     if brief.archetype_pinned:
-        best_match: dict[tuple[Fraction, ...], float] = {}
-        for c in ranked:
-            m: float = _archetype_match_ratio(
-                candidate=c, archetype=brief.archetype,
-            )
-            prior: float | None = best_match.get(c.durations)
-            if prior is None or m > prior:
-                best_match[c.durations] = m
-                best_per_rhythm[c.durations] = c
-    else:
-        for c in ranked:
-            if c.durations not in best_per_rhythm:
-                best_per_rhythm[c.durations] = c
-    rhythm_pool: list[KopfmotivCandidate] = list(best_per_rhythm.values())
-
-    # Backfill: if we have fewer rhythm representatives than
-    # MIN_POOL, add more candidates from the ranked list (different
-    # degree sequences for already-represented rhythms).
-    if len(rhythm_pool) < KOPFMOTIV_MIN_POOL:
-        seen: set[tuple[int, ...]] = {c.degrees for c in rhythm_pool}
-        for c in ranked:
-            if c.degrees not in seen:
-                rhythm_pool.append(c)
-                seen.add(c.degrees)
-            if len(rhythm_pool) >= KOPFMOTIV_MIN_POOL:
-                break
-
-    rng.shuffle(rhythm_pool)
-    rhythm_pool = _apply_gesture_steer(
-        rhythm_pool=rhythm_pool,
-        gesture_seeds=gesture_seeds,
-        gesture_bias=gesture_bias,
+        matched: list[KopfmotivCandidate] = [
+            c for c in ranked
+            if _archetype_match_ratio(candidate=c, archetype=brief.archetype) > 0.0
+        ]
+        # A pinned family that admits nothing draws over the whole set rather than emptying.
+        pool = matched or ranked
+    seen: set[tuple[tuple[int, ...], tuple[Fraction, ...]]] = set()
+    admissible: list[KopfmotivCandidate] = []
+    for c in pool:
+        key: tuple[tuple[int, ...], tuple[Fraction, ...]] = (c.degrees, c.durations)
+        if key not in seen:
+            seen.add(key)
+            admissible.append(c)
+    # Select the most PAIR-VIABLE heads (invertible, then strettable) -- the feasibility signals
+    # score_kopfmotiv already computed -- then cap; the shuffle below draws uniformly among them.
+    admissible.sort(
+        key=lambda c: (c.n_clean_inversion_keys, c.n_clean_stretto_offsets),
+        reverse=True,
     )
-    rhythm_pool = _apply_archetype_steer(rhythm_pool=rhythm_pool, brief=brief)
-    return rhythm_pool
+    feasible: list[KopfmotivCandidate] = admissible[:KOPFMOTIV_MIN_POOL]
+    rng.shuffle(feasible)
+    return feasible

@@ -28,6 +28,13 @@ km_min_characteristic_leaps: 1  # realised leaps the kopfmotiv must contain
 km_leap_floor_diatonic: 3    # smallest interval counting as such a leap (3 = fourth)
 km_max_notes_offset: 3       # km_max = subject_length_bars + this (head-note ceiling)
 
+# --- Rhythm gate (subject_gate_and_pick.md) ---
+# Reject a subject whose fraction of quarter-or-longer notes exceeds this. Corpus p90 over
+# 43,793 mined subjects (canonical.db tTheme role=subject; p50=0.0 -- half of real subjects
+# are pure sub-quarter running). Rejects minim/quarter-DOMINATED (plodding) subjects while
+# admitting one sustained OPENING note before a run. Binds the gesture seeds too.
+subject_long_note_fraction_max: 0.6
+
 # --- Kopfmotiv selection / pooling ---
 phase3_subject_cap: 30       # subjects enumerated per kopfmotiv
 kopfmotiv_min_pool: 20       # pool refills below this size
