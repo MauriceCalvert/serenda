@@ -33,6 +33,15 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   acceptance gates, and the emitter.
 - (`tools/analysis/mine_span_beats.py`) — beat-valued `span_beats` per figure, mined from the DB.
 
+**Peer-rhythm mining**
+
+- `extract_peer_rhythm.py`, `extract_peer_rhythm_io.py`, `peer_rhythm_types.py`,
+  `peer_density_curve.py`, (`tools/mine_peer_rhythm.py`) — the two-voice PEER RHYTHM grammar over
+  the two-actuator clavier corpus: the pure core over plain rows, its DB reader + YAML emitter, its
+  records, and the density admission floor with the per-position density CURVE. The curve is the
+  shape the per-movement median discards, and it is what lets a consumer give the peer a
+  trajectory instead of one stationary level. Stages `data/mined/_corpus/peer_rhythm.yaml`.
+
 **Part 3 — RELATIONS**
 
 - `device_relations.py`, `device_bars.py` — vocabulary → grammar.

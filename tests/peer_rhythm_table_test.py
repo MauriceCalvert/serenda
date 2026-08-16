@@ -35,7 +35,11 @@ def _valid_raw() -> dict:
     two works, and two metre profiles whose rate lengths match their signatures."""
     densities = [
         {"catalog_number": "846" if i % 2 else "847", "ordinal": i, "metre": "4/4",
-         "bars": 20, "density": 0.6, "equal_rate": 0.1}
+         "bars": 20, "density": 0.6, "equal_rate": 0.1,
+         # The position CURVE is mandatory since the mine began emitting it: a row without
+         # one predates that mine, and the loader refuses it rather than read the absence
+         # as "no shape". Rising here so the fixture also satisfies `rising_shapes`.
+         "curve": [0.4, 0.4, 0.5, 0.5, 0.7, 0.7, 0.9, 0.9]}
         for i in range(HULL_MIN_POPULATION + 4)
     ]
     return {
