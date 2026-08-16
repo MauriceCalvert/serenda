@@ -38,7 +38,14 @@ SHARED_FIGURE_RECIPES: Path = GRAMMARS_DIR / "figure_recipes.yaml"
 
 @dataclass(frozen=True)
 class Attribution:
-    """Whose measurement a promoted grammar carries. `genre` is the load-bearing half."""
+    """Whose measurement a promoted grammar carries. `genre` is the load-bearing half.
+
+    The field is named for the YAML key it mirrors (`meta.genre`), and that key holds the
+    slice's OCCASION: the stamp is copied from a mine run as
+    `analysis_engine --name preludes --genre prelude`, and `prelude` is an occasion in
+    `legality.yaml`, not a preset filename. `describes` is where that reading is applied --
+    see its docstring and vm_migration.md S5.6b D3.
+    """
     slice_name: str
     genre: str
 
@@ -63,16 +70,25 @@ def read_attribution(path: Path) -> "Attribution | None":
     return Attribution(slice_name=slice_name, genre=genre)
 
 
-def describes(attribution: "Attribution | None", *, slice_name: str, genre: str) -> bool:
-    """Does this grammar describe THIS genre's slice?
+def describes(attribution: "Attribution | None", *, slice_name: str, occasion: str) -> bool:
+    """Does this grammar describe THIS brief's slice?
 
-    Both conjuncts, per S5.3a: the slice must match `brief.schedule_type` and the genre must
-    match `brief.genre`. It is the second that the shared fallback cannot satisfy for the
-    five genres it does not describe -- which is the whole defect.
+    Both conjuncts, per S5.3a: the slice must match `brief.schedule_type` and the stamp's
+    genre must match the brief's **occasion**. It is the second that the shared fallback
+    cannot satisfy for the five genres it does not describe -- which is the whole defect.
+
+    **The second conjunct reads the OCCASION, not `brief.genre`** (vm_migration.md S5.6b D3).
+    `brief.genre` is the preset FILENAME -- `vector_resolver` sets `brief["genre"] =
+    vectors.preset` -- whereas the stamp names the occasion of the mined corpus slice. The two
+    coincide for every preset whose name is its own occasion, which is every VM genre shipped
+    before `prelude_arch`, so this was latent rather than wrong. It stops coinciding the moment
+    an occasion carries a SECOND Form: `prelude_arch` is occasion `prelude` on slice `preludes`
+    and IS described by the preludes mine, while a sarabande declaring `schedule_type: preludes`
+    still is not -- which is the refusal that matters.
     """
     if attribution is None:
         return False
-    return attribution.slice_name == slice_name and attribution.genre == genre
+    return attribution.slice_name == slice_name and attribution.genre == occasion
 
 
 def overlay_path(*, schedule_type: str) -> Path:

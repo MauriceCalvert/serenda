@@ -52,8 +52,8 @@ def check_both_overlays_load_and_disagree():
     nothing. After #0293 `currency` is the ONLY per-slice field, so it is the ONLY place a
     disagreement can live: 16ths dominate an invention's running line far harder (84) than the
     prelude workset's (66), and the inventions mine saw no 32nds."""
-    inventions = _mined_recipes(schedule_type="inventions", genre="invention", borrowed=False)
-    preludes = _mined_recipes(schedule_type="preludes", genre="prelude", borrowed=False)
+    inventions = _mined_recipes(schedule_type="inventions", occasion="invention", borrowed=False)
+    preludes = _mined_recipes(schedule_type="preludes", occasion="prelude", borrowed=False)
     assert dict(inventions["F.scale"].currency.pairs) == {8: 16, 16: 84}
     assert dict(preludes["F.scale"].currency.pairs) == {8: 23, 16: 66, 32: 11}
     assert inventions["F.scale"].realize == preludes["F.scale"].realize == "scale", (
@@ -88,8 +88,8 @@ def check_every_mined_weight_is_selectable():
     stale zero would fail the load rather than sit dead in the vocabulary. Currency comes from the
     overlay, the shape dists (contour/direction/axis_interval) from base_recipes -- both are
     guarded here. Guards the promoted data, not the code."""
-    for slice_name, genre in (("inventions", "invention"), ("preludes", "prelude")):
-        recipes = _mined_recipes(schedule_type=slice_name, genre=genre, borrowed=False)
+    for slice_name, occasion in (("inventions", "invention"), ("preludes", "prelude")):
+        recipes = _mined_recipes(schedule_type=slice_name, occasion=occasion, borrowed=False)
         for name, recipe in recipes.items():
             for field in ("currency", "currency_censored", "contour", "direction", "axis_interval"):
                 dist = getattr(recipe, field)

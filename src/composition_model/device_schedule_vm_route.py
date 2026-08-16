@@ -42,22 +42,26 @@ def _overlay_path(*, schedule_type: str) -> Path:
     return overlay_path(schedule_type=schedule_type)
 
 
-def _mined_recipes(*, schedule_type: str, genre: str,
+def _mined_recipes(*, schedule_type: str, occasion: str,
                    borrowed: bool) -> "dict[str, MinedFigureRecipe]":
     """The mined figure recipes (base binding + this slice's overlay), loaded once per file.
 
-    Asserts the overlay is ATTRIBUTED to this genre (#0292). This is a DATA error and it is
-    UNREACHABLE if the brief-resolution gate holds -- which is exactly what makes it the right
-    assert rather than a redundant one (D010: the guard detects what construction prevents).
+    Asserts the overlay is ATTRIBUTED to this brief's OCCASION (#0292). This is a DATA error and
+    it is UNREACHABLE if the brief-resolution gate holds -- which is exactly what makes it the
+    right assert rather than a redundant one (D010: the guard detects what construction prevents).
     A borrow deliberately bypasses it; the borrow is recorded, not silent.
+
+    The comparison is against the occasion rather than `brief.genre`, which is the preset
+    FILENAME -- see `grammar_attribution.describes`.
     """
     path: Path = _overlay_path(schedule_type=schedule_type)
     if not borrowed:
         attribution = read_attribution(path)
-        assert describes(attribution, slice_name=schedule_type or "preludes", genre=genre), (
+        assert describes(attribution, slice_name=schedule_type or "preludes",
+                         occasion=occasion), (
             f"the figure overlay {path.name} is attributed to "
-            f"{'slice ' + attribution.slice_name + ' / genre ' + attribution.genre if attribution else 'NOTHING (no meta: stamp)'}, "
-            f"but the brief asks for genre {genre!r} (slice {schedule_type!r}). Composing on "
+            f"{'slice ' + attribution.slice_name + ' / occasion ' + attribution.genre if attribution else 'NOTHING (no meta: stamp)'}, "
+            f"but this brief is occasion {occasion!r} (slice {schedule_type!r}). Composing on "
             f"another slice's numbers makes a piece LOOK mined when it is not (#0292). This "
             f"should have been refused at brief resolution -- reaching here means that gate "
             f"was bypassed."
@@ -74,7 +78,7 @@ def resolved_plan(*, brief: ResolvedBrief, plan: FormalPlan) -> "ResolvedPlan | 
         return None
     return build_resolved_plan(
         figurations=tuple(plan.figurations),
-        recipes=_mined_recipes(schedule_type=brief.schedule_type, genre=brief.genre,
+        recipes=_mined_recipes(schedule_type=brief.schedule_type, occasion=brief.occasion,
                                borrowed=bool(brief.borrow_mine)),
         base_subdivision=brief.base_subdivision,
     )

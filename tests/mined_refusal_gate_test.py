@@ -40,28 +40,45 @@ class CheckAttributionStamps:
         assert got is not None, "the shared fallback must say whose numbers it holds"
         assert (got.slice_name, got.genre) == (_PRELUDES, "prelude"), got
 
-    def check_describes_needs_BOTH_slice_and_genre(self) -> None:
-        """It is the GENRE conjunct the shared fallback cannot satisfy for the other five --
+    def check_describes_needs_BOTH_slice_and_occasion(self) -> None:
+        """It is the OCCASION conjunct the shared fallback cannot satisfy for the other five --
         S5.3b calls that the whole defect, so a slice-only match must not pass."""
+        # `Attribution.genre` is named for the YAML key it mirrors (`meta.genre`); that key
+        # holds the slice's OCCASION, which is what `describes` compares against.
         stamp = Attribution(slice_name=_PRELUDES, genre="prelude")
-        assert describes(stamp, slice_name=_PRELUDES, genre="prelude")
-        assert not describes(stamp, slice_name=_PRELUDES, genre="minuet"), (
-            "matching the slice while the genre differs is exactly the misattribution")
-        assert not describes(None, slice_name=_PRELUDES, genre="prelude")
+        assert describes(stamp, slice_name=_PRELUDES, occasion="prelude")
+        assert not describes(stamp, slice_name=_PRELUDES, occasion="minuet"), (
+            "matching the slice while the occasion differs is exactly the misattribution")
+        assert not describes(None, slice_name=_PRELUDES, occasion="prelude")
+
+    def check_the_conjunct_is_the_OCCASION_not_the_preset_name(self) -> None:
+        """The stamp is written by a mine run (`--name preludes --genre prelude`) and names the
+        OCCASION of the corpus slice; `brief.genre` is the preset FILENAME (`vector_resolver`
+        sets it from `vectors.preset`). The two coincide for every preset whose name is its own
+        occasion, which is every genre shipped today -- so this was latent, not wrong.
+
+        It stops coinciding as soon as one occasion carries a SECOND preset, which is the case
+        this fixture pins: a prelude-occasion preset under any other name is DESCRIBED by the
+        preludes mine, while a dance declaring the same slice still is not."""
+        stamp = Attribution(slice_name=_PRELUDES, genre="prelude")
+        assert describes(stamp, slice_name=_PRELUDES, occasion="prelude"), (
+            "a second preset of the prelude occasion IS described by the preludes mine")
+        assert not describes(stamp, slice_name=_PRELUDES, occasion="sarabande"), (
+            "widening to the occasion must not admit a dance that declares the prelude slice")
 
 
 class CheckRefusals:
     def check_vm_genre_with_an_unattributed_overlay_is_REJECTED(self) -> None:
         """REJECT fixture 1: a genre at realizer: vm whose overlay is not its own."""
         with pytest.raises(ValueError, match="not its own"):
-            assert_mined_or_borrowed(genre="minuet", schedule_type="", realizer="vm",
+            assert_mined_or_borrowed(genre="minuet", occasion="minuet", schedule_type="", realizer="vm",
                                      borrow_mine="")
 
     def check_the_refusal_names_the_fix_not_just_the_fault(self) -> None:
         """L021: the message must make the fix obvious -- which file to edit, which slices
         exist, and that --borrow-mine is the declared alternative."""
         with pytest.raises(ValueError) as caught:
-            assert_mined_or_borrowed(genre="minuet", schedule_type="", realizer="vm",
+            assert_mined_or_borrowed(genre="minuet", occasion="minuet", schedule_type="", realizer="vm",
                                      borrow_mine="")
         text = str(caught.value)
         assert "data/genres/minuet.yaml" in text and "--borrow-mine" in text, text
@@ -69,9 +86,9 @@ class CheckRefusals:
 
     def check_a_genre_whose_overlay_IS_its_own_passes(self) -> None:
         """The prelude's slice grammar is attributed to it, so the gate is silent."""
-        assert_mined_or_borrowed(genre="prelude", schedule_type=_PRELUDES, realizer="vm",
+        assert_mined_or_borrowed(genre="prelude", occasion="prelude", schedule_type=_PRELUDES, realizer="vm",
                                  borrow_mine="")
-        assert_mined_or_borrowed(genre="invention", schedule_type=_INVENTIONS, realizer="vm",
+        assert_mined_or_borrowed(genre="invention", occasion="invention", schedule_type=_INVENTIONS, realizer="vm",
                                  borrow_mine="")
 
 
@@ -81,17 +98,17 @@ class CheckScoping:
         (D1) and compose on the legacy route. An unscoped check refuses all four and breaks
         invariant 4 at this task's own gate."""
         for dance in ("minuet", "bourree", "sarabande", "hornpipe"):
-            assert_mined_or_borrowed(genre=dance, schedule_type="", realizer="legacy",
+            assert_mined_or_borrowed(genre=dance, occasion=dance, schedule_type="", realizer="legacy",
                                      borrow_mine="")     # silent: never reaches the VM
             with pytest.raises(ValueError):
-                assert_mined_or_borrowed(genre=dance, schedule_type="", realizer="vm",
+                assert_mined_or_borrowed(genre=dance, occasion=dance, schedule_type="", realizer="vm",
                                          borrow_mine="")
 
 
 class CheckBorrowHatch:
     def check_a_declared_borrow_passes_the_gate(self) -> None:
         """REJECT fixture 3's first half: the hatch composes rather than refusing."""
-        assert_mined_or_borrowed(genre="minuet", schedule_type="", realizer="vm",
+        assert_mined_or_borrowed(genre="minuet", occasion="minuet", schedule_type="", realizer="vm",
                                  borrow_mine=_PRELUDES)
 
     def check_the_hatch_names_the_LENDER_not_a_permission(self) -> None:
@@ -99,11 +116,11 @@ class CheckBorrowHatch:
         turns a silent default into an assertion. The gate therefore takes a SLICE NAME, and
         the name it is given is what reaches the trace -- a boolean could not carry it."""
         for lender in (_PRELUDES, _INVENTIONS):
-            assert_mined_or_borrowed(genre="minuet", schedule_type="", realizer="vm",
+            assert_mined_or_borrowed(genre="minuet", occasion="minuet", schedule_type="", realizer="vm",
                                      borrow_mine=lender)
         # The empty string is "no loan", not "a loan from nobody": it must still refuse.
         with pytest.raises(ValueError):
-            assert_mined_or_borrowed(genre="minuet", schedule_type="", realizer="vm",
+            assert_mined_or_borrowed(genre="minuet", occasion="minuet", schedule_type="", realizer="vm",
                                      borrow_mine="")
 
     def check_borrow_mine_is_refused_in_a_genre_FILE(self) -> None:

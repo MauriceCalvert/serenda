@@ -113,8 +113,12 @@ def resolve(
 
     # The unmined-genre refusal (#0292), scoped to realizer == "vm": a genre that never
     # reaches the VM is not in its scope, and an unscoped check would refuse all four dances.
+    # Tested against the OCCASION, not the preset name (vm_migration.md S5.6b D3): the mine's
+    # stamp names the slice's occasion, and `brief["genre"]` is the preset FILENAME -- which
+    # is why it is passed too, for the message that names the file to edit.
     assert_mined_or_borrowed(
-        genre=str(brief["genre"]), schedule_type=str(merged.get("schedule_type", "")),
+        genre=str(brief["genre"]), occasion=genre.occasion,
+        schedule_type=str(merged.get("schedule_type", "")),
         realizer=str(merged.get("realizer", "legacy")), borrow_mine=borrow_mine,
     )
 

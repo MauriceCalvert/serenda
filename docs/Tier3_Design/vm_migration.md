@@ -670,6 +670,302 @@ whose engine is gone silently renders as something else:
 `src/surface/`'s render half imports them, and `surface/` is out of scope here (§7). Those five are
 the arioso engine's surviving remnant, and `surface/` is their only remaining consumer.
 
+#### 5.6b · `prelude_arch` rebuilt on the VM as an EXPERIMENT (2026-08-16) — the four decisions
+
+> **STATUS — the apparatus was NOT landed, deliberately.** This was run to compose against BWV 846
+> and measure the difference (§ 5.6e), not to ship a Form. It worked, it was measured, and what it
+> measured is recorded here and in **#0305** and **#0306**. The model, its genre file, its registry
+> row, its `legality.yaml` entries and its `formal_planner` bar geometry are **not in the tree**:
+> landing them would put a Form in the roster that composes something not fit to play, for no
+> present consumer. What DID land from this session is the #0292 comparator fix (D3 below) and the
+> two findings. Rebuilding the apparatus is `git show eef62753^:src/composition_model/prelude_arch.py`
+> plus D1–D4 below, which is why they are written out in full rather than summarised.
+
+The four decisions, settled in writing before any code:
+
+The operator took §5.6's ask for this Form: the arch is the only model the engine has ever had for
+BWV 846, and the shipped `device_schedule` prelude cannot reach either of the two things it wants.
+**Descending fifths across the whole body**: the device walk plans its roots through
+`plan_grammar_progression`, a mined bigram grammar that takes a fifth at the corpus's marginal rate,
+never as a declared circle. **Real arpeggios**: only `D.pedal` expands to `F.arpeggio`, every spin
+device pins `expands: {F.subject: 100}`, and `D.pedal`'s mined `span_bars` is 3 against `D.trade`'s
+4 tiled over a 30-bar body — an arpeggio *fabric* is unreachable there by construction, not by
+tuning.
+
+The restore is the §5.6a line (`occasion: prelude`, `form: prelude_arch`, `idiom: broken_chord`)
+plus its `forms:` entry, its `legal_forms` seat, and its `MODELS` row. Four decisions had to be
+settled in writing first, because three of them are not discoverable by composing.
+
+**D1 · The model keeps its PLAN and moves its RENDER seam onto the VM.** `render_figuration` and
+the budget figure family are NOT restored — that would put two figure engines back and undo T10
+(A002: the VM is the one figure engine). `render_model_body` builds a `ResolvedPlan` from its own
+frozen figurations and calls `realize_span` per span. Nothing else about the phase bank moves. This
+is what "T9 claims the body" was always meant to be, arriving on a Form that was already shaped for
+it: the arch's spun phases are `spun_gesture`, which `vm_figure_bars` claims as `state_subject` and
+`realize_spun_delegate` renders through the untouched spun stack (D2), and its pedal phases are the
+`pedal` family, which the VM claims as `F.arpeggio` over the held companion. The pedal phases
+therefore carry arpeggios *because that is `D.pedal`'s policy*, with nothing authored here.
+
+The four dead dependencies resolve as: `render_figuration` → `realize_span`;
+`pedal_surface.draw_pedal_scale_bars` → **dropped entirely** (the VM pedal route never reads
+`FigurationSpec.pedal_scale_bars`; the surface it drew is the VM's own arpeggio policy now);
+`melody_head.choose_head` → `device_schedule_cells.draw_cell` (`cell_source: mined`, the slice's
+own `preludes_cells.yaml`); `VALID_FIGURE_FAMILIES` → **dropped with its assert**, because the
+injectable `spun_family` knob it guarded went with it (its stated consumer was the pinned-cell
+Bach-divergence study, which is not this work, and the arch's default `spun_gesture` — the figure
+over a held strong-beat support — *is* the BWV 846 texture the Form was built for). The model is a
+plain stateless singleton again, like every other.
+
+**D2 · `brief.realizer` — YES, it is needed, and #0292's gate MUST cover this Form.** The tempting
+reading is that `realizer` is `device_schedule`'s private routing switch: its only functional
+consumer is `device_schedule_vm_route.resolved_plan`, so a model that calls `realize_span` directly
+would slip past the gate — which is scoped to `realizer == "vm"` — and compose without ever being
+asked whose numbers it uses. **That is evasion, and it is rejected.** Since T10 excised the budget
+engine there is no second route for `realizer` to select between; the field has stopped being a
+switch and become the genre's *declaration* of which figure engine composes its body. That
+declaration is what arms the refusal at brief resolution, and it is the only thing that does. A
+Form that reaches the VM and does not declare it is precisely the silent state #0292 exists to
+forbid. So `prelude_arch` declares `realizer: vm`, and asserts it at its own render seam with the
+same message shape `render_one_span` uses.
+
+**D3 · The gate compares the wrong half of the triple, and `prelude_arch` is the first case that
+exposes it.** `assert_mined_or_borrowed` tests `attribution.genre == brief.genre` — but
+`brief.genre` is the **preset filename** (`vector_resolver` sets `brief["genre"] = vectors.preset`),
+while the mine's stamp comes from `analysis_engine --name preludes --genre prelude` and names the
+**occasion** of the corpus slice. For every VM genre shipped today the two coincide (`prelude`,
+`invention`), so the defect is latent. `prelude_arch` is a preset whose occasion differs from its
+name — exactly the case `vector_resolver`'s own docstring anticipates (*"a preset whose name
+differs from its occasion"*) — and under the old comparator it is refused for asking a
+prelude-slice grammar to describe a prelude. §5.3a's Q1 is unambiguous that the criterion is
+*whose slice, and whose genre, produced it*; a Form of the prelude occasion, on the prelude slice,
+reading the preludes mine, is described by it. **The comparator moves to `brief.occasion` at both
+sites.** It is inert for every existing genre and it keeps the refusal that matters: a sarabande
+declaring `schedule_type: preludes` is still refused, because its occasion is not `prelude`.
+
+The two refusals stay two (Q2) and both move to the occasion — `brief_mined_gate` (the
+configuration error) and `device_schedule_vm_route._mined_recipes` (the data error). **This half
+LANDED**, on its own merits: it is a latent bug in shipped code, and it is inert for every genre
+in the tree, since preset and occasion coincide for all of them today.
+
+(While the experiment ran, both loaders shared an extracted `mined_recipe_source` so the second
+Form could not duplicate the #0292 assert. That extraction went with the apparatus — with one
+VM Form again there is one caller, and a module split to serve an absent second one is dead
+structure. Re-extract it if the Form is ever rebuilt; do not let the assert be copied.)
+
+**D4 · The SPIN walks `STATIONS_SPIN`, not the harmonic grammar. — FALSIFIED by the confirming
+compose; see § 5.6d. The reasoning below is kept as the record of what was decided and why it was
+wrong, not as a standing decision.** The last version of this model
+before deletion had already replaced the tiled station cycle with `plan_grammar_progression`
+(`avoid={1}`, `close=OPEN_CLOSE`) under `harmonic_grammar_campaign` step 3, whose direction §5 of
+this document supersedes. That substitution is what removes the descending fifths, and the fifths
+are the operator's stated reason for wanting the Form back — restoring it verbatim would deliver a
+model that does not do the thing it was restored for. So the SPIN returns to
+`common.constants_prelude.STATIONS_SPIN` — `(4, 7, 3, 6, 2)`, a diatonic descending-fifths circle
+with the tonic *and* the dominant withheld, tiled across the two carrier-swapped spans.
+
+This does not re-open the campaign's measurement, and the campaign itself says why: a **declared
+circle device** is permitted (the circle-of-fifths minuet is on the ear-approved list), and what
+the campaign killed was an *undeclared* shared cursor that took a fifth on 1.000 of every prelude's
+barlines. Here the circle is one phase of a five-phase bank, it withholds the tonic for its whole
+length so the arch has somewhere to arrive, and **the fifths do not leak outside SPIN**: HEAD tiles
+`STATIONS_HEAD` (I–ii–V–I, a prolongation), and GATHER and PEDAL are single held degrees. No new
+constant is added and `STATIONS_SPIN` gains its only importer back — the fourth copy of the circle
+the campaign warns about is not created.
+
+**Known limitation, recorded not repaired.** The arch's spun phases carry `elaborate=False`, which
+is the contract `spun_gesture` still names them under (*"a non-elaborate span (wtc_prelude /
+prelude_arch) keeps its byte-identical support"*). That flag gates three things at once — the
+mined relief-bar draw, the applied-dominant leading-tone exclusion, and the finding-0177 cross-span
+seam veto — and only `device_schedule` sets it. The arch therefore composes with the seam veto off,
+as the ear-approved version did. Turning it on is a texture change to an ear-approved Form and
+needs the operator's ear, not a flag flip here; the leading-tone half is inert either way, since
+this model does not pass `applied_dominants` to the grid.
+
+**Length is enumerated debt.** The phase bank fixes HEAD, GATHER and PEDAL and lets SPIN take the
+remainder, so the model cannot derive `body_bars` without authoring a circuit count — a hard-coded
+musical parameter. It joins `_LENGTH_DEBT_MODELS` (the declared "not yet derived" state; there is
+no third one) with a Form floor *computed* from its own budgets
+(`HEAD + MIN_SPIN + DOMINANT_PEDAL + TONIC_PEDAL`) rather than authored.
+
+#### 5.6c · The confirming compose, and the defect it exposed — **finding #0305**
+
+`--genre prelude_arch --home-key C --seed 1000` composes: 35 bars, 580 notes. Every structural
+claim the restore was for is on the trace and in the notes.
+
+| gate | result |
+|---|---|
+| the phase bank is stated | `L2p Phase HEAD 1-4 / SPIN 5-16 / SPIN 17-28 / GATHER 29-31 / PEDAL 32-33` |
+| the SPIN walks descending fifths | roots `4 7 3 6 2 4 7 3 6 2 4 7 ‖ 3 6 2 4 7 3 6 2 4 7 3 6` |
+| the circle runs THROUGH the carrier swap | it does — the swap at 16/17 falls mid-circuit, not on a reset |
+| the tonic and dominant are withheld for the spin | neither degree appears in 24 bars |
+| one terminal cadence | `L1 Plan: … 1 cadences`, `L2 Cadence bar 35 C PAC` |
+| the pedal phases carry `F.arpeggio` | `L2v realizer VM gather bars 29-31 … F.arpeggio (v0) over held pedal degree 5`, and again 32-33 on degree 1 |
+
+**And the last row is true of the recipe while being false of the notes.** The figure over the two
+pedals sounds TWO pitch classes: B–D over the G pedal, E–G over the C pedal. The root never sounds
+in the figure, so what the arch's arrival and resolution actually state is an oscillation, and the
+checker reports the consequence as two hard `literal_repeat` faults.
+
+The cause is not this Form's. `chord_ladder_pos` excludes the chord ROOT from the figure's ladder —
+**D4, operator-ruled**, on the measurement that *the bass states it, 83.3% of spans*. On a triad
+that leaves two rungs, and `realize_broken_chord`'s `span_rungs = _ARPEGGIO_SPAN_OCTAVES *
+rungs_per_octave` is then 4, so the bar's figure is a closed four-pitch cycle. Over a walking bass
+those four pitches change every bar and the root is genuinely restated underneath; **over a held
+pedal the chord is static and the bass states the root once and then holds it** — so both halves of
+D4's premise fail at exactly the same moment, and any triad pedal span of two or more bars
+literal-repeats *arithmetically*.
+
+It is shared VM code: `device_schedule`'s `D.pedal` takes the identical path. It stayed invisible
+because that walk draws pedals rarely and briefly — at seed 1000 the shipped `prelude` genre draws
+none at all. `prelude_arch` is the first Form whose closing two phases are *both* pedals.
+
+Filed as **#0305** rather than repaired here, per `way_of_working.md` § *When you find an issue*:
+it revisits an operator ruling, it needs its own analysis, and any repair changes the realised
+notes of an ear-approved shipped genre.
+
+#### 5.6d · Bob's verdict — **D4 is falsified. A HARD STOP, and the decision goes back to the operator**
+
+> "No. Not fit to be played to anyone. Thirty-five bars, five hundred and eighty notes, and I can
+> account for the entire piece with eleven bars of material and a photocopier."
+
+Bob judged blind, on the `.note` alone. Every claim he made was checked against the file and every
+one holds:
+
+| Bob | verified |
+|---|---|
+| bars 12–16 are 7–11 note for note | **true** — all five pairs byte-identical |
+| bars 22–26 are 17–21 note for note | **true** — all five pairs byte-identical |
+| bars 27–28 repeat 17–18 | **true** |
+| bar 4 is bar 1 | **true** |
+| not one accidental in 580 notes | **true** — seven pitch letters, no alteration anywhere |
+
+**Thirteen verbatim bar pairs, and the checker reported none of them.** `literal_repeat` scans for a
+cell looping *adjacently*; these repeats are five bars apart, so the automated gate was silent on
+the worst fault in the piece and only the ear caught it. That is worth recording on its own.
+
+**The root cause is D4 above, and it is this session's error, not an inherited one.**
+`_tiled(STATIONS_SPIN, …)` has period **5**. The cell is invariant by design, the key is single by
+design, and `stamp_figure_register` returns the same register for the same root — so two bars five
+apart share root, key, cell, register and lead role, and are therefore *byte-identical by
+construction*. Twelve-bar spin spans give two full circuits plus a remainder, which is exactly the
+7–11 / 12–16 and 17–21 / 22–26 pattern Bob read off the page.
+
+D4 reasoned from the campaign's stated objection to the tiled cycle — the fifth *rate* (0.598 against
+Bach's 0.178) — and concluded that a *declared* circle device is exempt from that marginal. That
+much stands. What it missed is that the tiling has a **second** property the campaign's step-3 note
+did not name in the passage quoted: **exact periodicity**, which under one invariant cell tiled per
+chord is a literal bar repeat. `plan_grammar_progression` never had that property because its walk
+is stochastic and non-periodic. The circle-of-fifths minuet cited as ear-approved precedent does not
+have it either — its surface is a gait, not one cell tiled per chord.
+
+**The two goals are in direct tension and the resolution is the operator's, not mine.** A declared
+descending-fifths circle across the whole body *requires* a short repeating cycle; the standing
+hard-fault ruling on literal repeats *forbids* exactly-periodic roots under an invariant cell. No
+tuning of `STATIONS_SPIN` reconciles them. Something else has to move across circuits, and each
+option is a different piece:
+
+1. **`spun_develop`** — the spin spans set it to `None` (state in place). `device_isa._develop_specs`
+   already sets `"descend"` for a rosalia, which steps each restatement down a degree and breaks the
+   period at the surface while leaving the roots a pure circle. The cheapest, and it is an existing
+   in-model lever this port simply did not use.
+2. **A register arch across the spin**, so circuit 2 sits an octave from circuit 1.
+3. **Tonicisation** — `applied_dominants` / `quality` / `pivot_seams`, all of which
+   `device_schedule` passes to `plan_harmonic_grid` and this model does not. It is also the answer
+   to Bob's "not one accidental", which is a direct consequence of that omission.
+4. **A circle longer than the span**, which stops being the 846 device.
+
+Not attempted here: `way_of_working.md`'s one rule makes a falsified prediction a full stop whose
+cure is understanding, and the choice among these four is a musical decision that trades against the
+very thing the restore was asked for.
+
+**Also from Bob, not attributable to D4** — recorded so the next session does not re-derive them:
+the held upper voice through bars 17–28 ("a drone with pitch changes") is `spun_gesture`'s bass-led
+support, the ear-approved 846 texture heard inverted; and the final cadence has no leading tone and
+a bare octave tonic, which is the shared cadence stamp's, not this Form's.
+
+**Consequence: the arch is structurally correct and is NOT fit to audition.** Its phase bank, its
+declared fifths, its withheld tonic and its single terminal close are all exactly as specified and
+verified on the trace — and the piece those correct structures produce is, in Bob's words, a
+photocopier. Two independent blockers stand: **#0305** (the pedal phases) and **D4** (the spin).
+
+#### 5.6e · The 846 difference study — RUN, and it partly REFUTES § 5.6d
+
+The audition gate is the wrong instrument for this Form's actual purpose: the arch exists to be
+compared against BWV 846. Both sides go through one extractor — `analysis/io/note_reader.load_note`
+for the engine `.note` (its documented `engine` dialect, written so "every digest in the harness can
+be pointed at what the composer just emitted") and `analysis/io/canonical_reader.load_movement` for
+Bach; both return the same frozen `Piece`/`Row`, so `piece_boredom.profile` runs unchanged over each.
+Both pieces are 35 bars, 4/4, grid 0.0625, `bar_len` 1.0 — directly comparable.
+
+**Source adjudication (the #0243 question, settled empirically).** BWV 846 ordinal 1 has three
+readings; `vMovement` is preferred-only, so the harness can read just movement **1525**
+(`bwv0846_01.mid`). Its *title* is misleading — the identifier stamped "Notebook A. M. Bach (1725)
+No. 29 Prelude (short version…)" onto all three files — so the title cannot adjudicate. The notes
+can: 1525 and the long-name WTC file (1070) agree on **531 of 549 notes exactly**, and the fused
+file (1072) opens identically. Three independent transcriptions at the same pitch. Running
+`certify_register.displaced_readings` confirms the gate reports ten displaced works and **846 is not
+among them** (1048, 526×3, 530×2, 572, 588, 847, 981). 1525 is sound; the earlier caution against
+`vMovement` for 846 was over-broad.
+
+| measure | BACH 846 | engine | reading |
+|---|---|---|---|
+| bars / notes | 35 / 549 | 35 / 580 | comparable by construction |
+| `distinct_pcs` | **12** | **7** | Bach uses all twelve in "C major" |
+| chromatic notes | **38 = 6.9%** | **0 = 0.0%** | C♯ 4, D♯ 6, F♯ 14, G♯ 4, A♯ 10 |
+| `harmonic_change` | **1.0000** | 0.9118 | Bach's pc-set moves at *every one* of 34 barlines |
+| `bass_change` | **0.4706** | **0.7353** | **inverted — see below** |
+| `harmonic_vocabulary` | 0.5143 | 0.3143 | |
+| `ambitus_spread` | 6.4979 | 2.1082 | ours is registrally cramped |
+| `notes_per_bar_var` | 3.3584 | 14.8163 | ours lurches; Bach is near-uniform |
+| `recurrent_bars` | 0.6857 | 0.8857 | **Bach recurs heavily too** |
+| recalled pairs | 8 literal / 31 transposed | **21 literal / 23 transposed** | |
+
+**§ 5.6d overstated the literal-repeat fault, and 846 is the refutation.** Bach's own bar 1 recurs
+*literally* at bar 4 — the identical pair Bob condemned in our piece — and he has two adjacent
+literal repeats besides, (8, 9) and (16, 17). 69% of his bars recur. So "a literal repeat is a hard
+fault" is not what separates this engine from 846, and D4 should not be redesigned on that premise.
+
+What separates them is **periodicity**. Bach's 8 literal pairs sit at irregular distances
+(3, 1, 1, 9, 13, 6, 4, 4). Ours form a *grid*: (5,10) (6,11) (7,12) (8,13) (9,14) (10,15) (11,16),
+then (17,22) … (21,26), every distance exactly 5 — the period of `STATIONS_SPIN`. The defect is not
+that bars repeat but that they repeat *on a clock*, which is audible as mechanism. That is a
+narrower and more tractable target than § 5.6d assumed.
+
+**The genuinely new finding is the bass inversion, and `bass_change` exists to catch exactly it.**
+Bach moves his harmony at **100%** of barlines while moving his bass at only **47%** — the harmony
+turns over *above* a slower bass. We do the opposite: bass **74%**, harmony **91%**. We are getting
+motion by walking the bass, where Bach gets it by changing what sits over a held one. Combined with
+6.9% chromaticism against our 0.0%, that names the lever precisely: **tonicisation over a slower
+bass**, i.e. option 3 of § 5.6d (`applied_dominants` / `quality` / `pivot_seams`, which
+`device_schedule` passes to `plan_harmonic_grid` and this model does not), not option 1.
+
+Not a distance-to-Bach score, and it must not become one: these are named, separable measures that
+say *which* mechanism differs, which is what makes them actionable.
+
+#### 5.6f · The operator's ear found the biggest one — **#0306**
+
+Rendered to `d:\downloads` alongside BWV 846 through the same harpsichord chain, the verdict was
+immediate: *"our bass is just minims, like bach, but the soprano has no resemblance whatsoever."*
+
+The bass matched because it is right — Bach's `act3` is a minim per half-bar and so is ours. The
+soprano could not have matched, and not for want of tuning: **the figure it was imitating is not
+drawable.** BWV 846's cell is in `preludes_cells.yaml`, correctly, as `(2, 3, -5)` repeating — a
+root-position triad over a sixth. Its mined span is **7/8**, which does not divide 4/4, so
+`_fits_metre` rejects it at every seed in every genre.
+
+`extract_cell_vocab._bar_group_cell` measures the statement from the voice's first NOTE rather
+than from the bar line. 846's soprano rests for the first two semiquavers of each half-bar (the
+bass and the inner voice speak there), so the leading rest is dropped from the span AND the final
+note's duration runs to `bar_end` (1/16) instead of to the next statement's onset (3/16). The
+second symptom destroys the reduction: the two half-bar duration groups stop matching, so
+`_reduce_statement` finds no period and emits a 12-note blob. Count the rest and it reduces to the
+six-note statement at span 1/2, which tiles the bar exactly twice — drawable. Six cells carry the
+signature, including both readings of the canonical figure. Filed as **#0306**.
+
+This supersedes § 5.6d's ranking a second time. The lever is not `spun_develop`, and not the
+idiom-aware draw either — **it is the mine**. Fix it and the Form can draw 846's own figure, which
+is the only version of this experiment worth re-running.
+
 ---
 
 ## 6 · Build order

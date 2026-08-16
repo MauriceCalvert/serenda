@@ -1,13 +1,14 @@
 """The unmined-genre refusal, at brief resolution (T5, #0292).
 
 **Operator ruling: the VM must refuse to compose an unmined genre.** Five of the seven genres
-have no mined figure grammar, and `_overlay_path` falls back to the shared
+have no mined figure grammar, and `grammar_attribution.overlay_path` falls back to the shared
 `figure_recipes.yaml` -- which is not a neutral default but the PRELUDES slice's mine. So an
 unmined genre routed through the VM composes on prelude numbers and, in that module's own
 phrase, "looks mined when it is not". This is the majority case, not an edge one.
 
 **This is the CONFIGURATION error, and the one that fires in practice.** Its sibling lives in
-`device_schedule_vm_route._mined_recipes` and is a DATA error; that one is unreachable if this
+`composition_model.mined_recipe_source.mined_recipes` and is a DATA error; that one is
+unreachable if this
 one holds, which is what makes it the right assert rather than a duplicate (D010). One site
 would force a single message to serve both, and a missing genre would read as a syntax error
 -- which is also why `grammar_load`'s typo guard is deliberately NOT widened here: that guard
@@ -17,6 +18,15 @@ is about a MALFORMED grammar, this is about an ABSENT one.
 definition (D1) and compose on the legacy route; an unscoped check refuses all four and breaks
 invariant 4. The refusal is about the VM composing on another slice's numbers -- a genre that
 never reaches the VM is not in its scope.
+
+**This is why a VM-rendering Form must DECLARE `realizer: vm`** (vm_migration.md S5.6b D2). Since
+T10 excised the budget engine the field selects between no alternatives; it has stopped being a
+routing switch and become the genre's declaration of which figure engine composes its body, and
+that declaration is the only thing that arms this gate. A Form that reaches `realize_span` without
+it composes on whatever overlay resolves, unasked -- the silent state this exists to forbid.
+
+**The comparison is against the brief's OCCASION, not its genre** (S5.6b D3). `brief.genre` is the
+preset FILENAME; the stamp names the occasion of the mined slice. See `grammar_attribution.describes`.
 
 **No new brief field for the slice.** The slice is `brief.schedule_type`, the existing one-line
 declaration, exactly as `axis_artefact_load.axes_for` argues: adding a field where a
@@ -34,9 +44,12 @@ from device_schedule.grammar_attribution import (
 _VM: str = "vm"
 
 
-def assert_mined_or_borrowed(*, genre: str, schedule_type: str, realizer: str,
+def assert_mined_or_borrowed(*, genre: str, occasion: str, schedule_type: str, realizer: str,
                              borrow_mine: str) -> None:
-    """Refuse a VM compose whose figure overlay is not attributed to this genre.
+    """Refuse a VM compose whose figure overlay is not attributed to this brief's occasion.
+
+    *genre* is the preset name and appears only in the MESSAGE (it names the file the operator
+    edits); *occasion* is what the attribution is tested against (S5.6b D3).
 
     Raises `ValueError` -- a configuration error the operator fixes in a genre file, not an
     assert about internal state. Silent on every legacy-routed genre.
@@ -47,15 +60,15 @@ def assert_mined_or_borrowed(*, genre: str, schedule_type: str, realizer: str,
         return                      # a declared borrow; recorded in the trace and the header
     path = overlay_path(schedule_type=schedule_type)
     attribution = read_attribution(path)
-    if describes(attribution, slice_name=schedule_type or "preludes", genre=genre):
+    if describes(attribution, slice_name=schedule_type or "preludes", occasion=occasion):
         return
     available = sorted(p.stem for p in GRAMMARS_DIR.glob("*.yaml")) if GRAMMARS_DIR.is_dir() else []
-    whose = (f"slice {attribution.slice_name!r} / genre {attribution.genre!r}"
+    whose = (f"slice {attribution.slice_name!r} / occasion {attribution.genre!r}"
              if attribution is not None else "nothing (it carries no meta: stamp)")
     raise ValueError(
         f"{genre} asks for the mined realizer (realizer: vm) but its figure overlay is not "
-        f"its own: {path.name} is attributed to {whose}, and this brief is genre {genre!r} "
-        f"with schedule_type {schedule_type!r}.\n"
+        f"its own: {path.name} is attributed to {whose}, and this brief is occasion "
+        f"{occasion!r} with schedule_type {schedule_type!r}.\n"
         f"Composing anyway would put another slice's measurements in this genre's notes and "
         f"the piece would look mined when it is not (#0292).\n"
         f"Fix one of:\n"
