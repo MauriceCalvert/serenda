@@ -114,7 +114,8 @@ def plan_and_sustain_climax(
     liquidation: "int | None" = (
         liquidation_block(blocks=blocks) if can_augment(cell=probe) else None
     )
-    blocks = widen_climax_panel(blocks=blocks, climax=climax, liquidation=liquidation)
+    blocks = widen_climax_panel(
+        blocks=blocks, climax=climax, liquidation=liquidation, key_journey=key_journey)
     if climax is not None:
         body_roots = _sequence_climax_panel(
             body_roots=body_roots, panel=blocks[climax], body_start=blocks[0][0])

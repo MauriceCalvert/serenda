@@ -105,7 +105,7 @@ def check_widen_grows_the_climax_forward_into_its_follower():
     front of the following trade. The climax START is fixed (the key journey is unmoved), the
     follower shrinks, every later block is untouched, and the total bar count is conserved."""
     blocks = [(1, 20, "D.trade"), (21, 1, "D.modulate"), (22, 20, "D.trade"), (42, 2, "D.close")]
-    out = widen_climax_panel(blocks=blocks, climax=1, liquidation=3, target_bars=4)
+    out = widen_climax_panel(blocks=blocks, climax=1, liquidation=3, key_journey=[(1, "C")], target_bars=4)
     assert out[1] == (21, 4, "D.modulate"), "climax grows forward to 4 bars, start fixed"
     assert out[2] == (25, 17, "D.trade"), "the follower loses its first 3 bars"
     assert out[0] == blocks[0] and out[3] == blocks[3], "other blocks untouched"
@@ -117,29 +117,59 @@ def check_widen_refuses_a_key_step_or_solo_donor():
     tiling downstream (`solo_bars`); eating either would desynchronise the journey or the bass
     drop, so the widen declines and returns the tiling unchanged (reject fixture)."""
     mod = [(1, 10, "D.trade"), (11, 1, "D.modulate"), (12, 6, "D.modulate"), (18, 2, "D.close")]
-    assert widen_climax_panel(blocks=mod, climax=1, liquidation=3, target_bars=4) == mod
+    assert widen_climax_panel(blocks=mod, climax=1, liquidation=3, key_journey=[(1, "C")], target_bars=4) == mod
     solo = [(1, 10, "D.trade"), (11, 1, "D.modulate"), (12, 6, "D.solo"), (18, 2, "D.close")]
-    assert widen_climax_panel(blocks=solo, climax=1, liquidation=3, target_bars=4) == solo
+    assert widen_climax_panel(blocks=solo, climax=1, liquidation=3, key_journey=[(1, "C")], target_bars=4) == solo
 
 
 def check_widen_refuses_the_terminal_liquidation_as_donor():
     """The follower that IS the liquidation panel must keep every bar -- collapsing it into the
     climax would delete the closing ritard. Declines to the unchanged tiling."""
     blocks = [(1, 20, "D.trade"), (21, 1, "D.modulate"), (22, 3, "D.sequence.down")]
-    assert widen_climax_panel(blocks=blocks, climax=1, liquidation=2, target_bars=4) == blocks
+    assert widen_climax_panel(
+        blocks=blocks, climax=1, liquidation=2, key_journey=[(1, "C")], target_bars=4) == blocks
 
 
 def check_widen_leaves_the_donor_at_least_one_bar():
     """A follower too short to donate all the panel wants gives what it can and keeps one bar of
     its own, so no block vanishes and the indices stay stable: a 2-bar donor yields a 3-bar panel."""
     blocks = [(1, 20, "D.trade"), (21, 1, "D.modulate"), (22, 2, "D.trade"), (24, 2, "D.close")]
-    out = widen_climax_panel(blocks=blocks, climax=1, liquidation=3, target_bars=4)
+    out = widen_climax_panel(blocks=blocks, climax=1, liquidation=3, key_journey=[(1, "C")], target_bars=4)
     assert out[1] == (21, 2, "D.modulate"), "took only the one bar the donor could spare"
     assert out[2] == (23, 1, "D.trade"), "the donor keeps its last bar"
 
 
 def check_widen_is_a_noop_with_no_climax_or_an_already_wide_panel():
     blocks = [(1, 20, "D.trade"), (21, 4, "D.modulate"), (25, 4, "D.trade")]
-    assert widen_climax_panel(blocks=blocks, climax=None, liquidation=2) == blocks
     assert widen_climax_panel(
-        blocks=blocks, climax=1, liquidation=2, target_bars=CLIMAX_PANEL_BARS) == blocks
+        blocks=blocks, climax=None, liquidation=2, key_journey=[(1, "C")]) == blocks
+    assert widen_climax_panel(
+        blocks=blocks, climax=1, liquidation=2, key_journey=[(1, "C")],
+        target_bars=CLIMAX_PANEL_BARS) == blocks
+
+
+def check_widen_stops_at_a_key_journey_seam():
+    """A far point at the END of its key region cannot widen FORWARD without crossing into the
+    follower's key: the panel would carry one from_key while the grid keys the absorbed bars for
+    themselves, and the figure could not spell a chord tone diatonic only in that other key
+    (`chord_snap_offsets` throws). The take is bounded at the seam. REJECTS the un-bounded widen,
+    which ate the differently-keyed follower bars and straddled.
+
+    Here the Dm far point is bar 21 (its region is 13-21) and the follower tonicises G from bar 22,
+    so no forward bar is same-key and the panel stays the 1-bar arrival it was."""
+    blocks = [(1, 20, "D.trade"), (21, 1, "D.imitate"), (22, 20, "D.imitate"), (42, 2, "D.close")]
+    journey = [(1, "C"), (13, "Dm"), (22, "G"), (30, "C")]
+    assert widen_climax_panel(
+        blocks=blocks, climax=1, liquidation=3, key_journey=journey, target_bars=4) == blocks, (
+        "the panel must not widen across the Dm->G seam at bar 22")
+
+
+def check_widen_takes_only_the_same_key_bars_up_to_a_seam():
+    """When the follower carries a few same-key bars before it changes key, the panel absorbs those
+    and stops at the seam -- a partial widen, not the full target."""
+    blocks = [(1, 20, "D.trade"), (21, 1, "D.imitate"), (22, 20, "D.imitate"), (42, 2, "D.close")]
+    journey = [(1, "C"), (13, "Dm"), (24, "G"), (30, "C")]   # follower stays Dm through bar 23
+    out = widen_climax_panel(
+        blocks=blocks, climax=1, liquidation=3, key_journey=journey, target_bars=4)
+    assert out[1] == (21, 3, "D.imitate"), "the panel grows to the seam at bar 24 (bars 21-23), no further"
+    assert out[2] == (24, 18, "D.imitate"), "the follower keeps its G bars from the seam"

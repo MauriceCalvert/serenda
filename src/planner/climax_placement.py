@@ -145,7 +145,8 @@ _UNABSORBABLE: frozenset[str] = frozenset({"D.modulate", "D.solo"})
 
 def widen_climax_panel(
     *, blocks: list[tuple[int, int, str]], climax: "int | None",
-    liquidation: "int | None", target_bars: int = CLIMAX_PANEL_BARS,
+    liquidation: "int | None", key_journey: list[tuple[int, str]],
+    target_bars: int = CLIMAX_PANEL_BARS,
 ) -> list[tuple[int, int, str]]:
     """Grow the climax block FORWARD into its follower to a sustained *target_bars* panel, returning
     the re-tiled blocks (the input is not mutated). A no-op that returns *blocks* unchanged when
@@ -158,11 +159,18 @@ def widen_climax_panel(
     and the total bar count is unchanged. The block INDICES are stable (no block is added or removed),
     which is why the caller's `climax`/`liquidation` indices remain valid after the call.
 
-    The follower is REFUSED as a donor when it is a key step or a solo (`_UNABSORBABLE`) or the
-    terminal liquidation panel, and it must keep at least one bar of its own -- a donor eaten whole
-    would delete a block and shift every index. When the follower can donate only part of what the
-    panel wants, the panel takes what it can: a 3-bar sustained panel still states the far point far
-    better than a 1-bar arrival, and the descending-sequence/suspension crest degrades gracefully."""
+    The follower is REFUSED as a donor when it is a key step or a solo (`_UNABSORBABLE`), the
+    terminal liquidation panel, or it lies past a KEY-JOURNEY SEAM: a block carries ONE `from_key`
+    (its start bar's key), but the grid keys each bar for itself, so absorbing a follower bar in a
+    DIFFERENT key would leave the widened panel spelling, in its own frame, a chord tone diatonic
+    only in that other key -- `spun_cell.chord_snap_offsets` then throws (a Dm far-point panel that
+    ate a `V of G` bar cannot reach its F#). `_UNABSORBABLE` catches the explicit key-step device
+    (`D.modulate`); the spine also changes key at ordinary block seams under any device, so the take
+    is bounded at the first such seam here. It must keep at least one bar of its own -- a donor eaten
+    whole would delete a block and shift every index. When the follower can donate only part of what
+    the panel wants, the panel takes what it can: a shorter sustained panel still states the far point
+    better than a 1-bar arrival, and the crest degrades gracefully (a far point at the END of its key
+    region cannot widen forward at all, and stays the 1-bar arrival it was)."""
     if climax is None:
         return blocks
     start, bars, dev = blocks[climax]
@@ -174,7 +182,14 @@ def widen_climax_panel(
     f_start, f_bars, f_dev = blocks[follower]
     if f_dev in _UNABSORBABLE:
         return blocks
-    take: int = min(target_bars - bars, f_bars - 1)     # the follower keeps >= 1 bar
+    climax_key: str = key_at_bar(key_journey=key_journey, bar=start)
+    # The first bar after the panel whose planned key differs from the panel's -- the seam the take
+    # must not cross. `default` when the follower stays in-key: no bound beyond the donor's own bars.
+    next_seam: int = min(
+        (b for b, k in key_journey if b > start and k != climax_key),
+        default=start + bars + f_bars,
+    )
+    take: int = min(target_bars - bars, f_bars - 1, next_seam - (start + bars))
     if take <= 0:
         return blocks
     out: list[tuple[int, int, str]] = list(blocks)
