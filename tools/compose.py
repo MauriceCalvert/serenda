@@ -19,10 +19,15 @@ Usage:
     python tools/compose.py --genre prelude --home-key Ebm --publish
 
 The brief is EITHER a YAML file (positional) OR an inline --genre (with optional
---home-key / --seed / --total-bars); a minimal genre+home_key+seed triple
-resolves fully against the genre file. --home-key takes a MAJOR key as the bare
-letter (C, Eb, F#) and a MINOR key with a trailing 'm' (Am, Ebm, F#m); sharp or
-flat spellings both resolve. --total-bars sizes the bar-planned genres;
+--home-key / --seed / --affect / --total-bars); a minimal genre+home_key+seed
+triple resolves fully against the genre file. --home-key takes a MAJOR key as the
+bare letter (C, Eb, F#) and a MINOR key with a trailing 'm' (Am, Ebm, F#m); sharp
+or flat spellings both resolve. --affect overrides the genre's `default_affect`,
+so one genre can be composed in any rhetorical character without a genre file per
+pairing. The brief-shaping flags (--form/--idiom/--home-key/--affect/--realizer/
+--borrow-mine) are INLINE ONLY and are REFUSED beside a brief file, which is the
+complete statement of its piece; --seed/--tempo/--bars/--humanise are run
+parameters and work with either source. --total-bars sizes the bar-planned genres;
 a genre whose length is emergent (fortspinnung's spun tour) self-sizes and IGNORES
 it. One piece per seed; with no --seed the brief's own seed is used (42 inline).
 
@@ -41,12 +46,10 @@ import logging
 import sys
 from pathlib import Path
 
-import yaml
-
 
 from brief.vector_resolver import resolve_vectors
 from driver_scoring import GENRES_DIR
-from theory.harmony_scale import KEY_PC  # the accepted key roots
+from compose_brief_args import brief_dict_from_args
 from compose_render_args import add_render_publish_args
 from compose_run import (
     _SeedResult, _resolve_annotate, _run_assembly, _run_batch, _run_publish,
@@ -55,72 +58,6 @@ from compose_run import (
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("compose")
-
-
-def _assert_home_key(key: str) -> None:
-    """Reject a malformed --home-key at the entry point, with a message that
-    names the rule. The resolver silently tolerates a bad root, so catch it here:
-    MAJOR is the bare note (C, Eb, F#), MINOR appends 'm' (Am, Ebm, F#m); 'auto'
-    lets the seed draw one. Sharps and flats both resolve (KEY_PC carries both);
-    only a non-note root (H, Xb, a bare 'm') is refused."""
-    if key == "auto":
-        return
-    root: str = key[:-1] if (key.endswith("m") and len(key) > 1) else key
-    assert root in KEY_PC, (
-        f"--home-key {key!r} is not a key. MAJOR = the bare note (C, Eb, F#); "
-        f"MINOR = append 'm' (Am, Ebm, F#m). Valid roots: "
-        f"{', '.join(sorted(KEY_PC))}"
-    )
-
-
-def _brief_dict_from_args(args: argparse.Namespace) -> dict:
-    """The brief to compose: EITHER a YAML file (positional ``brief``) OR an
-    inline vector triple built from flags (``--genre`` and/or
-    ``--occasion``/``--form``/``--idiom``) -- exactly one source. Both, or
-    neither, is ambiguous and fails loud; a YAML that is not a mapping (a list, a
-    scalar) is rejected before it reaches the resolver (external data is faulty
-    until proven otherwise). Seed is not set here -- the per-seed loop injects
-    it, so it stays the single owner of the seed.
-
-    `--genre` is a preset (a named occasion/form/idiom point, genre_taxonomy.md
-    S4); the explicit `--occasion/--form/--idiom` flags override the preset's
-    triple (last writer wins). An omitted `--form` is inferred from the occasion's
-    default and an omitted `--idiom` is seed-drawn, both in the vector resolver."""
-    from_file: bool = args.brief is not None
-    from_flags: bool = (
-        args.genre is not None
-        or getattr(args, "occasion", None) is not None
-    )
-    assert from_file != from_flags, (
-        "provide EITHER a brief YAML path OR inline vectors (--genre and/or "
-        "--occasion/--form/--idiom, with optional --home-key / --seed / "
-        "--total-bars), not both and not neither"
-    )
-    if from_file:
-        assert args.brief.exists(), f"Brief not found: {args.brief}"
-        with args.brief.open(encoding="utf-8") as fh:
-            loaded: object = yaml.safe_load(fh)
-        assert isinstance(loaded, dict), (
-            f"brief {args.brief} must be a YAML mapping (genre: ...), "
-            f"got {type(loaded).__name__}"
-        )
-        return loaded
-    brief: dict = {}
-    for field in ("genre", "occasion", "form", "idiom"):
-        value: object = getattr(args, field, None)
-        if value is not None:
-            brief[field] = value
-    if args.home_key is not None:
-        _assert_home_key(args.home_key)
-        brief["home_key"] = args.home_key
-    if getattr(args, "realizer", None) is not None:
-        brief["realizer"] = args.realizer      # the figuration engine knob (legacy|vm), D016
-    if getattr(args, "borrow_mine", None):
-        # A DECLARED loan of another slice's mined figures (#0292). CLI-only, never a genre
-        # property: the flag names the LENDER, so the operator states whose numbers rather
-        # than merely permitting the default.
-        brief["borrow_mine"] = args.borrow_mine
-    return brief
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -164,6 +101,14 @@ def _build_parser() -> argparse.ArgumentParser:
              "MINOR = append 'm' (Am, Ebm, F#m). Sharps or flats both work. "
              "Default: seed-drawn from the affect's key set",
     )
+    parser.add_argument(
+        "--affect", default=None, metavar="NAME",
+        help="rhetorical character (Stolz, Freude, Klage, ...), overriding the genre's "
+             "`default_affect`. Case-insensitive. The affect owns mode, key set, density "
+             "and tempo TERM -- the bpm is still derived from term + metre + density "
+             "(#0065), so this is not a tempo dial. Inline only, like --home-key: a brief "
+             "YAML sets `affect:` directly",
+    )
     parser.add_argument("--seed", type=int, action="append", default=None)
     parser.add_argument("--out", type=Path, default=Path("output") / "v1")
     parser.add_argument(
@@ -205,7 +150,7 @@ def main() -> int:
     args.annotate = _resolve_annotate(annotate=args.annotate, publish=args.publish)
     humanise: str | None = None if args.mechanical else args.humanise
 
-    brief_dict: dict = _brief_dict_from_args(args)
+    brief_dict: dict = brief_dict_from_args(args)
 
     seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
 
