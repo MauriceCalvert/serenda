@@ -9,8 +9,8 @@ movement's invariant cell, rhythm + contour, spin-capable by PROVENANCE (the sou
 demonstrably tiled it). The generator lost that seat because at prelude speed it could
 emit only uniform [1/16]*n runs (`_running_patterns_at_speed`) -- ONE rhythm identity for
 every seed, which is what "every prelude sounds the same, despite rng" was. Measured on
-the re-mined slice: 15 drawable cells at 4/4 carrying TEN distinct rhythms, against the
-generator's one.
+the re-mined slice (after the #0311 leading-rest fix): 20 drawable cells at 4/4 carrying
+FOURTEEN distinct rhythms, against the generator's one.
 
 The source is a per-genre property (`brief.cell_source`), not one global answer, because
 the ruling named the PRELUDE path and `device_schedule_model` is shared: `invention_schedule`
@@ -137,12 +137,12 @@ def _interesting(cell: GestureCell) -> bool:
 def _fits_metre(cell: GestureCell, bl: Fraction) -> bool:
     """The statement must divide the composing bar, so tiling states it whole.
 
-    **MEASURED CONSEQUENCE, recorded 2026-08-05.** This gate was added on reasoning, not
-    measurement, and is not one of the two the 2026-08-04 ruling named. At 4/4 it admits **15 of
-    46** mined cells; of those 15, **10 span a WHOLE BAR and 5 rotate**, and their notes/bar runs
-    3 -> 32 (planner_authority.md S11.11a). A plain draw lands anywhere on that spread, and below
-    ~16 the piece is thinner than any Bach prelude -- seed 1000's span-1/2 `(-1, 2)` cell came out
-    at 8.6 notes/bar against Bach's p10 of 15.69.
+    **MEASURED CONSEQUENCE, recorded 2026-08-05, re-measured after #0311.** This gate was added on
+    reasoning, not measurement, and is not one of the two the 2026-08-04 ruling named. At 4/4 it
+    admits **23 of 46** mined cells; of those 23, **15 span a WHOLE BAR and 8 rotate**, and their
+    notes/bar runs 3 -> 32 (planner_authority.md S11.11a). A plain draw lands anywhere on that
+    spread, and below ~16 the piece is thinner than any Bach prelude -- seed 1000's span-1/2
+    `(-1, 2)` cell came out at 8.6 notes/bar against Bach's p10 of 15.69.
 
     **REPAIRED 2026-08-13 by the density floor in `_draw_mined_cell`** (operator ruling;
     planner_authority.md S11.11): cells clearing 16 notes/bar are drawn first, the rest still
@@ -152,9 +152,12 @@ def _fits_metre(cell: GestureCell, bl: Fraction) -> bool:
     **The gate itself STAYS** -- a statement that does not divide the bar cannot tile it -- and the
     repair is a PREFERENCE at the draw, never a second filter here. A hard floor EMPTIES the pool
     wherever nothing clears it (as the retired ">= 2 statements" rule does at 3/8), and a gate that
-    can empty a legal metre is a bug, not a tuning. The exclusion of BWV 846 and 846a (span 7/8, the
-    canonical C-major prelude figure) is deliberate and costed: that C2 variant sounded 38.9% of its
-    figure notes over a chord they were not seated for.
+    can empty a legal metre is a bug, not a tuning. BWV 846 and 846a were once excluded here (mined
+    span 7/8), and that exclusion was blamed on the gate as "deliberate and costed" -- but the gate
+    is right and its INPUT was wrong: the cell mine measured the statement from the first NOTE, not
+    the bar line, so it dropped the soprano's leading rest and emitted a 7/8 blob no metre can tile
+    (#0311). With the mine measuring from the bar line the figure reduces to its true six-note
+    half-bar statement (span 1/2, `(2, 3, -5, 2, 3)`), which tiles 4/4 twice and is now admitted.
 
     **The floor does not reduce verbatim-bar duplication**, which is a harmonic fact rather than a
     cell one (campaign section 5.14). It buys density at the draw and does not touch the recurrence

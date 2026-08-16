@@ -142,7 +142,19 @@ def _bar_group_cell(
     bar_end = next(iter(starts)) + Fraction(num, den)
     if notes[-1].offset >= bar_end:
         return None
-    durations = [b - a for a, b in zip(onsets, onsets[1:])] + [bar_end - onsets[-1]]
+    # The statement's PERIOD is measured from the BAR LINE, never from the voice's first NOTE
+    # (#0311). A figure whose voice rests at the bar line -- BWV 846's soprano enters on slot 3,
+    # the bass minim and inner dotted-crotchet holding beneath it -- carries that rest as part of
+    # its rhythm, not padding. So the final duration is whatever makes the bar cell span the WHOLE
+    # bar: `Fraction(num, den) - onsets[-1] + onsets[0]` is the bar length minus the interior span
+    # (the absolute bar offset cancels in `onsets[0] - onsets[-1]`). Equivalently the last note's
+    # IOI wraps to the next statement's first onset, which by periodicity opens after the same
+    # leading rest -- so the bar cell's k statements are identical and `_reduce_statement` finds
+    # the period. Measured to `bar_end` alone the leading rest was dropped and the final group came
+    # up short by it, breaking the reduction -- the canonical C-major figure was emitted as a 7/8
+    # blob no metre can tile.
+    durations = ([b - a for a, b in zip(onsets, onsets[1:])]
+                 + [Fraction(num, den) - onsets[-1] + onsets[0]])
     if any(d <= 0 or (_GRID_DENOMINATOR % d.denominator) != 0 for d in durations):
         return None                               # off the 1/32 composition grid
     levels = [_diatonic_level(n.midi, tonic_pc, steps) for n in notes]
