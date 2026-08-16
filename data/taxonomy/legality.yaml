@@ -49,18 +49,21 @@ forms:
     legal_idioms: [broken_chord, scalar]
   # The device_schedule Form (grammar_yaml_schema.md, operator 2026-07-14): the mined
   # per-type device Markov schedule walked with the R length knob + lambda fidelity dial.
-  # The device ISA owns the surface (figure families per device), so the idiom is a brief
-  # default only -- broken_chord.
+  # It takes NO idiom (#0306, 2026-08-16). The device ISA owns the surface -- it stamps the
+  # figure family on every span itself -- so nothing downstream ever reads the brief's idiom
+  # on this Form. It carried [broken_chord, scalar, dialogue] until the operator heard the
+  # consequence: `prelude.yaml` declared `idiom: broken_chord`, the score header and running
+  # text PRINTED it, and not one bar of the piece was an arpeggio. That is the state T1 wrote
+  # the rule for when it pulled `fortspinnung` out of every roster -- "an idiom whose engine is
+  # gone renders as the shared figure path -- silently different music" -- and an axis nothing
+  # consumes is exactly that, so the same rule applies here.
+  #
+  # This does NOT retire the vocabulary. `broken_chord` and `dialogue` stay in VALID_IDIOMS
+  # and stay legal on the Forms that really do dispatch on them (periodic, ritornello,
+  # imitative, canon). What is removed is the claim that device_schedule admits a choice.
+  # Restoring one means giving it a consumer FIRST; the routes are in finding #0306.
   device_schedule:
-    # `scalar` joined broken_chord on 2026-08-02, on mined evidence rather than taste: over
-    # BWV 772-786 the figure mine counted F.scale in 13 of 15 movements across 406 voice-bar
-    # cells, against F.arpeggio's 216. A form whose only legal idiom is broken_chord cannot
-    # describe a repertoire whose commonest figure is a run.
-    # `dialogue` joined at T11 (2026-08-14): the invention moves onto device_schedule, and its
-    # ground is D.trade -- a CARRIER-SWAP, which IS a dialogue (subject/answer handing between
-    # the voices). The device ISA still owns the surface, so this is a taxonomy-axis default,
-    # not a renderer switch; it lets the invention keep its honest idiom on the new Form.
-    legal_idioms: [broken_chord, scalar, dialogue]
+    legal_idioms: []
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.

@@ -1,9 +1,10 @@
 name:                prelude
-# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S4). `genre: prelude` is
-# shorthand for this point. The idiom is pinned to broken_chord (the historical
-# arpeggio figuration surface); the other figuration idioms (chromatic,
-# walking_bass, fortspinnung) are reachable via --idiom (Phase 2). Every seed
-# recomposes the harmony cycle, figure-shape variant and register contour
+# Occasion/Form triple (genre_taxonomy.md S3/S4). `genre: prelude` is shorthand
+# for this point. There is no Idiom: the device_schedule Form takes none (#0306,
+# legality.yaml) because its ISA stamps the figure family on every span itself.
+# This file declared `idiom: broken_chord` until 2026-08-16, which printed in the
+# header and the running text over a piece containing no arpeggio at all. Every
+# seed recomposes the harmony cycle, figure-shape variant and register contour
 # (seed_must_vary_everything, operator 2026-07-20) -- NOT byte-identical.
 occasion:            prelude
 # T6: the prelude moves onto the device_schedule Form and the mined realizer. The VM claims
@@ -13,7 +14,14 @@ form:                device_schedule
 schedule_type:       preludes
 cell_source:         mined
 realizer:            vm
-idiom:               broken_chord
+# Continuous flow (law D017), stated EXPLICITLY. It used to be inferred: the
+# resolver defaults it from `idiom in CONTINUOUS_FLOW_IDIOMS`, and this file's
+# now-removed `idiom: broken_chord` was a member. The prelude's flow was never a
+# consequence of the arpeggio label, though -- it is the operator's ear ruling
+# against the interior PACs the cadence loop otherwise stamps into a running
+# surface (#0289, no_interior_cadences 2026-07-12). So it is declared where it is
+# meant, and no longer rides on a taxonomy label that has been retired.
+continuous_flow:     true
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Mirrors `full` for a fair A/B.
 humanisation_intensity: 0.4

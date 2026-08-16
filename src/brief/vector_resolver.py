@@ -20,6 +20,10 @@ occasion/form/idiom, and the occasion defaults come from the legality matrix.
 The output triple is written back onto the brief (`genre` = the preset to load,
 plus `occasion`/`form`/`idiom`) so the downstream genre loader overlays the
 resolved Form and Idiom onto the preset file.
+
+The matrix itself -- loading, validating and answering questions about
+data/taxonomy/legality.yaml -- is `legality_matrix.py`. This module only resolves
+against it.
 """
 
 from dataclasses import dataclass
@@ -28,11 +32,8 @@ from random import Random
 
 import yaml
 
-from common.constants import (
-    LEGALITY_PATH,
-    VALID_IDIOMS,
-    VALID_OCCASION_GROUPS,
-)
+from brief.legality_matrix import Legality, load_legality
+from common.constants import LEGALITY_PATH, VALID_IDIOMS
 
 # Decorrelates the idiom draw from the form/cadence/content streams (A005).
 _SEED_IDIOM_SALT: int = 90210
@@ -45,103 +46,7 @@ class ResolvedVectors:
     preset: str            # data/genres/<preset>.yaml to load for defaults
     occasion: str
     form: str
-    idiom: str | None      # None only for a container Form (assembly) with no idiom
-
-
-@dataclass(frozen=True)
-class Legality:
-    """The parsed, validated legality matrix (data/taxonomy/legality.yaml)."""
-
-    occasions: dict[str, dict]
-    forms: dict[str, dict]
-
-    def default_form(self, occasion: str) -> str:
-        return str(self._occasion(occasion)["default_form"])
-
-    def legal_forms(self, occasion: str) -> list[str]:
-        return list(self._occasion(occasion)["legal_forms"])
-
-    def default_idiom(self, occasion: str) -> str | None:
-        entry = self._occasion(occasion)
-        return str(entry["default_idiom"]) if "default_idiom" in entry else None
-
-    def preset(self, occasion: str) -> str:
-        entry = self._occasion(occasion)
-        return str(entry.get("preset", occasion))
-
-    def legal_idioms(self, form: str) -> list[str]:
-        assert form in self.forms, (
-            f"Form {form!r} has no legal-idiom entry in {LEGALITY_PATH.name}; "
-            f"known forms: {sorted(self.forms)}. Add a `forms:` entry or fix the "
-            f"occasion's legal_forms."
-        )
-        return list(self.forms[form].get("legal_idioms", []))
-
-    def _occasion(self, occasion: str) -> dict:
-        assert occasion in self.occasions, (
-            f"Unknown occasion {occasion!r}; known: {sorted(self.occasions)}. "
-            f"Add it to {LEGALITY_PATH.name} (occasion -> group, default_form, "
-            f"legal_forms)."
-        )
-        return self.occasions[occasion]
-
-
-def load_legality(path: Path = LEGALITY_PATH) -> Legality:
-    """Load and defensively validate the legality matrix (external data is
-    faulty until proven otherwise)."""
-    assert path.exists(), f"legality matrix not found: {path}"
-    with path.open(encoding="utf-8") as fh:
-        data: object = yaml.safe_load(fh)
-    assert isinstance(data, dict), (
-        f"{path.name} must be a mapping (occasions:/forms:), got {type(data).__name__}"
-    )
-    occasions: object = data.get("occasions")
-    forms: object = data.get("forms")
-    assert isinstance(occasions, dict) and occasions, (
-        f"{path.name} must define a non-empty `occasions:` mapping"
-    )
-    assert isinstance(forms, dict) and forms, (
-        f"{path.name} must define a non-empty `forms:` mapping"
-    )
-    _validate_matrix(occasions=occasions, forms=forms, path=path)
-    return Legality(occasions=occasions, forms=forms)
-
-
-def _validate_matrix(*, occasions: dict, forms: dict, path: Path) -> None:
-    """Every occasion's group is known, its default_form is a legal_form, and
-    every idiom named anywhere is in the closed vocabulary."""
-    for name, entry in occasions.items():
-        assert isinstance(entry, dict), f"{path.name}: occasion {name!r} must be a mapping"
-        group: object = entry.get("group")
-        assert group in VALID_OCCASION_GROUPS, (
-            f"{path.name}: occasion {name!r} has group {group!r}; "
-            f"valid groups: {sorted(VALID_OCCASION_GROUPS)}"
-        )
-        legal: object = entry.get("legal_forms")
-        assert isinstance(legal, list) and legal, (
-            f"{path.name}: occasion {name!r} needs a non-empty legal_forms list"
-        )
-        default_form: object = entry.get("default_form")
-        assert default_form in legal, (
-            f"{path.name}: occasion {name!r} default_form {default_form!r} is not "
-            f"in its legal_forms {legal}"
-        )
-        idiom: object = entry.get("default_idiom")
-        assert idiom is None or idiom in VALID_IDIOMS, (
-            f"{path.name}: occasion {name!r} default_idiom {idiom!r} is not a known "
-            f"idiom {sorted(VALID_IDIOMS)}"
-        )
-    for form_name, form_entry in forms.items():
-        assert isinstance(form_entry, dict), f"{path.name}: form {form_name!r} must be a mapping"
-        idioms: object = form_entry.get("legal_idioms", [])
-        assert isinstance(idioms, list), (
-            f"{path.name}: form {form_name!r} legal_idioms must be a list"
-        )
-        for idiom in idioms:
-            assert idiom in VALID_IDIOMS, (
-                f"{path.name}: form {form_name!r} lists unknown idiom {idiom!r}; "
-                f"valid: {sorted(VALID_IDIOMS)}"
-            )
+    idiom: str | None      # None on a Form with an empty legal set (assembly, device_schedule)
 
 
 def _load_preset(*, preset: str, genres_dir: Path, required: bool) -> dict:
@@ -212,18 +117,28 @@ def resolve_vectors(
 def _resolve_idiom(
     *, brief: dict, pf: dict, occasion: str, form: str, legality: Legality,
 ) -> str | None:
-    """Pin the idiom: explicit > preset file > occasion default > seed-draw from
-    the Form's legal set. Throws if the pinned idiom is unknown or illegal for
-    the Form; a Form with an empty legal set (assembly) takes no idiom."""
+    """Pin the idiom: requested (brief > preset file) > occasion default >
+    seed-draw from the Form's legal set. Throws if the pinned idiom is unknown or
+    illegal for the Form; a Form with an empty legal set takes no idiom."""
     legal_idioms: list[str] = legality.legal_idioms(form)
-    explicit: str | None = brief.get("idiom") or pf.get("idiom") or legality.default_idiom(occasion)
+    # A REQUEST names the idiom for THIS piece: the brief (--idiom) or the genre
+    # preset file. The occasion default is INHERITED and Form-BLIND -- `invention`
+    # defaults to `dialogue` for its imitative Form, yet device_schedule is also in
+    # its legal_forms and takes no idiom (#0306). So the two are separated: a
+    # request on an idiom-less Form is an error the operator must see, while an
+    # inherited default is merely inapplicable there and drops.
+    requested: str | None = brief.get("idiom") or pf.get("idiom")
 
     if not legal_idioms:
-        assert explicit is None, (
-            f"Form {form!r} takes no idiom (it is a container), but idiom "
-            f"{explicit!r} was requested"
+        assert requested is None, (
+            f"Form {form!r} takes no idiom -- its surface is owned elsewhere (the "
+            f"device ISA per span, or the movements of a container) -- but idiom "
+            f"{requested!r} was requested. Drop the `idiom:` key or --idiom, or "
+            f"choose a Form that admits one ({LEGALITY_PATH.name}, `forms:`)."
         )
         return None
+
+    explicit: str | None = requested or legality.default_idiom(occasion)
 
     if explicit is not None:
         assert explicit in VALID_IDIOMS, (

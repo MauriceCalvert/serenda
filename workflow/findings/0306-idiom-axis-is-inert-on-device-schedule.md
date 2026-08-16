@@ -2,8 +2,8 @@
 id: 0306
 slug: idiom-axis-is-inert-on-device-schedule
 severity: high
-disposition: open
-scope: src/common, src/brief, data/taxonomy, src/device_schedule
+disposition: implemented
+scope: src/brief, data/taxonomy, data/genres, docs/Tier1_Normative
 rules: [L021, A003, D003]
 blocked_by: []
 ---
@@ -99,3 +99,77 @@ about `device_schedule`.
 
 Recommended order: A (stop the lie), then C (make it mean something), and B only if the ear
 asks for it after both.
+
+## Resolution
+
+**Route A, 2026-08-16.** `device_schedule` admits no idiom. `legality.yaml` carries
+`legal_idioms: []` for it beside `assembly`, `prelude.yaml` and `invention.yaml` no longer
+declare one, and the two Forms that never dispatched on the axis now say so in the one place
+that is authoritative about it.
+
+The fix sketch was one step short, and the missing step was found by prediction, not by a
+failed run. Emptying the roster alone breaks the **invention**: `_resolve_idiom` folded three
+sources into one `explicit` value and then asserted it was absent, but the third source is the
+occasion's `default_idiom`, which is **Form-blind** — `invention` inherits `dialogue` for its
+imitative Form and is legal on `device_schedule` too, so the assert would have fired on a
+genre that had asked for nothing. So the resolver now separates the two:
+
+- a **request** — the brief's `--idiom`, or the genre preset file's `idiom:` key — names the
+  idiom for *this piece*, and on a Form that admits none it is refused with a message naming
+  the Form, the offending value and the roster to fix;
+- an **inherited occasion default** is not a request, is not applicable there, and drops.
+
+That distinction is the whole of the code change; it is also what makes the empty roster a
+usable state rather than a trap for the next Form that reaches it.
+
+`continuous_flow: true` went into `prelude.yaml` **explicitly, first**, exactly as the sketch's
+coupling warning required. It had been riding on `broken_chord`'s membership of
+`CONTINUOUS_FLOW_IDIOMS`; without the explicit key, removing the idiom would have flipped the
+prelude to `False` and let the cadence loop stamp interior PACs back into a running surface the
+operator ruled against by ear (#0289). `invention.yaml` and `canon.yaml` already pinned it, so
+`prelude.yaml` was the only genre exposed. `CONTINUOUS_FLOW_IDIOMS` itself is untouched and
+still correct for the Forms that do take an idiom.
+
+### Confirmed, one compose each, all five predictions
+
+| predicted | observed |
+|---|---|
+| notes unchanged — nothing on this Form reads the axis | `grep -i idiom` over the `.trace` returns **nothing**; prelude 45 bars / 833 notes / 8 errors, invention 36 bars / 533 notes / 12 errors, all `chord_not_stated` + `unrooted_arrival`, the VM's standing profile |
+| brief resolves to no idiom | `idiom: null` in both `.brief` files |
+| `continuous_flow` stays True | `continuous_flow: true` in both |
+| running text unchanged | the ISA stamps `spun_dialogue` / `spun_parallel` / `spun_gesture`, never `broken_chord`, so `build_running` already emitted its first `Idiom` mark at bar 1 and still does |
+| header `Idiom` becomes `-` | `build_header.py:84` already had the `None -> "-"` fallback for `assembly`; no code change needed |
+| a request now throws | `--genre prelude --idiom broken_chord` refuses, naming the Form and the roster |
+
+**Chaz:** the axis leaves no architectural trace on this Form — the trace file never mentions
+it — which is the finding's premise confirmed from the output side rather than the source side.
+**Bob has nothing to judge:** no note moved, so there is no perceptual change to audition.
+Tests: `tests/vector_resolver_idiom_test.py`, five checks, two of them must-reject fixtures
+(a brief request and a preset-file request) plus the counter-fixture that the inherited default
+still applies on the Form that does take one.
+
+### The M008 split the commit gate forced
+
+`vector_resolver.py` was already at **93** statements against M008's cap of 80, grandfathered by
+the lawcheck baseline; this change's `+1` exceeded the recorded magnitude and the hook refused
+the commit. Correctly — the cure is at source, not a bypass. The module held two ideas, and the
+seam is exactly where the finding's work landed: *what the matrix says* versus *what a given
+brief resolves to against it*. `Legality`, `load_legality` and `_validate_matrix` moved to
+`src/brief/legality_matrix.py`; `vector_resolver.py` keeps `ResolvedVectors`, `_load_preset`,
+`resolve_vectors` and `_resolve_idiom`. **47 statements each** — the evenness is evidence the
+seam was real and not a convenience cut. `tools/genresamples.py`, `tools/genresamples_combo.py`
+and the new test import from the new home rather than through a re-export, so there is one home
+per L002. Confirmed by re-running the same compose: 45 bars / 833 notes / 8 errors and identical
+metrics, and the survey tool collapses `device_schedule` from six combos to two with
+`idiom=None`, through the empty-roster branch `valid_combos` already had.
+
+### What this does NOT close
+
+The operator's complaint had two halves. The **lie** is closed: no genre now declares a surface
+its notes do not have. The **want** — a prelude that actually arpeggiates — is not, and route A
+was never going to deliver it. That is route C (idiom selects the mined grammar slice, needing a
+slice from a wider repertoire, since only BWV 846/846a are pedal-dominant among 96 Bach
+preludes) or the `prelude_arch` restoration, whose PEDAL phase is arpeggios over a held bass and
+which is in flight in its own session. Route B remains refused on the structural ground recorded
+above. If the ear wants route C tracked in the queue on its own, it needs its own finding —
+this one is about the axis, and the axis is honest now.

@@ -40,7 +40,7 @@ import logging
 import sys
 from pathlib import Path
 
-from brief.vector_resolver import Legality, load_legality
+from brief.legality_matrix import Legality, load_legality
 from common.constants import HUMANISATION_DEFAULT_PROFILE
 from theory.harmony_scale import KEY_PC  # the accepted key roots
 
