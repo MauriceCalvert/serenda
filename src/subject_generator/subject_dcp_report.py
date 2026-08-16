@@ -8,65 +8,16 @@ ASCII, LF. The per-subject .mid/.note/.yaml/.stats.txt alongside are written
 by the subject_writer family -- this manifest is the sweep-level index and the
 durable record (a killed run keeps every survivor found so far).
 """
-from fractions import Fraction
 from pathlib import Path
 
+from subject_generator.subject_dcp_report_survivor import emit_survivor
 from subject_generator.subject_dcp_search import DcpSubjectResult
-
-# Decimal places for overlap / quality / richness figures in the manifest --
-# two-place human-readable, matching subject_writer_yaml's quality precision.
-_MANIFEST_PRECISION: int = 2
-
-# The engine counts inversion distance in diatonic STEPS (octave = 7, tenth = 9,
-# twelfth = 11 -- VALID_INVERSION_STEPS); the manifest reports the INTERVAL NAME
-# (8/10/12, = steps + 1 counted inclusively) the operator and the .stats.txt use.
-_INTERVAL_NUMBER: dict[int, int] = {7: 8, 9: 10, 11: 12}
-
-
-def _interval_numbers(certified: tuple[int, ...]) -> list[int]:
-    """Certified diatonic-step distances as their interval names (8/10/12)."""
-    return [_INTERVAL_NUMBER[d] for d in certified]
 
 
 def _count_at(results: list[DcpSubjectResult], distance: int) -> int:
     return sum(
         1 for r in results if distance in r.certification.certified_distances
     )
-
-
-def _emit_offsets(*, lines: list[str], result: DcpSubjectResult) -> None:
-    _w = lines.append
-    if not result.stretto_offsets:
-        _w("    stretto_offsets: []")
-        return
-    span: Fraction = sum(result.pair.subject_durations, Fraction(0))
-    _w("    stretto_offsets:")
-    for r in result.stretto_offsets:
-        overlap: float = round(float(1 - r.offset / span), _MANIFEST_PRECISION)
-        quality: float = round(float(r.quality), _MANIFEST_PRECISION)
-        _w(f"      - {{offset: '{r.offset}', overlap: {overlap}, "
-           f"quality: {quality}}}")
-
-
-def _emit_survivor(
-    *, lines: list[str], result: DcpSubjectResult, stem: str,
-) -> None:
-    pair = result.pair
-    _w = lines.append
-    # An empty stem marks a survivor beyond the --n write cap: it is in the
-    # manifest (the search found it) but no demo files were written.
-    _w(f"  - stem: {stem if stem else 'null'}")
-    _w(f"    seed: {result.seed}")
-    _w(f"    home_key: {pair.home_key}")
-    _w(f"    invertible_at: {_interval_numbers(result.certification.certified_distances)}")
-    _w(f"    subject_degrees: {list(pair.subject_degrees)}")
-    _w(f"    subject_durations: {[str(d) for d in pair.subject_durations]}")
-    _w(f"    cs_degrees: {list(pair.cs1_degrees)}")
-    _w(f"    cs_durations: {[str(d) for d in pair.cs1_durations]}")
-    _w(f"    cs_dovetail: {result.cs_dovetail}")
-    _w(f"    cs_rhythm_changes: {result.cs_rhythm_changes}")
-    _w(f"    stretto_richness: {round(result.richness, _MANIFEST_PRECISION)}")
-    _emit_offsets(lines=lines, result=result)
 
 
 def _emit_header(
@@ -83,6 +34,10 @@ def _emit_header(
     _w("#   (8/10/12). Certified on the realised derivative combinations")
     _w("#   (subject_dcp_certify), not the mod-7 proxy. Stretto offsets are")
     _w("#   viable per subject_stretto (quality >= 0.6, overlap >= 50%).")
+    _w("# 'inversion_shifts' gives, per certified distance, the diatonic shift")
+    _w("#   (distance + minimal whole octaves) to transpose the CS above the")
+    _w("#   subject for a genuine exchange -- the concrete deployment transform;")
+    _w("#   a whole octave (7 steps) may be added freely to re-seat for register.")
     _w("# Ranked twelfth-capable, then tenth-capable, then breadth, then stretto.")
     if skeletons_enumerated is not None:
         _w(f"skeletons_enumerated: {skeletons_enumerated}")
@@ -114,7 +69,7 @@ def _emit_prizes(
         return
     _w("prizes:  # all-three (8/10/12) AND stretto -- the rarest; always rendered")
     for result, stem in prizes:
-        _emit_survivor(lines=lines, result=result, stem=stem)
+        emit_survivor(lines=lines, result=result, stem=stem)
 
 
 def write_dcp_manifest(
@@ -146,6 +101,6 @@ def write_dcp_manifest(
     _emit_prizes(lines=lines, results=results, stems=stems)
     lines.append("subjects: []" if not results else "subjects:")
     for result, stem in list(zip(results, stems))[:listed]:
-        _emit_survivor(lines=lines, result=result, stem=stem)
+        emit_survivor(lines=lines, result=result, stem=stem)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="ascii")

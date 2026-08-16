@@ -18,7 +18,6 @@ from subject_generator.subject_dcp_search import (
     rank_results,
     search_seed,
 )
-from subject_generator.subject_writer_shared import AFFECTS_DIR, GENRES_DIR
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 _LOG_FORMAT: str = "%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -77,18 +76,20 @@ def set_solve_parallelism(*, workers: int) -> None:
 
 
 def search_one(
-    seed: int, skeleton: tuple[str, ...] | None = None, *,
-    genre: str, affect: str | None, key: str,
+    seed: int, unit: tuple[str, tuple[str, ...] | None], *,
+    length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
 ) -> _UnitResult:
-    """Resolve the brief for one sweep unit and run its exhaustive search
-    (process-pool task; the brief resolves inside the worker). *skeleton* pins
-    the harmonic skeleton (--skeletons mode); None draws it from the seed.
-    (seed/skeleton are positional: the pool feeds them.)"""
-    from brief.brief_resolver import resolve
-    brief_dict: dict = {"genre": genre, "seed": seed, "home_key": key}
-    if affect is not None:
-        brief_dict["affect"] = affect
-    brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief=brief_dict)
+    """Build the genre-free frame for one sweep unit and run its exhaustive
+    search (process-pool task; the brief builds inside the worker). *unit* is
+    (mode, skeleton): mode is major|minor, and skeleton pins the harmonic
+    skeleton (--skeletons mode) or is None to draw it from the seed.
+    (seed/unit are positional: the pool feeds them.)"""
+    from subject_generator.subject_dcp_brief import build_search_brief
+    mode, skeleton = unit
+    brief = build_search_brief(
+        mode=mode, seed=seed, length_bars=length_bars,
+        metre=metre, harmonic_rhythm=harmonic_rhythm,
+    )
     return search_seed(
         brief=brief, seed=seed,
         harmonic_slots=list(skeleton) if skeleton is not None else None,
@@ -96,15 +97,18 @@ def search_one(
 
 
 def enumerate_sweep_skeletons(
-    *, genre: str, affect: str | None, key: str,
+    *, mode: str, length_bars: int, metre: tuple[int, int],
+    harmonic_rhythm: str,
 ) -> list[tuple[str, ...]]:
-    """Every harmonic skeleton the brief can draw -- the --skeletons axis."""
-    from brief.brief_resolver import resolve
+    """Every harmonic skeleton the frame can draw for *mode* -- the --skeletons
+    axis. Enumerated per mode: major and minor walk different progression
+    graphs, so a "both" sweep enumerates each."""
+    from subject_generator.subject_dcp_brief import build_search_brief
     from subject_generator.layer1_harmony import enumerate_harmonic_skeletons
-    brief_dict: dict = {"genre": genre, "seed": 0, "home_key": key}
-    if affect is not None:
-        brief_dict["affect"] = affect
-    brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief=brief_dict)
+    brief = build_search_brief(
+        mode=mode, seed=0, length_bars=length_bars,
+        metre=metre, harmonic_rhythm=harmonic_rhythm,
+    )
     return enumerate_harmonic_skeletons(
         brief=brief, length_bars=brief.subject_length_bars,
     )
@@ -135,7 +139,8 @@ def _absorb_unit(
 
 
 def run_pool(
-    *, seeds: list[int], skeleton_args: list[tuple[str, ...] | None],
+    *, seeds: list[int],
+    unit_args: list[tuple[str, tuple[str, ...] | None]],
     task: Callable[..., _UnitResult], workers: int, log_file: Path | None,
     rewrite_manifest: Callable[[list[DcpSubjectResult], int], None],
 ) -> tuple[int, list[DcpSubjectResult]]:
@@ -159,7 +164,7 @@ def run_pool(
         max_tasks_per_child=1,
     ) as pool:
         fut_to_seed: dict = {
-            pool.submit(task, s, sk): s for s, sk in zip(seeds, skeleton_args)
+            pool.submit(task, s, ua): s for s, ua in zip(seeds, unit_args)
         }
         for done, future in enumerate(as_completed(fut_to_seed), start=1):
             pairs_collected += _absorb_unit(

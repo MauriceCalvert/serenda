@@ -18,17 +18,26 @@ subject_writer.py: <out>/<stem>.mid / .note / .yaml / .stats.txt, plus a sweep
 manifest <out>/dcp_search_results.yaml, rewritten after every unit so it is the
 live, durable record (a killed run keeps every survivor found so far).
 
-Usage (from the repo root):
-    python tools/dcp_subject_search.py --key C --seeds 24 --n 10
-    python tools/dcp_subject_search.py --skeletons --workers 8   # EXHAUSTIVE
-    python tools/dcp_subject_search.py --skeletons --workers 8 --log-file output/dcp_sweep.log
+This is a MECHANICAL search: it needs no genre, affect or key. Invertible
+double counterpoint is a transposition-invariant interval property, so the tool
+owns its FRAME directly (subject_dcp_brief) -- subject length, metre, harmonic
+rhythm and mode -- with every other generator parameter set to its widest legal
+value so invertibility alone gates the space. Key is fixed to C for output
+spelling only.
 
---skeletons is the truly exhaustive sweep: a sweep seed's only generative
-choice is the Phase-0 harmonic skeleton, so the mode enumerates EVERY skeleton
-the brief can draw (57 for the 3-bar half-bar fugue) and runs one unit per
-skeleton -- full coverage without the ~6.6x coupon-collector redundancy of a
-random seed sweep. --log-file mirrors the live progress for watching
-(Get-Content -Wait / tail -f); --max-units caps a sanity slice.
+Usage (from the repo root, with the checkout's .venv python):
+    .venv/Scripts/python tools/dcp_subject_search.py --skeletons   # default frame
+    .venv/Scripts/python tools/dcp_subject_search.py --skeletons --harmonic-rhythm beat --workers 6  # large
+    .venv/Scripts/python tools/dcp_subject_search.py --skeletons --workers 6 --log-file output/dcp_sweep.log
+
+--skeletons is the truly exhaustive sweep: once the frame is fixed the only
+generative choice is the harmonic skeleton, so the mode enumerates EVERY skeleton
+the frame can draw (per mode; a "both" sweep unions major and minor) and runs one
+unit per skeleton -- full coverage without the coupon-collector redundancy of a
+random seed sweep. The default frame (2 bars, 4/4, half_bar harmony, both modes)
+is a fast 14-unit shakedown; `--harmonic-rhythm beat` is the large exhaustive
+sweep. --log-file mirrors the live progress for watching (Get-Content -Wait /
+tail -f); --max-units caps a sanity slice.
 
 This module is a thin CLI facade: the orchestration lives in
 subject_generator.subject_dcp_run (and subject_dcp_pool) so it is importable
@@ -62,12 +71,32 @@ _DEFAULT_OUT: Path = _ROOT / "output" / "subjects_dcp"
 _MANIFEST_LIST_DEFAULT: int = 500
 
 
+def _parse_metre(text: str) -> tuple[int, int]:
+    """A metre string "N/D" -> (N, D). Argparse type; raises on malformed input
+    so the operator sees the fix, not a downstream failure."""
+    parts: list[str] = text.split("/")
+    assert len(parts) == 2 and all(p.isdigit() and int(p) > 0 for p in parts), (
+        f"--metre must be N/D with positive integers, e.g. 4/4, got {text!r}"
+    )
+    return (int(parts[0]), int(parts[1]))
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Exhaustive DCP 8/10/12 (OR) subject search")
-    parser.add_argument("--genre", default="fugue", help="Genre preset (default: fugue)")
-    parser.add_argument("--affect", default=None, help="Affect (default: genre's default)")
-    parser.add_argument("--key", default="C", help="Home key, e.g. C or Am (default: C)")
+    parser.add_argument("--length-bars", type=int, default=2,
+                        help="Subject length in bars (default: 2)")
+    parser.add_argument("--metre", type=_parse_metre, default=(4, 4),
+                        help="Metre as N/D (default: 4/4)")
+    parser.add_argument("--harmonic-rhythm", choices=("bar", "half_bar", "beat"),
+                        default="half_bar",
+                        help="Chord-slots per bar: bar=1, half_bar=2, beat=metre "
+                             "numerator. Sets the skeleton space; `beat` is the "
+                             "large exhaustive sweep (default: half_bar)")
+    parser.add_argument("--mode", choices=("major", "minor", "both"),
+                        default="both",
+                        help="Enumerate major, minor, or both skeleton graphs "
+                             "(default: both)")
     parser.add_argument("--seeds", type=int, default=24, help="Sweep seed count (default: 24)")
     parser.add_argument("--seed-base", type=int, default=0, help="First sweep seed (default: 0)")
     parser.add_argument("--n", type=int, default=20, help="Max survivors written (default: 20)")
@@ -92,7 +121,8 @@ def _build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = _build_parser().parse_args()
     run_search(
-        genre=args.genre, affect=args.affect, key=args.key, seeds=args.seeds,
+        mode=args.mode, length_bars=args.length_bars, metre=args.metre,
+        harmonic_rhythm=args.harmonic_rhythm, seeds=args.seeds,
         seed_base=args.seed_base, n=args.n, tempo=args.tempo, out=args.out,
         workers=args.workers, log_file=args.log_file, skeletons=args.skeletons,
         max_units=args.max_units, manifest_limit=args.manifest_limit,

@@ -1,0 +1,77 @@
+"""Per-survivor emission for the DCP sweep manifest (subject_dcp_report).
+
+Split from subject_dcp_report under M008: one survivor's manifest block -- the
+interval-name capability label, the per-distance inversion shifts, and the
+viable stretto offsets -- is emitted here; the report module owns the header,
+the prize span and the file write. Hand-emitted ASCII/LF lines in the compact
+style of subject_writer_yaml.
+"""
+from fractions import Fraction
+
+from subject_generator.subject_dcp_search import DcpSubjectResult
+
+# Decimal places for overlap / quality / richness figures in the manifest --
+# two-place human-readable, matching subject_writer_yaml's quality precision.
+_MANIFEST_PRECISION: int = 2
+
+# The engine counts inversion distance in diatonic STEPS (octave = 7, tenth = 9,
+# twelfth = 11 -- VALID_INVERSION_STEPS); the manifest reports the INTERVAL NAME
+# (8/10/12, = steps + 1 counted inclusively) the operator and the .stats.txt use.
+_INTERVAL_NUMBER: dict[int, int] = {7: 8, 9: 10, 11: 12}
+
+
+def _interval_numbers(certified: tuple[int, ...]) -> list[int]:
+    """Certified diatonic-step distances as their interval names (8/10/12)."""
+    return [_INTERVAL_NUMBER[d] for d in certified]
+
+
+def _emit_inversion_shifts(*, lines: list[str], result: DcpSubjectResult) -> None:
+    """Per CERTIFIED distance, the exchange shift (diatonic steps) a deployment
+    layer transposes the CS by to realise that inversion -- the machine-readable
+    counterpart of `invertible_at` (subject_dcp_certify.exchange_shift; a whole
+    octave = 7 steps may be added freely to re-seat for register)."""
+    _w = lines.append
+    cert = result.certification
+    certified: tuple[int, ...] = cert.certified_distances
+    if not certified:
+        _w("    inversion_shifts: []")
+        return
+    _w("    inversion_shifts:")
+    for d in certified:
+        _w(f"      - {{distance: {_INTERVAL_NUMBER[d]}, "
+           f"diatonic_shift: {cert.shift_at(d)}}}")
+
+
+def _emit_offsets(*, lines: list[str], result: DcpSubjectResult) -> None:
+    _w = lines.append
+    if not result.stretto_offsets:
+        _w("    stretto_offsets: []")
+        return
+    span: Fraction = sum(result.pair.subject_durations, Fraction(0))
+    _w("    stretto_offsets:")
+    for r in result.stretto_offsets:
+        overlap: float = round(float(1 - r.offset / span), _MANIFEST_PRECISION)
+        quality: float = round(float(r.quality), _MANIFEST_PRECISION)
+        _w(f"      - {{offset: '{r.offset}', overlap: {overlap}, "
+           f"quality: {quality}}}")
+
+
+def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> None:
+    """One ranked survivor's manifest block."""
+    pair = result.pair
+    _w = lines.append
+    # An empty stem marks a survivor beyond the --n write cap: it is in the
+    # manifest (the search found it) but no demo files were written.
+    _w(f"  - stem: {stem if stem else 'null'}")
+    _w(f"    seed: {result.seed}")
+    _w(f"    home_key: {pair.home_key}")
+    _w(f"    invertible_at: {_interval_numbers(result.certification.certified_distances)}")
+    _emit_inversion_shifts(lines=lines, result=result)
+    _w(f"    subject_degrees: {list(pair.subject_degrees)}")
+    _w(f"    subject_durations: {[str(d) for d in pair.subject_durations]}")
+    _w(f"    cs_degrees: {list(pair.cs1_degrees)}")
+    _w(f"    cs_durations: {[str(d) for d in pair.cs1_durations]}")
+    _w(f"    cs_dovetail: {result.cs_dovetail}")
+    _w(f"    cs_rhythm_changes: {result.cs_rhythm_changes}")
+    _w(f"    stretto_richness: {round(result.richness, _MANIFEST_PRECISION)}")
+    _emit_offsets(lines=lines, result=result)

@@ -56,8 +56,19 @@ _UNBOUNDED_RANGE: dict[int, tuple[int, int]] = {0: (0, 127), 1: (0, 127)}
 
 @dataclasses.dataclass(frozen=True)
 class DcpCertification:
-    """Fault count per inversion distance, summed over the gate keys."""
+    """Fault count AND exchange shift per inversion distance, summed over the
+    gate keys.
+
+    The shift (exchange_shift) is the diatonic displacement -- the distance plus
+    the minimal whole octaves -- that lifts the CS above the subject, seated a
+    canonical octave below, into a genuine voice exchange. It is the concrete
+    transposition a deployment layer applies to realise the inversion at that
+    distance; adding further whole octaves (+/-7 diatonic steps) preserves the
+    interval classes, so the deployment layer is free to re-seat for register.
+    A shift is recorded for every distance, but is only usable where the pair is
+    actually certified (fault count 0)."""
     faults_by_distance: tuple[tuple[int, int], ...]
+    shift_by_distance: tuple[tuple[int, int], ...]
 
     @property
     def clean(self) -> bool:
@@ -66,6 +77,15 @@ class DcpCertification:
     @property
     def certified_distances(self) -> tuple[int, ...]:
         return tuple(d for d, n in self.faults_by_distance if n == 0)
+
+    def shift_at(self, distance: int) -> int:
+        """The exchange shift (diatonic steps) recorded for *distance*."""
+        shifts: dict[int, int] = dict(self.shift_by_distance)
+        assert distance in shifts, (
+            f"no exchange shift recorded for distance {distance}; recorded "
+            f"distances: {sorted(shifts)}"
+        )
+        return shifts[distance]
 
 
 def _line_positions(
@@ -153,7 +173,19 @@ def certify_pair_dcp(
     """Certify the pair's invertibility at every DCP distance, judged in one
     representative key per journey mode exactly like the pair gate."""
     counts: list[tuple[int, int]] = []
+    shifts: list[tuple[int, int]] = []
     for distance in DCP_DISTANCES:
+        # The exchange shift is key-independent (pure diatonic geometry of the
+        # two lines), so it is computed once per distance here; it is the SAME
+        # value derived_statement_faults re-derives internally to realise the
+        # combination, kept now so the catalogue can export it.
+        shifts.append((distance, exchange_shift(
+            subject_degrees=pair.subject_degrees,
+            subject_pitch_levels=pair.subject_pitch_levels,
+            cs_degrees=pair.cs1_degrees,
+            cs_pitch_levels=pair.cs1_pitch_levels,
+            distance=distance,
+        )))
         n_faults: int = 0
         for key in _pair_gate_keys(brief=brief):
             n_faults += len(derived_statement_faults(
@@ -166,4 +198,6 @@ def certify_pair_dcp(
                 distance=distance, key=key, metre=pair.metre,
             ))
         counts.append((distance, n_faults))
-    return DcpCertification(faults_by_distance=tuple(counts))
+    return DcpCertification(
+        faults_by_distance=tuple(counts), shift_by_distance=tuple(shifts),
+    )

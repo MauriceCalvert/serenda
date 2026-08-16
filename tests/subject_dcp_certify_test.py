@@ -14,6 +14,8 @@ it with the pair gate's own authorities. Fixtures are hand-realisable:
 """
 from fractions import Fraction
 
+import pytest
+
 from common.domain import GeneratedSubjectPair, SubjectZones
 from common.testing.dto_builders import a_brief
 from subject_generator.subject_dcp_certify import (
@@ -122,6 +124,33 @@ def check_exchange_shift_exchanges_and_preserves_class() -> None:
         assert shift % 7 == distance % 7, (distance, shift)
         # Subject tops out at position 5*7+2 = 37; CS floor is 4*7+0 = 28.
         assert 28 + shift > 37, (distance, shift)
+
+
+def check_certification_records_the_exchange_shift_the_catalogue_exports() -> None:
+    """certify_pair_dcp carries the exchange shift for every DCP distance, and
+    each equals the standalone exchange_shift -- the value the catalogue export
+    (manifest inversion_shifts, .stats) reads back."""
+    pair: GeneratedSubjectPair = _third_over_pedal()
+    cert: DcpCertification = certify_pair_dcp(pair=pair, brief=a_brief())
+    assert {d for d, _ in cert.shift_by_distance} == set(DCP_DISTANCES), cert
+    for distance in DCP_DISTANCES:
+        assert cert.shift_at(distance) == exchange_shift(
+            subject_degrees=pair.subject_degrees,
+            subject_pitch_levels=pair.subject_pitch_levels,
+            cs_degrees=pair.cs1_degrees,
+            cs_pitch_levels=pair.cs1_pitch_levels,
+            distance=distance,
+        ), distance
+
+
+def check_shift_at_rejects_an_interval_name() -> None:
+    """shift_at is keyed by diatonic-step DISTANCE (7/9/11), not interval NAME
+    (8/10/12); asking for 8 must fail loudly, not silently miss."""
+    cert: DcpCertification = certify_pair_dcp(
+        pair=_third_over_pedal(), brief=a_brief(),
+    )
+    with pytest.raises(AssertionError):
+        cert.shift_at(8)
 
 
 def check_certifier_is_deterministic() -> None:

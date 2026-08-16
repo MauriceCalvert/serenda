@@ -18,9 +18,12 @@ from subject_generator.subject_stretto import OffsetResult
 def _cert(*certified: int) -> DcpCertification:
     """A certification clean at exactly the given distances (fault count 1 at
     the others)."""
-    return DcpCertification(faults_by_distance=tuple(
-        (d, 0 if d in certified else 1) for d in (7, 9, 11)
-    ))
+    return DcpCertification(
+        faults_by_distance=tuple(
+            (d, 0 if d in certified else 1) for d in (7, 9, 11)
+        ),
+        shift_by_distance=tuple((d, d + 7) for d in (7, 9, 11)),
+    )
 
 
 def _pair(*, degrees: list[int]) -> GeneratedSubjectPair:

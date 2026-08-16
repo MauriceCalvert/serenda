@@ -19,8 +19,13 @@ _QUALITY_PRECISION: int = 2
 _RULE: str = "=" * 44
 
 
-def _yes_no(certified: tuple[int, ...], distance: int) -> str:
-    return "YES" if distance in certified else "no"
+def _capability(result: DcpSubjectResult, prefix: str, distance: int) -> str:
+    """One capability line: the aligned label *prefix*, then YES with the CS
+    exchange shift a deployment layer transposes by, or `no`."""
+    cert = result.certification
+    if distance not in cert.certified_distances:
+        return f"  {prefix}no"
+    return f"  {prefix}YES (CS exchange shift {cert.shift_at(distance)} diatonic steps)"
 
 
 def _stretto_lines(result: DcpSubjectResult) -> list[str]:
@@ -40,13 +45,12 @@ def _stretto_lines(result: DcpSubjectResult) -> list[str]:
 
 def dcp_summary_lines(result: DcpSubjectResult) -> list[str]:
     """The human-readable DCP capability + stretto + CS-rhythm block."""
-    cert: tuple[int, ...] = result.certification.certified_distances
     return [
         _RULE,
         "Double counterpoint -- this subject is invertible at:",
-        f"  octave  (8):  {_yes_no(cert, 7)}",
-        f"  tenth   (10): {_yes_no(cert, 9)}",
-        f"  twelfth (12): {_yes_no(cert, 11)}",
+        _capability(result, "octave  (8):  ", 7),
+        _capability(result, "tenth   (10): ", 9),
+        _capability(result, "twelfth (12): ", 11),
         *_stretto_lines(result),
         f"Countersubject rhythm: {result.cs_rhythm_changes} rhythm changes, "
         f"dovetail {result.cs_dovetail} (higher = livelier, more interlocked)",

@@ -19,9 +19,12 @@ from subject_generator.subject_stretto import OffsetResult
 
 
 def _cert(*certified: int) -> DcpCertification:
-    return DcpCertification(faults_by_distance=tuple(
-        (d, 0 if d in certified else 1) for d in (7, 9, 11)
-    ))
+    return DcpCertification(
+        faults_by_distance=tuple(
+            (d, 0 if d in certified else 1) for d in (7, 9, 11)
+        ),
+        shift_by_distance=tuple((d, d + 7) for d in (7, 9, 11)),
+    )
 
 
 def _pair(*, degrees: list[int]) -> GeneratedSubjectPair:
@@ -74,6 +77,12 @@ def check_manifest_reports_overlap_capability_and_tallies(tmp_path: Path) -> Non
     text: str = path.read_text(encoding="ascii")
     assert "overlap: 0.67" in text, text
     assert "invertible_at: [8, 10]" in text, text  # interval names, not steps
+    # Per-distance exchange shift, only for the CERTIFIED distances (7->14,
+    # 9->16; the uncertified twelfth is absent).
+    assert "inversion_shifts:" in text, text
+    assert "{distance: 8, diatonic_shift: 14}" in text, text
+    assert "{distance: 10, diatonic_shift: 16}" in text, text
+    assert "diatonic_shift: 18" not in text, text  # twelfth not certified here
     assert "cs_dovetail: 6" in text, text
     assert "cs_rhythm_changes: 4" in text, text
     assert "invertible_octave: 2" in text, text

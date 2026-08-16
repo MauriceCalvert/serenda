@@ -1,0 +1,124 @@
+"""Genre-free frame for the DCP subject sweep (tools/dcp_subject_search.py).
+
+The DCP search is a MECHANICAL search for subjects in invertible double
+counterpoint: it drives the tonal subject generator (subject_dcp_search) and
+certifies each subject/countersubject pair for invertibility at the octave,
+tenth or twelfth. Invertibility is a transposition-invariant interval property,
+so the search needs no genre, no affect and no key -- only a FRAME (how long a
+subject, on what metre, at what harmonic rhythm, in which mode). The genre
+preset the tool used before (`fugue`) was merely the carrier for those defaults;
+it was culled from the roster (M010), so this module owns the frame directly.
+
+Every field that is NOT the frame is set to one of two things:
+
+  * its WIDEST LEGAL value, so the search space is gated by invertibility alone
+    and not by a style -- these are search-DOMAIN bounds, not a mined grammar;
+    widening one only enlarges the space the certifier filters. (contour,
+    rhythmic_archetype, notes_per_bar, interval_vocabulary, stretto.)
+  * an inert PLACEHOLDER, for fields no code on the subject+countersubject pair
+    path reads -- only fugal-exposition assembly or output-metadata code, which
+    this sweep never drives. (genre, affect, scope, exordium, archetype,
+    sequenceability_weight; verified against the pair-path field audit.)
+
+Key is fixed to C for OUTPUT SPELLING only: a pair clean at the twelfth in C is
+clean at the twelfth in any key, so C costs nothing; a minor sweep spells in C
+minor ("Cm", uppercase root + "m" per theory.harmony_scale.parse_key).
+"""
+from common.domain import ResolvedBrief
+from common.domain_instrument import IntervalVocabulary
+
+# --- Fixed by the nature of an invertible-DCP subject search -----------------
+# "Double" counterpoint is two lines: the subject and its countersubject.
+_VOICE_COUNT: int = 2
+# Generation runs at the pipeline's octave discipline; invertibility at the
+# tenth and twelfth is certified POST-HOC on the realised pair
+# (subject_dcp_certify), never pushed into the brief -- inversion at a distance
+# is a PAIR property, not a per-voice generation constraint.
+_INVERSION_DISTANCES: tuple[int, ...] = (7,)
+_MAJOR_KEY: str = "C"
+_MINOR_KEY: str = "Cm"
+_OPENING_DEGREE: int = 1          # subjects open on the tonic degree
+_OPENING_OCTAVE: int = 4
+_ANSWER_INTERVAL: int = 8         # inert: no answer/exposition is assembled here
+# No stretto CONSTRAINT on generation: countersubject.py pins the CS to a stretto
+# offset whenever stretto != "none", which narrows the CS space. Stretto
+# capability is instead measured post-hoc by the brief-free viable_stretto_offsets,
+# so "none" keeps the pair space widest while still labelling every survivor.
+_STRETTO: str = "none"
+_CODETTA: str = "none"            # a bare subject+CS pair carries no codetta tail
+_SUBJECT_MODULATES: bool = False  # a single-key subject -> answer_key_path None
+
+# --- Permissive shape: the widest LEGAL settings (search domain, not a style) --
+_CONTOUR: str = "mixed"                   # no forced melodic direction
+_RHYTHMIC_ARCHETYPE: str = "mixed"        # widest kopfmotiv rhythm enumeration
+_NOTES_PER_BAR: tuple[int, int] = (2, 8)  # sparse crotchet .. running semiquaver
+_STEP_BIAS: float = 0.5                   # neutral: favours neither steps nor leaps
+_MAX_LEAP_SEMITONES: int = 12             # up to an octave in the continuation/CS
+_ASCENDING_BIAS: float = 0.5              # neutral: no up/down preference
+# Diatonic subjects: the harmonic skeleton is diatonic Roman numerals, and
+# chromatic invertible counterpoint is a separate axis, not the default search.
+_CHROMATICISM: str = "none"
+# The permissive floor for "the head carries a leap": a minor third is the
+# smallest interval that is a leap at all (a whole step is still stepwise), so
+# this admits the widest kopfmotiv pool that still has a characteristic leap.
+_MIN_CHARACTERISTIC_LEAP_SEMITONES: int = 3
+
+# --- Inert placeholders (no reader on the pair path) -------------------------
+# genre != "invention" keeps the invention-only generation gates off (the widest
+# space) and is emitted only as YAML metadata; the others are read solely by
+# exposition/header/render code this sweep never reaches.
+_GENRE: str = "dcp_search"
+_AFFECT: str = "none"
+_ARCHETYPE: str = "scalar"        # inert while archetype_pinned is False (default)
+_SCOPE: str = "short"
+_EXORDIUM: str = "standard_exposition"
+_SEQUENCEABILITY_WEIGHT: float = 0.5
+
+_VALID_MODES: tuple[str, ...] = ("major", "minor")
+
+
+def build_search_brief(
+    *, mode: str, seed: int, length_bars: int,
+    metre: tuple[int, int], harmonic_rhythm: str,
+) -> ResolvedBrief:
+    """The genre-free brief for one DCP sweep unit. *mode* is "major" or
+    "minor" (a "both" sweep runs each in turn); *length_bars*, *metre* and
+    *harmonic_rhythm* are the operator-owned frame; *seed* drives the per-unit
+    RNG. Every other field is the widest legal value or an inert placeholder --
+    the search is gated by invertibility, not by a genre, affect or key."""
+    assert mode in _VALID_MODES, f"mode must be major|minor, got {mode!r}"
+    home_key: str = _MAJOR_KEY if mode == "major" else _MINOR_KEY
+    return ResolvedBrief(
+        genre=_GENRE,
+        affect=_AFFECT,
+        mode=mode,
+        home_key=home_key,
+        subject_key_path=[home_key],
+        answer_key_path=None,
+        archetype=_ARCHETYPE,
+        metre=metre,
+        voice_count=_VOICE_COUNT,
+        subject_length_bars=length_bars,
+        inversion_distances=list(_INVERSION_DISTANCES),
+        stretto=_STRETTO,
+        opening_degree=_OPENING_DEGREE,
+        harmonic_rhythm=harmonic_rhythm,
+        scope=_SCOPE,
+        opening_octave=_OPENING_OCTAVE,
+        codetta=_CODETTA,
+        subject_modulates=_SUBJECT_MODULATES,
+        answer_interval=_ANSWER_INTERVAL,
+        exordium=_EXORDIUM,
+        seed=seed,
+        sequenceability_weight=_SEQUENCEABILITY_WEIGHT,
+        rhythmic_archetype=_RHYTHMIC_ARCHETYPE,
+        notes_per_bar=_NOTES_PER_BAR,
+        contour=_CONTOUR,
+        interval_vocabulary=IntervalVocabulary(
+            step_bias=_STEP_BIAS,
+            max_leap_semitones=_MAX_LEAP_SEMITONES,
+            ascending_bias=_ASCENDING_BIAS,
+            chromaticism=_CHROMATICISM,
+            min_characteristic_leap_semitones=_MIN_CHARACTERISTIC_LEAP_SEMITONES,
+        ),
+    )

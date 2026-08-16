@@ -16,9 +16,12 @@ from subject_generator.subject_stretto import OffsetResult
 
 
 def _cert(*certified: int) -> DcpCertification:
-    return DcpCertification(faults_by_distance=tuple(
-        (d, 0 if d in certified else 1) for d in (7, 9, 11)
-    ))
+    return DcpCertification(
+        faults_by_distance=tuple(
+            (d, 0 if d in certified else 1) for d in (7, 9, 11)
+        ),
+        shift_by_distance=tuple((d, d + 7) for d in (7, 9, 11)),
+    )
 
 
 def _pair(*, degrees: list[int]) -> GeneratedSubjectPair:
@@ -60,6 +63,9 @@ def check_summary_reports_distances_and_strettos() -> None:
     assert "octave  (8):  YES" in text, text
     assert "tenth   (10): YES" in text, text
     assert "twelfth (12): no" in text, text
+    # The certified lines carry the CS exchange shift (7->14, 9->16).
+    assert "octave  (8):  YES (CS exchange shift 14 diatonic steps)" in text, text
+    assert "tenth   (10): YES (CS exchange shift 16 diatonic steps)" in text, text
     # 3 quarters span 3/4; a 1/4 delay overlaps 2/3 -> 67%.
     assert "overlap 67%, quality 0.75" in text, text
 

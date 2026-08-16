@@ -29,30 +29,48 @@ _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 MANIFEST_NAME: str = "dcp_search_results.yaml"
 
 
+def _modes_for(mode: str) -> list[str]:
+    """The mode(s) a sweep runs: "both" walks major then minor (they enumerate
+    different progression graphs), else the single named mode."""
+    assert mode in ("major", "minor", "both"), (
+        f"mode must be major|minor|both, got {mode!r}"
+    )
+    return ["major", "minor"] if mode == "both" else [mode]
+
+
 def _build_units(
-    *, skeletons: bool, genre: str, affect: str | None, key: str,
+    *, skeletons: bool, mode: str, length_bars: int,
+    metre: tuple[int, int], harmonic_rhythm: str,
     seeds_arg: int, seed_base: int, max_units: int,
-) -> tuple[list[int], list[tuple[str, ...] | None], int | None]:
-    """The sweep units: one per enumerated skeleton (--skeletons) or a seed
-    range. Returns (seeds, skeleton_args, skeletons_enumerated), capped to
+) -> tuple[list[int], list[tuple[str, tuple[str, ...] | None]], int | None]:
+    """The sweep units: one per (mode, enumerated skeleton) in --skeletons
+    mode, else (mode, None) per seed. Returns (seeds, unit_args,
+    skeletons_enumerated); each unit_arg is (mode, skeleton). Capped to
     *max_units* when > 0."""
+    seeds: list[int] = []
+    unit_args: list[tuple[str, tuple[str, ...] | None]] = []
     if skeletons:
-        skels: list[tuple[str, ...]] = enumerate_sweep_skeletons(
-            genre=genre, affect=affect, key=key,
-        )
-        _logger.info("skeleton mode: %d distinct harmonic skeletons enumerated",
-                     len(skels))
-        seeds: list[int] = list(range(len(skels)))
-        skeleton_args: list[tuple[str, ...] | None] = list(skels)
-        enumerated: int | None = len(skels)
+        for m in _modes_for(mode):
+            skels: list[tuple[str, ...]] = enumerate_sweep_skeletons(
+                mode=m, length_bars=length_bars, metre=metre,
+                harmonic_rhythm=harmonic_rhythm,
+            )
+            _logger.info("skeleton mode %s: %d distinct harmonic skeletons",
+                         m, len(skels))
+            for skel in skels:
+                seeds.append(len(seeds))
+                unit_args.append((m, skel))
+        enumerated: int | None = len(unit_args)
     else:
-        seeds = list(range(seed_base, seed_base + seeds_arg))
-        skeleton_args = [None] * len(seeds)
+        for m in _modes_for(mode):
+            for sv in range(seed_base, seed_base + seeds_arg):
+                seeds.append(sv)
+                unit_args.append((m, None))
         enumerated = None
     if max_units > 0:
-        seeds, skeleton_args = seeds[:max_units], skeleton_args[:max_units]
+        seeds, unit_args = seeds[:max_units], unit_args[:max_units]
         _logger.info("capped to the first %d unit(s)", len(seeds))
-    return seeds, skeleton_args, enumerated
+    return seeds, unit_args, enumerated
 
 
 def _write_survivor(
@@ -96,15 +114,17 @@ def _write_top_n(
 
 
 def run_search(
-    *, genre: str, affect: str | None, key: str, seeds: int, seed_base: int,
+    *, mode: str, length_bars: int, metre: tuple[int, int],
+    harmonic_rhythm: str, seeds: int, seed_base: int,
     n: int, tempo: int, out: Path, workers: int, log_file: Path | None,
     skeletons: bool, max_units: int, manifest_limit: int,
 ) -> None:
     """Run the whole sweep: build units, stream the pool with incremental
     manifest writes, then write the top-N demos and the final manifest."""
     configure_logging(log_file=log_file)
-    unit_seeds, skeleton_args, enumerated = _build_units(
-        skeletons=skeletons, genre=genre, affect=affect, key=key,
+    unit_seeds, unit_args, enumerated = _build_units(
+        skeletons=skeletons, mode=mode, length_bars=length_bars,
+        metre=metre, harmonic_rhythm=harmonic_rhythm,
         seeds_arg=seeds, seed_base=seed_base, max_units=max_units,
     )
     set_solve_parallelism(workers=workers)
@@ -118,9 +138,10 @@ def run_search(
             skeletons_enumerated=enumerated, list_limit=manifest_limit,
         )
 
-    task = partial(search_one, genre=genre, affect=affect, key=key)
+    task = partial(search_one, length_bars=length_bars, metre=metre,
+                   harmonic_rhythm=harmonic_rhythm)
     pairs_collected, ranked = run_pool(
-        seeds=unit_seeds, skeleton_args=skeleton_args, task=task,
+        seeds=unit_seeds, unit_args=unit_args, task=task,
         workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
     )
     stems: list[str] = _write_top_n(ranked=ranked, n=n, out=out, tempo=tempo)
