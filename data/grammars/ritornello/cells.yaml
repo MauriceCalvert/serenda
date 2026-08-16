@@ -1,6 +1,6 @@
 # Vocabulary tables for the ritornello figures (bwv1054_grammar.md S3) -- the
-# A003 data half of src/ritornello/figures_* and render_epilog/render_far.
-# Loaded and arity-validated by src/ritornello/tables.py: every table's row
+# A003 data half of src/grammar/figures/ritornello/figures_* and render_epilog/render_far.
+# Loaded and arity-validated by src/grammar/tables.py: every table's row
 # arity is the consuming figure's contract (16 sixteenth slots per turn bar,
 # 8 per half-bar spin, ...). Offsets are DIATONIC steps unless a comment says
 # otherwise.

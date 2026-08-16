@@ -1,0 +1,51 @@
+# lawcheck
+
+**Config data for the L-law source checkers.** Two files, one per checker in
+`workflow/tools/lawcheck/`. These are consumed by the lawcheck tooling (run over `src/` at the
+commit gate), NOT by the compose pipeline. Both live at `data/lawcheck/` and are found via
+`Path(__file__).resolve().parents[3]` from the checker module (`workflow/tools/lawcheck/*.py`
+-> repo root -> `data/lawcheck/`).
+
+## r1_units.yaml — the L028 name classifier
+
+Loaded by **`workflow/tools/lawcheck/r1_units.py`** (`load_unit_registry`, cached by path).
+L028 forbids dimensionally-nonsense arithmetic (e.g. a duration divided by a ratio); the
+checker classifies each identifier by name and flags bad combinations. Classification runs
+against the identifier's **last dotted segment, lowercased, in declaration order — first match
+wins**; each pattern is a shell glob (fnmatch), never a regex. No match yields `none` (unit)
+or `plain` (role).
+
+- `schema_version` — an int (currently `1`); the file's version stamp.
+- **UNIT spans** — each key is a unit, its value a list of glob patterns. The classifier
+  returns the first span whose pattern matches. ORDER IS LOAD-BEARING (a density name is
+  usually also a bar name, so `density` must precede the catch-all `time`). The spans, in the
+  order the file declares them:
+  - `dimensionless` — conversion factors and declared ratios (`*_ratio`, `*_share`, `*_pos`,
+    `ticks_per_quarter`, ...). Not a quantity.
+  - `density` — `density`, `*_density`, `notes_per_bar` and kin.
+  - `tempo` — `bpm`, `*_bpm`, `tempo`, `*_bpm_per_*`.
+  - `notes` — attack/onset/note counts, `period`, `cycle` and kin.
+  - `metre` — `metre`, `time_num`, `time_den`, `metre_authority`.
+  - `time` — LAST and broadest: `bar`, `*_bars`, `onset`, `duration`, `span`, `beat`,
+    `start`/`end`, ... Nothing above it is shadowed because it is consulted last.
+- **ROLE spans** — `index` and `total`, same glob-list form, classifying an identifier's role
+  (`bar_idx`, `*_index`, `seed` -> index; `total_bars`, `n_bars`, `*_total` -> total).
+  Unmatched -> `plain`. The bare loop names `i`/`j`/`k` are deliberately absent (see the file's
+  own comment) — a genuine slot clock spelled `i` is caught by L028b3, which ignores the role
+  span.
+
+## musical_fields.yaml — the L029 field registry
+
+Loaded by **`workflow/tools/lawcheck/check_l029.py`** (path
+`.../data/lawcheck/musical_fields.yaml`). L029 forbids a hardcoded literal on a field that
+encodes a musical DECISION the planner should draw per piece from the corpus. `check_l029`
+flags a literal assigned (by assignment or keyword arg) to any registered field unless the
+value comes from a draw or the line carries a `# lawcheck: L029 <reason>` justification.
+
+- **`fields`** — a list of field names, the governed set. Whether a field belongs here is a
+  review-gate, not a query (E007): the list starts narrow and widens as the checker catches
+  real sites. Current members are the six `ModelKnobs` (`subject_length_bars`,
+  `inversion_distances`, `stretto`, `opening_degree`, `codetta`, `archetype_bias`) plus the
+  per-piece axes `density`, `contour`, `surface_rhythm`, `register`. `gait` is deliberately
+  absent (excised, axes.md S3a); `surface_rhythm`/`register` are listed though no genre sets
+  them yet, so the first site to set one is forced to draw it.

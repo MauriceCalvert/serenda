@@ -1,0 +1,99 @@
+# instruments
+
+One **physical instrument definition** per file: `<instrument>.yaml` is the PLAYABILITY
+model of a real instrument -- its sounding compass, how many notes each actuator can hold,
+how far it can leap, how it stops strings or breathes. This is the COMPOSE-side data: it
+constrains what the planner may write and clamps every voice into a player it can actually
+sound. It is not the render sound (that is `data/humanisation/mix/`) and not the performance
+feel (that is `data/humanisation/instruments/` -- same stems, different folder).
+
+Two consumers read this folder, and each reads a different subset:
+
+- `src/playability/playability_schema_loader.py` (`load_instrument_reach` +
+  `validate_instrument_data`, playability.md S9) builds the falsifiable `InstrumentReach`
+  the vertical / leap / harmonic vetoes enforce. It reads and VALIDATES `name`, `actuators`,
+  and every actuator field below.
+- `src/driver_scoring.py` (`_keyboard_scoring`, `_monophonic_instrument`) reads `gm_program`
+  and each actuator's `range` / `tessitura_high` / `tessitura_low` to build the `Instrument`
+  compass that the subject generator's clamp and the scoring pass see. The breath fields flow
+  through `src/driver_capability.py` (`_capability_fields`).
+
+A keyboard names two actuators (`right_hand` + `left_hand`) and is scored as two hands of ONE
+body; a single-line instrument (recorder, flute, string) names exactly one actuator and is one
+consort voice. The library was authored unchecked (playability.md S10); the schema validator is
+what makes each file answer for itself, so an unknown value fails at load with a message naming
+the fix, not eleven phases later.
+
+## Top-level keys
+
+- `name` -- **required.** The instrument's own name; a non-empty string. Must be present or the
+  validator throws. (`InstrumentReach.name`.)
+- `gm_program` -- optional General MIDI program number for a truthful rendered audition (the
+  `.note` score is timbre-agnostic). Read only by `driver_scoring`; the playability validator
+  ignores it. Absent -> defaults to the harpsichord program (`MIDI_PROGRAM_HARPSICHORD`), so a
+  keyboard genre is unchanged and a consort instrument (e.g. recorder = 74, flute = 73) names
+  its own. Never validated for range here.
+- `actuators` -- **required.** A non-empty list; one entry per producer of sound (a keyboard
+  hand, a wind player's breath, a bow). Duplicate actuator names throw.
+
+## Per-actuator keys
+
+Each entry in `actuators` is a mapping. Required unless marked optional.
+
+### Identity and limits
+
+- `name` -- **required.** Non-empty string, unique within the file. A keyboard MUST name
+  `right_hand` and `left_hand` (driver_scoring asserts both); a single-line instrument names one
+  (e.g. `bow`, `breath`).
+- `range` -- **required.** `[low, high]`, two ints, `low < high`: the sounding compass in
+  concert MIDI. This is the HARD playability limit (`ActuatorReach.lo/.hi`) and the voice's
+  compass frame in scoring.
+- `max_simultaneous` -- **required.** Int `>= 1`: notes this one actuator can hold at once. `1`
+  for a monophonic body (and the `monophonic` reach method requires exactly `1`); `2`-`3` for a
+  bow / keyboard hand.
+- `max_leap` -- **required.** Positive int (semitones): the PHYSICAL leap ceiling the leap veto
+  enforces.
+
+### Tessitura (optional planning band)
+
+- `tessitura_high` -- optional int. A PLANNING ceiling below `range[1]`: lines VISIT keys above
+  it but do not live there; planners budget register apexes against it (#0018). Read by
+  `driver_scoring`; absent -> no upper tessitura (the compass is the whole range).
+- `tessitura_low` -- optional int. The mirror PLANNING floor above `range[0]` (#v1_5): lines
+  visit below it but the bass does not camp there. Absent -> no lower tessitura.
+
+### Breath (a wind body only)
+
+- `requires_rest` -- optional bool, default `false`. `true` marks a breathing body whose lungs
+  cap the longest gapless span before a rest (`src/playability/breath.py`).
+- `breath_unit` -- the longest continuous span before a breath, as a positive fraction STRING
+  (`"2"`, `"3/2"`) in whole-note units. **Required iff `requires_rest` is true**, and
+  **forbidden otherwise** (a `breath_unit` without `requires_rest`, or a breathing body without
+  one, throws). Parsed as string arithmetic, never `Fraction()`, so a malformed value is rejected
+  cleanly.
+
+### Natural-brass pitch lock (optional)
+
+- `harmonics_fundamental` -- optional positive int: the concert MIDI of the 1st partial of a
+  VALVELESS natural brass. When present, the only playable pitches are that fundamental's
+  harmonic-series partials within `range` (#0106, `harmonic_veto`); the validator asserts at
+  least one partial falls in range. Absent for every chromatic instrument (the common case) ->
+  no pitch lock.
+
+### reach (**required** mapping -- how the actuator physically covers pitches)
+
+- `reach.method` -- **required.** One of `span`, `monophonic`, `strings`. Selects which further
+  fields are read.
+- `span` method -- needs `reach.span`, a positive int (semitones): the widest interval the hand
+  can stretch across held notes. Used by a keyboard hand.
+- `monophonic` method -- no extra fields, but the actuator's `max_simultaneous` MUST be `1` (one
+  note at a time). Used by winds.
+- `strings` method -- the bowed-string stopping geometry (`StringGeometry`), all required:
+  - `strings` -- non-empty map `{name: open-string MIDI pitch}` (e.g. `{G: 55, D: 62, A: 69, E: 76}`);
+    every value an int. Ordered low->high internally.
+  - `max_position` -- non-negative int: the semitone shift up a string (the highest position).
+  - `finger_reach` -- non-empty list of non-negative int offsets that MUST include `0` (the
+    open / base finger), e.g. `[0, 2, 3, 5]`.
+  - `max_gap` -- int `>= 1`: the string-index gap two stopped notes may span.
+  - `combinable` -- optional list of `[stringA, stringB]` pairs (default `[]`); each names two
+    distinct strings present in `strings` -- the adjacent strings a multi-stop may bow together.

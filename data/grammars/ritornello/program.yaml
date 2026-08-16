@@ -1,5 +1,5 @@
 # The ritornello form program (bwv1054_genre.md S2), loaded by
-# src/ritornello/program_loader.py and cross-validated at load: every entry's
+# src/grammar/program_loader.py and cross-validated at load: every entry's
 # kind must resolve -- for every reachable substitution -- to a skeleton
 # recipe (skeletons.yaml) AND a bar program (bar_programs.yaml) of the same
 # kind. Segment bar counts DERIVE from the composed skeleton's span sum; there

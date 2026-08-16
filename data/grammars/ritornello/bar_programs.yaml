@@ -1,5 +1,5 @@
 # Per-recipe figure scripts, one per skeleton recipe (skeletons.yaml), loaded
-# by src/ritornello/bar_interpreter.py. A step is a figure name or
+# by src/grammar/bar_interpreter.py. A step is a figure name or
 # {figure: {arg: value}}; the interpreter walks a bar cursor and each figure
 # consumes its span (1 bar for most; cascade its `bars` arg; gate 2 bars).
 # Arg values are literals, $<field> (a SegmentParams field), or $index (the

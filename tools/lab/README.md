@@ -165,6 +165,6 @@ Tests: `python -m pytest tools/lab/lab_core_test.py tools/lab/yaml_editor_test.p
 - Only YAML-backed knobs are twiddleable. Hardcoded Python constants
   (sg_constants objective weights etc.) need migrating to data files
   first — tracked as a post-v1.2 work item.
-- `rewards.yaml`, `soft_constraints.yaml`, `hard_constraints.yaml`,
-  and `treatments.yaml` under `data/` are NOT read by the current
-  pipeline (POC legacy) and are deliberately absent from the manifest.
+- `rewards.yaml`, `soft_constraints.yaml`, and `hard_constraints.yaml`
+  under `data/` are NOT read by the current pipeline (POC legacy) and
+  are deliberately absent from the manifest.

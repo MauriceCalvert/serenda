@@ -1,5 +1,5 @@
 # Harmonic skeletons for the ritornello segment kinds (bwv1054_genre.md S2),
-# loaded by src/ritornello/skeleton_composer.py.
+# loaded by src/grammar/skeleton_lang.py.
 #
 # FRAGMENTS are named chord-row lists [degree, quality, span] in the
 # segment's OWN local key: degree = 1-based natural-scale root degree, quality

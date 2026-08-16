@@ -1,0 +1,55 @@
+# humanisation
+
+The **humanisation data root**: everything the performance pass (`src/humanisation/`) reads to
+turn the deterministic engraved score into a played performance -- metric accent, expressive
+timing and dynamics, articulation, and the render-engine dialect. The engraved music is
+deterministic (A005); this whole tree governs only the sanctioned performance pass on top of it
+(2026-06-22 ruling).
+
+This folder holds ONE file directly -- `metric_weights.yaml` -- plus four subfolders. Read the
+subfolder's own `_readme.md` for its schema.
+
+## metric_weights.yaml
+
+**The per-metre metric hierarchy** (Lerdahl & Jackendoff well-formedness): how strong each
+position in the bar is, so the performance pass can lean on strong beats and lift weak ones.
+Loaded once by `src/humanisation/analysis_metric.py` (`_load_metric_weights`); a missing file
+yields an empty table and every note falls back to `HUMANISATION_DEFAULT_METRIC_WEIGHT`.
+
+Top level is a mapping keyed by metre STRING (`"4/4"`, `"3/4"`, `"2/4"`, `"6/8"`, `"3/8"`,
+`"12/8"`, `"2/2"`). A metre absent from the table gives every note the default weight. Each metre
+value is a mapping:
+
+- `bar_duration` -- the bar length in whole-note units (`1.0` for 4/4, `0.75` for 3/4). Present
+  for reference / documentation; **not read** by `analysis_metric.py`, which is handed the bar
+  length externally (`bar_whole`). Grep confirms no live consumer.
+- `beats` -- **the load-bearing map.** `{position: weight}`, where `position` is the onset offset
+  from the bar line in whole-note units (`0.0` = downbeat, `0.25` = the second quarter of a 4/4
+  bar, `0.5` = the mid-bar) and `weight` is `0.0`..`1.0` (`1.0` = strongest, `0.0` = weakest). A
+  note whose bar position matches a key (within `HUMANISATION_GRID_EPSILON`) takes that weight.
+- `subdivisions` -- `{grid: weight}`: the fallback weight for notes that land on a finer grid than
+  any named beat (`0.125` = eighth, `0.0625` = sixteenth, `0.03125` = thirty-second). A note not
+  on a named beat but ON a subdivision grid takes that grid's weight; off every grid -> the
+  default.
+
+## Subfolders
+
+- `instruments/` -- **per-instrument humanisation PHYSICAL profile.** One file per instrument
+  (same stems as `data/instruments/`), giving that instrument's expressive timing offsets and
+  dynamic window (velocity range, contour, phrase envelope) and which humanisation models it
+  enables. This is the performance FEEL of the player, distinct from `data/instruments/` (its
+  physical playability compass) and from `mix/` (its render sound).
+- `mix/` -- **per-instrument RENDER-mix settings.** One file per instrument: how a note is
+  actually voiced at render time -- played-length fill (legato/staccato), attack velocity boosts,
+  the keyswitch layout. The articulation character, as opposed to the timing/dynamics of
+  `instruments/`.
+- `styles/` -- **shared humanisation STYLE profiles** (`baroque`, `cantabile`): the manners a
+  whole performance takes on (rubato shape, notes inegales, metric articulation), merged OVER the
+  instrument profile (style wins on a shared key).
+- `targets/` -- **per render-engine calibration** (`vpo`, `gm_soundfont`, ...): how the abstract
+  performance curve is emitted as MIDI for one synth -- velocity vs CC dynamics, keyswitch vs
+  duration articulation, vibrato/pedal CC, chord roll.
+
+`instruments/` + `styles/` are merged into one `HumanisationProfile` by
+`src/humanisation/profile.py` (`load_profile(instrument, style)`); `mix/` is loaded by
+`src/mix/instrument_mix.py`; `targets/` by `src/humanisation/target_loader.py`.

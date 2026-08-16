@@ -1,0 +1,90 @@
+# consorts
+
+One **consort** per file: `<name>.yaml` binds a genre's voices to real instruments and to their
+render treatment -- which player sounds each voice, how it is seated in the mix (pan, reverb
+depth, static level), and the dynamic lead/duck balance between voices. A genre names one with
+`consort: <stem>` (`data/genres/`), and it supersedes the flat `instrumentation:` list.
+
+The loader (`src/mix/consort_loader.py`, `load_consort`) SPLITS the file into two objects that
+share no data -- the machine-enforced A005 boundary (render fields can never reach the planner):
+
+- the planner-facing `ConsortBinding` -- just `instruments[i]` per voice, feeding the compass
+  clamp exactly as `instrumentation:` does (byte-identical engraving). `brief_resolver_instrument.py`
+  reads this via `load_consort_binding`.
+- the render-facing `ConsortMix` -- the per-voice profiles / mixes / pans / sends / level seats
+  and the balance, consumed by `reaper_render` and the mix resolver.
+
+Dataclasses and validation: `src/mix/consort_descriptor.py` (`build_consort`, `ConsortVoice`,
+`Consort`) and `src/mix/consort_balance.py` (`Balance`, `LeadTreatment`, `DuckTreatment`). Each
+voice's `instrument` / `profile` / `mix` stem MUST resolve to a file in `data/instruments/`,
+`data/humanisation/instruments/`, and `data/humanisation/mix/` respectively, or the load throws
+naming the path (`validate_consort_libraries`). The voice COUNT must equal the selected genre's
+`voice_count`, and the indices must be exactly `0..N-1` in order (a gap or duplicate throws).
+
+A keyboard consort (`harpsichord`, `organ`, `piano`) binds the SAME instrument to every voice --
+one polyphonic player, both hands, sitting centre. A duo/consort (`violin_cello`, `florence`)
+binds one instrument per voice, each in its own compass and pan.
+
+## Top-level keys
+
+- `voices` -- **required.** A non-empty list, one entry per sounding voice. Index-ordered top to
+  bottom.
+- `balance` -- optional mapping (defaults applied when absent): the dynamic lead/duck treatment
+  shared by all voices.
+
+## voices[] -- per-voice binding
+
+Each entry is a mapping (`ConsortVoice`). The first four keys are **required**; the seats are
+optional with unity defaults.
+
+- `index` -- **required.** 0-based voice slot, top to bottom (`>= 0`). Entries are sorted by
+  index; the set must be exactly `0..N-1`.
+- `instrument` -- **required.** A `data/instruments/` stem: the COMPOSE instrument whose compass
+  clamps this voice. The only field the planner sees.
+- `profile` -- **required.** A `data/humanisation/instruments/` stem: the timing/velocity
+  humanisation physical profile for this voice. (Today humanisation is single-profile-per-piece,
+  so both voices often name the same stem; per-voice profiles are the pending enabler.)
+- `mix` -- **required.** A `data/humanisation/mix/` stem: the render-mix articulation character
+  for this voice at the FLAC render.
+- `pan` -- optional float in `[-1.0, 1.0]`, default `0.0`: lateral seat (negative = left).
+- `send` -- optional float in `[0.0, 1.0]`, default `0.0`: depth into the shared convolution
+  reverb room (higher = further back / wetter). Ear-tuned per instrument.
+- `level_db` -- optional float, default `0.0` (unity), clamped to `[DUCK_DB_MIN, LEAD_DB_MAX]`:
+  the voice's STATIC loudness seat, applied at the render edge as the track VOLPAN volume
+  (render_mix S5.3). It is a seat like pan/send, NOT the dynamic balance ride below -- the two
+  compose multiplicatively (a seated voice that is also ducked lands at seat + duck dB). It exists
+  because some instruments have no touch dynamic (the Sforzando harpsichord ignores note
+  velocity), so a track gain is the only way to seat one hand gentler.
+
+## balance -- the dynamic lead/duck (`Balance`)
+
+The whole block is optional; each field defaults. In any span the foreground voice is the LEAD
+and every other voice is DUCKED (attenuated to make room), with a `ramp_ms` handoff between them.
+
+- `ramp_ms` -- float in `[0.0, MAX_RAMP_MS]`, default `0.0`: the lead<->duck level-handoff ramp
+  (render_mix S4.3). Consorts use `120.0`.
+
+### balance.lead (`LeadTreatment`)
+
+- `level_db` -- float in `[0.0, LEAD_DB_MAX]`, default `0.0`: where the leading voice sits (a
+  small lift is allowed; it plays its instrument's articulation at face value).
+
+### balance.duck (`DuckTreatment`)
+
+The three attenuators are disentangled (the ownership rule, S4.4): `level_db` owns the whole
+loudness relief, `velocity_trim` is attack-bite only, and the dynamic CC shape is never touched.
+
+- `level_db` -- float in `[DUCK_DB_MIN, 0.0]`, default `0.0`: how far a ducked voice is pulled
+  DOWN (a positive value is rejected -- pushing up is the lead's job). Consorts use `-5.0`.
+- `velocity_trim` -- int in `[0, MAX_TRIM]`, default `0`: velocity subtracted from a ducked
+  note's attack (softens the onset bite only).
+- `default_fill` -- optional fill as a number or `"p/q"` string (parsed to an EXACT Fraction,
+  `> 0`, `<= MAX_FILL`): the played-length fill a ducked note takes when its label is not in the
+  `articulation` override. REPLACES the instrument mix's own default for ducked notes (the duck
+  cushions). `1.0` = release exactly as the next note sounds; `> 1` overlaps to trigger a
+  sustained library's legato glide (meaningless on a plucked harpsichord -- see the header
+  comments). Absent -> the instrument's own `default_fill`.
+- `articulation` -- optional map `{label: {fill, velocity_boost}}` (same shape as an instrument
+  mix's `articulation`): per-label fill overrides for ducked notes. Each label is validated
+  against the legal `ARTICULATION_LABELS` set (A003 drift guard). Typically just
+  `staccato: {fill: ...}` to soften the ducked detach.

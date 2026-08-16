@@ -1,0 +1,112 @@
+# genres
+
+One **genre preset** per file: `<genre>.yaml` is the point in the Occasion / Form / Idiom
+space that `--genre <name>` selects (`genre_taxonomy.md` S3). The file is loaded by
+`brief/brief_resolver_genre.py`, then every key in the brief (the `--` flags) is overlaid on
+top, so a genre value is a *default the brief may override*. The result is validated and frozen
+into the `ResolvedBrief` that drives the whole pipeline.
+
+The **Form** (`form:`) chooses the composition model, and the model decides which keys are live:
+the imitative Form reads the subject/answer geometry, the periodic and device_schedule Forms
+supply inert defaults for those same keys. A key the active Form ignores is still parsed, so it
+may be left at its neutral value or dropped.
+
+## The keys
+
+### Identity (the taxonomy triple)
+
+- `name` — the genre's own name. Free text; echoed into the header.
+- `occasion` — the social/functional occasion (`minuet`, `invention`, `prelude`, `canon`, …).
+  Defaults to the genre stem when absent.
+- `form` — **the composition model**, one of the registered set (`imitative`, `periodic`,
+  `device_schedule`, `canon`, `prelude_arch`). Selects which model composes the body and which
+  knobs below are live. Defaults to `imitative`. The retired spelling `composition_model:` is a
+  hard error naming the fix.
+- `idiom` — the surface idiom (`chordal`, `dialogue`, …). Optional; may be `None`. The schedule
+  Forms (`device_schedule`, `prelude_arch`) admit **no** idiom (#0306) — they stamp the figure
+  family per span themselves. Membership of `CONTINUOUS_FLOW_IDIOMS` is the default source for
+  `continuous_flow` (below).
+
+### Core structure (required, validated)
+
+- `metre` — `[numerator, denominator]`, two ints; denominator in `{2, 4, 8}`. A numerator of 1
+  is an anacrusis marker, never a metre.
+- `voice_count` — `2`, `3`, or `4`. The imitative planners self-limit to `{2, 3}`; only the
+  bar-emergent Forms reach 4.
+- `harmonic_rhythm` — one of `bar`, `half_bar`, `beat`: how often the harmony may change.
+- `scope` — one of `short`, `medium`, `extended`: the length band (truncates the key journey).
+- `opening_octave` — the octave the opening material is seated in. Optional, default `4`.
+
+### Performance (the sound of the realisation)
+
+- `default_affect` — **required.** The named affect (`Freude`, `Klage`, `Zaertlichkeit`, …,
+  from `data/rhetoric/affects/`) that sets mode brightness and, unless `tempo:` pins it, the
+  tempo character. A `--affect` brief flag overrides it.
+- `tempo` — explicit playback BPM (crotchet pulse). Optional and **sovereign** when present — a
+  dance carries its notated speed. Absent, the BPM descends from the affect's tempo term × metre
+  × grain.
+- `humanisation_intensity` — expressive intensity in `[0, 1]` (0 = mechanical, ~1 = blatant).
+  Optional; the one performance knob.
+- `consort` — a `data/consorts/<name>` stem that binds the voices to instruments (supersedes
+  `instrumentation`). Optional; absent leaves the keyboard default. A keyboard consort (one
+  polyphonic instrument, both hands) is not a single-line voice.
+
+### Device-schedule Form (`form: device_schedule` / `prelude_arch`)
+
+- `realizer` — which engine composes the body. `vm` is the one figure engine; default `legacy`.
+  Declaring it also arms the unmined-genre refusal at brief resolution (#0292).
+- `schedule_type` — the corpus slice whose mined grammar and cell vocabulary the schedule walks
+  (`preludes`, `motion_preludes`, `inventions`). Default `""`.
+- `cell_source` — where the invariant cell comes from: `mined` (drawn per seed from the slice's
+  mined cell vocabulary) or `subject_generator` (the kopfmotiv search). Default `subject_generator`.
+- `cell_kind` — `figure` (a bar-dividing tiled statement) or `subject` (a fugal head). Default
+  `subject`.
+- `continuous_flow` — `true` inserts **no** interior cadence (a running surface spins straight
+  through every key arrival; only the final PAC closes hard). Optional; defaults from whether
+  `idiom` is a continuous-flow idiom.
+
+### Imitative Form (`form: imitative`) — the subject/answer geometry
+
+All required by the imitative model; the other Forms supply inert defaults, so a non-imitative
+genre may omit them.
+
+- `subject_length_bars` — length of the generated subject, a positive integer of bars.
+- `inversion_distances` — list of inversion steps (values in the valid step set); length must be
+  `voice_count - 1`.
+- `stretto` — `none`, `optional`, `expected`, or `required`.
+- `opening_degree` — the subject's opening scale degree, `1` or `5`.
+- `codetta` — `none`, `optional`, or `required` (a linking codetta between entries).
+- `archetype_bias` — non-empty list of subject archetypes (`scalar`, `sequence`, `triadic`,
+  `compound`, …); the seed draws one unless `--archetype` pins it.
+- `answer_interval` — the answer's transposition in semitones (default `5`); `5` gives a real
+  tonic→dominant exposition pair, otherwise a tonic→tonic pair.
+- `exordium` — the exposition recipe stem in `data/exordia/` (default `standard_exposition`).
+  Never loaded on a Form that opens cold.
+- `anacrusis` — the entrance-breath upbeat as a fraction (e.g. `1/8`); `0` = downbeat entrances.
+  Clamped to at most one beat.
+- `subject_modulates` — `true` builds a reversed answer key-path. Default `false`.
+
+### Key journey
+
+- `development_journey_major` / `development_journey_minor` — the development route as a list of
+  scale-degree labels (`[V, vi, ii]` / `[III, v, iv]`), read per mode. The resolver frames it
+  with the exposition and closing tonic. On a single-key Form (canon, prelude_arch) these are
+  inert — the Form's `journey_labels` returns the tonic alone — but are still stated because the
+  resolver reads them for every genre. A `--key_journey` brief flag overrides.
+
+### Canon Form (`form: canon`) — the lock
+
+- `canon` — the mapping `{distance_bars, interval_semitones}` that *is* the canon:
+  `comes(t) == dux(t - distance_bars) + interval_semitones`. `distance_bars` must equal the
+  length of `ground`; `interval_semitones` must be a whole number of octaves.
+- `ground` — the harmonic ground, one root degree per bar (`[1, 4, 5, 1]`), repeated. Its length
+  sets the canon distance; it ends on the tonic.
+
+## Also recognised
+
+The resolver accepts, but the eight current presets do not use: `harmonic_shape`,
+`figure_trading`, `lead_strategy`, `grammar`, `instrumentation`, `bass_idiom`, `bass_drone`,
+`da_capo`, `tempo_term`, `base_subdivision`, `title`, and the `schedule_*` fine-tuning knobs.
+Add one only with a source-checked reason; every value is validated against a closed set or a
+registry, and an unknown value fails at resolve time (while the operator is reading the genre
+file), not eleven phases later.

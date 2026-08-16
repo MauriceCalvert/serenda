@@ -1,0 +1,68 @@
+# taxonomy
+
+**The genre-taxonomy matrices.** Two files: `legality.yaml` is the Occasion x Form x Idiom
+legality matrix the brief layer resolves a genre triple against; `suites.yaml` is the
+movement sequence for each assembly occasion (suite / partita). Both are DATA, never an `if`
+chain — adding an occasion, idiom or suite ordering stays a YAML edit (genre_pluralism.md
+S8). Terms (genre_taxonomy.md S2): **Form** = the composition-model spine-grammar (the
+registered set); **Idiom** = the surface manner (closed vocabulary `VALID_IDIOMS`).
+
+## legality.yaml
+
+Loaded and defensively validated by **`brief/legality_matrix.py`** (`load_legality` ->
+`Legality`); queried by **`brief/vector_resolver.py`** to (a) infer an omitted Form from the
+occasion's default, (b) reject an occasion x Form pair outside the matrix, and (c) seed-draw
+or validate the Idiom against the Form's legal set. Two top-level mappings, both required
+non-empty.
+
+### `forms:` — Form -> the idioms it legally admits
+
+- Each key is a Form name; its one field is **`legal_idioms`**, a list of idiom names. Every
+  name must be in `VALID_IDIOMS` or `_validate_matrix` throws. An **empty list is a valid
+  answer**, not a missing entry: `device_schedule` and `prelude_arch` own their surface below
+  the axis and admit no idiom choice (#0306); `assembly` is a container and carries none.
+  Current Forms: `imitative`, `canon`, `periodic`, `ritornello`, `device_schedule`,
+  `prelude_arch`, `assembly`.
+
+### `occasions:` — occasion -> group, Forms, defaults
+
+Each key is an occasion; its value is a mapping. `legality_matrix.Legality` exposes exactly
+these fields:
+
+- `group` — the occasion group; must be in `VALID_OCCASION_GROUPS` (`free`, `imitative`,
+  `dance`, `song`, `assembly`). Validated.
+- `default_form` — the Form chosen when the brief names none. **Must appear in this
+  occasion's `legal_forms`** or validation throws.
+- `legal_forms` — non-empty list of the Forms the occasion may take. Required.
+- `default_idiom` — optional. When present it pins the occasion's characteristic surface and
+  must be in `VALID_IDIOMS`; absent, the resolver seed-draws from the Form's legal set (and
+  `Legality.default_idiom` returns `None`).
+- `preset` — optional. Names the `data/genres/<preset>.yaml` that supplies performance
+  defaults; **defaults to the occasion name** (`Legality.preset` uses `.get(..., occasion)`).
+- `charter_blocked` — optional bool (only `sinfonia` sets it). NOT read by the resolver;
+  consumed by the sample-generation tooling (`tools/genresamples*.py`) to skip an occasion
+  the genre-pluralism charter blocks from batch sampling.
+
+Any other key on an occasion (none today) is parsed but unread. An occasion may sit in the
+matrix before its Form is reachable in code; placement and reachability are separate facts
+(vm_migration.md S5.6).
+
+## suites.yaml
+
+The movement sequence for each **assembly** occasion. Loaded by
+**`assembly/suite_composer.py`** (`_SUITES_PATH`), which reads the list for the occasion and
+composes each movement genre in turn in a shared home key. It sits ABOVE the Form axis — no
+composition_model of its own.
+
+- Top-level **`suites:`** maps an occasion name to its value. A value is **either**:
+  - a bare **list of genre-preset names** (`suite: [allemande, courante, sarabande,
+    minuet]`) — each names a `data/genres/<movement>.yaml`; or
+  - a **mapping** `{consort, movements}` — `consort` binds one `data/consorts/<name>` across
+    the whole set, and `movements` is a list of per-movement mappings `{genre, ...overrides}`
+    where any extra key (`tempo`, `harmonic_rhythm`, `seed`, ...) is a per-movement brief
+    override applied without editing the shared preset. `florence` is the current mapping
+    example (alto recorder + bass viol, per-movement tempi, `seed: 5` pinned on the gigue so
+    it does not collide with the same-metre sicilienne).
+
+Current entries: `suite`, `partita`, `florence`. Each occasion listed here must be an
+`assembly`-group occasion in `legality.yaml`.
