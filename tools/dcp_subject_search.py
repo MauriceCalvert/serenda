@@ -61,6 +61,7 @@ for _var in _BLAS_THREAD_VARS:
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
+from subject_generator.subject_dcp_campaign import load_frame_configs, run_campaign
 from subject_generator.subject_dcp_run import run_search
 
 _DEFAULT_OUT: Path = _ROOT / "output" / "subjects_dcp"
@@ -84,6 +85,12 @@ def _parse_metre(text: str) -> tuple[int, int]:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Exhaustive DCP 8/10/12 (OR) subject search")
+    parser.add_argument("--configs", type=Path, default=None,
+                        help="YAML list of frame configs {bars, harmonic_rhythm, "
+                             "metre, mode} for an overnight multi-frame campaign; "
+                             "each frame runs exhaustively into its own "
+                             "<metre>_<bars>bar_<hr> subfolder of --out. Overrides "
+                             "the single-frame flags below.")
     parser.add_argument("--length-bars", type=int, default=2,
                         help="Subject length in bars (default: 2)")
     parser.add_argument("--metre", type=_parse_metre, default=(4, 4),
@@ -120,6 +127,13 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = _build_parser().parse_args()
+    if args.configs is not None:
+        run_campaign(
+            configs=load_frame_configs(args.configs), out=args.out, n=args.n,
+            tempo=args.tempo, workers=args.workers, log_file=args.log_file,
+            max_units=args.max_units, manifest_limit=args.manifest_limit,
+        )
+        return
     run_search(
         mode=args.mode, length_bars=args.length_bars, metre=args.metre,
         harmonic_rhythm=args.harmonic_rhythm, seeds=args.seeds,

@@ -17,12 +17,9 @@ from subject_generator.subject_dcp_pool import (
     search_one,
     set_solve_parallelism,
 )
+from subject_generator.subject_dcp_output import write_top_n
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
-from subject_generator.subject_dcp_stats import prepend_dcp_summary
-from subject_generator.subject_writer_midi import write_mid, write_note
-from subject_generator.subject_writer_stats import write_stats
-from subject_generator.subject_writer_yaml import write_yaml
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 
@@ -73,55 +70,19 @@ def _build_units(
     return seeds, unit_args, enumerated
 
 
-def _write_survivor(
-    *, result: DcpSubjectResult, stem: str, out: Path, tempo: int,
-) -> None:
-    """The subject_writer output family for one survivor."""
-    write_mid(pair=result.pair, brief=result.brief,
-              path=out / f"{stem}.mid", tempo_bpm=tempo)
-    write_note(pair=result.pair, brief=result.brief, path=out / f"{stem}.note")
-    assert result.pair.cell_tables is not None, (
-        "cascade output always carries cell tables; a pair without them "
-        "did not come from _try_candidate"
-    )
-    write_yaml(pair=result.pair, brief=result.brief,
-               tables=result.pair.cell_tables, path=out / f"{stem}.yaml")
-    stats_path: Path = out / f"{stem}.stats.txt"
-    write_stats(pair=result.pair, brief=result.brief,
-                tables=result.pair.cell_tables, path=stats_path)
-    # Lead the .stats.txt with the DCP verdict (octave/tenth/twelfth) and the
-    # valid strettos -- the catalogue's actual subject-level result.
-    prepend_dcp_summary(result=result, stats_path=stats_path)
-
-
-def _write_top_n(
-    *, ranked: list[DcpSubjectResult], n: int, out: Path, tempo: int,
-) -> list[str]:
-    """Write demo files for the top-*n* ranked survivors PLUS every prize
-    (all-three AND stretto) regardless of rank -- the rarest find is never left
-    unrendered. Return the stem per survivor ("" for those neither in the top-n
-    nor a prize). Prizes get a `prize_` stem so their files stand out."""
-    stems: list[str] = []
-    for i, result in enumerate(ranked):
-        if i >= n and not result.is_prize:
-            stems.append("")
-            continue
-        prefix: str = "prize" if result.is_prize else "dcp"
-        stem: str = f"{prefix}_{result.pair.home_key}_{result.seed}_{i:02d}"
-        _write_survivor(result=result, stem=stem, out=out, tempo=tempo)
-        stems.append(stem)
-    return stems
-
-
 def run_search(
     *, mode: str, length_bars: int, metre: tuple[int, int],
     harmonic_rhythm: str, seeds: int, seed_base: int,
     n: int, tempo: int, out: Path, workers: int, log_file: Path | None,
     skeletons: bool, max_units: int, manifest_limit: int,
+    setup_logging: bool = True,
 ) -> None:
     """Run the whole sweep: build units, stream the pool with incremental
-    manifest writes, then write the top-N demos and the final manifest."""
-    configure_logging(log_file=log_file)
+    manifest writes, then write the top-N demos and the final manifest.
+    *setup_logging* is False when a campaign has already configured logging (so
+    the per-config runs do not stack duplicate handlers)."""
+    if setup_logging:
+        configure_logging(log_file=log_file)
     unit_seeds, unit_args, enumerated = _build_units(
         skeletons=skeletons, mode=mode, length_bars=length_bars,
         metre=metre, harmonic_rhythm=harmonic_rhythm,
@@ -144,7 +105,7 @@ def run_search(
         seeds=unit_seeds, unit_args=unit_args, task=task,
         workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
     )
-    stems: list[str] = _write_top_n(ranked=ranked, n=n, out=out, tempo=tempo)
+    stems: list[str] = write_top_n(ranked=ranked, n=n, out=out, tempo=tempo)
     write_dcp_manifest(
         results=ranked, stems=stems, seeds=unit_seeds,
         pairs_collected=pairs_collected, path=manifest_path,

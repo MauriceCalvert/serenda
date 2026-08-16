@@ -1,0 +1,20 @@
+# DCP catalogue campaign frames -- tools/dcp_subject_search.py --configs tools/dcp_frames.yaml
+#
+# Each frame runs an EXHAUSTIVE skeleton sweep into its own subfolder of --out:
+#   output/subjects_dcp/<metre>_<bars>bar_<harmonic_rhythm>/
+# 4/4 only for now (operator ruling 2026-08-16). ~121 units total, about one
+# night at --workers 6.
+#
+# harmonic_rhythm sets chord-slots/bar (bar=1, half_bar=2, beat=metre numerator),
+# which with bars sets the skeleton count -- keep beat to short subjects.
+#
+# NOTE: 1-bar subjects are NOT viable in the current engine -- a 1-bar subject's
+# head zone comes out to exactly 1/3 of a bar, which is off the 1/16 grid, so no
+# rhythm template fits (fails for EVERY archetype). Needs head-zone-sizing work
+# before a 1-bar frame can be added.
+
+- {bars: 2, harmonic_rhythm: half_bar, metre: [4, 4], mode: both}   # ~14 units  -- the sweet spot
+- {bars: 3, harmonic_rhythm: half_bar, metre: [4, 4], mode: both}   # ~107 units -- longer subjects, lower yield
+
+# Kept for later (multi-day):
+# - {bars: 2, harmonic_rhythm: beat,   metre: [4, 4], mode: both}   # ~779 units

@@ -36,6 +36,10 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # here in certification order).
 DCP_DISTANCES: tuple[int, ...] = (7, 9, 11)
 
+# The engine counts inversion distance in diatonic STEPS (7/9/11); catalogue and
+# manifest report the INTERVAL NAME (8/10/12, = steps + 1 counted inclusively).
+INTERVAL_NUMBER: dict[int, int] = {7: 8, 9: 10, 11: 12}
+
 # Realisation anchors for the synthetic derivative (subject lower, CS lifted
 # above it by exchange_shift). One octave apart like the pair gate, but seated
 # LOW (subject octave 3, CS octave 2) so that CS -- lifted by up to ~2.5

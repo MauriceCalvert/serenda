@@ -1,0 +1,87 @@
+"""Multi-frame campaign for the DCP subject sweep (tools/dcp_subject_search.py).
+
+An overnight campaign runs one exhaustive skeleton sweep per FRAME -- a
+{bars, harmonic_rhythm, metre, mode} config -- each into its own metre/bars
+subfolder so the frames never collide. Split from subject_dcp_run under M008;
+the single-frame sweep (run_search) lives there.
+"""
+import logging
+from pathlib import Path
+
+from subject_generator.subject_dcp_pool import configure_logging
+from subject_generator.subject_dcp_run import run_search
+
+_logger: logging.Logger = logging.getLogger("dcp_subject_search")
+
+# A config's default mode when the frame does not name one.
+_DEFAULT_MODE: str = "both"
+_VALID_HR: frozenset[str] = frozenset({"bar", "half_bar", "beat"})
+_VALID_MODE: frozenset[str] = frozenset({"major", "minor", "both"})
+
+
+def load_frame_configs(path: Path) -> list[dict]:
+    """Load and validate a campaign frame list: a YAML sequence of mappings, each
+    with `bars`, `harmonic_rhythm`, `metre` and an optional `mode`. Throws with
+    the offending frame in the message on any malformed entry -- external data is
+    faulty until proven otherwise (L001 not needed: no try/except)."""
+    import yaml
+    with path.open(encoding="utf-8") as fh:
+        data: object = yaml.safe_load(fh)
+    assert isinstance(data, list) and data, (
+        f"{path} must be a non-empty YAML list of frame configs"
+    )
+    for i, cfg in enumerate(data):
+        assert isinstance(cfg, dict), f"frame {i} in {path} is not a mapping: {cfg!r}"
+        assert isinstance(cfg.get("bars"), int) and cfg["bars"] > 0, (
+            f"frame {i}: `bars` must be a positive int, got {cfg.get('bars')!r}"
+        )
+        assert cfg.get("harmonic_rhythm") in _VALID_HR, (
+            f"frame {i}: `harmonic_rhythm` must be in {sorted(_VALID_HR)}, "
+            f"got {cfg.get('harmonic_rhythm')!r}"
+        )
+        metre = cfg.get("metre")
+        assert (isinstance(metre, list) and len(metre) == 2
+                and all(isinstance(x, int) and x > 0 for x in metre)), (
+            f"frame {i}: `metre` must be [num, den] positive ints, got {metre!r}"
+        )
+        assert cfg.get("mode", _DEFAULT_MODE) in _VALID_MODE, (
+            f"frame {i}: `mode` must be in {sorted(_VALID_MODE)}, "
+            f"got {cfg.get('mode')!r}"
+        )
+    return data
+
+
+def frame_dirname(*, metre: tuple[int, int], bars: int, harmonic_rhythm: str) -> str:
+    """The per-frame output subfolder name, e.g. '4-4_2bar_half_bar'. Encodes the
+    metre and bar-length so a multi-frame campaign never collides."""
+    return f"{metre[0]}-{metre[1]}_{bars}bar_{harmonic_rhythm}"
+
+
+def run_campaign(
+    *, configs: list[dict], out: Path, n: int, tempo: int, workers: int,
+    log_file: Path | None, max_units: int, manifest_limit: int,
+) -> None:
+    """Run one exhaustive skeleton sweep per frame config, each into its own
+    metre/bars subfolder of *out*. A frame config is a mapping with `bars`,
+    `harmonic_rhythm`, `metre` and (optional) `mode`. Logging is configured once
+    so the shared --log-file records the whole overnight campaign."""
+    assert configs, "run_campaign needs at least one frame config"
+    configure_logging(log_file=log_file)
+    for i, cfg in enumerate(configs, start=1):
+        metre: tuple[int, int] = tuple(cfg["metre"])
+        bars: int = int(cfg["bars"])
+        harmonic_rhythm: str = str(cfg["harmonic_rhythm"])
+        mode: str = str(cfg.get("mode", _DEFAULT_MODE))
+        sub: Path = out / frame_dirname(
+            metre=metre, bars=bars, harmonic_rhythm=harmonic_rhythm,
+        )
+        _logger.info("=== CAMPAIGN frame %d/%d: %s ===", i, len(configs), sub.name)
+        run_search(
+            mode=mode, length_bars=bars, metre=metre,
+            harmonic_rhythm=harmonic_rhythm, seeds=0, seed_base=0,
+            n=n, tempo=tempo, out=sub, workers=workers, log_file=log_file,
+            skeletons=True, max_units=max_units, manifest_limit=manifest_limit,
+            setup_logging=False,
+        )
+    _logger.info("=== CAMPAIGN complete: %d frame(s) under %s ===",
+                 len(configs), out)

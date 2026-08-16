@@ -8,21 +8,17 @@ style of subject_writer_yaml.
 """
 from fractions import Fraction
 
+from subject_generator.subject_dcp_certify import INTERVAL_NUMBER
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
 # Decimal places for overlap / quality / richness figures in the manifest --
 # two-place human-readable, matching subject_writer_yaml's quality precision.
 _MANIFEST_PRECISION: int = 2
 
-# The engine counts inversion distance in diatonic STEPS (octave = 7, tenth = 9,
-# twelfth = 11 -- VALID_INVERSION_STEPS); the manifest reports the INTERVAL NAME
-# (8/10/12, = steps + 1 counted inclusively) the operator and the .stats.txt use.
-_INTERVAL_NUMBER: dict[int, int] = {7: 8, 9: 10, 11: 12}
-
 
 def _interval_numbers(certified: tuple[int, ...]) -> list[int]:
     """Certified diatonic-step distances as their interval names (8/10/12)."""
-    return [_INTERVAL_NUMBER[d] for d in certified]
+    return [INTERVAL_NUMBER[d] for d in certified]
 
 
 def _emit_inversion_shifts(*, lines: list[str], result: DcpSubjectResult) -> None:
@@ -38,7 +34,7 @@ def _emit_inversion_shifts(*, lines: list[str], result: DcpSubjectResult) -> Non
         return
     _w("    inversion_shifts:")
     for d in certified:
-        _w(f"      - {{distance: {_INTERVAL_NUMBER[d]}, "
+        _w(f"      - {{distance: {INTERVAL_NUMBER[d]}, "
            f"diatonic_shift: {cert.shift_at(d)}}}")
 
 
