@@ -12,6 +12,7 @@ from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
+from subject_generator.subject_dcp_progress import ProgressMeter
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import (
     DcpSubjectResult,
@@ -151,6 +152,8 @@ def run_pool(
     accumulated: list[DcpSubjectResult] = []
     pairs_collected: int = 0
     total: int = len(seeds)
+    meter: ProgressMeter = ProgressMeter(total=total, desc="DCP sweep")
+    milestone: int = max(1, total // 20)   # ~5% steps for the detached --log-file view
     # RECYCLE each worker after every unit (max_tasks_per_child=1): keep_all
     # gives each unit a heavy footprint (hundreds of pairs + cell tables) that
     # Python does not return to the OS, so a PERSISTENT worker's RSS climbs unit
@@ -174,9 +177,16 @@ def run_pool(
             ranked: list[DcpSubjectResult] = rank_results(results=accumulated)
             rewrite_manifest(ranked, pairs_collected)
             tenth, twelfth, stretto = capability_counts(ranked)
-            _logger.info(
-                "progress: %d/%d units done, %d invertible "
-                "(%d @tenth, %d @twelfth, %d stretto)",
-                done, total, len(ranked), tenth, twelfth, stretto,
+            meter.update(
+                postfix=f"inv={len(ranked)} 10th={tenth} 12th={twelfth} str={stretto}",
             )
+            # On a TTY the bar is the meter; detached, log a milestone every ~5% so a
+            # watched --log-file still shows progress without one line per unit.
+            if not meter.on and (done % milestone == 0 or done == total):
+                _logger.info(
+                    "progress: %d/%d units done, %d invertible "
+                    "(%d @tenth, %d @twelfth, %d stretto)",
+                    done, total, len(ranked), tenth, twelfth, stretto,
+                )
+    meter.close()
     return pairs_collected, rank_results(results=accumulated)
