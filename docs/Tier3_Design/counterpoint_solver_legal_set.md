@@ -388,3 +388,58 @@ of the two separable halves, not the plan.
 
 All phases hold the invariant that the feasible set only ever grows toward the subject-legal set
 (deletions) or shrinks toward it (added laws / a tighter mode) — never past it.
+
+---
+
+## 10. Build status (2026-08-17)
+
+The fresh package `src/counterpoint/` is built and green against the §6 conformance suite
+(`tests/counterpoint/`, 16 checks). Every module is copy-and-adapt with **no import from
+`src/subject_generator`**, ≤80 SLOC (M008), assert-based (L001-clean).
+
+**Landed and verified:**
+
+- **The fixed-cell-grid two-voice model (§5).** `model_grid` builds per voice per cell
+  `attack`/`pos`/`midi`, sustain propagation, and the corpus-grounded gap cap. `spelling` does
+  warrant-aware realised pitch anchored on the **key tonic**, raising `slot.raised_natural_pcs`
+  (the minor leading tone is reachable — a conformance check pins this). Durations are decision
+  variables; neither voice carries a floor/cap/density rule.
+- **The subject-hard laws (§4)** as realised-grid constraints: `parallel_perfect` (cell-to-cell
+  comparison reproduces the detector's sustain-aware common-offset walk exactly — a sustaining
+  voice self-exempts via Δ=0), `unprepared_dissonance` (treatment via the resolution recurrences,
+  hard everywhere), `exposed_second`, `voice_crossing` (persistent-run threshold matched to the
+  detector), `physical_leap`; `range` is enforced by the `midi` variable domain.
+- **Co-legality — invertibility modes (§5/§7).** plain / octave / tenth / twelfth / **triple** as
+  selectable hard-constraint modes; the library comes out stratified. `library.fill_library`
+  records each pair under the strongest mode that yields it.
+- **Extraction + export (§5/§8).** `extract` reads the grid back to realised material;
+  `pair_export.to_generated_pair` maps it onto `GeneratedSubjectPair` (with the copied answer
+  transform); a round-trip test proves the exported degrees/pitch_levels/alteration reproduce the
+  solver's certified pitches.
+- **Conformance (§6):** soundness (real `check_piece` reports zero subject-hard patterns over a
+  sweep × all modes), completeness (the all-16ths note-against-note fixture is feasible — the
+  headline win; running/held either way; a pinned clean pair admitted), illegality (five one-law
+  fixtures refused), **set-equality** (differential brute-force vs CP-SAT on a tiny window equals
+  exactly), and **falsifiers** (each vertical law is load-bearing).
+
+**Deferred, with reasons (NOT silent gaps):**
+
+- **Answer co-legality (§5/§8).** `CS1` is constrained clean against the subject `S`; it is **not
+  yet** constrained against the answer `A`. The answer is computed for output but not
+  co-constrained. Reason: the answer is a *diatonic* transposition (semitone-step-changing), so it
+  needs its own melodic layer AND an answer harmonic frame (the answer sounds over dominant-region
+  harmony), a real sub-design needing operator direction on the answer's slot/key context. The
+  invertibility co-legality (a constant transposition) IS built; the answer co-legality reuses the
+  same transform-and-recheck seam once its harmonic frame is settled.
+- **Pedal and arpeggiated-tritone dissonance exemptions (§4 "verbatim").** Not modelled → the
+  dissonance/exposed laws are STRICTER than the detector on those two exotic textures (a bar-long
+  bass pedal under a dissonance; an outlined-diminished tritone leapt into and out of). SOUND
+  (never admits an unclean pair); slightly over-constrained there. The set-equality test is scoped
+  to a window where neither can fire. Modelling them exactly (run-length recurrences) is a bounded
+  follow-up.
+- **DCP-search rewiring (§8).** The new production core is `library.fill_library`; wiring it to
+  replace `subject_dcp_search.collect_pairs` needs the register plumbing (§7: actuator
+  compass/`max_leap` threaded from `Scoring` into the frame) and touches the doomed
+  `subject_generator`. The solver takes `voice_ranges`/`voice_max_leap` as explicit frame inputs
+  (register is an input, not a template), leaving the "read them from `Scoring`" glue to the
+  integration step.

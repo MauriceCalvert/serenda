@@ -1,0 +1,71 @@
+# Duration convention: whole-note units (Fraction(1,4) = crotchet)
+# Key string convention: uppercase root = major, lowercase root + "m" = minor
+
+"""The solve frame: the harmonic + register + rhythm context one solve runs in.
+
+The legal set is defined per (window, metre, harmonic skeleton, register) and per
+invertibility MODE (design S3/S5): the same degree/contour counterpoint is clean at
+one window and not at another, so the window is part of the frame, not free.
+"""
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+from common.domain import HarmonicSlot
+
+from counterpoint.duration_window import DurationWindow
+
+# The invertibility constraint modes (design S5): plain requires only the S6
+# subject-hard laws; each interval mode additionally requires double counterpoint
+# at that interval; triple requires all three at once. Running the modes
+# stratifies the library by invertibility.
+MODE_PLAIN: str = "plain"
+MODE_OCTAVE: str = "octave"
+MODE_TENTH: str = "tenth"
+MODE_TWELFTH: str = "twelfth"
+MODE_TRIPLE: str = "triple"
+INVERTIBILITY_MODES: tuple[str, ...] = (
+    MODE_PLAIN, MODE_OCTAVE, MODE_TENTH, MODE_TWELFTH, MODE_TRIPLE,
+)
+
+# Voice indices (design S5: 0..V-1, lower index = upper-sounding line, matching the
+# checker's canonical-first convention). Two voices under the strictly-2-voice rule.
+VOICE_SUBJECT: int = 0
+VOICE_COUNTERSUBJECT: int = 1
+
+
+@dataclass(frozen=True)
+class SolveFrame:
+    """One solve context. `slots` is the harmonic skeleton (ascending, contiguous,
+    covering [0, n_bars*bar_length)); pc is spelled per cell on the slot's local_key,
+    warrant-aware. `voice_ranges`/`voice_max_leap` are concert-MIDI register and the
+    actuator physical leap ceiling, threaded in for the range/physical_leap laws."""
+    home_key: str
+    metre: tuple[int, int]
+    window: DurationWindow
+    slots: tuple[HarmonicSlot, ...]
+    voice_ranges: dict[int, tuple[int, int]]
+    voice_max_leap: dict[int, int]
+    n_bars: int
+    invertibility: str = MODE_PLAIN
+    n_voices: int = 2
+
+    def __post_init__(self) -> None:
+        assert self.invertibility in INVERTIBILITY_MODES, (
+            f"unknown invertibility mode {self.invertibility!r}; "
+            f"expected one of {INVERTIBILITY_MODES}"
+        )
+        assert self.n_voices == 2, (
+            "the counterpoint solver is strictly 2-voice (S+CS1); a >=3-voice "
+            "genre folds CS2 into the same 0..V-1 machinery later (design S8)"
+        )
+        assert self.slots, "a solve frame needs a non-empty harmonic skeleton"
+
+    @property
+    def bar_length(self) -> Fraction:
+        return Fraction(self.metre[0], self.metre[1])
+
+    @property
+    def span_end(self) -> Fraction:
+        """Exclusive end of the solved window in whole-note units."""
+        return self.bar_length * self.n_bars
