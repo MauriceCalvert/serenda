@@ -1,19 +1,46 @@
-# Design: the counterpoint solver's feasible set = the legal set
+# Design: the counterpoint solver's feasible set = the subject-legal set
 
-**Status:** Design, awaiting operator sign-off (2026-08-17). No code yet. Supersedes the
+**Status:** Design, revised 2026-08-17 after operator review. No code yet. Supersedes the
 subject-rhythm-vocabulary work (mining/classifying/capping head durations, worktree
 `s/dcp-archetypes`), which was treating a symptom of this fault.
 
-**Operator ruling (2026-08-17):** *"the solver must output everything that is legal, with
-durations as fractional relations. no restrictions on either voice. then we need tests to
-ensure conformance."* And: the rules of `check_piece` are translated **verbatim** into
-CP-SAT constraints.
+**Operator rulings (2026-08-17):**
 
-**Responsibility:** the 2-voice subject+countersubject solver
-(`src/subject_generator/solver.py` and the CS driver `countersubject_solve.py`) must
-produce exactly the set of counterpoint-**legal** pairs — nothing legal excluded, nothing
-illegal admitted — for a given harmonic frame and duration window. Taste (which legal pair
-we pick) is a separate layer that never removes a legal pair from reach.
+- *"The solver must output everything that is legal, with durations as fractional relations.
+  no restrictions on either voice. then we need tests to ensure conformance."* Legality is the
+  only gate; taste (which legal pair we pick) is a separate layer.
+- **The subject standard is STRICTER than `check_piece`'s whole-piece gate.** `check_piece`'s
+  error/warning tiers were calibrated on whole pieces (250 real Bach pieces, full keyboard
+  textures). A subject is not a whole piece. Bach never crosses voices in a subject, never puts
+  an unprepared dissonance in a subject, and an invertible countersubject cannot cross (or the
+  inversion fails). So `voice_crossing`, `unprepared_dissonance` and `exposed_second` are HARD
+  for a subject **even though the whole-piece checker only warns on them**. Legality here is the
+  *subject counterpoint standard* (§4) — not a verbatim copy of `check_piece`'s severity
+  partition. `check_piece` supplies the realised-pitch *detectors* (how each pattern is defined);
+  the subject solver decides which are hard.
+- **`chord_not_stated` and `unrooted_arrival` are NON-ISSUES for a bare subject.** They read the
+  planned chord grid and belong to whole-piece / figure-engine realisation, not to two-voice
+  subject counterpoint, which *implies* its harmony from two lines and is not held to sound every
+  chord tone or plant every root. Out of scope for this solver.
+- **The solver is an OFFLINE library-fill.** It runs *once*, inside the DCP subject search, to
+  build the **subject library**. Composing DRAWS a subject from the library and never runs the
+  solver. So per-seed determinism is not required of the solver, and CP-SAT runs over **N
+  threads** for speed.
+- **Fresh package, copy-and-adapt; no import from `src/subject_generator`** — the old SG is being
+  phased out, and a new dependency into a doomed package is forbidden.
+- **Answer-vs-CS and invertibility are solver constraints — one mechanism.** The CS is constrained
+  clean against the ANSWER as well as the subject, and **invertibility (double counterpoint at the
+  8ve/10th/12th) is a selectable constraint MODE** in the solver, not a post-hoc DCP filter — both
+  are the same "co-legality under a transform of the arrangement" (§5). Running the modes
+  stratifies the library by invertibility; the triple-invertible prize is a *solve*, not a search.
+  CS2 (the third voice's CS) stays out of scope under the strictly-2-voice rule, but the model is
+  factored `0..V-1` so it folds in later.
+
+**Responsibility:** the 2-voice subject+countersubject solver must produce exactly the set of
+counterpoint-**clean** subject pairs — nothing clean excluded, nothing unclean admitted — for a
+given harmonic frame and a corpus-grounded duration window, including invertibility as a
+selectable constraint mode. The DCP layer ranks the invertibility-stratified library and adds
+stretto.
 
 ---
 
@@ -22,87 +49,94 @@ we pick) is a separate layer that never removes a legal pair from reach.
 The solver is today **neither sound nor complete**. It is simultaneously over- and
 under-constrained, and both directions are wrong for different reasons.
 
-### 1.1 Over-constrained — it excludes legal solutions
+### 1.1 Over-constrained — it excludes clean solutions
 
-These constraints correspond to **no** `check_piece` law; they are taste, architecture, or
-performance shortcuts that carve legal pairs out of the feasible set:
+These constraints correspond to **no** law a clean subject must obey; they are taste,
+architecture, or performance shortcuts that carve clean pairs out of the feasible set:
 
 - **Rhythm floors/density/caps.** `CS_MIN_NOTE_DURATION = 1/8`
-  (`sg_constants_tables.py:137`, used as the CS rhythm floor at
-  `countersubject_solve.py:73`) makes an all-16th CS **impossible** — the demonstrated
-  fault: a running subject can be countered note-against-note, but the CS cannot even move
-  at 16th speed. `_complementary_notes_per_bar` (`countersubject_scoring.py:61`) forces the
-  CS *sparser* than the subject. `CS_RHYTHM_CANDIDATES_MAX`, `MAX_CS_FORT_ORDERINGS`,
+  (`src/theory/sg_constants_tables.py:137`, used as the CS rhythm floor at
+  `countersubject_solve.py:73`) makes an all-16th CS **impossible** — the demonstrated fault: a
+  running subject can be countered note-against-note, but the CS cannot even move at 16th speed.
+  `_complementary_notes_per_bar` (`countersubject_scoring.py:61`) forces the CS *sparser* than the
+  subject. `CS_RHYTHM_CANDIDATES_MAX` (`countersubject_solve.py:91`), `MAX_CS_FORT_ORDERINGS`,
   `CS_FEASIBLE_EARLY_EXIT`, the complementarity sort-used-as-gate, the closing-≥`1/4` filter
-  (`countersubject_solve.py:91,93`), and the subject-side long-note-fraction gate
-  (`kopfmotiv_evaluate.py:57`) all narrow the space by preference, not by law.
-- **Melodic-taste bans dressed as hard constraints.** The adjacent-repeat ban `d[k]≠d[k+1]`
-  and the oscillation ban `d[k]≠d[k+2]` (`solver_objective_figure.py:89,100`), the
-  tonic-recurrence cap (`solver_degree_constraints.py:84`), the weak-beat step budget
-  (`:60`), the contour lock (`solver_contour_span.py:27`), and the span/descent caps
-  (`:45`) are all melodic preferences. None is a `check_piece` law. (The adjacent-repeat ban
-  is also a mis-scoped stand-in for `literal_repeat`, which is a **whole-texture** cell
-  repeated ≥3×, not a single-line same-degree adjacency.)
+  (`countersubject_solve.py:93`), and the subject-side long-note-fraction gate
+  (`kopfmotiv_evaluate.py:57`) all narrow the space by preference, not by law. A hard-coded
+  musical constant like `CS_MIN_NOTE_DURATION` is exactly the forbidden template: it encodes a
+  rhythm decision as a number rather than deriving it from the corpus (§3 does derive it).
+- **Melodic-taste bans dressed as hard constraints.** The oscillation ban `d[k]≠d[k+2]`
+  (`solver_objective_figure.py:89`) and the adjacent-repeat ban `d[k]≠d[k+1]`
+  (`solver_objective_figure.py:100`), the tonic-recurrence cap (`solver_degree_constraints.py:84`),
+  the weak-beat step budget (`:60`), the contour lock (`solver_contour_span.py:27`), and the
+  span/descent caps (`:45`) are all melodic preferences. None is a subject-legality law.
 
-The engine's response to this over-constraint has been to bend the **subject** — forcing a
-held note (the minim plague) into it so the deliberately-slower CS can find a consonance.
-That is the whole minim saga, and it is backwards: the held notes belong wherever legality
-puts them, and the CS is free to run.
+The engine's response to this over-constraint has been to bend the **subject** — forcing a held
+note (the minim plague) into it so the deliberately-slower CS can find a consonance. That is the
+whole minim saga, and it is backwards: the held notes belong wherever legality puts them, and the
+CS is free to run.
 
-### 1.2 Under-constrained — it admits illegal solutions
+### 1.2 Under-modelled — it admits unclean solutions, and approximates the two it checks
 
-The CP-SAT model is **missing** eight laws the checker enforces, so the solver emits illegal
-pairs that only a post-hoc realised gate (or nothing) catches:
+The CP-SAT model is **missing** the contrapuntal-cleanliness laws a subject must obey, so the
+solver emits unclean pairs that only a post-hoc realised gate (or nothing) catches:
 
-| Missing law | fault | why it leaks |
+| Under-modelled law | fault | why it leaks |
 |---|---|---|
-| chord coverage | `chord_not_stated` (`piece_checker_harmony.py:59`) | solver never reads `slot.chord_pcs`; consonance is only against the other voice. **The largest gap — the source of the 20–30 errors in every composed piece.** |
-| bass = root at arrivals | `unrooted_arrival` (`:96`) | solver never checks the lowest voice at structural onsets |
 | register | `range` (`piece_checker_geometry.py:33`) | solver is in relative degree/pl space, no absolute MIDI |
-| physical leap | `physical_leap` (`:70`) | same — `max_leap_diatonic` is a stylistic diatonic cap, not the physical ceiling |
-| persistent voice crossing | `voice_crossing` (`piece_checker_crossing.py:24`) | not modelled |
+| physical leap | `physical_leap` (`:70`) | `max_leap_diatonic` is a stylistic diatonic cap, not the physical ceiling |
+| voice crossing | `voice_crossing` (`piece_checker_crossing.py:24`) | not modelled — and for a subject it must be hard, not a warning |
 | weak-beat exposed 2nd | `exposed_second` (`piece_checker_exposed_seconds.py:121`) | solver gates strong beats only |
-| whole-texture repeat | `literal_repeat`, `bar_shape_repeat` (`piece_checker_repetition.py:33,83`) | not modelled |
-| chromatic warrant | `unwarranted_chromatic`, `cross_relation` (`piece_checker_chromatic.py`) | solver is purely diatonic (vacuously satisfied today — see §7) |
+| whole-line repeat | `literal_repeat`, `bar_shape_repeat` (`piece_checker_repetition.py:33,83`) | not modelled; near-vacuous at ≤3-bar scope (§4) |
 
-And the two laws it *does* model — `parallel_perfect` (idx11/12) and `unprepared_dissonance`
-(idx2) — are **degree-class (mod-7), strong-beat-sampled approximations**
-(`solver_seam_parallel.py:22`, `cs_contributions_suspension.py:153`), blind to
-sustain-masked and realised-octave verticals. The real law is only enforced *post-solve* by
-`_cs_realised_clean` / `statement_pair_faults` calling `check_piece`
-(`countersubject_realised_gate.py:63`, `generate.py:73`), which **reject** rather than guide
-— so the solver still wastes its search on illegal regions and the accepted subset is not
-the legal set.
+And the two laws it *does* model — `parallel_perfect` and `unprepared_dissonance` — are
+**degree-class (mod-7), strong-beat-sampled approximations** (`solver_seam_parallel.py:22`,
+`cs_contributions_suspension.py:153`), blind to sustain-masked and realised-octave verticals. The
+real law is only enforced *post-solve* by `_cs_realised_clean` / `statement_pair_faults` calling
+`check_piece` (`countersubject_realised_gate.py:63`, `generate.py:73`), which **reject** rather
+than guide — so the solver still wastes its search on unclean regions and the accepted subset is
+not the clean set.
 
-**Consequence:** the feasible set is neither ⊆ legal (chord/root/etc. leak) nor ⊇ legal (the
-carve-outs exclude). Making it *equal* the legal set requires deleting every §1.1 carve-out
-**and** adding every §1.2 law as a real constraint.
+**Out of scope by ruling:** `chord_not_stated` (chord coverage) and `unrooted_arrival` (rooted
+arrivals) — the two laws that read `slot.chord_pcs`/`slot.root_pc` — are **not** subject laws. A
+two-voice subject implies its harmony; it is not required to sound every chord tone or plant every
+root. They are whole-piece / figure-engine realisation concerns and are deliberately not modelled
+here (operator ruling 2026-08-17).
+
+**Consequence:** the feasible set is neither ⊆ clean (crossing/dissonance/leak) nor ⊇ clean (the
+§1.1 carve-outs exclude). Making it *equal* the subject-legal set requires deleting every §1.1
+carve-out **and** adding every §1.2 law as a real, realised constraint.
 
 ---
 
 ## 2. The principle
 
-> **Feasible set = legal set.** Legality is the only gate. Taste is a separate layer.
+> **Feasible set = subject-legal set.** Legality — the subject counterpoint standard — is the
+> only gate. Taste is a separate layer.
 
 Three commitments follow:
 
-1. **One rulebook.** Every CP-SAT hard constraint is a verbatim translation of a
-   `check_piece` law and admits *exactly* what the checker permits — no stricter (or it
-   excludes legal pairs), no looser (or it admits illegal ones). `check_piece` is the
-   authority; the solver conforms to it, never the reverse.
-2. **Durations are fractional relations.** The rhythm vocabulary is parametric and
-   scale-free (§3); neither voice carries a floor, cap, or density rule.
+1. **One rulebook — the SUBJECT rulebook.** Every CP-SAT hard constraint admits *exactly* the
+   clean-subject set: no stricter (or it excludes clean pairs), no looser (or it admits unclean
+   ones). It is deliberately **stricter than `check_piece`'s whole-piece gate** on the
+   contrapuntal warnings (crossing, unprepared dissonance, exposed 2nd), because those tiers were
+   calibrated on full textures and a subject is not a full texture. The solver borrows
+   `check_piece`'s realised-pitch **detectors** (`find_pair_parallels`, the dissonance-treatment
+   predicate, the crossing/exposed/range/leap predicates) as the single source of truth for *how*
+   each pattern is defined, then constrains the solver to admit none of them.
+2. **Durations are corpus-grounded fractional relations.** The rhythm vocabulary is parametric and
+   scale-free in form but its two parameters are corpus facts, not authored (§3); neither voice
+   carries a floor, cap, or density rule.
 3. **Selection is not constraint.** Everything in §1.1 that is a genuine musical preference
    (figure, contour, ascending/stepwise/leap bias, complementarity, tonic economy, interest)
-   moves to a **scoring layer** that ranks the legal feasible set. The seed picks among the
-   top by the existing gate-and-pick discipline (`subject_gate_and_pick.md`). A preference
-   may reorder legal pairs; it may never remove one.
+   moves to a **scoring layer** that ranks the legal library. A preference may reorder legal
+   pairs; it may never remove one.
 
 ---
 
-## 3. Duration model — fractional relations
+## 3. Duration model — corpus-grounded fractional relations
 
-The legal duration set is a pure function of two parameters:
+The legal duration set is a pure function of two parameters plus the metre:
 
 ```
 legal_durations(longest, ratiospan):
@@ -113,167 +147,244 @@ legal_durations(longest, ratiospan):
 - `longest` — the longest legal note.
 - `ratiospan` — the shortest note as a fraction of the longest.
 
-For our subjects `(longest=1/4, ratiospan=1/4)` → shortest `1/16`, grid `1/16`, legal
-`{1/16, 1/8, 3/16, 1/4}`. The dotted quaver `3/16` falls out naturally as 3× the grid; the
-dotted semiquaver `3/32` is **off-grid** (it needs 1/32 resolution, finer than the shortest)
-and is therefore absent — *at this window*. It would be legal at `(1/8, 1/4)` → `{1/32,
-1/16, 3/32, 1/8}`. The exclusion is grid-relative, never intrinsic.
+**The two parameters are corpus facts, not made-up numbers.** Over 43,793 mined subject themes
+(`canonical.db tTheme`, `subject_gate_and_pick.md` §8) the note-value mix is **46% 1/16, 31% 1/8,
+8.7% 1/4, 2.1% 1/2**, with nothing shorter than 1/16 and minims rare and positional. So
+`(longest=1/4, ratiospan=1/4)` → shortest `1/16`, grid `1/16`, legal `{1/16, 1/8, 3/16, 1/4}` is
+the corpus window: it covers ~86% of subject note values, excludes the off-grid dotted semiquaver
+`3/32` (needs 1/32 resolution, finer than the shortest) and the 1/32 Bach never writes in a
+subject. This is what replaces `CS_MIN_NOTE_DURATION`'s authored floor — the grid *falls out of*
+the corpus, it is not asserted.
 
-**Both voices draw from the same set with no further restriction.** Rhythm is a relation:
-the two voices share a **combined onset lattice** (the union of their onsets on the grid),
-and every counterpoint law is evaluated at the verticals this lattice produces. The same
-counterpoint at 16th- or 8th-speed is one solution family; scale is not character.
+If the 8% of subjects that **open on a minim** (12% fugue-family) are wanted, `longest` is
+**drawn** — mostly `1/4`, occasionally `1/2` — per D018 (draw from a distribution, never a fixed
+number), which admits the sustained-opening-then-run subject without admitting a plodding one.
+Otherwise a fixed `longest=1/4` is a deliberate, corpus-informed exclusion of the minim opening.
 
-This replaces `enumerate_rhythm_patterns` / `enumerate_km_rhythm_patterns` /
-`CS_MIN_NOTE_DURATION` / `_complementary_notes_per_bar` / the ordering caps as the *legality*
-source. (Rhythm enumeration may survive as a *selection* input — a way to prefer a
-complementary CS — but not as a gate.)
+**Metre is an explicit input.** The vertical laws are metre-anchored (strong beat, weak beat, half
+a bar), so the legal set is defined per `(longest, ratiospan, metre)` — the same degree/contour
+counterpoint is clean at one window and not at another, because thresholds like the ≤`1/8`
+figuration weight (`PIECE_VERTICAL_MIN_DURATION`) are absolute. Scale is *not* free of character;
+the window is part of the frame.
+
+**Both voices draw from the same set with no further restriction.** Rhythm is a relation: the two
+voices share a **combined onset lattice** on the grid, realised on a fixed cell grid (§5), and
+every counterpoint law is evaluated at the verticals this lattice produces. This replaces
+`enumerate_rhythm_patterns` / `enumerate_km_rhythm_patterns` / `CS_MIN_NOTE_DURATION` /
+`_complementary_notes_per_bar` / the ordering caps as the *legality* source. (Rhythm enumeration
+may survive as a *selection* input — a way to prefer a complementary CS — but not as a gate.)
 
 ---
 
 ## 4. The law translation
 
-Each `check_piece` law becomes one of: a CP-SAT hard constraint (H), satisfied by
-construction (C), or delegated to selection because it is not a law (S). The solver must
-reason about **realised pitch class and register on the combined onset lattice** — the
-central architectural change (§5), because most of these laws are about the *sounding*
+Each subject law becomes one of: a CP-SAT hard constraint (H), satisfied by construction (C), or
+delegated to selection because it is not a law (S). The solver reasons about **realised pitch
+class and register on a fixed cell grid** (§5), because these laws are about the *sounding*
 vertical, not the abstract degree.
 
 | Law | Kind | Translation |
 |---|---|---|
-| `chord_not_stated` | H | for each slot, every pc in `slot.chord_pcs` appears in ≥1 note sounding within the slot (across both voices). A coverage constraint over realised pcs. |
-| `unrooted_arrival` | H | at each structural onset (start / key arrival / cadence), the lowest sounding pc = `slot.root_pc`. |
-| `parallel_perfect` | H | on the **combined lattice**, no two consecutive common-offset verticals are both a perfect class {0,7} reached in similar motion — realised pcs + sustain, matching `find_pair_parallels`, not the mod-7 approximation. |
-| `unprepared_dissonance` | H | every strong-beat vertical class ∉ {0,3,4,7,8,9} is treated (suspension / accented passing / appoggiatura down-step), with the `≥1/8` and pedal/arpeggiated-tritone exemptions verbatim. |
+| `parallel_perfect` | H | on the fixed grid, no two consecutive common-offset verticals both a perfect class {0,7} reached in similar motion — realised pcs + sustain, matching `find_pair_parallels`, not the mod-7 approximation. |
+| `unprepared_dissonance` | H | every strong-beat vertical class ∉ {0,3,4,7,8,9} is treated (suspension / accented passing / appoggiatura down-step) or absent, with the `≥1/8`-weight and pedal/arpeggiated-tritone exemptions verbatim. **Hard everywhere in the subject** — not cadence-scoped: the whole-piece cadence-only-error tiering does not apply, a subject is clean throughout. |
 | `exposed_second` | H | no literal weak-beat vertical 2nd where a voice is leap-isolated. |
-| `voice_crossing` | H | the lower-index voice not below the higher for ≥ half a bar (outside exempt spans). |
+| `voice_crossing` | H | the lower-index voice not below the higher (a subject's invertible CS never crosses; the whole-piece "warning" tiering does not apply). |
 | `range` | H | every realised note within its voice register (concert MIDI). Requires register in the model. |
 | `physical_leap` | H | consecutive melodic move ≤ the actuator's physical `max_leap` (semitones, not diatonic). |
-| `literal_repeat` | H | no identical `(pitch,duration)` cell (≥2 pitches) ≥3× running. |
-| `bar_shape_repeat` | H | lead-voice interval contour not unchanged (under transposition) for >2 bars. |
-| `span_boundary` (R016) | C | the solve is per-span by construction; no note crosses a span end. |
-| `unwarranted_chromatic`, `cross_relation` | C | a diatonic model produces no chromatics → vacuously legal (§7 for the chromatic-subject extension). |
+| `literal_repeat` | C | needs an identical ≥2-pitch `(pitch,duration)` cell tripled with an 8-event floor; near-vacuous at ≤3-bar scope — satisfied by construction / melodic-variety selection. |
+| `bar_shape_repeat` | C | needs a contour unchanged for >2 bars; vacuous at ≤3-bar scope. |
+| `span_boundary` (R016) | C | the solve is per-window by construction; no note crosses the end. |
+| `unwarranted_chromatic`, `cross_relation` | C | the model is **warrant-aware diatonic** (§5): the warranted leading tone is licit; secondary-dominant / mixture chromaticism is deferred (§7), so these are vacuously satisfied. |
+| `chord_not_stated`, `unrooted_arrival` | — | **out of scope** — whole-piece / figure-engine laws that read the chord grid; a two-voice subject implies its harmony (operator ruling 2026-08-17). |
 
-Everything **not** in this table that the current solver enforces (§1.1) is **S** — it moves
-to selection. Note `crossed_minor_second` is **not** a `check_piece` law (it lives in the
-pair gate, `generate_statement_gate.py:96`); it becomes a selection preference or is dropped,
-per operator ruling, not a hard constraint.
+Everything **not** in this table that the current solver enforces (§1.1) is **S** — it moves to
+selection. Note `crossed_minor_second` is **not** a `check_piece` law (it lives in the pair gate,
+`generate_statement_gate.py:96`); it becomes a selection preference or is dropped.
 
 ---
 
-## 5. The architectural change: realised pitch on the combined lattice
+## 5. The architecture: realised pitch on a fixed cell grid
 
-Today the solver models **one line** in diatonic degree/pl space (`solver_spine.py:41`), and
-the second voice enters only as `fixed_voices`. That representation cannot express the laws
-in §4 that depend on the *sounding* vertical (parallels with sustain, chord coverage, root,
-range, crossing). The redesign models **both voices together**:
+Today the solver models **one line** in diatonic degree/pl space (`solver_spine.py:41`), and the
+second voice enters only as `fixed_voices`. That cannot express the §4 laws that depend on the
+*sounding* vertical (parallels with sustain, range, crossing). The redesign models **both voices
+together on a fixed grid** — because durations are decision variables, "the union of the two
+voices' onsets" is not a directly-encodable structure (which verticals exist would itself be a
+variable); the encodable form is a fixed finest grid over which every law is a per-cell / per-
+transition reified constraint.
 
-- **Onset lattice.** Given each voice's durations (drawn from §3), the combined lattice is
-  the union of onsets. Every law is evaluated at the verticals this lattice defines, with a
-  note *sounding* from its onset until its next onset (sustain), so masked verticals are
-  visible — matching the checker.
-- **Realised pitch.** Each note carries degree + pl as now, but the model additionally
-  derives its **pitch class** (`(root_pc + semitone(degree, mode)) mod 12`, an element
-  constraint over `MAJOR/MINOR_SEMITONES`) and its **register** (octave from pl), so vertical
-  interval class, chord membership, root, range, and crossing are all expressible.
-- **Harmonic frame in the model.** `slot.chord_pcs` and `slot.root_pc` enter as data the
-  coverage/root constraints read — the solver stops being harmony-blind.
+- **Fixed cell grid.** The grid unit is the shortest legal duration (`1/16` for the `(1/4,1/4)`
+  window; `1/32` for `(1/8,1/4)`). A ≤3-bar 4/4 subject is ≤48 cells. Per voice per cell:
+  `attack[v,c]` (Bool — a note starts here), `deg[v,c]` (1..7 — the degree *sounding*, attacked or
+  sustained), `pl[v,c]` (register / octave), `pc[v,c]` (0..11 — realised pitch class). On
+  `¬attack[v,c]`, `deg`/`pl`/`pc` equal the previous cell (sustain). Inter-attack gaps are
+  constrained to the legal cell-counts `{1,2,3,4}` (the §3 durations in grid units). ≈4 vars ×
+  ≤48 cells × 2 voices, plus reification booleans.
+- **Realised pitch class — anchored on the KEY tonic, warrant-aware.**
+  `pc[v,c] = (KEY_PC[the cell's slot local_key] + semitone(deg, mode)) mod 12` — an element
+  constraint over `MAJOR/MINOR_SEMITONES` anchored on the **key tonic pc**, *not* the chord root
+  (the engine's own `diatonic_pos_to_midi` bases pc on `KEY_PC[local_key]`; basing it on
+  `slot.root_pc` would mis-spell every non-tonic slot). For a **dominant-function slot in a minor
+  key**, degree 7 takes the **warranted raise** (`slot.raised_natural_pcs`: +1 semitone → the
+  leading tone). This is load-bearing: a vertical involving the leading tone realises a *different
+  interval class* than the natural-minor degree implies, so `parallel_perfect` and the dissonance
+  classes must be tested on the warranted pc — and minor subjects can reach their leading tone at
+  all. "Diatonic" here means **warrant-aware**, never natural-minor-only. (The leading-tone raise
+  lives downstream at realisation today, `spun_cell.py:198`; it must move into the model so the
+  realised verticals are computed on the sounding pitches.)
+- **Register.** `pl` gives the octave; absolute MIDI = anchor + realised diatonic position,
+  threaded from the actuator (`range`, `max_leap`) — plumbing (§7), not an open question. It is
+  what makes `range`, `physical_leap` and voice-order (crossing) expressible.
+- **No chord coverage.** With `chord_not_stated`/`unrooted_arrival` out of scope, the harmonic
+  frame enters *only* to spell the realised pc (key + warrant per slot); it is **not** a coverage
+  constraint. This drops the heaviest element-constraint burden and removes the 2-voice
+  coverability / empty-feasible-set hazard entirely.
+- **The lines: subject, countersubject, and the answer.** The model carries the subject `S` and
+  its countersubject `CS1` as the two free voices, plus the **answer** `A` — the subject under the
+  answer transform (tonal/real, `answer_generator`, copied per §8) — as a derived line. `CS1` must
+  be clean against **both** `S` (the recombination pair the solver is named for) and `A` (where
+  `CS1` actually sounds first, in the exposition — operator ruling 2026-08-17: **answer-vs-CS is a
+  solver constraint**, #0056). The co-legality generalises to the whole legal-set principle:
+  **every pair of lines that sound together in any statement is clean**. Voices are indexed
+  `0..V-1`, not hard-wired to two, so the third line (`CS2`) folds into the same machinery when a
+  ≥3-voice genre needs it (§8) — without its constraints being built now.
+- **Co-legality under a transform — one mechanism, several arrangements.** Answer-vs-CS and
+  invertibility are the same construct: require the §4 laws to hold not only on the home
+  arrangement (`S`+`CS1`) but on a *deterministic re-arrangement* of the lines. The
+  transform-and-recheck machinery is written **once** and applied to: the **answer** (`CS1` vs `S`
+  under the answer transform — always on); and the **inversions** — `CS1` swapped above `S` at the
+  octave / 10th / 12th — each a **selectable constraint mode**. Invertibility-at-N reduces to
+  forbidding the intervals that invert to a dissonance (the perfect 5th at the 8ve, parallel
+  3rds/6ths at the 10th, the 6th at the 12th) plus the inverted lines still passing
+  `range`/non-crossing — all per-vertical constraints on the same variables, and
+  transposition-invariant (key-free). Running the modes — plain / 8ve / 10th / 12th / **triple**
+  (all three at once) — **stratifies the library by invertibility**, and the triple-invertible
+  prize falls out of the triple solve by construction rather than being hunted post-hoc. The legal
+  set is thus parameterised by the mode; "feasible = legal" holds per mode.
 
-This is the bulk of the build and the main risk (§8): the abstract single-line model is fast
-*because* it is abstract.
+This is the paradigm change from the single abstract diatonic line, and why the new solver is a
+fresh package (§8). Parallels, once on the fixed grid, are cheap and byte-exact in the gapless
+case (compare each attack cell to the previous cell; a sustaining voice self-exempts via `Δ=0`).
 
 ---
 
 ## 6. Conformance tests (falsifiable, both directions)
 
 The suite is the acceptance gate and the anti-regression contract. `check_*` names per
-`pytest.ini`.
+`pytest.ini`. Legality is defined by the **subject-hard patterns** (§4), tested via
+`check_piece`'s realised detectors — not by `check_piece`'s error/warning tiers.
 
-**Soundness — every output is legal.** Over a sample sweep of `(longest, ratiospan)`, both
-modes, and a set of harmonic skeletons, solve and assert `check_piece` reports **zero**
-faults of the modelled kinds on every emitted pair. Falsifier: a hand-seeded model missing
-one constraint must produce a pair the checker faults (proving the test catches unsoundness).
+**Soundness — every output is clean.** Over a sample sweep of `(longest, ratiospan, metre)`, both
+modes, and a set of harmonic skeletons, solve and assert the realised detectors report **zero** of
+the subject-hard patterns on every emitted pair: no realised parallel perfect, no untreated
+strong-beat dissonance, no persistent crossing, no leap-isolated exposed 2nd, no out-of-range
+note, no over-leap. Falsifier: a hand-seeded model missing one constraint must produce a pair a
+detector faults.
 
-**Completeness — no legal pair excluded.** For each known-legal fixture, pin its rhythm +
-degrees into the model and assert the solve is **feasible**:
+**Completeness — no clean pair excluded.** For each known-clean fixture, pin its rhythm + degrees
+and assert the solve is **feasible**:
 
 - **all-16ths subject × all-16ths CS** (note-against-note) — the canonical fixture; its
   impossibility today is the whole point.
 - a running subject + a held CS; a held subject + a running CS (rhythm is free either way).
-- real mined Bach pairs (`subject_mining.mine_pair`) — every clean 2-voice exposition the
-  corpus offers must be feasible.
+- real mined Bach subject+CS pairs (`subject_mining.mine_pair`) — every clean 2-voice exposition
+  the corpus offers must be feasible (they are clean, so they survive every H constraint).
 
-**Illegality — every illegal pair refused.** Pin fixtures that violate one law each and
-assert **infeasible**: parallel fifths in similar motion; an unprepared strong-beat 2nd; a
-slot whose chord pc never sounds; a structural arrival on an inverted chord; a persistent
-voice crossing; an out-of-range note. Each is the falsifier for its constraint.
+**Illegality — every unclean pair refused.** Pin fixtures that violate one law each and assert
+**infeasible**: parallel fifths in similar motion; an unprepared strong-beat 2nd; a persistent
+voice crossing; a leap-isolated exposed 2nd; an out-of-range note; an over-ceiling leap.
 
-The soundness test makes the "one rulebook" claim checkable: if a solver output ever faults
-`check_piece`, the translation diverged.
+**Set-equality (the differential test).** Over a *tiny* bounded window, brute-force enumerate every
+`(subject, CS)` pair on the duration lattice, run the realised detectors on each, and assert the
+CP-SAT feasible set **equals** the clean subset exactly. Pinned-fixture feasibility alone proves
+non-over-rejection, never equality; this is the test that makes "feasible = legal" checkable.
 
 ---
 
 ## 7. Resolved decisions (operator, 2026-08-17)
 
-- **"Everything legal" — solution enumeration.** CP-SAT (OR-Tools) natively returns either
-  one optimal solution or *all* feasible solutions (bounded when the set is large). Since the
-  feasible set = the legal set, "output everything legal" is enumeration mode; no bespoke
-  sampler is needed. The solver exposes both: **single-optimal** for a fast compose,
-  **enumerate/bounded** for the DCP-style exhaustive search and for the §6 completeness
-  proof. The selection layer ranks whatever is returned.
-- **Chromatic subjects — deferred.** The model is diatonic now, so the chromatic laws
-  (`unwarranted_chromatic`, `cross_relation`) are satisfied by construction. Secondary
-  dominants / prepared mixture are a **later extension** (chromatic pitch in the model + the
-  `_pitch_is_licit` warrant), explicitly out of this build's scope.
-- **Invertibility — post-hoc, the DCP layer.** Invertible double counterpoint stays the DCP
-  layer's certification (`subject_dcp_*`), NOT a CP-SAT constraint. This solver produces
-  legal 2-voice counterpoint; the DCP layer selects the invertible subset as it does today.
-- **Performance risk — accepted.** The realised-pitch, both-voices, harmony-aware model is
-  heavier than today's abstract single line. Risk accepted; solve-time is measured during the
-  build, not a blocker.
-- **`range`/`physical_leap` context.** These need the concert-MIDI register and actuator
-  `max_leap` threaded into the solve (today only at realisation) — an input-plumbing task
-  inside the build, not an open question.
+- **Library-fill, not the compose path.** The solver runs **once**, inside the DCP subject search,
+  to fill the **subject library** with clean pairs, stratified by invertibility mode (§5). The DCP
+  layer ranks that library and adds stretto; composing **draws** a subject from it by seed. The
+  solver is never on the compose hot path.
+- **Determinism shelved; N threads.** Because the solver is offline library generation, per-seed
+  reproducibility is not required — CP-SAT runs `num_workers > 1` (faster), in enumerate / diversity
+  mode to fill the library. "Output everything legal" is realised as **filling the library with a
+  diverse, bounded sample of the legal set**; the acceptance measure is **coverage of the
+  invertible-prize subset**, not literal exhaustion (a diverse two-voice free-rhythm legal set is
+  large even at ≤3 bars). Swap-gate metric: invertible / triple-invertible+stretto survivors per
+  unit budget **≥ the current directed search** on the same frame (a coverage bar, not a golden
+  file — E008-safe).
+- **Chromatic subjects — the WARRANTED leading tone is IN scope.** The minor-key dominant's leading
+  tone and harmonic/melodic-minor degree 7 are diatonic-functional, carried by
+  `slot.raised_natural_pcs`, and are modelled (§5). Secondary dominants / prepared mixture (the
+  `_pitch_is_licit` warrant beyond the frame) remain a later extension, explicitly out of scope.
+- **Invertibility — in the solver, as selectable modes (operator ruling 2026-08-17).** Invertible
+  double counterpoint at the 8ve/10th/12th is a hard-constraint **mode** (§5), not a post-hoc DCP
+  filter: the subject library's purpose *is* invertible pairs, so the solver produces
+  certified-invertible pairs by construction — one mode per interval, plus a **triple** mode (all
+  three at once). Running the modes stratifies the library by invertibility. The DCP layer no
+  longer *discovers* invertibility; it **ranks** the stratified library and adds stretto (§8).
+  Stretto (the subject against its own shifted copy) is a separate transform and stays in the DCP
+  layer for now — the same *kind* of vertical constraint, foldable in later.
+- **`range`/`physical_leap` context.** These need the concert-MIDI register and actuator `max_leap`
+  threaded into the solve (today only at realisation) — an input-plumbing task inside the build.
 
 ## 8. Code location — a fresh package `src/counterpoint/`
 
 A paradigm change, not a tweak: today's core is a single abstract diatonic line
-(`solver_spine.py`); the new one is two voices on the combined onset lattice in realised
-pitch, harmony-aware. They do not coexist incrementally, so the new solver is a **fresh
-package**, not an in-place edit of `subject_generator/solver*.py`.
+(`solver_spine.py`); the new one is two voices on a fixed realised grid, warrant-aware. They do
+not coexist incrementally, so the new solver is a **fresh package**.
 
-- **Reuse, not duplicate.** It imports the shared theory/domain — harmony/scale tables
-  (`MAJOR/MINOR_SEMITONES`, `KEY_PC`), the `check_piece` authority, `ResolvedBrief`, the
-  slot/chord types — no forking.
-- **The old path keeps composing** until the new solver passes its full §6 conformance suite;
-  that suite is the swap gate.
-- **One migration step at the end.** Rewire the pair-production call site
-  (`subject_generator/generate.py`) to the new solver, then retire the old CP-SAT core
-  (`solver.py`, `solver_*`, `cs_contributions_*`, `countersubject_solve.py`). The surrounding
-  machinery — brief resolution, harmonic skeleton, kopfmotiv/gesture selection, DCP
-  certification — stays and calls in.
-- **M009/M008.** `counterpoint` names a technique, not a genre (M009-clean); the package is
-  split into ≤80-SLOC modules from the start (M008).
+- **Copy-and-adapt; NO import from `src/subject_generator`** (operator ruling): the old SG is being
+  phased out, and a new import into a doomed package is forbidden. Reuse **only the shared domain
+  that lives outside SG** — the theory tables (`MAJOR/MINOR_SEMITONES` at `src/theory`, `KEY_PC` at
+  `src/common/keysignature`), the `check_piece` realised **detectors** (`src/checker`), the
+  slot/grid types (`src/common/domain_harmony`), `ResolvedBrief` (`src/brief`). Anything the new
+  solver needs from the SG's *internals* — the CP-SAT scaffolding idioms, kopfmotiv/gesture head
+  selection, the DCP cascade — is **copied** into `src/counterpoint/` and adapted, never imported.
+- **Consumer = the DCP subject search.** The new solver replaces the pair-production core the DCP
+  search drives (`collect_pairs` / the candidate cascade); the library it fills is what compose
+  reads. Because invertibility is now solved (§7), the DCP layer no longer hunts the invertible
+  needle — it **ranks** the invertibility-stratified library and adds stretto. The old CP-SAT core
+  (`solver.py`, `solver_*`, `cs_contributions_*`, `countersubject_*`) retires once the new solver
+  passes §6.
+- **Answer-vs-CS — in the solver (operator ruling 2026-08-17).** The CS accompanies the ANSWER as
+  well as the subject (#0056); a CS clean only against the subject can clang against the answer. So
+  the answer `A` (subject under the answer transform) is a **derived line in the legal set**, and
+  `CS1` is hard-constrained clean against both `S` and `A` (§5) — not left to the DCP layer.
+  Invertibility (the interval-inversions at the 8ve/10th/12th) is likewise **in** the solver, as
+  selectable modes (§5, §7) — the same transform mechanism, not a post-hoc filter.
+- **CS2 — out of scope now, folds in later.** `CS2` is the **third voice's** countersubject,
+  produced only for `voice_count >= 3` (`generate_candidate_assembly.py:67`, #0076); under the
+  standing strictly-2-voice rule it never fires. It is out of scope for this build — same basis as
+  `chord_not_stated`. But the model indexes voices `0..V-1` (§5), and the answer-vs-CS rule already
+  generalises to "every pair that sounds together is clean", so when a ≥3-voice genre lands `CS2`
+  is a third line constrained against `S`/`A` and `CS1` by the same machinery — added then, not
+  built now (implement the ruling, not its generalisation).
+- **M009/M008.** `counterpoint` names a technique, not a genre (M009-clean); the package is split
+  into ≤80-SLOC modules from the start (M008).
 
 ---
 
 ## 9. Implementation order
 
-**Operator ruling 2026-08-17: build the whole feasible=legal solver in ONE pass** (not
-phased), against the §6 conformance suite from the first commit. The phased split below is
-retained only as a description of the two separable halves, not the plan.
+**Operator ruling 2026-08-17: build the whole feasible=legal solver in ONE pass**, against the §6
+conformance suite from the first commit. The phased split below is retained only as a description
+of the two separable halves, not the plan.
 
-The two halves are separable and the first is what the demonstrated fault needs:
+1. **Rhythm liberation + realised parallels/dissonance.** Corpus-grounded `(longest, ratiospan,
+   metre)` duration set (§3), both voices free, delete every §1.1 rhythm carve-out, and lift
+   `parallel_perfect` + `unprepared_dissonance` from the mod-7 approximation to the realised law on
+   the fixed grid (§5). Conformance: the all-16ths fixture passes; running subjects get a CS. This
+   alone kills the running-CS impossibility and the minim plague.
+2. **Complete the subject-hard set.** Add `range`, `physical_leap`, `voice_crossing`,
+   `exposed_second` (§4), and move every remaining §1.1 melodic-taste constraint into the selection
+   layer. Full conformance.
+3. **Co-legality under a transform.** Write the transform-and-recheck machinery once (§5): the
+   **answer** co-legality always on, and **invertibility** as selectable modes (8ve/10th/12th and
+   triple). The library comes out stratified by invertibility, and the DCP prizes are produced by
+   construction rather than searched for.
 
-1. **Rhythm liberation + realised parallels/dissonance.** Parametric `(longest, ratiospan)`
-   duration set (§3), both voices free, delete every §1.1 rhythm carve-out, and lift
-   `parallel_perfect` + `unprepared_dissonance` from the mod-7 approximation to the realised
-   law on the combined lattice (§5, partial — these two laws). Conformance: the all-16ths
-   fixture passes; running subjects get a CS. This alone kills the running-CS impossibility
-   and the minim plague.
-2. **Complete the law set.** Add `chord_not_stated`, `unrooted_arrival`, `range`,
-   `physical_leap`, `voice_crossing`, `exposed_second`, and the repeat laws (§4), and move
-   every remaining §1.1 melodic-taste constraint into the selection layer. Full conformance.
-
-Both phases hold the invariant that the feasible set only ever grows toward the legal set
-(deletions) or shrinks toward it (added laws) — never past it.
+All phases hold the invariant that the feasible set only ever grows toward the subject-legal set
+(deletions) or shrinks toward it (added laws / a tighter mode) — never past it.
