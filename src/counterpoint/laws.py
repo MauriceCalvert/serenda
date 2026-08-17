@@ -18,6 +18,7 @@ from counterpoint.law_crossing import add_voice_crossing
 from counterpoint.law_dissonance import add_unprepared_dissonance
 from counterpoint.law_exposed import add_exposed_second
 from counterpoint.law_geometry import add_physical_leap
+from counterpoint.law_opening import add_opening_degree
 from counterpoint.law_parallels import add_parallel_perfect
 from counterpoint.melodic import Melodic, build_melodic
 from counterpoint.model_grid import GridModel, build_grid
@@ -26,7 +27,8 @@ from counterpoint.vertical import Verticals, build_verticals
 
 def build_legal_model(frame: SolveFrame) -> tuple[GridModel, Verticals, Melodic]:
     """The grid + the subject-hard laws + the invertibility mode. The returned model is
-    feasible exactly on the subject-legal set for the frame."""
+    feasible exactly on the subject-legal set for the frame (further narrowed by the
+    opening-degree contract when the frame sets one)."""
     gm: GridModel = build_grid(frame=frame)
     vt: Verticals = build_verticals(gm=gm)
     md: Melodic = build_melodic(gm=gm)
@@ -36,4 +38,6 @@ def build_legal_model(frame: SolveFrame) -> tuple[GridModel, Verticals, Melodic]
     add_voice_crossing(gm=gm, vt=vt)
     add_physical_leap(gm=gm)
     add_invertibility(gm=gm, vt=vt, md=md)
+    if frame.opening_degree is not None:
+        add_opening_degree(gm=gm, degree=frame.opening_degree)
     return gm, vt, md

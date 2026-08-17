@@ -42,7 +42,7 @@ def to_generated_pair(solved: SolvedPair, answer_type: str = "real") -> Generate
         cs2_degrees=None, cs2_durations=None,
         subject_pitch_levels=subj.pitch_levels, cs1_pitch_levels=cs.pitch_levels,
         cs2_pitch_levels=None, zones=_zones(len(subj.degrees)),
-        home_key=solved.frame.home_key, metre=solved.frame.metre,
+        home_key=solved.frame.key, metre=solved.frame.metre,
         cs1_transform="counterpoint_solver",
         subject_alteration=_alteration(subj), cs1_alteration=_alteration(cs),
     )

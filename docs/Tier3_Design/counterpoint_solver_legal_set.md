@@ -437,9 +437,127 @@ The fresh package `src/counterpoint/` is built and green against the §6 conform
   (never admits an unclean pair); slightly over-constrained there. The set-equality test is scoped
   to a window where neither can fire. Modelling them exactly (run-length recurrences) is a bounded
   follow-up.
-- **DCP-search rewiring (§8).** The new production core is `library.fill_library`; wiring it to
-  replace `subject_dcp_search.collect_pairs` needs the register plumbing (§7: actuator
-  compass/`max_leap` threaded from `Scoring` into the frame) and touches the doomed
-  `subject_generator`. The solver takes `voice_ranges`/`voice_max_leap` as explicit frame inputs
-  (register is an input, not a template), leaving the "read them from `Scoring`" glue to the
-  integration step.
+- **DCP-search rewiring (§8).** DONE in session 2 — see §11 (the deferred note below is superseded).
+  The new production core is `library.fill_library`; wiring it to replace
+  `subject_dcp_search.collect_pairs` needs the register plumbing (§7: actuator compass/`max_leap`
+  threaded from `Scoring` into the frame) and touches the doomed `subject_generator`. The solver
+  takes `voice_ranges`/`voice_max_leap` as explicit frame inputs (register is an input, not a
+  template), leaving the "read them from `Scoring`" glue to the integration step.
+
+---
+
+## 11. DCP rewiring + head-first selection (2026-08-17, session 2 — HANDOFF)
+
+**State:** in worktree `serenda-wt/dcp-solver-rewire` (branch `s/dcp-solver-rewire`),
+**UNCOMMITTED**, off master which already carries the §10 solver + the DCP progress meter. NOT
+tested to green since the last edits (operator: *don't run tests until ready to audition — the
+audition is the gate*). The next session resumes here.
+
+### 11.1 The DCP now draws from the solver
+
+`subject_dcp_search.collect_pairs` no longer runs the kopfmotiv/continuation cascade; it calls
+`subject_dcp_bridge.collect_pairs_via_solver`, which:
+
+- builds the register from the keyboard `Scoring`'s **per-hand actuators** — subject = right hand
+  `(53,89)`, CS = left hand `(29,65)`, physical `max_leap` 24 (`driver_scoring.keyboard_scoring`,
+  read `scoring.assignments[v].sounding_low/high/physical_max_leap`; the *unioned* `voice_compass()`
+  is NOT used — it gives both voices the same wide band);
+- resolves the Roman-numeral skeleton to `HarmonicSlot`s. The solver's spelling reads ONLY
+  `local_key` + `raised_natural_pcs`, so the slot builder only needs those: local_key = the (fixed,
+  canonical) key, and the warrant fires on the dominant alone (`alterations_from_chord(
+  dominant_triad_pcs(key), key)` → the raised leading tone in minor). The diatonic skeleton
+  vocabulary is small: `I/i, ii, III/iii, IV/iv, V, vi/VI`;
+- runs `fill_library` across the invertibility modes → `GeneratedSubjectPair`s.
+
+Downstream is unchanged: `evaluate_pair` still certifies (`certify_pair_dcp` realises the actual
+inversion and re-checks with `check_piece`) and computes stretto, and `rank_results` ranks. End to
+end on 1-bar frames it produces triple-invertible pairs (certified @8/10/12) at ~4.5 s/unit.
+
+**Opening-degree contract (new frame parameter).** The demo writer asserts
+`subject_degrees[0] == brief.opening_degree`, so the solver must open the subject on that degree.
+`SolveFrame.opening_degree` (default None = free) plus `law_opening.add_opening_degree` restricts
+the subject's first diatonic position; the bridge passes `brief.opening_degree`. It is a fugal
+CONTRACT (like the skeleton), not a melodic-taste law.
+
+### 11.2 KEY is immaterial — removed from the frame (operator ruling 2026-08-17)
+
+The counterpoint is **transposition-invariant**. The only *musical* input is **MODE** (major/minor
+picks the scale pattern and, on a dominant slot, the warranted leading tone). Key entered the
+solver in exactly one non-musical place — realising abstract degrees into absolute MIDI, which the
+register/compass law and the render need — and it was never a search axis (the DCP fixes it to
+canonical `C` / `Cm`). So `home_key` is **removed** from `SolveFrame`; the mode/key now lives only
+on each slot's `local_key` (the spelling context the warrant reads), and `frame.key` is a property
+= `slots[0].local_key`, used solely as the output/render label. **Do not reintroduce key as a solve
+or search parameter.**
+
+### 11.3 The selection layer — adapt the SG kopfmotiv scorer, score the HEAD on PITCH LEVELS
+
+`enumerate` returns the LEAST-varied legal solutions first (it fixes variables low), so the raw
+legal set surfaces static, dull-but-legal subjects (a repeated degree). Taste is a separate layer
+(§2 commitment 3): `counterpoint/select.py` **ADAPTS (does not copy)** the old
+`objective_kopfmotiv_score._score_melodic_quality`. The load-bearing lesson: score the head's shape
+on **PITCH LEVELS** (the unwrapped cumulative contour), NOT degrees — degrees wrap
+(`((d-1+iv)%7)+1`), folding a seventh onto a second and reading a falling fifth as rising, so they
+cannot answer a shape question. Components (equal-weight mean): interval variety, contour-change
+ratio, characteristic-leap norm, contour alignment. `rank_results` ranks by capability first, then
+this head-memorability, then CS life, then stretto; `_dedup_key` dedups by the SUBJECT (the head),
+not the full pair.
+
+### 11.4 The HEAD is an abstract handful of NOTES, not a bar (operator ruling 2026-08-17)
+
+- **Measure the head in NOTES, never bars.** A bar is a metre artefact: 1/3 of a 4/4 ≠ 1/3 of a
+  6/8. The head (kopfmotiv) is a *catchy opening handful of notes* — a small COUNT (~3–6).
+- **Remain in the abstract as long as possible.** The head is carried as diatonic degrees + a
+  pitch-level SHAPE + relative durations drawn from the corpus window `{1/16,1/8,3/16,1/4}`. No
+  metre, no key. Its total duration is EMERGENT, never a bar-fraction target. Metre is applied LAST
+  — only where the counterpoint laws are genuinely metre-anchored (strong-beat dissonance, slot
+  boundaries) and at realisation. The **tail** likewise adjusts to fill the subject's whole-note
+  budget; the subject length is a duration in whole notes, not a bar count.
+- **No leap gate at generation.** A characteristic leap is a memorability SIGNAL (it lives in the
+  score, `_max_leap_norm`), NOT a hard generation requirement. Generation stays broad; the score
+  sorts. (This retires the old `KM_MIN_CHARACTERISTIC_LEAPS` hard floor.)
+
+`counterpoint/head.py` implements this: `Head(degrees, pitch_levels, durations)` and
+`generate_heads(min_notes, max_notes, max_step, span_limit, window, start_degree)` enumerating
+pitch-level SHAPES × window RHYTHMS.
+
+### 11.5 Measured findings (the generate → dedup → sort numbers)
+
+Enumerated abstract heads, `max_step=5`, `span_limit=7`, start degree 1, window
+`{1/16,1/8,3/16,1/4}`:
+
+| notes | shapes | × rhythms | = full heads |
+|---|---|---|---|
+| 3 | 109 | 64 | 6,976 |
+| 4 | 987 | 256 | 252,672 |
+| 5 | 8,507 | 1,024 | 8.7 M |
+| 6 | 70,939 | 4,096 | **290 M** |
+
+- **Full shape×rhythm enumeration EXPLODES** (290 M at 6 notes). The old SG never did this — it drew
+  head rhythm from a small curated set of **km templates**, not all `4ⁿ`. Bound the rhythm to a
+  handful of real head rhythms (abstract but finite).
+- **"Dedup" has no clean meaning on exact shapes** — all 80,542 are distinct (removes 0). Collapsing
+  by degree sequence gives 19,600 but discards shape (the wrap lie). Conclusion: the reduction the
+  operator wants is almost certainly **score-and-keep-a-pool** (the SG's `KOPFMOTIV_MIN_POOL ≈ 20`),
+  NOT exact-duplicate removal.
+- **The memorability score is LENGTH-BIASED.** Normalising by `(n−1)` lets a 3-note head max out
+  variety/change/leap, so the sorted top is ALL 3-note shapes (`[1,3,4]` etc., tied at 0.88). Needs
+  a length-aware fix, or the catchy 5–6-note heads never surface.
+
+### 11.6 Open decisions / next steps
+
+1. **Bound head rhythm to km-templates** (finite, abstract) instead of the `4ⁿ` product.
+2. **Re-frame "dedup" as score-and-keep-a-pool**, not exact-dedup.
+3. **Fix the length bias** in the memorability score so 5–6-note heads can win.
+4. **Continuation:** pin each top head as the subject opening, grow the TAIL to fill the whole-note
+   budget, solve the CS, certify, render → audition.
+5. **Debug on 1-bar subjects** for now (operator), i.e. a small whole-note budget; generalise after.
+
+### 11.7 Working constraints honoured this session
+
+- **Don't run tests until ready to audition** — the audition is the gate (E009 / operator).
+- **1-bar subjects while debugging.**
+- **Remain in the abstract as long as possible** — notes/degrees/whole-note fractions, metre last.
+- **Adapt, don't copy** the SG techniques; **no import from `src/counterpoint` into
+  `subject_generator`'s doomed internals** — the bridge lives on the consumer side and imports
+  `counterpoint`, which is the allowed direction.

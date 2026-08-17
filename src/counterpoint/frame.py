@@ -36,11 +36,12 @@ VOICE_COUNTERSUBJECT: int = 1
 
 @dataclass(frozen=True)
 class SolveFrame:
-    """One solve context. `slots` is the harmonic skeleton (ascending, contiguous,
+    """One solve context. The counterpoint is TRANSPOSITION-INVARIANT, so there is NO
+    key input -- only MODE matters, and it lives on each slot's `local_key` (the spelling
+    context the warrant reads). `slots` is the harmonic skeleton (ascending, contiguous,
     covering [0, n_bars*bar_length)); pc is spelled per cell on the slot's local_key,
     warrant-aware. `voice_ranges`/`voice_max_leap` are concert-MIDI register and the
     actuator physical leap ceiling, threaded in for the range/physical_leap laws."""
-    home_key: str
     metre: tuple[int, int]
     window: DurationWindow
     slots: tuple[HarmonicSlot, ...]
@@ -49,6 +50,10 @@ class SolveFrame:
     n_bars: int
     invertibility: str = MODE_PLAIN
     n_voices: int = 2
+    # The fugal-subject contract: when set, the subject (voice 0) opens on this scale
+    # degree (the brief's opening_degree, 1 = tonic or 5 = dominant). A frame parameter
+    # like the skeleton, not a melodic-taste law -- None leaves the opening free.
+    opening_degree: int | None = None
 
     def __post_init__(self) -> None:
         assert self.invertibility in INVERTIBILITY_MODES, (
@@ -60,6 +65,13 @@ class SolveFrame:
             "genre folds CS2 into the same 0..V-1 machinery later (design S8)"
         )
         assert self.slots, "a solve frame needs a non-empty harmonic skeleton"
+
+    @property
+    def key(self) -> str:
+        """The canonical realisation key -- the opening slot's local_key. NOT a search
+        axis (the counterpoint is key-invariant); only the render/output label and the
+        spelling anchor. The mode is carried in this string (`Cm` = minor)."""
+        return self.slots[0].local_key
 
     @property
     def bar_length(self) -> Fraction:

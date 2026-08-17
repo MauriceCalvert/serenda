@@ -1,0 +1,127 @@
+# Degree convention: 1-based (tonic=1, leading tone=7)
+# Duration convention: whole-note units (Fraction(1,4) = crotchet)
+
+"""Bridge the DCP subject sweep to the counterpoint solver (design S8).
+
+Replaces collect_pairs' pair-production core (the kopfmotiv/continuation cascade) with
+counterpoint.library.fill_library. The solve FRAME is built from the DCP brief:
+
+ * register/leap come from the keyboard Scoring's per-hand actuators -- subject = right
+   hand (upper), CS = left hand (lower) -- the actuator plumbing, never authored bands;
+ * the harmonic skeleton (a list of Roman-numeral strings) resolves to HarmonicSlots
+   carrying local_key and the warranted leading tone (the only slot facts the solver's
+   spelling reads -- root/chord pcs are out of scope, chord_not_stated being off).
+
+The solver enumerates the invertibility-stratified legal set; the DCP layer
+(evaluate_pair) certifies + strettos each pair exactly as before. This module lives on
+the CONSUMER side (subject_generator), so importing counterpoint here is the allowed
+direction (counterpoint never imports subject_generator)."""
+
+import random
+from collections.abc import Callable
+from fractions import Fraction
+
+from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief
+from counterpoint.duration_window import default_window
+from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
+from counterpoint.library import fill_library
+from theory.grid_harmony import (
+    alterations_from_chord, dominant_triad_pcs, natural_scale_pcs, triad_pcs,
+)
+from theory.metre import bar_length
+
+from subject_generator.layer1_harmony import build_harmonic_skeleton
+
+_KEYBOARD: str = "harpsichord"
+# The diatonic vocabulary build_harmonic_skeleton emits (layer1_harmony:
+# MAJOR/MINOR_PROGRESSIONS + tonic + "V"); the Roman string names its root degree.
+_ROMAN_ROOT_DEGREE: dict[str, int] = {
+    "I": 1, "i": 1, "ii": 2, "iii": 3, "III": 3,
+    "IV": 4, "iv": 4, "V": 5, "vi": 6, "VI": 6,
+}
+_DOMINANT: str = "V"
+# Diverse bounded sample per invertibility mode (design S7: coverage, not exhaustion).
+PER_MODE_LIMIT: int = 40
+
+
+def _solver_ranges(brief: ResolvedBrief) -> tuple[dict[int, tuple[int, int]], dict[int, int]]:
+    """Per-voice concert-MIDI compass and physical max_leap from the keyboard Scoring's
+    own actuators (RH = voice 0 upper, LH = voice 1 lower). max_leap None -> the compass
+    span, which never binds (matching check_piece skipping physical_leap when None)."""
+    from driver_scoring import keyboard_scoring   # lazy: driver pulls a wide graph
+    scoring = keyboard_scoring(_KEYBOARD, voice_count=brief.voice_count)
+    ranges: dict[int, tuple[int, int]] = {}
+    max_leap: dict[int, int] = {}
+    for v, inst in scoring.assignments.items():
+        lo, hi = inst.sounding_low, inst.sounding_high
+        ranges[v] = (lo, hi)
+        max_leap[v] = inst.physical_max_leap if inst.physical_max_leap is not None else hi - lo
+    return ranges, max_leap
+
+
+def _resolve_slots(
+    home_key: str, skeleton: list[str], n_bars: int, metre: tuple[int, int],
+) -> tuple[HarmonicSlot, ...]:
+    """Roman-numeral skeleton -> contiguous HarmonicSlots over [0, n_bars*bar). local_key
+    is the home key throughout (a subject does not modulate); the dominant slot carries the
+    warranted leading tone via alterations_from_chord."""
+    total: Fraction = bar_length(metre=metre) * n_bars
+    slot_dur: Fraction = total / len(skeleton)
+    slots: list[HarmonicSlot] = []
+    for i, numeral in enumerate(skeleton):
+        root_degree: int = _ROMAN_ROOT_DEGREE[numeral]
+        chord = dominant_triad_pcs(home_key) if numeral == _DOMINANT else triad_pcs(home_key, root_degree)
+        raised, lowered = alterations_from_chord(chord_pcs=chord, local_key=home_key)
+        function: str = "D" if numeral == _DOMINANT else ("T" if root_degree == 1 else "PD")
+        slots.append(HarmonicSlot(
+            start=slot_dur * i, end=slot_dur * (i + 1), local_key=home_key,
+            function=function, numeral=numeral,
+            root_pc=natural_scale_pcs(home_key)[root_degree - 1], chord_pcs=chord,
+            raised_natural_pcs=raised, is_dominant_prep=(numeral == _DOMINANT),
+            lowered_natural_pcs=lowered,
+        ))
+    return tuple(slots)
+
+
+def _frame_for_mode(
+    brief: ResolvedBrief, slots: tuple[HarmonicSlot, ...],
+    ranges: dict[int, tuple[int, int]], max_leap: dict[int, int],
+) -> Callable[[str], SolveFrame]:
+    window = default_window()
+
+    def build(mode: str) -> SolveFrame:
+        # `mode` here is the INVERTIBILITY mode; the major/minor mode lives on the slots'
+        # local_key. No key on the frame -- the counterpoint is key-invariant.
+        return SolveFrame(
+            metre=brief.metre, window=window, slots=slots,
+            voice_ranges=ranges, voice_max_leap=max_leap,
+            n_bars=brief.subject_length_bars, invertibility=mode,
+            opening_degree=brief.opening_degree,
+        )
+
+    return build
+
+
+def collect_pairs_via_solver(
+    *, brief: ResolvedBrief, seed: int, harmonic_slots: list[str] | None = None,
+    per_mode_limit: int = PER_MODE_LIMIT, modes: tuple[str, ...] = INVERTIBILITY_MODES,
+) -> list[GeneratedSubjectPair]:
+    """Every clean pair the solver yields for this unit's frame, invertibility-stratified.
+    *harmonic_slots* pins the skeleton (the --skeletons sweep); None draws it from *seed*
+    exactly as the old cascade did."""
+    skeleton: list[str] = (
+        list(harmonic_slots) if harmonic_slots is not None
+        else build_harmonic_skeleton(
+            brief=brief, length_bars=brief.subject_length_bars, rng=random.Random(seed),
+        )
+    )
+    slots = _resolve_slots(
+        home_key=brief.home_key, skeleton=skeleton,
+        n_bars=brief.subject_length_bars, metre=brief.metre,
+    )
+    ranges, max_leap = _solver_ranges(brief=brief)
+    entries = fill_library(
+        frame_for_mode=_frame_for_mode(brief=brief, slots=slots, ranges=ranges, max_leap=max_leap),
+        per_mode_limit=per_mode_limit, modes=modes,
+    )
+    return [e.pair for e in entries]

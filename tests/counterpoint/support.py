@@ -49,9 +49,9 @@ def make_frame(
     win: DurationWindow = window or default_window()
     bar: Fraction = Fraction(metre[0], metre[1])
     if slots is None:
-        slots = (tonic_slot(key, 0, Fraction(0), bar * n_bars),)
+        slots = (tonic_slot(key, 0, Fraction(0), bar * n_bars),)   # `key` is the slots' spelling context
     return SolveFrame(
-        home_key=key, metre=metre, window=win, slots=slots,
+        metre=metre, window=win, slots=slots,
         voice_ranges=ranges or {0: (60, 84), 1: (48, 72)},
         voice_max_leap=max_leap or {0: 14, 1: 14},
         n_bars=n_bars, invertibility=invertibility,

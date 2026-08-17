@@ -21,7 +21,7 @@ import logging
 from dataclasses import dataclass
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
-from subject_generator.continuation import search_continuations
+from counterpoint.select import kopfmotiv_interest
 from subject_generator.countersubject_rhythm_life import (
     DOVETAIL_WEIGHT,
     RHYTHM_VARIETY_WEIGHT,
@@ -32,17 +32,15 @@ from subject_generator.generate import (
     MAX_LINE_SPAN_DIATONIC,
     statement_pair_faults,
 )
-from subject_generator.generate_candidate_assembly import _try_candidate
-from subject_generator.generate_seed_setup import _prepare_seed
 from subject_generator.generate_stretto_rank import subject_stretto_richness
 from subject_generator.solver import FixedVoice
+from subject_generator.subject_dcp_bridge import collect_pairs_via_solver
 from subject_generator.subject_dcp_certify import (
     DcpCertification,
     certify_pair_dcp,
 )
 from subject_generator.subject_stretto import OffsetResult, viable_stretto_offsets
 from theory.metre import build_onset_list
-from theory.sg_constants import SUBJECT_MAX_SPAN_DIATONIC
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -61,6 +59,7 @@ class DcpSubjectResult:
     richness: float
     cs_dovetail: int = 0
     cs_rhythm_changes: int = 0
+    subject_interest: float = 0.0   # selection-layer memorability (counterpoint.select)
 
     @property
     def cs_rhythm_life(self) -> int:
@@ -106,10 +105,9 @@ def cs_rhythm_life_metrics(pair: GeneratedSubjectPair) -> tuple[int, int]:
 
 
 def _dedup_key(pair: GeneratedSubjectPair) -> tuple:
-    return (
-        tuple(pair.subject_degrees), tuple(pair.subject_durations),
-        tuple(pair.cs1_degrees), tuple(pair.cs1_durations),
-    )
+    """Dedup by the SUBJECT (the head) alone -- distinct heads, not distinct pairs: the
+    solver yields many CS for one subject, and the catalogue wants one entry per head."""
+    return (tuple(pair.subject_degrees), tuple(pair.subject_durations))
 
 
 def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> bool:
@@ -136,36 +134,15 @@ def collect_pairs(
     *, brief: ResolvedBrief, seed: int,
     harmonic_slots: list[str] | None = None,
 ) -> list[GeneratedSubjectPair]:
-    """Every pair the cascade accepts for this seed's skeleton -- the whole
-    yield, not the first passer. *harmonic_slots* pins the Phase-0 skeleton
-    (the exhaustive skeleton-enumeration sweep); None draws it from the seed."""
-    ctx = _prepare_seed(
-        brief=brief, seed=seed, clamp_span=False, keep_all_kopfmotivs=True,
-        harmonic_slots_override=harmonic_slots,
+    """Every clean pair the COUNTERPOINT SOLVER yields for this unit's frame,
+    invertibility-stratified (design S8: the solver replaces the kopfmotiv/continuation
+    cascade). *harmonic_slots* pins the skeleton (the exhaustive skeleton sweep); None
+    draws it from the seed exactly as the old cascade did. The pairs flow unchanged into
+    evaluate_pair, which certifies + strettos each."""
+    collected: list[GeneratedSubjectPair] = collect_pairs_via_solver(
+        brief=brief, seed=seed, harmonic_slots=harmonic_slots,
     )
-    if ctx is None:
-        return []
-    _logger.info(
-        "seed %d: exhaustive walk over %d kopfmotiv heads",
-        seed, len(ctx.kopfmotiv_candidates),
-    )
-    collected: list[GeneratedSubjectPair] = []
-    for cand in search_continuations(
-        kopfmotiv_candidates=ctx.kopfmotiv_candidates,
-        brief=brief,
-        harmonic_slots=ctx.harmonic_slots,
-        rng=ctx.rng,
-        objective_weights=ctx.objective_weights,
-        closing_degrees=ctx.closing_degrees,
-        max_leap_diatonic=ctx.max_leap_diatonic,
-        max_span_diatonic=SUBJECT_MAX_SPAN_DIATONIC,
-        total_dur=ctx.total_dur,
-    ):
-        pair: GeneratedSubjectPair | None = _try_candidate(
-            cand=cand, ctx=ctx, brief=brief, seed=seed,
-        )
-        if pair is not None:
-            collected.append(pair)
+    _logger.info("seed %d: solver yielded %d legal pairs", seed, len(collected))
     return collected
 
 
@@ -215,7 +192,17 @@ def evaluate_pair(
         stretto_offsets=tuple(sorted(offsets, key=lambda r: r.offset)),
         richness=subject_stretto_richness(pair=pair),
         cs_dovetail=dovetail, cs_rhythm_changes=changes,
+        subject_interest=_head_interest(pair=pair, brief=brief),
     )
+
+
+def _head_interest(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> float:
+    """Memorability of the subject's head -- the wheat-from-chaff signal, scored on its
+    pitch levels against the affect contour (counterpoint.select, adapted from the old
+    kopfmotiv scorer). While debugging on 1-bar subjects the whole subject IS the head,
+    so the whole line is scored; the kopfmotiv-zone slice returns for multi-bar subjects."""
+    head_levels: list[int] = list(pair.subject_pitch_levels)
+    return kopfmotiv_interest(head_levels=head_levels, contour=brief.contour)
 
 
 def search_seed(
@@ -247,18 +234,20 @@ def search_seed(
 
 
 def _rank_key(result: DcpSubjectResult) -> tuple:
-    """Rank by DCP capability first, then countersubject rhythmic life, then
-    stretto: the twelfth is rarest and prized highest, then the tenth, then
-    breadth (all three); within a capability tier the liveliest-CS subjects
-    (cs_rhythm_life: dovetail + rhythm variety) surface first -- the whole
-    reason to rank on it, so the lucky good-CS survivors float into the written
-    demos rather than staying buried -- then any viable stretto, then stretto
-    richness; the seed breaks ties deterministically (A005)."""
+    """Rank by DCP capability first, then SUBJECT MEMORABILITY, then countersubject
+    rhythmic life, then stretto: the twelfth is rarest and prized highest, then the
+    tenth, then breadth (all three). The solver's feasible=legal set is dominated by
+    static subjects (a repeated degree is trivially legal), so within a capability tier
+    the melodic-interest score (counterpoint.select) surfaces the memorable subjects
+    ahead of the dull ones -- the selection layer the design moved melodic taste into.
+    Then the liveliest CS, any viable stretto, stretto richness; the seed breaks ties
+    deterministically (A005)."""
     certified: tuple[int, ...] = result.certification.certified_distances
     return (
         -int(11 in certified),          # twelfth-capable first (rarest)
         -int(9 in certified),           # then tenth-capable
         -len(certified),                # then breadth (all three > two > one)
+        -round(result.subject_interest, 4),  # then the most memorable subject line
         -result.cs_rhythm_life,         # then the liveliest countersubject
         -int(bool(result.stretto_offsets)),
         -result.richness,
