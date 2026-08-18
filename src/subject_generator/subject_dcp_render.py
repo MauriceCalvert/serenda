@@ -1,0 +1,88 @@
+# Degree convention: 1-based (tonic=1, leading tone=7)
+# Duration convention: whole-note units (Fraction(1,4) = crotchet)
+
+"""Render a DCP manifest row to audition files WITHOUT re-solving.
+
+The manifest is the sweep's durable record; since it carries the realisable lines
+(degrees + pitch levels + alterations + head length) and the sweep frame, any row --
+including one from a killed or in-flight run -- reconstructs its GeneratedSubjectPair
+directly and renders through the standard demo writer. Before these fields existed,
+rendering one row meant deterministically re-solving its whole unit (~200 optimisation
+solves); a manifest predating them is REFUSED with the fix named, never guessed at
+(degrees wrap mod 7, so a contour cannot be recovered from them).
+"""
+
+from fractions import Fraction
+from pathlib import Path
+
+from common.domain import GeneratedSubjectPair, ResolvedBrief
+from counterpoint.answer import generate_answer
+from counterpoint.pair_export import subject_zones
+
+from subject_generator.subject_dcp_brief import build_search_brief
+from subject_generator.subject_writer_midi import write_mid, write_note
+
+_REQUIRED: tuple[str, ...] = (
+    "seed", "home_key", "subject_degrees", "subject_durations",
+    "subject_pitch_levels", "cs_degrees", "cs_durations", "cs_pitch_levels",
+    "kopfmotiv_notes",
+)
+
+
+def pair_from_survivor(
+    row: dict, frame: dict,
+) -> tuple[GeneratedSubjectPair, ResolvedBrief]:
+    """A survivor's manifest row + the manifest's frame header, back to the pair and
+    the genre-free brief the sweep rendered with."""
+    missing: list[str] = [k for k in _REQUIRED if k not in row]
+    assert not missing, (
+        f"manifest row (seed {row.get('seed')}) lacks {missing}: the manifest "
+        f"predates the realisable-row fields. Re-run the sweep, or reproduce the "
+        f"unit deterministically to render this row."
+    )
+    assert frame and all(k in frame for k in ("metre", "bars", "harmonic_rhythm")), (
+        "manifest carries no `frame:` header (metre/bars/harmonic_rhythm), so the "
+        "sweep context cannot be rebuilt -- re-run the sweep with the current writer"
+    )
+    home_key: str = str(row["home_key"])
+    brief: ResolvedBrief = build_search_brief(
+        mode="minor" if home_key.endswith("m") else "major",
+        seed=int(row["seed"]), length_bars=int(frame["bars"]),
+        metre=tuple(frame["metre"]), harmonic_rhythm=str(frame["harmonic_rhythm"]),
+    )
+    subj_deg: list[int] = [int(d) for d in row["subject_degrees"]]
+    subj_dur: list[Fraction] = [Fraction(s) for s in row["subject_durations"]]
+    opening: int = 5 if subj_deg[0] == 5 else 1
+    answer_deg, answer_dur = generate_answer(
+        subject_degrees=subj_deg, subject_durations=subj_dur,
+        answer_type="real", opening_degree=opening,
+    )
+    pair = GeneratedSubjectPair(
+        subject_degrees=subj_deg, subject_durations=subj_dur,
+        answer_degrees=answer_deg, answer_durations=answer_dur, answer_type="real",
+        cs1_degrees=[int(d) for d in row["cs_degrees"]],
+        cs1_durations=[Fraction(s) for s in row["cs_durations"]],
+        cs2_degrees=None, cs2_durations=None,
+        subject_pitch_levels=[int(p) for p in row["subject_pitch_levels"]],
+        cs1_pitch_levels=[int(p) for p in row["cs_pitch_levels"]],
+        cs2_pitch_levels=None,
+        zones=subject_zones(len(subj_deg), head_notes=int(row["kopfmotiv_notes"])),
+        home_key=home_key, metre=tuple(frame["metre"]),
+        cs1_transform="counterpoint_solver",
+        subject_alteration=row.get("subject_alteration"),
+        cs1_alteration=row.get("cs_alteration"),
+    )
+    return pair, brief
+
+
+def render_survivor(
+    *, row: dict, frame: dict, out_dir: Path, stem: str, tempo: int,
+) -> list[Path]:
+    """Write the row's audition .mid and .note under *out_dir*; return the paths."""
+    pair, brief = pair_from_survivor(row=row, frame=frame)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    mid: Path = out_dir / f"{stem}.mid"
+    note: Path = out_dir / f"{stem}.note"
+    write_mid(pair=pair, brief=brief, path=mid, tempo_bpm=tempo)
+    write_note(pair=pair, brief=brief, path=note)
+    return [mid, note]

@@ -38,8 +38,15 @@ class CatalogueEntry:
     opening_degree: int
     subject_degrees: list[int]
     subject_durations: list[Fraction]
+    # The unwrapped contour + chromatic colour -- PRIMARY material (degrees wrap
+    # mod 7, so a line cannot be realised without its pitch levels).
+    subject_pitch_levels: list[int]
     cs_degrees: list[int]
     cs_durations: list[Fraction]
+    cs_pitch_levels: list[int]
+    subject_alteration: list[int] | None
+    cs_alteration: list[int] | None
+    kopfmotiv_notes: int
     cs_rhythm_changes: int
     cs_dovetail: int
     # The Roman-numeral skeleton the unit SOLVED over (one numeral per harmonic-rhythm
@@ -109,9 +116,16 @@ def format_entry(entry: CatalogueEntry) -> str:
     _w("subject:")
     _w(f"  degrees: {list(entry.subject_degrees)}")
     _w(f"  durations: {_durs(entry.subject_durations)}")
+    _w(f"  pitch_levels: {list(entry.subject_pitch_levels)}")
+    if entry.subject_alteration is not None:
+        _w(f"  alteration: {list(entry.subject_alteration)}")
+    _w(f"  kopfmotiv_notes: {entry.kopfmotiv_notes}")
     _w("counter_subject:")
     _w(f"  degrees: {list(entry.cs_degrees)}")
     _w(f"  durations: {_durs(entry.cs_durations)}")
+    _w(f"  pitch_levels: {list(entry.cs_pitch_levels)}")
+    if entry.cs_alteration is not None:
+        _w(f"  alteration: {list(entry.cs_alteration)}")
     _w(f"  rhythm: {{changes: {entry.cs_rhythm_changes}, "
        f"dovetail: {entry.cs_dovetail}}}")
     _w("")

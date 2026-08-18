@@ -16,7 +16,10 @@ def _entry(**over) -> CatalogueEntry:
         metre=(4, 4), bars=2, harmonic_rhythm="half_bar", mode="minor",
         home_key="Cm", seed=7, opening_degree=1,
         subject_degrees=[1, 3, 5, 3, 6, 5, 3, 1], subject_durations=_Q,
+        subject_pitch_levels=[0, 2, 4, 2, 5, 4, 2, 0],
         cs_degrees=[1, 1, 1, 1, 1, 1, 1, 1], cs_durations=_Q,
+        cs_pitch_levels=[0] * 8,
+        subject_alteration=None, cs_alteration=None, kopfmotiv_notes=4,
         cs_rhythm_changes=3, cs_dovetail=5, harmonic_skeleton=["i", "V"],
         certified_distances=(9, 11),
         shift_by_distance={9: 16, 11: 18},
@@ -24,6 +27,17 @@ def _entry(**over) -> CatalogueEntry:
     )
     base.update(over)
     return CatalogueEntry(**base)
+
+
+def check_entry_carries_the_realisable_lines() -> None:
+    """Pitch levels + head length are PRIMARY (degrees wrap mod 7 and cannot be
+    realised alone); alterations appear only when chromatic colour exists."""
+    text = format_entry(_entry())
+    assert "  pitch_levels: [0, 2, 4, 2, 5, 4, 2, 0]" in text, text
+    assert "  kopfmotiv_notes: 4" in text, text
+    assert "alteration:" not in text, "a wholly diatonic line must not emit alterations"
+    coloured = format_entry(_entry(subject_alteration=[0, 0, 0, 0, 0, 0, 1, 0]))
+    assert "  alteration: [0, 0, 0, 0, 0, 0, 1, 0]" in coloured, coloured
 
 
 def check_entry_holds_primary_and_verdicts() -> None:

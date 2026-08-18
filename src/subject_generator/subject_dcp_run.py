@@ -91,12 +91,17 @@ def run_search(
     set_solve_parallelism(workers=workers)
     out.mkdir(parents=True, exist_ok=True)
     manifest_path: Path = out / MANIFEST_NAME
+    # The sweep frame, recorded in the manifest so any row is renderable from the
+    # file alone (dcp_render_entry) -- including from a killed run's manifest.
+    frame: dict = {
+        "metre": list(metre), "bars": length_bars, "harmonic_rhythm": harmonic_rhythm,
+    }
 
     def _rewrite(ranked: list[DcpSubjectResult], pairs: int) -> None:
         write_dcp_manifest(
             results=ranked, stems=[""] * len(ranked), seeds=unit_seeds,
             pairs_collected=pairs, path=manifest_path,
-            skeletons_enumerated=enumerated, list_limit=manifest_limit,
+            skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
         )
 
     task = partial(search_one, length_bars=length_bars, metre=metre,
@@ -109,7 +114,7 @@ def run_search(
     write_dcp_manifest(
         results=ranked, stems=stems, seeds=unit_seeds,
         pairs_collected=pairs_collected, path=manifest_path,
-        skeletons_enumerated=enumerated, list_limit=manifest_limit,
+        skeletons_enumerated=enumerated, list_limit=manifest_limit, frame=frame,
     )
     tenth, twelfth, stretto = capability_counts(ranked)
     prizes: int = sum(1 for r in ranked if r.is_prize)

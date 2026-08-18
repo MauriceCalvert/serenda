@@ -14,10 +14,11 @@ from counterpoint.answer import generate_answer
 from counterpoint.extract import SolvedPair, VoiceLine
 
 
-def _zones(n: int, head_notes: int | None) -> SubjectZones:
+def subject_zones(n: int, head_notes: int | None) -> SubjectZones:
     """Head/spin/cadence boundaries for an n-note subject. A head-pinned solve knows
     its kopfmotiv EXACTLY (the pinned head's note count -- possibly the whole subject
-    on a short debug frame); otherwise the subject_mining heuristic stands."""
+    on a short debug frame); otherwise the subject_mining heuristic stands. Public:
+    the manifest render path (subject_dcp_render) rebuilds zones with it too."""
     kopf: int = min(head_notes, n) if head_notes is not None else max(2, round(n * 0.25))
     fort: int = max(kopf, min(n - 1, max(kopf + 1, round(n * 0.7))))
     return SubjectZones(kopfmotiv_end=kopf, fortspinnung_end=fort, kadenz_end=n, codetta_end=None)
@@ -45,7 +46,7 @@ def to_generated_pair(solved: SolvedPair, answer_type: str = "real") -> Generate
         cs2_degrees=None, cs2_durations=None,
         subject_pitch_levels=subj.pitch_levels, cs1_pitch_levels=cs.pitch_levels,
         cs2_pitch_levels=None,
-        zones=_zones(
+        zones=subject_zones(
             len(subj.degrees),
             head_notes=len(head.degrees) if head is not None else None,
         ),

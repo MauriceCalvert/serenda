@@ -90,6 +90,23 @@ def check_manifest_reports_overlap_capability_and_tallies(tmp_path: Path) -> Non
     assert "with_stretto: 1" in text, text
 
 
+def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
+    """Each survivor carries the realisable lines (pitch levels, head length) and the
+    header records the sweep frame -- what dcp_render_entry needs to render a row
+    without re-solving."""
+    path: Path = tmp_path / "m.yaml"
+    write_dcp_manifest(
+        results=[_result(degrees=[1, 2, 3], seed=3)], stems=[""], seeds=[3],
+        pairs_collected=1, path=path,
+        frame={"metre": [4, 4], "bars": 2, "harmonic_rhythm": "beat"},
+    )
+    text: str = path.read_text(encoding="ascii")
+    assert "frame: {metre: [4, 4], bars: 2, harmonic_rhythm: beat}" in text, text
+    assert "subject_pitch_levels: [0, 1, 2]" in text, text
+    assert "cs_pitch_levels:" in text, text
+    assert "kopfmotiv_notes: 3" in text, text
+
+
 def check_manifest_prizes_span(tmp_path: Path) -> None:
     """A prize (all-three AND stretto) is listed in the `prizes:` span, above
     the ranked body, and counted."""

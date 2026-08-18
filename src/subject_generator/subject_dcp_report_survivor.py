@@ -53,7 +53,10 @@ def _emit_offsets(*, lines: list[str], result: DcpSubjectResult) -> None:
 
 
 def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> None:
-    """One ranked survivor's manifest block."""
+    """One ranked survivor's manifest block. The block carries the REALISABLE lines --
+    pitch levels (the unwrapped contour; degrees wrap mod 7 and cannot be realised
+    alone), the chromatic alterations when any, and the head length -- so any row can
+    be rendered to .mid without re-solving its unit (tools/dcp_render_entry.py)."""
     pair = result.pair
     _w = lines.append
     # An empty stem marks a survivor beyond the --n write cap: it is in the
@@ -65,8 +68,15 @@ def emit_survivor(*, lines: list[str], result: DcpSubjectResult, stem: str) -> N
     _emit_inversion_shifts(lines=lines, result=result)
     _w(f"    subject_degrees: {list(pair.subject_degrees)}")
     _w(f"    subject_durations: {[str(d) for d in pair.subject_durations]}")
+    _w(f"    subject_pitch_levels: {list(pair.subject_pitch_levels)}")
     _w(f"    cs_degrees: {list(pair.cs1_degrees)}")
     _w(f"    cs_durations: {[str(d) for d in pair.cs1_durations]}")
+    _w(f"    cs_pitch_levels: {list(pair.cs1_pitch_levels)}")
+    if pair.subject_alteration is not None:
+        _w(f"    subject_alteration: {list(pair.subject_alteration)}")
+    if pair.cs1_alteration is not None:
+        _w(f"    cs_alteration: {list(pair.cs1_alteration)}")
+    _w(f"    kopfmotiv_notes: {pair.zones.kopfmotiv_end}")
     _w(f"    cs_dovetail: {result.cs_dovetail}")
     _w(f"    cs_rhythm_changes: {result.cs_rhythm_changes}")
     _w(f"    stretto_richness: {round(result.richness, _MANIFEST_PRECISION)}")
