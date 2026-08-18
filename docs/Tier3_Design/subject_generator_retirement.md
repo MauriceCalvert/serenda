@@ -1,15 +1,17 @@
 # Retiring `subject_generator` (the old kopfmotiv/cell/gesture engine) + `subject_gestures`
 
 **Status:** SCOPE — not started. This is the plan; each phase is its own session with its own
-ear-gate. **Nothing is deleted until the DCP path is lifted off the old code (Phase 0) and a
-replacement subject source is ear-approved (Phase 1).**
+ear-gate. **The legacy subject source is excised at the source port up front (Phase 1); the old
+MODULES are deleted only after the DCP path is severed from them (Phase 2) — nothing is deleted
+before that.**
 
 **Goal.** The hand-authored, template-driven subject engine (`src/subject_generator/`'s
 kopfmotiv/cell/CP-SAT/gesture machinery) and its curated gesture vocabulary
 (`data/subject_gestures/head_gestures.yaml`) are superseded by two corpus-grounded subject
-sources — the **DCP counterpoint solver** (`src/counterpoint/` + the `subject_dcp_*` bridge)
-and the **mined real-Bach pairs** (`subject_mining/`). Retire the old engine, keeping BOTH new
-sources as first-class, **operator-selectable** options.
+sources — the **DCP counterpoint solver** (`src/counterpoint/` + the `subject_dcp_*` bridge, the
+universal source) and the **mined real-Bach pairs** (`subject_mining/`, major-key only). Retire
+the old engine entirely; the legacy source is **not** a kept option. The two new sources are
+**operator-selectable** by ear (§3).
 
 ---
 
@@ -19,10 +21,10 @@ sources as first-class, **operator-selectable** options.
 
 | Layer | Modules | LOC | Fate |
 |---|---|---|---|
-| **OLD generator** — kopfmotiv / cell / CP-SAT `solver` / continuation / countersubject / transform / scorer / objective / codetta / zones | 73 | ~10,200 | **remove** (Phase 4) |
-| **DCP bridge** — `subject_dcp_*` (glue from the DCP brief to `counterpoint.*`) | 15 | ~1,930 | **keep** — but sever from OLD first (Phase 0) |
-| **SHARED infra** — `subject_writer*` (MIDI/serialisation), `subject_checker*`, `subject_library*`, `answer_generator`, `__init__` | 25 | ~2,330 | **keep / relocate** |
-| `data/subject_gestures/` + `theory/gestures*` + `gesture_pool_bias` plumbing | — | ~500 | **remove** (Phase 3) |
+| **OLD generator** — kopfmotiv / cell / CP-SAT `solver` / continuation / countersubject / transform / scorer / objective / codetta / zones | 73 | ~10,200 | **remove** (Phase 5) |
+| **DCP bridge** — `subject_dcp_*` (glue from the DCP brief to `counterpoint.*`) | 15 | ~1,930 | **keep** — sever from OLD (Phase 2) |
+| **SHARED infra** — `subject_writer*` (MIDI/serialisation), `subject_checker*`, `subject_library*`, `answer_generator`, `__init__` | 25 | ~2,330 | **keep** — `subject_writer*` -> `src/midi/` (Phase 3) |
+| `data/subject_gestures/` + `theory/gestures*` + `gesture_pool_bias` plumbing | — | ~500 | **remove** (Phase 4) |
 
 Two facts make retirement possible at all:
 
@@ -55,7 +57,7 @@ That last row is the template for several severings: `counterpoint/` already re-
 answer generator and the kopfmotiv scorer as clean copies, so some cuts are "point the DCP glue
 at the counterpoint copy and drop the old import," not a fresh rewrite.
 
-**This severing (Phase 0) is the hard, non-obvious majority of the work.** The other phases are
+**This severing (Phase 2) is the hard, non-obvious majority of the work.** The other phases are
 mechanical once the KEEP set imports nothing from OLD.
 
 ---
@@ -67,45 +69,57 @@ mechanical once the KEEP set imports nothing from OLD.
 `DEFAULT_SUBJECT_SOURCE` lazy-imports `subject_generator.generate.generate` — **the live compose
 pipeline runs on the old engine.**
 
-Operator requirement (2026-08-18): the replacement must be a **selectable option so both new
-sources can be auditioned by ear**, not a hard flip. Design:
+Operator requirements (2026-08-18): the two corpus-grounded sources must be **ear-selectable so
+both can be auditioned**, and **the legacy (old-generator) source is EXCISED — it is not a kept
+option and never a default.** Design (decisions locked, §7):
 
-- **Three co-existing sources** during the transition, all behind the one `SubjectSource` port:
-  - `DcpSubjectSource` — wraps `subject_dcp_bridge` (brief -> pairs; pick one by seed). *(new,
-    Phase 1, depends on Phase 0)*
-  - `MinedSubjectSource` — real Bach pairs from `data/mined_subjects` *(exists, old-free today)*.
-  - `LegacySubjectSource` — the current old-generator path *(kept through the transition, deleted
-    at Phase 4)*.
-- **A selector** resolves the active source from an explicit knob — a `brief`/config field or an
-  env selector (e.g. `SERENDA_SUBJECT_SOURCE=dcp|mined|legacy`) — so the SAME brief composes
-  through each and the operator A/Bs the rendered results. Default stays `legacy` until the ear
-  picks a winner.
-- **Post-retirement both new sources remain registered.** Retirement removes only `legacy` (the
-  OLD engine); `dcp` and `mined` stay as standing, ear-selectable options — both are
-  corpus-grounded and old-free.
+- **Two sources behind the one `SubjectSource` port** — no legacy:
+  - `DcpSubjectSource` — selects a pair from a pre-built DCP subject **library** by brief/seed
+    (the offline `subject_dcp_search` catalogue, the `MinedSubjectSource` pattern — NOT a live
+    per-brief solve, which grinds). Key/mode-free, so it covers the **whole brief space**. *(new)*
+  - `MinedSubjectSource` — real Bach pairs from `data/mined_subjects` *(exists, old-free today)*,
+    but **major-key / simple-metre ONLY** (`mine_pair` returns None otherwise) — a PARTIAL source.
+- **`DcpSubjectSource` is the standing default** (it is the only universal source once legacy is
+  gone); `MinedSubjectSource` is an additional option where it applies. The ear picks between them
+  on the briefs both can serve.
+- **The selector is a resolved-brief field** (`brief.subject_source ∈ {dcp, mined}`) — it travels
+  with the compose request and is recorded in the `.brief` artifact, so every rendered piece says
+  which source made it. `_DefaultSubjectSource`/the `subject_generator.generate` route is **deleted**
+  from `subject_source.py`.
+- **Excising the legacy SOURCE ≠ deleting the old MODULES.** The compose pipeline stops routing
+  through the old engine as soon as the sources above are wired (a source-port change); the 73 OLD
+  modules physically remain until the DCP path is severed from them (Phase 2) and they are deleted
+  (Phase 4). "Legacy excised" is done at the source port up front; the dead code is swept later.
 
 ---
 
 ## 4. Phasing (each phase = one session, its own gate)
 
-0. **Sever DCP <-> OLD** *(the crux)* — relocate/extract/repoint the eight §2 edges so every
-   `subject_dcp_*` module imports nothing from the OLD bucket. Gate: the DCP library build +
-   render still produce byte-identical output (before/after baseline), and `import counterpoint`
-   / the DCP tools pull in no OLD module.
-1. **Selectable subject source** — build `DcpSubjectSource`; add the selector (dcp/mined/legacy);
-   **ear-gate**: compose the same brief through all three, audition the renders.
-2. **Relocate `subject_writer*`** (MIDI/serialisation infra, ~10 external importers in
-   `exordium/`, `chromatic/`, `realizer/`, `driver_*`) to a neutral home (`src/midi/` or
-   `src/common/`); repoint importers. Gate: renders unchanged.
-3. **Cut `subject_gestures`** — delete `data/subject_gestures/`, `theory/gestures*`, and the
+The audition comes FIRST (both new sources work today; DCP still importing OLD is fine for
+auditioning — the OLD modules are only deleted at the end). The severing is a prerequisite for
+*deletion*, not for *use*, so it moves after the audition.
+
+1. **Wire the two sources + EXCISE the legacy source.** Build a DCP subject **library** (offline
+   `subject_dcp_search` catalogue over the brief space); `DcpSubjectSource` selects from it;
+   confirm `MinedSubjectSource`. Selector = `brief.subject_source ∈ {dcp, mined}`; **delete
+   `_DefaultSubjectSource`/the `subject_generator.generate` route** from `subject_source.py`;
+   default = `dcp`. **Ear-gate**: compose the same briefs through `dcp` and `mined`, audition the
+   renders, pick the standing default. *(The old MODULES still exist — the DCP path imports them
+   until Phase 2 — but nothing routes through the old engine as a subject source anymore.)*
+2. **Sever DCP <-> OLD** *(the crux)* — relocate/extract/repoint the eight §2 edges so every
+   `subject_dcp_*` module imports nothing from the OLD bucket. Gate: the DCP library build stays
+   byte-identical (before/after baseline); the DCP tools pull in no OLD module.
+3. **Relocate `subject_writer*`** (MIDI/serialisation infra, ~1.3k LOC, ~10 external importers in
+   `exordium/`, `chromatic/`, `realizer/`, `driver_*`) to **`src/midi/`**; repoint importers.
+   Gate: renders unchanged.
+4. **Cut `subject_gestures`** — delete `data/subject_gestures/`, `theory/gestures*`, and the
    `gesture_pool_bias` plumbing (reached only by OLD `generate` + `kopfmotiv_archetype`, plus a
    few dormant references in `theory/sg_constants`, `composition_model/imitative`,
    `corpus/pipeline/bridge`, `common/constants_form`). Well-isolated.
-4. **Delete the OLD bucket** (~10,200 LOC, 73 modules) + `LegacySubjectSource` + the old-core
-   tests. Migrate the stray external users of old internals first: `composition_model/
-   device_schedule_cells`, `realizer/spun_rosalia`, and `exordium/exordium_cell_parade` all
-   import OLD `cells`/`spun_cell`.
-5. **Docs sweep** — `_readme` files, CLAUDE.md, this doc's status -> done.
+5. **Delete the OLD bucket** (~10,200 LOC, 73 modules) + the old-core tests. Migrate the stray
+   external users of old internals first: `composition_model/device_schedule_cells`,
+   `realizer/spun_rosalia`, and `exordium/exordium_cell_parade` all import OLD `cells`/`spun_cell`.
+6. **Docs sweep** — `_readme` files, CLAUDE.md, this doc's status -> done.
 
 ---
 
@@ -138,22 +152,31 @@ spun_cell; layer1_harmony; zones; codetta.
 ## 6. Risks & magnitude
 
 - **~10.7k LOC removed, ~2k severed/relocated, ~44 test files touched, ~30 external importers
-  repointed, 2 ear-gates.** Multi-session.
-- **Phase 0 is the risk concentration** — the DCP path silently depends on OLD behaviour
-  (`layer1_harmony` skeletons, `subject_stretto` offsets, `solver.FixedVoice`, three `generate`
-  slices). A before/after byte-identity baseline on the DCP library build is the safety net.
-- **`subject_writer` is load-bearing shared infra**, not part of the generator — its removal must
-  be decoupled (Phase 2) or unrelated render paths break.
-- **Do not delete before the ear picks.** `legacy` stays until Phase 1's audition chooses dcp or
-  mined as the standing default; only then does Phase 4 remove the old engine.
+  repointed, 1 ear-gate (Phase 1 audition).** Multi-session.
+- **Legacy is excised before the OLD modules are gone.** Phase 1 removes the old-generator route
+  from `subject_source.py`, so the compose pipeline immediately depends on `dcp`/`mined` alone —
+  therefore the DCP library must cover the brief space BEFORE Phase 1 lands (Mined can't: it is
+  major-key/simple-metre only). Build the DCP library first; treat "DCP covers every brief the
+  pipeline issues" as Phase 1's entry condition.
+- **Phase 2 (severing) is the risk concentration** — the DCP path silently depends on OLD
+  behaviour (`layer1_harmony` skeletons, `subject_stretto` offsets, `solver.FixedVoice`, three
+  `generate` slices). A before/after byte-identity baseline on the DCP library build is the safety
+  net. This is only a *deletion* prerequisite — the audition (Phase 1) runs with DCP still
+  importing OLD.
+- **`subject_writer` is load-bearing shared infra**, not part of the generator — its relocation
+  (Phase 3, -> `src/midi/`) must be decoupled from the OLD deletion or unrelated render paths break.
 
 ---
 
-## 7. Open decisions
+## 7. Decisions
 
-- **Selector mechanism** — env var (`SERENDA_SUBJECT_SOURCE`), a `brief`/config field, or a
-  composition-model registry entry. (Recommend a resolved-brief field so it travels with the
-  compose request and is auditable.)
-- **`subject_writer*` relocation home** — `src/midi/`, `src/common/`, or a new `src/notation_io/`.
-- **Whether `mined` or `dcp` becomes the standing default** after the audition — deferred to the
-  ear at Phase 1.
+- **Selector mechanism — RESOLVED-BRIEF FIELD** (`brief.subject_source ∈ {dcp, mined}`), operator
+  ruling 2026-08-18. Travels with the compose request and is recorded in the `.brief` artifact, so
+  every rendered piece names its source.
+- **`subject_writer*` relocation home — `src/midi/`** (operator ruling 2026-08-18).
+- **Legacy source EXCISED** (operator ruling 2026-08-18) — `dcp`/`mined` only; no legacy option,
+  no legacy default. `dcp` is the standing default (the only universal source); `mined` is the
+  major-key option.
+- **Whether the operator ever prefers `mined` over `dcp`** where both apply — the one thing still
+  deferred to the ear, at Phase 1's audition. It changes only which source a given brief selects,
+  not the plan.
