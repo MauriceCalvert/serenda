@@ -17,8 +17,8 @@ from counterpoint.extract import SolvedPair, VoiceLine
 def subject_zones(n: int, head_notes: int | None) -> SubjectZones:
     """Head/spin/cadence boundaries for an n-note subject. A head-pinned solve knows
     its kopfmotiv EXACTLY (the pinned head's note count -- possibly the whole subject
-    on a short debug frame); otherwise the subject_mining heuristic stands. Public:
-    the manifest render path (subject_dcp_render) rebuilds zones with it too."""
+    on a short debug frame); otherwise an n-proportional heuristic stands (head ~1/4,
+    spin ~3/4). Public: the manifest render path (subject_dcp_render) rebuilds zones with it too."""
     kopf: int = min(head_notes, n) if head_notes is not None else max(2, round(n * 0.25))
     fort: int = max(kopf, min(n - 1, max(kopf + 1, round(n * 0.7))))
     return SubjectZones(kopfmotiv_end=kopf, fortspinnung_end=fort, kadenz_end=n, codetta_end=None)

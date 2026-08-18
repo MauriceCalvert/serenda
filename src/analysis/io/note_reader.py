@@ -17,7 +17,7 @@ it is VERIFIED against every row before the piece is returned -- so a caller who
 the wrong metre is told, rather than silently analysing mis-barred music.
 
 DRY debt, filed rather than hidden: this is the FOURTH `.note` parser in the tree
-(`corpus/pipeline/notesload._parse_note`, `subject_mining/note_parse.parse_note`, which
+(`corpus/pipeline/notesload._parse_note`, `common/note_parse.parse_note`, which
 `checker/note_stream_reader` uses, and this). The harness already owns the `.note`
 WRITER (`corpus_reader.note_text`), so the parser belongs beside it and the other three
 should converge here. Importing one of the existing parsers instead would make the

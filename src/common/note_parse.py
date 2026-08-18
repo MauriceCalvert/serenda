@@ -1,8 +1,9 @@
-"""Parse a .note text file (subject_mining).
+"""Parse a .note text file into (header, rows).
 
 The .note format (corpus/samples/README.md) is a `## key value` metadata header then a
-note-per-row CSV. This is the mined-generator's read side; musical analysis is
-always on the .note, never the corpus DB.
+note-per-row CSV. A small, dependency-free reader living in `common` (infra) so the checker
+and the analysis readers can share it without importing the upstream `corpus` package (A009);
+the `corpus.tools.note_format` WRITER is the dual on the producer side.
 """
 
 from pathlib import Path

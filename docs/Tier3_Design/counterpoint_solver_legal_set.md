@@ -287,8 +287,8 @@ and assert the solve is **feasible**:
 - **all-16ths subject × all-16ths CS** (note-against-note) — the canonical fixture; its
   impossibility today is the whole point.
 - a running subject + a held CS; a held subject + a running CS (rhythm is free either way).
-- real mined Bach subject+CS pairs (`subject_mining.mine_pair`) — every clean 2-voice exposition
-  the corpus offers must be feasible (they are clean, so they survive every H constraint).
+- real Bach subject+CS pairs from the corpus — every clean 2-voice exposition the corpus offers
+  must be feasible (they are clean, so they survive every H constraint).
 
 **Illegality — every unclean pair refused.** Pin fixtures that violate one law each and assert
 **infeasible**: parallel fifths in similar motion; an unprepared strong-beat 2nd; a persistent

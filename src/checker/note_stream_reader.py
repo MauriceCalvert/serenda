@@ -24,7 +24,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from subject_mining.note_parse import parse_note
+from common.note_parse import parse_note
 
 
 class NoteRow(NamedTuple):

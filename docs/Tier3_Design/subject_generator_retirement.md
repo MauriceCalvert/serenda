@@ -7,11 +7,16 @@ before that.**
 
 **Goal.** The hand-authored, template-driven subject engine (`src/subject_generator/`'s
 kopfmotiv/cell/CP-SAT/gesture machinery) and its curated gesture vocabulary
-(`data/subject_gestures/head_gestures.yaml`) are superseded by two corpus-grounded subject
-sources — the **DCP counterpoint solver** (`src/counterpoint/` + the `subject_dcp_*` bridge, the
-universal source) and the **mined real-Bach pairs** (`subject_mining/`, major-key only). Retire
-the old engine entirely; the legacy source is **not** a kept option. The two new sources are
-**operator-selectable** by ear (§3).
+(`data/subject_gestures/head_gestures.yaml`) are superseded by ONE corpus-grounded subject
+source — the **DCP counterpoint solver** (`src/counterpoint/` + the `subject_dcp_*` bridge).
+Retire the old engine entirely; the legacy source is **not** a kept option.
+
+The alternative `MinedSubjectSource` (real-Bach pairs, formerly `subject_mining/`) has been
+**dropped** (operator ruling 2026-08-18): it was unwired (test-only), major-key/simple-metre
+only, 3 fixtures — not worth wiring as a second source when the DCP solver is key/mode-free and
+universal. Its Mined modules + `data/mined_subjects/` are deleted; the shared `.note` parser it
+carried is relocated to `common/note_parse.py` (the checker uses it — A009 keeps it out of the
+upstream `corpus` package).
 
 ---
 
@@ -62,36 +67,31 @@ mechanical once the KEEP set imports nothing from OLD.
 
 ---
 
-## 3. The subject-source contract, and the OPTION requirement
+## 3. The subject-source contract (single source: DCP)
 
 `ImitativeModel.generate_pair(subject_source=DEFAULT_SUBJECT_SOURCE)` injects a `SubjectSource`
 (`subject_source.py`, a `Protocol` with `.generate(brief) -> GeneratedSubjectPair`). Today
 `DEFAULT_SUBJECT_SOURCE` lazy-imports `subject_generator.generate.generate` — **the live compose
 pipeline runs on the old engine.**
 
-Operator requirements (2026-08-18): the two corpus-grounded sources must be **ear-selectable so
-both can be auditioned**, and **the legacy (old-generator) source is EXCISED — it is not a kept
-option and never a default.** Design (decisions locked, §7):
+The retirement replaces it with **one** source; the legacy (old-generator) source is EXCISED and
+`MinedSubjectSource` is dropped (§ Goal). Design (decisions locked, §7):
 
-- **Two sources behind the one `SubjectSource` port** — no legacy:
-  - `DcpSubjectSource` — selects a pair from a **committed DCP subject library** (§3.1) by
-    brief -> frame-config -> seed, then realises it to the brief's key. NOT a live per-brief solve
-    (which grinds minutes), and NOT the gitignored search scratch. Key/mode-free, so with a
-    covering library it serves the **whole brief space**. *(new — the library and the source both
-    need building; see §3.1)*
-  - `MinedSubjectSource` — real Bach pairs from `data/mined_subjects` *(exists, old-free today)*,
-    but **major-key / simple-metre ONLY** (`mine_pair` returns None otherwise) — a PARTIAL source.
-- **`DcpSubjectSource` is the standing default** (it is the only universal source once legacy is
-  gone); `MinedSubjectSource` is an additional option where it applies. The ear picks between them
-  on the briefs both can serve.
-- **The selector is a resolved-brief field** (`brief.subject_source ∈ {dcp, mined}`) — it travels
-  with the compose request and is recorded in the `.brief` artifact, so every rendered piece says
-  which source made it. `_DefaultSubjectSource`/the `subject_generator.generate` route is **deleted**
-  from `subject_source.py`.
+- **`DcpSubjectSource` — the sole `SubjectSource`.** It selects a pair from a **committed DCP
+  subject library** (§3.1) by brief -> frame-config -> seed, then realises it to the brief's key.
+  NOT a live per-brief solve (which grinds minutes), and NOT the gitignored search scratch.
+  Key/mode-free, so with a covering library it serves the **whole brief space**. *(new — the
+  library and the source both need building; see §3.1)*
+- **`_DefaultSubjectSource`/the `subject_generator.generate` route is DELETED** from
+  `subject_source.py`; `DcpSubjectSource` becomes `DEFAULT_SUBJECT_SOURCE`. The `subject_source`
+  field could carry a source name for future alternatives, but there is only one today — no
+  selector is built until a second source exists.
 - **Excising the legacy SOURCE ≠ deleting the old MODULES.** The compose pipeline stops routing
-  through the old engine as soon as the sources above are wired (a source-port change); the 73 OLD
+  through the old engine as soon as `DcpSubjectSource` is wired (a source-port change); the 73 OLD
   modules physically remain until the DCP path is severed from them (Phase 2) and they are deleted
   (Phase 5). "Legacy excised" is done at the source port up front; the dead code is swept later.
+- **Ear-gate:** with no `mined` to A/B against, Phase 1's audition is DCP against the OLD engine's
+  renders as a reference — does the DCP source compose pieces at least as good before legacy goes.
 
 ---
 
@@ -102,8 +102,9 @@ option and never a default.** Design (decisions locked, §7):
 it and it is not indexed for selection. There is no committed DCP library and no `DcpSubjectSource`.
 This is the gap that must close before `DcpSubjectSource` can exist.
 
-The store mirrors the mined one (`data/mined_subjects/*.note` + `MinedSubjectSource`), with one
-extra axis because DCP subjects are **frame-parameterised, not key-carrying**:
+The store is the same idea as the (now-dropped) mined fixtures — a committed set of pairs the
+source selects by seed — with one extra axis because DCP subjects are **frame-parameterised, not
+key-carrying**:
 
 - **A committed library `data/subjects/dcp/`** (the `data/subjects/` namespace the `subject_library`
   spec reserves; free today). Curated DCP survivors serialised as `.note`/`.yaml`
@@ -119,32 +120,33 @@ extra axis because DCP subjects are **frame-parameterised, not key-carrying**:
   (cf. `figure_recipes`). The scratch stays the working area; the committed library is the promoted
   subset the composer draws from.
 - **Coverage is the entry condition.** The library must hold subjects for **every frame config the
-  compose pipeline issues**; a config with no entry has no DCP subject, and Mined cannot backfill
-  (major-key only). Enumerate the pipeline's frame configs and confirm the promoted library covers
-  them before Phase 1 lands. This makes concrete the "DCP covers every brief" gate in §6.
+  compose pipeline issues**; a config with no entry has no subject, and — since DCP is now the SOLE
+  source — nothing backfills. Enumerate the pipeline's frame configs and confirm the promoted
+  library covers them all before Phase 1 lands. This makes concrete the "DCP covers every brief"
+  gate in §6.
 
-Open sub-decision: `data/subjects/dcp/` (proposed, using the reserved namespace) vs a flat
-`data/dcp_subjects/` parallel to `data/mined_subjects/`; and whether to align the mined store under
-`data/subjects/mined/` for symmetry (optional, deferred — not required to proceed).
+Store home **decided** (operator 2026-08-18): `data/subjects/dcp/` (the `subject_library`-reserved
+namespace). This is unrelated to `data/mined/`, which is the analysis pipeline's grammar/vocab home
+for COMPOSITION (planner, device-schedule) and stays put.
 
 ---
 
 ## 4. Phasing (each phase = one session, its own gate)
 
-The audition comes FIRST (both new sources work today; DCP still importing OLD is fine for
-auditioning — the OLD modules are only deleted at the end). The severing is a prerequisite for
-*deletion*, not for *use*, so it moves after the audition.
+The audition comes FIRST (the DCP source works today even while still importing OLD — the OLD
+modules are only deleted at the end). The severing is a prerequisite for *deletion*, not for
+*use*, so it moves after the audition.
 
-1. **Build the DCP store, wire the two sources, EXCISE the legacy source.**
+1. **Build the DCP store, wire the source, EXCISE the legacy source.**
    (a) **Build + promote the committed DCP library** `data/subjects/dcp/` (§3.1): run
    `dcp_subject_search` over every frame config the pipeline issues, curate/certify, promote the
    survivors with a `provenance.json`. Entry condition: coverage of all issued frame configs.
    (b) `DcpSubjectSource` resolves brief -> frame-config -> seed against that library and realises
-   to key; confirm `MinedSubjectSource`. (c) Selector = `brief.subject_source ∈ {dcp, mined}`;
-   **delete `_DefaultSubjectSource`/the `subject_generator.generate` route** from
-   `subject_source.py`; default = `dcp`. **Ear-gate**: compose the same briefs through `dcp` and
-   `mined`, audition the renders, pick the standing default. *(The old MODULES still exist — the DCP
-   path imports them until Phase 2 — but nothing routes through the old engine as a subject source.)*
+   to key. (c) **Delete `_DefaultSubjectSource`/the `subject_generator.generate` route** from
+   `subject_source.py`; `DcpSubjectSource` becomes `DEFAULT_SUBJECT_SOURCE`. **Ear-gate**: compose
+   briefs through the DCP source and against the OLD engine's renders as a reference; confirm the
+   DCP source is at least as good before legacy goes. *(The old MODULES still exist — the DCP path
+   imports them until Phase 2 — but nothing routes through the old engine as a subject source.)*
 2. **Sever DCP <-> OLD** *(the crux)* — relocate/extract/repoint the eight §2 edges so every
    `subject_dcp_*` module imports nothing from the OLD bucket. Gate: the DCP library build stays
    byte-identical (before/after baseline); the DCP tools pull in no OLD module.
@@ -193,10 +195,10 @@ spun_cell; layer1_harmony; zones; codetta.
 - **~10.7k LOC removed, ~2k severed/relocated, ~44 test files touched, ~30 external importers
   repointed, 1 ear-gate (Phase 1 audition).** Multi-session.
 - **Legacy is excised before the OLD modules are gone.** Phase 1 removes the old-generator route
-  from `subject_source.py`, so the compose pipeline immediately depends on `dcp`/`mined` alone —
-  therefore the DCP library must cover the brief space BEFORE Phase 1 lands (Mined can't: it is
-  major-key/simple-metre only). Build the DCP library first; treat "DCP covers every brief the
-  pipeline issues" as Phase 1's entry condition.
+  from `subject_source.py`, so the compose pipeline immediately depends on the DCP source ALONE —
+  and DCP is now the SOLE source (Mined dropped), so nothing backfills a brief it cannot serve.
+  Build + promote a covering DCP library FIRST; treat "DCP covers every brief the pipeline issues"
+  as Phase 1's hard entry condition.
 - **Phase 2 (severing) is the risk concentration** — the DCP path silently depends on OLD
   behaviour (`layer1_harmony` skeletons, `subject_stretto` offsets, `solver.FixedVoice`, three
   `generate` slices). A before/after byte-identity baseline on the DCP library build is the safety
@@ -209,13 +211,12 @@ spun_cell; layer1_harmony; zones; codetta.
 
 ## 7. Decisions
 
-- **Selector mechanism — RESOLVED-BRIEF FIELD** (`brief.subject_source ∈ {dcp, mined}`), operator
-  ruling 2026-08-18. Travels with the compose request and is recorded in the `.brief` artifact, so
-  every rendered piece names its source.
+- **Single source: DCP** (operator ruling 2026-08-18). `MinedSubjectSource` is dropped (unwired,
+  major-key-only); `data/mined_subjects/` + the Mined modules deleted, the shared `.note` parser
+  relocated to `common/note_parse.py`. No selector is built while there is one source (the
+  `subject_source` field can carry a name later if a second source appears).
+- **Legacy source EXCISED** (operator ruling 2026-08-18) — no legacy option, no legacy default;
+  `DcpSubjectSource` becomes `DEFAULT_SUBJECT_SOURCE`.
+- **DCP store home — `data/subjects/dcp/`** (operator ruling 2026-08-18); unrelated to `data/mined/`
+  (analysis grammar for composition, stays).
 - **`subject_writer*` relocation home — `src/midi/`** (operator ruling 2026-08-18).
-- **Legacy source EXCISED** (operator ruling 2026-08-18) — `dcp`/`mined` only; no legacy option,
-  no legacy default. `dcp` is the standing default (the only universal source); `mined` is the
-  major-key option.
-- **Whether the operator ever prefers `mined` over `dcp`** where both apply — the one thing still
-  deferred to the ear, at Phase 1's audition. It changes only which source a given brief selects,
-  not the plan.
