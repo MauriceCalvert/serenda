@@ -106,28 +106,31 @@ The store is the same idea as the (now-dropped) mined fixtures — a committed s
 source selects by seed — with one extra axis because DCP subjects are **frame-parameterised, not
 key-carrying**:
 
-- **A committed library `data/subjects/dcp/`** (the `data/subjects/` namespace the `subject_library`
-  spec reserves; free today). Curated DCP survivors serialised as `.note`/`.yaml`
-  (`GeneratedSubjectPair`-loadable via `subject_library`/`subject_writer_yaml`), tracked in git.
+- **A committed library `data/counterpoint/subjects/`** — beside `subject_geometry.yaml`, so the
+  counterpoint solver's INPUT constants and its OUTPUT subject library share one home. Curated DCP
+  survivors serialised as `.note`/`.yaml` + the `dcp_search_results.yaml` manifest (which already
+  carries each survivor's subject/CS/stretto/invertibility in full), tracked in git.
 - **Indexed by frame config.** A DCP subject is key/mode-free but tied to a frame — metre, bar
   count, harmonic rhythm, mode — exactly the `<metre>_<bars>bar_<hr>` subfolders the search already
   emits, plus mode. Stored under those subfolders. `DcpSubjectSource` resolves the brief's
-  `(mode, metre, harmonic_rhythm, n_bars)` -> the matching subfolder -> picks by `seed % len` ->
-  realises to `brief`'s key. (The brief carries all four fields already.)
-- **Promoted, not scratch.** An offline step runs `dcp_subject_search` (-> gitignored
-  `output/subjects_dcp/`), curates/certifies, and **promotes** the chosen survivors into
-  `data/subjects/dcp/` with a `provenance.json` — the repo's mined-artifact pattern
-  (cf. `figure_recipes`). The scratch stays the working area; the committed library is the promoted
-  subset the composer draws from.
+  `(mode, metre, harmonic_rhythm, n_bars)` -> the matching subfolder -> reads its manifest -> picks
+  by `seed % len` -> realises to `brief`'s key. (The brief carries all four fields already.)
+- **Promoted, not scratch.** `dcp_subject_search`'s raw sweep stays in gitignored
+  `output/subjects_dcp/` (exploratory — many tuning runs); an offline step curates/certifies and
+  **promotes** the chosen survivors into `data/counterpoint/subjects/` with a `provenance.json`
+  (the repo's mined-artifact pattern, cf. `figure_recipes`). The committed promoted subset — not
+  the scratch — is what the composer draws from.
 - **Coverage is the entry condition.** The library must hold subjects for **every frame config the
   compose pipeline issues**; a config with no entry has no subject, and — since DCP is now the SOLE
   source — nothing backfills. Enumerate the pipeline's frame configs and confirm the promoted
   library covers them all before Phase 1 lands. This makes concrete the "DCP covers every brief"
   gate in §6.
 
-Store home **decided** (operator 2026-08-18): `data/subjects/dcp/` (the `subject_library`-reserved
-namespace). This is unrelated to `data/mined/`, which is the analysis pipeline's grammar/vocab home
-for COMPOSITION (planner, device-schedule) and stays put.
+Store home **decided** (operator 2026-08-18): `data/counterpoint/subjects/` — the composer's
+subject source must be committed and versioned, NOT read from the gitignored `output/` scratch,
+and it belongs with the counterpoint solver's other data (`subject_geometry.yaml`). This is
+unrelated to `data/mined/`, the analysis pipeline's grammar/vocab home for COMPOSITION (planner,
+device-schedule), which stays put.
 
 ---
 
@@ -138,7 +141,7 @@ modules are only deleted at the end). The severing is a prerequisite for *deleti
 *use*, so it moves after the audition.
 
 1. **Build the DCP store, wire the source, EXCISE the legacy source.**
-   (a) **Build + promote the committed DCP library** `data/subjects/dcp/` (§3.1): run
+   (a) **Build + promote the committed DCP library** `data/counterpoint/subjects/` (§3.1): run
    `dcp_subject_search` over every frame config the pipeline issues, curate/certify, promote the
    survivors with a `provenance.json`. Entry condition: coverage of all issued frame configs.
    (b) `DcpSubjectSource` resolves brief -> frame-config -> seed against that library and realises
@@ -217,6 +220,7 @@ spun_cell; layer1_harmony; zones; codetta.
   `subject_source` field can carry a name later if a second source appears).
 - **Legacy source EXCISED** (operator ruling 2026-08-18) — no legacy option, no legacy default;
   `DcpSubjectSource` becomes `DEFAULT_SUBJECT_SOURCE`.
-- **DCP store home — `data/subjects/dcp/`** (operator ruling 2026-08-18); unrelated to `data/mined/`
-  (analysis grammar for composition, stays).
+- **DCP store home — `data/counterpoint/subjects/`** (operator ruling 2026-08-18): committed and
+  versioned, beside `subject_geometry.yaml`, NOT the gitignored `output/` scratch. Unrelated to
+  `data/mined/` (analysis grammar for composition, stays).
 - **`subject_writer*` relocation home — `src/midi/`** (operator ruling 2026-08-18).
