@@ -2,13 +2,14 @@ name:                invention
 # Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): the imitative occasion.
 occasion:            invention
 # Form: the IMITATIVE Form (subject/answer geometry, exposition, episodes, inversions).
-# Reverted from device_schedule (T11) on 2026-08-16: device_schedule spins ONE WITHIN-BAR
-# cell (realizer.spun_cell.spin_bar_figure tiles inside a single bar and resets the harmony
-# each bar), which collapsed the invention's 2-4 bar SUBJECT into a 1-bar spun figure -- an
-# invention reduced to a prelude, every seed a near-clone of one arch. subject_length_bars: 3
-# (below) is the invention's real subject length, and only the imitative Form consumes it
-# (device_schedule.resolve_knobs pins it to 1 for the spin geometry). The occasion's
-# default_idiom: dialogue is inherited here (imitative admits it), so no explicit idiom key.
+# The subject/CS pair is drawn from the committed DCP counterpoint-solver library
+# (subject_source_dcp.DcpSubjectSource, the sole subject source since the old generator was
+# retired -- docs/Tier3_Design/subject_generator_retirement.md). The library is indexed by
+# FRAME, so metre + subject_length_bars + harmonic_rhythm below MUST name a promoted frame:
+# 4/4 + 1 bar + bar -> data/counterpoint/subjects/4-4_1bar_bar/. Other frames are added by
+# sweeping (tools/dcp_subject_search.py) and promoting (tools/dcp_promote_subjects.py). The
+# occasion's default_idiom: dialogue is inherited here (imitative admits it), so no explicit
+# idiom key.
 form:                imitative
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Twiddle to taste per genre.
@@ -16,13 +17,15 @@ humanisation_intensity: 0.4
 default_affect:      Freude
 metre:               [4, 4]
 voice_count:         2
-subject_length_bars: 3
+# The DCP subject-library frame (with metre + harmonic_rhythm): 4/4 + 1 bar + beat.
+subject_length_bars: 1
 inversion_distances: [7]
 # stretto: OPTIONAL, not expected (2026-08-16) -- inventions are not stretto pieces; stretto
 # is fugal. So the subject-generator's stretto-viability gate does NOT bind the invention
 # (it binds only stretto in {required, expected}); reserve it for the fugue.
 stretto:             optional
 opening_degree:      1
+# bar: completes the DCP library frame 4-4_1bar_bar (1 chord-slot per bar).
 harmonic_rhythm:     bar
 scope:               medium
 codetta:             optional

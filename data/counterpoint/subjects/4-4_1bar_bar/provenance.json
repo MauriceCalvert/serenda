@@ -1,0 +1,21 @@
+{
+  "source": "C:\\Users\\Momo\\AppData\\Local\\Temp\\claude\\D--projects-Barok-barok-source-serenda\\017b24e1-184d-44b3-bfff-870bee328aac\\scratch\\sweep_1bar_bar\\dcp_search_results.yaml",
+  "git_rev": "d05629c8887aa471cba0133f1c3544694c98780d",
+  "frame": {
+    "metre": [
+      4,
+      4
+    ],
+    "bars": 1,
+    "harmonic_rhythm": "bar"
+  },
+  "subjects": 353,
+  "minor": 176,
+  "sweep_counts": {
+    "pairs_collected": 400,
+    "invertible_all_three": 313,
+    "with_stretto": 20,
+    "prize_count": 19,
+    "listed_in_manifest": 353
+  }
+}

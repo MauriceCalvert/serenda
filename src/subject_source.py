@@ -1,24 +1,23 @@
 """Subject-source port -- inject the imitative subject/answer/CS engine.
 
 The content-seam boundary for the imitative model. `ImitativeModel.generate_pair`
-draws its subject pair through an injected `SubjectSource` instead of
-lazy-importing `subject_generator.generate.generate` inline. Production wires
-`DEFAULT_SUBJECT_SOURCE`, whose `.generate()` lazy-imports the real engine at
-call time -- so this module carries NO static import of the (heavy, CP-SAT,
-import-cycle-prone) `subject_generator` package, and stays layer-unmapped
-(A009-safe: neither an executor->planner nor a checker->planner edge). A test
-passes a `FakeSubjectSource` with a canned pair.
+draws its subject pair through an injected `SubjectSource`. Production wires
+`DEFAULT_SUBJECT_SOURCE` = `DcpSubjectSource`, the committed DCP counterpoint-
+solver subject library -- the SOLE subject source since the old kopfmotiv / cell
+/ CP-SAT generator was retired (docs/Tier3_Design/subject_generator_retirement.md).
+A test passes a `FakeSubjectSource` with a canned pair.
 
-The lazy import inside `.generate()` preserves the exact cycle-break that the old
-inline `from subject_generator.generate import generate` at the call site
-provided: the composition_model registry pulls in this seam, and
-`subject_generator` pulls the registry back in, so a module-level import here
-would reintroduce the cycle.
+`subject_source_dcp` carries no static edge into the heavy `subject_generator`
+package (only the leaf `subject_dcp_frame`); its `.generate()` lazy-imports the
+row->pair reconstruction, so this seam preserves the exact composition_model <->
+subject_generator cycle-break the old inline `from subject_generator.generate
+import generate` at the call site provided -- the registry pulls in this seam and
+`subject_generator` pulls the registry back in.
 """
-
 import typing
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
+from subject_source_dcp import DcpSubjectSource
 
 
 class SubjectSource(typing.Protocol):
@@ -33,20 +32,7 @@ class SubjectSource(typing.Protocol):
     ) -> GeneratedSubjectPair: ...
 
 
-class _DefaultSubjectSource:
-    """The production `SubjectSource`: delegates to the real
-    `subject_generator.generate.generate`, imported lazily inside `.generate()`
-    to keep this module free of a static `subject_generator` edge (cycle-break;
-    A009 layer-safety)."""
-
-    def generate(
-        self, *, brief: ResolvedBrief, max_attempts: int | None = None,
-    ) -> GeneratedSubjectPair:
-        from subject_generator.generate import generate
-        return generate(brief=brief, max_attempts=max_attempts)
-
-
-# The production subject engine the content seam defaults to (a stateless
-# singleton: `.generate()` holds no instance state, so one instance is safe to
-# share -- the NULL_TRACER precedent).
-DEFAULT_SUBJECT_SOURCE: _DefaultSubjectSource = _DefaultSubjectSource()
+# The production subject engine the content seam defaults to: the committed DCP
+# subject library (a stateless singleton -- `.generate()` holds no instance
+# state, so one instance is safe to share; the NULL_TRACER precedent).
+DEFAULT_SUBJECT_SOURCE: DcpSubjectSource = DcpSubjectSource()

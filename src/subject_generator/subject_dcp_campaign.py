@@ -8,8 +8,11 @@ the single-frame sweep (run_search) lives there.
 import logging
 from pathlib import Path
 
+from subject_generator.subject_dcp_frame import frame_dirname
 from subject_generator.subject_dcp_pool import configure_logging
 from subject_generator.subject_dcp_run import run_search
+
+__all__ = ["frame_dirname", "load_frame_configs", "run_campaign"]
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 
@@ -49,12 +52,6 @@ def load_frame_configs(path: Path) -> list[dict]:
             f"got {cfg.get('mode')!r}"
         )
     return data
-
-
-def frame_dirname(*, metre: tuple[int, int], bars: int, harmonic_rhythm: str) -> str:
-    """The per-frame output subfolder name, e.g. '4-4_2bar_half_bar'. Encodes the
-    metre and bar-length so a multi-frame campaign never collides."""
-    return f"{metre[0]}-{metre[1]}_{bars}bar_{harmonic_rhythm}"
 
 
 def run_campaign(

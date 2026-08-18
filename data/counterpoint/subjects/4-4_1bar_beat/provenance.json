@@ -1,0 +1,21 @@
+{
+  "source": "D:\\projects\\Barok\\barok\\source\\serenda\\corpus\\subjects\\dcp_search_results.yaml",
+  "git_rev": "d05629c8887aa471cba0133f1c3544694c98780d",
+  "frame": {
+    "metre": [
+      4,
+      4
+    ],
+    "bars": 1,
+    "harmonic_rhythm": "beat"
+  },
+  "subjects": 500,
+  "minor": 255,
+  "sweep_counts": {
+    "pairs_collected": 2800,
+    "invertible_all_three": 2176,
+    "with_stretto": 149,
+    "prize_count": 135,
+    "listed_in_manifest": 500
+  }
+}

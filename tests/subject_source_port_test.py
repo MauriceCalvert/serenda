@@ -64,9 +64,10 @@ def check_fake_satisfies_the_protocol() -> None:
 
 
 def check_default_source_has_no_static_subject_generator_import() -> None:
-    """The default's .generate() lazy-imports the engine (cycle-break): the
-    subject_source MODULE body must not statically import subject_generator, and
-    the import must live INSIDE _DefaultSubjectSource.generate()."""
+    """The default's .generate() lazy-imports the row->pair reconstruction
+    (cycle-break): the subject_source MODULE body must not statically import the
+    heavy subject_generator package, and the import must live INSIDE
+    DcpSubjectSource.generate()."""
     import subject_source
 
     tree: ast.Module = ast.parse(inspect.getsource(subject_source))
@@ -81,6 +82,7 @@ def check_default_source_has_no_static_subject_generator_import() -> None:
     )
 
     gen_src: str = inspect.getsource(DEFAULT_SUBJECT_SOURCE.generate)
-    assert "from subject_generator.generate import generate" in gen_src, (
-        "the default source must lazy-import the real engine inside .generate()"
+    assert "from subject_generator.subject_dcp_render import pair_from_survivor" in gen_src, (
+        "the default DCP source must lazy-import pair_from_survivor inside "
+        ".generate() (cycle-break), not statically"
     )

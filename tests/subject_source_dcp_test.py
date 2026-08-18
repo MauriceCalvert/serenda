@@ -1,0 +1,114 @@
+"""Isolation tests for DcpSubjectSource (the committed DCP subject library).
+
+Selection is by frame -> mode -> seed against a committed manifest, then the
+chosen row realises to the brief's key. The tests build a tiny committed library
+on disk and assert: the right row is picked (seed modulo the mode pool), the key
+is relabelled to the brief's, mode filtering is honoured, and the two coverage
+gaps (no frame folder / no row in the brief's mode) are FALSIFIABLY refused.
+"""
+from pathlib import Path
+
+import pytest
+import yaml
+
+from common.domain import GeneratedSubjectPair
+from common.testing.dto_builders import a_brief
+from subject_source import SubjectSource
+from subject_source_dcp import DcpSubjectSource
+
+_FRAME: dict = {"metre": [4, 4], "bars": 1, "harmonic_rhythm": "bar"}
+
+
+def _row(*, seed: int, home_key: str, degrees: list[int]) -> dict:
+    n: int = len(degrees)
+    return {
+        "seed": seed, "home_key": home_key, "subject_degrees": degrees,
+        "subject_durations": ["1/4"] * n,
+        "subject_pitch_levels": list(range(n)),
+        "cs_degrees": [((d + 2 - 1) % 7) + 1 for d in degrees],
+        "cs_durations": ["1/4"] * n, "cs_pitch_levels": [-i for i in range(n)],
+        "kopfmotiv_notes": 2,
+    }
+
+
+_MAJ_A: dict = _row(seed=0, home_key="C", degrees=[1, 4, 2, 3, 5])
+_MAJ_B: dict = _row(seed=1, home_key="C", degrees=[1, 2, 3, 4])
+_MIN_C: dict = _row(seed=0, home_key="Am", degrees=[1, 3, 5, 3])
+
+
+def _library(tmp_path: Path, rows: list[dict], frame: dict = _FRAME) -> Path:
+    """Write a committed one-frame library under *tmp_path* and return its root."""
+    root: Path = tmp_path / "subjects"
+    frame_dir: str = f"{frame['metre'][0]}-{frame['metre'][1]}_{frame['bars']}bar_{frame['harmonic_rhythm']}"
+    (root / frame_dir).mkdir(parents=True)
+    (root / frame_dir / "dcp_search_results.yaml").write_text(
+        yaml.safe_dump({"frame": frame, "subjects": rows}), encoding="utf-8")
+    return root
+
+
+def check_selects_by_seed_and_realises_to_brief_key(tmp_path: Path) -> None:
+    """seed indexes the mode pool (modulo its length); the returned pair carries
+    the BRIEF's key, not the library row's spelling key."""
+    root: Path = _library(tmp_path, [_MAJ_A, _MAJ_B])
+    src: DcpSubjectSource = DcpSubjectSource(library_root=root)
+
+    first: GeneratedSubjectPair = src.generate(
+        brief=a_brief(mode="major", home_key="G", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=0))
+    assert isinstance(first, GeneratedSubjectPair)
+    assert first.subject_degrees == _MAJ_A["subject_degrees"]
+    assert first.home_key == "G"  # realised to the brief's key
+
+    second: GeneratedSubjectPair = src.generate(
+        brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=1))
+    assert second.subject_degrees == _MAJ_B["subject_degrees"]
+
+
+def check_seed_wraps_modulo_the_pool(tmp_path: Path) -> None:
+    """A seed past the pool size wraps (no index error): seed 2 -> pool[0]."""
+    root: Path = _library(tmp_path, [_MAJ_A, _MAJ_B])
+    out: GeneratedSubjectPair = DcpSubjectSource(library_root=root).generate(
+        brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=2))
+    assert out.subject_degrees == _MAJ_A["subject_degrees"]
+
+
+def check_mode_filter_selects_minor_row(tmp_path: Path) -> None:
+    """A minor brief draws ONLY from minor-key rows, even when majors precede."""
+    root: Path = _library(tmp_path, [_MAJ_A, _MAJ_B, _MIN_C])
+    out: GeneratedSubjectPair = DcpSubjectSource(library_root=root).generate(
+        brief=a_brief(mode="minor", home_key="Em", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=0))
+    assert out.subject_degrees == _MIN_C["subject_degrees"]
+    assert out.home_key == "Em"
+
+
+def check_missing_frame_folder_is_refused(tmp_path: Path) -> None:
+    """FALSIFIABLE coverage gate: a brief whose frame has no committed folder is
+    refused with the sweep+promote fix named."""
+    root: Path = _library(tmp_path, [_MAJ_A])  # only 4-4_1bar_bar exists
+    with pytest.raises(AssertionError, match="no committed DCP subjects"):
+        DcpSubjectSource(library_root=root).generate(
+            brief=a_brief(mode="major", home_key="C", metre=(3, 4),
+                          subject_length_bars=2, harmonic_rhythm="bar", seed=0))
+
+
+def check_missing_mode_is_refused(tmp_path: Path) -> None:
+    """FALSIFIABLE: a frame present but with no row in the brief's mode is refused
+    (not silently back-filled from the other mode)."""
+    root: Path = _library(tmp_path, [_MAJ_A, _MAJ_B])  # major only
+    with pytest.raises(AssertionError, match="no minor subject"):
+        DcpSubjectSource(library_root=root).generate(
+            brief=a_brief(mode="minor", home_key="Am", metre=(4, 4),
+                          subject_length_bars=1, harmonic_rhythm="bar", seed=0))
+
+
+def check_satisfies_subject_source_protocol(tmp_path: Path) -> None:
+    """DcpSubjectSource is structurally a SubjectSource (the port contract)."""
+    src: SubjectSource = DcpSubjectSource(library_root=_library(tmp_path, [_MAJ_A]))
+    assert isinstance(
+        src.generate(brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                                   subject_length_bars=1, harmonic_rhythm="bar",
+                                   seed=0)),
+        GeneratedSubjectPair)
