@@ -7,7 +7,9 @@ the fill's rhythms actually VARY (the audition's 16th-monoculture as the fixture
 import random
 from fractions import Fraction
 
-from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
+from counterpoint.duration_window import (
+    CORPUS_NOTE_VALUE_SHARE, CS_NOTE_VALUE_SHARE, DurationWindow, default_window,
+)
 from counterpoint.rhythm_draw import draw_durations
 from counterpoint.solve import solve_drawn
 from tests.counterpoint.support import detector_hard_faults, make_frame
@@ -29,6 +31,38 @@ def check_draw_is_deterministic_in_rng() -> None:
     a = draw_durations(rng=random.Random(11), budget=Fraction(2), window=window)
     b = draw_durations(rng=random.Random(11), budget=Fraction(2), window=window)
     assert a == b
+
+
+def check_bass_mix_draws_a_slower_line_than_the_soprano_mix() -> None:
+    """The countersubject's bass mix must yield fewer, longer notes than the soprano mix over
+    the same budget -- if the two mixes drew the same speed the fast-bass fix would be a no-op."""
+    window = default_window()
+    budget = Fraction(8)   # many notes, so the counts are stable across the same rng stream
+    sop = draw_durations(rng=random.Random(7), budget=budget, window=window)
+    bass = draw_durations(rng=random.Random(7), budget=budget, window=window,
+                          note_value_share=CS_NOTE_VALUE_SHARE)
+    assert all(d in CS_NOTE_VALUE_SHARE for d in bass), "a bass draw left the measured bass mix"
+    assert len(bass) < len(sop), (
+        f"the bass mix did not slow the line: {len(bass)} notes vs the soprano's {len(sop)}"
+    )
+    sixteenth = Fraction(1, 16)
+    assert (sum(1 for d in bass if d == sixteenth) / len(bass)
+            < sum(1 for d in sop if d == sixteenth) / len(sop)), (
+        "the bass mix draws no fewer 16ths than the soprano -- it is not the slower voice"
+    )
+
+
+def check_bass_window_can_draw_the_minim_and_semibreve() -> None:
+    """The CS draw window (built from the bass mix's longest value) must admit the minim and
+    semibreve the subject window excludes -- else the bass can never hold a long note."""
+    unit = default_window().unit                 # 1/16 grid
+    longest = max(CS_NOTE_VALUE_SHARE)           # the semibreve
+    cs_window = DurationWindow(longest=longest, ratiospan=unit / longest)
+    durs = draw_durations(rng=random.Random(1), budget=Fraction(8), window=cs_window,
+                          note_value_share=CS_NOTE_VALUE_SHARE)
+    assert max(durs) >= Fraction(1, 2), (
+        f"the bass window drew nothing longer than a crotchet: {max(durs)}"
+    )
 
 
 def check_drawn_pairs_are_legal_and_rhythms_vary() -> None:

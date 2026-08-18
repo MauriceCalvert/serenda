@@ -70,18 +70,32 @@ def solve_best(frame: SolveFrame, limit: int) -> list[SolvedPair]:
 
 def solve_drawn(frame: SolveFrame, limit: int, rng: random.Random) -> list[SolvedPair]:
     """*limit* draws of the production fill (design S11.11): per draw, the subject
-    TAIL rhythm (behind any pinned head) and the whole CS rhythm are DRAWN from the
-    corpus note-value mix and pinned, then ONE maximised solve chooses the pitches.
-    Rhythm variety comes from the corpus distribution, melodic quality from the
-    objective, legality from the unchanged laws. An infeasible draw (a rhythm no clean
-    counterpoint fits in this mode) yields nothing and the next draw proceeds."""
+    TAIL rhythm (behind any pinned head) is drawn from the SOPRANO note-value mix and the
+    whole CS rhythm from the slower BASS mix (CS_NOTE_VALUE_SHARE), both pinned, then ONE
+    maximised solve chooses the pitches. Drawing the CS from the bass mix stops it matching
+    the subject's speed (the fast-bass defect). Rhythm variety comes from the corpus
+    distributions, melodic quality from the objective, legality from the unchanged laws. An
+    infeasible draw (a rhythm no clean counterpoint fits in this mode) yields nothing and the
+    next draw proceeds."""
+    from dataclasses import replace
+
+    from counterpoint.duration_window import CS_NOTE_VALUE_SHARE, DurationWindow
+    from counterpoint.frame import VOICE_COUNTERSUBJECT
     from counterpoint.law_rhythm import add_attack_pattern
     from counterpoint.objective import add_objective
     from counterpoint.rhythm_draw import draw_durations
+    # The CS draws to the longest measured bass value (minim/semibreve) -- beyond the subject
+    # window's crotchet cap. Its draw window shares the grid unit but reaches that ceiling, and
+    # voice 1's sustain cap is lifted to match so a held bass note is legal. The subject
+    # window (frame.window) and voice 0 are untouched.
+    cs_longest = max(CS_NOTE_VALUE_SHARE)
+    cs_window = DurationWindow(longest=cs_longest, ratiospan=frame.window.unit / cs_longest)
+    cs_frame = replace(frame, voice_max_cells={
+        **(frame.voice_max_cells or {}), VOICE_COUNTERSUBJECT: cs_window.max_cells})
     out: list[SolvedPair] = []
     head_span = frame.head.span if frame.head is not None else None
     for _ in range(limit):
-        gm, vt, md = build_legal_model(frame=frame)
+        gm, vt, md = build_legal_model(frame=cs_frame)
         tail_budget = frame.span_end - (head_span or 0)
         if head_span is None:
             add_attack_pattern(gm=gm, v=0, start_cell=0, durations=draw_durations(
@@ -91,8 +105,9 @@ def solve_drawn(frame: SolveFrame, limit: int, rng: random.Random) -> list[Solve
             assert start.denominator == 1, f"head span {head_span} off the grid"
             add_attack_pattern(gm=gm, v=0, start_cell=int(start), durations=draw_durations(
                 rng=rng, budget=tail_budget, window=frame.window))
-        add_attack_pattern(gm=gm, v=1, start_cell=0, durations=draw_durations(
-            rng=rng, budget=frame.span_end, window=frame.window))
+        add_attack_pattern(gm=gm, v=VOICE_COUNTERSUBJECT, start_cell=0, durations=draw_durations(
+            rng=rng, budget=frame.span_end, window=cs_window,
+            note_value_share=CS_NOTE_VALUE_SHARE))
         add_objective(gm=gm, vt=vt, md=md)
         solver = _max_solver()
         status = solver.solve(gm.model)

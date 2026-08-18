@@ -10,7 +10,7 @@ tools.note_to_midi. Output layout:
 
 Two depths, one format:
   * Openings (default): the first --limit notes/piece (128, matching build_baroque's
-    extract depth) -> samples/. Cheap, reliable, enough for opening/gesture grammar.
+    extract depth) -> corpus/samples/. Cheap, reliable, enough for opening/gesture grammar.
   * Full pieces (--full, or --limit 0): every note/piece -> samples_full/. For
     on-demand whole-piece analysis (form, development), which openings truncate.
     Pair with --piece <id> to extract ONE piece lazily rather than the whole lot.
@@ -25,7 +25,7 @@ every DB has vPiece.
     PYTHONPATH=. python tools/build_samples.py --full --piece 5 telemann
 
 BACH IS FROZEN (canonical_corpus_spec.md section 12): bach.db is retired read-only and the
-samples/bach .note files must never be regenerated from it -- this tool refuses the
+corpus/samples/bach .note files must never be regenerated from it -- this tool refuses the
 retired DB. Bach sampling resumes against canonical.db via --db once that corpus lands
 (--db overrides the <composer>.db filename while the composer still names the output
 subdir; requires exactly one composer, since one DB cannot be several composers'
@@ -43,7 +43,7 @@ logger = logging.getLogger("build_samples")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CORPUS = os.path.normpath(os.path.join(_HERE, "..", "..", "..", "corpus"))
-_SAMPLES = os.path.normpath(os.path.join(_HERE, "..", "..", "..", "samples"))
+_SAMPLES = os.path.join(_CORPUS, "samples")             # per-piece openings live under corpus/
 _SAMPLES_FULL = os.path.normpath(os.path.join(_HERE, "..", "..", "..", "samples_full"))
 _COMPOSERS = ("bach", "telemann", "handel", "scarlatti", "vivaldi")
 _LIMIT = 128

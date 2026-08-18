@@ -74,7 +74,7 @@ def read_voices(path: Path) -> VoiceRows:
     missing: frozenset[str] = _REQUIRED_COLUMNS - frozenset(rows[0])
     assert not missing, (
         f"read_voices: {path} lacks columns {sorted(missing)} -- expected a "
-        f".note CSV per samples/README.md")
+        f".note CSV per corpus/samples/README.md")
     bar_length: Fraction | None = _bar_length(header=header)
     by_voice: dict[int, list[NoteRow]] = {}
     for row in rows:

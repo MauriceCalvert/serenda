@@ -1,6 +1,6 @@
 """Open a vendored corpus DB -- the sample-generation special case only.
 
-Musical analysis reads the .note samples (samples/README.md), never the DB. This
+Musical analysis reads the .note samples (corpus/samples/README.md), never the DB. This
 survives solely so the corpus-prep tools (tools/setmetadata.py) can point
 DatabaseManager at a vendored corpus/<name>.db without source.datalayer.db.
 open_database's external get_project_path lookup. Nothing on the analysis path

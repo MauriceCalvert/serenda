@@ -81,11 +81,12 @@ def _bind_spelling(gm: GridModel) -> None:
 
 
 def _cap_gaps(gm: GridModel) -> None:
-    """The one rhythm law: no note longer than the window's longest. A gap of g cells
-    is an attack then g-1 sustains; legal g in 1..max_cells (contiguous), so the cap is
-    'no window of max_cells consecutive cells is attack-free'."""
+    """The one rhythm law: no note longer than the voice's cell ceiling. A gap of g cells
+    is an attack then g-1 sustains; legal g in 1..cap (contiguous), so the cap is 'no window
+    of `cap` consecutive cells is attack-free'. The ceiling is PER VOICE (frame.cap_cells):
+    the countersubject may hold longer notes than the subject window allows (bass minims)."""
     m: cp_model.CpModel = gm.model
-    span: int = gm.frame.window.max_cells
     for v in range(gm.n_voices):
+        span: int = gm.frame.cap_cells(v)
         for c in range(gm.n_cells - span + 1):
             m.add_bool_or([gm.attack[v][c + i] for i in range(span)])

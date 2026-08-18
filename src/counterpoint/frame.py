@@ -61,6 +61,16 @@ class SolveFrame:
     # opening degree it is a selection the frame states, not a legality law; None
     # leaves the whole subject free.
     head: Head | None = None
+    # Per-voice note-length ceiling in grid cells (the _cap_gaps sustain cap). None caps
+    # every voice at the window's max_cells (the shared default). A voice may be given a
+    # HIGHER ceiling than the window -- the drawn-fill gives the countersubject a longer
+    # ceiling so the bass can hold minims the subject window excludes (the bass idiom).
+    voice_max_cells: dict[int, int] | None = None
+
+    def cap_cells(self, voice: int) -> int:
+        """The note-length ceiling for *voice* in grid cells: its per-voice override, or the
+        window's max_cells when none is set."""
+        return (self.voice_max_cells or {}).get(voice, self.window.max_cells)
 
     def __post_init__(self) -> None:
         assert self.invertibility in INVERTIBILITY_MODES, (

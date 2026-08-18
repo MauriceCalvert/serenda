@@ -13,6 +13,13 @@ of independent fixtures, so cutting it at a statement count moves fixtures away 
 thing they test and buys nothing. `pathroot` decides the directory half so this law and
 A010/L016 agree on where the boundaries are (A007). Only M008 steps back -- every other
 law still governs test code.
+
+ANALYSIS/REPORTING TOOLS may OPT OUT (operator ruling 2026-08-18) with a top-of-file
+`# lawcheck: M008 <reason>` marker -- for the same reason: a measurement/reporting script is
+a flat list of independent, single-purpose functions (one per statistic), so cutting it at a
+statement count scatters measurements away from the report they build and buys nothing. The
+marker is opt-IN and self-documenting (the L001 justification model); library and engine code
+has no such flat structure and stays under the cap.
 """
 import ast
 import io
@@ -25,6 +32,7 @@ from violation import Violation
 _LAW = "M008"
 _MODULE_CAP = 80
 _FUNC_CAP = 30
+_OPT_OUT = "# lawcheck: M008"   # a reporting/analysis tool's documented opt-out marker
 _SKIP = (tokenize.NEWLINE, tokenize.NL, tokenize.INDENT, tokenize.DEDENT,
          tokenize.COMMENT, tokenize.ENCODING, tokenize.ENDMARKER)
 
@@ -73,6 +81,8 @@ def check(*, path: str, source: str) -> list[Violation]:
     """
     if pathroot.is_test(path=path) or not gitdate.is_new(path=path):
         return []
+    if any(ln.strip().startswith(_OPT_OUT) for ln in source.splitlines()):
+        return []   # a reporting/analysis tool opting out with a documented reason
     lines = _statement_lines(source=source)
     out = [Violation(law=v.law, path=path, line=v.line, message=v.message,
                      scope=v.scope, magnitude=v.magnitude)

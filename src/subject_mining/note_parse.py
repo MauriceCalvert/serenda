@@ -1,6 +1,6 @@
 """Parse a .note text file (subject_mining).
 
-The .note format (samples/README.md) is a `## key value` metadata header then a
+The .note format (corpus/samples/README.md) is a `## key value` metadata header then a
 note-per-row CSV. This is the mined-generator's read side; musical analysis is
 always on the .note, never the corpus DB.
 """

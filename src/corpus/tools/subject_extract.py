@@ -36,17 +36,20 @@ _MAX_SCALE = 8   # power-of-2 slow-down ceiling (guards a degenerate median)
 # still the subject, truncated to the cap.
 SUBJECT_MAX_NOTES = 16
 
-# A parsed note and a top-line note.
-Note = tuple[Fraction, int, Fraction, int]   # (offset, midi, duration, bar)
+# A parsed note (carries its source track) and a voice-line note (track collapsed away).
+ParsedNote = tuple[Fraction, int, Fraction, int, str]   # (offset, midi, duration, bar, track)
+Note = tuple[Fraction, int, Fraction, int]              # (offset, midi, duration, bar)
 
 
-def parse_note(path: Path) -> tuple[dict[str, str], list[Note]]:
+def parse_note(path: Path) -> tuple[dict[str, str], list[ParsedNote]]:
     """Read a `.note` file into (header dict keyed by lowercased key, note rows).
 
-    A note row is (offset, midi, duration, bar); offset/duration are exact Fractions.
+    A note row is (offset, midi, duration, bar, track); offset/duration are exact Fractions.
+    The track is kept so the bass line can be read off the lowest-register part
+    (`bass_track`); the soprano `top_line` collapses it away.
     """
     header: dict[str, str] = {}
-    notes: list[Note] = []
+    notes: list[ParsedNote] = []
     lines = path.read_text(encoding="utf-8-sig").splitlines()
     col: dict[str, int] = {}
     for line in lines:
@@ -62,16 +65,17 @@ def parse_note(path: Path) -> tuple[dict[str, str], list[Note]]:
             continue
         cells = stripped.split(",")
         notes.append((Fraction(cells[col["offset"]]), int(cells[col["midi"]]),
-                      Fraction(cells[col["duration"]]), int(cells[col["bar"]])))
+                      Fraction(cells[col["duration"]]), int(cells[col["bar"]]),
+                      cells[col["track"]].strip()))
     return header, notes
 
 
-def top_line(notes: list[Note]) -> list[Note]:
+def top_line(notes: list[ParsedNote]) -> list[Note]:
     """The soprano: the HIGHEST note at each attack across the whole texture, ordered by
     onset. On any attack only the top note survives (operator ruling 2026-08-18) -- a chord
     or a polyphonic track collapses to its top voice."""
     by_onset: dict[Fraction, tuple[int, Fraction, int]] = {}
-    for offset, midi, duration, bar in notes:
+    for offset, midi, duration, bar, _track in notes:
         if offset not in by_onset or midi > by_onset[offset][0]:
             by_onset[offset] = (midi, duration, bar)
     return [(off, by_onset[off][0], by_onset[off][1], by_onset[off][2]) for off in sorted(by_onset)]

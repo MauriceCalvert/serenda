@@ -1,7 +1,7 @@
-"""Load opening windows from samples/<composer>/*.note -- the analysis-side loader.
+"""Load opening windows from corpus/samples/<composer>/*.note -- the analysis-side loader.
 
 Musical analysis reads the .note samples, never the corpus DB (see
-samples/README.md). This yields the same PieceOpening/OpeningNote objects
+corpus/samples/README.md). This yields the same PieceOpening/OpeningNote objects
 mine_openings consumes, built from the .note header (## inferpitch/infermode =
 the key, ## timenum/timeden = the metre) and the note rows (the earliest-entering
 voice's opening line). No DB, no vPiece: the .note already IS the extracted,

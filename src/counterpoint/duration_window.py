@@ -8,27 +8,63 @@ The legal duration set is a pure function of two parameters plus the metre:
         shortest = longest * ratiospan          # the grid unit = the shortest note
         return [k * shortest for k in 1 .. (longest / shortest)]
 
-The two parameters are CORPUS FACTS, not authored numbers. Over 43,793 mined
-subject themes (canonical.db tTheme, subject_gate_and_pick.md S8) the note-value
-mix is 46% 1/16, 31% 1/8, 8.7% 1/4, 2.1% 1/2, nothing shorter than 1/16, minims
-rare and positional. So (longest=1/4, ratiospan=1/4) -> shortest 1/16, grid 1/16,
-legal {1/16, 1/8, 3/16, 1/4} is the corpus window: it covers ~86% of subject note
-values and excludes the off-grid 3/32 and the 1/32 Bach never writes in a subject.
-This replaces the authored CS_MIN_NOTE_DURATION floor -- the grid FALLS OUT of the
-corpus, it is not asserted.
+The two parameters are CORPUS FACTS, not authored numbers. The measured subject mix
+(data/counterpoint/subject_geometry.yaml `timing`) is ~42% 1/16, 35% 1/8, 11% 1/4,
+3% 1/2, nothing on-grid shorter than 1/16, minims rare and positional. So
+(longest=1/4, ratiospan=1/4) -> shortest 1/16, grid 1/16, legal {1/16, 1/8, 3/16, 1/4}
+is the corpus window: it covers the bulk of subject note values and excludes the
+off-grid 3/32 and the 1/32 that is an ornament, not a subject value. This replaces the
+authored CS_MIN_NOTE_DURATION floor -- the grid FALLS OUT of the corpus, not asserted.
+
+The per-voice note-value MIXES (CORPUS_NOTE_VALUE_SHARE soprano, CS_NOTE_VALUE_SHARE
+bass) are LOADED from that same measured YAML below -- one source of truth, regenerated
+by tools/corpus/build_subject_geometry.py, never hand-transcribed.
 """
 
 from dataclasses import dataclass
 from fractions import Fraction
 
-# The corpus note-value mix (subject_gate_and_pick.md S8, 43,793 tTheme rows).
-# Measured, not authored -- kept as the provenance for the default window below.
-CORPUS_NOTE_VALUE_SHARE: dict[Fraction, float] = {
-    Fraction(1, 16): 0.46,
-    Fraction(1, 8): 0.31,
-    Fraction(1, 4): 0.087,
-    Fraction(1, 2): 0.021,
+import yaml
+
+from common.constants import _ROOT
+
+# The note-value mixes are LOADED, not authored: the single source of truth is the measured
+# subject geometry (tools/corpus/build_subject_geometry.py -> this YAML). CORPUS_ is the
+# SOPRANO/subject mix (its `timing` section), CS_ the BASS/lower-voice mix (its `bass`
+# section) -- so the countersubject draws slower than the subject (the fast-bass fix) and
+# neither is a hand-transcribed constant that can drift from the measurement.
+_GEOMETRY_YAML = _ROOT / "data" / "counterpoint" / "subject_geometry.yaml"
+# The on-grid note values the fixed 1/16 solve lattice can carry (k/16 for k in 1,2,4,8,16).
+# The measured mix also holds off-grid 1/32, 1/64 and an 'irregular' bucket; those cannot sit
+# on the grid, so they are dropped -- the draw only ever picks an on-grid value anyway.
+_ONGRID_KEYS: dict[str, Fraction] = {
+    "1/16": Fraction(1, 16), "1/8": Fraction(1, 8), "1/4": Fraction(1, 4),
+    "1/2": Fraction(1, 2), "1": Fraction(1),
 }
+
+
+def _measured_share(doc: dict, section: str) -> dict[Fraction, float]:
+    """The on-grid note-value share of *section* (`timing` or `bass`) of the geometry YAML."""
+    assert section in doc, (
+        f"{_GEOMETRY_YAML} has no `{section}` section; regenerate it with "
+        f"tools/corpus/build_subject_geometry.py")
+    dist: dict = doc[section]["note_value_class_share"]["distribution"]
+    share: dict[Fraction, float] = {
+        frac: dist[key]["share"] for key, frac in _ONGRID_KEYS.items() if key in dist
+    }
+    assert share, f"no on-grid note value in the `{section}` mix of {_GEOMETRY_YAML}"
+    return share
+
+
+def _load_mixes() -> tuple[dict[Fraction, float], dict[Fraction, float]]:
+    assert _GEOMETRY_YAML.is_file(), (
+        f"missing {_GEOMETRY_YAML}; the counterpoint note-value mixes load from it -- run "
+        f"tools/corpus/build_subject_geometry.py to generate it")
+    doc: dict = yaml.safe_load(_GEOMETRY_YAML.read_text(encoding="utf-8"))
+    return _measured_share(doc, "timing"), _measured_share(doc, "bass")
+
+
+CORPUS_NOTE_VALUE_SHARE, CS_NOTE_VALUE_SHARE = _load_mixes()
 
 # The default corpus window: longest a crotchet, shortest a semiquaver. Drawn
 # per D018 when the minim opening is wanted (longest mostly 1/4, occasionally

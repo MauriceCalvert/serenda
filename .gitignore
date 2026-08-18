@@ -65,15 +65,18 @@ fluidsynth/
 # source; ignored so it can never be swept into a commit.
 SERENDA_MODEL_SNAPSHOT
 
-# Generated per-piece .note/.mid samples (tools/corpus/build_samples_cli.py) -- keep
-# only the README; the generated .note/.mid/index.html stay ignored. The index
-# GENERATOR is no longer excepted here: it moved to tools/samples/build_index.py with
-# the other entry points (A010), so it is tracked by virtue of not being under /samples/.
-/samples/*
-!/samples/README.md
+# Corpus source samples and extracted subjects (corpus/) -- both are generated,
+# main-checkout-only artifacts beside the DBs. corpus/samples/<composer>/*.note+.mid are the
+# per-piece openings (tools/corpus/build_samples_cli.py); corpus/subjects/<composer>/*.note+.mid
+# are the extracted subject+bass (tools/corpus/build_subjects_cli.py). Keep only the READMEs;
+# the generated .note/.mid/index.html stay ignored.
+/corpus/samples/*
+!/corpus/samples/README.md
+/corpus/subjects/*
+!/corpus/subjects/_readme.md
 
 # Full-depth per-piece .note/.mid (build_samples.py --full), generated on demand
-# for whole-piece analysis. Same format as /samples/, every note; all ignored.
+# for whole-piece analysis. Same format as corpus/samples/, every note; all ignored.
 /samples_full/
 
 # Corpus DBs (corpus/): ~1GB of vendored SQLite, re-copied from

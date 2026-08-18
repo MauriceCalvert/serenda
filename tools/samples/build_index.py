@@ -1,4 +1,4 @@
-"""Build ``index.html`` for the ``samples/`` directory.
+"""Build ``index.html`` for the ``corpus/samples/`` directory.
 
 Walks every ``<composer>/<id>_<name>.note`` opening and emits a single
 self-contained, searchable ``index.html`` listing each piece by its **title**
@@ -15,11 +15,11 @@ this script is tracked. Run it against a *populated* samples directory:
     python build_index.py                 # indexes this script's own dir
     python build_index.py <samples_dir>   # indexes an explicit dir
 
-The default matters: in an external worktree the local ``samples/`` is empty
+The default matters: in an external worktree the local ``corpus/samples/`` is empty
 (the samples live only in the main checkout), so point it at the checkout that
 actually holds the ``.note`` files, e.g.
 
-    python build_index.py "D:/projects/Barok/barok/source/serenda/samples"
+    python build_index.py "D:/projects/Barok/barok/source/serenda/corpus/samples"
 """
 from __future__ import annotations
 
@@ -284,14 +284,14 @@ _PAGE: str = """<!doctype html>
 def main(argv: list[str]) -> int:
     """Resolve the samples directory (arg or this script's dir), build the index,
     write ``index.html`` beside the samples, and report the count."""
-    # samples/ is a repo directory, not package data: two levels up from
+    # corpus/samples/ is a repo directory, not package data: two levels up from
     # tools/samples/ is the checkout root.
-    default_root: Path = Path(__file__).resolve().parents[2] / "samples"
+    default_root: Path = Path(__file__).resolve().parents[2] / "corpus" / "samples"
     samples_root: Path = Path(argv[1]).resolve() if len(argv) > 1 else default_root
     assert samples_root.is_dir(), (
         f"samples directory does not exist: {samples_root}. Pass a populated "
         f"samples dir, e.g. python build_index.py "
-        f'"D:/projects/Barok/barok/source/serenda/samples"'
+        f'"D:/projects/Barok/barok/source/serenda/corpus/samples"'
     )
     by_composer: dict[str, list[Piece]] = collect(samples_root)
     total: int = sum(len(v) for v in by_composer.values())

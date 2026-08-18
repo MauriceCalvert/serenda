@@ -1,6 +1,6 @@
 """Rerun gesture extraction from the .note samples (no DB) -> vocab/*_gestures.yaml.
 
-Musical analysis reads samples/ (see samples/README.md); this mines the opening
+Musical analysis reads corpus/samples/ (see corpus/samples/README.md); this mines the opening
 head-contour vocabulary straight from those .note files. Per composer: mine 4-6
 note opening windows, collapse rhythm variants into one contour, dedup the same
 work under two filenames, keep the best-N by recurrence. Contours recurring in
@@ -25,7 +25,7 @@ from corpus.pipeline.vocab_emit import partition
 logger = logging.getLogger("extract_vocab")
 
 _PKG = os.path.dirname(os.path.abspath(corpus.__file__))  # the installed corpus/ package
-_SAMPLES = os.path.normpath(os.path.join(_PKG, "..", "..", "samples"))
+_SAMPLES = os.path.normpath(os.path.join(_PKG, "..", "..", "corpus", "samples"))
 _VOCAB = os.path.join(_PKG, "vocab")
 _COMPOSERS = ("bach", "handel", "telemann", "scarlatti", "vivaldi")
 _LENGTHS = (4, 5, 6)   # 4-6 note opening heads
@@ -66,7 +66,7 @@ def _write(doc: Dict, path: str) -> None:
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Mine head-gesture vocab from the .note samples.")
-    parser.add_argument("--samples", default=_SAMPLES, help="samples dir (default: repo-root/samples)")
+    parser.add_argument("--samples", default=_SAMPLES, help="samples dir (default: corpus/samples)")
     parser.add_argument("--top", type=int, default=_TOP, help="best-N per file (default: 50)")
     parser.add_argument("--min", type=int, default=_MIN, help="min recurrence (default: 2)")
     args = parser.parse_args()

@@ -26,7 +26,7 @@ def mine_composer(
 ) -> CountedTable:
     """Mine one composer's opening heads -> (signature table, total windows).
 
-    Analysis reads the .note samples (samples/README.md), never the DB. Uniform
+    Analysis reads the .note samples (corpus/samples/README.md), never the DB. Uniform
     path: the opening of every piece, no genre privilege for any composer.
     """
     openings = load_openings(samples_dir, composer, max(lengths))

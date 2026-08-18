@@ -6,7 +6,7 @@ a corpus and cannot drift with how the notes were queried.
 
 A `.note` file is a piece as legible text: `## key value` header lines carrying the vPiece
 metadata, then one row per note (offset/duration in whole notes, bar, beat, pitch). The
-reader's guide is `samples/README.md`; `analysis/io/corpus_reader.note_text` mirrors this
+reader's guide is `corpus/samples/README.md`; `analysis/io/corpus_reader.note_text` mirrors this
 serialisation for the analysis side (converging the two is DRY debt in workflow/todo.md).
 """
 import re

@@ -75,7 +75,7 @@ def load_note(path: str, *, metre: tuple[int, int] | None = None) -> Piece:
     missing = [c for c in _REQUIRED if c not in rows[0]]
     assert not missing, (
         f"load_note: {path!r} lacks columns {missing}; expected a .note CSV per "
-        f"samples/README.md (samples dialect) or the engine's headerless dialect.")
+        f"corpus/samples/README.md (samples dialect) or the engine's headerless dialect.")
     marks = _marks(rows)
     chosen = (Metre(num=metre[0], den=metre[1]) if metre is not None
               else _header_metre(header) or recover(marks))

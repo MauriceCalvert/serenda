@@ -14,7 +14,7 @@ touches it**, not at startup.
 | BNF, YAML file grammars | `docs/Tier1_Normative/grammar.md` |
 | Diagnosing architecture | `workflow/chaz.md` |
 | Judging music | `workflow/bob.md` |
-| Parsing `.note` | `samples/README.md` |
+| Parsing `.note` | `corpus/samples/README.md` |
 | Compose / render / engrave / publish | `workflow/runbook.md` — the command cheat-sheet |
 | Worktrees, integration, prune | `workflow/git_sop.md` |
 | Corpus schema in full | `docs/Tier3_Design/canonical_entity_model.md` |
@@ -25,7 +25,9 @@ If there is no instruction from the user, run `todo.cmd` and propose the top REA
 ## Musical Analysis
 
 Analyse the **corpus DB**, never the `.note` samples (ruling 2026-07-10). `.note` is for
-**gesture/head-motif work only** — read `samples/README.md`.
+**gesture/head-motif work only** — read `corpus/samples/README.md`. The corpus source
+material lives under `corpus/` (main-checkout only): `corpus/samples/<composer>/` are the
+per-piece openings, `corpus/subjects/<composer>/` the extracted subject+bass, beside the DBs.
 
 **Bach = `corpus/canonical.db`.** `bach.db` is RETIRED: read-only provenance, never written,
 never analysed. Full schema in `canonical_entity_model.md`; the load-bearing facts:
@@ -58,7 +60,7 @@ All DBs live in `corpus/`, gitignored, **main checkout only**. Rebuild Bach with
 `tools\corpus\build_canonical.cmd` from the main checkout — the chain runs entire or not at
 all and `canonical_certify` is its mandatory final gate. Only `src/corpus/tools/canonical/`
 writes `canonical.db`; every other writer refuses `bach`. `ensure_vpiece.py` is **legacy-schema
-only**. Mined Bach artefacts and `samples/` `.note` files are **frozen** until regenerated.
+only**. Mined Bach artefacts and `corpus/samples/` `.note` files are **frozen** until regenerated.
 
 ## Git
 
