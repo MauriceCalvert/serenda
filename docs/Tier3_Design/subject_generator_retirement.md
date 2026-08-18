@@ -74,9 +74,11 @@ both can be auditioned**, and **the legacy (old-generator) source is EXCISED —
 option and never a default.** Design (decisions locked, §7):
 
 - **Two sources behind the one `SubjectSource` port** — no legacy:
-  - `DcpSubjectSource` — selects a pair from a pre-built DCP subject **library** by brief/seed
-    (the offline `subject_dcp_search` catalogue, the `MinedSubjectSource` pattern — NOT a live
-    per-brief solve, which grinds). Key/mode-free, so it covers the **whole brief space**. *(new)*
+  - `DcpSubjectSource` — selects a pair from a **committed DCP subject library** (§3.1) by
+    brief -> frame-config -> seed, then realises it to the brief's key. NOT a live per-brief solve
+    (which grinds minutes), and NOT the gitignored search scratch. Key/mode-free, so with a
+    covering library it serves the **whole brief space**. *(new — the library and the source both
+    need building; see §3.1)*
   - `MinedSubjectSource` — real Bach pairs from `data/mined_subjects` *(exists, old-free today)*,
     but **major-key / simple-metre ONLY** (`mine_pair` returns None otherwise) — a PARTIAL source.
 - **`DcpSubjectSource` is the standing default** (it is the only universal source once legacy is
@@ -89,7 +91,41 @@ option and never a default.** Design (decisions locked, §7):
 - **Excising the legacy SOURCE ≠ deleting the old MODULES.** The compose pipeline stops routing
   through the old engine as soon as the sources above are wired (a source-port change); the 73 OLD
   modules physically remain until the DCP path is severed from them (Phase 2) and they are deleted
-  (Phase 4). "Legacy excised" is done at the source port up front; the dead code is swept later.
+  (Phase 5). "Legacy excised" is done at the source port up front; the dead code is swept later.
+
+---
+
+## 3.1 Where the composer draws DCP subjects from (the store)
+
+**Today: nowhere.** `tools/dcp_subject_search.py` writes `output/subjects_dcp/` (per-run
+`.note`/`.yaml`/manifest), and that path is **gitignored scratch** — a fresh checkout has none of
+it and it is not indexed for selection. There is no committed DCP library and no `DcpSubjectSource`.
+This is the gap that must close before `DcpSubjectSource` can exist.
+
+The store mirrors the mined one (`data/mined_subjects/*.note` + `MinedSubjectSource`), with one
+extra axis because DCP subjects are **frame-parameterised, not key-carrying**:
+
+- **A committed library `data/subjects/dcp/`** (the `data/subjects/` namespace the `subject_library`
+  spec reserves; free today). Curated DCP survivors serialised as `.note`/`.yaml`
+  (`GeneratedSubjectPair`-loadable via `subject_library`/`subject_writer_yaml`), tracked in git.
+- **Indexed by frame config.** A DCP subject is key/mode-free but tied to a frame — metre, bar
+  count, harmonic rhythm, mode — exactly the `<metre>_<bars>bar_<hr>` subfolders the search already
+  emits, plus mode. Stored under those subfolders. `DcpSubjectSource` resolves the brief's
+  `(mode, metre, harmonic_rhythm, n_bars)` -> the matching subfolder -> picks by `seed % len` ->
+  realises to `brief`'s key. (The brief carries all four fields already.)
+- **Promoted, not scratch.** An offline step runs `dcp_subject_search` (-> gitignored
+  `output/subjects_dcp/`), curates/certifies, and **promotes** the chosen survivors into
+  `data/subjects/dcp/` with a `provenance.json` — the repo's mined-artifact pattern
+  (cf. `figure_recipes`). The scratch stays the working area; the committed library is the promoted
+  subset the composer draws from.
+- **Coverage is the entry condition.** The library must hold subjects for **every frame config the
+  compose pipeline issues**; a config with no entry has no DCP subject, and Mined cannot backfill
+  (major-key only). Enumerate the pipeline's frame configs and confirm the promoted library covers
+  them before Phase 1 lands. This makes concrete the "DCP covers every brief" gate in §6.
+
+Open sub-decision: `data/subjects/dcp/` (proposed, using the reserved namespace) vs a flat
+`data/dcp_subjects/` parallel to `data/mined_subjects/`; and whether to align the mined store under
+`data/subjects/mined/` for symmetry (optional, deferred — not required to proceed).
 
 ---
 
@@ -99,13 +135,16 @@ The audition comes FIRST (both new sources work today; DCP still importing OLD i
 auditioning — the OLD modules are only deleted at the end). The severing is a prerequisite for
 *deletion*, not for *use*, so it moves after the audition.
 
-1. **Wire the two sources + EXCISE the legacy source.** Build a DCP subject **library** (offline
-   `subject_dcp_search` catalogue over the brief space); `DcpSubjectSource` selects from it;
-   confirm `MinedSubjectSource`. Selector = `brief.subject_source ∈ {dcp, mined}`; **delete
-   `_DefaultSubjectSource`/the `subject_generator.generate` route** from `subject_source.py`;
-   default = `dcp`. **Ear-gate**: compose the same briefs through `dcp` and `mined`, audition the
-   renders, pick the standing default. *(The old MODULES still exist — the DCP path imports them
-   until Phase 2 — but nothing routes through the old engine as a subject source anymore.)*
+1. **Build the DCP store, wire the two sources, EXCISE the legacy source.**
+   (a) **Build + promote the committed DCP library** `data/subjects/dcp/` (§3.1): run
+   `dcp_subject_search` over every frame config the pipeline issues, curate/certify, promote the
+   survivors with a `provenance.json`. Entry condition: coverage of all issued frame configs.
+   (b) `DcpSubjectSource` resolves brief -> frame-config -> seed against that library and realises
+   to key; confirm `MinedSubjectSource`. (c) Selector = `brief.subject_source ∈ {dcp, mined}`;
+   **delete `_DefaultSubjectSource`/the `subject_generator.generate` route** from
+   `subject_source.py`; default = `dcp`. **Ear-gate**: compose the same briefs through `dcp` and
+   `mined`, audition the renders, pick the standing default. *(The old MODULES still exist — the DCP
+   path imports them until Phase 2 — but nothing routes through the old engine as a subject source.)*
 2. **Sever DCP <-> OLD** *(the crux)* — relocate/extract/repoint the eight §2 edges so every
    `subject_dcp_*` module imports nothing from the OLD bucket. Gate: the DCP library build stays
    byte-identical (before/after baseline); the DCP tools pull in no OLD module.
