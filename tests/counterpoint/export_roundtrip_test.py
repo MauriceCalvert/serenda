@@ -83,7 +83,12 @@ def check_realised_export_is_detector_clean() -> None:
 
 
 def check_library_fill_is_stratified_by_mode() -> None:
-    entries = fill_library(frame_for_mode=_minor_frame, per_mode_limit=25)
+    # A small per-mode budget: the claim under test is STRATIFICATION, not depth, and
+    # each fill solution is an optimisation solve over a corpus-rhythm draw, not a
+    # free enumeration step.
+    import random
+    entries = fill_library(frame_for_mode=_minor_frame, per_mode_limit=3,
+                           rng=random.Random(0))
     assert entries, "the library fill produced nothing"
     modes = {e.invertibility for e in entries}
     assert modes <= set(INVERTIBILITY_MODES)

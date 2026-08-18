@@ -15,10 +15,10 @@ from subject_generator.subject_writer_midi import write_mid, write_note
 
 def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
     """Build a CatalogueEntry from a DcpSubjectResult and write the lean file.
-    The inversion-stretto offsets and harmonic annotation are (re)derived here --
-    cheap, and not worth persisting on the result."""
+    The inversion-stretto offsets are (re)derived here -- cheap, and not worth
+    persisting on the result. The harmonic skeleton is the REAL one the unit solved
+    over (result.skeleton), never the writer's per-bar heuristic annotation."""
     from subject_generator.subject_stretto import viable_inversion_stretto_offsets
-    from subject_generator.subject_writer_yaml_fields import _build_harmonic_annotation
     from theory.harmony import melodic_inversion
     pair = result.pair
     brief = result.brief
@@ -43,7 +43,7 @@ def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
         cs_durations=list(pair.cs1_durations),
         cs_rhythm_changes=result.cs_rhythm_changes,
         cs_dovetail=result.cs_dovetail,
-        harmonic_annotation=_build_harmonic_annotation(pair=pair),
+        harmonic_skeleton=list(result.skeleton),
         certified_distances=cert.certified_distances,
         shift_by_distance={d: cert.shift_at(d) for d in cert.certified_distances},
         stretto_offsets=[

@@ -518,8 +518,9 @@ not the full pair.
   sorts. (This retires the old `KM_MIN_CHARACTERISTIC_LEAPS` hard floor.)
 
 `counterpoint/head.py` implements this: `Head(degrees, pitch_levels, durations)` and
-`generate_heads(min_notes, max_notes, max_step, span_limit, window, start_degree)` enumerating
-pitch-level SHAPES × window RHYTHMS.
+`head_shapes(n, max_step, span_limit)` enumerating pitch-level SHAPES. (Session 2's
+`generate_heads` also crossed shapes with the full window-rhythm product — the §11.5-measured
+explosion; session 3 replaced that with the km-template-bound pool, §11.8.)
 
 ### 11.5 Measured findings (the generate → dedup → sort numbers)
 
@@ -544,14 +545,26 @@ Enumerated abstract heads, `max_step=5`, `span_limit=7`, start degree 1, window
   variety/change/leap, so the sorted top is ALL 3-note shapes (`[1,3,4]` etc., tied at 0.88). Needs
   a length-aware fix, or the catchy 5–6-note heads never surface.
 
-### 11.6 Open decisions / next steps
+### 11.6 Open decisions / next steps — RESOLVED in session 3 (see §11.8)
 
-1. **Bound head rhythm to km-templates** (finite, abstract) instead of the `4ⁿ` product.
-2. **Re-frame "dedup" as score-and-keep-a-pool**, not exact-dedup.
-3. **Fix the length bias** in the memorability score so 5–6-note heads can win.
+1. **Bound head rhythm to km-templates** (finite, abstract) instead of the `4ⁿ` product. — DONE:
+   `counterpoint/head_rhythms.py` draws from the curated catalogue
+   (`theory.rhythm_km_templates.km_template_catalogue`, corpus-mined for `running`), admitted on
+   durations alone (window-legal, note count in the head band). The free product is deleted.
+2. **Re-frame "dedup" as score-and-keep-a-pool**, not exact-dedup. — DONE:
+   `counterpoint/head_pool.py` scores every shape and keeps the top `KOPFMOTIV_MIN_POOL`,
+   round-robin STRATIFIED across note counts (one length cannot monopolise the pool), rhythms
+   cycling through the catalogue so the pool spreads over the mined rhythms.
+3. **Fix the length bias** in the memorability score so 5–6-note heads can win. — DONE: the two
+   RICHNESS components (interval variety, contour changes) are normalised by the head-band
+   CEILING (`HEAD_MAX_NOTES`), not the head's own length — length is rewarded only insofar as it
+   buys real shape; a dull long scale still loses to a shapely short head. No authored bonus.
 4. **Continuation:** pin each top head as the subject opening, grow the TAIL to fill the whole-note
-   budget, solve the CS, certify, render → audition.
+   budget, solve the CS, certify, render → audition. — DONE up to the render: `SolveFrame.head` +
+   `law_head` pin the head's onsets/durations/contour; the tail and CS stay free and the solver
+   grows them; the bridge loops the pool per invertibility mode (§11.8).
 5. **Debug on 1-bar subjects** for now (operator), i.e. a small whole-note budget; generalise after.
+   — the pool is span-filtered per frame (oversize heads logged and dropped, never silently).
 
 ### 11.7 Working constraints honoured this session
 
@@ -561,3 +574,158 @@ Enumerated abstract heads, `max_step=5`, `span_limit=7`, start degree 1, window
 - **Adapt, don't copy** the SG techniques; **no import from `src/counterpoint` into
   `subject_generator`'s doomed internals** — the bridge lives on the consumer side and imports
   `counterpoint`, which is the allowed direction.
+
+## 11.8 Head-first library fill built (2026-08-17, session 3)
+
+The §11.6 list is implemented; the DCP library is now filled HEAD-FIRST:
+
+- **`counterpoint/head.py`** keeps the abstract `Head` + the shape enumeration
+  (`head_shapes`, domain bounds `HEAD_MAX_STEP`/`HEAD_SPAN_LIMIT` from the §11.5 run) and the
+  band `HEAD_MIN_NOTES=3..HEAD_MAX_NOTES=6` (operator ruling §11.4). The `4ⁿ` rhythm product is
+  deleted.
+- **`counterpoint/head_rhythms.py`** — the km-template catalogue is the only rhythm source
+  (`theory.rhythm_km_templates.km_template_catalogue`), admitted per §11.6(1). With the default
+  `(1/4, 1/4)` window this yields 3-, 4- and 5-note rhythms (the catalogue's `3/8`/`1/2`-bearing
+  patterns fall outside the window's legal set).
+- **`counterpoint/select.py`** — band-normalised richness (§11.6(3)); falsifiers in
+  `select_test` pin both directions (a rich 5-note head beats the saturating 3-note shape; a
+  5-note scale run still loses to a shapely 3-note head).
+- **`counterpoint/head_pool.py`** — gate-and-pick for heads (§11.6(2)). The score ties in
+  wide bands, and a lexicographic tie-break filled the whole pool with `(0, -5, …)`
+  falling-sixth openers (measured); membership within a tied band is therefore a uniform
+  DRAW on the sweep unit's seed — gate-and-pick's own move — so each unit pins a different
+  memorable pool (sanctioned: the fill is offline, per-seed determinism shelved, §7).
+- **`SolveFrame.head` + `counterpoint/law_head.py`** — the head-first contract: the head's
+  onsets/durations become the subject's opening attack pattern (the note after the head starts
+  exactly at the head's end), its pitch-level shape becomes diatonic-position differences;
+  register, tail, and CS stay free. Guarded: a frame refuses a head that overflows its window
+  or contradicts `opening_degree`.
+- **`subject_dcp_bridge`** — `collect_pairs_via_solver` builds the pool once per unit,
+  span-filters it (dropped heads logged, never silent), and runs `fill_library` per pinned
+  head; `PER_MODE_LIMIT` is now the TOTAL per-mode budget across the pool (each head gets
+  `max(1, limit // pool)` solutions per mode), so sweep cost stays at the §11.1 order.
+- **Zones are truthful** — a head-pinned pair's `zones.kopfmotiv_end` is the pinned head's note
+  count (`pair_export`), and `subject_dcp_search._head_interest` scores exactly that zone.
+
+**Measured on the first 1-bar confirming run** (2 units, 397 pairs, 261 invertible, 233
+all-three, 16 prizes, ~40 s/unit) and fixed in the same session:
+
+- **The free TAIL droned.** Every survivor opened with its pinned head then sat on one
+  repeated pitch (`…4,4,4,4`), and the CS opened the same way — `fill_library` walked
+  `enumerate_all_solutions`, whose DFS surfaces the least-varied corner of the legal set
+  first (the §11.3 phenomenon, confined to the un-pinned region). Fixed by the §7
+  **diversity mode** it was always allowed to be: `solve.sample_pairs` hints every voice at
+  a random stepwise-biased melodic-walk anchor (advisory hints — no law added or removed;
+  the anchor distribution is the corpus fact that melodies move mostly by step) and takes
+  the feasible solution CP-SAT repairs it to, one solve per draw, deterministic per unit
+  seed. `fill_library(rng=…)` selects it; the conformance suites keep the exact enumerate
+  walk.
+- **The lean catalogue lied about the skeleton.** `harmonic_skeleton:` was the writer's
+  per-bar heuristic annotation (`['V']` for a 1-bar subject solved over `[I, V]`). The
+  skeleton the unit actually solved over is now threaded through
+  `collect_pairs → DcpSubjectResult.skeleton → CatalogueEntry.harmonic_skeleton` and
+  recorded verbatim.
+
+**Confirming re-run** (same frame): 400 pairs, 325 invertible, 269 all-three, 41 stretto,
+**32 prizes**, ~4 min total. The CS lines move; the true skeleton is recorded. RESIDUAL,
+measured and understood: subject TAILS still carry repeated degree-4 runs — where a draw's
+anchor is vertically infeasible, CP-SAT's repair falls back to the variable's DOMAIN
+MINIMUM, which is the subject compass floor (F3 = degree 4 in C; the same corner the first
+run's drones sat in). This is the deliberately deferred tail-quality refinement (§11.3),
+now with a precise mechanism; the candidate fixes are a tail-interest SELECTION axis
+(rank, don't constrain) or a co-anchored sample (hint the two walks in consonant relation)
+— an operator-direction point, not another sampling tweak.
+
+NOT yet done: rhythm as a scored selection axis (deliberately deferred, §11.3); the answer
+co-legality (§10 deferred list, unchanged); the audition verdict (the gate).
+
+## 11.9 AUDITION FAILED (2026-08-17) — the diagnosis
+
+Operator verdict on the head-first demos: *"results are close to random notes and many walls
+of repeated notes. useless."* Both failure modes reproduce and are understood:
+
+- **Random notes.** The diversity sample draws from the legal set at random anchors. But the
+  legal set of two-voice counterpoint on a free grid is astronomically large and almost all
+  of it is MUSICAL NOISE — any consonant random walk breaks no law. Legality defines the
+  SET; music lives in the DISTRIBUTION over it, and nothing in the build shapes that
+  distribution: the solves are feasibility-only, and the selection layer scores only the
+  HEAD — which is pinned anyway. So the tail and the CS are unscored samples of legal noise.
+- **Walls of repeated notes.** Where an anchor is infeasible, CP-SAT repair falls to the
+  variable's domain minimum (the compass floor); with nothing pulling elsewhere, repeated
+  floor notes are as "good" as anything.
+
+**The load-bearing error:** treating "taste is a separate layer" as "the solve needs no
+objective". The old SG's lines were listenable precisely because every solve MAXIMISED an
+objective (stepwise bias, direction continuity #0088, contrary motion, suspension rewards
+#0037/#0092, dissonance pricing #0036) — terms that RANK the feasible set without removing
+anything from it. §2 commitment 3 ("a preference may reorder legal pairs; it may never
+remove one") permits exactly this: an objective reorders, never removes; feasible = legal
+still holds and the §6 conformance suite is untouched. Post-hoc selection alone cannot
+substitute: the density of musical lines in the legal set is ~zero, so no affordable sample
+contains one to select (measured today — that IS the failed run).
+
+**Proposed repair (needs operator direction before build):** give the new solver its
+objective layer — the proven melodic/contrapuntal preference terms, adapted to the fixed
+grid (per-voice: stepwise/continuity/shape; inter-voice: contrary motion, dovetail,
+suspension reward, re-articulation price) — so each (head, mode) solve returns the BEST
+legal tail+CS rather than an arbitrary one; the library keeps a few near-optima per head.
+Hard constraints stay exactly the subject-legal set.
+
+## 11.10 The objective layer built (2026-08-17, operator-directed: "learning from the old SG")
+
+- **`counterpoint/objective_melodic.py`** — per-voice terms, weights copied from the old
+  SG's ear-tuned scale (`theory.sg_constants`): STEP reward 40 (`STEPWISE_WEIGHT`), LEAP
+  reward 10 (`LEAP_BONUS`), RUN continuity 40 (#0088 `continuity_weight`; on the grid it
+  fires on adjacent-cell moves — the 16th runs the corpus window is built around), and the
+  **RE-ARTICULATION price 25** — the old solver HARD-banned adjacent repeats as taste
+  (§1.1); the legality model rightly admits them, so the preference layer prices them.
+  This absent term is what produced the "walls of repeated notes".
+- **`counterpoint/objective_duet.py`** — inter-voice terms: CONTRARY motion 30
+  (`CONTRARY_MOTION_BONUS`), DOVETAIL 15 (operator ruling 2026-07-20,
+  `countersubject_rhythm_life`), SUSPENSION 40 (`cs_weights.yaml`
+  `suspension_individual_bonus`; the dissonance law licenses the shape, the reward makes
+  it sought). The strong-beat-dissonance price is not carried — it is a HARD law here.
+- **`counterpoint/objective.py`** — `add_objective(gm, vt, md)` attaches the maximised sum.
+- **`solve.solve_best(frame, limit)`** — one maximised solve per pair under a
+  deterministic-time budget (2.0 units, the old CS-solve scale; the incumbent at timeout
+  is still legal and preference-shaped), successive solutions forced distinct by a no-good
+  cut over the attack pattern + sounding midis. Replaces `sample_pairs` (audition-refuted,
+  deleted); `fill_library` and the bridge now fill via `solve_best`. The conformance
+  suites keep the exact feasibility walks — the feasible set is untouched, so "feasible =
+  legal" and the whole §6 suite hold verbatim.
+- **Tests** — `objective_test.py`: the ranked front moves and never re-articulates on a
+  free frame (the audition failure as a fixture), out-moves the DFS drone corner, and the
+  cuts yield distinct pairs. `export_roundtrip`'s fill test budget dropped to 3/mode (its
+  claim is stratification, not depth; a fill step is now an optimisation solve — at the
+  old 25/mode it ground for minutes, measured).
+- **Smoke measurement** — the free-frame ranked front is mirror-contrary scalar
+  counterpoint (voices in strict contrary arches); with heads pinned the tails connect
+  from the head's end. ~1.5 s per optimisation solve on a 1-bar frame.
+
+## 11.11 Second audition ("much better, but…") — rhythm draws + direction balance (2026-08-18)
+
+Operator verdict on the objective-layer demos: *"much better but heads are all similarly
+descending and tails are all scalar runs with no rhythmic variety."* Measured and diagnosed:
+
+- **Rhythm monoculture (confirmed: 14 distinct subject rhythm lines in 34 demos, all
+  16th-dominated).** Structural: the per-cell movement rewards monetise "attack
+  everywhere", and rhythm had no other owner — the free-rhythm objective front is
+  all-16th runs by construction. The old SG never let the solver choose rhythm; §3
+  sanctions rhythm as a *selection input*. FIX: `rhythm_draw.draw_durations` draws each
+  tail/CS duration from the measured corpus note-value mix
+  (`CORPUS_NOTE_VALUE_SHARE`, D018) restricted to the window; `law_rhythm` pins the
+  drawn pattern per fill draw; `solve_drawn` (now the production fill) solves ONE
+  maximised pitch assignment per draw. Legality untouched — rhythm stays a free model
+  variable; the draw selects which legal rhythm each library entry carries. `solve_best`
+  (free-rhythm front) is retained as the objective's diagnostic probe and test surface.
+- **Descending-head skew (measured: the full run was 22 rising / 11 falling, but the
+  prize-heavy audition set was 8/12 falling, steepest among prizes).** The memorability
+  score is direction-symmetric; the INVERTIBILITY CORRIDOR is not: with the CS capped
+  within the octave below and crossing banned, a RISING pinned head drags the CS upward
+  in similar motion through the banned parallel-3rd/6th families (tenth mode), while a
+  falling head relaxes the corridor — so all-three-certified survivors skew descending.
+  Partly music-true (octave-invertible counterpoint genuinely dislikes wide rises), but
+  the pool must at least OFFER balance: `head_pool` now alternates net-ascending /
+  net-descending picks per note count. (Also verified: every demo opens on C4 because
+  the DEMO WRITER re-realises at `opening_octave=4` — solver register does not reach the
+  demo, a non-issue.)

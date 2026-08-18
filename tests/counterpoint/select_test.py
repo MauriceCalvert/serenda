@@ -34,3 +34,22 @@ def check_pitch_levels_not_degrees() -> None:
 def check_degenerate_lengths_are_safe() -> None:
     assert kopfmotiv_interest([]) == 0.0
     assert kopfmotiv_interest([3]) == 0.0
+
+
+def check_band_normalisation_lets_long_heads_win() -> None:
+    # The S11.6 length-bias fix: under per-head normalisation the 3-note up-leap-down
+    # shape saturated (variety 2/2, one reversal 1/1 -> 0.875) and buried every longer
+    # head; band normalisation makes a genuinely richer 5-note head outrank it.
+    rich_five = kopfmotiv_interest([0, 3, 2, 4, 0])
+    short_saturator = kopfmotiv_interest([0, 3, 2])
+    assert rich_five > short_saturator, (
+        "a rich 5-note head must outrank a trivially-saturating 3-note one"
+    )
+
+
+def check_dull_long_head_still_loses() -> None:
+    # Length is only rewarded insofar as it buys real shape: a 5-note scale run
+    # (one interval size, no reversal) must not outrank a shapely 3-note head.
+    scale_run = kopfmotiv_interest([0, 1, 2, 3, 4])
+    shapely_three = kopfmotiv_interest([0, 3, 2])
+    assert shapely_three > scale_run

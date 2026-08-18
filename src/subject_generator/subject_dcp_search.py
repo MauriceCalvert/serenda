@@ -17,6 +17,7 @@ strong-beat subject degrees inversion-safe against the TONIC ({1,3}), which
 is empty on every dominant slot -- the space collapses -- and invertibility
 is a property of the PAIR interval anyway, so it is certified post-hoc.
 """
+import dataclasses
 import logging
 from dataclasses import dataclass
 
@@ -60,6 +61,10 @@ class DcpSubjectResult:
     cs_dovetail: int = 0
     cs_rhythm_changes: int = 0
     subject_interest: float = 0.0   # selection-layer memorability (counterpoint.select)
+    # The harmonic skeleton the unit actually solved over (Roman numerals). Recorded on
+    # the result so the catalogue writes the REAL skeleton, never the per-bar heuristic
+    # annotation that used to stand in for it. Empty only in test fixtures.
+    skeleton: tuple[str, ...] = ()
 
     @property
     def cs_rhythm_life(self) -> int:
@@ -133,17 +138,18 @@ def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> boo
 def collect_pairs(
     *, brief: ResolvedBrief, seed: int,
     harmonic_slots: list[str] | None = None,
-) -> list[GeneratedSubjectPair]:
+) -> tuple[list[GeneratedSubjectPair], list[str]]:
     """Every clean pair the COUNTERPOINT SOLVER yields for this unit's frame,
     invertibility-stratified (design S8: the solver replaces the kopfmotiv/continuation
     cascade). *harmonic_slots* pins the skeleton (the exhaustive skeleton sweep); None
     draws it from the seed exactly as the old cascade did. The pairs flow unchanged into
-    evaluate_pair, which certifies + strettos each."""
-    collected: list[GeneratedSubjectPair] = collect_pairs_via_solver(
+    evaluate_pair, which certifies + strettos each. Returns (pairs, the skeleton the
+    unit solved over) so the catalogue can record the real harmony."""
+    collected, skeleton = collect_pairs_via_solver(
         brief=brief, seed=seed, harmonic_slots=harmonic_slots,
     )
     _logger.info("seed %d: solver yielded %d legal pairs", seed, len(collected))
-    return collected
+    return collected, skeleton
 
 
 def evaluate_pair(
@@ -197,11 +203,12 @@ def evaluate_pair(
 
 
 def _head_interest(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> float:
-    """Memorability of the subject's head -- the wheat-from-chaff signal, scored on its
-    pitch levels against the affect contour (counterpoint.select, adapted from the old
-    kopfmotiv scorer). While debugging on 1-bar subjects the whole subject IS the head,
-    so the whole line is scored; the kopfmotiv-zone slice returns for multi-bar subjects."""
-    head_levels: list[int] = list(pair.subject_pitch_levels)
+    """Memorability of the subject's HEAD -- the wheat-from-chaff signal, scored on the
+    kopfmotiv zone's pitch levels against the affect contour (counterpoint.select). A
+    head-pinned pair's zones carry the pinned head's exact note count (pair_export), so
+    this scores precisely the head the solver was given; on a short debug frame the
+    head may be the whole subject."""
+    head_levels: list[int] = list(pair.subject_pitch_levels[:pair.zones.kopfmotiv_end])
     return kopfmotiv_interest(head_levels=head_levels, contour=brief.contour)
 
 
@@ -211,8 +218,9 @@ def search_seed(
 ) -> tuple[int, list[DcpSubjectResult]]:
     """One sweep unit (a seed, or a pinned skeleton with a deterministic
     seed): collect everything, gate everything. Returns the collected-pair
-    count (for the manifest tally) and the survivors."""
-    collected: list[GeneratedSubjectPair] = collect_pairs(
+    count (for the manifest tally) and the survivors, each stamped with the
+    skeleton the unit solved over."""
+    collected, skeleton = collect_pairs(
         brief=brief, seed=seed, harmonic_slots=harmonic_slots,
     )
     survivors: list[DcpSubjectResult] = []
@@ -221,7 +229,7 @@ def search_seed(
             pair=pair, brief=brief, seed=seed,
         )
         if result is not None:
-            survivors.append(result)
+            survivors.append(dataclasses.replace(result, skeleton=tuple(skeleton)))
     n_tenth: int = sum(1 for s in survivors if 9 in s.certification.certified_distances)
     n_twelfth: int = sum(1 for s in survivors if 11 in s.certification.certified_distances)
     n_stretto: int = sum(1 for s in survivors if s.stretto_offsets)

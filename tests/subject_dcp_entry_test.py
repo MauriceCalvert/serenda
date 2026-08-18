@@ -17,7 +17,7 @@ def _entry(**over) -> CatalogueEntry:
         home_key="Cm", seed=7, opening_degree=1,
         subject_degrees=[1, 3, 5, 3, 6, 5, 3, 1], subject_durations=_Q,
         cs_degrees=[1, 1, 1, 1, 1, 1, 1, 1], cs_durations=_Q,
-        cs_rhythm_changes=3, cs_dovetail=5, harmonic_annotation=["i", "V"],
+        cs_rhythm_changes=3, cs_dovetail=5, harmonic_skeleton=["i", "V"],
         certified_distances=(9, 11),
         shift_by_distance={9: 16, 11: 18},
         stretto_offsets=[("1", 0.82)], inversion_stretto_offsets=[],

@@ -1,10 +1,14 @@
-"""Solve / enumerate the legal set (design S6/S7).
+"""Solve / enumerate / rank the legal set (design S6/S7/S11.9).
 
 `enumerate_pairs` walks the feasible set via a solution callback (num_workers=1, which
 CP-SAT requires for enumerate_all_solutions) -- the exact-set walk the soundness and
 set-equality conformance tests need. `solve_one` is a single feasibility check for the
-completeness fixtures. The offline library-fill (library.py) parallelises across FRAMES
-and MODES rather than across workers of one enumerate.
+completeness fixtures. The preference solves live in the sibling `solve_pref` (M008
+split) and are re-exported here: `solve_best` (the free-rhythm objective front, the
+diagnostic probe) and `solve_drawn` (the production fill: corpus-mix rhythm draws
+pinned per draw, pitches solved under the objective). The offline library-fill
+(library.py) parallelises across FRAMES and MODES rather than across workers of one
+solve.
 """
 
 from ortools.sat.python import cp_model
@@ -13,6 +17,12 @@ from counterpoint.extract import SolvedPair, extract_pair
 from counterpoint.frame import SolveFrame
 from counterpoint.laws import build_legal_model
 from counterpoint.model_grid import GridModel
+from counterpoint.solve_pref import solve_best, solve_drawn
+
+__all__ = [
+    "enumerate_model", "enumerate_pairs", "is_feasible", "solve_best",
+    "solve_drawn", "solve_one",
+]
 
 
 class _Collector(cp_model.CpSolverSolutionCallback):

@@ -42,7 +42,9 @@ class CatalogueEntry:
     cs_durations: list[Fraction]
     cs_rhythm_changes: int
     cs_dovetail: int
-    harmonic_annotation: list[str]
+    # The Roman-numeral skeleton the unit SOLVED over (one numeral per harmonic-rhythm
+    # slot) -- real primary material, not the writer's per-bar heuristic annotation.
+    harmonic_skeleton: list[str]
     certified_distances: tuple[int, ...]         # diatonic steps (7/9/11)
     shift_by_distance: dict[int, int]            # step-distance -> exchange shift
     stretto_offsets: list[_Offset]
@@ -83,7 +85,7 @@ def _emit_invertibility(*, lines: list[str], entry: CatalogueEntry) -> None:
     """The harmonic skeleton and the DCP verdict: which distances it inverts at
     and the exchange shift for each."""
     _w = lines.append
-    _w(f"harmonic_skeleton: {entry.harmonic_annotation}")
+    _w(f"harmonic_skeleton: {entry.harmonic_skeleton}")
     _w(f"invertible_at: {[INTERVAL_NUMBER[d] for d in entry.certified_distances]}")
     _w("inversion_shifts:")
     for d in entry.certified_distances:

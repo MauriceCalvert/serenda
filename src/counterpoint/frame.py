@@ -14,6 +14,7 @@ from fractions import Fraction
 from common.domain import HarmonicSlot
 
 from counterpoint.duration_window import DurationWindow
+from counterpoint.head import Head
 
 # The invertibility constraint modes (design S5): plain requires only the S6
 # subject-hard laws; each interval mode additionally requires double counterpoint
@@ -54,6 +55,12 @@ class SolveFrame:
     # degree (the brief's opening_degree, 1 = tonic or 5 = dominant). A frame parameter
     # like the skeleton, not a melodic-taste law -- None leaves the opening free.
     opening_degree: int | None = None
+    # The head-first contract (design S11.4/S11.6): when set, the subject OPENS with
+    # this abstract head -- its onsets, durations and pitch-level contour pinned
+    # (law_head); the tail and the CS stay free, grown by the solve. Like the
+    # opening degree it is a selection the frame states, not a legality law; None
+    # leaves the whole subject free.
+    head: Head | None = None
 
     def __post_init__(self) -> None:
         assert self.invertibility in INVERTIBILITY_MODES, (
@@ -65,6 +72,18 @@ class SolveFrame:
             "genre folds CS2 into the same 0..V-1 machinery later (design S8)"
         )
         assert self.slots, "a solve frame needs a non-empty harmonic skeleton"
+        assert (
+            self.head is None or self.opening_degree is None
+            or self.head.degrees[0] == self.opening_degree
+        ), (
+            f"the frame's head opens on degree {self.head.degrees[0]} but "
+            f"opening_degree is {self.opening_degree}; build the head pool with "
+            f"start_degree = the brief's opening degree"
+        )
+        assert self.head is None or self.head.span <= self.span_end, (
+            f"the frame's head spans {self.head.span} whole notes but the solve window "
+            f"is only {self.span_end}; filter oversize heads before building the frame"
+        )
 
     @property
     def key(self) -> str:

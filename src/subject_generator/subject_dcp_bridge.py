@@ -1,10 +1,18 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 # Duration convention: whole-note units (Fraction(1,4) = crotchet)
 
-"""Bridge the DCP subject sweep to the counterpoint solver (design S8).
+"""Bridge the DCP subject sweep to the counterpoint solver (design S8, HEAD-FIRST
+per S11.4/S11.6).
 
 Replaces collect_pairs' pair-production core (the kopfmotiv/continuation cascade) with
-counterpoint.library.fill_library. The solve FRAME is built from the DCP brief:
+counterpoint.library.fill_library, driven HEAD-FIRST: the abstract head pool
+(counterpoint.head_pool -- top memorable shapes coupled to km-template rhythms) is
+built once per unit, each pooled head is PINNED as the subject's opening
+(SolveFrame.head -> law_head), and the solver grows the tail + CS across the
+invertibility modes. Enumerating the raw legal set surfaced the least-varied
+solutions first (static, dull-but-legal subjects); pinning the heads makes the
+library's subjects open memorably by construction. The solve FRAME is built from the
+DCP brief:
 
  * register/leap come from the keyboard Scoring's per-hand actuators -- subject = right
    hand (upper), CS = left hand (lower) -- the actuator plumbing, never authored bands;
@@ -12,11 +20,12 @@ counterpoint.library.fill_library. The solve FRAME is built from the DCP brief:
    carrying local_key and the warranted leading tone (the only slot facts the solver's
    spelling reads -- root/chord pcs are out of scope, chord_not_stated being off).
 
-The solver enumerates the invertibility-stratified legal set; the DCP layer
+The solver enumerates each head's invertibility-stratified legal set; the DCP layer
 (evaluate_pair) certifies + strettos each pair exactly as before. This module lives on
 the CONSUMER side (subject_generator), so importing counterpoint here is the allowed
 direction (counterpoint never imports subject_generator)."""
 
+import logging
 import random
 from collections.abc import Callable
 from fractions import Fraction
@@ -24,13 +33,17 @@ from fractions import Fraction
 from common.domain import GeneratedSubjectPair, HarmonicSlot, ResolvedBrief
 from counterpoint.duration_window import default_window
 from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
-from counterpoint.library import fill_library
+from counterpoint.head import Head
+from counterpoint.head_pool import head_pool
+from counterpoint.library import LibraryEntry, fill_library
 from theory.grid_harmony import (
     alterations_from_chord, dominant_triad_pcs, natural_scale_pcs, triad_pcs,
 )
 from theory.metre import bar_length
 
 from subject_generator.layer1_harmony import build_harmonic_skeleton
+
+_logger: logging.Logger = logging.getLogger(__name__)
 
 _KEYBOARD: str = "harpsichord"
 # The diatonic vocabulary build_harmonic_skeleton emits (layer1_harmony:
@@ -41,6 +54,9 @@ _ROMAN_ROOT_DEGREE: dict[str, int] = {
 }
 _DOMINANT: str = "V"
 # Diverse bounded sample per invertibility mode (design S7: coverage, not exhaustion).
+# The budget is TOTAL per mode across the head pool: each pinned head gets
+# max(1, PER_MODE_LIMIT // pool) solutions per mode, so the sweep cost stays at the
+# pre-head-first order while the pool spreads the budget over memorable openings.
 PER_MODE_LIMIT: int = 40
 
 
@@ -86,6 +102,7 @@ def _resolve_slots(
 def _frame_for_mode(
     brief: ResolvedBrief, slots: tuple[HarmonicSlot, ...],
     ranges: dict[int, tuple[int, int]], max_leap: dict[int, int],
+    head: Head,
 ) -> Callable[[str], SolveFrame]:
     window = default_window()
 
@@ -96,23 +113,52 @@ def _frame_for_mode(
             metre=brief.metre, window=window, slots=slots,
             voice_ranges=ranges, voice_max_leap=max_leap,
             n_bars=brief.subject_length_bars, invertibility=mode,
-            opening_degree=brief.opening_degree,
+            opening_degree=brief.opening_degree, head=head,
         )
 
     return build
 
 
+def _fitting_heads(*, brief: ResolvedBrief, seed: int, rng: random.Random) -> list[Head]:
+    """The head pool for this unit (tied score bands drawn on the unit's rng, so each
+    unit pins a different memorable pool), filtered to heads that fit the solve window.
+    Dropped heads are logged, never silently capped -- a 1-bar debug frame cannot seat
+    a head longer than its bar."""
+    pool: list[Head] = head_pool(
+        window=default_window(), start_degree=brief.opening_degree,
+        contour=brief.contour, rng=rng,
+    )
+    span: Fraction = bar_length(metre=brief.metre) * brief.subject_length_bars
+    fitting: list[Head] = [h for h in pool if h.span <= span]
+    if len(fitting) < len(pool):
+        _logger.info(
+            "seed %d: %d/%d pool heads dropped (span > the %s-whole-note window)",
+            seed, len(pool) - len(fitting), len(pool), span,
+        )
+    assert fitting, (
+        f"no pool head fits the {span}-whole-note solve window; the frame is shorter "
+        f"than every km-template head rhythm -- widen the frame or the window"
+    )
+    return fitting
+
+
 def collect_pairs_via_solver(
     *, brief: ResolvedBrief, seed: int, harmonic_slots: list[str] | None = None,
     per_mode_limit: int = PER_MODE_LIMIT, modes: tuple[str, ...] = INVERTIBILITY_MODES,
-) -> list[GeneratedSubjectPair]:
-    """Every clean pair the solver yields for this unit's frame, invertibility-stratified.
-    *harmonic_slots* pins the skeleton (the --skeletons sweep); None draws it from *seed*
-    exactly as the old cascade did."""
+) -> tuple[list[GeneratedSubjectPair], list[str]]:
+    """Every clean pair the solver yields for this unit's frame, HEAD-FIRST and
+    invertibility-stratified: each pooled head is pinned as the subject's opening and
+    the solver grows the BEST tail + CS per invertibility mode (solve_best maximises
+    the S11.9 preference objective; the unit's rng drives the pool draw and the
+    skeleton). *harmonic_slots* pins the skeleton (the --skeletons sweep); None draws
+    it from *seed* exactly as the old cascade did. Returns (pairs, the skeleton
+    actually solved over) -- the catalogue records the real skeleton, never a
+    heuristic."""
+    rng: random.Random = random.Random(seed)
     skeleton: list[str] = (
         list(harmonic_slots) if harmonic_slots is not None
         else build_harmonic_skeleton(
-            brief=brief, length_bars=brief.subject_length_bars, rng=random.Random(seed),
+            brief=brief, length_bars=brief.subject_length_bars, rng=rng,
         )
     )
     slots = _resolve_slots(
@@ -120,8 +166,14 @@ def collect_pairs_via_solver(
         n_bars=brief.subject_length_bars, metre=brief.metre,
     )
     ranges, max_leap = _solver_ranges(brief=brief)
-    entries = fill_library(
-        frame_for_mode=_frame_for_mode(brief=brief, slots=slots, ranges=ranges, max_leap=max_leap),
-        per_mode_limit=per_mode_limit, modes=modes,
-    )
-    return [e.pair for e in entries]
+    heads: list[Head] = _fitting_heads(brief=brief, seed=seed, rng=rng)
+    per_head_limit: int = max(1, per_mode_limit // len(heads))
+    entries: list[LibraryEntry] = []
+    for head in heads:
+        entries.extend(fill_library(
+            frame_for_mode=_frame_for_mode(
+                brief=brief, slots=slots, ranges=ranges, max_leap=max_leap, head=head,
+            ),
+            per_mode_limit=per_head_limit, rng=rng, modes=modes,
+        ))
+    return [e.pair for e in entries], skeleton

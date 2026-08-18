@@ -14,10 +14,12 @@ from counterpoint.answer import generate_answer
 from counterpoint.extract import SolvedPair, VoiceLine
 
 
-def _zones(n: int) -> SubjectZones:
-    """Heuristic head/spin/cadence boundaries for an n-note subject (as subject_mining)."""
-    kopf: int = max(2, round(n * 0.25))
-    fort: int = min(n - 1, max(kopf + 1, round(n * 0.7)))
+def _zones(n: int, head_notes: int | None) -> SubjectZones:
+    """Head/spin/cadence boundaries for an n-note subject. A head-pinned solve knows
+    its kopfmotiv EXACTLY (the pinned head's note count -- possibly the whole subject
+    on a short debug frame); otherwise the subject_mining heuristic stands."""
+    kopf: int = min(head_notes, n) if head_notes is not None else max(2, round(n * 0.25))
+    fort: int = max(kopf, min(n - 1, max(kopf + 1, round(n * 0.7))))
     return SubjectZones(kopfmotiv_end=kopf, fortspinnung_end=fort, kadenz_end=n, codetta_end=None)
 
 
@@ -30,6 +32,7 @@ def _alteration(line: VoiceLine) -> list[int] | None:
 def to_generated_pair(solved: SolvedPair, answer_type: str = "real") -> GeneratedSubjectPair:
     subj: VoiceLine = solved.voices[0]
     cs: VoiceLine = solved.voices[1]
+    head = solved.frame.head  # SolveFrame.head; None on a head-free solve
     opening_degree: int = 5 if subj.degrees[0] == 5 else 1
     answer_degrees, answer_durations = generate_answer(
         subject_degrees=subj.degrees, subject_durations=subj.durations,
@@ -41,7 +44,11 @@ def to_generated_pair(solved: SolvedPair, answer_type: str = "real") -> Generate
         cs1_degrees=cs.degrees, cs1_durations=cs.durations,
         cs2_degrees=None, cs2_durations=None,
         subject_pitch_levels=subj.pitch_levels, cs1_pitch_levels=cs.pitch_levels,
-        cs2_pitch_levels=None, zones=_zones(len(subj.degrees)),
+        cs2_pitch_levels=None,
+        zones=_zones(
+            len(subj.degrees),
+            head_notes=len(head.degrees) if head is not None else None,
+        ),
         home_key=solved.frame.key, metre=solved.frame.metre,
         cs1_transform="counterpoint_solver",
         subject_alteration=_alteration(subj), cs1_alteration=_alteration(cs),
