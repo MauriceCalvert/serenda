@@ -5,16 +5,9 @@ horizontal-table and summary emitters move here verbatim; each APPENDS its lines
 to the shared list in the original order so the report bytes are unchanged.
 """
 from fractions import Fraction
-from typing import TYPE_CHECKING
 
 from common.domain import CellTables
 from midi.subject_writer_stats_agg import _StatsAggregates
-
-if TYPE_CHECKING:
-    # ``Cell`` is used only in local-variable annotations below (never evaluated
-    # at runtime), so the import is TYPE_CHECKING-only -- the shared writer must
-    # not pull the OLD cell catalogue (retirement Phase 2).
-    from subject_generator.cells import Cell
 
 # Best-successors list cap (report presentation only; identical to pre-split code).
 _TOP_SUCCESSORS: int = 3
@@ -60,7 +53,7 @@ def _emit_summary_section(*, lines: list[str], tables: CellTables, agg: _StatsAg
     bp_b: int = tables.best_pair[1]
     _w(f"  Best pair: [{bp_a}, {bp_b}] with {tables.best_pair_clean_count} clean entries")
     if bp_a < agg.n_cells and bp_b < agg.n_cells:
-        ca: Cell = tables.cells[bp_a]
-        cb: Cell = tables.cells[bp_b]
+        ca = tables.cells[bp_a]
+        cb = tables.cells[bp_b]
         _w(f"    cell {bp_a}: {list(ca.degrees)} ({ca.source}/{ca.transform}, {float(sum(ca.durations)/bar):.1f} bars)")
         _w(f"    cell {bp_b}: {list(cb.degrees)} ({cb.source}/{cb.transform}, {float(sum(cb.durations)/bar):.1f} bars)")

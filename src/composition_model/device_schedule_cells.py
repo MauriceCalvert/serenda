@@ -1,28 +1,24 @@
-"""Where a device-schedule piece's invariant cell comes from -- the two sources, dispatched.
+"""Where a device-schedule piece's invariant cell comes from -- the MINED cell vocabulary.
 
-Operator ruling 2026-08-04, RESCOPING the 2026-07-13 law: the subject generator is
-mandatory for SUBJECT material (the imitative path) only. A PRELUDE cell is a FIGURE --
-harmony-master, tiled -- and its canonical source is the slice's own mined cell
-vocabulary (`analysis.device.extract_cell_vocab`, promoted per slice as
-`data/grammars/device_schedule/<schedule_type>_cells.yaml`): each entry is a source
-movement's invariant cell, rhythm + contour, spin-capable by PROVENANCE (the source
-demonstrably tiled it). The generator lost that seat because at prelude speed it could
-emit only uniform [1/16]*n runs (`_running_patterns_at_speed`) -- ONE rhythm identity for
-every seed, which is what "every prelude sounds the same, despite rng" was. Measured on
-the re-mined slice (after the #0311 leading-rest fix): 20 drawable cells at 4/4 carrying
-FOURTEEN distinct rhythms, against the generator's one.
+A device-schedule cell is a FIGURE -- harmony-master, tiled -- and its source is the slice's
+own mined cell vocabulary (`analysis.device.extract_cell_vocab`, promoted per slice as
+`data/grammars/device_schedule/<schedule_type>_cells.yaml`): each entry is a source movement's
+invariant cell, rhythm + contour, spin-capable by PROVENANCE (the source demonstrably tiled it).
 
-The source is a per-genre property (`brief.cell_source`), not one global answer, because
-the ruling named the PRELUDE path and `device_schedule_model` is shared: `invention_schedule`
-runs the same model and its cell is a subject, so it keeps the generator. Repointing both
-would implement the ruling's generalisation rather than the ruling.
+The subject-generator cell source (a kopfmotiv figure) was RETIRED with its engine (retirement
+Phase 5, operator ruling 2026-08-19): at prelude speed it could emit only uniform [1/16]*n runs --
+ONE rhythm identity for every seed, "every prelude sounds the same, despite rng" -- and its
+head-engine successor could not reach the density a prelude needs. The mined pool is the only
+figure source with density AND rhythm variety AND provenance tiling; `prelude` and `prelude_arch`
+both draw from it. (Both device-schedule genres are figure genres now; the invention is a separate
+IMITATIVE Form that draws its subject from the DCP source, not from `draw_cell`.)
 
-Kept at DRAW time for both sources (the ruling's own terms): the SEATABILITY gate (the
-caller's *seats* callable, #0163) and the INTEREST gate. For the mined pool the interest
-gate is `no_repeat` alone -- the enumeration-tuned tonic-cap and characteristic-leap
-heuristics are NOT applied, because a mined cell is pre-judged by provenance exactly as
-#0027 ruled for curated gestures. A metre gate keeps out a cell whose statement does not
-divide the composing bar; tiling would truncate its identity every bar.
+Kept at DRAW time: the SEATABILITY gate (the caller's *seats* callable, #0163) and the INTEREST
+gate (`no_repeat`; a mined cell is pre-judged by provenance, so the enumeration-tuned tonic-cap
+and characteristic-leap heuristics are NOT applied). A metre gate keeps out a cell whose statement
+does not divide the composing bar; tiling would truncate its identity every bar. The draw ORDER is
+variety-first (`_variety_first`): an interesting cell (a leap or a rhythm change) before the bland
+scalar run, shuffled within so successive seeds draw different interesting cells.
 """
 from __future__ import annotations
 
@@ -35,30 +31,17 @@ import yaml
 
 from common.domain import GestureCell, ResolvedBrief
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
-from subject_generator.spun_cell import (
-    SubjectCellRequest,
-    figure_cell_request,
-    generate_subject_cell,
-    subject_cell_request,
-)
 from theory.metre import bar_length
 
-# The two legal `cell_source` values; anything else is a genre-YAML typo, and a typo that
-# silently fell through to a default would be the identity defect all over again.
+# The one legal `cell_source`: the slice's own MINED cell vocabulary. The subject-generator
+# source was retired with its kopfmotiv engine (retirement Phase 5) -- both device-schedule
+# genres (`prelude`, `prelude_arch`) draw mined figures; anything else is a genre-YAML typo,
+# and a typo that silently fell through to a default would be the identity defect all over again.
 CELL_SOURCE_MINED: str = "mined"
-CELL_SOURCE_GENERATOR: str = "subject_generator"
 
-# The two legal `cell_kind` values -- WHICH invocation contract the generator is called
-# under. Separate from `cell_source` because both device-schedule genres draw from the
-# generator and need different contracts: the invention's cell is a SUBJECT (the fugal head
-# geometry), the prelude's is a FIGURE (sized by tiling, no leap required). The genre names
-# one; the contract builder states every parameter.
-CELL_KIND_SUBJECT: str = "subject"
+# `cell_kind` marks a device_schedule cell as a tiled FIGURE. The device_schedule seat reads it
+# (`device_schedule_seat`); it no longer selects a generator contract (that path is retired).
 CELL_KIND_FIGURE: str = "figure"
-_CELL_REQUEST_BUILDERS: dict[str, "Callable[[ResolvedBrief], SubjectCellRequest]"] = {
-    CELL_KIND_SUBJECT: subject_cell_request,
-    CELL_KIND_FIGURE: figure_cell_request,
-}
 
 # One parsed vocabulary per file per process (the same shape as the recipes cache).
 _VOCAB_CACHE: dict[Path, tuple[GestureCell, ...]] = {}
@@ -187,27 +170,17 @@ def draw_cell(
 ) -> GestureCell:
     """The piece's invariant cell, from the source its GENRE declares.
 
-    `prefer_contour` ("arpeggio"/"scalar") ranks a MINED draw by shape instead of by variety --
-    the Form that wants a shape passes it (prelude_arch asks for "arpeggio"). None keeps the
+    `prefer_contour` ("arpeggio"/"scalar") ranks the draw by shape instead of by variety -- the
+    Form that wants a shape passes it (prelude_arch asks for "arpeggio"). None keeps the
     variety-first ranking (interesting cells before bland, shuffled within), so the shipped
-    device_schedule genres draw a different interesting cell per seed. Ignored on the generator
-    path, whose contract is the request builder's.
+    device_schedule genres draw a different interesting cell per seed.
 
-    An unknown `cell_source` or `cell_kind` throws naming the legal values: falling through
-    to a default is how one path silently kept a stale source through a rescope."""
-    assert brief.cell_source in (CELL_SOURCE_MINED, CELL_SOURCE_GENERATOR), (
-        f"genre {brief.genre!r}: cell_source={brief.cell_source!r} is not one of "
-        f"{CELL_SOURCE_MINED!r} (the slice's mined cell vocabulary) or "
-        f"{CELL_SOURCE_GENERATOR!r} (the kopfmotiv search). Fix the genre YAML.")
-    if brief.cell_source == CELL_SOURCE_GENERATOR:
-        assert brief.cell_kind in _CELL_REQUEST_BUILDERS, (
-            f"genre {brief.genre!r}: cell_kind={brief.cell_kind!r} is not one of "
-            f"{sorted(_CELL_REQUEST_BUILDERS)} -- {CELL_KIND_SUBJECT!r} is the fugal head "
-            f"contract, {CELL_KIND_FIGURE!r} the tiled motion-prelude figure. Fix the "
-            f"genre YAML.")
-        request: SubjectCellRequest = _CELL_REQUEST_BUILDERS[brief.cell_kind](brief)
-        return generate_subject_cell(
-            brief=brief, rng=rng, request=request, seats=seats)
+    An unknown `cell_source` throws naming the legal value: falling through to a default is how one
+    path silently kept a stale source through a rescope."""
+    assert brief.cell_source == CELL_SOURCE_MINED, (
+        f"genre {brief.genre!r}: cell_source={brief.cell_source!r} is not "
+        f"{CELL_SOURCE_MINED!r} (the slice's mined cell vocabulary) -- the subject-generator "
+        f"cell source was retired with the kopfmotiv engine. Fix the genre YAML.")
     return _draw_mined_cell(brief=brief, rng=rng, seats=seats, prefer_contour=prefer_contour)
 
 

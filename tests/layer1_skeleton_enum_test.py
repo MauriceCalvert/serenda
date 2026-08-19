@@ -10,7 +10,7 @@ import random
 
 from common.domain import ResolvedBrief
 from common.testing.dto_builders import a_brief
-from subject_generator.layer1_harmony import (
+from subject_generator.subject_dcp_harmony import (
     build_harmonic_skeleton,
     enumerate_harmonic_skeletons,
 )

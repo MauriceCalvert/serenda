@@ -12,10 +12,8 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, SubjectZones
-from subject_generator.subject_stretto import (
-    evaluate_stretto_offset,
-    viable_inversion_stretto_offsets,
-)
+from subject_generator.subject_dcp_stretto import evaluate_stretto_offset
+from subject_generator.subject_dcp_stretto_offsets import viable_inversion_stretto_offsets
 from midi.subject_writer_events import _emit_inversion
 from theory.harmony import melodic_inversion
 

@@ -12,7 +12,7 @@ from common.testing.dto_builders import a_brief
 from subject_generator.subject_dcp_certify import DcpCertification
 from subject_generator.subject_dcp_search import DcpSubjectResult
 from subject_generator.subject_dcp_stats import dcp_summary_lines, prepend_dcp_summary
-from subject_generator.subject_stretto import OffsetResult
+from subject_generator.subject_dcp_stretto import OffsetResult
 
 
 def _cert(*certified: int) -> DcpCertification:

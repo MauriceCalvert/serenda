@@ -1,12 +1,22 @@
 # Retiring `subject_generator` (the old kopfmotiv/cell/gesture engine) + `subject_gestures`
 
-**Status:** IN PROGRESS. Phase 1 LANDED (@8c6b1b97). **Phases 2 & 3 DONE and verified** (session
-2026-08-19, worktree `s/sg-retire`, awaiting commit approval): DCP↔OLD severed (byte-identical DCP
-build, DCP tools import zero OLD modules) and `subject_writer*` relocated to `src/midi/`. Phases 4–6
-are **re-scoped** by two rulings this session after the live code refuted the original plan (see the
-callout below). Each phase is its own session with its own ear-gate. **The legacy subject source is
-excised at the source port up front (Phase 1); the old MODULES are deleted only after the DCP path is
-severed from them (Phase 2) — nothing is deleted before that.**
+**Status:** DONE (session 2026-08-19, branch `s/sg-retire`; on the main checkout still awaiting the
+ff to `master`). Phase 1 @8c6b1b97. Phases 2 & 3 @123379e1 (DCP↔OLD severed, byte-identical DCP build;
+`subject_writer*` → `src/midi/`). Phase 5a @d5fceccf (prelude cell retired to the mined vocab +
+variety-first draw, ear-approved). **Phases 4 + 5b + 6** (this final commit): the OLD kopfmotiv bucket
+(73 modules) + 21 old-core tests deleted; the head-gesture vocabulary cut (`GestureSeed` kept); the
+`device_schedule_cells` generator branch pruned and the `cell_source`/`cell_kind` defaults flipped to
+`mined`/`figure`; the OLD-engine demo/dev tools (`subject_writer_cli`, `exordium_writer_cli`,
+`leap_sweep`, `subject_stats` + entries) retired; docs swept. **The whole retirement is re-scoped from
+the original plan by three rulings this session (see the callout).** Verified: the live tree composes
+prelude + invention with ZERO OLD modules at runtime; DCP build byte-identical; lawcheck + tests green.
+
+> **OUTSTANDING (flagged, not done):** the lab "Subjects" audition tab (`tools/lab/subject_runner.py`
+> + its `tools/lab/lab_core.py` spawn) still imports the deleted OLD generator, so that tab will fail
+> until it is repointed to the DCP subject source or retired — a user-facing decision left for a
+> follow-up. Nothing on the compose/render pipeline depends on it. Minor: a handful of provenance
+> docstrings in the keep-modules and reference docs (`corpus/reference/subject_gestures.md`,
+> `gesture_design.md`, `gesture_extraction.md`) still name retired modules as history.
 
 > **Two premises the live code refuted (2026-08-19):**
 > 1. *Phase 4* — `theory/gestures*` is NOT gesture-vocabulary-only: it exports `GestureSeed`
