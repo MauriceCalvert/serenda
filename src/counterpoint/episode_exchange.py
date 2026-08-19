@@ -88,15 +88,26 @@ def candidate_arrangements(
     return out
 
 
+def _score(arrangement: Arrangement, key: str, metre: tuple[int, int]) -> int:
+    from theory.harmony import realise_statement_voices
+    from counterpoint.objective_realised import objective_score
+    notes = realise_statement_voices(voices=arrangement.voices, key=key, metre=metre)
+    return objective_score(notes=notes, metre=metre)
+
+
 def certified_exchanges(
     subject: SliceVoice, cs: SliceVoice, key: str, metre: tuple[int, int],
     intervals: tuple[int, ...] = _DCP_INTERVALS,
 ) -> list[Arrangement]:
-    """The CLEAN candidates, exchange first (deploy the intricacy) then plain,
-    wider interval before narrower. Empty = no clean seat (the subject-selection
-    signal that replaces organum). Ranking is provisional -- the realised
-    objective (objective_melodic/_duet) replaces the sort in a later increment."""
+    """The CLEAN candidates ranked by the realised OBJECTIVE (objective_realised,
+    the ear-tuned SG scale), best first; ties break exchange-before-plain then
+    wider interval, for determinism. Empty = no clean seat (the subject-selection
+    signal that replaces organum). The caller filters by device (a trade wants an
+    exchange, a plain-transposed sequence wants plain) then takes the best."""
     clean: list[Arrangement] = [
         a for a in candidate_arrangements(subject, cs, key, metre, intervals) if a.clean
     ]
-    return sorted(clean, key=lambda a: (a.distance is None, -(a.distance or 0)))
+    return sorted(
+        clean,
+        key=lambda a: (-_score(a, key, metre), a.distance is None, -(a.distance or 0)),
+    )

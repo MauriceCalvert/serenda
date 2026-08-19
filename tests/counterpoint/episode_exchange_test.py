@@ -30,11 +30,14 @@ def check_invertible_fragment_offers_a_clean_exchange() -> None:
     assert any(a.kind.startswith("exchange") and a.clean for a in arrs), arrs
 
 
-def check_certified_ranks_exchange_before_plain() -> None:
+def check_certified_returns_clean_sorted_by_objective() -> None:
+    from theory.harmony import realise_statement_voices
+    from counterpoint.objective_realised import objective_score
     ranked = certified_exchanges(_SUBJ, _CS, _KEY, _METRE)
-    assert ranked, ranked
-    assert ranked[0].distance is not None, [a.kind for a in ranked]   # an exchange leads
-    assert ranked[-1].kind == "plain", [a.kind for a in ranked]
+    assert ranked and all(a.clean for a in ranked), ranked
+    scores = [objective_score(realise_statement_voices(voices=a.voices, key=_KEY, metre=_METRE), _METRE)
+              for a in ranked]
+    assert scores == sorted(scores, reverse=True), list(zip([a.kind for a in ranked], scores))
 
 
 def check_distance_selective_octave_refused_tenth_twelfth_clean() -> None:
