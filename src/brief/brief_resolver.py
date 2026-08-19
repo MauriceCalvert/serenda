@@ -18,6 +18,7 @@ from brief.brief_resolver_genre import resolve_genre
 from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import resolve_journey
+from brief.brief_resolver_metre import resolve_metre
 from brief.brief_resolver_tempo import resolve_tempo
 from brief.vector_resolver import resolve_vectors
 from surface.surface_recipe import surface_recipe_from_block
@@ -81,6 +82,12 @@ def resolve(
         subject_modulates=subject_modulates,
     )
 
+    # The composing METRE: the seed picks one of the genre's available mined metres (a prelude
+    # is a different metre per seed, not always 4/4), or keeps the genre's declared metre where
+    # its mine attests none (a minuet stays 3/4). Drawn HERE, before tempo, because #0065's bpm
+    # derivation reads the metre; carried on ResolvedBrief.metre so the executor draws none (A005).
+    metre = resolve_metre(merged=merged, seed=journey.seed)
+
     # A genre (or a brief) may override the affect's tempo TERM without taking the rest of the
     # affect with it. The affect owns tempo INTENT by default and still does -- this is a
     # correction to that intent for one genre, not a bpm knob: #0065's derivation still supplies
@@ -100,7 +107,7 @@ def resolve(
     )
     tempo = resolve_tempo(
         merged=merged,
-        metre=genre.metre,
+        metre=list(metre),
         tempo_term=tempo_term,
     )
 
@@ -150,7 +157,7 @@ def resolve(
         answer_key_path=journey.answer_key_path,
         archetype=journey.archetype,
         archetype_pinned=journey.archetype_pinned,
-        metre=tuple(genre.metre),
+        metre=metre,
         voice_count=genre.voice_count,
         subject_length_bars=genre.knobs.subject_length_bars,
         inversion_distances=list(genre.knobs.inversion_distances),

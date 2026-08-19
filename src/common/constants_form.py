@@ -105,3 +105,6 @@ SEED_FORM_TIER2_SALT: int = 307      # now the ENTRY VOICE ORDER draw alone
 SEED_FORM_EXORDIUM_SALT: int = 313   # split out of TIER2 so the two axes cannot correlate
 SEED_FORM_JOURNEY_SALT: int = 2
 SEED_FORM_LEAD_SALT: int = 409  # the woven lead-rotation draw (Phase 4)
+SEED_FORM_METRE_SALT: int = 421  # the composing-metre draw: the seed picks a metre from the
+                                 # genre's available mined metres (brief_resolver_metre). Distinct
+                                 # from every other stream read against one seed, per the note above.

@@ -49,7 +49,17 @@ humanisation_intensity: 0.4
 # Zaertlichkeit (tenderness): the serene, gentle broken-chord arpeggio prelude
 # (the WTC I manner) -- a calm, tender MAJOR flow at a walking Andante.
 default_affect:      Zaertlichkeit
+# The composing metre is SEED-DRAWN, not fixed (brief_resolver_metre, operator 2026-08-19):
+# the seed picks one of the metres this genre's figure pool attests AND the corpus profiled a
+# two-voice peer rhythm for -- {2/2, 3/4, 3/8, 4/4, 6/8} for the preludes pool (9/8 excluded
+# below), so the phase-bank arch is drawn in simple, compound and simple-triple metres. This
+# `[4, 4]` is the fallback used only where a genre's mine attests no metre; here it is inert.
 metre:               [4, 4]
+# Operator EAR RULING (2026-08-19): 9/8 is retired from this Form. Its wide bar (nine quavers)
+# turns the tonic/dominant PEDAL arpeggio into a bare 4-note oscillation looping ~13x, and no
+# narrower metre does -- a verdict on the wide-bar pedal, not a tuning, so it is scoped to this
+# genre. The pedal-arpeggio richness that would bring 9/8 back is its own ear-gated session.
+metre_exclude:       [[9, 8]]
 voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium

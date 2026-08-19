@@ -12,6 +12,12 @@ HEAD_BARS: int = 4                          # STATE / HEAD: the tonic-prolongati
 DOMINANT_PEDAL_BARS: int = 3                 # GATHER(dominant): the tension pedal (3-then-2)
 TONIC_PEDAL_BARS: int = 2                    # GATHER(tonic): the resolution pedal
 MIN_SPIN_BARS: int = 4                       # the spin needs room to travel + carrier-swap
+# The carrier-swap PERIOD: the SPIN figure trades hands about every this-many bars, alternating
+# soprano-led / bass-led, instead of a single swap at the spin's midpoint. Operator-eartuned
+# (2026-08-19, the same class as the 3-then-2 pedal ruling): the lone midpoint swap fell ~13 bars
+# in and the ear wanted the hand-trade "a bit more often, earlier". The spin is split into
+# round(spin_bars / this) near-equal segments (>= 2, so it always trades hands at least once).
+SPIN_SWAP_BARS: int = 3
 STATIONS_HEAD: tuple[int, ...] = (1, 2, 5, 1)        # HEAD progression: tonic prolongation I-ii-V-I
 STATIONS_SPIN: tuple[int, ...] = (4, 7, 3, 6, 2)     # SPIN/SWAP: descending fifths, tonic withheld
 

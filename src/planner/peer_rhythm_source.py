@@ -42,6 +42,20 @@ def peer_rhythm_table(*, path: Path = PEER_RHYTHM_TABLE_PATH) -> PeerRhythmTable
     return _CACHE[key]
 
 
+def profiled_metres(*, path: Path = PEER_RHYTHM_TABLE_PATH) -> frozenset[tuple[int, int]]:
+    """The metres the corpus profiled a two-voice peer rhythm for -- the metres a spun_dialogue
+    genre (prelude, prelude_arch, invention) can render in. A metre outside this set has too few
+    two-voice corpus bars to measure (peer_rhythm.yaml's profiling floor), so `profile()` THROWS
+    on it (L021: no authored articulation under the appearance of a measurement). The metre
+    palette intersects with this so the seed never draws a metre the peer rhythm cannot serve --
+    which is how 8/4 (35 corpus bars, below the floor) drops out on CORPUS grounds, not by hand."""
+    return frozenset(
+        (int(n), int(d))
+        for m in peer_rhythm_table(path=path).profiles
+        for n, d in [m.split("/")]
+    )
+
+
 def _position_scale(
     *, spans: list[FigurationSpec], shape: tuple[float, ...], total_bars: int,
 ) -> dict[int, float]:

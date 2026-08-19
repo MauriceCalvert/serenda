@@ -55,24 +55,39 @@ class CheckTheModelIsReachable:
 
 
 class CheckThePhaseBank:
-    def check_the_five_phases_appear_in_order_and_cover_the_body(self) -> None:
-        """HEAD -> SPIN -> SPIN -> GATHER -> PEDAL, contiguous, ending exactly where the
-        terminal cadence begins. The phase bank IS the grammar (form_dossier S3/S4)."""
+    def check_the_phases_appear_in_order_and_cover_the_body(self) -> None:
+        """HEAD -> SPIN (several, carrier-swapped) -> GATHER -> PEDAL, contiguous, ending exactly
+        where the terminal cadence begins. The phase bank IS the grammar (form_dossier S3/S4)."""
         phases = _phases()
-        assert [name for name, _ in phases] == [
-            "HEAD", "SPIN", "SPIN", "GATHER", "PEDAL"]
+        names = [name for name, _ in phases]
+        assert names[0] == "HEAD" and names[-2:] == ["GATHER", "PEDAL"], names
+        assert set(names[1:-2]) == {"SPIN"} and len(names) >= 4, names
         bar = 1
         for _name, fg in phases:
             assert fg.start_bar == bar, f"phase gap or overlap at bar {bar}"
             bar += fg.bars
         assert bar == _BODY + 1
 
-    def check_the_two_SPIN_spans_CARRIER_SWAP(self) -> None:
-        """S3.2: the body's two halves trade the figure hand-to-hand. Same family, opposite
-        lead_role -- the swap is what stops the spin being one 20-bar soprano run."""
+    def check_the_SPIN_spans_CARRIER_SWAP_and_alternate(self) -> None:
+        """S3.2: the spin trades the figure hand-to-hand every few bars (operator 2026-08-19), so
+        the lead_role ALTERNATES soprano/bass from the first span -- the swaps are what stop the
+        spin being one long soprano run. It always trades hands at least once (>= 2 spans)."""
         spins = [fg for name, fg in _phases() if name == "SPIN"]
-        assert [fg.lead_role for fg in spins] == ["soprano", "bass"]
-        assert {fg.figure_family for fg in spins} == {"spun_gesture"}
+        assert len(spins) >= 2, "the spin must trade hands at least once"
+        assert [fg.lead_role for fg in spins] == [
+            "soprano" if i % 2 == 0 else "bass" for i in range(len(spins))]
+        assert {fg.figure_family for fg in spins} == {"spun_dialogue"}
+
+    def check_a_long_spin_swaps_more_than_once_and_early(self) -> None:
+        """FALSIFIABLE, the operator's ruling (2026-08-19): the lone midpoint swap fell ~13 bars
+        in; the figure now trades hands 'a bit more often, earlier'. A long body therefore carries
+        MORE than the old two SPIN spans, and the first swap falls before the spin's midpoint."""
+        spins = [fg for name, fg in _phases(_BODY) if name == "SPIN"]
+        assert len(spins) >= 3, f"a {_BODY}-bar body should swap more than once, got {len(spins)}"
+        spin_start, spin_end = spins[0].start_bar, spins[-1].start_bar + spins[-1].bars
+        first_swap = spins[0].start_bar + spins[0].bars
+        assert first_swap < spin_start + (spin_end - spin_start) // 2, (
+            "the first carrier swap must fall before the spin's midpoint")
 
     def check_the_budget_assert_REJECTS_a_body_with_no_room_to_spin(self) -> None:
         """FALSIFIABLE: one bar below the derived floor leaves the spin short, and the model
@@ -103,12 +118,11 @@ class CheckTheSpinWalksDescendingFifths:
             assert 1 not in fg.progression, "the spin must withhold the tonic"
             assert 5 not in fg.progression, "the spin must withhold the dominant"
 
-    def check_the_harmony_runs_STRAIGHT_THROUGH_the_carrier_swap(self) -> None:
-        """One circle sliced across the two spans, not one circle restarted per span -- else
-        the hand-trade would also be a harmonic reset and the body would say the same thing
-        twice."""
+    def check_the_harmony_runs_STRAIGHT_THROUGH_the_carrier_swaps(self) -> None:
+        """One circle sliced across ALL the spans, not one circle restarted per span -- else each
+        hand-trade would also be a harmonic reset and the body would say the same thing again."""
         spins = [fg for name, fg in _phases() if name == "SPIN"]
-        joined = spins[0].progression + spins[1].progression
+        joined = tuple(d for fg in spins for d in fg.progression)
         assert joined == tuple(
             STATIONS_SPIN[i % len(STATIONS_SPIN)] for i in range(len(joined)))
 

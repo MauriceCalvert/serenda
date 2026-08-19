@@ -65,6 +65,15 @@ _REFERENCE_NPB: float = 6.0
 _MIN_DERIVED_BPM: int = 20
 _MAX_DERIVED_BPM: int = 240
 
+# Alla breve (a /2 metre) is CUT TIME -- felt in fast half-note beats -- so a slow half-note beat
+# defeats the notation. The per-bar density derivation can leave the QUARTER looking moderate while
+# the HALF drags: a 2/2 Zaertlichkeit derives quarter=51, i.e. half=25/min, a dirge (operator ear
+# 2026-08-19, which set it to ~quarter=64, half=32). Floor the half-note beat for /2 metres ONLY,
+# so a slow TERM in a /4 metre (a 4/4 Grave) keeps its slow beat -- there the drag is the term's
+# intent, not an artefact of a long beat. Operator-eartuned, like the term base values above.
+_ALLA_BREVE_MIN_HALF_BPM: int = 32
+_QUARTERS_PER_HALF: int = 2
+
 # Metronome beat-unit names. The beat unit and its rate DEPEND ON THE METRE
 # (notation_output.md section 10.4, fixing the inherited #0065 bug): a simple
 # metre beats in quarters, a compound /8 metre in DOTTED quarters (at 2/3 of
@@ -127,6 +136,8 @@ def derive_tempo_bpm(
     npb: float = _prevailing_notes_per_bar(base_subdivision, metre)
     assert npb > 0, f"prevailing notes-per-bar must be positive, got {npb} for metre {metre!r}"
     bpm: int = round(base * math.sqrt(_REFERENCE_NPB / npb))
+    if metre[1] == 2:                       # alla breve: floor the half-note beat (see above)
+        bpm = max(bpm, _ALLA_BREVE_MIN_HALF_BPM * _QUARTERS_PER_HALF)
     if bpm < _MIN_DERIVED_BPM:
         return _MIN_DERIVED_BPM
     if bpm > _MAX_DERIVED_BPM:

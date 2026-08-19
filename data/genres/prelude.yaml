@@ -63,6 +63,12 @@ humanisation_intensity: 0.4
 # Zaertlichkeit (tenderness): the serene, gentle broken-chord arpeggio prelude
 # (the WTC I manner) -- a calm, tender MAJOR flow at a walking Andante.
 default_affect:      Zaertlichkeit
+# The composing metre is SEED-DRAWN, not fixed (brief_resolver_metre, operator 2026-08-19):
+# the seed picks one of the metres this genre's figure pool attests AND the corpus profiled a
+# two-voice peer rhythm for -- {2/4, 3/4, 4/4} for the motion_preludes pool (8/4 is attested by
+# one Adagio cell but below the peer-rhythm floor, so it is not offered). This `[4, 4]` is the
+# fallback used only where a genre's mine attests no metre (a dance); here it is inert, since
+# the pool always attests 4/4 among the draw.
 metre:               [4, 4]
 voice_count:         2
 # Two voices, one instrument, two hands -- the keyboard binding data/consorts/harpsichord.yaml
