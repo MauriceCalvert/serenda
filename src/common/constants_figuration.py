@@ -166,6 +166,22 @@ TRIPLE_INVERSION_WARNING: str = (
     "check is highly restrictive; expect frequent relaxation"
 )
 
+# The intricacy LADDER for the DCP subject draw (settled 2026-08-19): an ORDERED
+# selection over the invertibility profile, so a movement draws by INTENDED intricacy
+# rather than only prize-or-not (the STATE-FIRST gap -- "sometimes" is a dial, not a
+# switch). Ascending: `ordinary` draws from any legal subject; `rich` requires double
+# counterpoint at the tenth AND twelfth (the valuable, voice-generating invertibilities);
+# `tour_de_force` requires that AND a viable stretto (the prize). The OCTAVE is a measured
+# capability, never a rung requirement. Default `ordinary`, so intricacy is OPT-IN and
+# every existing brief is unaffected.
+INTRICACY_ORDINARY: str = "ordinary"
+INTRICACY_RICH: str = "rich"
+INTRICACY_TOUR_DE_FORCE: str = "tour_de_force"
+INTRICACY_DEFAULT: str = INTRICACY_ORDINARY
+INTRICACY_LEVELS: tuple[str, ...] = (
+    INTRICACY_ORDINARY, INTRICACY_RICH, INTRICACY_TOUR_DE_FORCE,
+)
+
 # The chromatic family (S5.2: a REAL chromatic exemplar, not scalar-vs-triadic):
 # each strong/landing eighth is a chord tone, each weak eighth is the chromatic
 # LOWER NEIGHBOUR of the next chord tone (a semitone below it), resolving up by

@@ -258,9 +258,12 @@ transition reified constraint.
   3rds/6ths at the 10th, the 6th at the 12th) plus the inverted lines still passing
   `range`/non-crossing — all per-vertical constraints on the same variables, and
   transposition-invariant (key-free). Running the modes — plain / 8ve / 10th / 12th / **triple**
-  (all three at once) — **stratifies the library by invertibility**, and the triple-invertible
-  prize falls out of the triple solve by construction rather than being hunted post-hoc. The legal
-  set is thus parameterised by the mode; "feasible = legal" holds per mode.
+  (all three at once) — **diversifies the fill** (a triple solve yields octave-clamped pairs, a
+  plain solve wide-span ones); the legal set is parameterised by the mode and "feasible = legal"
+  holds per mode. **But a pair's invertibility is no longer read off the mode it was solved under**
+  (§12, 2026-08-19): it is a property of the realised pitches, MEASURED once as an independent
+  profile `{octave, tenth, twelfth}` and the PRIZE is a **query** over that profile —
+  `{tenth ∧ twelfth} ∧ (≥1 stretto)`, the octave dropped from the requirement — not a triple solve.
 
 This is the paradigm change from the single abstract diatonic line, and why the new solver is a
 fresh package (§8). Parallels, once on the fixed grid, are cheap and byte-exact in the gapless
@@ -311,20 +314,22 @@ non-over-rejection, never equality; this is the test that makes "feasible = lega
   reproducibility is not required — CP-SAT runs `num_workers > 1` (faster), in enumerate / diversity
   mode to fill the library. "Output everything legal" is realised as **filling the library with a
   diverse, bounded sample of the legal set**; the acceptance measure is **coverage of the
-  invertible-prize subset**, not literal exhaustion (a diverse two-voice free-rhythm legal set is
-  large even at ≤3 bars). Swap-gate metric: invertible / triple-invertible+stretto survivors per
-  unit budget **≥ the current directed search** on the same frame (a coverage bar, not a golden
-  file — E008-safe).
+  prize subset** — `{tenth ∧ twelfth} ∧ (≥1 stretto)`, §12 — not literal exhaustion (a diverse
+  two-voice free-rhythm legal set is large even at ≤3 bars). Swap-gate metric: invertible /
+  prize survivors per unit budget **≥ the current directed search** on the same frame (a coverage
+  bar, not a golden file — E008-safe).
 - **Chromatic subjects — the WARRANTED leading tone is IN scope.** The minor-key dominant's leading
   tone and harmonic/melodic-minor degree 7 are diatonic-functional, carried by
   `slot.raised_natural_pcs`, and are modelled (§5). Secondary dominants / prepared mixture (the
   `_pitch_is_licit` warrant beyond the frame) remain a later extension, explicitly out of scope.
-- **Invertibility — in the solver, as selectable modes (operator ruling 2026-08-17).** Invertible
-  double counterpoint at the 8ve/10th/12th is a hard-constraint **mode** (§5), not a post-hoc DCP
-  filter: the subject library's purpose *is* invertible pairs, so the solver produces
-  certified-invertible pairs by construction — one mode per interval, plus a **triple** mode (all
-  three at once). Running the modes stratifies the library by invertibility. The DCP layer no
-  longer *discovers* invertibility; it **ranks** the stratified library and adds stretto (§8).
+- **Invertibility — measured as a PROFILE, the prize is a QUERY (superseded 2026-08-19, §12).**
+  The modes (§5) survive as solve CONSTRAINTS for when a fill deliberately wants to force a
+  capability, but the library's organising unit is no longer the mode. Each pair's invertibility is
+  MEASURED once, on the realised pitches, as an independent profile `{octave, tenth, twelfth}`
+  (`counterpoint.certify`, stamped on the pair by `pair_export` — the single source of truth), and
+  the DCP layer READS that profile off the pair rather than re-certifying it. The **prize** is a
+  query over the profile — `{tenth ∧ twelfth} ∧ (≥1 stretto)`, octave dropped from the requirement
+  — and the composer draws by an **intricacy ladder** over it (ordinary / rich / tour_de_force).
   Stretto (the subject against its own shifted copy) is a separate transform and stays in the DCP
   layer for now — the same *kind* of vertical constraint, foldable in later.
 - **`range`/`physical_leap` context.** These need the concert-MIDI register and actuator `max_leap`
@@ -729,3 +734,62 @@ descending and tails are all scalar runs with no rhythmic variety."* Measured an
   net-descending picks per note count. (Also verified: every demo opens on C4 because
   the DEMO WRITER re-realises at `opening_octave=4` — solver register does not reach the
   demo, a non-issue.)
+
+## 12. Invertibility re-framed: a capability PROFILE, not a linear prize (2026-08-19)
+
+Operator ruling: re-frame invertibility from a linear "triple" prize to a capability
+**profile**, and redefine the prize. A recording/selection re-frame, **not** a solver
+rebuild — the solve core, the transform-and-recheck seam, and the realised re-check all
+already existed; this relabels and re-queries.
+
+**The settled design.**
+
+1. **One measurement, at the source.** Invertibility at interval N is a property of the
+   realised S+CS verticals, transposition-invariant. It is measured ONCE, on the solved
+   pair's concrete pitches, by `counterpoint.certify.invertibility_profile` (the realised
+   inversion re-checked with `check_piece` per 7/9/11 in the pair's canonical key), and
+   STAMPED on `GeneratedSubjectPair.invertible_at` / `inversion_shifts` by `pair_export`.
+   The DCP layer READS that profile (`DcpCertification.from_pair`) rather than re-certifying
+   it; the old solve-mode scalar (`LibraryEntry.invertibility`, strongest-wins on the linear
+   `INVERTIBILITY_MODES` rank) was vestigial — discarded by the bridge, never consumed — and
+   is retired. *Unify to one source* (operator, 2026-08-19). Verified: the moved measurement
+   reproduces the committed `invertible_at`/`inversion_shifts` on all 353 rows of
+   `4-4_1bar_bar`, 0 mismatches.
+
+2. **Octave dropped from the prize.** MODE_TRIPLE (8ve ∧ 10th ∧ 12th) ANDs the octave in,
+   which clamps the two-voice span to an octave AND bans the strong-beat perfect 5th — both
+   impoverish the counterpoint for nothing a fugal composer uses. The tenth and twelfth are
+   the valuable, voice-generating invertibilities. **The prize is `{tenth ∧ twelfth} ∧ (≥1
+   stretto)`.** Octave is a measured capability, never a requirement; a pair that also
+   inverts at the octave is not disqualified. `is_prize` (subject_dcp_search) is now
+   `9 ∈ certified ∧ 11 ∈ certified ∧ stretto`.
+
+3. **Stretto is a separate GATE.** Temporal self-overlap and vertical invertibility are
+   independent; stretto is not derivable from the profile. `≥1 viable stretto` is a hard
+   filter in the prize query (it already gated `is_prize`; it is not a mere rank signal).
+
+4. **Intricacy ladder (opt-in).** `ResolvedBrief.intricacy` (genre YAML `intricacy:` /
+   `--intricacy`, default `ordinary`) is an ORDERED rung over the profile so the composer
+   draws by intended intricacy: `ordinary` any legal subject / `rich` `{tenth ∧ twelfth}` /
+   `tour_de_force` the prize. `DcpSubjectSource._select_row` filters the seed-indexed draw to
+   the rung — the prize is thus a **query over the committed rows**, needing no re-sweep.
+
+**Measured yield on the committed `4-4_1bar_bar` frame (353 subjects), the stop-and-report
+gate.** The tenth∧twelfth CAPABILITY is healthy — **335 (95%)** are `{10, 12}`, and **22**
+are `{10 ∧ 12} ∧ ¬octave` (recovered by dropping the octave clamp from the requirement). But
+the PRIZE is **stretto-bound**: only 20 (5.7%) carry a viable stretto, so the prize is
+`{10∧12}∧stretto` = **20** (old triple∧stretto = 19; dropping octave adds one). So the
+re-frame is vindicated at the *capability* level but does **not** enlarge the tour-de-force
+pool — **stretto, not octave, is the scarce axis**. Widening it is stretto-as-a-solver-mode,
+a separate follow-on explicitly out of scope here.
+
+**Out of scope (unchanged):** answer co-legality (§10 deferred list); stretto-as-a-solver-mode;
+new solver constraints; CS2 / ≥3-voice.
+
+**The STATE-FIRST gap this leaves.** The profile/query/ladder make the library *selectable* by
+intricacy; they do not make a movement *perform* the intricacy. Deploying the certified voice
+exchange (consume `inversion_shifts`) and the certified stretto in EPISODES is the next
+workstream (D3) — the profile is its necessary input, not its substitute. And the cert is
+whole-pair: an episode voice-exchanges a FRAGMENT under a rhythm transform, so whole-pair
+invertibility does not entail fragment invertibility — D3 must re-certify the slice or restrict
+to whole statements.

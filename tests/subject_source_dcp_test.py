@@ -129,3 +129,66 @@ def check_satisfies_subject_source_protocol(tmp_path: Path) -> None:
                                    subject_length_bars=1, harmonic_rhythm="bar",
                                    seed=0)),
         GeneratedSubjectPair)
+
+
+# --- the intricacy ladder (settled 2026-08-19) -------------------------------------
+
+def _prof_row(
+    *, seed: int, degrees: list[int], invertible_at: list[int], stretto: bool,
+) -> dict:
+    """A major row stamped with an invertibility profile (and matching exchange shifts,
+    which pair_from_survivor requires) and an optional viable stretto."""
+    r: dict = _row(seed=seed, home_key="C", degrees=degrees)
+    r["invertible_at"] = list(invertible_at)
+    r["inversion_shifts"] = [{"distance": d, "diatonic_shift": 14} for d in invertible_at]
+    r["stretto_offsets"] = (
+        [{"offset": "3/16", "overlap": 0.8, "quality": 0.9}] if stretto else []
+    )
+    return r
+
+
+# octave-only + stretto (fails rich AND tour_de_force); {10,12} no stretto (passes rich,
+# fails tour_de_force); {10,12} + stretto WITHOUT octave (the prize -- octave not required).
+_OCT_STR: dict = _prof_row(seed=0, degrees=[1, 4, 2], invertible_at=[8], stretto=True)
+_RICH_NOSTR: dict = _prof_row(seed=1, degrees=[1, 2, 3], invertible_at=[8, 10, 12], stretto=False)
+_PRIZE: dict = _prof_row(seed=2, degrees=[3, 2, 1], invertible_at=[10, 12], stretto=True)
+
+
+def _major_brief(*, seed: int, intricacy: str):
+    return dataclasses.replace(
+        a_brief(mode="major", home_key="C", metre=(4, 4),
+                subject_length_bars=1, harmonic_rhythm="bar", seed=seed),
+        intricacy=intricacy,
+    )
+
+
+def check_intricacy_ordinary_draws_the_whole_pool(tmp_path: Path) -> None:
+    """The default rung filters nothing -- seed 0 draws pool[0] regardless of profile."""
+    src = DcpSubjectSource(library_root=_library(tmp_path, [_OCT_STR, _RICH_NOSTR, _PRIZE]))
+    out = src.generate(brief=_major_brief(seed=0, intricacy="ordinary"))
+    assert out.subject_degrees == _OCT_STR["subject_degrees"]
+
+
+def check_intricacy_rich_requires_tenth_and_twelfth(tmp_path: Path) -> None:
+    """`rich` keeps only {10 & 12} rows (the octave-only row is filtered out), so seed 0
+    lands on the first {10,12} row, not the octave-only pool[0]."""
+    src = DcpSubjectSource(library_root=_library(tmp_path, [_OCT_STR, _RICH_NOSTR, _PRIZE]))
+    out = src.generate(brief=_major_brief(seed=0, intricacy="rich"))
+    assert out.subject_degrees == _RICH_NOSTR["subject_degrees"]
+
+
+def check_intricacy_tour_de_force_draws_the_prize(tmp_path: Path) -> None:
+    """`tour_de_force` keeps only {10 & 12} + stretto rows; here exactly one qualifies
+    (WITHOUT the octave -- proving octave is not required), so it is drawn."""
+    src = DcpSubjectSource(library_root=_library(tmp_path, [_OCT_STR, _RICH_NOSTR, _PRIZE]))
+    out = src.generate(brief=_major_brief(seed=0, intricacy="tour_de_force"))
+    assert out.subject_degrees == _PRIZE["subject_degrees"]
+
+
+def check_intricacy_empty_stratum_is_refused(tmp_path: Path) -> None:
+    """FALSIFIABLE: a frame with no row at the requested rung is refused with the
+    lower-rung fix named, never silently drawn from a stratum it does not meet."""
+    root = _library(tmp_path, [_OCT_STR, _RICH_NOSTR])  # no {10,12}+stretto row
+    with pytest.raises(AssertionError, match="no major subject at intricacy"):
+        DcpSubjectSource(library_root=root).generate(
+            brief=_major_brief(seed=0, intricacy="tour_de_force"))

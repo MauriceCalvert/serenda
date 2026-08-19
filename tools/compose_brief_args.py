@@ -141,16 +141,19 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
         # (`brief.get("affect", merged["default_affect"])`), so nothing downstream changes.
         _assert_affect(args.affect)
         brief["affect"] = args.affect
-    if getattr(args, "realizer", None) is not None:
-        brief["realizer"] = args.realizer      # the figuration engine knob (legacy|vm), D016
     if getattr(args, "borrow_mine", None):
         # A DECLARED loan of another slice's mined figures (#0292). CLI-only, never a genre
         # property: the flag names the LENDER, so the operator states whose numbers rather
         # than merely permitting the default.
         brief["borrow_mine"] = args.borrow_mine
-    if getattr(args, "subject", None) is not None:
-        # Pin a NAMED committed DCP subject (its manifest `stem`); DcpSubjectSource
-        # returns exactly that row instead of the seed-indexed draw. A per-RUN choice,
-        # never a genre property.
-        brief["subject_stem"] = args.subject
+    # Simple per-RUN pass-throughs (None = inherit the genre/default): the figuration engine
+    # knob (--realizer, legacy|vm, D016), a pinned committed DCP subject stem (--subject, one
+    # exact row instead of the seed draw), and the intricacy rung the DCP draw filters to
+    # (--intricacy, ordinary|rich|tour_de_force). Each overrides its genre-YAML counterpart.
+    for arg_name, brief_key in (
+        ("realizer", "realizer"), ("subject", "subject_stem"), ("intricacy", "intricacy"),
+    ):
+        value = getattr(args, arg_name, None)
+        if value is not None:
+            brief[brief_key] = value
     return brief

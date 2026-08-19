@@ -46,6 +46,8 @@ def _emit_header(
     _w("#   subject for a genuine exchange -- the concrete deployment transform;")
     _w("#   a whole octave (7 steps) may be added freely to re-seat for register.")
     _w("# Ranked twelfth-capable, then tenth-capable, then breadth, then stretto.")
+    _w("# 'prize_count' = PRIZE stratum = tenth AND twelfth AND a viable stretto (octave is "
+       "a measured capability, not a requirement); a tour-de-force draw pulls from it.")
     if frame is not None:
         _w(f"frame: {{metre: {list(frame['metre'])}, bars: {frame['bars']}, "
            f"harmonic_rhythm: {frame['harmonic_rhythm']}}}")
@@ -67,17 +69,20 @@ def _emit_header(
 def _emit_prizes(
     *, lines: list[str], results: list[DcpSubjectResult], stems: list[str],
 ) -> None:
-    """The PRIZE span: every all-three (8/10/12) AND stretto survivor, listed
-    in full at the top of the manifest so the rarest finds are never buried
-    below the ranked body (they also appear, ranked, in `subjects:`)."""
+    """The PRIZE span: every {tenth & twelfth} (10 & 12) AND stretto survivor,
+    listed in full at the top of the manifest so the rarest finds are never buried
+    below the ranked body (they also appear, ranked, in `subjects:`). The octave is
+    NOT required (settled 2026-08-19): the tenth and twelfth are the valuable, voice-
+    generating invertibilities; a pair that also inverts at the octave is not
+    disqualified, merely not required to."""
     _w = lines.append
     prizes: list[tuple[DcpSubjectResult, str]] = [
         (r, s) for r, s in zip(results, stems) if r.is_prize
     ]
     if not prizes:
-        _w("prizes: []  # all-three AND stretto -- none found")
+        _w("prizes: []  # {tenth & twelfth} AND stretto -- none found")
         return
-    _w("prizes:  # all-three (8/10/12) AND stretto -- the rarest; always rendered")
+    _w("prizes:  # {tenth & twelfth} (10 & 12) AND stretto -- the rarest; always rendered")
     for result, stem in prizes:
         emit_survivor(lines=lines, result=result, stem=stem)
 

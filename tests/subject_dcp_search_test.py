@@ -3,8 +3,9 @@
 Under the OR criterion (operator ruling 2026-07-20) rank_results must order
 by DCP CAPABILITY first -- twelfth-capable, then tenth-capable, then breadth --
 then CS rhythmic life, then stretto and richness, and dedupe identical pair
-content across seeds. is_prize marks the all-three AND stretto find. (The
-manifest writer is tested in subject_dcp_report_test.)
+content across seeds. is_prize marks the {tenth & twelfth} AND stretto find --
+the octave dropped from the requirement (settled 2026-08-19). (The manifest
+writer is tested in subject_dcp_report_test.)
 """
 from fractions import Fraction
 
@@ -153,12 +154,24 @@ def check_rank_dedupes_identical_pair_content_across_seeds() -> None:
     assert {r.seed for r in ranked} == {1, 2}, ranked
 
 
-def check_is_prize_requires_all_three_and_stretto() -> None:
-    """The prize is all-three AND stretto; missing either is not a prize."""
+def check_is_prize_requires_tenth_twelfth_and_stretto() -> None:
+    """The prize is {tenth & twelfth} AND stretto; the OCTAVE is not required
+    (settled 2026-08-19). Missing the tenth, the twelfth, or the stretto is not a
+    prize; a {10,12}-without-octave pair with a stretto IS one."""
     off = (_offset(offset=Fraction(1, 4), quality=Fraction(1)),)
+    # tenth & twelfth WITHOUT the octave, plus a stretto -> a prize (the re-frame).
+    assert _result(degrees=[1, 2, 3], seed=0, richness=0.0,
+                   certified=(9, 11), offsets=off).is_prize
+    # all-three still qualifies (the octave is not disqualifying).
     assert _result(degrees=[1, 2, 3], seed=0, richness=0.0,
                    certified=(7, 9, 11), offsets=off).is_prize
+    # missing the stretto is not a prize.
     assert not _result(degrees=[1, 2, 3], seed=0, richness=0.0,
-                       certified=(7, 9, 11)).is_prize  # no stretto
+                       certified=(9, 11)).is_prize
+    # missing the twelfth is not a prize.
     assert not _result(degrees=[1, 2, 3], seed=0, richness=0.0,
-                       certified=(7, 9), offsets=off).is_prize  # not all-three
+                       certified=(7, 9), offsets=off).is_prize
+    # octave-only WITH a stretto is NOT a prize -- the octave-invertible-but-not-
+    # 10th/12th falsifier the re-frame names.
+    assert not _result(degrees=[1, 2, 3], seed=0, richness=0.0,
+                       certified=(7,), offsets=off).is_prize
