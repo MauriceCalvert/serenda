@@ -13,7 +13,7 @@ from fractions import Fraction
 from common.domain import ExordiumEvent
 from common.note_event import NoteEvent as _Event
 from theory.harmony import degrees_to_midi_with_octave
-from subject_generator.subject_writer import VOICE_VELOCITIES
+from midi.subject_writer import VOICE_VELOCITIES
 
 RawNote = tuple[Fraction, Fraction, int, int]
 

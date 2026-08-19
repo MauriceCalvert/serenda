@@ -26,7 +26,7 @@ from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
 from theory.grid_harmony import alterations_from_chord, natural_scale_pcs
 from theory.harmony import parse_key
-from subject_generator.subject_writer import VOICE_VELOCITIES
+from midi.subject_writer import VOICE_VELOCITIES
 from exordium.exordium_writer import _Event, _write_mid, _write_note
 from tracer import get_tracer, reset_tracer, set_trace_enabled
 

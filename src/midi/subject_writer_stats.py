@@ -10,15 +10,15 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
-from subject_generator.subject_writer_stats_agg import (
+from midi.subject_writer_stats_agg import (
     _StatsAggregates,
     _compute_aggregates,
 )
-from subject_generator.subject_writer_stats_report import (
+from midi.subject_writer_stats_report import (
     _emit_cells_section,
     _emit_vertical_section,
 )
-from subject_generator.subject_writer_stats_tail import (
+from midi.subject_writer_stats_tail import (
     _emit_horizontal_section,
     _emit_summary_section,
 )

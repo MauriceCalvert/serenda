@@ -14,10 +14,10 @@ from pathlib import Path
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from subject_generator.generate import generate
-from subject_generator.subject_writer_midi import write_mid, write_note
-from subject_generator.subject_writer_shared import AFFECTS_DIR, GENRES_DIR
-from subject_generator.subject_writer_stats import write_stats
-from subject_generator.subject_writer_yaml import write_yaml
+from midi.subject_writer_midi import write_mid, write_note
+from midi.subject_writer_shared import AFFECTS_DIR, GENRES_DIR
+from midi.subject_writer_stats import write_stats
+from midi.subject_writer_yaml import write_yaml
 
 logger = logging.getLogger(__name__)
 

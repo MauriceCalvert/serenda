@@ -9,17 +9,17 @@ subject_writer facade.
 from pathlib import Path
 
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
-from subject_generator.subject_stretto import (
-    OffsetResult,
+from subject_generator.subject_dcp_stretto import OffsetResult
+from subject_generator.subject_dcp_stretto_offsets import (
     viable_inversion_stretto_offsets,
     viable_stretto_offsets,
 )
-from subject_generator.subject_writer_yaml_fields import (
+from midi.subject_writer_yaml_fields import (
     _build_harmonic_annotation,
     _build_skeleton,
     _build_tonal_answer_mutations,
 )
-from subject_generator.subject_writer_yaml_tables import (
+from midi.subject_writer_yaml_tables import (
     _emit_chaining,
     _emit_episode_cells,
     _emit_summary,

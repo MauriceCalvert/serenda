@@ -6,14 +6,20 @@ _build_events calls _emit_cell_pairs for the final demo span.
 """
 from fractions import Fraction
 from itertools import accumulate
+from typing import TYPE_CHECKING
 
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
-from subject_generator.cells import Cell
-from subject_generator.subject_writer_shared import (
+from midi.subject_writer_shared import (
     _Event,
     _add_voice,
     CS1_OCTAVE_OFFSET,
 )
+
+if TYPE_CHECKING:
+    # ``Cell`` is used only in local-variable annotations below (never evaluated
+    # at runtime), so the import is TYPE_CHECKING-only -- the shared writer must
+    # not pull the OLD cell catalogue (retirement Phase 2).
+    from subject_generator.cells import Cell
 
 # Section 9 velocities: a bright lead over a softer follower, louder than the
 # demo's humanisation anchor (VOICE_VELOCITIES) to set the clean cell pairs apart.

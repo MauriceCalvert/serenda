@@ -16,7 +16,7 @@ from subject_generator.subject_stretto import (
     evaluate_stretto_offset,
     viable_inversion_stretto_offsets,
 )
-from subject_generator.subject_writer_events import _emit_inversion
+from midi.subject_writer_events import _emit_inversion
 from theory.harmony import melodic_inversion
 
 _METRE: tuple[int, int] = (4, 4)

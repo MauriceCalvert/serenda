@@ -10,7 +10,7 @@ from pathlib import Path
 from subject_generator.subject_dcp_entry import CatalogueEntry, format_entry
 from subject_generator.subject_dcp_search import DcpSubjectResult
 from subject_generator.subject_dcp_stats import prepend_dcp_summary
-from subject_generator.subject_writer_midi import write_mid, write_note
+from midi.subject_writer_midi import write_mid, write_note
 
 
 def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
@@ -18,7 +18,7 @@ def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
     The inversion-stretto offsets are (re)derived here -- cheap, and not worth
     persisting on the result. The harmonic skeleton is the REAL one the unit solved
     over (result.skeleton), never the writer's per-bar heuristic annotation."""
-    from subject_generator.subject_stretto import viable_inversion_stretto_offsets
+    from subject_generator.subject_dcp_stretto_offsets import viable_inversion_stretto_offsets
     from theory.harmony import melodic_inversion
     pair = result.pair
     brief = result.brief

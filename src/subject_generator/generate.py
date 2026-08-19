@@ -3,14 +3,14 @@
 The raw single-seed core lives across ``generate_seed_setup`` (compass budget,
 per-seed setup, seed/raw drivers), ``generate_candidate_cascade`` and
 ``generate_candidate_assembly`` (the per-candidate cascade), sharing the frozen
-``_SeedContext`` from ``generate_seed_context``; the statement realiser and
-hard-fault detectors live in ``generate_statement_gate``. This module keeps the
-attempt/retry orchestration (``generate``, ``_run_attempts``,
-``_attempt_pair`` and its logging) and the ``statement_pair_faults`` authority --
-the code a test monkeypatches ``_attempt_pair`` / ``PAIR_ATTEMPT_WORKERS`` /
-``REJECT_CROSSED_MINOR_SECOND`` on -- and re-imports the moved public names so
-every external caller resolves them from ``subject_generator.generate``
-unchanged (M008 split; behaviour byte-identical).
+``_SeedContext`` from ``generate_seed_context``; the statement realiser,
+hard-fault detectors and the ``statement_pair_faults`` authority live in
+``subject_dcp_statement_gate`` (relocated to the keep side, retirement Phase 2).
+This module keeps the attempt/retry orchestration (``generate``,
+``_run_attempts``, ``_attempt_pair`` and its logging) -- the code a test
+monkeypatches ``_attempt_pair`` / ``PAIR_ATTEMPT_WORKERS`` on -- and re-imports
+the moved public names so every external caller resolves them from
+``subject_generator.generate`` unchanged (M008 split; behaviour byte-identical).
 """
 
 import logging
@@ -20,17 +20,15 @@ from common.domain import (
     GeneratedSubjectPair,
     ResolvedBrief,
 )
-from theory.sg_constants import (
-    LINE_SPAN_SAFETY_CEILING,
-)
-
-from subject_generator.generate_statement_gate import (
+from subject_generator.subject_dcp_statement_gate import (
+    MAX_LINE_SPAN_DIATONIC,
     _crossed_minor_seconds,
     _pair_gate_keys,
     _pair_statement_faults,
     _realise_pair_statement,
     _realise_statement_notes,
     _statement_hard_faults,
+    statement_pair_faults,
 )
 from subject_generator.generate_seed_setup import (
     _clamp_to_budget,
@@ -58,60 +56,6 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 MAX_PAIR_ATTEMPTS: int = 30
 _PAIR_SEED_STRIDE: int = 100_003  # prime stride keeps retry seeds disjoint
-
-# #0027 Move 4: the line-span constraint is now a RELAXABLE cost in the
-# continuation / CS solve (LINE_SPAN_SOFT_TARGET, priced by
-# LINE_SPAN_EXCESS_PENALTY), so the solve prefers a coupled line and only
-# a sanctioned gesture that cannot be kept narrow widens the hand. The
-# former hard reject at 13 is demoted to a high SAFETY CEILING that fires
-# only on a genuinely unplayable span (a wider subject occupies most of a
-# hand by itself: no octave anchoring can then keep the two voices both
-# coupled, spacing <= 30, and uncrossed, L004). v1 texture calibration.
-MAX_LINE_SPAN_DIATONIC: int = LINE_SPAN_SAFETY_CEILING
-
-
-def statement_pair_faults(
-    subject_degrees: list[int],
-    subject_durations: list,
-    subject_pitch_levels: list[int],
-    cs_degrees: list[int],
-    cs_durations: list,
-    cs_pitch_levels: list[int],
-    brief: ResolvedBrief,
-    metre: tuple[int, int],
-) -> list:
-    """THE single authority for the hard faults the pair gate flags on an
-    (upper = subject, lower = cs1) statement: D013 parallels + unprepared
-    dissonances in EVERY journey-mode key, plus a HOME-key crossed minor 2nd
-    (#0067).
-
-    Both the pair gate (_attempt_pair) and CS selection
-    (countersubject._cs_realised_clean) call this, so the gate predicate and
-    the predicate the CS solver optimises toward cannot drift -- the drift
-    (selection omitting the crossing and using a wider anchor) is what dropped
-    gesture heads to enumerated fallback (#0028)."""
-    faults: list = []
-    for key in _pair_gate_keys(brief=brief):
-        faults.extend(_statement_hard_faults(
-            subject_degrees=subject_degrees, subject_durations=subject_durations,
-            subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
-            cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
-            key=key, metre=metre,
-        ))
-    # The crossing is mode-dependent, so it is judged in the HOME key alone --
-    # the key the audition plays and the ear ruled on (#0067). UNCONDITIONAL
-    # since the knob diet (2026-07-21, hardened from the reject_crossed_minor_second
-    # flag): the crossed minor 2nd -- the lower-role voice a semitone ABOVE the
-    # subject -- is the seed-44 clash the operator's ear rejected (verdict
-    # 2026-06-20). A crossed MAJOR 2nd (seeds 13/3331) and an uncrossed minor 2nd
-    # (subject above CS) are both tolerated; only the crossed semitone offends.
-    faults.extend(_crossed_minor_seconds(notes=_realise_statement_notes(
-        subject_degrees=subject_degrees, subject_durations=subject_durations,
-        subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
-        cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
-        key=brief.home_key, metre=metre,
-    )))
-    return faults
 
 
 # Retry attempts run SERIALLY (W=1). The countersubject solves -- the bulk of

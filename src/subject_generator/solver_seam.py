@@ -50,26 +50,16 @@ from ortools.sat.python import cp_model
 # _build_parallel_forbidden_pairs`` resolves unchanged.
 from subject_generator.solver_seam_parallel import _build_parallel_forbidden_pairs
 
+# FixedVoice was relocated to the keep-side ``subject_dcp_fixedvoice`` (retirement
+# Phase 2) so the DCP bridge names it without importing the OLD solver core. It is
+# re-imported here so ``from subject_generator.solver import FixedVoice`` (and the
+# solver.py re-export) keeps resolving unchanged.
+from subject_generator.subject_dcp_fixedvoice import FixedVoice
+
 
 # ---------------------------------------------------------------------------
 # Dataclasses (the solver's inputs; read by both the core and the CS path)
 # ---------------------------------------------------------------------------
-
-
-@dataclasses.dataclass(frozen=True)
-class FixedVoice:
-    degrees: list[int]
-    durations: list[Fraction]
-    onsets: list[Fraction]
-    distance: int
-    consonance_only: bool = False
-    # #0028 ask 1: the voice's explicit pitch-level contour. When present,
-    # the solver couples the solved voice against this voice at the
-    # REALISED pitch level over the union of common offsets (not just the
-    # solved voice's strong-beat attacks, %7) -- catching a solved-voice
-    # attack during a sustained note and the realised octave. Empty keeps
-    # the legacy degree-class strong-beat coupling only (byte-identical).
-    pitch_levels: list[int] = dataclasses.field(default_factory=list)
 
 
 @dataclasses.dataclass(frozen=True)

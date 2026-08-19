@@ -10,7 +10,7 @@ from itertools import accumulate
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
 from common.note_event import NoteEvent as _Event
 from subject_generator.cells import Cell
-from subject_generator.subject_writer import _add_voice
+from midi.subject_writer import _add_voice
 from exordium.exordium_safe_octave import _find_safe_octave
 
 logger: logging.Logger = logging.getLogger(__name__)

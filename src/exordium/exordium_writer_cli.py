@@ -11,7 +11,7 @@ from pathlib import Path
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from common.note_event import NoteEvent as _Event
 from theory.subject_yaml import save_subject_yaml
-from subject_generator.subject_writer import GENRES_DIR, AFFECTS_DIR
+from midi.subject_writer import GENRES_DIR, AFFECTS_DIR
 from exordium.exordium_events import _make_pair_for_genre, _build_exordium_events
 from exordium.exordium_cell_parade import _build_cell_parade_events
 from exordium.exordium_buildmid import _write_mid, _write_note

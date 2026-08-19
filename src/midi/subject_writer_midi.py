@@ -11,8 +11,8 @@ import mido
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from common.note_event import note_decimal
-from subject_generator.subject_writer_events import _build_events
-from subject_generator.subject_writer_shared import (
+from midi.subject_writer_events import _build_events
+from midi.subject_writer_shared import (
     _midi_name,
     _to_ticks,
     TICKS_PER_QUARTER,

@@ -15,7 +15,7 @@ from common.note_event import NoteEvent as _Event
 from exordium.exordium_recipe import load_recipe, resolve_recipe
 from exordium.exordium_octave import _pick_voice_octave
 from exordium.exordium_safe_octave import _find_safe_octave
-from subject_generator.subject_writer import _add_voice, VOICE_VELOCITIES
+from midi.subject_writer import _add_voice, VOICE_VELOCITIES
 
 
 def _make_pair_for_genre(

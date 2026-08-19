@@ -1,4 +1,4 @@
-"""CLI entry for ``subject_generator.subject_writer`` (A010: src/ is library code, entry points live here).
+"""CLI entry for ``midi.subject_writer`` (A010: src/ is library code, entry points live here).
 
 The argv parsing and reporting lifted out of src/subject_generator/subject_writer.py; the callables it drives stay
 there and are imported below. Body unchanged by the move.
@@ -8,13 +8,13 @@ import logging
 import argparse
 import logging
 from pathlib import Path
-from subject_generator.subject_writer_cli import (
+from midi.subject_writer_cli import (
     build_seeds,
     run_generation,
     write_outputs,
     _generate_one,
 )
-from subject_generator.subject_writer_shared import (
+from midi.subject_writer_shared import (
     _add_voice,
     _to_ticks,
     AFFECTS_DIR,
@@ -29,7 +29,7 @@ from subject_generator.subject_writer_shared import (
     VOICE_VELOCITIES,
 )
 
-from subject_generator.subject_writer import logger
+from midi.subject_writer import logger
 
 
 # A CLI owns its logger; borrowing the library's would file this script's output

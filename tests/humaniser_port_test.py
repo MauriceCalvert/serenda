@@ -100,7 +100,7 @@ def check_compose_identity_humaniser_yields_base_velocity_mid(tmp_path) -> None:
     port fully governs the .mid shaping. (The .note is untouched regardless.)"""
     from common.testing.fakes import BufferMidiWriter
     from driver import compose
-    from subject_generator.subject_writer import VOICE_VELOCITIES
+    from midi.subject_writer import VOICE_VELOCITIES
 
     buf: BufferMidiWriter = BufferMidiWriter()
     compose(

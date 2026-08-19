@@ -9,13 +9,13 @@ point _build_events is re-exported from the subject_writer facade.
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
-from subject_generator.subject_stretto import (
-    OffsetResult,
+from subject_generator.subject_dcp_stretto import OffsetResult
+from subject_generator.subject_dcp_stretto_offsets import (
     viable_inversion_stretto_offsets,
     viable_stretto_offsets,
 )
-from subject_generator.subject_writer_events_cells import _emit_cell_pairs
-from subject_generator.subject_writer_shared import (
+from midi.subject_writer_events_cells import _emit_cell_pairs
+from midi.subject_writer_shared import (
     _Event,
     _add_voice,
     CS1_OCTAVE_OFFSET,

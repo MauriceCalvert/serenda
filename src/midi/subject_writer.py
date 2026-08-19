@@ -53,15 +53,15 @@ __all__ = [
 # engine module no longer defines them (aliased to the old private names so every
 # call site stays byte-identical).
 from common.note_event import NoteEvent as _Event, midi_name as _midi_name
-from subject_generator.subject_writer_cli import (
+from midi.subject_writer_cli import (
     build_seeds,
     run_generation,
     write_outputs,
     _generate_one,
 )
-from subject_generator.subject_writer_events import _build_events
-from subject_generator.subject_writer_midi import write_mid, write_note
-from subject_generator.subject_writer_shared import (
+from midi.subject_writer_events import _build_events
+from midi.subject_writer_midi import write_mid, write_note
+from midi.subject_writer_shared import (
     _add_voice,
     _to_ticks,
     AFFECTS_DIR,
@@ -75,8 +75,8 @@ from subject_generator.subject_writer_shared import (
     TICKS_PER_WHOLE,
     VOICE_VELOCITIES,
 )
-from subject_generator.subject_writer_stats import write_stats
-from subject_generator.subject_writer_yaml import write_yaml
+from midi.subject_writer_stats import write_stats
+from midi.subject_writer_yaml import write_yaml
 
 logger = logging.getLogger(__name__)
 

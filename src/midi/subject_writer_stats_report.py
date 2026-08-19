@@ -7,7 +7,7 @@ are unchanged; write_stats calls them in sequence.
 from fractions import Fraction
 
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
-from subject_generator.subject_writer_stats_agg import _StatsAggregates
+from midi.subject_writer_stats_agg import _StatsAggregates
 
 # Top-clean-pairs list cap (report presentation only; identical to pre-split code).
 _TOP_PAIRS: int = 20

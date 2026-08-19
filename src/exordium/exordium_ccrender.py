@@ -12,7 +12,7 @@ from common.note_event import NoteEvent as _Event
 from humanisation.curve import ControlCurve
 from humanisation.target import RenderTarget
 from mix.resolve import LevelRide
-from subject_generator.subject_writer import _to_ticks
+from midi.subject_writer import _to_ticks
 
 # CC11 (expression) baseline for a sustained target that carries an expression
 # trim: a fixed level near the top so the dynamic CC (e.g. CC1) shapes the bloom

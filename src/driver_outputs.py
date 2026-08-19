@@ -34,7 +34,7 @@ from exordium.exordium_writer import (
     MidiWriter,
     NoteWriter,
 )
-from subject_generator.subject_writer import VOICE_VELOCITIES
+from midi.subject_writer import VOICE_VELOCITIES
 
 from driver_reprise import _expand_reprise_labels, _expand_reprises
 from driver_sidecar import (

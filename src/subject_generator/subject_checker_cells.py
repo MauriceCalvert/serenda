@@ -11,7 +11,6 @@ are byte-identical to their originals.
 from fractions import Fraction
 
 from common.domain import CellStretchMap, IntervalPoint, ParallelFault, SubjectPair, VoiceEvent
-from subject_generator.subject_cell_b import MIN_CELL_B_DURATION
 from subject_generator.subject_checker_voices import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
@@ -20,6 +19,16 @@ from subject_generator.subject_checker_voices import (
     detect_parallel_faults,
     find_common_offsets,
 )
+
+# Cell B is the subject's SECONDARY cell -- the tail beginning at the last
+# interior strong-beat boundary. ``_extract_cell_b`` (below) runs the boundary to
+# the end of the subject and maps cell B's safe (transposition, delay) stretto
+# pairs. One beat in 4/4: a strong-beat tail shorter than a crotchet is an upbeat
+# figure, not a second idea -- too short to state a shape the ear can weigh
+# against the Kopfmotiv, and too short to be worth a stretto map. Home of this
+# threshold (retirement Phase 2): it was declared in ``subject_cell_b`` alongside
+# the OLD scorer's copy, which re-exports it from here until the OLD bucket goes.
+MIN_CELL_B_DURATION: Fraction = Fraction(1, 4)
 
 CANDIDATE_DELAYS: tuple[Fraction, ...] = (
     Fraction(1, 4),
