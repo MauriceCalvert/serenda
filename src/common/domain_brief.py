@@ -5,7 +5,6 @@
 """The resolved-brief aggregate dataclass (see common.domain facade)."""
 
 from dataclasses import dataclass
-from fractions import Fraction
 from common.constants import (
     DEFAULT_TEMPO_BPM,
     GROUND_DEGREES,
@@ -65,7 +64,6 @@ class ResolvedBrief:
     # is derived FROM this term (intent flows down, D002/D005), not bucketed
     # from the number.
     tempo_term:             str | None = None
-    anacrusis:              Fraction = Fraction(0)  # entrance breath: subject/answer first notes delayed+shortened by this
     # The composition_model (Form axis): the spine-grammar selector
     # (docs/Tier3_Design/genre_pluralism.md). "imitative" is today's
     # subject/answer machine; "figuration" is the prelude (all-figuration,

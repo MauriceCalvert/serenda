@@ -55,6 +55,42 @@ def check_render_writes_the_audition_files(tmp_path: Path) -> None:
     assert {p.suffix for p in paths} == {".mid", ".note"}
 
 
+def check_dcp_certifications_are_carried_when_present() -> None:
+    pair, _ = pair_from_survivor(
+        row=_row(
+            invertible_at=[8, 10, 12],
+            inversion_shifts=[
+                {"distance": 8, "diatonic_shift": 14},
+                {"distance": 10, "diatonic_shift": 16},
+                {"distance": 12, "diatonic_shift": 11},
+            ],
+            stretto_offsets=[{"offset": "3/16", "overlap": 0.81, "quality": 0.91}],
+        ),
+        frame=_FRAME,
+    )
+    assert pair.invertible_at == (8, 10, 12)
+    assert pair.inversion_shifts == ((8, 14), (10, 16), (12, 11))
+    assert pair.stretto_offsets == ((Fraction(3, 16), 0.81, 0.91),)
+
+
+def check_certifications_default_empty_when_absent() -> None:
+    pair, _ = pair_from_survivor(row=_row(), frame=_FRAME)
+    assert pair.invertible_at == ()
+    assert pair.inversion_shifts == ()
+    assert pair.stretto_offsets == ()
+
+
+def check_certified_distance_without_a_shift_is_refused() -> None:
+    with pytest.raises(AssertionError, match="every certified distance needs"):
+        pair_from_survivor(
+            row=_row(
+                invertible_at=[8, 10, 12],
+                inversion_shifts=[{"distance": 8, "diatonic_shift": 14}],
+            ),
+            frame=_FRAME,
+        )
+
+
 def check_pre_fields_row_is_refused() -> None:
     row = _row()
     del row["subject_pitch_levels"]

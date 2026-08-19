@@ -120,7 +120,6 @@ def render_exordium(
             rev=rev,
             octave=octave,
             key=key,
-            anacrusis=brief.anacrusis,
             exposition_end=exposition_end,
         )
         raw_by_voice.setdefault(rev.voice, []).extend(raw)

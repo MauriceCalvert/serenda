@@ -8,7 +8,7 @@ and external YAML is treated as faulty until validated.
   return the resolved aggregate.
 - `brief_resolver_genre.py` — the genre file and its genre-level knobs.
 - `brief_resolver_affect.py` — the affect file, parsed and validated.
-- `brief_resolver_journey.py` — home key, exordium, key journey, archetype, anacrusis.
+- `brief_resolver_journey.py` — home key, exordium, key journey, archetype.
 - `brief_resolver_instrument.py` — the instrumentation / consort bindings.
 - `brief_resolver_tempo.py` — humanisation intensity and playback tempo.
 - `vector_resolver.py` — the Occasion / Form / Idiom vector triple from the genre taxonomy.

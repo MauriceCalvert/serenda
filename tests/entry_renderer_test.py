@@ -42,41 +42,6 @@ def _pair_with_long_cs_head() -> GeneratedSubjectPair:
     )
 
 
-def check_anacrusis_delays_only_the_subject_entrance() -> None:
-    """v1.2 item 6: the lead's first note is delayed and shortened by
-    the breath; its later onsets and the CS line are untouched."""
-    pair: GeneratedSubjectPair = _pair_with_long_cs_head()
-    spec: EntrySpec = EntrySpec(
-        bar=5, local_key="Am", lead_voice=0, treatment="statement",
-        register={0: (55, 85), 1: (40, 70)}, delay=None, entry_bars=2,
-        octaves={0: [5] * len(pair.subject_degrees),
-                 1: [4] * len(pair.cs1_degrees)},
-    )
-    breath: Fraction = Fraction(1, 8)
-    plain = render_entry(spec=spec, pair=pair, bar_length=Fraction(1))
-    breathed = render_entry(
-        spec=spec, pair=pair, bar_length=Fraction(1), anacrusis=breath,
-    )
-    plain_lead = sorted(
-        [n for n in plain if n.voice == 0], key=lambda n: n.onset,
-    )
-    breathed_lead = sorted(
-        [n for n in breathed if n.voice == 0], key=lambda n: n.onset,
-    )
-    assert breathed_lead[0].onset == plain_lead[0].onset + breath
-    assert breathed_lead[0].duration == plain_lead[0].duration - breath
-    assert [n.onset for n in breathed_lead[1:]] == [
-        n.onset for n in plain_lead[1:]
-    ]
-    plain_cs = sorted([n for n in plain if n.voice == 1], key=lambda n: n.onset)
-    breathed_cs = sorted(
-        [n for n in breathed if n.voice == 1], key=lambda n: n.onset,
-    )
-    assert [(n.onset, n.duration) for n in plain_cs] == [
-        (n.onset, n.duration) for n in breathed_cs
-    ]
-
-
 def check_inversion_octaves_survive_register_without_tonic() -> None:
     """#0011: a register narrower than an octave that contains no
     octave of the opening degree (no D inside (76, 84) for Dm) must
@@ -113,11 +78,9 @@ def check_fragmentation_cs_stays_inside_its_repetition() -> None:
 
 
 def check_stretto_lead_strikes_the_downbeat() -> None:
-    """Finding 0170: a stretto states the subject in BOTH voices, so there is
-    no free counter-subject flowing across the entry-bar downbeat. The lead
-    therefore takes NO entrance breath -- it strikes beat 1 -- while the
-    imitating voice keeps its breath at the delayed entry. Beat 1 of an
-    off-beat entry must carry a fresh onset (0/22 bare in Bach's inventions)."""
+    """A stretto states the subject in BOTH voices: the lead strikes beat 1 at
+    full first-note duration and the imitating voice enters at spec.delay. Beat 1
+    of an off-beat entry must carry a fresh onset (0/22 bare in Bach's inventions)."""
     pair: GeneratedSubjectPair = _pair_with_long_cs_head()
     delay: Fraction = Fraction(1, 4)
     spec: EntrySpec = EntrySpec(
@@ -127,28 +90,24 @@ def check_stretto_lead_strikes_the_downbeat() -> None:
                  1: [4] * len(pair.subject_degrees)},
     )
     start: Fraction = Fraction(4)  # (bar - 1) * bar_length, bar_length = 1
-    breath: Fraction = Fraction(1, 8)
-    breathed = render_entry(
-        spec=spec, pair=pair, bar_length=Fraction(1), anacrusis=breath,
-    )
-    lead = sorted([n for n in breathed if n.voice == 0], key=lambda n: n.onset)
+    rendered = render_entry(spec=spec, pair=pair, bar_length=Fraction(1))
+    lead = sorted([n for n in rendered if n.voice == 0], key=lambda n: n.onset)
     follower = sorted(
-        [n for n in breathed if n.voice == 1], key=lambda n: n.onset,
+        [n for n in rendered if n.voice == 1], key=lambda n: n.onset,
     )
-    # The lead strikes beat 1 (no breath) at full first-note duration.
+    # The lead strikes beat 1 at full first-note duration.
     assert lead[0].onset == start, (
         f"stretto lead did not strike beat 1: onset {lead[0].onset}"
     )
     assert lead[0].duration == pair.subject_durations[0], (
-        f"stretto lead first note was shortened by a breath: "
+        f"stretto lead first note was shortened: "
         f"{lead[0].duration} != {pair.subject_durations[0]}"
     )
-    # The imitating voice still breathes at its delayed entry.
-    assert follower[0].onset == start + delay + breath, (
-        f"stretto follower did not breathe at its delayed entry: "
-        f"onset {follower[0].onset}"
+    # The imitating voice enters at the stretto delay.
+    assert follower[0].onset == start + delay, (
+        f"stretto follower did not enter at the delay: onset {follower[0].onset}"
     )
     # The entry-bar downbeat carries a fresh onset.
-    assert any(n.onset == start for n in breathed), (
-        "no fresh onset on the stretto entry-bar downbeat (0170 fault)"
+    assert any(n.onset == start for n in rendered), (
+        "no fresh onset on the stretto entry-bar downbeat"
     )

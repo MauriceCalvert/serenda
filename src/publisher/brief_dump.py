@@ -6,7 +6,7 @@ fully defaults-applied form that actually drove the piece -- deterministic per
 serializer exists in the engine; this is it.
 
 ``dataclasses.asdict`` recurses into the nested frozen dataclasses, but leaves
-YAML-hostile leaves: ``Fraction`` (anacrusis, breath_unit) and tuples (metre,
+YAML-hostile leaves: ``Fraction`` (e.g. breath_unit) and tuples (metre,
 notes_per_bar, instrumentation). A recursive pass converts Fraction->str and
 tuple->list, and asserts on any unexpected leaf type -- a defensive tripwire, so
 a new non-YAML field surfaces loudly instead of crashing yaml.safe_dump.

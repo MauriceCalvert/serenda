@@ -82,8 +82,6 @@ genre may omit them.
   tonic→dominant exposition pair, otherwise a tonic→tonic pair.
 - `exordium` — the exposition recipe stem in `data/exordia/` (default `standard_exposition`).
   Never loaded on a Form that opens cold.
-- `anacrusis` — the entrance-breath upbeat as a fraction (e.g. `1/8`); `0` = downbeat entrances.
-  Clamped to at most one beat.
 - `subject_modulates` — `true` builds a reversed answer key-path. Default `false`.
 
 ### Key journey

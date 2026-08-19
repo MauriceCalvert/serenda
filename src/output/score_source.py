@@ -132,9 +132,8 @@ def build_score_source(
     """The normalised (NotatedNote, ScoreHeader) stream both backends share.
 
     Pure apart from reading its arguments (A008); deterministic (A005).
-    `anacrusis` is the NOTATED pickup -- zero on the current path
-    (`brief.anacrusis` is an entrance breath inside bar 1, not a metric
-    pickup, so it never shifts the barline). `composed_on` is the run date
+    `anacrusis` is the NOTATED pickup -- zero on the current path (no genre
+    composes a metric pickup that shifts the barline). `composed_on` is the run date
     (default "yy/mm/dd"), injected by the IO edge so this core stays pure
     (A008). `composer` is the credit label; None keeps the corpus default
     (`NOTATION_COMPOSER`), and the publisher passes its own ("Serenda")."""

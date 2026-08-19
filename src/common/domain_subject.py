@@ -97,6 +97,18 @@ class GeneratedSubjectPair:
     answer_alteration:  list[int] | None = None
     cs1_alteration:     list[int] | None = None
     cs2_alteration:     list[int] | None = None
+    # DCP counterpoint certifications, carried from the committed subject library; empty for
+    # any non-DCP pair. `invertible_at` names the certified double-counterpoint interval
+    # numbers (8 = octave, 10 = tenth, 12 = twelfth). `inversion_shifts` gives, per certified
+    # interval, the diatonic exchange shift that seats the countersubject above the subject to
+    # realise the voice exchange at that distance (its distances == invertible_at).
+    # `stretto_offsets` are the certified viable stretto entry delays as (offset, overlap,
+    # quality), ranked source-side by the DCP sweep. Carried here so the composer can DEPLOY
+    # them (voice exchange, certified stretto); a scalar stretto_offset above is the legacy
+    # single-offset gate the entry planner still reads.
+    invertible_at:    tuple[int, ...] = ()
+    inversion_shifts: tuple[tuple[int, int], ...] = ()
+    stretto_offsets:  tuple[tuple[Fraction, float, float], ...] = ()
 
 @dataclass(frozen=True)
 class SubjectScore:

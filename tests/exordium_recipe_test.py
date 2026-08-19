@@ -232,9 +232,9 @@ def check_event_notes_applies_alteration() -> None:
         degrees=[1, 2, 3], durations=[Fraction(1, 4)] * 3, pitch_levels=[0, 1, 2],
     )
     raw0, _e0 = event_notes(rev=base, octave=5, key="C",
-                            anacrusis=Fraction(0), exposition_end=Fraction(10))
+                            exposition_end=Fraction(10))
     raw1, _e1 = event_notes(rev=dataclasses.replace(base, alteration=[0, 1, 0]),
-                            octave=5, key="C", anacrusis=Fraction(0),
+                            octave=5, key="C",
                             exposition_end=Fraction(10))
     p0: list[int] = [r[3] for r in raw0]
     p1: list[int] = [r[3] for r in raw1]

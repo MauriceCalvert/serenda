@@ -49,13 +49,9 @@ def render_entry(
     pair: GeneratedSubjectPair,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid | None = None,
-    anacrusis: Fraction = Fraction(0),
     scoring: Scoring | None = None,
 ) -> list[Note]:
-    """Render a development/peroration EntrySpec into Notes.
-
-    anacrusis applies to SUBJECT-bearing lines only (the entrance
-    gesture); the counter-subject keeps flowing."""
+    """Render a development/peroration EntrySpec into Notes."""
     start: Fraction = (spec.bar - 1) * bar_length
     end: Fraction = start + spec.entry_bars * bar_length
     key: str = spec.local_key
@@ -67,7 +63,7 @@ def render_entry(
     raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = (
         _emit_treatment(
             spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
-            key=key, start=start, end=end, anacrusis=anacrusis,
+            key=key, start=start, end=end,
         )
     )
 

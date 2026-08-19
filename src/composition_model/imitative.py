@@ -76,7 +76,6 @@ def _reseat_entry_to_predecessor(
     pair: GeneratedSubjectPair,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid,
-    anacrusis: Fraction,
     scoring: Scoring,
 ) -> tuple[EntrySpec, list[Note]]:
     """Render a development entry; if any voice's opening note leaps beyond that
@@ -90,7 +89,7 @@ def _reseat_entry_to_predecessor(
     never a patched surface). Returns the (possibly shifted) spec and its notes."""
     rendered: list[Note] = render_entry(
         spec=spec, pair=pair, bar_length=bar_length,
-        harmonic_grid=harmonic_grid, anacrusis=anacrusis, scoring=scoring,
+        harmonic_grid=harmonic_grid, scoring=scoring,
     )
     if not rendered:
         return spec, rendered
@@ -121,7 +120,7 @@ def _reseat_entry_to_predecessor(
     })
     return new_spec, render_entry(
         spec=new_spec, pair=pair, bar_length=bar_length,
-        harmonic_grid=harmonic_grid, anacrusis=anacrusis, scoring=scoring,
+        harmonic_grid=harmonic_grid, scoring=scoring,
     )
 
 
@@ -310,7 +309,6 @@ class ImitativeModel(CompositionModel):
             total_bars=total_bars,
             scoring=scoring,
             entry_voice_order=entry_voice_order,
-            anacrusis=brief.anacrusis,
             lead_strategy=brief.lead_strategy,
             # The woven lead schedule is seed-varied (A005: drawn in the
             # planner, replayed in the executor). round_robin ignores it.
@@ -394,7 +392,7 @@ class ImitativeModel(CompositionModel):
             # reseated entry afterward, so this does not open a new exit seam.
             e, entry_notes = _reseat_entry_to_predecessor(
                 spec=e, prior_notes=notes, pair=pair, bar_length=bl,
-                harmonic_grid=plan.harmonic_grid, anacrusis=brief.anacrusis,
+                harmonic_grid=plan.harmonic_grid,
                 scoring=scoring,
             )
             notes.extend(entry_notes)

@@ -8,7 +8,6 @@ stream), so a checker that never fails cannot slip through.
 """
 
 import struct
-from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -36,7 +35,6 @@ def check_brief_dump_roundtrip(tmp_path: Path) -> None:
     assert loaded["genre"] == "prelude"
     assert loaded["home_key"] == "C"
     assert loaded["metre"] == [4, 4]                 # tuple -> list
-    assert Fraction(loaded["anacrusis"]) == rb.anacrusis  # Fraction -> str, round-trips
     assert loaded["seed"] == 42
 
 

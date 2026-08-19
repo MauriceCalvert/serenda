@@ -15,7 +15,9 @@ from common.domain import (
     PairedSkeleton,
     SubjectZones,
 )
+from common.testing.dto_builders import a_pair
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.harmonic_planner_lines import _entry_bar_proto
 from theory.grid_harmony import (
     chord_degrees_in_frame,
     dominant_triad_pcs,
@@ -78,6 +80,31 @@ def _entry(bar: int, key: str) -> EntrySpec:
         register={0: (60, 84), 1: (40, 64)}, delay=None, entry_bars=2,
         octaves={0: [], 1: []},
     )
+
+
+def check_entry_bar_proto_forces_tonic_at_a_key_arrival() -> None:
+    """A key arrival establishes its key, so its entry bar is the tonic (root
+    position). Off an arrival, the best-fit heuristic still governs -- here a
+    subject whose beat-3 degree is 4 makes IV cover both strong beats, so an
+    interior bar is IV while the arrival is forced to I."""
+    # 1-bar subject: beat 1 = degree 1, beat 3 = degree 4.
+    pair: GeneratedSubjectPair = a_pair(
+        subject_degrees=[1, 4],
+        subject_durations=[Fraction(1, 2), Fraction(1, 2)],
+        subject_pitch_levels=[0, 3],
+    )
+    entry: EntrySpec = EntrySpec(
+        bar=1, local_key="C", lead_voice=0, treatment="statement",
+        register={0: (60, 84)}, delay=None, entry_bars=1, octaves={0: []},
+    )
+    interior = _entry_bar_proto(
+        bar=1, entry=entry, key="C", bl=BL, pair=pair, is_key_arrival=False,
+    )
+    assert interior.root_degree == 4, "best-fit should still label an interior bar IV"
+    arrival = _entry_bar_proto(
+        bar=1, entry=entry, key="C", bl=BL, pair=pair, is_key_arrival=True,
+    )
+    assert arrival.root_degree == 1, "a key arrival must be the tonic (root position)"
 
 
 def _episode(start_bar: int, bars: int, key: str, reps: int) -> EpisodeSpec:
@@ -513,11 +540,12 @@ def check_spell_lines_keeps_raises_when_voices_agree() -> None:
 
 
 def check_entry_slots_follow_the_sounding_line() -> None:
-    """Item 5: an INVERSION entry's bars take the chord its mirrored
-    line actually outlines, not the I|V guess. Test pair inverted
-    around 1: degrees [1,6,4,1,7,2,7,4] -> bar 1 strong degrees 1/4
-    (best fit IV beats I... preference picks the 2-member cover),
-    bar 2 strong degrees 7/7."""
+    """Item 5: an INVERSION entry's INTERIOR bars take the chord its mirrored
+    line actually outlines, not the I|V guess. Test pair inverted around 1:
+    degrees [1,6,4,1,7,2,7,4] -> bar 2 strong degrees 7/7 -> the dominant.
+    Bar 1 is the piece start (a key arrival), so it is the forced tonic that
+    establishes the key, NOT the best-fit IV its 1/4 strong beats outline --
+    the arrival exception (_entry_bar_proto)."""
     entry: EntrySpec = EntrySpec(
         bar=1, local_key="C", lead_voice=0, treatment="inversion",
         register={0: (60, 84), 1: (40, 64)}, delay=None, entry_bars=2,
@@ -534,8 +562,7 @@ def check_entry_slots_follow_the_sounding_line() -> None:
     )
     bar1: HarmonicSlot = slot_at(grid=grid, onset=Fraction(0))
     bar2: HarmonicSlot = slot_at(grid=grid, onset=BL)
-    # Inverted line: bar 1 strong beats sound 1 and 4 -> IV covers
-    # both (4,6,1); bar 2 strong beats sound 7 and 7 -> the preference
-    # order picks 5 (triad 5-7-2 covers 7).
-    assert bar1.numeral == "IV" and bar1.function == "PD"
+    # Bar 1 = the arrival, forced tonic (root C) though the line outlines IV;
+    # bar 2 is interior and follows the line: strong beats 7/7 -> dominant (G).
+    assert bar1.numeral == "I" and bar1.root_pc == 0
     assert bar2.root_pc == 7  # G root, dominant-family

@@ -7,10 +7,18 @@ real-overlap only.
 """
 from __future__ import annotations
 
+import dataclasses
 from fractions import Fraction
 
 from common.constants import STRETTO_MIN_OVERLAP_FRACTION
-from planner.entry_planner import _stretto_delay_candidates
+from common.testing.dto_builders import a_pair
+from planner.entry_planner import (
+    _stretto_delay_candidates,
+    certified_stretto_delays,
+    stretto_viable,
+    treatment_for,
+)
+from planner.entry_planner_spans import _on_structural_arrival
 
 
 METRE: tuple[int, int] = (4, 4)
@@ -73,3 +81,91 @@ class CheckStrettoDelayCandidates:
             for _ in range(3)
         ]
         assert runs[0] == runs[1] == runs[2]
+
+
+class CheckCertifiedStretto:
+    """A DCP pair leaves the scalar stretto_offset unset and carries the sweep's
+    certified viable offsets instead; those must make stretto viable and seed the
+    delay grid, best first (quality, then overlap)."""
+
+    def check_viable_from_certified_list_when_scalar_absent(self) -> None:
+        pair = dataclasses.replace(
+            a_pair(), stretto_offset=None,
+            stretto_offsets=((Fraction(3, 16), 0.81, 0.91),),
+        )
+        assert stretto_viable(pair)
+
+    def check_not_viable_without_scalar_or_certified_list(self) -> None:
+        assert not stretto_viable(a_pair())  # scalar None, list ()
+
+    def check_certified_delays_ranked_by_quality_then_overlap(self) -> None:
+        pair = dataclasses.replace(a_pair(), stretto_offsets=(
+            (Fraction(1, 4), 0.60, 0.70),
+            (Fraction(3, 16), 0.81, 0.91),   # highest quality -> first
+            (Fraction(1, 8), 0.90, 0.70),    # ties quality with 1/4, wider overlap
+        ))
+        assert certified_stretto_delays(pair) == [
+            Fraction(3, 16), Fraction(1, 8), Fraction(1, 4),
+        ]
+
+    def check_no_certified_delays_without_a_list(self) -> None:
+        assert certified_stretto_delays(a_pair()) == []
+
+    def check_dcp_pair_proposes_stretto_at_the_peak(self) -> None:
+        pair = dataclasses.replace(
+            a_pair(), stretto_offset=None,
+            stretto_offsets=((Fraction(3, 16), 0.81, 0.91),),
+        )
+        assert treatment_for(
+            "development", tension=0.9, voice_count=2, pair=pair,
+        ) == "stretto"
+
+    def check_dcp_pair_without_stretto_inverts_at_the_peak(self) -> None:
+        assert treatment_for(
+            "development", tension=0.9, voice_count=2, pair=a_pair(),
+        ) == "inversion"
+
+    def check_stretto_refused_on_a_structural_arrival(self) -> None:
+        # Viable stretto, but the entry sits on a structural arrival: a stretto
+        # cannot plant the arrival's root (both voices are the subject), so the
+        # peak inverts and the peroration states plainly.
+        pair = dataclasses.replace(
+            a_pair(), stretto_offset=None,
+            stretto_offsets=((Fraction(3, 16), 0.81, 0.91),),
+        )
+        assert treatment_for(
+            "development", tension=0.9, voice_count=2, pair=pair,
+            on_structural_arrival=True,
+        ) == "inversion"
+        assert treatment_for(
+            "peroration", tension=0.9, voice_count=2, pair=pair,
+            on_structural_arrival=True,
+        ) == "statement"
+
+
+class CheckStructuralArrivalPredicate:
+    """A structural arrival is a key-area start or a cadence bar (the checker's
+    arrival set). An entry covering one must not deploy stretto."""
+
+    _JOURNEY: list[tuple[int, str]] = [(1, "C"), (12, "Am"), (21, "Dm"), (30, "C")]
+
+    def check_key_area_start_is_an_arrival(self) -> None:
+        assert _on_structural_arrival(
+            bar=21, entry_bars=1, key_journey=self._JOURNEY, cadence_bars=set(),
+        )
+
+    def check_interior_bar_is_not_an_arrival(self) -> None:
+        assert not _on_structural_arrival(
+            bar=24, entry_bars=1, key_journey=self._JOURNEY, cadence_bars=set(),
+        )
+
+    def check_cadence_bar_is_an_arrival(self) -> None:
+        assert _on_structural_arrival(
+            bar=34, entry_bars=1, key_journey=self._JOURNEY, cadence_bars={34, 35},
+        )
+
+    def check_multibar_entry_covering_an_arrival(self) -> None:
+        # A 2-bar entry starting at bar 20 spans bar 21, the Dm key-arrival.
+        assert _on_structural_arrival(
+            bar=20, entry_bars=2, key_journey=self._JOURNEY, cadence_bars=set(),
+        )

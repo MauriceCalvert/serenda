@@ -1,13 +1,12 @@
-"""Choose the home key, exordium, key journey, archetype, and anacrusis.
+"""Choose the home key, exordium, key journey, and archetype.
 
 Extracted verbatim from brief_resolver.resolve (M008 size split): Step 3 (home
-key + key paths), the exordium, Step 4 (archetype), the anacrusis, and the
-model's brief-time warnings. brief_resolver re-imports resolve_journey.
+key + key paths), the exordium, Step 4 (archetype), and the model's brief-time
+warnings. brief_resolver re-imports resolve_journey.
 """
 
 import random
 from dataclasses import dataclass
-from fractions import Fraction
 from pathlib import Path
 
 from planner import key_journey_resolver
@@ -37,7 +36,6 @@ class JourneyResolution:
     answer_key_path: list | None
     archetype: str
     archetype_pinned: bool
-    anacrusis: Fraction
 
 
 def _resolve_home_key(
@@ -148,33 +146,17 @@ def _resolve_archetype(
     return archetype, archetype_pinned
 
 
-def _resolve_anacrusis(*, merged: dict, metre: list) -> Fraction:
-    """Resolve the entrance-breath anacrusis, clamped to one beat."""
-    # Anacrusis (v1.2 Phase R item 6): the entrance breath. Data from
-    # genre (brief override allowed); zero = downbeat entrances.
-    anacrusis: Fraction = Fraction(str(merged.get("anacrusis", "0")))
-    assert anacrusis >= 0, f"anacrusis must be >= 0, got {anacrusis}"
-    beat_unit: Fraction = Fraction(1, int(metre[1]))
-    assert anacrusis <= beat_unit, (
-        f"anacrusis {anacrusis} exceeds one beat ({beat_unit}); an "
-        f"entrance delayed past its beat is a placement error, not a "
-        f"breath"
-    )
-    return anacrusis
-
-
 def resolve_journey(
     *,
     merged: dict,
     brief: dict,
     model: CompositionModel,
-    metre: list,
     mode: str,
     key_set: list,
     knobs: ModelKnobs,
     subject_modulates: bool,
 ) -> JourneyResolution:
-    """Resolve Step 3 (keys), the exordium, Step 4 (archetype), and the anacrusis."""
+    """Resolve Step 3 (keys), the exordium, and Step 4 (archetype)."""
     # Step 3 -- Choose home_key and build subject_key_path.
     seed = int(brief.get("seed", DEFAULT_SEED))
     home_key, mode = _resolve_home_key(
@@ -200,7 +182,6 @@ def resolve_journey(
     archetype, archetype_pinned = _resolve_archetype(
         brief=brief, seed=seed, archetype_bias=knobs.archetype_bias,
     )
-    anacrusis = _resolve_anacrusis(merged=merged, metre=metre)
     # L021 warnings (before building ResolvedBrief): the model emits any
     # brief-time advisories that speak to its own geometry (imitative
     # stretto/inversion; the figuration model has none).
@@ -215,5 +196,4 @@ def resolve_journey(
         answer_key_path=answer_key_path,
         archetype=archetype,
         archetype_pinned=archetype_pinned,
-        anacrusis=anacrusis,
     )

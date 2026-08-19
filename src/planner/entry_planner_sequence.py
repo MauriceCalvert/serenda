@@ -8,7 +8,6 @@ original single-list construction and evaluation order exactly.
 """
 
 import logging
-from fractions import Fraction
 
 from common.constants import LEAD_STRATEGY_DEFAULT
 from common.domain import (
@@ -86,14 +85,10 @@ def plan_entries(
     total_bars: int,
     scoring: Scoring,
     entry_voice_order: list[int] | None = None,
-    anacrusis: Fraction = Fraction(0),
     lead_strategy: str = LEAD_STRATEGY_DEFAULT,
     lead_rng: "RngSource | None" = None,
 ) -> list[EntrySpec]:
-    """Entries for exposition, development, and peroration.
-
-    anacrusis: the entrance breath (v1.2 item 6); the realisation gate
-    renders candidates with it so the gate judges what will sound."""
+    """Entries for exposition, development, and peroration."""
     # Two-voice keyboard or three-voice consort (three_voice_texture.md,
     # TV-1/TV-3). The exposition, development and peroration layout below is
     # written over entry_voice_order / range(voice_count), so it carries N
@@ -149,7 +144,6 @@ def plan_entries(
         scoring=scoring,
         pair=pair,
         voice_count=voice_count,
-        anacrusis=anacrusis,
     )
     _append_peroration_entry(
         entries=entries,
@@ -164,6 +158,5 @@ def plan_entries(
         scoring=scoring,
         pair=pair,
         voice_count=voice_count,
-        anacrusis=anacrusis,
     )
     return _dedup_entries(entries=entries)

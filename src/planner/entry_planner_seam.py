@@ -21,7 +21,6 @@ def _adjacent_context_notes(
     planned_entries: list[EntrySpec],
     exposition_count: int,
     pair: GeneratedSubjectPair,
-    anacrusis: Fraction,
 ) -> list[Note]:
     """Rendered notes of the deterministic spans adjoining the
     entry window (N6 seam contract, #0008): the cadence ending exactly
@@ -50,7 +49,7 @@ def _adjacent_context_notes(
     for e in planned_entries[exposition_count:]:
         if e.bar + e.entry_bars == bar:
             notes.extend(render_entry(
-                spec=e, pair=pair, bar_length=bl, anacrusis=anacrusis,
+                spec=e, pair=pair, bar_length=bl,
             ))
     return notes
 

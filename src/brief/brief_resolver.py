@@ -75,7 +75,6 @@ def resolve(
         merged=merged,
         brief=brief,
         model=genre.model,
-        metre=genre.metre,
         mode=affect.mode,
         key_set=affect.key_set,
         knobs=genre.knobs,
@@ -181,7 +180,6 @@ def resolve(
         humanisation_intensity=tempo.humanisation_intensity,
         tempo_bpm=tempo.tempo_bpm,
         tempo_term=tempo_term,
-        anacrusis=journey.anacrusis,
         # A pinned DCP subject (the `--subject <stem>` flag), passed straight
         # through to DcpSubjectSource. None (the default) for every normal brief.
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),

@@ -33,6 +33,24 @@ from planner.key_planner import key_at_bar
 _logger: logging.Logger = logging.getLogger(__name__)
 
 
+def _on_structural_arrival(
+    *, bar: int, entry_bars: int,
+    key_journey: list[tuple[int, str]], cadence_bars: set[int],
+) -> bool:
+    """Whether an entry spanning [bar, bar+entry_bars) covers a STRUCTURAL ARRIVAL
+    -- a key-area start or a cadence bar (the checker's arrival set,
+    checker.piece_checker_harmony._arrival_onsets: piece start, each key arrival,
+    each cadence). At such a moment the lowest voice must plant the slot root, so a
+    stretto (subject in both voices, no independent bass) must not be proposed
+    there (entry_planner_lines.treatment_for). The harmonic grid is planned AFTER
+    entries, so the arrival's chord root is unknown here -- the bar is the signal."""
+    key_starts: set[int] = {b for b, _ in key_journey}
+    return any(
+        b in key_starts or b in cadence_bars
+        for b in range(bar, bar + entry_bars)
+    )
+
+
 def _append_exposition_entries(
     entries: list[EntrySpec],
     entry_voice_order: list[int],
@@ -133,7 +151,6 @@ def _append_development_entries(
     scoring: Scoring,
     pair: GeneratedSubjectPair,
     voice_count: int,
-    anacrusis: Fraction,
 ) -> int:
     """Development: the subject RE-ENTERS on a density grid across the whole
     development span -- one statement every (entry_bars +
@@ -186,6 +203,10 @@ def _append_development_entries(
             voice_count=voice_count,
             pair=pair,
             dev_index=dev_index,
+            on_structural_arrival=_on_structural_arrival(
+                bar=bar, entry_bars=entry_bars,
+                key_journey=key_journey, cadence_bars=cadence_bars,
+            ),
         )
         entries.append(_build_entry(
             bar=bar,
@@ -198,11 +219,10 @@ def _append_development_entries(
             scoring=scoring,
             total_bars=total_bars,
             voice_count=voice_count,
-            anacrusis=anacrusis,
             context_notes=_adjacent_context_notes(
                 bar=bar, entry_bars=entry_bars, cadences=cadences,
                 planned_entries=entries, exposition_count=voice_count,
-                pair=pair, anacrusis=anacrusis,
+                pair=pair,
             ),
         ))
         taken.update(bars_used)
@@ -226,7 +246,6 @@ def _append_peroration_entry(
     scoring: Scoring,
     pair: GeneratedSubjectPair,
     voice_count: int,
-    anacrusis: Fraction,
 ) -> None:
     """Peroration: one entry ending DOMINANT_PREP_BARS_FINAL bars
     before the final cadence begins, leaving an episode gap the
@@ -278,6 +297,10 @@ def _append_peroration_entry(
         tension=tension,
         voice_count=voice_count,
         pair=pair,
+        on_structural_arrival=_on_structural_arrival(
+            bar=pero_bar, entry_bars=entry_bars,
+            key_journey=key_journey, cadence_bars=cadence_bars,
+        ),
     )
     entries.append(_build_entry(
         bar=pero_bar,
@@ -290,10 +313,9 @@ def _append_peroration_entry(
         scoring=scoring,
         total_bars=total_bars,
         voice_count=voice_count,
-        anacrusis=anacrusis,
         context_notes=_adjacent_context_notes(
             bar=pero_bar, entry_bars=entry_bars, cadences=cadences,
             planned_entries=entries, exposition_count=voice_count,
-            pair=pair, anacrusis=anacrusis,
+            pair=pair,
         ),
     ))

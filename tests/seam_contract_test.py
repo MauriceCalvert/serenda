@@ -326,7 +326,7 @@ def check_adjacent_context_renders_only_adjoining_stamps() -> None:
         bar=17, entry_bars=2,
         cadences=[adjoining, distant],
         planned_entries=[], exposition_count=2,
-        pair=_minimal_pair(), anacrusis=Fraction(0),
+        pair=_minimal_pair(),
     )
     assert notes, "the adjoining cadence must render as context"
     assert all(Fraction(15) <= n.onset < Fraction(16) for n in notes), (
@@ -336,7 +336,7 @@ def check_adjacent_context_renders_only_adjoining_stamps() -> None:
         bar=11, entry_bars=2,
         cadences=[adjoining, distant],
         planned_entries=[], exposition_count=2,
-        pair=_minimal_pair(), anacrusis=Fraction(0),
+        pair=_minimal_pair(),
     )
     assert none_adjacent == []
 

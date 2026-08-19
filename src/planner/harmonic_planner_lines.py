@@ -62,13 +62,29 @@ def _entry_bar_proto(
     key: str,
     bl: Fraction,
     pair: GeneratedSubjectPair,
+    is_key_arrival: bool = False,
 ) -> _Proto:
     """Best-fit chord of the lead line's strong-beat degrees in this
     bar (v1_3_plan item 5 -- replaces the tonic-half/dominant-half
     guess that declared dominants over content outlining nothing of
     the kind, #0014). Falls back to the old convention (tonic
-    opening, dominant close) when the line has ended before the bar."""
+    opening, dominant close) when the line has ended before the bar.
+
+    A KEY ARRIVAL (the piece start or a key-area start) is the exception:
+    it ESTABLISHES its key, so the arrival bar is the tonic in root
+    position -- the entering subject states the tonic on the downbeat, so
+    the tonic bass roots it (checker.piece_checker_harmony.check_rooted_arrivals).
+    Best-fit would otherwise label it a non-tonic chord the tonic bass
+    cannot root: a subject whose beat-3 degree is 4 makes IV cover more
+    strong beats than I, so the opening C-major statement was tagged IV
+    -- an unrooted IV arrival the ear hears as plain tonic C."""
     start, end = _bar_window(bar=bar, bl=bl)
+    if is_key_arrival:
+        return _Proto(
+            start=start, end=end, local_key=key, root_degree=1,
+            force_dominant=False, secondary_target=None,
+            numeral_override=None, is_dominant_prep=False,
+        )
     line_degrees, line_durations = _entry_lead_degrees(
         pair=pair, treatment=entry.treatment,
     )

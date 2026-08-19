@@ -32,6 +32,8 @@ from planner.entry_planner_lines import (
     _fit_and_assign,
     _inversion_octaves,
     _line_for_voice,
+    certified_stretto_delays,
+    stretto_viable,
     treatment_for,
 )
 from planner.entry_planner_octaves import (

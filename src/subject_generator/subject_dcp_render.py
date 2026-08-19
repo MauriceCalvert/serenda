@@ -57,6 +57,22 @@ def pair_from_survivor(
         subject_degrees=subj_deg, subject_durations=subj_dur,
         answer_type="real", opening_degree=opening,
     )
+    # DCP counterpoint certifications (absent on a pre-certification manifest -> empty).
+    invertible_at: tuple[int, ...] = tuple(int(d) for d in (row.get("invertible_at") or []))
+    inversion_shifts: tuple[tuple[int, int], ...] = tuple(
+        (int(s["distance"]), int(s["diatonic_shift"]))
+        for s in (row.get("inversion_shifts") or [])
+    )
+    assert {d for d, _ in inversion_shifts} == set(invertible_at), (
+        f"manifest row (seed {row.get('seed')}) certifies invertible_at "
+        f"{sorted(invertible_at)} but its inversion_shifts cover distances "
+        f"{sorted(d for d, _ in inversion_shifts)} -- every certified distance needs "
+        f"its diatonic exchange shift. Re-mine and re-promote the frame."
+    )
+    stretto_offsets: tuple[tuple[Fraction, float, float], ...] = tuple(
+        (Fraction(so["offset"]), float(so["overlap"]), float(so["quality"]))
+        for so in (row.get("stretto_offsets") or [])
+    )
     pair = GeneratedSubjectPair(
         subject_degrees=subj_deg, subject_durations=subj_dur,
         answer_degrees=answer_deg, answer_durations=answer_dur, answer_type="real",
@@ -71,6 +87,9 @@ def pair_from_survivor(
         cs1_transform="counterpoint_solver",
         subject_alteration=row.get("subject_alteration"),
         cs1_alteration=row.get("cs_alteration"),
+        invertible_at=invertible_at,
+        inversion_shifts=inversion_shifts,
+        stretto_offsets=stretto_offsets,
     )
     return pair, brief
 

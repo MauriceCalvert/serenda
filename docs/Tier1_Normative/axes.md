@@ -82,7 +82,7 @@ type-class is the planner/executor seam.
 | metre | scalar | `[n, d]` | `ResolvedBrief.metre` |
 | tempo | scalar | bpm | genre YAML |
 | harmonic-rhythm | curve | bar · half_bar · beat (accelerates to cadence) | `ResolvedBrief.harmonic_rhythm` |
-| anacrusis | scalar | fraction or none | genre YAML |
+| anacrusis | scalar | fraction or none | model only — the entrance-breath impl was excised 2026-08-19 (unjustified: corpus subjects state on the downbeat) |
 
 There is deliberately no `gait` axis: it was proposed, measured three times and
 excised — §3a records why, and what carries the dance accent tell instead.

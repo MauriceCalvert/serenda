@@ -6,6 +6,8 @@ treatment for a span/tension, maps a voice under a treatment to the
 active voice's register before assigning explicit octaves.
 """
 
+from fractions import Fraction
+
 from common.domain import GeneratedSubjectPair, Scoring
 from planner.entry_planner_octaves import (
     MIDI_OCTAVE_MAX,
@@ -24,12 +26,35 @@ INVERSION_DEV_PERIOD: int = 3        # every 3rd development entry inverts (~30%
 STRETTO_DEV_TENSION: float = 0.75    # stretto only near the dramaturgic peak
 
 
+def certified_stretto_delays(pair: GeneratedSubjectPair) -> list[Fraction]:
+    """The pair's certified viable stretto entry delays, best first (highest
+    quality, then widest overlap). A DCP subject-library row carries these
+    (offset, overlap, quality) certifications; empty for a pair that certifies
+    no viable stretto (or a non-DCP pair). These are the offsets the render grid
+    seeds from, so the deployed delay is one the DCP sweep proved a real,
+    invertible-consonant stretto -- not a beat-grid guess re-judged after the fact."""
+    return [
+        off for off, _overlap, _quality
+        in sorted(pair.stretto_offsets, key=lambda t: (-t[2], -t[1]))
+    ]
+
+
+def stretto_viable(pair: GeneratedSubjectPair) -> bool:
+    """Whether the subject admits a stretto entry: the legacy single offset the
+    old generator stores once its stretto gates pass, OR the DCP library's
+    certified viable offsets (`stretto_offsets`). A DCP pair leaves the scalar
+    unset, so viability must read the certified list too, else stretto never
+    fires on a certified subject."""
+    return pair.stretto_offset is not None or bool(pair.stretto_offsets)
+
+
 def treatment_for(
     span: str,
     tension: float,
     voice_count: int,
     pair: GeneratedSubjectPair,
     dev_index: int = 0,
+    on_structural_arrival: bool = False,
 ) -> str:
     """Select the contrapuntal DEVICE the subject enters under (entry_planner.md).
 
@@ -37,20 +62,28 @@ def treatment_for(
     device arc: prime between, INVERSION on a rotating ~1/3 schedule
     (INVERSION_DEV_PERIOD), and STRETTO near the climax (STRETTO_DEV_TENSION) --
     the shape a real invention's middle draws (BWV 775/780). Stretto requires a
-    viable offset on the pair (the generator only stores one after its stretto
-    gates pass, so presence == viability).
+    viable offset on the pair -- the old generator's single scalar, or the DCP
+    library's certified viable offsets (`stretto_viable`).
+
+    A stretto is REFUSED on a structural arrival (a key-area start or cadence): it
+    states the subject in BOTH voices, so it has no independent bass to plant the
+    arrival's chord root when the subject does not open on it -- the arrival would
+    sound unrooted, a fault the pre-grid entry gate cannot see (the harmonic grid
+    is planned after entries). There the peak inverts instead; its independent CS
+    can carry the root.
 
     The table PROPOSES; _build_entry's realisation gate disposes: a proposed
     device is admitted only if some anchor candidate renders fault-free, else the
     entry falls back to statement (v1.1 item 2, finding #0009)."""
-    stretto_viable: bool = pair.stretto_offset is not None
+    admits_stretto: bool = stretto_viable(pair) and not on_structural_arrival
     if span == "exposition":
         return "statement"
     if span == "development":
         if tension >= STRETTO_DEV_TENSION and voice_count >= 2:
             # The peak deploys the tightest device: a stretto if the pair admits
-            # one, else the subject inverted against itself.
-            return "stretto" if stretto_viable else "inversion"
+            # one (and the entry is not a rooting arrival), else the subject
+            # inverted against itself.
+            return "stretto" if admits_stretto else "inversion"
         if (
             voice_count >= 2
             and dev_index % INVERSION_DEV_PERIOD == INVERSION_DEV_PERIOD - 1
@@ -59,8 +92,9 @@ def treatment_for(
         return "statement"
     if span == "peroration":
         # The climactic entry driving into the close: the tightest statement (a
-        # stretto) when viable, else a plain statement.
-        if voice_count >= 2 and stretto_viable:
+        # stretto) when viable and not landing on a rooting arrival, else a plain
+        # statement.
+        if voice_count >= 2 and admits_stretto:
             return "stretto"
         return "statement"
     assert False, f"Unknown span {span!r}"

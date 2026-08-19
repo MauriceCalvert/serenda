@@ -20,7 +20,7 @@ from common.domain import (
     Scoring,
 )
 from planner.entry_planner_crossing import muddy_crossing_count
-from planner.entry_planner_lines import _fit_and_assign
+from planner.entry_planner_lines import _fit_and_assign, certified_stretto_delays
 from planner.entry_planner_registers import _registers_for_entry
 from planner.entry_planner_seam import _new_faults
 
@@ -44,7 +44,6 @@ def _build_entry(
     scoring: Scoring,
     total_bars: int,
     voice_count: int,
-    anacrusis: Fraction = Fraction(0),
     context_notes: list[Note] | None = None,
 ) -> EntrySpec:
     """Build a development/peroration entry.
@@ -86,7 +85,6 @@ def _build_entry(
             arc=arc,
             scoring=scoring,
             total_bars=total_bars,
-            anacrusis=anacrusis,
             context_notes=context_notes,
         )
         if not faults:
@@ -174,7 +172,6 @@ def _search_anchor_grid(
     context: list[Note],
     voice_ranges: dict[int, tuple[int, int]],
     baseline: Counter,
-    anacrusis: Fraction,
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) across the delay x lead-drop x CS-anchor grid.
 
@@ -217,7 +214,6 @@ def _search_anchor_grid(
                 )
                 notes = render_entry(
                     spec=candidate, pair=pair, bar_length=bl,
-                    anacrusis=anacrusis,
                 )
                 all_faults = _new_faults(
                     faults=check_piece(
@@ -267,7 +263,6 @@ def _best_candidate_for_treatment(
     arc: DramaturgicArc,
     scoring: Scoring,
     total_bars: int,
-    anacrusis: Fraction = Fraction(0),
     context_notes: list[Note] | None = None,
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) over the anchor-candidate grid for one
@@ -302,14 +297,24 @@ def _best_candidate_for_treatment(
     # the canonical delay is already best.
     delay_candidates: list[Fraction | None] = [None]
     if treatment == "stretto":
-        assert pair.stretto_offset is not None, (
-            "stretto treatment selected without a viable stretto offset"
-        )
-        delay_candidates = _stretto_delay_candidates(
-            canonical=pair.stretto_offset,
-            subject_durations=pair.subject_durations,
-            metre=pair.metre,
-        )
+        # A DCP pair carries the sweep's CERTIFIED viable offsets (best first);
+        # they seed the grid directly -- each is a proven invertible-consonant
+        # stretto, so no beat-grid padding is needed (padding would re-admit
+        # uncertified delays the sweep already rejected). An old-generator pair
+        # carries only the scalar offset, so it keeps the canonical + beat-grid
+        # search (byte-identical: its certified list is empty).
+        certified: list[Fraction] = certified_stretto_delays(pair)
+        if certified:
+            delay_candidates = list(certified)
+        else:
+            assert pair.stretto_offset is not None, (
+                "stretto treatment selected without a viable stretto offset"
+            )
+            delay_candidates = _stretto_delay_candidates(
+                canonical=pair.stretto_offset,
+                subject_durations=pair.subject_durations,
+                metre=pair.metre,
+            )
 
     bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
     # Hard range for candidate evaluation = each voice's PER-BODY compass
@@ -341,5 +346,4 @@ def _best_candidate_for_treatment(
         context=context,
         voice_ranges=voice_ranges,
         baseline=baseline,
-        anacrusis=anacrusis,
     )

@@ -111,6 +111,7 @@ def _bar_protos(
     kind: str, spec: object, *,
     bar: int, key: str, bl: Fraction, metre: tuple[int, int],
     pair: GeneratedSubjectPair | None,
+    is_key_arrival: bool = False,
 ) -> list[_Proto]:
     """The harmony prototypes for one bar, dispatched on its owner *kind*
     (A001: early-return dispatch, not a registry-shaped if/elif chain). A
@@ -135,6 +136,7 @@ def _bar_protos(
         # spec.local_key == key at every bar, so its grid is unchanged.
         return [_entry_bar_proto(
             bar=bar, entry=spec, key=spec.local_key, bl=bl, pair=pair,
+            is_key_arrival=is_key_arrival,
         )]
     if kind == "figuration":
         assert isinstance(spec, FigurationSpec)
@@ -171,6 +173,36 @@ def _apply_harmony_passes(
             total_bars=total_bars, bl=bl, tracer=tracer,
         )
     return protos
+
+
+def _bar_owners(
+    *,
+    entries: list[EntrySpec],
+    episodes: list[EpisodeSpec],
+    figurations: list[FigurationSpec],
+    cadences: list[CadenceSpec],
+    total_bars: int,
+) -> dict[int, tuple[str, object]]:
+    """Map each bar to its single owning span (entry/episode/figuration/cadence),
+    asserting the whole-piece coverage the formal-planner invariants guarantee."""
+    owner: dict[int, tuple[str, object]] = {}
+    for e in entries:
+        for b in range(e.bar, e.bar + e.entry_bars):
+            owner[b] = ("entry", e)
+    for ep in episodes:
+        for b in range(ep.start_bar, ep.start_bar + ep.bars):
+            owner[b] = ("episode", ep)
+    for fg in figurations:
+        for b in range(fg.start_bar, fg.start_bar + fg.bars):
+            owner[b] = ("figuration", fg)
+    for c in cadences:
+        for b in range(c.bar - c.bars + 1, c.bar + 1):
+            owner[b] = ("cadence", c)
+    for bar in range(1, total_bars + 1):
+        assert bar in owner, (
+            f"bar {bar} has no owner; run validate_plan_invariants first"
+        )
+    return owner
 
 
 def plan_harmonic_grid(
@@ -225,30 +257,22 @@ def plan_harmonic_grid(
     bl: Fraction = bar_length(metre=metre)
     figurations = figurations or []
 
-    owner: dict[int, tuple[str, object]] = {}
-    for e in entries:
-        for b in range(e.bar, e.bar + e.entry_bars):
-            owner[b] = ("entry", e)
-    for ep in episodes:
-        for b in range(ep.start_bar, ep.start_bar + ep.bars):
-            owner[b] = ("episode", ep)
-    for fg in figurations:
-        for b in range(fg.start_bar, fg.start_bar + fg.bars):
-            owner[b] = ("figuration", fg)
-    for c in cadences:
-        for b in range(c.bar - c.bars + 1, c.bar + 1):
-            owner[b] = ("cadence", c)
-    for bar in range(1, total_bars + 1):
-        assert bar in owner, (
-            f"bar {bar} has no owner; run validate_plan_invariants first"
-        )
+    owner: dict[int, tuple[str, object]] = _bar_owners(
+        entries=entries, episodes=episodes, figurations=figurations,
+        cadences=cadences, total_bars=total_bars,
+    )
 
+    # The bar that STARTS each key area (the piece start included) is a structural
+    # arrival: an entry there is harmonised as the tonic it establishes, not the
+    # best-fit chord its melody happens to outline (see _entry_bar_proto).
+    key_arrival_bars: set[int] = {b for b, _ in key_journey}
     protos: list[_Proto] = []
     for bar in range(1, total_bars + 1):
         key: str = key_at_bar(key_journey=key_journey, bar=bar)
         kind, spec = owner[bar]
         protos.extend(_bar_protos(
             kind=kind, spec=spec, bar=bar, key=key, bl=bl, metre=metre, pair=pair,
+            is_key_arrival=bar in key_arrival_bars,
         ))
 
     protos = _apply_harmony_passes(
