@@ -12,9 +12,8 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.subject_dcp_frame import frame_dirname
+from subject_generator.subject_dcp_frame import MANIFEST_NAME, frame_dirname
 
-MANIFEST_NAME: str = "dcp_search_results.yaml"
 PROVENANCE_NAME: str = "provenance.json"
 _SWEEP_COUNT_KEYS: tuple[str, ...] = (
     "pairs_collected", "invertible_all_three", "with_stretto",

@@ -17,13 +17,12 @@ from subject_generator.subject_dcp_pool import (
     search_one,
     set_solve_parallelism,
 )
+from subject_generator.subject_dcp_frame import MANIFEST_NAME
 from subject_generator.subject_dcp_output import write_top_n
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
-
-MANIFEST_NAME: str = "dcp_search_results.yaml"
 
 
 def _modes_for(mode: str) -> list[str]:

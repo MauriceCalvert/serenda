@@ -33,11 +33,11 @@ def check_major_mode_keys_in_c_major() -> None:
 def check_frame_is_passed_through_verbatim() -> None:
     b = build_search_brief(
         mode="major", seed=7, length_bars=3, metre=(3, 4),
-        harmonic_rhythm="beat",
+        harmonic_rhythm="half_bar",
     )
     assert b.subject_length_bars == 3
     assert b.metre == (3, 4)
-    assert b.harmonic_rhythm == "beat"
+    assert b.harmonic_rhythm == "half_bar"
     assert b.seed == 7
 
 

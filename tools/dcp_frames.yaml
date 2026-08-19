@@ -2,19 +2,20 @@
 #
 # Each frame runs an EXHAUSTIVE skeleton sweep into its own subfolder of --out:
 #   output/subjects_dcp/<metre>_<bars>bar_<harmonic_rhythm>/
-# 4/4 only for now (operator ruling 2026-08-16). ~121 units total, about one
-# night at --workers 6.
+# 4/4 only for now (operator ruling 2026-08-16).
 #
-# harmonic_rhythm sets chord-slots/bar (bar=1, half_bar=2, beat=metre numerator),
-# which with bars sets the skeleton count -- keep beat to short subjects.
+# harmonic_rhythm sets chord-slots/bar (bar=1, half_bar=2). A subject is BAR-rate
+# (operator 2026-08-19: "we work in bars" -- a beat-rate subject packs a chord onto
+# every beat, a cadence/sequence device, not a subject's baseline). `beat` is
+# excised as a mineable subject frame (subject_dcp_campaign._VALID_HR).
 #
-# NOTE: 1-bar subjects are NOT viable in the current engine -- a 1-bar subject's
-# head zone comes out to exactly 1/3 of a bar, which is off the 1/16 grid, so no
-# rhythm template fits (fails for EVERY archetype). Needs head-zone-sizing work
-# before a 1-bar frame can be added.
+# "Single bar first": the live frame is 1-bar/bar (the invention's subject frame,
+# 4-4_1bar_bar). A 1-bar/bar subject sits over ONE chord -- so its yield is small
+# (2 skeletons) and stretto is single (bar-rate subjects do not overlap themselves
+# at more than one offset; operator accepted 1 stretto, 2026-08-19).
 
-- {bars: 2, harmonic_rhythm: half_bar, metre: [4, 4], mode: both}   # ~14 units  -- the sweet spot
-- {bars: 3, harmonic_rhythm: half_bar, metre: [4, 4], mode: both}   # ~107 units -- longer subjects, lower yield
+- {bars: 1, harmonic_rhythm: bar, metre: [4, 4], mode: both}   # the invention subject frame
 
-# Kept for later (multi-day):
-# - {bars: 2, harmonic_rhythm: beat,   metre: [4, 4], mode: both}   # ~779 units
+# Kept for later (longer subjects, half_bar harmony -- more stretto room):
+# - {bars: 2, harmonic_rhythm: half_bar, metre: [4, 4], mode: both}   # ~14 units
+# - {bars: 3, harmonic_rhythm: half_bar, metre: [4, 4], mode: both}   # ~107 units

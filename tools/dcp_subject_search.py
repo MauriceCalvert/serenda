@@ -15,7 +15,7 @@ the production statement walk, then certified for DCP at 7/9/11 directly on
 the realised derivative combinations. Survivors are ranked twelfth-capable
 first, then tenth-capable, then breadth, then stretto, and written like
 subject_writer.py: <out>/<stem>.mid / .note / .yaml / .stats.txt, plus a sweep
-manifest <out>/dcp_search_results.yaml, rewritten after every unit so it is the
+manifest <out>/dcp_subjects.yaml, rewritten after every unit so it is the
 live, durable record (a killed run keeps every survivor found so far).
 
 This is a MECHANICAL search: it needs no genre, affect or key. Invertible
@@ -27,17 +27,17 @@ spelling only.
 
 Usage (from the repo root, with the checkout's .venv python):
     .venv/Scripts/python tools/dcp_subject_search.py --skeletons   # default frame
-    .venv/Scripts/python tools/dcp_subject_search.py --skeletons --harmonic-rhythm beat --workers 6  # large
+    .venv/Scripts/python tools/dcp_subject_search.py --skeletons --bars 1 --workers 6
     .venv/Scripts/python tools/dcp_subject_search.py --skeletons --workers 6 --log-file output/dcp_sweep.log
 
 --skeletons is the truly exhaustive sweep: once the frame is fixed the only
 generative choice is the harmonic skeleton, so the mode enumerates EVERY skeleton
 the frame can draw (per mode; a "both" sweep unions major and minor) and runs one
 unit per skeleton -- full coverage without the coupon-collector redundancy of a
-random seed sweep. The default frame (2 bars, 4/4, half_bar harmony, both modes)
-is a fast 14-unit shakedown; `--harmonic-rhythm beat` is the large exhaustive
-sweep. --log-file mirrors the live progress for watching (Get-Content -Wait /
-tail -f); --max-units caps a sanity slice.
+random seed sweep. Subjects are BAR-rate (operator 2026-08-19: a `beat`-rate
+subject packs a chord onto every beat, a cadence device, not a subject baseline);
+`--bars` sets the subject length. --log-file mirrors the live progress for
+watching (Get-Content -Wait / tail -f); --max-units caps a sanity slice.
 
 This module is a thin CLI facade: the orchestration lives in
 subject_generator.subject_dcp_run (and subject_dcp_pool) so it is importable
@@ -95,11 +95,11 @@ def _build_parser() -> argparse.ArgumentParser:
                         help="Subject length in bars (default: 2)")
     parser.add_argument("--metre", type=_parse_metre, default=(4, 4),
                         help="Metre as N/D (default: 4/4)")
-    parser.add_argument("--harmonic-rhythm", choices=("bar", "half_bar", "beat"),
-                        default="half_bar",
-                        help="Chord-slots per bar: bar=1, half_bar=2, beat=metre "
-                             "numerator. Sets the skeleton space; `beat` is the "
-                             "large exhaustive sweep (default: half_bar)")
+    parser.add_argument("--harmonic-rhythm", choices=("bar", "half_bar"),
+                        default="bar",
+                        help="Chord-slots per bar: bar=1, half_bar=2. Sets the "
+                             "skeleton space. `beat` is excised -- a subject is bar-rate "
+                             "(operator 2026-08-19) (default: bar)")
     parser.add_argument("--mode", choices=("major", "minor", "both"),
                         default="both",
                         help="Enumerate major, minor, or both skeleton graphs "

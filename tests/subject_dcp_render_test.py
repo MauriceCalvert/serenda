@@ -8,7 +8,7 @@ import pytest
 
 from subject_generator.subject_dcp_render import pair_from_survivor, render_survivor
 
-_FRAME: dict = {"metre": [4, 4], "bars": 2, "harmonic_rhythm": "beat"}
+_FRAME: dict = {"metre": [4, 4], "bars": 2, "harmonic_rhythm": "bar"}
 
 
 def _row(**over) -> dict:

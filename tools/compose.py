@@ -119,6 +119,13 @@ def _build_parser() -> argparse.ArgumentParser:
              "Not settable from a genre YAML -- a borrow is a development act.",
     )
     parser.add_argument(
+        "--subject", default=None, metavar="STEM",
+        help="pin a NAMED committed DCP subject by its manifest `stem` (e.g. "
+             "prize_C_4_250): DcpSubjectSource returns exactly that row instead of the "
+             "seed-indexed draw. The stem must exist in the frame the brief resolves to. "
+             "Inline only, like --home-key.",
+    )
+    parser.add_argument(
         "--realizer", choices=("legacy", "vm"), default=None,
         help="figuration engine (device_schedule genres): 'vm' = the mined-grammar realizer "
              "(src/realizer/); default legacy. Overrides the genre YAML `realizer:`.",

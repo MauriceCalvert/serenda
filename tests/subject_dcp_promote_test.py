@@ -33,7 +33,7 @@ def check_promote_copies_manifest_verbatim_with_provenance(tmp_path: Path) -> No
     """The certified manifest is copied intact to dest/<frame>/ (every subject
     kept, no curation) beside a provenance stamp; the frame dir encodes the metre
     and bar-length."""
-    src: Path = tmp_path / "dcp_search_results.yaml"
+    src: Path = tmp_path / "dcp_subjects.yaml"
     manifest: dict = {
         "frame": _FRAME, "pairs_collected": 42,
         "subjects": [_row(seed=0, home_key="C"), _row(seed=1, home_key="Cm"),
@@ -47,7 +47,7 @@ def check_promote_copies_manifest_verbatim_with_provenance(tmp_path: Path) -> No
 
     assert frame_dir == "4-4_1bar_bar"
     committed: dict = yaml.safe_load(
-        (dest_root / frame_dir / "dcp_search_results.yaml").read_text("utf-8"))
+        (dest_root / frame_dir / "dcp_subjects.yaml").read_text("utf-8"))
     assert committed["frame"] == _FRAME
     assert len(committed["subjects"]) == 3  # every subject, verbatim
     prov: dict = json.loads(
@@ -60,7 +60,7 @@ def check_promote_copies_manifest_verbatim_with_provenance(tmp_path: Path) -> No
 
 def check_promote_rejects_frameless_manifest(tmp_path: Path) -> None:
     """FALSIFIABLE: a manifest with no frame header is refused, not guessed."""
-    src: Path = tmp_path / "dcp_search_results.yaml"
+    src: Path = tmp_path / "dcp_subjects.yaml"
     src.write_text(yaml.safe_dump(
         {"subjects": [_row(seed=0, home_key="C")]}), encoding="utf-8")
     with pytest.raises(AssertionError, match="frame header"):
@@ -69,7 +69,7 @@ def check_promote_rejects_frameless_manifest(tmp_path: Path) -> None:
 
 def check_promote_rejects_empty_manifest(tmp_path: Path) -> None:
     """FALSIFIABLE: a framed manifest listing no subjects is refused."""
-    src: Path = tmp_path / "dcp_search_results.yaml"
+    src: Path = tmp_path / "dcp_subjects.yaml"
     src.write_text(yaml.safe_dump({"frame": _FRAME, "subjects": []}), "utf-8")
     with pytest.raises(AssertionError, match="no subjects"):
         promote_manifest(src=src, dest_root=tmp_path / "d", git_rev="x")
@@ -79,12 +79,12 @@ def check_discover_flat_and_tree(tmp_path: Path) -> None:
     """Discovery finds a single root manifest and a campaign tree."""
     flat: Path = tmp_path / "flat"
     flat.mkdir()
-    (flat / "dcp_search_results.yaml").write_text("frame: {}", encoding="utf-8")
-    assert discover_manifests(flat) == [flat / "dcp_search_results.yaml"]
+    (flat / "dcp_subjects.yaml").write_text("frame: {}", encoding="utf-8")
+    assert discover_manifests(flat) == [flat / "dcp_subjects.yaml"]
 
     tree: Path = tmp_path / "tree"
-    for sub in ("4-4_2bar_bar", "4-4_1bar_beat"):
+    for sub in ("4-4_2bar_half_bar", "4-4_1bar_bar"):
         (tree / sub).mkdir(parents=True)
-        (tree / sub / "dcp_search_results.yaml").write_text("f", encoding="utf-8")
+        (tree / sub / "dcp_subjects.yaml").write_text("f", encoding="utf-8")
     found: list[Path] = discover_manifests(tree)
-    assert len(found) == 2 and all(p.name == "dcp_search_results.yaml" for p in found)
+    assert len(found) == 2 and all(p.name == "dcp_subjects.yaml" for p in found)

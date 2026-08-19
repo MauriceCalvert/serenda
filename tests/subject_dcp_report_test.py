@@ -98,10 +98,10 @@ def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
     write_dcp_manifest(
         results=[_result(degrees=[1, 2, 3], seed=3)], stems=[""], seeds=[3],
         pairs_collected=1, path=path,
-        frame={"metre": [4, 4], "bars": 2, "harmonic_rhythm": "beat"},
+        frame={"metre": [4, 4], "bars": 2, "harmonic_rhythm": "bar"},
     )
     text: str = path.read_text(encoding="ascii")
-    assert "frame: {metre: [4, 4], bars: 2, harmonic_rhythm: beat}" in text, text
+    assert "frame: {metre: [4, 4], bars: 2, harmonic_rhythm: bar}" in text, text
     assert "subject_pitch_levels: [0, 1, 2]" in text, text
     assert "cs_pitch_levels:" in text, text
     assert "kopfmotiv_notes: 3" in text, text

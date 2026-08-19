@@ -39,6 +39,7 @@ from theory.harmony_scale import KEY_PC  # the accepted key roots
 INLINE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
     ("form", "--form"), ("idiom", "--idiom"), ("home_key", "--home-key"),
     ("affect", "--affect"), ("realizer", "--realizer"), ("borrow_mine", "--borrow-mine"),
+    ("subject", "--subject"),
 )
 
 
@@ -147,4 +148,9 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
         # property: the flag names the LENDER, so the operator states whose numbers rather
         # than merely permitting the default.
         brief["borrow_mine"] = args.borrow_mine
+    if getattr(args, "subject", None) is not None:
+        # Pin a NAMED committed DCP subject (its manifest `stem`); DcpSubjectSource
+        # returns exactly that row instead of the seed-indexed draw. A per-RUN choice,
+        # never a genre property.
+        brief["subject_stem"] = args.subject
     return brief

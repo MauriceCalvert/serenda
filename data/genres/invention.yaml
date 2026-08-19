@@ -17,7 +17,7 @@ humanisation_intensity: 0.4
 default_affect:      Freude
 metre:               [4, 4]
 voice_count:         2
-# The DCP subject-library frame (with metre + harmonic_rhythm): 4/4 + 1 bar + beat.
+# The DCP subject-library frame (with metre + harmonic_rhythm): 4/4 + 1 bar + bar.
 subject_length_bars: 1
 inversion_distances: [7]
 # stretto: OPTIONAL, not expected (2026-08-16) -- inventions are not stretto pieces; stretto

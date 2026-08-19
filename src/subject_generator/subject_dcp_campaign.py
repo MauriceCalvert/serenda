@@ -18,7 +18,11 @@ _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 
 # A config's default mode when the frame does not name one.
 _DEFAULT_MODE: str = "both"
-_VALID_HR: frozenset[str] = frozenset({"bar", "half_bar", "beat"})
+# Subject-library frames are BAR-rate only (operator 2026-08-19: "we work in
+# bars"). A `beat`-rate subject packs a chord onto every beat -- a cadence/
+# sequence device, not a subject's baseline -- so it is excised as a mineable
+# subject frame. `half_bar` is retained for future longer (2-bar) subjects.
+_VALID_HR: frozenset[str] = frozenset({"bar", "half_bar"})
 _VALID_MODE: frozenset[str] = frozenset({"major", "minor", "both"})
 
 

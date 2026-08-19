@@ -6,6 +6,7 @@ on disk and assert: the right row is picked (seed modulo the mode pool), the key
 is relabelled to the brief's, mode filtering is honoured, and the two coverage
 gaps (no frame folder / no row in the brief's mode) are FALSIFIABLY refused.
 """
+import dataclasses
 from pathlib import Path
 
 import pytest
@@ -41,7 +42,7 @@ def _library(tmp_path: Path, rows: list[dict], frame: dict = _FRAME) -> Path:
     root: Path = tmp_path / "subjects"
     frame_dir: str = f"{frame['metre'][0]}-{frame['metre'][1]}_{frame['bars']}bar_{frame['harmonic_rhythm']}"
     (root / frame_dir).mkdir(parents=True)
-    (root / frame_dir / "dcp_search_results.yaml").write_text(
+    (root / frame_dir / "dcp_subjects.yaml").write_text(
         yaml.safe_dump({"frame": frame, "subjects": rows}), encoding="utf-8")
     return root
 
@@ -82,6 +83,22 @@ def check_mode_filter_selects_minor_row(tmp_path: Path) -> None:
                       subject_length_bars=1, harmonic_rhythm="bar", seed=0))
     assert out.subject_degrees == _MIN_C["subject_degrees"]
     assert out.home_key == "Em"
+
+
+def check_pinned_subject_stem_overrides_the_seed_draw(tmp_path: Path) -> None:
+    """A `brief.subject_stem` names one committed row exactly (the --subject pin),
+    overriding the seed/mode draw; a stem absent from the frame is FALSIFIABLY
+    refused, never silently seed-drawn."""
+    rows: list[dict] = [dict(_MAJ_A, stem="alpha"), dict(_MAJ_B, stem="prize_target")]
+    src: DcpSubjectSource = DcpSubjectSource(library_root=_library(tmp_path, rows))
+    # seed=0 would draw pool[0] (_MAJ_A); the pin forces prize_target (_MAJ_B).
+    base = a_brief(mode="major", home_key="C", metre=(4, 4),
+                   subject_length_bars=1, harmonic_rhythm="bar", seed=0)
+    pinned: GeneratedSubjectPair = src.generate(
+        brief=dataclasses.replace(base, subject_stem="prize_target"))
+    assert pinned.subject_degrees == _MAJ_B["subject_degrees"]
+    with pytest.raises(AssertionError, match="not in committed frame"):
+        src.generate(brief=dataclasses.replace(base, subject_stem="no_such_stem"))
 
 
 def check_missing_frame_folder_is_refused(tmp_path: Path) -> None:

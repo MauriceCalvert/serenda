@@ -6,7 +6,7 @@ or still-running run's manifest. A manifest predating those fields is refused wi
 the fix named.
 
 Usage (from the repo root, with the checkout's .venv python):
-    .venv/Scripts/python tools/dcp_render_entry.py output/subjects_dcp/dcp_search_results.yaml --prizes 10
+    .venv/Scripts/python tools/dcp_render_entry.py output/subjects_dcp/dcp_subjects.yaml --prizes 10
     .venv/Scripts/python tools/dcp_render_entry.py <manifest> --ranked 5 --out d:/downloads
 """
 import argparse
@@ -22,7 +22,7 @@ for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Render DCP manifest rows to .mid/.note (no re-solve)")
-    parser.add_argument("manifest", type=Path, help="dcp_search_results.yaml")
+    parser.add_argument("manifest", type=Path, help="dcp_subjects.yaml")
     parser.add_argument("--prizes", type=int, default=0,
                         help="Render the first N prize rows (default: 0)")
     parser.add_argument("--ranked", type=int, default=0,

@@ -272,3 +272,10 @@ class ResolvedBrief:
     # against the genre's `ground:` by canon.canon_lock.lock_from_block. Only the canon
     # Form reads it; defaults None, so every other genre is untouched.
     canon:                  "CanonLock | None" = None
+    # A PINNED DCP subject: the `stem` of one committed library row (e.g.
+    # "prize_C_4_250"). When set, `DcpSubjectSource` returns exactly that subject
+    # instead of the seed-indexed draw -- the sanctioned way to compose a NAMED
+    # prize (the `--subject` CLI flag), not a model-override hack. It must exist in
+    # the frame the brief resolves to, or the source throws. None = the normal
+    # seed-indexed draw, so every existing brief is unaffected.
+    subject_stem:           str | None = None

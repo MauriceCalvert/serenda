@@ -3,7 +3,7 @@
     .venv/Scripts/python tools/dcp_promote_subjects.py \
         [--src output/subjects_dcp] [--dest data/counterpoint/subjects] [--keep 32]
 
-Reads every `dcp_search_results.yaml` under --src (a single manifest at the root
+Reads every `dcp_subjects.yaml` under --src (a single manifest at the root
 OR a campaign tree of `<frame>/` subfolders) and copies each verbatim, with a
 `provenance.json`, into the committed store under --dest/<frame>/. The committed
 library is the sole store `DcpSubjectSource` draws from, so a frame must be swept
@@ -18,7 +18,7 @@ import subprocess
 from pathlib import Path
 
 from subject_generator.subject_dcp_promote import (
-    discover_manifests, promote_manifest,
+    MANIFEST_NAME, discover_manifests, promote_manifest,
 )
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
@@ -48,7 +48,7 @@ def main() -> None:
 
     manifests: list[Path] = discover_manifests(args.src)
     assert manifests, (
-        f"no {args.src}/**/{'dcp_search_results.yaml'} to promote -- run "
+        f"no {args.src}/**/{MANIFEST_NAME} to promote -- run "
         f"tools/dcp_subject_search.py first"
     )
     rev: str = _git_rev()
