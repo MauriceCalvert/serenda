@@ -2,7 +2,7 @@
 id: 0312
 slug: episode-organum-fallback-locked-parallel-rhythm
 severity: medium
-disposition: open
+disposition: superseded
 scope: src/episode/render_repetition_solve.py, src/episode/episode_planner_build.py, src/episode/episode_planner_register.py
 rules: []
 blocked_by: []
@@ -58,3 +58,23 @@ It needs its own analysis: whether the fragment is un-developable at the drawn r
 seating/planner fix), or whether the fallback itself should degrade more musically than
 organum. It overlaps the D3 voice-exchange-episode deployment work (both must seat a developed
 fragment cleanly), so it may be folded there rather than fixed in isolation.
+
+## Superseded — folded into D3 (operator ruling 2026-08-19)
+
+Root-caused with #0313 as **one** fault (the compose-hot-path episode realiser is the legacy
+approximate mod-7/strong-beat solver), and folded into the D3 episode-deployment workstream —
+**not** fixed in isolation. The unified diagnosis and the D3 acceptance criteria that now carry
+this fault are `docs/Tier3_Design/counterpoint_solver_legal_set.md` §13.
+
+Two corrections to the record above:
+
+- **The organum-bar ordinals are volatile.** On the current tip the pinned `prize_C_0_255`
+  compose fires the D015 organum ERROR at development bars **16/22/25/28**, not the 8/20/33 first
+  recorded, and its bar 16 is not the locked-cell/repeated-unison shape described for bars 7–8 —
+  that shape was the *separate* `tdf_1000` ladder audition the operator actually heard, a
+  different compose from this pinned subject. Read the mechanism, not the bar number.
+- **Both tactical fixes are inadmissible in isolation.** Making the fallback "degrade more
+  musically" is forbidden by ruling 2026-07-19 / #0172 (the fallback stays a loud error, never
+  cleaned). Tightening the realiser to seat fragments more strictly only *raises* the organum
+  rate. The fix is at source: D3 develops episodes from certified two-voice-developable material,
+  which makes the fallback unreachable (§13 acceptance criterion 1).

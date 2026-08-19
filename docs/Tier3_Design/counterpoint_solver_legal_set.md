@@ -793,3 +793,181 @@ workstream (D3) — the profile is its necessary input, not its substitute. And 
 whole-pair: an episode voice-exchanges a FRAGMENT under a rhythm transform, so whole-pair
 invertibility does not entail fragment invertibility — D3 must re-certify the slice or restrict
 to whole statements.
+
+## 13. The episode realiser is the LEGACY approximate solver — #0312/#0313 fold into D3 (2026-08-19)
+
+Operator ruling 2026-08-19: findings **#0312** (organum fallback renders locked/parallel rhythm)
+and **#0313** (an episode weak-beat minor-2nd passes `check_piece` but the ear rejects it) are
+**one root cause** and are **folded into D3** — not fixed in isolation. Both are marked
+`superseded`; this section is the carrier and their fix is a D3 acceptance criterion (below).
+
+**The shared root cause.** The compose-hot-path **episode** realiser (`src/episode/`) develops a
+FRAGMENT of the drawn subject and seats it as bare two-voice texture with the **legacy
+approximate counterpoint solver** — the mod-7 degree-class, strong-beat-sampled model this whole
+document exists to replace (§1.2). The exact, complete, realised-grid legality model
+(`src/counterpoint/` + `counterpoint.certify`) is **offline** — it fills the subject library and
+never touches the episode hot path. So the episode development of a clean drawn subject is
+realised by the loose solver, and both findings are its two failure faces:
+
+- **#0312** — when no rhythmic transform admits an (approximately) clean joint solve, the follower
+  falls to a leader-shadowing **organum** line (`render_follower.py`, `hard_constraints=False`),
+  which is guaranteed feasible but musically degraded (locked/parallel rhythm, repeated unisons).
+  This is a *deliberate loud degradation*: `_organum_win` logs a first-class ERROR because ruling
+  2026-07-19 (finding **#0172**) forbids CLEANING the fallback — the infeasibility is fixed at
+  source, never dressed up. So "make the fallback prettier" is inadmissible by standing ruling.
+- **#0313** — when the joint solve DOES seat the follower, the approximation cannot see a
+  sustain-masked weak-beat vertical, so an ear-bad exposed second slips through. Repro
+  (`--genre invention --home-key C --seed 1000 --subject prize_C_0_33`), at a development bar
+  (volatile ordinal — bar 16 on the current tip): upper **C4** (an 1/8) over lower **B3** (a 1/4,
+  sustained) = a held minor 2nd on **beat 2**. The upper is *stepped in* (D4→C4) then *leaps out*
+  an octave (C4→C5); the lower is stepped in and sustains.
+
+  **The filed #0313 mechanism was wrong** and is corrected here: it is NOT the
+  `PIECE_VERTICAL_MIN_DURATION` figuration boundary — a 1/8 note is not exempted (`1/8 < 1/8` is
+  false). `check_piece` misses it because **beat 2 is a weak beat** (the strong-beat dissonance
+  tier never assesses it) AND the weak-beat exposed-second tier
+  (`piece_checker_exposed_seconds._voice_leap_isolated`) forgives a voice that is *approached by
+  step*, so a **step-in / leap-out escape tone sustaining a second over a held note** — an
+  unresolved échappée clash, exposed in bare two voices — reads as "prepared" and passes silently.
+
+**Why neither tactical fix is admissible in isolation (the coupling).** Adding a hard constraint
+to the episode solver to forbid #0313's exposed second can only SHRINK its feasible set, so it
+**monotonically increases** the #0312 organum rate — the two findings pull against each other.
+And it invests in the solver §8 slates for retirement. Cleaning the organum fallback is separately
+forbidden (#0172). Detection-only (tightening the checker) makes #0313 visible but does not remove
+the clash — a floor, not the goal. The only fix that resolves BOTH at source is D3.
+
+**The D3 fix.** Develop episodes from CERTIFIED material — whole statements, or fragments
+re-certified against the realised-grid legality (§12) — so an episode only ever seats a
+two-voice-developable fragment. Then the organum fallback is unreachable (#0312) and the exposed
+weak-beat second cannot be seated (#0313), both at source.
+
+**D3 acceptance criteria carrying #0312/#0313.** D3 is done for these only when, on the invention
+path over a swept set of drawn subjects/seeds:
+
+1. **No organum fallback fires** (`render_repetition_solve` logs no D015 ERROR) — because every
+   developed fragment is pre-certified two-voice-developable, not because the fallback was
+   softened.
+2. **No exposed held weak-beat second** survives in the realised two-voice episode texture. Make
+   this falsifiable by a D3 acceptance detector that extends the exposed-second predicate to the
+   **step-in / leap-out-over-sustain** class (a voice approached by step but LEFT BY LEAP while the
+   other voice sustains the second) — shipped with must-reject fixtures (E008-safe). This detector
+   is a D3 gate, deliberately **NOT** wired into `check_piece`'s whole-piece warning tier, where it
+   would over-fire on real Bach's fuller-texture échappées; it encodes the stricter two-voice
+   standard §4 already established for subjects, now extended to episodes.
+
+## 14. D3 grounding — how the two-part inventions deploy voice-exchange (measured 2026-08-19)
+
+Corpus measurement to settle the whole-statement-vs-fragment fork before building D3. Slice: the
+15 two-part inventions (BWV 772–786, genre='invention' in `canonical.db`, all 2-actuator). Method:
+the harness's own `analysis.piece.piece_recurrence` (its `exchanged` relation IS voice-exchange —
+the two streams swap material — with the transposition), read through `analysis.io.canonical_reader`;
+plus second-voice entry gaps; cross-read against the 2026-08-04 inventions full mine.
+
+**Verdict: fragment-level. The invention deploys voice-exchange as a short (~1-bar) TRANSPOSED
+fragment woven through the episodes, not as whole-statement blocks.** Three findings:
+
+1. **A core, frequent device — measured as a lower bound.** `exchanged` fires in 8/15 inventions.
+   The detector is bar-anchored + semitone-exact (only octave-folded), so it is BLIND to the
+   diatonically-transposed and barline-straddling / time-offset exchanges that dominate inventions
+   — 4 pieces read 0 for that reason, not from absence. So every count here understates the real
+   rate. The full mine corroborates: *invertible counterpoint* is one of its named generic
+   contracts, and three inventions (BWV 780, 777, 782) open with a "simultaneous invertible duet".
+2. **The unit is ~1 bar — a fragment.** Diagonal run-lengths of the detected exchanges are
+   overwhelmingly length-1 (BWV777: all 9; BWV776/780: mostly 1, a few 2–3), the one long run being
+   BWV773's 5-bar canon (expected — it is a canon). Second-voice entry gaps are ≤~2 bars, often ≤1.
+   The mine's "1-bar sequence rungs" (its ~1.39-bar circle fact) says the same: bar-size fragments.
+3. **Transposed, rarely a literal octave swap.** The detected exchange shift-pairs are dominated by
+   non-octave spreads (7/17/19/24 …); pure `(±12,±12)` octave swaps are the minority, and the same
+   fragment recurs exchanged at many pitch levels across the piece (e.g. BWV777 bars 3↔23↔45). This
+   independently corroborates §12's decision to drop the octave from the prize — octave is not the
+   operative interval.
+
+**Consequence for the build.** Because the exchanged fragment is *transposed*, the whole-pair
+invertibility cert (measured once at the pair's canonical key/register, §12) does NOT vouch for a
+transposed sub-slice's realised verticals. So D3 must certify the realised **slice at its actual
+transposition**, not read invertibility off the whole-pair profile. That is the fragment-level
+check (§15). It also means "restrict to whole statements" would reproduce almost none of the real
+invention texture — the fork is decided in favour of the fragment check, on the corpus.
+
+**Caveat (not a silent gap).** This is a lower-bound census plus corroboration (the mine; the
+structural read of BWV772's constant fragment recombination at transposed levels), NOT a precise
+count — the detector cannot see diatonic/offset exchange. A precise census would need a
+diatonic-aware sliding-window exchange detector; that build was deliberately NOT done, since the
+fork is already decided and an unvalidated new detector would be its own risk.
+
+## 15. D3 design — the fragment-level certifier + construct-and-select episodes (2026-08-19)
+
+**Goal.** In an episode, deploy a certified voice-exchange of a subject fragment: seat the two
+voices so a ~1-bar fragment of the subject sounds with the voices SWAPPED (upper material now
+lower and vice versa) at a chosen transposition, counterpoint-clean in bare two-voice texture. Per
+§14 this is the invention's developmental fabric — a short transposed fragment, exchanged, spun
+through the episodes — so it is the operative D3 build, and it is what removes #0312/#0313 at
+source (§13).
+
+**What the goal requires that the existing machinery does NOT give.** The whole-pair invertibility
+profile (§12) certifies the FULL subject+CS at the pair's canonical key/register; it cannot answer
+*"does THIS ~1-bar slice, exchanged at this interval, transposed to this sequence rung, realise
+clean?"* — and §14 showed the deployment is exactly transposed sub-slices. And the compose-hot-path
+episode realiser answers it only with the legacy mod-7 approximation, which is why it fails two
+ways (#0312/#0313). So D3 adds one capability and changes one strategy.
+
+**(A) The capability — `certify_slice`, an exact realised fragment check.** Given two concrete
+realised lines over a window (the fragment as it will SOUND: per voice `degrees / durations /
+pitch_levels / octave-anchor`) plus the slice's local harmonic frame, realise them through the
+same seam the pair gate uses (`theory.harmony.realise_statement_voices`) and judge with the same
+authority (`checker.piece_checker.check_piece`), keeping the hard kinds (`parallel_perfect`,
+`unprepared_dissonance`) plus the two-voice-strict `exposed_second` INCLUDING the #0313
+step-in/leap-out-over-sustain class (§13). Clean iff no such fault. This is
+`counterpoint.certify._derived_faults` GENERALISED — from "the whole CS shifted over the whole
+subject at the canonical anchor" to "an arbitrary (line0, line1) window at an arbitrary
+transposition/register". It is a deterministic verification over concrete pitches — cheap, no
+CP-SAT, no RNG — so it belongs on the compose hot path where the offline whole-pair solver never
+could. Lives in `src/counterpoint/` (a technique, M009-clean); the episode side consumes it.
+
+**(B) The strategy — construct-and-select, replacing solve-then-organum.** For each episode window
+the planner ENUMERATES a bounded, corpus-grounded candidate vocabulary — *fragment* (a slice of
+subject/CS: head / cell / tail) × *transposition* (a ~1-bar diatonic sequence rung landing on the
+planned harmony) × *arrangement* (plain, or voices exchanged at a certified interval read off the
+drawn pair's `inversion_shifts`, §12) × *rhythm* (drawn per §3/D018, a selection axis, never
+solved). Each candidate is realised and run through `certify_slice`; the clean ones are RANKED by
+the taste objective already built for the offline solver (`counterpoint.objective_melodic` /
+`objective_duet`), and the top is seated. This is the §2 principle — *feasible = legal, taste
+selects* — lifted to episode construction. No organum: a prize subject's fragment×rung×arrangement
+space makes a clean, musical exchange available at every bar.
+
+**What (A)+(B) still do NOT settle — flagged, not hidden:**
+
+1. **The slice's spelling frame.** A fragment transposed to a non-tonic degree needs its local_key
+   / warrant to spell the realised pitches (the leading-tone raise, etc.) — the SAME problem §10's
+   deferred *answer co-legality* faces (the answer sounds over dominant-region harmony). `certify`
+   today spells at the canonical key only; `certify_slice` must take the slice's local harmonic
+   frame from the episode's harmonic plan.
+2. **Candidate-source grounding.** The fragment slices, the rung set, and the arrangement set are a
+   bounded corpus vocabulary, not free enumeration. §14 fixes the shape (~1-bar fragments, ~1-bar
+   diatonic rungs, transposed); the exact rung distribution and *which* slices Bach exchanges is a
+   further mine — either the diatonic-aware detector §14 deferred, or the existing mine's device /
+   sequence tiers (`data/mined/inventions/`).
+3. **The no-clean-candidate case.** If truly no candidate certifies at a bar, that is a
+   SUBJECT-SELECTION signal (the drawn subject is not episode-developable there), surfaced as an
+   explained refusal or a draw-time filter — NOT the organum fallback, which #0312 retires. This
+   closes the loop to the intricacy ladder (§12): a `rich`/`tour_de_force` draw must guarantee a
+   developable episode fabric, which is a property to MEASURE on the library, not assume.
+4. **Scope.** On the invention path this REPLACES the approximate episode joint-solve
+   (`render_repetition_solve` + the mod-7 solver), which is why #0312/#0313 fold here. It reuses
+   the exact realised authority and the taste objective already built — the paradigm is
+   transferred, not reinvented. Other genres that lean on `render_repetition_solve` are out of
+   scope until they are separately grounded.
+
+**Build order (each step falsifiable before the next).**
+
+1. `certify_slice` + the #0313 strict `exposed_second`, with conformance fixtures BOTH directions:
+   must REJECT a planted parallel-perfect / unprepared dissonance / step-in-leap-out-over-sustain
+   second; must ACCEPT a known-clean exchange slice extracted from a real invention. This is the
+   core and lands independently of any episode wiring.
+2. The candidate vocabulary + the construct-and-select loop in the episode planner, ranking by the
+   objective. Conformance: on a prize subject every episode bar seats a certified-clean exchange.
+3. Retire the organum fallback on the invention path; the no-candidate case becomes the surfaced
+   subject-selection signal (item 3).
+4. Compose + Bob→Chaz + ear (D4); iterate the objective by ear. The §13 acceptance criteria
+   (no organum ERROR; no exposed weak-beat second) are the gate.
