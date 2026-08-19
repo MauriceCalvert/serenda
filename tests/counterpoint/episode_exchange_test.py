@@ -1,0 +1,47 @@
+"""Construct-and-select for D3 episode voice-exchange (S15 step 2): both directions.
+
+An invertible fragment offers a certified exchange and the ranking deploys it
+before plain; a bare fifth's exchange is refused at the octave but clean at the
+tenth/twelfth -- the distance-selective falsifier that pins episode_exchange to
+certify's authority (invertibility_profile agrees).
+"""
+from fractions import Fraction
+
+from counterpoint.episode_exchange import candidate_arrangements, certified_exchanges
+
+_METRE: tuple[int, int] = (4, 4)
+_KEY: str = "C"
+_Q: Fraction = Fraction(1, 4)
+_H: Fraction = Fraction(1, 2)
+
+# third-over-pedal: 3-2-3 over a held tonic; invertible at 8/10/12 (certify fixture).
+_SUBJ = ([3, 2, 3], [_Q, _Q, _H], [0, -1, 0], 4)
+_CS = ([1, 1, 1], [_Q, _Q, _H], [0, 0, 0], 3)
+
+
+def check_plain_always_a_clean_candidate() -> None:
+    arrs = candidate_arrangements(_SUBJ, _CS, _KEY, _METRE)
+    plains = [a for a in arrs if a.kind == "plain"]
+    assert len(plains) == 1 and plains[0].clean, arrs
+
+
+def check_invertible_fragment_offers_a_clean_exchange() -> None:
+    arrs = candidate_arrangements(_SUBJ, _CS, _KEY, _METRE)
+    assert any(a.kind.startswith("exchange") and a.clean for a in arrs), arrs
+
+
+def check_certified_ranks_exchange_before_plain() -> None:
+    ranked = certified_exchanges(_SUBJ, _CS, _KEY, _METRE)
+    assert ranked, ranked
+    assert ranked[0].distance is not None, [a.kind for a in ranked]   # an exchange leads
+    assert ranked[-1].kind == "plain", [a.kind for a in ranked]
+
+
+def check_distance_selective_octave_refused_tenth_twelfth_clean() -> None:
+    # a bare strong-beat fifth inverts to a fourth at the octave (unprepared
+    # dissonance) but to a sixth at the tenth and an octave at the twelfth.
+    subj = ([5], [_H], [0], 4)
+    cs = ([1], [_H], [0], 3)
+    arrs = {a.kind: a for a in candidate_arrangements(subj, cs, _KEY, _METRE)}
+    assert not arrs["exchange@8"].clean, arrs["exchange@8"]
+    assert arrs["exchange@10"].clean and arrs["exchange@12"].clean, arrs
