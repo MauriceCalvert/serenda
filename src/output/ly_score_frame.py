@@ -85,7 +85,7 @@ def file_preamble(header: ScoreHeader) -> list[str]:
     return [
         f'\\version "{VERSION}"',
         "\\header {",
-        f'  title = "{header.genre.title()} in {header.home_key}"',
+        f'  title = "{header.display_title()}"',
         f'  composer = "{header.composer}"',
         f'  instrument = "{header.instrument_label()}"',
         "  tagline = ##f",

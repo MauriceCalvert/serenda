@@ -127,6 +127,13 @@ def _build_parser() -> argparse.ArgumentParser:
              "Inline only, like --home-key.",
     )
     parser.add_argument(
+        "--title", default=None, metavar="NAME",
+        help="the piece's title engraved on the score (PDF and MusicXML) in place of "
+             "the derived '<Genre> in <Key>'; underscores read as spaces. Also names the "
+             "--publish bundle. Overrides the genre YAML `title:`. Inline only (a brief "
+             "file states the piece in full, so set `title:` in the YAML instead).",
+    )
+    parser.add_argument(
         "--intricacy", choices=INTRICACY_LEVELS, default=None,
         help="the intricacy RUNG the DCP subject draw filters to (ascending): "
              "'ordinary' (default) draws any legal subject, 'rich' requires double "

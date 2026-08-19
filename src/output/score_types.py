@@ -91,6 +91,13 @@ class ScoreHeader:
     key_regions:   tuple[KeyRegion, ...] # printed signature spans, contiguous
     span_marks: tuple[int, ...]       # bars whose CLOSING barline is the
                                          # light-light double (span ends)
+    # The engraved display title (PDF/MusicXML). None = derive it from genre +
+    # home key (the historical default), so a score with no title set is
+    # byte-identical. Set -- via the genre YAML `title:` or the --title CLI flag,
+    # carried here off ResolvedBrief.title -- it is the operator's human name for
+    # the piece, engraved verbatim with underscores read as spaces (the house
+    # convention publisher.naming.piece_title already uses). See display_title().
+    title:      str | None = None
 
     def __post_init__(self) -> None:
         assert self.total_bars >= 1, f"total_bars {self.total_bars} < 1"
@@ -120,6 +127,15 @@ class ScoreHeader:
             inst.name for inst in self.scoring.assignments.values()
         })
         return ", ".join(name.title() for name in names)
+
+    def display_title(self) -> str:
+        """The title engraved on the page: the explicit `title` verbatim
+        (underscores read as spaces, the house convention) when set, else the
+        derived "<Genre> in <Home key>". Both notation backends read it HERE so
+        the derivation lives in one place, never re-spelled per backend (A007)."""
+        if self.title is not None:
+            return self.title.replace("_", " ")
+        return f"{self.genre.title()} in {self.home_key}"
 
     def key_at_bar(self, bar: int) -> str:
         """The printed key signature in force at *bar* (bar 0 = the first)."""

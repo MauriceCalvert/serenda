@@ -187,7 +187,7 @@ def resolve(
         exordium=journey.exordium_name,
         instrumentation=instrument.instrumentation,
         consort=instrument.consort,
-        title=merged.get("title"),
+        title=brief.get("title", merged.get("title")),
         lead_strategy=genre.lead_strategy,
         seed=journey.seed,
         sequenceability_weight=affect.sequenceability_weight,

@@ -145,6 +145,7 @@ def build_score_source(
         composer=(f"{credit} {composed_on}".strip()),
         key_regions=(KeyRegion(start_bar=1, end_bar=total_bars, key=brief.home_key),),
         span_marks=span_marks,
+        title=brief.title,
     )
     geometry = BarGeometry(metre=brief.metre, total_bars=total_bars, anacrusis=anacrusis)
     _validate(notes, geometry)

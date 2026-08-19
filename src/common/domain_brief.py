@@ -134,12 +134,16 @@ class ResolvedBrief:
     # half drives the post-engraving render. None = no consort (instrumentation or the
     # keyboard default). Mutually exclusive with instrumentation.
     consort:               str | None = None
-    # Optional publish TITLE (genre YAML `title:`): the human name the publish
-    # bundle carries in place of the genre string, e.g. "Bach_ritornello" for
-    # the bwv1054 concerto-allegro (a GENERATED ritornello piece, not literally
-    # BWV 1054). When set, the publish stem is `NNN_<title>_<Key>_<Mode>` with
-    # no consort suffix; when None the historical `NNN_<Genre>_<Key>_<Mode>[_
-    # <Consort>]` naming applies, so every other genre is unchanged.
+    # Optional human TITLE for the piece -- the name it carries in place of the
+    # derived "<Genre> in <Key>". Sourced from the genre YAML `title:` OR the
+    # --title CLI flag (which overrides the YAML); e.g. "Bach_ritornello" for the
+    # bwv1054 concerto-allegro (a GENERATED ritornello piece, not literally BWV
+    # 1054). Two consumers read it: the ENGRAVED score title (ScoreHeader.
+    # display_title, underscores read as spaces) and the PUBLISH naming -- when
+    # set the publish stem is `NNN_<title>_<Key>_<Mode>` with no consort suffix,
+    # when None the historical `NNN_<Genre>_<Key>_<Mode>[_<Consort>]` applies and
+    # the engraved title falls back to the derived string, so every genre that
+    # names none is unchanged.
     title:                  str | None = None
     # The Form-axis lead-rotation strategy (Phase 4): how the lead hands off
     # across the development/peroration entries. "round_robin" is the
