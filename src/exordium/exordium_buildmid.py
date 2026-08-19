@@ -18,7 +18,7 @@ from common.note_event import NoteEvent as _Event, midi_name as _midi_name, note
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.resolve import MixPlan
 from theory.metre import bar_length as _bar_length
-from subject_generator.subject_writer import _to_ticks, TICKS_PER_QUARTER
+from midi.subject_writer import _to_ticks, TICKS_PER_QUARTER
 from exordium.exordium_shape import shape_for_render
 from exordium.exordium_ccrender import (
     _append_dynamic_cc,

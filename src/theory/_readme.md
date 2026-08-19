@@ -30,8 +30,9 @@ decisions are made here, only computations.
 
 **Gestures and tables**
 
-- `gestures.py`, `gestures_seed_build.py`, `gestures_vocab_load.py` — head-gesture
-  instantiation and vocabulary loading for the kopfmotiv search.
+- `gestures.py`, `gestures_seed_build.py` — `GestureSeed`, the surface engine's
+  contour+rhythm carrier. (The head-gesture VOCABULARY that fed the retired kopfmotiv search
+  was cut in retirement Phase 4; only the `GestureSeed` type remains.)
 - `sg_constants.py`, `sg_constants_tables.py` — the subject generator's constants and static
   reference tables.
 - `relaxation.py` — the relaxation hierarchy, held as data.

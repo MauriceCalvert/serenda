@@ -11,7 +11,7 @@ from humanisation.target import RenderTarget, VoiceCurves
 from mix.instrument_mix import InstrumentMix
 from mix.consort import DuckTreatment
 from mix.resolve import MixPlan
-from subject_generator.subject_writer import _to_ticks, TICKS_PER_QUARTER, TICKS_PER_WHOLE
+from midi.subject_writer import _to_ticks, TICKS_PER_QUARTER, TICKS_PER_WHOLE
 
 # Chord roll + voicing (perf-render P4). A block chord -- a vertical of at least
 # this many notes attacking at one tick -- is spread by the target's

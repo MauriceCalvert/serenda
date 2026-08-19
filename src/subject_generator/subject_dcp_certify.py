@@ -24,7 +24,7 @@ import logging
 from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
-from subject_generator.generate_statement_gate import (
+from subject_generator.subject_dcp_statement_gate import (
     _PAIR_GATE_HARD_KINDS,
     _pair_gate_keys,
 )

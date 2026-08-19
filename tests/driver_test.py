@@ -12,8 +12,8 @@ from driver import (
     keyboard_scoring,
     resolve_tension_curve,
 )
-# The pair gate lives in the generator since v1.3 item 11 (ruling B).
-from subject_generator.generate import (
+# The pair-gate statement helpers relocated to the keep side in the SG retirement (Phase 2).
+from subject_generator.subject_dcp_statement_gate import (
     _pair_gate_keys,
     _pair_statement_faults,
 )

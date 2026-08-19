@@ -41,12 +41,12 @@ from theory.grid_harmony import (
 )
 from theory.metre import bar_length
 
-from subject_generator.layer1_harmony import build_harmonic_skeleton
+from subject_generator.subject_dcp_harmony import build_harmonic_skeleton
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
 _KEYBOARD: str = "harpsichord"
-# The diatonic vocabulary build_harmonic_skeleton emits (layer1_harmony:
+# The diatonic vocabulary build_harmonic_skeleton emits (subject_dcp_harmony:
 # MAJOR/MINOR_PROGRESSIONS + tonic + "V"); the Roman string names its root degree.
 _ROMAN_ROOT_DEGREE: dict[str, int] = {
     "I": 1, "i": 1, "ii": 2, "iii": 3, "III": 3,

@@ -1,9 +1,41 @@
 # Retiring `subject_generator` (the old kopfmotiv/cell/gesture engine) + `subject_gestures`
 
-**Status:** SCOPE — not started. This is the plan; each phase is its own session with its own
-ear-gate. **The legacy subject source is excised at the source port up front (Phase 1); the old
-MODULES are deleted only after the DCP path is severed from them (Phase 2) — nothing is deleted
-before that.**
+**Status:** DONE (session 2026-08-19, branch `s/sg-retire`; on the main checkout still awaiting the
+ff to `master`). Phase 1 @8c6b1b97. Phases 2 & 3 @123379e1 (DCP↔OLD severed, byte-identical DCP build;
+`subject_writer*` → `src/midi/`). Phase 5a @d5fceccf (prelude cell retired to the mined vocab +
+variety-first draw, ear-approved). **Phases 4 + 5b + 6** (this final commit): the OLD kopfmotiv bucket
+(73 modules) + 21 old-core tests deleted; the head-gesture vocabulary cut (`GestureSeed` kept); the
+`device_schedule_cells` generator branch pruned and the `cell_source`/`cell_kind` defaults flipped to
+`mined`/`figure`; the OLD-engine demo/dev tools (`subject_writer_cli`, `exordium_writer_cli`,
+`leap_sweep`, `subject_stats` + entries) retired; docs swept. **The whole retirement is re-scoped from
+the original plan by three rulings this session (see the callout).** Verified: the live tree composes
+prelude + invention with ZERO OLD modules at runtime; DCP build byte-identical; lawcheck + tests green.
+
+> **OUTSTANDING (flagged, not done):** the lab "Subjects" audition tab (`tools/lab/subject_runner.py`
+> + its `tools/lab/lab_core.py` spawn) still imports the deleted OLD generator, so that tab will fail
+> until it is repointed to the DCP subject source or retired — a user-facing decision left for a
+> follow-up. Nothing on the compose/render pipeline depends on it. Minor: a handful of provenance
+> docstrings in the keep-modules and reference docs (`corpus/reference/subject_gestures.md`,
+> `gesture_design.md`, `gesture_extraction.md`) still name retired modules as history.
+
+> **Two premises the live code refuted (2026-08-19):**
+> 1. *Phase 4* — `theory/gestures*` is NOT gesture-vocabulary-only: it exports `GestureSeed`
+>    (defined in `gestures_seed_build.py`), imported by the LIVE surface engine
+>    (`surface/arioso_fill`, `surface/melody_fill`, `surface/surface_deploy`, `surface/surface_render`,
+>    `analysis/proof/prelude_pin`). **Ruling:** SPLIT — keep `GestureSeed`, cut only the head-gesture
+>    vocabulary (`load_head_gestures`, `gesture_seeds`, `data/subject_gestures/`, the `GESTURE_POOL_BIAS`
+>    plumbing).
+> 2. *Phase 5* — the OLD bucket is NOT dead once the DCP subject source is severed: the LIVE
+>    device-schedule/prelude engine (`composition_model/device_schedule_cells`, imported by
+>    `device_schedule_geometry/_model/_seat` and `prelude_arch`) draws cells from
+>    `spun_cell.{subject_cell_request, figure_cell_request, generate_subject_cell}`, and `spun_cell`
+>    pulls OLD `km_types` + `kopfmotiv.search_kopfmotiv` — the whole kopfmotiv engine. Deleting OLD
+>    breaks live composition. **Ruling:** REIMPLEMENT device-schedule cell generation on the
+>    counterpoint/DCP engine, THEN delete OLD. This is its own design session with its own ear-gate.
+>    It also unblocks Phase 4's vocab cut (whose users are those OLD modules) and Phase 6.
+>    Also on the OLD-delete path: `exordium_cell_parade` uses `cells.Cell`; and `exordium_writer_cli`,
+>    `tools/lab/subject_runner`, `tools/leap_sweep` still call OLD `generate.generate` (repoint to the
+>    DCP source or retire).
 
 **Goal.** The hand-authored, template-driven subject engine (`src/subject_generator/`'s
 kopfmotiv/cell/CP-SAT/gesture machinery) and its curated gesture vocabulary
@@ -150,19 +182,26 @@ modules are only deleted at the end). The severing is a prerequisite for *deleti
    briefs through the DCP source and against the OLD engine's renders as a reference; confirm the
    DCP source is at least as good before legacy goes. *(The old MODULES still exist — the DCP path
    imports them until Phase 2 — but nothing routes through the old engine as a subject source.)*
-2. **Sever DCP <-> OLD** *(the crux)* — relocate/extract/repoint the eight §2 edges so every
-   `subject_dcp_*` module imports nothing from the OLD bucket. Gate: the DCP library build stays
-   byte-identical (before/after baseline); the DCP tools pull in no OLD module.
-3. **Relocate `subject_writer*`** (MIDI/serialisation infra, ~1.3k LOC, ~10 external importers in
-   `exordium/`, `chromatic/`, `realizer/`, `driver_*`) to **`src/midi/`**; repoint importers.
-   Gate: renders unchanged.
-4. **Cut `subject_gestures`** — delete `data/subject_gestures/`, `theory/gestures*`, and the
-   `gesture_pool_bias` plumbing (reached only by OLD `generate` + `kopfmotiv_archetype`, plus a
-   few dormant references in `theory/sg_constants`, `composition_model/imitative`,
-   `corpus/pipeline/bridge`, `common/constants_form`). Well-isolated.
-5. **Delete the OLD bucket** (~10,200 LOC, 73 modules) + the old-core tests. Migrate the stray
-   external users of old internals first: `composition_model/device_schedule_cells`,
-   `realizer/spun_rosalia`, and `exordium/exordium_cell_parade` all import OLD `cells`/`spun_cell`.
+2. **[DONE 2026-08-19]** **Sever DCP <-> OLD** *(the crux)* — relocated/extracted/repointed the §2
+   edges (SEVEN live, not eight: edge 8's premise was stale — `answer_generator` imports no OLD) so
+   every `subject_dcp_*` module imports nothing from the OLD bucket. New keep-modules
+   `subject_dcp_{fixedvoice,harmony,stretto,rhythm_life,stretto_rank,statement_gate}`; OLD paths kept
+   as re-export shims until Phase 5. Gates GREEN: DCP build byte-identical; DCP tools import no OLD.
+3. **[DONE 2026-08-19]** **Relocate `subject_writer*`** (13 modules) to **`src/midi/`** (package
+   `midi`); repointed every importer (`exordium/`, `chromatic/`, `driver_*`, `subject_library`, the
+   DCP path). Gate GREEN: DCP build byte-identical, all importers clean. *(NOTE: `midi/subject_writer_cli`
+   still imports OLD `generate` — cut in Phase 5 with the OLD-tool repoint.)*
+4. **[RE-SCOPED — see the callout at the top]** **Cut the head-gesture VOCABULARY** — delete
+   `data/subject_gestures/`, the vocabulary loaders (`load_head_gestures`, `gesture_seeds`) and the
+   `GESTURE_POOL_BIAS` plumbing (`theory/sg_constants`, `composition_model/imitative`,
+   `corpus/pipeline/bridge`, `common/constants_form`). **KEEP `GestureSeed`** — the live surface engine
+   uses it. Entangled with Phase 5: the vocabulary's live users are the OLD modules Phase 5 removes.
+5. **[RE-SCOPED — its own design session + ear-gate]** **Reimplement device-schedule cell generation
+   on the counterpoint/DCP engine**, THEN delete the OLD bucket (73 modules) + the Phase-2 shims +
+   the old-core tests. The live migration surface: `composition_model/device_schedule_cells`
+   (`spun_cell` → `kopfmotiv`), `exordium/exordium_cell_parade` (`cells.Cell`), and the OLD
+   `generate.generate` callers `exordium/exordium_writer_cli`, `tools/lab/subject_runner`,
+   `tools/leap_sweep` (repoint to the DCP source or retire).
 6. **Docs sweep** — `_readme` files, CLAUDE.md, this doc's status -> done.
 
 ---
@@ -224,3 +263,13 @@ spun_cell; layer1_harmony; zones; codetta.
   versioned, beside `subject_geometry.yaml`, NOT the gitignored `output/` scratch. Unrelated to
   `data/mined/` (analysis grammar for composition, stays).
 - **`subject_writer*` relocation home — `src/midi/`** (operator ruling 2026-08-18).
+- **Phase 4 SPLIT, not wholesale delete** (operator ruling 2026-08-19). `theory/gestures.py` exports
+  `GestureSeed` (the live surface engine's contour type) alongside the retired head-gesture vocabulary.
+  Keep `GestureSeed`; cut only `load_head_gestures` / `gesture_seeds` / `data/subject_gestures/` and the
+  `GESTURE_POOL_BIAS` plumbing. The original "delete `theory/gestures*`" was refuted by the live import
+  graph.
+- **Phase 5 REIMPLEMENTS, does not merely delete** (operator ruling 2026-08-19). The OLD
+  `spun_cell` → `kopfmotiv` engine is not dead after the DCP subject source is severed — the live
+  device-schedule/prelude path (`device_schedule_cells`) still draws cells from it. Reimplement
+  device-schedule cell generation on the counterpoint/DCP engine (its own design session + ear-gate),
+  THEN delete OLD. This is the true unblocker for Phases 4 and 6.

@@ -71,24 +71,8 @@ line_span_soft_target: 13     # preferred max line span (diatonic steps)
 line_span_excess_penalty: 25  # cost per diatonic step beyond the target
 line_span_safety_ceiling: 16  # hard pair reject only past this (was 13)
 
-# Phase S S1 (v1_5 OD-A route c): bonus added to kopfmotiv candidates
-# instantiated from the head-gesture vocabulary
-# (data/subject_src/corpus/head_gestures.yaml); also the positional
-# promotion fraction in the shuffled pool. Kopfmotiv scores live in
-# [0, 1]; at 1.0 every surviving gesture outranks every v8 candidate;
-# 0 = gestures not even instantiated (byte-identical v8).
-# OPERATOR-RULED 0.5 (S1 audition verdict 2026-06-12): 0.25-0.75 all
-# "nice" and alike, 1.0 original arpeggios but tessitura too wide,
-# 0 acceptable but pitch-circling — the plateau's midpoint landed.
-# (Written with a decimal point: fractional values are meaningful.)
-gesture_pool_bias: 0.5
-
-# gesture_pool_bias is the soft score bonus a curated gesture seed gets on
-# admission to the kopfmotiv pool. Admission itself is NOT gated by affect
-# (the #0027 allow-list was removed, composer_gesture_steering.md 2.1): every
-# pool gesture is admitted, subject only to the hard e/f/g legality and the
-# D013 statement walk, and shaped by this bias. The enumerator's interest
-# gates judge enumerated candidates only.
+# (The head-gesture vocabulary bias `gesture_pool_bias` was retired with the kopfmotiv
+# engine -- retirement Phase 4, operator ruling 2026-08-19.)
 
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30

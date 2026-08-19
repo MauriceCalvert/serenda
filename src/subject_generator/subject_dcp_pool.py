@@ -105,7 +105,7 @@ def enumerate_sweep_skeletons(
     axis. Enumerated per mode: major and minor walk different progression
     graphs, so a "both" sweep enumerates each."""
     from subject_generator.subject_dcp_brief import build_search_brief
-    from subject_generator.layer1_harmony import enumerate_harmonic_skeletons
+    from subject_generator.subject_dcp_harmony import enumerate_harmonic_skeletons
     brief = build_search_brief(
         mode=mode, seed=0, length_bars=length_bars,
         metre=metre, harmonic_rhythm=harmonic_rhythm,

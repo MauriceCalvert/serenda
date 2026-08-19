@@ -12,7 +12,7 @@ from common.domain import GeneratedSubjectPair, SubjectZones
 from common.testing.dto_builders import a_brief
 from subject_generator.subject_dcp_certify import DcpCertification
 from subject_generator.subject_dcp_search import DcpSubjectResult, rank_results
-from subject_generator.subject_stretto import OffsetResult
+from subject_generator.subject_dcp_stretto import OffsetResult
 
 
 def _cert(*certified: int) -> DcpCertification:

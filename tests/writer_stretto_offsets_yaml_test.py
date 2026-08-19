@@ -9,8 +9,8 @@ from fractions import Fraction
 
 import yaml
 
-from subject_generator.subject_stretto import OffsetResult
-from subject_generator.subject_writer_yaml import _emit_stretto_offset_lines
+from subject_generator.subject_dcp_stretto import OffsetResult
+from midi.subject_writer_yaml import _emit_stretto_offset_lines
 
 
 def _load_like_library(header: str, lines: list[str]) -> list[tuple[Fraction, float]]:

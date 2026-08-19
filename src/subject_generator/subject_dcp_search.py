@@ -23,24 +23,25 @@ from dataclasses import dataclass
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from counterpoint.select import kopfmotiv_interest
-from subject_generator.countersubject_rhythm_life import (
+from subject_generator.subject_dcp_rhythm_life import (
     DOVETAIL_WEIGHT,
     RHYTHM_VARIETY_WEIGHT,
     count_rhythm_changes,
     dovetail_score,
 )
-from subject_generator.generate import (
+from subject_generator.subject_dcp_statement_gate import (
     MAX_LINE_SPAN_DIATONIC,
     statement_pair_faults,
 )
-from subject_generator.generate_stretto_rank import subject_stretto_richness
-from subject_generator.solver import FixedVoice
+from subject_generator.subject_dcp_stretto_rank import subject_stretto_richness
+from subject_generator.subject_dcp_fixedvoice import FixedVoice
 from subject_generator.subject_dcp_bridge import collect_pairs_via_solver
 from subject_generator.subject_dcp_certify import (
     DcpCertification,
     certify_pair_dcp,
 )
-from subject_generator.subject_stretto import OffsetResult, viable_stretto_offsets
+from subject_generator.subject_dcp_stretto import OffsetResult
+from subject_generator.subject_dcp_stretto_offsets import viable_stretto_offsets
 from theory.metre import build_onset_list
 
 _logger: logging.Logger = logging.getLogger(__name__)

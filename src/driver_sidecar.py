@@ -18,7 +18,7 @@ from humanisation.curve import ControlCurve, build_dynamic_curves
 from humanisation.engine import Humaniser, REAL_HUMANISER
 from humanisation.target import RenderTarget, VoiceCurves
 from exordium.exordium_writer import _Event
-from subject_generator.subject_writer import VOICE_VELOCITIES
+from midi.subject_writer import VOICE_VELOCITIES
 from driver_spans import _phrase_bounds
 
 

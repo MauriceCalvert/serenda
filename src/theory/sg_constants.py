@@ -199,27 +199,6 @@ LINE_SPAN_SOFT_TARGET:     int = tunable_int("line_span_soft_target")
 LINE_SPAN_EXCESS_PENALTY:  int = tunable_int("line_span_excess_penalty")
 LINE_SPAN_SAFETY_CEILING:  int = tunable_int("line_span_safety_ceiling")
 
-# Phase S S1 (v1_5 OD-A route c, wire-but-zeroed): score bonus added
-# to gesture-born kopfmotiv candidates. Kopfmotiv scores live in
-# [0, 1], so 1.0 puts every surviving gesture above every v8
-# candidate. At 0 the gesture path is not even instantiated -- the
-# generator (including its rng stream) is byte-identical v8.
-GESTURE_POOL_BIAS:        float = tunable_float("gesture_pool_bias")
-
-# The affect/mode congruence steer (composer_gesture_steering.md 2.3) was
-# REMOVED by the knob diet 2026-07-21: its weight defaulted to 0.0 and the
-# head-gesture vocabulary carries no mined mode habitat, so it multiplied 0.0
-# at any setting. Rebuild it against real mined-habitat data if that pool
-# arrives; git holds the reference implementation.
-
-# The kopfmotiv interest gates (no_repeat, tonic cap, characteristic leap
-# -- _passes_interest_filters) are memorability heuristics for the
-# MACHINE-ENUMERATED pool only; they never judge a curated gesture. A
-# gesture is admitted UNCONDITIONALLY (the #0027 affect allow-list was
-# removed, composer_gesture_steering.md 2.1) and shaped by GESTURE_POOL_BIAS;
-# the only hard constraints on a seed are e/f/g legality and the D013/R015
-# statement walk. The Phase S `gesture_gate_waivers` mechanism is retired.
-
 # Structural guard, not calibration: cartesian interval resolution per
 # gesture is capped here (current data peaks at 8 instantiations).
 KM_GESTURE_MAX_INSTANTIATIONS: int = 16

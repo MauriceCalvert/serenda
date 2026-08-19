@@ -241,7 +241,7 @@ python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --publish
 `.note`) AND **Chaz** (architectural read of the `.trace` + code). Iterate the
 generation/fix until both are clean — never present a piece either persona faults.
 
-**Deliver to `d:/downloads/<stem>/`** (where `<stem>` = `<genre>_<home_key>_<seed>`).
+**Deliver to `d:/downloads/serenda/<stem>/`** (where `<stem>` = `<genre>_<home_key>_<seed>`).
 The delivery channel IS this folder — **not** a chat attachment / `SendUserFile`.
 An audition is not "delivered" until the files are in that folder.
 
@@ -260,7 +260,7 @@ End-to-end (harpsichord example, seed 1000):
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
-D=d:/downloads/prelude_C_1000
+D=d:/downloads/serenda/prelude_C_1000
 python tools/compose.py --genre prelude --home-key C --seed 1000 --out "$D"          # .note .mid .human.mid .ly .pdf .trace
 python tools/reaper_render.py --mid "$D"/prelude_C_1000.human.mid \
     --consort harpsichord --allow-flat-dynamics --out "$D"/prelude_C_1000.flac      # .flac (+ .rpp to delete)
@@ -297,7 +297,7 @@ brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                 brief={"genre": GENRE, "home_key": KEY, "seed": SEED})
 if BARS is not None:
     brief = dataclasses.replace(brief, schedule_bars=BARS)
-out = Path(f"d:/downloads/{GENRE}_{KEY}_{SEED}/{GENRE}_{KEY}_{SEED}.brief")
+out = Path(f"d:/downloads/serenda/{GENRE}_{KEY}_{SEED}/{GENRE}_{KEY}_{SEED}.brief")
 dump_brief(brief, out)
 print("wrote", out)
 PY

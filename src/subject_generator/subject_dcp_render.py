@@ -20,7 +20,7 @@ from counterpoint.answer import generate_answer
 from counterpoint.pair_export import subject_zones
 
 from subject_generator.subject_dcp_brief import build_search_brief
-from subject_generator.subject_writer_midi import write_mid, write_note
+from midi.subject_writer_midi import write_mid, write_note
 
 _REQUIRED: tuple[str, ...] = (
     "seed", "home_key", "subject_degrees", "subject_durations",

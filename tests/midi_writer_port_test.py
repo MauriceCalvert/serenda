@@ -18,7 +18,7 @@ import pytest
 
 from common.testing.fakes import BufferMidiWriter
 from exordium.exordium_writer import REAL_MID_WRITER, _build_mid
-from subject_generator.subject_writer import _Event
+from midi.subject_writer import _Event
 
 _METRE: tuple[int, int] = (4, 4)
 _HOME_KEY: str = "C"

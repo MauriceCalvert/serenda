@@ -19,7 +19,7 @@ from checker.note_stream_reader import read_voices
 from common.note_event import note_decimal
 from common.testing.fakes import BufferNoteWriter
 from exordium.exordium_writer import NOTE_WRITER, RealNoteWriter
-from subject_generator.subject_writer import _Event
+from midi.subject_writer import _Event
 from theory.sg_constants import VALID_DURATIONS
 
 _METRE: tuple[int, int] = (4, 4)

@@ -3,15 +3,24 @@ of ``exordium_writer`` (M008 size); ``_build_cell_parade_events`` is re-imported
 so the CLI and tests resolve it unchanged. The scoring is a pure pass; each pair is
 rendered into a fresh event list and the caller extends the parade with it (byte-
 identical to the former in-place append)."""
+from __future__ import annotations
+
 import logging
 from fractions import Fraction
 from itertools import accumulate
+from typing import TYPE_CHECKING
 
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
 from common.note_event import NoteEvent as _Event
-from subject_generator.cells import Cell
-from subject_generator.subject_writer import _add_voice
+from midi.subject_writer import _add_voice
 from exordium.exordium_safe_octave import _find_safe_octave
+
+if TYPE_CHECKING:
+    # ``Cell`` (the OLD cell catalogue type) is used only in the annotations below, which
+    # ``from __future__ import annotations`` keeps as strings -- so this demo renderer no longer
+    # pulls the retired cell engine at runtime (retirement Phase 5). The parade is dormant: no
+    # live path produces the ``cell_tables`` it renders.
+    from subject_generator.cells import Cell
 
 logger: logging.Logger = logging.getLogger(__name__)
 

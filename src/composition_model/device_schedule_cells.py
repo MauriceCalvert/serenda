@@ -1,28 +1,24 @@
-"""Where a device-schedule piece's invariant cell comes from -- the two sources, dispatched.
+"""Where a device-schedule piece's invariant cell comes from -- the MINED cell vocabulary.
 
-Operator ruling 2026-08-04, RESCOPING the 2026-07-13 law: the subject generator is
-mandatory for SUBJECT material (the imitative path) only. A PRELUDE cell is a FIGURE --
-harmony-master, tiled -- and its canonical source is the slice's own mined cell
-vocabulary (`analysis.device.extract_cell_vocab`, promoted per slice as
-`data/grammars/device_schedule/<schedule_type>_cells.yaml`): each entry is a source
-movement's invariant cell, rhythm + contour, spin-capable by PROVENANCE (the source
-demonstrably tiled it). The generator lost that seat because at prelude speed it could
-emit only uniform [1/16]*n runs (`_running_patterns_at_speed`) -- ONE rhythm identity for
-every seed, which is what "every prelude sounds the same, despite rng" was. Measured on
-the re-mined slice (after the #0311 leading-rest fix): 20 drawable cells at 4/4 carrying
-FOURTEEN distinct rhythms, against the generator's one.
+A device-schedule cell is a FIGURE -- harmony-master, tiled -- and its source is the slice's
+own mined cell vocabulary (`analysis.device.extract_cell_vocab`, promoted per slice as
+`data/grammars/device_schedule/<schedule_type>_cells.yaml`): each entry is a source movement's
+invariant cell, rhythm + contour, spin-capable by PROVENANCE (the source demonstrably tiled it).
 
-The source is a per-genre property (`brief.cell_source`), not one global answer, because
-the ruling named the PRELUDE path and `device_schedule_model` is shared: `invention_schedule`
-runs the same model and its cell is a subject, so it keeps the generator. Repointing both
-would implement the ruling's generalisation rather than the ruling.
+The subject-generator cell source (a kopfmotiv figure) was RETIRED with its engine (retirement
+Phase 5, operator ruling 2026-08-19): at prelude speed it could emit only uniform [1/16]*n runs --
+ONE rhythm identity for every seed, "every prelude sounds the same, despite rng" -- and its
+head-engine successor could not reach the density a prelude needs. The mined pool is the only
+figure source with density AND rhythm variety AND provenance tiling; `prelude` and `prelude_arch`
+both draw from it. (Both device-schedule genres are figure genres now; the invention is a separate
+IMITATIVE Form that draws its subject from the DCP source, not from `draw_cell`.)
 
-Kept at DRAW time for both sources (the ruling's own terms): the SEATABILITY gate (the
-caller's *seats* callable, #0163) and the INTEREST gate. For the mined pool the interest
-gate is `no_repeat` alone -- the enumeration-tuned tonic-cap and characteristic-leap
-heuristics are NOT applied, because a mined cell is pre-judged by provenance exactly as
-#0027 ruled for curated gestures. A metre gate keeps out a cell whose statement does not
-divide the composing bar; tiling would truncate its identity every bar.
+Kept at DRAW time: the SEATABILITY gate (the caller's *seats* callable, #0163) and the INTEREST
+gate (`no_repeat`; a mined cell is pre-judged by provenance, so the enumeration-tuned tonic-cap
+and characteristic-leap heuristics are NOT applied). A metre gate keeps out a cell whose statement
+does not divide the composing bar; tiling would truncate its identity every bar. The draw ORDER is
+variety-first (`_variety_first`): an interesting cell (a leap or a rhythm change) before the bland
+scalar run, shuffled within so successive seeds draw different interesting cells.
 """
 from __future__ import annotations
 
@@ -35,42 +31,30 @@ import yaml
 
 from common.domain import GestureCell, ResolvedBrief
 from composition_model.device_schedule_geometry import GRAMMARS_DIR
-from subject_generator.spun_cell import (
-    SubjectCellRequest,
-    figure_cell_request,
-    generate_subject_cell,
-    subject_cell_request,
-)
 from theory.metre import bar_length
 
-# The two legal `cell_source` values; anything else is a genre-YAML typo, and a typo that
-# silently fell through to a default would be the identity defect all over again.
+# The one legal `cell_source`: the slice's own MINED cell vocabulary. The subject-generator
+# source was retired with its kopfmotiv engine (retirement Phase 5) -- both device-schedule
+# genres (`prelude`, `prelude_arch`) draw mined figures; anything else is a genre-YAML typo,
+# and a typo that silently fell through to a default would be the identity defect all over again.
 CELL_SOURCE_MINED: str = "mined"
-CELL_SOURCE_GENERATOR: str = "subject_generator"
 
-# The two legal `cell_kind` values -- WHICH invocation contract the generator is called
-# under. Separate from `cell_source` because both device-schedule genres draw from the
-# generator and need different contracts: the invention's cell is a SUBJECT (the fugal head
-# geometry), the prelude's is a FIGURE (sized by tiling, no leap required). The genre names
-# one; the contract builder states every parameter.
-CELL_KIND_SUBJECT: str = "subject"
+# `cell_kind` marks a device_schedule cell as a tiled FIGURE. The device_schedule seat reads it
+# (`device_schedule_seat`); it no longer selects a generator contract (that path is retired).
 CELL_KIND_FIGURE: str = "figure"
-_CELL_REQUEST_BUILDERS: dict[str, "Callable[[ResolvedBrief], SubjectCellRequest]"] = {
-    CELL_KIND_SUBJECT: subject_cell_request,
-    CELL_KIND_FIGURE: figure_cell_request,
-}
 
 # One parsed vocabulary per file per process (the same shape as the recipes cache).
 _VOCAB_CACHE: dict[Path, tuple[GestureCell, ...]] = {}
-# The density floor at the draw, in figure notes per composing bar. A cell's notes/bar is
-# note-count x statements-per-bar, and the mined pool at 4/4 runs 3 -> 32 (a gentle arpeggio to a
-# wall-to-wall toccata); a plain draw below ~16 is thinner than any Bach prelude. Bach's floor is
-# the boredom-dashboard p10, 15.69 notes/bar, rounded to the integer 16 -- the pool is integer-
-# valued at 4/4 and clusters {3,4,6,8} below against {16,32} above, so any line in (8,16] selects
-# the same six cells and 16 is the natural one. Ranks the draw (`_dense_first`); NEVER a filter --
-# as a hard gate a floor empties a legal metre exactly as the retired ">= 2 statements" rule did
-# at 3/8 (planner_authority.md S11.11).
-_DENSITY_FLOOR_NPB: int = 16
+# A salient LEAP at the draw: an interval a FIFTH or wider (>= 4 diatonic steps). Narrower
+# skips -- thirds and fourths -- read as broken-chord figuration, not a leap: the operator heard
+# the WTC 847 cell (which skips thirds and a fourth) as "running scalar 16ths without leaps",
+# against 846/850 whose sixths read AS leaps. A cell earns its place in the shuffled draw by
+# carrying such a leap OR a rhythm change; a cell with NEITHER is "bland by construction"
+# (operator ruling 2026-08-19) and sorts last. This replaces the density floor as the draw's
+# ranking key -- density-first always preferred the one densest cell, which was the uniform
+# scalar run, and lost the leap + rhythm variety the ear wants (superseding planner_authority.md
+# S11.11's density-first preference; the metre/interest/seat gates below are unchanged).
+_FIGURE_LEAP_STEPS: int = 4
 
 
 def _load_vocab(path: Path) -> tuple[GestureCell, ...]:
@@ -97,36 +81,27 @@ def _load_vocab(path: Path) -> tuple[GestureCell, ...]:
     return got
 
 
-def _notes_per_bar(cell: GestureCell, bl: Fraction) -> Fraction:
-    """How many figure notes this cell sounds per composing bar: its note count times its
-    statements per bar (`bl / span`). Ranks the draw (`_dense_first`); never a filter.
-
-    Read alongside `_fits_metre`, which guarantees the span divides the bar exactly for any cell
-    that REACHES the draw -- so for a drawable cell the statement count is an integer and this is a
-    note count times a whole number. It ranks the WHOLE vocabulary, before the metre gate, so a cell
-    that cannot tile this bar is ranked harmlessly among the rest and `_fits_metre` rejects it
-    either way -- ranking a rejected cell costs nothing."""
-    span: Fraction = sum(cell.durations, Fraction(0))
-    assert span > 0, f"cell {cell.intervals} has non-positive span {span}"
-    return len(cell.durations) * (bl / span)
+def _is_bland(cell: GestureCell) -> bool:
+    """The operator's 'bland by construction': a running figure with NO salient leap (nothing a
+    fifth or wider, `_FIGURE_LEAP_STEPS`) AND no rhythm variation (one duration throughout). A
+    leap or a rhythm change is what lifts a cell above the flat scalar run; a cell with neither is
+    demoted at the draw so a seed reaches for it only when every interesting cell fails a gate."""
+    has_leap: bool = any(abs(i) >= _FIGURE_LEAP_STEPS for i in cell.intervals)
+    has_rhythm_variety: bool = len(set(cell.durations)) > 1
+    return not (has_leap or has_rhythm_variety)
 
 
-def _dense_first(pool: list[GestureCell], bl: Fraction) -> list[GestureCell]:
-    """*pool* reordered so cells that CLEAR the density floor come first -- a preference, never a
-    filter, and it SUPERSEDES the rotating-first ranking it replaces (planner_authority.md S11.11).
+def _variety_first(pool: list[GestureCell]) -> list[GestureCell]:
+    """*pool* reordered so the INTERESTING cells (a leap or a rhythm change) come first and the
+    bland ones last -- a preference, never a filter (operator ruling 2026-08-19, superseding the
+    density-first ranking planner_authority.md S11.11).
 
-    A STABLE sort over an already-shuffled pool, which is the whole design: the seeded shuffle
-    still decides the order WITHIN each rank, so the draw stays deterministic (A005) and two
-    pieces on one seed still differ only where the seed differs. Every cell is still present and
-    still reachable, so none of the three gates below can be emptied by this -- which is why it
-    is a sort and not a fourth gate. A hard floor empties the pool wherever no cell clears it (as
-    the retired ">= 2 statements" rule does at 3/8), and a gate that can empty a legal metre is a
-    bug, not a tuning.
-
-    It ranks the WHOLE vocabulary, before the metre gate, so a cell that cannot tile this bar
-    sorts harmlessly among the below-floor cells -- `_fits_metre` rejects it either way, and
-    ranking a rejected cell costs nothing."""
-    return sorted(pool, key=lambda c: _notes_per_bar(c, bl) < _DENSITY_FLOOR_NPB)
+    A STABLE sort over the already-shuffled pool: the seeded shuffle still decides the order
+    WITHIN the interesting tier -- so successive seeds draw DIFFERENT interesting cells, the
+    cross-seed variety density-first lost by always preferring the one densest cell (the uniform
+    scalar run) -- and within the bland tier. Every cell stays present and reachable, so none of
+    the three gates below can be emptied by this: it is a sort, not a fourth gate."""
+    return sorted(pool, key=_is_bland)
 
 
 def _interesting(cell: GestureCell) -> bool:
@@ -166,31 +141,23 @@ def _contour_first(pool: list[GestureCell], target: str) -> list[GestureCell]:
 def _fits_metre(cell: GestureCell, bl: Fraction) -> bool:
     """The statement must divide the composing bar, so tiling states it whole.
 
-    **MEASURED CONSEQUENCE, recorded 2026-08-05, re-measured after #0311.** This gate was added on
-    reasoning, not measurement, and is not one of the two the 2026-08-04 ruling named. At 4/4 it
-    admits **23 of 46** mined cells; of those 23, **15 span a WHOLE BAR and 8 rotate**, and their
-    notes/bar runs 3 -> 32 (planner_authority.md S11.11a). A plain draw lands anywhere on that
-    spread, and below ~16 the piece is thinner than any Bach prelude -- seed 1000's span-1/2
-    `(-1, 2)` cell came out at 8.6 notes/bar against Bach's p10 of 15.69.
+    This gate was added on reasoning, not measurement, and is not one of the two the 2026-08-04
+    ruling named. A statement that does not divide the bar cannot tile it: it would be truncated at
+    every bar line, contradicting the metre. BWV 846 and 846a were once excluded here (mined span
+    7/8), and that exclusion was blamed on the gate -- but the gate is right and its INPUT was
+    wrong: the cell mine measured the statement from the first NOTE, not the bar line, so it dropped
+    the soprano's leading rest and emitted a 7/8 blob no metre can tile (#0311). With the mine
+    measuring from the bar line the figure reduces to its true six-note half-bar statement
+    (span 1/2, `(2, 3, -5, 2, 3)`), which tiles 4/4 twice and is now admitted -- the arpeggio the
+    variety-first draw needs.
 
-    **REPAIRED 2026-08-13 by the density floor in `_draw_mined_cell`** (operator ruling;
-    planner_authority.md S11.11): cells clearing 16 notes/bar are drawn first, the rest still
-    reachable. It SUPERSEDES the 2026-08-08 rotating-first ranking, which demoted exactly the
-    whole-bar dense figures the density goal needs (855/877/887 and the 923 toccata).
-
-    **The gate itself STAYS** -- a statement that does not divide the bar cannot tile it -- and the
-    repair is a PREFERENCE at the draw, never a second filter here. A hard floor EMPTIES the pool
-    wherever nothing clears it (as the retired ">= 2 statements" rule does at 3/8), and a gate that
-    can empty a legal metre is a bug, not a tuning. BWV 846 and 846a were once excluded here (mined
-    span 7/8), and that exclusion was blamed on the gate as "deliberate and costed" -- but the gate
-    is right and its INPUT was wrong: the cell mine measured the statement from the first NOTE, not
-    the bar line, so it dropped the soprano's leading rest and emitted a 7/8 blob no metre can tile
-    (#0311). With the mine measuring from the bar line the figure reduces to its true six-note
-    half-bar statement (span 1/2, `(2, 3, -5, 2, 3)`), which tiles 4/4 twice and is now admitted.
-
-    **The floor does not reduce verbatim-bar duplication**, which is a harmonic fact rather than a
-    cell one (campaign section 5.14). It buys density at the draw and does not touch the recurrence
-    half of "one figure, ninety-six times".
+    **The gate is a filter; the DRAW ORDER is a preference** (`_variety_first`, operator ruling
+    2026-08-19). The former density-floor ranking (planner_authority.md S11.11) preferred the one
+    densest cell, which at 4/4 was the uniform scalar run -- "bland by construction"; variety-first
+    replaces it so a leap or a rhythm change ranks a cell ahead of that run. A hard floor EMPTIES
+    the pool wherever nothing clears it (as the retired ">= 2 statements" rule does at 3/8), and a
+    gate that can empty a legal metre is a bug, not a tuning -- which is why ranking, not a floor,
+    carries the preference.
     """
     span: Fraction = sum(cell.durations, Fraction(0))
     return 0 < span <= bl and (bl / span).denominator == 1
@@ -203,26 +170,17 @@ def draw_cell(
 ) -> GestureCell:
     """The piece's invariant cell, from the source its GENRE declares.
 
-    `prefer_contour` ("arpeggio"/"scalar") ranks a MINED draw by shape instead of density -- the
-    Form that wants a shape passes it (prelude_arch asks for "arpeggio"). None keeps the density
-    ranking, so the shipped device_schedule genres are unchanged. Ignored on the generator path,
-    whose contract is the request builder's.
+    `prefer_contour` ("arpeggio"/"scalar") ranks the draw by shape instead of by variety -- the
+    Form that wants a shape passes it (prelude_arch asks for "arpeggio"). None keeps the
+    variety-first ranking (interesting cells before bland, shuffled within), so the shipped
+    device_schedule genres draw a different interesting cell per seed.
 
-    An unknown `cell_source` or `cell_kind` throws naming the legal values: falling through
-    to a default is how one path silently kept a stale source through a rescope."""
-    assert brief.cell_source in (CELL_SOURCE_MINED, CELL_SOURCE_GENERATOR), (
-        f"genre {brief.genre!r}: cell_source={brief.cell_source!r} is not one of "
-        f"{CELL_SOURCE_MINED!r} (the slice's mined cell vocabulary) or "
-        f"{CELL_SOURCE_GENERATOR!r} (the kopfmotiv search). Fix the genre YAML.")
-    if brief.cell_source == CELL_SOURCE_GENERATOR:
-        assert brief.cell_kind in _CELL_REQUEST_BUILDERS, (
-            f"genre {brief.genre!r}: cell_kind={brief.cell_kind!r} is not one of "
-            f"{sorted(_CELL_REQUEST_BUILDERS)} -- {CELL_KIND_SUBJECT!r} is the fugal head "
-            f"contract, {CELL_KIND_FIGURE!r} the tiled motion-prelude figure. Fix the "
-            f"genre YAML.")
-        request: SubjectCellRequest = _CELL_REQUEST_BUILDERS[brief.cell_kind](brief)
-        return generate_subject_cell(
-            brief=brief, rng=rng, request=request, seats=seats)
+    An unknown `cell_source` throws naming the legal value: falling through to a default is how one
+    path silently kept a stale source through a rescope."""
+    assert brief.cell_source == CELL_SOURCE_MINED, (
+        f"genre {brief.genre!r}: cell_source={brief.cell_source!r} is not "
+        f"{CELL_SOURCE_MINED!r} (the slice's mined cell vocabulary) -- the subject-generator "
+        f"cell source was retired with the kopfmotiv engine. Fix the genre YAML.")
     return _draw_mined_cell(brief=brief, rng=rng, seats=seats, prefer_contour=prefer_contour)
 
 
@@ -241,10 +199,11 @@ def _draw_mined_cell(
     rng.shuffle(pool)
     bl: Fraction = bar_length(metre=brief.metre)
     # RANK the shuffled pool: by CONTOUR when the caller asks for a shape (prelude_arch wants an
-    # arpeggio, and the density floor would otherwise bury 846's calm broken chord under the dense
-    # cells), else DENSE FIRST -- the shipped device_schedule default (operator ruling 2026-08-13;
-    # planner_authority.md S11.11), a preference never a filter, byte-unchanged here.
-    pool = _contour_first(pool, prefer_contour) if prefer_contour is not None else _dense_first(pool, bl)
+    # arpeggio), else VARIETY FIRST -- interesting cells (a leap or a rhythm change) before the
+    # bland scalar run, shuffled within so successive seeds draw different interesting cells
+    # (operator ruling 2026-08-19, superseding the density-first default). A preference, never a
+    # filter.
+    pool = _contour_first(pool, prefer_contour) if prefer_contour is not None else _variety_first(pool)
     unfit = dull = unseated = 0
     for cell in pool:
         if not _fits_metre(cell, bl):
