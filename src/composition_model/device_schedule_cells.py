@@ -1,9 +1,13 @@
 """Where a device-schedule piece's invariant cell comes from -- the MINED cell vocabulary.
 
-A device-schedule cell is a FIGURE -- harmony-master, tiled -- and its source is the slice's
-own mined cell vocabulary (`analysis.device.extract_cell_vocab`, promoted per slice as
-`data/grammars/device_schedule/<schedule_type>_cells.yaml`): each entry is a source movement's
+A device-schedule cell is a FIGURE -- harmony-master, tiled -- drawn from a mined cell vocabulary
+(`data/grammars/device_schedule/<schedule_type>_cells.yaml`): each entry is a source movement's
 invariant cell, rhythm + contour, spin-capable by PROVENANCE (the source demonstrably tiled it).
+`motion_preludes_cells.yaml` is mined CORPUS-WIDE -- every canonical movement's invariant cell,
+filtered to the running figures fit to tile a prelude (`extract_cell_vocab.is_prelude_suitable`),
+built by `tools/corpus/build_prelude_cells.py` (operator ruling 2026-08-19: the ~20 motion-prelude
+movements alone gave only 4 cells, so two seeds routinely drew the SAME figure and sounded
+identical). Other slices (`preludes`) keep the per-slice phase-12 mine.
 
 The subject-generator cell source (a kopfmotiv figure) was RETIRED with its engine (retirement
 Phase 5, operator ruling 2026-08-19): at prelude speed it could emit only uniform [1/16]*n runs --
@@ -61,9 +65,9 @@ def _load_vocab(path: Path) -> tuple[GestureCell, ...]:
     if path in _VOCAB_CACHE:
         return _VOCAB_CACHE[path]
     assert path.exists(), (
-        f"no cell vocabulary at {path}. Mine the slice (tools/analyse.cmd emits "
-        f"data/mined/<slice>/cell_vocabulary.yaml, phase 12) and promote it beside the "
-        f"slice's schedule grammar.")
+        f"no cell vocabulary at {path}. For motion_preludes, rebuild it with "
+        f"tools/corpus/build_prelude_cells.py (corpus-wide); other slices come from the phase-12 "
+        f"mine (tools/analyse.cmd emits data/mined/<slice>/cell_vocabulary.yaml) promoted here.")
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(data, dict) and isinstance(data.get("cells"), list) and data["cells"], (
         f"{path} must be a mapping with a non-empty `cells:` list; got "

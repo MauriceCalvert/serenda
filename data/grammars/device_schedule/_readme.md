@@ -131,8 +131,12 @@ alone, the one field that separates repertoires. Requires a non-empty `figures:`
 
 The invariant-cell pool a `cell_source: mined` genre draws its figure from (`device_schedule_cells.py`;
 the prelude path — an invention keeps the subject generator). Mined by
-`analysis/device/extract_cell_vocab.py`, promoted per slice. `_load_vocab` requires a mapping with
-a **non-empty `cells:` list**.
+`analysis/device/extract_cell_vocab.py`, promoted per slice — **except `motion_preludes_cells.yaml`**,
+which is built CORPUS-WIDE from the whole `canonical.db` by `tools/corpus/build_prelude_cells.py`
+(every movement's invariant cell, filtered to prelude-suitable running figures via
+`is_prelude_suitable`), so its pool is not the motion-prelude slice's four cells but ~26 figures
+drawn from across the corpus (operator ruling 2026-08-19: four cells made two seeds draw the same
+figure). `_load_vocab` requires a mapping with a **non-empty `cells:` list**.
 
 ### Each `cells[]` entry — keys the loader reads
 - `intervals` — list of ints, the cell's diatonic contour (consecutive step sizes).
