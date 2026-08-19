@@ -25,14 +25,17 @@ schedule_type:       motion_preludes
 # prolongation (same->same 0.184) on this genre deliberately -- the alternative, re-voicing a held
 # chord in the figure, was set aside. Every genre that omits this keeps the mined default of 2.
 body_max_root_run:   1
-# A motion prelude states a SUBJECT and develops it (built like an invention), not a tiled
-# figure (prelude_subject_spine.md). Its cell is the subject generator's kopfmotiv -- subject
-# only, no CS or fugal constraints -- with the affect's rhythmic character, not a mined figure.
-cell_source:         subject_generator
-# ...and it is asked for a FIGURE, not a fugal head: the statement must divide the bar (so
-# tiling states it whole, as `_fits_metre` requires of a mined cell) and it is NOT required
-# to leap -- BWV 863's mined figure of this very slice spans no interval wider than a third.
-# `subject` (the default) is the invention's contract; the two genres share the generator.
+# The invariant cell is a tiled FIGURE, drawn from this slice's own MINED cell vocabulary
+# (`motion_preludes_cells.yaml`) -- the same source `prelude_arch` uses. The retired subject
+# generator (kopfmotiv) could only serve this seat as uniform [1/16]*n runs, ONE rhythm
+# identity for every seed ("every prelude sounds the same"); its head-engine successor cannot
+# reach the density floor a prelude needs (tiling head rhythms cap at ~8 notes/bar vs the
+# ~16-note floor). The mined pool is the only figure source that carries density AND rhythm
+# variety AND provenance tiling, so the generator figure path is retired here (Phase 5 ruling
+# 2026-08-19). Density-first ranking + the metre/interest/seat gates decide the draw.
+cell_source:         mined
+# The seat logic still reads `cell_kind` (device_schedule_seat gates the figure seat on it),
+# so it stays FIGURE even though `cell_source: mined` no longer routes through a request builder.
 cell_kind:           figure
 realizer:            vm
 # Continuous flow (law D017), stated EXPLICITLY. It used to be inferred: the
