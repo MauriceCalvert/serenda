@@ -67,7 +67,9 @@ from common.constants_prelude import (
     HEAD_BARS as _HEAD_BARS,
     MIN_SPIN_BARS as _MIN_SPIN_BARS,
     SPIN_SWAP_BARS as _SPIN_SWAP_BARS,
+    STATIONS_GATHER as _GATHER_HARMONY,
     STATIONS_HEAD as _HEAD_CELL,
+    STATIONS_PEDAL as _PEDAL_HARMONY,
     STATIONS_SPIN as _SPIN_STATIONS,
     TONIC_PEDAL_BARS as _PEDAL_BARS,
 )
@@ -145,16 +147,24 @@ def _spun_span(
 
 
 def _pedal_span(
-    *, start_bar: int, bars: int, key: str, degree: int,
+    *, start_bar: int, bars: int, key: str, pedal_degree: int, harmony: tuple[int, ...],
 ) -> FigurationSpec:
-    """A pedal-arrival span: the figure arpeggiates over a HELD pedal on *degree* (5 = the
-    GATHER dominant pedal, 1 = the PEDAL tonic close). The bass stops walking -- the
-    textural contrast that makes the arch arrive -- and the VM gives the upper voice
-    `F.arpeggio` for every bar of it (`realize_plan.vm_figure_bars`)."""
+    """A pedal-arrival span: the bass HOLDS *pedal_degree* (5 = the GATHER dominant pedal, 1 = the
+    PEDAL tonic close) while the upper voice arpeggiates a CHANGING *harmony* tiled over it. The bass
+    stops walking -- the textural contrast that makes the arch arrive -- and the VM gives the upper
+    voice `F.arpeggio` for every bar (`realize_plan.vm_figure_bars`).
+
+    The harmony MOVES bar to bar (the pedal-point idiom: the dominant pedal arpeggiates the dominant
+    triad I(6/4)->iii->V so its peaks ascend G-B-D, the tonic pedal is the plagal I->IV), so the held
+    bars do not read as one static block and their arpeggio peaks do not fixate on one top note
+    (operator ear 2026-08-19). Every chord keeps *pedal_degree* a chord tone, so the held bass is
+    consonant and the harmony checker is clean; the bass pitch is the pedal, decoupled from the
+    changing chord roots (`realize_span` seats it once from `pedal_degree`, the upper arpeggio from
+    each bar's own slot)."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
-        progression=(degree,) * bars, figure_family=_PEDAL_FAMILY,
-        lead_role="soprano", pedal_degree=degree,
+        progression=_tiled(harmony, bars), figure_family=_PEDAL_FAMILY,
+        lead_role="soprano", pedal_degree=pedal_degree,
     )
 
 
@@ -177,7 +187,9 @@ def _phase_spans(*, home_key: str, body_end: int) -> list[tuple[str, FigurationS
     explicitly permitted (the circle-of-fifths minuet is on the ear-approved list). **The
     fifths do not leak outside SPIN**: the HEAD tiles `STATIONS_HEAD` (I-ii-V-I -- a tonic
     prolongation is a structural anchor, and prolongation is first-class in the corpus at
-    0.147), and GATHER and PEDAL are single held degrees.
+    0.147), and GATHER and PEDAL hold a single PEDAL degree in the bass while the upper voice
+    arpeggiates the pedal-point idiom above it (`STATIONS_GATHER` I(6/4)-iii-V, peaks ascending
+    G-B-D; `STATIONS_PEDAL` I-IV) -- a fixed bass, not a walking fifths cursor.
 
     **The spin is deliberately NOT phrased** (campaign step 3b), and the reason is the arch's
     own form rather than a limitation of the phrase plan. It was wired to `plan_phrased_body`
@@ -215,10 +227,12 @@ def _phase_spans(*, home_key: str, body_end: int) -> list[tuple[str, FigurationS
         bar += seg
         pos += seg
     spans.append(("GATHER", _pedal_span(
-        start_bar=bar, bars=_GATHER_BARS, key=home_key, degree=_DOMINANT_DEGREE)))
+        start_bar=bar, bars=_GATHER_BARS, key=home_key,
+        pedal_degree=_DOMINANT_DEGREE, harmony=_GATHER_HARMONY)))
     bar += _GATHER_BARS
     spans.append(("PEDAL", _pedal_span(
-        start_bar=bar, bars=_PEDAL_BARS, key=home_key, degree=_TONIC_DEGREE)))
+        start_bar=bar, bars=_PEDAL_BARS, key=home_key,
+        pedal_degree=_TONIC_DEGREE, harmony=_PEDAL_HARMONY)))
     bar += _PEDAL_BARS
     assert bar == body_end + 1, (
         f"prelude arch: phases covered to bar {bar - 1}, expected {body_end}"

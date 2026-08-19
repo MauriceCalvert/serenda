@@ -20,6 +20,8 @@ from common.constants_prelude import (
     DOMINANT_PEDAL_BARS,
     HEAD_BARS,
     MIN_SPIN_BARS,
+    STATIONS_GATHER,
+    STATIONS_PEDAL,
     STATIONS_SPIN,
     TONIC_PEDAL_BARS,
 )
@@ -127,15 +129,24 @@ class CheckTheSpinWalksDescendingFifths:
             STATIONS_SPIN[i % len(STATIONS_SPIN)] for i in range(len(joined)))
 
     def check_the_fifths_do_NOT_leak_outside_SPIN(self) -> None:
-        """The campaign killed an UNDECLARED circle that took a fifth on every barline. This
-        one is a DECLARED device confined to one phase: the HEAD is a prolongation and both
-        pedals are a single held degree."""
+        """The campaign killed an UNDECLARED circle that took a fifth on every barline. The
+        descending-fifths circle is a DECLARED device confined to ONE phase: the HEAD is a
+        prolongation, and the pedals hold a single degree in the BASS while the upper voice
+        arpeggiates their own declared cadential idiom -- not the fifths circle."""
         head = next(fg for name, fg in _phases() if name == "HEAD")
         assert 1 in head.progression, "the HEAD prolongs the tonic, it does not spin fifths"
-        for name in ("GATHER", "PEDAL"):
+        idiom = {"GATHER": STATIONS_GATHER, "PEDAL": STATIONS_PEDAL}
+        for name, pattern in idiom.items():
             fg = next(f for n, f in _phases() if n == name)
-            assert len(set(fg.progression)) == 1, (
-                f"{name} is a HELD pedal -- one degree for its whole span")
+            assert fg.pedal_degree is not None, f"{name} holds a single pedal degree in the bass"
+            # the upper harmony is the pedal-point idiom tiled -- an alternation of at most two
+            # neighbouring degrees, never the 5-degree descending-fifths circle
+            assert fg.progression == tuple(
+                pattern[i % len(pattern)] for i in range(fg.bars)), (
+                f"{name} must arpeggiate its declared idiom {pattern}, tiled")
+            assert set(fg.progression) <= set(pattern), name
+            assert set(fg.progression) != set(STATIONS_SPIN), (
+                f"{name} must NOT spin the descending-fifths circle")
 
 
 class CheckThePedalPhasesArpeggiate:
@@ -156,6 +167,30 @@ class CheckThePedalPhasesArpeggiate:
         pedal = next(f for n, f in _phases() if n == "PEDAL")
         assert (gather.pedal_degree, gather.bars) == (5, DOMINANT_PEDAL_BARS)
         assert (pedal.pedal_degree, pedal.bars) == (1, TONIC_PEDAL_BARS)
+
+    def check_the_held_pedal_is_a_chord_tone_of_every_chord(self) -> None:
+        """The invariant that keeps the changing harmony CONSONANT over the held bass, and the
+        harmony checker clean: every chord the upper voice arpeggiates must contain the held pedal
+        degree. A dominant pedal's V and I(6/4) both contain the 5th; a tonic pedal's I and IV(6/4)
+        both contain the tonic. FALSIFIABLE: a V over the tonic pedal (no tonic in G-B-D) would fail."""
+        def triad(root: int) -> set[int]:
+            return {(root - 1 + k) % 7 + 1 for k in (0, 2, 4)}    # 1-based diatonic triad degrees
+        for name in ("GATHER", "PEDAL"):
+            fg = next(f for n, f in _phases() if n == name)
+            for degree in fg.progression:
+                assert fg.pedal_degree in triad(degree), (
+                    f"{name}: pedal degree {fg.pedal_degree} is not a chord tone of the triad on "
+                    f"degree {degree} ({sorted(triad(degree))}) -- the held bass would be a dissonance")
+
+    def check_the_pedal_harmony_MOVES(self) -> None:
+        """The point of the change (operator ear 2026-08-19): the upper harmony changes bar to bar,
+        so a multi-bar pedal does not read as one static block. FALSIFIABLE against the retired
+        `(degree,)*bars` constant pedal progression."""
+        for name in ("GATHER", "PEDAL"):
+            fg = next(f for n, f in _phases() if n == name)
+            if fg.bars >= 2:
+                assert len(set(fg.progression)) >= 2, (
+                    f"{name} must change chord across its {fg.bars} bars, not hold one")
 
     def check_the_spun_phases_are_NOT_claimed_as_arpeggio(self) -> None:
         """FALSIFIABLE: the arpeggio claim would be vacuous if the VM gave every span

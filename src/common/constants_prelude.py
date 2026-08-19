@@ -20,6 +20,19 @@ MIN_SPIN_BARS: int = 4                       # the spin needs room to travel + c
 SPIN_SWAP_BARS: int = 3
 STATIONS_HEAD: tuple[int, ...] = (1, 2, 5, 1)        # HEAD progression: tonic prolongation I-ii-V-I
 STATIONS_SPIN: tuple[int, ...] = (4, 7, 3, 6, 2)     # SPIN/SWAP: descending fifths, tonic withheld
+# The CHANGING harmony the upper voice arpeggiates over a HELD pedal, so the pedal does not read as
+# one static block and its arpeggio peaks do not fixate on one top note (operator ear 2026-08-19).
+# Both are declared pedal-point devices (like the SPIN circle above), THREE-or-more chords so no top
+# note recurs across the span, and both keep the held pedal a CHORD TONE of every chord, so the pedal
+# stays consonant and the harmony checker is clean.
+#   * GATHER (over the held DOMINANT): the dominant triad ARPEGGIATED across the span -- I(6/4) ->
+#     iii -> V, whose per-bar arpeggio PEAKS spell G-B-D (the fifth of each chord), an ascending line
+#     that builds to V and resolves to the tonic pedal (V -> I). The pedal is the 5th of I, the 3rd
+#     of iii, the root of V.
+#   * PEDAL (over the held TONIC): the plagal neighbour -- the tonic I with its subdominant IV(6/4).
+#     Starts on I, so the dominant pedal's V resolves INTO it (V -> I). Pedal = root of I, 5th of IV.
+STATIONS_GATHER: tuple[int, ...] = (1, 3, 5)         # dominant pedal: I(6/4)-iii-V, peaks G-B-D, ends on V
+STATIONS_PEDAL: tuple[int, ...] = (1, 4)             # tonic pedal:    I -> IV(6/4), starts on I
 
 # The shortest BODY the arch can cover: every phase at its floor. DERIVED, never authored --
 # `planner.formal_planner` reads it for this Form's minimum bar geometry, and a number typed

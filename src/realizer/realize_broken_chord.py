@@ -1,16 +1,35 @@
-"""The `broken_chord` runner primitive -- F.arpeggio (recipe_driven_realizer.md S5.1).
+"""The `broken_chord` runner primitive -- F.arpeggio over a held PEDAL (recipe_driven_realizer.md S5.1).
 
-ONE run: N chord tones swept MONOTONICALLY along the ladder (never turning around within the run,
-so `osc_mask` stays all-False and the run re-DETECTs as F.arpeggio, not F.osc_axis -- the confirmed
-0.58-recall leak, S2.3/P2). N and the note-value grain come from the mined recipe; the mined
-`contour` sets the run's sweep DIRECTION (arch/up -> ascending, down -> descending).
+Reached ONLY for `pedal`-family spans (`realize_plan.vm_figure_bars`): both prelude_arch and the
+device schedule route the held pedal to F.arpeggio and every other span to state_subject, so every
+call here is a figure over a held bass. The figure therefore RICHENS the held-pedal case directly
+(operator ear, 2026-08-19):
 
-Successive runs in a bar CASCADE: each starts a rung higher than the last (an octave-bounded rise,
-the S5.1 octave-reset via a bar-global note index), so the bar climbs instead of restating one
-figure -- momentum, not a study (operator ear 2026-07-16). The gather's FINAL bar is the `cadence_arch`:
-it climbs to the summit then descends chord-tones to the chord base over the last beat, funnelling the
-run DOWN into the low cadence register instead of being cut off at its apex (the seam fix, operator/Bob
-2026-07-16). Every pitch is an EXPLICIT ladder position (L025); onsets go through the bar budget (R016).
+  * ROOT INCLUDED -- the ladder is built `include_root=True`. Over a held pedal the bass sustains the
+    root once, so the figure states it too: the corpus upper voice sounds the root in 99% of pedal
+    regions, interval 0 the single most-played tone at 21% (`pedal_analysis`). A triad thus sweeps
+    root/3rd/5th, not the bare 3rd/5th that read as a thin oscillation; a seventh keeps 3rd/5th/7th
+    (its root would wrap to a second and stop being a leap run -- chord_ladder_pos).
+  * ARCH, not a period-`span_rungs` SAWTOOTH -- the bar fills with a compass-bounded triangle (climb
+    to the summit, descend), so a WIDE bar is ONE traveling gesture, not a short cell looped. The old
+    monotonic sweep reset every `span_rungs` notes, so a 9/8 bar looped the 4-note 3rd/5th/octave cell
+    ~4x (`literal_repeat` -- why 9/8 was retired from prelude_arch). The arch's period is `2*span_rungs
+    - 2` (8 on a root-inclusive triad), which no engraveable bar reaches 3 copies of. The mined
+    `F.arpeggio` contour is 62% ARCH, so this realises the figure's own dominant shape; the
+    monotonic-only realizer mapped `arch` to `up` and never turned around within the bar.
+
+The arch stays osc-clean (re-DETECTs `F.arpeggio`, not `F.osc_axis`): it SKIPS one rung at each turn,
+so no pitch recurs two positions back (`assert_run_realizes` / `_assert_broken_chord`) -- the same
+trick `cadence_arch` uses at its single turn. Adjacent rungs are a third-or-wider apart (chord-tone
+leaps, R015/PIECE_LEAP_MIN). The arch's LEADING direction ALTERNATES by bar parity (even climbs
+first, odd descends first), so consecutive held bars of one chord are different streams. The arch is
+also non-looping within a bar: its period is `2*span_rungs - 2` (8 on a triad), which no engraveable
+bar reaches 3 copies of (24+ notes needed; the widest 9/8 bar is 18). Every pitch is an EXPLICIT
+ladder position (L025); onsets go through the bar budget (R016).
+
+The gather's FINAL bar is the `cadence_arch`: it climbs to the summit then descends chord-tones to
+the chord base over the last beat, funnelling the run DOWN into the low cadence register (the seam
+fix, operator/Bob 2026-07-16).
 """
 from __future__ import annotations
 
@@ -19,101 +38,144 @@ from fractions import Fraction
 from common.domain import HarmonicSlot
 from realizer.realize_context import RawNote, RealizeCtx
 from realizer.realize_ladder import chord_tone_midi, chord_tone_pos, degree_of_pos, rungs_per_octave
-from realizer.realize_resolve import FINEST_DENOM, resolve_contour, resolve_currency, resolve_run_len
+from realizer.realize_resolve import FINEST_DENOM, resolve_currency, resolve_run_len
+from theory.metre import bar_length
 
-# The rising arpeggio spans this many OCTAVES before resetting (S5.1). It is a bar-CONTINUOUS
-# climb indexed by the bar-global note counter, so consecutive notes differ by one rung and
-# two-apart notes differ by two (mod the span, never 0) -- osc-clean by construction, across
-# run and grain boundaries. > 1 octave so the bar CLIMBS rather than restating a figure.
-#
-# EXPRESSED IN OCTAVES, not rungs, since T6. It was `_ARPEGGIO_SPAN_RUNGS = 6`, which meant
-# two octaves in the OLD ladder's units (6 rungs / 3 rungs-per-octave) -- its own comment said
-# "~2 octaves". D4 made the ladder's rungs-per-octave VARY (2 on a triad, 3 on a seventh) and
-# left the 6, so on a triad the same count climbed 3 octaves and overshot the compass by a
-# full octave. The extent is the musical fact; the rung count is derived from the live
-# ladder's unit.
+# The pedal figure STATES the chord's root (chord_ladder_pos `include_root`): a held pedal's bass is
+# not a walking root the upper figure would double, and the corpus figure sounds the root (module doc).
+_PEDAL_INCLUDE_ROOT: bool = True
+
+# The arch spans this many OCTAVES of the CHORD's (root-inclusive) ladder before turning over. > 1
+# octave so the bar CLIMBS a real distance; bounded so the summit stays in the instrument compass
+# (`arpeggio_summit_offset` reserves exactly the top rung's reach, #0298). EXPRESSED IN OCTAVES, not
+# rungs (T6): a triad and a seventh tile the octave in a different number of rungs (D4), so the rung
+# count is derived per chord from the live ladder's unit.
 _ARPEGGIO_SPAN_OCTAVES: int = 2
 
 
+def _span_rungs(slot: HarmonicSlot, include_root: bool) -> int:
+    """The arch's rung amplitude for this chord: `_ARPEGGIO_SPAN_OCTAVES` octaves of the ladder. A
+    root-inclusive triad tiles 3 rungs/octave -> 6; a seventh (root excluded) 3 -> 6, so the summit
+    reach is unchanged from the pre-root-inclusion seat (#0298)."""
+    return _ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=slot, include_root=include_root)
+
+
 def arpeggio_summit_offset(*, slot: HarmonicSlot) -> int:
-    """The diatonic-position REACH of the arpeggio's top rung above its base -- the born-in-compass
-    headroom the figure seat must reserve so the whole cascade (and the ``cadence_arch`` funnel,
-    which deliberately climbs to that summit every gather-close) is born in the instrument compass.
+    """The diatonic-position REACH of the arch's top rung above its base -- the born-in-compass
+    headroom the figure seat must reserve so the whole arch (and the ``cadence_arch`` funnel, which
+    climbs to that summit every gather-close) is born in the instrument compass.
 
-    It is NOT a constant: the cascade climbs ``_ARPEGGIO_SPAN_OCTAVES`` octaves of the CHORD's ladder,
-    and a triad and a seventh tile the octave in a different number of rungs (D4). On a 6-rung ladder
-    the summit is rung 5, whose diatonic offset is 13 -- one MORE than the fixed ``_MAX_OFFSET = 12``
-    the seat used to reserve, so the seat sat the arch one diatonic step below where its summit needed
-    room and the summit overshot the right-hand ceiling (#0298 / #0018 born-in-compass crash). Deriving
-    the reservation from the live ladder makes the seat reserve exactly what the render will reach, so
-    the summit re-octaves DOWN at source rather than the pitch being clamped (L003/L025/D008)."""
-    span_rungs: int = _ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=slot)
-    return chord_tone_pos(base_pos=0, rung=span_rungs - 1, slot=slot)
+    It is NOT a constant: the arch climbs ``_ARPEGGIO_SPAN_OCTAVES`` octaves of the CHORD's ladder,
+    and a triad and a seventh tile the octave in a different number of rungs (D4). Deriving the
+    reservation from the live ladder makes the seat reserve exactly what the render will reach, so the
+    summit re-octaves DOWN at source rather than the pitch being clamped (#0298, L003/L025/D008).
+    Root-inclusion leaves this unchanged: the extra rungs sit BELOW the summit, whose octave reach is
+    the same (triad 11, seventh 13). Both the regular arch and the (also root-inclusive) cadence funnel
+    climb to this same summit, so one reservation covers both."""
+    return chord_tone_pos(
+        base_pos=0, rung=_span_rungs(slot, _PEDAL_INCLUDE_ROOT) - 1, slot=slot,
+        include_root=_PEDAL_INCLUDE_ROOT)
 
 
-def _note(ctx: RealizeCtx, onset: Fraction, duration: Fraction, rung: int) -> RawNote:
+def _arch_rung(index: int, top: int, lead_down: bool) -> int:
+    """A turn-SKIPPING triangle over rungs [0, top], sampled at bar-global note `index`.
+
+    Climbs 0..top, then repeats the unit ``[top-2, top-3, ..., 0, 2, 3, ..., top]`` (period
+    ``2*top - 2``): it SKIPS one rung at each turn (top-1 at the peak, 1 at the trough), so no rung
+    recurs two positions back -- the run re-DETECTs as F.arpeggio, not F.osc_axis (the exact osc_mask
+    the ``broken_chord`` contract forbids). Every adjacent step is one ladder rung = a chord-tone
+    third-or-wider (a LEAP run). ``lead_down`` reflects the triangle (start at the summit, descend
+    first) -- the per-bar variety that keeps two held bars of one chord from being the same stream."""
+    assert top >= 3, (
+        f"pedal arch needs a ladder of >= 4 rungs to turn over with a skip at each end "
+        f"(peak, trough, and a rung to skip at both); this chord's ladder tops out at rung {top}")
+    if index <= top:                      # the opening climb to the first summit
+        base = index
+    else:
+        period = 2 * top - 2
+        m = (index - (top + 1)) % period
+        base = (top - 2 - m) if m <= top - 2 else (2 + m - (top - 1))
+    return (top - base) if lead_down else base
+
+
+def _note(ctx: RealizeCtx, onset: Fraction, duration: Fraction, rung: int,
+          include_root: bool) -> RawNote:
     # The MIDI is snapped to the chord's actual pitch class (#0294): an altered chord tone sounds
-    # its real pitch, not the frame key's diatonic one. A no-op on a diatonic triad (byte-neutral).
+    # its real pitch. `include_root` on the regular arch (the pedal states the root); OFF on the
+    # cadence funnel -- a no-op snap on a diatonic triad either way.
     midi, pos = chord_tone_midi(
-        base_pos=ctx.fig_base_pos, rung=rung, slot=ctx.slot, pos_midi=ctx.roles.pos_midi)
+        base_pos=ctx.fig_base_pos, rung=rung, slot=ctx.slot, pos_midi=ctx.roles.pos_midi,
+        include_root=include_root)
     return (onset, duration, midi, degree_of_pos(pos=pos))
 
 
+def _bar_leads_down(ctx: RealizeCtx) -> bool:
+    """The arch's leading direction, ALTERNATING by absolute bar index: even bars climb first, odd
+    bars descend first. The arch SHAPE already realises the figure's 62%-arch mined contour; this is
+    a structural anti-repeat (like the octave reset it replaces), not a musical quantity -- it keeps
+    two held bars of the same chord from being the identical (pitch,duration) stream, which a mined
+    per-bar contour draw would leave them ~70% of the time (both climb-first). The musical facts (the
+    arch, its compass, its chord tones) stay corpus/ladder-derived; only which END it starts alternates."""
+    return int(ctx.bar_start / bar_length(metre=ctx.metre)) % 2 == 1  # lawcheck: L028 parity of a 0-based bar INDEX (onset/bar-length), a position count not a quantity
+
+
 def realize_broken_chord(ctx: RealizeCtx) -> list[RawNote]:
-    """Realize one F.arpeggio run at `ctx.bar_start`, truncated at `ctx.bar_end`."""
+    """Realize one F.arpeggio run at `ctx.bar_start`, truncated at `ctx.bar_end`, as one leg of the
+    bar's compass-bounded arch -- indexed by the bar-global note counter (`ctx.notes_before`) so
+    successive runs in the bar CONTINUE the same arch rather than restarting it."""
     n = resolve_run_len(ctx=ctx)
-    span_rungs = _ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=ctx.slot)
+    top = _span_rungs(ctx.slot, _PEDAL_INCLUDE_ROOT) - 1
     denom = resolve_currency(ctx=ctx)
-    descending = resolve_contour(ctx=ctx) == "down"
+    lead_down = _bar_leads_down(ctx)
     grain = Fraction(1, denom)
     out: list[RawNote] = []
     onset = ctx.bar_start
     for k in range(n):
         if onset >= ctx.bar_end:
             break
-        step = (ctx.notes_before + k) % span_rungs       # bar-continuous climbing sweep
-        rung = (span_rungs - 1 - step) if descending else step
-        out.append(_note(ctx, onset, min(grain, ctx.bar_end - onset), rung))
+        rung = _arch_rung(ctx.notes_before + k, top, lead_down)
+        out.append(_note(ctx, onset, min(grain, ctx.bar_end - onset), rung, _PEDAL_INCLUDE_ROOT))
         onset += grain
     return out
 
 
 def cadence_arch(ctx: RealizeCtx) -> list[RawNote]:
-    """The gather's FINAL bar: climb to the summit through the early beats, then descend chord-tones
-    to the chord base over the last beat, so the run funnels DOWN into the low cadence register (the
-    seam fix). Finest grain throughout (the drive into the close). osc-clean by construction (the
-    descent rungs never repeat a climb rung two positions back at this metre)."""
+    """The pedal span's FINAL bar: climb to the summit, then descend chord-tones to the LOW 3rd, so
+    the run funnels DOWN into the low cadence register (the seam fix). Finest grain throughout (the
+    drive into the close). osc-clean by construction (the descent starts two rungs below the summit,
+    so no descent rung repeats a climb rung two positions back).
+
+    ROOT-INCLUSIVE climb, but it LANDS on the low 3rd (rung 1), not the root (rung 0). Two facts pull
+    in opposite directions and this resolves both: (1) the climb must be root-INCLUSIVE, because a
+    root-excluded triad tiles only 2 rungs/octave -> a period-`span_rungs` climb of 4 that LOOPS in a
+    wide 9/8 bar (the retired-metre defect, in the funnel this time); root-inclusion makes it a period
+    of >= 6, which no engraveable bar reaches 3 copies of. (2) the LANDING must avoid the root, because
+    the funnel sits at the span SEAM where the held pedal moves to the next span's root -- landing on
+    the root would double the bass root an octave up and the next arch would start on the next root, so
+    both move in parallel octaves across the seam (the `parallel_perfect` a naive root-inclusive funnel
+    spawned). Landing on the 3rd leaves the seam to resolve by contrary motion. Root in the CLIMB is
+    safe: the cadence bar's bass is the held drone (oblique motion)."""
     grain = Fraction(1, FINEST_DENOM)
-    span_rungs = _ARPEGGIO_SPAN_OCTAVES * rungs_per_octave(slot=ctx.slot)
+    span_rungs = _span_rungs(ctx.slot, include_root=True)
     n_total = int((ctx.bar_end - ctx.bar_start) / grain)
-    assert span_rungs >= 3, (
-        f"cadence_arch needs a ladder of >= 3 rungs to turn over (summit, a skipped rung, "
-        f"and somewhere to land); this chord's ladder has {span_rungs}")
-    # THE FUNNEL ALWAYS REACHES THE BOTTOM (operator ruling, T6). The descent takes as many
-    # notes as it needs and the climb takes the rest of the bar; the LANDING is the invariant,
-    # the moment the run turns over may move and may differ by chord. The old code read
-    # `descent = n_total // metre[0]` -- the last BEAT -- which was how long the funnel
-    # happened to take on the root-anchored ladder, not what it was for.
-    #
-    # The descent walks `span_rungs - 3 ... 0`, i.e. it starts TWO rungs below the summit.
-    # One below would repeat the climb's second-to-last pitch two positions back and trip
-    # osc_mask -- the old ladder skipped a rung at the turn (summit 5 -> 3) and nothing said
-    # so. The turn MAY leap; only osc-cleanliness and the leap floor bind there.
-    descent = span_rungs - 2
+    assert span_rungs >= 4, (
+        f"cadence_arch needs a ladder of >= 4 rungs (climb, a skipped rung at the turn, and a "
+        f"descent to the low 3rd); this chord's root-inclusive ladder has {span_rungs}")
+    # THE FUNNEL ALWAYS REACHES THE BOTTOM (operator ruling, T6): it descends to the low 3rd (rung
+    # _LAND), one chord tone above the root -- the lowest tone that does not double the moving bass
+    # root at the seam. The descent walks `span_rungs-3 ... _LAND`, starting TWO rungs below the
+    # summit so the turn skips a rung (summit -> summit-2) and stays osc-clean.
+    _LAND = 1
+    descent = span_rungs - 2 - _LAND
     climb_len = n_total - descent
     assert climb_len >= 1, (
         f"a {n_total}-note bar cannot hold a {descent}-note descent and still climb")
-    # The climb must END on the summit, which the old code got by arithmetic accident: with
-    # 6 rungs and a 12-note climb, `11 % 6` happened to be 5. Nothing enforced it, and on a
-    # 4-rung ladder the same expression lands on rung 3 -- the descent's first rung -- and the
-    # arch collapses. Choosing the PHASE enforces it for every ladder and bar size. (Safe
-    # here and nowhere else: cadence_arch's climb is bar-local, not threaded off
-    # `notes_before`, so its phase is free.)
+    # The climb must END on the summit; choosing the PHASE enforces it for every ladder and bar size.
     phase = (span_rungs - climb_len) % span_rungs
     out: list[RawNote] = []
     onset = ctx.bar_start
     for k in range(n_total):
-        rung = (phase + k) % span_rungs if k < climb_len else (n_total - 1 - k)
-        out.append(_note(ctx, onset, grain, rung))
+        rung = (phase + k) % span_rungs if k < climb_len else ((span_rungs - 3) - (k - climb_len))
+        out.append(_note(ctx, onset, grain, rung, include_root=True))
         onset += grain
     return out
