@@ -24,7 +24,7 @@ def _interval_numbers(certified: tuple[int, ...]) -> list[int]:
 def _emit_inversion_shifts(*, lines: list[str], result: DcpSubjectResult) -> None:
     """Per CERTIFIED distance, the exchange shift (diatonic steps) a deployment
     layer transposes the CS by to realise that inversion -- the machine-readable
-    counterpart of `invertible_at` (subject_dcp_certify.exchange_shift; a whole
+    counterpart of `invertible_at` (counterpoint.certify.exchange_shift; a whole
     octave = 7 steps may be added freely to re-seat for register)."""
     _w = lines.append
     cert = result.certification

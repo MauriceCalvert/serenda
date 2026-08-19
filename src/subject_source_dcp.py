@@ -4,8 +4,11 @@
 `DcpSubjectSource` selects a subject/countersubject pair from the committed
 counterpoint-solver library
 (`data/counterpoint/subjects/<frame>/dcp_subjects.yaml`) by the brief's frame
-config (metre, subject length, harmonic rhythm) and mode, picks one by seed (or
-exactly the row a `brief.subject_stem` pins), and realises it to the brief's key.
+config (metre, subject length, harmonic rhythm) and mode, filters that pool to the
+brief's INTRICACY rung (a query over each row's stamped invertibility profile:
+ordinary any / rich {tenth & twelfth} / tour_de_force + a viable stretto), picks one
+by seed (or exactly the row a `brief.subject_stem` pins), and realises it to the
+brief's key.
 DCP subjects are key/mode-free -- the contour lives in the committed pitch
 levels, not the key -- so "realise to key" is a `home_key` relabel, nothing
 transposed.
@@ -21,11 +24,40 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import _ROOT
+from common.constants import (
+    _ROOT,
+    INTRICACY_LEVELS,
+    INTRICACY_ORDINARY,
+    INTRICACY_RICH,
+)
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from subject_generator.subject_dcp_frame import MANIFEST_NAME, frame_dirname
 
 LIBRARY_ROOT: Path = _ROOT / "data" / "counterpoint" / "subjects"
+
+# The tenth AND twelfth (interval numbers) -- the valuable, voice-generating
+# invertibilities a rich/tour-de-force draw requires. The octave (8) is a measured
+# capability, never a requirement (settled 2026-08-19).
+_RICH_DISTANCES: frozenset[int] = frozenset({10, 12})
+
+
+def _meets_intricacy(*, row: dict, level: str) -> bool:
+    """Does the committed *row* satisfy intricacy *level*? An ORDERED rung over the row's
+    stamped invertibility profile: `ordinary` admits any legal subject; `rich` requires
+    double counterpoint at the tenth AND twelfth; `tour_de_force` requires that AND a
+    viable stretto (the prize). The prize is thus a QUERY over the profile, not a stored
+    list (settled 2026-08-19), so the draw needs no re-sweep."""
+    assert level in INTRICACY_LEVELS, (
+        f"unknown intricacy level {level!r}; expected one of {list(INTRICACY_LEVELS)}"
+    )
+    if level == INTRICACY_ORDINARY:
+        return True
+    invertible: set[int] = {int(x) for x in (row.get("invertible_at") or [])}
+    if not _RICH_DISTANCES <= invertible:
+        return False
+    if level == INTRICACY_RICH:
+        return True
+    return bool(row.get("stretto_offsets"))   # tour_de_force: also a viable stretto
 
 
 def _select_row(
@@ -44,15 +76,24 @@ def _select_row(
         )
         return named[0]
     want_minor: bool = brief.mode == "minor"
-    pool: list[dict] = [
+    by_mode: list[dict] = [
         row for row in manifest.get("subjects", [])
         if str(row["home_key"]).endswith("m") == want_minor
     ]
-    assert pool, (
+    assert by_mode, (
         f"committed frame {frame_dir!r} has no {brief.mode} subject: re-sweep the "
         f"frame with a mode covering {brief.mode} and re-promote it."
     )
-    index: int = brief.seed % len(pool)  # lawcheck: L028 deterministic pool index (one row per frame/mode/seed), not a musical quantity
+    # The intricacy rung filters the mode pool to the chosen stratum of the invertibility
+    # profile BEFORE the seed-index -- the prize is a query over the committed rows, not a
+    # stored list (settled 2026-08-19). `ordinary` is the whole pool (byte-identical draw).
+    pool: list[dict] = [row for row in by_mode if _meets_intricacy(row=row, level=brief.intricacy)]
+    assert pool, (
+        f"committed frame {frame_dir!r} has no {brief.mode} subject at intricacy "
+        f"{brief.intricacy!r} ({len(by_mode)} exist at 'ordinary'): draw a lower rung "
+        f"(ordinary < rich < tour_de_force), or re-sweep/re-promote a frame that reaches it."
+    )
+    index: int = brief.seed % len(pool)  # lawcheck: L028 deterministic pool index (one row per frame/mode/intricacy/seed), not a musical quantity
     return pool[index]
 
 

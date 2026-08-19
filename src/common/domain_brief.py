@@ -9,6 +9,7 @@ from common.constants import (
     DEFAULT_TEMPO_BPM,
     GROUND_DEGREES,
     HUMANISATION_DEFAULT_INTENSITY,
+    INTRICACY_DEFAULT,
     LEAD_STRATEGY_DEFAULT,
 )
 from common.domain_canon import CanonLock
@@ -277,3 +278,14 @@ class ResolvedBrief:
     # the frame the brief resolves to, or the source throws. None = the normal
     # seed-indexed draw, so every existing brief is unaffected.
     subject_stem:           str | None = None
+    # The INTRICACY of the counterpoint this movement draws (settled 2026-08-19): an
+    # ORDERED rung over the DCP subject library's invertibility profile, so "sometimes"
+    # the movement is a tour-de-force and otherwise it is not. `ordinary` (default) draws
+    # from any legal subject; `rich` requires double counterpoint at the tenth AND twelfth
+    # (the valuable, voice-generating invertibilities); `tour_de_force` requires that AND a
+    # viable stretto (the prize). The OCTAVE is a measured capability, never a rung
+    # requirement. Read from the genre YAML `intricacy:` or the `--intricacy` CLI flag and
+    # consumed by DcpSubjectSource, which filters the seed-indexed draw to the chosen
+    # stratum. Default `ordinary`, so intricacy is OPT-IN and every existing brief is
+    # unaffected. Inert when a `subject_stem` pin names one exact row.
+    intricacy:              str = INTRICACY_DEFAULT

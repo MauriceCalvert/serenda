@@ -35,7 +35,7 @@ from counterpoint.duration_window import default_window
 from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
 from counterpoint.head import Head
 from counterpoint.head_pool import head_pool
-from counterpoint.library import LibraryEntry, fill_library
+from counterpoint.library import fill_library
 from theory.grid_harmony import (
     alterations_from_chord, dominant_triad_pcs, natural_scale_pcs, triad_pcs,
 )
@@ -168,12 +168,12 @@ def collect_pairs_via_solver(
     ranges, max_leap = _solver_ranges(brief=brief)
     heads: list[Head] = _fitting_heads(brief=brief, seed=seed, rng=rng)
     per_head_limit: int = max(1, per_mode_limit // len(heads))
-    entries: list[LibraryEntry] = []
+    pairs: list[GeneratedSubjectPair] = []
     for head in heads:
-        entries.extend(fill_library(
+        pairs.extend(fill_library(
             frame_for_mode=_frame_for_mode(
                 brief=brief, slots=slots, ranges=ranges, max_leap=max_leap, head=head,
             ),
             per_mode_limit=per_head_limit, rng=rng, modes=modes,
         ))
-    return [e.pair for e in entries], skeleton
+    return pairs, skeleton

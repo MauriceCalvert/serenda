@@ -48,6 +48,7 @@ from pathlib import Path
 
 
 from brief.vector_resolver import resolve_vectors
+from common.constants import INTRICACY_LEVELS
 from driver_scoring import GENRES_DIR
 from compose_brief_args import brief_dict_from_args
 from compose_render_args import add_render_publish_args
@@ -124,6 +125,14 @@ def _build_parser() -> argparse.ArgumentParser:
              "prize_C_4_250): DcpSubjectSource returns exactly that row instead of the "
              "seed-indexed draw. The stem must exist in the frame the brief resolves to. "
              "Inline only, like --home-key.",
+    )
+    parser.add_argument(
+        "--intricacy", choices=INTRICACY_LEVELS, default=None,
+        help="the intricacy RUNG the DCP subject draw filters to (ascending): "
+             "'ordinary' (default) draws any legal subject, 'rich' requires double "
+             "counterpoint at the tenth AND twelfth, 'tour_de_force' requires that AND a "
+             "viable stretto (the prize). Overrides the genre YAML `intricacy:`. Inert "
+             "beside --subject (a pin names one exact row).",
     )
     parser.add_argument(
         "--realizer", choices=("legacy", "vm"), default=None,

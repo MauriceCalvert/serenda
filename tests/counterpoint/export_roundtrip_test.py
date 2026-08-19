@@ -1,7 +1,7 @@
 # Degree convention: 1-based (tonic=1, leading tone=7)
 
 """The exported GeneratedSubjectPair faithfully encodes the solver's pitches, and the
-library fills stratified by invertibility mode (design S5/S7/S8).
+library fill stamps each pair's invertibility profile (design S5/S7/S8, S12).
 
 Faithfulness: realising the exported (degrees, pitch_levels, alteration) through the
 engine's own degrees_to_midi_with_octave (plus the alteration the engine applies
@@ -13,9 +13,7 @@ from fractions import Fraction
 
 from common.domain import Note
 from theory.harmony_scale import degrees_to_midi_with_octave
-from counterpoint.frame import (
-    INVERTIBILITY_MODES, MODE_OCTAVE, MODE_PLAIN, MODE_TRIPLE, SolveFrame,
-)
+from counterpoint.frame import MODE_OCTAVE, MODE_PLAIN, SolveFrame
 from counterpoint.library import fill_library
 from counterpoint.pair_export import to_generated_pair
 from counterpoint.solve import solve_one
@@ -82,17 +80,22 @@ def check_realised_export_is_detector_clean() -> None:
     assert not detector_hard_faults(notes, frame), "the realised exported pair is not clean"
 
 
-def check_library_fill_is_stratified_by_mode() -> None:
-    # A small per-mode budget: the claim under test is STRATIFICATION, not depth, and
-    # each fill solution is an optimisation solve over a corpus-rhythm draw, not a
-    # free enumeration step.
+def check_library_fill_stamps_a_consistent_profile() -> None:
+    """The fill returns pairs (no mode scalar, S12), each carrying its measured
+    invertibility profile stamped by pair_export, and dedupes identical content. A
+    small per-mode budget: the claim is the profile + dedup, not depth, and each fill
+    solution is an optimisation solve over a corpus-rhythm draw."""
     import random
-    entries = fill_library(frame_for_mode=_minor_frame, per_mode_limit=3,
-                           rng=random.Random(0))
-    assert entries, "the library fill produced nothing"
-    modes = {e.invertibility for e in entries}
-    assert modes <= set(INVERTIBILITY_MODES)
-    # the triple mode is the strongest; if any triple-invertible pair exists it is tagged
-    # triple, never a weaker mode (dedup keeps the strongest).
-    assert all(e.invertibility in INVERTIBILITY_MODES for e in entries)
-    assert MODE_PLAIN in modes or MODE_TRIPLE in modes
+    pairs = fill_library(frame_for_mode=_minor_frame, per_mode_limit=3,
+                         rng=random.Random(0))
+    assert pairs, "the library fill produced nothing"
+    seen: set[tuple] = set()
+    for p in pairs:
+        # The profile is a subset of the three interval numbers, internally consistent:
+        # every certified distance carries its exchange shift, and no more.
+        assert set(p.invertible_at) <= {8, 10, 12}, p.invertible_at
+        assert {d for d, _ in p.inversion_shifts} == set(p.invertible_at), p
+        key = (tuple(p.subject_degrees), tuple(p.subject_durations),
+               tuple(p.cs1_degrees), tuple(p.cs1_durations))
+        assert key not in seen, "fill_library must dedupe identical pair content"
+        seen.add(key)

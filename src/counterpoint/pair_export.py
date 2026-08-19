@@ -3,14 +3,22 @@
 """Convert a solved pair to the engine's GeneratedSubjectPair (design S5/S8).
 
 The library the compose path draws from is GeneratedSubjectPairs; this maps the solver's
-realised two-voice material onto that contract. The answer is computed by the copied
-transform for the pair's own output -- the answer CO-LEGALITY constraint (CS1 clean vs
-the answer as well as the subject) is a separate, still-unbuilt layer (design S5); until
-it lands the answer here is a derived line, not a co-constrained one.
+realised two-voice material onto that contract, and is where the pair's INVERTIBILITY
+PROFILE is measured and STAMPED (counterpoint.certify) -- the single source of truth
+(settled 2026-08-19). The DCP layer downstream READS `invertible_at` / `inversion_shifts`
+off the pair rather than re-certifying it; the profile is a property of the concrete
+pitches, so it is computed once, here, when the pair is finalised.
+
+The answer is computed by the copied transform for the pair's own output -- the answer
+CO-LEGALITY constraint (CS1 clean vs the answer as well as the subject) is a separate,
+still-unbuilt layer (design S5); until it lands the answer here is a derived line, not a
+co-constrained one.
 """
+import dataclasses
 
 from common.domain import GeneratedSubjectPair, SubjectZones
 from counterpoint.answer import generate_answer
+from counterpoint.certify import invertibility_profile
 from counterpoint.extract import SolvedPair, VoiceLine
 
 
@@ -39,7 +47,7 @@ def to_generated_pair(solved: SolvedPair, answer_type: str = "real") -> Generate
         subject_degrees=subj.degrees, subject_durations=subj.durations,
         answer_type=answer_type, opening_degree=opening_degree,
     )
-    return GeneratedSubjectPair(
+    pair: GeneratedSubjectPair = GeneratedSubjectPair(
         subject_degrees=subj.degrees, subject_durations=subj.durations,
         answer_degrees=answer_degrees, answer_durations=answer_durations, answer_type=answer_type,
         cs1_degrees=cs.degrees, cs1_durations=cs.durations,
@@ -53,4 +61,12 @@ def to_generated_pair(solved: SolvedPair, answer_type: str = "real") -> Generate
         home_key=solved.frame.key, metre=solved.frame.metre,
         cs1_transform="counterpoint_solver",
         subject_alteration=_alteration(subj), cs1_alteration=_alteration(cs),
+    )
+    # Measure the invertibility profile ONCE, on the finalised concrete pitches, and
+    # stamp it (settled 2026-08-19): downstream reads it off the pair, never re-certifies.
+    profile = invertibility_profile(pair)
+    return dataclasses.replace(
+        pair,
+        invertible_at=profile.distances,
+        inversion_shifts=tuple((d, profile.shift_by_distance[d]) for d in profile.distances),
     )

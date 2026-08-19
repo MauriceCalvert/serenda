@@ -9,6 +9,8 @@ from common.constants import (
     BASS_IDIOM_DEFAULT,
     CONTINUOUS_FLOW_IDIOMS,
     GROUND_DEGREES,
+    INTRICACY_DEFAULT,
+    INTRICACY_LEVELS,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
     VALID_BASS_IDIOMS,
     VALID_TEMPO_TERMS,
@@ -117,6 +119,15 @@ def resolve(
     # refuses it in a genre FILE, which is where it must not appear (#0292 Q3).
     borrow_mine: str = str(brief.get("borrow_mine", "") or "")
 
+    # The intricacy rung the DCP subject draw filters to (the --intricacy flag overrides
+    # the genre YAML `intricacy:`; default `ordinary` = any legal subject). Defensive:
+    # external data, so a bad value throws with the legal ladder named.
+    intricacy: str = str(brief.get("intricacy") or merged.get("intricacy", INTRICACY_DEFAULT))
+    assert intricacy in INTRICACY_LEVELS, (
+        f"intricacy must be one of {list(INTRICACY_LEVELS)} (ascending), got {intricacy!r}; "
+        f"fix the genre file or the --intricacy flag"
+    )
+
     # The unmined-genre refusal (#0292), scoped to realizer == "vm": a genre that never
     # reaches the VM is not in its scope, and an unscoped check would refuse all four dances.
     # Tested against the OCCASION, not the preset name (vm_migration.md S5.6b D3): the mine's
@@ -190,6 +201,7 @@ def resolve(
         # A pinned DCP subject (the `--subject <stem>` flag), passed straight
         # through to DcpSubjectSource. None (the default) for every normal brief.
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),
+        intricacy=intricacy,
     )
 
 

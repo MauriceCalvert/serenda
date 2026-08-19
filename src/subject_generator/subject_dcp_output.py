@@ -84,8 +84,8 @@ def write_top_n(
     *, ranked: list[DcpSubjectResult], n: int, out: Path, tempo: int,
 ) -> list[str]:
     """Write demo files for the top-*n* ranked survivors PLUS every prize
-    (all-three AND stretto) regardless of rank -- the rarest find is never left
-    unrendered. Return the stem per survivor ("" for those neither in the top-n
+    ({tenth & twelfth} AND stretto) regardless of rank -- the rarest find is never
+    left unrendered. Return the stem per survivor ("" for those neither in the top-n
     nor a prize). Prizes get a `prize_` stem so their files stand out."""
     stems: list[str] = []
     for i, result in enumerate(ranked):

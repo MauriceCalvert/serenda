@@ -6,8 +6,9 @@ head pool is carried (keep_all_kopfmotivs -- no top-K trim), every
 continuation stratum is walked and EVERY pair clearing the production
 cascade is collected (no first-passer stop). Each collected pair then
 passes the same D013/R015 statement walk and line-span ceiling the
-production gate applies (generate._attempt_pair), is certified for DCP at
-7/9/11 on the realised derivative combinations (subject_dcp_certify), and
+production gate applies (generate._attempt_pair); its invertibility profile is
+MEASURED once at pair export (counterpoint.certify, at 7/9/11 on the realised
+derivative combinations) and READ here via DcpCertification.from_pair, and each is
 scored for stretto: viable_stretto_offsets already restricts delays to the
 first half of the subject, so every reported offset overlaps >= 50%.
 
@@ -36,10 +37,7 @@ from subject_generator.subject_dcp_statement_gate import (
 from subject_generator.subject_dcp_stretto_rank import subject_stretto_richness
 from subject_generator.subject_dcp_fixedvoice import FixedVoice
 from subject_generator.subject_dcp_bridge import collect_pairs_via_solver
-from subject_generator.subject_dcp_certify import (
-    DcpCertification,
-    certify_pair_dcp,
-)
+from subject_generator.subject_dcp_certify import DcpCertification
 from subject_generator.subject_dcp_stretto import OffsetResult
 from subject_generator.subject_dcp_stretto_offsets import viable_stretto_offsets
 from theory.metre import build_onset_list
@@ -80,14 +78,17 @@ class DcpSubjectResult:
 
     @property
     def is_prize(self) -> bool:
-        """THE PRIZE: invertible at ALL THREE (octave/tenth/twelfth) AND carrying
-        a viable stretto -- the rarest, most valuable find. Surfaced in its own
-        manifest span and always rendered as a demo regardless of rank, so it
-        can never be buried below the top-N."""
-        return (
-            len(self.certification.certified_distances) == 3
-            and bool(self.stretto_offsets)
-        )
+        """THE PRIZE: invertible at the TENTH AND TWELFTH (the valuable, voice-
+        generating invertibilities) AND carrying a viable stretto -- the rarest,
+        most valuable find (settled 2026-08-19). The OCTAVE is dropped from the
+        requirement: ANDing it in clamps the two-voice span to an octave and bans
+        the strong-beat perfect 5th, impoverishing the counterpoint for nothing a
+        fugal composer uses -- a pair that ALSO happens to be octave-invertible is
+        not disqualified, it simply is not required to be. Surfaced in its own
+        manifest span and always rendered as a demo regardless of rank, so it can
+        never be buried below the top-N."""
+        certified: tuple[int, ...] = self.certification.certified_distances
+        return 9 in certified and 11 in certified and bool(self.stretto_offsets)
 
 
 def cs_rhythm_life_metrics(pair: GeneratedSubjectPair) -> tuple[int, int]:
@@ -166,7 +167,7 @@ def evaluate_pair(
     all but the rare all-three subject."""
     if not _statement_clean(pair=pair, brief=brief):
         return None
-    certification: DcpCertification = certify_pair_dcp(pair=pair, brief=brief)
+    certification: DcpCertification = DcpCertification.from_pair(pair)
     if not certification.certified_distances:
         _logger.debug(
             "seed %d subject %s: invertible at NO distance (faults %s)",

@@ -1,8 +1,8 @@
 """Tests for the DCP sweep manifest writer (subject_dcp_report).
 
 The manifest must label each survivor by interval name (8/10/12, not steps),
-report CS-rhythm + capability tallies, surface the PRIZE (all-three AND stretto)
-in its own span with a count, cap the listing without capping the tallies,
+report CS-rhythm + capability tallies, surface the PRIZE ({tenth & twelfth} AND
+stretto) in its own span with a count, cap the listing without capping the tallies,
 and reject a non-parallel results/stems pair (the falsifiable input guard).
 """
 from fractions import Fraction
@@ -108,10 +108,11 @@ def check_manifest_rows_are_renderable(tmp_path: Path) -> None:
 
 
 def check_manifest_prizes_span(tmp_path: Path) -> None:
-    """A prize (all-three AND stretto) is listed in the `prizes:` span, above
-    the ranked body, and counted."""
+    """A prize ({tenth & twelfth} AND stretto) is listed in the `prizes:` span, above
+    the ranked body, and counted. The prize here inverts at the tenth and twelfth but
+    NOT the octave (certified=(9, 11)) -- proving the octave is not required."""
     prize: DcpSubjectResult = _result(
-        degrees=[1, 2, 3], seed=0, certified=(7, 9, 11),
+        degrees=[1, 2, 3], seed=0, certified=(9, 11),
         offsets=(_offset(offset=Fraction(1, 4), quality=Fraction(1)),),
     )
     plain: DcpSubjectResult = _result(degrees=[3, 2, 1], seed=1, certified=(7, 9, 11))
@@ -120,7 +121,7 @@ def check_manifest_prizes_span(tmp_path: Path) -> None:
                        seeds=[0, 1], pairs_collected=9, path=path)
     text: str = path.read_text(encoding="ascii")
     assert "prize_count: 1" in text, text
-    assert "prizes:  # all-three" in text, text
+    assert "prizes:  # {tenth & twelfth}" in text, text
     # Line-anchored ("subjects:" is also a substring of "invertible_subjects:").
     assert text.index("\nprizes:") < text.index("\nsubjects:"), text
 

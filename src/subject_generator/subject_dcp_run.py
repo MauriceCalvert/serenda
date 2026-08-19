@@ -119,6 +119,6 @@ def run_search(
     prizes: int = sum(1 for r in ranked if r.is_prize)
     _logger.info(
         "DONE: %d pairs collected, %d invertible (%d @tenth, %d @twelfth, "
-        "%d stretto, %d PRIZE all-three+stretto), demos written to %s",
+        "%d stretto, %d PRIZE {10&12}+stretto), demos written to %s",
         pairs_collected, len(ranked), tenth, twelfth, stretto, prizes, out,
     )

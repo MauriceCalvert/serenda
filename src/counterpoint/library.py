@@ -1,36 +1,29 @@
 """The offline subject-library fill (design S7).
 
 The solver runs ONCE, inside the DCP subject search, to fill the subject library with
-clean pairs STRATIFIED BY INVERTIBILITY mode. Composing later DRAWS a pair from the
-library and never runs the solver; per-seed determinism is therefore not required.
-"Output everything legal" is realised as filling the library with a diverse bounded
-sample of the legal set per mode -- the acceptance measure is coverage of the invertible
-prize subset, not literal exhaustion.
+clean pairs. Composing later DRAWS a pair from the library and never runs the solver;
+per-seed determinism is therefore not required. "Output everything legal" is realised
+as filling the library with a diverse bounded sample of the legal set -- the acceptance
+measure is coverage of the invertible-prize subset, not literal exhaustion.
 
-The modes are independent solves and parallelise across FRAMES and MODES (the design's
-N-thread fill); this reference fill is serial (and so deterministic), which the offline
-context permits. Each mode contributes *per_mode_limit* corpus-rhythm DRAWS solved to
-the objective's best pitches (solve.solve_drawn, design S11.11) -- the enumeration
-prefix (static drones), the random sample (legal noise) and the free-rhythm objective
-front (16th monoculture) were each audition-refuted in turn; the conformance suites
-keep the exact enumerate walk in solve.py.
+The invertibility MODES are run as SOLVE CONSTRAINTS to DIVERSIFY the fill (a triple
+solve yields octave-clamped pairs; a plain solve yields wide-span ones), but a pair's
+invertibility is no longer READ OFF the mode it was solved under. It is a property of
+the realised pitches, MEASURED once and STAMPED on the pair by `pair_export`
+(counterpoint.certify, the single source of truth, settled 2026-08-19): the library's
+organising unit is that measured profile, not the linear mode rank. Each mode
+contributes *per_mode_limit* corpus-rhythm DRAWS solved to the objective's best pitches
+(solve.solve_drawn, design S11.11); the conformance suites keep the exact enumerate walk
+in solve.py.
 """
 
 import random
 from collections.abc import Callable
-from dataclasses import dataclass
 
 from common.domain import GeneratedSubjectPair
 from counterpoint.frame import INVERTIBILITY_MODES, SolveFrame
 from counterpoint.pair_export import to_generated_pair
 from counterpoint.solve import solve_drawn
-
-
-@dataclass(frozen=True)
-class LibraryEntry:
-    """One clean pair and the strongest invertibility mode it was solved under."""
-    pair: GeneratedSubjectPair
-    invertibility: str
 
 
 def _dedup_key(pair: GeneratedSubjectPair) -> tuple:
@@ -46,25 +39,20 @@ def fill_library(
     rng: random.Random,
     modes: tuple[str, ...] = INVERTIBILITY_MODES,
     answer_type: str = "real",
-) -> list[LibraryEntry]:
-    """Fill the library by solving each invertibility mode and tagging its survivors.
-
-    A pair solved under a stronger mode (triple > twelfth > tenth > octave > plain) also
-    satisfies the weaker ones, so it is recorded once, under the strongest mode that
-    yielded it -- which is how the DCP layer reads invertibility off the library instead
-    of hunting for it. Each mode contributes *per_mode_limit* corpus-rhythm draws
-    (solve_drawn, deterministic in *rng*), each solved to the objective's best pitches."""
-    seen: dict[tuple, LibraryEntry] = {}
+) -> list[GeneratedSubjectPair]:
+    """Fill the library by solving each invertibility mode and collecting its survivors,
+    each carrying the invertibility profile pair_export stamped on it. The same pair
+    content can be solved under several modes; it is kept once (dedup by content -- the
+    profile is a function of the pitches, identical across the modes that yield it). Each
+    mode contributes *per_mode_limit* corpus-rhythm draws (solve_drawn, deterministic in
+    *rng*), each solved to the objective's best pitches."""
+    seen: dict[tuple, GeneratedSubjectPair] = {}
     for mode in modes:
         frame: SolveFrame = frame_for_mode(mode)
         assert frame.invertibility == mode, (
             f"frame_for_mode({mode!r}) returned a frame in mode {frame.invertibility!r}"
         )
-        rank: int = INVERTIBILITY_MODES.index(mode)
         for solved in solve_drawn(frame=frame, limit=per_mode_limit, rng=rng):
             pair: GeneratedSubjectPair = to_generated_pair(solved=solved, answer_type=answer_type)
-            key: tuple = _dedup_key(pair)
-            prev: LibraryEntry | None = seen.get(key)
-            if prev is None or rank > INVERTIBILITY_MODES.index(prev.invertibility):
-                seen[key] = LibraryEntry(pair=pair, invertibility=mode)
+            seen.setdefault(_dedup_key(pair), pair)
     return list(seen.values())
