@@ -32,19 +32,28 @@ class CanonBreach:
     detail: str
 
 
-def _sounds(notes: list[Note], voice: int) -> Counter:
+def _sounds(notes: list[Note], voice: int, *, before: Fraction | None) -> Counter:
     return Counter(
-        (n.onset, n.pitch, n.duration) for n in notes if n.voice == voice
+        (n.onset, n.pitch, n.duration) for n in notes
+        if n.voice == voice and (before is None or n.onset < before)
     )
 
 
 def canon_breaches(
     *, notes: list[Note], lock: CanonLock, bar_length: Fraction,
+    body_end: Fraction | None = None,
 ) -> list[CanonBreach]:
-    """Every breach of the dux/comes lock in *notes*; empty iff the canon is strict."""
+    """Every breach of the dux/comes lock in *notes*; empty iff the canon is strict.
+
+    The bijection covers the STRICT BODY only. *body_end* is the onset at which the
+    body stops (`(total_bars - CODA_BARS) * bar_length`): notes at or after it -- in
+    EITHER voice -- are the free cadential coda (canon_line._build_coda), which is
+    deliberately NOT derived, so they are excluded from both sides of the bijection.
+    Omit *body_end* (None) to check the whole piece, the right thing for a canon with
+    no coda."""
     shift: Fraction = lock.distance_bars * bar_length
-    dux: Counter = _sounds(notes, _DUX_VOICE)
-    comes: Counter = _sounds(notes, _COMES_VOICE)
+    dux: Counter = _sounds(notes, _DUX_VOICE, before=body_end)
+    comes: Counter = _sounds(notes, _COMES_VOICE, before=body_end)
     assert dux and comes, (
         f"a canon needs both voices sounding: voice {_DUX_VOICE} has {sum(dux.values())} "
         f"notes, voice {_COMES_VOICE} has {sum(comes.values())}"

@@ -23,9 +23,10 @@ on the imitative Form, whose answer is freely developed (finding #0136).
   the slot's chord, and its narrow neighbourhood.
 - `canon_gate.py` — the at-source counterpoint gate, read off the piece checker's own
   authorities (D010: guards detect, generators prevent).
-- `canon_line.py` — writes the dux left to right and mints the comes in the same breath.
-- `canon_spans.py` — the ground tiled in whole cycles, its grid, and its invariant subset
-  (no cadence stamp, whole cycles only).
+- `canon_line.py` — writes the dux left to right and mints the comes in the same breath, then
+  appends the free two-voice cadential coda that lands the canon home.
+- `canon_spans.py` — the ground tiled in whole cycles, a final V->I coda span, its grid, and its
+  invariant subset (no cadence stamp; whole cycles for the body, then the coda).
 - `canon_draw.py` — feasibility at the DRAW: rehearse the whole canon per drawn subject, keep
   the first that admits one, refuse loudly after the budget.
 

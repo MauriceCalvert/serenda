@@ -47,11 +47,17 @@ from canon.canon_cells import bar_cells
 from canon.canon_draw import draw_canon_pair
 from canon.canon_invariant import CanonBreach, canon_breaches
 from canon.canon_line import build_canon
-from canon.canon_spans import canon_cycles, canon_grid, validate_canon_invariants
+from canon.canon_spans import (
+    CODA_BARS,
+    canon_cycles,
+    canon_grid,
+    validate_canon_invariants,
+)
 
 # How many statements of the ground a canon runs. The first cycle is the dux
-# alone and the last the comes alone, so five is the shortest length that lets
-# the two voices sound together for more of the piece than not.
+# alone and the last is the comes trailing (now under a re-entering dux coda that
+# cadences it home, canon_line._build_coda), so five is the shortest length that
+# lets the two voices sound together for more of the piece than not.
 _CYCLE_CHOICES: tuple[int, ...] = (5, 6, 7)
 
 
@@ -66,9 +72,10 @@ def _lock(brief: ResolvedBrief) -> CanonLock:
 
 
 def canon_length(*, brief: ResolvedBrief) -> int:
-    """The piece length: a seed-drawn whole number of ground cycles (A005)."""
+    """The piece length: a seed-drawn whole number of ground cycles (A005), plus the
+    fixed cadential coda (CODA_BARS) that lands the canon home."""
     cycles: int = random.Random(brief.seed + SEED_FORM_BARS_SALT).choice(_CYCLE_CHOICES)
-    return _lock(brief).distance_bars * cycles
+    return _lock(brief).distance_bars * cycles + CODA_BARS  # lawcheck: L028 all plain bar counts
 
 
 class CanonModel(ImitativeModel):
@@ -163,14 +170,17 @@ class CanonModel(ImitativeModel):
             f"the ground grid or the band changed between them. Fix the seam, do "
             f"not relax the canon."
         )
+        # lawcheck: L028 (plan.total_bars - CODA_BARS) is a bar count before the bar_length scale
+        body_end: Fraction = (plan.total_bars - CODA_BARS) * bar_length
         breaches: list[CanonBreach] = canon_breaches(
-            notes=notes, lock=lock, bar_length=bar_length,
+            notes=notes, lock=lock, bar_length=bar_length, body_end=body_end,
         )
         assert not breaches, (
             f"the derived voice is not the dux shifted by the lock: "
             f"{breaches[0].detail} (and {len(breaches) - 1} more). "
             f"canon_line minted the comes from the dux, so a breach here means "
-            f"the lock or the shift was applied inconsistently."
+            f"the lock or the shift was applied inconsistently. (The cadential coda "
+            f"in the final {CODA_BARS} bars is exempt by body_end.)"
         )
         for cycle in sorted(plan.figurations, key=lambda f: f.start_bar):
             tracer.trace_render_span(spec=cycle, notes=[

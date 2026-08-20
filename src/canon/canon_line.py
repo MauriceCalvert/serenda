@@ -28,10 +28,26 @@ from canon.canon_seat import (
     motive_candidates,
     sequenced_degree,
 )
+from canon.canon_spans import CODA_BARS
 
 _DUX_VOICE: int = 0
 _COMES_VOICE: int = 1
 _TONIC_DEGREE: int = 1
+
+# The CODA voicing over the two appended V->I bars (canon_spans.CODA_BARS; the
+# harmonic frame is there, the voicing is here). Both voices are FREE -- the strict
+# comes has already finished -- so they are seated to state each chord COMPLETE with
+# no parallel perfect crossing the barline, and broadened out of the perpetual 16ths.
+#   LOWER (voice 1): one held note per bar on the chord ROOT -- V's root then I's.
+#   UPPER (voice 0): two half-bar notes per bar stating the chord's other two tones.
+# The verticals run fifth, third, fifth, third (never two perfects running, so no
+# D013 parallel), the union of upper + lower is the whole triad each bar (no
+# chord_not_stated), and the close lands on the tonic THIRD -- a full tonic, not the
+# bare octave the comes would have trailed off on. `7` is the leading tone, which the
+# minor dominant's slot raises by construction (canon_seat.slot_pc).
+_CODA_LOWER_DEGREE: tuple[int, ...] = (5, 1)                 # V root, then I root
+_CODA_UPPER_DEGREES: tuple[tuple[int, int], ...] = ((2, 7), (5, 3))  # per bar, 2 halves
+assert len(_CODA_LOWER_DEGREE) == CODA_BARS == len(_CODA_UPPER_DEGREES)
 
 
 def _place_note(
@@ -76,17 +92,77 @@ def _place_note(
     return best
 
 
+def _coda_note(
+    *, degree: int, grid: HarmonicGrid, band: tuple[int, int], onset: Fraction,
+    duration: Fraction, near: int, voice: int,
+) -> tuple[Note, int]:
+    """One free coda note (and its pitch, to seat the next near it): *degree* of the
+    grid's own slot, seated in *band* nearest *near*. Seated from band + near only, so
+    the coda transposes with the band like the body (check_band_octave_shift)."""
+    slot = slot_at(grid=grid, onset=onset)
+    pitch: int = degree_seat(
+        ladder=band_ladder(band=band, slot=slot), slot=slot, degree=degree, near=near,
+    )
+    note: Note = Note(
+        pitch=pitch, onset=onset, duration=duration, voice=voice,
+        degree=degree_in_key(pitch=pitch, local_key=slot.local_key),
+        local_key=slot.local_key,
+    )
+    return note, pitch
+
+
+def _build_coda(
+    *, grid: HarmonicGrid, band: tuple[int, int], bar_length: Fraction,
+    dux: list[Note], comes: list[Note], body_bars: int, total_bars: int,
+    lock: CanonLock,
+) -> list[Note]:
+    """The free two-voice cadential CODA over the appended V->I bars. The strict comes
+    has finished, so both voices are free: the LOWER holds each chord's root, the
+    UPPER states the other two tones in two half-bar notes, landing on the tonic
+    third. So the canon ARRIVES on a full tonic instead of the comes trailing off
+    alone on a bare octave. Not derived, so canon_breaches exempts it past the body;
+    consonant and complete by construction, so it raises no fault the body would not.
+    The comes' register (an octave below the dux) is inherited by the lock so the two
+    coda voices keep the canon's own spacing."""
+    lower_band: tuple[int, int] = (
+        band[0] + lock.interval_semitones, band[1] + lock.interval_semitones,
+    )
+    half: Fraction = bar_length / 2
+    upper_near: int = dux[-1].pitch      # the dux re-enters near its own last note
+    lower_near: int = comes[-1].pitch    # the lower under it, near the comes' last
+    coda: list[Note] = []
+    for index, bar in enumerate(range(body_bars + 1, total_bars + 1)):
+        onset: Fraction = (bar - 1) * bar_length
+        lower, lower_near = _coda_note(
+            degree=_CODA_LOWER_DEGREE[index], grid=grid, band=lower_band, onset=onset,
+            duration=bar_length, near=lower_near, voice=_COMES_VOICE,
+        )
+        coda.append(lower)
+        for half_index, degree in enumerate(_CODA_UPPER_DEGREES[index]):
+            upper, upper_near = _coda_note(
+                degree=degree, grid=grid, band=band, onset=onset + half_index * half,
+                duration=half, near=upper_near, voice=_DUX_VOICE,
+            )
+            coda.append(upper)
+    return coda
+
+
 def build_canon(
     *, cells: tuple[Cell, ...], grid: HarmonicGrid, lock: CanonLock,
     band: tuple[int, int], metre: tuple[int, int], bar_length: Fraction,
     total_bars: int,
 ) -> list[Note] | None:
-    """The whole two-voice canon, or None when this subject admits none."""
+    """The whole two-voice canon, or None when this subject admits none. The strict
+    canon fills the BODY (the first total-CODA_BARS bars: dux bars 1..body-distance,
+    its derivation in the comes) and a free two-voice cadential coda fills the final
+    CODA_BARS, so the canon closes on a full tonic rather than running out."""
     shift: Fraction = lock.distance_bars * bar_length
-    last_bar: int = total_bars - lock.distance_bars
+    body_bars: int = total_bars - CODA_BARS  # lawcheck: L028 both are plain bar counts
+    last_bar: int = body_bars - lock.distance_bars
     assert last_bar >= 1, (
-        f"a {total_bars}-bar canon at {lock.distance_bars} bars' distance leaves "
-        f"the dux no bar to sing; lengthen the piece or shorten the distance"
+        f"a {total_bars}-bar canon at {lock.distance_bars} bars' distance (over a "
+        f"{CODA_BARS}-bar coda) leaves the dux no bar to sing; lengthen the piece or "
+        f"shorten the distance"
     )
     dux: list[Note] = []
     comes: list[Note] = []
@@ -111,4 +187,8 @@ def build_canon(
             ))
             prev = note.pitch
             onset += duration
-    return dux + comes
+    coda: list[Note] = _build_coda(
+        grid=grid, band=band, bar_length=bar_length, dux=dux, comes=comes,
+        body_bars=body_bars, total_bars=total_bars, lock=lock,
+    )
+    return dux + comes + coda
