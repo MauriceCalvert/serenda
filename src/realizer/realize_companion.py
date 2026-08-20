@@ -17,6 +17,29 @@ from realizer.realize_context import RawNote
 # span sounds as ONE continuous pedal on a plucked keyboard (mirrors figuration_pedal._PEDAL_STRIKE).
 _DRONE_STRIKE: Fraction = Fraction(1, 2)
 
+# The root-kick re-strike period (a beat: quarter of a 4/4 bar) and note length (a 16th -- a SHORT,
+# detached kick, never a sustain). s/violin-capriccio: unlike the drone (fixed pitch, sustained) and
+# the walk (voice-led nearest tone), the root kick states THIS bar's chord ROOT, re-struck short --
+# the moving circle-of-fifths bass that "kicks off the arpeggio above" (D4: the bass states the root).
+_KICK_STRIKE: Fraction = Fraction(1, 4)
+_KICK_LENGTH: Fraction = Fraction(1, 16)
+
+
+def root_kick_bar(
+    *, bar_start: Fraction, bar_end: Fraction, root_pitch: int, root_degree: int,
+) -> list[RawNote]:
+    """One bar of the chord ROOT re-struck SHORT on every beat (`_KICK_STRIKE`), each a 16th
+    (`_KICK_LENGTH`) so it detaches -- the staccato bass that launches each arpeggio turn."""
+    out: list[RawNote] = []
+    strike: Fraction = bar_start
+    max_strikes: int = int((bar_end - bar_start) / _KICK_STRIKE) + 2      # L011 iteration bound
+    for _ in range(max_strikes):
+        if strike >= bar_end:
+            break
+        out.append((strike, min(_KICK_LENGTH, bar_end - strike), root_pitch, root_degree))
+        strike += _KICK_STRIKE
+    return out
+
 
 def drone_bar(
     *, bar_start: Fraction, bar_end: Fraction, pedal_pitch: int, pedal_degree: int,

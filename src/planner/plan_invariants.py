@@ -13,7 +13,12 @@ formal_planner re-exports the public names, so external callers and the
 figuration_test fixtures keep importing them from formal_planner.
 """
 
-from common.constants_cadence import CADENCE_TYPES
+from common.constants_cadence import (
+    CADENCE_INTERIOR_WEIGHTS,
+    CADENCE_SLOT_FINAL,
+    CADENCE_TYPES,
+    CADENCE_WEIGHT_BARS,
+)
 from common.domain import (
     CadenceSpec,
     EntrySpec,
@@ -29,35 +34,58 @@ from planner.plan_invariants_checks import (
 
 
 def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
-    """Cadence kind/span consistency and a well-formed final close -- the part
-    of the formal-plan invariants every composition_model shares. A piece of any
-    model must close with a distinctly audible cadence, but NOT necessarily a PAC
-    (operator ruling 2026-07-21: "a piece can end with any distinctly audible
-    cadence, and decorations around the cadence are permitted"; this relaxes the
-    former LastCadenceIsPAC to LastCadenceIsAudible -- any of the CADENCE_TYPES,
-    each a genuine cadential arrival, may be the final close). The per-type span
-    rules and the must-have-a-final-cadence rule are unchanged."""
+    """Cadence weight/span consistency and a well-formed final close -- the part
+    of the formal-plan invariants every composition_model shares.
+
+    Two rules the cadence redesign adds (cadence_redesign.md sec 6.3 / 7.8):
+
+    * D017 -- interior lightness: an interior cadence (any non-final slot) may draw
+      only a COMMA/LIGHT gesture. A full/grand interior stop is a plan defect (the
+      falsifiable half of D017); this is what removes the "1.5-bar anvil" mid-flow.
+    * Span follows WEIGHT: a comma/light interior is one bar, a full close two, the
+      grand three (HC/PHRYGIAN end open in one or two bars either way). A specless
+      fixture (no weight) falls back to the legacy per-type span rule.
+
+    The final close must still be a distinctly audible cadence, but NOT necessarily a
+    PAC (operator ruling 2026-07-21: LastCadenceIsPAC -> LastCadenceIsAudible -- any
+    CADENCE_TYPES member, a genuine arrival, may close a piece; the imperfect/tenth
+    IAC final and the attacca half/Phrygian final are now reachable)."""
     for c in cadences:
-        # A PAC spans 2 bars (composta/doppia/finale/piana) OR 3 bars (the grand
-        # final cadenza_grande, cadence_notes.md P3 -- template-driven span). IAC
-        # and DC have no 3-bar template, so they stay 2.
-        if c.cadence_type == "PAC" and c.bars not in (2, 3):
-            raise ValueError(
-                f"PAC at bar {c.bar} spans {c.bars} bars (expected 2, or 3 for the "
-                f"grand final; formal_plan.als PAC_SpanTwoOrThree)"
-            )
-        if c.cadence_type in ("IAC", "DC") and c.bars != 2:
-            raise ValueError(
-                f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
-                f"(formal_plan.als IAC_DC_SpanTwo)"
-            )
-        # HC and the Phrygian half (#0071) both end open on V in one (or two)
-        # bars; neither is a full close.
-        if c.cadence_type in ("HC", "PHRYGIAN") and c.bars not in (1, 2):
-            raise ValueError(
-                f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
-                f"(formal_plan.als HCSpanOneOrTwo)"
-            )
+        # D017: the interior-weight cap (cadence_redesign.md sec 6.3, 7.8).
+        if c.slot is not None and c.slot != CADENCE_SLOT_FINAL and c.weight is not None:
+            if c.weight not in CADENCE_INTERIOR_WEIGHTS:
+                raise ValueError(
+                    f"interior cadence at bar {c.bar} (slot {c.slot!r}) carries weight "
+                    f"{c.weight!r}, but D017 caps every interior at "
+                    f"{sorted(CADENCE_INTERIOR_WEIGHTS)} -- no interior may be a full/grand "
+                    f"stop (cadence_redesign.md sec 6.3)"
+                )
+        # HC/PHRYGIAN end open on the dominant in one (or two) bars, any weight.
+        if c.cadence_type in ("HC", "PHRYGIAN"):
+            if c.bars not in (1, 2):
+                raise ValueError(
+                    f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
+                    f"(formal_plan.als HCSpanOneOrTwo)"
+                )
+        elif c.weight is not None:
+            expected: int = CADENCE_WEIGHT_BARS[c.weight]
+            if c.bars != expected:
+                raise ValueError(
+                    f"{c.cadence_type} at bar {c.bar} weight {c.weight!r} spans {c.bars} "
+                    f"bars, expected {expected} (weight-driven span, cadence_redesign.md sec 6.1)"
+                )
+        else:
+            # Legacy per-type span (weightless fixtures): PAC 2 or 3, IAC/DC 2.
+            if c.cadence_type == "PAC" and c.bars not in (2, 3):
+                raise ValueError(
+                    f"PAC at bar {c.bar} spans {c.bars} bars (expected 2, or 3 for the "
+                    f"grand final; formal_plan.als PAC_SpanTwoOrThree)"
+                )
+            if c.cadence_type in ("IAC", "DC") and c.bars != 2:
+                raise ValueError(
+                    f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
+                    f"(formal_plan.als IAC_DC_SpanTwo)"
+                )
     if not cadences:
         raise ValueError("plan has no cadences (formal_plan.als wf_plan)")
     last: CadenceSpec = max(cadences, key=lambda c: c.bar)

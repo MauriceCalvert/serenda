@@ -11,6 +11,8 @@ that facade so the existing test imports resolve unchanged.
 
 from fractions import Fraction
 
+from common.constants import CADENCE_THIRD_MAJOR
+from common.domain import CadenceSpec
 from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -119,3 +121,32 @@ def _cadential_raise(
             if positions[i + 1][1] == 1:
                 out[i] += 1  # leading tone at the cadence
     return out
+
+
+def _apply_picardy(
+    spec: CadenceSpec,
+    sop_raw: list[tuple[Fraction, int, int, Fraction]],
+    sop_pitches: list[int],
+    mode: str,
+) -> list[int]:
+    """The minor Picardy third (cadence_redesign.md sec 7.4): the one genuinely new
+    renderer capability. When a minor-key final's spec carries
+    `third_quality == major`, raise the tonic third the soprano sounds -- the final
+    degree-3 landing of the tenth close -- one semitone to a MAJOR third. Over the
+    root-position tonic this is a consonant major tenth (sec 3 prediction): no
+    voice-leading fault, no crossing. Spelled enharmonically as a raised degree at
+    engraving (L026), sharp internally. Applied AFTER spelling, so it holds on both
+    the grid and the pre-grid path. A no-op for major keys, octave closes (no third
+    sounded) and interiors."""
+    if spec.third_quality != CADENCE_THIRD_MAJOR or mode != "minor":
+        return sop_pitches
+    assert sop_raw, "picardy: empty soprano line"
+    last_degree: int = sop_raw[-1][2]
+    assert last_degree == 3, (
+        f"Picardy third_quality=major, but the final soprano lands on degree "
+        f"{last_degree}, not 3 -- only the tenth close sounds a raisable third "
+        f"(cadence_redesign.md sec 7.4); spec voicing={spec.voicing!r}"
+    )
+    raised: list[int] = list(sop_pitches)
+    raised[-1] += 1
+    return raised

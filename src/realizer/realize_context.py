@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Callable
 
-from common.domain import HarmonicSlot
+from common.domain import GestureCell, HarmonicSlot
 from register.skeleton import PosMidi
 from realizer.realize_recipe import MinedFigureRecipe
 
@@ -86,3 +86,18 @@ class RealizeCtx:
     #                                     threads it): the bar-global note index a continuous
     #                                     climbing sweep advances by, so two-apart notes always differ
     #                                     (osc-clean) across run/grain boundaries
+    anchor_root: bool = False           # s/violin-capriccio: emit a SINGLE-voice bariolage -- the low
+    #                                     chord ROOT recurs every group as the pedal, the ladder rungs
+    #                                     climbing between, so one violin plays "bass note, then the
+    #                                     arpeggio above" as one line (no double-stop). False = the
+    #                                     ordinary root-excluded sweep (every keyboard genre unchanged).
+    subject_cell: "GestureCell | None" = None  # s/violin-capriccio: STATE this (transformed) subject
+    #                                     ONCE per bar as a single scalar line seated LOWEST-note-at-root,
+    #                                     then RUN ON to the barline -- the Ronde-des-Lutins body.
+    #                                     None (the default) = not a subject span (every other genre
+    #                                     unchanged); when present it overrides the arpeggio sweep.
+    register_octave: int = 0            # s/violin-capriccio: diatonic octaves to lift the subject seat
+    #                                     (the register ARC). 0 (default) = the low lowest-on-root seat;
+    #                                     realize_subject fits the lift to the compass at source.
+    breathe: bool = False               # s/violin-capriccio: a BREATH bar -- state the cell, do NOT run
+    #                                     on, leaving a short rest at the bar end (default False = fill).

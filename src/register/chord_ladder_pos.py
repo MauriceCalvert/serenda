@@ -10,6 +10,14 @@ it -- measured at 83.3% of spans, against 1.7% before the bass-root fix. Derived
 `slot.chord_pcs` on every call; never a fixed tuple, which is what
 `FIGURATION_CHORD_TONE_LADDER` and `_TRIAD_POS_OFFSETS` both were.
 
+**The PEDAL exception (`include_root`).** D4's 83.3% is a WALKING bass restating the root. Over a
+HELD pedal the bass sounds the root once and sustains, so the upper figure states the root itself
+(99% of corpus pedal regions; interval 0 the single most-played tone at 21%, `pedal_analysis`).
+A pedal figure therefore calls the ladder with `include_root=True`, which prepends the root as
+rung 0 -- but only where that keeps the run a chord-tone LEAP run (a triad wraps 0,2,4 -> 7, a
+third; a seventh would wrap 6 -> 7, a second, so it keeps its root-excluded 3rd/5th/7th). Only
+`realize_broken_chord` (the pedal runner, reached solely for `pedal`-family spans) passes it.
+
 **Why the root's exclusion is what makes the ladder safe, not merely idiomatic.** A monotonic
 run must keep every adjacent rung a third or wider or it stops re-detecting as `F.arpeggio`,
 and the mine's keep-gates are stated over that predicate. Excluding the root guarantees it
@@ -71,7 +79,7 @@ _OFFSET_BY_INTERVAL: dict[int, int] = {
 _MIN_GAP_STEPS: int = 2
 
 
-def _ladder_rungs(slot: HarmonicSlot) -> tuple[tuple[int, int], ...]:
+def _ladder_rungs(slot: HarmonicSlot, include_root: bool = False) -> tuple[tuple[int, int], ...]:
     """(diatonic-position offset, ACTUAL pitch class) per chord tone above the root, ascending.
 
     The offset is the tertian POSITION (which degree sounds); the pc is the chord's REAL tone, so a
@@ -79,6 +87,15 @@ def _ladder_rungs(slot: HarmonicSlot) -> tuple[tuple[int, int], ...]:
     pitch instead of the frame key's diatonic approximation (#0294). Root excluded (D4). Raises on a
     chord tone this ladder cannot place, rather than guessing a degree. Deterministic: intervals are
     read in sorted order, so a rare two-tones-one-offset chord resolves the same way every call.
+
+    **`include_root` (the PEDAL exception to D4).** D4 excludes the root because a WALKING bass
+    states it (83.3% of spans). Over a HELD pedal the bass sounds the root ONCE and sustains, and the
+    corpus upper voice states the root in 99% of pedal regions -- interval 0 is the single most-played
+    tone (21%, `pedal_analysis`). So a pedal figure PREPENDS the root, but only where doing so keeps
+    the run a chord-tone LEAP run (`_gaps_ok`): a triad stays all-leaps with the root (0,2,4 wraps to
+    7), a seventh does not (0,2,4,6 wraps 6->7, a second) and keeps its root-excluded 3rd/5th/7th
+    (already a 3-rung, non-thin ladder). Non-pedal callers default to `include_root=False` -- the D4
+    walking-bass rule -- and are byte-unchanged.
     """
     root: int = slot.root_pc
     by_offset: dict[int, int] = {}
@@ -97,13 +114,26 @@ def _ladder_rungs(slot: HarmonicSlot) -> tuple[tuple[int, int], ...]:
         f"slot {slot.numeral!r} (pcs {sorted(slot.chord_pcs)}, root {slot.root_pc}) has no "
         f"chord tone above its root -- a ladder of the root alone cannot make a figure"
     )
+    if include_root and _gaps_ok((0,) + tuple(off for off, _ in rungs)):
+        rungs = ((0, root),) + rungs      # the held pedal's root, where it stays a leap run
     assert_gaps(tuple(off for off, _ in rungs))
     return rungs
 
 
-def ladder_offsets(slot: HarmonicSlot) -> tuple[int, ...]:
-    """The slot's chord tones above the root, as ascending diatonic-position offsets (D4)."""
-    return tuple(off for off, _ in _ladder_rungs(slot))
+def ladder_offsets(slot: HarmonicSlot, include_root: bool = False) -> tuple[int, ...]:
+    """The slot's chord tones above the root, as ascending diatonic-position offsets (D4). With
+    `include_root` the held-pedal root is prepended where it stays a leap run (see `_ladder_rungs`)."""
+    return tuple(off for off, _ in _ladder_rungs(slot, include_root))
+
+
+def _gaps_ok(offsets: tuple[int, ...]) -> bool:
+    """True iff every adjacent rung and the octave wrap are >= a diatonic third apart -- the
+    F.arpeggio leap invariant as a pure PREDICATE (`assert_gaps` is its asserting form). Used to
+    test whether the pedal root may be prepended (`_ladder_rungs` include_root)."""
+    if not offsets:
+        return False
+    wrapped = offsets + (offsets[0] + _DEGREES_PER_OCTAVE,)
+    return all(hi - lo >= _MIN_GAP_STEPS for lo, hi in zip(wrapped, wrapped[1:]))
 
 
 def assert_gaps(offsets: tuple[int, ...]) -> None:
@@ -112,7 +142,8 @@ def assert_gaps(offsets: tuple[int, ...]) -> None:
     The invariant the whole ladder exists to keep: a monotonic run over these rungs is a
     chord-tone LEAP run, so it re-detects as `F.arpeggio` and the mine's keep-gates still
     mean what they say. Including the root breaks it at the wrap (6 -> 7 is a second), which
-    is the reject fixture.
+    is the reject fixture -- EXCEPT on a triad, where the root wraps to a third (0,2,4 -> 7);
+    that is the gap `_ladder_rungs(include_root=...)` tests before prepending the pedal root.
     """
     assert offsets, "assert_gaps: no rungs"
     wrapped = offsets + (offsets[0] + _DEGREES_PER_OCTAVE,)
@@ -125,35 +156,38 @@ def assert_gaps(offsets: tuple[int, ...]) -> None:
         )
 
 
-def chord_tone_pos(*, base_pos: int, rung: int, slot: HarmonicSlot) -> int:
+def chord_tone_pos(*, base_pos: int, rung: int, slot: HarmonicSlot,
+                   include_root: bool = False) -> int:
     """The `rung`-th chord tone above (rung >= 0) or below (rung < 0) `base_pos`.
 
     Ascending monotonically through the slot's tones above its root, then the next octave's.
     `rung` may be negative: a descending run reaches below the base, and Python's floor
-    division makes the tiling continue correctly downward."""
-    rungs = _ladder_rungs(slot)
+    division makes the tiling continue correctly downward. `include_root` prepends the held-pedal
+    root as rung 0 where it stays a leap run (see `_ladder_rungs`)."""
+    rungs = _ladder_rungs(slot, include_root)
     n = len(rungs)
     return base_pos + rungs[rung % n][0] + _DEGREES_PER_OCTAVE * (rung // n)
 
 
-def chord_tone_pos_and_pc(*, base_pos: int, rung: int, slot: HarmonicSlot) -> tuple[int, int]:
+def chord_tone_pos_and_pc(*, base_pos: int, rung: int, slot: HarmonicSlot,
+                          include_root: bool = False) -> tuple[int, int]:
     """The `rung`-th chord tone's (diatonic position, ACTUAL pitch class).
 
     The position is `chord_tone_pos`'s; the pc is the chord's real tone, so an emitter can SPELL
-    an altered chord tone at its true pitch rather than the frame key's diatonic one (#0294)."""
-    rungs = _ladder_rungs(slot)
+    an altered chord tone at its true pitch rather than the frame key's diatonic one (#0294).
+    `include_root` prepends the held-pedal root (see `_ladder_rungs`)."""
+    rungs = _ladder_rungs(slot, include_root)
     n = len(rungs)
     off, pc = rungs[rung % n]
     return base_pos + off + _DEGREES_PER_OCTAVE * (rung // n), pc
 
 
-def rungs_per_octave(slot: HarmonicSlot) -> int:
+def rungs_per_octave(slot: HarmonicSlot, include_root: bool = False) -> int:
     """How many rungs this chord's ladder has before it tiles to the next octave.
 
     The ladder's UNIT, and D4 made it vary: a triad has 2 rungs above the root, a seventh 3.
     Any caller expressing a run's extent in rungs must convert through this, or a constant
     tuned for one chord shape silently means a different musical distance on another -- which
     is exactly how `_ARPEGGIO_SPAN_RUNGS = 6` came to overshoot the compass by an octave on
-    triads at T6.
-    """
-    return len(ladder_offsets(slot))
+    triads at T6. `include_root` counts the prepended pedal root (a triad becomes 3 rungs)."""
+    return len(ladder_offsets(slot, include_root))

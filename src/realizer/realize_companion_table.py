@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from realizer.realize_companion import drone_bar
+from realizer.realize_companion import drone_bar, root_kick_bar
 from realizer.realize_companion_ctx import CompanionCtx
 from realizer.realize_context import RawNote
 from realizer.realize_degree import degree_in_key
@@ -18,6 +18,16 @@ from realizer.realize_follower import echo_follower
 from realizer.realize_walk import walk_companion
 
 Companion = Callable[[CompanionCtx], list[RawNote]]
+
+_PITCH_CLASSES: int = 12
+
+
+def _seat_root(*, root_pc: int, seat: int) -> int:
+    """The chord ROOT pitch class placed in the octave NEAREST *seat* (the bass low seat); ties up."""
+    delta: int = (root_pc - seat) % _PITCH_CLASSES
+    if delta > _PITCH_CLASSES // 2:
+        delta -= _PITCH_CLASSES
+    return seat + delta
 
 
 def tacet(ctx: CompanionCtx) -> list[RawNote]:
@@ -40,11 +50,34 @@ def drone(ctx: CompanionCtx) -> list[RawNote]:
     )
 
 
+def root_kick(ctx: CompanionCtx) -> list[RawNote]:
+    """The moving-root bass (s/violin-capriccio): THIS bar's chord root, placed in the bass low
+    seat and re-struck SHORT on every beat -- the staccato note that launches each arpeggio turn.
+    Unlike `walk` (voice-led nearest tone) it STATES the root, so the circle-of-fifths harmony is
+    heard and D4's "the bass states the root" holds. Seats off the pinned low seat (`carry.low_seat`,
+    else the cold-start `seat_hint`), so it stays in the bass instrument's compass."""
+    # Anchor at the FIXED pedal seat, not the threaded low_seat: a kick bass STATES each root by
+    # leaping to it around one low register, so it must not voice-lead (which drifts up round the
+    # descending-fifths circle and off the instrument ceiling). seat_hint is the planner's pedal
+    # pitch, already seated in the bass compass.
+    seat: int | None = ctx.seat_hint if ctx.seat_hint is not None else ctx.carry.low_seat
+    assert seat is not None, (
+        f"root_kick over [{ctx.win_start}, {ctx.win_end}) has neither a seat_hint nor a threaded "
+        f"low_seat -- the bass has nowhere to seat the root; seat the pedal pitch in the planner"
+    )
+    pitch: int = _seat_root(root_pc=ctx.slot.root_pc, seat=seat)
+    degree: int = degree_in_key(pitch=pitch, local_key=ctx.slot.local_key)
+    return root_kick_bar(
+        bar_start=ctx.win_start, bar_end=ctx.win_end, root_pitch=pitch, root_degree=degree,
+    )
+
+
 _COMPANIONS: dict[str, Companion] = {
     "drone": drone,
     "follower": echo_follower,
     "walk": walk_companion,
     "tacet": tacet,
+    "root_kick": root_kick,
 }
 
 

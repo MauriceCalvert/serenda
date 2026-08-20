@@ -56,6 +56,10 @@ _NOTE_SPANS: dict[tuple[int, int], frozenset[tuple[Fraction, Fraction]]] = {
     (3, 2): frozenset({(Fraction(0), Fraction(1))}),
     (2, 2): frozenset({(Fraction(0), Fraction(3, 4))}),
     (2, 4): frozenset(),
+    # 3/8 is one dotted-quarter beat to the bar (is_compound), so no note spans
+    # multiple beats within it; the whole-bar dotted quarter is the always-allowed
+    # whole-bar symbol. A seed-drawn prelude metre (prelude_arch draws it).
+    (3, 8): frozenset(),
     (6, 8): frozenset(),
     (9, 8): frozenset(),
     (12, 8): frozenset(),

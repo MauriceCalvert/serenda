@@ -1,0 +1,40 @@
+# Cadence realisation WEIGHT (docs/Tier3_Design/cadence_redesign.md sec 6.1, 6.3).
+#
+# Weight grades the GESTURE -- its breadth -- replacing the old 1-5 "strength"
+# scalar's overloaded job (strength drove only ornament selection, never the shape,
+# which is why an interior joint stayed a full 2-bar stop with the ornaments merely
+# stripped; sec 2.2). A003 data. Two things live here:
+#   1. weight -> gesture traits: the bar ceiling, whether a suspension / trill /
+#      hemiola may attach, and whether the tonic lands full-bar on the downbeat (the
+#      property that makes a FINAL outweigh every interior joint).
+#   2. slot -> the weights it may draw. The INTERIOR rows deliberately OMIT
+#      `full`/`grand`: this is the MECHANICAL enforcement of D017 (sec 6.3) -- an
+#      interior cadence can never draw a ceremonial full/grand gesture, so the
+#      2-bar `doppia`/`composta` are unreachable at any interior slot by construction.
+
+# The ordinal, lightest to heaviest.
+order: [comma, light, full, grand]
+
+# Per-weight gesture traits. comma/light are the interior breaths (1 bar, no
+# ornament, no downbeat stop); full is the standard 2-bar close; grand the 3-bar
+# flourish. (trill/hemiola are recorded on the spec for the ornament layer; the
+# hemiola reshape is still wired-not-realised, unchanged from before.)
+gesture:
+  comma:  {max_bars: 1, suspension: false, trill: false, hemiola: false, downbeat_landing: false}
+  light:  {max_bars: 1, suspension: false, trill: false, hemiola: false, downbeat_landing: false}
+  full:   {max_bars: 2, suspension: true,  trill: true,  hemiola: true,  downbeat_landing: true}
+  grand:  {max_bars: 3, suspension: false, trill: true,  hemiola: true,  downbeat_landing: true}
+
+# Which weights each structural slot may draw. FINAL draws full/grand (a full stop);
+# every INTERIOR slot is capped at `light` (D017 -- "barely audible, not breaking the
+# flow"). A plan whose interior cadence carries a weight outside its slot's list is a
+# validate_cadence_invariants failure (the falsifiable half of D017, sec 7.8), never
+# a silent pass.
+by_slot:
+  final:             [full, grand]
+  double-bar:        [comma, light]
+  span-end:          [comma, light]
+  phrase-extension:  [comma]
+  phrase-antecedent: [comma, light]
+# No `coda` row: a plagal coda tag is a deferred form-length option (sec 6.2), not a
+# placed cadence slot -- the selector never draws it, so it carries no weight here.

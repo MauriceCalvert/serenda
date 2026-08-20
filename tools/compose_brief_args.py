@@ -39,7 +39,7 @@ from theory.harmony_scale import KEY_PC  # the accepted key roots
 INLINE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
     ("form", "--form"), ("idiom", "--idiom"), ("home_key", "--home-key"),
     ("affect", "--affect"), ("realizer", "--realizer"), ("borrow_mine", "--borrow-mine"),
-    ("subject", "--subject"),
+    ("subject", "--subject"), ("title", "--title"),
 )
 
 
@@ -152,6 +152,7 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
     # (--intricacy, ordinary|rich|tour_de_force). Each overrides its genre-YAML counterpart.
     for arg_name, brief_key in (
         ("realizer", "realizer"), ("subject", "subject_stem"), ("intricacy", "intricacy"),
+        ("title", "title"),
     ):
         value = getattr(args, arg_name, None)
         if value is not None:

@@ -70,6 +70,11 @@ forms:
   # choice. So its legal-idiom set is empty, consistent with #0306's treatment of device_schedule.
   prelude_arch:
     legal_idioms: []
+  # The rondo_perpetuo Form (s/violin-capriccio): a DCP subject stated + transformed whole, then
+  # developed as one continuous violin line over a register/rhythm/harmonic arc. Like prelude_arch its
+  # surface is intrinsic (the subject line seated in the violin compass), so it admits no idiom axis.
+  rondo_perpetuo:
+    legal_idioms: []
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.
@@ -87,7 +92,7 @@ occasions:
   # --- free -----------------------------------------------------------------
   # `prelude_arch` (vm_migration.md S5.6) is the occasion's SECOND Form -- the WTC 846 phase
   # bank -- alongside the default mined device walk. `device_schedule` stays the default.
-  prelude:   {group: free, default_form: device_schedule, legal_forms: [device_schedule, prelude_arch]}
+  prelude:   {group: free, default_form: device_schedule, legal_forms: [device_schedule, prelude_arch, rondo_perpetuo]}
   # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French
   # `fantaisie` is a free rhetorical function realised across several Forms, one per
   # archetype -- periodic (galant cantabile, fantaisie_cantabile) and imitative

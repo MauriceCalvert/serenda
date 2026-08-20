@@ -604,10 +604,15 @@ def check_plan_exposition_shape() -> None:
     assert expo[1].bar == 1 + expo[0].entry_bars and expo[1].lead_voice == 1
 
 
-def check_plan_last_cadence_is_final_pac() -> None:
+def check_plan_last_cadence_is_audible_final() -> None:
+    # The final close is a distinctly audible AUTHENTIC cadence -- perfect (PAC) or,
+    # since the cadence redesign, the imperfect/tenth (IAC) drawn from the family
+    # (operator ruling 2026-07-21: any audible cadence may close, not only a PAC;
+    # LastCadenceIsPAC -> LastCadenceIsAudible). The default genre draws the authentic
+    # family, so the close is one of {PAC, IAC}.
     plan = _plan()
     last = max(plan.cadences, key=lambda c: c.bar)
-    assert last.cadence_type == "PAC"
+    assert last.cadence_type in ("PAC", "IAC")
     assert last.bar == plan.total_bars
     assert last.local_key == "C"
 

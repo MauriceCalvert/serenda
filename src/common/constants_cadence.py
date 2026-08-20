@@ -27,6 +27,41 @@ CONSORTS_DIR: Path = _ROOT / "data" / "consorts"
 # the N6 seam contract: the entry gate renders adjacent cadences ahead).
 CADENCE_TEMPLATES_PATH: Path = _ROOT / "data" / "cadences" / "templates.yaml"
 
+# The FINAL-cadence family grammar and the realisation-WEIGHT table (the cadence
+# redesign, docs/Tier3_Design/cadence_redesign.md sec 7.1). A003: the family draw
+# (which soprano close, octave/tenth voicing, Picardy third) and the weight->gesture
+# map are RULES, so they are data. cadence_grammar loads and validates both.
+CADENCE_FINAL_FAMILY_PATH: Path = _ROOT / "data" / "cadences" / "final_family.yaml"
+CADENCE_WEIGHT_PATH: Path = _ROOT / "data" / "cadences" / "weight.yaml"
+
+# Realisation weight (cadence_redesign.md sec 6.1): the ordinal that grades the
+# GESTURE breadth, replacing the overloaded 1-5 strength scalar. comma/light are the
+# interior breaths (1 bar); full is the standard 2-bar close; grand the 3-bar
+# flourish. Interior slots may draw only the INTERIOR weights (D017, sec 6.3).
+CADENCE_WEIGHT_COMMA: str = "comma"
+CADENCE_WEIGHT_LIGHT: str = "light"
+CADENCE_WEIGHT_FULL: str = "full"
+CADENCE_WEIGHT_GRAND: str = "grand"
+CADENCE_WEIGHTS: frozenset[str] = frozenset({
+    CADENCE_WEIGHT_COMMA, CADENCE_WEIGHT_LIGHT, CADENCE_WEIGHT_FULL, CADENCE_WEIGHT_GRAND,
+})
+CADENCE_INTERIOR_WEIGHTS: frozenset[str] = frozenset({
+    CADENCE_WEIGHT_COMMA, CADENCE_WEIGHT_LIGHT,
+})
+# Bars each weight's gesture consumes (validate_cadence_invariants keys spans on the
+# weight, not the type: a comma/light interior is 1 bar, a full close 2, the grand 3).
+CADENCE_WEIGHT_BARS: dict[str, int] = {
+    CADENCE_WEIGHT_COMMA: 1, CADENCE_WEIGHT_LIGHT: 1,
+    CADENCE_WEIGHT_FULL: 2, CADENCE_WEIGHT_GRAND: 3,
+}
+
+# The final-close third quality the Picardy draw records on the spec (minor keys).
+CADENCE_THIRD_MAJOR: str = "major"
+CADENCE_THIRD_MINOR: str = "minor"
+# The 2-voice final SONORITY the voicing draw records (cadence_redesign.md sec 4.5).
+CADENCE_VOICING_OCTAVE: str = "octave"
+CADENCE_VOICING_TENTH: str = "tenth"
+
 # CadenceSpec.cadence_type -> template name in data/cadences/templates.yaml.
 # IAC and DC stamp the PAC formula with a pitch adjustment (soprano to
 # the mediant / bass to the submediant respectively).
@@ -56,6 +91,13 @@ CADENCE_SUSPENSION_TYPES: frozenset[str] = frozenset({"4-3", "7-6", "9-8"})
 CADENCE_TEMPLATES_SELF_PREPARED: frozenset[str] = frozenset({
     "cadenza_composta", "cadenza_doppia", "phrygian_cadence", "cadenza_finale",
     "cadenza_piana", "cadenza_grande",
+    # The redesign's final-family addition (cadence_redesign.md sec 7.1): the 1-7-1
+    # neighbour opens on the pre-dominant (bass 4-5-1), so like the other finals it
+    # supplies its own approach (#0053). (The imperfect/tenth close reuses
+    # cadenza_composta, already listed above.) The interior `comma` opens directly on
+    # the dominant (bass 5-1), so it IS its own dominant -- a stamped prep would only
+    # redouble it and break the light gesture D017 wants; it is self-prepared too.
+    "final_neighbour", "comma",
 })
 
 # ---------------------------------------------------------------------------

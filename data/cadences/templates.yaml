@@ -78,6 +78,32 @@ cadenza_composta:
     bass:
       degrees: [4, 5, 1]
       durations: ["1/2", "1", "3/2"]
+  # The seed-drawn prelude metres (the ungated default, kept metre-complete so the PAC
+  # menu is never empty). Same suspension-safe 4-2-7-1 clausula as cadenza_finale.
+  "2/4":
+    bars: 2
+    soprano:
+      degrees: [4, 2, 7, 1]
+      durations: ["1/4", "1/8", "1/8", "1/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/4", "1/2"]
+  "2/2":
+    bars: 2
+    soprano:
+      degrees: [4, 2, 7, 1]
+      durations: ["1/2", "1/4", "1/4", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]
+  "9/8":
+    bars: 2
+    soprano:
+      degrees: [4, 2, 7, 1]
+      durations: ["3/8", "1/4", "1/2", "9/8"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["3/8", "3/4", "9/8"]
 
 half_cadence:
   "3/4":
@@ -203,6 +229,16 @@ comma:
     bass:
       degrees: [5, 1]
       durations: ["1/2", "1/2"]
+  # 3/2 (the hornpipe's metre): the doubled 3/4 comma -- a light leading-tone breath
+  # over the dominant, resolving to the tonic for the rest of the bar.
+  "3/2":
+    bars: 1
+    soprano:
+      degrees: [7, 1]
+      durations: ["1/2", "1"]
+    bass:
+      degrees: [5, 1]
+      durations: ["1/2", "1"]
 
 cadenza_grande:
   # The grand stepwise descent 6-5-4-3-2-1 (cadences.md S5.7), the 3-bar FINAL
@@ -235,6 +271,34 @@ cadenza_grande:
     bass:
       degrees: [4, 3, 2, 5, 1]
       durations: ["1/2", "1/2", "1/2", "1/2", "1"]
+  # The seed-drawn prelude metres. The 6-5-4 descent shadows the bass in parallel thirds
+  # (4-3-2), then 3-2 over the held dominant, tonic full-bar on the resolution downbeat.
+  # No suspension (grande is in _NO_SUSPENSION_TEMPLATES), so only strong-beat consonance
+  # is required -- every non-passing tone is a third, sixth or octave.
+  "2/4":
+    bars: 3
+    soprano:
+      degrees: [6, 5, 4, 3, 2, 1]
+      durations: ["1/4", "1/4", "1/4", "1/8", "1/8", "1/2"]
+    bass:
+      degrees: [4, 3, 2, 5, 1]
+      durations: ["1/4", "1/4", "1/4", "1/4", "1/2"]
+  "2/2":
+    bars: 3
+    soprano:
+      degrees: [6, 5, 4, 3, 2, 1]
+      durations: ["1/2", "1/2", "1/2", "1/4", "1/4", "1"]
+    bass:
+      degrees: [4, 3, 2, 5, 1]
+      durations: ["1/2", "1/2", "1/2", "1/2", "1"]
+  "9/8":
+    bars: 3
+    soprano:
+      degrees: [6, 5, 4, 3, 2, 1]
+      durations: ["3/8", "3/8", "3/8", "3/4", "3/8", "9/8"]
+    bass:
+      degrees: [4, 3, 2, 5, 1]
+      durations: ["3/8", "3/8", "3/8", "9/8", "9/8"]
 
 cadenza_doppia:
   # The suspension-laden intermediate PAC (template_for: a peak-tension
@@ -345,6 +409,35 @@ cadenza_finale:
     bass:
       degrees: [4, 5, 1]
       durations: ["1/2", "1", "3/2"]
+  # The seed-drawn prelude metres (metre is picked per seed from the figure pool's
+  # attested metres, brief_resolver_metre). The 4-2-7-1 clausula is re-timed to each
+  # bar: the note over the dominant is degree 2 so the auto 4-3 suspension prepares a
+  # consonant 6th (as in 4/4), never a strong-beat 7th. Tonic lands full-bar on the
+  # resolution downbeat.
+  "2/4":
+    bars: 2
+    soprano:
+      degrees: [4, 2, 7, 1]
+      durations: ["1/4", "1/8", "1/8", "1/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/4", "1/2"]
+  "2/2":
+    bars: 2
+    soprano:
+      degrees: [4, 2, 7, 1]
+      durations: ["1/2", "1/4", "1/4", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]
+  "9/8":
+    bars: 2
+    soprano:
+      degrees: [4, 2, 7, 1]
+      durations: ["3/8", "1/4", "1/2", "9/8"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["3/8", "3/4", "9/8"]
 
 # The SECOND grand final close (docs/Tier3_Design/cadence_notes.md P2.1): the
 # plain stepwise descent finale, the cross-seed counterpart to cadenza_finale's
@@ -381,3 +474,117 @@ cadenza_piana:
     bass:
       degrees: [4, 5, 1]
       durations: ["1/4", "3/4", "1"]
+  # The seed-drawn prelude metres. The dominant enters SHORT on a weak sub-beat so the
+  # degree-3 note over it (which the auto 4-3 suspension splits into a 7-6 wiggle) never
+  # lands a strong-beat 7th -- the plain 4-3-2-1 descent then resolves full-bar to the tonic.
+  "2/4":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 1]
+      durations: ["1/8", "1/8", "1/4", "1/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/8", "3/8", "1/2"]
+  "2/2":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 1]
+      durations: ["1/4", "1/4", "1/2", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "3/4", "1"]
+  # No 8/4 here: the plain descent's held dominant would exceed a full 8/4 bar (a breve),
+  # which the cadence stamp does not broaden past. 8/4's major final keeps cadenza_finale,
+  # cadenza_grande and cadenza_composta, whose held note is only the one-bar tonic.
+  "9/8":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 1]
+      durations: ["1/8", "1/4", "3/4", "9/8"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/8", "1", "9/8"]
+
+# The do-ti-do NEIGHBOUR close 1-7-1 (cadence_redesign.md sec 4.6): the single
+# most common Bach soprano close (10.9%), which the old menu lacked. The soprano
+# sits on the tonic, drops to the leading tone OVER the dominant (bar 1, beat 3+),
+# and returns to the tonic full-bar on the resolution downbeat. Over the bass
+# 4-5-1 the verticals are a fifth (1/4), the V's major third (7/5), then the
+# octave (1/1). When a suspension is drawn the soprano's degree-7 note splits into
+# a 4-3 (a degree-1 fourth over the dominant resolving down to the leading tone) --
+# a clean cantizans. A perfect (soprano-on-1) close: voiced as the OCTAVE final.
+# Self-prepared (bass opens on the pre-dominant, #0053). Both modes (the leading
+# tone is the raised degree 7 the grid already warrants over the dominant, #0045).
+final_neighbour:
+  "3/4":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1]
+      durations: ["1/4", "1/2", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/2", "3/4"]
+  "4/4":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1]
+      durations: ["1/2", "1/2", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]
+  "3/8":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1]
+      durations: ["1/8", "1/4", "3/8"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/8", "1/4", "3/8"]
+  "6/8":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1]
+      durations: ["3/8", "3/8", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["3/8", "3/8", "3/4"]
+  "6/4":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1]
+      durations: ["1/2", "1", "3/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1", "3/2"]
+  "3/2":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1]
+      durations: ["1/2", "1", "3/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1", "3/2"]
+  "2/4":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1]
+      durations: ["1/4", "1/4", "1/2"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/4", "1/2"]
+  "2/2":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1]
+      durations: ["1/2", "1/2", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]
+  "9/8":
+    bars: 2
+    soprano:
+      degrees: [1, 7, 1]
+      durations: ["3/8", "3/4", "9/8"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["3/8", "3/4", "9/8"]

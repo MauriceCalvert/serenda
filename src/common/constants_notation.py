@@ -61,8 +61,14 @@ NOTATION_OUTPUT: bool = os.environ.get("SERENDA_NOTATION") == "1"
 # from cadence_renderer (L002 minimal-scope-by-reach): the notation layer's
 # composed-duration universe and the cadence renderer's stamp gate share one
 # definition (A007).
+#
+# Each value is one full bar of a supported metre (the held final tonic): 3/4 is the
+# 3/4 and 6/8 bar, 1 the 4/4 and 2/2 bar, 3/2 the 3/2 and 6/4 bar. The seed-drawn prelude
+# metres add 9/8 (a 9/8 bar). The 2/4 bar (1/2) is already in VALID_DURATIONS, so it needs
+# no broadening; 8/4 is not offered (no mined peer rhythm, brief_resolver_metre), so its
+# breve bar is deliberately absent.
 CADENCE_BROADENING_DURATIONS: frozenset[Fraction] = frozenset({
-    Fraction(3, 4), Fraction(1), Fraction(3, 2),
+    Fraction(3, 4), Fraction(1), Fraction(3, 2), Fraction(9, 8),
 })
 
 # Dead-band half-width (semitones) around the split point: a note this close

@@ -21,6 +21,12 @@ class _Proto:
     secondary_target: str | None   # key whose dominant this slot is (V/x)
     numeral_override: str | None   # e.g. "V/V"
     is_dominant_prep: bool
+    # A minor-key Picardy final: this tonic slot's third is RAISED, so the resolve
+    # pass builds a MAJOR tonic triad (I, not i) -- like the forced dominant, a fixed
+    # quality that overrides any drawn one, so the raised third is spelled and
+    # warranted (cadence_redesign.md sec 7.4). Default False leaves every other slot
+    # bit-for-bit unchanged.
+    picardy_third:    bool = False
 
 
 def _bar_window(bar: int, bl: Fraction) -> tuple[Fraction, Fraction]:

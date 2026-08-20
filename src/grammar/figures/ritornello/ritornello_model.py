@@ -14,8 +14,7 @@ via plan_builder (A005 -- all draws are salted planner streams).
 from fractions import Fraction
 from pathlib import Path
 
-from cadence.cadence_policy import CadencePolicy, load_policy
-from common.constants import CADENCE_POLICY_PATH, CADENCE_SLOT_FINAL
+from common.constants import CADENCE_SLOT_FINAL
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -105,12 +104,11 @@ class RitornelloModel(CompositionModel):
             seed=brief.seed, home_key=brief.home_key, requested=total_bars,
         )
         key_journey: list[tuple[int, str]] = _key_journey(plan=plan)
-        policy: CadencePolicy = load_policy(CADENCE_POLICY_PATH)
         final: CadenceSpec = cadence_planner.build_cadence_spec(
             bar=total_bars, slot=CADENCE_SLOT_FINAL, local_key=brief.home_key,
             tension=arc_planner.tension_at(arc=arc, bar=total_bars), arc=arc,
             scoring=scoring, total_bars=total_bars, metre=metre,
-            templates_path=templates_path, policy=policy,
+            templates_path=templates_path, final_family=brief.final_family,
             inversion_interval=inversion_interval, cadence_rng=cadence_rng,
             force_template=_FINAL_CLOSE_TEMPLATE,
         )

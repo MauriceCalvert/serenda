@@ -44,7 +44,7 @@ def front_matter(root: Element, header: ScoreHeader) -> None:
     <credit> elements carry the page-1 text -- title centred, instrument
     line under it, the credit right-aligned below the title."""
     work: Element = SubElement(root, "work")
-    title: str = f"{header.genre.title()} in {header.home_key}"
+    title: str = header.display_title()
     sub(work, "work-title", title)
     ident: Element = SubElement(root, "identification")
     sub(ident, "creator", header.composer, type="composer")

@@ -175,6 +175,12 @@ def _resolve_chord(
         chord = dominant_triad_pcs(key=p.local_key)
         root_pc = (parse_key(key=p.local_key)[0] + 7) % 12
         return chord, "V", "D", root_pc
+    if p.picardy_third:
+        # A minor-key Picardy final: a fixed MAJOR tonic triad (I) whose raised third
+        # declares its own alteration, so the checker warrants it (cadence_redesign.md
+        # sec 7.4). Like the forced dominant, a fixed quality -- it does not draw.
+        root_pc = natural_scale_pcs(key=p.local_key)[p.root_degree - 1]
+        return quality_pcs(root_pc=root_pc, quality="major"), (p.numeral_override or "I"), function, root_pc
     chord = triad_pcs(key=p.local_key, root_degree=p.root_degree)
     out_numeral: str = numeral
     if p.numeral_override is not None:
@@ -211,13 +217,15 @@ def _resolve(
         # The two dominant branches keep their B2 major triad and do not draw; they still
         # set `previous`, so Q3 alternates ACROSS them rather than resetting at each one.
         is_diatonic: bool = p.secondary_target is None and not force
-        if quality is not None and is_diatonic:
+        # The Picardy tonic is a FIXED major triad (like the forced dominant): it does
+        # not draw its quality, so the raised third survives the S18 draw.
+        if quality is not None and is_diatonic and not p.picardy_third:
             chord, previous = _drawn_chord(
                 proto=p, root_pc=root_pc, function=function, previous=previous,
                 forbid=_next_authored_quality(protos=protos, i=i, table=table),
                 quality=quality,
             )
-        if quality is not None and not is_diatonic:
+        if quality is not None and (not is_diatonic or p.picardy_third):
             previous = _DOMINANT_BRANCH_QUALITY
         # WHICH alterations this chord declares. On the DIATONIC branch the producer reads them
         # off the chord's own tertian stack (S10.3d) -- the only thing that can say whether a

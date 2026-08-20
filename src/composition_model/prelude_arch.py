@@ -11,7 +11,7 @@ are the grammar (form_dossier S3/S4). This Form realises that phase-bank:
   establishing both the home key and the figure the whole piece spins.
 - **SPIN**   -- the body's developmental heart: the invariant cell over a DIATONIC
   descending-fifths sequence with the tonic WITHHELD (no interior cadence), split into
-  two spans that CARRIER-SWAP the figure hand-to-hand (form_dossier S3.2).
+  several spans that CARRIER-SWAP the figure hand-to-hand every few bars (form_dossier S3.2).
 - **GATHER** -- the bass gathers onto a held DOMINANT pedal, the figure arpeggiating above:
   the tension arrival that gives the arch a goal (S3.5, register-descent pedal-gathering).
 - **PEDAL**  -- a held TONIC pedal, the resolution, before the one terminal cadence (S4:
@@ -25,16 +25,18 @@ returns intact; the RENDER seam moves onto the VM.** The budget figure engine is
 (T10) and the VM is the one figure engine (A002), so `render_model_body` builds a
 `ResolvedPlan` over its own frozen spans and drives `realizer.realize_span` per span. That
 is what "T9 claims the body" was always meant to be, arriving on a Form already shaped for
-it: the spun phases are `spun_gesture`, which `vm_figure_bars` claims as `state_subject` and
-`realize_spun_delegate` renders through the untouched spun stack (D2); the pedal phases are
-the `pedal` family, which the VM claims as `F.arpeggio` over the held companion. **The pedal
+it: the spun phases are `spun_dialogue`, which `vm_figure_bars` claims as `state_subject` and
+`realize_spun_delegate` renders through the untouched spun stack (D2) -- the lead runs the
+figure over a MOVING peer (the corpus peer rhythm), so the follow voice is not a dead drone;
+the pedal phases are the `pedal` family, which the VM claims as `F.arpeggio` over the held
+companion. **The pedal
 phases carry arpeggios because that is `D.pedal`'s policy** -- nothing here authors a
 surface.
 
 The invariant cell is drawn per seed from the slice's own MINED cell vocabulary
 (`device_schedule_cells.draw_cell`, `cell_source: mined` ->
 `data/grammars/device_schedule/preludes_cells.yaml`): a signed interval SHAPE plus its
-coupled RHYTHM, spun -- tiled to fill each chord -- through the HEAD and the two SPIN spans.
+coupled RHYTHM, spun -- tiled to fill each chord -- through the HEAD and every SPIN span.
 Different seeds draw different real Bach openings, so the whole piece differs, not just its
 final cadence. "Gestures, not templates" (operator 2026-07-12): the cell is a drawn gesture,
 never a hand-authored degree/harmony template. It replaces the deleted `choose_head`, which
@@ -45,7 +47,7 @@ the repertoire this Form composes. Determinism (A005): drawn ONCE in the planner
 Single home key (v1): the travel is the arch's harmonic-function + textural journey, not key
 modulation. The dominant is a GOAL inside the grid (the GATHER pedal), never a key area.
 
-**The spun phases are deliberately NOT `elaborate`**, which is the contract `spun_gesture`
+**The spun phases are deliberately NOT `elaborate`**, which is the contract `spun_dialogue`
 still names them under. That flag is `device_schedule`'s and gates three things at once (the
 mined relief-bar draw, the applied-dominant leading-tone exclusion, and the finding-0177
 cross-span seam veto). The arch therefore composes with the seam veto off, as the
@@ -64,7 +66,10 @@ from common.constants_prelude import (
     DOMINANT_PEDAL_BARS as _GATHER_BARS,
     HEAD_BARS as _HEAD_BARS,
     MIN_SPIN_BARS as _MIN_SPIN_BARS,
+    SPIN_SWAP_BARS as _SPIN_SWAP_BARS,
+    STATIONS_GATHER as _GATHER_HARMONY,
     STATIONS_HEAD as _HEAD_CELL,
+    STATIONS_PEDAL as _PEDAL_HARMONY,
     STATIONS_SPIN as _SPIN_STATIONS,
     TONIC_PEDAL_BARS as _PEDAL_BARS,
 )
@@ -85,6 +90,7 @@ from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_vm_route import _mined_recipes as mined_recipes
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.peer_rhythm_source import stamp_peer_grammar
 from planner.plan_invariants import validate_figuration_invariants
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
 from realizer.realize_seam import SpanCarry, empty_carry
@@ -100,7 +106,11 @@ from tracer import NULL_TRACER, Tracer
 # The budgets + station patterns are NORMATIVE, so they live in common.constants_prelude
 # (L002); imported at the top under this module's historical private names
 # (_HEAD_BARS/_GATHER_BARS/_PEDAL_BARS/_MIN_SPIN_BARS/_HEAD_CELL/_SPIN_STATIONS).
-_SPUN_FAMILY: str = "spun_gesture"   # HEAD + the two SPIN spans spin the drawn gesture
+_SPUN_FAMILY: str = "spun_dialogue"  # HEAD + the alternating SPIN spans spin the drawn gesture
+# over a MOVING peer (spun_dialogue), not a held drone (spun_gesture): the follow voice carries
+# the corpus peer rhythm so it is not rhythmically dead under the lead figure (operator ear
+# 2026-08-19). Only the second voice differs between the two families; the lead figure, seating,
+# rotation and carrier-swap are shared (realizer.spun_gesture.render_spun_span).
 _PEDAL_FAMILY: str = "pedal"
 _DOMINANT_DEGREE: int = 5        # the GATHER pedal degree (the dominant pedal)
 _TONIC_DEGREE: int = 1           # the PEDAL degree (the tonic pedal) and head close
@@ -114,11 +124,19 @@ def _tiled(cell: tuple[int, ...], bars: int) -> tuple[int, ...]:
     return tuple(cell[i % len(cell)] for i in range(bars))  # lawcheck: L028 index arithmetic, not a quantity -- both sides are positions in the cycle
 
 
+def _even_split(*, total: int, parts: int) -> list[int]:
+    """*total* bars divided into *parts* contiguous, near-equal segments (the LATER segments take
+    the one-bar remainder, so the FIRST carrier swap falls as early as the bar count allows), the
+    lengths summing back to *total* exactly."""
+    base, extra = divmod(total, parts)  # lawcheck: L028 dividing a BAR count into segment bar counts
+    return [base + (1 if i >= parts - extra else 0) for i in range(parts)]  # lawcheck: L028 remainder distribution over segment indices
+
+
 def _spun_span(
     *, start_bar: int, bars: int, key: str, progression: tuple[int, ...],
     lead_role: str,
 ) -> FigurationSpec:
-    """A HEAD/SPIN span in the spun_gesture family. ``spun_cell`` is left None here --
+    """A HEAD/SPIN span in the spun_dialogue family. ``spun_cell`` is left None here --
     the phase layout is a fixed function of the length (no RNG, so the budget assert is
     testable standalone); the planner draws the mined cell in build_spans (A005) and
     fills it onto every spun span before rendering."""
@@ -129,23 +147,31 @@ def _spun_span(
 
 
 def _pedal_span(
-    *, start_bar: int, bars: int, key: str, degree: int,
+    *, start_bar: int, bars: int, key: str, pedal_degree: int, harmony: tuple[int, ...],
 ) -> FigurationSpec:
-    """A pedal-arrival span: the figure arpeggiates over a HELD pedal on *degree* (5 = the
-    GATHER dominant pedal, 1 = the PEDAL tonic close). The bass stops walking -- the
-    textural contrast that makes the arch arrive -- and the VM gives the upper voice
-    `F.arpeggio` for every bar of it (`realize_plan.vm_figure_bars`)."""
+    """A pedal-arrival span: the bass HOLDS *pedal_degree* (5 = the GATHER dominant pedal, 1 = the
+    PEDAL tonic close) while the upper voice arpeggiates a CHANGING *harmony* tiled over it. The bass
+    stops walking -- the textural contrast that makes the arch arrive -- and the VM gives the upper
+    voice `F.arpeggio` for every bar (`realize_plan.vm_figure_bars`).
+
+    The harmony MOVES bar to bar (the pedal-point idiom: the dominant pedal arpeggiates the dominant
+    triad I(6/4)->iii->V so its peaks ascend G-B-D, the tonic pedal is the plagal I->IV), so the held
+    bars do not read as one static block and their arpeggio peaks do not fixate on one top note
+    (operator ear 2026-08-19). Every chord keeps *pedal_degree* a chord tone, so the held bass is
+    consonant and the harmony checker is clean; the bass pitch is the pedal, decoupled from the
+    changing chord roots (`realize_span` seats it once from `pedal_degree`, the upper arpeggio from
+    each bar's own slot)."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=key, lead_voice=0,
-        progression=(degree,) * bars, figure_family=_PEDAL_FAMILY,
-        lead_role="soprano", pedal_degree=degree,
+        progression=_tiled(harmony, bars), figure_family=_PEDAL_FAMILY,
+        lead_role="soprano", pedal_degree=pedal_degree,
     )
 
 
 def _phase_spans(*, home_key: str, body_end: int) -> list[tuple[str, FigurationSpec]]:
     """The phase-bank arch over body bars [1, body_end], each span labelled with its PHASE:
-    HEAD, two carrier-swapped SPIN spans, GATHER (dominant pedal), PEDAL (tonic pedal). The
-    terminal cadence owns [body_end + 1, total].
+    HEAD, the alternating carrier-swapped SPIN spans, GATHER (dominant pedal), PEDAL (tonic
+    pedal). The terminal cadence owns [body_end + 1, total].
 
     **The SPIN's roots are `STATIONS_SPIN` tiled** -- `(4, 7, 3, 6, 2)`, a diatonic
     descending-fifths circle that withholds the tonic AND the dominant for its whole length,
@@ -161,7 +187,9 @@ def _phase_spans(*, home_key: str, body_end: int) -> list[tuple[str, FigurationS
     explicitly permitted (the circle-of-fifths minuet is on the ear-approved list). **The
     fifths do not leak outside SPIN**: the HEAD tiles `STATIONS_HEAD` (I-ii-V-I -- a tonic
     prolongation is a structural anchor, and prolongation is first-class in the corpus at
-    0.147), and GATHER and PEDAL are single held degrees.
+    0.147), and GATHER and PEDAL hold a single PEDAL degree in the bass while the upper voice
+    arpeggiates the pedal-point idiom above it (`STATIONS_GATHER` I(6/4)-iii-V, peaks ascending
+    G-B-D; `STATIONS_PEDAL` I-IV) -- a fixed bass, not a walking fifths cursor.
 
     **The spin is deliberately NOT phrased** (campaign step 3b), and the reason is the arch's
     own form rather than a limitation of the phrase plan. It was wired to `plan_phrased_body`
@@ -177,31 +205,34 @@ def _phase_spans(*, home_key: str, body_end: int) -> list[tuple[str, FigurationS
         f">= {_MIN_SPIN_BARS}); ask for more total bars (a WTC prelude wants room to "
         f"travel before it gathers onto the pedals)"
     )
-    # The carrier swap: the figure trades hands at the spin's midpoint.
-    spin_a: int = spin_total // 2  # lawcheck: L028 bars into bars -- halving one span's BAR count
-    spin_b: int = spin_total - spin_a
-    # ONE circle over the whole spin, SLICED across the carrier swap, so the harmony runs
-    # straight through the hand-trade instead of restarting at it.
+    # The carrier swap: the figure trades hands about every _SPIN_SWAP_BARS bars (operator ear
+    # 2026-08-19), alternating soprano-led / bass-led, instead of one swap at the spin's midpoint
+    # (which fell ~13 bars in). ONE circle over the whole spin, SLICED across every swap, so the
+    # descending-fifths harmony runs straight through each hand-trade instead of restarting at it.
     spin: tuple[int, ...] = _tiled(_SPIN_STATIONS, spin_total)
+    swaps: int = max(2, round(spin_total / _SPIN_SWAP_BARS))  # >= 2: the spin always trades hands
+    seg_lens: list[int] = _even_split(total=spin_total, parts=swaps)
     spans: list[tuple[str, FigurationSpec]] = []
     bar: int = 1
     spans.append(("HEAD", _spun_span(
         start_bar=bar, bars=_HEAD_BARS, key=home_key,
         progression=_tiled(_HEAD_CELL, _HEAD_BARS), lead_role="soprano")))
     bar += _HEAD_BARS
-    spans.append(("SPIN", _spun_span(
-        start_bar=bar, bars=spin_a, key=home_key,
-        progression=spin[:spin_a], lead_role="soprano")))
-    bar += spin_a
-    spans.append(("SPIN", _spun_span(
-        start_bar=bar, bars=spin_b, key=home_key,
-        progression=spin[spin_a:], lead_role="bass")))
-    bar += spin_b
+    pos: int = 0
+    for i, seg in enumerate(seg_lens):
+        role: str = "soprano" if i % 2 == 0 else "bass"  # lawcheck: L028 alternation index, not a quantity
+        spans.append(("SPIN", _spun_span(
+            start_bar=bar, bars=seg, key=home_key,
+            progression=spin[pos:pos + seg], lead_role=role)))
+        bar += seg
+        pos += seg
     spans.append(("GATHER", _pedal_span(
-        start_bar=bar, bars=_GATHER_BARS, key=home_key, degree=_DOMINANT_DEGREE)))
+        start_bar=bar, bars=_GATHER_BARS, key=home_key,
+        pedal_degree=_DOMINANT_DEGREE, harmony=_GATHER_HARMONY)))
     bar += _GATHER_BARS
     spans.append(("PEDAL", _pedal_span(
-        start_bar=bar, bars=_PEDAL_BARS, key=home_key, degree=_TONIC_DEGREE)))
+        start_bar=bar, bars=_PEDAL_BARS, key=home_key,
+        pedal_degree=_TONIC_DEGREE, harmony=_PEDAL_HARMONY)))
     bar += _PEDAL_BARS
     assert bar == body_end + 1, (
         f"prelude arch: phases covered to bar {bar - 1}, expected {body_end}"
@@ -300,12 +331,19 @@ class PreludeArchModel(CompositionModel):
             total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
         )
         # The per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure
-        # sits in. The arch's own carrier swap is where it earns its keep -- SPIN-b hands the
-        # figure to the bass, so the register HOME moves and the trajectory makes that one
-        # deliberate octave event instead of a per-bar argmin's accident.
+        # sits in. The arch's own carrier swaps are where it earns its keep -- each SPIN span
+        # hands the figure between soprano and bass, so the register HOME moves with it and the
+        # trajectory makes those deliberate octave events instead of a per-bar argmin's accident.
         spans = stamp_figure_register(
             figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars,
+        )
+        # The moving PEER rhythm for the follow voice (peer_rhythm_grammar.md), drawn once here on
+        # its own salt and stamped onto every spun_dialogue span (A005). This is what the shipped
+        # `prelude` genre stamps too, so the arch's follow is now as alive as the device walk's --
+        # the metre always has a peer profile, since the metre palette is gated on exactly that.
+        spans = stamp_peer_grammar(
+            spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         )
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,

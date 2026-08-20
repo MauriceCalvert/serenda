@@ -20,11 +20,36 @@ from brief.brief_resolver_genre import resolve_genre
 from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import resolve_journey
+from brief.brief_resolver_metre import resolve_metre
 from brief.brief_resolver_tempo import resolve_tempo
 from brief.vector_resolver import resolve_vectors
 from surface.surface_recipe import surface_recipe_from_block
 
 logger = logging.getLogger(__name__)
+
+
+def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool]:
+    """The cadence / dance flow knobs read off the merged genre (defensive: external
+    data). Returns (continuous_flow, final_family, da_capo, bass_idiom, bass_drone).
+
+    - continuous_flow (D017): a continuous idiom flows to one final cadence -- default
+      it on from an inline idiom too, unless the YAML pins it.
+    - final_family (cadence_redesign.md sec 6.2): which region of the final family this
+      genre closes from. Defaults "authentic"; validated in cadence_select.draw_final.
+    - bass_idiom / bass_drone: the fortspinnung/periodic bass options (byte-neutral
+      defaults)."""
+    continuous_flow = bool(
+        merged.get("continuous_flow", merged.get("idiom") in CONTINUOUS_FLOW_IDIOMS)
+    )
+    final_family = str(merged.get("final_family", "authentic"))
+    da_capo = bool(merged.get("da_capo", False))
+    bass_idiom = str(merged.get("bass_idiom", BASS_IDIOM_DEFAULT))
+    assert bass_idiom in VALID_BASS_IDIOMS, (
+        f"bass_idiom must be one of {sorted(VALID_BASS_IDIOMS)}, got {bass_idiom!r}; "
+        f"fix the genre file or brief"
+    )
+    bass_drone = bool(merged.get("bass_drone", False))
+    return continuous_flow, final_family, da_capo, bass_idiom, bass_drone
 
 
 def resolve(
@@ -51,22 +76,9 @@ def resolve(
     merged = genre.merged
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
     subject_modulates = bool(merged.get("subject_modulates", False))
-    # D017: a continuous idiom (a durezze suspension chain) flows to one final
-    # cadence -- default it on even from inline vectors, unless the YAML pins it.
-    continuous_flow = bool(
-        merged.get("continuous_flow", merged.get("idiom") in CONTINUOUS_FLOW_IDIOMS)
-    )
-    da_capo = bool(merged.get("da_capo", False))
-    # The bass idiom (fortspinnung only): "none" (default, byte-identical) or the
-    # Rameau "pedal_leap" carrier-swap-tied pedal+leap bass. Defensive: external data.
-    bass_idiom = str(merged.get("bass_idiom", BASS_IDIOM_DEFAULT))
-    assert bass_idiom in VALID_BASS_IDIOMS, (
-        f"bass_idiom must be one of {sorted(VALID_BASS_IDIOMS)}, got {bass_idiom!r}; "
-        f"fix the genre file or brief"
-    )
-    # Drone-bass opt-in (periodic gait only, the Rameau musette): a re-struck
-    # tonic pedal in place of the per-beat chord tone. Defensive: external data.
-    bass_drone = bool(merged.get("bass_drone", False))
+    # The cadence / dance flow knobs (continuous_flow, final_family, da_capo,
+    # bass_idiom, bass_drone) -- read defensively off the merged genre.
+    continuous_flow, final_family, da_capo, bass_idiom, bass_drone = _resolve_flow_knobs(merged)
     opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
@@ -82,6 +94,12 @@ def resolve(
         knobs=genre.knobs,
         subject_modulates=subject_modulates,
     )
+
+    # The composing METRE: the seed picks one of the genre's available mined metres (a prelude
+    # is a different metre per seed, not always 4/4), or keeps the genre's declared metre where
+    # its mine attests none (a minuet stays 3/4). Drawn HERE, before tempo, because #0065's bpm
+    # derivation reads the metre; carried on ResolvedBrief.metre so the executor draws none (A005).
+    metre = resolve_metre(merged=merged, seed=journey.seed)
 
     # A genre (or a brief) may override the affect's tempo TERM without taking the rest of the
     # affect with it. The affect owns tempo INTENT by default and still does -- this is a
@@ -102,7 +120,7 @@ def resolve(
     )
     tempo = resolve_tempo(
         merged=merged,
-        metre=genre.metre,
+        metre=list(metre),
         tempo_term=tempo_term,
     )
 
@@ -161,7 +179,7 @@ def resolve(
         answer_key_path=journey.answer_key_path,
         archetype=journey.archetype,
         archetype_pinned=journey.archetype_pinned,
-        metre=tuple(genre.metre),
+        metre=metre,
         voice_count=genre.voice_count,
         subject_length_bars=genre.knobs.subject_length_bars,
         inversion_distances=list(genre.knobs.inversion_distances),
@@ -173,6 +191,7 @@ def resolve(
         codetta=genre.knobs.codetta,
         subject_modulates=subject_modulates,
         continuous_flow=continuous_flow,
+        final_family=final_family,
         da_capo=da_capo,
         bass_idiom=bass_idiom,
         bass_drone=bass_drone,
@@ -180,7 +199,7 @@ def resolve(
         exordium=journey.exordium_name,
         instrumentation=instrument.instrumentation,
         consort=instrument.consort,
-        title=merged.get("title"),
+        title=brief.get("title", merged.get("title")),
         lead_strategy=genre.lead_strategy,
         seed=journey.seed,
         sequenceability_weight=affect.sequenceability_weight,

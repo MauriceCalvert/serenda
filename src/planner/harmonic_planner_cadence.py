@@ -8,8 +8,10 @@ resolution). Hoisted out of harmonic_planner (M008).
 
 from fractions import Fraction
 
+from common.constants import CADENCE_THIRD_MAJOR
 from common.domain import CadenceSpec
 from planner.harmonic_planner_proto import _Proto, _bar_window
+from theory.harmony import parse_key
 
 
 def _cadence_bar_protos(
@@ -115,6 +117,28 @@ def _cadence_bar_protos(
                    numeral_override=None, is_dominant_prep=False),
         ]
     resolution_root: int = 6 if cadence.cadence_type == "DC" else 1
+    # A minor-key Picardy final (the tenth close's third_quality drawn major, sec 7.4):
+    # the resolution tonic is a MAJOR tonic triad so its raised third is spelled and
+    # warranted. Only the tonic resolution (root 1) in a minor key.
+    picardy: bool = (
+        cadence.third_quality == CADENCE_THIRD_MAJOR
+        and resolution_root == 1
+        and parse_key(key=key)[1] == "minor"
+    )
+    if picardy:
+        # The Picardy tenth close lands the MAJOR tonic on the downbeat for the WHOLE
+        # resolution bar (its leading tone sat in the approach bar), so BOTH halves are
+        # the major tonic -- the raised third is warranted across the bar and the grid
+        # matches the sounded tonic, rather than the composta-style held dominant that
+        # would leave the downbeat C-sharp chromatic in the dominant half.
+        return [
+            _Proto(start=start, end=half, local_key=key, root_degree=1, force_dominant=False,
+                   secondary_target=None, numeral_override=None, is_dominant_prep=False,
+                   picardy_third=True),
+            _Proto(start=half, end=end, local_key=key, root_degree=1, force_dominant=False,
+                   secondary_target=None, numeral_override=None, is_dominant_prep=False,
+                   picardy_third=True),
+        ]
     return [
         _Proto(start=start, end=half, local_key=key, root_degree=5,
                force_dominant=True, secondary_target=None,

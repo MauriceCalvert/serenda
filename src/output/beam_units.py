@@ -23,6 +23,7 @@ _PRIMARY_STARTS: dict[tuple[int, int], tuple[Fraction, ...]] = {
     (3, 4): (Fraction(0),),
     (2, 4): (Fraction(0),),
     (2, 2): (Fraction(0), Fraction(1, 2)),
+    (3, 8): (Fraction(0),),
     (6, 8): (Fraction(0), Fraction(3, 8)),
     (9, 8): (Fraction(0), Fraction(3, 8), Fraction(3, 4)),
     (12, 8): tuple(Fraction(3 * k, 8) for k in range(4)),
@@ -31,8 +32,8 @@ _PRIMARY_STARTS: dict[tuple[int, int], tuple[Fraction, ...]] = {
 # Secondary (sixteenth) beam break step within a primary group.
 _SECONDARY_STEP: dict[tuple[int, int], Fraction] = {
     (4, 4): Fraction(1, 4), (3, 4): Fraction(1, 4), (2, 4): Fraction(1, 4),
-    (2, 2): Fraction(1, 2), (6, 8): Fraction(3, 8), (9, 8): Fraction(3, 8),
-    (12, 8): Fraction(3, 8),
+    (2, 2): Fraction(1, 2), (3, 8): Fraction(3, 8), (6, 8): Fraction(3, 8),
+    (9, 8): Fraction(3, 8), (12, 8): Fraction(3, 8),
 }
 
 

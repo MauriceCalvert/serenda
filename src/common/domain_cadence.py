@@ -19,8 +19,15 @@ class CadenceSpec:
     # Canonical cadence policy provenance (finding #0071). Defaulted so isolated
     # renderer fixtures/tools can build a spec without the policy layer.
     slot:         str | None = None             # structural slot it fills (cadence_policy)
-    strength:     int | None = None             # target strength 1-5
+    strength:     int | None = None             # target strength 1-5 (legacy; superseded by weight)
     tells:        tuple[str, ...] = ()           # period ornaments it carries
+    # Cadence-redesign family provenance (cadence_redesign.md sec 6-7). The final is a
+    # FAMILY drawn by the planner (cadence_select) and recorded here; the renderer is a
+    # pure function of these fields (no render-time RNG, A005).
+    weight:        str | None = None            # comma | light | full | grand (the GESTURE breadth)
+    soprano_close: str | None = None            # neighbour | turn | descent | grand | tenth
+    voicing:       str | None = None            # octave | tenth (the 2-voice final sonority)
+    third_quality: str | None = None            # major | minor -- the Picardy draw (minor tenths)
 
 @dataclass(frozen=True)
 class DramaturgicArc:

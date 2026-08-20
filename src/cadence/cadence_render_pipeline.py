@@ -38,6 +38,7 @@ from theory.metre import bar_length
 
 from cadence.cadence_template import CadenceTemplate, load_cadence_template
 from cadence.cadence_voice_geometry import (
+    _apply_picardy,
     _cadential_raise,
     _insert_suspension,
     _to_positions,
@@ -327,6 +328,9 @@ def render_cadence(
         sop_positions=sop_positions, bass_positions=bass_positions,
         start_offset=start_offset, root_pc=root_pc, mode=mode,
         harmonic_grid=harmonic_grid,
+    )
+    sop_pitches = _apply_picardy(
+        spec=spec, sop_raw=sop_raw, sop_pitches=sop_pitches, mode=mode,
     )
 
     notes: list[Note] = _assemble_notes(

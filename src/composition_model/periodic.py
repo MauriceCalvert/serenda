@@ -31,11 +31,10 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from cadence.cadence_policy import CadencePolicy, load_policy
 from common import voice_layout
 from common.voice_layout import VoiceLayout
 from common.constants import (
-    CADENCE_POLICY_PATH,
+    CADENCE_INTERIOR_WEIGHTS,
     CADENCE_SLOT_DOUBLE_BAR,
     CADENCE_SLOT_FINAL,
     FIGURATION_LOWER_TARGET_MIDI,
@@ -56,12 +55,13 @@ from planner.progression_planner import plan_figuration_progression
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
-# A binary dance's medial DOUBLE-BAR close is a 2-bar full cadence; the FINAL
-# close may be 2 bars (finale/piana) or the 3-bar grande (template-driven span,
-# cadence_notes.md P3). The span-aware span layout (planner.figuration_span_plan) fills
-# the body around whatever the cadences consume, so a 3-bar final just shortens
-# the second-half body run.
-_CADENCE_BARS: int = 2
+# A binary dance's medial DOUBLE-BAR close is now a LIGHT interior gesture (the
+# cadence redesign, D017: a comma marks the modulation to the dominant without the
+# old 2-bar ceremonial anvil), so it spans one (occasionally two) bars. The FINAL
+# close may be 2 bars (neighbour/turn/tenth/finale/piana) or the 3-bar grande
+# (template-driven span). The span-aware layout (planner.figuration_span_plan) fills
+# the body around whatever the cadences consume.
+_MEDIAL_CADENCE_SPANS: frozenset[int] = frozenset({1, 2})
 _FINAL_CADENCE_SPANS: frozenset[int] = frozenset({2, 3})
 
 
@@ -169,24 +169,23 @@ class PeriodicModel(CompositionModel):
             (midpoint + 1, home_key),
         ]
 
-        # The two structural cadences run through the canonical policy
-        # (finding #0071): the medial is the binary DOUBLE-BAR slot (IAC or
-        # PAC by the seeded draw, with period tells), the close is the FINAL
-        # slot (PAC). Both are 2-bar full cadences in this form.
-        policy: CadencePolicy = load_policy(CADENCE_POLICY_PATH)
+        # The two structural cadences run through the family grammar (cadence
+        # redesign): the medial is the binary DOUBLE-BAR slot, drawn as a LIGHT
+        # interior gesture (a comma marking the I->V modulation, D017); the close is
+        # the FINAL slot, drawn as the genre's final_family (authentic by default).
         cadences: list[CadenceSpec] = [
             cadence_planner.build_cadence_spec(
                 bar=midpoint, slot=CADENCE_SLOT_DOUBLE_BAR, local_key=dom_key,
                 tension=arc_planner.tension_at(arc=arc, bar=midpoint),
                 arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
-                templates_path=templates_path, policy=policy,
+                templates_path=templates_path, final_family=brief.final_family,
                 inversion_interval=inversion_interval, cadence_rng=cadence_rng,
             ),
             cadence_planner.build_cadence_spec(
                 bar=total_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
                 tension=arc_planner.tension_at(arc=arc, bar=total_bars),
                 arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
-                templates_path=templates_path, policy=policy,
+                templates_path=templates_path, final_family=brief.final_family,
                 inversion_interval=inversion_interval, cadence_rng=cadence_rng,
             ),
         ]
@@ -194,13 +193,15 @@ class PeriodicModel(CompositionModel):
             if c.slot == CADENCE_SLOT_FINAL:
                 assert c.bars in _FINAL_CADENCE_SPANS, (
                     f"the binary dance's FINAL close must span "
-                    f"{sorted(_FINAL_CADENCE_SPANS)} bars (finale/piana 2, grande "
-                    f"3); got {c.bars} ({c.template})"
+                    f"{sorted(_FINAL_CADENCE_SPANS)} bars (2-bar close or 3-bar grande); "
+                    f"got {c.bars} ({c.template})"
                 )
             else:
-                assert c.bars == _CADENCE_BARS, (
-                    f"the binary dance's medial {c.slot} close must be a 2-bar "
-                    f"full cadence; got {c.bars} ({c.template})"
+                assert c.bars in _MEDIAL_CADENCE_SPANS and c.weight in CADENCE_INTERIOR_WEIGHTS, (
+                    f"the binary dance's medial {c.slot} close must be a LIGHT interior "
+                    f"gesture (D017: weight in {sorted(CADENCE_INTERIOR_WEIGHTS)}, spanning "
+                    f"{sorted(_MEDIAL_CADENCE_SPANS)} bars); got {c.bars} bars, weight "
+                    f"{c.weight!r} ({c.template})"
                 )
         return key_journey, cadences
 

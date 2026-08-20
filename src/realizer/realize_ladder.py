@@ -23,9 +23,11 @@ _DEGREES_PER_OCTAVE: int = 7
 _PITCH_CLASSES: int = 12
 
 
-def chord_tone_pos(*, base_pos: int, rung: int, slot: HarmonicSlot) -> int:
-    """The `rung`-th chord tone above (rung >= 0) or below (rung < 0) `base_pos`."""
-    return _chord_tone_pos(base_pos=base_pos, rung=rung, slot=slot)
+def chord_tone_pos(*, base_pos: int, rung: int, slot: HarmonicSlot,
+                   include_root: bool = False) -> int:
+    """The `rung`-th chord tone above (rung >= 0) or below (rung < 0) `base_pos`. `include_root`
+    prepends the held-pedal root (chord_ladder_pos)."""
+    return _chord_tone_pos(base_pos=base_pos, rung=rung, slot=slot, include_root=include_root)
 
 
 def _snap_to_pc(midi: int, pc: int) -> int:
@@ -41,19 +43,22 @@ def _snap_to_pc(midi: int, pc: int) -> int:
 
 def chord_tone_midi(
     *, base_pos: int, rung: int, slot: HarmonicSlot, pos_midi: Callable[[int], int],
+    include_root: bool = False,
 ) -> tuple[int, int]:
     """The `rung`-th chord tone's (MIDI, diatonic position). The position comes from the ladder;
     its MIDI is `pos_midi(position)` SNAPPED to the chord's actual pitch class, so an altered chord
     tone -- a minor key's raised leading tone, a borrowed third -- sounds its real pitch instead of
     the frame key's diatonic approximation (#0294). BYTE-NEUTRAL on a diatonic triad, where the
-    diatonic pitch already carries the chord's pitch class and the snap is a no-op."""
-    pos, pc = _chord_tone_pos_and_pc(base_pos=base_pos, rung=rung, slot=slot)
+    diatonic pitch already carries the chord's pitch class and the snap is a no-op. `include_root`
+    prepends the held-pedal root (chord_ladder_pos)."""
+    pos, pc = _chord_tone_pos_and_pc(base_pos=base_pos, rung=rung, slot=slot, include_root=include_root)
     return _snap_to_pc(pos_midi(pos), pc), pos
 
 
-def rungs_per_octave(*, slot: HarmonicSlot) -> int:
-    """Rungs before this chord's ladder tiles an octave -- the unit D4 made variable."""
-    return _rungs_per_octave(slot)
+def rungs_per_octave(*, slot: HarmonicSlot, include_root: bool = False) -> int:
+    """Rungs before this chord's ladder tiles an octave -- the unit D4 made variable. `include_root`
+    counts the prepended held-pedal root (a triad becomes 3 rungs)."""
+    return _rungs_per_octave(slot, include_root=include_root)
 
 
 def degree_of_pos(*, pos: int) -> int:

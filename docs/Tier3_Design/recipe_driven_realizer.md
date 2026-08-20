@@ -20,8 +20,8 @@ line/predicate claims below were read, not assumed). The four load-bearing corre
 the four inverse-contract constants are **hoisted to `common/constants.py`** so the realizer never
 imports `analysis/` (A009) and never duplicates a constant (L002/L017); (b) an **arch arpeggio
 that turns around re-DETECTs as `F.osc_axis`** — confirmed against `figure_shapes_osc.osc_mask`
-(fires on `toks[i].midi == toks[i+2].midi`) — so `broken_chord` lays **monotonic** runs and
-reproduces arch at phrase granularity; (c) the **bar-budget run-packing loop is pinned** (§5.0);
+(fires on `toks[i].midi == toks[i+2].midi`) — so `broken_chord` stays osc-clean by SKIPPING a rung
+at each arch turn (§5.1, the held-pedal arch); (c) the **bar-budget run-packing loop is pinned** (§5.0);
 (d) the round-trip gate gains a **harmony-agreement pre-gate, precision floors, an explicit
 prescription-emitter + ingestion path, and a pipeline-calibrated LAYER-1 predicate fork** (§10).
 
@@ -102,14 +102,17 @@ Each parked item carries an escalation reference.
   the body. The realizer must not fabricate params the body lacks. Escalation:
   `figure_recipe_mining.md` §7; a body-figure-driven genre is §11 Phase 3.
 
-- **Arch contour is reproduced at phrase granularity, not within a run.** Confirmed against
-  `figure_shapes_osc.osc_mask`: a run where `toks[i].midi == toks[i+2].midi` is claimed as the
-  oscillate family, so a within-run arch arpeggio (which revisits a chord tone two positions later
-  at its turn) re-DETECTs as `F.osc_axis`. This is the exact source of `F.arpeggio`'s 0.58 corpus
-  recall (the "Alberti/murmur split"). The realizer therefore lays **monotonic** broken-chord runs
-  (osc-clean by construction) and reproduces the authored `contour {arch:62,...}` (base_recipes.yaml,
-  #0293) as a **phrase-level envelope** (the run register rises then falls across bars), a deliberate divergence from literal
-  per-run arch. Escalation: §5.1; the ear judges the envelope (E003).
+- **Arch contour: within the bar via a turn-SKIP (pedal), phrase-level elsewhere.** Confirmed
+  against `figure_shapes_osc.osc_mask`: a run where `toks[i].midi == toks[i+2].midi` is claimed as
+  the oscillate family, so a NAIVE within-run arch (which revisits a chord tone two positions later
+  at its turn) re-DETECTs as `F.osc_axis` — the source of `F.arpeggio`'s 0.58 corpus recall. The
+  held-pedal `broken_chord` reproduces the 62% arch WITHIN the bar anyway, by SKIPPING one rung at
+  each turn (summit→summit-2, trough→trough+2), so no pitch recurs two positions back and the run
+  stays osc-clean (`_arch_rung`, §5.1) — the same trick `cadence_arch` always used at its single
+  turn. This is what lets a wide 9/8 pedal bar be one traveling gesture instead of a looped cell.
+  (The earlier design laid strictly **monotonic** runs and reproduced the arch only as a phrase-level
+  register envelope; the pedal-richness session, 2026-08-19, moved the arch into the bar.) Escalation:
+  §5.1; the ear judges the result (E003).
 
 - **`F.suspension` and cadence-`oscillate` mined params have no v1 consumer.** `suspend`/`oscillate`
   at `D.close` realise as cadence **tells** (a trill *sign* on the penultimate soprano note; a
@@ -510,26 +513,44 @@ starts where run 0 ended; …; the last run truncates at `bar_end`; sub-grain re
 rest. Consecutive ordinals mean the currency `spread()` is walked at slots `0,1,2,…` for this
 span's runs of this figure — finite-exact (§6.1).
 
-### 5.1 `broken_chord`  (F.arpeggio)
+### 5.1 `broken_chord`  (F.arpeggio) — the held-pedal figure
+
+`broken_chord` is reached ONLY for `pedal`-family spans (`realize_plan.vm_figure_bars`): every
+other span is `state_subject` (spun delegation) or the close. So this primitive is the FIGURE OVER
+A HELD PEDAL, and it is shaped for that case (`realize_broken_chord.py`, pedal-arpeggio-richness
+session 2026-08-19).
 
 - **Params:** `currency {16:47, 8:41, 32:12}` MINED (overlay); `contour {arch:62, up:22, down:16}`
   and `notes_per_run [3,4]` AUTHORED (`base_recipes.yaml`, #0293); `chordtone_pct 100` (evidence).
-- **Emission rule (osc-clean, monotonic — §2.3):** per run resolve `N` (run len), `denom` (grain),
-  and the run's **register level**. Build the slot's chord-tone diatonic **ladder** (`realize_ladder`
-  from `slot.chord_pcs` around `base_pos`, spanning >=2 octaves). Lay `N` chord tones as a
-  **monotonic sweep** (never turning around within the run) at value `1/denom`; on reaching the
-  ladder top/bottom, reset by a **full octave** to the same chord degree (the octave reset is what
-  keeps `toks[i] != toks[i+2]`, so the whole bar stays osc-clean and re-DETECTs as one long
-  `F.arpeggio`). Adjacent chord tones are a third/fifth/octave apart (`|delta| >= LEAP_SEMITONES`).
-  The authored **`contour`** (base_recipes.yaml, #0293) sets the run's **register direction and the phrase envelope**: `up` =
-  ascending sweeps, `down` = descending, `arch` = the run register rises to a phrase peak (peak bar
-  index `= floor(span_bars/2)`) then falls — each run individually monotonic. `assert_run_realizes`
-  enforces `osc_mask(bar_notes)` all-False (no arch-turnaround leak).
-- **Worked run (ctx: C major tonic, base C4, N=4, denom=16, ascending):** ladder
-  `[C4,E4,G4,C5,E5,G5]`; RawNotes `(0, 1/16, midi(C4), 1)`, `(1/16, 1/16, midi(E4), 3)`,
-  `(2/16, 1/16, midi(G4), 5)`, `(3/16, 1/16, midi(C5), 1)`. Two such runs concatenate to
-  `[C4,E4,G4,C5, C4,E4,G4,C5]` — `osc_mask` all-False (period-4 cycle: C≠G, E≠C5), one 8-note
-  chord-tone-leap F.arpeggio.
+- **Root INCLUDED over the pedal (the D4 exception).** The ladder is built `include_root=True`
+  (`chord_ladder_pos`). D4 excludes the root because a WALKING bass states it (83.3%); a HELD pedal
+  sounds the root once and sustains, so the figure states it too — measured: the corpus upper voice
+  over a pedal sounds the root in 99% of regions, interval 0 the single most-played tone at 21%
+  (`pedal_analysis`, the pedal-richness session's corpus scan of the WTC/organ preludes). A triad
+  thus sweeps root/3rd/5th; a seventh keeps root-EXCLUDED 3rd/5th/7th (`include_root` only prepends
+  the root where it stays a chord-tone leap run — a seventh's root wraps to a second, `_gaps_ok`).
+- **Emission rule — the compass-bounded ARCH (not a monotonic sawtooth).** Per run resolve `N`
+  (run len) and `denom` (grain); lay `N` rungs of a turn-SKIPPING triangle over `[0, span_rungs-1]`
+  indexed by the bar-global note counter (`_arch_rung`, `2*span_rungs` octaves of the chord ladder).
+  The triangle climbs to the summit, then repeats `[top-2 … 0, 2 … top]`, SKIPPING one rung at each
+  turn so no pitch recurs two positions back (`toks[i] != toks[i+2]`, osc-clean, re-DETECTs
+  `F.arpeggio`). This realises the mined `contour`'s 62% ARCH within the bar; the leading direction
+  alternates by bar parity so two held bars of one chord differ. **Why an arch, not the old
+  monotonic-reset sawtooth:** a period-`span_rungs` sawtooth (4 on a root-excluded triad) LOOPS in a
+  wide bar — a 9/8 bar cycled the 4-note 3rd/5th/octave cell ~4x (`literal_repeat`, the reason 9/8
+  was retired). The arch's period is `2*span_rungs - 2` (8 on a root-inclusive triad), which no
+  engraveable bar (<= 18 notes) reaches 3 copies of. Adjacent chord tones are a third/fifth/octave
+  apart (`|delta| >= LEAP_SEMITONES`). `assert_run_realizes` enforces `osc_mask(bar_notes)` all-False.
+- **`cadence_arch` (the span's final, drive bar):** climbs (root-inclusive, so its climb does not
+  loop in a wide bar either) to the summit, then funnels DOWN to the LOW 3rd (rung 1) — NOT the root.
+  It sits at the span SEAM where the held pedal moves to the next span's root; landing on the root
+  would double the bass root an octave up and the next arch's root-start would move with it in
+  parallel octaves. Landing on the 3rd leaves the seam to resolve by contrary motion.
+- **Worked bar (ctx: C major tonic pedal, base C4, N=12 at 1/16, lead-up):** root-inclusive triad
+  ladder rungs `[C4,E4,G4,C5,E5,G5]` (span_rungs 6, top 5); arch rungs `0,1,2,3,4,5,3,2,1,0,2,3` →
+  `[C4,E4,G4,C5,E5,G5,C5,G4,E4,C4,G4,C5]` — the root C sounds (three octaves of it), the bar climbs
+  to G5 and arches back, `osc_mask` all-False, no period <= 6 repeats 3x. One traveling F.arpeggio,
+  not a looped cell.
 
 ### 5.2 `scale`  (F.scale)
 
@@ -785,7 +806,7 @@ may expose the `_REALIZERS`/`_COMPANIONS` dispatch tables (L018 registry excepti
 | `realize_resolve.py` | `resolve_run_len`, `resolve_currency`, `condition_currency` (largest-remainder), `resolve_contour/direction/axis`. | 62 |
 | `realize_ladder.py` | Slot chord tones as EXPLICIT diatonic positions around `base_pos` (L025), >=2-octave ladder; leap-spacing helper. | 52 |
 | `realize_pack.py` | `pack_runs` bar-budget loop (§4.7): run tiling, R016 truncation, trailing-rest residue. | 46 |
-| `realize_broken_chord.py` | monotonic chord-tone sweep + octave reset + phrase-arch register (osc-clean). | 56 |
+| `realize_broken_chord.py` | held-pedal figure: root-inclusive compass ARCH (turn-skipping, osc-clean) + cadence funnel to the low 3rd. | 56 |
 | `realize_scale.py` | one-direction stepwise run; chord-tone/step-approach first note. | 46 |
 | `realize_osc_axis.py` | diatonic bariolage/broken-third oscillation (natural-midi). | 44 |
 | `realize_neighbour.py` | narrow chromatic neighbour/turn/trill (final-MIDI, out-of-stream; Phase 2+). | 48 |

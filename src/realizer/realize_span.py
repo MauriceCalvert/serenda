@@ -22,6 +22,7 @@ from theory.grid_harmony import slot_at
 from tracer import NULL_TRACER, Tracer
 
 from realizer.realize_broken_chord import arpeggio_summit_offset, cadence_arch
+from realizer.realize_subject import subject_span
 from realizer.realize_carrier import CarrierToken, fresh_token
 from realizer.realize_companion_ctx import CompanionCtx
 from realizer.realize_companion_draw import draw_companion
@@ -30,7 +31,8 @@ from realizer.realize_roles import LineRoles
 
 # Each companion's declared intensity (the closed set in realize_companion_ctx): the walk
 # TILES its window with a moving chord tone, the drone re-strikes a fixed pitch.
-_COMPANION_INTENSITY: dict[str, str] = {"walk": "moving", "drone": "drone"}
+_COMPANION_INTENSITY: dict[str, str] = {
+    "walk": "moving", "drone": "drone", "root_kick": "sparse", "tacet": "tacet"}
 from realizer.realize_context import Locus, RealizeCtx, RealizeRoles
 from realizer.realize_contract import assert_run_realizes
 from realizer.realize_emit import emit_span
@@ -105,7 +107,14 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
     # cadence_arch funnel climbs to the top rung of a span that tiles a triad and a seventh in a
     # different number of rungs, so a constant seat headroom overshoots the compass on the wider
     # ladder (#0298). Sized off the bar's slot so the seat re-octaves down at source (never a clamp).
-    max_offset = arpeggio_summit_offset(slot=slot_at(grid=sc.harmonic_grid, onset=bar_start))
+    # The compass reservation: a SUBJECT span reserves the statement's own diatonic span (a scale
+    # run climbs, its inversion descends, seated lowest-note-at-root); every other span reserves the
+    # arpeggio's summit reach (#0298).
+    subject = sc.spec.spun_cell if sc.spec.subject_line else None
+    max_offset = (
+        subject_span(intervals=subject.intervals) if subject is not None
+        else arpeggio_summit_offset(slot=slot_at(grid=sc.harmonic_grid, onset=bar_start))
+    )
     slot, fig_base_pos, _walk = _bar_base_positions(
         bar=bar, roles=sc.roles, scoring=sc.scoring, bar_length=sc.bar_length,
         harmonic_grid=sc.harmonic_grid, frame_key=sc.spec.from_key, max_offset=max_offset,
@@ -116,19 +125,28 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
         recipe=recipe, slot=slot, bar_start=bar_start, bar_end=bar_end, metre=sc.metre,
         frame_key=sc.spec.from_key, locus=sc.locus, roles=sc.realize_roles,
         fig_base_pos=fig_base_pos, run_ordinal0=run_ordinal, bar_ordinal0=run_ordinal,
-        drive_to_finest=drive,
+        drive_to_finest=drive, anchor_root=sc.spec.anchor_root, subject_cell=subject,
+        register_octave=sc.spec.register_octave, breathe=sc.spec.breathe,
     )
-    if drive and recipe.realize == "broken_chord":
+    bespoke = sc.spec.anchor_root or subject is not None
+    if drive and recipe.realize == "broken_chord" and not bespoke:
         runner_bar, n_runs = cadence_arch(ctx=ctx), 1   # the gather's final bar funnels into the close
     else:
         runner_bar, n_runs = pack_runs(ctx=ctx, make_run=realize_figure)
-    assert_run_realizes(figure=recipe.realize, bar_notes=runner_bar, slot=slot, metre=sc.metre)
+    # The bespoke single-voice figures (bariolage, subject) do NOT re-detect as the monotonic
+    # F.arpeggio -- they are unmined, so the mine-consistency contract does not describe them
+    # (s/violin-capriccio).
+    if not bespoke:
+        assert_run_realizes(figure=recipe.realize, bar_notes=runner_bar, slot=slot, metre=sc.metre)
     # THE TWO TABLES, JOINED (T7). The holder was `drone_bar` called directly -- a drone 100%
     # of the time, decided by the call site. It is now DISPATCHED from `_COMPANIONS`, and
     # WHICH companion is drawn from the mined 93/7 split (realize_companion_draw, cited to
     # planner_authority_measurements.md S9). Deterministic: a Dist walked by stream_index,
     # never RNG (A005).
-    name = draw_companion(locus=sc.locus, ordinal=bar_idx)
+    # A span may PIN its companion (`spec.companion`, e.g. the rondo perpetuo's `tacet`); otherwise
+    # WHICH companion is drawn from the mined 93/7 split. A pin overrides the draw so a genre that
+    # needs a specific bass (the moving root) is not left to the pedal split.
+    name = sc.spec.companion or draw_companion(locus=sc.locus, ordinal=bar_idx)
     holder_bar = companion_of(name)(_companion_ctx(
         sc=sc, slot=slot, bar_start=bar_start, bar_end=bar_end, runner_bar=runner_bar,
         token=token, intensity=_COMPANION_INTENSITY[name],

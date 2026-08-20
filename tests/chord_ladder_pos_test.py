@@ -13,7 +13,7 @@ import pytest
 
 from common.domain import HarmonicSlot
 from register.chord_ladder_pos import (
-    assert_gaps, chord_tone_pos, chord_tone_pos_and_pc, ladder_offsets, rungs_per_octave,
+    _gaps_ok, assert_gaps, chord_tone_pos, chord_tone_pos_and_pc, ladder_offsets, rungs_per_octave,
 )
 
 _ROOT = 0                     # C, as a pitch class
@@ -199,6 +199,43 @@ class CheckLadderREACH:
         rungs = 2 * rungs_per_octave(seventh)
         assert rungs == 6
         assert chord_tone_pos(base_pos=0, rung=rungs - 1, slot=seventh) == 13
+
+
+class CheckPedalRootInclusion:
+    """`include_root` -- the PEDAL exception to D4. Over a HELD pedal the bass sustains the root
+    once and the figure states it too (99% of corpus pedal regions, interval 0 the single most-played
+    tone at 21%, `pedal_analysis`), so the pedal ladder PREPENDS the root -- but only where it stays a
+    chord-tone leap run. Non-pedal callers omit the flag and are byte-unchanged (the D4 default)."""
+
+    def check_a_triad_prepends_the_root(self) -> None:
+        """POS: a triad wraps 0,2,4 -> 7 (a third), so the root is a legal rung; the pedal figure
+        sweeps root/3rd/5th (3 rungs/octave), not the bare 3rd/5th that reads as a thin oscillation."""
+        assert ladder_offsets(_slot(0, 4, 7), include_root=True) == (0, 2, 4)
+        assert rungs_per_octave(_slot(0, 4, 7), include_root=True) == 3
+
+    def check_a_seventh_keeps_the_root_excluded(self) -> None:
+        """NEG (the reject): a seventh's root wraps 6 -> 7 (a second), so `include_root` must NOT
+        prepend it -- it keeps its root-excluded 3rd/5th/7th (already a 3-rung, non-thin ladder)."""
+        assert ladder_offsets(_slot(0, 4, 7, 10), include_root=True) == (2, 4, 6)
+        assert rungs_per_octave(_slot(0, 4, 7, 10), include_root=True) == 3
+
+    def check_include_root_false_is_the_D4_default_unchanged(self) -> None:
+        """The walking-bass default (D4) is byte-unchanged: every non-pedal caller omits the flag."""
+        for _, pcs, expected in _SHAPES:
+            assert ladder_offsets(_slot(*pcs)) == expected
+            assert ladder_offsets(_slot(*pcs), include_root=False) == expected
+
+    def check_gaps_ok_is_the_prepend_predicate(self) -> None:
+        """POS/NEG technical: `_gaps_ok` is what decides the prepend -- true for a triad-with-root,
+        false for a seventh-with-root (the reason the seventh keeps the root out)."""
+        assert _gaps_ok((0, 2, 4)) is True
+        assert _gaps_ok((0, 2, 4, 6)) is False
+
+    def check_the_root_rung_carries_the_root_pitch_class(self) -> None:
+        """The prepended rung 0 is the chord's real root pc, so the pedal figure sounds the pedal's
+        own root at its true pitch, not a diatonic approximation."""
+        triad = _slot(0, 4, 7)                                     # C E G, root C = pc 0
+        assert chord_tone_pos_and_pc(base_pos=0, rung=0, slot=triad, include_root=True) == (0, 0)
 
 
 # --- #0294: the ladder carries the ACTUAL chord pitch class, not the diatonic degree -----------
