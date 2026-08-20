@@ -14,8 +14,9 @@ own arc on top (the ledger engine itself is unchanged):
     home->dominant->home journey; this layer shapes an AUDIBLE arc -- a register climb to the dominant
     climax and a descent (`_arc_octave`) across the violin's full ambitus, a bar-to-bar switch between
     the WHOLE subject and a CELL (`_is_whole_bar`), a changing rhythmic GAIT (`_cell_gait`) with broad
-    BREATH bars that leave a short rest (`_is_breath`), an undiminished coda drive, and no two bars
-    alike (`_whole_shape` per degree / `_distinct` for cells).
+    BREATH bars that leave a short rest (`_is_breath`), the head-REFRAIN returning whole at the reprise
+    (stated then transformed, re-lit an octave up), a DESCENDING scalar coda drive into the cadence,
+    and no two bars alike (`_whole_shape` per degree / `_distinct` for cells).
 
 The arc constants and pure per-bar decisions live in `rondo_perpetuo_support` (M008). Rendered as ONE
 violin line (`realize_subject`), companion tacet -- so the plan sounds as a single continuous melody.
