@@ -138,16 +138,33 @@ def build_score_source(
     (A008). `composer` is the credit label; None keeps the corpus default
     (`NOTATION_COMPOSER`), and the publisher passes its own ("Serenda")."""
     credit: str = NOTATION_COMPOSER if composer is None else composer
+    # ENGRAVED metre (notation only, brief.engrave_metre): re-bar the whole-note compose bar onto a
+    # finer engraved metre -- a solo perpetuo reads 2/4, not the cut-time the seed drew. The note
+    # stream, tempo and key are unchanged; only barlines/beaming/time-signature move. Every
+    # bar-indexed input (total_bars, key_regions, span_marks) scales by the integer ratio of the two
+    # bar lengths, and the split geometry then re-bars the ABSOLUTE onsets automatically. None (the
+    # default) = engrave in the compose metre, so every genre is byte-identical.
+    eng_metre: tuple[int, int] = brief.engrave_metre or brief.metre
+    ratio: Fraction = Fraction(*brief.metre) / Fraction(*eng_metre)
+    assert ratio.denominator == 1 and ratio >= 1, (
+        f"engrave_metre {eng_metre} must evenly subdivide the compose bar {brief.metre} "
+        f"(the bar-length ratio {ratio} is not a positive integer)"
+    )
+    assert anacrusis == 0 or eng_metre == brief.metre, (
+        "engrave_metre re-bar is not supported with a metric pickup (anacrusis > 0)"
+    )
+    r: int = ratio.numerator
+    eng_total: int = total_bars * r
     header = ScoreHeader(
-        home_key=brief.home_key, metre=brief.metre, total_bars=total_bars,
+        home_key=brief.home_key, metre=eng_metre, total_bars=eng_total,
         anacrusis=anacrusis, scoring=scoring, genre=brief.genre,
         tempo_term=brief.tempo_term, tempo_bpm=tempo_bpm,
         composer=(f"{credit} {composed_on}".strip()),
-        key_regions=(KeyRegion(start_bar=1, end_bar=total_bars, key=brief.home_key),),
-        span_marks=span_marks,
+        key_regions=(KeyRegion(start_bar=1, end_bar=eng_total, key=brief.home_key),),
+        span_marks=tuple(m * r for m in span_marks),  # lawcheck: L028 bar index scaled by the metre ratio
         title=brief.title,
     )
-    geometry = BarGeometry(metre=brief.metre, total_bars=total_bars, anacrusis=anacrusis)
+    geometry = BarGeometry(metre=eng_metre, total_bars=eng_total, anacrusis=anacrusis)
     _validate(notes, geometry)
     notes = _register_stable_inner(notes)   # inner fill dyad -> register-stable voices
     ordered: list[Note] = sorted(notes, key=lambda n: (n.onset, n.voice, n.pitch))

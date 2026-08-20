@@ -54,6 +54,21 @@ def _one_per_voice(notes: tuple[NotatedNote, ...], split: int) -> StaffAssignmen
     )
 
 
+def _single_staff(notes: tuple[NotatedNote, ...]) -> StaffAssignment:
+    """single_staff (S3.2): every voice on ONE treble staff -- a solo melodic
+    instrument, never a keyboard body. No migration and no clef change: low
+    notes fall on treble ledger lines, and two voices SHARE staff 1 with the
+    S3.3 voice numbers (voice v -> number v+1) so a run over a sustained tone
+    opposes stems where they overlap (engrave_solo, operator 2026-08-20)."""
+    return StaffAssignment(
+        staff_index=[1] * len(notes),
+        clef=["treble"] * len(notes),
+        clef_here=[None] * len(notes),
+        voice_number=[n.voice + 1 for n in notes],
+        homes={v: 1 for v in {n.voice for n in notes}},
+    )
+
+
 def _numbering(homes: dict[int, int], midis_by_voice: dict[int, list[int]]) -> dict[int, list[int]]:
     """staff -> its native voices, upper-register first."""
     natives: dict[int, list[int]] = {1: [], 2: []}
@@ -100,14 +115,12 @@ def _migrating(notes, indices: list[int], exc, geometry: BarGeometry) -> list[in
     return out
 
 
-def assign_staves(
-    *, notes: tuple[NotatedNote, ...], scoring: Scoring, policy: str,
-    split: int, hysteresis: int, min_dwell, ledger_limit: int,
-    geometry: BarGeometry,
+def _grand_staff(
+    *, notes: tuple[NotatedNote, ...], scoring: Scoring, split: int, hysteresis: int,
+    min_dwell, ledger_limit: int, geometry: BarGeometry,
 ) -> StaffAssignment:
-    if policy == "one_per_voice":
-        return _one_per_voice(notes, split)
-    assert policy == "grand_staff", f"unknown layout policy {policy!r}"
+    """The braced two-staff assignment: a register HOME per voice plus committed
+    excursions onto the other staff (module docstring). Split from assign_staves (M008)."""
     voices: list[int] = sorted({n.voice for n in notes})
     midis_by_voice: dict[int, list[int]] = {
         v: [n.midi for n in notes if n.voice == v and not n.is_rest] for v in voices
@@ -150,4 +163,20 @@ def assign_staves(
     return StaffAssignment(
         staff_index=staff, clef=clef, clef_here=clef_here,
         voice_number=numbers, homes=homes,
+    )
+
+
+def assign_staves(
+    *, notes: tuple[NotatedNote, ...], scoring: Scoring, policy: str,
+    split: int, hysteresis: int, min_dwell, ledger_limit: int,
+    geometry: BarGeometry,
+) -> StaffAssignment:
+    if policy == "one_per_voice":
+        return _one_per_voice(notes, split)
+    if policy == "single_staff":
+        return _single_staff(notes)
+    assert policy == "grand_staff", f"unknown layout policy {policy!r}"
+    return _grand_staff(
+        notes=notes, scoring=scoring, split=split, hysteresis=hysteresis,
+        min_dwell=min_dwell, ledger_limit=ledger_limit, geometry=geometry,
     )

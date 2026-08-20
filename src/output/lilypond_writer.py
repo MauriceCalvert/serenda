@@ -18,7 +18,7 @@ from output.layout_types import LayoutConfig, LayoutTag
 from output.ly_score_frame import layout_block, file_preamble, global_spine
 from output.ly_staves import filler_tokens, shared_voice_slots, staff_block
 from output.ly_voice import voice_music
-from output.staff_layout import vacant_bars
+from output.staff_layout import hidden_rest_indices, vacant_bars
 from output.score_types import NotatedNote, ScoreHeader
 
 
@@ -78,19 +78,27 @@ def write_lilypond(
         anacrusis=header.anacrusis,
     )
     grand: bool = config.policy == "grand_staff"
+    single: bool = config.policy == "single_staff"
+    shared: bool = grand or single  # both put >1 voice on a shared staff (S3.3)
     voices: list[int] = sorted(header.scoring.assignments)
     homes: dict[int, int] = _voice_homes(notes, tags, voices)
     opening_clefs: dict[int, str] = {}
     skip_clef: set[int] = set()
-    if not grand:
+    if config.policy == "one_per_voice":
         opening_clefs, skip_clef = _opening_clefs(notes, tags, voices)
-    slots: dict[int, int] = shared_voice_slots(notes, tags) if grand else {}
+    slots: dict[int, int] = (
+        shared_voice_slots(notes, tags, sounding_only=single) if shared else {}
+    )
+    hide_rests: frozenset[int] = (
+        hidden_rest_indices(notes, [t.staff_index for t in tags]) if single
+        else frozenset()
+    )
     music: dict[int, list[str]] = {
         v: voice_music(
             notes=notes, tags=tags,
             indices=[i for i, n in enumerate(notes) if n.voice == v],
-            geometry=geometry, home_staff=homes[v], grand_staff=grand,
-            skip_clef=skip_clef, slots=slots,
+            geometry=geometry, home_staff=homes[v], grand_staff=shared,
+            skip_clef=skip_clef, slots=slots, hide_rests=hide_rests,
         )
         for v in voices
     }
@@ -104,17 +112,34 @@ def write_lilypond(
     # keeps only the RUNNING analysis -- the tonal/rhetorical marks and the per-voice
     # device/passage spans (subject/answer/stretto/inversion/episode) under the staves.
     lines.extend(["", "\\score {"])
-    if grand:
-        lines.extend(_grand_body(notes, tags, geometry, music, homes, voices, annotation))
-    else:
-        lines.append("  \\new StaffGroup <<")
-        for v in voices:
-            lines.extend(staff_block(f"p{v}", [music[v]], opening_clefs[v]))
-        lines.append("  >>")
+    lines.extend(_score_body(
+        config=config, notes=notes, tags=tags, geometry=geometry, music=music,
+        homes=homes, voices=voices, opening_clefs=opening_clefs, annotation=annotation,
+    ))
     block: str = layout_block(mark_left=annotation is not None)
     lines.append("  " + block.replace("\n", "\n  "))
     lines.append("}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _score_body(
+    *, config: LayoutConfig, notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
+    geometry: BarGeometry, music: dict[int, list[str]], homes: dict[int, int],
+    voices: list[int], opening_clefs: dict[int, str], annotation: Annotation | None,
+) -> list[str]:
+    """The staff topology inside ``\\score`` (split from write_lilypond, M008): a braced PianoStaff
+    (grand_staff), ONE treble Staff carrying every voice (single_staff / solo -- the \\voiceOne/
+    \\voiceTwo spans already ride in `music`, no PianoStaff/StaffGroup/bass), or a bracketed
+    StaffGroup of one Staff per voice (one_per_voice)."""
+    if config.policy == "grand_staff":
+        return _grand_body(notes, tags, geometry, music, homes, voices, annotation)
+    if config.policy == "single_staff":
+        return staff_block("solo", [music[v] for v in voices], "treble")
+    lines: list[str] = ["  \\new StaffGroup <<"]
+    for v in voices:
+        lines.extend(staff_block(f"p{v}", [music[v]], opening_clefs[v]))
+    lines.append("  >>")
+    return lines
 
 
 def _grand_body(
@@ -142,9 +167,9 @@ def _grand_body(
     lines: list[str] = ["  \\new PianoStaff <<"]
     for staff, name, clef in ((1, "up", "treble"), (2, "down", "bass")):
         blocks: list[list[str]] = [music[v] for v in voices if homes[v] == staff]
+        vacant: set[int] = vacancies.get(staff, set())  # absent staff = never blank
         filler: list[str] | None = (
-            filler_tokens(vacancies[staff], geometry)
-            if vacancies[staff] else None
+            filler_tokens(vacant, geometry) if vacant else None
         )
         if blocks or filler is not None:
             lines.extend(staff_block(name, blocks, clef, filler))

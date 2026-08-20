@@ -19,6 +19,7 @@ from __future__ import annotations
 import logging
 from fractions import Fraction
 
+from episode.render_certified_exchange import _certified_exchange_output
 from episode.render_repetition_boundary import (  # noqa: F401
     _cross_rep_boundary,
 )
@@ -47,6 +48,9 @@ def _render_repetition(
     cumulative_offset: Fraction,
     figure_history: dict[int, list[str]],
     tracer: Tracer = NULL_TRACER,
+    prev_close: dict[int, int] | None = None,
+    prev_exchange_sig: tuple | None = None,
+    prior_notes: list | None = None,
 ) -> _RepetitionOutput:
     """Render one episode repetition to a `RepetitionResult` plus the
     accumulator updates the caller folds in (the pure-core ruling): the
@@ -81,6 +85,35 @@ def _render_repetition(
             f"remainder to the directed free tail, never a short last statement."
         )
     sl = _build_rep_slice(ctx=ctx, r=r, frame=frame)
+    # D3 (S15 step 3): develop EVERY non-prep rep of an exchange episode from CERTIFIED,
+    # dovetailed material -- not only the r >= exchange_at trade reps. The frame's leader voice
+    # already encodes the arrangement (plain statement at the home lead, voices exchanged when
+    # swapped); the construct-and-select machinery is voice-agnostic, so the one path seats both.
+    # This RETIRES the per-rep joint-solve re-solve (`_run_transform_loop`) and its organum
+    # fallback on the invention path -- the legacy approximation that seated the weak-beat
+    # masked_resolution / exposed_second_over_sustain clashes (S16.4). The seat is judged by the
+    # PIECE's own error standard (S18: certify_slice.seat_faults), so a rep is developed unless it
+    # would carry a check_piece ERROR. Left on the joint solve: prep reps (a held dominant pedal,
+    # not a developed CS) and non-exchange episodes (spec.exchange_at is None -- other genres, S15
+    # step 4).
+    if ctx.spec.exchange_at is not None and not frame.is_prep_rep:
+        developed = _certified_exchange_output(
+            ctx=ctx, frame=frame, sl=sl, prev_close=prev_close,
+            prev_exchange_sig=prev_exchange_sig,
+            prior_notes=prior_notes if prior_notes is not None else [],
+        )
+        # S15(3): no certified candidate is a SUBJECT-SELECTION signal, never the organum
+        # fallback (retired, #0312). The drawn subject is not two-voice-developable at this rep
+        # by the piece's own standard; the fix is at DRAW time (a developable subject / the S12
+        # intricacy ladder), not a degraded seat here.
+        if developed is not None:
+            return developed
+        # S18c: measured, NO subject develops every rep cleanly (the residual hard reps carry a
+        # genuine masked_resolution / exposed_second_over_sustain both engines fail), so the
+        # S15(3) hard SIGNAL would make almost every compose fail. This is the additive HYBRID
+        # the operator's EAR approved (prize_C_0_236, 2026-08-20): the certified development seats
+        # what it can (~49 reps) and its flowing dovetail is kept on its SOUND; a hard rep falls
+        # through to the joint solve here. See counterpoint_solver_legal_set.md S19.
     boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
     win = _run_transform_loop(
         ctx=ctx, r=r, frame=frame, sl=sl, boundary=boundary,

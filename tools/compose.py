@@ -128,10 +128,11 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--title", default=None, metavar="NAME",
-        help="the piece's title engraved on the score (PDF and MusicXML) in place of "
-             "the derived '<Genre> in <Key>'; underscores read as spaces. Also names the "
-             "--publish bundle. Overrides the genre YAML `title:`. Inline only (a brief "
-             "file states the piece in full, so set `title:` in the YAML instead).",
+        help="the piece's NAME engraved on the score (PDF and MusicXML) in place of the "
+             "genre id -- the score reads '<NAME> in <Key>', the ' in <Key>' tail always "
+             "appended; underscores read as spaces. Also names the --publish bundle. "
+             "Overrides the genre YAML `title:`. Inline only (a brief file states the piece "
+             "in full, so set `title:` in the YAML instead).",
     )
     parser.add_argument(
         "--intricacy", choices=INTRICACY_LEVELS, default=None,

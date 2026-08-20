@@ -26,6 +26,7 @@ Q: Fraction = Fraction(1, 4)   # crotchet
 H: Fraction = Fraction(1, 2)   # minim
 E: Fraction = Fraction(1, 8)   # quaver
 S: Fraction = Fraction(1, 16)  # semiquaver
+T: Fraction = Fraction(1, 32)  # demisemiquaver
 
 
 def _n(pitch: int, onset: Fraction, duration: Fraction, voice: int) -> Note:
@@ -309,26 +310,43 @@ def check_accepts_accented_passing_tone() -> None:
     )
 
 
-def check_accepts_sub_eighth_figuration_on_strong_beat() -> None:
-    """A semiquaver clashing on a strong beat is melodic figuration, not a
-    structural vertical, and must NOT be flagged (figuration gate).
+def check_accepts_sub_sixteenth_figuration_on_strong_beat() -> None:
+    """A DEMISEMIQUAVER (1/32) clashing on a strong beat is melodic figuration, not a
+    structural vertical, and must NOT be flagged (figuration gate). The weight floor
+    dropped to a semiquaver (operator ruling 2026-08-19), so only a 1/32 is now spared;
+    the sibling below pins that the same shape with a 1/16 now FLAGS.
 
-    Upper LEAPS into G4 on beat 3 (a 1/16) and leaps away to B4 -- so the
-    accented-passing exemption does NOT apply: only the duration gate can
-    spare it. G4 over the held A3 is a m7. Compare
-    `check_rejects_leapt_into_strong_beat_dissonance`, identical in shape
-    but with a crotchet on the beat, which stays flagged.
+    Upper LEAPS into G4 on beat 3 and leaps away to B4 -- so the accented-passing
+    exemption does NOT apply: only the duration gate can spare it. G4 over the held A3
+    is a m7.
     """
     notes: list[Note] = [
         _n(72, Fraction(0), H, 0),       # C5 over A3: m3, fine on beat 1
-        _n(67, H, S, 0),                 # G4 semiquaver on beat 3, leapt into
-        _n(71, H + S, H - S, 0),         # leaps away to B4, fills the bar
+        _n(67, H, T, 0),                 # G4 demisemiquaver on beat 3, leapt into
+        _n(71, H + T, H - T, 0),         # leaps away to B4, fills the bar
         _n(57, Fraction(0), Q * 3, 1),   # A3 held under beat 3: G4/A3 = m7
         _n(60, Q * 3, Q, 1),             # C4
     ]
     faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
     assert "unprepared_dissonance" not in _kinds(faults), (
-        f"Sub-eighth figuration wrongly flagged as a vertical: {faults}"
+        f"Sub-sixteenth figuration wrongly flagged as a vertical: {faults}"
+    )
+
+
+def check_flags_sixteenth_dissonance_on_strong_beat() -> None:
+    """The same shape but the clashing note is a SEMIQUAVER (1/16): under the new floor a
+    1/16 is weighty, so the leapt-into strong-beat m7 IS flagged (operator ruling
+    2026-08-19 -- the audible clashes the old 1/8 floor let pass)."""
+    notes: list[Note] = [
+        _n(72, Fraction(0), H, 0),
+        _n(67, H, S, 0),                 # G4 SEMIQUAVER on beat 3, leapt into
+        _n(71, H + S, H - S, 0),
+        _n(57, Fraction(0), Q * 3, 1),   # A3 held: G4/A3 = m7 on the strong beat
+        _n(60, Q * 3, Q, 1),
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "unprepared_dissonance" in _kinds(faults), (
+        f"A weighty 1/16 strong-beat dissonance was not flagged: {faults}"
     )
 
 
@@ -399,22 +417,23 @@ def check_strong_beat_second_is_not_an_exposed_second() -> None:
     )
 
 
-def check_sub_eighth_exposed_second_is_figuration_not_flagged() -> None:
-    """The figuration duration gate applies on weak beats too: a leap-isolated
-    2nd whose member is briefer than an eighth is melodic figuration brushing
-    the beat, not a structural vertical, and must NOT be flagged."""
+def check_sub_sixteenth_exposed_second_is_figuration_not_flagged() -> None:
+    """The figuration duration gate applies on weak beats too: a leap-isolated 2nd whose
+    member is briefer than the SEMIQUAVER floor (a 1/32) is melodic figuration brushing the
+    beat, not a structural vertical, and must NOT be flagged (weight floor 1/16, operator
+    ruling 2026-08-19)."""
     notes: list[Note] = [
         _n(72, Fraction(0), H, 0),       # C5 over E4
         _n(76, H, Q, 0),                 # E5 on beat 3
-        _n(60, Q * 3, S, 0),             # C4 semiquaver on beat 4: leapt into
-        _n(79, Q * 3 + S, Q - S, 0),     # G5 (leaps away), fills the bar
+        _n(60, Q * 3, T, 0),             # C4 demisemiquaver on beat 4: leapt into
+        _n(79, Q * 3 + T, Q - T, 0),     # G5 (leaps away), fills the bar
         _n(64, Fraction(0), H, 1),       # E4
         _n(67, H, Q, 1),                 # G4
-        _n(59, Q * 3, Q, 1),             # B3: C4(1/16)/B3 = m2 but C4 sub-eighth
+        _n(59, Q * 3, Q, 1),             # B3: C4(1/32)/B3 = m2 but C4 sub-sixteenth
     ]
     faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
     assert "exposed_second" not in _kinds(faults), (
-        f"Sub-eighth figuration wrongly flagged as an exposed second: {faults}"
+        f"Sub-sixteenth figuration wrongly flagged as an exposed second: {faults}"
     )
 
 

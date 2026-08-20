@@ -1,0 +1,80 @@
+"""The proximity rule (design S16.4): a dissonance resolved by LEAP must be the nearest pitch.
+
+Both directions pinned. Flags: the bar-16 shape -- C4 over B3 leaps an octave to C5 while B3 sounds
+a semitone away, so the ear takes B3. Spares: a dissonance whose leap-resolution IS the nearest
+pitch (no voice closer), a dissonance resolved by STEP (not a leap), and a CONSONANT note that
+leaps (not a dissonance). Also pins that it is an ERROR (it gates), not a warning.
+"""
+from fractions import Fraction
+
+from common.domain import Note
+from checker.piece_checker import check_piece as _check_piece
+from checker.piece_checker_proximity import KIND, _check_masked_resolutions
+from checker.piece_checker_timeline import _split_by_voice
+
+_Q: Fraction = Fraction(1, 4)
+_E: Fraction = Fraction(1, 8)
+_H: Fraction = Fraction(1, 2)
+
+
+def _n(pitch: int, onset: Fraction, dur: Fraction, voice: int) -> Note:
+    return Note(pitch=pitch, onset=onset, duration=dur, voice=voice, degree=1)
+
+
+def _kinds(notes: list[Note]) -> set[str]:
+    return {f.kind for f in _check_masked_resolutions(_split_by_voice(notes))}
+
+
+def check_flags_the_bar16_masked_resolution() -> None:
+    # upper D4 -> C4 -> C5 (C4 leaps an OCTAVE up); lower B3 sustains a semitone under C4.
+    notes = [
+        _n(62, Fraction(0), _Q, 0),      # D4
+        _n(60, _Q, _E, 0),               # C4 (an 1/8), dissonant m2 with B3
+        _n(72, _Q + _E, _Q, 0),          # C5 -- leaps an octave (12 st)
+        _n(55, Fraction(0), _Q, 1),      # G3 (D4/G3 = P5, clean beat 1)
+        _n(59, _Q, _Q, 1),               # B3 sustains under C4: B3 (1 st) is nearer than C5 (12)
+    ]
+    assert KIND in _kinds(notes), "the bar-16 masked leap-resolution must flag"
+
+
+def check_spares_leap_resolution_that_is_the_nearest_pitch() -> None:
+    # a M7 dissonance (C5/Db4 = 11 st) resolving by a 5-st leap: the partner (11) is FARTHER than
+    # the resolution (5), so the resolution is the nearest pitch -- clean.
+    notes = [
+        _n(72, Fraction(0), _Q, 0),      # C5
+        _n(67, _Q, _Q, 0),               # G4 -- leaps 5 st down (the resolution)
+        _n(61, Fraction(0), _Q, 1),      # Db4: C5/Db4 = M7 dissonant, but 11 st away
+        _n(60, _Q, _Q, 1),               # C4
+    ]
+    assert KIND not in _kinds(notes), "a leap-resolution nearer than the dissonant partner is clean"
+
+
+def check_spares_step_resolution() -> None:
+    # a m2 dissonance resolved by STEP (not a leap) is a normal passing/neighbour -- not this rule.
+    notes = [
+        _n(62, Fraction(0), _Q, 0),      # D4
+        _n(60, _Q, _Q, 0),               # C4 (m2 with B3) -> steps to B... no, steps down to Bb/B
+        _n(58, _H, _Q, 0),               # Bb3 -- a step (2 st) down: resolves by step
+        _n(59, _Q, _Q, 1),               # B3
+    ]
+    assert KIND not in _kinds(notes), "a dissonance resolved by STEP is not a masked leap-resolution"
+
+
+def check_spares_consonant_note_that_leaps() -> None:
+    # a note that leaps but is CONSONANT with the other voice (C5/A4 = m3) is not a dissonance.
+    notes = [
+        _n(72, Fraction(0), _Q, 0),      # C5 (m3 with A4)
+        _n(79, _Q, _Q, 0),               # G5 -- leaps up, but C5 was consonant
+        _n(69, Fraction(0), _Q, 1),      # A4
+        _n(69, _Q, _Q, 1),               # A4
+    ]
+    assert KIND not in _kinds(notes), "a consonant note that leaps is not a dissonance"
+
+
+def check_masked_resolution_is_an_error_not_a_warning() -> None:
+    notes = [
+        _n(62, Fraction(0), _Q, 0), _n(60, _Q, _E, 0), _n(72, _Q + _E, _Q, 0),
+        _n(55, Fraction(0), _Q, 1), _n(59, _Q, _Q, 1),
+    ]
+    faults = [f for f in _check_piece(notes=notes, metre=(4, 4)) if f.kind == KIND]
+    assert faults and all(f.severity == "error" for f in faults), faults

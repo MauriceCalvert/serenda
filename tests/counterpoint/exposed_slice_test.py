@@ -1,20 +1,23 @@
 """The D3 exposed-second-over-sustain gate (finding 0313): both directions pinned.
 
 The bar-16 clash the whole-piece checker misses -- upper C4 (an 1/8) attacks a
-held 2nd over lower B3 (a 1/4) and LEAPS up an octave to C5 -- must FIRE. Three
-falsifiers must NOT: the same shape resolving DOWN by step (a treated
-dissonance), a fleeting sub-1/8 clash (figuration weight), and a bar-long pedal
-partner (pedal exemption).
+held 2nd over lower B3 (a 1/4) and LEAPS up an octave to C5 -- must FIRE. A 1/16
+clash now FIRES too (the dissonance tolerance dropped from 1/16 to 1/32, operator
+ruling 2026-08-19). Falsifiers that must NOT fire: the same shape resolving DOWN
+by step (a treated dissonance), a fleeting sub-1/16 (1/32) clash (figuration
+weight), and a bar-long pedal partner (pedal exemption).
 """
 from fractions import Fraction
 
 from common.domain import Note
-from counterpoint.exposed_slice import KIND, exposed_second_over_sustain
+from checker.piece_checker import check_piece as _check_piece
+from checker.piece_checker_exposed_sustain import KIND, exposed_second_over_sustain
 
 _METRE: tuple[int, int] = (4, 4)
 _E: Fraction = Fraction(1, 8)
 _Q: Fraction = Fraction(1, 4)
 _S: Fraction = Fraction(1, 16)
+_T: Fraction = Fraction(1, 32)
 
 
 def _n(pitch: int, onset: Fraction, dur: Fraction, voice: int) -> Note:
@@ -58,15 +61,41 @@ def check_spares_downward_step_resolution() -> None:
     assert exposed_second_over_sustain(notes=notes, metre=_METRE) == []
 
 
-def check_spares_fleeting_second() -> None:
-    # the escape shape but the clashing note is a sub-1/8 semiquaver -- figuration.
+def check_fires_on_a_sixteenth_second() -> None:
+    # the escape shape with a 1/16 clashing note: under the new 1/32 tolerance a 1/16 is no
+    # longer fleeting figuration -- it is WEIGHTY, and the unresolved leap-away FIRES (the
+    # audible collisions the old 1/8 floor let pass, operator ruling 2026-08-19).
     notes = [
         _n(62, Fraction(0), _Q, 0),
-        _n(60, _Q, _S, 0),               # C4 a 1/16 -- below the vertical weight floor
-        _n(72, _Q + _S, _S, 0),
+        _n(60, _Q, _S, 0),               # C4 a 1/16 -- now at/above the dissonance weight floor
+        _n(72, _Q + _S, _S, 0),          # C5 -- leaps up (unresolved)
+        _n(59, _Q, _Q, 1),               # B3 sustains the 2nd
+    ]
+    assert [f.kind for f in exposed_second_over_sustain(notes=notes, metre=_METRE)] == [KIND]
+
+
+def check_spares_fleeting_second() -> None:
+    # the escape shape but the clashing note is a sub-1/16 demisemiquaver (1/32) -- figuration.
+    notes = [
+        _n(62, Fraction(0), _Q, 0),
+        _n(60, _Q, _T, 0),               # C4 a 1/32 -- below the new vertical weight floor
+        _n(72, _Q + _T, _T, 0),
         _n(59, _Q, _Q, 1),
     ]
     assert exposed_second_over_sustain(notes=notes, metre=_METRE) == []
+
+
+def check_wired_into_check_piece_as_a_global_error() -> None:
+    # promoted from a D3-slice-only gate to a global check_piece ERROR (operator ruling
+    # 2026-08-19): the bar-16 audible clash -- C4 (1/8) over sustained B3, abandoned into a rest.
+    notes = [
+        _n(62, Fraction(0), _Q, 0),          # D4
+        _n(60, _Q, _E, 0),                   # C4 over B3
+        _n(72, _Q + _E + _E, _E, 0),         # C5 after an eighth rest (abandoned)
+        _n(59, _Q, _Q, 1),                   # B3 sustains under C4
+    ]
+    faults = [f for f in _check_piece(notes=notes, metre=_METRE) if f.kind == KIND]
+    assert faults and all(f.severity == "error" for f in faults), faults
 
 
 def check_spares_pedal_partner() -> None:

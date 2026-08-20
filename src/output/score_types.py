@@ -129,13 +129,15 @@ class ScoreHeader:
         return ", ".join(name.title() for name in names)
 
     def display_title(self) -> str:
-        """The title engraved on the page: the explicit `title` verbatim
-        (underscores read as spaces, the house convention) when set, else the
-        derived "<Genre> in <Home key>". Both notation backends read it HERE so
-        the derivation lives in one place, never re-spelled per backend (A007)."""
-        if self.title is not None:
-            return self.title.replace("_", " ")
-        return f"{self.genre.title()} in {self.home_key}"
+        """The title engraved on the page: "<name> in <Home key>", where <name> is the
+        explicit `title` (underscores read as spaces, the house convention) when set, else
+        the genre name. The " in <Key>" tail is ALWAYS appended, so a genre that names a
+        clean title ("Rondo_Perpetuo" for violin_rondo_perpetuo, in place of the raw
+        "Violin_Rondo_Perpetuo") still reads "<name> in <Key>" and follows a transposition.
+        Both notation backends read it HERE so the derivation lives in one place, never
+        re-spelled per backend (A007)."""
+        name: str = self.title.replace("_", " ") if self.title is not None else self.genre.title()
+        return f"{name} in {self.home_key}"
 
     def key_at_bar(self, bar: int) -> str:
         """The printed key signature in force at *bar* (bar 0 = the first)."""

@@ -24,16 +24,12 @@ from common.domain import (
     Scoring,
 )
 from common import voice_layout
-from common.voice_layout import VoiceLayout
 from counterpoint_solver import CounterpointSolver, DEFAULT_COUNTERPOINT_SOLVER
 from episode.episode_solver import load_solver_config
 from episode.solver_types import SolverConfig
 
 from episode.episode_planner import _statement_span
-from episode.rhythm_transform import (
-    TransformSpec,
-    load_transforms,
-)
+from episode.rhythm_transform import load_transforms
 # Re-exported on the facade so `from episode.episode_renderer import X`
 # resolves for every importer and white-box test, exactly as before the split.
 from episode.render_grids import (  # noqa: F401
@@ -50,6 +46,8 @@ from episode.render_seams import (  # noqa: F401
     _seam_safe_final_pl,
 )
 from episode.render_repetition import _render_repetition
+from episode.render_certified_exchange import closing_vertical
+from episode.render_certified_context import result_notes
 from episode.render_free_tail import _render_free_tail
 from episode.render_rep_reseat import reseat_rep_seams
 # _degrees_to_notes re-exported so the documented emit-path name still resolves
@@ -80,6 +78,43 @@ __all__ = [
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+
+
+def _build_episode_context(
+    *,
+    spec: EpisodeSpec,
+    scoring: Scoring,
+    bar_length: Fraction,
+    metre: tuple[int, int],
+    harmonic_grid: HarmonicGrid,
+    prev_seam: dict[int, int] | None,
+    next_seam: dict[int, int] | None,
+    solver: CounterpointSolver,
+) -> _EpisodeContext:
+    """The episode-invariant context every repetition and the free tail read (M002): the
+    keys/scale, transforms, the once-loaded SolverConfig, statement span, exchange point and
+    register layout, bundled once so the phase bodies take a single frozen argument. Extracted
+    from `render_episode` (M008); a pure value transform of its former preamble."""
+    episode_onset: Fraction = (spec.start_bar - 1) * bar_length
+    key: str = spec.from_key
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    # Load the SolverConfig ONCE and thread it (via ctx) to every solve, so no site lazy-loads
+    # solver_config.yaml. The figure-selection cadence zone matches the solver's own.
+    config: SolverConfig = load_solver_config()
+    # The two outer voices carry the skeleton's two lines (#0156); exchange_at defaults to the
+    # rep count (no rep reaches it) when the episode has no viable voice exchange.
+    return _EpisodeContext(
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
+        harmonic_grid=harmonic_grid, prev_seam=prev_seam, next_seam=next_seam,
+        key=key, root_pc=root_pc, mode=mode, scale=scale,
+        transforms=load_transforms(), cadence_onset=config.cadence_onset,
+        statement_span=_statement_span(skeleton=spec.skeleton, metre=metre),
+        exchange_at=spec.exchange_at if spec.exchange_at is not None else spec.repetition_count,
+        episode_onset=episode_onset, episode_end=episode_onset + spec.bars * bar_length,
+        layout=voice_layout.from_scoring(scoring=scoring),
+        solver=solver, config=config,
+    )
 
 
 def render_episode(
@@ -113,32 +148,13 @@ def render_episode(
 
     Asserts: R016 -- no note extends beyond the episode's end boundary.
     """
-    episode_onset: Fraction = (spec.start_bar - 1) * bar_length
-    episode_end: Fraction = episode_onset + spec.bars * bar_length
-    key: str = spec.from_key
-    root_pc, mode = parse_key(key=key)
-    scale: tuple[int, ...] = (
-        MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    ctx: _EpisodeContext = _build_episode_context(
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
+        harmonic_grid=harmonic_grid, prev_seam=prev_seam, next_seam=next_seam,
+        solver=solver,
     )
-
-    transforms: list[TransformSpec] = load_transforms()
-    # The figure-selection cadence zone matches the solver's own
-    # (cadential_safe gates where the solver opens its cadence pull). Load the
-    # SolverConfig ONCE here and thread it (via ctx) to every solve, so no site
-    # lazy-loads solver_config.yaml -- byte-identical (same YAML) to the former
-    # per-call `load_solver_config()`.
-    config: SolverConfig = load_solver_config()
-    cadence_onset: float = config.cadence_onset
-
-    statement_span: Fraction = _statement_span(skeleton=spec.skeleton, metre=metre)
-
-    exchange_at: int = spec.exchange_at if spec.exchange_at is not None else spec.repetition_count
-
-    # The structural pair: the two outer voices carry the skeleton's two
-    # lines. For the two-voice genres these are {0, 1}. Resolved ONCE, from the
-    # canonical register layout, and threaded on the context (#0156).
-    layout: VoiceLayout = voice_layout.from_scoring(scoring=scoring)
-
+    key: str = ctx.key
+    episode_end: Fraction = ctx.episode_end
     cumulative_offset: Fraction = Fraction(0)
     results: list[RepetitionResult] = []
     leader_voices: list[int] = []
@@ -146,28 +162,37 @@ def render_episode(
     # Rule of Three reads this so no figure sequences more than twice.
     figure_history: dict[int, list[str]] = {}
 
-    # The episode-invariant context every repetition and the free tail read
-    # (M002): bundled once so the rep/tail bodies take it as a single frozen
-    # argument instead of a dozen loose parameters.
-    ctx: _EpisodeContext = _EpisodeContext(
-        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
-        harmonic_grid=harmonic_grid, prev_seam=prev_seam, next_seam=next_seam,
-        key=key, root_pc=root_pc, mode=mode, scale=scale,
-        transforms=transforms, cadence_onset=cadence_onset,
-        statement_span=statement_span, exchange_at=exchange_at,
-        episode_onset=episode_onset, episode_end=episode_end,
-        layout=layout,
-        solver=solver, config=config,
-    )
-
+    prev_close: dict[int, int] | None = ctx.prev_seam
+    # The previous exchange rep's content signature (design S16.1): a densely-fragmented
+    # bar can seat several exchange sub-reps of the SAME transposed fragment, a cross-rep
+    # literal_repeat the isolated certifier cannot see. Threaded so the next exchange rep
+    # refuses a seat IDENTICAL to this one; a joint-solve rep resets it to None.
+    prev_exchange_sig: tuple | None = None
+    # Every rep realised so far, at absolute onsets (design S18b): the certified selection judges
+    # each candidate against this accumulating context, so it never introduces a cross-rep
+    # masked_resolution (a leap-resolution undercut across the seam) or literal_repeat (a support
+    # cell looped across a dense non-modulating bar) -- the two hard faults the isolated seat gate
+    # is blind to. Joint-solve and prep reps contribute too, so a certified rep sees them.
+    prior_notes: list[Note] = []
     for r in range(spec.repetition_count):
         rep_out: _RepetitionOutput = _render_repetition(
             ctx=ctx, r=r, cumulative_offset=cumulative_offset,
-            figure_history=figure_history, tracer=tracer,
+            figure_history=figure_history, tracer=tracer, prev_close=prev_close,
+            prev_exchange_sig=prev_exchange_sig, prior_notes=prior_notes,
         )
         results.append(rep_out.result)
         leader_voices.append(rep_out.leader_voice)
         cumulative_offset += rep_out.advance
+        prev_exchange_sig = rep_out.exchange_sig
+        prior_notes = prior_notes + result_notes(
+            result=rep_out.result, leader_voice=rep_out.leader_voice, ctx=ctx,
+        )
+        # The closing vertical the NEXT rep's certified-exchange seam veto reads
+        # (D3, S15 step 2): the exchange changes the follower's seam pitches, so the
+        # forward boundary alone cannot see the previous close.
+        prev_close = closing_vertical(
+            result=rep_out.result, leader_voice=rep_out.leader_voice, ctx=ctx,
+        )
 
     # 13. Free tail (directed voice-leading toward the target register):
     #     extracted to _render_free_tail; None when there is no tail to render.

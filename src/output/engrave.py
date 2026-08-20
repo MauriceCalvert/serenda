@@ -6,6 +6,7 @@ and differ only in serialisation. check_layout gates every engraving --
 a malformed layout never reaches a file.
 """
 
+import logging
 import shutil
 import subprocess
 from datetime import date
@@ -18,12 +19,14 @@ from annotation.provenance import Provenance, brief_hash
 from annotation.validate import assert_annotation_valid
 from common.domain import FormalPlan, HarmonicGrid, Note, ResolvedBrief, Scoring
 from output.layout_check import check_layout
+from output.layout_types import LayoutConfig
 from output.lilypond_writer import write_lilypond
 from output.musicxml_writer import write_musicxml
 from output.score_source import build_score_source
 from output.staff_layout import config_for, resolve_layout
 from scorer.evaluation_scorer import PieceScores
 
+_LOG = logging.getLogger(__name__)
 # Read once at the IO edge, never in the pure builder (A008): the generator's
 # short commit for the provenance stamp, "unknown" when git is absent.
 _COMMIT_LEN: int = 7
@@ -84,9 +87,27 @@ def engrave_score(
         composed_on=when, composer=composer,
     )
     config = config_for(scoring)
+    if brief.engrave_solo:
+        # A solo melodic instrument engraves on ONE staff regardless of the
+        # instrument set (the violin_duo shares one body, so config_for would
+        # otherwise brace it as a keyboard grand staff). NOTATION ONLY: the
+        # 2-voice stream and audio are untouched. LayoutConfig's non-policy
+        # fields keep config_for's defaults (config_for sets policy alone).
+        config = LayoutConfig(policy="single_staff")
     tags = resolve_layout(notes=stream, header=header, config=config)
     check_layout(notes=stream, tags=tags, header=header, config=config)
     annotation: Annotation | None = None
+    # A re-barred score (engrave_metre) is clean urtext on BOTH backends: the annotation spans/marks
+    # are COMPOSE-bar-indexed and would land on the wrong bars once the score is re-barred onto the
+    # finer engraved metre, so the analysis overlay is not a capability of a re-barred score (the
+    # .mxl is likewise always clean urtext). Suppress it here rather than engrave misplaced marks.
+    if annotate_lilypond and brief.engrave_metre is not None:
+        _LOG.warning(
+            "annotation suppressed: genre %s engraves in %s (engrave_metre re-bar); the compose-bar "
+            "annotation overlay cannot be re-barred, so the .ly is clean urtext like the .mxl",
+            brief.genre, brief.engrave_metre,
+        )
+        annotate_lilypond = False
     if annotate_lilypond:
         assert plan is not None and scores is not None, (
             "annotation needs the FormalPlan and the PieceScores (annotation.md "

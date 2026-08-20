@@ -42,6 +42,7 @@ def filler_tokens(vacant: set[int], geometry: BarGeometry) -> list[str]:
 
 def shared_voice_slots(
     notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
+    sounding_only: bool = False,
 ) -> dict[int, int]:
     """Global note-index -> LilyPond voice slot (1..4) on a SHARED staff.
 
@@ -53,14 +54,22 @@ def shared_voice_slots(
     ``voice_number`` as ``<voice>``, so this is the one A007 datum, not a
     re-derivation. The slot is the voice's rank by ``voice_number`` within its
     cell (1 = ``\\voiceOne``, upper-register-first); an index absent from the
-    map is alone on its staff (``\\oneVoice``)."""
+    map is alone on its staff (``\\oneVoice``).
+
+    ``sounding_only`` (single_staff): a voice counts as present in a cell only
+    where it SOUNDS, never where it merely rests -- so a solo line with a tacet
+    companion is ``\\oneVoice`` (auto stems), and only the cadence, where both
+    voices sound, opens ``\\voiceOne``/``\\voiceTwo``. Off (the default) the
+    grand staff still shares a cell whenever both voices render there."""
     present: dict[tuple[int, int], dict[int, int]] = {}
     for n, t in zip(notes, tags):
+        if sounding_only and n.is_rest:
+            continue
         present.setdefault((t.staff_index, n.bar), {})[n.voice] = t.voice_number
     slot: dict[int, int] = {}
     for i, (n, t) in enumerate(zip(notes, tags)):
-        numbers: list[int] = sorted(present[(t.staff_index, n.bar)].values())
-        if len(numbers) < 2:
+        numbers: list[int] = sorted(present.get((t.staff_index, n.bar), {}).values())
+        if len(numbers) < 2 or t.voice_number not in numbers:
             continue
         rank: int = numbers.index(t.voice_number) + 1
         assert rank <= 4, f"{len(numbers)} voices share one staff (S12 rung-4)"

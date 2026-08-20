@@ -22,7 +22,7 @@ from output.mx_front_matter import front_matter, initial_clefs
 from output.mx_support import duration_to_divisions, sub
 from output.musicxml_file import write_document
 from output.score_types import NotatedNote, ScoreHeader
-from output.staff_layout import vacant_bars
+from output.staff_layout import hidden_rest_indices, vacant_bars
 
 _DOCTYPE: str = (
     '<!DOCTYPE score-partwise PUBLIC '
@@ -92,6 +92,7 @@ def _build_part(
     header: ScoreHeader, geometry: BarGeometry, grand_staff: bool,
     clefs: dict[int, str], opener_indices: set[int], extended: bool,
     vacancies: dict[int, set[int]] | None = None,
+    hide_rests: frozenset[int] = frozenset(),
 ) -> Element:
     part: Element = Element("part", {"id": part_id})
     region_starts: dict[int, str] = {
@@ -118,7 +119,7 @@ def _build_part(
             advanced: int = voice_run(
                 measure=measure, notes=notes, tags=tags, bar_indices=bar_indices,
                 voice=voice, geometry=geometry, bar=bar, grand_staff=grand_staff,
-                shared_staves=shared, degree_lyric=extended,
+                shared_staves=shared, degree_lyric=extended, hide_rests=hide_rests,
             )
             assert advanced == bar_div, (
                 f"measure {bar} voice {voice} advanced {advanced} of {bar_div}"
@@ -159,32 +160,43 @@ def write_musicxml(
         metre=header.metre, total_bars=header.total_bars,
         anacrusis=header.anacrusis,
     )
-    grand: bool = config.policy == "grand_staff"
     voices: list[int] = sorted(header.scoring.assignments)
     root: Element = Element("score-partwise", {"version": "4.0"})
     front_matter(root, header)
-    clefs, openers = initial_clefs(notes, tags, voices, grand)
-    if grand:
-        root.append(_part_list(header, [("P1", "", True)]))
+    if config.policy == "single_staff":
+        # One unbraced part, every voice on staff 1 (a solo melodic instrument).
+        # grand_staff=False => staves=1, no <staff> element, both voices looped
+        # with a <backup> between them; the treble clef is the part's only clef.
+        root.append(_part_list(header, [("P1", "", False)]))
         root.append(_build_part(
             part_id="P1", voices=voices, notes=notes, tags=tags, header=header,
-            geometry=geometry, grand_staff=True, clefs=clefs,
-            opener_indices=openers, extended=extended,
-            vacancies=vacant_bars(notes, tags, geometry),
+            geometry=geometry, grand_staff=False, clefs={1: "treble"},
+            opener_indices=set(), extended=extended, vacancies=None,
+            hide_rests=hidden_rest_indices(notes, [t.staff_index for t in tags]),
         ))
     else:
-        names: dict[int, str] = {
-            v: inst.name for v, inst in header.scoring.assignments.items()
-        }
-        root.append(_part_list(
-            header, [(f"P{v + 1}", names[v], False) for v in voices],
-        ))
-        for v in voices:
+        clefs, openers = initial_clefs(notes, tags, voices, config.policy == "grand_staff")
+        if config.policy == "grand_staff":
+            root.append(_part_list(header, [("P1", "", True)]))
             root.append(_build_part(
-                part_id=f"P{v + 1}", voices=[v], notes=notes, tags=tags,
-                header=header, geometry=geometry, grand_staff=False,
-                clefs={1: clefs[v]}, opener_indices=openers, extended=extended,
+                part_id="P1", voices=voices, notes=notes, tags=tags, header=header,
+                geometry=geometry, grand_staff=True, clefs=clefs,
+                opener_indices=openers, extended=extended,
+                vacancies=vacant_bars(notes, tags, geometry),
             ))
+        else:
+            names: dict[int, str] = {
+                v: inst.name for v, inst in header.scoring.assignments.items()
+            }
+            root.append(_part_list(
+                header, [(f"P{v + 1}", names[v], False) for v in voices],
+            ))
+            for v in voices:
+                root.append(_build_part(
+                    part_id=f"P{v + 1}", voices=[v], notes=notes, tags=tags,
+                    header=header, geometry=geometry, grand_staff=False,
+                    clefs={1: clefs[v]}, opener_indices=openers, extended=extended,
+                ))
     indent(root)
     body: str = tostring(root, encoding="unicode")
     document: str = f'<?xml version="1.0" encoding="UTF-8"?>\n{_DOCTYPE}\n{body}\n'

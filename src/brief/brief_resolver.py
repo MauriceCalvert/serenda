@@ -11,6 +11,7 @@ from common.constants import (
     GROUND_DEGREES,
     INTRICACY_DEFAULT,
     INTRICACY_LEVELS,
+    PIECE_VALID_METRE_DENOMINATORS,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
     VALID_BASS_IDIOMS,
     VALID_TEMPO_TERMS,
@@ -101,6 +102,8 @@ def resolve(
     # derivation reads the metre; carried on ResolvedBrief.metre so the executor draws none (A005).
     metre = resolve_metre(merged=merged, seed=journey.seed)
 
+    engrave_metre, engrave_solo = _resolve_engrave(merged)
+
     # A genre (or a brief) may override the affect's tempo TERM without taking the rest of the
     # affect with it. The affect owns tempo INTENT by default and still does -- this is a
     # correction to that intent for one genre, not a bpm knob: #0065's derivation still supplies
@@ -180,6 +183,8 @@ def resolve(
         archetype=journey.archetype,
         archetype_pinned=journey.archetype_pinned,
         metre=metre,
+        engrave_metre=engrave_metre,
+        engrave_solo=engrave_solo,
         voice_count=genre.voice_count,
         subject_length_bars=genre.knobs.subject_length_bars,
         inversion_distances=list(genre.knobs.inversion_distances),
@@ -215,6 +220,25 @@ def resolve(
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),
         intricacy=intricacy,
     )
+
+
+def _resolve_engrave(merged: dict) -> tuple[tuple[int, int] | None, bool]:
+    """The two NOTATION-ONLY render flags (split from resolve, M008): `engrave_metre` re-bars the
+    whole-note compose bar onto a finer engraved metre (a solo perpetuo reads 2/4, not the cut-time
+    the seed drew), and `engrave_solo` puts every voice on one treble staff (a solo instrument, not
+    a keyboard grand staff). Both default off, so a genre naming neither is byte-identical. Defensive:
+    engrave_metre must be a two-int list whose bar evenly subdivides the compose bar (build_score_source
+    asserts the integer ratio)."""
+    raw = merged.get("engrave_metre")
+    engrave_metre = None if raw is None else (int(raw[0]), int(raw[1]))
+    assert engrave_metre is None or (
+        isinstance(raw, list) and len(raw) == 2
+        and engrave_metre[1] in PIECE_VALID_METRE_DENOMINATORS
+    ), (
+        f"engrave_metre {raw!r} must be a two-int list with denominator in "
+        f"{sorted(PIECE_VALID_METRE_DENOMINATORS)}"
+    )
+    return engrave_metre, bool(merged.get("engrave_solo", False))
 
 
 def _resolve_canon_lock(

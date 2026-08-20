@@ -191,8 +191,8 @@ generators' degree-class standard), the dissonance is assessed.
 
 **Figuration gate.** The dissonance is a structural vertical only when
 both sounding notes carry harmonic weight: if either member is shorter
-than `PIECE_VERTICAL_MIN_DURATION` (an eighth), the clash is a
-passing/turn semiquaver merely coinciding with the beat — melodic
+than `PIECE_VERTICAL_MIN_DURATION` (a sixteenth, lowered from an eighth
+2026-08-19), the clash is a passing/turn note merely coinciding with the beat — melodic
 figuration the ear does not hear as harmony — and is not flagged. This
 keeps R015 from penalising stretto and ornamented episodes for fast
 figures that brush a strong beat (D012: never apply strict rules

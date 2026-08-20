@@ -1,16 +1,14 @@
-"""D3 exposed-second gate: an escape tone leaping off a sustained second.
+"""#0313 exposed second over a sustain -- an escape/abandoned 2nd the tiers miss.
 
-The two-voice-strict exposed second check_piece's whole-piece tiers miss
-(finding 0313): a voice ATTACKS a literal 2nd against a partner that SUSTAINS
-it, then does NOT resolve by step -- it leaps away, rests, or holds -- an
-unresolved 2nd, exposed in bare two-voice texture. check_piece's strong-beat
-dissonance tier skips weak beats, and its weak-beat exposed_second forgives a
-step-approach (piece_checker_exposed_seconds._voice_leap_isolated), so this
-class passes silently. Scoped to the D3 slice standard (certify_slice);
-deliberately NOT wired into check_piece, where it would over-fire on real
-Bach's fuller-texture echappees (design counterpoint_solver_legal_set.md
-S13/S15). Reuses check_piece's realised timeline primitives -- the sanctioned
-detector reuse, never a re-implementation.
+A voice ATTACKS a literal 2nd against a partner that SUSTAINS it, then does NOT resolve by step --
+it leaps away, rests, or holds -- an unresolved 2nd, exposed in bare texture. The strong-beat
+dissonance tier skips weak beats; the weak-beat `exposed_second` (#0062) forgives a step-approach
+(`_voice_leap_isolated`), so a note stepped in / abandoned over a sustain passes both. Promoted to a
+GLOBAL check_piece ERROR (operator ruling 2026-08-19, keep global): the two-voice-strict standard is
+applied to every genre. Design counterpoint_solver_legal_set.md S13/S16.4. Was
+`counterpoint.exposed_slice`; moved here so `check_piece` can call it without a checker->counterpoint
+cycle. Reuses check_piece's realised timeline primitives -- the sanctioned detector reuse, never a
+re-implementation.
 """
 from __future__ import annotations
 

@@ -8,19 +8,12 @@ deterministic and IO-free (A005/A008).
 """
 from __future__ import annotations
 
-import hashlib
 from fractions import Fraction
 
 from common.constants import FIGURE_TILE_SNAP_MAX
 from common.domain import HarmonicGrid, HarmonicSlot
+from common.hashdraw import unit_interval as _unit_interval  # noqa: F401  (the shared A005 draw)
 from theory.grid_harmony import chord_degrees_in_frame, slot_at
-
-
-def _unit_interval(token: str) -> float:
-    """Stable hash of *token* into [0, 1). Not RNG (A005): pure
-    arithmetic on the gap's own coordinates, identical every run."""
-    digest: bytes = hashlib.md5(token.encode("ascii")).digest()
-    return int.from_bytes(digest[:8], "big") / 2 ** 64
 
 
 def _inverted_interior(degrees: tuple[int, ...], delta: int) -> tuple[int, ...]:
