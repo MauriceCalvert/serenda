@@ -162,16 +162,23 @@ def _bar_material(
     regions: DerivationRegions, dealt: dict[int, int], seen: set[tuple],
 ) -> tuple[GestureCell, bool, str]:
     """The (cell, breathe, label) for ledger-local bar j: a BROAD breath bar at a phrase boundary
-    (stated then stopped); else a WHOLE-subject shape while one is still unspent at this degree (never
-    a photocopy); else the CODA drive on an undiminished head/tail cell; else the ledger's cell -- the
-    last three re-timed to the bar's gait and kept distinct."""
+    (stated then stopped); else the head-REFRAIN returning whole at the reprise (the theme stated then
+    restated as a transform, re-lit an octave above the presentation -- a recognizable return, not
+    figuration adrift); else a WHOLE-subject shape while one is still unspent at this degree (never a
+    photocopy); else the CODA drive as a descending scalar run into the cadence; else the ledger's
+    cell -- the gait-bearing bars re-timed to the bar's gait and kept distinct."""
     if _is_breath(j=j, regions=regions) and can_augment(cell=tail):
         return _distinct(cell=augment_cell(cell=tail), degree=e.degree, seen=seen), True, "breath"
+    if j == regions.reprise_start:              # the head-REFRAIN returns whole, re-lit by the octave arc
+        return full, False, "WHOLE state (reprise)"
+    if j == regions.reprise_start + 1:          # restated as a genuine transform, never an octave photocopy
+        return invert_cell(cell=full), False, "WHOLE invert (reprise)"
     if _is_whole_bar(j=j, regions=regions) and dealt.get(e.degree, 0) < len(_WHOLE_PALETTE):
         kind, cell = _whole_shape(full=full, degree=e.degree, dealt=dealt)
         return cell, False, f"WHOLE {kind}"
-    if j > regions.reprise_start + 1:           # CODA: undiminished head/tail drive (playable 16ths)
-        base = _distinct(cell=(tail if j % 2 == 0 else head), degree=e.degree, seen=seen)  # lawcheck: L028 parity of a bar INDEX, a position count
+    if j > regions.reprise_start + 1:           # CODA: a DESCENDING scalar run drives into the cadence
+        run: GestureCell = step_run(cell=(tail if j % 2 == 0 else head), direction=-1)  # lawcheck: L028 parity of a bar INDEX, a position count
+        base = _distinct(cell=run, degree=e.degree, seen=seen)
         return _rerhythm(cell=base, gait=_cell_gait(j=j, regions=regions, mixed=head.durations)), False, "coda"
     base = _distinct(cell=e.cell, degree=e.degree, seen=seen)
     return _rerhythm(cell=base, gait=_cell_gait(j=j, regions=regions, mixed=head.durations)), False, "cell"
