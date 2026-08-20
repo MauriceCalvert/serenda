@@ -88,8 +88,12 @@ def build_note(
     whole_bar_rest: bool,
     rest_display_step: int | None,
     degree_lyric: bool,
+    invisible: bool = False,
 ) -> Element:
-    el: Element = Element("note")
+    # ``invisible`` (single_staff tacet rest): the note keeps its full duration
+    # so the cursor accounting is unchanged, but prints no glyph -- a solo staff
+    # shows no phantom rest for the silent companion voice (S3.9).
+    el: Element = Element("note", {"print-object": "no"} if invisible else {})
     if tag.chord_member:
         SubElement(el, "chord")
     _pitch_or_rest(el, note, whole_bar_rest, rest_display_step)

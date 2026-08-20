@@ -82,8 +82,11 @@ def voice_run(
     grand_staff: bool,
     shared_staves: set[int],
     degree_lyric: bool,
+    hide_rests: frozenset[int] = frozenset(),
 ) -> int:
-    """Write one generator voice across the bar; returns divisions advanced."""
+    """Write one generator voice across the bar; returns divisions advanced.
+    *hide_rests* (single_staff) names rest indices to print invisibly -- a
+    tacet companion's filler silence (staff_layout.hidden_rest_indices)."""
     bar_len: Fraction = geometry.bar_length_of(bar)
     advanced: int = 0
     covered: Fraction = Fraction(0)
@@ -106,6 +109,7 @@ def voice_run(
                 shared=n.is_rest and t.staff_index in shared_staves,
             ) if n.is_rest and not whole_bar else None,
             degree_lyric=degree_lyric,
+            invisible=i in hide_rests,
         ))
         if not t.chord_member:
             advanced += duration_to_divisions(n.duration)

@@ -134,15 +134,16 @@ class ResolvedBrief:
     # half drives the post-engraving render. None = no consort (instrumentation or the
     # keyboard default). Mutually exclusive with instrumentation.
     consort:               str | None = None
-    # Optional human TITLE for the piece -- the name it carries in place of the
-    # derived "<Genre> in <Key>". Sourced from the genre YAML `title:` OR the
-    # --title CLI flag (which overrides the YAML); e.g. "Bach_ritornello" for the
-    # bwv1054 concerto-allegro (a GENERATED ritornello piece, not literally BWV
-    # 1054). Two consumers read it: the ENGRAVED score title (ScoreHeader.
-    # display_title, underscores read as spaces) and the PUBLISH naming -- when
-    # set the publish stem is `NNN_<title>_<Key>_<Mode>` with no consort suffix,
-    # when None the historical `NNN_<Genre>_<Key>_<Mode>[_<Consort>]` applies and
-    # the engraved title falls back to the derived string, so every genre that
+    # Optional human TITLE (NAME) for the piece -- the clean name it carries in place of the
+    # genre id in the engraved "<name> in <Key>"; e.g. "Rondo_Perpetuo" for
+    # violin_rondo_perpetuo (in place of the raw "Violin_Rondo_Perpetuo"), or "Bach_ritornello"
+    # for the bwv1054 concerto-allegro (a GENERATED ritornello piece, not literally BWV 1054).
+    # Sourced from the genre YAML `title:` OR the --title CLI flag (which overrides the YAML).
+    # Two consumers read it: the ENGRAVED score title (ScoreHeader.display_title, underscores
+    # read as spaces, the " in <Key>" tail ALWAYS appended -- so a set title still tracks the
+    # home key) and the PUBLISH naming -- when set the publish stem is `NNN_<title>_<Key>_<Mode>`
+    # with no consort suffix, when None the historical `NNN_<Genre>_<Key>_<Mode>[_<Consort>]`
+    # applies and the engraved title falls back to the genre-derived name, so every genre that
     # names none is unchanged.
     title:                  str | None = None
     # The Form-axis lead-rotation strategy (Phase 4): how the lead hands off
@@ -180,6 +181,18 @@ class ResolvedBrief:
     # (the Telemann fantaisie's dominant whole-piece form). Read from the genre YAML
     # `da_capo:`. Defaults False (the default sectional block-contrast is unchanged).
     da_capo:                bool = False
+    # ENGRAVED metre (notation ONLY): when set, the score re-bars the whole-note compose bar onto
+    # this finer metre -- a solo moto perpetuo reads as 2/4, not the cut-time 2/2 the seed drew --
+    # while the audio, .note, .mid and checker keep the COMPOSE `metre`. It must evenly subdivide
+    # the compose bar (build_score_source asserts the integer ratio). Read from the genre YAML
+    # `engrave_metre:`. None (default) = engrave in the compose metre, so every genre is unchanged.
+    engrave_metre:          tuple[int, int] | None = None
+    # SOLO engraving (notation ONLY): when True the score puts EVERY voice on one treble staff (a
+    # solo melodic instrument, not a keyboard grand staff) -- voice 0 the line, the sparse companion
+    # / cadence voice sharing the staff with opposed stems. The audio and the 2-voice compose stream
+    # are untouched. Read from the genre YAML `engrave_solo:`. Defaults False (grand-staff/one-per-
+    # voice as before), so every existing genre is byte-identical.
+    engrave_solo:           bool = False
     # The bass idiom (figuration/fortspinnung only): "pedal_leap" is the Rameau
     # clavecin carrier-swap-tied pedal+leap bass -- when the HIGH voice carries the
     # low voice HOLDS a pedal, and when the LOW voice carries (swap) it rides a

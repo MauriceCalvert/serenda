@@ -13,7 +13,7 @@ from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutTag
 from output.ly_note_tokens import beam_count_tokens, note_token, positions_override
 from output.ly_pitch import duration_token, rest_tokens
-from output.rhythm_split import SYMBOLS
+from output.rhythm_split import SYMBOLS, split_symbols
 from output.score_types import NotatedNote
 
 _STAFF_NAMES: dict[int, str] = {1: "up", 2: "down"}
@@ -67,6 +67,13 @@ def _rest_event(note: NotatedNote, geometry: BarGeometry) -> list[str]:
     return rest_tokens(note.duration)
 
 
+def _skip_event(note: NotatedNote) -> list[str]:
+    """Invisible spacer(s) covering a rest's duration -- a single_staff solo
+    line shows no phantom rest where the companion voice is tacet (the rest
+    consumes its musical time as a printless ``s`` skip, S3.9)."""
+    return [f"s{duration_token(piece)}" for piece in split_symbols(note.duration)]
+
+
 def _beam_event(
     note: NotatedNote, tag: LayoutTag, group: list[int], i: int,
     chord: list[NotatedNote],
@@ -99,11 +106,15 @@ def voice_music(
     grand_staff: bool,
     skip_clef: set[int],
     slots: dict[int, int],
+    hide_rests: frozenset[int] = frozenset(),
 ) -> list[str]:
     """Token stream for one voice, bar checks included. *slots* is the
     shared-staff voice numbering (ly_staves.shared_voice_slots): a
     ``\\voiceOne``/``\\voiceTwo`` span opens where this voice cohabits a staff
-    and closes (``\\oneVoice``) where it is alone again (S3.3, finding 0143)."""
+    and closes (``\\oneVoice``) where it is alone again (S3.3, finding 0143).
+    *hide_rests* (single_staff) names rest indices to render as invisible
+    ``s`` skips instead of printed rests -- a tacet companion's filler silence
+    (staff_layout.hidden_rest_indices)."""
     members_of: dict[int, list[int]] = {}
     for i in indices:
         if tags[i].beam_group is not None and not tags[i].chord_member:
@@ -125,7 +136,9 @@ def voice_music(
         tokens.extend(prefix)
         bar = n.bar
         if n.is_rest:
-            tokens.extend(_rest_event(n, geometry))
+            tokens.extend(
+                _skip_event(n) if i in hide_rests else _rest_event(n, geometry)
+            )
             continue
         group: list[int] = (
             members_of.get(t.beam_group, []) if t.beam_group is not None else []

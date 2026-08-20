@@ -15,8 +15,10 @@ def check_staff_and_stem_rules(
     config: LayoutConfig,
 ) -> None:
     """REJECT 1 (flicker staff) and 2 (shared-staff stem opposition)."""
-    if config.policy != "grand_staff":
+    if config.policy not in ("grand_staff", "single_staff"):
         return  # one staff per voice: no migrations, no shared staves
+    # single_staff has no migrations (REJECT 1 is vacuous: every note on staff 1),
+    # but its voices DO share that staff -- REJECT 2 still guards their opposition.
     for voice in sorted({n.voice for n in notes}):
         idx = [i for i, n in enumerate(notes) if n.voice == voice and not n.is_rest]
         for a, b, c in zip(idx, idx[1:], idx[2:]):

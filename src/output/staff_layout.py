@@ -40,12 +40,51 @@ def vacant_bars(
     """staff -> bars carrying NO item of any voice (both voices migrated
     away): the writers print a whole-bar rest there -- true two-voice
     engraving never leaves a staff blank. A shared projection of the tags
-    (one source for both backends, A007)."""
-    occupied: dict[int, set[int]] = {1: set(), 2: set()}
+    (one source for both backends, A007).
+
+    Only staves actually PRESENT in the tags are considered: a grand staff
+    always fills both, but a single_staff score occupies staff 1 alone -- it
+    has no phantom second staff to leave blank."""
+    present: set[int] = {t.staff_index for t in tags}
+    occupied: dict[int, set[int]] = {s: set() for s in present}
     for n, t in zip(notes, tags):
         occupied[t.staff_index].add(n.bar)
     all_bars: set[int] = set(range(geometry.first_bar, geometry.total_bars + 1))
-    return {s: all_bars - occupied[s] for s in (1, 2)}
+    return {s: all_bars - occupied[s] for s in present}
+
+
+def sounding_shared_cells(
+    notes: tuple[NotatedNote, ...], staff_index: list[int],
+) -> set[tuple[int, int]]:
+    """(staff, bar) cells where 2+ distinct voices SOUND (non-rest notes) -- the
+    invertible-counterpoint texture that needs \\voiceOne/\\voiceTwo and forced
+    stem opposition. A cell where only ONE voice sounds (the other merely rests)
+    is NOT shared: a single_staff solo line there reads as one auto-stemmed
+    voice, not a forced-up \\voiceOne."""
+    voices_at: dict[tuple[int, int], set[int]] = {}
+    for i, n in enumerate(notes):
+        if n.is_rest:
+            continue
+        voices_at.setdefault((staff_index[i], n.bar), set()).add(n.voice)
+    return {cell for cell, vs in voices_at.items() if len(vs) >= 2}
+
+
+def hidden_rest_indices(
+    notes: tuple[NotatedNote, ...], staff_index: list[int],
+) -> frozenset[int]:
+    """Rest indices whose voice is TACET across its whole (staff, bar) cell -- a
+    companion voice's filler silence, never a rest inside an active line.
+    single_staff renders these invisible so a solo staff shows no phantom rests;
+    a genuine rest in an active voice (one that sounds elsewhere in the cell)
+    is NOT hidden."""
+    sounding: set[tuple[int, int, int]] = {
+        (staff_index[i], n.bar, n.voice)
+        for i, n in enumerate(notes) if not n.is_rest
+    }
+    return frozenset(
+        i for i, n in enumerate(notes)
+        if n.is_rest and (staff_index[i], n.bar, n.voice) not in sounding
+    )
 
 
 def resolve_layout(
@@ -70,8 +109,18 @@ def resolve_layout(
         notes=notes, staff=staves.staff_index, clef=staves.clef,
         group_of=group_of, member_of=member_of,
         voice_number=staves.voice_number,
-        shared_staff_opposition=config.policy == "grand_staff",
+        shared_staff_opposition=config.policy in ("grand_staff", "single_staff"),
     )
+    if config.policy == "single_staff":
+        # A clean solo line: force a stem direction ONLY where a note shares its
+        # cell with another SOUNDING voice (the cadence). Everywhere else the
+        # note carries no forced stem ("none") so LilyPond / MuseScore auto-pick
+        # the direction from pitch -- one melodic voice, not a \voiceOne column.
+        shared_cells = sounding_shared_cells(notes, staves.staff_index)
+        stems = [
+            s if (staves.staff_index[i], n.bar) in shared_cells else "none"
+            for i, (s, n) in enumerate(zip(stems, notes))
+        ]
     beam_levels = assign_beams(
         notes=notes, group_of=group_of, member_of=member_of, geometry=geometry,
     )

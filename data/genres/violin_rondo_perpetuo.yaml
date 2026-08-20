@@ -7,15 +7,32 @@ name:                violin_rondo_perpetuo
 # only (the companion tacet), so it reads as one violin. See rondo_perpetuo_model.py.
 occasion:            prelude
 form:                rondo_perpetuo
+# The engraved piece name (the score reads "<title> in <Key>"): "Rondo Perpetuo", not the raw
+# genre id "Violin_Rondo_Perpetuo". Underscores read as spaces; the " in <Key>" tail is appended.
+title:               Rondo_Perpetuo
 realizer:            vm
 schedule_type:       preludes
 cell_source:         mined
 # Both voices are the violin (data/consorts/violin_duo.yaml): voice 0 the subject line, voice 1 the
 # tacet companion -- one violin timbre, a single continuous melody.
 consort:             violin_duo
+# ENGRAVE every voice on ONE treble staff (a solo melodic instrument, not a keyboard grand staff):
+# voice 0 the continuous melody, voice 1's closing cadence bass on treble ledger lines, opposed
+# stems where they overlap. NOTATION ONLY -- the 2-voice compose stream, .note/.mid and audio are
+# unchanged.
+engrave_solo:        true
 humanisation_intensity: 0.4
 default_affect:      Zaertlichkeit
 metre:               [4, 4]
+# Pin the COMPOSE metre to 4/4 (a whole-note bar the subject fills): the preludes pool also attests
+# 2/2, 3/4, 3/8, 6/8, 9/8, but the subject is one whole note, so only a whole-note bar (2/2 or 4/4)
+# can carry it -- and 4/4 keeps the printed tempo unit a quarter. Excluding the rest leaves 4/4 for
+# every seed.
+metre_exclude:       [[2, 2], [3, 4], [3, 8], [6, 8], [9, 8]]
+# ENGRAVE the score in 2/4 (La Ronde des Lutins / Paganini moto-perpetuo notation), re-barring each
+# whole-note 4/4 bar into two 2/4 bars. NOTATION ONLY -- the audio, .note and .mid stay 4/4; the ¢
+# cut-time glyph (misread as common time) is replaced by an unambiguous 2/4.
+engrave_metre:       [2, 4]
 voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium
