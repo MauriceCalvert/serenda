@@ -1,0 +1,24 @@
+name:                violin_rondo_perpetuo
+# A solo-violin RONDO PERPETUO (s/violin-capriccio, La Ronde des Lutins model). A DCP subject is
+# stated whole, transformed whole (invert / retrograde / retrograde-inversion / scale-runs), then
+# developed as a continuous moto-perpetuo single line over a home->dominant->home journey: a register
+# ARC across the violin's full ambitus (G3=55..C7=96), a bar-to-bar switch between whole-subject and
+# cell textures, a changing rhythmic gait with broad breath bars, and no bar alike. Rendered voice-0-
+# only (the companion tacet), so it reads as one violin. See rondo_perpetuo_model.py.
+occasion:            prelude
+form:                rondo_perpetuo
+realizer:            vm
+schedule_type:       preludes
+cell_source:         mined
+# Both voices are the violin (data/consorts/violin_duo.yaml): voice 0 the subject line, voice 1 the
+# tacet companion -- one violin timbre, a single continuous melody.
+consort:             violin_duo
+humanisation_intensity: 0.4
+default_affect:      Zaertlichkeit
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+development_journey_major: [V]
+development_journey_minor: [v]

@@ -39,6 +39,7 @@ from common.domain import HarmonicSlot
 from realizer.realize_context import RawNote, RealizeCtx
 from realizer.realize_ladder import chord_tone_midi, chord_tone_pos, degree_of_pos, rungs_per_octave
 from realizer.realize_resolve import FINEST_DENOM, resolve_currency, resolve_run_len
+from realizer.realize_subject import realize_subject  # s/violin-capriccio: the rondo_perpetuo path
 from theory.metre import bar_length
 
 # The pedal figure STATES the chord's root (chord_ladder_pos `include_root`): a held pedal's bass is
@@ -123,6 +124,8 @@ def realize_broken_chord(ctx: RealizeCtx) -> list[RawNote]:
     """Realize one F.arpeggio run at `ctx.bar_start`, truncated at `ctx.bar_end`, as one leg of the
     bar's compass-bounded arch -- indexed by the bar-global note counter (`ctx.notes_before`) so
     successive runs in the bar CONTINUE the same arch rather than restarting it."""
+    if ctx.subject_cell is not None:
+        return realize_subject(ctx)                  # s/violin-capriccio: state the subject line, not a sweep
     n = resolve_run_len(ctx=ctx)
     top = _span_rungs(ctx.slot, _PEDAL_INCLUDE_ROOT) - 1
     denom = resolve_currency(ctx=ctx)
