@@ -166,6 +166,14 @@ class ResolvedBrief:
     # plan_cadences path (base + figuration/imitative). Defaults False so every
     # existing genre keeps its budgeted interior cadences (byte-identical).
     continuous_flow:        bool = False
+    # Final-cadence family profile (cadence_redesign.md sec 6.2, the second cadence
+    # knob beside continuous_flow, D016): which region of the final family this genre
+    # draws its close from -- "authentic" (the default: an authentic octave/tenth
+    # close, the ~91% corpus majority), "plain" (a dance, no 3-bar flourish), "grand"
+    # (a prelude/ritornello leans grand), or an "attacca_half"/"attacca_phrygian"
+    # profile that OPTS INTO a half/Phrygian final for a movement continuing attacca.
+    # Read from the genre YAML `final_family:`; defaults so every genre stays authentic.
+    final_family:           str = "authentic"
     # Da-capo ternary (ABA', grammar S9.7): when True the sectional model hand-builds a
     # home | excursion | home key journey at ~0.4/0.6, so two toccata frames flank a
     # shorter contrasting middle and the running texture RETURNS home for the reprise

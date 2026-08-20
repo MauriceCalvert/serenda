@@ -188,6 +188,7 @@ class CompositionModel(ABC):
             inversion_interval=inversion_interval,
             cadence_rng=cadence_rng,
             continuous=brief.continuous_flow,
+            final_family=brief.final_family,
             tracer=tracer,
         )
         return key_journey, cadences

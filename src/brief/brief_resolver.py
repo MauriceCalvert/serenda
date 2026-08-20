@@ -28,6 +28,30 @@ from surface.surface_recipe import surface_recipe_from_block
 logger = logging.getLogger(__name__)
 
 
+def _resolve_flow_knobs(merged: dict) -> tuple[bool, str, bool, str, bool]:
+    """The cadence / dance flow knobs read off the merged genre (defensive: external
+    data). Returns (continuous_flow, final_family, da_capo, bass_idiom, bass_drone).
+
+    - continuous_flow (D017): a continuous idiom flows to one final cadence -- default
+      it on from an inline idiom too, unless the YAML pins it.
+    - final_family (cadence_redesign.md sec 6.2): which region of the final family this
+      genre closes from. Defaults "authentic"; validated in cadence_select.draw_final.
+    - bass_idiom / bass_drone: the fortspinnung/periodic bass options (byte-neutral
+      defaults)."""
+    continuous_flow = bool(
+        merged.get("continuous_flow", merged.get("idiom") in CONTINUOUS_FLOW_IDIOMS)
+    )
+    final_family = str(merged.get("final_family", "authentic"))
+    da_capo = bool(merged.get("da_capo", False))
+    bass_idiom = str(merged.get("bass_idiom", BASS_IDIOM_DEFAULT))
+    assert bass_idiom in VALID_BASS_IDIOMS, (
+        f"bass_idiom must be one of {sorted(VALID_BASS_IDIOMS)}, got {bass_idiom!r}; "
+        f"fix the genre file or brief"
+    )
+    bass_drone = bool(merged.get("bass_drone", False))
+    return continuous_flow, final_family, da_capo, bass_idiom, bass_drone
+
+
 def resolve(
     genres_dir: Path,
     affects_dir: Path,
@@ -52,22 +76,9 @@ def resolve(
     merged = genre.merged
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
     subject_modulates = bool(merged.get("subject_modulates", False))
-    # D017: a continuous idiom (a durezze suspension chain) flows to one final
-    # cadence -- default it on even from inline vectors, unless the YAML pins it.
-    continuous_flow = bool(
-        merged.get("continuous_flow", merged.get("idiom") in CONTINUOUS_FLOW_IDIOMS)
-    )
-    da_capo = bool(merged.get("da_capo", False))
-    # The bass idiom (fortspinnung only): "none" (default, byte-identical) or the
-    # Rameau "pedal_leap" carrier-swap-tied pedal+leap bass. Defensive: external data.
-    bass_idiom = str(merged.get("bass_idiom", BASS_IDIOM_DEFAULT))
-    assert bass_idiom in VALID_BASS_IDIOMS, (
-        f"bass_idiom must be one of {sorted(VALID_BASS_IDIOMS)}, got {bass_idiom!r}; "
-        f"fix the genre file or brief"
-    )
-    # Drone-bass opt-in (periodic gait only, the Rameau musette): a re-struck
-    # tonic pedal in place of the per-beat chord tone. Defensive: external data.
-    bass_drone = bool(merged.get("bass_drone", False))
+    # The cadence / dance flow knobs (continuous_flow, final_family, da_capo,
+    # bass_idiom, bass_drone) -- read defensively off the merged genre.
+    continuous_flow, final_family, da_capo, bass_idiom, bass_drone = _resolve_flow_knobs(merged)
     opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
@@ -180,6 +191,7 @@ def resolve(
         codetta=genre.knobs.codetta,
         subject_modulates=subject_modulates,
         continuous_flow=continuous_flow,
+        final_family=final_family,
         da_capo=da_capo,
         bass_idiom=bass_idiom,
         bass_drone=bass_drone,

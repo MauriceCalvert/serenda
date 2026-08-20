@@ -1,12 +1,55 @@
 # Cadence Redesign — Design + Implementation
 
-**Status:** Design. Reimplement the cadence subsystem from scratch. This document
-is the settled design a later commit transcribes into code (way_of_working.md:
-analysis is the deliverable; code is a transcription). It supersedes the design
-intent the three cadence specs point at as `docs/Tier3_Design/cadence_notes.md` —
-a file that **does not exist** (doc-drift, §2.3). The researched superset it draws
-on is `docs/Tier6_Reference/cadences.md`; the live-engine contracts it replaces are
-`docs/Tier4_Specs/cadence_planner.md` and `cadence_renderer.md`.
+**Status:** IMPLEMENTED (the from-scratch rebuild landed; see §10). This document is
+the design of record. It supersedes the design intent the three cadence specs point at
+as `docs/Tier3_Design/cadence_notes.md` — a file that **does not exist** (doc-drift,
+§2.3). The researched superset it draws on is `docs/Tier6_Reference/cadences.md`; the
+live-engine contracts it replaces are `docs/Tier4_Specs/cadence_planner.md` and
+`cadence_renderer.md`.
+
+## 10. Implementation (landed)
+
+The family engine is live. What was built, and the resolutions made where the design
+left a fork:
+
+- **Data (A003):** `data/cadences/final_family.yaml` (the soprano-clausula menu keyed
+  by landing degree, the octave/tenth voicing draw, the Picardy rate, the genre
+  profiles) and `data/cadences/weight.yaml` (weight→gesture + slot→weights; interior
+  rows omit full/grand — the mechanical D017 cap). Two new final templates in
+  `templates.yaml`: `final_neighbour` (the 1‑7‑1 close, §4.6) and a 3/2 `comma`. The
+  old `policy.yaml` stays for now (only `assign_slot` still reads through the policy
+  facade); its deletion is the one deferred cleanup.
+- **Modules:** `cadence_grammar.py` (load + validate, with the §7.8 loader guards) and
+  `cadence_select.py` (the seeded family draw). `plan_cadences`/`build_cadence_spec`
+  call the draw; the interface stays frozen (E002). `CadenceSpec` grew
+  `weight`/`soprano_close`/`voicing`/`third_quality`.
+- **Renderer:** the minor Picardy third (§7.4) — the final soprano ˆ3 raised a
+  semitone — plus its GRID warrant (a `picardy_third` proto builds a major tonic for
+  the whole resolution bar, so the raised third is spelled and licit; the design missed
+  that the grid, not just the renderer, must warrant it).
+- **Interior lightness (D017):** every interior draws `comma`/`light` only; the binary
+  dance's medial is now a one-bar comma, not the two-bar `cadenza_doppia` anvil.
+
+**Resolutions (design forks closed):**
+1. §7.3's independent close/voicing draws are inconsistent (a perfect close can't be a
+   tenth). VOICING governs (from the 2-voice §4.5 measurement); the approach clausula is
+   then drawn among the closes that land on the chosen degree.
+2. The imperfect/tenth close reuses the proven `final_neighbour` line + the renderer's
+   IAC ˆ3 substitution, NOT a bespoke soprano: a hand-rolled 1‑2‑3 over the 4‑5‑1 bass
+   parallels the bass 4→5 in fifths (D013), and `cadenza_composta` throws an unprepared
+   dissonance as a suspension-less final. The neighbour line is parallel-clean and states
+   the leading tone.
+3. Ear-gated knobs (§8) keep safe defaults: `picardy_major_pct` 55, half/Phrygian finals
+   OFF (every genre stays `authentic`) until a genre opts into an attacca profile.
+
+**Outstanding (carried, not silent):**
+- The binary-dance body gains one `unrooted_arrival` where the lighter one-bar medial
+  frees a body bar (periodic-model layout, judged by ear); the pre-existing minuet
+  hard-fault test was already red on master (periodic is mid-rewrite).
+- `data/cadences/policy.yaml` + `cadence_policy*.py` are dead except `assign_slot`;
+  deleting them (moving `assign_slot` into `cadence_select`) is a follow-up (A007).
+- The soprano×bass free cross-product and the 2‑5‑1 / arpeggiated bass closes (§4.6) are
+  the next data extension; the current build pairs each soprano close with the 4‑5‑1 bass.
 
 **Scope.** The FINAL cadence (the close) and the treatment of INTERIOR key
 arrivals, for the 2-voice textures Serenda actually composes (memory: everything is

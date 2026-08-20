@@ -1,0 +1,232 @@
+"""Falsifiable checkers for the cadence-redesign family engine (E007/E008).
+
+Every rule the redesign adds ships with a fixture it MUST reject
+(docs/Tier3_Design/cadence_redesign.md sec 7.8; validators must be falsifiable):
+
+  * the loader guards (a final family with no 1-7-1 neighbour; a weight table whose
+    interior offers a full/grand stop),
+  * the D017 interior-weight cap in validate_cadence_invariants,
+  * the family draw's genre-legality (authentic-only never draws half/Phrygian;
+    Phrygian falls back in major; interiors are always light),
+  * the minor Picardy renderer (a minor tenth final with third_quality=major sounds a
+    MAJOR third), and
+  * determinism (A005: one variant -> one draw).
+"""
+
+from fractions import Fraction
+
+import pytest
+
+from cadence.cadence_grammar import (
+    load_final_family,
+    load_weight_model,
+    templates_for_metre,
+)
+from cadence.cadence_renderer import render_cadence
+from cadence.cadence_select import CadenceDraw, draw_final, draw_interior
+from common.constants import (
+    CADENCE_FINAL_FAMILY_PATH,
+    CADENCE_INTERIOR_WEIGHTS,
+    CADENCE_TEMPLATES_PATH,
+    CADENCE_WEIGHT_PATH,
+    _ROOT,
+)
+from common.domain import CadenceSpec
+from planner.plan_invariants import validate_cadence_invariants
+
+_FAMILY = load_final_family(CADENCE_FINAL_FAMILY_PATH)
+_WEIGHT = load_weight_model(CADENCE_WEIGHT_PATH)
+_AVAIL_44 = templates_for_metre(CADENCE_TEMPLATES_PATH, (4, 4))
+
+
+# ---------------------------------------------------------------------------
+# Loader guards -- each rejects a fixture that violates it
+# ---------------------------------------------------------------------------
+
+
+def check_final_family_missing_neighbour_rejected(tmp_path) -> None:
+    """sec 7.8: the land_1 menu must offer the 1-7-1 neighbour (the commonest Bach
+    close) -- a family that drops it is rejected at load."""
+    bad = tmp_path / "ff.yaml"
+    bad.write_text(
+        "soprano_menu:\n"
+        "  land_1:\n"
+        "    - {close: turn, template: cadenza_finale, modes: [major, minor], suspension: true, weight: full}\n"
+        "  land_3:\n"
+        "    - {close: tenth, template: final_neighbour, modes: [major, minor], suspension: false, weight: full}\n"
+        "bass_menu:\n"
+        "  - {close: pd_4_5_1, degrees: [4, 5, 1], self_prepared: true}\n"
+        "voicing_weights: {octave: 60, tenth: 40}\n"
+        "picardy_major_pct: 55\n"
+        "profiles:\n"
+        "  authentic: {functions: {authentic: 1}, grand_pct: 15}\n",
+        encoding="ascii",
+    )
+    with pytest.raises(AssertionError):
+        load_final_family(bad)
+
+
+def check_weight_interior_offering_full_rejected(tmp_path) -> None:
+    """sec 6.3/7.1: an interior slot that offers a full/grand weight is rejected at
+    load -- the mechanical half of the D017 cap."""
+    bad = tmp_path / "w.yaml"
+    bad.write_text(
+        "order: [comma, light, full, grand]\n"
+        "gesture:\n"
+        "  comma:  {max_bars: 1}\n"
+        "  light:  {max_bars: 1}\n"
+        "  full:   {max_bars: 2, suspension: true, trill: true, hemiola: true, downbeat_landing: true}\n"
+        "  grand:  {max_bars: 3, trill: true, hemiola: true, downbeat_landing: true}\n"
+        "by_slot:\n"
+        "  final:    [full, grand]\n"
+        "  span-end: [comma, full]\n",   # <-- interior offering `full`
+        encoding="ascii",
+    )
+    with pytest.raises(AssertionError):
+        load_weight_model(bad)
+
+
+# ---------------------------------------------------------------------------
+# D017 interior-weight cap in the plan invariants
+# ---------------------------------------------------------------------------
+
+
+def _final_octave_spec() -> CadenceSpec:
+    return CadenceSpec(
+        bar=16, cadence_type="PAC", local_key="C", suspension=None, bars=2,
+        octaves={0: [4, 4, 4], 1: [3, 3, 3]}, template="final_neighbour",
+        slot="final", weight="full", soprano_close="neighbour", voicing="octave",
+    )
+
+
+def check_interior_full_weight_rejected() -> None:
+    """An interior cadence carrying a full weight is a D017 violation."""
+    interior_full = CadenceSpec(
+        bar=8, cadence_type="PAC", local_key="C", suspension=None, bars=2,
+        octaves={0: [4, 4], 1: [3, 3]}, template="cadenza_composta",
+        slot="span-end", weight="full",
+    )
+    with pytest.raises(ValueError):
+        validate_cadence_invariants([interior_full, _final_octave_spec()])
+
+
+def check_interior_comma_weight_accepted() -> None:
+    """A 1-bar comma interior is legal (the light medial the redesign wants)."""
+    interior_comma = CadenceSpec(
+        bar=8, cadence_type="PAC", local_key="G", suspension=None, bars=1,
+        octaves={0: [4, 4], 1: [3, 3]}, template="comma",
+        slot="double-bar", weight="comma",
+    )
+    validate_cadence_invariants([interior_comma, _final_octave_spec()])  # no raise
+
+
+# ---------------------------------------------------------------------------
+# Family-draw genre legality (the selector cannot smuggle an illegal final)
+# ---------------------------------------------------------------------------
+
+
+def check_authentic_profile_is_always_authentic() -> None:
+    for mode in ("major", "minor"):
+        for v in range(1500):
+            d = draw_final(
+                family=_FAMILY, weight_model=_WEIGHT, profile_name="authentic",
+                mode=mode, available=_AVAIL_44, variant=v,
+            )
+            assert d.cadence_type in ("PAC", "IAC"), (mode, v, d)
+
+
+def check_phrygian_never_drawn_in_major() -> None:
+    for v in range(1500):
+        d = draw_final(
+            family=_FAMILY, weight_model=_WEIGHT, profile_name="attacca_phrygian",
+            mode="major", available=_AVAIL_44, variant=v,
+        )
+        assert d.cadence_type != "PHRYGIAN", (v, d)
+
+
+def check_phrygian_reachable_in_minor() -> None:
+    seen = {
+        draw_final(
+            family=_FAMILY, weight_model=_WEIGHT, profile_name="attacca_phrygian",
+            mode="minor", available=_AVAIL_44, variant=v,
+        ).cadence_type
+        for v in range(1500)
+    }
+    assert "PHRYGIAN" in seen and "PAC" in seen
+
+
+def check_interior_always_light() -> None:
+    for slot in ("double-bar", "span-end", "phrase-antecedent", "phrase-extension"):
+        for v in range(400):
+            d = draw_interior(weight_model=_WEIGHT, slot=slot, available=_AVAIL_44, variant=v)
+            assert d.weight in CADENCE_INTERIOR_WEIGHTS, (slot, v, d)
+
+
+def check_grande_only_where_available() -> None:
+    """The grand flourish is never drawn in a metre without a grande template."""
+    avail_38 = templates_for_metre(CADENCE_TEMPLATES_PATH, (3, 8))
+    assert "cadenza_grande" not in avail_38
+    for v in range(2000):
+        d = draw_final(
+            family=_FAMILY, weight_model=_WEIGHT, profile_name="grand",
+            mode="major", available=avail_38, variant=v,
+        )
+        assert d.template != "cadenza_grande", (v, d)
+
+
+def check_draw_is_deterministic() -> None:
+    """A005: one variant, one draw (replayed identically in the executor)."""
+    for v in (7, 42, 1000, 999_983):
+        a = draw_final(family=_FAMILY, weight_model=_WEIGHT, profile_name="authentic",
+                       mode="minor", available=_AVAIL_44, variant=v)
+        b = draw_final(family=_FAMILY, weight_model=_WEIGHT, profile_name="authentic",
+                       mode="minor", available=_AVAIL_44, variant=v)
+        assert a == b and isinstance(a, CadenceDraw)
+
+
+# ---------------------------------------------------------------------------
+# The minor Picardy renderer (sec 7.4)
+# ---------------------------------------------------------------------------
+
+
+def _tenth_spec(third: str) -> CadenceSpec:
+    # The tenth close: final_neighbour + IAC -> the renderer substitutes the final
+    # soprano 1 -> 3, so the last soprano note is the tonic third.
+    return CadenceSpec(
+        bar=2, cadence_type="IAC", local_key="Am", suspension=None, bars=2,
+        octaves={0: [5, 5, 5], 1: [3, 3, 3]}, template="final_neighbour",
+        slot="final", weight="full", soprano_close="tenth", voicing="tenth",
+        third_quality=third,
+    )
+
+
+def _last_soprano(notes) -> object:
+    sop = sorted((n for n in notes if n.voice == 0), key=lambda n: n.onset)
+    return sop[-1]
+
+
+def check_picardy_raises_the_minor_third() -> None:
+    maj = render_cadence(spec=_tenth_spec("major"), metre=(4, 4),
+                         templates_path=CADENCE_TEMPLATES_PATH, harmonic_grid=None)
+    mnr = render_cadence(spec=_tenth_spec("minor"), metre=(4, 4),
+                         templates_path=CADENCE_TEMPLATES_PATH, harmonic_grid=None)
+    lm, ln = _last_soprano(maj), _last_soprano(mnr)
+    assert lm.degree == 3 and ln.degree == 3
+    # C (minor third of A) -> C# (Picardy): a one-semitone raise, pc 0 -> pc 1.
+    assert lm.pitch - ln.pitch == 1
+    assert ln.pitch % 12 == 0 and lm.pitch % 12 == 1
+
+
+def check_picardy_noop_in_major() -> None:
+    """A major-key final is untouched by the Picardy rule (no third to raise)."""
+    spec = CadenceSpec(
+        bar=2, cadence_type="IAC", local_key="C", suspension=None, bars=2,
+        octaves={0: [5, 5, 5], 1: [3, 3, 3]}, template="final_neighbour",
+        slot="final", weight="full", soprano_close="tenth", voicing="tenth",
+        third_quality="major",
+    )
+    notes = render_cadence(spec=spec, metre=(4, 4),
+                           templates_path=CADENCE_TEMPLATES_PATH, harmonic_grid=None)
+    last = _last_soprano(notes)
+    # E is the diatonic (major) third of C; it is not raised.
+    assert last.degree == 3 and last.pitch % 12 == 4

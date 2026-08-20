@@ -1,35 +1,43 @@
 """Cadence planner -- places cadences at key arrivals and selects each one
-through the canonical cadence policy (finding #0071; cadence_policy.py).
-Spec: docs/Tier4_Specs/cadence_planner.md.
+through the cadence-redesign FAMILY grammar (docs/Tier3_Design/cadence_redesign.md).
 
-The placement (which arrivals close, the budget, overlap) is unchanged.
-What changed is the SELECTION: the type now follows the structural slot
-(`assign_slot` by role/tension), not a raw-tension type table, so
-non-imitative genres no longer collapse to all-PAC; a seeded variant
-(A005: RNG in the planner) picks among the slot's permitted types and
-among the realisation templates, so cadences vary across positions in one
-piece and across seeds. All cadences, including the final PAC at
-total_bars, run through `build_cadence_spec`.
+The placement (which arrivals close, the budget, overlap) is unchanged. What the
+redesign changes is the SELECTION: the final close is a FAMILY drawn over data
+(cadence_select.draw_final) -- octave/tenth voicing, the soprano-clausula menu
+(including the 1-7-1 neighbour and the imperfect/tenth close), and the minor Picardy
+third -- and every interior joint draws a LIGHT gesture (cadence_select.draw_interior),
+so the ceremonial two-bar close is unreachable at any interior (D017). A seeded
+variant (A005: RNG in the planner) drives the draw, replayed deterministically in the
+executor. All cadences run through `build_cadence_spec`.
 
-This module is a FACADE: the octave-seating (`_octaves_for`) and the
-placement helpers (`cadence_budget`, budget demotion, overlap resolution)
-live in cadence_planner_octaves.py and cadence_planner_placement.py; they
-are re-imported here so the public surface resolves unchanged.
+This module is a FACADE: the octave-seating (`_octaves_for`) and the placement
+helpers (`cadence_budget`, budget demotion, overlap resolution) live in
+cadence_planner_octaves.py and cadence_planner_placement.py; they are re-imported
+here so the public surface resolves unchanged.
 """
 
 import logging
 from pathlib import Path
 
-from cadence.cadence_policy import (
-    CadencePolicy,
-    assign_slot,
-    cadence_for_slot,
-    cadence_tells,
-    load_policy,
-    realise,
+from cadence.cadence_grammar import (
+    WeightModel,
+    load_final_family,
+    load_weight_model,
+    templates_for_metre,
 )
+from cadence.cadence_policy import assign_slot
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
-from common.constants import CADENCE_POLICY_PATH, CADENCE_SLOT_FINAL
+from cadence.cadence_select import CadenceDraw, draw_final, draw_interior
+from common.constants import (
+    CADENCE_FINAL_FAMILY_PATH,
+    CADENCE_SLOT_FINAL,
+    CADENCE_STRENGTH_MAX,
+    CADENCE_TELL_HEMIOLA,
+    CADENCE_TELL_SUSPENSION_4_3,
+    CADENCE_TELL_TRILL,
+    CADENCE_WEIGHT_GRAND,
+    CADENCE_WEIGHT_PATH,
+)
 from common.constants_cadence import CADENCE_TYPES
 from common.domain import CadenceSpec, DramaturgicArc, Scoring
 from planner import arc_planner
@@ -45,21 +53,25 @@ from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-# Types that resolve THROUGH a dominant to a goal chord, so a cadential
-# suspension over that dominant is meaningful (PAC/IAC -> tonic, DC -> vi).
-# HC / PHRYGIAN end on the dominant itself, so they carry no suspension.
-_AUTHENTIC_RESOLVING: frozenset[str] = frozenset({"PAC", "IAC", "DC"})
+# The default genre final-family profile: an authentic close (the corpus majority,
+# sec 4.2). A genre widens it (attacca half/phrygian) or narrows it (plain/grand) via
+# its own `final_family:` knob; absent, every genre gets this safe default unchanged.
+DEFAULT_FINAL_FAMILY: str = "authentic"
 
-# Templates rendered WITHOUT the added cadential suspension (P3): the grande's
-# soprano sits degree-3 on the dominant, so a 4-3 suspension prep would re-attack
-# a strong-beat 7th (the 727ea56 trap); its grand parallel-thirds descent carries
-# its own momentum and needs no suspension. The suspension is a per-template trait,
-# not a cadence-type one, so it lives here rather than in _AUTHENTIC_RESOLVING.
+# Templates rendered WITHOUT the added cadential suspension: the grande's soprano
+# sits degree-3 on the dominant, so a 4-3 prep would re-attack a strong-beat 7th
+# (the 727ea56 trap). The family closes carry a `suspension_ok` flag; this frozenset
+# covers the force_template (pinned) path (ritornello, #0148).
 _NO_SUSPENSION_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande"})
 
-# Upper bound for the per-cadence variant draws (the value is only ever
-# taken modulo a short option list, so any wide range will do).
+# Upper bound for the per-cadence variant draw (taken modulo short option lists).
 _VARIANT_MAX: int = 1_000_000
+
+# Legacy strength scalar retained for the tracer/annotation surface only (the weight
+# ordinal is now authoritative for the gesture): a final is the full stop, an
+# interior is weakened.
+_STRENGTH_FINAL: int = CADENCE_STRENGTH_MAX
+_STRENGTH_INTERIOR: int = 3
 
 
 def suspension_for(tension: float, inversion_interval: int) -> str | None:
@@ -69,6 +81,39 @@ def suspension_for(tension: float, inversion_interval: int) -> str | None:
     if tension >= 0.4:
         return "7-6"
     return None
+
+
+def _forced_draw(force_template: str, templates_path: Path, metre: tuple[int, int]) -> CadenceDraw:
+    """The pinned-final draw (a model whose final gesture is fixed grammar, e.g. the
+    ritornello's grand tutti close, #0148). Authentic; the weight follows the pinned
+    template's own span; the suspension is allowed unless the template forbids it."""
+    template: CadenceTemplate = load_cadence_template(
+        templates_path=templates_path, name=force_template, metre=metre,
+    )
+    weight: str = CADENCE_WEIGHT_GRAND if template.bars == 3 else "full"
+    return CadenceDraw(
+        cadence_type="PAC", template=force_template, weight=weight,
+        soprano_close="pinned", voicing="octave", third_quality=None,
+        suspension_ok=force_template not in _NO_SUSPENSION_TEMPLATES,
+    )
+
+
+def _tells_for(*, draw: CadenceDraw, weight_model: WeightModel, is_triple: bool,
+               suspension: str | None) -> tuple[str, ...]:
+    """The period ornaments a cadence carries, from its WEIGHT gesture: the gentle
+    suspension attaches wherever one was drawn; the cadential trill is a PERFECT-close
+    ornament only (an imperfect/tenth close stays plain, sec 6.2); the hemiola is a
+    triple-metre authentic tell. Interior comma/light gestures carry none (their
+    gesture rows set trill/hemiola false), so the decoration tapers with weight."""
+    gesture = weight_model.gesture[draw.weight]
+    tells: list[str] = []
+    if suspension is not None:
+        tells.append(CADENCE_TELL_SUSPENSION_4_3)
+    if gesture.trill and draw.cadence_type == "PAC":
+        tells.append(CADENCE_TELL_TRILL)
+    if gesture.hemiola and is_triple and draw.cadence_type in ("PAC", "IAC"):
+        tells.append(CADENCE_TELL_HEMIOLA)
+    return tuple(tells)
 
 
 def build_cadence_spec(
@@ -82,55 +127,58 @@ def build_cadence_spec(
     total_bars: int,
     metre: tuple[int, int],
     templates_path: Path,
-    policy: CadencePolicy,
     inversion_interval: int,
     cadence_rng: RngSource,
+    final_family: str = DEFAULT_FINAL_FAMILY,
     force_template: str | None = None,
 ) -> CadenceSpec:
     """The canonical per-cadence pipeline shared by every composition_model:
-    slot -> (strength, type) -> tells -> realisation template -> octaves.
+    slot -> family draw -> (type, template, weight, voicing, third) -> tells ->
+    span -> octaves.
 
-    Two seeded draws (A005: RNG in the planner) decorrelate the type choice
-    from the realisation choice, so two same-type cadences can still wear
-    different gestures.
+    The FINAL slot draws the whole family (`draw_final`: function, weight,
+    octave/tenth voicing, soprano clausula, Picardy third), an interior slot draws a
+    light gesture (`draw_interior`). The seeded `variant` (A005) is drawn once here;
+    the renderer is then a pure function of the returned spec (no render-time RNG).
 
     `force_template` PINS the realisation (a model whose final gesture is fixed
-    grammar, e.g. the ritornello's grand tutti close, finding #0148); it must be
-    a legal candidate for this slot/type/metre/mode or `realise` asserts. The
-    strength/type/tells and the template-driven span all still flow normally.
+    grammar, e.g. the ritornello's grand tutti close, #0148); the type/weight/tells
+    and the template-driven span still flow normally.
     """
     is_minor: bool = not is_major(key=local_key)
+    mode: str = "minor" if is_minor else "major"
     is_triple: bool = metre[0] == 3
     is_final: bool = slot == CADENCE_SLOT_FINAL
-    type_variant: int = cadence_rng.randint(0, _VARIANT_MAX)
-    real_variant: int = cadence_rng.randint(0, _VARIANT_MAX)
+    family = load_final_family(CADENCE_FINAL_FAMILY_PATH)
+    weight_model: WeightModel = load_weight_model(CADENCE_WEIGHT_PATH)
+    available: frozenset[str] = templates_for_metre(templates_path, metre)
+    variant: int = cadence_rng.randint(0, _VARIANT_MAX)
 
-    strength, cadence_type = cadence_for_slot(
-        policy=policy, slot=slot, variant=type_variant, is_minor=is_minor,
+    draw: CadenceDraw = (
+        _forced_draw(force_template=force_template, templates_path=templates_path, metre=metre)
+        if force_template is not None
+        else draw_final(family=family, weight_model=weight_model,
+                        profile_name=final_family, mode=mode, available=available, variant=variant)
+        if is_final
+        else draw_interior(weight_model=weight_model, slot=slot, available=available, variant=variant)
     )
-    tells: tuple[str, ...] = cadence_tells(
-        policy=policy, ctype=cadence_type, strength=strength, is_triple=is_triple,
-    )
-    template_name: str = realise(
-        policy=policy, ctype=cadence_type, strength=strength, tells=tells,
-        metre=metre, variant=real_variant, templates_path=templates_path,
-        is_final=is_final, is_minor=is_minor, force_template=force_template,
-    )
-    # Span follows the CHOSEN TEMPLATE (P3 template-driven span), so a 1-bar
-    # light close, a 2-bar full cadence and the 3-bar grande all flow through one
-    # path; the renderer asserts template.bars == spec.bars. (Replaces the old
-    # type-keyed _bars_for_type, which hardcoded 2 bars for every full cadence.)
+
+    # Span follows the CHOSEN TEMPLATE (template-driven span); the renderer asserts
+    # template.bars == spec.bars. A comma interior is 1 bar, a full close 2, the grand 3.
     template: CadenceTemplate = load_cadence_template(
-        templates_path=templates_path, name=template_name, metre=metre,
+        templates_path=templates_path, name=draw.template, metre=metre,
     )
     bars: int = template.bars
+    gesture = weight_model.gesture[draw.weight]
     suspension: str | None = (
         suspension_for(tension=tension, inversion_interval=inversion_interval)
-        if cadence_type in _AUTHENTIC_RESOLVING
-        and template_name not in _NO_SUSPENSION_TEMPLATES else None
+        if draw.suspension_ok and gesture.suspension else None
+    )
+    tells: tuple[str, ...] = _tells_for(
+        draw=draw, weight_model=weight_model, is_triple=is_triple, suspension=suspension,
     )
     octaves: dict[int, list[int]] = _octaves_for(
-        template_name=template_name,
+        template_name=draw.template,
         local_key=local_key,
         start_bar=bar - bars + 1,
         arc=arc,
@@ -142,15 +190,19 @@ def build_cadence_spec(
     )
     return CadenceSpec(
         bar=bar,
-        cadence_type=cadence_type,
+        cadence_type=draw.cadence_type,
         local_key=local_key,
         suspension=suspension,
         bars=bars,
         octaves=octaves,
-        template=template_name,
+        template=draw.template,
         slot=slot,
-        strength=strength,
+        strength=_STRENGTH_FINAL if is_final else _STRENGTH_INTERIOR,
         tells=tells,
+        weight=draw.weight,
+        soprano_close=draw.soprano_close,
+        voicing=draw.voicing,
+        third_quality=draw.third_quality,
     )
 
 
@@ -164,28 +216,25 @@ def plan_cadences(
     inversion_interval: int,
     cadence_rng: RngSource,
     continuous: bool = False,
-    policy_path: Path = CADENCE_POLICY_PATH,
+    final_family: str = DEFAULT_FINAL_FAMILY,
     tracer: Tracer = NULL_TRACER,
 ) -> list[CadenceSpec]:
-    """One cadence per key arrival WITHIN THE BUDGET plus the final
-    PAC at total_bars. Arrivals beyond the budget become passing
-    modulations (v1.3 item 2): the key changes inside the episode, no
-    stamp, no entry after it -- lowest-tension arrivals demote first
-    (Bach's inventions modulate more than they close).
+    """One cadence per key arrival WITHIN THE BUDGET plus the final close at
+    total_bars. Arrivals beyond the budget become passing modulations (v1.3 item 2):
+    the key changes inside the episode, no stamp -- lowest-tension arrivals demote
+    first (Bach's inventions modulate more than they close).
 
-    Each surviving arrival's structural role is mapped to a slot
-    (`assign_slot`); the type, tells and realisation are then drawn
-    through the canonical policy (`build_cadence_spec`). The final close
-    is the FINAL slot (always PAC). Placement and demotion are unchanged."""
+    Each surviving arrival's structural role is mapped to a slot (`assign_slot`) and
+    drawn as a LIGHT interior gesture; the final close is the FINAL slot, drawn as the
+    genre's `final_family` (authentic by default, an attacca genre may draw half/
+    Phrygian). Placement and demotion are unchanged."""
     assert len(key_journey) >= 1, "empty key journey"
-
-    policy: CadencePolicy = load_policy(policy_path)
     home_key: str = key_journey[0][1]
 
     # (tension, resolution_bar, slot, local_key) -- slot from role, not type.
-    # A CONTINUOUS genre (law D017) inserts no interior cadences at all: every
-    # key arrival becomes a passing modulation and only the final PAC closes, so
-    # the candidate list stays empty and the budget never runs.
+    # A CONTINUOUS genre (D017) inserts no interior cadences at all: every key
+    # arrival becomes a passing modulation and only the final closes, so the
+    # candidate list stays empty and the budget never runs.
     candidates: list[tuple[float, int, str, str]] = []
     if not continuous:
         for arrival_bar, arrival_key in key_journey[1:]:
@@ -200,36 +249,34 @@ def plan_cadences(
             candidates=candidates, total_bars=total_bars, tracer=tracer,
         )
 
-    # Build specs in bar order so the seeded draws are deterministic, then the
-    # final close. Demoted candidates above never draw.
+    # Build specs in bar order so the seeded draws are deterministic, then the final.
     specs: list[CadenceSpec] = []
     for tension, bar, slot, local_key in sorted(candidates, key=lambda c: c[1]):
         specs.append(build_cadence_spec(
             bar=bar, slot=slot, local_key=local_key, tension=tension,
             arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
-            templates_path=templates_path, policy=policy,
-            inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+            templates_path=templates_path, inversion_interval=inversion_interval,
+            cadence_rng=cadence_rng, final_family=final_family,
         ))
     specs.append(build_cadence_spec(
         bar=total_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
         tension=arc_planner.tension_at(arc=arc, bar=total_bars),
         arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
-        templates_path=templates_path, policy=policy,
-        inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+        templates_path=templates_path, inversion_interval=inversion_interval,
+        cadence_rng=cadence_rng, final_family=final_family,
     ))
 
     specs = resolve_overlaps(specs=specs)
     for spec in specs:
         _logger.debug(
-            "cadence: bar %d %s (%s) slot=%s str=%s tells=%s in %s",
+            "cadence: bar %d %s (%s) slot=%s weight=%s voicing=%s third=%s tells=%s in %s",
             spec.bar, spec.cadence_type, spec.template, spec.slot,
-            spec.strength, spec.tells, spec.local_key,
+            spec.weight, spec.voicing, spec.third_quality, spec.tells, spec.local_key,
         )
 
     assert specs[-1].bar == total_bars and specs[-1].cadence_type in CADENCE_TYPES, (
         f"the last planned cadence must fall at the final bar {total_bars} and be a "
         f"genuine cadence type (operator ruling 2026-07-21: any distinctly audible "
-        f"cadence may close a piece, not only a PAC); got {specs[-1].cadence_type!r} "
-        f"at bar {specs[-1].bar}"
+        f"cadence may close a piece); got {specs[-1].cadence_type!r} at bar {specs[-1].bar}"
     )
     return specs

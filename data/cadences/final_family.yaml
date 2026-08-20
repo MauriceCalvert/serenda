@@ -1,0 +1,83 @@
+# Final-cadence family (docs/Tier3_Design/cadence_redesign.md sec 6.2, 7.1).
+#
+# The final close is a FAMILY drawn by a seeded variant over corpus-weighted data
+# (A005: the draw lives in the planner, replayed in the executor), conditioned on
+# the genre's final_family PROFILE, the mode, and the 2-voice texture. A003: this
+# table is DATA, not code branches. The soprano-approach axis and the bass-clausula
+# axis are SEPARATE menus (D004); the renderer stamps the chosen pairing, because a
+# 2-voice cadence physically IS a soprano+bass pair (D011 -- the "third" of a tenth
+# close is the soprano landing on 3, never an added inner voice).
+
+# The soprano-approach clausulae, keyed by the scale degree they LAND on. Each names
+# a template in templates.yaml. `modes` gates the minor spelling (a pure major
+# descent has no raised leading tone, so it is major-only, #0045). `suspension` says
+# whether a drawn suspension applies -- an imperfect/tenth close stays plain
+# (sec 6.2). `weight` is the gesture tier the clausula belongs to (grand = the 3-bar
+# flourish, full = the standard 2-bar close).
+soprano_menu:
+  land_1:            # PERFECT closes -> the OCTAVE final (soprano 1 over bass 1)
+    - {close: neighbour, template: final_neighbour, modes: [major, minor], suspension: true,  weight: full}
+    - {close: turn,      template: cadenza_finale,  modes: [major, minor], suspension: true,  weight: full}
+    - {close: descent,   template: cadenza_piana,   modes: [major],        suspension: true,  weight: full}
+    - {close: grand,     template: cadenza_grande,  modes: [major],        suspension: false, weight: grand}
+  land_3:            # IMPERFECT closes -> the TENTH final (soprano 3 over bass 1)
+    # The imperfect close reuses the proven final_neighbour line 1-7-1 (parallel-clean:
+    # its 1->7 moves contrary to the bass 4->5, and its 7 states the leading tone over
+    # the dominant); the renderer's IAC path then substitutes the final soprano note
+    # 1 -> 3, so it lands a consonant TENTH over the tonic, and the Picardy draw raises
+    # that 3 in minor. (A bespoke 1-2-3 soprano parallels the bass 4->5 in fifths, and
+    # cadenza_composta -- built as a SUSPENDED interior -- throws an unprepared
+    # dissonance as a suspension-less final; the neighbour line avoids both.) An
+    # imperfect close carries no added suspension (it is the lighter final, sec 6.2).
+    - {close: tenth,     template: final_neighbour, modes: [major, minor], suspension: false, weight: full}
+
+# The bass-clausula menu (sec 4.6), an independent axis (D004). The 2-bar final
+# templates above pair the soprano with the commonest self-prepared bass (4-5-1,
+# 12.5%). Listing the bass menu here records the axis explicitly and is the
+# extension point for the 2-5-1 / arpeggiated 1-3-5-1 closes (sec 8, deferred: they
+# need the non-self-prepared dominant-prep handling the current pairing avoids).
+bass_menu:
+  - {close: pd_4_5_1, degrees: [4, 5, 1], self_prepared: true}
+
+# Texture voicing draw (2-voice finals, sec 4.5, n=316): the final SONORITY.
+#   octave = a perfect close, soprano lands on 1 (a bare octave over the bass)
+#   tenth  = an imperfect close, soprano lands on 3 (a consonant tenth)
+# 60 / 40 per sec 4.5 (open octave 60%, tenth 40% = major-tenth 30% + minor-tenth
+# 10%). Within a MINOR tenth the third is major (Picardy) or minor by
+# picardy_major_pct; a MAJOR-key tenth is always a major tenth.
+voicing_weights:
+  octave: 60
+  tenth:  40
+
+# The minor Picardy third (sec 4.4): of the minor finals that SOUND a third (the
+# tenth closes), the majority raise it to major. A percentage; the remainder keep
+# the minor third. Ear-gated per genre (sec 8, escalation); this is the corpus-wide
+# default (55% of thirded minor finals; sec 4.7 flags this as a LOWER bound).
+picardy_major_pct: 55
+
+# The genre PROFILES (the final_family knob, D016 -- one of the family's two knobs,
+# the other being continuous_flow). A profile chooses which REGION of the family a
+# genre draws from: the allowed close FUNCTIONS with their draw weights, and
+# `grand_pct` -- how often the grand 3-bar flourish is drawn (0 = never; the flourish
+# is a MINORITY gesture, so the default is low). `authentic` is the safe default
+# every genre gets unless it declares otherwise -- so no existing genre regresses (its
+# final stays an authentic close). half / phrygian finals are OFFERED only by an
+# attacca profile a genre must OPT INTO (sec 6.2, sec 8: a non-authentic final reads
+# as intentional only where the genre models a movement continuing attacca); phrygian
+# is gated to minor by the selector, and the grand flourish is major-only (#0045).
+profiles:
+  authentic:                     # DEFAULT: authentic only; octave|tenth; occasional flourish
+    functions: {authentic: 1}
+    grand_pct: 15
+  plain:                         # a dance leans light + octave: authentic, NO 3-bar flourish
+    functions: {authentic: 1}
+    grand_pct: 0
+  grand:                         # a prelude / ritornello leans grand: the flourish more often
+    functions: {authentic: 1}
+    grand_pct: 40
+  attacca_half:                  # a slow inner movement may close OPEN on the dominant (sec 6.2)
+    functions: {authentic: 4, half: 1}
+    grand_pct: 15
+  attacca_phrygian:              # ditto, the minor Phrygian half-close (minor-gated)
+    functions: {authentic: 4, phrygian: 1}
+    grand_pct: 15

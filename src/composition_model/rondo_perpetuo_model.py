@@ -170,7 +170,8 @@ class RondoPerpetuoModel(PreludeArchModel):
         cadences: list[CadenceSpec] = plan_cadences(
             key_journey=[(1, home)], arc=arc, total_bars=total_bars, metre=metre, scoring=scoring,
             templates_path=templates_path, inversion_interval=inversion_interval,
-            cadence_rng=cadence_rng, continuous=brief.continuous_flow, tracer=tracer,
+            cadence_rng=cadence_rng, continuous=brief.continuous_flow,
+            final_family=brief.final_family, tracer=tracer,
         )
         body_end: int = total_bars - cadences[-1].bars
         ledger_body: int = body_end - _PRES_BARS
