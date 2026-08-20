@@ -54,8 +54,10 @@ from checker.piece_checker_exposed_seconds import (
     _check_exposed_seconds,
     _voice_leap_isolated,
 )
+from checker.piece_checker_exposed_sustain import exposed_second_over_sustain
 from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 from checker.piece_checker_harmony import check_chord_stated, check_rooted_arrivals
+from checker.piece_checker_proximity import _check_masked_resolutions
 from checker.piece_checker_geometry import (
     _check_physical_leaps,
     _check_ranges,
@@ -160,6 +162,8 @@ def check_piece(
         by_voice=by_voice,
         metre=metre,
     ))
+    faults.extend(_check_masked_resolutions(by_voice=by_voice))
+    faults.extend(exposed_second_over_sustain(notes=notes, metre=metre))
     if spans is not None:
         faults.extend(_check_span_boundaries(
             notes=notes,

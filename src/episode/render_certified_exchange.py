@@ -1,0 +1,235 @@
+"""Deploy a CERTIFIED voice exchange at an episode's exchange rep (design S15 step 2).
+
+At the exchange rep the engine already swaps the lead voice (the subject moves to
+the other register -- a double-counterpoint attempt) and re-seats it with the
+APPROXIMATE joint solve. This seats it with CERTIFIED double counterpoint instead:
+the per-rep fragment is DIMINISHED (design S16) into figured lines that fill the whole
+rep span -- structural pitches on their onsets, gaps and tail filled by stepwise
+passing/neighbour motion, so the trade FLOWS like the surround rather than dropping a
+sparse skeleton and a rest -- then seated in its OWN registers (S16.1): the subject in
+the leader voice and the CS in the follower voice, EACH at its own opening octave (the
+joint-solve register contract), never an abstract lift. counterpoint.episode_exchange
+re-certifies every figured variant AT THAT SEATED REGISTER -- parallels / dissonance /
+exposed second / masked resolution plus range / physical_leap / literal_repeat on the
+concrete MIDI -- and ranks by the realised objective; invertibility is what keeps the
+swap clean at either voice's register.
+
+S15 step 3 -- widening this to develop EVERY non-prep rep (the machinery is voice-agnostic
+and already seats plain statements when the frame does not swap the lead) -- is HELD on a
+measured finding: the certified OUTPUT is the same clean music the joint solve seats, but
+certify_slice judges each fragment POSITION-BLIND (in isolation), so a boundary vertical that
+is legal in the finished piece reads as an unprepared dissonance and the seat is refused. The
+true fix is position-faithful certification, plus a subject-selection signal for the ~3 reps
+genuinely undevelopable by both engines (counterpoint_solver_legal_set.md S18).
+
+certify_slice certifies each fragment IN ISOLATION; the exchange changes the
+follower's seam pitches, so a candidate is also vetoed against BOTH rep seams (the
+previous rep's close, the next rep's open -- `_cross_rep_boundary`, the same forward
+boundary the joint solve honours) so it never completes a parallel across a boundary.
+Candidates are tried best-objective-first; the first that certifies clean AND clears
+both seams is seated (no solver, no organum). None when none qualifies, so the caller
+falls through to the existing joint-solve path.
+"""
+from __future__ import annotations
+
+import logging
+from fractions import Fraction
+
+from common.domain import Note
+from counterpoint.certify_slice import SliceVoice
+from counterpoint.diminish import dovetail_candidates
+from counterpoint.duration_window import (
+    CORPUS_NOTE_VALUE_SHARE,
+    CS_NOTE_VALUE_SHARE,
+    default_window,
+)
+from counterpoint.episode_exchange import rank_seated
+from episode.render_certified_context import clears_cross_rep, cross_rep_fault_count
+from episode.render_repetition_boundary import _cross_rep_boundary
+from episode.render_repetition_frame import _RepFrame, _RepSlice
+from episode.render_types import RepetitionResult, _EpisodeContext, _RepetitionOutput
+from theory.harmony import diatonic_pos_to_midi
+
+logger: logging.Logger = logging.getLogger(__name__)
+
+_Vertical = dict[int, int]   # voice -> concert MIDI
+_PERFECT: frozenset[int] = frozenset({0, 7})   # unison/octave and fifth classes
+# Full diminutions per line, beyond the minimal tail-fill; the objective picks the flow.
+_DIMINUTION_VARIANTS: int = 4
+
+
+def _positions(
+    durations: tuple[Fraction, ...], start: Fraction,
+) -> tuple[tuple[Fraction, Fraction], ...]:
+    """The (onset, duration) attack grid for a line's rhythm, in ABSOLUTE movement
+    onsets from *start* (the finaliser reads the grid onset directly)."""
+    onset: Fraction = start
+    out: list[tuple[Fraction, Fraction]] = []
+    for d in durations:
+        out.append((onset, d))
+        onset += d
+    return tuple(out)
+
+
+def _end_midis(
+    *, open_oct: int, open_deg: int, pls: tuple[int, ...], ctx: _EpisodeContext,
+) -> tuple[int, int]:
+    """The (first, last) realised natural-scale MIDI of a placed line."""
+    base: int = open_oct * 7 + (open_deg - 1)
+    first: int = diatonic_pos_to_midi(pos=base + pls[0], root_pc=ctx.root_pc, scale=ctx.scale)
+    last: int = diatonic_pos_to_midi(pos=base + pls[-1], root_pc=ctx.root_pc, scale=ctx.scale)
+    return first, last
+
+
+def _seam_parallel(a: _Vertical, b: _Vertical, hi: int, lo: int) -> bool:
+    """True when the vertical a -> b is a parallel perfect: both verticals the same
+    perfect class (unison/octave or fifth) reached in similar motion."""
+    if not all(v in a and v in b for v in (hi, lo)):
+        return False
+    iv_a: int = abs(a[hi] - a[lo]) % 12
+    iv_b: int = abs(b[hi] - b[lo]) % 12
+    if iv_a != iv_b or iv_a not in _PERFECT:
+        return False
+    d_hi: int = b[hi] - a[hi]
+    d_lo: int = b[lo] - a[lo]
+    return d_hi != 0 and d_lo != 0 and (d_hi > 0) == (d_lo > 0)
+
+
+def closing_vertical(
+    *, result: RepetitionResult, leader_voice: int, ctx: _EpisodeContext,
+) -> _Vertical:
+    """The (voice -> last-note MIDI) vertical that closes a rendered rep."""
+    _, lead_last = _end_midis(
+        open_oct=result.upper_opening_octave, open_deg=result.upper_opening_degree,
+        pls=result.upper_pitch_levels, ctx=ctx)
+    _, foll_last = _end_midis(
+        open_oct=result.lower_opening_octave, open_deg=result.lower_opening_degree,
+        pls=result.lower_pitch_levels, ctx=ctx)
+    return {leader_voice: lead_last, ctx.pair_other(leader_voice): foll_last}
+
+
+def _seat(*, subject: SliceVoice, cs: SliceVoice, frame: _RepFrame) -> RepetitionResult:
+    """Seat the exchange at its OWN registers (design S16.1, matching the joint-solve
+    contract `_finalise_repetition`): the subject in the leader voice, the CS in the
+    follower voice, EACH at its own opening octave -- the anchor the variant already
+    carries. No abstract lift, so neither voice leaves its compass (killing the D6-bass
+    seam physical_leap the lift produced on leader-voice-0 exchanges)."""
+    subj_deg, subj_dur, subj_pls, subj_oct = subject
+    cs_deg, cs_dur, cs_pls, cs_oct = cs
+    return RepetitionResult(
+        upper_degrees=tuple(subj_deg), upper_pitch_levels=tuple(subj_pls),
+        lower_degrees=tuple(cs_deg), lower_pitch_levels=tuple(cs_pls),
+        upper_grid=_positions(tuple(subj_dur), frame.rep_onset),
+        lower_grid=_positions(tuple(cs_dur), frame.rep_onset),
+        onset_offset=frame.rep_onset, total_cost=0.0,
+        upper_opening_degree=subj_deg[0], upper_opening_octave=subj_oct,
+        lower_opening_degree=cs_deg[0], lower_opening_octave=cs_oct,
+    )
+
+
+def _clears_seams(
+    *, result: RepetitionResult, ctx: _EpisodeContext, frame: _RepFrame,
+    sl: _RepSlice, prev_close: _Vertical | None,
+) -> bool:
+    """The placed rep completes no parallel into either rep seam."""
+    hi, lo = ctx.top_voice, ctx.bottom_voice
+    lead_first, _ = _end_midis(
+        open_oct=result.upper_opening_octave, open_deg=result.upper_opening_degree,
+        pls=result.upper_pitch_levels, ctx=ctx)
+    foll_first, _ = _end_midis(
+        open_oct=result.lower_opening_octave, open_deg=result.lower_opening_degree,
+        pls=result.lower_pitch_levels, ctx=ctx)
+    opening: _Vertical = {frame.leader_voice: lead_first, frame.follower_voice: foll_first}
+    if prev_close is not None and _seam_parallel(prev_close, opening, hi, lo):
+        return False
+    boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
+    if boundary is not None:
+        closing = closing_vertical(result=result, leader_voice=frame.leader_voice, ctx=ctx)
+        forward = {frame.leader_voice: boundary.next_leader_midi,
+                   frame.follower_voice: boundary.next_follower_midi}
+        if _seam_parallel(closing, forward, hi, lo):
+            return False
+    return True
+
+
+def _slice_token(*, frame: _RepFrame, sl: _RepSlice, key: str) -> str:
+    """A stable-hash token from the rep's own (seed-varying) coordinates -- the fragment
+    degrees / pitch-levels / rung and its onset -- so the diminution draw is byte-reproducible
+    per seed yet differs per rep and per seed (A005: determinism in the executor)."""
+    return (
+        f"{key}|{frame.rep_onset}|{sl.upper_deg_t}|{sl.upper_pls_t}"
+        f"|{sl.lower_deg_t}|{sl.lower_pls_t}"
+    )
+
+
+def _voice_ranges(*, ctx: _EpisodeContext, frame: _RepFrame) -> dict[int, tuple[int, int]]:
+    """The seated slice's per-index compass: index 0 = subject (leader voice), index 1 = CS
+    (follower voice), each the actuator's sounding range -- so `seat_faults` gates `range`."""
+    lead = ctx.scoring.assignments[frame.leader_voice]
+    foll = ctx.scoring.assignments[frame.follower_voice]
+    return {0: (lead.sounding_low, lead.sounding_high),
+            1: (foll.sounding_low, foll.sounding_high)}
+
+
+def _sig(subject: SliceVoice, cs: SliceVoice) -> tuple:
+    """The seated pair's content signature (both lines' degrees / pitch-levels / durations):
+    two consecutive exchange reps with the same signature realise identical pitches -- the
+    cross-rep literal_repeat the dedup refuses (design S16.1)."""
+    s_deg, s_dur, s_pls, _ = subject
+    c_deg, c_dur, c_pls, _ = cs
+    return (tuple(s_deg), tuple(s_pls), tuple(s_dur), tuple(c_deg), tuple(c_pls), tuple(c_dur))
+
+
+def _certified_exchange_output(
+    *, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice,
+    prev_close: _Vertical | None, prev_exchange_sig: tuple | None,
+    prior_notes: list[Note],
+) -> _RepetitionOutput | None:
+    """Seat the best certified development (plain statement or voice exchange) in its OWN
+    registers, clean THERE and in CONTEXT, or None to fall through / signal. The per-rep fragment
+    (`sl.*_deg_t`, varying by rung) is figured into DOVETAILED pairs (design S16.3): one voice
+    CARRIES a running diminution while the other SUPPORTS its structural line -- so the trade
+    FLOWS AND the two figured lines never both attack a 16th at once. Each pair is seated with the
+    subject in the leader voice and the CS in the follower voice, each at its own opening octave
+    (S16.1), and certified at that seated register (`rank_seated`, by the PIECE's own error
+    standard -- S18). The best ranked candidate is seated that ALSO (a) is not IDENTICAL to the
+    previous exchange rep, (b) clears both rep seams (parallels), and (c) introduces NO new
+    cross-rep masked_resolution or literal_repeat against the reps already placed and the forward
+    seam (design S18b) -- the two hard faults the isolated seat gate is blind to (a leap-resolution
+    undercut across the boundary; a support cell looped across a dense non-modulating bar). The
+    context check reorders the SAME candidate set, so it selects a carrier-role / diminution
+    variant that breaks the loop rather than degrading the seat."""
+    window = default_window()
+    span: Fraction = ctx.statement_span
+    token: str = _slice_token(frame=frame, sl=sl, key=ctx.key)
+    lead_oct: int = ctx.spec.opening_octave[frame.leader_voice]
+    foll_oct: int = ctx.spec.opening_octave[frame.follower_voice]
+    pairs: list[tuple[SliceVoice, SliceVoice]] = dovetail_candidates(
+        (list(sl.upper_deg_t), list(sl.upper_dur), list(sl.upper_pls_t), lead_oct),
+        (list(sl.lower_deg_t), list(sl.lower_dur), list(sl.lower_pls_t), foll_oct),
+        span, window, CORPUS_NOTE_VALUE_SHARE, CS_NOTE_VALUE_SHARE, token, _DIMINUTION_VARIANTS,
+    )
+    ranges: dict[int, tuple[int, int]] = _voice_ranges(ctx=ctx, frame=frame)
+    boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
+    base_cross_rep: int = cross_rep_fault_count(notes=prior_notes, metre=ctx.metre)
+    for seated in rank_seated(pairs, ctx.key, ctx.metre, ranges):
+        sig: tuple = _sig(seated.subject, seated.cs)
+        if sig == prev_exchange_sig:
+            continue
+        result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
+        if not _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close):
+            continue
+        if not clears_cross_rep(
+            result=result, frame=frame, ctx=ctx, boundary=boundary,
+            prior_notes=prior_notes, base_count=base_cross_rep,
+        ):
+            continue
+        logger.info(
+            "certified development at bar %d (leader voice %d)",
+            int(frame.rep_onset / ctx.bar_length) + 1, frame.leader_voice,
+        )
+        return _RepetitionOutput(
+            result=result, leader_voice=frame.leader_voice, advance=ctx.statement_span,
+            exchange_sig=sig,
+        )
+    return None

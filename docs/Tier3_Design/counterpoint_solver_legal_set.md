@@ -802,12 +802,19 @@ and **#0313** (an episode weak-beat minor-2nd passes `check_piece` but the ear r
 `superseded`; this section is the carrier and their fix is a D3 acceptance criterion (below).
 
 **The shared root cause.** The compose-hot-path **episode** realiser (`src/episode/`) develops a
-FRAGMENT of the drawn subject and seats it as bare two-voice texture with the **legacy
-approximate counterpoint solver** — the mod-7 degree-class, strong-beat-sampled model this whole
-document exists to replace (§1.2). The exact, complete, realised-grid legality model
-(`src/counterpoint/` + `counterpoint.certify`) is **offline** — it fills the subject library and
-never touches the episode hot path. So the episode development of a clean drawn subject is
-realised by the loose solver, and both findings are its two failure faces:
+FRAGMENT of the drawn subject and seats it as bare two-voice texture by RE-SOLVING the follower
+against the leader per rep — the **episode solver** (`episode.episode_solver`, a soft-cost DP over
+`solver_pair`/`solver_path`). *(Correction 2026-08-19: an earlier draft called this "the mod-7
+degree-class model"; that is the OFFLINE subject solver of §1.2, a different engine. The episode
+solver's hard vetoes — parallels, strong-beat dissonance — fire on the TRUE realised vertical
+(`solver_pair.py`); its real limitation is that it is **strong-beat-scoped** and its veto set is
+INCOMPLETE — no weak-beat clash / escape-tone / proximity rule — so a weak-beat échappée passes.)*
+The exact, complete, realised-grid legality model (`src/counterpoint/` + `counterpoint.certify`) is
+**offline** — it fills the subject library and never touches the episode hot path. The paradigm
+this document replaces is not "a buggy mod-7 solver" but **per-rep re-solving** itself: §13 shows
+you cannot simply add the missing veto (it shrinks the feasible set and raises the #0312 organum
+rate), so the fix is to DEPLOY pre-certified material instead of re-solving. Both findings are the
+re-solve path's two failure faces:
 
 - **#0312** — when no rhythmic transform admits an (approximately) clean joint solve, the follower
   falls to a leader-shadowing **organum** line (`render_follower.py`, `hard_constraints=False`),
@@ -823,7 +830,7 @@ realised by the loose solver, and both findings are its two failure faces:
   an octave (C4→C5); the lower is stepped in and sustains.
 
   **The filed #0313 mechanism was wrong** and is corrected here: it is NOT the
-  `PIECE_VERTICAL_MIN_DURATION` figuration boundary — a 1/8 note is not exempted (`1/8 < 1/8` is
+  `PIECE_VERTICAL_MIN_DURATION` figuration boundary — a 1/8 note is not exempted (`1/8 < 1/16` is
   false). `check_piece` misses it because **beat 2 is a weak beat** (the strong-beat dissonance
   tier never assesses it) AND the weak-beat exposed-second tier
   (`piece_checker_exposed_seconds._voice_leap_isolated`) forgives a voice that is *approached by
@@ -971,3 +978,434 @@ space makes a clean, musical exchange available at every bar.
    subject-selection signal (item 3).
 4. Compose + Bob→Chaz + ear (D4); iterate the objective by ear. The §13 acceptance criteria
    (no organum ERROR; no exposed weak-beat second) are the gate.
+
+## 16. The RHYTHM/FIGURATION axis — diminish the exchanged lines so the trade FLOWS (2026-08-19)
+
+**State.** §15 steps 1–2 are wired (worktree `s/episode-clash`, uncommitted, off master 97764c7b):
+`certify_slice` + `episode_exchange.certified_exchanges` construct-and-select the arrangement
+(plain / exchange@8/10/12), re-certify each slice, rank by `objective_realised`, and the episode
+hook seats the best clean, seam-safe exchange (~12×, @12). Counterpoint-clean and seam-safe. But
+it seats the fragment's **raw structural rhythm**, and the operator's ear rejects it (bars 8/20):
+at a trade rep the subject is in the bass and the soprano is the countersubject — a ~2-note slice
+(e.g. `D4, E4`) over a half-bar, leaving a rest or a held tail against a *flowing* 16th surround.
+Two rejected patches: leaving the rest ("strange rest"); extending the last note to fill ("a hack
+which breaks the rhythm", off-grid). Using the full zone instead of the per-rep fragment planted a
+`literal_repeat` (HARD). **Root cause:** the exchange does not participate in the episode's
+rhythmic DEVELOPMENT — it drops a bare skeleton into a figured surface. The baseline sounds fine
+because the joint-solve gives the follower a *developed* (figured) line; the certified exchange has
+no such development.
+
+**The fix (operator-confirmed 2026-08-19, direction over "fire only at statement points").** The
+corpus decides it: §14 measured voice-exchange as the invention's *dense, transposed Fortspinnung
+fabric* — restricting to statement points "would reproduce almost none of the real invention
+texture", and #0313's repro is itself a development bar, so statement-only leaves the legacy solver
+(and #0312/#0313) on the dense reps. So the exchange must FLOW: **diminish the exchanged lines to a
+drawn surface rhythm and re-certify** — the deferred RHYTHM axis of §15(B), extended (as the
+operator confirmed) with the PITCH generation a denser rhythm requires.
+
+**Why a rhythm draw alone is insufficient (the axis, stated honestly).** A surface rhythm is
+*durations*; the slice is sparse in *pitches* (2 notes over a half-bar; a flowing 16th surface is
+~8 onsets). A denser rhythm on 2 pitches can only repeat them (walls-of-repeats, the §11.9 failure)
+or stretch them (the rejected off-grid hold). Flowing requires INTERMEDIATE pitches — diminution.
+
+**(A) The primitive — `counterpoint.diminish`, stepwise diminution of a realised line.** Given a
+structural line (the fragment's `degrees / durations / pitch_levels`, per §14 a head/cell/tail) and
+a target SPAN (the rep's placement span, ≥ the fragment budget — so the tail rest is *filled*, not
+left), produce a figured line that PRESERVES each structural pitch at its structural onset (the
+motif's skeleton stays on the beat) and fills between/after with **stepwise passing/neighbour
+motion** toward the next structural anchor (a neighbour turn on the terminal note). It works in
+**pitch-level space** — realise drives pitch off the `pitch_levels` contour (`harmony_realise`), so
+one diatonic step is `Δpl = ±1`; an all-stepwise fill is therefore **#0313-safe by construction**:
+`exposed_slice._unresolved` spares "a step to the very next note" (passing/neighbour treatment), so
+a figured second always resolves. Durations per structural segment are DRAWN from the corpus
+note-value mix restricted to the window (`duration_window`: subject line ← soprano mix, CS line ←
+the slower bass mix, so the two voices do not share a speed and dovetail) — filling `1/4`/`1/2`
+segments into runs while leaving segments already at the `1/16` grid unit untouched.
+
+**Determinism — stable-hash, NOT `random.Random` (A005/S001).** `rhythm_draw.draw_durations` takes
+an RNG because it is the *offline* library fill (A005 "RNG in the planner"). This is the EXECUTOR
+(the renderer); render-time RNG is sanctioned only for humanisation (S001). So the draw is driven
+by the stable-hash idiom already used for render-path figure selection
+(`figure_select_geometry._unit_interval`, "Not RNG (A005)"), promoted to `common` and shared. The
+token is built from the fragment's own seed-varying coordinates (degrees/pitch-levels/rep onset),
+so the figuration is byte-reproducible per seed and varies across seeds (the spec varies) — a
+selection over a stable-hash-sampled candidate set, never an RNG through the engraved music.
+
+**(B) The loop — construct-and-select, rhythm/figuration the new outer axis.** For each exchange
+rep: generate a small candidate set of figured `(subject, cs)` variants (a minimal tail-filled
+variant plus stable-hash-sampled diminutions), run the whole product through the existing
+`certified_exchanges` (arrangement × `certify_slice`), and rank ALL clean candidates by the same
+`objective_realised` (step 40 / leap 10 / run 40 / re-articulation −25; contrary 30 / dovetail 15 /
+suspension 40) — the ear-tuned scale that *rewards flowing stepwise runs and dovetail and prices
+repeats*, so it selects the flowing exchange without a new knob. Seat the global best; keep both
+seam gates (`_clears_seams`). Empty ⇒ fall through to the existing cascade (additive; §15 step 3's
+organum retirement is a later step, not this one).
+
+**What this does NOT settle (flagged).** (1) The slice's local spelling frame stays the §15(A)/§10
+deferral — one key, as `certify` does. (2) The diminution gesture set is deliberately minimal
+(stepwise passing/neighbour + tail neighbour); arpeggiated/third-leap diminution and a corpus mine
+of *which* figures Bach spins are a follow-on — the objective + the ear judge the minimal set
+first. (3) Quality is the operator's EAR on composed candidates, not a checker score; the objective
+only ranks the legal set.
+
+**Prediction (predict-before-run).** On `--genre invention --home-key C --seed 1000 --subject
+prize_C_0_33`: at each exchange rep (was ~12× @12) the two voices now sound as *running figured
+lines* — the subject skeleton on the beat with 16th passing fill, the CS a slower (8th-ish)
+complementary line filling its former rest — spanning the whole rep with no rest and no off-grid
+hold. certify_slice keeps it clean (stepwise ⇒ no exposed second, parallels/dissonance re-checked
+per candidate); the seam gates keep boundaries parallel-free. Expect the 4 `chord_not_stated` at
+exchange bars to persist (a §1 non-issue for two voices) and NO new parallels/dissonances/exposed
+seconds/repeats. If the compose SURPRISES (an organum ERROR, a new HARD fault, a rest survives),
+that is a full stop — re-analyse, do not tweak.
+
+### 16.1 The compose SURPRISED twice — the diminution surfaces two EXCHANGE-DEPLOYMENT faults (HARD STOP, 2026-08-19)
+
+The confirming compose (BLAS-capped) deploys 24 clean flowing exchanges (up from ~12), 0 organum,
+0 exposed-second / unprepared-dissonance / internal parallel — the diminution mechanism works in
+isolation. But two HARD faults appeared, and a born-in-compass excursion bound (running_walk,
+`_EXCURSION`) did NOT remove them (a second surprise). Reading the realised notes root-causes both
+to the EXCHANGE DEPLOYMENT, not the fill — surfaced, not caused, by the diminution, and a
+slice-isolated `certify_slice` structurally cannot see either:
+
+1. **Register blow-out on leader-voice-0 exchanges → seam `physical_leap`.** `episode_exchange`
+   always lifts the CS a genuine Nth ABOVE the subject (`exchange_shift`'s `octaves_up`). When the
+   leader is voice 0 (subject on TOP), the lifted CS is placed into the LOWER voice slot (`_place`
+   `lower_* = cs`), so the "bass" lands in the 5th–6th octave — bar 29's bass runs **D5 … D6 … C6
+   … G5**. The seam into bar 30's real-register bass (C3) then leaps **31 semitones** (>24 ceiling);
+   same shape bars 5→6 (E5→C3, 28). The raw-fragment exchange MASKED this — tiny `pls` sat near the
+   (already absurd) lifted anchor and the seam stayed ≤24 — so it never faulted. The diminution's
+   reach + the higher deployment count exposed a **latent register-inversion bug in the committed
+   exchange**: a voice exchange with the subject on top must NOT realise its low voice at D6. The
+   relative `_EXCURSION` bound is the wrong lever; the fault is ABSOLUTE register after the lift.
+2. **Cross-rep `literal_repeat` in densely-fragmented bars.** Bar 26 seats **4 exchange sub-reps**
+   (leader voice 1), each one beat, each the SAME transposed fragment — the bass reads
+   `F3 G3 F3 E3` three times over. `certify_slice` certifies each slice in isolation and cannot see
+   the repeat ACROSS reps; the raised deployment density stacked four identical fragments where the
+   old path fell through to the joint-solve for some. This is the §14 "dense Fortspinnung rep" case
+   the operator flagged as an alternative deployment site.
+
+**Consequence.** Integration-owned register/repetition concerns (§15A), but NOT simple seat-time
+gates: (1) is a bug in the exchange's octave placement (keep BOTH voices in their playable compass;
+never put the low voice above the high one), and (2) needs cross-rep de-duplication or a
+deployment-density limit. Both touch the COMMITTED exchange, so the fork is an operator-direction
+point: fix the exchange register+dedup first then flow it, vs seat-time compass/leap/repeat gating
+with joint-solve fallthrough, vs fire the exchange only at clearer statement points (the operator's
+original alternative, which sidesteps both).
+
+### 16.2 Fix the exchange first — seat in OWN registers, certify THERE, dedup (operator-chosen 2026-08-19)
+
+Operator chose *fix the exchange first*. Both root causes closed at source:
+
+1. **Seat each line in its OWN register (kills the D6 bass).** `_seat` (was `_place`) drops the
+   abstract lift entirely: the subject is seated in the leader voice and the CS in the follower
+   voice, EACH at its own `opening_octave[voice]` — the exact contract `render_repetition_store.
+   _finalise_repetition` uses for the joint solve. The exchange IS the seat (the subject sounds in
+   the swapped-leader voice, the CS in the other), and invertibility is what keeps that clean at
+   either voice's register — so no genuine-Nth lift, no low-voice-above-high, no D6.
+2. **Certify AT THE SEATED REGISTER (`certify_slice.seat_faults` + `episode_exchange.rank_seated`).**
+   The abstract-anchor cert judged only register-invariant classes; the seat cert judges the
+   concrete MIDI, adding the register-DEPENDENT kinds `range` / `physical_leap` / `literal_repeat`
+   to the hard set (`_SEAT_HARD_KINDS`) and deciding exposed-second at the true register (a 2nd is
+   not a 9th). `rank_seated` certifies each figured-variant pairing at its seat and ranks by the
+   realised objective. This is the §15(A) integration gate, now built.
+3. **Cross-rep dedup (kills the stacked `literal_repeat`).** `_RepetitionOutput.exchange_sig`
+   carries the seated pair's (degrees/pitch-levels/durations) signature; the rep loop threads it
+   so the next exchange rep refuses a seat IDENTICAL to the previous one (a joint-solve rep resets
+   it to None). A densely-fragmented bar can no longer stack 3 identical sub-reps; the duplicate
+   falls through to the joint solve.
+
+The abstract-anchor path (`candidate_arrangements` / `certified_exchanges` / `ranked_over_variants`
+/ `_exchanged`) is retained as the class-invertibility check but is no longer on the compose seat
+path.
+
+**Confirming compose** (`--seed 1000 --subject prize_C_0_33`, BLAS-capped): **22 exchanges deploy,
+0 organum, and the final piece carries NO `physical_leap`, `literal_repeat`, `parallel_perfect`,
+`unprepared_dissonance`, or `exposed_second`.** The 13 errors are all `chord_not_stated` /
+`unrooted_arrival` — the §1 non-issues for two-voice counterpoint (bar 21 / bar 35 pre-existing).
+Both §16.1 HARD faults are gone at source; the flow (§16) stands on a correct exchange. Ear
+(operator) is the remaining gate.
+
+### 16.3 Dovetail the figuration + lower the dissonance weight floor (operator ruling 2026-08-19)
+
+**The ear caught what the checker can't.** On the §16.2 render the operator heard a few dissonances
+`check_piece` did not flag. Root-caused: `check_piece`'s dissonance tier is (a) STRONG-BEAT only
+and (b) exempts any vertical whose shorter note is below `PIECE_VERTICAL_MIN_DURATION`
+(figuration). §16's flow figured BOTH voices independently, so their passing 16ths COLLIDE on weak
+beats (e.g. bar 23 B3/C4 m2, a 1/16) and on figuration-exempt strong beats (bar 14/26 M7 with a
+1/16) — a two-voice clash the SINGLE-voice-figuration exemption was never meant to permit, the same
+blind-spot family as #0313. The baseline joint-solve avoids it by PRICING weak-beat dissonance while
+solving; the diminution had no such steering. Two fixes, operator-directed:
+
+1. **Dovetail (`counterpoint.diminish.dovetail_candidates`, `support_line`).** The two lines are no
+   longer figured independently. Each candidate pair has ONE voice CARRYING a running diminution
+   and the OTHER SUPPORTING its structural line, held (`support_line`: same pitches/onsets, last
+   note sustained to span). The support adds NO fast onset, so the two never both attack a 16th at
+   once — every passing tone sounds over a held note, and the weak-beat collisions cannot form. The
+   carrier role alternates (subject runs / cs runs) across the candidate set; the seat certification
+   + objective pick. `render_certified_exchange` builds these pairs; `rank_seated` now takes pairs.
+2. **Weight floor 1/8 → 1/16 (`PIECE_VERTICAL_MIN_DURATION`).** The DISSONANCE tolerance drops a
+   step: a clashing 1/16 is now WEIGHTY and FLAGGED (only a 1/32 is brushed off as ornament). This
+   is ONE concept — the checker's dissonance/exposed-second sensitivity, the offline solver's weight
+   gate (`melodic_types.weight_cells`) and the realizer's chord-tone snap (`spun_cell`) all read the
+   constant, so it moves consistently everywhere and the §6 conformance (feasible = legal) stays
+   green (verified: soundness / completeness / roundtrip pass at 1/16). Broad by nature — every
+   genre's checker is now stricter about 1/16 clashes (E008: judged fresh), and the solver treats a
+   1/16 as a harmonic member. Tests re-pinned both directions (a 1/16 clash now flags; a 1/32 is
+   spared) in `piece_checker_test`, `exposed_slice_test`.
+
+**Scope note.** A first pass split this into a dissonance-only constant, leaving the solver on 1/8 —
+the §6 soundness/roundtrip conformance FAILED (the solver emitted 1/16 clashes the stricter checker
+rejected), proving the floor is one shared concept. Reverted to the single global constant.
+
+### 16.4 A leap-resolution must be the NEAREST pitch — the proximity rule (operator ruling 2026-08-19)
+
+**The ear caught bar 16; the checker did not.** At a joint-solve (non-exchange) development bar,
+upper C4 attacks a minor 2nd over a sustained lower B3 and LEAPS away an octave to C5. `check_piece`
+missed it (strong-beat dissonance tier skips the weak beat; the weak-beat `exposed_second` forgave a
+step-approach). A first fix made `exposed_second` resolution-strict (spare iff LEFT by step) — but
+the operator's deeper analysis showed WHY it's bad, and it's not a notation rule: **perceptually,
+resolution goes to the NEAREST pitch (Bregman stream segregation), across voice labels.** C4→B3 is a
+semitone in the OTHER voice; C4→C5 is an octave in the "correct" voice. The ear takes the semitone,
+so the notated échappée-up is HEARD as a cross-voice resolution DOWN into the bass — a phantom
+resolution. An octave leap off an unaccented dissonance, with a much smaller interval sitting in
+another voice, is the known trap: legal by the écappée rule, broken by the rule's own rationale
+(pedagogy caps the écappée exit at a third precisely to keep the correct resolution the nearest
+motion).
+
+**The rule (operator ruling).** *A dissonance resolved by leap must be the NEAREST pitch to itself in
+the texture at that instant — no other voice may sound closer to (or equal-distance from) it than
+its own resolution does.* Violation is an **error**. The resolution-strict `exposed_second` variant
+was REVERTED (too crude: it conflated held/ended notes with the real fault and captured none of the
+proximity principle) — `exposed_second`/`law_exposed` are back to the original leap-isolated #0062.
+
+**Two complementary global-error checks land it, both piece-level (NOT subject-hard, so the offline
+solver / §6 conformance are untouched):**
+
+1. `masked_resolution` (`piece_checker_proximity`). The proximity rule verbatim: a note dissonant
+   against another voice, whose contiguous successor is a LEAP (> a step), is an error when any
+   other voice's simultaneous pitch is ≤ that leap distance. This catches bar 16's BASS
+   leap-resolutions (A3→E3 and C4→A3, each with D4 nearer) + bars 5, 17.
+2. `exposed_second_over_sustain` (#0313), PROMOTED from a D3-slice-only gate to a global error
+   (operator ruling: keep global). This catches the AUDIBLE bar-16 clash the proximity rule does
+   NOT: in the score the upper C4 is an EIGHTH (the harpsichord's ring makes it sound like a held
+   crotchet) ABANDONED into an eighth rest over the sustained B3 — a 2nd over a sustain that never
+   resolves by step. Not a leap-resolution, so §1 of this rule cannot see it; the #0313 detector
+   does (bar 16 C4/B3, + D4/C4, bars 5, 17). The §13 "deliberately NOT wired into check_piece"
+   caveat is retired by ruling. The detector MOVED to `checker.piece_checker_exposed_sustain` (from
+   `counterpoint.exposed_slice`) so `check_piece` can call it without a checker→counterpoint cycle;
+   `certify_slice` now imports it from the checker.
+
+Measured on the seed-1000 invention: 5 `masked_resolution` + 5 `exposed_second_over_sustain` errors
+(bars 5 / 16×2 each / 17), incl. **bar 16 C4/B3** — the audible clash, now gated. No CP-SAT
+constraint was added (these are piece-level errors, not subject laws); the offline solver is a noted
+follow-up if a subject can carry one.
+
+**Scope: fix upstream (NEXT).** The checks are the DEFINITION; the violation must not be GENERATED —
+they gate but do not remove the clash (the compose still seats bar 16). bar 16 is a joint-solve
+(non-exchange) rep — the episode's per-rep follower solve (`episode.episode_solver`, soft-cost DP;
+its hard vetoes read the TRUE realised vertical but are strong-beat-scoped, so a weak-beat
+échappée/abandoned-2nd passes; it is NOT the mod-7 offline solver, a §13 doc conflation now
+corrected). D3 replaced that re-solve with deploy-pre-certified-material only for the EXCHANGE reps;
+the non-exchange reps still re-solve. Removing bar 16 at source is the §15 step-3 completion: bring
+the certified/dovetailed development to the non-exchange reps so no rep seats either violation.
+
+## 17. S15 step 3 attempted — the certified dovetail CANNOT replace the joint solve (measured, HARD STOP 2026-08-20)
+
+The §15 step-3 build (route every non-prep rep of an exchange episode through
+`render_certified_exchange`, surface the no-candidate case as the §15(3) subject-selection
+signal instead of the joint solve, and add `masked_resolution` to the seat gate so the
+certified development avoids both §16.4 faults at source) was wired and the confirming compose
+run. It **SURPRISED**: the subject-selection signal fired immediately (`--seed 1000 --subject
+prize_C_0_33`, episode bar 5 rep 3). Instrumenting the no-seat path (temporary diagnostic, since
+reverted) and measuring the whole piece root-causes it — and **refutes the step-3 premise**.
+
+**Measured on seed-1000 (≈38 non-prep episode reps).**
+
+- The certified dovetail seats **only ≈12 reps** — 5 plain (bars 4/7/19/28/32; the routing DOES
+  work there — the machinery is voice-agnostic as designed) and 7 exchange (5/8/11/20/23/29/33).
+- **26 reps cannot be certified.** By dominant fault across the no-seat reps: **`unprepared_dissonance`
+  in 20 of 26**, then a `masked_resolution` / `exposed_second` / `exposed_second_over_sustain`
+  cluster in the other 6 (bars 5/16/17/29). `seam_rej = 0` and `dedup_rej = 0` everywhere — it is
+  the certify gate rejecting, not the seams or the cross-rep dedup.
+- The joint solve develops those 26 reps **cleanly for 23 of them**, seating a clash at only 3
+  (bars 5/16/17 — the §16.4 faults). Those 3 are hard for BOTH methods.
+
+**Root cause.** The dovetail (§16.3) makes the trade flow by HOLDING one voice (`support_line`)
+while the other runs a stepwise diminution. Holding freezes a fragment's structural pitches at
+fixed onsets; where the fragment's counterpoint carried a dissonance that the ORIGINAL rhythm
+resolved by keeping BOTH voices moving (a passing tone), the held version leaves it as an
+**unprepared, unresolved strong-beat dissonance** (e.g. bar 13's `[3,4,3]` over `[2,3,4]` — E,F,E
+against D,E,F — is a chain of seconds once one voice stops moving; only mutual figuration made the
+original clean). The both-voices-moving joint solve avoids this by PRICING weak/strong-beat
+dissonance while it solves — the very steering §16.3's diminution has no equivalent of. So "hold
+one voice" is incompatible with the majority of this subject's fragments, and the dovetail can
+only develop the minority whose held alignment happens to be consonant.
+
+**The refuted premise.** §15 B / §13-acceptance assumed a prize subject's fragment×rung×arrangement
+space "makes a clean, musical exchange available at every bar", so the joint solve is a bad
+approximation to RETIRE. Measured, the opposite holds: the joint solve is the WORKHORSE (23/26 of
+the reps the dovetail can't touch, clean), and the certified dovetail is the narrow specialist.
+Retiring the joint solve fails 26/38 reps. And the 3 genuinely-clashing reps (bars 5/16/17) are
+NOT cleanly developable by the certified path either (they fail the dovetail with the same
+masked/exposed cluster) — so routing them to certified does NOT fix them; it only turns a seated
+clash into a hard refusal. The narrow §16.4 clash is real, but its §15-step-3 remedy (wholesale
+replacement) does not work with the current certified machinery.
+
+**Consequence — the fork (needs an operator ruling; step 3 held, tree reverted to §16.4).** The
+three §16.4 clashes at bars 5/16/17 are, on this evidence, a property of the drawn subject's
+fragments at those transpositions (hard for both the joint solve and the certified dovetail), not
+merely a joint-solve approximation artefact. Directions, none yet taken:
+
+1. **Enrich the certified development to a both-voices-moving mode** (the §16 flagged follow-on:
+   arpeggiated/third-leap diminution + a corpus mine of Bach's figures, PLUS complementary
+   interlocking rhythm with passing-dissonance treatment). Lets certified develop the reps the
+   dovetail can't — but is a substantial build that risks re-deriving the joint solve's soft-cost
+   pricing as construct-and-select, and still must clear bars 5/16/17.
+2. **Keep the joint solve as the workhorse; surface only the true no-clean-seat reps as the §15(3)
+   subject-selection signal.** Do NOT retire the joint solve. Where BOTH methods fail (bars
+   5/16/17), that IS "the drawn subject is not two-voice-developable here" — filter/redraw at
+   draw time (§12 intricacy ladder must guarantee developability). Cost: `prize_C_0_33` is then
+   a non-developable subject and the repro must move to a subject that certifies everywhere.
+3. **Treat the §16.4 clashes as detection-only for now** (they already gate as global errors) and
+   leave step 3 as the certified-EXCHANGE deployment it is today, deferring the upstream fix until
+   (1) or (2) is chosen. The bars-5/16/17 clashes persist in the audition.
+
+Recommendation: **(2)** — it matches the measured reality (the joint solve is not the villain; a
+handful of fragments are undevelopable) and the §15(3) design intent, at the cost of the repro
+subject. (1) is the eventual richer engine but should be scoped deliberately, not entered from
+here.
+
+## 18. §17's root cause was WRONG — the blocker is POSITION-BLIND certification, not "holding" (measured 2026-08-20)
+
+Operator chose direction §17(1) — build the both-voices-moving certified development. Instrumenting
+the actual no-seat pairs to design it **refuted §17's root-cause attribution** ("holding one voice
+turns passing dissonances into unprepared strong-beat dissonances"). Two direct measurements on
+seed-1000 kill that story and re-aim the fix:
+
+1. **"Both voices moving" produces the IDENTICAL fault.** For bar 13 rep 0 (`[3,4,3]` over `[2,3,4]`,
+   a pure `unprepared_dissonance` no-seat), a both-diminished pairing (both lines figured, neither
+   held) carries the SAME single fault the dovetail does: `C5 against B2 on a strong beat, neither
+   voice prepared` — at ONSET 0, the fragment's opening vertical. The "support" voice was not even
+   static (it moved B2→C3→D3). So holding is not the cause; the OPENING structural vertical is, and
+   moving both voices does not touch it. §17's premise for direction (1) is therefore off.
+
+2. **The certified output is the SAME clean music the joint solve seats — the certifier just can't
+   see it.** At bar 13 the certified dovetail's best pair realises to the EXACT notes the joint solve
+   seats there (`C5 B2 / D5 / C3 / C5 D3 …`), and `check_piece` on the whole piece passes bar 13 (no
+   error — R015 spares the C5 opening because it is step-approached/left by its real neighbours). But
+   `certify_slice` judges the fragment IN ISOLATION, where the opening note has no predecessor, so the
+   same vertical reads as an unprepared dissonance. **The blocker is position-blind certification, not
+   the development.** The subject material, developed, is fine; the gate is too strict at fragment
+   boundaries.
+
+**Measured split under a synthetic seam-context proxy** (prepend the previous rep's closing vertical,
+append the forward boundary; count pairs clean under context): of 24 no-seat reps, **9 clear
+entirely** (pure boundary artefacts — bars 10.1 / 14.4 / 14.7 / 22.1 / 25.2 / 25.3 / 26.5 / 26.6 /
+26.7), **~11 still show `unprepared_dissonance`** (the proxy is imperfect — one closing vertical is
+not the real neighbour notes that actually prepare the opening), and **4 remain the masked/exposed
+cluster** (bars 5 / 16 / 17 / 29 — genuine, they get no better under context). So the true fix is
+**position-FAITHFUL certification** — certify each fragment at its real placement against its real
+neighbours (the previous rep's tail, already accumulated in `results`, for preparation; the forward
+boundary for resolution), i.e. judge the fragment the way `check_piece` will in the finished piece.
+That is a fix to the CERTIFIER, not a new gesture engine — much smaller than §17(1) framed.
+
+**The residual that no certifier fix reaches.** Bars 5/16/17 stay genuinely undevelopable for BOTH
+the joint solve (it seats the clash) and the certified path (all pairs fail masked/exposed, worse
+under context). For `prize_C_0_33` these ~3 reps are simply not cleanly two-voice-developable at
+their transpositions — the real §15(3) subject-selection signal. **No path delivers a fully-clean
+audition for this subject**: position-faithful certification unlocks the certified path for the
+developable reps but cannot clean bars 5/16/17; only changing the subject or accepting the clashes
+does. The certified path is also fundamentally constrained to the LITERAL subject/CS pitches, whereas
+the joint solve has pitch freedom — so a certified development capable of everything converges toward
+the joint solve, which is why (given it is clean at ~35/38 reps) the narrow question is really just
+those 3 reps.
+
+**Consequence — refined fork (operator ruling needed; tree at §16.4).**
+
+- **(A) Position-faithful certification + subject-selection signal for the residual.** Fix
+  `certify_slice`/`seat_faults` to judge the fragment against its real neighbours; route non-prep
+  reps to certified where it now certifies; surface bars 5/16/17 as the §15(3) signal ⇒ move the
+  repro to a subject that certifies everywhere (prize_C_0_33 is rejected). Bounded; the correct
+  mechanism on the evidence.
+- **(B) Keep the joint solve; narrow-handle only the 3 clash reps.** It is clean at ~35/38 reps;
+  the certified path would only reproduce it elsewhere. Treat bars 5/16/17 as the subject-selection
+  signal (redraw) or detection-only. Smallest; concedes the certified-development ambition.
+- **(C) Accept detection-only for now** (§17(3)) and defer, keeping the clashes in the audition.
+
+### 18b. The certification fix + the cross-rep context check, built (2026-08-20)
+
+The §18 diagnosis was corrected once more by measurement and both fixes built (operator chose §18(A),
+then, on the cross-rep faults surfaced below, directed fixing them):
+
+1. **The seat gate was the wrong STANDARD, not position-blind.** `check_piece` DOES flag bar 13's
+   opening C5/B2 even in full context — but as a WARNING: `unprepared_dissonance` is an ERROR only in
+   a CADENCE span, a warning elsewhere (`piece_checker_spans._assign_severities`), and `exposed_second`
+   is a warning that "never gates" (#0062). `certify_slice._HARD_KINDS` (the strict SUBJECT gate) treated
+   both as hard, so the episode seat over-rejected reps the finished piece accepts. Fix: the episode
+   `seat_faults` gate is now derived from `PIECE_ERROR_KINDS` minus the kinds a two-voice slice cannot
+   own (`chord_not_stated` / `unrooted_arrival` / `span_boundary` / `unwarranted_chromatic`) — the piece's
+   own error standard. `slice_faults` keeps the strict subject standard. This unblocked step 3: on
+   seed-1000 the certified path now seats every rep EXCEPT the 6 genuine masked/exposed clash reps.
+2. **The isolated seat is blind to CROSS-REP faults.** A certified seat clean in isolation still (a)
+   forms a `masked_resolution` where its last note leaps across the rep SEAM undercut by a nearer voice
+   (bars 7/19/32), and (b) loops a `literal_repeat` when the SUPPORT voice repeats its structural cell
+   across a dense NON-modulating bar (bar 13: the bass `[B2,C3,D3]` 4×, while the varying carrier keeps
+   the whole-rep dedup from firing). Fix (`render_certified_exchange`, S18b): the selection now threads
+   the accumulating episode notes (`result_notes`) and rejects any candidate that INCREASES the cross-rep
+   masked_resolution + literal_repeat count against the reps already placed plus the forward-seam target.
+   It reorders the same candidate set, so it picks a carrier-role / diminution variant that breaks the
+   loop rather than degrading the seat.
+
+### 19. The certified development does NOT reduce the §16.4 clashes — the D3 premise is refuted (measured 2026-08-20)
+
+With both fixes in, the certified development seats 38–55 reps per subject (heavily exercised) and its
+seated reps are clean by the piece standard. Yet the piece is NOT cleaner. Swept over the 14 prize_C
+subjects at seed 1000 (certified where it can; a hard rep falls through to the joint solve): final
+ear-rejected clash count (masked_resolution + exposed_second_over_sustain + literal_repeat) —
+
+    prize_C_0_236: 1   |  _135/_301: 3  |  _15: 4  |  _216: 3  |  _246: 4  |  _177: 7
+    prize_C_0_232: 8   |  _255: 7      |  _120: 10 |  _280: 11 |  _33: 11  |  _101/_298: 5 (bypass certified)
+
+**No subject reaches 0.** The minimum is `prize_C_0_236` at 1. And for the repro `prize_C_0_33` the
+hybrid is 11 vs the §16.4 baseline's 10 — the extension reduced NOTHING and cost one. The reason is now
+clear and general: the certified path fails EXACTLY the reps the joint solve fails (the hard fragments
+whose structural counterpoint carries a masked/exposed clash no diminution can remove — the certified
+path is constrained to the LITERAL subject/CS pitches, so where those clash it cannot escape, and the
+joint solve's pitch freedom is what let it clean the OTHER reps in the first place). So:
+
+- **Direction §18(A) is infeasible**: "a subject that certifies everywhere" does not exist in the library
+  — nearly every subject has ≥1 genuinely-hard rep. The hard SIGNAL makes almost every compose fail.
+- **The certified development, as built, does not remove the §16.4 clashes** (bar 16 et al.). It relocates
+  clean reps to different-but-clean reps and leaves the hard reps exactly as clashed. The D3 premise
+  (§13: "develop from certified material ⇒ the clash cannot be seated") is refuted: the clash is a
+  property of the drawn subject at that transposition, not of the re-solve approximation.
+
+What the build DID deliver, correctly: the seat gate aligned to the piece standard (§18b.1); the cross-rep
+seam/loop guard (§18b.2); and the measurement that settles the direction. The remaining choice is the
+operator's — the clash count is a floor, not the ear, so the open question is whether the certified
+development's dovetailed TEXTURE is worth keeping on its sound even though it does not reduce clashes:
+
+- **(i) Keep the HYBRID and judge by EAR.** Ship the certified development where it seats (most reps) +
+  joint-solve fallthrough for the hard reps; audition the best subject (`prize_C_0_236`, 1 clash) and let
+  the ear decide if the flowing dovetail beats the joint solve's texture. If yes, D3 earns its place on
+  SOUND, not clash-count; the residual clash is detection-only.
+- **(ii) Relax §16.4.** The masked_resolution / exposed_second_over_sustain ERRORS may be too strict for a
+  transient two-voice episode (the operator's own instinct on the literal_repeat gate). Demote them (as
+  unprepared_dissonance already is off-cadence) and the "clashes" become warnings the ear tolerates.
+- **(iii) Abandon the certified episode development.** It reduces no clashes; revert to the joint solve
+  (§16.4) and treat the hard reps as detection-only. Smallest, honest.
+- **(iv) Enrich the development with pitch freedom** so it can move the structural anchors off a clash —
+  but that IS the joint solve; not worth reinventing.
+
+**Resolution — operator ruling (i), EAR-approved 2026-08-20.** Audition of `prize_C_0_236` (seed 1000):
+49 certified-development seats, one residual `masked_resolution` (bar 16 beat 4.75, a hard rep on
+joint-solve fallthrough). Operator: *"it sounds fine, i hear nothing untoward in bar 16."* So D3 is
+kept on its SOUND — the flowing dovetail development is the accepted texture — as the additive HYBRID
+(certified where it seats + joint-solve fallthrough for the hard reps), NOT the pure §15(3) signal
+(which no subject survives). The build that landed: the seat gate aligned to the piece's error
+standard (§18b.1); the cross-rep seam/loop guard (§18b.2); the routing widened to every non-prep rep
+of an exchange episode. Two things this does NOT do, recorded honestly: it does not REDUCE the §16.4
+clashes (the hard reps still fall through, §19) — so the original "remove bar 16" goal is met only for
+subjects whose hard-rep residual is inaudible, as `prize_C_0_236`'s is; and the bar-16 residual being
+inaudible is a datum that `masked_resolution` may over-flag some ear-acceptable instances (a possible
+future refinement of the §16.4 gate, not taken here — it is the operator's ruling to revisit).

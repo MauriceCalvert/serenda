@@ -8,7 +8,7 @@ the exposed_slice detector.
 from fractions import Fraction
 
 from counterpoint.certify_slice import is_clean, slice_faults
-from counterpoint.exposed_slice import KIND
+from checker.piece_checker_exposed_sustain import KIND
 
 _METRE: tuple[int, int] = (4, 4)
 _KEY: str = "C"

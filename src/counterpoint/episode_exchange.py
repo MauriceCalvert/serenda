@@ -34,7 +34,7 @@ from counterpoint.certify import (
     _SUBJECT_ANCHOR_OCT,
     exchange_shift,
 )
-from counterpoint.certify_slice import SliceVoice, slice_faults
+from counterpoint.certify_slice import SliceVoice, seat_faults, slice_faults
 
 # interval number (8/10/12) -> diatonic step (7/9/11), certify's inverse map.
 _STEP: dict[int, int] = {n: d for d, n in INTERVAL_NUMBER.items()}
@@ -111,3 +111,59 @@ def certified_exchanges(
         clean,
         key=lambda a: (-_score(a, key, metre), a.distance is None, -(a.distance or 0)),
     )
+
+
+def ranked_over_variants(
+    subject_variants: list[SliceVoice], cs_variants: list[SliceVoice],
+    key: str, metre: tuple[int, int], intervals: tuple[int, ...] = _DCP_INTERVALS,
+) -> list[Arrangement]:
+    """`certified_exchanges` over the FULL product of figured (subject, cs) variants (design
+    S16): the rhythm/figuration axis is the outer loop, arrangement the inner. Every clean
+    arrangement across every variant pairing is ranked ONCE by the realised objective, so the
+    best-flowing certified exchange wins regardless of which variant produced it -- the same
+    reorder-never-remove selection, just over a larger candidate set. Empty = no clean seat."""
+    clean: list[Arrangement] = [
+        a
+        for subject in subject_variants
+        for cs in cs_variants
+        for a in candidate_arrangements(subject, cs, key, metre, intervals)
+        if a.clean
+    ]
+    return sorted(
+        clean,
+        key=lambda a: (-_score(a, key, metre), a.distance is None, -(a.distance or 0)),
+    )
+
+
+@dataclass(frozen=True)
+class SeatedExchange:
+    """One figured (subject, cs) pairing seated AT ITS REGISTER and certified clean
+    there (design S16.1): the subject in the leader voice, the countersubject in the
+    follower voice, each at its own opening octave. `score` is the realised objective."""
+    subject: SliceVoice
+    cs: SliceVoice
+    score: int
+
+
+def rank_seated(
+    pairs: list[tuple[SliceVoice, SliceVoice]],
+    key: str, metre: tuple[int, int], voice_ranges: dict[int, tuple[int, int]],
+) -> list[SeatedExchange]:
+    """Rank the (subject, cs) *pairs* by the realised objective, keeping only pairings that
+    certify clean at their SEATED register (design S16.1). Unlike `ranked_over_variants` (which
+    lifts the CS to certify's abstract anchors and judges register-invariant classes), this
+    certifies the lines AS SEATED -- each at its voice's own opening octave and compass -- so
+    `range`/`physical_leap` and the register-dependent exposed second are decided on the concrete
+    MIDI (`seat_faults`). The pairs are DOVETAILED (one voice carries, the other supports, S16.3),
+    so figuration never collides. The exchange is the SEAT: the subject sounds in the leader voice
+    and the CS in the follower voice, and invertibility is what keeps that clean at either voice's
+    register. Empty = no deployable seat (fall through to the joint solve)."""
+    from theory.harmony import realise_statement_voices
+    from counterpoint.objective_realised import objective_score
+    out: list[SeatedExchange] = []
+    for subject, cs in pairs:
+        if seat_faults([subject, cs], key, metre, voice_ranges):
+            continue
+        notes = realise_statement_voices(voices=[subject, cs], key=key, metre=metre)
+        out.append(SeatedExchange(subject, cs, objective_score(notes=notes, metre=metre)))
+    return sorted(out, key=lambda e: -e.score)

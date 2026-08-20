@@ -116,3 +116,9 @@ class _RepetitionOutput:
     result: RepetitionResult
     leader_voice: int
     advance: Fraction
+    # The seated exchange's content signature (degrees/pitch-levels/durations of both
+    # lines), or None for a joint-solve rep. The rep loop threads it so the NEXT
+    # exchange rep can refuse a seat IDENTICAL to this one -- the cross-rep dedup that
+    # breaks a 3x literal_repeat run in a densely-fragmented bar (design S16.1). A
+    # joint-solve rep resets it to None, which naturally breaks any run.
+    exchange_sig: tuple | None = None

@@ -48,13 +48,18 @@ FIGURE_RUN_MIN_NOTES: int = 3         # a figuration run needs >= 3 notes to cou
 FRAME_DENOM_MAX: int = 4            # rhy denom <= 4 (quarter+) = the sustained frame
 FIGURATION_DENOM_MIN: int = 8       # rhy denom >= 8 (8th+) = the figuration band
 
-# Minimum duration (whole-note units) for a note to count as a structural
-# vertical under R015. A note briefer than an eighth that merely sounds on a
-# strong beat is melodic figuration (a passing/turn semiquaver brushing the
-# beat), not a harmonic member: it is inaudible as a vertical and must not be
-# flagged as an unprepared dissonance. A dissonance is assessed only when BOTH
-# sounding notes carry at least this much weight.
-PIECE_VERTICAL_MIN_DURATION: Fraction = Fraction(1, 8)
+# Minimum duration (whole-note units) for a note to count as a structural vertical under
+# R015 -- the harmonic WEIGHT FLOOR. A note briefer than this that merely sounds on a beat
+# is melodic figuration (a passing/turn note brushing the beat), not a harmonic member: it
+# is inaudible as a vertical and is not flagged as an unprepared dissonance. A dissonance is
+# assessed only when BOTH sounding notes carry at least this much weight. LOWERED from a
+# quaver to a SEMIQUAVER (operator ruling 2026-08-19): a clashing 1/16 IS audible -- two
+# figured two-voice lines colliding on 16ths, which the old 1/8 floor let pass -- so only a
+# 1/32 is now brushed off as ornament. This is ONE concept: the checker's dissonance/
+# exposed-second sensitivity, the solver's weight gate (melodic_types.weight_cells) and the
+# realizer's chord-tone snap (spun_cell) all read it, so they stay consistent (feasible =
+# legal); changing it here moves all three together.
+PIECE_VERTICAL_MIN_DURATION: Fraction = Fraction(1, 16)
 
 # Spacing GUIDE between adjacent voices, in semitones, used by the GENERATORS
 # (arpeggio voicing/walk, cadence-octave planning, ground variation) to keep a
@@ -101,6 +106,14 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     # realise its own harmonic plan is wrong, not merely unlovely. They gate.
     "chord_not_stated",
     "unrooted_arrival",
+    # A dissonance resolved by LEAP whose resolution is undercut by a nearer voice: the ear
+    # takes the nearer pitch (a phantom cross-voice resolution), so the notated resolution is
+    # perceptually broken -- an error (operator ruling 2026-08-19). Design S16.4.
+    "masked_resolution",
+    # #0313: a 2nd attacked over a SUSTAIN that does not resolve by step (leaps away, rests,
+    # holds). Was a D3-slice-only gate; promoted to a global error, kept global across genres
+    # (operator ruling 2026-08-19). Design S13/S16.4.
+    "exposed_second_over_sustain",
 })
 PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "cross_relation",   # R014 class 4 (v1_3_plan item 6)

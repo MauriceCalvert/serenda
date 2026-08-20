@@ -7,7 +7,13 @@ certify's authority (invertibility_profile agrees).
 """
 from fractions import Fraction
 
-from counterpoint.episode_exchange import candidate_arrangements, certified_exchanges
+from counterpoint.diminish import diminish_candidates
+from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
+from counterpoint.episode_exchange import (
+    candidate_arrangements,
+    certified_exchanges,
+    rank_seated,
+)
 
 _METRE: tuple[int, int] = (4, 4)
 _KEY: str = "C"
@@ -48,3 +54,23 @@ def check_distance_selective_octave_refused_tenth_twelfth_clean() -> None:
     arrs = {a.kind: a for a in candidate_arrangements(subj, cs, _KEY, _METRE)}
     assert not arrs["exchange@8"].clean, arrs["exchange@8"]
     assert arrs["exchange@10"].clean and arrs["exchange@12"].clean, arrs
+
+
+def check_rank_seated_keeps_seat_clean_ranked_and_gates_range() -> None:
+    # S16.1: variants are seated at their own opening octaves and certified THERE. A stepwise
+    # fragment over a held tonic offers seat-clean pairings, ranked by the objective; a compass
+    # that excludes the subject's register rejects every pairing (the range gate is live).
+    window = default_window()
+    subjects = diminish_candidates(
+        ([3, 2], [_Q, _Q], [0, -1], 4), Fraction(1), window, CORPUS_NOTE_VALUE_SHARE, "S", 3,
+    )
+    held_tonic = ([1], [Fraction(1)], [0], 3)
+    pairs = [(s, held_tonic) for s in subjects]
+    generous = {0: (0, 127), 1: (0, 127)}
+    seated = rank_seated(pairs, _KEY, _METRE, generous)
+    assert seated, "a stepwise fragment over a held tonic offered no seat-clean pairing"
+    assert [e.score for e in seated] == sorted([e.score for e in seated], reverse=True), seated
+    tight = {0: (0, 40), 1: (0, 40)}     # nothing above MIDI 40 -- the subject (octave 4) is out
+    assert rank_seated(pairs, _KEY, _METRE, tight) == [], (
+        "the range gate admitted a pairing whose subject is out of its compass"
+    )
