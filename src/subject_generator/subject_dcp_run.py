@@ -19,7 +19,7 @@ from subject_generator.subject_dcp_pool import (
     set_solve_parallelism,
 )
 from subject_generator.subject_dcp_frame import MANIFEST_NAME
-from subject_generator.subject_dcp_output import write_top_n
+from subject_generator.subject_dcp_output import clean_output_dir, write_top_n
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
 
@@ -91,6 +91,9 @@ def run_search(
     )
     set_solve_parallelism(workers=workers)
     out.mkdir(parents=True, exist_ok=True)
+    # Clear any prior sweep's files first, so a smaller re-run cannot leave higher-index
+    # orphans that make the directory misrepresent this run's result (file count > prizes).
+    clean_output_dir(out)
     manifest_path: Path = out / MANIFEST_NAME
     # The sweep frame, recorded in the manifest so any row is renderable from the
     # file alone (dcp_render_entry) -- including from a killed run's manifest.

@@ -13,6 +13,24 @@ from subject_generator.subject_dcp_stats import prepend_dcp_summary
 from midi.subject_writer_midi import write_mid, write_note
 from output.subject_demo_pdf import write_demo_pdf
 
+# The two survivor stem prefixes write_top_n emits. The manifest
+# (subject_dcp_frame.MANIFEST_NAME, "dcp_subjects.yaml") shares DCP_STEM_PREFIX, so a run
+# OWNS exactly the files under these two globs -- survivor demos and the manifest alike.
+PRIZE_STEM_PREFIX: str = "prize"
+DCP_STEM_PREFIX: str = "dcp"
+
+
+def clean_output_dir(out: Path) -> None:
+    """Delete every file a prior sweep left in *out* -- both stem families and the
+    manifest (which shares the dcp_ prefix). Called once before any write, so the
+    directory reflects exactly the current sweep. Without it a SMALLER re-run leaves the
+    previous run's higher-index files behind, and the directory misrepresents the result:
+    the file count exceeds prize_count and orphaned rows read as current grails."""
+    for prefix in (PRIZE_STEM_PREFIX, DCP_STEM_PREFIX):
+        for path in out.glob(f"{prefix}_*"):
+            if path.is_file():
+                path.unlink()
+
 
 def write_entry(*, result: DcpSubjectResult, path: Path) -> None:
     """Build a CatalogueEntry from a DcpSubjectResult and write the lean file.
@@ -89,7 +107,7 @@ def write_top_n(
         if i >= n and not result.is_prize:
             stems.append("")
             continue
-        prefix: str = "prize" if result.is_prize else "dcp"
+        prefix: str = PRIZE_STEM_PREFIX if result.is_prize else DCP_STEM_PREFIX
         stem: str = f"{prefix}_{result.pair.home_key}_{result.seed}_{i:02d}"
         _write_survivor(result=result, stem=stem, out=out, tempo=tempo)
         stems.append(stem)
