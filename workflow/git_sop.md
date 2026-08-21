@@ -63,6 +63,27 @@ it. If `maurice`'s tree is dirty, or it carries its own commits not in `master` 
 `--ff-only` refuses, do **not** force — leave it untouched and report, and the operator
 reconciles.
 
+The one sanctioned force is content-checked: when `--ff-only` refuses but
+`git diff master maurice --name-status` (excluding files `master` itself just added) shows
+**nothing unique** to `maurice`, its divergence is stale and `git reset --hard master` brings it
+forward safely. Any file genuinely unique to `maurice` → do not force, report and let the
+operator reconcile.
+
+## Before/after baseline in a worktree
+
+Two hazards make a naive A/B invalid, both from the editable install (§ own `.venv`):
+
+- **`git stash` is shared repo-wide** across every worktree — worktree isolation does NOT isolate
+  the stash stack. Never run stash/pop in a worktree for an A/B: an empty or untracked-only push
+  creates no stash, so a bare `git stash pop` pops *someone else's* work. Use a patch instead:
+  `git diff > p.patch; git checkout -- <paths>; <measure baseline>; git apply p.patch`.
+- **The venv `.pth` pins imports to the worktree `src`**, so a plain copied-tree baseline silently
+  runs the NEW code. Export HEAD with `git archive HEAD | tar -x -C <dir>` and select it with
+  `PYTHONPATH=<dir>/src` (which precedes the `.pth`); probe `module.__file__` to confirm which
+  tree actually loaded. Keep cwd in the worktree and produce baseline and fixed in the **same
+  checkout** — `master` can advance under a worktree mid-session, so a cross-checkout A/B is not
+  apples-to-apples.
+
 ## Prune recipe
 
 Only after the ff has landed and `git log -1 master` shows your commit. Run from the **main
@@ -83,3 +104,10 @@ checkout**, never from inside the worktree you are removing:
 **Never prune before the ff lands on `master`** — that ff is the only confirmation the work is
 safe. If `remove` leaves an empty folder behind (a file lock or a stale junction), leave the
 folder; `prune` still clears the admin record and the operator removes the husk.
+
+**Never chain commit + ff + prune in one command.** A rejected pre-commit hook leaves the work
+UNCOMMITTED while the later `push`/`merge` no-ops against the unchanged tip, and a trailing
+`git worktree remove --force` then destroys the tree with the work still in it. Run the commit
+alone, confirm `git log -1` actually advanced, *then* ff and prune. Do not `--force` a worktree
+that may hold uncommitted work — plain `git worktree remove` refusing a dirty tree is the guard
+you want, not an obstacle to override.

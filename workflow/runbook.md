@@ -69,6 +69,13 @@ write, E17), then quantise, quality, select and the views, in one invocation. Th
 no separate load/identify/segment step any more: a note cannot be stored until its file
 has been identified and segmented, because `tFile.work` is NOT NULL.
 
+**HAZARD — never `copy` a live corpus DB (#0200).** A plain file copy of a `.db` with a
+stale `-wal` sidecar produces a target that opens, certifies green, and holds the **wrong**
+corpus (the copy misses the uncommitted WAL pages). To duplicate a corpus DB, clone through
+SQLite's backup API (`sqlite3.Connection.backup`), or checkpoint and delete the `-wal`/`-shm`
+sidecars before copying. Related: `rawDuration` in the legacy DBs is a MIDI **gate time**, not
+a notated duration — never read it as note length.
+
 **What green looks like** — the shape of a correct run over the full 1,884 sources:
 
 ```

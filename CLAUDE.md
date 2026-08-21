@@ -51,6 +51,10 @@ never analysed. Full schema in `canonical_entity_model.md`; the load-bearing fac
 - Optional facts are RELATIONS, not nullable columns: `tNoteJunk`, `tNoteReleaseDoubt`,
   `tActuatorInstrument`, `tMovementMetre`, `tFileReject` (keyed by PATH — a refused file has no
   `tFile` row). No instrument row means the file named none — never a default.
+- Corpus material is selected by **channel** count, never track count (tracks are kept for
+  posterity only); the composable strict-2-voice slice is **channels 2-4** (851 movements). The
+  read unit inside a movement is the `(track, channel)` stream — type-0 files separate parts by
+  channel, type-1 by track.
 
 **Legacy DBs** (`corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`, `telemann`,
 `vivaldi`): `tPiece` / `tTrack` / `tNote` / `tMeta`, surfaced through `vPiece`. Order by
@@ -130,6 +134,9 @@ state (Work Tracking above) — never leave the disagreement silent.
 - pytest, `check_` functions and `Check*` classes per `pytest.ini`. Never invent a test runner.
 - Validators must be falsifiable: every new checker ships with fixtures it **must reject**.
 - Don't run what a hook already runs.
+- A green **lawcheck** run does not prove a new module obeys M006/M008: `gitdate` fails OPEN on an
+  uncommitted file and the baseline grandfathers an already-over-cap module by magnitude. Measure a
+  new or edited module's statement count directly before trusting the gate.
 
 ## Pipeline and Evaluation
 
@@ -157,6 +164,9 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
   single module → module-private; single function → local. Never inline a magic number, never
   duplicate a constant across files.
 - Any function that "fixes" things is illegal — fix at source.
+- **Path-component validation must reject `/` and `\` (and `.`/`..`) explicitly** — never test
+  `os.sep` alone. On Windows `os.sep` is the backslash only, so an `os.sep`-only guard lets a
+  forward-slashed `../` traversal escape.
 - Realisation is deterministic: no RNG through the engraved music. The humanisation pass is the
   one sanctioned exception (ruling 2026-06-22) — see `docs/Tier5_Guides/humanisation.md`.
 

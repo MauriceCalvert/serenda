@@ -102,6 +102,21 @@ that deserves a session of its own, not for the debris of the session you are in
 - The **root**, not a symptom: why the existing code produces the current behaviour,
   traced to one cause (Chaz), against what the ear reports (Bob).
 
+## Standing constraints on any change (operator rulings)
+
+- **Additive, never replacing.** Treat every improvement as additive. Before changing anything,
+  name what currently works and keep it; a new phase sits alongside the old, not in place of it. A
+  request that seems to require removing prior work is a signal to stop and confirm, not to
+  silently replace — a pivot that discards working code reads to the operator as going backwards.
+- **Implement the ruling, not its generalisation.** A ruling names its scope. Before implementing,
+  ask which subsystems it actually names; a change that perturbs one the operator never mentioned
+  is scope creep — split the shared constant or seam rather than accept the collateral. The tell is
+  a diff touching an unmentioned subsystem.
+- **Findings stay current.** A finding is a live document: revise your open findings in the same
+  turn a ruling lands that touches them; never cite a volatile ordinal (cite by subject or by
+  stable finding id); when a finding's premise is overturned, say so IN the finding so it is not
+  re-raised.
+
 ## Relationship to CLAUDE.md
 
 This operationalises rules already in CLAUDE.md that were being ignored:
