@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING
 from common.constants import DESCENDING_FIFTHS_DEGREE_CYCLE
 from planner.harmonic_grammar import plan_grammar_progression
 from rng import RngSource
+from theory.grid_harmony import natural_scale_pcs
 
 if TYPE_CHECKING:
     from common.domain import EpisodeSpec
@@ -94,15 +95,41 @@ def plan_figuration_progression(
     return tuple(degrees)
 
 
+def _diminished_degrees(key: str) -> frozenset[int]:
+    """The scale degrees of *key* whose natural triad is DIMINISHED -- degree 7 in a
+    major key (vii-dim), degree 2 in a minor key (ii-dim). A diminished triad has NO
+    omissible tone (the root+dim-fifth tritone names its quality, so root, third AND
+    fifth are all essential; checker.piece_checker_harmony._omissible_fifth), which a
+    two-voice texture cannot state across a half-bar. Computed from the scale, not
+    hard-coded, so it follows the key's own spelling."""
+    pcs: tuple[int, ...] = natural_scale_pcs(key=key)
+
+    def _semitones_above_root(degree: int, third_or_fifth: int) -> int:
+        """The interval (semitones) from *degree*'s pitch class up to the chord tone
+        *third_or_fifth* scale-steps above it -- a real interval between two pitch
+        classes, one unit."""
+        root_pc: int = pcs[(degree - 1) % 7]
+        tone_pc: int = pcs[(degree - 1 + third_or_fifth) % 7]
+        return (tone_pc - root_pc) % 12  # lawcheck: L028 semitone interval between two pitch classes
+
+    return frozenset(
+        d for d in range(1, 8)
+        if _semitones_above_root(d, 2) == 3 and _semitones_above_root(d, 4) == 6
+    )
+
+
 def assign_episode_progressions(
-    episodes: list["EpisodeSpec"], *, seed: int,
+    episodes: list["EpisodeSpec"], *, seed: int, voice_count: int,
 ) -> list["EpisodeSpec"]:
     """Give every episode its moving-bass harmony (`EpisodeSpec.harmonic_progression`).
 
     Called by the imitative model right after `plan_episodes`, from ABOVE both the planner and
     episode layers so it may reach the grammar walker the episode layer must not import (planner
     already imports episode -- the reverse would cycle). Each episode draws its own stream, salted
-    by its index, so a piece's several episodes sequence independently (A005: RNG in the planner)."""
+    by its index, so a piece's several episodes sequence independently (A005: RNG in the planner).
+
+    *voice_count* gates the diminished-degree withholding (`plan_episode_progression`): a two-voice
+    episode cannot state a root-position diminished triad, so the walk never puts one in the grid."""
     from dataclasses import replace as _replace
     from random import Random
 
@@ -112,13 +139,14 @@ def assign_episode_progressions(
         _replace(ep, harmonic_progression=plan_episode_progression(
             bars=ep.bars, key=ep.from_key,
             rng=Random(seed + SEED_EPISODE_HARMONY_SALT + i),
+            voice_count=voice_count,
         ))
         for i, ep in enumerate(episodes)
     ]
 
 
 def plan_episode_progression(
-    *, bars: int, key: str, rng: "RngSource",
+    *, bars: int, key: str, rng: "RngSource", voice_count: int,
 ) -> tuple[int, ...]:
     """One episode span's moving-bass harmony: a root DEGREE per HALF-bar, so the
     returned tuple is ``2 * bars`` degrees in *key*.
@@ -142,10 +170,21 @@ def plan_episode_progression(
         here: a held chord is the very tile we are removing.
       * ``close=()`` -- an OPEN walk. The episode hands to the next entry or to a cadence
         span, both of which establish their own harmony; it must not resolve itself home
-        (that is the cadence's job, and a self-resolved episode would double the arrival)."""
+        (that is the cadence's job, and a self-resolved episode would double the arrival).
+
+    A TWO-VOICE episode also WITHHOLDS the key's diminished-triad degree(s) from the walk
+    (`_diminished_degrees`): a root-position diminished triad has no omissible tone, so two
+    voices cannot state it across a half-bar (the chord is LABELLED but never sounded --
+    chord_not_stated). This is what Bach's two-part inventions do -- the diminished/dominant
+    colour is an IMPLIED tritone between two melodic lines or a passing chord, never a
+    spelled root-position triad in the harmonic skeleton (operator ruling 2026-08-21). Three
+    or more voices can spell it, so the withholding is gated on *voice_count*."""
     assert bars >= 1, f"an episode span must have >= 1 bar, got {bars}"
+    avoid: frozenset[int] = (
+        _diminished_degrees(key) if voice_count == 2 else frozenset()
+    )
     return plan_grammar_progression(
-        bars=2 * bars, key=key, rng=rng, close=(), max_root_run=1,
+        bars=2 * bars, key=key, rng=rng, close=(), max_root_run=1, avoid=avoid,
     )
 
 

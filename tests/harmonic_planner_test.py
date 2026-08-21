@@ -398,11 +398,18 @@ def check_episode_progression_never_repeats_a_root_adjacently() -> None:
 
     for seed in range(20):
         prog: tuple[int, ...] = plan_episode_progression(
-            bars=4, key="C", rng=_random.Random(seed),
+            bars=4, key="C", rng=_random.Random(seed), voice_count=2,
         )
         assert len(prog) == 8, prog
         assert all(a != b for a, b in zip(prog, prog[1:])), (
             f"seed {seed}: adjacent half-bars share a root {prog} -- the figure would tile it"
+        )
+        # A two-voice episode withholds the diminished-triad degree (vii in C major): a
+        # root-position diminished triad has no omissible tone, so two voices cannot state
+        # it. Falsifiable: a walk that admitted degree 7 would sound a chord it never spells.
+        assert 7 not in prog, (
+            f"seed {seed}: two-voice episode walk emitted the diminished vii (degree 7) "
+            f"{prog} -- two voices cannot state it (chord_not_stated)"
         )
 
 

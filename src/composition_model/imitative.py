@@ -319,6 +319,8 @@ class ImitativeModel(CompositionModel):
         # planner and episode layers -- so it can call the mined grammar walker the episode layer
         # must not import (planner already imports episode).
         episodes = assign_episode_progressions(
+            # voice_count gates the diminished-degree withholding: a two-voice episode
+            # cannot state a root-position diminished triad, so the walk never plans one.
             plan_episodes(
                 entries=entries,
                 cadences=cadences,
@@ -331,6 +333,7 @@ class ImitativeModel(CompositionModel):
                 scope=brief.scope,
             ),
             seed=brief.seed,
+            voice_count=brief.voice_count,
         )
         validate_plan_invariants(
             entries=entries,
